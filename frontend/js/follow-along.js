@@ -4,7 +4,8 @@
 // document, and Tools and features. A recipe, a repair or a packing list is read at arm's length with busy hands: one
 // step in large type, what it needs beside it, the times in its words as timers on the app's own Clock
 // (utility-tools.js), the screen kept on. It reads the text and never writes it: the place, the ticks and the
-// servings are kept on this device only (`follow-along`), by id, with none of the words.
+// servings are kept on this device only (`follow-along`), by id, with none of the words. The times, the amounts and what
+// each step uses are read by the server (ai/recognise_steps.py, the one reader): the steps show first, those follow.
 
 (() => {
   const PLACES_KEPT = 30;
@@ -14,7 +15,6 @@
   const ITEM = /^([ \t]*)(?:(\d{1,3})[.)]|[-*+](?:[ \t]+\[([ xX])\])?)[ \t]+(\S.*)$/;
   const NEEDS_HEADING = /^(ingredients|what you need|you(?:'ll| will)? need|materials|tools|equipment|parts|kit|before you start)\b/i;
   const METHOD = /^(?:method|steps|instructions|directions|what to do|how to)\b/i;
-  const SERVES = /\b(serves|makes|feeds|servings|yields?)\b\s*:?\s*(?:about\s+)?(\d{1,3})\b(?!\s*(?:min|hour|h\b|g\b|kg|ml|°|%))/i;
 
   //: A heading typed as a plain or bold line, often straight under the last ingredient: "Method", "For the sauce:",
   //: "**Steps**". Read as part of the item above it, it was "1 egg Method".
@@ -81,62 +81,7 @@
     //: A later part's list, "Sauce" above its own steps: bullets under a heading the step before them is not under.
     const nextPart = (item, i) => item.kind === "bullet" && i < last && item.heading !== steps.findLast((step) => items.indexOf(step) < i)?.heading;
     const needs = items.filter((item, i) => !steps.includes(item) && (i < first || NEEDS_HEADING.test(item.heading) || nextPart(item, i)));
-    const [, word = "", n = 0] = String(text || "").match(SERVES) || [];
-    return {
-      steps, needs: steps.length ? needs : [],
-      serves: Number(n) && needs.length ? { word: word[0].toUpperCase() + word.slice(1).toLowerCase(), n: Number(n) } : null,
-    };
-  }
-
-  const WORDS = {
-    a: 1, an: 1, one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9, ten: 10, twelve: 12,
-    fifteen: 15, twenty: 20, thirty: 30, forty: 40, "forty-five": 45, fifty: 50, sixty: 60, ninety: 90, "half an": 0.5, "half a": 0.5,
-  };
-  const N = `[1-3]/[2-4]|\\d+(?:\\.\\d+)?|half an?|${Object.keys(WORDS).filter((w) => !/ /.test(w)).sort((a, b) => b.length - a.length).join("|")}`;
-  const HALF = "(?:\\s*(½)|\\s+(1/2)|\\s+and\\s+a\\s+(half))?";
-  const SPAN = `(${N})${HALF}(?:\\s*(?:-|–|to|or)\\s*(?:${N}))?[\\s-]*(seconds?|secs?|minutes?|mins?|hours?|hrs?)\\b`;
-  //: One length in two or three parts, "1 hour 30 minutes" or "1 minute 30 seconds": minutes follow only hours, and
-  //: seconds only minutes, so "5 minutes, 10 minutes" stays two.
-  const LENGTH = `${SPAN}(\\s+and\\s+a\\s+half)?`
-    + `(?:(?<=(?:hours?|hrs?|half))\\s*(?:,|and)?\\s*(${N})[\\s-]*(?:minutes?|mins?)\\b)?`
-    + `(?:(?<=(?:minutes?|mins?))\\s*(?:,|and)?\\s*(${N})[\\s-]*(?:seconds?|secs?)\\b)?`;
-  const EVERY = new RegExp(`\\b(?:every|per|each)\\s+${LENGTH}`, "gi"); // how often, not how long
-  const TIME = new RegExp(`(?<![\\w./])${LENGTH}(?!\\s+(?:ago|earlier|a day))`, "gi");
-
-  //: "30m" is as often metres as minutes, so h, m and s written against a number are a time only after a word that
-  //: leads to one (for, another, wait, rest, leave, or a cooking verb, with "about" and the like between), and not
-  //: before "of", "long", "away" and the like. Lower case only: "5M" is a size.
-  const LEAD = "(?:for|another|wait|rest|leave|bake|cook|simmer|boil|roast|fry|chill|prove|proof|soak|steep|microwave)";
-  const SHORT = new RegExp(
-    `\\b(${LEAD}\\s+(?:(?:about|around|roughly|another|a further)\\s+)?(?:\\d{1,3}\\s?[-–]\\s?)?)`
-    + "((?:\\d{1,3}[hms]\\b\\s?)+)(?!\\s*(?:of|long|wide|high|deep|away|apart|from)\\b)", "gi");
-  const UNITS = { h: "hours", m: "minutes", s: "seconds" };
-  const longUnits = (_, lead, short) => lead + short.replace(/(\d+)([hms])/g, (all, n, unit) => `${n} ${UNITS[unit] || all}`);
-
-  //: Quarters of an hour and "2h 30m", as hours and minutes. A typed 1/4 or 3/4 before hours is its glyph first:
-  //: "1 1/4 hours" read as 1/4 of an hour.
-  const plainTimes = (text) => text
-    .replace(/\b(\d{1,2})(?:h|hrs?)(\d{2})\b/gi, "$1 hours $2 minutes")
-    .replace(SHORT, longUnits)
-    .replace(/(?<![\d/])([13])\/4(?=\s*(?:of an\s+)?(?:hours?|hrs?)\b)/gi, (_, n) => (n === "1" ? "¼" : "¾"))
-    .replace(/\b(\d{1,2})(?:\s+and)?\s?([¼¾])\s?(?:hours?|hrs?)\b/gi, (_, n, q) => `${n} hour ${q === "¼" ? 15 : 45} minutes`)
-    .replace(/\bthree[\s-]quarters of an\s+hour\b|¾\s*(?:of an\s+)?hours?\b/gi, " 45 minutes")
-    .replace(/\b(\d{1,2}|an?|one|two|three) hours? and (a|three) quarters?\b/gi, (_, n, q) => `${n} hour ${q === "a" ? 15 : 45} minutes`)
-    .replace(/\b(?:a )?quarter (?:of an )?hour\b|¼\s*(?:of an\s+)?hours?\b/gi, "15 minutes")
-    .replace(/\b(\d{1,2})\s?h(?:rs?|ours?)?\s?(\d{1,2})\s?(?:m|mins?|minutes?)\b/gi, "$1 hours $2 minutes");
-
-  //: The times a step names, in seconds, each once; the shorter end of a range, so it is looked at in time.
-  function times(text) {
-    const out = [];
-    const value = (word) => WORDS[word.toLowerCase()] ?? (word[1] === "/" ? word[0] / word[2] : Number(word));
-    for (const m of plainTimes(String(text)).replace(EVERY, ";").matchAll(TIME)) {
-      const unit = /^h/i.test(m[5]) ? 3600 : /^m/i.test(m[5]) ? 60 : 1;
-      if (unit === 1 && /^(?:an?|one)$/i.test(m[1])) continue; // "wait a second"
-      const half = m[2] || m[3] || m[4] || m[6] ? 0.5 : 0;
-      const seconds = Math.round((value(m[1]) + half) * unit + (m[7] ? value(m[7]) * 60 : 0) + (m[8] ? value(m[8]) : 0));
-      if (seconds >= 5 && seconds <= 86400 && !out.includes(seconds)) out.push(seconds);
-    }
-    return out;
+    return { steps, needs: steps.length ? needs : [] };
   }
 
   function timeWords(seconds) {
@@ -146,81 +91,53 @@
     return [h && `${h} h`, m && `${m} min`, s && `${s} s`].filter(Boolean).join(" ");
   }
 
-  const GLYPHS = { "¼": 1 / 4, "½": 1 / 2, "¾": 3 / 4, "⅓": 1 / 3, "⅔": 2 / 3, "⅛": 1 / 8 };
-  //: One amount as written: "1 1/2", "3/4", "1½", "1,000", "1.5".
-  const AMOUNT = "(?:\\d+(?:\\s+|-)\\d/\\d|\\d/\\d|(?:\\d+\\s?)?[¼½¾⅓⅔⅛]|(?!0\\d)(?:\\d{1,3}(?:,\\d{3})+|\\d+(?:[.,]\\d{1,2})?))";
-  //: And the far end of a range, with its unit said at both ends or once: "100g-150g", "½ to ¾".
-  const RANGE = `(?:(\\s?(?:k?g|mg|[mc]?l|oz|lbs?|cups?|tbsp|tsp)\\b)?(\\s*[-–]\\s*|\\s+to\\s+)(${AMOUNT}))?`;
-  const NOT_AN_AMOUNT = "(?!\\s*-?\\s*(?:°|[CFWVA]\\b|(?:st|nd|rd|th|Ah|mAh|amps?|volts?|watts?|bar|psi)\\b|cm\\b|mm\\b|inch|in\\.|\"|%|/|:))"
-    + "(?!\\s*(?:[-–]|to\\b)\\s*[\\d¼½¾⅓⅔⅛])(?![\\d]|[.,]\\d)";
-  const LEADING = new RegExp(`^(\\W{0,3}?)(${AMOUNT})${RANGE}${NOT_AN_AMOUNT}`);
-  const MEASURED = new RegExp(
-    `((?:^|[\\s(,:]))(${AMOUNT})${RANGE}(?=\\s?(?:k?g|mg|[mc]?l|litres?|liters?|tbsp|tsp|cups?|oz|lbs?|pints?|cloves?|tins?|cans?)\\b)`);
-  //: "two 400g tins": how many is the word, and the size of each stays.
-  const COUNTS = ["one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve"];
-  const COUNTED = new RegExp(`^(\\W{0,3}?)(${COUNTS.join("|")})(?=\\s)`, "i");
-
-  //: One amount said two ways, "225g/8oz" or "500g (1lb 2oz)": both are worked out. "1 tin (400g)" is one tin, and two are.
-  const UNIT = "(?:k?g|mg|[mc]?l|fl\\.? ?oz|oz|lbs?|litres?|liters?|pints?|cups?|tbsp|tsp)\\b\\.?";
-  const SAID = `(?:\\d+ )?[\\d.,/¼½¾⅓⅔⅛–-]+ ?${UNIT}`;
-  const PAIRED = new RegExp(`^\\W{0,3}${SAID}(?: ?[/(,+] ?| )${SAID}(?: ${SAID})?`, "i");
-  const EACH = new RegExp(`(^|[^\\d.,/]\\/|[^\\d.,/])(${AMOUNT})${RANGE}(?=\\s?${UNIT})`, "gi");
-
-  //: "1,000" is a thousand and "1,5" is one and a half.
-  const amount = (words) => Number(/,\d{3}/.test(words) ? words.replaceAll(",", "") : words.replace(",", "."));
-
-  //: An `AMOUNT` as a number: the whole, then the fraction written after it.
-  function valueOf(words) {
-    const [, whole, top, bottom] = words.match(/^(?:(\d+)(?:\s+|-))?(\d)\/(\d)$/) || [];
-    if (top) return Number(whole || 0) + top / bottom;
-    const glyph = GLYPHS[words.at(-1)];
-    return glyph ? Number(words.slice(0, -1)) + glyph : amount(words);
-  }
-
-  function amountWords(n) {
-    if (n >= 100) return String(Math.round(n / 5) * 5);
-    if (n >= 20) return String(Math.round(n));
-    const whole = Math.floor(n + 0.04);
-    const rest = n - whole;
-    if (Math.abs(rest) < 0.05) return String(whole);
-    const glyph = Object.keys(GLYPHS).find((g) => Math.abs(GLYPHS[g] - rest) < 0.04);
-    return glyph ? `${whole || ""}${glyph}` : String(Math.round(n * 10) / 10);
-  }
-
-  //: An ingredient for more or fewer people: its first amount, "500g", "1 ½ cups", "2-3 cloves" or "Flour, 500g". An
-  //: oven's heat or a tin's width is not one.
-  function scaled(text, by) {
-    if (by === 1) return text;
-    const times = (words) => amountWords(valueOf(words) * by);
-    const swap = (whole, before, first, unit = "", dash, end) => `${before}${times(first)}${dash ? `${unit}${dash}${times(end)}` : ""}`;
-    const counted = (whole, before, word) => {
-      const n = (COUNTS.indexOf(word.toLowerCase()) + 1) * by;
-      const said = COUNTS[n - 1] || amountWords(n);
-      return before + (word[0] === word[0].toUpperCase() ? said[0].toUpperCase() + said.slice(1) : said);
-    };
-    if (COUNTED.test(text)) return text.replace(COUNTED, counted);
-    const pair = text.match(PAIRED)?.[0];
-    if (pair) return pair.replace(EACH, swap) + text.slice(pair.length);
-    return LEADING.test(text) ? text.replace(LEADING, swap) : text.replace(MEASURED, swap);
-  }
-
-  //: The things listed as needed that a step names, by the last word of each: "200g strong flour" in "Mix the flour".
-  //: Of two that share it, icing sugar and caster sugar, the one the step names in full.
-  const NOT_A_THING = new RegExp("^(?:.*\\p{L}{3}ed|large|small|medium|fresh|fine|finely|roughly|warm|cold|hot|optional|each|more|extra"
-    + "|taste|serve|tbsp|tsp|cups?|grams?|pinch|handful|packs?|packets?)$", "u");
   const lineOf = (text) => text.match(/^.*/)[0];
-  const stem = (word) => word.replace(/ies$/, "y").replace(/oes$/, "o").replace(/s$/, "");
-  const wordsIn = (text) => (text.toLowerCase().match(/\p{L}{3,}/gu) || []);
 
-  function uses(needs, text) {
-    const said = new Set(wordsIn(text).map(stem));
-    const found = needs.flatMap((need) => {
-      const name = lineOf(need.text).replace(/\([^)]*\)/g, " ").split(/[,;:]| (?:-|–|for|to) /i)[0];
-      const things = name.split(/\band\b|\bor\b|&/i).map((part) => wordsIn(part).filter((w) => !NOT_A_THING.test(w)).map(stem));
-      const thing = things.find((words) => words.length && said.has(words.at(-1)));
-      return thing ? [{ need, last: thing.at(-1), full: thing.every((word) => said.has(word)) }] : [];
+  //: --- What the server reads in them -----------------------------------------------------------------------------
+
+  //: The route's caps (`StepsBody`, api/routes_utilities.py): what is past them has no timers and stays as written.
+  const STEPS_MAX = 200;
+  const STEP_CHARS = 4000;
+  const TEXT_CHARS = 100000;
+
+  //: Each step's times, the things it uses and whether it writes amounts, and each need for the number served. Asked
+  //: on opening and at each change of that number; only the last answer is taken. It writes nothing (`readOnly`).
+  function ask(page) {
+    const mine = ++page.asked;
+    const cut = (list) => list.slice(0, STEPS_MAX).map((item) => item.text.slice(0, STEP_CHARS));
+    const body = { text: page.text.slice(0, TEXT_CHARS), steps: cut(page.steps), needs: cut(page.needs), n: page.state.n ?? null };
+    apiJson("/utilities/steps", { method: "POST", readOnly: true, body: JSON.stringify(body) }).then(
+      (read) => mine === page.asked && took(page, read, false),
+      () => mine === page.asked && took(page, page.read, true));
+  }
+
+  //: An answer, or none: drawn into the page that is open, the timers once the Clock is there to run them.
+  function took(page, read, failed) {
+    Object.assign(page, { read, failed, serves: read?.serves });
+    page.state.n ??= page.serves?.n;
+    const timed = read?.times.some((times) => times.length);
+    (timed ? ensureModule("utilities") : Promise.resolve()).then(() => {
+      if (!page.ui.open) return;
+      drawRead(page);
+      if (!timed || page.ticking) return;
+      page.ticking = true;
+      page.tick();
+      secondTick.add(page.tick);
     });
-    return found.filter((one) => one.full || !found.some((other) => other.full && other.last === one.last)).map((one) => one.need);
+  }
+
+  //: The number served as shown: with no answer for another, the amounts are as written.
+  const served = ({ state, serves, failed }) => (failed ? serves?.n : state.n);
+
+  //: The words of the step stay where they are: what was read goes under them and beside them.
+  function drawRead(page) {
+    const { state, ui, needs } = page;
+    const why = page.failed ? "The times and amounts could not be worked out. Close these steps and open them again." : "";
+    ui.why.textContent = why;
+    if (needs.length) drawNeeds(page, state.at < 0 ? why : "");
+    if (state.at < 0) return;
+    drawUses(page, state.at);
+    drawTimers(page);
   }
 
   //: --- The place, kept on this device ----------------------------------------------------------------------------
@@ -292,20 +209,20 @@
       return;
     }
     const name = thing.title || noteNamePlain(thing.content, 80) || "Steps";
-    show({ ...plan, key: `${kind}:${id}`, name, timerName: (n) => (thing.is_private ? `Step ${n}` : `${clipText(name, 40)}, step ${n}`) });
+    show({ ...plan, text: thing.content, key: `${kind}:${id}`, name, timerName: (n) => (thing.is_private ? `Step ${n}` : `${clipText(name, 40)}, step ${n}`) });
   }
 
   //: Everything one open page of steps shares: the plan (`read`), where it is, and its parts on the page (`ui`).
   function show(plan) {
-    const { steps, needs, serves, key } = plan;
+    const { steps, needs, key } = plan;
     const first = needs.length ? -1 : 0;
     const was = places.all()[key];
     const same = was?.of === steps.length;
     //: A checklist part ticked in the text opens at the first line still open.
     const open = Math.max(first, steps.some((step) => step.done) ? steps.findIndex((step) => !step.done) : first);
-    const state = { at: same ? Math.min(was.at, steps.length - 1) : open, got: new Set(same ? was.got : []), n: (same && was.n) || serves?.n };
+    const state = { at: same ? Math.min(was.at, steps.length - 1) : open, got: new Set(same ? was.got : []), n: (same && was.n) || undefined };
     const ui = { paints: [] };
-    const page = { ...plan, first, state, ui, voice: stepVoice(ui) };
+    const page = { ...plan, first, state, ui, voice: stepVoice(ui), asked: 0, read: null };
     page.save = () => places.keep(key, { of: steps.length, at: state.at, got: [...state.got], n: state.n });
     page.last = () => state.at === steps.length - 1;
     page.go = (to) => {
@@ -326,34 +243,30 @@
       });
     }
 
-    function tick() {
+    page.tick = () => {
       ringAgain(key);
       ui.paints.forEach((paint) => paint());
       drawOtherTimers(page);
-    }
+    };
 
     function sheet() {
-      let shut = false;
       live = ui;
+      ui.open = true;
       openSheet({
         label: plan.name, name: "follow",
         build: (card, close) => buildPage(page, card, close),
         onClose() {
-          shut = true;
+          ui.open = page.ticking = false;
           page.voice.hush();
-          secondTick.remove(tick);
+          secondTick.remove(page.tick);
           letGo();
         },
       });
       const letGo = keepScreenOn();
       ui.next.focus();
-      if (steps.some((step) => times(step.text).length)) {
-        ensureModule("utilities").then(() => {
-          if (shut) return;
-          tick();
-          secondTick.add(tick);
-        });
-      }
+      //: Come back to ("Go back"), what was read is still there.
+      if (page.read && !page.failed) took(page, page.read, false);
+      else ask(page);
     }
     sheet();
   }
@@ -381,7 +294,8 @@
 
   //: --- What you need ---------------------------------------------------------------------------------------------
 
-  function needRow({ state, serves, save }, need, i) {
+  function needRow(page, need, i) {
+    const { state, save, read, failed } = page;
     const row = node("label", "follow-need");
     row.need = need;
     const box = Object.assign(document.createElement("input"), { type: "checkbox", checked: state.got.has(i) });
@@ -390,7 +304,8 @@
       save();
     });
     const words = node("span", "");
-    renderInlineMarkdown(words, scaled(need.text.replace(/\s*\n\s*/g, " "), serves ? state.n / serves.n : 1));
+    const worked = !failed && need.text.length <= STEP_CHARS ? read?.rows[i] : undefined;
+    renderInlineMarkdown(words, worked ?? need.text.replace(/\s*\n\s*/g, " "));
     row.append(box, words);
     return row;
   }
@@ -398,28 +313,33 @@
   //: "Serves − 4 +": the amounts below it for more or fewer.
   function servesLine(page) {
     const { state, serves, ui } = page;
+    const n = served(page);
     const by = (step, icon, label) => {
       const button = smallButton(icon, label, () => {
         state.n = Math.min(99, Math.max(1, state.n + step));
         page.save();
         drawNeeds(page);
-        if (state.at >= 0) drawUses(page, page.steps[state.at]);
-        ui.needs.querySelector(`[aria-label="${label}"]`)?.focus();
+        if (state.at >= 0) drawUses(page, state.at);
+        ask(page);
       });
       button.classList.add("icon-only", "ghost");
       button.setAttribute("aria-label", label);
-      button.disabled = state.n + step < 1 || state.n + step > 99;
+      button.disabled = page.failed || n + step < 1 || n + step > 99;
       return button;
     };
     const line = node("div", "follow-serves");
-    const count = node("strong", "", String(state.n));
+    const count = node("strong", "", String(n));
     count.setAttribute("aria-live", "polite");
     line.append(node("span", "", serves.word), by(-1, "ph:minus", "Fewer"), count, by(1, "ph:plus", "More"));
     return line;
   }
 
-  function drawNeeds(page) {
-    const { needs, serves, state, ui } = page;
+  //: Drawn again when the number changes or is worked out, the keyboard left where it was.
+  function drawNeeds(page, why = "") {
+    const { needs, serves, ui } = page;
+    const focused = ui.needs.contains(document.activeElement) ? document.activeElement : null;
+    const label = focused?.getAttribute("aria-label");
+    const ticked = [...ui.needs.querySelectorAll(".follow-need")].findIndex((row) => row.contains(focused));
     const rows = node("div", "follow-need-rows");
     let heading = null;
     needs.forEach((need, i) => {
@@ -429,8 +349,11 @@
     });
     ui.needs.replaceChildren(node("h3", "", "What you need"));
     if (serves) ui.needs.append(servesLine(page));
-    if (serves && state.n !== serves.n) ui.needs.append(node("p", "muted text-sm", `Written for ${serves.n}. Amounts written in the steps stay.`));
+    if (serves && served(page) !== serves.n) ui.needs.append(node("p", "muted text-sm", `Written for ${serves.n}. Amounts written in the steps stay.`));
+    if (why) ui.needs.append(node("p", "muted text-sm", why));
     ui.needs.append(rows);
+    if (ticked >= 0) rows.querySelectorAll(".follow-need")[ticked]?.children[0].focus();
+    else if (label) ui.needs.querySelector(`[aria-label="${label}"]`)?.focus();
   }
 
   //: --- Timers ----------------------------------------------------------------------------------------------------
@@ -505,13 +428,22 @@
 
   //: What the step uses, with its amounts for the number being served: on the list beside it, or on a line of its own
   //: where there is no room for the list.
-  function drawUses({ needs, serves, state, ui }, step) {
-    const used = uses(needs, step.text);
-    const other = serves && state.n !== serves.n;
-    const amounts = used.map((need) => noteNamePlain(scaled(lineOf(need.text), other ? state.n / serves.n : 1), 60));
-    ui.uses.textContent = used.length ? `${other ? `For ${state.n}` : "You need"}: ${amounts.join(" · ")}` : "";
-    ui.written.textContent = other && MEASURED.test(step.text) ? `The amounts written in this step are for ${serves.n}.` : "";
-    for (const row of ui.needs.querySelectorAll(".follow-need")) row.classList.toggle("is-used", used.includes(row.need));
+  function drawUses(page, at) {
+    const { needs, serves, ui, read } = page;
+    const used = (read?.uses[at] || []).map((i) => ({ need: needs[i], i }));
+    const n = served(page);
+    const other = serves && n !== serves.n;
+    const amounts = used.map(({ need, i }) => noteNamePlain((other && read.names[i]) || lineOf(need.text), 60));
+    ui.uses.textContent = used.length ? `${other ? `For ${n}` : "You need"}: ${amounts.join(" · ")}` : "";
+    ui.written.textContent = other && read.measured[at] ? `The amounts written in this step are for ${serves.n}.` : "";
+    const marked = used.map((one) => one.need);
+    for (const row of ui.needs.querySelectorAll(".follow-need")) row.classList.toggle("is-used", marked.includes(row.need));
+  }
+
+  function drawTimers(page) {
+    const { state, ui, read } = page;
+    ui.paints = [];
+    ui.timers.replaceChildren(...(read?.times[state.at] || []).map((seconds) => timerButton(page, seconds)));
   }
 
   function drawStep(page) {
@@ -521,8 +453,8 @@
     ui.part.textContent = /^(?:method|steps|instructions|directions)$/i.test(step.heading) ? "" : step.heading;
     ui.words.replaceChildren();
     renderMarkdown(ui.words, step.text);
-    drawUses(page, step);
-    ui.timers.replaceChildren(...times(step.text).map((seconds) => timerButton(page, seconds)));
+    drawUses(page, state.at);
+    drawTimers(page);
     ui.after.textContent = next ? `Next: ${clipText(noteNamePlain(next.text), 120)}` : "";
   }
 
@@ -591,9 +523,10 @@
     ui.words.setAttribute("aria-live", "polite"); // the words alone: a timer beside them changes each second
     ui.uses = node("p", "follow-uses");
     ui.written = node("p", "muted");
+    ui.why = node("p", "muted");
     ui.timers = node("div", "follow-timers");
     ui.after = node("p", "muted follow-next");
-    ui.step.append(ui.part, ui.words, ui.uses, ui.written, ui.timers, ui.after);
+    ui.step.append(ui.part, ui.words, ui.uses, ui.written, ui.timers, ui.why, ui.after);
     ui.needs = node("aside", "follow-needs");
     ui.needs.setAttribute("aria-label", "What you need");
     ui.main = node("div", "follow-main");
@@ -625,5 +558,5 @@
     drawPage(page);
   }
 
-  ensureModule.follow.open = Object.assign(openFollowAlong, { read, times, scaled, timeWords, uses });
+  ensureModule.follow.open = Object.assign(openFollowAlong, { read });
 })();
