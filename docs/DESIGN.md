@@ -387,6 +387,8 @@ What six kinds of product already taught the people who use this one, and the nu
 **HIG and Material 3.** Sheets rise from the bottom, dialogs are decisions. Sets: 44px targets under a finger, motion of
 120, 180 and 240ms.
 
+A reset of a whole settings page offers its sections to untick first, as `resetAppearance` does (settings-appearance.js). A pane's "Reset N changes" lists its changed rows the same way (`askSettingRows`, settings-rows.js).
+
 ## Before you finish
 
 1. Both modes, at 1440, 1024 and 390. Then high contrast, compact, large text and glass on.

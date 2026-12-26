@@ -451,7 +451,7 @@ function setActiveChoice(button, on) {
 //: hand-rolled `.split("\n")[0]` on a note's content everywhere else.
 function noteNamePlain(content, limit = 0) {
   const line = stripFrontmatter(String(content ?? "")).split("\n").map((l) => l.trim()).find(Boolean) || "";
-  const name = notePreviewText(flattenNoteMarkdown(line.replace(/^(?:>\s*|[-*+]\s+\[[ xX]\]\s+)+/, ""))).replace(/^[#>\s]+/, "").trim();
+  const name = notePreviewText(flattenNoteMarkdown(line.replace(/^(?:>\s*|(?:[-*+]|\d+[.)])\s+\[[ xX]\]\s+)+/, ""))).replace(/^[#>\s]+/, "").trim();
   return limit ? clipText(name, limit) : name;
 }
 

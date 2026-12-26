@@ -86,5 +86,9 @@ def test_an_error_toast_is_an_alert():
     toast, the app's own load-failed.js), a plain one stays in #toast-box's
     polite region (L440)."""
     status = _js("status.js")
-    body = status[status.index("function toast(message") :]
-    assert 'if (isError) text.setAttribute("role", "alert");' in body[:3000], "on the words: the card's buttons stay outside it"
+    words = status[status.index("toast.words = (el, message, isError)") :][:300]
+    assert 'el.setAttribute("role", "alert");' in words, "on the words: the card's buttons stay outside it"
+    #: Both writers of a failure go through it: a new toast, and a progress toast that ends in one.
+    assert "toast.words(text, message, isError);" in status
+    done = status[status.index("done(finalMessage,") :][:900]
+    assert "toast.words(words, finalMessage, isError);" in done and "text.replaceWith(words)" in done

@@ -21,7 +21,7 @@
 (() => {
   function semanticQuestionText(moved) {
     if (!moved) {
-      return "Search by meaning needs a one-time download of about 130 MB from huggingface.co and pypi.org. Keyword search works meanwhile.";
+      return `Search by meaning needs a one-time download of ${prefs.limits.search_download} from huggingface.co and pypi.org. Keyword search works meanwhile.`;
     }
     const notes =
       moved.vectors === "kept"

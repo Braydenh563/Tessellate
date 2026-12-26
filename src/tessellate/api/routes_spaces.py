@@ -4,7 +4,7 @@ from fastapi import APIRouter, BackgroundTasks, Depends, Header, HTTPException
 from pydantic import BaseModel, Field
 
 from tessellate.entry.schemas import SpaceResponse, SpaceCreate, SpaceUpdate
-from tessellate.core import backup_tidy, deps, file_bin, paths, spacelock, vault
+from tessellate.core import backup_tidy, deps, file_bin, paths, reminder_feed, spacelock, vault
 from tessellate.core.database import Entry, Space
 from tessellate.core.database import impersonate_workspace
 from tessellate.core.deps import get_session
@@ -402,6 +402,8 @@ def delete_space(
     _refuse_locked_private(bool(space.is_private), x_auth_token)
     if purge and move_to:
         raise HTTPException(400, "Choose either moving the contents or deleting them, not both.")
+    #: A space's id is its name's slug: a calendar link kept here would open the next space of that name.
+    reminder_feed.revoke(deps.get_config(), space_id)
     if purge:
         return _purge_space(session, space)
     into = space_repo.find(session, move_to) if move_to else None

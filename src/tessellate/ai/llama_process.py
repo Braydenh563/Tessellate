@@ -34,6 +34,7 @@ from pathlib import Path
 import requests
 
 from tessellate.core import egress, extras, extras_model, hardware, jobs
+from tessellate.core.extras_bundles import LOCALLLM_IDS
 from tessellate.core.subproc import NO_WINDOW
 
 from . import llama_helper
@@ -275,9 +276,7 @@ def _touch() -> None:
     _last_use = clock()
     if _timer is not None:
         _timer.cancel()
-    _timer = threading.Timer(IDLE_STOP_SECONDS, idle_check)
-    _timer.daemon = True
-    _timer.start()
+    _timer = jobs.timer(IDLE_STOP_SECONDS, idle_check)
 
 
 def idle_check() -> bool:
@@ -306,4 +305,4 @@ def reset_for_tests() -> None:
 
 
 #: A reinstall or removal of the engine or the model replaces a file the runner holds open.
-extras.on_release(extras.LOCALLLM_IDS, stop)
+extras.on_release(LOCALLLM_IDS, stop)

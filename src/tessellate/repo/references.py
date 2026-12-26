@@ -11,7 +11,9 @@ import json
 from sqlalchemy import String, case, cast, func, or_, select, text
 from sqlalchemy.orm import Session
 
-from tessellate.core.database import LIKE_ESCAPE, Entry, EntryLink, Goal, GoalItem, Reminder, WhiteboardNode, WhiteboardObject, WhiteboardSketch, like_escape
+from tessellate.core.database import (
+    LIKE_ESCAPE, Bookmark, Entry, EntryLink, Goal, GoalItem, Reminder, WhiteboardNode, WhiteboardObject, WhiteboardSketch, like_escape,
+)
 
 
 def like_part(name: str) -> str:
@@ -169,6 +171,22 @@ def reminders_holding(session: Session, like: str) -> list[Reminder]:
         )
     )
     return list(session.scalars(query))
+
+
+def goals_writing(session: Session, like: str) -> list[Goal]:
+    """Goals and lists not in the bin whose title or a step matches the LIKE pattern."""
+    step = select(GoalItem.goal_id).where(GoalItem.text.ilike(like, escape=LIKE_ESCAPE))
+    return list(session.scalars(select(Goal).where(Goal.deleted_at.is_(None), or_(Goal.title.ilike(like, escape=LIKE_ESCAPE), Goal.id.in_(step)))))
+
+
+def step_texts(session: Session, goal_id: int) -> list[str]:
+    return list(session.scalars(select(GoalItem.text).where(GoalItem.goal_id == goal_id)))
+
+
+def bookmarks_writing(session: Session, like: str) -> list[Bookmark]:
+    """Saved links not in the bin whose title or note matches the LIKE pattern."""
+    held = or_(cast(Bookmark.title, String).ilike(like, escape=LIKE_ESCAPE), cast(Bookmark.note, String).ilike(like, escape=LIKE_ESCAPE))
+    return list(session.scalars(select(Bookmark).where(Bookmark.deleted_at.is_(None), held)))
 
 
 def has_private(session: Session) -> bool:

@@ -410,6 +410,8 @@ Object.assign(LAZY_MODULES, {
   appearancePanel: ["/css/appearance-panel-lazy.css", "/css/appearance-panel-own-lazy.css", "/js/appearance-panel.js"],
   //: Settings, Appearance, Glass controls: the icon buttons' glass, fetched only while the switch is on.
   glassControls: ["/css/glass-controls-lazy.css"],
+  //: The controls another device, or Docker, cannot use (held-back.js's header).
+  heldBack: ["/js/held-back.js"],
   //: Ask, Chat and the Guide's screen context (screen-context.js's header).
   screenContext: ["/js/screen-context.js"],
   //: Word-style equation fields, MathLive and its glue (math-field.js's header; INBOX 1473 a):
@@ -501,7 +503,7 @@ Object.assign(LAZY_MODULES, {
   //: The "/" and "[[" menu (editor.js; L-general-153): the first selection bar, inline AI or note box brings it, as does the library bundle; editor-boot.js is what boot reads.
   editor: ["/js/picture-name.js", "/js/editor.js"],
   //: Saving a note and watching it get filed (capture-save.js; L-general-153): the first Save, Ctrl+Enter or filing watch brings it.
-  captureSave: ["/js/capture-save.js"],
+  captureSave: ["/js/notes-list-late.js", "/js/capture-save.js"],
   things: ["/css/inbox-lazy.css", "/js/things-open.js"],
   //: The capture box's document chips and tag suggestions, the Ask box's stop, retry and copy, a note's highlight and the Ask history badge (capture-ask-more.js; L-general-153): the first gesture brings it.
   captureAskMore: ["/js/picture-name.js", "/js/sheets-selects-late.js", "/js/editor.js", "/js/capture-ask-more.js"],
@@ -530,6 +532,8 @@ Object.assign(LAZY_MODULES, {
   graph3d: [...LAZY_MODULES.graph, "/js/graph-3d-shape.js", "/js/graph-3d-paint.js", "/js/graph-3d.js", "/js/graph-3d-tour.js"],
   //: Who an "@" means: the menu's rows, the chips in drawn text, the peek (mention.js's header).
   mention: ["/js/mention.js"],
+  //: "Link Ada Lovelace?" under a name typed without "@" (name-offer.js).
+  nameOffer: ["/css/library-lazy.css", "/js/picture-name.js", "/js/editor.js", "/js/mention.js", "/js/name-offer.js"],
   //: The board's sidebar, layers and shape picker (L-whiteboard-2500), fetched by the first use of any of them.
   boardSide: [
     ...LAZY_MODULES.boards,

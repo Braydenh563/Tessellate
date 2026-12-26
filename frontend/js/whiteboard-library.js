@@ -1341,7 +1341,8 @@
 
   async function wbLibImportFile(file) {
     if (!file) return;
-    if (file.size > 8 * 1024 * 1024) return toast("That file is too large to be a library (8 MB at most).", "info");
+    const mb = 8;
+    if (file.size > mb * 1024 * 1024) return toast(`That file is too large to be a library (${mb} MB at most).`, "info");
     let body;
     let note = "";
     const text = await file.text();

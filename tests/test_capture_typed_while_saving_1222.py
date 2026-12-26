@@ -56,7 +56,7 @@ const settle = async () => { for (let i = 0; i < 30; i++) await null; };
 
 
 def _node(script: str):
-    save, wiring = _read("capture-save.js"), _read("settings-wiring.js")
+    save, wiring = _read("capture-save.js"), _read("settings-wiring.js") + _read("notes-list-late.js")
     parts = [STUBS, _function(_read("capture-ask-more.js"), "function resetCaptureForm(")]
     parts += [_function(wiring, f"function {name}(") for name in ("stagedImageUrl", "rewriteStagedUrls")]
     parts.append(_function(save, "function clearStagedImages("))

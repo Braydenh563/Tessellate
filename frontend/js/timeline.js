@@ -1288,7 +1288,7 @@ async function timelineDayPages(first, end) {
 
 //: A day's name for a screen reader and a tooltip, with whether it has a page (`null`: not known, so not said).
 function timelineDayLabel(key, has) {
-  const long = new Date(`${key}T00:00:00`).toLocaleDateString(undefined, { weekday: "long", day: "numeric", month: "long" });
+  const long = clockOptions.day(new Date(`${key}T00:00:00`), { weekday: "long", day: "numeric", month: "long" });
   return { long, label: has === null ? long : `${long}, ${has ? "has a page" : "no page yet"}` };
 }
 
@@ -1595,8 +1595,8 @@ function timelineSetRowOpen(row, on) {
 //: of it in those calls. A formatter made with the same locale and options
 //: formats identically, so the text is unchanged.
 const TIMELINE_ROW_TIME = clockOptions.formatter({ hour: "numeric", minute: "2-digit" });
-const TIMELINE_ROW_DAY = new Intl.DateTimeFormat(undefined, { day: "numeric", month: "short" });
-TIMELINE_ROW_DAY.named = new Intl.DateTimeFormat(undefined, { weekday: "short", day: "numeric", month: "short" });
+const TIMELINE_ROW_DAY = clockOptions.days({ day: "numeric", month: "short" });
+TIMELINE_ROW_DAY.named = clockOptions.days({ weekday: "short", day: "numeric", month: "short" });
 const TIMELINE_ROW_WRITTEN = clockOptions.formatter({
   year: "numeric", month: "numeric", day: "numeric",
   hour: "numeric", minute: "numeric", second: "numeric",

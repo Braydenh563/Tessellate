@@ -10,6 +10,8 @@ from pathlib import Path
 
 from tests._app_js import frontend_text
 from tests.test_graph_label_clarity import _function, _run
+from tests._js_run import function
+from tests._js_run import run as run_js
 
 HTML = Path("frontend/surfaces/graph.html").read_text(encoding="utf-8")
 CSS = Path("frontend/css/02-chat-graph.css").read_text(encoding="utf-8")
@@ -42,10 +44,32 @@ def test_the_map_zooms_out_past_the_scale_its_bubbles_start_at() -> None:
 
 
 def test_the_floor_is_measured_when_a_gesture_starts_and_when_the_notes_rest() -> None:
-    assert POINTER.count("gcZoomFloor(s)") == 2, "a wheel and a pinch"
-    assert "GraphCanvasKit.gcZoomFloor();" in _function(frontend_text("graph.js"), "graphZoomBy")
-    worker = Path("frontend/js/graph-canvas-worker.js").read_text(encoding="utf-8")
-    assert "gcZoomFloor(s);" in worker
+    """Source text: the zoom filter is an inline arrow, cut out of its file and run in node with the two functions."""
+    pointer = Path("frontend/js/graph-canvas-pointer.js").read_text(encoding="utf-8")
+    held = pointer[pointer.index(".filter((event) => {") + len(".filter(") :]
+    held = "const wheelOrDrag = " + held[: held.index("\n      })") + len("\n      }")] + ";"
+    source = "\n".join([held, function("graph.js", "graphZoomBy"), function("graph-canvas-worker.js", "gcOnWorkerEnd")])
+    stands = """
+    let floors = 0;
+    const floor = () => floors++, GC = { gcZoomFloor: floor, gcReveal: () => {} }, GraphCanvasKit = { gcZoomFloor: floor };
+    const s = { panning: false, size: "pane", nodes: [] }, gcTab = { svg: "tab" };
+    const graphZoom = "zoom", graphSvg = "tab", graphGlide = () => {};
+    const gcWorldPoint = () => [0, 0], gcNodeAtWorld = () => null, gcPlateAtWorld = () => null;
+    const gcGlideFinish = () => {}, gcDrawHeld = () => {}, gcSavePositions = () => {}, gcRequestDraw = () => {};
+    const graphMinimapQueuePaint = () => {}, gcAutoFitDone = () => true, gcSetAutoFitDone = () => {};
+    """
+    body = """
+    const after = (act) => { floors = 0; act(); return floors; };
+    return {
+      wheel: after(() => wheelOrDrag({ type: "wheel" })),
+      pinch: after(() => wheelOrDrag({ type: "touchstart", touches: [1, 2] })),
+      drag: after(() => wheelOrDrag({ type: "mousedown", button: 0 })),
+      panning: after(() => { s.panning = true; wheelOrDrag({ type: "wheel" }); }),
+      button: after(() => graphZoomBy(2)),
+      rest: after(() => gcOnWorkerEnd(s)),
+    };
+    """
+    assert run_js(source, stands, body) == {"wheel": 1, "pinch": 1, "drag": 0, "panning": 0, "button": 1, "rest": 1}
 
 
 def test_fit_to_screen_brings_in_every_note_on_a_phone_too() -> None:
