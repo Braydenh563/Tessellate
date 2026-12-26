@@ -88,7 +88,7 @@
     position: absolute;
     clip-path: inset(50%);
     width: 1px;
-    height: 1px;
+    white-space: nowrap;
     overflow: hidden;
   }
   /* The emblem is the way to your spaces: the mark over the name of the one you are in. */
@@ -2204,12 +2204,10 @@
 :root[data-design="blend"] .blend-side button > span:has(> i) {
   display: none;
 }
+/* How many there are is said once, at the head of the page you choose, for every kind alike. */
 :root[data-design="blend"] .blend-side .library-chip-count {
-  margin-left: auto;
-  color: var(--muted);
-  font-size: var(--text-sm);
-  font-weight: 400;
-  font-variant-numeric: tabular-nums;
+  position: absolute;
+  clip-path: inset(50%);
 }
 
 /* A reminder's quick changes come over the end of its row, so its words have the row until you reach for them. */
@@ -3283,7 +3281,7 @@
   :root[data-design="blend"] #tab-notes section:is(#capture, #writing-room, #ask, #questions, #goals, #tasks, #promises) > .dock h2 {
     position: absolute;
     width: 1px;
-    height: 1px;
+    white-space: nowrap;
     overflow: hidden;
     clip-path: inset(50%);
   }
@@ -3588,7 +3586,7 @@
 :root[data-design="blend"] #capture .capture-tab-hint {
   position: absolute;
   width: 1px;
-  height: 1px;
+  white-space: nowrap;
   overflow: hidden;
   clip-path: inset(50%);
 }
@@ -3868,7 +3866,7 @@
   :root[data-design="blend"] #tab-library .library-view-section :is(section, .card, .tab-main) > .dock h2 {
     position: absolute;
     width: 1px;
-    height: 1px;
+    white-space: nowrap;
     overflow: hidden;
     clip-path: inset(50%);
   }
@@ -5593,7 +5591,7 @@
 :root[data-design="blend"] .finder-card > .finder-head .dialog-head-title {
   position: absolute;
   width: 1px;
-  height: 1px;
+  white-space: nowrap;
   overflow: hidden;
   clip-path: inset(50%);
 }
@@ -6360,7 +6358,6 @@
   border: 0;
 }
 :root[data-design="blend"] .tabs-line.tabs-line > button:is(.active, [aria-selected="true"]) {
-  --tab-line: var(--ink);
   border-bottom-color: var(--ink);
   box-shadow: none;
 }
@@ -6450,7 +6447,7 @@
   :root[data-design="blend"] #dash-customise .dock-word {
     position: absolute;
     width: 1px;
-    height: 1px;
+    white-space: nowrap;
     overflow: hidden;
     clip-path: inset(50%);
   }
@@ -6476,7 +6473,7 @@
   :root[data-design="blend"] #chat-offline > .ai-offline-text {
     position: absolute;
     width: 1px;
-    height: 1px;
+    white-space: nowrap;
     overflow: hidden;
     clip-path: inset(50%);
   }
@@ -6496,7 +6493,7 @@
   :root[data-design="blend"] #capture > .dock > .dock-identity > h2 {
     position: absolute;
     width: 1px;
-    height: 1px;
+    white-space: nowrap;
     overflow: hidden;
     clip-path: inset(50%);
   }
