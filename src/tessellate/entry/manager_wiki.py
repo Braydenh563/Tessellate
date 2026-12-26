@@ -131,14 +131,19 @@ def find_by_wiki_name(session: Session, name: str, deleted: bool = False) -> Ent
         .order_by(*SCREEN_ORDER)
     ).all()
     candidates = [e for e in candidates if wiki_opening(e.content).startswith(wanted)]
+    if not candidates:
+        return _note_of_heading(session, wanted, deleted)
+    return _the_one_read(candidates, wanted)
+
+
+def _the_one_read(candidates: list[Entry], wanted: str) -> Entry | None:
+    """Of the notes and boards starting with `wanted`, in `SCREEN_ORDER`, the one a click opens."""
     exact = [e for e in candidates if wiki_opening(e.content) == wanted]
     if exact:  # its name, exactly: the whole opening line
         return next((e for e in exact if e.is_board), exact[0])
     #: `[[@Ada]]` is a person (`entry/people.py`), never the note that only starts "@Ada rang".
     notes = [] if wanted.startswith("@") else [e for e in candidates if not e.is_board]
-    if notes:
-        return max(notes, key=lambda e: screen_rank(e, e.content))
-    return None if candidates else _note_of_heading(session, wanted, deleted)
+    return max(notes, key=lambda e: screen_rank(e, e.content), default=None)
 
 
 

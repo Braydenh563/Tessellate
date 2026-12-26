@@ -184,6 +184,13 @@ def _linkable(new: str) -> list[str]:
     return [one for one in [sentence] * (len(sentence.split()) > 1) + [fits] if writable_name(one)]
 
 
+def _full_link(session: Session, new: str, item) -> str | None:  # noqa: ANN001
+    """What `[[the old name]]` becomes: the new one, or for a first line closing with #tags what its short links take."""
+    if writable_name(new):
+        return new
+    return _stand_in(session, new, item) if _by_prefix(session, item) else None
+
+
 def _stand_in(session: Session, new: str, item) -> str | None:  # noqa: ANN001
     """What a link becomes where it cannot, or need not, hold `new` as it is. None if nothing safe would open `item`."""
     return next((name for name in _linkable(new) if _opens(session, name, item)), None)
@@ -264,20 +271,24 @@ def _blocked(session: Session, new: str, item) -> str | None:  # noqa: ANN001
     return "taken" if others else None
 
 
-def _plan(session: Session, old: str, new: str, item) -> dict:  # noqa: ANN001
-    """What renaming `item` from `old` to `new` would touch, and what it would not."""
+def _swaps(session: Session, old: str, new: str, item) -> tuple[Callable[[str], str], dict[str, str], str | None]:  # noqa: ANN001
+    """(a text with its links renamed, the ones written otherwise than `new`, what the full link becomes)."""
     short = _short_links(session, old, new, item)
-    #: A first line with closing #tags: the full link takes what the short ones take.
-    to = new if writable_name(new) else _stand_in(session, new, item) if _by_prefix(session, item) else None
+    to = _full_link(session, new, item)
     swaps = [_swapper(session, old, to or new)] if to or not short else []
     swaps += [_swapper(session, was, now) for was, now in short.items()]
-    if to and to != new:
-        short = {**short, old: to}
 
     def swap(text: str) -> str:
         for one in swaps:
             text = one(text)
         return text or ""
+
+    return swap, ({**short, old: to} if to and to != new else short), to
+
+
+def _plan(session: Session, old: str, new: str, item) -> dict:  # noqa: ANN001
+    """What renaming `item` from `old` to `new` would touch, and what it would not."""
+    swap, short, to = _swaps(session, old, new, item)
 
     #: An imported note keeps its file's name, so links by it still reach it.
     stays = not isinstance(item, Document) and ("vault", item.id) in _answering(session, old)
