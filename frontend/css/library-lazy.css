@@ -8926,6 +8926,13 @@ Every other embed in this editor draws an *object* through the renderer
 .wb-map-node.wb-radial-open .wb-map-actions {
   visibility: hidden;
 }
+/* Several topics picked have no one "child of this" to offer, and their pairs
+   lay over each other down a column (L-whiteboard-9600). The pointed-at one
+   keeps its own. */
+.wb-map-node.wb-selected:not(:hover):has(~ .wb-map-node.wb-selected) > .wb-map-actions,
+.wb-map-node.wb-selected ~ .wb-map-node.wb-selected:not(:hover) > .wb-map-actions {
+  visibility: hidden;
+}
 
 /* **The node's add buttons are buttons** (INBOX 791, the owner: "a little
    hard to see and interact with"). They were transparent ghost glyphs in the
