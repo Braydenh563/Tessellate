@@ -1,0 +1,202 @@
+[
+ {
+  "id": "letter",
+  "name": "Letter",
+  "idea": "Your notebook writes you a short letter, and every underlined word opens.",
+  "home": "design/pics/letter-home.webp",
+  "note": "design/pics/letter-note.webp",
+  "ask": "design/pics/letter-ask.webp",
+  "library": "design/pics/letter-library.webp",
+  "phone": "design/pics/letter-phone.webp",
+  "theme": "Very calm. Pale grey-green paper, one pine ink, Alegreya Sans at reading size, one column. Motion: a sentence unfolds where it stands and folds back. A dark version is drawn.",
+  "gain": "One thing to read and one line to write in. Nothing to learn, no icons, very good for a screen reader and on a phone. The letter says what matters today, so nobody has to scan a page of counts.",
+  "loses": "Overview. A heavy user will find lists of 500 notes slow this way, and comparing two things side by side is not possible. The sentences must be written by fixed rules, since a small model could get a date wrong.",
+  "cost": "Medium. The day's facts exist already; the work is the sentence rules, their plurals and empty cases, and unfolding in place. Boards, the code editor and the graph would still open as full pages.",
+  "where_tabs_went": {
+   "Dashboard": "The letter itself",
+   "Notes": "'your notes' in the last sentence; its filters are words in a sentence you change",
+   "Capture, Writing room": "Type any letter on the letter and it becomes a note",
+   "Ask, Chat": "The same line at the bottom, or 'Atlas' for old conversations",
+   "Questions, Goals and lists, Tasks, Promises": "'what is due', and in the letter when they matter today",
+   "Library (all kinds)": "'the library': kinds are words in its sentence",
+   "Reminders": "'what is due'",
+   "Timeline": "'the years so far'",
+   "Graph": "'the map of links'",
+   "Settings": "'settings', with spaces, private notes, lock and quit",
+   "Notifications, Local chip": "Sentences in the letter; 'Nothing has left this computer'"
+  },
+  "extra": [
+   "design/pics/letter-home.dark.webp",
+   "design/pics/letter-phone-note.webp",
+   "design/pics/letter-unfold.webp"
+  ]
+ },
+ {
+  "id": "rows",
+  "name": "Rows",
+  "idea": "Every note is a row and every verb is a key.",
+  "home": "design/pics/rows-home.webp",
+  "note": "design/pics/rows-note.webp",
+  "ask": "design/pics/rows-ask.webp",
+  "library": "design/pics/rows-library.webp",
+  "phone": "design/pics/rows-phone.webp",
+  "theme": "Dense and keyboard-led. White, black for the selected row, vermilion for keys. IBM Plex Sans and Mono. No motion at all: panes change at once. A dark version is drawn.",
+  "gain": "Four panes follow the cursor, so notes, what is due, the open note and its links are seen together. No menus to dig in: Space shows every key. Fastest for somebody with thousands of notes.",
+  "loses": "Warmth, and anybody who does not want to learn keys. Everything can be clicked, but the pointer is second here. Pictures are small.",
+  "cost": "Medium to high. Panes and a single key map across every surface are the work; lists would need rows drawn only while in view. Little new data.",
+  "where_tabs_went": {
+   "Dashboard": "The four panes on opening",
+   "Notes": "Pane 1, or Space h then n",
+   "Capture, Writing room": "n, or Space m n; Space o makes the note the only pane",
+   "Ask": "? on the command line",
+   "Chat": "Space a",
+   "Questions": "Space q",
+   "Goals and lists, Tasks, Promises": "Under Due in pane 2, and Space u",
+   "Library (all kinds)": "Space l, filtered by kind on the command line",
+   "Reminders": "Pane 2, or Space d",
+   "Timeline": "Space y",
+   "Graph": "Pane 4 for one note, Space g for the map",
+   "Settings": "Space 0",
+   "Spaces, lock, quit, private": "Space . , Ctrl l, Ctrl q, Space z",
+   "Notifications, Local chip": "Space ! for activity; 'local, nothing sent' at the foot"
+  },
+  "extra": [
+   "design/pics/rows-home.dark.webp",
+   "design/pics/rows-keys.webp",
+   "design/pics/rows-phone-note.webp"
+  ]
+ },
+ {
+  "id": "table",
+  "name": "Table",
+  "idea": "Your notes are sheets lying on one big table, and the ones you touched lately are nearest to you.",
+  "home": "design/pics/table-home.webp",
+  "note": "design/pics/table-note.webp",
+  "ask": "design/pics/table-ask.webp",
+  "library": "design/pics/table-library.webp",
+  "phone": "design/pics/table-phone.webp",
+  "theme": "Spatial. Green lino, a paper colour for each subject, Familjen Grotesk, and Patrick Hand for ideas. Motion: you glide and zoom, sheets are lifted and put down. The dark version is the same table with the lamp low.",
+  "gain": "You find things by where they are. Zooming out is the library, zooming in is writing. For an answer, Atlas puts the sheets it read around it, so its sources are in plain sight.",
+  "loses": "Long lists and sorting. Past some hundreds of sheets the table needs piles. Hard to do well for a screen reader or without a pointer, so a plain list has to be kept beside it.",
+  "cost": "High. The board's canvas can carry the movement, but live text on sheets, steady places for thousands of notes and a second reading order are all new.",
+  "where_tabs_went": {
+   "Dashboard": "The middle of the table, this week",
+   "Notes": "The sheets; type to find, or say a subject to go there",
+   "Capture, Writing room": "Type, and a new sheet lands in the middle; zoom in to write",
+   "Ask, Chat": "The line at the front edge; old conversations are clipped piles",
+   "Questions, Goals and lists, Tasks, Promises": "Cards along the front edge",
+   "Library (all kinds)": "The whole table, zoomed out; documents are stapled, pictures are prints, boards are larger sheets",
+   "Reminders": "The cards along the front edge, in date order",
+   "Timeline": "Distance from the middle",
+   "Graph": "Lift a sheet and its linked sheets come to it",
+   "Settings": "On the front edge line: type 'settings'",
+   "Spaces": "Other tables",
+   "Private notes, lock, quit": "A closed drawer; lock and quit by typing",
+   "Notifications, Local chip": "A slip at the front edge; 'Nothing has left this table'"
+  },
+  "extra": [
+   "design/pics/table-home.dark.webp",
+   "design/pics/table-phone-note.webp"
+  ]
+ },
+ {
+  "id": "lines",
+  "name": "Lines",
+  "idea": "Each part of your life is a coloured line, with now in the middle and what is due ahead.",
+  "home": "design/pics/lines-home.webp",
+  "note": "design/pics/lines-note.webp",
+  "ask": "design/pics/lines-ask.webp",
+  "library": "design/pics/lines-library.webp",
+  "phone": "design/pics/lines-phone.webp",
+  "theme": "Dark first, with a light version drawn. Seven clear line colours, Archivo from narrow to wide. Motion: the lines slide under a fixed now; opening a note is stopping at its stop.",
+  "gain": "Past notes, links and coming reminders are in one picture, which no tab shows today. You can see which part of your life went quiet. A note knows what came before and what is next. The answer is a route in date order.",
+  "loses": "Notes with no subject have no line, so filing has to be right or easy to fix. More than about nine subjects must be folded. Colours carry meaning, so each line also needs its name beside it, as drawn.",
+  "cost": "Medium to high. All the data is there (category, date, links, reminders). One new drawing for home, one strip for the note, one for the answer. Dense months need rules for which labels show.",
+  "where_tabs_went": {
+   "Dashboard": "The lines, with now in the middle",
+   "Notes": "The stops; pressing a line's name lists that line's notes",
+   "Capture, Writing room": "Type, and a stop appears at now",
+   "Ask, Chat": "The same bar; an answer is a route, old conversations are stops with Atlas's mark",
+   "Questions, Goals and lists, Tasks, Promises": "Ahead of now on their line; undated ones wait at the far right",
+   "Library (all kinds)": "The seven line diagrams, stops shaped by kind",
+   "Reminders": "Everything right of now",
+   "Timeline": "Everything left of now",
+   "Graph": "The thin curves between lines; ringed stops are the ones many notes meet at",
+   "Settings": "Typed in the bar, or its last item",
+   "Spaces": "Another set of lines",
+   "Private notes, lock, quit": "A line drawn closed until unlocked; lock and quit by typing",
+   "Notifications, Local chip": "In the bar at the foot; 'Local, nothing sent'"
+  },
+  "extra": [
+   "design/pics/lines-home.light.webp",
+   "design/pics/lines-note.light.webp",
+   "design/pics/lines-phone-note.webp"
+  ]
+ },
+ {
+  "id": "gloss",
+  "name": "Gloss",
+  "idea": "The page you are on is in the middle, and everything else you know is written around it.",
+  "home": "design/pics/gloss-home.webp",
+  "note": "design/pics/gloss-note.webp",
+  "ask": "design/pics/gloss-ask.webp",
+  "library": "design/pics/gloss-library.webp",
+  "phone": "design/pics/gloss-phone.webp",
+  "theme": "Bookish but busy. White page on pale blue margins, red letters that tie text to comment. Schibsted Grotesk in the middle, Newsreader around it. Motion: press a comment and it changes places with the page. A dark note is drawn.",
+  "gain": "Your older notes speak up while you write, in their own words, beside the sentence they belong to. Links stop being a list. The library is the index at the back of a book, a very quick way to find a half-remembered word.",
+  "loses": "Quiet. Some people want an empty page, so one key must clear the margins. Bad matches are more visible here than anywhere else. It needs width; on a phone comments open between the lines.",
+  "cost": "Medium. Meaning search and links give the comments; tying each one to a sentence and keeping them still while typing is the hard part. The index can be made from tags, names and headings with no model.",
+  "where_tabs_went": {
+   "Dashboard": "Today",
+   "Notes": "Notes, and in the margins",
+   "Capture, Writing room": "The page in the middle of Today; one key clears the margins",
+   "Ask": "Write a question on the page; the answer is in the middle with its sources around it",
+   "Chat": "Atlas",
+   "Questions, Goals and lists, Tasks, Promises": "Coming",
+   "Library (all kinds)": "Index: every word, person, place, file and picture by letter",
+   "Reminders": "Coming, and the right margin of Today",
+   "Timeline": "Years",
+   "Graph": "Links",
+   "Settings": "Settings, with spaces, private notes, lock and quit",
+   "Notifications, Local chip": "A red note in the margin; 'Nothing has left this computer'"
+  },
+  "extra": [
+   "design/pics/gloss-note.dark.webp",
+   "design/pics/gloss-phone-note.webp"
+  ]
+ },
+ {
+  "id": "rooms",
+  "name": "Rooms",
+  "idea": "Each subject is a room with its own colour, set up for what you do in it.",
+  "home": "design/pics/rooms-home.webp",
+  "note": "design/pics/rooms-note.webp",
+  "ask": "design/pics/rooms-ask.webp",
+  "library": "design/pics/rooms-library.webp",
+  "phone": "design/pics/rooms-phone.webp",
+  "theme": "Loud and flat. One strong colour to a room, near-black Bricolage Grotesque at poster size, white only for the page you write on. Motion: you walk sideways, the next room's wall slides in. In the dark version the walls go deep and the names keep the colour.",
+  "gain": "You always know where you are. A room can be useful in its own way: cooking keeps a recipe propped open, travel is an itinerary, work counts down. The phone's home is very clear.",
+  "loses": "Anything across subjects is weaker, and a note that belongs to two rooms needs a doorway. The colour is strong for long days. Rooms the app does not know get a plain set of furniture.",
+  "cost": "High. The shell, bands and colours are cheap; each furnished room is its own small design, with rules for what goes in it. Start with four and a plain one.",
+  "where_tabs_went": {
+   "Dashboard": "The hallway of coloured bands, the busiest tallest",
+   "Notes": "In their rooms; all together in the Storeroom",
+   "Capture, Writing room": "Type in the hallway or in any room",
+   "Ask, Chat": "The same line; an answer hangs in the room it is about, old ones are under Atlas",
+   "Questions, Goals and lists, Tasks, Promises": "On the wall of their room; the next one shows in the hallway",
+   "Library (all kinds)": "Storeroom",
+   "Reminders": "On the hallway bands, by room",
+   "Timeline": "Storeroom, by date",
+   "Graph": "Storeroom, by links; 'This note leans on' in a room",
+   "Settings": "Hallway, top right, with spaces, lock and quit",
+   "Private notes": "A room with a locked door",
+   "Notifications, Local chip": "In the hallway's top line; 'here on this computer' with each answer"
+  },
+  "extra": [
+   "design/pics/rooms-home.dark.webp",
+   "design/pics/rooms-kitchen.webp",
+   "design/pics/rooms-phone-note.webp",
+   "design/pics/rooms-travel.webp"
+  ]
+ }
+]
