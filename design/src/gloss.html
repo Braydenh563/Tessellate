@@ -6,7 +6,7 @@
 body{background:var(--bg);color:var(--ink);font:400 15.6px/1.42 Newsreader;font-optical-sizing:auto}
 .run{position:absolute;left:40px;right:40px;top:14px;height:34px;display:flex;gap:26px;font:500 14.5px/34px Schibsted;border-bottom:1px solid var(--rule);white-space:nowrap}
 .run .on{font-weight:800;box-shadow:0 3px 0 var(--red)}.run .g{flex:1}.run .s{color:var(--soft)}
-.half{position:absolute;top:62px;bottom:16px;overflow:hidden;hyphens:auto;text-align:justify}
+.half{position:absolute;top:62px;bottom:16px;overflow:hidden;font-size:16.6px}[data-screen=home] .half{font-size:17.6px}[data-screen=ask] .half{font-size:17.4px}
 .half p{margin:0 0 9px}.half .b{float:right}.half .sp{width:0}
 .L{left:40px;width:636px}.R{left:690px;width:636px}
 .L .b,.L .sp{float:right;clear:right}.R .b,.R .sp{float:left;clear:left}
@@ -16,7 +16,7 @@ body{background:var(--bg);color:var(--ink);font:400 15.6px/1.42 Newsreader;font-
 .ctr{position:absolute;background:var(--c);font:500 20.5px/1.5 Schibsted;padding:32px 38px}
 .ctr h1{font:800 34px/1.12 Schibsted;letter-spacing:-.02em;margin-bottom:16px}.ctr p{margin-bottom:14px}
 .ctr sup{font:700 14px/0 Schibsted;color:var(--red);margin-left:2px}.ctr .m{font-size:14.5px;color:var(--soft);font-weight:500}
-.ix{position:absolute;top:66px;left:40px;right:40px;bottom:20px;columns:6;column-gap:22px;column-fill:auto;font-size:14.6px;line-height:1.34}
+.ix{position:absolute;top:66px;left:40px;right:40px;bottom:20px;columns:5;column-gap:28px;column-fill:auto;font-size:15.8px;line-height:1.3}
 .ix div{padding-left:14px;text-indent:-14px;break-inside:avoid}.ix .sub{padding-left:28px}.ix .L0{font:800 21px/1.2 Schibsted;color:var(--red);margin:7px 0 2px;padding:0;text-indent:0;break-after:avoid}.ix span{color:var(--soft);font-feature-settings:"onum"}
 .ix .open{background:var(--c);margin:5px -9px;padding:8px 9px 9px;text-indent:0}.ix .open p{text-indent:0;margin-top:6px}
 .ph .run{left:20px;right:20px;top:36px}.ph .half{position:static}
@@ -66,7 +66,7 @@ g('Tuesday,','three insurance quotes. The old policy covers accidental damage, k
 g('Thursday,','the boiler service. The pressure keeps dropping to 0.8; mention it.','Boiler service')+
 g('Sunday 3 January,','Harbor, go or no-go. Three gates: beta feedback, the onboarding rewrite, pricing.','Harbor launch plan')+
 g('14 January,','fly to Lisbon. Seats 14A and 14B.','Flights')+
-g('Six weeks ago you wrote:','one line each: what happened, what I learned, what tomorrow needs, one word for the day.','A five-line journal'),{t:166,w:600,h:290});
+g('Six weeks ago you wrote:','one line each: what happened, what I learned, what tomorrow needs, one word for the day.','A five-line journal'),{t:176,w:600,h:320});
 S.ask=()=>run('Atlas','Read here, on this computer')+page(`<p class=m style="margin-bottom:8px">You asked</p><h1>Could the launch date slip?</h1><p>Yes, three ways. The store review may run past a week,<sup>a</sup> though the date has a week of slack for that.<sup>b</sup></p><p>Pricing is the third gate<sup>c</sup> and is not signed off. The launch email waits on it.<sup>b</sup></p><p>Sync has no cushion: the conflict rule drops edits silently.<sup>d</sup> You decide on Sunday 3 January.<sup>e</sup></p><p class=m style="margin:22px 0 0;color:var(--ink)">Keep as a note &nbsp;&nbsp; Ask on &nbsp;&nbsp; Why these notes</p>`,
 `<h4>What the answer stands on</h4>`+
 g('a. Launch risks.','<u>The store review takes longer than a week.</u> Sync conflicts surface under real load. The pricing page is not signed off in time. If the review slips there is still a week of slack in the date.','this morning')+
@@ -78,7 +78,7 @@ g('e. Coming.','<u>Harbor launch: go or no-go.</u> Sunday 3 January, eleven o’
 g('Read, not used.','Track: notes created in the first week, and whether people come back on day 8.','Launch metrics')+
 g('Read, not used.','Send at 9 in each time zone, not all at once.','Launch email draft')+
 g('Read, not used.','Harbor gets two thirds of the team until launch week, then the sync rewrite takes over.','Q4 roadmap')+
-g('Against it.','Nobody mentioned speed, which is the first time. Two of the three gates have moved since this was written.','Beta feedback, 11 November'),{t:128,w:640,h:452});
+g('Against it.','Nobody mentioned speed, which is the first time. The top complaint was nine sign-up fields, and that is being cut to four.','Beta feedback, 11 November'),{t:128,w:640,h:452});
 S.library=()=>{const no={};NT.slice().reverse().forEach((n,i)=>no[n.id]=i+1);const T=`Alfama|Alfa Pendular|API=\\bAPI\\b|Attention|Baking=bak(e|ing)|Beans|Belém|Beta testers=testers|Bike|Boiler|Books=\\bbook|Brackets|Bridge, Dom Luís|Budget=budget|Chickpeas=chickpea|Coffee|Compost|Conflicts=conflict|Conflict rule|Crash reporting|Custard|Deadlines=by the|Delay|Demo, Thursday=Thursday demo|Dentist|Discard|Douro|Drill plugs=plugs|Email, launch=launch email|Engineer=engineer|Espresso|Feedback|Feedback loop|Flights|Flour=dough|Foam roll|Francesinha|Freezing=freeze|Gates=gates|Gels=\\bgel\\b|Glass|Habits=habit|Harbor|Hills|Installs|Insurance|IT band|Kilometres=kilometre|Knee|Lavender|Light=\\blight|Lisbon|Luggage|Mesh point|Metro|Miso salmon|Monstera|Oak board|Offline|Onboarding|Oven|Pace=pace|Paprika|Pena Palace|Photographs=pictures|Phrases|Pinhão|Policy|Porto|Pressure|Pricing|Quinta|Quotes=quote|Race|Refunds=refund|Régua|Replication|Retention|Ribeira|Roadmap|Rosemary|Rossio|Running=\\brun\\b|Sardines|Screens|Scraps|Shoes|Sign-up|Sintra|Sleep|Slack=slack|Soup|Sourdough|Spices=spice|Starter|Stocks and flows=stock|Store page=store|Sync|Tests, tomato=tomato test|Tickets|Trains=\\btrain\\b|Tuesday|Valve|Walking=walk|Whetstone|Window place|Writing=writ(e|ing)|Yeast`.split('|').reduce((a,x)=>{const m=a.length&&0;a.push(x);return a},[]);
 const raw=T.join('|').split('|');const terms=[];for(let i=0;i<raw.length;i++){let x=raw[i];while((x.match(/\(/g)||[]).length>(x.match(/\)/g)||[]).length)x+='|'+raw[++i];const[a,r]=x.split('=');const re=new RegExp(r||a.replace(/,.*/,''),'i');const h=NT.filter(n=>re.test(n.t+' '+n.b)).map(n=>no[n.id]).sort((p,q)=>p-q);if(h.length)terms.push([a,h])}
 const sub={Lisbon:[['where to stay','Lisbon, where to stay'],['to Porto by train','Trains']],Harbor:[['email','Launch email draft'],['plan','Harbor launch plan'],['risks','Launch risks']],Sourdough:[['log','Sourdough log'],['pizza from','Pizza night']],Starter:[['feeding','Starter feeding']]};
