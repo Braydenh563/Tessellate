@@ -23,7 +23,7 @@ def _parse(client, text, **body):
     return client.post("/reminders/parse", json={"text": text, "tz_offset_minutes": 0, **body})
 
 
-@pytest.mark.parametrize("words", ["call Sam today at 5am", "call Sam on 1 January 2020", "call Sam on monday and tuesday", "gym weekly until march"])
+@pytest.mark.parametrize("words", ["call Sam today at 5am", "call Sam on 1 January 2020", "call Sam on monday and tuesday", "gym weekly except school holidays"])
 def test_a_question_saves_nothing(client, words):
     got = _parse(client, words)
     assert got.status_code == 422 and got.json()["detail"].endswith((".", "?"))

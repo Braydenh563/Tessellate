@@ -164,7 +164,7 @@
   display: block;
   height: 100%;
   border-radius: var(--radius-pill);
-  background: var(--accent);
+  background: var(--accent-text);
   transform-origin: left center;
   transform: scaleX(0);
   transition: transform var(--ui-slow) var(--ease-out);
@@ -640,13 +640,13 @@ button.ghost.quiet.calc-again:not(:hover, :focus-visible) {
   border-radius: var(--radius-md);
 }
 
-.long-fold[open] > .fold-summary:not(.icon-only):not(.icon-button) {
+.long-fold[open] > .fold-summary {
   border: 0;
   border-radius: var(--radius-md) var(--radius-md) 0 0;
   padding: var(--space-2) var(--space-3);
 }
 
-.long-fold[open] > .fold-summary:not(.icon-only):not(.icon-button):not(:hover, :focus-visible) {
+.long-fold[open] > .fold-summary:not(:hover, :focus-visible) {
   background: transparent;
 }
 
@@ -1122,4 +1122,10 @@ button.answer-grounding-thumb:is(:focus-visible, :has(:focus-visible)) {
 
 .reply-layout-open {
   text-align: start;
+}
+/* The Guide's head holds no actions, so the label has the row: at half of it a phone read "Composer, from your no...". */
+.help-chat-msg > .msg-role > .reply-by {
+  flex-shrink: 1;
+  min-width: 0;
+  max-width: 16rem;
 }

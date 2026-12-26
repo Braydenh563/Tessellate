@@ -85,8 +85,8 @@ def test_the_timeline_draws_no_time_on_a_skipped_day(book):
 def test_the_export_writes_the_skips_back_and_a_second_import_doubles_nothing(book):
     _up(book, _cal(SKIPS, MOVED))
     body = book.get("/reminders/export.ics").text
-    assert "EXDATE:20260817T180000" in body and "RECURRENCE-ID:20260824T180000" in body
-    assert "EXDATE:20260817T180000,20260824" not in body, "the moved day is its override, not excluded as well"
+    assert "EXDATE;TZID=Europe/London:20260817T180000" in body and "RECURRENCE-ID;TZID=Europe/London:20260824T180000" in body
+    assert "20260817T180000,20260824" not in body, "the moved day is its override, not excluded as well"
     before = sorted((r["id"], r["due_at"], r["recurring"]) for r in _rows(book))
     _up(book, body)
     assert sorted((r["id"], r["due_at"], r["recurring"]) for r in _rows(book)) == before
@@ -102,7 +102,7 @@ def test_a_moved_one_deleted_here_is_written_as_an_excluded_day(book):
     _up(book, _cal(CHOIR, MOVED))
     book.delete(f"/reminders/{next(r for r in _rows(book) if r['recurring'] == 'none')['id']}")
     body = book.get("/reminders/export.ics").text
-    assert "EXDATE:20260824T180000" in body and "RECURRENCE-ID" not in body
+    assert "EXDATE;TZID=Europe/London:20260824T180000" in body and "RECURRENCE-ID" not in body
 
 
 def test_the_same_file_again_adds_nothing_and_a_newly_cancelled_day_is_taken_in(book):

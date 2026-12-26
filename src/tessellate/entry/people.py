@@ -19,11 +19,12 @@ from sqlalchemy.orm import Session
 
 from tessellate.core import first_line, vault
 from tessellate.core.database import Contact, Entry
-from tessellate.entry import by_address, private_space, wiki_names
+from tessellate.entry import by_address, contact_people, name_matching, private_space, wiki_names
 from tessellate.entry.manager_text import plain_label, strip_inline_markdown, wiki_plain
 from tessellate.repo import contacts as contacts_repo
 from tessellate.repo import documents as documents_repo
 from tessellate.repo import entities as entities_repo
+from tessellate.repo import other_names
 from tessellate.repo import references as references_repo
 
 #: The longest name a mention writes, so the whole link stays under a `[[name]]`'s 120.
@@ -189,14 +190,23 @@ def _unique(names: Iterable[str]) -> tuple[str, ...]:
 
 def _without_contact(session: Session, everyone: list) -> list:
     """`(person, notes naming them)` for the people the notes name who have no contact, most named first."""
-    #: A private contact's person too: "named in 2 notes" would offer the very name it keeps back.
-    taken = contacts_repo.for_entity_ids(session, [c.entity_id for c, _ in everyone if c.entity_id])
+    #: A private contact's person too: "named in 2 notes" would offer the very name it keeps back. Asked of every
+    #: space, locked or not: `everyone` is short of a locked one's, and an answer that changes with it tells of them.
+    #: While anything private is shut they are read like anyone with no contact, so a mention written then is counted
+    #: the same for both; no list says either (`offers`, `listing`).
+    shut = other_names.shut(session)
+    mine = _shown(session, everyone) if shut else everyone
+    taken = set(contacts_repo.for_entity_ids(session, [c.entity_id for c, _ in mine if c.entity_id]))
+    if not shut:
+        taken |= contact_people.hidden(session)
     named = [(e, n) for e, n in entities_repo.named_with_counts(session) if e.kind == "person" and e.id not in taken]
     return sorted(named, key=lambda row: (-row[1], row[0].name.casefold()))
 
 
 def offers(session: Session, kept_back: Collection[str]) -> list[dict]:
     """Who could be a contact: people `OFTEN` notes or more name, `{key, entity_id, name, notes}`, `MOST_OFFERED` of them."""
+    if other_names.shut(session):  # who has no contact cannot be said without saying who has a private one
+        return []
     everyone = contacts_repo.everyone(session)
     called = {_fold(c.name) for c, _ in _shown(session, everyone)}
     rows = [
@@ -223,18 +233,21 @@ def known(session: Session) -> Directory:
 
 def listing(session: Session, limit: int) -> dict:
     """What the `@` menu and the chips read: contacts first, then the people the notes name most. `sealed` names the private contacts while they are open to the asker, so a
-    chip opens one and the menu says why it is not offered; locked, `unchecked` says only that some were not looked at."""
+    chip opens one and the menu says why it is not offered. While anything private is shut only contacts are listed
+    and `unchecked` says so, the same whether or not a private contact is among the rest (L-general-9500)."""
     everyone = contacts_repo.everyone(session)
     shown = {c.id for c, _ in _shown(session, everyone)}
     hidden = [c for c, _ in everyone if c.id not in shown]
     is_open = vault.key() is not None
+    shut = bool(other_names.shut(session))
+    listed = [p for p in known(session).people if p.contact or not shut]
     return {
         "people": [
             {"contact": p.contact, "entity": p.entity, "name": p.name, "names": list(p.names), "detail": p.detail}
-            for p in known(session).people[:limit]
+            for p in listed[:limit]
         ],
         "sealed": [{"contact": c.id, "name": c.name} for c in hidden] if is_open else [],
-        "unchecked": bool(hidden) and not is_open,
+        "unchecked": shut or (bool(hidden) and not is_open),
     }
 
 
@@ -243,6 +256,9 @@ def listing(session: Session, limit: int) -> dict:
 
 def _entities_in(directory: Directory, text: str | None) -> dict[int, Person]:
     return {p.entity: p for _, _, p in directory.spans(text or "") if p.entity}
+
+
+name_matching.KNOWN, name_matching.MEANT = known, _entities_in
 
 
 def sync(session: Session, entry: Entry, before: str = "") -> None:
@@ -305,8 +321,24 @@ def _boards(session: Session, directory: Directory, person: Person) -> list[dict
     return list(found.values())[:PAGE_ELSEWHERE]
 
 
+def _goals_and_links(session: Session, person: Person, names: Callable[[str | None], bool]) -> list[dict]:
+    """The goals, lists and saved links that mention a person."""
+    goals = _holding(person, lambda like: references_repo.goals_writing(session, like))
+    rows = [
+        {"kind": "goal", "id": g.id, "title": strip_inline_markdown(wiki_plain(g.title))}
+        for g in sorted(goals, key=lambda g: -g.id)
+        if names(g.title) or any(names(step) for step in references_repo.step_texts(session, g.id))
+    ][:PAGE_ELSEWHERE]
+    marks = _holding(person, lambda like: references_repo.bookmarks_writing(session, like))
+    rows += [
+        {"kind": "bookmark", "id": b.id, "title": strip_inline_markdown(wiki_plain(b.title or b.url))}
+        for b in sorted(marks, key=lambda b: -b.id) if names(b.title) or names(b.note)
+    ][:PAGE_ELSEWHERE]
+    return rows
+
+
 def elsewhere(session: Session, person: Person | None, directory: Directory) -> list[dict]:
-    """The documents, boards and reminders that mention a person, newest first of each: `{kind, id, title}`."""
+    """The documents, boards, reminders, goals and saved links that mention a person, newest first of each: `{kind, id, title}`."""
     if person is None:
         return []
     names = _naming(directory, person)
@@ -322,6 +354,7 @@ def elsewhere(session: Session, person: Person | None, directory: Directory) -> 
         for r in sorted(reminders, key=lambda r: r.due_at, reverse=True)
         if names(r.text) or names(r.description)
     ][:PAGE_ELSEWHERE]
+    rows += _goals_and_links(session, person, names)
     return rows
 
 

@@ -328,8 +328,8 @@ TAIL_TOPICS.extend(
                 "- Layers starts with named layers. + adds one holding the selection, and its eye and lock act on all of it.\n"
                 "- Tinted rows are selected on the board (the head counts them; Clear drops them), and a frame lists what it holds under its row.\n"
                 "- A locked item wears a lock; right-click it to unlock it.\n"
-                "## The Library\n- Built-in sets cover General shapes, Callouts, Flowchart, UML, Entity relationship, Wireframe, BPMN, C4, Arrows, Frames and 1,530 icons.\n"
-                "- Five draw.io sets add 196 shapes with their own connection points.\n"
+                "## The Library\n- Built-in sets cover General shapes, Callouts, Flowchart, UML, Entity relationship, Wireframe, BPMN, C4, Arrows, Frames and icons.\n"
+                "- The draw.io sets add shapes with their own connection points.\n"
                 "- Then come Favourites, Recent and your own libraries. Search finds any by name or tag.\n"
                 "- Press a tile or Enter to place it, drag it where you like, or Shift+Enter to join it to the selection.\n"
                 "- F stars it, and Shift+F10 or right-click opens its menu (rename, tags, duplicate, move, delete).\n"
@@ -677,7 +677,7 @@ TAIL_TOPICS.extend(
                 "default styles json",
             ),
             "body": (
-                "Rack layout, extra import formats and the board configuration.\n"
+                "Rack layout, extra import formats and the {name:boardSettings|low}.\n"
                 "## Rack and import\n- Layout, Rack stacks two or more selected things in one column, each in a slot of whole 24-unit steps.\n"
                 "- It leaves a gap between, like a server rack, needs no connectors, and one Undo takes it back.\n"
                 "- Import reads GraphML (yEd too), Miro API items JSON and PlantUML into shapes and connectors.\n"
@@ -686,8 +686,8 @@ TAIL_TOPICS.extend(
                 "- An EMF cannot be drawn here, so it lands as a note with its size and a link to the original.\n"
                 "- Open it in Inkscape or LibreOffice and save a PNG or SVG.\n"
                 "- Files that are too big, or that define XML entities, are refused.\n"
-                "## Configuration\n- In the same place, Export board configuration saves default styles, grid, paper, palettes and hidden libraries as JSON.\n"
-                "- Import board configuration applies one after a check.\n"
+                "## {name:boardSettings}\n- In the same place, Export {name:boardSettings|low} saves default styles, grid, paper, palettes and hidden libraries as JSON.\n"
+                "- Import {name:boardSettings|low} applies one after a check.\n"
                 "- It is data only; no plugin code runs.\n"
                 "- A connector hung on another connector travels with it in a board export and comes back joined; a .drawio file gets its end as a free point."
             ),
@@ -795,7 +795,7 @@ TAIL_TOPICS.extend(
                 "- Paste into the selected shape's text writes the clipboard into the shape or connector.\n"
                 "- Paste without comments (Ctrl+Alt+Shift+V, or right-click the canvas) drops copied comment threads; Paste keeps them.\n"
                 "- A pasted picture keeps its size, shrunk only to fit the view. Markup and inline images paste too.\n"
-                "- Over 50 MB is refused. A web address alone is not fetched, as the notebook works offline; save and paste the file.\n"
+                "- Over {limit:upload_mb} MB is refused. A web address alone is not fetched, as the notebook works offline; save and paste the file.\n"
                 "- On a mind map, lines pasted with a topic selected become its child branches, indentation as depth, and the chip offers the lines as one topic instead.\n"
                 "- If the browser will not let the app read the clipboard, Paste special applies to your next Ctrl+V."
             ),
@@ -1147,7 +1147,7 @@ TAIL_TOPICS.extend(
                 "- When more than one document would change, the first press of Replace all asks and the second does it.\n"
                 "- The toast's Undo takes every document back at once.\n"
                 "- A regular expression with a mistake says so before anything runs.\n"
-                "## Find in one document\n- The find panel (Ctrl+F) floats at the editor's top right. The arrow opens Replace.\n"
+                "## Find in one document\n- The find panel (Ctrl+F) floats at the editor's top right and moves no text. The arrow opens Replace.\n"
                 "- The magnifier opens it too, as does Find and replace in the ⋯ menu on a phone.\n"
                 "- Every match is marked. Enter, F3 or Ctrl+G goes to the next, and Shift+Enter or Ctrl+Shift+G to the previous.\n"
                 "- Paste several lines to find them together. In either box Ctrl+Enter starts a new line.\n"
@@ -1181,7 +1181,7 @@ TAIL_TOPICS.extend(
                 "- Settings, General, Writing and the dictionary dialog can turn off whole groups of grammar suggestions, under Kinds of suggestion.\n"
                 "- Those groups are style and readability, punctuation, capital letters and word choice. Spelling and repeated words stay on.\n"
                 "## Your dictionary\n- \"Add to dictionary\" sits beside \"Ignore this one\" in a note box and in a document, and keeps the word in your notebook.\n"
-                "- Added words are stored with your notebook, so they survive Clear app cache and match in every window and tab.\n"
+                "- Added words are stored with your notebook, so they survive {name:refreshFiles} and match in every window and tab.\n"
                 "- Import takes a .txt file with one word per line and adds to the list. It never removes a word.\n"
                 "- The spelling preference (Settings, General, Writing; or the document dictionary dialog) starts as this computer's language.\n"
                 "- Autocorrect in a document is set per document, in the editor's ⋯ menu.\n"
@@ -1598,7 +1598,7 @@ TAIL_TOPICS.extend(
             ),
             "body": (
                 "On the map, Ctrl+S or Ctrl+Enter saves the New note form and an open note.\n"
-                "- Atlas files a new note in the background, and a #tag in its text is kept. Private seals that one note.\n"
+                "- Atlas files a new note in the background, and a #tag in its text is kept. Private seals that one note, and ? says more.\n"
                 "- Esc or a click outside asks before typed text is thrown away.\n"
                 "## Views and Reset\n- Reset to defaults puts the Shape back too.\n"
                 "- A saved view keeps every option in the panel, the groups, the pan and zoom and where each note sits.\n"
@@ -1772,7 +1772,7 @@ TAIL_TOPICS.extend(
                 "## Attach and commands\n- Type / for the chat menu: attach or upload, Web search, Plan first, Skills, Commands, Agent or Ask mode.\n"
                 "- Attach under the box opens Upload a file and a searchable tab per kind. More holds goals, reminders, contacts, recordings, bookmarks.\n"
                 "- Arrows move, Space or Enter ticks; Enter in the search box is Done.\n"
-                "- Text over 20,000 characters stays in the box.\n"
+                "- Text over {limit:question_max_words} characters stays in the box.\n"
                 "## Messages and header\n- Each message's menu can copy it, edit your question, regenerate from here, save as note or read aloud.\n"
                 "- The header names the model (press to switch) and shows how much of its reading room is used.\n"
                 "- On a wide window an answer's sources stand beside it; Sources beside the chat in the more menu shows them again.\n"
@@ -1884,7 +1884,7 @@ TAIL_TOPICS.extend(
                 "reschedule",
                 "jump to today",
                 "density strip",
-                "group by",
+                "group by", "same name", "written again", "next one", "earlier ones", "how often do i write",
             ),
             "body": (
                 "The calendar, the filters and the keys on the Timeline.\n"
@@ -1898,12 +1898,13 @@ TAIL_TOPICS.extend(
                 "## Filter and group\n- Pick the grouping: Auto, Day, Week, Month or Year. Auto keeps the headers few and filled.\n"
                 "- Group rows by Category, Tag, Thread, None or Everything, and show only one group.\n"
                 "- Choose how far back (3 months, a year, everything or a range) and which kinds show. Jump to today returns.\n"
-                "- A note naming a date (\"2026-10-25\") sits on that day, marked with a clock. A second date shows an arrow chip.\n"
-                "## Rows and strips\n- Arrow keys walk the rows, Home and End jump to the ends, Enter opens a row and Esc closes it.\n"
+                "- A note naming a date (\"2026-10-25\") sits on that day, marked with a clock. A second date has an arrow chip.\n"
+                "## Rows and strips\n- Arrow keys, Home and End walk the rows, Enter opens a row and Esc closes it.\n"
+                "- Three or more notes of one name (Kiln log 3) get a strip that steps between them.\n"
                 "- In Select mode Space ticks a row, and the bar moves, tags or deletes them.\n"
-                "- The density strip beside the feed shows how much was written when: press or drag it.\n"
-                "- On a wide window the day in view is beside the feed. Hidden, The day beside the feed in Options shows it.\n"
-                "- Above the feed, the calendar strip shows the last seven days with a dot under each day that has a page. It runs on while something is ahead.\n"
+                "- The density strip beside the feed shows how much you wrote: press or drag.\n"
+                "- On a wide window the day in view is beside the feed; Options can hide it.\n"
+                "- Above the feed, the calendar strip shows the last seven days and any ahead, with a dot under each day that has a page.\n"
                 "- Press a day to open or start its page, or a day ahead to see what is on it. Arrows move a week, and the month opens a calendar."
             ),
             "badge": {"label": "Timeline", "tab": "timeline"},
@@ -1935,12 +1936,14 @@ TAIL_TOPICS.extend(
                 "## Work the list\n- Search narrows the list by words, details, place or people.\n"
                 "- A due reminder snoozes one hour or to tomorrow. Its menu adds your snooze length and Duplicate.\n"
                 "- Edit it in place, early alert too, or tick it done. One linked to a note asks for a one-line outcome.\n"
-                "- Sort out, on Overdue, sorts the late ones: Still matters, Drop (to the bin) or Reschedule.\n"
+                "- Sort out, on Overdue, sorts the late ones: Still matters, {name:toBin} or Reschedule.\n"
                 "- The Overdue heading's menu also moves them all to tomorrow or next Monday, marks them done or deletes them.\n"
                 "- Completed ones page at the foot.\n"
                 "- One that names a person or topic shows its last notes when it fires.\n"
-                "## Calendars\n- Add to calendar (.ics), on a reminder's menu, saves it as a calendar file.\n"
-                "- Calendar opens the Timeline's calendar with only reminders, where one drags to another day.\n"
+                "## Calendars\n- A reminder's menu has Add to calendar (.ics).\n"
+                "- Calendar app: Settings, Account & security, Other devices, Calendar link. Its device must trust the app's certificate. Private notes' reminders are left out.\n"
+                "- New link, Turn off, a new password or Lock everywhere ends the old address.\n"
+                "- Calendar shows only reminders; drag one to another day.\n"
                 "- Press t then r to jump here from anywhere."
             ),
             "badge": {"label": "Reminders", "tab": "reminders"},

@@ -14,17 +14,15 @@ from pydantic import BaseModel, Field
 from sqlalchemy.orm import Session
 
 from tessellate.api import routes_auth, routes_hello
-from tessellate.core import backup_tidy, deps, hellostore, pinstore, spacelock, vault
+from tessellate.core.passwords import password_matches
+from tessellate.core import backup_tidy, deps, hellostore, pinstore, reminder_feed, spacelock, vault
 from tessellate.core.config import ConfigManager
 from tessellate.core.database import Space
 from tessellate.core.deps import get_config, get_session
-from tessellate.entry import manager, private_once, private_space
+from tessellate.entry import manager, private_space
 from tessellate.entry import manager_private
 
 router = APIRouter(tags=["spaces"])
-
-#: The one pass over what was sealed less in an older version, once a session holds the key.
-vault.granted_hooks.append(private_once.after_grant)
 
 #: The refusal when sealing needs the key and this session has none.
 LOCKED_DETAIL = "Unlock your private spaces first."
@@ -69,7 +67,7 @@ def unlock(
     user = routes_auth._get_user(session)
     if user is None:
         raise HTTPException(status_code=400, detail="No password is set yet. Set one up first.")
-    if routes_auth._password_matches(body.secret, user.password_hash):
+    if password_matches(body.secret, user.password_hash):
         if vault.key() is None:
             vault.open_with(session, body.secret)
             session.commit()  # the vault row, when open_with had to create one
@@ -165,6 +163,8 @@ def set_space_private(
     space.is_private = body.private
     session.flush()
     if body.private:
+        #: Its calendar link ends for good: made ordinary again, the space starts without one (L-general-7806).
+        reminder_feed.revoke(deps.get_config(), space.id)
         backup_tidy.owe_scrub(session.connection())
         changed = private_space.seal_space_members(session, space.id)
     else:

@@ -54,4 +54,6 @@ def test_main_routes_the_tool_word_before_argparse():
 
     from tessellate import __main__
 
-    assert 'sys.argv[1:2] == ["tool"]' in inspect.getsource(__main__.main)
+    assert 'sys.argv[1:2] == ["tool"]' in inspect.getsource(__main__._run_subcommand)
+    main = inspect.getsource(__main__.main)
+    assert 0 < main.index("_run_subcommand()") < main.index("ArgumentParser(")

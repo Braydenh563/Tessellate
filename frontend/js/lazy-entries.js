@@ -125,7 +125,7 @@ const LAZY_MODULES = {
     "/css/image-edit-lazy.css",
     "/js/image-layout.js",
     //: Before the editors: it holds the file-type table they read.
-    "/js/library-doc-types.js", "/js/library-log.js", "/js/library-render.js", "/js/library-cards.js", "/js/library-create-skills.js", "/js/library-skills-docs.js", "/js/filed.js", "/js/documents-actions.js", "/js/media-acts.js", "/js/library-docs-images.js", "/js/library-ocr-reads.js", "/js/library-readings.js", "/js/library.js", "/js/library-link-groups.js", "/js/library-contents.js", "/js/library-contents-more.js", "/js/library-selectbars.js",
+    "/js/notes-list-late.js", "/js/library-doc-types.js", "/js/library-log.js", "/js/library-render.js", "/js/library-cards.js", "/js/library-create-skills.js", "/js/library-skills-docs.js", "/js/filed.js", "/js/documents-actions.js", "/js/media-acts.js", "/js/library-docs-images.js", "/js/library-ocr-reads.js", "/js/library-readings.js", "/js/library.js", "/js/library-link-groups.js", "/js/library-contents.js", "/js/library-contents-more.js", "/js/library-selectbars.js",
     "/js/documents-code.js",
     "/js/documents-code-check.js",
     "/js/documents-code-css.js",
@@ -232,6 +232,7 @@ Object.assign(LAZY_MODULES, {
   //: Tags, category and a property for the documents and files a Library selection holds (library-bulk.js).
   libraryBulk: ["/js/phone-shell-late.js", "/js/library-bulk.js"],
   filed: ["/js/filed.js"],
+  followAlong: ["/css/follow-lazy.css", "/js/follow-along.js"],
   //: A selection's Move to space (batch-space.js's header).
   batchSpace: ["/js/pick-row.js", "/js/batch-space.js"],
   //: Boards and maps (audit D22): the `library` files, then d3 and the nine whiteboard files (820 KB gzipped) a first
@@ -410,6 +411,8 @@ Object.assign(LAZY_MODULES, {
   appearancePanel: ["/css/appearance-panel-lazy.css", "/css/appearance-panel-own-lazy.css", "/js/appearance-panel.js"],
   //: Settings, Appearance, Glass controls: the icon buttons' glass, fetched only while the switch is on.
   glassControls: ["/css/glass-controls-lazy.css"],
+  //: The controls another device, or Docker, cannot use (held-back.js's header).
+  heldBack: ["/js/held-back.js"],
   //: Ask, Chat and the Guide's screen context (screen-context.js's header).
   screenContext: ["/js/screen-context.js"],
   //: Word-style equation fields, MathLive and its glue (math-field.js's header; INBOX 1473 a):
@@ -529,6 +532,8 @@ Object.assign(LAZY_MODULES, {
   graph3d: [...LAZY_MODULES.graph, "/js/graph-3d-shape.js", "/js/graph-3d-paint.js", "/js/graph-3d.js", "/js/graph-3d-tour.js"],
   //: Who an "@" means: the menu's rows, the chips in drawn text, the peek (mention.js's header).
   mention: ["/js/mention.js"],
+  //: "Link Ada Lovelace?" under a name typed without "@" (name-offer.js).
+  nameOffer: ["/css/library-lazy.css", "/js/picture-name.js", "/js/editor.js", "/js/mention.js", "/js/name-offer.js"],
   //: The board's sidebar, layers and shape picker (L-whiteboard-2500), fetched by the first use of any of them.
   boardSide: [
     ...LAZY_MODULES.boards,
@@ -562,6 +567,8 @@ setTimeout(() => ["loadFailed", "modelMenu", "entryCard", "uiReveal"].forEach(en
 installStandIns({
   libraryOcr: ["openOcrWorkspace", "openPageReader", "ocrLoadPage", "ocrOfferBinUndo", "ocrBinField", "ocrCleanLoops", "analyseMediaRow"],
 });
+//: Follow along's door (follow-along.js): a property, so the shared scope gains no name.
+ensureModule.follow = (kind, id) => ensureModule("followAlong").then(() => ensureModule.follow.open?.(kind, id));
 //: Saving or appending a selection (selection-popup.js): async, nobody reads the result.
 installStandIns({
   selectionPopup: ["saveSelectionAsNote", "appendSelectionToNote", "mayAskAbout", "askAtlasAboutThing"],
@@ -619,7 +626,7 @@ installStandIns({
   libraryPick: ["pickEntryDialog", "pickLibraryItemDialog", "pickMediaDialog"],
   statusPanels: ["renderSearchEngineHealth", "emailSupportReport", "renderBackendPicker", "openUndoHistoryMenu", "openModelOffer"],
   featureModelSheet: ["openFeatureModelSheet"],
-  dashLazy: ["renderOrphanNotesWidget", "renderBookmarksWidget", "renderNightWidget", "renderDigestWidget", "dashPatternBit", "dashTodayLine", "renderBackupsWidget"],
+  dashLazy: ["renderOrphanNotesWidget", "renderBookmarksWidget", "renderNightWidget", "renderDigestWidget", "dashPatternBit", "dashSortBit", "dashTodayLine", "renderBackupsWidget"],
   dashArt: ["renderArtWidget"],
   phoneMore: ["openPhoneMoreSheet"],
   screenContext: ["screenContext"],
@@ -872,6 +879,12 @@ installStandIns({
 //: The calendar, the tasks and the reminders on paper (print-lists.js, L-general-4749): a press, and nobody reads a value.
 LAZY_MODULES.printLists = ["/js/print-lists.js"];
 installStandIns({ printLists: ["printList"] });
+//: Two notes side by side, what differs marked (compare-notes.js).
+LAZY_MODULES.compareNotes = ["/css/compare-lazy.css", "/js/compare-notes.js"];
+installStandIns({ compareNotes: ["compareNotes"] });
+//: Notes as one web page anybody can open (web-copy.js).
+LAZY_MODULES.webCopy = ["/js/web-copy.js"];
+installStandIns({ webCopy: ["saveWebCopy"] });
 //: Notes, Tasks (tasks-view.js), the card and the nesting in the Goals view's sheet.
 LAZY_MODULES.tasksView = ["/css/goals-lazy.css", "/js/capture-ask-late.js", "/js/pick-row.js", "/js/tasks-acts.js", "/js/row-select.js", "/js/list-kit.js", "/js/tasks-view.js"];
 //: Notes, Promises (promises-view.js): the drawn check and the chips are the Tasks view's.

@@ -106,8 +106,9 @@
     const framed = rows.length;
     if (sections.agenda.length) rows.push({ label: "Agenda", text: plain(sections.agenda[0]) + (sections.agenda.length > 1 ? ` (+${sections.agenda.length - 1})` : "") });
     if (sections.decisions.length) rows.push({ label: "Decisions", text: `${sections.decisions.length}: ${plain(sections.decisions[0])}` });
-    const open = sections.actions.filter((line) => /^[ \t]*(?:[-*+]|\d{1,3}[.)])[ \t]+\[ \]/.test(line));
-    const done = sections.actions.filter((line) => /\[[xX]\]/.test(line)).length;
+    const marks = sections.actions.map((line) => mdList.task(line)?.[1]);
+    const open = sections.actions.filter((_line, at) => marks[at] === " ");
+    const done = marks.filter((mark) => mark === "x" || mark === "X").length;
     if (open.length) rows.push({ label: "Open actions", text: `${open.length}: ${plain(open[0])}` });
     else if (done) rows.push({ label: "Actions", text: `all ${done} done` });
     return rows.length > framed ? rows : [...rows, { label: "", text: "Nothing written yet." }];
@@ -332,6 +333,14 @@
       });
       meetingChip.title = "Open the meeting";
       addState(meetingChip);
+    } else if (options.actions && !entry.is_board && noteIsMeeting.steps(entry, false) > 2) {
+      //: A recipe or a how-to: its chip opens it one step at a time (follow-along.js).
+      const stepsChip = chip(`ph:list-numbers ${noteIsMeeting.steps(entry, false)} steps`, "steps", (event) => {
+        event.stopPropagation();
+        ensureModule.follow("note", entry.id);
+      });
+      stepsChip.title = "Follow along, one step at a time";
+      addState(stepsChip);
     }
     // A draft (the selection popup's "Save as draft note", the Writing Room's
     // "Save as note"): the Drafts filter finds them, and **the chip publishes**,

@@ -30,7 +30,7 @@ def table() -> str:
 
 
 def test_the_table_exists_and_is_bracketed(table):
-    assert "const DOC_COMMANDS = [" in table
+    assert re.search(r"const DOC_COMMANDS = (appName\.live\()?\[", table)
 
 
 def test_every_control_a_command_presses_is_in_the_markup(table):

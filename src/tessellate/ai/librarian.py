@@ -722,7 +722,12 @@ def clock_hint() -> str:
     last in a system message so a ticking minute re-reads nothing ahead of it
     (`tests/test_prompt_prefix_stability.py`). The agent prompt carried this;
     the plain Ask and Chat prompts did not (owner, 2026-10-17: the AI should
-    know the user's time through the harness context)."""
+    know the user's time through the harness context).
+
+    The week ahead is stated because a small model that derives a weekday from
+    an ISO date gets it wrong (the owner's transcript, 2026-09-21: a reminder a
+    day out). The daily part goes before the ticking minute for the same prefix
+    cache; minutes, not microseconds, so one turn's tool rounds share it."""
     from datetime import timedelta
 
     from tessellate.core import deps
@@ -731,6 +736,7 @@ def clock_hint() -> str:
     #: `peek_config`, not `get_config`: building a prompt must not conjure a
     #: data folder (a test that never started the app wrote the repo's).
     local = user_now(deps.peek_config())
+    #: The day number by hand: `%-d` is glibc's, and Windows' strftime raises on it.
     week = ", ".join(f"{day:%a} {day.day} {day:%b}" for day in (local + timedelta(days=n) for n in range(1, 8)))
     return (
         f" Today is {local.strftime('%A')}, and the next seven days are {week}."

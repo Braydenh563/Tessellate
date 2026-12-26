@@ -225,9 +225,9 @@
       status.textContent = "The two new passwords don't match.";
       return;
     }
-    if (next.length < 8) {
+    if (next.length < prefs.limits.password_min) {
       status.classList.add("error");
-      status.textContent = "A new password needs at least 8 characters.";
+      status.textContent = `A new password needs at least ${prefs.limits.password_min} characters.`;
       return;
     }
 
@@ -628,7 +628,7 @@
   wire("clear-app-cache").addEventListener("click", async (event) => {
     event.currentTarget.disabled = true;
     await clearAppCache();
-    toast("App cache cleared. Reloading.");
+    toast("The app has fresh files. Reloading.");
     setTimeout(() => location.reload(), 900);
   });
 
@@ -918,7 +918,7 @@
         toast(
           body.started === false
             ? "A pass is already running. Its results will appear below."
-            : "Optimization started. Its changes will be listed below when it finishes."
+            : "Tidying started. Its changes will be listed below when it finishes."
         );
         // The pass runs on a worker thread, so there is nothing to await. Look
         // again shortly rather than leaving the panel showing the previous run.
@@ -1245,6 +1245,7 @@
   //: The whole notebook as a folder (WORLD_CLASS 25b): notes, attachments,
   //: documents and boards, which From a Tessellate folder reads back whole.
   wire("export-folder").addEventListener("click", () => downloadExport("folder"));
+  wire("export-web").addEventListener("click", () => saveWebCopy());
 
   //: One step (INBOX 464 (18)): the button opens its picker and choosing
   //: starts the import. The folder picker posts through the same function,

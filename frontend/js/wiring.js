@@ -723,6 +723,7 @@ function setNoteSource(on) {
     pane.parentNode.classList.toggle("is-reading", reading);
     if (reading) {
       renderMarkdown(pane, $("entry-content").value);
+      wikiLinks.layer?.(pane);
       ensureModule("readTasks").then((ok) => ok && renderMarkdown.tasks.box(pane));
     }
   }
@@ -1040,7 +1041,7 @@ onSurface("notes", () => {
     $("notes-more-menu")?.removeAttribute("open");
     openTagsSheet();
   });
-  for (const [id, how] of [["notes-download-listed", "md"], ["notes-print-listed", "print"]]) {
+  for (const [id, how] of [["notes-download-listed", "md"], ["notes-print-listed", "print"], ["notes-web-listed", "web"]]) {
     $(id).addEventListener("click", () => {
       $("notes-more-menu")?.removeAttribute("open");
       ensureModule("skills").then(() => downloadBlob.rows(how, libraryVisibleRows()));
@@ -1168,34 +1169,6 @@ onSurface("chat", () => {
   renderPlanToggle();
 });
 
-//: `openFirst` is the button's own click: with web on and the panel shut it opens the
-//: panel rather than turning web off. The palette and slash row pass nothing and always toggle.
-async function toggleWebSearch({ openFirst = false } = {}) {
-  if (openFirst && prefsCache?.web_search_enabled && $("web-panel").classList.contains("hidden")) {
-    toggleWebPanel(true);
-    return;
-  }
-  const next = !(prefsCache && prefsCache.web_search_enabled);
-  //: The Web button is the one online switch in the dock, so its first turn-on asks once (AI5).
-  if (next && openFirst && prefs.get("web-search-asked", null) !== "1") {
-    const asked = await confirmDialog("Turn on web search?\n\nOnly your search words leave this computer, never your notes. You can turn it off in Settings, Web search.", { confirmLabel: "Turn on", danger: false, checkbox: { label: "Don't ask again" } });
-    if (!asked.ok) return;
-    if (asked.checked) prefs.set("web-search-asked", "1");
-  }
-  prefsCache = await apiJson("/preferences", {
-    method: "PUT",
-    body: JSON.stringify({ web_search_enabled: next }),
-  }).catch(() => prefsCache);
-  renderWebSearchToggle();
-  $("pref-web-search").checked = next; // keep the Settings checkbox in sync
-  if (next) {
-    toggleWebPanel(true); // turning it on reveals the search panel
-    toast("Web search on: Atlas can search, and you can browse here.");
-  } else {
-    toggleWebPanel(false);
-    toast("Web search off.");
-  }
-}
 //: On with the panel shut, a click opens the panel rather than turning web off (the owner,
 //: 2026-10-26: it took off-then-on to see it). A click with the panel open turns web off.
 onSurface("chat", () => {

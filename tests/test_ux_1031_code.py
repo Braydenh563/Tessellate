@@ -81,7 +81,7 @@ def test_a_code_card_says_lines_and_type():
     card = frontend_text("library.js").split("A code file is its lines and its type", 1)[1].split("const when =", 1)[0]
     assert "docSizeText(doc, true)" in card
     assert "await loadDocTypeTable()" in frontend_text("library.js")
-    assert "docSizeText(doc)" in docs.split("doc-item-type", 1)[1]
+    assert "${docSizeText(doc)}" in docs.split("function docItemFacts(", 1)[1]
 
 
 def test_a_csv_shows_as_a_read_only_table():

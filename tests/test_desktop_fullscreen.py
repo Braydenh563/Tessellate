@@ -14,9 +14,9 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from tests._app_js import documents_text
 
 from tessellate.core import window_hook
+from tests._js_run import function, run
 
 ROOT = Path(__file__).resolve().parent.parent
 
@@ -58,7 +58,12 @@ def test_the_desktop_launcher_registers_the_window_toggle():
 
 
 def test_the_page_prefers_the_window_where_there_is_one():
-    docs = documents_text()
-    toggle = docs[docs.index("async function docFocusToggleFullscreen"):]
-    toggle = toggle[: toggle.index("\n}\n")]
-    assert toggle.index("docDesktopFs().available") < toggle.index("appFullscreen.browserFull()")
+    source = "\n".join(function("documents-focus.js", name) for name in ("docDesktopFs", "docFocusToggleFullscreen"))
+    stands = """
+    const asked = [], state = { available: true, full: true };
+    const appFullscreen = { state: () => state, desktopToggle: async () => asked.push("window"), browserFull: async () => asked.push("page") };
+    const docFocusSyncFullscreen = () => {}, docSurface = () => null, toast = () => {}, document = { fullscreenElement: null };
+    let docFocusOwnsFullscreen = false;
+    """
+    body = "await docFocusToggleFullscreen(); state.available = false; await docFocusToggleFullscreen(); return asked;"
+    assert run(source, stands, body) == ["window", "page"]

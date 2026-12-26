@@ -12,6 +12,7 @@ import re
 
 from sqlalchemy.orm import Session
 
+from tessellate.core import task_line
 from tessellate.ai import adapt_feeds, composer_gist, filing_certainty
 from tessellate.core import cjk
 from tessellate.core.content_hash import content_hash
@@ -236,10 +237,10 @@ def _lighten(row: EntryOut, links: int, offer: bool) -> None:
         row.links_total, row.trimmed = links, True
 
 
-_TASK_OPEN = re.compile(r"^[ \t]*(?:[-*+]|\d+[.)])[ \t]+\[[ \t]\]", re.M)
+_TASK_OPEN = task_line.OPEN_TASK
 
 
-_TASK_DONE = re.compile(r"^[ \t]*(?:[-*+]|\d+[.)])[ \t]+\[[xX]\]", re.M)
+_TASK_DONE = task_line.DONE_TASK
 
 
 #: The list's own `[[wiki link]]` test (`matchesSearch`, `is:linked`), for the part of a note past the preview.
@@ -252,15 +253,22 @@ _FENCE = re.compile(r"^[ \t]*(?:```|~~~)")
 _ATX = re.compile(r"^#{1,6}[ \t]+\S")
 
 
-def _heading_count(text: str) -> int:
-    """`#` headings outside code fences, as the card's outline (`mdTocEntries`) counts them."""
-    fenced, count = False, 0
+#: A numbered line, as Follow along reads one (`noteIsMeeting.steps`, note-cards-late.js).
+#: A step's own line, not a numbered line inside one: Follow along reads those as part of their step.
+_STEP = re.compile(r"^ ?\d{1,3}[.)][ \t]+\S")
+
+
+def _line_counts(text: str) -> tuple[int, int]:
+    """`#` headings and numbered lines outside code fences, as the card's outline (`mdTocEntries`) and its steps chip
+    count them."""
+    fenced, headings, steps = False, 0, 0
     for line in text.split("\n"):
         if _FENCE.match(line):
             fenced = not fenced
-        elif not fenced and _ATX.match(line):
-            count += 1
-    return count
+        elif not fenced:
+            headings += bool(_ATX.match(line))
+            steps += bool(_STEP.match(line))
+    return headings, steps
 
 
 #: The longest half word a preview backs up over. Past it the "word" is a link or a line of code, and backing up
@@ -285,10 +293,11 @@ def previewed(rows: list[EntryOut], preview: int) -> list[EntryOut]:
     for row in rows:
         #: The numbers a list draws from the whole text (the dashboard's words and open tasks), counted before the cut.
         row.word_count = cjk.word_count(row.content)
-        row.tasks_open = len(_TASK_OPEN.findall(row.content))
-        row.tasks_done = len(_TASK_DONE.findall(row.content))
+        boxed = "]" in row.content  # most notes have no box, and the search for one is not free
+        row.tasks_open = len(_TASK_OPEN.findall(row.content)) if boxed else 0
+        row.tasks_done = len(_TASK_DONE.findall(row.content)) if boxed else 0
         row.wiki_linked = bool(_WIKI_LINK.search(row.content))
-        row.heading_count = _heading_count(row.content)
+        row.heading_count, row.step_count = _line_counts(row.content)
         row.gist = "" if row.is_private else composer_gist.gist(row.content)
         #: A meeting's card reads its sections from the whole text (`meetingGlance`), so a meeting is sent whole. So is
         #: a private note: the index never reads one, so the list's filter box matches it on the text the list holds

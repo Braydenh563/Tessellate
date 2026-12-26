@@ -343,9 +343,9 @@ function cachedGreetingPhrase(now = new Date(), shown = !entriesEverLoaded) {
 //: Regenerate steps along the composer's frames for the day (L-chat-291): each press asks for
 //: the next one, so with no model two presses never show the same line. Kept on the
 //: function, not as a new shared global name.
-async function refreshAiGreeting(forced = false) {
+async function refreshAiGreeting(forced = false, again = false) {
   const now = new Date();
-  if (!forced && cachedGreetingPhrase(now)) return refreshAiGreeting.paintFact(); // still fresh for this block
+  if (!forced && !again && cachedGreetingPhrase(now)) return refreshAiGreeting.paintFact(); // still fresh for this block
   const block = greetingBlock(now.getHours());
   const rotate = forced ? ++refreshAiGreeting.rotation : 0;
   const body = await apiJson(`/insights/greeting?block=${block}&rotate=${rotate}`, { silent: true }).catch(
@@ -353,6 +353,12 @@ async function refreshAiGreeting(forced = false) {
   );
   const phrase = body && body.greeting;
   if (!phrase) return false;
+  //: The server keeps the model quiet while the app loads (L-general-6457): ask once more when it says.
+  //: Five asks at most: a model that never answers must not be asked all day.
+  clearTimeout(refreshAiGreeting.later);
+  const tries = again ? refreshAiGreeting.tries + 1 : 0;
+  refreshAiGreeting.tries = tries;
+  if (body.later && tries < 5) refreshAiGreeting.later = setTimeout(() => refreshAiGreeting(false, true), body.later * 1000 + 500);
   const punctuation = (body && body.punctuation) || ".";
   const appendName = !(body && body.append_name === false);
   prefs.set(
@@ -495,6 +501,12 @@ const DASH_LINE_MS = 180000;
 const dashLine = { bucket: 0 };
 const dashLineDraw = () => Math.floor(Date.now() / DASH_LINE_MS);
 
+//: Notes with no category, said once, with the way to sort them (owner, L-ui-modernisation-6551).
+function dashSortFact(bits, stats) {
+  const loose = stats?.categories?.find((c) => c.name === "Uncategorised")?.count;
+  if (loose) bits.push(["sort", `${nounCount(loose, "note")} to sort`]);
+}
+
 async function renderDashSubmessage() {
   const el = $("dash-submessage");
   if (!el) return;
@@ -558,6 +570,7 @@ async function renderDashSubmessage() {
     nameMarkBuddyStreak(streak, stats.total_entries);
   };
   streakBit();
+  dashSortFact(bits, stats);
   //: A different pattern each day, not always the first (the owner, 2026-10-26:
   //: "I keep seeing this one pattern and nothing else").
   const found = patterns?.patterns || [];
@@ -575,6 +588,7 @@ async function renderDashSubmessage() {
       if (whole) bit.title = whole;
       //: B84: its words open its notes, the words after them ask if it is right (dash-day.js).
       if (kind === "patterns") dashPatternBit(bit, pattern);
+      if (kind === "sort") dashSortBit(bit);
       if (kind === "first") refreshAiGreeting.firstNote(bit);
       return bit;
     })

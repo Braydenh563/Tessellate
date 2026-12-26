@@ -311,8 +311,8 @@ def test_a_repeat_leaves_at_its_clock_time_not_a_fixed_utc_one(client):
     for text, extra in (("Committee", {"recurring": "FREQ=WEEKLY;UNTIL=20301231"}), ("Once", {})):
         client.post("/reminders", json={"text": text, "due_at": "2030-07-01T08:00:00+00:00", **extra})
     body = client.get("/reminders/export.ics").text
-    assert "DTSTART:20300701T090000\r\n" in body and "DTEND:20300701T091500\r\n" in body
-    assert "RRULE:FREQ=WEEKLY;UNTIL=20301231T235959\r\n" in body
+    assert "DTSTART;TZID=Europe/London:20300701T090000\r\n" in body and "DTEND;TZID=Europe/London:20300701T091500\r\n" in body
+    assert "RRULE:FREQ=WEEKLY;UNTIL=20301231T235959Z\r\n" in body  # a moment, as a start with a zone asks
     assert "DTSTART:20300701T080000Z\r\n" in body  # a one-off is a moment
 
 
