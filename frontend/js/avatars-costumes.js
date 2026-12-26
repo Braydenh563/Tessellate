@@ -94,6 +94,8 @@
   }
 
   // --- a new Shuffle --------------------------------------------------------------
+  //: **These lists are what "fresh" means in a saved style, so they are fixed:** a figure keeps only its number, and one word more here would
+  //: dress it anew. More to roll from is a new set with its own name and its own lists (`tests/test_saved_figures_8500.py` holds the rolls).
   //: Colours that go together: the clothes, the legs, the hat, the rest.
   const PALETTES = [
     ["cream", "charcoal", "coral", "coral"], ["teal", "sand", "mustard", "mustard"], ["mustard", "blue", "cream", "wine"], ["coral", "cream", "teal", "teal"], ["blue", "sand", "cream", "orange"], ["wine", "charcoal", "cream", "mustard"],

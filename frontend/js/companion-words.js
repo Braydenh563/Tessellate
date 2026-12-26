@@ -59,47 +59,131 @@
     return [turned, word, COLOURS[word]].find((one) => one && known.includes(one)) || "";
   }
 
-  //: `{ style, said }`: the parts the words ask for, and what was understood, in the order it was said.
+  //: **"No", "without" and "not"** take the next thing off, past an "a", a colour or a word or two ("not a very tall hat"); "or", and an "and"
+  //: after "without", carry it on to the one after ("without a hat or glasses").
+  const NOT = /^(no|not|without|never|nor|neither|isnt|arent|doesnt|dont|remove|lose|minus)$/;
+  const FILLER = /^(a|an|the|any|his|her|its|their|my|wearing|wear|have|having|with|is|be|too|very|so|really|kind|of|give|it|them|me)$/;
+  //: Words that only name a part, so they mean something only when it is taken off, and words that say on their own that a part is bare.
+  const NAMED = { costume: "costume|fancy dress|dressed up", shoes: "shoe|footwear", beard: "facial hair", eyewear: "eyewear", neck: "jewellery|jewelry", marks: "tattoo|make up|makeup|mark", hand: "anything in hand" };
+  const BARE = { shoes: "barefoot|bare feet", hair: "bald|bald head", beard: "clean shaven", hand: "empty handed|empty hands|holding nothing" };
+  const THING_OF = Object.fromEntries(Object.entries(COLOUR_OF).slice(0, 4).map(([thing, tone]) => [tone, thing]));
+  const partIn = (list, phrase) => Object.keys(list).find((part) => list[part].split("|").includes(phrase));
+  const singular = (phrase) => {
+    const known = (one) => sayings().has(one) || partIn(NAMED, one) || partIn(BARE, one);
+    return [phrase, phrase.replace(/s$/, "")].find(known) || "";
+  };
+
+  //: The longest saying that starts here: `[how many words, the saying]`.
+  function longestAt(words, at) {
+    for (let size = Math.min(4, words.length - at); size; size -= 1) {
+      const phrase = singular(words.slice(at, at + size).join(" "));
+      if (phrase) return [size, phrase];
+    }
+    return [0, ""];
+  }
+
+  //: What a saying takes off: a costume or a kind goes as itself (never a hat with it), a look is neutral again, the rest is without.
+  function takenOff(phrase, colour, no) {
+    const rows = sayings().get(phrase) || [[partIn(NAMED, phrase) || partIn(BARE, phrase)]];
+    const whole = rows.filter(([part, value]) => value && value !== "person" && (part === "costume" || part === "kind"));
+    const off = (whole.length ? whole : rows.filter(([, value]) => value !== "person")).map(([part, value]) => {
+      const tone = part === "colour" ? value : COLOUR_OF[part];
+      //: "not red hair" is another colour of hair; "no red hat" is no hat.
+      if (tone && colour && no === "not") return [tone, "none"];
+      const thing = part === "colour" ? THING_OF[value] || value : part;
+      return [thing, { kind: "person", look: "neutral" }[thing] || "none"];
+    });
+    return Object.fromEntries(off);
+  }
+
+  //: "Not angry", "not a fox", "no hat": how a thing taken off is said back.
+  function withoutWord(off, phrase, spoken) {
+    if (off.mood || /tone$/.test(Object.keys(off)[0])) return `not ${phrase}`;
+    if ((off.costume && phrase !== "costume") || off.kind || off.look) return `not ${"aeiou".includes(phrase[0]) ? "an" : "a"} ${phrase}`;
+    return `no ${spoken}`;
+  }
+
+  function isColour(word) {
+    return Boolean(COLOURS[word]) || ["outfittone", "hairtone", "eyetone", "skin"].some((part) => optionsOf(part).includes(word));
+  }
+
+  //: Whether a "no" said before this word still holds after it.
+  function stillNot(not, words, next, took) {
+    if (took) return words[next] === "or" || words[next] === "nor" || (not.word === "without" && words[next] === "and");
+    const word = words[next - 1];
+    if (/^(but|just|only|sure)$/.test(word)) return false;
+    if (!FILLER.test(word) && !/^(or|and)$/.test(word)) not.left -= 1;
+    return not.left > 0;
+  }
+
+  const startsNot = (words, at) => (NOT.test(words[at]) ? words[at] : words[at] === "take" && words.slice(at + 1, at + 6).includes("off") ? "no" : "");
+
+  //: `{ style, said }`: the parts the words ask for ("none" for one taken off), and what was understood, in the order it was said.
   function nameMarkFromWords(text) {
-    const table = sayings();
     const words = plainOf(text).split(" ").filter(Boolean);
     const [style, said] = [{}, []];
     let colour = "";
+    let not = null;
+    const off = {};
+    const say = (word) => said.includes(word) || said.push(word);
     const keep = (part, value) => {
-      if (style[part] || !value) return;
+      //: What is asked for wins over what was taken off before it: "not a fox, a cat".
+      if ((style[part] && !off[part]) || !value) return;
+      delete off[part];
       style[part] = value;
       const word = K.nmWord(value) + ({ hairtone: " hair", eyetone: " eyes", skin: " skin" }[part] || "");
-      if (/^(hair|eye)tone$|^(?!look$|.*tone$)/.test(part) && value !== "person" && !said.includes(word)) said.push(word);
+      if (/^(hair|eye)tone$|^(?!look$|.*tone$)/.test(part) && value !== "person") say(word);
     };
-    const singular = (phrase) => (table.has(phrase) ? phrase : phrase.replace(/s$/, ""));
-    for (let at = 0; at < words.length; ) {
-      let size = Math.min(4, words.length - at);
-      while (size && !table.has(singular(words.slice(at, at + size).join(" ")))) size -= 1;
-      const word = words[at];
-      const isColour = [...optionsOf("outfittone"), ...optionsOf("hairtone"), ...optionsOf("eyetone"), ...optionsOf("skin"), ...Object.keys(COLOURS)].includes(word);
-      //: Said of a person, not of a thing: the hair, whatever comes next.
-      if (HAIR_ONLY[word]) {
-        keep("hairtone", HAIR_ONLY[word]);
-        at += 1;
-        continue;
-      }
-      if (isColour && size < 2) {
-        colour = word;
-        at += 1;
-        continue;
-      }
-      for (const [part, value] of size ? table.get(singular(words.slice(at, at + size).join(" "))) : []) {
+    const wear = (phrase) => {
+      const bare = partIn(BARE, phrase);
+      if (bare) return takeOff(phrase, phrase);
+      for (const [part, value] of sayings().get(phrase) || []) {
         const slot = part === "colour" ? value : COLOUR_OF[part];
         if (part !== "colour") keep(part, value);
         if (colour && slot) keep(slot, colourFor(slot, colour));
       }
-      if (size) colour = "";
-      at += size || 1;
+    };
+    const takeOff = (phrase, spoken) => {
+      const gone = takenOff(phrase, colour, not?.word);
+      for (const [part, value] of Object.entries(gone)) if (!style[part]) style[part] = off[part] = value;
+      say(not ? withoutWord(gone, /tone$/.test(Object.keys(gone)[0]) ? `${colour} ${phrase}` : phrase, spoken) : spoken);
+    };
+    const hairOnly = (word) => {
+      if (!not) return keep("hairtone", HAIR_ONLY[word]);
+      if (!style.hairtone) style.hairtone = off.hairtone = "none";
+      say(`not ${word}`);
+      not = null;
+    };
+    for (let at = 0; at < words.length; ) {
+      const [size, phrase] = longestAt(words, at);
+      const word = words[at];
+      if (size < 2 && startsNot(words, at)) not = { word: startsNot(words, at), left: 3 };
+      //: Said of a person, not of a thing: the hair, whatever comes next.
+      else if (HAIR_ONLY[word]) hairOnly(word);
+      else if (isColour(word) && size < 2) colour = word;
+      else {
+        if (not && size) takeOff(phrase, words.slice(at, at + size).join(" "));
+        else wear(phrase);
+        if (not && !stillNot(not, words, at + (size || 1), size)) not = null;
+        if (size) colour = "";
+        at += Math.max(0, size - 1);
+      }
+      at += 1;
     }
     //: A kind said beside a costume wears it ("a fox knight"), and a person's words choose a person only when nothing else did.
-    if (style.kind === "person" && style.costume) delete style.kind;
+    if (style.kind === "person" && K.NM_COSTUMES[style.costume]) delete style.kind;
     return { style, said };
   }
 
-  Object.assign(K, { nameMarkFromWords, nameMarkSayings: sayings });
+  //: **Onto a style that is there already**: only the parts the words name change. A costume is its own clothes, so it takes the place of the
+  //: picked parts it brings; what it does not bring stays.
+  function nameMarkPutOn(style, words) {
+    const out = { ...style };
+    for (const part of Object.keys(K.NM_COSTUMES[words.costume] || {})) delete out[part];
+    Object.assign(out, words);
+    for (const part of Object.keys(out)) if (out[part] === "none" && /tone$|^(skin|costume)$/.test(part)) delete out[part];
+    return out;
+  }
+
+  Object.assign(K, { nameMarkFromWords, nameMarkPutOn, nameMarkSayings: sayings });
 })();

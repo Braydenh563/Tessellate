@@ -24,6 +24,7 @@ const check = (name, ok, value) => {
       const style = () => page.evaluate((id) => (id === "profile-look" ? ownNameMarkStyle() : nameMarkBuddyCustom().style), host);
       const input = page.locator(`#${host}-studio-words`);
       await input.scrollIntoViewIfNeeded();
+      const first = JSON.stringify(await style());
       await input.fill("Harry Potter with red hair and a lantern");
       await input.press("Enter");
       const got = await style();
@@ -41,7 +42,18 @@ const check = (name, ok, value) => {
       const shuffle = page.locator(`#${host}-shuffle`);
       if (await shuffle.isVisible()) await shuffle.click();
       const shuffled = await style();
-      check(`${tag} shuffle keeps`, shuffled.costume === "thor" && shuffled.hand === "lamp" && shuffled.set === "fresh", JSON.stringify(shuffled));
+      check(`${tag} shuffle keeps`, shuffled.costume === "thor" && shuffled.set === "fresh", JSON.stringify(shuffled));
+      //: Words change only what they name; "no" takes off; Undo goes back a step at a time and keeps what was picked since.
+      await input.fill("blue eyes, no hat");
+      await input.press("Enter");
+      const spoken = await style();
+      check(`${tag} words keep the rest`, spoken.costume === "thor" && spoken.set === "fresh" && spoken.eyetone === "blue" && spoken.hat === "none", JSON.stringify(spoken));
+      const undo = page.locator(`#${host}-studio .look-describe button`, { hasText: "Undo" });
+      await undo.click();
+      check(`${tag} undo`, JSON.stringify(await style()) === JSON.stringify(shuffled), JSON.stringify(await style()));
+      while (await undo.isVisible()) await undo.click();
+      check(`${tag} undone to the start`, JSON.stringify(await style()) === first && (await page.evaluate(() => document.activeElement?.id)) === `${host}-studio-words`, JSON.stringify(await style()));
+      if ((await style()).costume !== "thor") await tile.click();
       check(`${tag} picker follows`, (await page.evaluate((id) => document.getElementById(id)?.value, `${parts}-costume`)) === "thor");
       const wide = await page.evaluate((id) => {
         const box = document.getElementById(id);

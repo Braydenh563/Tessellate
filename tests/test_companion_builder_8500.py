@@ -110,6 +110,54 @@ def test_words_become_the_parts_they_name(words: str, parts: dict, tmp_path: Pat
     assert got["style"] == parts, got
 
 
+@pytest.mark.parametrize(
+    ("words", "parts", "said"),
+    [
+        ("no hat", {"hat": "none"}, ["no hat"]),
+        ("no red hat", {"hat": "none"}, ["no hat"]),
+        ("not a wizard", {"costume": "none"}, ["not a wizard"]),
+        ("not a wizard but a chef", {"costume": "chef"}, ["not a wizard", "chef"]),
+        ("wizard without a hat", {"costume": "oldwizard", "hat": "none"}, ["grey-bearded wizard", "no hat"]),
+        ("a fox without a hat or glasses", {"kind": "fox", "hat": "none", "eyewear": "none"}, ["fox", "no hat", "no glasses"]),
+        ("no hat and a red scarf", {"hat": "none", "neck": "scarf", "extratone": "red"}, ["no hat", "scarf"]),
+        ("not a fox, a cat", {"kind": "cat"}, ["not a fox", "cat"]),
+        ("not a girl", {"look": "neutral"}, ["not a girl"]),
+        ("she isn't wearing a hat", {"hat": "none"}, ["no hat"]),
+        ("take the glasses off", {"eyewear": "none"}, ["no glasses"]),
+        ("not red hair", {"hairtone": "none"}, ["not red hair"]),
+        ("green eyes, not angry", {"eyetone": "green", "mood": "none"}, ["green eyes", "not angry"]),
+        ("bald and barefoot, no clothes", {"hair": "none", "shoes": "none", "outfit": "none"}, ["bald", "barefoot", "no clothes"]),
+        ("not just a wizard", {"costume": "oldwizard"}, ["grey-bearded wizard"]),
+        ("no idea", {}, []),
+    ],
+)
+def test_no_without_and_not_take_a_part_off(words: str, parts: dict, said: list, tmp_path: Path):
+    """"no hat" drew a bucket hat, and "not a wizard" a wizard."""
+    got = run(f"console.log(JSON.stringify(AvatarKit.nameMarkFromWords({json.dumps(words)})));", tmp_path)
+    assert got == {"style": parts, "said": said}
+
+
+def test_words_change_only_the_parts_they_name(tmp_path: Path):
+    """Draw replaced the whole saved style: a dozen picked parts went for "blue eyes"."""
+    picked = {
+        "kind": "person", "look": "feminine", "skin": "tan", "hair": "bob", "hairtone": "auburn", "eyes": "round", "marks": "freckles", "outfit": "hoodie",
+        "outfittone": "teal", "hat": "beret", "eyewear": "glasses", "neck": "scarf", "hand": "mug", "set": "fresh", "variant": 7,
+    }
+    script = f"""
+    const picked = {json.dumps(picked)};
+    const put = (text, style = picked) => AvatarKit.nameMarkPutOn(style, AvatarKit.nameMarkFromWords(text).style);
+    console.log(JSON.stringify({{ eyes: put("blue eyes"), hat: put("no hat"), chef: put("a chef"), not: put("not a chef", put("a chef")), tone: put("not red hair") }}));
+    """
+    got = run(script, tmp_path)
+    assert got["eyes"] == {**picked, "eyetone": "blue"}
+    assert got["hat"] == {**picked, "hat": "none"}
+    #: A costume is its own clothes: it takes the place of the parts it brings, and the rest stays.
+    brings = {"outfit", "outfittone", "hat", "hand"}
+    assert got["chef"] == {**{k: v for k, v in picked.items() if k not in brings}, "costume": "chef"}
+    assert "costume" not in got["not"]
+    assert got["tone"] == {k: v for k, v in picked.items() if k != "hairtone"}
+
+
 def test_every_saying_names_a_part_there_is(tmp_path: Path):
     """A saying that points at a part that was renamed would do nothing when typed."""
     got = run("""

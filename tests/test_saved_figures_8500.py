@@ -5,6 +5,7 @@ style saved with the parts the builder had on 2026-12-26, draw the same markup t
 The creatures' were taken again when their weak bodies were redrawn in place (every pick kept); no person's was: a name that draws a person
 has the hash of that first day, but for "Robot chef", which is a robot in a chef's hat now."""
 
+import hashlib
 import json
 import shutil
 import subprocess
@@ -14,6 +15,7 @@ import pytest
 
 ROOT = Path(__file__).resolve().parents[1]
 SAVED = ROOT / "tests" / "fixtures" / "saved_figures.json"
+BUILDER = ROOT / "tests" / "fixtures" / "saved_figures_builder.json"
 MODES = ("figure", "mark", "mini")
 NAMES = [
     "Rosalind", "Teo", "Marisol", "Ifeoma", "Anders", "Priya", "Kwame", "Yuki", "Bram", "Noor", "Celeste", "Dov", "Buddy", "xqzptv", "asdfgh",
@@ -68,3 +70,49 @@ def test_every_saved_figure_draws_as_it_did(tmp_path: Path) -> None:
     assert len(saved) == len(now) > 800
     changed = [key for key in saved if now.get(key) != saved[key]]
     assert not changed, f"{len(changed)} saved figures draw differently: {changed[:8]}"
+
+
+#: What the wider builder saves: every option of every part, worn over what shows it, and the Shuffle ("set": "fresh"), which saves only its
+#: number, so its lists are part of every figure saved with it.
+SHOWN = {"bottomtone": {"bottoms": "trousers"}, "hattone": {"hat": "bucket"}, "extratone": {"neck": "scarf"}, "sleeves": {"outfit": "stripes"}, "eyetone": {"eyes": "round"}}
+ROLLS = """
+const out = {};
+for (const seed of ["Marisol", "Teo", "Sleepy panda", "Zeus"]) for (const own of [{}, { look: "feminine" }, { look: "masculine" }, { costume: "thor" }, { kind: "fox" }]) {
+  for (let from = 0; from < 600; from += 50) out[`rolls ${seed} ${Object.values(own)[0] || "plain"} ${from}`] = Array.from({ length: 50 }, (_, n) => AvatarKit.nameMarkDressed({ ...own, set: "fresh", variant: from + n }, seed));
+}
+console.log(JSON.stringify({ parts: PROFILE_LOOK_PARTS.map(([key, , options]) => [key, options()]), rolls: out }));
+"""
+
+
+def builder_figures(tmp_path: Path) -> dict[str, str]:
+    script = tmp_path / "rolls.js"
+    script.write_text(ROLLS, encoding="utf-8")
+    node = shutil.which("node")
+    if not node:  # pragma: no cover - node is in the sandbox and in CI
+        pytest.skip("node is not available")
+    run = subprocess.run([node, str(ROOT / "tests" / "_figure_harness.js"), str(ROOT / "frontend"), "-", str(script)], capture_output=True, text=True, check=False)
+    assert run.returncode == 0, run.stderr[-1500:]
+    told = json.loads(run.stdout)
+    figures = [{"key": f"{part}={one}", "seed": "Marisol", "style": {**SHOWN.get(part, {}), part: one}} for part, options in told["parts"] for one in options]
+    figures += [{"key": f"fresh {seed} {n}", "seed": seed, "style": {"set": "fresh", "variant": n}} for seed in ("Marisol", "Teo", "Sleepy panda") for n in range(1, 21)]
+    figures += [{"key": f"fresh thor {n}", "seed": "Marisol", "style": {"costume": "thor", "set": "fresh", "variant": n}} for n in range(1, 6)]
+    now = draw([{**f, "key": f"{f['key']} / {mode}", "mode": mode} for f in figures for mode in MODES], tmp_path)
+    return now | {key: hashlib.sha256(json.dumps(styles, sort_keys=True).encode()).hexdigest()[:16] for key, styles in told["rolls"].items()}
+
+
+def test_every_figure_the_wider_builder_saves_draws_as_it_did(tmp_path: Path) -> None:
+    """A costume, a kind, a new part or a Shuffle's list changed later would redraw what people saved. A changed roll means a new set beside
+    "fresh", not another line in its lists. A new option gets its hash with `PYTHONPATH=src python tests/test_saved_figures_8500.py`, which only adds."""
+    saved = json.loads(BUILDER.read_text(encoding="utf-8"))
+    now = builder_figures(tmp_path)
+    changed = [key for key in saved if now.get(key) != saved[key]]
+    assert not changed, f"{len(changed)} saved figures draw differently or are gone: {changed[:8]}"
+    assert not (new := sorted(set(now) - set(saved))), f"{len(new)} options have no hash yet: {new[:8]}"
+
+
+if __name__ == "__main__":
+    import tempfile
+
+    held = json.loads(BUILDER.read_text(encoding="utf-8")) if BUILDER.exists() else {}
+    with tempfile.TemporaryDirectory() as folder:
+        BUILDER.write_text(json.dumps(builder_figures(Path(folder)) | held, indent=0, sort_keys=True) + "\n", encoding="utf-8")

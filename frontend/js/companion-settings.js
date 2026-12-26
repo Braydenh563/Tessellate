@@ -118,7 +118,7 @@
         mountBuddyCustom();
       };
       nameMarkLookPickers(host, "avatar-buddy-look-", "From its name", read, keep);
-      AvatarKit.nameMarkStudio(document.getElementById("avatar-buddy-studio"), { who: "it", seed: () => nameMarkBuddyCustom().name, read, write: keep });
+      const studio = AvatarKit.nameMarkStudio(document.getElementById("avatar-buddy-studio"), { who: "it", seed: () => nameMarkBuddyCustom().name, read, write: keep });
       let typing = 0;
       input?.addEventListener("input", () => {
         clearTimeout(typing);
@@ -128,7 +128,7 @@
         }, 300);
       });
       document.getElementById("avatar-buddy-shuffle")?.addEventListener("click", () => {
-        keep(AvatarKit.nameMarkShuffled(read()));
+        studio.write(AvatarKit.nameMarkShuffled(read()));
       });
     }
     const custom = nameMarkBuddyCustom();
@@ -151,12 +151,12 @@
         markPrefsDirty();
       };
       nameMarkLookPickers(host, "profile-look-", "From your name", ownNameMarkStyle, keep);
-      AvatarKit.nameMarkStudio(document.getElementById("profile-look-studio"), { who: "you", seed: () => userMarkSeed(), read: ownNameMarkStyle, write: keep });
+      const studio = AvatarKit.nameMarkStudio(document.getElementById("profile-look-studio"), { who: "you", seed: () => userMarkSeed(), read: ownNameMarkStyle, write: keep });
       document.getElementById("profile-look-shuffle")?.addEventListener("click", () => {
-        keep(AvatarKit.nameMarkShuffled(ownNameMarkStyle()));
+        studio.write(AvatarKit.nameMarkShuffled(ownNameMarkStyle()));
       });
       document.getElementById("profile-look-reset")?.addEventListener("click", () => {
-        keep({});
+        studio.write({});
       });
     }
     syncProfileLook();

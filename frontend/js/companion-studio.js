@@ -23,6 +23,7 @@
     if (shelves.dataset.drawn !== key) {
       shelves.dataset.drawn = key;
       const all = Object.keys(AvatarKit.NM_COSTUMES);
+      const held = shelves.contains(document.activeElement) ? document.activeElement.dataset.costume : "";
       shelves.replaceChildren();
       for (const [name, first, last] of SHELVES) {
         const shelf = el("div", "look-costumes");
@@ -32,17 +33,17 @@
           const tile = el("button", "look-costume-tile");
           tile.type = "button";
           tile.dataset.costume = value;
-          tile.append(figure(seed(), 56, { ...under, costume: value }), el("span", "", AvatarKit.nmTitle(value)));
+          tile.append(figure(seed(), 56, AvatarKit.nameMarkPutOn(under, { costume: value })), el("span", "", AvatarKit.nmTitle(value)));
           tile.addEventListener("click", () => {
             const style = read();
-            if (style.costume === value) delete style.costume;
-            else style.costume = value;
-            write(style);
+            write(AvatarKit.nameMarkPutOn(style, { costume: style.costume === value ? "none" : value }));
           });
           shelf.append(tile);
         }
         shelves.append(el("h4", "profile-look-group", name), shelf);
       }
+      //: The one just pressed changed what is under the costumes, so it is a new tile: the keyboard stays on it.
+      if (held) shelves.querySelector(`[data-costume="${held}"]`)?.focus({ preventScroll: true });
     }
     for (const tile of shelves.querySelectorAll(".look-costume-tile")) tile.setAttribute("aria-pressed", String(tile.dataset.costume === costume));
   }
@@ -54,14 +55,41 @@
       note.textContent = input.value.trim() ? "None of those words is a part yet. Try a costume, an animal, or clothes and colours." : "";
       return;
     }
-    const { skin, look } = read();
-    write({ ...(skin && { skin }), ...(look && { look }), ...style });
+    write(AvatarKit.nameMarkPutOn(read(), style));
     note.textContent = said.length ? `Drawn: ${said.join(", ")}.` : "Drawn.";
   }
 
+  //: **Undo**, a step at a time, for everything the studio and its Shuffle change (each is saved at once). A step holds only the parts it
+  //: changed, as they were, so a part picked by hand since is left alone.
+  function withUndo({ read, write, ...one }, button, note) {
+    const steps = [];
+    const show = () => button.classList.toggle("hidden", !steps.length);
+    const keep = (style) => {
+      const before = read();
+      const changed = [...new Set([...Object.keys(before), ...Object.keys(style)])].filter((part) => (before[part] || "") !== (style[part] || ""));
+      if (changed.length) steps.push(Object.fromEntries(changed.map((part) => [part, before[part]])));
+      show();
+      note.textContent = "";
+      write(style);
+    };
+    const undo = () => {
+      const style = { ...read(), ...steps.pop() };
+      for (const part of Object.keys(style)) if (!style[part]) delete style[part];
+      show();
+      write(style);
+    };
+    show();
+    return { ...one, read, write: keep, undo };
+  }
+
   const synced = [];
-  function nameMarkStudio(host, one) {
-    if (!host || host.childElementCount) return;
+  //: Returns the style's own `write`, with Undo, for the Shuffle and Start over beside it.
+  function nameMarkStudio(host, plain) {
+    if (!host || host.childElementCount) return plain;
+    const back = Object.assign(el("button", "ghost", "Undo"), { type: "button" });
+    const note = el("p", "muted look-note");
+    note.setAttribute("role", "status");
+    const one = withUndo(plain, back, note);
     const stage = el("div", "look-stage");
     const form = el("form", "look-describe");
     const id = `${host.id}-words`;
@@ -69,13 +97,16 @@
     const row = el("div", "row field-row");
     const input = Object.assign(el("input", ""), { id, type: "text", maxLength: 160, placeholder: "A fox samurai with a lantern", autocomplete: "off" });
     const go = Object.assign(el("button", "ghost", "Draw"), { type: "submit" });
-    const note = el("p", "muted look-note");
-    note.setAttribute("role", "status");
-    row.append(input, go);
+    row.append(input, go, back);
     form.append(label, row, note);
     form.addEventListener("submit", (event) => {
       event.preventDefault();
       describe(input, note, one);
+    });
+    back.addEventListener("click", () => {
+      one.undo();
+      note.textContent = "Undone.";
+      if (back.classList.contains("hidden")) input.focus();
     });
     const fold = el("details", "settings-fold look-costume-fold");
     const shelves = el("div", "look-shelves");
@@ -92,6 +123,7 @@
       stage.replaceChildren(figure(one.seed(), 112, one.read()));
       if (fold.open) paintShelves(shelves, one);
     });
+    return one;
   }
   nameMarkStudio.sync = () => synced.forEach((run) => run());
   Object.assign(AvatarKit, { nameMarkStudio });
