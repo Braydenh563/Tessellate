@@ -90,7 +90,10 @@ def meaning(word: str) -> str | None:
     lines = [_sense(row) for row in rows[:3]]
     numbered = "\n".join(f"{i}. {line}" for i, line in enumerate(lines, 1))
     said = f"**{key}** {lines[0]}" if len(lines) == 1 else f"**{key}**\n\n{numbered}"
-    return "\n\n".join(p for p in (said, _near(key, rows[:2]), reference.WORD_CREDIT) if p)
+    #: "sonder" is no slip for "sounder" to one who means it, so the word that was read is named when it is not the one typed.
+    typed = word.strip(" ?.!,\"'").lower()
+    mended = f"I don't have “{typed}”. The nearest word is this one:" if reference.near(typed, articles=False) == key and not reference.is_word(typed) else ""
+    return "\n\n".join(p for p in (mended, said, _near(key, rows[:2]), reference.WORD_CREDIT) if p)
 
 
 GLOSSARY = "*From the study glossary built into the app, not your notes.*"

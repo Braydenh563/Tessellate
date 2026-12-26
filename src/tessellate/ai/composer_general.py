@@ -525,6 +525,8 @@ def answer(question: str, today: datetime.date, seed: str = "") -> General | Non
     question = composer_known.turned(question)
     if not (request := read(question, seed)).given and not _HELD.search(request.low) and (made := composer_draft.spelled_out(request)) is not None:
         return General(made, "draft")
+    if _EXAMPLES.search(request.low.rstrip(" ?.!")) and (card := composer_known.written("explain", _EXAMPLES.sub("", request.object.rstrip(" ?.!")).lower())):
+        return General(_credited(card["answer"]), "teach", request.object)  # its card has an example, where a glossary line does not
     first = _answer(question, today, seed)
     if _HELD.search(question) and first is None:
         return None

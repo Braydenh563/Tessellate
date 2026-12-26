@@ -16,7 +16,7 @@ _PLURALS = dict(pair.split(":") for pair in (
     "photo:photos piano:pianos radio:radios studio:studios video:videos quiz:quizzes passerby:passersby attorney:attorneys").split())
 _ALSO = {"cactus": "cactuses", "octopus": "“octopi” is common too, but it comes from a mix-up with Latin", "syllabus": "syllabi", "index": "indices, mostly in maths", "formula": "formulae, in science", "antenna": "antennae, for insects", "fish": "fishes, for several kinds", "fungus": "funguses", "scarf": "scarfs", "hoof": "hoofs"}
 
-_PLURAL = re.compile(r"\bplurals? (?:form )?(?:of|for)\s+(?:the word |an? )?(?P<w>[a-z-]+)$|\bmore than one (?P<w2>[a-z-]+)$")
+_PLURAL = re.compile(r"\bplurals? (?:form )?(?:of|for)\s+(?:the word |an? )?(?P<w>[a-z-]+)$|(?:^|\b(?:word|name|term|say|call|called|spell|write|for|is|what'?s) )more than one (?P<w2>[a-z-]+)$")
 _PAST = re.compile(r"\bpast (?:tense|participle|form|simple)\s+(?:of|for)\s+(?:the (?:word|verb) )?(?:to )?(?P<w>[a-z]+)$")
 _SENTENCE = re.compile(r"\b(?:use|put) (?:the word )?(?P<w>[a-z-]+) in (?:a|one|an example) sentence$|\b(?:sentence|example sentence)s? (?:with|using|for|that uses?) (?:the word )?(?P<w2>[a-z-]+)(?: in it)?$")
 _SAID = re.compile(r"\b(?:how (?:do|to|would|should) ?(?:you|i|u)? ?(?:pronounce|say the word)|pronunciation of|how is|pronounce)\s+(?:the word )?(?P<w>[a-zé-]+)(?: pronounced| said)?$")

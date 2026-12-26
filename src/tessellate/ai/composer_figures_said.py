@@ -306,7 +306,7 @@ def _pace(low: str) -> str | None:
     """How long a run takes at so many minutes a kilometre."""
     pace, rest = _PACE.search(low), _PACE.sub(" | ", low)
     far = _FAR.search(rest)
-    if not pace or not far or not re.search(r"\bhow long\b|\btime\b|\bfinish\b", low) or not re.search(r"\bmin|:\d\d", pace[0]) or not only(rest, float(far[1])):
+    if not pace or not far or not re.search(r"\bhow long\b|\btime\b|\bfinish\b", low) or re.search(r"\bconvert\b|\b(?:in|to) (?:miles|km)\b", low) or not re.search(r"\bmin|:\d\d", pace[0]) or not only(rest, float(far[1])):
         return None
     each = float(pace[1]) + int(pace[2] or 0) / 60
     long, a_mile, goes_in_miles = float(far[1]), pace[3] == "mile", far[2].startswith("m")

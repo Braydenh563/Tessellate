@@ -221,8 +221,9 @@ _THE_SAME = 0.63
 _NEAR = 0.5
 #: The least of a question the nearest card may hold.
 _HELD = 0.45
-#: So near in meaning that a word the card lacks (\"plays loud music\" of a noisy neighbour) does not rule it out, with its name said first.
+#: So near in meaning that a word the card lacks ("plays loud music" of a noisy neighbour) does not rule it out for a trouble of theirs, with its name said first.
 _VERY_NEAR = 0.66
+_A_TROUBLE = re.compile(r"(?:my|our) \w", re.I)
 
 
 @functools.lru_cache(maxsize=1)
@@ -324,7 +325,7 @@ def _nearest(question: str) -> tuple[dict, bool, bool] | None:
     left = _left_over(fit, card)
     if likeness.wants(question) in ("number", "safe") and left:  # how heavy the earth is says nothing of the ocean
         return None
-    if fit.score < _VERY_NEAR and max(telling, key=_askings()[1].weight, default="") in left:  # the word the question turns on
+    if not (fit.score >= _VERY_NEAR and _A_TROUBLE.match(question)) and max(telling, key=_askings()[1].weight, default="") in left:  # the word the question turns on
         return None
     return None if any(likeness.is_fixed(w) for w in left) or fit.said < _HELD else (card, False, False)
 

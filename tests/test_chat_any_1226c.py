@@ -40,9 +40,27 @@ def test_an_everyday_trouble_finds_what_to_do(question, word):
     assert word.lower() in said(question).lower(), said(question)
 
 
+def test_a_card_on_another_sense_of_a_word_is_not_offered():
+    assert "honey" not in said("Roughly how does a fridge keep things cold?").lower()
+
+
 def test_a_name_that_ends_in_the_apps_own_keeps_it():
     from tessellate.ai import composer_request
 
     assert "Atlas" in composer_request.read("the gist of Project Atlas").raw
     assert "atlas" in composer_request.read("the gist of Project Atlas").low
     assert "atlas" not in composer_request.read("what is entropy, thanks atlas").low
+
+
+def test_a_word_that_is_not_in_the_dictionary_is_said_to_be_missing():
+    assert "I don't have “perspicatious”" in said("what does perspicatious mean")
+    assert "I don't have" not in said("what does perspicacious mean")
+
+
+def test_a_count_in_a_filter_is_no_question_of_grammar():
+    assert not said("boards with more than one item")
+    assert "oxen" in said("what do you call more than one ox")
+
+
+def test_an_example_asked_for_is_given():
+    assert "example" in said("Define opportunity cost with an example.").lower()
