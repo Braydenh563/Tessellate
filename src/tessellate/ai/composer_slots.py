@@ -19,7 +19,7 @@ from typing import NamedTuple
 
 from tessellate.core import task_line
 from tessellate.core.lazyre import lazy_compile
-from tessellate.ai import composer, composer_digest_words, composer_doings, composer_lists, composer_notime, composer_subject, realise, recognise
+from tessellate.ai import day_pinned, composer, composer_digest_words, composer_doings, composer_lists, composer_notime, composer_subject, realise, recognise
 from tessellate.ai import composer_ask, composer_how_often, composer_table_rows, recognise_reminders
 from tessellate.ai import composer_body, composer_side_by_side
 from tessellate.ai import composer_named_days, composer_covers, composer_slot_words
@@ -921,10 +921,14 @@ def _read_pace(text: str, unit: str | None) -> str | None:
     return f"{found.group(1)} {found.group(2)} in {found.group(3)}:{found.group(4)}, {int(pace // 60)}:{int(pace % 60):02d} a {found.group(2)}"
 
 
+#: A week, a month or a year told from the note's own day; which one does not matter here.
+_POINTED = lazy_compile(r"(?:(?:later|earlier|early|late) )?(?:this|next|last) (?:week|weekend|month|year)", re.I)
+
+
 def _read_date(text: str, unit: str | None) -> str | None:
     """The first time phrase that names a day: a date, not a bare "May"."""
     for _start, _end, phrase in when_words.find(text):
-        if recognise.names_a_day(phrase):
+        if recognise.names_a_day(phrase) or _POINTED.fullmatch(phrase.strip()):
             return phrase
     return None
 
@@ -1105,6 +1109,9 @@ def _say_missing(out, missing: str, ask: Ask, near: list, stems: list[str]) -> b
     if missing == "date" and _said_loosely(out, near):
         return True
     _score_, _rank, view, s = max(near, key=lambda n: n[:2])
+    #: "In two weeks", "tomorrow morning": the plain answer says the day it meant (`day_pinned`).
+    if missing == "date" and day_pinned.says_when(s.text, view.written):
+        return False
     what = f"{missing} for {subject}" if subject else missing
     line = f"Your notes do not say a {what}. The nearest is {composer_lists._title(view)}: {s.text.strip()}"  # noqa: SLF001
     out.lines.append(line)

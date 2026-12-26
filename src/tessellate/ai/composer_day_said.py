@@ -9,7 +9,7 @@ import sys
 from contextvars import ContextVar
 from datetime import date, datetime, time, timedelta
 
-from tessellate.ai import factgraph, realise, recognise as recogniser, recognise_questions, when as when_words
+from tessellate.ai import day_pinned, factgraph, realise, recognise as recogniser, recognise_questions, when as when_words
 from tessellate.ai.composer_digest_words import weekday_alone
 from tessellate.core import text_memo
 from tessellate.core.lazyre import lazy_compile
@@ -141,7 +141,7 @@ def _day(d: date | None, today: date) -> str:
 #: relative time is said as the day it meant (B3).
 _TODAY: ContextVar[date | None] = ContextVar("digest_today", default=None)
 _PIN = lazy_compile(
-    r"\b(?P<pre>(?:before|by|until|in|from) )?(?:the (?P<nth>\d{1,2})(?:st|nd|rd|th) of )?(?P<which>next|this|last) (?P<unit>week|month|weekend)\b(?! of\b)",
+    r"\b(?P<at>(?:later|earlier|early|late) )?(?P<pre>(?:before|by|until|in|from) )?(?:the (?P<nth>\d{1,2})(?:st|nd|rd|th) of )?(?P<which>next|this|last) (?P<unit>week|month|weekend|year)\b(?! of\b)",
     re.I,
 )
 #: "the last week of term", "the next month of training": a span of something else, not a day to pin (L-chat-331).
@@ -158,6 +158,11 @@ def _pin(text: str, written: date) -> str:
     def said(m: re.Match) -> str:
         step = {"next": 1, "this": 0, "last": -1}[m.group("which").lower()]
         pre, unit = m.group("pre") or "", m.group("unit").lower()
+        if m.group("at"):
+            pre = f"{m.group('at')}in "
+        if unit == "year":
+            year = written.year + step
+            return m.group(0) if not step and year == today.year else f"{pre if pre.strip().lower() in ('before', 'by', 'until', 'from') else 'in '}{year}"
         if unit == "month":
             index = written.month - 1 + step
             year, month = written.year + index // 12, index % 12 + 1
@@ -187,38 +192,8 @@ def _pin(text: str, written: date) -> str:
             return gone[-1]
         return f"{pre}the week of {_day(monday, today)}"
 
-    text, planned = _pin_spans(_PIN.sub(said, text), written, today, gone)
+    text, planned = day_pinned.pinned(_PIN.sub(said, text), written, today, _when_gone, gone)
     return _said_gone(_pin_weekdays(_was_going(text) if planned else text, written, today, gone), gone)
-
-
-def _said_from_its_day(found, written: date, today: date) -> bool:  # noqa: ANN001
-    """Whether a found day is told from the day it was written ("today", "in two weeks"), so it moves as the note ages."""
-    return found.kind in ("date", "datetime") and (found.text.lower() in _DEICTIC or (written != today and bool(_RELATIVE_TIME.match(found.text))))
-
-
-def _pin_spans(text: str, written: date, today: date, gone: list[str]) -> tuple[str, bool]:
-    """"Trimmed my first bowl today", written 2 September, is "on 2
-    September"; under that day's own label the day is dropped (`_lines`).
-    The flag says a gone tomorrow or tonight was pinned: a plan, said as one."""
-    planned = False
-    for found in reversed(_spans(text, written)):
-        if _in_a_title(text, found) or _OF_SOMETHING.match(text[found.end:]) or not when_words.tells_the_day(text, found.start, found.end):
-            continue
-        if _said_from_its_day(found, written, today):
-            day = found.value.date() if isinstance(found.value, datetime) else found.value
-            if day == today and written == today:
-                #: Today's "today" and "tonight" are still true (INBOX 1461).
-                continue
-            #: "Tomorrow at 3pm" keeps its clock time: "on 6 October at 3pm" (L94).
-            at = re.search(r" at .+$", found.text, re.I) if found.kind == "datetime" else None
-            stands = when_words.still_stands(text, found.start, found.end)
-            on = f"{'as of' if stands else 'on'} {_day(day, today)}{at.group(0) if at else ''}"
-            if day < today and not stands:
-                gone.append(_when_gone(on, day, today))
-                on = gone[-1]
-                planned = planned or bool(re.match(r"(?:tomorrow|tonight|later today)\b", found.text, re.I))
-            text = f"{text[:found.start].rstrip()} {on}{text[found.end:]}"
-    return text, planned
 
 
 #: A plain present verb after the writer: "you start", "I finish" (not "you were", "you started").
@@ -232,15 +207,12 @@ def _was_going(text: str) -> str:
     return text if (verb := _PLAIN_DOING.search(text)) and verb[2].lower() in pasts else _PLAIN_DOING.sub(lambda m: f"{m.group(1)} {'was' if m.group(1) == 'I' else 'were'} going to {m.group(2)}", text, count=1)
 
 
-def _in_a_title(text: str, found) -> bool:  # noqa: ANN001
-    """A capitalised "Tomorrow" mid-list is a title ("Tomorrow and Tomorrow and Tomorrow"), not the day (R9-5)."""
-    before = text[: found.start].rstrip()
-    return found.text[:1].isupper() and bool(before) and before[-1] not in ".!?:;-([*\n"
-
-
 #: A weekday said alone ("moved to Friday", "on Monday", "next Tuesday"):
 #: the note's week tells which, so it is said with its date once read.
 _WEEK_SAID = lazy_compile(r"\s*,?\s*(?:(?:in )?the week of|back in|[\w-]+ (?:weeks?|months?|years?) ago|(?:mornings|afternoons|evenings|nights)\b|(?:next|this|last) week|\d|(?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\b)", re.I)
+
+
+_TAKES_ON = lazy_compile(r"(?<!\bon)(?<!\bby)(?<!\bto)(?<!\bof)(?<!\bin)(?<!\bat)(?<!\bfor)(?<!\bthe)(?<!\band)(?<!\bor)(?<!\bis)(?<!\bwas)(?<!\bfrom)(?<!\btill)(?<!\bthis)(?<!\bnext)(?<!\blast)(?<!\buntil)(?<!\bsince)(?<!\bafter)(?<!\bbefore)(?<!\bevery)(?<!\bbeen)(?<=\w) $", re.I)
 
 
 def _pin_weekdays(text: str, written: date, today: date, gone: list[str]) -> str:
@@ -264,7 +236,10 @@ def _pin_weekdays(text: str, written: date, today: date, gone: list[str]) -> str
         if any(found.text.lower() in g.lower() for g in gone):
             continue
         day = found.value.date() if isinstance(found.value, datetime) else found.value
-        said = f"{alone.group('pre') or ''}{alone.group('day').capitalize()} {_day(day, today)}{alone.group('at') or ''}"
+        said = f"{'the ' + alone['part'].lower() + ' of ' if alone['part'] else ''}{alone['day'].capitalize()} {_day(day, today)}{alone['at'] or ''}"
+        #: "Started last Monday" takes the "on" its pointer stood in for; "moved to Friday" has its own word.
+        if alone["pre"] or _TAKES_ON.search(text[: found.start]):
+            said = f"on {said}"
         if day < today:
             gone.append(said)
         text = f"{text[:found.start]}{said}{text[found.end:]}"
@@ -303,14 +278,6 @@ def _said_gone(text: str, gone: list[str]) -> str:
             #: 8 October, for prototyping".
             text = re.sub(rf"{re.escape(phrase)}(?= \w)", f"{phrase},", text, count=1)
     return text
-
-
-#: The words for the day a note was written, said as that day once read:
-#: the recogniser gives the day each means from the note's own date.
-#: "Tomorrow" is said as its day too once that day is past (INBOX 1357).
-_DEICTIC = frozenset(("today", "tonight", "yesterday"))
-#: Time words true only on the day written: "tomorrow (at 3pm)", "in 3 days", "two weeks ago" (L94).
-_RELATIVE_TIME = re.compile(r"(?:tomorrow|yesterday)(?: at .+)?$|in \w+ (?:days?|weeks?)$|\w+ (?:days?|weeks?) ago$", re.I)
 
 
 @text_memo.lru(4096)

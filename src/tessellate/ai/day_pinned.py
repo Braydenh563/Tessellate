@@ -1,0 +1,134 @@
+"""A day a note tells from the day it was written, said as the day it meant (L-chat-8402).
+
+"Boiler man coming tomorrow morning", written on 16 December, is "coming on the morning of 17 December" whenever it is
+read. One place for every shape: the recogniser reads the phrase from the note's own day ("in a fortnight", "a week on
+Friday", "last night", "the 20th"), and what it found is said with its date, and its year when that is another one. The
+digest (`composer_day_said._pin`) adds how far back a gone day is; a sentence told in the second person
+(`realise.pin_deictic`) takes the date alone. A week, a month or a year told that way is `composer_day_said._PIN`'s.
+"""
+
+from __future__ import annotations
+
+import re
+from collections.abc import Callable
+from datetime import date, datetime, time
+
+from tessellate.ai import day_sense
+from tessellate.core import text_memo
+from tessellate.core.calendar_words import MONTH_ALT, MONTHS, WEEKDAY_ALT, day_said
+from tessellate.core.lazyre import lazy_compile
+
+#: A date said in full stands on any day: a month's name, a year, figures with a stroke, a weekday (`_pin_weekdays`).
+_STANDS = lazy_compile(rf"\b(?:{MONTH_ALT})\b|\d{{4}}|\d[/.-]\d|^(?:(?:on|this|next|last|by) )*(?:{WEEKDAY_ALT})\b", re.I)
+_PART = lazy_compile(r"\b(?P<part>morning|afternoon|evening|night|tonight)\b", re.I)
+_CLOCK = lazy_compile(r"\s(?:at .+|\d{1,2}(?:[:.]\d\d)?\s?(?:[ap]m)?|noon|midday|midnight)$", re.I)
+#: Words that take the day bare: "until 20 December", never "until on 20 December".
+_LEADS = lazy_compile(r"\b(?P<w>by|until|till|before|after|from|since|for|to|of|on|around|about|past|than)\s+$", re.I)
+_AT = lazy_compile(r"\bat\s+$", re.I)
+#: Counted in months, no one day is meant; "a couple of weeks" is about that day.
+_IN_MONTHS = lazy_compile(r"\bmonths?\b(?! ago)(?<!the month)|\bmonths? ago\b", re.I)
+_ABOUT = lazy_compile(r"\b(?:couple|few)\b", re.I)
+#: A capitalised "Tomorrow" mid-list is a title ("Tomorrow and Tomorrow and Tomorrow"), not the day (R9-5).
+_AFTER_A_STOP = ".!?:;-([*\n"
+#: "The last week of term": a span of something else (L-chat-331).
+_OF_SOMETHING = lazy_compile(r"^\s+of\b", re.I)
+#: "The 20th is bin day": the day is the thing told, and takes no "on".
+_IS_THE_SUBJECT = lazy_compile(r"\s+(?:is|was|will be|works|suits)\b", re.I)
+_TOLD_AHEAD = lazy_compile(r"(?:tomorrow|tonight|later today)\b", re.I)
+
+#: A week, a month or a year told from the note's own day.
+_POINTED = lazy_compile(r"\b(?:this|next|last) (?:week|weekend|month|year)\b(?! of\b)", re.I)
+
+Say = Callable[[str, date, date], str]
+
+
+@text_memo.lru(4096)
+def _read(text: str, written: date) -> tuple:
+    from tessellate.ai import recognise
+
+    return tuple(s for s in recognise.recognise(text, now=datetime.combine(written, time(12))) if not s.rank and s.kind in ("date", "datetime"))
+
+
+def _in_a_title(text: str, found) -> bool:  # noqa: ANN001
+    before = text[: found.start].rstrip()
+    return found.text[:1].isupper() and bool(before) and before[-1] not in _AFTER_A_STOP
+
+
+def from_its_day(text: str, written: date) -> list:
+    """The days in `text` told from the day it was written, last first."""
+    return [
+        found for found in reversed(_read(text, written))
+        if not _STANDS.search(found.text) and not _in_a_title(text, found) and not _OF_SOMETHING.match(text[found.end:])
+        and day_sense.tells_the_day(text, found.start, found.end)
+    ]
+
+
+def day_of(found) -> date:  # noqa: ANN001
+    return found.value.date() if isinstance(found.value, datetime) else found.value
+
+
+def _named(found, today: date) -> str:  # noqa: ANN001
+    """The day as it is said after "on": "17 December at 3pm", "the morning of 17 December", "January 2027"."""
+    day = day_of(found)
+    if _IN_MONTHS.search(found.text):
+        return f"{MONTHS[day.month - 1]}{f' {day.year}' if day.year != today.year else ''}"
+    clock = _clock(found)
+    part = None if clock else _PART.search(found.text)
+    return f"{'the ' + part['part'].lower().removeprefix('to') + ' of ' if part else ''}{day_said(day, today)}{clock}"
+
+
+def pinned(text: str, written: date, today: date, say: Say | None = None, gone: list[str] | None = None) -> tuple[str, bool]:
+    """`text` with each such day said as its date, and whether a plan for a day now gone was among them. `say` words a
+    gone day ("three weeks ago, on 5 December"); what it said is added to `gone`."""
+    planned = False
+    for found in from_its_day(text, written):
+        day = day_of(found)
+        if written == today and (day == today or found.text.lower() != "yesterday"):
+            continue  # today's "today" and "tomorrow" are still true (INBOX 1461)
+        named, before, after = _named(found, today), text[: found.start], text[found.end:]
+        if _AT.search(before):
+            before = _AT.sub("", before)
+        elif _LEADS.search(before):
+            text = f"{before}{named}{after}"
+            continue
+        if day_sense.still_stands(text, found.start, found.end):
+            said = f"as of {named}"
+        elif _IN_MONTHS.search(found.text):
+            said = f"in {named}"
+        elif _ABOUT.search(found.text):
+            said = f"around {named}"
+        else:
+            said = f"on {named}"
+            if not before.strip() and _IS_THE_SUBJECT.match(after):
+                said = named
+            elif day < today and (day <= written or _TOLD_AHEAD.match(found.text)):
+                said = _gone(say(said, day, today), said, found) if say else said
+                (gone if gone is not None else []).append(said)
+                planned = planned or bool(_TOLD_AHEAD.match(found.text))
+        text = f"{before.rstrip()} {said}{after}" if before.strip() else f"{said[0].upper() if found.text[:1].isupper() else said[0]}{said[1:]}{after}"
+    return text, planned
+
+
+def _gone(worded: str, on: str, found) -> str:  # noqa: ANN001
+    """A gone day in the words of the moment keeps its hour or its part of the day: "yesterday at 8", "last night",
+    "a week ago, on the morning of Thursday 17 December"."""
+    if on in worded:
+        return worded
+    if clock := _clock(found):
+        return worded + clock
+    if not (part := _PART.search(found.text)):
+        return worded
+    name = part["part"].lower().removeprefix("to")
+    if ", on " in worded:
+        return worded.replace(", on ", f", on the {name} of ", 1)
+    return "last night" if (worded, name) == ("yesterday", "night") else f"{worded} {name}"
+
+
+def _clock(found) -> str:  # noqa: ANN001
+    clock = _CLOCK.search(found.text) if found.kind == "datetime" else None
+    return clock[0] if clock else ""
+
+
+def says_when(text: str, written: date | None) -> bool:
+    """Whether `text` tells a day from its own: the answer to a "when", though it writes no date."""
+    return bool(_POINTED.search(text) or from_its_day(text, written or date(2000, 1, 3)))

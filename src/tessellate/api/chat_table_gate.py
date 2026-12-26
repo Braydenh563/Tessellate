@@ -8,7 +8,7 @@ from __future__ import annotations
 
 import re
 
-from tessellate.ai import query_answer, query_say, question_noise, recognise
+from tessellate.ai import query_answer, query_say, question_noise, realise, recognise
 
 _RECAP = re.compile(r"\bwhat(?:'d| did| have| had|'ve|s)? i\b|\bwhat was i\b", re.I)
 _NOTES_SAID = re.compile(r"\b(?:notes?|entry|entries|pages?)\b", re.I)
@@ -44,10 +44,10 @@ def _no_such_figure(question: str, unread: query_answer.Unread) -> bool:
 
 
 def _told_of_one(said: query_say.Said) -> bool:
-    """A board's words and boxes, what a note has left to do and what links to it, are read by the readers that know a card from a drawing."""
+    """A board's words and boxes, and what a note has left to do, are read by the readers that know a card from a drawing."""
     if said.plan.kind == "board":
         return said.plan.tells == ("cards",) and not said.found.rows[0].get("cards")
-    return said.plan.kind == "note" and said.plan.tells in (("left",), ("links",))
+    return said.plan.kind == "note" and said.plan.tells == ("left",)
 
 
 _TITLE = re.compile(r"\b(?:titled?|called|headings?)\b", re.I)
@@ -219,24 +219,27 @@ def _listed_whole(plan: query_answer.query_read.Plan) -> bool:
 
 def _a_board_by_its_own_reader(said: query_say.Said, _question: str) -> bool:
     """ "My boards", "how many boards do I have", "my newest board": a mind map is said as one, with what each holds
-    (L-chat-636), and the last one edited is a whiteboard with a newer mind map named beside it (L-chat-674)."""
+    (L-chat-636), and the last one edited is a whiteboard with a newer mind map named beside it (L-chat-674). The one with
+    the most cards is the table's."""
     plan = said.plan
-    return plan.kind == "board" and not plan.group and plan.agg in (None, "", "count") and all(c.op == "within" or c.key == "type" for c in plan.conds)
+    return plan.kind == "board" and not plan.group and plan.sort in (None, "", "created_at", "updated_at") and plan.agg in (None, "", "count") and all(c.op == "within" or c.key == "type" for c in plan.conds)
 
 
 def _a_library_kind_by_its_own_reader(said: query_say.Said, question: str) -> bool:
     """A document or a file by what was used, by its days, or none found by its name: their reader weighs the use, reads
-    the text and says what else the library holds (L-chat-223, L-chat-673). A whole list keeps its table."""
+    the text and says what else the library holds (L-chat-223, L-chat-673). Every file or picture there is, those on a
+    document's page with those on a note, is the table's: their reader knows the notes' own."""
     plan = said.plan
     if plan.kind not in _LIBRARY or plan.group or plan.agg:
         return False
-    return bool(_USED.search(question)) or _listed_whole(plan) or not (said.found and said.found.total)
+    return bool(_USED.search(question)) or plan.kind == "document" and _listed_whole(plan) or not (said.found and said.found.total)
 
 
 def _drawn_with_its_shares(said: query_say.Said, _question: str) -> bool:
-    """ "My tags", "what are my most common tags": the list comes with its bars or its ranking (L-chat-717, L-chat-1333)."""
+    """ "My tags", "what are my most common tags": the list comes with its bars or its ranking (L-chat-717, L-chat-1333).
+    More of them than its line names are the table's, which holds every one."""
     plan = said.plan
-    return plan.kind in ("tag", "category") and not (plan.group or plan.agg or plan.conds) and plan.sort in (None, "", "notes") and not (plan.sort and said.found.total < 2)
+    return plan.kind in ("tag", "category") and not (plan.group or plan.agg or plan.conds) and (said.found.total <= realise.NAMED_IN_LEAD if not plan.sort else plan.sort == "notes" and plan.down and said.found.total > 1)
 
 
 def _none_of_it_then(said: query_say.Said, _question: str) -> bool:
@@ -247,8 +250,9 @@ def _none_of_it_then(said: query_say.Said, _question: str) -> bool:
 
 
 def _changes_counted(_said: query_say.Said, question: str) -> bool:
-    """ "How many times have I edited the launch plan": the history of its edits, which is no field of its row."""
-    return bool(re.search(r"\bhow (?:often|many times)\b.*\b(?:edit|chang|revis|updat|open)\w*", question, re.I))
+    """ "How many times have I edited the launch plan": the history of its edits, which is no field of its row. How often it was
+    opened is."""
+    return bool(re.search(r"\bhow (?:often|many times)\b.*\b(?:edit|chang|revis|updat)\w*", question, re.I))
 
 
 _LIBRARY = frozenset({"document", "file", "image"})

@@ -408,8 +408,9 @@ class _Answer:
         return _count_word(n)
 
     def dated(self, view: NoteView) -> _Answer:
-        """" (3 March)" after a note's name, when the day is known."""
-        if view.written:
+        """" (3 March)" after a note's name, when the day is known. Not after its line said with the day it tells
+        ("Dentist on Tuesday 22 December at 3pm."): two dates, and which is the answer?"""
+        if view.written and not self._told_its_day(view):
             self.t("open_paren").m(self.day(view.written))
             changed = str(view.note.get("changed_in_window") or "")
             #: Written earlier and edited in the window asked about (L-chat-310): both days.
@@ -417,6 +418,12 @@ class _Answer:
                 self.t("changed_on").m(self.day(date.fromisoformat(changed[:10])))
             self.t("close_paren")
         return self
+
+    def _told_its_day(self, view: NoteView) -> bool:
+        """Whether the last thing said is a line of this note whose own day was put in its words (`_pinned`)."""
+        last = next((p for p in reversed(self.parts) if p[0] != "template"), None)
+        return bool(last) and last[0] == "shifted" and last[2] == view.note.get("id") and self.today is not None and any(
+            str(said) in last[1] and str(said) not in last[3] for said in re.findall(r"\d{1,2} [A-Z][a-z]+", last[1]))
 
     def placed_day(self, view: NoteView) -> date | None:
         """The day the timeline files the note under when it is not the day it

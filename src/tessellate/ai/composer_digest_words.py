@@ -91,11 +91,11 @@ def is_a_step(text: str) -> bool:
     return bool(_STEP.match(text or "")) or _verb_led(text)
 
 
-_WEEKDAY_ALONE = lazy_compile(r"^(?P<pre>on )?(?:(?:this|next|last) )?(?P<day>(?:mon|tues|wednes|thurs|fri|satur|sun)day)(?P<at> at .+)?$", re.I)
+_WEEKDAY_ALONE = lazy_compile(r"^(?P<pre>on )?(?:(?:this|next|last) )?(?P<day>(?:mon|tues|wednes|thurs|fri|satur|sun)day)(?: (?P<part>morning|afternoon|evening|night))?(?P<at> (?:at .+|\d\S*(?: ?[ap]m)?))?$", re.I)
 
 
 def weekday_alone(found):  # noqa: ANN001, ANN201
     """A weekday span said alone ("on Monday", "next Tuesday"), or with its clock time ("on friday at 3:30am",
     pinned as "on Friday 30 October at 3:30am", the day its Mentions chip shows: the owner, 2026-12-13)."""
     alone = _WEEKDAY_ALONE.match(found.text) if found.kind in ("date", "datetime") else None
-    return alone if alone and bool(alone.group("at")) == (found.kind == "datetime") else None
+    return alone if alone and bool(alone["at"] or alone["part"]) == (found.kind == "datetime") else None

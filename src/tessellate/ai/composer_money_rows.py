@@ -24,6 +24,8 @@ from tessellate.ai import composer_money_records as money_records, realise, reco
 
 _MONEY = re.compile(r"\b(?:expenses?|spen[dt]|spending|amounts?|costs?|cost|budgets?|money|paid|payments?|bills?|figures)\b|\bwent on\b|\bexpensive\b", re.I)
 _CHANGE = re.compile(r"\b(?:chang\w*|gone (?:up|down)|go(?:ne)? (?:up|down)|went (?:up|down)|ris(?:e|en)|rose|increase\w*|decrease\w*|over time|history)\b|^what has my .+ been\b", re.I)
+#: "When does the rent go up" asks a day, which the note says; the figures of the months only say what it was.
+_STILL_TO_COME = re.compile(r"^(?:when|what (?:day|date)|how soon) (?:does|do|is|are|will|'?s)\b", re.I)
 _AVERAGE = re.compile(r"\b(?:average|mean|typical(?:ly)?)\b", re.I)
 #: "How many hours did I spend on the deck" counts time, not money (tests/test_composer_measures_1030.py).
 _COUNT = re.compile(r"^(?:and )?how many\b(?! (?:hours?|hrs?|minutes?|mins?|days?|weeks?|years?|km|kilomet\w*|miles?|met(?:re|er)s?|steps?|kg|kilos?|calories)\b)", re.I)
@@ -163,6 +165,8 @@ def read(question: str, rows: list, now: datetime) -> Ask | None:
         return None
     text, order = _order(text)
     op = _op(text)
+    if op == "change" and _STILL_TO_COME.match(text):
+        return None
     if not op and not order:
         return None
     first, last = _window(text, now, rows)

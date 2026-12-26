@@ -8,7 +8,7 @@ from __future__ import annotations
 
 import re
 
-from tessellate.ai import act_registry, acts, app_howto, ask_for_whom, composer_general, find_it, intent, parity_reads, personal, query_kinds, question_source, said_where, task_acts
+from tessellate.ai import act_registry, acts, app_howto, ask_for_whom, composer_general, day_pinned, find_it, intent, parity_reads, personal, query_kinds, question_source, recognise, said_where, task_acts
 from tessellate.api import chat_extra, typed_line
 from tessellate.api.chat_cited import _closing_name
 from tessellate.repo import chat_pool as chat_pool_repo, documents, references
@@ -80,7 +80,10 @@ def _weighs(text: str, both: set[str]) -> bool:
 def _tells(text: str, words: list[str], general: composer_general.General) -> bool:
     """A line of the note that is on the subject: "Espresso is a strong coffee", or the whole of what a "how to" asks."""
     if general.kind == "advice":
-        return len(words) > 1 and any(set(words) <= set(composer_general.note_words(line)) for line in text.splitlines())
+        lines = [set(composer_general.note_words(line)) for line in text.splitlines()]
+        #: "Gift for mum?": the line "Mum: a good apron" of the note called "Gift ideas".
+        name = set(composer_general.note_words(_closing_name(text)))
+        return len(words) > 1 and any(set(words) <= (line | name) and set(words) & line - name for line in lines)
     text = re.sub(r"[*_`]{1,3}", "", text)  # "A **process** is a program in execution"
     said = r"\W+(?:\w+\W+)?".join(re.escape(w) for w in words)
     return bool(re.search(rf"(?:^|[.!?]\s|[-*]\s)(?:the |an? )?{said}s?(?: (?:is|are|means|was|were)\b|: | - )", text, re.I | re.M))
@@ -326,18 +329,35 @@ def _nearer_than_a_guess(session, question: str) -> bool:  # noqa: ANN001
     return any(len(set(name)) > 1 and set(name) <= set(words) for name in names)
 
 
-def _claimed(session, general: composer_general.General, question: str) -> bool:  # noqa: ANN001
-    """Whether the question is about something of theirs, whatever the card says."""
+#: "How many invoices do I have" counts what they keep: how an invoice is written is no answer to it.
+_HOW_MANY_MINE = re.compile(r"^(?:how (?:many|much)|which|what) (?:\w+ ){1,4}(?:do|have) (?:i|we) (?:have|got|own|keep|kept)\W*$", re.I)
+
+
+#: "When does the rent go up": the note that says "next month", before advice on a rise in rent.
+_WHICH_DAY = re.compile(r"^(?:when|(?:what|which) (?:day|date|time|week|month)|how soon)\b", re.I)
+_NO_SUBJECT = frozenset("when what which does will have been time date week month soon with from that this they your".split())
+
+
+def _its_day_is_noted(session, question: str) -> bool:  # noqa: ANN001
+    words = [w for w in composer_general.note_words(question) if len(w) > 3 and w not in _NO_SUBJECT] if _WHICH_DAY.match(question) else []
+    return bool(words) and any(day_pinned.says_when(row.content or "", None) or recognise.date_mentions((row.content or "").lower()) for row in _holding(session, words))
+
+
+def _claimed(session, general: composer_general.General, question: str, now) -> bool:  # noqa: ANN001
+    """Whether the question is about something of theirs, whatever the card says: what they keep ("python files"), or the
+    app itself ("what keyboard shortcuts are there")."""
     if general.loose and general.kind == "advice" and _nearer_than_a_guess(session, question):
         return True
     if _INTERESTING.match(question) and chat_pool_repo.containing_text(session, "", 1):
+        return True
+    if general.kind in _NOTES_COULD and (_HOW_MANY_MINE.search(question) or _its_day_is_noted(session, question) or app_howto.answer(question) is not None or chat_extra.keeps_any(session, question, now)):
         return True
     return _on_their_own(session, question, general.kind) or _reminded_of(session, general, question)
 
 
 def _unless_theirs(req, general: composer_general.General, question: str, held: str, now) -> list[dict] | None:  # noqa: ANN001
     """The general answer, or None when a note of theirs answers it better."""
-    if _claimed(req.session, general, question):
+    if _claimed(req.session, general, question, now):
         return None
     about, mentioned = _own_notes(req.session, general)
     if about or general.kind == "advice" and _own_choice(req.session, question) or _own_quote(req.session, question):

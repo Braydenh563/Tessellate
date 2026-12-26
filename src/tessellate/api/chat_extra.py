@@ -171,6 +171,12 @@ def _read_off_the_tables(session: Session, question: str, earlier: list[str], no
     return [{"type": "answer", "delta": said.text, "records": True, "result": result, "tabled": True}, *_drawn_rows(session, said, result, for_model), *asks]
 
 
+def keeps_any(session: Session, question: str, now: datetime) -> bool:
+    """Whether the question names a list of things the notebook has ("python files"), with something in it."""
+    said = query_answer.answer(question, session, now)
+    return isinstance(said, query_say.Said) and not said.plan.agg and bool(said.found and said.found.total)
+
+
 #: The questions the counts by day answer better than a table does.
 _SHARE = re.compile(r"\b(?:share|percent(?:age)?|proportion|fraction|compared (?:to|with)|versus|vs|than)\b|%", re.I)
 

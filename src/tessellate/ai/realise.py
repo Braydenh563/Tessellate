@@ -37,8 +37,7 @@ from tessellate.core.listing import listed, numbered
 from tessellate.core.lazyre import lazy_compile, outside
 from datetime import date, datetime
 
-from tessellate.ai import day_sense, quote_marks
-from tessellate.ai.recognise_holidays import NOTE_DEICTIC, deictic_day
+from tessellate.ai import day_pinned, quote_marks
 from tessellate.search.snippet import clip_words
 from tessellate.core.calendar_words import MONTHS, WEEKDAYS, day_said, localised_days, month_first_days
 
@@ -233,18 +232,12 @@ def past_plan(text: str, due: date | None, today: date) -> str:
 
 
 def pin_deictic(text: str, written: date | None, today: date) -> str:
-    """"yesterday", "today" and "this morning" in a note written before today
-    are said as the day they meant ("on 4 November", L-chat-331). Unchanged for a note written today or with no day."""
+    """"yesterday", "this morning" and "in a fortnight" in a note written before today
+    are said as the day they meant ("on 4 November", L-chat-331; `day_pinned`). Unchanged for a note written today or with no day."""
     if written is None or written >= today:
         return text
 
-    def said(m: re.Match) -> str:
-        if not day_sense.tells_the_day(text, *m.span()):
-            return m.group(0)
-        day = deictic_day(m.group("w"), written)
-        return f"{'as of' if day_sense.still_stands(text, *m.span()) else 'on'} {day_said(day, today)}"
-
-    return NOTE_DEICTIC.sub(said, text)
+    return day_pinned.pinned(text, written, today)[0]
 
 
 # --- days and counts ------------------------------------------------------------------
@@ -642,16 +635,16 @@ _EMPTY = {"form": None, "text": "", "chart": None}
 
 
 #: Named in the lead up to this many; past it, the most used and a count.
-_NAMED_IN_LEAD = 6
+NAMED_IN_LEAD = 6
 
 
 def named_lead(rows: list[dict], noun: str, name: str = "name", notes: str = "notes") -> str:
     """"You have three categories: Uni (3), Hobbies (2) and Personal (2)."
     Every one named when they are few (INBOX 1357, class I: "list my
-    categories" named only the biggest); past `_NAMED_IN_LEAD`, the most used."""
+    categories" named only the biggest); past `NAMED_IN_LEAD`, the most used."""
     mark = "#" if noun == "tag" else ""
     said = [f"{mark}{r.get(name)} ({r.get(notes)})" for r in rows]
-    if len(rows) <= _NAMED_IN_LEAD:
+    if len(rows) <= NAMED_IN_LEAD:
         return f"You have {count_noun(len(rows), noun)}: {join_items(said)}."
     return f"You have {count_noun(len(rows), noun)}; the most used are {join_items(said[:3])}."
 

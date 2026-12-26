@@ -60,7 +60,7 @@ _HELD = re.compile(
     r"^(?:undo|redo)\W*$|^how much (?:was|were) (?:the|that|those)\b|^new (?:goal|habit|task|reminder)\b|(?:\bthe|^(?:status|state|rest) of) (?:to[ -]?do|shopping|packing) list\b|^(?:(?:add|create|make|start|set)(?: up)? )?(?:an? |another )?(?:new )?(?:goal|habit|event|board|folder|category|space)\W*$|\bshortcuts? (?:for|to) (?!.*\b(?:copy|paste|cut|screenshots?|windows|mac|word|excel|chrome|browser|vs ?code|vim)\b)|\bdo (?:i|we) still (?:need|have)\b|^how many \w+ do (?:i|we) (?:want|have|plan|mean|hope) |^(?:that|the) (?:thing|bit|one|article|idea|tip|advice) (?:about|on|i (?:wrote|saved|read))\b|\bdo (?:i|we) (?:already |even )?(?:know|have) (?:about|on|of)\b|\b(?:notes|notebook|reminders?|tasks?|flashcards?|quiz(?:zes)?|tags?|calendar|timeline|whiteboards?|library|the graph)\b"
     r"|\b(?:a|the|my|this|that|new|two|last|sticky) note\b(?! (?:to|for) (?:leave |give )?(?:(?:my|the|our|your) )?(?:neighbou?rs?|teacher|school|cleaner|postman|babysitter|next door)\b)|\bmy (?:list|to-?do|documents?|boards?|maps?|plan|day|week)\b"
     r"|^(?:please )?(?:pin|unpin|tag|untag|delete|restore|tick|untick|check off|rename|open|save|remind|add|move|archive|merge|link|star|file|remember|note) |\bagain\W*$"
-    r"|^(?:(?:is|was) there |have (?:i|we) got |got |do (?:i|we) have )?anything (?:about|on|to do with|regarding) (?!(?:the )?(?:tv|telly|telephone)\b)", re.I)
+    r"|^(?:(?:is|was) there |have (?:i|we) got |got |do (?:i|we) (?:have|know) )?anything (?:about|on|to do with|regarding) (?!(?:the )?(?:tv|telly|telephone)\b)", re.I)
 #: "what's outstanding", "how many days until new year": the lists and the calendar the app keeps.
 _STANDING = re.compile(
     r"^what(?:'?s| is| are) (?:still )?(?:outstanding|related|linked|connected|due|overdue|next|pending|new|left(?: over| to do)?|unfinished|open|planned|coming up)(?: (?:today|lately|recently|this \w+))?\W*$"
@@ -1089,6 +1089,8 @@ def subject_words(general: General) -> list[list[str]]:
         said = re.sub(r"^(?:oven )?(?:temperature|temp|heat|time|cooking time) (?:for|of|to (?:cook|bake)) ", "", said)
     if general.kind == "advice":  # their own "Banana bread" note is how they make banana bread
         said = re.sub(r"^(?:make|cook|bake|prepare|brew) (?=\w)", "", said)
+        #: "What should I get Lena for a gift": a note says "Lena: the ceramics class", under "Gift ideas".
+        said = re.sub(r"^(?:get|buy|give) (?!rid\b|over\b|out\b|up\b|to\b|into\b)(?=\w)|\b(?:his|her|their) ", "", said)
     weighed = re.match(r"pros (?:and|vs|or) cons (?:of|for|to) (.+)", said)  # one subject, not a pair called "pros" and "cons"
     sides = [weighed[1]] if weighed else re.split(r",? (?:and|or|vs\.?|versus|with|to|from) |, ", said) if general.kind == "sides" else [said]
     return [words for side in sides if (words := composer_known.plain(side).split())]
