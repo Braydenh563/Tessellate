@@ -56,11 +56,13 @@ pageArrives.fade = (to) => {
   clearTimeout(to.pageIn);
   to.pageIn = setTimeout(() => to.classList.remove("page-in"), 400);
 };
+pageArrives.ahead = { end() {} }; //: page-ahead.js brings the rule
 //: The page being left is held where it stands (a section: cut to what its page was showing of it).
+pageArrives.box = (page, box) => { for (const side of ["top", "left", "width", "height"]) page.style.setProperty(`--stay-${side}`, `${box[side]}px`); };
 pageArrives.stay = (from) => {
   if (from.classList.contains("page-staying")) return;
   const box = from.getBoundingClientRect(), page = from.closest(".tab-page, .modal-content")?.getBoundingClientRect() || box;
-  for (const side of ["top", "left", "width", "height"]) from.style.setProperty(`--stay-${side}`, `${box[side]}px`);
+  pageArrives.box(from, box);
   from.style.setProperty("--stay-cut", `${Math.max(0, page.top - box.top)}px -100vw ${Math.max(0, box.bottom - page.bottom)}px`);
   from.classList.add("page-staying");
 };
@@ -213,6 +215,7 @@ async function switchTab(name) {
   window.uiSettlingUntil = performance.now() + 400;
   const arrival = pageArrives($(`tab-${name}`), from && from !== name ? $(`tab-${from}`) : null);
   revealTab(name);
+  pageArrives.ahead.end(); //: after `hidden` went, or what was laid out would be dropped in between
   //: A tab with its own accent (Settings, Appearance) recolours as it opens, and the one it leaves goes back (L-ui-modernisation-508).
   if (prefs.has("accent-tabs")) applyEffectiveAccent();
   //: **A switch from the keyboard's blind side starts the Tab walk in the page** (L-ui-modernisation-609): with focus on

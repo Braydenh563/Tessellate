@@ -76,7 +76,7 @@ const later = (ms, value) => new Promise((done) => setTimeout(() => done(value),
 def _run(body: str):
     consts = "\n".join(re.findall(r"^const PAGE_\w+ = .*;$", TABS, re.M))
     rule = TABS[TABS.index("function pageArrives(") : TABS.index("\n}\n", TABS.index("function pageArrives(")) + 3]
-    hooks = "\n".join(re.findall(r"^pageArrives\.(?:live|waiting|after|over|late|veil|beside) = .*;$", TABS, re.M))
+    hooks = "\n".join(re.findall(r"^pageArrives\.(?:live|waiting|after|over|late|veil|beside|box) = .*;$", TABS, re.M))
     for name in ("pageArrives.fade = ", "pageArrives.stay = ", "pageArrives.soon = "):
         hooks += "\n" + TABS[TABS.index(name) : TABS.index("\n};\n", TABS.index(name)) + 4]
     script = STAGE + consts + "\n" + hooks + "\n" + rule + "(async () => {" + body + "})();"

@@ -23,6 +23,6 @@ def test_the_document_editor_has_its_own_back_to_top_scroller():
     block = js[start : js.index("  library: () => {", start)]
     assert "#doc-editor .cm-scroller" in block and "#doc-preview" in block and "#doc-content" in block
     press = js[js.index('button.addEventListener("click", () => {', js.index('button.id = "scroll-top"')) :]
-    press = press[: press.index("document.body.appendChild(button);")]
+    press = press[: press.index("home.append(button);")]
     assert 'target?.closest("#tab-documents")' in press
     assert 'tab === "documents" ? target?.clientHeight' in js

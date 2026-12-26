@@ -3815,7 +3815,7 @@ button.is-on {
   }
   /* The chat page pins itself to the window on desktop; on a phone the
      on-screen keyboard makes that a losing fight, so let it flow. */
-  #tab-chat:not(.hidden)>.layout {
+  #tab-chat:not(.hidden:not(.page-ahead))>.layout {
     height: auto;
     min-height: 0;
   }

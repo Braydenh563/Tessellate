@@ -1042,7 +1042,7 @@ textarea.drag-over {
    positioning root for .scroll-top when this tab is active, see
    04-chat-dock-appearance.css: so the button sits in the corner of this
    content panel instead of the viewport corner. */
-#tab-library:not(.hidden, .page-staying) {
+#tab-library:not(.hidden:not(.page-ahead), .page-staying) {
   display: flex;
   flex-direction: column;
   position: relative;
@@ -14424,6 +14424,12 @@ input[type="file"]:active::file-selector-button {
   opacity: 0;
 }
 
+/* The held page's place does not inherit: as a plain custom property, holding a page restyled every element in it, in the press. */
+@property --stay-top { syntax: "*"; inherits: false; }
+@property --stay-left { syntax: "*"; inherits: false; }
+@property --stay-width { syntax: "*"; inherits: false; }
+@property --stay-height { syntax: "*"; inherits: false; }
+@property --stay-cut { syntax: "*"; inherits: false; }
 /* --- motion: a page arrives as one piece (`pageArrives`, navigation-tabs.js) ---
    The page being left stays painted where it was, out of the flow and still
    taking presses (`.hidden` comes when it leaves), while the one arriving is
@@ -14444,6 +14450,20 @@ input[type="file"]:active::file-selector-button {
   margin: 0;
   clip-path: inset(var(--stay-cut));
   z-index: 1;
+}
+
+/* Laid out while the pointer is on its way to the tab (`pageArrives.ahead`), where the page on screen stands: nothing of it is
+   painted or pressed. Clipped, not `visibility: hidden` or `inert`: those inherit, so taking them off restyled every element of
+   it in the press (39 ms at 1x on Chat, 1 ms this way). */
+.page-ahead:not(#_#_) {
+  position: fixed;
+  top: var(--stay-top);
+  left: var(--stay-left);
+  width: var(--stay-width);
+  height: var(--stay-height);
+  margin: 0;
+  clip-path: inset(50%);
+  transition: none;
 }
 
 .page-arriving:not(#_#_) {

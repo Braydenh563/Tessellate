@@ -404,6 +404,23 @@ def _hidden_before_featureless(selector: str) -> bool:
     return any(comb in (" ", ">") and _HIDDEN.search(c) for c, comb in compounds[:-1])
 
 
+def _arguments(selector: str):
+    """Every selector written inside a `:not()`, `:is()`, `:where()` or `:has()`, at any depth."""
+    for m in re.finditer(r":(?:not|is|where|has)\(", selector):
+        depth, end = 1, m.end()
+        while depth and end < len(selector):
+            depth += {"(": 1, ")": -1}.get(selector[end], 0)
+            end += 1
+        yield from _split_top(selector[m.end() : end - 1], ",")
+
+
+def test_the_hidden_detector_reads_inside_a_not():
+    """2026-12-26: four board rules held `:where(:not(.overlay.hidden > *))` in the Library's sheet, so once the Library had
+    been opened every `hidden` toggle in the app restyled a whole subtree again: a press on Chat, 543 elements for 300."""
+    inner = list(_arguments(".wb-grip:where(:not(:where(.a, .b).hidden > *, .c))"))
+    assert any(_hidden_before_featureless(s) for s in inner)
+
+
 def test_the_hidden_detector_knows_the_shape():
     assert _hidden_before_featureless(".action-menu:not(.hidden) > :nth-child(2)")
     assert _hidden_before_featureless(":where(.modal-overlay, #palette-overlay).hidden > *")
@@ -420,7 +437,7 @@ def test_no_hidden_class_before_a_featureless_subject():
     offenders = []
     for path in sorted((FRONTEND_DIR / "css").glob("*.css")):
         for line, selector in _nested_selectors(path.read_text(encoding="utf-8")):
-            if _hidden_before_featureless(selector):
+            if any(map(_hidden_before_featureless, (selector, *_arguments(selector)))):
                 offenders.append(f"{path.name}:{line}: {selector}")
     assert not offenders, (
         "`.hidden` in an ancestor compound, with a subject that names no class, id, attribute or tag, "

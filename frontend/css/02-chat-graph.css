@@ -603,7 +603,7 @@ input.backup-retention-input {
    is the rule that stops the next one. "Hidden" has no case where something
    else should win. Settings is the one exception: it is skipped, not discarded (01-forms-settings.css,
    L-general-1108); `:where` keeps this rule's specificity. */
-.hidden:where(:not(#settings-modal)) {
+.hidden:where(:not(#settings-modal, .page-ahead)) {
   display: none !important;
 }
 /* **And the HTML attribute needs exactly the same protection.** Reported with

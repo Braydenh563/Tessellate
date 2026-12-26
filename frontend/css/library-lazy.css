@@ -2466,7 +2466,7 @@ button.outline-twist:focus-visible:where(:not(.code-block code :is(.tok-atom, .t
   opacity: 0;
 }
 
-.doc-dictionary-remove:where(:not(:where(.modal-overlay, .lock-overlay:not(#lock-overlay), #palette-overlay).hidden > *, :where(.modal-overlay, .lock-overlay:not(#lock-overlay), #palette-overlay):not(.hidden) > *)) {
+.doc-dictionary-remove {
   transition: opacity var(--ui-fast) var(--ease-out);
 }
 
@@ -2601,7 +2601,7 @@ button.outline-twist:focus-visible:where(:not(.code-block code :is(.tok-atom, .t
   position: absolute;
 }
 
-.wb-resize-handle:where(:not(:where(.modal-overlay, .lock-overlay:not(#lock-overlay), #palette-overlay).hidden > *, :where(.modal-overlay, .lock-overlay:not(#lock-overlay), #palette-overlay):not(.hidden) > *)) {
+.wb-resize-handle {
   transition:
     opacity var(--motion-fast) var(--ease-out),
     display var(--motion-fast) linear allow-discrete;
@@ -2635,7 +2635,7 @@ button.outline-twist:focus-visible:where(:not(.code-block code :is(.tok-atom, .t
   pointer-events: none;
 }
 
-.wb-rotate-handle:where(:not(:where(.modal-overlay, .lock-overlay:not(#lock-overlay), #palette-overlay).hidden > *, :where(.modal-overlay, .lock-overlay:not(#lock-overlay), #palette-overlay):not(.hidden) > *)) {
+.wb-rotate-handle {
   /* see .wb-resize-handle's own comment above */
   transition:
     opacity var(--motion-fast) var(--ease-out),
@@ -2839,7 +2839,7 @@ button.outline-twist:focus-visible:where(:not(.code-block code :is(.tok-atom, .t
   pointer-events: auto;
 }
 
-.wb-clone-grip:where(:not(:where(.modal-overlay, .lock-overlay:not(#lock-overlay), #palette-overlay).hidden > *, :where(.modal-overlay, .lock-overlay:not(#lock-overlay), #palette-overlay):not(.hidden) > *)) {
+.wb-clone-grip {
   transition: fill-opacity var(--motion-fast) var(--ease-out);
 }
 
