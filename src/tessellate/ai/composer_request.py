@@ -194,10 +194,25 @@ def plainer(question: str) -> list[str]:
         if len(made.split()) > 1 and made != said[-1]:
             said.append(made)
     last = said[-1]
-    said += _turned(last)
+    for longer in (*said, last):
+        said += _asked_at_length(longer)
+    said += _turned(said[-1] if said[-1].startswith("how to ") else last)
     if " or " in last and (bare := re.sub(r" for my [\w ]{2,40}$", "", last)) != last:
         said.append(bare)
     return [s for s in dict.fromkeys(said) if s.lower() != str(question).strip().lower()]
+
+
+#: Asked at length: what is wanted is in the middle, and the rest says how much of a beginner is asking or how far they are.
+_AT_LENGTH: tuple[tuple[re.Pattern, str], ...] = tuple((re.compile(a, re.I), b) for a, b in (
+    (r"^what(?: is|'s) (?:a|an|the) (?:(?:simple|good|easy|easiest|quick|quickest|best|sensible) )*way (?:to|of) (.+?)(?: (?:if|when|as|for someone)\b.*)?$", r"how to \1"),
+    (r"^(?:i )?(?:need|want|have|got) to (.+?)[\s,;.]+(?:(?:and|but|so) )?(?:i (?:don'?t|do not) know )?where (?:do|should|to|can) (?:i )?(?:even )?(?:start|begin)$", r"how to \1"),
+    (r"^(?:brainstorm|suggest|think of|give me|list|any) (?:me )?(?:some )?(?:ways|ideas) (?:to|for how to|of) (.+?)(?: (?:at|on) (?:the )?weekends?)?$", r"how to \1"),
+    (r"^(.{8,}?)[.,?] what (?:can|should|could) i (?:try|do|check) (?:first )?before .+$", r"\1"),
+))
+
+
+def _asked_at_length(last: str) -> list[str]:
+    return [made for said, other in _AT_LENGTH if (made := " ".join(said.sub(other, last.strip(" ?.!")).split())) != last.strip(" ?.!") and said.match(last.strip(" ?.!"))]
 
 
 def _turned(last: str) -> list[str]:

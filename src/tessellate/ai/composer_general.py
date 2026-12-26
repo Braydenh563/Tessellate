@@ -449,6 +449,11 @@ def with_general(question: str, today: datetime.date, seed: str = "") -> tuple[s
 _LIVE = "I answer from your notes, and nothing leaves this computer"
 #: (what is asked, what can be said of it, chips). Each says what is in the way once, then what there is instead.
 _CANNOT: tuple[tuple[re.Pattern, str, tuple[str, ...]], ...] = tuple((re.compile(p, re.I), line, asks) for p, line, asks in (
+    (r"\b(?:check|what(?:'?s| is)|show|see|tell me|look ?up|how much(?: money)?(?: is| have i got| do i have)?)\b.{0,30}\b(?:bank balance|(?:in|on) my (?:bank|savings|current) account|balance (?:of|on|in) my (?:\w+ )?account)\b|\bmy (?:bank )?balance\b", "I can't see your bank: nothing here is connected to it. Your banking app or a cash machine will show the balance, and if you tell me the figure I'll help you plan around it.", ("How to make a budget", "Remind me to check my balance on Friday")),
+    (r"\bwhere(?:'?s| is| has)? (?:my|the) (?:parcel|package|delivery|order)\b|\btrack (?:my|the|a) (?:parcel|package|delivery|order)\b", "I can't track parcels from here, sorry. The tracking link in your dispatch email or the courier's site will say where it is, and if it is late I can write the message asking about it.", ("Write a message about a late parcel", "Remind me to chase my parcel tomorrow")),
+    (r"\b(?:call|phone|ring|order|get|book|hail)\b (?:me |us )?(?:a |an |the )?(?:taxi|cab|uber)\b", "I can't call a taxi from here, sorry. A local firm or a taxi app will get you one, and I can set a reminder for when you need to leave.", ("Remind me to leave at 8am",)),
+    (r"\b(?:is there|how(?:'?s| is)(?: the)?|what(?:'?s| is)(?: the)?|check (?:the )?)\b.{0,20}\btraffic\b|\btraffic (?:on|to|near) (?:my|the)\b", "I have no live traffic or your location, so I can't say. A maps app will show the jams on your way, and I can remind you to check it before you set off.", ("Remind me to check the traffic at 5pm",)),
+    (r"\b(?:opening|closing) (?:hours|times?)\b|\bwhat time (?:does|do|is) .{3,40}\b(?:open|close|shut)\b|\bis .{3,30} (?:still )?open (?:today|tonight|now|this evening|tomorrow)\b", f"{_LIVE}, so I don't have opening hours. The shop's own page, its listing in a maps app or a quick phone call will tell you, or turn on {{web}} and I'll look.", ()),
     (r"\b(?:weather|forecast|raining|will it rain|temperature (?:today|outside|now))\b", f"{_LIVE}, so I can't see the weather. Turn on {{web}} and I'll look it up when you ask, or open your phone's weather app for the next few hours.", ("How do clouds form",)),
     (r"\b(?:news|headlines?|in the news)\b", f"{_LIVE}, so I don't have today's news. Turn on {{web}} and ask again, and I'll look it up and show where each line comes from.", ()),
     (r"\bwho (?:won|is winning|scored)\b.*\b(?:last night|yesterday|today|tonight|game|match|final|football|cricket|race)\b|\b(?:score|results?) (?:of|from|for) (?:the|last)\b.*\b(?:game|match|race)\b", f"{_LIVE}, so I don't have match results. Turn on {{web}} and ask again, and I'll look it up.", ()),
@@ -659,8 +664,30 @@ def _asked_piece(question: str, today: datetime.date, seed: str) -> General | No
     return None if urgent(question) else _piece(read(question, seed), today)
 
 
+#: "is it 'fewer people' or 'less people'": the words quoted are the question, not text given to work on.
+_FEWER_LESS = re.compile(r"^(?:so )?(?:is it|should (?:it be|i (?:say|write|use))|which is (?:right|correct)\W+)\b(?=.*\bfewer\b)(?=.*\bless\b).{0,70}$", re.I)
+
+
+_TWO_SYMBOLS = re.compile(r"\bsymbols? (?:for|of) (\w+),? (?:and|&) (?:for |of )?(\w+)\b")
+
+
+def _two_symbols(request: Request) -> General | None:
+    """"the symbol for gold and for iron": both, each from its own card, and neither when one has none."""
+    if not (found := _TWO_SYMBOLS.search(request.low)):
+        return None
+    cards = [composer_known.written("facts", f"symbol for {name}") for name in found.groups()]
+    if not all(cards):
+        return None
+    said = "\n".join(f"- {name.capitalize()}: {card['answer']}" for name, card in zip(found.groups(), cards, strict=True))
+    return General(_credited(said), "advice", request.object)
+
+
 def _spelled_out(request: Request) -> General | None:
     """A formula or command whose parts are all said, or a term asked for with an example, which its card has and a glossary line does not."""
+    if (both := _two_symbols(request)) is not None:
+        return both
+    if _FEWER_LESS.match(request.raw) and (card := composer_known.written("explain", "fewer or less")):
+        return General(_credited(card["answer"]), "teach", "fewer or less")
     if not request.given and not _HELD.search(request.low) and (made := composer_draft.spelled_out(request)) is not None:
         return General(made, "draft")
     if _EXAMPLES.search(request.low.rstrip(" ?.!")) and (card := composer_known.written("explain", _EXAMPLES.sub("", request.object.rstrip(" ?.!")).lower())):
@@ -813,11 +840,17 @@ def _answer(question: str, today: datetime.date, seed: str = "") -> General | No
     return _last_of(request, today)
 
 
+#: Theirs, and nowhere a notebook could reach: the courier's, the bank's, the road's.
+_OUT_THERE = re.compile(r"\b(?:parcel|package|delivery|bank balance|savings account|bank account|traffic)\b")
+
+
 def _last_of(request: Request, today: datetime.date) -> General | None:
     """What is left when no plainer reading fits: anyone's advice, what no app can do, a writer, then the card nearest in words."""
     if (card := composer_known.written("advice", request.low) or composer_known.written("explain", request.low)) is not None:  # asked in the very words a card was written for
         return General(_credited(card["answer"]), "advice", request.object)
     if of_the_notebook(request):
+        if _OUT_THERE.search(request.low) and (made := cannot(request)) is not None:  # "my parcel" is out in the world, not in a note
+            return made
         return _for_anyone(request, today) or _closest(request) or (cannot(request) if re.match(r"(?:how|do|will|would|can) ", request.low) else None)
     if (made := cannot(request)) is not None:
         return made
