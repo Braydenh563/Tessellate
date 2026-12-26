@@ -35,7 +35,6 @@ claude/hub-1219-ledger 8500
 claude/w-ci-1226 7500
 claude/w-builtin-model-1226 8450
 claude/w-layers-1226 7860
-agent/roam-sonnet3-1226 9200
 claude/hub-a-1226 9100
 claude/w-maprows-1226 8650
 claude/w-spots-1226 8700
@@ -56,4 +55,3 @@ claude/w-speedthree-1226 9400
 claude/w-smallgen-1226 9450
 claude/w-whisper-1226 9500
 claude/w-loosends-1226 9550
-claude/w-docfind-1226 9300
