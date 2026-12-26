@@ -152,6 +152,8 @@ answers from the notes alone, and the janitor files by meaning or keywords.
 5. The entry is written to SQLite, its embedding is stored, and the action is
    recorded in the audit log.
 
+**Layers:** `ai/` sits below `api/` and imports nothing from it (`tests/test_ai_below_api.py`); what a route and a chat act both do lives in `entry/` or `core/`, and both call it.
+
 **Asking a question** (`POST /chat/stream`, a thin route in `api/routes_chat.py` over `api/chat_service.py`, which calls the `chat_attach`, `chat_request`, `chat_pool`, `chat_recent`, `chat_web`, `chat_agent`, `chat_said` and `chat_turn` layers and never imports the route):
 
 The route streams newline-delimited JSON events (`status`, `meta`, `token`,
