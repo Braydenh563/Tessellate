@@ -397,7 +397,7 @@ async function loadTemplates() {
   // is why `saveTemplateList` (PUT, then this) still shows the new template.
   await loadPreferences().catch(() => prefsCache);
   // Saved filters live in the same payload, so draw them while it's fresh.
-  if (savedSearches().length) renderSavedSearches(); //: none: nothing to fetch a bundle for
+  if ($("saved-searches") && savedSearches().length) renderSavedSearches(); //: none, or no page yet: nothing to fetch a bundle for
   //: Saved searches are the search box's sidebar rows (search.js, lazy),
   //: fetched now only when there are some to draw.
   if (prefsCache?.saved_finds?.length) ensureModule("search");

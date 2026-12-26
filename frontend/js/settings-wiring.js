@@ -16,6 +16,7 @@ function savedSearches() {
 
 onSurface("notes", () => {
   $("save-search").addEventListener("click", () => saveCurrentSearch());
+  if (savedSearches().length) renderSavedSearches(); //: the preferences are read before this page is built
 });
 
 $("history-close").addEventListener("click", () => {
