@@ -215,6 +215,9 @@ class _Seen:
 
 def _labelled(req: _StreamRequest, said: Iterator[str]) -> Iterator[str]:
     seen = _Seen(req)
+    #: "Which model are you using" is answered from the settings, by the app: the notes its search found are not its
+    #: sources and the model did not write it.
+    settings_only = req.choice is not None and req.choice.used == APP and setting_asks.events(req.question, deps.get_config(), True) is not None
     for line in said:
         try:
             one = json.loads(line)
@@ -224,6 +227,9 @@ def _labelled(req: _StreamRequest, said: Iterator[str]) -> Iterator[str]:
         if (said_by := one.pop("from", None)) is not None:
             #: A reader deep in the turn says its words are the app's; the mark is for here, not for the page.
             req.drew.add(said_by)
+            line = _line(one)
+        if settings_only and one.get("type") == "meta":
+            one = {**one, "raw_results": [], "match_info": {}, "connected_ids": [], "composed": True, "answered_by": None}
             line = _line(one)
         seen.see(one)
         if one.get("type") in ("grounding", "offer") and (ask := seen.other()):
@@ -286,7 +292,8 @@ def app_turns(rows: list[dict]) -> list[dict]:
 def _helped(choice, helped: Callable[[str], Iterator[dict]]) -> Iterator[dict]:  # noqa: ANN001
     for said in helped(question_source.about_the_app(choice)):
         if said.get("type") == "done":
-            said = {**said, "source": _bare(choice.used)}
+            by = None if said.get("composed") else deps.get_model_manager().for_feature("guide").utility_model()
+            said = {**said, "source": _bare(choice.used), "answered_by": by}
             if other := choice.other:
                 said.update(asks=[other], asks_to="guide")
         yield said
@@ -331,6 +338,7 @@ def _chat_as_guide(body, question: str, session) -> Iterator[dict]:  # noqa: ANN
             text = said.get("text") or ""
         elif kind == "meta":
             done["composed"] = bool(said.get("composed")) or not said.get("answered_by")
+            done["answered_by"] = None if done["composed"] else said["answered_by"]
         elif kind == "grounding":
             asks += said.get("next") or []
         elif kind == "offer":

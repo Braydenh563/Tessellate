@@ -557,5 +557,5 @@
       held.clear();
     };
   }
-  Object.assign(window, { answerObject, drawAnswerPanels, everyRowScored, finishReply, matchReasonBadge, placeAnswerFigures, renderAnswerGrounding, renderAskAnswerFoot, setAnsweredBy });
+  Object.assign(window, { answerObject, drawAnswerPanels, everyRowScored, finishReply, matchReasonBadge, placeAnswerFigures, renderAnswerGrounding, renderAskAnswerFoot, setAnsweredBy, setAnsweredFrom });
 })();

@@ -162,7 +162,9 @@ def about_the_app(choice: Choice, tab: str | None = None) -> str:
 
 
 def _subject(before: str) -> str:
-    """"a mind map" of "how do I make a mind map"."""
+    """"a mind map" of "how do I make a mind map", "a backup" of "how do I back up my notes"."""
+    if re.search(r"\bback(?:ing)?[ -]?up\b", read_as(before), re.I):
+        return "a backup"
     read = app_howto.asked(read_as(before))
     rest = re.sub(r"^\s*\w+\s+(?:(?:up|down|on|off|out|in)\s+)?", "", read[1]) if read and read[1] else ""
     return rest if 0 < len(rest.split()) <= 4 else ""

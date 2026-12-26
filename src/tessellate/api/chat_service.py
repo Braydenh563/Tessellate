@@ -356,6 +356,7 @@ def _choose_events(req: _StreamRequest, prepared: dict, t: _Turn) -> tuple:
         and (t.ollama_running or t.tools_only)
         and req.use_tools
         and intent.needs_retrieval(prepared["intent"])
+        and "app" not in req.drew  # answered from the settings (`_first_events`), which no tool reads
     )
     if not can_agent:
         #: The composer's own words, said another way each chat (L-chat-393); a model's are its own.
@@ -381,6 +382,8 @@ def _check_model_prose(req: _StreamRequest, prepared: dict, t: _Turn) -> Iterato
     stopped leaves the composed answer under MODEL_STOPPED_NOTE: the engine's
     words, not the model's."""
     #: No model and no tool fallback ran: the words are the engine's, dates read from rows (L-chat-299).
+    if "app" in req.drew:
+        return  # the app's own words, checked against no note (L-general-3110)
     if MODEL_STOPPED_NOTE in t.answer_text or t.exact_grounding is not None or not t.answer_text or not (t.ollama_running or t.tools_only):
         return
     if not _checks_grounding(prepared, t.agentic, t.composing, t.conversational):

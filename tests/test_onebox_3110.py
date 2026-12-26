@@ -53,6 +53,18 @@ def test_either_box_answers_the_open_half_and_says_what_it_used(notebook, surfac
         assert got["source"]["label"] == onebox.LABELS[got["used"]]
 
 
+def test_an_answer_from_the_settings_names_no_note_as_its_source(notebook):
+    """The notebook holds a model railway, which the search behind the turn finds."""
+    got = box.chat(notebook, "which model are you using?")
+    assert got["used"] == "app"
+    assert [e["raw_results"] for e in got["events"] if e["type"] == "meta"] == [[]]
+
+
+def test_restore_one_after_a_backup_is_the_backup(notebook):
+    first = box.guide(notebook, "how do I back up my notes?")
+    assert "backup" in box.guide(notebook, "and how do I restore one?", first["history"])["text"].lower()
+
+
 @pytest.mark.parametrize("question", ["hi", "thanks", "remind me to call mum tomorrow at 9", "12 * 7"])
 def test_a_greeting_an_act_and_a_sum_name_no_source(notebook, question):
     assert box.chat(notebook, question)["used"] is None
@@ -69,6 +81,22 @@ def test_a_question_that_fits_either_offers_the_other(notebook):
 def test_the_source_can_be_named_outright(notebook, surface):
     assert surface(notebook, "what is the model, in my notes?")["used"] == "notes"
     assert surface(notebook, "how do backups work, in the app?")["used"] == "app"
+
+
+def test_with_a_model_up_the_settings_answer_what_the_settings_hold(modelled):
+    """The model was asked which model it is, and guessed; the app knows. Its words are not checked against notes."""
+    client, prompts = modelled
+    got = box.chat(client, "which model are you using?")
+    meta = next(e for e in got["events"] if e["type"] == "meta")
+    assert not prompts and "Settings, Models" in got["text"] and "Heads up" not in got["text"]
+    assert meta["composed"] and meta["answered_by"] is None and meta["raw_results"] == []
+
+
+def test_the_guide_names_the_model_that_wrote_its_answer(modelled):
+    client, _ = modelled
+    for question in ("when is the dentist?", "how do I back up my notes?"):
+        done = box.guide(client, question)["events"][-1]
+        assert not done.get("composed") and done["answered_by"]
 
 
 @pytest.mark.parametrize("surface", [box.chat, box.guide], ids=["chat", "guide"])
