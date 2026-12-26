@@ -71,3 +71,9 @@ def test_the_chip_says_the_days_left_out():
 
     got = reading.read("water plants every friday not in august", now=NOW, context={"surface": "reminder", "locale": "en-AU"})
     assert [s.read_as for s in got.spans if s.kind == "recurrence"] == ["every Friday except in August"]
+
+
+@pytest.mark.parametrize("said", ["every year on 3 march except in march pay tax", "every 12 months except in december, pay"])
+def test_a_repeat_whose_every_turn_is_left_out_is_asked_about(said):
+    got = reminders.parse_reminder_text(said, datetime(2026, 12, 26, 10))
+    assert got["due_at"] is None and got["recurring"] == "none" and "month" in got["ask"], got

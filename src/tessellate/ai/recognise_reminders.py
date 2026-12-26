@@ -168,6 +168,8 @@ def _with_its_end(text: str, limit: str, now: datetime, **how) -> dict | None:  
     if extra:
         kept = with_parts(kept, _anchored(kept, due) | extra)
         first = on_its_repeat(kept, due)
+        if first.year > due.year + 8:  # no turn falls in a kept month ("3 march except in march"); 29 february waits 8
+            return {**parsed, "due_at": None, "recurring": "none", "ask": NO_MONTH}
     if end:
         if "UNTIL=" in kept or (last := _last_day(end, kept, due, now)) is None:
             return None
