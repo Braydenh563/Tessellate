@@ -7,6 +7,7 @@ below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
 
+- Screen readers: a note card in the list is named by its title or first line, not by every word on it.
 - Screen readers: a due reminder's notice says it is a reminder, and a notice's button labels are no longer read as part of its words.
 - Screen readers: an unnamed chat's title is no longer announced the same as the New chat button.
 - Live captions keep up with a slow helper and no longer lose the last words at Stop.

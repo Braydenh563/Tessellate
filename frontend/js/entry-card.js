@@ -371,6 +371,12 @@
     if (categoryChip.hasAttribute("aria-label")) categoryChip.setAttribute("aria-label", "Needs a category: move or manage");
   }
 
+  //: What the list item is called: without it, a focused card is named by every word on it.
+  function rowName(entry) {
+    const first = stripFrontmatter(entry.content || "").split("\n").find((line) => line.trim()) || "";
+    return entry.title ? stripMarkdownPreview(entry.title) : noteLabel({ content: first.trim() }, 80);
+  }
+
   function entryItem(entry, options = {}) {
     if (entryItem.live?.dataset.id == entry.id) {
       if (appState.get("note") !== entry.id) entryItem.live = null;
@@ -415,6 +421,7 @@
       return li;
     }
 
+    li.setAttribute("aria-label", rowName(entry));
     // The row's own open/close control. Rendered always and only *shown* in
     // rows view (CSS), since the view can change without a re-render. A direct
     // child of `<li>`, pinned to the card's top-left (`.row-expand`,
