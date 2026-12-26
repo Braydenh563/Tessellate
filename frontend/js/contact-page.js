@@ -150,36 +150,27 @@
           if (entry && (await on.call(`${base}/notes/${entry.id}`, "POST", null, "Note linked."))) again();
         },
       },
-      { label: "ph:trash Remove", title: "Take this line out of the log", danger: true, run: () => unlog(page, item) },
+      { label: "ph:trash Remove", title: "Take this line out of the log", danger: true, run: () => logStep(page, item, false).catch((error) => toast(error.message, true)) },
     ], `Actions for the line of ${contactWhen(item.at)}`);
     return storyRow({ at: new Date(item.at), kind: "log", what: text, says: notes, more });
   }
 
-  /** A line of the log made (`item` new) or taken out, with the opposite as its Undo. */
-  function logSteps(page, item) {
+  /** A line of the log made (`adding`) or taken out, with the opposite as its Undo. */
+  async function logStep(page, item, adding) {
     let id = item.id;
     const base = `/contacts/${page.id}/interactions`;
-    return {
-      async add() {
-        const made = await apiJson(base, { method: "POST", body: JSON.stringify({ at: item.at, text: item.text, note_ids: (item.notes || []).map((n) => n.id) }) });
-        id = made.log.map((line) => line.id).sort((a, b) => b - a)[0];
-        await on.redraw(page.id);
-      },
-      async drop() {
-        await apiJson(`${base}/${id}`, { method: "DELETE" });
-        await on.redraw(page.id);
-      },
+    const add = async () => {
+      const made = await apiJson(base, { method: "POST", body: JSON.stringify({ at: item.at, text: item.text, note_ids: (item.notes || []).map((n) => n.id) }) });
+      id = Math.max(...made.log.map((line) => line.id));
+      await on.redraw(page.id);
     };
-  }
-
-  async function unlog(page, item) {
-    const { add, drop } = logSteps(page, item);
-    try {
-      await drop();
-    } catch (error) {
-      return toast(error.message, true);
-    }
-    offerUndo("Took a line out of the log", "Taken out of the log.", add, drop);
+    const drop = async () => {
+      await apiJson(`${base}/${id}`, { method: "DELETE" });
+      await on.redraw(page.id);
+    };
+    await (adding ? add() : drop());
+    if (adding) offerUndo(`Logged for ${toastName(page.name, "a contact")}`, "Logged.", drop, add);
+    else offerUndo("Took a line out of the log", "Taken out of the log.", add, drop);
   }
 
   //: "What happened?" is answered where it is asked: Enter keeps it under today; another day or a note opens the form.
@@ -195,13 +186,11 @@
       event.preventDefault();
       const text = input.value.trim();
       if (!text) return input.focus();
-      const { add, drop } = logSteps(page, { at: new Date().toISOString(), text });
       keep.disabled = true;
       input.value = "";
       try {
-        await add();
+        await logStep(page, { at: new Date().toISOString(), text }, true);
         $("contact-happened")?.focus({ preventScroll: true });
-        offerUndo(`Logged for ${toastName(page.name, "a contact")}`, "Logged.", drop, add);
       } catch (error) {
         input.value = text;
         toast(error.message, true);

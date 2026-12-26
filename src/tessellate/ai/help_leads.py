@@ -251,6 +251,7 @@ TOPIC_LEADS: dict[str, str] = {
     "library-controls": "Sort, page and select things in bulk across the Library's sections.",
     "bookmarks": "Keep a reading list of web links and mark them read as you go.",
     "contacts": "Keep the people you know: their details, your own fields and a log of what happened.",
+    "before-you-meet": "What is open between you, the last time, and what to raise, on one page.",
     "contacts-web": "See who is connected to whom, how, and what they have in common.",
     "contact-names": "Mention someone with @, and keep the other names they go by.",
     "assistant-browser": "Let the assistant open a page, read it, follow a link and find text.",

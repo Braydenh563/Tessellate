@@ -248,7 +248,9 @@
       const lines = agenda.map((text) => `- ${text}`);
       if (lines.length) {
         try {
-          await apiJson(`/entries/${next.id}/meeting/append`, { method: "POST", body: JSON.stringify({ section: "Agenda", lines }) });
+          const { content: before } = await apiJson(`/entries/${next.id}`);
+          const { content: after } = await apiJson(`/entries/${next.id}/meeting/append`, { method: "POST", body: JSON.stringify({ section: "Agenda", lines }) });
+          pushEntryPutUndo(next.id, `Added ${nounCount(lines.length, "point")} to the agenda`, { content: before }, { content: after });
         } catch (error) {
           return toast(error.message, true);
         }

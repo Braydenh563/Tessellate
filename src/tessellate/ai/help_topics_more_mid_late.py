@@ -194,7 +194,7 @@ MID_LATE_TOPICS.extend(
             "keywords": (
                 "contact", "contacts", "contact book", "address book", "phone number", "email address",
                 "interaction log", "log a call", "people i know", "person record", "birthday", "vcf", "import contacts",
-                "before you meet", "prepare for a meeting with someone", "what do i owe someone", "join contacts", "merge contacts", "join two contacts", "merge two contacts", "duplicate contact", "same person twice",
+                "join contacts", "merge contacts", "join two contacts", "merge two contacts", "duplicate contact", "same person twice",
             ),
             "body": (
                 "Library, Contacts keeps the people you know as records on this computer.\n"
@@ -202,9 +202,6 @@ MID_LATE_TOPICS.extend(
                 "- Mark a name, email or phone number anywhere and choose Contact, or press a name in Promises: make a contact, or add it to one you have.\n"
                 "- Add a detail, on their page, adds a phone, email, address, link, birthday, another name, or anything you name, like a company.\n"
                 "- Press a line to change it: Enter keeps it, Escape leaves it, and the bin removes it, with Undo.\n"
-                "## Before you meet\n- Before you meet, on their page, says what you owe them, what they owe you, the last time and what is worth raising.\n"
-                "- Add your own points, untick what can wait, then Start meeting makes the ticked ones its agenda. Print one page puts it on paper.\n"
-                "- An event with a contact in it has the button too, on the Timeline, and so does Brief on a reminder that names them.\n"
                 "- A name already here is flagged as you type: Open shows that contact, Keep both keeps two.\n"
                 "- Join with another contact, in a contact's menu, makes two of one person into one, with Undo.\n"
                 "## Birthdays\n- Birthday is a date; tick Year not known if you lack the year. A 29 February one shows on the 28th in a short year.\n"
@@ -220,6 +217,25 @@ MID_LATE_TOPICS.extend(
                 "- Delete keeps the notes, and has Undo.\n"
                 "## In Chat\n- Say add a contact called Sarah Lee, phone 0412 555 019, or log a call with Sarah Lee: asked about the lease.\n"
                 "- The card waits for Confirm, and Undo takes it back."
+            ),
+            "badge": {"label": "Library", "tab": "library"},
+        },
+        #: L-general-8508: contact-brief.js.
+        {
+            "id": "before-you-meet",
+            "keywords": (
+                "before you meet", "before i meet", "prepare for a meeting with someone", "what do i owe someone", "what do they owe me",
+                "worth raising", "bring up with", "brief on a person", "talking points",
+            ),
+            "body": (
+                "Before you meet is one page on a person, read from your notes, events and log.\n"
+                "## What it says\n- What you owe them and what they owe you, each with Done and Undo.\n"
+                "- What is worth raising, the last time you met, and what you wrote about them since.\n"
+                "## Use it\n- Add your own points under Worth raising. They are kept in a note, To raise with that person.\n"
+                "- Untick what can wait, then Start meeting makes the ticked ones its agenda.\n"
+                "- Print one page puts it on paper.\n"
+                "## Where it is\n- On a contact's page, on an event with a contact in it on the Timeline, and behind Brief on a reminder that names them.\n"
+                "- A private or binned note is never read for it."
             ),
             "badge": {"label": "Library", "tab": "library"},
         },

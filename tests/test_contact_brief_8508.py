@@ -218,5 +218,6 @@ def test_an_event_knows_whose_page_to_read_before_it(client, text, people):
 def test_an_event_never_names_a_private_contact(client, unlocked_vault):
     who = _contact(client)
     made = _post(client, "/reminders", {"text": "Lunch with Beatriz Lemos", "due_at": "2026-12-30T12:00", "kind": "event", "people": [NAME]})
-    assert client.post(f"/contacts/{who}/privacy", json={"private": True}).status_code == 200
-    assert _with(client, made["id"]) == []
+    _post(client, f"/contacts/{who}/privacy", {"private": True})
+    named = _with(client, made["id"])
+    assert named == []
