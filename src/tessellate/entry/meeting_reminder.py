@@ -8,11 +8,14 @@ from __future__ import annotations
 
 from datetime import datetime
 
+from sqlalchemy import event, inspect, select
 from sqlalchemy.orm import Session
 
 from tessellate.core import clock, config, deps
+from tessellate.core.database import Entry, Reminder
 from tessellate.entry import meeting_people, task_lines
 from tessellate.entry import meetings as shape
+from tessellate.entry.bin import including_binned
 from tessellate.entry.reminder_events import MEETING
 from tessellate.repo import reminders as reminder_repo
 
@@ -83,6 +86,32 @@ def follow(rows: list, before: str, after: str) -> set[int]:
     if was is None or now[1] != was[1]:
         reminder_repo.move(reminder, now[1])
     return {reminder.id}
+
+
+def _rest(session: Session, entry: Entry) -> None:
+    """The meeting's own reminder into the bin with its note, and back with it: only the one that went with it, by the
+    time they share, so one binned by hand stays there."""
+    moved = inspect(entry).attrs.deleted_at.history.deleted
+    went = None if entry.is_deleted else next(iter(moved), None)
+    if not entry.is_deleted and went is None:
+        return
+    with session.no_autoflush, including_binned(session):
+        rows = list(session.scalars(select(Reminder).where(Reminder.entry_id == entry.id)))
+    for reminder in rows:
+        if not is_of(reminder, entry.content or ""):
+            continue
+        if entry.is_deleted and reminder.deleted_at is None:
+            reminder.deleted_at = entry.deleted_at
+        elif not entry.is_deleted and reminder.deleted_at == went:
+            reminder.deleted_at = None
+
+
+#: Every way a note goes to the bin or comes back (its own route, a tool, an undo, a sync) is a flush of `is_deleted`.
+@event.listens_for(Session, "before_flush")
+def _rest_with_its_note(session, flush_context, instances) -> None:  # noqa: ANN001
+    for entry in [row for row in session.dirty if isinstance(row, Entry)]:
+        if inspect(entry).attrs.is_deleted.history.has_changes():
+            _rest(session, entry)
 
 
 def about(session: Session, reminder) -> str:  # noqa: ANN001

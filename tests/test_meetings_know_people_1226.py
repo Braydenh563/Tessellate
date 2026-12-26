@@ -162,3 +162,46 @@ def test_the_sheet_ticks_and_opens_with_what_to_know_before() -> None:
     assert "/js/list-kit.js" in bundle and bundle.index("/js/meetings.js") < bundle.index("/js/meetings-before.js")
     assert "const mark = kit.meetingTickBox(entryId, item, redraw);" in js
     assert "`/entries/${entryId}/meeting/before`" in js and "body.append(kit.meetingBefore(entryId, again));" in js
+
+
+def _rows(client) -> list:
+    return client.get("/reminders").json()
+
+
+def test_a_snoozed_meeting_reminder_is_still_its_own_and_follows_it(client) -> None:
+    meeting = _meeting(client, "Harbour sync", "2026-12-28 14:00", ["Priya"])
+    made = client.post(f"/entries/{meeting}/meeting/remind-start").json()
+    #: The snooze, then an edit of the row that names the kind the list said.
+    client.put(f"/reminders/{made['id']}", json={"due_at": "2026-12-28T14:30:00Z", "snoozed": True})
+    client.put(f"/reminders/{made['id']}", json={"kind": made["kind"], "priority": "high"})
+    assert _before(client, meeting)["remind"]["id"] == made["id"]
+    assert client.post(f"/entries/{meeting}/meeting/remind-start").json()["id"] == made["id"]
+    assert [(r["id"], r["kind"]) for r in _rows(client)] == [(made["id"], "reminder")]
+    text = client.get(f"/entries/{meeting}").json()["content"]
+    client.put(f"/entries/{meeting}", json={"content": text.replace("# Harbour sync", "# Harbour and boats")})
+    assert _own_reminder(client, meeting) == ("Harbour and boats", "2026-12-28T14:30", 10)
+    text = client.get(f"/entries/{meeting}").json()["content"]
+    client.put(f"/entries/{meeting}", json={"content": text.replace("2026-12-28 14:00", "2026-12-29 09:30")})
+    assert _own_reminder(client, meeting) == ("Harbour and boats", "2026-12-29T09:30", 10)
+
+
+def test_a_binned_meetings_reminder_rests_with_it_and_comes_back(client) -> None:
+    meeting = _meeting(client, "Harbour sync", "2026-12-28 14:00", ["Priya"])
+    made = client.post(f"/entries/{meeting}/meeting/remind-start").json()["id"]
+    by_hand = client.post("/reminders", json={"text": "Bring the maps", "due_at": "2026-12-28T12:00:00Z", "entry_id": meeting}).json()["id"]
+    client.delete(f"/entries/{meeting}")
+    #: A reminder somebody set on a binned note stays, as on any note.
+    assert [r["id"] for r in _rows(client)] == [by_hand]
+    client.post(f"/entries/{meeting}/restore")
+    assert sorted(r["id"] for r in _rows(client)) == [made, by_hand]
+
+
+def test_a_meeting_reminder_binned_by_hand_stays_binned_when_the_note_comes_back(client, monkeypatch) -> None:
+    meeting = _meeting(client, "Harbour sync", "2026-12-28 14:00", ["Priya"])
+    made = client.post(f"/entries/{meeting}/meeting/remind-start").json()["id"]
+    client.delete(f"/reminders/{made}")
+    #: The note goes later: the two are told apart by when each went.
+    pin_clock(monkeypatch, NOW.replace(minute=45))
+    client.delete(f"/entries/{meeting}")
+    client.post(f"/entries/{meeting}/restore")
+    assert _rows(client) == []
