@@ -583,7 +583,7 @@
       //: Looked up in the set the render built, not found by a walk of every note per name (L-graph-49).
       const twin = s.dupTwinKeys ? s.dupTwinKeys.has(`${text}\u0000${node.category || ""}`) : false;
       const at = Date.parse(node.created_at || "");
-      const where = twin && Number.isFinite(at) ? new Date(at).toLocaleDateString(undefined, { month: "short", day: "numeric" }) : node.category || "Unfiled";
+      const where = twin && Number.isFinite(at) ? clockOptions.day(new Date(at), { month: "short", day: "numeric" }) : node.category || "Unfiled";
       return `${cut} (${where})`;
     };
     const out = made();

@@ -283,7 +283,7 @@
   function backupScheduleWords(run, newest) {
     const parts = [];
     const day = (iso) =>
-      parseServerTime(iso)?.toLocaleString(undefined, { weekday: "long", day: "numeric", month: "long", hour: "numeric", minute: "2-digit", ...clockOptions() }) || "";
+      clockOptions.day(parseServerTime(iso), { weekday: "long", day: "numeric", month: "long", hour: "numeric", minute: "2-digit", ...clockOptions() }) || "";
     if (run?.ran && run.status === "failed") {
       parts.push(`The last try failed${run.error ? `: ${run.error}` : ""}.`);
     } else if (run?.ran && run.finished_at) {

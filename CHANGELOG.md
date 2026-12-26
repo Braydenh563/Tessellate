@@ -7,6 +7,7 @@ below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
 
+- A date in another year says its year everywhere, not only the day and month; a reminder years away reads "in 4 years", not "in 48 months"; and importing a calendar file says what came in and what did not in whole sentences, with no zero counts.
 - A month-end reminder (the 29th to the 31st) or a 29 February birthday sent to another calendar (.ics or Google) stays there; shorter months are no longer skipped, a month-end repeat with an end exports a valid file, and a repeat of 0 or of the 0th is refused.
 - A repeating reminder sent to another calendar (.ics or Google) keeps its clock time through daylight saving, instead of moving by an hour twice a year.
 - "Remind me" on a meeting action for a day across a daylight saving change keeps the clock time said (it came an hour out).

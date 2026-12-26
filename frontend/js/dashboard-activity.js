@@ -563,7 +563,7 @@ function renderPaceWidget(body) {
     //: A custom property rather than an inline `style` attribute, which this
     //: app's CSP refuses: the same rule the Loose ends meter follows.
     column.style.setProperty("--dash-pace-height", `${Math.round((day.words / peak) * 100)}%`);
-    column.title = `${day.at.toLocaleDateString(undefined, { weekday: "long", day: "numeric", month: "short" })}: ${day.words.toLocaleString()} word${day.words === 1 ? "" : "s"}`;
+    column.title = `${clockOptions.day(day.at, { weekday: "long", day: "numeric", month: "short" })}: ${day.words.toLocaleString()} word${day.words === 1 ? "" : "s"}`;
     //: Today is marked, so the row reads as ending *now* rather than as an
     //: undated fortnight.
     if (day.at.toDateString() === new Date().toDateString()) column.classList.add("is-today");

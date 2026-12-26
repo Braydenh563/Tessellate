@@ -445,7 +445,7 @@ async function renderDigestWidget(outer) {
     //: When it was written and how long it stays, so a kept week never reads as this minute's.
     const note = document.createElement("small");
     note.className = "muted";
-    const until = new Date(at + DIGEST_KEPT_DAYS * 86400000).toLocaleDateString(undefined, { weekday: "long", day: "numeric", month: "long" });
+    const until = clockOptions.day(new Date(at + DIGEST_KEPT_DAYS * 86400000), { weekday: "long", day: "numeric", month: "long" });
     note.textContent = [source, `Written ${relativeTime(new Date(at).toISOString())}, kept until ${until}`].filter(Boolean).join(" · ");
     const controls = document.createElement("div");
     controls.className = "row";
@@ -697,7 +697,7 @@ async function renderHeatmapWidget(body) {
   //: number that reads as a number of days (sweep 1028b W15).
   const top = new Date(`${data.start}T12:00:00`);
   top.setDate(top.getDate() + data.counts.indexOf(data.busiest));
-  const busiest = data.busiest ? ` · busiest day ${top.toLocaleDateString(undefined, { day: "numeric", month: "long" })} (${nounCount(data.busiest, "note")})` : "";
+  const busiest = data.busiest ? ` · busiest day ${clockOptions.day(top, { day: "numeric", month: "long" })} (${nounCount(data.busiest, "note")})` : "";
   summary.textContent = `${nounCount(data.total, "note")} in the last year${busiest}`;
   //: Brief 89 (statistics row 1): the page is one click from here, the
   //: grid itself and the button below, where it was three (Settings,

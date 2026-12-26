@@ -6,7 +6,7 @@ import subprocess
 
 import pytest
 
-from tests._app_js import frontend_text
+from tests._app_js import frontend_text, day_words_js
 
 
 def test_the_widget_is_offered_and_starts_off():
@@ -40,6 +40,7 @@ const RealDate = Date;
 globalThis.Date = class extends RealDate { constructor(...a) { super(...(a.length ? a : [NOW.getTime()])); } static now() { return NOW.getTime(); } };
 const at = (day, hour) => new RealDate(2031, 4, day, hour).toISOString();
 globalThis.clockOptions = () => ({ hour12: false });
+__DAY_WORDS__
 globalThis.parseServerTime = (iso) => new RealDate(iso);
 globalThis.dashDueWords = () => "Yesterday, 09:00";
 globalThis.openReminders = async () => [
@@ -61,6 +62,7 @@ globalThis.renderRemindersWidget = { check: () => {} };
 globalThis.document = { createElement: () => ({}) };
 globalThis.smallButton = (label) => label;
 """
+STUBS = STUBS.replace("__DAY_WORDS__", day_words_js())
 
 
 @pytest.mark.skipif(not shutil.which("node"), reason="needs node")

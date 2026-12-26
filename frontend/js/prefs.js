@@ -168,6 +168,23 @@ clockOptions.choice = () => {
   }
 };
 
+//: The one way a day is written, with its time when `options` asks for one. The
+//: year is said when it is another one (L-general-8501: a reminder in 2030 read
+//: "Sun, Dec 1"); `tests/test_day_words.py` fails on a day written any other way.
+clockOptions.day = (when, options) => {
+  if (!when) return "";
+  const far = when.getFullYear() !== new Date().getFullYear();
+  return when.toLocaleString(undefined, { ...options, ...(far ? { year: "numeric" } : {}), ...(options.hour ? clockOptions() : {}) });
+};
+
+//: `clockOptions.day` for a list that writes hundreds of dates: the two
+//: formatters are built once.
+clockOptions.days = (options) => {
+  const here = new Intl.DateTimeFormat(undefined, options);
+  const far = new Intl.DateTimeFormat(undefined, { ...options, year: "numeric" });
+  return { format: (date) => (new Date(date).getFullYear() === new Date().getFullYear() ? here : far).format(date) };
+};
+
 clockOptions.formatter = (options) => {
   let made;
   let madeFor;

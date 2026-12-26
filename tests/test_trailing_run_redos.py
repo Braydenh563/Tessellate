@@ -1,4 +1,6 @@
-"""Taking the end off typed text stays quick on a long run of the same signs (CodeQL, 2026-12-26).
+"""Source text: a pattern that is slow only on a long run is found by its shape, not by running it.
+
+Taking the end off typed text stays quick on a long run of the same signs (CodeQL, 2026-12-26).
 
 `re.sub(r"[?.!]+$", "", text)` reads a run that is not at the end again from each of its places: a
 question with 40,000 tabs in it took 7.6 s. `str.rstrip`, or a look-behind that lets the run start

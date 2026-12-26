@@ -64,6 +64,13 @@ def app_js_text() -> str:
     return _joined()
 
 
+def day_words_js() -> str:
+    """`clockOptions.day` and `.days` as prefs.js has them, for a node harness that stubs `clockOptions`."""
+    source = (JS_DIR / "prefs.js").read_text(encoding="utf-8")
+    start = source.index("clockOptions.day = ")
+    return source[start:source.index("clockOptions.formatter = ", start)]
+
+
 @lru_cache(maxsize=1)
 def index_html_text() -> str:
     """index.html as written, one shared copy: 180 modules each held their own (2 MB a copy, a worker)."""

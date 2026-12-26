@@ -158,7 +158,8 @@ def test_the_day_of_the_month_is_the_persons_day():
 
 def _export(client, **body):
     client.put("/preferences", json={"timezone": "Europe/London"})
-    assert client.post("/reminders", json={"text": "Meter", **body}).status_code == 201
+    made = client.post("/reminders", json={"text": "Meter", **body})
+    assert made.status_code == 201
     return client.get("/reminders/export.ics").text
 
 

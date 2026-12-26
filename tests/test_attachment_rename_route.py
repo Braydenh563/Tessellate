@@ -1,4 +1,6 @@
-"""Renaming a file from the Library, for both kinds of row.
+"""Source text: the frontend's half of a route's shape has no server behaviour to assert.
+
+Renaming a file from the Library, for both kinds of row.
 
 Reported: *"i cant rename or delete files via a kebab button in the files
 subtab."* The kebab was there and Delete worked; Rename was withheld from

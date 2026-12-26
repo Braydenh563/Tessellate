@@ -70,7 +70,7 @@ const taskActs = {
       const glyph = document.createElement("i");
       glyph.className = "ph ph-calendar-blank ph-lead";
       glyph.setAttribute("aria-hidden", "true");
-      chip.append(glyph, document.createTextNode(day.toLocaleDateString(undefined, { weekday: "short", day: "numeric", month: "short" })));
+      chip.append(glyph, document.createTextNode(clockOptions.day(day, { weekday: "short", day: "numeric", month: "short" })));
       return chip;
     }
 

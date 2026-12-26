@@ -75,7 +75,7 @@
     if (made.actions) parts.push(nounCount(made.actions, "action item"));
     if (made.reminder_ids.length) parts.push(nounCount(made.reminder_ids.length, "reminder"));
     const saved = parts.length ? `Saved ${parts.join(", ")}.` : "";
-    const next = made.next_id ? ` Next meeting ${new Date(nextWhen).toLocaleDateString(undefined, { weekday: "short", day: "numeric", month: "short" })}.` : "";
+    const next = made.next_id ? ` Next meeting ${clockOptions.day(new Date(nextWhen), { weekday: "short", day: "numeric", month: "short" })}.` : "";
     return `${saved}${next}`.trim();
   }
 

@@ -390,7 +390,7 @@ function contentsNoteMark(entry) {
 }
 
 //: Made once, not per row (DESIGN.md, "A long list").
-const CONTENTS_DAY = new Intl.DateTimeFormat(undefined, { day: "numeric", month: "short" });
+const CONTENTS_DAY = clockOptions.days({ day: "numeric", month: "short" });
 
 //: The facts a row says, leaving out the one its group already says: under a
 //: category the row does not repeat it, under a month it gives the day.
