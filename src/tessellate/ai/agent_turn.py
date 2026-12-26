@@ -914,9 +914,9 @@ _INFORMATION_QUESTION = re.compile(
 def _in_the_prompt(question: str, notes: list[dict]) -> bool:
     """Whether the notes sent with the question already hold what it asks for, so a small model is asked to answer before
     it is given tools (L-chat-7452): "what do my notes say about running" with both running notes in the prompt took
-    three rounds on a 2B model, the first word at 94 s, to read them again. Every word asked about must stand in a note
-    that went out whole, so a cut one, one the budget left out, and "running and the dentist" with only the running note
-    keep the tools; so does a stretch of time, which other notes may fill, and another job (reminders, tags, a count, the
+    three rounds on a 2B model, the first word at 94 s, to read them again. Every word asked about must stand in one note
+    that went out whole, so a cut one, one the budget left out, and "my sister's phone number" with a note on the sister
+    and one on the plumber's number keep the tools; so does a stretch of time, which other notes may fill, and another job (reminders, tags, a count, the
     web). Read once the messages are built, and a miss still gets its tools (`agent._nudge_look`)."""
     text = (question or "").strip()
     if not _INFORMATION_QUESTION.match(text) or toolwords.named_tools(text):
@@ -926,7 +926,7 @@ def _in_the_prompt(question: str, notes: list[dict]) -> bool:
         return False
     whole = [n for n in notes if n.get("sent") == len(str(n.get("content") or "")) and not n.get("briefed")]
     asked = general_ask.subject_stems(text)
-    return bool(asked) and recognise.without_windows(text) == text and asked <= set().union(*(relevance.words_of(n) for n in whole))
+    return bool(asked) and recognise.without_windows(text) == text and any(asked <= relevance.words_of(n) for n in whole)
 
 
 def _answers_first(question: str, notes: list[dict], allowed_tools: list[str] | None, clipped, tier) -> bool:  # noqa: ANN001

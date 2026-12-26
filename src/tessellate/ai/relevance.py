@@ -12,7 +12,9 @@ best unrelated note stood 0.05 to 0.12, once 0.16.
 
 from __future__ import annotations
 
-from tessellate.ai import general_ask, meaning, variants
+import re
+
+from tessellate.ai import general_ask, meaning, recognise, variants
 from tessellate.core import first_line
 from tessellate.entry import manager_text
 from tessellate.search import search_manager
@@ -50,9 +52,15 @@ def _holds(entry) -> set[str]:  # noqa: ANN001
     return _stems(f"{manager_text.readable_content(entry)} {entry.tags or ''}")
 
 
+#: Who was paid: "pay Sam", "did Sam charge". "Spent in March" and "at Tesco and on petrol" name nobody paid, and
+#: keeping only the notes that say "March" lost every other sum of the month.
+_PAYEE = re.compile(r"\b(?:[Pp]ay|[Pp]aid|[Gg]ive|[Gg]ave|[Oo]we)\s+(?P<a>[A-Z][\w'-]+)|\b(?:did|has|does|have)\s+(?P<b>[A-Z][\w'-]+)\s+(?:charged?|billed?|cost|asked?)\b")
+
+
 def holding_names(question: str, entries: list) -> list:
-    """The entries that hold a person or a thing the question names ("how much did I pay Sam"), in the same order."""
-    named = general_ask.names(question)
+    """The entries that hold the person the question says was paid ("how much did I pay Sam"), in the same order."""
+    said = " ".join(m["a"] or m["b"] for m in _PAYEE.finditer(question))
+    named = general_ask.subject_stems(said) - {name.lower() for name in recognise.MONTH_NAMES}
     return [e for e in entries if named & _holds(e)] if named else []
 
 

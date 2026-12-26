@@ -101,7 +101,7 @@ def test_a_note_is_held_only_when_it_went_out_whole():
 
 @pytest.mark.parametrize("short", [
     "Your notes mention tempo runs on Tuesday, but nothing about your best time.", "The provided notes only contain the Tuesday run.",
-    "Tempo run on Tuesday. Your notes don't say how far.",
+    "Tempo run on Tuesday. Your notes don't say how far.", "You ran on Tuesday, but not your best time.", "I can't tell your best time.",
 ])
 def test_an_answer_that_says_what_it_lacks_looks_too(app_state, short):
     said, _events = _turn(ASK, short, "Tempo run on Tuesday.")
@@ -128,6 +128,17 @@ def test_a_moment_backs_no_distance():
 def test_a_floor_is_no_day_of_the_month(said, day):
     found = recognise_repeats._rx("month_day").search(said)
     assert bool(found) is bool(day)
+
+
+@pytest.mark.parametrize("note, day", [("Pay day is on the third.", "3"), ("Due the second.", "2"), ("Rent goes out on the first and bins on Friday", "1")])
+def test_a_day_with_no_month_is_a_day(note, day):
+    assert numbers_in_words(note) == {day}
+
+
+def test_two_notes_that_each_hold_half_the_question_keep_the_tools():
+    sister = {"id": 5, "title": "", "content": "Sister Anna birthday 3 May."}
+    plumber = {"id": 6, "title": "", "content": "Plumber phone number 07700 900123."}
+    assert not _in_the_prompt("what is my sister's phone number?", _went_out(sister, plumber))
 
 
 def test_a_first_beside_its_month_is_a_day():

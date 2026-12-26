@@ -471,10 +471,15 @@ def since_question(text: str) -> tuple[str, str] | None:
 
 #: The unit a count of time is asked in, read before the word that ends the frame ("weeks until the dentist's 3 days off").
 _UNIT_ASKED = lazy_compile(r"^.*?\b(?:(days|weeks|months|sleeps)|until|till|til|since|between|from|to)\b", re.I)
+#: Said after the event: "until the wedding, how many weeks?", "how long until the wedding in weeks".
+_UNIT_AFTER = lazy_compile(r"\bhow many (?:more |whole |full )?(days|weeks|months|sleeps)\b|\bin (days|weeks|months)\W*$", re.I)
 
 
 def unit_asked(text: str) -> str:
     """"weeks" for "how many weeks until the wedding", "days" when none is named ("how long until")."""
+    if after := _UNIT_AFTER.search(text or ""):
+        unit = (after.group(1) or after.group(2)).lower()
+        return "days" if unit == "sleeps" else unit
     found = _UNIT_ASKED.match(text or "")
     unit = (found.group(1) or "").lower() if found else ""
     return unit if unit in ("weeks", "months") else "days"

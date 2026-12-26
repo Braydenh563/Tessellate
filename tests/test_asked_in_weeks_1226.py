@@ -45,6 +45,7 @@ def test_a_calendar_day_is_counted_in_the_unit_asked(question, gap):
 @pytest.mark.parametrize(("question", "unit"), [
     ("how many weeks until the wedding", "weeks"), ("months till release", "months"), ("how long until the wedding", "days"),
     ("how many days until the 3 weeks off", "days"), ("", "days"),
+    ("how long until the wedding in weeks?", "weeks"), ("until the wedding, how many weeks?", "weeks"), ("how many sleeps until the 2 weeks off", "days"),
 ])
 def test_the_unit_is_read_before_the_event(question, unit):
     assert unit_asked(question) == unit
@@ -67,7 +68,8 @@ def test_a_gap_shorter_than_the_unit_is_days(low, high, unit, said):
     ("Baby was 7 pounds, we paid the midwife", []), ("Bought a 10 pound bag of rice", []),
     ("Paid the man 30 pounds cat sitting", [("£", 30.0)]), ("Paid 40 pounds joint account top up", [("£", 40.0)]), ("Paid 20 pound plate hire", [("£", 20.0)]),
     ("Lost 20 pounds on the horses", [("£", 20.0)]), ("Lost the receipt, it was 12 pounds, paid in cash", [("£", 12.0)]),
-    ("Paid 30 pounds for the tennis sets.", [("£", 30.0)]), ("Paid Sam 85 pounds for the body work", [("£", 85.0)]),
+    ("The pumpkin weighed 40 pounds at the market.", []), ("He weighed 150 pounds at the casino.", []), ("Bought a 20 pounds bag of potatoes", []),
+    ("Won 30 pounds at the races", [("£", 30.0)]), ("Paid 30 pounds for the tennis sets.", [("£", 30.0)]), ("Paid Sam 85 pounds for the body work", [("£", 85.0)]),
 ])
 def test_money_said_in_words(text, sums):
     assert [(sign, value) for sign, value, *_ in worded_money(text)] == [s for s in sums if "£4" not in text]
@@ -106,6 +108,8 @@ def test_money_that_came_in_was_not_paid(amount):
     (["Paid £60 for the invoice Sam sent me.", "Lunch £8."], "£60"), (["The dentist sent me an invoice for £75 which I paid.", "Lunch £8."], "£75"),
     (["Bought the sofa from a man selling it for £90."], "£90"),
     (["Got £50 birthday money. Spent £30 on shoes."], "£30"), (["Sam paid £50 into my account. Spent £30 on shoes."], "£30"),
+    (["Got £40 in petrol. Spent £8 on lunch."], "£48"), (["Got £25 birthday present for Dad. Spent £8 on lunch."], "£33"), (["Got £50 in vouchers for Jo. Spent £8 on lunch."], "£58"),
+    (["Selling fee £12. Spent £8 on stamps."], "£20"), (["£200 came in from Sam. Spent £30 on shoes."], "£30"), (["Sam reimbursed me £30. Spent £12 on lunch."], "£12"),
     (["Received £50 from Sam. Spent £30 on shoes."], "£30"), (["Sam gave me £50 back. Spent £30 on shoes."], "£30"),
 ])
 def test_what_was_paid_counts_and_what_came_in_does_not(notes, total):

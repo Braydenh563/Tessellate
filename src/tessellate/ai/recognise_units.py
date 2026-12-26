@@ -9,7 +9,6 @@ from __future__ import annotations
 
 import re
 
-from tessellate.core import first_line
 from tessellate.core.lazyre import lazy_compile
 
 
@@ -339,7 +338,8 @@ _PAYS = lazy_compile(
     r"|salary|wages?|b(?:uy|ought)|s(?:ell|old)|lent|lend|borrow\w*|sav(?:e|ed|ings)|tips?|donat\w+|money|cash|cheque|bank|tickets?|due|for (?:petrol|fuel|food))\b", re.I)
 _WEIGHS = lazy_compile(r"\b(?:weigh\w*|weights?|lift\w*|bench\w*|squat\w*|deadlift\w*|dumb-?bells?|kettlebells?|reps?|sets?|lighter|heavier|overweight|body"
     r"|lost|gain\w*|put on|caught|bab(?:y|ies)|born)\b", re.I)
-#: "Lost 20 pounds on the horses": what is lost or gained there is money.
+#: "Lost 20 pounds on the horses": what is lost or gained there is money; "weighed 40 pounds at the market" is not.
+_STAKED = lazy_compile(r"\b(?:lost|los(?:e|es|ing)|gain\w*|won|win|made|bet|blew|staked|put)\b", re.I)
 _AT_STAKE = lazy_compile(
     r"\s+(?:on|at|in|from) (?:the |a |my |some )?(?:horses?|dogs|bets?|betting|races|casino|poker|cards|slots|lottery|bingo|shares?|stocks?|sale|deal|market|crypto\w*|investments?)\b", re.I)
 #: "It was 12 pounds, paid in cash": how it was paid, said straight after.
@@ -347,27 +347,29 @@ _PAID_HOW = lazy_compile(r"\s*[,(-]?\s*(?:paid )?(?:in cash|by card|on (?:my |th
 #: Where one statement ends and the next begins, for what is said of an amount.
 _CLAUSE_END = lazy_compile(r"[;!?\n]|[.,](?!\d)|\b(?:and|but|since|because|so|while|when|we|i)\b", re.I)
 #: "A 10 pound turkey" is its weight, "30 pounds cat sitting" and "20 pound joint fee" are paid; "of" after either is a weight.
+_HEADING = lazy_compile(r"\s*#[^\n]*")
 _OF = lazy_compile(r"\s+of\b", re.I)
+_A_BAG_OF = lazy_compile(r"(?:\s|-)(?:bags?|sacks?|boxe?s?|tubs?) of\b", re.I)
 _BY_WEIGHT = lazy_compile(r"(?:\s|-)(?:bag|sack|turkey|goose|fish|pike|carp|salmon|baby|dog|cat|hammer|ball|weight|plate|joint)s?\b(?! (?:sitting|fees?|hire|account|food|walk\w*)\b)", re.I)
 
 
 def _is_paid(raw: str, start: int, end: int, beside: str) -> bool:
     """Whether "12 pounds" at `start` is money: what stands before it in its sentence pays, or its own clause does and
     weighs nothing. A word of paying or of weighing elsewhere in the note says nothing about it."""
-    if _OF.match(raw, end) or (raw[end - 1] in "dD" and _BY_WEIGHT.match(raw, end)):
+    if _OF.match(raw, end) or _A_BAG_OF.match(raw, end) or (raw[end - 1] in "dD" and _BY_WEIGHT.match(raw, end)):
         return False
-    if _AT_STAKE.match(raw, end):
-        return True
     #: The whole line: one long line is read from its last 400 characters.
     sentence = re.split(r"[;!?\n]|\.(?!\d)", raw[max(0, start - 400):start])[-1]
     before = _CLAUSE_END.split(sentence)[-1]
     after = _CLAUSE_END.split(raw[end:end + 200])[0]
+    if _AT_STAKE.match(raw, end) and _STAKED.search(before):
+        return True
     if _WEIGHS.search(before):
         return False
     if _PAID_HOW.match(raw, end):
         return True
-    heading = first_line.of(raw) if raw.lstrip().startswith("#") else ""
-    return bool(_PAYS.search(sentence) or (not _WEIGHS.search(after) and _PAYS.search(f"{after} {heading} {beside}")))
+    heading = _HEADING.match(raw)
+    return bool(_PAYS.search(sentence) or (not _WEIGHS.search(after) and _PAYS.search(f"{after} {heading[0] if heading else ''} {beside}")))
 
 
 def worded_money(text: str, beside: str = "") -> list[tuple[str, float, int, int]]:

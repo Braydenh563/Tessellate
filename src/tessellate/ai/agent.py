@@ -657,7 +657,8 @@ def _nudge_empty(
 #: "... but nothing about your best time", "the notes only mention Tuesday": an answer that says what it lacks.
 _FALLS_SHORT = lazy_compile(
     r"\bnothing (?:about|on|in|else about)\b|\bno (?:mention|record|notes? (?:about|on))\b"
-    r"|(?:n't|\bnot|\bnever|\bonly) (?:\w+ )?(?:say|mention|contain|cover|include|specify|list|give)(?:s|ed)?\b", re.IGNORECASE)
+    r"|(?:n't|\bnot|\bnever|\bonly) (?:\w+ )?(?:say|mention|contain|cover|include|specify|list|give)(?:s|ed)?\b"
+    r"|\bbut not (?:your|the|how|when|where|what|who|why|which)\b|(?:can't|cannot|can not|couldn't|unable to) (?:\w+ )?(?:tell|find|see|say|determine|work out)\b", re.IGNORECASE)
 
 
 def _nudge_look(plan: "_TurnPlan", state: _TurnState, loop: _Loop, card: _TurnCard, answer: str):

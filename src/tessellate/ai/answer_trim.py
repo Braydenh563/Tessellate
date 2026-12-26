@@ -205,6 +205,9 @@ _PLACEHOLDER_SIGN_OFF = re.compile(
 _SENTENCE_END = re.compile(r"[.!?][)\]\"'\u201d\u2019*]*(?=\s|$)")
 
 
+_FENCE_LINE = re.compile(r"^[ \t]*```", re.MULTILINE)
+
+
 def to_last_sentence(text: str) -> str:
     """A reply the token cap cut, ended at its last full sentence or list line (L-chat-953: "who owes me
     money" stopped mid-sentence at the cap). Unchanged when nothing whole is left to end at."""
@@ -212,7 +215,9 @@ def to_last_sentence(text: str) -> str:
     ends = [m.end() for m in _SENTENCE_END.finditer(body)]
     line = body.rfind("\n")
     cut = max(ends[-1] if ends else 0, line if line > 0 else 0)
-    return body[:cut].rstrip() if cut else body
+    kept = body[:cut].rstrip() if cut else body
+    #: Cut inside a block of code, the block is closed, or whatever is written next lands in it.
+    return f"{kept}\n```" if len(_FENCE_LINE.findall(kept)) % 2 else kept
 
 
 #: A weekday beside a whole date, either way round: "Monday, 14 March 2027", "Monday, March 14, 2027".

@@ -46,6 +46,33 @@ def test_what_a_named_person_was_paid_is_read_from_the_note_on_them(handed, ask)
     assert "210 cm" not in sent and "1150 pounds" not in sent, "a sofa and the rent say nothing of Sam"
 
 
+@pytest.mark.parametrize("ask", ["how much did I spend in March?", "how much did I spend at Tesco and on petrol?", "what did I pay in March"])
+def test_a_month_or_a_shop_is_nobody_who_was_paid(ask):
+    from types import SimpleNamespace
+
+    from tessellate.ai import relevance
+
+    assert relevance.holding_names(ask, [SimpleNamespace(id=1, content="Paid £5 for the March newsletter at Tesco", tags="", title="")]) == []
+
+
+@pytest.mark.parametrize("ask", ["how much did I pay Sam", "what did Sam charge", "how much do I owe Sam"])
+def test_the_one_who_was_paid_is_named(ask):
+    from types import SimpleNamespace
+
+    from tessellate.ai import relevance
+
+    sam, rent = (SimpleNamespace(id=i, content=text, tags="", title="") for i, text in enumerate(["Sam fixed the tap, 85", "Rent 1150"]))
+    assert relevance.holding_names(ask, [sam, rent]) == [sam]
+
+
+def test_a_cut_inside_code_closes_the_block(app_state, clock):
+    from tessellate.core import deps
+
+    code = "Like this.\n\n```python\ndef f(x):\n    return x\ndef g(y):\n    ret"
+    said, _ = librarian.converse("teach me functions", "general", deps.get_model_manager(), _Writes([code], clock, False))
+    assert said.split(whole_answer.CUT)[0].count("```") == 2
+
+
 @pytest.mark.parametrize(("ask", "said"), [("how many weeks until the wedding", "24 weeks (168 days)"), ("how many days until the wedding", "168 days")])
 def test_a_countdown_is_handed_over_in_the_unit_asked(handed, ask, said):
     sent = handed(ask)

@@ -85,8 +85,9 @@ _IN = lazy_compile(
     r"\b(?:paid|pays) (?:me|us)\b"
     rf"|\b(?:gave|gives|sent|transferred) (?:me|us) (?:back )?(?:the |an? |another |about )?{_SUM}{_BILLED}"
     rf"|\bpaid {_SUM} (?:to (?:me|us)\b|(?:in)?to (?:my|our) (?:\w+ )?account\b)"
-    rf"|\b(?:got|received) (?:the |another |about )?{_SUM} (?:back|from|for|in|cash|(?:\w+ ){{0,2}}(?:money|gift|bonus|tips?|present))\b"
-    r"|\bgot paid\b|\breceived\b(?!.*\b(?:invoice|bill|quote|receipt|fine)\b)|^\W*selling\b|\bsold\b(?!-| out\b| to (?:me|us)\b| by\b)", re.I)
+    rf"|\b(?:got|received) (?:the |another |about )?{_SUM} (?:back|from|for|in (?:cash|tips|change)|cash|(?:\w+ ){{0,2}}(?:money|gift|bonus|tips?)(?! for\b))\b"
+    rf"|{_SUM} (?:came|comes|has come) in\b|\breimburs\w+ (?:me|us)\b"
+    r"|\bgot paid\b|\breceived\b(?!.*\b(?:invoice|bill|quote|receipt|fine)\b)|^\W*selling\b(?! (?:fee|cost|charge)s?\b)|\bsold\b(?!-| out\b| to (?:me|us)\b| by\b)", re.I)
 #: The person's own paying, which no word of money coming in outweighs.
 _I_PAID = lazy_compile(r"(?:^\W*|\b(?:i|we)(?:'ve| have)?(?: just| also)? )(?:paid|spent|bought|spend|pay)\b", re.I)
 
