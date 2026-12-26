@@ -11,13 +11,14 @@ this layer imports nothing from it. `plan_now` lives here because
 
 from __future__ import annotations
 
+import re
 from dataclasses import dataclass
 from datetime import datetime
 from typing import Any
 
 from sqlalchemy.orm import Session
 
-from tessellate.ai import agent_outbound, edit_lock, tool_says, tools
+from tessellate.ai import agent_outbound, edit_lock, tool_says, tools, toolwords
 from tessellate.ai.agent_policy import (
     _RECOVERY_HINTS,
     _WRITE_TOOLS,
@@ -281,10 +282,16 @@ def _repeated_read(c: _Call) -> _Verdict | None:
     ]
 
 
+_OF_LINKS = re.compile(r"\b(?:link|connect|relat|attach|tag)", re.IGNORECASE)
+
+
 def _note_it_was_sent(c: _Call) -> _Verdict | None:
     """A small model reading a note the question went out with: "when is my passport due for renewal" took four rounds and
     149 s on a real 2B one. It has the note, so the round counts as a repeat, which ends in the answer (`settle_round`)."""
     if c.name != "get_note" or c.state.did_write or not (c.plan.focused_only and c.plan.tier.narrow_toolbox):
+        return None
+    #: `get_note` brings its links too, which the prompt does not; and a change may need the note as it now is.
+    if toolwords.asks_change(c.state.asked) or _OF_LINKS.search(c.state.asked):
         return None
     if c.arguments.get("start") or str(c.arguments.get("note_id")) not in {str(i) for i in c.plan.sent_ids}:
         return None

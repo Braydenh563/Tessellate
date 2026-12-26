@@ -219,3 +219,15 @@ def test_a_note_sent_whole_is_not_read_again(app_state, monkeypatch):
     assert "Tempo run" in "".join(e.get("delta", "") for e in events if e.get("type") == "answer")
     said, _events = _turn(ask, {"content": "", "tool_calls": [{"name": "get_note", "arguments": {"note_id": 999}}]}, "Nothing.")
     assert ran == ["get_note"], "a note it was not sent is read"
+
+
+@pytest.mark.parametrize("ask, notes", [
+    ("which notes link to my running coach", (RUNNING, FERN)),
+    ("add a line to my running note", (RUNNING, FERN)),
+    ("when is my running coach due to visit", ({**RUNNING, "kind": "document"}, FERN)),
+])
+def test_what_the_prompt_does_not_hold_is_read(app_state, monkeypatch, ask, notes):
+    ran = []
+    monkeypatch.setattr(agent.tools, "execute_tool", lambda _s, name, args, **_: ran.append(name) or {"id": 1, "content": "x", "notes": []})
+    _turn(ask, READ_IT, "Tempo run on Tuesday.", "Tempo run on Tuesday.", "Tempo run on Tuesday.", notes=notes)
+    assert "get_note" in ran

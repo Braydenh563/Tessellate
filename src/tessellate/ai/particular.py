@@ -75,6 +75,13 @@ _OF_A_KIND = lazy_compile(r"^(?:(?:when|where) (?:do|does|can|should|are|is) (?:
 _WH = lazy_compile(r"^(what|where|who|when|how|why)(?:'?s|'re) ", re.IGNORECASE)
 
 
+#: What stays theirs beside a word of the world: "the internet password", "who is coming for Christmas", "lunch at Sam's".
+_AT_HOME = lazy_compile(
+    r"\b(?:pass ?words?|passcode|pin)$|\b(?:is|are) coming (?:for|to|over|at)\b|\bat (?!st\b)[a-z]+'s\b"
+    r"|^(?:where|what) (?:is|are|did) the .*\b(?:box(?:es)?|decorations|tree|presents?|lights|service cost)$", re.IGNORECASE
+)
+
+
 def _of_the_world(text: str) -> bool:
     """A thing of the wide world: a country's, a famous person's deed, or something named after one."""
     return bool(_WORLD.search(text) or _FAMOUS_DEED.search(text) or _NAMED_AFTER.search(text))
@@ -88,7 +95,7 @@ def _of_a_life(text: str) -> bool:
 def asks_one_thing(question: str) -> bool:
     """Whether `question` (its lead-in off, its spaces single) asks after one thing of the person's own life."""
     text = _WH.sub(lambda m: f"{m[1]} is ", question).rstrip("?.! ")
-    if _of_the_world(text):
+    if _of_the_world(text) and not _AT_HOME.search(text):
         return False
     theirs, named = bool(_THEIRS.search(text)), bool(_NAMED.search(text))
     if _FOR_ANYONE.match(text):

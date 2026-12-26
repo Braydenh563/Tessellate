@@ -678,7 +678,7 @@ def _prepare_turn(
         granted=granted,
         ceiling=ceiling,
         held=_answers_first(question, notes, allowed_tools, clipped, tier),
-        sent_ids=frozenset(n["id"] for n in _sent_whole(notes)),
+        sent_ids=_ids_sent(notes, clipped),
     )
 
 
@@ -917,6 +917,11 @@ _INFORMATION_QUESTION = re.compile(
 def _sent_whole(notes: list[dict]) -> list[dict]:
     """The notes that went out with nothing cut, once the messages are built."""
     return [n for n in notes if n.get("sent") == len(str(n.get("content") or "")) and not n.get("briefed")]
+
+
+def _ids_sent(notes: list[dict], clipped) -> frozenset[int]:  # noqa: ANN001
+    """The notes the model has whole: no document's id, which is another table's, and none where the request was cut."""
+    return frozenset() if clipped else frozenset(n["id"] for n in _sent_whole(notes) if n.get("kind", "note") == "note")
 
 
 def _in_the_prompt(question: str, notes: list[dict]) -> bool:

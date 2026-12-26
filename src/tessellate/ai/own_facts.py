@@ -40,41 +40,56 @@ _WRITTEN = lazy_compile(r"\(written [^)\n]*\)")
 _ECHOED = frozenset({"query", "label", "what_to_do", "message", "hint", "note", "error"})
 
 
-#: A web address behind the words of a link, and one alone: with its scheme, or a site by its name ("plumber.co.uk").
-_WEB_LINK = lazy_compile(r"\[([^\]\n]{1,200})\]\(https?://([^\s)]{1,500})\)", re.IGNORECASE)
-_WEB_PAGE = lazy_compile(
-    r"https?://([^\s<>)\]*]{1,500})|(?<![\w@./-])((?:[a-z0-9-]{1,63}\.){1,4}(?:com|org|net|info|co\.uk|org\.uk|io|app)\b(?:/[^\s<>)\]*]{0,300})?)",
-    re.IGNORECASE,
+#: A picture or a link by its address, and an address on its own; one in backticks is quoted, not offered.
+_WEB_LINK = lazy_compile(r"(!?)\[([^\]\n]{0,200})\]\((https?://[^\s)]{1,500})\)", re.IGNORECASE)
+_WEB_PAGE = lazy_compile(r"(?<!`)<?(https?://[^\s<>()\[\]*`\"'|\u2019\u201d]{1,500})>?", re.IGNORECASE)
+#: A site by its name is an address only where it is offered as one: "Socket.IO" and "Checkatrade.com" are names.
+_VISIT = lazy_compile(
+    r"\b(?:visit|link|browse|click)\b[^.!?\n]{0,60}[\s*](?P<site>(?:[a-z0-9-]{1,63}\.){1,4}(?:com|org|net|info|co\.uk|org\.uk|io|app))\b", re.IGNORECASE
 )
+_LEADS_TO = lazy_compile(r"(?:[,;:]? \b(?:at|on|via|see|here|visit)\b)?:? *$", re.IGNORECASE)
+
+
+def _bare_address(address: str) -> str:
+    return re.sub(r"^(?:https?://)?(?:www\.)?", "", address.lower()).rstrip("/.,;:!?_")
+
+
+def _without_pages(sentence: str, made_up) -> str:  # noqa: ANN001
+    """One sentence without its made-up addresses: all of it goes when it only sends the reader to one."""
+    if (visit := _VISIT.search(sentence)) and made_up(visit["site"]) and not any(ch.isdigit() for ch in sentence):
+        return ""
+    out, at = "", 0
+    for m in _WEB_PAGE.finditer(sentence):
+        if made_up(m[1]):
+            stop = re.search(r"[.,;:!?]*$", m[1])[0] if not m[0].endswith(">") else ""
+            out, at = _LEADS_TO.sub("", out + sentence[at : m.start()]) + stop, m.end()
+    if not at:
+        return sentence
+    left = (out + sentence[at:]).replace("****", "")
+    return left if re.search(r"\w", left) else ""
 
 
 def without_made_up_links(answer: str, read: list[str]) -> str:
-    """The answer without the web addresses nothing read holds: the words of a link stay, and a sentence goes with an
-    address of its own unless it gives a figure too, or is all there is. A real 2B model ended "how much have I paid Sam"
-    with a page of the plumber's that does not exist, and told them to visit it."""
-    known = " ".join(read).lower()
+    """The answer without the web addresses nothing read holds; its other words stay. A real 2B model ended "how much have
+    I paid Sam" with a page of the plumber's that does not exist, and told them to visit it. Code is left as written."""
+    if "```" in answer:
+        return answer
+    known = _bare_address(" ".join(read)).replace("//www.", "//")
 
     def made_up(address: str) -> bool:
-        return address.rstrip("/.,;:!?").lower() not in known
+        return _bare_address(address) not in known
 
-    def page(m) -> str:  # noqa: ANN001
-        return "" if made_up(m[1] or m[2]) else m[0]
-
-    def line(text: str) -> str:
-        kept = []
-        for sentence in SENTENCE_GAP.split(text):
-            left = _WEB_PAGE.sub(page, sentence)
-            if left == sentence:
-                kept.append(sentence)
-            elif any(ch.isdigit() for ch in left):
-                kept.append(re.sub(r"<>|\*{4}|(?<= ) +", "", left).rstrip())
-        return " ".join(kept)
-
-    linked = _WEB_LINK.sub(lambda m: m[1] if made_up(m[2]) else m[0], answer)
-    if linked == answer and not any(made_up(m[1] or m[2]) for m in _WEB_PAGE.finditer(answer)):
-        return answer
-    said = re.sub(r"\n{3,}", "\n\n", "\n".join(line(text) if _WEB_PAGE.search(text) else text for text in linked.split("\n"))).strip()
-    return said or answer
+    linked = _WEB_LINK.sub(lambda m: ("" if m[1] else m[2]) if made_up(m[3]) else m[0], answer)
+    lines = []
+    for line in linked.split("\n"):
+        parts = SENTENCE_GAP.split(line)
+        left = [_without_pages(part, made_up) for part in parts]
+        if left == parts:
+            lines.append(line)
+        elif any(left):
+            lines.append(" ".join(part for part in left if part))
+    said = "\n".join(lines)
+    return answer if said == answer else re.sub(r"\n{3,}", "\n\n", said).strip() or answer
 
 
 def _stems(text: str) -> set[str]:
@@ -85,7 +100,7 @@ def _states_today(text: str, today: date) -> bool:
     low = text.lower()
     month = today.strftime("%B").lower()
     #: The same day of another year is not today: "in a year" goes to the model as the day it comes to.
-    said = rf"\b(?:{today.day} {month}|{month} {today.day}\b)(?!,? (?!{today.year})\d{{4}})"
+    said = rf"\b(?:{today.day}(?:st|nd|rd|th)? {month}|{month} {today.day}(?:st|nd|rd|th)?\b)(?!,? (?!{today.year})\d{{4}})"
     return today.isoformat() in low or bool(re.search(said, low))
 
 
@@ -101,10 +116,14 @@ def _says_of(sentence: str, about: set[str], held: set[str]) -> bool:
     return not any(_stems(word) & held for word in _FIGURE_OR_NAME.findall(sentence))
 
 
+def asks_a_fact(text: str) -> bool:
+    return bool(_FACT.search(text.strip()))
+
+
 def _asked_for(question: str) -> set[str]:
     """What a question for a fact about the person is about; nothing for any other question, nor for one on what the
     notes say, whose answer is about the notes and not the fact."""
-    if not _FACT.search(question.strip()) or relevance.is_open(question) or general_ask.is_on_notes(question):
+    if not asks_a_fact(question) or relevance.is_open(question) or general_ask.is_on_notes(question):
         return set()
     return general_ask.the_subject(question)
 

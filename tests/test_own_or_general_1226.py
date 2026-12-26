@@ -183,3 +183,13 @@ def test_whose_thing_comes_next_is_in_the_notes(question, general):
 def test_what_one_knows_already_is_only_in_the_notes(question, general):
     """Read as advice, a miss on "what do I know about zanzibar" was answered from the model's own knowledge."""
     assert general_ask.is_general(question) is general
+
+
+@pytest.mark.parametrize("asked", ["what's the internet password", "who is coming for Christmas", "what time is Easter lunch at Sam's", "where is the Christmas box", "what did the Tesla service cost"])
+def test_a_thing_at_home_is_theirs_whatever_it_is_named_for(asked):
+    assert not general_ask.is_general(asked)
+
+
+@pytest.mark.parametrize("asked", ["why do we celebrate Christmas", "who invented the internet", "what is a password", "what is at the Earth's core"])
+def test_the_world_stays_the_worlds(asked):
+    assert general_ask.is_general(asked)
