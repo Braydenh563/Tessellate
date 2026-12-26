@@ -1362,11 +1362,16 @@ def _plan_read(session: Session, parsed: dict) -> dict:
 def _start_meeting(session: Session, args: dict) -> dict:
     from tessellate.core import deps
     from tessellate.core.config import user_now
-    from tessellate.entry import capture, meetings
+    from fastapi import HTTPException
+
+    from tessellate.entry import capture, meetings, private_space
 
     now = user_now(deps.get_config())
     body = meetings.MeetingCreate(title=str(args.get("title") or "")[:200], when=now.strftime("%Y-%m-%dT%H:%M"))
-    out = capture.save(session, meetings.as_note(body)).entry
+    try:
+        out = capture.save(session, meetings.as_note(body)).entry
+    except private_space.NeedsKey as exc:
+        raise HTTPException(status_code=409, detail=str(exc)) from exc
     return {
         "id": out.id,
         "title": str(args.get("title") or ""),

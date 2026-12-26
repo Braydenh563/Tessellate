@@ -36,5 +36,6 @@ def _reached(path: Path) -> set[str]:
 
 
 def test_ai_imports_nothing_from_api():
+    """Source text: an import that runs the wrong way answers every request the same as one that does not."""
     found = {p.relative_to(AI).as_posix(): r for p in AI.rglob("*.py") if (r := _reached(p))}
     assert found == {}

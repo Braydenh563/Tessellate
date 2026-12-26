@@ -19,7 +19,7 @@ from sqlalchemy.orm import Session
 
 from tessellate.core import deps
 from tessellate.core.database import LIKE_ESCAPE, Category, Entry
-from tessellate.entry import capture, manager_categories
+from tessellate.entry import capture, manager_categories, private_space
 from tessellate.entry.manager import entry_tags
 from tessellate.entry.schemas import EntryCreate
 
@@ -149,7 +149,10 @@ def add_samples(session: Session) -> dict:
     ids = []
     for note in SAMPLE_NOTES:
         body = EntryCreate(content=note["content"], category=note["category"], tags=[*note["tags"], SAMPLE_TAG])
-        ids.append(capture.save(session, body).entry.id)
+        try:
+            ids.append(capture.save(session, body).entry.id)
+        except private_space.NeedsKey as exc:
+            raise HTTPException(status_code=409, detail=str(exc)) from exc
     config = deps.get_config()
     config.set_preference(SAMPLE_ADDED_KEY, True)
     config.set_preference(SAMPLE_CATEGORIES_KEY, sorted(category_ids(session) - before))
