@@ -13072,7 +13072,7 @@ sheet-host.doc-history-dialog {
   display: inline-flex;
   align-items: center;
   gap: var(--space-1);
-  min-height: 1.6em;
+  min-height: max(1.6em, 24px);
   padding: 0 var(--space-2);
   border: 1px solid color-mix(in srgb, var(--wb-branch) 45%, transparent);
   border-radius: var(--radius-md);
@@ -13091,29 +13091,9 @@ sheet-host.doc-history-dialog {
   background: color-mix(in srgb, var(--wb-branch) 18%, var(--card));
 }
 
-/* A stamp is a toggle per person and has a menu (INBOX 1493): the chip, then
-   the shared ⋯ (`kebabMenu`), squared to the chip's own height. Yours is the
-   filled chip. */
-.wb-map-stamp-wrap {
-  display: inline-flex;
-  align-items: center;
-}
-
+/* A stamp is a toggle per person; its options open from the chip (right-click, hold, Shift+F10). Yours is the filled chip. */
 .wb-map-stamp[aria-pressed="true"] {
   background: color-mix(in srgb, var(--wb-branch) 24%, var(--card));
-}
-
-.wb-map-stamp-wrap .menu-wrap {
-  display: inline-flex;
-}
-
-.wb-map-stamp-wrap .kebab-opener {
-  width: 1.6em;
-  min-width: 0;
-  height: 1.6em;
-  min-height: 0;
-  padding: 0;
-  font-size: 0.75em;
 }
 
 .wb-map-stamp .ph {
@@ -13121,8 +13101,7 @@ sheet-host.doc-history-dialog {
 }
 
 @media (pointer: coarse) {
-  .wb-map-stamp,
-  .wb-map-stamp-wrap .kebab-opener {
+  .wb-map-stamp {
     min-height: var(--target-min);
     min-width: var(--target-min);
   }

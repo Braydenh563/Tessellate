@@ -757,7 +757,7 @@ TAIL_TOPICS.extend(
                 "- Each press adds one dot (up to 99), counted on the top-right corner.\n"
                 "- {keys:palette}, Take a vote dot off, removes one; Clear all vote dots empties the board; one Undo takes back a press.\n"
                 "- React with a stamp adds a thumb, heart, star, tick, question or flame chip under the item.\n"
-                "- A press on it takes yours back, as on a mind map topic.\n"
+                "- A press on it takes yours back, as on a mind map topic; right-click or hold it to remove counts.\n"
                 "## Group and ask\n- Group by theme… sorts selected stickies into named themes, showing the notes that back each.\n"
                 "- Tick themes to keep and rename them; each becomes a frame holding its stickies, in one Undo step.\n"
                 "- With no model running the stickies are grouped by the words they share.\n"
