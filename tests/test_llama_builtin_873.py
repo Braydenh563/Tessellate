@@ -8,6 +8,7 @@ a canned engine, a real loopback port), so llama.cpp is never imported here.
 
 from __future__ import annotations
 
+import re
 import io
 import json
 import os
@@ -318,9 +319,25 @@ def test_the_packaged_app_runs_the_helper_itself(monkeypatch, tmp_path):
 def test_the_engine_installs_from_prebuilt_wheels_held_to_the_lock():
     engine = extras.EXTRAS_BY_ID["localllm"]
     lock = extras._lock_path(engine).read_text(encoding="utf-8")
-    block = lock[lock.index(engine.packages[0]) :].split("# via")[0]
-    assert all(digest in block for digest in engine.wheel_hashes) and len(engine.wheel_hashes) == 6
+    blocks = {line: rest.split("# via")[0] for line, rest in re.findall(r"^(llama-cpp-python==[^\\\n]*?) \\\n((?:[ \t]+[^\n]*\n)*)", lock, re.M)}
+    assert len(blocks) == len(engine.lock_pins) == 2
+    for pin, digests in engine.lock_pins:
+        assert digests and all(digest in blocks[pin] for digest in digests)
     assert "--prefer-binary" in engine.pip_args and engine.pip_args[0] == "--extra-index-url"
+
+
+def test_each_computer_takes_one_version_and_never_the_broken_mac_wheel():
+    """0.3.36's Mac wheel is damaged where it is published: it matches its hash and does not unpack."""
+    from packaging.requirements import Requirement
+
+    pins = [Requirement(pin) for pin, _digests in extras.EXTRAS_BY_ID["localllm"].lock_pins]
+    taken = {
+        system: [str(pin.specifier) for pin in pins if pin.marker.evaluate({"sys_platform": system})]
+        for system in ("darwin", "win32", "linux")
+    }
+    assert taken == {"darwin": ["==0.3.38"], "win32": ["==0.3.36"], "linux": ["==0.3.36"]}
+    lock = extras._lock_path(extras.EXTRAS_BY_ID["localllm"]).read_text(encoding="utf-8")
+    assert "1bec5e1d9fc7c4919aaece647bbd3e1a7f36ac8fd2714c8cda7e6991a544557b" not in lock
 
 
 def test_the_reason_the_model_could_not_answer_reaches_the_person():
