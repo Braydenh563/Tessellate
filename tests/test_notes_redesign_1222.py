@@ -138,7 +138,7 @@ def test_a_rows_real_tags_come_before_the_offer_of_one():
     body = cards[cards.index("noteMetaFit.decide = ") :]
     assert body.index('matches(".tag-add"))') < body.index("line.fold.push(line.folds[i])")
     assert 'if (phone && line.meta.closest(".is-rows > li.row-expanded")) return line;' in body
-    assert "flex: 0 0 6.5rem" in CSS
+    assert "flex: 0 0 8.5rem" in CSS  # the category column holds "Needs a category" whole
     # A pointed-at row keeps room for its strip, so the "+N" is fitted to what is left.
     assert "noteMetaFit.room(meta, kept)" in cards
 

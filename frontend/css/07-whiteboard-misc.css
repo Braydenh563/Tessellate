@@ -14992,7 +14992,8 @@ input[type="file"]:active::file-selector-button {
 }
 @media (min-width: 600px) {
   #entry-list.is-rows > li:not(.row-expanded) > .entry-meta.note-meta > .chip.category {
-    flex: 0 0 6.5rem;
+    /* Wide enough for "Needs a category" (127px), which 6.5rem cut to "Needs a ca..." (L-ui-modernisation-6558). */
+    flex: 0 0 8.5rem;
     justify-content: flex-start;
   }
 }
@@ -16093,7 +16094,8 @@ header#top-bar[data-scrolled="1"],
     box-shadow: none;
   }
   /* Its dock keeps to the column: 14px past it, the pane cut the first button. */
-  #chat-main > .dock:first-child {
+  #chat-main > .dock:first-child,
+  #browse > .dock:first-child {
     margin-inline: 0;
   }
   /* Through the tokens, so the dock at its head keeps to the column (it ran 14px past it on both sides). */

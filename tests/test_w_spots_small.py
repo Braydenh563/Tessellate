@@ -44,3 +44,15 @@ def test_back_answers_a_question_over_the_manual_first(asking):
     """
     out = subprocess.run(["node", "-e", script], capture_output=True, text=True, check=True).stdout.split()
     assert out == (["true", "1", "1"] if asking else ["false", "0", "0"])
+
+
+def test_a_borderless_phone_card_s_dock_does_not_reach_past_it():
+    """Source text: a width needs a laid out phone; 366.4px of dock headed a 364.4px card."""
+    css = Path("frontend/css/07-whiteboard-misc.css").read_text(encoding="utf-8")
+    assert "#chat-main > .dock:first-child,\n  #browse > .dock:first-child {\n    margin-inline: 0;" in css
+
+
+def test_a_wrapped_question_keeps_clear_of_the_words_under_a_finger():
+    """Source text: needs a coarse pointer and a wrapped line; the 40px question overlapped the link by 6px."""
+    css = Path("frontend/css/dash-hero-lazy.css").read_text(encoding="utf-8")
+    assert '[data-bit="patterns"] {\n    row-gap: var(--space-6);' in css

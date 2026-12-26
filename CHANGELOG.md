@@ -7,6 +7,7 @@ below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
 
+- Notes rows show "Needs a category" whole, the phone Notes bar keeps to its card, and the Dashboard question no longer overlaps its words under a finger.
 - The Dashboard says how many notes have no category and opens Tidy to sort them.
 - A reminder made from a note or a chat answer says its words, not its Markdown.
 - Back, with a question up over the manual or Statistics, closes the question and keeps the page.
