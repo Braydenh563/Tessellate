@@ -162,6 +162,7 @@
     lastQuestion = turn.question;
     const answerBox = $("ai-answer");
     renderMarkdown(answerBox, turn.answer);
+    renderAnswerGrounding.clear($("chat-results"));
     $("ai-answer-grounding").replaceChildren();
     $("ai-answer-grounding").classList.add("hidden");
     clearAskAnswerFoot();
