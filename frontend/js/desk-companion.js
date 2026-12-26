@@ -49,7 +49,7 @@
     const form = body instanceof FormData;  // a file: the browser sets the multipart type itself
     return fetch(path, {
       method,
-      headers: { ...(form ? {} : { "Content-Type": "application/json" }), "X-Auth-Token": token(), "X-Workspace-ID": prefs.get("spaceId", "") || "all" },
+      headers: { ...(form ? {} : { "Content-Type": "application/json" }), "X-Auth-Token": token(), "X-Workspace-ID": prefs.get("spaceId", "") || "all", ...namesHeader() },
       ...(body ? { body: form ? body : JSON.stringify(body) } : {}),
     });
   };

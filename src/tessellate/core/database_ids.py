@@ -53,6 +53,7 @@ HISTORY: dict[str, tuple[str, ...]] = {
     "goals": (),
     "bookmarks": (),
     "recordings": (),
+    "contact_relations": (),
 }
 
 

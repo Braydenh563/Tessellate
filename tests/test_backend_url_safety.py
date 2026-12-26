@@ -24,7 +24,7 @@ from __future__ import annotations
 
 import pytest
 
-from tessellate.core import security
+from tessellate.core import names, security
 from tessellate.core.security import check_backend_url
 
 
@@ -246,7 +246,7 @@ def test_the_lock_refuses_a_backend_on_the_internet():
     one it reminds you that you are breaking."""
     ok, reason, _ = check_backend_url("https://api.openai.com/v1", local_only=True)
     assert not ok
-    assert "Keep Atlas on this machine" in reason
+    assert names.say("keepAtlas") in reason
 
 
 def test_the_lock_still_allows_everything_local():
@@ -277,7 +277,7 @@ def test_the_endpoint_refuses_a_remote_backend_while_locked(ai_client, app_state
         json={"provider": "openai", "base_url": "https://api.openai.com/v1"},
     )
     assert response.status_code == 400
-    assert "Keep Atlas on this machine" in response.json()["detail"]
+    assert names.say("keepAtlas") in response.json()["detail"]
     # And nothing was saved.
     assert app_state.get_preference("llm_base_url") != "https://api.openai.com/v1"
 

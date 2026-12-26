@@ -640,11 +640,11 @@
       try {
         checked = await apiJson("/whiteboard/config/check", { method: "POST", body: JSON.stringify({ content: text }) });
       } catch (err) {
-        toast(err?.message || "That is not a board configuration file.", "info");
+        toast(err?.message || appName.fill("That is not a {name:boardSettings|low} file."), "info");
         return;
       }
       await cfgApply(checked);
-      toast("Board configuration applied.");
+      toast(appName.fill("{name:boardSettings} applied."));
     }
 
     function cfgImport() {

@@ -38,7 +38,7 @@
     const by = message.by || {};
     const model = message.stats?.model || by.model || "";
     const who = message.persona || message.assistant || "Assistant";
-    if (by.composed) return `${who} (composer, no model)`;
+    if (by.composed) return `${who} (${appName.low("withoutModel")})`;
     return model ? `${who} (${model})` : who;
   }
 

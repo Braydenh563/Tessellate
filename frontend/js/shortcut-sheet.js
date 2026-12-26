@@ -93,7 +93,7 @@
   //: to be read from the top. A key named in no set is drawn under the last.
   const SHORTCUT_SETS = [
     ["Go and find", ["palette", "findAnything", "search", "find", "navigateBack", "navigateForward", "settings", "whiteboard", "help"]],
-    ["Capture and write", ["newNote", "quickNote", "todaysNote", "newDocument", "pasteNote", "quickSketch", "recordMeeting", "save", "editorMenu"]],
+    ["Capture and write", ["newNote", "quickNote", "todaysNote", "newDocument", "pasteNote", "quickSketch", "recordMeeting", "save", "editorMenu", "takeOffer"]],
     ["Ask", ["newChat", "askAgent", "askAtlas", "inlineAi", "attachNote", "agentMode", "stopAI"]],
     ["Edit, and the app", ["undo", "redo", "selectionActions", "toast", "renameRow", "toggleTheme", "toggleCompanion", "screensaver", "viewBackground", "lanPanel", "forceReload"]],
   ];
