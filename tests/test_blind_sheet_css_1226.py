@@ -11,4 +11,4 @@ def test_a_long_model_name_stays_inside_the_sheet():
     column = re.search(r"\.blind-columns > \.field \{([^}]*)\}", css).group(1)
     assert "min-width: 0" in column
     assert re.search(r"\.blind-columns select,\s*\.blind-columns input \{[^}]*width: 100%", css)
-    assert re.search(r"\.blind-columns ~ \* \{[^}]*overflow-wrap: anywhere", css)
+    assert re.search(r"\.blind-columns ~ p,\s*\.blind-columns ~ div,\s*\.blind-columns ~ ul \{[^}]*overflow-wrap: anywhere", css)
