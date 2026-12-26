@@ -43,7 +43,6 @@ VERDICT = {
     "src/tessellate/ai/promises_guess.py": "not a reader: its patterns are masks that tell a guess ('I reckon it takes two weeks') from a plain line; recognise reads the span and the day",
     "src/tessellate/ai/proofread.py": "not a reader: `yesterday`, `last week` are a mask that finds a past-time word beside a present-tense verb; no word becomes a value",
     "src/tessellate/ai/question_source.py": "not a reader: `_STATE` is a mask that tells a question of what the notebook holds from one about the app; no word becomes a value",
-    "src/tessellate/ai/general_ask.py": "not a reader: `_NEAR_NOW`, `_FRESH` and `_THE_WHOLE` are masks that tell a question anyone could answer from one about the person's own days or today's news; no word becomes a value, recognise reads the window",
     "src/tessellate/ai/cite_marks.py": "not a reader: `_NOTE_ANY` is a mask that keeps 'note 5 minutes' from being taken as note number 5; no word becomes a date, window or quantity",
     "src/tessellate/ai/query_read.py": "not a reader: its patterns in `_at_an_hour`, `_ago` and `_figures` are masks that tell a part of the day, an age and a count of days from a filter; the part is looked up in calendar_words.DAY_PARTS, sizes in recognise_units.UNITS and windows are read by recognise_windows",
     "src/tessellate/ai/stats_ask.py": "not a reader: `_OF_TIME` is a mask that tells a figure set against a stretch of days from one set against a thing; no word becomes a value",

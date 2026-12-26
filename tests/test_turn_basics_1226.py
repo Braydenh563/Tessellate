@@ -219,8 +219,8 @@ def test_a_model_that_only_thinks_leaves_the_composed_answer(ai_client, fake_oll
     assert "Pete" in _text(_stream(ai_client, "who looked at the boiler", use_tools=False))
 
 
-#: Whose one-shot call may think: the person asked for reasoning about their code, or is comparing two models as they are.
-THINKS = {"ai/code_assist.py": 1, "api/routes_blind.py": 1}
+#: Whose one-shot call may think: the person asked for reasoning about their code.
+THINKS = {"ai/code_assist.py": 1}
 
 
 def test_the_apps_own_one_shot_calls_say_how_much_to_think():

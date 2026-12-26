@@ -501,7 +501,6 @@ Object.assign(LAZY_MODULES, {
   //: The popup agent (palette.js; L-general-153): Ctrl+K, the status bar's agent button and the drop of files come with the first gesture; what boot reads synchronously is palette-boot.js.
   palette: ["/js/chat-agent-late.js", "/js/palette.js"],
   chatNaming: ["/js/chat-attach-late.js"],
-  chatNaming: ["/js/chat-attach-late.js"],
   //: The "/" and "[[" menu (editor.js; L-general-153): the first selection bar, inline AI or note box brings it, as does the library bundle; editor-boot.js is what boot reads.
   editor: ["/js/picture-name.js", "/js/editor.js"],
   //: Saving a note and watching it get filed (capture-save.js; L-general-153): the first Save, Ctrl+Enter or filing watch brings it.
