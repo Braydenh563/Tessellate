@@ -335,6 +335,8 @@ _OPERATOR = lazy_compile(
 #: An operator with no value yet (`tag:` or `tag:#` as the box is being typed)
 #: narrows nothing, as the Notes filter reads it; left in, it was searched as
 #: the word "tag" (L-ui-modernisation-433).
+#: A date filter with its value, for `undated`.
+_DATED = lazy_compile(r'(?<!\S)(?:' + "|".join(_DATE_OPERATORS) + r'):(?:"[^"]*"|\S+)', re.IGNORECASE)
 _BARE_OPERATOR = lazy_compile(r"(?<!\S)(?:" + "|".join(_OPERATOR_NAMES) + r"):#?(?!\S)", re.IGNORECASE)
 
 #: A quoted run. Non-greedy would be wrong here: `"a" and "b"` is two phrases,
@@ -506,6 +508,17 @@ def _parse_operators(
     remainder = _EXCLUDED.sub(" ", remainder)
 
     return remainder, filters, phrases, excluded, since, until
+
+
+def undated(question: str, asked: Understood) -> str:
+    """The query with its dates taken out, or "" when it named none or nothing else: what an empty dated search offers."""
+    if asked.since is None and asked.until is None:
+        return ""
+    text = _DATED.sub(" ", question or "")
+    if asked.when_phrase:
+        text = re.sub(r"(?<!\w)" + re.escape(asked.when_phrase) + r"(?!\w)", " ", text, flags=re.IGNORECASE)
+    text = " ".join(text.split())
+    return text if text and _has_content(_strip_scaffolding(text)) else ""
 
 
 def operator_notices(remainder: str, filters: dict[str, list[str]]) -> list[str]:

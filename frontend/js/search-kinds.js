@@ -96,7 +96,9 @@
   //: printed twice otherwise (L-chat-959). Moved here whole from `finderRender` (search.js), which calls it.
   function snippetLine(hit) {
     let own = hit.snippet || "";
-    while (hit.title && own.startsWith(hit.title)) own = own.slice(hit.title.length).replace(/^[\s.:\-\u2013\u2014]+/, "");
+    //: A one-line note is its own title: nothing is quoted again, nor the few letters a long title was cut at ("r).").
+    if (hit.title && own.startsWith(hit.title)) own = own.slice(hit.title.length);
+    if (own.length < 12 && own !== hit.snippet) return null;
     if (!own || hit.snippet === hit.title) return null;
     const snippet = document.createElement("span");
     snippet.className = "finder-row-snippet muted";
@@ -110,7 +112,7 @@
         .replace(wikiLinks.shown, "$1")
         .replace(/(^|\s)#{1,6}\s+/g, "$1")
         .replace(/(^|\s)>\s+/g, "$1"),
-      null,
+      hit.matched || null,
       true
     );
     return snippet;
@@ -145,7 +147,7 @@
     const found = hits.length && !body.more ? {} : { ...(body.found || {}) };
     if (!body.more) for (const hit of hits) found[hit.kind] = (found[hit.kind] || 0) + 1;
     //: Actions are matched here, so their count is exact: the row ranks and shows it like any other kind's.
-    found.action = finderActions(query).length;
+    found.action = finderActions(query, hits.length > 0).length;
     for (const [kind, total] of Object.entries(body.counts || {})) {
       if (!total) found[kind] = 0;
     }

@@ -111,6 +111,12 @@
   -webkit-box-orient: vertical;
   overflow: hidden;
 }
+/* The words the search matched, in the title and the quoted line. */
+.finder-row mark {
+  background: var(--accent-soft);
+  color: var(--ink);
+  border-radius: var(--radius-sm);
+}
 /* Why this is a result, as one line of facts under it: `--text-sm`, muted,
    dot separators, one rank. DESIGN.md's `.library-file-meta` recipe, not a
    row of chips, which read as things you could press. */

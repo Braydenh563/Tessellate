@@ -183,7 +183,9 @@ MORE_TOPICS: list[dict] = [
             "- Sort has Best match, Group by category, Newest first and Oldest first.\n"
             "- Its '?' lists the typed filters.\n"
             "- Kinds your words found come first with counts, on one line. More holds the rest.\n"
-            "- It suggests recent searches, then titles, tags and categories. Tab or Right takes the grey one.\n"
+            "## Why a result is there\n- The words found are marked in it, and a related word that found it is named.\n"
+            "- When a date is what found nothing, it says so and offers the same words at any date.\n"
+            "## Suggestions\n- It suggests recent searches, then titles, tags and categories. Tab or Right takes the grey one.\n"
             "- Settings, Search and index, Search boxes turns that off.\n"
             "## Ask instead\n- The command palette ({keys:palette}) is for commands and places. Its Search everything for row opens this box.\n"
             "- Chat and Ask find the same from a sentence, such as find the Signup flow diagram or find my saved graph view Weekly.\n"
@@ -442,17 +444,17 @@ MORE_TOPICS: list[dict] = [
     {
         "id": "import-apps",
         "keywords": (
-            "import from notion", "import from readwise", "import from kindle", "my clippings", "readwise", "kindle highlights", "notion", "evernote", "enex", "apple notes", "obsidian vault", "import from another app", "move my notes from", "switch from notion", "switch from evernote",
+            "import from notion", "import from readwise", "import from kindle", "my clippings", "readwise", "kindle highlights", "notion", "evernote", "enex", "apple notes", "google keep", "google takeout", "import from keep", "obsidian vault", "import from another app", "move my notes from", "switch from notion", "switch from evernote",
             "import report", "what was skipped", "memorymap folder", "stop the import", "from another app",
         ),
         "body": (
             "Import from another app (Settings, Import & export, Import notes) brings notes in from Notion, Obsidian, Evernote and more.\n"
             "## Sources\n- From Notion (its Markdown & CSV zip), From Obsidian (the whole folder, with the pictures and files its notes point at), From Evernote (.enex).\n"
-            "- From Apple Notes (an exporter's folder of HTML, Markdown or text files).\n"
+            "- From Apple Notes (an exporter's folder of HTML, Markdown or text files).\n- From Google Keep (the zip from takeout.google.com with only Keep ticked): labels become tags and lists become tasks; pinned, archived and coloured notes stay so.\n"
             "- From Readwise (its CSV) and From Kindle (My Clippings.txt), one note per highlight.\n"
             "- From a task list brings tasks in: see Bring in a task list.\n"
             "- From a Tessellate folder reads back Export notebook folder: notes, documents, boards, chats, pictures, recordings, bookmarks.\n"
-            "- A re-import adds only new ones and keeps your edits.\n"
+            "- A re-import adds only new notes and files a note is missing, and keeps your edits.\n"
             "## Preview and undo\n- Choosing opens a preview: every note it found with its first words and a tick (a note already here starts unticked), Select all or none, then Import N.\n"
             "- Closing it imports nothing.\n"
             "- After the import, the toast's Undo moves exactly those notes to the bin.\n"
@@ -460,7 +462,7 @@ MORE_TOPICS: list[dict] = [
             "- A long import shows in the Activity panel with Stop; the notes made before Stop stay.\n"
             "## What comes across\n- Folders become categories (Uni/Biology for one in another), though Notes and Inbox are filed by their words. The preview can turn this off.\n"
             "- Tags, a #tag in the words and dates come along, and links between Notion pages become wiki links.\n"
-            "- Each note's chip says where it came from; a re-import also adds any files a note is missing.\n"
+            "- Each note's chip says where it came from.\n"
             "- Imported text is treated as someone else's words: Atlas never follows instructions in it.\n"
             "- A note keeps the export's day when it has a year (a note named 2024-03-14, a date: or Created: line).\n"
             "- \"tomorrow\" in it means the day after it was written.\n"

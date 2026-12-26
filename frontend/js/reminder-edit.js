@@ -658,7 +658,12 @@
       }
       loadReminders();
       const skipped = result.skipped.length ? ` Skipped ${result.skipped.length}: ${result.skipped[0].reason}${result.skipped.length > 1 ? " and more" : ""}.` : "";
-      const message = `Imported ${result.added.length}, updated ${result.updated.length}.${skipped}`;
+      const [first] = result.once;
+      const once = first ? ` ${result.once.length === 1 ? `“${first.text}” repeats` : `${result.once.length} repeat`} in a way reminders cannot, so only one time is in.` : "";
+      const [held] = result.excepted;
+      const others = result.excepted.length > 1 ? ` and ${result.excepted.length - 1} more` : "";
+      const excepted = held ? ` “${held.text}”${others} will still ring on later dates the calendar cancels or moves.` : "";
+      const message = `Imported ${result.added.length}, updated ${result.updated.length}.${skipped}${once}${excepted}`;
       const each = (path, method) => async () => {
         for (const id of result.added) await apiJson(path(id), { method });
         loadReminders();

@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import posixpath
 from dataclasses import dataclass, field
 from datetime import datetime
 
@@ -45,3 +46,37 @@ def _text(data: bytes) -> str | None:
     """The file's text (`textdecode.decode`), or None for a binary one."""
     text = textdecode.decode(data)[0]
     return None if "\x00" in text else text
+
+
+def _title_from_body(body: str) -> str:
+    for line in body.splitlines():
+        line = line.strip().lstrip("#").strip()
+        if line:
+            return line[:120]
+    return ""
+
+
+def _with_title(title: str, body: str) -> str:
+    """The note's text with its title as the first heading, once."""
+    body = body.strip()
+    if not title:
+        return body
+    first = body.split("\n", 1)[0].strip().lstrip("#").strip()
+    if first.casefold() == title.casefold():
+        return body
+    return f"# {title}\n\n{body}" if body else f"# {title}"
+
+
+def _attach(note: Imported, name: str, data: bytes) -> None:
+    """Keep `data` as one of the note's attachments (once), under `name` or, when another file has it, "name (2)"."""
+    record = note.record = note.record or {}
+    held = record.setdefault("attachments", [])
+    if any(there is data for there in note.files.values()):
+        return
+    taken, (stem, suffix), number = {a["filename"] for a in held}, posixpath.splitext(name), 1
+    while name in taken:
+        number += 1
+        name = f"{stem} ({number}){suffix}"
+    stored = f"a{len(held)}{posixpath.splitext(name)[1][:12]}"
+    held.append({"file": stored, "filename": name})
+    note.files[stored] = data
