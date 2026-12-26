@@ -53,6 +53,12 @@ def _said(*places: str) -> str:
 
 
 SETTINGS = "surfaces/settings.html"
+
+
+def test_the_box_refuses_a_question_at_the_servers_limit():
+    """The script words the limit from its own number, so the number is what is compared."""
+    held = re.search(r"chatTooLong\.most = ([\de]+);", (FRONT / "js" / "chat-edit.js").read_text(encoding="utf-8"))
+    assert held and float(held[1]) == _limit(chat_request.ChatRequest, "question", "max_length")
 ROWS = [
     ("a recording saves", lambda: _js("meetings.js", r"MEETING_CHUNK_MS = (\d+)") // 1000, "every {} seconds", ["guide:voice"]),
     ("the network door closes unused", lambda: lantrust.UNUSED_DAYS, "unused for {} days", ["guide:lan-networks"]),
@@ -64,7 +70,6 @@ ROWS = [
     ("the board and map undo", lambda: _js("whiteboard-undo.js", r"WB_UNDO_MAX = (\d+)"), "({} steps", ["guide:mind-map-controls"]),
     ("a PDF as pictures", lambda: _js("whiteboard-pdf.js", r"MAX_PAGES = (\d+)"), "first {} pages", ["guide:board-pdf"]),
     ("a question's length", lambda: f"{_limit(chat_request.ChatRequest, 'question', 'max_length'):,}", "{} characters", ["guide:chat-controls"]),
-    ("a question's length", lambda: f"{_limit(chat_request.ChatRequest, 'question', 'max_length'):,}", "limit is {}.", ["js/chat-edit.js"]),
     ("the run limit", lambda: _js("documents-code-tools.js", r'"docRunTimeoutMs", (\d+)') // 1000, "({} seconds unless", ["guide:code-run"]),
     ("the search model", lambda: next(m.size for m in embedmodels_table.EMBED_MODELS if m.default).strip("~"), "({})", ["guide:app-packages"]),
     ("the search model", lambda: next(m.size for m in embedmodels_table.EMBED_MODELS if m.default).strip("~"), "{}, from huggingface.co", ["js/settings-packages.js"]),
@@ -75,8 +80,8 @@ ROWS = [
     ("captions", lambda: _extra("32 MB"), "a {} English model", ["guide:live-captions"]),
     ("the natural voice", lambda: _extra("64 MB"), "a {} voice", ["guide:audio-overview"]),
     ("the capture key's default", lambda: hotkey.DEFAULT, "{} until you type another", ["guide:capture-anywhere"]),
-    ("a light machine", lambda: _js("settings.js", r"hardwareConcurrency <= (\d+)"), "{} cores or", [SETTINGS]),
-    ("a light machine", lambda: _js("settings.js", r"deviceMemory <= (\d+)"), "or {} GB or fewer", [SETTINGS]),
+    ("a light machine", lambda: _js("settings.js", r"hardwareConcurrency <= (\d+)"), "{} processor cores or", [SETTINGS]),
+    ("a light machine", lambda: _js("settings.js", r"deviceMemory <= (\d+)"), "or {} GB of memory or less", [SETTINGS]),
     ("a light machine", lambda: _js("settings.js", r"deviceMemory <= (\d+)"), "or {} GB or fewer", ["guide:appearance"]),
 ]
 

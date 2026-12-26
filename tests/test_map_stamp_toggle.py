@@ -117,9 +117,10 @@ def test_the_chip_is_a_toggle_with_a_menu_and_every_change_is_one_undo_step():
 
 
 def test_the_guide_says_a_stamp_is_a_toggle_with_a_menu():
+    """Source text: the Guide's words are the thing under test."""
     from tessellate.ai.help_topics_more import MORE_TOPICS  # noqa: PLC0415
 
     topic = next(t for t in MORE_TOPICS if t["id"] == "mind-map-callouts")
     body = topic["body"]
-    assert "again takes yours back" in body and "Remove one" in body and "Clear all" in body
+    assert "again to take it back" in body and "Remove one" in body and "Clear all" in body
     assert "add one more" not in body, "the old add-only wording"
