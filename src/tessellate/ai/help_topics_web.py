@@ -99,10 +99,10 @@ MODEL_BLIND: dict = {
     "badge": {"label": "Models", "section": "models"},
     "body": (
         "{keys:palette}, Compare two models blind (or Settings, Models, Test my models) pits two installed models.\n"
-        "- Each model can have its own short note to the model.\n"
+        "- Each has its own answer length and optional instruction.\n"
         "- Type a prompt or take one from the sample groups, and read two answers marked A and B.\n"
         "- Vote for A, for B or for neither and only then are the names shown; the scores add up per model under the sheet.\n"
-        "- Both answers are written on this computer, and a vote can be undone."
+        "- It all runs on this computer; a vote can be undone."
     ),
 }
 LLAMA_ENGINE: dict = {

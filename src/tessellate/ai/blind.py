@@ -11,6 +11,8 @@ import random
 import secrets
 import threading
 
+from tessellate.ai import presets
+
 PREF = "blind_votes"
 #: The votes kept (oldest fall off) and the rounds waiting for a vote.
 MAX_VOTES = 500
@@ -48,8 +50,17 @@ def groups() -> list[dict]:
     return [{"name": name, "prompts": list(prompts)} for name, prompts in SAMPLE_PROMPTS]
 
 
-def messages(prompt: str, note: str) -> list[dict]:
-    head = [{"role": "system", "content": note.strip()[:NOTE_LIMIT]}] if note.strip() else []
+#: What a column's length asks for. The presets' own hints talk about notes, which these prompts have none of.
+_LENGTH_ASKS = {"quick": "Answer in one or two sentences.", "detailed": "Answer thoroughly, explaining your reasoning."}
+
+
+def lengths() -> list[dict]:
+    return [{"id": mode.id, "label": mode.label} for mode in presets.MODES.values()]
+
+
+def messages(prompt: str, note: str, length: str) -> list[dict]:
+    asked = " ".join(filter(None, (_LENGTH_ASKS.get(length), note.strip()[:NOTE_LIMIT])))
+    head = [{"role": "system", "content": asked}] if asked else []
     return head + [{"role": "user", "content": prompt}]
 
 

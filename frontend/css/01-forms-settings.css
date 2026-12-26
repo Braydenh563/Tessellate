@@ -6339,6 +6339,11 @@ select {
   gap: var(--space-1) var(--space-5);
   margin-block: var(--space-2);
 }
+/* Stacked on a phone, the two columns span the sheet like the fields under them. */
+.blind-columns > .field {
+  flex: 1 1 14rem;
+}
+
 .blind-reply {
   white-space: pre-wrap;
 }

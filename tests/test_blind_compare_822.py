@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from tessellate.ai import presets
+
 
 def _two(fake_ollama):
     fake_ollama.installed = [{"name": "alpha", "size": 1}, {"name": "beta", "size": 1}]
@@ -67,3 +69,15 @@ def test_a_vote_can_be_taken_back_and_put_back(ai_client, fake_ollama):
     ai_client.post("/models/blind/votes", json=cast)
     back = ai_client.get("/models/blind/tally").json()["votes"]
     assert gone["removed"] == 1 and empty == 0 and back == 1
+
+
+def test_each_column_has_its_own_length(ai_client, fake_ollama):
+    """L-chat-3669: the length picked for a column sets that model's reply cap and asks for that length."""
+    _two(fake_ollama)
+    lengths = ai_client.get("/models/blind/prompts").json()["lengths"]
+    assert [row["id"] for row in lengths] == list(presets.MODES)
+    ai_client.get("/models/blind/round", params={"prompt": "Hi", "a": "alpha", "b": "beta", "length_a": "quick"})
+    sent = dict(zip(fake_ollama.chat_models[-2:], zip(fake_ollama.chat_call_modes[-2:], fake_ollama.chat_calls[-2:])))
+    assert sent["alpha"][0] == "quick" and sent["beta"][0] == presets.DEFAULT_MODE
+    assert "one or two sentences" in sent["alpha"][1][0]["content"]
+    assert [m["role"] for m in sent["beta"][1]] == ["user"]

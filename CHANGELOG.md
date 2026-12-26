@@ -7,6 +7,7 @@ below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
 
+- Compare two models: each model has its own answer length and instruction.
 - Chat: ask about a subject by name ("what do I need to study for accounting", "when is my accounting exam") and notes that only use its unit code (ACC2100) answer it.
 - Chat: "what do I know about courses and study" keeps the linked notes filed in that category, even when their words do not name it.
 - Back while a question is on screen (delete this, name this) closes the question and stays on the page; it used to change the page behind it.

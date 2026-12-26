@@ -9,7 +9,7 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | Plan | Plan file open | LEDGER open | LEDGER partly | Owner calls | Needs hardware | Total for the session |
 | --- | --- | --- | --- | --- | --- | --- |
 | graph | 0 | 3 | 1 | 0 | 6 | 4 |
-| chat | 0 | 41 | 2 | 1 | 15 | 43 |
+| chat | 0 | 40 | 2 | 1 | 15 | 42 |
 | whiteboard | 0 | 3 | 0 | 0 | 2 | 3 |
 | documents | 0 | 4 | 0 | 0 | 2 | 4 |
 | mindmap | 0 | 8 | 0 | 0 | 4 | 8 |
@@ -17,7 +17,7 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | timeline | 0 | 4 | 0 | 0 | 1 | 4 |
 | world-class | 0 | 40 | 0 | 0 | 9 | 40 |
 | general | 0 | 102 | 1 | 0 | 18 | 103 |
-| all | 0 | 245 | 4 | 1 | 67 | 249 |
+| all | 0 | 244 | 4 | 1 | 67 | 248 |
 
 ## Dispatch
 
@@ -74,7 +74,6 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-chat-3665** `chat` open, M: Proofreading without a model misses irregular verbs and mixes tenses. From owner's messages of 2026-12-22 to 26, checked by hub 13's agent 2026-12-26. Evidence: message 105: "buyed" stays, "has went ... yesterday" becomes "have gone ... yesterday"; src/tessellate/ai/proofread.py:67 and :185; try a set of irregular verbs, not these two
 - [ ] **L-chat-3667** `chat` open, L: The built-in model the app runs itself, with no separate program, was built and never landed: port it. From lost branch check 2026-12-26 (hub 15). Evidence: L-chat-873 says built; claude/w-chat25-1221 23d7a8e5d (llama_helper, llama_process, llama_client, test_llama_builtin_873) is not here, extras_table.py:456 says "Not built yet" while extras_bundles.py:63 offers "models without a separate runner"
 - [ ] **L-chat-3668** `chat` open, M: Saved quizzes and flashcards come back for spaced review, asked in chat ("what is due for review"). From lost branch check 2026-12-26 (hub 15). Evidence: L-chat-828 says built; claude/w-chat25-1221 c62544198 (study_review.py) is not here; the review queue covers notes only
-- [ ] **L-chat-3669** `chat` open, S: Blind A and B compare: a length and an instruction per column. From lost branch check 2026-12-26 (hub 15). Evidence: L-chat-822 says built; claude/w-chat25-1221 9b7dd2edb; blind compare landed another way, model-bench.js has no instruction
 - [ ] **L-chat-3671** `chat` open, M: The chat25 rows recorded as built are proved again or finished: slash guide steps (1110), scripted conversations (1107), the 200 questions (980), newest and ordinals (738, 741, 1894). From lost branch check 2026-12-26 (hub 15). Evidence: their cited tests (test_slash_steps_1110, test_chat_scripts_1107, test_ask_misses_980, test_composer_newest_1894) are not here; claude/w-chat25-1221 and 6c9516702 hold them: run those tests against today's code, bring over what fails
 - [ ] **L-chat-3672** `chat` open, M: "List" asks look past notes: documents, boards and reminders too. From lost branch check 2026-12-26 (hub 15). Evidence: row L-chat-1704 was lost with claude/w-chatB4-1220 7f1fa2f5c; intent.py:421 searches notes only. Same commit: L-chat-1700 and 1701, and 436fd931f L-chat-1443 (thanks in a persona) and 1445 (exam and date leftovers): retest each, keep what still fails
 - [ ] **L-chat-3673** `chat` open, M: A plain chat turn that uses tools has the same budget as a skill run, and Stop undoes what it half did. From lost branch check 2026-12-26 (hub 15). Evidence: row L-chat-1786 (9010f09ea) was lost; RunBudget is used only in skill_runner.py while L-chat-847 reads as built
