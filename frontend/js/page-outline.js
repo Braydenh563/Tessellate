@@ -87,6 +87,39 @@
     } },
   };
 
+  //: **A list never drawn yet takes its usual row** (L-general-6500, 6501): measured from the drawn lists at 1440 and 390
+  //: (tests-e2e/specs/skeletons.spec.js). `[wide, narrow]`: height (0: to the window's foot), the least column (none: one),
+  //: the gaps, where the first row starts (x, y), a heading over the rows, and how many where the caller's count is short.
+  const ROW_SHAPES = {
+    "goals-list": [{ h: 151, min: 480, gap: 8 }, { h: 199, gap: 8 }],
+    "library-grid": [{ h: 94, min: 272, gap: 16, y: 32, n: 12 }, { h: 62, y: 44, n: 8 }],
+    "library-docs-list": [{ h: 224, min: 272, gap: 16, x: 4, y: 4 }, { h: 77, x: 4, y: 4 }],
+    "library-boards-grid": [{ h: 287, min: 272, gap: 16 }, { h: 62, y: 12 }],
+    "contacts-list": [{ h: 62 }, { h: 62 }],
+    "bookmark-list": [{ h: 60, y: 32 }, { h: 62, y: 44 }],
+    "skills-dashboard-list": [{ head: 40, h: 126, min: 272, gap: 12, row: 13, y: 64 }, { head: 44, h: 140, gap: 12, y: 68 }],
+    "contents-outline": [{ h: 0, min: 480, gap: 12, n: 2 }, { h: 0, n: 1 }],
+    "account-facts": [{ h: 39, n: 5 }, { h: 39, n: 5 }],
+    "persona-list": [{ h: 101 }, { h: 109 }],
+    "skill-list": [{ h: 65, n: 6 }, { h: 118 }],
+  };
+  window.skeletonGuess = (list, count) => {
+    const shape = ROW_SHAPES[list.id]?.[innerWidth < 600 ? 1 : 0];
+    //: An empty list is not displayed (`:empty`), so a stand-in child gives it its width for the reading.
+    const stand = !list.firstChild && list.appendChild(document.createElement("li"));
+    const wide = list.clientWidth;
+    if (stand) stand.remove();
+    //: A list view of the Library's cards is another shape, and a list not laid out has no width to share.
+    if (!shape || !wide || (innerWidth >= 600 && /^library-(grid|docs-list|boards-grid)$/.test(list.id) && window.libraryView?.() === "list")) return null;
+    const { min, gap = 0, row = gap, x = 0, y = 0, head = 0, n = 0 } = shape;
+    const across = min ? Math.max(1, Math.floor((wide + gap) / (min + gap))) : 1;
+    const width = Math.round((wide - 2 * x - gap * (across - 1)) / across);
+    const tall = shape.h || Math.max(innerHeight / 3, Math.round(innerHeight - list.getBoundingClientRect().top - 16));
+    const boxes = head ? [[x, 0, wide - 2 * x, head]] : [];
+    for (let i = 0; i < Math.max(count, n); i++) boxes.push([x + (i % across) * (width + gap), y + Math.floor(i / across) * (tall + row), width, tall]);
+    return boxes;
+  };
+
   //: A side column, when the window has room for one, and rows beside it.
   function tabSkeletonColumns(add, wide, side, row) {
     const two = matchMedia(wide).matches;
