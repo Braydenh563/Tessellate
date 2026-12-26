@@ -166,7 +166,7 @@
       const list = document.createElement("div");
       list.className = "doc-dock-menu-list dock-menu-list";
       more.append(summary, list);
-      actions.lastElementChild.before(more);
+      actions.insertBefore(more, actions.lastElementChild); // an emptied zone takes it too
     }
     const menu = dock.querySelector(":scope > .dock-actions > .dock-more > .dock-menu-list");
     if (menu) {

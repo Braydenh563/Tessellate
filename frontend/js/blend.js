@@ -139,18 +139,24 @@ blend.shell = () => {
   main.append(own);
   const more = blend.button("dots-three", "More", () => blend.more(more));
   more.setAttribute("aria-haspopup", "menu");
-  foot.append(blend.button("gear-six", "Settings", () => $("settings-btn").click()), more);
+  foot.append(blend.button("gear-six", "Settings", () => $("settings-btn").click(), "is-settings"), more);
   document.body.append(parts, line);
   $("top-bar").append(busy, foot);
+  //: Settings is a page beside the rail, so the rail leaves it for the place pressed.
+  $("top-bar").addEventListener("click", (e) => {
+    if (document.body.classList.contains("settings-open") && e.target.closest('[role="tab"]')) $("settings-close").click();
+  });
   const side = blend.side();
   blend.shell.place = () => {
     const tab = document.body.dataset.tab;
-    title.textContent = $(`tab-btn-${tab}`)?.querySelector(".tab-label").textContent || "Settings";
+    title.textContent = document.querySelector("#tab-bar > .active .tab-label")?.textContent || "Settings";
     if (!blend.wide.matches) return;
-    const at = document.querySelector(BLEND_MAIN[tab] || "none");
+    const part = tab === "library" && document.querySelector("#library-subtabs > .active")?.id;
+    const here = BLEND_MAIN[part] ? part : tab;
+    const at = document.querySelector(BLEND_MAIN[here] || "none");
     const node = at?.closest(".menu-wrap, .split-button, .doc-dock-menu") || at;
-    if (node && node.parentElement !== main) main.append(blend.borrow(node)), (node.dataset.main = tab);
-    for (const kid of main.children) kid.classList.toggle("is-here", kid.dataset.main === tab || (kid === own && ![...main.children].some((k) => k.dataset.main === tab)));
+    if (node && node.parentElement !== main) main.append(blend.borrow(node)), (node.dataset.main = here);
+    for (const kid of main.children) kid.classList.toggle("is-here", kid.dataset.main === here || (kid === own && ![...main.children].some((k) => k.dataset.main === here)));
     document.documentElement.style.setProperty("--line-end", `${find.offsetWidth + main.offsetWidth + 32}px`);
   };
   blend.shell.fit = () => {
@@ -174,10 +180,11 @@ blend.shell = () => {
     blend.shell.place();
   };
   blend.shell.fit();
+  new MutationObserver(() => blend.shell.place()).observe($("library-subtabs"), { subtree: true, attributes: true, attributeFilter: ["class"] });
   //: A frame later, once the app's own watchers of the same width have moved what is theirs.
   for (const query of [blend.wide, blend.two]) query.addEventListener("change", () => requestAnimationFrame(blend.shell.fit));
 };
-const BLEND_MAIN = { notes: "#notes-new-note", library: "#library-new-doc", reminders: "#reminders-new", timeline: "#timeline-add", graph: "#graph-add-node", chat: "#chat-new" };
+const BLEND_MAIN = { notes: "#notes-new-note", library: "#library-new-doc", reminders: "#reminders-new", timeline: "#timeline-add", graph: "#graph-add-node", chat: "#chat-new", ...{ "library-subtab-docs": "#library-docs-new", "library-subtab-boards": "#wb-boards-new", "library-subtab-images": "#library-images-upload", "library-subtab-skills": "#skills-add-new" } };
 //: Library's two rows of choices are one column: what kind of thing, with how many. A kind that only filters All is a press
 //: on All and the filter, so every row in it does the same thing.
 blend.side = () => {
@@ -390,22 +397,23 @@ blend.floor = (host, { notes, due, byId }) => {
   const W = host.clientWidth;
   const H = host.clientHeight;
   if (!W || !H) return;
+  //: What the words under the tiles take: no tile and no name stands behind them.
+  const room = H - (W < 500 ? 112 : 88);
   const shown = notes.slice(-600);
   const groups = new Map();
   for (const n of shown) groups.set(n.subject, [...(groups.get(n.subject) || []), n]);
   const subjects = [...groups.keys()].sort((a, b) => groups.get(b).length - groups.get(a).length);
-  const r = Math.max(9, Math.min(34, Math.sqrt((W * H * 0.62) / (Math.max(shown.length, 24) * 2.6))));
+  const r = Math.max(9, Math.min(34, Math.sqrt((W * room * 0.7) / (Math.max(shown.length, 24) * 2.6))));
   const step = r * Math.sqrt(3);
   const cells = [];
   for (let row = -1; row * r * 1.5 < H + r; row++) for (let col = -1; col * step < W + step; col++) cells.push({ x: col * step + (row & 1 ? step / 2 : 0), y: row * r * 1.5 });
   //: Seeds on a sunflower spiral, the largest in the middle; each patch then takes its nearest free cell in its turn.
-  const room = Math.min(W, H) * 0.44;
   const seeds = subjects.map((name, i) => {
     const far = subjects.length > 1 ? Math.sqrt((i + 0.35) / subjects.length) : 0;
     const turn = i * 2.39996 - 0.9;
-    return { name, x: W / 2 + Math.cos(turn) * far * W * 0.38, y: H * 0.45 + Math.sin(turn) * far * Math.max(room, H * 0.36), left: [...groups.get(name)] };
+    return { name, x: W / 2 + Math.cos(turn) * far * W * 0.38, y: room * 0.5 + Math.sin(turn) * far * room * 0.42, left: [...groups.get(name)] };
   });
-  const free = new Set(cells.filter((c) => c.y > r * 0.6 && c.y < H - 92 && c.x > step * 0.6 && c.x < W - step * 0.6));
+  const free = new Set(cells.filter((c) => c.y > r * 0.6 && c.y < room - r * 0.8 && c.x > step * 0.6 && c.x < W - step * 0.6));
   const tiles = [];
   //: The patch furthest behind its share takes the next cell, so all of them close together and none is walled in; a cell
   //: that touches its own patch is worth a longer reach than one that does not.
@@ -440,7 +448,7 @@ blend.floor = (host, { notes, due, byId }) => {
   }
   for (const d of due) {
     const t = at.get(d.note);
-    if (t && !t.due) t.due = d, blend.svg("circle", { cx: t.x, cy: t.y, r: Math.max(2.5, r * 0.16), class: "blend-due-dot" }, svg);
+    if (t && !t.due) t.due = d, blend.svg("circle", { cx: t.x, cy: t.y + r * 0.52, r: Math.max(2.5, r * 0.15), class: "blend-due-dot" }, svg);
   }
   const joins = blend.svg("path", { class: "blend-joins" }, svg);
   for (const s of seeds) {
@@ -494,7 +502,7 @@ blend.floor = (host, { notes, due, byId }) => {
     if (ahead.length) pick(ahead.reduce((a, b) => (b.along + b.off * 2 < a.along + a.off * 2 ? b : a)).t);
   });
   rest();
-  host.replaceChildren(svg, says);
+  host.replaceChildren(...host.querySelectorAll(":scope > .dash-body"), svg, says);
   blend.floor.fresh = null;
 };
 //: Two pictures of the same notes in one place: the floor, and the constellation, which is the app's own widget stood there.
@@ -510,11 +518,22 @@ blend.floor.views = () => {
     b.addEventListener("click", () => {
       document.documentElement.dataset.floor = value;
       for (const x of group.children) x.classList.toggle("active", x === b), x.setAttribute("aria-pressed", String(x === b));
-      window.dispatchEvent(new Event("resize"));
+      blend.floor.sky();
     });
     group.append(b);
   }
   return group;
+};
+//: The constellation is drawn by its own widget; its body stands in the floor while Sky is chosen, and a redraw of the
+//: widgets makes a new one, which takes the old one's place.
+blend.floor.sky = () => {
+  const floor = $("blend-floor");
+  const fresh = document.querySelector('#dash-grid > [data-widget="art"] > .dash-body');
+  if (!floor || dashEditMode || document.documentElement.dataset.floor !== "sky" || !fresh) return;
+  floor.querySelector(".dash-body")?.remove();
+  fresh.querySelector(".art-holder")?.setAttribute("data-fills", "1");
+  floor.prepend(fresh);
+  window.dispatchEvent(new Event("resize"));
 };
 blend.dashboard = async () => {
   const page = $("tab-dashboard");
@@ -528,6 +547,7 @@ blend.dashboard = async () => {
     page.querySelector(".dash-head").after(open, blend.box());
     //: Wide, it stands beside the page and does not scroll with it; on a phone it is the next thing down.
     blend.two.matches ? document.body.append(floor) : page.querySelector(".blend-box").after(floor);
+    new MutationObserver(() => blend.floor.sky()).observe($("dash-grid"), { childList: true });
     new ResizeObserver(() => blend.dashboard.data && blend.floor(floor, blend.dashboard.data)).observe(floor);
   }
   const data = await blend.read();
@@ -586,21 +606,93 @@ blend.note = async (id, { focus = false } = {}) => {
   const [data, back] = await Promise.all([blend.read(), apiJson(`/entries/${id}/backlinks`, { silent: true }).catch(() => null)]);
   if (blend.note.id !== id) return;
   beside.replaceChildren(...blend.beside(entry, data, back));
+  blend.level(article, beside, title);
+};
+//: **A past note stands level with the line it bears on.** By rule: the words of its title and of the reason it is linked,
+//: less the ones this note's own title already says, looked for in the page. The words found are underlined where they
+//: stand (a highlight, so the note's own markup is not touched), and pointing at either lights both.
+blend.words = (text) => (String(text || "").toLowerCase().match(/[\p{L}\p{N}]{4,}/gu) || []).map((w) => w.slice(0, 6)).filter((w) => !blend.words.dull.has(w));
+blend.words.dull = new Set("with from that this then than them they what when where which week weeks notes note about into over have before after next first last three four five days month other every".split(" ").map((w) => w.slice(0, 6)));
+blend.level = (article, beside, title) => {
+  const content = article.querySelector(".entry-content");
+  const rows = [...beside.querySelectorAll(".blend-gloss")];
+  if (!content || !rows.length || !window.CSS?.highlights) return;
+  const own = new Set(blend.words(title));
+  const lines = [];
+  const walk = document.createTreeWalker(content, NodeFilter.SHOW_TEXT);
+  for (let t; (t = walk.nextNode()); ) lines.push([...t.data.matchAll(/[\p{L}\p{N}]{4,}/gu)].map((m) => ({ t, word: m[0].toLowerCase().slice(0, 6), from: m.index, to: m.index + m[0].length })));
+  const found = [];
+  for (const row of rows) {
+    const name = blend.words(row.querySelector("b").textContent).filter((w) => !own.has(w));
+    let best = null;
+    //: The most of its words that stand together: neighbours are one phrase, one word alone stands alone.
+    lines.forEach((line, i) => line.forEach((first) => {
+      if (!name.includes(first.word)) return;
+      const hits = line.filter((h) => h.from >= first.from && h.to - first.from < 40 && name.includes(h.word));
+      const score = new Set(hits.map((h) => h.word)).size;
+      if (score > (best?.score || 0)) best = { score, first, last: hits.at(-1), at: i * 1e5 + first.from };
+    }));
+    if (!best) continue;
+    const range = new Range();
+    range.setStart(best.first.t, best.first.from);
+    range.setEnd(best.last.t, best.last.to);
+    found.push({ row, range, at: best.at });
+  }
+  found.sort((a, b) => a.at - b.at);
+  const lit = (one) => {
+    CSS.highlights.set("blend-lit", new Highlight(...(one ? [one.range] : [])));
+    for (const f of found) f.row.classList.toggle("is-lit", f === one);
+  };
+  CSS.highlights.set("blend-said", new Highlight(...found.map((f) => f.range)));
+  lit(null);
+  const head = rows[0].previousElementSibling;
+  let after = head;
+  for (const f of found) after.after(f.row), (after = f.row), f.row.classList.add("is-level");
+  const rest = rows.filter((r) => !r.classList.contains("is-level"));
+  //: What bears on a line is never behind "more"; what is only linked is, past the fifth of all of them.
+  for (const f of found) f.row.classList.remove("is-more");
+  rest.forEach((r, i) => r.classList.toggle("is-more", rows.length > 6 && found.length + i >= Math.max(5, found.length + 1)));
+  const behind = rest.filter((r) => r.classList.contains("is-more")).length;
+  const more = beside.querySelector(".blend-more");
+  if (more) behind ? (more.textContent = `${behind} more`) : more.remove();
+  if (found.length && rest.length) rest[0].before(blend.el("h3", "", "Also linked"));
+  for (const f of found) for (const [type, on] of [["pointerenter", f], ["focus", f], ["pointerleave", null], ["blur", null]]) f.row.addEventListener(type, () => lit(on));
+  content.addEventListener("pointermove", (e) => lit(found.find((f) => [...f.range.getClientRects()].some((r) => e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom)) || null));
+  content.addEventListener("pointerleave", () => lit(null));
+  const stand = () => {
+    const level = beside.getBoundingClientRect().left >= article.getBoundingClientRect().right;
+    const want = found.map((f) => (level ? f.range.getBoundingClientRect().top : 0));
+    for (const f of found) f.row.style.marginTop = "";
+    let pushed = 0;
+    const tops = found.map((f) => f.row.getBoundingClientRect().top);
+    found.forEach((f, i) => {
+      const push = Math.max(0, Math.round(want[i] - tops[i] - pushed));
+      if (push) f.row.style.marginTop = `${push}px`;
+      pushed += push;
+    });
+  };
+  blend.level.seen?.disconnect();
+  (blend.level.seen = new ResizeObserver(() => requestAnimationFrame(stand))).observe(article);
 };
 //: The first lines of a note as they were written, its title line and its marks taken out.
-blend.excerpt = (note, most = 96) => {
+blend.excerpt = (note, most = 96, near = null) => {
   const lines = String(note?.text || "").split("\n").map((l) => l.replace(/^\s*([#>\-*]+|\d+[.)])\s+(\[[ xX]\]\s*)?/, "").replace(/\[\[|\]\]|[*_`]/g, "").trim()).filter(Boolean);
   if (lines[0] === note?.name) lines.shift();
-  const words = lines.join(" ");
+  //: The sentence that shares most with the note being read, where one does; else how it begins.
+  const said = near && lines.flatMap((l) => l.split(/(?<=[.!?])\s+/));
+  const score = (l) => new Set(blend.words(l).filter((w) => near.has(w))).size;
+  const best = said?.length > 1 ? said.reduce((a, b, i) => (score(b) > score(said[a]) ? i : a), 0) : 0;
+  const words = (best ? said.slice(best) : lines).join(" ");
   return words.length > most ? `${words.slice(0, most).replace(/\s+\S*$/, "")}…` : words;
 };
 blend.beside = (entry, data, back) => {
   const out = [];
+  const near = new Set(blend.words(data.byId.get(entry.id)?.text || entry.content));
   const gloss = (note, reason) => {
     const a = blend.el("a", "blend-gloss");
     a.href = `#/notes/${note.id}`;
     a.style.setProperty("--subject", categoryDotColour(note.subject || ""));
-    a.append(blend.el("b", "", note.name), blend.el("q", "", blend.excerpt(note)));
+    a.append(blend.el("b", "", note.name), blend.el("q", "", blend.excerpt(note, 96, near)));
     if (reason) a.append(blend.el("span", "", reason));
     a.addEventListener("click", (e) => (e.preventDefault(), blend.open({ id: note.id })));
     return a;
@@ -620,11 +712,12 @@ blend.beside = (entry, data, back) => {
   if (links.length) {
     out.push(blend.el("h3", "", "What you already know"));
     const rows = links.map((l) => gloss(known(l), l.reason));
-    out.push(...rows.slice(0, 5));
-    if (rows.length > 5) {
+    out.push(...rows);
+    if (rows.length > 6) {
+      rows.slice(5).forEach((r) => r.classList.add("is-more"));
       const more = blend.el("button", "blend-more", `${rows.length - 5} more`);
       more.type = "button";
-      more.addEventListener("click", () => more.replaceWith(...rows.slice(5)));
+      more.addEventListener("click", () => (more.remove(), rows.forEach((r) => r.classList.remove("is-more"))));
       out.push(more);
     }
   }
@@ -736,6 +829,38 @@ blend.cited = (e) => {
   for (const b of msg.querySelectorAll(".blend-source")) b.classList.toggle("is-cited", on && b.dataset.number === number);
   for (const c of msg.querySelectorAll(".answer-citation-link")) c.classList.toggle("is-cited", on && c.textContent.trim() === number);
 };
+//: **A new chat opens with a question for each subject**, asked of the note you last wrote there: it shows what can be
+//: asked and what the notebook holds, with nothing to read first. With no notes yet, the app's own starters stand.
+blend.starts = async (empty) => {
+  if (!empty || empty.querySelector(".blend-starts")) return;
+  const title = empty.querySelector(".empty-title");
+  const { notes, due } = await blend.read();
+  if (!notes.length || !empty.isConnected || empty.querySelector(".blend-starts")) return;
+  const groups = new Map();
+  for (const n of notes) groups.set(n.subject, [...(groups.get(n.subject) || []), n]);
+  const box = blend.el("div", "blend-starts");
+  box.setAttribute("role", "group");
+  box.setAttribute("aria-label", "Try asking");
+  //: The heading and a row read as one sentence: "Ask Atlas about" "Launch risks". The whole question is what is sent.
+  const row = (subject, about, question, colour) => {
+    const b = blend.el("button", "", blend.el("b", "", subject), blend.el("span", "", about));
+    b.type = "button";
+    b.title = question;
+    if (colour) b.style.setProperty("--subject", colour), b.classList.add("has-subject");
+    b.addEventListener("click", () => sendChatMessage(question));
+    box.append(b);
+  };
+  if (due.length) row("This week", "what is due", "What's due this week?");
+  for (const [subject, own] of [...groups].filter(([name]) => name).sort((a, b) => b[1].length - a[1].length).slice(0, 7)) {
+    //: The newest with something still to tick is worth asking after; else the newest.
+    const last = own.at(-1);
+    const open = own.slice(-6).reverse().find((n) => /\[ \]/.test(n.text || ""));
+    row(subject, open ? `what is left on ${open.name}` : last.name, open ? `What is left on ${open.name}?` : `What do I know about ${last.name}?`, categoryDotColour(subject));
+  }
+  title.textContent = title.textContent.replace(/^(Explore your notebook|Chat) with (.+)$/, "Ask $2 about");
+  title.after(box);
+  empty.classList.add("has-starts");
+};
 blend.chat = () => {
   const list = $("chat-messages");
   if (!list || blend.chat.on) return;
@@ -743,6 +868,7 @@ blend.chat = () => {
   let soon = 0;
   const all = () => {
     soon = 0;
+    blend.starts(list.querySelector(".chat-empty:not(.chat-empty-private)"));
     for (const msg of list.querySelectorAll(".msg.assistant")) blend.answer(msg);
   };
   new MutationObserver(() => (soon ||= setTimeout(all, 150))).observe(list, { childList: true, subtree: true });
@@ -806,7 +932,9 @@ new MutationObserver(async (changes) => {
   const beside = blend.el("li", "blend-beside");
   list.append(beside);
   const [entry, data] = await Promise.all([fullEntry(id), blend.read()]).catch(() => []);
-  if (entry) beside.replaceChildren(...blend.beside(entry, data, null));
+  if (!entry) return;
+  beside.replaceChildren(...blend.beside(entry, data, null));
+  blend.level(list, beside, blend.name(entry));
 }).observe(document.body, { childList: true });
 document.addEventListener("click", (e) => (blend.note.tapped = e.target.closest?.("#entry-list li[data-id]")?.dataset.id || blend.note.tapped), true);
 document.addEventListener("notebook-written", () => {

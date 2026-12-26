@@ -7,10 +7,14 @@ const [design, theme, width, ...screens] = process.argv.slice(2);
 const phone = Number(width) < 600;
 process.env.THEME = theme;
 const wait = (p, ms) => p.waitForTimeout(ms);
-const tab = (n) => async (p) => { await p.evaluate((t) => switchTab(t), n); await wait(p, 1200); };
+const tab = (n) => async (p) => { await p.evaluate((t) => { if (document.body.classList.contains("settings-open")) document.querySelector("#settings-close").click(); switchTab(t); }, n); await wait(p, 1200); };
 const STEPS = {
   dash: tab('dashboard'), notes: tab('notes'), chat: tab('chat'), time: tab('timeline'), lib: tab('library'),
-  graph: async (p) => { await tab('graph')(p); await wait(p, 2500); }, rem: tab('reminders'), set: tab('settings'),
+  graph: async (p) => { await tab('graph')(p); await wait(p, 2500); }, rem: tab('reminders'), set: async (p) => { await p.evaluate(() => document.querySelector('#settings-btn').click()); await wait(p, 2000); },
+  look: async (p) => { await STEPS.set(p); await p.evaluate(() => document.querySelector('#settings-nav-appearance').click()); await wait(p, 1500); },
+docs: async (p) => { await tab('library')(p); await p.evaluate(() => document.querySelector('#library-subtab-docs').click()); await wait(p, 1200); },
+  doc: async (p) => { await STEPS.docs(p); await p.evaluate(() => [...document.querySelectorAll('.doc-list-title')].find((b) => /^Harbor/.test(b.textContent.trim())).click()); await wait(p, 2500); },
+  skills: async (p) => { await tab('library')(p); await p.evaluate(() => document.querySelector('#library-subtab-skills').click()); await wait(p, 1200); },
   sky: async (p) => { await tab('dashboard')(p); await p.evaluate(() => document.querySelector('.blend-views button:last-child')?.click()); await wait(p, 900); },
   note: async (p) => { await tab('notes')(p); await p.evaluate(() => { const r = [...document.querySelectorAll('#tab-notes .entry, #tab-notes [data-entry-id], #tab-notes [data-id]')].find((e) => /Harbor launch plan/.test(e.textContent)); r?.querySelector(".entry-title")?.click(); }); await wait(p, 1200); },
   answer: async (p) => { await tab('chat')(p); await p.evaluate(() => [...document.querySelectorAll('#conversation-list .conv-title')].find((e) => /Harbor launch/.test(e.textContent))?.click()); await wait(p, 1500); },
