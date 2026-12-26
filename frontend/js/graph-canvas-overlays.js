@@ -449,6 +449,7 @@
     }
     return (width * size) / GC_LABEL_REF_PX;
   }
+  gcLabelWidth.forget = () => gcLabelWidths.clear(); // the texts are the notes' titles (space-swap.js)
 
   //: **A name is cut at a word, and the pointed-at one is whole** (INBOX 443
   //: (1), "labels truncated with ..."): every label was the first 21 characters

@@ -13,7 +13,6 @@ decisions 47 and 53). A request that needs a model still says so.
 
 from __future__ import annotations
 
-import json
 import math
 import re
 from collections import Counter
@@ -22,6 +21,7 @@ from datetime import datetime
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
+from tessellate.core.jsontext import json_list
 from tessellate.core import first_line
 from tessellate.ai import act_steps, commands, day_digest, filing_noise, lexical_filing, realise, tagging, utilities
 from tessellate.ai import recognise_questions
@@ -249,11 +249,7 @@ def _listed():
 
 
 def _tags_of(entry: Entry) -> list[str]:
-    try:
-        tags = json.loads(entry.tags or "[]")
-    except (TypeError, ValueError):
-        return []
-    return [str(tag) for tag in tags if tag] if isinstance(tags, list) else []
+    return [str(tag) for tag in json_list(entry.tags) if tag]
 
 
 def _tag_untagged(session: Session, **_: object) -> tuple[str, dict | None]:
@@ -415,7 +411,7 @@ def _own_journal(session: Session, slots: dict, words: str) -> tuple[str, dict |
     name = note_title(entry.content, size=48)
     if not words or words.lower() in _POINTERS:
         return f"Say what to add to your {name} note, like: add buy milk to my {own}.", None
-    from tessellate.api.edit_conflicts import content_hash  # lazy: `ai` sits below `api`
+    from tessellate.core.content_hash import content_hash
 
     label = f"Add “{commands._clip(words, 80)}” to the end of “{name}”"
     steps = [{"name": "edit_note", "arguments": {"note_id": entry.id, "content": act_steps.appended(entry.content or "", words), "base_hash": content_hash(entry.content)}}]
@@ -449,7 +445,7 @@ def _today_card(session: Session, now: datetime, words: str, carried: list[Entry
         label = f"Start today's note with {'the note ' if carried else ''}“{said}”"
         items = []
     else:
-        from tessellate.api.edit_conflicts import content_hash  # lazy: `ai` sits below `api`
+        from tessellate.core.content_hash import content_hash
 
         #: A bullet in the note's own shape (a carried note as its own block), locked to the text read here.
         text = f"{(entry.content or '').rstrip()}\n\n{words}" if carried else act_steps.appended(entry.content or "", words)

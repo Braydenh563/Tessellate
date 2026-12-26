@@ -27,7 +27,7 @@ from pydantic import BaseModel, Field
 from sqlalchemy.orm import Session
 
 from tessellate.api import routes_documents, routes_entries
-from tessellate.api.schemas import EntryUpdate
+from tessellate.entry.schemas import EntryUpdate
 from tessellate.core.database import Entry, like_escape
 from tessellate.core.deps import get_session
 from tessellate.repo import documents as documents_repo, relations as relations_repo

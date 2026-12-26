@@ -22,7 +22,8 @@ import re
 from dataclasses import dataclass, field, replace
 from datetime import date, datetime
 
-from tessellate.ai import common_words, promises_deeds, promises_doubt, recognise, tag_stem
+from tessellate.ai import common_words, promises_deeds, promises_doubt, promises_guess, recognise, tag_stem
+from tessellate.core import text_memo
 from tessellate.core.calendar_words import WEEKDAYS_LOWER
 from tessellate.core.note_marks import FENCE
 from tessellate.core.sentence_end import NOT_ABBREVIATED
@@ -120,8 +121,15 @@ _GAVE = (
 )
 
 
-def _rx(pattern: str) -> re.Pattern[str]:
-    return re.compile(pattern)
+#: The words a pattern cannot fit without, by pattern. Looking for a person anywhere in a sentence costs ten times
+#: what looking for the words after them does, and few sentences hold those.
+_CUES: dict[re.Pattern[str], str] = {}
+
+
+def _rx(pattern: str, *, cue: str = "") -> re.Pattern[str]:
+    made = re.compile(pattern)
+    _CUES[made] = cue
+    return made
 
 
 #: The sentences that make a promise: (side, pattern, how the thing reads). The first that fits is the reading, so
@@ -136,20 +144,20 @@ _MAKES: tuple[tuple[str, re.Pattern[str], str], ...] = (
     (MINE, _rx(rf"^(?:I(?:'ve|’ve| have)? )?[Bb]orrowed (?P<rest>.+?) (?:from|off) {_OBJECT}\b"), "give back"),
     (MINE, _rx(rf"^(?:I(?:'ve|’ve| have)? )?[Ss]till (?:got|have) (?P<who>{_WHO})['’]s? (?P<rest>[^,.;]+)"), "give back"),
     (MINE, _rx(rf"^(?:I(?:'ve|’ve)? )?{_HAVE} (?P<who>{_WHO})['’]s? (?P<rest>[^,.;]+?)(?:,|;| and| but)+ (?:I )?{_MUST} (?:return|give|take|bring|get)\b"), "give back"),
-    (MINE, _rx(rf"\b{_SUBJECT} (?:needs|need|wants|want|would like) (?:his|her|their|the|my|that) (?P<rest>[^,.;]+?) back\b(?P<tail>.*)"), "give back"),
-    (MINE, _rx(rf"\b{_SUBJECT} (?:(?:has|have) )?(?:asked|needs|need|wants|want) me to {_DO}(?P<rest>.*)"), ""),
-    (MINE, _rx(rf"\b{_SUBJECT} (?:(?:has|have) )?asked me for (?P<rest>.+)"), "send"),
-    (MINE, _rx(rf"\b{_SUBJECT}(?: is| are|'s|’s) (?:still )?waiting (?:for|on) (?P<rest>my .+|.+? from me\b)"), "send"),
+    (MINE, _rx(rf"\b{_SUBJECT} (?:needs|need|wants|want|would like) (?:his|her|their|the|my|that) (?P<rest>[^,.;]+?) back\b(?P<tail>.*)", cue=" back"), "give back"),
+    (MINE, _rx(rf"\b{_SUBJECT} (?:(?:has|have) )?(?:asked|needs|need|wants|want) me to {_DO}(?P<rest>.*)", cue=" me to "), ""),
+    (MINE, _rx(rf"\b{_SUBJECT} (?:(?:has|have) )?asked me for (?P<rest>.+)", cue="asked me for "), "send"),
+    (MINE, _rx(rf"\b{_SUBJECT}(?: is| are|'s|’s) (?:still )?waiting (?:for|on) (?P<rest>my .+|.+? from me\b)", cue="waiting "), "send"),
     (MINE, _rx(rf"^(?:I )?(?:still )?(?:[Hh]ave|[Ss]till have|[Hh]ad)(?:n't|n’t| not) (?:yet |even )?(?P<verb>{_GAVE})\b(?P<rest>.*)"), "mine-not-yet"),
     (THEIRS, _rx(rf"^(?:I )?(?:{_I_WILL} )?[Cc]hase (?:up )?(?P<rest>(?!up\b|with\b|{_WHO}).+?) (?:from|with) {_OBJECT}\b"), "send"),
     (MINE, _rx(rf"^(?:\w+ )?{_I_WILL} {_SOON}{_ASKS}\b(?P<rest>[^.;]*?),? and (?:then )?{_AND_TELLS} {_OBJECT}(?=$|[\s.,;])"), "and-tell"),
     (MINE, _rx(rf"^(?:\w+ )?{_I_WILL} {_SOON}{_DO}(?P<rest>.*)"), "find-who"),
     (MINE, _rx(rf"^(?:\w+ )?{_I_SAID} {_SOON}(?P<verb>[a-z]+)\b(?P<rest>.*)"), "whose"),
-    (THEIRS, _rx(rf"\b{_SUBJECT} (?:(?:has|have) )?promised (?:me|us) (?P<rest>.+)"), "send"),
-    (THEIRS, _rx(rf"\b{_SUBJECT} (?:still )?(?:owes|owe) (?:me|us) (?P<rest>.+)"), "owe"),
+    (THEIRS, _rx(rf"\b{_SUBJECT} (?:(?:has|have) )?promised (?:me|us) (?P<rest>.+)", cue="promised "), "send"),
+    (THEIRS, _rx(rf"\b{_SUBJECT} (?:still )?(?:owes|owe) (?:me|us) (?P<rest>.+)", cue="owe"), "owe"),
     (THEIRS, _rx(rf"^(?:I(?:'ve|’ve| have)? )?[Ll]ent (?P<rest>.+?) to {_OBJECT}\b"), "give back"),
     (THEIRS, _rx(rf"^(?:I(?:'ve|’ve| have)? )?[Ll]ent {_OBJECT} (?P<rest>.+)"), "give back"),
-    (THEIRS, _rx(rf"\b{_SUBJECT} (?:(?:has|have) )?borrowed (?:my|our) (?P<rest>.+)"), "give back"),
+    (THEIRS, _rx(rf"\b{_SUBJECT} (?:(?:has|have) )?borrowed (?:my|our) (?P<rest>.+)", cue="borrowed "), "give back"),
     (THEIRS, _rx(rf"\b[Ww]aiting (?:on|for) {_OBJECT} to (?P<verb>[a-z]+(?: back| up| off| out)?)\b(?P<rest>.*)"), ""),
     (THEIRS, _rx(rf"\b[Ww]aiting (?:on|for) (?P<who>{_WHO})['’]s (?P<rest>.+)"), "send"),
     (THEIRS, _rx(rf"\b[Ww]aiting (?:on|for) {_OBJECT}(?: (?:for|about|with|on) (?P<rest>.+))?(?=$|[.,;])"), "waiting"),
@@ -172,6 +180,7 @@ _MAKES: tuple[tuple[str, re.Pattern[str], str], ...] = (
     (THEIRS, _rx(rf"\b{_SUBJECT}(?: is| are|'s|’s|'re|’re| will be|'ll be|’ll be) (?:just |also |now )?(?P<verb>{'|'.join(_ON_ITS_WAY)})\b(?! (?:was|were|is|are)\b)(?P<rest>.*)"), "will"),
     (THEIRS, _rx(rf"^(?P<who>{_WHO}) to {_DO}(?P<rest>.*)"), ""),
 )
+_MAKES_BY_CUE = tuple((_CUES[pattern], side, pattern, how) for side, pattern, how in _MAKES)
 #: On a list line any verb is an action: "Tom to rethink the footer".
 _LISTED = _rx(rf"^(?P<who>{_WHO})(?: to|:) (?P<verb>[a-z]+)\b(?P<rest>.*)")
 #: A list line that opens on the verb is mine: "Email Tom about the invoice".
@@ -287,7 +296,7 @@ _NEVER_SMALL = frozenset("will may can".split())
 class Line:
     """One thing a sentence says about a promise: that it was made, or that it was kept."""
 
-    kind: str  # "makes" | "keeps" | "chases" (somebody asked again: it raises a promise, and never starts one)
+    kind: str  # "makes" | "keeps" | "chases" (somebody asked again: it raises a promise, and never starts one) | "guesses"
     side: str
     who: str  # as written, "" when the sentence names nobody
     what: str  # "Send two case studies"
@@ -307,10 +316,16 @@ class Line:
         return (self.who, *self.others) if self.who else ()
 
 
+_WHOSE_ONE = re.compile(r"^(?:the|my|our) ")
+#: Somebody known by what they are to the person writing, in `who_key` form: "landlord", "gene's sister".
+_A_ROLE = re.compile(rf"(?:{_ROLES})|\S+'s (?:{_KIN})")
+
+
+@text_memo.lru(8192)
 def who_key(name: str) -> str:
     """The words two spellings of one person share: "the landlord" and "My landlord" are one."""
     low = name.casefold().replace("’", "'").strip()
-    return re.sub(r"^(?:the|my|our) ", "", low).replace("mom", "mum")
+    return _WHOSE_ONE.sub("", low).replace("mom", "mum")
 
 
 def words_of(text: str, *, besides: str = "") -> frozenset[str]:
@@ -338,7 +353,7 @@ def is_person(name: str, known: frozenset[str], *, opens: bool) -> bool:
     """Whether a capitalised word is somebody. A name the notebook knows always is; a word that opens a sentence is
     capitalised whoever it is, so there it must not be an ordinary word."""
     key = who_key(name)
-    if key in known or re.fullmatch(_ROLES, key) or re.fullmatch(rf"\S+'s (?:{_KIN})", key):
+    if key in known or _A_ROLE.fullmatch(key):
         return True
     first = key.split()[0]
     if first in _NOT_PEOPLE and not (first in common_words.NAME_TOO and " " in key):
@@ -359,6 +374,7 @@ def names_somebody(text: str, known: frozenset[str]) -> bool:
     return any(not _ordinary(word) for word in words if word not in _EMPTY and word not in _NOT_PEOPLE and word not in common_words.NAME_TOO)
 
 
+@text_memo.lru(8192)
 def _ordinary(word: str) -> bool:
     """Whether a word is a plain one, in any of its endings: "Decided to buy", "Subscriptions to cancel"."""
     ends = ("", "s", "es", "d", "ed", "ing", "ly")
@@ -408,6 +424,9 @@ class _Reader:
             if line is not None:
                 found = [line, *(self._and_did(line) if line.kind == "keeps" else ())]
                 self.found.extend(replace(one, quote=said) if one.quote == sentence else one for one in found)
+            #: What says something about a promise is read as that, never as a guess too: one mark would answer both.
+            if line is None and (due := promises_guess.read(said, self.written)):
+                self.found.append(Line("guesses", "", "", "", said, frozenset(), due, None, at))
         held = _HOLDS.match(sentence)
         self._held = (held, said) if held else None
         self._meet(sentence)
@@ -448,7 +467,9 @@ class _Reader:
         until = promises_doubt.made_until(sentence)
         if not until or self._reported(sentence):
             return None
-        for side, pattern, how in _MAKES:
+        for cue, side, pattern, how in _MAKES_BY_CUE:
+            if cue not in sentence:
+                continue
             for m in pattern.finditer(sentence):
                 line = self._makes(sentence, side, m, how, box, at) if _said_at(m) < until else None
                 if line is not None:
@@ -475,7 +496,7 @@ class _Reader:
         if _denied(sentence, m, how, verb) or self._own_business(side, how, verb, rest):
             return None
         who = self._whom(sentence, m, how, verb, rest)
-        if who is None or _YOU.match(rest):
+        if _nothing_owed(side, verb, rest, who):
             return None
         #: The commas of "Gene, Rowan and Sam" are no end of a clause: the list is said with "and" from here.
         if "," in who:
@@ -593,6 +614,18 @@ class _Reader:
         return self._who(said, opens=m.start("who") == 0, before=sentence[: m.start("who")]) if said else ""
 
 
+def _nothing_owed(side: str, verb: str, rest: str, who: str | None) -> bool:
+    """Nobody is named, it is aimed at the writer ("send you"), or it is only an errand: "call the plumber" is a job
+    to do, not a word given to anybody (L-chat-3662), where "call the plumber back" is owed."""
+    if who is None or _YOU.match(rest):
+        return True
+    return side == MINE and verb in _RINGING and not re.search(r"\bback\b", rest) and all(_THE_ROLE.fullmatch(one) for one in names_in(who))
+
+
+_RINGING = frozenset({"call", "ring", "phone"})
+_THE_ROLE = re.compile(rf"[Tt]he (?:{_ROLES})")
+
+
 #: The sentences that say it happened: (side, pattern, the deed when the sentence has no verb of its own).
 _KEEPS = ((MINE, _I_GAVE, ""), (THEIRS, _HEARD, "reply"), (THEIRS, _GOT, "arrive"), (THEIRS, _THEY_GAVE, ""), ("", _CAME, ""), (MINE, _I_DID, ""))
 
@@ -602,6 +635,7 @@ def _said_names(who: str) -> str:
     return " ".join(who_key(one) for one in names_in(who))
 
 
+@text_memo.lru(8)
 def _small_names(known: frozenset[str]) -> re.Pattern[str] | None:
     """The known names to read as names when written small: "buy gene a present". One that is also a word ("mark",
     "rose") only where a person goes."""
@@ -724,6 +758,6 @@ _WORTH = re.compile(
 def read_note(content: str, written: datetime, known: frozenset[str] = frozenset()) -> list[Line]:
     """Every promise made or kept in one note, in the order it is written. `written` is the note's own clock, which
     "by Friday" is read on; `known` is the people this notebook has met (`who_key` form)."""
-    if not content or not _WORTH.search(content):
+    if not content or not (_WORTH.search(content) or promises_guess.WORTH.search(content)):
         return []
     return _Reader(content, written, known).read()

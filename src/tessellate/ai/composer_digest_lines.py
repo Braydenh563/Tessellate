@@ -650,7 +650,7 @@ def _sentence_ends(held: list[Fact]) -> frozenset[str]:
     wrote it ("I didnt lock in 😔" ends on "in")."""
     ends = set()
     for f in held:
-        words = [w for w in (re.sub(r"[^\w']+$", "", t) for t in f.sentence.text.split()) if w]
+        words = [w for w in (re.sub(r"(?<![^\w'])[^\w']+$", "", t) for t in f.sentence.text.split()) if w]
         if words:
             ends.add(words[-1].lower())
     return frozenset(ends)
@@ -938,7 +938,7 @@ def _join(bodies: list[str], sentences: bool = False) -> str:
 
 _SUBJECT_START = lazy_compile(r"^(?:i|you|we|he|she|they|it|that|this|these|those|there|what|how|why|who|when|where)(?:'\w+|’\w+)?\b", re.I)
 #: The quote marks a quoted sentence closes on, read past to see how it ends.
-_CLOSING_QUOTE = lazy_compile("[\"'”’]+$")
+_CLOSING_QUOTE = lazy_compile("(?<![\"'”’])[\"'”’]+$")
 
 
 def _a_sentence(body: str) -> bool:

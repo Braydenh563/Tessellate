@@ -45,6 +45,14 @@ def help_stems() -> dict[str, bool]:
     return {word: word in named or prose[word] > 1 for word in {*prose, *named}}
 
 
+def names_part_of_help(word: str) -> bool:
+    return any(stem in help_stems() for stem in guide_lead._stems(word))
+
+
+def asks_the_weather(question: str) -> bool:
+    return bool(_WEATHER_ASKED.match(question)) and not re.search(r"\b(?:my|notes?|i|we)\b", question, re.I)
+
+
 def world_how_to(question: str) -> bool:
     """A how-to that names nothing of the app's: every word but the asking ones is foreign to the help, or the one it
     shares is borrowed ("how do I tie a tie?"). Two borrowed words together, or one asked alone, may still be the app's."""
@@ -79,6 +87,8 @@ _SUM = re.compile(
 )
 _SIGN = {"+": "+", "-": "-", "*": "×", "x": "×", "X": "×", "×": "×", "/": "÷", "÷": "÷"}
 _WEATHER = re.compile(r"\b(?:weather|forecast|temperature|raining|rain|snow|news|headlines?)\b", re.I)
+#: The weather outside, not a word of a note's ("what did I write about the rain").
+_WEATHER_ASKED = re.compile(r"^\W*(?:what(?:'s| is| will)|how(?:'s| is)|will|is|show)\b.*\b(?:weather|forecast|rain|raining|snow|snowing)\b", re.I)
 OUTSIDE_REPLY = "That is outside the app: I only know Tessellate's own help{why}. Ask me how something here works, or browse Settings, Help."
 
 

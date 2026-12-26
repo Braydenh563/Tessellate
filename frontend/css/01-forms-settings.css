@@ -590,8 +590,8 @@ button.ghost:is(:focus-visible, :has(:focus-visible)) {
   border-color: var(--ghost-btn-border-hover);
 }
 /* A labelled quiet button's leading icon waits in the muted ink: the accent says "this one" (DESIGN.md, Colour), and
-   the fill is what says "press me". */
-button.ghost:not(.icon-only, .icon-button) > .ph-lead {
+   the fill is what says "press me". The working ring stands in that place too, and keeps its accent (`.spinner`). */
+button.ghost:not(.icon-only, .icon-button) > .ph-lead:where(:not(.spinner)) {
   color: var(--muted);
 }
 /* Unless the button is on: then its fill is the accent (or an accent tint)
@@ -2468,6 +2468,9 @@ button:not(.ghost) > .spinner {
   justify-content: center;
 }
 .lock-lan-cert .lock-forgot {
+  /* A link, not a button: it centres its own words, level with the '?'. */
+  display: inline-flex;
+  align-items: center;
   margin: 0;
 }
 :root:not([data-lan]) .lock-lan-cert,

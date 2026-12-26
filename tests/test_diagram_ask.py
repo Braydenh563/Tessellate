@@ -140,7 +140,7 @@ def test_a_model_reply_with_nothing_usable_falls_back_to_the_rule(ai_client, fak
     fake_ollama.librarian_reply = "I would rename it."
     body = ai_client.post("/drafts/diagram-ask", json={"ask": "rename Warehouse to Fulfilment", "model": SHOP}).json()
     assert body["by"] == "rule" and body["ops"] == [{"op": "rename", "target": "G1", "text": "Fulfilment"}]
-    assert "rule" in body["said"]
+    assert "could not be used, so this was done without it" in body["said"]
 
 
 def test_the_route_caps_what_it_is_sent(client):

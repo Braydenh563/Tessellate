@@ -137,7 +137,7 @@ const DASH_DEFAULT_WIDE = ["art"];
 //: has never been saved is affected; any saved choice, hidden or shown, wins.
 const DASH_DEFAULT_SHOWN = ["art", "digest", "recent-notes", "reminders"];
 //: On a phone a new dashboard puts what is due (the last) first, not two screens down (L-general-4743).
-if (window.matchMedia?.("(max-width: 599px)").matches) DASH_DEFAULT_SHOWN.unshift(DASH_DEFAULT_SHOWN.pop());
+if (window.matchMedia?.("(max-width: 599.98px)").matches) DASH_DEFAULT_SHOWN.unshift(DASH_DEFAULT_SHOWN.pop());
 
 //: Widgets added after the dashboard shipped that start switched off. The
 //: owner asked for a dashboard with less on it (INBOX 270), so a new widget is

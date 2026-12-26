@@ -204,6 +204,12 @@
     opacity: 1;
   }
 }
+/* Over a picture the dots were the page's grey on whatever the picture held (1.0:1 on a dusk sky): the card's own ground
+   is under them there. */
+.library-card-thumb ~ .library-card-menu {
+  border-radius: var(--radius-md);
+  background: var(--card);
+}
 
 .library-card-icon {
   flex: 0 0 auto;
@@ -6704,6 +6710,8 @@ textarea.has-gutter {
 }
 
 .doc-item-meta {
+  /* The row's width, as its title is: at its own words' width the fade for the menu fell on "25 min ago", clear of it. */
+  align-self: stretch;
   font-size: var(--text-sm);
   overflow: hidden;
   text-overflow: ellipsis;
@@ -6776,7 +6784,9 @@ textarea.has-gutter {
 }
 
 @media (hover: none) {
-.doc-item-menu {
+/* Both classes: alone it lost to the resting `opacity: 0` above, so on a touch screen a document's Rename and Delete
+   were a blank 44px the row's words faded under. */
+.menu-wrap.doc-item-menu {
     opacity: 1;
   }
 }
@@ -9314,6 +9324,15 @@ Every other embed in this editor draws an *object* through the renderer
   border-radius: var(--radius-sm);
 }
 
+.wb-map-node[data-look="calm"][data-body="picture"][data-level] {
+  padding: var(--space-2);
+}
+
+.wb-map-node[data-look="calm"] .wb-map-node-picture {
+  aspect-ratio: 16 / 9;
+  max-height: none;
+}
+
 .wb-map-node-icon {
   flex: 0 0 auto;
   /* Part ink: the branch colour alone was 1.63 to 2.42:1 on the topic (L-ui-modernisation-3064, 3:1). */
@@ -11678,13 +11697,11 @@ sheet-host.doc-history-dialog {
   font-variant-numeric: tabular-nums;
   font-weight: 500;
 }
-.outline-row {
-  --tree-depth: 0;
-  padding-left: calc(var(--tree-depth) * 0.8rem); /* the outline's even step (05-sidebars-themes.css, depth is what moves an entry) */
-}
-.outline-h2 { --tree-depth: 1; }
-.outline-h3 { --tree-depth: 2; }
-.outline-h4 { --tree-depth: 3; }
+/* The outline's even step: depth is what moves an entry (05-sidebars-themes.css). */
+.outline-row { padding-left: 0; }
+.outline-h2 { padding-left: var(--space-5); }
+.outline-h3 { padding-left: calc(var(--space-5) * 2); }
+.outline-h4 { padding-left: calc(var(--space-5) * 3); }
 /* A row's count is its own column: one width, the numbers right-aligned, so
    "1/4" and "0/1" end on one edge down the whole list. */
 .outline-link .outline-tasks {
@@ -13072,7 +13089,7 @@ sheet-host.doc-history-dialog {
   display: inline-flex;
   align-items: center;
   gap: var(--space-1);
-  min-height: 1.6em;
+  min-height: max(1.6em, 24px);
   padding: 0 var(--space-2);
   border: 1px solid color-mix(in srgb, var(--wb-branch) 45%, transparent);
   border-radius: var(--radius-md);
@@ -13091,29 +13108,9 @@ sheet-host.doc-history-dialog {
   background: color-mix(in srgb, var(--wb-branch) 18%, var(--card));
 }
 
-/* A stamp is a toggle per person and has a menu (INBOX 1493): the chip, then
-   the shared ⋯ (`kebabMenu`), squared to the chip's own height. Yours is the
-   filled chip. */
-.wb-map-stamp-wrap {
-  display: inline-flex;
-  align-items: center;
-}
-
+/* A stamp is a toggle per person; its options open from the chip (right-click, hold, Shift+F10). Yours is the filled chip. */
 .wb-map-stamp[aria-pressed="true"] {
   background: color-mix(in srgb, var(--wb-branch) 24%, var(--card));
-}
-
-.wb-map-stamp-wrap .menu-wrap {
-  display: inline-flex;
-}
-
-.wb-map-stamp-wrap .kebab-opener {
-  width: 1.6em;
-  min-width: 0;
-  height: 1.6em;
-  min-height: 0;
-  padding: 0;
-  font-size: 0.75em;
 }
 
 .wb-map-stamp .ph {
@@ -13121,8 +13118,7 @@ sheet-host.doc-history-dialog {
 }
 
 @media (pointer: coarse) {
-  .wb-map-stamp,
-  .wb-map-stamp-wrap .kebab-opener {
+  .wb-map-stamp {
     min-height: var(--target-min);
     min-width: var(--target-min);
   }
@@ -15820,6 +15816,11 @@ textarea.field-lines,
     z-index: -2;
   }
 }
+@media (pointer: coarse) {
+  .wb-map-node[data-look="calm"].wb-map-chosen-parent > .wb-map-collapse {
+    visibility: visible;
+  }
+}
 .wb-map-node[data-look="calm"].wb-map-collapsed > .wb-map-collapse {
   display: none;
 }
@@ -17244,6 +17245,7 @@ textarea.field-lines,
 #library-view-whiteboard:is(.wb-presenting, .wb-viewing) .wb-map-resize-grip,
 #library-view-whiteboard:is(.wb-presenting, .wb-viewing) .wb-map-plus-layer,
 #library-view-whiteboard:is(.wb-presenting, .wb-viewing) .wb-map-edge-handle,
+#library-view-whiteboard:is(.wb-presenting, .wb-viewing) .wb-map-edge-end,
 #library-view-whiteboard:is(.wb-presenting, .wb-viewing) .wb-sketch-handle-group,
 #library-view-whiteboard:is(.wb-presenting, .wb-viewing) .wb-multi-handle-group,
 #library-view-whiteboard:is(.wb-presenting, .wb-viewing) .wb-sketch-selection-box,
@@ -18888,4 +18890,11 @@ button.library-image-text:is(:hover, :focus-visible) {
 [data-same-fact] .library-image-age,
 [data-same-fact] .library-image-age + .library-file-meta-sep {
   display: none;
+}
+
+/* A chosen topic's strip stands where the tool bar is on a phone (L-mindmap-6401). */
+@media (max-width: 599.98px) {
+  #library-view-whiteboard:has(#wb-map-strip:not(.hidden)) #wb-tool-group {
+    visibility: hidden;
+  }
 }

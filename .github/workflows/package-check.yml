@@ -234,6 +234,10 @@ jobs:
             Get-ChildItem dist\installer | Format-Table Name
             throw "the installer is not stamped with __version__ $version (expected $want)"
           }
+          # What a person downloads and what it unpacks to (L-general-2901).
+          $mb = "Installer {0:N1} MB, installed {1:N1} MB" -f ((Get-Item $want).Length / 1MB), ((Get-ChildItem dist\Tessellate -Recurse -File | Measure-Object Length -Sum).Sum / 1MB)
+          Write-Host $mb
+          Add-Content $env:GITHUB_STEP_SUMMARY $mb
           # What the signing step will read (packaging/sign_release.py), checked
           # here and not first on a release that is already public.
           $inside = (Get-Item $want).VersionInfo.ProductVersion.Trim()

@@ -25,13 +25,6 @@ _FRAMED = re.compile(
     r"what does the \w+(?: \w+)? do\b|is there an? (?:keyboard )?(?:way|shortcut|setting|hotkey) (?:to|for)\b|is it possible to\b|can i\b)",
     re.I,
 )
-#: The frame's words; never a subject.
-_FRAME = frozenset(
-    "how do does can should would i you we one the a an my to where are is what which there way can it its in on of for "
-    "work works working use using used make get find see say says said keyboard shortcut shortcuts key keys hotkey possible "
-    "note notes do this that app tessellate from with and but than into about at by as be was were will your our "
-    "their them they me us so if then just also".split()
-)
 #: "how do my two voice memo ideas differ": comparing the person's own things is a notes compare, never the
 #: Guide's topic on a word it shares ("voice", L-chat-562).
 _NOTES_COMPARE = re.compile(r"\b(?:my|our)\b.*\b(?:differ|differs|different|difference|compare|versus|vs)\b", re.I)
@@ -47,10 +40,6 @@ def _stems(text: str) -> set[str]:
     """Each word's first five letters, a last "s" off first: "Ctrl+Enter saves" says how to save."""
     words = (w for w in re.findall(r"[a-z]+", text.lower()) if len(w) > 2)
     return {(w[:-1] if len(w) > 3 and w.endswith("s") and not w.endswith("ss") else w)[:5] for w in words}
-
-
-def _content(question: str) -> list[str]:
-    return [w for w in re.findall(r"[a-z]+", question.lower()) if w not in _FRAME and len(w) > 2]
 
 
 def _not_in_notes(session: Session, words: list[str]) -> list[str]:
@@ -118,7 +107,7 @@ def answer(session: Session, typed: str) -> str | None:
         return None
     #: Only the words the notes do not hold pick the Guide's sentences: "how does my biology note differ from
     #: my study plan" matched the study topic on "study", a word of the notes (e16, z57).
-    words = _not_in_notes(session, _content(question))
+    words = _not_in_notes(session, help_chat.content_words(question))
     if not words:
         return None
     topics = help_chat.topics_for(question)[:3]

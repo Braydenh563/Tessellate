@@ -20,6 +20,7 @@ the last line, a `$5 and $10` that is prices rather than maths.
 from __future__ import annotations
 
 import json
+import re
 import shutil
 import subprocess
 from pathlib import Path
@@ -134,7 +135,9 @@ def result() -> dict:
     node = shutil.which("node")
     if not node:
         pytest.skip("node is not installed")
-    source = region(APP_JS, "MD-BLOCKS") + "\n" + region(EDITOR_JS, "EDITOR-BLOCKS") + "\n" + DRIVER
+    #: The "/" menu's ranking is with the menu, not in the boot script.
+    ranker = re.search(r"^function editorFuzzyRank\(.*?^\}", (EDITOR_JS.parent / "editor.js").read_text(encoding="utf-8"), re.S | re.M).group(0)
+    source = region(APP_JS, "MD-BLOCKS") + "\n" + region(EDITOR_JS, "EDITOR-BLOCKS") + "\n" + ranker + "\n" + DRIVER
     proc = subprocess.run([node, "-e", source], capture_output=True, text=True, timeout=30)
     assert proc.returncode == 0, proc.stderr
     return json.loads(proc.stdout)

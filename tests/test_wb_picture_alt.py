@@ -4,7 +4,7 @@ Layers `name`, the Format panel edits it, and a dropped file's name seeds it."""
 import pytest
 from pydantic import ValidationError
 
-from tessellate.api.wb_model import WhiteboardObjectData
+from tessellate.core.board_model import WhiteboardObjectData
 from tests._app_js import frontend_text, index_html_text
 
 FORMAT = frontend_text("whiteboard-format.js")

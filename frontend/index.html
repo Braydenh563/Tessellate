@@ -388,7 +388,7 @@
          /auth/reset`, core/password_reset.py). Both answer only this
          computer; another device is told so before anything is typed
          (`reset_here` from /auth/status). Wired in account-recovery.js. -->
-    <div id="lock-forgot-card" class="card lock-forgot-card hidden" role="dialog" aria-modal="true" aria-labelledby="lock-forgot-title">
+    <div id="lock-forgot-card" class="card lock-forgot-card hidden" data-panel-fixed role="dialog" aria-modal="true" aria-labelledby="lock-forgot-title">
       <!-- Built when the card first opens (`surfaceBuild("lockForgot")` in openForgotPassword, account-recovery.js). -->
       <script type="text/x-surface" data-surface="lockForgot">
       <div class="dialog-head">
@@ -413,10 +413,18 @@
           </ul>
         </template>
       </div>
-      <p id="lock-forgot-remote" class="notice hidden">
-        <i class="ph ph-desktop" aria-hidden="true"></i>
-        <span>Reset your password on the computer this notebook lives on. Another device can't do it.</span>
-      </p>
+      <div id="lock-forgot-remote" class="lock-forgot-remote hidden">
+        <div id="lock-forgot-steps">
+        <p>Only the computer Tessellate runs on can reset the password.</p>
+        <ol>
+          <li>On that computer, open Tessellate.</li>
+          <li>On its lock screen, choose <b>Forgot your password?</b></li>
+          <li>Use your recovery key, or reset without one.</li>
+        </ol>
+        </div>
+        <p id="lock-forgot-marked" class="hidden"></p>
+        <button type="button" id="lock-forgot-back" class="lock-forgot-action">Back to sign in</button>
+      </div>
       <div id="lock-forgot-paths">
         <div class="tabs-line popup-kinds lock-forgot-kinds" id="lock-forgot-kinds" role="tablist" aria-label="How to reset">
           <button type="button" id="lock-forgot-have" role="tab" aria-selected="true" aria-controls="lock-forgot-key-pane">I have my recovery key</button>
@@ -537,7 +545,7 @@
         <span class="atlas-mark" data-atlas-avatar="32" aria-hidden="true"><i class="ph ph-compass" aria-hidden="true"></i></span>
         <div class="atlas-intro-words">
           <p class="atlas-name">Atlas</p>
-          <p class="muted atlas-line">Explains the app, never your notes.</p>
+          <p class="muted atlas-line">Explains the app, and answers from your notes.</p>
         </div>
       </div>
       <div id="help-chat-messages" class="help-chat-messages" role="log" aria-live="polite" aria-label="Atlas">
@@ -569,10 +577,11 @@
         <div id="help-chat-empty" class="atlas-welcome" aria-live="off">
           <p class="empty-title">Ask how anything in the app works</p>
           <p class="muted atlas-welcome-line">
-            Here I only answer about the app, from its own help. I
-            cannot read your notes or your documents; ask those in Chat.
+            Pick a topic, or ask. Each answer says whether it came from
+            the app or from your notes.
           </p>
           <div class="atlas-starters" id="help-chat-starters"></div>
+          <button type="button" class="ghost small" id="help-chat-topics"><i class="ph ph-book-open-text ph-lead" aria-hidden="true"></i> All help topics</button>
         </div>
       </div>
       <!-- The composer, along the foot, which is where the popup agent puts
@@ -582,7 +591,7 @@
   second action and a labelled button for it is what made the old head
   row two buttons wide. -->
       <form id="help-chat-form" class="row help-chat-form atlas-composer">
-        <input type="text" id="help-chat-input" data-autocorrect data-no-selection-popup placeholder="Ask about the app" maxlength="1000" autocomplete="off" aria-label="Ask Atlas a question">
+        <input type="text" id="help-chat-input" data-autocorrect data-no-selection-popup placeholder="Ask about the app or your notes" maxlength="1000" autocomplete="off" aria-label="Ask Atlas a question">
         <button type="submit" id="help-chat-send" class="icon-only icon-primary" title="Ask Atlas" aria-label="Ask Atlas"><i class="ph ph-paper-plane-right" aria-hidden="true"></i></button>
         <button type="button" class="icon-only ghost small graph-help-toggle"
           data-help-for="help-chat-help" aria-controls="help-chat-help" aria-expanded="false"
@@ -596,7 +605,7 @@
           <p>Ask how to do something in this app.</p>
           <ul>
             <li><b>Ask</b> Type "how do I" and what you want to do.</li>
-            <li><b>Not your notes</b> For those, use Ask or Chat.</li>
+            <li><b>Your notes too</b> The answer says where it came from.</li>
             <li><b>Private</b> Nothing you type here is saved.</li>
           </ul>
         </template>
@@ -1437,7 +1446,7 @@
   <div class="tab-page hidden" id="tab-chat" role="tabpanel" aria-labelledby="tab-btn-chat" tabindex="-1">
   <script type="text/x-surface" data-surface="chat" data-warm
     data-src="/surfaces/chat.html?v=0.8.0"
-    data-ids="chat-sidebar chat-sidebar-view chat-new chat-sidebar-search conv-empty conversation-list conv-browse-all chat-main chat-title chat-active-model chat-private-mark chat-turns chat-context chat-context-pop chat-context-pop-total chat-context-pop-fill chat-context-pop-rows chat-usage chat-context-pop-why chat-context-compact chat-context-window chat-compressed chat-uncompress chat-new-head chat-help-toggle chat-help chat-actions-menu chat-compress-panel chat-compress-stats chat-compress-text chat-compress-apply chat-compress-cancel chat-messages chat-jump-latest chat-jump-latest-dots chat-jump-latest-label chat-suggest chat-offline chat-attachments chat-image-attachments chat-doc-attachments chat-guide-attachments chat-file-attachments chat-board-attachments chat-selection-attachment chat-web-attachment chat-nudge chat-input chat-clear chat-emoji mic-chat chat-agent-hint attach-note note-picker-panel note-picker-close note-picker-help attach-image note-picker-sources note-picker-search note-picker-list note-picker-count note-picker-clear note-picker-done chat-image-input chat-skills tools-toggle web-search-toggle chat-plan chat-mode-seg chat-voice-slot chat-voice-state response-mode-select persona-select chat-dock-more-btn chat-dock-more-panel chat-feature-model chat-private-toggle persona-peek persona-prompt persona-peek-panel persona-prompt-text chat-tune-search skill-manual-toggle chat-send chat-stop chat-status chat-elapsed web-panel web-panel-title web-engine-dot web-panel-menu web-panel-close web-query web-stop web-status web-search-history web-results web-reader web-reader-back web-reader-find web-reader-copy web-reader-open web-reader-title web-reader-source web-reader-ask web-reader-cite web-reader-save web-reader-bookmark web-reader-analyse web-reader-analysis web-reader-text"></script>
+    data-ids="chat-sidebar chat-sidebar-view chat-new chat-sidebar-search conv-empty conversation-list conv-browse-all chat-main chat-title chat-help-toggle chat-active-model chat-private-mark chat-turns chat-context chat-context-pop chat-context-pop-total chat-context-pop-fill chat-context-pop-rows chat-usage chat-context-pop-why chat-context-compact chat-context-window chat-compressed chat-uncompress chat-new-head chat-help chat-actions-menu chat-compress-panel chat-compress-stats chat-compress-text chat-compress-apply chat-compress-cancel chat-messages chat-jump-latest chat-jump-latest-dots chat-jump-latest-label chat-suggest chat-offline chat-attachments chat-image-attachments chat-doc-attachments chat-guide-attachments chat-file-attachments chat-board-attachments chat-selection-attachment chat-web-attachment chat-nudge chat-input chat-clear chat-emoji mic-chat chat-agent-hint attach-note note-picker-panel note-picker-close note-picker-help attach-image note-picker-sources note-picker-search note-picker-list note-picker-count note-picker-clear note-picker-done chat-image-input chat-skills tools-toggle web-search-toggle chat-plan chat-mode-seg chat-voice-slot chat-voice-state response-mode-select persona-select chat-dock-more-btn chat-dock-more-panel chat-feature-model chat-private-toggle persona-peek persona-prompt persona-peek-panel persona-prompt-text chat-tune-search skill-manual-toggle chat-send chat-stop chat-status chat-elapsed web-panel web-panel-title web-engine-dot web-panel-menu web-panel-close web-query web-stop web-status web-search-history web-results web-reader web-reader-back web-reader-find web-reader-copy web-reader-open web-reader-title web-reader-source web-reader-ask web-reader-cite web-reader-save web-reader-bookmark web-reader-analyse web-reader-analysis web-reader-text"></script>
   </div>
 
   <!-- ======================= GRAPH TAB ===================================== -->
@@ -1448,7 +1457,7 @@
     aria-labelledby="tab-btn-timeline" tabindex="-1">
   <script type="text/x-surface" data-surface="timeline" data-warm
     data-src="/surfaces/timeline.html?v=0.8.0"
-    data-ids="timeline-count timeline-search timeline-kinds-menu timeline-kinds-btn timeline-kinds-label timeline-kinds timeline-filter-clear timeline-view-seg timeline-view-feed timeline-view-table timeline-view-calendar timeline-options-menu timeline-options timeline-scale-group timeline-scale timeline-group timeline-band-section timeline-band timeline-ticks-toggle timeline-aside-toggle timeline-span-btn timeline-print timeline-select-btn timeline-days timeline-custom-range timeline-start-date timeline-end-date timeline-jump-today timeline-help timeline-add timeline-intro timeline-daystrip timeline-days-earlier timeline-month-btn timeline-month-text timeline-days-later timeline-year timeline-streak timeline-daystrip-days timeline-recall timeline-month-pop timeline-month-prev timeline-month-title timeline-month-next timeline-month-grid timeline-batch-bar timeline-batch-count timeline-batch-select-all timeline-batch-category-host timeline-batch-tag timeline-batch-delete timeline-batch-more-host timeline-batch-done timeline-scroll timeline-calendar timeline-feed timeline-table timeline-table-head timeline-table-body timeline-more timeline-scrubber timeline-density-path timeline-scrubber-brush timeline-scrubber-window timeline-empty timeline-no-match timeline-clear-search"></script>
+    data-ids="timeline-count timeline-help timeline-search timeline-kinds-menu timeline-kinds-btn timeline-kinds-label timeline-kinds timeline-filter-clear timeline-view-seg timeline-view-feed timeline-view-table timeline-view-calendar timeline-options-menu timeline-options timeline-scale-group timeline-scale timeline-group timeline-band-section timeline-band timeline-ticks-toggle timeline-aside-toggle timeline-span-btn timeline-print timeline-select-btn timeline-days timeline-custom-range timeline-start-date timeline-end-date timeline-jump-today timeline-add timeline-intro timeline-daystrip timeline-days-earlier timeline-month-btn timeline-month-text timeline-days-later timeline-year timeline-streak timeline-daystrip-days timeline-recall timeline-month-pop timeline-month-prev timeline-month-title timeline-month-next timeline-month-grid timeline-batch-bar timeline-batch-count timeline-batch-select-all timeline-batch-category-host timeline-batch-tag timeline-batch-delete timeline-batch-more-host timeline-batch-done timeline-scroll timeline-calendar timeline-feed timeline-table timeline-table-head timeline-table-body timeline-more timeline-scrubber timeline-density-path timeline-scrubber-brush timeline-scrubber-window timeline-empty timeline-no-match timeline-clear-search"></script>
   </div>
 
   <div class="tab-page hidden" id="tab-graph" role="tabpanel" aria-labelledby="tab-btn-graph" tabindex="-1">

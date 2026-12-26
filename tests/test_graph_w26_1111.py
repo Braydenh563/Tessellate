@@ -86,7 +86,7 @@ console.log(JSON.stringify(out));
 @needs_node
 def test_a_balance_pass_gets_a_whole_frame_only_until_the_map_is_shown() -> None:
     items = re.search(r"\nconst GC_LIGHT_ITEMS = (\d+);", CANVAS).group(1)
-    out = _node(LIGHT % (items, _function(CANVAS, "gcLightFrame")))
+    out = _node(LIGHT % (items, re.search(r"const gcElsewhere = .*;", CANVAS).group(0) + "\n" + _function(CANVAS, "gcLightFrame")))
     assert out == {"hiddenFit": False, "shownFit": True, "shownReveal": False}
 
 
