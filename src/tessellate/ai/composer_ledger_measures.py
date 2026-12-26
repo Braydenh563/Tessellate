@@ -174,7 +174,7 @@ def _finishes(low: str) -> str | None:
     h, m = divmod(end % 1440, 60)
     if start["half"]:
         shown = f"{h % 12 or 12}:{m:02d}{'pm' if h >= 12 else 'am'}"
-    elif start["m"] or hour > 12:
+    elif hour > 12 or start["h"].startswith("0"):
         shown = f"{h:02d}:{m:02d}"
     else:
         shown, day = f"{(h - 1) % 12 + 1}:{m:02d}", ""

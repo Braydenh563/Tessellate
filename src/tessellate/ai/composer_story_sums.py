@@ -175,35 +175,6 @@ def _at_that_rate(low: str) -> str | None:
     return f"**{_money(low, whole)}**. One is {_say(_num(found[3]))} ÷ {_say(_num(found[1]))} = {_say(one)}, so {_say(_num(found[4]))} come to {_say(whole)}."
 
 
-#: "takes 2.5 hours and i start at 4, when is it done".
-_ENDS = re.compile(r"(?P<n>\d+(?:\.\d+)?) (?P<unit>hours?|hrs?|minutes?|mins?)\b(?: and (?P<more>\d+) (?:minutes?|mins?))?.*?\b(?:start(?:s|ing)?|begin|leave|put it in|goes in|go in)\b.*?\bat (?P<h>\d{1,2})(?:[:.](?P<m>\d\d))? ?(?P<half>am|pm)?\b", re.I)
-
-
-def _ends_at(low: str) -> str | None:
-    found = _ENDS.search(low)
-    if not found or not re.search(r"\bwhen\b|\bwhat time\b|\bfinish|\bdone\b|\bready\b", low):
-        return None
-    took = _num(found["n"]) * (60 if found["unit"].startswith("h") else 1) + int(found["more"] or 0)
-    start = int(found["h"]) % 24 * 60 + int(found["m"] or 0)
-    if found["half"] and int(found["h"]) <= 12:
-        start = int(found["h"]) % 12 * 60 + int(found["m"] or 0) + (720 if found["half"].lower() == "pm" else 0)
-    end = int(start + took) % 1440
-    began = f"{found['h']}{':' + found['m'] if found['m'] else ''}{' ' + found['half'] if found['half'] else ''}"
-    return f"**{_clock(end, start, bool(found['half']))}**. That is {began} plus {_lasting(int(took))}."
-
-
-def _clock(end: int, start: int, half: bool) -> str:
-    """Minutes of the day as a time, written as the start was: with am and pm, on a 24-hour clock, or bare."""
-    if half:
-        return f"{(end // 60) % 12 or 12}:{end % 60:02d} {'pm' if end >= 720 else 'am'}"
-    return f"{end // 60 if start >= 780 else (end // 60 - 1) % 12 + 1}:{end % 60:02d}"
-
-
-def _lasting(took: int) -> str:
-    hours, minutes = divmod(took, 60)
-    return " and ".join(p for p in (f"{hours} hour{'s' * (hours != 1)}" if hours else "", f"{minutes} minutes" if minutes else "") if p)
-
-
 #: Grams in one level US cup, for the things people ask about.
 _CUPS = {"plain flour": 125, "all purpose flour": 125, "flour": 125, "bread flour": 127, "strong flour": 127, "strong white flour": 127, "wholemeal flour": 113, "whole wheat flour": 113, "cake flour": 114, "self raising flour": 125, "self rising flour": 125, "white sugar": 200, "granulated sugar": 200, "sugar": 200, "caster sugar": 200, "superfine sugar": 200, "brown sugar": 213, "light brown sugar": 213, "dark brown sugar": 213, "icing sugar": 120, "powdered sugar": 120, "confectioners sugar": 120, "butter": 227, "vegetable oil": 218, "oil": 218, "canola oil": 218, "olive oil": 216, "water": 240, "milk": 245, "whole milk": 245, "cream": 238, "heavy cream": 238, "double cream": 238, "thickened cream": 238, "yoghurt": 245, "yogurt": 245, "sour cream": 230, "soured cream": 230, "honey": 340, "maple syrup": 312, "golden syrup": 340, "molasses": 337, "treacle": 337, "cocoa powder": 85, "cocoa": 85, "rolled oats": 90, "oats": 90, "porridge oats": 90, "rice": 185, "white rice": 185, "uncooked rice": 185, "brown rice": 190, "cornflour": 128, "cornstarch": 128, "almond meal": 96, "almond flour": 96, "ground almonds": 96, "desiccated coconut": 112, "shredded coconut": 85, "chocolate chips": 170, "choc chips": 170, "raisins": 150, "sultanas": 150, "walnuts": 120, "chopped walnuts": 120, "almonds": 143, "whole almonds": 143, "peanuts": 145, "cashews": 130, "pecans": 110, "chopped pecans": 110, "peanut butter": 258, "grated parmesan": 100, "parmesan": 100, "grated cheddar": 113, "grated cheese": 113, "shredded cheese": 113, "ricotta": 225, "cream cheese": 232, "breadcrumbs": 108, "dry breadcrumbs": 108, "fresh breadcrumbs": 60, "panko": 50, "panko breadcrumbs": 50, "cornmeal": 173, "polenta": 173, "semolina": 180, "couscous": 175, "quinoa": 170, "barley": 200, "pearl barley": 200, "lentils": 192, "dried lentils": 192, "chickpeas": 180, "dried chickpeas": 180, "rye flour": 105, "chickpea flour": 92, "besan": 92, "gram flour": 92, "rice flour": 160, "blueberries": 148, "strawberries": 150, "chopped strawberries": 150, "raspberries": 125, "chopped onion": 150, "onion": 150, "chopped carrot": 128, "table salt": 292, "salt": 292, "jam": 322, "mayonnaise": 230, "passata": 240, "tomato paste": 262, "tomato puree": 262}
 _GRAMS = re.compile(rf"{_N} ?(?:g|grams?)\b(?: of)? (?P<what>[a-z ]+?)(?:$|[?,.]| in\b| is\b| to\b)|\bcups?\b.*?{_N} ?(?:g|grams?)\b(?: of)? (?P<what2>[a-z ]+)", re.I)
@@ -329,7 +300,7 @@ def _rounded(low: str) -> str | None:
         value = Decimal(found[1].replace(",", "")).quantize(Decimal(1).scaleb(-places), ROUND_HALF_UP)
         return f"**{value:,f}**."
     dozen = re.search(r"\b(\d+|a|half a) dozen\b", low)
-    if dozen and re.search(r"\bhow (?:much|many)\b", low):
+    if dozen and re.search(r"\bhow (?:much|many)\b", low) and len(re.findall(r"\d+", low)) == dozen[1].isdigit():  # 18 boxes of a dozen is another sum
         count = {"a": 1, "half a": 0.5}.get(dozen[1]) or int(dozen[1])
         return f"**{_say(count * 12)}**. A dozen is 12."
     return None
@@ -449,7 +420,7 @@ def _part_of(low: str) -> str | None:
 def _paid(low: str) -> str | None:
     """Pay by the hour, over the week, the month and the year."""
     found = _PAID.search(low)
-    if not found or re.search(r"%|\btax\b", low):
+    if not found or re.search(r"%|\btax\b", low) or len(re.findall(r"\d[\d,.]*", low)) != 2:  # tips or a second job would be left out
         return None
     rate, hours = (_num(found[1]), _num(found[2])) if found[1] else (_num(found[6]), _num(found[4]))
     per = found["per"] or found["per2"]
@@ -464,7 +435,7 @@ def _paid(low: str) -> str | None:
 
 #: These read their own shape whole, so they need no asking word beside them ("yearly pay?").
 _CERTAIN = (_in_ratio, _split_bill, _part_left, _before, _part_of, _paid, _flour)
-_KINDS = (_ends_at, _saved_up, _by_what_percent, _at_that_rate, _saved, _worked_by, _tipped, _rounded, _priced, _clocked, _scaled, _shared, _times, _kept)
+_KINDS = (_saved_up, _by_what_percent, _at_that_rate, _saved, _worked_by, _tipped, _rounded, _priced, _clocked, _scaled, _shared, _times, _kept)
 
 
 def answer(request: Request) -> str | None:

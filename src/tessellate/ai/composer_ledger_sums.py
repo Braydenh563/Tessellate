@@ -340,7 +340,7 @@ def _periods(low: str) -> str | None:
         return None
     rest = low[:found.start()] + " " + low[found.end():]
     asked = re.findall(_EVERY, rest) + [w[:-2] for w in re.findall(r"\b(yearly|weekly|monthly)\b", rest)]
-    if re.search(r"\d", rest) or not asked:
+    if re.search(r"\d|\b(?:over|for|in|after) an? (?:day|week|month|year)\b", rest) or not asked:  # "over a year" is a total
         return None
     every, count = found.groups()[-1], int(found["k"]) if repeated else 1
     value, sign = float(found["m"].lstrip("£")), "£" if "£" in low else ""
