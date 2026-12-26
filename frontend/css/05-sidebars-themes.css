@@ -2295,6 +2295,14 @@ body.resizing-sidebar {
   color: var(--muted);
   font-size: var(--text-sm);
 }
+/* The capture strip's view switch keeps the room of the two buttons the cluster draws after it (the line numbers and the
+   fold), so it does not move 72px along (94 on a phone) under a pointer on its way to it. */
+#note-toolbar.is-collapsed:not(:has(.doc-toolbar-tools)) {
+  flex-wrap: nowrap;
+}
+#note-toolbar.is-collapsed:not(:has(.doc-toolbar-tools)) > #entry-view-seg {
+  margin-right: calc(2 * (max(2rem, var(--target-min)) + var(--space-1)));
+}
 /* Collapsed, the cluster is the whole strip, so it must sit at the left with
    the label rather than floating in from the right. */
 .doc-toolbar.is-collapsed .doc-toolbar-tools {
@@ -3797,6 +3805,12 @@ button.is-on {
      a strip ending at 349), with nothing new to see. */
   .doc-toolbar:not(.is-more-open):has(> .doc-toolbar-tools) {
     flex-wrap: nowrap;
+  }
+  /* Capture's strip kept open is that one row from its first frame: its group comes with the caret, a third of a second on,
+     and wrapped until then it stood 196px tall and fell to 52 under the reader. Cut meanwhile, as More's own row is. */
+  #note-toolbar:not(.is-collapsed, :has(> .doc-toolbar-tools)) {
+    flex-wrap: nowrap;
+    overflow-x: clip;
   }
   /* The chat page pins itself to the window on desktop; on a phone the
      on-screen keyboard makes that a losing fight, so let it flow. */

@@ -1218,8 +1218,9 @@ async function loadChatSuggestions() {
   const empty = $("chat-messages").querySelector(".chat-empty");
   if (empty && !empty.contains(box)) empty.insertBefore(box, empty.querySelector(":scope > .help-atlas"));
   // These chips arrive after the tab is drawn and are a row or two of height
-  // the composer's fit was measured without.
-  refitComposer();
+  // the composer's fit was measured without. On a page still arriving, once its frame has laid it out (42 ms of layout in the read's answer at 4x).
+  if (pageArrives.over(box)) afterFrames(() => setTimeout(refitComposer), 1);
+  else refitComposer();
 }
 
 // Personas section in Settings (Wave C, editing + reset in Wave D).

@@ -1220,8 +1220,8 @@ const NOTE_SURFACE_IDS = new Set([
 //: the graph popup, which opens rendered rather than waiting for a click.
 function mountNoteSurfaceNow(host) {
   if (!host || !NOTE_SURFACE_IDS.has(host.id)) return Promise.resolve(null);
-  return ensureModule("library").then((ok) => {
-    if (!ok || typeof mountNoteSurface !== "function" || typeof NOTE_SURFACES !== "object") return null;
+  return pageArrives.module(host, "library").then((ok) => {
+    if (!ok || typeof mountNoteSurface !== "function") return null;
     return mountNoteSurface(host, NOTE_SURFACES[host.id]);
   });
 }

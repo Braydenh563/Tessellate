@@ -784,7 +784,7 @@ button.reply-by.chip.item-label {
   overflow-wrap: anywhere;
 }
 
-.record-meta > * + *::before {
+.record-meta > :nth-child(n + 2)::before {
   content: "\00b7";
   margin-inline: var(--space-2);
 }

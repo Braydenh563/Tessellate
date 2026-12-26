@@ -198,7 +198,7 @@ body.scroll-top-visible #tab-notes .layout > .tab-main {
   gap: var(--space-3);
 }
 
-#notes-rail[hidden] {
+#notes-rail[hidden]:not(.page-staying) {
   display: none;
 }
 
@@ -628,7 +628,7 @@ body.scroll-top-visible #tab-notes .layout > .tab-main {
    separator the sidebar's own "21 min ago · 1 turn" line uses, so the two
    readings of "how big is this thread" are drawn the same way. */
 /* Between shown chips only (INBOX 1495). */
-.chat-subline>:not([hidden], [role="dialog"])~:not([hidden], [role="dialog"])::before {
+.chat-subline>:nth-child(n + 2 of :not([hidden], [role="dialog"]))::before {
   content: "\B7";
   /* Its own box, so a chip's underline stops at its words. */
   display: inline-block;

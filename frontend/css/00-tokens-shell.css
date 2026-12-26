@@ -2498,8 +2498,8 @@ p.status {
    Reminders and the running count keep their icon and number, and their word
    ("open", "running") goes to the accessibility tree alone. */
 @media (max-width: 1023.98px) {
-  #status-reminders > b + span,
-  #status-activity > b + span {
+  #status-reminders > span:nth-child(n + 2),
+  #status-activity > span:nth-child(n + 2) {
     position: absolute;
     width: 1px;
     height: 1px;

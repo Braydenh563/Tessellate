@@ -768,7 +768,9 @@
       if (full && !s.lightDrawn) gcNoteDrawCost(s, performance.now() - drawn);
       if (s.minimapQueued) {
         s.minimapQueued = false;
-        graphMinimapFrame();
+        //: The first picture of the map is a full paint of the minimap too (24ms at 4x CPU): a task of its own, not the arrival's.
+        if (graphMinimapProjection) graphMinimapFrame();
+        else setTimeout(graphMinimapFrame);
       }
     });
   }

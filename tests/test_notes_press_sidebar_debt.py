@@ -39,10 +39,10 @@ function renderEntries() {{
   delete list.dataset.stale;
 }}
 const owed = [];
-const afterFrames = (fn) => owed.push(fn);
+const afterFrames = (fn) => owed.push(fn), setTimeout = (fn) => owed.push(fn); // the frame, then the task after it
 const button = {{ dataset: {{ tab: "notes" }} }};
 {press.group(0)}
-owed.forEach((fn) => fn());
+while (owed.length) owed.shift()();
 process.stdout.write(JSON.stringify({{ sidebars, stale: list.dataset.stale ?? null }}));
 """
     out = subprocess.run(["node", "-e", script], capture_output=True, text=True, check=True).stdout

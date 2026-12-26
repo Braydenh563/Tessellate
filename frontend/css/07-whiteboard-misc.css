@@ -4322,6 +4322,15 @@ rect.board-minimap-card,
   align-items: center;
   gap: var(--space-2);
 }
+/* The chrome above the box (toolbar, fields, wrapped rows at 700) can still
+   push the commit row past the window, so it also sticks to the foot of the
+   scrolling page: Save is always reachable. Here, not in the lazy sheet: with it the row grew 12px, and on a phone jumped 83. */
+#capture .capture-commit-row {
+  position: sticky;
+  bottom: 0;
+  z-index: var(--layer-stuck);
+  padding-block: var(--space-2);
+}
 /* A card's paragraph measure stopped the hint at 545px, which left Save 220px short of the card's edge at 1440. */
 #capture .capture-space-hint {
   max-width: none;
@@ -5377,7 +5386,7 @@ rect.board-minimap-card,
   #tab-documents.doc-focus > .doc-focus-bar #doc-focus-words {
     display: none;
   }
-  #tab-documents.doc-focus > .doc-focus-bar .doc-focus-facts > span + span:not(:empty)::before {
+  #tab-documents.doc-focus > .doc-focus-bar .doc-focus-facts > span:nth-child(n + 2):not(:empty)::before {
     content: none;
   }
 }
@@ -6783,7 +6792,7 @@ header#top-bar > #tab-bar {
   margin-top: var(--space-4);
 }
 /* Two actions (Goals: New goal, New list) sit side by side with the token gap, measured 1px apart without it. */
-.empty-state > button + button {
+.empty-state > :nth-child(n + 2 of button:not(.hidden)) {
   margin-inline-start: var(--space-2);
 }
 /* --- the switch's hit target (MODERNISATION_AUDIT.md Brief 8) --------------
@@ -6926,7 +6935,7 @@ input[type="file"] {
   background: var(--surface-2);
 }
 
-.help-accordion > details + details {
+.help-accordion > :nth-child(n + 2 of details) {
   border-top: 1px solid var(--divider);
 }
 
@@ -8893,8 +8902,8 @@ aside[data-resizable].sidebar-collapsed > :not(.sidebar-collapse-toggle):not(.si
    the row's own `--dock-gap`, so the icons stand `--space-1` apart whatever
    the row's gap is: a tight dock sets the property, never `gap` (at 390 the
    graph's two icons sat at 0px). */
-.dock-actions > :is(.icon-only, .dock-more, [class*="help"])
-  + :is(.icon-only, .dock-more, [class*="help"]) {
+.dock-actions > :is(.icon-only, .dock-more, .help-body)
+  + :is(.icon-only, .dock-more, .help-body) {
   margin-left: calc(var(--space-1) - var(--dock-gap));
 }
 
@@ -11075,7 +11084,7 @@ body .chip.item-label,
   flex: none;
 }
 
-.notice > :not(button) + button {
+.notice > button:first-of-type:not(:first-child) {
   margin-inline-start: auto;
 }
 
@@ -14402,10 +14411,14 @@ input[type="file"]:active::file-selector-button {
    The page being left stays painted where it was, out of the flow and still
    taking presses (`.hidden` comes when it leaves), while the one arriving is
    laid out at its full size under it, unseen; then one fade from 0.4 shows it
-   whole. Clipped, not `opacity: 0`: the page's own opacity transition would run
-   from it, and a clipped page takes no press. On the page alone, so nothing
-   inside it is restyled. */
-.page-staying {
+   whole. By `opacity`, not a clip: a clipped card counts as off screen, so
+   `content-visibility` left it at its guessed size until the page was up and
+   every one then went to its own (L-ui-modernisation-6601: Skills 88 to 225px,
+   an empty state 103). It takes no press: the page held is over it. On the
+   page alone, so nothing inside it is restyled. `:not(#_#_)` is there for its
+   weight: a page placed by its own id stayed in the flow, and the one arriving
+   was laid out in the half that was left. */
+.page-staying:not(#_#_) {
   position: fixed;
   top: var(--stay-top);
   left: var(--stay-left);
@@ -14416,8 +14429,9 @@ input[type="file"]:active::file-selector-button {
   z-index: 1;
 }
 
-.page-arriving {
-  clip-path: inset(100%);
+.page-arriving:not(#_#_) {
+  opacity: 0;
+  transition: none;
 }
 
 /* Not laid out in view either: a hero that grows its lines here was counted as moving when the page came (0.013). */
@@ -14429,6 +14443,11 @@ input[type="file"]:active::file-selector-button {
   animation: page-in var(--ui-base) var(--ease-out);
 }
 
+/* From unseen to its outline or its fade, never by a second fade of its own. */
+.tab-page:is(.page-in, .tab-loading) {
+  transition: none;
+}
+
 @keyframes page-in {
   from {
     opacity: 0.4;
@@ -14436,15 +14455,19 @@ input[type="file"]:active::file-selector-button {
   }
 }
 
-/* A space switch: the old page's last picture over the new one, faded (space-swap.js, `spaceHeld`); it takes no press. */
+/* A space switch: the new page comes in over the old one's last picture (space-swap.js, `spaceHeld`), by the fade every section
+   has; the picture takes no press. It stays whole underneath: with both fading, two thin pages were halfway for 50ms at once. */
 ::view-transition {
   pointer-events: none;
 }
 
-::view-transition-old(root),
+::view-transition-old(root) {
+  animation: none;
+}
+
 ::view-transition-new(root) {
-  animation-duration: var(--ui-base);
-  animation-timing-function: var(--ease-out);
+  animation: section-in var(--ui-base) var(--ease-out);
+  mix-blend-mode: normal;
 }
 
 /* A section of a page (a sub-tab, the board list) by its opacity alone: the strip over it stays where it is. */

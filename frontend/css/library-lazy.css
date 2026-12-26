@@ -7065,7 +7065,7 @@ input.doc-title-input::placeholder {
      sideways rather than growing the row and shifting the writing down. */
   white-space: nowrap;
 }
-.doc-crumbs-list li + li::before {
+.doc-crumbs-list li:nth-child(n + 2)::before {
   content: "\203A";
   color: var(--muted);
   opacity: 0.7;
@@ -7189,7 +7189,7 @@ input.doc-title-input::placeholder {
   white-space: nowrap;
   font-variant-numeric: tabular-nums;
 }
-.doc-focus-facts > span + span:not(:empty)::before {
+.doc-focus-facts > span:nth-child(n + 2):not(:empty)::before {
   content: "\00B7";
   margin-inline-end: var(--space-2);
 }
@@ -8174,7 +8174,7 @@ Every other embed in this editor draws an *object* through the renderer
 .doc-diff-flow del.diff-removed {
   text-decoration: line-through;
 }
-.doc-diff-change > del + ins {
+.doc-diff-change > ins:nth-child(n + 2) {
   margin-inline-start: 0.2em;
 }
 .doc-diff-flow .doc-diff-flow-toggle {
@@ -8301,15 +8301,6 @@ Every other embed in this editor draws an *object* through the renderer
   padding-block: var(--space-2);
 }
 
-/* The chrome above the box (toolbar, fields, wrapped rows at 700) can still
-   push the commit row past the window, so it also sticks to the foot of the
-   scrolling page: Save is always reachable. */
-#capture .capture-commit-row {
-  position: sticky;
-  bottom: 0;
-  z-index: var(--layer-stuck);
-  padding-block: var(--space-2);
-}
 /* The guesses under Save (capture-guess.js). None while the note is private: it takes no guess, and they
    are back when it is not. Save sends only the ones that show (capture-save.js). */
 #capture-defaults::before {
@@ -12252,7 +12243,7 @@ sheet-host.doc-history-dialog {
   gap: var(--space-2);
 }
 
-.wb-board-menu .wb-menu-row > :first-child > .ph-lead {
+.wb-board-menu .wb-menu-row > :nth-child(1) > .ph-lead {
   flex: none;
   width: 1.25em;
   margin: 0;
@@ -18689,7 +18680,8 @@ button.library-image-text:is(:hover, :focus-visible) {
   .has-file-pane > :not(.library-file-rows, .file-pane, .file-pane-coming) {
     grid-column: 1 / -1;
   }
-  .library-file-rows ~ .file-pane-coming {
+  /* Nothing filed, nothing to preview: its empty state has the page, where the outline had pushed it 333px down. */
+  .library-file-rows ~ .file-pane-coming:not(:has(~ .empty-state:not(.hidden))) {
     display: block;
     height: 60vh;
     margin: 0;
@@ -18896,8 +18888,9 @@ button.library-image-text:is(:hover, :focus-visible) {
 }
 
 /* The cards' recipe above for a row of a long list beside its page: two thousand bookmarks laid out at once held the
-   page for 1.5 s. A row's own height is kept once drawn; the one holding focus or an open menu is never contained. */
-.beside-list > ul > li:not(:focus-within) {
+   page for 1.5 s. A row's own height is kept once drawn; the one holding focus or an open menu is never contained, nor is
+   the empty state that stands alone there: guessed at a row's height, it came back 120px tall and grew to 223. */
+.beside-list > ul > li:not(:focus-within, .empty-state) {
   content-visibility: auto;
   contain-intrinsic-size: auto 3.5rem;
 }
