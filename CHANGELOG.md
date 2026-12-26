@@ -22,6 +22,7 @@ below). Versioning is `0.x` while the app stabilises.
 - Backgrounds: one fades into the next; shuffle never lands on the one already up; Wander no longer darkens in steps.
 - Microbes: they use the whole page, and no line is drawn across it when one leaves by a side.
 - Graph: a link with a reason has a small diamond at its middle, in every colour, and the key says so.
+- Backgrounds: a place behind the app (Lake, Companion home, Watercolour and the rest) is drawn apart from the page, so picking one no longer stops the app for a moment, and one that moves no longer takes time from typing and scrolling.
 - Screensaver settings: the preview rests when it is not on screen, which cost up to 440 ms of every second.
 - A tab pressed while the app is still starting stays: on a slow start, the page a reload was on no longer opens over it a second later.
 - Words typed into a document just before a reload come back into it with their Undo, also on a slow start.
