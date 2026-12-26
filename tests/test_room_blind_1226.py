@@ -60,8 +60,9 @@ def test_an_undo_in_a_touch_sheet_is_never_faded_out():
     """Source text: the fade is a class a browser measures; on a phone the Undo after a tick was at opacity 0 and still took the tap."""
     body = frontend_text("status.js")
     body = body[body.index("function toastYield"):body.index('document.addEventListener("focusin", (e) => toastYield')]
-    assert 'matchMedia("(hover: none)")' in frontend_text("status-late.js").split("function toastLifts")[1] and "toastLifts(box, area)" in body
-    assert 'toggle("is-yielding", covers && !lift)' in body and 'if (lift) box.classList.add("is-above")' in body
+    lifts = frontend_text("status-late.js").split("function toastLifts")[1]
+    assert 'matchMedia("(hover: none)")' in lifts and 'if (lift) box.classList.add("is-above")' in lifts
+    assert 'toggle("is-yielding", covers && !globalThis.toastLifts?.(box, area))' in body
 
 
 def test_a_dialog_opened_from_a_note_page_is_drawn_over_it():

@@ -1061,9 +1061,7 @@ function toastYield(target = document.activeElement) {
     return (!wide && meets(b, focused)) || (lit && meets(b, lit)) || ((area?.role == "dialog" || !el.toastTimer) && work.some((r) => meets(b, r)));
   });
   //: An Undo in a phone's sheet goes to the top of the window instead of fading (status-late.js).
-  const lift = covers && typeof toastLifts == "function" && toastLifts(box, area);
-  box.classList.toggle("is-yielding", covers && !lift);
-  if (lift) box.classList.add("is-above");
+  box.classList.toggle("is-yielding", covers && !globalThis.toastLifts?.(box, area));
 }
 document.addEventListener("focusin", (e) => toastYield(e.target));
 document.addEventListener("pointerdown", (e) => (toastYield.pressed = e.target), true);

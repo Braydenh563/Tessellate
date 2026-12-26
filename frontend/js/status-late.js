@@ -160,5 +160,7 @@ for (const overlay of document.querySelectorAll(".modal-overlay:not([data-sheet]
 //: With no pointer a faded notice is gone, and in a sheet its button still took the tap: an Undo is read at the top of
 //: the window instead (after a tick on a name's page). A notice that stays stands aside as before.
 function toastLifts(box, area) {
-  return area?.role == "dialog" && [...box.children].some((t) => t.toastUndo) && matchMedia("(hover: none)").matches;
+  const lift = area?.role == "dialog" && [...box.children].some((t) => t.toastUndo) && matchMedia("(hover: none)").matches;
+  if (lift) box.classList.add("is-above");
+  return lift;
 }
