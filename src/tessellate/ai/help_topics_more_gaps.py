@@ -643,11 +643,13 @@ GAPS_META["ocr-correct"] = {"title": "Correct and keep what was read", "path": "
 
 
 def _scenes_said(**named: str) -> str:
-    """The scenes of these groups, a line each, from the page's one list of them."""
-    return "".join(
-        f"- {said}: {', '.join(scene['name'] for scene in screensaver_asks.SCENES.values() if scene['group'] == group)}.\n"
-        for group, said in named.items()
-    )
+    """The scenes of these groups, from the page's one list of them, a dozen to a line."""
+    lines = []
+    for group, said in named.items():
+        names = [scene["name"] for scene in screensaver_asks.SCENES.values() if scene["group"] == group]
+        for start in range(0, len(names), 12):
+            lines.append(f"- {'And' if start else said}: {', '.join(names[start : start + 12])}.\n")
+    return "".join(lines)
 
 
 GAPS_TOPICS.append(
@@ -662,8 +664,8 @@ GAPS_TOPICS.append(
             "## Start and stop\n"
             "- Press {keys:screensaver}, or Start screensaver in the command palette or Find anything.\n"
             "- Right-click Lock in the top bar, use the App menu on a phone, or the lock screen's own button.\n"
-            "- In Chat, say start the lake screensaver, turn the screensaver off, make the screensaver wait ten minutes, change the screensaver every 10 minutes, or reset the screensaver.\n"
-            "- Any key, press, touch or move of the mouse ends it, and does nothing else.\n"
+            "- In Chat, say start the lake screensaver, make the screensaver wait ten minutes, or reset the screensaver.\n"
+            "- Any key, press or move of the mouse ends it, and does nothing else.\n"
             "## Choose the scene\n"
             "- Settings, Appearance, Screensaver has a card for each scene, with a live preview.\n"
             f"{_scenes_said(full='Full scenes', light='Light scenes, for a bright room')}"

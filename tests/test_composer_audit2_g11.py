@@ -94,6 +94,14 @@ def test_forgetting_contradictions_and_patterns_are_answered_from_the_notebook(s
     assert chat_extra.notebook_events(session, "summarise harbor", now=NOW) is None
 
 
+@pytest.mark.parametrize("order", ["remind me to buy milk after work", "remind me in the morning to check the starter"])
+def test_an_order_for_a_reminder_is_not_a_question_about_when_you_write(session, order):
+    """Both were answered with a line about dated notes (audit 1222)."""
+    from tessellate.api import chat_extra
+
+    assert chat_extra.notebook_events(session, order, now=NOW) is None
+
+
 def test_the_model_path_is_handed_the_same_facts(session):
     from tessellate.api import chat_extra
 

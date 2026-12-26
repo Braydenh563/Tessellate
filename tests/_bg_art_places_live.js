@@ -172,7 +172,9 @@ async function choices(page) {
   await pick('bg-turn', 'quarter'); await wait(200); out.quarter = await pref('bg-turn');
   await card('moon'); out.picked = [await pref('bg-turn'), await page.evaluate(() => startBgArt.style)];
   await press('bg-as-screensaver'); await wait(400); out.saver = await page.evaluate(async () => (await screensaverDo('read')).scene);
-  await pick('bg-face', 'dots'); await press('bg-reset'); await wait(200); await page.click('.confirm-overlay .confirm-actions button.danger'); await wait(300); // more than one change: it asks
+  await pick('bg-face', 'dots'); await press('bg-reset');
+  //: The reset asks what to keep (`askReset`): everything stays ticked and goes.
+  await page.locator('.confirm-overlay button', { hasText: /^Reset/ }).click(); await wait(200);
   out.reset = await page.evaluate(() => ['bg-style', 'bg-face', 'bg-mix', 'bg-turn'].filter((key) => prefs.has(key)));
   out.off = await page.evaluate(() => document.getElementById('bg-reset').disabled);
   out.notices = await page.evaluate(() => [...document.querySelectorAll('.toast')].map((one) => one.textContent.trim()));

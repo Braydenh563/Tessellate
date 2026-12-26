@@ -399,6 +399,9 @@
       const back = before || (locked() ? byId("lock-password") : null);
       if (back && document.activeElement !== back) back.focus({ preventScroll: true });
       layer.remove();
+      //: The press that ended it is swallowed, so a figure that had dozed off in it was never woken: its wakers, run now that
+      //: it is out of the page, let it go. Kept, each start left a figure's thousand nodes behind (L-general-7502).
+      globalThis.atlasTailCalm?.rest.stir?.();
       tell(false);
     };
     if (looking) gone(); // the background is the app itself, which is wanted back in this frame
@@ -513,6 +516,7 @@
     end: () => shown && finish({}), // as a press would: what is listening goes with it
     //: Everything as it was made, handing back what it was so the caller can offer it again.
     reset: () => change(USUAL).was,
+    usual: () => ({ ...USUAL }),
     settings: () => revealFeature("set-screensaver"),
     //: What the chat's card or the AI's tool asked for: a start, or a patch. Hands back what those keys were and are.
     asked: (patch) => {
