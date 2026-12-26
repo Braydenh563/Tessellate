@@ -195,9 +195,11 @@
       const seen = this.lens().see(...p, out) && out[0] > m && out[1] > m && out[0] < s.dims.w - m && out[1] < s.dims.h - m;
       if (!always && seen && out[2] < this.cam.dist + 0.1) return true;
       s.userZoomed = true;
-      const near = this.cam.dist < this.cam.fit * 0.8 ? 0.8 : 0;
+      //: By how near it will be: from the whole scene in one go, the deepest note ended under the legend.
+      const dist = always ? Math.min(this.cam.dist, always) : this.cam.dist;
+      const near = dist < this.cam.fit * 0.8 ? 0.8 : 0;
       const turn = this.level(S.facing(...p));
-      this.go({ ...turn, ox: 0, oy: 0, x: p[0] * near, y: p[1] * near, z: p[2] * near, ...(always ? { dist: Math.min(this.cam.dist, always) } : {}) });
+      this.go({ ...turn, ox: 0, oy: 0, x: p[0] * near, y: p[1] * near, z: p[2] * near, dist });
       return true;
     }
     //: Nearer or further by `factor`, keeping what is under `at` (the pointer) where it is.
@@ -247,6 +249,7 @@
       const tokens = GC.s.gcTokens;
       const key = [s.epoch, s.timeCutoff ?? "", gcStill()].join("|");
       if (this.key === key && this.tokens === tokens && this.painter === paint) return;
+      if (!this.still && this.key) S.key.changed();
       Object.assign(this, { key, tokens, painter: paint, litFor: undefined });
       const night = dark();
       this.night = night;

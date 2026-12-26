@@ -264,6 +264,7 @@ class El {
   focus() {}
   get firstChild() { return this.children[0]; }
   get words() { return this.gone ? "" : this.textContent + this.children.map((c) => c.words ?? c).join(""); }
+  querySelectorAll() { return []; }
   querySelector(q) { const all = (e) => e.children.flatMap((c) => (c.children ? [c, ...all(c)] : []));
     return all(this).find((c) => c.names.has(q.slice(1))) || null; }
   getBoundingClientRect() { return { left: 0, top: 0, right: this.broad ? 380 : 200, bottom: 90, width: this.broad ? 380 : 200 }; }
@@ -306,15 +307,19 @@ const said = ["galaxy", "brain", "islands", "city", "ocean"].map((kind) => { S.k
 const go = () => key.querySelector(".graph-scene-key-acts").children[0].on.click();
 S.key.settle(solid("city")); go();
 S.key.settle(solid("brain")); go(); const lit = [...graphHighlightIds];
+go(); const twice = graphHighlightIds;
+go(); S.key.settle(solid("city")); const next = graphHighlightIds;
+S.key.settle(solid("brain")); go(); const other = (graphHighlightIds = new Set([9]));
 S.key.leave();
-console.log(JSON.stringify({ said, looked, lit, left: [key.words, key.classList.contains("hidden")] }));""")
+console.log(JSON.stringify({ said, looked, lit, out: [twice, next, graphHighlightIds === other], left: [key.words, key.classList.contains("hidden")] }));""")
     galaxy, brain, islands, city, ocean = out["said"]
     assert "Best linked: Note 3, 4 links" in galaxy and "What galaxy says." in galaxy
     assert "Biggest part: Work, 3 notes" in brain
     assert "On the water: 1 note with no links" in islands
     assert "Tallest: Note 3, 300 words" in city and "Back to" in city and "Web" in city
     assert "Deepest: Note 0, changed" in ocean
-    assert out["looked"] == [3, 3] and out["lit"] == [1, 2, 3]
+    assert out["looked"][:2] == [3, 3] and out["lit"] == [1, 2, 3]
+    assert out["out"] == [None, None, True], "a second press or the next scene puts it out, and nobody else's"
     assert out["left"] == ["", True]
 
 
@@ -369,3 +374,24 @@ console.log(JSON.stringify([light(40, 1600), light(420, 1600), light(420, 460)])
     few, many, phone = out
     assert few > 0.01
     assert many < few * 4 and phone < few * 6, out
+
+
+@needs_node
+def test_the_key_finds_again_when_the_time_slider_moves():
+    out = _key("""
+const S = window.Graph3d;
+let seen = () => true;
+globalThis.GraphCanvasKit.gcVisibleAtTime = (node) => seen(node);
+globalThis.setTimeout = (work) => { work(); return 1; };
+S.key.settle(solid("city")); const all = key.words.includes("Note 3, 300 words");
+seen = (node) => node.id < 2; S.key.changed();
+console.log(JSON.stringify([all, key.words.includes("Note 1, 100 words")]));""")
+    assert out == [True, True]
+    assert "S.key.changed()" in (JS / "graph-3d.js").read_text(encoding="utf-8")
+
+
+def test_a_flight_to_a_note_puts_it_in_the_middle_from_the_whole_scene_too():
+    """Judged by where the view stood, not where it was going: the Ocean's deepest note ended under the legend."""
+    look = (JS / "graph-3d.js").read_text(encoding="utf-8")
+    look = look[look.index("    look(node, always = false) {") :][:1100]
+    assert "const near = dist < this.cam.fit" in look and look.index("const dist = always") < look.index("const near")

@@ -65,11 +65,24 @@
     return said ? [what, `${named(i)}, ${said}`, [i]] : null;
   }
 
+  //: The notes a finding lit, put out by a second press and with their scene; a highlight of anyone else's stays. True when
+  //: there was one.
+  let lit = null;
+  function unlight() {
+    const mine = lit && graphHighlightIds === lit;
+    lit = null;
+    if (!mine) return false;
+    graphHighlightIds = null;
+    applyGraphHighlight();
+    return true;
+  }
+
   function show([, , own]) {
     const notes = own.map((i) => s.nodes[i]);
     solid.guest = notes.length === 1 ? notes[0].id : null;
     if (notes.length === 1) return solid.look(notes[0], 1.5);
-    graphHighlightIds = new Set(notes.map((node) => node.id));
+    if (unlight()) return;
+    graphHighlightIds = lit = new Set(notes.map((node) => node.id));
     applyGraphHighlight();
     if (solid.kind === "islands") solid.frame();
     else solid.frame(false, notes);
@@ -90,7 +103,9 @@
   }
   const hint = () => (matchMedia("(pointer: coarse)").matches ? "Drag to turn, pinch to come nearer, tap a note to open it." : "Drag to turn, scroll to come nearer, press a note to open it.");
 
+  let again = 0;
   function fill() {
+    const at = [...el.querySelectorAll("button")].indexOf(document.activeElement);
     const picker = document.getElementById("graph-layout");
     const title = (value) => [...picker.options].find((option) => option.value === value).textContent;
     const list = solid.told.map((_, i) => i).filter((i) => GC.gcIsNote(s.nodes[i]) && GC.gcVisibleAtTime(s.nodes[i], s));
@@ -115,6 +130,7 @@
     el.fold.classList.add("icon-only");
     el.replaceChildren(make("strong", { textContent: title(solid.kind) }), more, el.fold);
     fold(el.classList.contains("folded"));
+    if (at >= 0) el.querySelectorAll("button")[at]?.focus({ preventScroll: true }); // filled again under a hand on the keys
   }
   //: Folded it is the scene's name and the way to open it.
   function fold(on) {
@@ -135,10 +151,16 @@
     settle(next) {
       const other = solid?.kind !== next.kind;
       solid = next;
+      if (other) unlight();
       if (other) el.classList.toggle("folded", prefs.get(FOLDED, null) === "1");
       fill();
       place();
       if (other && !s.userZoomed) solid.frame();
+    },
+    //: The time slider moved, or a note changed: what it found is found again once that has come to rest.
+    changed() {
+      clearTimeout(again);
+      again = setTimeout(() => solid && fill(), 250);
     },
     //: Where the key stands on the map, while it is up.
     box() {
@@ -161,6 +183,7 @@
     },
     leave() {
       solid = null;
+      unlight();
       place();
       el.replaceChildren();
     },
