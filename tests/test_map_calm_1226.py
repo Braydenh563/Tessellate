@@ -258,3 +258,32 @@ def test_a_fishbones_line_from_the_head_runs_along_the_spine(client):
     for name in ("near", "far"):
         right = items[name]["x"] + items[name]["w"]
         assert any(abs(e["x2"] - right) < 0.001 and 0 <= e["x1"] - right < 0.02 for e in row["preview_edges"])
+
+
+def test_a_radial_maps_cross_link_bows_round_a_topic_instead_of_running_round_the_branch():
+    """The column walk, which a radial or free map has no columns for, ran 2.25 times the distance (L-mindmap-6651)."""
+    radial = _file("whiteboard-map-radial.js")
+    code = radial[radial.index("wbMapCrossLinkLook.round = ") : radial.index("//: Where a drawn line starts and ends")]
+    at = _file("whiteboard-map-notes.js")
+    cubic = at[at.index("  function wbMapCubicAt(") : at.index("  function wbMapRibbonD(")]
+    got = _node_js(
+        "const wbMapCrossLinkLook = {}, wbMapConcealed = () => new Set(), wbMapGapDepth = () => 40;\n"
+        "const wbMapNodeSize = () => ({w: 100, h: 40});\n"
+        "const nodes = [{id: 1, x: 0, y: 300}, {id: 2, x: 0, y: 0}, {id: 3, x: 600, y: 0}, {id: 4, x: 300, y: 0}];\n"
+        "const index = {nodes, roots: [nodes[0]], byId: new Map(nodes.map((n) => [n.id, n]))};\n"
+        "let wbMapCrossLinkMemo;\n"
+        f"{cubic}\n{code}\n"
+        "const draw = (layout) => { wbMapCrossLinkMemo = {};\n"
+        "  return wbMapCrossLinkLook.round(nodes[1], nodes[2], index, layout, 'M100 20L600 20'); };\n"
+        "const free = draw('free');\n"
+        "const n = free.match(/-?[\\d.]+/g).map(Number);\n"
+        "const p = [0, 2, 4, 6].map((i) => ({x: n[i], y: n[i + 1]}));\n"
+        "let length = 0, last = p[0], through = 0;\n"
+        "for (let i = 1; i <= 100; i++) { const q = wbMapCubicAt(i / 100, ...p); length += Math.hypot(q.x - last.x, q.y - last.y);\n"
+        "  through += q.x > 300 && q.x < 400 && q.y > 0 && q.y < 40; last = q; }\n"
+        "console.log(JSON.stringify({radial: draw('radial') === free, cubic: /^M[^LQ]+C[^LQ]+$/.test(free), through,\n"
+        "  ratio: length / Math.hypot(p[3].x - p[0].x, p[3].y - p[0].y), tree: /Q/.test(draw('tree-right') || 'Q')}))"
+    )
+    assert got["radial"] and got["cubic"] and got["tree"]
+    assert got["through"] == 0
+    assert got["ratio"] < 1.4
