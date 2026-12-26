@@ -35,8 +35,8 @@ def test_the_file_is_wrapped_and_exports_one_name():
 
 
 def test_it_loads_with_library_js_and_after_it():
-    app = _read("frontend", "js", "app.js")
-    line = re.search(r"libraryList: \[([^\]]*)\]", app).group(1)
+    table = _read("frontend", "js", "lazy-entries.js")
+    line = re.search(r"libraryList: \[([^\]]*)\]", table).group(1)
     assert line.index("/js/library.js") < line.index("/js/library-links.js")
 
 
