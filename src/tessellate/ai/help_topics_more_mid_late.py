@@ -116,7 +116,7 @@ MID_LATE_TOPICS.extend(
             "body": (
                 "Notes, Promises lists what you owe people and what they owe you.\n"
                 "## What it reads\n- It reads sentences you write: I told Lena I'd send her two case studies, borrowed Dan's drill.\n"
-                "- Also still waiting on Tom for the budget, or Priya to test the wording.\n"
+                "- Also still waiting on Tom for the budget.\n"
                 "- No model is used; a row is the sentence, and pressing it opens the note there.\n"
                 "- Likely by means the day was guessed from what it is, as in a Christmas present.\n"
                 "- Private and archived notes ask for nothing.\n"
@@ -129,7 +129,7 @@ MID_LATE_TOPICS.extend(
                 "- One it missed: select words of it in the note, then Mark as a guess in the menu.\n"
                 "- Those still ahead are behind one line; a row's menu has Not a guess.\n"
                 "- A line added to an old note counts from that edit, or from a date written by it.\n"
-                "- One you see and leave is not asked again; one not seen for two months is let go.\n- From five marked, the counts are shown.\n"
+                "- One you see and leave is not asked again; one not seen for two months is let go.\n- Your answers are under Settled, to read or change; from five, the counts show.\n"
                 "## Rows and questions\n- Tick one when it is done; a tick box in its note is ticked too.\n- Press a name for everything between you and that person.\n"
                 "- A row can be with several people: one tick covers all, and one person done leaves the rest.\n"
                 "- The row's menu has Remind me, and Set aside for a row that is not a promise.\n"

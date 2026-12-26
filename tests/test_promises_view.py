@@ -87,7 +87,14 @@ def test_due_guesses_are_asked_in_the_open_view_only_with_four_answers_and_an_un
     assert 'view.state === "open" && !view.person && asked && (asked.due.length || asked.later_total || asked.score)' in view
     for state in ("right", "wrong", "partly", "dropped"):
         assert f'["{state}", "ph:' in view
-    assert 'offerUndo(label, said, () => send("clear").then(() => load()).then(back_to)' in view
+    assert 'offerUndo(label, said, () => send(item.state || "clear").then(() => load()).then(back_to)' in view
     assert 'focusBack(guessRows(), item.id, control)' in view
     assert "`Written ${dayWords(item.at)}`" in view
     assert '"/promises/guesses/asked"' in view and "document.hidden" in view
+
+
+def test_answered_guesses_are_under_settled_and_the_rest_under_set_aside():
+    """Source text: drawn by the browser, and there is no unit harness for this view."""
+    view = frontend_text("promises-view.js")
+    assert 'view.state === (one.state === "dropped" ? "dropped" : "settled")' in view
+    assert "if (told.length) root.append(toldGuesses(told));" in view

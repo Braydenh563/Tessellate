@@ -485,7 +485,7 @@ def _flat(said: str, timed: bool) -> bool:
 
 def asked_on(sentence: str, written: datetime) -> date:
     """The day to ask about a sentence somebody says is a guess: the one it names, or a season on."""
-    return promises_guess_when.when(sentence, written) or written.date() + UNDATED
+    return promises_guess_when.just_gone(sentence, written) or promises_guess_when.when(sentence, written) or written.date() + UNDATED
 
 
 def read(sentence: str, written: datetime) -> date | None:

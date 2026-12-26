@@ -621,16 +621,17 @@ class Ledger:
         return copies[0].line.due >= self.today or self._asked_now(copies[0].line.due, marks)
 
     def guesses_json(self) -> dict:
-        """`{due, later, later_total, score}`: the guesses whose day has gone and have no answer, those still ahead of
-        it, and how the answered ones turned out. Each is asked once: one that was seen (`mark_asked`) and left is not
+        """`{due, later, later_total, told, score}`: the guesses whose day has gone and have no answer, those still ahead
+        of it, those the person has answered (the newest answer first), and how they turned out. Each is asked once: one that was seen (`mark_asked`) and left is not
         asked again after that day, and one never seen in as long as a promise takes to go quiet is let go."""
-        due, later, outcomes = [], [], Counter()
+        due, later, told, outcomes = [], [], [], Counter()
         for copies in self.guesses.values():
             said = copies[0]
             marks = [self._marks[s.entry_id, s.key] for s in copies if (s.entry_id, s.key) in self._marks]
-            state = next((state for state, _ in marks if state not in _WAITING), None)
+            state, at = next((mark for mark in marks if mark[0] not in _WAITING), (None, None))
             if state is not None:
                 outcomes[state] += 1
+                told.append((at, said, state))
             elif said.line.due >= self.today:
                 later.append(said)
             elif self._asked_now(said.line.due, marks):
@@ -641,6 +642,10 @@ class Ledger:
             "due": [self._guess(s) for s in sorted(due, key=lambda s: (s.line.due, s.at))],
             "later": [self._guess(s) for s in later[:LATER]],
             "later_total": len(later),
+            "told": [
+                {**self._guess(s), "state": "dropped" if state == NOT_ONE else state, "past": s.line.due < self.today}
+                for _, s, state in sorted(told, key=lambda one: one[0], reverse=True)[:LATER]
+            ],
             "score": score if sum(score.values()) >= SCORE_FROM else None,
         }
 

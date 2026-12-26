@@ -103,6 +103,23 @@ def _length(said: str) -> tuple[int, str] | None:
     return (int(n) if n.isdigit() else _WORDS[n]), _LONG.get(unit, unit)
 
 
+#: How long ago a day may be and still be the one meant by words marked now.
+_JUST_GONE = timedelta(days=31)
+_NEXT_YEARS = timedelta(days=300)
+
+
+def just_gone(sentence: str, written: datetime) -> date | None:
+    """The day a sentence names that had only just gone when it was written: "on December 20", written on the 26th, is
+    not next year's. Only for a guess marked by hand: the reader never takes a sentence about what has happened."""
+    start = written.date()
+    said = sentence.replace("’", "'")
+    ahead = _named(said, start)
+    if ahead is not None and ahead - start < _NEXT_YEARS:
+        return None
+    spans = [windows.span(phrase, start, "past") for _at, _end, phrase in windows.find(said)]
+    return max((span[1] for span in spans if span and start - _JUST_GONE <= span[1] < start), default=None)
+
+
 def when(sentence: str, written: datetime) -> date | None:
     """The day a guess written then can be marked, or None when it names no time."""
     said = sentence.replace("’", "'")

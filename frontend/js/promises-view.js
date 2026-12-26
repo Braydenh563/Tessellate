@@ -234,13 +234,19 @@
       return load();
     }
     const back_to = () => focusBack(guessRows(), item.id, control);
-    offerUndo(label, said, () => send("clear").then(() => load()).then(back_to), () => send(state).then(() => load()));
+    offerUndo(label, said, () => send(item.state || "clear").then(() => load()).then(back_to), () => send(state).then(() => load()));
     await load();
     const left = guessRows();
     (left[Math.min(Math.max(at, 0), left.length - 1)]?.querySelector(control) || $("promises-state").closest(".select-shell")?.querySelector(".select-opener"))?.focus();
   }
 
+  //: An answered guess can be given another answer, or taken back; one put aside is a guess again.
+  const AGAIN = ["clear", "ph:arrow-counter-clockwise Take the answer back", "Took the answer back.", "Took back an answer about a guess", "As if it had not been answered"];
+  const AFTER_ALL = ["clear", "ph:arrow-counter-clockwise A guess after all", "It is a guess again.", "Brought back a guess", "It is asked about after its day"];
+  const TOLD = { right: ["ph-check", "Right"], wrong: ["ph-x", "Wrong"], partly: ["ph-circle-half", "Partly right"] };
+
   const askedRows = () => [...$("promises-sides").querySelectorAll(".guess-row")];
+  const toldRows = () => [...$("promises-sides").querySelectorAll(".guess-told-row")];
   const laterRows = () => [...$("promises-sides").querySelectorAll(".guess-later-row")];
 
   //: A guess that stood in view for a second has been asked: the server puts it to the person today only. The list on
@@ -301,6 +307,34 @@
     return [more, list];
   }
 
+  //: The guesses already answered, under Settled, and the ones that were none, under Set aside: an answer is there to be
+  //: read and changed after its Undo has gone (blind trial, 2026-12-26: it was nowhere).
+  const toldHere = () => (view.person ? [] : (view.reply.guesses?.told || []).filter((one) => view.state === (one.state === "dropped" ? "dropped" : "settled")));
+  function toldGuesses(items) {
+    const section = part("section", "promises-guesses");
+    const head = part("h3", "promises-side-head");
+    head.id = "promises-guesses-head";
+    head.append(glyph("ph-target"), view.state === "dropped" ? "Not guesses, or not worth marking" : "How your guesses turned out");
+    section.setAttribute("aria-labelledby", head.id);
+    const list = part("ul", "promises-list");
+    list.append(...items.map((item) => {
+      const li = part("li", "promise-row guess-told-row");
+      li.dataset.id = item.id;
+      const body = part("div", "promise-body");
+      if (TOLD[item.state]) {
+        const marks = part("span", "promise-chips");
+        marks.append(chip("", ...TOLD[item.state]));
+        body.append(marks);
+      }
+      body.append(quote(item, "", `Written ${dayWords(item.at)}`));
+      const others = [...(item.past ? ANSWERS : []).filter(([state]) => state !== item.state), item.state === "dropped" ? AFTER_ALL : AGAIN];
+      li.append(body, kebabMenu(others.map((one) => ({ label: one[1], title: one[4], run: () => answer(item, one, toldRows, "[aria-haspopup]") })), `Actions for the guess ${item.quote}`));
+      return li;
+    }));
+    section.append(head, list);
+    return section;
+  }
+
   //: Under the two columns, and only when something is asked, waits, or there is enough to say.
   function guesses({ due, later, later_total: waiting, score }) {
     const section = part("section", "promises-guesses");
@@ -359,12 +393,14 @@
       if (option.textContent !== text) option.textContent = text;
     }
     const root = $("promises-sides");
-    const none = !totals.mine && !totals.theirs;
+    const told = toldHere();
+    const none = !totals.mine && !totals.theirs && !told.length;
     root.classList.toggle("is-empty", none);
     root.replaceChildren(...(none ? [nothingAtAll()] : SIDES.map((one) => side(one, view.reply[one[0]], totals[one[0]]))));
     if (Math.max(totals.mine, totals.theirs) > view.shown) root.append(showMore());
     const asked = view.reply.guesses;
     if (view.state === "open" && !view.person && asked && (asked.due.length || asked.later_total || asked.score)) root.append(guesses(asked));
+    if (told.length) root.append(toldGuesses(told));
     watchAsked();
   }
 

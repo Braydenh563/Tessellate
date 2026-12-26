@@ -19,7 +19,6 @@ from sqlalchemy.orm import Session
 
 from tessellate.api import bounds
 from tessellate.core import deps, first_line, zipread
-from tessellate.core.database import MediaUpload
 from tessellate.core.docexport import ASSET_DIR, BUNDLE_SOURCE, bundle_markdown, heading_of
 from tessellate.core.picture_kinds import MEDIA
 from tessellate.repo import uploads as uploads_repo
@@ -172,7 +171,7 @@ def _discard(session: Session, upload_ids: list[int]) -> None:
     """Take back pictures nothing came to name."""
     session.rollback()
     for upload_id in upload_ids:
-        upload = session.get(MediaUpload, upload_id)
+        upload = uploads_repo.get(session, upload_id)
         if upload is not None:
             (deps.get_config().data_dir / "media" / upload.filename).unlink(missing_ok=True)
             uploads_repo.delete_upload(session, upload)

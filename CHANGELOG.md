@@ -18,6 +18,10 @@ below). Versioning is `0.x` while the app stabilises.
 - Promises: select words in a note and choose Mark as a guess for one the app missed; it is asked about once, like the others. The guesses still ahead of their day are behind one line under your promises, each with Not a guess for a sentence read wrongly. Both have Undo (L-world-class-2443).
 - Fixed: Undo on the notice for a changed look said "renderAppearance is not defined" when Settings had not been opened since the app started, though the look did go back.
 - Promises opens sooner the first time after a start: reading 2,000 notes takes about a third less time, and finds the same things (L-world-class-2443).
+- Promises: the guesses you have answered are listed under Settled, with how each turned out, and can be given another answer or have it taken back; the ones you put aside are under Set aside. After Undo had gone they were in no list.
+- Promises: plain facts and plans ("expecting a parcel", "I need to book the van", "we meet on Tuesday") are no longer taken for guesses: 0 of 154 in three fresh trials, from 24.
+- Promises: marking "delivered on December 20" as a guess just after that day asks about it now, not next year.
+- On a phone, the Undo after a row's menu can be seen and pressed when the next row takes the focus.
 - Promises: a guess is asked about once only. One you have seen and left is not asked again after that day (it came back at every visit for two months), and the row says when you wrote it.
 - Predictions: Promises notices a guess by its shape (how sure you are, a claim about what is to come, when it can be told) rather than by a list of words, so far more of the ways people put one are found; one with no day is asked about after three months (L-world-class-2443).
 - Promises: a promise or guess added to an old note counts from the edit that added it, or from the date written beside or above it, not from the day the note began (L-world-class-8550).

@@ -258,3 +258,34 @@ def test_a_question_can_be_one_too(client, write):
 @pytest.mark.parametrize("line", ["# My knee says rain.", "> My knee says rain.", "```\nMy knee says rain.\n```"])
 def test_what_is_not_the_persons_own_sentence_is_not_marked(client, write, line):
     assert _mark(client, write(1, f"Walked home.\n{line}"), "knee says").status_code == 409
+
+
+def test_an_answered_guess_is_listed_with_its_answer_and_can_be_answered_again(client, write):
+    """A blind trial marked one wrong by mistake: with Undo gone it was in no list."""
+    said = _mark(client, write(3, MISSED_DATED), MISSED_DATED).json()
+    _say(client, said["id"], "wrong")
+    (one,) = _guesses(client)["told"]
+    assert (one["id"], one["state"], one["past"], one["quote"]) == (said["id"], "wrong", True, MISSED_DATED)
+    _say(client, said["id"], "right")
+    assert [one["state"] for one in _guesses(client)["told"]] == ["right"]
+    _say(client, said["id"], "clear")
+    assert _guesses(client)["told"] == [] and _quotes(client) == [MISSED_DATED]
+    _say(client, said["id"], "dropped")
+    assert [one["state"] for one in _guesses(client)["told"]] == ["dropped"]
+
+
+@pytest.mark.parametrize("words, days_ago", [
+    ("The parcel comes {day}.", 6),
+    ("The parcel comes {day}, {year}.", 6),
+    ("City win yesterday.", 1),
+])
+def test_a_day_only_just_gone_is_not_next_years(words, days_ago):
+    gone = SUITE_NOW - timedelta(days=days_ago)
+    sentence = words.format(day=f"on {gone:%B} {gone.day}", year=gone.year)
+    assert promises_guess.asked_on(sentence, SUITE_NOW) == gone.date()
+
+
+def test_a_weekday_or_a_month_ahead_is_still_the_next_one():
+    ahead = SUITE_NOW + timedelta(days=20)
+    for sentence in (f"It lands on {ahead:%A}.", f"It lands on {ahead:%B} {ahead.day}."):
+        assert promises_guess.asked_on(sentence, SUITE_NOW) >= SUITE_NOW.date()
