@@ -37,7 +37,10 @@
     return r && r[3] - r[1] < innerHeight / 2 ? r : null;
   }
 
-  const all = (sel, root = document) => [...root.querySelectorAll(sel)].map(rect);
+  //: One skipped by `content-visibility` (Settings' rows below the fold) is not drawn, so it covers nothing; asked its
+  //: rect it was laid out one at a time, 29 passes in one Appearance press (330ms at 4x).
+  const drawn = (el) => el.checkVisibility?.({ contentVisibilityAuto: true }) ?? true;
+  const all = (sel, root = document) => [...root.querySelectorAll(sel)].filter(drawn).map(rect);
   //: The open dialog, the last one opened: every control in it that is drawn.
   const dialog = () => [...document.querySelectorAll(".modal-overlay[aria-modal=true]:not(.hidden, [data-panel-min])")].pop() || null;
 
@@ -62,7 +65,7 @@
     const page = at !== null && modal?.id === "settings-modal" && modal.querySelector(".modal-content");
     if (!page || Math.abs(at - card[1]) <= card[3] - card[1] + 2 * GAP) return at;
     const fixed = [...modal.querySelectorAll("button:not(.panel-grip), select, input, textarea, a")].filter((el) => !page.contains(el));
-    return top(card, [focused(), ...all(OPEN), ...fixed.map(rect)].filter(Boolean), band);
+    return top(card, [focused(), ...all(OPEN), ...fixed.filter(drawn).map(rect)].filter(Boolean), band);
   }
 
   //: **A toast that had to fade keeps its time**: it cannot be read or pressed, so its life starts when it is drawn again.

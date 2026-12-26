@@ -86,3 +86,38 @@ console.log(JSON.stringify(box.style.top ?? null));
     out = subprocess.run([node, "-e", script], capture_output=True, text=True, timeout=30, check=True).stdout
     #: Above the row, with the gap: 810 - 8 - 100.
     assert json.loads(out) == "702px"
+
+
+def test_a_row_the_browser_is_not_drawing_is_never_asked_for_its_box():
+    """Each box asked of a row skipped by `content-visibility` lays that row out: 29 passes in one Appearance press."""
+    node = shutil.which("node")
+    if not node:
+        pytest.skip("node is not installed")
+    script = f"""
+let asked = [];
+const control = (name, drawn) => ({{
+  checkVisibility: () => drawn,
+  getClientRects: () => (asked.push(name), [1]),
+  getBoundingClientRect: () => ({{ left: 0, top: 0, right: 10, bottom: 10, width: 10, height: 10 }}),
+}});
+const box = {{
+  dataset: {{}}, style: {{}}, matches: () => false, getBoundingClientRect: () => ({{ top: 0 }}),
+  children: [control("toast", true)], classList: {{ contains: () => false }},
+}};
+const modal = {{ id: "m", querySelectorAll: () => [control("shown", true), control("skipped", false)] }};
+const document = {{
+  addEventListener() {{}},
+  getElementById: () => box,
+  querySelectorAll: (sel) => (sel.startsWith(".modal-overlay") ? [modal] : []),
+  activeElement: null,
+}};
+const window = {{}};
+const innerWidth = 1920, innerHeight = 1080;
+const addEventListener = () => {{}};
+const afterFrames = (fn) => fn();
+{script_file_text("toast-place.js")}
+window.toastPlace();
+console.log(JSON.stringify(asked));
+"""
+    asked = json.loads(subprocess.run([node, "-e", script], capture_output=True, text=True, timeout=30, check=True).stdout)
+    assert "shown" in asked and "skipped" not in asked
