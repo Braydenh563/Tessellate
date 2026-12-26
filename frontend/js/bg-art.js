@@ -385,7 +385,7 @@
       index, strain, form, hue,
       branch: gene.span(19, 101, 0.025, 0.055) * (form === "rhizome" ? 0.6 : 1),
       angle: gene.span(29, 97, 0.35, 0.95),
-      curl: gene.span(31, 83, 0.03, 0.12),
+      curl: gene.span(31, 83, 0.01, 0.036), // more, and a thread goes round on itself until it is a ball
       step: gene.span(11, 71, 0.8, 1.4),
       weight: gene.span(13, 59, 0.8, 1.5) * (form === "rhizome" ? 1.35 : 1),
       seed: (gene.sum % 997) / 10,

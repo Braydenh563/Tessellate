@@ -7,6 +7,7 @@ below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
 
+- Backgrounds and screensavers: a soft nebula with no cracks in it, gold light in teal water, Marbled paper follows the dark theme, Watercolour hills and seas run off the foot of the sheet, snowflakes lie side by side, and mycelium branches instead of balling up.
 - City windows: the time stands in the sky, clear of the roofs; a tower could be behind the date.
 - Battery savers follow the window: turned or resized, each is made again for the new size. The time could be left off the side of a narrower window.
 - Settings, Appearance: Clear my changes says what it clears, and it and Reset theme can both be undone. Resetting the whole page no longer leaves a setting behind that only matched the look it was reset from.

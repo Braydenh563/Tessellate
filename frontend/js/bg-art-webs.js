@@ -39,20 +39,22 @@
     return ns;
   }
 
-  // A river of dust across the window on a slant: noise, thickest along the middle, with dark lanes in it, cooler at one
-  // end than at the other. Three round glows were here, and read as three lamps behind a sheet.
+  // A river of dust across the window on a slant: noise, thickest along the middle, thinner in broad patches, cooler at one
+  // end than at the other. The lanes were the lines where the noise crosses its middle, which close: a dark sky read as
+  // cracked glass. Three round glows were here, and read as three lamps behind a sheet.
   function bgRiver(p, ctx, g, w, h) {
     const img = g.createImageData(w, h), out = new Uint32Array(img.data.buffer);
     const lat = bgLattice(Math.floor(p.random(1e6))), dust = new Uint8Array(w), lane = new Uint8Array(w);
     const slant = p.random(0.35, 0.8) * (p.random() < 0.5 ? -1 : 1), across = Math.cos(slant), along = Math.sin(slant), span = Math.min(w, h);
     const inks = Array.from({ length: 65 }, (_, i) => bgHslToRgb(ctx.baseHue - 46 + i * 1.6, ctx.dark ? 58 : 62, ctx.dark ? 46 : 64));
+    const soft = (v) => v * v * (3 - 2 * v);
     for (let y = 0; y < h; y++) {
       bgFbmRow(lat, dust, w, 0, 0.032, y * 0.032);
       bgFbmRow(lat, lane, w, 70, 0.05, y * 0.05 + 40);
       for (let x = 0; x < w; x++) {
         const off = ((x - w / 2) * -along + (y - h / 2) * across) / span, run = ((x - w / 2) * across + (y - h / 2) * along) / w;
         const thick = Math.exp(-((off + (dust[x] - 128) / 700) ** 2) * 16);
-        const cloud = bgClamp((dust[x] - 62) / 130, 0, 1), dark = 1 - 0.75 * Math.exp(-(((lane[x] - 128) / 16) ** 2)) * thick;
+        const cloud = soft(bgClamp((dust[x] - 40) / 150, 0, 1)), dark = 1 - 0.5 * soft(bgClamp((lane[x] - 104) / 84, 0, 1)) * thick;
         const [r, b, c] = inks[bgClamp(Math.round(32 + run * 44 + (lane[x] - 128) / 5), 0, 64)];
         const a = (0.1 + 0.9 * thick) * cloud * dark * (ctx.dark ? 0.6 : 0.5);
         out[y * w + x] = ((a * 255) << 24 | c << 16 | b << 8 | r) >>> 0;

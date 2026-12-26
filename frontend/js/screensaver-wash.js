@@ -8,13 +8,13 @@
   const NAMES = Array.from({ length: MOST }, (_, i) => i);
   //: x, y, wide, high; then colour, how strong, how wet. `ink` is what each lets through of white, as paint does.
   const WASH_FS = `in vec2 at; out vec4 o; uniform sampler2D noise; uniform float fresh, wideness; uniform vec2 shift;
-${NAMES.map((i) => `uniform vec4 b${i}, c${i}; uniform vec2 w${i};`).join("\n")}
+${NAMES.map((i) => `uniform vec4 b${i}, c${i}; uniform vec3 w${i};`).join("\n")}
 vec2 warp; float grain;
-void lay(vec4 b, vec4 ink, vec2 wet, inout vec3 col){ if (ink.a < 0.004) return; vec2 d = (at + warp * (26.0 + 92.0 * wet.x) - b.xy) / b.zw; float r = length(d); if (r > 1.35) return;
-  float ragged = (texture(noise, at * 0.0052 + b.xy * 0.01).r - 0.5) * (0.24 + 0.5 * wet.x) + (texture(noise, at * 0.021 + b.yx * 0.01).g - 0.5) * 0.1; r += ragged;
+void lay(vec4 b, vec4 ink, vec3 wet, inout vec3 col){ if (ink.a < 0.004) return; vec2 d = (at + warp * (26.0 + 92.0 * wet.x) - b.xy) / b.zw; float r = length(d); if (r > 1.35) return;
+  float ragged = (texture(noise, at * 0.0052 + b.xy * 0.01).r - 0.5) * (0.24 + 0.5 * wet.x) + (texture(noise, at * 0.021 + b.yx * 0.01).g - 0.5) * 0.1; r += ragged * (wet.z > 0.0 ? min(1.0, 150.0 / b.w) : 1.0);
   float soft = mix(0.018, 0.34, wet.x); float body = 1.0 - smoothstep(1.0 - soft, 1.0, r); float rim = exp(-pow((r - 0.968) / 0.026, 2.0)) * (1.0 - wet.x) * wet.y;
   float pool = 0.62 + 0.5 * texture(noise, at * 0.0019 + b.xy * 0.003).g; float back = smoothstep(0.55, 0.62, texture(noise, at * 0.0034 - b.xy * 0.002).r) * 0.18;
-  float dens = ink.a * (body * (pool - back) * (0.82 + grain * 0.42) + rim * 0.62); col *= pow(max(ink.rgb, vec3(0.02)), vec3(dens * 1.35)); }
+  float dens = ink.a * (body * (pool - back) * (0.82 + grain * 0.42) + rim * 0.62) * (1.0 - wet.z * smoothstep(-0.95, 0.1, d.y)); col *= pow(max(ink.rgb, vec3(0.02)), vec3(dens * 1.35)); }
 void main(){ warp = vec2(texture(noise, at * 0.0011 + shift).r, texture(noise, at * 0.0011 + shift + 0.37).g) - 0.5; float tooth = texture(noise, at * 0.017).b * 0.6 + texture(noise, at * 0.043).b * 0.4; grain = tooth - 0.5;
   vec3 col = vec3(0.982, 0.968, 0.935);
 ${NAMES.map((i) => `  lay(b${i}, c${i}, w${i}, col);`).join("\n")}
@@ -29,31 +29,38 @@ ${NAMES.map((i) => `  lay(b${i}, c${i}, w${i}, col);`).join("\n")}
     { sky: [0.8, 0.8, 0.86], far: [0.6, 0.66, 0.74], near: [0.4, 0.46, 0.54], warm: [0.9, 0.42, 0.38], deep: [0.2, 0.22, 0.28] },
   ];
   //: One wash: where, how big, what colour, how strong, how wet (1 runs, 0 keeps its edge), how long it takes to get there.
-  const wash = (x, y, w, h, colour, strong, wet, secs = 26) => ({ x, y, w, h, colour, strong, wet, secs });
+  const wash = (x, y, w, h, colour, strong, wet, secs = 26) => ({ x, y, w, h, colour, strong, wet, secs, down: 0 });
+  //: Ground, or water: from its top edge down past the foot of the sheet, thinner as it goes, as a loaded brush leaves it.
+  //: Bands with a foot of their own hung in the air with bare paper under them.
+  const band = (x, top, w, colour, strong, wet, down, secs = 30) => ({ ...wash(x, 1090, w, 1090 - top, colour, strong, wet, secs), down });
   const PICTURES = {
     hills(roll, box, w) {
       const sun = w * roll.of(0.2, 0.62);
+      const near = [band(w * 0.26, 640, w * 0.7, box.near, 0.66, 0.16, 0.7, 34), band(w * 0.86, 690, w * 0.66, box.near, 0.76, 0.12, 0.6, 34)];
+      const ridge = (x) => Math.min(...near.map((b) => b.y - b.h * Math.sqrt(Math.max(0, 1 - ((x - b.x) / b.w) ** 2))));
+      //: A few trees together where the ridge is, with their feet in it.
+      const wood = w * roll.of(0.1, 0.9);
+      const tree = (i) => { const [x, tall] = [wood + (i - 1.5) * 52 + roll.near(14), roll.of(56, 96)]; return wash(x, ridge(x) + 42 - tall, tall * 0.26, tall, box.deep, 0.8, 0.02, 12); };
       return [wash(w * roll.of(0.3, 0.7), 210, w * 0.72, 330, box.sky, 0.6, 1, 40), wash(sun, 300, 86, 86, box.warm, 0.95, 0.06, 14), wash(sun, 330, 330, 210, box.warm, 0.32, 1, 34),
-        ...[0, 1, 2].map((i) => wash(w * roll.of(0.05 + i * 0.3, 0.35 + i * 0.3), 620 + roll.near(30), w * roll.of(0.24, 0.36), roll.of(130, 210), box.far, 0.62, 0.05 + 0.1 * i, 30)),
-        wash(w * 0.3, 800, w * 0.5, 190, box.near, 0.72, 0.12, 34), wash(w * 0.86, 850, w * 0.44, 230, box.near, 0.86, 0.04, 34), wash(w * 0.5, 980, w * 0.7, 130, box.deep, 0.66, 0.4, 30),
-        ...[0, 1, 2, 3].map((i) => wash(w * (0.12 + 0.24 * i) + roll.near(60), 760 - roll.of(0, 60), roll.of(16, 26), roll.of(76, 150), box.deep, 0.8, 0.02, 12))];
+        ...[0, 1, 2].map((i) => band(w * roll.of(0.05 + i * 0.3, 0.35 + i * 0.3), roll.of(430, 540), w * roll.of(0.36, 0.5), box.far, 0.6, 0.12 + 0.08 * i, 0.85)),
+        ...near, ...[0, 1, 2, 3].map(tree), band(w * 0.5, 850, w * 1.1, box.deep, 0.62, 0.4, 0.3)];
     },
     poppies(roll, box, w) {
       const heads = Array.from({ length: 5 }, (_, i) => [w * (0.14 + 0.18 * i) + roll.near(70), roll.of(240, 560), roll.of(80, 150)]);
-      return [wash(w * roll.of(0.3, 0.6), roll.of(320, 520), w * 0.55, 380, box.sky, 0.34, 1, 44), wash(w * 0.5, 960, w * 0.62, 170, box.near, 0.5, 0.8, 36),
+      return [wash(w * roll.of(0.3, 0.6), roll.of(320, 520), w * 0.55, 380, box.sky, 0.34, 1, 44), band(w * 0.5, 800, w * 0.95, box.near, 0.5, 0.8, 0.3, 36),
         ...heads.map(([x, y, r]) => wash(x, y, r, r * roll.of(0.72, 0.95), box.warm, roll.of(0.72, 1), roll.of(0.05, 0.3), 24)),
         ...heads.slice(0, 4).map(([x, y, r]) => wash(x + roll.near(16), (y + r * 0.7 + 960) / 2, 7, (960 - y - r * 0.7) / 2, box.near, 0.9, 0.01, 16)), ...heads.slice(0, 3).map(([x, y, r]) => wash(x, y + r * 0.12, r * 0.26, r * 0.22, box.deep, 0.95, 0.25, 10))];
     },
     sea(roll, box, w) {
       const at = w * roll.of(0.3, 0.7);
-      return [wash(w * 0.5, 200, w * 0.7, 330, box.sky, 0.5, 1, 40), wash(w * roll.of(0.1, 0.9), 250, 300, 120, box.far, 0.42, 1, 30), wash(w * 0.5, 560, w * 0.72, 54, box.far, 0.62, 0.05, 30), wash(w * 0.4, 680, w * 0.66, 90, box.near, 0.5, 0.14, 32), wash(w * 0.62, 830, w * 0.72, 130, box.near, 0.66, 0.3, 32), wash(w * 0.5, 980, w * 0.7, 90, box.deep, 0.6, 0.5, 30),
+      return [wash(w * 0.5, 200, w * 0.7, 330, box.sky, 0.5, 1, 40), wash(w * roll.of(0.1, 0.9), 250, 300, 120, box.far, 0.42, 1, 30), band(w * 0.5, 520, w * 1.7, box.far, 0.62, 0.1, 0.8), band(w * 0.4, 630, w * 1.3, box.near, 0.5, 0.22, 0.75, 32), band(w * 0.62, 750, w * 1.4, box.near, 0.6, 0.3, 0.6, 32), band(w * 0.5, 890, w * 1.5, box.deep, 0.56, 0.5, 0.3),
         wash(at + 34, 440, 40, 118, box.warm, 0.9, 0.02, 14), wash(at - 30, 470, 24, 86, box.warm, 0.5, 0.02, 14), wash(at, 584, 92, 22, box.deep, 0.95, 0.02, 12), wash(at + 10, 690, 56, 90, box.warm, 0.34, 0.7, 24), wash(w * roll.of(0.75, 0.95), 520, 160, 60, box.far, 0.6, 0.04, 22)];
     },
     still(roll, box, w) {
       const at = w * roll.of(0.36, 0.6);
       //: A bunch in a jar: the stalks go down into it, and the heads lean out over its mouth. Heads with no stalks were blots.
       const head = (i) => at + (i - 1.5) * 104 + roll.near(18);
-      return [wash(at, 520, w * 0.42, 420, box.sky, 0.36, 1, 44), wash(w * 0.5, 940, w * 0.66, 160, box.far, 0.5, 0.5, 36),
+      return [wash(at, 520, w * 0.42, 420, box.sky, 0.36, 1, 44), band(w * 0.5, 800, w * 0.95, box.far, 0.5, 0.5, 0.4, 36),
         ...[0, 1, 2, 3].map((i) => wash(at + (i - 1.5) * 50, 470 + Math.abs(i - 1.5) * 14, 6 + (i % 2) * 15, 128 - (i % 2) * 40, box.near, 0.85, 0.03, 16)),
         wash(at, 836, 210, 24, box.deep, 0.5, 0.5, 20), wash(at, 700, 118, 138, box.far, 0.85, 0.04, 28), wash(at, 580, 92, 24, box.deep, 0.62, 0.05, 18),
         ...[0, 1, 2, 3].map((i) => wash(head(i), 270 + Math.abs(i - 1.5) * 62 + roll.near(24), roll.of(62, 88), roll.of(54, 76), i % 2 ? box.warm : P.mix(box.warm, box.far, 0.5), 0.9, roll.of(0.05, 0.3), 22)),
@@ -67,7 +74,7 @@ ${NAMES.map((i) => `  lay(b${i}, c${i}, w${i}, col);`).join("\n")}
     ctx.fillRect(0, 0, k.size[0], 1000);
     ctx.globalCompositeOperation = "multiply";
     for (const i of NAMES) {
-      const [[x, y, w, h], c, [wet, dry]] = [values[`b${i}`], values[`c${i}`], values[`w${i}`]];
+      const [[x, y, w, h], c, [wet, dry, down]] = [values[`b${i}`], values[`c${i}`], values[`w${i}`]];
       const strong = clamp(c[3] * values.fresh);
       if (strong < 0.01) continue;
       const paint = (a) => P.css(c.slice(0, 3).map((v) => 255 * v), clamp(a));
@@ -82,10 +89,10 @@ ${NAMES.map((i) => `  lay(b${i}, c${i}, w${i}, col);`).join("\n")}
       ctx.save();
       ctx.translate(x, y);
       ctx.scale(w, h);
-      const pool = ctx.createRadialGradient(-0.2, -0.15, 0, 0, 0, 1.15);
-      pool.addColorStop(0, paint(strong * 0.62));
-      pool.addColorStop(clamp(0.94 - wet * 0.7), paint(strong * 0.8));
-      pool.addColorStop(1, paint(strong * (wet > 0.5 ? 0 : 0.86 - wet)));
+      const pool = down ? ctx.createLinearGradient(0, -1, 0, 0.1) : ctx.createRadialGradient(-0.2, -0.15, 0, 0, 0, 1.15);
+      pool.addColorStop(0, paint(strong * (down ? 0.8 * (1 - wet) : 0.62)));
+      pool.addColorStop(down ? 0.05 + 0.3 * wet : clamp(0.94 - wet * 0.7), paint(strong * 0.8));
+      pool.addColorStop(1, paint(strong * (down ? 0.8 * (1 - down) : wet > 0.5 ? 0 : 0.86 - wet)));
       ctx.fillStyle = pool;
       edge(1);
       ctx.fill();
@@ -107,7 +114,7 @@ ${NAMES.map((i) => `  lay(b${i}, c${i}, w${i}, col);`).join("\n")}
       let due = 1.5;
       S.all.forEach((one) => { one.secs *= 0.7; one.at = due; due += one.secs * roll.of(0.2, 0.36); });
       //: The first sheet is one somebody has been at for a while: an empty one says nothing.
-      Object.assign(S, { at: S.at < 0 ? t - due * 0.55 : t, still: due + roll.of(60, 110), shift: [roll() * 9, roll() * 9] });
+      Object.assign(S, { at: S.at < 0 ? t - due * 0.96 : t, still: due + roll.of(60, 110), shift: [roll() * 9, roll() * 9] });
     }
     return {
       world: false, line: 700, S, wide: 0, ink: "dark",
@@ -127,7 +134,7 @@ ${NAMES.map((i) => `  lay(b${i}, c${i}, w${i}, col);`).join("\n")}
           const big = 0.24 + 0.76 * (1 - (1 - go) ** 2.6);
           values[`b${i}`] = one ? [one.x, one.y, Math.max(3, one.w * big), Math.max(3, one.h * big)] : [0, 0, 1, 1];
           values[`c${i}`] = one ? [...one.colour, one.strong * ease(0, 0.12, go) * (1.24 - 0.24 * go)] : [1, 1, 1, 0];
-          values[`w${i}`] = one ? [one.wet, ease(0.3, 1, go)] : [0, 0];
+          values[`w${i}`] = one ? [one.wet, ease(0.3, 1, go), one.down] : [0, 0, 0];
         }
         k.back.draw("wash", WASH_FS, values, undefined, {}, (ctx) => flat(ctx, k, values));
       },

@@ -228,7 +228,8 @@ void main(){ float d = 0.35 + uv.y; vec2 q = vec2((at.x + shift - 800.0) / (300.
     blue: { top: [0.5, 0.78, 1.32], low: [0.6, 0.8, 1.7], air: [0.6, 0.76, 1.5], sand: [186, 188, 178] },
     green: { top: [1.5, 1.04, 0.62], low: [2.4, 1.2, 0.6], air: [1.9, 1.08, 0.56], sand: [178, 164, 122] },
     violet: { top: [1.9, 0.74, 1.2], low: [3, 0.72, 1.5], air: [2.6, 0.74, 1.3], sand: [196, 176, 170] },
-    gold: { top: [3.7, 0.92, 0.5], low: [6.4, 0.92, 0.5], air: [4.6, 0.86, 0.46], sand: [222, 190, 138] },
+    //: Gold where the light comes in and teal below it: amber all the way down was brown mud by night. Atlantis has the amber.
+    gold: { top: [1.5, 0.9, 0.85], low: [0.4, 1, 1], air: [0.7, 0.96, 0.98], sand: [222, 190, 138], ray: [1.5, 1.02, 0.54] },
   };
   const through = (c, by) => c.map((v, i) => v * by[i]);
 
@@ -250,7 +251,7 @@ void main(){ float d = 0.35 + uv.y; vec2 q = vec2((at.x + shift - 800.0) / (300.
     };
     const look = { amb: [0, 0, 0], key: [0, 0, 0], air: [0, 0, 0], rim: [0, 1, 0.7], rimC: [0.7, 1, 1], season: [0, 0, 0, 0] };
     const day = () => 1 - kit.world.dark;
-    const ray = () => mix([0.14, 0.2, 0.34], [0.52, 0.66, 0.56], day());
+    const ray = () => through(mix([0.14, 0.2, 0.34], [0.52, 0.66, 0.56], day()), sea.ray || [1, 1, 1]);
     const puff = (x, y, n, wide = 12) => { for (let i = 0; i < n && S.bubbles.length < 90; i += 1) S.bubbles.push({ x: x + roll.near(wide), y: y + roll.near(8), s: roll.of(4, 13), at: kit.t + i * 0.13, p: roll() * 9, v: roll.of(46, 90) }); };
     const step = () => kit.guest?.walking ? Math.abs(Math.sin(kit.t * 2.1)) * 15 : 0;
     return { S, sea, way, look, day, ray, puff, step };

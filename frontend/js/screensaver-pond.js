@@ -5,7 +5,7 @@
 (() => {
   const P = screensaverPaint;
   const L = screensaverPaint.life;
-  const { art, css, ease } = P;
+  const { art, css, ease, tone } = P;
   const DAY = { amb: [1, 1, 1], key: [0, 0, 0], air: [1, 1, 1], rim: [0, 1, 0], rimC: [0, 0, 0], season: [0, 0, 0, 0] };
   const flat = (kit, more) => ({ world: false, line: 700, wide: 0, ink: "dark", camera: () => {}, light: () => DAY, ...more });
 
@@ -198,10 +198,10 @@
   };
   const INKS = [214, 164, 18, 338, 252]; // blue-black, green, sepia, madder, indigo
   const SHEET_S = 260;
-  function page(ctx, roll, w, h) {
-    ctx.fillStyle = css([249, 244, 232]);
+  function page(ctx, roll, w, h, paper = [249, 244, 232]) {
+    ctx.fillStyle = css(paper);
     ctx.fillRect(0, 0, w, h);
-    for (let i = 0; i < 2600; i += 1) { const [x, y, a, d] = [roll() * w, roll() * h, roll() * P.TAU, roll.of(3, 20)]; P.line(ctx, [[x, y], [x + Math.cos(a) * d, y + Math.sin(a) * d]], roll.of(0.4, 1.2), css(roll() < 0.6 ? [206, 192, 164] : [255, 255, 250], roll.of(0.1, 0.34))); }
+    for (let i = 0; i < 2600; i += 1) { const [x, y, a, d] = [roll() * w, roll() * h, roll() * P.TAU, roll.of(3, 20)]; P.line(ctx, [[x, y], [x + Math.cos(a) * d, y + Math.sin(a) * d]], roll.of(0.4, 1.2), css(tone(paper, roll() < 0.6 ? 0.8 : 1.05), roll.of(0.1, 0.34))); }
   }
   //: A branch by the window, painted a tenth of its size: drawn up, its edge is as soft as a shadow's.
   function bough(ctx, roll) {
@@ -258,16 +258,23 @@
   // --- marbled paper ------------------------------------------------------------------------------------------------
   const TRAYS = [214, 28, 166, 338, 262, 44]; // indigo, ochre, verdigris, madder, violet, saffron
   const TRAY_S = 280;
+  //: By the app's theme, as the background of the same name is: white paper in a dark room was a lamp left on.
+  const TRAY = {
+    light: { paper: [249, 244, 232], ink: "dark", window: 1, glow: [0.985, 0.965, 0.915, 0.82] },
+    dark: { paper: [30, 32, 40], ink: "light", window: 0.35, glow: [0.05, 0.055, 0.08, 0.7] },
+  };
   screensaverPlaces.marble = (kit) => {
     const { roll } = kit;
     const S = { from: 0, ink: Math.floor(roll() * TRAYS.length), turn: 0 };
-    const lay = () => art(kit, "marble", { hue: kit.rec.colours === "theme" ? hueOf(kit.tint([60, 80, 130])) + S.ink * 7 : TRAYS[S.ink], dark: false, density: 1, fine: 0.8, turn: S.turn });
+    const dark = document.documentElement.dataset.mode === "dark";
+    const look = TRAY[dark ? "dark" : "light"];
+    const lay = () => art(kit, "marble", { hue: kit.rec.colours === "theme" ? hueOf(kit.tint([60, 80, 130])) + S.ink * 7 : TRAYS[S.ink], dark, density: 1, fine: 0.8, turn: S.turn });
     let sheet = lay();
     return flat(kit, {
-      S,
+      S, ink: look.ink,
       paint: () => {
         sheet.again();
-        return [["page", 1800, 1000, page]];
+        return [["page", 1800, 1000, (ctx, own, w, h) => page(ctx, own, w, h, look.paper)]];
       },
       frame(k, t, dt) {
         const { back: stage, pictures: pic } = k;
@@ -287,10 +294,10 @@
         sheet.draw(stage, [0, 0, wide, 1000], { tone: [1, 1, 1, 0.94 * here] });
         //: The window on the water: two bands of light that slide over it and swell as the tray is touched.
         const lap = 1 + 0.07 * Math.sin(t * 0.9) + 0.04 * Math.sin(t * 1.7);
-        stage.sprite(k.sheet, k.cells.glow, wide * (0.3 + 0.1 * Math.sin(t * 0.05)), 260, 900 * lap, 1700, 0.5, [1, 0.98, 0.92], 0.13, 1);
-        stage.sprite(k.sheet, k.cells.glow, wide * (0.78 + 0.08 * Math.sin(t * 0.037 + 2)), 780, 620 / lap, 1500, 0.5, [0.94, 0.97, 1], 0.1, 1);
-        //: Paper light under the time, as over the pen's page.
-        stage.sprite(k.sheet, k.cells.glow, wide - 250, 200, 820, 460, 0, [0.985, 0.965, 0.915], 0.82);
+        stage.sprite(k.sheet, k.cells.glow, wide * (0.3 + 0.1 * Math.sin(t * 0.05)), 260, 900 * lap, 1700, 0.5, [1, 0.98, 0.92], 0.13 * look.window, 1);
+        stage.sprite(k.sheet, k.cells.glow, wide * (0.78 + 0.08 * Math.sin(t * 0.037 + 2)), 780, 620 / lap, 1500, 0.5, [0.94, 0.97, 1], 0.1 * look.window, 1);
+        //: The paper's own light under the time, as over the pen's page.
+        stage.sprite(k.sheet, k.cells.glow, wide - 250, 200, 820, 460, 0, look.glow.slice(0, 3), look.glow[3]);
       },
     });
   };

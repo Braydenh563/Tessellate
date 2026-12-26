@@ -422,7 +422,7 @@
     el.dataset.falls = name;
     return el;
   }
-  //: Down in a slow swing, tipping into each side as it goes, to lie at the foot.
+  //: Down in a slow swing, tipping into each side as it goes, to lie at the foot, at `x`.
   function fall(roll, w, h, size, x = w * roll.of(0.16, 0.8)) {
     const [swing, turn, way] = [w * roll.of(0.05, 0.1), roll.of(-60, 60), roll() < 0.5 ? 1 : -1];
     const [beats, drift] = [5 + Math.floor(roll() * 3), w * roll.near(0.1)];
@@ -430,7 +430,7 @@
       const u = i / (beats * 8);
       const side = Math.sin(u * beats * Math.PI + 0.4) * way;
       const calm = 1 - u ** 6;
-      return { transform: `translate(${Math.round(x + drift * u + side * swing * calm)}px, ${Math.round(-size + (h - size * 0.1) * u - Math.abs(side) * size * 0.5 * calm)}px) rotate(${(turn + side * 38 * calm + u * way * 70).toFixed(1)}deg)` };
+      return { transform: `translate(${Math.round(x + drift * (u - 1) + side * swing * calm)}px, ${Math.round(-size + (h - size * 0.1) * u - Math.abs(side) * size * 0.5 * calm)}px) rotate(${(turn + side * 38 * calm + u * way * 70).toFixed(1)}deg)` };
     });
     return { frames, takes: 9000 + beats * 1400 };
   }

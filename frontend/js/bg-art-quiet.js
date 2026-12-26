@@ -149,16 +149,17 @@
     const roll = screensaverPaint.dice(Math.floor(Math.random() * 1e9));
     const shade = shadeFor(ctx.dark);
     const all = [];
-    const many = Math.max(2, Math.round(LIE * Math.min(1, ctx.density || 1)));
-    //: Each lies in a place of its own along the foot, taken in a shuffled round: by chance alone, nine were one heap.
-    const places = [];
-    const place = (w) => {
-      if (!places.length) places.push(...Array.from({ length: many }, (_, i) => [i, roll()]).sort((a, b) => a[1] - b[1]).map(([i]) => i));
-      return w * (0.03 + 0.92 * (places.pop() + roll.of(0.2, 0.8)) / many);
-    };
+    //: Each lies in a place of its own along the foot, no wider than that place, and the next to fall takes the place of
+    //: the one that goes: by chance alone nine were one heap, and on a phone they still were.
+    const room = Math.min(LIE, Math.max(3, Math.round((view.clientWidth || 1) / (view.clientHeight || 1) * 6)));
+    const many = Math.max(2, Math.round(room * Math.min(1, ctx.density || 1)));
+    const places = Array.from({ length: many }, (_, i) => [i, roll()]).sort((a, b) => a[1] - b[1]).map(([i]) => i);
     const one = () => {
       const [w, h, month] = [view.clientWidth || 1, view.clientHeight || 1, new Date().getMonth()];
-      const size = art().leafSize(roll, h, month) * roll.of(0.8, 1.9);
+      const wide = w * 0.92 / many;
+      const size = Math.min(art().leafSize(roll, h, month) * roll.of(0.8, 1.9), wide * 0.85);
+      const at = places.shift();
+      places.push(at);
       const seed = Math.floor(roll() * 1e9);
       const draw = () => art().picture(Math.round(size), screensaverPaint.dice(seed), month, shade);
       const el = draw();
@@ -174,7 +175,7 @@
         on.globalCompositeOperation = "source-over";
         tone([el]);
       };
-      return { el, ...art().fall(roll, w, h, size, place(w) - size / 2) };
+      return { el, ...art().fall(roll, w, h, size, w * 0.04 + wide * (at + roll.of(0.42, 0.58)) - size / 2) };
     };
     //: Where some of them are when the page opens: here and there in the air for a still picture, else at the foot.
     const scatter = cost(() => {
