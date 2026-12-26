@@ -55,10 +55,6 @@ def _clean(question: str) -> str:
     return re.sub(r"^(?:what's|whats) ", "what is ", text)
 
 
-def _num(raw: str) -> float:
-    return float(raw)
-
-
 def _say(value: float) -> str:
     return arithmetic.spoken(value)
 
@@ -72,20 +68,20 @@ def _factorial(n: int) -> Reply | None:
 
 def _part(word: str, raw: str) -> Reply:
     by = _DIVISORS[word]
-    value = _num(raw)
+    value = float(raw)
     name = word if word.endswith("half") else f"a {word.removeprefix('a ')}"
     return computed(f"{name.removeprefix('a ').capitalize() if word.endswith('half') else name.capitalize()} of {_say(value)} is {_say(round(value / by, 2))}.", f"{_say(value)} divided by {by}")
 
 
 def _multiple(word: str, raw: str) -> Reply:
     by = _FACTORS[word]
-    value = _num(raw)
+    value = float(raw)
     name = "double" if by == 2 else "triple"
     return computed(f"{name.capitalize()} {_say(value)} is {_say(value * by)}.", f"{_say(value)} times {by}")
 
 
 def _sqrt(raw: str) -> Reply | None:
-    value = _num(raw)
+    value = float(raw)
     if value < 0:
         return None
     return computed(f"The square root of {_say(value)} is {_say(math.sqrt(value))}.", f"the square root of {_say(value)}")
@@ -108,12 +104,12 @@ def _rounded(found: re.Match) -> Reply:
 
 
 def _log(found: re.Match) -> Reply:
-    value = _num(found["n"])
+    value = float(found["n"])
     word = found["f"]
     natural = word == "ln" or word.startswith("natural")
     base = 2.0 if word == "log2" else 10.0 if word in ("log", "logarithm", "log10") else None
     if found["b"] is not None:
-        base = _num(found["b"])
+        base = float(found["b"])
     name = "natural log" if natural else f"log (base {_say(base)})"
     if not natural and (base <= 0 or base == 1):
         return computed(f"A log needs a base above zero and not 1, so {_say(base)} cannot be used.", "a logarithm with the base you gave")
@@ -128,10 +124,10 @@ def _power(found: re.Match) -> Reply:
     try:
         value = arithmetic.evaluate(f"({a}) ^ ({b})")
     except arithmetic.NotArithmetic:
-        big = abs(_num(b)) > arithmetic.MAX_EXPONENT or abs(_num(a)) >= 10
+        big = abs(float(b)) > arithmetic.MAX_EXPONENT or abs(float(a)) >= 10
         why = "is too large to write out here" if big else "cannot be worked out here: it divides by zero or is not a real number"
-        return computed(f"{_say(_num(a))} to the power of {_say(_num(b))} {why}.", "the power you gave, with results kept under 1,000,000,000,000,000")
-    return computed(f"{_say(_num(a))} to the power of {_say(_num(b))} is {_say(value)}.", f"{_say(_num(a))} multiplied by itself {_say(_num(b))} times")
+        return computed(f"{_say(float(a))} to the power of {_say(float(b))} {why}.", "the power you gave, with results kept under 1,000,000,000,000,000")
+    return computed(f"{_say(float(a))} to the power of {_say(float(b))} is {_say(value)}.", f"{_say(float(a))} multiplied by itself {_say(float(b))} times")
 
 
 def _implicit(text: str) -> Reply | None:

@@ -636,7 +636,7 @@ different problem than the list says.
   app.js gives both a captured Escape, a press outside and focus back on the
   opener. DESIGN.md's "A sheet" row carries the boundary;
   `tests/test_ui_recipes.py` holds the ratchet at two and the shared dismissal.
-  Measured with `scratchpad/ui-sweeps/sheetdismiss.js` at 390: the sidebar
+  Measured at 390: the sidebar
   sheet opens from its rail, a captured Escape closes it past a handler on
   `document.body` that stops Escape (the bubbling one it had never saw that
   event at all), a press outside closes it, and focus lands back on the toggle

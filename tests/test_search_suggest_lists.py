@@ -13,6 +13,7 @@ import pytest
 from tests import _js_scope
 from tests._app_js import JS_DIR
 from tests._app_js import with_pieces
+from tests.test_device_sizes import _node
 
 #: search-suggest.js is one closure now (ranked row 37a); these tests slice or eval its private functions, so they read it as it was before it was wrapped (`_js_scope.unwrapped`): same code, same assertions.
 SOURCE = _js_scope.unwrapped((JS_DIR / "search-suggest.js").read_text(encoding="utf-8"))
@@ -55,14 +56,6 @@ SUGGEST = JS / "search-suggest.js"
 SUGGEST_TEXT = _js_scope.unwrapped(SUGGEST.read_text(encoding="utf-8"))
 DATA = _js_scope.unwrapped_copy(JS / "settings-data.js")
 INDEX = ROOT / "frontend" / "index.html"
-
-
-def _node(script: str) -> str:
-    if shutil.which("node") is None:
-        pytest.skip("node is not installed")
-    result = subprocess.run(["node", "-e", script], capture_output=True, text=True, timeout=30)
-    assert result.returncode == 0, result.stderr
-    return result.stdout.strip()
 
 
 HARNESS = f"""

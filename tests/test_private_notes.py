@@ -17,19 +17,7 @@ from tessellate.ai import agent, tools
 from tessellate.core import crypto, vault
 from tessellate.core.database import EmbeddingRecord, Entry
 
-
-@pytest.fixture(autouse=True)
-def open_vault(session):
-    """Tests don't go through setup/unlock, so open the vault by hand.
-
-    Closed again afterwards so a test that locks it can't leak that state into
-    the next one.
-    """
-    vault.close()
-    vault.create(session, "test-passphrase")
-    session.commit()
-    yield
-    vault.close()
+pytestmark = pytest.mark.usefixtures("open_vault")
 
 
 def _make_private(client, session, content):

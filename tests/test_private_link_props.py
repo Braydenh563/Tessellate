@@ -16,17 +16,10 @@ from tessellate.core import crypto, vault
 from tessellate.core.database import EntryLink
 from tessellate.entry import manager_private
 
+pytestmark = pytest.mark.usefixtures("open_vault")
+
 SECRET = "Dr Weatherby"
 PROPS = {"doctor": SECRET, "count": 4}
-
-
-@pytest.fixture(autouse=True)
-def open_vault(session):
-    vault.close()
-    vault.create(session, "test-passphrase")
-    session.commit()
-    yield
-    vault.close()
 
 
 def _raw(session):

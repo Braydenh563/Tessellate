@@ -16,17 +16,10 @@ import pytest
 from tessellate.core import deps, vault
 from tests._app_js import frontend_text
 
+pytestmark = pytest.mark.usefixtures("open_vault")
+
 WORDS = "zanzibar"
 SVG = '<svg xmlns="http://www.w3.org/2000/svg" width="10" height="10"></svg>'
-
-
-@pytest.fixture(autouse=True)
-def open_vault(session):
-    vault.close()
-    vault.create(session, "test-passphrase")
-    session.commit()
-    yield
-    vault.close()
 
 
 @pytest.fixture

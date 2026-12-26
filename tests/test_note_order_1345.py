@@ -9,7 +9,6 @@ through `/chat/stream`) and the Statistics Ask box share it.
 
 from __future__ import annotations
 
-import json
 from datetime import datetime, timedelta, timezone
 
 import pytest
@@ -18,20 +17,9 @@ from tessellate.ai import needle_provider, note_order, stats_ask
 from tessellate.core.database import Entry
 from tessellate.entry import manager
 from tests.test_needle_provider import _install_fake_needle
+from tests.test_ask_open_differs_l228 import _ask
 
 _NOW = datetime(2026, 10, 19, 12, 0, tzinfo=timezone.utc)
-
-
-def _ask(client, question: str, **body) -> str:
-    text = []
-    with client.stream("POST", "/chat/stream", json={"question": question, **body}) as response:
-        assert response.status_code == 200
-        for line in response.iter_lines():
-            if line.strip():
-                event = json.loads(line)
-                if event["type"] == "answer":
-                    text.append(event["delta"])
-    return "".join(text)
 
 
 def _seed(session, count: int = 8) -> list[int]:

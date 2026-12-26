@@ -124,7 +124,7 @@ the tab draws a colour, a font or a card that the rest of the app does not.
 
 ### Phase 3: the scrubber and pagination: **built 2026-09-13**, see
 [HISTORY.md](HISTORY.md) "Moved from the plans, 2026-09-13". Gate green
-against a 2,048-note seed (`scratchpad/ui-sweeps/timelinepaging.js`).
+against a 2,048-note seed.
 
 ### Phase 4: kinds and the journal: **built 2026-09-13**, see
 [HISTORY.md](HISTORY.md) "Moved from the plans, 2026-09-13". Gate green

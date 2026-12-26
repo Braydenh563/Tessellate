@@ -21,20 +21,13 @@ import re
 from pathlib import Path
 from tests._app_js import JS_DIR
 from tests._js_scope import unwrapped
+from tests.test_export_paint import _body
 
 
 ROOT = Path(__file__).resolve().parent.parent
 #: Every script, not one file: whiteboard.js is being split, and a rule about
 #: a function should not break because the function moved house.
 JS = "\n".join(unwrapped(p.read_text(encoding="utf-8")) for p in sorted(JS_DIR.glob("*.js")))
-
-
-def _body(name: str) -> str:
-    match = re.search(rf"^(?:async )?function {re.escape(name)}\(", JS, re.MULTILINE)
-    assert match, f"{name} is gone; this lint is about its body"
-    rest = JS[match.end():]
-    end = re.search(r"^(?:async )?function \w+\(", rest, re.MULTILINE)
-    return rest[: end.start()] if end else rest
 
 
 def test_the_history_can_put_a_topic_back_under_its_old_parent() -> None:

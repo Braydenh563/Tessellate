@@ -468,8 +468,8 @@ def engine_status() -> dict:
         #: The download each install costs, from the one list that installs
         #: them (`core/extras.py`), so the workspace's offer says it without
         #: a second copy of the number (WORLD_CLASS_PLAN 28.4 row 5).
-        "rapidocr_size": _extra_size("rapidocr"),
-        "tesseract_size": _extra_size("ocr"),
+        "rapidocr_size": extra_size("rapidocr"),
+        "tesseract_size": extra_size("ocr"),
     }
 
 
@@ -479,10 +479,6 @@ def extra_size(extra_id: str) -> str:
     built rather than being imported here (tests/test_no_import_cycles.py
     holds the direction); until then no size is known."""
     return ""
-
-
-def _extra_size(extra_id: str) -> str:
-    return extra_size(extra_id)
 
 
 def unavailable_reason(choice: str = "") -> str:
