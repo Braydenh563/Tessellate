@@ -36,7 +36,9 @@ find the part you need in [DESIGN_RECIPES.md](DESIGN_RECIPES.md) and use that.
 1. **The window** draws the gutter (`--page-gutter`, 8px on every side). A page never adds its own.
 2. **The tabs of a page**, when it has them, are one `.tabs-line` strip above the card.
 3. **One card** holds the page. No card inside a card: a group inside is a tone (`--surface-2`). Its four edges are the
-   same on every page and sub-tab, whatever is in it: a short or empty page still reaches the foot of the window.
+   same on every page and sub-tab, whatever is in it: a short or empty page still reaches the foot of the window. What
+   scrolls (the page, or its part under the tabs) keeps its bar's room always, and the bar stands in the right gutter:
+   one rule, "One frame" in `00-tokens-shell.css`.
 4. **The dock is the card's head**: the full width of the card, one hairline under it, no box of its own
    (`.card > .dock:first-child`). Every page has one, a form (Capture, Ask) too. Its title sits on the same left edge as
    the content below, and the `?` follows the title at `--space-3`, never at the far end. A card changes its padding

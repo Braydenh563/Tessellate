@@ -755,10 +755,6 @@
 .timeline-detail-row .timeline-row-actions {
   margin-inline-start: 0;
 }
-/* Nothing counted, nothing to stand in the dock: the search box starts at the bar's own edge. */
-.dock[data-dock-name="timeline"] > .dock-identity:has(> #timeline-count:empty) {
-  display: none;
-}
 /* One space in the whole list: a column repeating its name says nothing. */
 .timeline-one-space .timeline-col-space {
   display: none;
@@ -2560,6 +2556,7 @@
   width: 100vw;
   height: 100vh;
   margin: 0;
+  padding: var(--ring-room);
   border-radius: 0;
   background: var(--page);
 }
@@ -3626,37 +3623,39 @@ aside[data-resizable="1"] {
     flex-basis: 19rem;
   }
 }
-/* The Timeline's dock on a phone is two rows, search and then what narrows and
-   shows it: Kinds sat on a third row of its own (165px of dock before the
-   first day), since the find zone is the full width and Options is the
-   arrange zone's. The zone dissolves: Kinds sits beside the search, and the
-   feed, table and calendar switch has the second row with Options, its icon
-   alone there, and Today (L-general-4722: Calendar was inside Options). The ?
-   sits by Kinds: with Today it wrapped to a third row of 56px. */
+/* The Timeline's dock on a phone is two rows (DESIGN.md, "Page anatomy"): the title with its `?`, the feed, table and
+   calendar switch (L-general-4722: Calendar was inside Options); then the search, Kinds and Options, their icons
+   alone, and Today. */
 @media (max-width: 599.98px) {
-  .dock[data-dock-name="timeline"] .dock-find,
-  .dock[data-dock-name="timeline"] .dock-actions {
+  .dock[data-dock-name="timeline"] :is(.dock-find, .dock-arrange, .dock-actions) {
     display: contents;
   }
-  .dock[data-dock-name="timeline"] #timeline-help {
-    order: -1;
-  }
-  .dock[data-dock-name="timeline"] #timeline-jump-today {
-    margin-left: auto;
+  .dock[data-dock-name="timeline"] #timeline-count > span {
+    display: none;
   }
   .dock[data-dock-name="timeline"] .dock-find > .dock-search {
-    order: -2;
+    order: 1;
     flex: 1 1 9rem;
     max-width: none;
   }
-  .dock[data-dock-name="timeline"] #timeline-kinds-menu {
-    order: -1;
-    max-width: 55%;
+  .dock[data-dock-name="timeline"] :is(.dock-menu, #timeline-filter-clear) {
+    order: 1;
   }
-  .dock[data-dock-name="timeline"] :is(.timeline-options-word, #timeline-options-menu .dock-menu-caret) {
+  .dock[data-dock-name="timeline"] #timeline-jump-today {
+    order: 2;
+  }
+  /* A row is a finger's height, the switch's with the rest. */
+  .dock[data-dock-name="timeline"] .timeline-view-seg {
+    padding-block: 0;
+  }
+  .dock[data-dock-name="timeline"] #timeline-kinds-label {
+    position: absolute;
+    clip-path: inset(50%);
+  }
+  .dock[data-dock-name="timeline"] :is(.timeline-options-word, .dock-menu > summary > .dock-menu-caret) {
     display: none;
   }
-  .dock[data-dock-name="timeline"] #timeline-options-menu > summary {
+  .dock[data-dock-name="timeline"] > * > .dock-menu > summary {
     min-width: var(--target-min);
     justify-content: center;
   }
@@ -3715,6 +3714,10 @@ aside[data-resizable="1"] {
   #settings-peek > .ph {
     margin: 0;
     font-size: var(--text-body);
+  }
+  /* The Timeline's title row has 306px here, and the word Calendar put the switch under it. */
+  .dock .timeline-view-seg > #timeline-view-calendar::after {
+    content: none;
   }
   /* The timeline's day strip (INBOX 1314, measured at 360x740): the head's
      fixed-width month and the year menu made it 322px in a 300px card, and

@@ -136,40 +136,16 @@
 }
 
 /* The Notes column scrolls itself, so the sidebar stays put while the list
-   moves: the same shape as Chat.
-   
-   Reported as "the main notes part isn't refined in the border, there's a
-   weird shadow behind it, the corners aren't rounded, and the scroll bar is
-   too far left, making the sub-menu bar look shifted right." All four are one
-   cause: making `main` the scroll container without giving it any of a scroll
-   container's furniture.
-   
-   - The scrollbar is laid *inside* the column, so it eats width from the
-     content and the sub-tab bar above it stops lining up. `scrollbar-gutter`
-     reserves that width permanently, so nothing shifts when the bar appears.
-   - `main` is not a `.card`, so it has no radius of its own, but the cards
-     inside it now slide under the sub-tab bar as you scroll, which is the
-     "weird shadow": their own shadow, against an edge that has no business
-     being hard. A little padding and a rounded clip give the column an edge
-     that matches every other surface. */
+   moves: the same shape as Chat. Its edges are the page's ("One frame",
+   00-tokens-shell.css), and its corners are the cards': they slide under the
+   sub-tab bar, and a hard edge there read as a shadow behind the column. */
 #tab-notes .layout>.tab-main {
   overflow-y: auto;
   min-height: 0;
-  /* Reserve the scrollbar's width whether or not it is showing, so the
-     sub-tab bar above never shifts. `stable` keeps the gutter on one side. */
-  scrollbar-gutter: stable;
-  padding-right: var(--space-2);
-  /* See `--scroll-top-clearance`'s own comment (00-tokens-shell.css): the
-     last note's row of controls, including its ⋯ kebab, sat directly under
-     `.scroll-top` once the list was scrolled all the way down, and a real
-     click there landed on the button, not the row. INBOX 33: this is now
-     `body.scroll-top-visible #tab-notes .layout > .tab-main` below, so a short
-     page (nothing to scroll, button never shown) does not carry padding
-     for a button that was never going to cover anything on it. */
   border-radius: var(--radius-lg);
 }
 
-/* INBOX 33: the clearance above only earns its keep while there is a
+/* INBOX 33: `--scroll-top-clearance` (00-tokens-shell.css) only earns its keep while there is a
    `.scroll-top` on screen to clear. `navigation.js`'s `initScrollTopButton`
    toggles this class in the same `update()` that shows the button, so the
    two can never drift out of sync with each other the way a fixed
@@ -186,6 +162,10 @@ body.scroll-top-visible #tab-notes .layout > .tab-main {
 @media (min-width: 600px) {
   #tab-notes #ask {
     padding-inline-end: calc(var(--scroll-top-clearance) + var(--space-3));
+  }
+  /* The head still runs to the card's edge. */
+  #tab-notes #ask > .dock {
+    margin-right: calc(-1px - var(--scroll-top-clearance) - var(--space-3));
   }
 }
 
