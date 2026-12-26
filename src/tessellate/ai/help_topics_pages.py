@@ -680,7 +680,7 @@ PAGE_TOPICS: list[dict] = [
             "- Treemap boxes notes by category, sized by their links. Tessellation gives each note a cell of a tiled plane.\n"
             "- Matrix lists notes down and across, a filled square where two link. Past 300 notes it groups by category.\n"
             "- Timeline runs left to right by when notes were made, with links as arcs above.\n"
-            "- Subway draws each category as a line and each note as a station. It is under More.\n"
+            "- Subway draws each category as a line and each note as a station. Galaxy and Brain are in 3D.\n"
             "## Shape, colour and size\n- Organic follows the links, Clusters gathers each category and Galaxy puts the best-connected in the middle.\n"
             "- Colour paints dots by category, topic, note type, age, tag or another rule.\n"
             "- Size grows a dot for more connections, a longer note or a more recent one.\n"

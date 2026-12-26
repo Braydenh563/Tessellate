@@ -15,6 +15,7 @@ claude/w-a1-1226 7050
 claude/w-a2-1226 7100
 claude/w-a3-1226 7150
 claude/w-designrows-1226 8250
+claude/w-graph3d-1226 6550
 hub13-w-skel 6500
 hub13-34 6550
 hub13-w-look 6400

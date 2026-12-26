@@ -27,6 +27,7 @@
   //: radius is generous by exactly the slop a pointer needs at the current zoom:
   //: a 4px dot at k=0.3 is a one-pixel target otherwise.
   function gcNodeAtWorld(x, y, s = gcTab, dotOnly = false) {
+    if (s.tree?.solid) return s.tree.solid.noteAt(x, y);
     if (!s.nodes.length || s.bubbles) return null; //: Zoomed out to bubbles, a press is a category's (`gcBubbleAt`).
     //: Q31, L-graph-131: in the Tessellation view the cell is the note and no
     //: dot is drawn, so the whole cell answers a hover and a click. A gesture
@@ -111,6 +112,7 @@
   const gcTitleAt = (x, y, s) => (s.tree && s.tree.titleAt ? s.tree.titleAt(x, y) : gcTess.titleAt(x, y, s));
 
   function gcEdgeAtWorld(x, y, s = gcTab) {
+    if (s.tree?.solid) return s.tree.solid.edgeAt(x, y);
     if (s.bubbles) return null;
     const tolerance = 8 / ((s.transform && s.transform.k) || 1);
     let best = null;
@@ -246,6 +248,7 @@
       // this filter d3-zoom claims the gesture first and a node can never be
       // picked up.
       .filter((event) => {
+        if (s.tree?.solid) return false; //: The Galaxy and the Brain turn under the pointer (graph-3d.js).
         if (event.type === "wheel") {
           if (!s.panning) GC.gcZoomFloor(s);
           return true;
@@ -770,6 +773,6 @@
     });
   }
 
-  Object.assign(GC, { GC_PEEK_KINDS, gcEdgeAtWorld, gcEdgeGrid, gcNodeAtWorld, gcTogglePin, gcWireInteraction, gcWorldPoint });
+  Object.assign(GC, { GC_PEEK_KINDS, gcEdgeAtWorld, gcEdgeGrid, gcNodeAtWorld, gcTogglePin, gcWireInteraction, gcWorldPoint, gcZoomLimits });
   Object.assign(window, { gcTogglePin });
 })();

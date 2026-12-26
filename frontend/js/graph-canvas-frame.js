@@ -136,10 +136,28 @@
       && !gcTickSnaps(s) && performance.now() - (s.cameraAt || 0) > GC_KEEP_STILL_MS;
   }
 
-  const gcNoCanvas = (s) => !s.ctx || !s.canvas;
+  //: Nothing here for the flat map's painter: no canvas, or a view that draws itself.
+  const gcNotFlat = (s) => !s.ctx || !s.canvas || gcSolid(s);
+
+  //: **The Galaxy and the Brain draw their own frame** (graph-3d.js); what they held is let go at the first frame that is not theirs.
+  function gcSolid(s) {
+    if (gcTabHidden(s)) return false;
+    const solid = s.nodes.length ? s.tree?.solid : null;
+    //: The page left stays up until the next one is drawn (`page-staying`): its last picture stands.
+    if (solid && document.body.dataset.tab === "graph") solid.draw();
+    else if (!solid) s.solid?.leave();
+    return Boolean(solid);
+  }
+
+  //: A fit of one of them, on `some` of its notes or all: true when it was.
+  function gcFitSolid(s, instant, some) {
+    const solid = s?.tree?.solid;
+    solid?.frame(instant, some);
+    return Boolean(solid);
+  }
 
   function gcDraw(s = gcTab) {
-    if (gcNoCanvas(s)) return;
+    if (gcNotFlat(s)) return;
     if (gcTabHidden(s)) return;
     //: Where the camera is for this frame, whichever way it is painted (`gcCameraStill`).
     const cam = s.transform || d3.zoomIdentity;
@@ -771,5 +789,5 @@
     return { order, degrees: order.map(degree) };
   }
 
-  Object.assign(GC, { gcNameWeight, gcDegreeOrder, gcDrawnOrder, gcFitWhenSeated, gcTreemapWidth, gcTreemapSeat, gcDraw, gcLodInk, gcTreePath });
+  Object.assign(GC, { gcNameWeight, gcDegreeOrder, gcDrawnOrder, gcFitWhenSeated, gcTreemapWidth, gcTreemapSeat, gcDraw, gcFitSolid, gcLodInk, gcTreePath });
 })();
