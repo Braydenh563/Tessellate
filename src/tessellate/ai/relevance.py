@@ -166,7 +166,8 @@ def _bearing(question: str, direct: list, personal: bool, leads: dict, few: bool
     held = {e.id: _holds(e) for e in direct}
     by_word = personal or _on_file(question, held.values())
     kept = {e.id for e in direct if lead(e) >= least(e) or _said(question, held[e.id], by_word)}
-    return _nearest(direct, lead, cosine, few) if personal and not kept else kept
+    kept = _nearest(direct, lead, cosine, few) if personal and not kept else kept
+    return kept | {e.id for e in direct if _says_as_a_name(question, e)}
 
 
 def _rest_of(direct: list, leads: dict | None) -> set[int]:
@@ -188,7 +189,7 @@ def keep(session, question: str, found, embeddings, more: bool = False, theirs: 
     if leads is None and not general_ask.is_general(question):
         return entries  # no search by meaning: the words found them
     direct = [e for e in entries if e.id not in found.connected_ids]
-    kept = _bearing(question, direct, personal, leads or {}, few) | {e.id for e in direct if _says_as_a_name(question, e)}
+    kept = _bearing(question, direct, personal, leads or {}, few)
     if more and kept:
         kept |= _rest_of(direct, leads)
     #: A note the person linked to a match is context for it; with no match left it is context for nothing.

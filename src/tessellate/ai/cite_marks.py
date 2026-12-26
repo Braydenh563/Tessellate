@@ -127,20 +127,6 @@ _POINTS = _READS | frozenset("and or but in from of on at to by with that this a
 _OTHER_NOTES = lazy_compile(r"\b(?:scales?|chords?|octaves?|melod(?:y|ies)|semitones?|fretboard|treble|arpeggios?|quavers?|crotchets?|banknotes?|bank notes?)\b", re.I)
 
 
-#: What may stand before the prompt's own "note 5". Any other word is part of a name: "Lecture note 5" is the person's title.
-_BEFORE_NUMBERED = frozenset(
-    "a the your this that and or but so as if in on of to from by with per via see check read open find cite like than then also both only while whereas because since when where "
-    "is are was were has have about under using here however though although yet still what which quote quotes quoting".split()
-)
-_WORD_BEFORE = lazy_compile(r"([\w'\u2019-]+)[ \t]+$")
-
-
-def _is_a_title(m) -> bool:  # noqa: ANN001
-    """Whether the number matched is the end of a name the person gave."""
-    before = _WORD_BEFORE.search(m.string[max(0, m.start() - 40) : m.start()])
-    return bool(before) and before[1].lower() not in _BEFORE_NUMBERED
-
-
 def _unless_known(m, noted: frozenset[int], said: str) -> str:  # noqa: ANN001
     """`said` where every number matched is one the prompt used for a note; the words as they were otherwise."""
     return said if all(int(n) in noted for n in re.findall(r"\d+", m.group(0))) else m.group(0)

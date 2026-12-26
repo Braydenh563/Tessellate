@@ -146,8 +146,6 @@ _EXAMPLE = re.compile(
 )
 
 
-#: "Like I'm ten" says how to teach it, and "who wrote" asks after a book, not a note.
-_NOT_THEIRS = re.compile(r"\b(?:like|as if|as though) i(?:'m| am|m| were) .*$|^who (?:wrote|has written)\b", re.IGNORECASE)
 #: "Tell me when the lease ends" asks what the rest asks.
 _TELL = re.compile(r"^(?:tell|show|give|remind) (?:me|us) (?=(?:what|when|where|who|which|how|whose)\b)", re.IGNORECASE)
 

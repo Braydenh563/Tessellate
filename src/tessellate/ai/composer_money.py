@@ -194,15 +194,20 @@ def _read(text: str, dimension: str = "money") -> list:
 _OF_THE_BILL = lazy_compile(r"\b(?:due|balance|unpaid|quoted)\b", re.I)
 
 
+def _counts(clause: str, refunds: bool, dimension: str, billed: bool) -> bool:
+    """Whether a clause's amount belongs in the sum: spent (or done), or given back when refunds are asked for."""
+    if dimension == "money" and _came_in(clause) or bool(_REFUND.search(clause)) != refunds:
+        return False
+    told = _OF_THE_BILL.sub(" ", clause) if billed else clause
+    return refunds or not (_NOT_SPENT if dimension == "money" else _NOT_DONE).search(told)
+
+
 def _clause_items(view, sentence, refunds: bool, dimension: str = "money", billed: bool = False) -> list[Item]:  # noqa: ANN001
     found: list[Item] = []
     last = ""
     for clause in _clauses(sentence.text):
         said = _read(clause, dimension)
-        if dimension == "money" and _came_in(clause):
-            continue
-        told = _OF_THE_BILL.sub(" ", clause) if billed else clause
-        if not said or bool(_REFUND.search(clause)) != refunds or (not refunds and (_NOT_SPENT if dimension == "money" else _NOT_DONE).search(told)):
+        if not said or not _counts(clause, refunds, dimension, billed):
             continue
         #: "Discounted from $150 to $68": what was paid is where the price went.
         pick = said[-1] if len(said) > 1 and _moved(clause, said) else said[0]

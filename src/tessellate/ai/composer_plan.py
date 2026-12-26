@@ -715,6 +715,17 @@ def _plan(ctx: Ctx, win: tuple[date, date, str]) -> Reply:
     return Reply("\n".join(lines), asks=["What's due next week"] if said == "this week" else [], form=("plan_week", tasks, days, load, today, span))
 
 
+def _gap_said(ctx: Ctx, subject: str, ev, today: date) -> str:  # noqa: ANN001
+    """The sentence that says how far off an event is, in the unit asked for."""
+    days, asked = (ev.day - today).days, ctx.asked or ctx.question
+    away = recognise_questions.gap_words(today, ev.day, recognise_questions.unit_asked(asked)) if days > 1 else "tomorrow" if days else "today"
+    named = composer_casing.own_casing(subject.strip(), [ev.shown or "", ev.title, ev.text])
+    return event_fit.does_it(named, days, away, _long(ev.day), asked) or pick(ctx.seed, "until", (
+        f"{compose.sentence_case(named)} is {away} away, on {_long(ev.day)}." if days > 1 else f"{compose.sentence_case(named)} is {away}, {_long(ev.day)}.",
+        f"{_long(ev.day)} is when it falls, which is {away} from today." if days > 1 else f"That falls {away}: {_long(ev.day)}.",
+    ))
+
+
 def _until(ctx: Ctx, subject: str) -> Reply | None:
     wanted = _stems(subject) - _FILLER_STEMS
     if not wanted:
@@ -729,17 +740,9 @@ def _until(ctx: Ctx, subject: str) -> Reply | None:
     ev = event_fit.counting_down_to(found, wanted, today) or event_fit.ending(subject.strip(), found, today)
     if ev is None:
         return Reply(said) if (said := event_fit.no_day(subject, wanted, found, ctx.notes, today)) else None
-    days = (ev.day - today).days
-    asked = ctx.asked or ctx.question
-    away = recognise_questions.gap_words(today, ev.day, recognise_questions.unit_asked(asked)) if days > 1 else "tomorrow" if days else "today"
-    named = composer_casing.own_casing(subject.strip(), [ev.shown or "", ev.title, ev.text])
-    lead = event_fit.does_it(named, days, away, _long(ev.day), asked) or pick(ctx.seed, "until", (
-        f"{compose.sentence_case(named)} is {away} away, on {_long(ev.day)}." if days > 1 else f"{compose.sentence_case(named)} is {away}, {_long(ev.day)}.",
-        f"{_long(ev.day)} is when it falls, which is {away} from today." if days > 1 else f"That falls {away}: {_long(ev.day)}.",
-    ))
     other = event_fit.also([e for e in found if wanted <= _stems(e.text)], ev, wanted)
     also = f"\n\nAlso dated: “{other.text}”, {_long(other.day)}." if other else ""
-    return Reply(f"{lead}{event_fit.source(ev)}\n\n“{ev.text}”{also}")
+    return Reply(f"{_gap_said(ctx, subject, ev, today)}{event_fit.source(ev)}\n\n“{ev.text}”{also}")
 
 
 def _plan_window(text: str, said: str, today: date) -> tuple[date, date, str]:
