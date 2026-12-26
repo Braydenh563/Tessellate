@@ -9,7 +9,7 @@ from __future__ import annotations
 
 from collections.abc import Iterable
 
-from sqlalchemy import and_, func, literal, or_, select, union_all
+from sqlalchemy import and_, case, func, literal, or_, select, union_all
 from sqlalchemy.orm import Session
 
 from tessellate.core import events, question_seal
@@ -28,6 +28,7 @@ from tessellate.core.database import (
 )
 from tessellate.core.database_contacts import Contact
 from tessellate.core.database_models_more import AuditLog, Document
+from tessellate.repo import study
 
 #: The rows the notes list holds, as a where-clause, so its page and its total
 #: can never disagree about what counts as a live note.
@@ -66,17 +67,20 @@ def shelved_chats(session: Session, limit: int) -> list[Conversation]:
     ).all()
 
 
-def totals(session: Session) -> tuple[int, int, dict[str, int]]:
-    """How many live notes and chats there are, and how many documents of each file type, in one read."""
+def totals(session: Session) -> tuple[int, int, dict[str, int], int]:
+    """How many live notes and chats there are, how many documents of each file type, and how many of those are study
+    sets, in one read. `json_valid` first: SQLite's `json_extract` raises on properties that are not JSON."""
+    set_kind = case((func.json_valid(Document.properties) == 1, func.json_extract(Document.properties, "$.study.kind")))
     parts = (
         select(literal("note").label("kind"), literal("").label("type"), func.count(Entry.id).label("n")).where(*LIVE_NOTE, Entry.is_board == False),  # noqa: E712
         select(literal("chat").label("kind"), literal("").label("type"), func.count(Conversation.id).label("n")),
         select(literal("document").label("kind"), Document.file_type.label("type"), func.count(Document.id).label("n")).group_by(Document.file_type),
+        select(literal("study").label("kind"), literal("").label("type"), func.count(Document.id).label("n")).where(set_kind.in_(study.SET_KINDS)),
     )
     # Each part is a subquery, so the space and bin rules on its table still reach it.
     rows = session.execute(union_all(*(part.subquery().select() for part in parts))).all()
     found = {kind: n for kind, _, n in rows if kind != "document"}
-    return found["note"], found["chat"], {file_type: n for kind, file_type, n in rows if kind == "document"}
+    return found["note"], found["chat"], {file_type: n for kind, file_type, n in rows if kind == "document"}, found["study"]
 
 
 def attached_files(session: Session, limit: int, also_ids: Iterable[int] = ()) -> list:
@@ -172,6 +176,33 @@ def notes(session: Session, pattern: str | None, limit: int) -> list:
         .order_by(Entry.pinned.desc(), Entry.created_at.desc())
         .limit(limit)
     ).all()
+
+
+#: A note tagged `meeting`: what the Library's Meetings chip and the Notes rail both count.
+MEETING_NOTE = (*LIVE_NOTE, Entry.is_board == False, Entry.is_private == False, Entry.tags.contains('"meeting"'))  # noqa: E712
+
+
+def _private_meetings(session: Session) -> list[int]:
+    """The private meeting notes, for while the vault is open: their tags are sealed, so the database cannot match them."""
+    rows = session.execute(select(Entry.id, Entry.tags).where(*LIVE_NOTE, Entry.is_board == False, Entry.is_private == True))  # noqa: E712
+    return [entry_id for entry_id, tags in rows if '"meeting"' in (tags or "")]
+
+
+def meeting_notes(session: Session, limit: int, *, private: bool) -> list:
+    """`(entry, category name)` of the newest meeting notes, however old; the private ones only while they are open."""
+    which = or_(and_(*MEETING_NOTE), Entry.id.in_(_private_meetings(session))) if private else and_(*MEETING_NOTE)
+    return session.execute(
+        select(Entry, Category.name)
+        .outerjoin(Category, Entry.category_id == Category.id)
+        .where(which)
+        .order_by(Entry.created_at.desc())
+        .limit(limit)
+    ).all()
+
+
+def meeting_total(session: Session, *, private: bool) -> int:
+    public = session.scalar(select(func.count(Entry.id)).where(*MEETING_NOTE)) or 0
+    return public + (len(_private_meetings(session)) if private else 0)
 
 
 def notes_with_marks(session: Session, limit: int) -> list[Entry]:

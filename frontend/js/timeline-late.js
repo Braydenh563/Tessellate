@@ -13,7 +13,7 @@ function dailyNotePair(key) {
   const side = (delta, icon) => {
     const other = timelineDayShift(key, delta);
     const day = new Date(`${other}T00:00:00`);
-    const short = day.toLocaleDateString(undefined, { weekday: "short", day: "numeric", month: "short" });
+    const short = clockOptions.day(day, { weekday: "short", day: "numeric", month: "short" });
     const long = day.toLocaleDateString(undefined, { weekday: "long", day: "numeric", month: "long", year: "numeric" });
     const verb = delta < 0 ? "The day before" : "The day after";
     return smallButton(

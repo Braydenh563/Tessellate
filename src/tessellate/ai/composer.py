@@ -215,7 +215,7 @@ def compose(
     #: A message of several sentences is answered on its asking ones; an entry with nothing asked is met in kind (`composer_long`).
     reading = composer_long.read(question)
     if reading.statement:
-        return _statement(question, voice=voice, seed=f"{salt}:{turn}", dialogue=dialogue)
+        return statement(question, voice=voice, seed=f"{salt}:{turn}", dialogue=dialogue)
     question = composer_topic_switch.strip(reading.question)
     #: In a conversation (decisions 34, 35): turn and salt choose the wording; a terse turn is read against the ones before.
     names = composer_names.names_of(notes)
@@ -262,11 +262,11 @@ def compose(
     return result
 
 
-def _statement(said: str, *, voice: str, seed: str, dialogue: Dialogue | None) -> dict:
+def statement(said: str, *, voice: str, seed: str, dialogue: Dialogue | None = None) -> dict:
     """An entry, not a question ("Had a long day at work today. ..."): a line
     in kind and the offer to keep it as a note, never a search that missed."""
-    parts, offer = composer_long.statement_parts(said, voice=composer_tables.voice_of(voice), seed=seed)
-    result = {**_result(parts, "statement"), "answered": True, "offer": offer}
+    parts = composer_long.statement_parts(said, voice=composer_tables.voice_of(voice), seed=seed)
+    result = {**_result(parts, "statement"), "answered": True, "offer": {"kind": "note", "label": "Save as a note", "text": said}}
     if dialogue is not None:
         dialogue.record(said, result)
     return result
@@ -794,7 +794,7 @@ def brief(
     spans = {(row["note_id"], row["start"]) for row in composed.get("grounding") or []}
     for view in candidates:
         _add_spanned(by_note, view, spans)
-        _add_matching(by_note, view, terms)
+        _add_matching(by_note, view, [*terms, *composer_brief.when_words(question)])
     out, marks, shortened, before, after = cite_marks.pack(notes, views, by_note, BRIEF_WHOLE)
     return {
         "notes": out,

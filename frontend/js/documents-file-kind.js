@@ -124,7 +124,7 @@
     if (head && !head.firstChild) {
       const { wrap, opener } = docTypeMenu((ext) => startBlankDocument(ext), "Start a document of another type");
       opener.id = "doc-new-type";
-      opener.classList.remove("icon-only", "ghost");
+      opener.classList.remove("icon-only");
       opener.classList.add("split-button-caret");
       setLabel(opener, "ph:caret-down");
       opener.title = "New document of another type";
@@ -269,6 +269,7 @@
     for (const id of ["doc-export-zip", "doc-map-headings"]) $(id)?.classList.toggle("hidden", docIsCodeFile());
     $("doc-export-slides")?.classList.toggle("hidden", docIsCodeFile() || ["txt", "csv"].includes(type.ext));
     $("doc-export-zip")?.classList.toggle("hidden", type.ext !== "md");
+    $("doc-export-txt")?.classList.toggle("hidden", type.ext !== "md");
   }
   function syncDocFileType({ prose = true } = {}) {
     const type = docFileType();
@@ -698,7 +699,7 @@
   //: ninth row, behind the layout switches. The rows keep their markup order;
   //: the group is moved, so ids and handlers are untouched.
   const docDownloadGroup = foldDocMenuGroup("ph:download-simple Download or print", [
-    "doc-export-md", "doc-export-svg", "doc-export-picture", "doc-copy-picture", "doc-export-slides", "doc-export-zip", "doc-export-pdf",
+    "doc-export-md", "doc-export-txt", "doc-export-svg", "doc-export-picture", "doc-copy-picture", "doc-export-slides", "doc-export-zip", "doc-export-pdf",
   ]);
   docDownloadGroup?.parentElement?.prepend(docDownloadGroup);
   //: The goal's one door: the status bar shows a goal only while one is set (library-lazy.css).
@@ -708,7 +709,7 @@
   setLabel(docGoalRow, "ph:flag Word goal");
   document.getElementById("doc-delete").before(docGoalRow);
   syncDocFileType.groups = [foldDocMenuGroup("ph:layout Page and toolbar", [
-    "doc-width-menu", "doc-page-view-menu", "doc-text-size", "doc-line-spacing", "doc-serif", "doc-code-wrap-row", "doc-whitespace-row",
+    "doc-width-menu", "doc-page-view-menu", "doc-text-size", "doc-line-spacing", "doc-serif", "doc-line-numbers-row", "doc-code-wrap-row", "doc-whitespace-row",
     "doc-minimap-row", "doc-format-toggle", "doc-toolbar-mode",
   ]), foldDocMenuGroup("ph:pencil-simple While you write", [
     docGoalRow, "doc-dim-others", "doc-typewriter", "doc-margin-reader", "doc-autocorrect-row", "doc-autocorrect-here-row", "doc-complete-row",

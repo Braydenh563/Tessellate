@@ -114,7 +114,8 @@
   const call = (path, method, body) =>
     fetch(path, {
       method,
-      headers: { "Content-Type": "application/json", "X-Auth-Token": token(), "X-Workspace-ID": stored("spaceId") || "all" },
+      headers: { "Content-Type": "application/json", "X-Auth-Token": token(), "X-Workspace-ID": stored("spaceId") || "all",
+        ...(stored("technical-names") === "on" && { "X-Names": "technical" }) },
       ...(body ? { body: JSON.stringify(body) } : {}),
     });
 

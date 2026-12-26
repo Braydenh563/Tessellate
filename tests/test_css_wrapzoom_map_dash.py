@@ -89,3 +89,6 @@ def test_map_dock_slides_off_the_zoom_pill_only_as_far_as_it_needs():
     assert f"right: {slide}" in rule
     # The old symmetric cap stays, plus what the dock slid: a longer row wraps, never goes under the pill.
     assert f"max-width: calc( 100% + {slide} - 2 * (var(--wb-w-zoom) + 1.5rem) )" in rule
+    # A finger's row is wider: at 1366 on a touch laptop 53rem was 16px short and the last button wrapped.
+    touch = in_query("@media (min-width: 820px) and (pointer: coarse)", '.whiteboard-floating-panel.bottom-center:not([data-dock="side"])')
+    assert touch and re.sub(r"\s+", " ", touch).strip() == rule.replace("53rem", "56rem").strip()

@@ -1,6 +1,6 @@
 // How a category looks: its colour and its icon, chosen in one sheet (owner,
 // 2026-12-22: "can categories have not just colours but icons I can set as
-// well"). Lazy, in the `categories` bundle (LAZY_MODULES in app.js). The same
+// well"). Lazy, in the `categories` bundle (LAZY_MODULES in lazy-entries.js). The same
 // sheet with a name on top makes a new category, so what it will look like is
 // seen while its name is typed. What a category wears is drawn by the one
 // painter, `paintCategoryDot` (notes-list-view.js).

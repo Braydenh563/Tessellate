@@ -4,7 +4,7 @@
 //
 // Every caller is a lazy file (answer-kit.js, ask-compose.js, reply-kit.js,
 // attachment-peek.js), and each bundle that carries one lists this file first
-// (LAZY_MODULES in app.js, lazy-entries.js, chat-agent.js's attachment load).
+// (LAZY_MODULES in lazy-entries.js, lazy-entries.js, chat-agent.js's attachment load).
 
 (() => {
   const citationPeekState = { panel: null, link: null, pinned: false, openTimer: 0, closeTimer: 0, restoring: false };
@@ -497,5 +497,5 @@
   };
   //: On the peek's own name, not two more of the shared scope's (test_global_scope_ratchet).
   Object.assign(openCitationPeek, { forLink: linkPeek, openAddress: linkPeekOpen, restore: linkPeekRestore, kinds: KIND_PEEK, prose: PROSE_TYPES });
-  Object.assign(window, { citationPeekState, citationPeekText, closeCitationPeek, evidenceBlock, openCitationPeek, scheduleCitationPeekClose });
+  Object.assign(window, { citationPeekState, closeCitationPeek, openCitationPeek, scheduleCitationPeekClose });
 })();

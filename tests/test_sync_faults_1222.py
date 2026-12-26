@@ -20,7 +20,7 @@ from tests.test_sync_private_moves_1222 import SECRET, board, lay, shut_away
 from tests.test_sync_segments import Notebook, _at, pair  # noqa: F401
 from tests.test_sync_spaces_1222 import document, note, space
 from tessellate.api import wb_items
-from tessellate.api.wb_model import WhiteboardNodeBase, WhiteboardSketchIn
+from tessellate.core.board_model import WhiteboardNodeBase, WhiteboardSketchIn
 from tessellate.core import crypto, vault
 from tessellate.core.database import Attachment, Document, DocumentLink, Entry, WhiteboardNode, WhiteboardObject, WhiteboardSketch
 from tessellate.core.database_models_more import AuditLog

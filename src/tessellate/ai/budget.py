@@ -254,7 +254,7 @@ class RunBudget:
             )
         if self.max_steps and self.steps_run > self.max_steps:
             return (
-                f"this run reached its limit of {self.max_steps} step attempts. "
+                f"this run reached its limit of {self.max_steps} step attempt{'' if self.max_steps == 1 else 's'}. "
                 "Its changes so far are kept and can be undone; Resume picks up "
                 "from here."
             )

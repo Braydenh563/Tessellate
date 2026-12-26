@@ -52,7 +52,7 @@ def test_a_form_page_has_the_same_head_as_a_list(surface):
     assert identity.index("<h2") < identity.index("graph-help-toggle")
 
 
-@pytest.mark.parametrize(("dock", "title"), [("chat", 'id="chat-title"'), ("timeline", '<h2 id="timeline-count"')])
+@pytest.mark.parametrize(("dock", "title"), [("chat", 'id="chat-title"'), ("timeline", '<h2 id="timeline-count"'), ("graph", 'id="graph-stats"')])
 def test_the_help_follows_the_title(dock, title):
     """Source text: the `?` stood 930px (Chat) and 1220px (Timeline) from the title it explains."""
     bar = HTML[HTML.index(f'data-dock-name="{dock}"') :]
@@ -69,3 +69,10 @@ def test_a_short_page_reaches_the_foot():
     assert "align-content: stretch;" in reminders and "#reminder-month,\n  #reminder-compose:has(+ .hidden) {\n    flex: 1 0 auto;" in reminders
     #: `.tab-page > *` centres its children, which in the Reminders grid is down the page.
     assert "#reminder-list-card {\n  align-self: stretch;\n  flex: 1 0 auto;" in reminders
+
+
+def test_a_narrow_screen_folds_the_help_out_of_a_title_zone_too():
+    """L-graph-8200: the Graph's `?` follows its title, and on a phone that zone is hidden: the `?` must still reach the menu."""
+    js = (CSS_DIR.parent / "js" / "phone-dock-folding.js").read_text(encoding="utf-8")
+    assert ':scope > :is(.dock-actions, .dock-identity) > [data-fold-narrow]' in js
+    assert ':scope > * > .dock-action-slot[data-for=' in js

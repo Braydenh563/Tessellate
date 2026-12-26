@@ -66,6 +66,8 @@
       return {
         onMeta: (m) => {
           t.meta = m;
+          //: The sources' column is taken now, so nothing being read moves when they arrive.
+          if (m?.raw_results?.length) renderAnswerGrounding.reserve(t.bubble);
           //: No model runs: the answer is composed from the notes (INBOX 725).
           //: A web reply's second meta (`chat_web.NOT_NOTES`) wakes no model.
           if (!m?.web) status.textContent = m?.composed ? "Composing from your notes, no AI…" : "Waking the model…";
@@ -104,9 +106,7 @@
           //: (CHAT_PLAN decision 60), under the answer, one row each.
           for (const insight of event.insights || []) {
             if (insight.confirmed && insight.rule !== "drift") continue;
-            const line = insightLine(insight, insight.in_answer ? (insight.rule === "drift" ? "Is that open plan right?" : "Is that pattern right?") : `Pattern: ${insight.short}.`, (row, verdict, result) => {
-              row.textContent = verdict === "confirmed" ? `Confirmed: ${result.line}` : verdict === "done" ? "Marked done" : "Not right: it will not be shown again.";
-            }, "muted");
+            const line = insightLine(insight, insight.in_answer ? (insight.rule === "drift" ? "Is that open plan right?" : "Is that pattern right?") : `Pattern: ${insight.short}.`, (row, verdict, result) => insightDone.answered(row, insight, verdict, result), "muted");
             groundingHolder.appendChild(line);
             //: A digest answer hides this holder (its marks are inline), and the
             //: rows are not citations: show it for them.
@@ -185,7 +185,7 @@
           t.draft?.remove(); // the model's first words replace the composed draft (L-chat-59)
           t.draft = null;
           timeline.answer(delta);
-          statusTo("The model is writing…");
+          if (!t.meta?.composed) statusTo("The model is writing…"); // composed: no model (L-chat-885)
           chatScrollToEnd();
         },
         onAnswerFinal: (event) => event.text && timeline.hasAnswer() && timeline.replaceAnswer(event.text), // the server's trimmed or one-line-lead text stands (L-chat-641)
@@ -317,6 +317,7 @@
         onOffer: (event) => { t.chatOffer = event.offer || null; },
         onFrame: (frame) => { t.turnFrame = frame || null; },
         onHeld: (held) => { t.held = Array.isArray(held) ? held : null; },
+        onSource: (source) => { t.source = source; },
         onTip: (event) => { t.chatTip = event.text || ""; },
         onWhy: (event) => { t.whyLines = event.lines; },
         onWaiting: (event) => { if (!t.heard && viewing()) status.textContent = `Still waiting for the model, ${event.seconds} s. Stop, or ask again.`; },

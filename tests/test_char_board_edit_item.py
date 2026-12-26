@@ -71,18 +71,18 @@ def test_an_invalid_object_change_is_refused_and_not_saved(session):
     session.add(box)
     session.commit()
     before = box.data
-    from tessellate.api import routes_whiteboard
+    from tessellate.core import board_model
 
-    original = routes_whiteboard.WhiteboardObjectData
+    original = board_model.WhiteboardObjectData
 
     def boom(**_data):
         raise ValueError("bad")
 
-    routes_whiteboard.WhiteboardObjectData = boom
+    board_model.WhiteboardObjectData = boom
     try:
         out = _edit(session, kind="object", item_id=box.id, text="x")
     finally:
-        routes_whiteboard.WhiteboardObjectData = original
+        board_model.WhiteboardObjectData = original
     assert out["error"] == "edit_board_item: " + "That change is not valid for this item: bad"
     session.rollback()
     session.refresh(box)

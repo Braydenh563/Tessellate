@@ -13,6 +13,7 @@ import sys
 from pathlib import Path
 
 from tessellate.core.backup_age import age_hours
+from tessellate.core.jsontext import json_file_dict
 
 #: What made a backup, in the words its row shows (INBOX 805, the owner:
 #: "the backups need more file info and details"). Kept in a small record
@@ -72,11 +73,7 @@ def make_private(path: Path) -> None:
 
 
 def read_record(path: Path) -> dict:
-    try:
-        data = json.loads(record_path(path).read_text(encoding="utf-8"))
-    except (OSError, ValueError):
-        return {}
-    return data if isinstance(data, dict) else {}
+    return json_file_dict(record_path(path))
 
 
 def forget_record(path: Path) -> None:

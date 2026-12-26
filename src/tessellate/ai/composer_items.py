@@ -26,6 +26,7 @@ import re
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
+from tessellate.core import task_line
 from tessellate.ai import activity, realise
 
 KINDS = ("table", "image", "file", "figure", "checklist")
@@ -44,7 +45,7 @@ _IMAGE = re.compile(rf"!\[([^\]\n]{{0,200}})\]\(({_OWN})\)")
 _FILE = re.compile(rf"(?<!!)\[([^\]\n]{{1,200}})\]\(({_OWN})\)")
 _FENCE = re.compile(r"^\s*(```|~~~)\s*([\w-]*)")
 _SEP = re.compile(r"^\s*\|?\s*:?-{3,}:?\s*(?:\|\s*:?-{3,}:?\s*)*\|?\s*$")
-_CHECK = re.compile(r"^\s*[-*+] \[([ xX])\]\s+(.+)$")
+_CHECK = re.compile(task_line.named())
 _HEADING = re.compile(r"^\s*#{1,6}\s+(.+?(?<!\s)|\s)\s*(?:#{1,60}\s*)?$")
 _FIGURE_KIND = re.compile(r"^\s*(flowchart|graph|sequenceDiagram|classDiagram|stateDiagram(?:-v2)?|erDiagram|gantt|pie|mindmap|timeline|journey|quadrantChart|gitGraph|xychart-beta)\b")
 

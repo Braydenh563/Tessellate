@@ -5,7 +5,8 @@ from __future__ import annotations
 
 import pytest
 
-from tessellate.api import remarks_warm, routes_duplicates, routes_graph
+from tessellate.api import remarks_warm, routes_duplicates
+from tessellate.entry import graph_cache
 from tessellate.entry import duplicates, manager
 
 
@@ -15,7 +16,7 @@ def quick(monkeypatch):
     remarks_warm.MEMO.clear()
     remarks_warm._scheduled_for.clear()
     routes_duplicates._GROUPS_MEMO.clear()
-    routes_graph._cache.pop("projection", None)
+    graph_cache.slots.pop("projection", None)
 
 
 def test_duplicates_scan_is_rebuilt_after_a_write(client, session, monkeypatch):

@@ -1,7 +1,7 @@
 // ask-chart.js: a chart drawn from a counting or trend question asked in the
 // Ask box (WORLD_CLASS_PLAN section 17 row 4, "charts from questions").
 //
-// Lazy, in the Ask history's bundle (app.js `LAZY_MODULES.askHistory`): the
+// Lazy, in the Ask history's bundle (lazy-entries.js `LAZY_MODULES.askHistory`): the
 // Ask box asks for it only when a question reads as a count ("how many notes
 // per category this month", "notes per week in 2026"), so nothing here runs on
 // an ordinary question. The numbers come from `POST /charts/question`

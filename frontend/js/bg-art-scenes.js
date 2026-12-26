@@ -40,13 +40,20 @@
   }
   function colours(name) {
     const value = getComputedStyle(document.documentElement).getPropertyValue(name).trim();
-    colours[name] = value;
     return (value.match(/#[0-9a-f]{3,8}\b|\b(?:rgb|hsl|oklch|color)a?\([^()]*\)/gi) || [value || "#888"]).map((one) => {
       read.clearRect(0, 0, 1, 1);
       read.fillStyle = one;
       read.fillRect(0, 0, 1, 1);
-      return [...read.getImageData(0, 0, 1, 1).data].slice(0, 3);
+      const [r, g, b, a] = read.getImageData(0, 0, 1, 1).data;
+      return Object.assign([r, g, b], { a: a / 255 });
     });
+  }
+  //: **The page is not only `--page`**: two soft lights of the accent lie over it (00-tokens-shell.css, `html`), and the
+  //: picture stands on those too. Read without them, quiet text by a light fell under 4.5 to 1 (L-ui-modernisation-7100).
+  //: So every stop of the page counts as it is, and as it is at the middle of each light.
+  function grounds() {
+    const lights = ["--blob-a", "--blob-b"].flatMap((name) => coloursOf(name)).filter((one) => one.a > 0 && one.a < 1);
+    return coloursOf("--page").flatMap((page) => [page, ...lights.map((one) => page.map((v, i) => v + (one[i] - v) * one.a))]);
   }
 
   //: **The bright end of a picture is brought down, never the whole picture** (the owner, 2026-12-23: "you can still barely
@@ -119,10 +126,13 @@
     return Array.from({ length: STOPS + 1 }, (_, i) => flip(bend(flip((i / STOPS) * 255))) / 255);
   }
 
-  //: The quiet text a shade nearer the full ink, while there is a background behind it; none given puts its own back.
+  //: The quiet text a shade nearer the full ink, while there is a background behind it (`up`); without one, its own again.
   //: Settings has a ground of its own and keeps the theme's: the background's switch stands in it, and does not restyle it.
-  function quietText(colour) {
-    for (const [el, shade] of [[document.body, colour], [$("settings-modal"), colour && colours["--muted"]]]) {
+  //: A mix of the theme's own two, not a colour worked out from them: it follows a new theme in the theme's own style pass. As
+  //: a colour it was a frame late, and writing it restyled the page a second time (L-general-6850).
+  const DEEPER_TEXT = `color-mix(in srgb, var(--muted-theme), var(--ink) ${DEEPER * 100}%)`;
+  function quietText(up) {
+    for (const [el, shade] of [[document.body, up && DEEPER_TEXT], [$("settings-modal"), up && "var(--muted-theme)"]]) {
       if (!shade) el?.style.removeProperty("--muted");
       else if (el && el.style.getPropertyValue("--muted") !== shade) el.style.setProperty("--muted", shade);
     }
@@ -131,15 +141,15 @@
   function deeper() {
     const [[muted], [ink]] = [coloursOf("--muted"), coloursOf("--ink")];
     const words = muted.map((v, i) => Math.round(v + (ink[i] - v) * DEEPER));
-    quietText(`rgb(${words.join(" ")})`);
+    quietText(true);
     return words;
   }
-  window.BgArtKit.words = (up) => void (up ? deeper() : quietText(""));
+  window.BgArtKit.words = (up) => void (up ? deeper() : quietText(false));
   const strength = () => Number(getComputedStyle(document.documentElement).getPropertyValue("--bg-art-opacity")) || 0.45;
   //: The rule as it stands now, for a canvas style, which makes its own colours: each is held to it as it is made
   //: (`bgCapRgb`, bg-art.js). `to` is where one that breaks it is taken: black on a dark page, white on a light one.
   window.BgArtKit.holds = (canvases = 1) => {
-    const passes = passer(coloursOf("--page"), deeper(), 1 - (1 - strength()) ** canvases);
+    const passes = passer(grounds(), deeper(), 1 - (1 - strength()) ** canvases);
     return Object.assign(passes, { to: passes.dark ? 0 : 255 });
   };
 
@@ -151,7 +161,7 @@
   //: The curve for what a layer shows (`pictures`, as bytes).
   function toneFor(pictures) {
     const most = strength();
-    const [words, pages] = [deeper(), coloursOf("--page")];
+    const [words, pages] = [deeper(), grounds()];
     return curve(limit(pages, words, most), rangeOf(pictures), pages[0][0] * 0.3 + pages[0][1] * 0.59 + pages[0][2] * 0.11);
   }
   //: The curve as a filter, for what is not drawn on the card: `url(...)`, in the layer it is for.
@@ -381,7 +391,7 @@
         deaf();
         scene?.stop();
         delete layer.dataset.read;
-        if (!document.querySelector(".bg-art-layer[data-read]")) quietText("");
+        if (!document.querySelector(".bg-art-layer[data-read]")) quietText(false);
       },
     };
   }
@@ -429,7 +439,7 @@
         deaf();
         it?.stop();
         delete layer.dataset.read;
-        if (!document.querySelector(".bg-art-layer[data-read]")) quietText("");
+        if (!document.querySelector(".bg-art-layer[data-read]")) quietText(false);
       },
       get pace() { return it?.pace; },
     };

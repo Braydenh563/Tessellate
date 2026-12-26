@@ -9,6 +9,7 @@ and a contradiction's excerpt still quoted the raw opening, `--- status: open
 
 from __future__ import annotations
 
+import re
 from datetime import timedelta
 
 from tessellate.ai.study import note_title
@@ -122,9 +123,14 @@ def test_the_frontends_raw_content_clips_read_past_the_block():
     # only, so it shows no note content to clip (the line below still holds
     # it to that).
     #: The re-evaluate card moved from lightbox.js to entry-card.js (unslop 15, boot bytes).
-    for name in ("categories-panel", "graph", "entry-card", "notes-list"):
+    #: `noteNamePlain` reads through `stripFrontmatter` itself, so graph files may name a note through it (L-general-7352).
+    assert "stripFrontmatter(" in frontend_text("chat-attach.js").split("function noteNamePlain")[1][:200]
+    assert "noteNamePlain" in with_pieces("graph.js")
+    for name in ("categories-panel", "entry-card", "notes-list"):
         text = frontend_text(f"{name}.js")
-        assert "stripFrontmatter(" in text, name
+        # `noteNamePlain` (chat-attach.js) is the one name-of-a-note helper, and reads through `stripFrontmatter` itself.
+        assert "stripFrontmatter(" in text or "noteNamePlain(" in text, name
+    assert re.search(r"function noteNamePlain\([^)]*\) \{\n[^\n]*stripFrontmatter\(", (root / "chat-attach.js").read_text(encoding="utf-8"))
     assert "entry.content.slice(0, 60)" not in with_pieces("graph.js")
     assert "e.content.slice(0, 55)" not in _js_scope.unwrapped((root / "app-palette.js").read_text(encoding="utf-8"))
 

@@ -26,9 +26,8 @@ the graph unasked, as it never writes to a note (I1).
 
 from __future__ import annotations
 
-import re
-
 import json
+import re
 from typing import Any
 
 from sqlalchemy import select
@@ -37,6 +36,7 @@ from sqlalchemy.orm import Session
 from tessellate.ai import facts, learning
 from tessellate.ai.composer_frame import note_title
 from tessellate.core.database import DerivedFact, Entry, utcnow
+from tessellate.core.jsontext import json_dict
 
 STATES = ("open", "answered", "dropped")
 
@@ -46,11 +46,7 @@ ASK_SCOPE_NOTES = 20
 
 
 def _payload(row: DerivedFact) -> dict[str, Any]:
-    try:
-        value = json.loads(row.payload or "{}")
-    except ValueError:
-        return {}
-    return value if isinstance(value, dict) else {}
+    return json_dict(row.payload)
 
 
 def _answers_by_question(session: Session, question_ids: list[int] | None = None) -> dict[int, DerivedFact]:

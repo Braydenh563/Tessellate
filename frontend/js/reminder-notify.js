@@ -105,14 +105,16 @@
     //: reminder made from a note or a document says so under its words.
     const about = one && one.target_title ? `\nAbout ${toastName(one.target_title)}` : "";
     await showReminderNotification(one ? "Reminder" : "Tessellate", text + about, one && !one.early ? one.id : null);
+    //: A toast has no title of its own, so its words say what it is; several already do.
+    const said = one ? `Reminder: ${text}` : text;
     //: The meeting-prep brief (L-general-11): a reminder that names a person
     //: or topic offers the last notes about them, an early alert too (the
     //: time to read up). A private space's reminder (its `notice`) asks nothing.
     const brief = one && !one.notice ? await reminderBrief(String(one.id).replace(/^e/, "")) : null;
-    if (brief) toastAction(text, "Brief", () => reminderBriefSheet(one, brief), { ms: 15000 });
+    if (brief) toastAction(said, "Brief", () => reminderBriefSheet(one, brief), { ms: 15000 });
     //: Several at once is a page just opened: the Reminders list already leads with them, so it is not said again
     //: over the list (TIMELINE_PLAN decision 32). Anywhere else the notice is the way there.
-    else if (one) toastAction(text, "Show", () => flashReminder(String(one.id).replace(/^e/, ""), reminderFilter !== "done"), { ms: 12000 });
+    else if (one) toastAction(said, "Show", () => flashReminder(String(one.id).replace(/^e/, ""), reminderFilter !== "done"), { ms: 12000 });
     else if (document.getElementById("tab-reminders").classList.contains("hidden")) dueNote = toastAction(text, "Show", () => switchTab("reminders"), { ms: 12000 });
   }
 
@@ -120,8 +122,8 @@
   //: not answer within BRIEF_WAIT_MS: the toast is the reminder, and a busy
   //: server (a model answering) must not hold it back (review of L-general-11).
   //: The notes and what is open are two lookups, so whichever came is shown.
-  async function reminderBrief(id) {
-    const late = new Promise((done) => setTimeout(() => done(null), BRIEF_WAIT_MS));
+  async function reminderBrief(id, wait = BRIEF_WAIT_MS) {
+    const late = new Promise((done) => setTimeout(() => done(null), wait));
     const inTime = (path) => Promise.race([apiJson(path, { silent: true }).catch(() => null), late]);
     const [about, open] = await Promise.all([inTime(`/reminders/${id}/brief`), inTime(`/reminders/${id}/brief/promises`)]);
     const brief = { names: about?.names?.length ? about.names : open?.names || [], notes: about?.notes || [], promises: open?.promises || [] };
@@ -176,6 +178,7 @@
   // --- the lines about the permission ----------------------------------------
 
   const notice = { last: null, watching: false };
+  let saidHere = false;
 
   //: This browser's own steps, naming what to press.
   const STEPS = {
@@ -268,9 +271,17 @@
       else if (event.target.closest(".notif-system")) openSystemSettings();
       else if (event.target.closest("#notif-x")) {
         prefs.set("notifOff", 1);
+        saidHere = false;
         syncNotice();
       }
     });
+  }
+
+  //: Once: seen on screen, it is not said again after a reload. Settings, General keeps its line.
+  function markSaid(line) {
+    if (!line.checkVisibility()) return;
+    saidHere = true;
+    prefs.set("notifOff", 1);
   }
 
   async function syncNotice() {
@@ -290,8 +301,9 @@
       const off = state === "denied" || state === "default";
       const show = posted
         ? !mine && Boolean(health.notification_settings)
-        : off && !(mine && (prefs.get("notifOff") || (state === "default" && !reminderCounts.open)));
+        : off && !(mine && (prefs.get("notifOff") && !saidHere || (state === "default" && !reminderCounts.open)));
       line.classList.toggle("hidden", !show);
+      if (mine && show) markSaid(line);
       line.querySelector(".notif-say").textContent = posted
         ? "This computer posts reminder notifications itself."
         : state === "denied" ? "Notifications are blocked." : "Notifications are off.";
@@ -325,6 +337,20 @@
 
   //: The file's whole surface: what other files and the stand-ins call (ranked row 37a).
   announceReminders.notice = syncNotice;
+  //: From the Reminders list, before it is due (shell-reminders.js).
+  announceReminders.brief = async (reminder) => {
+    const brief = await reminderBrief(reminder.id, 10 * BRIEF_WAIT_MS); // asked for, so it waits for a busy server
+    return brief ? reminderBriefSheet(reminder, brief) : toast("Nothing to show: those notes may have been deleted.");
+  };
+  //: Read up before it is due, not only from the toast when it is: "2 notes about Tom Bright" opens the same sheet.
+  //: Built here, not in the list's own file, which every launch loads.
+  announceReminders.chip = (facts, reminder) => {
+    const { names, notes } = reminder.brief;
+    const who = names.length > 2 ? `${names[0]} and ${names.length - 1} more` : names.join(" and ");
+    const known = chip(`ph:notebook ${nounCount(notes, "note")} about ${who}`, "link", () => announceReminders.brief(reminder));
+    known.title = `Read what your notes say about ${names.join(", ")}`;
+    facts.appendChild(known);
+  };
   offerStartWith.change = changeStartWith;
   Object.assign(window, { announceReminders, offerStartWith });
 })();

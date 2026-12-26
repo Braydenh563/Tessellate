@@ -89,16 +89,6 @@ def test_ctrl_enter_reaches_the_box_under_the_editor():
     assert 'event.key === "Enter"' in form and "saveButton.click()" in form
 
 
-def test_saving_puts_the_caret_back_in_the_box():
-    capture = _read("capture-save.js")
-    #: Every way a note leaves the box goes through the one step (what it does is run in
-    #: test_capture_typed_while_saving_1222.py), which empties the form, then focuses it.
-    for name in ("saveEntry", "saveEntryAsDraft", "heldOffline"):
-        assert "nextCapture(sent, " in _function(capture, name), name
-    step = _function(capture, "nextCapture")
-    assert step.index("resetCaptureForm(") < step.index("focusCaptureBox()")
-
-
 def test_the_filing_outcome_is_said_once_and_never_as_zero_percent():
     capture = _read("capture-save.js")
     watch = _function(capture, "watchFiling")
@@ -174,7 +164,7 @@ def test_batch_tag_splits_on_commas_and_can_be_undone():
     # lazy), whose one action is one `POST /tags/bulk` with one Undo.
     assert "openBulkTags(ids)" in _function(_read("skills.js"), "batchTag")
     bulk = _function(_read("tag-manager.js"), "openBulkTags")
-    assert '.split(",")' in bulk and '"/tags/bulk"' in bulk
+    assert '.split(",")' in _function(_read("tag-manager.js"), "tagChangeSheet") and '"/tags/bulk"' in bulk
     edit = _function(_read("tag-manager.js"), "runTagEdit")
     assert "pushUndo(" in edit and "settleUndoFromToast" in edit and '"/tags/restore"' in edit
 

@@ -20,7 +20,7 @@ from tessellate.api.routes_entries import (
 )
 from tessellate.api.entry_out import to_out
 from tessellate.api.routes_entries_refs import _reference_rows
-from tessellate.api.schemas import EntryOut
+from tessellate.entry.schemas import EntryOut
 from tessellate.core import deps, events, sealed_tags
 from tessellate.core.deps import get_session
 from tessellate.entry import editing, manager, private_space

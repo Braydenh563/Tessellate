@@ -1,5 +1,5 @@
 // row-window.js: `windowRows`, the one windowed list Notes and the Timeline both draw into.
-// Moved out of notes-list.js whole (its size cap, L-world-class-873); a classic boot script
+// A classic boot script
 // loaded just before it, so every caller finds it.
 
 (() => {

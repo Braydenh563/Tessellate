@@ -76,7 +76,7 @@
     return Math.max(0, at);
   }
 
-  const NOT_WORDS = "a, button, input, select, textarea, summary, iframe, svg, canvas, .code-bar, .chip, .read-run, .doc-props, .note-embed, .doc-embed-host";
+  const NOT_WORDS = "a, button, input, select, textarea, summary, iframe, svg, canvas, .code-bar, .chip, .read-run, .doc-props, .note-embed, .doc-embed-host, .doc-cite-list, .md-footnotes";
   function editThere(event) {
     const preview = $("doc-preview");
     if (docView !== "rendered" || isShelved() || docFileType().ext === "mmd" || !(event.target instanceof Element) || event.target.closest(NOT_WORDS)) return;
@@ -126,7 +126,7 @@
   }
   const dayOf = (key) => new Date(`${key}T09:00:00`);
   async function remindOn(key, said) {
-    const answer = await promptDialog(`Remind me on ${dayOf(key).toLocaleDateString(undefined, { day: "numeric", month: "long" })}`, said.slice(0, 200), { confirmLabel: "Set reminder" });
+    const answer = await promptDialog(`Remind me on ${clockOptions.day(dayOf(key), { day: "numeric", month: "long" })}`, said.slice(0, 200), { confirmLabel: "Set reminder" });
     const text = String(typeof answer === "string" ? answer : answer?.text || "").trim();
     if (!text) return;
     await lazyScript("/js/shell-reminders-late.js");

@@ -131,7 +131,7 @@
         if (name === "Link") {
           const text = doc.sliceString(node.from, node.to);
           const close = text.lastIndexOf("](");
-          if (close <= 0) return false;
+          if (close <= 1) return false; // `[](address)` has no words to draw, and an empty mark stops the whole view
           const url = text.slice(close + 2, text.length - 1);
           ranges.push(
             Decoration.mark({
@@ -233,7 +233,7 @@
           if (lineTouched(node.from)) return false;
           ranges.push(
             Decoration.replace({
-              widget: new DocTaskWidget(/[xX]/.test(marker), node.from, node.to),
+              widget: new DocTaskWidget(/[xX]/.test(marker), node.from, node.to, doc.sliceString(node.to, doc.lineAt(node.to).to)),
             }).range(node.from, node.to)
           );
           //: The space after `]` goes with the dash's: a space's width is the
@@ -693,11 +693,8 @@
     //: Scanned rather than taken from the tree because the lezer markdown
     //: grammar here has no footnote extension: `[^1]` parses as ordinary
     //: text, which is also why nothing was drawing it before this.
-    //: A citation `[@key]` is the same shape, drawn as its key when the document defines it (`docPairInput.citeKeys`).
-    let citeKeys = null;
-    scan(/\[([\^@])([^\][\s]{1,40})\](:?)/g, (match, from, to) => {
-      if (match[1] === "@" && !(citeKeys ||= docPairInput.citeKeys(docStr(doc))).includes(match[2])) return;
-      match = [match[0], match[2], match[3]];
+    //: A citation `[@key]` is drawn by `docCite.live`.
+    scan(/\[\^([^\][\s]{1,40})\](:?)/g, (match, from, to) => {
       const line = doc.lineAt(from);
       const definition = match[2] === ":" && line.from === from;
       const idFrom = from + 2;
@@ -1157,6 +1154,7 @@
   for (const visible of view.visibleRanges) {
     docLiveTreePass(c, d, visible);
     docLiveScanPass(c, d, visible);
+    docCite.live(c, d, visible);
   }
   docLiveTablesPass(c, d);
   docLiveRhythmPass(c, d);
@@ -1246,7 +1244,8 @@
     const inside = (sel, r) => sel.ranges.every((range) => range.from >= r.from && range.to <= r.to);
     if (!inside(startState.selection, old) || !inside(state.selection, region)) return null;
     for (let n = first; n <= last; n += 1) if (docTableRowLike(doc.line(n).text)) return null;
-    if (doc.sliceString(region.from, region.to).includes("$$")) return null;
+    //: Drawn from more than their own lines: display maths, and a citation, whose words come from every source (`docCite`).
+    if (/\$\$|\[-?@/.test(doc.sliceString(region.from, region.to) + startState.doc.sliceString(old.from, old.to))) return null;
     if (doc.length > 3 && doc.sliceString(0, 4) === "---\n") {
       const fm = docFrontmatterParse(doc.sliceString(0, region.from));
       if (!fm || fm.to >= region.from) return null;
@@ -1308,6 +1307,13 @@
       docGoToFootnote(note.dataset.docFootnote);
       return true;
     }
+    const cited = target.closest("[data-doc-cite]");
+    if (cited) {
+      event.preventDefault();
+      event.stopPropagation();
+      docCite.edit(cited.dataset.docCite);
+      return true;
+    }
     const link = target.closest("[data-doc-href]");
     if (link && (event.ctrlKey || event.metaKey)) {
       event.preventDefault();
@@ -1329,7 +1335,7 @@
     const { Decoration, ViewPlugin, EditorView, WidgetType } = CM.view;
     const { syntaxTree } = CM.language;
     const hidden = Decoration.replace({});
-    const W = { ...Kit.docLiveWidgets(CM), DocRunWidget: docRunWidget(CM.view) };
+    const W = { ...Kit.docLiveWidgets(CM), ...docCite.widgets(CM), DocRunWidget: docRunWidget(CM.view) };
     const d = { Decoration, EditorView, syntaxTree, hidden, ...W };
 
 
@@ -1591,7 +1597,7 @@
       return text.slice(0, cut) + text.slice(cut).replace(LOOK, "$1- ");
     };
     const MENUS = {
-      ul: ["Dot point styles", [["disc", "ph:dot-outline Dots", "- item"], ["circle", "ph:circle Circles", "* item"], ["square", "ph:square Squares", "+ item"], ["dash", "ph:minus Dashes", "-  item (two spaces)"]]],
+      ul: ["{name:bulletStyles}", [["disc", "ph:dot-outline Dots", "- item"], ["circle", "ph:circle Circles", "* item"], ["square", "ph:square Squares", "+ item"], ["dash", "ph:minus Dashes", "-  item (two spaces)"]]],
       ol: ["Numbering styles", [["decimal", "1. Numbers", "1. item"], ["paren", "1) Numbers with a bracket", "1) item"], ["alpha", "a. Letters", "a. item"], ["roman", "i. Roman numerals", "i. item"]]],
     };
     //: The selected lines (or the caret's) restyled through the editor's own box, one undo step.
@@ -1616,7 +1622,8 @@
       for (const [md, [label, rows]] of Object.entries(MENUS)) {
         const button = document.querySelector(`#doc-toolbar [data-md="${md}"]`);
         if (!button || button.nextElementSibling?.classList.contains("doc-list-styles")) continue;
-        const wrap = kebabMenu(rows.map(([style, words, example]) => ({ label: words, title: example, run: () => apply(style) })), label);
+        const wrap = kebabMenu(rows.map(([style, words, example]) => ({ label: words, title: example, run: () => apply(style) })), appName.fill(label));
+        for (const el of wrap.querySelectorAll("[aria-label]")) { el.dataset.sayLabel = label; if (el.title) el.dataset.sayTitle = label; }
         wrap.classList.add("doc-list-styles"); wrap.querySelector?.(".ph-dots-three")?.classList.replace("ph-dots-three", "ph-caret-down");
         button.after(wrap);
       }

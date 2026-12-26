@@ -198,3 +198,22 @@ def test_each_search_box_on_notes_says_what_it_does():
     live, engine = (re.search(rf"const {n}_QUERY_RE = /(.*)/gi;", js).group(1) for n in ("LIVE", "ENGINE"))
     assert not re.search(live, "type:note", re.I) and re.search(live, "type:meeting", re.I) and re.search(live, "type:notebook", re.I)
     assert re.search(engine, "type:note", re.I) and not re.search(engine, "type:meeting", re.I)
+
+
+def test_a_mark_typed_after_the_one_enter_gave_replaces_it():
+    """"- [ ] " from Enter, then "- [ ] book" typed by habit, must not read "- [ ] - [ ] book"."""
+    boot = (ROOT / "frontend/js/editor-boot.js").read_text(encoding="utf-8")
+    rule = boot[boot.index("//: note-list-keys") : boot.index("//: end note-list-keys")]
+    probe = """
+const k = editorDocIsCode.lists;
+const t = (v) => k.retyped(v, v.length, v.lastIndexOf("\\n") + 1);
+process.stdout.write(JSON.stringify([
+  t("- [ ] a\\n- [ ] - "), t("- a\\n- * "), t("1. a\\n2. 2. "), t("- a\\n- milk "), t("- a\\n- 1. "), t("- [ ] a\\n- [ ] "),
+]));
+"""
+    stub = "const EDITOR_SURFACES={};const document={addEventListener(){}};function editorDocIsCode(){}\n"
+    out = json.loads(subprocess.run(["node", "-"], input=stub + rule + probe, capture_output=True, text=True, check=True).stdout)
+    assert out[0] == {"from": 8, "to": 16, "text": "- "}
+    assert out[1] == {"from": 4, "to": 8, "text": "* "}
+    assert out[2] == {"from": 5, "to": 11, "text": "2. "}
+    assert out[3:] == [None, None, None]

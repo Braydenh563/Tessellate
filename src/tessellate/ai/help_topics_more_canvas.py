@@ -90,7 +90,7 @@ CANVAS_TOPICS: list[dict] = [
             "- {keys:undo} undoes it in one step.\n"
             "## Boundaries and notes\n- To box topics that are not one branch, select them (Ctrl-click or a box) and choose Draw a boundary round the selected topics in the topic's menu or {keys:palette}.\n"
             "- Box this branch has a Fill the boundary row that cycles seven colours.\n"
-            "- Add a sticky note… pins up to 200 characters beside a topic. Both export with the map.\n"
+            "- Add a sticky note… pins a short note beside a topic. Both export with the map.\n"
             "## Find a command\n- To find any command of a board or map by name, type in the filter field at the top of the More sheet."
         ),
         "badge": {"label": "Library", "tab": "library"},
@@ -136,7 +136,7 @@ CANVAS_TOPICS: list[dict] = [
             "- The map makes room for all three when it is laid out, and the exports keep them.\n"
             "## Stamps\n- Stamps, in the topic's menu, adds a vote, heart, star, agree, question or hot, with a count after the labels.\n"
             "- Press a stamp on the topic to add yours, or again to take it back.\n"
-            "- Each stamp's three-dot menu has Remove one and Clear all, and Undo brings either back.\n"
+            "- Right-click a stamp (or hold it, or press Shift+F10 on it) for Remove one and Clear all; Undo brings either back.\n"
             "- Clear the stamps, in the topic's menu, takes them all off."
         ),
         "badge": {"label": "Library", "tab": "library"},

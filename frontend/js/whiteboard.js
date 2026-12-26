@@ -43,6 +43,10 @@
 // concern even though the gallery happens to live inside the Library's
 // Whiteboard sub-tab.
 
+//: d3 listens for fingers only where an element has `ontouchstart` or a touch screen was counted as it bound: one plugged in
+//: later, or a remote session's, could not pinch or drag here (L-world-class-1018).
+Element.prototype.ontouchstart ??= null;
+
 // ======================= WHITEBOARD LOGIC =======================
 // **Held-space panning, middle-mouse panning, and wheel zoom from every
 // tool.** Reported directly: "the whiteboard is really annoying to use with
@@ -848,12 +852,13 @@ renderWhiteboard.parts.wbBuildCard = function wbBuildCard(d, entriesById) {
     if (!renderWbLibrary.cardFiles(this, entry) && !thumbSrc) contentEl.textContent = "Empty note";
     return;
   }
-  renderMarkdown(contentEl, text);
+  const draw = (words) => (renderMarkdown(contentEl, words), wikiLinks.layer(contentEl));
+  draw(text);
   //: A clipped row (first 300 characters) is drawn again with the whole note once it arrives.
   if (entry.content_truncated) fullEntry(entry.id).then((whole) => {
     if (!contentEl.isConnected || contentEl.querySelector("textarea")) return;
     contentEl.replaceChildren();
-    renderMarkdown(contentEl, whole.content);
+    draw(whole.content);
     wbScheduleCardClampSync();
   }, () => {});
   //: **Whether a note needs a "Show more" is a question about the box, not

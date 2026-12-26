@@ -54,3 +54,15 @@ def test_the_chat_dock_and_the_map_dock_follow_the_glass_slider() -> None:
     graph = (root / "graph-lazy.css").read_text(encoding="utf-8")
     floor = "calc(max(var(--glass-opacity), 0.3) * 55%)"
     assert floor in chat and floor in graph
+
+
+def test_a_light_window_keeps_more_ground_at_the_clearest_glass():
+    """The owner, 2026-12-26: Settings labels were hard to read with both glass dials at their lowest. Measured in the light
+    theme over the Notes page: 1.8:1 at the 8% floor, 4.5:1 or more at 72%; dark passes at 8% (5.5:1)."""
+    css = (CSS / "settings-controls-lazy.css").read_text(encoding="utf-8")
+    light = [names for names, body in re.findall(r"(?:(?<=[{}])|\A)([^{}]*)\{([^{}]*)\}", css) if "0.72" in body][0]
+    assert 'data-mode="dark"' in light
+    for name in (LAYER, STUCK[0], STUCK[1], ".appearance-panel:not(.peeking)", "#appearance-panel .settings-section > .pane-tabs-bar"):
+        assert name in light
+    assert "max(var(--glass-opacity), 0.72)" in css
+    assert '.theme-card[aria-pressed="true"] > .theme-card-name' in css

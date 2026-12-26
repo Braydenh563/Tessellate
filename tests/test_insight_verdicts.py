@@ -11,7 +11,7 @@ import pytest
 
 from sqlalchemy import select
 
-from tessellate.ai import composer, insights
+from tessellate.ai import composer, done_jobs, insight_done, insights
 from tessellate.core.config import user_now
 from tessellate.core.database import DerivedFact, Entry
 from tessellate.core import deps
@@ -174,17 +174,24 @@ def test_done_removes_the_confirmed_fact_and_hides_the_plan(session):
     insights.confirm(session, body, TODAY)
     session.flush()
     assert insights.key(row) in insights.memory(session).confirmed
-    assert insights.done(session, body)["said"] == "Marked done"
+    assert insight_done.done(session, body)["said"] == "Marked done"
     session.flush()
-    known = insights.memory(session)
-    assert insights.key(row) not in known.confirmed and insights.key(row) in known.dismissed
+    #: Done is a mark on the job in its note now, which every answer reads, not a wording hidden from the insights
+    #: alone (L-general-8403).
+    assert insights.key(row) not in insights.memory(session).confirmed
+    assert done_jobs.Marked(session).quotes(1, PLAN[0]["content"]) == ["I plan to lock-in for my assignments this term."]
+    assert insights.drift([{**PLAN[0], "finished": ["I plan to lock-in for my assignments this term."]}], TODAY) == []
+
+
+def test_done_on_a_plan_whose_words_are_gone_is_still_not_shown_again(session):
+    row = {"rule": "drift", "text": "x", "note_ids": [7], "slots": {"plan": "learn the ukulele"}}
+    insight_done.done(session, row)
+    assert "drift:learn the ukulele" in insights.memory(session).dismissed
 
 
 def test_done_is_for_plans_only(session):
-    import pytest
-
     with pytest.raises(ValueError):
-        insights.done(session, {"rule": "recurrence", "text": "x", "note_ids": [1], "slots": {}})
+        insight_done.done(session, {"rule": "recurrence", "text": "x", "note_ids": [1], "slots": {}})
 
 
 def test_a_later_note_retires_a_confirmed_drift_fact(session):
@@ -222,5 +229,5 @@ def test_a_plan_confirmed_in_place_keeps_its_done():
     after reload)."""
     status = frontend_text("status.js")
     line = status[status.index("function insightLine(") :][:1100]
-    assert 'verdict === "confirmed" && about.rule === "drift"' in line
-    assert "attach({ ...about, confirmed: true })" in line
+    assert 'verdict === "confirm" && about.rule === "drift"' in line
+    assert "attach({ ...about, confirmed: true, confirmed_id: result.id })" in line

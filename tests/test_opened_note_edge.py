@@ -17,4 +17,5 @@ def test_flash_entry_marks_the_opened_row_and_clears_the_last_one() -> None:
 
 def test_the_opened_mark_is_the_selected_fill_and_does_not_move_the_row() -> None:
     rule = CSS[CSS.index(".entry-list li.is-opened {") :].split("}")[0]
+    # The selected fill every other list uses, never a side stripe (docs/DESIGN.md).
     assert "background: var(--accent-soft);" in rule and "border" not in rule and "box-shadow" not in rule

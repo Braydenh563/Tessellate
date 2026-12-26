@@ -29,7 +29,7 @@ def test_a_note_cards_task_line_is_a_box_not_brackets():
     #: The line is built by `noteTaskItem`, which `renderNoteText` calls (split by size).
     start = src.index("function noteTaskItem")
     body = src[start : src.index("\n}\n", src.index("function renderNoteText"))]
-    assert r"/^\s*[-*+]\s+\[([ xX])\]\s+(.*)$/" in body
+    assert "const task = mdList.task(line);" in body  # the one reader (L-general-3731)
     assert 'item.className = "entry-task"' in body and "box.disabled = true" in body
     #: The break after the task stays in the text the next flush renders.
     assert 'buffer.push("");' in body

@@ -441,6 +441,8 @@ FALLBACK_ALLOWED = {
     "--pane-dock-h",  # set by ensurePaneTabs (settings-controls-panes.js) from measured heights; 0px is a pane with no dock or row
     "--pane-stick-h",  # same writer: dock plus jump row
     "--grip-gap",  # set per grip by panelGripRoom (panel-movable.js) as minus the panel's own row gap; 0px is a panel with none
+    "--written-at",  # set per part by documents-written.js from where its words start; 0px is a date over its words
+    "--written-run",  # same writer: how far down that part runs
     "--desk-wave",  # set inline per frame by scripts/render_desk_frames.js only; the fallback is the idle wave
 }
 
@@ -896,7 +898,7 @@ def test_the_nested_surfaces_are_concentric():
 #: 2026-12-20 (L-world-class-1041): 99 board-only rules moved from 07 to board-lazy.css and one literal went with
 #: them: 07 38 to 37, board-lazy 0 to 1 (the total is unchanged).
 LITERAL_HEIGHTS = {
-    "01-forms-settings.css": 21, "02-chat-graph.css": 31, "03-dashboard-widgets.css": 18,
+    "01-forms-settings.css": 21, "02-chat-graph.css": 30, "graph-lazy.css": 1, "03-dashboard-widgets.css": 18,
     "04-chat-dock-appearance.css": 18, "05-sidebars-themes.css": 27, "06-timeline-dialogs.css": 19,
     "07-whiteboard-misc.css": 28, "09-editor.css": 3, "board-lazy.css": 1,
     # 2026-12-22: the OCR workspace has its own sheet (library 29 to 24, ocr 0 to 2).
@@ -1055,6 +1057,7 @@ def test_colour_literals_live_in_the_two_colour_files():
 #: `--page` and `--ui-font`, gave their sites to the tokens they named.
 #: 405 (L-general-173): `--layer-stuck` came in, and the three `--sw-*` defaults no preview ever read went.
 #: 404 (L-ui-modernisation-3060): `--quote-bar` came in; a second chat hairline and the tour's glow went.
+#: Still 404 (L-general-6850): `--muted-theme` came in; the outline's `--tree-depth`, read by one rule, is that rule's padding.
 #: 418 (2026-12-26, the blend design, its own sheet): its own grounds, lines, rail and two row heights, each read
 #: twice or more or an override of one of the app's.
 TOKEN_BUDGET = 418
@@ -1122,7 +1125,7 @@ LOCAL_LAYERS = {
     "library-lazy:.wb-resize-handle=5": "board objects, ranked by script",
     "library-lazy:.wb-rotate-handle=5": "board objects, ranked by script",
     "library-lazy:.wb-map-resize-grip=5": "board objects, ranked by script",
-    "library-lazy:.wb-object-grip:where(:not(.wb-map-resize-grip, .wb-resize-h=6": "board objects, ranked by script",
+    "library-lazy:.wb-object-grip=6": "board objects, ranked by script",
     "library-lazy:.wb-card:active=100": "board objects, ranked by script",
     "library-lazy:.wb-map-collapse=6": "board chrome",
     "library-lazy:.wb-map-count=5": "board chrome",

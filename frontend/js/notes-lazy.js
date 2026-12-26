@@ -283,7 +283,8 @@ function noMatchHint(box) {
     : odd
     ? `No filter reads ${odd}. Try tag:, cat:, title:, on:, before:, after:, has:, kind: or is:.`
     : bad
-    ? `No filter named is:${bad}. Try is:favourite, is:private, is:linked, is:draft, is:untagged, is:untitled or is:review.`
+    ? `No filter named is:${bad}. Try ${new Intl.ListFormat("en-GB", { type: "disjunction" })
+        .format(NOTE_FLAGS.filter((f) => !/^(pinned|favou?rites|favorite|starred|drafts)$/.test(f)).map((f) => `is:${f}`))}.`
     : parsed?.engine.length && noteEngine.notice ? noteEngine.notice
     : hidden ? `${line.dataset.was} Private notes are not searched (${hidden}). Try is:private.` : line.dataset.was;
 }
@@ -341,7 +342,7 @@ async function loadSemanticEntries(asked, generation) {
   //: The notebook's size before the list became the engine's answer, for "N of M".
   if (!noteSemanticLoaded()) noteEngine.fullTotal = allEntries.length;
   const order = (found.hits || []).map((hit) => hit.id);
-  const rows = order.length ? await apiJson(`/entries?ids=${order.join(",")}&preview=300`) : [];
+  const rows = order.length ? await apiJson(`/entries?ids=${order.join(",")}&preview=300${NOTE_CARD_WHOLE}`) : [];
   if (generation !== _entriesLoadGeneration) return; // a newer load took over
   const byId = new Map(rows.map((row) => [row.id, row]));
   const results = order.filter((id) => byId.has(id)).map((id) => byId.get(id));

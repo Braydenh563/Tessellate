@@ -137,8 +137,9 @@ def _safety_copy_before_migrating(cfg, current: tuple[str, ...], db_path: Path) 
     try:
         if set(current) == set(ScriptDirectory.from_config(cfg).get_heads()):
             return
-        from tessellate.core import backup
+        from tessellate.core import backup, startup_status
 
+        startup_status.set_phase(startup_status.COPYING)
         backup.backup_now(db_path, db_path.parent, origin="update")
     except Exception:  # noqa: BLE001
         _logger.warning("Could not take a safety copy before migrating", exc_info=True)
@@ -258,9 +259,14 @@ def _ensure_alembic_baseline(db_path: Path) -> None:
             else:
                 from alembic.script import ScriptDirectory
 
-                current = _settle_version_rows(ScriptDirectory.from_config(cfg), db_path, current)
+                from tessellate.core import startup_status
+
+                script = ScriptDirectory.from_config(cfg)
+                current = _settle_version_rows(script, db_path, current)
                 if current:
                     _safety_copy_before_migrating(cfg, current, db_path)
+                    waiting = 0 if set(current) == set(script.get_heads()) else len(list(script.iterate_revisions("heads", current)))
+                    cfg.attributes["on_step"] = startup_status.counted(waiting)  # migrations/env.py
                     command.upgrade(cfg, "head")
         finally:
             root_logger.handlers = saved_root_handlers
@@ -273,6 +279,9 @@ def _ensure_alembic_baseline(db_path: Path) -> None:
 
 class DatabaseManager(IndexesMixin):
     """Owns the one engine + session factory for the whole app."""
+
+    #: An index that was already there, not yet caught up (`catch_up_search_index`).
+    search_behind = False
 
     def __init__(self, db_path: Path) -> None:
         database_url.bring_in(Path(db_path))
@@ -396,19 +405,12 @@ class DatabaseManager(IndexesMixin):
             for table in ("search_index", "entries_fts"):
                 importlib.import_module("tessellate.search.index_store").secure_delete(connection, table)
         if not created:
-            # A table from before maps had their own kind, or before a
-            # board's row held the words on it: a diff over the boards, a
-            # read-only no-op once it has run (`reconcile_boards`).
+            #: One catch-up read holds the start: a private note's file must not be findable even for a moment.
+            #: The rest wait for `catch_up_search_index` (L-general-7503).
             with self.session() as session:
-                # Either may write; `or` would skip the second once the first did.
-                boards = search_index.reconcile_boards(session)
-                split = importlib.import_module("tessellate.search.index_kinds").reconcile_split_kinds(session)
-                late = search_index.reconcile_sources(session)
-                private_files = search_index.reconcile_private_files(session)
-                note_files = search_index.reconcile_note_files(session)
-                filed = search_index.reconcile_filed(session)
-                if boards or split or late or private_files or note_files or filed:
+                if search_index.reconcile_private_files(session):
                     session.commit()
+            self.search_behind = True
             return
         # Only on the one startup that creates the table: every write after
         # this keeps itself in step (see the module's `after_flush` hook), so
@@ -416,6 +418,27 @@ class DatabaseManager(IndexesMixin):
         with self.session() as session:
             search_index.rebuild(session)
             session.commit()
+
+    def catch_up_search_index(self) -> None:
+        """What a notebook indexed by an older version lacks: boards and maps as they are held now, kinds since split
+        or added, a file's readings, what a file is filed under. Each is a read-only no-op once done, and together
+        they grow with the notebook, so a start runs this behind the lock screen rather than waiting on it."""
+        if not self.search_behind:
+            return
+        search_index = importlib.import_module("tessellate.search.index")
+        split_kinds = importlib.import_module("tessellate.search.index_kinds").reconcile_split_kinds
+        for reconcile in (
+            search_index.reconcile_boards,
+            split_kinds,  # before the sources: it empties the slots they fill
+            search_index.reconcile_sources,
+            search_index.reconcile_note_files,
+            search_index.reconcile_filed,
+        ):
+            #: A session each, so a writer never waits behind all of them.
+            with self.session() as session:
+                if reconcile(session):
+                    session.commit()
+        self.search_behind = False
 
     def _ensure_default_spaces(self) -> None:
         """Seed default spaces if none exist."""

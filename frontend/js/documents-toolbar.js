@@ -141,6 +141,13 @@
     return Boolean(isCode);
   }
 
+  //: The open document's own answer, and the one switch its doors share: the strip, the ⋯ menu, the command list and the left edge.
+  const docGutterShown = () => docGutterWanted(!docFileType().previewable);
+  function docToggleLineNumbers() {
+    setDocGutter(!docGutterShown());
+    return true;
+  }
+
   function setDocGutter(on) {
     try {
       prefs.set(DOC_GUTTER_KEY, on ? "1" : "0");
@@ -199,6 +206,7 @@
       button.title = own ? "Hide line numbers" : "Show line numbers";
       button.setAttribute("aria-label", button.title);
     }
+    if ($("doc-line-numbers")) $("doc-line-numbers").checked = docGutterShown();
     renderDocGutter();
   }
 
@@ -697,6 +705,7 @@
   //: The file's surface: what other files call.
   //: Sweeps set the gutter as the button does (scratchpad/ui-sweeps/gutter.js); no other file calls it.
   docGutterPref.sweep = { setDocGutter };
+  Object.assign(window, { docGutterShown, docToggleLineNumbers });
   Object.assign(window, { docGutterPref, docGutterWanted, applyDocGutter, docToolbarCollapsed, applyDocToolbarCollapsed, setDocToolbarCollapsed, docSyncFormatShow, toggleDocToolbar, mountDocToolbarControlsFor, applyDocToolbarLayoutButtons });
 
   //: Applied on load as well as on click: the toolbar exists before a document

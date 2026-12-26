@@ -11,7 +11,7 @@ import pytest
 from tessellate.ai import stats_book, stats_period
 from tessellate.ai.stats_book import Narrow
 from tests import _stats_notebook as nb
-from tests._clock import pin_clock
+from tests._clock import SUITE_NOW, pin_clock
 
 
 @pytest.fixture()
@@ -162,3 +162,16 @@ def test_a_person_is_mentioned_where_the_page_counts_them(shelf, session):
     session.commit()
     now = stats_book.book(session, nb.NOW)
     assert len(now.saying("lena", session)) == before + 1 and now.called("Lena", session) and now.written("lena", session) == "Lena"
+
+
+def test_a_sealed_note_leaves_no_title_in_the_kept_book(session):
+    from tessellate.core.database import Entry
+
+    note = Entry(content="A plain title\n\nand its words")
+    session.add(note)
+    session.commit()
+    stats_book.book(session, SUITE_NOW)
+    assert len(stats_book._BOOKS) == 1
+    note.is_private = True
+    session.commit()
+    assert len(stats_book._BOOKS) == 0

@@ -124,7 +124,10 @@ def _lock_storage_handler(source: str) -> str:
         start = source.index('addEventListener("storage"', start)
         handler = source[start : source.index("\n});", start)]
         if '"token"' in handler:
-            return handler
+            #: What it does is `lockNow.gone`, which a 401 runs too (L-general-3171).
+            assert "lockNow.gone()" in handler
+            gone = source.index("lockNow.gone = async function")
+            return handler + source[gone : source.index("\n};", gone)]
         start += 1
 
 

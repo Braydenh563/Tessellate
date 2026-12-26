@@ -1,6 +1,6 @@
 """The addresses and row helpers the tool sayers build with (`tool_say`).
 
-Moved out of `tool_say.py` for its size cap; `tool_say` imports every name here, so
+`tool_say` imports every name here, so
 `tool_say.link`, `tool_say.NOTES` and the rest still read.
 """
 
@@ -146,7 +146,7 @@ def _when(raw: object) -> str:
     except ValueError:
         return ""
     clock = f"{moment.hour % 12 or 12}{f':{moment.minute:02d}' if moment.minute else ''}{'am' if moment.hour < 12 else 'pm'}"
-    return realise.localised_days(f"{moment.strftime('%A')} {moment.day} {moment.strftime('%B')} at {clock}")
+    return f"{realise.say_day(moment)} at {clock}"
 
 
 def _plain(label: object) -> str:

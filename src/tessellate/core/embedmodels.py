@@ -30,7 +30,6 @@ from __future__ import annotations
 import contextlib
 import hashlib
 import importlib.util
-import json
 import logging
 import os
 import re
@@ -52,6 +51,7 @@ from tessellate.core.embedmodels_table import (  # noqa: F401  (re-exported: cal
     EmbedModel,
     OnnxBuild,
 )
+from tessellate.core.jsontext import json_file_dict
 
 logger = logging.getLogger("tessellate.embedmodels")
 
@@ -314,6 +314,11 @@ def _round_download(size: int) -> str:
     return f"about {megabytes} MB" if megabytes < 1000 else f"about {size / 1024**3:.1f} GB"
 
 
+def download_words(entry: EmbedModel) -> str:
+    """The one-time download of search by meaning: the engine plus this model's build."""
+    return _round_download(_ENGINE_BYTES + _declared_bytes(entry.size))
+
+
 def engine_moved(repo: str) -> dict | None:
     """Whether this computer holds the old engine's copy of `repo` but not the
     new engine's, and what the person is told then (the owner's decision,
@@ -330,7 +335,7 @@ def engine_moved(repo: str) -> dict | None:
         return None
     return {
         "vectors": "kept" if repo in VECTORS_KEPT else "again",
-        "download": _round_download(_ENGINE_BYTES + _declared_bytes(entry.size)),
+        "download": download_words(entry),
     }
 
 
@@ -512,11 +517,7 @@ def snapshot_path(repo: str) -> Path | None:
 
 
 def _read_json(path: Path) -> dict:
-    try:
-        parsed = json.loads(path.read_text(encoding="utf-8"))
-    except (OSError, ValueError):
-        return {}
-    return parsed if isinstance(parsed, dict) else {}
+    return json_file_dict(path)
 
 
 def pooling_of(snapshot: Path) -> str:

@@ -1,0 +1,25 @@
+{
+  "_about": "Lines both readers of a task line must agree on (L-general-3731): core/task_line.py and the page's mdList.box. mark null: not a task.",
+  "cases": [
+    {"line": "- [ ] milk", "mark": " ", "words": "milk"},
+    {"line": "* [x] milk", "mark": "x", "words": "milk"},
+    {"line": "+ [X] milk", "mark": "X", "words": "milk"},
+    {"line": "1. [ ] milk", "mark": " ", "words": "milk"},
+    {"line": "a. [ ] milk", "mark": " ", "words": "milk"},
+    {"line": "12) [x] milk", "mark": "x", "words": "milk"},
+    {"line": "  - [ ] milk", "mark": " ", "words": "milk"},
+    {"line": "\t- [ ] milk", "mark": " ", "words": "milk"},
+    {"line": "-  [ ]   milk ", "mark": " ", "words": "milk"},
+    {"line": "- [ ] [link](u) and [x] later", "mark": " ", "words": "[link](u) and [x] later"},
+    {"line": "- [ ]", "mark": " ", "words": ""},
+    {"line": "- [ ]milk", "mark": null},
+    {"line": "- [x](https://example.org)", "mark": null},
+    {"line": "-[ ] milk", "mark": null},
+    {"line": "- [] milk", "mark": null},
+    {"line": "- [y] milk", "mark": null},
+    {"line": "[ ] milk", "mark": null},
+    {"line": "• [ ] milk", "mark": null},
+    {"line": "> - [ ] milk", "mark": null},
+    {"line": "see - [ ] milk", "mark": null}
+  ]
+}

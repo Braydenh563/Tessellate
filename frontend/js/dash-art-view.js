@@ -164,7 +164,7 @@
       state.sky.regenerate();
     };
     return kebabMenu([
-      { label: "ph:dice-five Regenerate", title: "A fresh arrangement of the same notes", run: again },
+      { label: "ph:dice-five {name:rearrange}", title: "A fresh arrangement of the same notes", run: again },
       { label: "ph:floppy-disk Save PNG", title: "Save an image large enough to print", run: () => state.sky.saveSettled() },
     ], "This picture");
   }

@@ -1,6 +1,6 @@
 """Reading a model's arguments as the schema types them (INBOX 527).
 
-Moved from `tool_run.py` (module line cap): the per-type coercers, `_coerce`
+The per-type coercers, `_coerce`
 and `_describe_param`. Imports run one way: this file imports nothing of the tools.
 """
 

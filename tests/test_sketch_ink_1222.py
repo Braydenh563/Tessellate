@@ -240,7 +240,7 @@ def test_the_picture_under_the_ink_goes_to_the_board_first():
 
 
 def test_the_page_becomes_items_the_board_accepts():
-    from tessellate.api.wb_model import WhiteboardSketchIn
+    from tessellate.core.board_model import WhiteboardSketchIn
 
     got = _ink(
         "const ops = [line(0, 0, 100, 0), { t: 'arrow', c: '#ff0000', w: 4, x1: 0, y1: 0, x2: 90, y2: 40 },"

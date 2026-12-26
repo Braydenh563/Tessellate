@@ -28,8 +28,8 @@ def _app_js() -> str:
 
 
 def _library_files() -> list[str]:
-    block = re.search(r"^  library: \[(.*?)\]", _app_js(), re.S | re.M)
-    assert block, "LAZY_MODULES.library is gone from app.js"
+    block = re.search(r"^  library: \[(.*?)\]", (JS_DIR / "lazy-entries.js").read_text(encoding="utf-8"), re.S | re.M)
+    assert block, "LAZY_MODULES.library is gone from lazy-entries.js"
     return re.findall(r'"/js/([\w-]+)\.js"', block.group(1))
 
 

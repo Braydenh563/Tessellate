@@ -24,7 +24,7 @@ from pathlib import Path
 
 import pytest
 from tests._js_scope import unwrapped
-from tests._app_js import index_html_text, frontend_text
+from tests._app_js import index_html_text, frontend_text, lazy_modules_source
 
 ROOT = Path(__file__).resolve().parents[1]
 #: The companion's code: avatars.js and the lazy files its settings and throw moved to (audit AI23).
@@ -204,7 +204,7 @@ def test_each_landing_settles_into_a_posture_its_pose_allows() -> None:
 
 
 def test_the_throw_is_lazy_and_boot_only_opens_the_door() -> None:
-    assert 'companionThrow: ["/css/companion-throw-lazy.css", "/js/companion-throw.js"]' in APP
+    assert 'companionThrow: ["/css/companion-throw-lazy.css", "/js/companion-throw.js"]' in lazy_modules_source()
     assert "companion-throw" not in INDEX
     avatars = frontend_text("avatars.js")
     assert "function nameMarkBuddyThrow(" not in avatars and "function nameMarkBuddyThrow(" in THROW

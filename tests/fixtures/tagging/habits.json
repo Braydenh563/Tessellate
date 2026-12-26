@@ -1,0 +1,268 @@
+{
+ "habits": [
+  {
+   "content": "Leg day: squats 5x5 at 80 kg, knees felt fine.",
+   "obvious": "Fitness",
+   "habit": "Health"
+  },
+  {
+   "content": "Ran 6 km along the canal in 34 minutes.",
+   "obvious": "Fitness",
+   "habit": "Health"
+  },
+  {
+   "content": "Bench press stuck at 60 kg, try three sets of eight next week.",
+   "obvious": "Fitness",
+   "habit": "Health"
+  },
+  {
+   "content": "Swam forty lengths before breakfast, shoulders ache.",
+   "obvious": "Fitness",
+   "habit": "Health"
+  },
+  {
+   "content": "Half marathon plan: long run on Sunday, intervals on Wednesday.",
+   "obvious": "Fitness",
+   "habit": "Health"
+  },
+  {
+   "content": "Pull-ups: four in a row at last, was two in March.",
+   "obvious": "Fitness",
+   "habit": "Health"
+  },
+  {
+   "content": "Cycled to the reservoir and back, 28 km, windy.",
+   "obvious": "Fitness",
+   "habit": "Health"
+  },
+  {
+   "content": "Yoga class with Priya, worked on balance and hips.",
+   "obvious": "Fitness",
+   "habit": "Health"
+  },
+  {
+   "content": "New rowing machine record: 2 km in 8:12.",
+   "obvious": "Fitness",
+   "habit": "Health"
+  },
+  {
+   "content": "Deadlift form check: keep the bar close, brace first.",
+   "obvious": "Fitness",
+   "habit": "Health"
+  },
+  {
+   "content": "Lentil soup: onions, cumin, two cups red lentils, simmer 25 minutes.",
+   "obvious": "Food",
+   "habit": "Home"
+  },
+  {
+   "content": "Banana bread needs three ripe bananas and less sugar than the book says.",
+   "obvious": "Food",
+   "habit": "Home"
+  },
+  {
+   "content": "Slow cooker chilli: beans in last, serves six.",
+   "obvious": "Food",
+   "habit": "Home"
+  },
+  {
+   "content": "Pizza dough: 500 g flour, 325 ml water, prove overnight.",
+   "obvious": "Food",
+   "habit": "Home"
+  },
+  {
+   "content": "Roast chicken at 200 for 70 minutes, rest it for fifteen.",
+   "obvious": "Food",
+   "habit": "Home"
+  },
+  {
+   "content": "Pancake batter: one egg, 100 g flour, 200 ml milk.",
+   "obvious": "Food",
+   "habit": "Home"
+  },
+  {
+   "content": "Mum's curry paste: garlic, ginger, green chillies, coriander stalks.",
+   "obvious": "Food",
+   "habit": "Home"
+  },
+  {
+   "content": "Salmon traybake with lemon and potatoes, 25 minutes in the oven.",
+   "obvious": "Food",
+   "habit": "Home"
+  },
+  {
+   "content": "Pickled red onions: vinegar, sugar, salt, ready in an hour.",
+   "obvious": "Food",
+   "habit": "Home"
+  },
+  {
+   "content": "Overnight oats: equal oats and milk, spoon of yoghurt, berries.",
+   "obvious": "Food",
+   "habit": "Home"
+  },
+  {
+   "content": "Train to Leeds for the client visit, 64 pounds, claim it back.",
+   "obvious": "Money",
+   "habit": "Work"
+  },
+  {
+   "content": "Receipt: hotel in Bristol, 112 pounds, conference night.",
+   "obvious": "Money",
+   "habit": "Work"
+  },
+  {
+   "content": "Taxi from the airport 38 pounds, put it on the expense form.",
+   "obvious": "Money",
+   "habit": "Work"
+  },
+  {
+   "content": "Lunch with the suppliers came to 57 pounds, keep the receipt.",
+   "obvious": "Money",
+   "habit": "Work"
+  },
+  {
+   "content": "Mileage claim for May: 212 miles at 45p.",
+   "obvious": "Money",
+   "habit": "Work"
+  },
+  {
+   "content": "Paid 29 pounds for the design software licence, reclaim it.",
+   "obvious": "Money",
+   "habit": "Work"
+  },
+  {
+   "content": "Parking at the head office, 14 pounds, receipt in wallet.",
+   "obvious": "Money",
+   "habit": "Work"
+  },
+  {
+   "content": "Printer ink for the team, 41 pounds, to be reimbursed.",
+   "obvious": "Money",
+   "habit": "Work"
+  },
+  {
+   "content": "Conference ticket 180 pounds, finance pays it back in July.",
+   "obvious": "Money",
+   "habit": "Work"
+  },
+  {
+   "content": "Bought a headset for calls, 52 pounds, expense it.",
+   "obvious": "Money",
+   "habit": "Work"
+  },
+  {
+   "content": "Finished The Left Hand of Darkness, the ice crossing is the best part.",
+   "obvious": "Reading",
+   "habit": "Ideas"
+  },
+  {
+   "content": "Library book on Roman roads is due back, chapter 4 was dull.",
+   "obvious": "Reading",
+   "habit": "Ideas"
+  },
+  {
+   "content": "Started Middlemarch again, page 112.",
+   "obvious": "Reading",
+   "habit": "Ideas"
+  },
+  {
+   "content": "Want to read Piranesi, Sam said it is short and strange.",
+   "obvious": "Reading",
+   "habit": "Ideas"
+  },
+  {
+   "content": "Essay on city trees: shade cuts street heat by several degrees.",
+   "obvious": "Reading",
+   "habit": "Ideas"
+  },
+  {
+   "content": "Quote from the Le Guin book: light is the left hand of darkness.",
+   "obvious": "Reading",
+   "habit": "Ideas"
+  },
+  {
+   "content": "Book club picked The Remains of the Day for October.",
+   "obvious": "Reading",
+   "habit": "Ideas"
+  },
+  {
+   "content": "Gave up on the biography of Napoleon at page 300.",
+   "obvious": "Reading",
+   "habit": "Ideas"
+  },
+  {
+   "content": "Article on how octopuses sleep, worth rereading.",
+   "obvious": "Reading",
+   "habit": "Ideas"
+  },
+  {
+   "content": "Poem by Szymborska about a cat in an empty flat.",
+   "obvious": "Reading",
+   "habit": "Ideas"
+  }
+ ],
+ "filed": [
+  {
+   "content": "Blood test on Thursday, nothing to eat after midnight.",
+   "category": "Health"
+  },
+  {
+   "content": "Boiler pressure drops every week, call the plumber.",
+   "category": "Home"
+  },
+  {
+   "content": "Stand-up moved to 9:30 from Monday.",
+   "category": "Work"
+  },
+  {
+   "content": "App that tells you which bin goes out tonight.",
+   "category": "Ideas"
+  },
+  {
+   "content": "Rent goes up to 1150 pounds in April.",
+   "category": "Money"
+  },
+  {
+   "content": "Ferry to Arran leaves Ardrossan at 9:45.",
+   "category": "Travel"
+  },
+  {
+   "content": "The Thai place on Mill Road does a good green curry.",
+   "category": "Food"
+  },
+  {
+   "content": "Gym membership renews on 3 March.",
+   "category": "Fitness"
+  },
+  {
+   "content": "Renew the library card.",
+   "category": "Reading"
+  }
+ ],
+ "plain": [
+  {
+   "content": "Hay fever tablets: one a day, not with grapefruit.",
+   "category": "Health"
+  },
+  {
+   "content": "Measure the hall window for a blind.",
+   "category": "Home"
+  },
+  {
+   "content": "Ask Dana for the signed contract before the launch.",
+   "category": "Work"
+  },
+  {
+   "content": "A bench made from the old scaffolding boards.",
+   "category": "Ideas"
+  },
+  {
+   "content": "Move 200 pounds into the savings account on payday.",
+   "category": "Money"
+  },
+  {
+   "content": "Passport photos before the Lisbon trip.",
+   "category": "Travel"
+  }
+ ]
+}

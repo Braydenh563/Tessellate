@@ -386,7 +386,10 @@ async function saveEntry() {
 
   const guessed = [...$("capture-defaults").children].filter((c) => c.offsetParent).map((c) => c.value);
 
-  const payload = { content, tags, category, guessed, document_ids: [...captureDocuments], defer_filing: deferFiling, inline_tags: true, ...(view.pinned && { pinned: true }), ...createNoteSafely.lock?.ask() };
+  //: Named from the first send: a resend of a lost answer is then the same note, not a second (L-world-class-960).
+  const payload = { content, tags, client_key: `n${Math.random()}`,
+    category, guessed, document_ids: [...captureDocuments], defer_filing: deferFiling,
+    inline_tags: true, ...(view.pinned && { pinned: true }), ...createNoteSafely.lock?.ask() };
   button.disabled = true;
   status.classList.remove("error");
   //: Saving settles at once, so it stays words; the model's wait has the ring.
@@ -496,7 +499,8 @@ async function saveEntryAsDraft() {
 
   if (saveEntry.busy) return;
   saveEntry.busy = true;
-  const payload = { content, tags, document_ids: [...captureDocuments], is_draft: true, inline_tags: true, defer_filing: true, ...createNoteSafely.lock?.ask() };
+  const payload = { content, tags, client_key: `n${Math.random()}`,
+    document_ids: [...captureDocuments], is_draft: true, inline_tags: true, defer_filing: true, ...createNoteSafely.lock?.ask() };
   button.disabled = true;
   status.classList.remove("error");
   status.textContent = "Saving as draft…";

@@ -136,7 +136,7 @@
     h.commit(S, `Moved ${name} ${dir < 0 ? "up" : "down"}.`);
   }
 
-  //: Alt+Right and Alt+Left, and their menu rows: into the group above, or out of its group (moved here from the builder's size budget).
+  //: Alt+Right and Alt+Left, and their menu rows: into the group above, or out of its group.
   function nest(S, h, key, into) {
     if (key[0] === "k") return;
     const ops = diagramModel.ops;

@@ -19,8 +19,8 @@ from sqlalchemy.orm import Session
 from tessellate.core import board_thumbs, deps, text_memo
 from tessellate.core.deps import get_session
 from starlette.concurrency import run_in_threadpool
-from tessellate.api.wb_model import MAP_REFERENCE_KINDS, MAP_TOPIC_KIND, map_look_names
-from tessellate.api.wb_board import _board_entry, _board_settings, _board_theme
+from tessellate.core.board_model import MAP_REFERENCE_KINDS, MAP_TOPIC_KIND, map_look_names
+from tessellate.entry.board_state import _board_entry, _board_settings, _board_theme
 
 router = APIRouter()
 
@@ -757,8 +757,8 @@ def _calm_rows(rows: list[tuple], owners: list, tree_parents: dict, topics: dict
         if data is not None:
             x, y, kind, label, colour, w, h, shape = row
             level = levels.get(owner, 2)
-            if not (data.get("sized") or data.get("image")):
-                w, h = _calm_box(level, str(data.get("content") or label))
+            if not data.get("sized"):
+                w, h = (175, 135) if data.get("image") else _calm_box(level, str(data.get("content") or label))
             if not (data.get("shape") or data.get("fill") or data.get("core")):
                 shape = CALM_SHAPES[level]
             row = (x, y, kind, label, colour, w, h, shape)

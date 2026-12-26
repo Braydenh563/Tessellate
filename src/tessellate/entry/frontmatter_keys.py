@@ -1,6 +1,5 @@
 """The front-matter keys this app's Markdown export writes and its import
-reads back (moved out of routes_settings_transfer.py to keep that route file
-under its size cap; L-world-class-172, 173)."""
+reads back."""
 
 from __future__ import annotations
 

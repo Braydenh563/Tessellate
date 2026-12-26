@@ -114,7 +114,7 @@ let captureTagSuggestSeq = 0; // invalidated on every keystroke, a slow reply
 //: cannot accumulate over a session of near-misses.
 //: The note limit, said before Save (L-ui-modernisation-331); on `captureNeedsWords` so the shared scope gains no name.
 captureNeedsWords.overLimit = (text, show = (m) => { $("save-status").textContent = m; $("save-status").classList.add("error"); }) => {
-  const over = text.length - 500000; // MAX_NOTE_CONTENT, api/schemas.py
+  const over = text.length - 500000; // MAX_NOTE_CONTENT, entry/schemas.py
   if (over > 0) show(`This note is ${over.toLocaleString()} characters over the 500,000 limit. Shorten it or split it in two.`);
   return over > 0;
 };
@@ -170,6 +170,7 @@ const SEARCH_MODE_LABELS = {
   //: The notes written in the asked time ("what did I write this week"): it
   //: rendered raw, "Sources: 6 notes · window" (L-chat-299).
   window: "written then",
+  app: "the app's help", // a reopened turn the app's own help answered
   named: "named in the answer", // no search ran: the app's own reader named these (the owner, 2026-12-13)
 };
 

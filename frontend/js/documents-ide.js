@@ -741,7 +741,7 @@
         icon.setAttribute("aria-hidden", "true");
         const label = document.createElement("span");
         label.className = "wb-help-row-label";
-        label.textContent = command.label;
+        appName.put(label, command.says);
         const keys = document.createElement("span");
         keys.className = "wb-help-row-keys";
         if (!command.keys || command.keys === "none") {

@@ -3,7 +3,7 @@
 // (search-boot-1005, the boot-script gzip budget in
 // tests/test_static_compression.py and tests/test_boot_budget.py): it draws
 // only after the first `m`, none of it is needed for the first screen.
-// Loaded by `LAZY_MODULES.chordGuide` (app.js), whose stand-in for
+// Loaded by `LAZY_MODULES.chordGuide` (lazy-entries.js), whose stand-in for
 // `showTabJumpHint` fetches this file and then calls the real one.
 //
 // **What stayed at boot.** The chord itself (`tabJumpArmedAt`, `TAB_JUMP_KEYS`,

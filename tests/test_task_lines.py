@@ -13,6 +13,7 @@ from datetime import timedelta
 
 import pytest
 
+from tessellate.core.content_hash import content_hash
 from tessellate.core.database import utcnow
 from tessellate.entry import task_lines
 from tests._clock import SUITE_NOW, pin_clock
@@ -302,7 +303,9 @@ def test_a_moved_task_takes_its_sub_tasks_its_marks_and_its_reminders(client):
     assert now["content"] == "# Trip\n\n- [ ] Fly"
     landed = client.get(f"/entries/{to}").json()["content"]
     assert landed == "# Away\n\n- [ ] Book\n- [ ] Pack !high #someday\n  - [ ] Tape\n    - [x] Scissors\n\nLast words."
-    assert out.json()["to"] == {"entry_id": to, "before": "# Away\n\n- [ ] Book\n\nLast words.", "content": landed}
+    moved = out.json()["to"]
+    #: The two bodies of the Undo, each with the hash that has it refused once the note was edited again.
+    assert moved == {"entry_id": to, "before": away["content"], "before_hash": content_hash(away["content"]), "content": landed, "content_hash": content_hash(landed)}
     assert out.json()["reminders"] == [{"id": made["id"], "before": {"entry_id": eid}, "after": {"entry_id": to}}]
     assert _reminder(client, made["id"])["entry_id"] == to
     client.put(f"/reminders/{made['id']}", json={"entry_id": eid, "restore": True})

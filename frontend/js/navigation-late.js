@@ -9,10 +9,12 @@ function usageFeatureName(label) {
 
 //: **Nor rest on a small control** (L-general-3234: it hid a note card's More actions in 9 of 10 places). Once the scroll
 //: stops it rises until clear. A row as wide as the page is not counted: every place there is on one.
+//: **Once, after the scroll, in few hit tests** (L-general-6366: one is 6 ms at 4x on a 2,000-note Notes page; the 160 ms rest
+//: and a 12 px climb ran 94 of them, 612 ms, in fifteen wheel notches). A control found is cleared in one step, by its box.
 let scrollTopRest = 0;
 function liftScrollTop() {
   clearTimeout(scrollTopRest);
-  scrollTopRest = setTimeout(restScrollTop, 160, document.querySelector(".scroll-top"));
+  scrollTopRest = setTimeout(restScrollTop, 400, document.querySelector(".scroll-top"));
 }
 
 function restScrollTop(button) {
@@ -22,12 +24,21 @@ function restScrollTop(button) {
   const at = [4, 22, 40];
   //: It lets the pointer through while it looks: `elementsFromPoint` read all twelve layers under it (40 ms at 4x, now 20).
   button.style.pointerEvents = "none";
-  const covers = (up) => at.some((x) => at.some((y) => {
-    const under = document.elementFromPoint(button.offsetLeft + x, button.offsetTop + y - up);
-    return under?.closest("a, button, input, select, textarea, summary, [role=button]")?.offsetWidth < 160;
-  }));
+  const left = button.offsetLeft;
+  const top = button.offsetTop;
+  const bottom = top + button.offsetHeight;
+  //: The lift that clears the first small control under the button standing `up` above its place; 0 where there is none.
+  const clear = (up) => {
+    for (const y of at) {
+      for (const x of at) {
+        const control = document.elementFromPoint(left + x, top + y - up)?.closest("a, button, input, select, textarea, summary, [role=button]");
+        if (control?.offsetWidth < 160) return Math.max(up + 12, Math.ceil((bottom - control.getBoundingClientRect().top) / 12) * 12);
+      }
+    }
+    return 0;
+  };
   let up = 0;
-  while (up <= 120 && covers(up)) up += 12;
+  for (let next = clear(0); next && up <= 120; next = clear(up)) up = next;
   button.style.pointerEvents = "";
   button.style.translate = up && up <= 120 ? `0 -${up}px` : "";
 }

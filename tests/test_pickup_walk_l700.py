@@ -161,7 +161,7 @@ def test_open_it_after_the_offer_is_the_open_act_on_that_note(client, dentist):
 
 
 def test_a_frame_that_is_not_ours_is_dropped_at_the_door():
-    from tessellate.api.schemas import TurnFrame
+    from tessellate.entry.schemas import TurnFrame
 
     frame = TurnFrame(pickup={"note_id": "7", "x": 1}, walk={"note_id": 3, "skip": -1, "editing": "yes"})
     assert frame.pickup == {} and frame.walk == {"note_id": 3}

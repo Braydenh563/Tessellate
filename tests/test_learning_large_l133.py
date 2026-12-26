@@ -14,7 +14,7 @@ from __future__ import annotations
 import gc
 import time
 
-from tessellate.ai import learning
+from tessellate.ai import filing_examples, learning
 from tessellate.entry import manager
 
 CATEGORIES = [f"Cat{i}" for i in range(12)]
@@ -55,7 +55,7 @@ def test_the_filing_reads_stay_fast_on_3000_notes_and_corrections(session):
         "boosts": _timed(lambda: learning.boosts(session, "filing")),
         "filing_accuracy": _timed(lambda: learning.filing_accuracy(session)),
         "excluded_categories": _timed(lambda: learning.excluded_categories(session, text)),
-        "filing_evidence": _timed(lambda: learning.filing_evidence(session, text)),
+        "filing_evidence": _timed(lambda: filing_examples.filing_evidence(session, text)),
     }
     slow = {k: round(v, 3) for k, v in spent.items() if v > 1.0}
     assert not slow, slow

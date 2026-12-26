@@ -17,6 +17,7 @@ import pytest
 
 from tests.test_constellation_live_1222 import STAGE
 
+from tessellate.core import names
 from tests._app_js import shared_js
 
 JS = Path(__file__).resolve().parents[1] / "frontend" / "js"
@@ -186,7 +187,7 @@ out.far = one("art-show").hidden; holderKey(" "); out.near = one("art-show").hid
     assert out["listed"] == 12 and out["hasNames"], "every star has a route that is not the canvas"
     #: The select went with its bar (L-ui-modernisation-6401): the ways in are a press on the name, Space on a star, and the find field.
     assert out["select"] is False
-    assert out["menu"] == ["ph:dice-five Regenerate", "ph:floppy-disk Save PNG"]
+    assert [names.fill(label) for label in out["menu"]] == ["ph:dice-five Rearrange", "ph:floppy-disk Save PNG"]
     assert out["far"] is True and out["near"] is False, "a category looked at has the way to its notes"
     assert out["over"], "over the sky, so its coming does not change the sky's height"
 

@@ -252,7 +252,7 @@ def test_buttons_js_builds_hidden_are_named_when_they_show():
     js = _all_js()
     map_js = _read("whiteboard-map.js")
     for marker in (
-        'box.setAttribute("aria-label", task === "done" ? "Done" : "Not done");',
+        'box.setAttribute("aria-label", appendPlainText.taskName(task === "done", wbMapLabel(d)));',
         'noteMark.setAttribute("aria-label", "Open the note behind this topic");',
         'link.setAttribute("aria-label", app ? "Open what this topic links to" : "Open the page this topic links to");',
         'chevron.setAttribute("aria-label", chevron.title);',
@@ -268,7 +268,7 @@ def test_a_task_checkbox_in_a_note_card_is_named_by_its_task():
     cards = _read("notes-list-late.js")
     start = cards.index('box.type = "checkbox";')
     block = cards[start: start + 900]
-    assert 'box.setAttribute("aria-label", `${box.checked ? "Done" : "To do"}: ' in block
+    assert 'box.setAttribute("aria-label", appendPlainText.taskName(box.checked, task[2]));' in block
 
 
 def test_the_heatmap_scroller_is_a_tab_stop_with_a_ring():
@@ -386,10 +386,8 @@ def _js(name: str) -> str:
 
 def test_a_reminders_priority_is_a_word_as_well_as_a_coloured_edge():
     js = _js("shell-reminders.js")
-    #: Unslop 1103, 13: high has the red edge and the bold words, so its word is
-    #: visually hidden text in the row (no chip repeating the edge); low, which
-    #: has no edge, keeps its chip.
-    assert '"High priority. "' in js and '"ph:flag Low priority"' in js
+    #: The edge and the flag are gone: both priorities are words on the row's facts line.
+    assert '"High priority" : "Low priority"' in js
 
 
 def test_a_toggle_says_it_is_on_to_a_screen_reader_as_well_as_to_the_eye():

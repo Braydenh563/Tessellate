@@ -23,7 +23,8 @@ def test_an_empty_state_repeats_no_button_of_its_dock() -> None:
     page = (FRONT / "surfaces/notes.html").read_text(encoding="utf-8")
     for word, name, start in (("New goal", "goals-view.js", "function emptyState("), ("New list", "goals-view.js", "function emptyState("),
                               ("Read notes now", "questions-view.js", "function questionsEmpty("), ("New task", "tasks-view.js", "function emptyState(")):
-        assert f"{word}</" in page, f"the dock holds {word}"
+        #: A phone's button reads "+ New", so there its whole name is the label.
+        assert f"{word}</" in page or f'aria-label="{word}"' in page, f"the dock holds {word}"
         assert word not in _js(name).split(start, 1)[1].split("\n  }\n", 1)[0], word
 
 

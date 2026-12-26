@@ -1,5 +1,5 @@
 /* recovery-lazy.css: "Forgot your password?" and the recovery key (INBOX 663),
-   loaded with account-recovery.js (app.js `LAZY_MODULES.accountRecovery`)
+   loaded with account-recovery.js (lazy-entries.js `LAZY_MODULES.accountRecovery`)
    rather than at boot, for the gzip budget (tests/test_boot_budget.py). The
    card sits where the lock card was, on the same overlay; the dialog is a
    `.space-dialog` with the shared head. Only what those two draw is here. */

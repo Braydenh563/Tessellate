@@ -188,7 +188,7 @@ def test_the_notice_is_lazy_and_reached_from_the_status_poll():
 
 def test_the_notice_says_the_size_and_source_and_can_say_no():
     text = (ROOT / "frontend" / "js" / "semantic-notice.js").read_text(encoding="utf-8")
-    assert "about 130 MB" in text and "Keyword search" in text and "huggingface.co" in text
+    assert "${prefs.limits.search_download}" in text and "Keyword search" in text and "huggingface.co" in text
     assert "Download" in text and "No thanks" in text
     assert "semanticSetAutoInstall" in text and "semantic_auto_install: on" in text
     assert '"Undo"' in text

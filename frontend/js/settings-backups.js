@@ -51,8 +51,10 @@
   async function change(item, act, redraw) {
     try {
       if (act === "restore") {
-        toast(restored(await apiJson("/backups/restore", { method: "POST", body: JSON.stringify({ name: item.name }) })));
-        loadEntries().catch(() => {});
+        await ensureModule("settingsControls"); // lockNow.restore
+        const result = await lockNow.restore(() => apiJson("/backups/restore", { method: "POST", body: JSON.stringify({ name: item.name }) }));
+        toast(restored(result));
+        return setTimeout(() => location.reload(), result.held || result.missing ? 8000 : 3000);
       } else {
         await apiJson(`/backups/${item.name}`, { method: "DELETE" });
       }
@@ -113,7 +115,10 @@
   async function takeOut(one) {
     const { kind, id, why, version, files: came } = one;
     const at = ROUTE[kind];
-    if (why !== "changed") return everywhere(`/${at}/${id}${kind === "contact" ? "?unmade=true" : ""}`, "DELETE");
+    //: The links it brought first: one may be to a contact an earlier take-out has already removed, with them.
+    for (const link of one.relations || []) await everywhere(`/${at}/${id}/relations/${link}`, "DELETE").catch(() => {});
+    //: "unmade" is for good: only for one that was gone altogether. One out of the bin goes back to it.
+    if (why !== "changed") return everywhere(`/${at}/${id}${kind === "contact" && why === "gone" ? "?unmade=true" : ""}`, "DELETE");
     if (one.was) return oldWords(one, at);
     for (const file of came) await everywhere(`/files/${file}`, "DELETE");
     if (version) await everywhere(`/${at}/${id}/${kind === "document" ? "revisions" : "history"}/${version}/restore`, "POST");
@@ -179,5 +184,5 @@
     return { ran: true, status: "ok", finished_at: made.created_at };
   }
 
-  window.BackupsKit = { humanBytes, holds, question, restored, restore, remove, lookInside, lastRun };
+  window.BackupsKit = { humanBytes, holds, question, restored, restore, remove, lookInside, lastRun, takeOut };
 })();

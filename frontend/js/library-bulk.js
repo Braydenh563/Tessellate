@@ -43,7 +43,7 @@
   }
 
   async function libraryMetaTags(kind, ids, noun, write) {
-    //: `tagNamesWords` (the toast's wording) lives with the tag manager.
+    //: `tagChangeSheet` (the dialog) lives with the tag manager.
     await ensureModule("tagManager");
     const have = await apiJson(`/library/meta?kind=${kind}&ids=${ids.join(",")}`).catch(() => ({ items: [] }));
     const held = new Map();
@@ -55,82 +55,14 @@
       }
     }
     const present = [...held.values()].sort((a, b) => b.count - a.count || a.name.localeCompare(b.name));
-    openSheet({
+    tagChangeSheet({
       label: `Tags for ${nounCount(ids.length, noun)}`,
       sub: "Add tags to everything selected, take tags off it, or both. One Undo covers all of it.",
       name: "library-bulk-tags",
-      build: (card, close) => {
-        const form = document.createElement("form");
-        form.className = "manage-split";
-        const addLabel = document.createElement("label");
-        addLabel.className = "bulk-tags-field";
-        const addWord = document.createElement("span");
-        addWord.textContent = "Add to all";
-        const add = document.createElement("input");
-        add.type = "text";
-        add.placeholder = "Tags, separated by commas";
-        add.autocomplete = "off";
-        add.maxLength = 600;
-        addLabel.append(addWord, add);
-        for (const type of ["focusin", "input", "click"]) add.addEventListener(type, () => openTagSuggest(add));
-        const group = document.createElement("fieldset");
-        group.className = "bulk-tags-remove";
-        const legend = document.createElement("legend");
-        legend.textContent = "Remove from all";
-        group.appendChild(legend);
-        const boxes = new Map();
-        if (!present.length) {
-          const none = document.createElement("p");
-          none.className = "muted";
-          none.textContent = `None of these ${noun}s has a tag yet.`;
-          group.appendChild(none);
-        }
-        const list = document.createElement("div");
-        list.className = "sheet-list manage-split-list";
-        for (const tag of present) {
-          const row = document.createElement("label");
-          row.className = "checkbox-label manage-split-note";
-          const box = document.createElement("input");
-          box.type = "checkbox";
-          boxes.set(tag.name, box);
-          const text = document.createElement("span");
-          text.className = "manage-split-text";
-          text.textContent = `#${tag.name}`;
-          const on = document.createElement("span");
-          on.className = "muted";
-          on.textContent = tag.count === ids.length ? "all of them" : `${tag.count} of ${ids.length}`;
-          row.append(box, text, on);
-          list.appendChild(row);
-        }
-        if (present.length) group.appendChild(list);
-        const actions = document.createElement("div");
-        actions.className = "row confirm-actions";
-        const cancel = smallButton("Cancel", "Close without changing any tags", () => close());
-        cancel.type = "button";
-        const apply = document.createElement("button");
-        apply.type = "submit";
-        apply.className = "small";
-        apply.textContent = "Apply";
-        actions.append(cancel, apply);
-        form.append(addLabel, group, actions);
-        form.addEventListener("submit", async (event) => {
-          event.preventDefault();
-          const added = [...new Set(add.value.split(",").map((t) => t.trim().replace(/^#/, "")).filter(Boolean))];
-          const removed = [...boxes].filter(([, box]) => box.checked).map(([name]) => name);
-          if (!added.length && !removed.length) return toast("Type a tag to add, or tick one to remove.", "info");
-          if (apply.disabled) return;
-          setBusy(apply, true);
-          const parts = [];
-          if (added.length) parts.push(`Added ${tagNamesWords(added)}`);
-          if (removed.length) parts.push(`${added.length ? "removed" : "Removed"} ${tagNamesWords(removed)}`);
-          const saved = await write({ add: added, remove: removed }, parts.join("; "));
-          setBusy(apply, false);
-          //: Refused: the sheet stays with what was typed and ticked in it.
-          if (saved) close();
-        });
-        card.appendChild(form);
-        setTimeout(() => add.focus(), 0);
-      },
+      empty: `None of these ${noun}s has a tag yet.`,
+      total: ids.length,
+      present,
+      apply: (added, removed, message) => write({ add: added, remove: removed }, message),
     });
   }
 

@@ -2,7 +2,7 @@
 from pathlib import Path
 
 from tessellate.api.wb_map import MAP_CONTENT_FIELDS
-from tessellate.api.wb_model import WhiteboardObjectData
+from tessellate.core.board_model import WhiteboardObjectData
 
 ROOT = Path(__file__).resolve().parent.parent
 JS = ROOT / "frontend" / "js"

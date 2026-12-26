@@ -22,11 +22,11 @@ import json
 import re
 import threading
 from datetime import date, timedelta
-
 from pathlib import Path
 
 from tessellate.core import clock
 from tessellate.core.atomic_io import atomic_write_text
+from tessellate.core.jsontext import json_file_dict
 
 #: A feature name: what the page sends. Short and plain so nothing typed can
 #: ride along in one (`tab:notes`, `cmd:open-settings`).
@@ -42,11 +42,7 @@ def _path(data_dir: Path) -> Path:
 
 
 def read(data_dir: Path) -> dict[str, dict]:
-    try:
-        data = json.loads(_path(data_dir).read_text(encoding="utf-8"))
-    except (OSError, ValueError):
-        return {}
-    return data if isinstance(data, dict) else {}
+    return json_file_dict(_path(data_dir))
 
 
 def record(data_dir: Path, names: list[str], today: date | None = None) -> int:

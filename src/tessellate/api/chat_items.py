@@ -25,7 +25,7 @@ from datetime import date, datetime
 from sqlalchemy.orm import Session
 
 from tessellate.api import document_sources
-from tessellate.api.schemas import EntryOut
+from tessellate.entry.schemas import EntryOut
 from tessellate.core import calendar_words, clock, config, docmeta
 from tessellate.core.database_base import utcnow
 from tessellate.core.lazyre import lazy_compile

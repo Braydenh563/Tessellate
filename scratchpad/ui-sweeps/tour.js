@@ -212,6 +212,9 @@ function judge(label, m, phone) {
 // Walk a run card by card, pressing Next, and judge every card. With
 // `oneSection`, stop at the last card of the first section and press Finish
 // there instead, which is how a section is played on its own.
+//: A tour left part way is taken up there (L-ui-modernisation-3005), so a check of the first card forgets the place.
+const fromTheStart = (page) => page.evaluate(() => prefs.set("tourAt", ""));
+
 async function walk(page, label, phone, { oneSection = false } = {}) {
   const seen = [];
   for (let guard = 0; guard < 90; guard += 1) {
@@ -361,18 +364,11 @@ const SIZES = (process.env.SIZES || "1440x900,1184x760,390x844,1600x890@1.25")
     //: closes (`firstRunTurn`), so returning it hung the sweep for good.
     await page.evaluate(() => { openOnboarding(); });
     await page.waitForTimeout(400);
-    const slides = await page.evaluate(() => ONBOARDING_SLIDES.length);
-    for (let slide = 0; slide < slides - 1; slide += 1) {
-      await page.click("#onboarding-next");
-      await page.waitForTimeout(250);
-    }
-    check(
-      (await page.textContent("#onboarding-next")).trim() === "Start the tour",
-      `${label} the welcome's last button says Start the tour`
-    );
+    //: One card (L-chat-956): it closes, and the tour is offered, in a toast or on the first steps card, never started.
     await page.click("#onboarding-next");
-    await page.waitForTimeout(300);
-    check(await page.evaluate(() => !!openTour.inspect().run), `${label} the welcome's last button starts the tour`);
+    await page.waitForTimeout(500);
+    check(await page.evaluate(() => !openTour.inspect().run), `${label} the welcome starts no tour by itself`);
+    await page.evaluate(() => openTour("basics"));
     // The welcome hands over to the basics, and the basics chain on through
     // every section to the end.
     const fromWelcome = await walk(page, `${label} welcome`, phone);
@@ -427,6 +423,7 @@ const SIZES = (process.env.SIZES || "1440x900,1184x760,390x844,1600x890@1.25")
       await page.evaluate(() => showSettingsSection("help"));
       await page.waitForTimeout(300);
       //: Start the tour is its own button above the section rows (`#tour-start-btn`), as the doors check reads it.
+      await fromTheStart(page);
       await page.evaluate(() => document.getElementById("tour-start-btn").click());
       await page.waitForTimeout(300);
       const whole = await walk(page, `${label} start the tour`, phone);
@@ -507,6 +504,7 @@ const SIZES = (process.env.SIZES || "1440x900,1184x760,390x844,1600x890@1.25")
     // --- Next twice while a tab loads ----------------------------------------
     await page.evaluate(() => switchTab("dashboard"));
     await page.waitForTimeout(300);
+    await fromTheStart(page);
     await page.evaluate(() => openTour("notes"));
     await settled(page);
     await page.evaluate(() => {
@@ -521,6 +519,7 @@ const SIZES = (process.env.SIZES || "1440x900,1184x760,390x844,1600x890@1.25")
     await page.evaluate(() => openTour.inspect().close(false));
 
     // --- Back, Skip, the X, the Tab trap, focus handed back -------------------
+    await fromTheStart(page);
     await page.evaluate(() => openTour("basics"));
     await settled(page);
     check(await page.evaluate(() => document.getElementById("tour-back").disabled), `${label} Back is disabled on the first step`);

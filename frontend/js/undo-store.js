@@ -15,7 +15,7 @@
 // lock empties the store with everything else the lock purges, since a
 // document's history holds its text.
 //
-// Loaded with the Library bundle (app.js `LAZY_MODULES.library`), ahead of
+// Loaded with the Library bundle (lazy-entries.js `LAZY_MODULES.library`), ahead of
 // the two files that call it, and every call site guards with `typeof` so a
 // browser without IndexedDB (or a private window that refuses it) simply
 // keeps the session-only behaviour.

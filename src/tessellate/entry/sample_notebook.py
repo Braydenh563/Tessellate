@@ -13,12 +13,15 @@ from the notes' own words.
 
 from __future__ import annotations
 
+from fastapi import HTTPException
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
+from tessellate.core import deps
 from tessellate.core.database import LIKE_ESCAPE, Category, Entry
-from tessellate.entry import manager_categories
+from tessellate.entry import capture, manager_categories, private_space
 from tessellate.entry.manager import entry_tags
+from tessellate.entry.schemas import EntryCreate
 
 SAMPLE_TAG = "sample-notebook"
 #: A literal pattern: the tag is a constant with no `%` or `_` of its own.
@@ -128,3 +131,34 @@ def drop_emptied_categories(session: Session, ids: list[int]) -> int:
             manager_categories.delete_category(session, category_id)
             dropped += 1
     return dropped
+
+
+#: Offered once per notebook, not per browser: kept with the notebook's own
+#: preferences, so a second window or device does not offer it again.
+SAMPLE_ADDED_KEY = "sample_notebook_added"
+#: The categories the sample made, so Remove takes those away too.
+SAMPLE_CATEGORIES_KEY = "sample_notebook_categories"
+
+
+def add_samples(session: Session) -> dict:
+    """The sample notes, each saved the way a typed note is (`capture.save`: its dates, its [[links]], its
+    search index), with its category named so nothing waits on a model."""
+    if live_samples(session):
+        raise HTTPException(status_code=409, detail="The sample notes are already in this notebook.")
+    before = category_ids(session)
+    ids = []
+    for note in SAMPLE_NOTES:
+        body = EntryCreate(content=note["content"], category=note["category"], tags=[*note["tags"], SAMPLE_TAG])
+        try:
+            ids.append(capture.save(session, body).entry.id)
+        except private_space.NeedsKey as exc:
+            raise HTTPException(status_code=409, detail=str(exc)) from exc
+    config = deps.get_config()
+    config.set_preference(SAMPLE_ADDED_KEY, True)
+    config.set_preference(SAMPLE_CATEGORIES_KEY, sorted(category_ids(session) - before))
+    return {"created": len(ids), "ids": ids}
+
+
+def config_categories() -> list[int]:
+    """The categories the last sample added made (kept for its Remove and the chat act's Undo)."""
+    return list(deps.get_config().get_preference(SAMPLE_CATEGORIES_KEY, []) or [])

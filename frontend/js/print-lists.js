@@ -76,14 +76,15 @@
     return table;
   }
 
-  //: A week or a day is a list, with every day in it.
+  //: A week or a day is a list, with every day in it; a year is the days that hold something.
   function dayList(period) {
     const parts = [];
     const name = new Intl.DateTimeFormat(undefined, LONG);
     for (const key of daysBetween(period.first, period.last)) {
       const day = period.days.get(key);
-      const rows = [...(day?.items || []), ...(day?.dots || [])];
+      const rows = [...(day?.page ? [day.page] : []), ...(day?.items || []), ...(day?.dots || [])];
       const holiday = period.holidays[key];
+      if (period.span === "year" && !rows.length) continue;
       if (period.first !== period.last) parts.push(el("h2", "", name.format(timelineCalDate(key))));
       if (holiday) parts.push(el("p", "", holiday));
       if (rows.length) {
@@ -132,9 +133,11 @@
   }
 
   async function printReminders() {
-    const q = ($("reminder-search")?.value || "").trim();
+    const typed = ($("reminder-search")?.value || "").trim();
+    let q;
     let rows;
     try {
+      q = await loadReminders.spelled(typed, openReminders());
       const open = reminderFilter === "done" ? [] : await openReminders();
       const done = reminderFilter === "open" ? [] : await apiJson(`/reminders?only_done=true&limit=1000${q ? `&q=${encodeURIComponent(q)}` : ""}`);
       rows = [...open.filter((one) => !q || loadReminders.matches(one, q)), ...done];

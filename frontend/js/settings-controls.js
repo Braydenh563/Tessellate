@@ -29,6 +29,21 @@
   surfaceBuild("settings");
   //: The panes are surfaces of their own (L675): a control's listener waits for its pane to be built.
   const wire = (id) => ({ addEventListener: (...args) => SURFACES.wire(id, ...args) });
+  //: **A press is never lost to a file still arriving.** A control marked `data-late` is wired by a file fetched after
+  //: the window shows (`settingsUi`, settings-rows.js): seen on Windows, Export settings pressed in the first second did
+  //: nothing and said nothing. Such a press waits for those files here and is made again (tests/test_settings_late_press.py).
+  const settingsWindow = $("settings-modal");
+  const lateFiles = async () => (await ensureModule("settingsUi")) && lazyScript("/js/settings-rows.js");
+  const holdLatePress = (event) => {
+    const control = event.target.closest?.("[data-late]");
+    if (!control) return;
+    event.stopPropagation();
+    lateFiles().then((ok) => {
+      settingsWindow.removeEventListener("click", holdLatePress, true);
+      if (ok) control.click();
+    });
+  };
+  settingsWindow.addEventListener("click", holdLatePress, true);
   //: Moving an ask-once question's switch here is its answer, said as one (L-world-class-943).
   const firstRunAnswered = (question) => {
     if (prefsCache?.[`${question}_choice_made`] !== false) return;
@@ -225,9 +240,9 @@
       status.textContent = "The two new passwords don't match.";
       return;
     }
-    if (next.length < 8) {
+    if (next.length < prefs.limits.password_min) {
       status.classList.add("error");
-      status.textContent = "A new password needs at least 8 characters.";
+      status.textContent = `A new password needs at least ${prefs.limits.password_min} characters.`;
       return;
     }
 
@@ -628,7 +643,7 @@
   wire("clear-app-cache").addEventListener("click", async (event) => {
     event.currentTarget.disabled = true;
     await clearAppCache();
-    toast("App cache cleared. Reloading.");
+    toast("The app has fresh files. Reloading.");
     setTimeout(() => location.reload(), 900);
   });
 
@@ -918,7 +933,7 @@
         toast(
           body.started === false
             ? "A pass is already running. Its results will appear below."
-            : "Optimization started. Its changes will be listed below when it finishes."
+            : "Tidying started. Its changes will be listed below when it finishes."
         );
         // The pass runs on a worker thread, so there is nothing to await. Look
         // again shortly rather than leaving the panel showing the previous run.
@@ -1182,9 +1197,7 @@
     backendFieldsDirty = true;
     // Switching the dropdown should re-suggest that backend's usual address
     // rather than leave the other one's sitting there looking authoritative.
-    const defaults = (modelStatus && modelStatus.provider_default_base_urls) || {};
-    $("llm-base-url").value = "";
-    $("llm-base-url").placeholder = defaults[$("llm-provider-select").value] || "Default address";
+    renderBackendPicker({ ...modelStatus, provider: $("llm-provider-select").value, base_url: "" }, true);
   });
 
   wire("utility-model-apply").addEventListener("click", applyUtilityModel);
@@ -1247,6 +1260,7 @@
   //: The whole notebook as a folder (WORLD_CLASS 25b): notes, attachments,
   //: documents and boards, which From a Tessellate folder reads back whole.
   wire("export-folder").addEventListener("click", () => downloadExport("folder"));
+  wire("export-web").addEventListener("click", () => saveWebCopy());
 
   //: One step (INBOX 464 (18)): the button opens its picker and choosing
   //: starts the import. The folder picker posts through the same function,
@@ -1438,6 +1452,23 @@
   //: A backend switch is a step (L-ui-modernisation-320): Undo sets the
   //: provider and address before it, Redo this one; the form follows both.
   //: `to` is that undo or redo, which is not a step of its own.
+  //: What Connect found, as a labelled line. Built-in has no address, so its line is the server's own reason.
+  function backendAnswer(body) {
+    if (body.reachable) {
+      const where = body.provider === "builtin" ? "the built-in model" : `${body.base_url}: ${nounCount(body.installed_models.length, "model")} available`;
+      return `ph:plugs-connected Connected to ${where}.`;
+    }
+    if (body.provider === "builtin") return `ph:plugs Saved. ${body.unreachable_hint}`;
+    return `ph:plugs Saved, but nothing is answering at ${body.base_url} yet. Start the model server, then press Connect.`;
+  }
+
+  //: The undo line, in the picker's own words rather than the setting's stored value.
+  function backendChanged(provider, baseUrl) {
+    const name = $("llm-provider-select").querySelector(`option[value="${provider}"]`).textContent.split(" (")[0];
+    const where = provider === "builtin" ? "" : ` at ${baseUrl || "its default address"}`;
+    return `The model server is now ${name}${where}.`;
+  }
+
   async function applyBackendChoice(to = null) {
     if (to) [$("llm-provider-select").value, $("llm-base-url").value] = [to.provider, to.base_url];
     const provider = $("llm-provider-select").value, baseUrl = $("llm-base-url").value.trim();
@@ -1454,12 +1485,7 @@
       // The setting is saved either way, you set the address, then you start
       // the server: so this reports what was found rather than treating an
       // unreachable server as a rejected setting.
-      setLabel(
-        note,
-        body.reachable
-          ? `ph:plugs-connected Connected to ${body.base_url}: ${nounCount(body.installed_models.length, "model")} available.`
-          : `ph:plugs Saved, but nothing is answering at ${body.base_url} yet. Start the model server, then press Connect.`
-      );
+      setLabel(note, backendAnswer(body));
       // This app's headline promise is that notes stay on the machine. A backend
       // somewhere else is allowed, someone may want it, but never quietly, so
       // the warning is loud and stays until the address changes.
@@ -1473,7 +1499,7 @@
     }
     if (to || !was || (before.provider === provider && before.base_url === baseUrl)) return;
     const now = { provider, base_url: baseUrl };
-    offerUndo("Changed the model server", `The model server is now ${provider} at ${baseUrl || "its default address"}.`, () => applyBackendChoice(before), () => applyBackendChoice(now));
+    offerUndo("Changed the model server", backendChanged(provider, baseUrl), () => applyBackendChoice(before), () => applyBackendChoice(now));
   }
 
   // ---- from chat.js (search-boot-1005): saveModelContextWindow ----

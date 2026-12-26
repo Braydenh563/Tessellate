@@ -69,4 +69,6 @@ def test_the_entry_point_reads_tool_before_its_flags():
 
     text = (Path(__file__).resolve().parent.parent / "src" / "tessellate" / "__main__.py").read_text(encoding="utf-8")
     head = text[text.index("def main() -> None:"):text.index("parser = argparse.ArgumentParser(prog=\"tessellate\"")]
-    assert 'sys.argv[1:2] == ["tool"]' in head and "run_tool_command(sys.argv[2:]" in head
+    assert "    _run_subcommand()\n" in head
+    subcommand = text[text.index("def _run_subcommand() -> None:"):text.index("def main() -> None:")]
+    assert 'sys.argv[1:2] == ["tool"]' in subcommand and "run_tool_command(sys.argv[2:]" in subcommand

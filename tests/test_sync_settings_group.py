@@ -68,7 +68,7 @@ def test_the_group_has_a_button_for_a_new_sync_id_and_every_sentence_that_names_
 
     group = _group()
     assert group.index('id="sync-now"') < group.index('id="sync-reset"') < group.index('<h4 class="setting-subhead">Sync through a folder</h4>')
-    assert "Make a new sync id" in sync_segments.SAME_ID
+    assert "Make a new sync ID" in sync_segments.SAME_ID
     rows = (FRONTEND / "js" / "settings-rows.js").read_text(encoding="utf-8")
     assert 'SURFACES.wire("sync-reset", "click", syncReset);' in rows and "/sync/reset" in rows
-    assert "Make a new sync id" in {t["id"]: t["body"] for t in help_chat.HELP_TOPICS}["folder-sync"]
+    assert "Make a new sync ID" in {t["id"]: t["body"] for t in help_chat.HELP_TOPICS}["folder-sync"]

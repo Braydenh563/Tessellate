@@ -214,6 +214,8 @@ def test_an_error_inside_the_limit_is_its_own():
 NO_LIMIT = {
     "search/searxng_install.py": "a large install from a fixed address, shown as it goes",
     "ai/provider_http.py": "the model server the person chose; an answer takes as long as it takes",
+    "ai/llama_client.py": "the built-in model on this computer; an answer takes as long as it takes",
+    "ai/llama_process.py": "a process on this computer",
     "ai/captions.py": "a process on this computer",
     "ai/captions_process.py": "a process on this computer",
     "api/routes_bench.py": "this app, asked by itself",

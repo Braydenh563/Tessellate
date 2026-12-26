@@ -26,6 +26,7 @@ from datetime import date, datetime
 
 from sqlalchemy.orm import Session
 
+from tessellate.core import task_line
 from tessellate.core import first_line
 from tessellate.ai import ask_focus, recognise
 
@@ -49,7 +50,7 @@ _LEANS = re.compile(r"\b(?:it|this|that|they|them)\b", re.I)
 Words = Callable[[str], list[str]]
 #: Doings with a giver and a taker, where who does it is the claim: "do I owe Tom" against "Tom owes me".
 _TWO_WAY = frozenset({"owe", "pay", "lend", "borrow", "give", "send", "tell", "call", "email", "text"})
-_BOX = re.compile(r"\s*[-*]\s*\[[ xX]\]")
+_BOX = task_line.TASK
 _ME = re.compile(r"\b(?:me|us)\b", re.I)
 #: "is the pricing page done": the state asked, and a line that gives it ("pricing page: done"), not one that plans it.
 _STATE_ASKED = re.compile(r"\b(?P<state>done|finished|complete|completed|ready|paid|booked|fixed|shipped|sorted)$", re.I)
@@ -238,7 +239,7 @@ def notes(session: Session, words: Words) -> list[tuple[int, str, tuple[str, ...
     from tessellate.repo import visible_notes
 
     out = []
-    for row in visible_notes.all_rows(session, boards=False):
+    for row in visible_notes.texts(session):
         content = row.content or ""
         sentences = ask_focus._sentences(content)
         heading = first_line.of(content)

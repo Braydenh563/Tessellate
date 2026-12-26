@@ -28,7 +28,9 @@ HARNESS = """
 const vm = require("vm");
 const fs = require("fs");
 const given = JSON.parse(fs.readFileSync(0, "utf8"));
-const scope = vm.createContext({ chatCopyDoor: {} });
+const scope = vm.createContext({ chatCopyDoor: {}, prefs: { get: () => null } });
+vm.runInContext("var window = globalThis;", scope);
+vm.runInContext(fs.readFileSync(given.names, "utf8"), scope);
 vm.runInContext(fs.readFileSync(given.path, "utf8"), scope);
 const run = scope.chatCopyDoor.open;
 const rows = [{ label: "Gate note", snippet: "The code is 1234" }];
@@ -46,7 +48,7 @@ console.log(JSON.stringify({
 
 @pytest.fixture(scope="module")
 def out():
-    given = {"path": str(JS_DIR / "chat-copy.js"), "messages": MESSAGES}
+    given = {"path": str(JS_DIR / "chat-copy.js"), "names": str(JS_DIR / "names.js"), "messages": MESSAGES}
     done = subprocess.run(["node", "-e", HARNESS], input=json.dumps(given), capture_output=True, text=True, timeout=30)
     assert done.returncode == 0, done.stderr
     return json.loads(done.stdout)
@@ -56,7 +58,7 @@ def test_every_turn_in_order_with_who_thinking_tools_sources(out):
     md = out["md"]
     order = ["# Gate", "## You, 2026-12-", "What is the code?", "Attached: Gate note", "## Atlas (tiny-7b)", "> **Thinking**", "> Then answer.",
              "Tool: Searched notes", "```\n1234\n```\n| a |\n|---|", "Stopped before it finished", "**Sources**", '1. Gate note: "The code is 1234"',
-             "Again", "## Atlas (composer, no model)", "No.", "Some answers have no thinking kept", "Some answers have no sources"]
+             "Again", "## Atlas (without a model)", "No.", "Some answers have no thinking kept", "Some answers have no sources"]
     at = [md.index(part) for part in order]
     assert at == sorted(at)
 

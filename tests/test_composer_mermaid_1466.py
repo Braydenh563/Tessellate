@@ -270,7 +270,7 @@ def garden(ai_client, fake_ollama):
 )
 def test_chat_draws_a_diagram_of_the_notes_on_a_subject(garden, question, shape):
     said = _answer(garden, question)
-    assert said.startswith("Here ") and "drawn by plain rule with no model" in said
+    assert said.startswith("Here ") and "drawn without a model" in said
     block = re.search(r"```mermaid\n(.*?)\n```", said, re.S).group(1)
     assert block.splitlines()[0].startswith(shape)
     assert "Boiler" not in block  # only the notes on the subject
@@ -299,7 +299,7 @@ def test_with_a_model_the_model_draws_it(ai_client, fake_ollama):
     """Decision 75: with a model on, the composer's diagram is not the answer."""
     ai_client.post("/entries", json={"content": "# Garden\nTomatoes went in on 2 April."})
     fake_ollama.librarian_reply = "From the model."
-    assert "drawn by plain rule" not in _answer(ai_client, "make a diagram of my notes on the garden")
+    assert "drawn without a model" not in _answer(ai_client, "make a diagram of my notes on the garden")
 
 
 def test_the_line_readers_are_linear_on_long_tab_runs():

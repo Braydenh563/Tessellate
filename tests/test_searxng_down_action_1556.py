@@ -110,7 +110,7 @@ def test_the_row_says_why_it_cannot_start_and_offers_the_settings():
     web = _read("web-results.js")
     #: web-results.js is one IIFE now (lazy module), so the next function is indented: cut at any depth.
     row = re.split(r"\n\s*(?:async )?function ", web.split("async function searxngDownRow(")[1])[0]
-    assert "onOtherDevice()" in row and "THIS_COMPUTER_ONLY" in row
+    assert "whyHeldBack?.(true)" in row
     assert "info.backend" in row and "Web search settings" in row
     assert "Install SearXNG" in row and "Start SearXNG" in row
     assert chr(0x2014) not in row and "!" not in re.sub(r"!==|!=|!\w|!\(|!info", "", row)

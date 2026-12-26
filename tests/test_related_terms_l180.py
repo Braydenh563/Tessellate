@@ -99,3 +99,14 @@ def test_a_query_that_answers_itself_gains_no_related_noise(session, notebook):
     found = {ref for ref, _ in _ids(session, "banana bread")}
     assert notebook["running"].id not in found and notebook["japan"].id not in found
 
+
+
+def test_a_related_hit_cannot_outscore_a_typed_one(session, notebook):
+    """One mention in a long note scored under a short note full of the related word,
+    so the Find anything list (sorted by score) led with "matched a related word"."""
+    typed = _note(session, "Gear list for the autumn: " + "boots, tent, stove, map, " * 40 + "jogging shoes")
+    _note(session, "Running running running")
+    hits = [hit for _ref, hit in _ids(session, "jogging")]
+    assert hits[0].ref_id == typed.id, [(h.ref_id, h.score, h.explain) for h in hits]
+    related = [h.score for h in hits if any("related word" in why for why in h.explain)]
+    assert related and max(related) < hits[0].score

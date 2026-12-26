@@ -2,7 +2,7 @@
 // rows, preview and Use this template button. Moved out of app.js on
 // 2026-10-05 (app.js's gzip cap, tests/test_static_compression.py): it opens
 // only from the Templates button, so the boot never needs it. Loaded on first
-// use by `LAZY_MODULES.noteTemplates` (app.js), whose stand-ins for
+// use by `LAZY_MODULES.noteTemplates` (lazy-entries.js), whose stand-ins for
 // `openNoteTemplateDialog` and `useNoteTemplate` fetch this file and call the
 // real one. `noteTemplateListKeys` has no stand-in on purpose: it reads
 // `event.currentTarget` and calls `preventDefault`, which an async stand-in

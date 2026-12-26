@@ -9,8 +9,8 @@ function sheetRow(iconClass, label, run) {
   //: An icon's classes, or a mark already made (`categoryMark`).
   const icon = iconClass instanceof Element ? iconClass : Object.assign(document.createElement("i"), { className: iconClass, ariaHidden: "true" });
   const text = document.createElement("span");
-  text.textContent = label;
   row.append(icon, text);
+  appName.put(text, label);
   row.addEventListener("click", run);
   return row;
 }

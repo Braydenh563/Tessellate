@@ -503,8 +503,9 @@ _THE_THING = lazy_compile(
     r"^(?P<ask>when|where|who|(?:what|which) \w+|how \w+)(?P<be>'s| is| are| was| were) (?P<x>the (?!(?:best|worst|most|least|first|last|next)\b)(?!(?:\w+ )*(?:of|in|on|at|for|from|to|with)\b)\w+(?: \w+){0,2})$")
 
 
-#: "when does Jo's passport expire": a named one's thing is the person's own record.
-_ONES_THING = lazy_compile(r"^(?P<ask>when|where) does (?P<x>\w+'s \w+(?: (?!(?:run|start|end|go|open|close|finish) )\w+)?) (?P<verb>\w+)(?P<out> out| up| off)?$")
+#: "when does Jo's passport expire", "when does my lease end": a thing with an owner is the person's own record, and
+#: "the warranty" is as likely theirs as the world's.
+_ONES_THING = lazy_compile(r"^(?P<ask>when|where) does (?P<x>(?:\w+'s|my|our|the) \w+(?: (?!(?:run|start|end|go|open|close|finish) )\w+)?) (?P<verb>\w+)(?P<out> out| up| off)?$")
 
 
 def _does(verb: str) -> str:
@@ -519,7 +520,8 @@ def the_thing(question: str) -> tuple[str, str] | None:
     asked = _clean(question).rstrip("?.! ")
     if m := _ONES_THING.match(asked):
         thing = re.search(re.escape(m["x"]), question.replace("’", "'"), re.I)
-        return f"{m['ask']} {thing[0] if thing else m['x']} {_does(m['verb'])}{m['out'] or ''}", m["x"]
+        named = re.sub(r"^(?:my|our)\b", "your", thing[0] if thing else m["x"], flags=re.I)
+        return f"{m['ask']} {named} {_does(m['verb'])}{m['out'] or ''}", m["x"]
     m = _THE_THING.match(asked)
     return (f"{m['ask']} {m['x']} {'is' if m['be'] == chr(39) + 's' else m['be'].strip()}", m["x"]) if m else None
 
@@ -530,11 +532,16 @@ def unsaid_reply(question: str, web_on: bool, *, web_pref: bool = False) -> str:
     if not found:
         return ""
     lead = f"Your notes do not say {found[0]}"
+    if about_own_record(question):
+        return f"{lead}."
     if web_on:
         return f"{lead}, and the web search found nothing to go on."
     if web_pref:
         return f"{lead}. Web search is on, but it runs in Agent mode in Chat, not in Ask."
     return f"{lead}. If you meant it in general, turn on web search in [Settings](#/settings/websearch) to look it up."
+
+
+WEATHER_REPLY = "The weather is not something this app knows by itself. Turn on web search in [Settings](#/settings/websearch) to look it up."
 
 
 def general_reply(web_on: bool, *, web_pref: bool = False, by_choice: bool = False) -> str:

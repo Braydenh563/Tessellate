@@ -49,6 +49,7 @@ def test_a_tool_row_fills_its_grid_cell_and_keeps_its_lines_packed():
 
 
 def test_below_1024_the_bar_keeps_slack_for_a_running_job():
+    """Source text: the words go only while a job runs in a window under 1024, and the sheet says so whatever is running."""
     # 2026-10-03, errors.js at 820: the filing model warming up (a spinner,
     # "1 running") put Redo at 854 in an 820 window. Below 1024 reminders and
     # the running count keep their icon and number; the words stay readable to

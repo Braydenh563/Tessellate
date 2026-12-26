@@ -38,7 +38,7 @@ run.
 
 from __future__ import annotations
 
-from tessellate.core import clock
+from tessellate.core import clock, names
 import contextvars
 import itertools
 import logging
@@ -55,7 +55,7 @@ logger = logging.getLogger("tessellate.jobruns")
 #: recorded and listed (labelled by its own name): the table is for wording,
 #: never a gate.
 KINDS: dict[str, str] = {
-    "reindex": "Search index rebuild",
+    "reindex": "{name:rebuildSearch}",
     "embeddings-backfill": "Search by meaning catch-up",
     "backup": "Backup",
     "duplicate-scan": "Duplicate scan",
@@ -65,8 +65,8 @@ KINDS: dict[str, str] = {
     "night-shift": "Night shift",
     #: Decision 68: the learned store re-read against its notes (ai/learned_audit_run.py).
     "learned-audit": "Check what it learned",
-    "model-bench": "Model bench",
-    "autonomous": "Autonomous optimisation",
+    "model-bench": "{name:testModels}",
+    "autonomous": "{name:tidyRun}",
     "resurface": "Resurfacing",
     "link-reasons": "Link reasons",
     #: INBOX 691: a Tidy review applied, or the link reason pass.
@@ -103,6 +103,16 @@ WATCH_ONLY_KINDS: dict[str, str] = {
 #: model calls made for those); everything else is "background". The server says it on
 #: every row, so the panel, the Tasks history fold and the bell keep no list of their own.
 USER_KINDS = frozenset({"generation", "ai-call", "model-info", "transcription", "ocr", "run", "code-run"})
+
+
+def kind_label(kind: str) -> str:
+    """What the UI calls a kind of run, by the name this person reads; "" for a kind the table does not hold."""
+    return names.fill(KINDS.get(kind, ""))
+
+
+def shown_title(kind: str, title: str) -> str:
+    """A run's own title. One with none was kept under its kind's plain name, so it follows the switch."""
+    return kind_label(kind) if title == names.plain(KINDS.get(kind, "")) else title
 
 
 def lane_of(kind: str) -> str:
@@ -346,7 +356,7 @@ class Run:
         self.id = f"run-{next(_ids)}"
         #: The plain words for this one run ("Answering 'what is a mouse'"),
         #: where the kind's label says only what sort of job it is.
-        self.title = _clip(title) or KINDS.get(kind, kind)
+        self.title = _clip(title) or names.plain(KINDS.get(kind, kind))
         self.origin = origin or origin_now()
         #: Why it started, in a sentence; the origin's stock line when the caller said none.
         self.why = _clip(why) or why_now() or ORIGIN_WHY.get(self.origin, "")
@@ -432,8 +442,8 @@ class Run:
         return {
             "id": self.id,
             "kind": self.kind,
-            "label": KINDS.get(self.kind) or WATCH_ONLY_KINDS.get(self.kind, self.kind),
-            "title": self.title,
+            "label": kind_label(self.kind) or WATCH_ONLY_KINDS.get(self.kind, self.kind),
+            "title": shown_title(self.kind, self.title),
             "origin": self.origin,
             "why": self.why,
             "started": self._started_epoch,
@@ -747,7 +757,7 @@ def last_runs(db=None) -> list[dict]:  # noqa: ANN001
                 for row in session.scalars(select(JobRun)):
                     seen[row.kind] = {
                         "kind": row.kind,
-                        "label": KINDS.get(row.kind, row.kind),
+                        "label": kind_label(row.kind) or row.kind,
                         "ran": True,
                         "status": row.status,
                         "started_at": row.started_at.isoformat() if row.started_at else None,
@@ -758,19 +768,12 @@ def last_runs(db=None) -> list[dict]:  # noqa: ANN001
                     }
         except Exception:  # noqa: BLE001
             logger.debug("could not read the job records", exc_info=True)
-    out: list[dict] = []
-    for kind, label in KINDS.items():
-        out.append(
-            seen.pop(kind)
-            if kind in seen
-            else {
-                "kind": kind, "label": label, "ran": False, "status": "never",
-                "started_at": None, "finished_at": None, "result": "", "error": "",
-                "duration_ms": None,
-            }
-        )
-    out.extend(seen.values())
-    return out
+    never = {
+        "ran": False, "status": "never", "started_at": None, "finished_at": None,
+        "result": "", "error": "", "duration_ms": None,
+    }
+    listed = [seen.pop(kind, None) or {"kind": kind, "label": kind_label(kind), **never} for kind in KINDS]
+    return listed + list(seen.values())
 
 
 def describe_night_pass(run: "Run", outcome: dict) -> None:
