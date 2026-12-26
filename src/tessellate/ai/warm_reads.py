@@ -37,6 +37,17 @@ def emptied() -> bool:
     return _DONE["at"] is not None and _DONE["at"] != text_memo.times_forgotten()
 
 
+def warm_code() -> None:
+    """The part of `warm` that reads no note (inflect's engine, the recognisers' patterns), so it can run while the
+    app is still locked."""
+    from tessellate.ai import insights, reading, realise
+
+    realise.count_noun(2, "note")
+    realise.count_noun(2, "box")
+    insights.notebook(_NOTES, date(2026, 2, 20))
+    reading.read("in 5 minutes", now=datetime(2026, 2, 20, 9, 0))
+
+
 def warm(session_factory=None) -> None:  # noqa: ANN001
     """Run each route's cold path once, and read the newest notes' facts into
     `factgraph`'s cache (built once per note revision, about 3 ms a note, so a
@@ -49,14 +60,9 @@ def warm(session_factory=None) -> None:  # noqa: ANN001
     with afterunlock.turn():
         _DONE.update(ran=True, at=text_memo.times_forgotten())
         try:
-            from tessellate.ai import insights, reading, realise
-
-            realise.count_noun(2, "note")
-            realise.count_noun(2, "box")
-            insights.notebook(_NOTES, date(2026, 2, 20))
-            reading.read("in 5 minutes", now=datetime(2026, 2, 20, 9, 0))
+            warm_code()
             if session_factory is not None:
-                from tessellate.ai import factgraph, kept_numbers_store, promises
+                from tessellate.ai import factgraph, insights, kept_numbers_store, promises
                 from tessellate.core import read_scope
 
                 turns = afterunlock.Turns()
