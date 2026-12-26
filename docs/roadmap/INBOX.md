@@ -96,6 +96,8 @@ with its owner named in the entry.
     here and are read first).
     **The owner, ~11:55Z:** "also keep removing slop code and optimising" (beside the open rows, not after them: hub B keeps a
     worker on slop, hub A one on speed, and every worker leaves the files it touches cleaner and no slower).
+    **The owner, ~12:06Z:** "Im going to gym", then ~12:07Z: "run some more free roam agents" (now, not only after the last open
+    row: one Opus from each hub as cloud sessions and one Sonnet here, each in ground the first three did not walk).
 1998. **The owner's order for the end of the work** (2026-12-26 ~09:48Z, then "take these words to heart"), word for word:
     "make sure nothing Ive said has been missed. after everything is closed. I want the absolute ultimate improvement and cleanup,
     and refinement, and optimisation and polish of the app that it has ever seen. I need you to go full sicko mode. Impress me. even
