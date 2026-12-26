@@ -29,6 +29,8 @@
   //: Pages of 1,000 read for one period at most: a month of 5,000 notes is
   //: five, and past ten the dots are a count of what arrived.
   const TIMELINE_CAL_PAGES = 10;
+  //: A year is read further: newest first, so a short read leaves its early months blank.
+  const TIMELINE_CAL_YEAR_PAGES = 40;
   //: Where the week's hour rows open: the working day, not midnight.
   const TIMELINE_CAL_FIRST_HOUR = 8;
   const TIMELINE_CAL_SPANS = ["year", "month", "week", "day"];
@@ -48,6 +50,7 @@
     birthdays: {},
     rows: [],
     more: false,
+    readTo: "",
     //: The reminders tab's door: a filter on top of the feed's kinds, shown as
     //: a removable chip and never stored.
     only: null,
@@ -116,13 +119,13 @@
       + `&end=${utc(last, "23:59:59")}&tz=${-new Date().getTimezoneOffset()}&limit=1000&also=true${kind}`;
   }
 
-  async function timelineCalFetch(url) {
+  async function timelineCalFetch(url, pages) {
     await loadMapBoardIndex();
     const rows = [];
     let cursor = null;
     let more = false;
     let coming = [];
-    for (let page = 0; page < TIMELINE_CAL_PAGES; page += 1) {
+    for (let page = 0; page < pages; page += 1) {
       const body = await apiJson(cursor ? `${url}&cursor=${encodeURIComponent(cursor)}` : url);
       rows.push(...(body.rows || []).map(timelineRow));
       coming = [...coming, ...(body.coming || [])];
@@ -130,10 +133,12 @@
       more = Boolean(cursor);
       if (!cursor) break;
     }
+    //: The day a read cut short stopped on: rows come newest first.
+    const readTo = more && rows.length ? timelineBucketKey(rows.at(-1).when, "day") : "";
     //: A repeat's later days, and an event still on from before the window (L-general-4711): no row of the feed is either.
     const here = new Set(rows.map((row) => row.key));
     rows.push(...coming.map(timelineRow).filter((row) => !here.has(row.key)));
-    return { rows, more };
+    return { rows, more, readTo };
   }
 
   //: What each day holds (decision 15), by the local day the row sits on.
@@ -225,7 +230,7 @@
       let read = null;
       try {
         const marks = lazyScript("/js/timeline-cal-holidays.js").then((ok) => (ok ? timelineHolidays.load(first, last) : {}));
-        [read, timelineCal.holidays] = await Promise.all([timelineCalFetch(url), marks, lazyScript("/js/timeline-cal-blocks.js"),
+        [read, timelineCal.holidays] = await Promise.all([timelineCalFetch(url, span === "year" ? TIMELINE_CAL_YEAR_PAGES : TIMELINE_CAL_PAGES), marks, lazyScript("/js/timeline-cal-blocks.js"),
           span === "agenda" && ensureModule("dateField"), span === "year" && lazyScript("/js/timeline-cal-year.js")]);
       } catch {
         read = null;
@@ -243,6 +248,7 @@
       timelineCal.url = url;
       timelineCal.rows = read.rows;
       timelineCal.more = read.more;
+      timelineCal.readTo = read.readTo;
     }
     timelineCalDraw(box, span, first, last);
   }

@@ -152,3 +152,24 @@ def test_a_year_says_only_what_it_shows() -> None:
     assert summary.index("if (!day.rows.length) continue;") < summary.index("filled += 1;"), "a night past midnight is not a day with something"
     assert '", week by week"' in _fn(YEAR, "monthOf") and "(min-width: 1024px)" in YEAR
     assert "day?.page ? [day.page] : []" in frontend_text("print-lists.js"), "a coloured day is on the paper too"
+
+
+def test_a_year_cut_short_says_where_it_starts_and_a_filtered_one_that_nothing_matches() -> None:
+    """Rows come newest first: 12,000 in a year left January and February looking empty (review, 2026-12-26)."""
+    summary = _fn(YEAR, "summary")
+    assert "timelineCal.readTo" in summary and "this starts at" in summary
+    assert '"Nothing matches" : "Nothing here"' in summary
+    fetch = _fn(CALENDAR, "timelineCalFetch")
+    assert fetch.index("const readTo = more") < fetch.index("rows.push(...coming"), "a repeat's later day is not where the reading stopped"
+    assert 'span === "year" ? TIMELINE_CAL_YEAR_PAGES : TIMELINE_CAL_PAGES' in CALENDAR
+
+
+def test_a_days_number_reads_on_any_colour_a_reader_picks() -> None:
+    """#000000 gave 2.55:1 in light and #ffffff 1.86:1 in dark; the held lightness gives 4.5:1 on all 216 web colours."""
+    css = (CSS / "timeline-calendar-lazy.css").read_text(encoding="utf-8")
+    for held in ("max(l, 0.55)", "min(l, 0.62)"):
+        assert css.count(f"background: oklch(from var(--category-dot) {held} c h / ") == 4, held
+
+
+def test_the_key_of_a_year_by_tag_does_not_promise_colours() -> None:
+    assert """look.group === "category" ? "What the colours mean" : "The year's tags\"""" in _fn(YEAR, "key")

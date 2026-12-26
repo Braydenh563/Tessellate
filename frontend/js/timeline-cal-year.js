@@ -105,6 +105,12 @@
     return box;
   }
 
+  //: Kinds left out in Options: photos are off until chosen, so their absence hides nothing.
+  const narrowed = () => {
+    const kinds = timelineCal.only ? [timelineCal.only] : timelineKindChoice();
+    return TIMELINE_KINDS.some((kind) => kind.key !== "photo" && !kinds.includes(kind.key));
+  };
+
   //: The year in one line: how many days hold something, and the fullest of them. The bar above has the count.
   function summary(first, last, days) {
     const line = document.createElement("p");
@@ -118,9 +124,11 @@
       filled += 1;
       if (day.rows.length > best[1] || (day.rows.length === best[1] && key > best[0])) best = [key, day.rows.length];
     }
+    //: A year cut short has its early days unread, which must not pass for empty ones.
+    const unread = timelineCal.readTo ? ` Too much to show at once: this starts at ${DAY.format(timelineCalDate(timelineCal.readTo))}.` : "";
     line.textContent = filled
-      ? `${filled} ${filled === 1 ? "day" : "days"} with something.${best[1] > 1 ? ` The fullest: ${DAY.format(timelineCalDate(best[0]))}, with ${best[1]}.` : ""}`
-      : `Nothing here in ${first.slice(0, 4)}.`;
+      ? `${filled} ${filled === 1 ? "day" : "days"} with something.${best[1] > 1 ? ` The fullest: ${DAY.format(timelineCalDate(best[0]))}, with ${best[1]}.` : ""}${unread}`
+      : `${timelineCal.rows.length || narrowed() ? "Nothing matches" : "Nothing here"} in ${first.slice(0, 4)}.${unread}`;
     return line;
   }
 
@@ -129,7 +137,7 @@
     const row = document.createElement("div");
     row.className = "timeline-cal-yearkey";
     row.setAttribute("role", "group");
-    row.setAttribute("aria-label", "What the colours mean. Press one to see only its days");
+    row.setAttribute("aria-label", `${look.group === "category" ? "What the colours mean" : "The year's tags"}. Press one to see only its days`);
     const shown = allNames || names.length <= KEY_MAX + 1 ? names : names.filter(([name], i) => i < KEY_MAX || name === look.only);
     shown.forEach(([name, count], i) => {
       const chip = document.createElement("button");
