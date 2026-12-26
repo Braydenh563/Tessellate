@@ -256,9 +256,13 @@ def _asked_parts(request: Request) -> tuple[str, str, str]:
     return kind, verb, composer_known._TRAILS.sub("", rest)  # noqa: SLF001
 
 
+#: "who was newton", "when did thatcher resign", "tesla's inventions" ask for somebody; "what is a ford" does not.
+_OF_A_PERSON = re.compile(r"^(?:who|(?:when|where|why|how) (?:was|did)|tell me about|what (?:did|was) \w+ (?:do|discover|invent|write|famous|known))\b(?! (?:the|a|an) )")
+
+
 def _article(request: Request) -> str | None:
     kind, verb, rest = _asked_parts(request)
-    article = reference.article(rest) if rest and len(rest.split()) <= 7 else None
+    article = reference.article(rest, person=_OF_A_PERSON.search(request.low) is not None) if rest and len(rest.split()) <= 7 else None
     if article is None:
         return None
     common = re.search(rf"\b{re.escape(article.title.lower())}\b", article.text)  # "the Sahara" is one place, "the holiday" somebody's

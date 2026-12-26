@@ -282,9 +282,15 @@ def _held_as_a_method(session, question: str) -> bool:  # noqa: ANN001
     return any(sum(w in composer_general.note_words(row.content or "") for w in words) * 2 > len(words) for row in rows)
 
 
+#: "what should I study for the stats exam": the subject is in their notes, when they have any on it.
+_TO_STUDY = re.compile(r"^what (?:should|do|must) (?:i|we) (?:need to )?(?:study|revise|review|go over) (?:for|before) (?:the|my|our) (?P<x>[a-z]+)\b(?= (?:\w+ )?(?:exam|test|quiz|midterm|final))", re.I)
+
+
 def _on_their_own(session, question: str, kind: str) -> bool:  # noqa: ANN001
     """Whether the words point at a thing of theirs that a note or a category is named after, or at a list they keep."""
     if (told := _TOLD_OF.match(question)) and chat_pool_repo.category_note_ids(session, told["x"], 1):
+        return True
+    if (exam := _TO_STUDY.match(question)) and _saying(session, exam["x"].lower().rstrip("s"), 1):
         return True
     if kind in ("teach", "feeling", "reword", "maths"):  # "nobody remembered my birthday" and "bullet points: milk, and book the dentist" ask for no note
         return False

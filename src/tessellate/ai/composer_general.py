@@ -14,6 +14,7 @@ from dataclasses import dataclass, field, replace
 
 from tessellate.ai import (
     composer_advise,
+    composer_asked,
     composer_code_table,
     composer_details,
     composer_draft,
@@ -22,6 +23,7 @@ from tessellate.ai import (
     composer_ledger_sums,
     composer_maths,
     composer_maths_figures,
+    composer_occasion,
     composer_origins,
     composer_pieces,
     composer_reword,
@@ -31,6 +33,7 @@ from tessellate.ai import (
     composer_teach,
     composer_told,
     composer_told_sums,
+    composer_weighed,
 )
 from tessellate.ai.composer_draft_plans import day_named
 from tessellate.ai.composer_request import OPENERS, Request, choose, plainer, read
@@ -53,7 +56,7 @@ class General:
 
 #: Things the notebook holds: a request naming one is the notebook's, whatever its shape.
 _HELD = re.compile(
-    r"^(?:undo|redo)\W*$|^how much (?:was|were) (?:the|that|those)\b|^new (?:goal|habit|task|reminder)\b|(?:\bthe|^(?:status|state|rest) of) (?:to[ -]?do|shopping|packing) list\b|^(?:(?:add|create|make|start|set)(?: up)? )?(?:an? |another )?(?:new )?(?:goal|habit|event|board|folder|category|space)\W*$|\bshortcuts? (?:for|to) (?!.*\b(?:copy|paste|cut|screenshots?|windows|mac|word|excel|chrome|browser|vs ?code|vim)\b)|\bdo (?:i|we) still (?:need|have)\b|\bdo (?:i|we) (?:already |even )?(?:know|have) (?:about|on|of)\b|\b(?:notes|notebook|reminders?|tasks?|flashcards?|quiz(?:zes)?|tags?|calendar|timeline|whiteboards?|library|the graph)\b"
+    r"^(?:undo|redo)\W*$|^how much (?:was|were) (?:the|that|those)\b|^new (?:goal|habit|task|reminder)\b|(?:\bthe|^(?:status|state|rest) of) (?:to[ -]?do|shopping|packing) list\b|^(?:(?:add|create|make|start|set)(?: up)? )?(?:an? |another )?(?:new )?(?:goal|habit|event|board|folder|category|space)\W*$|\bshortcuts? (?:for|to) (?!.*\b(?:copy|paste|cut|screenshots?|windows|mac|word|excel|chrome|browser|vs ?code|vim)\b)|\bdo (?:i|we) still (?:need|have)\b|^(?:that|the) (?:thing|bit|one|article|idea|tip|advice) (?:about|on|i (?:wrote|saved|read))\b|\bdo (?:i|we) (?:already |even )?(?:know|have) (?:about|on|of)\b|\b(?:notes|notebook|reminders?|tasks?|flashcards?|quiz(?:zes)?|tags?|calendar|timeline|whiteboards?|library|the graph)\b"
     r"|\b(?:a|the|my|this|that|new|two|last|sticky) note\b(?! (?:to|for) (?:leave |give )?(?:(?:my|the|our|your) )?(?:neighbou?rs?|teacher|school|cleaner|postman|babysitter|next door)\b)|\bmy (?:list|to-?do|documents?|boards?|maps?|plan|day|week)\b"
     r"|^(?:please )?(?:pin|unpin|tag|untag|delete|restore|tick|untick|check off|rename|open|save|remind|add|move|archive|merge|link|star|file|remember|note) |\bagain\W*$"
     r"|^(?:(?:is|was) there |have (?:i|we) got |got |do (?:i|we) have )?anything (?:about|on|to do with|regarding) (?!(?:the )?(?:tv|telly|telephone)\b)", re.I)
@@ -430,6 +433,8 @@ _LIVE = "I answer from your notes, and nothing leaves this computer"
 #: (what is asked, what can be said of it, chips). Each says what is in the way once, then what there is instead.
 _CANNOT: tuple[tuple[re.Pattern, str, tuple[str, ...]], ...] = tuple((re.compile(p, re.I), line, asks) for p, line, asks in (
     (r"\bhow much (?:is|are|would|will|does)\b (?:it (?:cost )?(?:for|to get) )?(?:a |an )(?:\w+ )?(?:flights?|train ticket|ticket to|coach ticket|hotel|night in)\b", f"{_LIVE}, so I can't see live prices, and any fare I named would be a guess. A comparison site or the operator's own page will show today's, or turn on {{web}} and I'll look.", ("Remind me to compare prices tomorrow",)),
+    #: No card on that very point: the law differs by place, and a guess at it could cost somebody.
+    (r"^(?:is it|are|is|can i|am i|would it be) .*\b(?:legal|illegal|against the law|allowed by law|a crime)\b", "The law on that differs from place to place, and I hold no law books, so I won't guess. Your government's own site or a free advice service will have the rule where you live. With {web} on, I can look for it.", ()),
     (r"\b(?:check|what(?:'?s| is)|show|see|tell me|look ?up|how much(?: money)?(?: is| have i got| do i have)?)\b.{0,30}\b(?:bank balance|(?:in|on) my (?:bank|savings|current) account|balance (?:of|on|in) my (?:\w+ )?account)\b|\bmy (?:bank )?balance\b", "I can't see your bank: nothing here is connected to it. Your banking app or a cash machine will show the balance, and if you tell me the figure I'll help you plan around it.", ("How to make a budget", "Remind me to check my balance on Friday")),
     (r"\b(?:is|are|will) (?:the |my )?(?:trains?|buses|bus|flights?|tube|ferry)\b.{0,25}\b(?:running|on time|delayed|late|cancelled)\b", f"{_LIVE}, so I can't see live travel times. The operator's app or departure board will show delays, and I can remind you to check before you leave.", ("Remind me to leave at 8am",)),
     (r"\bhas (?:my|the) (?:takeaway|food|order) (?:left|been sent|set off|arrived)\b|\bwhere(?:'?s| is| has)? (?:my|the) (?:parcel|package|delivery|order|takeaway)\b|\btrack (?:my|the|a) (?:parcel|package|delivery|order)\b", "I can't track parcels from here, sorry. The tracking link in your dispatch email or the courier's site will say where it is, and if it is late I can write the message asking about it.", ("Write a message about a late parcel", "Remind me to chase my parcel tomorrow")),
@@ -610,14 +615,44 @@ _OWN_RECORD = re.compile(r"\b(?:did|have|had|was|were) (?:i|we)\b|\bi'?ve\b|\b(?
 
 
 #: "plan my week" is laid out from what they have saved; "how do I plan my week" asks how it is done.
-_THEIR_DAYS = re.compile(r"^(?:(?:please|now|ok|so|can you|could you|help me|help me to) )*plan (?:out )?my (?:day|week|weekend|month|evening)\W*$", re.I)
+#: "what should I study for the exam and how many days do I have left": the day is in their notes, and so is the exam.
+_THEIR_DAYS = re.compile(r"^(?:(?:please|now|ok|so|can you|could you|help me|help me to) )*plan (?:out )?my (?:day|week|weekend|month|evening)\W*$|^.*\bhow (?:many days|long) (?:do|have) (?:i|we) (?:have |got )?(?:left|to go)\W*$", re.I)
+
+
+#: Longer than anyone types: a paste. Only what is asked of it is read, so a long one costs its length and no more.
+_A_PASTE = 3000
+
+
+def _of_a_paste(question: str, today: datetime.date, seed: str) -> General | None:
+    """"Summarise this: ..." over a page pasted in. A paste that opens on no such ask is text, not a question."""
+    head = re.split(r"[:\n]", question.strip()[:300], maxsplit=1)
+    if len(head) < 2 or read(f"{head[0]}: x", seed).act != "rewrite":
+        return None
+    request = read(re.sub(r"[^\S\n]{2,}", " ", question), seed)
+    return _piece(request, today) or _reworded(request, today)
+
+
+def _told_with_its_facts(question: str, today: datetime.date, seed: str) -> General | None:
+    """A piece or a choice whose figures and facts are all in the message, read whole before it is cut to its ask."""
+    if urgent(question) is not None or not (held := composer_occasion.answer(question, today, seed) or composer_weighed.answer(question)):
+        return None
+    return General(held[0], held[1], read(question, seed).object)
 
 
 def answer(question: str, today: datetime.date, seed: str = "") -> General | None:
     """The finished answer to a general request, or None when it is the notebook's or nothing here can do it."""
+    if len(question) > _A_PASTE:
+        return _of_a_paste(question, today, seed)
     if composer_figures_said.calculators(question) or _THEIR_DAYS.match(question):
         return None
-    asked, question = question, composer_known.turned(composer_told.recast(question))
+    if (told := _told_with_its_facts(question, today, seed)) is not None:
+        return told
+    return _read_plainly(question, today, seed)
+
+
+def _read_plainly(question: str, today: datetime.date, seed: str) -> General | None:
+    """The ask as it was typed, cut to what is asked of it, given to each writer in turn."""
+    asked, question = question, composer_known.turned(composer_told.recast(composer_asked.plain_ask(question)))
     made = _outright(question, seed) or _asked_piece(question, today, seed) or _spelled_out(read(question, seed)) or _from_code_table(question, seed) or _found(question, today, seed)
     if made is None or made.kind == "near":
         made = _cued_card(question, seed) or _told_card(question, seed) or made
@@ -658,14 +693,14 @@ _OUTRIGHT: tuple[tuple[re.Pattern, str], ...] = tuple((re.compile(p, re.I), ask)
     (r"\bsurprise\b.{0,40}\bparty\b|\bparty\b.{0,30}\bsurprise\b", "how to organise a surprise party"),
     (r"\b(?:stop thinking|keep thinking|replaying|cringing)\b.{0,40}\b(?:embarrass\w*|stupid|awkward|cringe\w*)\b", "how to get over a mistake i keep replaying"),
     (r"\bacoustic\b.{0,20}\belectric\b|\belectric\b.{0,20}\bacoustic\b", "acoustic or electric guitar first"),
-    (r"\b(?:gift|present)s?\b.{0,60}\b(?:(?:doesn'?t|does not) (?:want|need) anything|has everything)\b(?!.*\bbudget\b)", "gift for someone who has everything"),
+    (r"\b(?:gift|present)s?\b.{0,60}\b(?:(?:doesn'?t|does not) (?:want|need) anything|has everything)\b(?!.*(?:\bbudget\b|[£$€] ?\d))", "gift for someone who has everything"),
     (r"\b(?:repair|fix)\b.{0,60}\b(?:new one|buy a new|get a new)\b", "should i repair it or buy a new one"),
     (r"\b(?:clear(?:ing)? out|sort(?:ing)? out|declutter) (?:the |my |our )?(?:loft|garage|shed|attic|spare room|cupboards?)\b", "how to declutter"),
     (r"^(?=.*\bcheap\b)(?=.*\bdate\b)(?=.*\bideas?\b)", "how to celebrate on a tight budget"),
     (r"\b(?:more|\d+) (?:push|press)[- ]?ups?\b", "how to build up to 20 push ups"),
     (r"\bbored\b.{0,30}\b(?:\d{1,2}[- ]year[- ]old|kids?|child\w*|toddler)\b", "rainy day ideas for a young child"),
     (r"\b(?:organi[sz]e|plan|arrange|sort out)\b.{0,30}\b(?:leaving (?:do|party|drinks)|farewell|send[- ]off)\b", "how to organise a leaving do or farewell"),
-    (r"\b5 ?k\b.{0,60}\bplan\b|\bplan\b.{0,30}\b5 ?k\b", "couch to 5k plan"),
+    (r"\bcouch\b.{0,30}\b5 ?k\b|\b5 ?k\b.{0,60}\bplan\b|\bplan\b.{0,30}\b5 ?k\b", "couch to 5k plan"),
 ))
 
 
@@ -697,7 +732,8 @@ def _outright(question: str, seed: str) -> General | None:
 
 def _asked_piece(question: str, today: datetime.date, seed: str) -> General | None:
     """A piece written from the ask's own details comes before any card about its subject; never before the crisis line."""
-    return None if urgent(question) else _piece(read(question, seed), today)
+    request = read(question, seed)
+    return None if urgent(question) or request.given and request.act == "rewrite" else _piece(request, today)
 
 
 #: "is it 'fewer people' or 'less people'": the words quoted are the question, not text given to work on.
@@ -1023,6 +1059,8 @@ def complete_as_typed(text: str) -> bool:
         return True
     if request.given:
         return request.act == "rewrite" or composer_small_asks.by_letter(request.low)
+    if len(text) > _A_PASTE:  # a page of figures is no sum
+        return False
     if re.search(r"\d", text) and (composer_ledger_sums.answer(request, datetime.date.min.replace(year=2000)) or composer_story_sums.answer(request)) is not None:
         return True
     return bool(re.search(r"\d", text)) and composer_maths.answer(request) is not None

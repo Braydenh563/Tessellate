@@ -103,13 +103,33 @@ _KNOWN_AS = {
 }
 
 
-def article(name: str, mend: bool = True) -> Article | None:
+#: A line put above an article for whoever took a wrong turn: "For the American sport, see American football."
+_SIGNPOST = re.compile(r"^\W*(?:(?:this (?:article|page)|it|this) (?:is|talks|tells)(?: \w+)? about\b|for (?:the |other |a |an |[^.;,]{1,60}[,;]? (?:see|check|go to)\b)[^.]*\b(?:see|check|go to)\b"
+                       r"|for [^.;,]{1,60}[,;]? (?:see|check|go to)\b|not to be confused with|if you are looking for|you may be (?:wanting|looking)|[^.]{1,60}\bredirects? (?:here|to)\b|see also\b)", re.I)
+_SENTENCE = re.compile(r"(?<=[a-z0-9)\]\"”'][.!?])\s*\)?\s+(?=[A-Z\"“(])")
+
+
+def without_signposts(text: str) -> str:
+    said = _SENTENCE.split(text)
+    while len(said) > 1 and _SIGNPOST.match(said[0]):
+        said = said[1:]
+    return " ".join(said)
+
+
+def _also(name: str, person: bool) -> str:
+    """The article a short name stands for. "newton" is Isaac Newton when a person is asked for; an everyday word
+    otherwise has its own meaning: "what is a ford" is a river crossing and no president."""
+    title = _articles().about.get("also", {}).get(name, "")
+    return title if person or name not in _words() or title.startswith(f"{name} (") else ""
+
+
+def article(name: str, mend: bool = True, person: bool = False) -> Article | None:
     """The encyclopedia's opening on `name`: its title, its plural, a short name for it, or one letter off."""
     shelf = _articles()
     forms = _forms(name)
-    key = next((k for f in forms for k in (f, _KNOWN_AS.get(f, ""), shelf.about.get("also", {}).get(f, "")) if k and k in shelf), "") or (near(forms[0]) if mend and forms and not any(f in _words() for f in forms) else "")
+    key = next((k for f in forms for k in (f, _KNOWN_AS.get(f, ""), _also(f, person)) if k and k in shelf), "") or (near(forms[0]) if mend and forms and not any(f in _words() for f in forms) else "")
     row = shelf.get(key) if key else None
-    return Article(row[0], row[1]) if isinstance(row, list) else None
+    return Article(row[0], without_signposts(row[1])) if isinstance(row, list) else None
 
 
 def senses(word: str) -> tuple[str, list[list]]:

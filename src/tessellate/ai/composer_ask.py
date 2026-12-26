@@ -280,7 +280,7 @@ def _without_trailer(text: str) -> str:
 _KEPT_ASK = (
     (re.compile(r"^(?:the |my |a |an )?(?P<x>(?:recipe|instructions|steps|list|details|ideas?|plan|directions) (?:for|of|on|about|to) .+?) (?:in|from) my notes\??$", re.I), r"what do my notes say about the \g<x>"),
     (re.compile(r"^(summari[sz]e|sum up|recap) (?:what|everything|all|the things?) (?:that )?i(?:'?ve| have)? (?:ever )?(?:written|wrote|noted|said|saved)(?: down)? (?:about|on) (?P<x>.+?)(?: (?:lately|recently|so far))?\??$", re.I), r"\1 my notes about \g<x>"),
-    (re.compile(r"^what (?:have i been|am i|have i) (?:putting off|avoiding|neglecting|procrastinating(?: on)?|been putting off)(?: (?:lately|recently))?\??$", re.I), "what is overdue"),
+    (re.compile(r"^what (?:have i been|am i|have i) (?:putting off|avoiding|procrastinating(?: on)?|been putting off)(?: (?:lately|recently))?\??$", re.I), "what is overdue"),
     (re.compile(r"^what (?:did|have) i (?:learn|learned|learnt) (?P<x>today|yesterday|this (?:week|month|year)|last (?:week|month|year))\??$", re.I), r"what did I write \g<x>"),
     (re.compile(r"^(?:did|have) (?:i|we) (?:ever )?(?:write|written|note|noted|jot|jotted|put) down (?:what |where )?(?P<x>.+?)(?: (?:anywhere|somewhere|at all|in my notes|yet))*\??$", re.I), r"what is \g<x>"),
     (re.compile(r"^(?:is there |do i have |have i got |i have )?(?:anything|something) (?:written |saved |noted )?(?:down )?(?:in|among) (?:my|the) notes (?:about|on) (?P<x>.+?)\??$", re.I), r"what do my notes say about \g<x>"),
