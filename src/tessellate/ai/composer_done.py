@@ -113,6 +113,9 @@ _INTENT = lazy_compile(
     r"^\s*(?:[-*]\s*)?(?:i\s+)?(?:remember to|need to|have to|must|should|plan to|going to|want to|don't forget to|todo:?|to do:?)\b",
     re.I,
 )
+#: "She wants the roadmap draft by 8 January" is somebody waiting for it, not
+#: a record that it was written.
+_AWAITED = lazy_compile(r"\b(?:wants|needs|expects|is\s+(?:waiting|asking)\s+for|would\s+like)\b", re.I)
 _DUE = lazy_compile(r"\b(?:due|deadline)\b", re.I)
 _WAS_DUE = lazy_compile(r"\b(?:was|were|had been|been)\s+due\b", re.I)
 
@@ -122,7 +125,7 @@ def planned(text: str) -> bool:
     to-do with a date, not a payment (round 1 D4); "Paid rent on 1 November,
     it was due on the 1st" is a record, so a due date counts only when the
     line does not lead with a past verb and does not say it *was* due."""
-    if _INTENT.search(text):
+    if _INTENT.search(text) or _AWAITED.search(text):
         return True
     first = (re.findall(r"[A-Za-z']+", text) or [""])[0].lower()
     past = first.endswith("ed") or first in variants.IRREGULAR_PAST
