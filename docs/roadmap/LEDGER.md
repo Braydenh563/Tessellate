@@ -9,7 +9,7 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | Plan | Plan file open | LEDGER open | LEDGER partly | Owner calls | Needs hardware | Total for the session |
 | --- | --- | --- | --- | --- | --- | --- |
 | graph | 0 | 1 | 1 | 0 | 6 | 2 |
-| chat | 0 | 42 | 2 | 1 | 15 | 44 |
+| chat | 0 | 40 | 2 | 1 | 15 | 42 |
 | whiteboard | 0 | 1 | 0 | 1 | 2 | 1 |
 | documents | 0 | 3 | 0 | 0 | 2 | 3 |
 | mindmap | 0 | 4 | 0 | 0 | 4 | 4 |
@@ -17,7 +17,7 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | timeline | 0 | 3 | 0 | 1 | 1 | 3 |
 | world-class | 0 | 39 | 0 | 0 | 9 | 39 |
 | general | 0 | 80 | 1 | 5 | 17 | 81 |
-| all | 0 | 194 | 4 | 8 | 66 | 198 |
+| all | 0 | 192 | 4 | 8 | 66 | 196 |
 
 ## Dispatch
 
@@ -68,8 +68,6 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-chat-3657** `chat` open, S: Odd greeting line, an empty Evidence chip, the long raw model name shown twice (C-G). From owner, 2026-12-26. Evidence: '<name>. What is on your mind?'; answer-foot.js
 - [ ] **L-chat-3658** `chat` open, M: Copy or save a whole chat, thinking and sources included (C-H, a feature the owner asked for). From owner, 2026-12-26. Evidence: Chat ⋯ menu, palette and slash; check the existing copy and export first; options: thinking, sources; Markdown and text; Guide topic
 - [ ] **L-chat-3659** `chat` open, S: Stop on a model's answer writes another without the model (C-I). From owner, 2026-12-26. Evidence: Stop must stop and keep what was written; agent_turn.py, chat_service*.py
-- [ ] **L-chat-3660** `chat` open, L: The composer as a database: any question about the notebook's data, answered exactly (N14). From owner, 2026-12-26. Evidence: "needs to be quereyable like a database so it should be able to tell me absolutely anything in specific detail and specs": count, list, sum, compare, group, filter and sort any object kind by any field; on the Statistics page's ask box too ("any lacking tags?" was refused)
-- [ ] **L-chat-3661** `chat` open, L: The composer rebuilt where it is weak (headline). From owner, 2026-12-26. Evidence: "the composer also still has a lot left to be desired and could be soo much better": a set of a few hundred real phrasings over a seeded notebook, read and scored like a person would, worst classes first, each fixed at its cause, not one phrase at a time
 - [ ] **L-chat-6600** `chat` open, L: Retire the older records readers behind the table reader. From composer worker, 2026-12-26. Evidence: query_* answers first in Chat, Ask and Statistics; composer_records, composer_query, composer_sources and stats_read, stats_say, stats_book still run behind it for the shapes it gives way on and for charts. Move those shapes over, then delete them
 - [ ] **L-chat-6601** `chat` open, M: Read acts over a filtered set. From composer worker, 2026-12-26. Evidence: 'tag my notes from last week as recent' and 'move all notes with no category to Home' are refused; query_read already gives the set, the act has to take it with one confirmation
 - [ ] **L-chat-6602** `chat` open, M: Answer trends and vague gaps over the tables. From composer worker, 2026-12-26. Evidence: 'are my notes getting longer', 'how do my goals compare', 'what are my notes missing', 'who do i have more details for', 'longest title' are not read; '3 random notes' gives one
