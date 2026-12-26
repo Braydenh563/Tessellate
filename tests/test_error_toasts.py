@@ -262,6 +262,9 @@ for _name, _messages in EXPECTED_RULE4.items():
 #: fault. Anything that passes `true` and is not a failed request's own
 #: `.message` has to appear here.
 FAULTS = {
+    "captions.js": {
+        "message": "the captions helper never started or stopped, so words that were heard could not be read",
+    },
     'meetings-recordings-more.js': {
         'voiceLine("failed", "read that transcript")': 'the transcript was made and its read was refused or failed',
     },

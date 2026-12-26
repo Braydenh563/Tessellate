@@ -126,7 +126,7 @@ def test_stop_says_that_words_were_heard_and_could_not_be_read(monkeypatch):
 
 def test_the_page_says_why_nothing_was_saved():
     stop = _block("async function stopLiveCaptions()")
-    assert stop.count("done.error") + stop.count("done?.error") >= 2
+    assert stop.count("captionUnread(done.error)") == 2  # a dictation's Stop and a captions note's
     assert "Nothing was said, so nothing was saved." in stop
 
 

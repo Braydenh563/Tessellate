@@ -156,7 +156,8 @@ def stop(session_id: str, body: StopBody | None = None, db: DbSession = Depends(
     if session is None:
         raise HTTPException(status_code=404, detail="Live captions already ended.")
     session.flush()
+    why = {"error": session.unread} if session.unread else {}
     if body is not None and not body.save:
         session.discard_audio()
-        return {"entry_id": None, "text": session.transcript().strip(), "error": session.unread}
-    return _save(session, db) | {"error": session.unread}
+        return {"entry_id": None, "text": session.transcript().strip(), **why}
+    return _save(session, db) | why

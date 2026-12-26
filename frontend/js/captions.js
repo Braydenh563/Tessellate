@@ -297,6 +297,11 @@
     Object.assign(captionRun, { stream: null, ctx: null, node: null, tick: 0, pending: [], shared: false, held: false });
   }
 
+  //: Words were heard and could not be read: the reason names packages, so the button goes there.
+  function captionUnread(message) {
+    toast(message, true, { action: ["Open packages", () => openSettingsModal("extras")] });
+  }
+
   async function stopLiveCaptions() {
     const id = captionRun.id;
     if (!id) return;
@@ -309,14 +314,14 @@
       captionRun.into = null;
       captionRun.save = true;
       const done = await apiJson(`/voice/captions/${id}/stop`, { method: "POST", body: JSON.stringify({ save: false }), silent: true }).catch((e) => console.warn("The caption take was not stopped:", e.message) || null);
-      if (done?.error) toast(done.error, true);
+      if (done?.error) captionUnread(done.error);
       return done?.text || "";
     }
     $("captions-dock").classList.add("hidden");
     captionTranslate.on = false;
     try {
       const done = await apiJson(`/voice/captions/${id}/stop`, { method: "POST", body: "{}" });
-      if (done.error) toast(done.error, true);
+      if (done.error) captionUnread(done.error);
       else if (!done.entry_id) toast("Nothing was said, so nothing was saved.");
       if (!done.entry_id) return;
       await refreshEntries([done.entry_id]);
