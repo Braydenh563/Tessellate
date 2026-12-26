@@ -44,12 +44,28 @@
     plan: (roll) => ({ turn: roll.of(0.5, 0.86) * (roll() < 0.5 ? 1 : -1), curls: list(60, () => roll()), nose: roll() < 0.5, crown: roll() < 0.6 }),
     raise(b, plan, whole) {
       const { ctx, w, h, foot, stone } = b;
-      b.turned(w / 2, h - foot - (whole ? 210 : 172), whole ? 0 : plan.turn, () => visage(b, plan));
+      if (whole) return void bust(b, plan);
+      b.turned(w / 2, h - foot - 172, plan.turn, () => visage(b, plan));
       sunk(b, 0, w, h - foot - 440, h - foot + 40);
-      if (!whole) { drift(b, 60, w - 60, 74); for (let i = 0; i < 5; i += 1) P.stone(ctx, w * b.roll.of(0.1, 0.9), h - foot + 10, b.roll.of(30, 90),
-        b.roll.of(16, 44), { roll: b.roll, colour: stone, moss: 0.5 }); }
+      drift(b, 60, w - 60, 74);
+      for (let i = 0; i < 5; i += 1) P.stone(ctx, w * b.roll.of(0.1, 0.9), h - foot + 10, b.roll.of(30, 90),
+        b.roll.of(16, 44), { roll: b.roll, colour: stone, moss: 0.5 });
     },
   };
+  //: As it was: on its shoulders, in a cloak pinned with gold, on a block in the square.
+  function bust(b, plan) {
+    const { ctx, w, h, foot, stone } = b;
+    b.box(w / 2 - 236, w / 2 + 236, 0, 62, 0, 150);
+    b.turned(w / 2, h - foot, 0, () => {
+      const folds = b.across(-220, 220, [[0, tone(stone, 0.6)], [0.3, tone(stone, 1.14)], [0.62, tone(stone, 0.9)], [1, tone(stone, 0.46)]]);
+      b.form((c) => { c.moveTo(-204, -58); c.bezierCurveTo(-232, -150, -190, -196, -76, -216); c.lineTo(76, -216);
+        c.bezierCurveTo(190, -196, 232, -150, 204, -58); }, folds, 0.4);
+      for (let i = 0; i < 9; i += 1) { const x = 150 - i * 40;
+        P.line(ctx, [[148 - i * 5, -188 + i * 3], [x * 0.9 + 14, -120], [x, -60]], 5, css(tone(stone, 0.52), 0.6), 0.5); }
+      P.disc(ctx, 146, -186, 17, css(GOLD)); P.disc(b.m, 146, -186, 17, "rgb(255,0,0)");
+    });
+    b.turned(w / 2, h - foot - 300, 0, () => visage(b, { ...plan, nose: false }), 0.74);
+  }
   function visage(b, plan) {
     const { ctx, m, stone, roll } = b;
     const dark = (v) => css(tone(stone, v));
