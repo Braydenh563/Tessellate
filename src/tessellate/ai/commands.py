@@ -858,8 +858,13 @@ def _has_open_reminder(session: Session, text: str) -> bool:
     return any(" ".join((t or "").split()).casefold() == wanted for t in rows)
 
 
+_WHICH_NOTE = "Which note do you mean? Attach it with the paperclip, or name it, like: "
+
+
 def _no_notes_to_tag_or_move(parsed: dict, which: str, intent: str) -> str:
     """What to say when no note was found to tag or move."""
+    if parsed.get("these") and parsed.get("single"):
+        return _WHICH_NOTE + ("tag the trip note with travel." if intent == "tag" else "move the plumber note to Home.")
     if parsed.get("these"):
         return (
             "Attach the notes first with the paperclip, or say which, like: "
@@ -1140,7 +1145,7 @@ def _resolve_one(session: Session, about: str | None, note_ids: list[int] | None
         attached = _attached(session, note_ids)
         if len(attached) == 1:
             return attached[0], ""
-        return None, "Which note do you mean? Attach it with the paperclip, or name it, like: delete the boiler note."
+        return None, _WHICH_NOTE + "delete the boiler note."
     found = _notes_about(session, about or "", single=False)
     if not found:
         return None, _which_note(about or "")

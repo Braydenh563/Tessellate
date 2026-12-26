@@ -168,6 +168,8 @@ class OpenAICompatClient(Provider):
         # error rather than hanging forever.
         self.timeout = timeout
         self.api_key = (api_key or "").strip()
+        #: Set once a server has refused `chat_template_kwargs` and taken the same request without it.
+        self._template_kwargs_refused = False
         # model id -> context length. Asked once per model per process, the
         # same as Ollama's: a restarted llama.cpp with a different `-c` is a
         # restarted app in practice, and re-probing per turn costs a round trip
@@ -732,8 +734,26 @@ class OpenAICompatClient(Provider):
             del payload["tools"]
         return payload
 
+    def request_extras(self, mode: str | None = None, model: str = "") -> dict:
+        """Thinking off, as llama-server, vLLM and SGLang read it: a switch for the model's own chat template.
+
+        The dialect has no field for it, so a mode that turns thinking off (`presets`) turned nothing off here and
+        a small reasoning model thought for 2,000 tokens over "how are you" (INBOX 1997, L-chat-3656). A template
+        without the switch ignores it; a server that refuses the field is asked again without it, once (`_post`).
+        `thinking_allowance` still adds its room, since a server may ignore the field and say nothing."""
+        from tessellate.ai import presets
+
+        if presets.resolve(mode).think is not False or self._template_kwargs_refused:
+            return {}
+        return {"chat_template_kwargs": {"enable_thinking": False}}
+
     def _post(self, payload: dict, stream: bool):
         response = self._send(payload, stream)
+        if response.status_code in (400, 422) and "chat_template_kwargs" in payload:
+            response.close()
+            del payload["chat_template_kwargs"]
+            response = self._send(payload, stream)
+            self._template_kwargs_refused = response.status_code < 400
         if response.status_code >= 400 and _fill_null_content(payload):
             # A null `content` beside `tool_calls` is the spec, and the first
             # ask keeps it because some servers 400 on an empty string. The

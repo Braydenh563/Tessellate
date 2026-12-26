@@ -20,7 +20,7 @@ from typing import Any
 
 from sqlalchemy.orm import Session
 
-from tessellate.ai import act_registry, agent_outbound, consent_store, librarian, listed_jobs, tool_says, tools, turn_claims
+from tessellate.ai import act_registry, agent_outbound, consent_store, librarian, listed_jobs, think_limit, tool_says, tools, turn_claims
 from tessellate.ai import budget as run_budget
 from tessellate.ai.tools.tool_dry import dry_run_result
 from tessellate.ai.tools import _common as tools_common
@@ -280,18 +280,22 @@ def _tidied_arguments(name: str, arguments: dict, messages: list[dict]) -> dict:
     searched for nothing)."""
     if not isinstance(arguments, dict):
         return arguments
-    from tessellate.ai import question_noise
+    from tessellate.ai import question_noise, toolwords
 
     out = {
         k: question_noise.strip_strays(v) if isinstance(v, str) and "\n" not in v else v
         for k, v in arguments.items()
     }
     if name == "search_notes" and not str(out.get("query") or "").strip():
-        asked = next((m.get("content") for m in reversed(messages) if m.get("role") == "user"), "")
-        out["query"] = question_noise.topic_of(asked if isinstance(asked, str) else "") or out.get(
-            "query", ""
-        )
+        out["query"] = question_noise.topic_of(_last_request(messages)) or out.get("query", "")
+    if name == "ask_user" and toolwords.named_move(_last_request(messages)) == "ask_user":
+        out["options"] = tools.with_a_way_out(out.get("options"))
     return out
+
+
+def _last_request(messages: list[dict]) -> str:
+    asked = next((m.get("content") for m in reversed(messages) if m.get("role") == "user"), "")
+    return asked.rpartition("My request: ")[2] if isinstance(asked, str) else ""
 
 
 #: Told to the model when it asks with one choice (INBOX 808, the owner's
@@ -595,7 +599,7 @@ def _stream_round(
     required = False
     try:
         required, tools = _round_tools(question, plan, state, loop, session)
-        stream = _round_stream(ollama, plan.agent_model, state.messages, tools, mode, required)
+        stream = think_limit.enough(lambda how: _round_stream(ollama, plan.agent_model, state.messages, tools, how, required), mode)
         yield from _relay_stream(stream, got, cap, plan.tier.name)
     except ToolsUnsupportedError as exc:
         yield from _unsupported_events(card, plan.agent_model, exc)
