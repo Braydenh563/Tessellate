@@ -161,7 +161,7 @@ def _computed_answer(session: Session, question: str, detected: str, as_of, atta
         return intent.NOTES, stats
     stats = notebook_stats.answer_chat(question, session, as_of, user_now(deps.get_config())) if detected == intent.NOTES else None
     if detected == intent.UTILITY:
-        detected, stats = chat_general.made_by_model(question, *_cs()._worked_out(question))
+        detected, stats = chat_general.made_by_model(question, chat_turn.model_may_run(), *_cs()._worked_out(question))
     if stats is None and as_of is None and not attached:
         stats = _from_records(question, session)
     return detected, stats

@@ -150,13 +150,12 @@ def no_count(question: str, teaches: str, detected: str, stats) -> tuple:  # noq
     return detected, stats
 
 
-def made_by_model(question: str, detected: str, stats) -> tuple:  # noqa: ANN001
+def made_by_model(question: str, by_model: bool, detected: str, stats) -> tuple:  # noqa: ANN001
     """The kind of turn "write me a poem" or "translate this" is with a model to make it: the model's own, unless it is
     about the person."""
     from tessellate.ai import utilities
-    from tessellate.api import chat_turn
 
-    if detected != intent.SMALLTALK or utilities.kind_of(question) not in ("translate", "generate") or not chat_turn.model_may_run():
+    if not by_model or detected != intent.SMALLTALK or utilities.kind_of(question) not in ("translate", "generate"):
         return detected, stats
     return (intent.NOTES if general_ask.is_personal(question) else intent.GENERAL), stats
 
