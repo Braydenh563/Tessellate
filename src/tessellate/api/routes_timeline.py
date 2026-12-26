@@ -31,6 +31,7 @@ from fastapi import APIRouter, Depends, HTTPException, Query
 from sqlalchemy import Select, and_, func, or_
 from sqlalchemy.orm import Session
 
+from tessellate.ai import day_digest
 from tessellate.api import reminder_events
 from tessellate.core import cjk, clock
 from tessellate.core.database import Entry, EntryDate, utcnow
@@ -318,7 +319,7 @@ def _place_documents(documents_found: list, placed: list[dict], scale: str, spac
             "space": spaces.get(document.workspace_id, document.workspace_id),
             "words": cjk.word_count(document.content),
             "links": 0,
-            "preview": _clip(_first_line(document.content or "")),
+            "preview": _clip(_opening_line(document.content or "", document.title or "")),
             "title": document.title or "Untitled",
             "file_type": document.file_type,
         }
@@ -744,15 +745,18 @@ def _cut_page(
     return placed, has_more, next_cursor
 
 
-def _first_line(text: str) -> str:
-    """The opening line of a document, as its one-line preview: its title is
-    already the row's title, so repeating the heading under it would be the
-    source-card duplication in another place."""
-    for line in (text or "").splitlines():
-        stripped = line.strip().lstrip("#").strip()
-        if stripped:
-            return stripped
-    return ""
+def _opening_line(text: str, title: str) -> str:
+    """A document's one-line preview: the first words after its property block,
+    by the rule the day digest quotes by, passing a heading that only repeats
+    the row's title (L-timeline-6600: the preview read "---")."""
+    lines = note_properties.strip(text).split("\n")
+    for index, line in enumerate(lines):
+        if not line.strip():
+            continue
+        if line.lstrip().startswith("#") and line.strip().lstrip("#").strip().casefold() == title.strip().casefold():
+            lines = lines[index + 1 :]
+        break
+    return day_digest._first_line("\n".join(lines))  # noqa: SLF001
 
 
 def _with_placement(query: Select) -> tuple[Select, object, object]:

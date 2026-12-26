@@ -58,6 +58,7 @@ CALLED_FLOOR = {
     "lexend": 2,
     "literata": 4,
     "opendyslexic": 2,
+    "patrickhand": 2,
     #: 26 since the Timeline strip's labels (timeline-ticks.js: scaleTime, timeFormat,
     #: timeDay, timeMonday, timeMonth, timeYear) and the Treemap layout (`treemap`,
     #: `treemapSquarify`; GRAPH_PLAN VC11). 22 since the SVG graph renderer was
@@ -107,6 +108,7 @@ FULLY_USED = {
     "lexend": "only the files Font and Note text draw were vendored",
     "literata": "only the files Font and Note text draw were vendored",
     "opendyslexic": "only the files Font and Note text draw were vendored",
+    "patrickhand": "only the two latin files the hand face draws were vendored",
     "emoji": "a table built for the picker: only the columns it reads were kept (scripts/build_emoji_data.py)",
 }
 

@@ -883,7 +883,11 @@
     }
     const area = docAssistAnswerArea();
     //: The panel's notice above already says which need one.
-    if (body.kind === "needs_model") return docAssistSay($("doc-assist-model-line").classList.contains("hidden") ? body.text : "That question needs a model.");
+    if (body.kind === "needs_model") {
+      docAssistSay($("doc-assist-model-line").classList.contains("hidden") ? body.text : "That question needs a model.");
+      if (body.app) docAssistOfferApp(area, body.app);
+      return;
+    }
     if (body.text) {
       const prose = document.createElement("div");
       prose.className = "md doc-assist-prose";
@@ -893,12 +897,31 @@
     //: A held directive's one-tap choice, the strip Chat draws (`api/chat_held.py`); a tap asks it as the next question.
     if (body.asks?.length) ensureModule("chatTurn").then(() => area.appendChild(AnswerKit.followupStrip(body.asks, (pick) => { $("doc-assist-question").value = pick; docAssistAsk("ask"); })));
     if (body.kind === "change" && body.code) docAssistPropose(area, action, target, body.code);
+    if (body.app) docAssistOfferApp(area, body.app);
     if (body.answered_by) {
       const by = document.createElement("p");
       by.className = "muted text-xs";
       by.textContent = `From ${body.answered_by}`;
       area.appendChild(by);
     }
+  }
+
+  //: **A way on to the app's help** (L-documents-7910). A how-to the file does not speak of may be about the app:
+  //: the answer stays the code's, and one press shows the app's own words with the button to the place.
+  function docAssistOfferApp(area, app) {
+    const ask = document.createElement("button");
+    ask.type = "button";
+    ask.className = "ghost small doc-assist-app";
+    setLabel(ask, "ph:question How to do that in the app");
+    ask.addEventListener("click", async () => {
+      await ensureModule("askCompose");
+      const prose = document.createElement("div");
+      prose.className = "md doc-assist-prose";
+      renderMarkdown(prose, app.text);
+      ask.replaceWith(prose);
+      digestOffer(prose, app.offer);
+    });
+    area.appendChild(ask);
   }
 
   //: Tests are added at the end of the file; every other change replaces

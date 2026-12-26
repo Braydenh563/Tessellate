@@ -691,7 +691,7 @@ MID_TOPICS.extend(
                 "transparent", "process lines", "chips under the answer", "answer foot",
             ),
             "body": (
-                "Under an answer in Ask, Chat and the popup agent is one row of two text buttons with carets.\n"
+                "Under an answer in Ask, Chat and the popup agent is one row of two text buttons with arrows.\n"
                 "## The two buttons\n- One is the sources (Sources or Cites); the other is Evidence, counting sentences your notes back.\n"
                 "- Evidence shows each sentence beside its passage, with patterns to check and elsewhere in your notebook.\n"
                 "- The filled chips after Next: are questions to ask.\n"
@@ -1175,7 +1175,7 @@ MID_TOPICS.extend(
             "body": (
                 "Assistant (beside Run, on a code document) and Snippets (in the ⋯ menu) open the code panel beside the editor, a sheet on a phone.\n"
                 "## Assistant\n- The Assistant tab works on the selected lines, or the whole file: Explain, Fix (the problem at the cursor), Write tests, Refactor.\n"
-                "- Or type a question below them. Sent empty, it flags the field.\n"
+                "- Or type a question below them. Sent empty, it flags the field. A how-to about the app also offers How to do that in the app.\n"
                 "- A change comes back as a diff: Apply puts it in the editor, where one Ctrl+Z takes it out, and Reject leaves the file alone.\n"
                 "- With no model, Fix applies the quick fix. Find uses and Rename act on the name at the cursor and never need one.\n"
                 "- A question those tools answer runs the tool: format, run tests, where a name is used, symbols.\n"

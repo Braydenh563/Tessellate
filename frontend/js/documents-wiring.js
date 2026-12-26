@@ -41,7 +41,7 @@
     serif: 'Georgia, "Iowan Old Style", "Times New Roman", serif',
     mono: 'ui-monospace, "Cascadia Code", "SF Mono", Consolas, "Liberation Mono", "DejaVu Sans Mono", monospace',
     wide: 'Verdana, "DejaVu Sans", Geneva, sans-serif',
-    hand: '"Segoe Print", "Bradley Hand", "Chalkboard SE", "Comic Sans MS", cursive',
+    hand: '"Patrick Hand", "Segoe Print", "Bradley Hand", "Chalkboard SE", "Comic Sans MS", cursive',
   });
 
   function mdRunParse(spec) {

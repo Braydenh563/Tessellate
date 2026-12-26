@@ -4295,6 +4295,7 @@ html.modal-open body {
 .dash-widget[data-widget="capture"] .dash-body,
 .dash-widget[data-widget="stats"] .dash-body,
 .dash-widget[data-widget="tag-cloud"] .dash-body,
+.dash-widget[data-widget="recent-notes"] .dash-body,
 .dash-widget[data-widget="night"] .dash-body {
   max-height: none;
   overflow: visible;

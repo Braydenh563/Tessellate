@@ -19,4 +19,5 @@ def test_both_dialogs_mount_in_the_open_modal():
     #: Reset keeps (2026-12-24), and what a copied chat includes (L-chat-3658).
     mounts = {name: frontend_text(name).count("open(confirmDialog.host())") for name in ASKERS}
     assert mounts == ASKERS
+    assert APP.count("open(confirmDialog.host())") == sum(ASKERS.values()), "a dialog in a file not listed here"
     assert " open();" not in APP[APP.index("function confirmDialog(") : APP.index("function dialogLife(")]
