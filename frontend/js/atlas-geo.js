@@ -577,13 +577,49 @@ function atlasArmPath(rig, bend, wrist) {
 
 //: Where the hand went: the transform that carries what the rest hand
 //: holds (a bell, a cast's stars) to the bent arm's hand, as an SVG attribute.
-function atlasArmHand(rig, bend, wrist) {
-  const [, s1] = rig.segs;
-  const W0 = [s1[6], s1[7]];
+//: `from` is the geometry the held thing was drawn at, when the arm is now drawn to a mood's pose.
+function atlasArmHand(rig, bend, wrist, from = rig) {
+  const W0 = [from.segs[1][6], from.segs[1][7]];
   const [, b] = atlasArmSegs(rig.segs, bend, wrist);
   const f = atlasFix;
   return `translate(${f(b[6] - W0[0])} ${f(b[7] - W0[1])}) rotate(${f(bend + wrist)} ${W0[0]} ${W0[1]})`;
 }
+
+//: **A mood's arms** (L-general-8500, "tell the moods apart"). Turning two hanging arms about their shoulders
+//: gave every quiet mood the same stance, so a mood that has a gesture of its own draws the arm to it instead:
+//: [elbow, wrist] for the right arm (`atlasPoseGeo.shapes`), the left being its mirror about the body's middle (x = 31). The shoulder is
+//: each look's own, so the root never leaves the torso; no node is added, only the stem's outline changes.
+//: Mood: [right, left]. A mood not named keeps its turned arms (the chin hand, the wave, the raised hands).
+const ATLAS_MOOD_ARMS = {
+  love: ["heart", "heart"], shy: ["together", "together"], worried: ["close", "close"], proud: ["hips", "hips"],
+  determined: ["fist", "hips"], laughing: ["middle", "open"], miffed: ["huff", "huff"], smirk: [null, "hips"],
+};
+
+//: The arm's two segments bent to a mood's [elbow, wrist], from the same shoulder; null when this side keeps its rest shape.
+function atlasPoseGeo(rig, mood, side) {
+  const name = ATLAS_MOOD_ARMS[mood]?.[side === "r" ? 0 : 1];
+  if (!rig || !name) return null;
+  const at = (p) => (side === "r" ? p : [62 - p[0], p[1]]);
+  const [E, W] = atlasPoseGeo.shapes[name].map(at);
+  const S = [rig.segs[0][0], rig.segs[0][1]];
+  const mix = (a, b, k) => [a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k];
+  const lean = [(W[0] - S[0]) / 6, (W[1] - S[1]) / 6];
+  const upper = [...S, ...mix(S, E, 1 / 3), E[0] - lean[0], E[1] - lean[1], ...E];
+  const fore = [...E, E[0] + lean[0], E[1] + lean[1], ...mix(W, E, 1 / 3), ...W];
+  return { segs: [upper, fore], width: rig.width, hand: rig.hand };
+}
+
+atlasPoseGeo.shapes = {
+  heart: [[41.5, 48], [33, 46.5]],
+  together: [[40, 49.5], [32.3, 54]],
+  close: [[40.5, 49], [33, 43.5]],
+  hips: [[45, 46.5], [38.5, 54]],
+  fist: [[45, 46], [42.5, 37.5]],
+  middle: [[41.5, 50], [32.5, 53]],
+  huff: [[40, 49.5], [42.5, 57.5]],
+  open: [[45.5, 45.5], [48.5, 38.5]],
+  type: [[40.5, 49], [35, 53]],
+};
 
 //: A soft lobe for a hem's end (her dress's, his cloak's): a little
 //: longer than it is wide, fuller on the side it curls from, leaving each

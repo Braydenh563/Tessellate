@@ -1131,12 +1131,43 @@ function atlasApply(svg, mood) {
   //: on the `.atl-mood` group inside each layer's svg.
   const box = svg.classList.contains("atl-layer") ? svg.closest(".atl-figure-box") : null;
   if (box && box.classList.contains("atl-figure-box") && box.dataset.atlasMood !== next) box.dataset.atlasMood = next;
+  atlasPoseArms(box || svg, next);
   const name = typeof aiNameNow === "function" ? aiNameNow() : "Atlas";
   const words = ATLAS_MOODS[next].words;
   const title = svg.querySelector(":scope > title");
   const said = words ? `${name}, ${words}` : `${name}, the keeper of this notebook`;
   if (title && title.textContent !== said) title.textContent = said;
 }
+//: **A mood's arms** (`atlasPoseGeo`). A rigged figure is told its arms' shape and woken once, so the rig draws it
+//: with whatever the arm is doing; a still drawing has its outline written here. Both skip a same-shape write.
+function atlasPoseArms(root, mood) {
+  const spec = ATLAS_LOOKS[root.dataset.atlasLook];
+  if (!spec?.armRig) return;
+  const rig = root.atlasRig;
+  if (rig) {
+    let changed = false;
+    for (const arm of rig.arms) {
+      const pose = atlasPoseGeo(arm.geo, mood, arm.side);
+      if (String(pose?.segs) === String(arm.pose?.segs)) continue;
+      arm.pose = pose;
+      changed = true;
+    }
+    if (changed) atlasRigWake(root); // a rig means atlas-motion.js has loaded
+    return;
+  }
+  for (const side of ["l", "r"]) {
+    const rest = spec.armRig[side];
+    const pose = atlasPoseGeo(rest, mood, side);
+    for (const g of root.querySelectorAll(`.nmb-arm-${side}:not(.atl-arm-probe, .atl-rigged)`)) {
+      if (!pose && !g.dataset.posed) continue;
+      g.toggleAttribute("data-posed", !!pose);
+      const d = atlasArmPath(pose || rest, 0, 0);
+      for (const path of g.querySelectorAll(":scope > path")) path.setAttribute("d", d);
+      g.querySelector(":scope > .atl-hand")?.setAttribute("transform", atlasArmHand(pose || rest, 0, 0, rest));
+    }
+  }
+}
+
 //: A change of style redraws every Atlas on the page: the marks in place,
 //: the companion through its own sync, the dashboard's mark and the
 //: welcome's card if it is open.

@@ -322,6 +322,9 @@
         paths: [...body.querySelectorAll(`.nmb-arm-${side}.atl-rigged > path`)],
         hand: body.querySelector(`.nmb-arm-${side}.atl-rigged > .atl-hand`),
         geo: spec.armRig[side],
+        //: A mood's own arm shape (`atlasPoseArms`), or null; `on` is the one drawn.
+        pose: atlasPoseGeo(spec.armRig[side], box.dataset.atlasMood, side),
+        on: spec.armRig[side],
         j: { sh: joint(), el: joint(), wr: joint(), sy: { x: 1, v: 0, w: 14, t: null } },
         hist: [],
         drawn: [0, 0],
@@ -558,6 +561,23 @@
     //: pointerout on the dashboard's dock), and its reads paid for that task's restyle.
     setTimeout(() => atlasRigWake.afterPaint(() => atlasRigWake.look(rig), 1), ms);
   };
+  //: The arm's outline and what its hand holds, written only when the bend, the wrist or the mood's shape moved.
+  atlasRigFrame.outline = (arm, geo, bend, wrist, moving, live) => {
+    const [was, turned] = arm.drawn;
+    if (geo === arm.on && !(Math.abs(bend - was) > 0.1 || Math.abs(wrist - turned) > 0.1 || (!moving && (bend !== was || wrist !== turned)))) return;
+    const d = atlasArmPath(geo, bend, wrist);
+    for (const p of arm.paths) {
+      //: A change of shape is eased on the outline itself (browsers without an animatable `d` just show the new one).
+      if (geo !== arm.on && live) p.animate?.([{ d: `path("${p.getAttribute("d")}")` }, { d: `path("${d}")` }], { duration: 320, easing: "ease-out" });
+      p.setAttribute("d", d);
+    }
+    arm.on = geo;
+    const handT = atlasArmHand(geo, bend, wrist, arm.geo);
+    arm.hand?.setAttribute("transform", handT);
+    for (const h of arm.cloneHands || []) h.setAttribute("transform", handT);
+    arm.drawn = [bend, wrist];
+  };
+
   //: The walk's arm swing, [shoulder, elbow] offsets in degrees (L82): 1.3 strides a second, 9 masculine, 6 feminine, arms half a stride apart.
   atlasRigFrame.walkSwing = function (side, look, now) {
     const ph = (now / 1000) * 2 * Math.PI * 1.3 + (side === "r" ? 0 : Math.PI);
@@ -757,14 +777,9 @@
       }
       const bend = j.el.x * arm.sgn;
       const wrist = j.wr.x * arm.sgn;
-      if (Math.abs(bend - arm.drawn[0]) > 0.1 || Math.abs(wrist - arm.drawn[1]) > 0.1 || (!moving && (bend !== arm.drawn[0] || wrist !== arm.drawn[1]))) {
-        const d = atlasArmPath(arm.geo, bend, wrist);
-        for (const p of arm.paths) p.setAttribute("d", d);
-        const handT = atlasArmHand(arm.geo, bend, wrist);
-        arm.hand?.setAttribute("transform", handT);
-        for (const h of arm.cloneHands || []) h.setAttribute("transform", handT);
-        arm.drawn = [bend, wrist];
-      }
+      //: The mood's arm shape holds only while nothing else has the arm: an act, a turned pose or a toss draws the rest shape.
+      const geo = arm.pose && !toss && !arm.running.size && Math.abs(shT) < 8 ? arm.pose : arm.geo;
+      atlasRigFrame.outline(arm, geo, bend, wrist, moving, live);
       if (atlasState.rigTrace) atlasState.rigTrace.push([now, rig.look, arm.side, +j.sh.x.toFixed(2), +j.el.x.toFixed(2), +j.wr.x.toFixed(2)]);
     }
     rig.fast = fast;

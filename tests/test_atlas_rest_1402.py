@@ -165,6 +165,11 @@ def test_calm_arms_rest_a_little_out_in_every_variant():
 HANDS_MEET = {"love", "shy", "laughing"}
 
 
+def _posed_moods() -> set[str]:
+    table = (ROOT / "frontend/js/atlas-geo.js").read_text().split("const ATLAS_MOOD_ARMS = {", 1)[1].split("};", 1)[0]
+    return set(re.findall(r"(\w+): \[", table))
+
+
 def test_no_quiet_mood_folds_or_hangs_both_arms():
     both = CSS + LAZY
     found = re.findall(r'\.nm-atlas\[data-atlas-look="(\w+)"\]\[data-atlas-mood="(\w+)"\]\s*\{([^}]*)\}', both)
@@ -176,7 +181,8 @@ def test_no_quiet_mood_folds_or_hangs_both_arms():
             r, left = _raise("r", _num(body, f"ar{v}", 99)), _raise("l", _num(body, f"al{v}", 99))
             if 99 in (abs(r), abs(left)):
                 continue
-            assert not (abs(r) < 6 and abs(left) < 6), (look, mood, v, "slack")
+            #: A mood with an arm shape of its own (`ATLAS_MOOD_ARMS`, L-general-8500) turns nothing: the shape is its stance.
+            assert mood in _posed_moods() or not (abs(r) < 6 and abs(left) < 6), (look, mood, v, "slack")
             assert mood in HANDS_MEET or not (r <= -50 and left <= -50), (look, mood, v, "folded")
 
 
