@@ -23,7 +23,7 @@ from typing import NamedTuple
 
 from sqlalchemy.orm import Session
 
-from tessellate.ai import line_reading, meaning, question_noise, spelling, typo_context, variants
+from tessellate.ai import composer_maths, composer_request, line_reading, meaning, question_noise, spelling, typo_context, variants
 from tessellate.search import own_vocabulary, query, search_manager
 
 #: Words in quotes, a link's or in code are given letter by letter.
@@ -110,9 +110,18 @@ def _each_under(var: ContextVar, value, lines: Iterator) -> Iterator:  # noqa: A
         yield line
 
 
+def _handed_over(text: str) -> bool:
+    """Text given to be mended or rewritten is given letter by letter, slips and all; and a sum that reads as typed
+    ("solv 4x - 9 = 2x + 5") has nothing to put right."""
+    request = composer_request.read(text)
+    if request.given:
+        return request.act == "rewrite"
+    return bool(re.search(r"\d", text)) and composer_maths.answer(request) is not None
+
+
 def read(text: str, session: Session, before: str = "") -> Reading:
     """`text` with its slips put right; `before` is the turn it follows."""
-    if not _plain(text):
+    if not _plain(text) or _handed_over(text):
         return Reading(text, text, ())
     fixed: list[tuple[str, str]] = []
     with minding(session, text, before):

@@ -7,6 +7,7 @@ below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
 
+- Chat with no model: the groundwork for general answers. A dictionary, about 14,000 short encyclopedia entries and country facts ship offline (4.6 MB), and equations, fractions, averages, shapes, interest, calculus and 22 maths lessons are worked out by code with their steps.
 - Sums and dates: "what day was 25 december" answers the one that has been, not next year's, and "days between 1 jan and 1 mar" reads its two days together (59 days; it said 306, from next January back to last March).
 - Models: "Composer, no model" is a choice of its own for Chat and Ask, in the composer's Model menu, the model sheet and Settings, and it stays until you choose again. With no model server answering, the models it last had are still listed, with Connect a model and Try again.
 - Chat: Stop keeps the words already written and nothing more is added; it used to put an answer from the notes in their place, and a message of two questions went on to the second.

@@ -13,6 +13,16 @@ under `src/tessellate/vendor/` or `frontend/vendor/` is missing from this page.
 | VADER sentiment | `vaderSentiment.py` | 3.3.2 | MIT (`vaderSentiment.LICENSE.txt`) | https://github.com/cjhutto/vaderSentiment | `ai/sentiment.py`, the clearly glad or upset fallback behind the mood, persona tone and remark tables; its two lexicons sit in `ai/data/vader/` |
 | FlashText | `flashtext.py` | 2.7 | MIT (`flashtext.LICENSE.txt`) | https://github.com/vi3k6i5/flashtext | `ai/taxonomy.py`, matching the taxonomy pack's phrases in a note |
 
+## Reference data (`src/tessellate/data/`)
+
+What the composer answers general questions from with no model running, built by `scripts/build_reference.py` and read by `ai/reference.py`. An answer that uses one names it.
+
+| Data | Files | Version | Licence | Source | Changed |
+| --- | --- | --- | --- | --- | --- |
+| WordNet | `dictionary.shelf` | 3.0 | WordNet licence (kept inside the file) | https://wordnet.princeton.edu | the commoner words only, up to a few senses each |
+| Simple English Wikipedia | `reference.shelf` | November 2023 | CC BY-SA 4.0 | https://simple.wikipedia.org | openings only, of about 14,000 articles; the text stays under CC BY-SA 4.0 |
+| Wikidata | `countries.json` | December 2026 | CC0 1.0 | https://www.wikidata.org | capital, currency, language, continent and population of each country |
+
 ## Python packages (`requirements.txt`)
 
 Installed with pip, not vendored; each licence is in the package's own metadata. All MIT, AGPL-compatible, each added with its first use (L-chat-64).

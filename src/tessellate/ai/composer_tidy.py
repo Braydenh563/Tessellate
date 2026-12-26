@@ -26,7 +26,7 @@ from tessellate.core.calendar_words import WEEKDAY_ALT_LOWER
 #: "not" ("not very good" is not "not good"). "Definitely" and "totally" say how
 #: sure or how much, so they stay.
 _FILLERS = re.compile(
-    r"(?<!\bnot )(?<!n['’]t )\b(?:basically|actually|literally|really|very|just|kind of|sort of|you know|i mean|"
+    r"(?<!\bnot )(?<!n['’]t )\b(?:basically|actually|literally|really|very|just|kind of|sort of|(?<!let )(?<!if )(?<!do )(?<!did )(?<!as )you know(?! (?:what|who|how|when|where|why|if|whether|that|about|the|a|my|your|any)\b)|i mean|"
     r"at the end of the day|needless to say|it goes without saying that|to be honest|honestly|obviously|"
     r"quite|pretty much|simply)\b,?\s*",
     re.I,
@@ -129,7 +129,7 @@ _CONTRACTION_RE = re.compile(r"(?<![\w'])(" + "|".join(re.escape(c) for c in _CO
 _SLANG = {
     "gonna": "going to", "wanna": "want to", "gotta": "have to", "kinda": "somewhat", "sorta": "somewhat",
     "yeah": "yes", "yep": "yes", "nope": "no", "ok": "acceptable", "okay": "acceptable", "kids": "children",
-    "guys": "everyone", "stuff": "things", "thanks": "thank you", "asap": "as soon as possible",
+    "guys": "everyone", "stuff": "things", "thanks": "thank you", "thx": "thank you", "u": "you", "ur": "your", "coz": "because", "cuz": "because", "hey": "hello", "plz": "please", "pls": "please", "asap": "as soon as possible",
     "a lot of": "many", "lots of": "many", "pretty good": "good", "get rid of": "remove", "find out": "learn",
     "look into": "investigate", "come up with": "devise", "figure out": "determine", "sort out": "resolve",
     "tell": "inform", "ask for": "request", "need to": "must", "so": "therefore",

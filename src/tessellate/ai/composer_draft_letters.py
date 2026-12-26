@@ -1,0 +1,763 @@
+"""Emails, letters and messages written from what was said (L-chat-3671), and the word helpers the other draft files share.
+
+A fact that was not given is a short [square-bracket] blank and never made up, because the result gets pasted and sent.
+"""
+
+from __future__ import annotations
+
+import re
+import zlib
+from dataclasses import dataclass
+
+#: The most of the person's own words that is ever echoed back in one part.
+CAP = 200
+
+_DAYS = r"(?:mon|tues|wednes|thurs|fri|satur|sun)day"
+_MONTHS = r"(?:january|february|march|april|may|june|july|august|september|october|november|december)"
+_DATE = rf"(?:\d{{1,2}}(?:st|nd|rd|th)? (?:of )?{_MONTHS}|{_MONTHS} \d{{1,2}}(?:st|nd|rd|th)?)"
+_ONE_WHEN = rf"(?:(?:next |this |on |last )?{_DAYS}|tomorrow|today|tonight|yesterday|(?:next|this|last) (?:week|month|weekend)|{_DATE})"
+_WHEN = re.compile(rf"\b{_ONE_WHEN}(?: (?:to|until|and|-) {_ONE_WHEN})?\b", re.I)
+_TIME = re.compile(r"\b(?:at |from )?(\d{1,2}(?::\d\d)? ?(?:am|pm)|\d{1,2}:\d\d|noon|midday)\b", re.I)
+_PLACE = re.compile(r"\bat (my (?:place|house|flat)|the [a-z]{2,20}(?: [a-z]{2,20})?|(?-i:[A-Z])[\w']{1,20}(?: (?-i:[A-Z])[\w']{1,20})?)")
+_MONEY = re.compile(r"(?:[$£€]\s?\d[\d,]{0,12}(?:\.\d\d)?|\b\d[\d,]{0,12}(?:\.\d\d)? (?:dollars|pounds|euros|bucks)\b)", re.I)
+_PROPER = re.compile(
+    rf"\b(?:{_DAYS}s?|spanish|french|german|italian|japanese|chinese|english|january|february|"
+    rf"march(?=\s\d)|april|june|july|august|september|october|november|december|christmas|easter)\b",
+    re.I,
+)
+
+
+def clip(text: str) -> str:
+    """One echoed part: single spaced, without the characters that would break Markdown, and never long."""
+    flat = " ".join(str(text or "").split()).strip(" ,.;:!?-\"'")
+    flat = re.sub(r"[{}<>`*#|\[\]]", "", flat).replace("—", ",").replace("–", "-").replace("!", "")
+    return flat if len(flat) <= CAP else flat[:CAP].rsplit(" ", 1)[0]
+
+
+def proper(text: str) -> str:
+    """Days, months and "I" capitalised, the rest as it was typed."""
+    out = _PROPER.sub(lambda m: m[0].capitalize(), text)
+    out = re.sub(r"\bi(?=\b|')", "I", out)
+    out = re.sub(r"(\d{1,2}(?:st|nd|rd|th)? (?:of )?)(march|may)\b", lambda m: m[1] + m[2].capitalize(), out, flags=re.I)
+    return re.sub(
+        r"\b(im|ive|cant|wont|dont|isnt|doesnt|didnt)\b",
+        lambda m: {
+            "im": "I'm",
+            "ive": "I've",
+            "cant": "can't",
+            "wont": "won't",
+            "dont": "don't",
+            "isnt": "isn't",
+            "doesnt": "doesn't",
+            "didnt": "didn't",
+        }[m[0].lower()],
+        out,
+        flags=re.I,
+    )
+
+
+def upper_first(text: str) -> str:
+    return text[:1].upper() + text[1:]
+
+
+def sentence(text: str) -> str:
+    """The words as one sentence."""
+    out = upper_first(proper(clip(text)))
+    return out + "." if out and out[-1] not in ".?" else out
+
+
+def article(word: str) -> str:
+    """ "a" or "an" by the sound that follows, as far as spelling tells it."""
+    low = word.lower()
+    if low.startswith(("hour", "honest", "honour", "heir")):
+        return "an"
+    if low.startswith(("uni", "use", "user", "euro", "one", "ewe")):
+        return "a"
+    return "an" if low[:1] in "aeiou" else "a"
+
+
+@dataclass(frozen=True)
+class Ask:
+    """The writing request, its parts read once. `text` keeps the case typed."""
+
+    text: str
+    low: str
+    seed: str = ""
+
+    def has(self, pattern: str) -> bool:
+        return re.search(pattern, self.low) is not None
+
+    def find(self, pattern: str) -> str:
+        """The first group of `pattern`, cut from the typed text so names keep their capitals."""
+        found = re.search(pattern, self.text, re.I)
+        return clip(found[1]) if found and found[1] else ""
+
+    def when(self) -> str:
+        found = _WHEN.search(self.text)
+        return proper(clip(found[0])) if found else ""
+
+    def time(self) -> str:
+        found = _TIME.search(self.text)
+        return found[1].replace(" ", "") if found else ""
+
+    def place(self) -> str:
+        found = _PLACE.search(self.text)
+        return clip(found[1]) if found else ""
+
+    def money(self) -> str:
+        found = _MONEY.search(self.text)
+        return clip(found[0]) if found else ""
+
+
+# -- who it is to -------------------------------------------------------------
+
+_RELATIONS = {
+    "hiring manager": "Dear hiring manager",
+    "recruiter": "Dear [name]",
+    "boss": "Hi [boss's name]",
+    "manager": "Hi [manager's name]",
+    "landlord": "Dear [landlord's name]",
+    "landlady": "Dear [landlady's name]",
+    "teacher": "Dear [teacher's name]",
+    "professor": "Dear Professor [name]",
+    "lecturer": "Dear [lecturer's name]",
+    "tutor": "Hi [tutor's name]",
+    "principal": "Dear [principal's name]",
+    "mum": "Hi Mum",
+    "mom": "Hi Mom",
+    "dad": "Hi Dad",
+    "grandma": "Dear Grandma",
+    "grandpa": "Dear Grandpa",
+    "nan": "Dear Nan",
+    "best friend": "Hey [name]",
+    "friend": "Hi [name]",
+    "mate": "Hey [name]",
+    "colleague": "Hi [name]",
+    "coworker": "Hi [name]",
+    "neighbour": "Hi [neighbour's name]",
+    "neighbor": "Hi [neighbor's name]",
+    "team": "Hi all",
+    "everyone": "Hi all",
+    "staff": "Hi all",
+    "client": "Dear [client's name]",
+    "customer": "Dear [customer's name]",
+    "company": "Hello",
+    "council": "Dear Sir or Madam",
+    "bank": "Dear Sir or Madam",
+    "doctor": "Dear Dr [name]",
+    "partner": "Hi love",
+    "wife": "Hi love",
+    "husband": "Hi love",
+    "girlfriend": "Hi love",
+    "boyfriend": "Hi love",
+    "brother": "Hey [name]",
+    "sister": "Hey [name]",
+    "flatmate": "Hey [name]",
+    "roommate": "Hey [name]",
+    "parents": "Hi Mum and Dad",
+}
+_NOT_NAMES = frozenset(
+    "a an the my our his her their your some this that it me us them him you "
+    "work school leave friday monday tuesday wednesday thursday saturday sunday "
+    "tomorrow today next last asking saying about for to say tell thank invite being missing late not being sick off refund help new "
+    "email letter message text note card short long formal casual friendly polite firm quick nice funny birthday party dinner lunch wedding "
+    "i i'm im i'll i've declining mr mrs ms miss mx dr santa's job role position company time "
+    "money rent work sorry attending coming getting having passing winning taking making sending".split()
+)
+
+
+def relation(ask: Ask) -> str:
+    """The relation word the letter goes to: the one named first after "to", "for" or the asking verb."""
+    words = "|".join(sorted(_RELATIONS, key=len, reverse=True))
+    found = re.search(
+        rf"\b(?:to|for|email|text|message|ask|asking|tell|thank|thanking|invite|inviting|congratulate) (?:(?:my|the|our|a|an) )?({words})s?\b",
+        ask.low,
+    )
+    return found[1] if found else next(iter(re.findall(rf"\b(?:my|our) ({words})\b", ask.low)), "")
+
+
+def name_of(ask: Ask) -> str:
+    """A person's name: after "to", "for" or the asking verb, or after the relation ("my friend Sam")."""
+    for pattern in (
+        r"\b(?:to|for|email|text|message|tell|thank|thanking|invite|congratulate|dear) (?=(?!my |the |our )([A-Za-z][a-z'-]{1,20})\b)",
+        r"\bmy (?:[a-z]+ )?(?:friend|colleague|boss|teacher|landlord|neighbour|mate|brother|sister) ([A-Z][a-z'-]{1,20})\b",
+    ):
+        for found in re.finditer(pattern, ask.text):
+            word = found[1]
+            plain = word.lower() in _NOT_NAMES or word.lower() in _RELATIONS or (word.islower() and word.endswith("ing"))
+            if not plain and (word[0].isupper() or not _is_word(word)):
+                return word.capitalize()
+    return ""
+
+
+def _is_word(word: str) -> bool:
+    from tessellate.ai import reference
+
+    return reference.is_word(word)
+
+
+# -- the shape of a letter ----------------------------------------------------
+
+
+@dataclass
+class Letter:
+    subject: str
+    body: list[str]
+    close: str = "Thanks"
+    greeting: str = ""
+    offer: str = "Say if you want it shorter or more formal."
+
+
+_SPOKEN = r"\b(?:text|message|sms|whatsapp|card|dm)\b"
+
+
+def greeting(ask: Ask) -> str:
+    who, name = relation(ask), name_of(ask)
+    titled = ask.find(r"\b((?:Mr|Mrs|Ms|Miss|Mx|Dr)\.? [A-Z][a-z'-]{1,20})\b")
+    if titled:
+        return f"Dear {titled}"
+    if name:
+        lead = "Dear" if ask.has(r"\bformal\b|\bletter\b") or who in ("landlord", "professor", "client") else "Hi"
+        return f"{lead} {name}"
+    hello = _RELATIONS.get(who, "Hi [name]")
+    if ask.has(r"\bformal\b"):
+        return hello.replace("Hi ", "Dear ", 1).replace("Hey ", "Dear ", 1)
+    return hello
+
+
+def render(ask: Ask, letter: Letter) -> str:
+    """The letter as Markdown. A text message has no subject line and no formal close."""
+    spoken = ask.has(_SPOKEN) and not ask.has(r"\bemail\b|\bletter\b")
+    close = "Yours sincerely" if ask.has(r"\bformal\b") else letter.close
+    if ask.has(r"\bcasual\b|\binformal\b") and close in ("Kind regards", "Yours sincerely", "Thank you"):
+        close = "Cheers"
+    body = letter.body[:2] if ask.has(r"\b(?:short|brief|quick)\b") else letter.body
+    parts = [] if spoken or not letter.subject else [f"**Subject:** {upper_first(letter.subject)}"]
+    parts.append(f"{letter.greeting or greeting(ask)},")
+    parts += body
+    if close and not (spoken and close == "Thanks"):
+        parts.append(f"{close},\\\n[your name]")
+    if letter.offer and not spoken:
+        parts.append(f"*{letter.offer}*")
+    return "\n\n".join(parts)
+
+
+# -- reasons and topics -------------------------------------------------------
+
+
+def reason(ask: Ask) -> str:
+    """The reason given ("because my car broke down"), as a clause in the writer's own voice."""
+    found = ask.find(r"\b(?:because|since|as|cos|coz|cause) ((?:i|my|the|we|our|there|it|a|an|of)\b.{2,200})")
+    return proper(found.removeprefix("of ")) if found else ""
+
+
+def to_you(text: str) -> str:
+    """Words about the reader turned to speak to them: "if he can fix his fence" is "if you can fix your fence"."""
+    for before, after in (("is", "are"), ("has", "have"), ("was", "were"), ("does", "do")):
+        text = re.sub(rf"\b(?:he|she|they) {before}(n't)?\b", lambda m, a=after: f"you {a}{m[1] or ''}", text)
+    text = re.sub(r"\b(?:he|she) (\w{2,}[^s\W])s\b", r"you \1", text)
+    text = re.sub(r"\b(?:his|her|their)\b", "your", text)
+    return re.sub(r"\b(?:he|she|they|him|them)\b", "you", text)
+
+
+#: "asking them", "to ask", "ask my manager": the words that come before what is being asked.
+_ASK = r"(?:asking|to ask|^ask)(?: (?:my|the|our) [\w']+)?(?: (?:him|her|them))?"
+
+_TOPIC = (
+    (rf"\b{_ASK} (?:if|whether) (.+)", "I wanted to ask whether {}."),
+    (rf"\b{_ASK} for (.+)", "I'm writing to ask for {}."),
+    (rf"\b{_ASK} to (.+)", "Could you please {}?"),
+    (r"\b(?:asking|to ask) (?:him |her |them )?about (.+)", "I wanted to ask about {}."),
+    (
+        r"\b(?:saying|to say|telling (?:him|her|them)|to tell (?:him|her|them)|to let (?:him|her|them) know)(?: that)? (.+)",
+        "I wanted to let you know that {}.",
+    ),
+    (r"\bto (introduce|announce) (.+?)(?= to (?:our |the )?(?:customers|clients|team|staff)\b|$)", "I'm writing to {} {}."),
+    (r"\b(?:about|regarding|re|concerning) (.+)", "I'm writing about {}."),
+    (r"\b(?:to|for) (?:(?:my|the|our) )?[\w'-]+ that (.+)", "I wanted to let you know that {}."),
+    (
+        r"^(?:text|message|tell|e-?mail) (?:(?:my|the|our) )?[\w'-]+ (?:that "
+        r")?((?:i|i'm|im|i'll|we|we're|can't|cant|can|could|are|do|don't|running)\b.+)",
+        "{}.",
+    ),
+)
+
+
+def topic(ask: Ask) -> tuple[str, str]:
+    """(the sentence that states the purpose, the bare words of it)."""
+    for pattern, frame in _TOPIC:
+        found = re.search(pattern, ask.text, re.I)
+        if found:
+            parts = [clip(g) for g in found.groups()]
+            words = parts[-1]
+            words = re.sub(r"^(?:that )", "", to_you(words))
+            said = upper_first(frame.format(*parts[:-1], proper(words)))
+            return (said[:-1] + "?" if re.match(r"(?:Can|Could|Are|Do) ", said) else said), words
+    return "", ""
+
+
+# -- the kinds ----------------------------------------------------------------
+
+
+def _days_off(ask: Ask) -> Letter:
+    when = ask.when() or "[dates]"
+    on = when if re.match(r"(?i)next |this |tomorrow|today", when) or " to " in when else f"on {when}"
+    why = reason(ask)
+    first = f"I'd like to take {when} off" if on == f"on {when}" else f"I'd like to take leave {on}"
+    body = [
+        f"{first}{f' because {why}' if why else ''}. Would that be all right?",
+        "I'll make sure my work is up to date before then and hand over anything that can't wait.",
+    ]
+    return Letter(f"Leave request: {when}", body)
+
+
+def _wishes(ask: Ask, subject: str, body: list[str], close: str = "All the best") -> Letter:
+    return Letter(subject, body, close, offer="")
+
+
+def _get_well(ask: Ask) -> Letter:
+    body = [
+        "I heard you've been unwell and I wanted to send my best. Rest up, and don't rush back into things.",
+        "If I can bring anything round or take something off your plate, just say.",
+    ]
+    return _wishes(ask, "Get well soon", body, "Thinking of you")
+
+
+def _farewell(ask: Ask) -> Letter:
+    body = [
+        "I can't let you go without saying thank you. It's been a pleasure working with you, and you've made the place better.",
+        "I hope the next chapter is everything you want it to be. Please stay in touch.",
+    ]
+    return _wishes(ask, "Farewell and good luck", body)
+
+
+def _new_year(ask: Ask) -> Letter:
+    body = ["Happy new year. I hope it brings you good health, good company and a few pleasant surprises."]
+    return _wishes(ask, "Happy new year", body)
+
+
+def _away(ask: Ask) -> Letter:
+    until = ask.when() or "[return date]"
+    body = [
+        f"Thanks for your message. I'm away at the moment and will be back on {until}.",
+        "I'll reply when I return. If it's urgent, please contact [name] at [email].",
+    ]
+    return Letter("Out of office", body, "Kind regards", "Hello")
+
+
+def _cancel(ask: Ask) -> Letter:
+    what = ask.find(r"\bcancel(?:ling)? (?:my |the |our |a |an )?([\w ]{3,40}?)(?= because| as\b| from\b| on\b|$|[,.])") or "[what you're cancelling]"
+    why = reason(ask)
+    body = [
+        f"I'd like to cancel my {what}, starting {ask.when() or 'as soon as possible'}{f', because {why}' if why else ''}.",
+        ("Please confirm that it has been cancelled and that no further payments will be taken. My account details are [account or member number]."),
+    ]
+    return Letter(f"Cancel my {what}", body, "Kind regards")
+
+
+def _appointment(ask: Ask) -> Letter:
+    whom = ask.find(r"\b(doctor|dentist|physio|vet|hairdresser|optometrist)")
+    body = [
+        f"I'd like to book an appointment{f' with the {whom.lower()}' if whom else ''}. It's about [reason].",
+        f"Would {ask.when() or '[day]'} at {ask.time() or '[time]'} suit? If not, please send me the next times you have free.",
+    ]
+    return Letter("Appointment request", body, "Kind regards", "Hello")
+
+
+def _speech(ask: Ask) -> Letter:
+    who = ask.find(r"\bfor (?:my )?([\w' ]{2,30}?)(?= at\b| on\b|$|[,.])") or "[name]"
+    who = f"[{who.lower()}'s name]" if who.lower().split()[-1] in _RELATIONS else upper_first(who)
+    occasion = next((o for o in ("wedding", "birthday", "farewell", "retirement") if ask.has(o)), "celebration")
+    body = [
+        f"Good evening, everyone. For those who don't know me, I'm [your name], and I've had the luck of knowing {who} for [how long].",
+        "The first thing you learn is that [a quality you love]. I saw it best when [a short true story, one minute at most].",
+        f"A {occasion} is a good moment to say what we don't often say: we're very glad you're in our lives.",
+        f"So please raise your glasses. To {who}.",
+    ]
+    return Letter("", body, "", "Friends and family", "Say who it is and share one memory and I'll shape it around that.")
+
+
+def _moving_out(ask: Ask) -> Letter:
+    when = ask.when() or "[date]"
+    body = [
+        f"Please accept this as written notice that I'll be moving out of [address]. My last day will be {when}.",
+        "Could you let me know what you need from me for the final inspection, the keys and the return of my bond?",
+        "Thank you for your help during the tenancy.",
+    ]
+    return Letter("Notice that I'm moving out", body, "Kind regards")
+
+
+def _sick(ask: Ask) -> Letter:
+    when = ask.when() or "today"
+    ill = ask.find(r"\b(flu|cold|migraine|fever|stomach bug|food poisoning|headache|covid)\b")
+    named = {"flu": "the flu", "covid": "covid"}.get(ill.lower()) or (f"{article(ill)} {ill.lower()}" if ill else "")
+    unwell = ask.has(r"\b(?:sick|ill|unwell)\b")
+    why = reason(ask) or (f"I've got {named}" if named else "I'm not well" if unwell else "[reason]")
+    after = (
+        "I'll keep an eye on anything urgent when I can, and I'll let you know how I'm going by tomorrow morning."
+        if named or unwell
+        else "I'll make sure anything urgent is covered, and you can reach me on [phone or email] if needed."
+    )
+    body = [
+        f"I won't be able to work {when} because {why}.",
+        after,
+    ]
+    return Letter(f"Sick day: {when}" if named or unwell else f"Away {when}", body)
+
+
+def _resign(ask: Ask) -> Letter:
+    notice = ask.find(r"\b((?:\d+|one|two|three|four) (?:weeks?|months?)(?:'|s)? notice)") or "[notice period] notice"
+    notice = re.sub(r"(weeks|months)'? notice", r"\1' notice", notice)
+    last = ask.when()
+    body = [
+        f"Please accept this as formal notice of my resignation from my role as [job "
+        f"title]. I'm giving {notice}, so my last day will be {last or '[last day]'}.",
+        "Thank you for the opportunities and support I've had here. I've learnt a lot and I've valued working with the team.",
+        "I'll do what I can to make the handover smooth. Please tell me what you'd like finished or passed on before I go.",
+    ]
+    return Letter("Resignation", body, "Kind regards")
+
+
+def _complaint(ask: Ask) -> Letter:
+    what = (
+        ask.find(r"\b(?:about|regarding|because|over) (.+)")
+        or ask.find(r"\bcomplaint (?:letter |email )?(?:for|to [\w' ]{2,30}? about) (.+)")
+        or "[the problem]"
+    )
+    what = proper(re.sub(r"^(?:the|a) (?=noise|service)", "the ", what))
+    body = [
+        f"I'm writing to complain about {what}.",
+        "This started on [date]. It has not been acceptable, and I would like it put right.",
+        "Please tell me within 14 days what you will do to fix it. I have kept a record and can send details if that helps.",
+    ]
+    return Letter(f"Complaint about {what}"[:90], body, "Yours sincerely", "Dear Sir or Madam" if not (name_of(ask) or relation(ask)) else "")
+
+
+def _apology(ask: Ask) -> Letter:
+    what = ask.find(r"\b(?:sorry|apologi[sz]\w*|apology)\b.*?\b(?:for|about) (?!my (?:boss|friend|manager|teacher|mum|dad)\b)(.+)")
+    what = proper(re.sub(r"^an? ", "the ", what)) if what else "what happened"
+    body = [
+        f"I'm really sorry for {what}. That was my fault, and I understand why it would be frustrating.",
+        "I'm going to make sure it doesn't happen again. If there's anything I can do to put it right, please tell me.",
+    ]
+    return Letter(f"Apology for {what}"[:90], body, "Sincerely")
+
+
+def _thanks(ask: Ask) -> Letter:
+    what = ask.find(r"\b(?:thank\w*(?: you)?|thanks)\b.*?\bfor (?!(?:my )?(?:boss|friend|manager|teacher|mum|mom|dad|grandma|grandpa|nan)\b)(.+)")
+    what = proper(re.sub(r"^(all (?:of )?)?(?:his|her|their) ", r"\1your ", what)) if what else "your help"
+    body = [
+        f"Thank you so much for {what}. It made a real difference, and I didn't want to let it pass without saying so.",
+        "I really appreciate the time and care you put in.",
+    ]
+    return Letter(f"Thank you for {what}"[:90], body, "With thanks")
+
+
+def _invite(ask: Ask) -> Letter:
+    event = ask.find(
+        r"\b(?:to|for) (?:a |an |my |our |the )?((?:[\w']+ ){0,2}(?:party|dinner|lunch|"
+        r"wedding|barbecue|bbq|drinks|meeting|shower|picnic|brunch|housewarming|graduation))\b"
+    )
+    event = event or ask.find(r"\b((?:birthday |engagement )?(?:party|dinner|lunch|wedding|barbecue|bbq|drinks|picnic|brunch|housewarming|graduation|baby shower)) invit")
+    event = event or ask.find(r"\binvit\w+ (?:[\w' ]{0,30}?)\bto (?!my [\w]+ )(.{3,80})") or "[event]"
+    mine = (
+        "our"
+        if ask.has(rf"\bour (?:[\w']+ )?{re.escape(event.split()[-1].lower())}\b")
+        else "my"
+        if ask.has(rf"\bmy (?:[\w']+ )?{re.escape(event.split()[-1].lower())}\b")
+        else ""
+        if event.split()[-1].lower() in ("dinner", "lunch", "drinks", "brunch")
+        else article(event)
+    )
+    where = ask.place() or "[place]"
+    when = upper_first(re.sub(r"^on ", "", ask.when())) or "[date]"
+    body = [
+        " ".join(f"I'd love you to come to {mine} {event}.".split()),
+        f"**When:** {when}, {ask.time() or '[time]'}\\\n**Where:** {where}",
+        "Let me know by [reply date] if you can make it. It would be great to have you there.",
+    ]
+    return Letter(f"You're invited: {event}", body, "Hope to see you", offer="")
+
+
+def _congrats(ask: Ask) -> Letter:
+    what = ask.find(
+        r"\b(?:on|for) (?!my (?:friend|boss|colleague|brother|sister)\b)((?:getting|"
+        r"passing|winning|the|their|his|her|your|a|an|having|being|finishing)\b.{1,120})"
+    )
+    what = re.sub(r"^(?:their|his|her) ", "your ", what) or "your news"
+    body = [
+        f"Congratulations on {proper(what)}. That's wonderful news, and you've earned it.",
+        "I'm really happy for you. I hope you take a moment to enjoy it.",
+    ]
+    return Letter(f"Congratulations on {proper(what)}"[:90], body, "All the best", offer="")
+
+
+def _birthday(ask: Ask) -> Letter:
+    age = ask.find(r"\b(\d{1,3})(?:st|nd|rd|th)\b") or ask.find(r"\bturning (\d{1,3})\b")
+    nth = f"{age}{'th' if age[-2:] in ('11', '12', '13') else {'1': 'st', '2': 'nd', '3': 'rd'}.get(age[-1], 'th')} " if age else ""
+    wishes = (
+        "I hope your day is full of good food, good company and at least one lovely surprise.",
+        "I hope today is easy, happy and spent with people who make you laugh.",
+        "I hope you get spoilt today, because you deserve every bit of it.",
+    )
+    body = [f"Happy {nth}birthday. {wishes[zlib.crc32(f'{ask.seed}|{ask.low}'.encode()) % len(wishes)]} Here's to a brilliant year ahead."]
+    return Letter(
+        f"Happy {nth}birthday",
+        body,
+        "Love" if relation(ask) in ("mum", "mom", "dad", "grandma", "grandpa", "nan", "partner", "wife", "husband") else "All the best",
+        offer="",
+    )
+
+
+def _condolence(ask: Ask) -> Letter:
+    lost = ask.find(r"\bwhose ([a-z]{3,20}) (?:has )?(?:died|passed)") or ask.find(
+        (
+            r"\b(?:loss of|death of|passing of|who lost|"
+            r"lost) (?:their |his |her )?([\w' ]{2,40})"
+        )
+    )
+    lost = f"your {lost}" if lost else "your loss"
+    pet = ask.has(r"\b(?:dog|cat|pet|rabbit|horse)\b")
+    body = [
+        f"I was so sorry to hear about {lost}. I'm thinking of you.",
+        "They were clearly a much loved part of your life."
+        if pet
+        else "There are no words that fix this, but please know you don't have to get through it alone.",
+        "I'm here if you want to talk, or if it would help to have a meal dropped round or an errand done. No need to reply.",
+    ]
+    return Letter("Thinking of you", body, "With love" if not ask.has(r"colleague|boss|client") else "With sympathy", offer="")
+
+
+def _cover(ask: Ask) -> Letter:
+    job = ask.find(r"\b(?:for|as) (?:a |an |the )?((?:[\w-]+ ){0,3}?[\w-]+?)(?: (?:role|job|position))?(?= at\b| with\b| because\b|$|[,.])")
+    job = re.sub(r"(?:^| )(?:job|role|position)$", "", job) or "[job title]"
+    firm = ask.find(r"\b(?:at|with) ((?:[\w&'.-]+ ?){1,4}?)(?=$|[,.]| as\b| because\b)") or "[company]"
+    firm = firm if firm.startswith("[") else upper_first(firm)
+    body = [
+        f"I'm applying for the {job} role at {firm}. It caught my attention because it matches both what I do well and what I want to do next.",
+        "In my most recent role at [current or last employer] I [one result you're "
+        "proud of, with a number if you have one]. That work taught me to stay organised, "
+        "communicate clearly and follow things through.",
+        f"I'd bring the same care to {firm}, and I'm keen to learn how your team works.",
+        "Thank you for reading my application. I'd welcome the chance to talk, and my CV is attached.",
+    ]
+    return Letter(
+        f"Application for the {job} role",
+        body,
+        "Kind regards",
+        "Dear hiring manager",
+        "Swap in two skills from the job ad and it will read as written for them.",
+    )
+
+
+def _reference(ask: Ask) -> Letter:
+    for_what = ask.find(r"\breference (?:letter |request )?for (?:a |an |my )?(?!my |boss|manager|teacher)([\w' ]{3,60})") or "[the role or course]"
+    body = [
+        f"I hope you're well. I'm applying for {for_what}, and I wondered whether you'd be willing to be a referee for me.",
+        "I enjoyed working with you, especially on [project or subject], and I think you could speak fairly about how I work.",
+        f"The application closes on {ask.when() or '[date]'}. I can send my CV and "
+        f"the role details to make it easy. No problem at all if you'd rather not.",
+    ]
+    return Letter("Would you be a referee for me?", body, "Kind regards")
+
+
+def _followup(ask: Ask) -> Letter:
+    job = ask.find(r"\binterview for (?:a |an |the )?([\w -]{3,50}?)(?: role| position| job)?(?= at\b| on\b| last\b|$|[,.])") or "[job title]"
+    when = ask.when()
+    body = [
+        f"Thank you for taking the time to talk with me "
+        f"{'on ' + when if when and when[0].isupper() else when or 'the other day'} about the {job} role.",
+        "I enjoyed hearing about the team, and our conversation about [something you discussed] made me even keener.",
+        "Please let me know if there's anything else you need from me. I look forward to hearing about the next step.",
+    ]
+    return Letter(f"Thank you for the interview: {job}", body, "Kind regards")
+
+
+_BROKEN = r"\b(?:broken|leaking|leaky|blocked|faulty|damaged|mouldy|no)\b"
+
+
+def _fault(ask: Ask) -> str:
+    """What needs fixing, as a noun phrase: "broken heater" is "the heater is broken"."""
+    found = ask.find(rf"({_BROKEN} [\w ]{{2,30}}?)(?=$|[,.]| in\b| and\b| since\b| for\b)")
+    if found:
+        state, _, thing = found.partition(" ")
+        thing = re.sub(r"^(?:the|my|a) ", "", thing)
+        return f"there is no {thing}" if state.lower() == "no" else f"the {thing} is {state.lower()}"
+    said = ask.find(r"\b(?:the|my) ([\w ]{2,30}? (?:is|has been|isn't|won't|doesn't|keeps)\b[\w' ]{0,60})")
+    return f"the {said}" if said else ""
+
+
+def _repair(ask: Ask) -> Letter:
+    fault = _fault(ask) or "[what is wrong]"
+    since = ask.find(r"\b(since [\w ]{3,20}|for (?:\d+|a|two|three|a few) (?:days?|weeks?|months?))")
+    body = [
+        f"I'm writing to let you know that {fault} at "
+        f"[address]{f', and has been {since}' if since.startswith('for') else f' {since}' if since else ''}.",
+        "Could you please arrange a repair as soon as possible? I'm happy to give access, and [times that suit you] would work well.",
+        "Please confirm when someone can come. I can send photos if that helps.",
+    ]
+    thing = re.sub(r"^(?:the |there is no )|(?: is \w+)$", "", fault) if not fault.startswith("[") else "needed"
+    return Letter(f"Repair request: {thing}"[:80], body, "Kind regards")
+
+
+def _refund(ask: Ask) -> Letter:
+    item = ask.find(r"\brefund\b[^,.]{0,30}?\b(?:for|on) (?:a |an |the |my )?(.{3,60}?)(?= because| as\b| that\b|$|[,.])") or "[item or order]"
+    state = re.match(r"(?i)(broken|faulty|damaged) ", item)
+    item = item[state.end() :] if state else item
+    why = reason(ask) or (f"it is {state[1].lower()}" if state else "[what was wrong with it]")
+    paid = ask.money() or "[amount]"
+    body = [
+        f"I'd like a refund of {paid} for my {item}, order [order number], bought on [date].",
+        f"The reason is that {why}.",
+        "Please refund the original payment method and confirm within 14 days. I can send the receipt and photos.",
+    ]
+    return Letter(f"Refund request: {item}", body, "Kind regards", "" if relation(ask) or name_of(ask) else "Hello")
+
+
+def _extension(ask: Ask) -> Letter:
+    work = (
+        ask.find(
+            r"\b(?:on|for) (?:the |my |our )((?:[\w-]+ ){0,3}?(?:essay|assignment|report|project|lab|homework|thesis|coursework|paper|portfolio))\b"
+        )
+        or "[assignment]"
+    )
+    until = ask.find(r"\b(?:until|till|to) ((?:next )?(?:[a-z]+day|\d{1,2}(?:st|nd|rd|th)? [a-z]+))")
+    why = reason(ask) or "[a short, honest reason]"
+    body = [
+        f"Would it be possible to have an extension on the {work}? I'm asking because {why}.",
+        f"I could hand it in by {proper(until) if until else '[new date]'}. I've "
+        f"already [what you've done so far], so I'm confident I can finish it by then.",
+        "Thank you for considering it.",
+    ]
+    return Letter(f"Extension request: {work}", body, "Kind regards")
+
+
+def _intro(ask: Ask) -> Letter:
+    role = ask.find(r"\b(?:as (?:a |an |the )|i'm (?:a |an |the )|i am (?:a |an |the ))([\w -]{3,50}?)(?= at\b| in\b|$|[,.])")
+    role = role.removeprefix("new ")
+    me = f"I'm {article(role)} {role}" if role else "I'm [your role]"
+    new = "new here" if ask.has(r"\bnew\b|\bstart") else "getting in touch"
+    body = [
+        f"I wanted to introduce myself, as I'm {new}. My name is [your name] and {me}.",
+        "I'm looking forward to working with you. Outside work I enjoy [something about you].",
+        "If you've got ten minutes this week, I'd love to say hello properly and hear what you're working on.",
+    ]
+    return Letter("Introducing myself", body, "Kind regards")
+
+
+def _payment(ask: Ask) -> Letter:
+    paid = ask.money() or "[amount]"
+    what = ask.find(r"\bfor (?:the )?(?!my )((?:invoice|rent|dinner|tickets?|trip|work|bill)\b[\w #-]{0,30})") or "[what it was for]"
+    body = [
+        f"Just a friendly reminder that {paid} for {what} is still outstanding{f', due {ask.when()}' if ask.when() else ''}.",
+        "Could you send it through when you get a chance? My details are [payment details].",
+        "If you've already paid, thank you, and please ignore this.",
+    ]
+    return Letter(f"Reminder: payment of {paid}", body)
+
+
+def _decline(ask: Ask) -> Letter:
+    what = ask.find(
+        r"\b(?:no to|declin\w+|turn\w* down|can't make|cannot make|not (?:coming|"
+        r"going) to) (?!politely)((?:the |a |an |my |their |his |her )?[\w' -]{2,60})"
+    )
+    what = re.sub(r"\s+(?:invite|invitation)$", "", re.sub(r"^(?:their|his|her) ", "your ", what)) or "this one"
+    why = reason(ask)
+    body = [
+        f"Thank you for thinking of me. I'm going to have to say no to {what}{f' because {why}' if why else ''}.",
+        "I hope it goes really well, and please do keep me in mind another time.",
+    ]
+    return Letter(f"Re: {what}" if what != "this one" else "Thank you, but not this time", body)
+
+
+def _meeting(ask: Ask) -> Letter:
+    about = ask.find(r"\b(?:about|to discuss|to talk about|on the topic of|regarding) (.{3,100}?)(?= on \w+day| next| at \d|$)") or "[topic]"
+    when = ask.when()
+    slot = f"{when}{' at ' + ask.time() if ask.time() else ''}" if when else "[day and time]"
+    body = [
+        f"Could we meet to talk about {proper(about)}? I think half an hour would be enough.",
+        f"Would {slot} work for you? If not, send me a couple of times that suit and I'll fit around them.",
+    ]
+    return Letter(f"Meeting about {proper(about)}"[:90], body)
+
+
+def _general(ask: Ask) -> Letter:
+    stated, words = topic(ask)
+    if not stated:
+        stated, words = "I'm writing about [what you need to say].", ""
+    asks = "to ask whether" in stated
+    body = (
+        [stated]
+        if ask.has(_SPOKEN) or ask.has(r"^(?:text|message) ")
+        else [
+            stated,
+            "Let me know either way."
+            if asks
+            else "Thank you, I appreciate it."
+            if stated.endswith("?")
+            else "Let me know if you have any questions.",
+        ]
+    )
+    short = re.sub(r"(?i)^(i) (can|could|may) (.+)", r"\2 \1 \3?", re.split(r",| and | because ", words)[0])
+    subject = upper_first(proper(short))[:70] or "[subject]"
+    if ask.has(r"^(?:text|message) "):
+        return Letter("", body, "Thanks", offer="")
+    if ask.has(r"\bcouncil\b|\bbank\b"):
+        return Letter(subject, body, "Yours faithfully")
+    return Letter(subject, ["I hope you're well.", *body] if ask.has(r"\b(?:email|letter)\b") else body)
+
+
+#: (what gives the kind away, its writer). Order matters: the narrower purpose is read first.
+_KINDS = (
+    (r"\bcover(?:ing)? letter\b|\bjob application\b|\bapply(?:ing)? for (?:a |the )?(?:job|role|position)", _cover),
+    (r"\bget well\b|\bfeel(?:ing)? better\b", _get_well),
+    (r"\bfarewell\b|\bgoodbye\b|\bwho is leaving\b", _farewell),
+    (r"\bnew year\b", _new_year),
+    (r"\bout[- ]of[- ]office\b|\baway message\b|\bauto[- ]?reply\b", _away),
+    (r"\bcancel", _cancel),
+    (r"\bappointment\b", _appointment),
+    (r"\bspeech\b|\btoast\b", _speech),
+    (r"\bnotice\b.*\b(?:mov(?:ing|e) out|leaving|vacat)|\bmoving out\b|\bend (?:my|the|our) (?:lease|tenancy)\b", _moving_out),
+    (r"\bthank[- ]?you (?:card|note|message|email|letter)\b", _thanks),
+    (r"\bresign|\bquitting\b|\bquit my job\b|\btwo weeks'? notice\b", _resign),
+    (r"\bfollow[- ]?up\b.*\binterview\b|\bafter (?:an |the |my )?interview\b", _followup),
+    (r"\breference\b|\breferee\b", _reference),
+    (r"\bextension\b", _extension),
+    (r"\brefund\b|\bmoney back\b", _refund),
+    (r"\bcomplain", _complaint),
+    (r"\bcondolence|\bsympathy\b|\bsorry for (?:your|their|his|her) loss|\bpassed away\b|\bdied\b", _condolence),
+    (
+        r"\bcan'?t (?:make it|come) (?:in\b|to work)|\b(?:sick|ill|flu|migraine|unwell)\b.*\b(?:day|leave|work|today|tomorrow|"
+        r"off|boss|manager)\b|\bsick (?:day|leave|note|email)\b|\bcall(?:ing)? in sick\b",
+        _sick,
+    ),
+    (
+        r"\bleave\b|\bday(?:s)? off\b|\b(?:friday|monday|tuesday|wednesday|thursday|week) "
+        r"off\b|\btime off\b|\bholiday (?:request|from work)\b|\boff (?:next|on|this)\b",
+        _days_off,
+    ),
+    (
+        r"\bbirthday (?:message|card|wish|text|email|note)|\bhappy birthday\b|\bwish\w* "
+        r".*\bbirthday\b|\b(?:message|card|note|text) .*\bbirthday\b(?!.*\b(?:invit|party)\b)",
+        _birthday,
+    ),
+    (r"\bcongrat", _congrats),
+    (
+        r"\b(?:repair|landlord|landlady)\b.*\b(?:broken|leak|blocked|heater|heating|"
+        r"fix|repair|mould|no hot water|faulty)|\b(?:broken|leaking|faulty)\b|\brepair\b",
+        _repair,
+    ),
+    (r"\bapolog|\bsorry\b", _apology),
+    (r"\b(?:remind\w*|chas\w+)\b.*\b(?:pay|owe|invoice|rent|money)|\bpayment reminder\b|\bowes? me\b", _payment),
+    (r"\bsay(?:ing)? no\b|\bdeclin|\bturn(?:ing)? down\b|\bcan(?:'t|not) make\b", _decline),
+    (r"\binvit", _invite),
+    (r"\bmeeting (?:request|invite)\b|\b(?:request|ask|set up|schedule|arrange)\w* .*\bmeeting\b|\bask\w* .*\bto meet\b", _meeting),
+    (r"\bintroduc\w+ (?:myself|me\b)|\bintroduction\b|\bintroduc.*\bi'?m\b", _intro),
+    (r"\bthank", _thanks),
+)
+
+
+def letter(ask: Ask) -> str | None:
+    """The letter for this ask. A bare "write an email" still gets a frame, with its purpose left blank."""
+    writer = next((w for pattern, w in _KINDS if ask.has(pattern)), _general)
+    return render(ask, writer(ask))

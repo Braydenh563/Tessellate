@@ -1,0 +1,2747 @@
+{
+ "code": [
+  {
+   "lang": "sql",
+   "keys": [
+    [
+     "count"
+    ],
+    [
+     "per customer",
+     "by customer"
+    ],
+    [
+     "order"
+    ]
+   ],
+   "use": "Change the table and column names to yours.",
+   "code": "SELECT customer_id, COUNT(*) AS orders\nFROM orders\nGROUP BY customer_id\nORDER BY orders DESC;"
+  },
+  {
+   "lang": "bash",
+   "keys": [
+    [
+     "size",
+     "disk",
+     "space",
+     "large",
+     "big"
+    ],
+    [
+     "folder",
+     "disk",
+     "directory",
+     "file",
+     "used"
+    ]
+   ],
+   "use": "Shows the ten biggest things here.",
+   "code": "du -sh -- * | sort -rh | head -n 10"
+  },
+  {
+   "lang": "python",
+   "keys": [
+    [
+     "csv"
+    ],
+    [
+     "read",
+     "load",
+     "open",
+     "parse",
+     "file"
+    ]
+   ],
+   "use": "Use the column names in your file's first row.",
+   "code": "import csv\n\nwith open(\"data.csv\", newline=\"\", encoding=\"utf-8\") as file:\n    for row in csv.DictReader(file):\n        print(row)"
+  },
+  {
+   "lang": "python",
+   "keys": [
+    [
+     "json"
+    ],
+    [
+     "read",
+     "load",
+     "open",
+     "parse",
+     "file"
+    ]
+   ],
+   "use": "json.dumps writes it back out.",
+   "code": "import json\n\nwith open(\"data.json\", encoding=\"utf-8\") as file:\n    data = json.load(file)\n\nprint(data)"
+  },
+  {
+   "lang": "python",
+   "keys": [
+    [
+     "revers"
+    ],
+    [
+     "string",
+     "word",
+     "text"
+    ]
+   ],
+   "use": "Call it with any text.",
+   "code": "def reverse_string(text):\n    return text[::-1]\n\n\nprint(reverse_string(\"hello\"))  # olleh"
+  },
+  {
+   "lang": "python",
+   "keys": [
+    [
+     "fizz"
+    ]
+   ],
+   "use": "Run it to print 1 to 100.",
+   "code": "for number in range(1, 101):\n    if number % 15 == 0:\n        print(\"FizzBuzz\")\n    elif number % 3 == 0:\n        print(\"Fizz\")\n    elif number % 5 == 0:\n        print(\"Buzz\")\n    else:\n        print(number)"
+  },
+  {
+   "lang": "python",
+   "keys": [
+    [
+     "factorial"
+    ]
+   ],
+   "use": "Pass a whole number of 0 or more.",
+   "code": "def factorial(n):\n    result = 1\n    for i in range(2, n + 1):\n        result *= i\n    return result\n\n\nprint(factorial(5))  # 120"
+  },
+  {
+   "lang": "python",
+   "keys": [
+    [
+     "fibonacci"
+    ]
+   ],
+   "use": "Change 10 to the number of terms you want.",
+   "code": "def fibonacci(count):\n    numbers = []\n    a, b = 0, 1\n    for _ in range(count):\n        numbers.append(a)\n        a, b = b, a + b\n    return numbers\n\n\nprint(fibonacci(10))  # [0, 1, 1, 2, 3, 5, 8, 13, 21, 34]"
+  },
+  {
+   "lang": "python",
+   "keys": [
+    [
+     "prime"
+    ]
+   ],
+   "use": "Call it with any whole number.",
+   "code": "def is_prime(n):\n    if n < 2:\n        return False\n    divisor = 2\n    while divisor * divisor <= n:\n        if n % divisor == 0:\n            return False\n        divisor += 1\n    return True\n\n\nprint([n for n in range(30) if is_prime(n)])"
+  },
+  {
+   "lang": "python",
+   "keys": [
+    [
+     "palindrom"
+    ]
+   ],
+   "use": "Spaces, punctuation and capitals are ignored.",
+   "code": "def is_palindrome(text):\n    letters = [ch.lower() for ch in text if ch.isalnum()]\n    return letters == letters[::-1]\n\n\nprint(is_palindrome(\"A man, a plan, a canal: Panama\"))  # True"
+  },
+  {
+   "lang": "python",
+   "keys": [
+    [
+     "read",
+     "open"
+    ],
+    [
+     "file"
+    ]
+   ],
+   "use": "Replace notes.txt with your file's path.",
+   "code": "from pathlib import Path\n\npath = Path(\"notes.txt\")\nif path.exists():\n    for line in path.read_text(encoding=\"utf-8\").splitlines():\n        print(line)\nelse:\n    print(f\"{path} was not found\")"
+  },
+  {
+   "lang": "python",
+   "keys": [
+    [
+     "writ",
+     "save",
+     "append"
+    ],
+    [
+     "file"
+    ]
+   ],
+   "use": "Change \"a\" to \"w\" to replace the file instead of adding to it.",
+   "code": "with open(\"output.txt\", \"a\", encoding=\"utf-8\") as file:\n    file.write(\"A new line\\n\")"
+  },
+  {
+   "lang": "python",
+   "keys": [
+    [
+     "sort"
+    ],
+    [
+     "list",
+     "array",
+     "numbers",
+     "words",
+     "names"
+    ]
+   ],
+   "use": "Add reverse=True for largest first.",
+   "code": "numbers = [5, 2, 9, 1, 7]\nordered = sorted(numbers)\nprint(ordered)  # [1, 2, 5, 7, 9]"
+  },
+  {
+   "lang": "python",
+   "keys": [
+    [
+     "sort"
+    ],
+    [
+     "dict"
+    ]
+   ],
+   "use": "The key picks what to sort on, here the value.",
+   "code": "scores = {\"Ana\": 82, \"Ben\": 95, \"Cal\": 77}\nfor name, score in sorted(scores.items(), key=lambda item: item[1], reverse=True):\n    print(name, score)"
+  },
+  {
+   "lang": "python",
+   "keys": [
+    [
+     "sum",
+     "total",
+     "add up"
+    ],
+    [
+     "list",
+     "array",
+     "numbers"
+    ]
+   ],
+   "use": "sum also works on any other list of numbers.",
+   "code": "numbers = [4, 8, 15, 16, 23, 42]\nprint(sum(numbers))  # 108"
+  },
+  {
+   "lang": "python",
+   "keys": [
+    [
+     "average",
+     "mean"
+    ]
+   ],
+   "use": "Pass any non-empty list of numbers.",
+   "code": "def average(numbers):\n    return sum(numbers) / len(numbers)\n\n\nprint(average([2, 4, 6]))  # 4.0"
+  },
+  {
+   "lang": "python",
+   "keys": [
+    [
+     "largest",
+     "biggest",
+     "maximum",
+     "max",
+     "highest"
+    ],
+    [
+     "number",
+     "list",
+     "array",
+     "value"
+    ]
+   ],
+   "use": "min works the same way for the smallest.",
+   "code": "numbers = [12, 45, 7, 33]\nprint(max(numbers))  # 45"
+  },
+  {
+   "lang": "python",
+   "keys": [
+    [
+     "count"
+    ],
+    [
+     "word"
+    ]
+   ],
+   "use": "Paste your own text in.",
+   "code": "from collections import Counter\n\ntext = \"the cat sat on the mat\"\ncounts = Counter(text.lower().split())\nprint(sum(counts.values()), \"words\")\nprint(counts.most_common(3))"
+  },
+  {
+   "lang": "python",
+   "keys": [
+    [
+     "count"
+    ],
+    [
+     "vowel"
+    ]
+   ],
+   "use": "Call it with any text.",
+   "code": "def count_vowels(text):\n    return sum(ch in \"aeiou\" for ch in text.lower())\n\n\nprint(count_vowels(\"Tessellate\"))  # 4"
+  },
+  {
+   "lang": "python",
+   "keys": [
+    [
+     "duplicate"
+    ]
+   ],
+   "use": "Order is kept.",
+   "code": "def without_duplicates(items):\n    return list(dict.fromkeys(items))\n\n\nprint(without_duplicates([3, 1, 3, 2, 1]))  # [3, 1, 2]"
+  },
+  {
+   "lang": "python",
+   "keys": [
+    [
+     "loop",
+     "iterate"
+    ],
+    [
+     "list",
+     "array"
+    ]
+   ],
+   "use": "enumerate gives the position as well as the item.",
+   "code": "fruit = [\"apple\", \"banana\", \"cherry\"]\nfor position, name in enumerate(fruit, start=1):\n    print(position, name)"
+  },
+  {
+   "lang": "python",
+   "keys": [
+    [
+     "guess"
+    ],
+    [
+     "number"
+    ]
+   ],
+   "use": "Run it and type your guesses.",
+   "code": "import random\n\nsecret = random.randint(1, 100)\nguess = None\nwhile guess != secret:\n    guess = int(input(\"Guess a number from 1 to 100: \"))\n    if guess < secret:\n        print(\"Higher\")\n    elif guess > secret:\n        print(\"Lower\")\nprint(\"Got it\")"
+  },
+  {
+   "lang": "python",
+   "keys": [
+    [
+     "calculator"
+    ]
+   ],
+   "use": "Run it and enter two numbers and an operator.",
+   "code": "import operator\n\noperations = {\"+\": operator.add, \"-\": operator.sub, \"*\": operator.mul, \"/\": operator.truediv}\nfirst = float(input(\"First number: \"))\nsymbol = input(\"Operator (+ - * /): \")\nsecond = float(input(\"Second number: \"))\nif symbol in operations and not (symbol == \"/\" and second == 0):\n    print(operations[symbol](first, second))\nelse:\n    print(\"That can't be worked out\")"
+  },
+  {
+   "lang": "python",
+   "keys": [
+    [
+     "random"
+    ],
+    [
+     "number",
+     "password",
+     "choice",
+     "integer"
+    ]
+   ],
+   "use": "secrets is the right module for passwords.",
+   "code": "import secrets\nimport string\n\nalphabet = string.ascii_letters + string.digits + \"!@#$%\"\nprint(\"\".join(secrets.choice(alphabet) for _ in range(16)))"
+  },
+  {
+   "lang": "python",
+   "keys": [
+    [
+     "fetch",
+     "request",
+     "download",
+     "get",
+     "call"
+    ],
+    [
+     "http",
+     "url",
+     "api",
+     "web"
+    ]
+   ],
+   "use": "Uses only the standard library.",
+   "code": "import json\nfrom urllib.request import urlopen\n\nwith urlopen(\"https://api.example.com/items\", timeout=10) as response:\n    items = json.load(response)\n\nprint(items)"
+  },
+  {
+   "lang": "python",
+   "keys": [
+    [
+     "class"
+    ]
+   ],
+   "use": "Rename the fields to match what you're modelling.",
+   "code": "class Book:\n    def __init__(self, title, author):\n        self.title = title\n        self.author = author\n\n    def describe(self):\n        return f\"{self.title} by {self.author}\"\n\n\nprint(Book(\"Dune\", \"Frank Herbert\").describe())"
+  },
+  {
+   "lang": "python",
+   "keys": [
+    [
+     "even",
+     "odd"
+    ]
+   ],
+   "use": "Call it with any whole number.",
+   "code": "def is_even(n):\n    return n % 2 == 0\n\n\nprint(is_even(10), is_even(7))  # True False"
+  },
+  {
+   "lang": "javascript",
+   "keys": [
+    [
+     "revers"
+    ],
+    [
+     "string",
+     "word",
+     "text"
+    ]
+   ],
+   "use": "Call it with any text.",
+   "code": "function reverseString(text) {\n  return [...text].reverse().join(\"\");\n}\n\nconsole.log(reverseString(\"hello\")); // olleh"
+  },
+  {
+   "lang": "javascript",
+   "keys": [
+    [
+     "fizz"
+    ]
+   ],
+   "use": "Run it in a browser console or with node.",
+   "code": "for (let n = 1; n <= 100; n++) {\n  const out = (n % 3 ? \"\" : \"Fizz\") + (n % 5 ? \"\" : \"Buzz\");\n  console.log(out || n);\n}"
+  },
+  {
+   "lang": "javascript",
+   "keys": [
+    [
+     "factorial"
+    ]
+   ],
+   "use": "Pass a whole number of 0 or more.",
+   "code": "function factorial(n) {\n  let result = 1;\n  for (let i = 2; i <= n; i++) result *= i;\n  return result;\n}\n\nconsole.log(factorial(5)); // 120"
+  },
+  {
+   "lang": "javascript",
+   "keys": [
+    [
+     "palindrom"
+    ]
+   ],
+   "use": "Spaces, punctuation and capitals are ignored.",
+   "code": "function isPalindrome(text) {\n  const letters = text.toLowerCase().replace(/[^a-z0-9]/g, \"\");\n  return letters === [...letters].reverse().join(\"\");\n}"
+  },
+  {
+   "lang": "javascript",
+   "keys": [
+    [
+     "sort"
+    ],
+    [
+     "list",
+     "array",
+     "numbers"
+    ]
+   ],
+   "use": "The compare function stops numbers being sorted as text.",
+   "code": "const numbers = [5, 20, 1, 10];\nnumbers.sort((a, b) => a - b);\nconsole.log(numbers); // [1, 5, 10, 20]"
+  },
+  {
+   "lang": "javascript",
+   "keys": [
+    [
+     "sum",
+     "total",
+     "add up"
+    ],
+    [
+     "list",
+     "array",
+     "numbers"
+    ]
+   ],
+   "use": "Works on any array of numbers.",
+   "code": "const numbers = [4, 8, 15];\nconst total = numbers.reduce((sum, n) => sum + n, 0);\nconsole.log(total); // 27"
+  },
+  {
+   "lang": "javascript",
+   "keys": [
+    [
+     "fetch",
+     "request",
+     "get",
+     "call"
+    ],
+    [
+     "http",
+     "url",
+     "api",
+     "web",
+     "data",
+     "json"
+    ]
+   ],
+   "use": "Call load() from your page.",
+   "code": "async function load() {\n  const response = await fetch(\"https://api.example.com/items\");\n  if (!response.ok) throw new Error(`Request failed: ${response.status}`);\n  return response.json();\n}\n\nload().then(console.log).catch(console.error);"
+  },
+  {
+   "lang": "javascript",
+   "keys": [
+    [
+     "button",
+     "click"
+    ]
+   ],
+   "use": "Put it in an HTML file and open it.",
+   "code": "const button = document.querySelector(\"#my-button\");\nbutton.addEventListener(\"click\", () => {\n  button.textContent = \"Clicked\";\n});"
+  },
+  {
+   "lang": "javascript",
+   "keys": [
+    [
+     "loop",
+     "iterate"
+    ],
+    [
+     "list",
+     "array"
+    ]
+   ],
+   "use": "entries() gives the position as well.",
+   "code": "const fruit = [\"apple\", \"banana\", \"cherry\"];\nfor (const [index, name] of fruit.entries()) {\n  console.log(index + 1, name);\n}"
+  },
+  {
+   "lang": "javascript",
+   "keys": [
+    [
+     "duplicate"
+    ]
+   ],
+   "use": "A Set keeps the first of each value.",
+   "code": "const unique = [...new Set([3, 1, 3, 2, 1])];\nconsole.log(unique); // [3, 1, 2]"
+  },
+  {
+   "lang": "sql",
+   "keys": [
+    [
+     "join"
+    ]
+   ],
+   "use": "Change the table and column names to yours.",
+   "code": "SELECT customers.name, orders.total, orders.created_at\nFROM orders\nINNER JOIN customers ON customers.id = orders.customer_id\nORDER BY orders.created_at DESC;"
+  },
+  {
+   "lang": "sql",
+   "keys": [
+    [
+     "group",
+     "count"
+    ],
+    [
+     "by",
+     "per",
+     "each"
+    ]
+   ],
+   "use": "Swap category for the column you're grouping by.",
+   "code": "SELECT category, COUNT(*) AS items, SUM(price) AS total\nFROM products\nGROUP BY category\nORDER BY total DESC;"
+  },
+  {
+   "lang": "sql",
+   "keys": [
+    [
+     "duplicate"
+    ]
+   ],
+   "use": "Lists each value that appears more than once.",
+   "code": "SELECT email, COUNT(*) AS times\nFROM users\nGROUP BY email\nHAVING COUNT(*) > 1;"
+  },
+  {
+   "lang": "sql",
+   "keys": [
+    [
+     "create"
+    ],
+    [
+     "table"
+    ]
+   ],
+   "use": "Adjust the columns to what you need to store.",
+   "code": "CREATE TABLE users (\n    id INTEGER PRIMARY KEY,\n    name TEXT NOT NULL,\n    email TEXT NOT NULL UNIQUE,\n    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP\n);"
+  },
+  {
+   "lang": "sql",
+   "keys": [
+    [
+     "insert",
+     "add"
+    ],
+    [
+     "row",
+     "record",
+     "data",
+     "into"
+    ]
+   ],
+   "use": "List the columns in the same order as the values.",
+   "code": "INSERT INTO users (name, email)\nVALUES ('Ana', 'ana@example.com');"
+  },
+  {
+   "lang": "sql",
+   "keys": [
+    [
+     "update"
+    ]
+   ],
+   "use": "Keep the WHERE line, or every row changes.",
+   "code": "UPDATE users\nSET email = 'new@example.com'\nWHERE id = 1;"
+  },
+  {
+   "lang": "sql",
+   "keys": [
+    [
+     "delete"
+    ]
+   ],
+   "use": "Run the same WHERE with SELECT first to check what goes.",
+   "code": "DELETE FROM users\nWHERE id = 1;"
+  },
+  {
+   "lang": "sql",
+   "keys": [
+    [
+     "select",
+     "query",
+     "top",
+     "latest",
+     "find",
+     "get",
+     "list"
+    ]
+   ],
+   "use": "Change the table, columns and filter to yours.",
+   "code": "SELECT id, name, price\nFROM products\nWHERE price > 10\nORDER BY price DESC\nLIMIT 10;"
+  },
+  {
+   "lang": "html",
+   "keys": [
+    [
+     "centr",
+     "center"
+    ],
+    [
+     "div",
+     "box",
+     "element",
+     "text",
+     "content"
+    ]
+   ],
+   "use": "Put the class on the outer element.",
+   "code": "<style>\n  .centre {\n    display: flex;\n    justify-content: center;\n    align-items: center;\n    min-height: 100vh;\n  }\n</style>\n\n<div class=\"centre\">\n  <div>Centred</div>\n</div>"
+  },
+  {
+   "lang": "html",
+   "keys": [
+    [
+     "button"
+    ]
+   ],
+   "use": "Change the colour in one place to restyle it.",
+   "code": "<style>\n  .button {\n    padding: 0.6em 1.2em;\n    border: 0;\n    border-radius: 8px;\n    background: #2563eb;\n    color: #fff;\n    cursor: pointer;\n  }\n  .button:hover { background: #1d4ed8; }\n</style>\n\n<button class=\"button\" type=\"button\">Save</button>"
+  },
+  {
+   "lang": "html",
+   "keys": [
+    [
+     "form",
+     "login",
+     "contact"
+    ]
+   ],
+   "use": "Point action at whatever receives the form.",
+   "code": "<form action=\"/submit\" method=\"post\">\n  <label for=\"name\">Name</label>\n  <input id=\"name\" name=\"name\" required>\n\n  <label for=\"email\">Email</label>\n  <input id=\"email\" name=\"email\" type=\"email\" required>\n\n  <button type=\"submit\">Send</button>\n</form>"
+  },
+  {
+   "lang": "html",
+   "keys": [
+    [
+     "table"
+    ]
+   ],
+   "use": "Add a row for each record.",
+   "code": "<table>\n  <thead>\n    <tr><th scope=\"col\">Item</th><th scope=\"col\">Price</th></tr>\n  </thead>\n  <tbody>\n    <tr><td>Bread</td><td>$4.50</td></tr>\n  </tbody>\n</table>"
+  },
+  {
+   "lang": "html",
+   "keys": [
+    [
+     "page",
+     "website",
+     "boilerplate",
+     "template",
+     "starter",
+     "skeleton"
+    ]
+   ],
+   "use": "Save it as index.html and open it in a browser.",
+   "code": "<!doctype html>\n<html lang=\"en\">\n<head>\n  <meta charset=\"utf-8\">\n  <meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n  <title>My page</title>\n</head>\n<body>\n  <h1>Hello</h1>\n  <p>Start writing here.</p>\n</body>\n</html>"
+  },
+  {
+   "lang": "html",
+   "keys": [
+    [
+     "grid",
+     "cards",
+     "columns",
+     "layout"
+    ]
+   ],
+   "use": "The columns wrap by themselves on narrow screens.",
+   "code": "<style>\n  .grid {\n    display: grid;\n    grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));\n    gap: 1rem;\n  }\n</style>\n\n<div class=\"grid\">\n  <div>One</div>\n  <div>Two</div>\n  <div>Three</div>\n</div>"
+  },
+  {
+   "lang": "regex",
+   "keys": [
+    [
+     "email"
+    ]
+   ],
+   "use": "Matches an ordinary address. Sending a message is the only real proof it works.",
+   "code": "^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$"
+  },
+  {
+   "lang": "regex",
+   "keys": [
+    [
+     "phone"
+    ]
+   ],
+   "use": "Allows an optional +, then 8 to 15 digits with spaces or hyphens.",
+   "code": "^\\+?\\d(?:[ -]?\\d){7,14}$"
+  },
+  {
+   "lang": "regex",
+   "keys": [
+    [
+     "url",
+     "web address",
+     "link"
+    ]
+   ],
+   "use": "Matches http and https addresses.",
+   "code": "^https?://[^\\s/$.?#][^\\s]*$"
+  },
+  {
+   "lang": "regex",
+   "keys": [
+    [
+     "date"
+    ]
+   ],
+   "use": "Year, month and day, as 2026-03-14.",
+   "code": "^\\d{4}-(?:0[1-9]|1[0-2])-(?:0[1-9]|[12]\\d|3[01])$"
+  },
+  {
+   "lang": "regex",
+   "keys": [
+    [
+     "postcode",
+     "zip"
+    ]
+   ],
+   "use": "Australian four-digit postcodes.",
+   "code": "^\\d{4}$"
+  },
+  {
+   "lang": "regex",
+   "keys": [
+    [
+     "password"
+    ]
+   ],
+   "use": "At least 8 characters with a lower case letter, a capital and a digit.",
+   "code": "^(?=.*[a-z])(?=.*[A-Z])(?=.*\\d).{8,}$"
+  },
+  {
+   "lang": "regex",
+   "keys": [
+    [
+     "number",
+     "digit"
+    ]
+   ],
+   "use": "One or more digits, with an optional minus and decimals.",
+   "code": "^-?\\d+(?:\\.\\d+)?$"
+  },
+  {
+   "lang": "bash",
+   "keys": [
+    [
+     "find"
+    ],
+    [
+     "file"
+    ]
+   ],
+   "use": "Change the folder and the pattern.",
+   "code": "find . -type f -name \"*.txt\""
+  },
+  {
+   "lang": "bash",
+   "keys": [
+    [
+     "search"
+    ],
+    [
+     "text",
+     "word",
+     "string",
+     "inside"
+    ]
+   ],
+   "use": "-r looks in every folder below, -n shows line numbers.",
+   "code": "grep -rn \"search term\" ."
+  },
+  {
+   "lang": "bash",
+   "keys": [
+    [
+     "backup",
+     "zip",
+     "compress",
+     "archive",
+     "back up"
+    ]
+   ],
+   "use": "The date goes into the archive's name.",
+   "code": "#!/usr/bin/env bash\nset -euo pipefail\n\ntar -czf \"backup-$(date +%Y-%m-%d).tar.gz\" \"$HOME/Documents\""
+  },
+  {
+   "lang": "bash",
+   "keys": [
+    [
+     "rename"
+    ]
+   ],
+   "use": "Preview by putting echo before mv.",
+   "code": "for file in *.jpeg; do\n  mv -n -- \"$file\" \"${file%.jpeg}.jpg\"\ndone"
+  },
+  {
+   "lang": "bash",
+   "keys": [
+    [
+     "loop"
+    ],
+    [
+     "file"
+    ]
+   ],
+   "use": "Replace wc -l with whatever each file needs.",
+   "code": "for file in *.txt; do\n  wc -l \"$file\"\ndone"
+  },
+  {
+   "lang": "bash",
+   "keys": [
+    [
+     "delete",
+     "remove"
+    ],
+    [
+     "old"
+    ]
+   ],
+   "use": "This only lists them. Add -delete at the end once the list looks right.",
+   "code": "find . -type f -mtime +30"
+  },
+  {
+   "lang": "excel",
+   "keys": [
+    [
+     "sumif",
+     "sum"
+    ],
+    [
+     "if",
+     "when",
+     "by",
+     "category",
+     "condition"
+    ]
+   ],
+   "use": "Adds column C where column B is Food.",
+   "code": "=SUMIF(B2:B100, \"Food\", C2:C100)"
+  },
+  {
+   "lang": "excel",
+   "keys": [
+    [
+     "vlookup",
+     "lookup",
+     "look up"
+    ]
+   ],
+   "use": "Finds A2 in the first column of the Prices sheet and returns the second.",
+   "code": "=VLOOKUP(A2, Prices!$A$2:$B$100, 2, FALSE)"
+  },
+  {
+   "lang": "excel",
+   "keys": [
+    [
+     "countif",
+     "count"
+    ],
+    [
+     "if",
+     "when",
+     "that",
+     "cells",
+     "condition"
+    ]
+   ],
+   "use": "Counts the cells in B that say Done.",
+   "code": "=COUNTIF(B2:B100, \"Done\")"
+  },
+  {
+   "lang": "excel",
+   "keys": [
+    [
+     "average"
+    ]
+   ],
+   "use": "Averages column C, skipping blanks.",
+   "code": "=AVERAGE(C2:C100)"
+  },
+  {
+   "lang": "excel",
+   "keys": [
+    [
+     "percent"
+    ]
+   ],
+   "use": "Format the cell as a percentage.",
+   "code": "=IFERROR(B2/C2, 0)"
+  },
+  {
+   "lang": "excel",
+   "keys": [
+    [
+     "sum",
+     "total",
+     "add"
+    ]
+   ],
+   "use": "Adds everything from C2 to C100.",
+   "code": "=SUM(C2:C100)"
+  },
+  {
+   "lang": "excel",
+   "keys": [
+    [
+     "if",
+     "pass",
+     "fail"
+    ]
+   ],
+   "use": "Shows Pass when B2 is 50 or more.",
+   "code": "=IF(B2>=50, \"Pass\", \"Fail\")"
+  },
+  {
+   "lang": "excel",
+   "keys": [
+    [
+     "join",
+     "combine",
+     "concatenat"
+    ]
+   ],
+   "use": "Joins a first and last name with a space.",
+   "code": "=TEXTJOIN(\" \", TRUE, A2, B2)"
+  },
+  {
+   "lang": "excel",
+   "keys": [
+    [
+     "duplicate"
+    ]
+   ],
+   "use": "Use as a conditional formatting rule to highlight repeats.",
+   "code": "=COUNTIF($A$2:$A$100, A2)>1"
+  },
+  {
+   "lang": "excel",
+   "keys": [
+    [
+     "days"
+    ],
+    [
+     "between",
+     "until",
+     "since"
+    ]
+   ],
+   "use": "Both cells need to hold dates.",
+   "code": "=B2-A2"
+  }
+ ],
+ "lists": {
+  "business": [
+   "Bright Harbour",
+   "Little Lantern",
+   "Northwind Co",
+   "Kindred Works",
+   "The Open Door",
+   "Copper Kettle",
+   "Fieldnote",
+   "Wattle & Co",
+   "Good Measure",
+   "Second Wind",
+   "Paper Boat",
+   "Honest Lane",
+   "Sunday Table",
+   "Blue Gum Studio",
+   "Tidewater",
+   "Small Hours",
+   "Common Thread",
+   "Lark Supply",
+   "Cornerstone Road",
+   "Ember and Oak",
+   "True North Collective",
+   "Hearth & Field",
+   "Daybreak Goods",
+   "Quill Street",
+   "Juniper Yard",
+   "The Daily Rise",
+   "Marigold Works",
+   "Stonefruit",
+   "Harbour Row",
+   "Plainly Good"
+  ],
+  "pet": [
+   "Biscuit",
+   "Pepper",
+   "Mango",
+   "Olive",
+   "Ziggy",
+   "Noodle",
+   "Banjo",
+   "Pickle",
+   "Juniper",
+   "Waffles",
+   "Maple",
+   "Chips",
+   "Poppy",
+   "Rusty",
+   "Luna",
+   "Milo",
+   "Bean",
+   "Nutmeg",
+   "Hazel",
+   "Toast",
+   "Scout",
+   "Pudding",
+   "Clover",
+   "Fig",
+   "Gus",
+   "Marmalade",
+   "Sprout",
+   "Domino",
+   "Willow",
+   "Kiki",
+   "Otis",
+   "Pumpkin",
+   "Dumpling",
+   "Ruby",
+   "Bruno"
+  ],
+  "team": [
+   "The Quick Studies",
+   "Plan B Heroes",
+   "The Overachievers",
+   "Coffee First",
+   "The Late Entries",
+   "Ctrl Alt Elite",
+   "Northern Lights",
+   "The Fine Prints",
+   "Mighty Wombats",
+   "The Odd Socks",
+   "Full Steam",
+   "The Tall Poppies",
+   "Second Breakfast",
+   "The Brain Trust",
+   "Bright Sparks",
+   "The Night Shift",
+   "Kookaburra Crew",
+   "The Unbeatables",
+   "Good Question",
+   "Running on Toast",
+   "The Dark Horses",
+   "Level Heads",
+   "The Magpies",
+   "Perfectly Average",
+   "Snack Committee",
+   "The Comeback Kids",
+   "Little Legends",
+   "Pure Momentum",
+   "The Deadline Dodgers",
+   "Same Page"
+  ],
+  "blog": [
+   "Notes from the Kitchen Table",
+   "The Slow Draft",
+   "Margins and Middles",
+   "Small Things Kept",
+   "The Long Way Home",
+   "Field Notes, Mostly",
+   "Learning Out Loud",
+   "The Sunday Page",
+   "Tea and Tangents",
+   "Half-Finished Thoughts",
+   "Working It Out",
+   "The Quiet Corner",
+   "Things I Tried",
+   "A Decent Attempt",
+   "The Weekly Wander",
+   "Lamp Light Letters",
+   "One Good Idea",
+   "Pencil Shavings",
+   "Back Porch Journal",
+   "The Curious Shelf",
+   "Plain Words",
+   "Loose Threads",
+   "Some Assembly Required",
+   "The Early Kettle",
+   "Dog-Eared Pages"
+  ],
+  "app": [
+   "Tally",
+   "Nimbus",
+   "Pocketful",
+   "Lumen",
+   "Trellis",
+   "Cadence",
+   "Ledgerly",
+   "Sprig",
+   "Harbour",
+   "Jot",
+   "Tandem",
+   "Waypoint",
+   "Kettle",
+   "Orbit",
+   "Mosaic",
+   "Fernway",
+   "Beacon",
+   "Stitch",
+   "Pebble",
+   "Clockwork",
+   "Quillnote",
+   "Sunmark",
+   "Driftwood",
+   "Nook",
+   "Relay",
+   "Compass Rose",
+   "Bramble",
+   "Ticktock",
+   "Larder",
+   "Upkeep"
+  ],
+  "band": [
+   "The Paper Lanterns",
+   "Static Orchard",
+   "Slow Tide",
+   "The Borrowed Coats",
+   "Neon Wombats",
+   "Glass Harbour",
+   "The Night Buses",
+   "Velvet Kettle",
+   "Dust and Signal",
+   "The Second Drafts",
+   "Winter Radio",
+   "Magpie Parade",
+   "The Low Ceilings",
+   "Salt Engine",
+   "Far Paddock",
+   "The Honest Liars",
+   "Moth Season",
+   "Copper Weather",
+   "The Spare Keys",
+   "Sunday Static",
+   "Wild Receipts",
+   "The Quiet Riot Act",
+   "Hollow Fern",
+   "Parking Lot Comets",
+   "The Understudies"
+  ],
+  "gift": [
+   "A really good notebook and pen",
+   "A voucher for a meal out, with you",
+   "A framed photo of a moment you shared",
+   "A potted herb or easy indoor plant",
+   "A warm throw for the couch",
+   "Tickets to something they'd not book themselves",
+   "A cookbook with your favourite recipe marked",
+   "Good coffee or tea and a mug to match",
+   "A puzzle or board game",
+   "A day trip you plan for them",
+   "A quality water bottle",
+   "Fancy socks",
+   "A subscription to a magazine they'd enjoy",
+   "A handwritten letter",
+   "A class: pottery, cooking or dancing",
+   "A picnic hamper",
+   "A reading lamp",
+   "A garden kit",
+   "Nice hand cream and soap",
+   "A phone photo book of the year",
+   "A scarf in their colour",
+   "Home-baked biscuits in a tin",
+   "Wireless earbuds",
+   "A sturdy tote bag",
+   "A jar of notes, one for each week"
+  ],
+  "dinner": [
+   "Vegetable fried rice with egg",
+   "Lemon and herb roast chicken with potatoes",
+   "Tomato and basil pasta",
+   "Lentil and vegetable soup with crusty bread",
+   "Beef tacos with slaw",
+   "Salmon with rice and greens",
+   "Mushroom risotto",
+   "Chicken and vegetable stir-fry",
+   "Homemade pizza on flatbread",
+   "Chickpea curry with rice",
+   "Sausage and vegetable tray bake",
+   "Vegetable frittata and salad",
+   "Spaghetti bolognese",
+   "Fish tacos with lime yoghurt",
+   "Pumpkin soup and toasties",
+   "Halloumi and roast vegetable bowls",
+   "Shepherd's pie",
+   "Pad thai noodles",
+   "Greek salad with grilled chicken",
+   "Baked potatoes with beans and cheese",
+   "Tofu and broccoli in ginger sauce",
+   "Minestrone",
+   "Burgers with homemade wedges",
+   "Couscous with roast vegetables and feta",
+   "Quesadillas and salsa"
+  ],
+  "icebreaker": [
+   "What's the best thing you've eaten this month?",
+   "What did you want to be when you were ten?",
+   "Which small thing made you happy this week?",
+   "What's a skill you'd love to have overnight?",
+   "Where would you go with a free plane ticket?",
+   "What's your go-to song for a good mood?",
+   "What's a film you could watch again and again?",
+   "Are you a morning person or a night owl?",
+   "What's the most useful thing you've learnt lately?",
+   "If you could have dinner with anyone, who would it be?",
+   "What's on your desk that has a story?",
+   "What's your unpopular food opinion?",
+   "What was your first job?",
+   "What's a place near here you'd recommend?",
+   "Which season suits you best, and why?",
+   "What's a hobby you've tried and dropped?",
+   "What would your perfect Saturday look like?",
+   "Cats, dogs or neither?",
+   "What's the last thing that made you laugh out loud?",
+   "What would you name a boat?",
+   "What's one thing people are surprised to learn about you?",
+   "Which app would you miss most?",
+   "What's your signature dish?",
+   "What did you do last weekend?",
+   "What's something you're looking forward to?"
+  ],
+  "conversation": [
+   "What's been taking up most of your head lately?",
+   "What's something you changed your mind about?",
+   "Who taught you something you still use?",
+   "What does a really good day look like for you?",
+   "What would you do with an extra hour a day?",
+   "What's a tradition you'd like to keep or start?",
+   "What were you obsessed with as a kid?",
+   "What's a risk you're glad you took?",
+   "What do you wish people asked you about?",
+   "What's the best advice you've ignored?",
+   "Where do you feel most at home?",
+   "What are you learning at the moment?",
+   "What's something ordinary you love?",
+   "If you could redo one trip, which would it be?",
+   "What would you like to be good at in five years?",
+   "What's a book or show that stayed with you?",
+   "How do you like to be cheered up?",
+   "What's your earliest clear memory?",
+   "What small luxury is worth it?",
+   "What's surprised you about this year?"
+  ],
+  "caption": [
+   "Right place, right light",
+   "Proof that we left the house",
+   "Small moment, big smile",
+   "Filed under good days",
+   "No filter needed for this one",
+   "The kind of afternoon you keep",
+   "Current mood: unbothered",
+   "Found my people",
+   "Weekend, doing its job",
+   "Slow down, look up",
+   "Worth the early start",
+   "Collecting little joys",
+   "This bit was good",
+   "Out of office, in spirit",
+   "Plot twist: it was lovely",
+   "Still thinking about this one",
+   "Here for the snacks",
+   "A very good decision",
+   "Some days just work",
+   "Keep this one"
+  ],
+  "slogan": [
+   "Made with care, built to last",
+   "Small details, big difference",
+   "Good things, done properly",
+   "Your everyday, made easier",
+   "Here when it counts",
+   "Simple. Honest. Yours",
+   "Less fuss, more joy",
+   "Do more of what matters",
+   "Fresh ideas, friendly faces",
+   "Quality you can feel",
+   "Start here, go further",
+   "Local heart, high standards",
+   "Because it should just work",
+   "Think ahead, live well",
+   "Better, one day at a time",
+   "Crafted for real life"
+  ]
+ },
+ "general_quads": [
+  [
+   "I set out to write a line about {s}",
+   "and found there was more there than I knew,",
+   "I tipped the thought and studied every side,",
+   "and every angle offered something new."
+  ],
+  [
+   "Some people pass by {s} without a glance,",
+   "they've errands, and the bus is nearly due,",
+   "but stop a while, and look, and take the chance,",
+   "you'll find a story waiting, maybe two."
+  ],
+  [
+   "There's something in the thought of {s} for me,",
+   "a door I hadn't noticed in the wall,",
+   "it opens on a room I half recall",
+   "where there is time to sit, and time to see."
+  ],
+  [
+   "I will not claim to understand it all,",
+   "I've only looked from where I chance to stand,",
+   "but I have thought of {s} this afternoon",
+   "and weighed the thought a moment in my hand."
+  ],
+  [
+   "So here's to {s}, with every up and down,",
+   "the plain of it, the puzzle and the cheer,",
+   "the world is full of loud and shining things,",
+   "but this is what has kept me lingering here."
+  ]
+ ],
+ "themes": {
+  "sea": {
+   "keys": [
+    "sea",
+    "ocean",
+    "beach",
+    "wave",
+    "waves",
+    "tide",
+    "shore",
+    "coast",
+    "surf"
+   ],
+   "h5": [
+    "salt on the north wind",
+    "the tide pulls away",
+    "one gull on a post",
+    "grey water, grey sky",
+    "the harbour at dawn"
+   ],
+   "h7": [
+    "the waves fold and fold again",
+    "a child's footprint fills with foam",
+    "far out, a small boat drifting",
+    "the shingle talks to itself"
+   ],
+   "quads": [
+    [
+     "The morning tide comes in without a sound",
+     "and lays its silver ribbon on the sand,",
+     "it takes the little castles that we made",
+     "and leaves a shell like something in your hand."
+    ],
+    [
+     "I walked along the edge where water ends,",
+     "the wind was full of salt and far-off rain,",
+     "and every wave that hurried up to me",
+     "turned shy, and drew itself away again."
+    ],
+    [
+     "The boats are tied and nodding by the wall,",
+     "the gulls complain of nothing in the air,",
+     "and all the grown-up worries that I brought",
+     "have somehow not been able to stay there."
+    ],
+    [
+     "So let the water keep its own slow time,",
+     "it was not made to hurry or to stay,",
+     "I'll carry home a pocketful of sand",
+     "and hear it in my sleep, a mile away."
+    ]
+   ],
+   "titles": [
+    "Low tide",
+    "Where the water ends",
+    "Salt air"
+   ]
+  },
+  "rain": {
+   "keys": [
+    "rain",
+    "rainy",
+    "storm",
+    "drizzle",
+    "cloud",
+    "clouds",
+    "weather"
+   ],
+   "h5": [
+    "rain on the tin roof",
+    "the gutters singing",
+    "wet leaves on the path",
+    "a slow grey morning",
+    "one drop, then thousands"
+   ],
+   "h7": [
+    "the whole street smells of wet stone",
+    "puddles hold a broken sky",
+    "the kettle hums while it pours",
+    "umbrellas blown inside out"
+   ],
+   "quads": [
+    [
+     "The rain began a little after three",
+     "and tapped the window softly, like a friend",
+     "who doesn't need an answer or a chair,",
+     "who only wants to talk until the end."
+    ],
+    [
+     "The gutters filled, the garden drank it in,",
+     "the washing on the line gave up the fight,",
+     "the cat looked out, offended and surprised,",
+     "and curled beside the heater for the night."
+    ],
+    [
+     "There's something kind in weather such as this,",
+     "it asks for nothing hurried, nothing grand,",
+     "a pot of soup, a book left half unread,",
+     "a warm mug turning slowly in your hand."
+    ],
+    [
+     "And when it stopped, the whole wide world was new,",
+     "the footpath shone, the air was cool and clean,",
+     "a single blackbird tried his voice again",
+     "from somewhere in the dripping, deeper green."
+    ]
+   ],
+   "titles": [
+    "After three o'clock",
+    "Rain day",
+    "What the gutters said"
+   ]
+  },
+  "love": {
+   "keys": [
+    "love",
+    "loved",
+    "sweetheart",
+    "darling",
+    "romance",
+    "valentine",
+    "wife",
+    "husband",
+    "partner",
+    "anniversary"
+   ],
+   "h5": [
+    "your hand finds my hand",
+    "two cups on the bench",
+    "you laugh in your sleep",
+    "the porch light left on",
+    "same road, same two coats"
+   ],
+   "h7": [
+    "I save the best news for you",
+    "even silence sits easy",
+    "you know which mug is my own",
+    "the long years feel like a week"
+   ],
+   "quads": [
+    [
+     "I did not know it would be made of this,",
+     "of shopping lists and keys beside the door,",
+     "of someone asking, did you get home safe,",
+     "and waiting up when I had gone before."
+    ],
+    [
+     "You hum off key while you are making tea,",
+     "you steal the blanket, then deny the crime,",
+     "and there is not a habit that you have",
+     "I wouldn't choose again a second time."
+    ],
+    [
+     "Some days are thin, and neither of us shines,",
+     "we're short of sleep and sharper than we mean,",
+     "but still your foot finds mine beneath the sheet",
+     "and quietly we mend the space between."
+    ],
+    [
+     "So here's my heart, a plain and steady thing,",
+     "it isn't new, it's carried quite a few,",
+     "but every road it's learned from all those years",
+     "has turned out to be leading home to you."
+    ]
+   ],
+   "titles": [
+    "For you",
+    "Ordinary love",
+    "Keys beside the door"
+   ]
+  },
+  "night": {
+   "keys": [
+    "night",
+    "moon",
+    "stars",
+    "star",
+    "evening",
+    "dusk",
+    "midnight",
+    "sleep",
+    "dark"
+   ],
+   "h5": [
+    "the moon on the sill",
+    "one window still lit",
+    "the dogs fall quiet",
+    "cold stars, open field",
+    "the last bus goes past"
+   ],
+   "h7": [
+    "a moth taps against the glass",
+    "the fridge hums to the dark house",
+    "somewhere far a train calls out",
+    "shadows lengthen, then belong"
+   ],
+   "quads": [
+    [
+     "The evening folds its washing, blue and grey,",
+     "the streetlights blink awake along the lane,",
+     "and one by one the windows of the town",
+     "go gold, and then go quietly dark again."
+    ],
+    [
+     "The moon comes up as if it has all night,",
+     "it leans a little on the neighbour's tree,",
+     "and pours a pail of silver on the floor",
+     "for no one in particular, or me."
+    ],
+    [
+     "Now is the hour the busy thoughts arrive",
+     "with all their lists of what I didn't do,",
+     "I let them talk, I nod, I close my eyes,",
+     "they mostly tire before the night is through."
+    ],
+    [
+     "Sleep, then, the world can manage on its own,",
+     "the stars have kept the watch since long ago,",
+     "and morning, which has never missed a turn,",
+     "is on its way, unhurried, soft and slow."
+    ]
+   ],
+   "titles": [
+    "Night shift",
+    "Lamps out",
+    "The long blue hour"
+   ]
+  },
+  "cats": {
+   "keys": [
+    "cat",
+    "cats",
+    "kitten",
+    "kittens"
+   ],
+   "h5": [
+    "the cat in the sun",
+    "soft paws on the desk",
+    "a tail round the door",
+    "whiskers in the milk",
+    "one eye half open"
+   ],
+   "h7": [
+    "she knocks the pen to the floor",
+    "asleep in the washing pile",
+    "he sits on the open book",
+    "a purr beneath the blanket"
+   ],
+   "quads": [
+    [
+     "The cat has found the only patch of sun",
+     "and lies in it as though she pays the rent,",
+     "she opens one gold eye to note my chair",
+     "and shuts it, having settled what she meant."
+    ],
+    [
+     "At four o'clock she rises with a stretch,",
+     "walks calmly on the keyboard while I type,",
+     "then sends a pencil spinning to the floor",
+     "and looks at me as if the time were ripe."
+    ],
+    [
+     "She will not come the moment that I call,",
+     "she has her own appointments to attend,",
+     "a moth, a paper bag, a moving string,",
+     "a corner that needs watching to the end."
+    ],
+    [
+     "But late, when all the house has gone to bed,",
+     "she climbs beside me, warm and small and slow,",
+     "and tucks her nose against my open palm,",
+     "the nearest thing she says to I love you so."
+    ]
+   ],
+   "titles": [
+    "House cat",
+    "Sun patch",
+    "Her own appointments"
+   ]
+  },
+  "dogs": {
+   "keys": [
+    "dog",
+    "dogs",
+    "puppy",
+    "puppies",
+    "pup"
+   ],
+   "h5": [
+    "wet nose at the door",
+    "tail thumping the floor",
+    "he brings me one shoe",
+    "the lead on the hook",
+    "muddy paws, big grin"
+   ],
+   "h7": [
+    "she waits all day for the key",
+    "the whole park is his best friend",
+    "a stick too long to carry",
+    "he sighs and leans on my leg"
+   ],
+   "quads": [
+    [
+     "He hears the key before I find the lock",
+     "and skids along the hallway, ears askew,",
+     "he brings me, as a present, one old shoe",
+     "and seems to think it's just the thing to do."
+    ],
+    [
+     "The park is full of everything he loves,",
+     "the smell of yesterday, a yellow ball,",
+     "a puddle he was told to walk around,",
+     "a dog he's never met but loves them all."
+    ],
+    [
+     "He cannot read the news or count the bills,",
+     "he doesn't know the reasons I am low,",
+     "he only rests his chin upon my knee",
+     "and waits with me, and will not let me go."
+    ],
+    [
+     "Then in the night I hear him dreaming loud,",
+     "his paws are running somewhere wide and free,",
+     "and when he wakes, he checks the room for me,",
+     "and sleeps again, as sure as sure can be."
+    ]
+   ],
+   "titles": [
+    "Good dog",
+    "One old shoe",
+    "At the door"
+   ]
+  },
+  "friendship": {
+   "keys": [
+    "friend",
+    "friends",
+    "friendship",
+    "mate",
+    "mates",
+    "bestie"
+   ],
+   "h5": [
+    "old jokes, new again",
+    "you bring the biscuits",
+    "we talk till it's late",
+    "two chairs on the step",
+    "years, and still easy"
+   ],
+   "h7": [
+    "you know the story by heart",
+    "a message that says, you right",
+    "we pick up where we left off",
+    "no need to tidy for you"
+   ],
+   "quads": [
+    [
+     "You are the one I ring with half a tale,",
+     "who knows the names of people in it too,",
+     "who says, now wait, go back, what did she say,",
+     "and lets me take the long way coming through."
+    ],
+    [
+     "We've had our months of silence, you and I,",
+     "when life was loud and neither of us wrote,",
+     "and then one cup of coffee at your place",
+     "and it was like we'd only fetched a coat."
+    ],
+    [
+     "You've seen me at my worst, and stayed to lunch,",
+     "you told me when I needed to be told,",
+     "you laughed with me at things that weren't that good,",
+     "and kept a chair beside you from the cold."
+    ],
+    [
+     "So this is just to say I'm glad of you,",
+     "I don't say it as often as I should,",
+     "the world is wide and very often odd,",
+     "and you have made a lot of it feel good."
+    ]
+   ],
+   "titles": [
+    "For a friend",
+    "The long way round",
+    "Where we left off"
+   ]
+  },
+  "home": {
+   "keys": [
+    "home",
+    "house",
+    "family",
+    "kitchen",
+    "hearth"
+   ],
+   "h5": [
+    "shoes by the front door",
+    "the smell of onions",
+    "a lamp in the hall",
+    "the third stair creaking",
+    "my own lumpy bed"
+   ],
+   "h7": [
+    "someone calls that tea is up",
+    "the fridge is thick with drawings",
+    "I know which old boards will creak",
+    "the key turns, and I let go"
+   ],
+   "quads": [
+    [
+     "The front door sticks, you have to lift and shove,",
+     "the hallway smells of toast and winter coats,",
+     "there's always someone's sock beneath a chair,",
+     "a fridge that wears a coat of crooked notes."
+    ],
+    [
+     "It isn't grand, the paint is wearing thin,",
+     "the tap has had opinions for a year,",
+     "the third stair creaks to tell on anyone",
+     "who tries to creep to bed and not be near."
+    ],
+    [
+     "But there the kettle knows my hand by now,",
+     "the softest chair remembers how I sit,",
+     "and someone asks me how the day has gone",
+     "and waits to hear the whole long length of it."
+    ],
+    [
+     "I've seen some handsome places in my time,",
+     "with shining floors and views across the bay,",
+     "I liked them well, I wished them all good luck,",
+     "and came back here, and kicked my shoes away."
+    ]
+   ],
+   "titles": [
+    "Home",
+    "The third stair",
+    "Front door"
+   ]
+  },
+  "work": {
+   "keys": [
+    "work",
+    "job",
+    "office",
+    "monday",
+    "mondays",
+    "meeting",
+    "meetings",
+    "boss",
+    "emails",
+    "spreadsheet",
+    "spreadsheets",
+    "deadline",
+    "deadlines",
+    "colleagues"
+   ],
+   "h5": [
+    "the inbox refills",
+    "cold tea by the screen",
+    "monday, once again",
+    "one more quick meeting",
+    "the lift doors open"
+   ],
+   "h7": [
+    "someone has unplugged the urn",
+    "I nod at a graph I missed",
+    "the printer jams with great pride",
+    "friday waves from far away"
+   ],
+   "quads": [
+    [
+     "The morning starts with forty-three replies,",
+     "a calendar that's coloured wall to wall,",
+     "a chair that squeaks, a password that's expired,",
+     "and someone asking, have you got a call."
+    ],
+    [
+     "There is a meeting all about the plan,",
+     "and then a meeting on the plan for that,",
+     "we circle back, we touch upon the point,",
+     "and someone's sharing screen shows just their cat."
+    ],
+    [
+     "But someone brought a tin of homemade slice,",
+     "and someone fixed the thing I couldn't do,",
+     "and in between the spreadsheets and the noise",
+     "there's been a decent laugh, or even two."
+    ],
+    [
+     "At five I shut the lid and find my keys,",
+     "the job can sit there, humming, on its own,",
+     "there's supper to be had, a sky to see,",
+     "and nothing I must answer on the phone."
+    ]
+   ],
+   "titles": [
+    "Monday, again",
+    "Out of office",
+    "Five o'clock"
+   ]
+  },
+  "birthday": {
+   "keys": [
+    "birthday",
+    "birthdays",
+    "turning",
+    "cake",
+    "party"
+   ],
+   "h5": [
+    "candles leaning in",
+    "one more year of you",
+    "icing on your nose",
+    "paper on the floor",
+    "make a quiet wish"
+   ],
+   "h7": [
+    "the whole room sings out of tune",
+    "a balloon drifts to the roof",
+    "the cake leans a little left",
+    "we count the candles and cheer"
+   ],
+   "quads": [
+    [
+     "The candles lean, the room is out of tune,",
+     "there's icing where no icing ought to be,",
+     "and you, the reason for this cheerful mess,",
+     "are blushing by the presents and the tea."
+    ],
+    [
+     "Another year of you has come and gone,",
+     "of stubborn plans and very dreadful puns,",
+     "of showing up when showing up was hard,",
+     "of being one of life's more precious ones."
+    ],
+    [
+     "So make your wish, and keep it to yourself,",
+     "and may it be a good one, and come true,",
+     "may all the months that follow this today",
+     "be generous and easy, friend, to you."
+    ],
+    [
+     "And if you find you're creaking when you rise,",
+     "or reading menus further from your nose,",
+     "take heart, you're only getting better made,",
+     "like cheese, and boots, and very comfy clothes."
+    ]
+   ],
+   "titles": [
+    "Another year of you",
+    "Candles",
+    "Many happy returns"
+   ]
+  },
+  "space": {
+   "keys": [
+    "space",
+    "planet",
+    "planets",
+    "universe",
+    "galaxy",
+    "rocket",
+    "moon",
+    "astronaut",
+    "mars"
+   ],
+   "h5": [
+    "a cold field of stars",
+    "one blue world, turning",
+    "light from long ago",
+    "the rocket goes up",
+    "silence past the moon"
+   ],
+   "h7": [
+    "Saturn wears her rings askew",
+    "a probe keeps sending hello",
+    "we are small and looking up",
+    "red dust waiting for a boot"
+   ],
+   "quads": [
+    [
+     "Above the roof, the dark goes on and on,",
+     "past every planet we have learned to name,",
+     "and light that left its star before we lived",
+     "arrives tonight to touch us all the same."
+    ],
+    [
+     "We built a little craft of foil and nerve",
+     "and flung it past the orange giant's side,",
+     "it carries songs for someone we don't know",
+     "and has not looked behind it since that ride."
+    ],
+    [
+     "From out there all our borders disappear,",
+     "there is no line between your house and mine,",
+     "just one small marble, blue and streaked with white,",
+     "that somehow grew a garden and a vine."
+    ],
+    [
+     "So let us look, and wonder, and be kind,",
+     "the universe is large and mostly cold,",
+     "and here is warmth, and here is someone's hand,",
+     "the rarest thing its distances could hold."
+    ]
+   ],
+   "titles": [
+    "Far light",
+    "The blue marble",
+    "Looking up"
+   ]
+  },
+  "spring": {
+   "keys": [
+    "spring",
+    "blossom",
+    "blossoms",
+    "bloom"
+   ],
+   "h5": [
+    "first blossom, small, pink",
+    "the lambs on the hill",
+    "bees back at the sill",
+    "soft rain, warmer now",
+    "the windows flung wide"
+   ],
+   "h7": [
+    "the plum tree can't hold it in",
+    "a duck leads her line across",
+    "green pushes up through the mulch",
+    "the evenings stretch out again"
+   ],
+   "quads": [
+    [
+     "The plum tree couldn't wait another week",
+     "and burst in white before its leaves were through,",
+     "the bees arrived to check that it was real",
+     "and hummed as if they'd nothing else to do."
+    ],
+    [
+     "The days have grown a little at the ends,",
+     "there's light enough to linger after tea,",
+     "the neighbour's mower coughs itself awake,",
+     "a blackbird practises in every tree."
+    ],
+    [
+     "I've opened all the windows in the house,",
+     "I've found the box of shorts, I've aired the bed,",
+     "and something in me, shut since late in May,",
+     "has stretched and yawned and lifted up its head."
+    ],
+    [
+     "It may turn cold, it usually does,",
+     "a sulky wind will knock the petals down,",
+     "but spring has made its promise to the ground",
+     "and keeps it, field by field and town by town."
+    ]
+   ],
+   "titles": [
+    "First blossom",
+    "Windows open",
+    "Plum tree"
+   ]
+  },
+  "summer": {
+   "keys": [
+    "summer",
+    "sun",
+    "sunny",
+    "heat",
+    "holiday",
+    "holidays"
+   ],
+   "h5": [
+    "hot tar, melting ice",
+    "cicadas all day",
+    "sand still in the car",
+    "the fan turning slow",
+    "a peach, dripping chin"
+   ],
+   "h7": [
+    "the sprinkler ticks on the lawn",
+    "we sleep on top of the sheets",
+    "the long light will not go home",
+    "bare feet hop across the drive"
+   ],
+   "quads": [
+    [
+     "The sun gets up before there's any need",
+     "and lays its heavy hand upon the lawn,",
+     "cicadas start their sawing in the gums",
+     "and do not stop from half an hour past dawn."
+    ],
+    [
+     "We eat our peaches standing by the sink,",
+     "we chase the cricket ball across the grass,",
+     "the screen door bangs a hundred times a day,",
+     "and no one minds, and no one counts them pass."
+    ],
+    [
+     "When evening comes, it brings a little breeze,",
+     "the chairs are dragged outside, the drinks are cold,",
+     "and someone tells a story once again",
+     "that gets much better every time it's told."
+    ],
+    [
+     "I know it ends, the mornings will turn sharp,",
+     "the towels will be folded and put by,",
+     "so let me have this long and sticky hour,",
+     "the smell of rain, the pink along the sky."
+    ]
+   ],
+   "titles": [
+    "Long light",
+    "Peach weather",
+    "Screen door"
+   ]
+  },
+  "autumn": {
+   "keys": [
+    "autumn",
+    "fall",
+    "leaves",
+    "harvest"
+   ],
+   "h5": [
+    "leaves along the path",
+    "woodsmoke after dusk",
+    "the last tomato",
+    "a cool edge of wind",
+    "apples in a bowl"
+   ],
+   "h7": [
+    "the maple lets go slowly",
+    "I find my old woollen coat",
+    "the light comes in low and gold",
+    "we rake, and the wind unrakes"
+   ],
+   "quads": [
+    [
+     "The maple in the yard has turned to flame",
+     "and drops a little of it every hour,",
+     "the last tomatoes redden on the sill,",
+     "the garden takes its bow, and keeps its power."
+    ],
+    [
+     "There's woodsmoke in the air when I walk home,",
+     "a sharper edge that wakes me as I go,",
+     "I dig about for scarves I put away",
+     "and find a ticket stub from long ago."
+    ],
+    [
+     "The light comes sideways now, and very gold,",
+     "it finds the dust I hadn't known was there,",
+     "it makes a plain brick wall a thing to see",
+     "and catches in the flyaways of hair."
+    ],
+    [
+     "I used to think it was a season's end,",
+     "all letting go, and darkness coming near,",
+     "but seeds are in the soil, the pantry's full,",
+     "and this is just the resting of the year."
+    ]
+   ],
+   "titles": [
+    "Turning",
+    "Woodsmoke",
+    "The resting year"
+   ]
+  },
+  "winter": {
+   "keys": [
+    "winter",
+    "cold",
+    "snow",
+    "frost",
+    "christmas"
+   ],
+   "h5": [
+    "frost on the windscreen",
+    "breath like little clouds",
+    "soup on the back ring",
+    "bare branches, pale sky",
+    "two pairs of thick socks"
+   ],
+   "h7": [
+    "the heater ticks as it warms",
+    "we share the good end of couch",
+    "night arrives before the news",
+    "a single leaf holds its ground"
+   ],
+   "quads": [
+    [
+     "The frost has drawn its ferns across the glass,",
+     "the lawn is stiff and silver underfoot,",
+     "my breath goes out in little clouds ahead,",
+     "my fingers argue with a frozen boot."
+    ],
+    [
+     "The dark comes early, long before we're done,",
+     "so on go lamps, and on goes pot of soup,",
+     "we pull the curtains, find the thickest socks,",
+     "and pile together in a lazy group."
+    ],
+    [
+     "There's honesty in trees without their leaves,",
+     "you see the shape they've held the whole year through,",
+     "the nests, the bends, the places that were cut",
+     "and healed, the way that living things will do."
+    ],
+    [
+     "So bank the fire and let the weather howl,",
+     "it has its work, and we have ours tonight,",
+     "which is to sit, and talk of nothing much,",
+     "and keep each other warm until it's light."
+    ]
+   ],
+   "titles": [
+    "Frost",
+    "Early dark",
+    "Soup weather"
+   ]
+  },
+  "mother": {
+   "keys": [
+    "mum",
+    "mom",
+    "mother",
+    "mummy",
+    "nan",
+    "grandma"
+   ],
+   "h5": [
+    "you hum at the stove",
+    "your hand on my brow",
+    "a note in my lunch",
+    "the porch light for me",
+    "soft cardigan sleeves"
+   ],
+   "h7": [
+    "you knew before I could say",
+    "you saved the last piece for me",
+    "I hear your words in my mouth",
+    "you wave till the car is gone"
+   ],
+   "quads": [
+    [
+     "You packed the lunches and you found the shoes,",
+     "you knew which cough was serious and which,",
+     "you sat up late with fractions and with tears",
+     "and fixed a costume with a midnight stitch."
+    ],
+    [
+     "I didn't notice half of what you did,",
+     "it seemed the house just ran the way it ran,",
+     "the clean sheets simply happened, so I thought,",
+     "and dinner simply rose up from the pan."
+    ],
+    [
+     "I notice now, I'm older, and I see",
+     "how tired you must have been, and still you smiled,",
+     "how often you put something of your own",
+     "upon the shelf to make room for a child."
+    ],
+    [
+     "So thank you, though the word is much too small",
+     "for all the years of holding up the sky,",
+     "I carry you in everything I cook,",
+     "and in the way I wave when saying bye."
+    ]
+   ],
+   "titles": [
+    "For Mum",
+    "The porch light",
+    "What you did"
+   ]
+  },
+  "morning": {
+   "keys": [
+    "morning",
+    "dawn",
+    "sunrise",
+    "wake",
+    "waking"
+   ],
+   "h5": [
+    "first light on the floor",
+    "the kettle begins",
+    "birds before the cars",
+    "dew on the clothes line",
+    "one slow, warm shower"
+   ],
+   "h7": [
+    "the sky goes from grey to peach",
+    "the toast pops up like good news",
+    "a neighbour waves with his bin",
+    "the day has not been spoilt yet"
+   ],
+   "quads": [
+    [
+     "The sky goes grey, then apricot, then clear,",
+     "a magpie tries his phrases on the fence,",
+     "the kettle mutters something to the cup,",
+     "and nothing yet is urgent or immense."
+    ],
+    [
+     "I stand in yesterday's enormous jumper",
+     "and watch the steam go wandering from my tea,",
+     "there's dew along the clothes line like a necklace",
+     "that someone left out overnight for me."
+    ],
+    [
+     "The phone is face down, waiting with its news,",
+     "the lists are folded, patient, on the shelf,",
+     "I give myself ten minutes of the quiet,",
+     "the nicest thing I do all day for self."
+    ],
+    [
+     "Then up and on, the bus will not be late",
+     "on just the day I'm wishing that it would,",
+     "but I have had the early light, the birds,",
+     "and that's a start, and that is pretty good."
+    ]
+   ],
+   "titles": [
+    "Early",
+    "Before the kettle boils",
+    "First light"
+   ]
+  },
+  "garden": {
+   "keys": [
+    "garden",
+    "gardening",
+    "flower",
+    "flowers",
+    "rose",
+    "roses",
+    "tree",
+    "trees",
+    "plants"
+   ],
+   "h5": [
+    "soil under my nails",
+    "one small tomato",
+    "bees on lavender",
+    "a snail on the step",
+    "the hose's cool hiss"
+   ],
+   "h7": [
+    "the lemon tree sulks again",
+    "I talk to the seedlings now",
+    "the weeds return the next day",
+    "one rose opens by the gate"
+   ],
+   "quads": [
+    [
+     "I planted beans in very tidy rows,",
+     "the snails applauded, stayed to have a meal,",
+     "the lemon tree has yellowed out of spite,",
+     "the parsley's gone to seed with quiet zeal."
+    ],
+    [
+     "But then one morning, where there'd been just dirt,",
+     "a little hook of green had shouldered through,",
+     "as pleased as anything to be alive,",
+     "and I was on my knees to say, it's you."
+    ],
+    [
+     "There's nothing here that hurries if I shout,",
+     "a rose will open when it's good and set,",
+     "the soil keeps its own calendar and clock",
+     "and teaches me the patience I forget."
+    ],
+    [
+     "So let me have my blisters and my mud,",
+     "my crooked stakes, my watering at night,",
+     "the bees don't care that nothing's in a line,",
+     "and, standing back, I think it looks all right."
+    ]
+   ],
+   "titles": [
+    "Small green hooks",
+    "The back garden",
+    "Patience"
+   ]
+  },
+  "coffee": {
+   "keys": [
+    "coffee",
+    "tea",
+    "cafe",
+    "espresso",
+    "latte"
+   ],
+   "h5": [
+    "steam off the first cup",
+    "beans in the grinder",
+    "a brown ring, the desk",
+    "the cafe window",
+    "warm mug, both my hands"
+   ],
+   "h7": [
+    "the grinder wakes up the house",
+    "she draws a fern in the foam",
+    "I let it go cold again",
+    "one more, then I will begin"
+   ],
+   "quads": [
+    [
+     "Before the words, before the shoes and keys,",
+     "there is the grinder's loud and cheerful drone,",
+     "the little hiss, the dark and patient drip,",
+     "the only meeting I attend alone."
+    ],
+    [
+     "The woman at the corner knows my face,",
+     "she starts my order as I reach the door,",
+     "she draws a leaf upon the milky top",
+     "which I will ruin, and come back for more."
+    ],
+    [
+     "I've had the cup that started friendships off,",
+     "the cup that sat through news I couldn't bear,",
+     "the cup gone cold beside a happy page,",
+     "the cup you made and left beside my chair."
+    ],
+    [
+     "So here's to beans from somewhere far and green,",
+     "to hands that picked them, and the ones that pour,",
+     "the day may bring whatever it has planned,",
+     "I'll face it fine, but not a sip before."
+    ]
+   ],
+   "titles": [
+    "First cup",
+    "The corner cafe",
+    "Both hands"
+   ]
+  },
+  "mountains": {
+   "keys": [
+    "mountain",
+    "mountains",
+    "hill",
+    "hills",
+    "hike",
+    "hiking",
+    "forest",
+    "bush",
+    "river"
+   ],
+   "h5": [
+    "mist below the ridge",
+    "boots on the loose stone",
+    "one hawk, very high",
+    "cold creek, aching feet",
+    "the track bends again"
+   ],
+   "h7": [
+    "the summit keeps moving back",
+    "we share one orange, windblown",
+    "the valley opens its map",
+    "tall gums creak above the path"
+   ],
+   "quads": [
+    [
+     "The track went up, and then it went up more,",
+     "through ferns and fallen logs and dripping shade,",
+     "my legs sent several letters of complaint",
+     "and I ignored the lot, and on I made."
+    ],
+    [
+     "And then the trees stepped back, and there it was,",
+     "the valley folded blue on blue on blue,",
+     "the river like a dropped length of string,",
+     "the roofs so small I couldn't find the two."
+    ],
+    [
+     "We ate an orange sitting on a rock,",
+     "the wind took all the things we meant to say,",
+     "a hawk hung still above us, unimpressed,",
+     "as if it saw a view like that each day."
+    ],
+    [
+     "Coming down my knees had much to add,",
+     "the car was further off than I recalled,",
+     "but something high and quiet stayed with me",
+     "for weeks, when I was stuck between four walls."
+    ]
+   ],
+   "titles": [
+    "The ridge",
+    "Up, and then more up",
+    "Blue on blue"
+   ]
+  }
+ },
+ "limericks": {
+  "cats": [
+   [
+    "A cat who was fond of a chair",
+    "would leave a fine layer of hair,",
+    "when asked to move on",
+    "she'd purr, and be gone,",
+    "then silently reappear there."
+   ]
+  ],
+  "dogs": [
+   [
+    "A spaniel who lived by the bay",
+    "would roll in whatever that lay,",
+    "he came home with a grin",
+    "and a smell like a bin,",
+    "and was bathed twice a week, by the way."
+   ]
+  ],
+  "work": [
+   [
+    "A clerk with a meeting at nine",
+    "set a dozen alarms in a line,",
+    "but he slept until ten,",
+    "hit them all once again,",
+    "and then blamed it all on the line."
+   ]
+  ],
+  "rain": [
+   [
+    "A man who was caught in the rain",
+    "said, I'll never go walking again,",
+    "but the very next day",
+    "he went out the same way",
+    "in a hat that was shaped like a drain."
+   ]
+  ],
+  "sea": [
+   [
+    "A sailor who sailed out of Deal",
+    "once tried to make friends with a seal,",
+    "the seal took his hat",
+    "and his sandwich, like that,",
+    "with a wink and a slap and a squeal."
+   ]
+  ],
+  "birthday": [
+   [
+    "On a birthday that came with a cake",
+    "there were candles too many to take,",
+    "so we lit every one,",
+    "which was marvellous fun,",
+    "till the smoke alarm yelled, wide awake."
+   ]
+  ],
+  "coffee": [
+   [
+    "A writer who lived upon beans",
+    "would grind them by various means,",
+    "after cup number nine",
+    "she declared she felt fine,",
+    "and then vacuumed the ceiling and screens."
+   ]
+  ],
+  "winter": [
+   [
+    "There was an old man in the snow",
+    "who had nowhere especially to go,",
+    "so he built a great bear",
+    "with a scarf and some hair,",
+    "and they chatted till both felt aglow."
+   ]
+  ]
+ },
+ "general_limericks": [
+  [
+   "There once was a fellow from Crewe",
+   "who had {s} on the brain, through and through,",
+   "he would talk of it late,",
+   "over breakfast and plate,",
+   "till his neighbours were talking of it too."
+  ],
+  [
+   "A woman I met on a train",
+   "had {s} going round in her brain,",
+   "she explained it with flair",
+   "to the man in the chair,",
+   "who got off, and got on it again."
+  ],
+  [
+   "A scholar from over the hill",
+   "studied {s} with remarkable skill,",
+   "after twenty-one years",
+   "and a number of tears",
+   "he admitted he's puzzled by it still."
+  ]
+ ],
+ "name_limericks": [
+  [
+   "I've a friend who is {s} by name,",
+   "and no two of their plans are the same,",
+   "they set out for bread,",
+   "bought a kayak instead,",
+   "and then paddled it home all the same."
+  ],
+  [
+   "A good friend, name of {s}, I know,",
+   "is a person who never goes slow,",
+   "they went out for a stroll",
+   "and came home with a foal,",
+   "which now lives in the bathroom below."
+  ]
+ ],
+ "cards": {
+  "birthday": [
+   [
+    "Another year, another cake,",
+    "more candles than is wise,",
+    "I hope your day is full of joy",
+    "and one or two surprises."
+   ],
+   [
+    "Happy birthday, here's to you,",
+    "to all you are and all you do,",
+    "may this next year be good and kind",
+    "and leave your troubles far behind."
+   ]
+  ],
+  "christmas": [
+   [
+    "May your tree be bright, your table full,",
+    "your kettle warm and near,",
+    "and all the people that you love",
+    "be close this time of year."
+   ],
+   [
+    "Here's wishing you a gentle day",
+    "with laughter round the floor,",
+    "good food, a nap, a silly hat,",
+    "and joy that comes for more."
+   ]
+  ],
+  "thank": [
+   [
+    "For all you did, and all the care,",
+    "for turning up, for being there,",
+    "these little lines can only say",
+    "you made a very better day."
+   ]
+  ],
+  "get well": [
+   [
+    "I heard that you've been feeling low,",
+    "so rest, and take it very slow,",
+    "let others fuss and fetch the tea,",
+    "and soon be well, and come see me."
+   ]
+  ],
+  "wedding": [
+   [
+    "Two names, one door, a shared front key,",
+    "a lifetime's worth of cups of tea,",
+    "may all your quarrels end up small",
+    "and may you laugh right through them all."
+   ]
+  ],
+  "baby": [
+   [
+    "So small a hand, so large a cry,",
+    "a brand new person, my, oh my,",
+    "we wish you sleep, though that seems rare,",
+    "and love enough, with some to spare."
+   ]
+  ]
+ },
+ "acrostic": {
+  "A": [
+   "Always first to notice when you need a hand",
+   "Awake to small things others walk right past",
+   "A light left on for anyone who's late",
+   "Able to turn a dull day round"
+  ],
+  "B": [
+   "Bright as a window first thing in the morning",
+   "Brave in the quiet way that counts"
+  ],
+  "C": [
+   "Calm when the kettle and everyone else boil over",
+   "Curious about how things work, and why"
+  ],
+  "D": [
+   "Dependable as the tide",
+   "Daring enough to try the other road"
+  ],
+  "E": [
+   "Easy to sit beside and say nothing",
+   "Every bit as warm as a kitchen in winter"
+  ],
+  "F": [
+   "Full of questions and good stories",
+   "Faithful to the friends who need it most"
+  ],
+  "G": [
+   "Generous with time, and with the last biscuit",
+   "Glad in a way that others catch"
+  ],
+  "H": [
+   "Honest, even when it costs a little",
+   "Hopeful on the mornings that don't deserve it"
+  ],
+  "I": [
+   "Inventive with whatever is in the cupboard",
+   "In no great hurry, and better for it"
+  ],
+  "J": [
+   "Joy that turns up without being asked",
+   "Just the right word at the right time"
+  ],
+  "K": [
+   "Kind before being clever",
+   "Keen to see what's round the bend"
+  ],
+  "L": [
+   "Laughter you can hear from the next room",
+   "Loyal through the long and ordinary weeks"
+  ],
+  "M": [
+   "Mindful of the ones who go unheard",
+   "Made of patience and a bit of mischief"
+  ],
+  "N": [
+   "Never too busy to hear the whole story",
+   "Nimble when the plan falls through"
+  ],
+  "O": [
+   "Open as a gate on a summer evening",
+   "One of a kind, and happy to be so"
+  ],
+  "P": [
+   "Patient with the slow and the stubborn",
+   "Playful when the day gets too serious"
+  ],
+  "Q": [
+   "Quietly doing what needs doing",
+   "Quick to smile and slow to judge"
+  ],
+  "R": [
+   "Ready with a spare coat and a better idea",
+   "Rooted like an old tree by the river"
+  ],
+  "S": [
+   "Steady as a hand on your shoulder",
+   "Sunny, with only the odd passing cloud"
+  ],
+  "T": [
+   "Thoughtful in ways you only notice later",
+   "True to their word, big or small"
+  ],
+  "U": [
+   "Unhurried, unfussed, and always welcome",
+   "Up for it, whatever it turns out to be"
+  ],
+  "V": [
+   "Vivid as washing in a strong wind",
+   "Very good at making people feel at home"
+  ],
+  "W": [
+   "Warm as the first cup of the day",
+   "Willing to begin again"
+  ],
+  "X": [
+   "eXtra helpings of good humour",
+   "eXactly who you want on your side"
+  ],
+  "Y": [
+   "Young at heart, whatever the calendar says",
+   "Yes to the walk, the swim, the second slice"
+  ],
+  "Z": [
+   "Zest for things that others call a chore",
+   "Zigzag thinker who still arrives on time"
+  ]
+ },
+ "haiku_general": {
+  "h5": [
+   "a slow afternoon",
+   "I think it over",
+   "the clock keeps moving",
+   "still, the day goes on",
+   "one thought, then silence"
+  ],
+  "h7": [
+   "it follows me round the house",
+   "the kettle boils while I think",
+   "I turn it over gently",
+   "nobody else seems to mind"
+  ]
+ },
+ "plots": [
+  "{Hero} had a habit of walking the long way home, and on the day this happened the long way went past the old bridge. Something small was caught in the reeds below, flapping and complaining.\n\nIt was a paper kite, torn along one side, with a name written on it in careful letters.\n\n{Hero} could have left it. It was nearly dark, and nobody would ever have known. Instead they climbed down, soaked both feet, and carried the thing home to dry by the heater.\n\nMending it took three evenings, a roll of tape and two failed attempts. On the fourth day {hero} knocked on a few doors along the river, holding the kite a little awkwardly and feeling foolish.\n\nAt the yellow house an old man opened the door, looked at the name, and did not speak for a long while. The kite, he said at last, had been his daughter's.\n\nHe asked whether they would like to come and fly it on Saturday. {Hero} said yes before there was time to think, and on Saturday the wind was perfect.",
+  "Nobody expected much of {hero}, and for a long time {hero} did not expect much either. Then the village clock stopped.\n\nIt stopped at twenty past four on a Monday, and by Wednesday the baker was burning loaves and the school bell rang whenever it liked. The clockmaker had moved away. People stood in the square and looked up, and went home again.\n\nThat night {hero} climbed the tower with a torch and a pocketful of things that might be useful. The stairs creaked. The gears were enormous and dusty, and in the middle of them sat a bird's nest, snug as anything, with three speckled eggs.\n\nMoving it would have been quickest. {Hero} sat down on the top step and thought about it for some time.\n\nIn the morning there was a notice on the tower door: clock closed until the chicks have flown. People grumbled, then began to meet in the square to ask one another the time, and then to stay and talk. When the clock finally started again, nobody was in any hurry to notice.",
+  "The first thing {hero} ever tried to bake was a disaster, and the second was worse. The third set off the smoke alarm and brought the neighbour round with a tea towel.\n\nThe neighbour, Mrs Alder, did not laugh. She looked at the tray, then at {hero}, and asked what it had been meant to be.\n\nA cake, they said. For someone who had been sad lately.\n\nMrs Alder rolled up her sleeves. She had strong opinions about butter and none at all about speed, and they worked through the afternoon, weighing and folding and waiting. Twice {hero} wanted to give up. Twice she handed over the spoon without a word.\n\nThe cake came out a little lopsided, with a crack down the middle that they hid under strawberries. {Hero} carried it across the street as though it might explode.\n\nThe person who opened the door had been crying. They saw the cake, and the flour on {hero}'s nose, and laughed for the first time in a week. It was, they agreed, the best crack they had ever seen.",
+  "{Hero} kept a list of places they meant to see, and for years the list got longer while nothing else happened. Then one morning the bus was late, a different bus pulled up, and {hero} got on it.\n\nIt went past the shops and the school, past the last petrol station, and kept going. {Hero} began to worry. They had not brought a jacket, or lunch, or much of a plan.\n\nAt the end of the line there was a gravel car park and a path. The driver switched off the engine and said the next service was in two hours.\n\nSo {hero} walked. The path climbed through scrubby trees and came out, quite suddenly, above the sea. It was not on the list. It was better than anything on the list, wide and loud and silver, with nobody there to share it.\n\n{Hero} sat on a rock and ate a squashed mint from the bottom of a pocket. On the way home they took out the list, looked at it for a long while, and added a line at the top: take the wrong bus again."
+ ],
+ "fear_plot": "{Hero} managed well enough for years by going the long way round. There were routes to remember and excuses to keep straight, but it was possible, and nobody asked many questions.\n\nThen one winter night the shouting started at the end of the lane. A small child had wandered off, and the only way to reach the old shed where the child might be was straight past the {fear}.\n\n{Hero} stopped. Their heart banged and their feet would not move. Everyone else had gone the other way, searching the creek.\n\nThey did not stop being afraid. That is the important part. They took one step with the fear still there, and then another, and counted out loud so there was no room in their head for anything else.\n\nThe child was in the shed, asleep on a sack, clutching a sock. {Hero} carried them home the same way they had come.\n\nAfterwards people called it brave. {Hero} thought it had mostly been wobbly. But the next week, when the {fear} came up again, they did not take the long way, or at least not all of it.",
+ "topic_plots": [
+  "{Name} had never thought much about {topic}. It was one of those things that other people had views on, like tax or the right way to load a dishwasher.\n\nThat changed on a slow afternoon in March, when the power went out and there was nothing to do but sit on the back step. The neighbour, a retired man with enormous eyebrows, leaned over the fence and asked what {name} made of {topic}.\n\nNothing much, {name} said, and then, to be polite, asked what he made of it.\n\nHe talked until it was dark. He talked about his mother, and a train, and a summer he had nearly forgotten, and somehow every part of it came back round to {topic}. {Name} did not agree with all of it. Some of it did not even make sense.\n\nWhen the lights came back on, neither of them moved for a while. {Name} went inside at last and found that the thing was now everywhere, in songs and shop windows and things people said on the bus. It had been there the whole time, waiting to be noticed.",
+  "The box was labelled, in {name}'s own handwriting, {topic}. {Name} had no memory of writing it.\n\nInside were a train ticket, a pressed leaf, half a birthday card and a photograph of a door. None of it explained anything. {Name} spread the pieces out on the kitchen table and put the kettle on.\n\nThe ticket was from a city they had visited once. The leaf might have been from the park near the old flat. The card was signed with an initial that could have belonged to three different people.\n\n{Name} rang the most likely one. There was a long pause at the other end, and then a laugh. Did they really not remember? It had been the night they sat up until four, deciding what mattered, and {topic} had come top of the list.\n\n{Name} looked at the leaf for a long time. Then they asked if the other person was free on Sunday, and whether they still took their coffee the same way, and put the box somewhere easier to reach."
+ ]
+}

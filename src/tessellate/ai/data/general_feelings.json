@@ -1,0 +1,108 @@
+{
+ "about": "Replies to a feeling or a piece of news. `said` is matched on the whole message.",
+ "cards": [
+  {
+   "said": "\\b(?:my|our) (?:dog|cat|pet|puppy|kitten|rabbit|hamster|horse) (?:just )?(?:died|passed away|was put down)\\b|\\blost my (?:dog|cat|pet)\\b",
+   "answers": [
+    "I'm so sorry. Losing a pet leaves a hole in every part of the day, and it's a real loss.\n\nThere's nothing you need to do right now. When you feel up to it, some people find it helps to write down a few things they loved about them. I can keep that somewhere safe for you. What were they like?",
+    "I'm really sorry. They were family, and it makes sense if today feels wrong without them.\n\nBe gentle with yourself for a while. If you'd like to tell me about them, I'm listening, and I can keep what you write."
+   ],
+   "asks": []
+  },
+  {
+   "said": "\\b(?:my|our) \\w+(?: \\w+)? (?:just )?(?:died|passed away)\\b|\\bi lost my (?:mum|mom|dad|father|mother|brother|sister|son|daughter|friend|grand\\w+|nan|pop|wife|husband|partner)\\b",
+   "answers": [
+    "I'm so sorry for your loss.\n\nThere is no right way to feel, and nothing has to be sorted out today. Let someone sit with you or bring you a meal if they offer. If it would help, tell me about them.",
+    "I'm very sorry. That is one of the hardest things there is.\n\nTake it an hour at a time. Eat something small, and let one person you trust know how you are. If practical things start piling up, I can hold the list so you don't have to."
+   ],
+   "asks": [
+    "How do I cope with grief"
+   ]
+  },
+  {
+   "said": "\\b(?:i|we) (?:just |finally |actually )?(?:got|landed|was offered|won|scored) (?:the |a |my |an? new |that )?(?:new )?(?:job|role|promotion|raise|place|offer|part|scholarship|house|contract)\\b|\\bi(?:'ve| have)? been promoted\\b|\\bgot promoted\\b",
+   "answers": [
+    "Congratulations. That's wonderful news, and you earned it.\n\nTake a moment to enjoy it before the paperwork starts. When do you begin?",
+    "That's brilliant, well done. All that effort paid off.\n\nWho gets to hear the news first?"
+   ],
+   "asks": [
+    "Remind me to reply to the offer tomorrow",
+    "How do I start a new job"
+   ]
+  },
+  {
+   "said": "\\bi (?:just |finally |actually )?(?:passed|aced|nailed|smashed|graduated)\\b",
+   "answers": [
+    "Well done, that's great news. All that study counted.\n\nHow are you going to celebrate?",
+    "Congratulations, you did it. Enjoy that feeling for a bit.\n\nWas it as hard as you expected?"
+   ],
+   "asks": []
+  },
+  {
+   "said": "\\bi (?:just )?(?:failed|bombed|flunked|messed up)\\b",
+   "answers": [
+    "I'm sorry, that stings, especially after the work you put in.\n\nOne result says how one day went, not what you can do. Give it a day, then find out two things: which parts went wrong, and what the next chance is. When you're ready I can help you plan the retake.",
+    "That's a rough one, I'm sorry.\n\nIt's all right to be disappointed today. Tomorrow, ask for the feedback if there is any: it usually shows two or three things to fix, not everything."
+   ],
+   "asks": [
+    "How do I study for an exam"
+   ]
+  },
+  {
+   "said": "^(?:i'?m|im|i am|i feel|feeling|i'm feeling|i have been feeling)(?: \\w+){0,3} (?:lonely|alone|isolated)\\b",
+   "answers": [
+    "I'm sorry, that's a heavy feeling, and a very common one.\n\nSomething small can help today: message one person and ask how they are, or go somewhere with people in it, even just a café or the library. You don't have to be good company.\n\nIs this a recent thing, or has it been a while?",
+    "That sounds hard, and I'm glad you said it.\n\nPick one person you haven't spoken to for a bit and send them a line. Most people are happier to hear from you than you'd guess. If it has gone on for weeks, a doctor or a helpline is a good call too, not a last resort."
+   ],
+   "asks": [
+    "How do I make friends"
+   ]
+  },
+  {
+   "said": "^(?:i'?m|im|i am|i feel|feeling|i'm feeling|i have been feeling)(?: \\w+){0,3} (?:sad|down|low|depressed|miserable|awful|terrible|heartbroken|hopeless|upset|empty|rubbish|like crap|blue)\\b",
+   "answers": [
+    "I'm sorry today is like that. You don't have to fix it straight away.\n\nIf you can, do one kind thing for your body: some water, something to eat, ten minutes outside. If you'd like to talk it through, tell me what happened. If nothing did and it has been like this for a couple of weeks, please tell a doctor or someone you trust.",
+    "That sounds hard, and I'm sorry.\n\nWould it help to write it out here? It doesn't have to make sense. If this has been going on for a while, or it gets heavier, talk to someone who can be with you: a friend, a doctor or a helpline."
+   ],
+   "asks": []
+  },
+  {
+   "said": "^(?:i'?m|im|i am|i feel|feeling|i'm feeling)(?: \\w+){0,3} (?:overwhelmed|burn(?:t|ed) out|swamped|snowed under)\\b",
+   "answers": [
+    "That's a lot to carry at once. Let's make it smaller.\n\nType everything that's on your mind, one thing per line and in no order. Then pick the one that hurts most if it slips, and leave the rest until that's done. I can keep the list so your head doesn't have to.",
+    "It makes sense to feel that way when everything asks for you at once.\n\nTry this: what must happen today, what can wait a week, and what could someone else do? Tell me the pile and I'll set it out in those three."
+   ],
+   "asks": [
+    "Plan my day"
+   ]
+  },
+  {
+   "said": "^(?:i'?m|im|i am|i feel|feeling|i'm feeling)(?: \\w+){0,3} (?:tired|exhausted|sleepy|knackered|shattered|worn out)\\b",
+   "answers": [
+    "Then today can be a short one. Do the one thing that can't wait, and let the rest move.\n\nIf you can, get some daylight and stop the screens an hour earlier tonight.",
+    "Rest counts as doing something. What's the least you could do today and still be all right tomorrow? Do that, then stop."
+   ],
+   "asks": [
+    "How do I sleep better"
+   ]
+  },
+  {
+   "said": "^(?:i'?m|im|i am|i feel|feeling|i'm feeling)(?: \\w+){0,2} (?:happy|great|good|excited|amazing|proud|over the moon|so happy|fantastic)\\b(?! at| with)",
+   "answers": [
+    "I'm glad to hear it. What's behind it?",
+    "That's lovely. It's worth a line in your notes, so you can find it again on a greyer day. What happened?"
+   ],
+   "asks": []
+  },
+  {
+   "said": "\\bwhat (?:should|do|can) i do with my life\\b|\\b(?:i feel|i'?m|im) (?:lost|stuck) in life\\b|\\bi (?:have no|don'?t have (?:a|any)|dont have (?:a|any)) (?:purpose|direction)\\b",
+   "answers": [
+    "Hardly anyone knows, and most people who look sure worked it out by trying things. So make the question smaller.\n\n1. **What would you do unpaid?** Think of the last time you lost track of the time.\n2. **What do you value?** Pick three: freedom, security, helping people, making things, learning, family, adventure.\n3. **Try one thing small.** An evening class, a day shadowing someone, a weekend project. A month of trying teaches more than a year of thinking.\n4. **Rule things out.** Knowing what you don't want is progress too.\n\nWhat have you enjoyed most in the last year, even a little?"
+   ],
+   "asks": [
+    "Help me decide between two things",
+    "Give me journal prompts"
+   ]
+  }
+ ]
+}

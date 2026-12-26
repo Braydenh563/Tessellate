@@ -1,0 +1,486 @@
+"""Changes text the person gives, by rule: grammar, tone, tense, length, order and common phrases (L-chat-3671).
+
+The words come back changed and nothing is added to what they say. Each change a rule cannot make well says so in one
+line, with what it did do; tidy, plain, formal, shorter and bullets are the writing desk's own passes (`composer_write`).
+"""
+
+from __future__ import annotations
+
+import functools
+import json
+import re
+from pathlib import Path
+
+from tessellate.ai.composer_request import Request
+
+_S = r"(?:^|(?<=[.!?\n]\s)|(?<=[.!?\n]))"
+
+
+def _cap(text: str) -> str:
+    """Each sentence's first letter raised."""
+    return re.sub(r"(^\s*|[.!?]\s+|\n\s*)([a-z])", lambda m: m[1] + m[2].upper(), text)
+
+
+def _stop(text: str) -> str:
+    text = text.strip()
+    return text if not text or re.search(r"[.!?:…)\"”']$", text) or "\n" in text else f"{text}."
+
+
+# --- verbs -------------------------------------------------------------------------
+
+_PAST_BE = {"am": "was", "is": "was", "are": "were", "'m": "was", "has": "had", "have": "had", "do": "did", "does": "did", "can": "could", "will": "would", "may": "might", "must": "had to",
+            "don't": "didn't", "doesn't": "didn't", "isn't": "wasn't", "aren't": "weren't", "can't": "couldn't", "won't": "wouldn't", "cannot": "could not", "haven't": "hadn't", "hasn't": "hadn't", "dont": "didn't", "doesnt": "didn't"}
+_JOINED_BE = {"i'm": "I was", "he's": "he was", "she's": "she was", "it's": "it was", "we're": "we were", "they're": "they were", "you're": "you were", "there's": "there was", "that's": "that was"}
+_PRONOUN = frozenset("i you we they he she it who".split())
+_SKIP = frozenset("not never always often usually also just really still already then only sometimes quickly slowly".split())
+_NOT_VERBS = frozenset("the a an and or but so to of in on at for with from by my your his her our their this that these those it's as if when while because than there here very too home today every each some any no all both".split())
+
+
+@functools.lru_cache(maxsize=1)
+def _irregular() -> dict[str, str]:
+    from tessellate.ai import factgraph
+
+    out = {lemma: pasts.split()[0] for lemma, pasts, _p in factgraph._IRREGULAR if lemma != "be"}  # noqa: SLF001
+    return {**out, "read": "read", "put": "put", "let": "let", "set": "set", "cost": "cost", "hurt": "hurt", "hit": "hit", "shut": "shut", "sleep": "slept", "swim": "swam", "sing": "sang", "sit": "sat", "stand": "stood", "teach": "taught", "wake": "woke",
+            "wear": "wore", "win": "won", "sell": "sold", "ride": "rode", "ring": "rang", "steal": "stole", "throw": "threw", "hide": "hid", "lend": "lent", "keep": "kept", "hear": "heard", "hold": "held", "understand": "understood", "leave": "left", "lie": "lay", "shine": "shone", "spend": "spent"}
+
+
+def past_of(verb: str) -> str:
+    low = verb.lower()
+    if low in _irregular():
+        return _irregular()[low]
+    if low.endswith("e"):
+        return f"{low}d"
+    if re.search(r"[^aeiou]y$", low):
+        return f"{low[:-1]}ied"
+    if re.fullmatch(r"[^aeiou]*[aeiou][bdglmnprt]", low):
+        return f"{low}{low[-1]}ed"
+    return f"{low}ed"
+
+
+def _base(word: str) -> str:
+    """"walks" as "walk", "goes" as "go", when the word is a verb that way."""
+    low = word.lower()
+    tried = [low, low[:-1] if low.endswith("s") and not low.endswith("ss") else "", low[:-2] if low.endswith("es") else "", f"{low[:-3]}y" if low.endswith("ies") else ""]
+    return next((t for t in tried if t and _is_verb(t)), "")
+
+
+@functools.lru_cache(maxsize=2048)
+def _is_verb(word: str) -> bool:
+    from tessellate.ai import reference
+
+    if word in _NOT_VERBS or word in _PRONOUN:
+        return False
+    if word in _irregular():
+        return True
+    rows = reference.senses(word)[1] if reference._words().get(word) else []  # noqa: SLF001
+    return any(row[0].startswith("v") for row in rows)
+
+
+def _verb_first(word: str) -> bool:
+    from tessellate.ai import reference
+
+    rows = reference._words().get(word) or []  # noqa: SLF001
+    return word in _irregular() or bool(rows) and rows[0][0].startswith("v")
+
+
+class _Past:
+    """One pass over the words, holding what the clause so far allows: a verb moves after its subject, or after an
+    "and" that carries the subject on, and never once a helper ("did", "to") has taken the tense."""
+
+    def __init__(self) -> None:
+        self.out: list[str] = []
+        self.ready, self.subject, self.held = True, "", False
+
+    def stop(self, piece: str) -> None:
+        """A space or a mark between words; a mark opens a clause."""
+        if re.search(r"[.!?;,\n]", piece):
+            self.ready, self.subject, self.held = True, "", self.held and "," in piece
+        self.out.append(piece)
+
+    def word(self, piece: str) -> None:
+        low = piece.lower().replace("’", "'")
+        made = self._small(low)
+        if made is None:
+            made = self._verb(low) or piece
+        made = made or piece
+        self.out.append(made[:1].upper() + made[1:] if piece[:1].isupper() else made)
+
+    def _small(self, low: str) -> str | None:
+        """Pronouns, helpers and joining words: what to write in its place, "" to leave it, None when it is another word."""
+        if low in _JOINED_BE:
+            self.ready, self.held = False, True
+            return _JOINED_BE[low]
+        if low in _PRONOUN:
+            self.subject, self.ready, self.held = low, True, False
+        elif low in ("and", "or", "but", "then"):
+            self.ready = not self.held
+        elif low == "to":
+            self.ready, self.subject = False, ""
+        elif low not in _SKIP:
+            return self._helper(low)
+        return ""
+
+    def _helper(self, low: str) -> str | None:
+        if low not in _PAST_BE or not (self.ready or self.subject):
+            return None
+        made = "were" if _PAST_BE[low] == "was" and self.subject in ("we", "you", "they") else _PAST_BE[low]
+        self.ready, self.held, self.subject = False, low not in ("have", "has"), ""
+        return made
+
+    def _verb(self, low: str) -> str:
+        base = _base(low) if self.ready and not self.held else ""
+        moves = bool(base) and bool(self.subject or _takes_verb(self.out, low, base))
+        self.ready, self.subject = self.ready and not moves, ""
+        return past_of(base) if moves else ""
+
+
+def to_past(text: str) -> str:
+    """The verbs of each clause moved to the past tense."""
+    past = _Past()
+    for piece in re.findall(r"[\w'’]+|[^\w'’]+", text):
+        past.word(piece) if re.match(r"[\w']", piece) else past.stop(piece)
+    return "".join(past.out)
+
+
+def _takes_verb(before: list[str], word: str, base: str) -> bool:
+    """A verb with no pronoun before it: "and eat", or "the dog runs"."""
+    last = next((w.lower() for w in reversed(before) if re.match(r"\w", w)), "")
+    if last in ("and", "or", "but", "then"):
+        return _verb_first(base)
+    said = [w.lower() for w in before if re.match(r"\w", w)]
+    named = len(said) > 1 and said[-2] in ("the", "my", "our", "his", "her", "their", "your", "a", "an")
+    return bool(last) and word != base and last not in _NOT_VERBS and (named or _verb_first(base))
+
+
+# --- grammar -----------------------------------------------------------------------
+
+_ING_OR = r"(?=(?:not |all |both |still |just |already )?(?!(?:thing|things|wedding|building|meeting|training|evening|morning|clothing|feeling|painting|string|king|wing|ring|ceiling|parking|housing|spelling|writing|reading|timing|funding|rating|landing|dressing|setting)s?\b)(?:\w{2,}ing|gone|here|there|happy|late|ready|sorry|sure|right|wrong|very|so|too|a|an)\b)"
+_THIRD = r"(?:he|she|it|everyone|everybody|someone|nobody)"
+_FIXES: tuple[tuple[re.Pattern, object, str], ...] = tuple((re.compile(p, re.I), r, why) for p, r, why in (
+    (rf"{_S}(?:their|there) {_ING_OR}(?!(?:very|so|right|a|an) \w+ (?:is|was|are)\b)", "they're ", "“they're” is “they are”"),
+    (rf"\byour {_ING_OR}(?!(?:right|ready|sorry|late|happy|very|wrong) \w+)", "you're ", "“you're” is “you are”"),
+    (r"\byou'?re (?=(?:letter|email|message|house|car|name|phone|help|reply|order|account|book|dog|cat|mum|mom|dad|friend|job|work|turn|idea|team|boss|time|own|money|bag|coat|shoes|kids|birthday|support|patience)\b)", "your ", "“your” shows it belongs to you"),
+    (rf"\b({_THIRD}) (?:don't|dont|do not)\b", r"\1 doesn't", "“doesn't” goes with he, she and it"),
+    (rf"\b({_THIRD}) have\b", r"\1 has", "“has” goes with he, she and it"),
+    (r"(?<!if )(?<!wish )(?<!though )\b(he|she|it) were\b", r"\1 was", "“was” goes with he, she and it"),
+    (r"\b(we|they|you) was\b", r"\1 were", "“were” goes with we, you and they"),
+    (r"\b(i) (?:is|are)\b", r"\1 am", "“am” goes with I"),
+    (r"\bless (?=(?:people|cars|books|things|days|hours|items|mistakes|friends|students|notes|emails|meetings|jobs)\b)", "fewer ", "“fewer” is for things you can count"),
+    (r"\b(more) (better|worse|bigger|faster|easier|older|smaller|cheaper)\b", r"\2", "the “more” is already in the word"),
+    (r"\ba (?=(?:apple|egg|hour|idea|orange|umbrella|example|email|old|easy|important|interesting|honest|animal|exam|answer|error|elephant|icon|open|empty)\b)", "an ", "“an” comes before a vowel sound"),
+    (r"\bshould of\b", "should have", "“should have”, not “should of”"),
+    (r"\bdidn't (went|saw|ate|did|had|came|took|got|knew|made)\b", lambda m: f"didn't {_lemma(m[1])}", "“didn't” already carries the past"),
+))
+_WITH_ME = re.compile(rf"{_S}(?:(me|him|her|them|us) and (me|him|her|them|us|my \w+|[A-Z]\w+)|((?:my \w+|[A-Z]\w+)) and (me|him|her|them|us)) (?=(\w+))", re.I)
+_SUBJECT = {"me": "I", "him": "he", "her": "she", "them": "they", "us": "we"}
+_LAST_TIME = re.compile(r"\b(?:yesterday|last (?:night|week|month|year|monday|tuesday|wednesday|thursday|friday|saturday|sunday)|\w+ (?:days?|weeks?|months?|years?) ago)\b", re.I)
+
+
+def _lemma(past: str) -> str:
+    return next((k for k, v in _irregular().items() if v == past.lower()), {"did": "do", "had": "have"}.get(past.lower(), past))
+
+
+def _subjects(found: re.Match) -> str:
+    """"me and him goes" as "he and I go": subject forms, with "I" last."""
+    names = [_SUBJECT.get(n.lower(), n) for n in (found[1] or found[3], found[2] or found[4])]
+    names.sort(key=lambda n: n == "I")
+    return f"{names[0]} and {names[1]} "
+
+
+def mend(text: str) -> tuple[str, list[str]]:
+    """(the text with its grammar and spelling put right, what changed and why)."""
+    from tessellate.ai import proofread
+
+    why: list[str] = []
+    for pattern, put, reason in _FIXES:
+        made = pattern.sub(put, text)
+        if made != text:
+            text = made
+            why.append(reason)
+    if found := _WITH_ME.search(text):
+        head, tail = text[:found.start()] + _subjects(found), text[found.end():]
+        verb = found[5]
+        base = {"is": "are", "was": "were", "has": "have"}.get(verb.lower()) or (_base(verb) if verb.lower().endswith("s") else "")
+        text = head + (base + tail[len(verb):] if base else tail)
+        why.append(f"“{_subjects(found).strip()}” is who did it, so it takes the subject form")
+    if _LAST_TIME.search(text) and (moved := _one_past(text)) != text:
+        text = moved
+        why.append("the time word puts it in the past")
+    fixed, changes = proofread.proofread(text)
+    why += ["a word was there twice" if "doubled word" in (a, b) else f"“{b}”, not “{a}”" for a, b in changes if b != "capitals" and a.lower() != b.lower()]
+    return _stop(_cap(re.sub(r"\s+([,.;:!?])", r"\1", fixed))), why
+
+
+def _one_past(text: str) -> str:
+    """Only the sentences that say when are moved: "I go yesterday. I like it." keeps its second."""
+    parts = re.split(r"(?<=[.!?])(\s+)", text)
+    return "".join(_joined_past(p) if _LAST_TIME.search(p) else p for p in parts)
+
+
+def _joined_past(sentence: str) -> str:
+    pair = re.match(r"((?:\w+ )?\w+ and (?:I|he|she|they|we|\w+) )(\w+)\b", sentence)
+    if pair and (base := _base(pair[2])):
+        return pair[1] + past_of(base) + sentence[pair.end():]
+    return to_past(sentence)
+
+
+# --- tone --------------------------------------------------------------------------
+
+_RUSH = re.compile(r",?\s*\b(?:right now|immediately|asap|a\.s\.a\.p\.?|now|straight away|at once|hurry up)\b", re.I)
+_RUDE = re.compile(r"\b(?:stupid|dumb|damn|bloody|crap|idiotic?|useless|the hell|ffs|wtf)\b\s*", re.I)
+_ORDER = re.compile(r"^(?:please |just |hey,? |you (?:need|have) to |you must |i need you to |i want you to )*(?P<do>[a-z]+)\b(?P<rest>.*)$", re.I)
+
+
+def polite(text: str) -> str:
+    out, rushed = [], False
+    for sentence in re.split(r"(?<=[.!?])\s+", text.strip()):
+        plain = _RUDE.sub("", sentence.strip().rstrip(".!"))
+        calm = _RUSH.sub("", plain).strip(" ,")
+        rushed = rushed or calm != plain
+        out.append(_asked(calm, calm != plain))
+    said = _cap(" ".join(o for o in out if o))
+    return said if re.search(r"\bthank", said, re.I) else f"{said} Thank you."
+
+
+def _asked(text: str, hurry: bool) -> str:
+    when = " when you get a chance" if hurry else ""
+    if not text:
+        return ""
+    if text.endswith("?"):
+        return re.sub(r"^(?:can|will) you\b", "Could you please", text, flags=re.I)
+    if want := re.match(r"(?:i want|i need|give me|gimme|get me) (?!you\b)(.+)", text, re.I):
+        return f"Could I please have {want[1]}{when}?"
+    found = _ORDER.match(text)
+    if re.match(r"(?:don't|do not|stop|never)\b", text, re.I):
+        rest = re.sub(r"^(?:don't|do not|never) ", "not ", text, flags=re.I)
+        return f"Could you please {rest[0].lower()}{rest[1:]}{when}?"
+    if found and _is_verb(found["do"].lower()) and _verb_first(found["do"].lower()) or found and found["do"].lower() in ("send", "call", "email", "answer", "reply", "help", "turn", "clean", "close", "open", "move", "check", "pay", "finish"):
+        return f"Could you please {found['do'].lower()}{found['rest']}{when}?"
+    return _stop(text)
+
+
+_HEDGE = re.compile(r"\b(?:i (?:just )?(?:think|feel like|guess|suppose|believe)(?: that)?|maybe|perhaps|possibly|probably|kind of|sort of|just|a (?:little )?bit|in my opinion|if that makes sense|if that's ok(?:ay)?|sorry,? but|i'm no expert,? but|hopefully|somewhat|might want to)\b,?\s*", re.I)
+
+
+def confident(text: str) -> str:
+    made = _HEDGE.sub("", text)
+    hedged = made != text
+    if hedged:
+        made = re.sub(r"\b(we|i|you|they|it) (?:could|might|may)\b", r"\1 should", made, flags=re.I)
+    made = re.sub(r"\bi would like to\b", "I want to", made, flags=re.I)
+    return _stop(_cap(re.sub(r"\bi\b", "I", " ".join(made.split()))))
+
+
+_FRIENDLY = (("I am", "I'm"), ("it is", "it's"), ("cannot", "can't"), ("do not", "don't"), ("does not", "doesn't"), ("we are", "we're"), ("you are", "you're"), ("will not", "won't"), ("I will", "I'll"), ("we will", "we'll"), ("I have", "I've"), ("is not", "isn't"),
+             ("Dear", "Hi"), ("regarding", "about"), ("assist", "help"), ("inform", "tell"), ("require", "need"), ("purchase", "buy"), ("Kind regards", "Thanks"), ("Yours sincerely", "Thanks"), ("therefore", "so"), ("however", "but"))
+
+
+def casual(text: str) -> str:
+    for stiff, easy in _FRIENDLY:
+        text = re.sub(rf"\b{stiff}\b", lambda m, e=easy: e[0].upper() + e[1:] if m[0][0].isupper() else e, text, flags=0 if stiff[0].isupper() else re.I)
+    return _stop(_cap(text))
+
+
+_ASKS_IT = re.compile(r"^(?:(?:hello|hi|dear \w+)[,.]? )?(?:please )?(?:can|could|would|will|is|are|do|does|did|what|when|where|who|how|why|which)\b", re.I)
+
+
+def formal(text: str) -> str:
+    """The desk's formal pass, then the openers and questions a letter needs: "hey can u" is "Hello, could you"."""
+    from tessellate.ai import composer_tidy
+
+    made = re.sub(r"\bdocs\b", "documents", mend(composer_tidy.formally(text))[0], flags=re.I)
+    made = re.sub(r"^(hello|hi)[,.]? (?=\w)", "Hello, ", made, flags=re.I)
+    made = re.sub(r",?\s+(thank you)[.]?$", r". Thank you.", made, flags=re.I)
+    made = re.sub(r"^((?:Hello, )?)[Cc]an you\b", r"\1could you", made)
+    said = [f"{p.rstrip('.')}?" if _ASKS_IT.match(p) else p for p in re.split(r"(?<=[.!?])\s+", made)]
+    return _stop(_cap(" ".join(said)))
+
+
+# --- order and count ---------------------------------------------------------------------
+
+
+def _items(text: str) -> list[str]:
+    lines = [re.sub(r"^\s*(?:[-*•]|\d+[.)])\s*", "", x).strip() for x in text.split("\n") if x.strip()]
+    found = lines if len(lines) > 1 else [p.strip() for p in re.split(r"\s*[,;]\s*(?:and\s+)?|\s+and\s+", text.strip().rstrip(".")) if p.strip()]
+    return found if len(found) > 1 else text.split()
+
+
+def _sorted(request: Request) -> str:
+    items = _items(request.given)
+    numbers = [re.fullmatch(r"-?[\d,]*\.?\d+", i) for i in items]
+    key = (lambda i: float(i.replace(",", ""))) if all(numbers) else str.casefold
+    if re.search(r"\b(?:shortest|by length)\b", request.low):
+        key = len
+    made = sorted(items, key=key, reverse=bool(re.search(r"\b(?:reverse|descending|z to a|z-a|largest first|highest first|biggest first)\b", request.low)))
+    return "\n".join(f"- {i}" for i in made)
+
+
+def _counted(text: str) -> str:
+    solid = len(re.sub(r"\s", "", text))
+    words, letters = len(re.findall(r"[\w'’-]+", text)), len(text)
+    sentences = len(re.findall(r"[.!?]+(?:\s|$)", text)) or 1
+    return f"**{words} word{'s' * (words != 1)}**, {letters} characters with spaces ({solid} without), in {sentences} sentence{'s' * (sentences != 1)}."
+
+
+# --- phrases -----------------------------------------------------------------------------
+
+_INTO = re.compile(r"\b(?:to|in|into) (?P<to>[a-z]+)\??$", re.I)
+_SAY = re.compile(r"^(?:translate|how (?:do|would) (?:you|i|u) say|how to say|say|what is|whats|what's|what's the \w+ (?:word )?for)\s+", re.I)
+
+
+@functools.lru_cache(maxsize=1)
+def _phrases() -> dict:
+    return json.loads((Path(__file__).parent / "data" / "general_phrases.json").read_text(encoding="utf-8"))
+
+
+_ASKS_WORDS = re.compile(r"\btranslat|\bhow (?:do|would|to) .*\bsay\b|^say\b")
+
+
+def _phrase(request: Request, before: str) -> str:
+    """The words to be put in another language, without the asking round them."""
+    said = request.given or _SAY.sub("", before)
+    said = re.sub(r"[\"“”?.!]", "", said.lower().replace("’", "'")).strip()
+    return re.sub(r"^this(?: phrase| sentence)?$", "", said)
+
+
+def _translated(request: Request) -> str | None:
+    """A common phrase in another language; for anything longer, where the offline translator is."""
+    held, low = _phrases(), request.low
+    found = _INTO.search(low)
+    language = found["to"].title().replace("Mandarin", "Chinese") if found else ""
+    known = language in held["languages"]
+    if not known and not _ASKS_WORDS.search(low):
+        return None
+    said = _phrase(request, low[:found.start()] if found else low)
+    key = said if said in held["phrases"] else held["also"].get(said, "")
+    if key and (known or not language):
+        shown, words = f"“{said[0].upper()}{said[1:]}”", held["phrases"][key]
+        if known:
+            return f"{shown} in {language} is **{words[held['languages'].index(language)]}**."
+        return f"{shown}:\n\n" + "\n".join(f"- **{name}:** {word}" for name, word in zip(held["languages"], words))
+    return _translator(held["languages"]) if said and re.search(r"\btranslat|\bsay\b", low) else None
+
+
+def _translator(languages: list[str]) -> str:
+    from tessellate.ai import translate
+
+    if translate.installed_pairs():
+        offline = "“Translate this”, in the menu of a selected passage, does it offline."
+    else:
+        offline = translate.INSTALL_HINT.replace("Translate this needs the offline translator.", "Whole sentences need the offline translator.")
+    return (f"I can't translate that one by rule. {offline}\n\nWithout it I know common phrases such as hello, thank you and where is the toilet, "
+            f"in {', '.join(languages[:-1])} and {languages[-1]}.")
+
+
+# --- the way in ----------------------------------------------------------------------------
+
+_CORRECT = re.compile(r"\b(?:is (?:this|it)(?: sentence)? (?:correct|right|ok|grammatical\w*)|(?:fix|check|correct)\b.*\b(?:grammar|spelling|sentence|this|mistakes?|typos?)|proof ?read|grammar|spelling mistakes?)\b", re.I)
+
+
+def _why(changes: list[str]) -> str:
+    listed = list(dict.fromkeys(changes))[:6]
+    return "\n\nWhat changed:\n\n" + "\n".join(f"- {c[0].upper()}{c[1:]}" for c in listed) if listed else ""
+
+
+def _corrected(request: Request) -> str:
+    made, why = mend(request.given)
+    if re.sub(r"\W", "", made) == re.sub(r"\W", "", request.given):
+        return "That reads as correct to me: the spelling and the common grammar slips are fine. My check is by rule, so an unusual slip could still get past it."
+    if re.search(r"\bis (?:this|it)\b", request.low):
+        return f"Not quite. It should be:\n\n> {made}{_why(why)}"
+    return f"{made}{_why(why)}"
+
+
+def _simply(text: str) -> str:
+    """Plainer words, then what the hard ones mean: a rule cannot retell it, a dictionary can open it up."""
+    from tessellate.ai import composer_write, reference
+    from tessellate.ai.common_words import WORDS
+
+    made = composer_write.plainly(text)
+    hard = [w for w in dict.fromkeys(re.findall(r"[a-z]{7,}", made.lower())) if w not in WORDS]
+    meanings = []
+    for word in hard:
+        key, rows = reference.senses(word)
+        if key and rows and len(meanings) < 5 and rows[0][1]:
+            meanings.append(f"- **{key}**: {rows[0][1]}")
+    return made + ("\n\nThe harder words:\n\n" + "\n".join(meanings) if meanings else "")
+
+
+def _passes() -> tuple:
+    from tessellate.ai import composer_write
+
+    return (
+        (r"\bpolite|\bnicer?\b|\bkinder\b|\bless (?:rude|harsh|blunt)\b|\bsofter\b", lambda r: polite(r.given)),
+        (r"\bconfident|\bassertive|\bstronger\b|\bless (?:hesitant|unsure)\b", lambda r: confident(r.given)),
+        (r"\bpast tense\b|\bin the past\b", lambda r: _stop(_cap(re.sub(r"\bi\b", "I", to_past(r.given))))),
+        (r"\b(?:casual|friendl(?:y|ier)|informal|relaxed|warmer|less formal)\b", lambda r: casual(r.given)),
+        (r"\b(?:formal|professional|business)\b", lambda r: formal(r.given)),
+        (r"\b(?:alphabetical|alphabeti[sz]e|sort|in order|ascending|descending|numerical)\b", _sorted),
+        (r"\b(?:how many (?:words|letters|characters)|word count|count the (?:words|letters))\b", lambda r: _counted(r.given)),
+        (r"\b(?:bullets?|bullet points?|a list|checklist)\b", lambda r: _bulleted(r.given)),
+        (r"\b(?:summari[sz]e|summary|sum up|sum this up|tl;?dr|main points?|key points?|gist)\b", lambda r: _summed(r.given)),
+        (r"\b(?:short(?:er|en)|concise|condense|trim|cut|brief(?:er)?|tighten)\b", lambda r: _cap(composer_write.shorter(r.given))),
+        (r"\b(?:upper ?case|capitals|all caps)\b", lambda r: r.given.upper()),
+        (r"\blower ?case\b", lambda r: r.given.lower()),
+        (r"\btitle case\b", lambda r: _titled(r.given)),
+        (r"\b(?:reverse|backwards)\b", lambda r: r.given[::-1]),
+        (r"\b(?:explain|simpl\w+|plain(?:er)?|easier|what does this mean|clearer|eli5)\b", lambda r: _simply(r.given)),
+        (_CORRECT.pattern, _corrected),
+        (r"\b(?:rewrite|reword|rephrase|paraphrase|improve|better|edit|polish|fix|flow)\b", _improved),
+    )
+
+
+def _titled(text: str) -> str:
+    small = {"a", "an", "the", "and", "or", "but", "of", "in", "on", "at", "to", "for", "with", "by"}
+    return " ".join(w if i and w.lower() in small else w[:1].upper() + w[1:] for i, w in enumerate(text.split()))
+
+
+def _bulleted(text: str) -> str:
+    parts = [p.strip(" .") for p in re.split(r"(?:[,;]\s*(?:and\s+)?|\s+and\s+|[.]\s+)(?:then\s+|also\s+)?(?=(?:\w+)\b)|\n+", text) if p and p.strip(" .")]
+    parts[0] = re.sub(r"^(?:we|i|you) (?:need|have|want) (?:to )?(?=\w)", "", parts[0], flags=re.I) if parts else ""
+    from tessellate.ai import composer_write
+
+    prose = max((len(p.split()) for p in parts), default=0) > 9
+    return composer_write.to_bullets(text) if prose or len(parts) < 2 else "\n".join(f"- {p[0].upper()}{p[1:]}" for p in parts if p)
+
+
+def _summed(text: str) -> str:
+    from tessellate.ai import composer_write
+
+    made = composer_write.summary_of(text)
+    if not made or len(made) > 0.9 * len(text):
+        made = _cap(composer_write.shorter(text))
+    return made
+
+
+def _improved(request: Request) -> str:
+    from tessellate.ai import composer_write
+
+    made = composer_write.shorter(composer_write.plainly(mend(request.given)[0])) or mend(request.given)[0]
+    return _stop(_cap(made))
+
+
+def _given_after(request: Request) -> str:
+    """Text named with no colon: "make send me the file more polite" is rare, "fix the grammar in he go home" is not."""
+    found = re.search(r"\b(?:grammar|spelling|sentence|words?) (?:in|of|is|are in|are)\s+(.{6,})$", request.text, re.I)
+    return found[1].strip() if found else ""
+
+
+def answer(request: Request) -> str | None:
+    from dataclasses import replace
+
+    if (made := _translated(request)) is not None:
+        return made
+    given = request.given or _given_after(request)
+    if len(given) < 3 or len(given) > 20000:
+        return None
+    request = replace(request, given=given)
+    asked = request.low if request.given not in request.low else request.low.replace(request.given.lower(), "")
+    for pattern, change in _passes():
+        if re.search(pattern, asked, re.I):
+            made = change(request).strip()
+            if made and re.sub(r"\W", "", made) == re.sub(r"\W", "", request.given) and change is not _corrected:
+                return f"{made}\n\nThat already does what you asked, so there was nothing for a rule to change."
+            return made or None
+    return None

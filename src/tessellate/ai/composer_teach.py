@@ -1,0 +1,288 @@
+"""Explains and defines with no model: a written lesson, a country's facts, a word's meaning, or the encyclopedia (L-chat-3671).
+
+Nothing here comes from the notes, and nothing is made up: each answer is a card written for the app, a dictionary sense
+or an encyclopedia's own sentences, and the last two carry their source. When the reference has the subject but not what
+was asked of it ("when", "who", "why"), the answer says so before it gives what there is.
+"""
+
+from __future__ import annotations
+
+import re
+from dataclasses import replace
+
+from tessellate.ai import composer_known, reference, related_terms
+from tessellate.ai.composer_request import Request
+
+_WHOLE = re.compile(r"(?<=[.?])\s+(?=[A-Z\"“(\d])")
+
+
+def sentences(text: str) -> list[str]:
+    return [s.strip() for s in _WHOLE.split(" ".join(text.split())) if s.strip()]
+
+
+def _shaped(request: Request, text: str) -> str:
+    """The opening as it was asked for: one sentence, a list, or as it is."""
+    parts = sentences(text)
+    if request.brief:
+        return parts[0] if parts else text
+    if request.form in ("bullet points", "bullets", "list"):
+        return "\n".join(f"- {p}" for p in parts)
+    return text
+
+
+# --- words ---------------------------------------------------------------------
+
+_MEANING = re.compile(r"^(?:whats? |what's |what is |what are )?(?:the )?(?:(?:definition|meaning) of |define |what does |what do )(?:the (?:word|term|phrase) )?(?P<w>.+?)(?: means?| mean in english)?$")
+_SAME_WORDS = re.compile(r"(?:synonyms?|another word|other words?|different word|similar words?|words? like|alternatives?) (?:for|of|to)?\s*(?:the word )?(?P<w>[a-z' -]+)$")
+_OPPOSITE = re.compile(r"(?:opposite|antonyms?) (?:of|for|to)\s*(?:the word )?(?P<w>[a-z' -]+)$")
+_SPELL = re.compile(r"(?:how (?:do|to|would) ?(?:you|i|u)? ?spell|^spell|spelling of|correct spelling (?:of|for))\s+(?:the word )?(?P<w>[a-z' -]+)$")
+_STANDS = re.compile(r"(?:what (?:does|do|is) )?(?P<w>[a-z][a-z.&]{1,9}) (?:stands? for|short for|an? (?:acronym|abbreviation) for)$|(?:full form|long form) of (?P<w2>[a-z.&]{2,9})$")
+_PARTS = {"noun": "noun", "n": "noun", "v": "verb", "a": "adjective", "s": "adjective", "r": "adverb"}
+
+
+def _word(request: Request) -> str | None:
+    low = request.low.strip("\"'“” ").replace('"', "")
+    for pattern, reader in ((_SPELL, _spelt), (_SAME_WORDS, _same), (_OPPOSITE, _opposite), (_STANDS, _stands)):
+        if found := pattern.search(low):
+            return reader(next(g for g in found.groups() if g).strip())
+    found = _MEANING.match(low)
+    return meaning(found["w"].strip()) if found else meaning(request.object.lower().strip("\"'“” ?.!"))
+
+
+def meaning(word: str) -> str | None:
+    if len(word.split()) > 4:
+        return None
+    key, rows = reference.senses(word)
+    if not rows:
+        return None
+    lines = [_sense(row) for row in rows[:3]]
+    numbered = "\n".join(f"{i}. {line}" for i, line in enumerate(lines, 1))
+    said = f"**{key}** {lines[0]}" if len(lines) == 1 else f"**{key}**\n\n{numbered}"
+    return "\n\n".join(p for p in (said, _near(key, rows[:2]), reference.WORD_CREDIT) if p)
+
+
+def _near(key: str, rows: list) -> str:
+    """The words of the same and of the opposite meaning, in one line."""
+    same = list(dict.fromkeys(w for row in rows for w in row[3] if w.lower() != key))[:5]
+    away = next((row[4] for row in rows if row[4]), "")
+    more = [f"Similar words: {', '.join(same)}." if same else "", f"Opposite: {_listed(away)}." if away else ""]
+    return " ".join(m for m in more if m)
+
+
+def _listed(words: str | list) -> str:
+    return words if isinstance(words, str) else ", ".join(words[:3])
+
+
+def _sense(row: list) -> str:
+    part, what, example = _PARTS.get(row[0], row[0]), row[1], row[2]
+    return f"({part}): {what[:1].lower()}{what[1:]}".rstrip(".") + "." + (f" For example: “{example}”." if example else "")
+
+
+def _same(word: str) -> str | None:
+    key, rows = reference.senses(word)
+    groups = [(row, [w for w in row[3] if w.lower() != key]) for row in rows]
+    lines = [f"- **{', '.join(same[:6])}** ({_PARTS.get(row[0], row[0])}: {row[1]})" for row, same in groups if same][:3]
+    everyday = [w for w in related_terms._thesaurus(key or word) if w != key][:8]
+    if everyday:
+        return f"Other words for **{key or word}**: **{', '.join(everyday)}**." + ("\n\nBy meaning:\n\n" + "\n".join(lines) if lines else "") + f"\n\n{reference.WORD_CREDIT}"
+    if not lines:
+        return meaning(word)
+    return f"Other words for **{key}**:\n\n" + "\n".join(lines) + f"\n\n{reference.WORD_CREDIT}"
+
+
+def _opposite(word: str) -> str | None:
+    key, rows = reference.senses(word)
+    found = next((row for row in rows if row[4]), None)
+    if not found:
+        return f"The built-in dictionary lists no opposite for **{key}**.\n\n{meaning(word)}" if key else None
+    return f"The opposite of **{key}** is **{_listed(found[4])}**. Here {key} means {found[1]}.\n\n{reference.WORD_CREDIT}"
+
+
+def _spelt(word: str) -> str | None:
+    key, rows = reference.senses(word)
+    if not rows:
+        return None
+    doubles = [f"a double {c}" for c in dict.fromkeys(a for a, b in zip(key, key[1:]) if a == b)]
+    return f"**{key}**" + (f", with {' and '.join(doubles)}" if doubles else "") + f". It means: {rows[0][1]}."
+
+
+def _stands(short: str) -> str | None:
+    found = reference.article(short, mend=False)
+    letters = re.sub(r"[^a-z]", "", short)
+    if not found or found.title.lower() == short:
+        return None
+    first = "".join(w[0] for w in re.split(r"[\s-]+", found.title.lower()) if w and (w not in ("of", "the", "and", "for") or len(letters) > 3))
+    whole = first == letters or "".join(w[0] for w in found.title.lower().split() if w not in ("of", "the", "and", "for")) == letters
+    return f"{short.upper()} stands for **{found.title.lower() if found.title[1:].islower() else found.title}**.\n\n{found.text}\n\n{found.credit}" if whole or letters[:1] == found.title[:1].lower() else None
+
+
+# --- countries -----------------------------------------------------------------
+
+_NATION = re.compile(r"\b(?P<what>capital|population|currency|money|languages?|continent)\b(?: city)?(?: (?:of|in|is|do|does|used|spoken|they|speak|use|people|has|have))*\s+(?:the )?(?P<where>[a-zà-ÿ' -]{3,40}?)(?: (?:use|speak|have|on|in))?$")
+_NATION_AFTER = re.compile(r"\b(?:what|which) (?P<what>language|currency|money|continent) (?:do|does|is|are|did)? ?(?:they |people )?(?:speak in |spoken in |use in |used in )?(?:the )?(?P<where>[a-zà-ÿ' -]{3,40}?)(?: (?:use|speak|have|on|in))*$")
+_HOW_MANY = re.compile(r"\bhow many people (?:live|are|are there)(?: living)? in (?:the )?(?P<where>[a-zà-ÿ' -]{3,40})$")
+_CAPITAL_OF = re.compile(r"^(?:(?:what|which) country (?:is|has) )?(?P<city>[a-zà-ÿ' -]{3,30}?) (?:is )?(?:the )?capital of (?:what|which)(?: country)?$")
+
+
+def _nation(request: Request) -> str | None:
+    low = request.low
+    if found := _HOW_MANY.search(low):
+        return _nation_fact("population", found["where"])
+    for pattern in (_NATION_AFTER, _NATION):
+        if (found := pattern.search(low)) and (said := _nation_fact(found["what"], found["where"])):
+            return said
+    if (found := _CAPITAL_OF.search(low)) and (name := next((n for n, r in reference.countries().items() if found["city"].strip() in [c.lower() for c in r["capital"]]), "")):
+        return f"{found['city'].strip().title()} is the capital of **{name}**.\n\n{reference.COUNTRY_CREDIT}"
+    return None
+
+
+def _nation_fact(what: str, where: str) -> str | None:
+    found = reference.country(where.strip())
+    if not found:
+        return None
+    name, row = found
+    of = f"the {name}" if name.startswith(("United", "Republic", "Democratic", "Netherlands", "Philippines", "Bahamas", "Maldives", "Czech", "Central African", "Federated", "Dominican Republic", "Gambia", "Solomon", "Marshall")) else name
+    what = {"money": "currency", "languages": "language"}.get(what, what)
+    if what == "population":
+        said = _population(row.get("population") or 0)
+        return f"About **{said}** people live in {of}. That is Wikidata's figure when the app shipped, so today's will differ a little.\n\n{reference.COUNTRY_CREDIT}" if said else None
+    values = row.get(what) or []
+    if not values:
+        return None
+    many = len(values) > 1
+    shown = f"**{_and(values[:6])}**" + (f", and {len(values) - 6} more" if len(values) > 6 else "")
+    lead = {"capital": f"The capital{'s' * many} of {of} {'are' if many else 'is'} {shown}.", "currency": f"{of[0].upper()}{of[1:]} uses the {shown}.",
+            "language": f"The official language{'s' * many} of {of} {'are' if many else 'is'} {shown}.", "continent": f"{of[0].upper()}{of[1:]} is in {shown}."}[what]
+    return f"{lead}\n\n{reference.COUNTRY_CREDIT}"
+
+
+def _population(n: int) -> str:
+    if n >= 10**9:
+        return f"{n / 10**9:.2f}".rstrip("0").rstrip(".") + " billion"
+    return (f"{n / 10**6:.1f}".rstrip("0").rstrip(".") + " million") if n >= 10**6 else f"{round(n, -3):,}" if n else ""
+
+
+def _and(values: list[str]) -> str:
+    return values[0] if len(values) == 1 else ", ".join(values[:-1]) + f" and {values[-1]}"
+
+
+# --- the encyclopedia --------------------------------------------------------------
+
+_ASKED = re.compile(r"^(?P<q>who|when|where|why|how (?:many|much|far|big|long|old|tall|high|deep|fast|heavy)|how|which|what)\b(?:'s| is| are| was| were| did| does| do| has| have)?\s*(?P<rest>.*)$")
+_DEED = re.compile(r"^(?P<verb>wrote|write|painted|invented|discovered|founded|created|built|composed|directed|started|made|won|designed|sang|developed|leads?|runs?|owns?)\s+(?P<of>.+)$")
+_LAST_VERB = re.compile(r"\s+(?P<verb>end(?:ed)?|start(?:ed)?|begin|began|happen(?:ed)?|die[ds]?|born|sink|sank|fall|fell|built|invented|discovered|founded|made|released|erupt(?:ed)?|open(?:ed)?|published|written|killed|located|found)$")
+_ENDINGS = {"end": r"\bend(?:ed|s)?\b|\bto\b.{0,20}\d{4}|[–-]\s?\d{4}", "start": r"\bstart(?:ed)?|\bbeg[au]n|\bfrom\b", "begin": r"\bstart(?:ed)?|\bbeg[au]n|\bfrom\b", "die": r"\bdied?\b|[–-]\s?(?:\w+ )*\d{4}", "born": r"\bborn\b|\(",
+            "write": r"\bwr(?:itten|ote)|\bby\b|\bauthor", "wrote": r"\bwr(?:itten|ote)|\bby\b|\bauthor", "painted": r"\bpaint|\bby\b", "made": r"\bmade|\bcreated|\bby\b", "won": r"\bwon\b|\bwinner"}
+_YEAR = re.compile(r"\b(?:1\d{3}|20\d{2})\b|\bcentur|\b(?:BC|BCE|AD)\b|\bmillion years\b")
+
+
+def _asked_parts(request: Request) -> tuple[str, str, str]:
+    """(the question word, the deed asked about, what it is about): "when did rome fall" is when, fall, rome."""
+    found = _ASKED.match(request.low)
+    kind, rest = (found["q"], found["rest"]) if found else ("", request.object.lower() or request.low)
+    verb = ""
+    if kind == "who" and (deed := _DEED.match(rest)):
+        verb, rest = deed["verb"], deed["of"]
+    elif kind and (last := _LAST_VERB.search(rest)):
+        verb, rest = last["verb"], rest[:last.start()]
+    rest = re.sub(r"\s+(?:made (?:of|from)|caused by|for|used for|about|like)$", "", rest.strip(" ?.!\"'"))
+    return kind, verb, composer_known._TRAILS.sub("", rest)  # noqa: SLF001
+
+
+def _article(request: Request) -> str | None:
+    kind, verb, rest = _asked_parts(request)
+    article = reference.article(rest) if rest and len(rest.split()) <= 7 else None
+    if article is None:
+        return None
+    if verb or kind in ("why", "when") or kind.startswith("how"):
+        return _asked_of(request, article, kind, verb)
+    return f"{_shaped(request, article.text)}\n\n{article.credit}"
+
+
+def _wanted(kind: str, verb: str) -> re.Pattern:
+    """What a sentence holds when it answers the question word or the deed."""
+    if verb:
+        base = re.sub(r"(?<=die)[ds]$|(?<=end)ed$|(?<=start)ed$", "", verb)
+        return re.compile(_ENDINGS.get(base, rf"\b{re.escape(verb[:5])}"), re.I)
+    return re.compile(r"\bbecause\b|\bcaused?\b|\bdue to\b" if kind == "why" else r"\d", re.I)
+
+
+def _fitting(parts: list[str], kind: str, verb: str) -> list[str]:
+    """The sentences that do answer it. A bare "how" is never answered by a number."""
+    if kind == "how" and not verb:
+        return []
+    wanted = _wanted(kind, verb)
+    if kind != "when":
+        return [p for p in parts if wanted.search(p)]
+    dated = [p for p in parts if _YEAR.search(p)]
+    return [p for p in dated if wanted.search(p)] or ([] if verb else dated)
+
+
+def _asked_of(request: Request, article: reference.Article, kind: str, verb: str) -> str:
+    """The sentence that answers, first; or, honestly, what the reference has in its place."""
+    parts = sentences(article.text)
+    fits = _fitting(parts, kind, verb)
+    if not fits:
+        return f"The built-in encyclopedia is short and does not say {kind or 'that'}. What it has on **{article.title}**:\n\n{article.text}\n\n{article.credit}"
+    others = [] if request.brief else [p for p in parts if p != fits[0]][:2]
+    return "\n\n".join(x for x in (fits[0], " ".join(others), article.credit) if x)
+
+
+# --- the way in ----------------------------------------------------------------------
+
+
+_TO_DO = re.compile(r"^(?:find|work out|calculate|do|use|solve|get|make)\s+", re.I)
+
+
+def _card(request: Request) -> str | None:
+    """A lesson, an explanation or a fact written for the app."""
+    for name in ("facts", "maths", "explain"):
+        if card := composer_known.find(name, request.low, request.object, _TO_DO.sub("", request.object)):
+            text = card["answer"]
+            if card.get("changes"):
+                text += "\n\n*That was so when the app shipped, and it can change.*"
+            return _briefly(text) if request.brief else text
+    return None
+
+
+def _briefly(text: str) -> str:
+    first = next((p for p in text.split("\n\n") if p.strip() and not p.startswith(("#", "|", "- ", "1."))), text)
+    return sentences(first)[0] if sentences(first) else first
+
+
+#: "how are you", "what should i do", "what's up": nothing here is a subject to look up.
+_NO_SUBJECT = re.compile(
+    r"^(?:(?:should|shall|can|could|do|does|did|would|will|are|is|am) )?(?:i|you|u|we|me|it|that|this|they|he|she|up|new|do|next|now|there|time is it|the time|going on|happening|wrong)"
+    r"(?: (?:do|doing|say|feel|feeling|think|eat|wear|go|next|now|today|tonight|up to|like|today))*$", re.I)
+_OFFICE = re.compile(r"\bwho(?:'?s| is| are)? (?:the )?(?:current |new )?(?:prime minister|president|king|queen|monarch|chancellor|premier|pope|mayor|ceo|head|leader|governor|champions?)\b", re.I)
+OFFICE_NOW = "Who holds it changes, and I have no live source to name them from. Turn on [web search](#/settings/websearch) and I'll look it up."
+
+
+def _subject(request: Request) -> Request | None:
+    """The request with the word or thing asked about as its object; None when nothing here is a subject to look up."""
+    if request.act not in ("teach", "define", "what", "solve", "advise", "") or len(request.given.split()) > 3:
+        return None
+    if request.given and request.act == "define":  # a quoted word is the word asked about
+        request = replace(request, low=f"{request.low} {request.given.lower()}", object=request.given, given="")
+    return None if request.given or _NO_SUBJECT.match(request.object.lower().strip(" ?.!")) else request
+
+
+def _of_a_word(request: Request) -> bool:
+    return request.act == "define" or any(p.search(request.low) for p in (_STANDS, _SAME_WORDS, _OPPOSITE))
+
+
+def answer(asked: Request) -> str | None:
+    request = _subject(asked)
+    if request is None:
+        return None
+    if _of_a_word(request):
+        if made := _word(request):
+            return made
+    if made := _nation(request) or _card(request):
+        return made
+    if not request.act:
+        return None
+    found = _article(request)
+    if found and _OFFICE.search(request.low):
+        return f"{OFFICE_NOW}\n\n{found}"
+    return found or meaning(request.object.lower().strip(" ?.!\"'"))

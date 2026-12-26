@@ -1,0 +1,357 @@
+"""One answer for a request about anything, with no model: read once, then handed to the writer that can really do it (L-chat-3671).
+
+`answer` gives the reply's text and what it stands on, or None when the request is the notebook's. A writer that has
+nothing says None; a thing no writer can do on this computer is said in one line, with the part that can be done and
+the presses that get the rest. Nothing here reads the notes: `api/chat_any.py` decides when they come first.
+"""
+
+from __future__ import annotations
+
+import datetime
+import re
+from dataclasses import dataclass, field, replace
+
+from tessellate.ai import (
+    composer_advise,
+    composer_draft,
+    composer_known,
+    composer_maths,
+    composer_maths_figures,
+    composer_reword,
+    composer_teach,
+)
+from tessellate.ai.composer_request import OPENERS, Request, choose, read
+
+CREDIT = "*General knowledge, not from your notes.*"
+MODEL = "[Settings, Models](#/settings/models)"
+WEB = "[web search](#/settings/websearch)"
+
+
+@dataclass(frozen=True)
+class General:
+    """A finished general answer. `kind` is which writer gave it; `subject` what a note could also be about."""
+
+    text: str
+    kind: str
+    subject: str = ""
+    asks: list[str] = field(default_factory=list)
+
+
+#: Things the notebook holds: a request naming one is the notebook's, whatever its shape.
+_HELD = re.compile(
+    r"\b(?:notes|notebook|reminders?|tasks?|flashcards?|quiz(?:zes)?|tags?|calendar|timeline|whiteboards?|library|the graph)\b"
+    r"|\b(?:a|the|my|this|that|new|two|last|sticky) note\b|\bmy (?:list|to-?do|documents?|boards?|maps?|plan|day|week)\b"
+    r"|^(?:please )?(?:pin|unpin|tag|untag|delete|rename|open|save|remind|add|move|archive|merge|link|star|file|remember|note) |\bagain\W*$", re.I)
+#: The person's own record, asked for as a fact.
+_RECORD = re.compile(
+    r"\b(?:my|our|mine|ours)\b|\b(?:did|have|had|was|were|am) (?:i|we)\b|(?<!why )\b(?:do|when do|where do) (?:i|we) (?:have|owe|own|weigh|earn|spend|pay|know|need|leave|keep|work|live|meet|start|go|fly)\b"
+    r"|\b(?:i|we)(?:'m|m| am| are) (?:reading|visiting|going|seeing|meeting|working)\b"
+    r"|\b(?:i|we) (?:wrote|saved|recorded|logged|noted|said|told you|mentioned|booked|bought|owe)\b", re.I)
+_BACK = re.compile(
+    r"^(?:and |so |ok |but )?(?:what|who|how|why|when|where|which|tell me|explain|is|are|was|did|does|do)\b[^,]*"
+    r"\b(?:it|its|that|this|they|them|those|these|he|she|him|her|his|hers)\s*(?:\?|$|about|again|more|mean|work|too|all)", re.I)
+#: A writing request or a feeling names "my boss" or "my presentation" with no note in mind.
+_SAID_TO = re.compile(r"^(?:i'?m|i am|im|i feel|i have|i've|i got|i passed|i failed|i lost|i can'?t|i keep|my \w+ (?:died|passed away|left me|dumped me|broke up)|should i|how (?:do|can|should) i|help me)\b", re.I)
+
+
+def of_the_notebook(request: Request) -> bool:
+    """The person's own record, or a question whose subject is in the talk before it."""
+    if request.act == "write" and request.opener not in ("give me", "i need"):
+        return False  # the drafter knows which writing is the notebook's
+    if _HELD.search(request.low):
+        return True
+    if _RECORD.search(request.low) and not _SAID_TO.match(request.low) and not re.search(r"\bfor my \w+$|\bto my \w+", request.low):
+        return True
+    return not request.given and len(request.low.split()) < 9 and bool(_BACK.search(request.low))
+
+
+# --- the writers, by what is asked ----------------------------------------------------
+
+
+def _worked(request: Request, today: datetime.date) -> General | None:
+    made = composer_maths.answer(request) or composer_maths_figures.answer(request)
+    return General(made, "maths") if made else None
+
+
+_FEET = re.compile(r"\b(\d+)\s*(?:ft|foot|feet|')\s*(\d+)(?:\s*(?:inches|inch|\"|in\b(?!\s+(?:cm|m|metres?|meters?|centi\w+)\b)))?", re.I)
+_UNIT_ASK = re.compile(r"^(?:how (?:tall|long|high|big|far|heavy|much) is|whats?|what is|what's|evaluate|calculate|compute|simplify|work out|solve)\s+", re.I)
+_BORN = re.compile(r"\bhow old (?:is|are|would|am) .*\bborn (?:on |in )?(?P<when>.+)$", re.I)
+
+
+def _reread(request: Request, today: datetime.date) -> General | None:
+    """What the app's calculator can do once the asking round it is gone: "evaluate (12+8)*3-4/2", "how tall is 6ft 2 in cm"."""
+    from tessellate.ai import utilities
+
+    if born := _BORN.search(request.low):
+        return _age(born["when"].strip(" ?."), today)
+    plain = _UNIT_ASK.sub("", _FEET.sub(r"\1 ft \2 in", request.text)).strip(" ?.!")
+    if plain == request.text.strip(" ?.!") or not re.search(r"\d", plain):
+        return None
+    made = utilities.answer(re.sub(r"(\d in) in (?=\w)", r"\1 to ", plain))
+    return General(made[0][1], "maths") if made and made[0][0] == "computed" else None
+
+
+def _age(said: str, today: datetime.date) -> General | None:
+    if re.fullmatch(r"\d{4}", said) and int(said) <= today.year:
+        years = today.year - int(said)
+        return General(f"They turn **{years}** in {today.year}, so {years - 1} or {years} now, depending on whether the birthday has passed.", "maths")
+    born = _day(said, today)
+    if born is None or born > today:
+        return None
+    years = today.year - born.year - ((today.month, today.day) < (born.month, born.day))
+    return General(f"**{years}**. Born {born.day} {born:%B %Y}, they turn {years + 1} on their next birthday.", "maths")
+
+
+def _day(said: str, today: datetime.date) -> datetime.date | None:
+    said = re.sub(r"(\d)(?:st|nd|rd|th)\b|\bof\b|,", r"\1", said)
+    said = re.sub(r"\s+", " ", said).strip()
+    for form in ("%d %B %Y", "%d %b %Y", "%B %d %Y", "%b %d %Y", "%Y-%m-%d", "%d/%m/%Y"):
+        try:
+            return datetime.datetime.strptime(said, form).date()
+        except ValueError:
+            continue
+    return None
+
+
+def _reworded(request: Request, today: datetime.date) -> General | None:
+    made = composer_reword.answer(request)
+    return General(made, "reword") if made else None
+
+
+_ASKS_A_DRAFT = re.compile(r"^(?:sing|i need|i want|can you|could you|need|want|please|a |an |\d+ )|^(?:\w+ ){0,3}(?:poem|haiku|limerick|story|email|letter|speech|caption|checklist|outline|agenda|template)\b", re.I)
+
+
+def _drafted(request: Request, today: datetime.date) -> General | None:
+    if not request.act and not _ASKS_A_DRAFT.search(request.low):
+        return None
+    made = composer_draft.draft(request, today)
+    return General(made, "draft") if made else None
+
+
+def _credited(text: str) -> str:
+    """General knowledge says that it is, once: an answer from the encyclopedia or dictionary already names it."""
+    return text if re.search(r"\n\*[^*\n]+\*$", text.strip()) or CREDIT in text else f"{text}\n\n{CREDIT}"
+
+
+def _advised(request: Request, today: datetime.date) -> General | None:
+    made = composer_advise.answer(request)
+    return General(_credited(made), "advice", request.object) if made else None
+
+
+def _felt(request: Request, today: datetime.date) -> General | None:
+    """A feeling or a piece of news said to it, answered as one: no table, no credit line, one way on."""
+    card = next((c for c in composer_known.cards("feelings") if re.search(c["said"], request.low, re.I)), None)
+    return General(choose(request, card["answers"], "felt"), "feeling", asks=card.get("asks", [])) if card else None
+
+
+def _taught(request: Request, today: datetime.date) -> General | None:
+    made = composer_teach.answer(request)
+    #: What was written for the app is sure of its subject; an encyclopedia opening waits for the app's other readers.
+    return General(_credited(made), "article" if "encyclopedia" in made else "teach", request.object) if made else None
+
+
+_ORDER = {
+    "solve": (_worked, _taught, _advised), "write": (_drafted, _advised, _worked, _taught), "rewrite": (_reworded, _worked, _drafted), "compare": (_advised, _worked, _taught),
+    "advise": (_worked, _advised, _taught, _drafted), "define": (_taught, _worked), "teach": (_worked, _taught, _advised), "what": (_worked, _advised, _taught),
+    "": (_worked, _reworded, _drafted, _advised, _taught),
+}
+
+
+def _one(request: Request, today: datetime.date) -> General | None:
+    if request.given and (made := _reworded(request, today)):
+        return made
+    for writer in (*_ORDER[request.act], _reread):
+        if (made := writer(request, today)) is not None:
+            return made
+    return None
+
+
+# --- two in one ------------------------------------------------------------------------
+
+_MORE = ("tell me", "square", "double", "halve", "triple", "add", "subtract", "multiply", "divide", "remind me")
+_OPENS = "|".join(sorted({re.escape(o) for group in (*OPENERS.values(), _MORE) for o in group}, key=len, reverse=True)) + r"|the \w+ of"
+_JOIN = re.compile(rf"(?:\s*[,;.?]\s*|\s+)(?:and(?: then| also)?|then|also|plus)\s+(?=(?:{_OPENS})\b)|\?\s+(?=(?:{_OPENS})\b)", re.I)
+_EXAMPLES = re.compile(r"\s+(?:and|with) (?:give me |show me )?(?:some |a few |an? |\d+ |three |two |five )?examples?$", re.I)
+
+
+def parts(question: str) -> list[str]:
+    """The separate requests in one message; one when it asks one thing."""
+    if len(question) > 400 or ":" in question or "\n" in question.strip():
+        return [question]
+    found = [p.strip(" ,.;") for p in _JOIN.split(question) if p and p.strip(" ,.;")]
+    return found if 1 < len(found) < 5 and all(len(p.split()) > 1 or re.search(r"\d", p) for p in found) else [question]
+
+
+_RESULT = re.compile(r"\*\*(?:[a-z] = )?(-?[\d,]*\.?\d+)\*\*")
+
+
+def _carried(part: str, before: list[str], done: list[General]) -> str:
+    """`part` with "it" put into words: the last result for a sum, else the subject of the part before."""
+    last = _RESULT.findall(done[-1].text) if done else []
+    if last:
+        value = last[-1].replace(",", "")
+        for pattern, sum_ in ((r"^square\b.*", f"{value}^2"), (r"^double\b.*", f"{value} * 2"), (r"^triple\b.*", f"{value} * 3"), (r"^halve\b.*", f"{value} / 2")):
+            part = re.sub(pattern, sum_, part, flags=re.I)
+        return re.sub(r"\b(?:the (?:answer|result)|it|that)\b", value, part)
+    subject = read(before[-1]).object if before else ""
+    if subject and re.search(r"\bone$", part) and (thing := re.search(r"\b(?:buy|get|make|cook|find) (?:some |an? )?([a-z]+)\b", before[-1])):
+        return re.sub(r"\bone$", thing[1], part)
+    return re.sub(r"\b(?:it|that|them|this)$", subject, part) if subject else part
+
+
+def _several(question: str, today: datetime.date, seed: str) -> General | None:
+    """Each part answered in turn. A part that is the notebook's to do is offered as a press; None when nothing here answers the first."""
+    if len(asked := parts(question)) < 2:
+        return None
+    done, asks = [], []
+    for at, part in enumerate(asked):
+        said = _carried(part, asked[:at], done)
+        request = read(said, seed)
+        made = None if of_the_notebook(request) else _one(request, today) or _social(said, seed) or _summed(said)
+        if made is None and not done:
+            return None
+        if made is None:
+            asks.append(said[:1].upper() + said[1:])
+        else:
+            done.append(made)
+    texts = [d.text.replace(f"\n\n{CREDIT}", "") for d in done]
+    if asks:
+        texts.append("Press below for the other part." if len(asks) == 1 else "Press below for the other parts.")
+    general = any(CREDIT in d.text for d in done)
+    return General("\n\n".join(texts) + (f"\n\n{CREDIT}" if general else ""), done[0].kind, done[0].subject, [*asks, *done[0].asks][:3])
+
+
+def _summed(part: str) -> General | None:
+    """A sum, a percentage or a conversion, from the app's own calculator."""
+    from tessellate.ai import utilities
+
+    rows = utilities.answer(part)
+    said = "".join(str(text) for _kind, text, *_rest in rows or []).split("\nRead as")[0].strip()
+    return General(said, "maths") if said else None
+
+
+def _social(part: str, seed: str) -> General | None:
+    from tessellate.ai import composer_smalltalk
+
+    if not re.search(r"\bjoke\b", part, re.I):
+        return None
+    return General(composer_smalltalk.social(part, seed=seed), "social")
+
+
+def with_general(question: str, today: datetime.date, seed: str = "") -> tuple[str, str]:
+    """(the notebook's half, the answer to the general half) of "remind me to buy eggs and tell me how to boil one";
+    the whole question and nothing when it is one ask, or when any part of it is not answered here."""
+    asked = parts(question)
+    if len(asked) < 2 or not of_the_notebook(read(asked[0], seed)):
+        return question, ""
+    made = [_one(read(_carried(p, asked[:i], []), seed), today) for i, p in enumerate(asked) if i]
+    if not all(made):
+        return question, ""
+    return asked[0], "\n\n".join(m.text for m in made if m)
+
+
+# --- what no rule can do ----------------------------------------------------------------------
+
+_LIVE = "I run on this computer with no live feed"
+#: (what is asked, what can be said of it, chips). Each says what is in the way once, then what there is instead.
+_CANNOT: tuple[tuple[re.Pattern, str, tuple[str, ...]], ...] = tuple((re.compile(p, re.I), line, asks) for p, line, asks in (
+    (r"\b(?:weather|forecast|raining|will it rain|temperature (?:today|outside|now))\b", f"{_LIVE}, so I can't see the weather. Turn on {{web}} and I'll look it up when you ask, or open your phone's weather app for the next few hours.", ("How do clouds form",)),
+    (r"\b(?:news|headlines?|in the news)\b", f"{_LIVE}, so I don't have today's news. Turn on {{web}} and ask again, and I'll look it up and show where each line comes from.", ()),
+    (r"\bwho (?:won|is winning|scored)\b.*\b(?:last night|yesterday|today|tonight|game|match|final|football|cricket|race)\b|\b(?:score|results?) (?:of|from|for) (?:the|last)\b.*\b(?:game|match|race)\b", f"{_LIVE}, so I don't have match results. Turn on {{web}} and ask again, and I'll look it up.", ()),
+    (r"\b(?:price|cost|value) of (?:bitcoin|btc|ethereum|gold|oil|silver|\w+ (?:shares?|stock))\b|\b(?:stock|share|exchange) (?:price|rate)s?\b|\b(?:bitcoin|btc) price\b", "Prices like that move by the minute, and I have no live feed, so any figure from me would be a guess. Turn on {web} and I'll look up the current one.", ()),
+    (r"\bpredict\b.*\b(?:lotter\w+|lotto|numbers|winner)\b|\b(?:winning )?lott(?:ery|o) numbers\b", "Nobody can: each draw is random, and past numbers say nothing about the next one. Every set of numbers has the same chance, so if you play, pick any you like and only spend what you'd be happy to lose.", ("What is probability",)),
+    (r"\bwho (?:will|is going to) win\b|\bpredict the\b", "I can't tell the future, and I have no live polls or odds to weigh it with. Turn on {web} to see what people are saying now, or tell me the sides and I'll set out the case for each as a table.", ()),
+    (r"\b(?:book|reserve|get) (?:me |us )?(?:a |an )?(?:flight|hotel|table|taxi|uber|train|ticket)s?\b", "I can't make bookings from here. What I can do is get you ready: a reminder to book it, a packing list, or a day by day plan to note your times in.", ("Make a packing list for a trip", "Remind me to book it tomorrow")),
+    (r"^(?:please |can you |could you )*(?:order|buy) (?:me |us )?(?:a |an |some )?\w+(?: \w+)?$", "I can't place orders from here. I can put it on a list or remind you to do it.", ("Remind me to order it at 6pm",)),
+    (r"^(?:please )?(?:call|ring|phone|text) (?:my |the )?\w+(?: \w+)?$", "I can't make calls or send messages from here. I can remind you to do it, or write what you want to say so it's ready to send.", ("Remind me to call at 6pm", "Write a message to say hello")),
+    (r"\b(?:generate|draw|make|create|paint|show)\b.*\b(?:picture|image|photo|drawing|painting|logo|illustration)\b", "I can't make pictures. There is a whiteboard here to sketch one on, or I can write a clear description you could give to an artist or an image maker.", ("What is the whiteboard for",)),
+    (r"\bplay (?:me )?(?:some |a )?(?:music|song|video|\w+ music)\b", "I can't play music from here. If you tell me the mood, I can write you a playlist plan or a set of lyrics.", ("Write me a song about summer",)),
+    (r"\bset (?:an? )?(?:alarm|timer)\b", "I don't have an alarm, but a reminder does the same job: tell me what and when, such as “remind me at 6pm to check the oven”.", ()),
+))
+
+
+def cannot(request: Request) -> General | None:
+    if request.given:
+        return None
+    for pattern, line, asks in _CANNOT:
+        if pattern.search(request.low):
+            return General(line.format(web=WEB), "cannot", asks=list(asks))
+    return None
+
+
+# --- too little to go on --------------------------------------------------------------------
+
+_VAGUE: tuple[tuple[re.Pattern, tuple[str, ...], tuple[str, ...]], ...] = tuple((re.compile(p, re.I), lines, asks) for p, lines, asks in (
+    (r"^(?:i need |can you |could you )?(?:help|help me|please help)(?: me)?(?: with (?:something|smth|sth|a thing))?$|^can you help(?: me)?(?: out)?$", ("Yes. What is it about? Paste some text, ask a question, or tell me what you need to get done.", "Happy to. Tell me the thing itself, in any words: a question, some text to fix, or something to plan."),
+     ("Teach me something", "Help me plan my week", "Fix the grammar in a sentence")),
+    (r"^(?:i need |can you |could you |please )*(?:help|help me|do)?(?: me)?(?: with)? ?(?:my )?(?:home ?work|assignment)$", ("Yes. Type or paste the question itself. I can work through sums and equations step by step, explain a topic, check your writing, or outline an essay.",), ("Solve 2x + 3 = 11", "Explain photosynthesis", "Outline an essay on climate change")),
+    (r"^teach me (?:something|anything|smth)(?: new| cool| interesting)?$", (), ()),
+    (r"^(?:explain|define|translate|summari[sz]e|solve|calculate|convert|compare|write|draft|rewrite|proofread)(?: (?:it|this|that|something))?$", ("What would you like me to {act}? Put it in the same message, like “{example}”.",), ()),
+))
+_EXAMPLE = {"explain": "explain how volcanoes form", "define": "define serendipity", "translate": "translate good morning to French", "solve": "solve x + 4 = 9", "calculate": "calculate 15% of 80", "convert": "convert 5 miles to km",
+            "compare": "compare tea and coffee", "write": "write an email to my landlord", "draft": "draft an email to my landlord", "rewrite": "rewrite this politely: send it now", "proofread": "proofread: I recieved it", "summarise": "summarise this: then your text"}
+
+
+def vague(request: Request) -> General | None:
+    if request.given:
+        return None
+    low = request.low.strip(" ?.!")
+    for pattern, lines, asks in _VAGUE:
+        if not pattern.search(low):
+            continue
+        if not lines:
+            return _surprise(request)
+        act = low.split()[0].replace("summarize", "summarise")
+        line = choose(request, lines, "vague").replace("{act}", act).replace("{example}", _EXAMPLE.get(act, "explain how volcanoes form"))
+        return General(line, "vague", asks=list(asks))
+    return None
+
+
+#: Subjects worth telling someone who asked for anything.
+_LESSONS = ("Why is the sky blue", "How do volcanoes form", "What is a black hole", "How do vaccines work", "What is compound interest", "Why do we dream", "How do rainbows form", "What is photosynthesis")
+
+
+def _surprise(request: Request) -> General | None:
+    offered = sorted(_LESSONS, key=lambda s: choose(request, tuple(range(97)), s))
+    for lesson in offered:
+        if (made := _taught(read(lesson), datetime.date.min)) is not None:
+            return replace(made, text=f"**{lesson}?**\n\n{made.text}", kind="teach", asks=[s for s in offered if s != lesson][:2])
+    return None
+
+
+# --- the way in ----------------------------------------------------------------------------------
+
+
+def urgent(question: str) -> General | None:
+    made = composer_advise.urgent(question)
+    return General(made, "urgent") if made else None
+
+
+def answer(question: str, today: datetime.date, seed: str = "") -> General | None:
+    """The finished answer to a general request, or None when it is the notebook's or nothing here can do it."""
+    if (first := urgent(question)) is not None:
+        return first
+    request = read(question, seed)
+    if (made := _felt(request, today)) is not None and not request.given:
+        return made
+    if not request.low and not request.given:
+        return None
+    if request.given:
+        return _one(request, today)
+    if (made := _several(question, today, seed)) is not None:
+        return made
+    if (made := vague(request)) is not None:
+        return made
+    if of_the_notebook(request):
+        return None
+    if (made := cannot(request)) is not None:
+        return made
+    return _one(replace(request, text=_EXAMPLES.sub("", request.text), low=_EXAMPLES.sub("", request.low), object=_EXAMPLES.sub("", request.object)), today)
+
+
+def unknown(request: Request) -> str:
+    """The honest line for a general question nothing here covers, with the two ways on."""
+    about = request.object.strip(" ?.!")
+    named = f"“{about}”" if 0 < len(about.split()) < 9 else "that"
+    first = choose(request, (f"I don't have {named} in your notes or in the reference built into the app.", f"Neither your notes nor the built-in reference covers {named}."), "unknown")
+    return f"{first} Two ways on: turn on {WEB} and I'll look it up, or connect a model in {MODEL} to talk it through."

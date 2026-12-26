@@ -1,0 +1,567 @@
+"""Packing lists, plans, timetables, essay outlines and blank tables with no model (L-chat-3671).
+
+Each is a starting frame built from the counts, dates and names in the ask; dates are worked out from today.
+"""
+
+from __future__ import annotations
+
+import datetime
+import re
+
+from tessellate.ai.composer_draft_letters import Ask, proper, upper_first
+from tessellate.ai.composer_draft_verse import shuffled
+
+_NUMBER_WORDS = {
+    "one": 1,
+    "two": 2,
+    "three": 3,
+    "four": 4,
+    "five": 5,
+    "six": 6,
+    "seven": 7,
+    "eight": 8,
+    "nine": 9,
+    "ten": 10,
+    "twelve": 12,
+    "fourteen": 14,
+}
+_NUMBER = r"(\d{1,3}|" + "|".join(_NUMBER_WORDS) + r")"
+_DAY_NAMES = ("Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday")
+
+
+def number(ask: Ask, unit: str, default: int, top: int = 60) -> int:
+    """The count said before `unit` ("3 exams", "five-day trip"), within 1 and `top`."""
+    found = re.search(rf"\b{_NUMBER}[- ](?:[a-z]+ )?{unit}", ask.low)
+    if not found:
+        return default
+    return max(1, min(top, _NUMBER_WORDS.get(found[1]) or int(found[1])))
+
+
+def _boxes(items) -> str:  # noqa: ANN001
+    return "\n".join(f"- [ ] {item}" for item in items)
+
+
+def _sections(title: str, groups, offer: str = "") -> str:  # noqa: ANN001
+    parts = [f"## {title}"] + [f"**{name}**\n\n{_boxes(items)}" for name, items in groups if items]
+    return "\n\n".join(parts + ([f"*{offer}*"] if offer else []))
+
+
+def table(head, rows) -> str:  # noqa: ANN001
+    lines = ["| " + " | ".join(head) + " |", "|" + " --- |" * len(head)]
+    return "\n".join(lines + ["| " + " | ".join(str(c) for c in row) + " |" for row in rows])
+
+
+def _day(date: datetime.date) -> str:
+    return f"{date.day} {date:%b}"
+
+
+# -- packing ------------------------------------------------------------------
+
+_BASICS = (
+    ("Documents and money", ["ID or passport", "Wallet, cards and some cash", "Tickets and booking details", "Travel insurance details"]),
+    ("Clothes", ["Underwear and socks", "Tops", "Trousers or shorts", "Sleepwear", "A warm layer", "Comfortable shoes"]),
+    ("Toiletries and health", ["Toothbrush and toothpaste", "Deodorant", "Medication", "Small first aid kit"]),
+    ("Electronics", ["Phone and charger", "Headphones", "Power bank"]),
+)
+_PACKING = {
+    "beach": (
+        r"beach|seaside|coast|island|tropical",
+        ["Swimwear", "Sunscreen", "Sunglasses and hat", "Beach towel", "Thongs or sandals", "Water bottle", "A book", "After-sun lotion"],
+    ),
+    "city": (
+        r"city|sightseeing|weekend away",
+        ["Walking shoes you've already worn in", "Day bag", "One smarter outfit", "Umbrella", "Water bottle", "Transit card or app"],
+    ),
+    "hiking": (
+        r"hik|trek|bushwalk|walking trip",
+        [
+            "Worn-in boots",
+            "Rain jacket",
+            "Map and offline directions",
+            "Water (at least 2 litres)",
+            "Snacks",
+            "Sun protection",
+            "Head torch",
+            "Tell someone your route",
+        ],
+    ),
+    "camping": (
+        r"camp",
+        [
+            "Tent, pegs and mallet",
+            "Sleeping bag and mat",
+            "Torch or lantern",
+            "Stove, fuel and lighter",
+            "Cooking pot and utensils",
+            "Water containers",
+            "Insect repellent",
+            "Rubbish bags",
+        ],
+    ),
+    "winter": (
+        r"winter|snow|ski|cold",
+        ["Thermal top and bottoms", "Warm coat", "Gloves, scarf and beanie", "Waterproof boots", "Thick socks", "Lip balm and moisturiser"],
+    ),
+    "business": (
+        r"business|work trip|conference",
+        [
+            "Laptop and charger",
+            "Smart outfit for each day",
+            "Smart shoes",
+            "Meeting notes and agenda",
+            "Business cards",
+            "Iron-free shirt as a spare",
+        ],
+    ),
+    "baby": (
+        r"baby|infant|newborn|nappy|diaper",
+        [
+            "Nappies, two more a day than usual",
+            "Wipes and nappy cream",
+            "Change mat",
+            "Bottles or feeding supplies",
+            "Spare outfits",
+            "Bibs and muslins",
+            "Dummy and comforter",
+            "Baby carrier or pram",
+            "Infant pain relief and thermometer",
+        ],
+    ),
+}
+
+
+def packing(ask: Ask, today: datetime.date) -> str:
+    kinds = [k for k, (pattern, _) in _PACKING.items() if ask.has(pattern)]
+    days = number(ask, "(?:day|night)", 0)
+    groups = [
+        (
+            f"For the {k}"
+            if k not in ("baby", "business", "winter")
+            else {"baby": "For the baby", "business": "For work", "winter": "For the cold"}[k],
+            _PACKING[k][1],
+        )
+        for k in kinds
+    ]
+    basics = [(name, [f"{i} x {min(days + 1, 10)}" if i == "Underwear and socks" and days else i for i in items]) for name, items in _BASICS]
+    place = ask.find(r"\b(?:trip|holiday|going) to (?:the )?(?!beach\b)((?-i:[A-Z])[\w']{1,20}(?: (?-i:[A-Z])[\w']{1,20})?)")
+    title = " ".join(
+        filter(None, ["Packing list", f"for {place}" if place else f"for {'a ' if kinds else ''}{kinds[0] + ' trip' if kinds else 'your trip'}"])
+    )
+    title = title.replace("for a baby trip", "for travelling with a baby") + (f", {days} days" if days else "")
+    return _sections(title, groups + basics, "Tell me how long you're away or what you'll be doing and I'll fit it closer.")
+
+
+# -- trips, workouts, study ---------------------------------------------------
+
+
+def trip(ask: Ask, today: datetime.date) -> str:
+    days = number(ask, "(?:day|night)", 7 if ask.has(r"\bweek\b") else 3, 14)
+    place = ask.find(r"\b(?:to|in|around|of) (?!a |the |my )([A-Za-z][\w'-]{2,20}(?: (?-i:[A-Z])[\w'-]{1,20})?)") or ask.find(
+        r"\b([A-Z][a-z]{2,20}) (?:trip|itinerary|holiday)\b"
+    )
+    place = upper_first(place) if place else "your destination"
+    middle = [
+        ("The big sight", "Start early at the one thing you most want to see", "Lunch nearby", "A neighbourhood walk and dinner"),
+        ("Culture", "A museum or gallery", "A market or food hall", "Live music, a show or a quiet bar"),
+        ("Outdoors", "A park, waterfront or lookout", "A long lunch", "Watch the sunset somewhere high"),
+        ("Day trip", "Train or bus to a nearby town", "Explore on foot", "Back for a relaxed dinner"),
+        ("Slow day", "Sleep in and find a good cafe", "Shopping or anywhere you skipped", "Try the dish the place is known for"),
+    ]
+    rows = [("1, arrive", "Travel in and drop your bags", "A first walk near where you're staying", "An easy dinner close by")]
+    rows += [(f"{n}, {middle[(n - 2) % 5][0].lower()}", *middle[(n - 2) % 5][1:]) for n in range(2, days)]
+    if days > 1:
+        rows.append((f"{days}, leave", "Breakfast and pack", "One last short stop", "Head home"))
+    return (
+        f"## {days} days in {place}\n\n{table(('Day', 'Morning', 'Afternoon', 'Evening'), rows)}\n\n*Tell "
+        f"me what you like and I'll swap days around; check opening times before you book.*"
+    )
+
+
+def workout(ask: Ask, today: datetime.date) -> str:
+    days = number(ask, "(?:day|session|time)s?", 3, 6)
+    if ask.has(r"\brun|5k|10k|marathon"):
+        sessions = [
+            ("Easy run", "25 to 30 minutes at talking pace"),
+            ("Intervals", "5 min easy, 6 x 2 min fast with 2 min walk, 5 min easy"),
+            ("Long run", "Add 5 minutes each week"),
+            ("Recovery jog", "20 minutes, very gentle"),
+            ("Tempo run", "20 minutes comfortably hard"),
+            ("Cross-train", "Cycle or swim for 30 minutes"),
+        ]
+    else:
+        sessions = [
+            ("Full body A", "Squats, push-ups, rows, plank: 3 sets of 8 to 12"),
+            ("Cardio", "30 minutes brisk walk, cycle or swim"),
+            ("Full body B", "Lunges, shoulder press, glute bridge, dead bug: 3 sets of 8 to 12"),
+            ("Upper body", "Push-ups, rows, presses, curls: 3 sets"),
+            ("Lower body", "Squats, deadlifts, step-ups, calf raises: 3 sets"),
+            ("Easy day", "Yoga or a long walk"),
+        ]
+    spread = {1: [0], 2: [0, 3], 3: [0, 2, 4], 4: [0, 1, 3, 4], 5: [0, 1, 2, 3, 4], 6: [0, 1, 2, 3, 4, 5]}[days]
+    rows = []
+    for i, name in enumerate(_DAY_NAMES):
+        rows.append((name, *sessions[spread.index(i)]) if i in spread else (name, "Rest", "Stretch or a gentle walk"))
+    return (
+        f"## Workout week, {days} days\n\n{table(('Day', 'Session', 'What to do'), rows)}\n\nWarm up for 5 minutes "
+        f"first, and add a little weight or time each week.\n\n*Tell me your goal or equipment and I'll change it.*"
+    )
+
+
+def _subjects(ask: Ask, count: int) -> list[str]:
+    said = ask.find(r"\b(?:for|in|on|covering) ((?:[a-z ]{3,25}, ?){0,8}[a-z ]{3,25}(?:,? and [a-z ]{3,25}))")
+    said = re.split(r"\s+(?:over|in|across|during)\b", said)[0]
+    names = [upper_first(proper(s.strip())) for s in re.split(r",| and ", said) if s.strip() and not re.search(r"\d|exam|week|my |test", s)]
+    return names if len(names) > 1 else [f"Exam {i}" for i in range(1, count + 1)]
+
+
+def study(ask: Ask, today: datetime.date) -> str:
+    weeks = number(ask, "week", 4, 16)
+    named = _subjects(ask, number(ask, "(?:exam|subject|test|paper)", 3, 12))
+    rows = []
+    for week in range(weeks):
+        start = today + datetime.timedelta(days=1 + 7 * week)
+        last = week == weeks - 1
+        focus = [named[(week + i) % len(named)] for i in range(min(2, len(named)))]
+        task = (
+            "Past papers under time, then weak spots"
+            if last
+            else "Past papers and gap filling"
+            if week >= weeks * 2 // 3
+            else "Learn and summarise the topics"
+            if week < max(1, weeks // 3)
+            else "Active recall and practice questions"
+        )
+        rows.append((week + 1, f"{_day(start)} to {_day(start + datetime.timedelta(days=6))}", ", ".join(named if last else focus), task))
+    daily = "Each study day: two 50-minute blocks with a 10-minute break, one subject per block, and one full day off each week."
+    return (
+        f"## Study timetable, {weeks} weeks\n\n{table(('Week', 'Dates', 'Focus', 'Work'), rows)}\n\n{daily}\n\n*Tell "
+        f"me your exam dates and I'll order it around them.*"
+    )
+
+
+# -- home and food ------------------------------------------------------------
+
+#: (dinner, vegetarian, what to buy by aisle)
+_MEALS = (
+    ("Vegetable stir-fry with rice", True, "rice,broccoli,capsicum,carrots,soy sauce"),
+    ("Tomato and basil pasta", True, "pasta,tinned tomatoes,basil,parmesan"),
+    ("Chickpea curry", True, "chickpeas,curry paste,coconut milk,spinach,rice"),
+    ("Lentil soup and bread", True, "red lentils,carrots,onions,stock,bread"),
+    ("Veggie tacos", True, "tortillas,black beans,lettuce,tomatoes,cheese"),
+    ("Mushroom risotto", True, "arborio rice,mushrooms,stock,parmesan"),
+    ("Frittata and salad", True, "eggs,spinach,feta,salad leaves"),
+    ("Roast vegetable couscous", True, "couscous,pumpkin,capsicum,feta"),
+    ("Roast chicken and potatoes", False, "chicken,potatoes,lemons,green beans"),
+    ("Spaghetti bolognese", False, "beef mince,spaghetti,tinned tomatoes,onions"),
+    ("Salmon, rice and greens", False, "salmon,rice,bok choy,lemons"),
+    ("Chicken wraps", False, "chicken,wraps,lettuce,yoghurt"),
+    ("Sausage tray bake", False, "sausages,potatoes,onions,capsicum"),
+    ("Beef tacos", False, "beef mince,tortillas,lettuce,tomatoes,cheese"),
+)
+
+
+def meals(ask: Ask, today: datetime.date) -> str:
+    veg = ask.has(r"\bveg(?:etarian|an|gie)\b")
+    pool = [m for m in _MEALS if m[1] or not veg]
+    if ask.has(r"\bvegan\b"):
+        pool = [m for m in pool if not re.search(r"cheese|feta|parmesan|eggs", m[2])]
+    days = number(ask, "day", 7, 7)
+    week = shuffled(pool, ask.seed, ask.low)
+    week = [week[i % len(week)] for i in range(days)]
+    rows = [(_DAY_NAMES[i], meal[0]) for i, meal in enumerate(week)]
+    shop = sorted({item for meal in week for item in meal[2].split(",")})
+    extras = (
+        "Breakfast and lunch basics: oats, fruit, milk, bread, eggs, salad things."
+        if not ask.has(r"\bvegan\b")
+        else "Breakfast and lunch basics: oats, fruit, plant milk, bread, hummus, salad things."
+    )
+    return (
+        f"## Meal plan for {days} days\n\n{table(('Day', 'Dinner'), rows)}\n\n**Shopping "
+        f"list**\n\n{_boxes(upper_first(i) for i in shop)}\n\n{extras}\n\n*Tell me what you don't eat and I'll swap meals.*"
+    )
+
+
+def moving(ask: Ask, today: datetime.date) -> str:
+    groups = [
+        (
+            "Six weeks before",
+            [
+                "Give notice or confirm your settlement date",
+                "Book removalists or a van",
+                "Start using up the freezer and pantry",
+                "Sell or donate what you won't take",
+            ],
+        ),
+        (
+            "Two to four weeks before",
+            [
+                "Arrange power, gas, water and internet at both homes",
+                "Redirect mail and update your address",
+                "Collect boxes, tape and markers",
+                "Pack the things you rarely use",
+            ],
+        ),
+        (
+            "The week before",
+            [
+                "Label every box by room",
+                "Pack an essentials bag: chargers, medication, kettle, toiletries, a change of clothes",
+                "Defrost the fridge",
+                "Confirm times with the movers",
+            ],
+        ),
+        (
+            "Moving day",
+            [
+                "Photograph meter readings and the empty rooms",
+                "Check every cupboard",
+                "Keep keys and documents on you",
+                "Make up the beds first at the new place",
+            ],
+        ),
+    ]
+    return _sections("Moving house checklist", groups, "Tell me your moving date and I'll put real dates on each stage.")
+
+
+def cleaning(ask: Ask, today: datetime.date) -> str:
+    groups = [
+        ("Every day", ["Make the bed", "Wash up or run the dishwasher", "Wipe the benches", "Ten-minute tidy before bed"]),
+        (
+            "Weekly",
+            [
+                "Monday: bathroom",
+                "Tuesday: dust and tidy the living room",
+                "Wednesday: kitchen and fridge",
+                "Thursday: washing",
+                "Friday: floors",
+                "Weekend: sheets and towels",
+            ],
+        ),
+        (
+            "Monthly",
+            ["Clean the oven and microwave", "Windows and mirrors", "Wipe skirting boards, switches and door handles", "Clear one drawer or shelf"],
+        ),
+    ]
+    return _sections("Cleaning plan", groups, "Tell me your rooms or how much time you have and I'll trim it.")
+
+
+def chores(ask: Ask, today: datetime.date) -> str:
+    said = ask.find(r"\bfor ((?:[A-Z][a-z]{1,20},? (?:and )?){1,8}[A-Z][a-z]{1,20})")
+    people = [p for p in re.split(r",| and |\s+", said) if p and p != "and"] or [
+        f"Person {i}" for i in range(1, number(ask, "(?:people|person|kid|children|flatmate|housemate)", 3, 8) + 1)
+    ]
+    jobs = ["Dishes", "Bins", "Vacuuming", "Bathroom", "Laundry", "Cooking", "Tidy the living room", "Water the plants"]
+    rows = [(job, *[people[(i + d) % len(people)] for d in range(7)]) for i, job in enumerate(jobs)]
+    return (
+        f"## Chore chart\n\n{table(('Chore', *[d[:3] for d in _DAY_NAMES]), rows)}\n\n*Jobs rotate each day; tell me if your chores are different.*"
+    )
+
+
+def _money_rows(income: float) -> list:
+    share = (
+        ("Rent or mortgage", 30),
+        ("Bills and utilities", 8),
+        ("Groceries", 12),
+        ("Transport", 8),
+        ("Eating out and fun", 15),
+        ("Other wants", 7),
+        ("Savings", 20),
+    )
+    return [(name, f"{pct}%", f"${income * pct / 100:,.0f}" if income else "", "") for name, pct in share]
+
+
+def budget(ask: Ask, today: datetime.date) -> str:
+    said = ask.find(r"[$£€]?\b(\d{1,3}(?:,\d{3})+|\d{3,7})\b")
+    income = float(said.replace(",", "")) if said else 0.0
+    period = "week" if ask.has(r"\bweek") else "fortnight" if ask.has(r"\bfortnight") else "month"
+    head = ("Category", "Share", f"Planned per {period}", "Spent")
+    lead = f"Income: ${income:,.0f} a {period}." if income else f"Income per {period}: [amount]."
+    return f"## Budget\n\n{lead}\n\n{table(head, _money_rows(income))}\n\n*These shares are a starting point; change them to match your real costs.*"
+
+
+def habits(ask: Ask, today: datetime.date) -> str:
+    count = number(ask, "habit", 5, 15)
+    days = number(ask, "day", 7, 14)
+    said = ask.find(r"\b(?:tracking|for) ((?:[a-z ]{3,20}, ?){0,8}[a-z ]{3,20} and [a-z ]{3,20})")
+    names = [upper_first(n.strip()) for n in re.split(r",| and ", said) if n.strip()] or [f"Habit {i}" for i in range(1, count + 1)]
+    head = ("Habit", *([d[:3] for d in _DAY_NAMES] if days == 7 else range(1, days + 1)))
+    return f"## Habit tracker\n\n{table(head, [(n, *[''] * days) for n in names])}\n\n*Tick a box each day you do it.*"
+
+
+def planner(ask: Ask, today: datetime.date) -> str:
+    monday = today + datetime.timedelta(days=7 - today.weekday())
+    rows = [(f"{_DAY_NAMES[i][:3]} {_day(monday + datetime.timedelta(days=i))}", "", "", "") for i in range(7)]
+    return (
+        f"## Week of {_day(monday)}\n\n{table(('Day', 'Morning', 'Afternoon', 'Evening'), rows)}\n\n**Top three this week**\n\n{_boxes(['', '', ''])}"
+    )
+
+
+def routine(ask: Ask, today: datetime.date) -> str:
+    night = ask.has(r"\bnight|evening|bedtime|sleep")
+    start = ask.time()
+    steps = (
+        [
+            "Put the phone on charge outside the bedroom",
+            "Tidy for ten minutes",
+            "Lay out tomorrow's clothes and bag",
+            "Wash and brush your teeth",
+            "Read or stretch for 20 minutes",
+            "Lights out",
+        ]
+        if night
+        else [
+            "Get up without snoozing",
+            "Drink a glass of water",
+            "Open the curtains and get some light",
+            "Move for ten minutes",
+            "Shower and dress",
+            "Eat breakfast",
+            "Pick the one thing that matters today",
+        ]
+    )
+    title = "Evening routine" if night else "Morning routine"
+    lead = f"\n\nStart at {start}." if start else ""
+    return (
+        f"## {title}{lead}\n\n"
+        + "\n".join(f"{i}. {s}" for i, s in enumerate(steps, 1))
+        + "\n\n*Start with three of these and add the rest once they stick.*"
+    )
+
+
+def party(ask: Ask, today: datetime.date) -> str:
+    who = ask.find(r"\b([A-Z][a-z]{1,20})'s\b") or ask.find(r"\bfor (?:my )?(?!a\b|an\b|the\b|\d)([A-Za-z]{2,20}(?: (?:friend|son|daughter))?)\b")
+    kind = next((k for k in ("birthday", "engagement", "farewell", "housewarming", "christmas", "graduation", "dinner") if ask.has(k)), "")
+    guests = number(ask, "(?:people|guest|kid)", 0, 500)
+    groups = [
+        (
+            "Three weeks before",
+            [
+                "Pick the date, time and place",
+                "Set a budget",
+                f"Write the guest list{f' ({guests} people)' if guests else ''} and send invitations",
+                "Choose a theme if you want one",
+            ],
+        ),
+        ("One week before", ["Chase replies and ask about allergies", "Plan food and drinks", "Sort music", "Buy decorations and tableware"]),
+        (
+            "The day before",
+            [
+                "Shop for fresh food and ice",
+                "Make what can be made ahead",
+                "Charge the speaker and camera",
+                "Clear space and set out chairs and bins",
+            ],
+        ),
+        ("On the day", ["Decorate", "Put drinks on ice", "Greet people and introduce them", "Do the cake or toast after food"]),
+    ]
+    title = f"{upper_first(who) + chr(39) + 's ' if who and who.lower() not in _DAY_NAMES else ''}{kind + ' ' if kind else ''}party plan"
+    return _sections(upper_first(title), groups, "Tell me the date, numbers and budget and I'll tighten it.")
+
+
+def agenda(ask: Ask, today: datetime.date) -> str:
+    topic = ask.find(r"\b(?:about|on|for|to discuss) (?:a |the |our |my )?(.{3,60}?)(?= meeting| on \w+day|$)")
+    topic = re.sub(r"(?i)\bmeeting\b", "", topic).strip()
+    topic = "" if topic.title() in _DAY_NAMES or topic.lower() in ("today", "tomorrow", "next week") else topic
+    length = number(ask, "(?:minute|min)", 60 if ask.has(r"\b(?:hour|1h)\b") else 30, 240)
+    parts = (
+        ("Welcome and goal of the meeting", 0.1),
+        ("Updates and actions from last time", 0.2),
+        (f"Main item: {topic or '[topic]'}", 0.4),
+        ("Questions and other business", 0.15),
+        ("Decisions, owners and dates", 0.15),
+    )
+    rows = [(name, f"{max(2, round(length * share))} min", "") for name, share in parts]
+    when = ask.when()
+    length_line = f"**When:** {when}, {length} minutes" if when else f"**Length:** {length} minutes"
+    heading = f"## Meeting agenda{f': {topic}' if topic else ''}"
+    return f"{heading}\n\n{length_line}\n\n{table(('Item', 'Time', 'Lead'), rows)}"
+
+
+def project(ask: Ask, today: datetime.date) -> str:
+    what = ask.find(r"\bproject (?:plan )?(?:for|to|on|about) (.+)") or "[the project]"
+    weeks = number(ask, "week", 6, 52)
+    shares = (
+        ("Define the goal and what done looks like", 0.15),
+        ("Plan tasks, owners and risks", 0.15),
+        ("Build the first version", 0.4),
+        ("Test and fix", 0.2),
+        ("Finish, share and review", 0.1),
+    )
+    rows, used = [], 0.0
+    for name, share in shares:
+        start = today + datetime.timedelta(days=round(used * weeks * 7))
+        used += share
+        end = today + datetime.timedelta(days=max(round(used * weeks * 7) - 1, round((used - share) * weeks * 7)))
+        rows.append((name, _day(start), _day(end)))
+    return f"## Project plan: {proper(what)}\n\n{table(('Stage', 'From', 'To'), rows)}\n\n**Check each week:** what moved, what's stuck, what's next."
+
+
+def general_plan(ask: Ask, today: datetime.date) -> str | None:
+    goal = ask.find(r"\bplan(?:ning)? (?:to |for |how to )?(.{3,120})") or ask.find(r"\b(?:a|an) (.{3,60}?) plan\b")
+    goal = re.sub(r"^(?:me |out )", "", goal)
+    if not goal or re.fullmatch(r"(?:a|an|the|it|this|that|something)", goal, re.I):
+        return None
+    mid, end = today + datetime.timedelta(days=14), today + datetime.timedelta(days=42)
+    return (
+        f"## Plan: {proper(goal)}\n\n**Goal**\\\nWrite one sentence that says how you'll know it's done.\n\n**Steps**\n\n"
+        + _boxes(
+            [
+                "This week: list what you already have and what you're missing",
+                "This week: pick the first small action and put a time on it",
+                f"By {_day(mid)}: finish the first real piece and see what was harder than expected",
+                f"By {_day(end)}: finish, then decide what comes next",
+            ]
+        )
+        + "\n\n*This is a starting frame; tell me the deadline and what's in the way and I'll fill it in.*"
+    )
+
+
+# -- essays -------------------------------------------------------------------
+
+
+def essay(ask: Ask, today: datetime.date) -> str | None:
+    topic = ask.find(r"\b(?:essay|outline)(?: outline| plan)?(?: (?:about|on|for|discussing|arguing))(?: (?:the topic|whether|that))? (.+)")
+    topic = (
+        topic
+        or ask.find(r"\b(?:write|writing) (?:something |a piece |an article |a speech )?about (.+)")
+        or ask.find(r"\b(?:speech|article|blog post) (?:about|on) (.+)")
+    )
+    if not topic:
+        return None
+    said = re.sub(r"^(?:my|a|an) ", "", topic)
+    claim = re.search(r"\b(?:should|is|are|can|does|do|must|will)\b", said)
+    t = "this question" if claim else said
+    out = [
+        f"## Outline: {upper_first(proper(said))}",
+        f"**Introduction**\n\n- Open with a question, a short scene or a fact you can back up.\n- "
+        f"Say what you mean by {t} and why it matters.\n- State your position in one sentence.",
+        f"**1. Background**\n\n- Where does the story of {t} start, and what has changed since?\n- What does the reader need to know first?",
+        "**2. The strongest case**\n\n- What is the main reason for your view?\n- Which example or evidence shows it best?",
+        "**3. Effects**\n\n- Who gains, who loses, and how?\n- What happens in the short term and the long term?",
+        "**4. The other side**\n\n- What would someone who disagrees say?\n- Where are they right, and why does your view still hold?",
+        f"**Conclusion**\n\n- Answer your opening.\n- Say what should happen next, or what the reader should think about {t}.",
+    ]
+    if ask.has(r"\bessay\b") and not ask.has(r"\boutline\b|\bplan\b|\bstructure\b"):
+        out.append("*A full essay in prose needs a local model; fill in this outline and I can help tidy each part.*")
+    return "\n\n".join(out)
+
+
+#: (what names it, its builder). The first match by position in the ask wins, chosen in the dispatcher.
+PLANS = (
+    (r"pack(?:ing)?(?: list)?\b|what (?:should i|to) pack", packing),
+    (r"itinerary|trip plan|plan (?:a|my|the|our) (?:[\w-]+ ){0,3}(?:trip|holiday)|\bdays? in [a-z]", trip),
+    (r"workout|exercise (?:plan|routine)|gym|running plan|training plan|fitness", workout),
+    (r"(?:study|revision) (?:timetable|plan|schedule)|revise for|study for", study),
+    (r"meal plan|meals? for the week|dinner plan|weekly meals", meals),
+    (r"to[- ]?do list for moving|moving (?:house|checklist)|move house|moving out", moving),
+    (r"cleaning (?:plan|schedule|checklist|list|routine)", cleaning),
+    (r"chore", chores),
+    (r"budget", budget),
+    (r"habit track", habits),
+    (r"weekly (?:planner|schedule|timetable)|week planner", planner),
+    (r"(?:morning|evening|night|bedtime) routine", routine),
+    (r"party (?:plan|checklist)|plan (?:a|an|my|the|\w+'s) (?:[\w']+ )?party|organi[sz]e (?:a|an) (?:\w+ )?party", party),
+    (r"agenda", agenda),
+    (r"project plan", project),
+    (r"essay|outline|speech about|article about|blog post|write something about", essay),
+)

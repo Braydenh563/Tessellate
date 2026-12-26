@@ -9,6 +9,7 @@ import sys
 import logging
 import re
 from collections.abc import Iterator
+from dataclasses import replace
 
 
 from tessellate.ai import activity, composer, composer_unplaced, note_language, composer_compose, composer_digest, composer_digest_sentences, composer_suggest, composer_web, composer_lists, personal
@@ -20,7 +21,7 @@ from tessellate.ai import (
     starter_acts,
     tool_fallback,
 )
-from tessellate.api import chat_bare_language, chat_by_name, chat_extra, chat_items, chat_service_retrieve, chat_service_scope, chat_service_walk, study_sets
+from tessellate.api import chat_any, chat_bare_language, chat_by_name, chat_extra, chat_items, chat_service_retrieve, chat_service_scope, chat_service_walk, study_sets
 from tessellate.core import deps
 from tessellate.core.config import user_now
 from tessellate.api.chat_attach import _attached_notes
@@ -134,8 +135,6 @@ def _pre_answer_events(req: _StreamRequest, prepared: dict) -> list[dict]:
 
 def _two_acts_events(req: _StreamRequest, prepared: dict) -> Iterator[dict] | None:
     """Two acts in one sentence: the first runs through the usual card, the second is named and offered (L-chat-532)."""
-    from dataclasses import replace
-
     from tessellate.ai import two_acts
 
     two = None if req.offer_note or req.offer_yes else two_acts.split(req.question)
@@ -480,6 +479,15 @@ def _held_or_open_events(req: _StreamRequest, follow) -> list[dict] | None:  # n
     return found if found or _of_what_is_held(req) else _extra_events(req, follow)
 
 
+def _general_events(req: _StreamRequest, follow, *, at_once: bool = False) -> list[dict] | None:  # noqa: ANN001
+    """A request about anything, answered by the app itself (`chat_any`, L-chat-3671). Someone who chose their notes
+    over a running model asked for the notes alone."""
+    if req.body.answer_from == "notes" and req.ollama.is_running():
+        return None
+    now = user_now(deps.get_config())
+    return chat_any.events(req, now, _reply_seed(req)[1], follow=follow, web=_web_allowed(req), at_once=at_once)
+
+
 def _app_first_events(req: _StreamRequest, follow, ollama_running: bool) -> list[dict] | None:  # noqa: ANN001
     """What the app's own engine says before an act or a note search, when it
     answers this turn (no model, or From your notes): a study, plan or sum
@@ -494,9 +502,14 @@ def _app_first_events(req: _StreamRequest, follow, ollama_running: bool) -> list
     if not _app_answers(req, ollama_running):
         return _model_on_events(req, question)
     if not req.skill:
-        found = _held_or_open_events(req, follow)
+        found = _general_events(req, follow, at_once=True) or _held_or_open_events(req, follow)
         if found is not None:
             return found
+    return _asked_plainly(req, question, follow)
+
+
+def _asked_plainly(req: _StreamRequest, question: str, follow) -> list[dict] | None:  # noqa: ANN001
+    """After the notebook's own readers: a link, notes by their language, a general question, an open-ended ask."""
     link = composer_web.url_in(question)
     if link and composer_web.reads_link(question):
         return _link_events(req, link)
@@ -504,6 +517,8 @@ def _app_first_events(req: _StreamRequest, follow, ollama_running: bool) -> list
     #: their language, never a web search for the word.
     if (spoken := note_language.asked(question)) and not chat_bare_language.is_subject(req.session, question, spoken):
         return chat_extra.language_events(req.session, spoken, web_on=_web_pref_on())
+    if not req.skill and (general := _general_events(req, follow)) is not None:
+        return general
     if composer_suggest.open_ended(question):
         #: "do smth cool", "open a note": ask what was meant, with choices.
         return _suggest_events(composer_suggest.reply(req.question, _newest_titles(req.session), seed=_reply_seed(req)[1]))
@@ -537,12 +552,20 @@ def _first_events(req: _StreamRequest, prepared: dict, ollama_running: bool, too
         #: line. With tools, `_plan_turn` gives the act to the agent instead.
         #: `_facts_turn` never takes an act, even one whose words also count,
         #: but a read said as one ("list my work notes", `_note_tool_read`).
-        return _act_events(req, prepared)
+        return _act_then_general(req, prepared, ollama_running)
     starter = _starter_read(req, ollama_running or tools_only)
     if starter:
         prepared.update(app_first=True, read_by=starter_acts.step(starter[0]))
         return _starter_events(req, starter)
     return _plain_events(req, prepared, ollama_running)
+
+
+def _act_then_general(req: _StreamRequest, prepared: dict, ollama_running: bool) -> Iterator[dict]:
+    """The act, then the general half of the same message ("remind me to buy eggs and tell me how to boil one")."""
+    act, rest = chat_any.with_act(req.question or "", user_now(deps.get_config())) if _app_answers(req, ollama_running) else ("", "")
+    yield from _act_events(replace(req, question=act) if rest else req, prepared)
+    if rest:
+        yield {"type": "answer", "delta": f"\n\n{rest}"}
 
 
 def _starter_events(req: _StreamRequest, starter: tuple[str, dict]) -> Iterator[dict]:
