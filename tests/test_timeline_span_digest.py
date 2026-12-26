@@ -189,7 +189,7 @@ def test_a_slow_model_is_not_waited_for(book, ai_client, fake_ollama, monkeypatc
 
     def slow(*_a, **_k):
         release.wait(5)
-        return iter([{"content_delta": "Too late."}])
+        yield {"content_delta": "Too late."}
 
     monkeypatch.setattr(timeline_span, "SPAN_MODEL_TIMEOUT", 0.05)
     monkeypatch.setattr(fake_ollama, "chat_stream", slow)
@@ -239,7 +239,7 @@ def test_reopening_the_sheet_never_starts_a_second_model_call(book, ai_client, f
     def slow(*_a, **_k):
         calls.append(1)
         release.wait(5)
-        return iter([{"content_delta": "October was the Harbor launch."}])
+        yield {"content_delta": "October was the Harbor launch."}
 
     monkeypatch.setattr(timeline_span, "SPAN_MODEL_TIMEOUT", 0.05)
     monkeypatch.setattr(fake_ollama, "chat_stream", slow)
