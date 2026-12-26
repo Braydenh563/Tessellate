@@ -265,6 +265,9 @@ FAULTS = {
     'timeline-detail.js': {
         'voiceLine("failed", "open that note")': 'a note the strip had just listed could not be read; the one on screen stays, and it offers Try again',
     },
+    "captions.js": {
+        "message": "the captions helper never started or stopped, so words that were heard could not be read",
+    },
     'meetings-recordings-more.js': {
         'voiceLine("failed", "read that transcript")': 'the transcript was made and its read was refused or failed',
     },
