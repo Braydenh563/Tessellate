@@ -1051,10 +1051,15 @@ function toastYield(target = document.activeElement) {
   box.classList.remove("is-yielding");
   const spot = $("tour-spot");
   const lit = spot && !spot.classList.contains("hidden") ? spot.getBoundingClientRect() : null;
-  box.classList.toggle("is-yielding", [...box.children].some((el) => {
+  const covers = [...box.children].some((el) => {
     const b = el.getBoundingClientRect();
     return (!wide && meets(b, focused)) || (lit && meets(b, lit)) || ((area?.role == "dialog" || !el.toastTimer) && work.some((r) => meets(b, r)));
-  }));
+  });
+  //: With no pointer a faded notice is gone, and in a sheet its button still took the tap: one that asks for a press
+  //: is read at the top of the window instead (an Undo after a tick on a name's page, 2026-12-26).
+  const lift = covers && area?.role == "dialog" && Boolean(box.querySelector(".toast-action")) && matchMedia("(hover: none)").matches;
+  box.classList.toggle("is-yielding", covers && !lift);
+  if (lift) box.classList.add("is-above");
 }
 document.addEventListener("focusin", (e) => toastYield(e.target));
 //: A frame after the press, never inside it: the reads settled the page the press had just changed, so with any notice
