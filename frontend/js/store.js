@@ -18,15 +18,17 @@
 //: `vaultOpen` (declared in app.js's notes) is an accessor, so every place that sets it,
 //: Settings, private spaces and the lock screen included, also tells `vaultstate`
 //: listeners (locked-picture.js, L-general-790).
-let vaultOpenValue = null;
-Object.defineProperty(globalThis, "vaultOpen", {
-  get: () => vaultOpenValue,
-  set(value) {
-    if (value === vaultOpenValue) return;
-    vaultOpenValue = value;
-    document.dispatchEvent(new Event("vaultstate"));
-  },
-});
+{
+  let vaultOpenValue = null;
+  Object.defineProperty(globalThis, "vaultOpen", {
+    get: () => vaultOpenValue,
+    set(value) {
+      if (value === vaultOpenValue) return;
+      vaultOpenValue = value;
+      document.dispatchEvent(new Event("vaultstate"));
+    },
+  });
+}
 
 const appState = (() => {
   const values = new Map();
@@ -107,6 +109,11 @@ function openReminders(maxAgeMs = 2000) {
     return rows;
   });
   return (remindersRead.inflight = read);
+}
+
+//: Tells the server something was seen or opened, behind the page: no toast, and no step to take back.
+function tellSeen(path, body = {}) {
+  return apiJson(path, { method: "POST", silent: true, body: JSON.stringify(body) });
 }
 
 //: What `apiJson` does after an answer.

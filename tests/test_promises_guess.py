@@ -346,6 +346,64 @@ def test_the_same_words_due_on_another_day_are_asked_again(client, write):
     assert _due(client) == ["I bet the fence takes 2 weeks."]
 
 
+def _seen(client, *ids: str) -> None:
+    sent = client.post("/promises/guesses/asked", json={"ids": list(ids)})
+    assert sent.status_code == 204
+
+
+def _ids(client) -> list[str]:
+    return [one["id"] for one in client.get("/promises").json()["guesses"]["due"]]
+
+
+@pytest.mark.parametrize("said", ["I bet the fence takes 2 weeks.", "I reckon the merger falls through."])
+def test_one_that_was_seen_and_left_is_not_asked_again(client, write, monkeypatch, said):
+    write(20 if "2 weeks" in said else 95, said)
+    write(21, "I bet the roof takes 2 weeks.")
+    one = next(o for o in client.get("/promises").json()["guesses"]["due"] if o["quote"] == said)
+    _seen(client, one["id"])
+    assert said in _due(client), "it stands for the day it was asked"
+    pin_clock(monkeypatch, SUITE_NOW + timedelta(days=1))
+    assert _due(client) == ["I bet the roof takes 2 weeks."]
+    _seen(client, one["id"])
+    assert _due(client) == ["I bet the roof takes 2 weeks."], "a page left open does not bring it back"
+    #: The page that asked can still answer.
+    sent = client.post(f"/promises/guesses/{one['id']}", json={"state": "right"})
+    assert sent.status_code == 200
+
+
+def test_being_seen_is_not_an_answer_and_never_replaces_one(client, session, write):
+    for n in range(5):
+        write(20 + n, f"I bet job {n} takes 2 weeks.")
+    ids = _ids(client)
+    client.post(f"/promises/guesses/{ids[0]}", json={"state": "wrong"})
+    _seen(client, *ids)
+    assert client.get("/promises").json()["guesses"]["score"] is None
+    assert sorted(state for state, _ in promise_rows.marks(session).values()) == ["asked"] * 4 + ["wrong"]
+
+
+def test_what_is_not_due_or_not_there_is_not_marked_as_asked(client, session, write):
+    note = write(1, "I bet the fence takes 2 weeks.")
+    _seen(client, f"{note}-{promises.key_of('I bet the fence takes 2 weeks')}", "9-nothing")
+    assert promise_rows.marks(session) == {}
+
+
+def test_one_that_was_seen_is_let_go_with_its_archived_note(client, session, write):
+    note = write(20, "I bet the fence takes 2 weeks.")
+    _seen(client, *_ids(client))
+    session.get(Entry, note).archived_at = SUITE_NOW
+    session.commit()
+    assert _due(client) == []
+
+
+def test_that_it_was_asked_is_carried_in_an_export(client, session, write):
+    note = write(20, "I bet the fence takes 2 weeks.")
+    _seen(client, *_ids(client))
+    carried = promise_rows.carried(session)[note]
+    promise_rows.unmark(session, note, carried[0]["key"])
+    promise_rows.take_in(session, note, carried)
+    assert promise_rows.marks(session)[note, carried[0]["key"]][0] == "asked"
+
+
 def test_a_guess_cannot_be_marked_before_its_day(client, write):
     note = write(1, "I bet the fence takes 2 weeks.")
     key = promises_read.read_note("I bet the fence takes 2 weeks.", SUITE_NOW)[0].quote.rstrip(".")

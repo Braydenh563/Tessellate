@@ -146,5 +146,5 @@ def take_in(session: Session, entry_id: int, carried_marks: object) -> None:
             when = datetime.fromisoformat(at)
         except ValueError:
             continue
-        if 0 < len(key) <= 24 and state in ("done", "dropped", "open", "right", "wrong", "partly"):
+        if 0 < len(key) <= 24 and state in ("done", "dropped", "open", "right", "wrong", "partly", "asked"):
             mark(session, entry_id, key, state, clock.aware_utc(when))

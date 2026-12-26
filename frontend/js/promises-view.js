@@ -117,11 +117,11 @@
   }
 
   //: One sentence and the note it is in: a press opens the note.
-  function quote(said, lead = "") {
+  function quote(said, lead = "", day = dayWords(said.at)) {
     const button = part("button", "promise-quote");
     button.type = "button";
     button.title = `Open “${said.note_title}”`;
-    button.append(part("span", "promise-said", `${lead}“${said.quote}”`), part("span", "promise-day", dayWords(said.at)));
+    button.append(part("span", "promise-said", `${lead}“${said.quote}”`), part("span", "promise-day", day));
     button.addEventListener("click", () => openNoteAtPassage(said.entry_id, said.quote));
     return button;
   }
@@ -238,6 +238,29 @@
 
   const guessRows = () => [...$("promises-sides").querySelectorAll(".guess-row")];
 
+  //: A guess that stood in view for a second has been asked: the server puts it to the person today only. The list on
+  //: screen is left as it is, and a mark that did not arrive only means it is asked another time.
+  const SEEN_MS = 1000;
+  let watching = null;
+  function watchAsked() {
+    watching?.disconnect();
+    const inView = new Set();
+    let timer = 0;
+    watching = new IntersectionObserver((entries) => {
+      for (const { target, isIntersecting } of entries) inView[isIntersecting ? "add" : "delete"](target);
+      clearTimeout(timer);
+      timer = inView.size ? setTimeout(told, SEEN_MS) : 0;
+    }, { threshold: 0.9 });
+    const own = watching;
+    function told() {
+      const seen = [...inView].filter((node) => node.isConnected);
+      if (own !== watching || document.hidden || !seen.length) return;
+      for (const node of seen) own.unobserve(node), inView.delete(node);
+      tellSeen("/promises/guesses/asked", { ids: seen.map((node) => node.dataset.id) }).catch(() => {});
+    }
+    guessRows().forEach((node) => own.observe(node));
+  }
+
   function scoreWords({ right, wrong, partly }) {
     const said = [[right, "right"], [wrong, "wrong"], [partly, "partly right"]].filter(([n]) => n).map(([n, word]) => `${n} ${word}`);
     return `Of ${right + wrong + partly} guesses you have marked: ${said.join(", ")}.`;
@@ -260,11 +283,11 @@
         buttons.setAttribute("role", "group");
         buttons.setAttribute("aria-label", `How it turned out: ${item.quote}`);
         buttons.append(...ANSWERS.map((one) => smallButton(one[1], one[4], () => answer(item, one))));
-        body.append(quote(item), buttons);
+        body.append(quote(item, "", `Written ${dayWords(item.at)}`), buttons);
         li.append(body);
         return li;
       }));
-      section.append(head, list);
+      section.append(head, part("p", "muted guess-once", "Asked once: one you leave is not asked again."), list);
     }
     if (score) section.append(part("p", "muted guess-score", scoreWords(score)));
     return section;
@@ -306,6 +329,7 @@
     if (Math.max(totals.mine, totals.theirs) > view.shown) root.append(showMore());
     const asked = view.reply.guesses;
     if (view.state === "open" && !view.person && asked && (asked.due.length || asked.score)) root.append(guesses(asked));
+    watchAsked();
   }
 
   //: One press shows the next page of both columns; the first row it brought has the focus.

@@ -89,3 +89,5 @@ def test_due_guesses_are_asked_in_the_open_view_only_with_four_answers_and_an_un
         assert f'["{state}", "ph:' in view
     assert 'offerUndo(label, said, () => send("clear").then(() => load()).then(back_to)' in view
     assert 'focusBack(guessRows(), item.id, ".guess-answers button")' in view
+    assert "`Written ${dayWords(item.at)}`" in view
+    assert '"/promises/guesses/asked"' in view and "document.hidden" in view

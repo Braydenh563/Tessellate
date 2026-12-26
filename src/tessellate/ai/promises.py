@@ -39,6 +39,8 @@ STATES = ("open", "quiet", "settled", "dropped")
 QUIET_DAYS = 60
 #: What a guess can be marked, and how many marked make a count worth saying: from two or three nothing is told.
 OUTCOMES = ("right", "wrong", "partly")
+#: The app's own mark, not an answer: the person has seen the question, which stands for that day and is not put again.
+ASKED = "asked"
 SCORE_FROM = 5
 #: A day this close puts a promise near the top.
 SOON_DAYS = 7
@@ -386,7 +388,7 @@ class Ledger:
         for one, archived in said:
             if one.line.kind == "guesses":
                 #: An archived note asks for nothing; an outcome already given there is still counted.
-                if not archived or (one.entry_id, one.key) in self._marks:
+                if not archived or self._marks.get((one.entry_id, one.key), (ASKED,))[0] != ASKED:
                     self.guesses.setdefault((one.key, one.line.due), []).append(one)
             elif one.line.kind == "keeps":
                 self._settle(live, one)
@@ -543,14 +545,16 @@ class Ledger:
 
     def guesses_json(self) -> dict:
         """`{due, score}`: the guesses whose day has gone and have no answer, and how the answered ones turned out.
-        One left unanswered as long as a promise takes to go quiet is let go."""
+        Each is asked once: one that was seen (`mark_asked`) and left is not asked again after that day, and one never
+        seen in as long as a promise takes to go quiet is let go."""
         due, outcomes = [], Counter()
         for copies in self.guesses.values():
             said = copies[0]
-            state = next((self._marks[s.entry_id, s.key][0] for s in copies if (s.entry_id, s.key) in self._marks), None)
+            marks = [self._marks[s.entry_id, s.key] for s in copies if (s.entry_id, s.key) in self._marks]
+            state = next((state for state, _ in marks if state != ASKED), None)
             if state is not None:
                 outcomes[state] += 1
-            elif 0 < (self.today - said.line.due).days <= QUIET_DAYS:
+            elif 0 < (self.today - said.line.due).days <= QUIET_DAYS and all(self._today(at) for _, at in marks):
                 due.append(said)
         score = {one: outcomes[one] for one in OUTCOMES}
         return {
@@ -560,6 +564,9 @@ class Ledger:
             ],
             "score": score if sum(score.values()) >= SCORE_FROM else None,
         }
+
+    def _today(self, at: datetime) -> bool:
+        return clock.aware_utc(at).astimezone(self._zone).date() == self.today
 
     def counts(self) -> dict[str, int]:
         found = Counter(p.state(self.today) for p in self.promises)
@@ -608,6 +615,16 @@ def mark_guess(session: Session, copies: list[Said], state: str) -> None:
             rows.unmark(session, said.entry_id, said.key)
         else:
             rows.mark(session, said.entry_id, said.key, state, now)
+
+
+def mark_asked(session: Session, book: Ledger, ids: list[str]) -> None:
+    """These guesses have been seen. Only one that is due and holds no word yet is marked, so an answer is never lost to
+    a late one of these, and seeing it twice does not ask it for another day."""
+    due = {one["id"] for one in book.guesses_json()["due"]}
+    held, now = rows.marks(session), clock.utc()
+    for guess_id in due.intersection(ids):
+        for entry_id, key in {(s.entry_id, s.key) for s in book.guess_of(guess_id)} - held.keys():
+            rows.mark(session, entry_id, key, ASKED, now)
 
 
 def set_state(session: Session, promise: Promise, state: str) -> None:

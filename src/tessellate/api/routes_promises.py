@@ -11,7 +11,7 @@ from __future__ import annotations
 from typing import Literal
 
 from fastapi import APIRouter, Depends, HTTPException, Query, Response
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 from sqlalchemy.orm import Session
 
 from tessellate.ai import promises
@@ -47,6 +47,17 @@ class Word(BaseModel):
 
 class Outcome(BaseModel):
     state: Literal["right", "wrong", "partly", "dropped", "clear"]
+
+
+class Seen(BaseModel):
+    ids: list[str] = Field(max_length=500)
+
+
+@router.post("/guesses/asked", status_code=204)
+def guesses_asked(body: Seen, session: Session = Depends(get_session)) -> None:
+    """The view showed these: each is asked once, so what is left unanswered is not in the list from tomorrow."""
+    promises.mark_asked(session, promises.ledger(session), body.ids)
+    session.commit()
 
 
 @router.post("/guesses/{guess_id}")
