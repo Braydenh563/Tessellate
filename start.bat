@@ -364,7 +364,11 @@ if not defined MM_CHILD if "!MM_ACTION!"=="" (
   REM  card can offer to open it; -LauncherPath so Try again re-runs this
   REM  exact script; -DataDir for the tip that answers "where are my notes".
   REM  All three are optional on the splash's side: it degrades to saying so.
-  if exist "scripts\splash.ps1" start "" /b powershell -NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -File "scripts\splash.ps1" -StatusFile "!MM_SPLASH_FILE!" -IconPath "!MM_HOME!frontend\icon.ico" -LogPath "!MM_LOG!" -LauncherPath "!MM_SELF!" -DataDir "!MM_DATA_DIR!" >nul 2>nul
+  REM  -WindowStyle Hidden hides the console this script shares with it, so it is
+  REM  passed only when Settings says to hide the console. The dot stands for a quote.
+  set "MM_HIDE_CONSOLE="
+  if defined MM_DESKTOP findstr /R /C:"show_console_on_startup.: *false" "!MM_DATA_DIR!\preferences.json" >nul 2>nul && set "MM_HIDE_CONSOLE=-WindowStyle Hidden"
+  if exist "scripts\splash.ps1" start "" /b powershell -NoProfile -ExecutionPolicy Bypass !MM_HIDE_CONSOLE! -File "scripts\splash.ps1" -StatusFile "!MM_SPLASH_FILE!" -IconPath "!MM_HOME!frontend\icon.ico" -LogPath "!MM_LOG!" -LauncherPath "!MM_SELF!" -DataDir "!MM_DATA_DIR!" >nul 2>nul
 )
 REM  The seed line, so the splash has a step list to draw the moment it
 REM  opens rather than an empty panel for the first second.

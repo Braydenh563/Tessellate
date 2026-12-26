@@ -7,6 +7,9 @@ below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
 
+- Windows, from source: with "Show the console" on, the console stays on the screen; the start-up splash used to hide or minimise it.
+- Windows: opening the app a second time while its page was still loading could open a second window; it brings the first one forward.
+- Windows: the companion's fallback card had a solid grey box behind the figure; the desktop shows through it.
 - Windows: opening the app again right after closing it moved it to another port, signed out and with the default look. The closed copy now ends at once, and a new one waits for it.
 - Quit and Restart also stop the built-in model engine and the grammar checker; both went on running with nothing using them.
 - Windows, from source: the terminal window closes itself when the app is closed, quit or restarted; it used to wait at "Press any key", one more window after each Restart. After an error it still waits.

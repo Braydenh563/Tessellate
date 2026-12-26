@@ -5,6 +5,7 @@ from __future__ import annotations
 import json
 import logging
 import re
+import sys
 import threading
 from typing import Any, Callable
 from tessellate.core import jobs
@@ -168,6 +169,12 @@ WS_EX_NOACTIVATE = 0x08000000
 
 WS_EX_APPWINDOW = 0x00040000
 
+#: A window whose alpha or colour key the desktop honours.
+WS_EX_LAYERED = 0x00080000
+
+#: `SetLayeredWindowAttributes`: the key is the colour.
+LWA_COLORKEY = 0x1
+
 
 def companion_ex_style(style: int) -> int:
     """`style` (a window's extended style) as the companion needs it: a tool
@@ -272,3 +279,37 @@ class _SnoozeTimer:
 
     def is_alive(self) -> bool:
         return self._thread is not None and self._thread.is_alive()
+
+
+def key_out_ground(window: Any, colour: str) -> bool:
+    """Windows only: paint the window's own ground in `colour` and leave that colour out of what the screen shows.
+
+    pywebview's `transparent` clears the page's ground, not the window's: WinForms' light grey stood behind the
+    figure as a solid box (seen on a hosted Windows machine, 2026-12-26). The colour is set on the window's own
+    thread without waiting for it; the key is a Win32 call, so WinForms does not reset the window's other styles."""
+    if sys.platform != "win32":
+        return False
+    handle = window_handle(window)
+    if not handle:
+        return False
+    try:
+        import ctypes
+
+        from System import Action  # type: ignore[import-not-found]
+        from System.Drawing import ColorTranslator  # type: ignore[import-not-found]
+
+        form = window.native
+
+        def paint() -> None:
+            form.BackColor = ColorTranslator.FromHtml(colour)
+
+        form.BeginInvoke(Action(paint))
+        user32 = ctypes.windll.user32
+        get_style, set_style = user32.GetWindowLongPtrW, user32.SetWindowLongPtrW
+        get_style.restype = set_style.restype = ctypes.c_ssize_t
+        set_style(handle, -20, get_style(handle, -20) | WS_EX_LAYERED)
+        red, green, blue = (int(colour[i : i + 2], 16) for i in (1, 3, 5))
+        return bool(user32.SetLayeredWindowAttributes(handle, red | green << 8 | blue << 16, 255, LWA_COLORKEY))
+    except Exception:  # noqa: BLE001 - a boxed figure beats none
+        logger.warning("desk companion: the card's ground could not be keyed out", exc_info=True)
+        return False

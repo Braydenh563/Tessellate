@@ -409,3 +409,17 @@ def test_the_handoff_holds_the_boot_splash_plain():
     assert "[data-boot] .boot-splash-progress-fill {\n  animation: none;\n  transform: none;" in css
     guard = (REPO / "frontend" / "js" / "boot-guard.js").read_text(encoding="utf-8")
     assert "delete document.documentElement.dataset.boot" in guard  # a failure still shows
+
+
+def test_the_splash_hides_the_console_only_when_settings_says_so():
+    """`-WindowStyle Hidden` on a program that shares the console hides that console: "Show the console" came back hidden (Windows, 2026-12-26)."""
+    import re
+
+    bat = (REPO / "start.bat").read_text(encoding="utf-8")
+    line = next(row for row in bat.splitlines() if "splash.ps1\" start" in row)
+    assert "-WindowStyle" not in line and "!MM_HIDE_CONSOLE!" in line
+    rule = next(row for row in bat.splitlines() if "MM_HIDE_CONSOLE=-WindowStyle Hidden" in row)
+    assert "if defined MM_DESKTOP" in rule
+    wanted = re.search(r'/C:"([^"]+)"', rule)[1]
+    for text, hides in (('{"show_console_on_startup": false}', True), ('{"close_to_tray": false, "show_console_on_startup": true}', False), ("{}", False)):
+        assert bool(re.search(wanted, text)) is hides, text

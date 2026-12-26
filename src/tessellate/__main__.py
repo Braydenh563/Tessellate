@@ -666,9 +666,11 @@ def _boot_and_swap(window) -> None:
     # gone.
     from tessellate.core import instance_lock
 
-    instance_lock.set_focus_handler(lambda: _bring_forward(window))
     from tessellate.core import jobs
 
+    #: On a thread of its own: bringing it forward waits for the page, and a second launch that hears nothing for
+    #: three seconds opens a second window (seen on a hosted Windows machine, 2026-12-26).
+    instance_lock.set_focus_handler(lambda: jobs.thread("bring-forward", lambda: _bring_forward(window)))
     jobs.thread("desktop-server", _run_server)
     if _wait_for_server_with_progress(window):
         # Tick the step this process owns *before* the swap: after it this page

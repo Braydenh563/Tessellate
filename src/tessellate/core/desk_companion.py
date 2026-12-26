@@ -66,6 +66,7 @@ from tessellate.core.desk_companion_screen import (  # noqa: F401  (re-exported:
     _system_dpi,
     clamp_corner,
     companion_ex_style,
+    key_out_ground,
     hit_script,
     panel_corner,
     panel_placement,
@@ -884,8 +885,7 @@ class DeskCompanion:
             "easy_drag": False,
             "transparent": see_through,  # the resting figure only: the overlay's quick panel keeps its surface
             "shadow": not see_through,  # the Windows drop shadow outlines the whole window
-            # WinForms keys the window's transparency on its back colour: pywebview's default is white, which
-            # shows as an opaque white box when the key does not take (owner, 2026-12-21).
+            # pywebview leaves a transparent window's own grey behind the page: `key_out_ground` sets this colour and keys it out.
             "background_color": KEY_COLOUR,
             "hidden": True,
             "js_api": DeskApi(self),
@@ -1658,6 +1658,8 @@ class DeskCompanion:
             )
         if self.window is None or due == self.shown:
             return
+        if due and self.transparent and not self.panel:
+            logger.info("desk companion: the card's ground keyed out: %s", key_out_ground(self.window, KEY_COLOUR))
         (self.window.show if due else self.window.hide)()
         self.shown = due
         logger.info("desk companion: %s", "shown" if due else "hidden")
