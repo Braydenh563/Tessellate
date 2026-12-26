@@ -29,6 +29,8 @@ LISTY_CALLS = {"list", "sorted", "all", "_to_out_bulk", "scalars"}
 
 #: Unpaged list routes, each with why its size is bounded (2026-10-05).
 BOUNDED = {
+    "/entries/{entry_id}/again": "the notes that share one note's name, at most SHOWN around it, with `first` and `count` for the rest",
+    "/documents/{document_id}/written": "one document's runs of lines, from its own versions (MAX_REVISIONS), never per note",
     "/kept-numbers": "the numbers a person writes down again and again: one per thing followed, not per note (four in a month of notes)",
     "/mcp-servers": "the outside programs the person added by hand on this computer; a handful",
     "/guides": "the writing guides: four built in plus at most MAX_GUIDES (20) of the person's own",

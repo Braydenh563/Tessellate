@@ -183,7 +183,7 @@ def test_the_chat_route_answers_with_the_count_and_no_model(client):
     reply = client.post("/chat", json={"question": "what are my most common tags"})
     assert reply.status_code == 200, reply.text
     body = reply.json()
-    assert "work leads with 2 of 2 notes" in body["ai_response"], body["ai_response"]
+    assert "You have 2 tags, most used first" in body["ai_response"] and body["ai_response"].index("work") < body["ai_response"].index("urgent"), body["ai_response"]
     assert body["answered_by"] is None, (
         "no model wrote this sentence, so none may be named under it"
     )

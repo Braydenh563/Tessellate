@@ -213,11 +213,12 @@ SURFACE_LISTS = [
     #: (the base notebook has 16 notes since 1 March, 9 more back to 20 March
     #: last year, 1 more to 1 March last year, 2 boards counted by a list).
     ("what did I write since last spring", r"\b16 notes", "Seed order|Solstice picnic|Autumn leaves|Frost walk"),
-    ("notes since March last year", r"\b28 notes", "Old ledger"),
+    # 26 and 21, not 28 and 23: the list counted a board and a map as notes, where the count of the same days did not.
+    ("notes since March last year", r"\b26 notes", "Old ledger"),
     ("what did I write since 20 March last year", r"\b25 notes", "Early tulips|Old ledger"),
     ("what did I write before March last year", _t("Old ledger"), "Early tulips|Seed order|Spring clean"),
     ("notes until May last year", _t("Old ledger", "Early tulips", "Lent plans"), "Solstice picnic|Spring clean"),
-    ("notes from after summer last year", r"\b23 notes", "Solstice picnic|Old ledger"),
+    ("notes from after summer last year", r"\b21 notes", "Solstice picnic|Old ledger"),
 ]
 #: A window still ahead holds no note yet: said as that, no other window's notes.
 _AHEAD = (r"nothing|no notes|none|not yet|haven't|yet to", r"Old ledger|Early tulips|Seed order|Solstice|Autumn leaves|Frost walk|Spring clean|Taxes|is not in anything")

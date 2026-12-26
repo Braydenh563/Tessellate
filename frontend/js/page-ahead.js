@@ -36,6 +36,13 @@
   const counted = (now, before) => Object.fromEntries([...now].slice(-MOST).map(([key, limit]) => [key, [Math.min(TWICE, (before?.[key]?.[0] || 0) + 1), limit]]));
   const often = (before) => Object.entries(before || {}).filter(([, [times]]) => times >= TWICE);
 
+  //: A file on its own is fetched and not run: the page runs it in its place. Run from here, read-acts.js came before the
+  //: bundle it reads from in two reloads of four on a phone, and a document had no folds and no "Continue at".
+  function fetchAhead(file) {
+    if (lazyFileLoads.has(file)) return;
+    document.head.append(Object.assign(document.createElement("link"), { rel: "preload", as: "script", href: file + lazyAssetStamp(file) }));
+  }
+
   //: `tab` is arriving: ask and fetch what it always wants, and write down what it wanted once it is there.
   window.pageAhead = (tab) => {
     const known = prefs.json("pageAhead", {});
@@ -49,7 +56,7 @@
       started.got.set(path, early);
     }
     whenScriptsLoaded().then(() => {
-      for (const [name] of often(mine.code)) (LAZY_MODULES[name] ? ensureModule : lazyScript)(name);
+      for (const [name] of often(mine.code)) (LAZY_MODULES[name] ? ensureModule : fetchAhead)(name);
     });
     pageArrives.after(() => {
       if (run !== started) return;

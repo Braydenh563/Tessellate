@@ -1,0 +1,191 @@
+"""The days your notes name that are still to come, with nobody set to remind you of them.
+
+"Passport expires 3 March 2027" is stored as a date the day it is written (`entry_dates`) and then waits on the
+Timeline, where nobody looks at next March until it is next March. The Reminders page lists such days under the
+reminders and offers one press to be reminded. By rule, no model, and it never makes a reminder by itself.
+
+What it leaves out: a day whose note already has a reminder for it, one you said "Not this one" to, a ticked line, a
+promise since kept, and what `repo.timeline.dates_from` leaves out (private notes above all).
+"""
+
+from __future__ import annotations
+
+import re
+from datetime import date, datetime, timedelta, timezone
+
+from sqlalchemy.orm import Session
+
+from tessellate.ai import promises, reminder_parser, study
+from tessellate.core import clock, config, ring_times
+from tessellate.core.sentence_end import SENTENCE_END
+from tessellate.repo import address_book
+from tessellate.repo import reminders as reminder_repo
+from tessellate.repo import timeline as timeline_repo
+
+#: Comes round every year, so its reminder does too.
+YEARLY_RULE = "FREQ=YEARLY"
+_YEARLY = re.compile(r"\b(?:birthday|anniversary)\b", re.IGNORECASE)
+#: Something to act on before the day: a reminder on the morning a passport runs out is too late to be one.
+_RUNS_OUT = re.compile(r"\b(?:expir(?:es|y|ing|e)|renew(?:s|al|ed)?|runs out|(?:lease|contract|warranty|insurance|policy|visa) ends?)\b", re.IGNORECASE)
+#: How many days before, the longest that is still ahead.
+_LEADS = (30, 7, 1)
+_LEAD_MOST = _LEADS[0]
+#: A day with a clock is an appointment: its reminder rings this many minutes before as well.
+_ALERT_MINUTES = 60
+_BULLET = re.compile(r"^\s*(?:>\s*)*(?:#{1,6}\s+|(?:[-*+]|\d{1,3}[.)])\s+(?:\[(?P<box>.)\]\s*)?)?")
+#: What a day leaves hanging on the words before it: "Mum's birthday is", "The deposit is due on".
+_HANGING = re.compile(r"(?:^|(?<![\s,;:(-])[\s,;:(-]+)(?:is|are|on|at|by|the|of|from|for|due|until|till|before|in|this|next)$|(?<![\s,;:(-])[\s,;:(-]+$", re.IGNORECASE)
+#: The day is what the clause is about, not when something happens: "what tomorrow needs", "how Friday went".
+_ASKED = re.compile(r"\b(?:what|how|whether|why|if)\s+$", re.IGNORECASE)
+#: "Passport expires in March" is one phrase to the date reader; its verb is the name's.
+_ITS_VERB = re.compile(r"^(?:expir\w+|renews?|ends?|starts?|begins?|opens?) (?=in )", re.IGNORECASE)
+_TEXT_MOST = 140
+
+
+def _line(content: str, phrase: str, start: int) -> tuple[str, int]:
+    """The line `phrase` stands on, looked for from `start`, and where it was; ("", -1) when the words have moved."""
+    at = content.find(phrase, start)
+    if at < 0:
+        return "", -1
+    end = content.find("\n", at)
+    return content[content.rfind("\n", 0, at) + 1 : end if end >= 0 else len(content)], at
+
+
+def _in_front_matter(content: str, at: int) -> bool:
+    return content.startswith("---\n") and at < content.find("\n---", 3)
+
+
+def _plain(line: str) -> str:
+    return re.sub(r"[*_`]{1,3}|\[\[|\]\]", "", _BULLET.sub("", line, count=1)).strip()
+
+
+def _sentence(line: str, phrase: str) -> str:
+    return next((s for s in re.split(SENTENCE_END + r"\s+", line) if phrase in s), line).strip()
+
+
+def _name(sentence: str, phrase: str) -> str:
+    """The sentence without its day: "Mum's birthday is 14 January" is "Mum's birthday", "I need to send
+    it by Friday" is "Send it"."""
+    before, _, after = sentence.partition(_ITS_VERB.sub("", phrase))
+    said = before
+    while (cut := _HANGING.sub("", said)) != said:
+        said = cut
+    if len(said.split()) < 2 and after.strip(" .,;:!?)"):
+        said = f"{said} {after.strip(' .,;:!?)')}".strip()
+    said = said.strip(" .,;:-")
+    return reminder_parser.worded(said) if said else ""
+
+
+def _rings(day: date, clock_said: bool, at: datetime, early: bool, now: datetime) -> datetime:
+    """The person's own wall clock: the time said, or their usual ring time, some days before where that is the point."""
+    ring = at if clock_said else datetime.combine(day, ring_times.default_time())
+    if early:
+        ring = next((sooner for days in _LEADS if (sooner := ring - timedelta(days=days)) > now), ring)
+    return ring
+
+
+def _kept_promises(session: Session) -> set[tuple[int, date]]:
+    """The (note, day) of each promise since kept or dropped: "send the quote by Friday", sent on Wednesday."""
+    book = promises.ledger(session)
+    return {(said.entry_id, said.line.due) for p in book.promises if p.closed for said in p.said if said.line.due}
+
+
+def _contacts_own(session: Session, item: dict) -> bool:
+    """Whether this day is a contact's birthday, said by name: the page has it from the contact already."""
+    if item["remind"]["recurring"] != YEARLY_RULE:
+        return False
+    day, said = date.fromisoformat(item["on"]), item["text"].casefold()
+    return any(re.search(rf"\b{re.escape(b['name'].casefold())}\b", said) for b in address_book.birthdays(session, day, day))
+
+
+def _words(content: str, phrase: str, line: str, at: int, title: str) -> tuple[str, str] | None:
+    """What the day is called, and the whole sentence it was said in; None on a ticked line."""
+    if _in_front_matter(content, at):
+        key = line.split(":", 1)[0].strip()
+        named = title if key.lower() == "date" else f"{key.capitalize()}: {title}"
+        return named, named
+    if (_BULLET.match(line).group("box") or " ") != " ":
+        return None
+    sentence = _sentence(_plain(line), phrase)
+    if _ASKED.search(sentence.partition(phrase)[0]):
+        return None
+    return _name(sentence, phrase) or title, sentence
+
+
+def _reminder(row, entry_id: int, words: str, sentence: str, now: datetime) -> dict | None:  # noqa: ANN001
+    """The reminder offered for the day, as `POST /reminders` takes it; None when its time has gone."""
+    wall = now.replace(tzinfo=None)
+    timed = row.precision == "minute"
+    ring = _rings(row.at.date(), timed, row.at.replace(tzinfo=None), bool(_RUNS_OUT.search(sentence)) and not timed, wall)
+    if ring <= wall:
+        return None
+    alerts = timed and ring - timedelta(minutes=_ALERT_MINUTES) > wall
+    return {
+        #: Rung early, the words say the day themselves.
+        "text": (sentence if ring.date() < row.at.date() else words)[:_TEXT_MOST],
+        "due_at": _instant(ring, now),
+        "entry_id": entry_id,
+        "recurring": YEARLY_RULE if _YEARLY.search(sentence) else "none",
+        **({"alert_minutes": _ALERT_MINUTES} if alerts else {}),
+    }
+
+
+def _one(row, entry, now: datetime, start: int) -> tuple[dict | None, int]:  # noqa: ANN001
+    """The day as the page lists it, and how far into the note it was read."""
+    content = entry.content or ""
+    line, at = _line(content, row.phrase, start)
+    if at < 0:
+        return None, start
+    read_to = at + len(row.phrase)
+    title = study.note_title(content, size=_TEXT_MOST)
+    named = _words(content, row.phrase, line, at, title)
+    remind = _reminder(row, entry.id, *named, now) if named else None
+    if remind is None:
+        return None, read_to
+    return {
+        "key": f"date:{entry.id}:{row.at.date().isoformat()}",
+        "entry_id": entry.id,
+        "note_title": title,
+        "text": named[0][:_TEXT_MOST],
+        "on": row.at.date().isoformat(),
+        "until": row.until.date().isoformat() if row.until else None,
+        "precision": row.precision,
+        "at": _instant(row.at, now) if row.precision == "minute" else None,
+        "remind": remind,
+    }, read_to
+
+
+def _instant(wall: datetime, now: datetime) -> str:
+    """A time on the person's clock as the moment it is, for the page and `POST /reminders`."""
+    return wall.replace(tzinfo=now.tzinfo).astimezone(timezone.utc).isoformat()
+
+
+def noted(session: Session, kept_back: set[str]) -> list[dict]:
+    """Every such day, soonest first, one a note a day."""
+    now = config.loaded_user_now()
+    rows = timeline_repo.dates_from(session, now.replace(tzinfo=None))
+    if not rows:
+        return []
+    reminded: dict[int | None, list[date]] = {}
+    seen: set = set()
+    for entry_id, due, words in reminder_repo.set_already(session, list({entry.id for _, entry in rows}), clock.naive_utc(now)):
+        day = config.loaded_users_clock(due).date()
+        reminded.setdefault(entry_id, []).append(day)
+        seen.add((day, words.casefold()))
+    kept = _kept_promises(session)
+    out: list[dict] = []
+    read_to: dict[tuple[int, str], int] = {}
+    for row, entry in rows:
+        day = row.at.date()
+        place = (entry.id, row.phrase)
+        item, read_to[place] = _one(row, entry, now, read_to.get(place, 0))
+        if item is None or item["key"] in kept_back or (entry.id, day) in kept:
+            continue
+        if any(day - timedelta(days=_LEAD_MOST) <= due <= day for due in reminded.get(entry.id, [])):
+            continue
+        marks = {item["key"], (day, item["text"].casefold())}
+        if marks & seen or _contacts_own(session, item):
+            continue
+        seen |= marks
+        out.append(item)
+    return out

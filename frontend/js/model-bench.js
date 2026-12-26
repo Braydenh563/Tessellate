@@ -237,7 +237,7 @@
     });
   }
 
-  //: The one-click llama-server sheet (L-chat-873, routes_llama_server.py): download the program a release file names,
+  //: The one-click llama-server sheet (L-chat-873, routes_llama_server.py): download the pinned program,
   //: then start it on a model file and stop it. Each step has its inverse as the Undo.
   function openLlamaEngine() {
     openSheet({
@@ -266,6 +266,8 @@
 
         async function engine(op, quiet = false) {
           const [method, tail, inverse] = ops[op];
+          const waiting = { download: "Downloading.", start: "Starting. A large model can take a minute." }[op];
+          if (waiting) status.textContent = waiting;
           const body = op === "start" ? { model_path: op === "start" && !quiet ? path.value.trim() : lastModel } : null;
           try {
             //: The pinned release as it stands is not written back: that would replace a hand-kept entry with guesses.
@@ -286,7 +288,7 @@
           status.textContent = s.running ? `Running on port ${s.port}.`
             : s.downloaded ? "Downloaded, not running."
               : s.offline_lock ? "The Offline lock is on, so nothing can be downloaded."
-                : s.pinned ? `Ready to download (${s.platform}).`
+                : s.pinned ? `Ready to download: ${s.version ? `llama.cpp ${s.version}` : s.platform}${s.size ? `, ${window.BackupsKit.humanBytes(s.size)}` : ""}.`
                   : `To download it, paste the address and SHA-256 of the ${s.platform} file from llama.cpp's releases.`;
           page.href = s.releases;
           page.hidden = url.hidden = sha.hidden = s.downloaded || s.offline_lock;

@@ -144,7 +144,7 @@ PLAIN = {
         binned_readings.caption_model board_libraries.kind board_library_marks.key board_library_items.kind
         bookmarks.icon bookmarks.color bookmarks.workspace_id categories.colour categories.icon categories.auto_icon categories.workspace_id
         chunk_vectors.digest chunk_vectors.model_version document_vectors.digest document_vectors.model_version conversations.workspace_id embeddings_staged.model_version
-        embeddings.model_version entities.kind entities.model goals.kind goals.target_date goals.term goals.repeat
+        embeddings.model_version entities.kind entities.model entity_mentions.found_by goals.kind goals.target_date goals.term goals.repeat
         goals.period_start job_run_log.run_id job_run_log.kind job_run_log.origin job_run_log.outcome job_runs.kind
         job_runs.status jobs.kind jobs.state jobs.owner jobs.workspace_id night_runs.trigger night_runs.stopped_reason
         night_runs.model note_groups.workspace_id note_types.icon note_types.colour page_reads.kind page_reads.reader

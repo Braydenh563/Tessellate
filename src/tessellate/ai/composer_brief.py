@@ -14,6 +14,7 @@ from __future__ import annotations
 import bisect
 import itertools
 import re
+from tessellate.core.calendar_words import MONTH_ALT, WEEKDAY_ALT
 from tessellate.core.lazyre import lazy_compile
 from tessellate.core.sentence_end import SENTENCE_END
 
@@ -100,6 +101,15 @@ MATCHED_PER_NOTE = 3
 #: Only a short match ("Too dense again.") takes the sentence after it; a full sentence says its own news, and the
 #: brief keeps its saving on the showcase notes (tests/test_composer_brief.py).
 SHORT_MATCH = 4
+
+
+#: "Around in August", "by Friday": the month or day a question names, which its subject words leave out.
+_WHEN_NAMED = lazy_compile(rf"\b(?:in|by|on|of|for|from|until|till|during|before|after|since|this|next|last) ({MONTH_ALT}|{WEEKDAY_ALT})\b", re.IGNORECASE)
+
+
+def when_words(question: str) -> list[str]:
+    """The months and weekdays named, so a note's sentence that says one is not the part cut."""
+    return [m.lower() for m in _WHEN_NAMED.findall(question or "")]
 
 
 def matching(sentences: list, stems: set[str], holds, chosen: list = ()) -> list:  # noqa: ANN001
