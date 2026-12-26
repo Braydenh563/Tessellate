@@ -1467,7 +1467,7 @@ input.md-task-inline:disabled,
    accent slab: this box is a mark at the text's size, not a target. Scoped
    by `.entry-list`, not `#entry-list`: the note page's list is
    `.note-page-list`, where the box kept the 44px slab at 360 (L-general-1771). */
-.entry-list:not(#tool-list) .entry-content .entry-task > input[type="checkbox"]:disabled {
+:is(.entry-list:not(#tool-list) .entry-content, .art-read-words) .entry-task > input[type="checkbox"]:disabled {
   width: 1.125rem;
   height: 1.125rem;
   min-width: 0;
@@ -1478,7 +1478,7 @@ input.md-task-inline:disabled,
   cursor: default;
   pointer-events: none;
 }
-.entry-list:not(#tool-list) .entry-content .entry-task > input[type="checkbox"]:disabled:checked {
+:is(.entry-list:not(#tool-list) .entry-content, .art-read-words) .entry-task > input[type="checkbox"]:disabled:checked {
   background: var(--muted);
   border-color: var(--muted);
 }
@@ -1502,7 +1502,7 @@ input.md-task-inline:disabled,
 #entry-list .entry-content.entry-content .md-task.md-task {
   padding-inline-start: 1.6em;
 }
-.entry-list:not(#tool-list) .entry-content :is(li, td, th) input[type="checkbox"]:disabled {
+:is(.entry-list:not(#tool-list) .entry-content, .art-read-words) :is(li, td, th) input[type="checkbox"]:disabled {
   width: 1.125rem;
   height: 1.125rem;
   min-width: 0;

@@ -42,7 +42,8 @@
     const hold = (star) => {
       if (star === sky.held()) return;
       sky.hold(star);
-      tip.show(star, star && sky.place(star));
+      //: The note that is read is named by its panel, and the card lay over its links.
+      tip.show(star === reader?.star ? null : star, star && sky.place(star));
       holder.classList.toggle("is-on-star", Boolean(star));
     };
     const nearest = (event, among, reach) => {

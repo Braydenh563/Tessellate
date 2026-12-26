@@ -98,22 +98,47 @@
     };
   }
 
-  //: Which stars are named: the ones found; in a category entered, all of them, the longest notes first; elsewhere what
-  //: the star in hand is linked to, then the stars nearest the pointer, fainter the further; and a few with none in hand.
-  function artNamed({ stars, camera, held: pointed }, pointer, { days, finder, reader }) {
-    const held = pointed ?? reader.star;
+  //: The names the sky has with nothing in hand, ranked once for an arrangement and a day, not every frame. Closer than
+  //: the whole sky it is the names of what is in view, so there are more of them the closer a person looks.
+  const CLOSER = 1.15;
+  function artQuiet({ stars, camera }, { days }) {
+    if (days.at !== null) return [];
+    if (camera.zoom() < CLOSER) {
+      if (artQuiet.of !== stars) [artQuiet.of, artQuiet.picks] = [stars, still.read.resting(stars.filter((star) => star.note))];
+      return artQuiet.picks;
+    }
+    const [w, h] = camera.open;
+    return still.read.resting(stars.filter((star) => {
+      if (!star.note) return false;
+      const [x, y] = [camera.sx(star.x), camera.sy(star.y)];
+      return x > 0 && y > 0 && x < w && y < h;
+    }));
+  }
+
+  //: Which stars are named: the ones found; with a note being read, it and all it is linked to; in a category entered,
+  //: all of them, the longest notes first; and those nearest the pointer, fainter the further, before what is named anyway.
+  function artNamed(sky, pointer, state) {
+    const { stars, camera, held } = sky;
+    const { days, finder, reader, pointed } = state;
     const there = stars.filter((star) => star.note && star !== held && days.born(star) > 0.5);
     if (finder.on) return there.filter(finder.hit).map((star) => ({ star, part: 1 }));
-    if (camera.focused) return still.sky.artInside(there, camera.focused);
-    const from = pointed || !pointer ? held && { x: camera.sx(held.x), y: camera.sy(held.y) } : pointer;
-    if (!from) return days.at === null ? still.read.resting(there) : [];
-    const linked = new Set(held?.near);
-    return there
-      .map((star) => ({ star, far: linked.has(star) ? 0 : Math.hypot(camera.sx(star.x) - from.x, camera.sy(star.y) - from.y) / NEAR_PX }))
+    const { star: read } = reader;
+    const about = held ?? read;
+    const linked = new Set([read, pointed, ...(read ? reader.near() : []), ...(held?.near || [])]);
+    const first = there.filter((star) => linked.has(star)).sort((a, b) => (b === read) - (a === read));
+    const picks = first.map((star) => ({ star, part: 1, over: true, must: star === read, clear: star === read || star === pointed ? 5 : 0 }));
+    if (camera.focused && !read) return [...picks, ...still.sky.artInside(there.filter((star) => !linked.has(star)), camera.focused)];
+    const from = pointer ?? (about && { x: camera.sx(about.x), y: camera.sy(about.y) });
+    const near = !from ? [] : there
+      .map((star) => ({ star, far: linked.has(star) ? 1 : Math.hypot(camera.sx(star.x) - from.x, camera.sy(star.y) - from.y) / NEAR_PX }))
       .filter(({ far }) => far < 1)
       .sort((a, b) => a.far - b.far)
-      .slice(0, NEAR_MOST + linked.size)
+      .slice(0, NEAR_MOST)
       .map(({ star, far }) => ({ star, part: 1 - far ** 3 }));
+    //: With a note being read the rest of the sky keeps quiet.
+    if (read) return pointer ? [...picks, ...near] : picks;
+    const said = new Set([...first, ...near.map(({ star }) => star)]);
+    return [...picks, ...near, ...artQuiet(sky, state).filter(({ star }) => star !== held && !said.has(star))];
   }
 
   //: The title's row: the '?' and what it opens, as every sheet's head has them, the find field and the menu.
@@ -124,10 +149,10 @@
     help.type = "button";
     for (const [name, value] of [["data-help-for", "art-view-help"], ["aria-controls", "art-view-help"], ["aria-expanded", "false"]]) help.setAttribute(name, value);
     const body = helpCard("art-view-help", "About the constellation", "Your notes as a sky of stars.", [
-      ["Read", "Press a star, then Next or an arrow key."],
-      ["Open", "Press the star again, or Open note."],
+      ["Read", "Press a star. Press it again to open the note."],
+      ["Move", "Drag the sky. Scroll or pinch to zoom, 0 to fit."],
       ["Get closer", "Press a category's name."],
-      ["Go back", "Drag the slider under the sky."],
+      ["See past days", "Drag the slider under the sky."],
     ], "constellation#Larger view");
     const actions = el("span", "dialog-head-actions");
     actions.append(artMenu(state), head.querySelector(".sheet-close"));
@@ -169,24 +194,44 @@
     ], "This picture");
   }
 
-  //: The way to the notes of the category looked at, over the sky's corner: in the line under it, it took the sky's
-  //: height as it came and the sky was laid out again beneath the finger.
-  function artShow(state) {
+  //: **Where the view is**, over the sky's corner while it is in a category: the way back to the whole sky, the
+  //: category, and the way to its notes, which was a button alone on the sky (L-ui-modernisation-8505). In the line under
+  //: it, it took the sky's height as it came and the sky was laid out again beneath the finger.
+  function artPlaceBar(state) {
+    const place = el("div", "dock art-place");
+    place.setAttribute("role", "group");
+    place.setAttribute("aria-label", "Where you are in the sky");
+    const back = smallButton("ph:arrow-left Whole sky", "Back to the whole sky (Esc)", () => {
+      state.sky.focus(null);
+      state.holder.focus({ preventScroll: true });
+    });
+    back.classList.add("art-place-back");
+    back.setAttribute("aria-label", "Whole sky");
+    const name = el("span", "art-place-name");
     const show = smallButton("ph:arrow-right Show in Notes", "The notes in this category", () => {
-      const name = state.sky.focused();
+      const category = state.sky.focused();
       state.close();
-      showCategoryNotes(name);
+      showCategoryNotes(category);
     });
     show.classList.add("art-show");
-    show.hidden = true;
-    state.view.say = (name) => (show.hidden = !name);
-    return show;
+    const row = el("div", "dock-group");
+    row.append(back, name, show);
+    place.append(row);
+    place.hidden = show.hidden = true;
+    //: With a note being read, its own way to Notes is the one there is.
+    state.placed = () => (show.hidden = !state.sky?.focused() || Boolean(state.reader.star));
+    state.view.say = (category) => {
+      place.hidden = !category;
+      if (category) name.replaceChildren(categoryMark(category), el("span", "", category));
+      state.placed();
+    };
+    return place;
   }
 
-  //: The line under the sky: the key, and the days.
+  //: The line under the sky: the days, and the key's button at its end.
   function artUnder(state) {
     const under = el("div", "art-under");
-    under.append(state.key.list, state.time);
+    under.append(state.time, state.key.open);
     return under;
   }
 
@@ -205,7 +250,12 @@
     const range = Object.assign(document.createElement("input"), { type: "range", min: 0 });
     range.setAttribute("aria-label", "The sky on a day");
     const said = el("span", "muted art-time-said");
-    const play = smallButton("ph:play Watch it grow", "Fill the sky from its first star to today", () => (state.days.playing ? state.days.go(state.days.last) : state.days.play()));
+    const play = smallButton("ph:play Watch it grow", "Fill the sky from its first star to today", () => {
+      if (state.days.playing) return state.days.go(state.days.last);
+      //: The whole sky fills, not only what was looked for.
+      state.finder.clear();
+      state.days.play();
+    });
     range.addEventListener("input", () => state.days.go(Number(range.value)));
     row.append(play, range, said);
     //: What the row says for the day in hand; the sky follows.
@@ -229,6 +279,7 @@
         setLabel(play, days.playing ? "ph:stop Stop" : "ph:play Watch it grow");
         //: With less motion asked for the sky is only ever shown whole or on the day chosen.
         play.hidden = state.kit.holdsStill();
+        state.finder.count();
       }
       if (!state.sky) return;
       if (days.playing) state.sky.attend();
@@ -275,10 +326,29 @@
       left = { looked: state.sky.focused(), note: id };
       state.close();
     };
+    //: Moved by hand: what was pointed at no longer is.
+    state.moved = () => {
+      if (state.held()) state.sky.stepBack();
+      state.sky.attend();
+      state.sky.repaint();
+    };
     state.reader = read.reader({
       walk,
       away,
       there: (star) => state.days.born(star) > 0.5,
+      star: (id) => stars().find((star) => star.note?.id === id && state.days.born(star) > 0.5) ?? null,
+      //: "3 of 17 in Work", or of those found.
+      among(star) {
+        const found = state.finder.on && state.finder.hit(star);
+        const all = found ? walk() : stars().filter((other) => other.note && other.cat === star.cat && state.days.born(other) > 0.5);
+        const which = `${(all.indexOf(star) + 1).toLocaleString()} of ${all.length.toLocaleString()}`;
+        return found ? `${which} found` : `${which} in ${star.cat}`;
+      },
+      point(star) {
+        if (state.pointed === star) return;
+        state.pointed = star;
+        state.sky?.repaint();
+      },
       //: The arrow keys are the sky's: where the focus goes when what had it is gone.
       home: () => state.holder.focus({ preventScroll: true }),
       leave(id) {
@@ -291,47 +361,78 @@
         //: A star read by hand: not the one the sky was opened at, which may still be on its way.
         if (star) state.from = null;
         if (star && state.sky.focused() && star.cat !== state.sky.focused()) state.sky.focus(null);
-        if (state.held()) state.sky.stepBack();
         state.view.camera.show();
-        state.sky.frameRate(60);
-        state.sky.attend();
-        state.sky.repaint();
+        state.stage.classList.toggle("is-reading", Boolean(star));
+        state.placed();
+        state.moved();
       },
     });
     state.finder = read.finder({
       stars: () => state.view.within(stars()),
+      past: () => state.days.at !== null,
       next: (by) => state.reader.step(by),
       found() {
         if (state.finder.on && state.sky.focused()) state.sky.focus(null);
+        state.reader.link();
         state.sky.repaint();
       },
       search(words) {
-        state.close();
+        away(state.reader.star?.note.id);
         openFinder(words, { kind: "" });
       },
     });
     state.key = read.key();
+    state.move = still.move(state.holder, {
+      camera: () => state.view.camera,
+      moved: state.moved,
+      whole() {
+        if (state.sky.focused()) state.sky.focus(null);
+        state.view.camera.wide();
+        state.moved();
+      },
+    });
   }
 
   function artViewKeys(state) {
     //: A step back out of a star or a category before the window closes: the sheet's own Escape listens on the
     //: document, ahead of anything in it, so this is asked first.
-    //: Out of the search, then the note being read, then the star or category. A menu that is open closes itself first.
+    //: Out of the key, the search, then the note being read, then the star or category. A menu that is open closes itself first.
     const step = () => {
       const at = document.activeElement;
+      if (state.key.show(false)) return true;
       if (state.finder.box.contains(at) && state.finder.clear()) return true;
       if (!at?.closest?.(".action-menu") && state.reader.away()) return true;
       if (at?.closest?.(".action-menu") || !((at === state.holder && state.held()) || state.sky.focused())) return false;
       state.sky.stepBack();
       return true;
     };
+    //: A picture opened from the note, or anything else over this window, has its own keys.
+    const over = () => {
+      const at = document.activeElement;
+      return at && at !== document.body && !at.closest?.(".art-view, .action-menu");
+    };
     const back = (event) => {
-      if (event.key !== "Escape" || !step()) return;
+      if (over()) return;
+      const onSky = event.key === "Backspace" && document.activeElement === state.holder && state.reader.back();
+      if (!onSky && !state.move.key(event) && (event.key !== "Escape" || !step())) return;
       event.preventDefault();
       event.stopImmediatePropagation();
     };
     window.addEventListener("keydown", back, true);
     return () => window.removeEventListener("keydown", back, true);
+  }
+
+  //: What stands on the sky, for the names to keep clear of; measured when it changes, not every frame.
+  function artBars(state) {
+    const bars = { key: null, is: [] };
+    return () => {
+      const key = [state.holder.clientWidth, state.holder.clientHeight, state.sky?.focused(), Boolean(state.reader.star)].join();
+      if (bars.key !== key) {
+        bars.key = key;
+        bars.is = [state.place, state.move.bar].filter((bar) => bar.offsetWidth).map((bar) => ({ x: bar.offsetLeft - 4, y: bar.offsetTop - 4, w: bar.offsetWidth + 8, h: bar.offsetHeight + 8 }));
+      }
+      return bars.is;
+    };
   }
 
   function open(kit) {
@@ -349,7 +450,7 @@
       groups: [...kit.groups, ...kit.rest].slice(0, Math.max(kit.groups.length, Math.min(CATEGORIES, Math.floor((innerWidth * innerHeight) / CATEGORY_ROOM)))),
       reader: null,
       //: How much of a star is there: by the day shown, and by the name looked for.
-      born: (star) => state.days.born(star) * state.finder.lit(star),
+      born: (star) => state.days.born(star) * (star === state.reader.star ? 1 : state.finder.lit(star)),
       //: A category is named from its first star.
       named: (name) => (state.days.at === null ? 1 : Math.max(0, ...(state.sky?.artStars() || []).filter((star) => star.cat === name).map(state.days.born))),
       growing: () => state.days.at !== null,
@@ -375,12 +476,19 @@
       over(ctx, sky) {
         held = sky.held;
         const { star } = state.reader;
-        still.sky.artNames(ctx, sky, artNamed(sky, pointer, state), state.view.born);
         const { camera, ink } = sky;
-        if (star && star !== held) still.sky.artRing(ctx, camera.sx(star.x), camera.sy(star.y), (star.drawSize / 2) * camera.zoom() + 5, ink.dark);
+        still.sky.artNames(ctx, { ...sky, quiet: held === star, over: boxes() }, artNamed(sky, pointer, state), state.view.born);
+        for (const ringed of new Set([star, state.pointed])) {
+          if (ringed && ringed !== held) still.sky.artRing(ctx, camera.sx(ringed.x), camera.sy(ringed.y), (ringed.drawSize / 2) * camera.zoom() + 5, ink.dark);
+        }
+        if (star) state.reader.lit(held);
+        const within = (at, size) => at > 0 && at < size;
+        const lost = !sky.stars.some((dot) => within(camera.sx(dot.x), camera.open[0]) && within(camera.sy(dot.y), camera.open[1]));
+        state.move.limits({ ...camera.ends(), lost });
       },
     };
     artParts(state);
+    const boxes = artBars(state);
     state.view.reader = state.reader;
     const point = (event) => {
       if (event.pointerType === "touch") return;
@@ -405,7 +513,9 @@
           flashEntry(id);
         });
         const stage = el("div", "art-stage");
-        stage.append(holder, artShow(state), state.finder.none, state.reader.panel);
+        state.stage = stage;
+        state.place = artPlaceBar(state);
+        stage.append(holder, state.place, state.key.list, state.finder.none, state.move.bar, state.reader.panel);
         card.append(stage, artUnder(state), state.list);
       },
       onClose() {

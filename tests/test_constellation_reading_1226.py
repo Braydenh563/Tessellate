@@ -19,8 +19,6 @@ pytestmark = pytest.mark.skipif(not shutil.which("node"), reason="needs node")
 #: The larger view up, with a note's text to answer with and the keys a person has.
 READ = (
     """
-globalThis.stripFrontmatter ??= (t) => t; globalThis.plainText ??= (t) => t;
-globalThis.wikiLinks ??= { words: (t) => t }; globalThis.renderMarkdown = (el, t) => { el.said = t; };
 """
     + UP.replace("await enlarge();", "await enlarge(); const list = all.filter((x) => x.type === 'search').at(-1);")
     + """
@@ -140,9 +138,9 @@ def test_a_linked_note_that_was_not_written_yet_is_not_offered_and_the_keys_stay
     out = _run(
         READ
         + """
-const names = () => one("art-read-links").children.map((b) => b.textContent); let homes = 0; holder.focus = () => { homes += 1; };
+const names = () => one("art-read-list").children.map((li) => li.children[0].children[1].textContent); let homes = 0; holder.focus = () => { homes += 1; };
 find("work 4"); list.fire("keydown", { key: "Enter", preventDefault() {} }); find(""); out.today = names();
-one("art-read-links").contains = (x) => x === "linked"; document.activeElement = "linked"; slide(16); out.then = names(); out.homes = homes; out.read = title();
+one("art-read-list").contains = (x) => x === "linked"; document.activeElement = "linked"; slide(16); out.then = names(); out.homes = homes; out.read = title();
 """,
         view=True,
     )
