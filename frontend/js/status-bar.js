@@ -43,6 +43,8 @@ function paintStatusItem(id, { icon, value, label, title, tone = "", shortcut = 
     //: it) but read: "29notes" is what a tool takes the visible text to be.
     if (value != null) button.append(" ");
     const text = document.createElement("span");
+    //: The word beside a number, which a narrow window keeps for a screen reader only (00-tokens-shell.css).
+    if (value != null) text.className = "status-word";
     text.textContent = label;
     button.appendChild(text);
   }

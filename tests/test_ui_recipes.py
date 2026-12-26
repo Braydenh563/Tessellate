@@ -3982,13 +3982,13 @@ def test_dialogs_and_panels_share_one_radius_token() -> None:
 def test_the_panel_tier_is_padded_by_one_token() -> None:
     """The floating panels (notifications, agent activity, the node popup, the
     tour's card, the board overview) are padded `--panel-pad`; they were
-    9.6, 12.8, 16 and 8px."""
+    9.6, 12.8, 16 and 8px. Source text: one token by name is the point, and the pixels are the same either way."""
     consistency = sheets("07-whiteboard-misc.css")
     assert "--panel-pad: var(--space-5)" in consistency
     rule = next(body for sel, body in _rules(consistency) if ".card.agent-monitor" in sel and ".notif-panel" in sel)
     assert "padding: var(--panel-pad)" in rule
     chat = (ROOT / "frontend" / "css" / "04-chat-dock-appearance.css").read_text(encoding="utf-8")
-    assert "--graph-popup-pad: var(--panel-pad)" in chat
+    assert "padding: var(--panel-pad);" in chat and "margin-inline: calc(-1 * var(--panel-pad));" in chat
     assert "note-picker-panel" in next(sel for sel, _ in _rules(consistency) if ".card.agent-monitor" in sel)
     # The shared rule pads the picker, so its own rule states no padding (it repeated the value and never won).
     assert "padding" not in re.search(r"\.note-picker-panel \{[^}]*\}", chat).group(0)
@@ -9327,7 +9327,8 @@ def test_the_no_model_banners_say_no_model_is_needed() -> None:
 
 def test_the_goals_empty_state_carries_its_own_new_goal_and_new_list_actions() -> None:
     """L-ui-modernisation-475: the blank Goals page offered nothing to press (the creators were in the dock only);
-    measured 2026-12-20 at 1440: New goal 110x32 and New list 101x32 under the sentence, the gap the space-2 token."""
+    measured 2026-12-20 at 1440: New goal 110x32 and New list 101x32 under the sentence, the gap the space-2 token.
+    Source text: the gap is a token's name, which a drawn page shows only as its pixels."""
     js = (ROOT / "frontend" / "js" / "goals-view.js").read_text(encoding="utf-8")
     assert 'add.dataset.emptyAction = `new-${kind}`' in js and 'makeOne(kind)' in js
     css = (ROOT / "frontend" / "css" / "07-whiteboard-misc.css").read_text(encoding="utf-8")

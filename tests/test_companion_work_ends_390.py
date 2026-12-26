@@ -141,7 +141,8 @@ console.log(lagBuddy());
 
 
 def test_the_lag_rows_carry_the_companions_class_and_tail_state():
-    """The owner's next log names the state that held the loop: the frame-loop, idle and long-frame rows end with it."""
+    """The owner's next log names the state that held the loop: the frame-loop, idle and long-frame rows end with it.
+    Source text: a row is written after three seconds of a loop, by a watch that is a closure no test can call."""
     text = (JS / "lag-watch.js").read_text(encoding="utf-8")
     out = subprocess.run(["node", "-e", LAG_HARNESS, text], capture_output=True, text=True, timeout=30, check=True).stdout.strip()
     assert out == "; companion: nmb-think.nmb-reading, tail live"

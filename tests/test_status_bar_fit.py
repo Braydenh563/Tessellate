@@ -59,10 +59,10 @@ def test_below_1024_the_bar_keeps_slack_for_a_running_job():
     # INBOX 618: Agent, Guide and Find are icons at every width now
     # (tests/test_bars_618.py), so only the two counts' words go here.
     for selector in (
-        "#status-reminders > b + span",
-        "#status-activity > b + span",
+        "#status-reminders > .status-word",
+        "#status-activity > .status-word",
     ):
         assert selector in block, selector
-    hidden = block[block.index("#status-activity > b + span {") :]
+    hidden = block[block.index("#status-activity > .status-word {") :]
     hidden = hidden[: hidden.index("}")]
     assert "clip-path: inset(50%);" in hidden and "display: none" not in hidden

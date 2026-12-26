@@ -97,6 +97,7 @@ def test_the_detector_knows_the_shape() -> None:
 
 
 def test_no_sibling_rule_reaches_every_element() -> None:
+    """Source text: the cost is the browser's for a rule being there at all, whatever page is open, so every sheet is read."""
     offenders = [
         f"{path.name}:{line}: {' '.join(one.split())}"
         for path in sorted((FRONTEND_DIR / "css").glob("*.css"))

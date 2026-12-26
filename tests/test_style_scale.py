@@ -1053,6 +1053,7 @@ def test_colour_literals_live_in_the_two_colour_files():
 #: `--page` and `--ui-font`, gave their sites to the tokens they named.
 #: 405 (L-general-173): `--layer-stuck` came in, and the three `--sw-*` defaults no preview ever read went.
 #: 404 (L-ui-modernisation-3060): `--quote-bar` came in; a second chat hairline and the tour's glow went.
+#: Still 404 (L-general-6850): `--muted-theme` came in; the graph popup's own name for `--panel-pad` went.
 TOKEN_BUDGET = 404
 
 

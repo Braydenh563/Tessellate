@@ -1526,7 +1526,7 @@ body.scroll-top-visible #tab-notes .layout > .tab-main {
 
    Three changes, and each is doing one job: centred, so a short row is not
    hard against the left edge with a gap of nothing on the right; pulled out
-   to the panel's padding edges with `--graph-popup-pad` so the band is as
+   to the panel's padding edges with `--panel-pad` so the band is as
    wide as the panel and not a stripe inside it; and given the panel's own
    bottom corners, so the band ends where the panel ends. The surface tint is
    the app's chip fill, which is the quietest surface it has: a footer that
@@ -1534,10 +1534,10 @@ body.scroll-top-visible #tab-notes .layout > .tab-main {
 .graph-popup-actions {
   display: flex;
   align-items: center;
-  margin-inline: calc(-1 * var(--graph-popup-pad));
+  margin-inline: calc(-1 * var(--panel-pad));
   margin-bottom: 0;
-  padding-inline: var(--graph-popup-pad);
-  padding-bottom: var(--graph-popup-pad);
+  padding-inline: var(--panel-pad);
+  padding-bottom: var(--panel-pad);
   border-bottom-left-radius: var(--radius);
   border-bottom-right-radius: var(--radius);
   /* No column gap: the divider's own margins are the space between two
@@ -1647,10 +1647,8 @@ body.scroll-top-visible #tab-notes .layout > .tab-main {
      422px of content width at 28rem, which still clears a 15px scrollbar. */
   width: 28rem;
   max-width: calc(100% - 1rem);
-  /* Named so the actions footer below can reach the panel's own edges
-     without a second copy of this number going stale against it. */
-  --graph-popup-pad: var(--panel-pad);
-  padding: var(--graph-popup-pad);
+  /* The actions footer below reaches the panel's own edges by the same token. */
+  padding: var(--panel-pad);
   background: var(--modal-bg);
   border: 1px solid var(--glass-border);
   border-radius: var(--radius);
