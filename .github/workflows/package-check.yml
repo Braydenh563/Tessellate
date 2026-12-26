@@ -234,6 +234,10 @@ jobs:
             Get-ChildItem dist\installer | Format-Table Name
             throw "the installer is not stamped with __version__ $version (expected $want)"
           }
+          # What a person downloads and what it unpacks to (L-general-2901).
+          $mb = "Installer {0:N1} MB, installed {1:N1} MB" -f ((Get-Item $want).Length / 1MB), ((Get-ChildItem dist\Tessellate -Recurse -File | Measure-Object Length -Sum).Sum / 1MB)
+          Write-Host $mb
+          Add-Content $env:GITHUB_STEP_SUMMARY $mb
 
       # **An upgrade is how most people meet a new build**: the in-app updater
       # runs this installer with /VERYSILENT over the one already there. So
