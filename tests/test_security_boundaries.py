@@ -826,8 +826,8 @@ def test_a_signed_in_json_body_has_the_json_cap(client):
     assert security.JSON_BODY_BYTES >= 4 * bounds.TURN_TEXT_MAX * bounds.HISTORY_MAX_TURNS
 
 
-def test_the_json_route_table_holds_every_route_that_reads_json(client):
-    """The table reads FastAPI's own route objects, whose shape changed in 0.168: it came back empty and every route
+def test_every_route_that_reads_json_is_known_to_read_json(client):
+    """`parses_json` reads FastAPI's own route objects, whose shape changed in 0.168: it knew no route and every one
     quietly took the upload cap. Checked against the routes as the routers declare them."""
     from fastapi import params
 
@@ -843,7 +843,7 @@ def test_the_json_route_table_holds_every_route_that_reads_json(client):
                 if not any(isinstance(field.field_info, params.Form) for field in body):
                     declared.extend((method, prefix + route.path) for method in route.methods)
 
-    json_body_routes._route_table(client.app)  # loads the lazy routers
+    client.app.state.lazy_routes.load_all()
     walk(client.app.router.routes, "")
     assert ("POST", "/entries") in declared and len(declared) > 200, len(declared)
     filled = [(method, re.sub(r"\{[^}]*\}", "1", path)) for method, path in declared]
