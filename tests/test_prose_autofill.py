@@ -499,3 +499,20 @@ def test_markdown_wires_the_tag_source_and_plain_text_stays_inert() -> None:
     # The md list also carries the reference and fence sources (added later);
     # the intent is that the tag source is in it and plain text gets none.
     assert 'override: type.ext === "md" ? [docPairInput.tagSource(CM), docPairInput.refSource(CM), docPairInput.fenceSource(CM)] : [], activateOnTyping: type.ext === "md"' in code
+
+
+@node
+def test_retyping_a_marker_on_an_auto_continued_item_does_not_double_it() -> None:
+    """Enter continued `- [ ] `, the person typed `- [ ] ` as they would in a plain text box, and got `- [ ] - [ ] adapter`."""
+    dash, box, checked, indented, number, convert, mid = run([
+        ["docBulletRetype", "- [ ] -", " "],
+        ["docBulletRetype", "- [ ] [ ]", " "],
+        ["docBulletRetype", "- [x] []", " "],
+        ["docBulletRetype", "  * [ ] -", " "],
+        ["docBulletRetype", "3. 3.", " "],
+        ["docBulletRetype", "- [ ]", " "],
+        ["docBulletRetype", "- [ ] see 2.", " "],
+    ])
+    assert dash == box == "- [ ] " and checked == "- [x] " and indented == "  * [ ] " and number == "3. "
+    assert convert is None, "a bullet turned into a task by typing the box is left alone"
+    assert mid is None, "a number after words is words"

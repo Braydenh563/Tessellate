@@ -10,6 +10,7 @@ below). Versioning is `0.x` while the app stabilises.
 - Links: where several notes start with the same words, a `[[link]]` is stored for the one a click opens (pinned, then newest), not the oldest.
 ## [Unreleased]
 
+- Writing: typing a marker over one that Enter already made no longer doubles it (`- [ ] - [ ] adapter` is `- [ ] adapter`), for tasks and numbered lists; "# Trip plan" as a document title becomes "Trip plan".
 - Find anything marks the corrected word after a typo ("dentsit" lights up "dentist").
 - Search: a result found only by a related word can no longer be listed above one that holds the words you typed.
 - Command palette: typing "dark" or "light mode" offers the theme switch first; the date a typed reminder was read as sits under the box instead of over the words; no "nearest command" guess beside an action the words already made.
