@@ -360,6 +360,19 @@ def _prime_model_notes(req: _StreamRequest, prepared: dict, t: _Turn) -> None:
             prepared["model_notes"] = verdicts.for_model(prepared.get("model_notes", prepared["notes"]), known)
 
 
+def _can_agent(req: _StreamRequest, prepared: dict, t: _Turn) -> bool:
+    """Whether the turn is the agent's: tools to hand, something to look up, and nothing answered already."""
+    return (
+        not t.composed
+        and not prepared.get("tool_read") and prepared.get("early_events") is None  # a chart, or a quiz (L-chat-283)
+        and (t.ollama_running or t.tools_only)
+        and req.use_tools
+        and intent.needs_retrieval(prepared["intent"])
+        and (bool(req.skill) or not chat_general.is_only_written(req.question or ""))
+        and not req.drew  # answered from the settings, or by the app itself (`_first_events`), which no tool reads
+    )
+
+
 def _choose_events(req: _StreamRequest, prepared: dict, t: _Turn) -> tuple:
     """The turn's event source, and the notice to send first (or None).
 
@@ -370,16 +383,7 @@ def _choose_events(req: _StreamRequest, prepared: dict, t: _Turn) -> tuple:
     if t.facts:
         return _fact_events(req, prepared, t), None
     events = _first_events(req, prepared, t.ollama_running, t.tools_only)
-    can_agent = (
-        not t.composed
-        and not prepared.get("tool_read") and prepared.get("early_events") is None  # a chart, or a quiz (L-chat-283)
-        and (t.ollama_running or t.tools_only)
-        and req.use_tools
-        and intent.needs_retrieval(prepared["intent"])
-        and (bool(req.skill) or not chat_general.is_only_written(req.question or ""))
-        and not req.drew  # answered from the settings, or by the app itself (`_first_events`), which no tool reads
-    )
-    if not can_agent:
+    if not _can_agent(req, prepared, t):
         #: The composer's own words, said another way each chat (L-chat-393); a model's are its own.
         return (chat_service_composed.said_events(req, events) if not t.ollama_running or t.composed else events), None
     agent_events = _agent_events(req, prepared, t.tools_provider)

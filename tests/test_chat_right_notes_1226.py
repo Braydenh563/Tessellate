@@ -80,3 +80,17 @@ def test_a_plain_question_is_read_as_it_is_meant(asked, says, never):
 ])
 def test_the_second_half_keeps_what_the_first_is_about(asked, parts):
     assert composer_long.split_parts(asked) == parts
+
+
+@pytest.mark.parametrize("question", ["whose birthday is next", "who has the next birthday", "who's next to host the book club"])
+def test_whose_turn_comes_next_is_looked_for_among_the_persons_own(question):
+    from tessellate.ai import general_ask
+
+    assert general_ask.may_be_own(question)
+
+
+@pytest.mark.parametrize("question", ["whose theory is relativity", "who wrote Hamlet", "who has won the most oscars"])
+def test_a_who_question_on_the_world_is_not_taken_for_the_persons_own(question):
+    from tessellate.ai import general_ask
+
+    assert not general_ask.may_be_own(question)

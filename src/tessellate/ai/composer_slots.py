@@ -584,6 +584,24 @@ def _did_bare(out, verb: str, views: list, today: date) -> bool:  # noqa: ANN001
     return True
 
 
+def _say_seen(out, words: list, obj, views: list, today: date) -> bool:  # noqa: ANN001
+    """A liking or a piece of writing, which any note on the thing answers; False for every other doing."""
+    if words[0] in _TASTE and (best := _taste_said(views, obj) or _one_line(_first_did(views, frozenset(), obj))):
+        _say_taste(out, *best, today)
+        return True
+    if words[0].lower() in _WRITING and (seen := _first_did(views, frozenset(), obj)):
+        _say_line(out, *seen, f"Yes, {_note_of(seen[0], today)} mentions {_asked_thing(words)}")
+        return True
+    return False
+
+
+def _say_how_well(out, words: list, verb, views: list, today: date) -> bool:  # noqa: ANN001
+    how = composer_how_well.find(words, verb, views)
+    if how is not None:
+        _say_line(out, how[1], how[2], f"{'Yes' if how[0] else 'No'}, {_note_of(how[1], today)} says")
+    return how is not None
+
+
 def _did(out, rest: str, views: list, today: date) -> bool:  # noqa: ANN001
     words = rest.split()
     #: "Did I go for a run" asks what "did I run" does.
@@ -592,17 +610,12 @@ def _did(out, rest: str, views: list, today: date) -> bool:  # noqa: ANN001
     if len(words) < 2:
         return bool(gone) and _did_bare(out, words[0], views, today)
     verb = _verb_forms(words[0])
-    if (how := composer_how_well.find(words, verb, views)) is not None:
-        _say_line(out, how[1], how[2], f"{'Yes' if how[0] else 'No'}, {_note_of(how[1], today)} says")
+    if _say_how_well(out, words, verb, views, today):
         return True
     obj = _stems(_asked_thing(words))
     if not obj:
         return False
-    if words[0] in _TASTE and (best := _taste_said(views, obj) or _one_line(_first_did(views, frozenset(), obj))):
-        _say_taste(out, *best, today)
-        return True
-    if words[0].lower() in _WRITING and (seen := _first_did(views, frozenset(), obj)):
-        _say_line(out, *seen, f"Yes, {_note_of(seen[0], today)} mentions {_asked_thing(words)}")
+    if _say_seen(out, words, obj, views, today):
         return True
     best = _first_did(views, verb, obj)
     if best is not None and best[1].kind == "task" and not best[1].done:

@@ -89,11 +89,17 @@ def asks_worked(question: str) -> bool:
     return composer_limits.asks(question) or composer_which_day.read(question) is not None or composer_forms.asked(question) is not None
 
 
+def _which_day(ctx: Ctx) -> Reply | None:
+    from tessellate.ai import composer_lists, composer_small  # at the call: both read this door
+
+    return composer_which_day.answer(ctx, composer_small._views, composer_lists._find, composer_lists._day)  # noqa: SLF001
+
+
 def worked(ctx: Ctx) -> Reply | None:
     """A price against the notes' stated limit, the app's sum, for the turn a model answers too (L-chat-953): a
     1.5B model handed both figures said "you can afford it" of a car $200 over budget. So are two of the notes' days set against each other. A form asked for as well:
     Ask gives a model no tool to draw one with, so it described the form in words."""
-    return _form(ctx) or composer_limits.answer(ctx) or composer_which_day.answer(ctx)
+    return _form(ctx) or composer_limits.answer(ctx) or _which_day(ctx)
 
 
 def when(ctx: Ctx, text: str) -> Reply | None:

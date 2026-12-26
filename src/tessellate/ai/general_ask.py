@@ -294,7 +294,7 @@ def the_things(question: str) -> list[set[str]]:
 
 #: What is asked of a thing, and says nothing of which thing: "when is rent paid" is about the rent.
 _ASKED_OF_IT = frozenset(meaning.stem(w) for w in (
-    "paid due live lives end start begin happen meet open close come go doing going take land leave arrive renew run out keep called located born die held time day date"
+    "paid due live lives end start begin happen meet open close come go doing going take land leave arrive renew run out keep called located born die held time day date next"
 ).split())
 
 
@@ -317,7 +317,8 @@ _LESSON = re.compile(
     r"|(?:synonyms|antonyms|rhymes|tips|ideas|advice|steps|examples|ways) (?:for|of|on|to|about|with)|what does \w+ mean)\b",
     re.IGNORECASE,
 )
-_WHEN_WHERE = re.compile(r"^(?:when|where|what (?:time|day|date)|which)\b|^\w+(?:'s| is| are| does) \w+'s\b", re.IGNORECASE)
+#: "Whose birthday is next", "who has the next birthday": a turn among the person's own people, never "whose theory is relativity".
+_WHEN_WHERE = re.compile(r"^(?:when|where|what (?:time|day|date)|which)\b|^whose [\w-]+ (?:is|are|was) (?:it|next|first|last|due|coming|in|on)\b|^who(?:'s| is| has| gets) (?:the )?next\b|^\w+(?:'s| is| are| does) \w+'s\b", re.IGNORECASE)
 #: "The dentist appointment", up to the word that ends the naming.
 _THE_THING = re.compile(
     r"\b(?:the|that|this|my|our) ((?:(?!(?:of|in|on|at|for|to|from|with|by|be|is|are|was|were|go|going|do|doing|need|needs|get|and|or|should|due|booked|paid)\b)[\w'-]+ ?){1,3})",

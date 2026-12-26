@@ -570,6 +570,16 @@ def _holds_other_amounts(views: list, win, named: tuple) -> bool:  # noqa: ANN00
     return bool(all(named) and _items(views, win, []))
 
 
+def _regular(views: list, subject) -> list:  # noqa: ANN001
+    return _rates(views, subject) or _subscribed(views, subject)
+
+
+def _say_unsummed(out, rates: list, items: list) -> None:  # noqa: ANN001
+    """The regular amounts a sum left out: a budget note's "rent $1,200 a month" is spending too (audit 1031 C30)."""
+    if left := [r for r in rates if all(r[1].sentence is not i.sentence for i in items)]:
+        _say_rates(out, left, "Your notes also give a regular amount:")
+
+
 def _spent(out, rest: str, views: list, today: date) -> bool:  # noqa: ANN001
     win = _window_asked(rest, today, views)
     subject, said = _subject(_PERIOD_ASKED.sub(" ", rest))
@@ -579,13 +589,12 @@ def _spent(out, rest: str, views: list, today: date) -> bool:  # noqa: ANN001
     when = f" {win.said}" if win else ""
     if not items:
         #: Amounts the subject did not match say so plainly, rather than "no amounts" (L-chat-1103, the last argument).
-        return _spent_nothing(out, every, [] if win else _rates(views, subject) or _subscribed(views, subject), on, when, _holds_other_amounts(views, win, (subject, said)))
+        return _spent_nothing(out, every, [] if win else _regular(views, subject), on, when, _holds_other_amounts(views, win, (subject, said)))
     if len({i.symbol for i in items}) == 1 and _one_of_several(items, views, win, subject):
         return False
     _spent_by_sign(out, items, views, (win, subject), on, when)
-    #: A budget note's "rent $1,200 a month" is spending the sum above leaves out (audit 1031 C30).
-    if not win and (rates := [r for r in _rates(views, subject) if all(r[1].sentence is not i.sentence for i in items)]):
-        _say_rates(out, rates, "Your notes also give a regular amount:")
+    if not win:
+        _say_unsummed(out, _rates(views, subject), items)
     return True
 
 

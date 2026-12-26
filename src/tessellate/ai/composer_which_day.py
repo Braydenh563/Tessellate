@@ -7,6 +7,7 @@ two days is the app's to work out, model or none, as a price against a budget is
 from __future__ import annotations
 
 import re
+from collections.abc import Callable
 from dataclasses import dataclass
 from datetime import date
 
@@ -58,21 +59,18 @@ def _called(subject: str, sentence: str) -> str:
     return subject if re.match(r"[\w-]+'s\b", subject) or (subject[:1].isupper() and not subject.split()[0].isupper()) else f"the {subject}"
 
 
-def _found(views: list, ask: Ask, today: date):  # noqa: ANN202
-    from tessellate.ai import composer_lists  # at the call, as below
-
+def _found(views: list, ask: Ask, today: date, find: Callable):  # noqa: ANN202
     for tense in ("future", "any"):
-        pair = [composer_lists._find(views, name, today, tense) for name in (ask.first, ask.second)]  # noqa: SLF001
+        pair = [find(views, name, today, tense) for name in (ask.first, ask.second)]
         if all(pair):
             return pair
     return None
 
 
-def said(ask: Ask, views: list, today: date) -> tuple[str, list[tuple]] | None:
-    """The line, and each `(view, sentence)` a day was read from; None when a note does not date both."""
-    from tessellate.ai.composer_lists import _day  # at the call: it reads this module for its own shapes
-
-    pair = _found(views, ask, today) if ask.first and ask.second else None
+def said(ask: Ask, views: list, today: date, find: Callable, _day: Callable) -> tuple[str, list[tuple]] | None:
+    """The line, and each `(view, sentence)` a day was read from; None when a note does not date both. `find` and `_day`
+    are `composer_lists`', handed in because that module reads this one for its shapes."""
+    pair = _found(views, ask, today, find) if ask.first and ask.second else None
     if pair is None:
         return None
     rows = [(day, _called(name, sentence.text)) for (_view, day, sentence), name in zip(pair, (ask.first, ask.second))]
@@ -91,12 +89,10 @@ def said(ask: Ask, views: list, today: date) -> tuple[str, list[tuple]] | None:
     return line, [(view, sentence) for view, _day_, sentence in pair]
 
 
-def answer(ctx: Ctx) -> Reply | None:
+def answer(ctx: Ctx, views_of: Callable, find: Callable, say_day: Callable) -> Reply | None:
     """The worked line, cited to each note a day was read from."""
-    from tessellate.ai import composer_small
-
     ask = read(ctx.question)
-    found = said(ask, composer_small._views(ctx.notes), ctx.now.date()) if ask else None  # noqa: SLF001
+    found = said(ask, views_of(ctx.notes), ctx.now.date(), find, say_day) if ask else None
     if found is None:
         return None
     line, rows = found

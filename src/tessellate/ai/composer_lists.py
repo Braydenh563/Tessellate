@@ -363,6 +363,14 @@ def _dated(view, today: date, tense: str) -> list[tuple[date, int]]:  # noqa: AN
     return composer_named_days._days_named(view, today, tense)
 
 
+def _day_for(view, wanted: set, today: date, tense: str):  # noqa: ANN001, ANN202
+    """`(day, place)` of a note's day nearest today on the side asked, or None. Of several days, one in a sentence that
+    names the thing: "MOT runs out on 14 March" for the MOT."""
+    days = _dated(view, today, "future") + _dated(view, today, "past") if tense == "any" else _dated(view, today, tense)
+    said = [(d, at) for d, at in days if (s := _sentence_at(view, at)) is not None and wanted & {composer._stem(w) for w in composer._words(s.text)}]  # noqa: SLF001
+    return min(said or days, key=lambda d: abs((d[0] - today).days), default=None)
+
+
 def _find(views: list, subject: str, today: date, tense: str):  # noqa: ANN202
     """`(view, day, sentence)` of the note that names `subject` with a day
     nearest today on the side `tense` asks ("future", "past" or "any")."""
@@ -377,15 +385,9 @@ def _find(views: list, subject: str, today: date, tense: str):  # noqa: ANN202
     for view in note_rank.lead_by(sorted(views, key=lambda v: v.rank), subject, lambda v: v.note):
         if not wanted <= {composer._stem(w) for w in composer._words(str(view.note.get("content") or ""))}:
             continue
-        days = _dated(view, today, "future") + _dated(view, today, "past") if tense == "any" else _dated(view, today, tense)
-        if not days:
-            continue
-        #: Of a note's several days, one in a sentence that names the thing: "MOT runs out on 14 March" for the MOT.
-        said = [(d, at) for d, at in days if (s := _sentence_at(view, at)) is not None and wanted & {composer._stem(w) for w in composer._words(s.text)}]  # noqa: SLF001
-        day, at = min(said or days, key=lambda d: abs((d[0] - today).days))
-        sentence = _sentence_at(view, at)
-        if sentence is not None:
-            return view, day, sentence
+        found = _day_for(view, wanted, today, tense)
+        if found and (sentence := _sentence_at(view, found[1])) is not None:
+            return view, found[0], sentence
     return None
 
 
@@ -435,7 +437,7 @@ def _until(out, asked: str, views: list, today: date) -> bool:  # noqa: ANN001
 
 
 def _order(out, asked: str, views: list, today: date) -> bool:  # noqa: ANN001
-    found = composer_which_day.said(composer_which_day.read(_q(asked)), views, today)
+    found = composer_which_day.said(composer_which_day.read(_q(asked)), views, today, _find, _day)
     if found is None:
         return False
     line, rows = found
