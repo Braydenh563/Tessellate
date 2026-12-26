@@ -9,7 +9,7 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | Plan | Plan file open | LEDGER open | LEDGER partly | Owner calls | Needs hardware | Total for the session |
 | --- | --- | --- | --- | --- | --- | --- |
 | graph | 0 | 3 | 1 | 0 | 6 | 4 |
-| chat | 0 | 48 | 2 | 1 | 15 | 50 |
+| chat | 0 | 46 | 2 | 1 | 15 | 48 |
 | whiteboard | 0 | 3 | 0 | 0 | 2 | 3 |
 | documents | 0 | 4 | 0 | 0 | 2 | 4 |
 | mindmap | 0 | 8 | 0 | 0 | 4 | 8 |
@@ -17,7 +17,7 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | timeline | 0 | 4 | 0 | 0 | 1 | 4 |
 | world-class | 0 | 40 | 0 | 0 | 9 | 40 |
 | general | 0 | 100 | 1 | 0 | 18 | 101 |
-| all | 0 | 250 | 4 | 1 | 67 | 254 |
+| all | 0 | 248 | 4 | 1 | 67 | 252 |
 
 ## Dispatch
 
@@ -80,8 +80,6 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-chat-3672** `chat` open, M: "List" asks look past notes: documents, boards and reminders too. From lost branch check 2026-12-26 (hub 15). Evidence: row L-chat-1704 was lost with claude/w-chatB4-1220 7f1fa2f5c; intent.py:421 searches notes only. Same commit: L-chat-1700 and 1701, and 436fd931f L-chat-1443 (thanks in a persona) and 1445 (exam and date leftovers): retest each, keep what still fails
 - [ ] **L-chat-3673** `chat` open, M: A plain chat turn that uses tools has the same budget as a skill run, and Stop undoes what it half did. From lost branch check 2026-12-26 (hub 15). Evidence: row L-chat-1786 (9010f09ea) was lost; RunBudget is used only in skill_runner.py while L-chat-847 reads as built
 - [ ] **L-chat-3674** `chat` open, S: A linked note filed in the topic's own category is not called a stray. From lost branch check 2026-12-26 (hub 15). Evidence: claude/w-chat25-1221 404fe7e46 not here; composer_links.strays() takes no category: probe first
-- [ ] **L-chat-8600** `chat` open, S: Confirm cards show raw numbers for maps and notes: say the title. From w-words-1226 (L-general-4517). Evidence: ai/tools/tool_confirm.py:111,173 ("to map #3", "#12")
-- [ ] **L-chat-8601** `chat` open, S: Atlas without a model: the formal voice says Please where the app never does, and "by plain rule" is odd to a newcomer ("without a model" would do). From w-words-1226 (L-general-4517). Evidence: ai/composer_lines.py:233, composer_replies.py, composer_parts.py ("Please ..." in the formal voice); composer_mermaid.py:544, composer_write.py:618 ("by plain rule, with no model")
 - [ ] **L-chat-8400** `chat` open, L: General questions are answered freely, with a model, in Chat, Ask and Agent, said to be general knowledge, never refused because no note matches. From owner 2026-12-26 ~11:43Z (to hub B). Evidence: Word for word: "also the ai needs to be able to do things freely like answer general questions, as I tried asking it to teach me the quadratic equation but since it didnt have anythign to do with any of my notes it refused." personal.general() is False for "teach me the quadratic equation", "explain photosynthesis" and "solve x^2-5x+6=0" (True for "what is the capital of France"), and general_reply only sends the person to web search.
 - [ ] **L-chat-8401** `chat` open, L: The agent harness: researched against current practice for small local models, measured on fixed tasks, and rebuilt where it loses. From owner 2026-12-26 ~11:43Z (to hub B). Evidence: Word for word: "the ai also needs to be a lot better as a harness. research agentic harnesses too". Start: ai/agent.py, agent_turn.py, agent_policy.py, agent_guards.py, tool_fallback.py, toolrank.py, context.py. Reading: arXiv 2611.21407 and 2610.02001 (harnesses for small local models), the harness and context engineering posts at anthropic.com/engineering.
 - [ ] **L-chat-8402** `chat` open, L: The composer answers any request well, properly and accurately with no model running. From owner 2026-12-26 ~11:46Z (to hub B). Evidence: Word for word: "the composer needs to be soooo much better and better as an ai that isnt an ai. it should be able to respond well and properly and right to everythign and anythign and comply to absolutely any request approprieately and accurately".

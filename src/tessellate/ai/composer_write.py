@@ -615,14 +615,14 @@ def _by_kind(kind: str, text: str) -> str:
 
 
 _SAID = {
-    "bullets": "Closed up into bullets by plain rule, with no model: one idea a bullet.",
-    "expand": "Opened out into sentences by plain rule, with no model.",
-    "plain": "Put in plain words by plain rule, with no model: long words swapped, long sentences split.",
-    "shorter": "Made shorter by plain rule, with no model: fillers and repeats out, the key sentences kept.",
+    "bullets": "Closed up into bullets without a model: one idea a bullet.",
+    "expand": "Opened out into sentences without a model.",
+    "plain": "Put in plain words without a model: long words swapped, long sentences split.",
+    "shorter": "Made shorter without a model: fillers and repeats out, the key sentences kept.",
     "summary": "Added a summary from the draft's own key sentences, with no model.",
-    "tidy": "Tidied by plain rule, with no model: spelling, capitals, apostrophes and full stops put right.",
-    "formal": "Put in a formal voice by plain rule, with no model: contractions spelled out, slang swapped, fillers out.",
-    "note": "Written up by plain rule, with no model: your words tidied and each note's key points under its date.",
+    "tidy": "Tidied without a model: spelling, capitals, apostrophes and full stops put right.",
+    "formal": "Put in a formal voice without a model: contractions spelled out, slang swapped, fillers out.",
+    "note": "Written up without a model: your words tidied and each note's key points under its date.",
 }
 
 

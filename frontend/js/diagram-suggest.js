@@ -468,7 +468,7 @@
       const flow = !S.plain && paneBlank(S) ? "" : S.k ? S.k.want || "" : "flowchart";
       const res = await apiJson("/drafts/compose", { method: "POST", body: JSON.stringify({ kind: "diagram", instruction: flow, ...body }), silent: true });
       if (!res.diagram) return reason(S, h, res.diagram_error || res.message || "Nothing came back to draw.");
-      return await receive(S, h, res.diagram, res.said || (res.by === "composer" ? "Drawn by plain rule, with no model." : "Drafted by the model."));
+      return await receive(S, h, res.diagram, res.said || (res.by === "composer" ? "Drawn without a model." : "Drafted by the model."));
     } catch (err) {
       return reason(S, h, err?.message || "The diagram could not be drafted.");
     } finally {

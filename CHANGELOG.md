@@ -7,6 +7,8 @@ below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
 
+- Confirm cards name the map, board, card or topic they change instead of showing its number.
+- Without a model, Atlas no longer says "Please" or "by plain rule".
 - Removed the unused weekly answer gallery route; rating an answer is unchanged.
 - Guide lines on kind:note, the Filter menu, quiet hours, screensaver scenes, Find on screen and Background jobs say what they do; Atlas's act guard says every change waits for a yes.
 - The local engine's download is chosen on its sheet (address and SHA-256), with no file to edit.

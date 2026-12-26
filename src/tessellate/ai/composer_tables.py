@@ -295,7 +295,7 @@ NEXT_STEPS_PROFESSIONAL: tuple[str, ...] = (
     "I can provide further detail on “{subject}” if required.",
     "Say “tell me more” for additional detail on “{subject}”.",
     "I can also retrieve the latest entry on “{subject}”.",
-    "Please ask if you would like the dates recorded for “{subject}”.",
+    "Ask if you would like the dates recorded for “{subject}”.",
     "I can review the remaining entries on “{subject}” on request.",
     "Would you like the most recent update on “{subject}”?",
 )

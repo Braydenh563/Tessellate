@@ -128,7 +128,7 @@ def _count(n: int, one: str, many: str = "") -> str:
     return f"{n} {one if n == 1 else many or one + 's'}"
 
 
-_BY_RULE = "drawn by plain rule with no model"
+_BY_RULE = "drawn without a model"
 
 
 # --- kanban ------------------------------------------------------------------------------------

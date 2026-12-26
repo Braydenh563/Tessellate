@@ -76,3 +76,18 @@ def test_the_bench_refusal_names_the_switch_the_page_has():
     page = (Path(__file__).resolve().parents[1] / "frontend" / "surfaces" / "settings.html").read_text(encoding="utf-8")
     assert "Test my models" in routes_bench.OFF and "What it knows" not in routes_bench.OFF
     assert "Test my models</h3>" in page and 'id="pref-model-bench"' in page
+
+
+def test_atlas_without_a_model_says_neither_please_nor_plain_rule():
+    """Source text: the app never says Please, and "by plain rule" means nothing to a newcomer (L-chat-8601)."""
+    from pathlib import Path
+
+    said = re.compile(r"""["'“][^"'\n]*(?:\bPlease [a-z]|by plain rule)""")
+    ai = Path(__file__).resolve().parents[1] / "src" / "tessellate" / "ai"
+    found = [
+        f"{path.name}: {line.strip()[:120]}"
+        for path in sorted(ai.glob("composer*.py"))
+        for line in path.read_text(encoding="utf-8").splitlines()
+        if said.search(line) and not line.lstrip().startswith(("#", '"""'))
+    ]
+    assert not found, "\n".join(found[:20])

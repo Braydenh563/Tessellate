@@ -9,12 +9,15 @@ title, the category, tag, setting and new value), and
 
 from __future__ import annotations
 
+import json
+
 from sqlalchemy.orm import Session
 
 import tessellate.ai.tools._common as _common
 from tessellate.ai import reminder_detail
 from tessellate.ai.tools.tool_read import _named
-from tessellate.core.database import Document, Reminder
+from tessellate.core.database import Document, Entry, Reminder, WhiteboardNode, WhiteboardObject
+from tessellate.entry.manager_text import extract_title
 
 #: A quoted argument is cut here: a card is one line, and a planted value
 #: must not push the verb off it.
@@ -46,6 +49,11 @@ def _thing(a: dict, kind: str, item: object) -> str:
     if not title:
         return f"{kind} #{_NONE if item is None else item}"
     return title if kind == "note" else f"the {kind} {title}"
+
+
+def _which_board(a: dict) -> str:
+    """A board a call names by its title, else by id."""
+    return f"the board {_q(a['board'])}" if a.get("board") else _thing(a, "board", a.get("board_id"))
 
 
 def _several(a: dict, ids: list) -> str:
@@ -108,7 +116,7 @@ def _add_map_node(a: dict, n: str | None) -> str:
     said = [_q(a["text"])] if a.get("text") else []
     if a.get("note_id") is not None:
         said.append(_notes(a, n))
-    return f"Add {' for '.join(said) or _q(None)} to map #{a.get('board_id', _NONE)}"
+    return f"Add {' for '.join(said) or _q(None)} to {_thing(a, 'map', a.get('board_id'))}"
 
 
 def _any_title(a: dict) -> bool:
@@ -123,7 +131,7 @@ def _export_ids(a: dict) -> str:
 
 
 def _board(a: dict) -> str:
-    return f"board #{a['board_id']}" if a.get("board_id") is not None else "the board"
+    return _thing(a, "board", a["board_id"]) if a.get("board_id") is not None else "the board"
 
 
 #: Each confirm tool's sentence from (arguments, the note's title or None).
@@ -169,17 +177,17 @@ _LABELS = {
     "check_learned": lambda a, n: "Check what the notebook has learned and drop what no longer holds",
     "add_board_shape": lambda a, n: f"Add a {_q(a.get('shape'))} shape{' saying ' + _q(a['text']) if a.get('text') else ''} to {_board(a)}",
     "add_map_node": _add_map_node,
-    "add_whiteboard_link": lambda a, n: f"Link card #{a.get('from_card_id', _NONE)} to card #{a.get('to_card_id', _NONE)} on the whiteboard",
-    "link_map_nodes": lambda a, n: f"Link topic #{a.get('from_id', _NONE)} to topic #{a.get('to_id', _NONE)} on {_board(a)}",
+    "add_whiteboard_link": lambda a, n: f"Link {_thing(a, 'card', a.get('from_card_id'))} to {_thing(a, 'card', a.get('to_card_id'))} on the whiteboard",
+    "link_map_nodes": lambda a, n: f"Link {_thing(a, 'topic', a.get('from_id'))} to {_thing(a, 'topic', a.get('to_id'))} on {_board(a)}",
     "create_mindmap": lambda a, n: f"Make the map {_q(a.get('title'))}",
     "generate_diagram": lambda a, n: f"Draw a diagram of {len(a.get('nodes') or [])} boxes on {_board(a)}",
-    "duplicate_board": lambda a, n: f"Copy the board {_q(a['board']) if a.get('board') else '#' + str(a.get('board_id', _NONE))}",
-    "rename_board": lambda a, n: f"Rename the board {_q(a['board']) if a.get('board') else '#' + str(a.get('board_id', _NONE))} to {_q(a.get('title'))}",
+    "duplicate_board": lambda a, n: f"Copy {_which_board(a)}",
+    "rename_board": lambda a, n: f"Rename {_which_board(a)} to {_q(a.get('title'))}",
     "place_library_item": lambda a, n: f"Place {_q(a.get('ref'))} on {_board(a)}",
     "restore_board_item": lambda a, n: f"Put back {_q(a.get('item'))} on the board",
-    "move_board_item": lambda a, n: f"Move {a.get('kind', 'item')} #{a.get('item_id', _NONE)} on the board",
-    "edit_board_item": lambda a, n: f"Change {a.get('kind', 'item')} #{a.get('item_id', _NONE)} on the board",
-    "delete_board_item": lambda a, n: f"Take {a.get('kind', 'item')} #{a.get('item_id', _NONE)} off the board",
+    "move_board_item": lambda a, n: f"Move {_thing(a, str(a.get('kind') or 'item'), a.get('item_id'))} on the board",
+    "edit_board_item": lambda a, n: f"Change {_thing(a, str(a.get('kind') or 'item'), a.get('item_id'))} on the board",
+    "delete_board_item": lambda a, n: f"Take {_thing(a, str(a.get('kind') or 'item'), a.get('item_id'))} off the board",
     "read_url": lambda a, n: f"Open {a.get('url', 'a web page')}",
     #: Whole, never cut at `_SHOWN`: these words leave the computer, so the yes is to all of them.
     "web_search": lambda a, n: f"Search the web for “{' '.join(str(a.get('query') or '?').split())}”",
@@ -210,6 +218,7 @@ def _titles(session: Session | None, a: dict) -> dict:
     for i in ids:
         if title := _note_title(session, {"note_id": i}):
             found[("note", str(i))] = title
+    found.update(_board_titles(session, a))
     for kind, table, said in (("document", Document, "title"), ("reminder", Reminder, "text")):
         try:
             row = session.get(table, int(a[f"{kind}_id"]))
@@ -218,6 +227,38 @@ def _titles(session: Session | None, a: dict) -> dict:
         except (KeyError, TypeError, ValueError, AttributeError):  # not named by this call, or a stub session
             continue
     return found
+
+
+def _board_titles(session: Session, a: dict) -> dict:
+    """The names of the boards, cards, topics and board items a call points at. A private board or note, and a
+    drawn shape (which has no words), stay as numbers."""
+    found: dict = {}
+    wanted = [("board", "board_id"), ("map", "board_id"), ("card", "from_card_id"), ("card", "to_card_id"), ("topic", "from_id"), ("topic", "to_id")]
+    if a.get("kind") in ("card", "object"):
+        wanted.append((str(a["kind"]), "item_id"))
+    for kind, key in wanted:
+        try:
+            row_id = int(a[key])
+            if kind in ("board", "map"):
+                board = session.get(Entry, row_id)
+                title = "" if board is None or board.is_private else extract_title(board.content) or ""
+            elif kind == "card":
+                card = session.get(WhiteboardNode, row_id)
+                title = "" if card is None or _private(session, card.board_id) else (_note_title(session, {"note_id": card.entry_id}) or "").strip("“”")
+            else:
+                item = session.get(WhiteboardObject, row_id)
+                data = json.loads(item.data) if item is not None and not _private(session, item.board_id) else {}
+                title = data.get("content") or data.get("text") or ""
+            if str(title).strip():
+                found[(kind, str(a[key]))] = _q(title)
+        except (KeyError, TypeError, ValueError, AttributeError):  # not named by this call, or a stub session
+            continue
+    return found
+
+
+def _private(session: Session, board_id: int | None) -> bool:
+    board = session.get(Entry, board_id) if board_id is not None else None
+    return bool(board is not None and board.is_private)
 
 
 def confirm_label(name: str, arguments: dict, session: Session | None = None) -> str:
