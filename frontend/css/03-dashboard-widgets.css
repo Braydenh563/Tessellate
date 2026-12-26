@@ -1541,6 +1541,11 @@ header#top-bar select,
   /* Rhythm only: the gutter belongs to .tab-page. */
   margin: 0 0 var(--space-6);
 }
+/* No card round this block, so its last tile and its `⋯` end on the page's own edge, where an outside ring is
+   clipped by the scroller (DESIGN.md: the ring goes inside). */
+.dash-quicklinks :is(button, a):focus-visible {
+  outline-offset: -2px;
+}
 
 .launch-group {
   display: flex;

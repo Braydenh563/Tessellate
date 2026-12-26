@@ -10,6 +10,8 @@ below). Versioning is `0.x` while the app stabilises.
 - Links: where several notes start with the same words, a `[[link]]` is stored for the one a click opens (pinned, then newest), not the oldest.
 ## [Unreleased]
 
+- Dashboard: the keyboard focus ring on the right-hand quick access buttons is no longer cut off.
+
 - Fixed: the grip that resizes a side panel now sits in the space beside it, so it no longer covers the edge of the card next to it.
 
 - Restoring a backup: the page no longer reloads to the lock screen before it has said "Restored" and what came with it.
