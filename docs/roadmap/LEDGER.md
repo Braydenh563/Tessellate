@@ -9,7 +9,7 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | Plan | Plan file open | LEDGER open | LEDGER partly | Owner calls | Needs hardware | Total for the session |
 | --- | --- | --- | --- | --- | --- | --- |
 | graph | 0 | 3 | 1 | 0 | 6 | 4 |
-| chat | 0 | 34 | 2 | 1 | 15 | 36 |
+| chat | 0 | 33 | 2 | 1 | 15 | 35 |
 | whiteboard | 0 | 2 | 0 | 1 | 2 | 2 |
 | documents | 0 | 4 | 0 | 0 | 2 | 4 |
 | mindmap | 0 | 8 | 0 | 0 | 4 | 8 |
@@ -17,7 +17,7 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | timeline | 0 | 4 | 0 | 0 | 1 | 4 |
 | world-class | 0 | 40 | 0 | 0 | 9 | 40 |
 | general | 0 | 89 | 1 | 6 | 17 | 90 |
-| all | 0 | 222 | 4 | 8 | 66 | 226 |
+| all | 0 | 221 | 4 | 8 | 66 | 225 |
 
 ## Dispatch
 
@@ -69,7 +69,6 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-chat-3658** `chat` open, M: Copy or save a whole chat, thinking and sources included (C-H, a feature the owner asked for). From owner, 2026-12-26. Evidence: Chat ⋯ menu, palette and slash; check the existing copy and export first; options: thinking, sources; Markdown and text; Guide topic
 - [ ] **L-chat-3660** `chat` open, L: The composer as a database: any question about the notebook's data, answered exactly (N14). From owner, 2026-12-26. Evidence: "needs to be quereyable like a database so it should be able to tell me absolutely anything in specific detail and specs": count, list, sum, compare, group, filter and sort any object kind by any field; on the Statistics page's ask box too ("any lacking tags?" was refused)
 - [ ] **L-chat-3661** `chat` open, L: The composer rebuilt where it is weak (headline). From owner, 2026-12-26. Evidence: "the composer also still has a lot left to be desired and could be soo much better": a set of a few hundred real phrasings over a seeded notebook, read and scored like a person would, worst classes first, each fixed at its cause, not one phrase at a time
-- [ ] **L-chat-3663** `chat` open, S: Chat: the New chat button is a flat grey slab. From owner's messages of 2026-12-22 to 26, checked by hub 13's agent 2026-12-26. Evidence: messages 45 and 155: 272x33 grey full-width slab, label left; frontend/css/04-chat-dock-appearance.css:482
 - [ ] **L-chat-3666** `chat` open, S: Dates: 'was' reads the next year, and a range can run backwards across years. From hub 15, 2026-12-26. Evidence: "what day was 25 december" asked on 26 December answers next year ("was" means the past); "days between 1 jan and 1 mar" asked in August reads 1 Jan 2027 to 1 Mar 2026, 306 days, not 59; tests/test_utilities_inline_40.py pins 10 December and does not see the second. The two ends of a range belong to one year, first before second
 
 ## whiteboard
