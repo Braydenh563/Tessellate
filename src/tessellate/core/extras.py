@@ -609,10 +609,13 @@ def warm_footprints() -> None:
     (L-general-566: the first `GET /extras` walked every installed package's
     files, 5,058 ms on the owner's machine, the first open of Settings). Run
     at launch on a thread; an extra that fails to read is left for the request."""
+    from tessellate.core import afterunlock
+
     for extra in EXTRAS:
         try:
             if is_installed(extra):
-                footprint(extra)
+                with afterunlock.turn():
+                    footprint(extra)
         except Exception:  # noqa: BLE001  # a warm-up must never stop the launch
             _logger.debug("couldn't warm the footprint of %s", extra.id, exc_info=True)
 

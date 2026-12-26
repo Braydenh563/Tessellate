@@ -894,18 +894,7 @@ let graphSheetClose = null;
 //: fold below 1100 moves one of the pieces the sheet borrowed. Closing puts
 //: every one of them back where the width that is arriving expects it.
 window.matchMedia(PHONE_TABS).addEventListener("change", () => graphSheetClose?.());
-// A popover closes the three ways every popover in this app closes: its own
-// button, a click outside it, and Escape. It gained the last two when it
-// stopped being a strip in the column and became the gear's menu (INBOX 21):
-// a panel anchored to a button that only that button can dismiss is the one
-// shape a menu never has.
-document.addEventListener("click", (event) => {
-  const panel = document.getElementById("graph-options");
-  if (!panel || panel.classList.contains("hidden")) return;
-  if (panel.contains(event.target) || $("graph-options-toggle").contains(event.target)) return;
-  if (!event.target.isConnected) return;
-  setGraphOptionsOpen(false);
-});
+// Escape closes the graph's options panel; the click outside it is graph.js's.
 document.addEventListener("keydown", (event) => {
   if (event.key !== "Escape") return;
   const panel = document.getElementById("graph-options");

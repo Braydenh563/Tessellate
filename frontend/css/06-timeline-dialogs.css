@@ -1209,7 +1209,7 @@
 }
 /* The agent stopped to ask something: the confirm card, but a question is not a
    risk, so its icon is not in the warning colour. */
-.agent-ask > p:nth-child(1) > .ph-lead {
+.agent-ask > p:first-child > .ph-lead {
   color: var(--accent-text);
 }
 .agent-ask-options {

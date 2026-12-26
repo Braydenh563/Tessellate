@@ -185,8 +185,10 @@ function graphMinimapQueuePaint() {
   }
   if (graphMinimapQueued) return;
   graphMinimapQueued = requestAnimationFrame(() => {
-    graphMinimapQueued = 0;
-    graphMinimapPaint();
+    //: While the dots settle the paint is a task of its own, after the frame: inside it, the map's draw and
+    //: the corner picture were one 207 ms task on 3,000 notes.
+    if (gcTab.layoutRunning) setTimeout(graphMinimapPaint);
+    else graphMinimapPaint();
   });
 }
 
@@ -256,7 +258,10 @@ graphMinimapPaint.links = (group, toMini, scale) => {
     else if (tree?.miniPath) ds.push(tree.miniPath(e, toMini));
     else ds.push(`M${mini(e.source)}${curved ? `Q${mini(gcBowPoint(e.source, e.target, null, e._side))} ` : "L"}${mini(e.target)}`);
   }
-  const drawn = whole ? [ds.join("")] : ds;
+  //: **One line element while the dots settle.** 600 of them rewritten each paint were restyled and
+  //: rastered one by one in the same task as the map's own frame (31 ms of minimap in an 89 ms task, 3,000
+  //: notes). Faint lines only stop darkening where they cross; the map at rest (`end`) has them back.
+  const drawn = whole || gcTab.layoutRunning ? [ds.join("")] : ds;
   const paths = graphMinimapChildren(group, drawn.length, "path", "graph-minimap-edge");
   for (let i = 0; i < paths.length; i++) graphMinimapSet(paths[i], "d", drawn[i]);
   graphMinimapSet(group, "transform", whole ? `translate(${toMini(0, 0).map((v) => v.toFixed(2)).join()}) scale(${scale.toFixed(5)})` : "");

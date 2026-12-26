@@ -56,11 +56,13 @@ pageArrives.fade = (to) => {
   clearTimeout(to.pageIn);
   to.pageIn = setTimeout(() => to.classList.remove("page-in"), 400);
 };
+pageArrives.ahead = { end() {} }; //: page-ahead.js brings the rule
 //: The page being left is held where it stands (a section: cut to what its page was showing of it).
+pageArrives.box = (page, box) => { for (const side of ["top", "left", "width", "height"]) page.style.setProperty(`--stay-${side}`, `${box[side]}px`); };
 pageArrives.stay = (from) => {
   if (from.classList.contains("page-staying")) return;
   const box = from.getBoundingClientRect(), page = from.closest(".tab-page, .modal-content")?.getBoundingClientRect() || box;
-  for (const side of ["top", "left", "width", "height"]) from.style.setProperty(`--stay-${side}`, `${box[side]}px`);
+  pageArrives.box(from, box);
   from.style.setProperty("--stay-cut", `${Math.max(0, page.top - box.top)}px -100vw ${Math.max(0, box.bottom - page.bottom)}px`);
   from.classList.add("page-staying");
 };
@@ -71,8 +73,6 @@ pageArrives.beside = (from, el) => { for (const a of pageArrives.live) if (a.hel
 pageArrives.seen = (a) => (a?.from && !document.hidden ? new Promise((go) => afterFrames(() => setTimeout(go), 1)) : null);
 //: Whether `el` is in a page being left that is still on screen: it is not to change.
 pageArrives.holds = (el) => [...pageArrives.live].some((a) => a.held && a.from?.contains(el));
-//: What was drawn for another space arrives again as a first visit does (space-swap.js).
-pageArrives.anew = () => { for (const page of document.querySelectorAll("[data-arrived]")) delete page.dataset.arrived; };
 function pageArrives(to, from = null, { hold = PAGE_HOLD_MS, shown = null } = {}) {
   const around = pageArrives.over(to);
   if (around) return around.keep(), around; //: a section of a page that is itself arriving comes with it
@@ -213,6 +213,7 @@ async function switchTab(name) {
   window.uiSettlingUntil = performance.now() + 400;
   const arrival = pageArrives($(`tab-${name}`), from && from !== name ? $(`tab-${from}`) : null);
   revealTab(name);
+  pageArrives.ahead.end(); //: after `hidden` went, or what was laid out would be dropped in between
   //: A tab with its own accent (Settings, Appearance) recolours as it opens, and the one it leaves goes back (L-ui-modernisation-508).
   if (prefs.has("accent-tabs")) applyEffectiveAccent();
   //: **A switch from the keyboard's blind side starts the Tab walk in the page** (L-ui-modernisation-609): with focus on
@@ -293,12 +294,15 @@ async function switchTab(name) {
       //: composer rings exactly as it did.
       chatDockSuppressRing();
       $("chat-input").focus({ preventScroll: true });
-      // Nothing in a hidden tab can be measured, so the composer's fit is done
-      // here rather than at startup, the window may well have changed size
-      // since the last time this tab was visible.
-      refitComposer();
-      renderChatEmptyState(); // welcome placeholder when the thread is empty
-      drawn(loadChatSuggestions());
+      //: A task of its own: with the focus it was one of 77 to 146 ms at 4x.
+      setTimeout(() => {
+        // Nothing in a hidden tab can be measured, so the composer's fit is done
+        // here rather than at startup, the window may well have changed size
+        // since the last time this tab was visible.
+        refitComposer();
+        renderChatEmptyState(); // welcome placeholder when the thread is empty
+        drawn(loadChatSuggestions());
+      });
     })));
   }
   //: A return to the tab refreshes what is drawn in place (INBOX 602).

@@ -105,8 +105,8 @@
 
 /* :not(.hidden) so these never override the hide rule, an ID selector would
    otherwise beat .hidden and leave every tab visible at once. */
-/* #tab-graph:not(.hidden),
-#tab-chat:not(.hidden) {
+/* #tab-graph:not(.hidden:not(.page-ahead)),
+#tab-chat:not(.hidden:not(.page-ahead)) {
   display: flex;
   flex-direction: column; */
 /* No `min-height: calc(100vh - 9rem)` any more. Every one of these viewport
@@ -117,20 +117,20 @@
      column that fills the window, its size is the space it is given, and
      `100%` is how you say that without arithmetic that can go stale. */
 /* } */
-/* #tab-chat:not(.hidden) > .layout { flex: 1; min-height: 0; } */
+/* #tab-chat:not(.hidden:not(.page-ahead)) > .layout { flex: 1; min-height: 0; } */
 
 /* :not(.hidden) so these never override the hide rule, an ID selector would
    otherwise beat .hidden and leave every tab visible at once. */
-#tab-notes:not(.hidden),
-#tab-graph:not(.hidden),
-#tab-chat:not(.hidden) {
+#tab-notes:not(.hidden:not(.page-ahead)),
+#tab-graph:not(.hidden:not(.page-ahead)),
+#tab-chat:not(.hidden:not(.page-ahead)) {
   display: flex;
   flex-direction: column;
 }
 
 /* Let the layout container fill the available flex space */
-#tab-notes:not(.hidden)>.layout,
-#tab-chat:not(.hidden)>.layout {
+#tab-notes:not(.hidden:not(.page-ahead))>.layout,
+#tab-chat:not(.hidden:not(.page-ahead))>.layout {
   flex: 1;
   min-height: 0;
 }
@@ -351,7 +351,7 @@ body.scroll-top-visible #tab-notes .layout > .tab-main {
 /* --- chat page layout -------------------------------------------------------
    The conversation should own the window: header and composer pinned, the
    transcript scrolling between them. */
-#tab-chat:not(.hidden)>.layout {
+#tab-chat:not(.hidden:not(.page-ahead))>.layout {
   align-items: stretch;
   /* Fill the *page*, not a guess at the window minus some furniture (see
      above). The composer belongs at the bottom of the space this tab has, and
@@ -387,7 +387,7 @@ body.scroll-top-visible #tab-notes .layout > .tab-main {
    rendered outside its box. Each row sizes to its own content when stacked,
    same as `#tab-notes` (which never set an explicit row template at all). */
 @media (max-width: 599.98px) {
-  #tab-chat:not(.hidden)>.layout {
+  #tab-chat:not(.hidden:not(.page-ahead))>.layout {
     grid-template-rows: none;
   }
 }
@@ -614,7 +614,8 @@ body.scroll-top-visible #tab-notes .layout > .tab-main {
    separator the sidebar's own "21 min ago · 1 turn" line uses, so the two
    readings of "how big is this thread" are drawn the same way. */
 /* Between shown chips only (INBOX 1495). */
-.chat-subline>:nth-child(n + 2 of :not([hidden], [role="dialog"]))::before {
+.chat-subline > .chat-usage:nth-child(n + 2 of :not([hidden], [role="dialog"]))::before,
+.chat-subline > .chat-compressed:nth-child(n + 2 of :not([hidden], [role="dialog"]))::before {
   content: "\B7";
   /* Its own box, so a chip's underline stops at its words. */
   display: inline-block;
@@ -2395,8 +2396,12 @@ span > .chip {
   transform: none;
 }
 
+.scroll-home {
+  display: contents;
+}
+
 /* A status bar panel opens over this corner: half a button stuck out from under it. */
-#status-bar:has([aria-expanded="true"]) ~ .scroll-top {
+#status-bar:has([aria-expanded="true"]) ~ .scroll-home > .scroll-top {
   visibility: hidden;
 }
 

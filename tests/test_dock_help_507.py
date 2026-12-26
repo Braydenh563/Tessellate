@@ -6,8 +6,13 @@ back. The audit is `scratchpad/dock-audit-479.md`.
 
 from __future__ import annotations
 
+import json
 import re
+import shutil
+import subprocess
 from pathlib import Path
+
+import pytest
 
 from tests._app_js import frontend_text
 
@@ -123,11 +128,25 @@ def test_the_options_panel_stays_open_when_a_button_in_it_rewrites_its_own_label
     # word (`setLabel`) when pressed, so the clicked `<i>` is detached by the
     # time the document's outside-click listener runs. Without the
     # `isConnected` guard that read as a click outside and closed the panel
-    # (found by driving it, graph507.js). The comment is here, not in
-    # wiring.js, because that file sits within bytes of its gzip ratchet.
-    wiring = (INDEX.parent / "js" / "wiring.js").read_text(encoding="utf-8")
-    start = wiring.index('document.addEventListener("click", (event) => {\n  const panel = document.getElementById("graph-options");')
-    assert "event.target.isConnected" in wiring[start : start + 500]
+    # (found by driving it, graph507.js).
+    source = (INDEX.parent / "js" / "graph.js").read_text(encoding="utf-8")
+    start = source.index('document.addEventListener("click", (event) => {\n  const panel = document.getElementById("graph-options");')
+    listener = source[start : source.index("\n});\n", start) + 5]
+    script = """
+let press; const closed = [];
+const panel = { classList: { contains: () => false }, contains: (el) => el.inside };
+const document = { addEventListener: (_, run) => { press = run; }, getElementById: () => panel };
+const $ = () => ({ contains: (el) => el.gear }), setGraphOptionsOpen = (open) => closed.push(open);
+""" + listener + """
+const after = (target) => { closed.length = 0; press({ target }); return closed.length; };
+console.log(JSON.stringify([{ isConnected: false }, { isConnected: true, inside: true }, { isConnected: true, gear: true }, { isConnected: true }].map(after)));
+"""
+    node = shutil.which("node")
+    if not node:
+        pytest.skip("node is not installed")
+    run = subprocess.run([node, "-e", script], capture_output=True, text=True, timeout=60)
+    assert run.returncode == 0, run.stderr[-600:]
+    assert json.loads(run.stdout) == [0, 0, 0, 1], "a detached icon, the panel and the gear keep it open; the map closes it"
 
 
 # WORLD_CLASS_PLAN A8 (2026-10-04): every tab's dock ends with a '?'. Dashboard

@@ -1713,10 +1713,17 @@ document.addEventListener("motionchange", () => {
 
 // Settings modal (Wave A).
 $("settings-btn").addEventListener("click", () => openSettingsModal());
-//: The first sign Settings is about to open (the gear under the pointer, in focus or touched) starts the fetch of its
-//: body (L-world-class-760), which then parses ahead in idle slots while the click lands. Settings opened any
-//: other way (the palette, a link, a key) fetches in `openSettingsModal` before it builds.
-for (const type of ["pointerover", "focusin", "touchstart"]) $("settings-btn").addEventListener(type, () => SURFACES.load("settings"), { passive: true });
+//: The first sign Settings is about to open (the gear under the pointer, in focus or touched) fetches its body
+//: (L-world-class-760), then builds it and brings the window's files, each in a task of its own, so the press finds them
+//: done (L-ui-modernisation-6800). Opened any other way (the palette, a link, a key), `openSettingsModal` does each itself.
+openSettingsModal.ahead = async () => {
+  await SURFACES.load("settings");
+  for (const step of [() => surfaceBuild("settings"), () => ensureModule("settingsControls"), () => openSettingsModal.section?.("general"), () => ensureModule("settingsUi")]) {
+    await new Promise((next) => setTimeout(next));
+    await step();
+  }
+};
+for (const type of ["pointerover", "focusin", "touchstart"]) $("settings-btn").addEventListener(type, openSettingsModal.ahead, { passive: true, once: true });
 $("settings-close").addEventListener("click", () => closeSettingsModal());
 $("settings-peek").addEventListener("click", () => setSettingsPeek(!$("settings-modal").classList.contains("peeking")));
 

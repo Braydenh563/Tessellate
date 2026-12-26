@@ -828,7 +828,7 @@ def test_emotes_night_cap_and_faces_that_crossfade_and_come_down_gradually() -> 
     # coming down through a smile.
     build = _fn("nameMarkBuddyBuild") + _fn("nameMarkBuddyEmoteBox")  # the emote box moved out of the build (the size cap)
     assert 'emote.className = "nmb-emote";' in build and "for (let i = 0; i < 3; i += 1) {" in build
-    assert ".nm-buddy-z i:nth-child(3) { animation-delay: 1.73s; }" in CSS08
+    assert ".nm-buddy-z i:last-child { animation-delay: 1.73s; }" in CSS08
     # Only lying or curled (sitting), never upright.
     assert '#nm-buddy:is(.nmb-act-lie, :is([data-pose="sit"], [data-pose^="curl"]):is(.nmb-sleep, .nmb-act-nap)):not(.nmb-cap-off) .nmp-nightcap { opacity: 1; }' in CSS08
     express = _fn("nameMarkBuddyExpress")

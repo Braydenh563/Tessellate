@@ -74,6 +74,37 @@
   //: find the same box, and a first show no longer forces the style of the pane it just built
   //: (L-world-class-355: 10 of the Appearance first show's 76 ms at 4x CPU).
 
+  //: **A section is built, and what it reads is asked for, while the pointer is on its way to its row** (L-ui-modernisation-6800):
+  //: a first visit took 170 to 300 ms from the press, of building and of waiting for the answer. The press takes what is
+  //: already on its way (`openSettingsSection`). Only sections that write to themselves alone are read ahead: the ones filled by
+  //: `renderPrefs` write to every open field, so a word being typed would be lost to a passing pointer.
+  const SECTIONS_READ_AHEAD = ["skills", "tools", "templates", "memory", "websearch", "privacy", "extras", "filing"];
+  function sectionAhead(name) {
+    const first = !$(`settings-${name}`)?.dataset.arrived;
+    const shown = name === currentSettingsSection && !$("settings-modal").classList.contains("hidden");
+    if (!first || shown || sectionAhead.kept?.name === name) return;
+    surfaceBuild(`settings-${name}`);
+    const pane = $(`settings-${name}`);
+    enhanceAllSelects(pane);
+    ensureSettingsPaneTitle(pane, name);
+    ensureSettingsFoldAll(pane);
+    if (!SECTIONS_READ_AHEAD.includes(name) || currentSettingsSection === "logs") return;
+    sectionAhead.works = [];
+    fillSettingsSection(name);
+    sectionAhead.kept = { name, at: performance.now(), work: Promise.all(sectionAhead.works) };
+  }
+  sectionAhead.works = [];
+  function openSettingsSection(name) {
+    const early = sectionAhead.kept;
+    sectionAhead.kept = null;
+    sectionAhead.works = [];
+    return early?.name === name && performance.now() - early.at < 4000 ? early.work : fillSettingsSection(name);
+  }
+  document.getElementById("settings-nav")?.addEventListener("pointerover", (event) => {
+    const name = event.target.closest?.("[data-section]")?.dataset.section;
+    if (name) setTimeout(sectionAhead, 0, name);
+  });
+
   //: What each section draws when it is shown: split out of showSettingsSection (L-world-class-914), with the
   //: Settings window's other lazy code, so a section opened from a boot file is drawn after settingsControls is in.
   function fillSettingsSection(name) {
@@ -81,6 +112,7 @@
     //: What a pane draws from a read comes with the pane (`pageArrives`): after it, Skills' Add your own went down 1,738px.
     const comes = (work) => {
       const drawn = Promise.resolve(work).catch(() => {});
+      sectionAhead.works.push(drawn);
       pageArrives.over(pane)?.wait(drawn);
     };
     //: Per pane, once it is built: on the window's open the pane shown first did not exist yet, so its long hints
@@ -540,5 +572,6 @@
     onSurface("settings", () => { for (const [name, entry] of SURFACES) if (entry.parent === "settings") onSurface(name, run); });
   }
 
-  Object.assign(window, { echoSettingsPaneTitle, ensureSettingsPaneTitle, watchPaneHead, fillSettingsSection, renderJobOverview });
+  openSettingsModal.section = sectionAhead; //: the one the gear opens on, made ready with the window
+  Object.assign(window, { echoSettingsPaneTitle, ensureSettingsPaneTitle, watchPaneHead, fillSettingsSection: openSettingsSection, renderJobOverview });
 })();

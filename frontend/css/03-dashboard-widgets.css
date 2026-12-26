@@ -2297,7 +2297,7 @@ header#top-bar select,
   max-width: 100%;
 }
 
-.chat-trail-list > li:nth-child(n + 2)::before {
+.chat-trail-list > li:not(:first-child)::before {
   content: "\e13a"; content: "\e13a" / ""; /* ph-caret-right */
   flex: none;
   font-family: Phosphor, sans-serif;

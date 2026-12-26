@@ -1309,17 +1309,18 @@ progress:indeterminate::-moz-progress-bar {
 .thinking-fold[open] > .fold-summary:not(:hover):not(:focus-visible) {
   background: transparent;
 }
-/* The Markdown inside the body, reached from the fold (the body keeps its
-   one rule, `test_ui_recipes.py`): the body is the fold's last child. */
-.thinking-fold > :last-child > :first-child {
+/* The Markdown inside the body, reached from the fold (the body keeps its one rule, `test_ui_recipes.py`), by the
+   body's own tag: `> :last-child > :last-child` names nothing, and any last child that came or went anywhere in the
+   app restyled its whole page (`tests/test_css_invalidation.py`). */
+.thinking-fold > div > :first-child {
   margin-top: 0;
 }
-.thinking-fold > :last-child > :last-child {
+.thinking-fold > div > :last-child {
   margin-bottom: 0;
 }
-.thinking-fold > :last-child p,
-.thinking-fold > :last-child ul,
-.thinking-fold > :last-child ol {
+.thinking-fold > div p,
+.thinking-fold > div ul,
+.thinking-fold > div ol {
   margin-block: 0 var(--space-2);
 }
 .answer {
@@ -4586,7 +4587,8 @@ html.modal-open body {
 .is-streaming:not(:has(*))::after,
 .is-streaming > :last-child:not(:is(ul, ol, blockquote, .help-chat-prose))::after,
 .is-streaming > :last-child:is(ul, ol) li:last-child:not(li:not(:last-child) li, :has(> :is(ul, ol)))::after,
-.is-streaming > :last-child:is(blockquote) > :last-child::after {
+.is-streaming > blockquote:last-child >
+  :is(p, ul, ol, pre, h1, h2, h3, h4, h5, h6, blockquote, table):last-child::after {
   content: "\200b";
   display: inline-block;
   width: 0.5rem;
@@ -4625,7 +4627,7 @@ html.modal-open body {
 :root:where([data-motion="reduced"]):not([data-progress-motion="always"]) .is-streaming:not(:has(*))::after,
 :root:where([data-motion="reduced"]):not([data-progress-motion="always"]) .is-streaming > :last-child:not(:is(ul, ol, blockquote))::after,
 :root:where([data-motion="reduced"]):not([data-progress-motion="always"]) .is-streaming > :last-child:is(ul, ol) li:last-child:not(li:not(:last-child) li, :has(> :is(ul, ol)))::after,
-:root:where([data-motion="reduced"]):not([data-progress-motion="always"]) .is-streaming > :last-child:is(blockquote) > :last-child::after {
+:root:where([data-motion="reduced"]):not([data-progress-motion="always"]) .is-streaming > blockquote:last-child > :is(p, ul, ol, pre, h1, h2, h3, h4, h5, h6, blockquote, table):last-child::after {
   animation: none;
 }
 /* `progress-motion: still` is the same request made in the app rather than in
@@ -4636,7 +4638,7 @@ html.modal-open body {
 :root[data-progress-motion="still"] .is-streaming:not(:has(*))::after,
 :root[data-progress-motion="still"] .is-streaming > :last-child:not(:is(ul, ol, blockquote))::after,
 :root[data-progress-motion="still"] .is-streaming > :last-child:is(ul, ol) li:last-child:not(li:not(:last-child) li, :has(> :is(ul, ol)))::after,
-:root[data-progress-motion="still"] .is-streaming > :last-child:is(blockquote) > :last-child::after {
+:root[data-progress-motion="still"] .is-streaming > blockquote:last-child > :is(p, ul, ol, pre, h1, h2, h3, h4, h5, h6, blockquote, table):last-child::after {
   animation: none;
 }
 /* The animated indicator and the sentence that says what it is doing, on one

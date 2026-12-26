@@ -278,6 +278,7 @@
         gust.classList.toggle("nmb-gust-left", dx < 0);
         //: A beat apart and a row apart, so six motes read as a stream and none is drawn per frame.
         [...gust.children].forEach((mote, i) => {
+          mote.classList.toggle("is-short", i % 2 === 1);
           mote.style.top = `${26 + i * 11}%`;
           mote.style.animationDelay = `${-i * 90}ms`;
         });

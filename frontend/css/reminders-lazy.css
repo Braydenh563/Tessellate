@@ -9,7 +9,7 @@
    frame", 00-tokens-shell.css): the pair began at 203 where every page
    begins at 60 (1920), and the rail ended at 704 of 855 (1440). */
 @media (min-width: 1100px) {
-  #tab-reminders:not(.hidden) {
+  #tab-reminders:not(.hidden:not(.page-ahead)) {
     display: grid;
     grid-template-columns: 22rem minmax(0, calc(var(--content-max) - 22rem - var(--space-3)));
     align-content: stretch;
