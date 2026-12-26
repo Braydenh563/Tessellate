@@ -10142,3 +10142,13 @@ def test_every_dialog_head_has_room_under_it() -> None:
     for card in (name.strip() for name in listed.split(",")):
         own = " ".join(body for selector, body in rules if re.search(re.escape(card) + r"(?![\w-])", selector.replace("#improve-card", ".improve-card")))
         assert re.search(r"(?<![\w-])(?:row-)?gap:", own), f"{card} gives up the head's space and has no gap of its own"
+
+
+def test_an_offer_about_typed_words_keeps_the_box() -> None:
+    """DESIGN_RECIPES, "An offer about words just typed": read after a pause, pressed without moving the caret,
+    Tab to reach it and Escape to put it away (name-offer.js, L-general-6354)."""
+    js = frontend_text("name-offer.js")
+    assert "SETTLE_MS = 300" in js and 'addEventListener("mousedown", (event) => event.preventDefault())' in js
+    assert 'event.key === "Escape"' in js and 'event.key === "Tab"' in js
+    rule = _rule_exact(sheets("library-lazy.css"), ".name-offer")
+    assert "border-radius: var(--radius-lg)" in rule and "position: fixed" in rule

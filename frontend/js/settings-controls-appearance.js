@@ -26,6 +26,10 @@
     prefs.set("searchSuggest", event.target.checked ? "on" : "off");
     toast(event.target.checked ? "Search and chat boxes suggest as you type." : "Search and chat boxes no longer suggest.");
   });
+  wire("pref-name-offer").addEventListener("change", (event) => {
+    prefs.set("nameOffer", event.target.checked ? "on" : "off");
+    toast(event.target.checked ? "A contact's name you type offers its link." : "Names you type no longer offer a link.");
+  });
   wire("bg-art-toggle").addEventListener("change", (e) => {
     toggleBgArt(e.target.checked);
     renderAppearance(); // enable/disable the style + intensity rows

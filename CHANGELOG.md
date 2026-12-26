@@ -15,6 +15,11 @@ below). Versioning is `0.x` while the app stabilises.
 - Keyboard: after deleting several selected notes, focus is on the next note rather than lost.
 - Keyboard: deleting or archiving a chat moves focus to the next chat.
 - Keyboard: moving a reminder to the bin keeps your place in the list (the next row, or the add box when it was the last); focus used to fall to the top of the page.
+- Contacts: taking a typed-name link is one Ctrl+Z to undo and keeps your words, and it can now be taken by keyboard on a board and a mind map.
+- Contacts: "Named in" runs the full width of a contact's page and shows the words around their name in each note.
+- Contacts: type a contact's name without @ and a link to them is offered; Stop offering turns it off, and Settings, Search and index turns it on again.
+- Contacts: two contacts can be linked by hand (partner, parent, child, sibling, friend, colleague, manager and more), shown on both pages, on the Graph and in the exported contacts file.
+- Contacts: goals, lists and saved links that name a contact are listed on their page, and @ works in a goal's steps and a saved link's note.
 - Sums and dates: "what day was 25 december" answers the one that has been, not next year's, and "days between 1 jan and 1 mar" reads its two days together (59 days; it said 306, from next January back to last March).
 - Cleanup: tests that stood twice, history entries repeated by merges, comments that only said where code had moved and nine old measuring scripts that nothing ran are gone, and copied helpers in the tests and the app's Python now have one home each.
 - Models: "Composer, no model" is a choice of its own for Chat and Ask, in the composer's Model menu, the model sheet and Settings, and it stays until you choose again. With no model server answering, the models it last had are still listed, with Connect a model and Try again.

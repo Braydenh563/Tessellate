@@ -190,6 +190,9 @@ def write(cards: list[dict]) -> str:
                 lines.append(f"{prop}:{_escape(row['value'])}")
             else:
                 lines.append(f"X-TESSELLATE-FIELD:{_escape(row['label'])};{_escape(row['value'])}")
+        #: RELATED is vCard 4.0 (RFC 6350 6.6.6); a 3.0 reader ignores it. "partner" is not "spouse".
+        for kind, other in card.get("related", []):
+            lines.append(f"RELATED;TYPE={kind};VALUE=text:{_escape(other)}")
         if card.get("description"):
             lines.append(f"NOTE:{_escape(card['description'])}")
         lines.append("END:VCARD")

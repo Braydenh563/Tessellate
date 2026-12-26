@@ -17,7 +17,7 @@ from sqlalchemy.orm import Session
 from tessellate.ai.entities import MergeUndoError, merge_with_undo, undo_merge
 from tessellate.core.database import Contact, ContactInteraction, Entity
 from tessellate.entry import people_names as said
-from tessellate.repo import Conflict, Invalid, contacts, other_names
+from tessellate.repo import Conflict, Invalid, contact_relations, contacts, other_names
 
 CHANGED = "They have changed since they were joined, so this can't be undone."
 
@@ -44,6 +44,8 @@ class Joined(BaseModel):
     after: Words
     lines: list[int] = Field(default_factory=list, max_length=100_000)
     merge_undo_id: int | None = None
+    #: Its links to other contacts as they were, `[id, contact_id, other_id, kind]` (L-general-6352).
+    relations: list[tuple[int, int, int, str]] = Field(default_factory=list, max_length=10_000)
     made: list[int] = Field(default_factory=list, max_length=2)
 
 
@@ -117,7 +119,9 @@ def join(session: Session, keep: Contact, other: Contact) -> Joined:
     keep.birthday = keep.birthday or other.birthday
     lines = list(session.scalars(select(ContactInteraction.id).where(ContactInteraction.contact_id == other.id)))
     _move(session, lines, other.id, keep.id)
-    done = Joined(id=other.id, name=other.name, created_at=other.created_at, other=theirs, before=before, after=_words(keep), lines=lines, merge_undo_id=merge_undo_id, made=made)
+    relations = contact_relations.move(session, other.id, keep.id)
+    done = Joined(id=other.id, name=other.name, created_at=other.created_at, other=theirs, before=before, after=_words(keep), lines=lines,
+                  merge_undo_id=merge_undo_id, made=made, relations=relations)
     contacts.remove(session, other)
     keep.updated_at = contacts._now()  # noqa: SLF001
     session.flush()
@@ -146,6 +150,7 @@ def part(session: Session, keep: Contact, joined: Joined) -> Contact:
     session.add(other)
     session.flush()
     _move(session, joined.lines, keep.id, other.id)
+    contact_relations.put_back(session, joined.relations)
     for entity_id in joined.made:
         entity = session.get(Entity, entity_id)
         if entity is not None and not contacts.note_ids_naming(session, entity_id):

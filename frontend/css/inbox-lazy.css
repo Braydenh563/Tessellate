@@ -604,3 +604,22 @@
 .other-names > .other-name-add {
   margin-block: 0;
 }
+
+/* A link between two contacts (L-general-6352): who, what they are, the cross. */
+.contact-section > .contact-relation-row { flex-direction: row; align-items: center; gap: var(--space-2); }
+.contact-section > .contact-relation-row > button.linklike { margin-inline-end: auto; }
+.contact-relation-add { display: inline-flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); }
+
+/* "Named in" under both columns, each note with the words around the name (L-general-6554). */
+.contact-page-body > .contact-named-in { grid-column: 1 / -1; }
+.contact-section > .inbox-row:has(> .contact-passage) { flex-wrap: wrap; }
+.contact-section > .inbox-row > .contact-passage {
+  flex: 0 0 100%;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  line-clamp: 3;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+  margin: var(--space-1) 0 0;
+}

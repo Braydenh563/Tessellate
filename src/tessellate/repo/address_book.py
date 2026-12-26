@@ -11,7 +11,7 @@ from sqlalchemy.orm import Session
 
 from tessellate.core import birthday
 from tessellate.entry import people_names as said
-from tessellate.repo import contacts, other_names
+from tessellate.repo import contact_relations, contacts, other_names
 
 
 def _open(session: Session):
@@ -38,7 +38,8 @@ def cards(session: Session) -> list[dict]:
     for contact, details, fields in _open(session):
         born = birthday.of(contact.birthday, fields)
         kept = [f for f in fields if not (born and str(f["label"]).strip().casefold() in birthday.LABELS and birthday.parse(f["value"]) == born)]
-        out.append({"name": contact.name, "details": details, "fields": kept, "birthday": born, "description": contact.description or ""})
+        related = [(r["kind"], r["name"]) for r in contact_relations.listing(session, contact) if not contact.is_private]
+        out.append({"related": related, "name": contact.name, "details": details, "fields": kept, "birthday": born, "description": contact.description or ""})
     return out
 
 

@@ -23,11 +23,12 @@ import re
 from collections.abc import Callable, Iterable
 from datetime import datetime
 
-from sqlalchemy import delete as sa_delete
+from sqlalchemy import delete as sa_delete, or_
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from tessellate.core.database import (
+    ContactRelation,
     Contact,
     ContactInteraction,
     ContactNote,
@@ -41,6 +42,7 @@ from tessellate.core.database import (
 from tessellate.core import backup_tidy, birthday as dates, database
 from tessellate.entry import people_names as said
 from tessellate.entry import private_space
+from tessellate.entry.manager_text import strip_inline_markdown, wiki_plain
 from tessellate.repo import Conflict, Invalid, NotFound, content, other_names
 from tessellate.repo.other_names import LOCKED
 
@@ -315,6 +317,30 @@ def _title(entry: Entry) -> str:
     return note_title(entry.content or "", size=80)
 
 
+#: As much of a note as three lines of the page hold (L-general-6554), and how much of it leads up to the name.
+PASSAGE_CHARS, PASSAGE_LEAD = 220, 80
+
+
+def _passage(entry: Entry, names: set[str]) -> str:
+    """The words around the first place the note names them; "" when its title already says all of it."""
+    raw = entry.content or ""
+    #: Only a window round the name is cleaned of marks: whole long notes, thirty of them, took 80ms.
+    low = raw.lower()
+    first = min((at for name in names if (at := low.find(name.lower())) >= 0), default=0)
+    opens = max(0, first - 2 * PASSAGE_CHARS)
+    closes = first + 3 * PASSAGE_CHARS
+    words = " ".join(strip_inline_markdown(wiki_plain(raw[opens:closes])).split())
+    #: The row's link already says the title, so the passage starts after it.
+    if not opens:
+        words = words.removeprefix(_title(entry)).lstrip(" .:")
+    low = words.lower()
+    found = [at for name in names if (at := low.find(name.lower())) >= 0]
+    start = max(0, min(found, default=0) - PASSAGE_LEAD)
+    cut = words[start : start + PASSAGE_CHARS]
+    more = closes < len(raw) or start + PASSAGE_CHARS < len(words)
+    return ("…" if start or opens else "") + cut.strip() + ("…" if more else "")
+
+
 def _interactions(session: Session, contact: Contact) -> list[dict]:
     log = list(
         session.scalars(
@@ -354,7 +380,11 @@ def _named_in(session: Session, contact: Contact, also: Iterable[int]) -> list[d
     """The notes that name its person, newest first (the entity's mentions and `also`, visible notes only)."""
     ids = {*also, *(note_ids_naming(session, contact.entity_id) if contact.entity_id is not None else [])}
     notes = sorted(_visible_notes(session, ids).values(), key=lambda e: e.created_at, reverse=True)
-    return [{"id": n.id, "title": _title(n), "at": n.created_at.isoformat() if n.created_at else None} for n in notes[:PAGE_NAMED_IN]]
+    names = _names(session, contact)
+    return [
+        {"id": n.id, "title": _title(n), "at": n.created_at.isoformat() if n.created_at else None, "passage": _passage(n, names)}
+        for n in notes[:PAGE_NAMED_IN]
+    ]
 
 
 def _names(session: Session, contact: Contact) -> set[str]:
@@ -599,6 +629,7 @@ def remove(session: Session, contact: Contact, action: str = "deleted", unmade: 
     if ids:
         session.execute(sa_delete(ContactNote).where(ContactNote.interaction_id.in_(ids)))
         session.execute(sa_delete(ContactInteraction).where(ContactInteraction.id.in_(ids)))
+    session.execute(sa_delete(ContactRelation).where(or_(ContactRelation.contact_id == contact.id, ContactRelation.other_id == contact.id)))
     _log(session, action, contact)
     entity = session.get(Entity, contact.entity_id) if contact.entity_id is not None else None
     session.delete(contact)
