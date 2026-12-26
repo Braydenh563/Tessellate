@@ -98,6 +98,9 @@ with its owner named in the entry.
     worker on slop, hub A one on speed, and every worker leaves the files it touches cleaner and no slower).
     **The owner, ~12:06Z:** "Im going to gym", then ~12:07Z: "run some more free roam agents" (now, not only after the last open
     row: one Opus from each hub as cloud sessions and one Sonnet here, each in ground the first three did not walk).
+    **The owner, ~12:15Z:** "also the point of the free roam agent is that it can do whatever it wants to improve the app and there
+    are no instructions, i mean i guess you cna point them towards certain areas" (a free roam brief is an area at most, no list of
+    things to try; told to the running one and both hubs; L-general-6367).
 1998. **The owner's order for the end of the work** (2026-12-26 ~09:48Z, then "take these words to heart"), word for word:
     "make sure nothing Ive said has been missed. after everything is closed. I want the absolute ultimate improvement and cleanup,
     and refinement, and optimisation and polish of the app that it has ever seen. I need you to go full sicko mode. Impress me. even
