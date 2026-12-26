@@ -172,6 +172,13 @@ def read(question: str, today: date) -> Asked | None:
     return _read_windowed(question, today)
 
 
+def _gone_window(text: str, today: date, back):  # noqa: ANN001, ANN202
+    """The window asked about, when it is of days gone by: "before you were born" and a day ahead are none."""
+    if before_living(text) or not (back or _PAST.search(text)):
+        return None
+    return _window(text, today)
+
+
 def _read_windowed(question: str, today: date) -> Asked | None:
     """The window, the doing and the kinds of an own-activity question, or
     None when it is not one (no window, no doing, or a subject named)."""
@@ -184,8 +191,8 @@ def _read_windowed(question: str, today: date) -> Asked | None:
     generic = _GENERIC.search(text)
     if not (back or _OWN.search(text) or _HAPPENED.match(text) or generic) or _is_dated_listing(text, back):
         return None
-    window = _window(text, today)
-    if window is None or before_living(text) or not (back or _PAST.search(text)):
+    window = _gone_window(text, today, back)
+    if window is None:
         return None
     phrase, span = window
     verb = _doing_of(text, phrase, back)

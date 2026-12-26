@@ -81,6 +81,28 @@ def due_slot(now: datetime, frequency: str, at: time, last: str) -> datetime | N
     return slot if done is None or slot > done else None
 
 
+def _changed(session, since: datetime, label: str) -> list[str]:  # noqa: ANN001
+    """How many notes changed `since`, and the newest five by name; nothing when none did."""
+    changed = session.scalars(
+        #: Never a private note's name in a plain chat, nor a draft, a board or a map topic (as `activity_recent._touches`).
+        select(Entry)
+        .where(
+            Entry.is_deleted.is_(False), Entry.is_private.is_(False), Entry.is_draft.is_(False),
+            Entry.is_board.is_(False), Entry.map_topic.is_(False), Entry.updated_at >= since,
+        )
+        .order_by(Entry.updated_at.desc())
+        .limit(50)
+    ).all()
+    if not changed:
+        return []
+    #: The one name for a note, through the activity answers' reader (the composer boundary only shrinks).
+    from tessellate.ai import activity
+
+    names = [activity._note_name(e.content) for e in changed[:5]]  # noqa: SLF001
+    more = f", and {len(changed) - 5} more" if len(changed) > 5 else ""
+    return [f"**Notes changed {label}:** {len(changed)}", "- " + "; ".join(names) + more]
+
+
 def _lines(session, slot: datetime, since: datetime, changed_label: str = "since the last briefing") -> list[str]:  # noqa: ANN001
     """The briefing's own lines: the day's meetings, what is due, what is overdue, what changed."""
     day_start = datetime.combine(slot.date(), time.min)
@@ -94,28 +116,12 @@ def _lines(session, slot: datetime, since: datetime, changed_label: str = "since
     texts = reminder_texts(session, [r for r, _ in due])
     today = [(r, at) for r, at in due if day_start <= at < day_start + timedelta(days=1)]
     overdue = [(r, at) for r, at in due if at < day_start]
-    changed = session.scalars(
-        #: Never a private note's name in a plain chat, nor a draft, a board or a map topic (as `activity_recent._touches`).
-        select(Entry)
-        .where(
-            Entry.is_deleted.is_(False), Entry.is_private.is_(False), Entry.is_draft.is_(False),
-            Entry.is_board.is_(False), Entry.map_topic.is_(False), Entry.updated_at >= since,
-        )
-        .order_by(Entry.updated_at.desc())
-        .limit(50)
-    ).all()
     out = meetings_today.briefing(session, meetings, every)
     if today:
         out += ["**Due today**"] + [f"- {texts[r.id]} ({at:%H:%M})" for r, at in today]
     if overdue:
         out += ["**Overdue**"] + [f"- {texts[r.id]} ({localised_days(f'{at.day} {at:%B}')})" for r, at in overdue[:10]]
-    if changed:
-        #: The one name for a note, through the activity answers' reader (the composer boundary only shrinks).
-        from tessellate.ai import activity
-
-        names = [activity._note_name(e.content) for e in changed[:5]]  # noqa: SLF001
-        more = f", and {len(changed) - 5} more" if len(changed) > 5 else ""
-        out += [f"**Notes changed {changed_label}:** {len(changed)}", "- " + "; ".join(names) + more]
+    out += _changed(session, since, changed_label)
     return out or ["Nothing is due and no notes changed."]
 
 

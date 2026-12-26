@@ -126,9 +126,13 @@ def noted(req, prepared: dict) -> frozenset[int]:  # noqa: ANN001
 
 def taught(kind: str, events) -> Iterator[dict]:  # noqa: ANN001
     """The model's events, then the app's one line saying a general answer is not from the notes."""
-    said = False
+    from tessellate.ai import agent
+
+    said = ""
     for event in events:
-        said = said or bool(event.get("type") == "answer" and str(event.get("delta") or "").strip())
+        said += str(event.get("delta") or "") if event.get("type") == "answer" else ""
         yield event
-    if kind == intent.GENERAL and said:
+    if kind == intent.GENERAL and said.strip():
+        #: No tool is given on this path, so a reply that says it saved something is wrong, and says so.
+        yield from agent.claim_notice(said, agent.unsupported_claims(said, set()), False)
         yield {"type": "answer", "delta": f"\n\n{general_ask.NOT_FROM_NOTES}"}

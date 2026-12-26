@@ -111,7 +111,7 @@ MID_LATE_TOPICS.extend(
             "id": "promises",
             "keywords": (
                 "promises", "promise", "what do i owe", "who owes me", "owed", "waiting on", "borrowed", "lent",
-                "commitments", "follow up with someone", "i said i would", "between me and", "predictions", "my guesses",
+                "commitments", "follow up with someone", "i said i would", "between me and",
             ),
             "body": (
                 "Notes, Promises lists what you owe people and what they owe you.\n"
@@ -126,13 +126,6 @@ MID_LATE_TOPICS.extend(
                 "- One unmentioned for two months moves to Gone quiet.\n"
                 "- Tick it here, its box in a note or its reminder: one tick does all three, and answers say it is done.\n"
                 "- Undo opens it again in every one. A repeating reminder rolls on and settles nothing.\n"
-                "## Guesses\n- A guess of yours about what will happen: I bet it rains Saturday, no way Tom sells by June, 70% the lease is renewed.\n"
-                "- After its day (three months on, if it has none) it is asked once: Right, Wrong, Partly or Drop it.\n"
-                "- Plans, hopes, questions, advice and what somebody else reckons are left alone.\n"
-                "- One it missed: select words of it in the note, then Mark as a guess in the menu.\n"
-                "- Those still ahead are behind one line; a row's menu has Not a guess.\n"
-                "- A line added to an old note counts from that edit, or from a date written by it.\n"
-                "- One you see and leave is not asked again; one not seen for two months is let go.\n- Your answers are under Settled, to read or change; from five, the counts show.\n"
                 "## Rows and questions\n- Press a name for everything between you and that person.\n"
                 "- A row can be with several people: one tick covers all, and one person done leaves the rest.\n"
                 "- The row's menu has Remind me, and Set aside for a row that is not a promise.\n"
@@ -140,6 +133,21 @@ MID_LATE_TOPICS.extend(
                 "- Ask or Chat answer what do I owe people, what am I waiting on or what have I borrowed.\n"
                 "- Also what's outstanding with Priya and did I ever send Lena the case studies.\n"
                 "- A reminder that names a person brings what is open between you in its Brief."
+            ),
+            "badge": {"label": "Notes", "tab": "notes"},
+        },
+        {
+            "id": "guesses",
+            "keywords": ("guess", "guesses", "my guesses", "prediction", "predictions", "mark as a guess", "not a guess", "how did my guess turn out"),
+            "body": (
+                "Notes, Promises also keeps the guesses you write down and asks once how each turned out.\n"
+                "## What counts\n- A guess of yours about what will happen: I bet it rains Saturday, no way Tom sells by June, 70% the lease is renewed.\n"
+                "- Plans, hopes, questions, advice and what somebody else reckons are left alone.\n"
+                "- One it missed: select words of it in the note, then Mark as a guess in the menu.\n"
+                "- A line added to an old note counts from that edit, or from a date written by it.\n"
+                "## How it turned out\n- After its day (three months on, if it has none) it is asked once: Right, Wrong, Partly or Drop it.\n"
+                "- Those still ahead are behind one line; a row's menu has Not a guess.\n"
+                "- One you see and leave is not asked again; one not seen for two months is let go.\n- Your answers are under Settled, to read or change; from five, the counts show."
             ),
             "badge": {"label": "Notes", "tab": "notes"},
         },
