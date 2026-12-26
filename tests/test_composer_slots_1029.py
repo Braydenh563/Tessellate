@@ -214,3 +214,9 @@ def test_a_weekly_thing_has_a_day(notebook, note, question, day, chat):
     said = notebook([(note, D(2026, 10, 24, 9))])(question, chat).lower()
     assert day in said, said
     assert "do not say a date" not in said, said
+
+
+@pytest.mark.parametrize("question", ["When does my car need its MOT?", "When does the cat need her jabs?", "when does Biscuit need her jabs"])
+def test_a_pronoun_after_its_own_subject_takes_nothing_from_the_question_before(question):
+    history = [{"role": "user", "content": "What's Sam's phone number?"}, {"role": "assistant", "content": "Sam's phone number is 07700 900123."}]
+    assert composer.follow_on(question, history) is None

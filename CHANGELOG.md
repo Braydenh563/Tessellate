@@ -7,6 +7,7 @@ below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
 
+- Chat: "when does my car need its MOT" asked after another question no longer takes that question's subject.
 - On the desktop the Guide shows by name in the status bar; it was inside the bar's ⋯, where nobody new would look.
 - Chat: with a note attached, "who with" and "when is she coming" answer from that note.
 - Chat: the open conversation is still there after going back and reloading.
