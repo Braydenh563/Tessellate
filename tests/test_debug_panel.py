@@ -51,7 +51,7 @@ def test_the_palette_rows_name_the_same_keys():
     for ident, keys in (("debug", "F5"), ("debug-breakpoint", "F9"), ("debug-over", "F10"),
                         ("debug-in", "F11 while debugging"), ("debug-out", "Shift+F11"), ("debug-stop", "Shift+F5")):
         row = table[table.index(f'id: "{ident}"') :]
-        assert f'keys: "{keys}"' in row[: row.index("}")], ident
+        assert f'keys: "{keys}"' in row[: row.index("run:")], ident
 
 
 def test_the_debug_tab_is_a_tab_strip_and_four_views():

@@ -308,7 +308,6 @@ def _apply_preference(config, session: Session, key: str, value) -> None:
     if key == "season_locale":
         from tessellate.ai import recognise_holidays
 
-        recognise_holidays.configure_holiday_locale(str(value or ""))
     if key in ("season_hemisphere", "season_locale"):
         from tessellate.ai import recognise
 

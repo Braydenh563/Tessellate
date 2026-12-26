@@ -45,7 +45,7 @@ from pydantic import BaseModel
 
 from tessellate.core import egress, fetch_deadline, update_verify
 from tessellate import __version__
-from tessellate.api.this_computer import is_another_device, this_computer_only
+from tessellate.api.this_computer import is_another_device, runs_on_this_computer, this_computer_only
 from tessellate.core.update_verify import release_key
 
 router = APIRouter(prefix="/update", tags=["system"])
@@ -822,7 +822,7 @@ def _release_to_apply(tag: str | None) -> dict:
     return release
 
 
-@router.post("/apply", dependencies=[Depends(this_computer_only)])
+@router.post("/apply", dependencies=[Depends(runs_on_this_computer)])
 @egress.labelled(lambda tag=None, *a, **k: f"Fetching version {tag or 'latest'} from GitHub")
 def apply_update(tag: str | None = None, older: bool = False) -> dict:
     """Download the official installer for `tag` (or the latest release

@@ -8,6 +8,7 @@ sentence with `recognise.recognise` and resolves its day with
 from __future__ import annotations
 
 import re
+from calendar import monthrange
 from datetime import date, datetime, time, timedelta
 
 from tessellate.ai.recognise import (
@@ -21,9 +22,10 @@ from tessellate.ai.recognise import (
     strip_lead,
 )
 from tessellate.ai.recognise_days import dotted_clocks, in_part, monthly_day_again, no_such_day, unread_clock, which_after_next, window_opens
+from tessellate.ai.repeat_exceptions import NO_MONTH, UNKNOWN, WHICH_COUNTRY, left_out, real_parts, with_parts
 from tessellate.ai.recognise_repeats import end_said, limit_said, rule_words, says_repeat, second_question, unkept_repeat, weekly_question
-from tessellate.ai.recognise_rules import _STORED_REPEATS, _add_months, _day_fits, _rule_parts, NoDayLeft, can_fall, leaving_out, next_occurrence, past_end, skipped
-from tessellate.ai.recognise_windows import HOLIDAY_NAMES, holiday_token
+from tessellate.ai.recognise_rules import _STORED_REPEATS, _add_months, _day_fits, _on_pattern, _rule_parts, next_occurrence, past_end
+from tessellate.ai.recognise_windows import _WEEKDAY_CODES, HOLIDAY_NAMES
 from tessellate.core.calendar_words import usual_clock, localised_days
 from tessellate.core.clock import on_users_zone
 from tessellate.core.lazyre import lazy_compile
@@ -44,27 +46,15 @@ _TIME_KINDS = frozenset({"date", "datetime", "time", "range", "recurrence", "ale
 #: A rule the store keeps as itself (TIMELINE_PLAN 11 row 8): every other
 #: week, weekdays, the last Friday of the month. The hour is the due time's.
 STORED_RULE = lazy_compile(
-    r"FREQ=(?:DAILY|WEEKLY|MONTHLY|YEARLY)(?:;INTERVAL=\d{1,2})?"
-    r"(?:;BYDAY=(?:-1|[1-4])?(?:MO|TU|WE|TH|FR|SA|SU)(?:,(?:MO|TU|WE|TH|FR|SA|SU)){0,6})?(?:;BYMONTHDAY=\d{1,2})?(?:;BYSETPOS=(?:-1|[1-3]))?"
-    r"(?:;X-SKIP=(?:M(?:1[0-2]|[1-9])|\d{4}|[A-Z]{2}(?:-[A-Z0-9]{1,3})?)(?:,(?:M(?:1[0-2]|[1-9])|\d{4}|[A-Z]{2}(?:-[A-Z0-9]{1,3})?)){0,11})?(?:;UNTIL=\d{8})?"
+    r"FREQ=(?:DAILY|WEEKLY|MONTHLY|YEARLY)(?:;INTERVAL=[1-9]\d?)?"
+    r"(?:;BYDAY=(?:-1|[1-4])?(?:MO|TU|WE|TH|FR|SA|SU)(?:,(?:MO|TU|WE|TH|FR|SA|SU)){0,6})?(?:;BYMONTHDAY=(?:[1-9]|[12]\d|3[01]))?"
+    r"(?:;BYMONTH=\d{1,2}(?:,\d{1,2}){0,10})?(?:;BYSETPOS=(?:-1|1))?(?:;HOLIDAYS=[A-Z]{2}(?:-[A-Z0-9]{1,6})?)?(?:;NOTON=(?:\d{4}){1,2}(?:,(?:\d{4}){1,2}){0,5})?(?:;UNTIL=\d{8})?"
 )
 
 
 def keeps(rule: str) -> bool:
-    """Whether the store takes a rule: its shape, its length, and days it can fall on."""
-    return bool(STORED_RULE.fullmatch(rule)) and can_fall(rule)
-
-
-#: "The last of the 28th to the Nth", which is how a calendar is told of the Nth in short months too.
-_LAST_UPTO = lazy_compile(r";BYMONTHDAY=28(?:,29(?:,30(?:,31)?)?)?;BYSETPOS=-1")
-
-
-def _as_stored(rule: str) -> str:
-    """A calendar's way of saying a stored rule, said the store's way: `reminder_calendar.calendar_repeat` undone."""
-    rule = re.sub(r"(UNTIL=\d{8})T\d{6}Z?", r"\1", rule)
-    if found := _LAST_UPTO.search(rule):
-        rule = _LAST_UPTO.sub(f";BYMONTHDAY={found[0].split(';')[1][-2:]}", rule)
-    return rule.replace(";BYMONTH=2;BYMONTHDAY=29", "") if rule.startswith("FREQ=YEARLY") else rule
+    """Whether the store takes a rule: its shape, and days a calendar has."""
+    return bool(STORED_RULE.fullmatch(rule)) and real_parts(rule) == rule
 
 
 def stored_repeat(rule: str) -> str | None:
@@ -72,7 +62,7 @@ def stored_repeat(rule: str) -> str | None:
     when the rule is one of them (the due day carries the weekday or the
     day of the month), else the rule itself, or None when the store cannot
     say it: nothing is saved as a repeat it is not."""
-    head = _as_stored(rule.split(";BYHOUR=")[0])
+    head = rule.split(";BYHOUR=")[0]
     if head in _STORED_REPEATS:
         return _STORED_REPEATS[head]
     found = re.fullmatch(r"FREQ=(WEEKLY|MONTHLY);BY(?:DAY=[A-Z]{2}|MONTHDAY=(\d{1,2}))", head)
@@ -89,73 +79,109 @@ def kept_repeat(said: str) -> str:
     return word.lower() if word.lower() in _STORED_REPEATS.values() else word if keeps(word) else "none"
 
 
-def _month_of(said: str, first: date, *, out: bool) -> date:
-    """The last day of a repeat that stops as a month starts ("until march"), or runs that month out (`out`)."""
-    month, year = said.split(":")
-    month = int(month)
-    at = date(int(year or first.year), month, 1)
-    after = date(at.year + month // 12, month % 12 + 1, 1)
-    if not year and (after if out else at) <= first:
-        at, after = at.replace(year=at.year + 1), after.replace(year=after.year + 1)
-    return (after if out else at) - timedelta(days=1)
+def _month_end(month: int, part: str, year: int, first: date) -> date:
+    """The last day of a repeat first due on `first` that stops at this part of a month; with no year, the next one."""
+    def of(y: int) -> date:
+        if part == "start":
+            return date(y, month, 1) - timedelta(days=1)
+        return date(y, month, 15 if part == "middle" else monthrange(y, month)[1])
+
+    if year:
+        return of(year)
+    return next(d for d in (of(first.year), of(first.year + 1), of(first.year + 2)) if d >= first)
 
 
-def _last_day(kind: str, said, rule: str, first: datetime, now: datetime) -> date | None:  # noqa: ANN001
-    """The last day of a repeat first due at `first` that `end_said`'s reading ends, or None when it cannot be kept."""
+def _last_day(limit: str, rule: str, first: datetime, now: datetime) -> date | None:
+    """The last day of a repeat first due at `first` that these words end, or None when they cannot be kept."""
+    if (end := end_said(limit)) is None:
+        return None
+    kind, said = end
     if kind == "days":
         return first.date() + timedelta(days=said - 1)
     if kind == "months":
         return _add_months(first, said, {}, first.day).date() - timedelta(days=1)
-    if kind == "times":
-        at = first
+    if kind == "times":  # only the days that happen are counted
+        at = on_its_repeat(rule, first)
         for _ in range(said - 1):
             at = next_occurrence(rule, at, first.day)
         return at.date()
-    if kind == "year_start":
-        last = date(first.year + 1 if said == "next year" else int(said), 1, 1) - timedelta(days=1)
-    elif kind.startswith("month_"):
-        last = _month_of(said, first.date(), out=kind == "month_end")
-    else:
-        day = next((s.value for s in recognise(said, now=now, tense="future") if s.kind == "date" and s.rank == 0), None)
-        if day is None:
-            return None
-        last = day - timedelta(days=1) if kind == "before" else day
+    if kind == "month":
+        last = _month_end(*said, first.date())
+        return last if last >= first.date() else None
+    day = next((s.value for s in recognise(said, now=now, tense="future") if s.kind == "date" and s.rank == 0), None)
+    if day is None:
+        return None
+    last = day - timedelta(days=1) if kind == "before" else day
     return last if last >= first.date() else None
 
 
-def _off_the_left_out(parsed: dict, rule: str, after: datetime) -> dict | None:
-    """The reading under a rule that leaves days out, its first time moved off one of them; None when the store cannot
-    keep the rule or it leaves no day. `after` is now, or the start said."""
-    if not keeps(rule):
-        return None
-    due = parsed["due_at"]
-    if "BYSETPOS=" in rule:  # a working day is found from the start: a holiday can put it either side of the plain one
-        due = first_of(f"{rule};BYHOUR={due.hour};BYMINUTE={due.minute}", after)
-    elif skipped(due.date(), _rule_parts(rule)):
-        try:
-            due = next_occurrence(rule, due, due.day)
-        except NoDayLeft:
+def _limit_in(text: str, now: datetime, **how) -> str:  # noqa: ANN003
+    """The words of `text` that end its repeat or leave days out, or ""."""
+    text = window_start(text)
+    spans = recognise(text, now=now, tense="future", bare_hours=True, **how)
+    repeat = _its_repeat([s for s in spans if s.rank == 0])
+    return limit_said(text, (repeat.start, repeat.end), repeat.value) if repeat is not None else ""
+
+
+def _anchored(rule: str, due: datetime) -> dict[str, str]:
+    """The weekday or month day a plain weekly or monthly rule means, written into it: a first turn left out for a
+    holiday must not move every later one."""
+    parts = _rule_parts(rule)
+    if "BYDAY" in parts or "BYMONTHDAY" in parts:
+        return {}
+    if parts["FREQ"] == "WEEKLY":
+        return {"BYDAY": _WEEKDAY_CODES[due.weekday()]}
+    return {"BYMONTHDAY": str(due.day)} if parts["FREQ"] == "MONTHLY" else {}
+
+
+def _taken_off(text: str, limit: str, now: datetime, **how) -> tuple[str, dict[str, str], str] | None:  # noqa: ANN003
+    """`text` without the words that limit its repeat, the rule parts that leave days out, and the words that end
+    it. None for two ends."""
+    extra: dict[str, str] = {}
+    end = ""
+    while limit:
+        if (parts := left_out(limit, how.get("locale"))) is not None:
+            extra |= parts
+        elif end:
             return None
-    return {**parsed, "recurring": rule, "due_at": due} if due else None
+        else:
+            end = limit
+        text = " ".join(text.replace(limit, " ", 1).split())
+        limit = _limit_in(text, now, **how)
+    return text, extra, end
+
+
+def _not_kept(extra: dict[str, str]) -> str:
+    """What to ask when the days left out cannot be stored: whose holidays, or which months are left."""
+    if extra.get("HOLIDAYS") == UNKNOWN:
+        return WHICH_COUNTRY
+    return NO_MONTH if extra.get("BYMONTH") == "" else ""
 
 
 def _with_its_end(text: str, limit: str, now: datetime, **how) -> dict | None:  # noqa: ANN003
-    """The reading of a sentence whose repeat ends or leaves days out ("every friday for 4 weeks", "except bank
-    holidays"): read without those words, then kept as the rule's UNTIL or X-SKIP. None when they cannot be, and it is asked."""
-    if (end := end_said(limit, holiday_token(how.get("locale")))) is None:
+    """The reading of a sentence whose repeat ends or leaves days out: read without those words, then kept as the
+    rule's parts, the days left out before an end is counted. None when the end cannot be kept, and it is asked."""
+    said = _taken_off(text, limit, now, locale=how.get("locale"), known=how.get("known"))
+    if said is None:
         return None
-    text = " ".join(text.replace(limit, " ", 1).split())
+    text, extra, end = said
     parsed = parse_reminder_text(text, now, **how)
     if not parsed or parsed.get("ask") or parsed.get("confirm") or not (rule := parsed.get("recurring")):
         return None
-    kind, said = end
-    if kind == "skip":
-        return _off_the_left_out(parsed, leaving_out(rule, said), _from_start(_spans_of(text, now, **how), now))
-    if "UNTIL=" in rule or (last := _last_day(kind, said, rule, parsed["due_at"], now)) is None:
-        return None
-    full = next((k for k, v in _STORED_REPEATS.items() if v == rule), rule)
-    ended = f"{full};UNTIL={last:%Y%m%d}"
-    return {**parsed, "recurring": ended} if keeps(ended) else None
+    if ask := _not_kept(extra):
+        return {**parsed, "due_at": None, "recurring": "none", "ask": ask}
+    kept = next((k for k, v in _STORED_REPEATS.items() if v == rule), rule)
+    due = first = parsed["due_at"]
+    if extra:
+        kept = with_parts(kept, _anchored(kept, due) | extra)
+        first = on_its_repeat(kept, due)
+        if first.year > due.year + 8:  # no turn falls in a kept month ("3 march except in march"); 29 february waits 8
+            return {**parsed, "due_at": None, "recurring": "none", "ask": NO_MONTH}
+    if end:
+        if "UNTIL=" in kept or (last := _last_day(end, kept, due, now)) is None:
+            return None
+        kept = f"{kept};UNTIL={last:%Y%m%d}"
+    return {**parsed, "recurring": kept, "due_at": first}
 
 
 def first_of(rule: str, now: datetime) -> datetime | None:
@@ -177,12 +203,14 @@ def on_its_repeat(rule: str, due: datetime) -> datetime:
     parts = _rule_parts(rule)
     if _day_fits(due.date(), parts):
         return due
-    at = f"FREQ={parts['FREQ']}" + "".join(f";{k}={parts[k]}" for k in ("BYDAY", "BYMONTHDAY", "BYSETPOS", "X-SKIP") if k in parts)
+    if "BYSETPOS" not in parts and _on_pattern(due.date(), parts):  # its day, but one left out: the rule's next turn
+        return next_occurrence(rule, due)
+    at = f"FREQ={parts['FREQ']}" + "".join(f";{k}={parts[k]}" for k in ("BYDAY", "BYMONTHDAY", "BYMONTH", "BYSETPOS", "HOLIDAYS", "NOTON") if k in parts)
     return first_of(f"{at};BYHOUR={due.hour};BYMINUTE={due.minute}", due) or due
 
 
 def repeat_in(said: str, now: datetime) -> str | None:
-    """How often a few words alone say ("every weekday", "every friday except christmas"), as the store keeps it; None
+    """How often a few words alone say ("every weekday", "every friday until march"), as the store keeps it; None
     when it cannot be kept."""
     parsed = parse_reminder_text(f"{said} at 9am", now)
     if parsed is None or parsed.get("ask") or parsed.get("recurring") in (None, "none"):
@@ -228,19 +256,9 @@ def _repeat_instant(spans: list, repeat: Span, now: datetime) -> datetime | None
     clock = next((s.value for s in spans if s.kind in ("time", "datetime") and _says_clock(s)), None)
     if clock is not None and "BYHOUR" not in rule:
         rule += f";BYHOUR={clock.hour};BYMINUTE={clock.minute}"
-    return first_of(rule, _from_start(spans, now))
-
-
-def _from_start(spans: list, now: datetime) -> datetime:
-    """The moment a repeat is looked for from: now, or the eve of the day it is said to start."""
-    start = _start_of([s for s in spans if s.kind != "recurrence"])
-    return max(now, datetime.combine(start, time(0), now.tzinfo) - timedelta(minutes=1)) if start else now
-
-
-def _spans_of(text: str, now: datetime, *, locale: str | None = None, known: dict | None = None, tense: str = "future") -> list:
-    """The first readings of a reminder's own words, a bare number after a day its hour."""
-    spans = [s for s in recognise(text, now=now, locale=locale, tense=tense, known=known, bare_hours=True) if s.rank == 0]
-    return spans if tense == "past" else spans_to_come(spans, now)
+    start = _start_of([s for s in spans if s is not repeat])
+    after = datetime.combine(start, time(0), now.tzinfo) - timedelta(minutes=1) if start else now
+    return first_of(rule, max(after, now))
 
 
 def _passed_today(at: datetime | None, now: datetime, spans: list) -> datetime | None:
@@ -457,6 +475,14 @@ def _ended(said: str, text: str, repeat: Span | None, now: datetime, **how) -> d
     return _with_its_end(said, limit, now, **how) if limit else None
 
 
+def _answered_early(said: str, text: str, spans: list, repeat, now: datetime, tense: str, **how) -> dict | None:
+    """The answer settled before a time is read: whose holidays is asked, or a repeat's end."""
+    if repeat is not None and f"HOLIDAYS={UNKNOWN}" in repeat.value:
+        rest, priority = _reminder_words(text, spans)
+        return {"text": (rest[0].upper() + rest[1:])[:500], "due_at": None, "priority": priority, "source": "rule", "ask": WHICH_COUNTRY}
+    return _ended(said, text, repeat, now, **how) if tense == "future" else None
+
+
 def _parsed_text(
     text: str, now: datetime, *, locale: str | None = None, known: dict | None = None, tense: str = "future"
 ) -> dict | None:
@@ -469,8 +495,8 @@ def _parsed_text(
     read = spans
     due_text, spans = _due_words(text, spans) if tense == "future" else (text, spans)
     repeat = _its_repeat(spans)
-    if tense == "future" and (ended := _ended(said, text, repeat, now, locale=locale, known=known)):
-        return ended
+    if early := _answered_early(said, text, spans, repeat, now, tense, locale=locale, known=known):
+        return early
     at = _reminder_instant(due_text, now, locale, tense, spans, repeat)
     ask = (_not_understood(said, text, read, repeat, now) or _what_to_ask(text, spans, repeat, at, now)) if tense == "future" else ""
     if at is None and not ask:
@@ -485,7 +511,7 @@ def _parsed_text(
     if ask:
         return {**parsed, "ask": ask}
     _repeat_and_alert(parsed, repeat, spans)
-    return _no_holidays(parsed, _from_start(spans, now), locale)
+    return parsed
 
 
 def parse_reminder_text(
@@ -503,12 +529,10 @@ def parse_reminder_text(
         return _parsed_text(text, now, locale=locale, known=known, tense=tense)
 
 
-def _no_holidays(parsed: dict, after: datetime, locale: str | None) -> dict:
-    """A working day is no bank holiday, where the country is known."""
-    rule = parsed.get("recurring", "")
-    if "BYSETPOS=" in rule and "X-SKIP=" not in rule and (token := holiday_token(locale)):
-        return _off_the_left_out(parsed, leaving_out(rule, token), after) or parsed
-    return parsed
+def _spans_of(text: str, now: datetime, *, locale: str | None = None, known: dict | None = None, tense: str = "future") -> list:
+    """The first readings of a reminder's own words, a bare number after a day its hour."""
+    spans = [s for s in recognise(text, now=now, locale=locale, tense=tense, known=known, bare_hours=True) if s.rank == 0]
+    return spans if tense == "past" else spans_to_come(spans, now)
 
 
 # --- a time that could be two things is asked, never saved as a guess (audits b2 and c1, 2026-12-22) ---
@@ -640,7 +664,9 @@ def _not_understood(said: str, text: str, spans: list, repeat: Span | None, now:
     oddly, a day that could be one of two, a repeat with an end. Without it the reminder is saved for some other time."""
     timed = [s for s in spans if s.kind in _TIME_KINDS and s.kind != "alert"]
     if repeat is not None and (limit := limit_said(text, (repeat.start, repeat.end), repeat.value)):
-        return f"\u201c{limit}\u201d would be lost. A repeat can end on a day or after a count, and leave out bank holidays, months or dates. Say it that way, or give one day."
+        if "term" in limit.lower() or "school" in limit.lower():
+            return "School term and holiday dates are not known here. Give the last day instead, as in \u201cuntil 18 December\u201d."
+        return f"\u201c{limit}\u201d would be lost. A repeat can end on a day, month, season or year, or after a count, and leave out months, dates or public holidays."
     if two := which_after_next(text.lower(), now.date()):
         return two
     left = _blanked(text.lower(), spans)

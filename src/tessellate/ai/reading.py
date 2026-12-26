@@ -188,12 +188,35 @@ def _reminder_slots(text: str, spans: list, now: datetime, locale: str | None, k
     slots = {"text": parsed["text"], "due_at": parsed["due_at"], "priority": parsed["priority"]}
     slots.update({k: parsed[k] for k in ("ask", "confirm") if k in parsed})
     if parsed.get("recurring"):
-        slots["recurring"] = parsed["recurring"]  # the span alone says no end and no days left out
+        slots["recurring"] = parsed["recurring"]  # an end or a day left out: the span alone says neither
+        _say_the_whole_repeat(text, spans, parsed["recurring"])
     if tense == "future" and "ask" in parsed and (both := recognise_reminders.both_reminders(text, now, locale)):
         #: Two questions, one answer: a field that can save both says so, any other asks for them one at a time.
         slots["both"] = f"{recognise_reminders.two_said(both)} Add again to save both."
         slots["ask"] = f"{recognise_reminders.two_said(both)} Add them one at a time."
     return slots, used
+
+
+def _say_the_whole_repeat(raw: str, spans: list, rule: str) -> None:
+    """A repeat's chip says the days it leaves out and where it ends, not only the words that started it, and those
+    words are no day of their own beside it ("every Friday except on 25 December")."""
+    if any(part in rule for part in ("BYMONTH=", "BYSETPOS=", "HOLIDAYS=", "NOTON=", "UNTIL=")):
+        for repeat in [s for s in spans if s.kind == "recurrence"]:
+            bare = ";".join(p for p in rule.split(";") if not p.startswith(("BYMONTH=", "HOLIDAYS=", "NOTON=", "UNTIL=")))
+            whole = rule_words(rule)
+            said = whole if "BYSETPOS=" in rule else repeat.read_as + whole.removeprefix(rule_words(bare))
+            spans[spans.index(repeat)] = replace(repeat, read_as=said)
+            if repeat.rank == 0:
+                _drop_said(raw, spans, repeat)
+
+
+def _drop_said(raw: str, spans: list, repeat) -> None:  # noqa: ANN001
+    """The spans without what was read inside the words that limit `repeat`."""
+    left = raw
+    while words := limit_said(left, (repeat.start, repeat.end), repeat.value):  # an end and a day left out are two
+        at = left.index(words)
+        left = left[:at] + " " * len(words) + left[at + len(words):]
+        spans[:] = [s for s in spans if s.kind == "recurrence" or not at <= s.start < at + len(words)]
 
 
 def _repeat_slots(slots: dict, spans: list) -> None:
@@ -296,22 +319,6 @@ def read(text: str, *, now: datetime, context: dict | None = None) -> Reading:
     return _read_question(raw, spans, now, locale, context)
 
 
-def _limit_told(raw: str, spans: list, rule: str) -> list:
-    """The spans with a repeat's end and left-out days said by the repeat itself ("every Friday, not on 25 December"),
-    not as a day of their own beside it."""
-    repeat = next((s for s in spans if s.kind == "recurrence" and s.rank == 0), None)
-    plain = re.sub(r";(?:X-SKIP|UNTIL)=[^;]*", "", rule)
-    if repeat is None or plain == rule:
-        return spans
-    told = replace(repeat, read_as=repeat.read_as + rule_words(rule).removeprefix(rule_words(plain)))
-    left, rest = raw, [s for s in spans if s is not repeat]
-    while said := limit_said(left, (repeat.start, repeat.end), repeat.value):  # an end and a day left out are two
-        at = left.index(said)
-        left = left[:at] + " " * len(said) + left[at + len(said):]
-        rest = [s for s in rest if not at <= s.start < at + len(said)]
-    return sorted([told, *rest], key=lambda s: (s.start, s.rank))
-
-
 def _half(raw: str, spans: list, due: datetime | None) -> dict | None:
     """The press that turns a guessed morning into the evening, or back (`bare_hours.other_half`)."""
     clocks = [(s.start, s.end) for s in spans if s.rank == 0 and s.kind in _CLOCKED | {"number"}]
@@ -336,7 +343,6 @@ def _read_dated(raw: str, surface: str, spans: list, now: datetime, locale: str,
         return _read_event(raw, now, locale, known)
     slots, used = _reminder_slots(raw, spans, now, locale, known, tense)
     _repeat_slots(slots, spans)
-    spans = _limit_told(raw, spans, str(slots.get("recurring") or ""))
     ask, confirm = slots.pop("ask", ""), slots.pop("confirm", "")
     if slots["due_at"] is None:
         return Reading(surface, slots, spans, SCORES["missing_slot"], "reminder", question=ask or DATED_SURFACES[surface])

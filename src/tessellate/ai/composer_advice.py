@@ -17,7 +17,7 @@ from datetime import date, datetime, timedelta, timezone
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from tessellate.core import clock
+from tessellate.core import clock, task_line
 from tessellate.ai import activity, realise
 from tessellate.core.calendar_words import MONTHS_LOWER, MONTH_ALT_LOWER
 
@@ -34,7 +34,6 @@ _STUDY = re.compile(
 #: A note's own sentence saying what comes first (L-chat-7912): it answers "what should I revise first".
 #: "Revise thermodynamics first, then optics", never "study the first chapter" nor a job of work ("review the budget first").
 _FIRST_SAID = re.compile(r"[^.!?\n]*\b(?:revise|study)\b[^.!?\n]*(?<!\bthe )(?<!\ba )(?<!\bmy )\bfirst\b(?![ -](?!then\b|and\b|before\b|because\b|since\b|as\b|for\b|so\b)\w)[^.!?\n]*", re.I)
-_TICKED = re.compile(r"\s*(?:[-*+]|\d+[.)])\s+\[[xX]\]")
 _EXAM = re.compile(r"\b(?:exams?|tests?|quiz(?:zes)?|midterms?|finals?)\b", re.I)
 _SUM = re.compile(r"^(?:please |can you |could you )?(?P<op>add up|sum(?! up\b)|sum up(?= (?:all )?(?:the )?(?:figures|numbers|amounts|costs)\b)|total(?: up)?|tally(?: up)?|what(?:'s| is) the (?:total|sum|average|mean) (?:of|in|for)) (?:all )?(?:the )?(?:figures |numbers |amounts |costs )?(?:in |on |of )?(?P<name>.+)$", re.I)
 #: "since August", "since 1 August", "in three months": the asker's own line, in place of two months.
@@ -201,9 +200,9 @@ def said_first(session: Session) -> str | None:
     """What the newest notes say to revise first, in their words; None when none says."""
     out = []
     for entry in sorted(_notes(session), key=_touched, reverse=True):
-        still = "\n".join(line for line in (entry.content or "").splitlines() if not _TICKED.match(line))
+        still = "\n".join(line for line in (entry.content or "").splitlines() if not task_line.DONE_TASK.match(line))
         if found := _FIRST_SAID.search(still):
-            words = re.sub(r"^[-*+#>\s]*(?:\[ \]\s*)?", "", found.group(0)).strip()
+            words = task_line.LEAD.sub("", re.sub(r"^[-*+#>\s]*", "", found.group(0))).strip()
             out.append(f"{activity._link('note', entry.id, activity._title_of(entry.content))}: {words}.")
     return " ".join(out[:3]) or None
 

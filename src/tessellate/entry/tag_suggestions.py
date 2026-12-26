@@ -17,7 +17,7 @@ from tessellate.core.jsontext import json_list
 from tessellate.entry import manager, manager_text
 from tessellate.repo import tags as tags_repo
 
-logger = logging.getLogger("tessellate.api.entries")
+logger = logging.getLogger(__name__)
 
 
 def json_tags(raw: str | None) -> list[str]:

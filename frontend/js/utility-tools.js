@@ -452,7 +452,7 @@
     }
 
     function restOf(rule) {
-      return (rule?.match(/;(?:X-SKIP|UNTIL)=[^;]*/g) || []).join("") || undefined;
+      return (rule?.match(/;(?:BYMONTH|HOLIDAYS|NOTON|UNTIL)=[^;]*/g) || []).join("") || undefined;
     }
 
     function daysOf(full, at) {
