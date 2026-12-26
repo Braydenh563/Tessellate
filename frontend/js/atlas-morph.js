@@ -303,6 +303,13 @@
       m.timer = document.hidden ? 0 : setTimeout(step, 1000);
       return true;
     };
+    //: Whether the shapes hold this turn: at rest, or dozing (L-general-3500), where the irises go on.
+    const still = () => {
+      const resting = atlasTailCalm.rest.sync(rig.box, low.state);
+      const dozing = !resting && !!rig.box.atlasDozing;
+      if (buddy && (resting || dozing)) atlasBlink.saccade.pace(dozing && !rig.box.closest(".nm-viewer-figure"));
+      return resting || dozing;
+    };
     const step = () => {
       clearTimeout(m.timer);
       const box = rig.box;
@@ -325,16 +332,7 @@
       if (parked(live)) return;
       const now = performance.now();
       //: At rest the paths keep the shape they have; the first input starts them again (`atlasTailCalm.rest`).
-      if (atlasTailCalm.rest.sync(box, low.state)) {
-        if (buddy) atlasBlink.saccade.pace(false);
-        m.at = 0;
-        m.g = m.gain;
-        m.timer = setTimeout(step, 1000);
-        return;
-      }
-      //: Dozing (L-general-3500): the shapes hold where they are, the irises go on; the calm tail keeps its own timer.
-      if (box.closest("#nm-buddy, #desk-pet")?.hasAttribute?.("data-atlas-idle")) {
-        if (buddy) atlasBlink.saccade.pace(!box.closest(".nm-viewer-figure"));
+      if (still()) {
         m.at = 0;
         m.g = m.gain;
         m.timer = setTimeout(step, 1000);

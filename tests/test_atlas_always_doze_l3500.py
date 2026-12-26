@@ -1,4 +1,6 @@
-"""L-general-3500: "Always alive" falls to the lighter set after 30 s without input, and comes back on any input.
+"""Source text: the morph's step and the CSS need a browser; the rest block itself runs in node.
+
+L-general-3500: "Always alive" falls to the lighter set after 30 s without input, and comes back on any input.
 
 The rest block of atlas-life.js runs in a node vm with a fake clock; no browser.
 """
@@ -22,21 +24,19 @@ NODE = shutil.which("node")
 
 
 def _run(body: str, mode: str = "always", battery: bool = False):
-    block = re.search(r"^  atlasTailCalm\.rest = \{.*?(?=^  //: \*\*The emblem holds)", LIFE, re.S | re.M)
-    listen = re.search(r"^  for \(const type of typeof document\.addEventListener.*?^  \}", LIFE, re.S | re.M)
-    assert block and listen
+    block = re.search(r"^  atlasTailCalm\.rest = \{.*?(?=^  //: \*\*Held while the page scrolls)", LIFE, re.S | re.M)
+    assert block
     script = f"""
 let t = 0;
 const on = {{}};
 globalThis.performance = {{ now: () => t }};
 globalThis.setTimeout = (fn) => 1;
 globalThis.clearTimeout = () => {{}};
-globalThis.document = {{ addEventListener: (k, fn) => (on[k] = fn), querySelector: () => null, body: {{ classList: {{ contains: () => false }} }} }};
+globalThis.document = {{ addEventListener: (k, fn) => (on[k] ||= []).push(fn), querySelector: () => null, body: {{ classList: {{ contains: () => false }} }} }};
 globalThis.prefs = {{ get: () => {json.dumps(mode)} }};
 globalThis.navigator = {{}};
 const atlasTailCalm = {{ states: new Set(["idle"]), pass: () => {{}}, scroll: {{ on: false }} }};
 {block.group(0)}
-{listen.group(0)}
 const rest = atlasTailCalm.rest;
 rest.battery = {json.dumps(battery)};
 const attrs = new Set();
@@ -47,7 +47,7 @@ const box = {{ closest: () => host, atlasLoops: [loop] }};
 const out = [];
 const see = () => out.push([attrs.has("data-atlas-idle"), loop.playState]);
 const at = (ms) => {{ t = ms; atlasTailCalm.rest.sync(box, "idle"); see(); }};
-const input = (type, extra = {{}}) => {{ on[type]({{ type, target: null, ...extra }}); see(); }};
+const input = (type, extra = {{}}) => {{ for (const fn of on[type]) fn({{ type, target: null, ...extra }}); see(); }};
 {body}
 console.log(JSON.stringify(out));
 """
@@ -85,7 +85,7 @@ def test_a_walk_is_not_dozed():
 
 
 def test_the_morph_holds_its_shapes_while_dozing():
-    assert re.search(r'hasAttribute\?\.\("data-atlas-idle"\)', MORPH)
+    assert re.search(r"box\.atlasDozing", MORPH)
 
 
 def test_css_pauses_the_lite_loops_for_a_dozing_figure_only():
