@@ -170,7 +170,8 @@ apps carry the search model (BGE Small, 67 MB), the speech detection model
 (Silero VAD, 2 MB) and ONNX Runtime, which runs both. Search by meaning works
 from the first launch with no network, and nothing is downloaded. Settings,
 Packages shows them as Comes with the app and can turn each off. This adds about
-100 MB to the download and 200 MB on disk.
+100 MB to the download and 200 MB on disk. The Windows installer is 175 MB and takes 426 MB once installed
+(measured 2026-12-26).
 
 **From source, it asks before it downloads.** The launcher installs `fastembed`
 with the other requirements, and the model (about 70 MB from huggingface.co)
