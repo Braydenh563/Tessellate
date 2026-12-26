@@ -12,7 +12,7 @@ from tests._app_js import index_html_text
 from tests._css_paths import CSS_DIR
 
 HTML = index_html_text()
-FLAT = ':root:is([data-palette="utilitarian"], [data-palette="paper"], [data-palette="mono"])'
+FLAT = ":root[data-flat]"
 
 
 def _sheet(name: str) -> str:

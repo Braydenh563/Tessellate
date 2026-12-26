@@ -251,7 +251,7 @@ MORE_TOPICS: list[dict] = [
             "- Press Random theme for a whole theme at random, or save and switch your own.\n"
             "- Export look and Import look move one between devices as a JSON file. Import says what it skipped, with Undo.\n"
             "## Colour\n- It has Palette, Mode (light, dark or system), Accent colour or a custom one, and Accent per tab.\n"
-            "- It also has Page background and Build a scheme from one colour.\n"
+            "- Also Page background and Build a scheme from one colour (or a picture): your own palette, Yours.\n"
             "- Mix palette, accent and density picks those three at random, with Undo.\n"
             "- A colour that button words cannot be read on is offered at the nearest shade that can.\n"
             "- {keys:toggleTheme} switches light and dark from anywhere.\n"

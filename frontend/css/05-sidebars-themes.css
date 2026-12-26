@@ -3316,13 +3316,13 @@ body.resizing-sidebar {
   --border: rgba(255, 255, 255, 0.11);
   --chip-bg: rgba(255, 255, 255, 0.07);
 }
-/* --- Midnight: deep navy and gold (Brief 95, INBOX 858: "truly good themes").
-   A night look that is not grey: navy ground, a gold accent that reads as
-   lamplight. The light half is porcelain with navy ink, the gold deepened to
-   hold 4.7:1 under white words. --------------------------------------------- */
+/* --- Midnight: deep navy under a pale moon (Brief 95, INBOX 858: "truly good themes").
+   A night look that is not grey: navy ground and a moonlight accent. The light
+   half is porcelain with navy ink, the accent deepened to an indigo that holds
+   under white words. ------------------------------------------------------- */
 :root[data-palette="midnight"] {
-  --page: linear-gradient(135deg, #eef1f8 0%, #f4f2ec 45%, #eceff6 100%);
-  --blob-a: rgba(176, 128, 20, 0.13);
+  --page: linear-gradient(135deg, #eef1f8 0%, #f2f3f8 45%, #eceff6 100%);
+  --blob-a: rgba(120, 138, 205, 0.14);
   --blob-b: rgba(60, 86, 180, 0.12);
   --card: color-mix(in srgb, rgba(255, 255, 255, 0.62) calc(var(--glass-opacity) * 100%), transparent);
   --inner: color-mix(in srgb, rgba(250, 251, 255, 0.5) calc(var(--glass-opacity) * 100%), transparent);
@@ -3332,14 +3332,14 @@ body.resizing-sidebar {
   --glass-shadow: 0 8px 32px rgba(20, 28, 60, calc(0.13 * var(--shadow-low) + 0.37 * var(--shadow-t)));
   --ink: #141c33;
   --muted: #4f5a72;
-  --accent: #9a6a00;
-  --accent-soft: rgba(154, 106, 0, 0.13);
+  --accent: #3f4f8c;
+  --accent-soft: rgba(63, 79, 140, 0.13);
   --border: rgba(20, 28, 51, 0.12);
   --chip-bg: rgba(20, 28, 51, 0.07);
 }
 :root[data-palette="midnight"][data-mode="dark"] {
   --page: linear-gradient(135deg, #0a0f1f 0%, #0f1630 45%, #0b1226 100%);
-  --blob-a: rgba(242, 193, 78, 0.10);
+  --blob-a: rgba(185, 200, 245, 0.09);
   --blob-b: rgba(90, 120, 230, 0.16);
   --card: color-mix(in srgb, rgba(22, 30, 56, 0.62) calc(var(--glass-opacity) * 100%), transparent);
   --inner: color-mix(in srgb, rgba(200, 215, 255, 0.07) calc(var(--glass-opacity) * 100%), transparent);
@@ -3349,8 +3349,8 @@ body.resizing-sidebar {
   --glass-shadow: 0 8px 32px rgba(0, 0, 0, calc(0.5 * var(--shadow-low) + 0.4 * var(--shadow-t)));
   --ink: #e8ecf7;
   --muted: #a6b0c8;
-  --accent: #f2c14e;
-  --accent-soft: rgba(242, 193, 78, 0.16);
+  --accent: #b9c8f5;
+  --accent-soft: rgba(185, 200, 245, 0.16);
   --border: rgba(200, 215, 255, 0.13);
   --chip-bg: rgba(200, 215, 255, 0.08);
 }
@@ -3598,7 +3598,7 @@ body.resizing-sidebar {
 /* The three flat looks draw no wash on the dashboard hero: its accent glow
    is the Classic look's light on glass, and on a solid panel it read as the
    lavender stain the new default exists to remove. */
-:root:is([data-palette="utilitarian"], [data-palette="paper"], [data-palette="mono"]) .dash-head {
+:root[data-flat] .dash-head {
   background: var(--card);
 }
 :root[data-palette="paper"] .card,
@@ -4113,7 +4113,7 @@ textarea.autogrow {
 /* 5. The name nudge was two boxed buttons in the greeting ("Add your name"
       and its ×), a form control sitting in a sentence. In the flat looks it
       is an inline text action with a hover ground, like the meta line's. */
-:root:is([data-palette="utilitarian"], [data-palette="paper"], [data-palette="mono"]) #dash-name-nudge button {
+:root[data-flat] #dash-name-nudge button {
   background: transparent;
   border-color: transparent;
   box-shadow: none;
@@ -4779,7 +4779,7 @@ html[data-chrome="native"] #top-bar #brand-logo {
        a hairline edge, so a chip has a shape again without a fill that
        shouts. Only chips that are still chips; a fact that became text in
        the first pass stays text. */
-:root:is([data-palette="utilitarian"], [data-palette="paper"], [data-palette="mono"]) .skill-card-facts > .skill-fact {
+:root[data-flat] .skill-card-facts > .skill-fact {
   box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ink) 10%, transparent);
 }
 /* A narrow panel: Fix N gives up its words too (the `.toolbar-word` way,

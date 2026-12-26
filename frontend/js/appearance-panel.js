@@ -244,6 +244,8 @@
     if (tab !== APPEARANCE_PANEL.strip.querySelector("button")) tab.click();
     appearanceSchedulePaint([0, 400, 1200]);
     tab.focus({ preventScroll: true });
+    //: Twenty-seven themes: the one in use is often below the fold.
+    setTimeout(() => APPEARANCE_PANEL.body.querySelector('#theme-presets [aria-pressed="true"]')?.scrollIntoView({ block: "nearest" }), 450);
   }
 
   function closeAppearancePanel() {

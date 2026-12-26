@@ -343,7 +343,7 @@ def test_the_chosen_chat_mode_keeps_a_visible_focus_ring_in_the_ink_palettes():
     # tint, so the white ring drew at 1.3:1 on it (focusring.js, 219 vs 255).
     css = _strip(css_text())
     rule = re.search(
-        r':root:is\(\[data-palette="utilitarian"\], \[data-palette="paper"\], \[data-palette="mono"\]\) '
+        r':root\[data-flat\] '
         r"\.chat-dock-controls \.seg > button:is\(\.active, \[aria-pressed=\"true\"\]\):focus-visible\s*\{([^}]*)\}",
         css,
     )

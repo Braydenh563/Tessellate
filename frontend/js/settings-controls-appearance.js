@@ -520,7 +520,8 @@
 
   wire("theme-clear-overrides").addEventListener("click", clearManualOverrides);
 
-  wire("harmony-apply").addEventListener("click", applyHarmony);
+  //: Your own palette's row: its maker is lazy, and only Settings or wearing it fetches it.
+  ensureModule("ownPalette").then(() => LOOK.own.wire());
   wire("custom-theme-save").addEventListener("click", () => {
     saveCurrentLook().catch((error) => toast(error.message, true));
   });
@@ -530,6 +531,13 @@
   wire("look-surprise").addEventListener("click", () => settingsLook.lookFile.surpriseNow());
   wire("look-export").addEventListener("click", () => settingsLook.lookFile.exportNow());
   wire("look-import").addEventListener("click", () => pickJsonFile("look-import-file", (data) => settingsLook.lookFile.importNow(data)));
+  wire("look-copy").addEventListener("click", () => settingsLook.lookText.copy());
+  wire("look-paste").addEventListener("click", () => settingsLook.lookText.paste());
+  wire("look-text").addEventListener("input", () => settingsLook.lookText.preview());
+  wire("look-text").addEventListener("keydown", (e) => {
+    if (e.key === "Enter" && !$("look-text-apply").disabled) settingsLook.lookText.apply();
+  });
+  wire("look-text-apply").addEventListener("click", () => settingsLook.lookText.apply());
 
   wire("log-source").addEventListener("change", renderActiveLogView);
   wire("log-level").addEventListener("change", renderActiveLogView);
@@ -665,36 +673,6 @@
   wire("atlas-open").addEventListener("click", () => openHelpChat());
 
   //: Moved here from the boot files (W27): only this file calls them.
-  function applyHarmony() {
-    const base = $("harmony-base").value;
-    const kind = $("harmony-kind").value;
-    const scheme = harmonyScheme(base, kind, resolvedTheme() === "dark");
-    const note = $("harmony-note");
-    if (!scheme) {
-      note.textContent = "Couldn't read that colour. Pick it again.";
-      return;
-    }
-    prefs.set("accent-custom", scheme.accent);
-    // A scheme's background is worked out *for a mode*, the same accent wants a
-    // near-white page in light and a near-black one in dark. Storing only the one
-    // for whichever mode happened to be on is what made the light/dark toggle
-    // "stop working on the background": the stored value is written inline on
-    // <html>, and an inline custom property outranks every `[data-mode="dark"]`
-    // rule in the stylesheet, so the page stayed put while the rest of the UI
-    // changed around it. Both are computed and stored; `currentPageBackground`
-    // picks the right one whenever the mode changes.
-    const dark = harmonyScheme(base, kind, true);
-    const light = harmonyScheme(base, kind, false);
-    prefs.set("page-bg", light ? light.page : scheme.page);
-    prefs.set("page-bg-dark", dark ? dark.page : scheme.page);
-    applyCustomAccent(scheme.accent);
-    applyPageBackground(currentPageBackground());
-    renderAppearance();
-    note.textContent =
-      `Accent ${scheme.accent}, background ${scheme.page}. ` +
-      "Both have their own Clear buttons above if you'd rather start again.";
-  }
-
   async function copyLogs() {
     const shown = logRecords.filter(logMatchesFilters);
     if (!shown.length) {
