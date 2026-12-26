@@ -179,7 +179,7 @@ HELP_TOPICS: list[dict] = [
         #: "recurring" is spelt out rather than left to the inflection rule:
         #: doubling the final consonant is exactly the kind of irregularity
         #: that rule deliberately does not guess at.
-        "keywords": ("reminder", "due date", "snooze", "recur", "recurring", "early alert", "meeting prep", "brief", "dates in my notes", "expires", "no reminder yet"),
+        "keywords": ("reminder", "due date", "snooze", "recur", "recurring", "early alert", "meeting prep", "brief"),
         "body": (
             "Reminders groups items into Overdue, Today, Tomorrow, Next 7 days, Later and Done.\n"
             "## Add one\n- Add a reminder on the Reminders tab: type plain words in the box (New reminder goes there) and press Add.\n"
@@ -188,8 +188,6 @@ HELP_TOPICS: list[dict] = [
             "## Several, or no date\n- \"next friday\" works.\n- \"Call mum tomorrow at 9 and pay rent on Friday at 5pm\" sets two.\n"
             "- Pasted lines are listed, then added together.\n- With no date, Keep without a date puts it in your Tasks Inbox.\n"
             "## From elsewhere\n- Or say \"call mum tomorrow evening\" in a note.\n"
-            "- Dates your notes name (\"passport expires 3 March\") are listed under your reminders until one is set.\n"
-            "- Remind me sets it: a month ahead for what runs out, yearly for a birthday. Not this one is on its ⋯ menu.\n"
             "- Tell the chat \"I need to call the dentist on Friday\" and press its chip.\n"
             "- Select words in a note, then Set a reminder in the selection menu.\n"
             "- Remind me is on a note's, document's, board's and file's ⋯ menu, and in the / menu.\n"

@@ -62,7 +62,8 @@ def test_each_brings_the_reminder_that_suits_it(client):
     assert _day(by_text["Library card expires"]["due_at"]) == "2026-08-05"
     assert by_text["Dentist"]["alert_minutes"] == 60
     for remind in by_text.values():
-        assert client.post("/reminders", json=remind).status_code == 201
+        made = client.post("/reminders", json=remind)
+        assert made.status_code == 201
 
 
 def test_a_day_with_its_reminder_is_no_longer_offered(client):
@@ -76,11 +77,13 @@ def test_a_day_with_its_reminder_is_no_longer_offered(client):
 def test_not_this_one_and_its_undo(client):
     _write(client, "Mum's birthday is 14 October")
     key = _noted(client)[0]["key"]
-    assert client.post("/reminders/noted/not-now", json={"key": key}).json() == {"kept_back": True}
+    put_away = client.post("/reminders/noted/not-now", json={"key": key})
+    assert put_away.json() == {"kept_back": True}
     assert _noted(client) == []
     client.post("/reminders/noted/not-now", json={"key": key, "undo": True})
     assert len(_noted(client)) == 1
-    assert client.post("/reminders/noted/not-now", json={"key": "date:1:whenever"}).status_code == 422
+    refused = client.post("/reminders/noted/not-now", json={"key": "date:1:whenever"})
+    assert refused.status_code == 422
 
 
 def test_what_is_not_a_plan_of_yours_is_left_out(client, session):

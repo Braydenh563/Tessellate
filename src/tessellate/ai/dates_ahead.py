@@ -15,7 +15,7 @@ from datetime import date, datetime, timedelta, timezone
 
 from sqlalchemy.orm import Session
 
-from tessellate.ai import composer_voice, promises, reminder_parser
+from tessellate.ai import promises, reminder_parser, study
 from tessellate.core import clock, config, ring_times
 from tessellate.core.sentence_end import SENTENCE_END
 from tessellate.repo import reminders as reminder_repo
@@ -32,7 +32,6 @@ _LEAD_MOST = _LEADS[0]
 #: A day with a clock is an appointment: its reminder rings this many minutes before as well.
 _ALERT_MINUTES = 60
 _BULLET = re.compile(r"^\s*(?:>\s*)*(?:#{1,6}\s+|(?:[-*+]|\d{1,3}[.)])\s+(?:\[(?P<box>.)\]\s*)?)?")
-_PROPERTY = re.compile(r"^[\w -]{1,40}:\s")
 #: What a day leaves hanging on the words before it: "Mum's birthday is", "The deposit is due on".
 _HANGING = re.compile(r"(?:^|[\s,;:(-]+)(?:is|are|on|at|by|the|of|from|for|due|until|till|before|in|this|next)$|[\s,;:(-]+$", re.IGNORECASE)
 #: "Passport expires in March" is one phrase to the date reader; its verb is the name's.
@@ -88,47 +87,59 @@ def _kept_promises(session: Session) -> set[tuple[int, date]]:
     return {(said.entry_id, said.line.due) for p in book.promises if p.closed for said in p.said if said.line.due}
 
 
+def _words(content: str, phrase: str, line: str, at: int, title: str) -> tuple[str, str] | None:
+    """What the day is called, and the whole sentence it was said in; None on a ticked line."""
+    if _in_front_matter(content, at):
+        key = line.split(":", 1)[0].strip()
+        named = title if key.lower() == "date" else f"{key.capitalize()}: {title}"
+        return named, named
+    if (_BULLET.match(line).group("box") or " ") != " ":
+        return None
+    sentence = _sentence(_plain(line), phrase)
+    return _name(sentence, phrase) or title, sentence
+
+
+def _reminder(row, entry_id: int, words: str, sentence: str, now: datetime) -> dict | None:  # noqa: ANN001
+    """The reminder offered for the day, as `POST /reminders` takes it; None when its time has gone."""
+    wall = now.replace(tzinfo=None)
+    timed = row.precision == "minute"
+    ring = _rings(row.at.date(), timed, row.at.replace(tzinfo=None), bool(_RUNS_OUT.search(sentence)) and not timed, wall)
+    if ring <= wall:
+        return None
+    alerts = timed and ring - timedelta(minutes=_ALERT_MINUTES) > wall
+    return {
+        #: Rung early, the words say the day themselves.
+        "text": (sentence if ring.date() < row.at.date() else words)[:_TEXT_MOST],
+        "due_at": _instant(ring, now),
+        "entry_id": entry_id,
+        "recurring": YEARLY_RULE if _YEARLY.search(sentence) else "none",
+        **({"alert_minutes": _ALERT_MINUTES} if alerts else {}),
+    }
+
+
 def _one(row, entry, now: datetime, start: int) -> tuple[dict | None, int]:  # noqa: ANN001
+    """The day as the page lists it, and how far into the note it was read."""
     content = entry.content or ""
     line, at = _line(content, row.phrase, start)
     if at < 0:
         return None, start
-    title = composer_voice.title_for(content) or _plain(content.strip().split("\n", 1)[0])
-    if _in_front_matter(content, at):
-        key = line.split(":", 1)[0].strip()
-        words = title if key.lower() == "date" else f"{key.capitalize()}: {title}"
-        sentence = words
-    else:
-        box = _BULLET.match(line).group("box")
-        if box and box != " ":
-            return None, at + len(row.phrase)
-        sentence = _sentence(_plain(line), row.phrase)
-        words = _name(sentence, row.phrase) or title
-    timed = row.precision == "minute"
-    early = bool(_RUNS_OUT.search(sentence)) and not timed
-    wall = now.replace(tzinfo=None)
-    ring = _rings(row.at.date(), timed, row.at.replace(tzinfo=None), early, wall)
-    if ring <= wall:
-        return None, at + len(row.phrase)
-    #: Rung early, the words say the day themselves.
-    said = sentence if ring.date() < row.at.date() else words
+    read_to = at + len(row.phrase)
+    title = study.note_title(content, size=_TEXT_MOST)
+    named = _words(content, row.phrase, line, at, title)
+    remind = _reminder(row, entry.id, *named, now) if named else None
+    if remind is None:
+        return None, read_to
     return {
         "key": f"date:{entry.id}:{row.at.date().isoformat()}",
         "entry_id": entry.id,
-        "note_title": title[:_TEXT_MOST],
-        "text": words[:_TEXT_MOST],
+        "note_title": title,
+        "text": named[0][:_TEXT_MOST],
         "on": row.at.date().isoformat(),
         "until": row.until.date().isoformat() if row.until else None,
         "precision": row.precision,
-        "at": _instant(row.at, now) if timed else None,
-        "remind": {
-            "text": said[:_TEXT_MOST],
-            "due_at": _instant(ring, now),
-            "entry_id": entry.id,
-            "recurring": YEARLY_RULE if _YEARLY.search(sentence) else "none",
-            **({"alert_minutes": _ALERT_MINUTES} if timed and ring - timedelta(minutes=_ALERT_MINUTES) > wall else {}),
-        },
-    }, at + len(row.phrase)
+        "at": _instant(row.at, now) if row.precision == "minute" else None,
+        "remind": remind,
+    }, read_to
 
 
 def _instant(wall: datetime, now: datetime) -> str:
