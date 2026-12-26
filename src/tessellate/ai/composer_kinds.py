@@ -22,8 +22,9 @@ from datetime import date, datetime, timedelta, timezone
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from tessellate.ai import act_registry, activity, composer_items, composer_kind_asks, composer_records, composer_show, composer_study_base, realise
+from tessellate.ai import act_registry, activity, glossary, composer_items, composer_kind_asks, composer_records, composer_show, composer_study_base, realise
 from tessellate.core import shortcut_keys, clock
+from tessellate.repo import chat_pool as chat_pool_repo
 from tessellate.core.calendar_words import day_said, localised_days
 
 log = logging.getLogger(__name__)
@@ -644,6 +645,9 @@ _ABOUT = re.compile(
     r"^(?:(?:what|which things?|anything|what else) (?:do|did) i (?:have|got|keep|save|saved|make|made) (?:about|on)"
     r"|(?:show me |find |list )?(?:everything|anything|all) (?:i have |i've got )?(?:about|on)"
     r"|(?:list|show me) (?:all )?(?:of )?my(?= .+ (?:stuff|things)$)) (?P<rest>.+?)(?: (?:stuff|things))?$", re.I)
+#: The asking around the words: "can you list my workout stuff please."
+_ASKING = re.compile(r"^(?:(?:can|could|would) you |please |pls )+|(?:\s+(?:please|pls|thanks))?[\s.!,]*$", re.I)
+_LISTED = re.compile(r"^(?:list|show me) .+ (?:stuff|things)$", re.I)
 _ABOUT_ORDER = ("note", "board", "map", "document", "code", "diagram", "image", "file", "recording", "reminder")
 _ABOUT_SHOWN = 4
 
@@ -652,11 +656,14 @@ def about(session: Session, typed: str) -> str | None:
     """Every kind about the words, grouped: only when something besides notes holds them (the notes' own
     readers answer a subject only notes hold)."""
     text = " ".join(str(typed or "").replace("?", " ").split())
+    text = _ASKING.sub("", text)
     m = _ABOUT.match(text)
     query = _query(m.group("rest"), None) if m else ""
     if not query:
         return None
-    hits = _about_hits(session, query)
+    #: A subject read as its unit code too (L-chat-741), and a "list my ... stuff" lists notes alone as well.
+    codes = glossary.units_asked(text, glossary.learn_units(chat_pool_repo.live_texts(session)))
+    hits = _about_hits(session, [query, *codes.split()], listed=bool(_LISTED.match(text)))
     if not hits:
         return None
     groups = _about_groups(session, hits)
@@ -670,10 +677,13 @@ def about(session: Session, typed: str) -> str | None:
     return f"About “{query}” you have {realise.listed(counted)}:\n\n" + "\n".join(lines)
 
 
-def _about_hits(session: Session, query: str) -> list:
-    """The hits the every-kind list names, or [] when only notes hold the words (the notes' own readers say those)."""
-    hits = [h for h in _all_hits(session, query) if h.kind == "note" or _named_for(h, query)]
-    return [] if all(h.kind == "note" for h in hits) else hits
+def _about_hits(session: Session, queries: list[str], *, listed: bool) -> list:
+    """The hits the every-kind list names, or [] when only notes hold the words and no list was asked for (the
+    notes' own readers say those)."""
+    found = {(h.kind, h.ref_id): h for q in queries for h in _all_hits(session, q) if h.kind == "note" or _named_for(h, q)}
+    hits = list(found.values())
+    only_notes = all(h.kind == "note" for h in hits)
+    return [] if only_notes and not (listed and len(hits) > 1) else hits
 
 
 def _named_for(hit, query: str) -> bool:
