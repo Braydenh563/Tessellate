@@ -3619,6 +3619,1211 @@
    ],
    "use": "The tests are read from left to right.",
    "code": "=IF(B2>=80, \"A\", IF(B2>=65, \"B\", IF(B2>=50, \"C\", \"Fail\")))"
+  },
+  {
+   "lang": "python",
+   "keys": [
+    [
+     "median"
+    ],
+    [
+     "number",
+     "list",
+     "value"
+    ]
+   ],
+   "use": "Put your numbers in the list.",
+   "code": "from statistics import median\n\nnumbers = [3, 1, 4, 1, 5]\nprint(median(numbers))"
+  },
+  {
+   "lang": "python",
+   "keys": [
+    [
+     "mode",
+     "most common",
+     "most frequent"
+    ],
+    [
+     "list",
+     "item",
+     "value",
+     "element"
+    ]
+   ],
+   "use": "Put your items in the list.",
+   "code": "from collections import Counter\n\nitems = [\"a\", \"b\", \"a\", \"c\", \"a\"]\nvalue, count = Counter(items).most_common(1)[0]\nprint(value, count)"
+  },
+  {
+   "lang": "python",
+   "keys": [
+    [
+     "smallest",
+     "minimum"
+    ],
+    [
+     "list",
+     "number"
+    ]
+   ],
+   "use": "Put your numbers in the list.",
+   "code": "numbers = [7, 2, 9]\nprint(min(numbers))"
+  },
+  {
+   "lang": "python",
+   "keys": [
+    [
+     "matrix",
+     "2d list",
+     "nested list"
+    ],
+    [
+     "transpose"
+    ]
+   ],
+   "use": "Rows become columns.",
+   "code": "grid = [[1, 2, 3], [4, 5, 6]]\nflipped = [list(row) for row in zip(*grid)]\nprint(flipped)"
+  },
+  {
+   "lang": "python",
+   "keys": [
+    [
+     "bmi",
+     "body mass"
+    ]
+   ],
+   "use": "Weight in kilograms, height in metres.",
+   "code": "def bmi(weight_kg, height_m):\n    return round(weight_kg / height_m ** 2, 1)\n\n\nprint(bmi(70, 1.75))"
+  },
+  {
+   "lang": "python",
+   "keys": [
+    [
+     "leap year"
+    ]
+   ],
+   "use": "Change the year to test.",
+   "code": "def is_leap(year):\n    return year % 4 == 0 and (year % 100 != 0 or year % 400 == 0)\n\n\nprint(is_leap(2000), is_leap(1900))"
+  },
+  {
+   "lang": "python",
+   "keys": [
+    [
+     "multiplication table",
+     "times table"
+    ]
+   ],
+   "use": "Change n for another table.",
+   "code": "n = 7\nfor i in range(1, 13):\n    print(f\"{n} x {i} = {n * i}\")"
+  },
+  {
+   "lang": "python",
+   "keys": [
+    [
+     "gcd",
+     "greatest common divisor",
+     "highest common factor"
+    ]
+   ],
+   "use": "Works for any two whole numbers.",
+   "code": "import math\n\nprint(math.gcd(48, 18))"
+  },
+  {
+   "lang": "python",
+   "keys": [
+    [
+     "day of the week",
+     "weekday"
+    ],
+    [
+     "date"
+    ]
+   ],
+   "use": "Use year, month, day.",
+   "code": "from datetime import date\n\nprint(date(2000, 1, 1).strftime(\"%A\"))"
+  },
+  {
+   "lang": "python",
+   "keys": [
+    [
+     "age"
+    ],
+    [
+     "birth",
+     "birthday",
+     "date of birth"
+    ]
+   ],
+   "use": "Put the birth date in.",
+   "code": "from datetime import date\n\n\ndef age(born, today=None):\n    today = today or date.today()\n    return today.year - born.year - ((today.month, today.day) < (born.month, born.day))\n\n\nprint(age(date(1990, 6, 15)))"
+  },
+  {
+   "lang": "python",
+   "keys": [
+    [
+     "countdown"
+    ]
+   ],
+   "use": "Counts down one second at a time.",
+   "code": "import time\n\nfor n in range(3, 0, -1):\n    print(n)\n    time.sleep(1)\nprint(\"Go\")"
+  },
+  {
+   "lang": "python",
+   "keys": [
+    [
+     "download"
+    ],
+    [
+     "file",
+     "image"
+    ]
+   ],
+   "use": "Change the address and file name.",
+   "code": "from urllib.request import urlretrieve\n\nurlretrieve(\"https://example.com/photo.jpg\", \"photo.jpg\")"
+  },
+  {
+   "lang": "python",
+   "keys": [
+    [
+     "append"
+    ],
+    [
+     "file"
+    ]
+   ],
+   "use": "Adds a line without erasing the file.",
+   "code": "with open(\"log.txt\", \"a\", encoding=\"utf-8\") as f:\n    f.write(\"another line\\n\")"
+  },
+  {
+   "lang": "python",
+   "keys": [
+    [
+     "delete",
+     "remove"
+    ],
+    [
+     "file"
+    ]
+   ],
+   "use": "Deletes for good; check the path first.",
+   "code": "from pathlib import Path\n\nPath(\"old.txt\").unlink(missing_ok=True)"
+  },
+  {
+   "lang": "python",
+   "keys": [
+    [
+     "copy"
+    ],
+    [
+     "file"
+    ]
+   ],
+   "use": "Change the two names.",
+   "code": "import shutil\n\nshutil.copy(\"source.txt\", \"copy.txt\")"
+  },
+  {
+   "lang": "python",
+   "keys": [
+    [
+     "exists",
+     "check if"
+    ],
+    [
+     "file",
+     "path",
+     "folder"
+    ]
+   ],
+   "use": "Change the path.",
+   "code": "from pathlib import Path\n\npath = Path(\"data.txt\")\nprint(path.exists(), path.is_file(), path.is_dir())"
+  },
+  {
+   "lang": "python",
+   "keys": [
+    [
+     "heads or tails",
+     "coin",
+     "dice",
+     "die roll",
+     "roll a"
+    ]
+   ],
+   "use": "Run it again for a new result.",
+   "code": "import random\n\nprint(random.choice([\"heads\", \"tails\"]))\nprint(random.randint(1, 6))"
+  },
+  {
+   "lang": "python",
+   "keys": [
+    [
+     "frequency",
+     "count"
+    ],
+    [
+     "letter",
+     "character"
+    ],
+    [
+     "each",
+     "frequency"
+    ]
+   ],
+   "use": "Put your text in.",
+   "code": "from collections import Counter\n\nfor letter, count in Counter(\"banana\").most_common():\n    print(letter, count)"
+  },
+  {
+   "lang": "python",
+   "keys": [
+    [
+     "title case",
+     "capitalise",
+     "capitalize"
+    ]
+   ],
+   "use": "Put your text in.",
+   "code": "text = \"the quick brown fox\"\nprint(text.title())"
+  },
+  {
+   "lang": "python",
+   "keys": [
+    [
+     "replace"
+    ],
+    [
+     "string",
+     "text",
+     "word"
+    ]
+   ],
+   "use": "Change the words to swap.",
+   "code": "text = \"I like tea\"\nprint(text.replace(\"tea\", \"coffee\"))"
+  },
+  {
+   "lang": "python",
+   "keys": [
+    [
+     "split"
+    ],
+    [
+     "string",
+     "sentence"
+    ]
+   ],
+   "use": "Put your text in.",
+   "code": "sentence = \"one two,three\"\nprint(sentence.split())\nprint(sentence.split(\",\"))"
+  },
+  {
+   "lang": "python",
+   "keys": [
+    [
+     "join"
+    ],
+    [
+     "list"
+    ]
+   ],
+   "use": "The text before join goes between items.",
+   "code": "words = [\"red\", \"green\", \"blue\"]\nprint(\", \".join(words))"
+  },
+  {
+   "lang": "python",
+   "keys": [
+    [
+     "remove",
+     "strip",
+     "delete"
+    ],
+    [
+     "spaces",
+     "whitespace"
+    ]
+   ],
+   "use": "Put your text in.",
+   "code": "text = \"  too   many spaces  \"\nprint(\" \".join(text.split()))"
+  },
+  {
+   "lang": "python",
+   "keys": [
+    [
+     "filter"
+    ],
+    [
+     "even",
+     "list",
+     "condition"
+    ]
+   ],
+   "use": "Change the condition to suit.",
+   "code": "numbers = [1, 2, 3, 4, 5, 6]\nprint([n for n in numbers if n % 2 == 0])"
+  },
+  {
+   "lang": "python",
+   "keys": [
+    [
+     "stack"
+    ]
+   ],
+   "use": "Last in, first out.",
+   "code": "stack = []\nstack.append(1)\nstack.append(2)\nprint(stack.pop())"
+  },
+  {
+   "lang": "python",
+   "keys": [
+    [
+     "queue"
+    ]
+   ],
+   "use": "First in, first out.",
+   "code": "from collections import deque\n\nqueue = deque()\nqueue.append(\"a\")\nqueue.append(\"b\")\nprint(queue.popleft())"
+  },
+  {
+   "lang": "python",
+   "keys": [
+    [
+     "timestamp"
+    ],
+    [
+     "now",
+     "current time"
+    ]
+   ],
+   "use": "Prints the time on this computer.",
+   "code": "from datetime import datetime\n\nprint(datetime.now().strftime(\"%Y-%m-%d %H:%M:%S\"))"
+  },
+  {
+   "lang": "python",
+   "keys": [
+    [
+     "regex",
+     "pattern"
+    ],
+    [
+     "find all"
+    ]
+   ],
+   "use": "Change the pattern and text.",
+   "code": "import re\n\ntext = \"Order 42 and order 7\"\nprint(re.findall(r\"\\d+\", text))"
+  },
+  {
+   "lang": "javascript",
+   "keys": [
+    [
+     "current date",
+     "today's date",
+     "todays date"
+    ]
+   ],
+   "use": "Uses the visitor's own time zone.",
+   "code": "const today = new Date();\nconsole.log(today.toLocaleDateString(\"en-GB\"));"
+  },
+  {
+   "lang": "javascript",
+   "keys": [
+    [
+     "countdown"
+    ]
+   ],
+   "use": "Change the starting number.",
+   "code": "let n = 10;\nconst timer = setInterval(() => {\n  console.log(n);\n  if (n-- === 0) clearInterval(timer);\n}, 1000);"
+  },
+  {
+   "lang": "javascript",
+   "keys": [
+    [
+     "show",
+     "hide"
+    ],
+    [
+     "element",
+     "div"
+    ]
+   ],
+   "use": "Give the button and box those ids.",
+   "code": "document.querySelector(\"#toggle\").addEventListener(\"click\", () => {\n  const box = document.querySelector(\"#box\");\n  box.hidden = !box.hidden;\n});"
+  },
+  {
+   "lang": "javascript",
+   "keys": [
+    [
+     "wait",
+     "sleep",
+     "delay"
+    ]
+   ],
+   "use": "Use inside an async function.",
+   "code": "const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));\n\nasync function run() {\n  await sleep(1000);\n  console.log(\"Done\");\n}\nrun();"
+  },
+  {
+   "lang": "javascript",
+   "keys": [
+    [
+     "shuffle"
+    ]
+   ],
+   "use": "Returns a shuffled copy.",
+   "code": "function shuffle(items) {\n  const a = [...items];\n  for (let i = a.length - 1; i > 0; i--) {\n    const j = Math.floor(Math.random() * (i + 1));\n    [a[i], a[j]] = [a[j], a[i]];\n  }\n  return a;\n}\nconsole.log(shuffle([1, 2, 3, 4]));"
+  },
+  {
+   "lang": "javascript",
+   "keys": [
+    [
+     "largest",
+     "biggest",
+     "maximum",
+     "max"
+    ],
+    [
+     "array",
+     "number",
+     "list"
+    ]
+   ],
+   "use": "Put your numbers in the array.",
+   "code": "const numbers = [3, 9, 2];\nconsole.log(Math.max(...numbers));"
+  },
+  {
+   "lang": "javascript",
+   "keys": [
+    [
+     "round"
+    ],
+    [
+     "decimal"
+    ]
+   ],
+   "use": "Change 2 to the places you want.",
+   "code": "const rounded = Number((3.14159).toFixed(2));\nconsole.log(rounded);"
+  },
+  {
+   "lang": "javascript",
+   "keys": [
+    [
+     "email"
+    ],
+    [
+     "valid",
+     "check"
+    ]
+   ],
+   "use": "A simple check, not proof the address exists.",
+   "code": "const isEmail = (s) => /^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(s);\nconsole.log(isEmail(\"sam@example.com\"));"
+  },
+  {
+   "lang": "javascript",
+   "keys": [
+    [
+     "scroll"
+    ],
+    [
+     "top"
+    ]
+   ],
+   "use": "Give a button the id top.",
+   "code": "document.querySelector(\"#top\").addEventListener(\"click\", () => {\n  window.scrollTo({ top: 0, behavior: \"smooth\" });\n});"
+  },
+  {
+   "lang": "javascript",
+   "keys": [
+    [
+     "currency",
+     "money"
+    ],
+    [
+     "format"
+    ]
+   ],
+   "use": "Change the locale and currency code.",
+   "code": "const price = new Intl.NumberFormat(\"en-GB\", { style: \"currency\", currency: \"GBP\" });\nconsole.log(price.format(1234.5));"
+  },
+  {
+   "lang": "javascript",
+   "keys": [
+    [
+     "input",
+     "text box"
+    ],
+    [
+     "value",
+     "read",
+     "get"
+    ]
+   ],
+   "use": "Give the input the id name.",
+   "code": "const value = document.querySelector(\"#name\").value.trim();\nconsole.log(value);"
+  },
+  {
+   "lang": "sql",
+   "keys": [
+    [
+     "average",
+     "avg"
+    ],
+    [
+     "per",
+     "by"
+    ]
+   ],
+   "use": "Change the table and column names to yours.",
+   "code": "SELECT department, AVG(salary) AS average_salary\nFROM employees\nGROUP BY department;"
+  },
+  {
+   "lang": "sql",
+   "keys": [
+    [
+     "total",
+     "sum"
+    ],
+    [
+     "per",
+     "by"
+    ],
+    [
+     "customer"
+    ]
+   ],
+   "use": "Change the table and column names to yours.",
+   "code": "SELECT customer_id, SUM(amount) AS total\nFROM orders\nGROUP BY customer_id\nORDER BY total DESC;"
+  },
+  {
+   "lang": "sql",
+   "keys": [
+    [
+     "latest",
+     "most recent",
+     "newest"
+    ],
+    [
+     "per",
+     "each"
+    ]
+   ],
+   "use": "Change the table and column names to yours.",
+   "code": "SELECT *\nFROM (\n  SELECT o.*, ROW_NUMBER() OVER (PARTITION BY customer_id ORDER BY order_date DESC) AS rn\n  FROM orders o\n) ranked\nWHERE rn = 1;"
+  },
+  {
+   "lang": "sql",
+   "keys": [
+    [
+     "distinct",
+     "unique"
+    ]
+   ],
+   "use": "Change the column and table names to yours.",
+   "code": "SELECT DISTINCT city\nFROM customers\nORDER BY city;"
+  },
+  {
+   "lang": "sql",
+   "keys": [
+    [
+     "top",
+     "first",
+     "highest"
+    ],
+    [
+     "10",
+     "ten",
+     "limit"
+    ]
+   ],
+   "use": "SQL Server uses SELECT TOP 10 instead of LIMIT.",
+   "code": "SELECT name, price\nFROM products\nORDER BY price DESC\nLIMIT 10;"
+  },
+  {
+   "lang": "sql",
+   "keys": [
+    [
+     "between"
+    ],
+    [
+     "date"
+    ]
+   ],
+   "use": "Change the dates and names to yours.",
+   "code": "SELECT *\nFROM orders\nWHERE order_date >= '2024-01-01'\n  AND order_date < '2024-02-01';"
+  },
+  {
+   "lang": "sql",
+   "keys": [
+    [
+     "age"
+    ],
+    [
+     "find",
+     "select",
+     "older",
+     "over",
+     "users"
+    ]
+   ],
+   "use": "Change 18 and the names to yours.",
+   "code": "SELECT *\nFROM users\nWHERE age > 18;"
+  },
+  {
+   "lang": "sql",
+   "keys": [
+    [
+     "rank"
+    ]
+   ],
+   "use": "Ties share a rank and the next one is skipped.",
+   "code": "SELECT name, score, RANK() OVER (ORDER BY score DESC) AS position\nFROM results;"
+  },
+  {
+   "lang": "sql",
+   "keys": [
+    [
+     "concat",
+     "combine",
+     "join"
+    ],
+    [
+     "column",
+     "first name"
+    ]
+   ],
+   "use": "In SQL Server use CONCAT or + instead of ||.",
+   "code": "SELECT first_name || ' ' || last_name AS full_name\nFROM users;"
+  },
+  {
+   "lang": "sql",
+   "keys": [
+    [
+     "drop",
+     "delete",
+     "remove"
+    ],
+    [
+     "column"
+    ]
+   ],
+   "use": "Back up first; the data is lost.",
+   "code": "ALTER TABLE users DROP COLUMN nickname;"
+  },
+  {
+   "lang": "excel",
+   "keys": [
+    [
+     "textjoin",
+     "join"
+    ],
+    [
+     "range",
+     "list",
+     "cells",
+     "textjoin"
+    ]
+   ],
+   "use": "Excel 2019 or later and Google Sheets. TRUE skips blank cells.",
+   "code": "=TEXTJOIN(\", \", TRUE, A2:A10)"
+  },
+  {
+   "lang": "excel",
+   "keys": [
+    [
+     "iferror",
+     "error"
+    ],
+    [
+     "hide",
+     "iferror",
+     "replace",
+     "instead"
+    ]
+   ],
+   "use": "Shows your text in place of an error.",
+   "code": "=IFERROR(A2/B2, \"n/a\")"
+  },
+  {
+   "lang": "excel",
+   "keys": [
+    [
+     "smallest",
+     "minimum",
+     "lowest"
+    ]
+   ],
+   "use": "Change the range to yours.",
+   "code": "=MIN(A2:A100)"
+  },
+  {
+   "lang": "excel",
+   "keys": [
+    [
+     "filter"
+    ],
+    [
+     "filter"
+    ]
+   ],
+   "use": "Excel 365 and Google Sheets. Change the ranges and test.",
+   "code": "=FILTER(A2:C100, B2:B100 > 18)"
+  },
+  {
+   "lang": "excel",
+   "keys": [
+    [
+     "sort"
+    ]
+   ],
+   "use": "Excel 365 and Google Sheets. 2 is the column to sort by, -1 for largest first.",
+   "code": "=SORT(A2:C100, 2, -1)"
+  },
+  {
+   "lang": "excel",
+   "keys": [
+    [
+     "drop down",
+     "dropdown"
+    ]
+   ],
+   "use": "Select the cells, then Data, Data validation, List, and use this as the source.",
+   "code": "=$H$2:$H$10"
+  },
+  {
+   "lang": "excel",
+   "keys": [
+    [
+     "today",
+     "current date"
+    ]
+   ],
+   "use": "Updates each day.",
+   "code": "=TODAY()"
+  },
+  {
+   "lang": "excel",
+   "keys": [
+    [
+     "median"
+    ]
+   ],
+   "use": "Change the range to yours.",
+   "code": "=MEDIAN(A2:A100)"
+  },
+  {
+   "lang": "excel",
+   "keys": [
+    [
+     "if"
+    ],
+    [
+     "and",
+     "both"
+    ]
+   ],
+   "use": "Both conditions must be true.",
+   "code": "=IF(AND(B2>=18, C2=\"yes\"), \"Allowed\", \"Not allowed\")"
+  },
+  {
+   "lang": "excel",
+   "keys": [
+    [
+     "highlight"
+    ],
+    [
+     "duplicate",
+     "greater",
+     "over",
+     "row",
+     "condition"
+    ]
+   ],
+   "use": "Use Conditional formatting, New rule, Use a formula, on rows starting at row 2.",
+   "code": "=$B2>100"
+  },
+  {
+   "lang": "excel",
+   "keys": [
+    [
+     "month"
+    ],
+    [
+     "name"
+    ]
+   ],
+   "use": "A2 holds a date.",
+   "code": "=TEXT(A2, \"mmmm\")"
+  },
+  {
+   "lang": "excel",
+   "keys": [
+    [
+     "left",
+     "first"
+    ],
+    [
+     "characters",
+     "letters"
+    ]
+   ],
+   "use": "Change 3 to the number you want.",
+   "code": "=LEFT(A2, 3)"
+  },
+  {
+   "lang": "bash",
+   "keys": [
+    [
+     "current directory",
+     "where am i",
+     "current folder"
+    ]
+   ],
+   "use": "Prints the folder you are in.",
+   "code": "pwd"
+  },
+  {
+   "lang": "bash",
+   "keys": [
+    [
+     "hidden"
+    ],
+    [
+     "file"
+    ]
+   ],
+   "use": "The -a shows names starting with a dot.",
+   "code": "ls -la"
+  },
+  {
+   "lang": "bash",
+   "keys": [
+    [
+     "zip",
+     "compress"
+    ],
+    [
+     "folder",
+     "directory"
+    ]
+   ],
+   "use": "Change the names to yours.",
+   "code": "zip -r archive.zip my_folder"
+  },
+  {
+   "lang": "bash",
+   "keys": [
+    [
+     "executable"
+    ]
+   ],
+   "use": "Then run it as ./script.sh",
+   "code": "chmod +x script.sh"
+  },
+  {
+   "lang": "bash",
+   "keys": [
+    [
+     "ip address"
+    ]
+   ],
+   "use": "The first works on Linux, the second on macOS.",
+   "code": "hostname -I\nipconfig getifaddr en0"
+  },
+  {
+   "lang": "bash",
+   "keys": [
+    [
+     "history"
+    ]
+   ],
+   "use": "Search past commands.",
+   "code": "history | grep \"git\""
+  },
+  {
+   "lang": "bash",
+   "keys": [
+    [
+     "symlink",
+     "symbolic link"
+    ]
+   ],
+   "use": "Target first, then the link name.",
+   "code": "ln -s /path/to/target link_name"
+  },
+  {
+   "lang": "bash",
+   "keys": [
+    [
+     "git"
+    ],
+    [
+     "merge"
+    ]
+   ],
+   "use": "Run from the branch that should receive the changes.",
+   "code": "git switch main\ngit pull\ngit merge feature"
+  },
+  {
+   "lang": "bash",
+   "keys": [
+    [
+     "git"
+    ],
+    [
+     "switch",
+     "checkout",
+     "change"
+    ],
+    [
+     "branch"
+    ]
+   ],
+   "use": "Commit or stash your work first.",
+   "code": "git switch other-branch"
+  },
+  {
+   "lang": "bash",
+   "keys": [
+    [
+     "git"
+    ],
+    [
+     "unstage",
+     "unadd"
+    ]
+   ],
+   "use": "Keeps your edits, only removes them from the next commit.",
+   "code": "git restore --staged file.txt"
+  },
+  {
+   "lang": "bash",
+   "keys": [
+    [
+     "git"
+    ],
+    [
+     "amend",
+     "commit message"
+    ]
+   ],
+   "use": "Only for a commit you have not pushed.",
+   "code": "git commit --amend -m \"Better message\""
+  },
+  {
+   "lang": "bash",
+   "keys": [
+    [
+     "git"
+    ],
+    [
+     "diff",
+     "what changed"
+    ]
+   ],
+   "use": "The second shows what is staged.",
+   "code": "git diff\ngit diff --staged"
+  },
+  {
+   "lang": "bash",
+   "keys": [
+    [
+     "git"
+    ],
+    [
+     "pull"
+    ],
+    [
+     "rebase",
+     "latest"
+    ]
+   ],
+   "use": "Brings in others' commits and replays yours on top.",
+   "code": "git pull --rebase"
+  },
+  {
+   "lang": "html",
+   "keys": [
+    [
+     "round"
+    ],
+    [
+     "corner"
+    ]
+   ],
+   "use": "Raise the number for rounder corners.",
+   "code": "<style>\n  .card { border: 1px solid #ccc; border-radius: 12px; padding: 1rem; }\n</style>\n\n<div class=\"card\">Rounded box</div>"
+  },
+  {
+   "lang": "html",
+   "keys": [
+    [
+     "shadow"
+    ]
+   ],
+   "use": "Offsets, blur and colour, in that order.",
+   "code": "<style>\n  .card { box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15); padding: 1rem; }\n</style>\n\n<div class=\"card\">Soft shadow</div>"
+  },
+  {
+   "lang": "html",
+   "keys": [
+    [
+     "gradient"
+    ]
+   ],
+   "use": "Change the angle and colours.",
+   "code": "<style>\n  body { min-height: 100vh; background: linear-gradient(135deg, #4f46e5, #06b6d4); }\n</style>"
+  },
+  {
+   "lang": "html",
+   "keys": [
+    [
+     "image",
+     "img"
+    ]
+   ],
+   "use": "Say what the picture shows in alt.",
+   "code": "<img src=\"photo.jpg\" alt=\"A dog on a beach\" width=\"600\" height=\"400\">"
+  },
+  {
+   "lang": "html",
+   "keys": [
+    [
+     "bullet",
+     "numbered list",
+     "unordered",
+     "ordered list"
+    ]
+   ],
+   "use": "ul gives bullets and ol gives numbers.",
+   "code": "<ul>\n  <li>Apples</li>\n  <li>Pears</li>\n</ul>\n\n<ol>\n  <li>First</li>\n  <li>Second</li>\n</ol>"
+  },
+  {
+   "lang": "html",
+   "keys": [
+    [
+     "fade",
+     "animation",
+     "animate"
+    ]
+   ],
+   "use": "The box fades in when the page loads.",
+   "code": "<style>\n  .fade { animation: fade-in 1s ease-in; }\n  @keyframes fade-in { from { opacity: 0; } to { opacity: 1; } }\n</style>\n\n<div class=\"fade\">Hello</div>"
+  },
+  {
+   "lang": "html",
+   "keys": [
+    [
+     "video"
+    ]
+   ],
+   "use": "The controls attribute adds play and pause.",
+   "code": "<video src=\"clip.mp4\" controls width=\"600\"></video>"
+  },
+  {
+   "lang": "html",
+   "keys": [
+    [
+     "font"
+    ],
+    [
+     "change",
+     "size",
+     "family"
+    ]
+   ],
+   "use": "Change the font and size to suit.",
+   "code": "<style>\n  body { font-family: Georgia, serif; font-size: 1.125rem; line-height: 1.6; }\n</style>"
+  },
+  {
+   "lang": "regex",
+   "keys": [
+    [
+     "uk"
+    ],
+    [
+     "postcode"
+    ]
+   ],
+   "use": "Matches common UK postcodes such as SW1A 1AA. It does not check that one exists.",
+   "code": "^[A-Z]{1,2}\\d[A-Z\\d]? ?\\d[A-Z]{2}$"
+  },
+  {
+   "lang": "regex",
+   "keys": [
+    [
+     "zip code",
+     "zipcode"
+    ]
+   ],
+   "use": "US ZIP codes, with or without the extra four digits.",
+   "code": "^\\d{5}(-\\d{4})?$"
+  },
+  {
+   "lang": "regex",
+   "keys": [
+    [
+     "australian",
+     "australia"
+    ],
+    [
+     "postcode"
+    ]
+   ],
+   "use": "Four digits. It does not check that one exists.",
+   "code": "^\\d{4}$"
+  },
+  {
+   "lang": "regex",
+   "keys": [
+    [
+     "canadian",
+     "canada"
+    ],
+    [
+     "postal"
+    ]
+   ],
+   "use": "Letter digit letter, then digit letter digit.",
+   "code": "^[A-Z]\\d[A-Z] ?\\d[A-Z]\\d$"
+  },
+  {
+   "lang": "regex",
+   "keys": [
+    [
+     "password"
+    ],
+    [
+     "strong",
+     "capital",
+     "uppercase"
+    ],
+    [
+     "symbol",
+     "special"
+    ]
+   ],
+   "use": "At least 8 characters with a lower case, capital, digit and symbol.",
+   "code": "^(?=.*[a-z])(?=.*[A-Z])(?=.*\\d)(?=.*[^A-Za-z0-9]).{8,}$"
+  },
+  {
+   "lang": "regex",
+   "keys": [
+    [
+     "iso date",
+     "yyyy"
+    ]
+   ],
+   "use": "Checks the shape and month and day ranges, not the calendar.",
+   "code": "^\\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\\d|3[01])$"
+  },
+  {
+   "lang": "regex",
+   "keys": [
+    [
+     "decimal"
+    ]
+   ],
+   "use": "Whole or decimal numbers, optionally negative.",
+   "code": "^-?\\d+(\\.\\d+)?$"
+  },
+  {
+   "lang": "regex",
+   "keys": [
+    [
+     "starts with",
+     "begin"
+    ]
+   ],
+   "use": "Change hello to your word.",
+   "code": "^hello.*$"
   }
  ],
  "babies": {
