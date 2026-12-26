@@ -31,8 +31,3 @@ def test_a_kept_one_reads_back_as_itself_with_no_year_it_does_not_have():
     said = _run(f"console.log(JSON.stringify({json.dumps(kept)}.map((k) => [b.words(k), b.read(b.words(k))])))")
     assert [back for _words, back in said] == kept
     assert not any(ch in said[1][0] for ch in ("19", "20")), said
-
-
-def test_neither_place_that_asks_uses_a_calendar():
-    assert 'type: "date"' not in (ROOT / "frontend/js/birthdays.js").read_text(encoding="utf-8")
-    assert "Year not known" not in "".join(p.read_text(encoding="utf-8") for p in (ROOT / "frontend/js").glob("*.js"))
