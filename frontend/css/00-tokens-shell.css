@@ -2191,7 +2191,7 @@ p.status {
 }
 .library-image-tile figcaption {
   padding: var(--space-2) 0;
-  font-size: var(--text-md);
+  font-size: var(--text-lg);
   color: var(--ink);
   cursor: pointer;
   overflow: hidden;

@@ -445,7 +445,7 @@
         { label: "ph:arrow-line-down Insert at the caret", run: () => docSnippetInsert(entry) },
         { label: "ph:pencil-simple Rename or retag", run: () => docSnippetRename(entry) },
         { label: "ph:trash Delete", danger: true, run: () => docSnippetDelete(entry) },
-      ], `Actions for ${entry.name}`, { vertical: true }));
+      ], `Actions for ${entry.name}`));
     }
     return li;
   }

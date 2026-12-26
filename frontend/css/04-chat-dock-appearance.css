@@ -888,17 +888,6 @@ body.scroll-top-visible #tab-notes .layout > .tab-main {
    One height for the row, the composer's (`--composer-h`): a control's size,
    not a spacing token. Its touch floor (44px below 820) keeps the mode
    segment's buttons whole at 200% zoom (INBOX 433). */
-/* The no-model line is a line of the card, not a second box inside it. */
-.chat-dock > .ai-offline-note.notice {
-  margin: 0 0 var(--space-2);
-  padding: 0 0 var(--space-2) var(--space-2);
-  border: 0;
-  border-bottom: 1px solid var(--divider);
-  border-radius: 0;
-  background: none;
-  color: var(--muted);
-}
-
 /* One ink for every word in the row: the accent is Send's and the chosen
    mode's. The toggles and the pill were accent, grey and ink side by side. */
 .chat-dock-bar :is(.note-picker, .chat-tool-group, .chat-voice-slot .menu-wrap) > button.ghost:not([aria-pressed="true"]) {

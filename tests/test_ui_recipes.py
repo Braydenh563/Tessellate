@@ -6156,12 +6156,13 @@ def test_a_set_to_start_is_rows_with_their_descriptions_not_a_wall() -> None:
 
 def test_a_bar_has_one_select_one_filter_trigger_and_one_view_order() -> None:
     """DESIGN.md, Bar controls (INBOX 813). One bar select: the dock's
-    edgeless inset, also in the Ask composer and the chat strip. One filter
+    edgeless inset, also in the Ask composer, Ask's head, the Timeline's day strip and the chat strip. One filter
     trigger: icon and word, the word a `.dock-word` that leaves on a phone.
     One view order: list, then grid."""
     css = sheets("07-whiteboard-misc.css")
     rule = re.search(
         r"\.dock \.select-shell > \.select-opener,\s*\.ask-composer \.select-shell > \.select-opener,\s*"
+        r"\.ask-header-actions \.select-shell > \.select-opener,\s*\.timeline-daystrip-head \.select-shell > \.select-opener,\s*"
         r"\.chat-dock-controls \.select-shell > \.select-opener \{([^}]*)\}",
         css,
     )
@@ -8206,7 +8207,7 @@ def test_a_menu_that_belongs_to_a_row_is_a_kebab_menu_with_an_anchor_and_a_choic
     marks the chosen row. A surface draws neither a ⋯ nor a placement of its own."""
     js = ROOT / "frontend" / "js"
     selects = frontend_text("sheets-selects.js")
-    assert "{ vertical = false, anchor = null } = {}" in selects and "kebabMenu.beside(menu, anchor.getBoundingClientRect(), opener)" in selects
+    assert "{ anchor = null } = {}" in selects and "kebabMenu.beside(menu, anchor.getBoundingClientRect(), opener)" in selects
     #: A radio row (`radio`, the chat's persona and length pill) says it as `aria-checked` instead.
     assert 'if (item.current) button.setAttribute(item.radio ? "aria-checked" : "aria-current", "true")' in selects
     css = sheets("07-whiteboard-misc.css")

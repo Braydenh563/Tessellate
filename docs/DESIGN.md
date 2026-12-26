@@ -188,7 +188,8 @@ A density rule never names a component. A size (a control's height, a target) is
 
 **A field and a select are one drawing, and the place decides which.** In a bar, a page's head or a side panel:
 `--field-inset`, no edge, `--control-h-dense`. In a form or a Settings row: `--input-bg`, a `--control-edge`,
-`--control-h-lg`. Never both in one row.
+`--control-h-lg`. Never both in one row. In a form row that already has a height (Capture, a draft's row) a select
+takes the row's.
 
 A strip sets `--control-h` once and everything in it follows: one bar, one height. Words never decide a control's
 height. A small drawing (a switch, a chip) reaches `--target-min` with a clear `::before` or `::after`, not by growing.

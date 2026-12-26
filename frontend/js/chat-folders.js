@@ -224,7 +224,7 @@
     toggle.addEventListener("dblclick", () => renameInline(folder.name));
     const actions = document.createElement("span");
     actions.className = "entry-actions";
-    actions.appendChild(kebabMenu(folderMenuItems(folder), `Actions for the folder ${folder.name}`, { vertical: true }));
+    actions.appendChild(kebabMenu(folderMenuItems(folder), `Actions for the folder ${folder.name}`));
     li.append(toggle, actions);
     dropTarget(li, (chat) => (chat.folder || "") !== folder.name, (chat) => fileChat(chat, folder.name));
     return li;

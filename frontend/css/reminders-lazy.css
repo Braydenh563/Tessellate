@@ -333,7 +333,7 @@
 .reminder-text {
   position: relative;
   z-index: 1; /* over a fact's press reaching up: a press on the words is theirs (L-timeline-3165) */
-  font-size: var(--text-md);
+  font-size: var(--text-lg);
   font-weight: 500;
   line-height: 1.4;
   overflow-wrap: anywhere;

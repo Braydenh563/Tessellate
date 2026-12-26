@@ -9989,6 +9989,8 @@ li:has(> .check-row) + li:has(> .check-row) > .check-row {
 .dock select:not(.select-native-hidden):not(.dock-native-hidden),
 .dock .select-shell > .select-opener,
 .ask-composer .select-shell > .select-opener,
+.ask-header-actions .select-shell > .select-opener,
+.timeline-daystrip-head .select-shell > .select-opener,
 .chat-dock-controls .select-shell > .select-opener {
   height: var(--control-h);
   border: 1px solid transparent;

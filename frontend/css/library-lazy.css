@@ -6275,23 +6275,10 @@ mark.text-highlight-yellow { background: var(--warn-soft); }
   font-weight: 600;
 }
 
-/* 11. A skill card (findings 15 to 17). The title was `--text-md`, the same
-       size as the description under it and smaller than the card titles
-       everywhere else in the Library; it is a card title now. "Built-in"
-       was a pill on every card, the same weight as the title beside it, for
-       a fact that is true of most of them: it is a small label in muted ink,
-       and "Yours" keeps the accent, since that is the one worth seeing. */
-.skill-card-title {
-  font-size: var(--text-body);
-}
-
-/* 13. A skill card's title is an `h3` inside a `.card`, so the eyebrow
-       recipe (`.card h3`) set it at 12px muted: measured 12px where the
-       title of every other Library card is 16px. (The Contents jump chips
-       this item also styled went with INBOX 496.) */
+/* An `h3` inside a `.card` is a small muted label (`.card h3`); a skill's is its name, at the one size a name has. */
 .skill-card .skill-card-title {
   color: var(--ink);
-  font-size: var(--text-body);
+  font-size: var(--text-lg);
   font-weight: 600;
   text-transform: none;
   letter-spacing: 0;
@@ -18699,6 +18686,8 @@ button.library-image-text:is(:hover, :focus-visible) {
   margin-inline: 0.2em;
 }
 .contents-row .contents-label {
+  font-size: var(--text-lg);
+  font-weight: 500;
   display: -webkit-box;
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 2;

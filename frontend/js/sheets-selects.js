@@ -541,13 +541,8 @@ const PHONE_ACTION_SHEET = "(max-width: 599.98px)";
 
 //: `openKebabSheet` (a ⋯ menu as a phone's action sheet) is in the lazy gesture-kit.js: only a tap reaches it.
 
-//: **Which overflow glyph (INBOX 706).** `⋯` (`ph:dots-three`, horizontal) for
-//: an item's overflow in a row, a card or a bar of controls; `⋮`
-//: (`ph:dots-three-vertical`) for the overflow at the end of a row in a
-//: vertical list and in a narrow column, the platform conventions. A caller
-//: passes the `vertical` option; the default stays the horizontal one, and
-//: nothing else draws an overflow glyph (DESIGN.md's recipe index, pinned by
-//: `tests/test_icon_conventions.py`).
+//: **One overflow glyph**: `⋯` (`ph:dots-three`) everywhere, never `⋮` (DESIGN.md, 2026-12-26; INBOX 706 had `⋮` at the
+//: end of a list row). Nothing else draws it (`tests/test_icon_conventions.py`).
 //: **Row actions** (DESIGN.md, INBOX 810): an action repeated on every row of
 //: a list is a quiet text button (no edge, no face at rest; the ghost tint,
 //: the ring and a 24px floor under the pointer or the keyboard), a
@@ -788,12 +783,12 @@ kebabMenu.rows = (menu, items) => {
 //: `items` null is a stub: the same ⋯ opener (look, label, aria) and no menu, rows, keyboard or escape
 //: wiring. A caller that hears the press itself (the model cards, one click on their pane) calls
 //: `kebabMenu.fill(wrap, items, label).press()` then, so the opener stays the one recipe and the one node.
-function kebabMenu(items, ariaLabel, { vertical = false, anchor = null } = {}) {
+function kebabMenu(items, ariaLabel, { anchor = null } = {}) {
   const wrap = document.createElement("span");
   wrap.className = "menu-wrap";
 
   //: A stub (`kebabMenu(null, label)`) gets no press handler: its owner's delegated listener calls `kebabMenu.fill` on it.
-  const opener = smallButton(vertical ? "ph:dots-three-vertical" : "ph:dots-three", ariaLabel, null);
+  const opener = smallButton("ph:dots-three", ariaLabel, null);
   //: A title is a short name (L-ui-modernisation-600): a long "Actions for ..." stays the accessible name only.
   if (ariaLabel && ariaLabel.length > 40) opener.title = "Actions";
   //: **A kebab is one glyph, so it is square.** Reported: "all the chat header
@@ -810,7 +805,7 @@ function kebabMenu(items, ariaLabel, { vertical = false, anchor = null } = {}) {
   //: fill and edge another rule had already cleared, so the ⋯ read as an
   //: outlined square there and as a plain glyph everywhere else. The class is
   //: the one place a surface cannot override: the ghost recipe is written once,
-  //: in 07-whiteboard-misc.css, DESIGN.md's "A ⋯ or ⋮ that opens a menu" row.
+  //: in 07-whiteboard-misc.css, DESIGN.md's "A ⋯ that opens a menu" row.
   opener.classList.add("icon-only", "kebab-opener");
   opener.setAttribute("aria-haspopup", "menu");
   opener.setAttribute("aria-expanded", "false");

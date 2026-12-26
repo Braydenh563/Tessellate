@@ -243,7 +243,7 @@
               openNoteTypesSheet();
               if (gone?.type) noteTypeDeleteUndo(gone.type);
             } },
-          ], `Actions for ${t.name}`, { vertical: true }));
+          ], `Actions for ${t.name}`));
           list.appendChild(row);
         }
         list.appendChild(sheetRow("ph ph-plus", "New note type…", async () => {
