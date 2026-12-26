@@ -20,26 +20,14 @@
     backdrop-filter: var(--bar-blur);
   }
 
-  /* **The map's dock is the head of the map's card**, as the Library's is of its own (the owner, 2026-12-26: "the glass in
-     the graph top dock doesnt look right"). It floated 8px inside the card with a border, a shadow and a rim of its own,
-     and at the Opacity dial's full its ground was solid: in Classic dark rgb(24 27 37) on a card painted near
-     rgb(54 58 78), a black box in a frame, its wells near black on it. Now one surface: the card's corners, one
-     hairline under it and the card's own tint, so its wells read as the Library's do; the blur smears a map panned
-     under it, and the tint never falls under four fifths of itself, for the words. The key at the foot takes the same. */
-  #graph-card {
-    --graph-chrome-top: calc(var(--space-3) + var(--graph-dock-h));
-  }
+  /* The map's dock is the head of its card (02-chat-graph.css): on the card's own tint, not the bars' ground, which at
+     the Opacity dial's full was a black box on the card (the owner, 2026-12-26: "the glass in the graph top dock doesnt
+     look right"). The blur smears a map panned under it, and the tint never falls under four fifths of itself, for the
+     words. The key at the foot takes the same. */
   .graph-overlay .dock[data-dock-name="graph"],
   .graph-legend-row {
     background: color(from var(--card) srgb r g b / calc(max(var(--glass-opacity), 0.8) * 0.55));
     backdrop-filter: var(--bar-blur);
-  }
-  .graph-overlay .dock[data-dock-name="graph"] {
-    margin: calc(-1 * var(--space-3)) calc(-1 * var(--space-3)) 0;
-    padding-inline: calc(var(--space-3) + var(--space-4));
-    border-color: transparent transparent var(--border);
-    border-radius: calc(var(--radius) - 1px) calc(var(--radius) - 1px) 0 0;
-    box-shadow: none;
   }
 
   /* The document's formatting strip stands above the box that scrolls: nothing passes behind it, so it is the card's own
