@@ -52,7 +52,7 @@ MAX_RESTARTS = 3
 ENGINE_ID = "captions"
 MODEL_ID = "captionmodel"
 
-STOPPED_HINT = "The captions helper stopped. Reinstall Live captions in Settings, Packages."
+STOPPED_HINT = "The captions helper stopped. Restart Tessellate; if it stops again, reinstall Live captions in Settings, Packages."
 NOT_STARTED_HINT = "The captions helper didn't start. Reinstall Live captions in Settings, Packages."
 
 clock = time.monotonic

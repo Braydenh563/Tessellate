@@ -15,9 +15,9 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | mindmap | 0 | 8 | 0 | 0 | 4 | 8 |
 | ui-modernisation | 0 | 40 | 0 | 0 | 10 | 40 |
 | timeline | 0 | 4 | 0 | 0 | 1 | 4 |
-| world-class | 0 | 25 | 17 | 0 | 9 | 42 |
+| world-class | 0 | 24 | 17 | 0 | 9 | 41 |
 | general | 0 | 99 | 2 | 0 | 21 | 101 |
-| all | 0 | 227 | 28 | 1 | 70 | 255 |
+| all | 0 | 226 | 28 | 1 | 70 | 254 |
 
 ## Dispatch
 
@@ -140,7 +140,6 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-world-class-1024** `world-class` open, M: Evaluate Kokoro-82M via kokoro-onnx as a second natural read-aloud voice. From BACKLOG audit 2026-12-19, BL-world-class-plan-68, area chat-ai, impact 2. Evidence: docs/ARCHITECTURE.md:1842 says no code yet; grep of src for kokoro finds nothing; not in LEDGER Blocked (worker g2bleft 2026-12-20): needs the kokoro-onnx model download and a listening comparison with Piper on real hardware; not available to a worker. Checked 2026-12-21 (w-hw-world): No Kokoro code yet and quality is judged by ear; not runnable here. Can be done on this machine: Build the second voice and render WAVs beside Piper here; only the final listen (2 minutes) is the owner's. Measured 2026-12-23 (w-modelrows, kokoro-onnx 0.6, CPU) against piper-tts lessac-medium on one 190-character passage: model 311 MB vs 61 MB, render 6.2 s for 12.9 s of speech vs 0.9 s for 11.4 s, peak memory about 650 MB more. Advice: do not add it unless it sounds much better. Left: the owner's listen (piper.wav and kokoro.wav were sent in the session).
 - [ ] **L-world-class-2443** `world-class` open, M: Predictions: a guess in a note is asked about once when its time comes, and Promises shows how your guesses turn out. From owner answer 2026-12-26 10:27Z. Evidence: INBOX 1924, owner: "Yes, quietly (Recommended)". The reader is ai/promises_read.py. Shown inside Promises only, never a notification; model on and off; Guide topic
 - [ ] **L-world-class-7842** `world-class` open, S: Captions helper thread count may hurt on a loaded machine; measure idle before changing. From w-devicerows captions bench. Evidence: 4 CPU hogs: 2 threads 1.7 s median, 1 thread 0.9 s; inconclusive
-- [ ] **L-world-class-7843** `world-class` open, S: 'Captions helper stopped' says reinstall where an app restart may be enough. From w-devicerows helper kill test. Evidence: Unchecked whether a restart recovers
 
 ## general
 - [ ] **L-general-553** `general` open, S: Dashboard and Notes tab press forced layout (65 to 102ms in the owner's log) not reproduced at 1280x752; needs the owner's trace stack. From owner lag log 2026-12-13, item 2. Evidence: scratchpad probe tabclick.js at 1280x752 and 1000x752, 4x: #tab-btn-dashboard and #tab-btn-notes onclick forced 0ms (graph tab fixed in 1b3ddee72) Owner, 2026-12-26: "do whatever you think is best. Ill leave it to your judgement": no longer waits for a trace: hub A looks for it at the owner's sizes with 6x and 20x CPU and a large notebook, before and after.
