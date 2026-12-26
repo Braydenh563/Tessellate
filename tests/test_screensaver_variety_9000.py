@@ -108,3 +108,22 @@ def test_a_scene_that_is_a_background_asks_nothing_of_the_page() -> None:
     assert len(files) > 20
     lines = [(name, line.strip()) for name in files for line in (JS / f"screensaver-{name}.js").read_text(encoding="utf-8").splitlines()]
     assert [one for one in lines if "document.documentElement" in one[1] and "!kit.run.behind" not in one[1]] == []
+
+
+DARKLY = """
+const fs = require('fs'), vm = require('vm');
+const src = fs.readFileSync(process.argv[1] + '/screensaver-paint.js', 'utf8');
+const lines = src.split('\\n').filter((l) => /const (BY_HOUR|lateNow|darkly) =/.test(l)).join('\\n');
+class At extends Date { constructor() { super(2026, 0, 1, Number(process.argv[2]), 0); } }
+const box = vm.createContext({ document: {}, Date: At, out: {} });
+vm.runInContext(lines + "\\nfor (const hour of ['auto', 'passing', 'dawn', 'day', 'dusk', 'night', undefined]) out[hour] = darkly({ rec: { hour }, run: { behind: true } });", box);
+console.log(JSON.stringify(box.out));
+"""
+
+
+@pytest.mark.skipif(not shutil.which("node"), reason="needs node")
+@pytest.mark.parametrize("clock, late", [(3, True), (12, False), (21, True)])
+def test_a_background_knows_day_from_night_with_no_page_at_every_hour_it_can_be_told(clock: int, late: bool) -> None:
+    """"Now" and "Passing" were in no list of hours, so the scene asked a page that a drawing thread does not have."""
+    run = subprocess.run(["node", "-e", DARKLY, str(JS), str(clock)], capture_output=True, text=True, timeout=60, check=True)
+    assert json.loads(run.stdout) == {"auto": late, "passing": late, "dawn": False, "day": False, "dusk": True, "night": True, "undefined": late}

@@ -10,6 +10,13 @@
     [[214, 84, 62], [240, 186, 92], [246, 236, 214], [64, 108, 142]], [[226, 122, 70], [92, 142, 132], [246, 224, 180], [142, 66, 84]],
     [[84, 104, 168], [236, 196, 108], [240, 236, 228], [206, 90, 92]], [[176, 82, 116], [244, 176, 128], [250, 236, 222], [82, 122, 116]],
   ];
+  //: What the river has cut, or not: red rock, white rock, a valley with fields in it, or mountains with the snow still on.
+  const LANDS = [
+    { beds: [[186, 112, 80], [208, 142, 98], [164, 92, 72], [222, 170, 124], [178, 104, 76], [198, 128, 90], [150, 84, 70]], bush: [104, 112, 70], shape: "mesas" },
+    { beds: [[222, 206, 184], [204, 178, 160], [236, 224, 204], [190, 160, 150], [226, 200, 170], [212, 194, 184], [176, 150, 148]], bush: [122, 126, 92], shape: "mesas" },
+    { beds: [[122, 148, 82], [150, 168, 92], [202, 186, 108], [104, 134, 78], [176, 176, 100], [136, 122, 78], [92, 122, 76]], bush: [84, 112, 62], shape: "hills" },
+    { beds: [[112, 120, 138], [92, 104, 124], [82, 108, 96], [132, 138, 152], [74, 100, 88], [100, 112, 128], [88, 110, 100]], bush: [58, 86, 74], shape: "peaks" },
+  ];
   //: How a balloon is sewn: which of its colours is at gore `g` of twelve and `v` of the way down.
   const SEWN = {
     gores: (g) => g % 4,
@@ -18,6 +25,7 @@
     checks: (g, v) => (g + Math.floor(v * 8)) % 2 ? 0 : 1 + ((g >> 1) % 3),
     zigzag: (g, v) => Math.floor(v * 9 + (g % 2) * 0.9) % 3,
     swirl: (g, v) => Math.floor((g + v * 9) / 2) % 4,
+    cat: (g, v) => (v < 0.2 ? 0 : v > 0.74 ? 2 : 1),
     crown: (g, v) => (v < 0.24 ? 0 : v > 0.7 ? 3 : v > 0.42 && v < 0.54 ? 1 : 2),
   };
   //: Half its width, `v` of the way from its crown to its mouth.
@@ -45,6 +53,7 @@
         const a = clamp((g + turn - 6) / 6, -1, 1) * Math.PI / 2;
         P.line(ctx, L.list(24, (i) => [mid + Math.sin(a) * girth(i / 23) * wide, top + i / 23 * deep]), 1, "rgba(40,26,30,0.3)");
       }
+      if (kind === "cat") face(ctx, mid, colours);
       //: Round, and lit from the upper left.
       const round = ctx.createRadialGradient(mid - 34, 58, 8, mid, 88, 118);
       round.addColorStop(0, "rgba(255,250,236,0.42)"); round.addColorStop(0.42, "rgba(255,250,236,0)"); round.addColorStop(0.72, "rgba(40,24,50,0.16)"); round.addColorStop(1, "rgba(40,24,50,0.52)");
@@ -59,9 +68,57 @@
     };
   }
 
+  //: Somebody had one made with a face on it.
+  function face(ctx, mid, colours) {
+    const ink = css([62, 44, 46]);
+    ctx.globalCompositeOperation = "source-over";
+    for (const s of [-1, 1]) {
+      P.shape(ctx, css(tone(colours[0], 0.9)), () => { ctx.moveTo(mid + s * 78, 48); ctx.lineTo(mid + s * 74, 0); ctx.lineTo(mid + s * 34, 16); });
+      P.shape(ctx, css(colours[2]), () => ctx.ellipse(mid + s * 32, 84, 13, 16, 0, 0, P.TAU));
+      P.shape(ctx, ink, () => ctx.ellipse(mid + s * 30, 86, 6, 12, 0, 0, P.TAU));
+      for (const dy of [-5, 4, 13]) P.line(ctx, [[mid + s * 30, 116 + dy * 0.4], [mid + s * 70, 112 + dy * 1.4]], 1.8, ink);
+      P.line(ctx, [[mid, 112], [mid + s * 5, 121], [mid + s * 15, 119]], 2.6, ink);
+    }
+    P.shape(ctx, css([222, 128, 128]), () => { ctx.moveTo(mid - 8, 103); ctx.lineTo(mid + 8, 103); ctx.lineTo(mid, 113); });
+    ctx.globalCompositeOperation = "source-atop";
+  }
+
+  //: Country that was never cut: hills with their fields on them, or mountains with the snow still on.
+  function heights({ beds, bush, shape }, { tall, floor }) {
+    const steep = shape === "peaks";
+    return (ctx, roll, w, h) => {
+      const [swell, rough] = [P.wave(roll, steep ? 0.0016 : 0.0009, steep ? 4 : 2), P.wave(roll, 0.05, 4)];
+      const top = (x) => (floor * 0.75 + tall * (steep ? (1 - Math.abs(swell(x))) ** 1.6 * 1.25 + rough(x) * 0.09 : 0.5 + 0.42 * swell(x))) * (0.5 + 0.5 * P.inner(x, w, 60, 420));
+      P.shape(ctx, css(beds[0]), () => { ctx.moveTo(0, h); for (let x = 0; x <= w; x += 4) ctx.lineTo(x, h - top(x)); ctx.lineTo(w, h); });
+      ctx.globalCompositeOperation = "source-atop";
+      if (steep) {
+        for (let i = 0; i < w / 4; i += 1) { const x = roll() * w; const y = h - top(x); P.line(ctx, [[x, y], [x + roll.near(26), y + roll.of(40, 200)]], roll.of(3, 16), css(tone(roll.pick(beds), roll.of(0.7, 1.2)), 0.36)); }
+        const snow = h - floor * 0.75 - tall * 0.52;
+        for (let x = 0; x < w; x += 5) { const y = h - top(x); const down = Math.max(0, snow - y) * (0.72 + 0.4 * rough(x * 3)); if (down > 2) P.shape(ctx, css(top(x + 6) > top(x) ? [244, 247, 252] : [196, 208, 230]), () => { ctx.moveTo(x, y - 1); ctx.lineTo(x + 6, h - top(x + 6) - 1); ctx.lineTo(x + 6, y + down); ctx.lineTo(x, y + down * 0.9); }); }
+      } else {
+        //: Fields: strips across the slope, each its own crop, with a hedge between.
+        for (let row = 0; row < 9; row += 1) for (let x = -60; x < w;) {
+          const wide = roll.of(90, 260);
+          const at = (px, r) => h - top(Math.min(w, Math.max(0, px))) + 8 + r ** 1.35 * 15;
+          const field = () => { ctx.moveTo(x, at(x, row)); for (let i = 1; i <= 6; i += 1) ctx.lineTo(x + wide * i / 6, at(x + wide * i / 6, row)); for (let i = 6; i >= 0; i -= 1) ctx.lineTo(x + wide * i / 6 + 26, at(x + wide * i / 6 + 26, row + 1)); };
+          P.shape(ctx, css(tone(roll.pick(beds), roll.of(0.88, 1.1))), field);
+          for (let i = 0; i < wide / 9; i += 1) P.disc(ctx, x + i * 9, at(x + i * 9, row), roll.of(1.5, 4.5), css(tone(bush, roll.of(0.7, 1.1))));
+          x += wide;
+        }
+      }
+      const shade = ctx.createLinearGradient(0, h - floor, 0, h);
+      shade.addColorStop(0, "rgba(60,60,90,0)"); shade.addColorStop(1, "rgba(60,60,90,0.4)");
+      ctx.fillStyle = shade;
+      ctx.fillRect(0, 0, w, h);
+      ctx.globalCompositeOperation = "source-over";
+      const stand = L.list(steep ? 70 : 34, () => roll.of(100, w - 100)).map((x) => [x, h - top(x) + roll.of(steep ? 90 : 10, steep ? 230 : 130)]).sort((a, b) => a[1] - b[1]);
+      for (const [x, y] of stand) steep ? P.pine(ctx, x, y, roll.of(26, 60), { roll }) : P.broadleaf(ctx, x, y, roll.of(10, 24), { roll, many: 0.4, colour: bush });
+      P.feather(ctx, w, h, 100);
+    };
+  }
+
   //: Rock laid down in beds and cut by a river: steps and cliffs, each bed its own colour all the way along.
-  const BEDS = [[186, 112, 80], [208, 142, 98], [164, 92, 72], [222, 170, 124], [178, 104, 76], [198, 128, 90], [150, 84, 70]];
-  function mesas({ tall, gap, floor }) {
+  function mesas({ beds: BEDS, bush }, { tall, gap, floor }) {
     return (ctx, roll, w, h) => {
       const all = [];
       for (let x = 170; x < w - 300;) { const wide = roll.of(150, 470); if (roll() > gap) all.push({ x, wide, high: tall * roll.of(0.5, 1), steps: 2 + Math.floor(roll() * 3) }); x += wide * roll.of(0.7, 1.25); }
@@ -92,7 +149,7 @@
       ctx.fillStyle = shade;
       ctx.fillRect(0, 0, w, h);
       ctx.globalCompositeOperation = "source-over";
-      for (let i = 0; i < 60; i += 1) { const x = roll.of(100, w - 100); P.broadleaf(ctx, x, h - base(x) + roll.of(4, 40), roll.of(6, 15), { roll, many: 0.3, colour: [104, 112, 70] }); }
+      for (let i = 0; i < 60; i += 1) { const x = roll.of(100, w - 100); P.broadleaf(ctx, x, h - base(x) + roll.of(4, 40), roll.of(6, 15), { roll, many: 0.3, colour: bush }); }
       P.feather(ctx, w, h, 100);
     };
   }
@@ -103,12 +160,15 @@
     const dark = P.darkly(kit, true);
     const asked = { dawn: "dawn", day: "day", dusk: "dusk", night: "night" }[kit.rec.hour];
     const colours = roll.pick(SETS);
-    const names = Object.keys(SEWN).map((name) => [roll(), name]).sort((a, b) => a[0] - b[0]).slice(0, 5).map(([, name]) => name);
+    const land = roll.pick(LANDS);
+    const ground = (size) => (land.shape === "mesas" ? mesas : heights)(land, size);
+    const odd = roll() < 0.4;
+    const names = Object.keys(SEWN).filter((name) => name !== "cat").map((name) => [roll(), name]).sort((a, b) => a[0] - b[0]).slice(0, 5).map(([, name], i) => (odd && i === 4 ? "cat" : name));
     const most = kit.run.small ? 9 : kit.run.behind ? 11 : 17;
     //: A balloon's distance is all its own; more are far than near, and only ever one or two fill the view.
     const fleet = L.list(most, (i) => {
       const z = i < 2 ? roll.of(0.72, 1.05) : 0.07 + 0.5 * roll() ** 1.6;
-      return { z, x: (i + roll.near(0.4)) / most, y: roll.of(0.05, 1), n: Math.floor(roll() * 5), v: roll.of(3, 7), p: roll() * 60, flip: roll() < 0.5 };
+      return { z, x: (i + roll.near(0.4)) / most, y: roll.of(0.05, 1), n: odd ? (i === 1 ? 4 : i % 4) : Math.floor(roll() * 5), v: roll.of(3, 7), p: roll() * 60, flip: roll() < 0.5 };
     }).sort((a, b) => a.z - b.z);
     const S = {
       colours, names, stars: L.stars(kit, 240, { line: 560 }), flock: L.flock(kit, { n: 9, high: [240, 420], gap: [20, 70], size: 14 }),
@@ -117,7 +177,7 @@
     };
     function river(stage, k) {
       const { sky } = k.world;
-      stage.sprite(k.sheet, cells.puff, k.size[0] * 0.5 - (k.cam.x * 0.12) % 300, 792, k.size[0] * 1.5, 54, -0.03, mix(sky.low, sky.mid, 0.4), 0.95);
+      stage.sprite(k.sheet, cells.puff, k.size[0] * 0.5 - 150 * Math.sin(k.cam.x * 0.0008), 792, k.size[0] * 1.5, 54, -0.03, mix(sky.low, sky.mid, 0.4), 0.95);
     }
     function flown(stage, k, one, t) {
       const { world, size } = k;
@@ -141,8 +201,8 @@
       endless: true, line: 640, S, going: 14, world: { sky: ["clear", "fair"], hour: asked || (dark ? "dusk" : "dawn") },
       paint: () => [
         L.moonly(kit), ...names.map((name, i) => [`balloon${i}`, W, H, balloon(name, colours.map((c, n) => colours[(n + i) % 4])), { share: 1.5 }]),
-        ["far0", 1900, 600, mesas({ tall: 180, gap: 0.2, floor: 340 }), { share: 0.7 }], ["mid0", 1800, 560, mesas({ tall: 230, gap: 0.42, floor: 230 }), { share: 0.8 }],
-        ...[0, 1].map((n) => [`near${n}`, 1800, 420, mesas({ tall: 200, gap: 0.6, floor: 120 })]),
+        ["far0", 1900, 600, ground({ tall: 180, gap: 0.2, floor: 340 }), { share: 0.7 }], ["mid0", 1800, 560, ground({ tall: 230, gap: 0.42, floor: 230 }), { share: 0.8 }],
+        ...[0, 1].map((n) => [`near${n}`, 1800, 420, ground({ tall: 200, gap: 0.6, floor: 120 })]),
       ],
       frame(k, t) {
         const { back: stage, world } = k;

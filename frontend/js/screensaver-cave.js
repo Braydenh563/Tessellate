@@ -14,6 +14,11 @@
     { gems: [[1, 0.66, 0.3], [1, 0.46, 0.42], [1, 0.86, 0.52]], worms: [0.6, 0.86, 1], deep: [0.15, 0.08, 0.1], open: [0.56, 0.34, 0.28], many: 1, threads: 0.9 },
     { gems: [[0.52, 0.8, 1], [0.86, 0.94, 1], [0.6, 0.6, 1]], worms: [0.66, 0.92, 1], deep: [0.05, 0.1, 0.22], open: [0.26, 0.42, 0.66], many: 1.3, threads: 1 },
   ];
+  //: How the rock has been worn: a hall with its roof lost in the dark, a wood of pillars, a low place by the water, a comb.
+  const WORN = [
+    { roof: [120, 96, 50], pillars: [0, 1, 1], teeth: 1 }, { roof: [30, 14, -20], pillars: [1, 0, 0], teeth: 0.5 },
+    { roof: [150, 110, 60], pillars: [3, 2, 1], teeth: 0.8 }, { roof: [230, 170, 90], pillars: [1, 1, 0], teeth: 0.7 }, { roof: [90, 70, 40], pillars: [0, 0, 0], teeth: 1.9 },
+  ];
   //: The edge of a wall of rock: slow swells, and teeth on it, a few long.
   function edge(roll, w, teeth) {
     const swell = P.wave(roll, 0.0034, 4);
@@ -43,7 +48,10 @@
         ctx.beginPath();
         for (let x = 0; x <= w; x += 5) ctx.lineTo(x, base + sign * high(x) - sign * 2);
         ctx.lineWidth = 5;
-        ctx.strokeStyle = css(tone(colour, 1.5), 0.32);
+        //: Gone by the ends, where the rock is flat and it was a ruled line.
+        const rim = ctx.createLinearGradient(0, 0, w, 0);
+        for (const [at, a] of [[0.2, 0], [0.36, 0.32], [0.64, 0.32], [0.8, 0]]) rim.addColorStop(at, css(tone(colour, 1.5), a));
+        ctx.strokeStyle = rim;
         ctx.stroke();
         ctx.globalCompositeOperation = "source-over";
       };
@@ -63,13 +71,14 @@
     ctx.globalCompositeOperation = "source-over";
   }
   //: Four clusters of crystals side by side, white: long faces, the lit side and the dark one, a bright edge between them.
-  function gems(ctx, roll) {
+  const gems = (caps) => (ctx, roll) => {
     for (let n = 0; n < 4; n += 1) {
       ctx.save();
       ctx.beginPath();
       ctx.rect(n * 160, 0, 160, 160);
       ctx.clip();
       ctx.translate(n * 160 + 80, 152);
+      if (n < caps) { mushrooms(ctx, roll); ctx.restore(); continue; }
       const all = L.list(5 + Math.floor(roll() * 5), (i) => ({ a: roll.near(0.85), long: roll.of(46, 130) * (i ? 0.8 : 1.1), wide: roll.of(9, 19) })).sort((a, b) => Math.abs(b.a) - Math.abs(a.a));
       for (const { a, long, wide } of all) {
         ctx.save();
@@ -87,6 +96,18 @@
       }
       ctx.restore();
     }
+  };
+  //: What grows there instead, at times: a family of mushrooms, their caps lit from under.
+  function mushrooms(ctx, roll) {
+    const all = L.list(3 + Math.floor(roll() * 4), (i) => ({ x: roll.near(i ? 52 : 10), high: roll.of(30, 70) * (i ? 1 : 1.6), wide: roll.of(14, 24) * (i ? 1 : 1.6) })).sort((a, b) => b.high - a.high);
+    for (const { x, high, wide } of all) {
+      const lean = x * 0.12;
+      P.line(ctx, [[x, 6], [x + lean * 0.3, -high * 0.5], [x + lean, -high]], wide * 0.28, css([206, 206, 206]));
+      const cap = ctx.createLinearGradient(0, -high - wide * 0.8, 0, -high + 4);
+      cap.addColorStop(0, css([112, 112, 112])); cap.addColorStop(1, css([236, 236, 236]));
+      P.shape(ctx, cap, () => { ctx.moveTo(x + lean - wide, -high + 3); ctx.bezierCurveTo(x + lean - wide * 0.9, -high - wide * 1.1, x + lean + wide * 0.9, -high - wide * 1.1, x + lean + wide, -high + 3); ctx.quadraticCurveTo(x + lean, -high - wide * 0.16, x + lean - wide, -high + 3); });
+      for (let i = 0; i < 4; i += 1) P.disc(ctx, x + lean + roll.near(wide * 0.5), -high - wide * roll.of(0.2, 0.55), wide * roll.of(0.05, 0.11), "rgba(255,255,255,0.95)");
+    }
   }
   const GEM = (n) => [n / 4 + 0.001, 0.002, (n + 1) / 4 - 0.001, 0.998];
 
@@ -94,13 +115,16 @@
     const { roll, cells } = kit;
     const T = P.travel(kit);
     const own = roll.pick(LIGHTS);
+    const worn = roll.pick(WORN);
+    //: Of the four things that grow, how many are mushrooms: they stand, and never hang.
+    const caps = roll.pick([0, 0, 1, 2, 4]);
     const rock = own.deep.map((v) => 74 + v * 230);
     const walls = FARS.map((far, i) => ({
       far, land: T.land(`wall${i}`, { far, wide: PIECE, lap: 200, kinds: [`wall${i} 0`, `wall${i} 1`], turned: false }),
       //: The further in, the paler: there is light there, and air before it.
       fog: [0.62, 0.36, 0.1][i], foot: [44, 62, 92][i], stood: [{}, {}], size: [0.42, 0.7, 1.1][i],
-      roof: [120, 96, 50][i],
-      gems: T.row(`gems${i}`, { far, step: 420, reach: 200, make: (r, x) => L.list(Math.round(r.of(1, 3.4) * own.many), () => ({ x: x + r() * 420, y: r() ** 2, s: r.of(0.6, 1.3), n: Math.floor(r() * 4), up: r() < 0.24, a: r.near(0.16), p: r() * 9, tint: r.pick(own.gems) })) }),
+      roof: worn.roof[i],
+      gems: T.row(`gems${i}`, { far, step: 420, reach: 200, make: (r, x) => L.list(Math.round(r.of(1, 3.4) * own.many), () => { const n = Math.floor(r() * 4); return { x: x + r() * 420, y: r() ** 2, s: r.of(0.6, 1.3), n, up: n >= caps && r() < 0.24, a: r.near(0.16), p: r() * 9, tint: r.pick(own.gems) }; }) }),
       worms: T.row(`worms${i}`, { far, step: 300, reach: 60, make: (r, x) => L.list(Math.round(r.of(2, 8) * own.threads), () => ({ x: x + r() * 300, y: r.of(0, 60), long: r.of(60, 300), n: 5 + Math.floor(r() * 9), p: r() * 9 })) }),
     }));
     const S = {
@@ -119,7 +143,7 @@
     const sky = { top: tone(own.deep, 0.7), mid: mix(own.deep, own.open, 0.5), low: tone(own.open, 1.15), glow: own.open, cloudL: own.open, cloudD: own.deep, cloud: [0.35, 0.3, 0.0006, 0.35], aurora: [0, 0, 0, 0], river: [0, 0, 0, 0] };
     function inside(stage, k, t) {
       const [w] = k.size;
-      stage.sky({ ...sky, sun: [w * (0.5 + 0.18 * Math.sin(k.seed)) - k.cam.x * 0.02 % (w * 0.3), 470, 0.9, 0], time: t }, 640);
+      stage.sky({ ...sky, sun: [w * (0.5 + 0.18 * Math.sin(k.seed)) - w * 0.15 * Math.sin(k.cam.x * 0.0001), 470, 0.9, 0], time: t }, 640);
       walls.forEach((one, i) => {
         one.land.each((piece, sx) => stage.layer(k.pictures[piece.kind], [sx, 0, PIECE, 1000], { fog: [one.fog, 0, 1], rim: 0.7, season: false }));
         one.worms.each((thread, sx) => threads(stage, k, one, thread, sx, t));
@@ -145,7 +169,10 @@
       const piece = one.land.piece(Math.floor(at / step));
       const rock = one.stood[+piece.kind.slice(-1)];
       const u = clamp(at - piece.x, 0, PIECE);
-      const y = gem.up ? rock.roof(u) - 26 : Math.min(LINE + 2, rock.floor(u) + 12 + gem.y * one.foot * 0.6);
+      //: Set in as deep as the lowest rock under the whole of it, so that none stands on a point.
+      gem.foot ??= Math.max(...[-0.3, 0, 0.3].map((d) => rock.floor(clamp(u + size * d, 0, PIECE))));
+      gem.head ??= Math.min(...[-0.3, 0, 0.3].map((d) => rock.roof(clamp(u + size * d, 0, PIECE))));
+      const y = gem.up ? gem.head - 26 : Math.min(LINE + 2, gem.foot + 12 + gem.y * one.foot * 0.6);
       const lit = shine(sx, gem.p, t);
       const mid = y + (gem.up ? 1 : -1) * size * 0.4;
       stage.sprite(k.sheet, cells.glow, sx, mid, size * 2.5, size * 2.1, 0, gem.tint, 0.42 * lit, 1);
@@ -164,8 +191,8 @@
     return {
       endless: true, line: LINE, S, going: 11, world: { sky: ["clear"], hour: "night" }, light: () => light,
       paint: () => [
-        ["gems", 640, 160, gems, { share: 1.4 }],
-        ...walls.flatMap((one, i) => [0, 1].map((n) => [`wall${i} ${n}`, PIECE, 1000, wall({ roof: one.roof, floor: one.foot + 1000 - LINE - 40, colour: tone(rock, [1.1, 0.95, 0.8][i]), pillars: [n, n + 1, 1 - n][i], teeth: [26, 20, 14][i], stood: one.stood[n] }), { share: [0.45, 0.55, 0.7][i] }])),
+        ["gems", 640, 160, gems(caps), { share: 1.4 }],
+        ...walls.flatMap((one, i) => [0, 1].map((n) => [`wall${i} ${n}`, PIECE, 1000, wall({ roof: one.roof, floor: one.foot + 1000 - LINE - 40, colour: tone(rock, [1.1, 0.95, 0.8][i]), pillars: Math.max(0, worn.pillars[i] + [n, n, -n][i]), teeth: Math.round([26, 20, 14][i] * worn.teeth), stood: one.stood[n] }), { share: [0.45, 0.55, 0.7][i] }])),
         ...[0, 1].map((n) => [`mouth${n}`, 1900, 1000, wall({ roof: 6, floor: 26, colour: tone(rock, 0.34), pillars: 0, teeth: 9 }), { front: true, share: 0.4 }]),
       ],
       frame(k, t) {

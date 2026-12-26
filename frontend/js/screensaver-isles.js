@@ -6,7 +6,12 @@
   const L = screensaverPaint.life;
   const { css, tone, ease, mix } = P;
   const [W, H, TOP] = [620, 620, 250]; // one island's picture, and where its grass is in it
-  const ROCK = [138, 124, 116];
+  //: What country it is that came loose: summer, heather, autumn, blossom, red earth or snow.
+  const CLIMES = [
+    { rock: [138, 124, 116], grass: [112, 140, 74], leaf: [[104, 134, 68]], pines: 0.5 }, { rock: [116, 116, 128], grass: [142, 112, 142], leaf: [[96, 122, 84], [128, 96, 128]], pines: 0.8 },
+    { rock: [128, 108, 98], grass: [158, 142, 76], leaf: [[206, 120, 54], [222, 164, 66], [172, 78, 54]], pines: 0.25 }, { rock: [150, 142, 146], grass: [136, 162, 96], leaf: [[238, 178, 194], [246, 208, 214], [222, 146, 172]], pines: 0.15 },
+    { rock: [186, 106, 76], grass: [176, 156, 92], leaf: [[116, 134, 76], [142, 148, 82]], pines: 0.2 }, { rock: [124, 134, 154], grass: [232, 238, 246], leaf: [[196, 212, 228], [222, 232, 242]], pines: 0.85 },
+  ];
   const shoulder = (u) => Math.sqrt(Math.max(0, 1 - (u * 2 - 1) ** 2));
   //: What an island carries, each drawn from the middle of its foot.
   const HOUSES = {
@@ -44,12 +49,37 @@
       return { windows: [[x, y - 119]] };
     },
   };
+  Object.assign(HOUSES, {
+    //: Three cottages that share a wall and a chimney's worth of news.
+    village(ctx, x, y, roll) {
+      const windows = [];
+      for (const [dx, wide, high] of [[-34, 34, 30], [30, 36, 34], [-2, 38, 46]]) {
+        const [wall, roof] = [roll.pick([[232, 220, 200], [214, 196, 172], [226, 206, 190]]), roll.pick([[166, 88, 70], [104, 112, 128], [146, 112, 80]])];
+        P.shape(ctx, css(wall), () => ctx.rect(x + dx - wide / 2, y - high, wide, high + 5));
+        P.shape(ctx, css(roof), () => { ctx.moveTo(x + dx - wide / 2 - 5, y - high + 2); ctx.lineTo(x + dx, y - high - 25); ctx.lineTo(x + dx + wide / 2 + 5, y - high + 2); });
+        ctx.fillStyle = css([84, 72, 74]);
+        ctx.fillRect(x + dx - 4, y - high + 9, 8, 9);
+        windows.push([x + dx, y - high + 13]);
+      }
+      return { windows };
+    },
+    //: Somebody who wanted to be nearer the stars, and is.
+    dome(ctx, x, y) {
+      P.shape(ctx, css([214, 208, 198]), () => ctx.rect(x - 32, y - 46, 64, 51));
+      P.shape(ctx, css([176, 168, 164], 0.7), () => ctx.rect(x + 8, y - 46, 24, 51));
+      P.shape(ctx, css([112, 136, 142]), () => ctx.arc(x, y - 46, 36, Math.PI, 0));
+      P.shape(ctx, css([54, 60, 74]), () => { ctx.moveTo(x + 2, y - 48); ctx.lineTo(x + 12, y - 82); ctx.lineTo(x + 24, y - 74); ctx.lineTo(x + 14, y - 48); });
+      P.line(ctx, [[x + 10, y - 58], [x + 32, y - 96]], 7, css([196, 168, 112]));
+      P.shape(ctx, css([92, 68, 56]), () => ctx.rect(x - 24, y - 16, 13, 21));
+      return { windows: [[x - 8, y - 30]] };
+    },
+  });
   //: An island: a hanging root of rock, its grass over the edge, trees at the back, the house, bushes before it.
-  const isle = (kind, about) => (ctx, roll, w, h) => {
+  const isle = (kind, about, { rock: ROCK, grass, leaf, pines }, root) => (ctx, roll, w, h) => {
     const wide = w * roll.of(0.66, 0.84);
     const from = (w - wide) / 2;
     const [ragged, broad] = [P.wave(roll, 0.02, 4), P.wave(roll, 0.007, 2)];
-    const under = (x) => { const u = (x - from) / wide; return u <= 0 || u >= 1 ? TOP : TOP + 24 + shoulder(u) ** 0.8 * (h - TOP - 60) * (0.7 + 0.2 * broad(x) + 0.13 * ragged(x)) * (0.3 + 0.7 * Math.sin(u * Math.PI) ** 1.6); };
+    const under = (x) => { const u = (x - from) / wide; return u <= 0 || u >= 1 ? TOP : TOP + 24 + shoulder(u) ** 0.8 * (h - TOP - 60) * (0.7 + 0.2 * broad(x) + 0.13 * ragged(x)) * (0.3 + 0.7 * Math.sin(u * Math.PI) ** root); };
     P.shape(ctx, css(ROCK), () => { ctx.moveTo(from, TOP); for (let x = from; x <= from + wide; x += 4) ctx.lineTo(x, under(x)); ctx.lineTo(from + wide, TOP); });
     ctx.globalCompositeOperation = "source-atop";
     const deep = ctx.createLinearGradient(0, TOP, 0, h);
@@ -57,19 +87,19 @@
     ctx.fillStyle = deep; ctx.fillRect(0, TOP, w, h);
     for (let i = 0; i < 150; i += 1) { const x = from + roll() * wide; const y = roll.of(TOP, under(x)); P.line(ctx, [[x, y], [x + roll.near(9), y + roll.of(14, 80)]], roll.of(1, 6), css(tone(ROCK, roll() < 0.42 ? 1.34 : 0.6), roll.of(0.16, 0.5))); }
     ctx.globalCompositeOperation = "source-over";
-    for (let i = 0; i < 12; i += 1) { const x = from + roll.of(0.08, 0.92) * wide; P.line(ctx, [[x, TOP + 8], [x + roll.near(6), TOP + roll.of(40, 110)], [x + roll.near(12), TOP + roll.of(90, 190)]], roll.of(1, 2.6), css([92, 108, 66], 0.8)); }
+    for (let i = 0; i < 12; i += 1) { const x = from + roll.of(0.08, 0.92) * wide; P.line(ctx, [[x, TOP + 8], [x + roll.near(6), TOP + roll.of(40, 110)], [x + roll.near(12), TOP + roll.of(90, 190)]], roll.of(1, 2.6), css(tone(grass, 0.78), 0.8)); }
     const top = (x) => TOP - 20 * shoulder(Math.min(1, Math.max(0, (x - from) / wide))) * (0.7 + 0.3 * ragged(x + 900));
     const house = w / 2 + roll.near(wide * 0.16);
     for (let i = 0; i < 9; i += 1) {
       const x = from + roll.of(0.1, 0.9) * wide;
       if (Math.abs(x - house) < 60) continue;
-      if (roll() < 0.5) P.pine(ctx, x, top(x) + 6, roll.of(60, 128), { roll });
-      else P.broadleaf(ctx, x, top(x) + 6, roll.of(54, 112), { roll, many: 0.6, colour: [104, 134, 68] });
+      if (roll() < pines) P.pine(ctx, x, top(x) + 6, roll.of(60, 128), { roll });
+      else P.broadleaf(ctx, x, top(x) + 6, roll.of(54, 112), { roll, many: 0.6, colour: roll.pick(leaf) });
     }
     Object.assign(about, HOUSES[kind](ctx, house, top(house) + 3, roll), { fall: roll() < 0.5 ? from + 16 : from + wide - 16 });
-    P.shape(ctx, css([112, 140, 74]), () => { ctx.moveTo(from - 5, TOP + 6); for (let x = from - 5; x <= from + wide + 5; x += 4) ctx.lineTo(x, top(x)); for (let x = from + wide + 5; x >= from - 5; x -= 6) ctx.lineTo(x, TOP + 12 + 14 * Math.abs(ragged(x * 3)) + (x / 6 % 2 < 1 ? 7 : 0)); });
-    for (let i = 0; i < 70; i += 1) { const x = from + roll() * wide; P.line(ctx, [[x, top(x) + roll.of(2, 14)], [x + roll.near(14), top(x) + roll.of(4, 16)]], 1.6, css(tone([124, 152, 80], roll.of(0.75, 1.3)), 0.6)); }
-    for (let i = 0; i < 7; i += 1) { const x = from + roll.of(0.06, 0.94) * wide; if (Math.abs(x - house) > 30) P.broadleaf(ctx, x, top(x) + 12, roll.of(16, 32), { roll, many: 0.4, colour: [96, 126, 66] }); }
+    P.shape(ctx, css(grass), () => { ctx.moveTo(from - 5, TOP + 6); for (let x = from - 5; x <= from + wide + 5; x += 4) ctx.lineTo(x, top(x)); for (let x = from + wide + 5; x >= from - 5; x -= 6) ctx.lineTo(x, TOP + 12 + 14 * Math.abs(ragged(x * 3)) + (x / 6 % 2 < 1 ? 7 : 0)); });
+    for (let i = 0; i < 70; i += 1) { const x = from + roll() * wide; P.line(ctx, [[x, top(x) + roll.of(2, 14)], [x + roll.near(14), top(x) + roll.of(4, 16)]], 1.6, css(tone(grass, roll.of(0.8, 1.3)), 0.6)); }
+    for (let i = 0; i < 7; i += 1) { const x = from + roll.of(0.06, 0.94) * wide; if (Math.abs(x - house) > 30) P.broadleaf(ctx, x, top(x) + 12, roll.of(16, 32), { roll, many: 0.4, colour: tone(roll.pick(leaf), 0.94) }); }
   };
   //: A sea of cloud, one bank of it: heaped on top and flat below, its crowns in the light and its hollows in the shade.
   function bank(kit, { n, y, tall, far }) {
@@ -115,7 +145,8 @@
   screensaverPlaces.isles = (kit) => {
     const { roll, cells } = kit;
     const T = P.travel(kit);
-    const kinds = Object.keys(HOUSES);
+    const kinds = Object.keys(HOUSES).map((name) => [roll(), name]).sort((a, b) => a[0] - b[0]).slice(0, 4).map(([, name]) => name);
+    const [clime, root] = [roll.pick(CLIMES), roll.of(0.7, 2.6)];
     const about = [{}, {}, {}, {}];
     const DEPTHS = [[0.07, 0.26, 380, [230, 560], 0.6], [0.17, 0.46, 640, [260, 620], 0.38], [0.36, 0.8, 1060, [330, 640], 0.16], [0.66, 1.32, 1900, [400, 660], 0]];
     const S = {
@@ -169,7 +200,7 @@
     }
     return {
       endless: true, line: 760, S, going: 16, world: { sky: ["clear", "fair"], moonlit: 2.3 },
-      paint: () => [L.moonly(kit), ...kinds.map((kind, i) => [`isle${i}`, W, H, isle(kind, about[i]), { share: 1.15 }]), ["sail", 160, 160, sail], ["whale", 480, 176, whale], ["fluke", 108, 100, fluke]],
+      paint: () => [L.moonly(kit), ...kinds.map((kind, i) => [`isle${i}`, W, H, isle(kind, about[i], clime, root * [1, 0.7, 1.3, 1][i]), { share: 1.15 }]), ["sail", 160, 160, sail], ["whale", 480, 176, whale], ["fluke", 108, 100, fluke]],
       frame(k, t) {
         const { back: stage, world } = k;
         stage.sky(world.sky, 820);
