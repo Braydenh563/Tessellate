@@ -308,7 +308,7 @@ function swapNoteRows(...ids) {
     swaps.push([old, entry]);
   }
   for (const [old, entry] of swaps) {
-    const li = window.entryItem(entry, { actions: true, linksShown: notesViewMode !== "rows" ? 2 : 0, host: list });
+    const li = window.entryItem(entry, { actions: true, linksShown: notesViewMode !== "rows" ? (matchMedia("(max-width: 599.98px)").matches ? 1 : 2) : 0, host: list });
     if (old.classList.contains("thread-child")) {
       li.classList.add("thread-child");
       li.style.marginLeft = old.style.marginLeft;

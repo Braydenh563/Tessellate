@@ -16242,6 +16242,10 @@ header#top-bar[data-scrolled="1"],
 /* A phone's card: the offered category gives its width up so it shares the
    line with the category, the chip's words ellipsised. */
 @media (max-width: 599.98px) {
+  #entry-list:not(.is-rows) .entry-links:has(> .entry-links-more) > .link-connection {
+    max-width: calc(100% - 7rem);
+    min-width: 0;
+  }
   #entry-list:not(.is-rows) .entry-meta.note-meta > .chip.filing-offer {
     flex: 1 1 7rem;
     min-width: 0;
