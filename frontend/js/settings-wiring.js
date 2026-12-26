@@ -300,18 +300,6 @@ lockNow.gone = async function () {
   //: The page stays, so what its surfaces hold in memory is let go one by one (space-swap.js has the list).
   if ((await ensureModule("spaceSwap")) && lockedByHand) swapSpace.forget();
 };
-//: **A restore ends every session, this one included, and says what it did before its own reload.** A 401 meanwhile
-//: (a poll here, or another tab's) is that restore, not a lock: `gone` took the page from under "Restored". Every
-//: caller reloads once `send` has answered.
-lockNow.restore = async (send) => {
-  lockNow.restoring = true;
-  try {
-    return await send();
-  } catch (error) {
-    lockNow.restoring = false;
-    throw error;
-  }
-};
 //: The lock screen's word on what was being typed (app.js, `showLockScreen`'s line).
 lockNow.kept = () => {
   if (lockNow.waits) return " What you typed is only in this window: unlock here first.";
@@ -481,9 +469,7 @@ async function lockRequest(mode, password, errorLine) {
         setBusy($("lock-submit"), false);
         throw error;
       }
-      //: At localhost there is no other computer to wait for: the server's line names what marked this page.
-      errorLine.textContent = /localhost$|^127\.|^\[::1\]$/.test(location.hostname) ? error.message
-        : "Waiting for the computer Tessellate runs on. Sign in there, then choose Allow in its notice.";
+      errorLine.textContent = error.message; // the server's own line: where to allow it, or what marked this page
       setBusy($("lock-submit"), true, "Waiting…");
       //: A full wait queue answers at once; a pause keeps that from spinning.
       await new Promise((resolve) => setTimeout(resolve, 3000));
@@ -852,7 +838,7 @@ document.addEventListener("keydown", (e) => {
       // Not a recognised second key, fall through and let this keypress do
       // whatever it would have done anyway.
     } else if (
-      singleKeys && (e.key === "m" || e.key === "t") && !e.ctrlKey && !e.metaKey && !e.altKey
+      singleKeys && (e.key === "m" || e.key === "t") && !e.ctrlKey && chordKeyFree(e)
       //: An open board's M is its highlighter and its T the text tool
       //: (`wbOwnsChord`, whiteboard.js).
       && !boardOwns
@@ -1810,17 +1796,6 @@ function stagedImageUrl(key) {
   return `${STAGED_URL_PREFIX}${key}`;
 }
 
-//: Swap every `staged:<key>` for the url its upload produced. A pure string
-//: function on purpose: it is the step that decides what gets *saved*, so it
-//: is the step worth being able to test on its own.
-function rewriteStagedUrls(content, urlByKey) {
-  let out = content;
-  for (const [key, url] of Object.entries(urlByKey)) {
-    out = out.split(stagedImageUrl(key)).join(url);
-  }
-  return out;
-}
-
 // ROADMAP.md Tier 2 §16c: a file-picker button for Capture; paste and drop already worked. Same `handleFileUpload`, so all three paths insert alike.
 onSurface("notes", () => {
   $("entry-attach-file").addEventListener("click", () => $("entry-attach-file-input").click());
@@ -1842,6 +1817,10 @@ onSurface("notes", () => {
     textarea.dispatchEvent(new Event("input", { bubbles: true }));
   });
 });
+
+//: Not held with another key, and not answered already by what has the focus: T on a calendar day is "today", and it
+//: opened the chord's guide over the calendar as well.
+const chordKeyFree = (e) => !e.metaKey && !e.altKey && !e.defaultPrevented;
 
 //: Off when the reader turned single-key shortcuts off (stored in this
 //: browser, like the other keyboard preferences); on by default.

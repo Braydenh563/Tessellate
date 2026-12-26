@@ -1,5 +1,5 @@
 // note-history.js: one note's History, everything that ever happened to it
-// with a way back to any of it. A lazy piece (app.js LAZY_MODULES), moved out
+// with a way back to any of it. A lazy piece (lazy-entries.js LAZY_MODULES), moved out
 // of menus.js on 2026-10-03 (INBOX 432) to bring the boot scripts back under
 // their gzip total: it runs only when History is chosen from a note's menu,
 // and boot code reaches it through LAZY_ENTRY_POINTS. The words and the actor

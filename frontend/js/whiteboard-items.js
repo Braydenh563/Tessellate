@@ -1374,7 +1374,8 @@
         //: And the width of a topic as wide as its words, for the same reason.
         if (known && this._wbMeasuredW && wbMapNodeSize.hugs(d)) d.width = this._wbMeasuredW;
         if (d.width && (known || (d.height && this.classList.contains("wb-culled")))) {
-          wbMapNodeSizeCache.set(d.id, { w: d.width, h: known || d.height });
+          //: The drawn width too: a topic given a picture keeps the stored width it hugged its words at (L-mindmap-6402).
+          wbMapNodeSizeCache.set(d.id, { w: (known && this._wbMeasuredW) || d.width, h: known || d.height });
           if (known) d.height = known;
           return;
         }

@@ -207,7 +207,7 @@
 #appearance-panel .settings-group > p.muted {
   font-size: var(--text-md);
 }
-#appearance-panel .settings-group .row > input + span.muted {
+#appearance-panel .settings-group .row > input:where([type]) + span.muted {
   font-size: var(--text-lg);
 }
 #appearance-panel :is(.settings-group, .settings-fold)

@@ -20,11 +20,11 @@ SCRIPT = """
 const gcBowScratch = {}, gcBowPoint = () => ({ x: 50, y: 40 });
 const gcTokens = { card: "card", ink: "ink" };
 globalThis.Path2D = class { constructor() { this.at = []; } moveTo(x, y) { this.at.push([x, y]); } arc() {} };
-const node = (x, y) => ({ x, y });
-const run = (edges, k, tree = null, curvedLinks = false) => {
+const node = (x, y, id = 0) => ({ x, y, id });
+const run = (edges, k, tree = null, curvedLinks = false, hl = { hovering: true }) => {
   const drawn = [];
   const ctx = { setLineDash() {}, stroke() {}, fill(path) { drawn.push([this.globalAlpha, this.fillStyle, path.at]); } };
-  gcMarkReasons({ s: { tree }, ctx, k, curvedLinks }, edges.flat());
+  gcMarkReasons({ s: { tree, hoveredId: 0 }, ctx, k, curvedLinks, hl }, edges.flat());
   return drawn;
 };
 const why = (a, b, level = 10) => [{ source: a, target: b, _reasoned: true }, level];
@@ -34,6 +34,7 @@ process.stdout.write(JSON.stringify({
   plain: run([[{ source: node(0, 0), target: node(100, 0), _reasoned: false }, 10]], 1),
   short: run([why(node(0, 0), node(20, 0))], 1), away: run([why(node(0, 0), node(100, 0), 0)], 1),
   faded: run([long, why(node(0, 50), node(100, 50), 2)], 1), boxes: run([long], 1, { box: true }),
+  idle: run([long], 1, null, false, { hovering: false }), elsewhere: run([why(node(0, 0, 1), node(100, 0, 2))], 1),
 }));
 """
 
@@ -69,5 +70,5 @@ def test_the_key_says_what_it_is():
     assert "marked with a dot when you point at either of its notes" in key
 
 
-def test_no_line_is_marked_until_its_note_is_pointed_at():
-    assert "if (over ? !s.searchOver : hl.hovering && byHover) reasoned.push(edge, level);" in SOURCE
+def test_no_line_is_marked_until_its_note_is_pointed_at(drawn):
+    assert drawn["idle"] == drawn["elsewhere"] == []

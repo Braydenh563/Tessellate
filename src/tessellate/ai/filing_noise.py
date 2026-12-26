@@ -78,8 +78,9 @@ _WORK_SENSE = re.compile(r"\bstocks?(?=\s+and\s+flows?\b)|\b(?:backlog|tickets?|
 #: "Shares in BHP", "bought shares with the bonus" keep the word.
 _SHARES_VERB = re.compile(r"(?<!\bmy )(?<!\bour )(?<!\bhis )(?<!\bher )\b(?:shares|stocks)(?=\s+(?:the|a|an|my|our|your|her|his|their|its|it|them|this|that|these|those)\b)", re.I)
 #: "the shares", "200 shares", "BHP shares": what is owned, whatever word follows it ("Sold 200 shares the day before").
-_SHARES_OWNED = re.compile(r"(?:\b(?:the|these|those|some|any|more|all|of|other)|\d[\d,.]*%?)\s+$", re.I)
-_TICKER = re.compile(r"\b[A-Z][A-Z0-9.]{1,5}\s+$")
+#: Both read text whose trailing space is already off: `\s+$` tried again at every space of a long run.
+_SHARES_OWNED = re.compile(r"(?:\b(?:the|these|those|some|any|more|all|of|other)|\d[,.]*%?)$", re.I)
+_TICKER = re.compile(r"\b[A-Z][A-Z0-9.]{1,5}$")
 #: A sentence that buys, sells or prices speaks of money, so its shares are money too: a doubt keeps the hold.
 _MONEY_SENTENCE = re.compile(r"\b(?:buy|buying|bought|sell|selling|sold|own|owns|owned|trade[ds]?|trading|dividends?|invest\w*|portfolio|price[ds]?|worth|market|transfer\w*)\b", re.I)
 
@@ -91,7 +92,9 @@ def _without_shared(text: str) -> str:
         start = max(text.rfind(stop, 0, found.start()) for stop in ".!?\n") + 1
         ends = [at for stop in ".!?\n" if (at := text.find(stop, found.end())) >= 0]
         before = text[start:found.start()]
-        money = _SHARES_OWNED.search(before) or _TICKER.search(before) or _MONEY_SENTENCE.search(text[start:min(ends, default=len(text))])
+        near = before.rstrip()
+        owned = near != before and (_SHARES_OWNED.search(near) or _TICKER.search(near))
+        money = owned or _MONEY_SENTENCE.search(text[start:min(ends, default=len(text))])
         return found.group() if money else " "
 
     return _SHARES_VERB.sub(verb, text)

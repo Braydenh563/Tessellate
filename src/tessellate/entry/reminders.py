@@ -119,7 +119,7 @@ def update(session: Session, reminder_id: int, body: ReminderUpdate, tz_offset_m
         reminder.priority = body.priority
     if body.recurring is not None:
         if body.recurring != reminder.recurring:
-            reminder.repeat_day = None
+            reminder.repeat_day = reminder.skip_dates = None
         reminder.recurring = body.recurring
     if body.alert_minutes is not None:
         reminder.alert_minutes = body.alert_minutes or None

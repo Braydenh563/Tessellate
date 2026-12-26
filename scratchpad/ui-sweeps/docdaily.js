@@ -21,8 +21,7 @@ const ok = (n, c, d) => {
   await page.evaluate(() => switchTab("documents"));
   await page.waitForTimeout(2200);
 
-  //: The Timeline's bundle loads with its first press (L-general-153); dailyNoteTitle is its. The whole bundle, as the
-  //: app loads it: timeline.js alone replaced the stand-in, so the tab's first press drew without its other files.
+  //: the Timeline loads as one set with its first press (L-general-153); dailyNoteTitle is in it, and one file alone draws no rows.
   await page.evaluate(() => ensureModule("timeline"));
   const gallery = await page.evaluate(() => {
     const daily = DOC_TEMPLATES.find((t) => t.id === "daily");

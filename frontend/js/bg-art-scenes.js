@@ -40,7 +40,6 @@
   }
   function colours(name) {
     const value = getComputedStyle(document.documentElement).getPropertyValue(name).trim();
-    colours[name] = value;
     return (value.match(/#[0-9a-f]{3,8}\b|\b(?:rgb|hsl|oklch|color)a?\([^()]*\)/gi) || [value || "#888"]).map((one) => {
       read.clearRect(0, 0, 1, 1);
       read.fillStyle = one;
@@ -119,10 +118,13 @@
     return Array.from({ length: STOPS + 1 }, (_, i) => flip(bend(flip((i / STOPS) * 255))) / 255);
   }
 
-  //: The quiet text a shade nearer the full ink, while there is a background behind it; none given puts its own back.
+  //: The quiet text a shade nearer the full ink, while there is a background behind it (`up`); without one, its own again.
   //: Settings has a ground of its own and keeps the theme's: the background's switch stands in it, and does not restyle it.
-  function quietText(colour) {
-    for (const [el, shade] of [[document.body, colour], [$("settings-modal"), colour && colours["--muted"]]]) {
+  //: A mix of the theme's own two, not a colour worked out from them: it follows a new theme in the theme's own style pass. As
+  //: a colour it was a frame late, and writing it restyled the page a second time (L-general-6850).
+  const DEEPER_TEXT = `color-mix(in srgb, var(--muted-theme), var(--ink) ${DEEPER * 100}%)`;
+  function quietText(up) {
+    for (const [el, shade] of [[document.body, up && DEEPER_TEXT], [$("settings-modal"), up && "var(--muted-theme)"]]) {
       if (!shade) el?.style.removeProperty("--muted");
       else if (el && el.style.getPropertyValue("--muted") !== shade) el.style.setProperty("--muted", shade);
     }
@@ -131,10 +133,10 @@
   function deeper() {
     const [[muted], [ink]] = [coloursOf("--muted"), coloursOf("--ink")];
     const words = muted.map((v, i) => Math.round(v + (ink[i] - v) * DEEPER));
-    quietText(`rgb(${words.join(" ")})`);
+    quietText(true);
     return words;
   }
-  window.BgArtKit.words = (up) => void (up ? deeper() : quietText(""));
+  window.BgArtKit.words = (up) => void (up ? deeper() : quietText(false));
   const strength = () => Number(getComputedStyle(document.documentElement).getPropertyValue("--bg-art-opacity")) || 0.45;
   //: The rule as it stands now, for a canvas style, which makes its own colours: each is held to it as it is made
   //: (`bgCapRgb`, bg-art.js). `to` is where one that breaks it is taken: black on a dark page, white on a light one.
@@ -381,7 +383,7 @@
         deaf();
         scene?.stop();
         delete layer.dataset.read;
-        if (!document.querySelector(".bg-art-layer[data-read]")) quietText("");
+        if (!document.querySelector(".bg-art-layer[data-read]")) quietText(false);
       },
     };
   }
@@ -429,7 +431,7 @@
         deaf();
         it?.stop();
         delete layer.dataset.read;
-        if (!document.querySelector(".bg-art-layer[data-read]")) quietText("");
+        if (!document.querySelector(".bg-art-layer[data-read]")) quietText(false);
       },
       get pace() { return it?.pace; },
     };

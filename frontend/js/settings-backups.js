@@ -51,10 +51,10 @@
   async function change(item, act, redraw) {
     try {
       if (act === "restore") {
+        await ensureModule("settingsControls"); // lockNow.restore
         const result = await lockNow.restore(() => apiJson("/backups/restore", { method: "POST", body: JSON.stringify({ name: item.name }) }));
         toast(restored(result));
-        setTimeout(() => location.reload(), result.held || result.missing ? 8000 : 1200);
-        return;
+        return setTimeout(() => location.reload(), result.held || result.missing ? 8000 : 3000);
       } else {
         await apiJson(`/backups/${item.name}`, { method: "DELETE" });
       }
