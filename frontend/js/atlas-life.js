@@ -613,7 +613,7 @@
       box.atlasPace = pace !== 1;
     }
     //: Nor while the page scrolls (`atlasTailCalm.scroll` holds them and plays them back).
-    if (!atlasTailCalm.resting(box, tail.state) && !atlasTailCalm.scroll.on && (box.atlasLoopsOn !== loops || now - (box.atlasLoopsAt || 0) > 1000)) {
+    if (!atlasTailCalm.resting(box, tail.state) && !atlasTailCalm.scroll.on && !box.atlasDozing && (box.atlasLoopsOn !== loops || now - (box.atlasLoopsAt || 0) > 1000)) {
       box.atlasLoopsOn = loops;
       box.atlasLoopsAt = now;
       for (const anim of box.atlasLoops || []) if (loops !== (anim.playState === "running")) loops ? anim.play() : anim.pause();
@@ -718,6 +718,20 @@
   //: pointer, key, wheel or touch; the first input after a rest calls every waker, so a stopped loop starts within a frame.
   atlasTailCalm.rest = { at: performance.now(), wake: new Set(), after: 2000, wakeMs: 300 };
   const ATLAS_REST_MOVE_MS = 100;
+  //: **"Always alive" dozes** (L-general-3500: 760 to 889 ms/s of main thread on the Graph at 4x, 87 still): 30 s with no
+  //: input at all (`rest.input`: a far mouse and any key count here) and the figure falls to the lite set's loops and no
+  //: morph, keeping its sway, breath, blink and looks. Paused, never reset, so it comes back without a jump.
+  atlasTailCalm.rest.input = atlasTailCalm.rest.at;
+  atlasTailCalm.rest.dozeAfter = 30000;
+  atlasTailCalm.rest.dozed = new Set();
+  atlasTailCalm.doze = (box, host, on) => {
+    if (!on === !host.hasAttribute?.("data-atlas-idle")) return;
+    if (on) host.setAttribute("data-atlas-idle", "");
+    else host.removeAttribute("data-atlas-idle");
+    for (const a of box.atlasLoops || []) on ? a.pause() : a.play();
+    box.atlasLoopsOn = undefined;
+    box.atlasDozing = on;
+  };
   //: **Whether the rest may hold now** (the owner, 2026-11-10, decision 55: a setting, the full animation on mains power only): Settings, Appearance,
   //: "Motion at rest" (`avatar-buddy-rest`): "still" (the default, L-general-47: alive at rest was +340 to +563 ms/s of main thread, resting
   //: +24) always rests, "mains" (opt-in) rests on battery, "always" never rests. Read once a second; a machine that cannot say (`getBattery`)
@@ -808,6 +822,13 @@
     const acts = (host) => (String(host.className).match(/\bnmb-act-[\w-]+/g) || []).join(" ");
     const resting = atlasTailCalm.resting(box, state);
     r.on = resting;
+    const figure = box.closest("#nm-buddy, #desk-pet");
+    if (figure) {
+      const dozing = !resting && r.mode === "always" && performance.now() - r.input > r.dozeAfter && !/\bnmb-(walking|think|music|reading|dodge|stir|fitting)/.test(figure.className) && !atlasTailCalm.busyAct(figure.className);
+      atlasTailCalm.doze?.(box, figure, dozing);
+      if (dozing) r.dozed?.add(box);
+      else r.dozed?.delete(box);
+    }
     if (resting && !r.held) {
       const host = box.closest("#nm-buddy, #desk-pet");
       //: Under a board gesture the looks already easing are held too (a gaze's translate, a lean's rotate): each eased frame repainted the figure (zoom step 58 to 66ms, 15 to 34 with no companion).
@@ -848,8 +869,15 @@
   //: Typing in a field is not the companion's business (B54: 3.4 times the layouts), nor is a key elsewhere (`rest.mine`).
   for (const type of typeof document.addEventListener === "function" ? ["pointermove", "pointerdown", "keydown", "wheel", "touchstart"] : []) {
     document.addEventListener(type, (event) => {
-      if (type === "keydown" && !atlasTailCalm.rest.mine(event)) return;
       const r = atlasTailCalm.rest;
+      r.input = performance.now();
+      //: A dozing figure is whole again in this event, before any of the filters below (`atlasTailCalm.doze`).
+      if (r.dozed?.size) {
+        for (const box of r.dozed) atlasTailCalm.doze(box, box.closest("#nm-buddy, #desk-pet"), false);
+        r.dozed.clear();
+        r.wake.forEach((fn) => fn());
+      }
+      if (type === "keydown" && !atlasTailCalm.rest.mine(event)) return;
       //: Nor is a board's own pan or zoom (`resting`): counted, it played the 103 loops after every gesture (mapperf zoom step 0, 39 to 145ms).
       if (globalThis.document?.querySelector?.("#nm-buddy")?.hasAttribute?.("data-board-moving")) return;
       if ((type === "pointermove" || type === "pointerdown") && atlasTailCalm.rest.far(event)) return;

@@ -332,6 +332,14 @@
         m.timer = setTimeout(step, 1000);
         return;
       }
+      //: Dozing (L-general-3500): the shapes hold where they are, the irises go on; the calm tail keeps its own timer.
+      if (box.closest("#nm-buddy, #desk-pet")?.hasAttribute?.("data-atlas-idle")) {
+        if (buddy) atlasBlink.saccade.pace(!box.closest(".nm-viewer-figure"));
+        m.at = 0;
+        m.g = m.gain;
+        m.timer = setTimeout(step, 1000);
+        return;
+      }
       //: While the page scrolls the shapes hold (`atlasTailCalm.scroll`); the clock stops with them, so they take up where they were.
       if (atlasTailCalm.scroll.on) {
         m.at = 0;

@@ -178,6 +178,7 @@ FRONT_TOPICS: list[dict] = [
             "- Two seconds after your last move it can go still to save power, and your next move wakes it.\n"
             "- Motion at rest is still when idle (the default), alive on mains power only (still the moment you unplug), or always alive.\n"
             "- Always alive still goes quiet on a computer too slow for it.\n"
+            "- Always alive moves more lightly after 30 seconds without input, and fully again at once.\n"
             "- To keep it still, set Corner companion to Off in Settings, Appearance, Atlas and faces."
         ),
         "badge": {"label": "Corner companion", "section": "appearance", "target": "avatar-buddy-row"},
