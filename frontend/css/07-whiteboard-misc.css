@@ -2959,10 +2959,14 @@ summary:not(.icon-only):not(.icon-button):not(.story-mode-btn):is(:focus-visible
    transparent border and `background-clip: padding-box`, the standard way
    to get breathing room around it without a track to draw. Element-level
    rules that opt out entirely (`#tab-bar` sets `scrollbar-width: none`) are
-   id-scoped and still win. */
+   id-scoped and still win. The colour inherits, so it is mixed once and not on
+   every element at each restyle; the lock screen has its own ink. */
 * {
   box-sizing: border-box;
   scrollbar-width: thin;
+}
+:root,
+#lock-overlay {
   scrollbar-color: color-mix(in srgb, var(--ink) 28%, transparent) transparent;
 }
 ::-webkit-scrollbar {
