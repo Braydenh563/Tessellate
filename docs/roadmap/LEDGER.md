@@ -14,10 +14,10 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | documents | 0 | 4 | 0 | 0 | 2 | 4 |
 | mindmap | 0 | 8 | 0 | 0 | 4 | 8 |
 | ui-modernisation | 0 | 38 | 0 | 0 | 10 | 38 |
-| timeline | 0 | 4 | 0 | 0 | 1 | 4 |
+| timeline | 0 | 3 | 0 | 0 | 1 | 3 |
 | world-class | 0 | 40 | 0 | 0 | 9 | 40 |
 | general | 0 | 96 | 1 | 0 | 18 | 97 |
-| all | 0 | 235 | 4 | 1 | 67 | 239 |
+| all | 0 | 234 | 4 | 1 | 67 | 238 |
 
 ## Dispatch
 
@@ -206,7 +206,6 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 ## Owner calls
 
 Rows only the owner can decide. A recommendation is taken per standing order 3 unless the row says it remakes a decision.
-- [ ] **L-timeline-3160** `timeline` open, S: Dashboard and Timeline, taste to settle: Quick access's fifth tile alone on a second row at 820; the first visible Timeline row undated once its day's head scrolls off; Recently added cut mid-line at its card's end; Clock and text look over the tab bar at 390; Today floating on an empty Timeline at 390. From Dashboard and Timeline review, 2026-12-22. Evidence: measured in the app at those widths, both themes; nothing overlaps a control. Owner, 2026-12-26: "Fix all five (Recommended)": the tidiest fix for each, nothing removed.
 - [ ] **L-general-3820** `general` open, M: The updater accepts an older genuine installer offered as the newest version. From the security review w-security-1222, 2026-12-22. Evidence: The signature covers the file's SHA-256 only (`core/update_verify.py`, `packaging/sign_release.py`), so someone who can edit the release listing can offer a signed 0.3 installer as 9.9 and it runs (reviewer's probe against `refusal`). Fix: sign version plus hash in the release step, accept both forms for one release, then require the new one. It touches release.yml's output, so a trial release is needed first. Owner, 2026-12-23: yes, after PR 391 merges, with one trial pre-release.
 
 ## Needs hardware
