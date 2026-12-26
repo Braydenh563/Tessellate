@@ -1,4 +1,6 @@
-"""The document card scrolls down only: a head rounded one pixel wide at 150% drew a sideways bar (L-documents-8502)."""
+"""Source text: the bar needs a real window at 150% scaling, measured by hand.
+
+The document card scrolls down only: a head rounded one pixel wide at 150% drew a sideways bar (L-documents-8502)."""
 
 import re
 from pathlib import Path
