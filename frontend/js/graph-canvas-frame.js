@@ -424,12 +424,14 @@
   }
 
   function gcMarkReasons(f, lines) {
-    const { s, ctx, k, curvedLinks } = f;
+    const { s, ctx, k, curvedLinks, over, hl } = f;
+    if (over ? s.searchOver : !hl.hovering) return; // nothing is pointed at
     if (s.tree?.box) return; // drawn as squares or stacked arcs, not lines with a middle to read
     const levels = new Map();
     for (let i = 0; i < lines.length; i += 2) {
       const edge = lines[i], level = lines[i + 1];
       const { source: a, target: b } = edge;
+      if (!over && a.id !== s.hoveredId && b.id !== s.hoveredId) continue;
       if (!edge._reasoned || !level || Math.hypot(a.x - b.x, a.y - b.y) * k < GC_REASON_LINE_PX) continue;
       if (!levels.has(level)) levels.set(level, new Path2D());
       const { x, y } = gcLineMiddle(s, edge, a, b, curvedLinks);
@@ -502,7 +504,7 @@
       const level = Math.round(gcSmooth(lit) * 10);
       if (edge._styleEpoch !== s.epoch) gcEdgeLook(edge, a, b, simLo, simHi, s.epoch);
       const similar = edge._similar;
-      if (over ? !s.searchOver : hl.hovering && byHover) reasoned.push(edge, level);
+      reasoned.push(edge, level);
       //: **A line between clusters is quiet until asked about** (INBOX 693,
       //: the owner: cross-cluster links "thin and muted (only highlighted on
       //: hover)"). The clusters are what the map says; the lines between them

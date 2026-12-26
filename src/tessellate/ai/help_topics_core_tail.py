@@ -1469,7 +1469,7 @@ TAIL_TOPICS.extend(
                 "- Plus and minus zoom, 0 fits the whole map (Ctrl too), Shift and the arrows pan, and Esc leaves.\n"
                 "## Mouse\n- Drag a note to move it; double-click pins it, again frees.\n"
                 "- Hold Alt and drop one note onto another to link them. Double-click empty space to add a note.\n"
-                "- Private on that form seals the note, and ? says more.\n"
+                "- Private on that form seals the note.\n"
                 "- Hover a note for its dates, links and properties. Move onto the card to use it; Esc hides it.\n"
                 "## Lines and legend\n- Press a line for what it is, its reason, how sure and its two notes.\n"
                 "- Point at a note and a dot marks each of its links that has a reason. A link also has Edit reason, Two-way and Remove.\n"
