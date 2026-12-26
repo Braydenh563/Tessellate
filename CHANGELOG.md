@@ -11,6 +11,7 @@ below). Versioning is `0.x` while the app stabilises.
 - Windows launcher: with several Pythons installed, start.bat now picks 3.13, 3.12 or 3.11 before a newer untested one.
 - Windows launcher: eight `[!]` warning lines in `start.bat` printed `[ESC` and lost their words; they print the mark and the whole sentence.
 - macOS and Linux launcher: a first run picks `python3.13`, `3.12` or `3.11` before a newer untested `python3`, as `start.bat` does.
+- macOS: `start.sh --shortcut` names its Finder alias Tessellate, so `uninstall.sh --shortcuts` finds it (it was called "start.sh alias" and was left behind); one an earlier version made is removed too.
 - Back while a question is on screen (delete this, name this) closes the question and stays on the page; it used to change the page behind it.
 - Back (browser button or a phone's gesture) now closes quick note, New goal, the templates, New space and the other dialogs like them; it used to do nothing.
 - Keyboard: after deleting several selected notes, focus is on the next note rather than lost.

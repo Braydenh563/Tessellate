@@ -1557,3 +1557,51 @@ class TestBatMarksSurviveDelayedExpansion:
                         wrong.append(f"{bat.name}:{number} {line.strip()[:60]}")
         assert seen >= 9, "the marks moved: this check no longer sees them"
         assert not wrong, "\n".join(wrong)
+
+
+#: What Finder does for `make alias file`: it names the alias "start.sh alias" unless given a name, and says where an
+#: alias points. Real macOS printed "Alias created" and the dry run found none (device-checks run 51944330516).
+_FAKE_FINDER = r"""#!/bin/bash
+script="$2"
+if [[ "$script" == *"make alias file"* ]]; then
+  name="start.sh alias"
+  [[ "$script" =~ name:\"([^\"]+)\" ]] && name="${BASH_REMATCH[1]}"
+  [ -e "$HOME/Desktop/$name" ] && exit 1
+  [[ "$script" =~ POSIX\ file\ \"([^\"]+)\" ]] && echo "${BASH_REMATCH[1]}" > "$HOME/Desktop/$name"
+  exit 0
+fi
+[[ "$script" =~ alias\ file\ \"([^\"]+)\" ]] && cat "$HOME/Desktop/${BASH_REMATCH[1]}"
+"""
+
+
+@pytest.mark.skipif(sys.platform == "win32", reason="start.sh")
+class TestMacShortcutIsFoundByTheUninstaller:
+    def _mac(self, tmp_path: Path) -> tuple[Path, Path, dict]:
+        repo = _scratch_repo(tmp_path)
+        bin_dir, home = tmp_path / "bin", tmp_path / "home"
+        bin_dir.mkdir()
+        (home / "Desktop").mkdir(parents=True)
+        for name, body in (("uname", "#!/bin/sh\necho Darwin\n"), ("osascript", _FAKE_FINDER)):
+            (bin_dir / name).write_text(body)
+            (bin_dir / name).chmod(0o755)
+        return repo, home / "Desktop", dict(os.environ, HOME=str(home), PATH=f"{bin_dir}{os.pathsep}{os.environ['PATH']}")
+
+    def _run(self, repo: Path, env: dict, *args: str) -> str:
+        done = subprocess.run(["bash", *args], cwd=repo, env=env, capture_output=True, text=True, timeout=120, check=False)
+        assert done.returncode == 0, done.stdout + done.stderr
+        return done.stdout
+
+    def test_the_alias_it_makes_is_the_one_the_dry_run_lists(self, tmp_path):
+        repo, desktop, env = self._mac(tmp_path)
+        for _ in range(2):  # a second --shortcut replaces the first rather than failing
+            assert "on your Desktop" in self._run(repo, env, "./start.sh", "--shortcut")
+        assert [p.name for p in desktop.iterdir()] == ["Tessellate"]
+        assert str(desktop / "Tessellate") in self._run(repo, env, "./uninstall.sh", "--dry-run", "--shortcuts")
+
+    def test_an_alias_an_earlier_version_named_is_listed_only_when_it_is_this_copy(self, tmp_path):
+        repo, desktop, env = self._mac(tmp_path)
+        old = desktop / "start.sh alias"
+        old.write_text(f"{repo}/start.sh\n")
+        assert str(old) in self._run(repo, env, "./uninstall.sh", "--dry-run", "--shortcuts")
+        old.write_text("/somewhere/else/start.sh\n")
+        assert str(old) not in self._run(repo, env, "./uninstall.sh", "--dry-run", "--shortcuts")

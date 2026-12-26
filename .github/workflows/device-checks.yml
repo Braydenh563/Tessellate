@@ -1,18 +1,30 @@
 # Device checks: what only a real Windows or macOS machine can show, run on
 # GitHub's hosted runners (packaging/device_check.py holds the assertions).
-# By hand from the Actions tab, or by pushing a branch named device-checks/*.
-# Never on a pull request, never required, and it publishes nothing.
+# Runs on a push to main or the ledger branch that touches what these checks
+# cover (launchers, packaging, desktop and overlay code), and by hand from the
+# Actions tab. Never on a pull request, never required, and it publishes nothing.
 name: Device checks
 
 on:
   workflow_dispatch:
   push:
     branches:
-      - "device-checks/**"
-      - "claude/w-winrunner2-1226"
+      - main
+      - "claude/hub-1219-ledger"
+      - "claude/w-winrunner2-1226"  # this branch's own runs; goes before the merge
     paths:
-      - "packaging/device_check.py"
       - ".github/workflows/device-checks.yml"
+      - "*.bat"
+      - "*.sh"
+      - "packaging/**"
+      - "scripts/splash.ps1"
+      - "src/tessellate/__main__.py"
+      - "src/tessellate/launcher_*.py"
+      - "src/tessellate/core/hotkey.py"
+      - "src/tessellate/core/launch_status.py"
+      - "src/tessellate/core/window_*.py"
+      - "src/tessellate/core/overlay/**"
+      - "src/tessellate/search/searxng_*.py"
 
 permissions:
   contents: read

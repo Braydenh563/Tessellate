@@ -885,7 +885,10 @@ mm_shortcut() {
   if [ "$(uname)" = "Darwin" ]; then
     local desktop="$HOME/Desktop"
     [ -d "$desktop" ] || mm_fail "No Desktop folder at $desktop." "Create it, or start the app from this folder."
-    if osascript -e "tell application \"Finder\" to make alias file to POSIX file \"$here/start.sh\" at POSIX file \"$desktop\"" >/dev/null 2>&1; then
+    # Named, or Finder calls it "start.sh alias", which uninstall.sh does not
+    # look for; and Finder refuses a name that is taken, so ours goes first.
+    rm -f "$desktop/Tessellate" 2>/dev/null
+    if osascript -e "tell application \"Finder\" to make alias file to POSIX file \"$here/start.sh\" at POSIX file \"$desktop\" with properties {name:\"Tessellate\"}" >/dev/null 2>&1; then
       echo " ${TEAL}[done]${RESET} Alias to start.sh created on your Desktop."
     else
       # A symlink is not a Finder alias, but it opens the same file and it

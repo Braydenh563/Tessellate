@@ -226,6 +226,13 @@ if [ "$SHORTCUTS" = "1" ]; then
 $path"
     fi
   done
+  # A Mac alias an earlier version made took Finder's own name. Another copy of
+  # the app would have the same one, so only one that points here is listed.
+  old="$HOME/Desktop/start.sh alias"
+  if [ "$(uname)" = "Darwin" ] && [ -f "$old" ] && [ "$(osascript -e 'tell application "Finder" to get POSIX path of ((original item of alias file "start.sh alias" of desktop) as alias)' 2>/dev/null)" = "$(pwd)/start.sh" ]; then
+    SHORTCUT_PATHS="$SHORTCUT_PATHS
+$old"
+  fi
 fi
 
 # Start with this computer (Settings, About, Maintenance): always, with or
