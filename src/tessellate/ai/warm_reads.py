@@ -54,8 +54,10 @@ def warm_code() -> None:
 
     turns = afterunlock.Turns()
     for module in pkgutil.iter_modules(ai.__path__):
-        if module.name.endswith("_provider"):
-            continue  # an engine loads when it is the one chosen, and an extra may not be installed
+        #: An engine loads when it is the one chosen, and an extra may not be installed. The tool model's module is asked
+        #: for the answer's voice by every turn, installed or not (`chat_service_assist._answer_voice`).
+        if module.name.endswith("_provider") and module.name != "needle_provider":
+            continue
         importlib.import_module(f"{ai.__name__}.{module.name}")
         turns.rest()
     lazyre.compile_ahead(turns.rest)

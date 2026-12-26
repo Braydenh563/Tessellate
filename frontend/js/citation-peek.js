@@ -32,15 +32,16 @@
   function citationPeekText(content, start, end, title = "") {
     const text = String(content || "");
     const lead = citationTitleEnd(text, title);
+    if (Number.isInteger(start) && Number.isInteger(end)) [start, end] = [textPlace(text, start), textPlace(text, end)];
     const hasPassage = Number.isInteger(start) && Number.isInteger(end) && end > start && end <= text.length;
     if (!hasPassage) {
       const opening = plainText(text.slice(lead));
-      return { before: "", passage: "", after: opening.length > 280 ? `${opening.slice(0, 279)}…` : opening };
+      return { before: "", passage: "", after: opening.length > 280 ? `${opening.slice(0, wholeCut(opening, 279))}…` : opening };
     }
     //: A passage that opens with the title line starts under it (L-ui-modernisation-3106): the card has said the title.
     if (start < lead && end > lead) start = lead;
-    const from = Math.max(start >= lead ? lead : 0, start - CITATION_PEEK_CONTEXT);
-    const to = Math.min(text.length, end + CITATION_PEEK_CONTEXT);
+    const from = wholeCut(text, Math.max(start >= lead ? lead : 0, start - CITATION_PEEK_CONTEXT));
+    const to = wholeCut(text, Math.min(text.length, end + CITATION_PEEK_CONTEXT));
     //: `plainText` trims, so the spacing at each join is put back from the
     //: note itself: a space where the note had one, none where the passage
     //: ends against its own full stop.
