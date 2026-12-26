@@ -13,11 +13,11 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | whiteboard | 0 | 3 | 0 | 0 | 3 | 3 |
 | documents | 0 | 2 | 0 | 0 | 2 | 2 |
 | mindmap | 0 | 2 | 0 | 2 | 7 | 2 |
-| ui-modernisation | 0 | 14 | 4 | 0 | 23 | 18 |
+| ui-modernisation | 0 | 14 | 4 | 1 | 23 | 18 |
 | timeline | 0 | 1 | 0 | 0 | 4 | 1 |
 | world-class | 0 | 9 | 5 | 0 | 18 | 14 |
 | general | 0 | 54 | 6 | 0 | 21 | 60 |
-| all | 0 | 127 | 15 | 3 | 106 | 142 |
+| all | 0 | 127 | 15 | 4 | 106 | 142 |
 
 ## Dispatch
 
@@ -108,6 +108,7 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-ui-modernisation-6604** `ui-modernisation` open, S: A tap on a note row on a phone opened nothing once in CI. From hub-a. Evidence: CI 51929468492 UI sweeps 4 of 5, link @390 dark; six local runs passed; openRow now says what the page saw of the tap Looked 2026-12-26 (w-spots-1226): not reproduced here, left until CI says what the page saw.
 - [ ] **L-ui-modernisation-7200** `ui-modernisation` open, M: Move an icon button's box and `button.small` into @layer components (07, 01), then the looks into @layer overrides. From w-cssplain-1226. Evidence: with both in the layer 43 kinds of element change in samecss.js: side padding 4.08 to 0 on the help toggles, 3.84 to 8 on .entry-actions, 0 to 12.8 in .seg, min-height 28 to 0 in .header-cluster; delete or correct each woken line, then move the rule; .select-opener's height is still set per bar in 10 sheets
 - [ ] **L-ui-modernisation-6800** `ui-modernisation` partly, M: Settings sections take 170 to 300 ms to come on a first visit. From w-tabmotion-1226. Evidence: scratchpad/ui-sweeps/tabmotion.js GROUPS=settings, 1920: 168 to 303 ms from press to section at 1x on a first visit (nothing moves; the one before stays up), Appearance one task of 205 ms at 4x with 115 of script in the press (settings.js) Partly 2026-12-26 (w-speedthree-1226): the pointer on a row builds the section and asks for its lists (`sectionAhead`); eight sections that write only to themselves come in 98 to 203 ms from 220 to 513 (1x, 2,000 notes, busy machine). Left: Profile, General, Personas, Account and Search index (about 240 to 320) wait for `renderPrefs`, which writes to every open field, so a passing pointer must not run it; next: read `/preferences` ahead without the writes. Then (same day): the gear under the pointer builds the window and brings its files: longest task 193 to 73 ms, total 1,335 to 630 at 4x; with its first section made ready too, 40 to 33 and 424 to 227 at 1x.
+- [ ] **L-ui-modernisation-8505** `ui-modernisation` owner-call, M: The larger constellation is easy to use: the picked note centred, one bar, zoom, a way back, and its panel shows everything a note holds. From owner 2026-12-26. Evidence: 'the notebook constellation is also a little awkward to use and interact with ux wise'. Built and held 2026-12-26: a revert of this repo's commit "Hold: the larger constellation" brings it back; waits for the owner's look at the pictures.
 - [ ] **L-ui-modernisation-8506** `ui-modernisation` open, L: One rail and one line instead of three bars, and hold Alt to see every key. From owner 2026-12-26, design page, yes. Evidence: INBOX 1999 16:14Z; set A shell, keys; w-design-blend
 - [ ] **L-ui-modernisation-8507** `ui-modernisation` open, L: Today on the Dashboard: one sentence, one box, one floor of tiles. From owner 2026-12-26, design page, yes. Evidence: INBOX 1999 16:14Z; set A today; w-design-blend
 
