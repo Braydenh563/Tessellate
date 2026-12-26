@@ -592,6 +592,7 @@ $("notif-mark-all-read")?.addEventListener("click", () => {
 //: what they set up.
 onSurface("notes", initNotesSubtabs);
 //: The server's limits, for every message that names one (shares initAuth's own status read).
+if (SHORTCUT_MAC) lazyFiles(["/js/mac-chords.js"]);
 apiJson("/auth/status", { silent: true, cacheMs: 3e3 }).then(prefs.useLimits, () => {});
 //: A timer left running across a reload: load the module that restores it.
 if (prefs.has("utility-clocks")) ensureModule("utilities");
