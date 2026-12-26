@@ -1,4 +1,6 @@
-"""The backgrounds drawn on the ground, and the redrawn ones (L-ui-modernisation-8500): what each picture must hold."""
+"""Source text: the builders run in node on a canvas that writes down its calls, as a browser gives back only pixels.
+
+The backgrounds drawn on the ground, and the redrawn ones (L-ui-modernisation-8500): what each picture must hold."""
 
 import json
 import shutil

@@ -201,7 +201,6 @@
         fps: FPS,
         darkCap: 0.13,
         lightFloor: 0.42,
-        warm: true,
         init() {
           const g = p.drawingContext;
           bw = p.canvas.width; bh = p.canvas.height;
@@ -220,6 +219,7 @@
             const s = (i - 256) / 256, a = Math.min(1, Math.abs(s)) ** 0.8, to = s > 0 ? lit : shade;
             SLOPES[i] = bgPixel(still.map((c, n) => Math.round(c + (to[n] - c) * a)), Math.round(255 * (0.5 + 0.5 * a)));
           }
+          if (!ctx.still) this.settle(); // begun before anybody looks: an empty pond filled up for half a minute
         },
         settle() {
           for (let i = 0; i < 70; i++) this.step();

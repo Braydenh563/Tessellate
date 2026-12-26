@@ -22,6 +22,78 @@
     return side * y;
   }
 
+  // One line of the map: marching squares, a cell's crossing pair at a time.
+  function bgTrace(g, high, cols, rows, CELL, h) {
+    for (let r = 0; r < rows - 1; r++) {
+      for (let c = 0; c < cols - 1; c++) {
+        const at = r * cols + c;
+        const a = high[at] - h, b = high[at + 1] - h, d = high[at + cols] - h, e = high[at + cols + 1] - h;
+        const which = (a > 0 ? 1 : 0) | (b > 0 ? 2 : 0) | (e > 0 ? 4 : 0) | (d > 0 ? 8 : 0);
+        if (!which || which === 15) continue;
+        const x = c * CELL, y = r * CELL;
+        const top = x + CELL * a / (a - b), foot = x + CELL * d / (d - e), left = y + CELL * a / (a - d), right = y + CELL * b / (b - e);
+        switch (which) {
+          case 1: case 14: g.moveTo(x, left); g.lineTo(top, y); break;
+          case 2: case 13: g.moveTo(top, y); g.lineTo(x + CELL, right); break;
+          case 3: case 12: g.moveTo(x, left); g.lineTo(x + CELL, right); break;
+          case 4: case 11: g.moveTo(x + CELL, right); g.lineTo(foot, y + CELL); break;
+          case 6: case 9: g.moveTo(top, y); g.lineTo(foot, y + CELL); break;
+          case 7: case 8: g.moveTo(x, left); g.lineTo(foot, y + CELL); break;
+          default: g.moveTo(x, left); g.lineTo(which === 5 ? foot : top, which === 5 ? y + CELL : y); g.moveTo(which === 5 ? top : foot, which === 5 ? y : y + CELL); g.lineTo(x + CELL, right);
+        }
+      }
+    }
+  }
+
+  //: A groove is a dark line and a light one under it: which ink, how far down, how thick. Rings about a stone are RING apart.
+  const INKS = [[0, 0, 2.4], [1, 2.1, 1.3]], RING = 10;
+  //: One stone and its three rings.
+  function bgStone(g, s, ctx, rand, inks) {
+    for (let k = 0; k < 3; k++) for (const [ink, by, thick] of INKS) {
+      g.strokeStyle = inks[ink];
+      g.lineWidth = thick;
+      g.beginPath();
+      g.arc(s.x, s.y + by, s.r + 9 + k * RING, 0, 6.283);
+      g.stroke();
+    }
+    //: A stone from above: an uneven round, its shade on the sand, light from the upper left, moss about its foot.
+    const outline = (grow, dx, dy) => {
+      g.beginPath();
+      for (let a = 0; a <= 40; a++) {
+        const t = a / 40 * 6.2832, q = s.r * grow * (0.94 + 0.07 * Math.sin(t * 2 + s.turn) + 0.04 * Math.sin(t * 3 + s.turn * 5));
+        g.lineTo(s.x + dx + Math.cos(t) * q * 1.04, s.y + dy + Math.sin(t) * q * 0.9);
+      }
+      g.closePath();
+    };
+    outline(1.06, 4, 6); g.fillStyle = bgHsla(ctx.baseHue, 30, ctx.dark ? 4 : 44, ctx.dark ? 0.6 : 0.3); g.fill();
+    outline(1.07, 0, 0); g.fillStyle = bgHsla(ctx.baseHue + 32, 34, ctx.dark ? 25 : 62, 0.95); g.fill();
+    const light = g.createRadialGradient(s.x - s.r * 0.4, s.y - s.r * 0.45, s.r * 0.1, s.x, s.y, s.r * 1.15);
+    light.addColorStop(0, bgHsla(ctx.baseHue, 14, ctx.dark ? 46 : 80, 1));
+    light.addColorStop(0.55, bgHsla(ctx.baseHue, 16, ctx.dark ? 32 : 68, 1));
+    light.addColorStop(1, bgHsla(ctx.baseHue, 20, ctx.dark ? 18 : 54, 1));
+    outline(0.97, 0, 0); g.fillStyle = light; g.fill();
+    g.save(); g.clip();
+    for (let k = 0; k < s.r * 3; k++) {
+      g.fillStyle = bgHsla(ctx.baseHue, 12, ctx.dark ? (k % 2 ? 52 : 12) : (k % 2 ? 90 : 42), 0.16);
+      const [a, q] = [rand() * 6.28, Math.sqrt(rand()) * s.r];
+      g.fillRect(s.x + Math.cos(a) * q, s.y + Math.sin(a) * q, 1 + rand() * 2, 1 + rand() * 1.5);
+    }
+    g.restore();
+  }
+
+  //: Where the stones lie and how big each is; `reach` is how far off the grooves begin to turn.
+  function bgStones(W, H, rand) {
+    const small = Math.min(W, H), many = 2 + Math.floor(rand() * 2) + (W > 1000 ? 1 : 0) + (W > 2000 ? 2 : 0);
+    const stones = [];
+    for (let tries = 0; stones.length < many && tries < 200; tries++) {
+      const r = bgClamp(small * (0.03 + rand() * 0.05), 14, 62);
+      const one = { x: W * (0.08 + 0.84 * rand()), y: H * (0.12 + 0.76 * rand()), r, turn: rand() * 3, reach: r + RING * 3.4 };
+      //: Never one over another, nor so near that the grooves between them are pinched to nothing.
+      if (stones.every((s) => Math.hypot(s.x - one.x, s.y - one.y) > (s.reach + one.reach) * 1.35)) stones.push(one);
+    }
+    return stones;
+  }
+
   Object.assign(BG_ART_BUILDERS, {
 
     // A walker's map: lines of equal height over hills that wander, every fourth one bold, their hue climbing with them.
@@ -54,33 +126,10 @@
           }
         }
       };
-      // One line of the map: marching squares, a cell's crossing pair at a time.
-      const trace = (g, h) => {
-        for (let r = 0; r < rows - 1; r++) {
-          for (let c = 0; c < cols - 1; c++) {
-            const at = r * cols + c;
-            const a = high[at] - h, b = high[at + 1] - h, d = high[at + cols] - h, e = high[at + cols + 1] - h;
-            const which = (a > 0 ? 1 : 0) | (b > 0 ? 2 : 0) | (e > 0 ? 4 : 0) | (d > 0 ? 8 : 0);
-            if (!which || which === 15) continue;
-            const x = c * CELL, y = r * CELL;
-            const top = x + CELL * a / (a - b), foot = x + CELL * d / (d - e), left = y + CELL * a / (a - d), right = y + CELL * b / (b - e);
-            switch (which) {
-              case 1: case 14: g.moveTo(x, left); g.lineTo(top, y); break;
-              case 2: case 13: g.moveTo(top, y); g.lineTo(x + CELL, right); break;
-              case 3: case 12: g.moveTo(x, left); g.lineTo(x + CELL, right); break;
-              case 4: case 11: g.moveTo(x + CELL, right); g.lineTo(foot, y + CELL); break;
-              case 6: case 9: g.moveTo(top, y); g.lineTo(foot, y + CELL); break;
-              case 7: case 8: g.moveTo(x, left); g.lineTo(foot, y + CELL); break;
-              default: g.moveTo(x, left); g.lineTo(which === 5 ? foot : top, which === 5 ? y + CELL : y); g.moveTo(which === 5 ? top : foot, which === 5 ? y : y + CELL); g.lineTo(x + CELL, right);
-            }
-          }
-        }
-      };
       return {
         background: "keep",
         twin: true,
         fps: 15,
-        warm: true,
         darkCap: 0.2,
         lightFloor: 0.24,
         init() {
@@ -102,6 +151,7 @@
           }
           inks.length = 0;
           for (let i = 0; i < LEVELS; i++) inks.push(tone(i / (LEVELS - 1)));
+          if (!ctx.still) this.settle();
         },
         settle() {
           clock = 0;
@@ -126,7 +176,7 @@
             g.strokeStyle = inks[i];
             g.lineWidth = i % 4 === 1 ? 1.9 : 0.9;
             g.beginPath();
-            trace(g, LOW + i * STEP);
+            bgTrace(g, high, cols, rows, CELL, LOW + i * STEP);
             g.stroke();
           }
         },
@@ -137,7 +187,7 @@
     // is always on its way over it, one band at a time, first this way and then back. Only the rake's own few pixels are
     // drawn a frame; the sheet is kept.
     sand(p, ctx) {
-      const GAP = 11, TEETH = 7, STEP = 6, RING = 10;
+      const GAP = 11, TEETH = 7, STEP = 6;
       const BAND = GAP * TEETH;
       let W = 0, H = 0, rand = Math.random, stones = [], bands = 0, band = 0, x = 0, way = 1, dark = "", lit = "", next = [0, 0, 0];
       const edge = new Float32Array(4), tooth = new Float32Array(TEETH * 2);
@@ -173,22 +223,11 @@
           g.stroke();
         }
       };
-      const INKS = [[0, 0, 2.4], [1, 2.1, 1.3]];
       const pass = () => {
         band++;
         way = -way;
         if (band >= bands) { band = 0; next = [rand() < 0.4 ? 0 : 5 + rand() * 12, 6.28 / (300 + rand() * 500), rand() * 6.28]; }
         x = way > 0 ? -STEP : W + STEP;
-      };
-      const garden = () => {
-        const small = Math.min(W, H), many = 2 + Math.floor(rand() * 2) + (W > 1000 ? 1 : 0) + (W > 2000 ? 2 : 0);
-        stones = [];
-        for (let tries = 0; stones.length < many && tries < 200; tries++) {
-          const r = bgClamp(small * (0.03 + rand() * 0.05), 14, 62);
-          const one = { x: W * (0.08 + 0.84 * rand()), y: H * (0.12 + 0.76 * rand()), r, turn: rand() * 3, reach: r + RING * 3.4 };
-          //: Never one over another, nor so near that the grooves between them are pinched to nothing.
-          if (stones.every((s) => Math.hypot(s.x - one.x, s.y - one.y) > (s.reach + one.reach) * 1.35)) stones.push(one);
-        }
       };
       //: The stones and their rings never change: one picture under the sheet, which costs a frame nothing.
       const setting = () => {
@@ -201,36 +240,7 @@
         g.fillStyle = bed;
         g.fillRect(0, 0, W, H);
         for (const s of stones) {
-          for (let k = 0; k < 3; k++) for (const [ink, by, thick] of INKS) {
-            g.strokeStyle = ink === 0 ? dark : lit;
-            g.lineWidth = thick;
-            g.beginPath();
-            g.arc(s.x, s.y + by, s.r + 9 + k * RING, 0, 6.283);
-            g.stroke();
-          }
-          //: A stone from above: an uneven round, its shade on the sand, light from the upper left, moss about its foot.
-          const outline = (grow, dx, dy) => {
-            g.beginPath();
-            for (let a = 0; a <= 40; a++) {
-              const t = a / 40 * 6.2832, q = s.r * grow * (0.94 + 0.07 * Math.sin(t * 2 + s.turn) + 0.04 * Math.sin(t * 3 + s.turn * 5));
-              g.lineTo(s.x + dx + Math.cos(t) * q * 1.04, s.y + dy + Math.sin(t) * q * 0.9);
-            }
-            g.closePath();
-          };
-          outline(1.06, 4, 6); g.fillStyle = bgHsla(ctx.baseHue, 30, ctx.dark ? 4 : 44, ctx.dark ? 0.6 : 0.3); g.fill();
-          outline(1.07, 0, 0); g.fillStyle = bgHsla(ctx.baseHue + 32, 34, ctx.dark ? 25 : 62, 0.95); g.fill();
-          const light = g.createRadialGradient(s.x - s.r * 0.4, s.y - s.r * 0.45, s.r * 0.1, s.x, s.y, s.r * 1.15);
-          light.addColorStop(0, bgHsla(ctx.baseHue, 14, ctx.dark ? 46 : 80, 1));
-          light.addColorStop(0.55, bgHsla(ctx.baseHue, 16, ctx.dark ? 32 : 68, 1));
-          light.addColorStop(1, bgHsla(ctx.baseHue, 20, ctx.dark ? 18 : 54, 1));
-          outline(0.97, 0, 0); g.fillStyle = light; g.fill();
-          g.save(); g.clip();
-          for (let k = 0; k < s.r * 3; k++) {
-            g.fillStyle = bgHsla(ctx.baseHue, 12, ctx.dark ? (k % 2 ? 52 : 12) : (k % 2 ? 90 : 42), 0.16);
-            const [a, q] = [rand() * 6.28, Math.sqrt(rand()) * s.r];
-            g.fillRect(s.x + Math.cos(a) * q, s.y + Math.sin(a) * q, 1 + rand() * 2, 1 + rand() * 1.5);
-          }
-          g.restore();
+          bgStone(g, s, ctx, rand, [dark, lit]);
         }
         if (ctx.still) p.drawingContext.drawImage(canvas, 0, 0, W, H);
         else p.canvas.style.backgroundImage = `url(${canvas.toDataURL()})`;
@@ -240,16 +250,16 @@
         fps: 20,
         darkCap: 0.16,
         lightFloor: 0.36,
-        warm: true,
         init() {
           W = p.width; H = p.height;
           rand = bgRandom(bgArtGrain(ctx, 23, 67));
           dark = bgHsla(ctx.baseHue, ctx.dark ? 34 : 32, ctx.dark ? 9 : 66, ctx.dark ? 0.8 : 0.5);
           lit = bgHsla(ctx.baseHue + 12, ctx.dark ? 36 : 40, ctx.dark ? 54 : 94, ctx.dark ? 0.55 : 0.75);
-          garden();
+          stones = bgStones(W, H, rand);
           setting();
           bands = Math.ceil((H + GAP) / BAND);
           band = 0; way = 1; x = -STEP;
+          if (!ctx.still) this.settle(); // begun before anybody looks
         },
         //: The whole garden is raked before anybody looks, and the rake is already a third of the way down again.
         settle() {

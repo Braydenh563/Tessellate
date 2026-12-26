@@ -1432,7 +1432,6 @@
       },
     };
     bgArtInstance = handle;
-    if (style.warm) style.settle(); // begun before anybody looks: an empty pond filled up for half a minute
     handle.draw(); // before it is in the page: a canvas there settles the page's style to be drawn on
     handle.attach();
     retire();

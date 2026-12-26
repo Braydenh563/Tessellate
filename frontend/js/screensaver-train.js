@@ -195,6 +195,44 @@
     for (const x of [60, 120, w - 130, w - 70]) P.disc(ctx, x, h - 14, 15, css([48, 46, 50]));
   }
 
+  //: What is this side of the glass, and what the glass gives back in a tunnel.
+  function inside({ cells }, S, tables, left, lamp) {
+    //: In the tunnel there is the dark, a lamp on its wall every so often, and the carriage in the glass.
+    function tunnel(stage, k) {
+      const { sheet, size, cam } = k;
+      stage.sprite(sheet, cells.disc, size[0] / 2, 420, size[0] * 1.5, 1500, 0, [0.02, 0.018, 0.022], S.dark);
+      const from = S.way * 1.6 + cam.x * 0.3;
+      for (let n = Math.floor(from / 1300); n * 1300 - from < size[0] + 300; n += 1) stage.sprite(sheet, cells.glow, n * 1300 - from, 330, 620, 120, 0, [1, 0.72, 0.42], 0.5 * S.dark, 1);
+      for (const { x } of tables) stage.sprite(sheet, cells.glow, x - cam.x + 60, 560, 300, 260, 0, [1, 0.62, 0.32], 0.26 * S.dark, 1);
+    }
+    function carriage(stage, k, t) {
+      const { cam, pictures: pic, sheet } = k;
+      //: What is loose in the carriage answers the rails: two beats, and a rest.
+      const beat = Math.max(0, Math.sin(t * 2.4)) ** 14 + Math.max(0, Math.sin(t * 2.4 - 0.5)) ** 14;
+      const still = k.run.quiet ? 0 : 1;
+      //: Two bands of light lie across the glass.
+      for (let i = 0; i < PANES; i += 1) for (const [dx, wide] of [[250, 120], [400, 46]]) stage.sprite(sheet, cells.glow, i * PANE + dx - cam.x, 390, wide, 760, 0.42, [0.9, 0.95, 1], 0.05, 1);
+      for (let i = 0; i < PANES; i += 1) {
+        const x = i * PANE - cam.x;
+        stage.layer(pic.pane, [x, 0, PANE, 1000], { season: false, rim: 0.3 });
+        for (const flip of [false, true]) stage.layer(pic.curtain, P.box(flip, flip ? x + PANE - 150 : x + 32, 84, 118, 620), { season: false, sway: [still * 3, 0.01, 1.7, 1.5] });
+      }
+      for (const one of left) { const [w, h] = THINGS[one.name]; const x = one.x - cam.x; stage.sprite(sheet, cells.glow, x, SEAT - 4, w * 1.1, 20, 0, [0.02, 0.02, 0.03], 0.45); stage.layer(pic[one.name], P.box(one.flip, x - w / 2, SEAT - h, w, h), { season: false }); }
+      for (const one of tables) {
+        const x = one.x - cam.x;
+        stage.layer(pic.table, [x - 118, 736, 236, 76], { season: false });
+        stage.layer(pic.lampstand, [x - 30, 622, 60, 116], { season: false });
+        stage.layer(pic.shade, [x - 59 + still * beat * 0.8, 588, 118, 66], { own: 0.45 + 0.5 * lamp(k), season: false });
+        stage.sprite(sheet, cells.glow, x, 650, 560, 460, 0, [1, 0.62, 0.3], 0.34 * lamp(k), 1);
+        if (one.books) stage.layer(pic.books, [x + 32, 689, 88, 48], { season: false });
+        if (!one.tea) continue;
+        stage.layer(pic.tea, [x + 52, 677 - still * beat * 0.9, 56, 60], { season: false });
+        L.smoke(k, stage, x + 76, 686, { n: 6, tall: 70, size: 15, alpha: 0.2 });
+      }
+    }
+    return { tunnel, carriage };
+  }
+
   screensaverPlaces.train = (kit) => {
     const { roll, cells } = kit;
     const { rolls } = P.travel(kit);
@@ -221,6 +259,7 @@
       }
     };
     const lamp = (k) => (0.45 + 0.55 * Math.max(k.world.night, S.dark)) * (0.97 + 0.03 * Math.sin(k.t * 9) * Math.sin(k.t * 2.1));
+    const { tunnel, carriage } = inside(kit, S, tables, left, lamp);
     const spot = (id, x, acts, weight, more) => ({ id, x, secs: [30, 90], acts, when: () => weight, y: 800, ...more });
     return {
       wide, line: 560, S, strolls: true, going: 6, world: { sky: ["clear", "fair", "mist"] }, from: Math.max(0, PANE * 1.4 - kit.size[0] / 2),
@@ -287,39 +326,6 @@
         const box = [x + i * 612, 470 + Math.sin(t * 11 + i) * 1.2, 620, 190];
         stage.layer(k.pictures.coach, box, { season: false, rim: 0.5 });
         stage.layer(k.pictures.windows, box, { own: 1, alpha: 0.25 + 0.7 * k.world.night, season: false });
-      }
-    }
-    //: In the tunnel there is the dark, a lamp on its wall every so often, and the carriage in the glass.
-    function tunnel(stage, k) {
-      const { sheet, size, cam } = k;
-      stage.sprite(sheet, cells.disc, size[0] / 2, 420, size[0] * 1.5, 1500, 0, [0.02, 0.018, 0.022], S.dark);
-      const from = S.way * 1.6 + cam.x * 0.3;
-      for (let n = Math.floor(from / 1300); n * 1300 - from < size[0] + 300; n += 1) stage.sprite(sheet, cells.glow, n * 1300 - from, 330, 620, 120, 0, [1, 0.72, 0.42], 0.5 * S.dark, 1);
-      for (const { x } of tables) stage.sprite(sheet, cells.glow, x - cam.x + 60, 560, 300, 260, 0, [1, 0.62, 0.32], 0.26 * S.dark, 1);
-    }
-    function carriage(stage, k, t) {
-      const { cam, pictures: pic, sheet } = k;
-      //: What is loose in the carriage answers the rails: two beats, and a rest.
-      const beat = Math.max(0, Math.sin(t * 2.4)) ** 14 + Math.max(0, Math.sin(t * 2.4 - 0.5)) ** 14;
-      const still = k.run.quiet ? 0 : 1;
-      //: Two bands of light lie across the glass.
-      for (let i = 0; i < PANES; i += 1) for (const [dx, wide] of [[250, 120], [400, 46]]) stage.sprite(sheet, cells.glow, i * PANE + dx - cam.x, 390, wide, 760, 0.42, [0.9, 0.95, 1], 0.05, 1);
-      for (let i = 0; i < PANES; i += 1) {
-        const x = i * PANE - cam.x;
-        stage.layer(pic.pane, [x, 0, PANE, 1000], { season: false, rim: 0.3 });
-        for (const flip of [false, true]) stage.layer(pic.curtain, P.box(flip, flip ? x + PANE - 150 : x + 32, 84, 118, 620), { season: false, sway: [still * 3, 0.01, 1.7, 1.5] });
-      }
-      for (const one of left) { const [w, h] = THINGS[one.name]; const x = one.x - cam.x; stage.sprite(sheet, cells.glow, x, SEAT - 4, w * 1.1, 20, 0, [0.02, 0.02, 0.03], 0.45); stage.layer(pic[one.name], P.box(one.flip, x - w / 2, SEAT - h, w, h), { season: false }); }
-      for (const one of tables) {
-        const x = one.x - cam.x;
-        stage.layer(pic.table, [x - 118, 736, 236, 76], { season: false });
-        stage.layer(pic.lampstand, [x - 30, 622, 60, 116], { season: false });
-        stage.layer(pic.shade, [x - 59 + still * beat * 0.8, 588, 118, 66], { own: 0.45 + 0.5 * lamp(k), season: false });
-        stage.sprite(sheet, cells.glow, x, 650, 560, 460, 0, [1, 0.62, 0.3], 0.34 * lamp(k), 1);
-        if (one.books) stage.layer(pic.books, [x + 32, 689, 88, 48], { season: false });
-        if (!one.tea) continue;
-        stage.layer(pic.tea, [x + 52, 677 - still * beat * 0.9, 56, 60], { season: false });
-        L.smoke(k, stage, x + 76, 686, { n: 6, tall: 70, size: 15, alpha: 0.2 });
       }
     }
   };
