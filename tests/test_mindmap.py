@@ -618,18 +618,18 @@ def test_a_101_topic_map_made_here_round_trips_losslessly(client, fmt):
 
 
 @pytest.mark.parametrize("fmt", ["freemind", "opml", "markdown"])
-def test_an_imported_map_opens_in_the_tree_right_layout(client, fmt):
+def test_an_imported_map_opens_in_the_map_default_layout(client, fmt):
     """Audit FEAT-05: an import landed in the Free layout, so the first Tab
     piled new topics on top of old ones (240 overlapping pairs over 101
-    topics, measured). A map made here starts in tree-right, and so does
-    one brought in."""
+    topics, measured). A map made from text starts laid out, never Free: in
+    both directions since L-mindmap-6654, which the client draws at first open."""
     board = _big_map(client, name="Laid out")
     exported = client.get(f"/whiteboard/boards/{board['id']}/export?format={fmt}").text
     back = client.post("/whiteboard/boards/import", json={"format": fmt, "content": exported})
     assert back.status_code == 201, back.text
-    assert back.json()["layout"] == "tree-right"
+    assert back.json()["layout"] == "tree-both"
     listed = {b["id"]: b for b in client.get("/whiteboard/boards").json()}
-    assert listed[back.json()["id"]]["layout"] == "tree-right"
+    assert listed[back.json()["id"]]["layout"] == "tree-both"
 
 
 def test_freemind_round_trips_through_the_export(client):

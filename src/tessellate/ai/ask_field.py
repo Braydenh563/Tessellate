@@ -1,4 +1,4 @@
-"""What or who a note's own label names: "Contractor: Delgado & Sons", "Team: Priya (PM), Maya (design)", "Serves 4".
+"""What, who or when a note's own label says: "Contractor: Delgado & Sons", "Deadline: 30 June", "Serves 4".
 
 "Who is the kitchen contractor" was answered with the first name the note held, "who owns Orion" with whoever
 "will own" a part of it, "how many does the soup serve" with the roasting: the line that answers states its value
@@ -25,6 +25,8 @@ from tessellate.core.request_words import ASK_LEAD
 _WHO_ON = re.compile(rf"{ASK_LEAD}who(?:['’]s| is| are| was| were)\s+(?:working\s+|involved\s+)?(?:on|in)\s+(?P<rest>.+?)[?.!\s]*$", re.I)
 _WHO_IS = re.compile(rf"{ASK_LEAD}who(?:['’]s| is| are| was| were)\s+(?P<rest>(?:the|my|our)\s+.+?)[?.!\s]*$", re.I)
 _WHO_DOES = re.compile(rf"{ASK_LEAD}who\s+(?P<verb>(?!is\b|was\b|does\b|has\b)[a-z]{{3,}}s)\s+(?P<rest>(?!to\b|me\b).+?)[?.!\s]*$", re.I)
+#: "When is the Orion deadline", "what's the deadline for Orion": a "Deadline:" line in the note about Orion says.
+_WHEN = re.compile(rf"{ASK_LEAD}(?:when|what)(?:['’]s| is| was)\s+(?P<rest>(?:(?:the|my|our)\s+)?(?:\S.*?\s)?(?:deadline|due date)(?:\s+(?:for|of|on)\s+.+?)?)[?.!\s]*$", re.I)
 _HOW_MANY = re.compile(rf"{ASK_LEAD}how many\s+(?:(?:people|guests)\s+)?(?:does|do|did|can|will)\s+(?P<rest>.+?)\s+(?P<verb>[a-z]{{3,}})[?.!\s]*$", re.I)
 #: The labels a group's people sit under, for "who is on the panel" and "who is working on Harbor".
 _GROUP = frozenset("team panel crew staff people member members attendee attendees present committee cast".split())
@@ -57,7 +59,7 @@ class Fact:
 def read(question: str, words: ask_claim.Words) -> Asked | None:
     """The label a question asks for; None for any other sentence."""
     said = " ".join((question or "").split())
-    for shape, pattern in (("on", _WHO_ON), ("who", _WHO_IS), ("does", _WHO_DOES), ("many", _HOW_MANY)):
+    for shape, pattern in (("on", _WHO_ON), ("who", _WHO_IS), ("does", _WHO_DOES), ("many", _HOW_MANY), ("when", _WHEN)):
         if m := pattern.match(said):
             held = tuple(words(m["rest"]))
             return Asked(shape, m.groupdict().get("verb", "").lower(), held) if held else None
@@ -118,7 +120,7 @@ def _counts(words: ask_claim.Words, asked: Asked, content: str, about: set[str])
 
 def _shown(asked: Asked, value: str) -> str:
     """The value the answer leads with; "" when a who question's label names nobody."""
-    if asked.shape == "many":
+    if asked.shape in ("many", "when"):
         return value
     if asked.shape == "on":
         return value if re.search(r"\b[A-Z][a-z]", value) else ""

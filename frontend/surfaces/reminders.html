@@ -1,3 +1,10 @@
+    <!-- Two views of one page (L-general-8507): the reminders, and every loose end in the notebook. The page's card
+  or cards of the view not chosen are hidden by reminder-edit.js `remindersView`. -->
+    <div class="notes-subtabs reminders-views tabs-line edge-fade" id="reminders-views" role="tablist" aria-label="Reminders sections">
+      <button type="button" role="tab" id="reminders-list-tab" data-view="list" aria-selected="true" aria-controls="reminder-list-card">Reminders</button>
+      <button type="button" role="tab" id="still-open-tab" data-view="open" aria-selected="false" aria-controls="still-open" tabindex="-1">Still open</button>
+    </div>
+
     <!-- Compose: from 1100 a rail at the list's left; below that the sheet New reminder opens.
   One entry at a time: the sentence box, or (More options open) a labelled field for each part of it. -->
     <div class="reminders-rail">
@@ -226,3 +233,34 @@ the feature working is a `.notice` with its action (L-ui-modernisation-604). -->
       </div>
     </section>
   
+
+    <section class="card reminders-card hidden" id="still-open" role="tabpanel" aria-labelledby="still-open-tab">
+      <div class="dock" data-dock-name="still-open" role="toolbar" aria-label="Still open controls">
+        <div class="dock-identity">
+          <h2>Still open</h2>
+          <span id="still-open-late" class="open-late"></span>
+          <button type="button" id="still-open-help-toggle" class="icon-only ghost small graph-help-toggle"
+            data-help-for="still-open-help" aria-controls="still-open-help" aria-expanded="false"
+            title="About Still open" aria-label="About Still open"><i class="ph ph-question" aria-hidden="true"></i></button>
+        </div>
+        <div class="dock-actions">
+          <select id="still-open-kind" aria-label="What to show" title="What to show">
+            <option value="" data-label="Everything">Everything</option>
+            <option value="task" data-label="To do">To do</option>
+            <option value="promise" data-label="Promises">Promises</option>
+            <option value="question" data-label="Questions">Questions</option>
+            <option value="reminder" data-label="Late reminders">Late reminders</option>
+          </select>
+        </div>
+      </div>
+      <div class="help-body hidden" id="still-open-help" role="dialog" aria-label="About Still open" data-guide="still-open">
+        <p>Everything you have not finished, from all your notes.</p>
+        <ul>
+          <li><b>Done with it</b> Tick it. Its note says so too.</li>
+          <li><b>Not now</b> Put it off from its ⋯ menu. It comes back on the day.</li>
+          <li><b>Not needed</b> Drop it from the same menu.</li>
+          <li><b>Its note</b> Press its words to open it.</li>
+        </ul>
+      </div>
+      <div class="open-groups" id="still-open-groups"></div>
+    </section>

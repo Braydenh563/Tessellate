@@ -306,7 +306,7 @@
     //: reader has asked for those. Background jobs are not included, they have
     //: announced their own ends since before this panel existed
     //: (`noticeTaskTransitions`), and doing it here as well would say it twice.
-    if (run.kind !== "job" && agentRunWantsPanel(run)) {
+    if (agentRunWantsPanel(run)) {
       const failed = state === "failed" || state === "stalled";
       agentActivityNotice(failed ? `Stopped: ${run.name}` : `Finished: ${run.name}`, {
         isError: state === "failed",
@@ -366,10 +366,11 @@
   //: The old rule was "any log line opens it", which is the reported complaint.
   //: The new one: a run the reader is already watching does not need a panel
   //: over the top of it, a skill run in the Chat tab is drawn step by step in
-  //: the transcript: but a background pass, or a run left behind on another
-  //: tab, has nowhere else to show itself.
+  //: the transcript: but one left behind on another tab has nowhere else to show
+  //: itself. A background job never opens it: the status bar names it and the
+  //: bell keeps it, and the panel covered a third of a map somebody was reading.
   function agentRunWantsPanel(run) {
-    if (run.kind === "job") return true;
+    if (run.kind === "job") return false;
     //: The tab the app is actually showing, read the way every other caller
     //: reads it: `switchTab` writes it, and there is no in-memory copy to go
     //: stale against a reload.

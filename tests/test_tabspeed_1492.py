@@ -4,7 +4,9 @@ numbers are in docs/roadmap/agent-remaining/tabspeed-1031.md."""
 
 from __future__ import annotations
 
+import json
 import re
+import subprocess
 from pathlib import Path
 
 from tests._app_js import frontend_text
@@ -57,3 +59,25 @@ def test_the_tab_scroller_search_does_not_visit_every_element_of_the_page():
     The scrolling region is a few levels down on every page."""
     body = _body(frontend_text("phone-shell.js"), "function tabPageScroller(")
     assert not re.search(r'querySelectorAll\(\s*"\*"\s*\)', body)
+
+
+def test_the_tab_scroller_search_never_reads_a_box_inside_a_closed_fold():
+    """A closed `<details>` is skipped by the browser until something asks: `scrollHeight` of its first child laid out the whole
+    new-reminder form (203 elements, 43 to 60 ms at 4x) in the task after a press on Reminders (L-general-6358)."""
+    script = (
+        """
+const read = [];
+const el = (id, children = [], more = {}) => ({ id, children, clientWidth: 10, clientHeight: 10, getClientRects: () => [1],
+  get scrollHeight() { read.push(id); return id === "list" ? 90 : 10; }, ...more });
+const page = el("page", [el("shut", [el("form")], { open: false }), el("open", [el("list")], { open: true })]);
+const $ = () => page, nearestScrollParent = { scrolls: () => true };
+"""
+        + _body(frontend_text("phone-shell.js"), "function tabPageScroller(")
+        + """
+}
+console.log(JSON.stringify([tabPageScroller("reminders").id, read]));
+"""
+    )
+    done = subprocess.run(["node", "-e", script], capture_output=True, text=True, timeout=30)
+    assert done.returncode == 0, done.stderr
+    assert json.loads(done.stdout) == ["list", ["page", "shut", "open", "list"]]
