@@ -70,17 +70,18 @@ def goes_past(question: str, notes: list[dict]) -> bool:
         return False
     if general_ask.is_lesson(question):
         return True
-    return is_open(question) and not any(_close(question, _words(row)) for row in notes)
+    return is_open(question) and not any(_close(question, words_of(row)) for row in notes)
 
 
 def _is_titled(question: str, notes: list[dict]) -> bool:
     """Whether "tell me about the X" names a note by its whole title line."""
     things = general_ask.the_things(question) if general_ask.is_told_of(question) else []
-    lines = [_words({"content": row.get("title") or first_line.of(row.get("content"))}) for row in notes]
+    lines = [words_of({"content": row.get("title") or first_line.of(row.get("content"))}) for row in notes]
     return any(thing <= line for thing in things for line in lines)
 
 
-def _words(row: dict) -> set[str]:
+def words_of(row: dict) -> set[str]:
+    """The stems of a sent note's own title and text."""
     return {meaning.stem(w) for w in meaning.words_of(f"{row.get('title') or ''} {row.get('content') or ''}")}
 
 
@@ -91,7 +92,7 @@ def is_open(question: str) -> bool:
 
 def names_it(question: str, row: dict) -> bool:
     """Whether a document, file or board a general question found holds most of its words."""
-    return _said(question, _words(row), False)
+    return _said(question, words_of(row), False)
 
 
 def _left_alone(question: str, found, personal: bool) -> bool:  # noqa: ANN001

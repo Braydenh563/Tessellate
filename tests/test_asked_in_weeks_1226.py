@@ -65,6 +65,8 @@ def test_a_gap_shorter_than_the_unit_is_days(low, high, unit, said):
     ("Bought 5 pounds of flour", []), ("Bench press 60 pounds, 3 sets", []), ("Lost 6 pounds since May", []), ("85 rand", []),
     ("Lost 5 pounds since the doctor charged me", []), ("Caught a pike of 12 pounds. Bought new line for £4.", [("£", 4.0)]),
     ("Baby was 7 pounds, we paid the midwife", []), ("Bought a 10 pound bag of rice", []),
+    ("Paid the man 30 pounds cat sitting", [("£", 30.0)]), ("Paid 40 pounds joint account top up", [("£", 40.0)]), ("Paid 20 pound plate hire", [("£", 20.0)]),
+    ("Lost 20 pounds on the horses", [("£", 20.0)]), ("Lost the receipt, it was 12 pounds, paid in cash", [("£", 12.0)]),
     ("Paid 30 pounds for the tennis sets.", [("£", 30.0)]), ("Paid Sam 85 pounds for the body work", [("£", 85.0)]),
 ])
 def test_money_said_in_words(text, sums):
@@ -97,6 +99,19 @@ def test_money_that_came_in_was_not_paid(amount):
     assert "50" not in _paid("how much did I pay Sam", f"Sam paid me {amount} for the old bike.")
     said = _paid("how much have I spent", f"Sold the bike for {amount}. Bought a helmet for £30.")
     assert "£30" in said and "50" not in said and "80" not in said
+
+
+@pytest.mark.parametrize("notes, total", [
+    (["Paid the £12 selling fee on eBay. Bought stamps £3."], "£15"), (["Spent £40 on a sold-out gig ticket. Lunch £8."], "£48"),
+    (["Paid £60 for the invoice Sam sent me.", "Lunch £8."], "£60"), (["The dentist sent me an invoice for £75 which I paid.", "Lunch £8."], "£75"),
+    (["Bought the sofa from a man selling it for £90."], "£90"),
+    (["Got £50 birthday money. Spent £30 on shoes."], "£30"), (["Sam paid £50 into my account. Spent £30 on shoes."], "£30"),
+    (["Received £50 from Sam. Spent £30 on shoes."], "£30"), (["Sam gave me £50 back. Spent £30 on shoes."], "£30"),
+])
+def test_what_was_paid_counts_and_what_came_in_does_not(notes, total):
+    """The words "sold", "selling" and "sent me" are in spending too: the first rule dropped it all (review 1226)."""
+    said = _paid("how much have I spent", *notes)
+    assert total in said and "£80" not in said
 
 
 def test_what_i_did_is_no_noun_before_was():

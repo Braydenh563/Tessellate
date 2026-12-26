@@ -77,16 +77,34 @@ _ABOUT_WORDS = lazy_compile(r"\b(?:mean|meant|meaning|referring|refer|stand for|
 _MOST = lazy_compile(r"^what(?:'s| is| was| were)? (?:my|the|our) (biggest|largest|highest|smallest|cheapest|lowest|priciest) (.+)$", re.I)
 _MONEY_NOUNS = frozenset({"expense", "expenses", "cost", "costs", "bill", "bills", "purchase", "purchases", "payment", "payments", "spend", "spending"})
 _SMALL = frozenset({"smallest", "cheapest", "lowest"})
-#: "Sam paid me £50", "sold the bike for £80": money that came in.
-_CAME_IN = r"\b(?:paid|pays|gave|gives|sent|transferred) (?:me|us)\b|\bs(?:old|elling)\b|\breceived\b|\bgot paid\b"
-_IN = lazy_compile(_CAME_IN, re.I)
+#: "Sam paid me £50", "sold the bike for £80", "got £50 birthday money": money that came in. The words alone say nothing:
+#: "a sold-out gig", "the invoice Sam sent me" and "a £12 selling fee" are all of things paid for (review 1226).
+_SUM = r"(?:[$£€]\s?\d[\d,.]*|\d[\d,.]*\s?(?:pounds?|quid|dollars?|bucks|euros?)\b)"
+_BILLED = r"(?!\s*(?:invoice|bill|quote|receipt|fine)\b)"
+_IN = lazy_compile(
+    r"\b(?:paid|pays) (?:me|us)\b"
+    rf"|\b(?:gave|gives|sent|transferred) (?:me|us) (?:back )?(?:the |an? |another |about )?{_SUM}{_BILLED}"
+    rf"|\bpaid {_SUM} (?:to (?:me|us)\b|(?:in)?to (?:my|our) (?:\w+ )?account\b)"
+    rf"|\b(?:got|received) (?:the |another |about )?{_SUM} (?:back|from|for|in|cash|(?:\w+ ){{0,2}}(?:money|gift|bonus|tips?|present))\b"
+    r"|\bgot paid\b|\breceived\b(?!.*\b(?:invoice|bill|quote|receipt|fine)\b)|^\W*selling\b|\bsold\b(?!-| out\b| to (?:me|us)\b| by\b)", re.I)
+#: The person's own paying, which no word of money coming in outweighs.
+_I_PAID = lazy_compile(r"(?:^\W*|\b(?:i|we)(?:'ve| have)?(?: just| also)? )(?:paid|spent|bought|spend|pay)\b", re.I)
+
+
+def _clauses(text: str) -> list[str]:
+    return re.split(r"[;,.](?!\d)|\band\b", text)
+
+
+def _came_in(clause: str) -> bool:
+    return bool(_IN.search(clause)) and not _I_PAID.search(clause)
+
+
 #: Clauses about money that is not spent: owed, earned, a target, a budget,
 #: an asking price, a balance still due, or an amount the note denies ("not
 #: $320 each way"). A refund is read apart (`_REFUND`) and taken off.
 _NOT_SPENT = lazy_compile(
     r"\b(?:owes?|owed|lent|lend|borrow\w*|earn\w*|salary|income|refund\w*|saved|savings|save|goal|targets?|budget\w*"
     r"|listing|listed|asking|quoted|due|balance|unpaid|reached|aim\w*|limit|cap)\b|\bnot\s+(?:[A-Z]{3}\s*)?[$£€]"
-    r"|" + _CAME_IN +
     #: "keep food under $100" is the aim, not money spent (gold answer 15).
     r"|\bkeep(?:\s+\w+){0,4}\s+(?:under|below)\b",
     re.I,
@@ -174,8 +192,10 @@ def _read(text: str, dimension: str = "money") -> list:
 def _clause_items(view, sentence, refunds: bool, dimension: str = "money") -> list[Item]:  # noqa: ANN001
     found: list[Item] = []
     last = ""
-    for clause in re.split(r"[;,.](?!\d)|\band\b", sentence.text):
+    for clause in _clauses(sentence.text):
         said = _read(clause, dimension)
+        if dimension == "money" and _came_in(clause):
+            continue
         if not said or bool(_REFUND.search(clause)) != refunds or (not refunds and (_NOT_SPENT if dimension == "money" else _NOT_DONE).search(clause)):
             continue
         #: "Discounted from $150 to $68": what was paid is where the price went.
@@ -318,7 +338,7 @@ def _subject(rest: str) -> tuple[list[str], str]:
 def _one_of_several(items: list, views: list, win: _Win | None, subject: list[str]) -> bool:
     """One amount in a note of several, with no refund or balance beside it: nothing to add up, so the digest says it
     with its week and what sits beside it (gold answer 15). Another sentence's spend makes it a sum of one (L-chat-320)."""
-    if len(items) != 1 or len(_read(" ".join(s.text for s in items[0].view.sentences if not _IN.search(s.text)))) <= 1:
+    if len(items) != 1 or len(_read(" ".join(s.text for s in items[0].view.sentences if not any(_came_in(c) for c in _clauses(s.text))))) <= 1:
         return False
     #: "Rent is $300 a week" beside "Paid rent $280": the sum says both, the paid and the standing amount.
     view, said = items[0].view, items[0].sentence

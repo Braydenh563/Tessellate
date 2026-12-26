@@ -3,11 +3,13 @@
 
 from __future__ import annotations
 
+from types import SimpleNamespace
+
 import pytest
 
-from tessellate.ai import agent, capability, librarian
+from tessellate.ai import agent, capability, librarian, recognise_repeats
 from tessellate.ai.agent_policy import LOOK_NUDGE
-from tessellate.ai.agent_turn import _in_the_prompt
+from tessellate.ai.agent_turn import _in_the_prompt, _notes_section
 from tessellate.ai.source_check import Sources, unbacked_claims
 from tessellate.ai.utilities import numbers_in_words
 
@@ -71,15 +73,39 @@ def test_a_large_model_keeps_its_tools(app_state):
 
 @pytest.mark.parametrize("ask", [
     "how many notes do I have about running", "what reminders do I have about running", "which tags are on my running note",
-    "what does my running document say", "search the web for running shoes", "add new shoes to my running note", "when is the dentist",
+    "what did I say about running and about the dentist", "what is in the archive about running", "what is my running streak on the habit tracker",
+    "what have I written about running this month", "what does my running document say", "search the web for running shoes", "add new shoes to my running note", "when is the dentist",
 ])
 def test_another_job_keeps_its_tools(ask):
-    assert not _in_the_prompt(ask, [RUNNING, FERN])
+    assert not _in_the_prompt(ask, _went_out(RUNNING, FERN))
 
 
-def test_a_note_sent_clipped_is_still_to_be_read():
-    long = {**RUNNING, "content": "Running. " + "word " * librarian.MAX_NOTE_CHARS}
-    assert not _in_the_prompt(ASK, [long]) and _in_the_prompt(ASK, [RUNNING])
+LONG = {"id": 3, "title": "Running times", "content": "Running. " + "word " * 120 + "Best 5k time 21:40"}
+BEST = "what is my best running 5k time"
+
+
+def _went_out(*notes, chars=9000):
+    """The rows as `build_agent_messages` leaves them: what went out of each is on it."""
+    rows = [dict(n) for n in notes]
+    _notes_section(rows, SimpleNamespace(notes_chars=chars))
+    return rows
+
+
+def test_a_note_is_held_only_when_it_went_out_whole():
+    assert _in_the_prompt(BEST, _went_out(LONG))
+    assert not _in_the_prompt(BEST, _went_out({**LONG, "pinned": True})), "a pinned note goes out short"
+    assert not _in_the_prompt(BEST, _went_out({**LONG, "connected": True})), "and so does a linked one"
+    assert not _in_the_prompt(BEST, _went_out({**FERN, "content": "fern " * 150}, LONG, chars=900)), "the budget left it out"
+    assert not _in_the_prompt(BEST, _went_out({**LONG, "content": LONG["content"] + " x" * librarian.MAX_NOTE_CHARS}, RUNNING))
+
+
+@pytest.mark.parametrize("short", [
+    "Your notes mention tempo runs on Tuesday, but nothing about your best time.", "The provided notes only contain the Tuesday run.",
+    "Tempo run on Tuesday. Your notes don't say how far.",
+])
+def test_an_answer_that_says_what_it_lacks_looks_too(app_state, short):
+    said, _events = _turn(ASK, short, "Tempo run on Tuesday.")
+    assert len(said.offered) == 2 and "search_notes" in said.offered[1]
 
 
 def test_a_figure_the_note_says_in_a_word_is_backed_and_an_invented_one_is_not():
@@ -87,6 +113,25 @@ def test_a_figure_the_note_says_in_a_word_is_backed_and_an_invented_one_is_not()
     assert unbacked_claims("Race day is the 14th and carnival starts at 8 AM.", noted) == []
     assert unbacked_claims("Back on the 27th.", noted) == []
     assert unbacked_claims("It is 26 miles.", noted) == ["26"]
+
+
+@pytest.mark.parametrize("note", ["Give me a second.", "First, buy milk.", "No one knows.", "One of them called.", "The office is on the third floor."])
+def test_an_everyday_word_is_no_figure(note):
+    assert numbers_in_words(note) == set()
+
+
+def test_a_moment_backs_no_distance():
+    assert unbacked_claims("You ran 2 miles.", Sources(["Give me a second."])) == ["2"]
+
+
+@pytest.mark.parametrize("said, day", [("pay card monthly on the fifteenth", "15"), ("staff lunch monthly on the fifteenth floor", None)])
+def test_a_floor_is_no_day_of_the_month(said, day):
+    found = recognise_repeats._rx("month_day").search(said)
+    assert bool(found) is bool(day)
+
+
+def test_a_first_beside_its_month_is_a_day():
+    assert numbers_in_words("rent on the first of the month, exam on May second") == {"1", "2"}
 
 
 def test_numbers_in_words_reads_the_whole_word():

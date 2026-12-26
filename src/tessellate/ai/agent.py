@@ -13,6 +13,7 @@ from __future__ import annotations
 
 import json
 import logging
+import re
 from collections.abc import Iterator
 from dataclasses import dataclass, field
 from enum import Enum
@@ -94,6 +95,7 @@ from tessellate.ai.ollama_client import (
 from tessellate.ai.provider import SaidError, tools_unsupported_message
 from tessellate.ai.steps import drive as drive_steps
 from tessellate.core import private_turn
+from tessellate.core.lazyre import lazy_compile
 
 
 def _finish_handover(
@@ -652,10 +654,16 @@ def _nudge_empty(
     return True
 
 
+#: "... but nothing about your best time", "the notes only mention Tuesday": an answer that says what it lacks.
+_FALLS_SHORT = lazy_compile(
+    r"\bnothing (?:about|on|in|else about)\b|\bno (?:mention|record|notes? (?:about|on))\b"
+    r"|(?:n't|\bnot|\bnever|\bonly) (?:\w+ )?(?:say|mention|contain|cover|include|specify|list|give)(?:s|ed)?\b", re.IGNORECASE)
+
+
 def _nudge_look(plan: "_TurnPlan", state: _TurnState, loop: _Loop, card: _TurnCard, answer: str):
-    """**Asked for the answer from the prompt's notes, it found none there**: the tools are given and it looks. Once,
-    since only round one goes without them."""
-    if not (plan.held and loop.round_number == 0 and answer and fact_check.says_nothing_found(answer, state.asked)):
+    """**Asked for the answer from the prompt's notes, it found none there, or only part**: the tools are given and it
+    looks. Once, since only round one goes without them."""
+    if not (plan.held and loop.round_number == 0 and answer and (_FALLS_SHORT.search(answer) or fact_check.says_nothing_found(answer, state.asked))):
         return False
     yield from _nudge(state, card, answer, LOOK_NUDGE)
     return True

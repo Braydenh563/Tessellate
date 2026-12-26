@@ -17,7 +17,7 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from tessellate.core import first_line
-from tessellate.ai import context, fence, followup_context, librarian, memory, relevance, think_limit, tools, toolwords, turn_claims
+from tessellate.ai import context, fence, followup_context, general_ask, librarian, memory, recognise, relevance, think_limit, tools, toolwords, turn_claims
 from tessellate.ai.agent_card import _TurnCard
 from tessellate.ai.agent_policy import (
     SETTLE_NUDGE,
@@ -675,7 +675,7 @@ def _prepare_turn(
         composition_tokens=composition_tokens,
         granted=granted,
         ceiling=ceiling,
-        held=allowed_tools is None and tier.narrow_toolbox and _in_the_prompt(question, notes),
+        held=allowed_tools is None and not clipped and tier.narrow_toolbox and _in_the_prompt(question, notes),
     )
 
 
@@ -914,15 +914,19 @@ _INFORMATION_QUESTION = re.compile(
 def _in_the_prompt(question: str, notes: list[dict]) -> bool:
     """Whether the notes sent with the question already hold what it asks for, so a small model is asked to answer before
     it is given tools (L-chat-7452): "what do my notes say about running" with both running notes in the prompt took
-    three rounds on a 2B model, the first word at 94 s, to read them again. Not where the words name another job
-    (reminders, tags, a count, the web) or the note was sent clipped; a miss still gets its tools (`agent._nudge_look`)."""
+    three rounds on a 2B model, the first word at 94 s, to read them again. Every word asked about must stand in a note
+    that went out whole, so a cut one, one the budget left out, and "running and the dentist" with only the running note
+    keep the tools; so does a stretch of time, which other notes may fill, and another job (reminders, tags, a count, the
+    web). Read once the messages are built, and a miss still gets its tools (`agent._nudge_look`)."""
     text = (question or "").strip()
     if not _INFORMATION_QUESTION.match(text) or toolwords.named_tools(text):
         return False
     focus = tools.focus_for(text)
     if focus is None or set(focus) - set(tools.focus_for("") or ()):
         return False
-    return any(relevance.names_it(text, n) and len(str(n.get("content") or "")) <= librarian.MAX_NOTE_CHARS for n in notes)
+    whole = [n for n in notes if n.get("sent") == len(str(n.get("content") or "")) and not n.get("briefed")]
+    asked = general_ask.subject_stems(text)
+    return bool(asked) and recognise.without_windows(text) == text and asked <= set().union(*(relevance.words_of(n) for n in whole))
 
 
 #: The writes that change the category tree rather than a note.

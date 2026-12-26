@@ -391,10 +391,25 @@ _ORDINAL_WORD = lazy_compile(
     r"\b(?:" + "|".join(w.replace("-", "[ -]") for w in sorted(ORDINALS, key=len, reverse=True)) + r")\b", re.IGNORECASE)
 
 
+#: "First, buy milk", "give me a second", "the third floor": an order or a moment, a day only beside its month.
+_IN_ORDER = lazy_compile(r"first|second|third", re.IGNORECASE)
+_A_MONTH = "(?:" + "|".join([*MONTHS, *MONTHS_SHORT_LOWER]) + ")"
+_BEFORE_DAY = lazy_compile(rf"\b{_A_MONTH}\.? (?:the )?$", re.IGNORECASE)
+_AFTER_DAY = lazy_compile(rf" of (?:{_A_MONTH}|(?:the|this|next|last|every|each) month)\b", re.IGNORECASE)
+#: "No one knows", "which one", "one of them": nobody and somebody, never a count.
+_NO_ONE = lazy_compile(
+    r"\b(?:no|any|every|some|each|this|that|which|the|another|last|next|first|new|old|good) one\b|\bone(?= (?:of|day|another|who|that|is|was|has|can|should)\b)",
+    re.IGNORECASE)
+
+
+def _dated(text: str, said) -> bool:  # noqa: ANN001
+    return bool(_BEFORE_DAY.search(text[max(0, said.start() - 16):said.start()]) or _AFTER_DAY.match(text, said.end()))
+
+
 def numbers_in_words(text: str) -> set[str]:
     """The figures `text` says in words, as digits: "the fourteenth" is 14, "starts at eight" 8 (L-chat-7454)."""
-    places = {str(ORDINALS[m.group(0).lower().replace(" ", "-")]) for m in _ORDINAL_WORD.finditer(text)}
-    return places | {_word_number(m.group(0)) for m in _WORD_NUMBER.finditer(_ORDINAL_WORD.sub(" ", text))}
+    places = {str(ORDINALS[m.group(0).lower().replace(" ", "-")]) for m in _ORDINAL_WORD.finditer(text) if not _IN_ORDER.fullmatch(m.group(0)) or _dated(text, m)}
+    return places | {_word_number(m.group(0)) for m in _WORD_NUMBER.finditer(_ORDINAL_WORD.sub(" ", _NO_ONE.sub(" ", text)))}
 
 
 def _in_symbols(text: str) -> str:
