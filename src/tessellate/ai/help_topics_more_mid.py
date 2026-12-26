@@ -691,7 +691,7 @@ MID_TOPICS.extend(
                 "transparent", "process lines", "chips under the answer", "answer foot",
             ),
             "body": (
-                "Under an answer in Ask, Chat and the popup agent is one row of two text buttons with carets.\n"
+                "Under an answer in Ask, Chat and the popup agent is one row of two text buttons with arrows.\n"
                 "## The two buttons\n- One is the sources (Sources or Cites); the other is Evidence, counting sentences your notes back.\n"
                 "- Evidence shows each sentence beside its passage, with patterns to check and elsewhere in your notebook.\n"
                 "- The filled chips after Next: are questions to ask.\n"
