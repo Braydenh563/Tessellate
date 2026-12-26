@@ -18,6 +18,7 @@ from tessellate.ai import (
     composer_draft,
     composer_figures_said,
     composer_known,
+    composer_ledger_sums,
     composer_maths,
     composer_maths_figures,
     composer_origins,
@@ -176,12 +177,24 @@ _TO_SEND = re.compile(r"^(?:please |can you |could you )*(?:send|email|text|mess
 _WORDS_WANTED = re.compile(r"\b(?:write|ask|tell|say|word|put|reply|respond|draft|make|plan|cook|get|give|buy|name|call|caption|invite|thank|apologi[sz]e|resign|complain|thing|text|message|introduce|start|end|sign|pack|bring|wear|structure|format)\b")
 
 
+#: The general plan's own title: what is planned, when no plan of the kind is known.
+_A_FRAME = re.compile(r"## Plan: (.+)")
+
+
+def _steps_for(goal: str) -> dict | None:
+    """The card on what is planned: the plan's steps are that card's, not an empty frame."""
+    found = composer_known.clearly(goal) or composer_known.nearest(f"how to {goal}")
+    return found[0] if found else composer_known.kept_by_keys(goal)
+
+
 def _drafted(request: Request, today: datetime.date) -> General | None:
     if not request.act and not _ASKS_A_DRAFT.search(request.low):
         return None
     if request.act == "advise" and not _WORDS_WANTED.search(request.low) and not _IN_CODE.search(request.low):  # "how do i read my email" wants no email written
         return None
     made = composer_draft.draft(request, today)
+    if made and (goal := _A_FRAME.match(made)) and (known := _steps_for(goal[1])):
+        return General(_credited(f"{goal[0]}\n\n{known['answer']}\n\n*Tell me the day it is for and I'll set reminders for the steps.*"), "advice", goal[1], loose=True)
     if made and _TO_SEND.match(request.raw.strip()):
         made += "\n\nI can't send it from here, so copy it into your own mail or messages."
     if made and (theirs := _PRESENT.match(request.low)):
@@ -711,6 +724,11 @@ def _settled(made: General | None) -> bool:
     return made is not None and made.kind not in _ONLY_NEAR and not (made.kind == "sides" and made.loose)
 
 
+def _figured(request: Request, today: datetime.date) -> str | None:
+    """A sum whose figures are all in the ask: the reader of each kind of question, then the reader of a story."""
+    return composer_figures_said.answer(request, today) or composer_ledger_sums.answer(request, today)
+
+
 def _answer(question: str, today: datetime.date, seed: str = "") -> General | None:
     if (first := urgent(question)) is not None:
         return first
@@ -721,7 +739,7 @@ def _answer(question: str, today: datetime.date, seed: str = "") -> General | No
         return made
     if not request.low and not request.given:
         return None
-    if (made := composer_figures_said.answer(request, today)) is not None:  # every figure it holds has its place
+    if (made := _figured(request, today)) is not None:  # every figure it holds has its place
         return General(made, "maths")
     if request.given:
         return _one(request, today)
@@ -864,7 +882,7 @@ def complete_as_typed(text: str) -> bool:
         return True
     if request.given:
         return request.act == "rewrite" or composer_small_asks.by_letter(request.low)
-    if re.search(r"\d", text) and composer_story_sums.answer(request) is not None:
+    if re.search(r"\d", text) and (composer_ledger_sums.answer(request, datetime.date.min.replace(year=2000)) or composer_story_sums.answer(request)) is not None:
         return True
     return bool(re.search(r"\d", text)) and composer_maths.answer(request) is not None
 

@@ -186,6 +186,14 @@ _ALIKE = {"unblock": "block", "clog": "block", "unclog": "block", "ache": "hurt"
           "stuck": "jam", "remov": "get", "loud": "noisy", "pc": "computer", "lap top": "laptop", "mobile": "phone", "cellphone": "phone", "film": "movie", "dad": "father", "mum": "mother", "mom": "mother", "tired": "sleepy", "won't": "not", "wont": "not", "isnt": "not", "didnt": "not", "doesnt": "not", "dont": "not"}
 
 
+def kept_by_keys(goal: str) -> dict | None:
+    """The card every one of whose telling words a goal says ("declutter the garage", "a surprise for our anniversary"), whatever else it adds.
+    The first of them is what is to be done: painting a shed is not keeping its tools."""
+    words = [_stem(w) for w in plain(goal).split()]
+    card, said = _by_keys("advice", frozenset(words), over=6), [w for w in words if w not in ASKING]
+    return card if card and said and any(_met(k, said[0]) for key in card["keys"] for k in plain(key).split()) else None
+
+
 def _stem(word: str) -> str:
     """"rising", "rise" and "rises" as one: only to compare two askings, never shown."""
     word = _ALIKE.get(word, word)

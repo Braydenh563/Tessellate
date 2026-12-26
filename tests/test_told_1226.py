@@ -117,3 +117,24 @@ def test_where_a_word_comes_from_is_the_words_history():
     assert "Earl of Sandwich" in said("why is it called a sandwich")
     assert "don't hold the history of “blorptastic”" in said("where does the word blorptastic come from")
     assert "seabirds" in said("where do penguins come from")
+
+
+def test_a_plan_is_filled_with_what_is_known_of_the_thing():
+    surprise = said("plan a surprise for our 10th anniversary that doesnt cost loads")
+    assert "first date" in surprise and "Write one sentence" not in surprise and "Our 10th" not in surprise
+    assert "chords" in said("plan to learn guitar") and "timer" in said("make me a plan to declutter the garage")
+    #: Painting a shed is not keeping the tools in it.
+    assert "oil" not in said("make a plan to paint the shed")
+
+
+def test_a_trouble_with_two_halves_gets_both():
+    sink = said("sink is draining really slowly and it smells a bit, i dont have a plunger. and should i avoid mixing anything")
+    assert "U-bend" in sink and "bleach with vinegar" in sink
+    assert "class" in said("feeling a bit lonely since moving here, havent really made any friends yet and its been like 4 months")
+
+
+def test_git_is_no_slip_for_gift(session):
+    from tessellate.api import typed_line
+
+    asked = "write me a git command to undo changes to one file"
+    assert typed_line.read(asked, session).line == asked

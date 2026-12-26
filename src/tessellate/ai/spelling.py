@@ -223,7 +223,7 @@ _SHORT = frozenset(
 
 #: Names of things people ask about, in no English list: "linkedin" was split and "usb" put right as another word.
 NAMED = frozenset(
-    "mac macs pc pcs mot isa isas linkedin whatsapp ios usb vba sql xlsx docx csv jpg png mp3 mp4 ssd hdd gpu cpu vpn isp dns url bluetooth airpods airdrop icloud onedrive dropbox ebay etsy paypal netflix spotify snapchat reddit wikipedia chatgpt "
+    "git npm css html json regex bash cron mac macs pc pcs mot isa isas linkedin whatsapp ios usb vba sql xlsx docx csv jpg png mp3 mp4 ssd hdd gpu cpu vpn isp dns url bluetooth airpods airdrop icloud onedrive dropbox ebay etsy paypal netflix spotify snapchat reddit wikipedia chatgpt "
     "photoshop powerpoint onenote ikea uber airbnb nhs gcse gcses ibuprofen paracetamol acetaminophen hiit carbonara tiramisu hummus sriracha kimchi quinoa pokemon minecraft fortnite roblox".split()
 )
 

@@ -260,6 +260,16 @@
    ]
   },
   {
+   "said": "\\b(?:lonely|alone|isolated|no friends|(?:haven'?t|not|havent) (?:really )?made (?:any|many) friends|don'?t know (?:anyone|anybody))\\b.*\\b(?:moved|moving|new (?:city|town|place|job|school)|here|uni)\\b|\\b(?:moved|moving|new (?:city|town|place))\\b.*\\b(?:lonely|no friends|don'?t know (?:anyone|anybody)|made (?:any|many) friends)\\b",
+   "answers": [
+    "That's one of the lonelier things there is, and it isn't a sign you're doing it wrong. Friends after a move usually take most of a year, not weeks.\n\nWhat works is seeing the same few people again and again: a weekly class, a club, a volunteer shift, a five-a-side, a choir. Pick one with a fixed night and go four times before you judge it. Then be the one who says “coffee after?”.\n\nUntil then, put a regular call in with someone from before. What did you like doing where you used to live? That's the best place to start looking."
+   ],
+   "asks": [
+    "How do I make friends",
+    "Remind me every week to go to a class"
+   ]
+  },
+  {
    "said": "^(?:i'?m|im|i am|i feel|feeling|i'm feeling|i have been feeling)(?: \\w+){0,3} (?:lonely|alone|isolated)\\b",
    "answers": [
     "I'm sorry, that's a heavy feeling, and a very common one.\n\nSomething small can help today: message one person and ask how they are, or go somewhere with people in it, even just a café or the library. You don't have to be good company.\n\nIs this a recent thing, or has it been a while?",
