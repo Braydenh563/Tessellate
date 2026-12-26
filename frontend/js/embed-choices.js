@@ -101,8 +101,6 @@
 
   function embedChoiceRow(choice, body, now) {
     const switching = body.switch || {};
-    const current = body.current || {};
-    const inUse = current.backend === choice.backend && current.model === choice.model;
     const moving = switching.running && switching.backend === choice.backend && switching.model === choice.model;
 
     const li = document.createElement("li");
@@ -116,7 +114,8 @@
     name.textContent = choice.label;
     //: A model the app cannot fetch itself (its terms, or not shipped with the app) runs through Ollama, as its row says (INBOX 1533).
     title.append(name, chip(choice.backend === "ollama" || !choice.one_press ? "Through Ollama" : "Runs in the app", "item-label"));
-    if (inUse) title.appendChild(chip("ph:check-circle In use", "item-label is-ok"));
+    if (choice.in_use) title.appendChild(chip("ph:check-circle In use", "item-label is-ok"));
+    else if (choice.chosen) title.appendChild(chip("Chosen", "item-label"));
     else if (choice.default) title.appendChild(chip("Default", "item-label"));
     //: **The row's real state** (the owner, 2026-10-07): Downloaded with its size
     //: on disk, Not downloaded, or Files missing with a Reinstall one press away.
@@ -132,16 +131,16 @@
       //: "options to modify, install, uninstall, reinstall embedded models").
       //: Uninstall is refused on the model search uses, with the reason.
       const busy = switching.running ? "Wait for the switch in hand to finish." : "";
-      const usedHere = inUse ? "In use for search: switch to another model first." : "";
+      const usedHere = choice.chosen ? "Search is set to it: switch to another model first." : "";
       actions.appendChild(
         kebabMenu(
           [
             {
               label: "ph:swap Use",
-              disabled: inUse || moving || Boolean(busy),
-              title: inUse ? "Search uses it now." : busy,
+              disabled: choice.chosen || moving || Boolean(busy),
+              title: choice.chosen ? "Search is set to it." : busy,
               //: A muted item still runs (`kebabMenu`): it says why instead.
-              run: () => (inUse || moving || busy ? toast(inUse ? "Search uses it now." : busy || "It is switching now.", "info") : embedChoiceUse(choice)),
+              run: () => (choice.chosen || moving || busy ? toast(choice.chosen ? "Search is set to it." : busy || "It is switching now.", "info") : embedChoiceUse(choice)),
             },
             {
               label: choice.downloaded || choice.files_missing ? "ph:arrow-clockwise Reinstall" : "ph:download-simple Install",

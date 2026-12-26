@@ -208,6 +208,10 @@ def embedding_model_choices(request: Request) -> dict:
     for row in choices:
         if row["backend"] == "ollama":
             row["downloaded"] = row["model"] in pulled or f"{row['model']}:latest" in pulled
+    #: Chosen is the setting; in use also needs the files (L-general-6555: "In use" beside "Not downloaded").
+    for row in choices:
+        row["chosen"] = row["backend"] == backend and row["model"] == model
+        row["in_use"] = row["chosen"] and (row["downloaded"] or row["bundled"])
     return {
         "choices": choices,
         #: The previous engine's files (PyTorch weights, and in a packaged app
