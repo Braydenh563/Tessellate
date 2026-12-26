@@ -311,6 +311,9 @@ def _by_day(named: list[str], days: int, today: datetime.date) -> str:
             "*Tell me the topics and I'll put them in, hardest first.*")
 
 
+_STUDY_DAYS = ("Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday")
+
+
 def study(ask: Ask, today: datetime.date) -> str:
     weeks = number(ask, "week", 4, 16)
     days = number(ask, "day", 0, 21) or (weeks * 7 if weeks < 3 else 0)
@@ -335,7 +338,9 @@ def study(ask: Ask, today: datetime.date) -> str:
             else "Active recall and practice questions"
         )
         rows.append((week + 1, f"{_day(start)} to {_day(start + datetime.timedelta(days=6))}", ", ".join(named if last else focus), task))
-    daily = "Each study day: two 50-minute blocks with a 10-minute break, one subject per block, and one full day off each week."
+    size = len(named)
+    each = [(day, named[2 * i % size], named[(2 * i + 1) % size] if size > 1 else "Practice questions") for i, day in enumerate(_STUDY_DAYS)]
+    daily = f"Each week:\n\n{table(('Day', 'First 50 minutes', 'Second, after 10 minutes off'), [*each, ('Sunday', 'Off', 'Off')])}"
     return (
         f"## Study timetable, {weeks} weeks\n\n{table(('Week', 'Dates', 'Focus', 'Work'), rows)}\n\n{daily}\n\n*Tell "
         f"me your exam dates and I'll order it around them.*"

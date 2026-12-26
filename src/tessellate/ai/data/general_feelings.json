@@ -43,6 +43,93 @@
    ]
   },
   {
+   "said": "\\bmy (?:\\w+ )?(?:mum|mom|dad|mother|father|gran|nan|nana|grandma|grandad|grandpa|grandfather|grandmother|sister|brother|son|daughter|wife|husband|partner|boyfriend|girlfriend|friend|mate|aunt|uncle|cousin|baby|kid|child|dog|cat|neighbou?r|boss|colleague|flatmate|housemate)(?:'?s| is| has| was| got| had)? .*\\b(?:in hospital|in the hospital|in icu|ill|unwell|sick|cancer|dementia|diagnosed|surgery|operation|a stroke|heart attack|accident)\\b",
+   "answers": [
+    "I'm sorry, that's a frightening thing to have going on with someone you love. Being scared makes sense.\n\nWhat often helps: write down your questions for the doctors before each visit, share the visits out so nobody is there alone, and eat something yourself. If they're well enough, sitting with them and talking about ordinary things is worth a lot.\n\nWhat have you been told so far?",
+    "That's a lot to carry, and it's no wonder you're worried about them.\n\nKeep one note of what the doctors say and who to ring, so you don't have to hold it all in your head. Let one person pass the news on to everyone else. How are you holding up yourself?"
+   ]
+  },
+  {
+   "said": "\\b(?:row|argument|fight|falling out|fallout|bust[- ]up|argued|fell out|fallen out|fighting|arguing)\\b.*\\b(?:with|again)\\b|\\b(?:we|us) (?:had|just had|keep having) (?:a |an )?(?:\\w+ )?(?:row|argument|fight)s?\\b|\\b(?:said|did) something (?:awful|horrible|mean|stupid) to\\b",
+   "answers": [
+    "I'm sorry, a row like that sits in your stomach all day. Feeling awful about it mostly shows they matter to you.\n\nNobody has to win it today. When you've both cooled down, one short message is enough to open the door: \"I hate that we argued. Can we talk later?\" Say sorry for your part only, and leave theirs to them.\n\nWhat set it off?",
+    "That's hard, and it's worse with someone close. Give it a few hours before you say anything more.\n\nThen start with how it felt, not with who was right: \"I was hurt when\" goes further than \"you always\". Do you want help writing the first message?"
+   ]
+  },
+  {
+   "said": "\\b(?:made redundant|laid off|lost my job|been fired|got fired|got sacked|been sacked|let me go|let go from)\\b|\\bredundan(?:t|cy)\\b",
+   "answers": [
+    "I'm sorry. That's a real blow, even when it's about the company and not about you.\n\nNothing has to be solved tonight. This week: get the notice, final pay and any redundancy money in writing before you sign anything, check what support you can claim, since the clock often starts on the day you apply, and list your bills for the next two months. The CV can wait until after that.\n\nWas it out of the blue?"
+   ]
+  },
+  {
+   "said": "\\b(?:took|takes|taking|stole|stealing|got) (?:the |all the |all )?credit (?:for|of)\\b|\\b(?:boss|manager|colleague|coworker|co-worker|team)\\b.*\\b(?:shouted|yelled|ignored|blamed|humiliated|undermin\\w+|rude|unfair|picking on|had a go)\\b",
+   "answers": [
+    "That's infuriating, and it's unfair. You did the work and someone else got the thanks.\n\nTwo things help next time: send a short summary with your name on it before the meeting (\"Here's the draft I finished today\"), and say \"I\" when you talk about it in the room. For this one, a calm private line works best: \"I'd like my part in that to be mentioned.\"\n\nHas it happened before?"
+   ]
+  },
+  {
+   "said": "\\b(?:nobody|no one|no-one|everyone|they all|he|she|they)\\b.*\\b(?:remembered|forgot|forgotten|invited|ignored|left me out|without me|turned up|showed up|came to)\\b|\\b(?:left out|not invited|wasn'?t invited|stood up)\\b",
+   "answers": [
+    "That hurts, and I'm sorry. It's a lonely feeling to be the one who was missed.\n\nIt's nearly always forgetfulness and not a verdict on you, but you're allowed to say it: tell one person you trust that you were sad about it. Most people are glad of the chance to put it right. And do one nice thing for yourself today, on purpose.\n\nWho did you most hope to hear from?"
+   ]
+  },
+  {
+   "said": "\\b(?:snap(?:ping|ped)?|shout(?:ing|ed)?|yell(?:ing|ed)?|losing (?:it|my temper)|lost my temper) (?:at|with) (?:my |the |our )?(?:kids?|children|son|daughter|partner|wife|husband|family|toddler|baby)\\b",
+   "answers": [
+    "That sounds exhausting, and the fact that you hate it says a lot about you. Stress leaks out on the people we feel safest with; it doesn't make you a bad parent or partner.\n\nWhen it's just happened, say so plainly: \"I was cross about work, not about you. I'm sorry.\" That mends a great deal. Then put a gap between work and home, even ten minutes in the car or a walk round the block.\n\nIf it goes on for weeks, tell a doctor how stretched you are. What's the heaviest part of work right now?"
+   ]
+  },
+  {
+   "said": "\\bfailing at (?:everything|life|it all)\\b|\\b(?:i'?m|im|i am|i feel(?: like)?(?: i'?m)?|feel like) (?:a |such a |just a )?(?:failure|not good enough|useless|worthless|rubbish at everything|behind everyone)\\b|\\b(?:nothing|everything) (?:is |i do )?(?:ever )?(?:goes|going|works|is) (?:right|wrong|out)\\b",
+   "answers": [
+    "That sounds really heavy, and I'm sorry it's been like that lately. When you're worn down, your mind counts every miss and skips everything that held.\n\nTry it on paper: three things that went wrong this week, then three you kept going anyway, however small. Then pick just one thing to put right, and let the rest be ordinary for a while.\n\nIf it's there most days for two weeks or more, please talk to a doctor; that's treatable, not a fault. What's weighing most today?"
+   ]
+  },
+  {
+   "said": "\\b(?:expecting|having) (?:a |our (?:first |second )?|my first )?(?:baby|twins|child)\\b|\\b(?:i'?m|im|we'?re|she'?s|wife is|partner is) (?:\\w+ )?pregnant\\b|\\bjust had (?:a|our) baby\\b|\\bgoing to be (?:a |an )?(?:dad|mum|mom|parents?|aunt|uncle|gran\\w*)\\b",
+   "answers": [
+    "Congratulations, that's wonderful news. It's fine if it's also a bit unreal at first.\n\nThe first steps are small: book in with a doctor or midwife, start folic acid if that hasn't happened yet, and decide together who hears first and when. Everything else has months.\n\nHow are you both feeling?"
+   ]
+  },
+  {
+   "said": "\\b(?:got|we'?re|i'?m|just got|getting) (?:engaged|married)\\b|\\b(?:he|she|they) (?:said yes|proposed)\\b",
+   "answers": [
+    "Congratulations, what lovely news. Enjoy a few days of it before anyone asks about dates and guest lists.\n\nHow did it happen?"
+   ]
+  },
+  {
+   "said": "\\b(?:i|we)(?:'ve| have)? (?:just |finally |actually )?(?:finished|completed|submitted|handed in|paid off|cleared|finished paying off|moved in(?:to)?|bought|exchanged on|passed|quit|given up|gave up|stopped) (?:.{0,30})(?:thesis|dissertation|essay|book|novel|degree|course|loan|debt|credit card|mortgage|house|flat|home|smoking|drinking|project|training|marathon)\\b|^(?:finally |just )?(?:finished|submitted|handed in|completed|passed|paid off) (?:my|the|our)\\b",
+   "answers": [
+    "Well done, that's huge. Things like that take months of turning up when nobody is watching.\n\nMark it before you move on to the next thing: a good meal, a long lie-in, or telling the person who heard all the moaning. What are you most relieved to be done with?",
+    "Congratulations, you did it. That's a proper milestone, and the relief is part of the prize.\n\nTake at least an evening off from the next thing. How are you going to celebrate?"
+   ]
+  },
+  {
+   "said": "\\b(?:today|this|it|had|having|what)\\b.{0,24}\\b(?:really |such a |so |a |lovely |just a )(?:good|great|lovely|nice|brilliant|perfect|wonderful) (?:day|evening|weekend|morning|week)\\b(?!.*\\b(?:idea|for a|to have|should)\\b)",
+   "answers": [
+    "That's lovely to hear, and an ordinary good day is worth telling someone about.\n\nWhat was the best bit? Put it in a note and you'll have it on a day that isn't."
+   ]
+  },
+  {
+   "said": "\\b(?:miss(?:ing)?|homesick)\\b (?:my |home|him|her|them|the kids)|\\b(?:i'?m|im|feeling|feel) (?:\\w+ )?homesick\\b",
+   "answers": [
+    "I'm sorry, missing someone or somewhere is a real ache, and it comes in waves.\n\nA small, regular thing helps more than a big one: a call at the same time each week, a meal from home, a photo where you'll see it. What do you miss most?"
+   ]
+  },
+  {
+   "said": "\\b(?:waiting (?:for|on)|got) (?:my |the |some )?(?:\\w+ )?(?:test|scan|biopsy|blood|exam) results?\\b.*\\b(?:scared|nervous|worried|anxious|bad|awful|terrified)\\b|\\bwaiting (?:for|on) (?:my |the )?(?:\\w+ )?results\\b",
+   "answers": [
+    "Waiting is often the hardest part, because your mind fills the gap with the worst version. I'm sorry you're in it.\n\nAsk when and how you'll hear, so you're not checking all day, and write down what you'd want to ask either way. Then plan something that takes your hands and your attention for the next few hours.\n\nIs there someone who can be with you when they come?"
+   ]
+  },
+  {
+   "said": "\\b(?:i feel|feeling|i'?m|im) (?:\\w+ ){0,2}(?:guilty|ashamed|embarrassed|jealous|envious)\\b",
+   "answers": [
+    "That's an uncomfortable one to sit with, and an honest one to say.\n\nIt usually points at something you care about. If there's a person to put it right with, a short, plain sorry is enough. If there isn't, ask what you'd tell a friend who'd done the same, and give yourself that answer.\n\nWhat happened?"
+   ]
+  },
+  {
    "said": "\\b(?:can'?t|cannot|cant|can not|couldn'?t|unable to) (?:get to |fall a?|fall back to )?sleep\\b|\\b(?:i'?m|im) (?:wide |still )?awake\\b.*\\b(?:am|night|sleep)\\b|\\bwhy can'?t i sleep\\b",
    "answers": [
     "That's miserable, especially when you can hear the clock.\n\n1. If you've been lying there more than 20 minutes, get up. Sit somewhere dim with something dull until you feel sleepy, then go back.\n2. Turn the clock away and leave your phone in another room.\n3. If your head is busy, write tomorrow's list on paper so you can stop holding it.\n4. In bed, breathe in for four and out for six, and let your jaw and shoulders go loose.\n\nOne bad night is survivable: get up at your usual time, and tonight will be easier. If it goes on for more than a few weeks, a doctor can help."

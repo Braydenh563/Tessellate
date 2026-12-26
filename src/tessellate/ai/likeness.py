@@ -1,0 +1,191 @@
+"""Which written asking a question is a rewording of, by how its words are used and not by their letters (L-chat-8402).
+
+`data/likeness.bin` is a table: 64 small numbers for each common English word, near each other for words used alike
+("aeroplane" and "plane", "nicked" and "stolen"). Nothing is run or learned here; a question is compared with every asking
+by adding up its words' rows, then word by word, so "how do aeroplanes stay up" finds "how does a plane stay in the air".
+
+What the table cannot tell apart is told apart here: opposites ("hottest", "coldest"), names, figures and what is asked
+(when, who, how many) must be the same in both.
+"""
+
+from __future__ import annotations
+
+import functools
+import math
+import re
+import struct
+import zlib
+from collections import Counter
+from collections.abc import Iterable
+from dataclasses import dataclass
+
+import numpy as np
+
+from tessellate.ai import common_words
+from tessellate.core import text_memo
+from tessellate.data import DATA_DIR, table
+
+MAGIC = b"ALIKE1"
+#: Askings looked at word by word, the nearest first.
+_CLOSER_LOOK = 48
+#: Words that say nothing of the subject, and words of asking, which say little.
+_SMALL = frozenset("the a an is are was were be been s of for to do does did done there it its my me i im id ive you your u that this some any please so and just really actually us we our am been being like about if has have had quite very in at by they them their he she him her his with without through going go goes went theres help mostly one ones when can i'm walk talk show teach give take put keep keeps kept because while still also too then than into onto as if just thing things stuff something anything bit lot lots kind sort time times people someone im".split())
+_ASKING = frozenset("what whats how why when where which who whos can could should would will tell explain get getting got long much many year mean means way best".split())
+#: What a question wants to know: an asking that wants something else is not it, however alike the rest.
+_WANTS = (("when", r"\bwhen\b|\bwhat (?:year|date|day)\b"), ("who", r"\bwho(?:'?s)?\b"), ("number", r"\bhow (?:many|much|long|far|tall|old|big|high|deep|heavy|fast)\b"), ("why", r"\bwhy\b|\bhow come\b"), ("where", r"\bwhere\b"), ("how to", r"\bhow (?:do|can|should|to)(?: (?:i|you|we))?\b|\btips\b"), ("apart", r"\bdifference\b|\bvs\b|\bversus\b|\bor\b"))
+#: Words used alike that mean different things: directions, and any two "-est" words.
+_FIXED = frozenset("north south east west northern southern eastern western left right before after first last more less most least more fewer hot cold high low big small male female boy girl man woman husband wife son daughter buy sell win lose lost won pass fail passed failed start stop begin end without open close".split())
+
+
+@functools.lru_cache(maxsize=1)
+def _table() -> tuple[dict[str, int], np.ndarray]:
+    """The words and their rows; none when the file is missing or damaged, and then nothing is alike."""
+    try:
+        held = (DATA_DIR / "likeness.bin").read_bytes()
+        if not held.startswith(MAGIC):
+            return {}, np.zeros((0, 64), np.int8)
+        size = struct.unpack(">I", held[6:10])[0]
+        words = zlib.decompress(held[10 : 10 + size]).decode().split("\n")
+        return {word: at for at, word in enumerate(words)}, np.frombuffer(held[10 + size :], np.int8).reshape(len(words), -1)
+    except (OSError, ValueError, struct.error, zlib.error):
+        return {}, np.zeros((0, 64), np.int8)
+
+
+def _pieces(word: str) -> list[int]:
+    """The rows a word is made of: its own, or those of the parts it falls into."""
+    index, _ = _table()
+    out, at = [], 0
+    while at < len(word):
+        end = next((e for e in range(len(word), at, -1) if ("##" if at else "") + word[at:e] in index), 0)
+        if not end:
+            return out
+        out.append(index[("##" if at else "") + word[at:end]])
+        at = end
+    return out
+
+
+@text_memo.lru(16384)
+def _row(word: str) -> np.ndarray:
+    _, rows = _table()
+    made = rows[_pieces(word)].astype(np.float32).sum(0)
+    size = float(np.linalg.norm(made))
+    return made / size if size else made
+
+
+def split(text: str) -> tuple[str, ...]:
+    return tuple(re.findall(r"[a-z]+(?:\+\+|#)?|\d+(?:\.\d+)?", text.lower().replace("’", "").replace("'", "")))
+
+
+@functools.lru_cache(maxsize=1)
+def _names() -> frozenset[str]:
+    return frozenset(table("word_pairs.json")["names"].split())
+
+
+@text_memo.lru(16384)
+def _stem(word: str) -> str:
+    for tail in ("ies", "ing", "ed", "es", "s", "e"):
+        if word.endswith(tail) and len(word) - len(tail) > 2 and not word.endswith("ss"):
+            cut = word[: -len(tail)] + ("y" if tail == "ies" else "")
+            return cut[:-1] if tail in ("ing", "ed") and len(cut) > 3 and cut[-1] == cut[-2] and cut[-1] not in "ls" else cut
+    return word
+
+
+def is_fixed(word: str) -> bool:
+    """A word only itself stands for: a figure, a name, a direction, "longest"."""
+    return word[0].isdigit() or word in _FIXED or len(word) > 5 and word.endswith("est") or word in _names() and word not in common_words.WORDS
+
+
+def is_small(word: str) -> bool:
+    return word in _SMALL or word in _ASKING
+
+
+def wants(text: str) -> str:
+    return next((name for name, said in _WANTS if re.search(said, text.lower())), "")
+
+
+@dataclass(frozen=True)
+class Fit:
+    score: float
+    said: float  #: how much of the question the asking holds
+    held: float  #: how much of the asking the question holds
+    at: int  #: which of the askings
+    missing: tuple[str, ...] = ()  #: telling words of the question the asking has nothing like
+
+
+class Askings:
+    """Many askings, ready to be compared with a question. `group[i]` says whose asking the i-th is."""
+
+    def __init__(self, texts: Iterable[str], group: Iterable[int]) -> None:
+        self.texts = list(texts)
+        self.group = list(group)
+        self.words = [split(text) for text in self.texts]
+        self.wants = [wants(text) for text in self.texts]
+        of: dict[int, set[str]] = {}
+        for at, words in zip(self.group, self.words):
+            of.setdefault(at, set()).update(map(_stem, words))
+        self.count = Counter(word for words in of.values() for word in words)
+        self.size = len(of)
+        self.rows = self._all_rows()
+
+    def _all_rows(self) -> np.ndarray:
+        """Every asking's row at once: a quarter of a second one at a time, a tenth of that together."""
+        if not self.words or not _table()[0]:
+            return np.zeros((0, 64), np.float32)
+        place: dict[str, int] = {}
+        for word in (w for words in self.words for w in words):
+            place.setdefault(word, len(place))
+        table_ = np.stack([self.weight(word) * _row(word) for word in place])
+        made = np.zeros((len(self.words), table_.shape[1]), np.float32)
+        np.add.at(made, [at for at, words in enumerate(self.words) for _ in words], table_[[place[w] for words in self.words for w in words]])
+        return made / np.maximum(np.linalg.norm(made, axis=1, keepdims=True), 1e-6)
+
+    def weight(self, word: str) -> float:
+        """A word that few askings use says more."""
+        if word in _SMALL:
+            return 0.1
+        return (0.35 if word in _ASKING else 1.0) * math.log((self.size + 1) / (self.count.get(_stem(word), 0) + 0.5))
+
+    def _row_of(self, words: tuple[str, ...]) -> np.ndarray:
+        made = sum((self.weight(w) * _row(w) for w in words), np.zeros(64, np.float32))
+        size = float(np.linalg.norm(made))
+        return made / size if size else made
+
+    def _held(self, words: tuple[str, ...], other: tuple[str, ...]) -> tuple[float, tuple[str, ...]]:
+        """How much of what `words` say `other` says too, and the telling words it says nothing like."""
+        theirs = [w for w in other if w not in _SMALL]
+        if not theirs:
+            return 0.0, words
+        stems, rows = {_stem(w) for w in theirs}, np.stack([_row(w) for w in theirs])
+        whole = got = 0.0
+        missing = []
+        for word in (w for w in words if w not in _SMALL):
+            weight = self.weight(word)
+            whole += weight
+            alike = 1.0
+            if _stem(word) not in stems:
+                near = rows @ _row(word)
+                at = int(near.argmax())
+                alike = 0.0 if is_fixed(word) or is_fixed(theirs[at]) else max(0.0, (float(near[at]) - 0.45) / 0.55)
+            got += weight * alike
+            if alike < 0.3 and word not in _ASKING:
+                missing.append(word)
+        return got / whole if whole else 0.0, tuple(missing)
+
+    def rank(self, question: str, without: int = -1) -> list[Fit]:
+        """The best asking of each group, the likest first."""
+        words = split(question)
+        if not len(self.rows) or not any(w not in _SMALL for w in words):
+            return []
+        near = self.rows @ self._row_of(words)
+        if without >= 0:
+            near[without] = -1.0
+        wanted = wants(question)
+        best: dict[int, Fit] = {}
+        for at in np.argpartition(-near, min(_CLOSER_LOOK, len(near) - 1))[:_CLOSER_LOOK]:
+            said, missing = self._held(words, self.words[at])
+            held, _ = self._held(self.words[at], words)
+            other = bool(wanted and self.wants[at] and wanted != self.wants[at])
+            score = 0.45 * float(near[at]) + 0.35 * said + 0.2 * held - 0.12 * other
+            if score > (best[self.group[at]].score if self.group[at] in best else -1.0):
+                best[self.group[at]] = Fit(score, said, held, int(at), missing)
+        return sorted(best.values(), key=lambda fit: -fit.score)

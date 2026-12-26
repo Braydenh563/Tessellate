@@ -10,11 +10,10 @@ from __future__ import annotations
 
 import functools
 import json
-import math
 import re
 from pathlib import Path
 
-from tessellate.ai import common_words
+from tessellate.ai import common_words, likeness
 from tessellate.core import text_memo
 
 _DATA = Path(__file__).parent / "data"
@@ -214,80 +213,111 @@ def _by_words(name: str, words: frozenset) -> dict | None:
     return cards(name)[top.pop()] if len(top) == 1 else None
 
 
-#: Words that fill a long question out and say nothing of its subject ("cook rice without it going mushy").
-_FILL = frozenset(map(_stem, ASKING)) | frozenset(map(_stem, "much many long often without going go it can not come into after before work out have has them they up off just am ever while again still that thats something another bit actually really every tips ask say someone".split()))
-_FIGURE = re.compile(r"\b\d+(?:[.,]\d+)?\s?(?:kg|g|lbs?|oz|ml|l|cm|mm|m|km|mins?|minutes?|hours?|hrs?)?\b")
-
-
-def _telling(text: str) -> frozenset:
-    return frozenset(_stem(w) for w in plain(_FIGURE.sub(" ", text)).split()) - _FILL
-
-
-#: How much a word found in a card's answer counts beside one in its askings.
-_IN_THE_ANSWER = 0.5
-
-
-@functools.lru_cache(maxsize=4)
-def _weighed(names: tuple[str, ...]) -> tuple[list[tuple[dict, list[frozenset], frozenset]], dict[str, set[int]]]:
-    """Each card with the telling words of its askings and of its answer, and which cards' askings hold each word."""
-    held = [(card, [w for a in card.get("ask", ()) if (w := _telling(a))], _telling(card["answer"])) for name in names for card in cards(name)]
-    where: dict[str, set[int]] = {}
-    for at, (_, asks, _said) in enumerate(held):
-        for word in frozenset().union(*asks):
-            where.setdefault(word, set()).add(at)
-    return held, where
+#: The cards a question put in other words can be answered from.
+_ANSWERS = ("advice", "explain", "facts")
+#: From here up an asking is the question in other words; between the two it is only the nearest there is. Measured on 560 asks
+#: with their right answers written out (2026-12-26): 9 in 10 right above the first, half of them between.
+_THE_SAME = 0.63
+_NEAR = 0.5
+#: The least of a question the nearest card may hold.
+_HELD = 0.6
 
 
 @functools.lru_cache(maxsize=1)
-def _everyday() -> frozenset[str]:
-    return frozenset(map(_stem, common_words.WORDS))
+def _askings() -> tuple[list[dict], likeness.Askings]:
+    held = [card for name in _ANSWERS for card in cards(name) if card.get("ask")]
+    return held, likeness.Askings([ask for card in held for ask in card["ask"]], [at for at, card in enumerate(held) for _ in card["ask"]])
 
 
-def _ranked(question: str, names: tuple[str, ...]) -> list[tuple[float, float, bool, int]]:
-    """The cards that share a word with a question, the likest first: how like, how much of it they hold, whether their askings
-    hold all of it, and which card. A word counts for more the fewer cards use it, and one that no card uses counts most."""
-    said = _telling(question)
-    held, where = _weighed(names)
-
-    def weight(words: frozenset) -> float:
-        return sum(math.log((len(held) + 1) / (len(where.get(w, ())) + 0.5)) for w in words)
-
-    whole, fits = weight(said), []
-    for at in frozenset().union(*(where.get(w, ()) for w in said)):
-        _, asks, answer = held[at]
-        named = frozenset().union(*asks)
-        covered = (weight(said & named) + _IN_THE_ANSWER * weight((said - named) & answer)) / whole
-        alike = max(2 * weight(said & ask) / (whole + weight(ask)) for ask in asks)
-        if len(said & named) > 1 or any(w not in _everyday() for w in said & named):  # "today" or "one" alone names no subject
-            fits.append((covered + alike, covered, said <= named, at))
-    return sorted(fits, reverse=True)
+def warm() -> None:
+    """The askings made ready before the first question."""
+    _askings()
 
 
-def nearest(question: str, *names: str) -> tuple[dict, bool] | None:
-    """The card that holds most of what a question says, and whether its askings hold all of it; two cards about as near are no
-    answer unless they hold the same words, and one less like it has to be well ahead of the next. Measured by hiding each of 1,800 askings in turn: the hidden asking's own card was found for a third of them, and
-    two in three of the cards found were its own (2026-12-26)."""
-    fits = _ranked(question, names)
-    if not fits:
+#: One asking said another way round, whatever it is about.
+_TURNS = (
+    (re.compile(r"^(?:what|which) year did (?:the )?(.+?) come out\b", re.I), r"when was the \1 released"),
+    (re.compile(r"^(?:is it|would it be) better to\b|^am i better off\b", re.I), "should i"),
+    (re.compile(r"^(?:help )?there(?:'?s| is| are) (?:an? |some )?(\w+)\b.*\bhelp$", re.I), r"how to get rid of \1"),
+)
+#: What the asked thing is in or on, whom it is for, and how much of it there is: a card on the thing itself still answers.
+_WHERE_IT_IS = re.compile(r"\b(?:(?:out of|from|off) (?:a |an |the |my |our )?(?:\w+ ){1,2}|(?:in|at|on|around|under) (?:the|my|our) (?:flat|house|home|apartment|kitchen|garden|bathroom|bedroom|room|car|office|code|script|yard|loft|shed|balcony|wall)s?\b|who (?:likes|loves|enjoys|is into|hates)\b.*)\W*$", re.I)
+_HOW_MUCH_OF_IT = re.compile(r"(?<=\w) (?:for )?\d+(?:[.,]\d+)? ?(?:kg|g|lbs?|oz|ml|l|cm|mm|m)\b", re.I)
+
+
+def turned(question: str) -> str:
+    for said, other in _TURNS:
+        question = said.sub(other, question)
+    return question
+
+
+def _bare(question: str) -> str:
+    said = _HOW_MUCH_OF_IT.sub("", question) if re.match(r"how (?:long|to|do|should)\b", question) else question
+    cut = _WHERE_IT_IS.sub("", f"{said} ".replace("  ", " ")).strip()
+    return cut if len(cut.split()) > 2 else said
+
+
+def _ranked(question: str) -> list[tuple[likeness.Fit, dict]]:
+    """The cards likest to a question, the best first."""
+    held, askings = _askings()
+    return [(fit, held[askings.group[fit.at]]) for fit in askings.rank(question)]
+
+
+#: Two things weighed: a card on one of them, or on one of them and another, is not about them.
+_A_PAIR = re.compile(r"\b(?:difference|vs|versus|or|compare|than)\b", re.I)
+
+
+def _the_same(question: str, fit: likeness.Fit, card: dict) -> bool:
+    """Whether a card's asking is this question in other words. A figure it does not have is a sum to work out, and a word that
+    says much and is nowhere in the card is a different subject."""
+    if fit.score < _THE_SAME:
+        return False
+    left = _left_over(fit, card)
+    if any(likeness.is_fixed(w) for w in left) or left and _A_PAIR.search(question):
+        return False
+    return fit.said >= (0.7 if left else 0.55) and all(w in common_words.WORDS for w in left)
+
+
+def _left_over(fit: likeness.Fit, card: dict) -> list[str]:
+    """The telling words of a question that a card says nothing like, in its askings or its answer."""
+    said = set(likeness.split(" ".join([*card["ask"], card["answer"]])))
+    return [w for w in fit.missing if w not in said]
+
+
+def nearest(question: str) -> tuple[dict, bool, bool] | None:
+    """The card nearest to a question, whether it is the question in other words, and whether it holds every word that tells;
+    None when nothing is near."""
+    question = turned(question)
+    found = _nearest(question)
+    if not (found and found[1]) and (bare := _bare(question)) != question and (other := _nearest(bare)) and other[1]:
+        return other[0], True, False
+    return found
+
+
+def _nearest(question: str) -> tuple[dict, bool, bool] | None:
+    telling = [w for w in likeness.split(question) if not likeness.is_small(w)]
+    #: "I love you", "thanks", "the leak": one word that tells is no question, unless a card is written for it (`written`).
+    if len(telling) < 2 and (all(w in common_words.WORDS for w in telling) or re.search(rf"\b(?:the|that|this) {re.escape(telling[0])}\b", question)):
         return None
-    like, covered, ahead = *fits[0][:2], fits[0][0] - (fits[1][0] if len(fits) > 1 else 0)
-    if not (like >= 1.2 and like - covered >= 0.5 and covered >= 0.6 and (ahead >= 0.08 or len(fits) > 1 and fits[1][1] == covered and len(_telling(question)) > 1) or like >= 0.95 and covered >= 0.5 and ahead >= 0.25):
+    fits = _ranked(question)
+    if not fits or fits[0][0].score < _NEAR:
         return None
-    return _weighed(names)[0][fits[0][3]][0], fits[0][2]
+    if found := next(((card, True, not fit.missing) for fit, card in fits[:3] if _the_same(question, fit, card)), None):
+        return found
+    fit, card = fits[0]
+    return None if any(likeness.is_fixed(w) for w in _left_over(fit, card)) or fit.said < _HELD else (card, False, False)
+
+
+def clearly(question: str) -> tuple[dict, bool, bool] | None:
+    """The card that is this question in other words, or None."""
+    found = nearest(question)
+    return found if found and found[1] else None
 
 
 def titled(ask: str) -> str:
     """An asking as a line to press: a capital first, and "I" where it is one."""
     said = re.sub(r"\bi\b", "I", ask)
     return said[:1].upper() + said[1:]
-
-
-def clearly(question: str, *names: str) -> tuple[dict, bool] | None:
-    """The card that holds nearly all a question says and stands well clear of every other, and whether it holds all of it."""
-    fits = _ranked(question, names)
-    if not fits or fits[0][0] < 1.5 or fits[0][1] < 0.8 or len(_telling(question)) < 2 or len(fits) > 1 and fits[0][0] - fits[1][0] < 0.25:
-        return None
-    return _weighed(names)[0][fits[0][3]][0], fits[0][2]
 
 
 def _stems(text: str) -> frozenset[str]:
@@ -306,10 +336,9 @@ def dish_from(items: list[str]) -> tuple[dict, int] | None:
     return (best[2], best[0]) if best and best[0] > 1 and best[1] and best[0] * 2 >= len(items) else None
 
 
-def nearby(question: str, *names: str) -> list[dict]:
+def nearby(question: str) -> list[dict]:
     """Up to three cards that share the most with a question none of them answers: to be offered, never given as its answer."""
-    held = _weighed(names)[0]
-    return [held[at][0] for like, covered, _, at in _ranked(question, names)[:3] if like > 0.62 and covered > 0.3]
+    return [card for fit, card in _ranked(question)[:3] if fit.score > 0.42]
 
 
 def _one_slip(a: str, b: str) -> bool:

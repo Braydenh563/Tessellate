@@ -172,8 +172,14 @@ def _advised(request: Request, today: datetime.date) -> General | None:
     return General(_credited(made), "advice", request.object) if made else None
 
 
+#: Something asked of the notes ("did I have a row with Tom"), not told.
+_ASKED_BACK = re.compile(r"^(?:did|when|what (?:did|was|were|have)|who|where|which|how (?:many|much|often)|show|find|list|remind)\b", re.I)
+
+
 def _felt(request: Request, today: datetime.date) -> General | None:
     """A feeling or a piece of news said to it, answered as one: no table, no credit line, one way on."""
+    if _ASKED_BACK.match(request.low):
+        return None
     card = next((c for c in composer_known.cards("feelings") if re.search(c["said"], request.low, re.I)), None)
     return General(choose(request, card["answers"], "felt"), "feeling", asks=card.get("asks", [])) if card else None
 
@@ -491,6 +497,7 @@ _OWN_RECORD = re.compile(r"\b(?:did|have|had|was|were) (?:i|we)\b|\bi'?ve\b|\b(?
 
 def answer(question: str, today: datetime.date, seed: str = "") -> General | None:
     """The finished answer to a general request, or None when it is the notebook's or nothing here can do it."""
+    question = composer_known.turned(question)
     first = _answer(question, today, seed)
     if _HELD.search(question) and first is None:
         return None
@@ -520,9 +527,9 @@ def _named_card(request: Request, first: General | None) -> General | None:
         return General(_credited(card["answer"]), "advice", request.object, loose=True)
     if not for_any or _theirs(request):
         return None
-    if (found := composer_known.clearly(request.low, "advice", "explain")) is None:
+    if (found := composer_known.clearly(request.low)) is None:
         return None
-    return _carded(*found, request, "advice")
+    return _carded(found[0], found[2], request, "advice")
 
 
 def _carded(card: dict, whole: bool, request: Request, kind: str) -> General:
@@ -541,7 +548,9 @@ def _by_its_words(request: Request) -> General | None:
     """The card written in these very words, else the one nearest to them; nothing for what only their notes can say."""
     if _theirs(request):
         return None
-    return _closest(request, any_words=True)
+    found = _closest(request, any_words=True)
+    #: Words said and not asked ("good night") are only answered by a card that is on them, never by the nearest one.
+    return found if found is None or found.kind != "near" or asked(request.text) else None
 
 
 def _settled(made: General | None) -> bool:
@@ -574,7 +583,7 @@ def _answer(question: str, today: datetime.date, seed: str = "") -> General | No
 
 def _last_of(request: Request, today: datetime.date) -> General | None:
     """What is left when no plainer reading fits: anyone's advice, what no app can do, a writer, then the card nearest in words."""
-    if (card := composer_known.written("advice", request.low)) is not None:  # asked in the very words a card was written for
+    if (card := composer_known.written("advice", request.low) or composer_known.written("explain", request.low)) is not None:  # asked in the very words a card was written for
         return General(_credited(card["answer"]), "advice", request.object)
     if of_the_notebook(request):
         return _for_anyone(request, today) or _closest(request) or (cannot(request) if re.match(r"(?:how|do|will|would|can) ", request.low) else None)
@@ -594,13 +603,17 @@ _HOW_TO_TALK = re.compile(r"^(?:please |can you |could you )*(?:talk|speak|write
 _THEIR_NUMBER = re.compile(r"^what(?:'?s| is| was) the [a-z]+ (?:number|no|code|password|pin|address)\b", re.I)
 
 
+#: "which run was faster": two of their own set side by side.
+_WHICH_WAS = re.compile(r"^which (?:\w+ ){1,2}(?:was|is|were|are|came|took|cost) (?:the )?(?:\w+(?:er|est)|more|most|less|least|better|best|first|last)\b", re.I)
+
+
 def _closest(request: Request, any_words: bool = False) -> General | None:
     """The card nearest in words to a general question no card is written for, and what it is on, unless it holds every word."""
-    if re.search(r"\d a (?:day|week|month|year)\b", request.low) or _THEIR_NUMBER.match(request.low) or _HOW_TO_TALK.match(request.low):  # a sum to work out, or a thing only they know
+    if _WHICH_WAS.match(request.low) or _STANDING.match(request.low) or re.search(r"\d a (?:day|week|month|year)\b", request.low) or _THEIR_NUMBER.match(request.low) or _HOW_TO_TALK.match(request.low):  # a sum to work out, or a thing only they know
         return None
-    if not (any_words or asked(request.text)) or not (found := composer_known.nearest(request.low, "advice", "explain")):
+    if not (any_words or asked(request.text)) or not (found := composer_known.nearest(request.low)):
         return None
-    return _carded(*found, request, "near")
+    return _carded(found[0], found[2], request, "advice" if found[1] else "near")
 
 
 def has_card(question: str) -> bool:
@@ -614,7 +627,7 @@ _OF_THE_WORLD = re.compile(r"^(?:(?:can|do|does|did|are|will|should) (?!you\b|u\
 
 #: A question or an ask that names nobody's own thing: with no note to answer it, it is general.
 _ANY_ASK = re.compile(r"^(?:is|are|can|could|do|does|did|should|would|will|if|which|why|how|am) (?!(?:the|this|that|there|they|he|she|it) )|^what(?:'?s| is| are) (?:a|an|in|for)\b|^what(?:'?s| is) the (?:\w+ ){0,2}(?:command|shortcut|formula|function|trick|recipe|method|word|phrase) (?:to|for|that) |^what (?:gift|present|food|kind|sort|type|size|colou?r) |^(?:\w+ ){0,2}(?:advice|tips|ideas|help) (?:for|on|with|about)\b|^(?:\w+ ){1,3}(?:advice|tips)\b", re.I)
-_MINE_TO_KNOW = re.compile(r"\bmy (?!phone|computer|laptop|dad|mum|mom|friend|boss|hair|skin|dog|cat|car|house|kids?|child|baby|back|head|own\b)|\bhow (?:often|much|many|far)\b.*\bdo (?:i|we)\b(?! (?:need|use|put|add|tip|cook|bake|roast|boil|feed|water|give|charge|change|replace|leave))|\bin total\b|\baltogether\b|\bcoming up\b|\bleft to\b|\bsince (?:i|we|my)\b|\bi last\b|^do (?:i|we) (?:need|have) to\b.*\banything\b|\b(?:did|have|had|was|were|am) (?:i|we)\b|\b(?:i|we) (?:wrote|saved|said|noted|have|had|owe|booked)\b", re.I)
+_MINE_TO_KNOW = re.compile(r"\bmy (?!phone|computer|laptop|flat\b|apartment|garden|plants?\b|houseplants?|bike|code\b|script|python|kitchen|sink|toilet|oven|fridge|washing|bathroom|neighbou?rs?|landlord|flatmates?|housemates?|teeth|tooth|stomach|knees?\b|legs?\b|feet|foot|eyes?\b|baby|toddler|teenager|son|daughter|sister|brother|partner|wife|husband|dad|mum|mom|friend|boss|hair|skin|dog|cat|car|house|kids?|child|baby|back|head|own\b)|\bhow (?:often|much|many|far)\b.*\bdo (?:i|we)\b(?! (?:need|use|put|add|tip|cook|bake|roast|boil|feed|water|give|charge|change|replace|leave))|\bin total\b|\baltogether\b|\bcoming up\b|\bleft to\b|\bsince (?:i|we|my)\b|\bi last\b|^do (?:i|we) (?:need|have) to\b.*\banything\b|\b(?:did|have|had|was|were|am) (?:i|we)\b|\b(?:i|we) (?:wrote|saved|said|noted|have|had|owe|booked)\b", re.I)
 
 
 def asked(question: str) -> bool:
@@ -665,7 +678,7 @@ def unknown(question: str, seed: str = "") -> str:
 
 def near_asks(question: str) -> list[str]:
     """What the built-in reference can answer that is nearest to a question it cannot, to press; never a crisis line as a guess."""
-    return [composer_known.titled(c["ask"][0]) for c in composer_known.nearby(read(question).low, "advice", "explain") if composer_advise.urgent(c["ask"][0]) is None]
+    return [composer_known.titled(c["ask"][0]) for c in composer_known.nearby(read(question).low) if composer_advise.urgent(c["ask"][0]) is None]
 
 
 def complete_as_typed(text: str) -> bool:

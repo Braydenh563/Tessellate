@@ -21,6 +21,7 @@ What the composer answers general questions from with no model running, built by
 | --- | --- | --- | --- | --- | --- |
 | WordNet | `dictionary.shelf` | 3.0 | WordNet licence (kept inside the file) | https://wordnet.princeton.edu | the commoner words only, up to a few senses each |
 | Simple English Wikipedia | `reference.shelf` | November 2023 | CC BY-SA 4.0 | https://simple.wikipedia.org | openings only, of about 14,000 articles; the text stays under CC BY-SA 4.0 |
+| potion-base-2M, the table of words only | `likeness.bin` | December 2026 | MIT | https://huggingface.co/minishlab/potion-base-2M | 26,503 plain English words, 64 numbers each, a byte a number; built by `scripts/build_likeness.py`, read by `ai/likeness.py`; no model is shipped or run |
 | Wikidata | `countries.json` | December 2026 | CC0 1.0 | https://www.wikidata.org | capital, currency, language, continent and population of each country |
 | United Nations, World Population Prospects 2024 | `countries.json` | December 2026 | CC BY 3.0 IGO | https://population.un.org/wpp/ | population, mid-2024, rounded, of the countries whose Wikidata figure is years old |
 
