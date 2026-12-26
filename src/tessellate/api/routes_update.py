@@ -131,8 +131,21 @@ _TAG_RE = re.compile(r"^v\d+\.\d+\.\d+$")
 EXIT_DELAY_SECONDS = 2
 
 
-#: How two versions compare; the installer check reads the same one.
-_release_key = update_verify.release_key
+def _version_tuple(text: str) -> tuple[int, ...]:
+    parts = []
+    for piece in text.split("."):
+        digits = "".join(ch for ch in piece if ch.isdigit())
+        parts.append(int(digits) if digits else 0)
+    return tuple(parts) or (0,)
+
+
+def _release_key(text: str) -> tuple:
+    """A sortable key for a release tag: the numbers, then final above any
+    pre-release of the same numbers, then the pre-release's own parts
+    (`beta.2` below `rc.1`, `beta.10` above `beta.9`)."""
+    base, _, pre = str(text).strip().lstrip("vV").partition("-")
+    parts = tuple((0, int(p)) if p.isdigit() else (1, p) for p in pre.split(".") if p)
+    return (_version_tuple(base), 0 if pre else 1, parts)
 
 
 def _windows_asset(release: dict) -> dict | None:
@@ -141,19 +154,14 @@ def _windows_asset(release: dict) -> dict | None:
         name = str(candidate.get("name") or "")
         if name.startswith(ASSET_PREFIX) and name.endswith(ASSET_SUFFIX):
             #: The digest GitHub lists for the asset and the detached signature
-            #: assets beside it, all from this same answer (`update_verify`).
-            links = {a.get("name"): a.get("browser_download_url") for a in assets}
+            #: asset beside it, both from this same answer (`update_verify`).
+            signature = next((a for a in assets if a.get("name") == name + ".sig"), None)
             return {
                 "name": name,
                 "download_url": candidate.get("browser_download_url"),
                 "size": candidate.get("size"),
                 "digest": candidate.get("digest"),
-                "signature_url": links.get(name + ".sig"),
-                #: The version and the hash signed together, and the version this
-                #: listing offers the file as, for it to be checked against.
-                "version_listed": name + ".vsig" in links,
-                "version_signature_url": links.get(name + ".vsig"),
-                "version": str(release.get("tag_name") or "").removeprefix("v"),
+                "signature_url": signature.get("browser_download_url") if signature else None,
             }
     return None
 
@@ -312,20 +320,8 @@ def _verified(installer_path: Path, asset: dict) -> bool:
     `_state` as a sentence, the file is deleted, and nothing is started."""
     _state.step = "Checking the update…"
     try:
-        signature = version_signature = None
-        if update_verify.PUBLIC_KEYS:
-            if asset.get("version_listed"):
-                #: Listed and not to be had is a wrong one, never an absent one.
-                version_signature = _fetch_signature(asset.get("version_signature_url")) or b""
-            else:
-                signature = _fetch_signature(asset.get("signature_url"))
-        reason = update_verify.refusal(
-            installer_path,
-            digest=asset.get("digest"),
-            signature=signature,
-            version=asset.get("version"),
-            version_signature=version_signature,
-        )
+        signature = _fetch_signature(asset.get("signature_url")) if update_verify.PUBLIC_KEYS else None
+        reason = update_verify.refusal(installer_path, digest=asset.get("digest"), signature=signature)
     except Exception:
         logger.exception("update verification failed")
         reason = update_verify.UNCHECKABLE
@@ -775,40 +771,6 @@ def source_update_status() -> dict:
     return {"just_updated": False, "from": "", "to": ""}
 
 
-def _release_to_apply(tag: str | None) -> dict:
-    """The release `tag` names, or the newest one, as GitHub lists it now; an HTTPException when there is none to install."""
-    # Always one of these two *fixed* URLs, `tag` (already validated
-    # against _TAG_RE above) never gets interpolated into a request URL
-    # at all, not even a validated one: when a tag is given, the release
-    # is found by matching `tag_name` in the plain `/releases` listing's
-    # own response instead. Belt-and-suspenders on top of the _TAG_RE
-    # check: CodeQL (py/partial-ssrf) flagged the interpolated version
-    # even with that validation in place, so this removes the
-    # client-influenced value from the URL entirely rather than trust
-    # a sanitizer its data-flow analysis doesn't recognise.
-    try:
-        response = _github("/releases" if tag else "/releases/latest")
-        response.raise_for_status()
-        body = response.json()
-    except Exception as exc:
-        raise HTTPException(
-            status_code=502,
-            detail="Couldn't reach GitHub to fetch the update. Check your "
-            "internet connection and try again.",
-        ) from exc
-    if tag:
-        release = next((r for r in body if r.get("tag_name") == tag), None)
-        if release is None:
-            raise HTTPException(status_code=404, detail="No release found for that tag.")
-    else:
-        release = body
-        #: Update goes forward only: a listing whose newest is this version or
-        #: an older one is not an update. A version picked by name may go back.
-        if _release_key(release.get("tag_name") or "") <= _release_key(__version__):
-            raise HTTPException(status_code=409, detail="This is already the newest version, so nothing was installed.")
-    return release
-
-
 @router.post("/apply", dependencies=[Depends(this_computer_only)])
 @egress.labelled(lambda tag=None, *a, **k: f"Fetching version {tag or 'latest'} from GitHub")
 def apply_update(tag: str | None = None) -> dict:
@@ -849,7 +811,31 @@ def apply_update(tag: str | None = None) -> dict:
         # its own source of truth rather than trusting a payload the client
         # could (even accidentally, via a stale page) send stale.
         #
-        release = _release_to_apply(tag)
+        # Always one of these two *fixed* URLs, `tag` (already validated
+        # against _TAG_RE above) never gets interpolated into a request URL
+        # at all, not even a validated one: when a tag is given, the release
+        # is found by matching `tag_name` in the plain `/releases` listing's
+        # own response instead. Belt-and-suspenders on top of the _TAG_RE
+        # check: CodeQL (py/partial-ssrf) flagged the interpolated version
+        # even with that validation in place, so this removes the
+        # client-influenced value from the URL entirely rather than trust
+        # a sanitizer its data-flow analysis doesn't recognise.
+        try:
+            response = _github("/releases" if tag else "/releases/latest")
+            response.raise_for_status()
+            body = response.json()
+        except Exception as exc:
+            raise HTTPException(
+                status_code=502,
+                detail="Couldn't reach GitHub to fetch the update. Check your "
+                "internet connection and try again.",
+            ) from exc
+        if tag:
+            release = next((r for r in body if r.get("tag_name") == tag), None)
+            if release is None:
+                raise HTTPException(status_code=404, detail="No release found for that tag.")
+        else:
+            release = body
         asset = _windows_asset(release)
         download_url = asset.get("download_url") if asset else None
         if not download_url:

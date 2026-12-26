@@ -33,10 +33,6 @@ on:
       version:
         description: "Version to release, e.g. 0.1.0 (no leading v)"
         required: true
-      trial:
-        description: "A trial: a pre-release that no install is offered by itself"
-        type: boolean
-        default: false
 
 # Read only by default; the three jobs that create or upload to the release
 # ask for write themselves (zizmor excessive-permissions).
@@ -134,17 +130,12 @@ jobs:
           GH_REPO: ${{ github.repository }}
           TAG: ${{ needs.resolve-version.outputs.tag }}
           SHA: ${{ github.sha }}
-          TRIAL: ${{ inputs.trial }}
         run: |
           gh release view "$TAG" > /dev/null 2>&1 && exit 0
-          # A trial is not `releases/latest`, which is what the app asks for:
-          # only someone who opted into betas or picks it by name is offered it.
-          KIND=()
-          if [ "$TRIAL" = "true" ]; then KIND=(--prerelease --latest=false); fi
           if [ -s "$RUNNER_TEMP/notes.md" ] && grep -q '[^[:space:]]' "$RUNNER_TEMP/notes.md"; then
-            gh release create "$TAG" "${KIND[@]}" --target "$SHA" --title "$TAG" --notes-file "$RUNNER_TEMP/notes.md"
+            gh release create "$TAG" --target "$SHA" --title "$TAG" --notes-file "$RUNNER_TEMP/notes.md"
           else
-            gh release create "$TAG" "${KIND[@]}" --target "$SHA" --title "$TAG" --generate-notes
+            gh release create "$TAG" --target "$SHA" --title "$TAG" --generate-notes
           fi
 
   build-windows-installer:
@@ -232,11 +223,8 @@ jobs:
           if ($LASTEXITCODE -ne 0) { throw "ISCC exited $LASTEXITCODE" }
 
       # The app pins the owner's public key (core/update_verify.py), so an
-      # update without a signature that verifies is refused by every install that
-      # has it. Two are written: `.sig` over the hash, for 0.7.0 and 0.8.0, and
-      # `.vsig` over the version and the hash, so an older installer cannot be
-      # offered as a newer one (L-general-3820). The script then reads both back
-      # with the app's own check, and stops here if the app would refuse. A release with no `UPDATE_SIGNING_KEY` secret stops here
+      # update without a `.sig` that verifies is refused by every install that
+      # has it. A release with no `UPDATE_SIGNING_KEY` secret stops here
       # rather than shipping an update those installs cannot take (INBOX 1500).
       # The secret reaches the script as an environment variable, never as an
       # argument, so it is not in a process list or this log.
@@ -244,9 +232,8 @@ jobs:
         shell: bash
         env:
           UPDATE_SIGNING_KEY: ${{ secrets.UPDATE_SIGNING_KEY }}
-          VERSION: ${{ needs.resolve-version.outputs.version }}
         run: |
-          python packaging/sign_release.py --version "$VERSION" dist/installer/Tessellate-Setup-*.exe
+          python packaging/sign_release.py dist/installer/Tessellate-Setup-*.exe
 
       # The MSI ships alongside the .exe, not instead of it (the owner's
       # explicit call): the .exe stays the simplest no-terminal path, the
@@ -289,9 +276,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
           TAG: ${{ needs.resolve-version.outputs.tag }}
-        run: |
-          gh release upload "$TAG" dist/installer/Tessellate-Setup-*.exe \
-            dist/installer/Tessellate-Setup-*.exe.sig dist/installer/Tessellate-Setup-*.exe.vsig --clobber
+        run: gh release upload "$TAG" dist/installer/Tessellate-Setup-*.exe dist/installer/Tessellate-Setup-*.exe.sig --clobber
 
   build-linux-package:
     name: Build Linux package
