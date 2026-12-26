@@ -929,7 +929,7 @@ TAIL_TOPICS.extend(
                 "- F shows only this branch and its neighbours (again: all), and Shift+F10 opens every action.\n"
                 "- A cross-link comes from the topic's menu, and a letter names it.\n"
                 "- {keys:undo} undoes (100 steps, kept across a reload), {keys:redo} redoes.\n"
-                "## Menu, ring and size\n- Right-click a topic for its menu; cut, copy and link are icons at its head.\n"
+                "## Menu, ring and size\n- Right-click a topic for its menu, opened beside it; cut, copy and link head it.\n"
                 "- On touch, hold it for the ring: Add child, Add beside, Fold, Delete, Move under, Cross-link and More.\n"
                 "- Hold Alt on the ring to remove instead of add. Double-click a line to label it.\n"
                 "## A topic's bar and its lines\n- A selected topic's bar (by it, or along the foot on a phone) has colour, size, Text, Shape and Branch line, with resets.\n"
