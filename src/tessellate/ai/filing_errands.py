@@ -48,6 +48,8 @@ HOMES = {
     "person": ("family & friends", "people", "family", "friends", "relationships", "contacts"),
 }
 NEW = {"gift": "Gifts", "errand": "Shopping", "person": "Family & friends"}
+#: What the offer says the note reads like (`Proposal.why`).
+_READS_AS = {"gift": "a present to get", "errand": "a shopping note", "person": "a note about a person"}
 
 
 def person_of(text: str) -> str | None:
@@ -83,5 +85,5 @@ def propose(decision: Decision, content: str, names) -> Decision:  # noqa: ANN00
     #: A shopping category holds a thing to buy; a present still has no home of its own there.
     if {name.casefold() for name in names} & set(HOMES[kind]):
         return decision
-    decision.proposal = Proposal(name=NEW[kind], phrases=[phrase], sensitive=False)
+    decision.proposal = Proposal(name=NEW[kind], phrases=[phrase], sensitive=False, shape=_READS_AS[kind])
     return decision

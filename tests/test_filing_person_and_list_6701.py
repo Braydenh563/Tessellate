@@ -35,6 +35,11 @@ def test_a_shopping_list_is_offered_shopping(session, text):
     assert _offered(session, text) == "Shopping"
 
 
+def test_the_offer_says_what_the_note_reads_like(session):
+    call = lexical_filing.filing_call(session, PEOPLE[0])
+    assert call.proposal.why == "It reads like a note about a person (“Priya”), and none of your categories holds that."
+
+
 @pytest.mark.parametrize("text", ["Python likes spaces over tabs for indentation", "Likes: ginger", "The boiler likes to lock out in frost"])
 def test_a_thing_that_likes_is_no_person(session, text):
     assert _offered(session, text) != "Family & friends"
