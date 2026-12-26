@@ -355,3 +355,10 @@ def test_a_target_in_a_closed_dock_menu_opens_the_menu_first():
     assert body.index("revealUnfold(find())") < body.index("await revealWait(find)")
     #: And again after landing: a late count that widens the dock folds it a moment later.
     assert "if (revealUnfold(current)) land(current);" in body
+
+
+def test_the_palette_can_find_the_way_to_take_your_notes_out():
+    """Source text: a palette row is a literal. "Download my notes" found the search-model download."""
+    scripts = frontend_text("app-features.js")
+    row = re.search(r"Export your notes\"[^}]*", scripts)
+    assert row and 'reveal: "export-notes"' in row.group(0) and "download" in row.group(0)

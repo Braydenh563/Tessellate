@@ -16126,9 +16126,12 @@ header#top-bar[data-scrolled="1"],
     grid-template-columns: minmax(0, 1fr) auto;
     align-items: center;
   }
-  /* Every child, not a list of ids: the editor wraps the textarea in
-     `.gutter-wrap`, which a list missed (the box came out 260px wide). */
-  .note-composer:has(> .note-toolbar.is-collapsed) > * {
+  /* `.gutter-wrap` too: the editor wraps the textarea in it, and by id alone
+     the box fell into the `auto` column, 260px wide. */
+  #entry-title,
+  #entry-content,
+  #entry-read,
+  .note-composer > .gutter-wrap {
     grid-column: 1 / -1;
   }
   .note-composer:has(> .note-toolbar.is-collapsed) > .note-composer-foot {
