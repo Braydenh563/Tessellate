@@ -73,20 +73,28 @@ def seal_legacy(session: Session) -> int:
     open_sets = [(d, record) for d in repo.marked_rows(session, live_only=False) if not d.is_private and (record := repo.record_of(d.properties))]
     if key is None or not open_sets:
         return 0
-    sealed, unread = 0, False
-    for entry_id, content in repo.private_texts(session):
-        try:
-            text = crypto.decrypt(key, content) if crypto.is_encrypted(content) else content
-        except crypto.DecryptionError:
-            unread = True  # sealed under a key a password reset removed: what it says cannot be ruled out
-            continue
+    sealed = 0
+    notes, every_one_read = _private_notes(session, key)
+    for entry_id, text in notes:
         for document, record in open_sets:
             if not document.is_private and repo.came_from(record, document.content, entry_id, text):
                 _seal(session, document, record)
                 sealed += 1
-    if not unread:
+    if every_one_read:
         _name_notes(session, [(d, record) for d, record in open_sets if not d.is_private and record.get("notes") is None])
     return sealed
+
+
+def _private_notes(session: Session, key: bytes) -> tuple[list[tuple[int, str]], bool]:
+    """The private notes' words, and whether every note was read: one sealed under a key a password reset removed is not,
+    and what it says cannot be ruled out."""
+    read, every_one = [], True
+    for entry_id, content in repo.private_texts(session):
+        try:
+            read.append((entry_id, crypto.decrypt(key, content) if crypto.is_encrypted(content) else content))
+        except crypto.DecryptionError:
+            every_one = False
+    return read, every_one
 
 
 def _name_notes(session: Session, sets: list[tuple[Document, dict]]) -> None:

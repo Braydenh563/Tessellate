@@ -1,8 +1,12 @@
 """A quiz or deck made from a note that turns private is shut away with it, so no way out of its document shows it."""
 
 import json
+import sqlite3
+from pathlib import Path
 
 import pytest
+from alembic import command
+from alembic.config import Config
 from sqlalchemy import text
 
 from tessellate.entry import study_sets
@@ -233,3 +237,20 @@ def test_a_card_with_a_blank_is_known_by_its_own_words(client, session, unlocked
     private_space.switch(session, session.query(Document).one(), True)
     session.commit()
     assert _said(session, said.id) == []
+
+
+def test_the_revision_leaves_an_older_vault_unchecked_and_goes_back(tmp_path):
+    db, root = tmp_path / "old.db", Path(__file__).resolve().parents[1]
+    config = Config(str(root / "alembic.ini"))
+    config.set_main_option("script_location", str(root / "migrations"))
+    config.set_main_option("sqlalchemy.url", f"sqlite:///{db}")
+    con = sqlite3.connect(db)
+    con.execute("CREATE TABLE vault (id INTEGER PRIMARY KEY, created_at DATETIME)")
+    con.execute("INSERT INTO vault (created_at) VALUES ('2026-01-01')")
+    con.commit()
+    command.stamp(config, "b3d8f1a6c2e4")
+    command.upgrade(config, "d4f7b2a9c6e1")
+    assert con.execute("SELECT created_at, answers_checked_at FROM vault").fetchall() == [("2026-01-01", None)]
+    command.downgrade(config, "b3d8f1a6c2e4")
+    assert con.execute("SELECT * FROM vault").fetchall() == [(1, "2026-01-01")]
+    con.close()
