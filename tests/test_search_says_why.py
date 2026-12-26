@@ -74,3 +74,18 @@ def test_find_anything_reads_its_actions_again_once_a_guess_is_refused():
     start = source.index('document.addEventListener("meaning-ready"')
     handler = source[start : source.index("\n  });", start)]
     assert "finderOverlay()" in handler and "finderSearch()" in handler
+
+
+def test_the_related_word_is_named_as_written_and_first(monkeypatch):
+    """Each related word was looked for through the whole text: three seconds on a document of 60,000 words."""
+    from tessellate.search import matched
+
+    monkeypatch.setattr("tessellate.ai.related_terms.related", lambda term: ["policy", "cost cap", "budget"])
+    assert matched.near("Our Budgets went up. BUDGETS again.", ["insurance"]) == "Budgets"
+    assert matched.near("The budget and its Cost  cap", ["insurance"]) == "Cost  cap"
+    assert matched.near("Nothing here", ["insurance"]) == ""
+    asked = []
+    real = matched.Finder.holds
+    monkeypatch.setattr(matched.Finder, "holds", lambda self, word: asked.append(1) or real(self, word))
+    matched.near("the same few words " * 500, ["insurance"])
+    assert len(asked) < 20

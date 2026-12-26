@@ -43,7 +43,7 @@ class Finder:
         #: A script without spaces, and a name with a mark in it, are found as they stand.
         self._parts = [term for term in terms if cjk.has(term) or not term.isalnum()]
 
-    def _is(self, word: str) -> bool:
+    def holds(self, word: str) -> bool:
         low = word.lower().replace("\u2019", "'")
         bare = low.removesuffix("'s").replace(",", "")
         return low in self._whole or bare in self._whole or low.startswith(self._starts) or _stem(bare) in self._stems
@@ -56,7 +56,7 @@ class Finder:
                 yield at, text[at : at + len(part)]
         if self._whole:
             for match in _WORD.finditer(text):
-                if self._is(match[0]):
+                if self.holds(match[0]):
                     yield match.start(), match[0]
 
     def first(self, text: str) -> int:
@@ -77,15 +77,22 @@ def near(text: str, terms: list[str]) -> str:
     """The word of `text` nearest in meaning to a term that is not itself there ("budget" for "insurance"), or ""."""
     from tessellate.ai import related_terms  # noqa: PLC0415
 
+    #: Each word once: every related word was looked for through the whole text, three seconds on a long document.
+    written: dict[str, str] = {}
+    for word in _WORD.findall(text):
+        written.setdefault(word.lower(), word)
     for term in terms:
         if not term.isalnum() or cjk.has(term):
             continue
         for word in related_terms.related(term):
-            pattern = r"\b" + r"\s+".join(map(re.escape, word.split())) + r"\b"
-            if said := re.search(pattern, text, re.I):
-                return said[0]
-            if " " not in word and (written := Finder([word]).words(text)):
-                return written[0]
+            if word.isalnum() and not cjk.has(word):
+                finder = Finder([word])
+                said = written.get(word.lower()) or next((w for w in written.values() if finder.holds(w)), "")
+            else:
+                found = re.search(r"\b" + r"\s+".join(map(re.escape, word.split())) + r"\b", text, re.I)
+                said = found[0] if found else ""
+            if said:
+                return said
     return ""
 
 
