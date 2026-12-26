@@ -1,0 +1,59 @@
+"""A small model's turn ends at the card it was asked for (the agent's jobs, 2026-12-26).
+
+Told "the app is showing the user a confirm button for this action", a real 1.5B spent a second round, 5 to 50 seconds,
+repeating that instruction to the person. The app can say what waits itself; a second round is only for more to do.
+"""
+
+from __future__ import annotations
+
+import pytest
+
+import tessellate.ai.acts  # noqa: F401  # the runner the turn reads acts with
+from tessellate.ai import agent, agent_turn
+from tessellate.core import deps
+from tessellate.entry import manager
+from tests.test_agent_small_model import _Models, _Recorder
+
+SMALL, LARGE = "qwen2.5:1.5b", "qwen2.5:32b"
+
+
+def _turn(asked: str, model: str, rounds: list[list[dict]], content: str = "The app is showing the user a confirm button for this action."):
+    recorder = _Recorder(rounds=[*rounds], content=content)
+    with deps.get_db().session() as session:
+        notes = [manager.create_entry(session, text, "Misc", []).id for text in ("Dentist: the practice is on King Street", "Gym plan: legs")]
+        calls = [[{**c, "arguments": {**c["arguments"], "note_id": notes[c["arguments"]["note_id"]]}} for c in r] for r in rounds]
+        recorder.rounds = calls
+        events = list(agent.run_agent(session, asked, [], _Models(model), recorder))
+    said = ""
+    for e in events:
+        said = e["text"] if e["type"] == "answer_final" else said + e.get("delta", "") if e["type"] == "answer" else said
+    return len(recorder.offered), said, [e for e in events if e["type"] == "confirm"]
+
+
+def _delete(n: int) -> dict:
+    return {"name": "delete_note", "arguments": {"note_id": n}}
+
+
+@pytest.mark.parametrize("asked", ["my dentist closed, please delete that note", "My dentist moved. Delete that note"])
+def test_one_act_ends_at_its_card(app_state, fake_embeddings, asked):
+    rounds, said, cards = _turn(asked, SMALL, [[_delete(0)]])
+    assert (rounds, len(cards)) == (1, 1)
+    assert said.startswith("Waiting for you to allow:") and "Dentist" in said
+
+
+@pytest.mark.parametrize("asked", ["delete the dentist note and tell me my gym plan", "delete both of those notes", "delete the dentist one, then the gym one", "delete my old notes"])
+def test_more_to_do_goes_on(app_state, fake_embeddings, asked):
+    rounds, _said, cards = _turn(asked, SMALL, [[_delete(0)], [_delete(1)]])
+    assert rounds > 1 and len(cards) == 2
+
+
+def test_a_large_model_writes_its_own_ending(app_state, fake_embeddings):
+    assert _turn("my dentist closed, please delete that note", LARGE, [[_delete(0)]], "That one waits for your approval.")[0] == 2
+
+
+def test_the_apps_own_instruction_is_never_the_answer(app_state, fake_embeddings):
+    note = agent_turn.AWAITING_CONFIRMATION["note"]
+    for said in (note, note.replace("the user", "you") + " Your gym note stays.", f"{note} [Calls `tag_note` with `note_ids` set to `[3]`]"):
+        got = _turn("delete both of those notes", SMALL, [[_delete(0)]], said)[1]
+        assert "confirm button for this action" not in got and "has NOT run" not in got and "[Calls" not in got
+        assert got.startswith("Waiting for you to allow:")

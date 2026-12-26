@@ -1069,7 +1069,11 @@ def _step_dispatch(turn: _Turn) -> Iterator[dict]:
     _widen_focus(plan, state, calls)
     state.tainted = state.outside
     agent_outbound.prefetch(plan, state, calls)
+    waiting = len(state.waiting_labels)
     if (yield from _dispatch_round(turn.session, plan, state, turn.card, calls, turn.history)):
+        return Step.DONE
+    if turn_claims.ends_at_its_card(state.asked if turn.show_plan else "", plan.tier, plan.permitted, calls, len(state.waiting_labels) - waiting):
+        yield {"type": "answer_final", "text": turn_claims.waiting_line(state)}
         return Step.DONE
     #: Asked to answer and still calling the same things: the next round would only do it again.
     withdrawn = loop.stuck_before

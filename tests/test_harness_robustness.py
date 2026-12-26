@@ -404,7 +404,8 @@ def _small_turn(monkeypatch, openai_client, capture_post, question):
 def test_an_imperative_on_a_small_model_requires_a_first_call(monkeypatch, app_state, openai_client, capture_post):
     """Measured on Qwen2.5-1.5B with llama.cpp: "Make a note: ..." got prose on
     most turns; with tool_choice "required" the server answered create_note."""
-    _small_turn(monkeypatch, openai_client, capture_post, "Make a note: buy oat milk")
+    #: Two things asked: with one, the turn ends at the note's card and has no second round to look at (test_agent_parked_1226).
+    _small_turn(monkeypatch, openai_client, capture_post, "Make a note: buy oat milk, and tell me what else is on my list")
     sent = [request["json"] for request in capture_post.sent]
     assert sent[0].get("tool_choice") == "required"
     assert "tool_choice" not in sent[1], "only the first round"

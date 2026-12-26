@@ -13,6 +13,7 @@ from __future__ import annotations
 import re
 from collections.abc import Callable
 
+from tessellate.ai import toolwords
 from tessellate.ai.agent_policy import _CLAIMANT, waiting_claims
 from tessellate.core.sentence_end import SENTENCE_END
 
@@ -42,12 +43,38 @@ _SAYS_ALL_DONE = re.compile(
     rf"|\b(?:they|those|these|both|all|everything)(?: of (?:it|them|those|these))? (?:has|have|is|are) (?:now |just |also |all )?(?:been )?(?:successfully )?{_CHANGE}\b",
     re.I,
 )
+#: The app's instruction to the model (`agent_turn.AWAITING_CONFIRMATION`), or a call written out, said to the person by
+#: a small model that repeats what it was told.
+_REPEATS_THE_APP = re.compile(r"\b(?:confirm|allow) button for (?:this|the) action\b|\bhas not run yet\b|\btell the user\b|\[?\bcalls? `\w+` with\b", re.I)
+#: A request with more in it than one act on one thing (a small model tags "my trip notes" one at a time): it goes on.
+_MORE_THAN_ONE = re.compile(
+    r"\b(?:and|then|also|both|all|each|every|everything|them|these|those|two|three|four|five|if|plus|as well"
+    r"|notes|entries|reminders|tasks|tags|documents|boards|goals|chats|contacts|duplicates|tidy|organi[sz]e|sort out)\b",
+    re.I,
+)
+_ASKS_TOO = re.compile(r"\b(?:what|when|where|who|how|why|which|tell|show|find|list|explain|summari[sz]e)\b", re.I)
+#: A clause that tells ("my dentist moved"), and asks for nothing.
+_TOLD = re.compile(r"\W*(?:my|the|our|i|we|it|he|she|they|that|this)\b", re.I)
+_CLAUSE = re.compile(r"[.,;:?!]\s+")
 _SENTENCE = re.compile("(" + SENTENCE_END + r"\s+)")
 
 
 def waiting_line(state) -> str:  # noqa: ANN001  # agent_turn._TurnState
     """What a turn says while its cards wait (L-chat-511), naming each change."""
     return f"Waiting for you to allow: {'; '.join(state.waiting_labels) or 'the change on the card below'}."
+
+
+def _one_thing(asked: str) -> bool:
+    """One act and nothing after it: "My dentist moved. Change the street in that note" is one, the first half is why."""
+    busy = [c for c in _CLAUSE.split(asked) if _ASKS_TOO.search(c) or (toolwords.asks_change(c) and not _TOLD.match(c))]
+    return toolwords.asks_change(asked) and len(busy) < 2 and not _MORE_THAN_ONE.search(asked)
+
+
+def ends_at_its_card(asked: str, tier, permitted, calls: list, held: int) -> bool:  # noqa: ANN001
+    """Whether a small model's turn is over once this round's calls all wait on their cards: one act was asked for, and
+    the app says what waits. Its next round, 5 to 50 seconds on a 1.5B, only repeated that. A large model, a skill and
+    a request with more in it go on."""
+    return bool(tier.narrow_toolbox and permitted is None and held and held == len(calls) and _one_thing(asked))
 
 
 def _claims(state) -> Callable[[str], bool]:  # noqa: ANN001
@@ -71,7 +98,8 @@ def waiting_answer(state, answer: str) -> str:  # noqa: ANN001
     said = [p for block in [*state.prose, answer] for p in str(block or "").split("\n\n") if p.strip()]
     if not state.parked or not said:
         return ""
-    claims = _claims(state)
+    claims_done = _claims(state)
+    claims = lambda sentence: claims_done(sentence) or bool(_REPEATS_THE_APP.search(sentence))  # noqa: E731
     kept = [_without(claims, p) for p in said]
     if kept == [p.strip() for p in said] and (state.ran_writes or _SAYS_IT_WAITS.search(" ".join(said))):
         return ""
