@@ -23,7 +23,7 @@ from typing import NamedTuple
 
 from sqlalchemy.orm import Session
 
-from tessellate.ai import line_reading, meaning, question_noise, spelling, typo_context, variants
+from tessellate.ai import line_reading, meaning, question_noise, spelling, told_facts, typo_context, variants
 from tessellate.search import own_vocabulary, query, search_manager
 
 #: Words in quotes, a link's or in code are given letter by letter.
@@ -117,7 +117,19 @@ def read(text: str, session: Session, before: str = "") -> Reading:
     fixed: list[tuple[str, str]] = []
     with minding(session, text, before):
         line = question_noise.put_right(text, fixed=fixed)
+    if fixed and told_facts.tells(text) and told_facts.tells(line):  # "wht is the wifi password" asks
+        return _kept_words(session, text, fixed)
     return Reading(text, line if fixed else text, tuple(fixed))
+
+
+def _kept_words(session: Session, text: str, fixed: list[tuple[str, str]]) -> Reading:
+    """What a message tells is kept in its own words ("Bea" is no "bear"): only a slip in a small-letter word the
+    notebook has ("the dentst is at 3pm now") is put right, so the note it is about is found."""
+    ours = [(was, now) for was, now in fixed if was.islower() and " " not in was + now and own_vocabulary.spelt_so(session, {now.lower()})]
+    line = text
+    for was, now in ours:
+        line = re.sub(rf"\b{re.escape(was)}\b", now, line)
+    return Reading(text, line, tuple(ours))
 
 
 def begin(body, session: Session) -> Reading | None:  # noqa: ANN001  # a ChatRequest

@@ -37,7 +37,7 @@ from datetime import date, datetime, timedelta
 from tessellate.ai.composer_small import MY_LIST, list_title
 from tessellate.core.lazyre import lazy_compile
 from tessellate.ai import composer, composer_casing, composer_doings, composer_done, composer_frame, composer_lists, composer_money, composer_slots, composer_sum, glossary, question_noise, realise, toolwords
-from tessellate.ai import composer_ages, composer_answer, composer_firstline, composer_nth, composer_most_named, composer_oneword, composer_property, composer_small
+from tessellate.ai import composer_ages, composer_answer, composer_firstline, composer_nth, composer_most_named, composer_oneword, composer_piece, composer_property, composer_small
 from tessellate.ai import composer_ahead, composer_ask, composer_digest_members, composer_notime, composer_event_verdict, composer_when_lead, factgraph
 from tessellate.ai import composer_aliases, composer_assign, composer_tabular, composer_overview, composer_close, composer_entity, composer_jokes, composer_select
 from tessellate.ai import composer_credit, composer_each, composer_label, composer_reminder_rank, composer_stale, composer_money_kind, composer_naming, composer_reading, composer_refer, composer_span, composer_tally
@@ -55,7 +55,7 @@ from tessellate.ai.composer_digest_sentences import (
 from tessellate.ai.composer_digest_lines import (
     MORE_LINES, _kind_of_note, _AM_DOING, _DID, _HEARD, _LAST_ONE, _LATEST_ASK, _NAMES_A_THING,
     _PLANNED, _WHEN_LAST, _WHEN_NOW, _ahead_if, _ask_stems, _behind_if, _context_note, _count,
-    _fact_words, _facts, _label_names, _lines, _names_it, _narrate, _opening, _overview,
+    _fact_words, _facts, _label_names, _lines, _names_it, _narrate, _opening, _overview, _told_as_piece,
     _predicate_stems, _prose, _row, _says_now, _says_the_ask, _sentence_day, _subject_facts,
     _tidy, _title_is_subject, _titled_for_yes_no, _topic, _unfilled, _yes_no,
 )
@@ -693,8 +693,20 @@ def _titled_body(view, name: str, sentence) -> str:  # noqa: ANN001
     return f"your {view.title} note: " + " ".join(t if t.endswith((".", "!", "?")) else t + "." for t in own).rstrip(".")
 
 
+def _told_short(out: _Out, members: list, name: str) -> bool:
+    """The few notes that name a person as one piece (`composer_piece`), days aside; False when they are not told so."""
+    made = _told_as_piece(members, name) if not _TIMED.get() and len(members) <= composer_piece.NOTES else None
+    if made:
+        out.lines, out.more, out.rows = made
+    return made is not None
+
+
 def _who_many(out: _Out, name: str, found: list, today: date) -> None:
-    """Every note that names the person: how many, then a line from each."""
+    """Every note that names the person: as one piece when they are few and say things of them, else how many and a line
+    from each."""
+    members = list({v.id: v for v, _ in found}.values())
+    if _told_short(out, members, name):
+        return
     count_line = PHRASES["who_many"].format(name=_name_said(composer_casing.own_casing(name, [v.note.get("content") for v, _ in found])), count=_count(len({v.id for v, _ in found})), span=_span([v for v, _ in found], today))
     said, told, seen = set[str](), list[str](), list[frozenset]()  # the lines read as one paragraph (L210)
     for v, s2 in found[:LINES["overview"]]:
@@ -1186,6 +1198,13 @@ def _early(out: _Out, kind: str, asked: str, question: str, views: list, today: 
     return _ORDINARY
 
 
+def _say_whose(out: _Out, facts: list[Fact], many: bool) -> None:
+    """One note's answer that opens on "She" says who she is."""
+    if not many and facts and out.rows and (named := composer_piece.alone(facts[0].view, out.lines[0])) != out.lines[0]:
+        out.lines[0] = named
+        out.rows[0]["sentence"] = named.rstrip(".")
+
+
 def _compose_body(out: _Out, kind: str, asked: str, members: list, facts: list[Fact], today: date) -> bool:
     """The lines of the answer proper; False when there are none to say."""
     many = kind in ("overview", "likes") and len(members) >= 2
@@ -1205,6 +1224,7 @@ def _compose_body(out: _Out, kind: str, asked: str, members: list, facts: list[F
         _single(out, kind, asked, members, facts, today)
     if not out.lines:
         return False
+    _say_whose(out, facts, many)
     missing = _missing(members, asked) if many and not out.framed else ""
     if missing:
         #: Under a fold it closes the answer, never sits between the lines
@@ -1509,6 +1529,8 @@ def answer(question: str, notes: list[dict], **kwargs) -> dict | None:  # noqa: 
     the notes' words set, as `compose` does: "tom and sara" is two subjects
     only when the notes hold both words."""
     composer_overview.read_pool(notes)
+    if not named_category(question, list({str(n.get("category") or "") for n in notes or ()})):  # "summarise Travel" is its notes
+        question = composer_overview.told_whole(question)
     notes = composer_reminder_rank.notes_first(question, notes)
     owned = composer_ask.NOTE_WORDS.set(composer._note_words(notes))  # noqa: SLF001
     texts = composer_ask.NOTE_TEXTS.set(tuple(f"{n.get('title') or ''} {n.get('content') or ''}" for n in notes or ()))

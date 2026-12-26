@@ -497,5 +497,5 @@
   };
   //: On the peek's own name, not two more of the shared scope's (test_global_scope_ratchet).
   Object.assign(openCitationPeek, { forLink: linkPeek, openAddress: linkPeekOpen, restore: linkPeekRestore, kinds: KIND_PEEK, prose: PROSE_TYPES });
-  Object.assign(window, { citationPeekState, citationPeekText, closeCitationPeek, evidenceBlock, openCitationPeek, scheduleCitationPeekClose });
+  Object.assign(window, { citationPeekState, closeCitationPeek, openCitationPeek, scheduleCitationPeekClose });
 })();

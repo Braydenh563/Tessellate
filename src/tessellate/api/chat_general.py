@@ -14,6 +14,7 @@ from sqlalchemy.orm import Session
 from tessellate.ai import cite_marks, general_ask, intent, librarian, presets, relevance
 from tessellate.api import chat_recent
 from tessellate.core import deps
+from tessellate.core.sentence_end import sentences
 from tessellate.repo import visible_notes
 
 #: A general question whose model said nothing.
@@ -133,7 +134,7 @@ def _claims(said: str) -> list[dict]:
     """The heads-up when a sentence of a taught answer says something of the notebook's was made or changed."""
     from tessellate.ai import agent
 
-    text = " ".join(s for s in re.split(r"(?<=[.!?])\s+|\n+", said) if _HELD.search(s))
+    text = " ".join(s for s in sentences(said) if _HELD.search(s))
     return agent.claim_notice(text, agent.unsupported_claims(text, set()), False)
 
 

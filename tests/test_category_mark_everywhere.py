@@ -45,7 +45,6 @@ PLACES = {
     "dashboard-focus.js": "the dashboard's focus card",
     "whiteboard-boards.js": "a note's row beside a board",
     "reply-kit.js": "chat's note cards",
-    "answer-ground.js": "an answer's sources",
     "answer-kit.js": "an answer's source cards",
     "citation-peek.js": "a citation's peek",
     "extract-preview.js": "notes taken out of a document",

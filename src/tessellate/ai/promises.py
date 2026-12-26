@@ -74,8 +74,9 @@ _WORD = re.compile(r"[^\W_]+")
 
 
 #: A link or a picture, and a link to a note, as they are written: what is read of each is its words.
-_LINKED = re.compile(r"!?\[(?P<shown>[^\]\n]*)\]\([^)\n]*\)")
-_WIKI = re.compile(r"\[\[(?:[^\]|\n]*\|)?(?P<shown>[^\]\n]*)\]\]")
+#: No "[" in what is shown and one pair of brackets in an address: each start is read once, however many there are.
+_LINKED = re.compile(r"!?\[(?P<shown>[^\[\]\n]*)\]\((?:[^()\n]|\([^()\n]*\))*\)")
+_WIKI = re.compile(r"\[\[(?:[^\[\]|\n]*\|)?(?P<shown>[^\[\]\n]*)\]\]")
 
 
 @dataclass(frozen=True)

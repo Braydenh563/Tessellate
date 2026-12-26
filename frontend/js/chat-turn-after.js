@@ -227,6 +227,7 @@
       }
       const answerEls = bubble.querySelectorAll(".bubble-answer");
       placeAnswerFigures(answerEls, t.meta, question);
+      renderAnswerGrounding.settle(bubble);
       //: Who wrote it (INBOX 1300 C14), as a badge beside the name in the head.
       const head = bubble.querySelector(".msg-role");
       const model = t.stats?.model || t.meta?.answered_by;
@@ -245,6 +246,7 @@
         toolEvents,
         touched: [...touchedItems.values()],
         sources: turnSources,
+        sentences: t.groundingSentences,
       });
       //: A stop before the first word cites nothing (L-chat-819).
       const citesNothing = t.stopped && !answerRaw && !toolEvents.length;
