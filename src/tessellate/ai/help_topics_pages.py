@@ -718,7 +718,7 @@ PAGE_TOPICS: list[dict] = [
         "badge": {"label": "Reminders", "tab": "reminders"},
         "body": (
             "What happens after a reminder falls due, and how to use other calendars.\n"
-            "## Late and done\n- Overdue has Sort out: keep, drop or reschedule each or all, and Undo restores.\n"
+            "## Late and done\n- Overdue has Sort out: keep, bin or reschedule each or all, and Undo restores.\n"
             "- Ticking off a reminder from a note asks how it went and adds that line. Skip adds nothing.\n"
             "- A reminder naming a person or topic your notes know says how many notes name them: press it to read up. When it is due, Brief adds what is promised.\n"
             "## Dates in your notes\n- Dates your notes name (\"passport expires 3 March\") are listed under your reminders until one is set.\n"

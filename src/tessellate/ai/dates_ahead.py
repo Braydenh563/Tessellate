@@ -18,6 +18,7 @@ from sqlalchemy.orm import Session
 from tessellate.ai import promises, reminder_parser, study
 from tessellate.core import clock, config, ring_times
 from tessellate.core.sentence_end import SENTENCE_END
+from tessellate.repo import address_book
 from tessellate.repo import reminders as reminder_repo
 from tessellate.repo import timeline as timeline_repo
 
@@ -87,6 +88,14 @@ def _kept_promises(session: Session) -> set[tuple[int, date]]:
     """The (note, day) of each promise since kept or dropped: "send the quote by Friday", sent on Wednesday."""
     book = promises.ledger(session)
     return {(said.entry_id, said.line.due) for p in book.promises if p.closed for said in p.said if said.line.due}
+
+
+def _contacts_own(session: Session, item: dict) -> bool:
+    """Whether this day is a contact's birthday, said by name: the page has it from the contact already."""
+    if item["remind"]["recurring"] != YEARLY_RULE:
+        return False
+    day, said = date.fromisoformat(item["on"]), item["text"].casefold()
+    return any(re.search(rf"\b{re.escape(b['name'].casefold())}\b", said) for b in address_book.birthdays(session, day, day))
 
 
 def _words(content: str, phrase: str, line: str, at: int, title: str) -> tuple[str, str] | None:
@@ -175,7 +184,7 @@ def noted(session: Session, kept_back: set[str]) -> list[dict]:
         if any(day - timedelta(days=_LEAD_MOST) <= due <= day for due in reminded.get(entry.id, [])):
             continue
         marks = {item["key"], (day, item["text"].casefold())}
-        if marks & seen:
+        if marks & seen or _contacts_own(session, item):
             continue
         seen |= marks
         out.append(item)
