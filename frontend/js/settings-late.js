@@ -57,17 +57,6 @@ async function downloadSupportBundle() {
   }
 }
 
-// The four colours a theme tile shows as overlapping dots (INBOX 1478): the
-// page, its card, the accent and the ink. Read from the palette itself so a
-// palette tweak can never leave the tiles advertising a colour the app no
-// longer uses; the ink is the one neutral a palette does not carry.
-function themeSwatch(preset) {
-  const palette = PALETTES.find((p) => p.id === preset.values.palette) || PALETTES[0];
-  const isDark = document.documentElement.dataset.mode === "dark";
-  const set = isDark ? palette.dark : palette.light;
-  return [set.page, set.card, set.accent, isDark ? "#ecebe8" : "#1c1c1a"];
-}
-
 // Why it is on, for the hint under the setting: the person's own choice
 // needs no explanation; an automatic one does.
 function perfModeReason() {

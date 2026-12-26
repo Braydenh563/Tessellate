@@ -122,7 +122,7 @@
       folds.forEach((fold, i) => {
         const head = fold.querySelector(":scope > summary")?.cloneNode(true);
         if (!head) return;
-        head.querySelectorAll(".pop-count, button").forEach((x) => x.remove());
+        head.querySelectorAll(".pop-count, .fold-now, button").forEach((x) => x.remove());
         const title = head.textContent.replace(/\s+/g, " ").trim();
         let tab = tabs.find((t) => home().querySelector(t.dataset.target) === fold);
         if (!tab && (fold.dataset.foldKey || fold.id)) {

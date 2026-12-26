@@ -322,5 +322,6 @@
     row.addEventListener("paste", (e) => take(e, imageIn(e.clipboardData?.files)));
   }
 
-  LOOK.own = { palette: ownPalette, css: ownPaletteCss, picture: pictureColours, wire, card: gridCard };
+  //: `lchOf` and `contrast` are for the mood chips over the look grids (settings-appearance.js).
+  LOOK.own = { palette: ownPalette, css: ownPaletteCss, picture: pictureColours, wire, card: gridCard, lchOf, contrast: (a, b) => ratio(rgbOf(a), rgbOf(b)) };
 })();

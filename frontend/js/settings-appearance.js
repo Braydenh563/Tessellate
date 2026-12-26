@@ -23,35 +23,17 @@
       button.className = "theme-card";
       button.dataset.preset = name;
       button.title = `Apply the ${preset.label} theme`;
-      const swatch = document.createElement("span");
-      swatch.className = "theme-swatch";
-      // Four overlapping dots: page, card, accent, ink.
-      for (const colour of themeSwatch(preset)) {
-        const dot = document.createElement("i");
-        dot.className = "theme-dot";
-        dot.style.background = colour;
-        swatch.appendChild(dot);
-      }
       const caption = document.createElement("span");
       caption.className = "theme-card-name";
       caption.textContent = preset.label;
-      button.append(swatch, caption);
-      button.addEventListener("click", () => {
-        // Clicking the active theme turns it off, so the control is a toggle
-        // rather than a one-way door.
-        // `true`: this is the user asking for the theme, so it clears the
-        // manual tweaks that would otherwise cancel parts of it.
-        applyThemePreset(name === activeThemePreset() ? "" : name, true);
-        renderAppearance();
-      });
+      button.append(miniPage(preset.values.palette, name), caption, chosenMark());
+      //: Clicking the active theme turns it off, so the control is a toggle rather than a one-way door.
+      button.addEventListener("click", () => chooseTheme(name === activeThemePreset() ? "" : name));
       holder.appendChild(button);
     }
     for (const card of holder.querySelectorAll(".theme-card")) {
       const { preset } = card.dataset;
       card.setAttribute("aria-pressed", String(preset === active));
-      //: A card shows the mode that is on, light or dark.
-      const colours = themeSwatch(THEME_PRESETS[preset]);
-      card.querySelectorAll(".theme-dot").forEach((dot, i) => (dot.style.background = colours[i]));
     }
 
     // Say plainly which manual settings are covering the theme, so a theme that
@@ -144,6 +126,337 @@
   }
   renderGlassRows.looks = GLASS_LOOKS;
   renderGlassRows.look = glassLookNow;
+
+  // --- cards that show the app ---------------------------------------------------
+  //: A card is a tiny page drawn by CSS from its look's own tokens. The tokens are read once from the stylesheets
+  //: the app itself wears (never typed again) and written as one adopted sheet keyed on `[data-mini]`, so a change
+  //: of mode repaints every card with no script at all.
+  const MINI_TOKENS = ["--page", "--card", "--ink", "--muted", "--accent", "--accent-soft", "--border"];
+  const miniLook = { sheet: null, built: null, text: null, tokens: {}, pending: null };
+
+  function miniPage(palette, theme = "", extra = "") {
+    const mini = Object.assign(document.createElement("span"), { className: `look-mini ${extra}`.trim() });
+    mini.setAttribute("aria-hidden", "true");
+    if (palette) mini.dataset.mini = palette;
+    if (theme) mini.dataset.miniTheme = theme;
+    mini.innerHTML = '<i class="lm-side"></i><span class="lm-card"><b>Aa</b><i class="lm-lines"></i></span>';
+    return mini;
+  }
+
+  //: Chosen is a tick as well as a ground: never colour alone.
+  function chosenMark() {
+    const mark = document.createElement("i");
+    mark.className = "ph ph-check-circle look-check";
+    mark.setAttribute("aria-hidden", "true");
+    return mark;
+  }
+
+  //: The token declarations of the `:root[data-…]` rules: `{ "palette|mode": {…} }` and `fonts`.
+  function harvest(sheets) {
+    const found = { "|": {}, "|dark": {} };
+    const fonts = {};
+    const walk = (rules) => {
+      for (const rule of rules) {
+        if (!rule.selectorText) {
+          if (rule.cssRules && !rule.media) walk(rule.cssRules);
+          continue;
+        }
+        for (const part of rule.selectorText.split(",")) {
+          const at = part.trim().match(/^:root((?:\[data-(?:palette|mode|theme|font)="[\w-]+"\])*)$/);
+          if (!at) continue;
+          const on = Object.fromEntries([...at[1].matchAll(/data-(\w+)="([\w-]+)"/g)].map((m) => [m[1], m[2]]));
+          const font = rule.style.getPropertyValue("--ui-font").trim();
+          if (on.font && font) fonts[on.font] = font;
+          if (on.font || on.theme) continue;
+          const into = (found[`${on.palette || ""}|${on.mode === "dark" ? "dark" : ""}`] ||= {});
+          for (const name of MINI_TOKENS) {
+            const value = rule.style.getPropertyValue(name).trim();
+            if (value) into[name] = value;
+          }
+        }
+      }
+    };
+    for (const sheet of sheets) walk(sheet.cssRules);
+    return { found, fonts };
+  }
+
+  //: Built when first needed and again only when your own palette's seed changes.
+  async function lookSheet() {
+    const own = appearancePref("palette-own") || "";
+    if (miniLook.built === own) return miniLook.pending;
+    miniLook.built = own;
+    return (miniLook.pending = buildLookSheet(own));
+  }
+
+  async function buildLookSheet(own) {
+    LOOK.text ||= fetch(LAZY_MODULES.paletteSheet[0]).then((r) => (r.ok ? r.text() : "")).catch(() => "");
+    const [css] = await Promise.all([LOOK.text, lazyScript("/css/fonts-lazy.css"), own ? ensureModule("ownPalette") : null]);
+    const extra = new CSSStyleSheet();
+    extra.replaceSync(`${css}\n${own && LOOK.own ? LOOK.own.css(own) : ""}`);
+    const { found, fonts } = harvest([...document.styleSheets, extra]);
+    const out = [];
+    const block = (tokens) => Object.entries(tokens).map(([k, v]) => `${k}:${v}`).join(";");
+    for (const id of [...PALETTES.map((p) => p.id), "own"]) {
+      //: "default" is Classic, the base tokens with no palette on top.
+      const key = id === "default" ? "" : id;
+      if (key && !found[`${key}|`]) continue;
+      const light = { ...found["|"], ...found[`${key}|`] };
+      const dark = { ...found["|"], ...found["|dark"], ...found[`${key}|`], ...found[`${key}|dark`] };
+      miniLook.tokens[id] = { light, dark };
+      out.push(`[data-mini="${id}"]{${block(light)}}`, `:root[data-mode="dark"] [data-mini="${id}"]{${block(dark)}}`);
+    }
+    //: A look's own font and corner; "initial" is the system stack the card's rule falls back to.
+    for (const [name, { values }] of Object.entries(THEME_PRESETS)) {
+      out.push(`[data-mini-theme="${name}"]{--ui-font:${fonts[values.font] || "initial"};--radius:${Number(values.radius ?? APPEARANCE_DEFAULTS.radius)}px}`);
+    }
+    miniLook.fonts = fonts;
+    if (!miniLook.sheet) document.adoptedStyleSheets = [...document.adoptedStyleSheets, (miniLook.sheet = new CSSStyleSheet())];
+    miniLook.sheet.replaceSync(out.join("\n"));
+  }
+
+  // --- the look in use, and six suggestions ---------------------------------------
+  //: One press applies, with Undo. The six are a choice of which to show; everything on them is the look's own.
+  const SUGGESTED_LOOKS = ["utilitarian", "paper", "fjord", "moss", "dusk", "clay"];
+
+  function chooseTheme(name) {
+    settingsLook.endPause?.();
+    const label = THEME_PRESETS[name]?.label;
+    settingsLook.lookFile.changeWithUndo("Theme", label ? `${label} theme.` : "Theme off: the default look.", () => {
+      applyThemePreset(name, true);
+      renderAppearance();
+    });
+  }
+
+  //: Opens the themes and brings the one in use into view.
+  function showAllLooks() {
+    const fold = document.querySelector('[data-fold-key="appearance-themes"]');
+    if (!fold) return;
+    fold.open = true;
+    fold.scrollIntoView({ block: "start" });
+    const card = fold.querySelector('#theme-presets [aria-pressed="true"]') || fold.querySelector("#theme-presets .theme-card");
+    card?.scrollIntoView({ block: "nearest" });
+    card?.focus({ preventScroll: true });
+  }
+
+  function renderLookNow() {
+    const box = document.querySelector("[data-look-now]");
+    if (!box) return;
+    const row = box.querySelector("[data-look-suggest]");
+    if (!row.childElementCount) {
+      //: The large one wears no look of its own: it reads the page's live tokens, so it is the app as it is.
+      box.querySelector("[data-look-stage]").prepend(miniPage("", "", "is-large"));
+      for (const name of SUGGESTED_LOOKS) {
+        const card = Object.assign(document.createElement("button"), { type: "button", className: "theme-card" });
+        card.dataset.suggest = name;
+        const caption = Object.assign(document.createElement("span"), { className: "theme-card-name", textContent: THEME_PRESETS[name].label });
+        card.append(miniPage(THEME_PRESETS[name].values.palette, name), caption, chosenMark());
+        card.addEventListener("click", () => name === activeThemePreset() || chooseTheme(name));
+        row.appendChild(card);
+      }
+      const all = box.querySelector("[data-look-all]");
+      all.textContent = `All ${Object.keys(THEME_PRESETS).length} looks`;
+      all.addEventListener("click", showAllLooks);
+    }
+    const active = activeThemePreset();
+    for (const card of row.children) card.setAttribute("aria-pressed", String(card.dataset.suggest === active));
+    const own = manualOverrides().filter((key) => key !== "theme").length;
+    const name = THEME_PRESETS[active]?.label || "Default look";
+    box.querySelector("[data-look-name]").textContent = own ? `${name}, with ${nounCount(own, "change")} of yours` : name;
+    afterFrames(lookSheet);
+  }
+
+  //: Each closed group says in its own row what it is set to, read from its own controls.
+  function renderFoldValues() {
+    const chosen = (id) => $(id)?.selectedOptions?.[0]?.textContent.trim() || "";
+    const short = (text) => text.split(":")[0];
+    const pressed = (id) => ($(id)?.querySelector(".active")?.textContent || "").trim().toLowerCase();
+    const accent = prefs.get("accent-custom", null) ? "your own accent" : `${(ACCENTS.find((a) => a.name === activeAccent())?.label || "default").toLowerCase()} accent`;
+    const paletteName = PALETTES.find((p) => p.id === activePalette())?.name || "Yours";
+    const glass = appearancePref("glass") !== "on" ? "Off" : glassLookNow() || "On";
+    const values = {
+      themes: `${THEME_PRESETS[activeThemePreset()]?.label || "Default look"} in use`,
+      colour: `${paletteName} palette, ${accent}`,
+      type: `${short(chosen("font-seg"))} font, ${pressed("fontsize-seg")} text`,
+      glass: glass.charAt(0).toUpperCase() + glass.slice(1),
+      effects: `Motion: ${pressed("motion-seg")}`,
+      faces: `Companion: ${short(chosen("avatar-buddy")).toLowerCase()}`,
+      background: bgArtOn() ? "On" : "Off",
+      screensaver: short(chosen("screensaver-on")),
+      advanced: prefs.get("custom-css", "") ? "Your own CSS" : "No custom CSS",
+    };
+    for (const [key, text] of Object.entries(values)) {
+      const title = document.querySelector(`[data-fold-key="appearance-${key}"] > summary h3`);
+      if (!title) continue;
+      let now = title.parentElement.querySelector(":scope > .fold-now");
+      if (!now) title.after((now = Object.assign(document.createElement("span"), { className: "fold-now muted" })));
+      if (now.textContent !== text) now.textContent = text;
+    }
+  }
+
+  // --- finding one ----------------------------------------------------------------
+  //: Moods are worked out from a look's own tokens, never listed by hand.
+  const LOOK_MOODS = {
+    all: ["All", () => true],
+    calm: ["Calm", (m) => m.chroma <= 0.1],
+    warm: ["Warm", (m) => m.hue < 115 || m.hue >= 320],
+    cool: ["Cool", (m) => m.hue >= 115 && m.hue < 320],
+    vivid: ["Vivid", (m) => m.chroma >= 0.15],
+    contrast: ["High contrast", (m) => m.contrast >= 14],
+  };
+
+  //: The hue and strength of a look's accent, and its words' contrast on its page, in both modes.
+  function moodOf(tokens) {
+    const hex = (value) => value?.match(/#[0-9a-f]{6}/i)?.[0];
+    const { lchOf, contrast } = LOOK.own;
+    const [, chroma, hue] = lchOf(hex(tokens.light["--accent"]));
+    const sides = [tokens.light, tokens.dark].map((side) => contrast(hex(side["--ink"]), hex(side["--page"])));
+    return { chroma, hue: ((hue * 180) / Math.PI + 360) % 360, contrast: Math.min(...sides) };
+  }
+
+  const LOOK_GRIDS = {
+    "theme-presets": { cells: ":scope > *", palette: (card) => THEME_PRESETS[card.dataset.preset]?.values.palette },
+    "palette-grid": { cells: ":scope > .theme-card", palette: (card) => card.dataset.palette || ("own" in card.dataset ? "own" : "") },
+  };
+
+  function renderLookFilters() {
+    for (const id of Object.keys(LOOK_GRIDS)) {
+      const grid = $(id);
+      if (!grid || grid.previousElementSibling?.classList.contains("look-filters")) continue;
+      const bar = Object.assign(document.createElement("div"), { className: "look-filters" });
+      bar.setAttribute("role", "group");
+      bar.setAttribute("aria-label", "Show looks by mood");
+      for (const [mood, [label]] of Object.entries(LOOK_MOODS)) {
+        const button = chip(label, "look-filter", () => filterLooks(id, mood));
+        button.dataset.mood = mood;
+        button.setAttribute("aria-pressed", String(mood === "all"));
+        bar.appendChild(button);
+      }
+      const said = Object.assign(document.createElement("span"), { className: "muted look-said" });
+      said.setAttribute("role", "status");
+      bar.appendChild(said);
+      grid.before(bar);
+      wireLookGrid(grid);
+    }
+  }
+
+  async function filterLooks(id, mood) {
+    const grid = $(id);
+    for (const button of grid.previousElementSibling.querySelectorAll("[data-mood]")) button.setAttribute("aria-pressed", String(button.dataset.mood === mood));
+    await Promise.all([ensureModule("ownPalette"), lookSheet()]);
+    const { cells, palette } = LOOK_GRIDS[id];
+    let shown = 0;
+    for (const cell of grid.querySelectorAll(cells)) {
+      const card = cell.matches(".theme-card") ? cell : cell.querySelector(".theme-card");
+      const tokens = miniLook.tokens[palette(card)];
+      cell.hidden = mood !== "all" && !(tokens && LOOK_MOODS[mood][1](moodOf(tokens)));
+      if (!cell.hidden) shown += 1;
+    }
+    rove(grid);
+    grid.previousElementSibling.querySelector(".look-said").textContent = mood === "all" ? "" : nounCount(shown, "look");
+  }
+
+  const lookCards = (grid) => [...grid.querySelectorAll(".theme-card")].filter((card) => !card.closest("[hidden]"));
+
+  //: One Tab stop for a grid, at the card in use; arrows move from there. A card's eye is in the order only beside it.
+  function rove(grid, to = null) {
+    const cards = lookCards(grid);
+    const stop = to || cards.find((card) => card.contains(document.activeElement)) || cards.find((card) => card.getAttribute("aria-pressed") === "true") || cards[0];
+    for (const card of grid.querySelectorAll(".theme-card")) {
+      card.tabIndex = card === stop ? 0 : -1;
+      const eye = card.parentElement.querySelector(":scope > .theme-eye");
+      if (eye) eye.tabIndex = card.tabIndex;
+    }
+  }
+
+  function arrowLooks(grid, event) {
+    const cards = lookCards(grid);
+    const at = cards.indexOf(event.target.closest(".theme-card"));
+    if (at < 0) return;
+    const top = cards[0].getBoundingClientRect().top;
+    const across = cards.filter((card) => Math.abs(card.getBoundingClientRect().top - top) < 2).length || 1;
+    const next = { ArrowRight: at + 1, ArrowLeft: at - 1, ArrowDown: at + across, ArrowUp: at - across, Home: 0, End: cards.length - 1 }[event.key];
+    if (next === undefined) return;
+    event.preventDefault();
+    const card = cards[Math.max(0, Math.min(cards.length - 1, next))];
+    rove(grid, card);
+    card.focus();
+  }
+
+  // --- preview on a pause ---------------------------------------------------------
+  //: Resting on a card shows its look on the whole app; leaving puts yours back and nothing is stored. A rest, not a
+  //: hover: crossing the grid repaints nothing.
+  const PAUSE_PREVIEW_MS = 700;
+  const pause = { timer: 0, card: null, on: null };
+
+  //: The values a card stands for, over the stored ones; a theme goes through the eye's own `previewTheme`.
+  function pausedValues(card) {
+    if (card.dataset.palette) return { palette: card.dataset.palette };
+    if ("own" in card.dataset) return { palette: "own" };
+    return null;
+  }
+
+  function repaintPaused() {
+    applyAppearance();
+    applyThemeChoice(appearancePref("theme"), false);
+    applyPalette(appearancePref("palette"), false);
+  }
+
+  function endPause() {
+    clearTimeout(pause.timer);
+    pause.card = null;
+    const on = pause.on;
+    pause.on = null;
+    for (const said of document.querySelectorAll(".look-said")) if (said.textContent.startsWith("Previewing")) said.textContent = "";
+    if (on === "theme") settingsLook.preview?.("");
+    else if (on) {
+      settingsLook.held = {};
+      repaintPaused();
+      applyEffectiveAccent();
+    }
+  }
+  settingsLook.endPause = endPause;
+
+  function showPause(card, grid) {
+    if (!card.isConnected || settingsControlState.themeHold || card.getAttribute("aria-pressed") === "true") return;
+    const name = card.querySelector(".theme-card-name, .theme-name")?.textContent;
+    const values = card.dataset.saved ? savedValues(card.dataset.saved) : pausedValues(card);
+    if (card.dataset.preset) {
+      pause.on = "theme";
+      settingsLook.preview?.(card.dataset.preset);
+    } else if (values) {
+      pause.on = "values";
+      settingsLook.held = values;
+      repaintPaused();
+      //: As choosing it would: the look's own accent, not the one set on top.
+      delete document.documentElement.dataset.accent;
+      applyCustomAccent(values["accent-custom"] || null);
+    } else return;
+    const said = grid.parentElement.querySelector(".look-filters .look-said");
+    if (said) said.textContent = `Previewing ${name}. Move away to go back.`;
+  }
+
+  function armPause(card, grid) {
+    if (card === pause.card) return;
+    endPause();
+    pause.card = card;
+    if (card) pause.timer = setTimeout(() => showPause(card, grid), PAUSE_PREVIEW_MS);
+  }
+
+  function wireLookGrid(grid) {
+    rove(grid);
+    grid.addEventListener("keydown", (event) => (event.key === "Escape" && pause.on ? (event.stopPropagation(), endPause()) : arrowLooks(grid, event)));
+    //: A move, not a pointer-over: a card that slides under a still pointer is not one being looked at.
+    grid.addEventListener("pointermove", (event) => event.pointerType === "mouse" && armPause(event.target.closest(".theme-card"), grid));
+    grid.addEventListener("pointerleave", endPause);
+    grid.addEventListener("focusin", (event) => {
+      const card = event.target.closest(".theme-card");
+      if (card) rove(grid, card);
+      armPause(card?.matches(":focus-visible") ? card : null, grid);
+    });
+    grid.addEventListener("focusout", (event) => grid.contains(event.relatedTarget) || endPause());
+    //: Before the card's own click, so what it applies starts from what is stored.
+    grid.addEventListener("click", endPause, true);
+  }
 
   function renderAppearance() {
     //: Through `window`: settings-controls-maintenance.js wraps the global to add the cards' preview eyes.
@@ -247,6 +560,7 @@
     $("page-bg-custom").value = prefs.get("page-bg", null) || "#f5f7fb";
     $("custom-css").value = prefs.get("custom-css", null) || "";
     renderPaletteGrid();
+    renderLookNow();
     _segActive("theme-seg", "themeChoice", effectiveTheme());
     _segActive("fontsize-seg", "fontsize", appearancePref("fontsize"));
     //: Two lists, not wells (INBOX 670): a value no option carries (a font a
@@ -260,6 +574,8 @@
     $("code-font").value = appearancePref("code-font");
     $("read-measure").value = appearancePref("read-measure");
     settingsReadouts.auto?.();
+    renderFoldValues();
+    renderLookFilters();
   }
 
   // A frozen background with no explanation reads as a broken app, which is
@@ -275,19 +591,19 @@
     if (!grid) return;
     if (!grid.childElementCount) buildPaletteGrid(grid);
     const current = activePalette();
-    const dark = resolvedTheme() === "dark";
-    for (const [i, palette] of PALETTES.entries()) {
-      const swatch = dark ? palette.dark : palette.light;
-      const card = grid.children[i];
-      card.setAttribute("aria-pressed", String(palette.id === current));
-      // The preview must show *its own* palette, so these are inline.
-      const { style } = card.querySelector(".theme-preview");
-      style.background = swatch.page;
-      style.setProperty("--sw-card", swatch.card);
-      style.setProperty("--sw-accent", swatch.accent);
-      style.setProperty("--sw-border", swatch.border);
+    for (const [i, palette] of PALETTES.entries()) grid.children[i].setAttribute("aria-pressed", String(palette.id === current));
+    if (prefs.get("palette-own", "") || grid.querySelector("[data-own]")) {
+      ensureModule("ownPalette").then((ok) => {
+        if (!ok) return;
+        LOOK.own.card(grid);
+        const own = grid.querySelector("[data-own]");
+        if (own && !own.querySelector(".look-mini")) {
+          own.firstChild.replaceWith(miniPage("own", "", "theme-preview"));
+          own.appendChild(chosenMark());
+        }
+        lookSheet();
+      });
     }
-    if (prefs.get("palette-own", "") || grid.querySelector("[data-own]")) ensureModule("ownPalette").then((ok) => ok && LOOK.own.card(grid));
   }
   //: Also how your own palette is worn (own-palette.js).
   LOOK.choose = (id) => {
@@ -306,13 +622,11 @@
       card.title = palette.note;
       card.setAttribute("aria-description", palette.note);
 
-      const preview = document.createElement("span");
-      preview.className = "theme-preview";
-
       const name = document.createElement("span");
       name.className = "theme-name";
       name.textContent = palette.name;
-      card.append(preview, name);
+      card.dataset.palette = palette.id;
+      card.append(miniPage(palette.id, "", "theme-preview"), name, chosenMark());
       card.addEventListener("click", () => {
         // A palette brings its own accent, and an accent chosen earlier sits at
         // higher specificity: leaving it would make every palette come out the
@@ -320,11 +634,12 @@
         // below is still there to deviate from the palette afterwards.
         const hadAccent =
           activeAccent() !== "indigo" || prefs.get("accent-custom", null);
-        LOOK.choose(palette.id);
-        toast(
+        settingsLook.lookFile.changeWithUndo(
+          "Palette",
           hadAccent
             ? `Palette: ${palette.name}. Its own accent is back, pick another below if you'd rather.`
-            : `Palette: ${palette.name}.`
+            : `Palette: ${palette.name}.`,
+          () => LOOK.choose(palette.id),
         );
       });
       grid.appendChild(card);
@@ -769,5 +1084,8 @@
     hint.classList.toggle("hidden", !text);
   }
 
-  Object.assign(window, { manualOverrides, renderAppearance, renderBgMotionHint, renderBgStyleGrid, renderGlassRows, renderProgressMotionHint, renderThemePresets, resetAppearance, toggleBgArt });
+  Object.assign(window, {
+    miniPage, lookSheet, renderAppearance, renderBgMotionHint, renderBgStyleGrid, renderGlassRows,
+    renderProgressMotionHint, renderThemePresets, resetAppearance, toggleBgArt,
+  });
 })();

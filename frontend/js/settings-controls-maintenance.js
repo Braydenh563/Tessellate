@@ -245,6 +245,7 @@
     applyThemeChoice(appearancePref("theme"), false);
     applyPalette(appearancePref("palette"), false);
   }
+  settingsLook.preview = previewTheme;
   function releaseThemeHold() {
     settingsControlState.themeHold = "";
     for (const b of document.querySelectorAll("#theme-presets .theme-eye")) {
@@ -331,6 +332,7 @@
     //: The ways out that are not the notice's buttons.
     const close = closeSettingsModal;
     closeSettingsModal = function closeSettingsModalEndingPreview() {
+      globalThis.settingsLook?.endPause?.();
       if (settingsControlState.themeHold) releaseThemeHold();
       //: Closed, panes stay five minutes, then park (L-general-498: parked at 600 ms, a reopen rebuilt 3,180 nodes).
       clearTimeout(settingsControlState.parkTimer);
@@ -344,12 +346,14 @@
     };
     const show = showSettingsSection;
     showSettingsSection = function showSettingsSectionEndingPreview(name, settle) {
+      if (name !== currentSettingsSection) globalThis.settingsLook?.endPause?.();
       if (settingsControlState.themeHold && name !== currentSettingsSection) releaseThemeHold();
       return show(name, settle);
     };
     //: settings.js hangs helpers on the function (`showSettingsSection.loadCurrencyRates`) and calls them through the global name, which is now this wrapper: copy them over or opening Search and index throws.
     Object.assign(showSettingsSection, show);
     document.addEventListener("visibilitychange", () => {
+      if (document.hidden) globalThis.settingsLook?.endPause?.();
       if (document.hidden && settingsControlState.themeHold) releaseThemeHold();
     });
     //: Capture: a card chosen ends the preview before its own click applies it.
@@ -361,9 +365,11 @@
     const active = activeThemePreset();
     const names = Object.keys(THEME_PRESETS).filter((n) => n !== active);
     const pick = names[Math.floor(Math.random() * names.length)];
-    applyThemePreset(pick, true);
-    renderAppearance();
-    toast(`${THEME_PRESETS[pick].label} theme. Press Random theme again for another.`, "info");
+    settingsLook.lookFile.changeWithUndo("Random theme", `${THEME_PRESETS[pick].label} theme. Press Random theme again for another.`, () => {
+      applyThemePreset(pick, true);
+      renderAppearance();
+    });
+    document.querySelector(`#theme-presets [data-preset="${pick}"]`)?.scrollIntoView({ block: "nearest" });
   });
 
   //: Logs, from a job history row and the empty log (moved out of boot code, the

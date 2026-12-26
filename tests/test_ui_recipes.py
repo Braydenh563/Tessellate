@@ -7151,16 +7151,12 @@ def test_a_pane_jump_row_names_every_group_in_the_groups_own_words() -> None:
     assert "const centre = paneTabsStrip(nav);" in wire
 
 
-def test_the_theme_tile_is_four_overlapping_dots_over_the_name() -> None:
-    settings = with_pieces("settings.js")
-    start = settings.index("function themeSwatch(preset)")  # in settings-late.js now, a lazy piece; read to its closing brace
-    swatch = settings[start : settings.index("\n}\n", start)]
-    assert swatch.count(",") >= 3 and "set.page, set.card, set.accent" in swatch
-    tiles = settings[settings.index("function renderThemePresets()") : settings.index("// Say plainly which manual settings")]
-    assert 'dot.className = "theme-dot"' in tiles and "for (const colour of themeSwatch(preset))" in tiles
-    assert "borderBottom" not in tiles, "the two-band swatch is gone"
-    lazy = (ROOT / "frontend" / "css" / "settings-controls-lazy.css").read_text(encoding="utf-8")
-    assert ".theme-dot + .theme-dot" in lazy and "margin-inline-start: -" in lazy
+def test_the_theme_tile_is_the_app_drawn_over_the_name() -> None:
+    """The owner's brief (magic-1226): cards show the app, not dots. Was: four overlapping dots over the name."""
+    appearance = (ROOT / "frontend" / "js" / "settings-appearance.js").read_text(encoding="utf-8")
+    tiles = appearance[appearance.index("function renderThemePresets()") :].split("\n  }\n", 1)[0]
+    assert "miniPage(preset.values.palette, name), caption" in tiles
+    assert "theme-dot" not in tiles and "borderBottom" not in tiles
 
 
 def test_a_popup_title_names_its_glyph_in_node() -> None:
