@@ -32,6 +32,7 @@ import pytest
 from tests._app_js import MOVED_OUT, app_js_text, frontend_text, index_html_text, with_pieces
 from tests._css_paths import FORMER_08, css08_text, sheets
 from tests._js_scope import unwrapped_whole
+from tests._js_run import function, run
 
 ROOT = Path(__file__).resolve().parents[1]
 #: avatars.js and its lazy half, companion-menu.js (the menu and the enlarged
@@ -1209,6 +1210,7 @@ def test_the_calm_budget_caps_sudden_acts() -> None:
         assert "nameMarkBuddyCalmAllows(" in _fn(name), name
 
 
+@pytest.mark.skipif(not shutil.which("node"), reason="needs node")
 def test_sleep_holds_through_input_moves_and_tab_switches() -> None:
     # The owner: a click near it "startles for about a second then goes
     # instantly back to sleep"; clicking a tab, "I saw it shoot back up look
@@ -1219,26 +1221,79 @@ def test_sleep_holds_through_input_moves_and_tab_switches() -> None:
     # atlassleepinput.js COMPANION_ONLY=1: 0 awake frames for a held Ctrl,
     # a click 150px off, three at 80px and a tab click; a direct poke opens
     # its eyes over 1.25s (was 122ms) and it is awake 20s later.
-    stir = _fn("nameMarkBuddyStir")
-    assert "nameMarkBuddyWake" not in stir and 'buddy.classList.add("nmb-stir");' in stir
-    go = _fn("nameMarkBuddyGo")
-    # L-chat-1642 renamed the awake path's act ending to nameMarkBuddyEndAct; the intent (asleep branch first) is unchanged.
-    assert go.index("if (nameMarkBuddyAsleep(buddy)) {") < go.index("nameMarkBuddyEndAct();\n  const char")
-    enter = _fn("nameMarkBuddyEnter")
-    assert 'return "asleep";' in enter and enter.index("nameMarkBuddyAsleep(buddy)") < enter.index("nameMarkBuddyNoTravel()")
-    cue = _fn("nameMarkBuddyCue")
-    assert "if (nameMarkBuddyAsleep(buddy)) {" in cue and 'if (cue === "bell") nameMarkBuddyWake(true);' in cue
-    assert 'buddy.classList.remove("nmb-sleep", "nmb-drowsy");\n    const face' not in cue
-    wake = _fn("nameMarkBuddyWake")
-    assert "if (slept) nameMarkBuddyEase(buddy, 7000);" in wake and "nmb.wokeAt = Date.now();" in wake
-    #: In a step of its own since it goes to a ledge first (2026-12-24).
-    assert "nameMarkBuddyDropOff(buddy)" in _fn("nameMarkBuddyTick")
-    assert "nameMarkBuddyEase(buddy, 3200)" in _fn("nameMarkBuddyDropOff")
-    css = CSS08
-    assert ":is(.nm-atlas.atl-easing, #nm-buddy.nmb-easing .nm-atlas) .atl-eye-open," in css
-    assert "#nm-buddy.nmb-pout .nm-atlas {" in css and "#nm-buddy.nmb-grumpy .nm-atlas {" in css
-    # Grumpy comes down through a short pout (INBOX 1402: a sulk is brief).
-    assert "nameMarkBuddyPout(buddy, 2000);" in AV
+    source = "\n".join(
+        function(file, name)
+        for file, name in (
+            ("avatars-work.js", "nameMarkBuddyAsleep"), ("avatars-work.js", "NMB_AWAKE_MS"), ("avatars-work.js", "nameMarkBuddyWake"),
+            ("avatars-work.js", "nameMarkBuddyStir"), ("avatars-go.js", "nameMarkBuddyGo"), ("avatars-views.js", "nameMarkBuddyEnter"),
+            ("avatars-mind.js", "nameMarkBuddyCue"), ("avatars-mind.js", "nameMarkBuddyDropOff"), ("avatars-mind.js", "nameMarkBuddyTick"),
+        )
+    )
+    stands = """
+    let did = [];
+    const nmb = { scale: 1, act: "", pose: "sit", x: 0, y: 0, lastInput: 0, stirAt: 0, mood: {}, pointer: null };
+    const classes = new Set();
+    const buddy = { classList: { add: (...c) => c.forEach((n) => classes.add(n)), remove: (...c) => c.forEach((n) => classes.delete(n)),
+      contains: (c) => classes.has(c), toggle: (c, on) => (on ? classes.add(c) : classes.delete(c)) },
+      isConnected: true, dataset: {}, querySelector: () => null, animate: () => (did.push("animate"), {}) };
+    const document = { getElementById: (id) => (id === "nm-buddy" ? buddy : null), hidden: false };
+    let later = [];
+    const setTimeout = (fn) => (later.push(fn), 1), clearTimeout = () => {};
+    const note = (name) => () => did.push(name);
+    const NMB_W = 80, NMB_FAR_SIZES = 3, NMB_CURVE = {}, NAME_MARK_BUDDY_ACTS = {}, NMB_LOUD_ACTS = [], NMB_SLEEP_MS = 1000, NMB_DROWSY_MS = 500;
+    const NMB_RESTING_ACTS = new Set();
+    const K = { nameMarkBuddyEase: (b, ms) => did.push("ease " + ms), nameMarkBuddyContext: () => {}, NMB_PROPS_DRAWN: true };
+    const nameMarkBuddyEase = K.nameMarkBuddyEase;
+    const nameMarkBuddyLimbs = () => {}, nameMarkBuddyTravel = () => {}, nameMarkBuddyTilt = note("tilt"), nameMarkBuddyNoTravel = () => true;
+    const nameMarkBuddyCrossfade = (b, dx, dy, ms) => did.push("fade " + ms), nameMarkBuddyAct = (act) => did.push("act " + act);
+    const nameMarkBuddyEndAct = note("end act"), nameMarkBuddyGetUp = () => {}, nameMarkBuddyHasAtlas = () => false;
+    const nameMarkBuddyExpress = () => {}, nameMarkBuddyHold = () => {}, nameMarkBuddyStill = () => false;
+    const nameMarkBuddyBehindCover = () => false, nameMarkBuddyMenuOpen = () => false, nameMarkBuddyRests = () => false;
+    const queueNameMarkBuddyCheck = () => {}, nameMarkBuddyState = () => "", nameMarkBuddyOnBoard = () => false;
+    const nameMarkBuddySchedule = () => {}, nameMarkBuddyToBed = () => false, nameMarkBuddyActOff = () => true;
+    const nameMarkBuddyCurlUp = () => {}, nameMarkBuddyRelease = () => {}, nameMarkBuddyScrollAgo = () => Infinity;
+    """
+    body = """
+    const out = {}, start = (...names) => { did = []; later = []; classes.clear(); names.forEach((n) => classes.add(n)); };
+    const end = (key) => (out[key] = { did, classes: [...classes] });
+    start("nmb-sleep"); nameMarkBuddyStir(); end("stir");
+    start("nmb-sleep"); nameMarkBuddyGo(buddy, 500, 0); end("go");
+    start("nmb-sleep"); out.entered = nameMarkBuddyEnter(buddy, {}); end("enter");
+    for (const cue of ["cheer", "bell"]) { start("nmb-sleep"); nameMarkBuddyCue(cue); later.splice(0).forEach((fn) => fn()); end(cue); }
+    start(); nmb.wokeAt = 0; nameMarkBuddyWake(); out.awake = { did, woke: nmb.wokeAt };
+    start("nmb-drowsy"); nmb.awakeUntil = 0; nmb.lastInput = 0; nameMarkBuddyTick(true); end("tick");
+    return out;
+    """
+    got = run(source, stands, body)
+    #: A twitch in its sleep: stirred, never woken.
+    assert got["stir"]["classes"] == ["nmb-sleep", "nmb-stir"]
+    #: Carried across and in, asleep: a fade, no walk, no act ended.
+    assert got["go"]["did"] == ["fade 900"] and got["entered"] == "asleep"
+    #: The app's news keeps; only a reminder's bell wakes it, gently (eyes over seconds).
+    assert "nmb-sleep" in got["cheer"]["classes"] and got["cheer"]["did"] == []
+    assert "nmb-sleep" not in got["bell"]["classes"] and "ease 7000" in got["bell"]["did"]
+    assert got["awake"] == {"did": [], "woke": 0}, "one that was not asleep is not eased or groggy"
+    #: Dropping off is slow, and a later tick is the one that sleeps (to a ledge first, 2026-12-24).
+    assert "ease 3200" in got["tick"]["did"]
+    #: Grumpy comes down through a short pout (INBOX 1402: a sulk is brief).
+    poked = run(
+        function("avatars-build.js", "react"),
+        """
+        const did = [], later = [], setTimeout = (fn) => later.push(fn), NMB_GRUMPY_MS = 8000, NMB_W = 80;
+        const nmb = { pokes: [], x: 0, mood: { sociability: 1 } }, sinceLast = 0, now = Date.now(), wasAsleep = false;
+        const buddy = { isConnected: true, dataset: {}, classList: { add: () => {}, remove: () => {}, contains: () => false } };
+        const face = { querySelector: () => null }, nameMarkReact = () => {}, nameMarkBuddyFeel = () => {}, nameMarkBuddyRelease = () => {};
+        const nameMarkBuddyEase = () => {}, nameMarkBuddyExpress = () => {}, nameMarkSay = () => {};
+        const nameMarkBuddyClickReaction = () => "grumpy", nameMarkBuddyPout = (b, ms) => did.push(ms);
+        """,
+        "react(); later.forEach((fn) => fn()); return did;",
+    )
+    assert poked == [2000]
+    rules = re.findall(r"(?:(?<=[{}])|\A)([^{}]+)\{([^{}]*)\}", re.sub(r"/\*.*?\*/", "", CSS08, flags=re.S))
+    eased = [body for names, body in rules if "nmb-easing" in names and ".atl-eye-open" in names]
+    assert any("transition" in body for body in eased), "the eyes cross over, not snap"
+    for face_class in ("nmb-pout", "nmb-grumpy"):
+        assert any(f"#nm-buddy.{face_class} .nm-atlas" in names for names, _ in rules), face_class
 
 
 def test_out_of_sight_never_cancels_the_tab_follow() -> None:

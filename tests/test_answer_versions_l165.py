@@ -11,6 +11,7 @@ from __future__ import annotations
 from pathlib import Path
 
 from tests._app_js import app_js_text
+from tests._js_run import function, run
 
 ROOT = Path(__file__).resolve().parent.parent
 
@@ -99,8 +100,20 @@ def test_the_regenerate_with_menu_lists_models_and_the_composer():
 
 
 def test_regenerate_with_never_lists_an_embedding_model():
-    """L-chat-361: the list is chat-capable models only (an embedder cannot answer)."""
-    js = app_js_text()
-    assert "featureModelNames = answeringNames(status)" in js and "featureModelNames.filter(" in js
-    #: The server's `uses` decides now (audit b1): the name pattern alone let minilm and bge through.
-    assert 'm.uses?.[0] !== "embeddings"' in js
+    """L-chat-361: the list is chat-capable models only (an embedder cannot answer). The server's `uses` decides
+    (audit b1: the name pattern alone let minilm and bge through)."""
+    source = "\n".join(
+        [function("ai-tools.js", "answeringNames"), function("ai-tools.js", "featureModels"), function("chat-turn.js", "regenerateWithItems")]
+    )
+    stands = """
+    let featureModelRows = [], featureModelNames = [];
+    const prefs = { get: () => "", json: (key, other) => other, set: () => {} };
+    const featureModelRow = () => ({ model: "llama3" }), regenerateFromBubble = () => {};
+    """
+    body = """
+    featureModels.take({ feature_models: [], installed_models: [
+      { name: "llama3", uses: ["chat"] }, { name: "qwen", uses: [] }, { name: "minilm", uses: ["embeddings"] }, { name: "plain" }] });
+    return regenerateWithItems({}).items.map((item) => item.label);
+    """
+    labels = run(source, stands, body)
+    assert [label for label in labels if label.startswith("ph:cpu ")] == ["ph:cpu qwen", "ph:cpu plain"]

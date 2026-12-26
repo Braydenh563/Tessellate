@@ -35,7 +35,30 @@ def test_motion_off_changes_at_once():
     assert _said('quiet = true; await softly(async () => said.push("change"));') == ["change"]
 
 
-@pytest.mark.parametrize("name", ["graph.js", "wiring.js", "whiteboard-pan.js", "whiteboard.js"])
-def test_a_panel_that_fills_the_page_morphs(name):
-    source = Path(f"frontend/js/{name}").read_text(encoding="utf-8")
-    assert "appFullscreen.morph(" in source
+@pytest.mark.parametrize(
+    "name,start,press,toggle",
+    [
+        ("graph.js", '$("graph-fullscreen")?.addEventListener', "click", "toggleGraphFullscreen"),
+        ("wiring.js", 'document.addEventListener("keydown"', "keydown", "toggleGraphFullscreen"),
+        ("whiteboard-pan.js", 'document.getElementById("wb-fullscreen")?.addEventListener', "click", "toggleWhiteboardFullscreen"),
+        ("whiteboard.js", 'document.addEventListener("keydown"', "keydown", "toggleWhiteboardFullscreen"),
+    ],
+)
+def test_a_panel_that_fills_the_page_morphs(name, start, press, toggle):
+    """The press (the button, or Escape while full) makes its change inside `appFullscreen.morph`."""
+    lines = Path(f"frontend/js/{name}").read_text(encoding="utf-8").split("\n")
+    #: The listener that holds the call: from its own line down to its close.
+    at = next(i for i, line in enumerate(lines) if "appFullscreen.morph(" in line)
+    top = next(i for i in range(at, -1, -1) if lines[i].lstrip().startswith(start))
+    end = at if top == at else next(i for i in range(at, len(lines)) if lines[i].strip() == "});")
+    stands = f"""
+    const said = [], heard = {{}};
+    let inside = false;
+    const appFullscreen = {{ morph: (change) => {{ inside = true; change(); inside = false; }} }};
+    const {toggle} = () => said.push(inside ? "morphed" : "at once");
+    const el = {{ classList: {{ contains: (name) => name !== "hidden" }}, addEventListener: (type, fn) => (heard[type] = fn) }};
+    const $ = () => el, document = {{ getElementById: () => el, querySelector: () => null, addEventListener: el.addEventListener }};
+    const activeOverlay = () => null;
+    """
+    body = f'heard["{press}"]({{ key: "Escape" }}); return said;'
+    assert run("\n".join(lines[top : end + 1]), stands, body) == ["morphed"]

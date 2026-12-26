@@ -23,6 +23,7 @@ from pathlib import Path
 from tests._css_paths import CSS_DIR
 from tests._app_js import index_html_text, frontend_text
 from tests._guide import guide
+from tests._js_run import function, run
 
 ROOT = Path(__file__).resolve().parents[1]
 HTML = index_html_text()
@@ -69,17 +70,45 @@ def test_the_help_popover_names_the_switch_and_says_what_off_means():
 
 
 def test_the_switch_keeps_the_stored_choice_and_names_the_cause_when_no_model_runs():
-    assert 'const ASK_ANSWER_FROM_KEY = "ask-answer-from";' in COMPOSE
-    assert 'prefs.set(ASK_ANSWER_FROM_KEY, box.checked ? "ai" : "notes")' in COMPOSE
-    assert 'prefs.get(ASK_ANSWER_FROM_KEY) === "notes" ? "notes" : "ai"' in COMPOSE
-    assert "box.disabled = off;" in COMPOSE
-    # Neutral until the first status: nothing is drawn before it lands.
-    assert "if (!modelStatus) return;" in COMPOSE
-    # The three causes, each from the status, the first with the server's URL.
-    assert "is not answering" in COMPOSE and "s.base_url" in COMPOSE
-    assert "has no models installed" in COMPOSE
-    assert 'is not installed' in COMPOSE and "s.chat_model" in COMPOSE
-    assert "data-answer-from" not in COMPOSE
+    source = "\n".join(
+        function("ask-compose.js", name)
+        for name in ("ASK_ANSWER_FROM_KEY", "ASK_AI_ON_TITLE", "askAiOffCause", "askAnswerFrom", "renderAskUseAi", "wireAskUseAi")
+    )
+    stands = """
+    const stored = {}, prefs = { get: (key) => stored[key], set: (key, value) => (stored[key] = value) };
+    let off = false, modelStatus = null;
+    const aiIsOff = () => off;
+    const on = {}, label = { title: "" };
+    const box = { checked: false, disabled: false, dataset: {}, closest: () => label, addEventListener: (type, hear) => (on[type] = hear) };
+    const $ = (id) => (id === "ask-use-ai" ? box : null);
+    const document = { getElementById: $, querySelector: () => null, addEventListener: () => {} };
+    class MutationObserver { observe() {} }
+    """
+    body = """
+    wireAskUseAi();
+    const seen = { early: [box.checked, box.disabled] };
+    modelStatus = { ollama_running: true };
+    box.checked = false; on.change();
+    seen.kept = { ...stored };
+    box.checked = true; renderAskUseAi(); seen.drawn = [box.checked, box.disabled];
+    box.checked = true; on.change(); seen.back = { ...stored };
+    off = true; stored["ask-answer-from"] = "ai";
+    seen.causes = [
+      { ollama_running: false, base_url: "http://box:1" },
+      { ollama_running: true, installed_models: [] },
+      { ollama_running: true, installed_models: [{ name: "a" }], chat_model: "gone" },
+    ].map((status) => { modelStatus = status; renderAskUseAi(); return label.title; });
+    seen.off = [box.checked, box.disabled];
+    box.checked = true; on.change(); seen.clicked = { ...stored };
+    return seen;
+    """
+    got = run(source, stands, body)
+    assert got["early"] == [False, False], "nothing is drawn before the first status"
+    #: The key is what devices already hold.
+    assert got["kept"] == {"ask-answer-from": "notes"} and got["drawn"] == [False, False] and got["back"] == {"ask-answer-from": "ai"}
+    unanswered, empty, missing = got["causes"]
+    assert "http://box:1" in unanswered and "no models installed" in empty and "gone" in missing and "not installed" in missing
+    assert got["off"] == [False, True] and got["clicked"] == {"ask-answer-from": "ai"}, "a press while off stores nothing"
 
 
 def test_the_switch_wears_the_pill_switch_recipe_and_the_chip_rules_are_gone():

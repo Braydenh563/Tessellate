@@ -54,9 +54,10 @@ def test_full_screen_popups_stack_above_the_page():
     page = page[: page.index("}")]
     assert z_in(body) >= z_in(page)  # equal to the page and later in the DOM
     assert z_in(page) == resolve_z(None, "var(--layer-sheet)")
-    # One line each: `:where(name):is(name, #doc-suggest-menu)` is that element itself.
+    #: Each popup is in the rule, with an id in the selector so it outranks the popup's own layer.
+    lifted = [one for one in names.split(",\n") if "#" in one]
     for name in (".selection-bar", ".editor-menu", ".doc-block-bar"):
-        assert f':root[data-fullscreen~="documents"] :where({name}):is({name}, #doc-suggest-menu)' in names
+        assert any(re.search(re.escape(name) + r"(?![\w-])", one) for one in lifted), name
 
 
 def test_focus_page_clears_its_floating_bar():
