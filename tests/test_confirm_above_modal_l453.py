@@ -31,7 +31,7 @@ def test_both_dialogs_mount_in_the_open_modal():
     confirmDialog.verb = () => "Delete";
     for (const open of [[], ["under", "over"]]) {
       modals.splice(0, modals.length, ...open);
-      await confirmDialog("Delete it?"); await promptDialog("Name it"); await askResetSections([{ key: "colours", name: "Colours", count: 1 }]);
+      await confirmDialog("Delete it?"); await promptDialog("Name it"); await askResetSections("Reset", [{ key: "colours", name: "Colours", count: 2 }]);
     }
     return hosts;
     """
