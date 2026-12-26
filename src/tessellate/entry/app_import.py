@@ -52,7 +52,8 @@ from datetime import datetime, time
 from typing import BinaryIO, Callable
 from urllib.parse import unquote
 from tessellate.core import deps, zipread
-from tessellate.entry.import_types import Imported, ReadResult, _text  # noqa: F401  (the readers and the importers name them here)
+from tessellate.entry.import_types import Imported, ReadResult, _attach, _text, _title_from_body, _with_title  # noqa: F401  (named here too)
+from tessellate.entry.keep_import import read_keep
 from tessellate.entry.tagnames import inline_tags, normalise_tags
 from tessellate.entry.importer import NOTE_SUFFIXES
 from tessellate.entry.provenance import APP_LABELS
@@ -203,25 +204,6 @@ def expand(files: list[tuple[str, "bytes | BinaryIO"]], skipped: list[str] | Non
     return out
 
 
-def _title_from_body(body: str) -> str:
-    for line in body.splitlines():
-        line = line.strip().lstrip("#").strip()
-        if line:
-            return line[:120]
-    return ""
-
-
-def _with_title(title: str, body: str) -> str:
-    """The note's text with its title as the first heading, once."""
-    body = body.strip()
-    if not title:
-        return body
-    first = body.split("\n", 1)[0].strip().lstrip("#").strip()
-    if first.casefold() == title.casefold():
-        return body
-    return f"# {title}\n\n{body}" if body else f"# {title}"
-
-
 def _html_body(html: str) -> str:
     from tessellate.core.docview import html_to_markdown
 
@@ -332,21 +314,6 @@ def read_obsidian(files: list[tuple[str, bytes]], parse_frontmatter) -> ReadResu
 # --- attachments (L-general-716) ------------------------------------------------
 
 _REF = re.compile(r"!?\[\[([^\[\]|#]+)(?:[|#][^\[\]]*)?\]\]|!?\[[^\[\]]*\]\(<?([^()<>\s]+)>?(?:\s+\"[^\"]*\")?\)|\bsrc=\"([^\"]+)\"")
-
-
-def _attach(note: Imported, name: str, data: bytes) -> None:
-    """Keep `data` as one of the note's attachments (once), under `name` or, when another file has it, "name (2)"."""
-    record = note.record = note.record or {}
-    held = record.setdefault("attachments", [])
-    if any(there is data for there in note.files.values()):
-        return
-    taken, (stem, suffix), number = {a["filename"] for a in held}, posixpath.splitext(name), 1
-    while name in taken:
-        number += 1
-        name = f"{stem} ({number}){suffix}"
-    stored = f"a{len(held)}{posixpath.splitext(name)[1][:12]}"
-    held.append({"file": stored, "filename": name})
-    note.files[stored] = data
 
 
 def _targets(text: str) -> list[str]:
@@ -551,7 +518,7 @@ def _read_expanded(source: str, expanded: list[tuple[str, bytes]], parse_frontma
 
         result = (highlight_import.read_readwise if source == "readwise" else highlight_import.read_kindle)(expanded)
     elif source == "keep":
-        result = importlib.import_module("tessellate.entry.keep_import").read_keep(expanded)
+        result = read_keep(expanded)
     elif source == "tasks":
         from tessellate.core.config import user_now
 

@@ -12,7 +12,7 @@ import json
 import posixpath
 from datetime import datetime, timezone
 
-from tessellate.entry.import_types import Imported, ReadResult, _text
+from tessellate.entry.import_types import Imported, ReadResult, _attach, _text, _title_from_body, _with_title
 
 #: Keep's colours as the swatches here; its brown and grey have no near one.
 _COLOURS = {
@@ -77,8 +77,6 @@ def _pictures(note: dict, folder: str, by_path: dict, by_stem: dict) -> list[tup
 
 def _imported(name: str, note: dict, beside: dict, by_stem: dict) -> Imported | None:
     """One of Keep's notes with its pictures attached, or None when there is nothing in it."""
-    from tessellate.entry.app_import import _attach, _title_from_body, _with_title
-
     title, body = " ".join(_words(note.get("title")).split()), _body(note)
     pictures = _pictures(note, posixpath.dirname(name), beside, by_stem)
     if not (title or body or pictures):
