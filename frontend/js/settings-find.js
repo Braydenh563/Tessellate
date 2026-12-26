@@ -777,6 +777,7 @@
   //: The file's whole surface: what other files and the stand-ins call (ranked row 37a).
   //: One property of the scan object, not a global of its own (the global-name cap).
   settingRowsScan.warmSoon = settingRowsWarmSoon;
-  Object.assign(window, { settingRowsDrop: (el) => settingRowsScan.panes.delete(el), findSettings, openSettingRow, renderHelpTopics, renderSettingResults, settingQueryAlts, settingResultsKey, settingRowIsTopic,
+  Object.assign(window, { settingRowsDrop: (el) => settingRowsScan.panes.delete(el), findSettings, openSettingRow,
+    renderHelpTopics, renderSettingResults, settingQueryAlts, settingResultsKey, settingRowIsTopic,
     settingRowPeek, settingRowText, settingRowsScan, settingsSectionOpened });
 })();

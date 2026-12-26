@@ -1,5 +1,6 @@
 // documents-code-check.js: the syntax check and lint source, code snippets, p5 and Python stdlib names and the JS member sources.
-// Split out of documents-code.js (L-world-class-914): wrapped whole, exporting what the other code files call; called at run time only, nothing here runs at load.
+// Split out of documents-code.js (L-world-class-914): wrapped whole, exporting what the other code files call; called at run time only,
+// nothing here runs at load.
 (() => {
 
   //: Mirrors `syntaxcheck.MAX_CHARS`: past it the server answers 422, so the
