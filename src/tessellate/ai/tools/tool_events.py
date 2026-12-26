@@ -10,7 +10,7 @@ from __future__ import annotations
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from tessellate.ai import reminder_detail
+from tessellate.ai import reminder_detail, reminder_private
 from tessellate.ai.tools._common import ToolError, ToolSpec
 from tessellate.ai.tools.reminder_rules import held_reminder
 from tessellate.core import deps
@@ -76,14 +76,16 @@ def _list_events(session: Session, args: dict) -> dict:
         filters.append(Reminder.done.is_(False))
     rows = session.scalars(select(Reminder).where(*filters).order_by(Reminder.due_at, Reminder.id)).all()
     #: People are a JSON list (sealed in a private space), so the name is matched on the read value, not in SQL.
+    texts = reminder_private.reminder_texts(session, rows)
+    shut = {i for i, said in texts.items() if said == reminder_private.PRIVATE_REMINDER}
     person = str(args.get("person") or "").strip().casefold()
     if person:
-        rows = [r for r in rows if any(person in name.casefold() for name in reminder_detail.people_out(r.people))]
+        rows = [r for r in rows if r.id not in shut and any(person in name.casefold() for name in reminder_detail.people_out(r.people))]
     total = len(rows)
     rows = rows[offset:offset + limit]
     events = [
-        {"id": r.id, "text": r.text, "start": r.due_at.isoformat(), "end": r.end_at.isoformat() if r.end_at else None,
-         "location": r.location or None, "people": reminder_detail.people_out(r.people)}
+        {"id": r.id, "text": texts[r.id], "start": r.due_at.isoformat(), "end": r.end_at.isoformat() if r.end_at else None,
+         "location": None if r.id in shut else r.location or None, "people": [] if r.id in shut else reminder_detail.people_out(r.people)}
         for r in rows
     ]
     return {"events": events, "total": total, "offset": offset, "label": f"📅 Listed {len(events)} of {total} events"}

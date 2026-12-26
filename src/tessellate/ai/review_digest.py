@@ -10,11 +10,12 @@ from __future__ import annotations
 
 import re
 from datetime import date, datetime, time, timedelta, timezone
+from types import SimpleNamespace
 
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from tessellate.ai import activity, composer_extra, composer_voice, notebook_stats, realise
+from tessellate.ai import activity, composer_extra, composer_voice, notebook_stats, realise, reminder_private
 from tessellate.ai.review_words import kind  # noqa: F401  (the review words live in a leaf the Guide also reads)
 
 def _notes(session: Session, start: date, zone, end: date | None = None) -> list[dict]:  # noqa: ANN001
@@ -77,9 +78,12 @@ def _named(rows: list, today: date, zone) -> str:  # noqa: ANN001
 
 
 def _reminders(session: Session) -> list:
+    """Every reminder with the words a lister may show, never those of one on a private note (`reminder_texts`)."""
     from tessellate.core.database import Reminder
 
-    return list(session.scalars(select(Reminder).where(Reminder.deleted_at.is_(None)).order_by(Reminder.due_at)))
+    rows = session.scalars(select(Reminder).where(Reminder.deleted_at.is_(None)).order_by(Reminder.due_at)).all()
+    texts = reminder_private.reminder_texts(session, rows)
+    return [SimpleNamespace(text=texts[r.id], due_at=r.due_at, created_at=r.created_at, done=r.done, done_at=r.done_at) for r in rows]
 
 
 def _unlinked(session: Session) -> set[int]:

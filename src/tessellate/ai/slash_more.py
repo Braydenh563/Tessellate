@@ -23,6 +23,7 @@ from sqlalchemy.orm import Session
 from tessellate.ai import arithmetic, realise
 from tessellate.core import cjk
 from tessellate.ai.composer_frame import note_title
+from tessellate.ai.reminder_private import reminder_texts
 
 #: How many rows a command shows; the sentence says how many there are.
 SHOWN = 8
@@ -269,7 +270,8 @@ def _due(session: Session, arg: str, now: datetime) -> str:
     span = "this week" if week else "today"
     if not rows:
         return f"No reminder is due {span} or overdue."
-    lines = "\n".join(f"- {r.text} ({_when(r, now.date())})" for r in rows[: SHOWN])
+    texts = reminder_texts(session, rows)
+    lines = "\n".join(f"- {texts[r.id]} ({_when(r, now.date())})" for r in rows[: SHOWN])
     lead = f"One reminder is due {span} or overdue:" if len(rows) == 1 else f"{realise.count_noun(len(rows), 'reminder').capitalize()} are due {span} or overdue:"
     return f"{lead}\n\n{lines}{_more(len(rows))}"
 

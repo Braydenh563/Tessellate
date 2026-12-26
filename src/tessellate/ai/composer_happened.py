@@ -16,6 +16,7 @@ from tessellate.ai import composer_frame, composer_subject, composer_verbuse, fa
 from tessellate.ai.common_words import WORDS
 from tessellate.ai.composer_ask import _stem
 from tessellate.ai.composer_digest_words import _verb_led
+from tessellate.ai.reminder_private import PRIVATE_REMINDER
 from tessellate.core import note_marks
 from tessellate.core.lazyre import lazy_compile
 from tessellate.core.sentence_end import SENTENCE_END
@@ -141,6 +142,7 @@ def happened(notes: list[dict], done: list[str], said: str) -> str:
     a contractor for testing; launch moves to 15 January. You ticked off Pay
     rent." for the period `said` names, or "" when nothing in it says so."""
     clauses = _clauses(notes)
+    done = [d for d in done if d != PRIVATE_REMINDER]  # counted below, and no news without its words
     if len(clauses) < 2 and not done:
         clauses = []  # one line out of a whole period is no account of it (audit 1222 a2)
     lines = [f"{said[:1].upper()}{said[1:]}: {'; '.join(clauses)}."] if clauses else []

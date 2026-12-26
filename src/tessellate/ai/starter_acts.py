@@ -26,6 +26,7 @@ from tessellate.core import first_line
 from tessellate.ai import act_steps, commands, day_digest, filing_noise, lexical_filing, realise, tagging, utilities
 from tessellate.ai import recognise_questions
 from tessellate.ai.composer_frame import note_title
+from tessellate.ai.reminder_private import reminder_texts
 from tessellate.core.database import Document, Entry, EntryLink, Reminder
 from tessellate.core.sentence_end import SENTENCE_END
 
@@ -154,7 +155,8 @@ def _due(session: Session, *, now: datetime, **_: object) -> tuple[str, None]:
     ).all()
     if not upcoming:
         return "Nothing is due, and no reminder is waiting.", None
-    rows = [f"“{realise.cut_title(r.text, 90)}”, {commands.reminder_when(r.due_at, now.replace(tzinfo=None))}" for r in upcoming]
+    texts = reminder_texts(session, upcoming)
+    rows = [f"“{realise.cut_title(texts[r.id], 90)}”, {commands.reminder_when(r.due_at, now.replace(tzinfo=None))}" for r in upcoming]
     return _list_answer("Nothing is due today. Next:", rows), None
 
 

@@ -10,8 +10,7 @@ from __future__ import annotations
 import logging
 
 from tessellate.ai.tools._common import DEFAULT_LIST_LIMIT, ToolError, _clip, _limit_arg, _note_summary, _refresh_embedding, _require_note, _undo_edit, outside_agent, outside_reminder_clauses
-from tessellate.core.database import Entry, Reminder
-from tessellate.core.database_models_more import Document
+from tessellate.core.database import Reminder
 from sqlalchemy.orm import Session
 from tessellate.core import deps
 from sqlalchemy import func, select
@@ -19,6 +18,7 @@ from tessellate.entry import manager, private_space, tagnames
 from tessellate.entry import manager_links
 from tessellate.repo import relation_types
 from tessellate.ai import reminder_detail
+from tessellate.ai.reminder_private import PRIVATE_REMINDER, private_note_ids, reminder_texts  # noqa: F401  (read from here by the other listers)
 from tessellate.ai.recognise_repeats import rule_words
 from tessellate.ai.tools.reminder_rules import held_reminder, when_and_repeat
 from tessellate.ai.tools.tool_read import _named
@@ -452,35 +452,6 @@ def _set_reminder(session: Session, args: dict) -> dict:
         "label": f"⏰ Set a reminder for {due_at.strftime('%a %d %b %Y %H:%M')}" + (f", then {rule_words(repeat)}" if repeat != "none" else ""),
         "recurring": repeat,
     }
-
-
-#: What a reminder linked to a private note is called to a model and in chat:
-#: its words may be the note's own (a reminder made from a selection), and a
-#: private note's words never leave it (the .ics and calendar-link rule,
-#: `routes_reminders._event_details`). The Reminders tab still shows them.
-PRIVATE_REMINDER = "A reminder on a private note"
-
-
-def private_note_ids(session: Session, ids: list) -> set[int]:
-    """Which of these note ids are private (`PRIVATE_REMINDER`; the day's
-    activity reads it too, `ai/activity.py`)."""
-    wanted = {i for i in ids if i is not None}
-    if not wanted:
-        return set()
-    return set(session.scalars(select(Entry.id).where(Entry.id.in_(wanted), Entry.is_private.is_(True))).all())
-
-
-def reminder_texts(session: Session, rows: list) -> dict[int, str]:
-    """`{reminder id: the words a lister may show}`: `PRIVATE_REMINDER` for one on a private note, its
-    text otherwise. Every tool that lists reminders reads its text here (L-general-639), so a new lister
-    cannot forget the guard."""
-    private = private_note_ids(session, [r.entry_id for r in rows])
-    #: A private document's words are kept as a private note's are. Off the table itself: a session that reads for the
-    #: AI is shown no private document, so it cannot say which are.
-    papers_of = Document.__table__.c
-    on = {r.document_id for r in rows if r.document_id is not None}
-    papers = set(session.scalars(select(papers_of.id).where(papers_of.id.in_(on), papers_of.is_private.is_(True)))) if on else set()
-    return {r.id: PRIVATE_REMINDER if r.entry_id in private or r.document_id in papers else (r.text or "") for r in rows}
 
 
 def _list_reminders(session: Session, args: dict) -> dict:
