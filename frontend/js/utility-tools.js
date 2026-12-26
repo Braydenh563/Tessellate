@@ -235,7 +235,7 @@
         .filter((c) => c.kind === "timer")
         .map((c) => `${c.name} timer, ${c.paused == null && c.end <= now ? "time is up" : `${utilityTimeText(utilityClockSeconds(c))} left${c.paused == null ? "" : ", paused"}`}`);
       const when = { weekday: "short", day: "numeric", month: "short", hour: "numeric", minute: "2-digit", ...clockOptions() };
-      return [...timers, ...prefs.json("lock-digest", []).map((r) => `${r.t}, ${new Date(r.d).toLocaleString([], when)}`)];
+      return [...timers, ...prefs.json("lock-digest", []).map((r) => `${r.t}, ${dateWords(r.d, when)}`)];
     }
 
     //: Called with every list of open reminders the app reads. A reminder about a private note, a
@@ -472,7 +472,7 @@
       const midnight = (ms) => new Date(ms).setHours(0, 0, 0, 0);
       const gap = Math.round((midnight(at) - midnight(now)) / 86400000);
       const far = gap > 6 ? { day: "numeric", month: "short" } : {};
-      const day = gap === 0 ? "today" : gap === 1 ? "tomorrow" : new Date(at).toLocaleDateString([], { weekday: "long", ...far });
+      const day = gap === 0 ? "today" : gap === 1 ? "tomorrow" : dateWords(at, { weekday: "long", ...far });
       const mins = Math.max(1, Math.ceil((new Date(at).getTime() - now) / 60000));
       const [d, h, m] = [Math.floor(mins / 1440), Math.floor((mins % 1440) / 60), mins % 60];
       const left = d ? `${d} d ${h} h` : h ? `${h} h ${m} min` : `${m} min`;

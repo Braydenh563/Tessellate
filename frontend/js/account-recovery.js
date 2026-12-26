@@ -490,7 +490,7 @@
     const button = $("account-recovery-make");
     button.textContent = made ? "Replace it" : "Make a recovery key";
     button.dataset.replacing = made ? "yes" : "no";
-    return ["Recovery key", made ? `Made ${new Date(made).toLocaleDateString()}` : "None yet"];
+    return ["Recovery key", made ? `Made ${dateWords(made)}` : "None yet"];
   }
 
   //: INBOX 1573: the notebook has no account and a backup holds notes (the

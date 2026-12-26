@@ -10,6 +10,8 @@ import shutil
 import subprocess
 from pathlib import Path
 
+from tests._app_js import date_words_js
+
 from tests._js_scope import unwrapped
 from tests._things import THINGS_JS
 
@@ -57,6 +59,7 @@ def _glance(content: str, types=("Meeting",), **props):
         THINGS_JS
         + "thingKind.link = (kind, id, words) => words;\n"
         + "const clockOptions = () => ({ hour12: false });\n"
+        + date_words_js()
         + _block(REMINDERS, "function stripFrontmatter(text) {", "\n}\n")
         + _block(CARDS, "const MEETING_GLANCE_SECTIONS = {", "};\n")
         + _block(CARDS, "const MEETING_EMPTY_ITEM =", ";\n")

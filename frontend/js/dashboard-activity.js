@@ -499,7 +499,7 @@ async function renderPaceWidget(body) {
   headline.append(strong, ` ${words.value === 1 ? "word" : "words"} in ${nounCount(days.rows.length, "day")} · ${daily.value.toLocaleString()} a day`);
   const caption = document.createElement("p");
   caption.className = "muted dash-pace-caption";
-  caption.textContent = `Best day: ${new Date(`${best.day}T12:00:00`).toLocaleDateString(undefined, { weekday: "long" })}, ${nounCount(best.value, "word")}`;
+  caption.textContent = `Best day: ${dateWords(`${best.day}T12:00:00`, { weekday: "long" })}, ${nounCount(best.value, "word")}`;
   body.append(headline, dashDayBars(days.rows, "word", "Words written each day"), caption, dashStatsButton("pace-statistics"));
 }
 

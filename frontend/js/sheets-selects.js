@@ -414,8 +414,7 @@ function dateFieldFace(value, isTime) {
     return new Date(2000, 0, 1, h, m).toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit", ...clockOptions() });
   }
   const day = new Date(`${value}T00:00:00`);
-  const year = day.getFullYear() === new Date().getFullYear() ? undefined : "numeric";
-  return day.toLocaleDateString(undefined, { weekday: "short", day: "numeric", month: "short", year });
+  return dateWords(day, { weekday: "short", day: "numeric", month: "short" });
 }
 
 function enhanceDateField(input) {
@@ -1154,9 +1153,7 @@ function relativeTime(iso) {
   // number.
   const weeks = Math.round(days / 7);
   if (days < 30) return `${nounCount(weeks, "week")} ago`;
-  //: A date from another year says which (L-general-4634).
-  const year = then.getFullYear() === new Date().getFullYear() ? undefined : "numeric";
-  return then.toLocaleDateString(undefined, { day: "numeric", month: "short", year });
+  return dateWords(then, { day: "numeric", month: "short" });
 }
 
 //: How many chats the switcher shows. Searching and sorting all of them is

@@ -24,6 +24,8 @@ import shutil
 import subprocess
 from pathlib import Path
 
+from tests._app_js import date_words_js
+
 import pytest
 
 from tessellate.ai import help_chat
@@ -141,6 +143,7 @@ def glance(tmp_path_factory) -> dict:
             _function((JS / "prefs.js").read_text(encoding="utf-8"), "nounCount"),
             # The 12 or 24 hour setting at "auto" (prefs.js clockOptions): the locale decides.
             "function clockOptions() { return {}; }",
+            date_words_js(),
             _function(DASH, "dashContinueNote"),
             _function(DASH, "dashMeetingWhen"),
             _function(DASH, "dashGlanceFacts"),

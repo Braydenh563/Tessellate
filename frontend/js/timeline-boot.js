@@ -41,5 +41,5 @@ function shortDate(iso) {
   const date = parseServerTime(iso) || new Date(iso);
   return Number.isNaN(date.getTime())
     ? ""
-    : date.toLocaleDateString(undefined, { day: "numeric", month: "short", year: "numeric" });
+    : dateWords(date, { day: "numeric", month: "short", year: "numeric" });
 }

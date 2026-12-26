@@ -71,7 +71,7 @@ function paintStatusClockDetail() {
   const timeEl = $("status-clock-detail-time");
   const zoneEl = $("status-clock-detail-zone");
   if (!dateEl || !timeEl || !zoneEl) return;
-  dateEl.textContent = now.toLocaleDateString([], {
+  dateEl.textContent = dateWords(now, {
     weekday: "long",
     year: "numeric",
     month: "long",

@@ -12,7 +12,7 @@
   let editing = null;
   let sheet = null;
 
-  const day = (iso) => new Date(iso).toLocaleDateString(undefined, { day: "numeric", month: "short", year: "numeric" });
+  const day = (iso) => dateWords(iso, { day: "numeric", month: "short", year: "numeric" });
   const openedWords = (bookmark) => (bookmark.opened_at ? `${relativeTime(bookmark.opened_at)}, ${day(bookmark.opened_at)}` : "Not from here yet");
   const nameOf = (bookmark) => bookmark.title || LinkShelf.siteOf(bookmark.url);
 

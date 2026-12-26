@@ -85,7 +85,7 @@ function dayWords(seconds, now = new Date()) {
   const days = Math.round((midnight(now) - midnight(at)) / 86400000);
   if (days <= 0) return "Today";
   if (days === 1) return "Yesterday";
-  if (days < 7) return at.toLocaleDateString(undefined, { weekday: "long" });
-  return at.toLocaleDateString(undefined, { day: "numeric", month: "long", ...(at.getFullYear() === now.getFullYear() ? {} : { year: "numeric" }) });
+  if (days < 7) return dateWords(at, { weekday: "long" });
+  return dateWords(at, { day: "numeric", month: "long" });
 }
 window.dayWords = dayWords;

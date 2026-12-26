@@ -300,7 +300,7 @@
     const failed = run?.ran && run.status === "failed";
     if (failed) sub.push(`The last try failed${run.error ? `: ${run.error}` : ""}.`);
     const due = new Date(at.getTime() + 24 * 3600 * 1000);
-    sub.push(due.getTime() <= now.getTime() ? "Due now." : `Next due ${due.toLocaleString(undefined, { weekday: "long", hour: "numeric", minute: "2-digit", ...clockOptions() })}.`);
+    sub.push(due.getTime() <= now.getTime() ? "Due now." : `Next due ${dateWords(due, { weekday: "long", hour: "numeric", minute: "2-digit" })}.`);
     return { state: failed ? "failed" : "ok", big: `Last backup ${relativeTime(newest.created_at)}`, sub: sub.join(" ") };
   }
   //: end dashBackupWords
@@ -430,7 +430,7 @@
       foot.className = "digest-foot";
       const note = document.createElement("small");
       note.className = "muted";
-      const until = new Date(at + DIGEST_KEPT_DAYS * 86400000).toLocaleDateString(undefined, { weekday: "long", day: "numeric", month: "long" });
+      const until = dateWords(at + DIGEST_KEPT_DAYS * 86400000, { weekday: "long", day: "numeric", month: "long" });
       note.textContent = `Written ${relativeTime(new Date(at).toISOString())}`;
       note.title = [source, `Kept until ${until}`].filter(Boolean).join(". ");
       foot.append(note, smallButton("ph:arrows-clockwise Regenerate", "Rebuild this week's digest now", runGeneration));

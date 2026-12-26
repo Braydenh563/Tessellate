@@ -256,7 +256,7 @@
       entry,
       (iso) => {
         const at = parseServerTime(iso);
-        return at ? at.toLocaleDateString(undefined, { day: "numeric", month: "short", year: "numeric" }) : "";
+        return at ? dateWords(at, { day: "numeric", month: "short", year: "numeric" }) : "";
       },
       relativeTime
     );

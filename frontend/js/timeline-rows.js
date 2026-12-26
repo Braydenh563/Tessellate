@@ -73,11 +73,11 @@
     when.dateTime = row.whenIso;
     const today = timelineBucketKey(row.when, "day") === timelineBucketKey(new Date(), "day");
     if (density === "full") {
-      when.textContent = row.until ? `To ${TIMELINE_ROW_DAY.format(new Date(`${row.until}T00:00:00`))}` : row.allDay ? "All day" : timelineEvent.clock(row);
+      when.textContent = row.until ? `To ${TIMELINE_ROW_FULL_DATE.thisYear.format(new Date(`${row.until}T00:00:00`))}` : row.allDay ? "All day" : timelineEvent.clock(row);
     } else {
       when.classList.toggle("is-today", today && !row.until);
       when.classList.toggle("is-repeat", density === "compact" && !!row.sameDay);
-      when.textContent = row.until ? TIMELINE_ROW_FULL_DATE.span(row.when, row.until) : today ? "Today" : (density === "compact" ? TIMELINE_ROW_DAY.named : TIMELINE_ROW_DAY).format(row.when);
+      when.textContent = row.until ? TIMELINE_ROW_FULL_DATE.span(row.when, row.until) : today ? "Today" : (density === "compact" ? TIMELINE_ROW_DAY : TIMELINE_ROW_FULL_DATE.thisYear).format(row.when);
     }
     TIMELINE_ROW_FULL_DATE.name(when, row);
     return when;

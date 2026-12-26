@@ -1588,7 +1588,7 @@
       say("Draw something first.");
       return;
     }
-    const caption = (S.el.caption?.value || "").trim() || `Sketch: ${new Date().toLocaleDateString()}`;
+    const caption = (S.el.caption?.value || "").trim() || `Sketch: ${dateWords(new Date())}`;
     say("Saving…");
     S.el.save.disabled = true;
     try {

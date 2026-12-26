@@ -39,7 +39,7 @@ def _body(text: str, start: str, end: str = "\n}\n") -> str:
 
 def test_a_timeline_day_name_ends_in_a_space_so_it_reads_apart_from_the_number() -> None:
     text = frontend_text("timeline.js")
-    assert re.search(r'name\.textContent = `\$\{day\.toLocaleDateString\(undefined, \{ weekday: "short" \}\)\} `;', text)
+    assert re.search(r'name\.textContent = `\$\{dateWords\(day, \{ weekday: "short" \}\)\} `;', text)
 
 
 def test_a_category_or_tag_row_name_is_read_apart_from_its_count() -> None:

@@ -130,8 +130,7 @@
 
   function statsDate(iso) {
     const day = new Date(iso.length > 10 ? iso : `${iso}T00:00:00`);
-    const year = day.getFullYear() === new Date().getFullYear() ? undefined : "numeric";
-    return day.toLocaleDateString(undefined, { day: "numeric", month: "short", year });
+    return dateWords(day, { day: "numeric", month: "short" });
   }
 
   // --- figures, bars, charts -------------------------------------------------
@@ -270,7 +269,7 @@
       const week = [saturday];
       while (week.length < 7) week.unshift(week[0].previousElementSibling);
       const begins = week.map((cell) => cell.dataset.i).filter(Boolean).map((i) => new Date(first.getFullYear(), first.getMonth(), first.getDate() + Number(i))).find((day) => day.getDate() === 1);
-      const name = el("span", "stats-heat-month muted", begins ? begins.toLocaleDateString(undefined, { month: "short" }) : "");
+      const name = el("span", "stats-heat-month muted", begins ? dateWords(begins, { month: "short", year: undefined }) : "");
       name.setAttribute("aria-hidden", "true");
       saturday.after(name);
     });

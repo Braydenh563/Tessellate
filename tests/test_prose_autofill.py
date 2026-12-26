@@ -11,7 +11,7 @@ run here in node so every expansion is held to the exact text it must produce.
 """
 
 from __future__ import annotations
-from tests._app_js import frontend_text, with_pieces
+from tests._app_js import frontend_text, with_pieces, date_words_js
 
 import json
 import re
@@ -71,6 +71,7 @@ def run(calls: list) -> list:
         + "\n"
         + _function(APP_JS, "mdHeadingId")
         + "\nconst clockOptions = () => ({});\nconst NOW = new Date(2026, 8, 24, 14, 5);\n"
+        + date_words_js() +
         "const ctx = (extra) => ({ now: NOW, locale: 'en-GB', slug: mdHeadingId, ...extra });\n"
         "const fns = {docLorem, docFillTable, docFillSig, docSmartPunct, docPairInput, docPairBackspace,"
         " docFillToken, docFillGhost, docListEnter, docListExitText, docBulletRetype, docFenceCloseIndent};\n"

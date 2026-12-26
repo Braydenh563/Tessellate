@@ -15,7 +15,7 @@
 
   function questionWhen(iso) {
     const when = iso ? new Date(iso) : null;
-    return when && !Number.isNaN(when.getTime()) ? when.toLocaleDateString(undefined, { day: "numeric", month: "short", year: "numeric" }) : "";
+    return when && !Number.isNaN(when.getTime()) ? dateWords(when, { day: "numeric", month: "short", year: "numeric" }) : "";
   }
 
   function questionButton(icon, label, onClick) {

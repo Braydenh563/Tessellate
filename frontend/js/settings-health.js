@@ -100,7 +100,7 @@
         const detail = document.createElement("small");
         detail.className = "muted";
         const started = new Date(copy.started * 1000);
-        detail.textContent = `Started ${started.toLocaleString()}${copy.data_dir ? ` · ${copy.data_dir}` : ""}`;
+        detail.textContent = `Started ${dateWords(started, { dateStyle: "medium", timeStyle: "short" })}${copy.data_dir ? ` · ${copy.data_dir}` : ""}`;
         label.append(title, detail);
         item.append(label);
         if (!copy.this_copy) {

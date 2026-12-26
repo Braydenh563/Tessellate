@@ -513,13 +513,13 @@ function finderRender() {
       //: ISO date the API sends; the year only when it is not this one.
       const day = /^\d{4}-\d\d-\d\d$/.test(hit.written) ? new Date(`${hit.written}T00:00:00`) : null;
       when.textContent = day && !Number.isNaN(day.getTime())
-        ? day.toLocaleDateString(undefined, {
+        ? dateWords(day, {
           day: "numeric",
           month: "short",
           year: day.getFullYear() === new Date().getFullYear() ? undefined : "numeric",
         })
         : hit.written;
-      if (day) when.title = day.toLocaleDateString(undefined, { dateStyle: "full" });
+      if (day) when.title = dateWords(day, { dateStyle: "full" });
       head.appendChild(when);
     }
     row.appendChild(head);

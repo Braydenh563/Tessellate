@@ -12,7 +12,7 @@
 function tickClocks() {
   const now = new Date();
   const time = now.toLocaleTimeString([], { hour: "numeric", minute: "2-digit", ...clockOptions() });
-  const date = now.toLocaleDateString([], {
+  const date = dateWords(now, {
     weekday: "long",
     month: "long",
     day: "numeric",
@@ -1354,7 +1354,7 @@ function reminderTarget(reminder) {
 //: The one way a reminder's time is written, in its row and in every toast about it ("Tue, Dec 8, 8:43 AM"; L-ui-modernisation-361).
 function reminderDueText(value) {
   const when = value instanceof Date ? value : parseServerTime(value);
-  return when?.toLocaleString(undefined, { weekday: "short", day: "numeric", month: "short", hour: "numeric", minute: "2-digit", ...clockOptions() }) || "";
+  return dateWords(when, { weekday: "short", day: "numeric", month: "short", hour: "numeric", minute: "2-digit" }) || "";
 }
 
 function relativeWhen(iso) {
@@ -1363,7 +1363,7 @@ function relativeWhen(iso) {
   const diff = when.getTime() - Date.now();
   const mins = Math.abs(diff) / 60000;
   if (mins < 0.75) return diff >= 0 ? "now" : "just now";
-  const [amount, unit] = mins < 60 ? [mins, "minute"] : mins < 1440 ? [mins / 60, "hour"] : mins < 10080 ? [mins / 1440, "day"] : mins < 86400 ? [mins / 10080, "week"] : [mins / 43200, "month"];
+  const [amount, unit] = mins < 60 ? [mins, "minute"] : mins < 1440 ? [mins / 60, "hour"] : mins < 10080 ? [mins / 1440, "day"] : mins < 86400 ? [mins / 10080, "week"] : mins < 496800 ? [mins / 43200, "month"] : [mins / 525960, "year"];
   const value = Math.round(amount);
   const label = `${value} ${unit}${value === 1 ? "" : "s"}`;
   return diff >= 0 ? `in ${label}` : `${label} ago`;
@@ -1491,13 +1491,12 @@ function updateDueReadout() {
     return;
   }
   const minutes = Math.round((when.getTime() - Date.now()) / 60000);
-  const pretty = when.toLocaleString([], {
+  const pretty = dateWords(when, {
     weekday: "short",
     day: "numeric",
     month: "short",
     hour: "numeric",
     minute: "2-digit",
-    ...clockOptions(),
   });
   let relative;
   if (minutes < 0) relative = "in the past";

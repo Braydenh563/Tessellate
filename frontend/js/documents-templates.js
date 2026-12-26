@@ -310,7 +310,7 @@ print(f"mean {mean:.2f}, largest {max(numbers)}")
   ];
   function docTemplateFill(template, typedTitle = "") {
     const now = new Date();
-    const date = now.toLocaleDateString(undefined, { year: "numeric", month: "long", day: "numeric" });
+    const date = dateWords(now, { year: "numeric", month: "long", day: "numeric" });
     //: **`{{isodate}}` is the local day, built by hand rather than from
     //: `toISOString()`**, which converts to UTC first and so names yesterday for
     //: anyone east of it after their evening. "Today" is a fact about where the

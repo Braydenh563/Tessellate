@@ -516,7 +516,7 @@
   function docDateText(kind, now = new Date()) {
     const pad = (n) => String(n).padStart(2, "0");
     if (kind === "time") return `${pad(now.getHours())}:${pad(now.getMinutes())}`;
-    if (kind === "long") return now.toLocaleDateString(undefined, { weekday: "long", day: "numeric", month: "long", year: "numeric" });
+    if (kind === "long") return dateWords(now, { weekday: "long", day: "numeric", month: "long", year: "numeric" });
     return `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;
   }
 

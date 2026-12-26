@@ -18,7 +18,7 @@ import re
 import subprocess
 from pathlib import Path
 
-from tests._app_js import frontend_text
+from tests._app_js import frontend_text, date_words_js
 
 ROOT = Path(__file__).resolve().parent.parent
 LIBRARY = frontend_text("library.js")
@@ -62,7 +62,7 @@ def _log(items: list[dict], sort: str = "recent") -> list[dict]:
         f"const $ = () => ({{ value: {json.dumps(sort)} }});"
         "const parseServerTime = (t) => new Date(t); const clockOptions = () => ({ hour12: false });"
     )
-    script = stage + (JS / "things.js").read_text(encoding="utf-8") + LOG.read_text(encoding="utf-8")
+    script = stage + date_words_js() + (JS / "things.js").read_text(encoding="utf-8") + LOG.read_text(encoding="utf-8")
     script += f"\nconsole.log(JSON.stringify(libraryLog({json.dumps(items)})));"
     done = subprocess.run(["node", "-e", script], capture_output=True, text=True, check=True, timeout=30)
     return json.loads(done.stdout)

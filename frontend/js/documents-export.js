@@ -397,7 +397,7 @@ main { max-width: none; margin: 0; }
     //: title line alone. The source goes in as preformatted text instead.
     if (!docFileType().previewable) {
       const source = docSurface()?.value ?? currentDoc.content ?? "";
-      const savedOn = `${currentDoc.title || "Untitled"} · exported ${new Date().toLocaleDateString()}`;
+      const savedOn = `${currentDoc.title || "Untitled"} · exported ${dateWords(new Date())}`;
       const html = docExportHtmlDocument(currentDoc.title, `<pre><code>${docExportEscape(source)}</code></pre>`, savedOn);
       await saveFile(docExportName(currentDoc.title, "html"), new Blob([html], { type: "text/html" }));
       return;
@@ -426,7 +426,7 @@ main { max-width: none; margin: 0; }
         //: The page's title line goes when the body opens on a heading of its own, the deck's rule: two h1 (L-documents-194).
         const titleLine = clone.querySelector(":scope > .doc-preview-title");
         if (!slides && titleLine?.nextElementSibling?.tagName === "H1") titleLine.remove();
-        const savedOn = `${currentDoc.title || "Untitled"} · exported ${new Date().toLocaleDateString()}`;
+        const savedOn = `${currentDoc.title || "Untitled"} · exported ${dateWords(new Date())}`;
         const html = slides
           ? docExportHtmlDocument.deck(currentDoc.title, clone, iconCss)
           : docExportHtmlDocument(currentDoc.title, clone.innerHTML, savedOn, iconCss + printPages.styleCss(setup?.style, "main") + docExportColumnsCss(docText()) + docColumnsField.headings.css(docText()));

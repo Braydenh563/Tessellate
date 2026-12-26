@@ -265,12 +265,13 @@ def test_20_an_empty_notebooks_dashboard_keeps_the_one_widget_that_needs_no_note
 def test_23_the_timeline_date_drops_this_years_year_and_the_column_follows():
     """390: 11 of 94 titles ended in an ellipsis, with 128px of Date column spent on "Dec 14, 2026"."""
     js = frontend_text("timeline.js")
-    assert "TIMELINE_ROW_FULL_DATE.thisYear = new Intl.DateTimeFormat(undefined, { day: \"numeric\", month: \"short\" })" in js
+    #: The year itself is `dateWords`' rule, run in tests/test_date_words.py.
+    assert "TIMELINE_ROW_FULL_DATE.thisYear = dateWords.kept({ day: \"numeric\", month: \"short\" })" in js
     #: The row moved to timeline-scrubber.js and its hover text to `TIMELINE_ROW_FULL_DATE.hover` (same behaviour, a size cap).
     scrub = frontend_text("timeline-scrubber.js")
     start = scrub.index("function timelineTableRow(")
     body = scrub[start : scrub.index("\n}\n", start)]
-    assert "TIMELINE_ROW_FULL_DATE.thisYear : TIMELINE_ROW_FULL_DATE).format(row.when)" in body
+    assert "TIMELINE_ROW_FULL_DATE.thisYear.format(row.when)" in body
     assert "TIMELINE_ROW_FULL_DATE.name(time, row)" in body  # the title names it, the sentence is the description (620)
     hover = js[js.index("TIMELINE_ROW_FULL_DATE.hover = ") :]
     assert "TIMELINE_ROW_FULL_DATE.format(row.when)}. Written" in hover, "the hover keeps the whole date"

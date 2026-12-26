@@ -17,7 +17,7 @@ import subprocess
 from pathlib import Path
 
 import pytest
-from tests._app_js import frontend_text
+from tests._app_js import frontend_text, date_words_js
 
 JS = Path(__file__).resolve().parent.parent / "frontend" / "js"
 TIMELINE = frontend_text("timeline.js")
@@ -36,9 +36,9 @@ def _node(body: str) -> object:
     script = (
         "const RealDate = Date;\n"
         "globalThis.Date = class extends RealDate { constructor(...a) { super(...(a.length ? a : [2026, 10, 12, 9])); } };\n"
-        'const TIMELINE_ROW_FULL_DATE = new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short", year: "numeric" });\n'
-        'TIMELINE_ROW_FULL_DATE.thisYear = new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short" });\n'
-        + _function(TIMELINE, "timelineSpanLabel")
+        "const clockOptions = () => ({});\n"
+        + date_words_js("en-GB")
+        + TIMELINE[TIMELINE.index("const TIMELINE_ROW_FULL_DATE") : TIMELINE.index("\n", TIMELINE.index("TIMELINE_ROW_FULL_DATE.span ="))]
         + "\n"
         + _function(CALENDAR, "timelineCalSpanKeys")
         + "\n"

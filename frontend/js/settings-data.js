@@ -283,7 +283,7 @@
   function backupScheduleWords(run, newest) {
     const parts = [];
     const day = (iso) =>
-      parseServerTime(iso)?.toLocaleString(undefined, { weekday: "long", day: "numeric", month: "long", hour: "numeric", minute: "2-digit", ...clockOptions() }) || "";
+      dateWords(parseServerTime(iso), { weekday: "long", day: "numeric", month: "long", hour: "numeric", minute: "2-digit" }) || "";
     if (run?.ran && run.status === "failed") {
       parts.push(`The last try failed${run.error ? `: ${run.error}` : ""}.`);
     } else if (run?.ran && run.finished_at) {
@@ -362,7 +362,7 @@
       const name = document.createElement("strong");
       const at = parseServerTime(item.created_at);
       name.textContent = at
-        ? at.toLocaleString(undefined, { weekday: "long", day: "numeric", month: "long", year: "numeric", hour: "numeric", minute: "2-digit", ...clockOptions() })
+        ? dateWords(at, { weekday: "long", day: "numeric", month: "long", year: "numeric", hour: "numeric", minute: "2-digit" })
         : item.name;
       name.title = item.name;
       const size = document.createElement("span");

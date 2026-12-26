@@ -110,19 +110,13 @@ function timelineRowMoment(entry) {
   return parseServerTime(entry.at) || new Date(entry.at);
 }
 
-const TIMELINE_ROW_FULL_DATE = new Intl.DateTimeFormat(undefined, { day: "numeric", month: "short", year: "numeric" });
-//: The same without the year, for a date in the current one (unslop 1103, 23): the table's Date column took the width the titles needed. A property, not a global of its own.
-TIMELINE_ROW_FULL_DATE.thisYear = new Intl.DateTimeFormat(undefined, { day: "numeric", month: "short" });
+//: A date with its year, for a hover. A column says `.thisYear`: the year only when it is not this one.
+const TIMELINE_ROW_FULL_DATE = dateWords.kept({ day: "numeric", month: "short", year: "numeric" });
+TIMELINE_ROW_FULL_DATE.thisYear = dateWords.kept({ day: "numeric", month: "short" });
 
-//: A written range as "3 Mar to 7 Mar" (decision 13): the year only when the
-//: last day is not in this one. `until` is the server's "YYYY-MM-DD". A
-//: property like `thisYear`, not a global of its own (the scope ratchet).
-TIMELINE_ROW_FULL_DATE.span = function timelineSpanLabel(from, until) {
-  const [y, m, d] = until.split("-").map(Number);
-  const last = new Date(y, m - 1, d);
-  const format = last.getFullYear() === new Date().getFullYear() && from.getFullYear() === last.getFullYear() ? TIMELINE_ROW_FULL_DATE.thisYear : TIMELINE_ROW_FULL_DATE;
-  return `${format.format(from)} to ${format.format(last)}`;
-};
+//: A written range as "3 Mar to 7 Mar" (decision 13). `until` is the server's
+//: "YYYY-MM-DD". A property, not a global of its own (the scope ratchet).
+TIMELINE_ROW_FULL_DATE.span = (from, until) => `${TIMELINE_ROW_FULL_DATE.thisYear.format(from)} to ${TIMELINE_ROW_FULL_DATE.thisYear.format(new Date(`${until}T00:00:00`))}`;
 
 function timelineRow(entry) {
   // A board *is* an `Entry` (MINDMAP_PLAN.md §2) and `/timeline` has always
@@ -226,10 +220,10 @@ function timelineBucketLabel(key, scale) {
   const thisYear = day.getFullYear() === new Date().getFullYear();
   if (scale === "year") return String(day.getFullYear());
   if (scale === "month") {
-    return day.toLocaleDateString(undefined, { month: "long", year: "numeric" });
+    return dateWords(day, { month: "long", year: "numeric" });
   }
   if (scale === "week") {
-    return `Week of ${day.toLocaleDateString(undefined, {
+    return `Week of ${dateWords(day, {
       day: "numeric",
       month: "short",
       ...(thisYear ? {} : { year: "numeric" }),
@@ -240,7 +234,7 @@ function timelineBucketLabel(key, scale) {
   yesterday.setDate(yesterday.getDate() - 1);
   if (key === today) return "Today";
   if (key === timelineBucketKey(yesterday, "day")) return "Yesterday";
-  return day.toLocaleDateString(undefined, {
+  return dateWords(day, {
     weekday: "short",
     day: "numeric",
     month: "short",
@@ -1288,7 +1282,7 @@ async function timelineDayPages(first, end) {
 
 //: A day's name for a screen reader and a tooltip, with whether it has a page (`null`: not known, so not said).
 function timelineDayLabel(key, has) {
-  const long = new Date(`${key}T00:00:00`).toLocaleDateString(undefined, { weekday: "long", day: "numeric", month: "long" });
+  const long = dateWords(`${key}T00:00:00`, { weekday: "long", day: "numeric", month: "long" });
   return { long, label: has === null ? long : `${long}, ${has ? "has a page" : "no page yet"}` };
 }
 
@@ -1354,8 +1348,8 @@ async function renderTimelineDayStrip({ fresh = false } = {}) {
   const monthFormat = { month: "long", year: "numeric" };
   $("timeline-month-text").textContent =
     firstDay.getMonth() === lastDay.getMonth()
-      ? lastDay.toLocaleDateString(undefined, monthFormat)
-      : `${firstDay.toLocaleDateString(undefined, { month: "short" })} to ${lastDay.toLocaleDateString(undefined, { month: "short", year: "numeric" })}`;
+      ? dateWords(lastDay, monthFormat)
+      : `${dateWords(firstDay, { month: "short" })} to ${dateWords(lastDay, { month: "short", year: "numeric" })}`;
   $("timeline-days-later").disabled = end >= last;
 
   //: One Tab stop for the seven (INBOX 543): the day the focus is on, else
@@ -1379,14 +1373,14 @@ async function renderTimelineDayStrip({ fresh = false } = {}) {
     const { long, label } = timelineDayLabel(key, has);
     //: The visible words ("Tue 13") open the name (WCAG 2.5.3, OPEN 1400);
     //: the long date follows for a screen reader.
-    const face = `${day.toLocaleDateString(undefined, { weekday: "short" })} ${day.getDate()}`;
+    const face = `${dateWords(day, { weekday: "short" })} ${day.getDate()}`;
     button.setAttribute("aria-label", `${face}, ${label}`);
     button.title = has === false ? `Start the page for ${long}` : `Open the page for ${long}`;
     if (key > today && !has) timelineDayAhead(button, face, long);
     const name = document.createElement("span");
     name.className = "timeline-day-name";
     //: A trailing space: the weekday and the number are read apart ("Fri 23").
-    name.textContent = `${day.toLocaleDateString(undefined, { weekday: "short" })} `;
+    name.textContent = `${dateWords(day, { weekday: "short" })} `;
     const num = document.createElement("span");
     num.className = "timeline-day-num";
     num.textContent = String(day.getDate());
@@ -1472,7 +1466,7 @@ function renderTimelineMonthPop(month, focusKey) {
   timelineMonth.shown = month;
   const first = new Date(`${month}T00:00:00`);
   const dayCount = new Date(first.getFullYear(), first.getMonth() + 1, 0).getDate();
-  const title = first.toLocaleDateString(undefined, { month: "long", year: "numeric" });
+  const title = dateWords(first, { month: "long", year: "numeric" });
   $("timeline-month-title").textContent = title;
   $("timeline-month-next").disabled = timelineMonthShift(month, 1) > timelineMonth.last();
   const grid = $("timeline-month-grid");
@@ -1484,7 +1478,7 @@ function renderTimelineMonthPop(month, focusKey) {
     const name = document.createElement("span");
     name.className = "timeline-monthpop-dow";
     name.setAttribute("aria-hidden", "true");
-    name.textContent = new Date(2024, 0, 1 + i).toLocaleDateString(undefined, { weekday: "narrow" });
+    name.textContent = dateWords(new Date(2024, 0, 1 + i), { weekday: "narrow" });
     grid.appendChild(name);
   }
   for (let i = (first.getDay() + 6) % 7; i > 0; i -= 1) grid.appendChild(document.createElement("span"));
@@ -1594,10 +1588,9 @@ function timelineSetRowOpen(row, on) {
 //: the 62ms the feed took to build was this function's own time, nearly all
 //: of it in those calls. A formatter made with the same locale and options
 //: formats identically, so the text is unchanged.
-const TIMELINE_ROW_TIME = clockOptions.formatter({ hour: "numeric", minute: "2-digit" });
-const TIMELINE_ROW_DAY = new Intl.DateTimeFormat(undefined, { day: "numeric", month: "short" });
-TIMELINE_ROW_DAY.named = new Intl.DateTimeFormat(undefined, { weekday: "short", day: "numeric", month: "short" });
-const TIMELINE_ROW_WRITTEN = clockOptions.formatter({
+const TIMELINE_ROW_TIME = dateWords.kept({ hour: "numeric", minute: "2-digit" });
+const TIMELINE_ROW_DAY = dateWords.kept({ weekday: "short", day: "numeric", month: "short" });
+const TIMELINE_ROW_WRITTEN = dateWords.kept({
   year: "numeric", month: "numeric", day: "numeric",
   hour: "numeric", minute: "numeric", second: "numeric",
 });
@@ -1917,7 +1910,7 @@ const timelineSpans = {
     const line = document.createElement("span");
     line.className = "muted";
     line.textContent = gap.days < 14 ? `Nothing written for ${nounCount(gap.days, "day")}` : `Nothing written for ${nounCount(Math.floor(gap.days / 7), "week")}`;
-    const long = new Date(`${gap.first}T00:00:00`).toLocaleDateString(undefined, { day: "numeric", month: "long", year: "numeric" });
+    const long = dateWords(`${gap.first}T00:00:00`, { day: "numeric", month: "long", year: "numeric" });
     marker.append(line, smallButton("ph:question What happened here?", `Start a page for ${long}`, () => openDayPage(gap.first)));
     return marker;
   },
@@ -1990,7 +1983,7 @@ const timelineSpans = {
       ensureModule("connections"),
     ]);
     if (!body) return;
-    const day = (key) => new Date(`${key}T00:00:00`).toLocaleDateString(undefined, { day: "numeric", month: "long", year: "numeric" });
+    const day = (key) => dateWords(`${key}T00:00:00`, { day: "numeric", month: "long", year: "numeric" });
     openSheet({
       label: start === end ? day(start) : `${day(start)} to ${day(end)}`,
       sub: body.notes.length + (body.more || 0) === 1 ? "One note in these days." : `${nounCount(body.notes.length + (body.more || 0), "note")} in these days.`,

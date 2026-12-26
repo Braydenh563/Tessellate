@@ -483,7 +483,7 @@
       this.ringTold ||= this.rings.map((ring, k) => {
         const [first, last] = [ring.first, ring.last];
         const range = first.links === last.links ? nounCount(first.links, "link") : `${last.links} to ${nounCount(first.links, "link")}`;
-        const day = new Date(last.at).toLocaleDateString(undefined, { day: "numeric", month: "short", year: "numeric" });
+        const day = dateWords(last.at, { day: "numeric", month: "short", year: "numeric" });
         const text = this.by === "age" ? `Back to ${day}` : range;
         const before = this.rings[k - 1];
         const same = before && (this.by === "age" ? new Date(before.last.at).toDateString() === new Date(last.at).toDateString() : before.last.links === last.links && before.first.links === first.links);

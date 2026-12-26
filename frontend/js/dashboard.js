@@ -409,7 +409,7 @@ function paintDashClock() {
   if (paintDashClock.look) paintDashClock.look.paint(timeEl, dateEl, now);
   else {
     timeEl.textContent = now.toLocaleTimeString([], { hour: "numeric", minute: "2-digit", ...clockOptions() });
-    dateEl.textContent = now.toLocaleDateString([], { weekday: "long", day: "numeric", month: "long" });
+    dateEl.textContent = dateWords(now, { weekday: "long", day: "numeric", month: "long" });
   }
   refreshAiGreeting.paintNext?.();
   //: The sub line rotates (INBOX 1300) once its bucket has passed, not within a minute of a draw (L-general-516: six reads 6 s after boot's).
@@ -660,7 +660,7 @@ function dashGlanceFacts({ reminders = [], goals = [], stats = null, entries = [
     const when = new Date(first.due_at);
     dueHint = when < startOfDay ? `${first.text}, overdue` : `${first.text} at ${time(when)}`;
   } else if (next) {
-    dueHint = `Next: ${next.text}, ${new Date(next.due_at).toLocaleDateString([], { weekday: "long" })}`;
+    dueHint = `Next: ${next.text}, ${dateWords(next.due_at, { weekday: "long" })}`;
   }
   const due = {
     id: "due",

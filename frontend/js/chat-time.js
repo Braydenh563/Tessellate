@@ -21,12 +21,11 @@
     else if (days === 1) {
       const word = new Intl.RelativeTimeFormat(undefined, { numeric: "auto" }).format(-1, "day");
       text = `${word.charAt(0).toLocaleUpperCase()}${word.slice(1)} ${clock}`;
-    } else if (days < 7) text = `${then.toLocaleDateString(undefined, { weekday: "short" })} ${clock}`;
+    } else if (days < 7) text = `${dateWords(then, { weekday: "short" })} ${clock}`;
     else {
-      const sameYear = then.getFullYear() === now.getFullYear();
-      text = then.toLocaleDateString(undefined, { day: "numeric", month: "short", ...(sameYear ? {} : { year: "numeric" }) });
+      text = dateWords(then, { day: "numeric", month: "short" });
     }
-    return { text, title: then.toLocaleString(undefined, { dateStyle: "full", timeStyle: "medium", ...clockOptions() }), iso: then.toISOString() };
+    return { text, title: dateWords(then, { dateStyle: "full", timeStyle: "medium" }), iso: then.toISOString() };
   }
 
   //: Put (or take away) one bubble's time. It lives in the bubble's meta row

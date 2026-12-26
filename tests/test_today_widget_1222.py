@@ -6,7 +6,7 @@ import subprocess
 
 import pytest
 
-from tests._app_js import frontend_text
+from tests._app_js import frontend_text, date_words_js
 
 
 def test_the_widget_is_offered_and_starts_off():
@@ -68,7 +68,7 @@ def test_overdue_first_then_the_day_in_order_and_a_task_with_a_time_once():
     from pathlib import Path
 
     source = (Path(__file__).resolve().parents[1] / "frontend/js/dash-today.js").read_text(encoding="utf-8")
-    script = STUBS + source + "\nrenderRemindersWidget.today({ append() {} }).then(() => console.log(drawn.join('\\n')));"
+    script = STUBS + date_words_js() + source + "\nrenderRemindersWidget.today({ append() {} }).then(() => console.log(drawn.join('\\n')));"
     out = subprocess.run(["node", "-e", script], capture_output=True, text=True, timeout=30, check=True).stdout.strip().splitlines()
     assert [line for line in out if line != "  late"] == [
         out[0], "late one | Yesterday, 09:00", "pack | Trip", "book taxi | 15:00", "tonight | 20:00"]

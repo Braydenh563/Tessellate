@@ -245,7 +245,7 @@ loadConversationList.row = function (conversation) {
   //: Its own span: the narrow sidebar of a half-size window drops the count whole ("8 exchang…" at 1024).
   if (bits[1]) meta.append(Object.assign(document.createElement("span"), { className: "conv-count", textContent: ` · ${bits[1]}` }));
   //: The hover holds the exact time (OPEN #593); the row reads relative.
-  meta.title = [parseServerTime(conversation.last_at)?.toLocaleString(undefined, { dateStyle: "full", timeStyle: "short", ...clockOptions() }), ...bits.slice(1), conversation.tokens && `${formatTokens(conversation.tokens)} tokens`].filter(Boolean).join(" · ");
+  meta.title = [dateWords(parseServerTime(conversation.last_at), { dateStyle: "full", timeStyle: "short" }), ...bits.slice(1), conversation.tokens && `${formatTokens(conversation.tokens)} tokens`].filter(Boolean).join(" · ");
   title.append(name, meta);
   // The title often isn't the subject: show what was actually asked.
   if (conversation.preview && conversation.preview !== conversation.title) {

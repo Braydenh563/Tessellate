@@ -187,7 +187,7 @@
 
   //: **A notebook with one category has the whole sky** (the owner, 2026-12-22): its stars cross it as a band, the
   //: oldest on the left and the newest on the right, with the months those are at its ends.
-  const month = new Intl.DateTimeFormat(undefined, { month: "long", year: "numeric" });
+  const month = dateWords.kept({ month: "long", year: "numeric" });
   function artBand(p, group, width, height) {
     //: A handful of stars stay near the name under them.
     const few = Math.min(1, 0.55 + group.count / 26);

@@ -23,6 +23,6 @@ def test_when_text_is_defined_once_and_has_no_seconds():
     assert status.count("function whenText(") == 1
     # The formatter now follows the 12 or 24 hour setting (`clockOptions`,
     # prefs.js); the shape it asks for is unchanged: to the minute, no seconds.
-    line = status[status.index("whenText.format = ") :].split("\n", 1)[0]
-    assert 'clockOptions.formatter({ dateStyle: "medium", timeStyle: "short" })' in line
+    line = status[status.index("function whenText(") :].split("\n")[1]
+    assert 'dateWords(value, { dateStyle: "medium", timeStyle: "short" })' in line
     assert "second" not in line

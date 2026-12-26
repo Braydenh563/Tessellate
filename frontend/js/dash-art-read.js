@@ -4,7 +4,7 @@
 
 (() => {
   const still = window.dashArtStill;
-  const day = new Intl.DateTimeFormat(undefined, { day: "numeric", month: "long", year: "numeric" });
+  const day = dateWords.kept({ day: "numeric", month: "long", year: "numeric" });
   const el = (tag, className, text = "") => Object.assign(document.createElement(tag), { className, textContent: text });
   //: From this width the panel stands beside the sky, and under it on anything narrower.
   const BESIDE_PX = 640;

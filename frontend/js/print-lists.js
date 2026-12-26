@@ -61,7 +61,7 @@
     const head = el("thead");
     const names = el("tr");
     //: 2024-01-01 was a Monday: weekday names in the reader's language, the week starting as the calendar's does.
-    for (let i = 0; i < 7; i += 1) names.append(el("th", "", new Date(2024, 0, 1 + i).toLocaleDateString(undefined, { weekday: "short" })));
+    for (let i = 0; i < 7; i += 1) names.append(el("th", "", dateWords(new Date(2024, 0, 1 + i), { weekday: "short" })));
     head.append(names);
     const body = el("tbody");
     let key = timelineDayShift(period.first, -((timelineCalDate(period.first).getDay() + 6) % 7));
@@ -79,7 +79,7 @@
   //: A week or a day is a list, with every day in it; a year is the days that hold something.
   function dayList(period) {
     const parts = [];
-    const name = new Intl.DateTimeFormat(undefined, LONG);
+    const name = dateWords.kept(LONG);
     for (const key of daysBetween(period.first, period.last)) {
       const day = period.days.get(key);
       const rows = [...(day?.page ? [day.page] : []), ...(day?.items || []), ...(day?.dots || [])];
@@ -101,7 +101,7 @@
     const { span, first, last } = period;
     //: A phone draws its month as dots over a list ("agenda") for want of room, and paper has the room.
     const month = span === "month" || span === "agenda";
-    const title = month ? new Intl.DateTimeFormat(undefined, { month: "long", year: "numeric" }).format(timelineCalDate(first)) : spanWords(first, last, first === last ? LONG : { day: "numeric", month: "long", year: "numeric" });
+    const title = month ? dateWords(timelineCalDate(first), { month: "long", year: "numeric" }) : spanWords(first, last, first === last ? LONG : { day: "numeric", month: "long", year: "numeric" });
     const page = pageOf(title, ...(month ? [monthGrid(period)] : dayList(period)));
     if (period.more) page.append(el("p", "", "This period has too many notes to show them all, so some are missing."));
     return toPaper("Print the calendar", title, page, month ? { orientation: "landscape" } : undefined);

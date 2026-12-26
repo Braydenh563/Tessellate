@@ -16,7 +16,7 @@ from pathlib import Path
 
 import pytest
 
-from tests._app_js import frontend_text
+from tests._app_js import frontend_text, date_words_js
 
 ROOT = Path(__file__).resolve().parent.parent
 JS = ROOT / "frontend" / "js"
@@ -27,13 +27,13 @@ process.env.TZ = "Australia/Sydney";
 globalThis.window = globalThis;
 const RealDate = Date;
 globalThis.Date = class extends RealDate { constructor(...a) { super(...(a.length ? a : ["2026-12-22T10:00:00Z"])); } static now() { return RealDate.parse("2026-12-22T10:00:00Z"); } };
-globalThis.clockOptions = { formatter: (o) => new Intl.DateTimeFormat("en-AU", o) };
+globalThis.clockOptions = () => ({});
 globalThis.parseServerTime = (iso) => (iso ? new RealDate(/Z|[+-]\\d\\d:\\d\\d$/.test(iso) ? iso : iso + "Z") : null);
 """
 
 
 def _ask(expression: str):
-    script = STAGE + "".join((JS / name).read_text(encoding="utf-8") for name in ("att-chip.js", "picture-name.js")) + f"\nconsole.log(JSON.stringify({expression}));"
+    script = STAGE + date_words_js("en-AU") + "".join((JS / name).read_text(encoding="utf-8") for name in ("att-chip.js", "picture-name.js")) + f"\nconsole.log(JSON.stringify({expression}));"
     done = subprocess.run(["node", "-e", script], capture_output=True, text=True, check=True, timeout=30)
     return json.loads(done.stdout.replace("\u202f", " "))
 

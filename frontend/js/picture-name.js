@@ -55,13 +55,7 @@
     return text && text[0].toUpperCase() + text.slice(1);
   }
 
-  const stampFormats = {};
-  function stampText(moment, dayOnly) {
-    const year = moment.getFullYear() !== new Date().getFullYear();
-    const key = `${year}${dayOnly}`;
-    stampFormats[key] ||= clockOptions.formatter({ day: "numeric", month: "short", ...(year && { year: "numeric" }), ...(!dayOnly && { hour: "numeric", minute: "2-digit" }) });
-    return stampFormats[key].format(moment);
-  }
+  const stampText = (moment, dayOnly) => dateWords(moment, { day: "numeric", month: "short", ...(!dayOnly && { hour: "numeric", minute: "2-digit" }) });
 
   //: What a picture is, by how its name starts or ends; the first that fits.
   const SORTS = [

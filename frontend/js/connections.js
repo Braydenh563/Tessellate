@@ -61,12 +61,7 @@ function connectionRowCues(rows) {
     if (!iso) return "";
     const d = new Date(iso);
     if (Number.isNaN(d.getTime())) return "";
-    //: The year only when it is not this one: a cue has to fit beside a
-    //: title in a 17rem column.
-    const thisYear = d.getFullYear() === new Date().getFullYear();
-    const day = d.toLocaleDateString(undefined, thisYear
-      ? { day: "numeric", month: "short" }
-      : { day: "numeric", month: "short", year: "numeric" });
+    const day = dateWords(d, { day: "numeric", month: "short" });
     return withTime ? `${day}, ${d.toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit", ...clockOptions() })}` : day;
   };
   //: The first of these that tells every note in the clash apart wins; the

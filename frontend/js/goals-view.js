@@ -24,7 +24,7 @@
 
   function targetWords(iso) {
     const when = iso ? new Date(`${iso}T00:00:00`) : null;
-    return when && !Number.isNaN(when.getTime()) ? when.toLocaleDateString(undefined, { day: "numeric", month: "short", year: "numeric" }) : "";
+    return when && !Number.isNaN(when.getTime()) ? dateWords(when, { day: "numeric", month: "short", year: "numeric" }) : "";
   }
 
   //: Every change reloads the list: the server owns progress, and a tick elsewhere (Chat) shows here too.
@@ -217,7 +217,7 @@
   //: A step is the Tasks row (list-kit.js's drawn check, `.task-row`), its words a label for the box, its remove in the row's hover actions.
   //: **A day the words name is offered, never taken** (L-general-4705): one press makes it the target or the reminder.
   function dayOffer(iso, verb, run) {
-    const day = new Date(`${iso}T00:00:00`).toLocaleDateString(undefined, { day: "numeric", month: "short" });
+    const day = dateWords(`${iso}T00:00:00`, { day: "numeric", month: "short" });
     const chip = smallButton(`ph:calendar-plus ${day}`, `${verb} on ${day}`, run);
     chip.classList.add("goal-day-offer");
     return chip;

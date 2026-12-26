@@ -106,7 +106,7 @@
     const minute = work(kit, () => {
       const now = new Date();
       time.textContent = now.toLocaleTimeString([], { hour: "numeric", minute: "2-digit", ...clockOptions() });
-      date.textContent = now.toLocaleDateString([], { weekday: "long", day: "numeric", month: "long" });
+      date.textContent = dateWords(now, { weekday: "long", day: "numeric", month: "long" });
       if (mark) {
         box.querySelector(".screensaver-mark")?.remove();
         box.prepend(P.mark(kit, mark));

@@ -723,7 +723,7 @@ function noteTemplateText(raw, clipboard = "[clipboard]", fields = {}) {
     .replace(/\{\{?date\}\}?/g, stampDate(now))
     .replace(/\{\{?time\}\}?/g, now.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", ...clockOptions() }))
     //: One brace or two, as {date} is: the Journal's `{weekday}` came out as written from the "/" menu.
-    .replace(/\{\{?weekday\}\}?/g, now.toLocaleDateString(undefined, { weekday: "long" }))
+    .replace(/\{\{?weekday\}\}?/g, dateWords(now, { weekday: "long" }))
     .replaceAll("{{title}}", document.getElementById("entry-title")?.value.trim() || "")
     .replaceAll("{{space}}", activeSpaceId() === SPACE_ALL ? "" : (spacesCache.find((space) => space.id === activeSpaceId())?.name || ""))
     .replaceAll("{{clipboard}}", clipboard)

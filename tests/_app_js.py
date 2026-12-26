@@ -335,3 +335,11 @@ def shared_js() -> str:
         + find[at : find.index("\n}\n", at) + 3]
         + "Object.assign(globalThis, { hexRgb, escapeForFind });\n"
     )
+
+
+def date_words_js(locale: str = "") -> str:
+    """prefs.js's `dateWords`, the one way a date is written, for a node probe that runs a drawer by itself. The probe declares `clockOptions`."""
+    prefs = frontend_text("prefs.js")
+    start = prefs.index("function dateWords(")
+    source = prefs[start : prefs.index("\n", prefs.index("dateWords.kept = ", start)) + 1]
+    return source.replace("Intl.DateTimeFormat(locale,", f'Intl.DateTimeFormat(locale || "{locale}",') if locale else source

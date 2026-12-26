@@ -2,7 +2,7 @@
 
 One 12 or 24 hour setting for every clock the app shows (WORLD_CLASS_PLAN
 22.2). `time_format` is a preference ("auto" follows the browser's region);
-prefs.js turns it into `clockOptions()` and `clockOptions.formatter()`, and every
+prefs.js turns it into `clockOptions()`, `dateWords` applies it, and every
 frontend time formatter takes one of them. The lint is the second test: a new
 `toLocaleTimeString`, `timeStyle` or `hour:` that skips them fails here."""
 
@@ -29,7 +29,8 @@ def test_the_helpers_pick_the_hour_cycle():
     body = text.split("function clockOptions()", 1)[1].split("\n}\n", 1)[0]
     assert '"12"' in body and 'hourCycle: "h12"' in body
     assert '"24"' in body and 'hourCycle: "h23"' in body
-    assert "clockOptions.formatter = (options)" in text
+    words = text.split("function dateWords(", 1)[1].split("\n}\n", 1)[0]
+    assert "(options.hour || options.timeStyle) && clockOptions()" in words  # every `dateWords` call takes the setting
 
 
 def test_every_time_formatter_takes_the_setting():
@@ -43,8 +44,8 @@ def test_every_time_formatter_takes_the_setting():
             if not re.search(r"toLocaleTimeString\(|timeStyle|\bhour: *\"(?:numeric|2-digit)\"|Intl\.DateTimeFormat\(", code):
                 continue
             #: A multi-line options object is read a few lines on.
-            span = "\n".join(lines[max(0, i - 3):i + 8])
-            if "clockOptions()" in span or "clockOptions.formatter(" in span:
+            span = "\n".join(lines[max(0, i - 5):i + 8])
+            if "clockOptions()" in span or "dateWords(" in span or "dateWords.kept(" in span:
                 continue
             if "Intl.DateTimeFormat(" in code and not re.search(r"hour|timeStyle", span):
                 continue  # a date-only formatter or the time zone name

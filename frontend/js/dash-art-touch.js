@@ -7,7 +7,7 @@
   //: How near a press lands to count as on a star, for a mouse and for a finger.
   const REACH = 14;
   const REACH_TOUCH = 26;
-  const day = new Intl.DateTimeFormat(undefined, { day: "numeric", month: "long", year: "numeric" });
+  const day = dateWords.kept({ day: "numeric", month: "long", year: "numeric" });
 
   //: The name card beside the star in hand. Kept inside the sky: above the star, or under it near the top.
   function artTip(holder) {

@@ -11,7 +11,7 @@ import subprocess
 from pathlib import Path
 
 import pytest
-from tests._app_js import frontend_text
+from tests._app_js import frontend_text, date_words_js
 
 ROOT = Path(__file__).resolve().parents[1]
 DAY = (ROOT / "frontend" / "js" / "dash-day.js").read_text(encoding="utf-8")
@@ -32,6 +32,7 @@ def _words(run, newest):
         "const relativeTime = (s) => 'REL(' + s + ')';\n"
         #: The time reads the page's 12 or 24 hour choice (clockOptions, prefs); the default here.
         "const clockOptions = () => ({});\n"
+        + date_words_js()
         + DAY[start:end]
         + f"\nprocess.stdout.write(JSON.stringify(dashBackupWords({json.dumps(run)}, {json.dumps(newest)}, new Date('{NOW}'))));"
     )

@@ -7,8 +7,8 @@
   const STEPS = [1, 2, 3, 5];
   //: Names in the key before "more": the ones that hold most of a year, in about one row.
   const KEY_MAX = 8;
-  const MONTH = new Intl.DateTimeFormat(undefined, { month: "long" });
-  const DAY = new Intl.DateTimeFormat(undefined, { weekday: "long", day: "numeric", month: "long" });
+  const MONTH = dateWords.kept({ month: "long", year: undefined });
+  const DAY = dateWords.kept({ weekday: "long", day: "numeric", month: "long" });
   const items = (n) => `${n} ${n === 1 ? "item" : "items"}`;
 
   let allNames = false;
@@ -93,7 +93,7 @@
     //: 2024-01-01 was a Monday: weekday letters in the reader's language.
     for (let i = 0; i < 7; i += 1) {
       const letter = Object.assign(document.createElement("span"), { className: "timeline-cal-yeardow", ariaHidden: "true" });
-      letter.textContent = new Date(2024, 0, 1 + i).toLocaleDateString(undefined, { weekday: "narrow" });
+      letter.textContent = dateWords(new Date(2024, 0, 1 + i), { weekday: "narrow" });
       grid.appendChild(letter);
     }
     keys.forEach((key, i) => {

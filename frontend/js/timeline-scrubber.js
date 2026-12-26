@@ -310,7 +310,7 @@
     const time = document.createElement("time");
     time.dateTime = row.whenIso;
     //: The year only when it is not this one; the hover below keeps the whole date either way.
-    time.textContent = row.until ? TIMELINE_ROW_FULL_DATE.span(row.when, row.until) : (row.when.getFullYear() === new Date().getFullYear() ? TIMELINE_ROW_FULL_DATE.thisYear : TIMELINE_ROW_FULL_DATE).format(row.when);
+    time.textContent = row.until ? TIMELINE_ROW_FULL_DATE.span(row.when, row.until) : TIMELINE_ROW_FULL_DATE.thisYear.format(row.when);
     TIMELINE_ROW_FULL_DATE.name(time, row);
     when.appendChild(time);
     tr.appendChild(when);

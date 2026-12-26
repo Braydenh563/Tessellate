@@ -211,7 +211,7 @@
       };
       li.addEventListener("click", open);
       li.addEventListener("keydown", open);
-      const year = new Date(card.created_at).toLocaleDateString(undefined, { month: "short", year: "numeric" });
+      const year = dateWords(card.created_at, { month: "short", year: "numeric" });
       li.append(Object.assign(document.createElement("span"), { className: "dash-list-text", textContent: `${card.title} (${year})` }));
       list.append(li);
     }
