@@ -1559,6 +1559,13 @@ def check_companion_late() -> str:
     return "a start 12 s late: the figure came in your own companion's look, one window, no card left"
 
 
+def click(x: int, y: int) -> None:
+    """The left button at a place on the screen."""
+    user32().SetCursorPos(x, y)
+    for step in (2, 4):
+        user32().mouse_event(step, 0, 0, 0, 0)
+
+
 def toast_press(name: str, seconds: int) -> str:
     """Press what is called `name` on a notification or in the notification centre, looked for this long: 'pressed', or what was there."""
     script = (
@@ -1568,9 +1575,9 @@ def toast_press(name: str, seconds: int) -> str:
         "Add-Type -Namespace Mm -Name Win -MemberDefinition '[DllImport(\"user32.dll\", CharSet = CharSet.Unicode)] public static extern IntPtr FindWindowEx(IntPtr p, IntPtr c, string k, string n);';"
         "function Shell { $h = [IntPtr]::Zero; while (($h = [Mm.Win]::FindWindowEx([IntPtr]::Zero, $h, 'Windows.UI.Core.CoreWindow', [NullString]::Value)) -ne [IntPtr]::Zero) {"
         " try { $a::FromHandle($h) } catch {} } };"
-        "while ((Get-Date) -lt $end) { foreach ($w in @(Shell)) {"
-        " if ($w.Current.Name -notmatch 'otification') { continue }; $in = @($w.FindAll('Descendants', $all));"
-        " $saw = @($in | ForEach-Object { $_.Current.Name } | Where-Object { $_ });"
+        "while ((Get-Date) -lt $end) { $saw = @(); foreach ($w in @(Shell)) {"
+        " if ($w.Current.Name -match '^(Search|Start)$') { continue }; $in = @($w.FindAll('Descendants', $all));"
+        " $saw += @($in | ForEach-Object { $_.Current.Name } | Where-Object { $_ });"
         f" foreach ($b in $in) {{ if ($b.Current.Name -ne '{name}') {{ continue }}; $p = $null;"
         " if ($b.TryGetCurrentPattern([System.Windows.Automation.InvokePattern]::Pattern, [ref]$p)) { $p.Invoke(); 'pressed'; exit }"
         " if ($b.TryGetCurrentPattern([System.Windows.Automation.TogglePattern]::Pattern, [ref]$p)) { $p.Toggle(); 'pressed'; exit } } }"
@@ -1623,21 +1630,27 @@ def check_reminder_toast() -> str:
         def done(number: int) -> bool:
             return any(r["id"] == number and r["done"] for r in ask("/reminders?include_done=true"))
 
-        later = ring("Ring the dentist", 6)
-        time.sleep(50)  # looked for every 30 s; its banner is up about 7 s, then gone to the centre
-        notification_centre()
-        shot("toast-centre")
-        got = toast_press("Done", 20)
-        if got != "pressed":
-            got += "; announced " + "".join(p.read_text(encoding="utf-8") for p in data.glob("*notif*"))[:300] + "; posted by hand: " + toast_by_hand()
-        need(got == "pressed", f"no Done in the notification centre (Do not disturb: {quiet}); {got}")
-        wait_for(lambda: done(later), 20, "Done in the notification centre marking the reminder done")
-        notification_centre()
         first = ring("Water the ferns", 6)
         got = toast_press("Done", 60)
         shot("toast-banner")
+        if got != "pressed":
+            got += "; posted by hand: " + toast_by_hand()
         need(got == "pressed", f"no Done on a banner (Do not disturb: {quiet}); {got}")
         wait_for(lambda: done(first), 20, "Done on the banner marking the reminder done")
+
+        later = ring("Ring the dentist", 6)
+        time.sleep(50)  # looked for every 30 s; its banner is up about 7 s, then gone to the centre
+        notification_centre()
+        # Folded there: the arrow beside its time, then Done, the left of its two buttons.
+        right = u.GetSystemMetrics(0)
+        click(right - 272, 118)
+        time.sleep(2)
+        shot("toast-centre")
+        got = toast_press("Done", 10)
+        if got != "pressed":
+            click(right - 255, 218)
+        shot("toast-centre-pressed")
+        wait_for(lambda: done(later), 20, f"Done in the notification centre marking the reminder done ({got})")
     return "Done worked in the notification centre after the banner had gone, and on the banner"
 
 
