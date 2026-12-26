@@ -51,8 +51,8 @@
 .colour-picker .swatch-option {
   width: var(--target-min);
   height: var(--target-min);
-  /* White and near-white swatches need an edge on a light card. */
-  border: 1px solid var(--divider);
+  /* White on a light card and ink on a dark one still show where they end: an edge of the words' own colour. */
+  border: 1px solid color-mix(in srgb, var(--ink) 38%, transparent);
 }
 /* Pinned to the foot while it has something to say: a warning below the fold is no warning. */
 .colour-picker .colour-judge:not(.colour-judge-quiet) {

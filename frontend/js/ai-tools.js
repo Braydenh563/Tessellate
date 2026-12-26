@@ -817,24 +817,6 @@ const OVERRIDABLE_KEYS = [
 // run from a user's own click, long after every script has loaded.
 const LOOK_KEYS = [...OVERRIDABLE_KEYS, "bgArt"].filter((key) => !DEVICE_ONLY_KEYS.includes(key));
 
-//: The rules of a palette that is not boot CSS: the six's sheet, or your own made from its seed. Kept for the
-//: next first paint (`LOOK.wear`, theme-boot.js) and worn now.
-LOOK.fetch = async (id) => {
-  let css = "";
-  if (id === "own") {
-    await ensureModule("ownPalette");
-    css = LOOK.own.css(appearancePref("palette-own"));
-  } else {
-    LOOK.fetch.sheet ||= fetch(LAZY_MODULES.paletteSheet[0]).then((r) => (r.ok ? r.text() : ""));
-    css = await LOOK.fetch.sheet;
-    if (!css) LOOK.fetch.sheet = null;
-  }
-  if (!css || document.documentElement.dataset.palette !== id) return;
-  if (css !== prefs.get("lookCss", "")) prefs.set("lookCss", css);
-  LOOK.wear(id, css);
-  if (bgArtOn()) startBgArt();
-};
-
 function applyPalette(id, remember = true) {
   const root = document.documentElement;
   // "default" means "no palette overrides", leave the attribute off rather
