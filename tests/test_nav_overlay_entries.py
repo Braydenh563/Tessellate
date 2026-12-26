@@ -75,9 +75,25 @@ def test_back_closes_a_dialog_that_a_sheet_host_draws_with_no_x_of_its_own():
     script = (
         "let closed=0;const host={close(){closed++;}};"
         "const sheet={id:'',classList:{contains:()=>false},querySelector:(s)=>s==='sheet-host'?host:null};"
-        "const document={querySelector:()=>null,getElementById:()=>null,querySelectorAll:()=>[sheet]};"
+        "const document={querySelector:()=>null,getElementById:()=>null,querySelectorAll:(s)=>s.startsWith('.sheet')?[sheet]:[]};"
         + source[start:end]
         + "console.log(routerCloseTopOverlay(), closed);"
     )
     out = subprocess.run(["node", "-e", script], capture_output=True, text=True, check=True, timeout=60).stdout.strip()
     assert out == "true 1"
+
+
+@pytest.mark.skipif(not shutil.which("node"), reason="needs node")
+def test_back_answers_a_question_dialog_as_escape_does_and_keeps_the_page():
+    source = _read("router-overlays.js")
+    start = source.index("function routerCloseTopOverlay")
+    end = source.index("\n}\n", start) + 3
+    script = (
+        "class KeyboardEvent{constructor(t,o){this.type=t;this.key=o.key;}}let got='';"
+        "const ask={dispatchEvent:(e)=>{got=e.type+':'+e.key;}};"
+        "const document={querySelector:()=>null,getElementById:()=>null,querySelectorAll:(s)=>s==='.confirm-overlay'?[ask]:[]};"
+        + source[start:end]
+        + "console.log(routerCloseTopOverlay(), got);"
+    )
+    out = subprocess.run(["node", "-e", script], capture_output=True, text=True, check=True, timeout=60).stdout.strip()
+    assert out == "true keydown:Escape"

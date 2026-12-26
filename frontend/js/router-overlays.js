@@ -26,6 +26,12 @@ function routerCloseTopOverlay() {
     screensaverDo("end");
     return true;
   }
+  //: A question on screen (confirm, a name) is over everything else: Back answers it as Escape does (undefined, not "no").
+  const ask = [...document.querySelectorAll(".confirm-overlay")].at(-1);
+  if (ask) {
+    ask.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true, cancelable: true }));
+    return true;
+  }
   const shown = (id) => {
     const el = document.getElementById(id);
     return Boolean(el) && !el.classList.contains("hidden");
