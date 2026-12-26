@@ -7,6 +7,7 @@ below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
 
+- "Whose birthday is next" and "who has the next birthday" read your notes with a model on; one of them had come to be answered as a question about the world.
 - "How much do I spend on subscriptions a month" reads "Netflix is 10.99 a month, Spotify 11.99, gym 32" as three regular amounts and adds them up; with a model on, that note is sent and a recipe's grams no longer are.
 - "Plan my running for next week" is answered from your running notes, not with the week's reminders; "plan my week" still lays out the week.
 - "45 pounds a time" is a price, "bake at 220" is a temperature, and "did I sleep well" is answered no when the note says "slept badly".
