@@ -4,7 +4,7 @@
 //: `items` are only what the reset would change, each `{key, label, detail}`, every one ticked. Answers the ticked
 //: keys, or null when nothing is to be done. With no item there is no dialog: `same` says why. `allowNone` is for a
 //: press that also does something of its own (Call back), which may go ahead with everything kept.
-function askReset(title, items, { go = "Reset", same = "", allowNone = false, note = "Untick anything you want to keep." } = {}) {
+function askReset(title, items, { go = "Reset", same = "", allowNone = false, note = "Turn off anything you want to keep." } = {}) {
   if (!items.length) {
     if (same) toast(same);
     return Promise.resolve(allowNone ? [] : null);

@@ -92,7 +92,7 @@
   //: A built-in template back to what it came as; the person's own words go, so it is asked first.
   async function resetTemplate(template, drop) {
     const items = [{ key: "edit", label: `Your changes to ${template.name}`, detail: (template.description || template.content).slice(0, 90) }];
-    const picked = await askReset("Reset template", items, { note: "Untick to keep your version." });
+    const picked = await askReset("Reset template", items, { note: "Turn off to keep your version." });
     if (picked) await drop();
   }
 

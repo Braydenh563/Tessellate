@@ -105,7 +105,7 @@
   //: A built-in persona back to what it came as. The words the person wrote go, so it is asked first.
   async function resetPersona(persona, custom) {
     const items = [{ key: "edit", label: `Your changes to ${persona.name}`, detail: persona.prompt.slice(0, 90) }];
-    const picked = await askReset("Reset persona", items, { note: "Untick to keep your version." });
+    const picked = await askReset("Reset persona", items, { note: "Turn off to keep your version." });
     if (!picked) return;
     await savePersonaList(custom.filter((p) => p.name !== persona.name));
   }

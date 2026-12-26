@@ -129,6 +129,7 @@
   //: group's data attribute. Zoom, the accent and the palette are left out:
   //: each already has its own reset beside it.
   const LOOK_ROWS = [
+    { key: "theme", id: "theme-seg", seg: "themeChoice" },
     { key: "fontsize", id: "fontsize-seg", seg: "fontsize" },
     { key: "font", id: "font-seg" },
     { key: "density", id: "density-seg", ui: "auto" },

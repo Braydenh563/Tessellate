@@ -302,7 +302,7 @@
     const spots = nameMarkBuddySpots();
     const page = (key) => (key === "*" ? "Every page" : document.getElementById(`tab-btn-${key}`)?.textContent.trim() || key);
     const items = Object.keys(spots).map((key) => ({ key, label: page(key), detail: "Its place here is forgotten" }));
-    const picked = await askReset("Call the companion back", items, { go: "Call back", allowNone: true, note: "Untick a page to keep its place there." });
+    const picked = await askReset("Call the companion back", items, { go: "Call back", allowNone: true, note: "Turn off a page to keep its place there." });
     if (!picked) return;
     nameMarkBuddyKeepSpots(Object.fromEntries(Object.entries(spots).filter(([key]) => !picked.includes(key))));
     nmb.home = null;

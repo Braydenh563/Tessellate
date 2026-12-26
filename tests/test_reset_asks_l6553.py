@@ -197,3 +197,16 @@ def test_a_call_back_keeps_the_place_on_an_unticked_page():
         + "nameMarkBuddyCallBack().catch(() => console.log(JSON.stringify(kept)));"
     )
     assert _node(script) == {"graph": 2}
+
+
+def test_light_and_dark_counts_as_a_change_and_the_page_says_what_is_on():
+    """Three faults a tester with no instructions met: the mode was left out of "Reset N changes", the Mode control showed
+    the old one after the header button, and the note named stored keys and counted a setting put back."""
+    read = lambda name: (JS / name).read_text(encoding="utf-8")
+    assert '{ key: "theme", id: "theme-seg", seg: "themeChoice" }' in read("settings-rows.js")
+    toggle = read("settings.js").split("function toggleTheme()", 1)[1].split("\n}\n", 1)[0]
+    assert "renderAppearance()" in toggle, "an open Appearance page follows the header button"
+    appearance = read("settings-appearance.js")
+    assert 'fontsize: "text size"' in appearance and 'theme: "light or dark"' in appearance
+    overrides = appearance.split("function manualOverrides()", 1)[1].split("\n  }\n", 1)[0]
+    assert "themeValue(key) ?? APPEARANCE_DEFAULTS[key]" in overrides, "a value that says the default is no change"

@@ -63,9 +63,11 @@
     } else if (!overrides.length) {
       note.textContent = `${THEME_PRESETS[active].label} is showing exactly as designed.`;
     } else {
+      //: As the page names them, never the stored keys ("fontsize").
+      const said = { theme: "light or dark", fontsize: "text size", "bg-style": "background style", "accent-custom": "custom accent", "page-bg": "background colour" };
       note.textContent =
         `${nounCount(overrides.length, "setting")} you changed ` +
-        `(${overrides.map((key) => (key === "theme" ? "mode" : key.replace(/-/g, " "))).join(", ")}) ${overrides.length === 1 ? "is" : "are"} on top of ` +
+        `(${overrides.map((key) => said[key] || key.replace(/-/g, " ")).join(", ")}) ${overrides.length === 1 ? "is" : "are"} on top of ` +
         (active ? `the ${THEME_PRESETS[active].label} theme.` : "the default look.");
     }
     $("theme-clear-overrides").disabled = overrides.length === 0;
@@ -439,7 +441,9 @@
   function manualOverrides() {
     //: A stored value that is the look's own default is no change of the reader's: 100% zoom, and, with no theme on, the default accent.
     const own = { zoom: "100", accent: activeThemePreset() ? null : "indigo" };
-    return OVERRIDABLE_KEYS.filter((key) => prefs.get(key, null) !== null && String(prefs.get(key, null)) !== own[key]);
+    //: Nor is one that says what would show without it: a reset row left "normal" stored, and the note still counted it.
+    const usual = (key) => (key in own ? own[key] : String(themeValue(key) ?? APPEARANCE_DEFAULTS[key]));
+    return OVERRIDABLE_KEYS.filter((key) => prefs.get(key, null) !== null && String(prefs.get(key, null)) !== usual(key));
   }
 
   // The two seeded styles say what they grew from and what grew, so the

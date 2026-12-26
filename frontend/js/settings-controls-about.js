@@ -439,7 +439,7 @@
   //: The person's version of a shipped guide goes for good, so it is asked first.
   async function resetGuide(guide, drop) {
     const items = [{ key: "edit", label: `Your version of ${guide.name}`, detail: guide.when ? `Offered for: ${guide.when}` : "" }];
-    const picked = await askReset("Reset guide", items, { note: "Untick to keep your version." });
+    const picked = await askReset("Reset guide", items, { note: "Turn off to keep your version." });
     if (picked) await drop();
   }
 
