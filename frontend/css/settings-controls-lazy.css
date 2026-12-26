@@ -811,13 +811,13 @@
   z-index: var(--layer-stuck);
 }
 /* Glass on: Settings and the Appearance panel follow the Opacity and Blur dials (the owner, 2026-12-23: "the clearest I can
-   make it"), down to an 8% ground under at least 6px of blur: the app's own words behind a floating panel have to stay a
-   smear (L-ui-modernisation-461, 462). `:where()` keeps Peek winning. */
+   make it"), down to an 8% ground in the dark and 36% in the light (at 8% its own labels read 3.4:1 over the page,
+   L-ui-modernisation-6559) under at least 6px of blur: the app's words behind a floating panel stay a smear (461, 462). `:where()` keeps Peek winning. */
 :where(:root:not([data-glass="off"]):not([data-contrast="on"])) #settings-modal:not(.peeking) > .modal-card::before,
 :where(:root:not([data-glass="off"]):not([data-contrast="on"])) #settings-modal .settings-section > .dock,
 :where(:root:not([data-glass="off"]):not([data-contrast="on"])) #settings-modal .settings-section > .pane-tabs-bar,
 :where(:root:not([data-glass="off"]):not([data-contrast="on"])) .appearance-panel:not(.peeking) {
-  background: color-mix(in srgb, var(--modal-bg-opaque) calc(max(var(--glass-opacity), 0.08) * 100%), transparent);
+  background: color-mix(in srgb, var(--modal-bg-opaque) calc(max(var(--glass-opacity), 0.08) * 100%), light-dark(color-mix(in srgb, var(--modal-bg-opaque) 30%, transparent), transparent));
   backdrop-filter: var(--glass-filter-float);
 }
 :where(:root:not([data-glass="off"]):not([data-contrast="on"])) #settings-modal:not(.peeking) > .modal-card::before,

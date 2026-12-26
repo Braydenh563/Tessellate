@@ -7,6 +7,7 @@ below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
 
+- Glass: labels and quiet text stay readable at every Opacity and Blur setting, over the brightest and darkest background art; Settings keeps a little ground in light mode.
 - Glass controls: buttons, switches, search boxes, segmented switches and tabs are one glass now, with a light that follows the mouse, a press that sinks and an accent-tinted chosen state.
 - Glass: Thick, Frosted, Light and Clear now look like four different things, and blur is drawn only where something moves behind it, so pages with glass on scroll far lighter. Controls no longer blur and dialog dims are plain.
 - Colours: one picker everywhere (accent, tabs, page background, board, quick sketch, documents' code): the app's colours, your last eight, any colour by eye, hex or RGB, the screen dropper where the browser has one, and Escape puts the old colour back. It says when a colour would be hard to read and offers the nearest shade that reads. Category, note type, cover and diagram colours can be any colour, text highlight is picked from swatches, and the companion's skin and hair are picked from the tones themselves.

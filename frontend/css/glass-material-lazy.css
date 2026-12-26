@@ -53,9 +53,23 @@
     inset 0 -2px 0 light-dark(color-mix(in srgb, var(--ink) 16%, transparent), rgba(0, 0, 0, 0.5));
 }
 :root:not([data-glass="off"]):not([data-contrast="on"]) body {
-  --card: var(--pane-fill);
+  /* **The plate rises as the Opacity dial falls** (L-ui-modernisation-6559): a little of the page's own colour under
+     the pane, and the quiet text a shade nearer the full ink, so words hold 4.5:1 over the darkest and brightest
+     scene at every dial (tests/test_glass_material_9051.py). */
+  --card: color-mix(in srgb, var(--modal-bg-opaque) calc((1 - var(--glass-opacity)) * 24%), var(--pane-fill));
+  --muted: var(--muted-theme);
+}
+:root:not([data-glass="off"]):not([data-contrast="on"]) {
+  --muted-theme: color-mix(in srgb, var(--ink) calc(min(1, (1 - var(--glass-opacity)) * 1.9) * 100%), var(--muted));
+}
+/* The amber was chosen against white; on a tinted pane it read 3.6 to 4.3:1 (painted sweep), so under light glass it
+   takes a quarter of the ink. */
+:root:not([data-glass="off"]):not([data-contrast="on"]):not([data-mode="dark"]) body {
+  --warn: color-mix(in srgb, var(--warn-theme, #8a5003) 70%, var(--ink));
 }
 :root[data-mode="dark"]:not([data-glass="off"]):not([data-contrast="on"]) {
+  /* Dark panes are lit by their own tint at every dial, so the quiet text keeps most of the ink's weight. */
+  --muted-theme: color-mix(in srgb, var(--ink) 62%, var(--muted));
   --pane-fill: color-mix(in srgb, color-mix(in srgb, var(--accent) 45%, #b4bede) calc(20% * var(--glass-opacity)), var(--card));
   --glass-border: rgba(255, 255, 255, 0.13);
   --glass-highlight: rgba(255, 255, 255, 0.2);

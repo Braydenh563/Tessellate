@@ -82,3 +82,50 @@ def test_the_grain_is_texture_not_a_tint_and_reaches_every_pane():
     assert matrix[-5:-1] == [0, 0, 0, 0] and matrix[-1] <= 0.1, matrix
     assert not re.findall(r":is\([^{}]*::(?:before|after)", re.sub(r"/\*.*?\*/", "", css, flags=re.S))
     assert "#tab-notes #browse::before" in css
+
+
+#: The darkest and brightest a background scene paints, per mode, in grey levels: all thirty styles, 1st and 99th
+#: percentile of the painted page with the app hidden (art-lum sweep, 2026-12-26).
+ART = {"light": (120, 242), "dark": (18, 100)}
+
+
+def _lum(rgb):
+    c = np.asarray(rgb, float) / 255
+    c = np.where(c <= 0.03928, c / 12.92, ((c + 0.055) / 1.055) ** 2.4)
+    return float(c @ np.array([0.2126, 0.7152, 0.0722]))
+
+
+def _ratio(a, b):
+    la, lb = sorted((_lum(a), _lum(b)), reverse=True)
+    return (la + 0.05) / (lb + 0.05)
+
+
+def _nearest(opacity, blur):
+    return min(KINDS, key=lambda k: np.hypot(opacity - KINDS[k][0], (blur - KINDS[k][1]) / 30))
+
+
+@pytest.mark.parametrize("mode", ["light", "dark"])
+def test_words_hold_at_every_dial_over_the_brightest_and_darkest_art(mode):
+    """L-ui-modernisation-6559: at the lowest glass the page showed through the words. A thin kind gives its quiet
+    text nearly the full ink (`--muted-theme`), so both texts hold 4.5:1 on the pane at every dial."""
+    worst = {}
+    for opacity in np.linspace(0, 1, 11):
+        for blur in (0, 8, 14, 24, 30):
+            kind = _nearest(opacity, blur)
+            props = tokens(kind, mode, opacity=round(float(opacity), 2), blur=blur)
+            _radius, _sat, bright = filter_of(props)
+            *fill, alpha = colour(props["--card-on-body"], props)
+            for level in ART[mode]:
+                pane = min(level * bright, 255) * (1 - alpha) + np.array(fill) * alpha
+                for name in ("--ink", "--muted-theme"):
+                    text = colour(props.get(name, props["--muted"]), props)[:3]
+                    got = _ratio(text, pane)
+                    if got < worst.get(name, (99,))[0]:
+                        worst[name] = (round(got, 2), kind, round(float(opacity), 1), blur, level)
+    assert all(v[0] >= 4.5 for v in worst.values()), worst
+
+
+def test_settings_keeps_a_ground_under_its_words_in_light() -> None:
+    """At the clearest dial its labels read 3.4:1 over the page's own words; 30% white under the 8% floor holds them."""
+    css = (Path(__file__).resolve().parent.parent / "frontend/css/settings-controls-lazy.css").read_text(encoding="utf-8")
+    assert "light-dark(color-mix(in srgb, var(--modal-bg-opaque) 30%, transparent), transparent)" in css

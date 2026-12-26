@@ -46,6 +46,8 @@ def tokens(kind: str, mode: str, opacity: float | None = None, blur: float | Non
             name, colon, value = decl.partition(":")
             if colon and name.strip().startswith("--"):
                 props[name.strip()] = " ".join(value.split())
+    body = re.search(r"\) body \{(.*?)^\}", _strip((CSS / "glass-material-lazy.css").read_text(encoding="utf-8")), re.S | re.M)
+    props["--card-on-body"] = re.search(r"--card: ([^;]+);", body.group(1)).group(1)
     props["--glass-opacity"] = str(KINDS[kind][0] if opacity is None else opacity)
     props["--glass-blur"] = f"{KINDS[kind][1] if blur is None else blur}px"
     return props
@@ -71,13 +73,10 @@ def expand(value: str, props: dict) -> str:
 
 
 def number(text: str) -> float:
-    """A percentage or a `calc` of factors, as a fraction."""
-    factors = text.replace("calc(", "").replace(")", "").split("*")
-    total = 1.0
-    for f in factors:
-        f = f.strip()
-        total *= float(f[:-1]) / 100 if f.endswith("%") else float(f)
-    return total
+    """A percentage or a `calc` (factors, differences, `min`), as a fraction."""
+    expr = re.sub(r"([\d.]+)%", r"(\1 / 100)", text).replace("calc", "")
+    assert re.fullmatch(r"(?:min|max|[\d.\s()*/+,-])+", expr), text
+    return eval(expr, {"__builtins__": {}, "min": min, "max": max})  # noqa: S307 - digits and operators only, checked above
 
 
 def colour(value: str, props: dict) -> tuple:
@@ -96,8 +95,11 @@ def colour(value: str, props: dict) -> tuple:
     _space, first, second = _split(value[len("color-mix(") : -1])
 
     def part(text):
-        tail = re.search(r"\s(calc\([^()]*\)|[\d.]+%)$", text)
-        return (colour(text[: tail.start()], props), number(tail.group(1))) if tail else (colour(text, props), None)
+        #: The share is the last top-level word, when it is one.
+        words = _split(text, " ")
+        if len(words) > 1 and (words[-1].startswith("calc(") or words[-1].endswith("%")):
+            return colour(" ".join(words[:-1]), props), number(words[-1])
+        return colour(text, props), None
 
     (a, p), (b, q) = part(first), part(second)
     if p is None and q is None:
