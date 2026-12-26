@@ -127,7 +127,17 @@
     if (!held) return null;
     if (!held.needed) return { scope: "", text };
     const use = scope || held.use, key = held[use];
-    if (!key) return null;
+    return key ? sealWith(key, use, text) : null;
+  }
+
+  //: The seal for a tab that is being locked under it (vault-unlock.js `leaveTyped`): bound now to the keys in memory,
+  //: which go as soon as the lock screen is up. Null when there are none: then nothing can be sealed here.
+  function sealer() {
+    const held = ring, use = lockHere() || held?.use, key = held?.[use];
+    return key ? (text) => sealWith(key, use, text) : null;
+  }
+
+  async function sealWith(key, use, text) {
     const iv = crypto.getRandomValues(new Uint8Array(12));
     const box = await crypto.subtle.encrypt({ name: "AES-GCM", iv }, key, new TextEncoder().encode(text));
     return { scope: use, iv: toText(iv), box: toText(new Uint8Array(box)) };
@@ -437,6 +447,7 @@
 
   //: One name on the page: the rest hang off it, read once `ensureModule("heldFiles")` has answered.
   Object.assign(heldFilesKeep, { locked, back: heldFilesBack, hold: heldFileHold, letGo: heldFileLetGo, restore: heldFilesRestore, pack: heldFilesPack, unpack: heldFilesUnpack, seal: sealWords, unseal: unsealWords, scope: async () => (await sealing())?.use });
+  Object.assign(heldFilesKeep, { sealer, onlyHere: () => stranded.size > 0 });
   window.heldFilesKeep = heldFilesKeep;
   heldFilesRestore();
 })();

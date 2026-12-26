@@ -70,7 +70,7 @@
   //: is what may stay, a setting or a mark with no words in it: a new key goes until it is listed.
   const TAB_KEEPS = [
     "locked-by-hand", "mm-session-started", "screensaver-now", "aiOfflineDismissed", "embeddingToastShown",
-    "shelvesOfferDismissed", "doc-focus", "doc-focus-tools", "doc-focus-sidebar",
+    "shelvesOfferDismissed", "doc-focus", "doc-focus-tools", "doc-focus-sidebar", "sealed-typed",
   ];
   //: Things gathered by hand, sealed with the typed words and handed back.
   const TAB_SEALS = ["obj-tray"];
@@ -108,6 +108,13 @@
     prefs.set(DROPPED_NOTE, "1");
   }
 
+  function dropHistories() {
+    if (typeof undoStoreClear === "function") undoStoreClear();
+    else if ("indexedDB" in window) indexedDB.deleteDatabase("memorymap-undo");
+    //: Kept diagram pictures hold their words as well (mermaid-draw.js, L-documents-130).
+    if ("indexedDB" in window) indexedDB.deleteDatabase("memorymap-mermaid");
+  }
+
   //: What is typed in an open editor joins its own kept copy or is saved, before the lock takes the session.
   async function settleOpenEdits() {
     document.dispatchEvent(new CustomEvent("typed-words-keep")); // a diagram's last keystrokes join its draft (diagram-embed.js)
@@ -117,12 +124,8 @@
     //: Stored undo histories hold document text: they go at every lock, also when no editor loaded
     //: this session (the editor's own purge runs only with it open; L-documents-125). With the
     //: bundle in, the open document's unsaved words first join its kept copy: the purge empties the editor.
-    if (typeof undoStoreClear === "function") {
-      if ((await window.keepDocEditLocally?.()) === false) prefs.set(DROPPED_NOTE, "1");
-      undoStoreClear();
-    } else if ("indexedDB" in window) indexedDB.deleteDatabase("memorymap-undo");
-    //: Kept diagram pictures hold their words as well (mermaid-draw.js, L-documents-130).
-    if ("indexedDB" in window) indexedDB.deleteDatabase("memorymap-mermaid");
+    if ((await window.keepDocEditLocally?.()) === false) prefs.set(DROPPED_NOTE, "1");
+    dropHistories();
     await window.sealOpenNoteEdit?.();
   }
 
@@ -168,6 +171,109 @@
     return true;
   }
 
+  // --- a tab whose session went away under it (L-general-3171) ---------------------
+  //
+  // Lock pressed in another tab, or a 401: the server takes nothing from this tab any more, so its words are sealed
+  // here, with the key held-files.js holds in memory (made from the vault's, `/kept-words/file-key`), and the page is
+  // loaded afresh as after a Lock pressed here. The boxes of this tab wait in its own `sessionStorage`; the kept
+  // copies every tab shares wait in `localStorage`, so a closed tab does not take them with it.
+  //
+  // **What can be kept:** every box in `TYPED_IDS`, the kept copies in `KEPT_TEXT_KEYS`, the tray, an open private
+  // note's or document's edit, and the one box being typed in that no list names (`@loose`, put in the Capture box).
+  // **What cannot:** an answer still coming in chat, a private chat, and an object moved on a board in the last
+  // moment (no server to take them, and none of it is typed words). **With no key** (an address that is not a secure
+  // one, a tab open for under three seconds, a file only this window has) nothing can be sealed: the words stay in
+  // this window's memory, out of every box, the page is not loaded afresh, and the lock screen says not to close it.
+  const HERE = "sealed-typed"; // this tab's
+  const SHARED = "sealedKept"; // every tab's, a list
+  const MAPS = ["doc-edit-drafts", "diagram-drafts"]; // one copy per document or diagram: joined, never one set for the other
+  let inMemory = null; // `[fields, ...]` that could not be sealed
+
+  //: The box being typed in that no list knows: a board card, a comment, a setting. Never a password.
+  function looseWords() {
+    const box = document.activeElement;
+    if (!box?.closest || TYPED_IDS.includes(box.id) || SEARCH_ONLY_IDS.includes(box.id) || box.type === "password") return "";
+    if (box.closest("#lock-overlay, .cm-editor, #doc-title, .note-edit-box, .note-edit-title")) return ""; // each has a copy of its own
+    const words = box.isContentEditable ? box.innerText : box.matches("textarea, input:not([type]), input[type=text]") ? box.value : "";
+    return words.trim() ? words : "";
+  }
+
+  //: Called before the cover is up, and done with the page's boxes by the time it first waits: the cover empties them.
+  async function leaveTyped() {
+    const seal = window.heldFilesKeep?.sealer?.();
+    const loose = looseWords();
+    //: Drafts the server would have held (`holdDraft`) come here instead.
+    const held = (api.heldAway = {});
+    document.dispatchEvent(new CustomEvent("typed-words-keep"));
+    window.keepDocEditLocally?.();
+    window.sealOpenNoteEdit?.();
+    const found = typedFields();
+    const fields = Object.fromEntries(found.map((el) => [el.id, el.value]));
+    if (loose) fields["@loose"] = loose;
+    if (typeof draftFromNote !== "undefined" && draftFromNote && (fields["draft-thoughts"] || fields["draft-text"])) {
+      fields["@desk-from"] = JSON.stringify({ from: draftFromNote, note: draftNoteId, label: draftNoteLabel });
+    }
+    for (const key of sealedTabKeys()) fields[`@${key}`] = tabStore((store) => store.getItem(key));
+    const shared = Object.fromEntries(KEPT_TEXT_KEYS.filter((key) => prefs.get(key, "")).map((key) => [`@${key}`, prefs.get(key, "")]));
+    for (const [key, text] of Object.entries(held)) if (text) shared[`@held:${key}`] = text;
+    for (const el of [...found, ...fieldsOf(SEARCH_ONLY_IDS)]) el.value = "";
+    if (typeof noteFormDraft !== "undefined") noteFormDraft = null;
+    dropHistories();
+
+    //: The words are in one of the two stores or in memory before their readable copy goes. One that will not fit
+    //: (`false`) waits in memory like one that cannot be sealed.
+    const store = async (words, put) => {
+      if (!Object.keys(words).length) return true;
+      const sealed = seal && (await seal(JSON.stringify(words)).catch(() => null));
+      return Boolean(sealed && put(sealed));
+    };
+    const mine = await store(fields, (sealed) => tabStore((s) => (s.setItem(HERE, JSON.stringify(sealed)), true)));
+    const all = await store(shared, (sealed) => prefs.setJSON(SHARED, [...prefs.json(SHARED, []), sealed]) !== false);
+    inMemory = [...(mine ? [] : [fields]), ...(all ? [] : [shared])];
+    for (const key of Object.keys(shared)) if (!key.startsWith("@held:")) prefs.remove(key.slice(1));
+    return !inMemory.length && !window.heldFilesKeep?.onlyHere?.();
+  }
+
+  //: What this browser sealed itself, opened: `[fields, ...]`. One whose lock is still shut (a private space's) stays.
+  async function takeSealed() {
+    api.heldAway = null;
+    const out = inMemory || [];
+    inMemory = null;
+    const open = async (sealed) => JSON.parse((await window.heldFilesKeep?.unseal?.(sealed).catch(() => null)) || "null");
+    if (tabStore((s) => s.getItem(HERE)) || prefs.has(SHARED)) await ensureModule("heldFiles");
+    const here = JSON.parse(tabStore((s) => s.getItem(HERE)) || "null");
+    const mine = here && (await open(here));
+    if (mine) {
+      tabStore((s) => s.removeItem(HERE));
+      out.push(mine);
+    }
+    const opened = new Map();
+    for (const sealed of prefs.json(SHARED, []) || []) {
+      const words = await open(sealed);
+      if (words) opened.set(sealed.box, words);
+    }
+    if (opened.size) {
+      const left = prefs.json(SHARED, []).filter((sealed) => !opened.has(sealed.box));
+      if (left.length) prefs.setJSON(SHARED, left);
+      else prefs.remove(SHARED);
+      out.push(...opened.values());
+    }
+    return out;
+  }
+
+  //: Two sets of kept copies: each document's or diagram's newest.
+  function joinMaps(now, back) {
+    const [one, two] = [now, back].map((text) => JSON.parse(text || "{}") || {});
+    for (const [id, kept] of Object.entries(two)) if (!one[id] || (kept?.at || 0) > (one[id]?.at || 0)) one[id] = kept;
+    return JSON.stringify(one);
+  }
+
+  //: A private note's or document's edit goes where it would have gone: held by the server, offered when it opens.
+  async function holdAgain(key, text) {
+    const body = JSON.stringify({ held: { [key]: text } });
+    await api("/kept-words", { method: "PUT", body, silent: true, readOnly: true, ownsAuthErrors: true, headers: key.endsWith(":new") ? {} : { "X-Workspace-ID": SPACE_ALL } });
+  }
+
   //: Where the desk's words came from is set before any box is refilled: a refill fires `input`, whose listener
   //: stores the desk in this browser unless it knows the words are a private note's.
   function takeDeskSource(fields, deskFree) {
@@ -183,14 +289,50 @@
 
   //: After an unlock: hand the sealed words back to fields that are still empty (never over
   //: something typed since), tell the fields, and offer the way to pick them up.
-  async function restoreTypedWords() {
+  //: This tab's own first: another tab's set may be for the same box.
+  //: One at a time: the lock card and a page that opened by itself (kept-words.js) may both ask.
+  let restoring = null;
+  const restoreTypedWords = () => (restoring ||= bringBack().finally(() => (restoring = null)));
+
+  async function bringBack() {
+    let back = 0;
+    for (const fields of await takeSealed()) back += (await putBack(fields)).back;
     const kept = await apiJson("/kept-words", { silent: true }).catch(() => null);
-    const entries = Object.entries(kept?.fields || {});
+    const fields = kept?.fields || {};
+    if (Object.keys(fields).length) {
+      const { back: more, left } = await putBack(fields);
+      back += more;
+      //: Words whose box is in use wait for the next unlock: they may be another tab's.
+      const waits = Object.keys(left).length;
+      await api("/kept-words", waits ? { method: "PUT", body: JSON.stringify({ fields: left }), silent: true } : { method: "DELETE", silent: true }).catch(() => {});
+    }
+    //: The document open at the lock opens again, now its kept copy is back to be offered (L-documents-146).
+    document.dispatchEvent(new CustomEvent("typed-words-back"));
+    if (prefs.has(DROPPED_NOTE)) {
+      prefs.remove(DROPPED_NOTE);
+      toast("Some unsaved document changes were too large to keep through the lock and were discarded.");
+    }
+    if (back) toast(`Your typed words are back. ${back === 1 ? "One box" : `${back} boxes`} to finish.`, false, { action: ["Where you left off", openLeftOff] });
+  }
+
+  //: One set of words into its boxes and stores: how many boxes were filled, and what is `left` because its box holds
+  //: other words.
+  async function putBack(fields) {
+    const entries = Object.entries(fields);
+    const left = {};
     //: Only onto a desk still empty: what it says belongs to the words coming back, not to newer ones.
     const deskFree = !fieldsOf(["draft-thoughts", "draft-text"]).length;
     let back = 0;
-    takeDeskSource(kept?.fields || {}, deskFree);
+    takeDeskSource(fields, deskFree);
     for (const [id, value] of entries) {
+      if (id.startsWith("@held:")) {
+        await holdAgain(id.slice(6), value).catch(() => (left[id] = value));
+        continue;
+      }
+      if (id.startsWith("@") && MAPS.includes(id.slice(1))) {
+        prefs.set(id.slice(1), joinMaps(prefs.get(id.slice(1), ""), value));
+        continue;
+      }
       if (id === `@${EDIT_DRAFT}`) {
         //: Back in this browser's store; the edit form offers it beside its note (note-edit-panels.js).
         if (!prefs.has(EDIT_DRAFT)) prefs.set(EDIT_DRAFT, value);
@@ -209,19 +351,23 @@
         continue;
       }
       const el = TYPED_IDS.includes(id) ? document.getElementById(id) : null;
+      if (el?.value && el.value !== value) left[id] = value;
       if (!el || el.value) continue;
       el.value = value;
       el.dispatchEvent(new Event("input", { bubbles: true }));
       back += 1;
     }
-    if (entries.length) await api("/kept-words", { method: "DELETE", silent: true }).catch(() => {});
-    //: The document open at the lock opens again, now its kept copy is back to be offered (L-documents-146).
-    document.dispatchEvent(new CustomEvent("typed-words-back"));
-    if (prefs.has(DROPPED_NOTE)) {
-      prefs.remove(DROPPED_NOTE);
-      toast("Some unsaved document changes were too large to keep through the lock and were discarded.");
+    //: Their own box is gone with the page (a card, a comment): under whatever the Capture box holds, and private,
+    //: since what they were part of may have been.
+    const box = fields["@loose"] && $("entry-content");
+    if (box) {
+      prefs.set("captureDraftPrivate", true);
+      createNoteSafely.lock?.sync($("entry-private"), true);
+      box.value = [box.value, fields["@loose"]].filter(Boolean).join("\n\n");
+      box.dispatchEvent(new Event("input", { bubbles: true }));
+      toast("What you were typing when the notebook locked is in the Capture box, marked private.", false, { action: ["Where you left off", openLeftOff] });
     }
-    if (back) toast(`Your typed words are back. ${back === 1 ? "One box" : `${back} boxes`} to finish.`, false, { action: ["Where you left off", openLeftOff] });
+    return { back, left };
   }
 
   //: "Where you left off": a menu of every page box that holds typed words, newest surface
@@ -260,6 +406,7 @@
 
   //: The file's whole surface: what other files and the stand-ins call (ranked row 37a).
   //: `typedWords` is the one door to the typed-words trio (one name in the shared scope, ranked row 37a).
-  const typedWords = (action) => ({ keep: keepTypedWords, restore: restoreTypedWords, open: openLeftOff, afresh: loadAfresh, typed: typedFields, drop: dropTabWords })[action]();
+  const typedWords = (action) => ({ keep: keepTypedWords, restore: restoreTypedWords, open: openLeftOff, afresh: loadAfresh, typed: typedFields,
+    drop: dropTabWords, leave: leaveTyped })[action]();
   Object.assign(window, { unlockPrivateNotes, ensureVaultOpen, typedWords });
 })();

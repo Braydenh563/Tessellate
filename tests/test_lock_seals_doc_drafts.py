@@ -32,6 +32,7 @@ const prefs = {
   has: (k) => store.has(k),
   set: (k, v) => store.set(k, String(v)),
   remove: (k) => store.delete(k),
+  json: (k, f = null) => (store.has(k) ? JSON.parse(store.get(k)) : f),
 };
 const window = globalThis;
 const document = { getElementById: () => null, dispatchEvent: () => {} };
@@ -251,9 +252,11 @@ def test_the_lock_marks_the_editor_purged_and_unlock_reopens_the_document():
     reopen = reopen[: reopen.index("\n  }\n")]
     assert "docSaveQueue.purged = false;" in reopen and 'location.hash !== `#/docs/${id}`' in reopen
     unlock = (ROOT / "vault-unlock.js").read_text(encoding="utf-8")
-    restore = unlock[unlock.index("async function restoreTypedWords()"):]
+    restore = unlock[unlock.index("async function bringBack()"):]
     restore = restore[: restore.index("\n  }\n")]
-    assert restore.index("prefs.set(id.slice(1), value)") < restore.index('new CustomEvent("typed-words-back")')
+    #: The kept copies are put back by `putBack`, waited for before the document opens again.
+    assert "prefs.set(id.slice(1), value)" in unlock[unlock.index("async function putBack("):]
+    assert restore.rindex("await putBack(") < restore.index('new CustomEvent("typed-words-back")')
     assert 'document.addEventListener("typed-words-back", docReopenAfterLock);' in cm
 
 
