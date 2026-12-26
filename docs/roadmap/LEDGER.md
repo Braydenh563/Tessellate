@@ -11,13 +11,13 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | graph | 0 | 2 | 0 | 0 | 7 | 2 |
 | chat | 0 | 28 | 4 | 1 | 21 | 32 |
 | whiteboard | 0 | 2 | 0 | 0 | 3 | 2 |
-| documents | 0 | 9 | 0 | 0 | 2 | 9 |
+| documents | 0 | 8 | 0 | 0 | 2 | 8 |
 | mindmap | 0 | 12 | 2 | 0 | 7 | 14 |
 | ui-modernisation | 0 | 30 | 0 | 0 | 23 | 30 |
 | timeline | 0 | 0 | 0 | 0 | 4 | 0 |
 | world-class | 0 | 7 | 3 | 0 | 19 | 10 |
 | general | 0 | 57 | 6 | 0 | 21 | 63 |
-| all | 0 | 147 | 15 | 1 | 107 | 162 |
+| all | 0 | 146 | 15 | 1 | 107 | 161 |
 
 ## Dispatch
 
@@ -101,7 +101,6 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-documents-9600** `documents` open, M: Citing a saved link fills in only its name and address: keep the author, day and site its page names (additive Bookmark column), as a clipped note already does. From free roam opus5, 2026-12-26. Evidence: routes_bookmarks.py _fetch keeps title, text and picture and drops webclip.extract's facts
 - [ ] **L-documents-9601** `documents` open, S: The source form does not read a pasted BibTeX or RIS entry, nor fill from a DOI. From free roam opus5, 2026-12-26. Evidence: documents-cite-form.js factsOf reads one line only
 - [ ] **L-documents-9602** `documents` open, S: A Word file's reference list has no hanging indent. From free roam opus5, 2026-12-26. Evidence: documents-word.js writes the list as plain paragraphs
-- [ ] **L-documents-9603** `documents` open, S: Edit shows a styled document's sources in the order they were cited, and Read in alphabetical order. From free roam opus5, 2026-12-26, two blind testers. Evidence: documents-cite.js draws each [@key]: line where it stands; Read, print and Word sort theirs
 - [ ] **L-documents-9604** `documents` open, S: The document toolbar has no visible way to cite a source. From free roam opus5, 2026-12-26, two blind testers. Evidence: both testers looked for a Cite button and guessed /cit; it is in the slash menu and the command palette only
 - [ ] **L-documents-8503** `documents` open, S: Find anything has no row for citing a source, and Cite a source offers the open document as its own source. From hub 18, 2026-12-26 21:55Z. Evidence: Driven at 1904ad65: Ctrl+K then cite, with a document open or not, lists Kinds of link and Paste a highlight; the Cite a source list's first item is the open document
 
