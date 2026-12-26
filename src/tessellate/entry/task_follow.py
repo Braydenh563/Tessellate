@@ -54,15 +54,19 @@ def _day_said(words: str, at: datetime) -> datetime | None:
     return clock.naive_utc(due if due.tzinfo else due.replace(tzinfo=at.tzinfo))
 
 
-def _move_with_words(reminder, old: str, new: str) -> None:  # noqa: ANN001
-    """"by Friday" made "by Monday": moved only when Friday is where the words had put it, never a time set by hand."""
+def _move_with_words(session: Session, reminder, old: str, new: str) -> None:  # noqa: ANN001
+    """"by Friday" made "by Monday": moved only when Friday is where the words had put it, never a time set by hand.
+    The old words are read as of when they placed it, so a second rewording is followed like the first."""
     now = config.user_now(deps.get_config())
-    made = clock.aware_utc(reminder.created_at).astimezone(now.tzinfo)
-    if _day_said(old, made) != clock.naive_utc(reminder.due_at):
+    read_at = reminder_repo.words_read_at(session, reminder).astimezone(now.tzinfo)
+    due = clock.naive_utc(reminder.due_at)
+    #: New words for the same day (a comma, a priority) move nothing.
+    if _day_said(old, read_at) != due or _day_said(new, read_at) == due:
         return
     to = _day_said(new, now)
     if to and to > clock.naive_utc(now):
         reminder_repo.move(reminder, to)
+        reminder_repo.moved_by_words(session, reminder, now)
 
 
 def reopened(rows: list, words: str):  # noqa: ANN201
@@ -86,7 +90,7 @@ def _carried(session: Session, reminder, old: dict, new: dict) -> bool:  # noqa:
     ticked = new["done"] and not old["done"] and not reminder.done
     if reworded:
         if not reminder.done:
-            _move_with_words(reminder, old["text"], new["text"])
+            _move_with_words(session, reminder, old["text"], new["text"])
         reminder.text = task_lines.said(new["text"])
     if ticked:
         _finish(session, reminder)

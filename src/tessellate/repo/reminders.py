@@ -15,7 +15,7 @@ from sqlalchemy.orm import Session
 
 from tessellate.ai import event_times, recognise_reminders, recognise_rules, reminder_detail
 from tessellate.core import clock, config
-from tessellate.core.database import Entry, Reminder, utcnow
+from tessellate.core.database import AuditLog, Entry, Reminder, utcnow
 from tessellate.entry import people_names
 from tessellate.entry.manager import log_action
 from tessellate.repo import Conflict, NotFound
@@ -371,6 +371,25 @@ def their_zone(tz_offset_minutes: int):  # noqa: ANN202
     if zone is not None and utcnow().replace(tzinfo=timezone.utc).astimezone(zone).utcoffset() == offset:
         return zone
     return timezone(offset)
+
+
+#: What the log says of a time a task's words moved (`entry/task_follow.py`): the moment the new words were read.
+_BY_WORDS = "moved with its words, read "
+
+
+def moved_by_words(session: Session, reminder: Reminder, read_at: datetime) -> None:
+    log_action(session, "edited", "reminder", reminder.id, f"{_BY_WORDS}{read_at.isoformat()}")
+
+
+def words_read_at(session: Session, reminder: Reminder) -> datetime:
+    """When the words that placed this reminder's time were read: the last rewording that moved it, else its making."""
+    said = session.scalar(
+        select(AuditLog.detail)
+        .where(AuditLog.entity_type == "reminder", AuditLog.entity_id == reminder.id, AuditLog.detail.like(f"{_BY_WORDS}%"))
+        .order_by(AuditLog.id.desc())
+        .limit(1)
+    )
+    return datetime.fromisoformat(said[len(_BY_WORDS):]) if said else clock.aware_utc(reminder.created_at)
 
 
 def move(reminder: Reminder, to: datetime, zone=None) -> None:  # noqa: ANN001

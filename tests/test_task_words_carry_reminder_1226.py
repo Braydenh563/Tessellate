@@ -185,3 +185,18 @@ def test_an_undo_pressed_after_the_note_was_edited_again_is_refused(client):
     undone = client.put("/entries/1", json={"content": saved["before"], "base_hash": saved["content_hash"]})
     assert undone.status_code == 200
     assert undone.json()["content_hash"] == saved["before_hash"]
+
+
+def test_each_rewording_is_followed_and_a_time_moved_by_hand_afterwards_is_not(client, monkeypatch) -> None:
+    pin_clock(monkeypatch, datetime(2026, 12, 14, 10, 0))
+    note = _note(client)
+    made = _remind(client, note, "Send the deposit form @Priya by Friday", when="")
+    pin_clock(monkeypatch, datetime(2026, 12, 24, 10, 0))
+    days = [made["due_at"][:10]]
+    for old, new in (("by Friday", "by Monday"), ("by Monday", "by Tuesday"), ("by Tuesday", "by Wednesday")):
+        _edit(client, note, old, new)
+        days.append(_reminder(client, made)["due_at"][:10])
+    assert days == ["2026-12-18", "2026-12-28", "2026-12-29", "2026-12-30"]
+    client.put(f"/reminders/{made['id']}", json={"due_at": "2027-01-08T09:00:00Z"})
+    _edit(client, note, "by Wednesday", "by Thursday")
+    assert _reminder(client, made)["due_at"][:10] == "2027-01-08"
