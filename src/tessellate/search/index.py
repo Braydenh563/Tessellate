@@ -131,6 +131,7 @@ def ensure_table(connection) -> bool:  # noqa: ANN001  # a SQLAlchemy Connection
     Alembic migration does the same; this covers a start where it did not run).
     """
     index_store.convert(connection)
+    index_store.drop_unknown(connection)
     return index_store.create(connection)
 
 
