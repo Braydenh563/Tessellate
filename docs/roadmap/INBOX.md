@@ -60,6 +60,37 @@ with its owner named in the entry.
     press Atlas moves in a lighter way until you come back, and the setting's help says so. The owner may change it.
     **The owner, ~10:37Z:** "do you have the free roam opus and sonnet agents running?" (they were set for after the open rows; both
     started now in hub 15's own free places, one Opus, one Sonnet, own branches, reviewed before a merge, L-general-6367).
+    **The owner, ~10:39Z:** "Ill want them to run again after all the open rows are closed too. make sure to do the extensive deep
+    audits of absolutely every aspect and deep part of the app down to the lowest level for everything once the open rows are all
+    closed" (L-general-6367 and 6365: neither closes on the round begun today).
+    **The owner, ~10:46Z:** "make sure that absolutely everything is optimised." (L-general-6366 widened: every part has a measured
+    number, before and after, not only the screens that were reported.)
+    **The owner, ~10:48Z:** "also make sure that each sub session fo the hubs knows if it has a question it should ask its hub"
+    (a rule in `agent_common.md`; both hubs tell their running workers now and name themselves in every brief).
+    **The owner, ~11:20Z** (asked whether to drop L-general-3210): "do whatever you think is best. Ill leave it to your
+    judgement, just make sure nothing is missing, it is all refined, it is all done, and it is the best possible app to use. do
+    research to help make your decision if necessary" (3210 closed, not built; the rows that waited for them decided or given to a
+    hub, only L-chat-920 still needs their own typing; design and scope calls are decided by the hubs with research, recorded, and
+    told, not asked; the decisions they have made already stand).
+    **The owner, ~11:30Z:** "what's the progress to finishing everything?", "I mean all the open items", "then we'll focus on all
+    the other stuff" (open rows first, by every session; no new free roam or audit until they are closed).
+    **The owner, ~11:35Z and 11:40Z:** "I thought there were 187 open items?? whatg added to it?" (answered: 121 added, one
+    closed; duplicates are joined, a new row needs its hub's yes), then "focus on finishing the things with the smallest counts to
+    get them out of the way and push harder to finish the rest of the open items" (documents, timeline, whiteboard, graph, mindmap
+    emptied first).
+    **The owner, ~11:45Z:** "after everything is closed you know the drill, more audits, more free roam agents, more optimisation, design improvement, redesign, removing slop code and slop design, improving ux, optimising, refining, polishing until there is nothing left to polish or wrong. keep testing in windows as well."
+    (the rounds of HANDOVER's "After the last open row", repeated until one finds nothing; every round also runs on Windows).
+    **The owner, ~11:50Z:** "also do the sub session workers use agents themselves to work on more things or nah?" (only for
+    look-ups until now; from now a cloud worker with several rows runs up to two of its own, `agent_common.md`).
+    **The owner, ~11:55Z:** "make sure everything is done to be the most token efficient and most productive, I dont want any usage
+    wasted" (the rule "No usage wasted" in `agent_common.md`).
+    **The owner, ~12:00Z:** "and rememeber to archive sessions that are no longer needed and are finished to free up space" (a
+    worker is archived once its report is in and nothing is unpushed, before its merge; three closed at once).
+    **The owner, ~12:02Z:** "I see a free roam sonnet agent running but not an opus one?" (Opus finished its first leg, contacts in
+    notes, now in review; both roam again once the open rows are closed).
+    **The owner, ~12:05Z:** "also ensure nothing is left half finished or not done. everything needs to be done properly to ensure
+    there arent more bugs that cost usage later" (the rule "Nothing half finished" in `agent_common.md`; every worker branch is
+    checked as landed or dropped with a reason before PR 399 merges).
 1998. **The owner's order for the end of the work** (2026-12-26 ~09:48Z, then "take these words to heart"), word for word:
     "make sure nothing Ive said has been missed. after everything is closed. I want the absolute ultimate improvement and cleanup,
     and refinement, and optimisation and polish of the app that it has ever seen. I need you to go full sicko mode. Impress me. even

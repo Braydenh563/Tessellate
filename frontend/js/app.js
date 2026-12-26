@@ -283,7 +283,7 @@ async function api(path, options = {}) {
     locked.isLockout = true;
     throw locked;
   }
-  if (!response.ok) await api.refuse(response, path, fetchOptions, silent);
+  if (!response.ok) await api.refuse(response, path, fetchOptions, silent, readOnly);
   //: A write that can leave a model running on a background thread gets the task poll looked at now, rather than up to ten seconds from now. Reported as *"notifications dont appear when generating image captions"*, and the cause is a cadence, not a missing notification. `refreshModelStatus` idles at 10s (120s behind a hidden tab), and `noticeTaskTransitions` can only announce a job it has actually *seen* in a `/tasks` payload. A caption is one model round-trip, often shorter than the gap between two idle polls, so it began and ended unobserved: no "Started" line, no status-bar job slot, nothing. The long jobs this panel was built for (a re-index, a model pull) never hit this because they outlive any poll interval.
   if (fetchOptions.method && fetchOptions.method !== "GET" && JOB_STARTING_PATH.test(path)) {
     kickBackgroundTaskPoll();
@@ -293,7 +293,7 @@ async function api(path, options = {}) {
 api.retries = 0;
 api.epoch = 0;
 //: The refusal half of `api`: reads the server's detail, logs it, and always throws.
-api.refuse = async (response, path, fetchOptions, silent) => {
+api.refuse = async (response, path, fetchOptions, silent, readOnly) => {
   const detail = await response.json().catch(() => ({}));
   const rawMsg = typeof detail.detail === 'string' ? detail.detail : JSON.stringify(detail.detail);
   let errMsg = plainHttpError(response.status, detail.detail);
@@ -314,7 +314,7 @@ api.refuse = async (response, path, fetchOptions, silent) => {
   //: A space deleted in another window falls back to "All spaces" (1031 BK3).
   if (detail.code === "unknown_space") setActiveSpace(SPACE_ALL);
   if (response.status < 500) toast.refused.add(errMsg);
-  throw Object.assign(new Error(errMsg), { status: response.status, detail: detail.detail, body: detail });
+  throw Object.assign(new Error(errMsg), { status: response.status, detail: detail.detail, body: detail, write: !silent && !readOnly && !/^(GET|HEAD)?$/.test(fetchOptions.method || "") });
 };
 // F5 (tests/test_no_bare_fetch.py)
 api.upload = (path, body, options) => api(path, { method: "POST", body, ...options });
