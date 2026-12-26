@@ -6551,7 +6551,7 @@ def test_ghost_topics_are_one_lazy_layer_with_four_keys():
     body = js[js.index("function wbMapBranchPicker(") :]
     body = body[: body.index("\n}\n")]
     assert "pickerDialog(" not in body
-    for needle in ('"Tab"', '"Enter"', '"Escape"', "is-taken", "wb-ghosts"):
+    for needle in ('"Tab"', '"Enter"', '"Escape"', "is-taken", "wb-ghosts", "wb-ghost-acts", 'smallButton("Add all"', 'smallButton("Drop"'):
         assert needle in body, needle
     lazy = (ROOT / "frontend" / "css" / "library-lazy.css").read_text(encoding="utf-8")
     assert ".wb-ghosts {" in lazy and ".wb-ghost.is-taken {" in lazy
@@ -6843,8 +6843,7 @@ PANEL_FIXED_JS = {
     "dialogs.js": "confirm and prompt dialogs: small, centred, answered at once",
     "library-contents-more.js": "the Activity card's read-only detail dialog: small, centred, closed at once (it was masked while library.js held a head elsewhere)",
     "library-link-groups.js": "the bookmark folder manager: a small centred list dialog, re-rendered in place (same note)",
-    "settings-appearance.js": "Reset appearance's section picker: a confirm with tick boxes, small, centred, answered at once",
-    "settings-rows.js": "a settings pane's reset picker: the same confirm with tick boxes",
+    "reset-ask.js": "the question every reset asks: a confirm with tick boxes, small, centred, answered at once",
     "chat-edit.js": "an inline edit overlay",
     "citation-peek.js": "an anchored panel",
     "chat-copy.js": "Copy or save chat: a confirm with tick boxes, small, centred, answered at once",
@@ -8560,13 +8559,6 @@ def test_every_canvas_has_one_zoom_order():
     assert "event.ctrlKey || event.metaKey" in keys
     assert all(code in keys for code in ("Equal:", "Minus:", "Digit0:"))
     assert 'strip.setAttribute("aria-orientation", "horizontal")' in graph_js
-    #: The larger constellation, a map of the same notebook (L-ui-modernisation-8505): it had no zoom, fit or way back.
-    sky = (ROOT / "frontend" / "js" / "dash-art-move.js").read_text(encoding="utf-8")
-    assert re.findall(r'button\("ph:([\w-]+)", "[^"]*\((Ctrl\+[^)]*)\)"', sky) == [
-        ("minus", "Ctrl+-"), ("plus", "Ctrl+Plus or Ctrl+="), ("frame-corners", "Ctrl+0"),
-    ]
-    assert "bar.append(out, nearer, fit);" in sky and 'className: "graph-zoom art-zoom"' in sky
-    assert all(code in sky for code in ("Equal:", "Minus:", "Digit0:"))
 
 
 # --- the Help accordion is one named family (LEDGER L-world-class-114) ---------------

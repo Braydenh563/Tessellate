@@ -26,7 +26,7 @@ def _run(script: str) -> dict:
         "const QUIET_TASK_KINDS = new Set();\n"
         "const taskKey = (t) => `${t.kind}:${t.name}`;\n"
         "const renderAgentRunSummary = () => {}; const endAgentRun = () => {};\n"
-        "let addAgentRun = () => ({}); const openPanelForRun = () => {};\n"
+        "let addAgentRun = () => ({}); \n"
         "const recordNotification = () => 'n'; const settleNotification = () => {};\n"
         "const taskEndingWords = () => ({});\n"
         "const agentActivityNotice = (m) => notices.push(m);\n"

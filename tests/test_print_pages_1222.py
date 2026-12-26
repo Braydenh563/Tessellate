@@ -21,6 +21,7 @@ from collections import Counter
 from pathlib import Path
 
 import pytest
+from tests._browsers import browser_run
 
 ROOT = Path(__file__).resolve().parents[1]
 CASES = {"a4": (210, 297), "letterReport": (215.9, 279.4), "a5Academic": (148, 210), "columns": (297, 210)}
@@ -45,7 +46,7 @@ def printed(tmp_path_factory: pytest.TempPathFactory) -> dict:
         node_env = {**env, "BASE": f"http://127.0.0.1:{port}", "SWEEPS": str(ROOT / "scratchpad" / "ui-sweeps"), "SCRATCH": str(out), "OUT": str(out), "THEME": theme}
         node_env.setdefault("PLAYWRIGHT_BROWSERS_PATH", "/opt/pw-browsers")
         node_env["NODE_PATH"] = os.pathsep.join(filter(None, [node_env.get("NODE_PATH", ""), "/opt/node22/lib/node_modules"]))
-        run = subprocess.run(["node", str(ROOT / "tests" / "_print_pages_live.js")], capture_output=True, text=True, env=node_env, timeout=180)
+        run = browser_run(["node", str(ROOT / "tests" / "_print_pages_live.js")], capture_output=True, text=True, env=node_env, timeout=180)
         if "Executable doesn't exist" in run.stderr or "Cannot find module" in run.stderr:
             pytest.skip("needs playwright and its browser")
         assert run.returncode == 0, f"{theme}: {run.stderr[-2000:]}"

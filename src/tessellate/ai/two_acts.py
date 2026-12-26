@@ -11,6 +11,14 @@ _ACT_AND_ACT = re.compile(rf"^(?P<a>{_VERB}\b.+?)[,;]?\s+and\s+(?:then\s+)?(?P<b
 _SAME_VERB = re.compile(r"^(?P<verb>pin|unpin|delete|remove|archive|unarchive|open)\s+(?P<a>(?:the|my)\s+.+?\bnotes?)\s+and\s+(?P<b>(?:the|my)\s+.+)$", re.I)
 
 
+_POINTS_BACK = re.compile(r"^(?:pin|unpin|star|unstar|favou?rite|unfavou?rite|delete|remove|archive|unarchive|open)\s+(?:it|that|this|them)$", re.I)
+
+
+def points_back(second: str) -> bool:
+    """A second act on whatever the first one named ("pin it")."""
+    return bool(_POINTS_BACK.match(second))
+
+
 def split(text: str) -> tuple[str, str] | None:
     """(first act, second act) as two sentences, or None for a sentence with one act."""
     said = " ".join(str(text or "").strip().rstrip(".!?").split())

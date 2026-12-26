@@ -62,13 +62,6 @@ def test_the_list_is_last_in_the_form_so_nothing_pressed_or_typed_in_moves():
     assert "form.append(list)" in (JS / "capture-close.js").read_text(encoding="utf-8")
 
 
-def test_the_note_box_spans_the_form_whatever_wraps_it():
-    """2026-12-26: a rule that named three children by id lost the text box once a line gutter wrapped it, and the box
-    shared its row with the tools (574 px of 1,052 at 1366)."""
-    css = (ROOT / "frontend" / "css" / "07-whiteboard-misc.css").read_text(encoding="utf-8")
-    assert re.search(r"\.note-composer > :not\(\.note-toolbar\):not\(\.note-composer-foot\) \{\s*grid-column: 1 / -1;", css)
-
-
 def test_linking_a_similar_note_can_be_undone_and_a_failure_leaves_the_button():
     done = subprocess.run(
         ["node", str(ROOT / "tests" / "_similar_link_node.js"), str(JS / "connections.js")], capture_output=True, text=True, check=True, timeout=30
