@@ -153,6 +153,8 @@ blend.shell = () => {
     title.textContent = document.querySelector("#tab-bar > .active .tab-label")?.textContent || "Settings";
     //: An open board is the whole page: its own bar is the line, and "Boards" on it is the way back.
     document.documentElement.toggleAttribute("data-board", tab === "library" && ["library-view-whiteboard", "wb-canvas-view"].every((id) => $(id) && !$(id).classList.contains("hidden")));
+    //: The chosen kind is on screen in the row that scrolls, however it was reached.
+    if (!blend.two.matches) return blend.shell.show(document.querySelector("#library-subtabs > .active"));
     if (!blend.wide.matches) return;
     const part = tab === "library" ? document.querySelector("#library-subtabs > .active")?.id : tab === "notes" && document.querySelector("#notes-subtabs > .active")?.getAttribute("aria-controls");
     main.classList.toggle("is-quiet", BLEND_OWN.includes(part));
@@ -162,6 +164,10 @@ blend.shell = () => {
     if (node && node.parentElement !== main) main.append(blend.borrow(node)), (node.dataset.main = here);
     for (const kid of main.children) kid.classList.toggle("is-here", kid.dataset.main === here || (kid === own && ![...main.children].some((k) => k.dataset.main === here)));
     document.documentElement.style.setProperty("--line-end", `${find.offsetWidth + main.offsetWidth + 32}px`);
+  };
+  blend.shell.show = (tab) => {
+    if (!tab?.offsetWidth) return;
+    side.scrollTo({ left: tab.offsetLeft - (side.clientWidth - tab.offsetWidth) / 2 });
   };
   blend.shell.fit = () => {
     const wide = blend.wide.matches;
@@ -178,7 +184,6 @@ blend.shell = () => {
     //: Library's choices are a column with room for one, a row that scrolls without.
     side.append(blend.borrow($("library-subtabs")), blend.borrow($("library-filters")));
     blend.two.matches ? document.body.append(side) : $("tab-library").prepend(side);
-    side.scrollLeft = 0;
     const floor = $("blend-floor");
     if (floor) blend.two.matches ? document.body.append(floor) : document.querySelector(".blend-box").after(floor);
     blend.shell.place();
@@ -620,16 +625,10 @@ blend.note = async (id, { focus = false, quiet = false } = {}) => {
   const edit = blend.el("button", "blend-edit", "Edit");
   edit.type = "button";
   edit.addEventListener("click", () => openNoteEditor(id));
-  const made = parseServerTime(entry.created_at);
-  const where = blend.el("button", "blend-where", entry.category || "Unfiled");
-  where.type = "button";
-  where.title = `Show ${entry.category || "unfiled"} notes`;
-  where.style.setProperty("--subject", categoryDotColour(entry.category || ""));
-  where.addEventListener("click", () => blend.subject(entry.category));
   const actions = item.querySelector(".entry-actions");
   //: The star is said once, by its button; the pencil is the word beside it.
   for (const twin of item.querySelectorAll(".chip.favourite, .entry-actions > button:has(.ph-pencil-simple)")) twin.remove();
-  bar.append(where, blend.el("span", "blend-made", made.toLocaleDateString(undefined, { weekday: "long", day: "numeric", month: "long" })), ...(actions ? [...actions.childNodes] : []), edit);
+  bar.append(blend.where(entry), blend.day(entry), ...(actions ? [...actions.childNodes] : []), edit);
   article.append(bar, list);
   const beside = blend.el("aside", "blend-beside");
   beside.setAttribute("aria-label", "What you already know");
@@ -642,6 +641,15 @@ blend.note = async (id, { focus = false, quiet = false } = {}) => {
   if (focus) article.tabIndex = -1, article.focus({ preventScroll: true });
   blend.note.form();
   return blend.note.aside(entry, article, beside);
+};
+blend.day = (entry) => blend.el("span", "blend-made", parseServerTime(entry.created_at).toLocaleDateString(undefined, { weekday: "long", day: "numeric", month: "long" }));
+blend.where = (entry) => {
+  const where = blend.el("button", "blend-where", entry.category || "Unfiled");
+  where.type = "button";
+  where.title = `Show ${entry.category || "unfiled"} notes`;
+  where.style.setProperty("--subject", categoryDotColour(entry.category || ""));
+  where.addEventListener("click", () => blend.subject(entry.category));
+  return where;
 };
 blend.note.aside = async (entry, article, beside) => {
   const [data, back] = await Promise.all([blend.read(), apiJson(`/entries/${entry.id}/backlinks`, { silent: true }).catch(() => null)]);
@@ -1048,6 +1056,9 @@ new MutationObserver(async (changes) => {
   list.append(beside);
   const [entry, data] = await Promise.all([fullEntry(id), blend.read()]).catch(() => []);
   if (!entry) return;
+  //: Its subject and its day stand first, as on the page a wide screen shows.
+  const day = blend.el("p", "blend-page-bar", blend.where(entry), blend.day(entry));
+  list.prepend(blend.el("li", "blend-day", day));
   beside.replaceChildren(...blend.beside(entry, data, null));
   blend.level(list, beside, blend.name(entry));
 }).observe(document.body, { childList: true });
