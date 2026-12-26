@@ -111,7 +111,7 @@ MID_LATE_TOPICS.extend(
             "id": "promises",
             "keywords": (
                 "promises", "promise", "what do i owe", "who owes me", "owed", "waiting on", "borrowed", "lent",
-                "commitments", "follow up with someone", "i said i would", "between me and",
+                "commitments", "follow up with someone", "i said i would", "between me and", "predictions", "my guesses",
             ),
             "body": (
                 "Notes, Promises lists what you owe people and what they owe you.\n"
@@ -123,6 +123,9 @@ MID_LATE_TOPICS.extend(
                 "## How a row moves\n- A later note saying it happened (Sent Priya the scope) moves it to Settled, with that sentence.\n"
                 "- One raised in more than one note is marked Came up again, and one with a day shows when it is due.\n"
                 "- One unmentioned for two months moves to Gone quiet.\n"
+                "## Guesses\n- A guess with a day or a length of time, such as I bet it rains Saturday.\n"
+                "- After that day it is asked once: Right, Wrong, Partly or Drop it.\n"
+                "- Unanswered for two months, it is let go.\n- From five marked, the counts show how they turned out.\n"
                 "- Tick one when it is done; a tick box in its note is ticked too.\n"
                 "## Rows and questions\n- Press a name for everything between you and that person.\n"
                 "- A row can be with several people: one tick covers all, and one person done leaves the rest.\n"

@@ -26,7 +26,7 @@ from __future__ import annotations
 
 from tests._app_js import frontend_text
 from tests._design import design_text
-from tests._help_text import help_more_text
+from tests._help_text import help_core_text
 import json
 import re
 import shutil
@@ -227,7 +227,7 @@ def test_the_dismiss_recipe_is_in_the_design_system():
 
 
 def test_the_guide_says_the_banners_can_be_closed():
-    text = help_more_text()
+    text = help_core_text()
     assert "close button" in text and "new session" in text
 
 

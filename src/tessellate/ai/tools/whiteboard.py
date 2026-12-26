@@ -817,7 +817,8 @@ def _read_mindmap(session: Session, args: dict) -> dict:
     and a separate list of parent ids will reconstruct the tree wrongly, or
     not at all.
     """
-    from tessellate.api.routes_whiteboard import _board_settings, _build_tree, _map_objects
+    from tessellate.entry.board_state import _board_settings
+    from tessellate.entry.board_tree import _build_tree, _map_objects
 
     raw_board_id = args.get("board_id")
     if raw_board_id in (None, ""):
@@ -869,10 +870,8 @@ def _create_mindmap(session: Session, args: dict) -> dict:
     next node off, and a small model handed an empty map reliably stalls
     there.
     """
-    from tessellate.api.routes_whiteboard import (
-        MAP_TOPIC_KIND,
-        _store_board_settings,
-    )
+    from tessellate.core.board_model import MAP_TOPIC_KIND
+    from tessellate.entry.board_state import _store_board_settings
     from tessellate.core.database import WhiteboardObject
 
     title = str(args.get("title") or "").strip()
@@ -932,7 +931,7 @@ def _map_from_note(session: Session, args: dict) -> dict:
     (WHITEBOARD_PLAN row 9). The same build as the note menu's Make a mind
     map (`routes_map_from_notes.map_from_note_entry`), so it is the same map
     with or without a model."""
-    from tessellate.api.routes_map_from_notes import map_from_note_entry
+    from tessellate.entry.map_from_note import map_from_note_entry
 
     if args.get("note_id") is None:
         raise ToolError("note_id is required: which note should the map be made from?")
@@ -954,7 +953,7 @@ def _map_from_note(session: Session, args: dict) -> dict:
 
 
 def _map_node_board_and_kind(session: Session, args: dict) -> tuple[int, str]:
-    from tessellate.api.routes_whiteboard import MAP_REFERENCE_KINDS, MAP_TOPIC_KIND
+    from tessellate.core.board_model import MAP_REFERENCE_KINDS, MAP_TOPIC_KIND
 
     raw_board_id = args.get("board_id")
     if raw_board_id in (None, ""):
@@ -973,7 +972,7 @@ def _map_node_board_and_kind(session: Session, args: dict) -> tuple[int, str]:
 
 
 def _map_node_text_and_ref(session: Session, args: dict, kind: str) -> tuple[str, int | None]:
-    from tessellate.api.routes_whiteboard import MAP_REFERENCE_KINDS
+    from tessellate.core.board_model import MAP_REFERENCE_KINDS
 
     text = str(args.get("text") or "").strip()
     ref_id = None
@@ -1018,7 +1017,7 @@ def _add_map_node(session: Session, args: dict) -> dict:
     coordinate at all, the server places the node beside its parent, so
     the only thing it has to get right is which node is the parent.
     """
-    from tessellate.api.routes_whiteboard import _next_position
+    from tessellate.entry.board_tree import _next_position
     from tessellate.core.database import WhiteboardObject
 
     board_id, kind = _map_node_board_and_kind(session, args)

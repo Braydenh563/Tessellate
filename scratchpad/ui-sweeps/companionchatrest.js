@@ -31,7 +31,7 @@ const measure = () => {
     }
   }
   const cut = Math.max(0, ...ink.map((p) => Math.max(-p.left, -p.top, p.right - innerWidth, p.bottom - innerHeight)));
-  return { at: [nmb.x, nmb.y].map(Math.round), perch: nmb.perch, pose: nmb.pose, legs: nmb.legs, over: Math.round(worst), who: String(who).slice(0, 60), cut: Math.round(cut), cutBy: cut > 1 ? ink.find((p) => Math.max(-p.left, -p.top, p.right - innerWidth) >= cut - 0.01)?.name.slice(0, 30) : "", moving: Boolean(nmb.anim && nmb.anim.playState === "running") || buddy.classList.contains("nmb-walking") };
+  return { at: [nmb.x, nmb.y].map(Math.round), perch: nmb.perch, pose: nmb.pose, legs: nmb.legs, act: nmb.act || "", over: Math.round(worst), who: String(who).slice(0, 60), cut: Math.round(cut), cutBy: cut > 1 ? ink.find((p) => Math.max(-p.left, -p.top, p.right - innerWidth) >= cut - 0.01)?.name.slice(0, 30) : "", moving: Boolean(nmb.anim && nmb.anim.playState === "running") || buddy.classList.contains("nmb-walking") };
 };
 (async () => {
   let bad = 0; let looks = 0;

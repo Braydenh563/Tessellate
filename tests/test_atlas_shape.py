@@ -1461,7 +1461,10 @@ def test_an_act_is_eased_into_as_well_as_out_of():
     assert "const change = joined ? () => (leave(), into()) : into;" in AVATARS
     assert 'if (lidsOnly || (was === "peekdown" && act === "peekback")) change();' in AVATARS
     assert "else nameMarkBuddyBlend(buddy, change, NMB_CURVE.blend);" in AVATARS
-    assert "const leave = () => {\n    if (easeOut) nameMarkBuddyEase(buddy, 1800);\n    buddy.classList.remove(`nmb-act-${was}`);" in AVATARS
+    # (L-general-8500: the slow way out goes on between the two, in the same style pass as the act's class comes off.)
+    leave = AVATARS[AVATARS.index("const leave = () => {\n    if (easeOut) nameMarkBuddyEase(buddy, 1800);\n") :]
+    leave = leave[: leave.index("\n  };")]
+    assert leave.index('buddy.classList.add("nmb-unwind");') < leave.index("buddy.classList.remove(`nmb-act-${was}`);")
     ms = int(re.search(r"NMB_CURVE = \{\s*blend: (\d+),", AVATARS).group(1))
     assert 250 <= ms <= 500
 

@@ -335,7 +335,7 @@
   $("onboarding-next").addEventListener("click", onboardingNext);
   $("onboarding-skip").addEventListener("click", () => closeOnboarding());
 
-  // Moved from app.js (its gzip cap); `startApp` loads this bundle for it
+  // `startApp` loads this bundle for it
   // only while the question is unanswered.
   // First-run "Dev view or User view?" prompt for the desktop app, gated on its
   // own preference (console_view_intro_seen). Two fixed bugs: it fired on a

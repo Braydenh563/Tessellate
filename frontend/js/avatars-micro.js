@@ -60,7 +60,8 @@
   const hold = (el, to, ms, out = 0.18, back = 0.72) => play(el, [{ ...to, offset: out }, { ...to, offset: back }], ms);
   const eyesOf = (fig) => fig.querySelector(".nm-eyes");
   const faceOf = (fig) => fig.querySelector(".nm-buddy-head");
-  const lidsOf = (fig) => fig.querySelector(".nm-blinks") || eyesOf(fig);
+  //: Every group of lids, not the first: a figure may draw one for each eye (INBOX 1644).
+  const lidsOf = (fig) => { const lids = [...fig.querySelectorAll(".nm-blinks")]; return lids.length ? lids : [eyesOf(fig)]; };
 
   //: The eyes go first and fast, the face follows a beat after and less far: a head with two flat layers that reads as turning.
   function look(fig, x, y, ms) {
@@ -80,8 +81,8 @@
     },
     tilt(fig, t) { hold(fig, { rotate: `${(Math.random() < 0.5 ? -1 : 1) * between(2.5, 5)}deg` }, between(1600, 3000) * t, 0.22, 0.75); },
     breath(fig, t) { play(fig, [{ scale: "0.992 1.022", offset: 0.35 }, { scale: "1.014 0.982", offset: 0.62 }], 2600 * t); },
-    slowblink(fig, t) { play(lidsOf(fig), [{ scale: "1 0.08", offset: 0.38 }, { scale: "1 0.08", offset: 0.56 }], 900 * t); },
-    doubleblink(fig) { play(lidsOf(fig), [{ scale: "1 0.08", offset: 0.2 }, { scale: "1 1", offset: 0.45 }, { scale: "1 0.08", offset: 0.7 }], 420, { easing: "linear" }); },
+    slowblink(fig, t) { for (const lid of lidsOf(fig)) play(lid, [{ scale: "1 0.08", offset: 0.38 }, { scale: "1 0.08", offset: 0.56 }], 900 * t); },
+    doubleblink(fig) { for (const lid of lidsOf(fig)) play(lid, [{ scale: "1 0.08", offset: 0.2 }, { scale: "1 1", offset: 0.45 }, { scale: "1 0.08", offset: 0.7 }], 420, { easing: "linear" }); },
     admire(fig, t) {
       look(fig, 1, 0.9, 2000 * t);
       const arm = fig.querySelector(".nmb-arm-r:not(.nmc-raised)");

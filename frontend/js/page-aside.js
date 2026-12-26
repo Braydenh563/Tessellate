@@ -37,8 +37,9 @@
     handle.setAttribute("tabindex", "0");
     handle.setAttribute("aria-label", `Resize ${name}: arrow keys, or drag`);
     handle.title = "Drag to resize; double-click to reset";
-    //: `.sidebar-resize` gives the look; here it sits in column 3 as a grid item, on the panel's left edge.
-    Object.assign(handle.style, { position: "static", gridArea: "1 / 3", justifySelf: "start", translate: "-50% 0" });
+    //: `.sidebar-resize` gives the look; here it sits in column 3 as a grid item, from the page card's edge
+    //: over the gap (`.layout`'s 0.5rem) into the panel's padding, so it never lies on the page's own scrollbar.
+    Object.assign(handle.style, { position: "static", gridArea: "1 / 3", justifySelf: "start", translate: "-0.5rem 0" });
     handle.hidden = true; // shown with the panel
     panel.after(handle);
     const room = () => Math.floor(panel.getBoundingClientRect().width + (page()?.getBoundingClientRect().width || 0)) - reading - 2;

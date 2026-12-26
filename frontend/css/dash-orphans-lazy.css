@@ -66,3 +66,40 @@
   min-block-size: var(--target-min);
   margin-block: calc((1lh - var(--target-min)) / 2);
 }
+
+/* The Digest card: the day, the week, what has gone quiet, one even step apart. An empty part takes no step. */
+.digest-widget {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+.digest-widget > :empty {
+  display: none;
+}
+.digest-widget .eyebrow {
+  margin: 0 0 var(--space-2);
+}
+.digest-week > :is(p, ul) {
+  margin-block: 0 var(--space-2);
+}
+.digest-week ul {
+  padding-inline-start: 1.25em;
+}
+.digest-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+.dash-list.digest-quiet {
+  margin-inline: 0;
+}
+.dash-list.digest-quiet > li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  column-gap: var(--space-3);
+  padding-inline: 0;
+}

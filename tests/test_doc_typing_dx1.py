@@ -427,8 +427,8 @@ def test_a_widget_moved_by_a_key_reads_its_place_when_pressed():
 @needs_node
 def test_a_fresh_frame_closure_is_known_by_its_source():
     lag = unwrapped((JS / "lag-watch.js").read_text(encoding="utf-8"))
-    fns = "\n".join(_function(lag, h) for h in ("function lagStackOwner(", "function lagRafOwner("))
-    const = re.search(r"^const LAG_RAF = .*$", lag, re.M).group(0)
+    fns = "\n".join(_function(lag, h) for h in ("function lagStackOwner(", "function lagRafOwner(", "function lagAsked("))
+    const = re.search(r"^const LAG_RAF = .*?;$", lag, re.M | re.S).group(0)
     got = _node(
         const
         + "\n"
@@ -459,8 +459,8 @@ def test_a_long_fresh_frame_closure_is_known_by_its_source():
     took a stack (`lagRafOwner`, 46 ms self of the 2,000-note hover profile at
     4x CPU). A long source is known by its length, head and tail."""
     lag = unwrapped((JS / "lag-watch.js").read_text(encoding="utf-8"))
-    fns = "\n".join(_function(lag, h) for h in ("function lagStackOwner(", "function lagRafOwner("))
-    const = re.search(r"^const LAG_RAF = .*$", lag, re.M).group(0)
+    fns = "\n".join(_function(lag, h) for h in ("function lagStackOwner(", "function lagRafOwner(", "function lagAsked("))
+    const = re.search(r"^const LAG_RAF = .*?;$", lag, re.M | re.S).group(0)
     got = _node(
         const
         + "\n"

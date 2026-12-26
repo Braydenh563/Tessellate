@@ -10,7 +10,7 @@ from tests._cat_node import run
 
 
 def test_the_loader_returns_every_entry() -> None:
-    assert len(catalogue.entries()) == 327  # intent moved: the hard landing's roll went (L-general-3301); three later entries (L-world-class and companion rows, see CHANGELOG), E3 and E5 added entries, P7 added react.note_milestone, L-chat-7 react.writing_stretch, L173 lower.float, L-general-801 face.asleep
+    assert len(catalogue.entries()) == 329  # intent moved: the hard landing's roll went (L-general-3301); three later entries (L-world-class and companion rows, see CHANGELOG), E3 and E5 added entries, P7 added react.note_milestone, L-chat-7 react.writing_stretch, L173 lower.float, L-general-801 face.asleep; L-general-8500 added act.trick and move.own_ride
     assert catalogue.load()["moods"]
 
 

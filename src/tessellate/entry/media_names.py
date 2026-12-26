@@ -67,7 +67,7 @@ def _meant(session: Session, old: str, item) -> tuple[list[str], dict[str, str]]
 
 def _blocked(session: Session, item, fresh: list[str]) -> str | None:  # noqa: ANN001
     """Why the embeds may not be written as the name now, or None."""
-    if _private(session, item):
+    if _private(session, item) and not wiki_names.inside(session, item):
         return "private"
     if not all(map(wiki_names.writable_name, fresh)):
         return "unwritable"
@@ -91,8 +91,8 @@ def _plan(session: Session, old: str, item) -> dict:  # noqa: ANN001
     private = wiki_names._private_holders(session, shows, SimpleNamespace(id=None)) if meant else 0
     return {
         "swap": swap,
-        "notes": [row for row in references_repo.entries_holding(session, like) if shows(row.content)],
-        "documents": [row for row in documents_repo.writing(session, like) if shows(row.content)],
+        "notes": [row for row in wiki_names._notes(session, like) if shows(wiki_names._text(row))],
+        "documents": [row for row in wiki_names._documents(session, like) if shows(row.content)],
         "boxes": 0,  # a board draws its own pictures; a text box shows the words
         "private": private,
         "locked": False,
@@ -121,7 +121,8 @@ def offer(session: Session, old: str, item) -> dict:  # noqa: ANN001
     found = {"old": old, "new": new, "notes": 0, "documents": 0}
     if not old or len(old) > 300 or old.lower() == new.lower():
         return found
-    plan = _plan(session, old, item)
+    with wiki_names._in_its_space(session, item):
+        plan = _plan(session, old, item)
     found |= {"notes": len(plan["notes"]), "documents": len(plan["documents"]), **wiki_names._left(plan)}
     if plan["blocked"] and (found["notes"] or found["documents"]):
         found["blocked"] = plan["blocked"]
@@ -130,7 +131,8 @@ def offer(session: Session, old: str, item) -> dict:  # noqa: ANN001
 
 def rewrite(session: Session, kind: str, old: str, item) -> dict | None:  # noqa: ANN001
     """Those embeds written as the name now, one commit and one Undo for all of them; None when they may not be."""
-    plan = _plan(session, old.strip(), item)
-    if plan["blocked"]:
-        return None
-    return wiki_names.apply(session, plan, kind, item.id, f"renamed ![[{old.strip()}]]")
+    with wiki_names._in_its_space(session, item):
+        plan = _plan(session, old.strip(), item)
+        if plan["blocked"]:
+            return None
+        return wiki_names.apply(session, plan, kind, item.id, f"renamed ![[{old.strip()}]]")

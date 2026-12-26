@@ -578,6 +578,7 @@ HELP_TOPICS: list[dict] = [
             "- Longer ones stay with the chat model. This needs two or more chat models and a utility model.\n"
             "- A model you pick for a feature, or with Regenerate with, always wins.\n"
             "## The No model connected banner\n- It sits above Ask, Chat and the writing desk, and Atlas still answers from your notes.\n"
+            "- Its close button hides it until a new session.\n"
             "- Under Model backend, Hide the \"No model connected\" notices hides it for good, saved on this device.\n"
             "- Or use the arrow beside Connect a model: Hide these popups, then Show them again in the toast."
         ),
@@ -893,7 +894,7 @@ HELP_TOPICS: list[dict] = [
             "Atlas is this app's in-app guide, named for a book of maps.\n"
             "## What it answers\n- It answers how-to questions about Tessellate itself from the app's own help: where a feature lives, what a setting does, which tab to be on.\n"
             "- Advice questions (should I use categories or tags?) get a recommendation first, then the topics it comes from.\n"
-            "- It cannot read your notes or documents, so ask the Chat or Ask tab for those.\n"
+            "- Ask it about your notes and it answers from them, as Chat does. Every answer says which it used, and offers the other when either could fit.\n"
             "- Nothing said to it is saved. The conversation is gone on reload, and \"New chat\" clears it now.\n"
             "- With no model running it still answers from the help, put together for your question.\n"
             "- The Help topic tab above the answer shows the topic word for word.\n"

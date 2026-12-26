@@ -414,7 +414,7 @@ def test_docker_installed_but_stopped_and_no_git_says_which_problem(client, monk
     monkeypatch.setattr(searxng_manager, "source_available", lambda: False)
 
     detail = client.get("/websearch/searxng/status").json()["detail"]
-    assert "daemon isn't running" in detail
+    assert "installed but not running" in detail
     assert "Docker Desktop" in detail
 
 

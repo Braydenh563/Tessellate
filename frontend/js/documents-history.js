@@ -396,6 +396,7 @@
     edit: { icon: "ph:pencil-simple", label: "You" },
     ai: { icon: "ph:sparkle", label: "AI edit" },
     restore: { icon: "ph:clock-counter-clockwise", label: "Restored" },
+    conflict: { icon: "ph:pencil-simple", label: "Kept your version" },
   };
 
   //: A code file is counted in lines, prose in words (L-documents-297).

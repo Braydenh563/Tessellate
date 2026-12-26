@@ -5,7 +5,7 @@ from __future__ import annotations
 
 import pytest
 
-from tessellate.api.routes_board_library import transform_path as tp
+from tessellate.entry.board_place import transform_path as tp
 
 
 @pytest.mark.parametrize(

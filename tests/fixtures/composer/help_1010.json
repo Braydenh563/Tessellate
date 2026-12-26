@@ -295,7 +295,7 @@
    "question": "how do I search by tag",
    "topic": "search",
    "sentence_id": "search#6",
-   "cue": "Operators such as tag:work, cat:work, -word",
+   "cue": "Typed filters such as tag:work, cat:work, -word",
    "controls": [
     "finder-input"
    ]

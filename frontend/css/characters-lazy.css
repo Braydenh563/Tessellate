@@ -140,7 +140,7 @@
 }
 
 /* The mark wears Atlas's own face once atlas.js has drawn it (the host
-   carries `data-atlas-avatar`): the disc's tint goes, the drawing fills it.
+   carries `data-atlas-avatar`): the drawing fills the disc.
    The popup agent's head wears the same, a size down; Find anything's
    Atlas row wears it in line with its words. */
 .atlas-mark:has(> .nm-atlas) {
@@ -1792,9 +1792,9 @@ html[data-motion="reduced"]:not([data-buddy-motion="full"]) .nm-atlas .atl-cast-
 
 #nm-buddy[data-pose="hang"] .nm-buddy-face { transform-origin: 50% 0; }
 
-/* Peeking over the bottom bar it is a strip of head: the ribbon reached 3 to 8px over Send on a phone and the tail's tip
+/* Peeking over the bottom bar it is a strip of head: the ribbon reached 3 to 8px over Send on a phone, a yawn's arms 4px, the tail's tip
    11px past the window's edge (L-general-8510). */
-#nm-buddy[data-legs="peek"] :is(.atl-band, .nmp-coil, .atl-lw-tail) { display: none; }
+#nm-buddy[data-legs="peek"] :is(.atl-band, .nmp-coil, .atl-lw-tail, .nmb-hold) { display: none; }
 
 #nm-buddy[data-pose="float"] .nm-buddy-face { transform-origin: 50% 50%; }
 
@@ -4235,7 +4235,7 @@ html[data-motion="reduced"]:not([data-buddy-motion="full"]) .nm-atlas .atl-cast-
 .nm-atlas[data-atlas-mood="focused"] {
   --atl-tail: -2deg; --atl-star: 1;
   --atl-crest: -2deg;
-  --atl-brow-y: 0.2px; --atl-knit: 3deg; --atl-lid: 0.26; --atl-py: 1.6px; --atl-ps: 0.85;
+  --atl-brow-y: 0.2px; --atl-knit: 3deg; --atl-lid: 0.18; --atl-py: 1.6px; --atl-ps: 0.85;
   --atl-m-smile: 0; --atl-m-rest: 1; --atl-cheek: 0.2;
   --atl-tilt: -7deg; --atl-head-y: 1.4px;
 }
@@ -4876,13 +4876,9 @@ html[data-motion="reduced"]:not([data-buddy-motion="full"]) .nm-atlas .atl-cast-
   display: none;
 }
 
-/* A step smaller than the disc and dropped a little, so the ears' tips,
-   which reach the viewBox's top corners, land inside the round and the
-   shoulders run out of its foot, the way a portrait is framed. */
-.sheet-card-corner .sheet-title > .atlas-mark > .nm-atlas {
-  width: 86%;
-  height: 86%;
-  translate: 0 8%;
+/* A portrait is the head and shoulders: at 40px the rings were lines across the face and the ribbon a shape over it. */
+.atl-portrait :is(.atl-ring, .atl-band, .atl-astral, .atl-tail) {
+  display: none;
 }
 
 /* While a modal dialog is up (Find anything, Settings, any sheet), the

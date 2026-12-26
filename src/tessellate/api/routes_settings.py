@@ -21,7 +21,7 @@ from tessellate import __version__
 from tessellate.ai import budget as run_budget
 from tessellate.ai import librarian, persona_draft, presets, skill_composer, skills, writing_guides
 from tessellate.ai.writing_guides import MAX_GUIDES, GuideItem
-from tessellate.api.settings_apply import (  # the write path lives there
+from tessellate.entry.settings_apply import (  # the write path lives there
     _apply_preference,
     _heard,
     _validated_preference,

@@ -218,7 +218,8 @@ def seeded_hour(seed: int, hour: int, side: str | None = None) -> dict:
     `side`, only what that side has built. The acts, tail poses, lower sways and faces shown, and the longest hold."""
     d, ids, rng = doc(), by_id(), random.Random(seed)
     parts_rng = random.Random(seed * 7919 + 1)  # its own stream: building a part row must not reshuffle the acts drawn
-    acts = [e for e in entries() if e["kind"] == "idle_act" and e.get("w", 0) > 0 and (side is None or has_side(e, side))]
+    #: Atlas's hour: an act only a companion of your own has (`who`: act.trick, L-general-8500) is not one it can pick.
+    acts = [e for e in entries() if e["kind"] == "idle_act" and e.get("w", 0) > 0 and "who" not in e and (side is None or has_side(e, side))]
     parts = {e["id"] for e in entries() if side is None or has_side(e, side)}
     t, mood, mood_until, recent, last_end = 0.0, "content", 0.0, [], {}
     seen: dict[str, set] = {"acts": set(), "tail": set(), "lower": set(), "face": set()}

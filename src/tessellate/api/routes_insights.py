@@ -810,7 +810,7 @@ def composed_week(session: Session) -> str:
     """The weekly digest with no model, from the rows (`review_digest.week`)."""
     from tessellate.ai import review_digest
 
-    return review_digest.week(session, user_now(deps.get_config()))
+    return review_digest.week(session, user_now(deps.get_config()), headed=True)
 
 
 #: What a digest composed with no model is captioned (CHAT_PLAN P7).
@@ -818,11 +818,12 @@ NO_AI_LABEL = "Your notes, no AI"
 
 
 @router.post("/digest/stream")
-def weekly_digest_stream(session: Session = Depends(get_session)) -> StreamingResponse:
+def weekly_digest_stream(composed: bool = False, session: Session = Depends(get_session)) -> StreamingResponse:
     """The weekly digest, streamed token by token (NDJSON).
 
     Same content as POST /digest, this one just arrives progressively, so a
-    slow local model shows words instead of a spinner.
+    slow local model shows words instead of a spinner. `composed` asks for the
+    one no model writes, which costs nothing to bring up to date.
     """
     notes = _digest_notes(session)
     config = deps.get_config()
@@ -837,7 +838,7 @@ def weekly_digest_stream(session: Session = Depends(get_session)) -> StreamingRe
             yield event({"type": "answer", "delta": composer_compose.said_plain("none_week")})
             yield event({"type": "done", "cacheable": True})
             return
-        if not ollama.is_running():
+        if composed or not ollama.is_running():
             #: With no model the composer says the week (owner-1026b K3); not
             #: cached, so a model, once on, writes the next one.
             yield event({"type": "source", "label": NO_AI_LABEL})

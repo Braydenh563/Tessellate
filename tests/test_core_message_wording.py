@@ -61,7 +61,14 @@ class Source:
 
 
 SOURCES: tuple[Source, ...] = (
+    #: Routes' own sentences that moved down with the work they belong to (L-general-3734).
+    Source("entry/board_place.py", calls=("_fail",), keywords=("detail",)),
+    Source("entry/boards.py", keywords=("detail",)),
+    Source("entry/reminders.py", keywords=("detail",)),
+    Source("entry/reminder_events.py", keywords=("detail",)),
+    Source("entry/sample_notebook.py", keywords=("detail",)),
     Source("core/bundled_updates.py", consts=("UNREADABLE",)),
+    Source("api/document_bundle.py", consts=("NOT_ONE", "TOO_MANY", "TOO_HEAVY")),
     Source("core/update_verify.py", consts=("UNCHECKABLE", "MISMATCH", "UNSIGNED", "UNNAMED", "WRONG_VERSION", "WRONG_FILE", "NOT_NEWER", "CANNOT_OPEN")),
     Source("ai/edit_lock.py", consts=("SAID",)),
     Source("ai/currency_update.py", consts=("SENTENCES",), returns=("locked",)),
@@ -144,6 +151,7 @@ ALLOWLIST: dict[tuple[str, str], str] = {
     ),
     ("search/searxng_install.py", "{}"): "re-raises egress.OfflineLockError, a sentence written for a person (core/egress.py refuse_if_locked)",
     ("core/webclip.py", "{}"): "UnsafeUrl is a sentence written for a person (core/security.py, checked above)",
+    ("entry/sample_notebook.py", "{}"): "a shut vault's own sentence (private_space.NeedsKey), as the capture route says it",
     ("search/websearch.py", "{}"): "UnsafeUrl is a sentence written for a person (core/security.py, checked above)",
     ("search/searxng_process.py", "{}"): (
         "re-raises `_install_state['error']`, which was itself the text of a "
@@ -344,7 +352,6 @@ REVIEWED_COMPUTED: dict[tuple[str, str], str] = {
     ("routes_hello.py", "NO_LOCALHOST"): "a constant in routes_hello.py, checked below",
     ("routes_hello.py", "REFUSAL"): "api/this_computer.py REFUSAL, one fixed sentence",
     ("routes_origin_handoff.py", "REFUSAL"): "api/this_computer.py REFUSAL, one fixed sentence",
-    ("routes_board_library.py", "detail"): "_fail's callers pass literals and f-strings of counts and names, which collect() checks",
     ("routes_import.py", "importer.too_many(exc.count)"): "entry/importer.py too_many, one sentence with two numbers",
     ("routes_settings_transfer.py", "importer.too_many(exc.count)"): "entry/importer.py too_many, one sentence with two numbers",
     ("routes_import.py", "str(exc)"): "TooBig from entry/app_import.py, one fixed sentence",
@@ -352,7 +359,7 @@ REVIEWED_COMPUTED: dict[tuple[str, str], str] = {
     ("wb_config.py", "_refusal(exc)"): "api/wb_config.py: its validators' own ValueError sentences or WRONG_KIND, checked in SOURCES",
     ("wb_convert.py", "detail"): "_refuse's callers pass literals and f-strings of size caps and the format's name",
     ("wb_import.py", "detail"): "one of two literal sentences, chosen by what the XMind archive holds",
-    ("routes_auth.py", "WRONG_PASSWORD_LINE"): "a constant in routes_auth.py, one fixed sentence",
+    ("routes_auth.py", "PIN_ELSEWHERE_LINE if elsewhere else WRONG_PASSWORD_LINE"): "two constants in routes_auth.py, fixed sentences",
     ("routes_blind.py", "NOT_RUNNING"): "a constant in routes_blind.py, one fixed sentence",
     ("routes_llama_server.py", "str(exc)"): "EngineError from ai/llama_server.py: literal sentences, with the download's file and platform names",
     ("routes_mcp_servers.py", "str(exc)"): "ToolError from ai/mcp_tools.py and ai/mcp_client.py: literal sentences",
@@ -400,6 +407,7 @@ REVIEWED_COMPUTED: dict[tuple[str, str], str] = {
     ("routes_files.py", "edit_message"): "core/docview.py editability",
     ("routes_files.py", "str(exc)"): "ValueError and FileExistsError from entry/manager.py, ValueError from core/ocr.py set_language",
     ("routes_learned.py", "str(exc)"): "ValueError from ai/learning.py record and ai/facts.py set_switches",
+    **{("document_bundle.py", name): "a constant in document_bundle.py, checked in SOURCES" for name in ("NOT_ONE", "TOO_MANY", "TOO_HEAVY")},
     ("routes_mentions.py", "LINK_UNSAFE_WHY"): "a constant in routes_mentions.py, checked below",
     ("routes_models.py", "str(exc)"): "ValueError from ai/model_manager.py known_feature",
     ("routes_models.py", "reason"): "core/security.py check_backend_url",

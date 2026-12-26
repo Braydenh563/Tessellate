@@ -37,7 +37,8 @@ DOCK_ROW_MOST = 7
 
 
 def test_the_status_bar_takes_no_more_doorways_than_it_has() -> None:
-    tools = _parsed().zone_controls.get("tools", [])
+    #: The menu itself is where a doorway folds to (L-ui-modernisation-6975), not one more of them.
+    tools = [name for name in _parsed().zone_controls.get("tools", []) if name != "status-more"]
     assert 0 < len(tools) <= TOOLS_ZONE_MOST, (
         f"the status bar's tools zone holds {len(tools)} controls ({tools}) and the most is {TOOLS_ZONE_MOST}: "
         "fold a doorway into a menu (kebabMenu) before adding another"

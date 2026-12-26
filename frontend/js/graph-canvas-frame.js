@@ -129,6 +129,15 @@
     gcBalanceFit(s, placedLabels, left);
   }
 
+  //: The fit, then the reveal once it is settled and every name is seated; a seating still under way asks for a frame of its own.
+  function gcFitThenReveal(s, placedLabels) {
+    gcFitWhenSeated(s, placedLabels);
+    if (s.revealAfterFit && !(s.fitCheck > 0) && !s.seatJob) {
+      s.revealAfterFit = false;
+      GC.gcReveal(s);
+    }
+  }
+
   //: Whether this frame's label canvas may be kept for the next one: the map is at rest on its own canvas, no
   //: layout, drag or hover is running, the full draw is not dear, and the camera has been still a moment.
   function gcFrameKeepable(s) {
@@ -291,11 +300,7 @@
     const keepable = gcFrameKeepable(s);
     let labelBase = null;
     if (s.paintMode !== "dim" && s.paintMode !== "still" && !unseen && GC.gcDrawLabels(ctx, s, placedLabels, fadeStep, k, keepable && !othersFading ? () => (labelBase = GC.gcDrawLabels.keep(s)) : null)) f.fading = true;
-    if (!over) gcFitWhenSeated(s, placedLabels);
-    if (!over && s.revealAfterFit && !(s.fitCheck > 0)) {
-      s.revealAfterFit = false;
-      GC.gcReveal(s);
-    }
+    if (!over) gcFitThenReveal(s, placedLabels);
 
     f.othersFading = othersFading;
     f.labelBase = labelBase;
@@ -394,12 +399,11 @@
     );
   }
 
-  //: **A small diamond on a line says it has a reason** (the owner, 2026-12-25: "because of the colour on links in the
-  //: graph now, I cant tell if links do or dont have a reason"). Weight alone said it (`GC_EDGE_REASONED`), and a line
-  //: between two categories is thinned and one the app is unsure of thinner still, so a reasoned bridge drew finer
-  //: than a plain link. The mark is the ink on every line, whatever its colour or weight, and dots are round, so it
-  //: is not a note. A line too short on screen to carry it goes without.
-  const GC_REASON_PX = 4.5;
+  //: **A dot on a line says it has a reason, on the links of the note pointed at** (the owner, 2026-12-25: "I cant tell
+  //: if links do or dont have a reason"; then 2026-12-26, of a diamond on every such line: "they look wierd and out of
+  //: place"). Most links have one, so a mark on each covered the map; at rest the heavier line says it. A line too
+  //: short on screen to carry the dot goes without.
+  const GC_REASON_PX = 3;
   const GC_REASON_LINE_PX = 34;
 
   //: The middle of the line as it is drawn: the bow's own middle, or a computed layout's path measured once.
@@ -420,22 +424,21 @@
   }
 
   function gcMarkReasons(f, lines) {
-    const { s, ctx, k, curvedLinks } = f;
+    const { s, ctx, k, curvedLinks, over, hl } = f;
+    if (over ? s.searchOver : !hl.hovering) return; // nothing is pointed at
     if (s.tree?.box) return; // drawn as squares or stacked arcs, not lines with a middle to read
     const levels = new Map();
     for (let i = 0; i < lines.length; i += 2) {
       const edge = lines[i], level = lines[i + 1];
       const { source: a, target: b } = edge;
+      if (!over && a.id !== s.hoveredId && b.id !== s.hoveredId) continue;
       if (!edge._reasoned || !level || Math.hypot(a.x - b.x, a.y - b.y) * k < GC_REASON_LINE_PX) continue;
       if (!levels.has(level)) levels.set(level, new Path2D());
       const { x, y } = gcLineMiddle(s, edge, a, b, curvedLinks);
       const r = GC_REASON_PX / k;
       const path = levels.get(level);
-      path.moveTo(x, y - r);
-      path.lineTo(x + r, y);
-      path.lineTo(x, y + r);
-      path.lineTo(x - r, y);
-      path.closePath();
+      path.moveTo(x + r, y);
+      path.arc(x, y, r, 0, 2 * Math.PI);
     }
     ctx.setLineDash([]);
     ctx.lineWidth = 2 / k;
