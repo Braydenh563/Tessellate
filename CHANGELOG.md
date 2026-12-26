@@ -7,6 +7,7 @@ below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
 
+- Graph: a map of thousands of notes pauses less while it first settles, because the names are prepared a few at a time.
 - Graph: the map's top bar is the head of its card like every other page's, and its `?` follows the count of notes. On a phone it stays in the `⋯` menu.
 - Graph: opening a map is smoother. The dots are drawn first and the names follow a moment later, instead of one long pause while every name is placed.
 - Search: when a damaged search index and a damaged note are found together, the repair writes nothing at all, and one that a full disk stops leaves search working (it had taken the index away first).
