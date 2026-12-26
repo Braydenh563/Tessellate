@@ -624,6 +624,8 @@ function paletteCommands() {
     { label: "ph:pi Symbols", keywords: "symbol symbols arrow greek currency euro degree copyright maths character insert", about: "Arrows, maths, Greek, currency and writing marks; one goes where you were writing, or is copied.", keys: "Ctrl+'", act: () => popupToolMaths.glyph("symbol") },
     //: Over a note, Chat or a board's text; an open document has its own "Insert an equation" row (docPaletteCommands), so this one steps aside there.
     ...(editor.some((c) => /equation/i.test(c.label)) ? [] : [{ label: "ph:function Insert equation", keywords: "equation formula maths math latex fraction root integral matrix insert write", about: "The equation editor, over the box you were writing in: Insert puts it there as TeX, or Copy takes it.", keys: "Alt+=", act: () => openMathEditor({ target: popupToolMaths.box(paletteCaughtNow().target) }) }]),
+    //: With no document open the editor's own "Cite a source" row is absent; this one says where citing is.
+    ...(editor.some((c) => /cite a source/i.test(c.label)) ? [] : [{ label: "ph:quotes Cite a source", keywords: "cite citation reference bibliography footnote harvard apa mla document", about: "Open a document, then press Cite.", act: () => switchTab("documents") }]),
     //: A list with ticks on screen (L-ui-modernisation-25): the three keys navigation.js answers, as palette rows, through the same scope.
     ...(openSelectionScope() ? [
       { label: "ph:checks Select all in this list", keywords: "select all tick every row batch", about: "Ticks every row of the list on screen.", keys: "Ctrl+A", act: () => openSelectionScope()?.selectAll() },
