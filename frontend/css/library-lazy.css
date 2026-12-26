@@ -9324,6 +9324,15 @@ Every other embed in this editor draws an *object* through the renderer
   border-radius: var(--radius-sm);
 }
 
+.wb-map-node[data-look="calm"][data-body="picture"][data-level] {
+  padding: var(--space-2);
+}
+
+.wb-map-node[data-look="calm"] .wb-map-node-picture {
+  aspect-ratio: 16 / 9;
+  max-height: none;
+}
+
 .wb-map-node-icon {
   flex: 0 0 auto;
   /* Part ink: the branch colour alone was 1.63 to 2.42:1 on the topic (L-ui-modernisation-3064, 3:1). */
@@ -13082,7 +13091,7 @@ sheet-host.doc-history-dialog {
   display: inline-flex;
   align-items: center;
   gap: var(--space-1);
-  min-height: 1.6em;
+  min-height: max(1.6em, 24px);
   padding: 0 var(--space-2);
   border: 1px solid color-mix(in srgb, var(--wb-branch) 45%, transparent);
   border-radius: var(--radius-md);
@@ -13101,29 +13110,9 @@ sheet-host.doc-history-dialog {
   background: color-mix(in srgb, var(--wb-branch) 18%, var(--card));
 }
 
-/* A stamp is a toggle per person and has a menu (INBOX 1493): the chip, then
-   the shared ⋯ (`kebabMenu`), squared to the chip's own height. Yours is the
-   filled chip. */
-.wb-map-stamp-wrap {
-  display: inline-flex;
-  align-items: center;
-}
-
+/* A stamp is a toggle per person; its options open from the chip (right-click, hold, Shift+F10). Yours is the filled chip. */
 .wb-map-stamp[aria-pressed="true"] {
   background: color-mix(in srgb, var(--wb-branch) 24%, var(--card));
-}
-
-.wb-map-stamp-wrap .menu-wrap {
-  display: inline-flex;
-}
-
-.wb-map-stamp-wrap .kebab-opener {
-  width: 1.6em;
-  min-width: 0;
-  height: 1.6em;
-  min-height: 0;
-  padding: 0;
-  font-size: 0.75em;
 }
 
 .wb-map-stamp .ph {
@@ -13131,8 +13120,7 @@ sheet-host.doc-history-dialog {
 }
 
 @media (pointer: coarse) {
-  .wb-map-stamp,
-  .wb-map-stamp-wrap .kebab-opener {
+  .wb-map-stamp {
     min-height: var(--target-min);
     min-width: var(--target-min);
   }
@@ -15889,6 +15877,11 @@ textarea.field-lines,
     z-index: -2;
   }
 }
+@media (pointer: coarse) {
+  .wb-map-node[data-look="calm"].wb-map-chosen-parent > .wb-map-collapse {
+    visibility: visible;
+  }
+}
 .wb-map-node[data-look="calm"].wb-map-collapsed > .wb-map-collapse {
   display: none;
 }
@@ -17313,6 +17306,7 @@ textarea.field-lines,
 #library-view-whiteboard:is(.wb-presenting, .wb-viewing) .wb-map-resize-grip,
 #library-view-whiteboard:is(.wb-presenting, .wb-viewing) .wb-map-plus-layer,
 #library-view-whiteboard:is(.wb-presenting, .wb-viewing) .wb-map-edge-handle,
+#library-view-whiteboard:is(.wb-presenting, .wb-viewing) .wb-map-edge-end,
 #library-view-whiteboard:is(.wb-presenting, .wb-viewing) .wb-sketch-handle-group,
 #library-view-whiteboard:is(.wb-presenting, .wb-viewing) .wb-multi-handle-group,
 #library-view-whiteboard:is(.wb-presenting, .wb-viewing) .wb-sketch-selection-box,
@@ -18958,4 +18952,11 @@ button.library-image-text:is(:hover, :focus-visible) {
 [data-same-fact] .library-image-age,
 [data-same-fact] .library-image-age + .library-file-meta-sep {
   display: none;
+}
+
+/* A chosen topic's strip stands where the tool bar is on a phone (L-mindmap-6401). */
+@media (max-width: 599.98px) {
+  #library-view-whiteboard:has(#wb-map-strip:not(.hidden)) #wb-tool-group {
+    visibility: hidden;
+  }
 }

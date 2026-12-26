@@ -219,7 +219,7 @@
  "type-focus.js::chatTypeTarget#0": 35,
  "update-dialogs.js::checkForUpdate#0": 29,
  "whiteboard-arrange.js::wbResizeOnce#0": 28,
- "whiteboard-bar.js::wbUpdateSelectionBar#0": 89,
+ "whiteboard-bar.js::wbUpdateSelectionBar#0": 88,
  "whiteboard-connectors.js::wbApplyLineJumps#0": 34,
  "whiteboard-connectors.js::wbElbowRoute#0": 53,
  "whiteboard-connectors.js::wbLinkPathD#0": 55,

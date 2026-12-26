@@ -757,8 +757,8 @@ def _calm_rows(rows: list[tuple], owners: list, tree_parents: dict, topics: dict
         if data is not None:
             x, y, kind, label, colour, w, h, shape = row
             level = levels.get(owner, 2)
-            if not (data.get("sized") or data.get("image")):
-                w, h = _calm_box(level, str(data.get("content") or label))
+            if not data.get("sized"):
+                w, h = (175, 135) if data.get("image") else _calm_box(level, str(data.get("content") or label))
             if not (data.get("shape") or data.get("fill") or data.get("core")):
                 shape = CALM_SHAPES[level]
             row = (x, y, kind, label, colour, w, h, shape)
