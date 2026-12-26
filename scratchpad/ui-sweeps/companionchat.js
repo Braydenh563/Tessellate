@@ -9,7 +9,9 @@
 // scratchpad/fake_openai_server.py), sampled while it thinks and after it
 // lands: the class it wears (`nmb-think`), where it went, and what it did.
 //
-// Env: W (1440; 390 boots a phone), KIND (atlas), FAKE (8774), SHOT (a tag
+// Env: W (1440; 390 boots a phone), H (900), KIND (atlas), FAKE (8774; "none"
+// leaves the composer answering), RELOAD=1 (open on Chat again after the turn,
+// so it is placed there and not away), SHOT (a tag
 // for screenshots in out/buddy-chat-*.png). Exits 1 when the drawn figure
 // overlaps a protected control by more than 2px at any sample where it is
 // not on its way somewhere (a frame of a move is printed, marked moving).
@@ -24,6 +26,9 @@ async function sample(page, label) {
   return page.evaluate((label) => {
     const buddy = document.getElementById("nm-buddy");
     if (!buddy) return { label, missing: true };
+    //: Away on this page (`nmb-away`): it keeps the last page's place with nothing drawn, which read as covering
+    //: a reply at 700x500 where nothing stood (L-general-8510).
+    if (getComputedStyle(buddy).visibility === "hidden") return { label, away: true, perch: nmb.perch, over: {} };
     //: The drawn parts only: the box's empty corners are not ink.
     //: A part is ink only when it and every group around it is drawn: the
     //: props (a moon, a book, a page) are in the figure at opacity 0.
@@ -89,9 +94,9 @@ async function sample(page, label) {
 
 (async () => {
   const phone = W < 700;
-  const { browser, page } = await boot({ viewport: { width: W, height: phone ? 844 : 900 }, ...(phone ? { hasTouch: true, isMobile: true } : {}) });
+  const { browser, page } = await boot({ viewport: { width: W, height: Number(process.env.H || (phone ? 844 : 900)) }, ...(phone ? { hasTouch: true, isMobile: true } : {}) });
   const fake = process.env.FAKE || "8774";
-  await page.evaluate(async (port) => apiJson("/models/provider", { method: "POST", body: JSON.stringify({ provider: "openai", base_url: `http://127.0.0.1:${port}/v1` }) }).catch((e) => ({ error: String(e) })), fake);
+  if (fake !== "none") await page.evaluate(async (port) => apiJson("/models/provider", { method: "POST", body: JSON.stringify({ provider: "openai", base_url: `http://127.0.0.1:${port}/v1` }) }).catch((e) => ({ error: String(e) })), fake);
   //: Through lib.js setBuddy: the select's change listener is in the lazy Settings bundle, so a bare change event fell on nothing.
   await setBuddy(page, process.env.KIND || "atlas");
   await page.evaluate(() => switchTab("chat"));
@@ -113,11 +118,24 @@ async function sample(page, label) {
   }
   await page.waitForTimeout(5000);
   rows.push(await sample(page, "settled"));
+  if (process.env.RELOAD) {
+    await page.reload({ waitUntil: "domcontentloaded" });
+    await page.waitForTimeout(1500);
+    if (await page.isVisible("#lock-password").catch(() => false)) {
+      await page.fill("#lock-password", "testpassword123");
+      await page.click("#lock-submit");
+    }
+    await page.waitForTimeout(3000);
+    await page.evaluate(() => switchTab("chat"));
+    await page.waitForTimeout(12000);
+    rows.push(await sample(page, "opened on Chat"));
+  }
   if (process.env.SHOT) await page.screenshot({ path: `${OUTDIR}/buddy-chat-${W}-settled-${process.env.SHOT}.png` });
   let bad = false;
   for (const row of rows) {
     const o = Object.entries(row.over || {}).filter(([, v]) => parseFloat(v) > 2);
     if (o.length && !row.moving) bad = true;
+    if (row.away) { console.log(`${row.label}: away from Chat (nothing drawn)`); continue; }
     console.log(`${row.label}: ${row.perch}/${row.pose}${row.legs ? `/${row.legs}` : ""} act=${row.act || "-"}${row.think ? " think" : ""}${row.reading ? " reading" : ""} on ${row.on} (${row.where}) fig ${row.fig}${o.length ? `  OVER ${JSON.stringify(Object.fromEntries(o))} hits=${row.hits}${row.moving ? " (moving)" : ""} at ${row.at} stop ${row.stopBox}` : ""}`);
   }
   const last = rows[rows.length - 1];
