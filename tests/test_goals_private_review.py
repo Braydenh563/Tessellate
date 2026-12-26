@@ -10,12 +10,13 @@ from __future__ import annotations
 
 import json
 import sqlite3
+from datetime import datetime
 
 from sqlalchemy import select
 
 from tessellate import mcp_server
 from tessellate.core import deps, events, vault
-from tessellate.core.database import Goal, Reminder, utcnow
+from tessellate.core.database import Goal, Reminder
 from tessellate.entry import private_once, sync_reminders
 from tessellate.search import index
 from tests.test_goals_sealed_8440 import (  # noqa: F401  (signed_in is a fixture)
@@ -113,7 +114,7 @@ def test_no_lister_link_or_sync_names_a_private_goals_step(signed_in):
 
         rows = list(session.scalars(select(Reminder)))
         assert reminder_texts(session, rows) == {rid: PRIVATE_REMINDER}
-        assert query_kinds._reminders(query_kinds.Book(session, utcnow())) == []
+        assert query_kinds._reminders(query_kinds.Book(session, datetime(2026, 12, 26, 12))) == []
         assert _keeps_to_itself(session, rows[0])
         assert sync_reminders.Reminders().owners(session, None)[rid] is None
     finally:
