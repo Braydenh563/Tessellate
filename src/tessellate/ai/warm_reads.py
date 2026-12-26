@@ -44,29 +44,32 @@ def warm(session_factory=None) -> None:  # noqa: ANN001
     first request to pay as before."""
     if _DONE["ran"] and not emptied():
         return
-    _DONE.update(ran=True, at=text_memo.times_forgotten())
-    try:
-        from tessellate.ai import insights, reading, realise
+    from tessellate.core import afterunlock
 
-        realise.count_noun(2, "note")
-        realise.count_noun(2, "box")
-        insights.notebook(_NOTES, date(2026, 2, 20))
-        reading.read("in 5 minutes", now=datetime(2026, 2, 20, 9, 0))
-        if session_factory is not None:
-            from tessellate.ai import factgraph, kept_numbers_store, promises
-            from tessellate.core import afterunlock, read_scope
+    with afterunlock.turn():
+        _DONE.update(ran=True, at=text_memo.times_forgotten())
+        try:
+            from tessellate.ai import insights, reading, realise
 
-            turns = afterunlock.Turns()
-            with session_factory() as session:
-                for note in insights.recent_notes(session):
-                    factgraph.facts(note)
-                    turns.rest()
-                #: About 0.4 ms a note holding a figure, once per process (`kept_numbers._READ`); no shut private space.
-                read_scope.rescope(session, read_scope.every_open_space(session))
-                kept_numbers_store.read_ahead(session, turns)
-                promises.read_ahead(session, turns)
-    except Exception:  # noqa: BLE001  # a warm-up that fails changes nothing but the first request's time
-        logger.debug("reads warm-up did not run; the first request builds them", exc_info=True)
+            realise.count_noun(2, "note")
+            realise.count_noun(2, "box")
+            insights.notebook(_NOTES, date(2026, 2, 20))
+            reading.read("in 5 minutes", now=datetime(2026, 2, 20, 9, 0))
+            if session_factory is not None:
+                from tessellate.ai import factgraph, kept_numbers_store, promises
+                from tessellate.core import read_scope
+
+                turns = afterunlock.Turns()
+                with session_factory() as session:
+                    for note in insights.recent_notes(session):
+                        factgraph.facts(note)
+                        turns.rest()
+                    #: About 0.4 ms a note holding a figure, once per process (`kept_numbers._READ`); no shut private space.
+                    read_scope.rescope(session, read_scope.every_open_space(session))
+                    kept_numbers_store.read_ahead(session, turns)
+                    promises.read_ahead(session, turns)
+        except Exception:  # noqa: BLE001  # a warm-up that fails changes nothing but the first request's time
+            logger.debug("reads warm-up did not run; the first request builds them", exc_info=True)
 
 
 def warm_in_background(session_factory) -> None:  # noqa: ANN001

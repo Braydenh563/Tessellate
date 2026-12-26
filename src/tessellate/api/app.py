@@ -718,7 +718,8 @@ def _startup_maintenance() -> None:
         for index, (step, words) in enumerate(steps):
             run.say(f"{words}.")
             try:
-                getattr(module, step)()
+                with afterunlock.turn():
+                    getattr(module, step)()
             except Exception:  # noqa: BLE001  # one step must not stop the next
                 logging.getLogger("tessellate.startup").warning("startup maintenance step %s failed", step, exc_info=True)
                 run.say(f"That step did not finish: {words.lower()}. Settings, Logs has the detail.")
@@ -1070,7 +1071,8 @@ def _warm_tidy_at_launch() -> None:
     if power.allowed("warmup"):
         from tessellate.api import routes_tidy
 
-        routes_tidy.warm_summary()
+        with afterunlock.turn():
+            routes_tidy.warm_summary()
 
 
 def _warm_reads_again() -> None:
