@@ -752,6 +752,12 @@
   //: atlas-lazy.css), which the compositor moves with no restyle; it still blinks. A press, a key, a wheel or a touch anywhere
   //: in the app is "in use", typing far from it too, so its clock is its own (`rest.at` counts only what is near the figure).
   atlasTailCalm.rest.left = () => performance.now() - atlasTailCalm.rest.pressAt > atlasTailCalm.rest.lightAfter;
+  atlasTailCalm.rest.pressed = (type) => {
+    if (type === "pointermove") return;
+    const r = atlasTailCalm.rest;
+    r.pressAt = performance.now();
+    if (r.light) r.idle();
+  };
   atlasTailCalm.rest.lighten = (box, on) => {
     const r = atlasTailCalm.rest;
     if (r.light === on) return;
@@ -870,10 +876,7 @@
     document.addEventListener(type, (event) => {
       const r = atlasTailCalm.rest;
       //: Back at the app: the light motion ends, at the first idle moment after what the press does.
-      if (type !== "pointermove") {
-        r.pressAt = performance.now();
-        if (r.light) r.idle();
-      }
+      r.pressed(type);
       if (type === "keydown" && !atlasTailCalm.rest.mine(event)) return;
       //: Nor is a board's own pan or zoom (`resting`): counted, it played the 103 loops after every gesture (mapperf zoom step 0, 39 to 145ms).
       if (globalThis.document?.querySelector?.("#nm-buddy")?.hasAttribute?.("data-board-moving")) return;

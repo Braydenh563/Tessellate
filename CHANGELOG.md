@@ -10,6 +10,7 @@ below). Versioning is `0.x` while the app stabilises.
 - Links: where several notes start with the same words, a `[[link]]` is stored for the one a click opens (pinned, then newest), not the oldest.
 ## [Unreleased]
 
+- Desktop companion: a figure with big ears, wings, claws or a tail is drawn whole in its small window; its edges were cut off before.
 - Companions: 73 kinds of creature are redrawn so each reads at a glance, down to the small round picture: a pig with folded ears, a snake with coils and one tail, a crab with real claws, an octopus and a kraken with tentacles, a shark, a sheep in its wool. A saved figure keeps every pick and gets the better body; people and costumed figures are as they were.
 - Names: a dice button gives a random name, beside your name in Settings, Profile and on the welcome, beside your companion's name and a saved companion's, and beside a new persona's. A companion's name suits what it is, and Undo brings back one you typed.
 - Settings: Undo of a setting shows the old value in its field again at once. The value was put back, but the page in front kept showing the other.

@@ -324,7 +324,7 @@
     const { creature, bodyPath } = ctx;
     const look = { class: "nmc-sheen", fill: "none", stroke: "#ffffff", "stroke-opacity": 0.55, "stroke-width": 2.2, "stroke-linecap": "round" };
     const round = bodyPath.includes("C5 14 16 4 32 4");
-    if (round || !creature) return ctx.make("path", { ...look, d: "M12 14 Q16 6 25 4" }, parent);
+    if (round || !creature) return ctx.make("path", { ...look, d: "M14 16.5 Q17.5 9.5 25.5 7.6" }, parent);
     const top = Number(bodyPath.match(/^M\S+ (\S+)/)[1]);
     return ctx.make("path", { ...look, d: bodyPath, pathLength: 100, "stroke-dasharray": "6 100", "stroke-dashoffset": -89, transform: `translate(4.8 ${((top + 26) * 0.15).toFixed(2)}) scale(0.85)` }, parent);
   };

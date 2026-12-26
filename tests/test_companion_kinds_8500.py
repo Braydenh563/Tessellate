@@ -157,3 +157,19 @@ def test_a_claw_and_a_tail_have_their_own_way_with_an_act() -> None:
     wear = (JS / "avatars-wear.js").read_text(encoding="utf-8")
     holds = wear[wear.index("function nmHolds") : wear.index("const nmWingGrown")]
     assert "nmHandArt(ctx" in holds
+
+
+def test_the_desktop_window_draws_a_wide_figure_smaller_and_never_cuts_it() -> None:
+    """The 112 by 152 window cut a cat's ears, a crab's claws and a shark's fin; the sweep is deskcompanion.js."""
+    desk = (ROOT / "frontend" / "js" / "desk-companion.js").read_text(encoding="utf-8")
+    draw = desk[desk.index("  function draw() {") : desk.index("// --- locked or open")]
+    assert draw.index("replaceChildren(figure)") < draw.index("fitFigure(figure)")
+    fit = desk[desk.index("async function fitFigure") : desk.index("  function draw() {")]
+    assert "SIZES.rest" in fit and "Math.min(1," in fit
+
+
+def test_no_two_functions_of_the_desktop_page_share_a_name() -> None:
+    """The later of two wins without a word: a second `fit` left the first one never run."""
+    desk = (ROOT / "frontend" / "js" / "desk-companion.js").read_text(encoding="utf-8")
+    names = re.findall(r"^  (?:async )?function (\w+)\(", desk, re.M)
+    assert len(names) == len(set(names)), sorted({n for n in names if names.count(n) > 1})

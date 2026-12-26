@@ -73,6 +73,52 @@
     return "Atlas";
   }
 
+  //: **A wide figure fits its window** (L-general-8500: the window cut a crab's claws, a shark's fin and a snake's tail).
+  //: The figure's shown pictures are read for their first and last painted column and row, and one that reaches past the
+  //: resting window is drawn that much smaller, from its feet; one that fits keeps the size the stylesheet gives it.
+  //: Atlas has its own framing (it is no `nm-cached` picture), so it is left as it is.
+  async function fitFigure(figure) {
+    const box = $("desk-figure");
+    box.style.scale = "";
+    const pictures = [...figure.querySelectorAll(".nm-cached img")].filter((img) => img.checkVisibility({ opacityProperty: true }));
+    const paint = await Promise.all(pictures.map((img) => painted(img.src).catch(() => null)));
+    if (!figure.isConnected) return;
+    const middle = box.getBoundingClientRect();
+    const [centre, feet] = [middle.left + middle.width / 2, middle.bottom];
+    const reach = { side: 1, up: 1 };
+    pictures.forEach((img, i) => {
+      const seen = paint[i];
+      if (!seen) return;
+      const at = img.getBoundingClientRect();
+      reach.side = Math.max(reach.side, centre - (at.left + seen.left * at.width), at.left + seen.right * at.width - centre);
+      reach.up = Math.max(reach.up, feet - (at.top + seen.top * at.height));
+    });
+    const [width, height] = SIZES.rest;
+    const share = Math.min(1, (width / 2 - 1) / reach.side, (height - 1) / reach.up);
+    if (share < 1) box.style.scale = String(Number(getComputedStyle(box).scale) * share);
+  }
+
+  //: Where a picture has paint, as shares of its box; null for an empty one. The picture names a shape but no size, and
+  //: a canvas draws such a one letterboxed or not at all, so a copy that fills a small square is read.
+  async function painted(src, size = 48) {
+    const img = new Image();
+    img.src = src.replace("%3Csvg", `%3Csvg%20width%3D%22${size}%22%20height%3D%22${size}%22`);
+    await img.decode();
+    const canvas = Object.assign(document.createElement("canvas"), { width: size, height: size });
+    const pen = canvas.getContext("2d", { willReadFrequently: true });
+    pen.drawImage(img, 0, 0);
+    const { data } = pen.getImageData(0, 0, size, size);
+    const seen = { left: size, right: 0, top: size };
+    for (let i = 0; i < size * size; i += 1) {
+      if (data[i * 4 + 3] < 40) continue;
+      const x = i % size;
+      seen.left = Math.min(seen.left, x);
+      seen.right = Math.max(seen.right, x + 1);
+      seen.top = Math.min(seen.top, Math.floor(i / size));
+    }
+    return seen.right ? { left: seen.left / size, right: seen.right / size, top: seen.top / size } : null;
+  }
+
   function draw() {
     const name = seed();
     //: The key holds the parts you chose as well as the name: the same name with a changed look is a new
@@ -80,7 +126,9 @@
     const key = `${name}|${JSON.stringify(nameMarkOwnFor(name) || {})}`;
     if (key === seedShown) return;
     seedShown = key;
-    $("desk-figure").replaceChildren(characterFor(name).figure());
+    const figure = characterFor(name).figure();
+    $("desk-figure").replaceChildren(figure);
+    fitFigure(figure);
     $("desk-pet").setAttribute("aria-label", `${name}, your companion. Click for the menu, right-click for settings, drag to move it.`);
   }
 

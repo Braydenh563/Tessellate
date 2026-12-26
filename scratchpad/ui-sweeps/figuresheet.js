@@ -73,10 +73,13 @@ function paint({ sheet, people }) {
     }
   } else if (sheet === "costumes" || sheet === "kinds") {
     const part = sheet === "costumes" ? "costume" : "kind";
-    const values = K.NM_NEW_PARTS ? K.NM_NEW_PARTS[part]() : [];
+    //: An older ref has no kind to pick: there an animal came from the name alone, so its name is what is drawn.
+    const byName = !K.NM_NEW_PARTS && part === "kind";
+    const values = K.NM_NEW_PARTS ? K.NM_NEW_PARTS[part]() : byName ? Object.keys(K.NAME_MARK_CREATURES) : [];
+    const draw = (value, i, w, mode) => (byName ? figure(value, w, mode) : styled({ [part]: value }, w, mode, people[i % 12]));
     for (const [w, mode] of [[118, "figure"], [40, "mark"], [24, "mini"]]) {
       const row = add("div", w > 100 ? "r wide" : "r", root);
-      values.forEach((value, i) => cell(row, styled({ [part]: value }, w, mode, people[i % 12]), w > 100 ? value : ""));
+      values.forEach((value, i) => cell(row, draw(value, i, w, mode), w > 100 ? value : ""));
     }
   } else {
     const base = { look: "neutral", mood: "happy", hair: "none", hat: "none", eyewear: "none", hand: "none", outfit: "tee", skin: "peach", hairtone: "brown" };
@@ -187,11 +190,12 @@ async function check(page, theme) {
     page.on("pageerror", (e) => console.error(e.message));
     await page.setContent(`<!doctype html><html data-theme="${theme}" data-mode="${theme}"><head></head><body></body></html>`);
     await page.addStyleTag({ content: css });
-    await page.addStyleTag({ content: `body{margin:0;padding:12px;background:${paper}!important;color:${ink};font:11px system-ui}.r{display:flex;flex-wrap:wrap;gap:10px;margin:8px 0;align-items:end}.r.wide{gap:44px 26px;margin-top:44px}.c small{position:relative;z-index:1;margin-top:2px;padding:0 3px;border-radius:4px;background:${paper}}.sil svg *{fill:${ink}!important;stroke:${ink}!important}.sil svg [fill=none]{fill:none!important}.round{border-radius:50%;overflow:hidden;box-shadow:0 0 0 1px ${ink}33;line-height:0}.c{display:flex;flex-direction:column;align-items:center;gap:2px}h3{margin:8px 0 0}*,*::before,*::after{animation:none!important;transition:none!important}.nmp,.nmb-hold{display:none}` });
+    await page.addStyleTag({ content: `html{background:${paper}!important}body{margin:0;padding:12px;background:${paper}!important;color:${ink};font:11px system-ui}.r{display:flex;flex-wrap:wrap;gap:10px;margin:8px 0;align-items:end}.r.wide{gap:44px 26px;margin-top:44px}.c small{position:relative;z-index:1;margin-top:2px;padding:0 3px;border-radius:4px;background:${paper}}.sil svg *{fill:${ink}!important;stroke:${ink}!important}.sil svg [fill=none]{fill:none!important}.round{border-radius:50%;overflow:hidden;box-shadow:0 0 0 1px ${ink}33;line-height:0}.c{display:flex;flex-direction:column;align-items:center;gap:2px}h3{margin:8px 0 0}*,*::before,*::after{animation:none!important;transition:none!important}.nmp,.nmb-hold{display:none}` });
     await page.addScriptTag({ content: STUBS });
     for (const code of js) await page.addScriptTag({ content: code });
     if (CHECK === "kinds") return check(page, theme);
     for (const sheet of ["people", "faces", "parts", "shuffle", "costumes", "kinds", "atlas"].filter((s) => !ONLY.length || ONLY.includes(s))) {
+      if (sheet === "costumes" && (await page.evaluate(() => !window.AvatarKit.NM_NEW_PARTS))) continue; // none at an older ref
       await page.evaluate(paint, { sheet, people: PEOPLE });
       const file = path.join(OUT, `${sheet}-${REF ? "now" : "proposed"}-${theme}.png`);
       await page.screenshot({ path: file, fullPage: true });
