@@ -1970,7 +1970,7 @@ MORE_TOPICS.append({
     "id": "technical-names",
     "keywords": (
         "technical names", "technical name", "plain names", "plain name", "simple names", "simple name",
-        "jargon", "other name", "renamed", "used to be called", "compression", "quantisation", "quantization",
+        "jargon", "other name", "was renamed", "used to be called", "compression", "quantisation", "quantization",
     ),
     "body": (
         "The app says things in plain words. Turn on Technical names in Settings, Appearance to read the technical ones instead.\n"
