@@ -34,9 +34,9 @@
   text-align: start;
 }
 .doc-written-mark.is-newest {
-  color: var(--accent-text, var(--accent));
+  color: var(--accent-text);
 }
-button.doc-written-mark:hover {
+button.doc-written-mark:is(:hover, :focus-visible) {
   background: none;
   color: var(--text);
   text-decoration: underline;
@@ -69,20 +69,20 @@ button.doc-written-mark:hover {
 }
 @container doc-page (min-width: 68.75rem) {
   #doc-panes.reading > #doc-preview.has-written {
-    padding-inline: calc(var(--doc-gutter) + 10rem);
+    padding-inline: calc(var(--doc-gutter) + 5 * var(--control-h-lg));
   }
   /* The block bar's own room (09-editor.css), kept, so the words stand exactly where they stood. */
   @media (hover: hover) {
     #doc-panes.reading > #doc-preview.has-written {
-      padding-inline-end: calc(var(--target-min) + 2 * var(--space-1) + 2px + var(--space-2) + 10rem);
+      padding-inline-end: calc(var(--target-min) + 2 * var(--space-1) + 2px + var(--space-2) + 5 * var(--control-h-lg));
     }
   }
   /* As wide as Read's own cap (04-chat-dock-appearance.css, and 09-editor.css for the serif) and the two margins. */
   #tab-documents:not(.doc-wide) #doc-panes.reading > #doc-preview.has-written {
-    max-width: calc(var(--doc-measure) + 2 * var(--doc-gutter) + 20rem);
+    max-width: calc(var(--doc-measure) + 2 * var(--doc-gutter) + 10 * var(--control-h-lg));
   }
   #tab-documents.doc-serif:not(.doc-wide) #doc-panes.reading > #doc-preview.has-written {
-    max-width: calc(82ch + 20rem);
+    max-width: calc(82ch + 10 * var(--control-h-lg));
   }
   #doc-panes.reading > .has-written > .doc-written-mark {
     position: absolute;
@@ -91,7 +91,7 @@ button.doc-written-mark:hover {
     align-items: flex-end;
     width: 8.75rem;
     min-height: 0;
-    margin: var(--written-at, 0) 0 0;
+    margin: var(--written-at, 0px) 0 0;
     padding-block: 0.25em;
     text-align: end;
   }
