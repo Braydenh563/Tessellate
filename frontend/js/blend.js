@@ -208,7 +208,7 @@ blend.menu = (opener, fill) => {
   if (was) return was.hidePopover();
   const items = [];
   let group = 1;
-  fill((icon, word, real) => real && items.push({ label: `${icon.replace("ph ph-", "ph:")} ${word}`, group, disabled: Boolean(real.disabled), run: () => real.disabled || (menu.hidePopover(), real.click()) }), () => group++);
+  fill((icon, word, real) => real && items.push({ label: `${icon.replace(/^ph ph-([\w-]+).*$/, "ph:$1")} ${word}`.trim(), group, disabled: Boolean(real.disabled), run: () => real.disabled || (menu.hidePopover(), real.click()) }), () => group++);
   //: The rows, their arrow keys and typing to one are the app's menu; the popover, its look and its place are the blend's.
   const menu = kebabMenu(items, opener.textContent.trim() || "More").querySelector(".action-menu");
   menu.className = "blend-more-menu";
