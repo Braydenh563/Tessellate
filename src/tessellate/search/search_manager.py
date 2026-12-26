@@ -562,6 +562,53 @@ def warm(session: Session, query: str, embeddings: EmbeddingService) -> bool:
     return query_vector(embeddings, subject) is not None
 
 
+def _meaning_scores(session: Session, query: str, embeddings: EmbeddingService):
+    """`(entry_ids, scores, valid)` for the query over every stored vector, `[]` with nothing to score, or None
+    with no embeddings."""
+    import numpy as np
+
+    query_vec = query_vector(embeddings, query)
+    if query_vec is None:
+        return None
+    query_norm = float(np.linalg.norm(query_vec))
+    if query_norm == 0:
+        return []
+
+    # **The engine's matrix first** (WORLD_CLASS_PLAN row 1, F3). This used to
+    # select every stored vector and parse it on every Ask and chat turn:
+    # 24.5 ms median at 5,000 notes, most of a search, for data the process
+    # already held in one array for the "see also" panel. The matrix is kept
+    # in step by the writes and checks the table's fingerprint before it
+    # answers, so a note edited, deleted or reindexed a moment ago scores on
+    # what is stored now. The table scan below stays as the fallback, for a
+    # query at a width the matrix does not hold (the minority side of a
+    # half-finished reindex) or a matrix that cannot be had at all.
+    scored = _score_from_matrix(session, query_vec, query_norm, embeddings.backend_id())
+    if scored is None:
+        scored = _score_from_table(session, query_vec, query_norm, embeddings.backend_id())
+    return [] if scored is None else scored
+
+
+#: Under this many notes a mean says little about what an unrelated note scores.
+FEW_SCORES = 20
+
+
+def meaning_leads(session: Session, query: str, embeddings: EmbeddingService) -> tuple[dict[int, tuple[float, float]] | None, bool]:
+    """Per note id, how far its score stands over the mean score for this query, and the score itself; then whether
+    there were too few notes for that mean to say much. None for no search by meaning (`ai/relevance.py` reads it)."""
+    import numpy as np
+
+    scored = _meaning_scores(session, query, embeddings)
+    if not scored:
+        return None, True
+    ids, scores, valid = scored
+    live = np.nonzero(valid)[0]
+    if live.size == 0:
+        return None, True
+    mean = float(np.mean(scores[live]))
+    return {int(ids[i]): (float(scores[i]) - mean, float(scores[i])) for i in live}, bool(live.size < FEW_SCORES)
+
+
 def semantic_search(
     session: Session,
     query: str,
@@ -585,28 +632,9 @@ def semantic_search(
     `Entry` fetched."""
     import numpy as np
 
-    query_vec = query_vector(embeddings, query)
-    if query_vec is None:
-        return None
-
-    query_norm = float(np.linalg.norm(query_vec))
-    if query_norm == 0:
-        return []
-
-    # **The engine's matrix first** (WORLD_CLASS_PLAN row 1, F3). This used to
-    # select every stored vector and parse it on every Ask and chat turn:
-    # 24.5 ms median at 5,000 notes, most of a search, for data the process
-    # already held in one array for the "see also" panel. The matrix is kept
-    # in step by the writes and checks the table's fingerprint before it
-    # answers, so a note edited, deleted or reindexed a moment ago scores on
-    # what is stored now. The table scan below stays as the fallback, for a
-    # query at a width the matrix does not hold (the minority side of a
-    # half-finished reindex) or a matrix that cannot be had at all.
-    scored = _score_from_matrix(session, query_vec, query_norm, embeddings.backend_id())
-    if scored is None:
-        scored = _score_from_table(session, query_vec, query_norm, embeddings.backend_id())
-    if scored is None:
-        return []
+    scored = _meaning_scores(session, query, embeddings)
+    if not scored:
+        return scored
     entry_ids, scores, valid = scored
 
     # MIN_SIMILARITY alone assumes "0.25" means the same thing regardless of

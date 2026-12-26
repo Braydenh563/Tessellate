@@ -14,6 +14,11 @@ below). Versioning is `0.x` while the app stabilises.
 - Chat: Copy chat and Save chat (⋯ menu, palette, /copy, /save) take the whole stored chat as Markdown or plain text, with thinking and sources as remembered choices; a private chat says the copy leaves the private space.
 - Goals: a goal's preview card marks its steps with the app's own tick boxes, one to a line.
 - Security: with the newest FastAPI, a request wrongly labelled as a file got the large upload limit on every route; ordinary routes keep their small one again.
+- Chat with a model: "teach me the quadratic equation" is taught, from what the model knows, and a line under it says it is not from your notes; what is about you still comes only from your notes.
+- Chat: "show me an example" is an example of the answer before it, with or without a model, and no longer a search for the word example.
+- Chat with a model: notes that do not bear on the question are no longer sent to the model or listed as its sources, and the numbers the app gives notes in the prompt ("(Note 6, 15)") never reach the answer.
+- Chat with a model: small talk and questions about the app are answered without a thinking pass, and on Normal a model that has thought for 20 seconds with no answer begun is asked again without thinking.
+- Chat: a greeting is no longer cut down to a bare name, no empty Evidence chip shows where no notes were read, and the model's name is short and shown once.
 - Lag: with a notice on screen, opening Appearance in Settings no longer lays the page out about thirty times to place the notice (forced layout 900 to 1,580 ms before, 115 to 330 ms after, at four times CPU slowdown).
 - Speed: saving a note is about a third faster in a big notebook (54 to 37 ms at 2,000 notes): the check for a note that repeats another reads each saved note's words once, not at every save.
 - Graph: every layout keeps an even, clear band inside the map's edge, for its dots, their glow and their names; the Tree fits whole at 1366 by 768, the Map of meaning's topics no longer sit under the bar, and an opening map moves once, not twice.

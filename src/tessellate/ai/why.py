@@ -23,6 +23,7 @@ INTENTS = {
     "notes": "a question about your notes",
     "smalltalk": "small talk",
     "about_app": "a question about the app",
+    "general": "general knowledge, which no note of yours answers",
     "utility": "something to work out (a sum, a date, a conversion)",
     "act": "something to do",
 }

@@ -32,6 +32,9 @@ from tessellate.ai import composer_remark, sentiment
 
 SMALLTALK = "smalltalk"
 ABOUT_APP = "about_app"
+#: Something anyone could teach, that no note answers (`general_ask`). Never `classify`'s answer: only a search that
+#: kept nothing can say so, and only where a model runs (`api/chat_general.py`).
+GENERAL = "general"
 NOTES = "notes"
 #: A sum, a conversion, the time, a count of days, a roll of a die: worked out
 #: by the app (`ai/utilities.py`, CHAT_PLAN decision 41), never searched for.

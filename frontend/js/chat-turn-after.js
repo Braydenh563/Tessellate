@@ -282,7 +282,7 @@
       if (answerRaw || toolEvents.length) {
         bubble.appendChild(
           messageMetaLine({
-            model,
+            model: unlessBadged(model, answerRaw),
             elapsedMs,
             stats: t.stats,
             toolCount: toolEvents.length,
