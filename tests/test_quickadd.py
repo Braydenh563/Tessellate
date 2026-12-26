@@ -60,7 +60,7 @@ def test_every_surface_reads_through_the_one_grammar():
     meetings = _text("meetings.js")
     assert 'quickAddAttach(titleInput, "meeting"' in meetings and "quickAddSlots(titleInput)" in meetings
     palette = _js_scope.unwrapped(_text("app-palette.js"))
-    assert "quickAddPaletteRow(query)" in palette and 'quickAddAttach($("palette-input"), "palette")' in palette
+    assert "quickAddPaletteRow(query)" in palette and 'quickAddAttach($("palette-input"), "palette"' in palette
     own = QUICKADD.read_text(encoding="utf-8")
     assert 'quickAddAttach($("reminder-magic"), "reminder"' in own
     assert 'quickAddAttach(search, "timeline"' in own
