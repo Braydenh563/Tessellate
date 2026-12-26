@@ -686,7 +686,7 @@ function initGraphRailToken() {
     card._railOffset = offset;
     //: The existing token plus the rail, so no second property is declared
     //: (the stylesheet's custom-property count only falls); cleared at 0.
-    if (offset) card.style.setProperty("--graph-chrome-top", `calc(var(--space-3) * 2 + var(--graph-dock-h) + ${offset}px)`);
+    if (offset) card.style.setProperty("--graph-chrome-top", `calc(var(--space-3) + var(--graph-dock-h) + ${offset}px)`);
     else card.style.removeProperty("--graph-chrome-top");
   };
   for (const el of strips) observeSize(el, card._chromeJob);

@@ -68,3 +68,23 @@ def test_a_finished_seating_moves_a_waiting_fit_before_it_asks_for_a_frame():
     """L-graph-2601: the names frame and the refit frame were two full redraws; the fit goes first, so one draws both."""
     run = _body("gcSeatStart")
     assert run.index("s.seatKept = ") < run.index("GC.gcFitWhenSeated(s, job.placed)") < run.index("gcRequestDraw(s)")
+
+
+def test_a_first_seating_of_a_hundred_notes_runs_in_slices() -> None:
+    """L-graph-6800: the first drawing seated every name in its one frame; later frames of a small map still do."""
+    consts = "\n".join(re.findall(r"const GC_SEAT_(?:SLICE_NODES|FIRST_NODES) = \d+;", MORE))
+    script = consts + r"""
+const gcTickSnaps = () => false, gcKeyboardId = () => null;
+""" + _body("gcSeatSlices") + r"""
+}
+const ask = (n, kept, over = {}) => gcSeatSlices({ s: { size: "full", nodes: Array(n), seatKept: kept, ...over } });
+console.log(JSON.stringify([ask(250, null), ask(250, {}), ask(20, null), ask(1000, {}), ask(250, null, { hoveredId: 1 })]));
+"""
+    assert _run(script) == [True, False, False, True, False]
+
+
+def test_source_text_the_first_building_of_the_names_stops_when_its_slice_is_up() -> None:
+    """Source text: L-graph-8550, 3,000 notes at 2x CPU built every name in one 139 to 164 ms step of the first seating;
+    the builder needs a canvas, so this pins that the step hands it the slice's clock and keeps what it has made."""
+    assert "job.making ||= gcLabelItems(" in _body("gcSeatStep") and "job.items = job.making(pause)" in _body("gcSeatStep")
+    assert "pause && made % GC_ITEMS_PER_LOOK" in _body("gcLabelItems")

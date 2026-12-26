@@ -204,7 +204,7 @@
     const menu = dock.querySelector(":scope > .dock-actions > .dock-more > .dock-menu-list");
     if (!menu) return;
     if (fold) {
-      const moving = [...dock.querySelectorAll(":scope > .dock-actions > [data-fold-narrow]")];
+      const moving = [...dock.querySelectorAll(":scope > :is(.dock-actions, .dock-identity) > [data-fold-narrow]")];
       let after = null;
       for (const control of moving) {
         const slot = document.createElement("span");
@@ -233,7 +233,7 @@
       }
     } else {
       for (const control of menu.querySelectorAll(":scope > .dock-folded-action")) {
-        const slot = dock.querySelector(`:scope > .dock-actions > .dock-action-slot[data-for="${control.id}"]`);
+        const slot = dock.querySelector(`:scope > * > .dock-action-slot[data-for="${control.id}"]`);
         if (!slot) continue;
         control.className = control.dataset.rowClass || "";
         delete control.dataset.rowClass;

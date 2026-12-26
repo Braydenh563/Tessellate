@@ -4451,7 +4451,7 @@ button.ghost.danger:is(:focus-visible, :has(:focus-visible)) {
      the truth arrives before anything can be seen to be in the wrong place.
      The same treatment, for the same reason, as `--header-h` in app.js. */
   --graph-dock-h: calc(var(--control-h-lg) + var(--space-3) * 2 + 2px);
-  --graph-chrome-top: calc(var(--space-3) * 2 + var(--graph-dock-h));
+  --graph-chrome-top: calc(var(--space-3) + var(--graph-dock-h));
 }
 .graph-overlay {
   position: absolute;
@@ -4498,6 +4498,14 @@ button.ghost.danger:is(:focus-visible, :has(:focus-visible)) {
 .graph-overlay .dock[data-dock-name="graph"] {
   /* The one dock inset every tab's bar takes (L-ui-modernisation-381: 6.4px 8px made this bar 43px against 46). */
   padding: var(--space-3) var(--space-4);
+  /* **The map's dock is the head of the map's card**, as every page's is (DESIGN.md, Page anatomy 4): edge to edge,
+     one hairline under it, no box of its own, its title on the same left edge as other pages'. */
+  margin: calc(-1 * var(--space-3)) calc(-1 * var(--space-3)) 0;
+  padding-inline: var(--card-pad-x);
+  border-color: transparent transparent var(--border);
+  border-radius: 0;
+  background: var(--card);
+  box-shadow: none;
 }
 /* GRAPH_PLAN KG8: the graph's Filter fold, two rows of toggle chips. */
 .graph-filter-head {
@@ -4654,6 +4662,9 @@ button.ghost.danger:is(:focus-visible, :has(:focus-visible)) {
     left: var(--space-2);
     right: var(--space-2);
   }
+  .graph-overlay .dock[data-dock-name="graph"] {
+    margin: calc(-1 * var(--space-2)) calc(-1 * var(--space-2)) 0;
+  }
 }
 /* INBOX 31: `escapeMenuIfClipped` reparents a `details.dock-menu`'s list to
    <body> the same way it already does for `.action-menu` (see that rule's
@@ -4809,7 +4820,6 @@ button.ghost.danger:is(:focus-visible, :has(:focus-visible)) {
    card, not a well: the same frosted shell, lighter. Both are keyed on glass
    being on, so `[data-glass="off"]` and Performance mode (which sets it)
    keep the opaque grounds with no rule of their own. */
-:root:not([data-glass="off"]) .graph-overlay .dock[data-dock-name="graph"],
 :root:not([data-glass="off"]) .graph-overlay .graph-options,
 :root:not([data-glass="off"]) .graph-overlay .graph-trace,
 :root:not([data-glass="off"]) .graph-overlay .graph-topic {

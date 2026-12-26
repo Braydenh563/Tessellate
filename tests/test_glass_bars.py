@@ -74,7 +74,9 @@ def test_the_maps_dock_is_the_head_of_its_card_not_a_box_in_it():
     tint, and never under 44%: a panned map's darkest dot under it leaves its words 5.6:1 or more at the dial's least."""
     shared = RULES.split(".graph-overlay .dock[data-dock-name=\"graph\"],\n  .graph-legend-row {")[1].split("}")[0]
     assert "color(from var(--card) srgb r g b / calc(max(var(--glass-opacity), 0.8) * 0.55))" in shared and "backdrop-filter: var(--bar-blur)" in shared
-    head = RULES.split('.graph-overlay .dock[data-dock-name="graph"] {')[1].split("}")[0]
+    base = Path("frontend/css/02-chat-graph.css").read_text(encoding="utf-8")
+    #: The head's shape holds with glass off too (L-graph-8200), so it lives in the map's own sheet.
+    head = base.split('.graph-overlay .dock[data-dock-name="graph"] {')[1].split("}")[0]
     assert "box-shadow: none" in head and "border-color: transparent transparent var(--border)" in head
 
 
