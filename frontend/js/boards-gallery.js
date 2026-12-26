@@ -393,7 +393,7 @@
           //: Six rows is past the ceiling (DESIGN.md): what you do to it, its
           //: address, and the row that ends it.
           ].map((item) => ({ ...item, group: /Copy app link/.test(item.label) ? "copy" : /Delete/.test(item.label) ? "end" : "act" })),
-          `Actions for "${board.title}"`
+          `Actions for “${board.title}”`
         );
         menu.classList.add("library-card-menu");
         menu.addEventListener("click", (event) => event.stopPropagation());

@@ -177,9 +177,9 @@ def _path_refusal(index: paths.Connections, source: int | str, target: int | str
     missing = [note_id for note_id in (source, target) if not index.has(note_id)]
     if missing:
         return (
-            "That note isn't in the map, it may have been deleted."
+            "That note isn't on the map. It may have been deleted."
             if len(missing) == 1
-            else "Neither note is in the map."
+            else "Neither note is on the map."
         )
     return "Those are the same note." if source == target else None
 

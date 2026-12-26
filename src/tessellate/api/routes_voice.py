@@ -145,5 +145,5 @@ def _transcribe_upload(
 @router.post("/transcribe")
 def transcribe(request: Request, file: UploadFile, session: Session = Depends(get_session)) -> dict:
     return _transcribe_upload(
-        file, session, MAX_AUDIO_BYTES, "That recording is larger than 25 MB.", request
+        file, session, MAX_AUDIO_BYTES, f"That recording is larger than {MAX_AUDIO_BYTES // (1024 * 1024)} MB.", request
     )

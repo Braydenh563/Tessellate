@@ -23,6 +23,7 @@ from fastapi.responses import JSONResponse, Response
 from pydantic import BaseModel, Field
 from sqlalchemy.orm import Session
 
+from tessellate.core.jsontext import json_list
 from tessellate.api import bounds, contact_between
 from tessellate.core import clock, text_memo
 from tessellate.ai.embeddings import bytes_to_vector, derived_pairs as derive_pairs
@@ -62,11 +63,7 @@ def _tags_of(entry: Entry) -> list[str]:
     private note, unlocked too: the hover card and legend show them to anyone looking."""
     if entry.is_private:
         return []
-    try:
-        tags = json.loads(entry.tags or "[]")
-    except (TypeError, ValueError):
-        return []
-    return [str(t) for t in tags if isinstance(t, (str, int))]
+    return [str(t) for t in json_list(entry.tags) if isinstance(t, (str, int))]
 
 # Below this cosine similarity two notes aren't "about the same thing"
 # enough to draw a line between them.

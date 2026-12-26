@@ -7,7 +7,6 @@ from dataclasses import dataclass, field
 
 from sqlalchemy import func
 
-from tessellate.ai.notebook_filters import _tags_of  # noqa: F401  # stats_book reads it here
 from tessellate.core.database import Entry
 from tessellate.core.listing import numbered
 

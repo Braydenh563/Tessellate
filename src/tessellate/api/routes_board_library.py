@@ -333,7 +333,7 @@ def _clean_payload(kind: str, payload: Any) -> dict:
     if not isinstance(payload, dict):
         raise _fail("A library item's payload is an object.")
     if len(json.dumps(payload)) > MAX_PAYLOAD_BYTES:
-        raise _fail("This is too large for the library (512 KB at most).")
+        raise _fail(f"This is too large for the library ({MAX_PAYLOAD_BYTES // 1024} KB at most).")
     for url in _media_urls(payload):
         if not MEDIA_URL_RE.match(url):
             raise _fail("A picture in the library is one of this notebook's uploads.")

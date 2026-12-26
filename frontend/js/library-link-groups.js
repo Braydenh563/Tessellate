@@ -48,7 +48,7 @@
     const links = [...libraryLinksSelection.values()];
     if (!links.length) return;
     const value = await promptDialog(
-      `Folder for ${nounCount(links.length, "bookmark")} (e.g. Work/Reading)`,
+      `Folder for ${nounCount(links.length, "bookmark")} (for example Work/Reading)`,
       ""
     );
     //: Cancel and an empty field both resolve "" (see `moveToGroup`), so a bulk
@@ -513,7 +513,7 @@
       try {
         const result = await createNoteSafely({ content });
         close();
-        if (result.queued) toast(voiceLine("done", "Saved on this device. It goes into your notebook as soon as the server answers"));
+        if (result.queued) toast(voiceLine("done", "Saved on this device. It goes into your notebook as soon as Tessellate answers"));
         else announceSavedNote(result.saved);
       } catch (error) {
         field.disabled = false;

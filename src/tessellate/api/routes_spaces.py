@@ -170,7 +170,7 @@ def _log_moved(session: Session, moved: dict[str, list[int]], target: str) -> No
 
     entries, documents = moved.get("entries") or [], moved.get("documents") or []
     count = len(entries) + len(documents)
-    moving.log_placed(session, f"{count} item(s) to the space {target}", entry=entries, document=documents)
+    moving.log_placed(session, f"{count} item{'' if count == 1 else 's'} to the space {target}", entry=entries, document=documents)
 
 
 class SpaceRestore(BaseModel):

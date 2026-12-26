@@ -158,7 +158,7 @@ def _pre_rename_differs(session: Session, args: dict) -> str | None:
 def _pre_restorable(session: Session, args: dict) -> str | None:
     entry = session.get(Entry, _ids(args.get("note_id"))[0]) if _ids(args.get("note_id")) else None
     if entry is not None and not entry.is_deleted:
-        return f"Note #{entry.id} is not in the recycle bin, so there is nothing to restore."
+        return f"Note #{entry.id} is not in the bin, so there is nothing to restore."
     return None
 
 
@@ -266,7 +266,7 @@ def _post_binned(wanted: bool) -> Post:
     def check(session: Session, args: dict, result: dict) -> str | None:
         entry = _entry(session, args.get("note_id"))
         if entry is not None and bool(entry.is_deleted) != wanted:
-            return f"note #{entry.id} is {'not ' if wanted else 'still '}in the recycle bin"
+            return f"note #{entry.id} is {'not ' if wanted else 'still '}in the bin"
         return None
 
     return check

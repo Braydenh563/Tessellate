@@ -18,7 +18,7 @@
     //: here: the card says neither twice. What goes online is under its question, for whoever asks it.
     title: "Your notebook is ready",
     text: "Write notes and ask about them. After a few, it files them by their words.",
-    kept: "Your notes stay on this computer. Only model downloads, web search and the update check use the internet. Web search and the update check stay off until you turn them on.",
+    kept: "Your notes stay on this computer. It goes online only when you ask: downloads, web search, update checks. Web search and the update check stay off until you turn them on.",
   };
   const onboardingRun = { name: null, keyless: false };
 

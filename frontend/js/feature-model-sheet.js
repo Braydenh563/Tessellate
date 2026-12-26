@@ -121,7 +121,7 @@
       pill.hidden = off;
       if (off) continue;
       pill.textContent = shortModelName(row.model);
-      pill.title = `${row.label} runs on ${row.model}${row.overridden ? "" : ", inherited"}: click to change it`;
+      pill.title = `${row.label} runs on ${row.model}${row.overridden ? "" : ", inherited"}: press to change it`;
     }
   }
   syncFeatureModelSelects.pills = syncFeatureModelPills;

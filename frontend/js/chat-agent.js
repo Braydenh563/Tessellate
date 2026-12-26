@@ -618,13 +618,13 @@ function renderDraftTarget() {
   const save = $("draft-save");
   chip.classList.toggle("hidden", draftNoteId === null);
   chip.textContent = draftNoteId === null ? "" : `Carrying on: ${draftNoteLabel}`;
-  chip.title = draftNoteId === null ? "" : `Saving writes back to "${draftNoteLabel}"`;
+  chip.title = draftNoteId === null ? "" : `Saving writes back to “${draftNoteLabel}”`;
   setLabel(save, draftNoteId === null ? "ph:floppy-disk Save as note" : "ph:floppy-disk Save to note");
   $("draft-save-menu-slot")?.classList.toggle("hidden", draftNoteId !== null);
   save.title = draftNoteId === null
     ? ""
     : "Write back to the open note";
-  if (draftNoteId !== null) save.setAttribute("aria-description", `Write this back to "${draftNoteLabel}" rather than filing a second copy`);
+  if (draftNoteId !== null) save.setAttribute("aria-description", `Write this back to “${draftNoteLabel}” rather than filing a second copy`);
 }
 
 //: **The one place the desk's draft is replaced**: its words, earlier versions, sources, target and whose words

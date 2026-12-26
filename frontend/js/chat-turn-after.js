@@ -310,7 +310,7 @@
           detail:
             t.stoppedAtStep !== null
               ? `Got as far as step ${t.stoppedAtStep + 1}. Reopen the chat to resume.`
-              : "It ran out of rounds. Reopen the chat to continue.",
+              : "It reached its step limit. Reopen the chat to continue.",
           key: `run:${opts.skill || "answer"}:${Date.now()}`,
           action: { tab: "chat" },
         });
