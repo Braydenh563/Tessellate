@@ -14,7 +14,9 @@ def test_a_sidebar_row_with_nothing_in_it_says_no_zero():
 
 
 def test_capture_title_is_under_the_page_title():
-    assert ".note-composer > #entry-title {\n  font-size: var(--text-body);" in ROOT_CSS
+    # One rule for the field since the landing (a second one lower down hid its padding from the next reader).
+    rules = ROOT_CSS.split("\n.note-composer > #entry-title {")[1:]
+    assert len(rules) == 1 and "font-size: var(--text-body);" in rules[0].split("}")[0]
 
 
 def test_capture_tools_share_one_row_while_formatting_is_closed():
