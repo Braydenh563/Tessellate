@@ -1269,9 +1269,7 @@
         //: The path a fresh load applies the look by (the saved themes' own Apply).
         applyThemeChoice(prefs.get("theme", "system"), false);
         applyAppearance();
-        if (bgArtOn()) startBgArt();
-        else stopBgArt();
-        renderAppearance();
+        settingsLookDrawn();
         //: The Undo's own copy to the notebook, sent now and marked, so the debounced mirror has nothing left to send. A
         //: 2.5 s busy window used to cover it and swallowed the next real change too (L-world-class-49).
         clearTimeout(uiStateSaveTimer);
@@ -1317,6 +1315,14 @@
     renderSettingsHistory();
     //: The pane in front shows the value that is now true.
     if (settingsModalOpen()) showSettingsSection(currentSettingsSection);
+  }
+
+  //: What a look put back is drawn by beside its variables: the background, and the Appearance pane. The pane draws itself
+  //: when it is opened, so only while it is the one shown: before that its code may not be loaded, and the Undo still works.
+  function settingsLookDrawn() {
+    if (bgArtOn()) startBgArt();
+    else stopBgArt();
+    if (currentSettingsSection === "appearance") renderAppearance();
   }
 
   async function settingsHistoryUndo(change) {
