@@ -72,6 +72,21 @@ MOTION.query.addEventListener?.("change", () => {
 //: before first paint; `applyPalette` (ai-tools.js) keeps that copy current.
 const LOOK = {
   sheet: null,
+  //: The flat looks' themes, spread into the table below.
+  themes: {
+    fjord: { palette: "fjord", glass: "off", radius: "10" },
+    moss: { palette: "moss", font: "literata", glass: "off", radius: "6", density: "spacious" },
+    pine: { palette: "pine", glass: "on", radius: "16" },
+    dusk: { palette: "dusk", glass: "on", radius: "14" },
+    cocoa: { palette: "cocoa", font: "serif", glass: "off", radius: "12" },
+    onyx: { palette: "onyx", glass: "off", radius: "3" },
+    blossom: { palette: "blossom", glass: "on", radius: "18", density: "spacious" },
+    heather: { palette: "heather", font: "literata", glass: "off", radius: "8" },
+    clay: { palette: "clay", font: "serif", glass: "off", radius: "5", density: "spacious" },
+    newsprint: { palette: "newsprint", font: "serif", glass: "off", radius: "0", density: "compact" },
+    seaglass: { palette: "seaglass", font: "readable", glass: "on", radius: "20" },
+    aurora: { palette: "aurora", font: "lexend", glass: "on", radius: "12" },
+  },
   //: Looks whose rules are not boot CSS: the lazy sheet's, and your own.
   lazy: /^(?!(default|parchment|sage|ocean|lagoon|ember|plum|carbon|midnight|rosewood|utilitarian|paper|mono)$)/,
   wear(palette, css) {
@@ -96,7 +111,8 @@ const LOOK = {
     history.replaceState(history.state, "", url.pathname + url.search + url.hash);
   }
   const THEMES = {
-    utilitarian: { palette: "utilitarian", glass: "off", radius: "8" }, paper: { palette: "paper", glass: "off", radius: "4" },
+    utilitarian: { palette: "utilitarian", glass: "off", radius: "8" },
+    paper: { palette: "paper", glass: "off", radius: "4" },
     mono: { palette: "mono", glass: "off", radius: "2", density: "compact" },
     default: { palette: "default", glass: "on", radius: "14" },
     manuscript: { palette: "parchment", font: "serif", glass: "off", radius: "6", density: "spacious" },
@@ -110,16 +126,7 @@ const LOOK = {
     lagoon: { palette: "lagoon", glass: "on", radius: "14" },
     midnight: { palette: "midnight", glass: "on", radius: "12" },
     rosewood: { palette: "rosewood", font: "serif", glass: "on", radius: "16" },
-    fjord: { palette: "fjord", glass: "off", radius: "10" }, pine: { palette: "pine", glass: "on", radius: "16" },
-    moss: { palette: "moss", font: "literata", glass: "off", radius: "6", density: "spacious" },
-    dusk: { palette: "dusk", glass: "on", radius: "14" }, onyx: { palette: "onyx", glass: "off", radius: "3" },
-    cocoa: { palette: "cocoa", font: "serif", glass: "off", radius: "12" },
-    blossom: { palette: "blossom", glass: "on", radius: "18", density: "spacious" },
-    heather: { palette: "heather", font: "literata", glass: "off", radius: "8" },
-    clay: { palette: "clay", font: "serif", glass: "off", radius: "5", density: "spacious" },
-    newsprint: { palette: "newsprint", font: "serif", glass: "off", radius: "0", density: "compact" },
-    seaglass: { palette: "seaglass", font: "readable", glass: "on", radius: "20" },
-    aurora: { palette: "aurora", font: "lexend", glass: "on", radius: "12" },
+    ...LOOK.themes,
   };
   // No look chosen means the default look, Quiet utilitarian (settings.js
   // `DEFAULT_THEME_PRESET`); an explicit choice, "default" (Classic)
