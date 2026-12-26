@@ -35,8 +35,8 @@ USED = (NOTES, APP, BOTH, NEITHER)
 #: The offer's own words, and a way to say it outright: "..., in my notes", "..., in the app".
 IN_NOTES, IN_APP = "in my notes", "in the app"
 _SAID = lazy_compile(r"[\s,]+(?:in|from|using) (?:(?P<notes>my notes|my notebook)|(?:the |this )?(?P<app>app|app's help|help))\s*[?.!]*$", re.I)
-#: The app named outright, or its shortcuts. Not "atlas" or "help" alone: both are words of a note.
-_APP_BY_NAME = lazy_compile(r"\b(?:(?:the|this) app|tessellate|memorymap|the guide|(?:shortcut|hotkey)s?)\b", re.I)
+#: The app named outright, its shortcuts, or where a setting is. Not "atlas" or "help" alone: both are words of a note.
+_APP_BY_NAME = lazy_compile(r"\b(?:(?:the|this) app|tessellate|memorymap|the guide|(?:shortcut|hotkey)s?|where(?:'s| is| are) the settings? (?:for|to))\b", re.I)
 #: A question of the asker's own things, whatever words of the app's it borrows.
 _OF_MINE = lazy_compile(r"\b(?:what|when|where|who|which|how (?:much|many|long|far|old|often))\b.*\b(?:my|our|i|we|i've|i'm)\b", re.I)
 _HOW_I = lazy_compile(r"^\W*how (?:do|can) i\b", re.I)
@@ -47,7 +47,8 @@ _LEANS = lazy_compile(r"^\W*(?:and|also|what about|how about|but|so|then|or)\b|\
 #: "What about running?" is the last question again, of another thing.
 _WHAT_ABOUT = lazy_compile(r"^\W*(?:(?:and|or|but|so|then|ok|okay) )*(?:what|how) about\b", re.I)
 #: "Does it work offline", asked first, is asked of the app.
-_IT_THE_APP = lazy_compile(r"^\W*(?:does|do|can|will) (?:it|this) (?:work|run|need|cost|sync|support|use)\b", re.I)
+_IT_THE_APP = lazy_compile(r"^\W*(?:does|do|can|will) (?:it|this) (?:work|run|need|cost|sync|support|use)\b"
+                           r"|^\W*can (?:i|we) (?:use|run|install) (?:it|this) (?:on|with|without|offline)\b", re.I)
 #: Words for what was shown last: "why are they linked", "what does the second one say".
 _POINTS = lazy_compile(r"\b(?:it|its|they|them|their|those|these|ones?)\b|\b(?:this|that)\b(?! (?:day|week|weekend|month|year|morning|afternoon|evening)\b)", re.I)
 _SHOW_ME = lazy_compile(r"^\W*(?:can|could|may) (?:i|you) (?:see|show me|have|get)\s+", re.I)
@@ -124,12 +125,19 @@ def _names_a_part(what: str) -> bool:
     return any(said <= set(re.findall(r"\w+", f"{topic['id'].replace('_', ' ')} {(topic.get('badge') or {}).get('label', '')}".lower())) for topic in help_chat.topics_for(what))
 
 
-def _of_the_app(text: str) -> bool:
+def _names_the_app(text: str) -> bool:
     """The question names the app, its model, a setting or a shortcut: nothing in a note answers it."""
-    return bool(
-        setting_asks.names_one(text) or (guide_lead.yes_no(text) and not _STATE.search(text)) or _APP_BY_NAME.search(text)
-        or intent.classify(text) == intent.ABOUT_APP
-    )
+    return bool(setting_asks.names_one(text) or _APP_BY_NAME.search(text) or intent.classify(text) == intent.ABOUT_APP)
+
+
+def _has_a_line(text: str) -> bool:
+    """The help has one line for it (a price, a yes or no). Its words are plain ones, so a note that holds them comes
+    first: "which subscription costs most", "is the pricing page done"."""
+    return bool(guide_lead.yes_no(text)) and not _STATE.search(text)
+
+
+def _of_the_app(text: str) -> bool:
+    return _names_the_app(text) or _has_a_line(text)
 
 
 def _a_line_for_chat(text: str) -> bool:
@@ -147,7 +155,7 @@ def _by_its_shape(text: str, lean: str) -> Choice | None:
     """The choice the question's own shape settles, before any note or help topic is looked at."""
     if lean == NOTES and (_a_line_for_chat(text) or _of_the_notebook_itself(text)):
         return Choice(NOTES)
-    if _of_the_app(text):
+    if _names_the_app(text):
         return Choice(APP)
     if _HOW_I.match(text):
         #: "How do I chat with my notes" asks how, whatever it is about.
@@ -171,6 +179,8 @@ def _by_words(session: Session, text: str, lean: str) -> Choice:
         return settled
     words = help_chat.content_words(text)
     held, together = _held(session, words)
+    if not held and _has_a_line(text):
+        return Choice(APP)
     if not held and _foreign(text):
         return Choice(NEITHER)
     topics = help_chat.topics_for(text)
