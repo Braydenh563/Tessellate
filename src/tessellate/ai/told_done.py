@@ -133,7 +133,7 @@ def deeds(text: str) -> list[Deed]:
     return [d for s in _told(text) for d in (lambda whole, split: split or [d for d in (whole,) if d])(*_of_sentence(s))]
 
 
-def _settles(deed: Deed, job: dict) -> bool:
+def settled(deed: Deed, job: dict) -> bool:
     """Whether the deed is the job: the same kind of doing, to the same thing."""
     verb, words = open_jobs.verb_and_words(job["text"])
     named = promises_read.words_of(job.get("full") or job["text"])
@@ -162,7 +162,7 @@ def matches(session: Session, text: str, title, done: bool = False) -> tuple[lis
     items = task_acts.open_items(session, title, done)
 
     def of(deed: Deed) -> tuple[list[dict], bool]:
-        mine = open_jobs.joined([i for i in (*items, *open_jobs.of_plans(session, deed.words, title, done, verb=deed.verb)) if _settles(deed, i)])
+        mine = open_jobs.joined([i for i in (*items, *open_jobs.of_plans(session, deed.words, title, done, verb=deed.verb)) if settled(deed, i)])
         #: "Call the vet about Biscuit" over "call the vet" when that is what was said.
         close = [i for i in mine if open_jobs.verb_and_words(i["text"])[1] == deed.words]
         return (close, True) if len(close) == 1 else (mine, False)
@@ -186,7 +186,7 @@ def _theirs(session: Session, text: str, done: bool) -> list[dict]:
         for sentence in dict.fromkeys(p for s in _told(text) for p in (s, *_NEXT.split(s)) if p):
             rest = sentence[len(who):] if sentence.casefold().startswith(f"{who} ") else ""
             deed = _MINE.match(f"i{rest}") if rest else None
-            if deed and (verb := _verb(deed["verb"])) and (made := _made(*promises_deeds.longest(f"{verb} {deed['rest'].strip()}"), sentence)) and _settles(made, job):
+            if deed and (verb := _verb(deed["verb"])) and (made := _made(*promises_deeds.longest(f"{verb} {deed['rest'].strip()}"), sentence)) and settled(made, job):
                 found.append(job)
                 break
     return found
@@ -218,7 +218,7 @@ def not_yet(session: Session, text: str, title) -> dict | None:  # noqa: ANN001
     if deed is None:
         return None
     items = (*task_acts.open_items(session, title), *open_jobs.of_plans(session, deed.words, title, verb=deed.verb))
-    mine = open_jobs.joined([i for i in items if _settles(deed, i)])
+    mine = open_jobs.joined([i for i in items if settled(deed, i)])
     return mine[0] if len(mine) == 1 else None
 
 
@@ -245,7 +245,9 @@ def _named(job: dict) -> str:
     if job["kind"] == "reminder":
         return f"“{short}” ({job['where']})"
     inside = short.casefold().rstrip("…") in job["where"].casefold() or job["where"].removeprefix("in ").casefold() in text.casefold() or job["kind"] == "plan" and "…" in job["where"]
-    return f"[“{short}”](#/notes/{job['id']})" + ("" if inside and job["kind"] != "promise" else f" ({job['where']})")
+    #: A title that only says the job again places nothing: "“return the ladder” (in I promised Lena I'd return the ladder)".
+    again = len(words := promises_read.words_of(job["where"]) - {"promised", "promise"}) > 1 and words <= promises_read.words_of(text)
+    return f"[“{short}”](#/notes/{job['id']})" + ("" if again or inside and job["kind"] != "promise" else f" ({job['where']})")
 
 
 SAVE = "Save it as a note"

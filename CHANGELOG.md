@@ -7,6 +7,12 @@ below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
 
+- Chat: tell it a thing is done ("I called the vet", "bought stamps and paid the plumber", "Tom sent me the photos") and it finds the open job, whether a tick box, a promise, a plan or a reminder, and asks "Mark it done?". Yes marks it everywhere it shows, and Undo opens all of it again. "I haven't called the vet yet" offers a reminder.
+- Chat: "tick off X" finds promises and plans too, says so when a job is already done, and offers to keep what is on no list as a note.
+- Chat: a person or a subject in many notes is told as one short piece by theme, as one in a few notes was, with the rest behind Show more; it was "Priya comes up in twelve notes" and a line for each. A reminder is told as a reminder and no longer counted as a note.
+- Chat: "what do I need to do?" and "what's still open?" name your promises and what your notes say you need to do, each job once, beside the reminders and tick boxes. The buttons under a list of jobs do one of them, where they offered a chart of notes per week.
+- Chat: a list of one item that is ticked is said to be ticked, not "All 1 items".
+- Chat: "I finished the report" is no longer offered as an addition to an unrelated note that also starts with "I".
 - Chat: "what else do my notes say about university" reads the notes about it that never use the word again, and an answer in other words finds its source again.
 - Chat: "how many notes per week" shows its count cards again, and the table's first column is named Week.
 - Chat: "number of work notes" and "count my work notes" are answered, no longer taken as something you told it.

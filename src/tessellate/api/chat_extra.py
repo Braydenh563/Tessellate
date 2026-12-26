@@ -16,7 +16,7 @@ from tessellate.ai.composer_study import Ctx, Reply
 from tessellate.ai.tools import tool_records
 from tessellate.ai.tools._common import _visible
 from tessellate.api import chat_layout, chat_table_gate
-from tessellate.api.chat_loaders import _boards, _documents, _documents_made, _documents_of, _documents_read, _goals, _links, _near, _notes, _older_open, _open_more, _reminders  # noqa: F401  (re-exported: callers and tests read them here)
+from tessellate.api.chat_loaders import _boards, _documents, _documents_made, _documents_of, _documents_read, _goals, _links, _near, _notes, _older_open, _open_more, _open_said, _reminders  # noqa: F401  (re-exported: callers and tests read them here)
 from tessellate.core import deps, first_line
 from tessellate.core.config import user_now, week_first_day
 from tessellate.repo import categories as categories_repo
@@ -236,7 +236,7 @@ def notebook_events(session: Session, question: str, *, now: datetime) -> list[d
     try:
         if _FORGETTING.search(text):
             pool = _notes(session)
-            ctx = Ctx(question=text, notes=pool, now=now, reminders=_reminders(session), goals=_goals(session), older_open=_older_open(session, pool), open_more=_open_more(session))
+            ctx = Ctx(question=text, notes=pool, now=now, reminders=_reminders(session), goals=_goals(session), older_open=_older_open(session, pool), open_more=_open_more(session), open_said=_open_said(session))
             reply = composer_plan._left(ctx)  # noqa: SLF001
             said = "" if reply and reply.empty and re.search(r"\bfollow(?:ing)? up\b", text, re.I) else reply.text if reply else ""  # nothing open on a follow up searches the notes (L-chat-1894)
         elif _CONTRADICTIONS.search(text):
@@ -342,7 +342,7 @@ def events(session: Session, question: str, history: list[dict], *, now: datetim
     if (read := read_events(session, asked or question, model=deps.get_ollama().is_running())) is not None:
         return read
     pool = _notes(session)
-    ctx = Ctx(question=question, notes=pool, now=now, history=history, seed=seed, open_ids=open_ids, older_open=_older_open(session, pool), open_more=_open_more(session),
+    ctx = Ctx(question=question, notes=pool, now=now, history=history, seed=seed, open_ids=open_ids, older_open=_older_open(session, pool), open_more=_open_more(session), open_said=_open_said(session),
               follow_kind=follow_kind, said=said, asked=asked or question, ask=ask, reminders=_reminders(session), goals=_goals(session), voice=voice,
               documents_made=_documents_made(session), documents_of=_documents_of(session), documents_read=_documents_read(session))
     said = _extra_events(ctx)

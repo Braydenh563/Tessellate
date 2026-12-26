@@ -63,6 +63,8 @@ class Prev:
     shown: set = field(default_factory=set)
     window: tuple[date, date] | None = None
     empty: bool = False
+    #: The first job of a list of what is to do.
+    job: str = ""
 
 
 def _clean(text: str) -> str:
@@ -87,14 +89,19 @@ _BY_ANSWER = (
     (re.compile(r"Your notes sit in |The categories with the most notes|Notes per category:|\b(?:leads?) with \d+ of \d+ notes"), "categories", {"category"}),
     (re.compile(r"Your \d+ documents?, newest first|You have no documents"), "documents", set()),
     (re.compile(r"^.{0,40} was your busiest month, with "), "month", set()),
+    (re.compile(r"\*\*(?:Open checklist items|Promises|From your notes)\*\*|\*\*Reminders\*\*\n- |^You owe "), "jobs", set()),
+    (re.compile(r"^You are waiting on "), "owed", set()),
 )
+#: "- **Priya**: send the budget, by 1 January ([..](..))" and "- order cable ties ([Harbour jobs](..))": the job itself.
+_JOB_LINE = re.compile(r"^- (?:\*\*[^*\n]{1,60}\*\*: )?\[?(?P<job>[^\n(\[\]]{3,60}?)(?:\]\([^)\n]*\))?(?:, (?:likely by|by|from|was due) [^\n(]{1,60})? \(", re.M)
 
 
 def _kind_of_answer(answer: str) -> Prev | None:
     for pattern, kind, drew in _BY_ANSWER:
         found = pattern.search(answer)
         if found:
-            return Prev(kind, {_BY_WORD[found.group(1)]} if drew is None else set(drew))
+            job = _JOB_LINE.search(answer) if kind == "jobs" else None
+            return Prev(kind, {_BY_WORD[found.group(1)]} if drew is None else set(drew), job=job["job"].strip() if job else "")
     return None
 
 
@@ -423,6 +430,11 @@ def acts_for(session: Session, prev: Prev, today: date, *, generic: bool = True)
         return ["Notebook statistics", "List my categories", "Which tags do I use most?", *map(_chart_chip, others[:1])]
     if prev.kind == "overview":
         return ["Which tags do I use most?", "List my categories", "What documents do I have?", "Which was my busiest month?"]
+    if prev.kind == "jobs":
+        #: A chart of notes per week was offered under a to-do list; what comes next there is doing one.
+        return [*([f"Tick off {prev.job[:1].lower()}{prev.job[1:]}"] if prev.job else []), "What is due this week?", "What do people owe me?"]
+    if prev.kind == "owed":
+        return ["What do I need to do?", "What is due this week?"]
     if prev.kind == "tags":
         return ["List my categories", *map(_chart_chip, others[:2])]
     if prev.kind == "categories":

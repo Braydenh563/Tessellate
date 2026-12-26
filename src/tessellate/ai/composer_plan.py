@@ -949,19 +949,27 @@ def _left(ctx: Ctx) -> Reply | None:
     reminders = _open_reminders(ctx)
     if callable(ctx.older_open) and (older := ctx.older_open()):
         ctx = replace(ctx, notes=[*ctx.notes, *older])  # every open item is counted, not only the pool's
-    tasks = _not_reminded(reminders, open_work.linked(_open_tasks(ctx, limit=len(ctx.notes) * 1000), ctx.open_more, composer_frame.name_of))  # every open item is counted; OPEN_LIMIT are listed
-    if not reminders and not tasks:
+    found = _open_tasks(ctx, limit=len(ctx.notes) * 1000)
+    tasks = _not_reminded(reminders, open_work.linked(found, ctx.open_more, composer_frame.name_of))  # every open item is counted; OPEN_LIMIT are listed
+    owed, needed = ctx.open_said(
+        [{"kind": "reminder", "id": r.get("id"), "entry_id": r.get("entry_id"), "text": str(r.get("text") or "")} for r in reminders]
+        + [{"kind": "checklist", "id": note.get("id"), "text": task} for task, note in found]
+    ) if callable(ctx.open_said) else ([], [])
+    kinds = [(len(reminders), "reminder"), (len(owed), "promise"), (len(needed), "other thing"), (len(tasks), "unticked checklist item")]
+    #: Never a zero clause ("0 reminders and 6 unticked items"): what is open is said alone.
+    counts = [realise.counted(n, what) + (" you need to do" if what == "other thing" else "") for n, what in kinds if n]
+    if not counts:
         return Reply(compose.say("left_none", ctx.mood), empty=True)
-    r = realise.counted(len(reminders), "reminder")
-    t = realise.counted(len(tasks), "unticked checklist item")
-    if not reminders or not tasks:
-        #: Never a zero clause ("0 reminders and 6 unticked items"): what is open is said alone.
-        only, n = (t, len(tasks)) if not reminders else (r, len(reminders))
-        lines = [compose.sentence_case(f"{only} {'is' if n == 1 else 'are'} still open.")]
+    if len(counts) == 1:
+        lines = [compose.sentence_case(f"{counts[0]} {'is' if sum(n for n, _ in kinds) == 1 else 'are'} still open.")]
     else:
-        lines = [compose.sentence_case(compose.frame("left", ctx.mood, r=r, t=t))]
+        lines = [compose.sentence_case(compose.frame("left", ctx.mood, r=", ".join(counts[:-1]), t=counts[-1]))]
     if reminders:
         lines += ["", "**Reminders**"] + realise.capped([_reminder_line(x, today) for x in reminders], MAX_ITEMS)
+    if owed:
+        lines += ["", "**Promises**"] + realise.capped(owed, MAX_ITEMS)
+    if needed:
+        lines += ["", "**From your notes**"] + realise.capped(needed, MAX_ITEMS)
     if tasks:
         lines += ["", "**Open checklist items**"]
         lines += [f"- {task} ({where})" for task, where in tasks[:OPEN_LIMIT]]

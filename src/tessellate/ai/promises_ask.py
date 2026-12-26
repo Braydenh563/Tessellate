@@ -90,7 +90,7 @@ def _when(ledger: Ledger, promise: Promise) -> str:
     return f"from {_day(ledger, first.at)}"
 
 
-def _row(ledger: Ledger, promise: Promise, *, name: bool = True) -> str:
+def row(ledger: Ledger, promise: Promise, *, name: bool = True) -> str:
     who = f"**{ledger.names(promise.owing)}**: " if name else ""
     thing = _thing(promise) if name else promise.what
     if not name and len(promise.owing) > 1:
@@ -99,7 +99,7 @@ def _row(ledger: Ledger, promise: Promise, *, name: bool = True) -> str:
 
 
 def _rows(ledger: Ledger, found: list[Promise], *, name: bool = True) -> str:
-    lines = [_row(ledger, p, name=name) for p in found[:SHOWN]]
+    lines = [row(ledger, p, name=name) for p in found[:SHOWN]]
     if len(found) > SHOWN:
         lines.append(f"\n{len(found) - SHOWN} more are in Notes, Promises.")
     return "\n".join(lines)

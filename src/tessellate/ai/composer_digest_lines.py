@@ -1540,8 +1540,16 @@ def _said_plainly(view, sentence) -> str:  # noqa: ANN001
     return _tidy(_second_person(composer_refer.resolved(view, sentence)), view.written)
 
 
-def _told_as_piece(members: list, name: str) -> tuple | None:
-    return composer_piece.piece(members, name, _said_plainly)
+def _told_as_piece(members: list, name: str, today: date) -> tuple | None:
+    def said(view, sentence) -> str:  # noqa: ANN001
+        if view.kind != "reminder":
+            return _said_plainly(view, sentence)
+        text, day = view.title.strip().rstrip("."), _day(view.written, today) if view.written else ""
+        if composer_digest_cues.IMPERATIVE_LEAD.match(text):
+            return f"you have a reminder to {text[:1].lower()}{text[1:]}{f', {day}' if day else ''}"
+        return f"you have a reminder{f' for {day}' if day else ''}: {text}"
+
+    return composer_piece.piece(members, name, said)
 
 
 #: "Show me my running notes" asks for the notes, so how many there are is part of the answer.
@@ -1555,7 +1563,7 @@ def _overview(out: _Out, question: str, members, facts, today: date, kind: str) 
     topic = _topic(question, members)
     asked = composer_overview.topic(question) or composer_overview.named_alone(question)
     plain = kind == "overview" and asked and len(members) <= composer_piece.NOTES and composer_piece.reads_out(told.lines + told.more) and not any(p.search(question) for p in (_HISTORY_ASKED, _GOING, _COUNT_ASKED, _NOTES_ASKED))
-    made = _told_as_piece(_definer_first(question, members, facts)[0], topic) if plain else None
+    made = _told_as_piece(_definer_first(question, members, facts)[0], topic, today) if plain else None
     if made:
         told.lines, told.more, told.rows = made
         told.closing, told.spare, told.framed, told.piece = [], (), True, True
