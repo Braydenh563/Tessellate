@@ -7,6 +7,7 @@ below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
 
+- Phone: a favourite in the Library no longer prints its title over its preview, and a reminder's long linked note stops at the card with an ellipsis.
 - Left open past midnight, the dashboard, Timeline, Reminders and Library move on to the new day; "Tomorrow" stayed beside a reminder due today until you changed tab.
 - Documents: the "with pictures" zip can be imported again, title and pictures included; it was refused with "Can't read a .zip".
 - Links: renaming a note now also offers to update links written as its first few words (the way the capture box suggests linking); they went dead without a word.

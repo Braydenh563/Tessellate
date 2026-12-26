@@ -803,6 +803,10 @@ body.scroll-top-visible #library-view-skills {
   font-weight: 600;
 }
 
+.library-card-pin {
+  margin-inline-end: var(--space-2);
+}
+
 :root:is([data-palette="utilitarian"], [data-palette="paper"], [data-palette="mono"]) .library-note,
 :root:is([data-palette="utilitarian"], [data-palette="paper"], [data-palette="mono"]) .library-document,
 :root:is([data-palette="utilitarian"], [data-palette="paper"], [data-palette="mono"]) .library-chat,
