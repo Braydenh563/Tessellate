@@ -7,6 +7,11 @@ below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
 
+- The Dashboard says how many notes have no category and opens Tidy to sort them.
+- A reminder made from a note or a chat answer says its words, not its Markdown.
+- Back, with a question up over the manual or Statistics, closes the question and keeps the page.
+- The history list is called Recent places at every width.
+- A floating New note button and the screensaver preview no longer stay wrong after a busy load.
 - Search: when a damaged search index and a damaged note are found together, the repair writes nothing at all, and one that a full disk stops leaves search working (it had taken the index away first).
 - Starting up loads about 3 KB less: the "choose from your notebook" window and the memory of what a list looked like come when they are first used.
 - Lists that were drawn over their placeholders (Documents, Contacts) no longer keep the placeholders' height, and what is remembered for them no longer grows with every window width.

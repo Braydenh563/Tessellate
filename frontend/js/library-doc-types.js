@@ -316,7 +316,7 @@ function renderIncrementally(container, items, buildItem, options = {}) {
   };
   const observer = new IntersectionObserver(
     (entries) => {
-      near = entries.some((entry) => entry.isIntersecting);
+      near = entries.at(-1).isIntersecting; //: the last report is the current one
       if (!near) return;
       if (!budgetMs) {
         buildNext();
