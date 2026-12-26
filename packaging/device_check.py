@@ -331,18 +331,61 @@ def check_parse_memory() -> str:
     return f"1.5 GB under a 512 MB cap was refused: {words}"
 
 
-def count_flips(runner, seconds: float) -> int:  # noqa: ANN001
-    """How often the overlay's window was hidden or shown while nothing asked it to."""
-    calls: list[str] = []
+def count_flips(runner, seconds: float, every=None) -> list[float]:  # noqa: ANN001
+    """When the overlay's window was hidden or shown, while `every` (if given) runs twice a second."""
+    calls: list[float] = []
     host = runner.host
     real = host.hide, host.show
-    host.hide = lambda: (calls.append("hide"), real[0]())
-    host.show = lambda: (calls.append("show"), real[1]())
+    host.hide = lambda: (calls.append(time.time()), real[0]())
+    host.show = lambda: (calls.append(time.time()), real[1]())
     try:
-        time.sleep(seconds)
+        end = time.time() + seconds
+        while time.time() < end:
+            if every:
+                every()
+            time.sleep(0.5)
     finally:
         host.hide, host.show = real
-    return len(calls)
+    return calls
+
+
+def most_in(times: list[float], span: float = 3.0) -> int:
+    """The most entries of `times` inside any stretch of `span` seconds."""
+    return max((sum(1 for t in times if first <= t < first + span) for first in times), default=0)
+
+
+def flips_while_switching(runner) -> str:  # noqa: ANN001
+    """Open windows and bring one then another to the front, with the hide/show calls counted (L-chat-904)."""
+    u = user32()
+    control = count_flips(runner, 0.1, lambda: (runner.hide(), runner.show()))
+    need(len(control) >= 2, f"the counter did not see a hide and a show that were asked for: {len(control)}")
+    opened: list[subprocess.Popen] = []
+    switches: list[float] = []
+
+    def switch() -> None:
+        if len(opened) < 4:
+            opened.append(subprocess.Popen(["notepad.exe"]))
+        found = [w[0] for w in windows_of(title="Untitled - Notepad")]
+        if len(found) < 2:
+            return
+        before = u.GetForegroundWindow()
+        # A minimise and restore brings a window forward where SetForegroundWindow alone is refused.
+        target = next((h for h in found if h != before), found[0])
+        u.ShowWindow(target, 6)
+        u.ShowWindow(target, 9)
+        u.SetForegroundWindow(target)
+        time.sleep(0.2)
+        if u.GetForegroundWindow() != before:
+            switches.append(time.time())
+
+    try:
+        flips = count_flips(runner, 15, switch)
+    finally:
+        for p in opened:
+            kill_tree(p)
+    need(most_in(switches) >= 3, f"never three window switches inside 3 s: {len(switches)} in 15 s")
+    need(most_in(flips) < 4, f"the overlay hid and showed {most_in(flips)} times inside 3 s while windows switched")
+    return f"{len(switches)} window switches ({most_in(switches)} inside one 3 s), {len(flips)} hide/show"
 
 
 def perch_on(runner, mine: int, pad: int) -> None:  # noqa: ANN001
@@ -499,14 +542,15 @@ def check_overlay() -> str:
         need(u.GetForegroundWindow() == focus, "the overlay took the focus")
         shot("overlay")
         perch_on(runner, mine, pad)
-        flips = count_flips(runner, 12)
+        flips = len(count_flips(runner, 12))
         need(flips < 4, f"the overlay hid and showed {flips} times in 12 idle seconds")
+        switching = flips_while_switching(runner)
         cpu = time.process_time()
         time.sleep(20)
         idle = (time.process_time() - cpu) / 20
         return (
             f"layered, topmost, no focus taken; {len(stand)} standable windows; visible after 20 toggles; window {r[2] - r[0]}x{r[3] - r[1]}; "
-            f"perched on a real window; {flips} hide/show in 12 s; "
+            f"perched on a real window; {flips} hide/show in 12 idle s; {switching}; "
             f"idle {idle:.1%} of a core over 20 s"
         )
     finally:
