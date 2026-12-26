@@ -61,3 +61,14 @@ def test_a_wrapped_question_keeps_clear_of_the_words_under_a_finger():
 def test_ask_again_s_menu_rides_with_the_last_question():
     """Source text: needs a laid out row; the menu wrapped alone at 12 of 12 phone widths."""
     assert 'tail.className = "ask-again-tail";' in JS
+
+
+def test_the_dashboard_says_what_has_no_category():
+    """Source text: needs a loaded Dashboard with held notes; the line was checked there."""
+    assert 'bits.push(["sort", `${nounCount(loose, "note")} to sort`])' in JS
+    assert 'openTidySheet("shelves")' in Path("frontend/js/dash-day.js").read_text(encoding="utf-8")
+
+
+def test_the_history_list_has_one_name():
+    """Source text: the name is markup and a label, at every width."""
+    assert "Navigation history" not in Path("frontend/index.html").read_text(encoding="utf-8")
