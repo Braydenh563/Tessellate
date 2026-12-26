@@ -145,5 +145,5 @@ def test_the_lag_rows_carry_the_companions_class_and_tail_state():
     text = (JS / "lag-watch.js").read_text(encoding="utf-8")
     out = subprocess.run(["node", "-e", LAG_HARNESS, text], capture_output=True, text=True, timeout=30, check=True).stdout.strip()
     assert out == "; companion: nmb-think.nmb-reading, tail live"
-    assert "of every second)${lagBuddy()}" in text and "animations: ${I.anims()}${lagBuddy()}" in text
+    assert "of every second)${lagRafWhy(owner)}${lagBuddy()}" in text and "animations: ${I.anims()}${lagBuddy()}" in text
     assert 'lagNote("frame", e.duration, cause && cause + lagBuddy()' in text

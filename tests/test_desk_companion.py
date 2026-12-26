@@ -488,7 +488,8 @@ def test_the_settings_switch_with_a_question_mark_gives_way_to_it():
     #: push the "?" off, is that `minmax(0, max-content)`.
     rule = css[css.index("#settings-modal .setting-check:not(.tool-picker > *) {") :][:200]
     assert "grid-template-columns: minmax(0, max-content) auto minmax(min-content, 1fr) auto;" in rule
-    assert ":is(.setting-hint-toggle, .graph-help-toggle) {\n  grid-area: 1 / 2;" in css
+    for mark in (".setting-hint-toggle", ".graph-help-toggle"):
+        assert re.search(rf"\.setting-check:not\(\.tool-picker > \*\) > {re.escape(mark)}[^{{}}]*\{{\s*grid-area: 1 / 2;", css), mark
 
 
 # --- INBOX 1620: shown, on a monitor that is there, a tool window ---------------------
