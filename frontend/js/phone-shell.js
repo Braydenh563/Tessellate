@@ -732,6 +732,8 @@ initBottomTabBar();
 const PHONE_STATUS_ROWS = [
   { id: "status-forward", label: "ph:caret-right Forward" },
   { id: "status-nav-history", label: "ph:clock-counter-clockwise Recent places" },
+  //: The blend's phone header keeps Back and hands Undo to this menu: with both, the menu itself was pushed off the edge.
+  ...(document.documentElement.dataset.design === "blend" ? [{ id: "status-undo", label: "ph:arrow-counter-clockwise Undo" }] : []),
   { id: "status-redo", label: "ph:arrow-clockwise Redo" },
   { id: "status-task", label: "ph:gear Background tasks" },
   { id: "status-find", label: "ph:magnifying-glass Find" },

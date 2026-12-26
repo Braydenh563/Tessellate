@@ -737,6 +737,9 @@
 .blend-tile { cursor: pointer; transition: opacity var(--ui-base) var(--ease-out); }
 .is-picking .blend-tile:not(.is-lit) { opacity: 0.28; }
 .is-picking .blend-patch-name { opacity: 0; }
+.is-patch .blend-tile:not(.is-lit) { opacity: 0.4; }
+.is-patch .blend-patch-name { transition: opacity var(--ui-base) var(--ease-out); }
+.is-patch .blend-patch-name:hover { text-decoration: underline; text-underline-offset: 3px; }
 .blend-tile.is-picked { stroke: var(--ink); stroke-width: 3; }
 .blend-tile.is-new { animation: blend-lay var(--ui-slow) var(--ease-out) both; transform-box: fill-box; transform-origin: center; }
 @keyframes blend-lay { from { transform: scale(0.2); opacity: 0; } }
@@ -5476,4 +5479,65 @@
 :root[data-design="blend"] .blend-side:has(#library-subtabs > .active:not(#library-subtab-all)) .library-chip.active:not(#glide):not(#glide):not(#glide):not(#glide) {
   background: none;
   font-weight: 400;
+}
+@media (max-width: 599.98px) {
+  /* The bar keeps what a thumb needs; Undo is in the menu beside it, and in the message after each change. */
+  :root[data-design="blend"] #top-bar #status-undo {
+    display: none;
+  }
+  /* A note is written in on a page of its own, with Save in reach of the thumb. */
+  :root[data-design="blend"] body.blend-writing #tab-notes #entry-list#entry-list > li.is-editing {
+    position: fixed;
+    inset: 0;
+    z-index: 60;
+    display: flex;
+    flex-direction: column;
+    margin: 0;
+    padding: calc(0.75rem + env(safe-area-inset-top)) 1rem 0;
+    overflow-y: auto;
+    background: var(--ground);
+    border: 0;
+    border-radius: 0;
+  }
+  :root[data-design="blend"] body.blend-writing #entry-list > li.is-editing > .note-edit-surface {
+    flex: 1 0 auto;
+    display: flex;
+    flex-direction: column;
+  }
+  :root[data-design="blend"] body.blend-writing #entry-list > li.is-editing > .note-edit-foot {
+    position: sticky;
+    bottom: 0;
+    margin: auto -1rem 0;
+    padding: 0.5rem 1rem calc(0.5rem + env(safe-area-inset-bottom));
+    background: var(--ground);
+    border-top: 1px solid var(--line);
+  }
+}
+/* The day a reminder will come, beside the button that sets it. */
+:root[data-design="blend"] .blend-box-when {
+  margin-left: auto;
+  color: var(--muted);
+  font-size: var(--text-sm);
+}
+:root[data-design="blend"] .blend-box-when ~ .blend-box-go {
+  margin-left: 0.75rem;
+}
+:root[data-design="blend"] .blend-box-when:empty ~ .blend-box-go {
+  margin-left: auto;
+}
+@media (max-width: 599.98px) {
+  :root[data-design="blend"] .blend-box-foot {
+    flex-wrap: wrap;
+  }
+  :root[data-design="blend"] .blend-box-when {
+    order: 1;
+    flex: 1 0 50%;
+    padding-left: 0.7rem;
+  }
+  :root[data-design="blend"] .blend-box-when ~ .blend-box-go {
+    order: 2;
+  }
+}
+:root[data-design="blend"] .blend-box-when:empty {
+  display: none;
 }

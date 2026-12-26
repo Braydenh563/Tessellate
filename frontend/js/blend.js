@@ -363,14 +363,34 @@ blend.box = () => {
   foot.setAttribute("role", "radiogroup");
   foot.setAttribute("aria-label", "What Enter does");
   const go = blend.el("button", "blend-box-go");
+  //: What a reminder will be, said while it is typed: the server's own reading, and nothing is made.
+  const says = blend.el("span", "blend-box-when");
+  says.setAttribute("aria-live", "polite");
+  field.value = prefs.get("boxDraft", "");
   let kind = "note";
   let chosen = false;
+  let asked = 0;
+  const said = (at) => {
+    const words = blend.when(at);
+    return words[0].toUpperCase() + words.slice(1) + (/ at |^this/.test(words) ? "" : ` at ${blend.clock(at)}`);
+  };
+  const when = () => {
+    clearTimeout(asked);
+    const text = field.value.trim();
+    if (kind !== "remind" || !text) return void (says.textContent = "");
+    asked = setTimeout(async () => {
+      const body = JSON.stringify({ text, tz_offset_minutes: -new Date().getTimezoneOffset() });
+      const read = await apiJson("/reminders/when", { method: "POST", body, silent: true, readOnly: true }).catch(() => null);
+      if (field.value.trim() === text && kind === "remind") says.textContent = read ? said(new Date(`${read.date}T${read.time}`)) : "Say a day or a time";
+    }, 250);
+  };
   const kinds = { note: ["Note", "Keep note"], ask: ["Ask", "Ask your notes"], remind: ["Remind me", "Set reminder"] };
   const set = (name) => {
     kind = name;
     for (const b of foot.querySelectorAll("[role=radio]")) b.setAttribute("aria-checked", String(b.dataset.kind === name));
     go.textContent = kinds[name][1];
     go.hidden = !field.value.trim();
+    when();
   };
   for (const [name, [word]] of Object.entries(kinds)) {
     const b = blend.el("button", "", word);
@@ -384,9 +404,10 @@ blend.box = () => {
   const other = blend.button("dots-three", "Something else", () => blend.menu(other, blend.quick), "blend-other");
   other.setAttribute("aria-haspopup", "menu");
   other.setAttribute("aria-label", other.textContent);
-  foot.append(other, go);
+  foot.append(says, other, go);
   const read = () => {
     const text = field.value.trim();
+    text ? prefs.set("boxDraft", field.value) : prefs.remove("boxDraft"); // unsent words outlive a reload
     if (!text) chosen = false;
     if (!chosen) set(/\?$/.test(text) ? "ask" : /^remind me\b/i.test(text) ? "remind" : "note");
     else set(kind);
@@ -465,9 +486,18 @@ blend.floor = (host, { notes, due, byId }) => {
   const words = blend.el("p", "");
   says.append(words);
   if (document.querySelector('#dash-grid > [data-widget="art"]')) says.append(blend.floor.views());
-  const rest = () => words.replaceChildren(blend.el("b", "", `${notes.length} notes`), blend.el("span", "", due.length ? "Bright is new. A dot is due." : "Bright is new."));
+  const rest = () => words.replaceChildren(blend.el("b", "", `${nounCount(notes.length, "note")}, a tile each`), blend.el("span", "", due.length ? "Bright is new. A dot is due." : "Bright is new."));
   let picked = null;
+  //: Pointing at a subject's name lights its whole patch and says what a press does.
+  const patch = (name) => {
+    const own = name ? tiles.filter((t) => t.note.subject === name) : [];
+    host.classList.toggle("is-patch", own.length > 0);
+    if (!own.length) return rest();
+    for (const t of tiles) t.shape.classList.toggle("is-lit", own.includes(t));
+    words.replaceChildren(blend.el("b", "", name), blend.el("span", "", `${nounCount(own.length, "note")}. Press to open the subject.`));
+  };
   const pick = (t) => {
+    if (host.classList.contains("is-patch")) patch(null);
     if (t === picked) return;
     for (const x of tiles) x.shape.classList.remove("is-picked", "is-lit");
     picked = t;
@@ -479,7 +509,7 @@ blend.floor = (host, { notes, due, byId }) => {
     joins.setAttribute("d", near.map((n) => `M${t.x},${t.y}L${n.x},${n.y}`).join(""));
     words.replaceChildren(blend.el("b", "", t.note.name), blend.el("span", "", [t.note.subject, blend.when(t.note.at), t.due && `due ${blend.when(t.due.at)}`, near.length && `joined to ${near.length}`].filter(Boolean).join(", ")));
   };
-  blend.floor.hands(svg, { tiles, r, pick, picked: () => picked });
+  blend.floor.hands(svg, { tiles, r, pick, patch, picked: () => picked });
   rest();
   host.replaceChildren(...host.querySelectorAll(":scope > .dash-body"), svg, says);
   blend.floor.fresh = null;
@@ -529,9 +559,11 @@ blend.floor.names = (svg, seeds) => {
     //: The name stands on the patch's heart, its oldest and darkest tiles.
     const own = s.own.slice(0, 3);
     if (!own.length) continue;
-    const mid = { x: own.reduce((a, t) => a + t.x, 0) / own.length, y: own.reduce((a, t) => a + t.y, 0) / own.length + 5, wide: s.name.length * 9 };
+    const mid = { x: own.reduce((a, t) => a + t.x, 0) / own.length, y: own.reduce((a, t) => a + t.y, 0) / own.length + 5, wide: s.name.length * 9.5 };
     //: Two small patches side by side can put their names on one line: the later one steps down clear of it.
     for (const n of named) if (Math.abs(n.x - mid.x) < (n.wide + mid.wide) / 2 && Math.abs(n.y - mid.y) < 20) mid.y = n.y + (mid.y < n.y ? -20 : 20);
+    //: A patch at the edge keeps its whole name inside the picture.
+    mid.x = Math.max(mid.wide / 2 + 4, Math.min(svg.viewBox.baseVal.width - mid.wide / 2 - 4, mid.x));
     named.push(mid);
     const word = blend.svg("text", { class: "blend-patch-name", x: mid.x, y: mid.y }, svg);
     word.textContent = s.name;
@@ -540,7 +572,7 @@ blend.floor.names = (svg, seeds) => {
   return named;
 };
 //: The pointer and the keys on the floor: `pick` lights a tile, `picked` says which is lit.
-blend.floor.hands = (svg, { tiles, r, pick, picked }) => {
+blend.floor.hands = (svg, { tiles, r, pick, patch, picked }) => {
   const under = (e) => {
     const box = svg.getBoundingClientRect();
     const x = e.clientX - box.x;
@@ -548,7 +580,12 @@ blend.floor.hands = (svg, { tiles, r, pick, picked }) => {
     const t = tiles.reduce((a, b) => ((b.x - x) ** 2 + (b.y - y) ** 2 < (a.x - x) ** 2 + (a.y - y) ** 2 ? b : a), tiles[0]);
     return t && Math.hypot(t.x - x, t.y - y) < Math.max(r, 16) ? t : null;
   };
-  svg.addEventListener("pointermove", (e) => e.pointerType !== "touch" && pick(under(e)));
+  svg.addEventListener("pointermove", (e) => {
+    if (e.pointerType === "touch") return;
+    const name = e.target.closest(".blend-patch-name")?.textContent;
+    pick(name ? null : under(e));
+    if (name) patch(name);
+  });
   svg.addEventListener("pointerleave", () => pick(null));
   svg.addEventListener("click", (e) => {
     if (e.target.closest(".blend-patch-name")) return;
@@ -1158,6 +1195,13 @@ blend.nameRow = (li) => {
 blend.rows = new MutationObserver(() => {
   $("entry-list").querySelectorAll(":scope > li[data-id]").forEach(blend.nameRow);
   if (!blend.two.matches) blend.room.turned();
+  //: On a phone the editor fills the screen; saved or let go, it gives way to the note it was opened from.
+  const writing = document.querySelector("#entry-list > li.is-editing");
+  document.body.classList.toggle("blend-writing", Boolean(writing) && !blend.wide.matches);
+  if (writing) return void (blend.rows.of = writing.dataset.id);
+  const back = blend.rows.of && !blend.wide.matches && document.querySelector(`#entry-list > li[data-id="${blend.rows.of}"]`);
+  blend.rows.of = null;
+  if (back && document.body.dataset.tab === "notes") back.click();
 });
 // --- Chat --------------------------------------------------------------------------------------------------------------
 //: **An answer beside what it rests on.** The app's own source cards, drawn as the notes they are: number, name, the words
