@@ -73,10 +73,14 @@ def fork_conversation(
         messages = messages[: max(0, (body.up_to + 1) * 2)]
     #: The name says where it came from, because a Library listing two
     #: identically-named chats is the thing that makes forking unusable.
-    title = (body.title or "").strip() or f"{conversation.title} ({(body.suffix or '').strip() or 'fork'})"
+    named, suffix = (body.title or "").strip(), (body.suffix or "").strip() or "fork"
+    if named or not conversation.sealed_title:
+        title, sealed_title = (named or f"{conversation.title} ({suffix})")[:120], ""
+    else:
+        title, sealed_title = private_answers.copied_title(conversation, suffix)
     fork = Conversation(
-        title=title[:120],
-        sealed_title="" if (body.title or "").strip() else conversation.sealed_title,
+        title=title,
+        sealed_title=sealed_title,
         messages=json.dumps(messages),
         workspace_id=conversation.workspace_id,
         #: The parent and the last turn kept, for the fork mark and the tree (L-chat-1654);

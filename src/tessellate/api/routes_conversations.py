@@ -925,7 +925,9 @@ def retitle_conversation(
         except Exception:  # noqa: BLE001  # a failed rename is never fatal
             title = None
 
-    conversation.title = title or fallback or conversation.title
+    #: The app's own naming never takes the place of a title that cannot be read now; the person's rename may.
+    if not private_answers.title_is_shut(conversation):
+        conversation.title = title or fallback or conversation.title
     conversation.updated_at = utcnow()
     session.commit()
     return {**_summary(conversation), "ai_named": bool(title)}
@@ -942,7 +944,9 @@ def replace_last_turn(
     replaced = []
     if len(messages) >= 2:
         messages, replaced = messages[:-2], messages[-2:]  # drop the last user+assistant pair
-    _not_lose(session, replaced)
+    if private_answers.unreadable(session, replaced):
+        #: Shut since it was asked: the new answer is kept and the held one is not written over, so it goes after.
+        messages, replaced = [*messages, *replaced], []
     fresh = _turn_messages(body)
     private_answers.carry(session, replaced, fresh[-1])
     messages.extend(fresh)
@@ -1341,7 +1345,8 @@ def delete_conversation(
 class RestoreBody(BaseModel):
     id: int
     title: str = Field(max_length=120)
-    sealed_title: str = Field(default="", max_length=2000)
+    #: No length bound: it grows with what it quotes, and a refusal here would lose the chat (`messages` likewise).
+    sealed_title: str = ""
     messages: str
     pinned: bool = False
     folder: str = Field(default="", max_length=60)

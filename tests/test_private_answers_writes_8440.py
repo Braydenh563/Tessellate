@@ -127,11 +127,12 @@ def _still_whole(client, chat):
     assert _messages(client, chat)[1]["content"] == ANSWER
 
 
-def test_asking_again_over_an_answer_that_cannot_be_read_is_refused(client, moved):
+def test_asking_again_over_an_answer_that_cannot_be_read_writes_over_nothing(client, moved):
     _note, chat = moved
     _lock(client)
-    refused = _regenerate(client, chat, "I could not find that.")
-    assert (refused.status_code, refused.json()["detail"]) == (423, "Unlock your private notes and spaces first.")
+    #: Not refused, which lost the new answer: it is saved after the held one.
+    done = _regenerate(client, chat, "I could not find that.")
+    assert done.status_code == 200, done.text
     _still_whole(client, chat)
 
 

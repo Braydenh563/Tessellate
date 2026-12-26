@@ -20,6 +20,7 @@ from dataclasses import dataclass, field
 
 from sqlalchemy import String, event, inspect, select, text, update
 from sqlalchemy.orm import Session, object_session
+from sqlalchemy.orm.attributes import flag_modified
 
 from tessellate.core import crypto, vault
 from tessellate.core.database import (
@@ -101,9 +102,15 @@ _KEPT_ROWS = {
     ContactInteraction: Kept("contact", "contact_id", (), ("text",)),
 }
 
-#: A name this long, of two words or more, is found wherever an answer says it; a shorter or one-word one would be
-#: found in ordinary talk, and is caught by its link or its row in the answer's sources.
+#: A name this long, of two words or more, is found wherever an answer says it. A shorter or one-word one would be
+#: found in ordinary talk: it counts when the answer names it as an item (`_ITEM`), links it or its tool read it.
 _NAME_CHARS = 6
+
+#: Where an answer names something as an item: bold, in quotes, a link's words, or the head of a list line.
+_ITEM = re.compile(r'\*\*([^*\n]+)\*\*|__([^_\n]+)__|“([^”\n]+)”|"([^"\n]+)"|\[([^\]\n]+)\]\('
+                   r"|^[ \t]*(?:[-*+•]|\d+[.)])[ \t]+(?:\[[ xX]?\][ \t]*)?([^\n]+)", re.M)
+#: Where a list line's item ends and what is said about it begins.
+_AFTER_ITEM = re.compile(r"\s*(?:[(:,;]|\.\s|\s[-–—]\s)")
 
 #: A title this long, of three words or more, found word for word in what is private, quotes it.
 _TITLE_CHARS = 12
@@ -129,6 +136,8 @@ class Shut:
     wanted: set[tuple[str, ...]] | None = None
     #: Names found whole, however short: " narwhal errand ".
     names: dict[str, set[Ref]] = field(default_factory=dict)
+    #: Every name, found only where an answer names it as an item: "chemotherapy".
+    items: dict[str, set[Ref]] = field(default_factory=dict)
     #: Each text as its words in a row, for a title shorter than a quoted run.
     said: list[tuple[str, Ref]] = field(default_factory=list)
 
@@ -166,6 +175,8 @@ class Shut:
         self._add(ref, "\n".join(values.get(name) or "" for name in kept.words))
         for name in [values.get(n) or "" for n in kept.names] + _detail_values(values.get("details")):
             said = " ".join(_words(name))
+            if said:
+                self.items.setdefault(said, set()).add(ref)
             if " " in said and len(said) >= _NAME_CHARS:
                 self.names.setdefault(f" {said} ", set()).add(ref)
 
@@ -178,10 +189,20 @@ class Shut:
             found.update(*(refs for name, refs in self.names.items() if name in said))
         return found
 
+    def itemised_in(self, text: str) -> set[Ref]:
+        """What `text` (as written, not as JSON) names as an item."""
+        found: set[Ref] = set()
+        for marked in _ITEM.finditer(text) if self.items else ():
+            head = marked[marked.lastindex]
+            if marked.lastindex == _ITEM.groups:
+                head = _AFTER_ITEM.split(head, maxsplit=1)[0]
+            found |= self.items.get(" ".join(_words(head)), set())
+        return found
+
     def titled_in(self, title: str) -> set[Ref]:
         words = _words(title)
         phrase = " ".join(words)
-        found = self.quoted_in(title)
+        found = self.quoted_in(title) | self.items.get(phrase, set())
         if len(words) >= 3 and len(phrase) >= _TITLE_CHARS:
             found |= {ref for said, ref in self.said if f" {phrase} " in said}
         return found
@@ -227,6 +248,9 @@ def hold(session: Session, shut: Shut) -> int:
 
 
 def _ours(session: Session, row: AskTurn | Conversation) -> None:
+    #: Sealing is no change to the chat: its date stands, or the other device's copy would read as the older one.
+    if isinstance(row, Conversation) and row not in session.new and row.updated_at is not None:
+        flag_modified(row, "updated_at")
     session.info.setdefault(_OWN, set()).add(row)
 
 
@@ -361,6 +385,20 @@ def title_of(conversation: Conversation) -> str:
     return was["title"] if was else conversation.title
 
 
+def title_is_shut(conversation: Conversation) -> bool:
+    """Whether its real title is one this request cannot read: not to be named over by the app itself."""
+    return bool(conversation.sealed_title) and _readable(object_session(conversation), conversation.sealed_title) is None
+
+
+def copied_title(conversation: Conversation, suffix: str) -> tuple[str, str]:
+    """(`title`, `sealed_title`) for a copy of a chat whose title is held: still held, the suffix inside it."""
+    key = vault.key()
+    refs, was = _open(key, conversation.sealed_title) if key is not None else (set(), {})
+    if not was:
+        return TITLE_HELD, conversation.sealed_title
+    return TITLE_HELD, _seal(key, refs, {"title": f"{was['title']} ({suffix})"[:120]})
+
+
 class StillHeld(RuntimeError):
     """A change to a reply whose words this request may not read."""
 
@@ -377,6 +415,25 @@ def change(session: Session, message: dict, how: Callable[[dict], None]) -> None
     how(was)
     key = vault.key()
     message[SEALED] = _seal(key, _open(key, value)[0], was)
+
+
+def brought(value: str, peer_key: bytes, translate: Callable[[Ref], Ref], words: Callable[[dict], dict]) -> str | None:
+    """A sealed value from a paired computer, sealed again under this one's key with what it quotes named by this
+    one's numbers. None while this notebook is shut; a value neither key opens stays as it came."""
+    key = vault.key()
+    if key is None:
+        return None
+    if _opened(key, value):
+        return value
+    refs, was = _open(peer_key, value)
+    return _seal(key, {translate(ref) for ref in refs}, words(was)) if was else value
+
+
+def said_in(value: str) -> str:
+    """The words inside a sealed value, or the value itself while they cannot be read: what two copies are compared by."""
+    key = vault.key()
+    was = _open(key, value)[1] if value and key is not None else {}
+    return json.dumps(was, sort_keys=True, ensure_ascii=False) if was else value
 
 
 def rekey(session: Session, swap: Callable[[str], str]) -> None:
@@ -493,6 +550,7 @@ def _hold_turn(session: Session, turn: AskTurn, shut: Shut, key: bytes) -> int:
         return 0
     quoted = shut.refs & _refs_in(*(json_list(was[name]) for name in ("raw_result_ids", "connected_ids", "grounding")))
     quoted |= shut.quoted_in(" ".join(was[name] or "" for name in ("answer", "grounding", "match_info")))
+    quoted |= shut.itemised_in(was["answer"] or "")
     if quoted <= refs:
         return 0
     _put_turn(turn, was, _seal(key, refs | quoted, was))
@@ -523,11 +581,19 @@ def _quoting_replies(messages: list, shut: Shut, key: bytes) -> list[tuple[dict,
         elif message.get("role") == "assistant" and (was := _whole(message, key)):
             text = str(was.get("content") or "")
             runs = {(quiz or finished).casefold() for quiz, finished in _RUN.findall(text)}
-            earlier = [v.get("sources") for v in was.get("versions") or []]
-            named = shut.refs & _refs_in(was.get("raw_results"), was.get("connected_ids"), was.get("sentence_grounding"), *earlier)
-            quoted = asked_with | named | shut.listed_in(text) | shut.quoted_in(json.dumps(was, ensure_ascii=False))
+            quoted = asked_with | shut.listed_in(text) | _said_quotes(was, shut)
             replies.append((message, was, quoted, runs))
     return _with_their_runs(replies, shut)
+
+
+def _said_quotes(was: dict, shut: Shut) -> set[Ref]:
+    """What one reply names or quotes: its sources, what its tools read, its words and its earlier versions'."""
+    versions = was.get("versions") or []
+    read = [tool.get("read") for tool in was.get("tools") or [] if isinstance(tool, dict)]
+    sources = [was.get(name) for name in ("raw_results", "connected_ids", "sentence_grounding")]
+    named = shut.refs & _refs_in(*sources, *(v.get("sources") for v in versions), *read)
+    said = (was.get("content"), *(v.get("text") for v in versions))
+    return named.union(shut.quoted_in(json.dumps(was, ensure_ascii=False)), *(shut.itemised_in(str(one)) for one in said))
 
 
 def _whole(message: dict, key: bytes) -> dict:
@@ -537,7 +603,7 @@ def _whole(message: dict, key: bytes) -> dict:
     return {} if message.get("redacted") else dict(message)
 
 
-def _title_quotes(title: str, messages: list, shut: Shut, key: bytes) -> set[Ref]:
+def _title_quotes(title: str, messages: list, shut: Shut, key: bytes, held: bool) -> set[Ref]:
     """What a chat's title quotes. The person's own question is theirs to read; any other title of a chat with a held
     reply that takes a word from that reply is a short paraphrase of it, which no run of words would find."""
     asked = [m for m in messages if isinstance(m, dict) and m.get("role") == "user"]
@@ -547,11 +613,22 @@ def _title_quotes(title: str, messages: list, shut: Shut, key: bytes) -> set[Ref
         return set()
     own = {w for w in words if len(w) > 3 and w not in _ANY_TITLE and f" {w} " not in asked}
     quoted = shut.titled_in(title)
-    for message in _held(messages):
-        refs, was = _open(key, message[SEALED])
-        if own.intersection(_words(str(was.get("content")))):
-            quoted |= refs
-    return quoted
+    drawn = _drawn_on(own, messages, key)
+    #: Its own refs only: of what those replies quote, what has one of the title's words itself, when any can be told.
+    spoken = _saying(own, drawn, shut)
+    #: `held`: it has refs already, and a later note with none of its words adds none.
+    return quoted | (spoken or (set() if quoted or held else drawn))
+
+
+def _drawn_on(words: set[str], messages: list, key: bytes) -> set[Ref]:
+    """What the held replies that say one of these words quote."""
+    held = (_open(key, message[SEALED]) for message in _held(messages))
+    return set().union(*(refs for refs, was in held if words.intersection(_words(str(was.get("content"))))))
+
+
+def _saying(words: set[str], refs: set[Ref], shut: Shut) -> set[Ref]:
+    """Which of these have one of the words in their own text."""
+    return {ref for said, ref in shut.said if ref in refs and any(f" {word} " in said for word in words)}
 
 
 def _hold_title(conversation: Conversation, messages: list, shut: Shut, key: bytes) -> int:
@@ -559,7 +636,7 @@ def _hold_title(conversation: Conversation, messages: list, shut: Shut, key: byt
     refs, was = _open(key, conversation.sealed_title) if conversation.sealed_title else (set(), {"title": conversation.title})
     if not was:
         return 0
-    quoted = _title_quotes(was["title"] or "", messages, shut, key)
+    quoted = _title_quotes(was["title"] or "", messages, shut, key, bool(refs))
     if quoted <= refs:
         return 0
     _put_title(conversation, was, _seal(key, refs | quoted, was))
@@ -657,7 +734,8 @@ def _renamed(chat: Conversation) -> None:
     """A title written over a held one is the chat's title now: what was sealed for the old one goes with it. A sync
     or an Undo writes both at once, and both stand."""
     attrs = inspect(chat).attrs
-    if chat.sealed_title and chat.title != TITLE_HELD and not attrs["sealed_title"].history.has_changes():
+    written = attrs["title"].history.has_changes() and not attrs["sealed_title"].history.has_changes()
+    if chat.sealed_title and chat.title != TITLE_HELD and written:
         chat.sealed_title = ""
 
 
