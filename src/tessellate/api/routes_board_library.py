@@ -41,7 +41,7 @@ from sqlalchemy.orm import Session
 
 from tessellate.api.downloads import attachment_headers
 from tessellate.core.safe_filename import safe_filename
-from tessellate.core.board_model import PDF_PAGE_URL_RE
+from tessellate.core.board_model import DEFAULT_MAP_LAYOUT, PDF_PAGE_URL_RE
 from tessellate.api.routes_whiteboard import (
     BOARD_BG_COLOR_RE,
     BOARD_LAYOUTS,
@@ -878,7 +878,7 @@ def new_board_from_template(body: NewBoardBody, db: Session = Depends(get_sessio
     board_type = "map" if settings.get("type") in ("map", "branch") else "board"
     name = body.name.strip()
     entry = Entry(content=f"# {name}", is_board=True)
-    _store_board_settings(entry, board_type, settings.get("layout") or ("tree-right" if board_type == "map" else None))
+    _store_board_settings(entry, board_type, settings.get("layout") or (DEFAULT_MAP_LAYOUT if board_type == "map" else None))
     if settings.get("theme"):
         _store_board_theme(entry, settings["theme"])
     if settings.get("background"):

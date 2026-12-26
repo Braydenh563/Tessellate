@@ -556,7 +556,7 @@
         // once someone found the picker.
         body: JSON.stringify(
           kind === "map"
-            ? { name: name.trim(), type: "map", layout: "tree-right" }
+            ? { name: name.trim(), type: "map", layout: wbNewMapLayout() }
             : { name: name.trim() }
         ),
       });

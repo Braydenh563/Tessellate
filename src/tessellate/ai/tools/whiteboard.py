@@ -14,6 +14,7 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from tessellate.core import deps, events
+from tessellate.core.board_model import DEFAULT_MAP_LAYOUT
 from tessellate.core.database import Entry
 from tessellate.entry import manager
 from tessellate.entry import manager_text
@@ -881,9 +882,9 @@ def _create_mindmap(session: Session, args: dict) -> dict:
     plain = args.get("kind") == "board"
 
     entry = Entry(content=f"# {title}", is_board=True)
-    # "tree-right", not the API's own "free" default: every position this
-    # module computes is a tree-right ladder (`_next_position`), so telling
-    # the client anything else would be describing a map it isn't.
+    # The map default, not the API's own "free": the positions this module
+    # computes are a ladder (`_next_position`), which the client lays out the
+    # first time the map is opened (`wbMapTidyFresh`).
     if plain:
         #: "make a board called Launch": an empty free board, nothing on it yet (L114).
         _store_board_settings(entry, "board", "free")
@@ -891,13 +892,13 @@ def _create_mindmap(session: Session, args: dict) -> dict:
         session.commit()
         session.refresh(entry)
         return {"board_id": entry.id, "title": title, "label": f"ph:chalkboard Created the board “{_clip(title, 40)}”", "undo": board_note_binned(entry.id)}
-    _store_board_settings(entry, "map", "tree-right")
+    _store_board_settings(entry, "map", DEFAULT_MAP_LAYOUT)
     # Two events, on two entities, the same pair a person creating this map
     # by hand records (`POST /boards` then `POST /boards/{id}/nodes`): the
     # board is one thing and the root topic on it is another, and folding
     # them into one would leave the root with no event of its own to replay
     # from.
-    _new_board(session, entry, title, "map", "tree-right")
+    _new_board(session, entry, title, "map", DEFAULT_MAP_LAYOUT)
     root = _place_object(
         session,
         WhiteboardObject(

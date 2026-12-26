@@ -79,12 +79,13 @@ BOARD_LAYOUTS = {
 }
 DEFAULT_BOARD_LAYOUT = "free"
 #: **A map made from text starts laid out** (audit FEAT-05, 2026-10-05). The
-#: import and the accepted AI proposal used the board default, Free, while a
-#: map made by hand (`createNewBoard`) and the AI's `create_mindmap` start in
-#: tree-right: so the first Tab on an imported map piled new topics onto old
-#: ones, 240 overlapping pairs over 101 topics. One default for every map
-#: door.
-DEFAULT_MAP_LAYOUT = "tree-right"
+#: import and the accepted AI proposal used the board default, Free: the first
+#: Tab on an imported map piled new topics onto old ones, 240 overlapping
+#: pairs over 101 topics. One default for every map door, and it grows both
+#: ways from the centre (L-mindmap-6654): 30 topics at 1440px are all in view
+#: at 113% that way, 20 of 30 at 65% to the right only. A phone lays a new map
+#: out rightward instead (`wbNewMapLayout`), and a saved map keeps its own.
+DEFAULT_MAP_LAYOUT = "tree-both"
 
 #: **The map's own theme** (MINDMAP_PLAN.md §13e, the owner: "the
 #: customisation features are lacking severely"). §13.4 measured the gap

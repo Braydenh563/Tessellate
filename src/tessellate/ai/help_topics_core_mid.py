@@ -638,6 +638,7 @@ MID_TOPICS: list[dict] = [
         "body": (
             "Make a mind map in the Library, under Boards & maps: press New's arrow, then Mind map.\n"
             "## Start a map\n- It opens as Untitled map N with its central topic ready to type. What you type names it.\n"
+            "- A new map grows both ways from the centre, or to the right on a phone. Map layout changes it.\n"
             "- A note's ⋯ menu, under Atlas, Make a mind map, builds one from that note: its title in the centre, its headings and lists as branches.\n"
             "- In Chat, an answer's Mind map this and the chat menu's Make a mind map of this chat do the same for the answer or the whole conversation.\n"
             "## Build it\n- Tab adds a child and Enter a sibling. Alt+Shift and an arrow, which copies and joins on a board, only says that here.\n"
