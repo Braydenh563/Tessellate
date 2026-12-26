@@ -150,8 +150,8 @@ def restart_in_console_mode(hidden: bool) -> bool:
     if process is None:
         return False
     _stop_background_work()
-    os._exit(0)
-    return True  # unreachable: os._exit() never returns; keeps every path explicit
+    _leave()
+    return True  # unreachable: _leave() never returns; keeps every path explicit
 
 
 #: Arguments a relaunch never carries over: a restart is not a repair, and
@@ -278,7 +278,16 @@ def _stop_background_work() -> None:
 
     Never raises and never blocks for long: the process is going away, and a
     Quit button that hangs is worse than a stray subprocess.
+
+    The notebook's lock says "closing" first: until `_leave` ends the process
+    its port is still held, and a launch in between waits for it.
     """
+    try:
+        from tessellate.core import instance_lock
+
+        instance_lock.mark_closing()
+    except Exception as exc:  # noqa: BLE001  # best effort on the way out
+        logger.warning("couldn't mark the instance lock as closing: %s", exc)
     # The corner companion's window goes first, and the quick capture's: a hidden second window would
     # keep the web view's loop from ending, and it must not be shown by the
     # main window's own hide on the way out.
@@ -293,20 +302,29 @@ def _stop_background_work() -> None:
         jobs.stop_all()
     except Exception as exc:  # noqa: BLE001  # best effort on the way out
         logger.warning("couldn't stop background work before exiting: %s", exc)
-    # **And the notebook's lock is let go.** Every caller ends the process
-    # with `os._exit` or an exec, which skip the `finally` in `_run_desktop`
-    # that releases it, so Quit, Restart and the console-mode switch all left
-    # `instance.lock` naming a dead pid. A restart's new process could find
-    # it still "live" (the old server answers until the exit lands) and open
-    # a window onto a server that was going away; and Windows reuses pids
-    # quickly, so a lock left behind could read as "starting" for up to
-    # BOOT_GRACE_SECONDS. Released only if it is still this process's own.
+
+
+def _leave() -> None:
+    """End this process now: the lock goes, then the port with the process.
+
+    Never a plain return. Python's own shutdown joins every worker thread first,
+    which kept a closed window's process, silent and holding its port, for several
+    seconds (seen on a hosted Windows machine, 2026-12-26). The lock is
+    released here because `os._exit` skips every `finally`: left behind, it names
+    a dead pid, which Windows soon gives to something else.
+    """
     try:
         from tessellate.core import instance_lock
 
         instance_lock.release()
     except Exception as exc:  # noqa: BLE001  # best effort on the way out
         logger.warning("couldn't release the instance lock before exiting: %s", exc)
+    for stream in (sys.stdout, sys.stderr):
+        try:
+            stream.flush()
+        except (AttributeError, OSError, ValueError):
+            pass  # no console, or its other end has gone
+    os._exit(0)
 
 
 def _webview2_runtime_missing() -> bool:

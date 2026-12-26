@@ -1450,6 +1450,10 @@ def _add_system_routes(app: FastAPI, locked: list) -> None:
         from tessellate.core import build_stamp, database_manager, instance_lock, reminder_notifier, security
         from tessellate.core.config import resolved_data_dir
 
+        if instance_lock.closing():
+            # A launch that read this copy as running would open a window onto a server about to go.
+            raise HTTPException(status_code=503, detail="Closing.")
+
         #: The desktop shell and its notifier belong to this computer. A phone
         #: that read `desktop: true` saved its exports onto this disk and
         #: offered "Open folder", which opened Explorer here (the owner,

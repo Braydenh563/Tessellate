@@ -586,7 +586,8 @@ def test_1666_the_quit_handler_closes_the_companion_before_hiding_the_main_windo
     from pathlib import Path
 
     src = (Path(dc.__file__).resolve().parents[1] / "__main__.py").read_text(encoding="utf-8")
-    body = src.split("def _quit_from_app", 1)[1].split("\ndef ", 1)[0]  # moved to module level; same assertion
+    assert "_off_screen(window)" in src.split("def _quit_from_app", 1)[1].split("\ndef ", 1)[0]
+    body = src.split("def _off_screen", 1)[1].split("\ndef ", 1)[0]  # shared with the X's close; same assertion
     assert body.index("desk_companion.shutdown()") < body.index("hide()")
 
 

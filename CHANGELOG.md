@@ -7,6 +7,10 @@ below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
 
+- Windows: opening the app again right after closing it moved it to another port, signed out and with the default look. The closed copy now ends at once, and a new one waits for it.
+- Quit and Restart also stop the built-in model engine and the grammar checker; both went on running with nothing using them.
+- Windows, from source: the terminal window closes itself when the app is closed, quit or restarted; it used to wait at "Press any key", one more window after each Restart. After an error it still waits.
+- Windows: the tray's "Show console" switch could close the app and open nothing; the new copy now waits for the old one.
 - Windows: a source install with the console hidden ("User view") never opened its window; `start.bat` started itself over and over. It opens now.
 - Windows launcher: "Restart now" for a browser launch of start.bat left nothing running (the new copy saw the old one still answering and handed off to it); it now waits for the old copy and opens no second tab.
 - Windows launcher: with several Pythons installed, start.bat now picks 3.13, 3.12 or 3.11 before a newer untested one.

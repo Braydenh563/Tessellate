@@ -289,10 +289,10 @@ def test_a_stale_lock_launches_normally_and_is_replaced(monkeypatch, tmp_path):
 
 def test_every_abrupt_exit_lets_go_of_the_lock(tmp_path, monkeypatch):
     """Quit, Restart and the console-mode switch end the process with
-    `os._exit` or an exec, which skip `_run_desktop`'s `finally`; each calls
-    `_stop_background_work` first, so that is where the lock goes. Left
-    behind, it named a dead pid that Windows soon reuses, and a restart's
-    new process could read the dying server as live."""
+    `os._exit` or an exec, which skip `_run_desktop`'s `finally`; each ends
+    through `_leave`, so that is where the lock goes. Left behind, it named a
+    dead pid that Windows soon reuses. Until then it says "closing": gone
+    earlier, a launch read the notebook as free while its port was still held."""
     from tessellate import __main__ as launcher
     from tessellate.core import jobs
 
@@ -300,10 +300,89 @@ def test_every_abrupt_exit_lets_go_of_the_lock(tmp_path, monkeypatch):
     il.claim(tmp_path, 8123)
     try:
         launcher._stop_background_work()
-        left = il.lock_path(tmp_path).exists()
-        assert left is False
+        assert il.read_lock(il.lock_path(tmp_path)).closing is True
+        monkeypatch.setattr(launcher.os, "_exit", ended := [].append)
+        launcher._leave()
+        assert ended.__self__ == [0]
+        assert not il.lock_path(tmp_path).exists()
     finally:
         il.release()
+
+
+def test_a_launch_waits_for_the_copy_that_is_closing(tmp_path, monkeypatch):
+    """Opened again the moment its window closed, the app found the port held
+    by its own dying process, took the next one, and the window came back
+    signed out with the default look (device-checks run 51951900498)."""
+    import subprocess
+
+    monkeypatch.setenv("TESSELLATE_DATA_DIR", str(tmp_path))
+    dying = subprocess.Popen([sys.executable, "-c", "import sys; sys.stdin.read()"], stdin=subprocess.PIPE)
+    il.write_lock(il.lock_path(tmp_path), il.replace(il.new_lock(8123, pid=dying.pid), closing=True))
+    assert il.find_running(tmp_path, answers_fn=lambda port: True)[0] == "closing"
+    waited = []
+
+    def wait(lock):
+        dying.communicate()  # it ends while the launch waits
+        waited.append(il_wait(lock))
+
+    il_wait = il.wait_until_gone
+    monkeypatch.setattr(il, "wait_until_gone", wait)
+    state, _lock = launcher._existing_instance()
+    assert waited == [True]
+    assert il.decide(state, new_window=False) == "start"
+
+
+def test_a_closing_lock_whose_pid_went_to_another_program_holds_nobody_up(tmp_path, monkeypatch):
+    lock = il.LockInfo(pid=os.getpid(), port=8123, token="t", started=1000.0, closing=True)
+    il.write_lock(il.lock_path(tmp_path), lock)
+    monkeypatch.setattr(il, "process_started", lambda pid: 5000.0)
+    assert il.find_running(tmp_path)[0] == "stale"
+    monkeypatch.setattr(il, "process_started", lambda pid: 990.0)
+    assert il.find_running(tmp_path)[0] == "closing"
+
+
+def test_a_closing_copy_does_not_answer_health_as_a_running_one(tmp_path):
+    """start.bat and start.sh open a tab or a window onto whatever answers."""
+    from fastapi.testclient import TestClient
+
+    from tessellate.api.app import create_app
+
+    client = TestClient(create_app())
+    il.claim(tmp_path, 8123)
+    try:
+        assert client.get("/health").status_code == 200
+        il.mark_closing()
+        reply = client.get("/health")
+        assert reply.status_code == 503 and "Tessellate" not in reply.text
+    finally:
+        il.release()
+    assert client.get("/health").status_code == 200
+
+
+def test_the_process_ends_with_its_window(monkeypatch):
+    """A plain return left it to Python's shutdown, which waits for idle
+    worker threads for seconds with the port still held."""
+    from tessellate.core import extras
+
+    ran = []
+    monkeypatch.setattr(extras, "activate_frozen_extras", lambda: None)
+    monkeypatch.setattr(launcher, "_run_desktop", lambda **kw: ran.append("window"))
+    monkeypatch.setattr(launcher, "_leave", lambda: ran.append("left"))
+    monkeypatch.setattr(sys, "argv", ["tessellate", "--desktop"])
+    launcher.main()
+    assert ran == ["window", "left"]
+
+
+def test_quitting_ends_the_programs_this_run_started(monkeypatch):
+    """`os._exit` skips their own `atexit`, so the model engine ran on alone."""
+    from tessellate.ai import captions_process, llama_server
+    from tessellate.core import jobs, languagetool, parse_guard
+
+    stopped = []
+    for module, name in ((llama_server, "stop"), (captions_process, "stop"), (languagetool, "stop"), (parse_guard, "stop_all")):
+        monkeypatch.setattr(module, name, lambda m=module: stopped.append(m.__name__.rsplit(".", 1)[1]))
+    jobs.stop_all()
+    assert stopped == ["llama_server", "captions_process", "languagetool", "parse_guard"]
 
 
 

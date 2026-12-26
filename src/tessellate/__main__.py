@@ -30,6 +30,7 @@ from tessellate.launcher_loading import (
 from tessellate import launcher_background
 from tessellate.launcher_relaunch import (  # noqa: F401  (re-exported: callers and tests read them here)
     _app_icon_path,
+    _leave,
     _maybe_relaunch_hidden,
     _relaunch_argv,
     _set_windows_app_id,
@@ -89,8 +90,8 @@ def restart_app() -> bool:
     if _spawn_detached(_relaunch_argv()) is None:
         return False
     _stop_background_work()
-    os._exit(0)
-    return True  # unreachable: os._exit() never returns
+    _leave()
+    return True  # unreachable: _leave() never returns
 
 #: Re-exported: tests read them as `__main__._LOADING_HTML`.
 __all__ = [
@@ -788,7 +789,7 @@ def _replace_process(argv: list[str]) -> None:
             flags = 0x00000008 | 0x00000200  # DETACHED_PROCESS | CREATE_NEW_PROCESS_GROUP
             argv = [sys.executable, *argv[1:]]
         subprocess.Popen(argv, close_fds=True, cwd=os.getcwd(), creationflags=flags)  # noqa: S603
-        os._exit(0)
+        _leave()
     os.execv(sys.executable, argv)
 
 
@@ -801,7 +802,7 @@ def _bring_forward(window) -> None:
 
 def _existing_instance():
     """`(state, lock)` for this data directory's `instance.lock`, with a copy
-    that is still starting waited for rather than raced: "live", "stale" or
+    that is still starting, or closing, waited for rather than raced: "live", "stale" or
     "none" (core/instance_lock.py)."""
     from tessellate.core import instance_lock
     from tessellate.core.config import resolved_data_dir
@@ -810,6 +811,10 @@ def _existing_instance():
     if state == "starting":
         _splash_status("Tessellate is already starting...")
         state = "live" if instance_lock.wait_until_answering(lock.port) else "stale"
+    elif state == "closing":
+        _splash_status("Closing the last window...")
+        instance_lock.wait_until_gone(lock)
+        state = "stale"
     return state, lock
 
 
@@ -1179,7 +1184,9 @@ def _run_desktop(hidden_relaunch: bool = False, background: bool = False) -> Non
     finally:
         # Only reached once the window is really gone (Quit, not a hide), 
         # an icon left running with no window behind it is a stray process
-        # nothing can get back to.
+        # nothing can get back to. The background work was stopped by the
+        # close itself where there is a tray; without one this is the only stop.
+        _stop_background_work()
         if tray_icon is not None:
             tray_icon.stop()
         stop_notifier()
@@ -1188,6 +1195,16 @@ def _run_desktop(hidden_relaunch: bool = False, background: bool = False) -> Non
 
 
 def _quit_from_app(window) -> None:  # noqa: ANN001
+    _off_screen(window)
+    _stop_background_work()
+    try:
+        window.destroy()
+    except Exception:  # noqa: BLE001 - the exit below is the guarantee
+        logger.debug("window.destroy failed during quit", exc_info=True)
+    _leave()
+
+
+def _off_screen(window) -> None:  # noqa: ANN001
     # The window goes first (the owner: "the quit application button is
     # a little slow"). Stopping the background work can wait up to 5s
     # for the autonomous scheduler to finish a write; that wait now
@@ -1206,12 +1223,6 @@ def _quit_from_app(window) -> None:  # noqa: ANN001
             hide()
         except Exception:  # noqa: BLE001 - cosmetic; the exit below still runs
             logger.debug("window.hide failed during quit", exc_info=True)
-    _stop_background_work()
-    try:
-        window.destroy()
-    except Exception:  # noqa: BLE001 - the exit below is the guarantee
-        logger.debug("window.destroy failed during quit", exc_info=True)
-    os._exit(0)
 
 
 def _close_to_tray(window, tray_icon, told_about_tray: dict) -> bool:  # noqa: ANN001
@@ -1222,6 +1233,7 @@ def _close_to_tray(window, tray_icon, told_about_tray: dict) -> bool:  # noqa: A
         if not config.get_preference("close_to_tray", True):
             # A real quit, so the same teardown the tray's own Quit
             # does: this path skips the lifespan handler too.
+            _off_screen(window)
             _stop_background_work()
             return True
         if not told_about_tray["done"] and not config.get_preference(
@@ -1385,14 +1397,14 @@ def _tray_toggle_console(window, icon, console_hwnd, console_targets, console_st
     # worked: same _spawn_desktop the startup path and the
     # Settings-triggered restart both use, so all three take identical
     # action for the same mode switch.
-    process = _spawn_desktop(hidden=going_hidden)
+    process = _spawn_desktop(hidden=going_hidden, restart_after=os.getpid())
     if process is None:
         return  # nothing to relaunch into; the ShowWindow attempt above is all there is
 
     _stop_background_work()
     icon.stop()
     window.destroy()
-    os._exit(0)
+    _leave()
 
 def _tray_go(window, js: str):
     """A tray item that brings the window forward and *lands somewhere*.
@@ -1505,7 +1517,7 @@ def _tray_quit(window, icon) -> None:
     # exit is the same shape _restart already trusts (os.execv, no
     # graceful winddown either) and guarantees the process, and the
     # terminal it's running in: actually ends.
-    os._exit(0)
+    _leave()
 
 def _tray_new_note(window) -> None:
     """Straight to an empty note, focused and ready to type.
@@ -1810,6 +1822,7 @@ def main() -> None:
         _run_in_background()
     elif args.desktop:
         _run_desktop(hidden_relaunch=args.hidden_relaunch)
+        _leave()
     else:
         _close_bootloader_splash()
         state, running = _existing_instance()
@@ -1845,7 +1858,7 @@ def _run_in_background() -> None:
         return
     if start_with.has_tray():
         _run_desktop(hidden_relaunch=True, background=True)
-        return
+        _leave()
     _claim_notebook()
     try:
         launcher_background.serve_and_announce(_run_server, _window_url(PORT), _app_icon_path())

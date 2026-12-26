@@ -129,6 +129,46 @@ def logs_of(data: Path) -> str:
     return "\n".join(p.read_text(encoding="utf-8", errors="replace") for p in sorted(data.glob("logs/*.log")))
 
 
+#: The data folders this check made, for the report of a failure.
+FOLDERS: list[Path] = []
+
+
+def data_folder(**prefs: object) -> Path:
+    """A new notebook's folder, with these preferences already chosen."""
+    data = Path(tempfile.mkdtemp())
+    if prefs:
+        (data / "preferences.json").write_text(json.dumps(prefs), encoding="utf-8")
+    FOLDERS.append(data)
+    return data
+
+
+def powershell(script: str) -> str:
+    done = subprocess.run(["powershell", "-NoProfile", "-Command", script], capture_output=True, text=True, errors="replace", timeout=60)
+    return done.stdout
+
+
+def explain(name: str) -> None:
+    """What was running, listening and on screen when `name` failed, and the app's own words: into --out and the log."""
+    lines = []
+    if WINDOWS:
+        lines += ["-- processes (pid, parent, started, command)"]
+        lines += powershell(
+            "Get-CimInstance Win32_Process | Where-Object { $_.Name -match '^(python|pythonw|cmd|powershell|tessellate|msedgewebview2)' "
+            "-and $_.CommandLine -notlike '*--type=*' } | ForEach-Object { \"$($_.ProcessId) $($_.ParentProcessId) "
+            "$($_.CreationDate.ToString('HH:mm:ss')) $($_.CommandLine)\" }"
+        ).splitlines()
+        held = subprocess.run(["netstat", "-ano", "-p", "TCP"], capture_output=True, text=True).stdout.splitlines()
+        lines += ["-- listening on 8000 and 87xx", *(x.strip() for x in held if re.search(r":(8000|87\d\d)\s.*LISTENING", x))]
+        lines += ["-- windows", *(f"{w[1]} {w[2]!r} {w[3]}" for w in windows_of() if w[2])]
+    for data in FOLDERS:
+        lock = data / "instance.lock"
+        said = [x for x in logs_of(data).splitlines() if not re.search(r'"(GET|HEAD) /', x)]
+        held_by = re.sub(r'("token": ")[^"]*', r"\1...", lock.read_text(encoding="utf-8")) if lock.exists() else "none"
+        lines += [f"-- {data}: instance.lock {held_by}", *said[-60:]]
+    (OUT / f"fail-{name}.txt").write_text("\n".join(lines), encoding="utf-8")
+    say("\n".join(x[:300] for x in lines))
+
+
 def kill_tree(proc: subprocess.Popen) -> None:
     if WINDOWS:
         subprocess.run(["taskkill", "/F", "/T", "/PID", str(proc.pid)], capture_output=True)
@@ -180,7 +220,7 @@ def app_window(data: Path, port: int, stderr=None):  # noqa: ANN001, ANN201
 def check_packaged_start_drag() -> str:
     from ctypes import wintypes
 
-    data = Path(tempfile.mkdtemp())
+    data = data_folder()
     proc, hwnd, splashed = app_window(data, 8771)
     try:
         u = user32()
@@ -299,8 +339,7 @@ def restart_once(start, data: Path, port: int, round_: int) -> str:  # noqa: ANN
     new = wait_for(lambda: main_window(not_pid=old), 90, f"press {round_}: the window coming back")[0]
     time.sleep(8)
     splash_ended(f"press {round_}: the splash ending")
-    user32().PostMessageW(new[0], 0x0010, 0, 0)  # WM_CLOSE
-    wait_for(lambda: not health(port), 60, f"press {round_}: the new copy closing")
+    close_window(new, f"press {round_}")
     try:
         proc.wait(30)
     except subprocess.TimeoutExpired:
@@ -311,22 +350,47 @@ def restart_once(start, data: Path, port: int, round_: int) -> str:  # noqa: ANN
     return f"{new[3]}"
 
 
+def close_window(window, what: str) -> None:  # noqa: ANN001
+    """The window's X, with close-to-tray off: the process ends with it. The caller opens the app again at once, as a person does."""
+    started = time.time()
+    user32().PostMessageW(window[0], 0x0010, 0, 0)  # WM_CLOSE
+    wait_for(lambda: window[1] not in app_pids(), 15, f"{what}: the closed app's process ending")
+    say(f"{what}: closed and gone in {time.time() - started:.1f} s")
+
+
+def app_pids() -> set[int]:
+    """The app's processes and its launcher's: python, pythonw, the packaged exe, and cmd running start.bat."""
+    ask = (
+        "Get-CimInstance Win32_Process | Where-Object { $_.Name -eq 'Tessellate.exe' -or ($_.Name -match '^pythonw?.exe$' -and "
+        "$_.CommandLine -like '*-m tessellate*') -or ($_.Name -eq 'cmd.exe' -and $_.CommandLine -match 'start(-desktop)?.bat') } | "
+        "ForEach-Object { $_.ProcessId }"
+    )
+    return {int(x) for x in powershell(ask).split()}
+
+
+def end_app(port: int) -> None:
+    """Nothing of the app left running, on whatever port, so the next check starts clean."""
+    for pid in {w[1] for w in main_window()} | app_pids():
+        subprocess.run(["taskkill", "/F", "/T", "/PID", str(pid)], capture_output=True)
+    port_processes_gone(port)
+
+
 def packaged(data: Path, port: int, out):  # noqa: ANN001, ANN201
     return app_window(data, port, out)[0]
 
 
 def restart_five(start, port: int) -> str:  # noqa: ANN001
     prove_1411_is_seen()
-    data = Path(tempfile.mkdtemp())
     # Close must quit, not hide to the tray, or nothing exits and nothing can log 1411.
-    (data / "preferences.json").write_text(json.dumps({"close_to_tray": False, "show_console_on_startup": False}), encoding="utf-8")
+    data = data_folder(close_to_tray=False, show_console_on_startup=False)
     try:
         for i in range(1, 6):
             restart_once(start, data, port, i)
     finally:
         (OUT / f"restart-{start.__name__}.log").write_text(logs_of(data), encoding="utf-8")
-        port_processes_gone(port)
-    return "Restart pressed in the page five times, the window back each time; no 1411 or traceback in stderr or logs (a planted one is found)"
+        if sys.exc_info()[0] is None:
+            end_app(port)
+    return "Restart pressed in the page five times, closed and opened again on the same port each time; no 1411 or traceback in stderr or logs (a planted one is found)"
 
 
 def check_packaged_restart() -> str:
@@ -338,6 +402,7 @@ def source_desktop(data: Path, port: int, out):  # noqa: ANN001, ANN201
     env = dict(os.environ, TESSELLATE_DATA_DIR=str(data), TESSELLATE_PORT=str(port))
     proc = subprocess.Popen(["cmd", "/c", ".\\start-desktop.bat"], cwd=ROOT, env=env, stdout=out, stderr=out, stdin=subprocess.DEVNULL)
     wait_for(main_window, 900, "a main window titled Tessellate")
+    wait_for(lambda: health(port), 60, f"the window's server answering on {port}")
     time.sleep(8)
     return proc
 
@@ -364,11 +429,9 @@ def check_desktop_console() -> str:
     """Restart with the console hidden in Settings brings the window back and no console; shown, a console comes (the control)."""
     got = {}
     for shown in (False, True):
-        data = Path(tempfile.mkdtemp())
-        prefs = {"close_to_tray": False, "show_console_on_startup": shown}
-        (data / "preferences.json").write_text(json.dumps(prefs), encoding="utf-8")
+        data = data_folder(close_to_tray=False, show_console_on_startup=shown)
         with (OUT / f"console-{int(shown)}-stderr.log").open("w") as out:
-            proc = source_desktop(data, 8775, out)
+            source_desktop(data, 8775, out)
         try:
             old = main_window()[0][1]
             set_password(8775)
@@ -382,13 +445,97 @@ def check_desktop_console() -> str:
             shot(f"console-{int(shown)}")
         finally:
             (OUT / f"console-{int(shown)}-app.log").write_text(logs_of(data), encoding="utf-8")
-            for w in main_window():
-                subprocess.run(["taskkill", "/F", "/T", "/PID", str(w[1])], capture_output=True)
-            port_processes_gone(8775)
-            kill_tree(proc)
+            if sys.exc_info()[0] is None:
+                end_app(8775)
     need(got[True] >= 1, f"with the console shown none appeared, so this cannot see one: {got}")
     need(got[False] == 0, f"Restart with the console hidden opened {got[False]} console window(s)")
     return f"new visible console windows after Restart: hidden 0, shown {got[True]}"
+
+
+def one_way(name: str, start, data: Path, port: int, console: bool) -> None:  # noqa: ANN001
+    """Started this way: one window and no loop; started again: still the one; closed: no window, process or console left."""
+    before = consoles()
+    start()
+    wait_for(main_window, 90, f"{name}: the window")
+    wait_for(lambda: health(port), 60, f"{name}: the server answering on {port}")
+    time.sleep(6)  # long enough for a second window, or a second round of the launcher
+    need(len(main_window()) == 1, f"{name}: {len(main_window())} windows")
+    rounds = len(re.findall(r"^--- .* start\.bat", logs_of(data), re.M))
+    need(rounds <= 1, f"{name}: start.bat ran {rounds} times for one start")
+    left = len(consoles() - before)
+    need(left == (1 if console else 0), f"{name}: {left} new console windows, wanted {int(console)}")
+    first = main_window()[0]
+    start()
+    time.sleep(10)
+    need([w[1] for w in main_window()] == [first[1]], f"{name}, started twice: windows of {[w[1] for w in main_window()]}, not {first[1]}")
+    close_window(first, name)
+    wait_for(lambda: not app_pids(), 15, f"{name}: every process of the app and its launcher ending")
+    need(not consoles() - before, f"{name}: a console window was left after the close")
+
+
+def background_then_window(name: str, login, start, data: Path, port: int) -> None:  # noqa: ANN001
+    """Started with the computer: serving, no window and no console; then started by hand: one window onto it."""
+    before = consoles()
+    login()
+    wait_for(lambda: health(port), 90, f"{name}: the server answering on {port}")
+    time.sleep(6)
+    need(not main_window(), f"{name}: a window opened")
+    need(not consoles() - before, f"{name}: a console opened")
+    serving = app_pids()
+    start()
+    window = wait_for(main_window, 60, f"{name}: the window, asked for by hand")[0]
+    time.sleep(6)
+    need(len(main_window()) == 1 and window[1] in serving, f"{name}: {main_window()} is not the one window of {serving}")
+    close_window(window, name)
+    wait_for(lambda: not app_pids(), 15, f"{name}: every process of the app ending")
+
+
+def check_packaged_ways() -> str:
+    """The installed exe, double-clicked and started with the computer."""
+    port = 8776
+    env = dict(os.environ, TESSELLATE_PORT=str(port))
+
+    def run(*args: str):  # noqa: ANN202
+        return lambda: subprocess.Popen([str(exe()), *args], env=env, cwd=tempfile.gettempdir())
+
+    env["TESSELLATE_DATA_DIR"] = str(data := data_folder(close_to_tray=False))
+    one_way("the exe", run("--desktop"), data, port, console=False)
+    env["TESSELLATE_DATA_DIR"] = str(data := data_folder(close_to_tray=False))
+    background_then_window("start at login", run("--in-background"), run("--desktop"), data, port)
+    return "the exe: one window, still one when started again, nothing left after the close; at login: none until asked for, then one"
+
+
+def check_desktop_ways() -> str:
+    """The Desktop shortcut with the console hidden and shown, start-desktop.bat, and the Startup shortcut, opened as Explorer does."""
+    port = 8777
+    launch([".\\start.bat", "--shortcut"], "ways-shortcut")
+    link = desktop_folder() / "Tessellate.lnk"
+    python = str(ROOT / ".venv" / "Scripts" / "python.exe")
+    turn = "from tessellate.core import start_with as s; print(s.place() if s.set_on({}) else '')"
+    kept = {k: os.environ.get(k) for k in ("TESSELLATE_DATA_DIR", "TESSELLATE_PORT")}
+    os.environ["TESSELLATE_PORT"] = str(port)
+
+    def use(**prefs: object) -> Path:
+        data = data_folder(close_to_tray=False, **prefs)
+        os.environ["TESSELLATE_DATA_DIR"] = str(data)
+        return data
+
+    try:
+        one_way("the shortcut, console hidden", lambda: os.startfile(link), use(show_console_on_startup=False), port, console=False)
+        one_way("the shortcut, console shown", lambda: os.startfile(link), use(show_console_on_startup=True), port, console=True)
+        bat = ROOT / "start-desktop.bat"
+        one_way("start-desktop.bat", lambda: os.startfile(bat), use(show_console_on_startup=False), port, console=False)
+        data = use(show_console_on_startup=False)
+        said = subprocess.run([python, "-c", turn.format(True)], cwd=ROOT, capture_output=True, text=True)
+        need(said.stdout.strip().endswith(".lnk"), f"start with the computer was not turned on: {said.stdout} {said.stderr[-300:]}")
+        startup = said.stdout.strip()
+        background_then_window("start at login", lambda: os.startfile(startup), lambda: os.startfile(link), data, port)
+        subprocess.run([python, "-c", turn.format(False)], cwd=ROOT, check=True, capture_output=True)
+        need(not Path(startup).exists(), "turning start with the computer off left its shortcut")
+    finally:
+        for key, was in kept.items():
+            os.environ.pop(key, None) if was is None else os.environ.__setitem__(key, was)
+    return "shortcut (console hidden, shown), start-desktop.bat: one window each, one round of start.bat, nothing left after the close; at login none"
 
 
 def check_packaged_mcp() -> str:
@@ -1085,14 +1232,23 @@ def main() -> int:
     failed = 0
     for name in args.checks:
         say(f"== {name}")
+        FOLDERS.clear()
+        began = time.time()
         try:
             line = f"PASS {name}: {globals()['check_' + name.replace('-', '_')]()}"
         except Exception as exc:  # noqa: BLE001 - every check reports, then the next runs
             traceback.print_exc()
             shot(f"fail-{name}")
+            try:
+                explain(name)
+            except Exception:  # noqa: BLE001 - the report must not hide the failure it is about
+                traceback.print_exc()
+            if WINDOWS:
+                end_app(8000)
             line = f"FAIL {name}: {type(exc).__name__}: {exc}"
             failed += 1
         say(line)
+        say(f"{name} took {time.time() - began:.0f} s")
         for target in (OUT / "results.md", os.environ.get("GITHUB_STEP_SUMMARY")):
             if target:
                 with open(target, "a", encoding="utf-8") as f:

@@ -1,8 +1,9 @@
 # Device checks: what only a real Windows or macOS machine can show, run on
 # GitHub's hosted runners (packaging/device_check.py holds the assertions).
-# Runs on a push to main or the ledger branch that touches what these checks
-# cover (launchers, packaging, desktop and overlay code), and by hand from the
-# Actions tab. Never on a pull request, never required, and it publishes nothing.
+# Runs on a push to main or the ledger branch that touches the app, its launchers
+# or its packaging, and by hand from the Actions tab. Every push has its own run
+# to the end: no concurrency group, so a later push cancels nothing. Never on a
+# pull request, never required, and it publishes nothing.
 name: Device checks
 
 on:
@@ -11,29 +12,35 @@ on:
     branches:
       - main
       - "claude/hub-1219-ledger"
-      - "claude/w-winrunner2-1226"  # this branch's own runs; goes before the merge
+      - "claude/w-winrunner3-1226"  # this branch's own runs; goes before the merge
     paths:
       - ".github/workflows/device-checks.yml"
       - "*.bat"
       - "*.sh"
       - "packaging/**"
+      - "requirements*.txt"
+      - "requirements/**"
       - "scripts/splash.ps1"
-      - "src/tessellate/__main__.py"
-      - "src/tessellate/launcher_*.py"
-      - "src/tessellate/core/hotkey.py"
-      - "src/tessellate/core/launch_status.py"
-      - "src/tessellate/core/window_*.py"
-      - "src/tessellate/core/overlay/**"
-      - "src/tessellate/search/searxng_*.py"
+      - "src/tessellate/**"
+      - "frontend/**"
 
 permissions:
   contents: read
 
 jobs:
+  # Two machines at once: the screen checks, and the ones that start the app.
   windows-source:
-    name: Windows, from source
+    name: Windows, from source (${{ matrix.part }})
     runs-on: windows-latest
     timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - part: screen
+            checks: splash hotkey parse-memory overlay overlay-looks fullscreen bat-marks scale-150 splash fullscreen scale-175 splash fullscreen
+          - part: start
+            checks: launchers start-and-restart start-desktop desktop-restart desktop-console desktop-ways
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -41,6 +48,10 @@ jobs:
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: "3.13"
+          cache: pip
+          cache-dependency-path: |
+            requirements.txt
+            requirements/extras/*.txt
       - name: Install the app
         shell: bash
         run: |
@@ -48,11 +59,11 @@ jobs:
           pip install -e . --no-deps
       - name: Checks
         shell: bash
-        run: python packaging/device_check.py --out out splash hotkey parse-memory overlay overlay-looks fullscreen bat-marks launchers start-and-restart start-desktop desktop-restart desktop-console scale-150 splash fullscreen scale-175 splash fullscreen
+        run: python packaging/device_check.py --out out ${{ matrix.checks }}
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()
         with:
-          name: windows-source
+          name: windows-source-${{ matrix.part }}
           path: out
 
   windows-packaged:
@@ -66,6 +77,10 @@ jobs:
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: "3.13"
+          cache: pip
+          cache-dependency-path: |
+            requirements.txt
+            requirements/extras/*.txt
       - name: Build the frozen app (as package-check.yml does)
         shell: bash
         run: |
@@ -81,9 +96,9 @@ jobs:
           pyinstaller packaging/windows/tessellate.spec --distpath dist --workpath build --noconfirm
       - name: Checks
         shell: bash
-        run: python packaging/device_check.py --out out packaged-start-drag packaged-restart packaged-mcp
+        run: python packaging/device_check.py --out out packaged-start-drag packaged-restart packaged-ways packaged-mcp
       # An upgrade from before the rename (L-world-class-1006): v0.4.1 is the last
-      # release named MemoryMap AI. It goes in, writes a note, and this build's
+      # release named MemoryMap AI. It goes in, writes a note, and this build's  (brand: keep)
       # installer goes over it silently, as the updater runs it.
       - name: Upgrade from the last release before the rename keeps the note
         if: always()
@@ -104,14 +119,14 @@ jobs:
           if ($p.ExitCode -ne 0) { throw "v0.4.1's setup exited $($p.ExitCode)" }
           $exe = (Get-ChildItem "$dir\*.exe" | Where-Object Name -notlike "unins*" | Select-Object -First 1).FullName
           Write-Host "v0.4.1 installed: $exe"
-          $env:MEMORYMAP_PORT = "8768"; $env:TESSELLATE_PORT = "8768"
+          $env:MEMORYMAP_PORT = "8768"; $env:TESSELLATE_PORT = "8768"  # brand: keep
           $app = Start-Process -FilePath $exe -WorkingDirectory $env:RUNNER_TEMP -PassThru
           python packaging/frozen_smoke.py --base http://127.0.0.1:8768 --seed --wait 120
           $seeded = $LASTEXITCODE
           Stop-Process -Id $app.Id -Force -ErrorAction SilentlyContinue
           Start-Sleep 5
           if ($seeded -ne 0) { throw "could not write a note in v0.4.1" }
-          $notes = Join-Path $env:APPDATA "MemoryMap AI"
+          $notes = Join-Path $env:APPDATA "MemoryMap AI"  # brand: keep
           if (-not (Test-Path (Join-Path $notes "memorymap.db"))) { throw "v0.4.1 did not keep its notes in $notes" }
 
           $setup = "dist\installer\Tessellate-Setup-$version-windows-x86_64.exe"
@@ -119,13 +134,13 @@ jobs:
           if ($p.ExitCode -ne 0) { throw "setup exited $($p.ExitCode)" }
           $new = Join-Path $dir "Tessellate.exe"
           if (-not (Test-Path $new)) { throw "the upgrade did not go into the folder of v0.4.1" }
-          $env:TESSELLATE_PORT = "8767"; Remove-Item Env:MEMORYMAP_PORT
+          $env:TESSELLATE_PORT = "8767"; Remove-Item Env:MEMORYMAP_PORT  # brand: keep
           $app = Start-Process -FilePath $new -WorkingDirectory $env:RUNNER_TEMP -PassThru
           python packaging/frozen_smoke.py --base http://127.0.0.1:8767 --only api --expect-note --wait 120 --data-dir "$notes"
           $smoke = $LASTEXITCODE
           Stop-Process -Id $app.Id -Force -ErrorAction SilentlyContinue
           if ($smoke -ne 0) { throw "the note from v0.4.1 is not there after the upgrade (see the FAIL lines)" }
-          "- PASS upgrade-from-v0.4.1: the note written in MemoryMap AI 0.4.1 is in the upgraded app; data folder $notes" >> $env:GITHUB_STEP_SUMMARY
+          "- PASS upgrade-from-v0.4.1: the note written in MemoryMap AI 0.4.1 is in the upgraded app; data folder $notes" >> $env:GITHUB_STEP_SUMMARY  # brand: keep
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()
         with:
@@ -143,6 +158,10 @@ jobs:
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: "3.13"
+          cache: pip
+          cache-dependency-path: |
+            requirements.txt
+            requirements/extras/*.txt
       - name: Checks
         run: |
           pip install Pillow
@@ -164,6 +183,10 @@ jobs:
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: "3.13"
+          cache: pip
+          cache-dependency-path: |
+            requirements.txt
+            requirements/extras/*.txt
       - name: Checks
         run: |
           pip install -r requirements.txt playwright

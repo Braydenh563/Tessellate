@@ -56,6 +56,7 @@ import itertools
 import logging
 import os
 import queue
+import sys
 import threading
 import time
 from collections.abc import Callable, Iterator
@@ -986,6 +987,15 @@ CANCELLABLE_KINDS = frozenset(CANCELLERS)
 #: part-way through a write finishes it) and a SearXNG service this app started.
 #: Each returns the kind it stopped, or "".
 AT_QUIT = ("tessellate.ai.autonomous:stop_for_quit", "tessellate.search.searxng_manager:stop_for_quit")
+#: The programs a run may have started. Each also stops itself at a normal exit,
+#: which Quit and Restart are not: they end the process at once, and the model
+#: engine (with the whole model in memory) or the grammar checker ran on alone.
+CHILDREN = (
+    "tessellate.ai.llama_server:stop",
+    "tessellate.ai.captions_process:stop",
+    "tessellate.core.languagetool:stop",
+    "tessellate.core.parse_guard:stop_all",
+)
 
 
 def _resolve(path: str) -> Callable[..., object]:
@@ -1019,6 +1029,13 @@ def stop_all() -> list[str]:
             if kind := _resolve(path)():
                 stopped.append(kind)
         except Exception as exc:  # noqa: BLE001  # one stuck stopper must not keep the others running
+            logger.warning("couldn't stop %s at quit: %s", path, exc)
+    for path in CHILDREN:
+        if path.partition(":")[0] not in sys.modules:
+            continue  # never used in this run, so it has no process
+        try:
+            _resolve(path)()
+        except Exception as exc:  # noqa: BLE001  # as above
             logger.warning("couldn't stop %s at quit: %s", path, exc)
     if stopped:
         logger.info("stopped background work at shutdown: %s", ", ".join(sorted(set(stopped))))

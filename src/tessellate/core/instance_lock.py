@@ -41,7 +41,7 @@ import secrets
 import sys
 import time
 from collections.abc import Callable
-from dataclasses import asdict, dataclass
+from dataclasses import asdict, dataclass, replace
 from pathlib import Path
 
 from tessellate.core.netbind import loopback_opener
@@ -55,6 +55,10 @@ LOCK_NAME = "instance.lock"
 #: live pid with a silent port is taken to be a pid reused by something else.
 BOOT_GRACE_SECONDS = 90.0
 
+#: How long a launch waits for a copy that says it is closing. The exit's own
+#: slowest step (a model pass finishing its write) is bounded at five seconds.
+CLOSING_SECONDS = 15.0
+
 
 @dataclass(frozen=True)
 class LockInfo:
@@ -62,6 +66,8 @@ class LockInfo:
     port: int
     token: str
     started: float
+    #: This copy is on its way out (`mark_closing`): nothing to hand off to.
+    closing: bool = False
 
 
 def lock_path(data_dir: str | os.PathLike[str]) -> Path:
@@ -90,8 +96,9 @@ def read_lock(path: str | os.PathLike[str]) -> LockInfo | None:
             port=int(raw["port"]),
             token=str(raw["token"]),
             started=float(raw["started"]),
+            closing=raw.get("closing") is True,
         )
-    except (OSError, ValueError, TypeError, KeyError):
+    except (OSError, ValueError, TypeError, KeyError, AttributeError):
         return None
     if not 1 <= info.port <= 65535 or not info.token:
         return None
@@ -283,6 +290,8 @@ def find_running(
     lock = read_lock(lock_path(data_dir))
     if lock is None:
         return "none", None
+    if lock.closing:
+        return ("closing" if _still_there(lock) else "stale"), lock
     state = classify(
         lock,
         answering=(answers_fn or answers)(lock.port),
@@ -290,6 +299,24 @@ def find_running(
         now=time.time() if now is None else now,
     )
     return state, lock
+
+
+def _still_there(lock: LockInfo) -> bool:
+    """Whether the process that wrote `lock` still runs, and not a later one given its pid."""
+    if not pid_alive(lock.pid):
+        return False
+    began = process_started(lock.pid)
+    return began is None or began <= lock.started + 1.0
+
+
+def wait_until_gone(lock: LockInfo, timeout: float = CLOSING_SECONDS) -> bool:
+    """Whether the closing copy that wrote `lock` ended in time, its port with it."""
+    deadline = time.monotonic() + timeout
+    while _still_there(lock):
+        if time.monotonic() > deadline:
+            return False
+        time.sleep(0.05)
+    return True
 
 
 def wait_until_answering(port: int, timeout: float = BOOT_GRACE_SECONDS, *, given_up: Callable[[], bool] = lambda: False) -> bool:
@@ -376,6 +403,31 @@ def _register_copy(info: LockInfo, data_dir: str | os.PathLike[str]) -> None:
         logging.getLogger(__name__).info(
             "running copies: this copy is not listed in Settings (%s); restart to try again", exc
         )
+
+
+def mark_closing() -> None:
+    """Say in the lock that this copy is on its way out, before its window or
+    its work goes. A launch in that gap used to read the notebook as free while
+    the port was still held, so it moved to another port, where the window's
+    saved sign-in and look are not; it now waits for this process to end."""
+    global _claimed
+    if _claimed is None:
+        return
+    path, info = _claimed
+    current = read_lock(path)
+    if info.closing or current is None or current.token != info.token:
+        return
+    info = replace(info, closing=True)
+    try:
+        write_lock(path, info)
+    except OSError as exc:  # a full disk must not stop the exit
+        logging.getLogger(__name__).warning("couldn't mark the instance lock as closing: %s", exc)
+    _claimed = (path, info)
+
+
+def closing() -> bool:
+    """Whether this copy is on its way out."""
+    return _claimed is not None and _claimed[1].closing
 
 
 def release() -> None:

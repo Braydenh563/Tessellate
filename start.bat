@@ -922,6 +922,7 @@ if defined MM_DESKTOP (
   if defined MM_SPLASH_FILE del /q "!MM_SPLASH_FILE!" >nul 2>nul
   "%VENV_PY%" -m tessellate !MM_RESTART_ARG!
 )
+set "MM_APP_EXIT=!errorlevel!"
 
 echo.
 REM  The backstop. Every ordinary path already deleted this, but an error
@@ -932,6 +933,13 @@ REM  killed outright and never runs this line at all.
 if defined MM_SPLASH_FILE del /q "!MM_SPLASH_FILE!" >nul 2>nul
 call :log "the app has stopped"
 echo  Tessellate has stopped.
+REM  Closed, quit or restarted on purpose: this window has nothing left to say,
+REM  and holding it left one more console on the desktop at every Restart. It
+REM  waits for a key only when the app ended with an error, which is above.
+if "!MM_APP_EXIT!"=="0" (
+  endlocal
+  exit /b 0
+)
 pause
 endlocal
 goto :eof
@@ -1400,6 +1408,16 @@ REM  is waited for (up to five more tries, about 25 seconds: a copy closing
 REM  lets go of the port, a busy one answers); another program is not, and
 REM  keeps the old message.
 call :port_pid_is_ours
+REM  A holder that ended while it was being asked about has let the port go:
+REM  look again, rather than call a copy that just closed another program.
+if not defined MM_PORT_OURS if !MM_PORT_WAITS! LSS 5 (
+  tasklist /FI "PID eq !MM_PORT_PID!" /NH 2>nul | findstr /C:" !MM_PORT_PID! " >nul 2>nul
+  if errorlevel 1 (
+    set /a MM_PORT_WAITS+=1
+    ping -n 2 127.0.0.1 >nul 2>nul
+    goto :port_check_again
+  )
+)
 if not defined MM_PORT_OURS exit /b 0
 if !MM_PORT_WAITS! GEQ 5 (
   set "MM_PORT_STUCK=1"
