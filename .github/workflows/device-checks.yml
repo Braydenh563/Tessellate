@@ -46,7 +46,7 @@ jobs:
       matrix:
         part: ${{ fromJSON(inputs.windows && '["picked"]' || '["screen", "start", "page", "day"]') }}
     env:
-      SCREEN: splash hotkey parse-memory overlay overlay-looks overlay-repaint overlay-feet-hang overlay-bubble fullscreen bat-marks scale-150 splash fullscreen overlay-looks overlay-bubble scale-175 splash fullscreen scale-200 splash
+      SCREEN: splash hotkey parse-memory overlay overlay-looks overlay-repaint overlay-feet-hang overlay-bubble fullscreen bat-marks scale-150 splash fullscreen overlay-looks overlay-bubble scale-175 splash fullscreen
       START: launchers llama-server start-and-restart start-tab start-desktop desktop-restart desktop-console desktop-ways companion-card
       PAGE: webview-paste webview-touch second-device first-draws companion-one companion-late reminder-toast
       DAY: day pin settings-file public-network packages

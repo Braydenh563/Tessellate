@@ -78,6 +78,8 @@ def chat(page, question: str, found: str, seconds: int = 90) -> str:  # noqa: AN
 def remind(page, ask, words: str) -> dict:  # noqa: ANN001
     """A reminder in plain words on the Reminders tab."""
     tab(page, "reminders")
+    if not page.is_visible("#reminder-magic"):  # a narrow window keeps the form behind its New reminder button
+        page.click("#reminders-new")
     page.fill("#reminder-magic", words)
     page.click("#reminder-magic-add")
     stem = words.split(" in ")[0]

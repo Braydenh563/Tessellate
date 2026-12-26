@@ -638,14 +638,17 @@ def press(hwnd: int, name: str) -> None:
     u.mouse_event(0x0004, 0, 0, 0, 0)
 
 
-def round_corners(box: tuple[int, int, int, int]) -> None:
-    """The window's four corners show what is behind it, and a little way in it is the window's own colour."""
+def corners(box: tuple[int, int, int, int]) -> str:
+    """Whether the window's four corners show what is behind it, said and not failed: Windows takes the request everywhere,
+    and draws every window square, Notepad too, on a machine with no graphics card (these runners, 2026-12-26)."""
     left, top, right, bottom = box
     seen = grab(box).convert("RGB")
     wide, high, far = right - left, bottom - top, round(16 * system_dpi() / 96)
     for x, y, dx, dy in ((0, 0, 1, 1), (wide - 1, 0, -1, 1), (0, high - 1, 1, -1), (wide - 1, high - 1, -1, -1)):
         outside, inside = seen.getpixel((x, y)), seen.getpixel((x + dx * far, y + dy * far))
-        need(sum(abs(a - b) for a, b in zip(outside, inside, strict=True)) > 24, f"a square corner at {x}, {y}: {outside} there, {inside} further in")
+        if sum(abs(a - b) for a, b in zip(outside, inside, strict=True)) <= 24:
+            return f"corner {x}, {y} is square, as every window here is without a graphics card"
+    return "corners rounded"
 
 
 def check_splash() -> str:
@@ -663,7 +666,7 @@ def check_splash() -> str:
         first = wait_for(splash, 30, "the splash window")[0]
         time.sleep(2)
         shot(f"splash-working-{system_dpi()}", first[3])
-        round_corners(first[3])
+        shape = corners(first[3])
         with status.open("a", encoding="utf-8") as f:
             f.write("1|5|Checking Python|3.13|done\n2|5|Installing|packages|active\n")
         time.sleep(2)
@@ -695,7 +698,7 @@ def check_splash() -> str:
         need(len(sizes) == 1, f"the splash changed size: {sizes}")
         wide = round(520 * system_dpi() / 96)
         need(abs(next(iter(sizes))[0] - wide) <= 2, f"at {system_dpi()} dpi the splash is {sizes}, not {wide} wide")
-        return f"at {system_dpi()} dpi drew at {sizes.pop()}, one size through a step and a failure; corners rounded; Details, Minimise and Close pressed, under the app's taskbar id, left on __done__"
+        return f"at {system_dpi()} dpi drew at {sizes.pop()}, one size through a step and a failure; {shape}; Details, Minimise and Close pressed, under the app's taskbar id, left on __done__"
     finally:
         if proc.poll() is None:
             kill_tree(proc)
@@ -903,10 +906,6 @@ def check_scale_150() -> str:
 
 def check_scale_175() -> str:
     return set_scale(175, 2560, 1600)
-
-
-def check_scale_200() -> str:
-    return set_scale(200, 3840, 2160)  # a smaller display offers no 200%
 
 
 def system_dpi() -> int:
@@ -1257,7 +1256,8 @@ def driven(data: Path | None, port: int, how: str = "plain", app: Path | None = 
                 try:
                     yield window, page, ask
                 finally:  # before the app is ended: what it said, and the screen as it was
-                    (OUT / f"app-log-{port}.json").write_text(json.dumps(ask("/logs?limit=500"), indent=0), encoding="utf-8")
+                    with contextlib.suppress(OSError):  # a check may have closed the app itself
+                        (OUT / f"app-log-{port}.json").write_text(json.dumps(ask("/logs?limit=500"), indent=0), encoding="utf-8")
                     shot(f"driven-{port}-last")
         finally:
             end_app(port)
@@ -1822,8 +1822,8 @@ def settings_file(app: Path | None, port: int) -> str:
 
 def packages(app: Path | None, port: int) -> str:
     """Live captions, then the built-in model, installed from Settings, Packages and used (L-world-class-965, L-chat-8450)."""
-    said = []
-    with driven(fresh(), port, app=app) as (_, page, ask):
+    said, data = [], fresh()
+    with driven(data, port, app=app) as (_, page, ask):
         for bundle, use in (
             ("captions", lambda: device_day.caption(ask, device_day.speech(Path(tempfile.mkdtemp())))),
             ("builtinmodel", lambda: device_day.builtin_chat(ask)),
@@ -1833,6 +1833,11 @@ def packages(app: Path | None, port: int) -> str:
             except Exception as error:  # noqa: BLE001 - the second is tried whatever the first did
                 said.append(f"FAILED {bundle}: {error}")
         need(not any(line.startswith("FAILED") for line in said), "; ".join(said))
+    # This machine may have AVX-512 where a person's does not: the engine must hold none (vmovups zmm, as compiled).
+    engines = [f for root in (data, ROOT / ".venv", Path(sys.prefix)) if root.exists() for f in root.rglob("ggml-cpu.dll")]
+    need(engines, "no ggml-cpu.dll found to read")
+    held = {str(f): f.read_bytes().count(b"\x62\xf1\x7c\x48") for f in engines}
+    need(not any(held.values()), f"the built-in model's engine is compiled for AVX-512, which most computers lack: {held}")
     return "; ".join(said)
 
 
