@@ -13,11 +13,11 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | whiteboard | 0 | 1 | 0 | 1 | 2 | 1 |
 | documents | 0 | 1 | 0 | 1 | 2 | 1 |
 | mindmap | 0 | 9 | 0 | 0 | 4 | 9 |
-| ui-modernisation | 0 | 55 | 0 | 0 | 10 | 55 |
+| ui-modernisation | 0 | 59 | 0 | 0 | 10 | 59 |
 | timeline | 0 | 4 | 0 | 1 | 1 | 4 |
 | world-class | 0 | 39 | 0 | 0 | 9 | 39 |
 | general | 0 | 88 | 1 | 7 | 17 | 89 |
-| all | 0 | 235 | 4 | 11 | 66 | 239 |
+| all | 0 | 239 | 4 | 11 | 66 | 243 |
 
 ## Dispatch
 
@@ -132,6 +132,10 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-ui-modernisation-6603** `ui-modernisation` open, S: The Dashboard's Top tags scrolls 6px inside itself on a phone. From hub-a. Evidence: 62 of 68px at 390, from w-statspage
 - [ ] **L-ui-modernisation-6604** `ui-modernisation` open, S: A tap on a note row on a phone opened nothing once in CI. From hub-a. Evidence: CI 51929468492 UI sweeps 4 of 5, link @390 dark; six local runs passed; openRow now says what the page saw of the tap
 - [ ] **L-ui-modernisation-8250** `ui-modernisation` open, M: Settings at wide widths: a pane's heading repeats the navigation item beside it. From w-designrows-1226. Evidence: settings.js ensureSettingsPaneTitle, settings-controls-lazy.css:140-235; at 1440 all 25 panes: selected navigation item, pane h3 and, on panes with a jump row, its first tab over the first fold (Import & export, then Export your data twice). Below 820px the h3 is dropped already (.jump-echo). Fix: the same from 820px up, with the jump row and Expand all sharing the head's row so no pane keeps an empty 50px strip; panes with a '?' beside the title (Memory) need its place too. The tab and the fold keep one name by the owner's order of 2026-12-16. Check: settingsheads.js, tests/test_jump_echo_keeps_heading_p32.py
+- [ ] **L-ui-modernisation-8251** `ui-modernisation` open, S: Library, contents rail: buttons touch and the focus ring is cut. From w-designrows-1226. Evidence: gaps.js library/contents at 1440: the rail's buttons touch each other and their focus rings are cut 4px by the rail's edge. Files: library-lazy.css (contents rail). Check: ONLY=library/ STATES=rest node scratchpad/ui-sweeps/gaps.js
+- [ ] **L-ui-modernisation-8252** `ui-modernisation` open, S: Dashboard hero: Is this right stands tight against its neighbours. From w-designrows-1226. Evidence: gaps.js tabs/dashboard at 1440: "Is this right" on the hero is 2px and -6px from its neighbours, the only pair of the row off the 8px step. Files: dashboard hero (w-statspage-1226's area). Check: ONLY=tabs/ STATES=rest node scratchpad/ui-sweeps/gaps.js
+- [ ] **L-ui-modernisation-8253** `ui-modernisation` open, S: A phone bar can keep a second row when its content changes just after it folds. From w-designrows-1226. Evidence: Seen once in 30 loads at 390, under a loaded machine: the Goals bar settled at 114px with New list out on a second row, where every other load settled at 62px with it in the menu. Reading: phone-dock-folding.js fitJob drops a zone's resize that arrives within two frames of its own fold (settling), so a late change of content (a font, a count) can be missed for good. Not reproduced at 6x throttle in 9 loads. Suggested: when a report was dropped, read dockTight once after the settle and fit if tight
+- [ ] **L-ui-modernisation-8254** `ui-modernisation` open, S: Phone bars under 380px wide take two rows on the Notes pages. From w-designrows-1226. Evidence: 480px and under: "Goals and lists" with ? , the menu and New goal needs 330px; at 360 the bar has 303px and takes two rows (114px, measured), as Tasks and Promises do at 390. A shorter filled action below 380 or the ? inside the menu would keep one row on every page
 
 ## timeline
 - [ ] **L-timeline-6600** `timeline` open, S: A document opening with a --- property block shows --- as its Timeline preview. From hub-a. Evidence: routes_timeline.py _first_line; from w-tlempty, read not reproduced
