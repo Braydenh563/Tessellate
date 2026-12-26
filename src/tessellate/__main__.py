@@ -278,10 +278,9 @@ def _run_server() -> None:
     build has no console either ("the splash wasnt appearing on the packaged
     windows launcher").
 
-    The desktop path does still need all of this, but it needs it on the
-    server thread, which `_run_desktop` starts *after* the window is up. So
-    the cost has not gone anywhere; it has moved behind the window it was
-    delaying.
+    The desktop path does still need all of this, but on the server thread
+    (`_start_server_behind`), beside the window's own start and never before
+    there is a window object.
     """
     _ensure_std_streams()
     startup_status.set_phase(startup_status.LOADING)
@@ -654,10 +653,24 @@ def _claim_notebook() -> None:
     running_copies.prune_in_background()
 
 
+def _start_server_behind(window) -> None:  # noqa: ANN001
+    """The server's thread, started as soon as there is a window object to hand it, so it comes up while the web
+    view does: about 3 s of imports on Windows that used to wait for the window to be on screen (L-general-8502).
+    """
+    os.environ["TESSELLATE_DESKTOP"] = "1"
+    from tessellate.core import instance_lock, jobs
+
+    # The port was chosen and the lock claimed by `_claim_notebook`; the focus handler is how a second launch brings
+    # *this* window forward instead of starting a second server on the same data directory. Set before the server can
+    # answer. On a thread of its own: bringing it forward waits for the page, and a second launch that hears nothing
+    # for three seconds opens a second window (seen on a hosted Windows machine, 2026-12-26).
+    instance_lock.set_focus_handler(lambda: jobs.thread("bring-forward", lambda: _bring_forward(window)))
+    jobs.thread("desktop-server", _serve_for_window)
+
+
 def _boot_and_swap(window) -> None:
     """Runs on pywebview's own post-start background thread (`func=` below)
-    once the loading window is already on screen. Starts the real server,
-    narrates `startup_status`'s phases onto it while that happens, then
+    once the loading window is already on screen. Narrates `startup_status`'s phases onto it while that happens, then
     swaps the same window over to the real app, or, if the server never
     comes up, leaves a plain-language error in place of an indefinite spinner.
 
@@ -667,20 +680,6 @@ def _boot_and_swap(window) -> None:
     down the first: simpler, and no flicker from a close/reopen.
     """
     _close_launch_splash()  # idempotent backstop if the shown event never fired
-    os.environ["TESSELLATE_DESKTOP"] = "1"
-    # The port was chosen and the lock claimed by `_claim_notebook`, before
-    # this window existed; the focus handler is how a second launch brings
-    # *this* window forward instead of starting a second server on the same
-    # data directory. Released by `_run_desktop` once the window is really
-    # gone.
-    from tessellate.core import instance_lock
-
-    from tessellate.core import jobs
-
-    #: On a thread of its own: bringing it forward waits for the page, and a second launch that hears nothing for
-    #: three seconds opens a second window (seen on a hosted Windows machine, 2026-12-26).
-    instance_lock.set_focus_handler(lambda: jobs.thread("bring-forward", lambda: _bring_forward(window)))
-    jobs.thread("desktop-server", _serve_for_window)
     if _wait_for_server_with_progress(window):
         # Tick the step this process owns *before* the swap: after it this page
         # no longer exists. The socket answered, so the step is genuinely over;
@@ -1002,19 +1001,17 @@ def _desktop_console(show_on_startup: bool) -> tuple[int | None, bool, dict[int,
 
 def _desktop_window(webview, hidden: bool = False):  # noqa: ANN001, ANN202
     """Open the loading window and wire the quit, fullscreen and splash handoffs; None when the web view cannot render."""
-    # The window opens on the loading page immediately, before the server
-    # thread has even started, let alone finished create_app()'s
+    # The window opens on the loading page immediately, not after create_app()'s
     # migrations/embeddings-warmup/etc.: instead of waiting here for
     # _wait_for_server() the way this used to. Reported directly: someone
     # running with the console hidden (the `show_on_startup=False` branch
     # just above, or the packaged installer's console-less build) has no
     # terminal to watch either, so a window that doesn't open until the
     # server answers is, for them, no feedback at all that anything is
-    # happening. The real server start, the phase narration, and the swap to
-    # the real URL all happen in `_boot_and_swap`, run by `webview.start()`
-    # below once this window is actually on screen (pywebview's own
-    # `func=`/`args=`, the standard way to do post-open work without
-    # blocking the window from appearing in the first place).
+    # happening. The server starts on its own thread from here
+    # (`_start_server_behind`); the phase narration and the swap to the real
+    # URL happen in `_boot_and_swap`, run by `webview.start()` once this
+    # window is actually on screen (pywebview's own `func=`/`args=`).
     # **Checked before the window that would fail to show anything useful**
     # (see `_webview2_runtime_missing`'s own docstring for why this exists
     # and what it is not verified against). A window pywebview cannot really
@@ -1138,6 +1135,7 @@ def _run_desktop(hidden_relaunch: bool = False, background: bool = False) -> Non
     window = _desktop_window(webview, hidden=background)
     if window is None:
         return
+    _start_server_behind(window)
 
     # `private_mode` defaults to True in pywebview, which throws away
     # localStorage and cookies when the window closes. The browser build keeps

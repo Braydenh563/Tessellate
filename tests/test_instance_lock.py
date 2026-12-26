@@ -437,11 +437,9 @@ def test_a_second_launch_is_answered_before_the_window_has_come_forward(monkeypa
     let_go, forward = threading.Event(), threading.Event()
     monkeypatch.setattr(launcher, "_bring_forward", lambda window: (let_go.wait(10), forward.set()))
     monkeypatch.setattr(launcher, "_run_server", lambda: None)
-    monkeypatch.setattr(launcher, "_wait_for_server_with_progress", lambda window: False)
-    monkeypatch.setattr(launcher, "_say_start_failed", lambda window: None)
     monkeypatch.setenv("TESSELLATE_DESKTOP", "1")
     try:
-        launcher._boot_and_swap(object())
+        launcher._start_server_behind(object())
         assert il.focus() is True
         assert not forward.is_set(), "the answer waited for the window"
         let_go.set()

@@ -156,6 +156,35 @@ def _quiet_server_thread(monkeypatch):
     monkeypatch.setattr(launcher, "_wait_for_server", lambda timeout=20.0: True)
 
 
+def test_the_server_starts_while_the_web_view_is_still_coming_up(monkeypatch, tmp_path):
+    """L-general-8502: the server used to wait for the window to be on screen, so its 3 s on Windows came after
+    the web view's own start instead of beside it. Everything it reads from the launcher is in place by then."""
+    import threading
+
+    from tessellate.core import instance_lock
+
+    monkeypatch.setenv("TESSELLATE_DATA_DIR", str(tmp_path))
+    monkeypatch.delenv("TESSELLATE_DESKTOP", raising=False)
+    calls = _fake_webview(monkeypatch)
+    began, seen = threading.Event(), {}
+
+    def serve() -> None:
+        seen["desktop"] = os.environ.get("TESSELLATE_DESKTOP")
+        seen["window"] = calls["window"]
+        seen["focus"] = instance_lock.focus()
+        began.set()
+
+    monkeypatch.setattr(launcher, "_run_server", serve)
+    monkeypatch.setattr(launcher, "_bring_forward", lambda window: None)
+    fake = sys.modules["webview"]
+    gui = fake.start
+    fake.start = lambda *a, **k: (seen.setdefault("before_gui", began.wait(10)), gui(*a, **k))
+
+    launcher._run_desktop()
+
+    assert seen == {"before_gui": True, "desktop": "1", "window": calls["window"], "focus": True}
+
+
 def test_wait_for_server_returns_once_something_is_actually_listening(monkeypatch):
     """The desktop window used to open after a flat `time.sleep(1.0)` guess
     at how long uvicorn takes to bind, reported directly as a black screen

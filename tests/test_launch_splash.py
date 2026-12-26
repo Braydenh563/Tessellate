@@ -71,7 +71,7 @@ def test_the_launcher_opens_the_splash_before_any_slow_work():
     # The invocation, not the comment above it that also names the file.
     splash_at = text.index("start \"\" /b powershell")
     assert splash_at < text.index("git -c http.lowSpeedLimit")
-    assert splash_at < text.index("pip install -r requirements.txt")
+    assert splash_at < text.index("-m pip install -r ")
 
 
 def test_every_exit_path_takes_the_splash_down():
@@ -234,7 +234,7 @@ def test_the_last_step_is_ticked_before_the_window_swaps_not_after():
 
     # Past the docstring, which names load_url in prose.
     src = inspect.getsource(launcher._boot_and_swap)
-    body = src[src.index('os.environ["TESSELLATE_DESKTOP"]') :]
+    body = src[src.index('_close_launch_splash()') :]
     assert body.index("_mark_start_step_done(window)") < body.index("window.load_url(")
 
 
