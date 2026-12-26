@@ -14,7 +14,7 @@ need a real migration tool, so don't do those casually.
 from __future__ import annotations
 
 import json
-from collections.abc import Callable
+from collections.abc import Callable, Iterator
 from contextlib import contextmanager
 from datetime import datetime
 
@@ -47,6 +47,7 @@ from sqlalchemy.orm import (
 from sqlalchemy.orm.attributes import flag_modified
 
 from tessellate.core import changed
+from tessellate.core.actor import ACTOR_AGENT_PREFIX, current_actor
 from tessellate.core.filed import SEALED as FILED, Filed
 from tessellate.core.packed_vector import PackedVector
 from tessellate.core.photo_marks import PhotoMarks
@@ -161,6 +162,41 @@ def workspace_scoped_models() -> tuple[type, ...]:
         if issubclass(mapper.class_, WorkspaceMixin)
     )
 
+#: `session.info` key: sync is reading, and must know of the sealed rows it keeps home (`carrying_sealed`).
+CARRIES_SEALED = "carries_sealed"
+
+
+@contextmanager
+def carrying_sealed(session: Session) -> Iterator[None]:
+    """For sync alone: with a shut goal left out, the other computer is told nothing and keeps its readable copy.
+    What it reads stays ciphertext without the key, and none of it is sent."""
+    old = session.info.get(CARRIES_SEALED)
+    session.info[CARRIES_SEALED] = True
+    try:
+        yield
+    finally:
+        session.info[CARRIES_SEALED] = old
+
+
+def _hide_private_goals(execute_state) -> None:  # noqa: ANN001
+    """A private goal, its own or its space's, is out of every read while the vault is shut, request or no
+    request (an MCP client, a background job), and out of an outside agent's tool call even when it is open,
+    as a private note reads as missing to one. Its title would only read "A private goal", but the day, the
+    ticks and the counts would still be told."""
+    actor = current_actor()
+    outside = actor.startswith(ACTOR_AGENT_PREFIX) and not actor.startswith(f"{ACTOR_AGENT_PREFIX}api@")
+    if execute_state.session.info.get(CARRIES_SEALED) or (LinkReason.key_source() is not None and not outside):
+        return
+    goals, spaces = Goal.__table__, Space.__table__
+    private = select(spaces.c.id).where(spaces.c.is_private.is_(True))
+    shut = select(goals.c.id).where(or_(goals.c.is_private.is_(True), goals.c.workspace_id.in_(private)))
+    execute_state.statement = execute_state.statement.options(
+        with_loader_criteria(Goal, Goal.is_private.is_(False), include_aliases=True),
+        with_loader_criteria(Goal, or_(Goal.workspace_id.is_(None), Goal.workspace_id.notin_(private)), include_aliases=True),
+        with_loader_criteria(GoalItem, GoalItem.goal_id.notin_(shut), include_aliases=True),
+    )
+
+
 @event.listens_for(Session, "do_orm_execute")
 def _add_workspace_filter(execute_state):
     # Organisation, not a boundary (SECURITY.md, audit 1028 K16): this narrows
@@ -185,13 +221,7 @@ def _add_workspace_filter(execute_state):
             execute_state.statement = execute_state.statement.options(
                 with_loader_criteria(GoalItem, GoalItem.goal_id.notin_(select(goals.c.id).where(goals.c.workspace_id.in_(sealed))), include_aliases=True)
             )
-        # A goal private in its own right has no words to show while the vault is shut.
-        if LinkReason.key_source() is None:
-            goals = Goal.__table__
-            execute_state.statement = execute_state.statement.options(
-                with_loader_criteria(Goal, Goal.is_private.is_(False), include_aliases=True),
-                with_loader_criteria(GoalItem, GoalItem.goal_id.notin_(select(goals.c.id).where(goals.c.is_private.is_(True))), include_aliases=True),
-            )
+        _hide_private_goals(execute_state)
         workspace_id = execute_state.session.info.get("workspace_id")
         if workspace_id and workspace_id != "all":
             # Add criteria to all entities that have a workspace_id column

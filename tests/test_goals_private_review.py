@@ -8,11 +8,13 @@ client) sees no locked private goal. A new goal or step never says whether a hid
 # ruff: noqa: F811  (the signed_in fixture is imported)
 from __future__ import annotations
 
+import json
 import sqlite3
 
 from sqlalchemy import select
 
-from tessellate.core import deps, vault
+from tessellate import mcp_server
+from tessellate.core import deps, events, vault
 from tessellate.core.database import Goal, Reminder, utcnow
 from tessellate.entry import private_once, sync_reminders
 from tessellate.search import index
@@ -126,4 +128,69 @@ def test_making_the_goal_ordinary_gives_its_step_reminder_back(signed_in):
     assert STEP in _index_text()
     _shut(signed_in)
     assert STEP in signed_in.get("/reminders", headers=_in("all")).text
+
+
+# --- a session with no request behind it ------------------------------------------
+
+
+def _mcp(name: str = "list_goals") -> str:
+    message = {"jsonrpc": "2.0", "id": 1, "method": "tools/call", "params": {"name": name, "arguments": {}}}
+    with events.acting_as(events.ACTOR_USER):
+        answer = mcp_server.handle_as({"name": "probe", "writes": False, "scope": None}, message)
+    return json.dumps(answer)
+
+
+def _three_goals(client) -> None:
+    space = _space(client)
+    _goal(client, space)
+    _own_private(client, title="Own " + TITLE)
+    _ok(client.post("/goals", json={"title": "Marmalade shelf tidy"}, headers=_in("default")))
+
+
+def _sees_only_the_ordinary_one(said: str) -> None:
+    assert "Marmalade" in said
+    _clean(said, "MCP list_goals")
+    for tell in ("private goal", "private step", "2027-03-04"):
+        assert tell not in said.lower(), f"{tell} tells of a hidden goal"
+    listed = json.loads(json.loads(said)["result"]["content"][0]["text"])
+    assert listed["counts"] == {"goal": 1, "list": 0}
+
+
+def test_mcp_sees_no_private_goal_with_the_vault_shut(signed_in):
+    _three_goals(signed_in)
+    _shut(signed_in)
+    _sees_only_the_ordinary_one(_mcp())
+
+
+def test_mcp_sees_no_private_goal_with_the_vault_open(signed_in):
+    """As a private note reads as missing to an outside agent whatever is unlocked (L-general-458)."""
+    _three_goals(signed_in)
+    assert vault.is_open()
+    _sees_only_the_ordinary_one(_mcp())
+
+
+def test_background_work_sees_no_private_goal_with_the_vault_shut(signed_in):
+    from tessellate.core.database import GoalItem
+
+    _three_goals(signed_in)
+    _shut(signed_in)
+    session = deps.get_db().session()
+    try:
+        assert [g.title for g in session.scalars(select(Goal))] == ["Marmalade shelf tidy"]
+        assert list(session.scalars(select(GoalItem))) == []
+    finally:
+        session.close()
+
+
+def test_sync_still_knows_the_goals_it_keeps_home(signed_in):
+    """Sync must see the sealed rows, or the other computer is told nothing of one shut away."""
+    from tessellate.entry import sync_goals, sync_rows
+
+    _three_goals(signed_in)
+    _shut(signed_in)
+    session = deps.get_db().session()
+    try:
+        assert sync_rows.staying(session, sync_goals.Goals()) == 2
+    finally:
+        session.close()
 

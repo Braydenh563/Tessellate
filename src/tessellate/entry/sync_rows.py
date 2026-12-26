@@ -36,7 +36,7 @@ from sqlalchemy.orm import Session
 from sqlalchemy.orm.attributes import set_committed_value
 
 from tessellate.core import clock, sync_state
-from tessellate.core.database import Goal, Space, impersonate_workspace
+from tessellate.core.database import Goal, Space, carrying_sealed, impersonate_workspace
 from tessellate.core.database_models_more import AuditLog
 from tessellate.entry import import_spaces, manager, stay_home, sync_here
 from tessellate.entry.bin import including_binned
@@ -250,7 +250,7 @@ def _line(session: Session, here: _Here, peers: "_Peers", i: int) -> dict[str, A
 
 def export(session: Session, data_dir: Path, names: Any, kind: Kind) -> dict[str, Any]:
     """Every row that may leave, whole, or its hash for a heavy kind; and the ones to take away."""
-    with including_binned(session), impersonate_workspace(session, ""):
+    with including_binned(session), impersonate_workspace(session, ""), carrying_sealed(session):
         here, peers = _Here(session, names, kind, _landed(data_dir, kind)), _peers(data_dir, kind)
         had, unsure = peers.had, kind.unsure(session, names)
         rows = [_line(session, here, peers, i) for i in here.held if i not in unsure]
@@ -271,7 +271,8 @@ def _asked(session: Session, data_dir: Path, names: Any, kind: Kind, sids: list[
     landed, own = _landed(data_dir, kind), f"{names.device}:"
     ids = {sid: landed[sid][0] if sid in landed else int(sid[len(own):]) for sid in sids
            if sid in landed or (sid.startswith(own) and sid[len(own):].isdigit())}
-    here = _Here(session, names, kind, landed, set(ids.values()))
+    with carrying_sealed(session):
+        here = _Here(session, names, kind, landed, set(ids.values()))
     unsure = kind.unsure(session, names)
     return here, {sid: i for sid in ids if (i := here.local(sid)) in here.held and i not in unsure}
 
@@ -300,7 +301,7 @@ def _gone(session: Session, data_dir: Path, kind: Kind, here: _Here) -> list[str
 
 def forget_lost(session: Session, data_dir: Path, names: Any, kind: Kind) -> None:
     """After a backup was put back: a row that is not in it was not deleted here, so its landing is forgotten."""
-    with including_binned(session):
+    with including_binned(session), carrying_sealed(session):
         landed = _landed(data_dir, kind)
         known = _Here(session, names, kind, landed).known
     sync_state.save_arrived_many(data_dir, [(kind.name, sid, None, "") for sid in landed if sid not in known])
@@ -320,7 +321,8 @@ class _Unnamed:
 
 def staying(session: Session, kind: Kind) -> int:
     """How many live rows no sync takes because they are private. In the caller's every space."""
-    rows, leave = _rows_of(session, _Unnamed(), kind)
+    with carrying_sealed(session):
+        rows, leave = _rows_of(session, _Unnamed(), kind)
     return len(rows) - len(leave)
 
 
@@ -678,7 +680,7 @@ def pull(session: Session, data_dir: Path, names: Any, peer: str, answer: object
     report["damaged"] = body.damaged
     kept = sync_state.peer(data_dir, peer).get("rows")
     kept = kept if isinstance(kept, dict) else {}
-    with including_binned(session):
+    with including_binned(session), carrying_sealed(session):
         apply = _Apply(session, names, peer, kind, _landed(data_dir, kind), dict(kept.get(kind.name) or {}), link,
                        sync_state.behind(data_dir, peer))
         listed = {x["sid"] for x in [*body.rows, *body.home]} | (body.unknown - {None})
