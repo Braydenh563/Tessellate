@@ -1,0 +1,126 @@
+"""One box answers a question about the notes or about the app, and says which it used (L-general-3110).
+
+Chat and the Guide each refused the other's question ("what is on Friday", "which model are you using"). The set and
+the reading of an answer are in `tests/_onebox.py`; these hold the counts it reached, and the rules round it."""
+
+from __future__ import annotations
+
+import json
+
+import pytest
+
+from tessellate.ai import help_chat, question_source
+from tessellate.api import onebox
+from tessellate.entry import manager
+from tests import _onebox as box
+from tests._app_js import app_js_text
+from tests._clock import SUITE_NOW, pin_clock
+
+OPEN = [row for row in box.QUESTIONS if row["half"] == "open"]
+
+
+@pytest.fixture
+def notebook(client, session, monkeypatch):
+    pin_clock(monkeypatch, SUITE_NOW)
+    box.seed(session)
+    return client
+
+
+@pytest.fixture
+def modelled(ai_client, session, fake_ollama, monkeypatch):
+    """The app with a model up, and every prompt it is sent."""
+    pin_clock(monkeypatch, SUITE_NOW)
+    box.seed(session)
+    prompts: list[str] = []
+    for name in ("chat", "chat_stream"):
+        real = getattr(fake_ollama, name)
+
+        def recorded(model, messages, *args, _real=real, **kwargs):
+            prompts.append(json.dumps(messages))
+            return _real(model, messages, *args, **kwargs)
+
+        monkeypatch.setattr(fake_ollama, name, recorded)
+    return ai_client, prompts
+
+
+@pytest.mark.parametrize("kind", ["notes", "app", "both", "neither", "follow", "typo"])
+@pytest.mark.parametrize("surface", [box.chat, box.guide], ids=["chat", "guide"])
+def test_either_box_answers_the_open_half_and_says_what_it_used(notebook, surface, kind):
+    for row in (r for r in OPEN if r["kind"] == kind):
+        got = box.ask(notebook, row, surface)
+        assert box.right(row, got["text"]), (row["id"], row["ask"], got["text"][:300])
+        assert got["used"] == row["used"], (row["id"], row["ask"], got["used"])
+        assert got["source"]["label"] == onebox.LABELS[got["used"]]
+
+
+@pytest.mark.parametrize("question", ["hi", "thanks", "remind me to call mum tomorrow at 9", "12 * 7"])
+def test_a_greeting_an_act_and_a_sum_name_no_source(notebook, question):
+    assert box.chat(notebook, question)["used"] is None
+
+
+def test_a_question_that_fits_either_offers_the_other(notebook):
+    got = box.chat(notebook, "and how do I restore one?", [{"question": "how do I back up my notes?", "answer": "Export.", "used": "app"}])
+    offers = [one for e in got["events"] if e.get("offer") for one in (e["offer"], *(e["offer"].get("also") or []))]
+    asks = [ask for one in offers for ask in one.get("asks") or []]
+    assert got["used"] == "app" and any(ask.endswith(f", {question_source.IN_NOTES}?") for ask in asks), asks
+
+
+@pytest.mark.parametrize("surface", [box.chat, box.guide], ids=["chat", "guide"])
+def test_the_source_can_be_named_outright(notebook, surface):
+    assert surface(notebook, "what is the model, in my notes?")["used"] == "notes"
+    assert surface(notebook, "how do backups work, in the app?")["used"] == "app"
+
+
+@pytest.mark.parametrize("surface", [box.chat, box.guide], ids=["chat", "guide"])
+def test_an_answer_about_the_app_carries_no_word_of_a_note(modelled, session, surface):
+    """No note is searched or sent, and an answer from the notes just before it is left out of the prompt."""
+    client, prompts = modelled
+    manager.create_entry(session, "# Theme\n\nChange the theme of the Quillfeather party to masks.", category_name="Notes")
+    session.commit()
+    before = surface(client, "when is the dentist?")
+    #: What the notes answered, as the page echoes it back.
+    before["history"][-1]["answer" if surface is box.chat else "content"] = "The dentist is Dr Okafor on Friday 7 August."
+    before["history"][-1]["used"] = "notes"
+    prompts.clear()
+    got = surface(client, "how do I change the theme?", before["history"])
+    assert got["used"] == "app"
+    assert prompts, "the model was not asked"
+    sent = " ".join(prompts)
+    assert "Quillfeather" not in sent and "Okafor" not in sent
+    assert not any(e.get("raw_results") for e in got["events"])
+
+
+def test_a_private_note_is_never_matched_or_sent(modelled, session):
+    client, prompts = modelled
+    note = manager.create_entry(session, "# Zanzibar\n\nThe Zanzibar vault code is 4417.", category_name="Notes")
+    note.is_private = True
+    session.commit()
+    for surface in (box.chat, box.guide):
+        for question in ("how do I back up my notes?", "how do I lock the app?"):
+            got = surface(client, question)
+            assert "4417" not in json.dumps(got["events"]) and got["used"] == "app"
+    assert "4417" not in " ".join(prompts)
+
+
+def test_the_guide_keeps_an_answer_from_the_notes_out_of_its_own_history():
+    rows = [{"role": "user", "content": "a"}, {"role": "assistant", "content": "from a note", "used": "notes"},
+            {"role": "user", "content": "b"}, {"role": "assistant", "content": "help", "used": "app"}]
+    assert [r["content"] for r in onebox.app_turns(rows)] == ["b", "help"]
+
+
+def test_a_long_answer_from_the_notes_does_not_refuse_the_next_question():
+    """The Guide's page sends no more of an answer than the route takes."""
+    assert f"content: content.slice(0, {help_chat.MAX_HISTORY_TURN_CHARS})" in app_js_text()
+
+
+def test_the_ask_box_keeps_an_answer_about_the_app(modelled):
+    client, _ = modelled
+    box.chat(client, "how do I change the theme?", notes_only=True)
+    assert "how do I change the theme?" in json.dumps(client.get("/ask-history").json())
+
+
+def test_every_surface_draws_the_source_and_sends_it_back():
+    js = app_js_text()
+    assert js.count("onSource:") == 3  # Chat, Ask and the popup agent
+    assert "used: result.source.used" in js  # the Guide
+    assert "used: message.by?.source?.used" in js  # a reopened chat
