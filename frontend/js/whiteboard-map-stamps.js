@@ -55,28 +55,8 @@
     }
     if (row.dataset.key === key) return;
     row.dataset.key = key;
-    row.replaceChildren(...held.map(([name, glyph, said]) => {
-      const yours = mine.includes(name);
-      const wrap = document.createElement("span");
-      wrap.className = "wb-map-stamp-wrap";
-      const chip = document.createElement("button");
-      chip.type = "button";
-      chip.className = "wb-map-stamp";
-      chip.dataset.stamp = name;
-      chip.setAttribute("aria-pressed", String(yours));
-      chip.title = `${said}: ${yours ? "press to take yours back" : "press to add yours"}`;
-      chip.setAttribute("aria-label", `${said}, ${d.data.stamps[name]}${yours ? ", yours included" : ""}. ${yours ? "Press to take yours back." : "Press to add yours."}`);
-      const icon = document.createElement("i");
-      icon.className = `ph ph-${glyph}`;
-      icon.setAttribute("aria-hidden", "true");
-      chip.append(icon, String(d.data.stamps[name]));
-      chip.addEventListener("click", () => wbStampPress(d.id, name, "toggle"));
-      wrap.append(chip, kebabMenu([
-        { label: "Remove one", title: "Takes one off the count", run: () => wbStampPress(d.id, name, "one") },
-        { label: "Clear all", title: "Clear every count of this stamp", description: `Every count of this stamp; ${keysOr("undo", "Undo")} brings them back`, danger: true, run: () => wbStampPress(d.id, name, "all") },
-      ], `${said} stamp options`));
-      return wrap;
-    }));
+    row.replaceChildren(...held.map(([name, glyph, said]) =>
+      wbStampChip(name, glyph, said, d.data.stamps[name], mine.includes(name), (how) => wbStampPress(d.id, name, how))));
   }
 
   //: "React with a stamp": a menu of the six, applied to the whole selection.

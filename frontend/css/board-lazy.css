@@ -1471,3 +1471,13 @@ body.wb-canvas-open #toast-box {
 .wb-map-node.wb-ref-card:not([data-shape="none"]) {
   border: 1px solid var(--border);
 }
+
+/* **An open board's sheet stands in from both edges alike.** The section runs to the window's right edge to give the
+   gallery's scrollbar the gutter; an open board has no scrollbar, so its sheet touched the right edge with its corners
+   cut off while the left stood 9px in on a phone (9 to 390 of 390) and 4px on a desktop. */
+.tab-page > #library-view-whiteboard:not(.wb-fullscreen):has(> #wb-canvas-view:not(.hidden)) {
+  width: calc(100% + 2 * var(--ring-room));
+  max-width: calc(var(--content-max) + 2 * var(--ring-room));
+  margin-right: calc(-1 * var(--ring-room));
+  padding-right: var(--ring-room);
+}

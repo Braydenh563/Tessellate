@@ -66,7 +66,7 @@
     return refreshNoteSearchWhy();
   }
 
-  //: The empty-results offer to drop the kind chip and search every kind (moved from search.js, the line bar).
+  //: The empty-results offer to drop the kind chip and search every kind.
   function kindOffer() {
     if (!finderKind) return null;
     return {

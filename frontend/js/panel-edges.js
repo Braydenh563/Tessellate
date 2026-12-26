@@ -1,5 +1,5 @@
 // panel-edges.js: which edge or corner of a movable panel a point names, for the resize cursor and the press, and the head's position menu.
-// Moved out of panel-movable.js for the file size cap (L624); loads right after it and hangs on its `panelAdopt`.
+// Loads right after it and hangs on its `panelAdopt`.
 (() => {
   const {
     PANEL_SKIP, panelAdopt, panelDock, panelMovableOn, panelMoved, panelPinned, panelPushOn, panelPushToggle, panelReset, panelSave, panelScrimOf, panelSt, panelZoneFor,

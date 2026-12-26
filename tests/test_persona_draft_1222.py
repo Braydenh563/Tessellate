@@ -23,6 +23,16 @@ def test_a_model_writes_the_name_and_the_voice(ai_client, fake_ollama) -> None:
     assert body["prompt"].startswith("You are {ai_name}, an editor with a red pen.")
 
 
+def test_a_voice_written_without_its_label_is_kept(ai_client, fake_ollama) -> None:
+    """What a real 7B answered for "a noir detective, short and dry": a good voice, thrown away for want of "Voice:"."""
+    fake_ollama.librarian_reply = "You are {ai_name}, a noir detective. Keep descriptions short. Start by mentioning the weather, then ask a direct question."
+    body = ai_client.post("/personas/draft", json={"words": "a noir detective, short and dry"}).json()
+    assert body["source"] == "model" and body["name"] == "Noir detective"
+    assert body["prompt"].startswith("You are {ai_name}, a noir detective.")
+    named = ai_client.post("/personas/draft", json={"words": "someone who answers in three sentences"}).json()["name"]
+    assert named == "Answers in three sentences"
+
+
 def test_a_draft_saves_nothing(ai_client, fake_ollama) -> None:
     fake_ollama.librarian_reply = REPLY
     ai_client.post("/personas/draft", json={"words": "a blunt editor"})

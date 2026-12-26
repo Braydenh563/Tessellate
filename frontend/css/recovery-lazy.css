@@ -29,6 +29,18 @@
   font-size: var(--text-h3);
 }
 
+/* Another device: where to go instead, as steps, and the way back. */
+.lock-forgot-remote p {
+  margin: 0 0 var(--space-3);
+}
+
+.lock-forgot-remote ol {
+  display: grid;
+  gap: var(--space-2);
+  margin: 0 0 var(--space-3);
+  padding-inline-start: 1.5em;
+}
+
 /* The two paths fill the width, each as wide as its own words: equal halves
    broke "I have my recovery key" over two lines at 390 (2026-12-22). */
 .lock-forgot-kinds {

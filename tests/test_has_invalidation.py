@@ -174,7 +174,7 @@ def test_a_line_shows_its_ends_by_a_class_on_its_own_group():
     misc = (ROOT / "frontend" / "css" / "07-whiteboard-misc.css").read_text(encoding="utf-8")
     assert ".wb-map-edge-group:is(:focus-visible, :has(:focus-visible))" not in misc
     js = frontend_text("whiteboard-map.js")
-    assert 'handle.parentNode.classList.toggle("is-shown", on)' in js
+    assert 'host.setAttribute("class", "wb-map-edge-group wb-map-edge-grips is-shown")' in js
 
 
 def test_a_map_node_and_line_do_not_ask_every_ancestor_about_focus():

@@ -449,6 +449,12 @@
   border-top: 0;
 }
 
+/* The Chat welcome's offer is words under the starter cards; its press is still a target's height (L-chat-3664). */
+.chat-empty > .help-atlas > .linklike {
+  min-height: var(--target-min);
+  margin-block: 0;
+}
+
 /* The welcome on a short pane (`fitChatEmpty`, app.js): a smaller emblem,
    tighter rhythm, the questions closer to the line above them. Only when the
    pane is shorter than the welcome's own height, so a tall window keeps the

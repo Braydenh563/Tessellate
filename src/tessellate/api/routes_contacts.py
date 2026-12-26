@@ -15,7 +15,7 @@ from sqlalchemy.orm import Session
 
 from tessellate.api import bounds, contact_between, library_offers, paging
 from tessellate.api.downloads import attachment_headers
-from tessellate.api.schemas import WikiRenameIn
+from tessellate.entry.schemas import WikiRenameIn
 from tessellate.core import textdecode, vcard
 from tessellate.core.deps import get_session
 from tessellate.entry import manager_private, people

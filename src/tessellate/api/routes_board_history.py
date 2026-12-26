@@ -24,7 +24,7 @@ imported map) is taken to have been there from the start, as it was now; an
 item whose first event is not `created` was there before its log began, as
 that event's `before` says. A library placement used to record one board
 event naming no item; it records each item's `created` now
-(`routes_board_library.place_library_item`), so a placed item replays like
+(`entry/board_place.place`), so a placed item replays like
 any other. One placed before that is read as there from the start.
 
 **Compacted history** (`events.compact`): an event older than ninety days may

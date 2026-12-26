@@ -38,7 +38,6 @@ from __future__ import annotations
 
 import functools
 import ipaddress
-import json
 import logging
 import os
 import socket
@@ -50,6 +49,8 @@ from collections.abc import Iterator
 from contextlib import contextmanager
 from datetime import datetime, timezone
 from pathlib import Path
+
+from tessellate.core.jsontext import json_file_dict
 
 #: The file under the data folder that carries the totals across launches.
 LEDGER_NAME = "egress-ledger.json"
@@ -545,14 +546,10 @@ def verdict(counts: dict[str, int]) -> str:
 
 
 def _read_ledger(path: Path) -> dict:
-    try:
-        data = json.loads(path.read_text())
-    except (OSError, ValueError):
-        # Missing is the first launch; corrupt is a file somebody edited or a
-        # disk that failed mid-write. Either way the ledger starts again
-        # rather than the receipt failing, and it says when it started.
-        return {}
-    return data if isinstance(data, dict) else {}
+    # Missing is the first launch; corrupt is a file somebody edited or a disk
+    # that failed mid-write. Either way the ledger starts again rather than the
+    # receipt failing, and it says when it started.
+    return json_file_dict(path)
 
 
 def configure(path: Path | None) -> None:

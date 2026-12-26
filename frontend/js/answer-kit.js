@@ -131,7 +131,7 @@
     onFrame, onHeld,
     onUnsupported, onWebSources,
     onWhy, onWaiting,
-    onOffer, onTip,
+    onOffer = () => {}, onTip, onSource = () => {},
     peek,
     attempt, continueFrom,
     isPrivate,
@@ -225,8 +225,10 @@
         else if (event.type === "web_sources" && onWebSources) onWebSources(event);
         //: How the answer was made, as a job's lines (B30), just before `done`; and the "waiting" beat (L-chat-357).
         else if (event.type === "why" || event.type === "waiting") (event.type === "why" ? onWhy : onWaiting)?.(event);
+        //: What the answer drew on (L-general-3110).
+        else if (event.type === "source") onSource(event);
         //: A counted answer's one acting offer ("Open Statistics ..."), decision 70.
-        else if (event.type === "offer" && onOffer) onOffer(event);
+        else if (event.type === "offer") onOffer(event);
         //: The screen-aware next step, apart from the answer's text (audit 1028 E52).
         else if (event.type === "tip" && onTip) onTip(event);
         else if (event.type === "ask" && onAsk) onAsk(event);
@@ -1728,6 +1730,8 @@ streamChatEvents.skillBody = (body, { skill, skillInputs, skillFromStep, skillOn
   lazyScript("/js/answer-foot.js");
   //: An offer's asks with the next questions, one strip of four in Chat and Ask. The asks lead: "Show the whole answer" came fifth and was dropped.
   Kit.nextPicks = (asks, picks) => [...new Set([...(asks || []), ...(picks || [])])].slice(0, 4);
+  //: What a saved reply said it drew on, for the turns sent back with a next question (L-general-3110).
+  Kit.sourceUsed = (message) => message.by?.source?.used;
   Kit.askPicks = (offer) => [offer, ...(offer?.also || [])].find((o) => o?.kind === "ask" && o.asks?.length)?.asks || null;
   Object.assign(Kit, { MATCH_REASON_LABEL, followupStrip, askableQuotes, chatScrollToEnd, chatSourcesFrom, chatSourcesPanel });
   Object.assign(window, { addAssistantBubble, agentRunStep, agentRunTitle, agentRunTool, applyPendingChatTitle, applyPlanMode, assistantLabel, chatHistoryToSend, chatMessageActions, chatScrollToEnd, chatSourcesFrom, chatSourcesPanel, chatTurnObjects, followupChain, isStreamingConversation, messageMetaLine, noticeUnwatchedAnswer, paintPersonaAvatar, progressLine, reattachStreamingTurn, refreshFollowupVisibility, renderFollowups, restoreChatPosition, rewriteAnswerWith, savedPersona, startPlannedRun, streamChat, streamChatEvents, userMarkEl, verificationRow, webPageContextBlock });

@@ -325,7 +325,7 @@ buildConnectionGroups.stats = (counts) => {
 };
 
 
-//: The Notes column's answer for one note, drawn (moved out of `renderNotesRail` for the gzip budget; INBOX 1525).
+//: The Notes column's answer for one note, drawn.
 async function drawNotesRail(entry, key) {
   const body = $("notes-rail-body");
   const seq = ++notesRailSeq;

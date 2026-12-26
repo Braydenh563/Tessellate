@@ -269,11 +269,12 @@ PAGE_TOPICS: list[dict] = [
         "body": (
             "The badge by the name says who wrote an answer: Composer, or Atlas with the model's name. Hover or click the badge for what that means.\n"
             "## Without a model\n- Composer, from your notes, means no AI: the app picked sentences from your notes and joined them.\n"
-            "- From the help means the app's own help text, and Composer alone a greeting, count, time or sum.\n"
+            "- From the app means the app's own help text; a question about both says both. Composer alone is a greeting, time or sum.\n"
+            "- Chat, Ask and the Guide each answer either kind. End a question with in my notes, or in the app, to choose.\n"
             "- Every sentence in a notes answer is quoted from a note and cited.\n"
             "- The only words the app adds are joining words and the counts and dates it measured.\n"
             "- It does not guess, so it can miss what a model would work out.\n"
-            "## With a model\n- A model's answer shows the model's name, and its sentences are new wording.\n"
+            "## With a model\n- A model's answer shows the model's name and what it drew on, and its sentences are new wording.\n"
             "- To use a model, turn on the AI switch in Ask when a model is running.\n"
             "- Or connect one in Settings, Models."
         ),

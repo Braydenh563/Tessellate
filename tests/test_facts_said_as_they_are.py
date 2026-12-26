@@ -64,7 +64,8 @@ ROWS = [
     ("the board and map undo", lambda: _js("whiteboard-undo.js", r"WB_UNDO_MAX = (\d+)"), "({} steps", ["guide:mind-map-controls"]),
     ("a PDF as pictures", lambda: _js("whiteboard-pdf.js", r"MAX_PAGES = (\d+)"), "first {} pages", ["guide:board-pdf"]),
     ("a question's length", lambda: f"{_limit(chat_request.ChatRequest, 'question', 'max_length'):,}", "{} characters", ["guide:chat-controls"]),
-    ("a question's length", lambda: f"{_limit(chat_request.ChatRequest, 'question', 'max_length'):,}", "limit is {}.", ["js/chat-edit.js"]),
+    ("a question's length", lambda: _limit(chat_request.ChatRequest, "question", "max_length") // 10_000, "chatTooLong.most = {}e4;", ["js/chat-edit.js"]),
+    ("a question's length", lambda: _limit(chat_request.ChatRequest, "question", "max_length") // 10_000, "question.length > {}e4)", ["js/chat-turn.js"]),
     ("the run limit", lambda: _js("documents-code-tools.js", r'"docRunTimeoutMs", (\d+)') // 1000, "({} seconds unless", ["guide:code-run"]),
     ("the search model", lambda: next(m.size for m in embedmodels_table.EMBED_MODELS if m.default).strip("~"), "({})", ["guide:app-packages"]),
     ("the search model", lambda: next(m.size for m in embedmodels_table.EMBED_MODELS if m.default).strip("~"), "{}, from huggingface.co", ["js/settings-packages.js"]),
@@ -75,8 +76,8 @@ ROWS = [
     ("captions", lambda: _extra("32 MB"), "a {} English model", ["guide:live-captions"]),
     ("the natural voice", lambda: _extra("64 MB"), "a {} voice", ["guide:audio-overview"]),
     ("the capture key's default", lambda: hotkey.DEFAULT, "{} until you type another", ["guide:capture-anywhere"]),
-    ("a light machine", lambda: _js("settings.js", r"hardwareConcurrency <= (\d+)"), "{} cores or", [SETTINGS]),
-    ("a light machine", lambda: _js("settings.js", r"deviceMemory <= (\d+)"), "or {} GB or fewer", [SETTINGS]),
+    ("a light machine", lambda: _js("settings.js", r"hardwareConcurrency <= (\d+)"), "{} processor cores or fewer", [SETTINGS]),
+    ("a light machine", lambda: _js("settings.js", r"deviceMemory <= (\d+)"), "or {} GB of memory or less", [SETTINGS]),
     ("a light machine", lambda: _js("settings.js", r"deviceMemory <= (\d+)"), "or {} GB or fewer", ["guide:appearance"]),
 ]
 

@@ -50,6 +50,28 @@ def test_stop_ends_a_download_that_sends_nothing(monkeypatch):
     assert "idle" in job.as_dict()
 
 
+class _TornDown(_Silent):
+    """What `requests` does when the body is closed under a read: urllib3's file is already None (seen on Ollama 0.40)."""
+
+    def iter_lines(self):
+        yield b'{"status": "pulling", "total": 100, "completed": 3}'
+        self.closed.wait(30)
+        raise AttributeError("'NoneType' object has no attribute 'read'")
+
+
+def test_stop_leaves_no_traceback_from_the_reader(monkeypatch):
+    torn, seen = _TornDown(), []
+    monkeypatch.setattr(ollama_pull.requests, "post", lambda *a, **k: torn)
+    monkeypatch.setattr(threading, "excepthook", lambda args: seen.append(args.exc_value))
+    lines = OllamaClient("http://x").pull("phi3:mini")
+    assert next(lines)["completed"] == 3
+    lines.close()
+    for thread in threading.enumerate():
+        if "pull-reader" in thread.name:
+            thread.join(3)
+    assert not seen
+
+
 def test_a_quiet_download_says_so_on_its_card():
     from tests._app_js import frontend_text
 

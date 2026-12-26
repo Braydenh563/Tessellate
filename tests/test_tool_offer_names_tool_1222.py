@@ -40,4 +40,4 @@ def test_every_agent_mode_refusal_names_the_needle_extra_too():
     from tests._app_js import app_js_text
 
     said = re.findall(r"Agent mode needs a model[^\"`]*", app_js_text())
-    assert said and all("Needle extra" in line for line in said), said
+    assert said and all("Needle package" in line for line in said), said

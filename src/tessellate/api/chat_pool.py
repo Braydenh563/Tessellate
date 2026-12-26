@@ -19,7 +19,8 @@ from tessellate.ai import chat_record, composer, composer_frame, composer_intent
 from tessellate.ai import line_kind
 from tessellate.ai import composer_ask, composer_property, composer_tables
 from tessellate.api.chat_attach import _MEDIA_REF, _attached_boards, _attachment_readings, _file_pictures, _media_readings, _mostly_pictures, _named_sources, _picture_alts, _picture_sizes
-from tessellate.api import chat_items, document_sources, study_sets
+from tessellate.api import chat_items, document_sources
+from tessellate.entry import study_sets
 from tessellate.core import deps
 from tessellate.core.database import Entry, like_escape, writes
 from tessellate.repo import chat_pool as chat_pool_repo

@@ -24,7 +24,7 @@ from tessellate.entry import properties as note_properties
 from tessellate.repo.content import BOARDS
 from pydantic import ValidationError
 
-from tessellate.api.wb_model import FrameBinds
+from tessellate.core.board_model import FrameBinds
 
 router = APIRouter()
 log = logging.getLogger(__name__)
@@ -89,8 +89,8 @@ def write_binding(db: Session, entry_id: int, binds: dict) -> bool:
     it, is locked, or changed under this write (the version is passed, so an
     edit made meanwhile is kept and this card is skipped, never overwritten)."""
     from tessellate.api import routes_entries
-    from tessellate.api.edit_conflicts import content_hash
-    from tessellate.api.schemas import EntryUpdate
+    from tessellate.core.content_hash import content_hash
+    from tessellate.entry.schemas import EntryUpdate
 
     entry = whiteboard_repo.entry(db, entry_id)
     text = _bind_text(entry)

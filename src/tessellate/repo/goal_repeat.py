@@ -17,6 +17,7 @@ from sqlalchemy.orm import Session
 
 from tessellate.core import clock
 from tessellate.core.database import Goal, GoalItem
+from tessellate.core.jsontext import json_list
 from tessellate.repo import Invalid
 
 REPEATS = ("daily", "weekly", "monthly")
@@ -71,11 +72,7 @@ def restore(goal: Goal, period_start: str, history: list | None) -> None:
 
 
 def history_of(goal: Goal) -> list[dict]:
-    try:
-        rows = json.loads(goal.history or "[]")
-    except ValueError:
-        return []
-    return rows if isinstance(rows, list) else []
+    return json_list(goal.history)
 
 
 def roll(session: Session, goal_id: int | None = None) -> int:
