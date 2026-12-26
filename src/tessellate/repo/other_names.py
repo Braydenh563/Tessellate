@@ -265,10 +265,7 @@ def _take(session: Session, entity: Entity, name: str, *, going: bool = False) -
     kept = [n for n in said.names_of(entity) if said.folded(n) != want or n == entity.name]
     held = _saying(session, entity, name, kept)
     gone = _tombstone(session, entity, name)
-    at = next((i for i, alias in enumerate(entity.aliases or []) if said.folded(alias) == want), 0)
-    source = name_sources.of(entity, name)
-    entity.aliases = [a for a in entity.aliases or [] if said.folded(a) != want] or None
-    name_sources.put(entity, name, None)
+    at, source = _strike(entity, name)
     moving = {i: mention.found_by for i, (mention, ours) in held.items() if not (going and ours)}
     for mention, _ in held.values():
         session.delete(mention)
@@ -277,15 +274,30 @@ def _take(session: Session, entity: Entity, name: str, *, going: bool = False) -
         session.add(gone)
     session.flush()
     if gone is not None:
-        gone.merged_into = None
-        mention_in(session, gone.id, moving)
-        session.flush()
-        if going and not names_let_go.mentioned(session, gone.id):
-            _discard(session, gone)
-            gone = None
-    session.flush()
+        gone = _on_their_own(session, gone, moving, going)
     found = {str(i): mention for i, mention in moving.items()}
     return {"mentions": list(held), "found": found, "source": source, "gone": gone.id if gone is not None else None, "at": at}
+
+
+def _strike(entity: Entity, name: str) -> tuple[int, dict]:
+    """The name off the row alone; its place among the others and where it came from."""
+    want, names = said.folded(name), list(entity.aliases or [])
+    at = next((i for i, alias in enumerate(names) if said.folded(alias) == want), 0)
+    source = name_sources.of(entity, name)
+    entity.aliases = [alias for alias in names if said.folded(alias) != want] or None
+    name_sources.put(entity, name, None)
+    return at, source
+
+
+def _on_their_own(session: Session, gone: Entity, moving: dict[int, str | None], going: bool) -> Entity | None:
+    """The person a name taken off is again, with its mentions; none if it leaves with its contact and no note has it."""
+    gone.merged_into = None
+    mention_in(session, gone.id, moving)
+    session.flush()
+    if going and not names_let_go.mentioned(session, gone.id):
+        _discard(session, gone)
+        return None
+    return gone
 
 
 def _discard(session: Session, entity: Entity) -> None:

@@ -51,3 +51,9 @@ def given_through(entity: Entity, contact_ids: Iterable[int]) -> set[str]:
     """The names, folded, that came with one of these contacts."""
     ids = set(contact_ids)
     return {name for name, source in (entity.names_from or {}).items() if source.get("contact") in ids}
+
+
+def merged(keep: Entity, gone: Entity) -> dict | None:
+    """`keep`'s names with `gone`'s: each keeps the contact it came with, and `gone`'s own name is the contact's that made them."""
+    own = {folded(gone.name): {"contact": gone.made_by}} if gone.made_by else {}
+    return {**(gone.names_from or {}), **own, **(keep.names_from or {})} or None

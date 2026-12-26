@@ -81,10 +81,11 @@ def test_a_private_contact_is_left_alone_and_an_ambiguous_name_is_not_guessed(ap
         contacts.create(session, name="Sam Ngata", description="", details=[])
         session.commit()
         assert secret.id
-        with pytest.raises(ToolError, match="private"):
+        #: As for a name nobody has: "is private" told whoever asked that there is one, and whose name it is.
+        with pytest.raises(ToolError, match="^I found no contact called “Quiet Quinn”$"):
             tool_contacts.find(session, "Quiet Quinn")
         with pytest.raises(ToolError, match="match"):
             tool_contacts.find(session, "Sam")
         assert tool_contacts.find(session, "Sam Ng")["name"] == "Sam Ng"
         refused = _card(session, "log a call with Quiet Quinn: hello")
-        assert "card" not in refused and "private" in refused["line"]
+        assert "card" not in refused and "I found no contact called “Quiet Quinn”" in refused["line"]

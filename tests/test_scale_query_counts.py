@@ -310,11 +310,15 @@ def test_the_journal_window_is_one_query_whatever_the_window(client, session):
     )
 
 
-def test_who_there_is_costs_the_same_at_three_contacts_and_forty(session):
+def test_who_there_is_costs_the_same_at_three_contacts_and_forty(session, monkeypatch):
     """A contact's page reads everyone it could be confused with; it asked for each one's person and the private spaces
     again per contact (4,034 queries and 840 ms at 2,000 contacts, 2026-12-22)."""
+    from tessellate.core import jobs
     from tessellate.entry import people
     from tessellate.repo import contacts
+
+    #: A new contact's notes are matched by a job on its own thread, whose reads were counted with the page's.
+    monkeypatch.setattr(jobs, "enqueue", lambda *_args, **_named: 0)
 
     def make(n, at):
         for i in range(at, at + n):

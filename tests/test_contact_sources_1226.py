@@ -58,7 +58,8 @@ def _point(client, contact, entity_id):
 
 
 def _gone(client, contact, query=""):
-    assert client.delete(f"/contacts/{contact['id']}{query}").status_code in (200, 204)
+    gone = client.delete(f"/contacts/{contact['id']}{query}")
+    assert gone.status_code in (200, 204), gone.text
 
 
 # ---- who found it (the real clock: a pinned one gives every row one time) ---------------------------------------
@@ -234,7 +235,7 @@ def _joined(client, session):
 def _joined_and_parted(client, session):
     tom, other = _contact(client, "Tom Bright"), _contact(client, "Ann Lee")
     done = _ok(client.post(f"/contacts/{other['id']}/join", json={"other_id": tom["id"]}))
-    assert client.post(f"/contacts/{other['id']}/part", json=done["joined"]).status_code == 200
+    _ok(client.post(f"/contacts/{other['id']}/part", json=done["joined"]))
     return tom
 
 

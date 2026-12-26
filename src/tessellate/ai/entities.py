@@ -166,6 +166,29 @@ def merge_entities(session: Session, keep: Entity, gone: Entity) -> int:
     """
     if keep.id == gone.id:
         return 0
+    moved = _move_mentions(session, keep, gone)
+    names = [*(keep.aliases or []), gone.name, *(gone.aliases or [])]
+    seen = {keep.name.casefold()}
+    aliases = []
+    for alias in names:
+        folded = str(alias).casefold()
+        if folded not in seen:
+            seen.add(folded)
+            aliases.append(str(alias))
+    keep.aliases = aliases or None
+    keep.names_from = name_sources.merged(keep, gone)
+    gone.names_from = None
+    keep.kind = keep.kind or gone.kind
+    gone.aliases = None
+    gone.merged_into = keep.id
+    for earlier in session.scalars(select(Entity).where(Entity.merged_into == gone.id)).all():
+        earlier.merged_into = keep.id
+    session.flush()
+    return moved
+
+
+def _move_mentions(session: Session, keep: Entity, gone: Entity) -> int:
+    """One mention a note; of two, the one kept is a model's if either was."""
     have = {m.entry_id: m for m in session.scalars(select(EntityMention).where(EntityMention.entity_id == keep.id))}
     moved = 0
     for mention in session.scalars(select(EntityMention).where(EntityMention.entity_id == gone.id)).all():
@@ -178,25 +201,6 @@ def merge_entities(session: Session, keep: Entity, gone: Entity) -> int:
             mention.entity_id = keep.id
             have[mention.entry_id] = mention
             moved += 1
-    names = [*(keep.aliases or []), gone.name, *(gone.aliases or [])]
-    seen = {keep.name.casefold()}
-    aliases = []
-    for alias in names:
-        folded = str(alias).casefold()
-        if folded not in seen:
-            seen.add(folded)
-            aliases.append(str(alias))
-    keep.aliases = aliases or None
-    #: Each name keeps the contact it came with; the emptied person's own name is the contact's that made them.
-    brought = {**(gone.names_from or {}), **({people_names.folded(gone.name): {"contact": gone.made_by}} if gone.made_by else {})}
-    keep.names_from = {**brought, **(keep.names_from or {})} or None
-    gone.names_from = None
-    keep.kind = keep.kind or gone.kind
-    gone.aliases = None
-    gone.merged_into = keep.id
-    for earlier in session.scalars(select(Entity).where(Entity.merged_into == gone.id)).all():
-        earlier.merged_into = keep.id
-    session.flush()
     return moved
 
 

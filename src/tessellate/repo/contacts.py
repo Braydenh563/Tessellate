@@ -585,8 +585,12 @@ def keep_names(session: Session, contact: Contact, old: str) -> None:
         _name_settled(session, contact, old)
         link_by_name(session, contact)
     entity = session.get(Entity, contact.entity_id) if contact.entity_id is not None else None
-    if entity is None:
-        return
+    if entity is not None:
+        _keep_both(session, contact, entity, old, theirs)
+        session.flush()
+
+
+def _keep_both(session: Session, contact: Contact, entity: Entity, old: str, theirs: bool) -> None:
     renamed = {"contact": contact.id, "was": said.folded(old)}
     if theirs and entity.made_by == contact.id:  # made for the new name: they go with it
         name_sources.put(entity, contact.name, renamed)
@@ -598,7 +602,6 @@ def keep_names(session: Session, contact: Contact, old: str) -> None:
         for name in new:
             name_sources.put(entity, name, renamed if name == contact.name else {"contact": contact.id})
         _match(session, contact, entity)
-    session.flush()
 
 
 def _rename_undone(session: Session, contact: Contact, old: str) -> bool:
@@ -699,15 +702,19 @@ def remove(session: Session, contact: Contact, action: str = "deleted", unmade: 
     session.flush()
     if plain:
         _settle(session, name)
-    if entity is not None and not entity.name and not other_names.contact_ids(session, entity):
-        session.delete(entity)  # a sealed contact's, nameless, and nobody can give it its name back
+    if entity is not None and _nobodys(session, entity, unmade):
+        session.delete(entity)
         session.flush()
-        return
-    #: Undone, the person it made and no note names goes too, so a contact made by mistake leaves nothing.
-    if unmade and entity is not None and entity.model == "local" and not note_ids_naming(session, entity.id) and not for_entity_ids(session, [entity.id]):
-        if len(other_names.merged_into(session, [entity.id])) == 1:
-            session.delete(entity)
-            session.flush()
+
+
+def _nobodys(session: Session, entity: Entity, unmade: bool) -> bool:
+    """Whether the person goes with the contact removed: a sealed one's, with no name in the row and nobody to give it
+    back. Undone, also one it made that no note names, so a contact made by mistake leaves nothing."""
+    if not entity.name:
+        return not other_names.contact_ids(session, entity)
+    if not unmade or entity.model != "local" or note_ids_naming(session, entity.id) or for_entity_ids(session, [entity.id]):
+        return False
+    return len(other_names.merged_into(session, [entity.id])) == 1
 
 
 def _clean_note_ids(session: Session, raw: object) -> list[int]:
