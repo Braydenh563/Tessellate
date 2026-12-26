@@ -91,6 +91,9 @@ with its owner named in the entry.
     **The owner, ~12:05Z:** "also ensure nothing is left half finished or not done. everything needs to be done properly to ensure
     there arent more bugs that cost usage later" (the rule "Nothing half finished" in `agent_common.md`; every worker branch is
     checked as landed or dropped with a reason before PR 399 merges).
+    **The owner, ~11:47Z:** "oh yeah I give you permission to delete all old branches too" (373 of 437 are fully landed by GitHub's
+    own comparison; the session's git access refuses the delete, so the owner has a script; 29 older ones hold commits that are not
+    here and are read first).
 1998. **The owner's order for the end of the work** (2026-12-26 ~09:48Z, then "take these words to heart"), word for word:
     "make sure nothing Ive said has been missed. after everything is closed. I want the absolute ultimate improvement and cleanup,
     and refinement, and optimisation and polish of the app that it has ever seen. I need you to go full sicko mode. Impress me. even

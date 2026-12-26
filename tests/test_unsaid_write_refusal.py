@@ -37,10 +37,14 @@ def test_only_a_change_the_person_made_is_marked_a_write():
     source = frontend_text("app.js")
     start = source.index("api.refuse = async")
     refuse = source[start : source.index("\n};\n", start) + 4]
+    decide = next(line for line in source.splitlines() if line.startswith("  const write = "))
+    assert "api.refuse(response, path, fetchOptions, silent, write && !silent);" in source
     script = (
         "const api = {}, toast = { refused: new Set() }, SPACE_ALL = 0; const setActiveSpace = () => {}, recordBrowserLog = () => {}, plainHttpError = () => 'no';\n"
         + refuse
-        + "const answer = { status: 409, json: async () => ({ detail: 'no' }) }; const ask = (o, ...more) => api.refuse(answer, '/x', o, ...more).catch((e) => e.write);\n"
+        + "const answer = { status: 409, json: async () => ({ detail: 'no' }) }; const ask = (fetchOptions, silent, readOnly) => {\n"
+        + decide
+        + "\n return api.refuse(answer, '/x', fetchOptions, silent, write && !silent).catch((e) => Boolean(e.write)); };\n"
         + "Promise.all([ask({ method: 'PUT' }), ask({}), ask({ method: 'GET' }), ask({ method: 'PUT' }, true), ask({ method: 'POST' }, false, true)]).then((all) => console.log(JSON.stringify(all)));"
     )
     out = subprocess.run(["node", "-e", script], capture_output=True, text=True, check=True).stdout
