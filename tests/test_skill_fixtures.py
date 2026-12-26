@@ -173,3 +173,13 @@ def test_the_two_chat_skills_say_what_differs():
     names = [s["name"] for s in skills.BUILTIN_SKILLS]
     assert "Tidy my chat list" in names and "Pin the chats I return to" in names
     assert "Tidy my chats" not in names
+
+
+def test_a_report_says_why_a_call_was_refused():
+    """A refused call's own words are in the report: "save_skill refused" four rounds running gave no cause."""
+    events = [
+        {"type": "tool", "ok": False, "call": "save_skill", "round": 1, "error": "steps must be a list"},
+        {"type": "tool", "ok": True, "call": "list_skills", "round": 2},
+        {"type": "tool", "ok": False, "call": "save_skill", "round": 3, "error": "steps must be a list"},
+    ]
+    assert fx.refusals(events) == ["save_skill: steps must be a list"]

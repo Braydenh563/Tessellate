@@ -170,6 +170,12 @@ def step_rounds(events: list[dict]) -> dict[int, list[dict[str, int]]]:
     return {index: [calls for _n, calls in sorted(by_round.items())] for index, by_round in rounds.items()}
 
 
+def refusals(events: list[dict]) -> list[str]:
+    """What each refused call was told, once each."""
+    said = (f"{e.get('call') or e.get('tool') or '?'}: {e['error']}"[:200] for e in events if e.get("type") == "tool" and not e.get("ok") and e.get("error"))
+    return list(dict.fromkeys(said))
+
+
 def answer_text(events: list[dict]) -> str:
     return "".join(str(event.get("delta") or "") for event in events if event.get("type") == "answer")
 
@@ -203,6 +209,7 @@ def run_case(client, skill: str, case: dict) -> dict:
         first_step_seconds=round(first_step, 1) if first_step is not None else None,
         seconds_per_step=round(seconds / steps, 1),
         steps=len(report_steps),
+        refusals=refusals(events),
         rounds={str(index): calls for index, calls in rounds.items()},
         failed_rounds=rounds.get(report["failed_step"], []) if report["failed_step"] is not None else [],
     )
