@@ -155,9 +155,10 @@ def test_on_a_light_page_a_picture_keeps_its_colours_and_the_words_their_contras
     ):
         assert a in branch, a
         branch = branch.replace(a, b)
+    summed = re.sub(r"\bd\.([rgb])", r"\1", branch)
     script = f"""
 const {{ min, max, abs }} = Math; const clamp = (v, a, b) => min(b, max(a, v));
-const sum = (v) => {{ {re.sub(r"\bd\.([rgb])", r"\1", branch)} }};
+const sum = (v) => {{ {summed} }};
 const lin = (v) => (v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4);
 const light = (c) => 0.2126 * lin(c[0]) + 0.7152 * lin(c[1]) + 0.0722 * lin(c[2]);
 let [darker, outside] = [0, 0];
