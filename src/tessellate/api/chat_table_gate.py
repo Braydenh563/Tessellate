@@ -94,12 +94,17 @@ def _any_today(said: query_say.Said, _question: str) -> bool:
     return plan.kind == "reminder" and plan.asks_any and {c.said for c in plan.conds} == {"open", "due today"}
 
 
+def _birthday_not_kept(said: query_say.Said) -> bool:
+    """A contact with no birthday, which a note may give."""
+    return said.plan.kind == "contact" and said.plan.tells == ("birthday",) and not said.found.rows[0].get("birthday")
+
+
 def _none_kept_as_one(said: query_say.Said, _question: str) -> bool:
     """No goal, meeting or birthday is kept as one, and the notes may hold them."""
     plan = said.plan
-    if not said.found or said.found.total:
+    if said.found and said.found.total:
         return False
-    if plan.kind == "reminder" and (plan.part or any(c.said == "overdue" for c in plan.conds)) or plan.kind == "contact" and "birthday" in {plan.sort, *(c.key for c in plan.conds)}:
+    if plan.kind == "reminder" and (plan.part or any(c.said == "overdue" for c in plan.conds)) or plan.kind == "contact" and {"birthday", "next_birthday"} & {plan.sort, *(c.key for c in plan.conds)}:
         return True
     if any(c.key != "done" for c in plan.conds):
         return False
@@ -139,6 +144,11 @@ def _notes_on_a_subject(said: query_say.Said, question: str) -> bool | None:
     return not plan.sort or plan.sort == "created_at" and not _IN_A_PLACE.search(question)
 
 
+def _on_what_they_say(plan: query_answer.query_read.Plan) -> bool:
+    """ "My notes about Lisbon", "my Health notes about the physio"."""
+    return any(c.op == "says" for c in plan.conds) and all(c.op == "says" or c.key in _SUBJECT and c.op == "is" for c in plan.conds)
+
+
 def _a_recap_or_a_mention(said: query_say.Said, question: str) -> bool:
     """ "What did I write yesterday": the day's own recap, documents and all. "My notes about Lisbon": found by meaning
     and not by one word."""
@@ -147,9 +157,26 @@ def _a_recap_or_a_mention(said: query_say.Said, question: str) -> bool:
         return False
     if all(c.op == "within" for c in plan.conds):
         return bool(_RECAP.search(question)) and not _NOTES_SAID.search(question)
+    if _on_what_they_say(plan):
+        return True
     if all(c.op in ("within", "says") for c in plan.conds) and _RECAP.search(question):
         return not _NOTES_SAID.search(question)
-    return all(c.op == "says" for c in plan.conds)
+    return False
+
+
+def _the_newest(said: query_say.Said, question: str) -> bool:
+    """ "My recent notes", "show my newest notes": the composer gives a line of each."""
+    plan = said.plan
+    return plan.kind == "note" and plan.sort == "created_at" and plan.down and not (plan.conds or plan.agg or plan.group) and plan.limit != 1 and not re.search(r"\d", question) and bool(_NEWEST.match(question))
+
+
+_NEWEST = re.compile(r"\W*(?:please |can you )?(?:(?:show|list|give)(?: me)? )?(?:the |my )?(?:newest|latest|recent|most recent)(?: \w+)? (?:notes|entries)\b", re.I)
+_THE_LIST = re.compile(r"\b(?:the|my) checklist\b(?! (?:items?|progress))", re.I)
+
+
+def _the_list_itself(said: query_say.Said, question: str) -> bool:
+    """ "What is in my checklist", of one: the note of that name, its ticks shown."""
+    return said.plan.kind == "note" and not said.plan.agg and bool(_THE_LIST.search(question))
 
 
 def _goals_and_their_steps(said: query_say.Said, question: str) -> bool:
@@ -174,7 +201,7 @@ def _notes_with_a_picture(said: query_say.Said, _question: str) -> bool:
     return plan.kind == "note" and [(c.key, c.op) for c in plan.conds] == [("images", "has")] and not (plan.agg or plan.sort or plan.group or plan.limit) and all(r["images"] and "/media/" in r["content"] for r in said.found.rows)
 
 
-_BETTER_TOLD = (_notes_with_a_picture, _whats_due, _all_that_is_open, _any_today, _none_kept_as_one, _an_empty_sum, _named_by_what_was_done, _last_written, _goals_and_their_steps,
+_BETTER_TOLD = (_the_newest, _the_list_itself, _notes_with_a_picture, _whats_due, _all_that_is_open, _any_today, _none_kept_as_one, _an_empty_sum, _named_by_what_was_done, _last_written, _goals_and_their_steps,
                 _notes_with_a_link_or_a_list, _newest_on_a_subject, _links_of_a_note, _what_they_are_about)
 
 
@@ -218,12 +245,19 @@ def the_notes_say_more(said: query_say.Said, book: query_answer.query_kinds.Book
 _SHOWN = re.compile(r"\W*(?:show|list|give)\b", re.I)
 
 
+def _shown_in_ask(said: query_say.Said) -> bool:
+    """A list with rows in it; a subject's notes are ranked by the composer, the one it is defined in first, in both boxes."""
+    plan = said.plan
+    of_a_subject = plan.kind == "note" and any(c.op == "says" or c.key == "tags" and c.op == "is" for c in plan.conds)
+    return bool(said.found and said.found.total) and not (plan.agg or plan.limit or of_a_subject)
+
+
 def left_to_the_composer(said: query_say.Said, question: str, *, ask: bool = False) -> bool:
     """The questions the composer answers better than a table does. In the Ask box it has no list of its own to show."""
-    if ask and _SHOWN.match(question) and not said.plan.agg and not said.plan.limit:
+    if ask and _SHOWN.match(question) and _shown_in_ask(said):
         return False
     if said.plan.agg == "tell":
-        return _told_of_one(said) or _goals_and_their_steps(said, question)
+        return _told_of_one(said) or _birthday_not_kept(said) or _goals_and_their_steps(said, question)
     if any(rule(said, question) for rule in _BETTER_TOLD):
         return True
     on_a_subject = _notes_on_a_subject(said, question)

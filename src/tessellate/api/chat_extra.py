@@ -155,7 +155,7 @@ def table_events(session: Session, question: str, history: list[dict] | None, no
 
 
 def _read_off_the_tables(session: Session, question: str, earlier: list[str], now: datetime, *, for_model: bool, model_up: bool, note_open: bool, ask: bool) -> list[dict] | None:
-    if chat_table_gate.picks_from_the_composer(question, earlier, session, now):
+    if query_answer.by_its_place(question) or chat_table_gate.picks_from_the_composer(question, earlier, session, now):
         return None
     said, book = query_answer.answer(question, session, now, earlier), query_answer.query_kinds.book(session, now)
     if isinstance(said, query_answer.Unread) and chat_table_gate.says_what_is_missing(question, said):

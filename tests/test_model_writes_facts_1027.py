@@ -15,6 +15,7 @@ engine answers as before.
 from __future__ import annotations
 
 import json
+import re
 from datetime import datetime
 
 import pytest
@@ -375,17 +376,17 @@ def _seed_filed(session) -> None:
     [("how many notes in each category", ("Work", "Home", "Health", "Uni")), ("which tags do I use most", ("home", "gym", "work"))],
 )
 @SURFACES
-def test_a_counted_list_keeps_its_rows_under_the_models_words(ai_client, fake_ollama, session, fixed_clock, question, rows, use_tools):
+def test_a_counted_list_keeps_its_rows_and_no_model_replaces_it(ai_client, fake_ollama, session, fixed_clock, question, rows, use_tools):
     """The statistic was one answer, so the model's one line replaced the
     whole list ("Each one holds 3 notes.", the review of 2026-10-27), while
-    the brief promises the list is shown under it."""
+    the brief promises the list is shown under it. The tables say it now, row
+    by row and with no model asked (L-chat-3660)."""
     _seed_filed(session)
     fake_ollama.librarian_reply = "Each one holds 3 notes." if "category" in question else "Three tags share the top spot."
-    events, answer = _stream(ai_client, question, use_tools)
-    assert answer.startswith(fake_ollama.librarian_reply), answer
+    _events, answer = _stream(ai_client, question, use_tools)
+    assert not fake_ollama.chat_calls and fake_ollama.librarian_reply not in answer, answer
     for label in rows:
-        assert f"{label} (" in answer, (label, answer)
-    assert _last_meta(events)["answered_by"]
+        assert re.search(rf"^- .*\b{label}\b.*\b[36]\b", answer, re.M), (label, answer)
 
 
 @SURFACES
@@ -415,10 +416,10 @@ def test_which_statistics_are_lists() -> None:
     assert chat_said._stats_listed(worked) == chat_said._stats_listed(untagged) == []
 
 
-def test_the_counted_list_is_one_line_with_no_model(client, session, fixed_clock) -> None:
+def test_the_counted_list_is_the_same_with_no_model(client, session, fixed_clock) -> None:
     _seed_filed(session)
     _events, answer = _stream(client, "how many notes in each category", False)
-    assert answer.startswith("Notes per category: ") and "\n" not in answer
+    assert answer.startswith("Your notes by category") and answer.count("(3)") == 4
 
 
 def _private_reminder(client, session) -> None:
@@ -471,7 +472,8 @@ def test_a_private_notes_reminder_stays_out_of_the_days_activity(ai_client, fake
     fake_ollama.librarian_reply = "You made two reminders."
     _events, answer = _stream(ai_client, question, use_tools)
     sent = "\n".join(str(m.get("content") or "") for call in fake_ollama.chat_calls for m in call)
-    assert fake_ollama.chat_calls and "pay rent" in sent
+    #: "What reminders did I make today" is read off the rows, with no model to send anything to (L-chat-3660).
+    assert "pay rent" in (sent if "reminders" not in question else answer)
     assert "4471" not in sent and "4471" not in answer
 
 

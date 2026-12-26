@@ -166,6 +166,9 @@ def read(text: str, book: Book, said: list[str], before: Plan | None) -> Plan | 
     #: "Do I have a reminder about the rent" asks whether there is one, and which.
     if re.match(r"(?:do i have|have i got|is there|are there|did i (?:set|make|add)(?: up)?) (?:an?|any)\b", text):
         return None
+    #: "Find my notes about harbor" asks for the notes, and not what the reminder about harbor is about.
+    if said == ["note"] and re.search(r"\b(?:notes|entries|pages) (?:about|on)\b", text):
+        return None
     if re.search(r"\b(?:compare|or|versus|vs|than|how many (?:notes|reminders|files))\b", text) and not _DETAILS.search(text):
         return None
     #: "Who wrote Thinking in Systems" asks for a person, which no field of a note holds.

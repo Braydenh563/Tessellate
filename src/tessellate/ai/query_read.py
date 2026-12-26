@@ -788,13 +788,15 @@ class _Reading:
             if found:
                 n = _amount(found["n"] or found["n2"] or "")
                 key = self._ranked_by(what) or self.kind.when
-                self.plan = replace(self.plan, sort=key, down=down, limit=int(n) if n else self._how_many_first(what), skip=_NTH.get(found["nth"] or "", 0), measure="" if what == "when" else key)
+                self.plan = replace(self.plan, sort=key, down=down, limit=int(n) if n else self._how_many_first(what, found[0]), skip=_NTH.get(found["nth"] or "", 0), measure="" if what == "when" else key)
                 return True
         return False
 
-    def _how_many_first(self, what: str) -> int:
-        """ "Which tags do I use most", "my most common tags" are of a few of them, "which tag" of one."""
-        many = re.escape(self.kind.many)
+    def _how_many_first(self, what: str, end: str) -> int:
+        """ "Which tags do I use most", "my newest notes", "which notes are the longest" are of a few of them, "which tag" of one."""
+        many, end = re.escape(self.kind.many), re.escape(end.strip())
+        if re.search(rf"\b{end} (?:\w+ )?{many}\b|\b(?:which|what) (?:\w+ )?{many} (?:are|were) {end}\b", self.asked):
+            return _A_FEW
         return _A_FEW if what == "count" and re.search(rf"\b(?:which|what) {many}\b|\bmy (?:\w+ ){{0,2}}{many}\W*$", self.asked) else 1
 
     def _ranked_by(self, what: str) -> str:

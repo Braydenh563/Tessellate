@@ -144,6 +144,8 @@ def ask(question: str, session: Session, now: datetime, usage_summary: dict, fir
     """The answer to one question about the page's figures, going on from the question `before` it where it does. Never
     raises for a question it cannot count: it says what it can."""
     asked = (question or "").strip()
+    if query_answer.by_its_place(asked):
+        return _placed(asked, session, now) or _not_a_figure(asked, session, now)
     read, said = stats_say.reply(asked, session, now, first_day, before)
     tabled, missed = _tabled(asked, session, now, before, charted(read, asked))
     if tabled:
@@ -152,8 +154,8 @@ def ask(question: str, session: Session, now: datetime, usage_summary: dict, fir
         return _opened(replace(tabled, asked=asked) if alone and alone.asked == tabled.asked else tabled, said)
     if isinstance(read, Ask):
         return said or (_usage(usage_summary) if read.op == "usage" else _unused(usage_summary))
-    if placed := _placed(asked, session, now) or missed:
-        return placed
+    if missed:
+        return missed
     if isinstance(read, Miss):
         return read.why == "words" and _nearest(asked, session, now) or said
     return _not_a_figure(asked, session, now)

@@ -328,7 +328,7 @@ class _Teller:
     def order(self) -> str:
         plan = self.plan
         if plan.sort:
-            pair = {"words": ("longest first", "shortest first"), "created_at": ("newest first", "oldest first"), "_title": ("Z to A", "A to Z"), "next_birthday": ("last first", "the next one first"), "notes": (("most used first", "least used first") if plan.kind == "tag" else ("most first", "fewest first"))}.get(plan.sort, ("most first", "fewest first"))
+            pair = {"words": ("longest first", "shortest first"), "created_at": ("newest first", "oldest first"), "_title": ("Z to A", "A to Z"), "next_birthday": ("last first", "the next one first"), "notes": (("most used first", "least used first") if plan.kind == "tag" else ("most first", "fewest first"))}.get(plan.sort) or tuple(f"{end} first" for end in _ENDS.get(plan.sort, ("most", "fewest")))
             return f", {pair[0 if plan.down else 1]}"
         if any(c.key == "done" and c.op == "true" for c in plan.conds):
             return ", latest first"
@@ -593,8 +593,13 @@ def _asked_plain(plan: Plan, teller: _Teller) -> str:
     return f"{out} by {plan.group.partition(':')[0] if ':' in plan.group else teller.fields[plan.group].called[0]}" if plan.group else out
 
 
+def _of_how_many(plan: Plan) -> int:
+    """ "Longest note" is one, and "longest notes" a few of them."""
+    return 1 if plan.limit == 1 and plan.sort in _ENDS and not plan.group else 2
+
+
 def _asked_sorted(plan: Plan, teller: _Teller) -> str:
-    scope, most = teller.scope(), "most" if plan.down else "fewest"
+    scope, most = teller.scope(_of_how_many(plan)), "most" if plan.down else "fewest"
     if plan.group:
         place = plan.group.partition(":")[0]
         if plan.limit != 1 or plan.group == "each":

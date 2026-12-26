@@ -11,7 +11,7 @@ from datetime import datetime
 
 from sqlalchemy.orm import Session
 
-from tessellate.ai import query_follow, query_kinds, query_read, query_run, query_say, query_tell
+from tessellate.ai import note_order, query_follow, query_kinds, query_read, query_run, query_say, query_tell
 from tessellate.ai.query_read import Cond, Plan, Unread
 from tessellate.ai.query_say import Said
 
@@ -76,6 +76,12 @@ def plan_of(earlier: Iterable[str], book: query_kinds.Book) -> Plan | None:
 def read(question: str, session: Session, now: datetime, earlier: Iterable[str] = ()) -> tuple[Plan | Unread | None, query_kinds.Book]:
     book = query_kinds.book(session, now)
     return understood(question, book, plan_of(earlier, book)), book
+
+
+def by_its_place(question: str) -> bool:
+    """ "My 5th note", "the first note I wrote": the reader of a note's place (`note_order`) says it, the day and the year."""
+    placed = note_order.read(question.strip().lower())
+    return placed is not None and (placed.n > 1 or not placed.newest)
 
 
 def answer(question: str, session: Session, now: datetime, earlier: Iterable[str] = ()) -> Said | Unread | None:
