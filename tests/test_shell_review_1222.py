@@ -68,7 +68,7 @@ def test_the_palettes_help_sits_with_its_field() -> None:
 
 
 def test_back_to_top_waits_under_an_open_status_bar_panel() -> None:
-    assert "visibility: hidden;" in _rule('#status-bar:has([aria-expanded="true"]) ~ .scroll-top')
+    assert "visibility: hidden;" in _rule('#status-bar:has([aria-expanded="true"]) ~ .scroll-home > .scroll-top')
 
 
 def test_a_topics_chosen_shadow_can_be_seen():

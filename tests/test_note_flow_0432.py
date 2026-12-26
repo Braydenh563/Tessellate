@@ -263,7 +263,9 @@ def test_the_notes_chrome_says_less():
     # login (INBOX 653).
     for kind in ("embeddings", "embedding-model", "reindex", "job-caption"):
         assert f'"{kind}"' in status.split("const QUIET_TASK_KINDS", 1)[1].split("]);", 1)[0], kind
-    assert "if (!QUIET_TASK_KINDS.has(task.kind)) openPanelForRun(run);" in _read("status-tasks.js")  # moved (L-world-class-571)
+    # No background job opens it any more, quiet or not: the status bar names a running one.
+    assert "openPanelForRun" not in _read("status-tasks.js")
+    assert 'if (run.kind === "job") return false;' in _read("agent-activity.js")
     # The sidebar fold is remembered and its peek icon is a pin.
     sheets = frontend_text("sheets-selects.js")
     assert "sidebarCollapsed:${aside.id}" in sheets and "ph-push-pin icon-peek" in sheets

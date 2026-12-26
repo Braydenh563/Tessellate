@@ -145,3 +145,26 @@ def test_the_controls_exist_are_wired_and_documented():
     more = help_more_text()
     themes = more[more.index('"id": "themes"') :][:4000]
     assert "Export look" in themes and "Import look" in themes
+
+
+def test_every_key_of_a_look_has_a_rule():
+    """`accent-tabs` had none, so a look holding it threw and Apply did nothing (L-ui-modernisation-8501)."""
+    out = _run(
+        "console.log(JSON.stringify(LOOK_KEYS.map((key) => [key, settingsLook.lookFile.check("
+        '{ kind: "tessellate-look", version: 1, values: { [key]: "url(x)" } }).skipped.length])))'
+    )
+    assert out and all(skipped == 1 for _key, skipped in out)
+
+
+def test_an_accent_for_each_tab_is_proved_whole():
+    good = '{"notes":"#7a3fb0","chat":"#2f6b4f"}'
+    assert _check({"accent-tabs": good})["values"] == {"accent-tabs": good}
+    for bad in ("{}", "[]", "null", "x", '{"notes":"red"}', '{"a b":"#7a3fb0"}', '{"__proto__":"#7a3fb0"}', '["#7a3fb0"]'):
+        assert "accent-tabs" not in _check({"theme": "dark", "accent-tabs": bad})["values"], bad
+
+
+def test_your_own_palette_needs_its_colour():
+    out = _check({"theme": "dark", "palette": "own"})
+    assert out["values"] == {"theme": "dark"} and "its colour is missing" in out["skipped"][0]
+    whole = {"palette": "own", "palette-own": "#4f6df5/analogous"}
+    assert _check(whole)["values"] == whole

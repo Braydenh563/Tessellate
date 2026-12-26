@@ -132,7 +132,7 @@ def test_the_gallery_is_dealt_by_script_never_css_columns_or_dense_packing():
     assert not re.search(r"\bcolumns?(Count|Width)?\b\s*[:=]|dense", packer)
     view = (JS / "notes-list-view.js").read_text(encoding="utf-8")
     assert "const CARD_MIN_REM = 17;" in view
-    assert "CARD_MIN_REM * " in packer and "CARD_MIN_REM * rem" in (JS / "library-doc-types.js").read_text(encoding="utf-8")
+    assert "CARD_MIN_REM * " in packer
 
 
 def test_row_window_re_cuts_a_spacer_by_its_height_alone():

@@ -486,11 +486,12 @@ NEAREST_RELATED = 2
 
 
 def _slip(word: str, known: set[str]) -> str | None:
-    """A slip of a tag word; a longer word that merely begins with one ("Moodle" is not #mood) is another word."""
+    """A slip of a tag word; a longer word that merely begins with one ("Moodle" is not #mood, "card" not #car) is
+    another word, unless it only doubles the last letter."""
     from tessellate.ai import meaning
 
     folded = meaning.fold_typo(word, known)
-    return None if folded and word.startswith(folded) and len(word) - len(folded) > 1 else folded
+    return None if folded and word.startswith(folded) and word[len(folded):] not in ("", folded[-1]) else folded
 
 
 def _opening(content: str) -> set[int]:
@@ -587,6 +588,8 @@ OWN_WORDS_MAX = 2
 #: A word in more than this share of the notebook's notes is not what sets
 #: this note apart ("today", "meeting").
 OWN_WORD_SHARE = 0.05
+#: Said twice in many a note and about none of them ("false positive ... false negative", "Plan: ...").
+_NOT_A_TAG = frozenset("true false plan alert script square metre metres point case side kind".split())
 _OWN_WORD = re.compile(r"[^\W\d_]{4,}")
 
 
@@ -604,7 +607,7 @@ def own_words(session: Session, content: str, taken: list[str]) -> list[str]:
     barred = _sensitive_words(content) | _common_words(session, said)
     words = [
         word for word in said
-        if word not in barred and word not in plain_words.EVERYDAY and _key(word) not in skip and not (stems([word]) & skip)
+        if word not in barred and word not in plain_words.EVERYDAY and word not in _NOT_A_TAG and _key(word) not in skip and not (stems([word]) & skip)
         and any(form.startswith(word[:4]) for form in lowered)
     ]
     text = lexical_filing.clean(content).lower()
