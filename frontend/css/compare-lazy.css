@@ -1,20 +1,115 @@
-/* compare-lazy.css: two notes side by side (compare-notes.js). The lines and their colours are the documents' own diff
-   (library-lazy.css); this is the sheet's width and the words marked inside a changed line. */
+/* compare-lazy.css: two notes side by side (compare-notes.js). Two columns of reading text; the highlighter is the only colour,
+   so the eye goes to it. One column where the sheet is narrow, each line under its note's number. */
 @media (min-width: 600px) {
   .sheet-overlay > .sheet-card.compare-card {
-    width: min(64rem, 100%);
-    max-width: 64rem;
+    width: min(58rem, 100%);
+    max-width: 58rem;
   }
 }
 
-.compare-card .doc-diff-text mark {
-  border-radius: var(--radius-sm);
-  background: color-mix(in srgb, currentColor 20%, transparent);
-  color: inherit;
+.compare-card p {
+  margin: 0;
+}
+
+.compare-view {
+  container-type: inline-size;
+  font-size: var(--text-body);
+  line-height: 1.6;
+}
+
+.compare-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  column-gap: var(--space-9);
+  padding: var(--space-2) 0;
+}
+
+.compare-names {
+  margin-bottom: var(--space-3);
+  padding-bottom: var(--space-4);
+  border-bottom: 1px solid var(--border);
+}
+
+.compare-name,
+.compare-heading {
   font-weight: 600;
 }
 
-/* The card's own gap is the space between its lines. */
-.compare-card > p {
-  margin: 0;
+.compare-line {
+  overflow-wrap: anywhere;
+}
+
+/* What they share is quiet; what differs is in full ink. */
+.compare-same {
+  color: var(--muted);
+}
+
+.compare-line mark {
+  padding: 0.1em;
+  margin: 0 -0.1em;
+  border-radius: 0.2em;
+  background: var(--accent-soft);
+  color: var(--ink);
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+}
+
+/* A fold in the text, not a button to press: the words, and a line under them on the pointer. */
+.compare-view > button.compare-more {
+  display: block;
+  padding: var(--space-2) 0;
+  border: 0;
+  background: none;
+  box-shadow: none;
+  color: var(--accent-text);
+  font-size: var(--text-md);
+  font-weight: 400;
+}
+
+.compare-view > button.compare-more:is(:hover, :focus-visible) {
+  text-decoration: underline;
+}
+
+.compare-number {
+  position: absolute;
+  width: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+@container (max-width: 599.98px) {
+  .compare-row {
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: var(--space-2);
+  }
+
+  .compare-same > .compare-line + .compare-line,
+  .compare-nothing {
+    display: none;
+  }
+
+  .compare-number {
+    position: static;
+    display: inline-block;
+    width: 1.1rem;
+    overflow: visible;
+    clip-path: none;
+    text-indent: 0;
+    color: var(--muted);
+    font-weight: 400;
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* The lines both notes share stand under the words, not under the numbers. */
+  .compare-same > .compare-line,
+  .compare-view > button.compare-more,
+  .compare-names .text-sm {
+    padding-inline-start: 1.1rem;
+  }
+
+  .compare-row:not(.compare-same) > .compare-line,
+  .compare-name {
+    padding-inline-start: 1.1rem;
+    text-indent: -1.1rem;
+  }
 }

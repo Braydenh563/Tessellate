@@ -359,7 +359,6 @@
       el.after(twin);
     }
   }
-  docRenderDiff.columns = docDiffSplitLayout; // compare-notes.js marks its words between the two steps
 
   function docDiffHunkHead(hunk, index, total, skipped, onToggle) {
     const head = document.createElement("div");

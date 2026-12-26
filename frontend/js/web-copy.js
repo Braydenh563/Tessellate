@@ -46,7 +46,7 @@ main { max-width: none; }
 .web-side ul { margin: 0; padding: 0; list-style: none; }
 .web-side li a { display: block; padding: 0.35rem 0.5rem; border-radius: 6px; color: var(--ink); text-decoration: none; overflow-wrap: anywhere; }
 .web-side li a:hover { background: var(--rule); }
-.web-side li a[aria-current] { background: var(--accent); color: var(--ground); }
+.web-side li a[aria-current] { background: color-mix(in srgb, var(--accent) 14%, transparent); font-weight: 600; }
 .web-side li small { display: block; color: var(--muted); }
 .web-side li a[aria-current] small { color: inherit; }
 .web mark { padding: 0; background: none; color: inherit; font-weight: 700; text-decoration: underline; }
@@ -65,6 +65,7 @@ main { max-width: none; }
 .web-main h4 { font-size: 1.2rem; }
 .web-main h5, .web-main h6 { font-size: 1rem; }
 .web-main p, .web-main li { overflow-wrap: anywhere; }
+@media (min-width: 761px) { .web-side h1 + .web-facts { display: none; } .web-side h1 { margin-bottom: 1rem; } }
 .web-main .web-facts { margin: 0 0 2rem; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
 .web-main h2:focus { outline: none; }
 .web-main .md-mermaid img { padding: 0.75rem; border-radius: 6px; background: #fff; }
@@ -390,16 +391,25 @@ main { max-width: none; }
     const picture = svg("svg", { class: "web-map", viewBox: `0 0 ${width} ${height}`, role: "group", "aria-label": "Map of the links between these notes" });
     for (const [a, b] of links) picture.append(svg("line", { x1: places[a][0], y1: places[a][1], x2: places[b][0], y2: places[b][1] }));
     //: The most linked notes are named, and only where the name has room.
+    const radius = (k) => Math.min(13, 5 + degree[k] * 0.9);
     const taken = [];
     const named = new Set();
     const nameAt = (k) => {
       const words = notes[k].webName.length > 26 ? `${notes[k].webName.slice(0, 25).trimEnd()}…` : notes[k].webName;
       const half = words.length * 3.6;
-      const [x, y] = [Math.min(width - half - 4, Math.max(half + 4, places[k][0])), places[k][1] - 12];
-      const free = taken.every(([left, right, line]) => x + half < left || x - half > right || Math.abs(line - y) > 16);
-      if (!free) return null;
-      taken.push([x - half, x + half, y]);
-      return { words, x, y };
+      const [cx, cy] = places[k];
+      const off = radius(k) + 6;
+      //: Over its dot, under it, beside it or at a corner: the first place that covers no other name and no dot.
+      for (const [x, y] of [[cx, cy - off], [cx, cy + off + 8], [cx + off + half, cy + 4], [cx - off - half, cy + 4],
+        [cx - off - half, cy + off + 4], [cx + off + half, cy + off + 4], [cx - off - half, cy - off + 4], [cx + off + half, cy - off + 4]]) {
+        const [left, right] = [x - half, x + half];
+        if (left < 4 || right > width - 4 || y < 14 || y > height - 4) continue;
+        if (taken.some(([from, to, line]) => right > from && left < to && Math.abs(line - y) < 16)) continue;
+        if (places.some(([px, py], at) => at !== k && px + radius(at) + 2 > left && px - radius(at) - 2 < right && py + radius(at) > y - 12 && py - radius(at) < y + 4)) continue;
+        taken.push([left, right, y]);
+        return { words, x, y };
+      }
+      return null;
     };
     const texts = [];
     for (const k of degree.map((_, at) => at).sort((a, b) => degree[b] - degree[a]).slice(0, 24)) {
@@ -414,7 +424,7 @@ main { max-width: none; }
       const link = svg("a", { href: `#${keys.get(note.id)}`, "aria-label": note.webName });
       const title = svg("title", {});
       title.textContent = note.webName;
-      link.append(title, svg("circle", { cx: places[k][0], cy: places[k][1], r: Math.min(13, 5 + degree[k] * 0.9), fill: colours.get(note.category) }));
+      link.append(title, svg("circle", { cx: places[k][0], cy: places[k][1], r: radius(k), fill: colours.get(note.category) }));
       picture.append(link);
     });
     picture.append(...texts);
