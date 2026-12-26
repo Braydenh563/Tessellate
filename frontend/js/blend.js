@@ -116,6 +116,11 @@ blend.button = (icon, word, act, cls = "") => {
   b.addEventListener("click", act);
   return b;
 };
+blend.quick = (row, rule) => {
+  for (const link of document.querySelectorAll("#dash-quicklinks .quick-link")) row(link.querySelector("i")?.className || "", (link.querySelector(".quick-link-label") || link).textContent.trim(), link);
+  rule();
+  for (const item of document.querySelectorAll("#dash-quicklinks .menu-item")) row(item.querySelector("i")?.className || "", item.textContent.trim().replace("quick access", "this list"), item);
+};
 blend.shell = () => {
   if (blend.shell.on) return;
   blend.shell.on = true;
@@ -130,11 +135,7 @@ blend.shell = () => {
   const busy = blend.el("div", "blend-busy");
   const foot = blend.el("div", "blend-foot");
   //: Dashboard's box already takes a note, so its button holds the rest: your own Quick access, by name.
-  const own = blend.button("plus", "New", () => blend.menu(own, (row, rule) => {
-    for (const link of document.querySelectorAll("#dash-quicklinks .quick-link")) row(link.querySelector("i")?.className || "", (link.querySelector(".quick-link-label") || link).textContent.trim(), link);
-    rule();
-    for (const item of document.querySelectorAll("#dash-quicklinks .menu-item")) row(item.querySelector("i")?.className || "", item.textContent.trim().replace("quick access", "this list"), item);
-  }), "blend-new");
+  const own = blend.button("plus", "New", () => blend.menu(own, blend.quick), "blend-new");
   own.setAttribute("aria-haspopup", "menu");
   main.append(own);
   const more = blend.button("dots-three", "More", () => blend.more(more));
@@ -229,8 +230,8 @@ blend.menu = (opener, fill) => {
   menu.showPopover();
   opener.setAttribute("aria-expanded", "true");
   const r = opener.getBoundingClientRect();
-  if (r.left < 200) Object.assign(menu.style, { left: `${r.right + 8}px`, bottom: `${Math.max(12, innerHeight - r.bottom)}px`, top: "auto", right: "auto" });
-  else Object.assign(menu.style, { right: `${innerWidth - r.right}px`, top: `${r.bottom + 6}px`, left: "auto", bottom: "auto" });
+  if (r.left < 200) Object.assign(menu.style, { left: `${r.right + 8}px`, bottom: `${Math.max(12, innerHeight - r.bottom)}px`, top: "auto", right: "auto", transformOrigin: "bottom left" });
+  else Object.assign(menu.style, { right: `${innerWidth - r.right}px`, top: `${r.bottom + 6}px`, left: "auto", bottom: "auto", transformOrigin: "top right" });
   menu.querySelector("button:enabled")?.focus();
 };
 //: Everything the two bars held as a picture, by its name.
@@ -352,7 +353,11 @@ blend.box = () => {
     b.addEventListener("click", () => ((chosen = true), set(name), field.focus()));
     foot.append(b);
   }
-  foot.append(go);
+  //: On a phone the line has no New, so what else can be started stands at the end of the box's own row.
+  const other = blend.button("dots-three", "Something else", () => blend.menu(other, blend.quick), "blend-other");
+  other.setAttribute("aria-haspopup", "menu");
+  other.setAttribute("aria-label", other.textContent);
+  foot.append(other, go);
   const read = () => {
     const text = field.value.trim();
     if (!text) chosen = false;
@@ -451,11 +456,16 @@ blend.floor = (host, { notes, due, byId }) => {
     if (t && !t.due) t.due = d, blend.svg("circle", { cx: t.x, cy: t.y + r * 0.52, r: Math.max(2.5, r * 0.15), class: "blend-due-dot" }, svg);
   }
   const joins = blend.svg("path", { class: "blend-joins" }, svg);
+  const named = [];
   for (const s of seeds) {
     //: The name stands on the patch's heart, its oldest and darkest tiles.
     const own = s.own.slice(0, 3);
     if (!own.length) continue;
-    const word = blend.svg("text", { class: "blend-patch-name", x: own.reduce((a, t) => a + t.x, 0) / own.length, y: own.reduce((a, t) => a + t.y, 0) / own.length + 5 }, svg);
+    const mid = { x: own.reduce((a, t) => a + t.x, 0) / own.length, y: own.reduce((a, t) => a + t.y, 0) / own.length + 5, wide: s.name.length * 9 };
+    //: Two small patches side by side can put their names on one line: the later one steps down clear of it.
+    for (const n of named) if (Math.abs(n.x - mid.x) < (n.wide + mid.wide) / 2 && Math.abs(n.y - mid.y) < 20) mid.y = n.y + (mid.y < n.y ? -20 : 20);
+    named.push(mid);
+    const word = blend.svg("text", { class: "blend-patch-name", x: mid.x, y: mid.y }, svg);
     word.textContent = s.name;
     word.addEventListener("click", () => blend.subject(s.name));
   }
@@ -544,7 +554,7 @@ blend.dashboard = async () => {
     const floor = blend.el("section", "blend-floor");
     floor.id = "blend-floor";
     floor.setAttribute("aria-label", "Your notebook as a floor of tiles");
-    page.querySelector(".dash-head").after(open, blend.box());
+    page.querySelector(".dash-head").after(open, blend.box(), $("dash-submessage"));
     //: Wide, it stands beside the page and does not scroll with it; on a phone it is the next thing down.
     blend.two.matches ? document.body.append(floor) : page.querySelector(".blend-box").after(floor);
     new MutationObserver(() => blend.floor.sky()).observe($("dash-grid"), { childList: true });

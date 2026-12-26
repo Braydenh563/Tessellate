@@ -519,7 +519,7 @@
   align-items: center;
 }
 :root[data-design="blend"] #dash-hero > :not(.dash-clock, .dash-hero-text),
-:root[data-design="blend"] .dash-hero-text > :is(.dash-wordmark, .dash-submessage),
+:root[data-design="blend"] .dash-hero-text > .dash-wordmark,
 :root[data-design="blend"] .dash-clock-time,
 :root[data-design="blend"] #dash-find,
 :root[data-design="blend"] #dash-quicklinks {
@@ -725,6 +725,10 @@
   font-size: 1rem;
   font-weight: 600;
   text-anchor: middle;
+  paint-order: stroke;
+  stroke: rgb(0 0 0 / 35%);
+  stroke-width: 3px;
+  stroke-linejoin: round;
   cursor: pointer;
 }
 :root[data-design="blend"] .blend-floor-says {
@@ -2922,5 +2926,112 @@
   }
   :root[data-design="blend"] #phone-tab-dock :is(#tab-bar > button.active, .phone-tab-more.active) .tab-label {
     font-weight: 600;
+  }
+}
+/* What the app has noticed, under the sentence: a streak and a pattern. The counts are in the sentence already. */
+:root[data-design="blend"] #dash-submessage {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 0.5rem;
+  max-width: none;
+  margin: 0.75rem 0 0;
+  color: var(--muted);
+  font-size: var(--text-base);
+}
+/* The words alone, without the kind of thing they are; the streak after them. */
+:root[data-design="blend"] #dash-submessage .dash-pattern-words {
+  font-size: 0;
+}
+:root[data-design="blend"] #dash-submessage .dash-pattern-words > * {
+  font-size: var(--text-base);
+}
+:root[data-design="blend"] #dash-submessage > [data-bit="patterns"] {
+  flex: 0 1 auto;
+  order: -1;
+  width: auto;
+  margin: 0;
+}
+:root[data-design="blend"] #dash-submessage:has(> [data-bit="patterns"]) {
+  margin: 0.25rem 0 -0.5rem;
+}
+@media (min-width: 1100px) {
+  :root[data-design="blend"] #dash-submessage,
+  :root[data-design="blend"] #dash-submessage > [data-bit="patterns"] {
+    display: flex;
+    flex-wrap: nowrap;
+    white-space: nowrap;
+  }
+}
+:root[data-design="blend"] #dash-submessage > :is([data-bit="notes"], [data-bit="reminders"]) {
+  display: none;
+}
+:root[data-design="blend"] #dash-submessage a {
+  color: inherit;
+}
+:root[data-design="blend"] .blend-box-foot > .blend-other {
+  display: none;
+}
+@media (max-width: 599.98px) {
+  :root[data-design="blend"] .blend-box-foot > .blend-other {
+    display: grid;
+    place-items: center;
+    width: 2.75rem;
+    margin-left: auto;
+    padding: 0;
+  }
+  :root[data-design="blend"] .blend-other > span,
+  :root[data-design="blend"] .blend-box-foot:has(> .blend-box-go:not([hidden])) > .blend-other {
+    display: none;
+  }
+}
+:root[data-design="blend"] #dash-submessage .dash-pattern-open {
+  padding-inline: 0;
+}
+@media (min-width: 1100px) {
+  :root[data-design="blend"] #dash-submessage {
+    gap: 0.25rem;
+    margin-bottom: 1rem !important;
+    overflow: hidden;
+  }
+  :root[data-design="blend"] #dash-submessage > [data-bit="patterns"],
+  :root[data-design="blend"] #dash-submessage .dash-pattern-words {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  :root[data-design="blend"] #dash-submessage > * {
+    flex: none;
+  }
+  :root[data-design="blend"] #dash-submessage > [data-bit="patterns"] {
+    flex: 0 1 auto;
+  }
+}
+/* --- it answers on the press ---------------------------------------------------------------------------------------- */
+@media (prefers-reduced-motion: no-preference) {
+  :root[data-design="blend"]:not([data-motion="reduced"]) :is(.blend-main button, .blend-find, #tab-bar > button, .blend-foot > button, .blend-box-go, .seg > button, .blend-side button, .modal-nav button):active {
+    scale: 0.97;
+    transition: scale var(--ui-fast) var(--ease-out);
+  }
+}
+/* A menu grows from the button that opened it, and leaves faster than it came. */
+@media (prefers-reduced-motion: no-preference) {
+  :root:not([data-motion="reduced"]) .blend-more-menu {
+    transition: opacity var(--ui-fast) var(--ease-out), scale var(--ui-fast) var(--ease-out);
+    @starting-style {
+      opacity: 0;
+      scale: 0.96;
+    }
+  }
+}
+@media (prefers-reduced-transparency: reduce) {
+  :root[data-design="blend"] * {
+    backdrop-filter: none !important;
+  }
+}
+@media (prefers-contrast: more) {
+  :root[data-design="blend"] {
+    --line: var(--ink);
+    --muted: var(--ink) !important;
   }
 }
