@@ -150,6 +150,10 @@ def record_events(session: Session, question: str, *, now: datetime, bare: str =
 
 tool_records.use_reader(record_events)  # the model's `read_records` reads what this reads (L-chat-634)
 
+#: An order to set a reminder is never a question about when the person writes ("buy milk after work").
+_REMIND_ORDER = re.compile(r"^(?:(?:please|can you|could you|hey|ok|okay)\b[ ,]*)*(?:remind me\b|set (?:me )?(?:a |an )?(?:reminder|alarm)\b)", re.I)
+
+
 def notebook_events(session: Session, question: str, *, now: datetime) -> list[dict] | None:
     """The answer to a question about the notebook's shape that rules can
     settle: the Patterns line ("what keeps coming up"), the dated changes of
@@ -159,6 +163,8 @@ def notebook_events(session: Session, question: str, *, now: datetime) -> list[d
     from tessellate.ai import composer_plan, insight_asks, insights
 
     text = " ".join((question or "").split())
+    if _REMIND_ORDER.match(text):
+        return None
     try:
         if _FORGETTING.search(text):
             pool = _notes(session)
