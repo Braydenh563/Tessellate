@@ -13,7 +13,7 @@ from typing import Callable
 from sqlalchemy import and_, func, or_, select, text
 from sqlalchemy.orm import Session
 
-from tessellate.ai import event_times, recognise_reminders, reminder_detail
+from tessellate.ai import event_times, recognise_reminders, recognise_rules, reminder_detail
 from tessellate.core import clock, config
 from tessellate.core.database import Entry, Reminder, utcnow
 from tessellate.entry import people_names
@@ -262,27 +262,35 @@ def create(session: Session, **fields) -> Reminder:
     return reminder
 
 
-def held_by_words(session: Session) -> dict[str, list[tuple]]:
+def hold(held: dict, words: str, due: datetime, rule: str, day: int | None, ref, zone) -> None:  # noqa: ANN001
+    """One reminder put where `already_here` looks: by its time, and for a series by what all its times share."""
+    held.setdefault((words, due), []).append((due, rule, day, ref))
+    if rule != "none":
+        held.setdefault((words, rule, recognise_rules.phase(rule, event_times.wall(due, zone))), []).append((due, rule, day, ref))
+
+
+def held_by_words(session: Session, zone) -> dict[tuple, list[tuple]]:  # noqa: ANN001
     """Every live reminder as `already_here` looks one up, read once for a whole calendar file: asked per event it
     was a scan each, minutes for a big file."""
     rows = session.execute(select(Reminder.id, Reminder.text, Reminder.due_at, Reminder.recurring, Reminder.repeat_day).where(Reminder.deleted_at.is_(None)))
-    held: dict[str, list[tuple]] = {}
+    held: dict[tuple, list[tuple]] = {}
     for row_id, words, due, rule, day in rows:
-        held.setdefault(words, []).append((clock.naive_utc(due), rule, day, row_id))
+        hold(held, words, clock.naive_utc(due), rule, day, row_id, zone)
     return held
 
 
-def already_here(held: dict[str, list[tuple]], event, zone):  # noqa: ANN001, ANN202
+def already_here(held: dict[tuple, list[tuple]], event, zone):  # noqa: ANN001, ANN202
     """The reminder (its id, or itself when this file made it) that an event of another app's calendar is already: the
     same words at the same time, or for a series the same repeat standing on one of its times, however far either has
     been rolled. None for one not here."""
     if event.own_id:
         return None
-    for due, rule, day, ref in held.get(event.text, ()):
-        if due == event.due_at:
-            return ref
-        if event.recurring == "none" or rule != event.recurring:
-            continue
+    for _, _, _, ref in held.get((event.text, event.due_at), ()):
+        return ref
+    if event.recurring == "none":
+        return None
+    shared = recognise_rules.phase(event.recurring, event_times.wall(event.due_at, zone))
+    for due, rule, day, ref in held.get((event.text, event.recurring, shared), ()):
         first, later = sorted((due, event.due_at))
         if next_due(rule, first, later - timedelta(seconds=1), zone, day or event.repeat_day, event_times.skipped(event.skips)) == later:
             return ref

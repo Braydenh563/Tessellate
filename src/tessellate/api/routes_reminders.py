@@ -335,7 +335,7 @@ def _bring_in(session: Session, event: ics_import.IcsReminder, held: dict, zone)
         newer = reminder_repo.take_skips(session, same, event, zone)
         return ("updated", newer) if newer else (None, "already here")
     verb, reminder = reminder_repo.import_event(session, event)
-    held.setdefault(reminder.text, []).append((event.due_at, reminder.recurring, reminder.repeat_day, reminder))
+    reminder_repo.hold(held, reminder.text, event.due_at, reminder.recurring, reminder.repeat_day, reminder, zone)
     return verb, reminder
 
 
@@ -361,7 +361,7 @@ def import_ics(
     updated: list = []
     skipped = list(reading.skipped)
     with activity.track("import", "Importing a calendar", stoppable=False):
-        held = reminder_repo.held_by_words(session)
+        held = reminder_repo.held_by_words(session, zone)
         for event in reading.events:
             verb, got = _bring_in(session, event, held, zone)
             if verb:

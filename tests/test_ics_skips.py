@@ -3,7 +3,12 @@ reminder, passed over when it moves on, and written back out. It came in once, s
 
 from __future__ import annotations
 
+from datetime import datetime
+
 import pytest
+
+from tessellate.ai import recognise_rules
+from tessellate.repo import reminders as reminder_repo
 
 from tests._clock import SUITE_NOW, pin_clock
 
@@ -153,3 +158,26 @@ def test_a_whole_day_repeat_with_an_end_writes_its_last_day_as_a_date(book):
     _up(book, _cal(["SUMMARY:Camp", "DTSTART;VALUE=DATE:20260803", "DTEND;VALUE=DATE:20260805", "RRULE:FREQ=WEEKLY;UNTIL=20260901"]))
     rule = next(line for line in book.get("/reminders/export.ics").text.split("\r\n") if line.startswith("RRULE:"))
     assert rule.endswith("UNTIL=20260831") or rule.endswith("UNTIL=20260901"), rule
+
+
+def test_one_repeat_every_time_of_it_has_the_same_phase():
+    """`already_here` looks a series up by it, so two times of one series must agree whatever the rule."""
+    rules = ["daily", "weekly", "monthly", "FREQ=DAILY;INTERVAL=3", "FREQ=WEEKLY;INTERVAL=2", "FREQ=WEEKLY;INTERVAL=2;BYDAY=MO,TH",
+             "FREQ=MONTHLY;BYMONTHDAY=31", "FREQ=MONTHLY;INTERVAL=5", "FREQ=MONTHLY;BYDAY=2TU", "FREQ=YEARLY", "FREQ=YEARLY;INTERVAL=4;BYMONTHDAY=29"]
+    for rule in rules:
+        for start in (datetime(2026, 1, 31, 9), datetime(2024, 2, 29, 9), datetime(2026, 8, 4, 23, 30), datetime(2026, 12, 30, 0, 5)):
+            at = first = recognise_rules.next_occurrence(rule, start, start.day)
+            for _ in range(60):
+                at = recognise_rules.next_occurrence(rule, at, start.day)
+                assert recognise_rules.phase(rule, at) == recognise_rules.phase(rule, first), (rule, start, at)
+
+
+def test_many_series_of_one_name_are_looked_up_not_walked(book, monkeypatch):
+    """1000 weekly "Standup" series at their own times took 8 s: every one was walked against every other."""
+    walked = []
+    real = reminder_repo.next_due
+    monkeypatch.setattr(reminder_repo, "next_due", lambda *args: walked.append(1) or real(*args))
+    events = [["SUMMARY:Standup", f"DTSTART:2027{1 + i // 50:02d}04T{i % 24:02d}{i % 60:02d}00", "RRULE:FREQ=WEEKLY"] for i in range(200)]
+    assert len(_up(book, _cal(*events))["added"]) == 200
+    assert len(_up(book, _cal(*events))["added"]) == 0
+    assert len(walked) < 400, len(walked)
