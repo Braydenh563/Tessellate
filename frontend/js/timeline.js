@@ -1229,7 +1229,8 @@ function timelineBucketSection(bucket, scale, density, isToday = bucket.rows.len
   } else if (!bucket.rows.length) {
     const empty = document.createElement("p");
     empty.className = "muted timeline-bucket-empty empty-line";
-    empty.textContent = `Nothing written ${{ day: bucket.key === timelineBucketKey(new Date(), "day") ? "today" : "on this day", week: "this week", month: "this month", year: "this year" }[scale] || "today"} yet.`;
+    //: Not "written": the feed files a note under the day it names, so today can be empty with notes written today.
+    empty.textContent = `Nothing for ${{ day: bucket.key === timelineBucketKey(new Date(), "day") ? "today" : "this day", week: "this week", month: "this month", year: "this year" }[scale] || "today"} yet.`;
     section.appendChild(empty);
   }
   return section;

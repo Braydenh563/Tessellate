@@ -10,6 +10,9 @@ below). Versioning is `0.x` while the app stabilises.
 - The command palette has "Export your notes" (download, take out, copy): "download my notes" used to find only the search-model download.
 - Notes, Capture: at window widths of 1100px and up the writing box took a 260px strip on the right of the card; it has the whole width again.
 - The Library page reads its counts of notes, documents and study sets in one go, so it opens with one read less; the Guide names "The day beside the feed" as Options does.
+- Timeline: an empty day says "Nothing for today yet", where it said "Nothing written today" above notes written today (they sit under the day they name).
+- Capture: after Save, the offers made from the note ("Remind me Sunday at 09:00") leave with it, where they stayed under the empty box.
+- Documents on a phone: the writing-suggestions count reads "All clear" or "3 to check", where it read "None" or a bare number.
 - Settings, General, Calendar and dates: the default of first day, date order, clock and seasons now says what it comes to ("Automatic: Monday", "Automatic: day first"), where it said "From my language and region".
 - Library on a phone: a row no longer ends in a lone "·" when every item has the same age and the age is hidden.
 - The dashboard follows what you write while it is open: a note saved with Alt+N or Quick capture shows in its counts, first steps and widgets at once, where it used to wait for the next visit.

@@ -789,8 +789,8 @@
         : win
           ? "No suggestions in view"
           : "No suggestions";
-    //: A phone shows the short form (L-documents-1344).
-    const brief = docProse.hidden ? "Hidden" : found ? found.toLocaleString("en") : "None";
+    //: A phone shows the short form (L-documents-1344), which still says what it counts: "None" alone did not.
+    const brief = docProse.hidden ? "Hidden" : found ? `${found.toLocaleString("en")} to check` : "All clear";
     //: The same words again drew the whole bar again, two seconds after the document was up.
     if (count.textContent !== full + brief) count.replaceChildren(
       Object.assign(document.createElement("span"), { className: "doc-prose-long", textContent: full }),

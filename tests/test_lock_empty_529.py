@@ -23,5 +23,6 @@ def test_an_empty_unlock_asks_for_the_password():
     body = _submit()
     assert 'lockFail("Type your password.")' in body
     assert 'lockFail("That password is wrong.")' in body
-    assert re.search(r'mode === "setup"[^\n]*\n?[^\n]*Use at least 8 characters', body)
+    #: The floor is the app's own limit (`core/limits.PASSWORD_MIN`), never typed a second time.
+    assert re.search(r'mode === "setup"[^\n]*Use at least \$\{prefs\.limits\.password_min\} characters', body)
     assert "Use at least ${floor}" not in body
