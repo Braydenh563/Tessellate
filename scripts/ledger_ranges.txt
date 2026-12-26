@@ -20,8 +20,6 @@ claude/w-skeletons-1226 7300
 hub13-w-skel 6500
 hub13-34 6550
 hub13-w-look 6400
-worktree-agent-a8f5fbd081310b08f 6700
-claude/w-deslop-1226 8450
 claude/w-smallui-1226 8350
 claude/w-devicechecks-1226 7250
 claude/w-lagpress-1226 8150
@@ -49,3 +47,4 @@ claude/w-backgrounds-1226 9000
 claude/w-themes-1226 9050
 claude/w-predictions2-1226 8550
 claude/w-delight-1226 9150
+worktree-agent-a8f5fbd081310b08f 9500
