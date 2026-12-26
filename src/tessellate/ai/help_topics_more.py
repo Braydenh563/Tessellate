@@ -783,6 +783,7 @@ MORE_TOPICS: list[dict] = [
             "- It is also in Tools and features, Audio, and the command palette ({keys:palette}, captions).\n"
             "- Edit quick access can add it to the Dashboard as a tile.\n"
             "- A bar appears over what you are looking at.\n"
+            "- With Speech detection, a pause ends a line even in a noisy room.\n"
             "- The bottom line is still being written; the three above it are done.\n"
             "- Copy takes everything said so far, and Stop (or the palette row again) saves it as a note tagged captions.\n"
             "## Extras\n- Once the offline translator is installed (Settings, Packages), Translate writes finished lines in Spanish.\n"

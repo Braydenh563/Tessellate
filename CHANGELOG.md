@@ -16,6 +16,9 @@ below). Versioning is `0.x` while the app stabilises.
 - Chat: "what do I need to do?" and "what's still open?" name your promises and what your notes say you need to do, each job once, beside the reminders and tick boxes. The buttons under a list of jobs do one of them, where they offered a chart of notes per week.
 - Chat: a list of one item that is ticked is said to be ticked, not "All 1 items".
 - Chat: "I finished the report" is no longer offered as an addition to an unrelated note that also starts with "I".
+- Settings says two things once: what web search sends (the pane's line, not again under its switch), and that the search model is missing or off (the status line and the switch's hint, not a third note).
+- Live captions use the Speech detection model, when it is there, to tell a voice from noise: with a fan at 600 RMS the loudness rule found 0 of 10 pauses in read speech and the model 10 of 10; quiet speech loudness dropped (78%) is now kept. Without it nothing changes. The detector's unused segment helpers are gone.
+- In the template lists and the diagram pickers, arrow keys no longer step onto a tile the search has hidden.
 - Chat: "what is the vet's name" reads the name in the note, a title asked for is said ("It is called Wifi."), and a subject with no note last month names the last note there was.
 - Fixed: a minimised window's pill covered buttons (Add for today on Reminders, the graph's legend, the chat list's Browse all). It sits in the bottom bar now.
 - Fixed: the Guide's own picture opens the large view when pressed; the window's head used to take the press.
