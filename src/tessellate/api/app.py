@@ -1058,6 +1058,11 @@ def _start_services() -> Path:
     search_query.configure_before(deps.get_config().get_preference("before_includes_day", False))
     if deps.get_config().get_preference("warm_search_model_at_launch", True):
         afterunlock.defer("search-warmup", _warm_search_at_launch)
+    #: Before the tidy warm-up, whose duplicate scan takes a minute in a big notebook: a first save waits for whatever
+    #: of the filing read is left, and contacts from before wait to be joined. With no lock screen, housekeeping does both.
+    if afterunlock.armed():
+        afterunlock.defer("filing-read", _read_notes_for_filing)
+        afterunlock.defer("contact-join", _join_contacts_to_notes)
     afterunlock.defer("tidy-warmup", _warm_tidy_at_launch)
     # The filing model's warm-up and the retry of stand-ins are *not* started
     # here: `create_app` runs for every test app too, and a model call at
