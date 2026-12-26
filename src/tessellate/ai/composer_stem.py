@@ -1,6 +1,6 @@
 """The composer's stemmer: the key a word is matched on ("booked" meets "book", "josé" meets "jose").
 
-Moved out of `composer_ask.py` for its size cap; `composer_ask` imports every name here,
+`composer_ask` imports every name here,
 so `composer_ask._stem` and `composer._stem` still work."""
 
 from __future__ import annotations

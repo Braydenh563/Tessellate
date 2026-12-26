@@ -124,12 +124,8 @@ def test_printing_still_hides_the_dock():
 def test_every_kebab_uses_the_same_icon():
     """Reported from two screenshots side by side: the gallery's kebab was
     vertical dots and every other one in the app was horizontal, which read as
-    two different controls doing one job. The dock and the gallery stay the
-    horizontal meatball. Since INBOX 706 the vertical kebab exists on purpose,
-    for the end of a row in a vertical list and a narrow column, chosen by
-    `kebabMenu(..., { vertical: true })` and pinned by
-    `tests/test_icon_conventions.py`; neither the dock's documents.js nor the
-    gallery's library.js ever names it."""
+    two different controls doing one job. The horizontal one is the only one
+    since 2026-12-26 (`tests/test_icon_conventions.py`)."""
     sources = {
         p.name: p.read_text(encoding="utf-8")
         for p in (

@@ -27,7 +27,7 @@ def _function(source: str, head: str) -> str:
 
 def test_dictation_without_the_add_on_says_where_to_get_it_not_report_this():
     """The hint is the server's (ai/voice.py): it names Settings, Packages. A toast with no error flag offers no report."""
-    stands = """let recorder = null, voiceStatus = null; const said = []; const $ = () => null, toast = (...given) => said.push(given);
+    stands = """let recorder = null, voiceStatus = null; const said = []; const $ = () => null, MediaRecorder = function () {}, toast = (...given) => said.push(given);
       let hint = "Get it in Settings, Packages."; const apiJson = async () => ({ available: false, hint });"""
     said = run(function("gesture-kit.js", "toggleDictation"), stands, """await toggleDictation({ id: "mic" }, {}); hint = "";
       await toggleDictation({ id: "mic" }, {}); return said;""")
@@ -75,7 +75,9 @@ def test_a_silent_write_refused_by_a_restarted_server_shows_the_lock_screen():
     # "Locked" with Open the logs and drew no lock screen, because the PUT is
     # silent. A silent read stays quiet; a silent write now draws it.
     api = (JS / "app.js").read_text(encoding="utf-8")
-    assert "if (!silent || fetchOptions.method) showLockScreen(false);" in api
+    assert "lockNow.over(key, !silent || fetchOptions.method)" in api
+    over = api[api.index("lockNow.over = ") :]
+    assert "else if (loud) showLockScreen(false);" in over[: over.index("\n};")]
 
 
 def test_the_model_sheets_missing_models_notice_has_a_button_to_settings():

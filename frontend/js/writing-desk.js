@@ -1,6 +1,6 @@
 // writing-desk.js: the writing desk's model passes (compose, name the
 // draft, save it as a note), loaded on the first press of one of its
-// buttons (app.js `LAZY_MODULES.writingDesk`). Moved out of chat-agent.js
+// buttons (lazy-entries.js `LAZY_MODULES.writingDesk`). Moved out of chat-agent.js
 // on 2026-10-10 when the boot scripts passed their gzip total; every
 // function here is reached by a gesture and read by no caller, the shape
 // `LAZY_ENTRY_POINTS` stands in for.
@@ -394,7 +394,9 @@
   }
   window.addEventListener("app-started", adoptStoredDesk);
   adoptStoredDesk();
-  onSurface("notes", () => loadSealedDesk().then(adoptStoredDesk));
+  //: This file is warmed at the lock screen too (app.js), where the server refuses: what it asks waits for unlock.
+  const whenUnlocked = (run) => (authToken() ? run() : window.addEventListener("app-started", run, { once: true }));
+  onSurface("notes", () => whenUnlocked(() => loadSealedDesk().then(adoptStoredDesk)));
 
   //: A save refused because private notes are locked, as against words that may not go into that note.
   const refusedShut = async (error) =>
@@ -646,7 +648,7 @@
   document.addEventListener("mm-model-gate", syncDraftGate);
   syncDraftGate();
   //: The writing guides picker fills when the notes surface opens (L-chat-842).
-  onSurface("notes", () => { draftGate.off = null; syncDraftGate(); fillGuideSelect($("draft-guide")); });
+  onSurface("notes", () => whenUnlocked(() => { draftGate.off = null; syncDraftGate(); fillGuideSelect($("draft-guide")); }));
 
   //: A note the draft is written from: the adder and the Tray (INBOX 1696 n).
   //: Here, not at boot: a gesture in the open room reaches it (the stand-in loads it).

@@ -208,6 +208,7 @@ async function api(path, options = {}) {
   if (write) clearApiCache();
   //: Which space switch this request started under (`api.epoch`, bumped by space-swap.js).
   const sentAt = api.epoch;
+  const key = authToken();
   let timer = null;
   if (timeoutMs) {
     const controller = new AbortController();
@@ -275,9 +276,7 @@ async function api(path, options = {}) {
     throw Object.assign(new Error("Space changed."), { isStale: true });
   }
   if (response.status === 401 && !ownsAuthErrors) {
-    //: A silent read stays quiet, but a silent write (a setting changed after
-    //: the server restarted) got "Locked" in a toast with no lock screen.
-    if (!silent || fetchOptions.method) showLockScreen(false); // token expired (e.g. app restarted)
+    if (lockNow.over(key, !silent || fetchOptions.method)) return api(path, options);
     const locked = new Error("Locked");
     // Marked, so `startApp()`'s bootstrap loop can tell "the session expired" apart from "this one endpoint failed". Reported: *"before signing in, a popup shows a message saying failed to load entries"*, a stale token in localStorage (server restarted since the last visit) makes `startApp` fire a dozen requests in parallel before the user has unlocked anything, every one of them hits this 401, and every one of them used to toast its own "Couldn't load X: Locked" on top of the lock screen that had already, correctly, just appeared. One state: not logged in
     //, was being reported as a dozen unrelated failures.
@@ -498,6 +497,7 @@ function lockFieldForPin(pin) {
     $("lock-message").textContent = pin
       ? "Enter your PIN or password to unlock your notebook."
       : "Enter your password to unlock your notebook.";
+    $("lock-message").textContent += lockNow.kept?.() || "";
   }
 }
 
@@ -531,6 +531,7 @@ function purgeLockedContent() {
   //: `.value` survives `replaceChildren`, so the editor's title and text are among them.
   for (const el of document.querySelectorAll("[data-holds-notebook], #doc-content, #doc-title")) {
     el.matches("input, textarea") ? (el.value = "") : el.replaceChildren();
+    el.removeAttribute("title"); // a name cut short is whole in its tooltip
   }
   //: The open conversation's turns live in memory too (INBOX 1747, row 19): a stream still
   //: running is stopped (it filled detached nodes) and the chat starts fresh; a saved one is in the history list.
@@ -564,6 +565,18 @@ async function lockNow() {
   //: not be sealed, a recording in hand, or a server that is not there to answer the reload.
   if (kept && told && !recordingLive()) typedWords("afresh");
 }
+
+//: A 401: `true` asks the caller to ask again, because the key was changed while the request was on its way (a new
+//: password, an unlock in another tab).
+//: **Otherwise the session is over, and this tab holds nothing readable from here on** (L-general-3171), whoever
+//: asked; a silent poll is how a tab left alone learns that it idled out. Not where this computer needs no password:
+//: there a silent read stays quiet, and a silent write (a setting changed after the server restarted) or a press
+//: starts a new session.
+lockNow.over = (key, loud) => {
+  if (authToken() && authToken() !== key) return true;
+  if (key && lockNow.open && !autoSessionOffered) lockNow.gone(); // settings-wiring.js, beside the other tabs' lock
+  else if (loud) showLockScreen(false); // token expired (e.g. app restarted)
+};
 
 // Fades out and removes #boot-splash (index.html): called once, from initAuth() below, the moment its /auth/status round trip resolves, whichever of that function's four branches it turns out to be. Removed from the DOM after the fade rather than left `hidden`: nothing should keep sitting fixed over the whole viewport, even invisibly, once the app has decided what it's actually showing.
 //: **It fades; it used to cut** (INBOX 577). The class was `hidden`, whose `display: none !important` (02-chat-graph.css) beat the splash's own opacity rule, so the fade written for it never ran and `transitionend` never came: the splash vanished between two frames and stayed in the DOM for good (measured: still there, `display: none`, after every boot). Its own leaving class, and a timer behind the event.
@@ -635,8 +648,9 @@ function startApp() {
   const draftBox = document.getElementById("entry-content");
   if (draftBox?.held && !draftBox.value) { draftBox.value = draftBox.held; draftBox.dispatchEvent(new Event("input")); }
   if (draftBox) draftBox.held = "";
+  Object.assign(lockNow, { open: true, waits: false });
   //: Files the last page held for something not saved yet go back at once, not with the 3 s list (held-files.js).
-  if (prefs.has("heldFilesWaiting") || prefs.has("sealedWords")) whenScriptsLoaded().then(() => ensureModule("heldFiles"));
+  if (["heldFilesWaiting", "sealedWords", "sealedKept"].some((key) => prefs.has(key)) || lockNow.kept?.()) whenScriptsLoaded().then(() => ensureModule("heldFiles"));
   // Whatever the shell last said about not reaching the server is false now: uncleared, "check it's running, then
   // refresh" sat under the capture form for the whole session after one slow start, over an app that worked.
   document.getElementById("save-status")?.replaceChildren();
@@ -751,31 +765,6 @@ function startApp() {
   //: What the opening curtain waits for (`curtainShell`): the look and the
   //: first tab drawn.
   return Promise.all([looksReady, tabReady]);
-}
-// The per-tab data loads switchTab performs, without the tab-switching itself.
-// Kept beside switchTab's own dispatch so the two can't drift apart.
-async function refreshActiveTab() {
-  //: The tab on screen, not the stored name. Every load opens on the Dashboard (`revealTab("dashboard")`, phone-shell.js) and `looksReady` has just restored the notebook's mirrored `activeTab` over it, so the stored name could say "notes" under a Dashboard that nothing drew (blind test 1031: blank after unlock, no /statistics). The stored name is set back to what is shown, so the readers of `activeTab` agree with the screen.
-  const name = document.body.dataset.tab || "dashboard";
-  prefs.set("activeTab", name);
-  //: The tab on screen may be one whose code arrives on demand (A1), and this
-  //: is the boot-time call that loads its data: `renderGraph`, `loadDocuments`
-  //: and `loadLibrary` below are all defined in a file that is fetched here.
-  if (TAB_MODULES[name]) await ensureModule(TAB_MODULES[name]);
-
-  // Relocate the back-to-top button so it aligns with the chat area bounds
-  document.querySelector(name === "chat" ? ".chat-dock" : "body")?.append(...document.querySelectorAll(".scroll-top"));
-
-  if (name === "dashboard") return whenScriptsLoaded().then(() => renderDashboard());
-  if (name === "graph") return renderGraph();
-  if (name === "documents") return loadDocuments();
-  if (name === "library") return loadLibrary();
-  if (name === "timeline") return openTimelineTab();
-  if (name === "reminders") {
-    refreshReminderDefaults();
-    return loadReminders();
-  }
-  if (name === "chat") return loadChatSuggestions(); // the notes tab is covered by loadEntries above
 }
 
 // --- rendering ---------------------------------------------------------------
@@ -939,197 +928,8 @@ function smallButton(label, title, onClick, ghost = true) {
   return button;
 }
 
-//: **A tab's code arrives when the tab does** (WORLD_CLASS_PLAN A1): most sessions never open the boards, the documents or the graph.  Two bundles, not five: library.js draws the boards from whiteboard.js and the documents from documents.js, and both call back into it, so splitting that cycle would only load two thirds of it and wait for the rest. The graph pair has no edge into it.  `async = false` on an inserted script keeps them in document order.
-const LAZY_MODULES = {
-  //: The image viewer (2026-09-27, the boot-script gzip budget): see lightbox-view.js's header.
-  lightbox: ["/css/lightbox-lazy.css", "/css/value-field.css", "/js/picture-name.js", "/js/value-field.js", "/js/lightbox-view.js", "/js/lightbox-film.js", "/js/lightbox-zoom.js", "/js/lightbox-pages.js", "/js/lightbox-read.js", "/js/lightbox-info.js", "/js/lightbox-doc.js", "/js/lightbox-keys.js"],
-  //: Run, preview and test for a code document (DOCUMENTS_PLAN 23, D1): the protocol and its languages, loaded on the first Run.
-  run: ["/js/run-core.js", "/js/run-tests.js", "/js/run-debug.js"],
-  editConflict: ["/js/edit-conflict.js"],
-  categories: ["/js/phone-shell-late.js", "/js/notes-list-late.js", "/js/notes-list-view-late.js", "/js/sidebar-more.js", "/js/categories-panel.js", "/js/category-look.js"],
-  //: The tag manager and the bulk tag dialog (INBOX 447): see tag-manager.js.
-  tagManager: ["/js/phone-shell-late.js", "/js/tag-manager.js"],
-  //: The menus a note card's category and tag chips open: see chip-menus.js.
-  chipMenus: ["/js/note-cards-late.js", "/js/chip-menus.js"],
-  noteHistory: ["/js/note-history.js"],
-  //: The chart maker (ask-chart.js).
-  chartMaker: ["/css/utilities-lazy.css", "/js/sheets-selects-late.js", "/js/ask-chart.js"],
-  askHistory: ["/js/capture-ask-late.js", "/js/status-late.js", "/js/notes-list-late.js", "/js/timeline-late.js", "/js/notes-list-view-late.js", "/js/chat-attach-late.js", "/js/note-cards-late.js", "/js/citation-peek.js", "/js/shell-reminders-late.js", "/js/entry-card.js", "/js/answer-kit.js", "/js/answer-cite.js", "/js/answer-ground.js", "/js/answer-tools.js", "/js/ask-history.js", "/js/sheets-selects-late.js", "/js/ask-chart.js"],
-  //: The Ask box's Use AI switch (ask-compose.js), preloaded below.
-  wikiPeek: ["/js/capture-ask-late.js", "/js/citation-peek.js", "/js/wiki-peek.js"],
-  askCompose: ["/css/ask-compose-lazy.css", "/js/capture-ask-late.js", "/js/status-late.js", "/js/chat-late.js", "/js/notes-list-late.js", "/js/timeline-late.js", "/js/notes-list-view-late.js", "/js/chat-attach-late.js", "/js/note-cards-late.js", "/js/chat-agent-late.js", "/js/citation-peek.js", "/js/shell-reminders-late.js", "/js/entry-card.js", "/js/answer-kit.js", "/js/answer-cite.js", "/js/answer-ground.js", "/js/answer-tools.js", "/js/ask-compose.js", "/js/ask-digest.js", "/js/ask-browser.js"],
-  //: Notes, Questions (questions-view.js), behind two stand-ins.
-  questionsView: ["/css/questions-lazy.css", "/js/capture-ask-late.js", "/js/questions-view.js"],
-  //: Notes, Goals (goals-view.js).
-  goalsView: ["/css/goals-lazy.css", "/js/capture-ask-late.js", "/js/row-select.js", "/js/list-kit.js", "/js/goals-view.js"],
-  settingsData: ["/js/settings-backups.js", "/js/settings-data.js", "/js/settings-exports.js"],
-  //: Also in settingsControls: settings-find.js reads `settingsSectionText` without the Settings window.
-  settingsUi: ["/js/settings-pane-tools.js", "/js/help-page.js", "/js/meaning.js", "/js/settings-find.js", "/js/settings-models.js"],
-  tagSuggest: ["/js/tag-suggest.js"],
-  //: The NDJSON stream reader (L170), for streamed answers only.
-  ndjson: ["/js/ndjson-read.js"],
-  //: meaning.js first: suggestions use its words (L199).
-  searchSuggest: ["/js/picture-name.js", "/js/meaning.js", "/js/search-suggest.js"],
-  //: The writing desk's model passes (compose, title, save as note); see writing-desk.js.
-  writingDesk: ["/css/writing-desk-lazy.css", "/js/chat-agent-late.js", "/js/writing-desk.js"],
-  //: An attachment card's click (INBOX 440 (2)): attachment-actions.js.
-  attachments: ["/js/attachment-actions.js"],
-  //: Tesseract's status line (INBOX 443 (3)): see ocr-engine.js.
-  ocrEngine: ["/js/ocr-engine.js"],
-  //: The "needs an optional package" notice (INBOX 1748): extra-notice.js.
-  extraNotice: ["/js/extra-notice.js"],
-  fieldClear: ["/js/field-clear.js"],
-  //: A date or time field's panel (Phase 12): see date-field.js.
-  dateField: ["/css/date-field-lazy.css", "/js/date-field.js"],
-  //: The app emblem as an assistant head (INBOX 463 (2)): assistant-avatar.js.
-  assistantAvatar: ["/js/assistant-avatar.js"],
-  //: Arranging the dashboard's Quick access row (INBOX 461): quick-access.js.
-  quickAccess: ["/css/quick-access-lazy.css", "/js/screensaver-list.js", "/js/app-features.js", "/js/quick-access.js"],
-  notesRail: ["/js/notes-list-late.js", "/css/page-aside-lazy.css", "/js/page-aside.js", "/js/notes-rail-spy.js"],
-  //: The suggestions inbox (GRAPH_PLAN KG9): see suggestions-inbox.js.
-  inbox: ["/css/inbox-lazy.css", "/js/phone-shell-late.js", "/js/suggestions-inbox.js", "/js/mention.js", "/js/other-names.js", "/js/entity-page.js", "/js/kept-numbers.js", "/js/link-types.js", "/js/pick-row.js", "/js/note-properties.js"],
-  //: 2026-10-05 (gzip budget), the next seven: each file's header says why.
-  reveal: ["/js/timeline-late.js", "/js/reveal-targets.js", "/js/shortcut-sheet.js", "/js/shortcut-fixed.js"],
-  onboarding: ["/js/onboarding.js"],
-  tour: ["/js/tour-sections.js", "/js/tour.js"],
-  updates: ["/js/update-dialogs.js"],
-  //: With the feature rows it lists (app-features.js).
-  appPalette: ["/js/navigation-late.js", "/js/meaning.js", "/js/screensaver-list.js", "/js/app-features.js", "/js/palette-notes.js", "/js/palette-utility.js", "/js/palette-objects.js", "/js/app-palette.js"],
-  notePanels: ["/js/notes-list-late.js", "/js/note-cards-late.js", "/js/note-panels.js", "/js/note-edit-kept.js", "/js/note-edit-panels.js", "/js/note-pick-preview.js"],
-  attachTo: ["/js/picture-name.js", "/js/pick-row.js", "/js/chat-picker.js", "/js/attach-to.js"],
-  vault: ["/js/vault-unlock.js"],
-  //: The one icon and emoji picker, on first use (MINDMAP_PLAN decision 43): see icon-picker.js.
-  iconPicker: ["/css/icon-picker.css", "/js/icon-picker.js", "/js/icon-picker-icons.js"],
-  vf: ["/css/value-field.css", "/js/value-field.js"],
-  //: The print dialog and the pages it shows (print-dialog.js's header).
-  printer: ["/css/print-lazy.css", "/css/value-field.css", "/css/print-dialog-lazy.css", "/js/value-field.js", "/js/print-pages.js", "/js/print-dialog.js"],
-  //: Settings groups, each file's header says which (WORLD_CLASS_PLAN rows 21 to 27).
-  modelBench: ["/js/model-bench.js"],
-  //: The web panel: web-clip.js, and its search, result rows and recents (web-results.js).
-  webClip: ["/js/chat-late.js", "/js/web-panel.js", "/js/web-clip.js", "/js/web-results.js"],
-  appImport: ["/js/app-import.js"],
-  usageLedger: ["/css/usage-lazy.css", "/js/navigation-late.js", "/js/usage-ledger.js"],
-  //: The Library list without the editors (audit FE-03(c)): they were about 900 KB gzipped. A document or a board brings the whole `library` surface.
-  libraryList: ["/css/library-lazy.css", "/js/picture-name.js", "/js/undo-store.js", "/js/value-field.js", "/js/library-doc-types.js", "/js/library-log.js", "/js/library-render.js", "/js/library-cards.js", "/js/library-create-skills.js", "/js/library-skills-docs.js", "/js/filed.js", "/js/documents-actions.js", "/js/media-acts.js", "/js/library-docs-images.js", "/js/library-ocr-reads.js", "/js/library-readings.js", "/js/library.js", "/js/library-link-groups.js", "/js/library-contents.js", "/js/library-contents-more.js", "/js/library-links.js", "/js/library-selectbars.js"],
-  //: Capture's template picker (note-templates.js's header).
-  noteTemplates: ["/js/picture-name.js", "/js/editor.js", "/js/note-templates.js"],
-  quickAdd: ["/css/quickadd-lazy.css", "/js/shell-reminders-late.js", "/js/quickadd-lines.js", "/js/quickadd.js", "/js/quickadd-edit.js"],
-  //: The Statistics page and This week (statistics.js's header).
-  statistics: ["/css/utilities-lazy.css", "/js/navigation-late.js", "/js/sheets-selects-late.js", "/js/ask-chart.js", "/js/statistics.js"],
-  utilities: ["/css/utilities-lazy.css", "/js/srs.js", "/js/shell-reminders-late.js", "/js/utility-tools.js", "/js/clock-panel.js"],
-  //: Live captions (captions.js's header; Brief 82).
-  captions: ["/css/captions-lazy.css", "/js/media-late.js", "/js/captions.js"],
-  //: Translate this, the offline translator's sheet (translate.js's header).
-  translate: ["/css/utilities-lazy.css", "/js/translate.js"],
-  //: The search box, Find anything, and its saved searches (search.js's header).
-  search: ["/css/search-lazy.css", "/js/chat-attach-late.js", "/js/notes-list-view-late.js", "/js/search.js", "/js/sheets-selects-late.js", "/js/search-kinds.js"],
-  //: Atlas the Guide as a chat (help-chat.js's header), on first ask.
-  helpChat: ["/css/help-chat-lazy.css", "/js/capture-ask-late.js", "/js/status-late.js", "/js/notes-list-late.js", "/js/timeline-late.js", "/js/notes-list-view-late.js", "/js/chat-attach-late.js", "/js/note-cards-late.js", "/js/citation-peek.js", "/js/shell-reminders-late.js", "/js/entry-card.js", "/js/answer-kit.js", "/js/answer-cite.js", "/js/answer-ground.js", "/js/answer-tools.js", "/js/help-chat.js", "/js/help-chat-stream.js"],
-  //: Atlas's mood cues and bold small-size brows (atlas.js `atlasSheet`).
-  atlasFaces: ["/css/atlas-lazy.css"],
-  undoKit: ["/js/undo-kit.js"],
-  //: Settings, Tasks (chat-tasks.js's header).
-  sharedIntake: ["/js/shared-intake.js"],
-  //: Settings, Search and index's embedding models (INBOX 700, embed-choices.js).
-  embedChoices: ["/js/ai-tools-late.js", "/js/embed-choices.js"],
-  //: The panel the "m" chord opens: chord-guide.js says why it is preloaded.
-  chordGuide: ["/js/chord-guide.js"],
-  //: The companion's menu and a face's enlarged view (companion-menu.js's header).
-  companionMenu: ["/js/companion-menu.js"],
-  //: A throw and what can happen on the way (companion-throw.js's header).
-  companionThrow: ["/css/companion-throw-lazy.css", "/js/companion-throw.js"],
-  //: A held drag-selection scrolling a list at its edge (drag-edge.js), preloaded below.
-  dragEdge: ["/js/drag-edge.js"],
-  //: The back/forward list's rows (INBOX 654): see nav-history.js.
-  navHistory: ["/css/nav-history-lazy.css", "/js/nav-history.js"],
-  //: "Forgot your password?" and the recovery key (INBOX 663): account-recovery.js.
-  accountRecovery: ["/css/recovery-lazy.css", "/js/account-recovery.js"],
-  //: The bell's panel and what a row's action does (notifications.js's header).
-  notifications: ["/js/status-late.js", "/js/notifications.js"],
-  //: Tidy, the reviews with no AI (INBOX 691): tidy.js's header.
-  tidy: ["/css/tidy-lazy.css", "/js/status-late.js", "/js/tidy.js", "/js/tidy-shelves.js"],
-  selectionPopup: ["/js/selection-popup.js"],
-  semanticNotice: ["/css/semantic-notice-lazy.css", "/js/semantic-notice.js"],
-  //: The order the `<script>` tags had, kept: every cross-file call between these three is inside a function rather than at parse time, so it is not load-bearing, but it is the order the three files' own headers describe. documents-code.js and documents-prose.js were split out of documents.js (2026-09-24) and go *before* it, and that position is load-bearing: their own top level reads nothing from documents.js, while documents.js's top-level wiring names their functions, and each file here is followed by a microtask checkpoint before the next one runs. See their headers. The other documents-*.js files (DC13) go before it likewise. The whiteboard files and d3 are the `boards` bundle (lazy-entries.js), which lists these files first.
-  library: [
-    "/js/documents-warm.js", //: First: the Documents open starts its list, file types, first document and engine fetches while the rest of the bundle is still arriving.
-    "/css/library-lazy.css", //: The styles only this bundle's surfaces draw, out of the boot budget.
-    "/js/undo-store.js", "/js/picture-name.js", //: First: both editors and the list read it.
-    "/css/read-tasks-lazy.css", "/js/read-tasks.js",
-    "/js/editor.js", //: Before the documents files, which call its "/" menu code (editorHandleInput, editorSplice); editor-boot.js (boot) keeps what runs before (L-general-153).
-    "/js/chat-picker.js", "/js/pick-row.js", //: The Attach picker's row, drawn synchronously by the board pickers.
-    "/css/value-field.css",
-    "/js/value-field.js",
-    "/css/image-edit-lazy.css",
-    "/js/image-layout.js",
-    //: Before the editors: it holds the file-type table they read.
-    "/js/library-doc-types.js", "/js/library-log.js", "/js/library-render.js", "/js/library-cards.js", "/js/library-create-skills.js", "/js/library-skills-docs.js", "/js/filed.js", "/js/documents-actions.js", "/js/media-acts.js", "/js/library-docs-images.js", "/js/library-ocr-reads.js", "/js/library-readings.js", "/js/library.js", "/js/library-link-groups.js", "/js/library-contents.js", "/js/library-contents-more.js", "/js/library-selectbars.js",
-    "/js/documents-code.js",
-    "/js/documents-code-check.js",
-    "/js/documents-code-css.js",
-    "/js/documents-code-emmet.js",
-    "/js/documents-code-tools.js",
-    "/js/documents-code-debug.js",
-    "/js/documents-code-run.js",
-    "/js/documents-prose.js",
-    "/js/documents-prose-grammar.js",
-    "/js/documents-prose-suggest.js",
-    "/js/documents-prose-fill.js",
-    "/js/documents-spell.js",
-    "/js/documents-languagetool.js",
-    "/css/print-lazy.css", "/js/print-pages.js", "/js/documents-print.js",
-    "/js/documents-outline.js",
-    "/js/documents-cm.js",
-    "/js/documents-cm-widgets.js",
-    "/js/documents-cm-theme-rules.js", "/js/documents-cm-theme.js",
-    "/js/documents-props.js",
-    "/js/documents-mermaid.js",
-    "/js/documents-math.js",
-    "/js/documents-comments.js",
-    "/js/documents-threads.js",
-    "/js/documents-embeds.js",
-    "/js/documents-tables.js",
-    "/js/documents-columns.js",
-    "/js/documents-notes.js",
-    "/js/autocorrect.js",
-    "/js/documents-view.js", //: Before documents.js, which calls into it at load.
-    //: Wrapped pieces of documents.js (L335), before it: each only declares, and documents.js calls them (at load too).
-    "/js/documents-complete.js",
-    "/js/documents-prose-check.js",
-    "/js/documents-suggest-panel.js",
-    "/js/documents-commands.js",
-    "/js/documents-templates.js",
-    "/js/documents-cm-load.js",
-    "/js/documents-find-panel.js",
-    "/js/documents-tablemenu.js",
-    "/js/documents-preview.js",
-    "/js/documents-edit-keys.js",
-    "/js/documents-richpaste.js",
-    "/js/documents-block-ids.js",
-    "/js/documents-links-panels.js",
-    "/js/documents-save.js",
-    "/js/documents-scroll-status.js",
-    "/js/documents-check-ai.js",
-    "/js/documents-live-table.js",
-    "/js/documents-undo.js",
-    "/js/documents-surface.js",
-    "/js/documents-kept.js",
-    "/js/documents-file-kind.js",
-    "/js/documents-export-ops.js",
-    "/js/documents-md-actions.js",
-    "/js/documents-toolbar.js",
-    "/js/documents-ai-edit.js",
-    "/js/documents-findings.js",
-    "/js/documents-focus.js",
-    "/js/doc-view.js",
-    "/js/documents-instruments.js",
-    "/js/documents-wiring.js",
-    "/js/documents.js",
-    "/js/documents-callouts.js", //: After documents.js: its top level binds through `docListen`.
-    "/js/documents-tabs.js", //: After documents.js; called only once a document opens.
-    "/js/margin-reader.js",
-  ],
-};
+//: **A tab's code arrives when the tab does**: the table of bundles, `LAZY_MODULES`, is lazy-entries.js's (the next
+//: script; app.js is held to a gzip cap). Nothing here reads it before a gesture or a tab asks for a bundle.
 
 //: Which bundle a tab needs before its own dispatch runs. `documents` is the document editor the Library opens, which is why it shares the Library's bundle rather than having one of its own. INBOX 519: a boot fetch can answer between two scripts, before dashboard.js.
 function whenScriptsLoaded() {
@@ -1187,7 +987,13 @@ function lazyScript(file, bare) {
 //: so a caller in the gap between can reach one whose neighbours have not run yet (the edit form's
 //: `mountGutterFor` before `docGutterPref`, note-edit-panels.js).
 function ensureModule(name) {
-  const files = LAZY_MODULES[name];
+  let files;
+  try {
+    files = LAZY_MODULES[name];
+  } catch {
+    //: lazy-entries.js, the table, is still on its way; on a whole page it never came, and nothing loads.
+    return document.readyState === "loading" ? whenScriptsLoaded().then(() => ensureModule(name)) : Promise.resolve(false);
+  }
   if (!files) return Promise.resolve(false);
   if (!lazyModuleLoads.has(name)) {
     //: The map's layout worker starts with its bundle, not after it (L-general-87): started
@@ -1220,8 +1026,8 @@ const NOTE_SURFACE_IDS = new Set([
 //: the graph popup, which opens rendered rather than waiting for a click.
 function mountNoteSurfaceNow(host) {
   if (!host || !NOTE_SURFACE_IDS.has(host.id)) return Promise.resolve(null);
-  return ensureModule("library").then((ok) => {
-    if (!ok || typeof mountNoteSurface !== "function" || typeof NOTE_SURFACES !== "object") return null;
+  return pageArrives.module(host, "library").then((ok) => {
+    if (!ok || typeof mountNoteSurface !== "function") return null;
     return mountNoteSurface(host, NOTE_SURFACES[host.id]);
   });
 }

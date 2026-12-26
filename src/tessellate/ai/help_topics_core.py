@@ -495,14 +495,11 @@ HELP_TOPICS: list[dict] = [
             "- Hide until needed (Settings, Appearance) does the same at any height.\n"
             "## What it shows\n- It shows what the local model is doing. A grey sparkle with a slash means no model is connected.\n"
             "- The notebook works with no model.\n"
-            "- At rest it shows note count and open reminders. A job, timer or something needing you replaces them.\n"
-            "- Something needing you means reminders due, offline or battery saver.\n"
-            "## Buttons\n- Back and forward; the arrow beside them, or right-click, lists where you have been.\n"
-            "- Each row has a title and tab. X or Delete removes one, and Clear this list keeps where you are.\n"
-            "- Then undo, redo and Commands ({keys:palette}).\n"
-            "- Three icons open the popup agent, Atlas the guide and Find anything. Hover one for its name and keys.\n"
-            "- On this computer a wifi icon says if other devices can reach the app: green open, amber closed on this network, plain off.\n"
-            "- Press it, or {keys:lanPanel}, for the switch, the address and trusted networks.\n"
+            "- At rest it shows open reminders. A job, timer or something needing you (reminders due, offline, battery saver) replaces them.\n"
+            "## Buttons\n- Find anything, back, forward, undo and redo are always there. Right-click back or forward for where you have been.\n"
+            "- The ⋯ holds Commands ({keys:palette}), the agent, the Guide, your note count, the tray, other devices ({keys:lanPanel}) and Navigation history.\n"
+            "- One with news comes out beside the ⋯: the agent working or asking you something, cards in the tray, a device using the app.\n"
+            "- In Navigation history, X or Delete removes a row and Clear this list keeps where you are.\n"
             "## Badges and choosing\n- The offline and power-saver badges and the running-job slot appear only when there is something to say.\n"
             "- Hover or press a badge, or Tab to it and press Enter, to read what it means.\n"
             "- Settings, Appearance, Status bar chooses which of the rest to show."
@@ -563,15 +560,15 @@ HELP_TOPICS: list[dict] = [
             "cloud model",
             "gemini",
             "pick the model by task",
-            "model by task",
+            "model by task", "built-in model", "without ollama",
         ),
         "body": (
             "You do not need to use a model: without one, Atlas answers from your notes. Connect a model in Settings, Models, which picks the chat model and an optional smaller one for background jobs.\n"
             "## Connect one\n- Any OpenAI-compatible server works, such as Ollama, LM Studio, llama-server, Jan or vLLM.\n"
+            "- No server at all: install the Built-in model bundle in Settings, Packages, then pick Built-in.\n"
             "- Ollama is at ollama.com; capturing notes and keyword search work fine without it.\n"
             "- A blank address means the usual one: Ollama :11434, LM Studio :1234/v1.\n"
-            "- A hosted model, such as ChatGPT through the OpenAI API with its API key, is allowed too.\n"
-            "- Turn off Keep Atlas on this machine first, since your notes then leave this computer.\n"
+            "- A hosted model (ChatGPT through the OpenAI API, say) works once Keep Atlas on this machine is off; notes then leave.\n"
             "- Until one is connected, the page says that its built-in composer answers, with no AI.\n"
             "- There is no single switch for Atlas: stop your model server and answers come from your notes.\n"
             "- To keep a model connected but leave plain Ask off it, set Who answers plain Ask to Quoted from your notes.\n"
@@ -896,11 +893,11 @@ HELP_TOPICS: list[dict] = [
             "Atlas is this app's in-app guide, named for a book of maps.\n"
             "## What it answers\n- It answers how-to questions about Tessellate itself from the app's own help: where a feature lives, what a setting does, which tab to be on.\n"
             "- Advice questions (should I use categories or tags?) get a recommendation first, then the topics it comes from.\n"
-            "- It cannot read your notes or documents, so ask the Chat or Ask tab for those.\n"
+            "- Ask it about your notes and it answers from them, as Chat does. Every answer says which it used, and offers the other when either could fit.\n"
             "- Nothing said to it is saved. The conversation is gone on reload, and \"New chat\" clears it now.\n"
             "- With no model running it still answers from the help, put together for your question.\n"
             "- The Help topic tab above the answer shows the topic word for word.\n"
-            "## Open it\n- Reach it from the status bar on every tab, or from the head of every Settings pane.\n"
+            "## Open it\n- Reach it from the status bar's ⋯ on every tab, or from the head of every Settings pane.\n"
             "- Also from the command palette (Ask the Guide), the Help pane in Settings and, on a phone, More.\n"
             "## Buttons and models\n- An answer's open button lands on the control it is about, ringed.\n"
             "- A question an answer suggests is a button under it: one press asks it, here and in Chat and Ask.\n"

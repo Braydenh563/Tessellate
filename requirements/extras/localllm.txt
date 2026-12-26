@@ -7,6 +7,12 @@ jinja2==3.1.6 \
     --hash=sha256:85ece4451f492d0c13c5dd7c13a64681a86afae63a5f347908daf103ce6d2f67
     # via llama-cpp-python
 llama-cpp-python==0.3.38 \
+    --hash=sha256:8c6a06b7128cd9dff06e9c3d918e6a7a7f95b39554a1bec12e84537df9a4bdf4 \
+    --hash=sha256:1b239fcfd73288435d09f30a1c46488132cfa65a14c0d3fb71dc51daf355e197 \
+    --hash=sha256:9a27213ff2b65614f3a25d87cf1721829588ed475650e84ded16a8dedb033426 \
+    --hash=sha256:ba02704e16b02e2f6f85b0c9b01f6efcb86b8427385f825788493d949a80778a \
+    --hash=sha256:8d0d83923a702dbaa76b00c41c5650308e277e2a406daa0db1ee246b2a1646e1 \
+    --hash=sha256:72ede898e86e5bf87ef58f77eb783f4bcdc935f7c487dd439242db8c15081726 \
     --hash=sha256:0570c9736b5e2a239b651da18687238eeba7fc2369dcdfd8cbb009dc1321e23f
     # via
     #   -c /tmp/memorymap-pip-constraints-rehlwlnw.txt

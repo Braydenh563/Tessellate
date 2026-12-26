@@ -10,7 +10,7 @@ from __future__ import annotations
 import re
 from pathlib import Path
 
-from tests._app_js import app_js_text
+from tests._app_js import app_js_text, lazy_modules_source
 from tests._app_js import index_html_text
 from tests._app_js import frontend_text
 
@@ -22,7 +22,7 @@ INDEX = index_html_text()
 def test_the_engine_line_is_a_lazy_piece_not_a_boot_script():
     assert "/js/ocr-engine.js" not in INDEX
     app = (JS / "app.js").read_text(encoding="utf-8")
-    assert 'ocrEngine: ["/js/ocr-engine.js"]' in app
+    assert 'ocrEngine: ["/js/ocr-engine.js"]' in lazy_modules_source()
     assert 'ocrEngine: ["ocrEngineMount"]' in app
 
 

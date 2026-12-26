@@ -1,7 +1,10 @@
 // The pre-installed Playwright first; CI's e2e job has only `@playwright/test` (boottime step, test_boottime_ci.py).
-let chromium;
-try { ({ chromium } = require('playwright')); }
-catch (e) { ({ chromium } = require('@playwright/test')); }
+//: ENGINE=firefox or webkit runs a sweep in that engine (installed apart: PLAYWRIGHT_BROWSERS_PATH).
+let engines;
+try { engines = require('playwright'); }
+catch (e) { engines = require('@playwright/test'); }
+const ENGINE = process.env.ENGINE || 'chromium';
+const engine = engines[ENGINE];
 // The two questions a fresh data dir asks after unlock, answered the moment they
 // are drawn, on every document the context loads (an init script, so it is there
 // before the app is). `boot` calls it; a sweep that makes its own context calls
@@ -132,7 +135,7 @@ async function boot(opts={}) {
   //: `opts.buddy` picks the companion after boot (see the end of this function).
   //: `opts.args` are extra Chromium flags (the captions sweep's fake
   //: microphone: --use-fake-device-for-media-stream and a WAV to play).
-  const browser = await chromium.launch({
+  const browser = await engine.launch({
     ...(process.env.HEADED ? { headless: false } : {}),
     ...(process.env.SCROLLBARS ? { ignoreDefaultArgs: ["--hide-scrollbars"] } : {}),
     ...(opts.args ? { args: opts.args } : {}),
@@ -145,6 +148,7 @@ async function boot(opts={}) {
   //: companion yawns at night (22:00 to 06:00) in place of a drift or a pick, so a sweep run at
   //: night failed on a fresh data dir (2026-11-22, companionlife "drift: no change" at 05:53Z).
   if (opts.daytime && opts.timezoneId === undefined) ctxOpts.timezoneId = daytimeZone();
+  if (ENGINE === 'firefox') delete ctxOpts.isMobile; // Firefox has no mobile viewport and throws on it.
   const ctx = await browser.newContext(ctxOpts);
   // Deterministic theme: the app remembers the last theme server-side, so a
   // sweep after a dark screenshot run would otherwise measure dark. THEME=dark
@@ -610,4 +614,4 @@ async function watchMoves(page) {
   });
 }
 
-module.exports = {playwright: { chromium }, boot, serveOverrides, fillLock, clickNoteBox, quietFirstRun, fakeAnswerer, OUT, PW, BASE, openBoardsTab, waitForBoardOpen, routeBefore, setBuddy, newBoard, seedLibtextIfEmpty, seedBulkOnce, venvPython, mainCpuMs, pinFullFigure, watchMoves };
+module.exports = {playwright: engines, boot, serveOverrides, fillLock, clickNoteBox, quietFirstRun, fakeAnswerer, OUT, PW, BASE, openBoardsTab, waitForBoardOpen, routeBefore, setBuddy, newBoard, seedLibtextIfEmpty, seedBulkOnce, venvPython, mainCpuMs, pinFullFigure, watchMoves };

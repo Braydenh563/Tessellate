@@ -123,7 +123,7 @@ async function loadConversationList() {
   //: until the answer says so (INBOX 435 (6), skeletons.js).
   const list = $("conversation-list");
   showSkeletons(list, 4, "li");
-  if (!list.children.length || list.querySelector(".skeleton")) $("conv-empty")?.classList.add("hidden");
+  if (!list.children.length || list.querySelector(".skeleton")) $("conv-empty").classList.add("hidden");
   //: A failed read says so with Try again; "No saved chats yet" is for a list that came back empty.
   //: The search box asks the server, which reads titles and message text (E47).
   const term = $("chat-sidebar-search").value.trim();
@@ -133,9 +133,8 @@ async function loadConversationList() {
   //: Folders (chat-folders.js, L-chat-300): none while searching, where a hit is a flat list.
   const foldering = lazyScript("/js/chat-folders.js").then((ok) => ok && (term ? [] : ChatFolders.load()));
   const loaded = await loadSurface($("conv-empty"), "your chats", () => apiJson(`/conversations?q=${encodeURIComponent(term)}`));
-  clearSkeletons(list);
-  const view = await ordering;
-  const kept = await foldering;
+  const [view, kept] = await Promise.all([ordering, foldering]).catch(() => []);
+  clearSkeletons(list); //: with the rows: taken out before these waits, the list stood empty and was measured empty
   if (asked !== loadConversationList.n) return;
   if (!loaded) return list.replaceChildren();
   if (view && !$("chat-sidebar-view").firstChild) ChatOrder.mount();
@@ -267,7 +266,7 @@ loadConversationList.row = function (conversation) {
   const items = loadConversationList.menuItems(conversation);
   //: Six rows is past the ceiling (DESIGN.md): what you do to it, its address, and the two that put it away.
   const group = (item) => (/Copy app link/.test(item.label) ? "copy" : /Archive|Delete/.test(item.label) ? "end" : "act");
-  actions.appendChild(kebabMenu(items.map((item) => ({ ...item, group: group(item) })), `Actions for ${conversation.title}`, { vertical: true }));
+  actions.appendChild(kebabMenu(items.map((item) => ({ ...item, group: group(item) })), `Actions for ${conversation.title}`));
   li.append(title, actions);
   return li;
 };
@@ -310,7 +309,8 @@ function replaySavedAssistantMessage(message, lastQuestionText) {
     handles.bubble.appendChild(
       messageMetaLine({
         ...message, // stats and stopped, as saved
-        model: (message.stats || by).model,
+        //: Named once: not again under a head whose badge says it (L-chat-3657).
+        model: messageMetaLine.unnamed(handles.bubble, (message.stats || by).model),
         elapsedMs: message.elapsed_ms,
         toolCount: (message.tools || []).length,
         rounds: (message.stats || by).round || 0,
@@ -394,7 +394,7 @@ function replaySavedAssistantMessage(message, lastQuestionText) {
     onEdit: () => editChatAnswer(handles),
   });
   if (lastQuestionText !== null) {
-    chatConv.turns.push({ question: lastQuestionText, answer: message.content, objects: message.objects, frame: message.frame, held: message.held });
+    chatConv.turns.push({ question: lastQuestionText, answer: message.content, objects: message.objects, frame: message.frame, held: message.held, used: AnswerKit.sourceUsed(message) });
   }
 }
 //: A turn that ended before its first word says so (L-chat-535), with only its thinking saved too: the fold alone read as an answer still to come.

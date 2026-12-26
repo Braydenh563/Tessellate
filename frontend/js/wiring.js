@@ -1026,6 +1026,11 @@ onSurface("notes", () => {
   //: Tidy (INBOX 691, tidy.js): fetched once the boot is done, so its count is on the dock.
   $("notes-tidy").addEventListener("click", () => openTidySheet());
 });
+//: Its count as last read, until it is read again: written into a page already up it pushed the dock's row 29px along.
+onSurface("notes", () => {
+  const said = prefs.get("tidyCount", null);
+  if (said) Object.assign($("notes-tidy-count"), { hidden: false, textContent: said });
+});
 setTimeout(() => ensureModule("tidy"), 4e3);
 onSurface("notes", () => {
   $("notes-filter-menu").addEventListener("toggle", (event) => {

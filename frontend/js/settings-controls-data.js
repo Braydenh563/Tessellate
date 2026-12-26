@@ -187,7 +187,7 @@
       $("restore-bundle-password").value = "";
       const held = result.held ? `${result.held} ` : "";
       status.textContent = `Restored, with ${result.files} attached file${result.files === 1 ? "" : "s"}. ${held}Reloading to unlock it.`;
-      setTimeout(() => location.reload(), held ? 8000 : 1200);
+      setTimeout(() => location.reload(), held ? 8000 : 3000) // long enough to read;
     } catch (error) {
       status.textContent = error.message || "The restore did not work. Nothing was changed.";
     }
@@ -273,7 +273,7 @@
     { key: "reminders", label: "Reminders", hint: "Open and due reminders" },
     { key: "nav", label: "Back and forward", hint: "Move between the pages you have visited" },
     { key: "undo", label: "Undo and redo", hint: "The same undo the rest of the app uses" },
-    { key: "command", label: "Command palette hint", hint: "The keys that open the command palette" },
+    { key: "command", label: "Commands", hint: "Search everything and jump anywhere" },
     {
       key: "agent",
       label: "Ask the agent",
@@ -554,7 +554,7 @@
     const actions = rowActions([
       { label: "Approve", title: "Let this app in", description: "Let this app in with the notes chosen above", run: approve },
       { label: "Deny", title: "Refuse this sign-in", danger: true, run: deny },
-    ], `${request.client_name} sign-in actions`);
+    ], `${request.client_name} sign-in actions`, { answer: true });
     row.append(name, facts, actions);
     li.append(row);
     return li;

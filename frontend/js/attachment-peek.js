@@ -1,5 +1,5 @@
 // A notebook card's preview in Chat (INBOX 1460), loaded on the first press
-// (LAZY_MODULES.attachmentPeek in app.js), off the boot scripts' budget.
+// (LAZY_MODULES.attachmentPeek in lazy-entries.js), off the boot scripts' budget.
 //: **The citation peek, for what a message was given.** A note, a document, a
 //: mind map or a library file previews in the one panel a numbered source mark
 //: opens (`openCitationPeek`, capture-ask.js), so the shell, the placing, the

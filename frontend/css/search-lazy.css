@@ -1,5 +1,5 @@
 /* search-lazy.css: what the search box adds to Find anything's card and the
-   Notes sidebar, fetched with search.js (app.js `LAZY_MODULES.search`; the
+   Notes sidebar, fetched with search.js (lazy-entries.js `LAZY_MODULES.search`; the
    card's own rules stay in 07-whiteboard-misc.css). Brief 47, decision 46. */
 
 /* The kind chip on every row: the display chip, at the head's end beside the

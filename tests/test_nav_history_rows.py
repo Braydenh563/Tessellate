@@ -24,7 +24,7 @@ import pytest
 
 from tests import _js_scope
 
-from tests._app_js import app_js_text, frontend_text
+from tests._app_js import app_js_text, frontend_text, lazy_modules_source
 
 ROOT = Path(__file__).resolve().parents[1]
 JS = ROOT / "frontend" / "js"
@@ -141,7 +141,7 @@ def test_the_list_is_capped_and_says_how_much_is_left():
 
 def test_the_rows_are_a_lazy_bundle_with_its_own_stylesheet():
     app = (JS / "app.js").read_text(encoding="utf-8")
-    assert 'navHistory: ["/css/nav-history-lazy.css", "/js/nav-history.js"]' in app
+    assert 'navHistory: ["/css/nav-history-lazy.css", "/js/nav-history.js"]' in lazy_modules_source()
     nav = frontend_text("navigation.js")
     assert "function renderNavHistoryMenu" not in nav, "the rows moved out of the boot script"
     opener = re.search(r"async function openNavHistoryMenu\(anchorEl\) \{(.*?)\n\}", nav, re.S)

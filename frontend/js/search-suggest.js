@@ -1,7 +1,7 @@
 // search-suggest.js: every search box suggests as you type (the owner,
 // 2026-10-11: "should searches suggest auto completions??"; SESSION_BRIEFS
 // Brief 86, CHAT_PLAN decision 69). Loaded on the first focus of a box that
-// carries `data-search-scope` (app.js `LAZY_MODULES.searchSuggest`).
+// carries `data-search-scope` (lazy-entries.js `LAZY_MODULES.searchSuggest`).
 //
 // What it offers, in this order: the searches the person ran in this family of
 // boxes (prefs.js `searchRecent`), then the titles, tags and categories of

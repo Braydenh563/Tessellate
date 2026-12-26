@@ -97,6 +97,42 @@ process.stdout.write(JSON.stringify([seen, applied]));
     assert _node(script) == [["c", None, None], 2]
 
 
+@needs_node
+def test_the_first_row_in_view_says_its_day():
+    """L-timeline-3160: a day is printed on its first row only, so once that row scrolled off the list began undated."""
+    cut = _cut(frontend_text("timeline-rows.js"), "timelineRowElement.leadDay = () => {", "\n};\n")
+    script = """
+const timelineRowElement = {};
+let mode = "feed";
+const timelineViewMode = () => mode;
+const day = (key, top) => {
+  const own = new Set();
+  return { key, own, classList: { add: (c) => own.add(c), remove: (c) => own.delete(c) }, getBoundingClientRect: () => ({ top }) };
+};
+const days = [day("a", 0), day("b", 40), day("c", 60), day("d", 100)];
+const pane = {
+  clientHeight: 400, getBoundingClientRect: () => ({ top: 10 }), querySelectorAll: () => days,
+  querySelector: (s) => (s === ".timeline-bucket-head" ? { offsetHeight: 36 } : days.find((d) => d.own.has("is-lead")) || null),
+};
+const $ = () => pane;
+const lead = () => { timelineRowElement.leadDay(); return days.filter((d) => d.own.has("is-lead")).map((d) => d.key); };
+""" + cut + """
+const seen = [lead()];
+days[2].getBoundingClientRect = () => ({ top: 20 });
+seen.push(lead());
+mode = "table"; days[3].getBoundingClientRect = () => ({ top: 0 });
+seen.push(lead());
+process.stdout.write(JSON.stringify(seen));
+"""
+    assert _node(script) == [["c"], ["d"], ["d"]]
+    assert re.search(r"\.timeline-feed \.timeline-row > \.timeline-row-when\.is-lead \{\s*opacity: 1;", CSS)
+
+
+def test_today_is_away_while_the_timeline_holds_nothing():
+    """Source text: the paint reads a dozen elements and the loaded rows; the browser check is in the ledger row (L-timeline-3160)."""
+    assert '$("timeline-jump-today").classList.toggle("hidden", nothingLoaded);' in frontend_text("timeline.js")
+
+
 def test_a_months_weeks_share_the_pane():
     """Five fixed 9.5rem weeks were 839px in a 704px pane at 1440x900, the last a faded sliver."""
     assert "grid.dataset.weeks = " in frontend_text("timeline-calendar.js")

@@ -374,7 +374,7 @@ aside[data-resizable].sidebar-collapsed {
        "things that move when they should not" cause in UI_MODERNISATION_PLAN,
        and on a board it shifts every link attached to it. */
     box-shadow: var(--shadow-lg);
-    border-color: var(--accent);
+    border-color: var(--edge-hover);
   }
 }
 /* No hover lift on a filter or navigation chip: its hover is the tone change
@@ -948,7 +948,7 @@ textarea.drag-over {
   color: var(--warn);
 }
 .plan-step-retrying::after {
-  content: "\e094"; /* ph-arrows-clockwise */
+  content: "\e094"; content: "\e094" / ""; /* ph-arrows-clockwise */
   margin-left: 0.35em;
   font-family: Phosphor, sans-serif;
   font-style: normal;
@@ -965,7 +965,7 @@ textarea.drag-over {
   color: var(--warn);
 }
 .plan-step-replanned::after {
-  content: "\e3b4"; /* ph-pencil-simple */
+  content: "\e3b4"; content: "\e3b4" / ""; /* ph-pencil-simple */
   margin-left: 0.35em;
   font-family: Phosphor, sans-serif;
   font-style: normal;
@@ -980,7 +980,7 @@ textarea.drag-over {
   color: var(--muted);
 }
 .plan-step-paging::after {
-  content: "\e05c"; /* ph-arrow-line-down */
+  content: "\e05c"; content: "\e05c" / ""; /* ph-arrow-line-down */
   margin-left: 0.35em;
   font-family: Phosphor, sans-serif;
   font-style: normal;
@@ -1177,9 +1177,17 @@ body.scroll-top-visible .skills-split > .tab-main {
 .skills-split {
   display: grid;
   grid-template-columns: minmax(0, 1fr) 18.75rem;
-  gap: var(--space-6);
+  gap: var(--space-3); /* as `.layout`: every panel stands one gutter from its page */
   align-items: stretch;
-  min-height: 0;
+  min-height: 100%;
+}
+.skills-split > .tab-main {
+  display: flex;
+  flex-direction: column;
+}
+.skills-split > .tab-main > .card {
+  flex: 1 0 auto;
+  margin-bottom: 0;
 }
 /* Reported: the AI Skills page "isnt suitable for smaller resolutions like
    mobile phones", the fixed 18.75rem sidebar column never gave way, so a
@@ -1451,9 +1459,17 @@ html.is-farewell {
    and `inherit` cannot drift from `wbCursorForTool` the way a copied list
    would. A shape's group once wrote an inline cursor at creation, which this
    rule cannot reach; that write is gone. */
-#whiteboard-container:not([data-current-tool="select"]):not([data-current-tool="pan"])
+#whiteboard-container.wb-tool-makes.wb-tool-makes
   :is(.wb-object, .wb-object-grip, .node-card, .wb-map-text, .wb-text-content, .sketch-group) {
   cursor: inherit;
+}
+/* The cursor is inherited, so each pick wrote it into every item: 45ms of a
+   55ms pick on a 250-topic map at 4x CPU (L-whiteboard-180). Neither layer is
+   ever under the pointer itself (one has no size, one takes no hits), so a
+   cursor of its own is not seen and stops the write there. */
+#whiteboard-container:not(.wb-tool-makes) > .wb-html-layer,
+.wb-map-edges {
+  cursor: default;
 }
 /* The "add a preference by hand" row above the list. Measured live during a
    spacing audit: no margin-top meant this sat flush against #memory-budget
@@ -2161,9 +2177,6 @@ dialog[data-panel-moved]::backdrop {
   flex-wrap: wrap;
   --control-h: var(--control-h-body);
 }
-#capture > .row.space-between {
-  margin-bottom: var(--space-4);
-}
 /* **`:not(.menu-item)` is the whole point of this pair of selectors now.**
    These rules were written for the row's own controls and are descendant
    selectors, so they also reached every button inside any popup that opens
@@ -2214,19 +2227,6 @@ dialog[data-panel-moved]::backdrop {
    a control height, and DESIGN.md says so.
    The head rows had the height on the row and nothing on what stood in it,
    which is why a 36px row held a 32px dot beside a 38.8px picker. */
-/* `:not(.graph-help-toggle)`: the round '?' is the one control in these
-   heads that is a circle rather than a control-height button, and this rule
-   set its height alone, which drew it as an oval (INBOX 179, reported
-   twice). Its own size lives with the recipe in 07-whiteboard-misc.css. */
-/* After the heading by sibling rather than `.row:has(> h2) button`: that
-   `:has()` with a classless rightmost compound restyled the whole page on
-   every DOM insertion anywhere (audit FEAT-02). */
-:is(#capture, #writing-room, #ask) > .row > h2 ~ button:not(.graph-help-toggle),
-:is(#capture, #writing-room, #ask) > .row > h2 ~ * button:not(.graph-help-toggle) {
-  height: var(--control-h-lg);
-  padding-block: 0;
-  margin: 0;
-}
 /* **One writing surface**, the recipe `.ask-composer` one panel down already
    uses: one bordered box carries the edge, the inset and the fields inside
    it give theirs up, so a title, a formatting strip and a note box read as
@@ -2610,13 +2610,7 @@ dialog[data-panel-moved]::backdrop {
   margin-top: var(--space-4);
   margin-bottom: 0;
 }
-/* The head row owns the step under itself, exactly as `#capture`'s does (see
-   its rule above), and the status line owns none: it is empty most of the
-   time, and an empty paragraph's own margins were what put 13.6px above the
-   empty state while every other block sat on 9.6. */
-#ask > .row.space-between {
-  margin-bottom: var(--space-4);
-}
+/* Empty most of the time; its own margins put 13.6px above the empty state where every other block sits on 9.6. */
 #ask > p.status {
   margin: 0;
 }
@@ -2959,10 +2953,14 @@ summary:not(.icon-only):not(.icon-button):not(.story-mode-btn):is(:focus-visible
    transparent border and `background-clip: padding-box`, the standard way
    to get breathing room around it without a track to draw. Element-level
    rules that opt out entirely (`#tab-bar` sets `scrollbar-width: none`) are
-   id-scoped and still win. */
+   id-scoped and still win. The colour inherits, so it is mixed once and not on
+   every element at each restyle; the lock screen has its own ink. */
 * {
   box-sizing: border-box;
   scrollbar-width: thin;
+}
+:root,
+#lock-overlay {
   scrollbar-color: color-mix(in srgb, var(--ink) 28%, transparent) transparent;
 }
 ::-webkit-scrollbar {
@@ -3034,7 +3032,7 @@ input[type="number"]:hover:not(:focus),
 input[type="password"]:hover:not(:focus),
 input[type="email"]:hover:not(:focus),
 input[type="url"]:hover:not(:focus) {
-  border-color: color-mix(in srgb, var(--accent-text) 60%, var(--control-edge));
+  border-color: color-mix(in srgb, var(--ink) 60%, var(--control-edge));
 }
 /* --- left-aligned button lists stay left-aligned --------------------------
    Reported with a screenshot: "the settings sidebar items are unaligned??", 
@@ -3165,7 +3163,7 @@ input[type="url"]:hover:not(:focus) {
 }
 .select-opener:hover:not([disabled]),
 .select-opener:is(:focus-visible, :has(:focus-visible)):not([disabled]) {
-  border-color: color-mix(in srgb, var(--accent-text) 60%, var(--control-edge));
+  border-color: color-mix(in srgb, var(--ink) 60%, var(--control-edge));
 }
 .select-opener[disabled] {
   opacity: 0.5;
@@ -3917,7 +3915,7 @@ summary:not(.icon-only):not(.icon-button):not(.fold-summary, .chat-sources-summa
 .select-check:is(:focus-visible, :has(:focus-visible)),
 .doc-list-tick:is(:focus-visible, :has(:focus-visible)),
 .entry-list:not(#tool-list) input[type="checkbox"]:not(.sr-only, .row-editor *):not(:where(.cm-md-task)):is(:focus-visible, :has(:focus-visible)) {
-  border-color: var(--accent);
+  border-color: var(--ghost-btn-border-hover);
 }
 .library-card-tick:checked,
 .library-tile-tick:checked,
@@ -4049,7 +4047,7 @@ summary:not(.icon-only):not(.icon-button):not(.fold-summary, .chat-sources-summa
 .library-card-tick:focus-visible::before,
 .doc-list-tick:focus-visible::before,
 .library-tile-tick:focus-visible::before {
-  border-color: var(--accent);
+  border-color: var(--ghost-btn-border-hover);
 }
 .library-card-tick:checked::before,
 .doc-list-tick:checked::before,
@@ -4221,6 +4219,15 @@ rect.board-minimap-card,
 .board-minimap-branch {
   opacity: 0.9;
 }
+/* The calm look's main branches (a tint of their colour under the app's ink) and its deeper topics, which are
+   words with no box: a quiet line where the words are too small to draw. */
+.board-minimap-tint {
+  fill-opacity: 0.28;
+}
+.board-minimap-words {
+  fill: var(--ink);
+  opacity: 0.32;
+}
 /* A map's parent→child edges, drawn under the blocks so the card reads as a
    tree rather than a scatter (MINDMAP_PLAN.md §5 item 10). Thinner and fainter
    than a sketch stroke on purpose: at this scale the edges are the *shape* of
@@ -4253,6 +4260,9 @@ rect.board-minimap-card,
   stroke-linecap: round;
   stroke-linejoin: round;
   opacity: 0.75;
+}
+.board-minimap-sketch.board-minimap-link {
+  opacity: 0.45;
 }
 .board-minimap-sketch-accent {
   stroke: var(--accent);
@@ -4311,6 +4321,15 @@ rect.board-minimap-card,
   flex-wrap: wrap;
   align-items: center;
   gap: var(--space-2);
+}
+/* The chrome above the box (toolbar, fields, wrapped rows at 700) can still
+   push the commit row past the window, so it also sticks to the foot of the
+   scrolling page: Save is always reachable. Here, not in the lazy sheet: with it the row grew 12px, and on a phone jumped 83. */
+#capture .capture-commit-row {
+  position: sticky;
+  bottom: 0;
+  z-index: var(--layer-stuck);
+  padding-block: var(--space-2);
 }
 /* A card's paragraph measure stopped the hint at 545px, which left Save 220px short of the card's edge at 1440. */
 #capture .capture-space-hint {
@@ -4511,12 +4530,15 @@ rect.board-minimap-card,
   text-overflow: ellipsis;
   white-space: nowrap;
 }
-/* On a phone the row is two lines: where the note goes beside Private, then
-   the two ways to save it, each half the card. Private keeps its word: the
-   lock alone was an icon nobody could guess. */
+/* On a phone where the note goes is a line of text over one line of buttons: Private on a line with it was a second
+   row of 44px, and the stuck foot, 107px, lay over the Filing select at 390x844. Private keeps its word: the lock
+   alone was an icon nobody could guess. */
 @media (max-width: 599.98px) {
+  .capture-commit-row {
+    row-gap: 0;
+  }
   .capture-commit-row > .capture-space-hint {
-    flex: 1 1 50%;
+    flex: 1 1 100%;
     min-width: 0;
     overflow: hidden;
     text-overflow: ellipsis;
@@ -4524,7 +4546,7 @@ rect.board-minimap-card,
   }
   .capture-commit-row > #save-draft-btn,
   .capture-commit-row > #save-btn {
-    flex: 1 1 40%;
+    flex: 1 1 auto;
   }
   /* The category on a line of its own, as wide as the tags; the two that add to it under it. */
   .capture-filing-row > .select-shell {
@@ -4654,7 +4676,7 @@ rect.board-minimap-card,
 .chat-model-button:hover,
 .chat-model-button:focus-visible {
   background: var(--ghost-btn-bg-hover);
-  color: var(--accent-text);
+  color: var(--ink);
 }
 
 /* --- the one control in a dock that was not the dock's height -------------
@@ -5364,7 +5386,7 @@ rect.board-minimap-card,
   #tab-documents.doc-focus > .doc-focus-bar #doc-focus-words {
     display: none;
   }
-  #tab-documents.doc-focus > .doc-focus-bar .doc-focus-facts > span + span:not(:empty)::before {
+  #tab-documents.doc-focus > .doc-focus-bar .doc-focus-facts > span:nth-child(n + 2):not(:empty)::before {
     content: none;
   }
 }
@@ -5673,10 +5695,10 @@ rect.board-minimap-card,
 /* With a link tool active every card, text box, sticky and shape is a
    possible end, and says so on hover, reported: "only notes light up".
    The anchor dots themselves come from wbShowAnchorHints during the drag. */
-#whiteboard-container[data-current-tool^="link-"] .node-card:hover,
-#whiteboard-container[data-current-tool^="link-"] .wb-object:hover,
-#whiteboard-container[data-current-tool^="link-"] .node-card:is(:focus-visible, :has(:focus-visible)),
-#whiteboard-container[data-current-tool^="link-"] .wb-object:is(:focus-visible, :has(:focus-visible)) {
+#whiteboard-container.wb-tool-links .node-card:hover,
+#whiteboard-container.wb-tool-links .wb-object:hover,
+#whiteboard-container.wb-tool-links .node-card:is(:focus-visible, :has(:focus-visible)),
+#whiteboard-container.wb-tool-links .wb-object:is(:focus-visible, :has(:focus-visible)) {
   outline: 2px solid var(--accent);
   outline-offset: 2px;
   cursor: crosshair;
@@ -5860,7 +5882,7 @@ rect.board-minimap-card,
 }
 .wb-menu-item:hover,
 .wb-menu-item:focus-visible {
-  background: var(--accent-soft);
+  background: var(--row-hover-bg);
 }
 /* Rename arrives here from the bar's identity zone, and it is the one menu
    item in the board's menus that can be disabled: the default scratch board
@@ -6770,7 +6792,7 @@ header#top-bar > #tab-bar {
   margin-top: var(--space-4);
 }
 /* Two actions (Goals: New goal, New list) sit side by side with the token gap, measured 1px apart without it. */
-.empty-state > button + button {
+.empty-state > button:nth-child(n + 2 of button:not(.hidden)) {
   margin-inline-start: var(--space-2);
 }
 /* --- the switch's hit target (MODERNISATION_AUDIT.md Brief 8) --------------
@@ -6913,7 +6935,7 @@ input[type="file"] {
   background: var(--surface-2);
 }
 
-.help-accordion > details + details {
+.help-accordion > details:nth-child(n + 2 of details) {
   border-top: 1px solid var(--divider);
 }
 
@@ -7311,6 +7333,13 @@ input[type="file"] {
   margin: 0;
   white-space: nowrap;
 }
+/* The largest words on the page after a person's own (DESIGN.md, "Page anatomy" 5). */
+.dock-identity h2,
+.dock-chip > strong {
+  color: var(--ink);
+  font-size: var(--text-h3);
+  font-weight: 600;
+}
 
 .help-accordion > details {
   margin: 0;
@@ -7340,12 +7369,12 @@ input[type="file"] {
   font-size: var(--text-sm);
   font-variant-numeric: tabular-nums;
 }
-/* Where the tab above already names the page, its size is the dock's title: the figure in the heading's ink and size,
-   the rest quiet beside it (Graph, Timeline; the Library's sub-tabs write theirs in the `h2`). */
-.dock-chip > strong {
-  color: var(--ink);
-  font-size: var(--text-body);
-  font-weight: 600;
+/* Where the tab above already names the page, its size is the dock's title: the figure in the title's type
+   (`.dock-chip > strong`, above), the rest quiet beside it (Graph, Timeline; the Library writes its own in the `h2`). */
+h2.dock-chip > span {
+  color: var(--muted);
+  font-size: var(--text-sm);
+  font-weight: 400;
 }
 /* Search grows into what is left of the row and never drops below a
    readable width; the row wraps under it before it does. The basis is also
@@ -7683,7 +7712,7 @@ input[type="file"] {
      scarce thing, and a count is the one part of the identity zone that the
      map itself already shows. */
   .dock-identity .dock-link,
-  .dock-identity .dock-chip {
+  .dock-identity .dock-chip:where(:not(h2)) {
     display: none;
   }
 
@@ -8293,8 +8322,15 @@ header#top-bar {
 .doc-dock-menu-list .dock-menu-section,
 .dock-menu-list > .dock-arrange-folded,
 .dock-menu-list > .dock-arrange-label,
+.dock-menu-list > .dock-menu-label,
 .select-menu .select-group-label {
   padding-inline: var(--space-5);
+}
+/* A command row inside a section has its own `--space-5`, so it gives back the
+   section's: one inset, one column, and a hover fill as wide as any other row. */
+.doc-dock-menu-list .dock-menu-section > .doc-dock-menu-item {
+  margin-inline: calc(-1 * var(--space-5));
+  width: auto;
 }
 /* A single control folded into a menu (the Timeline's view segment) takes the
    same full-width row a folded zone's children take. */
@@ -8866,8 +8902,8 @@ aside[data-resizable].sidebar-collapsed > :not(.sidebar-collapse-toggle):not(.si
    the row's own `--dock-gap`, so the icons stand `--space-1` apart whatever
    the row's gap is: a tight dock sets the property, never `gap` (at 390 the
    graph's two icons sat at 0px). */
-.dock-actions > :is(.icon-only, .dock-more, [class*="help"])
-  + :is(.icon-only, .dock-more, [class*="help"]) {
+.dock-actions > :is(.icon-only, .dock-more, .help-body)
+  + :is(.icon-only, .dock-more, .help-body) {
   margin-left: calc(var(--space-1) - var(--dock-gap));
 }
 
@@ -8905,8 +8941,7 @@ aside[data-resizable].sidebar-collapsed > :not(.sidebar-collapse-toggle):not(.si
    menu rows answer the pointer in ink instead. */
 #graph-options .graph-options-fold > summary:not(.icon-only):not(.icon-button):hover,
 #graph-options .graph-options-fold > summary:not(.icon-only):not(.icon-button):is(:focus-visible, :has(:focus-visible)) {
-  background: none;
-  color: var(--accent-text);
+  background: var(--row-hover-bg);
 }
 
 /* The head's hover fill stays under the '?' while the pointer is on it, as
@@ -9184,6 +9219,10 @@ aside[data-resizable].sidebar-collapsed > :not(.sidebar-collapse-toggle):not(.si
   --glide-fill: var(--accent-soft);
   --glide-ring: var(--pick-ring);
 }
+/* The app's own tabs are the frame: the soft ground says where you are, with no edge. */
+:root:is([data-palette="utilitarian"], [data-palette="paper"], [data-palette="mono"]) #tab-bar {
+  --glide-ring: none;
+}
 /* --- the primary action floats, where a dock has one ----------------------
    Three docks in the app have a single filled action, and only three:
    Graph's "New note", Library's "New document" and Timeline's "Today". On a
@@ -9282,6 +9321,23 @@ aside[data-resizable].sidebar-collapsed > :not(.sidebar-collapse-toggle):not(.si
     flex-wrap: nowrap;
   }
 }
+/* Five tiles where five 11rem tracks do not fit: the fifth sat alone on a second row (at 820), so they stand icon
+   over words in five equal columns. Under 600px the phone grid below says how they look. */
+.dash-quicklinks {
+  container: quick-access / inline-size;
+}
+@container quick-access (min-width: 600px) and (max-width: 1099.98px) {
+  #dash-quicklinks .launch-row-start:not(.quick-edit-row):has(> :nth-child(5):last-child) {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: var(--space-4);
+  }
+  #dash-quicklinks .launch-row-start:not(.quick-edit-row):has(> :nth-child(5):last-child) > .quick-action {
+    flex-direction: column;
+    justify-content: flex-start;
+    align-items: flex-start;
+    gap: var(--space-3);
+  }
+}
 /* --- Quick access on a phone -------------------------------------------------
    An app-like grid, the icon over a two-line name: every action is on screen
    at once (the sideways strip showed two and a cut third) in one row of up to
@@ -9311,6 +9367,41 @@ aside[data-resizable].sidebar-collapsed > :not(.sidebar-collapse-toggle):not(.si
     font-weight: 500;
     line-height: 1.3;
     white-space: normal;
+  }
+}
+
+/* A tablet's are the same tiles with the hint under the name: beside its icon a
+   tile needs 11rem, and at 820 four fitted and New meeting stood alone under
+   them (L-timeline-3160). Compact keeps its one line of buttons. */
+@media (min-width: 600px) and (max-width: 1099.98px) {
+  #tab-dashboard:not([data-density="compact"]) .launch-row-start:not(.quick-edit-row) {
+    grid-template-columns: repeat(auto-fit, minmax(6rem, 1fr));
+    gap: var(--space-2);
+  }
+  #tab-dashboard:not([data-density="compact"]) .launch-row-start:not(.quick-edit-row):has(> :nth-child(6)) {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+  #tab-dashboard:not([data-density="compact"]) .launch-row-start > .quick-action {
+    flex-direction: column;
+    justify-content: flex-start;
+    gap: var(--space-2);
+    padding: var(--space-3) var(--space-2);
+    text-align: center;
+  }
+}
+
+/* Six to eight on a wide window: one row where each has its 11rem, else four
+   to a row, so none is left alone (6 at 1100, 7 at 1280 and 8 at 1440 were).
+   Short of the room, the difference times 999 passes a quarter of the row. */
+@media (min-width: 1100px) {
+  #dash-quicklinks .launch-row-start:not(.quick-edit-row):has(> :nth-child(6)) {
+    grid-template-columns: repeat(auto-fit, minmax(min((100% - 3 * var(--space-6)) / 4, max(11rem, (6 * 11rem + 5 * var(--space-6) - 100%) * 999)), 1fr));
+  }
+  #dash-quicklinks .launch-row-start:not(.quick-edit-row):has(> :nth-child(7)) {
+    grid-template-columns: repeat(auto-fit, minmax(min((100% - 3 * var(--space-6)) / 4, max(11rem, (7 * 11rem + 6 * var(--space-6) - 100%) * 999)), 1fr));
+  }
+  #dash-quicklinks .launch-row-start:not(.quick-edit-row):has(> :nth-child(8)) {
+    grid-template-columns: repeat(auto-fit, minmax(min((100% - 3 * var(--space-6)) / 4, max(11rem, (8 * 11rem + 7 * var(--space-6) - 100%) * 999)), 1fr));
   }
 }
 
@@ -9572,7 +9663,7 @@ aside[data-resizable].sidebar-collapsed > :not(.sidebar-collapse-toggle):not(.si
   background: none;
 }
 
-.dock .dock-identity h2 {
+.dock .dock-identity h2:where(:not(.dock-chip)) {
   flex: 0 0 auto;
   min-width: max-content;
 }
@@ -9917,32 +10008,6 @@ li:has(> .check-row) + li:has(> .check-row) > .check-row {
   height: var(--control-h);
 }
 
-/* **A '?' is a circle, in every head that sets its own control height**
-   (INBOX 179: "'?' tooltip circle buttons are ovals again"). Measured
-   across every tab, the Library's sub-tabs, the whiteboard, the documents
-   editor and Settings: fourteen of fifteen were square, and `#draft-help`
-   in the Writing room head came out 32x36, because
-   `#writing-room > .row:has(> h2) button` (an id, a class and an element)
-   outranks `.graph-help-toggle`'s own 2rem and sets only the height. An id
-   plus a class ties that selector and wins on file order, which this file
-   is for. The head's own height, `--control-h-lg`, not the 2.25rem every
-   copy measured before the controls came down to 32px: in Capture's head
-   it stood 36px beside a 32px Template (INBOX 437 (4)). */
-#capture .graph-help-toggle,
-#writing-room .graph-help-toggle,
-#ask .graph-help-toggle {
-  width: var(--control-h-lg);
-  height: var(--control-h-lg);
-  padding: 0;
-}
-/* The Writing room's head is a `.dock` now (DESIGN.md dock recipe): there the
-   '?' is the dock's own control height, 28px beside the More button, not the
-   old head's 32 (dockgrammar621.js measured 32x32 against 28x28). */
-#writing-room .dock .graph-help-toggle {
-  width: var(--control-h);
-  height: var(--control-h);
-}
-
 :root:is([data-palette="utilitarian"], [data-palette="paper"], [data-palette="mono"]) .graph-help-toggle:not(:hover):not([aria-expanded="true"]) {
   background: transparent;
   box-shadow: none;
@@ -9992,6 +10057,8 @@ li:has(> .check-row) + li:has(> .check-row) > .check-row {
 .dock select:not(.select-native-hidden):not(.dock-native-hidden),
 .dock .select-shell > .select-opener,
 .ask-composer .select-shell > .select-opener,
+.ask-header-actions .select-shell > .select-opener,
+.timeline-daystrip-head .select-shell > .select-opener,
 .chat-dock-controls .select-shell > .select-opener {
   height: var(--control-h);
   border: 1px solid transparent;
@@ -10957,8 +11024,8 @@ body .chip.item-label,
 }
 .dash-glance .quick-link:hover,
 .dash-glance .quick-link:is(:focus-visible, :has(:focus-visible)) {
-  background: var(--accent-soft);
-  border-color: var(--accent);
+  background: var(--row-hover-bg);
+  border-color: var(--edge-hover);
 }
 .dash-glance .quick-link-icon {
   color: var(--accent-text);
@@ -11034,7 +11101,7 @@ body .chip.item-label,
   flex: none;
 }
 
-.notice > :not(button) + button {
+.notice > button:first-of-type:not(:first-child) {
   margin-inline-start: auto;
 }
 
@@ -11403,7 +11470,7 @@ h3.wb-sidebar-title {
 .doc-dock-menu-list .doc-dock-menu-item[aria-pressed="true"]::after,
 .doc-dock-menu-list .doc-dock-menu-item.active::after,
 .doc-dock-menu-list .doc-dock-menu-item.is-on::after {
-  content: "\e182"; /* ph-check */
+  content: "\e182"; content: "\e182" / ""; /* ph-check */
   font-family: Phosphor, sans-serif;
   font-style: normal;
   font-weight: normal;
@@ -11442,6 +11509,10 @@ h3.wb-sidebar-title {
   background: none;
   border-color: transparent;
   box-shadow: none;
+}
+/* An icon needs no ground beside its card; a word does (DESIGN.md, One main action per view). */
+.entry-actions > button.ghost:not(.icon-only, .icon-button) {
+  background: var(--btn-fill);
 }
 
 li:hover > .entry-meta .entry-actions > button.ghost,
@@ -11486,6 +11557,11 @@ li:focus-within > .entry-meta .entry-actions > button.ghost,
   background: var(--accent-soft);
   color: var(--accent-text);
   box-shadow: var(--pick-ring);
+}
+
+/* The strip has no box, so its chosen tab has no edge (DESIGN.md, "Page anatomy" 5). */
+:root:is([data-palette="utilitarian"], [data-palette="paper"], [data-palette="mono"]) #top-bar #tab-bar button.active {
+  box-shadow: none;
 }
 
 :root:is([data-palette="utilitarian"], [data-palette="paper"], [data-palette="mono"]) #dash-name-nudge button:hover,
@@ -11924,6 +12000,11 @@ li:focus-within > .entry-meta .entry-actions > button.ghost,
     text-overflow: ellipsis;
     white-space: nowrap;
   }
+  /* A finger's "?" is 44px round a 16px glyph, so it brings its own air: half the gap keeps it with its title, and
+     "Goals and lists" keeps New goal on its row at 390 (62px of bar, not 114). */
+  .dock .dock-identity > :is(h2, h3) + [data-help-for] {
+    margin-inline-start: calc(var(--space-1) - var(--dock-gap));
+  }
   /* The count gives way before the name does ("17 notes · by date"
      beside "Timeline" ran 68px into the Options menu at 390). */
   .dock .dock-identity > .dock-chip {
@@ -12316,19 +12397,12 @@ li:focus-within > .entry-meta .entry-actions > button.ghost,
    Writing room and Ask carry their model picker in their header now (a
    choice about the surface, not the request). On a phone the header has no
    room for it beside its buttons: measured at 390, the Writing room
-   dock's picker and Ask's History button were pushed off screen. Below 600
-   Ask's picker takes its own full-width line under the header's buttons; the
-   Writing room's leaves the bar, one row, and is "Model for this feature" in
+   dock's picker and Ask's History button were pushed off screen. Ask's folds
+   into its More menu with the dock; below 600 the Writing room's leaves the bar, one row, and is "Model for this feature" in
    its More menu. */
 @media (max-width: 599.98px) {
   [data-dock-name="writing-room"] .dock-actions > .select-shell:has(#draft-feature-model) {
     display: none;
-  }
-  #ask .ask-header-actions > .select-shell:has(#ask-feature-model) {
-    order: 9;
-    flex: 1 1 100%;
-    min-width: 0;
-    max-width: none;
   }
   .dock[data-dock-name="dashboard"] {
     flex-wrap: nowrap;
@@ -12360,17 +12434,6 @@ li:focus-within > .entry-meta .entry-actions > button.ghost,
     -webkit-line-clamp: 2;
     -webkit-box-orient: vertical;
     white-space: normal;
-  }
-}
-
-/* Ask's buttons join the title's line and the picker alone takes the next
-   (L384: measured at 390 the group wrapped whole, three lines for two). */
-@media (max-width: 599.98px) {
-  #ask .ask-header-actions {
-    display: contents;
-  }
-  #ask h2 {
-    flex: 1;
   }
 }
 
@@ -13050,8 +13113,8 @@ body.settings-open .sheet-overlay.sheet-modeless {
 
 .help-atlas > .atlas-suggest:hover,
 .help-atlas > .atlas-suggest:focus-visible {
-  border-color: var(--accent);
-  background: var(--accent-soft);
+  border-color: var(--edge-hover);
+  background: var(--row-hover-bg);
 }
 
 /* On a phone the offer takes a button's corner, not the pill (INBOX 464
@@ -14365,10 +14428,14 @@ input[type="file"]:active::file-selector-button {
    The page being left stays painted where it was, out of the flow and still
    taking presses (`.hidden` comes when it leaves), while the one arriving is
    laid out at its full size under it, unseen; then one fade from 0.4 shows it
-   whole. Clipped, not `opacity: 0`: the page's own opacity transition would run
-   from it, and a clipped page takes no press. On the page alone, so nothing
-   inside it is restyled. */
-.page-staying {
+   whole. By `opacity`, not a clip: a clipped card counts as off screen, so
+   `content-visibility` left it at its guessed size until the page was up and
+   every one then went to its own (L-ui-modernisation-6601: Skills 88 to 225px,
+   an empty state 103). It takes no press: the page held is over it. On the
+   page alone, so nothing inside it is restyled. `:not(#_#_)` is there for its
+   weight: a page placed by its own id stayed in the flow, and the one arriving
+   was laid out in the half that was left. */
+.page-staying:not(#_#_) {
   position: fixed;
   top: var(--stay-top);
   left: var(--stay-left);
@@ -14379,8 +14446,9 @@ input[type="file"]:active::file-selector-button {
   z-index: 1;
 }
 
-.page-arriving {
-  clip-path: inset(100%);
+.page-arriving:not(#_#_) {
+  opacity: 0;
+  transition: none;
 }
 
 /* Not laid out in view either: a hero that grows its lines here was counted as moving when the page came (0.013). */
@@ -14392,6 +14460,11 @@ input[type="file"]:active::file-selector-button {
   animation: page-in var(--ui-base) var(--ease-out);
 }
 
+/* From unseen to its outline or its fade, never by a second fade of its own. */
+.tab-page:is(.page-in, .tab-loading) {
+  transition: none;
+}
+
 @keyframes page-in {
   from {
     opacity: 0.4;
@@ -14399,15 +14472,19 @@ input[type="file"]:active::file-selector-button {
   }
 }
 
-/* A space switch: the old page's last picture over the new one, faded (space-swap.js, `spaceHeld`); it takes no press. */
+/* A space switch: the new page comes in over the old one's last picture (space-swap.js, `spaceHeld`), by the fade every section
+   has; the picture takes no press. It stays whole underneath: with both fading, two thin pages were halfway for 50ms at once. */
 ::view-transition {
   pointer-events: none;
 }
 
-::view-transition-old(root),
+::view-transition-old(root) {
+  animation: none;
+}
+
 ::view-transition-new(root) {
-  animation-duration: var(--ui-base);
-  animation-timing-function: var(--ease-out);
+  animation: section-in var(--ui-base) var(--ease-out);
+  mix-blend-mode: normal;
 }
 
 /* A section of a page (a sub-tab, the board list) by its opacity alone: the strip over it stays where it is. */
@@ -14428,7 +14505,7 @@ input[type="file"]:active::file-selector-button {
 
 .tab-placeholder:first-child {
   position: absolute;
-  inset: var(--page-top) var(--page-gutter) var(--page-bottom) var(--page-gutter);
+  inset: var(--page-top) var(--page-gutter) var(--page-bottom);
   height: auto;
   /* `width: auto` so the insets size it: `.tab-page > *`'s 100% ran it 16px past the right gutter. */
   width: auto;
@@ -14596,13 +14673,24 @@ input[type="file"]:active::file-selector-button {
 .dash-body {
   padding: var(--ring-room) var(--panel-pad);
   margin: calc(-1 * var(--ring-room)) calc(-1 * var(--panel-pad));
-  /* 28rem holds every list the widgets draw whole; at 320px Recently added, Recent activity, Most linked and the
-     Focus timer were each cut through a line (52 to 76px over). What is longer still scrolls. */
+  /* 28rem holds what most widgets draw; at 320px Recent activity and the Focus timer were cut through a line. What is
+     longer still scrolls, but for the lists below, which are a fixed few rows. */
   max-height: calc(28rem + 2 * var(--ring-room));
 }
 
-.dash-widget:is([data-widget="boards"], [data-widget="art"], [data-widget="capture"], [data-widget="stats"], [data-widget="tag-cloud"], [data-widget="night"]) .dash-body {
+.dash-widget:is([data-widget="boards"], [data-widget="art"], [data-widget="capture"], [data-widget="stats"]) .dash-body,
+.dash-widget:is([data-widget="tag-cloud"], [data-widget="night"]) .dash-body,
+.dash-widget:is([data-widget="most-opened"], [data-widget="most-linked"], [data-widget="recent-notes"]) .dash-body {
   max-height: none;
+}
+
+/* A finger's chip reaches `--target-min` past its face: the wrapped chips keep that reach inside the
+   body (Top tags scrolled 6px on a phone) and their rows that far apart. */
+@media (max-width: 819.98px), (pointer: coarse) {
+  .dash-body > .entry-meta {
+    row-gap: calc(var(--target-min) - 1.5rem);
+    padding-block: calc((var(--target-min) - 1.5rem) / 2 - var(--ring-room));
+  }
 }
 
 /* Inset: the controls that fill a clipping box edge to edge. A sub-tab strip
@@ -14680,7 +14768,7 @@ input[type="file"]:active::file-selector-button {
 
 @media (hover: hover) {
   .sheet-row:hover {
-    background: var(--accent-soft);
+    background: var(--row-hover-bg);
   }
 }
 
@@ -14706,7 +14794,6 @@ input[type="file"]:active::file-selector-button {
    (a few pixels the first control and the last one stand in). */
 :where(.doc-sidebar-section):is(.doc-sidebar-section, .doc-sidebar .doc-outline-wrap),
 :is(.doc-sidebar .doc-outline-wrap),
-:where(.library-view-section):is(.library-view-section, .doc-sidebar .doc-outline-wrap),
 :where(.doc-list):is(.doc-list, .doc-sidebar .doc-outline-wrap),
 :where(.wb-side-section):is(.wb-side-section, .doc-sidebar .doc-outline-wrap) {
   padding-inline: var(--ring-room);
@@ -14720,7 +14807,6 @@ input[type="file"]:active::file-selector-button {
 }
 
 .doc-sidebar-section,
-.library-view-section,
 .doc-list {
   padding-block: var(--ring-room);
 }
@@ -14844,6 +14930,8 @@ input[type="file"]:active::file-selector-button {
    - the week's day heads stood on the top of their row, which hides down to
      keep its scrollbar gutter: the same room at its top. */
 .sidebar-head h2 {
+  /* A step under the page's title ("Page anatomy" 7). */
+  font-size: var(--text-lg);
   overflow: clip;
   overflow-clip-margin: var(--ring-room);
 }
@@ -15030,22 +15118,11 @@ input[type="file"]:active::file-selector-button {
 }
 
 /* Room: strips of chips and tiles that scroll across (`overflow-x: auto`
-   clips down as well), and the notes page, whose cards stand on its edges
-   under 600. */
+   clips down as well). The pages' own room is in "One frame", 00-tokens-shell.css. */
 :where(.launch-row):is(.launch-row, #tab-notes .layout > .tab-main),
-:where(.library-filters):is(.library-filters, #tab-notes .layout > .tab-main),
-:is(#tab-notes .layout > .tab-main) {
+:where(.library-filters):is(.library-filters, #tab-notes .layout > .tab-main) {
   padding-inline: var(--ring-room);
   margin-inline: calc(-1 * var(--ring-room));
-}
-
-/* The notes column keeps its ring room on the right as padding but no longer
-   takes it back out as a negative margin: that margin pushed the grid's
-   scrollable width 4px past its box (INBOX 1435: scrollWidth 1412 for 1408
-   at 1440, 1003 for 999 at 1024, 368 for 364 at 390). The cards end 4px
-   short of the grid's edge instead; the left edge is unchanged. */
-#tab-notes .layout > .tab-main {
-  margin-right: 0;
 }
 
 @media (max-width: 599.98px) {
@@ -16023,12 +16100,6 @@ header#top-bar[data-scrolled="1"],
   #tab-notes #browse {
     --card-pad-x: 0px;
     --card-pad-y: 0px;
-  }
-  #tab-notes .layout > .tab-main {
-    /* Not 0: the cards stand on this edge, and their focus ring needs
-       `--ring-room` (08-consistency.css, "Ring room"; the margin there takes
-       it back out). */
-    padding-right: var(--ring-room);
   }
   /* The list ends above the floating New note, 53.6px of back-to-top
      clearance being less than the fab's own height, offset and a step. Only

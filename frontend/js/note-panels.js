@@ -3,7 +3,7 @@
 // Moved out of notes-list.js on 2026-10-05 (the boot-script gzip budget,
 // ratchet in tests/test_static_compression.py): each opens only from a menu
 // item or a chip a person presses, so none of it is needed to draw the list.
-// Loaded on first use by `LAZY_MODULES.notePanels` (app.js), whose stand-ins
+// Loaded on first use by `LAZY_MODULES.notePanels` (lazy-entries.js), whose stand-ins
 // for `toggleRelated`, `toggleReferences`, `toggleFaded` and
 // `toggleNoteReminders` fetch this file and then call the real one; all four
 // are `async` and nobody reads what they return.

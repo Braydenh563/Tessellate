@@ -50,7 +50,7 @@ from tessellate.core.extras_translate_data import (
     TRANSLATE_PAIR_EXTRA,  # noqa: F401 (re-exported)
 )
 
-from tessellate.core import bundled, bundled_extras, egress, extra_downloads, jobs, ocr, ocr_packs, parse_guard
+from tessellate.core import bundled, bundled_extras, diskspace, egress, extra_downloads, jobs, ocr, ocr_packs, parse_guard
 from tessellate.core.extras_bundles import BUNDLES, BUNDLES_BY_ID
 from tessellate.core.extras_pip import _pip_reason
 from tessellate.core.subproc import NO_WINDOW
@@ -286,6 +286,8 @@ NO_PYTHON_FOUND_MESSAGE = (
 #: The two rows the captions helper reads; changing either stops the helper
 #: first (`_release_captions_helper`).
 CAPTIONS_IDS = ("captions", "captionmodel")
+#: The two rows the built-in model runner reads (`ai/llama_process.py`, L-chat-873).
+LOCALLLM_IDS = ("localllm", "localmodel")
 _CAPTIONS_NO_BUILD = (
     "No whisper.cpp build for this computer yet. Captions use the Voice notes "
     "engine when it is installed."
@@ -1169,6 +1171,7 @@ def _run_install(extra: Extra, reinstall: bool = False) -> None:
             # 2 GB), kept after a finished install and after a stopped one.
             "--no-cache-dir",
             *_frozen_target_args(),
+            *extra.pip_args,
             # Every package, with its dependencies, comes from the lock and must match its hashes
             # (L-world-class-691): a file swapped on the index after the lock was written fails here.
             "--require-hashes",
@@ -1242,13 +1245,17 @@ def _run_download_install(extra: Extra, reinstall: bool = False) -> None:
     except extra_downloads.DownloadFailed as exc:
         _state.outcome = "failed"
         _state.step = extra_downloads.reason(exc.code, extra.label)
-    except OSError:
+    except OSError as exc:
         # A socket or disk error: the detail can carry a path, so it goes to
         # the log and the caller gets the fact (the CodeQL shape the pip
         # workers above already follow).
         _logger.exception("Couldn't download %s", extra.label)
         _state.outcome = "failed"
-        _state.step = "Couldn't download it: check the connection, or see Settings, Logs for why."
+        _state.step = (
+            f"{extra.label}: this computer has run out of disk space, so nothing was kept. Free some space, then try again."
+            if diskspace.out_of_space(exc)
+            else "Couldn't download it: check the connection, or see Settings, Logs for why."
+        )
     finally:
         if _state.cancelled:
             _state.outcome = "cancelled"

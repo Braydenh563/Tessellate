@@ -6,7 +6,7 @@
 // settings-panes.js on 2026-10-05 (the boot-script gzip budget, ratchet in
 // tests/test_static_compression.py): it opens only by a person's chord or a
 // click on "Commands", so none of it is needed to draw the first screen.
-// Loaded on first use by `LAZY_MODULES.appPalette` (app.js), whose stand-in
+// Loaded on first use by `LAZY_MODULES.appPalette` (lazy-entries.js), whose stand-in
 // for `openPalette` fetches this file and then calls the real one.
 //
 // **What stayed at boot, and why.** `paletteCommands` (the registry of rows)

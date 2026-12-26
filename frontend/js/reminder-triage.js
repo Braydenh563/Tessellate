@@ -231,7 +231,7 @@
     return close;
   }
 
-  //: Clear done (moved here from shell-reminders.js: only its button reaches it, so it need not load at boot).
+  //: Clear done: only its button reaches it, so it need not load at boot.
   async function clearDoneReminders() {
     //: To the end, or this clears the first page's done rows and reports that
     //: count as if it were all of them.

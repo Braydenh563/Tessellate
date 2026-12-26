@@ -1,5 +1,5 @@
 // extra-notice.js: "this feature needs an optional package" (INBOX 1748, Q27).
-// Lazy (app.js, LAZY_MODULES.extraNotice). The one builder of that notice; a
+// Lazy (lazy-entries.js, LAZY_MODULES.extraNotice). The one builder of that notice; a
 // surface calls `extraNoticeMount(host, id)` where the feature is used. The
 // recipe is the no-model notice's (DESIGN.md, "A notice that can be closed"):
 // icon, one sentence, an Install button, a close last. It shows while the
@@ -50,6 +50,7 @@
     "translate-pt": "Translating Portuguese offline needs the Portuguese translation package.",
     "translate-es": "Translating Spanish into English offline needs the Spanish translation package.",
     localllm: "A built-in model needs the local model package.",
+    localmodel: "The built-in model needs its download.",
     captions: "Live captions need the captions package.",
     captionmodel: "Live captions need the captions model.",
     naturalvoice: "Read aloud in a natural voice needs the voice engine.",

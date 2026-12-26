@@ -1,6 +1,6 @@
 // tidy.js: Tidy, the notebook's housekeeping as rules (INBOX 691).
 //
-// Lazy (app.js `LAZY_MODULES.tidy`), fetched a few seconds after boot so the
+// Lazy (lazy-entries.js `LAZY_MODULES.tidy`), fetched a few seconds after boot so the
 // Notes dock's count is there without the boot scripts carrying it, and
 // entered through `openTidySheet`, a `LAZY_ENTRY_POINTS` stand-in. The owner:
 // "a way to better sort through links and tags without the ai ... needs to
@@ -51,6 +51,7 @@
     if (!count || !button) return;
     count.textContent = body.total > 99 ? "99+" : body.total ? String(body.total) : "";
     count.hidden = !body.total;
+    prefs.set("tidyCount", count.textContent); //: on the button from the next first frame (wiring.js)
     const words = body.total ? `Tidy, ${count.textContent} ${body.total === 1 ? "thing" : "things"} to look at` : "Tidy";
     button.setAttribute("aria-label", words);
     button.title = body.total
@@ -742,7 +743,7 @@
   }
 
   //: The count is on the Notes dock, so it is read when Notes is first shown (L-general-516).
-  onSurface("notes", () => { tidyWatchList(); revealTab.onFirst("notes", () => tidyBadge(true)); });
+  onSurface("notes", () => { tidyWatchList(); revealTab.onFirst("notes", () => pageArrives.soon($("notes-tidy"), tidyBadge(true))); });
 
   //: The file's whole surface: what other files and the stand-ins call (ranked row 37a).
   Object.assign(window, { openTidySheet });

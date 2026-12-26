@@ -32,6 +32,7 @@ const prefs = {
   has: (k) => store.has(k),
   set: (k, v) => store.set(k, String(v)),
   remove: (k) => store.delete(k),
+  json: (k, f = null) => (store.has(k) ? JSON.parse(store.get(k)) : f),
 };
 const window = globalThis;
 const document = { getElementById: () => null, dispatchEvent: () => {} };
@@ -251,9 +252,13 @@ def test_the_lock_marks_the_editor_purged_and_unlock_reopens_the_document():
     reopen = reopen[: reopen.index("\n  }\n")]
     assert "docSaveQueue.purged = false;" in reopen and 'location.hash !== `#/docs/${id}`' in reopen
     unlock = (ROOT / "vault-unlock.js").read_text(encoding="utf-8")
-    restore = unlock[unlock.index("async function restoreTypedWords()"):]
+    restore = unlock[unlock.index("async function bringBack(turn)"):]
     restore = restore[: restore.index("\n  }\n")]
-    assert restore.index("prefs.set(id.slice(1), value)") < restore.index('new CustomEvent("typed-words-back")')
+    #: The kept copies are put back by `putBack`, waited for before the document opens again.
+    assert "putKept(id, value, held)" in unlock[unlock.index("async function putBack("):]
+    assert "return putStore(id.slice(1), value);" in unlock[unlock.index("function putKept("):]
+    assert "prefs.set(key, value)" in unlock[unlock.index("function putStore("):unlock.index("function putKept(")]
+    assert restore.rindex("await putBack(") < restore.index('new CustomEvent("typed-words-back")')
     assert 'document.addEventListener("typed-words-back", docReopenAfterLock);' in cm
 
 
@@ -279,7 +284,7 @@ globalThis.Event = class {{}};
 const boxes = {{}};
 for (const id of ["draft-text", "draft-thoughts"]) boxes[id] = {{ id, value: "", dispatchEvent: () => saveDraftLocally() }};
 boxes["draft-thoughts"].value = {json.dumps(already)};
-document.getElementById = (id) => boxes[id] || null;
+document.getElementById = globalThis.$ = (id) => boxes[id] || null;
 sealed = {{ "draft-text": "{PROBE}", "@desk-from": JSON.stringify({{ from: 7, note: 7, label: "A private note" }}) }};
 await typedWords("restore");
 if (draftFromNote !== 7) throw new Error("source lost: " + draftFromNote);

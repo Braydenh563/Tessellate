@@ -40,12 +40,17 @@ def falls_back(text: str, prepared: dict, question: str, messages: list[dict]) -
     return not text.strip() or _unbacked_throughout(text, prepared, question, source_check.prompt_clock(messages))
 
 
-def fallback_events(prepared: dict, stats: dict | None, composition: dict, streamed_any: bool, rejected: str = "") -> Iterator[dict]:
+def _stopped_note(why: str) -> str:
+    """The line under a composed answer; `why` is the model's own reason when it has one (low memory, a crash)."""
+    return f"{why} This is Atlas's answer from your notes." if why else MODEL_STOPPED_NOTE
+
+
+def fallback_events(prepared: dict, stats: dict | None, composition: dict, streamed_any: bool, rejected: str = "", why: str = "") -> Iterator[dict]:
     """The composed draft as the answer (replacing any words already sent), then the stats marked as a fallback.
 
     `rejected` is the model's finished answer when the notes backed none of it: the note then says so,
     since the model did not stop."""
-    note = MODEL_UNBACKED_NOTE if rejected.strip() else MODEL_STOPPED_NOTE
+    note = MODEL_UNBACKED_NOTE if rejected.strip() else _stopped_note(why)
     said = f"{prepared['fallback_text']}\n\n{note}"
     yield {"type": "answer_final", "text": said} if streamed_any else {"type": "answer", "delta": said}
     yield {"type": "stats", **(stats or {}), "composition": {**composition, "fallback": True}}
@@ -63,10 +68,12 @@ def agent_or_notes(agent_events: Iterator[dict], notes_events) -> Iterator[dict]
     exit the plain path takes. Words that already reached the person, a card or a question stay as they are.
     `notes_events` is called only then."""
     spoke = handed = died = False
+    why = ""
     for event in agent_events:
         kind = event.get("type")
         if kind == "answer" and event.get("offline") and not spoke:
             died = True  # the failure line; the notes answer follows the rest of the turn's own events
+            why = event.get("why", "")
             continue
         if kind in ("answer", "answer_final") and str(event.get("delta") or event.get("text") or "").strip():
             spoke = True
@@ -78,4 +85,4 @@ def agent_or_notes(agent_events: Iterator[dict], notes_events) -> Iterator[dict]
     for event in notes_events():
         yield event
     if died:
-        yield {"type": "answer", "delta": f"\n\n{MODEL_STOPPED_NOTE}"}
+        yield {"type": "answer", "delta": f"\n\n{_stopped_note(why)}"}

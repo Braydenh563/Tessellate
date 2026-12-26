@@ -136,26 +136,41 @@
 
   // --- figures, bars, charts -------------------------------------------------
 
-  //: One count: the number, what it is of, and the change. It opens the list of what it counted.
-  function statsFigure(figure, open) {
-    const button = el("button", "stats-figure");
-    button.type = "button";
-    button.dataset.stat = figure.key;
-    button.append(el("strong", "", statsNumber(figure.value, figure.shown)), el("span", "", figure.label));
-    const change = statsChange(figure);
-    if (change) {
-      const said = button.appendChild(el("span", "muted stats-change"));
-      const way = figure.value === figure.before ? "" : figure.value > figure.before ? "ph:trend-up " : "ph:trend-down ";
-      setLabel(said, `${way}${change}`);
+  //: A sentence the page says (ai/stats_lead.py): words, and counted things that open what they counted.
+  function statsSaid(parts, open, className = "stats-says") {
+    const line = el("p", className);
+    for (const part of parts) {
+      if (typeof part === "string") {
+        line.append(part);
+        continue;
+      }
+      const button = el("button", "link-button", part.text);
+      button.type = "button";
+      button.addEventListener("click", () => open(part.opens));
+      line.append(button);
     }
-    button.addEventListener("click", () => open(figure.opens));
-    return button;
+    return line;
   }
 
-  function statsFigures(figures, open, className = "stats-figures") {
-    const row = el("div", className);
-    row.append(...figures.map((figure) => statsFigure(figure, open)));
+  //: One count in a row: the number, what it is of, and the change. It opens the list of what it counted; an average or
+  //: a share counts no one list, and a nought has none, so neither is a button.
+  function statsFigure(figure, open) {
+    const opens = figure.value ? figure.opens : null;
+    const row = opens ? el("button", "stats-figure") : el("div", "stats-figure");
+    row.dataset.stat = figure.key;
+    //: The spaces are what a screen reader says between them.
+    row.append(el("strong", "", statsNumber(figure.value, figure.shown)), " ", el("span", "", figure.label), " ", el("span", "muted stats-change", statsChange(figure)));
+    if (opens) {
+      row.type = "button";
+      row.addEventListener("click", () => open(opens));
+    }
     return row;
+  }
+
+  function statsFigures(figures, open) {
+    const rows = el("div", "stats-figures");
+    rows.append(...figures.map((figure) => statsFigure(figure, open)));
+    return rows;
   }
 
   //: Counts by name: the dashboard's category bars (`.cat-row`), each pressed for its things.
@@ -311,21 +326,29 @@
     return list;
   }
 
-  function statsSection({ key, title, figures = [], charts = [], lists = [], note = "" }, open) {
+  //: One part of the page: what it says and its counts on the left, the charts and lists they are drawn from on the
+  //: right. A part of counts alone has them in the right's place (`.has-counts-only`).
+  function statsSection({ key, title, say = [], figures = [], charts = [], lists = [], note = "" }, open) {
     const section = el("section", "stats-section");
     section.dataset.section = key;
-    //: Two or more charts and lists take the page's width; a smaller section shares its row (`statsPaint`).
-    section.classList.toggle("is-wide", charts.length + lists.length > 1);
-    section.appendChild(el("h3", "", title));
-    if (note) section.appendChild(el("p", "muted stats-note", note));
-    if (figures.length) section.appendChild(statsFigures(figures, open));
+    const side = el("div", "stats-side");
+    const heading = el("h3", "", title);
+    heading.id = `stats-part-${key}`;
+    section.setAttribute("aria-labelledby", heading.id);
+    side.appendChild(heading);
+    if (note) side.appendChild(el("p", "muted stats-note", note));
+    if (say.length) side.appendChild(statsSaid(say, open));
+    section.appendChild(side);
+    const counts = figures.length ? statsFigures(figures, open) : null;
     const blocks = [...charts.map((chart) => statsChart(chart, open)), ...lists.map((list) => statsList(list, open))];
+    if (counts) (blocks.length ? side : section).appendChild(counts);
     if (blocks.length) {
       const grid = el("div", "stats-blocks");
       grid.append(...blocks);
       section.appendChild(grid);
     }
-    section.classList.toggle("is-empty", !figures.length && !blocks.length);
+    section.classList.toggle("has-counts-only", !blocks.length);
+    section.classList.toggle("is-empty", !counts && !blocks.length);
     return section;
   }
 
@@ -367,8 +390,7 @@
       grid.appendChild(statsBlock(`Not opened in ${nounCount(usage.unused_days, "day")}`, statsChips(unused, 12, (name) => smallButton(labels[name] || name, `Open ${labels[name] || name}`, () => statsOpenFeature(name)))));
     }
     section.appendChild(grid);
-    section.classList.remove("is-empty");
-    section.classList.toggle("is-wide", grid.children.length > 1);
+    section.classList.remove("is-empty", "has-counts-only");
     return grid.children.length ? section : null;
   }
 
@@ -449,15 +471,22 @@
     return sections.filter(({ key }) => !hidden.includes(key)).sort((a, b) => place(a.key) - place(b.key));
   }
 
-  //: The sections as they fill the page: the small ones two to a row, an odd one out the whole of its row, and those with
-  //: nothing for these days in one line at the foot rather than a heading over nothing each.
+  //: The sections as they fill the page, and those with nothing for these days in one line at the foot rather than a
+  //: heading over nothing each.
   function statsLaidOut(sections, open) {
     const made = sections.map((section) => ({ title: section.title, node: section.node || statsSection(section, open) }));
     const drawn = made.filter(({ node }) => !node.classList.contains("is-empty")).map(({ node }) => node);
-    const small = drawn.filter((node) => !node.classList.contains("is-wide"));
-    if (small.length % 2) small.at(-1).classList.add("is-wide");
     const none = made.filter(({ node }) => node.classList.contains("is-empty")).map(({ title }) => title);
     return { drawn, quiet: none.length ? el("p", "muted stats-note", `Nothing for these days: ${none.join("; ")}.`) : null };
+  }
+
+  //: Today's focus is timed in this browser and never sent, so the page reads it where the Focus widget does.
+  function statsWithFocus(data) {
+    const minutes = Math.floor(focusTodaySeconds() / 60);
+    const home = minutes && (data.sections.find(({ key }) => key === "doing") || data.sections.find(({ key }) => key === "writing"));
+    if (!home) return data;
+    const figure = { key: "focus", label: `${minutes === 1 ? "minute" : "minutes"} focused today`, value: minutes, before: null, standing: true };
+    return { ...data, sections: data.sections.map((one) => (one === home ? { ...one, note: "", figures: [...one.figures, figure] } : one)) };
   }
 
   //: Chosen dates that are not both there (kept half chosen by an older page) are this month.
@@ -471,7 +500,7 @@
     body.setAttribute("aria-busy", "true");
     let data;
     try {
-      data = await apiJson(statsAddress(view), { silent: true });
+      data = statsWithFocus(await apiJson(statsAddress(view), { silent: true }));
     } catch {
       if (turn !== page.turn) return;
       page.say();
@@ -491,7 +520,9 @@
     page.ask.starters(data.ask);
     const { drawn, quiet } = statsLaidOut(statsArranged([...data.sections, ...(usage ? [{ key: "usage", title: "Use of the app", node: usage }] : [])]), open);
     const none = el("p", "muted stats-note", "Save some notes and they are counted here.");
-    body.replaceChildren(...(data.headline.length ? [statsFigures(data.headline, open, "stats-headline"), page.ask.node, ...drawn] : [none, ...drawn]));
+    const top = el("div", "stats-top");
+    top.append(statsSaid(data.say, open, "stats-lead"), statsFigures(data.headline, open), page.ask.node);
+    body.replaceChildren(...(data.headline.length ? [top, ...drawn] : [none, ...drawn]));
     if (quiet) body.appendChild(quiet);
     if (page.keys.length && !drawn.length && !quiet) {
       const line = el("p", "muted stats-note", "Every section is hidden. ");
@@ -597,7 +628,7 @@
       if (typeof overlayClosed === "function") overlayClosed("Statistics", { stay: opts?.stay === true });
     };
     const onKey = (event) => {
-      if (event.key !== "Escape" || document.querySelector("#stats-help:not(.hidden), .sheet-overlay:not(.hidden), .menu-pop, .date-pop:not(.hidden), .select-menu:not(.hidden), [role=menu]:not(.hidden)")) return;
+      if (event.key !== "Escape" || document.querySelector(".confirm-overlay, #stats-help:not(.hidden), .sheet-overlay:not(.hidden), .menu-pop, .date-pop:not(.hidden), .select-menu:not(.hidden), [role=menu]:not(.hidden)")) return;
       event.stopPropagation();
       if (event.target.id === "stats-ask-input" && event.target.value) event.target.value = "";
       else if (page.back) page.back();
@@ -671,7 +702,7 @@
     const span = el("p", "muted stats-days", against ? `${days}, against ${against}` : days);
     const foot = el("div", "row stats-more");
     foot.appendChild(smallButton("ph:chart-bar All statistics", "Open the Statistics page", () => openStatistics()));
-    body.replaceChildren(span, statsFigures(data.headline, (opens) => openStatistics(opens), "stats-headline"), foot);
+    body.replaceChildren(span, statsFigures(data.headline, (opens) => openStatistics(opens)), foot);
     if (!data.usage) return;
     const { labels, unused } = await statsUnused(data.usage, data.as_of).catch(() => ({ labels: {}, unused: null }));
     const offer = statsWeeklyOffer(unused, data.as_of);

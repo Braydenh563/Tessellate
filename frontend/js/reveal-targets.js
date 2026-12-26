@@ -4,7 +4,7 @@
   // tests/test_static_compression.py): a row in the palette, Tools and features
   // or Quick access reaches `revealFeature` only by a person's click, so none
   // of this is needed to draw the first screen. Loaded on first use by
-  // `LAZY_MODULES.reveal` (app.js), whose stand-in for `revealFeature` fetches
+  // `LAZY_MODULES.reveal` (lazy-entries.js), whose stand-in for `revealFeature` fetches
   // this file and then calls the real one. `catalogueRun` is in
   // app-features.js: its `run` closure only names `revealFeature` when a row is
   // clicked.
@@ -792,7 +792,7 @@
     return id ? revealFeature("extra-row", id) : revealFeature("settings:extras");
   }
 
-  //: Moved from settings-panes.js; the boot keeps a stand-in that loads this file.
+  //: The boot keeps a stand-in that loads this file.
   const revealTimers = new WeakMap();
 
   //: **Re-aimed once the scroll ends** (L447: at 390 the row sat at y 1527 of 900, and

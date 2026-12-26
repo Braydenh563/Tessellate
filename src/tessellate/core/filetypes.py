@@ -23,6 +23,8 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 
+from tessellate.core import runtable
+
 from tessellate.core.validation_copy import Said
 
 #: What a document is when nobody has said otherwise. Markdown, by direct
@@ -255,6 +257,7 @@ def as_dicts() -> list[dict]:
             "previewable": ft.previewable,
             "group": ft.group,
             "icon": ft.icon,
+            "run": runtable.row(ft.ext),
         }
         for ft in FILE_TYPES
     ]

@@ -57,6 +57,11 @@
   padding: 0 var(--space-2);
   font-size: var(--text-sm);
 }
+/* A bar under the answer, beside the filled Next chips: no fill here, so the words keep the accent. */
+button.answer-foot-chip.quiet:not(:hover, :focus-visible, [aria-expanded="true"]) {
+  background: none;
+  color: var(--accent-text);
+}
 /* A finger's quiet chip is `--target-min` tall (28.6 px at 390 before, audit chatfoot L5). */
 @media (pointer: coarse) {
   .answer-foot-chip {
@@ -165,7 +170,7 @@
    (`.fold-summary::after` in 01-forms-settings.css) at the chip's end, turned
    down while its part is open. Ask next's chips ask a question and carry none. */
 .answer-foot-chip::after {
-  content: "\e136"; /* ph-caret-down, as `.fold-summary::after` */
+  content: "\e136"; content: "\e136" / ""; /* ph-caret-down, as `.fold-summary::after` */
   /* In the flow at the label's end: the `.chip-interactive::after` hit-target
      overhang this replaced was absolute, so the caret sat on the icon at the
      button's top edge (INBOX 1706). */

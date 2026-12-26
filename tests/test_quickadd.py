@@ -20,6 +20,7 @@ from pathlib import Path
 import pytest
 from tests import _js_scope
 from tests._things import in_context
+from tests._app_js import lazy_modules_source
 
 ROOT = Path(__file__).resolve().parents[1]
 JS = ROOT / "frontend" / "js"
@@ -33,7 +34,7 @@ def _text(name: str) -> str:
 
 def test_quickadd_is_lazy_with_its_own_stylesheet():
     app = _text("app.js")
-    assert 'quickAdd: ["/css/quickadd-lazy.css", "/js/shell-reminders-late.js", "/js/quickadd-lines.js", "/js/quickadd.js", "/js/quickadd-edit.js"]' in app  # the chip editor loads with it (L-ui-modernisation-642)
+    assert 'quickAdd: ["/css/quickadd-lazy.css", "/js/shell-reminders-late.js", "/js/quickadd-lines.js", "/js/quickadd.js", "/js/quickadd-edit.js"]' in lazy_modules_source()  # the chip editor loads with it (L-ui-modernisation-642)
     entry = re.search(r"quickAdd: \[([^\]]*)\],\n", app[app.index("const LAZY_ENTRY_POINTS") :])
     assert entry, "quickAdd has no entry points"
     for name in ("quickAddAttach", "quickAddSlots", "quickAddAsk", "quickAddClear", "magicAddReminder"):

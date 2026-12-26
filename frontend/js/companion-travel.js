@@ -7,7 +7,7 @@
 //: varied biological actions. the companion needs to be a companion, not
 //: something that distracts the user from their work").
 //: A lazy file with its own sheet, fetched by companion-menu.js (the
-//: companion's mind, `companionMenu` in app.js's LAZY_MODULES, at its first
+//: companion's mind, `companionMenu` in lazy-entries.js's LAZY_MODULES, at its first
 //: tick), so boot pays nothing for it. Until it is here a far move walks.
 //:
 //: `nameMarkBuddyGo` (avatars.js) asks `nmb.travelPlay` for a move past
@@ -82,7 +82,7 @@
   const COMPANION_TRAVEL_PACE = 3.4;
 
   function companionTravelFx(buddy, cls, dx, dy, delay, parts, life) {
-    const host = buddy.parentElement;
+    const host = nmb.fxHost(buddy);
     if (!host) return;
     const fx = document.createElement("span");
     fx.className = cls;

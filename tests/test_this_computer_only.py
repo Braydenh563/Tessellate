@@ -72,6 +72,8 @@ def test_every_act_on_the_computer_carries_the_guard(module):
     guarded = set()
     for route in router.routes:
         calls = {getattr(d.dependency, "__name__", "") for d in getattr(route, "dependencies", [])}
-        if "this_computer_only" in calls:
+        # A tool link may also be made by the Docker host's own browser,
+        # through the loopback-published port (L-general-7805).
+        if calls & {"this_computer_only", "_this_computer_or_docker_host"}:
             guarded.add(route.path.removeprefix(router.prefix))
     assert HOST_ONLY[module] <= guarded, HOST_ONLY[module] - guarded

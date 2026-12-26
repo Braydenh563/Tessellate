@@ -231,7 +231,7 @@ contentsBuildSection.fill = (list, key, label, rows, few) => {
 //: take. Which column a section is in changes only when the window's width does: opening "7 more" pushes down what is
 //: under it and moves nothing else. The rail beside it jumps to a section and marks the ones in sight.
 renderContents.pack = (() => {
-  const REM = () => parseFloat(getComputedStyle(document.documentElement).fontSize) || 16;
+  const REM = prefs.rootPx;
   const COLUMN = 26, GAP = 1.25, MOST = 3; // rem: a two-line name's room, `--space-5`, and past three the eye loses the order
   const NAMES = 12, LETTERS = 3; // rem: the rail's two widths, with its gap
   let seen = null;
@@ -629,7 +629,7 @@ function libraryWarmDocEngine() {
         //: A press whose release never came (it left the window) stops holding after five seconds.
         const wait = libraryWarmQuiet.down && since < 5000 ? libraryWarmQuiet.quietMs : libraryWarmQuiet.quietMs - since;
         if (wait > 0) setTimeout(() => later(tryRun), wait);
-        else go(run());
+        else pageArrives.after(() => go(run())); //: and never while a page is on its way
       };
       later(tryRun);
     });

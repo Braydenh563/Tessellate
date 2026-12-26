@@ -1,5 +1,5 @@
 // meetings.js: meeting notes (INBOX 644). Loaded on first use by
-// `LAZY_MODULES.meetings` (app.js), whose stand-ins for `openNewMeeting` and
+// `LAZY_MODULES.meetings` (lazy-entries.js), whose stand-ins for `openNewMeeting` and
 // `openMeetingSheet` fetch this file and call the real one: nothing here is
 // needed until someone starts or opens a meeting.
 //
@@ -668,6 +668,15 @@
     return (String(mime || "").split(";")[0].split("/")[1] || "audio").replace(/^x-/, "");
   }
 
+  //: **The type is named before the start** (L-world-class-991): Firefox leaves
+  //: `mimeType` empty until then and writes Ogg, so the object was made as webm
+  //: and every slice was refused: the whole recording was lost.
+  const MEETING_TYPES = ["audio/webm;codecs=opus", "audio/ogg;codecs=opus", "audio/mp4"];
+  function meetingNewRecorder(stream) {
+    const mimeType = MEETING_TYPES.find((type) => MediaRecorder.isTypeSupported?.(type));
+    return new MediaRecorder(stream, mimeType ? { mimeType } : undefined);
+  }
+
   async function meetingTakeBegin(recorder) {
     Object.assign(meetingTake, { id: null, queue: [], sending: null, failed: null, tries: 0, peaks: [], markers: [], ms: 0, bytes: 0, lostMs: 0 });
     const made = await apiJson("/recordings", {
@@ -1068,6 +1077,10 @@
       meetingRecorder.stop();
       return;
     }
+    if (typeof MediaRecorder === "undefined") {
+      meetingSay("This browser cannot record audio. Live captions still work.", true);
+      return;
+    }
     //: Asked now, used after Stop: transcription is offered only when the
     //: add-on is there, and its absence no longer stops a recording (row 1).
     if (voiceStatus === null) {
@@ -1079,7 +1092,7 @@
       meetingSay("Microphone access was blocked, allow it in your browser.", true);
       return;
     }
-    const recorder = new MediaRecorder(meetingStream);
+    const recorder = meetingNewRecorder(meetingStream);
     try {
       await meetingTakeBegin(recorder);
     } catch (error) {
@@ -1712,6 +1725,10 @@
   //: Three seconds through the chosen settings: the level moves while it
   //: listens, then it plays back. Names the device it used.
   async function testMicrophone(level, status, button) {
+    if (typeof MediaRecorder === "undefined") {
+      status.textContent = "This browser cannot record audio.";
+      return;
+    }
     let stream = null;
     try {
       stream = await navigator.mediaDevices.getUserMedia({ audio: micAudioConstraints() });

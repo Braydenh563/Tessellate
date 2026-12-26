@@ -2,7 +2,7 @@
 // (w-nicknames-1222; the owner: "do contacts and people recognise nicknames?
 // can they be set?").
 //
-// Lazy, beside entity-page.js and contacts.js (app.js, `LAZY_MODULES`).
+// Lazy, beside entity-page.js and contacts.js (lazy-entries.js, `LAZY_MODULES`).
 // `alsoCalled(page, base)` is what both sections hold: a chip for each other
 // name with its remove, the names their notes give them, one press each, and
 // one field to add. `base` is `/contacts/{id}` or `/entities/{id}`; the server

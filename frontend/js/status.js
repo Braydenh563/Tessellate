@@ -908,7 +908,7 @@ function toastStack(box, change) {
       shift = dy;
       t.animate([{ translate: `0 ${dy}px` }, { translate: "0 0" }], { duration: ms, easing: ease });
     }
-    const rem = parseFloat(getComputedStyle(document.documentElement).fontSize) || 16;
+    const rem = prefs.rootPx();
     const step = (parseFloat(cs.getPropertyValue("--space-4")) || 1) * rem * (top ? -1 : 1);
     for (const t of box.children) {
       if (was.has(t) || t.toastTop === null) continue;
@@ -956,6 +956,7 @@ function toastCloseButton(note, timer) {
   setLabel(button, "ph:x");
   button.title = "Dismiss";
   button.setAttribute("aria-label", "Dismiss this notification");
+  button.setAttribute("aria-live", "off");
   button.addEventListener("click", () => {
     clearTimeout(timer);
     dismissToast(note);
@@ -1266,11 +1267,12 @@ function toast(message, isError = false, { exempt = false, about, retry, action 
   if (isError && typeof nameMarkBuddyCue === "function") nameMarkBuddyCue("startle", "error");
   const note = document.createElement("div");
   note.className = isError ? "toast error" : "toast";
-  //: A failure is said at once, as the app's other failures are (load-failed.js); the
-  //: nearest live region wins, so it is not said twice by #toast-box (APG record, L440).
-  if (isError) note.setAttribute("role", "alert");
   const text = document.createElement("span");
   text.className = "toast-msg";
+  //: A failure is said at once, as the app's other failures are (load-failed.js); the
+  //: nearest live region wins, so it is not said twice by #toast-box (APG record, L440).
+  //: On the words alone: an alert on the whole card is atomic and reads its buttons too.
+  if (isError) text.setAttribute("role", "alert");
   toast.words(text, message, isError);
   note.appendChild(text);
   //: An error toast carries the way to report it (INBOX 256): one small
@@ -1379,6 +1381,8 @@ function toastProgress(message) {
 function toastActions(...buttons) {
   const row = document.createElement("div");
   row.className = "toast-actions";
+  //: Off inside the polite region, so a button's label is not announced as the notice's words.
+  row.setAttribute("aria-live", "off");
   row.append(...buttons);
   return row;
 }
@@ -1447,6 +1451,11 @@ function watchBackups(wait = 120000) {
 }
 
 watchBackups.say = (check) => {
+  //: Once for each start that mended it, not once a page: `at` names the start.
+  if (check?.index_mended && prefs.get("indexMendedAt") !== check.at) {
+    prefs.set("indexMendedAt", check.at);
+    toast(check.index_mended);
+  }
   //: `stale_backup`: the daily backup keeps failing and the last good one is old (core/daily_backup.py).
   const words = check?.ok === false ? integrityWords() : check?.stale_backup;
   if (!words || words === watchBackups.said) return; // said once a page, then only when the days move on

@@ -156,11 +156,9 @@
     }
 
     if (inlineAction.kind === "remind") {
-      const shown = stripFrontmatter(entry.content).trim();
-      const preview = shown.length > 40 ? shown.slice(0, 39) + "…" : shown;
       const textInput = document.createElement("input");
       textInput.type = "text";
-      textInput.value = `Follow up: ${preview}`;
+      textInput.value = noteNamePlain.followUp(entry);
       const dueInput = document.createElement("input");
       dueInput.type = "datetime-local";
       dueInput.value = defaultDueValue();
@@ -371,6 +369,12 @@
     if (categoryChip.hasAttribute("aria-label")) categoryChip.setAttribute("aria-label", "Needs a category: move or manage");
   }
 
+  //: What the list item is called: without it, a focused card is named by every word on it.
+  function rowName(entry) {
+    const first = stripFrontmatter(entry.content || "").split("\n").find((line) => line.trim()) || "";
+    return entry.title ? stripMarkdownPreview(entry.title) : noteLabel({ content: first.trim() }, 80);
+  }
+
   function entryItem(entry, options = {}) {
     if (entryItem.live?.dataset.id == entry.id) {
       if (appState.get("note") !== entry.id) entryItem.live = null;
@@ -415,6 +419,7 @@
       return li;
     }
 
+    li.setAttribute("aria-label", rowName(entry));
     // The row's own open/close control. Rendered always and only *shown* in
     // rows view (CSS), since the view can change without a re-render. A direct
     // child of `<li>`, pinned to the card's top-left (`.row-expand`,
@@ -1309,7 +1314,7 @@
   //: which needs the model, so it is disabled with the reason when it is off.
   //: A link's ⋯ is a stub until pressed (`kebabMenu(null)`, as the model cards): built, it was 12 listeners a link.
   function linkKebab(items, named) {
-    const stub = kebabMenu(null, named, { vertical: true });
+    const stub = kebabMenu(null, named);
     stub.rowMenu = { items, ariaLabel: named };
     //: Filled in place once (`kebabMenu.fill`), so the opener keeps its node and focus.
     let built = 0;

@@ -46,11 +46,11 @@ def app_js_files() -> list[Path]:
 
 
 #: Pieces of the app's code moved out of the boot scripts to load on first use
-#: (app.js, `LAZY_MODULES`). Still the app's code for every test that reads
+#: (lazy-entries.js, `LAZY_MODULES`). Still the app's code for every test that reads
 #: it, so `app_js_text` includes them; not in `app_js_files`, which is what
 #: loads at boot and what the gzip budget counts.
 LAZY_PIECES = ("tab-order.js", "chat-picker.js", "library-add-files.js", "quick-note-files.js", "held-files.js", "lock-prompt.js", "features-sheet.js", "screensaver.js", "ink-shapes.js", "sketch-ink.js", "sketch-file.js", "sketch-colour.js", "sketch-page.js", "sketch-select.js", "sketch-host.js", "screensaver-control.js", "screensaver-settings.js", "panel-movable.js", "panel-stacking.js", "panel-edges.js", "clock-panel.js", "kept-numbers.js", "reminder-triage.js", "reminder-follow.js", "notes-lazy.js", "lightbox-view.js", "lightbox-film.js", "lightbox-zoom.js", "lightbox-pages.js", "lightbox-read.js", "lightbox-info.js", "lightbox-doc.js", "lightbox-keys.js", "edit-conflict.js", "categories-panel.js", "tag-manager.js", "chip-menus.js", "note-history.js", "ask-history.js", "settings-data.js", "meaning.js", "settings-find.js", "settings-models.js", "tag-suggest.js", "search-suggest.js", "sketch-pad.js", "writing-desk.js", "attachment-actions.js", "ocr-engine.js", "quick-note.js", "quick-access.js", "field-clear.js", "date-field.js", "assistant-avatar.js", "suggestions-inbox.js", "entity-page.js", "link-types.js", "note-properties.js", "reveal-targets.js", "shortcut-sheet.js", "shortcut-fixed.js", "onboarding.js", "update-dialogs.js", "app-palette.js", "palette-utility.js", "note-panels.js", "settings-controls.js", "settings-prefs.js", "note-edit-panels.js", "attach-to.js", "notes-rail-spy.js", "dash-boards.js", "model-bench.js", "web-clip.js", "app-import.js", "usage-ledger.js", "chord-guide.js", "note-templates.js", "atlas-motion.js", "atlas-micro.js", "help-chat.js", "help-chat-stream.js", "mermaid-draw.js", "code-colour.js", "settings-packages.js", "batch-space.js", "atlas-life.js", "atlas-props.js", "atlas-toss.js", "atlas-flat.js", "atlas-morph.js", "companion-menu.js", "companion-settings.js", "drag-edge.js", "pick-row.js", "vault-unlock.js", "nav-history.js", "icon-picker.js", "icon-picker-icons.js", "note-pick-preview.js", "tour.js", "questions-view.js", "ask-compose.js", "ask-digest.js", "meetings.js", "chat-edit.js", "screen-driver.js", "quickadd-lines.js", "quickadd.js", "search-kinds.js", "search.js", "statistics.js", "utility-tools.js", "captions.js", "translate.js", "srs.js", "app-features.js", "chat-undo.js", "web-results.js", "chat-private.js", "chat-time.js", "notifications.js", "shared-intake.js", "undo-kit.js", "connections.js", "timeline-calendar.js", "timeline-cal-add.js", "timeline-cal-holidays.js", "timeline-detail.js", "task-steps.js", "chat-tasks.js", "improve-panel.js", "lightbox-actions.js", "settings-health.js", "dash-orphans.js", "dash-night.js", "personas-pane.js", "dash-day.js", "library-pick.js", "feature-model-sheet.js", "status-panels.js", "phone-more.js", "phone-settings-jump.js", "gesture-kit.js", "load-failed.js", "reminder-edit.js", "reminder-month.js", "other-names.js", "file-preview.js", "image-layout.js", "obj-ref.js", "obj-order.js", "obj-drag.js", "obj-reorder.js", "obj-clip.js", "obj-carry.js", "obj-tray.js", "popup-glyph.js", "capture-card.js", "capture-card-more.js", "capture-stage.js", "attach-accept.js", "chat-docs.js", "chat-turn.js", "chat-turn-stream.js", "chat-turn-after.js", "chat-turn-agent.js", "entry-menu.js", "answer-kit.js", "answer-cite.js", "answer-ground.js", "answer-tools.js", "map-preview.js", "citation-peek.js", "space-swap.js", "table-block.js", "entry-card.js", "dash-art.js", "scroll-row.js", "confirmed-patterns.js", "value-field.js", "studio.js", "sync-folder.js", "board-embed.js", "web-panel.js", "status-tasks.js", "status-settings.js", "status-quick.js", "status-embedding.js", "status-ai-pill.js", "notes-wire.js", "notes-sync.js", "notes-sidebar.js", "phone-gestures.js", "app-reset.js", "library-bulk.js", "note-groups.js", "chat-ghost.js", "composer-lint.js", "chat-steps.js", "goals-view.js", "tasks-acts.js", "tasks-view.js", "promises-view.js", "ndjson-read.js", "tool-consent.js", "chat-order.js", "chat-folders.js", "doc-agent-review.js", "model-spec.js", "settings-controls-data.js", "settings-controls-lan.js", "settings-controls-maintenance.js", "settings-controls-panes.js", "settings-controls-appearance.js", "settings-controls-learned.js", "settings-controls-adapt.js", "settings-controls-about.js", "tour-sections.js", "meetings-recordings.js", "meetings-recordings-more.js", "settings-log.js", "settings-pane-tools.js", "settings-sections.js", "settings-looks.js", "settings-appearance.js", "shortcut-run.js", "capture-upload.js", "chat-list.js", "chat-forks.js", "palette-notes.js", "batch-more.js", "skill-editor.js", "chat-nudge.js", "ai-tools-late.js", "capture-ask-late.js", "chat-agent-late.js", "chat-attach-late.js", "chat-late.js", "media-late.js", "sheets-selects-late.js", "selection-popup.js", "shell-reminders-late.js", "navigation-late.js", "note-cards-late.js", "notes-list-late.js", "notes-list-view-late.js", "phone-shell-late.js", "settings-late.js", "settings-panes-late.js", "settings-wiring-late.js", "status-bar-late.js", "status-late.js", "timeline-late.js", "skills.js", "palette.js", "editor.js", "capture-save.js", "capture-ask-more.js", "type-focus.js", "row-edit.js", "settings-templates.js", "settings-drafts.js", "diff-words.js", "sidebar-more.js", "side-pane.js", "library-offers.js", "library-bookmark-page.js", "birthdays.js", "contacts-vcf.js", "screensaver-art.js", "screensaver-companion.js", "screensaver-deep.js", "screensaver-home.js", "screensaver-lake.js", "screensaver-life.js", "screensaver-list.js", "screensaver-nature.js", "screensaver-night.js", "screensaver-paint.js", "screensaver-paper.js", "screensaver-pond.js", "screensaver-relief.js", "screensaver-savers.js", "screensaver-sky.js", "screensaver-stage-2d.js", "screensaver-stage.js", "screensaver-tiles.js", "screensaver-tilings.js", "screensaver-wash.js", "screensaver-world.js", "bg-art-scenes.js", "page-outline.js", "page-ahead.js", "timeline-cal-blocks.js", "kept-words.js", "chat-keep.js", "screensaver-travel.js", "screensaver-rooms.js", "screensaver-land.js", "screensaver-forest.js", "screensaver-hills.js", "screensaver-quiet.js", "picture-frame.js", "chart-picture.js", "page-aside.js", "chat-aside.js", "timeline-aside.js")
-LAZY_PIECES += ("chat-copy.js",)
+LAZY_PIECES += ("chat-copy.js", "help-tab.js")
 
 
 @lru_cache(maxsize=1)
@@ -105,7 +105,7 @@ MOVED_OUT = {
     "answer-kit.js": ("answer-cite.js", "answer-ground.js", "answer-tools.js", "answer-foot.js",),
     "ai-tools.js": ("task-steps.js", "chat-tasks.js", "improve-panel.js", "diff-words.js", "feature-model-sheet.js", "gesture-kit.js", "answer-kit.js", "ai-tools-late.js",),
     "menus.js": ("gesture-kit.js", "entry-menu.js", "menus-help.js",),
-    "notes-list.js": ("notes-lazy.js", "notes-wire.js", "notes-sync.js", "notes-sidebar.js", "row-window.js", "notes-list-load.js", "notes-list-view.js", "notes-list-late.js", "notes-list-view-late.js",),
+    "notes-list.js": ("skeleton-memory.js", "notes-lazy.js", "notes-wire.js", "notes-sync.js", "notes-sidebar.js", "row-window.js", "notes-list-load.js", "notes-list-view.js", "notes-list-late.js", "notes-list-view-late.js",),
     "note-cards.js": ("map-preview.js", "entry-card.js", "note-cards-late.js",),
     "markdown.js": ("table-block.js", "board-embed.js"),
     "sheets-selects.js": ("sheets-selects-late.js", "personas-pane.js", "gesture-kit.js", "sidebar-resize.js", "chat-list.js"),
@@ -114,7 +114,7 @@ MOVED_OUT = {
     "library.js": ("library-contents-more.js", "library-contents.js", "library-link-groups.js", "library-selectbars.js", "library-doc-types.js", "library-log.js", "library-render.js", "library-cards.js", "library-create-skills.js", "library-skills-docs.js", "filed.js", "media-acts.js", "library-docs-images.js", "library-ocr-reads.js", "library-ocr-live.js", "library-ocr-regions.js", "library-ocr-text.js", "library-ocr-link.js", "library-ocr-correct.js", "library-ocr-actions.js", "library-ocr-pages.js", "library-ocr-workspace.js", "library-ocr-readers.js", "library-ocr-tools.js", "library-ocr-edit.js", "library-ocr-wire.js", "library-readings.js", "library-media-select.js", "documents-actions.js",),
     "editor.js": ("editor-inline-ai.js", "editor-selection-bar.js", "editor-boot.js", "pick-things.js"),
     "timeline.js": ("timeline-boot.js", "timeline-rows.js", "timeline-scrubber.js", "timeline-late.js",),
-    "selection.js": ("library-pick.js", "selection-popup.js"),
+    "selection.js": ("pick-row.js", "bookmark-kind.js", "library-pick.js", "selection-popup.js"),
     "dashboard.js": ("dash-day.js", "dash-night.js", "dash-orphans.js", "app-features.js", "features-sheet.js", "dash-art.js", "dashboard-activity.js", "dashboard-focus.js", "dashboard-cards.js", "dashboard-widgets.js"),
     "navigation.js": ("load-failed.js", "navigation-scroll.js", "navigation-tabs.js", "page-outline.js", "page-ahead.js", "navigation-late.js",),
     "settings-panes.js": ("app-features.js", "settings-panes-late.js",),
@@ -140,7 +140,7 @@ MOVED_OUT = {
     "documents.js": ("documents-prose-check.js", "documents-complete.js", "documents-suggest-panel.js", "documents-commands.js", "documents-templates.js", "documents-cm-load.js", "documents-find-panel.js", "documents-tablemenu.js", "documents-preview.js", "documents-edit-keys.js", "documents-richpaste.js", "documents-block-ids.js", "documents-links-panels.js", "documents-save.js", "documents-scroll-status.js", "documents-toolbar.js", "documents-live-table.js", "documents-ai-edit.js", "documents-check-ai.js", "documents-file-kind.js", "documents-undo.js", "documents-surface.js", "documents-kept.js", "documents-md-actions.js", "documents-export-ops.js", "documents-wiring.js", "documents-focus.js", "documents-instruments.js", "documents-findings.js",),
     "documents-code.js": ("documents-code-check.js", "documents-code-css.js", "documents-code-emmet.js", "documents-code-tools.js", "documents-code-debug.js", "documents-code-run.js"),
     "documents-prose.js": ("documents-prose-grammar.js", "documents-prose-suggest.js", "documents-prose-fill.js"),
-    "graph.js": ("graph-layout.js", "graph-trace.js", "graph-render.js", "graph-search.js", "graph-popup.js", "graph-popup-more.js", "graph-popup-mentions.js", "graph-minimap.js", "graph-matrix.js", "graph-timeline.js", "graph-subway.js", "graph-tree-wrap.js"),
+    "graph.js": ("graph-layout.js", "graph-trace.js", "graph-render.js", "graph-search.js", "graph-popup.js", "graph-popup-more.js", "graph-popup-mentions.js", "graph-minimap.js", "graph-matrix.js", "graph-timeline.js", "graph-subway.js", "graph-tree-wrap.js", "graph-3d-shape.js", "graph-3d-paint.js", "graph-3d.js", "graph-3d-tour.js"),
     "graph-canvas.js": GRAPH_CANVAS_FILES[1:],
     "avatars.js": ("avatars-mood.js", "avatars-mark.js", "avatars-draw.js", "avatars-draw-body.js", "avatars-draw-face.js", "avatars-draw-held.js", "avatars-lines.js", "avatars-acts.js", "avatars-state.js", "avatars-world.js", "avatars-shape.js", "avatars-spots.js", "avatars-ride.js", "avatars-follow.js", "avatars-travel.js", "avatars-go.js", "avatars-place.js", "avatars-views.js", "avatars-act.js", "avatars-mind.js", "avatars-work.js", "avatars-notice.js", "avatars-build.js", "avatars-sync.js"),
     "atlas.js": ("atlas-geo.js", "atlas-looks.js", "atlas-parts.js", "atlas-body.js", "atlas-classic.js",),
@@ -149,7 +149,7 @@ MOVED_OUT = {
     "whiteboard-library.js": ("whiteboard-library-layers.js",),
     "whiteboard-interchange.js": ("whiteboard-interchange-drawio.js",),
     "bg-art.js": ("bg-art-microbes.js", "bg-art-webs.js", "bg-art-nature.js"),
-    "dash-art.js": ("dash-art-still.js", "dash-art-sky.js", "dash-art-touch.js", "dash-art-view.js"),
+    "dash-art.js": ("dash-art-still.js", "dash-art-sky.js", "dash-art-touch.js", "dash-art-read.js", "dash-art-view.js"),
     "meetings.js": ("meetings-wrap.js", "meetings-recordings.js", "meetings-recordings-more.js", "meetings-recordings-page.js"),
     "whiteboard-format.js": ("whiteboard-format-table.js", "whiteboard-format-colour.js", "whiteboard-format-colour-menu.js", "whiteboard-format-panels.js"),
     "whiteboard-pan.js": ("whiteboard-pan-more.js",),
@@ -168,6 +168,7 @@ LOADS_BEFORE = {"whiteboard-interchange.js": ("whiteboard-interchange-drawio.js"
 _KIT_HEAD = re.compile(r"^ *window\.\w+Kit = window\.\w+Kit \|\| \{ state: \{\} \};\n| *const kit = window\.\w+Kit;\n| *const \{[^}\n]*\} = kit;\n| *Object\.assign\(kit, \{[^}\n]*\}\);\n", re.M)
 
 
+@lru_cache(maxsize=None)  # the same hundred pieces, 14,000 times over at collection
 def _flat(text: str) -> str:
     """One piece of a carved file read as part of one scope: a kit's header, its destructuring and its
     registration are how the pieces share names as separate scripts, so they go, and `kit.name` is `name`
@@ -178,6 +179,7 @@ def _flat(text: str) -> str:
     return re.sub(r"\bkit\.(?!state\b)([A-Za-z_$][\w$]*)", r"\1", flat)
 
 
+@lru_cache(maxsize=None)
 def with_pieces(name: str) -> str:
     """A boot script's text plus the lazy files its code moved into (the kits that share names between
     them flattened back into one scope, see `_flat`)."""
@@ -239,10 +241,10 @@ def app_js_family(path: Path) -> bool:
     return path.resolve() in {p.resolve() for p in pieces}
 
 
-#: lazy-entries.js (2026-10-12) extends app.js's two loader tables, because
-#: app.js is at its boot cap: `Object.assign(LAZY_MODULES, {...})` and
-#: `installStandIns({...})`. A test that reads the bundles or the stand-ins
-#: means both files.
+#: lazy-entries.js holds the bundle table (`const LAZY_MODULES`, out of app.js for
+#: its cap, L-general-7881) and its own additions to it and to app.js's stand-ins:
+#: `Object.assign(LAZY_MODULES, {...})` and `installStandIns({...})`. A test that
+#: reads the stand-ins means both files.
 LAZY_ENTRIES = JS_DIR / "lazy-entries.js"
 
 
@@ -252,12 +254,11 @@ def _block(text: str, opener: str, closer: str) -> str:
 
 
 def lazy_modules_source() -> str:
-    """Every `LAZY_MODULES` row: app.js's table, lazy-entries.js's, then the one documents-mermaid.js adds."""
-    app = APP_JS.read_text(encoding="utf-8")
+    """Every `LAZY_MODULES` row: lazy-entries.js's table and additions, then the one documents-mermaid.js adds."""
     extra = LAZY_ENTRIES.read_text(encoding="utf-8")
     builder = (JS_DIR / "documents-mermaid.js").read_text(encoding="utf-8")
     return (
-        _block(app, "const LAZY_MODULES = {", "\n};\n")
+        _block(extra, "const LAZY_MODULES = {", "\n};\n")
         + "\n"
         + _block(extra, "Object.assign(LAZY_MODULES, {", "\n});\n")
         + "\n"

@@ -1,6 +1,6 @@
 // date-field.js: the panel of a date or time field (UI_MODERNISATION_PLAN
 // Phase 12 decision 5; DESIGN.md, "A date or a time in a form"). A lazy piece
-// (app.js `LAZY_MODULES.dateField`): `enhanceDateField` in sheets-selects.js
+// (lazy-entries.js `LAZY_MODULES.dateField`): `enhanceDateField` in sheets-selects.js
 // draws the face at boot and loads this on the first press. The panel is the
 // help popover shell with the Timeline month pop's grid, or the day's times
 // every 15 minutes in the person's clock; a typed phrase is read by

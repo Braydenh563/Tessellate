@@ -7,7 +7,7 @@ bounded a boot asset, and the audit found 1,384 KB nine days later. This
 reads every `<script src>` and `<link rel="stylesheet">` in `index.html`,
 takes each one's bytes as served (the app's own stripped of comments,
 `api/asset_strip.py`; a vendored file as it is), gzips them as the server
-does, and fails over the caps. Lazy bundles (`LAZY_MODULES` in app.js) and
+does, and fails over the caps. Lazy bundles (`LAZY_MODULES` in lazy-entries.js) and
 the p5 the emblem fetches after load are not in it: this is the boot.
 
 The caps are the measured totals plus 2%, and only ever go down. When a
@@ -125,7 +125,8 @@ def test_the_list_edge_scroll_is_a_lazy_file_not_boot_code():
     lazy = (FRONTEND / "js" / "drag-edge.js").read_text(encoding="utf-8")
     assert lazy.rstrip().endswith("initDragSelectEdgeScroll();")
     app = (FRONTEND / "js" / "app.js").read_text(encoding="utf-8")
-    assert 'dragEdge: ["/js/drag-edge.js"]' in app and '"notePanels", "dragEdge"' in app
+    table = (FRONTEND / "js" / "lazy-entries.js").read_text(encoding="utf-8")
+    assert 'dragEdge: ["/js/drag-edge.js"]' in table and '"notePanels", "dragEdge"' in app
 
 
 def test_a_drag_begun_before_the_edge_scroll_arrives_still_scrolls():

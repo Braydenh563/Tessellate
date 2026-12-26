@@ -15,7 +15,7 @@ somebody typed into the dashboard.
 from __future__ import annotations
 
 import json
-from tests._app_js import with_pieces
+from tests._app_js import with_pieces, lazy_modules_source
 import re
 import shutil
 import subprocess
@@ -25,7 +25,7 @@ from tests._things import THINGS_JS
 
 import pytest
 
-from tessellate.api.settings_apply import QUICK_ACCESS_MAX
+from tessellate.entry.settings_apply import QUICK_ACCESS_MAX
 
 ROOT = Path(__file__).resolve().parents[1]
 DASH = with_pieces("dashboard.js")
@@ -246,7 +246,7 @@ def test_it_is_stored_in_preferences_not_only_the_browser():
 
 
 def test_the_editing_view_is_lazy_and_reachable_before_it_loads():
-    assert 'quickAccess: ["/css/quick-access-lazy.css", "/js/screensaver-list.js", "/js/app-features.js", "/js/quick-access.js"]' in APP
+    assert 'quickAccess: ["/css/quick-access-lazy.css", "/js/screensaver-list.js", "/js/app-features.js", "/js/quick-access.js"]' in lazy_modules_source()
     assert 'quickAccess: ["quickAccessEdit"]' in APP
     page = (ROOT / "frontend" / "index.html").read_text(encoding="utf-8")
     assert "quick-access.js" not in page, "it loads on first use, not at boot"

@@ -170,7 +170,13 @@
   function docRunMenuRows() {
     const { ext } = docFileType();
     const cells = /^\s*(?:#|\/\/|--)\s*%%/m.test(docCmView ? docStr(docCmView.state.doc) : "");
-    const page = Boolean(docRunSyncAvailability.shown[ext]) || ext === "html";
+    const way = docRunWay(ext);
+    const page = Boolean(way.preview) || ext === "html";
+    //: Tests and Debug are always listed: where a type has none, the row is muted and says why.
+    const offered = (id, label, cannot) => {
+      const muted = cannot && { disabled: true, description: cannot, keys: "", run: () => toast(cannot, "info") };
+      return { ...docRunMenuRow(id, label, "run"), ...muted };
+    };
     const input = { label: "ph:keyboard Input lines", title: `The lines ${docRunReads()} reads`, group: "with" };
     input.run = () => {
       if (!docRun) docPanelToggle("output");
@@ -180,10 +186,10 @@
       //: Shift+Enter with nothing selected is a new line, so that row shows no keys.
       !page && (docCmView?.state.selection.main.empty ? { ...docRunMenuRow("run-selection", "Run this statement", "run"), keys: "" } : docRunMenuRow("run-selection", "Run selected lines", "run")),
       cells && docRunMenuRow("run-cell", "Run this cell", "run"),
-      DOC_RUN_TESTS.has(ext) && docRunMenuRow("run-tests", "Run tests", "run"),
-      DOC_DEBUG_KINDS.has(ext) && docRunMenuRow("debug", "Debug", "run"),
+      offered("run-tests", "Run tests", way.no_tests),
+      offered("debug", "Debug", way.no_debug),
       docRunReads() && input,
-      DOC_DEBUG_KINDS.has(ext) && docRunMenuRow("run-data", "Notebook data", "with"),
+      way.debug && docRunMenuRow("run-data", "Notebook data", "with"),
       !page && docRunMenuRow("run-timeout", `Time limit, ${DOC_RUN_TIMEOUT_MS / 1000} seconds`, "with"),
       docRunMenuRow("panel", `${docRun ? "Hide" : "Show"} the panel`, "panel"),
     ].filter(Boolean);
@@ -263,6 +269,7 @@
     for (const id of ["doc-export-zip", "doc-map-headings"]) $(id)?.classList.toggle("hidden", docIsCodeFile());
     $("doc-export-slides")?.classList.toggle("hidden", docIsCodeFile() || ["txt", "csv"].includes(type.ext));
     $("doc-export-zip")?.classList.toggle("hidden", type.ext !== "md");
+    $("doc-export-txt")?.classList.toggle("hidden", type.ext !== "md");
   }
   function syncDocFileType({ prose = true } = {}) {
     const type = docFileType();
@@ -318,7 +325,7 @@
     //: Grid is the csv and tsv document's (documents-csvgrid.js); a grid still showing another file closes.
     for (const grid of document.querySelectorAll("#doc-csv-grid, [data-click-proxy=doc-csv-grid]")) grid.classList.toggle("hidden", type.ext !== "csv");
     if (docViewState.csvGrid?.isOpen() && (type.ext !== "csv" || docViewState.csvGrid.forDoc() !== (currentDoc?.id ?? null))) docViewState.csvGrid.close();
-    $("doc-run-split")?.classList.toggle("hidden", !docRunnable(type));
+    $("doc-run-split")?.classList.toggle("hidden", !type.run);
     docRunMenuMount();
     docProblemsChip.type(type);
     docRunSyncAvailability(type);
@@ -648,6 +655,12 @@
       setLabel(row, "ph:file-svg Download as .svg");
       add($("doc-export-picture"), "before", row);
     }
+    //: Plain text beside the source (L-general-8401): a prose page's words alone (`export.txt`).
+    if (!$("doc-export-txt")) {
+      const row = Object.assign(document.createElement("button"), { id: "doc-export-txt", type: "button", className: "menu-item doc-dock-menu-item", title: "Download the words, with no Markdown" });
+      setLabel(row, "ph:text-t Download as .txt");
+      add($("doc-export-md"), "after", row);
+    }
   })();
 
   //: A code file's phone rows (L-documents-211): Go to line and Go to symbol have a key and no button, so a
@@ -692,7 +705,7 @@
   //: ninth row, behind the layout switches. The rows keep their markup order;
   //: the group is moved, so ids and handlers are untouched.
   const docDownloadGroup = foldDocMenuGroup("ph:download-simple Download or print", [
-    "doc-export-md", "doc-export-svg", "doc-export-picture", "doc-copy-picture", "doc-export-slides", "doc-export-zip", "doc-export-pdf",
+    "doc-export-md", "doc-export-txt", "doc-export-svg", "doc-export-picture", "doc-copy-picture", "doc-export-slides", "doc-export-zip", "doc-export-pdf",
   ]);
   docDownloadGroup?.parentElement?.prepend(docDownloadGroup);
   //: The goal's one door: the status bar shows a goal only while one is set (library-lazy.css).

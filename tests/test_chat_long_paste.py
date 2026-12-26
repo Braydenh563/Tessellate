@@ -15,6 +15,10 @@ from tests._app_js import with_pieces
 pytestmark = pytest.mark.skipif(not shutil.which("node"), reason="needs node")
 
 
+#: The limit has one home: `chatTooLong.most`.
+MOST = re.compile(r"^chatTooLong\.most = 2e4;$", re.M)
+
+
 def _fn(source: str, name: str) -> str:
     match = re.search(rf"^function {name}\(.*?^\}}", source, re.S | re.M)
     assert match, f"{name} is gone"
@@ -34,6 +38,7 @@ const toast = () => {{}};
 const apiJson = async (u, o) => {{ out.posts.push([u, JSON.parse(o.body).content.length]); return {{ id: 9 }}; }};
 const sendChatMessage = (q, o) => {{ out.sent = [q, o]; }};
 {_fn(edit, "chatTooLong")}
+{MOST.search(edit).group(0)}
 chatTooLong(text, true);
 out.draftKept = box.value.length;
 act().then(() => process.stdout.write(JSON.stringify({{ ...out, afterSave: box.value.length }})));
@@ -59,5 +64,5 @@ def test_an_edit_over_the_limit_is_refused_before_the_chat_is_cut():
     then sent: a 25,000-character edit lost the turns after it and was refused
     (W1 A4). The length is checked before the truncate."""
     body = _fn((JS_DIR / "chat-edit.js").read_text(encoding="utf-8"), "editAndResend")
-    guard = body.index("edited.length > 2e4")
+    guard = body.index("edited.length > chatTooLong.most")
     assert guard < body.index("/truncate") and guard < body.index("dropChatBubble")

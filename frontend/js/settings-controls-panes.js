@@ -474,8 +474,20 @@
     list.replaceChildren(...changes.map((change) => changeRow(change)));
   }
 
+  function renderToolChoices(prefs) {
+    //: `#pref-mcp-writes` sits here (Other apps) and was filled only by `renderAutonomousSettings`,
+    //: so after a reload it read off over a preference that was on (L-ui-modernisation-82, deepflows).
+    $("pref-mcp-writes").checked = Boolean(prefs.mcp_writes_enabled);
+    renderToolFocus(prefs.tool_focus || "auto");
+    renderSmallModelMode(prefs.small_model_mode || "auto");
+    renderRunBudget(prefs);
+  }
+
   async function renderToolSettings() {
     renderMcpSnippet();
+    //: From what the app holds, before the ask: the markup's own values read as three changed rows, and "Reset 3
+    //: changes" stood in the title for half a second, then left and moved Expand all by 142px.
+    if (prefsCache) renderToolChoices(prefsCache);
     const list = $("tool-list");
     showSkeletons(list, 4, "li");
     const [catalog, prefs] = await Promise.all([
@@ -491,12 +503,7 @@
       return surfaceFailed(failed, "the tools", renderToolSettings);
     }
     prefsCache = prefs;
-    //: `#pref-mcp-writes` sits here (Other apps) and was filled only by `renderAutonomousSettings`,
-    //: so after a reload it read off over a preference that was on (L-ui-modernisation-82, deepflows).
-    $("pref-mcp-writes").checked = Boolean(prefs.mcp_writes_enabled);
-    renderToolFocus(prefs.tool_focus || "auto");
-    renderSmallModelMode(prefs.small_model_mode || "auto");
-    renderRunBudget(prefs);
+    renderToolChoices(prefs);
     const disabled = new Set(prefs.disabled_tools || []);
     //: A revisit with the same catalog and switches keeps its rows: the rebuild of 73 rows was a 34 to 62 ms
     //: style pass and 41 ms of layout at 4x CPU a few hundred ms after every Tools switch (2026-11-21).

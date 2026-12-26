@@ -59,6 +59,10 @@ THINGS = (
     ("notes_files", rf"{_HOLD}(?:files?|attachments?)"),
     ("notes_reminders", rf"{_HOLD}reminders?"),
     ("notes_tasks", rf"{_HOLD}(?:open )?(?:tasks?|to-?dos?|check ?boxes)"),
+    ("loose", r"notes? with no links? (?:and|or) (?:no )?tags?"),
+    ("to_check", r"notes? with a filing to check|filings? to check"),
+    ("cards_due", r"(?:review ?|study ?|flash ?)?cards? waiting"),
+    ("cards", r"(?:review ?|study ?|flash ?)?cards?"),
     ("unlinked", rf"notes? {_NO}(?:links?|linked)(?: to anything(?: else)?)?|(?:unlinked|orphan(?:ed)?|unconnected|isolated|loose) notes?|{_ARE}(?:unlinked|orphan(?:ed|s)?|unconnected|isolated)|orphans?|unlinked"),
     ("untagged", rf"notes? {_NO}(?:tags?|tagged)|{_ARE}untagged|untagged(?: notes?)?"),
     ("tagged", r"notes? wearing tags"),
@@ -69,7 +73,8 @@ THINGS = (
     ("recordings", r"recordings?|voice (?:notes?|memos?)"),
     ("minutes", r"minutes(?: of (?:recordings?|audio))?"),
     ("storage", r"(?:storage|disk)(?: space)?|space"),
-    ("notes", r"notes?|entry|entries|pages?"),
+    #: Pages that were read are a book's, and what the notes say about them answers.
+    ("notes", r"notes?|entry|entries|pages?(?!(?: (?:did|have|had|do))? i(?:'ve)? read\b)"),
     ("words", r"words?"),
     ("links", r"links?|connections?"),
     ("tags", r"tags?"),
@@ -97,8 +102,17 @@ DONE = r"done|(?<=\bi )do|finish(?:ed|ing)?|complet(?:e|ed|ing)|tick(?:ed)?(?: o
 LEFT = r"not (?:done|finished|completed|ticked(?: off)?)|un(?:finished|done|ticked)|open|left|outstanding|remaining|pending|still to do|to do|incomplete"
 #: Per thing: (what is said, the list it means), the first that is said wins; "" is the plain making and having.
 STATES: dict[str, tuple[tuple[str, str], ...]] = {
-    "notes": ((r"edit(?:ed|ing)?|chang(?:e|ed|ing)|updat(?:e|ed|ing)|rewr(?:ite|ote|itten)|revis(?:e|ed|ing)|touch(?:ed)?|work(?:ed|ing)? on", "edited"),),
+    "notes": ((r"edit(?:ed|ing)?|chang(?:e|ed|ing)|updat(?:e|ed|ing)|rewr(?:ite|ote|itten)|revis(?:e|ed|ing)|touch(?:ed)?|work(?:ed|ing)? on", "edited"),
+        #: "Still open" is a task or a list, not a note that was opened, and "how much did I read" with no note named is what
+        #: the notes say of reading ("|" is where the noun stood).
+        (r"opened|opening|(?<=\bi )open|(?:(?<=\| did i )|(?<=\| have i ))read|look(?:ed)? at", "opened"),
+        (r"consult(?:ed|ing)?|go back to|went back to", "used"),
+    ),
     "words": (),
+    "loose": (),
+    "to_check": (),
+    "cards": ((r"(?:come|coming|came|were|was|are) due|due", "cards"),),
+    "cards_due": (),
     "links": ((r"draw|drew|drawn", "links"),),
     "tags": ((r"use[ds]?|using", "tags"),),
     "categories": ((r"use[ds]?|using", "categories"),),

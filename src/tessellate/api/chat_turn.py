@@ -23,6 +23,7 @@ from tessellate.ai import composer_dialogue, persona_vary, realise, task_routing
 from tessellate.ai.answer_trim import fix_weekdays, to_last_sentence, trim_assistant_padding
 from tessellate.ai.grounding import SentenceGrounder, composed_support, support as grounding_support
 from tessellate.ai.ollama_client import OllamaError
+from tessellate.ai.provider import SaidError
 from tessellate.ai.tools._common import ONLINE_TOOLS
 from tessellate.api import chat_carry, chat_degrade, chat_named_links, chat_pool_linked, chat_ranking, chat_recent
 from tessellate.api.chat_agent import _starter_read
@@ -358,7 +359,8 @@ def _model_stream_events(req: _StreamRequest, prepared: dict, messages: list) ->
             #: already drew as a draft is sent as the answer, under one line
             #: saying the model stopped. After some words (L122) it replaces
             #: them (`answer_final`) rather than following half a sentence.
-            yield from chat_degrade.fallback_events(prepared, stats, composition_tokens, streamed_any)
+            yield from chat_degrade.fallback_events(prepared, stats, composition_tokens, streamed_any,
+                                                    why=exc.line if isinstance(exc, SaidError) else "")
             return
         prefix = "\n\n" if streamed_any else ""
         yield {

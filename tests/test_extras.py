@@ -235,9 +235,21 @@ def test_the_pip_constraint_file_has_no_extras(client, monkeypatch):
 # here, so a future session can see it used to be unavailable and why.
 
 
-def test_an_extra_nothing_calls_yet_says_so(client):
-    extras = {e["id"]: e for e in client.get("/extras").json()["extras"]}
-    assert extras["localllm"]["unavailable"]
+#: localllm was the one unbuilt extra until L-chat-873 built it (2026-12-21);
+#: no row is unbuilt now, so these tests mark it unbuilt to keep the rule tested.
+@pytest.fixture()
+def unbuilt(monkeypatch):
+    import dataclasses
+
+    marked = dataclasses.replace(extras.EXTRAS_BY_ID["localllm"], unavailable="Not built yet.")
+    monkeypatch.setattr(extras, "EXTRAS", tuple(marked if e.id == "localllm" else e for e in extras.EXTRAS))
+    monkeypatch.setitem(extras.EXTRAS_BY_ID, "localllm", marked)
+    return marked
+
+
+def test_an_extra_nothing_calls_yet_says_so(client, unbuilt):
+    extras_listed = {e["id"]: e for e in client.get("/extras").json()["extras"]}
+    assert extras_listed["localllm"]["unavailable"]
 
 
 def test_a_ready_extra_carries_no_such_reason(client):
@@ -247,7 +259,7 @@ def test_a_ready_extra_carries_no_such_reason(client):
     assert extras["documents"]["unavailable"] == ""
 
 
-def test_an_unavailable_extra_is_refused_by_the_server_not_only_the_button(client):
+def test_an_unavailable_extra_is_refused_by_the_server_not_only_the_button(client, unbuilt):
     """The greyed-out button is a courtesy; this is the rule. `core/extras.py`
     is the allowlist, so whether something may be installed belongs there and
     not in app.js: a POST straight at the endpoint has to be refused too."""
@@ -256,7 +268,7 @@ def test_an_unavailable_extra_is_refused_by_the_server_not_only_the_button(clien
     assert "isn't ready" in body["message"]
 
 
-def test_asking_twice_does_not_make_it_ready(client):
+def test_asking_twice_does_not_make_it_ready(client, unbuilt):
     """`reinstall=true` is the escape hatch for a package that is installed and
     broken. An extra nothing calls cannot be in that state, so the flag must
     not be a way round the refusal."""

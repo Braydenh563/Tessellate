@@ -31,7 +31,7 @@ from pathlib import Path
 from tests._design import design_text
 from tests._js_scope import unwrapped
 
-from tests._app_js import LAZY_PIECES, app_js_files
+from tests._app_js import lazy_modules_source, LAZY_PIECES, app_js_files
 
 from tessellate.entry import manager
 from tests._app_js import frontend_text
@@ -171,7 +171,7 @@ def test_the_work_behind_the_menu_is_a_lazy_piece():
     undo) loads on the first click instead."""
     assert ACTIONS.exists()
     assert "attachment-actions.js" in LAZY_PIECES
-    assert re.search(r'attachments:\s*\["/js/attachment-actions\.js"\]', APP_JS)
+    assert re.search(r'attachments:\s*\["/js/attachment-actions\.js"\]', lazy_modules_source())
     entry_points = re.search(r"const LAZY_ENTRY_POINTS = \{(.*?)\n\};", APP_JS, re.S).group(1)
     assert re.search(r'attachments:\s*\["attachmentAction"\]', entry_points)
     actions = ACTIONS.read_text(encoding="utf-8")

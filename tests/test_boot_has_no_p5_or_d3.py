@@ -35,9 +35,8 @@ def test_the_page_has_no_d3_script():
 def test_d3_leads_both_bundles_that_use_it():
     """D22 (2026-11-11): the `library` bundle no longer uses d3; the board code is the `boards`
     bundle (lazy-entries.js), the library files first and then d3 ahead of the first whiteboard file."""
-    app = (JS / "app.js").read_text(encoding="utf-8")
     entries = (JS / "lazy-entries.js").read_text(encoding="utf-8")
-    table = app[app.index("const LAZY_MODULES = {") :]
+    table = entries[entries.index("const LAZY_MODULES = {") :]
     graph = re.search(r"graph: \[([^\]]*)\]", entries).group(1)
     assert re.findall(r'"(/[^"]+)"', graph)[0] == "/vendor/d3.v7.min.js", graph
     library = re.search(r"\n  library: \[(.*?)\]", table, re.S).group(1)

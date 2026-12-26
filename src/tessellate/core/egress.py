@@ -38,7 +38,6 @@ from __future__ import annotations
 
 import functools
 import ipaddress
-import json
 import logging
 import os
 import socket
@@ -50,6 +49,8 @@ from collections.abc import Iterator
 from contextlib import contextmanager
 from datetime import datetime, timezone
 from pathlib import Path
+
+from tessellate.core.jsontext import json_file_dict
 
 #: The file under the data folder that carries the totals across launches.
 LEDGER_NAME = "egress-ledger.json"
@@ -398,6 +399,24 @@ def _bypass_proxies(on: bool) -> None:
         _saved_no_proxy.clear()
 
 
+#: This computer's own names, never asked for through a proxy.
+_LOOPBACK = ("localhost", "127.0.0.1", "::1")
+
+
+def loopback_direct() -> None:
+    """Keep requests to this computer's own model servers off a proxy named in the environment.
+
+    `http_proxy` with no `no_proxy` sends `http://127.0.0.1:11434` (the notes in the prompt with it) to the proxy.
+    Nothing is set when no proxy is named: `no_proxy` alone would hide the system's own proxy settings on Windows
+    and macOS, which are read only when the environment names none."""
+    if not any(os.environ.get(name) for name in ("http_proxy", "HTTP_PROXY", "all_proxy", "ALL_PROXY")):
+        return
+    for name in ("no_proxy", "NO_PROXY"):
+        said = [part.strip() for part in os.environ.get(name, "").split(",") if part.strip()]
+        if "*" not in said:
+            os.environ[name] = ",".join([*said, *(host for host in _LOOPBACK if host not in said)])
+
+
 def offline_lock() -> bool:
     return _lock_state["on"]
 
@@ -460,6 +479,7 @@ def install() -> None:
     """Start watching. Idempotent; an audit hook cannot be removed again,
     which is the property that makes it a record rather than a courtesy."""
     global _installed, _own_names
+    loopback_direct()
     with _lock:
         if _installed:
             return
@@ -545,14 +565,10 @@ def verdict(counts: dict[str, int]) -> str:
 
 
 def _read_ledger(path: Path) -> dict:
-    try:
-        data = json.loads(path.read_text())
-    except (OSError, ValueError):
-        # Missing is the first launch; corrupt is a file somebody edited or a
-        # disk that failed mid-write. Either way the ledger starts again
-        # rather than the receipt failing, and it says when it started.
-        return {}
-    return data if isinstance(data, dict) else {}
+    # Missing is the first launch; corrupt is a file somebody edited or a disk
+    # that failed mid-write. Either way the ledger starts again rather than the
+    # receipt failing, and it says when it started.
+    return json_file_dict(path)
 
 
 def configure(path: Path | None) -> None:

@@ -275,7 +275,7 @@
   min-width: 0;
 }
 .timeline-row-title {
-  font-size: var(--text-md);
+  font-size: var(--text-lg);
   color: var(--ink);
   /* One line. A note whose first line is a paragraph is not a title, and
      letting it wrap is how every card in the old grid became the same
@@ -346,6 +346,10 @@
 @media (min-width: 600px) {
   .timeline-row:not([data-open]) > .timeline-row-when.is-repeat {
     opacity: 0;
+  }
+  /* The first row in view says its day even when a row above, scrolled off, said it first (`leadDay`, timeline-rows.js). */
+  .timeline-feed .timeline-row > .timeline-row-when.is-lead {
+    opacity: 1;
   }
 }
 .timeline-feed[data-density="compact"] .timeline-rows {
@@ -652,7 +656,7 @@
 /* Which way round it is, drawn from the `aria-sort` the head already carries,
    so the mark and the announcement can never disagree. */
 .timeline-table th[aria-sort="ascending"] .timeline-sort::after {
-  content: "\e08e"; /* ph-arrow-up */
+  content: "\e08e"; content: "\e08e" / ""; /* ph-arrow-up */
   margin-left: .35em;
   font-family: Phosphor, sans-serif;
   font-style: normal;
@@ -660,7 +664,7 @@
   line-height: 1;
 }
 .timeline-table th[aria-sort="descending"] .timeline-sort::after {
-  content: "\e03e"; /* ph-arrow-down */
+  content: "\e03e"; content: "\e03e" / ""; /* ph-arrow-down */
   margin-left: .35em;
   font-family: Phosphor, sans-serif;
   font-style: normal;
@@ -754,10 +758,6 @@
    the table's edge and was cut there. In the table it starts on the note's own edge. */
 .timeline-detail-row .timeline-row-actions {
   margin-inline-start: 0;
-}
-/* Nothing counted, nothing to stand in the dock: the search box starts at the bar's own edge. */
-.dock[data-dock-name="timeline"] > .dock-identity:has(> #timeline-count:empty) {
-  display: none;
 }
 /* One space in the whole list: a column repeating its name says nothing. */
 .timeline-one-space .timeline-col-space {
@@ -1202,7 +1202,7 @@
 }
 /* The agent stopped to ask something: the confirm card, but a question is not a
    risk, so its icon is not in the warning colour. */
-.agent-ask > p:first-child > .ph-lead {
+.agent-ask > p:nth-child(1) > .ph-lead {
   color: var(--accent-text);
 }
 .agent-ask-options {
@@ -2048,7 +2048,7 @@
   gap: var(--space-2);
   min-height: var(--notif-line);
 }
-/* The row's action is quiet text at the time line's end, never a block heavier
+/* The row's action is a quiet button at the time line's end, never a block heavier
    than the message. Its target has room of its own: taken back in margins it lay
    over the detail above and the next row below, and its ring was cut. */
 .notif-foot:has(> .notif-cta) {
@@ -2096,7 +2096,7 @@
 }
 #notif-panel .notif-row .notif-read-toggle:hover,
 #notif-panel .notif-row .notif-read-toggle:focus-visible {
-  color: var(--accent-text);
+  color: var(--ink);
 }
 /* The row's two controls, read state then remove (INBOX 508), as the row's
    third column, centred on the row (INBOX 874). Remove is the same quiet
@@ -2560,6 +2560,7 @@
   width: 100vw;
   height: 100vh;
   margin: 0;
+  padding: var(--ring-room);
   border-radius: 0;
   background: var(--page);
 }
@@ -3169,7 +3170,7 @@
 #wb-bg-color-picker:hover,
 #wb-color-picker:focus-visible,
 #wb-bg-color-picker:focus-visible {
-  border-color: var(--accent);
+  border-color: var(--ghost-btn-border-hover);
 }
 #wb-color-picker::-webkit-color-swatch-wrapper,
 #wb-bg-color-picker::-webkit-color-swatch-wrapper {
@@ -3294,7 +3295,7 @@ aside[data-resizable="1"] {
 .saved-look:focus-within {
   transform: translateY(-2px);
   box-shadow: var(--shadow-md);
-  border-color: var(--accent);
+  border-color: var(--edge-hover);
 }
 .saved-look-preview {
   all: unset;
@@ -3515,23 +3516,11 @@ aside[data-resizable="1"] {
   color: var(--muted);
 }
 /* The year menu (INBOX 842): a quiet select beside the month, in the head's
-   own run, so the years take no row of their own. It reads as the month
-   picker does (no fill or edge at rest, the ghost ground under the pointer)
-   and takes the row's control height rather than the select opener's
-   padding, which made it 37px beside the 32px month. */
+   own run, so the years take no row of their own. A strip is a bar, so it is the bar's select (07-whiteboard-misc.css). */
 .timeline-daystrip-head .select-shell > .select-opener {
-  height: max(var(--control-h), var(--target-min));
   min-height: max(var(--control-h), var(--target-min));
   padding-block: 0;
-  border-color: transparent;
-  background: transparent;
-  box-shadow: none;
   font-size: var(--text-md);
-}
-.timeline-daystrip-head .select-shell > .select-opener:hover,
-.timeline-daystrip-head .select-shell > .select-opener:is(:focus-visible, :has(:focus-visible)),
-.timeline-daystrip-head .select-shell > .select-opener[aria-expanded="true"] {
-  background: var(--ghost-btn-bg);
 }
 .timeline-days {
   container-type: inline-size;
@@ -3626,37 +3615,42 @@ aside[data-resizable="1"] {
     flex-basis: 19rem;
   }
 }
-/* The Timeline's dock on a phone is two rows, search and then what narrows and
-   shows it: Kinds sat on a third row of its own (165px of dock before the
-   first day), since the find zone is the full width and Options is the
-   arrange zone's. The zone dissolves: Kinds sits beside the search, and the
-   feed, table and calendar switch has the second row with Options, its icon
-   alone there, and Today (L-general-4722: Calendar was inside Options). The ?
-   sits by Kinds: with Today it wrapped to a third row of 56px. */
+/* The Timeline's dock on a phone is two rows (DESIGN.md, "Page anatomy"): the title with its `?`, the feed, table and
+   calendar switch (L-general-4722: Calendar was inside Options); then the search, Kinds and Options, their icons
+   alone, and Today. */
 @media (max-width: 599.98px) {
   .dock[data-dock-name="timeline"] .dock-find,
+  .dock[data-dock-name="timeline"] .dock-arrange,
   .dock[data-dock-name="timeline"] .dock-actions {
     display: contents;
   }
-  .dock[data-dock-name="timeline"] #timeline-help {
-    order: -1;
-  }
-  .dock[data-dock-name="timeline"] #timeline-jump-today {
-    margin-left: auto;
+  .dock[data-dock-name="timeline"] #timeline-count > span {
+    display: none;
   }
   .dock[data-dock-name="timeline"] .dock-find > .dock-search {
-    order: -2;
+    order: 1;
     flex: 1 1 9rem;
     max-width: none;
   }
-  .dock[data-dock-name="timeline"] #timeline-kinds-menu {
-    order: -1;
-    max-width: 55%;
+  .dock[data-dock-name="timeline"] :where(.dock-menu):is(.dock-menu, #timeline-filter-clear),
+  .dock[data-dock-name="timeline"] #timeline-filter-clear {
+    order: 1;
   }
-  .dock[data-dock-name="timeline"] :is(.timeline-options-word, #timeline-options-menu .dock-menu-caret) {
+  .dock[data-dock-name="timeline"] #timeline-jump-today {
+    order: 2;
+  }
+  /* A row is a finger's height, the switch's with the rest. */
+  .dock[data-dock-name="timeline"] .timeline-view-seg {
+    padding-block: 0;
+  }
+  .dock[data-dock-name="timeline"] #timeline-kinds-label {
+    position: absolute;
+    clip-path: inset(50%);
+  }
+  .dock[data-dock-name="timeline"] :is(.timeline-options-word, .dock-menu > summary > .dock-menu-caret) {
     display: none;
   }
-  .dock[data-dock-name="timeline"] #timeline-options-menu > summary {
+  .dock[data-dock-name="timeline"] > * > .dock-menu > summary {
     min-width: var(--target-min);
     justify-content: center;
   }
@@ -3715,6 +3709,10 @@ aside[data-resizable="1"] {
   #settings-peek > .ph {
     margin: 0;
     font-size: var(--text-body);
+  }
+  /* The Timeline's title row has 306px here, and the word Calendar put the switch under it. */
+  .dock .timeline-view-seg > #timeline-view-calendar::after {
+    content: none;
   }
   /* The timeline's day strip (INBOX 1314, measured at 360x740): the head's
      fixed-width month and the year menu made it 322px in a 300px card, and
@@ -3779,6 +3777,10 @@ aside[data-resizable="1"] {
   color: var(--ink);
   font-variant-numeric: tabular-nums;
 }
+/* A day waits on the calendar's own ground: a fill here is a day chosen or shown. */
+.timeline-monthpop-grid .timeline-monthday.ghost.small:where(:not(:hover, :focus-visible, [aria-pressed="true"], .is-in-strip)) {
+  background: none;
+}
 /* A dot under the number for a day with a page, as the strip's days have. */
 .timeline-monthday.is-written::after {
   content: "";
@@ -3796,7 +3798,8 @@ aside[data-resizable="1"] {
   font-weight: 600;
 }
 /* The seven days the strip is showing now. */
-.timeline-monthday.is-in-strip {
+.timeline-monthday.is-in-strip,
+.timeline-monthpop-grid .timeline-monthday.is-in-strip:is(:hover, :focus-visible) {
   background: var(--accent-soft);
 }
 .timeline-monthday:disabled {

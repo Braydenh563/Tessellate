@@ -36,7 +36,7 @@ globalThis.performance = {{ now: () => 1000 }};
 globalThis.atlasMotionOK = () => true;
 globalThis.atlasTailFrame = {{ covered: () => false }};
 globalThis.atlasBlink = {{ saccade: {{ pace: () => {{}} }}, typing: () => false }};
-globalThis.atlasTailCalm = {{ rest: {{ at: 0, wake: new Set(), sync: (box, state) => (calls.push(state), true) }}, scroll: {{ on: false }} }};
+globalThis.atlasTailCalm = {{ rest: {{ at: 0, wake: new Set(), asks: () => false, sync: (box, state) => (calls.push(state), true) }}, scroll: {{ on: false }} }};
 const atlasRigLower = {{ morph: {{ tick: 100 }} }};
 {run.group(0)}
 const box = {{ isConnected: true, classList: {{ contains: () => false }}, closest: () => null }};

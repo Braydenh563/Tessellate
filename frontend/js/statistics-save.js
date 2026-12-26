@@ -131,20 +131,22 @@
       wrapped.forEach((lines, n) => lines.forEach((line, i) => put(line, xs[n], size, { ...options, at: y + i * (size + 3) })));
       y += Math.max(0, ...wrapped.map((lines) => lines.length - 1)) * (size + 3);
     };
+    //: The counts as the page has them, a row each, two rows side by side.
     const figures = (list) => {
-      const each = 4;
-      const slot = PICTURE_W / each;
-      const xs = Array.from({ length: each }, (_, n) => n * slot);
-      for (let i = 0; i < list.length; i += each) {
-        const some = list.slice(i, i + each);
-        y += i ? 26 : 36;
-        across(some.map((figure) => number(figure.value, figure.shown)), xs, slot - 16, 20, { weight: 600 });
-        for (const line of [(figure) => figure.label, change]) {
-          y += 17;
-          across(some.map(line), xs, slot - 16, 12, { fill: quiet });
-        }
-        y += 8;
+      const half = PICTURE_W / 2;
+      const names = Math.max(0, ...list.map((figure) => widthOf(number(figure.value, figure.shown), 14))) + 14;
+      if (list.length) y += 8;
+      for (let i = 0; i < list.length; i += 2) {
+        const some = list.slice(i, i + 2);
+        y += 22;
+        some.forEach((figure, n) => put(number(figure.value, figure.shown), n * half, 14, { weight: 600 }));
+        across(some.map((figure) => [figure.label, change(figure)].filter(Boolean).join(", ")), [names, half + names], half - names - 16, 13);
       }
+    };
+    const says = (parts, size) => {
+      if (!parts?.length) return;
+      y += size + 12;
+      across([parts.map((part) => part.text ?? part).join("")], [0], PICTURE_W * 0.8, size);
     };
     const head = (title) => {
       y += 32;
@@ -201,6 +203,7 @@
       y += y ? 44 : 16;
       put(title, 0, 17, { weight: 700 });
     };
+    says(page.data.say, 18);
     figures(page.data.headline);
     for (const one of drawnSections(page)) {
       section(one.title);
@@ -210,6 +213,7 @@
         continue;
       }
       const node = page.body.querySelector(`.stats-section[data-section="${one.key}"]`);
+      says(one.say, 13);
       figures(one.figures);
       const plots = (one.charts || []).filter((chart) => !chart.counts && chart.kind !== "bars" && chart.rows.length);
       for (let i = 0; i < plots.length; i += 2) pair(plots.slice(i, i + 2));

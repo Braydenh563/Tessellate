@@ -1,5 +1,5 @@
 (() => {
-  // Lazily loaded (LAZY_MODULES.tagManager in app.js): the tag manager and the
+  // Lazily loaded (LAZY_MODULES.tagManager in lazy-entries.js): the tag manager and the
   // bulk tag dialog run only when someone opens them, so they stay off the boot
   // scripts' gzip budget (tests/test_static_compression.py).
   //
@@ -641,7 +641,7 @@
       label.title = name;
       main.append(glyph, label, manageCountButton(count, () => showTagNotes(name)));
       li.appendChild(main);
-      const menu = kebabMenu(tagMenuItems(name), `Actions for ${name}`, { vertical: true });
+      const menu = kebabMenu(tagMenuItems(name), `Actions for ${name}`);
       menu.classList.add("manage-cat-menu");
       menu.setAttribute("role", "gridcell");
       menu.addEventListener("click", (event) => event.stopPropagation());

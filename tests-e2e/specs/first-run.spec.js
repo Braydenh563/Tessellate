@@ -143,7 +143,7 @@ test("a sealed full backup restores the notebook as it was", async ({ page }) =>
     mimeType: "application/octet-stream",
     buffer: sealed,
   });
-  // It says Restored, then reloads itself to the lock screen 1.2 s later
+  // It says Restored, then reloads itself to the lock screen 3 s later
   // (settings-controls.js); wait for that navigation, not for a guess at it,
   // so openApp cannot start signing in on the page that is about to go.
   const reloaded = page.waitForEvent("domcontentloaded", { timeout: 30_000 });
