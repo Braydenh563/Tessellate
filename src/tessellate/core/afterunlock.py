@@ -40,16 +40,20 @@ SETTLE_SECONDS = 1.5
 #: a second between them, and at 1.0 the work began just before the second.
 QUIET_SECONDS = 2.5
 QUIET_CAP_SECONDS = 12.0
-QUIET_POLL_SECONDS = 0.1
+QUIET_POLL_SECONDS = 0.05
 
 #: **A request never waits behind a warm-up** (L-general-5706: the owner's `/most-opened` 3,003 ms and
 #: `/statistics` 3,682 ms while the start-up work ran). Each piece of that work takes `turn()`, so one runs at a
 #: time, and none begins while a request is being answered or arrived within `CALM_SECONDS`. `LONGEST_HOLD`
 #: keeps a page that polls from holding a piece off for ever.
 CALM_SECONDS = 1.0
+#: Behind the lock screen the calm is this short: a second after each of its own requests left the imports to the
+#: first page, whose small reads then paid for them (`/backups/integrity` 127 to 647 ms).
+LOCKED_CALM_SECONDS = 0.15
 LONGEST_HOLD = 12.0
-#: When the last request arrived (`time.monotonic`; 0 before any). `ai.embeddings.note_request` writes it.
-pulse = {"at": 0.0}
+#: When the last request arrived (`time.monotonic`; 0 before any), written by `ai.embeddings.note_request`, and
+#: how many have no answer begun yet, counted by `api.app_guards.RequestPulse` on the event loop.
+pulse = {"at": 0.0, "waiting": 0}
 #: One start-up job at a time. **No route may take this**: it is held for as long as a job's piece runs.
 _turn = threading.RLock()
 
@@ -128,10 +132,12 @@ def _busy() -> int:
 
 
 def stirring() -> bool:
-    """A request is being answered, or one arrived within the last `CALM_SECONDS`."""
-    if _busy():
+    """A request is being answered, or one arrived within the last `CALM_SECONDS` (`LOCKED_CALM_SECONDS` before the
+    first unlock)."""
+    if pulse["waiting"] > 0 or _busy():
         return True
-    return pulse["at"] > 0 and 0 <= time.monotonic() - pulse["at"] < CALM_SECONDS
+    calm = LOCKED_CALM_SECONDS if armed() else CALM_SECONDS
+    return pulse["at"] > 0 and 0 <= time.monotonic() - pulse["at"] < calm
 
 
 def hold_for_calm(longest: float | None = None) -> None:
