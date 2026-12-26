@@ -376,7 +376,8 @@ function tabSkeletonPiece(style, bars = true) {
 // outright rather than matching opening/closing pairs, which handles a
 // truncated run the same way as a complete one.
 function stripMarkdownPreview(text) {
-  return previewBlocks(text)
+  //: An embed is said by what it embeds (L-ui-modernisation-9200): the timeline titles a row from this.
+  return wikiLinks.embedsNamed(previewBlocks(text))
     //: A task's priority mark is its chip on the list, not words to read back (L-general-4703).
     .replace(/(?<=^|[ \t])!(high|low)\b[ \t]*/gi, "")
     .replace(/^#{1,6}\s+/gm, "")

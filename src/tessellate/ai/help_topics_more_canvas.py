@@ -575,6 +575,7 @@ CANVAS_TOPICS: list[dict] = [
             "- On a board, double-click a diagram object.\n"
             "- In Chat or Ask, a reply's diagram has Open as a diagram and a ... menu under it.\n"
             "- Type ![[name]] in a note or a document to draw that diagram there, with a line that opens it.\n"
+            "- A note that holds only an embed is listed by the name of what it embeds.\n"
             "- /diagram and a board's Insert list your diagrams, then New diagram: an empty builder whose Done embeds that file.\n"
             "## Save and copy\n- That menu, a Live diagram's corner menu and the editor's ... menu have Save as (SVG, PNG) and Copy as (Picture, Mermaid, SVG).\n"
             "- A diagram's Library card menu has the same pictures.\n"
