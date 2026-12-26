@@ -107,3 +107,10 @@ def test_the_week_ahead_is_said_only_where_a_day_to_come_is(ask, kind, week):
 def test_with_a_model_the_tour_never_speaks_of_being_without_one():
     said = {capability.overview("what can you do", model_running=True, voice=voice, seed=str(n)) for n in range(40) for voice in ("natural", "professional")}
     assert not [text for text in said if "ithout a model" in text or "no model" in text or "On my own" in text]
+
+
+@pytest.mark.parametrize("style", librarian.STYLE_HINTS)
+def test_a_turn_with_no_notes_is_not_told_to_mention_them(style):
+    """The lesson gained "A hidden connection to the notes": one hint asked for a link between notes, the next forbade it."""
+    system = librarian.build_conversational_messages("teach me the quadratic equation", "general", style=style)[0]["content"]
+    assert "link between notes" not in system and "every relevant note" not in system

@@ -303,6 +303,11 @@ STYLE_HINTS = {
     "concise": "Be as brief as possible, bullet points are fine.",
     "detailed": "Be thorough: mention every relevant note and add context.",
 }
+#: The same tones for a turn with no notes in its prompt. "Mention a link between notes when you spot one" beside "do not
+#: mention the notes" gave a maths lesson a section called "A hidden connection to the notes" (2B model, 2026-12-26).
+STYLE_HINTS_NO_NOTES = {
+    **STYLE_HINTS, "friendly": "Be warm and conversational, a little curious. Keep it brief.", "detailed": "Be thorough and add context.",
+}
 
 
 #: **The local profile's share of the system prompt, capped.** Settings, Your
@@ -545,7 +550,7 @@ def build_conversational_messages(
     reply in them.
     """
     persona = (persona_prompt or DEFAULT_PERSONA).strip()
-    style_hint = tone.style_hint_for(style, persona, STYLE_HINTS, DEFAULT_PERSONA)
+    style_hint = tone.style_hint_for(style, persona, STYLE_HINTS_NO_NOTES, DEFAULT_PERSONA)
     profile_hint = f" About the user: {profile.strip()}" if profile.strip() else ""
     if intent == "about_app":
         brief = f"{ABOUT_APP_BRIEF}\n\nWhat you can do: {CAPABILITIES}"
