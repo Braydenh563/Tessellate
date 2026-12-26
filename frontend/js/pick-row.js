@@ -7,6 +7,25 @@
 // "choose from your notebook" dialog (`pickerDialog`), its list and a note's second line, out of selection.js (2026-12-26, the same budget): every bundle with a caller names this file first.
 
 (() => {
+  //: The empty state recipe (`.empty-state`): one sentence and, where there is
+  //: one, the one thing to do about it.
+  function notePickerEmpty(list, text, action) {
+    const li = document.createElement("li");
+    li.className = "empty-state note-picker-empty";
+    const line = document.createElement("p");
+    line.textContent = text;
+    li.appendChild(line);
+    if (action) {
+      const button = document.createElement("button");
+      button.type = "button";
+      button.className = "ghost small";
+      setLabel(button, action.label);
+      button.addEventListener("click", action.run);
+      li.appendChild(button);
+    }
+    list.appendChild(li);
+  }
+
   function notePickerRow(shape, row) {
     const li = document.createElement("li");
     const label = document.createElement("label");
@@ -299,7 +318,7 @@
 
   //: The file's whole surface: what other files and the stand-ins call (ranked row 37a).
   Object.assign(window, {
-    notePickerRow, noteFieldPickButton, pickerDialog, pickerListState, pickerEmpty, pickerListbox, pickerNoteAbout,
+    notePickerEmpty, notePickerRow, noteFieldPickButton, pickerDialog, pickerListState, pickerEmpty, pickerListbox, pickerNoteAbout,
     NOTE_PICK_HINT,
   });
 })();
