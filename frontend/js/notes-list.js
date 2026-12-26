@@ -1570,11 +1570,12 @@ function loadEmbedDocuments() {
 //: The name is held to Phosphor's own character set, and it is only ever a
 //: class: nothing typed reaches the markup.
 const INLINE_ICON_RE = /:ph-([a-z0-9-]+):/g;
+//: A box inside a line of words.
+const INLINE_BOX_RE = /\[([ xX])\](?!\S)/;
 
 function appendPlainText(element, text) {
   let cursor = 0;
-  const found = [...text.matchAll(/\[([ xX])\](?!\S)|:ph-([a-z0-9-]+):/g)];
-  for (const [i, match] of found.entries()) {
+  for (const match of text.matchAll(new RegExp(`${INLINE_BOX_RE.source}|:ph-([a-z0-9-]+):`, "g"))) {
     const icon = match[2] && appendPlainText.icon?.(match[2]);
     if (match[2] && !icon) continue;
     element.append(text.slice(cursor, match.index));
@@ -1585,7 +1586,7 @@ function appendPlainText(element, text) {
       box.className = "md-task-inline";
       box.disabled = true;
       box.checked = match[1] !== " ";
-      box.ariaLabel = appendPlainText.taskName(box.checked, text.slice(match.index + 3, found.slice(i + 1).find((m) => m[1])?.index));
+      box.ariaLabel = appendPlainText.taskName(box.checked, text.slice(match.index + 3));
       element.append(box);
     }
     cursor = match.index + match[0].length;
@@ -1594,7 +1595,7 @@ function appendPlainText(element, text) {
 }
 
 //: A task box is named by its task, so two in one note are told apart (L-world-class-963).
-appendPlainText.taskName = (done, words) => `${done ? "Done" : "To do"}: ${words.match(/.*/)[0].replace(/[*_`~[\]]/g, "").trim()}`;
+appendPlainText.taskName = (done, words) => `${done ? "Done" : "To do"}: ${words.split(new RegExp(`\\n|${INLINE_BOX_RE.source}`))[0].replace(/[*_`~[\]]/g, "").trim()}`;
 
 function highlightIconsInto(element, text, terms) {
   if (!text.includes(":ph-")) {

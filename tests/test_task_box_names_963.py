@@ -22,6 +22,7 @@ def _slice(name: str, start: str, end: str) -> str:
 
 def test_an_inline_box_and_a_named_task():
     helper = _slice("notes-list.js", "appendPlainText.taskName =", "\n")
+    helper = _slice("notes-list.js", "const INLINE_BOX_RE", "\n") + "\n" + helper
     inline = _slice("notes-list.js", "function appendPlainText(", "//: A task box is named")
     js = f"""
 const document = {{ createElement: () => ({{}}) }};
