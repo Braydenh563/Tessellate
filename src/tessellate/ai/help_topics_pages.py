@@ -723,7 +723,7 @@ PAGE_TOPICS: list[dict] = [
             "- A reminder naming a person or topic your notes know offers Brief: promises, then their last notes.\n"
             "## Other calendars\n- Add all to calendar (.ics) in the More menu saves every upcoming one, each with its due or early alert.\n"
             "- Add to Google Calendar and Add to Outlook open that service's page, only when you press them.\n"
-            "- Import a calendar (.ics) as reminders or events. It names what it skipped, and any repeat it could only bring in once."
+            "- Import a calendar (.ics) as reminders or events. Repeats keep their skipped and moved days; what was left out, or came in only once, is named."
         ),
     },
     {

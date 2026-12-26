@@ -255,14 +255,21 @@ def _apply_when(event: IcsReminder, name: str, params: dict[str, str], value: st
     elif name == "RECURRENCE-ID":
         event.instead_of = _anchor(value, params, local, event.zones)
         event.from_here_on = params.get("RANGE", "").upper() == "THISANDFUTURE"
-    elif name == "X-TESSELLATE-ID":
-        event.override_id = _own_id(value.strip())
-    elif name == "X-TESSELLATE-REPEAT":
-        event.was_monthly = value.strip().lower() == "monthly"
-    elif name == "X-TESSELLATE-KIND":
-        event.kind = value.strip().lower()
     elif name == "RRULE":
         event.rule = value.strip().upper()
+    else:
+        return _apply_ours(event, name, value.strip())
+    return True
+
+
+def _apply_ours(event: IcsReminder, name: str, value: str) -> bool:
+    """What only this app's own export writes; False for any other property."""
+    if name == "X-TESSELLATE-ID":
+        event.override_id = _own_id(value)
+    elif name == "X-TESSELLATE-REPEAT":
+        event.was_monthly = value.lower() == "monthly"
+    elif name == "X-TESSELLATE-KIND":
+        event.kind = value.lower()
     else:
         return False
     return True

@@ -22,6 +22,11 @@ _TIMES = ("due_at", "end_at", "deleted_at", "done_at")
 _COUNTS = {"alert_minutes": 43200, "repeat_day": 31}
 
 
+def _skips_of(line: dict) -> str | None:
+    """The days a synced series leaves out, as the store keeps them: only what reads as one."""
+    return event_times.kept_skips(event_times.skipped(json.dumps(line.get("skip_dates") or [])))
+
+
 class Reminders(Kind):
     name = "reminder"
     said = "reminder"
@@ -65,7 +70,7 @@ class Reminders(Kind):
             "importance": reminder_detail.importance_of(line.get("importance")),
             "recurring": recognise_reminders.kept_repeat(str(line.get("recurring") or "none")),
             **{k: n if type(n) is int and 0 < n <= _COUNTS[k] else None for k, n in counts.items()},
-            "skip_dates": event_times.kept_skips(event_times.skipped(json.dumps(line.get("skip_dates") or []))),
+            "skip_dates": _skips_of(line),
             # `done` stamps `done_at` with now, so the time it was ticked is set after it.
             "done": line.get("done") is True, **times}
 

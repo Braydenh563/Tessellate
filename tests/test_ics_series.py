@@ -369,7 +369,8 @@ def test_a_zone_name_with_a_colon_is_read_whole_with_or_without_quotes(tzid, due
 
 
 def _zoned(tzid: str, *events: str) -> str:
-    part = lambda kind, start, to, rule: [f"BEGIN:{kind}", f"DTSTART:{start}", "TZOFFSETFROM:+0000", f"TZOFFSETTO:{to}", *rule, f"END:{kind}"]
+    def part(kind, start, to, rule):
+        return [f"BEGIN:{kind}", f"DTSTART:{start}", "TZOFFSETFROM:+0000", f"TZOFFSETTO:{to}", *rule, f"END:{kind}"]
     zone = ["BEGIN:VTIMEZONE", f"TZID:{tzid}", *part("STANDARD", "16010101T030000", "+0545", ["RRULE:FREQ=YEARLY;BYDAY=-1SU;BYMONTH=10"]),
             *part("DAYLIGHT", "16010101T020000", "+0645", ["RRULE:FREQ=YEARLY;BYDAY=-1SU;BYMONTH=3"]), "END:VTIMEZONE"]
     #: After the event, as nothing says a zone comes first.

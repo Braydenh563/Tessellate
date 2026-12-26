@@ -14,6 +14,8 @@ from datetime import datetime, timedelta, timezone, tzinfo
 from functools import lru_cache
 from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
+from tessellate.ai import recognise_rules
+
 #: Windows name: (IANA zone, the words of the display name after its "(UTC+..)").
 WINDOWS: dict[str, tuple[str, str]] = {
     "Dateline Standard Time": ("Etc/GMT+12", "International Date Line West"),
@@ -194,7 +196,7 @@ def zone_named(tzid: str) -> tzinfo | None:
     return next((zone for tail in tails if (zone := _iana(tail)) is not None), None)
 
 
-_CODES = ("MO", "TU", "WE", "TH", "FR", "SA", "SU")
+_CODES = recognise_rules._WEEKDAY_CODES
 
 
 class _Written(tzinfo):
@@ -273,9 +275,8 @@ def _written(parts: list[dict[str, str]]) -> _Written | None:
         return None
 
 
-def written_zones(lines) -> dict[str, tzinfo]:  # noqa: ANN001
-    """The zones a file describes itself, by TZID; `lines` are its (name, value) pairs in order."""
-    out: dict[str, tzinfo] = {}
+def _blocks(lines):  # noqa: ANN001, ANN202
+    """(TZID, its STANDARD and DAYLIGHT parts) for each VTIMEZONE in a file's (name, value) pairs."""
     name, parts, part = None, None, None
     for key, value in lines:
         word = value.strip().upper()
@@ -283,17 +284,21 @@ def written_zones(lines) -> dict[str, tzinfo]:  # noqa: ANN001
             name, parts, part = None, [], None
         elif parts is None:
             continue
-        elif key == "BEGIN" and word in ("STANDARD", "DAYLIGHT"):
-            part = {}
-        elif key == "END" and word in ("STANDARD", "DAYLIGHT") and part is not None:
-            parts.append(part)
-            part = None
+        elif word in ("STANDARD", "DAYLIGHT") and key in ("BEGIN", "END"):
+            if key == "BEGIN":
+                part = {}
+            elif part is not None:
+                parts.append(part)
+                part = None
         elif key == "END" and word == "VTIMEZONE":
-            if name and parts and (zone := _written(parts)):
-                out[name] = zone
+            yield name, parts
             parts = None
         elif part is not None:
             part[key] = value
         elif key == "TZID":
             name = value.strip()
-    return out
+
+
+def written_zones(lines) -> dict[str, tzinfo]:  # noqa: ANN001
+    """The zones a file describes itself, by TZID; `lines` are its (name, value) pairs in order."""
+    return {name: zone for name, parts in _blocks(lines) if name and parts and (zone := _written(parts))}
