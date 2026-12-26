@@ -171,6 +171,7 @@ def test_a_battery_saver_is_dark_seldom_drawn_and_never_in_one_place(seen, name)
 def test_no_ice_comes_under_the_time(seen):
     """Window frost grows for ten minutes round the patch somebody breathed on, and the time stands in that patch."""
     assert seen["frost"]["iced"] == 0
+    assert seen["windows"]["iced"] == 0  # no roof under the time
 
 
 def test_a_battery_saver_follows_the_window_to_another_size(seen):

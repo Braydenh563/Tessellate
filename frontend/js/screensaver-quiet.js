@@ -557,7 +557,14 @@
       step();
       run.later("window", 1000 + roll() * 2200, each);
     };
-    kit.placed = (more, box) => [(w - box.offsetWidth) * more.of(0.05, 0.95), h * more.of(0.03, 0.16)];
+    //: In the sky, over the lowest roofs of a few places tried: a tower had stood behind the date.
+    kit.placed = (more, box) => {
+      const [bw, bh] = [box.offsetWidth, box.offsetHeight];
+      const under = (x) => Math.min(...town.blocks.filter((b) => b.x < x + bw && b.x + b.w > x).map((b) => b.y - b.high));
+      const spots = Array.from({ length: 8 }, () => (w - bw) * more.of(0.05, 0.95)).map((x) => [x, under(x) - bh - h * 0.015]);
+      const [x, low] = spots.find(([, room]) => room > h * 0.03) || spots.reduce((a, b) => (b[1] > a[1] ? b : a));
+      return [x, Math.max(0, Math.min(low, h * more.of(0.03, 0.16)))];
+    };
     clock(kit, { small: true, onminute: () => { if (count % CITY_MIN === 0) whole(); count += 1; } });
     if (!run.quiet) run.later("window", 1500, each);
   }
