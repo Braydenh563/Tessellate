@@ -69,3 +69,10 @@ def test_who_was_met_each_with_the_last_time(session, asked):
 def test_a_stretch_with_no_meeting_says_so(session):
     assert parity_reads.answer(session, "who did I meet yesterday") == "No meeting note is dated yesterday."
     assert parity_reads.answer(session, "who have I met about the boat") is None
+
+
+@pytest.mark.parametrize("asked", ["summarise the budget", "how did the budget go", "recap the budget"])
+def test_an_empty_meeting_does_not_take_the_question_from_other_notes(client, session, asked):
+    client.post("/entries", json={"content": "# Budget\n\nRent is 900 a month and the float is 250."})
+    assert parity_reads.answer(session, asked) is None
+

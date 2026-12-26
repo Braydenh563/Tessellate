@@ -51,7 +51,7 @@ def _tasks(meeting: Meeting) -> list[str]:
 def _came_to(meeting: Meeting) -> str:
     decided = [f"- Decided: {wiki_plain(d)}" for d in shape.section_items(meeting.content, shape.DECISIONS)]
     lines = [*_capped(_written(meeting, shape.NOTES)), *_capped(decided), *_capped(_tasks(meeting))]
-    return "\n".join(lines) or "Nothing is written in it yet."
+    return "\n".join(lines)
 
 
 def _headed(meeting: Meeting) -> str:
@@ -79,10 +79,17 @@ def _about(session: Session, found: re.Match) -> str | None:
     if found.group("loose") and " " not in title.strip():
         return None
     ahead, held = meetings_ask.titled(session, title)
+    #: An empty meeting of that name never takes the question from the notes, unless a meeting is asked about.
+    meant = meetings_ask.about_a_meeting(found.string)
     if held:
-        return "\n\n".join(filter(None, [_headed(held[0]), _came_to(held[0]), _others(len(held) - 1, ahead)]))
+        came_to = _came_to(held[0])
+        if not came_to and not meant:
+            return None
+        return "\n\n".join(filter(None, [_headed(held[0]), came_to or "Nothing is written in it yet.", _others(len(held) - 1, ahead)]))
     if ahead:
         agenda = _capped(_written(ahead[0], shape.AGENDA))
+        if not agenda and not meant:
+            return None
         return "\n\n".join([f"{_headed(ahead[0])[:-1]}, is still to come.", *(["**Agenda**\n" + "\n".join(agenda)] if agenda else [])])
     return None
 
