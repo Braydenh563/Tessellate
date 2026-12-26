@@ -73,6 +73,7 @@ below). Versioning is `0.x` while the app stabilises.
 - Undoing the answer to a guess puts the keyboard focus back on it.
 - A guess written in two notes keeps its answer when one goes, is not asked again for a changed full stop, cannot be marked before its day, and "this weekend" is asked after Sunday.
 - Speed: in a big, tagged notebook (2,000 notes), saving a note takes under half the time, suggested tags for a draft come 4 to 6 times sooner, the Notes filter box answers each key in 11 ms where it took 28, and the Tidy badge is counted a quarter faster.
+- Live captions: when the helper does not start, the message says to restart Tessellate first, and to reinstall only if that does not help.
 - Live captions: when the helper has stopped, the message says to restart Tessellate first, which is enough; reinstalling is for when it stops again.
 - Screen readers: a note card in the list is named by its title or first line, not by every word on it.
 - Screen readers: a due reminder's notice says it is a reminder, and a notice's button labels are no longer read as part of its words.
