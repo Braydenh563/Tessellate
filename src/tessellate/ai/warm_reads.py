@@ -6,7 +6,9 @@ At 200 notes `/insights/patterns`, `/insights/day` and `/read` answer in 10 to
 import until `realise._unchecked`), and the recogniser compiles its date and window patterns on first
 use. Neither is per note, so the fix is to spend them on the job pool right
 after the unlock (`api/app.py` `_warm_search_at_launch`), once per process,
-and to fill the existing fact cache; nothing new is cached per notebook.
+and to fill the existing fact cache; nothing new is cached per notebook. A lock
+empties what was read of the notes, so the unlock after it reads them again
+(`emptied`, L-general-8551).
 """
 
 from __future__ import annotations
@@ -14,9 +16,12 @@ from __future__ import annotations
 import logging
 from datetime import date, datetime, timedelta
 
+from tessellate.core import text_memo
+
 logger = logging.getLogger(__name__)
 
-_DONE = {"ran": False}
+#: `at`: how often the memories had been let go (`text_memo.times_forgotten`) when this last filled them.
+_DONE: dict = {"ran": False, "at": None}
 
 #: Enough notes for each Patterns rule to run its recogniser: the same shapes a notebook has.
 _NOTES = [
@@ -27,14 +32,19 @@ _NOTES = [
 ]
 
 
+def emptied() -> bool:
+    """Whether what `warm` read of the notes has been let go since: a lock does that."""
+    return _DONE["at"] is not None and _DONE["at"] != text_memo.times_forgotten()
+
+
 def warm(session_factory=None) -> None:  # noqa: ANN001
     """Run each route's cold path once, and read the newest notes' facts into
     `factgraph`'s cache (built once per note revision, about 3 ms a note, so a
     cold `/insights/patterns` at 200 notes took 0.7 s); a failure leaves the
     first request to pay as before."""
-    if _DONE["ran"]:
+    if _DONE["ran"] and not emptied():
         return
-    _DONE["ran"] = True
+    _DONE.update(ran=True, at=text_memo.times_forgotten())
     try:
         from tessellate.ai import insights, reading, realise
 
@@ -60,9 +70,9 @@ def warm(session_factory=None) -> None:  # noqa: ANN001
 
 
 def warm_in_background(session_factory) -> None:  # noqa: ANN001
-    """Queue `warm` on the job pool once per process: a run already made
-    queues nothing, so no second "Warming up" row reaches the history."""
-    if _DONE["ran"]:
+    """Queue `warm` on the job pool, once until a lock empties it: a run already
+    made queues nothing, so no second "Warming up" row reaches the history."""
+    if _DONE["ran"] and not emptied():
         return
     from tessellate.core import jobs
 

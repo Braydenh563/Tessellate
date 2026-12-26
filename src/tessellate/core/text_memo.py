@@ -22,6 +22,8 @@ from typing import Any, TypeVar
 _F = TypeVar("_F", bound=Callable[..., Any])
 
 _clears: list[Callable[[], Any]] = []
+#: How many times everything here has been let go.
+_forgotten = [0]
 
 
 def register(clear: Callable[[], Any]) -> None:
@@ -73,7 +75,13 @@ class Rows:
         return len(self._rows)
 
 
+def times_forgotten() -> int:
+    """A count that moves with each `forget`: what was filled at another count is gone (`ai/warm_reads.py`)."""
+    return _forgotten[0]
+
+
 def forget() -> None:
     """Empty every cache registered here."""
+    _forgotten[0] += 1
     for clear in _clears.copy():
         clear()

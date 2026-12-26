@@ -7,6 +7,7 @@ below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
 
+- Speed: after a lock and an unlock, Patterns and Statistics are ready again as they are after a start (Patterns 57 ms at 1,888 notes, from 1.2 seconds); before, the first look at each read every note while you waited (L-general-8551).
 - Speed: switching between light and dark with a background on works out the page's look once instead of three times, so the new theme shows about a third sooner on a slow computer (320 ms from 450 to 525), and the quiet text changes with it instead of a moment later (L-general-6850).
 - Speed: a message, a menu, a background's picture or a batch of a list coming or going no longer makes the browser work out the look of most of the page again: 837 elements before, 26 now, and with Settings open 1,303 before, 113 now (L-general-8554).
 - Lag log: a row for a busy frame loop says who asked for the frames and whether anyone was using the page ("asked by gcFrameEnd, no input for 12 s"), so a pan no longer reads like a page redrawing by itself (L-general-6359).

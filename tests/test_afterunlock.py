@@ -20,6 +20,7 @@ def _clean(monkeypatch):
     monkeypatch.setattr(afterunlock, "QUIET_SECONDS", 0)
     monkeypatch.setattr(afterunlock, "_state", {"armed": False, "fired": False})
     monkeypatch.setattr(afterunlock, "_pending", [])
+    monkeypatch.setattr(afterunlock, "_again", [])
 
 
 def test_a_launch_with_no_password_runs_the_work_at_once():
@@ -145,3 +146,15 @@ def test_a_page_that_never_ends_does_not_stop_the_launch_work(monkeypatch):
     clock[0] = 1.0
     turns.rest()
     assert clock[0] == pytest.approx(1.0 + turns.LONGEST, abs=0.01)
+
+
+def test_a_later_unlock_does_again_only_what_is_due():
+    ran, done, due = [], threading.Event(), [False]
+    afterunlock.arm()
+    afterunlock.again("reads", lambda: due[0], lambda: (ran.append("reads"), done.set()))
+    afterunlock.fire()
+    afterunlock.fire()
+    assert ran == [], "the first unlock has its own work, and the second found nothing to do"
+    due[0] = True
+    afterunlock.fire()
+    assert done.wait(2) and ran == ["reads"]

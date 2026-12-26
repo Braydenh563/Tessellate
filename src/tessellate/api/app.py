@@ -1034,6 +1034,7 @@ def _start_services() -> Path:
     search_query.configure_before(deps.get_config().get_preference("before_includes_day", False))
     if deps.get_config().get_preference("warm_search_model_at_launch", True):
         afterunlock.defer("search-warmup", _warm_search_at_launch)
+        _warm_reads_again()
     afterunlock.defer("tidy-warmup", _warm_tidy_at_launch)
     # The filing model's warm-up and the retry of stand-ins are *not* started
     # here: `create_app` runs for every test app too, and a model call at
@@ -1074,6 +1075,18 @@ def _warm_tidy_at_launch() -> None:
         from tessellate.api import routes_tidy
 
         routes_tidy.warm_summary()
+
+
+def _warm_reads_again() -> None:
+    """A lock lets go of all that was read of the notes, so the unlock after it reads them again behind the page, as the
+    first one did (L-general-8551)."""
+    from tessellate.ai import warm_reads
+    from tessellate.core import power
+
+    afterunlock.again(
+        "reads-again", lambda: warm_reads.emptied() and power.allowed("warmup"),
+        lambda: warm_reads.warm_in_background(deps.get_db().session),
+    )
 
 
 def _warm_search_at_launch() -> None:

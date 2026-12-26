@@ -12,7 +12,7 @@ import subprocess
 import sys
 
 from tessellate.ai import factgraph, insights, promises, realise, warm_reads
-from tessellate.core import deps
+from tessellate.core import afterunlock, deps, jobs, text_memo
 
 
 def _seed(client, count: int) -> None:
@@ -83,3 +83,25 @@ def test_the_plural_engine_is_not_made_to_check_types_as_it_loads():
         "print(realise.plural_of('box'), realise.with_article('hour'), realise.count_noun(2, 'category'), typeguard.typechecked is whole)"
     )], capture_output=True, text=True, check=False, env={**os.environ, "PYTHONPATH": os.pathsep.join(sys.path)})
     assert said.stdout.split("\n")[0] == "boxes an hour two categories True", said.stderr[-800:]
+
+
+def test_an_unlock_after_a_lock_reads_the_notes_again_and_another_device_does_not(client, monkeypatch):
+    """L-general-8551: a lock lets go of what was read of the notes, and the work that had read them ran once a process."""
+    _seed(client, 3)
+    ran: list[str] = []
+    monkeypatch.setattr(afterunlock.jobs, "thread", lambda _name, run: run())
+    monkeypatch.setattr(afterunlock, "SETTLE_SECONDS", 0)
+    monkeypatch.setattr(afterunlock, "_wait_for_quiet", lambda: None)
+    monkeypatch.setattr(jobs, "enqueue", lambda kind, func, *args, **_named: ran.append(kind) if func is warm_reads.warm and func(*args) is None else None)
+    monkeypatch.setitem(warm_reads._DONE, "ran", False)
+    monkeypatch.setitem(warm_reads._DONE, "at", None)
+    warm_reads.warm(deps.get_db().session)
+    afterunlock.fire()
+    assert ran == [], "nothing was let go: another device's unlock reads nothing again"
+    text_memo.forget()
+    assert len(promises._READ) == 0
+    afterunlock.fire()
+    assert ran == ["warm"]
+    assert len(promises._READ) == 3
+    afterunlock.fire()
+    assert ran == ["warm"]
