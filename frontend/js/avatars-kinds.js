@@ -39,7 +39,7 @@
   // --- shared pieces ------------------------------------------------------------------
   const roundEars = (cx, cy, r, fill, inner) => both([`o ${cx} ${cy} ${r}`, fill], [`o ${cx + 0.6} ${cy + 0.6} ${r * 0.56}`, inner, 0]);
   const flipper = { l: "M13.5 56 Q6 60 1 66", w: 8.5 };
-  const webbed = [["M25.5 82 L13 91 Q18 89 20 92 Q24 89 27 92 Q30 89 33 90 L29 82 Z", "#f28e2c"]];
+  const webbed = [["M25 70 L25 82 L13 91 Q18 89 20 92 Q24 89 27 92 Q30 89 32 90 L30 82 L30 70 Z", "#f28e2c"]];
   const burst = (cx, cy, r, spikes, depth, fill, ry = r) => {
     const points = Array.from({ length: spikes * 2 }, (_, i) => {
       const a = (Math.PI * i) / spikes - Math.PI / 2;
@@ -315,5 +315,15 @@
     Object.assign(creature, extra);
     for (const key of ROWS) if (creature[key]?.length) creature[key] = creature[key].map(([d, ...rest]) => [tuckPath(d), ...rest]);
   }
-  Object.assign(K, { nmOutline });
+  /** The gloss on a bare crown. The round head's is drawn by hand; a head of its own shape has the piece of its own outline
+   *  left of the crown, drawn in towards the middle, so the light lies on the head and never beside it. */
+  const nmSheen = (ctx, parent) => {
+    const { creature, bodyPath } = ctx;
+    const look = { class: "nmc-sheen", fill: "none", stroke: "#ffffff", "stroke-opacity": 0.55, "stroke-width": 2.2, "stroke-linecap": "round" };
+    const round = bodyPath.includes("C5 14 16 4 32 4");
+    if (round || !creature) return ctx.make("path", { ...look, d: "M12 14 Q16 6 25 4" }, parent);
+    const top = Number(bodyPath.match(/^M\S+ (\S+)/)[1]);
+    return ctx.make("path", { ...look, d: bodyPath, pathLength: 100, "stroke-dasharray": "6 100", "stroke-dashoffset": -89, transform: `translate(4.8 ${((top + 26) * 0.15).toFixed(2)}) scale(0.85)` }, parent);
+  };
+  Object.assign(K, { nmOutline, nmSheen });
 })();

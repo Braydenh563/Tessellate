@@ -280,7 +280,7 @@
     K.nmNeckAndBack(ctx, torso);
     //: A soft sheen on a bare crown, top left, the gloss Atlas's gel has
     //: (hair carries its own).
-    if (!hairStyle && !creature?.wool && !creature?.mane) make("path", { class: "nmc-sheen", d: "M12 14 Q16 6 25 4", fill: "none", stroke: "#ffffff", "stroke-opacity": 0.55, "stroke-width": 2.2, "stroke-linecap": "round" }, torso);
+    if (!hairStyle && !creature?.wool && !creature?.mane) K.nmSheen(ctx, torso);
     Object.assign(ctx, { cuff });
   }
   Object.assign(K, { drawCharacterBack, drawCharacterBody });

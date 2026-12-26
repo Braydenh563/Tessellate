@@ -134,3 +134,12 @@ def test_no_kind_reaches_far_outside_the_box(kinds) -> None:
                 numbers = [float(n) for n in re.findall(r"-?\d+(?:\.\d+)?", d)]
                 xs = numbers[:1] if d.startswith("o ") else numbers[0::2]
                 assert all(-14 <= x <= 80 for x in xs), (name, key, d[:40])
+
+
+def test_the_shine_follows_a_head_of_its_own_shape() -> None:
+    """The round head's shine was drawn on every kind, so on a narrow head (duck, seal, turtle, snake) it hung beside it."""
+    source = (JS / "avatars-kinds.js").read_text(encoding="utf-8")
+    sheen = source[source.index("const nmSheen") : source.index("Object.assign(K, { nmOutline")]
+    assert "d: bodyPath" in sheen
+    body = (JS / "avatars-draw-body.js").read_text(encoding="utf-8")
+    assert "K.nmSheen(ctx, torso)" in body and "M12 14 Q16 6 25 4" not in body
