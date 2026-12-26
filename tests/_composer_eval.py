@@ -322,7 +322,8 @@ def answers_shape(result: dict, shape: str) -> bool:
         return bool(composer.rec.looks_dated(quoted)) or (dated and bool(quoted))
     if shape == "status":
         return dated and bool(quoted)
-    if shape in ("list", "compare", "recent", "recall"):
+    #: "Catch me up on the garden" is asked as "what do I know about the garden" is (L-chat-8503): how many, then each.
+    if shape in ("list", "compare", "recent", "recall", "overview"):
         return bool(measures) or bool(quoted)
     if shape == "utility":
         return any(p[0] == "computed" for p in line) or any(p[0] == "template" for p in line)

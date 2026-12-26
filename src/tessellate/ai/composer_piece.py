@@ -94,6 +94,8 @@ def _part(view, source, name: str, say: Callable[[object, object], str]) -> _Par
     said = say(view, source).strip().rstrip(".")
     if view.titled and not _titled(view, subject_words(name)) and (source.kind != "prose" or re.match(rf"{re.escape(name)}\s*:", said, re.I)):
         return _Part(view, source, f"your {view.title} note has {said}")  # "Sara: a jazz record" is nothing without its list
+    if view.titled and not _titled(view, subject_words(name)) and len(said.split()) <= 4 and not _DOES & set(said.lower().split()):
+        return _Part(view, source, f"{view.title}: {said}")  # "PM on Harbor" is nothing without who
     return _Part(view, source, said, "act" if re.match(r"you\b", said, re.I) else "fact")
 
 
@@ -101,9 +103,18 @@ def _titled(view, subject: set[str]) -> bool:  # noqa: ANN001
     return bool(view.titled) and subject <= set(composer._words(view.title))  # noqa: SLF001
 
 
+def _called(view, first) -> str:  # noqa: ANN001
+    """The few words a titled note opens on before its first sentence ("My manager."), which the reader keeps no sentence of."""
+    lead = re.sub(r"^#[^\n]*\n+", "", str(view.note.get("content") or "")[:first.start]).strip().rstrip(".")
+    return re.sub(r"^my\b", "your", lead, flags=re.I) if re.fullmatch(r"[A-Za-z][\w'’ -]*", lead) and len(lead.split()) <= 4 else ""
+
+
 def _named_for(view, prose: list, name: str, subject: set[str], say) -> list[_Part]:  # noqa: ANN001
     """What a note named for the subject opens on."""
     parts = [_part(view, s, name, say) for s in prose[:OPENS]]
+    if called := _called(view, prose[0]):
+        parts[0].text, parts[0].kind = f"{view.title}: {called}. {parts[0].text[:1].upper()}{parts[0].text[1:]}", "fact"
+        return parts
     rest = re.sub(r"\s+notes?$", "", view.title.strip(), flags=re.I)
     first, raw = parts[0], parts[0].source.text
     longer = len(composer._words(rest)) > len(subject)  # noqa: SLF001

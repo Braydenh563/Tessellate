@@ -135,10 +135,11 @@ def test_two_budgets_leave_the_bare_question_to_the_other_readers(ask):
     assert "52,800" not in text and "$700" not in text, text
 
 
-@pytest.mark.parametrize(("asked", "count"), [("what do I know about harbor", "five notes about harbor."), ("tell me about the harbor", "five notes about the harbor.")])
-def test_a_note_that_names_the_topic_is_counted_and_not_loose(ask, asked, count):
+#: Told in the piece beside the others; the count over them went with the owner's "no stock lines" (L-chat-8503).
+@pytest.mark.parametrize("asked", ["what do I know about harbor", "tell me about the harbor"])
+def test_a_note_that_names_the_topic_is_told_with_the_rest_and_not_loose(ask, asked):
     text = ask(["The harbor wall walk takes an hour at low tide."], asked, seed=True)["text"]
-    assert count in text and "loosely" not in text, text
+    assert "harbor wall walk takes an hour" in text and "Priya Shah: PM on Harbor" in text and "loosely" not in text, text
 
 
 @pytest.mark.parametrize("asked", ["summarize my running notes", "summarise my notes on running", "summarise everything about running"])
@@ -159,7 +160,7 @@ def test_each_heading_holds_the_notes_the_lead_counts_for_it(ask, asked):
     assert sections.get("Flights", 1) == 1 and "under Food" in text, text
 
 
-@pytest.mark.parametrize(("asked", "note"), [("who is Priya?", "Your Priya Shah note: PM on Harbor"), ("who is Sam?", "Your Sam Lee note"), ("who is Maya?", "Maya is the lead designer")])
+@pytest.mark.parametrize(("asked", "note"), [("who is Priya?", "Priya Shah: PM on Harbor"), ("who is Sam?", "Sam Lee: your manager. He wants"), ("who is Maya?", "Maya is the lead designer")])
 def test_who_is_leads_with_the_note_titled_for_them(ask, asked, note):
     assert note in ask([], asked, seed=True)["text"].split("\n\n")[0]
 

@@ -227,7 +227,7 @@
   {
    "category": "casual",
    "question": "catch me up on the half marathon",
-   "expect": "what"
+   "expect": "overview"
   },
   {
    "category": "casual",
@@ -472,12 +472,12 @@
   {
    "category": "kinds",
    "question": "Tell me everything about the Portugal trip",
-   "expect": "what"
+   "expect": "overview"
   },
   {
    "category": "kinds",
    "question": "Give me an overview of the garden",
-   "expect": "what"
+   "expect": "overview"
   },
   {
    "category": "kinds",
