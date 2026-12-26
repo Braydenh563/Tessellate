@@ -315,7 +315,7 @@ console.log(JSON.stringify({ said, looked, lit, out: [twice, next, graphHighligh
     galaxy, brain, islands, city, ocean = out["said"]
     assert "Best linked: Note 3, 4 links" in galaxy and "What galaxy says." in galaxy
     assert "Biggest part: Work, 3 notes" in brain
-    assert "On the water: 1 note with no links" in islands
+    assert "On the water: 1 unlinked note" in islands
     assert "Tallest: Note 3, 300 words" in city and "Back to" in city and "Web" in city
     assert "Deepest: Note 0, changed" in ocean
     assert out["looked"][:2] == [3, 3] and out["lit"] == [1, 2, 3]
@@ -332,7 +332,7 @@ S.key.settle(solid("city")); const wide = [at()];
 S.key.turned(); wide.push(at());
 key.broad = true; const under = S.key.under(); S.key.turned(); wide.push(at());
 S.key.settle(solid("ocean")); wide.push(at());
-key.children.at(-1).on.click(); S.key.settle(solid("city")); wide.push(at());
+key.children.at(-2).on.click(); S.key.settle(solid("city")); wide.push(at());
 legend.className = "legend-collapsed"; S.key.settle(solid("city")); wide.push(at());
 console.log(JSON.stringify([under, wide]));""")
     under, steps = out

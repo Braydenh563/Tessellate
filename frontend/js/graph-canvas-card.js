@@ -374,8 +374,10 @@
   //: A closed note gives the arrow keys its place on the map (`graphKeyboardId`); its card is for a hand on the keys, so a
   //: press hides it until a key goes down. On a phone it lay over the next note, and every third tap hit it instead.
   let pressed = false;
+  //: Escape closes what a press opened: it is no hand on the arrow keys.
+  const hand = (event) => { pressed = event.type === "pointerdown" || (pressed && event.key === "Escape"); };
   const byKeys = (id) => (pressed ? null : id);
-  for (const kind of ["pointerdown", "keydown"]) document.addEventListener(kind, () => { pressed = kind === "pointerdown"; }, true);
+  for (const kind of ["pointerdown", "keydown"]) document.addEventListener(kind, hand, true);
 
   //: Once a frame (`gcDraw`): which note the card is about, the pointer's or
   //: else the keyboard's, and where it stands, beside the dot and inside the

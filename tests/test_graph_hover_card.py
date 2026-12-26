@@ -220,9 +220,10 @@ const gcKeyboardId = () => 7;
 """ + listens + "\n" + frame + """
 const s = { size: "full", hoveredId: null, byId: new Map([[7, { id: 7 }], [8, { id: 8 }]]) };
 const out = [gcHoverCardFrame(s)];
-heard.pointerdown(); out.push(gcHoverCardFrame(s));
+heard.pointerdown({ type: "pointerdown" }); out.push(gcHoverCardFrame(s));
+heard.keydown({ type: "keydown", key: "Escape" }); out.push(gcHoverCardFrame(s)); // it closes what the press opened
 s.hoveredId = 8; out.push(gcHoverCardFrame(s));
-s.hoveredId = null; heard.keydown(); out.push(gcHoverCardFrame(s));
+s.hoveredId = null; heard.keydown({ type: "keydown", key: "ArrowLeft" }); out.push(gcHoverCardFrame(s));
 console.log(JSON.stringify(out));
 """
-    assert _run(script) == [True, False, True, True]
+    assert _run(script) == [True, False, False, True, True]

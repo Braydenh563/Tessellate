@@ -268,7 +268,7 @@
     { kind: "hour", ms: DAY / 24, most: 6, parts: ["On the hour", "Quarter past", "Half past", "Quarter to"] },
     { kind: "day", ms: DAY, parts: ["Midnight", "6 am", "Noon", "6 pm"] },
     { kind: "week", ms: DAY * 7, parts: ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"] },
-    { kind: "month", ms: DAY * 30.44, parts: ["On the 1st", "On the 8th", "On the 16th", "On the 23rd"] },
+    { kind: "month", ms: DAY * 30.44, parts: ["1st of the month", "8th", "16th", "23rd"] },
     { kind: "year", ms: DAY * 365.25, parts: ["January", "April", "July", "October"] },
   ];
   function turnStart(kind, ms) {

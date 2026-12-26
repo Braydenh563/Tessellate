@@ -205,6 +205,28 @@ def test_a_dot_marked_to_hold_keeps_its_place_clear_of_names():
     assert out["first"] == [False]
 
 
+@needs_node
+def test_the_name_of_a_part_of_a_scene_looks_further_for_room_than_a_notes_name():
+    """Three of seven islands stood without a name: each of the four places beside its middle was taken."""
+    out = _run("""
+    const round = [[600, 380], [500, 380], [700, 380], [600, 360], [600, 400]].map(([x, y]) => ({ x, y, r: 12, w: 90, hold: true }));
+    const wall = [{ left: 480, top: 345, right: 720, bottom: 415 }];
+    const got = [true, false].map((part) => S.seat([{ x: 600, y: 380, r: 0, w: 60, part }, ...round], VIEW, 12, 18, wall).filter((b) => b.of.part).length);
+    const seat = S.seat([{ x: 600, y: 380, r: 0, w: 60, part: true }], VIEW, 1, 18, wall)[0];
+    console.log(JSON.stringify([...got, Math.abs(seat.y + 9 - 380), S.seat([{ x: 600, y: 380, r: 0, w: 60 }], VIEW, 1, 18, wall).length]));
+    """)
+    assert out[0] == 1 and out[3] == 0
+    assert out[2] < 90, "still beside what it names"
+
+
+def test_a_fit_by_hand_brings_back_the_height_a_scene_is_seen_from():
+    """A scene dragged to its edge is a line, and Fit to screen kept it one. A resize or a finding leaves the tilt alone."""
+    whole = _source("graph-render.js").split("function graphFitWhole() {")[1].split("\n  }\n")[0]
+    assert whole.index("solid?.upright()") < whole.index("fitGraphToView(")
+    solid = _source("graph-3d.js")
+    assert solid.count("upright(") == 1 and "S.fit({ ...this.cam, pitch }" in solid
+
+
 def _source(name: str) -> str:
     return (JS / name).read_text(encoding="utf-8")
 

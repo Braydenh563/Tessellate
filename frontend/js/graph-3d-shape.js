@@ -308,6 +308,8 @@
       const gap = one.r + 5;
       const [mid, half] = [one.y - high / 2, one.x - one.w / 2];
       const tries = [[one.x + gap, mid], [one.x - gap - one.w, mid], [half, one.y + gap], [half, one.y - gap - high]];
+      //: The name of a part of the scene looks further round for room: an island nobody named is a riddle.
+      if (one.part) for (const k of [1, 2, 3]) for (const [x, y] of tries.slice(0, 4)) tries.push([x, y - k * (high + 4)], [x, y + k * (high + 4)]);
       for (let [x, y] of tries) {
         if (one.must) [x, y] = [clamp(x, 4, Math.max(4, view.w - one.w - 4)), clamp(y, 4, Math.max(4, view.h - high - 4))];
         const box = { of: one, x, y, w: one.w, h: high };

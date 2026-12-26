@@ -55,7 +55,7 @@ CANVAS_TOPICS: list[dict] = [
             "- Notes from the same time of the month or year stand in line, and a busy stretch bulges.\n"
             "## Ocean\n- Notes you changed lately float, and those left alone sink.\n"
             "## The card in the corner\n- It says what you are looking at and finds one thing for you, such as the tallest building.\n"
-            "- Tour visits note after note. Back to takes you to the layout you came from. The arrow folds the card.\n"
+            "- Tour visits note after note. Back to takes you to the layout you came from. The arrow folds the card. Lost? Fit to screen brings the scene back.\n"
             "## Move about\n- Drag to turn it, and use the wheel or two fingers to zoom. The arrow keys go from note to note.\n"
             "- Point at a note to light its links and see its card. Press it to read it.\n"
             "- A wider glow is a note changed in the last week. In the City its windows are lit instead.\n"

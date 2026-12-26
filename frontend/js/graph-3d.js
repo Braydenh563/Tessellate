@@ -113,15 +113,22 @@
       return turn;
     }
     //: The whole view (or some of its notes) in the room the bars and panels leave, as `frameTree` does for a flat one.
+    //: The next fit brings back the height the scene is looked at from: tipped to its edge, a scene is a line.
+    upright() {
+      this.righted = S.camera(this.kind).pitch;
+    }
     frame(instant = false, some = null) {
       if (!s.nodes.length || !s.dims.w) return;
       const ins = GC.gcFitInsets(s, false);
       const { w, h } = s.dims;
       const edge = Math.min(46, w * 0.06);
       const room = { left: ins.left + edge, top: Math.max(ins.top, S.key.under()) + 26, right: w - ins.right - edge, bottom: h - ins.bottom - 26 };
-      const whole = S.fit(this.cam, { w, h, cx: w / 2, cy: h / 2 }, this.outline(), room);
-      whole.cx += this.aside(whole, room.right);
-      const to = { ...(this.move?.to.yaw !== undefined && { yaw: this.move.to.yaw }), dist: whole.dist, x: 0, y: 0, z: 0, ox: whole.cx - w / 2, oy: whole.cy - h / 2 };
+      const pitch = this.righted ?? this.move?.to.pitch ?? this.cam.pitch;
+      this.righted = null;
+      const whole = S.fit({ ...this.cam, pitch }, { w, h, cx: w / 2, cy: h / 2 }, this.outline(), room);
+      whole.cx += this.aside(whole, room.right, pitch);
+      const turned = this.move?.to.yaw;
+      const to = { ...(turned !== undefined && { yaw: turned }), pitch, dist: whole.dist, x: 0, y: 0, z: 0, ox: whole.cx - w / 2, oy: whole.cy - h / 2 };
       this.cam.fit = whole.dist;
       if (some && some.length < s.nodes.length) Object.assign(to, this.near(some));
       else s.userZoomed = false;
@@ -139,10 +146,10 @@
       GC.gcReveal(s);
     }
     //: How far right a fitted scene moves so that none of its notes is under the key in the corner, as far as there is room.
-    aside(whole, right) {
+    aside(whole, right, pitch) {
       const key = S.key.box();
       if (!key) return 0;
-      const eye = S.lens({ ...this.cam, x: 0, y: 0, z: 0, dist: whole.dist }, { ...s.dims, cx: whole.cx, cy: whole.cy });
+      const eye = S.lens({ ...this.cam, pitch, x: 0, y: 0, z: 0, dist: whole.dist }, { ...s.dims, cx: whole.cx, cy: whole.cy });
       const out = [0, 0, 0];
       const all = this.outline();
       let [by, end] = [0, 0];
@@ -624,7 +631,7 @@
       ctx.textBaseline = "middle";
       const list = this.asking(ctx, new Set(order), this.wanted(on, pointed, marked, most), pointed, most);
       if (on && pointed === undefined && !hl.active) list.splice(list.findLastIndex((one) => one.must) + 1, 0, ...this.captions(ctx, eye));
-      const seats = S.seat(list, view, most, NAME.high, GC.gcOverlayBoxes(s, FLAT));
+      const seats = S.seat(list, view, Math.max(most, list.filter((one) => one.part || one.must).length), NAME.high, GC.gcOverlayBoxes(s, FLAT));
       let fading = false;
       const said = new Map();
       for (const { of, x, y, w, h } of seats) {
@@ -678,7 +685,7 @@
         const [x, y, z] = rim ? [Math.sin(this.cam.yaw - 0.75) * rim, at[1], Math.cos(this.cam.yaw - 0.75) * rim] : at;
         if (!text || !eye.see(x, y, z, out) || (this.look3d.reach < 0.5 && out[2] > this.cam.dist + 0.25)) return [];
         const tint = list && this.inks[list[0]];
-        return [{ x: out[0], y: out[1], r: 0, w: this.wide(ctx, text) + (tint ? NAME.dot : 0), text, tint }];
+        return [{ x: out[0], y: out[1], r: 0, w: this.wide(ctx, text) + (tint ? NAME.dot : 0), text, tint, part: true }];
       });
     }
     //: The Galaxy's and the Brain's categories, named where their notes are: outside the arm, off the brain's surface.

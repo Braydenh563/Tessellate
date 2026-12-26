@@ -1224,6 +1224,16 @@
   border: 2px solid var(--accent-text);
 }
 
+/* A map that could not be loaded again keeps the last one up: what went wrong stands on a plate over it. */
+#graph-empty.is-failed {
+  width: fit-content;
+  height: fit-content;
+  margin: auto;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  background: var(--modal-bg-opaque);
+  box-shadow: var(--glass-shadow);
+}
 /* --- what a scene shows (graph-3d-key.js) ------------------------------------
    The panel shell of the column it stands in, no wider than its words, and in
    the corner the scenes leave empty: it floats, so no scene is made smaller
@@ -1233,7 +1243,11 @@
   position: relative;
   width: max-content;
   max-width: min(100%, 36rem);
-  padding: var(--space-2) calc(var(--control-h-dense) + var(--space-3)) var(--space-2) var(--space-4);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1);
+  padding: var(--space-1) var(--space-1) var(--space-1) var(--space-4);
   border: 1px solid var(--border);
   border-radius: var(--radius-lg);
   background: var(--modal-bg-opaque);
@@ -1243,16 +1257,15 @@
 .graph-scene-key.folded > .graph-scene-key-more {
   display: none;
 }
-.graph-scene-key.folded {
-  display: flex;
-  align-items: center;
-  min-height: calc(max(var(--control-h-dense), var(--target-min)) + var(--space-1) * 2);
+.graph-scene-key > .graph-scene-key-home {
+  margin-left: auto;
 }
 .graph-scene-key > button.icon-only[aria-expanded] {
-  position: absolute;
-  top: var(--space-1);
-  right: var(--space-1);
   background: none;
+}
+.graph-scene-key-more {
+  flex: 1 0 100%;
+  min-width: 0;
 }
 .graph-scene-key p {
   margin: 0 0 var(--space-1);
@@ -1260,10 +1273,11 @@
 .graph-scene-key-acts {
   display: flex;
   gap: var(--space-1);
-  margin-inline: calc(var(--space-2) * -1) calc((var(--control-h-dense) + var(--space-1)) * -1);
+  margin-inline-start: calc(var(--space-2) * -1);
 }
 .graph-scene-key-acts > button {
   flex: none;
+  white-space: nowrap;
 }
 /* Only the finding gives way: its words are cut short before a button is. */
 .graph-scene-key-acts > button:has(> .graph-scene-key-found) {
@@ -1277,20 +1291,4 @@
 }
 .graph-touring .graph-scene-key {
   display: none;
-}
-/* A phone's key lies right across the map (and folds when the scene is turned): its buttons are one tight row. */
-@media (max-width: 599.98px) {
-  .graph-overlay .graph-scene-key {
-    padding-right: calc(var(--target-min) + var(--space-3));
-  }
-  .graph-scene-key-acts {
-    margin-right: calc((var(--target-min) + var(--space-2)) * -1);
-  }
-  .graph-scene-key-acts > button {
-    padding-inline: var(--space-3);
-  }
-  .graph-scene-key-lead {
-    position: absolute;
-    clip-path: inset(50%);
-  }
 }

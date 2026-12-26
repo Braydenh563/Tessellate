@@ -609,6 +609,7 @@
   function graphFitWhole() {
     if (!graphNodesRef?.length) return;
     gcTab.fitWhole = true;
+    gcTab.tree?.solid?.upright();
     if (gcTab.layoutRunning) gcTab.fitAgainAtEnd = true; //: Pressed while the notes still spread: framed once more at rest.
     fitGraphToView(graphSvg, graphZoom, graphNodesRef, graphDims.w, graphDims.h);
   }

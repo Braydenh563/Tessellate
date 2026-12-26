@@ -46,7 +46,7 @@
     islands(list, told) {
       const adrift = list.filter((i) => !told[i].links);
       return adrift.length
-        ? ["On the water", `${nounCount(adrift.length, "note")} with no links`, adrift]
+        ? ["On the water", nounCount(adrift.length, "unlinked note"), adrift]
         : one("Highest", most(list, (i) => told[i].links), (i) => nounCount(told[i].links, "link"));
     },
     city: (list, told) => one("Tallest", most(list, (i) => told[i].words), (i) => told[i].words && nounCount(told[i].words, "word")),
@@ -119,20 +119,21 @@
       row.firstChild.title = "Show it in the scene";
     }
     if (list.length) row.append(button("Tour", "play", () => S.tour.start()));
-    row.append(button("", "arrow-u-up-left", back, make("span", { className: "graph-scene-key-lead", textContent: "Back to" }), title(enhanceSelect.groups.scenes.before())));
+    const home = button(`Back to ${title(enhanceSelect.groups.scenes.before())}`, "arrow-u-up-left", back);
+    home.classList.add("graph-scene-key-home");
     const more = make("div", { className: "graph-scene-key-more" }, make("p", { textContent: line(solid) }));
     if (!prefs.get(TURNED, null)) more.append(make("p", { className: "muted graph-scene-key-hint", textContent: hint() }));
-    more.append(row);
+    if (row.children.length) more.append(row);
     el.fold = button("", "caret-up", () => {
       prefs.set(FOLDED, el.classList.contains("folded") ? null : "1");
       fold(!el.classList.contains("folded"));
     });
     el.fold.classList.add("icon-only");
-    el.replaceChildren(make("strong", { textContent: title(solid.kind) }), more, el.fold);
+    el.replaceChildren(make("strong", { textContent: title(solid.kind) }), home, el.fold, more);
     fold(el.classList.contains("folded"));
     if (at >= 0) el.querySelectorAll("button")[at]?.focus({ preventScroll: true }); // filled again under a hand on the keys
   }
-  //: Folded it is the scene's name and the way to open it.
+  //: Folded it is the scene's name, the way back and the way to open it.
   function fold(on) {
     el.classList.toggle("folded", on);
     el.fold.title = on ? "What this view shows" : "Fold this away";
