@@ -2256,6 +2256,34 @@ def check_start_and_restart() -> str:
             kill_tree(proc)
 
 
+def check_start_tab() -> str:
+    """start.bat with nothing after it: its own browser tab opens on the app, at the first start and at the next."""
+    data = tempfile.mkdtemp()
+    said = []
+    for turn in ("first", "next"):
+        with (OUT / f"start-tab-{turn}.log").open("w") as log:
+            env = dict(os.environ, TESSELLATE_DATA_DIR=data)
+            before, began = {w[0] for w in windows_of()}, time.time()
+            proc = subprocess.Popen(["cmd", "/c", ".\\start.bat"], cwd=ROOT, env=env, stdout=log, stderr=log, stdin=subprocess.DEVNULL)
+            try:
+                wait_for(lambda: health(8000), 900, "the launcher's server answering on 8000")
+                served = time.time() - began
+                tab = wait_for(
+                    lambda: [w for w in windows_of() if "Tessellate" in w[2] and w[0] not in before and class_of(w[0]) == "Chrome_WidgetWin_1"],
+                    60, "a browser window with the app in it",
+                )[0]
+                said.append(f"{turn} start: server {served:.1f} s, its tab {time.time() - began:.1f} s ({tab[2]!r})")
+                time.sleep(4)
+                shot(f"start-tab-{turn}")
+            finally:
+                port_processes_gone(8000)
+                kill_tree(proc)
+                for left in {w[1] for w in windows_of() if w[0] not in before and class_of(w[0]) == "Chrome_WidgetWin_1"}:
+                    subprocess.run(["taskkill", "/T", "/F", "/PID", str(left)], capture_output=True)
+                time.sleep(3)
+    return "; ".join(said)
+
+
 def check_start_desktop() -> str:
     """start-desktop.bat on the .venv the launcher built: the window opens and drags."""
     data = Path(tempfile.mkdtemp())

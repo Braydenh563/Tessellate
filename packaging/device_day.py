@@ -244,13 +244,17 @@ def builtin_chat(ask) -> str:  # noqa: ANN001
     """The built-in model chosen in Settings, Models, then asked: words back, with their time."""
     chosen = ask("/models/provider", {"provider": "builtin", "base_url": ""})
     need(chosen["reachable"], f"the built-in model is not ready: {chosen['unreachable_hint']}")
-    took = []
-    for question in ("Write one short sentence about rain.", "And one about snow."):
+    ask("/entries", {"content": NOTE})
+    took, said = [], []
+    for question in ("Who is the boiler man?", "Which day does the boiler man come?", "What does the boiler man want clear?"):
         began = time.time()
-        said = ask("/chat", {"question": question}, seconds=600)["ai_response"].strip()
+        got = ask("/chat", {"question": question}, seconds=600)
         took.append(time.time() - began)
-        need(len(said) > 10, f"the built-in model answered {said!r}")
-    return f"{chosen['installed_models'][0]['name']} answered in {took[0]:.0f} s from nothing, then in {took[1]:.0f} s: {said[:120]!r}"
+        said.append(got["ai_response"].strip())
+        need(got["answered_by"] == chosen["installed_models"][0]["name"], f"answered by {got['answered_by']!r}, not the built-in model: {said[-1]!r}")
+    # So small a model misses now and then: one of the three from the note proves it reads and answers.
+    need(any(word in line for line, word in zip(said, ("Idris", "Thursday", "loft"), strict=True)), f"nothing from the note in {said}")
+    return f"{got['answered_by']} answered in {took[0]:.0f} s from nothing, then in {took[-1]:.0f} s: {said}"
 
 
 def wrong(ask) -> list[str]:  # noqa: ANN001
