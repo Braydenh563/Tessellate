@@ -1096,14 +1096,16 @@ function reminderFocusHeld(box) {
   return { el: document.activeElement, id: row.dataset.id, index: rows.indexOf(row), tick: document.activeElement.matches('input[type="checkbox"]') };
 }
 
-//: Puts focus back on the same row's control, or the row now in its place when that one has left the list.
+//: Puts focus back on the same row's control, or the row now in its place when that one has left the list
+//: (never its fading copy, `.row-leave`), or the add box when the list has none.
 function reminderFocusBack(box, held) {
+  const gone = (el) => el.closest?.(".row-leave");
   const now = document.activeElement;
-  if (!held || (now && now !== document.body && box.contains(now))) return;
-  if (held.el.isConnected) return held.el.focus({ preventScroll: true });
-  const rows = [...box.querySelectorAll("li[data-id]")];
+  if (!held || (now && now !== document.body && box.contains(now) && !gone(now))) return;
+  if (held.el.isConnected && !gone(held.el)) return held.el.focus({ preventScroll: true });
+  const rows = [...box.querySelectorAll("li[data-id]:not(.row-leave)")];
   const row = rows.find((li) => li.dataset.id === held.id) || rows[Math.min(held.index, rows.length - 1)];
-  (row?.querySelector(held.tick ? 'input[type="checkbox"]' : "button, input, select") || row)?.focus({ preventScroll: true });
+  ((row?.querySelector(held.tick ? 'input[type="checkbox"]' : "button, input, select") || row) ?? $("reminder-magic"))?.focus({ preventScroll: true });
 }
 
 //: The same words as the server's `matches`: every word somewhere in the reminder.
