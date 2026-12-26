@@ -12,26 +12,33 @@
   const GOLDEN = 2.399963229728653;
   const byName = (a, b) => (a < b ? -1 : 1);
 
-  //: The faces of a scene, added a triangle at a time. `light` is how much of the sun each gets, by the way it looks.
-  const SUN = [0.42, 0.78, 0.46];
-  function solid() {
-    const [pos, tint, light, whose] = [[], [], [], []];
+  //: The faces of a scene, added a triangle at a time. `light` is how much of the sun each gets, by the way it looks (two
+  //: walls of a corner are never lit alike), `shade` what each corner adds to it, so a wall is darker at its foot.
+  //: `closed`: every face is seen from its front alone (its corners run left about), so the painters leave out the backs.
+  const SUN = [0.2, 0.76, 0.62];
+  function solid({ closed = false, up = false } = {}) {
+    const [pos, tint, light, whose, shade] = [[], [], [], [], []];
     return {
       //: `own`: the note this is a part of, which goes when the note does (the time slider); most parts are no note's.
-      face(a, b, c, tone, lift = 0, own = -1) {
+      face(a, b, c, tone, lift = 0, own = -1, dim = null) {
+        if (up && (b[2] - a[2]) * (c[0] - a[0]) < (b[0] - a[0]) * (c[2] - a[2])) [b, c] = [c, b];
         const [u, v] = [b.map((n, k) => n - a[k]), c.map((n, k) => n - a[k])];
         const n = [u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]];
         const long = Math.hypot(...n) || 1;
         pos.push(...a, ...b, ...c);
         tint.push(tone);
         whose.push(own);
-        light.push(clamp(0.58 + 0.42 * Math.abs((n[0] * SUN[0] + n[1] * SUN[1] + n[2] * SUN[2]) / long) + lift, 0, 1.3));
+        shade.push(...(dim || [0, 0, 0]));
+        light.push(clamp(0.5 + 0.5 * Math.abs((n[0] * SUN[0] + n[1] * SUN[1] + n[2] * SUN[2]) / long) + lift, 0, 1.3));
       },
-      quad(a, b, c, d, tone, lift, own) {
-        this.face(a, b, c, tone, lift, own);
-        this.face(a, c, d, tone, lift, own);
+      quad(a, b, c, d, tone, lift, own, dim = null) {
+        this.face(a, b, c, tone, lift, own, dim && [dim[0], dim[1], dim[2]]);
+        this.face(a, c, d, tone, lift, own, dim && [dim[0], dim[2], dim[3]]);
       },
-      done: () => ({ pos: Float32Array.from(pos), tint: Int32Array.from(tint), light: Float32Array.from(light), whose: Int32Array.from(whose) }),
+      done: () => ({
+        closed, shade: Float32Array.from(shade), pos: Float32Array.from(pos),
+        tint: Int32Array.from(tint), light: Float32Array.from(light), whose: Int32Array.from(whose),
+      }),
     };
   }
   //: Small lights: `{pos, tint, size, alpha}`, one number run each.
@@ -99,7 +106,7 @@
     });
     const { placed, scale } = pack(lands.map((l) => l.r), (i, j) => tied(lands[i].name, lands[j].name), 0.5);
     const most = Math.max(1, ...nodes.map((n) => n.links));
-    const [mesh, spray, signs] = [solid(), lights(), []];
+    const [mesh, spray, signs] = [solid({ closed: true, up: true }), lights(), []];
     const seaAt = 1.12;
     lands.forEach((land, li) => {
       const { x: cx, z: cz } = placed[li];
@@ -190,7 +197,7 @@
     //: A category of one note still has a plot a building stands on.
     const least = Math.min(0.06, 0.5 / own.length) * nodes.length;
     const plots = lots(own.map(([, list]) => Math.max(least, list.length + 0.8)), { x: -side / 2, z: -side / 2, w: side, d: side });
-    const [mesh, glow, signs] = [solid(), lights(), []];
+    const [mesh, glow, signs] = [solid({ closed: true }), lights(), []];
     const street = clamp(0.055 - own.length * 0.0015, 0.02, 0.05);
     const inside = (plot) => [plot.w, plot.d].map((v) => Math.max(v - street, v * 0.6));
     const cells = own.map(([, list], k) => {
@@ -237,11 +244,13 @@
   }
   function tower(mesh, glow, { x, z, h, half, i, windows, lit, roll }) {
     const c = [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([a, b]) => [x + a * half, z + b * half]);
+    //: Its own tone, and dark at the foot: neighbours of one colour stay two buildings.
+    const tone = (roll() - 0.5) * 0.2;
     c.forEach(([ax, az], k) => {
       const [bx, bz] = c[(k + 1) % 4];
-      mesh.quad([ax, 0, az], [ax, h, az], [bx, h, bz], [bx, 0, bz], i, 0, i);
+      mesh.quad([ax, 0, az], [ax, h, az], [bx, h, bz], [bx, 0, bz], i, tone, i, [-0.34, 0, 0, -0.34]);
     });
-    mesh.quad([c[0][0], h, c[0][1]], [c[3][0], h, c[3][1]], [c[2][0], h, c[2][1]], [c[1][0], h, c[1][1]], i, 0.18, i);
+    mesh.quad([c[0][0], h, c[0][1]], [c[3][0], h, c[3][1]], [c[2][0], h, c[2][1]], [c[1][0], h, c[1][1]], i, 0.2 + tone, i);
     const across = half > 0.02 ? 3 : 2;
     const floors = clamp(Math.min(Math.floor(h / 0.026), Math.floor(windows / across / 4)), 1, 20);
     for (let f = 0; f < floors; f += 1) for (let k = 0; k < 4; k += 1) for (let m = 0; m < across; m += 1) {
@@ -253,24 +262,64 @@
   }
 
   // --- the spiral -----------------------------------------------------------------
-  //: One turn of the stair, by how long the notebook has run: a day, a week, a month or a year of the person's own calendar.
+  //: One turn of the stair, by how long the notebook has run: an hour, a day, a week, a month or a year of the person's own
+  //: calendar, the first that takes no more than `most` turns.
   const TURNS = [
+    { kind: "hour", ms: DAY / 24, most: 6, parts: ["On the hour", "Quarter past", "Half past", "Quarter to"] },
     { kind: "day", ms: DAY, parts: ["Midnight", "6 am", "Noon", "6 pm"] },
     { kind: "week", ms: DAY * 7, parts: ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"] },
-    { kind: "month", ms: DAY * 30.44, parts: ["1st", "8th", "16th", "23rd"] },
+    { kind: "month", ms: DAY * 30.44, parts: ["On the 1st", "On the 8th", "On the 16th", "On the 23rd"] },
     { kind: "year", ms: DAY * 365.25, parts: ["January", "April", "July", "October"] },
   ];
   function turnStart(kind, ms) {
     const d = new Date(ms);
     const [y, m, day] = [d.getFullYear(), d.getMonth(), d.getDate()];
+    if (kind === "hour") return [new Date(y, m, day, d.getHours()), new Date(y, m, day, d.getHours() + 1)];
     if (kind === "day") return [new Date(y, m, day), new Date(y, m, day + 1)];
     if (kind === "week") return [new Date(y, m, day - ((d.getDay() + 6) % 7)), new Date(y, m, day - ((d.getDay() + 6) % 7) + 7)];
     if (kind === "month") return [new Date(y, m, 1), new Date(y, m + 1, 1)];
     return [new Date(y, 0, 1), new Date(y + 1, 0, 1)];
   }
   const TURN_NAME = {
+    hour: { hour: "numeric", minute: "2-digit" },
     day: { day: "numeric", month: "short" }, week: { day: "numeric", month: "short" }, month: { month: "short", year: "numeric" }, year: { year: "numeric" },
   };
+  const BRIEF = 20 * 60000; // notes all written within this have no calendar to stand by
+  const CROWD = 8; // nor when a step holds more than this and a third of them: brought in together, they share a date
+  //: The stair of notes that share a date: a step to each, in the order written, and the real date where a turn begins.
+  function stairOfNotes(nodes, order, at) {
+    const n = order.length;
+    const round = Math.max(8, Math.min(24, Math.ceil(n / 3)), Math.ceil(n / 12)); // steps to a turn: never over twelve turns
+    const rise = clamp(1.7 / (n / round), 0.14, 0.5);
+    const [tall, inner, outer] = [(rise * n) / round, 0.44, 0.7];
+    const spot = (k, r, y) => { const a = (k / round) * TAU; return [Math.sin(a) * r, y, Math.cos(a) * r]; };
+    const level = (k) => (k / round) * rise - tall / 2;
+    const [mesh, lines, signs] = [solid(), [], []];
+    const [bits, tread] = [Math.max(1, Math.round(30 / round)), Math.min(0.03, rise / round)];
+    order.forEach((i, k) => {
+      const y = level(k);
+      at.set(spot(k + 0.5, (inner + outer) / 2, y + 0.03), i * 3);
+      for (let b = 0; b < bits; b += 1) {
+        const [f, t] = [k + b / bits, k + (b + 1) / bits];
+        mesh.quad(spot(f, inner, y), spot(f, outer, y), spot(t, outer, y), spot(t, inner, y), i, 0.08, i);
+        mesh.quad(spot(f, outer, y - tread), spot(t, outer, y - tread), spot(t, outer, y), spot(f, outer, y), i, -0.12, i);
+      }
+      mesh.quad(spot(k, inner, y - tread), spot(k, outer, y - tread), spot(k, outer, y), spot(k, inner, y), i, -0.2, i);
+    });
+    const [first, last] = [nodes[order[0]].at, nodes[order[n - 1]].at];
+    const oneDay = new Date(first).toDateString() === new Date(last).toDateString();
+    const when = (ms) => new Date(ms).toLocaleString(undefined, oneDay ? TURN_NAME.hour : { day: "numeric", month: "short", year: "numeric" });
+    const put = (k, text) => signs.push({ at: spot(k, outer + 0.1, level(k) + 0.02), text });
+    put(0, `First, ${when(first)}${oneDay ? `, ${new Date(first).toLocaleDateString(undefined, { day: "numeric", month: "short", year: "numeric" })}` : ""}`);
+    let told = when(first);
+    const every = round * Math.ceil(n / round / 6);
+    for (let k = every; k < n - round / 2; k += every) {
+      const text = when(nodes[order[k]].at);
+      if (text !== told) put(k, (told = text));
+    }
+    if (n > 1) put(n - 0.5, `Latest, ${when(last)}`);
+    return { at, rings: [], faces: mesh.done(), points: lights().done(), lines, signs, stair: "order" };
+  }
   //: Time as a stair, the oldest note at the foot. The same time of year (or month, week or day) stands in one line up the
   //: side; notes written at one time stand one behind another, so a busy stretch is a bulge.
   function spiral(nodes) {
@@ -278,7 +327,7 @@
     if (!nodes.length) return { at, rings: [] };
     const times = nodes.map((n) => n.at);
     const [first, last] = [Math.min(...times), Math.max(...times)];
-    const turn = TURNS.find((t) => (last - first) / t.ms <= 16) || TURNS[3];
+    const turn = TURNS.find((t) => (last - first) / t.ms <= (t.most || 16)) || TURNS.at(-1);
     const starts = [];
     for (let at0 = first; ;) {
       const [from, to] = turnStart(turn.kind, at0);
@@ -301,6 +350,7 @@
       seats.set(key, [...(seats.get(key) || []), { i, turns }]);
     }
     const most = Math.max(...[...seats.values()].map((s) => s.length));
+    if (last - first < BRIEF || most > Math.max(CROWD, nodes.length * 0.3)) return stairOfNotes(nodes, order, at);
     const gap = Math.min(0.055, 0.5 / most);
     const [mesh, spark, lines, signs] = [solid(), lights(), [], []];
     for (const list of seats.values()) list.forEach(({ i, turns }, j) => {

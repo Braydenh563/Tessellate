@@ -40,10 +40,13 @@ class El {
 const menu = new El("div"), body = new El("body");
 body.children = [menu];
 globalThis.window = globalThis;
+globalThis.GRAPH_SCENES = ["galaxy", "brain", "islands", "city", "spiral", "ocean"];
+const picker = new El("select");
+picker.value = "city";
 globalThis.document = {
   documentElement: { dataset: { theme: "light" } },
   createElement: (tag) => new El(tag),
-  getElementById: () => ({ classList: { contains: () => lockHidden } }),
+  getElementById: (id) => (id === "graph-layout" ? picker : { classList: { contains: () => lockHidden } }),
   addEventListener: (k, f) => (events[k] = f),
   querySelectorAll: (q) => body.querySelectorAll(q),
   querySelector: () => null,
@@ -141,3 +144,11 @@ def test_the_group_is_wired_named_and_walked() -> None:
     assert 'data-menu-group="scenes"' in graph
     bundle = re.search(r"(?m)^  graph: \[([^\]]*)\]", frontend_text("lazy-entries.js")).group(1)
     assert "/js/graph-scene-menu.js" in bundle
+
+
+def test_the_way_back_is_the_layout_a_scene_was_opened_from():
+    out = _run("""
+const pick = (value) => { picker.value = value; picker.listeners.change(); return enhanceSelect.groups.scenes.before(); };
+out.back = [enhanceSelect.groups.scenes.before(), pick("ocean"), pick("tree"), pick("city"), pick("brain")];
+""")
+    assert out["back"] == ["force", "force", "tree", "tree", "tree"]

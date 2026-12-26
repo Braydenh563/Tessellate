@@ -202,3 +202,27 @@ def test_a_tag_on_the_card_lights_its_notes() -> None:
     chip_fn = _function(CANVAS, "gcCardTagChip")
     assert "graphHighlightIds = new Set(" in chip_fn and "applyGraphHighlight()" in chip_fn
     assert "tabIndex = -1" in chip_fn, "the card is a tooltip: nothing in it takes focus"
+
+
+def test_a_press_hides_the_keyboards_card_until_a_key_goes_down() -> None:
+    """A closed note gives the arrow keys its place, and its card then lay over the next note: on a phone every third tap hit
+    the card. The card for a keyboard's place is for a hand on the keys."""
+    source = (JS / "graph-canvas-card.js").read_text(encoding="utf-8")
+    start = source.index("  let pressed = false;")
+    listens = source[start : source.index("\n\n", start)]
+    frame = source[source.index("  function gcHoverCardFrame(s) {") :]
+    frame = frame[: frame.index("    const card = show ?")] + "    return Boolean(show);\n  }\n"
+    script = """
+const heard = {};
+globalThis.document = { addEventListener: (kind, run) => { heard[kind] = run; }, getElementById: () => null };
+const [gcCardWaits, gcHoverCardOn, gcCardHold, GC_CARD_LINGER_MS] = [() => false, () => true, () => false, 200];
+const gcKeyboardId = () => 7;
+""" + listens + "\n" + frame + """
+const s = { size: "full", hoveredId: null, byId: new Map([[7, { id: 7 }], [8, { id: 8 }]]) };
+const out = [gcHoverCardFrame(s)];
+heard.pointerdown(); out.push(gcHoverCardFrame(s));
+s.hoveredId = 8; out.push(gcHoverCardFrame(s));
+s.hoveredId = null; heard.keydown(); out.push(gcHoverCardFrame(s));
+console.log(JSON.stringify(out));
+"""
+    assert _run(script) == [True, False, True, True]

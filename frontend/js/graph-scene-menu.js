@@ -71,6 +71,12 @@
     focusMenuItem(to, menu);
   }
 
+  //: The working layout a scene was opened from, for the way back on the scene's key (graph-3d-key.js).
+  const picker = document.getElementById("graph-layout");
+  const flat = () => (GRAPH_SCENES.includes(picker.value) ? null : picker.value);
+  let before = flat() || "force";
+  picker.addEventListener("change", () => { before = flat() || before; });
+
   //: Handed the group's label once its rows stand after it: they move into a box of their own that the label names.
   (enhanceSelect.groups ||= {}).scenes = (label, select, menu) => {
     const box = document.createElement("div");
@@ -116,4 +122,5 @@
     for (const frame of document.querySelectorAll(".scene-picture")) frame.replaceChildren();
     if (document.querySelector(".scene-grid")?.closest(".select-menu:not(.hidden)")) closeActionMenus();
   });
+  enhanceSelect.groups.scenes.before = () => before;
 })();

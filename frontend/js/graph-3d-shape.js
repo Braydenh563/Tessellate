@@ -281,8 +281,8 @@
   // --- the names ----------------------------------------------------------------
   //: Which names have room, in the order given: `{x, y, r, w, must, hold}` in view pixels. A name goes beside its dot, or under
   //: or over it, never over another name nor a dot marked `hold`; `must` (the note pointed at) is kept inside the view. The answer is
-  //: `{of, x, y, w, h}` for each that has a place, at most `most` of them.
-  function seat(list, view, most, high = 18) {
+  //: `{of, x, y, w, h}` for each that has a place, at most `most` of them. None but a `must` goes under one of the `panels` over the map.
+  function seat(list, view, most, high = 18, panels = []) {
     const cell = 64;
     const taken = new Map();
     const cells = function* (b) {
@@ -291,12 +291,16 @@
     };
     const free = (b) => {
       for (const key of cells(b))
-        for (const o of taken.get(key) || []) if (!(o.dot && (b.of.must || o.dot === b.of)) && b.x < o.x + o.w + 4 && o.x < b.x + b.w + 4 && b.y < o.y + o.h + 3 && o.y < b.y + b.h + 3) return false;
+        for (const o of taken.get(key) || []) {
+          if ((o.dot || o.panel) && (b.of.must || o.dot === b.of)) continue;
+          if (b.x < o.x + o.w + 4 && o.x < b.x + b.w + 4 && b.y < o.y + o.h + 3 && o.y < b.y + b.h + 3) return false;
+        }
       return true;
     };
     const hold = (box) => {
       for (const key of cells(box)) taken.set(key, [...(taken.get(key) || []), box]);
     };
+    for (const { left, top, right, bottom } of panels) hold({ panel: true, x: left, y: top, w: right - left, h: bottom - top });
     for (const one of list) if (one.hold) hold({ dot: one, x: one.x - one.r, y: one.y - one.r, w: one.r * 2, h: one.r * 2 });
     const out = [];
     for (const one of list) {

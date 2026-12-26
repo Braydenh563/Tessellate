@@ -118,12 +118,14 @@ void main(){ vec2 q = vec2(uv.x * 1.5 + drift, uv.y); vec2 bend = vec2(texture(n
         const eye = G.lens(cam, { w: Math.min(w, 1500), h: 1000, cx: mx, cy: my });
         stage.sprite(sheet, cells.glow, mx, my, Math.min(900, w), 560, 0, S.haze[0], 0.26 * (1 - whole), 1);
         const { dust, notes } = S;
+        //: Less of a glow to each where there are many or the wheel is small, or they add up to one white patch.
+        const room = clamp(Math.sqrt(90 / notes.wait.length) * Math.min(w, 1500) / 1000, 0.36, 1);
         for (let i = 0; i < dust.wait.length; i += 1) {
           if (!see(eye, dust, i, part)) continue;
           const near = clamp((cam.dist + 1.1 - p[2]) / 2.2);
           const own = dust.tint[i] < 0 ? [0.72, 0.78, 0.95] : S.inks[dust.tint[i]];
-          const s = 3 + 5 * near;
-          const lit = (0.16 + 0.5 * near) * (1 - whole * (1 - dust.shade[i]) * 0.7);
+          const s = (3 + 5 * near) * (0.5 + 0.5 * room);
+          const lit = (0.16 + 0.5 * near) * (0.4 + 0.6 * room) * (1 - whole * (1 - dust.shade[i]) * 0.7);
           stage.sprite(sheet, cells.glow, p[0], p[1], s, s, 0, mix(own, [0.72, 0.78, 0.95], whole * 0.6), lit, 1);
         }
         notes.seen.forEach((at, i) => { at[2] = see(eye, notes, i, part) ? p[2] : -1; [at[0], at[1]] = p; });
@@ -133,13 +135,13 @@ void main(){ vec2 q = vec2(uv.x * 1.5 + drift, uv.y); vec2 bend = vec2(texture(n
           if (from[2] < 0 || to[2] < 0) return;
           const [dx, dy] = [to[0] - from[0], to[1] - from[1]];
           const lit = Math.max(0, Math.sin(t * 0.21 + i * 2.4)) ** 14;
-          stage.sprite(sheet, cells.disc, from[0] + dx / 2, from[1] + dy / 2, Math.hypot(dx, dy), 2.4, Math.atan2(dy, dx), S.inks[a], 0.07 + 0.4 * lit, 1);
+          stage.sprite(sheet, cells.disc, from[0] + dx / 2, from[1] + dy / 2, Math.hypot(dx, dy), 2.4, Math.atan2(dy, dx), S.inks[a], (0.07 + 0.4 * lit) * (0.4 + 0.6 * room), 1);
         });
         notes.seen.forEach(([x, y, off], i) => {
           if (off < 0) return;
           const near = clamp((cam.dist + 1.1 - off) / 2.2);
-          const s = (9 + 15 * notes.big[i]) * (0.55 + 0.75 * near);
-          stage.sprite(sheet, cells.glow, x, y, s * 2, s * 2, 0, S.inks[i], 0.3 + 0.5 * near, 1);
+          const s = (9 + 15 * notes.big[i]) * (0.55 + 0.75 * near) * room;
+          stage.sprite(sheet, cells.glow, x, y, s * 2, s * 2, 0, S.inks[i], (0.3 + 0.5 * near) * (0.4 + 0.6 * room), 1);
           stage.sprite(sheet, cells.glow, x, y, s * 0.7, s * 0.7, 0, [1, 1, 1], 0.35 + 0.6 * near, 1);
         });
       },

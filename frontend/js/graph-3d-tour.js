@@ -46,8 +46,7 @@
     }
     const best = solid.best.map((i) => s.nodes[i]).filter(seen);
     const kinds = new Set(best.map((node) => node.category));
-    const line = window.Graph3d.said[solid.kind]({ tree: { solid } });
-    const head = make("p", { textContent: `${line[0].toUpperCase()}${line.slice(1)} ${nounCount(best.length, "note")} in ${nounCount(kinds.size, "category", "categories")}.` });
+    const head = make("p", { textContent: `${window.Graph3d.key.line(solid)} ${nounCount(best.length, "note")} in ${nounCount(kinds.size, "category", "categories")}.` });
     const rows = make("ol", {}, ...best.slice(0, LISTED).map((node) => make("li", { textContent: row3d(node) })));
     const rest = best.length - LISTED;
     words.replaceChildren(head, rows, ...(rest > 0 ? [make("p", { textContent: `And ${nounCount(rest, "note")} more. Search finds any of them.` })] : []));
@@ -145,10 +144,12 @@
 
   const row = () => document.getElementById("graph-tour3d");
   window.Graph3d.tour = {
+    start,
     //: A scene was drawn, or what it shows changed: its list is said anew, and a tour goes on from the same note.
     settle(next) {
       solid = next;
       row().hidden = false;
+      window.Graph3d.key.settle(solid);
       list();
       if (!tour) return;
       const id = tour.stops[tour.at];
@@ -161,6 +162,7 @@
       stop();
       solid = null;
       row().hidden = true;
+      window.Graph3d.key.leave();
       words?.replaceChildren();
     },
   };

@@ -77,7 +77,7 @@ varying vec4 ink; varying float edge; void main() {
     const run = new Float32Array(pos.length * 2);
     for (let i = 0; i < pos.length / 3; i += 1) for (let k = 0; k < 3; k += 1) {
       run[i * 6 + k] = pos[i * 3 + k];
-      run[i * 6 + 3 + k] = rgb[Math.floor(i / 3) * 3 + k];
+      run[i * 6 + 3 + k] = rgb[i * 3 + k];
     }
     return run;
   }
@@ -97,6 +97,7 @@ varying vec4 ink; varying float edge; void main() {
     if (!gl) return null;
     const programs = Object.fromEntries(Object.entries(PROGRAMS).map(([name, texts]) => [name, build(gl, texts)]));
     const buffers = { faces: gl.createBuffer(), points: gl.createBuffer(), lines: gl.createBuffer(), lit: gl.createBuffer(), notes: gl.createBuffer() };
+    let closed = false;
     const count = { faces: 0, points: 0, lines: 0, lit: 0 };
     const fill = (name, run, how) => { gl.bindBuffer(gl.ARRAY_BUFFER, buffers[name]); gl.bufferData(gl.ARRAY_BUFFER, run, how); };
     //: One draw: the program, its uniforms, and what each attribute reads of the run (`[name, how many]`, in order).
@@ -130,6 +131,7 @@ varying vec4 ink; varying float edge; void main() {
       lost: () => gl.isContextLost(),
       load({ points, lines, faces }) {
         count.faces = faces ? faces.pos.length / 3 : 0;
+        closed = Boolean(faces?.closed);
         fill("faces", faceRun(faces), gl.STATIC_DRAW);
         const [dots, quads] = [pointRun(points), lineRun(lines)];
         fill("points", dots, gl.STATIC_DRAW);
@@ -156,7 +158,9 @@ varying vec4 ink; varying float edge; void main() {
         };
         //: Only a scene with solid parts looks at depth: they hide the lights and links behind them, never a note's dot.
         gl[count.faces ? "enable" : "disable"](gl.DEPTH_TEST);
+        if (closed) gl.enable(gl.CULL_FACE);
         let calls = pass("faces", gl.TRIANGLES, count.faces, [["at", 3], ["rgb", 3]], all);
+        gl.disable(gl.CULL_FACE);
         gl.depthMask(false);
         calls += pass("points", gl.POINTS, count.points, [["at", 3], ["rgba", 4], ["size", 1]], all);
         const line = [["at", 3], ["to", 3], ["corner", 2], ["rgba", 4]];
@@ -179,7 +183,7 @@ varying vec4 ink; varying float edge; void main() {
   function flatPainter(canvas) {
     const ctx = canvas.getContext("2d");
     let scene = { points: [], lines: [] };
-    let lit = [];
+    let [lit, solid] = [[], []];
     const css = (r, g, b) => `rgb(${Math.round(r * 255)} ${Math.round(g * 255)} ${Math.round(b * 255)})`;
     const behind = (depth, dist, far) => (far ? 1 - far * Math.min(1, Math.max(0, (depth - dist + 0.35) / 0.9)) : 1);
     function dots(eye, frame) {
@@ -194,26 +198,50 @@ varying vec4 ink; varying float edge; void main() {
         ctx.fillRect(out[0] - s / 2, out[1] - s / 2, s, s);
       }
     }
-    //: The solid parts far first, each over what is behind it.
-    function solids(eye, frame) {
-      if (!scene.faces) return;
-      const { pos, rgb } = scene.faces;
-      const out = [[0, 0, 0], [0, 0, 0], [0, 0, 0]];
-      const seen = [];
+    //: The solid parts as whole pieces, once a scene: two triangles that share a side and a colour are one square of paint,
+    //: in the middle of its corners' colours.
+    function pieces(faces) {
+      if (!faces) return [];
+      const { pos, rgb } = faces;
+      const same = (i, j) => [0, 1, 2].every((k) => pos[i + k] === pos[j + k] && rgb[i + k] === rgb[j + k]);
+      const out = [];
       for (let i = 0; i < pos.length; i += 9) {
-        if (!out.every((o, k) => eye.see(pos[i + k * 3], pos[i + k * 3 + 1], pos[i + k * 3 + 2], o))) continue;
-        seen.push([(out[0][2] + out[1][2] + out[2][2]) / 3, i / 3, ...out.flatMap((o) => [o[0], o[1]])]);
+        const square = i + 9 < pos.length && same(i, i + 9) && same(i + 6, i + 12);
+        const corners = square ? [i, i + 3, i + 6, i + 15] : [i, i + 3, i + 6];
+        const ink = [0, 1, 2].map((k) => corners.reduce((sum, c) => sum + rgb[c + k], 0) / corners.length);
+        out.push({ at: corners.map((c) => pos.subarray(c, c + 3)), ink });
+        if (square) i += 9;
       }
-      seen.sort((a, b) => b[0] - a[0]);
+      return out;
+    }
+    //: Far first, each over what is behind it; the backs of closed ones are not painted.
+    function solids(eye, frame) {
+      const seen = [];
+      const o = [0, 0, 0];
+      const { closed } = scene.faces || {};
+      for (const piece of solid) {
+        const run = [];
+        let deep = 0;
+        for (const p of piece.at) {
+          if (!eye.see(p[0], p[1], p[2], o)) break;
+          run.push(o[0], o[1]);
+          deep += o[2];
+        }
+        const n = piece.at.length;
+        if (run.length < n * 2) continue;
+        if (closed && (run[2] - run[0]) * (run[5] - run[1]) - (run[3] - run[1]) * (run[4] - run[0]) >= 0) continue;
+        seen.push({ deep: deep / n, run, ink: piece.ink });
+      }
+      seen.sort((a, b) => b.deep - a.deep);
       ctx.globalAlpha = 1;
       ctx.lineWidth = 0.7;
-      for (const [depth, i, ax, ay, bx, by, cx, cy] of seen) {
-        const t = behind(depth, eye.cam.dist, frame.far);
-        ctx.strokeStyle = ctx.fillStyle = css(...[0, 1, 2].map((k) => frame.fog[k] + (rgb[i + k] - frame.fog[k]) * t));
+      const { fog } = frame;
+      for (const { deep, run, ink } of seen) {
+        const t = behind(deep, eye.cam.dist, frame.far);
+        ctx.strokeStyle = ctx.fillStyle = css(fog[0] + (ink[0] - fog[0]) * t, fog[1] + (ink[1] - fog[1]) * t, fog[2] + (ink[2] - fog[2]) * t);
         ctx.beginPath();
-        ctx.moveTo(ax, ay);
-        ctx.lineTo(bx, by);
-        ctx.lineTo(cx, cy);
+        ctx.moveTo(run[0], run[1]);
+        for (let k = 2; k < run.length; k += 2) ctx.lineTo(run[k], run[k + 1]);
         ctx.closePath();
         ctx.fill();
         ctx.stroke(); // closes the hair of ground between two pieces
@@ -235,7 +263,10 @@ varying vec4 ink; varying float edge; void main() {
     return {
       kind: "2d",
       lost: () => false,
-      load(next) { scene = next; },
+      load(next) {
+        scene = next;
+        solid = pieces(next.faces);
+      },
       light(lines) { lit = lines; },
       draw(eye, frame) {
         ctx.setTransform(1, 0, 0, 1, 0, 0);
@@ -263,7 +294,7 @@ varying vec4 ink; varying float edge; void main() {
         ctx.globalAlpha = 1;
         return 0;
       },
-      free() { [scene, lit] = [{ points: [], lines: [] }, []]; },
+      free() { [scene, lit, solid] = [{ points: [], lines: [] }, [], []]; },
     };
   }
 

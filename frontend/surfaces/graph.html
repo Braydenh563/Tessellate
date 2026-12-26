@@ -76,6 +76,15 @@
               <option value="force">Web</option>
               <option value="tree">Tree</option>
               <option value="timeline">Timeline</option>
+              <!-- The 3D views, apart from the working layouts; the menu draws each as a small picture of this notebook. -->
+              <optgroup label="Scenes" data-menu-group="scenes">
+                <option value="galaxy">Galaxy</option>
+                <option value="brain">Brain</option>
+                <option value="islands">Islands</option>
+                <option value="city">City</option>
+                <option value="spiral">Spiral</option>
+                <option value="ocean">Ocean</option>
+              </optgroup>
               <!-- L-general-4733: three to choose from at first; Subway is also crowded at 500 notes (L-graph-1510). -->
               <optgroup label="More">
                 <option value="radial">Radial</option>
@@ -85,15 +94,6 @@
                 <option value="tessellation">Tessellation</option>
                 <option value="matrix">Matrix</option>
                 <option value="subway">Subway</option>
-              </optgroup>
-              <!-- The 3D views, apart from the working layouts; the menu draws each as a small picture of this notebook. -->
-              <optgroup label="Scenes" data-menu-group="scenes">
-                <option value="galaxy">Galaxy</option>
-                <option value="brain">Brain</option>
-                <option value="islands">Islands</option>
-                <option value="city">City</option>
-                <option value="spiral">Spiral</option>
-                <option value="ocean">Ocean</option>
               </optgroup>
             </select>
           </div>
@@ -689,6 +689,8 @@
         <!-- GRAPH_PLAN KG6: a topic's card, from its legend entry: its name,
  what its notes share, and a summary on demand. -->
         <div id="graph-topic" class="graph-topic hidden" role="region" aria-label="Topic"></div>
+        <!-- What a scene shows, filled while one is up (the scenes' own files). -->
+        <div id="graph-scene-key" class="graph-scene-key hidden" role="region" aria-label="About this view"></div>
       </div>
       <!-- The key, on the map's foot: one row, the rest behind "N more", which opens it as one surface with
  the same button inside (`gcLegendFold`, graph-canvas-key.js). Its own toggle is the Legend row of the bar's ⋯. -->

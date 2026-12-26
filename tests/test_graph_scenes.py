@@ -151,3 +151,171 @@ def test_every_wall_and_window_of_the_city_says_whose_it_is():
       [...scene.points.whose].every((i) => i >= 0)]));
     """)
     assert out == [12, True, True, True]
+
+
+@needs_node
+@pytest.mark.parametrize("many, span", [(1, 0), (30, 40), (400, 0), (2000, 40)])
+def test_notes_that_share_one_date_are_a_stair_with_a_step_each(many, span):
+    """Notes brought in together stood in one row on one step of an empty arc: there is no calendar in one moment, so each
+    note is a step of its own in the order written, and the real time stands at the first and the last."""
+    out = _run(f"""
+const at = +new Date(2026, 4, 9, 14, 2);
+const list = Array.from({{ length: {many} }}, (_, i) => ({{
+  id: String(i), category: "", links: 0, at: at + i * {span}, at2: at, words: 1,
+}}));
+const scene = make("spiral", list);
+const own = new Set([...scene.faces.whose]);
+const rises = list.every((_, i) => !i || y(scene, i) > y(scene, i - 1) || {span} === 0);
+console.log(JSON.stringify([scene.stair, own.size, rises, scene.signs[0].text.startsWith("First, "), scene.signs.length < 10]));""")
+    assert out == ["order", many, True, True, True]
+
+
+@needs_node
+def test_a_morning_of_notes_has_an_hour_to_each_turn():
+    out = _run("""
+const at = +new Date(2026, 4, 9, 8, 0);
+const list = Array.from({ length: 24 }, (_, i) => ({
+  id: String(i), category: "", links: 0, at: at + i * 7 * 60000, at2: at, words: 1,
+}));
+const scene = make("spiral", list);
+console.log(JSON.stringify([scene.stair, scene.signs.some((s) => s.text === "Quarter past")]));""")
+    assert out == ["hour", True]
+
+
+@needs_node
+@pytest.mark.parametrize("kind", ["islands", "city"])
+def test_every_closed_face_looks_outward_so_only_its_front_is_painted(kind):
+    """The painters leave out the back of a `closed` scene's faces (the Canvas 2D frame at 500 notes: 45 ms, then 21): a face
+    wound the wrong way would be a hole in a wall."""
+    out = _run(f"""
+const scene = make("{kind}", told(60)); const {{ pos, whose, closed }} = scene.faces;
+let wrong = 0;
+for (let i = 0; i < pos.length; i += 9) {{
+  const p = [0, 3, 6].map((k) => [pos[i + k], pos[i + k + 1], pos[i + k + 2]]);
+  const [u, v] = [p[1].map((n, k) => n - p[0][k]), p[2].map((n, k) => n - p[0][k])];
+  const n = [u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]];
+  const own = whose[i / 9];
+  const mid = own < 0 ? null : [scene.foot[own * 3], 0, scene.foot[own * 3 + 2]];
+  const out = mid ? [p[0][0] + p[2][0] - 2 * mid[0], 0, p[0][2] + p[2][2] - 2 * mid[2]] : [0, 0, 0];
+  const wall = Math.abs(n[1]) < 1e-9;
+  if (wall ? n[0] * out[0] + n[2] * out[2] <= 0 : n[1] < 0) wrong += 1;
+}}
+console.log(JSON.stringify([closed, wrong, scene.faces.shade.length === whose.length * 3]));""")
+    assert out == [True, 0, True]
+
+
+@needs_node
+def test_the_plain_painter_paints_a_closed_scene_front_only_and_a_square_once():
+    paint = (JS / "graph-3d-paint.js").read_text(encoding="utf-8")
+    out = _run(paint + """
+let filled = 0;
+const ctx = new Proxy({}, { get: (_, k) => (k === "fill" ? () => { filled += 1; } : () => {}), set: () => true });
+globalThis.document = { createElement: () => ({ getContext: () => ctx, width: 1, height: 1 }) };
+const one = make("city", [{ id: "1", category: "", links: 0, at: NOW, words: 500, at2: NOW }]);
+const own = [...one.faces.whose].map((w, i) => (w === 0 ? i : -1)).filter((i) => i >= 0);
+const pos = Float32Array.from(own.flatMap((i) => [...one.faces.pos.subarray(i * 9, i * 9 + 9)]));
+const painter = S.painter({ plain: true, deep: true });
+const eye = S.lens({ yaw: 0.6, pitch: 0.6, dist: 3, x: 0, y: 0, z: 0 }, { w: 800, h: 600, cx: 400, cy: 300 });
+const draw = (closed) => {
+  painter.load({ points: [], lines: [], faces: { pos, rgb: new Float32Array(pos.length).fill(0.5), closed } });
+  filled = 0;
+  painter.draw(eye, { dpr: 1, dim: 1, far: 0.4, fog: [0, 0, 0], wide: 1, notes: new Float32Array(0) });
+  return filled;
+};
+console.log(JSON.stringify([own.length, draw(false), draw(true)]));""")
+    assert out == [10, 5, 3], "five sides of a building, of which two walls and the roof face the eye"
+
+
+KEY_PAGE = """
+globalThis.window = globalThis;
+class El {
+  constructor(tag) { Object.assign(this, { tag, children: [], dataset: {}, attrs: {}, on: {}, textContent: "", names: new Set() }); }
+  set className(v) { this.names = new Set(v.split(" ").filter(Boolean)); }
+  get className() { return [...this.names].join(" "); }
+  get classList() { const n = this.names; return { add: (...c) => c.forEach((x) => n.add(x)), contains: (c) => n.has(c),
+    toggle: (c, on = !n.has(c)) => (on ? n.add(c) : n.delete(c)) }; }
+  append(...all) { this.children.push(...all); }
+  replaceChildren(...all) { this.children = all; }
+  setAttribute(k, v) { this.attrs[k] = v; }
+  addEventListener(k, f) { this.on[k] = f; }
+  dispatchEvent() { this.on.change?.(); }
+  remove() { this.gone = true; }
+  focus() {}
+  get firstChild() { return this.children[0]; }
+  get words() { return this.gone ? "" : this.textContent + this.children.map((c) => c.words ?? c).join(""); }
+  querySelector(q) { const all = (e) => e.children.flatMap((c) => (c.children ? [c, ...all(c)] : []));
+    return all(this).find((c) => c.names.has(q.slice(1))) || null; }
+  getBoundingClientRect() { return { left: 0, top: 0, right: this.broad ? 380 : 200, bottom: 90, width: this.broad ? 380 : 200 }; }
+}
+const els = Object.fromEntries(["graph-scene-key", "graph-layout", "graph-legend-toggle", "graph-box", "lock-overlay"].map((id) => [id, new El("div")]));
+els["lock-overlay"].className = "hidden";
+els["graph-layout"].options = ["force:Web", "city:City", "galaxy:Galaxy", "ocean:Ocean", "islands:Islands", "brain:Brain", "spiral:Spiral"].map((o) => ({ value: o.split(":")[0], textContent: o.split(":")[1] }));
+const legend = new El("div");
+globalThis.document = { createElement: (t) => new El(t), getElementById: (id) => els[id], querySelector: () => legend, addEventListener() {} };
+globalThis.matchMedia = () => ({ matches: false });
+const kept = {};
+globalThis.prefs = { get: (k, d) => kept[k] ?? d, set: (k, v) => { kept[k] = v; } };
+globalThis.nounCount = (n, word) => `${n} ${word}${n === 1 ? "" : "s"}`;
+globalThis.enhanceSelect = { groups: { scenes: { before: () => "force" } } };
+globalThis.graphHighlightIds = null;
+globalThis.applyGraphHighlight = () => {};
+const nodes = Array.from({ length: 4 }, (_, i) => ({ id: i, preview: `Note ${i}` }));
+globalThis.GraphCanvasKit = { gcTab: { nodes, canvas: { getBoundingClientRect: () => ({ left: 0, top: 0, width: 390 }) }, userZoomed: true },
+  gcIsNote: () => true, gcVisibleAtTime: () => true };
+globalThis.Graph3d = { said: new Proxy({}, { get: (_, kind) => () => `what ${String(kind)} says.` }), tour: { start() {} } };
+const told = nodes.map((_, i) => ({ category: i ? "Work" : "Home", links: i === 2 ? 0 : i + 1, words: i * 100, at: 1.7e12 + i * 1e9, at2: 1.7e12 + i * 1e9 }));
+const looked = [];
+const solid = (kind, more) => ({ kind, told, look: (n) => looked.push(n.id), frame: (_, some) => looked.push(some?.length ?? "all"), ...more });
+const key = els["graph-scene-key"];
+"""
+
+
+def _key(body: str):
+    script = KEY_PAGE + (JS / "graph-3d-key.js").read_text(encoding="utf-8") + body
+    run = subprocess.run([NODE, "-e", script], capture_output=True, text=True)
+    assert run.returncode == 0, run.stderr[-600:]
+    return json.loads(run.stdout)
+
+
+@needs_node
+def test_a_scenes_key_says_what_it_shows_and_one_true_thing_of_these_notes():
+    out = _key("""
+const S = window.Graph3d;
+const said = ["galaxy", "brain", "islands", "city", "ocean"].map((kind) => { S.key.settle(solid(kind, { by: "links" })); return key.words; });
+const go = () => key.querySelector(".graph-scene-key-acts").children[0].on.click();
+S.key.settle(solid("city")); go();
+S.key.settle(solid("brain")); go(); const lit = [...graphHighlightIds];
+S.key.leave();
+console.log(JSON.stringify({ said, looked, lit, left: [key.words, key.classList.contains("hidden")] }));""")
+    galaxy, brain, islands, city, ocean = out["said"]
+    assert "Best linked: Note 3, 4 links" in galaxy and "What galaxy says." in galaxy
+    assert "Biggest part: Work, 3 notes" in brain
+    assert "On the water: 1 note with no links" in islands
+    assert "Tallest: Note 3, 300 words" in city and "Back to" in city and "Web" in city
+    assert "Deepest: Note 0, changed" in ocean
+    assert out["looked"] == [3, 3] and out["lit"] == [1, 2, 3]
+    assert out["left"] == ["", True]
+
+
+@needs_node
+def test_the_key_goes_with_the_legend_and_folds_out_of_the_way_of_a_hand_on_a_phone():
+    out = _key("""
+const S = window.Graph3d;
+const at = () => [key.classList.contains("hidden"), key.classList.contains("folded"), key.words.includes("Drag to turn")];
+S.key.settle(solid("city")); const wide = [at()];
+S.key.turned(); wide.push(at());
+key.broad = true; const under = S.key.under(); S.key.turned(); wide.push(at());
+S.key.settle(solid("ocean")); wide.push(at());
+key.children.at(-1).on.click(); S.key.settle(solid("city")); wide.push(at());
+legend.className = "legend-collapsed"; S.key.settle(solid("city")); wide.push(at());
+console.log(JSON.stringify([under, wide]));""")
+    under, steps = out
+    assert under == 90
+    assert steps == [
+        [False, False, True],
+        [False, False, False],  # a wide map: only the line on how to turn goes
+        [False, True, False],
+        [False, False, False],  # the next scene says what it shows
+        [False, True, False],  # folded by hand, it stays folded
+        [True, True, False],
+    ]
