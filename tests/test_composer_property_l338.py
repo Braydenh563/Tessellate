@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import re
+
 from tessellate.entry import manager
 from tests.test_composer_route_688 import _ask
 
@@ -54,14 +56,18 @@ def test_search_terms_drop_only_the_askers_own_thinking():
     assert search_terms(understand("what do I think").subject) == []
 
 
+_LINK = re.compile(r"\[([^\]]+)\]\([^)]*\)")
+
+
 def test_where_else_to_look_is_said_once_and_only_with_no_answer(client, session):
     manager.create_entry(session, "# Dentist\n\nCheck-up booked for the 21st.")
     session.commit()
     #: What the notes and the app do not hold names the web search, the way to get it, in place of a list of what the app does.
     for question in ("what is the weather", "what is the stock price of apple"):
-        said = _said(client, question)
+        said = _LINK.sub(r"\1", _said(client, question))  # the words, linked or not
         assert said.count("Turn on web search") == 1 and "I answer from your notes" not in said, said
     found = _said(client, "when is the dentist")
     assert "Turn on web search" not in found and "I answer from your notes" not in found, found
-    #: Under an act the app has no tool for; the weather line says its own limit and no tour (L-chat-8503, "no stock lines").
-    assert _said(client, "order me a pizza").count("I answer from your notes") == 1
+    #: An act the app has no tool for says its own limit and the nearest thing it can do, not the tour (L-chat-8402; L-chat-8503, "no stock lines").
+    ordered = _said(client, "order me a pizza")
+    assert "can't place orders" in ordered and "put it on a list or remind you" in ordered and "I answer from your notes" not in ordered, ordered

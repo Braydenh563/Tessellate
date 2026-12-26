@@ -19,7 +19,7 @@ from itertools import chain
 
 from sqlalchemy.orm import Session
 
-from tessellate.ai import agent_policy, verdicts, vocative, composer_ack, composer_ask, composer_intent, composer_digest  # noqa: F401  (tests patch composer_digest through this module)
+from tessellate.ai import agent_policy, ask_apart, verdicts, vocative, composer_ack, composer_ask, composer_intent, composer_digest  # noqa: F401  (tests patch composer_digest through this module)
 from tessellate.ai import card_amend, cite_marks, answer_brevity, composer_story, consent, memory, recognise, timetravel, why
 from tessellate.ai import (
     acts,
@@ -111,10 +111,11 @@ def _prepare(
 
 
 def _begun(body: ChatRequest, session: Session):  # noqa: ANN202
-    """The typed line put right, and "did I write down X anywhere" read as the X it asks for, before anything reads the turn."""
+    """The typed line put right, the ask cut from the background it was told with, and "did I write down X anywhere" read as the X it asks for, before anything reads the turn."""
     reading = typed_line.begin(body, session)
-    if (kept := composer_ask.plainly_kept(body.question)) != body.question:
-        body.question, body.raw_question = kept, body.raw_question or body.question
+    for read in (ask_apart.asked_of, composer_ask.plainly_kept):
+        if not body.skill and (kept := read(body.question)) != body.question:
+            body.question, body.raw_question = kept, body.raw_question or body.question
     return reading
 
 
