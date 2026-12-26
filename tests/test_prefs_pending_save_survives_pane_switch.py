@@ -24,9 +24,9 @@ from tests._app_js import app_js_text
 pytestmark = pytest.mark.skipif(not shutil.which("node"), reason="needs node")
 
 
-def _run(dirty: bool, in_flight: bool) -> list[str]:
+def _run(dirty: bool, in_flight: bool, asked: str = "") -> list[str]:
     source = app_js_text()
-    match = re.search(r"^async function renderPrefs\(\) \{.*?^\}", source, re.S | re.M)
+    match = re.search(r"^async function renderPrefs\(kept\) \{.*?^\}", source, re.S | re.M)
     assert match, "renderPrefs is gone"
     fills = re.search(r"^const PREFS_FILLS = \[.*?^\];", source, re.S | re.M)
     assert fills, "the field table moved"
@@ -37,7 +37,8 @@ let prefsSaveInFlight = {'Promise.resolve().then(() => order.push("in flight set
 let prefsCache = null;
 const element = () => new Proxy({{}}, {{ get: (t, k) => (k in t ? t[k] : undefined), set: (t, k, v) => {{ t[k] = v; return true; }} }});
 const $ = () => element();
-async function savePrefs(options) {{ order.push('save ' + JSON.stringify(options)); prefsDirty = false; }}
+async function savePrefs(options) {{ order.push('save ' + JSON.stringify(options)); prefsDirty = false; loadPreferences.kept = null; }}
+const loadPreferences = {{ kept: null }};
 const apiJson = async () => {{ order.push('get'); return {{ profile_enabled: false }}; }};
 const paintUserMarks = () => {{}};
 const extraNoticeMount = () => {{}};
@@ -50,7 +51,7 @@ const markPrefsSaved = () => {{ prefsDirty = false; }};
 {fills.group(0)}
 {match.group(0)}
 renderPrefs.ring = () => {{}};
-renderPrefs().then(() => process.stdout.write(JSON.stringify(order)));
+renderPrefs({asked}).then(() => process.stdout.write(JSON.stringify(order)));
 """
     return json.loads(subprocess.run(["node", "-e", script], capture_output=True, text=True, check=True).stdout)
 
@@ -75,5 +76,15 @@ def test_render_prefs_calls_no_name_nested_in_a_later_file():
     called it bare, threw, and every switch after it had no handler (deepflows, settings @390).
     The stub that stood in for it above is gone, so the run tests the real scope."""
     source = app_js_text()
-    body = re.search(r"^async function renderPrefs\(\) \{.*?^\}", source, re.S | re.M).group(0)
+    body = re.search(r"^async function renderPrefs\(kept\) \{.*?^\}", source, re.S | re.M).group(0)
     assert "showCurrencyRates(" not in body
+
+
+def test_the_answer_asked_for_on_the_way_is_used_unless_a_save_came_after_it():
+    ahead = "loadPreferences.kept = Promise.resolve({ profile_enabled: true })"
+    assert _run(dirty=False, in_flight=False, asked=ahead) == []
+    order = _run(dirty=True, in_flight=False, asked=ahead)
+    assert order[0].startswith("save") and order[1:] == ["get"], order
+    source = app_js_text()
+    known = source[source.index("loadPreferences.known = (body) => {"):]
+    assert known.split("\n", 2)[1].strip() == "loadPreferences.kept = null;", "every save of a preference passes here"

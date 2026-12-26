@@ -63,3 +63,4 @@ claude/w-maplines-1226 9650
 claude/w-speedfour-1226 9700
 claude/w-roamthree-1226 9750
 worktree-agent-a8f5fbd081310b08f 9500
+claude/w-landa-1226 9800

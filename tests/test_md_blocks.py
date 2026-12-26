@@ -138,7 +138,12 @@ def result() -> dict:
         pytest.skip("node is not installed")
     #: The "/" menu's ranking is with the menu, not in the boot script.
     ranker = re.search(r"^function editorFuzzyRank\(.*?^\}", (EDITOR_JS.parent / "editor.js").read_text(encoding="utf-8"), re.S | re.M).group(0)
-    source = region(APP_JS, "MD-BLOCKS") + "\n" + region(EDITOR_JS, "EDITOR-BLOCKS") + "\n" + ranker + "\n" + DRIVER
+    #: What only a document's callouts use is with them, inside their file's closure.
+    own = [
+        re.search(rf"^  function {name}\(.*?^  \}}", (EDITOR_JS.parent / file).read_text(encoding="utf-8"), re.S | re.M).group(0)
+        for file, name in (("documents-callouts.js", "calloutRewriteHead"), ("documents-cm.js", "calloutHint"))
+    ]
+    source = "\n".join([region(APP_JS, "MD-BLOCKS"), region(EDITOR_JS, "EDITOR-BLOCKS"), ranker, *own, DRIVER])
     proc = subprocess.run([node, "-e", source], capture_output=True, text=True, timeout=30)
     assert proc.returncode == 0, proc.stderr
     return json.loads(proc.stdout)

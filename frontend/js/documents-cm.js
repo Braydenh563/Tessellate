@@ -14,6 +14,13 @@
 
 // Wrapped whole (L-documents-62): only `docLivePlugin` goes on `window`.
 (() => {
+  //: What an empty callout body says until something is written in it.
+  function calloutHint(kind) {
+    const own = { "todo": "Write the task", toggle: "Write what folds away", success: "Write what worked", failure: "Write what failed" };
+    const meta = CALLOUT_KINDS[kind];
+    return own[kind] || `Write the ${meta ? meta.label.toLowerCase() : "note"}`;
+  }
+
   window.DocsCmKit = window.DocsCmKit || {};
   const Kit = window.DocsCmKit;
 
@@ -391,7 +398,7 @@
             if (first.to < node.to) {
               const second = doc.lineAt(first.to + 1);
               const rest = doc.sliceString(second.from, node.to);
-              if (!rest.replace(/^[ \t]*>[ \t]?/gm, "").trim() && typeof calloutHint === "function") {
+              if (!rest.replace(/^[ \t]*>[ \t]?/gm, "").trim()) {
                 ranges.push(
                   Decoration.widget({ widget: new DocCalloutHintWidget(calloutHint(kind)), side: 1 }).range(second.to)
                 );
