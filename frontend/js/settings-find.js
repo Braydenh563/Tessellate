@@ -121,7 +121,7 @@
       //: found by what it does ("battery"), not only by its label.
       //: Then its row's small line and the choices of its list, below its own words: "24 hour" is a choice of Clock (L-general-4739).
       const beside = settingRowChoices(el);
-      const haystack = `${text} ${appName.bothIn(el)} ${el.textContent || ""} ${el.getAttribute("title") || ""} ${el.querySelector("input, select, textarea")?.getAttribute("aria-label") || ""} ${el.dataset.keys || ""} ${el.dataset.find || ""} ${el.dataset.synonyms || ""} ${appName.bothIn(el)} ${beside}`.toLowerCase();
+      const haystack = `${text} ${appName.bothIn(el)} ${el.textContent || ""} ${el.getAttribute("title") || ""} ${el.querySelector("input, select, textarea")?.getAttribute("aria-label") || ""} ${el.dataset.keys || ""} ${el.dataset.find || ""} ${el.dataset.synonyms || ""} ${beside}`.toLowerCase();
       rows.push({ section: name, sectionLabel, where, text, haystack, keys: el.dataset.keys || "", find: (el.dataset.find || "").toLowerCase(), synonyms: (el.dataset.synonyms || "").toLowerCase().split(/\s+/).filter(Boolean), el, isHead: el.matches("h3, h4") });
     }
     settingRowsScan.partial.delete(pane);

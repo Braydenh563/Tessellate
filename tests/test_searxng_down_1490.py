@@ -9,6 +9,7 @@ import pytest
 
 from tessellate.ai import composer_web
 from tessellate.ai.composer_web import PROVIDER_LABEL
+from tessellate.core import names
 from tests._app_js import app_js_text
 from tests.test_composer_route_688 import _ask
 
@@ -38,7 +39,7 @@ def test_a_down_service_the_app_can_start_offers_four_buttons_and_no_command(url
     assert buttons[0]["kind"] == "searxng-start"
     assert [b["surface"] for b in buttons[1:]] == ["settings:websearch", "web-panel", "settings:websearch"]
     paragraphs = [p.strip() for p in out["text"].split("\n\n")]
-    assert all(label in paragraphs for label in LABELS), out["text"]
+    assert all(names.plain(label) in paragraphs for label in LABELS), out["text"]
 
 
 def test_a_service_the_app_cannot_start_offers_the_other_three():
@@ -105,7 +106,7 @@ def test_start_it_after_a_down_search_gives_the_buttons_never_a_command(monkeypa
         text, offer = said["text"], said["offer"]
         assert "docker" not in text.lower() and "can not start" not in text and chr(0x2014) not in text and "!" not in text
         labels = [b["label"] for b in _buttons(offer)]
-        assert all(label in text.split("\n\n") for label in labels), (labels, text)
+        assert all(names.plain(label) in text.split("\n\n") for label in labels), (labels, text)
         assert (offer["kind"] == "searxng-start") is can
         assert composer_web.SETUP_LABEL in labels and composer_web.PANEL_LABEL in labels and composer_web.PROVIDER_LABEL in labels
 

@@ -177,3 +177,36 @@ def test_the_switch_is_a_setting_like_the_others():
     assert '"X-Names"' in code
     row = re.search(r'<label class="setting-check"[^>]*>\s*<input type="checkbox" id="technical-names-toggle">', surface := _surfaces()[FRONTEND / "surfaces" / "settings.html"])
     assert row and surface.index('id="settings-appearance"') < row.start()
+
+
+#: The same thing in other words, said by the card's own `readsAtOnce`.
+SAID_BY_ANOTHER = {"readRoom", "readsAtOnceShort"}
+
+
+def test_every_name_is_in_a_help_card():
+    """A tooltip needs a pointer; the '?' of the place a name shows in opens by key and by touch, and says its other name."""
+    pages = "".join([*_surfaces().values(), (FRONTEND / "index.html").read_text(encoding="utf-8")])
+    said = {key for found in re.findall(r'data-names="([^"]*)"', pages) for key in found.split()}
+    assert set(TABLE) - said - SAID_BY_ANOTHER == set()
+    assert said <= set(TABLE)
+
+
+def test_a_reply_never_holds_a_raw_token():
+    """The text of a reply is saved, copied, exported and read by the model; only its button carries the token."""
+    from tessellate.ai import composer_web
+
+    for can in (True, False):
+        for said in (composer_web.start_reply(can_start=can), composer_web.search_down("it did not answer", "", "searxng", can_start=can)):
+            assert "{name:" not in said["text"]
+            lines = said["text"].split("\n\n")
+            for one in [said["offer"], *said["offer"]["also"]]:
+                assert not one["label"] or one.get("line", one["label"]) in lines
+
+
+def test_the_messages_that_name_a_setting_name_the_one_on_the_screen():
+    from tessellate.ai import cloud_models
+    from tessellate.core import names
+
+    for on in (False, True):
+        with names.scope(on):
+            assert names.say("keepAtlas") in names.fill(cloud_models._REFUSED.format(model="m"))

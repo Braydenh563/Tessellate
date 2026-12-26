@@ -174,7 +174,7 @@
                   title="Length in tokens" aria-description="How much text the model can hold, in tokens. Leave empty for the model's own value." class="setting-control">
               </div>
               <p id="model-context-note" class="muted"></p>
-              <div class="help-body hidden" id="model-context-help" role="dialog" data-say-label="About {name:readRoom|low}" data-names="readsAtOnce" data-guide="context-window#Auto or a number">
+              <div class="help-body hidden" id="model-context-help" role="dialog" data-say-label="About {name:readRoom|low}" data-names="readsAtOnce compression" data-guide="context-window#Auto or a number">
                 <p>How much of your chat and notes the model can read at once.</p>
                 <ul>
                   <li><b>Leave it empty</b> The app picks what fits this computer.</li>
@@ -564,7 +564,7 @@
                 <h3 class="inline-h3">Search engine</h3>
                 <span class="fold-help-slot" aria-hidden="true"></span>
               </div></summary>
-              <div class="help-body hidden" id="search-engine-help" role="dialog" aria-label="About the search engine" data-names="readAgain" data-guide="search-index#The engine">
+              <div class="help-body hidden" id="search-engine-help" role="dialog" aria-label="About the search engine" data-names="readAgain rebuildSearch searchModel" data-guide="search-index#The engine">
                 <p>Pick the model that lets search match by meaning.</p>
                 <ul>
                   <li><b>Not sure</b> Keep the built-in one. It needs no setup.</li>
@@ -3255,7 +3255,7 @@
                 </button></div>
             </div>
             <p class="muted">What came with the app, and what one more package adds.</p>
-            <div class="help-body hidden" id="packages-help" role="dialog" aria-label="About packages" data-guide="packages#What it is for">
+            <div class="help-body hidden" id="packages-help" role="dialog" data-names="pkgPdf pkgVoice pkgWindow pkgMeaning pkgImport pkgTools pkgRunner pkgSpeakers pkgSpeech speakersPackage" aria-label="About packages" data-guide="packages#What it is for">
               <p>Extras that add a feature, such as voice notes, if you want it.</p>
               <ul>
                 <li><b>Add one</b> Press Install on its row, and a bar shows how far it is.</li>
@@ -4359,7 +4359,7 @@
                 <span class="fold-help-slot" aria-hidden="true"></span>
               </div></summary>
               <p class="muted">Let Atlas tidy your notes on its own, in the background.</p>
-              <div class="help-body hidden" id="autonomous-ai-help" role="dialog" aria-label="About autonomous background AI" data-guide="autonomous#What it does" data-names="tidyAuto tidyNow">
+              <div class="help-body hidden" id="autonomous-ai-help" role="dialog" aria-label="About autonomous background AI" data-guide="autonomous#What it does" data-names="tidyAuto tidyNow tidyRun">
                 <p>Lets Atlas tidy your notes while you do other things.</p>
                 <ul>
                   <li><b>What it does</b> Tags untagged notes, finds repeats and links notes that belong together.</li>
@@ -6429,7 +6429,7 @@
                 <span class="fold-help-slot" aria-hidden="true"></span>
               </div></summary>
               <p class="muted">The launcher's checks and repairs, run on this computer.</p>
-              <div class="help-body hidden" id="maintenance-help" role="dialog" aria-label="About maintenance" data-guide="maintenance#Check this computer">
+              <div class="help-body hidden" id="maintenance-help" role="dialog" data-names="modelSpeed" aria-label="About maintenance" data-guide="maintenance#Check this computer">
                 <p>Check, repair or remove the app.</p>
                 <ul>
                   <li><b>Check</b> Looks for problems and says what to do.</li>

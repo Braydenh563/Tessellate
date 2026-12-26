@@ -2,6 +2,9 @@
 // renderModelSpec stand-in (it carries `.run`) in chat-model-panel.js, so the boot bytes do not carry a screen most sessions never open.
 
 (() => {
+//: Its facts and its note are written by the server in the names that show, so they are asked for again.
+document.addEventListener("names-changed", () => { if (modelContextModel) renderModelSpec(modelContextModel); });
+
 function renderModelContextBox(modelName, spec) {
   const box = $("model-context-window");
   const note = $("model-context-note");

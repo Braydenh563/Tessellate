@@ -77,6 +77,12 @@
   const keysIn = (text) => [...new Set([...(text ?? "").matchAll(TOKEN)].map((m) => m[1]))];
   const also = (keys) => `Also called ${keys.map(other).join(", ")}`;
 
+  //: One of a card's several: a package's two names differ by the library in brackets, so that alone is said.
+  const pair = (key) => {
+    const library = TABLE[key][1].startsWith(`${TABLE[key][0]} (`) && TABLE[key][1].slice(TABLE[key][0].length + 2, -1);
+    return library ? `${TABLE[key][0]}: ${library}` : `${appName(key)}: also called ${other(key)}`;
+  };
+
   //: The words a control is described by, for a screen reader: `aria-describedby` needs an element, so each stands
   //: once in a hidden list at the end of the page. A control with a description of its own keeps it, in front.
   let described = 0;
@@ -175,7 +181,7 @@
       const keys = (panel.dataset.names ?? "").split(" ").filter(Boolean);
       if (!keys.length) return;
       const line = panel.querySelector(".help-also") ?? Object.assign(document.createElement("p"), { className: "help-also muted" });
-      line.textContent = `${keys.length > 1 ? keys.map((key) => `${appName(key)}: also called ${other(key)}`).join(". ") : also(keys)}.`;
+      line.textContent = `${keys.length > 1 ? keys.map(pair).join(". ") : also(keys)}.`;
       if (!line.isConnected) panel.append(line);
     },
     //: The switch, and what an imported settings file or another window's change comes in by.
