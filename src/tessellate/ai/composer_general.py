@@ -317,7 +317,7 @@ def with_general(question: str, today: datetime.date, seed: str = "") -> tuple[s
 
 # --- what no rule can do ----------------------------------------------------------------------
 
-_LIVE = "I answer from your notes and what is built into the app, with no live feed"
+_LIVE = "I answer from your notes, and nothing leaves this computer"
 #: (what is asked, what can be said of it, chips). Each says what is in the way once, then what there is instead.
 _CANNOT: tuple[tuple[re.Pattern, str, tuple[str, ...]], ...] = tuple((re.compile(p, re.I), line, asks) for p, line, asks in (
     (r"\b(?:weather|forecast|raining|will it rain|temperature (?:today|outside|now))\b", f"{_LIVE}, so I can't see the weather. Turn on {{web}} and I'll look it up when you ask, or open your phone's weather app for the next few hours.", ("How do clouds form",)),
@@ -368,6 +368,8 @@ _VAGUE: tuple[tuple[re.Pattern, tuple[str, ...], tuple[str, ...]], ...] = tuple(
      ("Teach me something", "Help me plan my week", "Fix the grammar in a sentence")),
     (r"^(?:i need |can you |could you |please )*(?:help|help me|do)?(?: me)?(?: with)? ?(?:my )?(?:home ?work|assignment)$", ("Yes. Type or paste the question itself. I can work through sums and equations step by step, explain a topic, check your writing, or outline an essay.",), ("Solve 2x + 3 = 11", "Explain photosynthesis", "Outline an essay on climate change")),
     (r"^(?:ok |okay |so |please |can you |could you )*(?:tell me more|more|go on|keep going|continue|and\??|say more|more detail|elaborate|expand(?: on (?:that|it))?)(?: please)?$", ("More about what? Name the subject, or open the note you have in mind, and I'll go on from there.", "Happy to. What should I say more about?"), ("What did I write this week", "Teach me something")),
+    #: Short asks of this shape reach here with no text: what a rule can still do is said with what it can't.
+    (r"^(?:ok |okay |please |can you |could you |just )*make (?:it|this|that|them) (?:a bit |much |even )?(?:shorter|longer|simpler|better|clearer|nicer|friendlier|politer|punchier|catchier)(?: please)?$", ("Rewording needs a model for most text, but some of it I can do now. Paste the text after the ask, like “make this shorter: ...”.",), ("Fix the grammar in a sentence",)),
     (r"^(?:ok |okay |please |can you |could you |just )*(?:make|fix|improve|change|redo|edit|shorten|polish|finish|do|check|send|undo|update) (?:it|this|that|them)(?: (?:better|nicer|shorter|longer|good|right|again|now|for me|up))*(?: please)?$", ("Which text? Paste it after the ask, like “make this better: ...”, or open the note and ask me there.", "Gladly, but I can't see what you mean by that one. Paste the text here, or tell me which note it is."), ("Fix the grammar in a sentence", "What did I write this week")),
     (r"^(?:ok |okay |please |can you |could you |now )*(?:do|say|write|try|give me|make) (?:that|it|this) (?:again|one more time|over)(?:,? (?:but|and|only|just))?(?: (?:a bit |much |make it )?[a-z]+){0,3}$", ("There is nothing before this for me to redo. Paste the text, like “make this shorter: ...”, or ask the question again and say how long you want it.",), ("Fix the grammar in a sentence",)),
     (r"^(?:teach me|say|tell me) (?:something|anything|smth)(?: new| cool| interesting| random| fun)?$", (), ()),
@@ -588,9 +590,13 @@ def _last_of(request: Request, today: datetime.date) -> General | None:
 _NEAREST = "The closest I have is on this:"
 
 
+_HOW_TO_TALK = re.compile(r"^(?:please |can you |could you )*(?:talk|speak|write|reply|answer|act|respond)(?: to me)? (?:like|as if|as though|in) ", re.I)  # held for the chat, not a question
+_THEIR_NUMBER = re.compile(r"^what(?:'?s| is| was) the [a-z]+ (?:number|no|code|password|pin|address)\b", re.I)
+
+
 def _closest(request: Request, any_words: bool = False) -> General | None:
     """The card nearest in words to a general question no card is written for, and what it is on, unless it holds every word."""
-    if re.search(r"\d a (?:day|week|month|year)\b", request.low):  # a sum to work out, which no card holds
+    if re.search(r"\d a (?:day|week|month|year)\b", request.low) or _THEIR_NUMBER.match(request.low) or _HOW_TO_TALK.match(request.low):  # a sum to work out, or a thing only they know
         return None
     if not (any_words or asked(request.text)) or not (found := composer_known.nearest(request.low, "advice", "explain")):
         return None

@@ -16,7 +16,7 @@ import re
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from tessellate.ai import act_registry
+from tessellate.ai import act_registry, document_from_notes
 from tessellate.ai.act_registry import BOARD_INTENTS
 from tessellate.core import first_line
 from tessellate.core.request_words import ACT_LEAD
@@ -111,6 +111,8 @@ _READERS = (
 
 def read(text: str) -> dict | None:
     """The act `text` is, or None."""
+    if gathered := document_from_notes.read(text):
+        return gathered
     for pattern, intent, fields in _READERS:
         if found := pattern.match(text):
             got = fields(found)
@@ -283,6 +285,13 @@ def _plan_restore(session: Session, parsed: dict, c: dict) -> dict:
     return _say(c, label, _step("restore_board_item", item=json.dumps(keep)))
 
 
+def _plan_document(session: Session, parsed: dict, c: dict) -> dict:
+    """A sheet, a document with its words, a blank one, or one gathered from the notes."""
+    if "about" in parsed:
+        return document_from_notes.plan(session, parsed, c)
+    return _say(c, f"Make the sheet “{parsed['title']}”" if parsed["body"] == SHEET_TABLE else f"Save the document “{parsed['title']}”" if parsed["body"] else f"Make the blank document “{parsed['title']}”", _step("create_document", title=parsed["title"], content=parsed["body"]) if parsed["body"] else _step("create_document", title=parsed["title"], content="\n", blank=True))
+
+
 def plan(session: Session, parsed: dict, c: dict) -> dict:
     """The line and card for one of `BOARD_INTENTS`. `c` is `commands`' lending (`commands._parity_helpers`)."""
     intent = parsed["intent"]
@@ -302,7 +311,7 @@ def plan(session: Session, parsed: dict, c: dict) -> dict:
     if intent == "make_diagram":
         return _plan_diagram(parsed, c)
     if intent == "make_document":
-        return _say(c, f"Make the sheet “{parsed['title']}”" if parsed["body"] == SHEET_TABLE else f"Save the document “{parsed['title']}”" if parsed["body"] else f"Make the blank document “{parsed['title']}”", _step("create_document", title=parsed["title"], content=parsed["body"]) if parsed["body"] else _step("create_document", title=parsed["title"], content="\n", blank=True))
+        return _plan_document(session, parsed, c)
     if intent == "make_skill":
         return _say(c, f"Save the skill “{parsed['name']}”", _step("save_skill", name=parsed["name"], prompt=parsed["prompt"]))
     return _say(c, "Check what it has learned against your notes", _step("check_learned"))

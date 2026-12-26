@@ -647,7 +647,7 @@ def _items_said(text: str, level: int, led: bool) -> list[str]:
     items = bullets(text)
     if not items:
         return []
-    return ["Points: " + "; ".join(items[:shown]) + ("" if len(items) <= shown else f"; and {len(items) - shown} more")]
+    return ["Points: " + "; ".join(re.sub(r"[.;,]+$", "", i) for i in items[:shown]) + ("" if len(items) <= shown else f"; and {len(items) - shown} more")]
 
 
 _LABEL_ONLY = re.compile(r"^\W*[\w' -]{1,30}:\W*$")

@@ -25,7 +25,7 @@ import re
 
 from sqlalchemy.orm import Session
 
-from tessellate.ai import place_acts
+from tessellate.ai import document_from_notes, place_acts
 from tessellate.repo import relations as relations_repo
 
 _LEAD = r"^(?:(?:please|pls|hey|ok|okay|so|and|then|can you|could you)\s+)*"
@@ -139,10 +139,15 @@ def _contradictions(session: Session) -> str:
     return tool_say.say("find_contradictions", agent_tools.execute_tool(session, "find_contradictions", {}))["text"]
 
 
-_DOCUMENT_LINE = (
-    "Writing a document needs a model, and none is running. Turn one on in Settings, [Models](#/settings/models), "
-    "or start a blank one yourself in [Documents](#/docs)."
-)
+def _document_line(session: Session, question: str) -> str:
+    """What can be done of "write a report on Porto" with no model: the notes on it put on one page, or a blank one."""
+    needs = "Writing it for you needs a model, and none is running: turn one on in Settings, [Models](#/settings/models)."
+    said = re.search(r"\b(?:about|on|for|of)\s+(?:my |the )?(?P<x>[^:.?!]+?)\W*$", question, re.I)
+    if said and _first_note(session, said["x"]) is not None:
+        return f"{needs} I can put your notes on it on one page now: say “make a document from my notes about {said['x']}”. Or start a blank one in [Documents](#/docs)."
+    return f"{needs} Or start a blank one yourself in [Documents](#/docs)."
+
+
 _EXPORT_LINE = (
     "Exporting is done in Settings, Import & export: JSON, CSV, Markdown, or the whole notebook as a folder, "
     "and a full backup you can seal with a password. [Open Import & export](#/settings/data)"
@@ -160,7 +165,7 @@ def _related_of(session: Session, found: re.Match) -> str | None:
 #: (pattern, reader, only when no model runs), in the order they are tried.
 _READERS = (
     (_CONTRADICTION, lambda session, _found: _contradictions(session), True),
-    (_DOCUMENT, lambda _session, found: None if place_acts.read(found.string) else _DOCUMENT_LINE, True),  # a blank one opens (L-chat-1112)
+    (_DOCUMENT, lambda session, found: None if place_acts.read(found.string) or document_from_notes.read(found.string) else _document_line(session, found.string), True),  # a blank one opens (L-chat-1112)
     (_BIN, lambda session, _found: bin_line(session), False),
     (_HISTORY, _history_of, False),
     (_RELATED, _related_of, False),

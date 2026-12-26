@@ -1340,6 +1340,7 @@ TAIL_TOPICS.extend(
                 "- The last decision saves the changes you accepted, as Allow on the card does. Rejecting all saves nothing.\n"
                 "- Undo puts the text back.\n"
                 "## Without a model\n- Chat edits a document too: say \"add Check the tide tables to the Harbor report document\".\n"
+                "- It makes one from notes: say \"make a document from my notes about Porto\". Each note becomes a section with a link back, and the notes stay as they are.\n"
                 "- Or \"replace 400 euros with 450 euros in the Harbor report document\".\n"
                 "- Or \"rename the document Trip plan to Rome trip\". A card then waits for Confirm."
             ),

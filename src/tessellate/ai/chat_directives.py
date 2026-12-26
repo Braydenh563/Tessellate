@@ -611,7 +611,7 @@ def _undo_default(turn: Turn, r: _Read) -> bool:
 
 
 #: "make this less wordy: in order to be able to ...": work on the text that came with it, not how to answer from now on.
-_TEXT_GIVEN = lazy_compile(r"^\s*(?:(?:please|can you|could you|pls) )*(?:make|rewrite|reword|rephrase|put|turn|say|shorten|write) (?:this|it|that)\b[^:\n]{0,40}:\s*\S+(?:\s+\S+){2}|^\s*(?:say|tell me|talk) (?:something |anything )?(?:in|like) (?:a )?pirate(?: speak| talk| voice)?\W*$", re.I)
+_TEXT_GIVEN = lazy_compile(r"^\s*(?:(?:please|can you|could you|pls) )*(?:make|rewrite|reword|rephrase|put|turn|say|shorten|write) (?:this|it|that)\b[^:\n]{0,40}:\s*\S+(?:\s+\S+){2}|^\s*(?:say|tell me) (?:something |anything )?(?:in|like) (?:a )?pirate(?: speak| talk| voice)?\W*$", re.I)
 
 
 def begin(question: str, history, session=None, *, private: bool = False, acts: bool = False, own_shorter: bool = False, learns: bool = False) -> Turn:  # noqa: ANN001

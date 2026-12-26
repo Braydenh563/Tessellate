@@ -408,7 +408,7 @@ _ID_BE = {
 def _playful(request: Request) -> str | None:
     """A daft question gets a short answer in kind, and one back."""
     low = request.low.strip(" ?.!")
-    if re.fullmatch(r"(?:(?:say|tell me|talk|speak|give me) (?:something |anything |a line )?|something )(?:in |like )(?:a )?pirate(?: speak| talk| voice)?", low):
+    if re.fullmatch(r"(?:(?:say|tell me|give me) (?:something |anything |a line )?|(?:talk |speak )?something )(?:in |like )(?:a )?pirate(?: speak| talk| voice)?", low):
         return choose(request, ("Arr, ye scurvy landlubber, hand over yer to-do list or walk the plank.", "Avast, me hearty. There be treasure in them notes, and X marks the one ye forgot to file.", "Shiver me timbers, 'tis a fine wind for tidyin' the cargo."), "pirate")
     if re.fullmatch(r"(?:an? |another |one more |some )?(?:good |hard |easy |funny )?riddles?", low):
         return choose(request, tuple(riddles()), "riddle")

@@ -415,3 +415,26 @@ def test_written_down_anywhere_asks_for_the_thing(client, question):
 def test_a_new_list_holds_each_thing_said(client):
     made = _reply(client, "make a shopping list called weekend with oat milk and bin bags")[0].lower()
     assert "oat milk" in made and "bin bags" in made and "oat milk and bin bags" not in made, made
+
+
+@pytest.mark.parametrize("asked, plain", [
+    ("whats the plan for the garden", "what is the plan for the garden"),
+    ("what have i been putting off", "what is overdue"),
+    ("what did i learn this month", "what did I write this month"),
+    ("summarise what ive written about work lately", "summarise my notes about work"),
+    ("what is the plan for the garden", "what is the plan for the garden"),
+])
+def test_what_is_asked_of_the_notes_is_read_plainly(asked, plain):
+    from tessellate.ai import composer_ask
+
+    assert composer_ask.plainly_kept(asked) == plain
+
+
+@pytest.mark.parametrize("asked, word", [("what was the name of that restaurant in lisbon", "restaurant"), ("what ideas have i had for gifts", "gifts"), ("how much did i say the holiday would cost", "holiday")])
+def test_the_word_a_question_turns_on_is_named_when_no_note_says_it(client, session, asked, word):
+    from tessellate.entry import manager
+
+    for text in ("Trains\nLisbon to Porto, 2h50.", "Teach it\nWrite a short post after each book: the one idea you would keep.", "Launch\nThe cost of the ads is 300. Ask for the name later."):
+        manager.create_entry(session, content=text)
+    session.commit()
+    assert f"nothing in your notes about “{word}”" in _reply(client, asked)[0]

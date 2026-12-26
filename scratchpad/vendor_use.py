@@ -1217,13 +1217,14 @@ def third_party_libraries() -> list[str]:
 
     The "Optional downloads" and "Comes with the installers" sections are
     skipped: those are never in the repository, so there is no vendored copy
-    to count.
+    to count. "Reference data" is skipped too: it is data the app reads, with
+    no functions to count.
     """
     names = []
     downloads = False
     for line in _read(THIRD_PARTY).splitlines():
         if line.startswith("## "):
-            downloads = line.startswith(("## Optional downloads", "## Comes with the installers"))
+            downloads = line.startswith(("## Optional downloads", "## Comes with the installers", "## Reference data"))
         if (
             not downloads
             and line.startswith("| ")

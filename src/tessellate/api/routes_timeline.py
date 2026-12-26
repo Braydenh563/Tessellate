@@ -31,6 +31,7 @@ from fastapi import APIRouter, Depends, HTTPException, Query
 from sqlalchemy import Select, and_, func, or_
 from sqlalchemy.orm import Session
 
+from tessellate.core.calendar_words import DAYS_IN
 from tessellate.api import reminder_events
 from tessellate.core import cjk, clock
 from tessellate.core.database import Entry, EntryDate, utcnow
@@ -54,7 +55,7 @@ router = APIRouter(prefix="/timeline", tags=["timeline"])
 # How the axis is bucketed. Anything longer than a year in days would be a
 # scatter of one-note columns; anything shorter than a day is not a thing a
 # notebook has enough of.
-SCALES = {"day": 1, "week": 7, "month": 30, "year": 365}
+SCALES = DAYS_IN
 
 
 

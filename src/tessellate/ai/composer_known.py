@@ -15,6 +15,7 @@ import re
 from pathlib import Path
 
 from tessellate.ai import common_words
+from tessellate.core import text_memo
 
 _DATA = Path(__file__).parent / "data"
 _SMALL = frozenset("the a an is are was were be been what whats what's wats s of for to do does did done there it its it's my me i i'm im you your u that this some any please exactly actually really about we our us and or".split())
@@ -35,7 +36,7 @@ def _singular(word: str) -> str:
     return word[:-1] if len(word) > 3 and word.endswith("s") and not word.endswith(("ss", "us", "is")) else word
 
 
-@functools.lru_cache(maxsize=4096)
+@text_memo.lru(4096)
 def plain(text: str) -> str:
     """The words that carry the subject, in order."""
     words = re.sub(r"[^\w\s'+#-]", " ", text.lower().replace("’", "'")).split()

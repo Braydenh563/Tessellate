@@ -8,7 +8,7 @@ from __future__ import annotations
 
 import re
 
-from tessellate.ai import app_howto, composer_general, parity_reads, personal, task_acts
+from tessellate.ai import act_registry, acts, app_howto, composer_general, parity_reads, personal, task_acts
 from tessellate.api import chat_extra, typed_line
 from tessellate.api.chat_cited import _closing_name
 from tessellate.repo import chat_pool as chat_pool_repo
@@ -134,9 +134,19 @@ def _own_choice(session, question: str) -> bool:  # noqa: ANN001
     return bool(personal.asked(question) and personal.answer(question, lambda: personal.notes_of(session)))
 
 
-def _to_make(general: composer_general.General, question: str) -> bool:
-    """"create a checklist for the kitchen: a, b" is a note to make, not a list to write out."""
-    return general.kind == "reword" and task_acts.read_checklist_note(question) is not None
+#: The notebook's own shape: "what are the clusters" are its clusters, not the word's meaning.
+_ITS_SHAPE = re.compile(r"^(?:what|which|show|list|where)\b.*\bthe (?:clusters|orphans|hubs)\W*$", re.I)
+
+
+def _to_make(general: composer_general.General, question: str, now) -> bool:  # noqa: ANN001
+    """"create a checklist for the kitchen: a, b" is a note to make, not a list to write out; "make a new category Hobbies" and
+    "make a sheet called Budget" name the thing to make."""
+    if general.kind == "reword" and task_acts.read_checklist_note(question) is not None or _ITS_SHAPE.match(question):
+        return True
+    return general.kind in ("draft", "advice", "article") and (acts.parse(question, now) or {}).get("intent") in _MADE_HERE
+
+
+_MADE_HERE = act_registry.BOARD_INTENTS | {"create_category"}
 
 
 #: "what temperature", "how much flour" after an answer: a detail of what was just said, not a lesson on temperature.
@@ -147,7 +157,7 @@ _LIFTED = frozenset({"yesno", "explain", "open", "digest:fact", "fact", "topic",
 
 
 #: Two things compared that no note names.
-_NEITHER = re.compile(r"No notes mention .+ and no mention ")
+_NEITHER = re.compile(r"No notes mention .+ and none mention ")
 
 
 def beside_the_point(req, result: dict, missed: bool, today, seed: str) -> list[dict] | None:  # noqa: ANN001
@@ -181,7 +191,7 @@ def events(req, now, seed: str = "", *, follow=None, web: bool = False, at_once:
     general = composer_general.answer(question, now.date(), seed)
     if general is None or general.kind == "near":  # a guess at what was meant: their notes are read first (`beside_the_point`)
         return None
-    if at_once and general.kind in _LATER or _elsewhere(req, general, follow, web) or _to_make(general, question):
+    if at_once and general.kind in _LATER or _elsewhere(req, general, follow, web) or _to_make(general, question, now):
         return None
     return _unless_theirs(req, general, question, held)
 

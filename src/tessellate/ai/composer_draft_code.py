@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import re
 
+from tessellate.core.calendar_words import DAYS_IN
 from tessellate.ai.composer_draft_letters import Ask
 from tessellate.ai.composer_draft_verse import tables
 
@@ -89,14 +90,13 @@ def code(ask: Ask) -> str | None:
 
 
 _COUNTED = {"two": 2, "three": 3, "six": 6}
-_DAYS_IN = {"day": 1, "week": 7, "month": 30, "year": 365}
 
 
 def _as_said(ask: Ask, source: str) -> str:
     """The example's own figure or file ending, put to the one that was said, where the piece holds just one of its kind."""
     span = re.search(r"\b(\d{1,4}|an?|one|two|three|six) (day|week|month|year)s?\b", ask.low)
     if span and len(set(re.findall(r"\b(?:30|7|14|60|90)\b", source))) == 1:
-        days = (int(span[1]) if span[1].isdigit() else _COUNTED.get(span[1], 1)) * _DAYS_IN[span[2]]
+        days = (int(span[1]) if span[1].isdigit() else _COUNTED.get(span[1], 1)) * DAYS_IN[span[2]]
         source = re.sub(r"\b(?:30|7|14|60|90)\b", str(days), source)
     ending = re.search(r"(?<![\w])\.([a-z]{2,4})\b", ask.low)
     if ending and len(endings := set(re.findall(r"\*\.([a-z]{2,4})\b", source))) == 1:

@@ -1060,7 +1060,7 @@ def _say_missing(out, missing: str, ask: Ask, near: list, stems: list[str]) -> b
     subject = composer_slot_words.thing(flat, written)
     near = _near_the_thing(near, subject, flat)
     if not near:
-        out.lines.append(f"I found no note about {subject or flat or stems[0]}, so I have no {missing} to give. Do you remember roughly when you wrote it?")  # a dead end names a way on (L-chat-1644)
+        out.lines.append(f"I found no note about {re.sub(r'^my ', 'your ', subject or flat or stems[0])}, so I have no {missing} to give. Do you remember roughly when you wrote it?")  # a dead end names a way on (L-chat-1644)
         return True
     _score_, _rank, view, s = max(near, key=lambda n: n[:2])
     line = f"Your notes do not say a {missing}{f' for {subject}' if subject else ''}. The nearest is {composer_lists._title(view)}: {s.text.strip()}"  # noqa: SLF001

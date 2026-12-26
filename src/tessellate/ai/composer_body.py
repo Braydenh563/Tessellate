@@ -555,7 +555,8 @@ def _compare_counts(out: _Answer, sides: tuple[str, ...], counts: list[int], *, 
         if again:
             out.asked(label).t("side_in" if i else "comes_up_in").m(out.count(n)).t("side_note" if n == 1 else "side_notes")
             continue
-        out.m(_capital(out.count(n)) if not (i or led) else out.count(n))
+        said = "none" if i and not n else out.count(n)
+        out.m(_capital(said) if not (i or led) else said)
         out.t(*((("side_note" if n == 1 else "side_notes"),) if not i else ())).t("mentions_one" if n == 1 else "mention_many").asked(label)
 
 

@@ -90,3 +90,6 @@ def day_said(day: date, today: date) -> str:
 def short_said(day: date, *, with_day: bool = True) -> str:
     """"8 Dec 2026", or "Dec 2026": a label under a mark, which is read alone, so it holds its year."""
     return localised_days((f"{day.day} " if with_day else "") + f"{MONTHS_SHORT[day.month - 1]} {day.year}")
+
+#: Days in each span, as a round number: a chart's scale and a date a snippet counts back by.
+DAYS_IN = {"day": 1, "week": 7, "month": 30, "year": 365}

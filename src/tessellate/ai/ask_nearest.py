@@ -150,9 +150,29 @@ def _done_to(question: str, words: ask_claim.Words, now: datetime) -> tuple[set[
     return (set(words(found["verb"])), set(words(thing["thing"]))) if thing else (set(), set())
 
 
+#: The one thing the whole question turns on: "that restaurant in Lisbon", "ideas for gifts", "how much the holiday would cost".
+_TURNS_ON = tuple(re.compile(p, re.I) for p in (
+    r"\bname of (?:that|the|this) (?P<t>[a-z]+)\b(?= (?:in|from|at|near|by|on|we|i|someone)\b|\W*$)",
+    r"\bideas? (?:have i had |did i have |do i have |i had |i have )?for (?P<t>[a-z]+)\W*$",
+    r"^how (?:much|long) (?:did i (?:say|write|note)(?: that)? )?(?:the|my|our) (?P<t>[a-z]+) (?:would|will|was|is|cost|costs|took|takes)\b",
+))
+
+
+def never_said(session: Session, question: str) -> list[str]:
+    """The word the question turns on, when no note at all says it: a note on the rest of the words is not the one meant."""
+    from tessellate.repo import chat_pool
+
+    found = next((m for p in _TURNS_ON if (m := p.search(question))), None)
+    if found is None or len(word := found["t"].lower()) < 4:
+        return []
+    return [] if chat_pool.containing_text(session, word[: max(4, len(word) - 2)], 1) else [word]
+
+
 def unsaid(session: Session, question: str, text: str, cited: list[int], words: ask_claim.Words, now: datetime) -> list[str]:
     """The words asked about, as typed, when the answer itself says no note it read mentions any of them: what it
     quoted is about something else."""
+    if never := never_said(session, question):
+        return never
     terms = _terms(question, words)
     #: The thing, not only what is done to it: "how often should I change the filter" is not answered by "make the change easy".
     doing, thing = _done_to(question, words, now)

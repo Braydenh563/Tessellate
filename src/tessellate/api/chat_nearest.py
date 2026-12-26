@@ -6,10 +6,10 @@ import re
 
 from collections.abc import Callable
 
-from tessellate.ai import ask_nearest, grounding, personal
+from tessellate.ai import ask_nearest, grounding, personal, tag_stem
 from tessellate.api.chat_request import _StreamRequest
 from tessellate.core import deps
-from tessellate.repo import chat_pool as chat_pool_repo
+from tessellate.repo import chat_pool as chat_pool_repo, tags as tags_repo
 from tessellate.core.config import user_now
 
 #: `composer._words`, handed in (`tests/test_composer_boundary.py`).
@@ -59,10 +59,10 @@ def _better(req: _StreamRequest, question: str, result: dict, words: Words) -> t
 def off_subject(req: _StreamRequest, result: dict, follow, words: Words) -> dict:  # noqa: ANN001
     """The result as a miss, when the notes it quotes say none of what was asked: "what is my dentist called" quoted
     a meeting and then said nothing mentions a dentist."""
-    if follow or not result.get("grounding") or not _asks_the_notebook(req):
+    if follow or not _asks_the_notebook(req):
         return result
-    cited = [row["note_id"] for row in result["grounding"] if row.get("note_id")]
-    missing = ask_nearest.unsaid(req.session, req.question or "", str(result.get("text") or ""), cited, words, user_now(deps.get_config()))
+    cited = [row["note_id"] for row in result.get("grounding") or () if row.get("note_id")]
+    missing = ask_nearest.unsaid(req.session, req.question or "", str(result.get("text") or ""), cited, words, user_now(deps.get_config())) if result.get("grounding") else ask_nearest.never_said(req.session, req.question or "")
     if not missing:
         return result
     named = " or ".join(f"“{w}”" for w in missing[:3])
@@ -92,13 +92,21 @@ def names_what_is_missing(session, text: str, words_of: Words) -> str:  # noqa: 
     """"You have six notes about kitchen renovation", when no note at all says "renovation", names the word nobody wrote and
     what the notes do hold: a note on one word of a subject is not a note on the subject."""
     found = _NOTES_ABOUT.match(text)
-    words = words_of(found["on"]) if found else []
-    missing = [w for w in words if not _said_somewhere(session, w[: max(4, len(w) - 2)])]
+    words = words_of(re.sub(r"\bin (?:detail|full|short|brief)\W*$", "", found["on"])) if found else []
+    missing = [w for w in words if not _kept_somewhere(session, w)]
     held = [w for w in words if w not in missing]
     if not missing or len(words) > 4:
         return text
     rest = f"{found['n'].capitalize()} mention {_quoted(held)}." if held else f"These {found['n']} come closest."
     return f"None of your notes mention {_quoted(missing)}. {rest}{text[found.end():]}"
+
+
+def _kept_somewhere(session, word: str) -> bool:  # noqa: ANN001
+    """A note says the word or its short form ("uni"), or is filed under it as a tag or a category."""
+    short = [s for s, whole in tag_stem.ABBREVIATIONS.items() if tag_stem.stem(whole) == tag_stem.stem(word)]
+    if any(_said_somewhere(session, w) for w in (word[: max(4, len(word) - 2)], *short)) or chat_pool_repo.category_note_ids(session, word, 1):
+        return True
+    return any(tag_stem.stem(word) == tag_stem.stem(tag.lower()) for tag in tags_repo.counts(session))
 
 
 def _said_somewhere(session, stem: str) -> bool:  # noqa: ANN001
