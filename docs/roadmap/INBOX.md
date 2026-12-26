@@ -35,6 +35,8 @@ with its owner named in the entry.
 
 ## Open items
 
+2000. **"Until March" on a repeat (w-tasklines-1226, L-general-6351).** Kept as stopping before 1 March ("through March" and
+    "the end of March" take March in), and said back as the date. Recommendation, taken: keep; the owner may say otherwise.
 1999. **The owner to hub 15, 2026-12-26 09:56Z:** "should hub b open its own pr from 399?" Answered yes: from its own branch
     into `claude/hub-1219-ledger`, as hub A did with 400; passed on to hub B word for word.
     **Asked of the owner by hub 15, 2026-12-26 10:03Z:** (a) L-ui-modernisation-6951: button words inside cards go from
@@ -131,7 +133,7 @@ with its owner named in the entry.
    16:20Z: "the galaxy and brain views are really cool but can they be improved more and maybe separated from the rest of the other views?? can ther ebe more like them??" (L-graph-8500, hub A).
    16:30Z, a picture of a Python document with Find open: "find and replace forces a new line ont he documents, also how do I toggle line numbers??" (L-documents-8500, hub 15).
    16:40Z, a picture of the board's Shapes panel with its menu open: "clicking this meatball button again doesnt close the menu" (hub 15: fixed in `openMenuAtPoint` for every button that opens a menu that way).
-   16:50Z, a picture of the Digest saying "you still need to buy Gene and Jayden a christmas present": "I already ticked buying gene and jayden a present" (hub 15, L-ui-modernisation-8503).
+   16:50Z, a picture of the Digest saying "you still need to buy Nell and Rowan a christmas present": "I already ticked buying nell and rowan a present" (hub 15, L-ui-modernisation-8503).
    15:55Z, a picture of the Guide with "Tray cleared" over its Send button: "the guide avatar picture looks wierd or not properly designed, also I cant click the x on that notification" (hub 15: the message; the picture to the companions worker, L-general-8500).
    16:08Z, on the design page: "I have mixed feelings with the designs, some Im a hesitant yes, some Im a maybe and yes, some a no and others Im not sure. I do quite like the opus designs but idk if the full redesign is going too far of if itll be a good change or what. I think a lot of ideas could be meshed and integrated together. but idk. I do think the designs are great though and the app desperately needs them to fix ai slop." (hub 15's decision: no whole-app jump and no pile of separate tweaks; one blended design drawn on the app's real screens by an Opus designer, shown to the owner page by page before anything lands, L-ui-modernisation-8502.)
    16:09Z: "can you see what ive picked in the tessellate design choises document?" (hub 15: no, the marks stay in their browser; they were asked to press Copy my choices and paste them; the picks go to the blend's designer word for word.)

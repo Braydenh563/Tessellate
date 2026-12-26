@@ -175,7 +175,8 @@ async function renderActivityWidget(body) {
 //: you changed it since, what cannot be undone), then the same plan applied.
 function activityActorName(actor) {
   if (actor === "system:filing") return "the auto-filer";
-  if (actor === "system:librarian") return "Atlas's background pass";
+  //: Every caller puts it in a sentence: "Undo what Atlas, in the background, did".
+  if (actor === "system:librarian") return appName.technical() ? `the ${appName.low("atlasBackground")}` : `${appName("atlasBackground")},`;
   if (actor.startsWith("ai:")) return `Atlas (${actor.slice(3).split("@")[0].replace(/_/g, " ")})`;
   return historyActorLabel(actor) || actor;
 }
@@ -254,36 +255,6 @@ async function renderDocumentsWidget(body) {
         switchTab("documents");
         openDocument(doc.id);
       },
-    });
-  }
-  body.appendChild(ul);
-}
-
-//: `GET /bookmarks` is already "pinned first, then newest first"
-//: (routes_bookmarks.py), the same order the Library tab itself opens with,
-//: so this widget and that tab can never disagree about which bookmarks
-//: count as "recent". Opens the site directly, in a new tab, the same as
-//: clicking a bookmark's own title in the Library does: a bookmark's one
-//: job is the page behind it, not a detour through the tab that lists it.
-//: `bookmarkAddress` (library.js) is not called here on purpose: this
-//: widget can render before Library's own script has ever loaded (the
-//: dashboard is usually the first tab open), and `bookmark.title ||
-//: bookmark.url` is the same fallback the bookmark-attach pickers already
-//: use (app.js, documents.js) for exactly that reason.
-async function renderBookmarksWidget(body) {
-  const bookmarks = await apiJson("/bookmarks", { cacheMs: 4000, silent: true }).catch(() => null);
-  if (!bookmarks || !bookmarks.length) {
-    dashEmpty(body, "Save a link to a website you visit often and it will show up here.", { label: "ph:bookmark-simple Add a bookmark", run: "add-link", tab: "library", sub: "library-view-links" });
-    return;
-  }
-  const ul = document.createElement("ul");
-  ul.className = "dash-list";
-  for (const bookmark of bookmarks.slice(0, 6)) {
-    dashActionRow(ul, {
-      title: bookmark.title || bookmark.url,
-      meta: relativeTime(bookmark.created_at),
-      hint: `Open ${bookmark.url}`,
-      onOpen: () => window.open(safeHref(bookmark.url), "_blank", "noopener,noreferrer"),
     });
   }
   body.appendChild(ul);
@@ -553,3 +524,9 @@ renderDashboard.grown = async () => {
   if (dashGraphInflight) dashGraphAt = Date.now(); // the links it read are this load's: not asked for again
   refreshDashWidgets(grid, (widget) => widget.whole);
 };
+//: A note written while the dashboard is up shows on it (dashboard-follow.js). Only a patched list (`refreshEntries`): a
+//: load still paging in, a space swap and the lock have their own draw.
+appState.subscribe("notes", () => {
+  if (!entriesComplete || document.body.dataset.tab !== "dashboard") return;
+  lazyScript("/js/dashboard-follow.js").then((ok) => ok && renderDashboard.moved());
+});

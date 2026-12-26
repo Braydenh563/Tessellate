@@ -726,21 +726,6 @@
   background: var(--modal-bg);
 }
 
-/* **A fold's '?' sits in its head, right after its label** (INBOX 1400, L-ui-modernisation-460),
-   as View's does. It is the wrapper's first child, beside the `<details>` and
-   not in its `<summary>` (a button inside a summary is a control inside a
-   control, axe's nested-interactive), laid over the room the summary keeps at
-   its end, so pressing it cannot toggle the fold. The row's own height, not
-   the button's 2rem, so a head stays 39px. The wrapper carries the hairline
-   the sibling rule gave the section, which no longer touches its neighbour. */
-#graph-options .dock-menu-section-head {
-  justify-content: flex-start;
-}
-#graph-options .dock-menu-section-head > .graph-help-toggle {
-  flex: 0 0 auto;
-  width: max(var(--control-h), var(--target-min));
-  height: max(var(--control-h), var(--target-min));
-}
 #graph-options .graph-fold-wrap {
   position: relative;
   border-top: 1px solid var(--divider);
@@ -1431,4 +1416,144 @@
   .dock[data-dock-name="graph"] > .dock-find {
     flex-basis: 8rem;
   }
+}
+
+
+/* --- the Layout picker's scenes (graph-scene-menu.js) -----------------------
+   A choice among pictures: the group's label over a grid of the select's own
+   option rows, three across where they fit and two in a narrower menu, each a
+   picture of this notebook in that scene with its name under it. The menu is
+   moved to <body> while open, so nothing here hangs from the tab. */
+.select-menu .select-group.scene-grid {
+  flex: none;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(5.5rem, 1fr));
+  gap: var(--space-2);
+  width: 20rem;
+  max-width: 100%;
+  margin-top: var(--space-2);
+  border-top: 1px solid var(--divider);
+  padding: 0 var(--space-3) var(--space-2);
+}
+.select-menu .scene-grid > .select-group-label {
+  grid-column: 1 / -1;
+  margin: 0;
+  padding: var(--space-3) var(--space-2) 0;
+  border: 0;
+}
+.select-menu .scene-grid > .select-option {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: var(--space-1);
+  min-width: 0;
+  height: auto;
+  margin: 0;
+  padding: var(--space-1);
+  border-radius: var(--radius-md);
+  text-align: center;
+}
+/* The quiet surface is the box's own, so it holds the picture's exact size
+   before there is one, and when there is none. */
+.scene-picture {
+  display: block;
+  aspect-ratio: 4 / 3;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--surface-2);
+}
+.scene-canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.scene-name {
+  line-height: 1.3;
+}
+/* Which one is chosen: a tick and a heavier edge on its picture, not colour alone. */
+.scene-mark {
+  display: none;
+  position: absolute;
+  top: var(--space-2);
+  right: var(--space-2);
+  border-radius: var(--radius-pill);
+  background: var(--modal-bg-opaque);
+  color: var(--accent-text);
+}
+.scene-grid > .is-chosen > .scene-mark {
+  display: block;
+}
+.scene-grid > .is-chosen > .scene-picture {
+  border: 2px solid var(--accent-text);
+}
+
+/* A map that could not be loaded again keeps the last one up: what went wrong stands on a plate over it. */
+#graph-empty.is-failed {
+  width: fit-content;
+  height: fit-content;
+  margin: auto;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  background: var(--modal-bg-opaque);
+  box-shadow: var(--glass-shadow);
+}
+/* --- what a scene shows (graph-3d-key.js) ------------------------------------
+   The panel shell of the column it stands in, no wider than its words, and in
+   the corner the scenes leave empty: it floats, so no scene is made smaller
+   for it, and names keep out from under it. */
+.graph-overlay .graph-scene-key {
+  align-self: flex-start;
+  position: relative;
+  width: max-content;
+  max-width: min(100%, 36rem);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1);
+  padding: var(--space-1) var(--space-1) var(--space-1) var(--space-4);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  background: var(--modal-bg-opaque);
+  box-shadow: var(--glass-shadow);
+  font-size: var(--text-sm);
+}
+.graph-scene-key.folded > .graph-scene-key-more {
+  display: none;
+}
+.graph-scene-key > .graph-scene-key-home {
+  margin-left: auto;
+}
+.graph-scene-key > button.icon-only[aria-expanded] {
+  background: none;
+}
+.graph-scene-key-more {
+  flex: 1 0 100%;
+  min-width: 0;
+}
+.graph-scene-key p {
+  margin: 0 0 var(--space-1);
+}
+.graph-scene-key-acts {
+  display: flex;
+  gap: var(--space-1);
+  margin-inline-start: calc(var(--space-2) * -1);
+}
+.graph-scene-key-acts > button {
+  flex: none;
+  white-space: nowrap;
+}
+/* Only the finding gives way: its words are cut short before a button is. */
+.graph-scene-key-acts > button:has(> .graph-scene-key-found) {
+  flex: 0 1 auto;
+  min-width: 0;
+}
+.graph-scene-key-found {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.graph-touring .graph-scene-key {
+  display: none;
 }

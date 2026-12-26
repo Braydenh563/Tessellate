@@ -110,7 +110,7 @@ def test_it_opens_from_the_palette_the_top_bar_and_the_settings_page():
     assert '$("theme-btn").addEventListener("contextmenu"' in settings and "openAppearancePanel()" in settings
     controls = with_pieces("settings-controls.js")
     assert "function ensureAppearancePopOut" in controls and "Pop out" in controls
-    assert 'if (box.id === "settings-appearance") ensureAppearancePopOut(box);' in controls
+    assert re.search(r'if \(box\.id === "settings-appearance"\) \{\s+ensureAppearancePopOut\(box\);', controls)
 
 
 def test_it_is_non_modal_and_on_panel_movable():

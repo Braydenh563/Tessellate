@@ -407,6 +407,7 @@
       wbHintForcedOpen = true;
       $("wb-empty-hint")?.classList.remove("hidden");
       $("wb-empty-cue")?.classList.add("hidden");
+      wbScheduleRender(); // over a board with things on it, the card finds free space
     });
     $("wb-empty-hint-keys")?.addEventListener("click", () => wbOpenHelpSheet());
     //: The two ways a board starts. The card steps aside so the sticky can land under it.

@@ -263,6 +263,15 @@ def _own_run_folder(tmp_path, monkeypatch):
 
 
 @pytest.fixture(autouse=True)
+def _no_quiet_window(monkeypatch):
+    """A test signs in and asks for a model at once; the two minutes the app keeps
+    after sign-in (core/model_gate.py) are tested in test_quiet_start_l6457.py."""
+    from tessellate.core import model_gate
+
+    monkeypatch.setattr(model_gate, "QUIET_SECONDS", 0.0)
+
+
+@pytest.fixture(autouse=True)
 def _parse_in_place(monkeypatch):
     """The app reads uploads in a child process (core/parse_guard.py); the
     suite's fake parsers live in `sys.modules`, which a child cannot see, so
@@ -397,8 +406,8 @@ def app_state(tmp_path, monkeypatch, _db_template):
         if not database.exists():
             shutil.copyfile(_db_template, database)
             selfcheck.observe_start(tmp_path / "no-database-yet")  # to the app this is still a first start
-            # A start's catch-up of the search table (six reconciles, 40 ms) reads an empty notebook here and
-            # writes nothing. Held off for this one start only: a reload, or a test's own start, runs it.
+            # A start's catch-up of the search table reads an empty notebook here and writes nothing.
+            # Held off for this one start only: a reload, or a test's own start, runs it.
             start.setattr(DatabaseManager, "_ensure_search_index", lambda self: None)
         deps.init_app_state(data_dir=tmp_path / "data")
     # The last confirmed card's Undo is process-global: a card a test confirmed
@@ -779,7 +788,6 @@ def _release_fastapi_callable_caches():
     to recompute). Found by `cache_clear` rather than by name so a FastAPI
     release that renames or adds one of them is still covered."""
     yield
-    import sys
 
     models = sys.modules.get("fastapi.dependencies.models")
     if models is not None:

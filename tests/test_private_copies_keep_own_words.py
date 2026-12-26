@@ -163,7 +163,7 @@ def test_extract_commit_refuses_a_private_source(client, session):
         "from_note_id: draftFromNote",  # the desk's translation
         "sourceEntryIds: [draftFromNote, ...draftSources.map((s) => s.id)].filter(Boolean)",
         "source_entry_ids: extractProposal.source_entry_ids",
-        "createDocumentNamed(entry.is_private ? \"\" : entry.content.trim().slice(0, 60), entry.id)",
+        "createDocumentNamed(entry.is_private ? \"\" : noteNamePlain(entry.content, 60), entry.id)",
         "from_note_id: fromNoteId",
         "appendSelectionToNote(text, { from: noteId })",
         "appendSelectionToNote(text, { jump: false, from: [draftFromNote, draftNoteId,",

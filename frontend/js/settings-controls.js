@@ -29,6 +29,21 @@
   surfaceBuild("settings");
   //: The panes are surfaces of their own (L675): a control's listener waits for its pane to be built.
   const wire = (id) => ({ addEventListener: (...args) => SURFACES.wire(id, ...args) });
+  //: **A press is never lost to a file still arriving.** A control marked `data-late` is wired by a file fetched after
+  //: the window shows (`settingsUi`, settings-rows.js): seen on Windows, Export settings pressed in the first second did
+  //: nothing and said nothing. Such a press waits for those files here and is made again (tests/test_settings_late_press.py).
+  const settingsWindow = $("settings-modal");
+  const lateFiles = async () => (await ensureModule("settingsUi")) && lazyScript("/js/settings-rows.js");
+  const holdLatePress = (event) => {
+    const control = event.target.closest?.("[data-late]");
+    if (!control) return;
+    event.stopPropagation();
+    lateFiles().then((ok) => {
+      settingsWindow.removeEventListener("click", holdLatePress, true);
+      if (ok) control.click();
+    });
+  };
+  settingsWindow.addEventListener("click", holdLatePress, true);
   //: Moving an ask-once question's switch here is its answer, said as one (L-world-class-943).
   const firstRunAnswered = (question) => {
     if (prefsCache?.[`${question}_choice_made`] !== false) return;
@@ -225,9 +240,9 @@
       status.textContent = "The two new passwords don't match.";
       return;
     }
-    if (next.length < 8) {
+    if (next.length < prefs.limits.password_min) {
       status.classList.add("error");
-      status.textContent = "A new password needs at least 8 characters.";
+      status.textContent = `A new password needs at least ${prefs.limits.password_min} characters.`;
       return;
     }
 
@@ -628,7 +643,7 @@
   wire("clear-app-cache").addEventListener("click", async (event) => {
     event.currentTarget.disabled = true;
     await clearAppCache();
-    toast("App cache cleared. Reloading.");
+    toast("The app has fresh files. Reloading.");
     setTimeout(() => location.reload(), 900);
   });
 
@@ -918,7 +933,7 @@
         toast(
           body.started === false
             ? "A pass is already running. Its results will appear below."
-            : "Optimization started. Its changes will be listed below when it finishes."
+            : "Tidying started. Its changes will be listed below when it finishes."
         );
         // The pass runs on a worker thread, so there is nothing to await. Look
         // again shortly rather than leaving the panel showing the previous run.

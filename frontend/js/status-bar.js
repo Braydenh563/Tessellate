@@ -333,20 +333,6 @@ async function refreshBackgroundTasks() {
   if (settingsModalOpen() && currentSettingsSection === "tasks" && !taskLineStream.controller) renderTasks(body);
 }
 
-//: **Housekeeping is listed, not announced** (INBOX 432). Warming the filing
-//: model at launch opened the Agent activity panel over the notes and then
-//: flew "Finished: Warming up the filing model" past the corner, two signals
-//: for work nobody asked for and nothing waits on; filing a note already has
-//: its own line under the composer. They still get a row in the run list and
-//: still say so when they fail.
-//: Start-up upkeep and Settings downloads too (INBOX 653).
-const QUIET_TASK_KINDS = new Set([
-  "job-warm-filing", "job-file-entry", "filing-late",
-  "embeddings", "embedding-model", "reindex", "searxng-start", "searxng",
-  "job-caption", "caption", "page-read", "ocr-range", "pull", "extra",
-  "job-warm", "maintenance", "job-maintenance", "redate", "job-redate", "job-names", "backup",
-]);
-
 // --- optional extras and embedding models: Settings, Packages, is settings-packages.js (lazy, INBOX 595) ---
 
 async function refreshModelStatus() {

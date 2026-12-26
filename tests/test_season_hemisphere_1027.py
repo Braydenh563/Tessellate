@@ -201,7 +201,7 @@ def test_the_settings_row_the_report_and_the_help():
     root = Path(__file__).resolve().parents[1]
     html = (root / "frontend" / "index.html").read_text(encoding="utf-8")
     assert 'id="pref-season-hemisphere"' in html
-    for label in ("From my language and region", "Northern hemisphere", "Southern hemisphere"):
+    for label in ("Automatic (default)", "Northern hemisphere", "Southern hemisphere"):
         assert label in html
     rows = (root / "frontend" / "js" / "settings-rows.js").read_text(encoding="utf-8")
     assert '"season_hemisphere"' in rows

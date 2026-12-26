@@ -39,7 +39,9 @@
     //: is the group's heading above, so the line under says only when.
     text.append(evidenceSpan("dash-list-title night-fact-text", item.display || item.text), evidenceSpan("dash-list-preview", ["Asked", questionWhen(item.asked_at)].filter(Boolean).join(" ")));
     const by = item.answered_by;
-    if (item.state === "answered" && by) {
+    if (item.state === "answered" && by && !by.entry_id) {
+      text.append(evidenceSpan("dash-list-preview", ["You marked it answered", questionWhen(by.at)].filter(Boolean).join(" ")));
+    } else if (item.state === "answered" && by) {
       //: The answered-by link (I3, decided 2026-10-04): the answering sentence,
       //: opening its note; a title that starts the quote is not said twice.
       const stem = String(by.note_title || "").replace(/…$/, "");
@@ -210,21 +212,12 @@
     //: I9: the questions Atlas found live in Learned from your notes, kept to questions.
     const learned = openSettingsModal.learnedLink("question");
     $("questions-learned").addEventListener("click", () => learned.click());
-    //: INBOX 551: the night pass, now (it runs unattended only with background
-    //: tasks on, which is off by default), then the list.
     $("questions-refresh").addEventListener("click", async (event) => {
-      const button = event.currentTarget;
-      setBusy(button, true, "Reading\u2026");
       const before = questionsView.openCount || 0;
-      const reply = await apiJson("/night/run", { method: "POST", body: JSON.stringify({ budget: 20000 }) }).catch((error) => {
-        toast(voiceLine("failed", "read for questions", error.message), true);
-        return null;
-      });
-      setBusy(button, false);
-      if (reply?.paused) toast("Reading is paused in Settings, What it knows about you.", "info");
+      const reply = await readNotesNow(event.currentTarget, "questions");
       await loadQuestions();
       //: The result, said (blind test 2026-10-31: pressing it changed nothing on screen).
-      if (reply && !reply.paused) toast(questionsReadSummary(reply.scanned, (questionsView.openCount || 0) - before), "info");
+      if (reply) toast(questionsReadSummary(reply.scanned, (questionsView.openCount || 0) - before), "info");
     });
     $("questions-more").addEventListener("click", () => loadQuestions({ more: true }));
     $("questions-ask").addEventListener("click", () => {

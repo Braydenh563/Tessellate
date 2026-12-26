@@ -21,9 +21,11 @@ def test_every_suggestion_card_wears_the_one_pace_menu():
         ("status-late.js", 'adaptPace.menu("insight"'),
         ("dash-day.js", 'adaptPace.rows("insight")'),
         ("tag-suggest.js", 'adaptPace.rows("tag")'),
-        ("suggestions-inbox.js", 'adaptPace.menu("link"'),
+        #: The inbox's choices are rows of each suggestion's one menu (L-ui-modernisation-6974).
+        ("suggestions-inbox.js", "adaptPace.rows(kind)"),
     ):
         assert call in _js(name), name
+    assert '"link",\n      `${name(s.source_preview)}' in _js("suggestions-inbox.js"), "a suggested link paces as a link"
 
 
 def test_the_unprompted_surfaces_say_they_are_unprompted():

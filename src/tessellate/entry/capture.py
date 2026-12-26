@@ -40,7 +40,7 @@ from tessellate.entry import properties as note_properties
 from tessellate.entry.tagnames import inline_tags, normalise_tags
 from tessellate.repo import documents as documents_repo
 
-logger = logging.getLogger("tessellate.api.entries")
+logger = logging.getLogger(__name__)
 
 
 @dataclasses.dataclass

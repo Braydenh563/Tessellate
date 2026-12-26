@@ -51,7 +51,7 @@ def test_the_chip_follows_the_data_and_the_focus_action() -> None:
 def test_the_focused_dot_is_ringed_and_labelled_first() -> None:
     frame = CANVAS[CANVAS.index("function gcCollectNodes(f)") :]
     assert "node.id === focusId" in frame.split("const focused")[0]
-    more = CANVAS[CANVAS.index("const labelRank = (node) =>") :][:200]
+    more = CANVAS[CANVAS.index("function gcLabelRankOf(f)") :][:250]
     assert "focusId" in more
     # Only on the full map: a pane has its own note.
     assert 's.size === "full" && graphFocusModeId' in CANVAS

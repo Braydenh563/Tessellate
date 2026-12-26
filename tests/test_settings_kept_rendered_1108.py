@@ -27,7 +27,7 @@ def test_closed_settings_is_skipped_not_discarded():
 
 def test_the_hidden_utility_leaves_settings_alone_and_keeps_its_weight():
     css = re.sub(r"/\*.*?\*/", "", css_text(), flags=re.S)
-    assert re.search(r"\.hidden:where\(:not\(#settings-modal(?:, \.page-ahead)?\)\)\s*\{\s*display: none !important;", css)
+    assert re.search(r"\.hidden:where\(:not\(#settings-modal, \.page-ahead\)\)\s*\{\s*display: none !important;", css)
 
 
 def test_closed_settings_is_out_of_sight_and_out_of_reach():

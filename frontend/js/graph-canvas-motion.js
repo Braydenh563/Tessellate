@@ -144,7 +144,7 @@
   //: layout frames the same with them open or shut. Names still keep out from under them. The dock is
   //: counted, but its menu opening inside it does not refit.
   //: While a fit still waits to be balanced on the names (`fitCheck`) they are not kept clear either, or the balance would measure fewer.
-  const GC_FLOATING = ["#graph-options", "#graph-help-panel", ".legend-open > .graph-legend-key"];
+  const GC_FLOATING = ["#graph-options", "#graph-help-panel", "#graph-scene-key", ".legend-open > .graph-legend-key"];
   const GC_FIT_MENUS = "#graph-card > .graph-overlay > .dock, #graph-selection-dock"; // the selected notes' bar stands on the key's line
 
   const GC_FIT_GAP = 4;

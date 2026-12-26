@@ -37,7 +37,7 @@ function routerCloseTopOverlay() {
   }
   const shown = (id) => {
     const el = document.getElementById(id);
-    return Boolean(el) && !el.classList.contains("hidden");
+    return Boolean(el) && !el.matches(".hidden, [data-panel-min]");
   };
   const call = (name) => {
     if (typeof window[name] === "function") window[name]();
@@ -55,9 +55,9 @@ function routerCloseTopOverlay() {
     "doc-ai-panel": "doc-ai-close",
     "features-overlay": "features-close",
   };
-  //: The top sheet closed by its own X, if one is up.
+  //: The top sheet closed by its own X, if one is up. One minimised to its pill is not in the way: Back is the page's.
   const sheetClosed = () => {
-    const sheets = document.querySelectorAll(".sheet-overlay:not(.sheet-leaving):not(.hidden)");
+    const sheets = document.querySelectorAll(".sheet-overlay:not(.sheet-leaving):not(.hidden):not([data-panel-min])");
     if (!sheets.length) return false;
     //: A dialog the phone shows as a sheet (PHONE_SHEET_DIALOGS, the OCR reader) keeps its own X and has no `.sheet-close`: Back pressed nothing and kept the step (W12 at 390, 8 of 9).
     const top = sheets[sheets.length - 1];
@@ -70,7 +70,7 @@ function routerCloseTopOverlay() {
     return true;
   };
   if (sheetClosed()) return true;
-  const dialog = document.querySelector("dialog[open]");
+  const dialog = document.querySelector("dialog[open]:not([data-panel-min])");
   if (dialog) {
     if (typeof dialog.requestClose === "function") dialog.requestClose();
     else dialog.close();
@@ -125,6 +125,8 @@ function routerCloseTopOverlay() {
 //: browser already took is taken back with `history.go`, whose own popstate is
 //: swallowed.
 function routerBackHook(event) {
+  //: The colour sheet's own history entry (colour-picker.js): that step is spent on it alone.
+  if (window.ColourPicker?.tookBack()) return true;
   if (routerBack.swallow) {
     routerBack.swallow = 0;
     window.clearTimeout(routerBack.timer);
@@ -224,4 +226,11 @@ async function overlayGo(entry) {
   }
   paintTabHistory();
   return true;
+}
+
+//: A notebook may hold "undefined" or junk where a colour goes (a picker once stored it): dropped on load, here
+//: because this file arrives right after the start and start-up bytes are capped. Readers check before they paint.
+for (const key of ["page-bg", "page-bg-dark", "accent-custom"]) {
+  const held = prefs.get(key, null);
+  if (held !== null && !CSS.supports("background", held)) prefs.remove(key);
 }

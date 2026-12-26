@@ -12,6 +12,7 @@ from __future__ import annotations
 
 import re
 
+from tessellate.core import task_line
 from tessellate.ai import composer_frame, composer_subject, composer_verbuse, factgraph, realise, recognise, study
 from tessellate.ai.common_words import WORDS
 from tessellate.ai.composer_ask import _stem
@@ -24,7 +25,7 @@ _DECIDED = lazy_compile(r"\b(?:decided|decision|chose|agreed|settled on|going wi
 _CAPITAL = lazy_compile(r"\b[A-Z][a-z]{2,}\b")
 _SPLIT = lazy_compile(SENTENCE_END + r"\s+|\n+")
 #: Headings and boxed tasks are the note's shape and what is left, not what happened.
-_NOT_SAID = lazy_compile(r"^\s*(?:#|[-*+]\s+\[[ xX]\])")
+_NOT_SAID = lazy_compile(rf"^\s*#|{task_line.head()}")
 _CALENDAR = frozenset(
     "january february march april may june july august september october november december "
     "monday tuesday wednesday thursday friday saturday sunday".split()
@@ -125,7 +126,7 @@ def _source(note: dict, content: str) -> str:
 
 
 def _finished(note: dict, sentence: str) -> bool:
-    """Whether a sentence is a job since ticked off (`note["finished"]`): "you still need to buy Gene a present" was
+    """Whether a sentence is a job since ticked off (`note["finished"]`): "you still need to buy Nell a present" was
     said the day after it was ticked (owner, 2026-12-26)."""
     return any(quote in sentence or sentence in quote for quote in note.get("finished") or ())
 
@@ -167,7 +168,8 @@ def _ticked(text: str) -> str:
 def happened(notes: list[dict], done: list[str], said: str) -> str:
     """"This week: Dana asked for a plan by 20 December and you decided to hire
     a contractor for testing; launch moves to 15 January. You ticked off Pay
-    rent." for the period `said` names, or "" when nothing in it says so."""
+    rent." for the period `said` names, or "" when nothing in it says so.
+    `done` holds the reminders whose words may be shown (`reminder_private.sayable`)."""
     told = "; ".join(clause for _, clause in _account(notes, done))
     #: `said` is "" under a heading that has named the period already.
     opening = f"{said[:1].upper()}{said[1:]}: {told}" if said else f"{told[:1].upper()}{told[1:]}"

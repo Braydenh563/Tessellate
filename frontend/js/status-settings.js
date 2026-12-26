@@ -48,9 +48,14 @@
     const noServer = !status.ollama_running && !status.ollama_busy;
     if (ollamaLine.dataset.noServer !== String(noServer)) {
       ollamaLine.dataset.noServer = String(noServer);
-      for (const id of ["needle", "localllm"]) {
-        if (noServer) extraNoticeMount($(`xn-${id}`), id);
-        else $(`xn-${id}`)?.replaceChildren();
+      //: One notice at a time (L-ui-modernisation-6973): the second takes the first's place once it is
+      //: closed or has nothing to say; Settings, Packages lists both.
+      $("xn-localllm")?.replaceChildren();
+      if (!noServer) $("xn-needle")?.replaceChildren();
+      else {
+        extraNoticeMount($("xn-needle"), "needle").then(() => {
+          if (ollamaLine.dataset.noServer === "true" && !$("xn-needle").querySelector(".extra-notice:not(.hidden)")) extraNoticeMount($("xn-localllm"), "localllm");
+        });
       }
     }
     //: A slow poll keeps the last answer on screen (see refreshModelStatus), so
@@ -239,11 +244,11 @@
     if (!note) return;
     const resolved = status.utility_model_resolved || status.chat_model || "";
     const reasons = {
-      routing_off: `Background jobs run on ${resolved}, the chat model, because “Use the utility model for background jobs” is off.`,
+      routing_off: `Background jobs run on ${resolved}, the chat model, because “Use the {name:backgroundModel|low} for background jobs” is off.`,
       unset: `Background jobs run on ${resolved}, the chat model, until you choose another.`,
       chosen: `Background jobs run on ${resolved}.`,
     };
-    note.textContent = resolved ? reasons[status.utility_model_reason] || `Background jobs run on ${resolved}.` : "";
+    appName.put(note, resolved ? reasons[status.utility_model_reason] || `Background jobs run on ${resolved}.` : "");
   }
 
   function renderVisionModelPicker(status) {
@@ -305,7 +310,7 @@
     fillModelSelect(
       $("pref-autonomous-model"),
       names,
-      { value: "", label: fallback ? `Same as utility model (currently ${fallback})` : "Same as utility model" },
+      { value: "", label: `Same as {name:backgroundModel|low}${fallback ? ` (currently ${fallback})` : ""}` },
       (window.prefsCache && window.prefsCache.autonomous_tasks_model) || ""
     );
   }

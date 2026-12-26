@@ -96,8 +96,16 @@
   //: printed twice otherwise (L-chat-959). Moved here whole from `finderRender` (search.js), which calls it.
   function snippetLine(hit) {
     let own = hit.snippet || "";
+    //: A long title cut inside a word leaves its last letters ("r)."), which quote nothing; "He purrs." is a line.
+    const cut = hit.title && own.startsWith(hit.title) && /^[\s.:]*[a-z\W][^\n]{0,10}$/.test(own.slice(hit.title.length)) && !own.includes("\n");
+    //: A one-line note is its own title: nothing is quoted again.
     while (hit.title && own.startsWith(hit.title)) own = own.slice(hit.title.length).replace(/^[\s.:\-\u2013\u2014]+/, "");
-    if (!own || hit.snippet === hit.title) return null;
+    //: A note with no words of its own says what it holds (`holds`, on the list's row).
+    const held = ["note", "meeting"].includes(hit.kind) && !noteSays(own, hit.title || "") && allEntries.find((e) => e.id === hit.id)?.holds;
+    if (held) own = held;
+    else if (!own || hit.snippet === hit.title || cut) return null;
+    //: A table is on one line by now, which `previewBlocks` reads by the row: its cells, as every other preview has them.
+    if (/\|\s*:?-{2,}:?\s*\|/.test(own)) own = own.replace(/\|\s*:?-{2,}:?\s*(?=\|)/g, "").split("|").map((cell) => cell.trim()).filter(Boolean).join(" · ");
     const snippet = document.createElement("span");
     snippet.className = "finder-row-snippet muted";
     //: **Rendered, not printed** (reported: "in the universal search, inline md isnt rendered or handled"): `textContent`
@@ -110,7 +118,7 @@
         .replace(wikiLinks.shown, "$1")
         .replace(/(^|\s)#{1,6}\s+/g, "$1")
         .replace(/(^|\s)>\s+/g, "$1"),
-      null,
+      hit.matched || null,
       true
     );
     return snippet;
@@ -145,7 +153,7 @@
     const found = hits.length && !body.more ? {} : { ...(body.found || {}) };
     if (!body.more) for (const hit of hits) found[hit.kind] = (found[hit.kind] || 0) + 1;
     //: Actions are matched here, so their count is exact: the row ranks and shows it like any other kind's.
-    found.action = finderActions(query).length;
+    found.action = finderActions(query, hits.length > 0).length;
     for (const [kind, total] of Object.entries(body.counts || {})) {
       if (!total) found[kind] = 0;
     }

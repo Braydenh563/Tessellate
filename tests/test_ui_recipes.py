@@ -34,6 +34,8 @@ from tests._css_paths import FORMER_08, FORMER_10, sheets
 from tests._css_unwrap import unwrap as _unwrap
 from tests._css_unwrap import unwrap_all
 from tests._app_js import index_html_text
+from tests._js_run import function as js_function, run
+from tessellate.ai import help_chat
 
 ROOT = Path(__file__).resolve().parent.parent
 CSS = sorted((ROOT / "frontend" / "css").glob("*.css"))
@@ -1537,7 +1539,8 @@ def test_a_suggested_link_is_two_names_a_facts_line_and_one_action_cell() -> Non
     assert "kebabMenu([suggestReasons, backfill]" in pane
     assert pane.count("smallButton(") == 1, "the Links bar has one button; the rest are its menu's rows"
     row = inbox.split("function inboxLinkRow(", 1)[1].split("\nfunction ", 1)[0]
-    assert "chip(" not in row and "link-suggestion-actions" in row
+    #: The cell is one builder (inboxActions, L-ui-modernisation-6974).
+    assert "chip(" not in row and "inboxActions(" in row and 'classList.add("link-suggestion-actions")' in inbox
     rules = dict(_rules(css))
     assert "text-overflow: ellipsis" in rules[".link-suggestion-name,\n.link-suggestion-facts > .link-suggestion-why"]
     assert "display: grid" in css.split(".link-suggestion {", 1)[1].split("}", 1)[0]
@@ -3374,7 +3377,6 @@ PILL_CONTROLS = {
     ".minimised-pill": "a minimised panel's pill (INBOX 1475, the owner's reference: a rounded pill with the glyph, the name and an x)",
     ".minimised-pill-x": "the round x inside that pill",
     ".entry-meta>.chip.suggested-tag>.suggested-tag-dismiss": "the round x inside a suggested tag, as in a minimised pill",
-    ".link-suggestion-bar": "a strength meter's track, not a control (the name matched the suggest rule, L407)",
     ".doc-suggest-list-inline>.doc-suggest-item": "inline spelling candidates are quiet pills, the owner's decision (INBOX 549)",
     "#notif-btn.has-unread::after": "an unread dot",
     ".notif-unread-chip": "a count badge",
@@ -4275,22 +4277,18 @@ def test_a_settings_section_has_at_most_one_filled_button() -> None:
     assert not over, f"more than one filled button on a Settings page: {over}"
 
 
-def test_a_facts_row_opens_its_lists_below_itself() -> None:
-    """DESIGN.md, "A row of facts about a card where some facts open a list"
-    (INBOX 450). The skill card's steps and tools are toggles in the facts row
-    whose panels sit after the row, so opening one never reflows the row; no
-    `<details>` is built into it; every fact is one height; and the cards are
-    dealt into columns rather than laid in a grid whose rows stretch."""
+def test_a_card_opens_from_its_name() -> None:
+    """DESIGN_RECIPES, "A card with more behind it". Source text: a skill card carries one fact and its name opens the steps and
+    tools below it; the cards are dealt into columns rather than laid in a grid whose rows stretch."""
     code = frontend_text("library.js")
     start = code.index("function skillCard(")
     card = code[start:code.index("\n}\n", start)]
-    assert 'createElement("details")' not in card, "a facts row toggle is a button, not a <details>"
-    assert '"ghost small skill-fact skill-fact-toggle"' in card
+    assert 'createElement("details")' not in card
+    assert '"skill-card-open card-open"' in card
     assert 'setAttribute("aria-controls"' in card and 'setAttribute("aria-expanded"' in card
-    assert "card.append(facts, ...panels)" in card, "the panels follow the row, never sit inside it"
-    assert "--skill-fact-h" in _css_block(".skill-card")
-    facts = _css_block(".skill-card .skill-card-facts > :is(.chip, button).skill-fact")
-    assert "height: var(--skill-fact-h)" in facts and "white-space: nowrap" in facts
+    assert "card.append(detail)" in card
+    assert "Reads only" not in card and "skill-card-gate" not in code, "one fact a card, and the missing model is said once"
+    assert 'offline.dataset.offlineLine = "Needs a model' in code
     render = code[code.index("function renderSkillCards("):]
     assert "skillColumnCount(grid)" in render[:4000], "skill cards are dealt into columns"
     assert "display: flex" in _css_block(".skills-grid")
@@ -5311,7 +5309,7 @@ def test_the_autonomous_override_names_what_it_falls_back_to():
     (INBOX 430): "Same as utility model (currently llama3.2)" (op4-1005)."""
     js = with_pieces("status-settings.js")  # moved off boot with the other Settings pickers (2026-12-06)
     body = _function_body(js, "renderAutonomousModelPicker")
-    assert "Same as utility model (currently ${fallback})" in body
+    assert "Same as {name:backgroundModel|low}${fallback ? ` (currently ${fallback})`" in body
     assert "status.utility_model || status.chat_model" in body
 
 
@@ -6344,14 +6342,16 @@ class _ThisComputerScan(HTMLParser):
 
 
 def test_a_control_that_acts_on_this_computer_says_so_elsewhere() -> None:
-    from tessellate.api.this_computer import REFUSAL
+    from tessellate.api.this_computer import CONTAINER_REFUSAL, REFUSAL
 
     scan = _ThisComputerScan()
     scan.feed((ROOT / "frontend" / "index.html").read_text(encoding="utf-8"))
     assert not THIS_COMPUTER_CONTROLS - scan.marked, sorted(THIS_COMPUTER_CONTROLS - scan.marked)
+    held = (ROOT / "frontend" / "js" / "held-back.js").read_text(encoding="utf-8")
+    assert f'const THIS_COMPUTER_ONLY = "{REFUSAL}";' in held
+    assert f'? "{CONTAINER_REFUSAL}"' in held
     #: skills-boot.js since L-general-153: the other-device answer is asked at load, so it stayed eager.
     skills = (ROOT / "frontend" / "js" / "skills-boot.js").read_text(encoding="utf-8")
-    assert f'const THIS_COMPUTER_ONLY = "{REFUSAL}";' in skills
     assert "markOtherDevice().catch" in skills
 
 
@@ -6839,10 +6839,12 @@ PANEL_FIXED_HTML = {
     "onboarding-overlay": "the first-run tour, full window",
 }
 PANEL_FIXED_JS = {
+    "colour-picker.js": "a popover anchored to the colour it sets (a foot sheet on a phone), never a movable panel",
     "dialogs.js": "confirm and prompt dialogs: small, centred, answered at once",
     "library-contents-more.js": "the Activity card's read-only detail dialog: small, centred, closed at once (it was masked while library.js held a head elsewhere)",
     "library-link-groups.js": "the bookmark folder manager: a small centred list dialog, re-rendered in place (same note)",
     "settings-appearance.js": "Reset appearance's section picker: a confirm with tick boxes, small, centred, answered at once",
+    "settings-rows.js": "a settings pane's reset picker: the same confirm with tick boxes",
     "chat-edit.js": "an inline edit overlay",
     "citation-peek.js": "an anchored panel",
     "chat-copy.js": "Copy or save chat: a confirm with tick boxes, small, centred, answered at once",
@@ -7011,22 +7013,23 @@ def test_a_live_view_mark_reveals_per_span() -> None:
 
     One rule (`docLiveSpanTouched`), named in DESIGN.md's recipe index; the
     line-wide reveal survives only as the code fence's block rule, and the
-    Guide says what the editor does.
-
-    Source text: a recipe index lint; the behaviour is driven by scratchpad/ui-sweeps/cm-reveal.js.
+    Guide has a topic for it. The browser half is scratchpad/ui-sweeps/cm-reveal.js.
     """
-    design = design_text()
-    assert "| A markdown mark in Live view" in design and "`docLiveSpanTouched(ranges, from, to)`" in design
+    index_rows = [line for line in design_text().splitlines() if line.startswith("|") and "`docLiveSpanTouched(" in line]
+    assert index_rows, "the span rule is not in the recipe index"
     js = ROOT / "frontend" / "js"
     defined = [p.name for p in js.glob("*.js") if "function docLiveSpanTouched(" in p.read_text(encoding="utf-8")]
     assert defined == ["documents-live-table.js"], f"the span rule is defined in {defined}; one recipe, one place"
-    documents = documents_text()
-    assert documents.count("touched(doc.lineAt(from).from, doc.lineAt(to).to)") == 1, (
-        "an inline span reveals by its line again; the line-wide rule is only `blockRevealed`"
-    )
-    topics = help_chat_text()
-    assert '"id": "live-view-marks"' in topics
-    assert "shows its markdown only while the cursor" in topics
+    #: The build's own two rules, run on "alpha **one** beta" with the caret in "beta": a span stays rendered, a block reveals.
+    build = (js / "documents-cm.js").read_text(encoding="utf-8")
+    rules = "\n".join(re.search(rf"^ *const {name} = \([^)]*\) =>[^;]*;", build, re.M)[0] for name in ("rangeRevealed", "blockRevealed"))
+    stands = """
+    const probe = (from, to) => docLiveSpanTouched([{ from: 16, to: 16 }], from, to);
+    const touched = probe, doc = { lineAt: () => ({ from: 0, to: 18 }) };
+    """
+    seen = run(js_function("documents-live-table.js", "docLiveSpanTouched"), stands, rules + " return [rangeRevealed(6, 13), blockRevealed(6, 13)];")
+    assert seen == [False, True]
+    assert any(t["id"] == "live-view-marks" for t in help_chat.HELP_TOPICS)
 
 
 def test_an_equation_field_has_one_door() -> None:
@@ -8201,7 +8204,8 @@ def test_every_slider_with_a_readout_is_a_value_field():
         p.name for p in JS if re.search(r'type = "range"|type: "range"', p.read_text(encoding="utf-8"))
     )
     # dash-art-view.js reads a date ("5 November 2026"), as graph-time-slider does: no number there to type.
-    assert built == ["dash-art-view.js", "meetings-recordings-more.js", "settings-health.js", "sketch-colour.js", "whiteboard-format-colour.js"], built
+    # colour-picker.js's hue slider has no readout: its number is the hex box beside it.
+    assert built == ["colour-picker.js", "dash-art-view.js", "meetings-recordings-more.js", "settings-health.js", "sketch-colour.js", "whiteboard-format-colour.js"], built
 
 
 def test_a_picked_sidebar_row_keeps_a_row_of_room():
@@ -8556,6 +8560,13 @@ def test_every_canvas_has_one_zoom_order():
     assert "event.ctrlKey || event.metaKey" in keys
     assert all(code in keys for code in ("Equal:", "Minus:", "Digit0:"))
     assert 'strip.setAttribute("aria-orientation", "horizontal")' in graph_js
+    #: The larger constellation, a map of the same notebook (L-ui-modernisation-8505): it had no zoom, fit or way back.
+    sky = (ROOT / "frontend" / "js" / "dash-art-move.js").read_text(encoding="utf-8")
+    assert re.findall(r'button\("ph:([\w-]+)", "[^"]*\((Ctrl\+[^)]*)\)"', sky) == [
+        ("minus", "Ctrl+-"), ("plus", "Ctrl+Plus or Ctrl+="), ("frame-corners", "Ctrl+0"),
+    ]
+    assert "bar.append(out, nearer, fit);" in sky and 'className: "graph-zoom art-zoom"' in sky
+    assert all(code in sky for code in ("Equal:", "Minus:", "Digit0:"))
 
 
 # --- the Help accordion is one named family (LEDGER L-world-class-114) ---------------
@@ -9175,10 +9186,9 @@ def test_the_ocr_region_bar_keeps_its_buttons_one_size_on_one_line() -> None:
 
 
 def test_a_gallery_is_dealt_row_major_by_the_card_token() -> None:
-    """L-ui-modernisation-414: Notes' Cards and the Library are galleries dealt left to right by script, both
-    counting columns by `CARD_MIN_REM`; CSS columns read down a column first and `dense` reorders the cards.
-    L-world-class-958 extends it to the Library's grids: where the script deals one column the grid is one
-    column, never a CSS-columns fallback."""
+    """L-ui-modernisation-414: Notes' Cards is dealt left to right by script, counting columns by `CARD_MIN_REM`;
+    CSS columns read down a column first and `dense` reorders the cards. The Library's grids are plain CSS grids
+    of the same track, one height a row (L-ui-modernisation-6963), and never CSS columns either."""
     design = design_text()
     index = design[design.index("## The recipe index") :]
     assert "**Dealt row-major by script**" in index and "`CARD_MIN_REM`" in index
@@ -9187,10 +9197,8 @@ def test_a_gallery_is_dealt_row_major_by_the_card_token() -> None:
             if re.search(r"#entry-list|library-grid|#library-boards-grid", selector):
                 assert not re.search(r"(^|[;\s])(columns|column-count|column-width)\s*:|dense", body), (path.name, selector)
     notes = frontend_text("notes-list-view-late.js")
-    library = frontend_text("library-doc-types.js")
     assert "group % cols" in notes
-    for text in (notes, library):
-        assert "CARD_MIN_REM * " in text
+    assert "CARD_MIN_REM * " in notes
 
 
 def test_an_answer_layout_is_the_recipe() -> None:
@@ -10175,3 +10183,32 @@ def test_every_dialog_head_has_room_under_it() -> None:
     for card in (name.strip() for name in listed.split(",")):
         own = " ".join(body for selector, body in rules if re.search(re.escape(card) + r"(?![\w-])", selector.replace("#improve-card", ".improve-card")))
         assert re.search(r"(?<![\w-])(?:row-)?gap:", own), f"{card} gives up the head's space and has no gap of its own"
+
+
+def test_a_choice_among_pictures_is_the_selects_own_rows_in_a_grid() -> None:
+    """Every `data-menu-group` a surface names has a drawer, which dresses the select's option rows and makes none of
+    its own; its picture boxes keep their shape before there is a picture and hide from a screen reader."""
+    pages = [ROOT / "frontend" / "index.html", *sorted((ROOT / "frontend" / "surfaces").glob("*.html"))]
+    named = {name for page in pages for name in re.findall(r'data-menu-group="([\w-]+)"', page.read_text(encoding="utf-8"))}
+    assert named, "the recipe has a caller"
+    scripts = {path: path.read_text(encoding="utf-8") for path in JS}
+    css = "\n".join(path.read_text(encoding="utf-8") for path in CSS)
+    for name in named:
+        path, text = next((p, t) for p, t in scripts.items() if f"enhanceSelect.groups ||= {{}}).{name} =" in t)
+        assert 'createElement("button")' not in text, f"{path.name} draws rows of its own"
+        assert 'setAttribute("aria-hidden", "true")' in text
+        assert 'setAttribute("data-holds-notebook", "")' in text
+    shape = re.search(r"(?m)^\.scene-picture \{([^}]*)\}", css).group(1)
+    assert "aspect-ratio" in shape and "background: var(--surface-2)" in shape
+
+
+def test_an_offer_about_typed_words_keeps_the_box() -> None:
+    """DESIGN_RECIPES, "An offer about words just typed": read after a pause, pressed without moving the caret,
+    its own shortcut to reach it (never Tab, which is the box's) and Escape to put it away (name-offer.js,
+    L-general-6354)."""
+    js = frontend_text("name-offer.js")
+    assert "SETTLE_MS = 300" in js and 'addEventListener("mousedown", (event) => event.preventDefault())' in js
+    assert 'event.key === "Escape"' in js and "matchesShortcut(event, shortcuts.takeOffer.keys)" in js and 'shortcutHint("takeOffer")' in js
+    assert 'inside && event.key === "Tab"' in js
+    #: A touch screen has no key to press, so none is named there.
+    assert re.search(r"@media \(pointer: coarse\)\s*\{\s*\.name-offer > kbd\s*\{\s*display: none", sheets("library-lazy.css"))

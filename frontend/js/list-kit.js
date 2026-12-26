@@ -94,6 +94,7 @@
     field.placeholder = label;
     field.setAttribute("aria-label", ariaLabel);
     field.autocomplete = "off";
+    field.dataset.mention = "";
     const go = el("button", "small list-add-go", "Add");
     go.type = "submit";
     form.append(glyph("plus"), field, go);
@@ -102,6 +103,11 @@
     field.addEventListener("input", () => {
       field.keepDraft(field.value);
       form.classList.toggle("has-words", !!field.value.trim());
+    });
+    //: The box stops at its limit without a word, so a long paste says what it lost.
+    field.addEventListener("paste", (event) => {
+      const held = field.value.length - (field.selectionEnd - field.selectionStart);
+      if (held + event.clipboardData.getData("text").length > field.maxLength) toast(`One line holds ${field.maxLength} characters: the rest was left out.`, "info");
     });
     let decorated = false;
     const use = () => {
@@ -183,7 +189,7 @@
   //: An Undo pressed on a notice takes the focused button with it, so what it brought back takes the keys (L-general-2908); focus held anywhere else stays.
   function listRefocus(target) {
     const held = document.activeElement;
-    if (!held || held === document.body || held.closest(".toast")) target?.focus();
+    if (!held || held === document.body || held.matches(".tab-page") || held.closest(".toast")) target?.focus();
   }
 
   Object.assign(window, { listAddLine, listAddOpen, listCheck, listEmpty, listHead, listRefocus });

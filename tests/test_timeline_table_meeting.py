@@ -30,3 +30,20 @@ def test_the_table_title_cell_wears_the_feeds_kind_mark_at_every_width():
     assert ".timeline-col-title > .timeline-row-mark {" in css
     # The old text prefix is gone: the mark carries a meeting now.
     assert 'content: "Meeting: "' not in css
+
+
+def test_a_plain_note_draws_no_kind_glyph():
+    """Source text: the sheet and the mark builder are the whole of it (L-ui-modernisation-6968, 6)."""
+    js = (JS_DIR / "timeline-scrubber.js").read_text()
+    mark = js[js.index("function timelineKindMark"):js.index("function timelineKindName")]
+    assert "TIMELINE_KIND_GLYPHS.note" in mark and "mark.appendChild(glyph);" in mark
+    css = (JS_DIR.parent / "css" / "06-timeline-dialogs.css").read_text()
+    assert ".timeline-row-mark:empty {\n  visibility: hidden;" in css
+
+
+def test_the_table_name_and_day_strip_follow_the_one_row_and_bar_sizes():
+    """Source text: two declarations (L-ui-modernisation-6968, 4 and 5); measured in the running app."""
+    css = (JS_DIR.parent / "css" / "06-timeline-dialogs.css").read_text()
+    title = css[css.index(".timeline-col-title {"):]
+    assert title.startswith(".timeline-col-title {\n  font-size: var(--text-lg);\n  font-weight: 500;")
+    assert ".timeline-daystrip-head {\n  --control-h: var(--control-h-dense);" in css

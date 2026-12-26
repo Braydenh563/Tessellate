@@ -205,15 +205,6 @@ let attachedFiles = [];
 //: already a large fraction of a small local model's context.
 const MAX_CHAT_FILES = 4;
 
-function attachLibraryFile(id, name) {
-  if (attachedFiles.some((f) => f.id === id)) return true;
-  if (attachedFiles.length >= MAX_CHAT_FILES) return false;
-  attachedFiles.push({ id, name: name || "File" });
-  renderFileAttachments();
-  announce(`Attached “${name || "file"}”. ${nounCount(attachedFiles.length, "file")} attached.`);
-  return true;
-}
-
 function renderFileAttachments() {
   const box = $("chat-file-attachments");
   if (!box) return;
@@ -406,7 +397,7 @@ function setActiveChoice(button, on) {
 //: hand-rolled `.split("\n")[0]` on a note's content everywhere else.
 function noteNamePlain(content, limit = 0) {
   const line = stripFrontmatter(String(content ?? "")).split("\n").map((l) => l.trim()).find(Boolean) || "";
-  const name = notePreviewText(flattenNoteMarkdown(line.replace(/^(?:>\s*|[-*+]\s+\[[ xX]\]\s+)+/, ""))).replace(/^[#>\s]+/, "").trim();
+  const name = notePreviewText(flattenNoteMarkdown(line.replace(/^(?:>\s*|(?:[-*+]|\d+[.)])\s+\[[ xX]\]\s+)+/, ""))).replace(/^[#>\s]+/, "").trim();
   return limit ? clipText(name, limit) : name;
 }
 

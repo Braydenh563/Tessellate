@@ -93,8 +93,10 @@ function graphLayout() {
   //: The contacts web is a web: the other shapes read notes' own filing and dates.
   if (window.graphPeople?.on) return "force";
   const saved = prefs.get("graph-layout", null);
-  return ["force", "tree", "radial", "arc", "map", "treemap", "tessellation", "matrix", "timeline", "subway", "galaxy", "brain"].includes(saved) ? saved : "force";
+  return ["force", "tree", "radial", "arc", "map", "treemap", "tessellation", "matrix", "timeline", "subway", ...graphLayout.scenes].includes(saved) ? saved : "force";
 }
+//: The 3D views of the notes (graph-3d.js), a group of their own in the picker.
+graphLayout.scenes = ["galaxy", "brain", "islands", "city", "spiral", "ocean"];
 
 //: **Tree, Radial and Arc compute every position, so nothing in them moves.**
 //: Reported on 2026-09-09: "on the other graph view types, they all have the

@@ -30,3 +30,10 @@ def test_the_row_menu_is_the_kebab_recipe_with_rename_and_forget():
     assert "kebabMenu(" in rows
     assert "Rename" in rows and "Forget" in rows
     assert 'openFinder(item.query, { kind: "" })' in rows
+
+
+def test_the_saved_filters_are_drawn_with_the_notes_page_too():
+    """The preferences are read before the page is built: after a reload one saved filter showed no chip."""
+    wiring = (Path(__file__).resolve().parents[1] / "frontend/js/settings-wiring.js").read_text(encoding="utf-8")
+    block = re.search(r'onSurface\("notes", \(\) => \{(.*?)\n\}\);', wiring, re.S)
+    assert block and "if (savedSearches().length) renderSavedSearches();" in block.group(1)

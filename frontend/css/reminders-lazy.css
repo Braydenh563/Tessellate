@@ -345,6 +345,9 @@ li.priority-low .reminder-text {
   color: var(--muted);
   text-decoration: line-through;
 }
+#dates-ahead > .reminder-group-head {
+  margin-top: var(--space-6);
+}
 #reminder-groups li.priority-high .reminder-facts > .chip-priority {
   color: var(--error);
 }
@@ -389,6 +392,7 @@ li.priority-low .reminder-text {
 }
 #reminder-groups .reminder-facts > .chip > .ph-text {
   min-width: 0;
+  line-height: 1.4; /* the chip's own is 1, and hiding what overflows cut the tail off a g */
   overflow: hidden;
   text-overflow: ellipsis;
 }
@@ -516,3 +520,35 @@ li.priority-low .reminder-text {
 #reminder-groups li.is-picked { background: color-mix(in srgb, var(--accent) 14%, transparent); }
 
 .row-selectbar .library-contextbar-end { flex-wrap: wrap; }
+
+/* --- the page's two views (L-general-8507) --------------------------------
+   One strip over the page, over the rail and the list both from 1100. The rail measures what the window shows, so the
+   strip's height comes off it and off where it sticks. */
+.reminders-views {
+  min-height: max(var(--control-h-body), var(--target-min)); /* the same with its count and without */
+}
+
+#tab-reminders.is-still-open > :is(.reminders-rail, .dock-fab) {
+  display: none;
+}
+
+#still-open {
+  align-self: stretch;
+  flex: 1 0 auto;
+}
+
+@media (min-width: 1100px) {
+  #tab-reminders > .reminders-views,
+  #tab-reminders.is-still-open > #still-open {
+    grid-column: 1 / -1;
+    margin-bottom: 0;
+  }
+  #tab-reminders:not(.hidden) {
+    /* `auto` took the strip, which scrolls sideways, as 0 high once the list was taller than the window. */
+    grid-template-rows: max-content 1fr;
+  }
+  #tab-reminders > .reminders-rail {
+    top: calc(max(var(--control-h-body), var(--target-min)) + var(--space-3));
+    height: calc(var(--page-viewport) - var(--page-top) - var(--page-bottom) - max(var(--control-h-body), var(--target-min)) - var(--space-3));
+  }
+}

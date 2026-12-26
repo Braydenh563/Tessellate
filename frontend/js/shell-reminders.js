@@ -881,7 +881,7 @@ function previewBlocks(text) {
   return String(text || "")
     .replace(/^(```|~~~)[^\n]*\n([\s\S]*?)(?:\n\1[^\n]*|(?![\s\S]))/gm, "$2")
     .replace(/\$\$[\s\S]*?\$\$/g, "formula")
-    .replace(/^([ \t]*[-*+][ \t]+)\[[ xX]\][ \t]+/gm, "$1")
+    .replace(/^([ \t]*(?:[-*+]|\d+[.)])[ \t]+)\[[ xX]\][ \t]+/gm, "$1")
     .replace(/^[ \t]*\|?[ \t]*:?-{2,}:?[ \t]*(?:\|[ \t]*:?-{2,}:?[ \t]*)*\|?[ \t]*$/gm, "")
     .replace(/^[ \t]*\|(.*)\|[ \t]*$/gm, (_row, cells) => cells.split("|").map((cell) => cell.trim()).filter(Boolean).join(" · "));
 }
@@ -966,13 +966,19 @@ async function loadReminders() {
   const wantDone = reminderFilter !== "open";
   //: Search (L-timeline-1723): the open list is already here, so it narrows in the page; the
   //: done list pages on the server, so it asks with `q` and its total counts the matches.
-  const q = ($("reminder-search")?.value || "").trim();
+  const typed = ($("reminder-search")?.value || "").trim();
+  const open = openReminders(0);
+  //: A slip in the box ("pasport") is read as the word an open reminder has.
+  const q = await loadReminders.spelled(typed, open);
+  if (token !== remindersDone.token) return;
   remindersDone.q = q ? `&q=${encodeURIComponent(q)}` : "";
-  const [openRows, donePage] = await Promise.all([
-    openReminders(0).then((rows) => (q ? rows.filter((r) => loadReminders.matches(r, q)) : rows)).catch(() => null),
+  const [openRows, donePage, briefs] = await Promise.all([
+    open.then((rows) => rows.filter((r) => loadReminders.matches(r, q))).catch(() => null), // "" matches all
     api(`/reminders?only_done=true&limit=${wantDone ? remindersDone.page : `${REMINDERS_SHORT}&newest=true`}${remindersDone.q}`)
       .then(async (r) => ({ rows: await r.json(), total: Number(r.headers.get("X-Total-Count")) || 0, cursor: r.headers.get("X-Next-Cursor") }))
       .catch(() => null),
+    //: What the notes hold on whoever each names. An extra: without it the list is whole.
+    apiJson("/reminders/briefs", { silent: true }).catch(() => null),
   ]);
   if (token !== remindersDone.token) return;
   clearSkeletons($("reminder-groups"));
@@ -987,23 +993,21 @@ async function loadReminders() {
   //: which dropped focus to the page's body (L-ui-modernisation-359).
   const held = reminderFocusHeld(groupsBox);
   reminderRows.begin(`${reminderFilter}|${q}`, groupsBox);
-  groupsBox.replaceChildren();
-  const reminders = [...(reminderFilter === "done" ? [] : openRows), ...(wantDone ? donePage.rows : [])];
+  groupsBox.replaceChildren(...groupsBox.querySelectorAll("#dates-ahead")); // kept until it is read again, so the page does not jump
+  //: Copies, as the open list is kept between loads; the brief is part of each row's signature.
+  const reminders = [...(reminderFilter === "done" ? [] : openRows.map((r) => ({ ...r, brief: briefs?.[r.id] }))), ...(wantDone ? donePage.rows : [])];
   const everything = openRows.length + donePage.total;
   $("reminders-empty").classList.toggle("hidden", everything > 0 || !!q);
   $("reminder-clear-done").classList.toggle("hidden", !donePage.total || !wantDone); // with the done rows it clears
 
   const groups = loadReminders.group(reminders);
+  loadReminders.say(groupsBox, typed, q, reminders);
 
   // Nothing in this filter, but reminders do exist elsewhere.
   if ((everything || q) && !reminders.length) {
     const none = document.createElement("p");
     none.className = "muted";
-    none.textContent = q
-      ? `No reminders match “${q}”.`
-      : reminderFilter === "done"
-        ? "Nothing completed yet."
-        : "All clear: nothing open.";
+    none.textContent = loadReminders.none(q);
     groupsBox.appendChild(none);
   }
 
@@ -1011,6 +1015,7 @@ async function loadReminders() {
   loadReminders.draw(groupsBox, groups, donePage.total);
   reminderRows.end(groupsBox);
   reminderFocusBack(groupsBox, held);
+  lazyScript("/js/dates-ahead.js").then((ok) => ok && datesAhead.onReminders(reminderFilter !== "done" && !q));
 }
 //: Split out of `loadReminders` by job (complexity ratchet, 25), kept on it so the split adds no shared name.
 //: Each reminder's group: done, past due, or by how many calendar days off it is (TIMELINE_PLAN decision 29;
@@ -1043,7 +1048,7 @@ loadReminders.draw = function drawReminderGroups(groupsBox, groups, doneTotal) {
     count.textContent = label === "Done" ? doneTotal : items.length;
     heading.append(text, ...(label === "Done recently" ? [] : [count])); // five of them is not a count of anything
     if (label === "Overdue") {
-      const triage = smallButton("ph:funnel Sort out", "Keep, drop or reschedule each", () =>
+      const triage = smallButton("ph:funnel Sort out", "Keep, bin or reschedule each", () =>
         loadReminders.act("triage", items)
       );
       heading.appendChild(triage);
@@ -1085,10 +1090,16 @@ function reminderFocusBack(box, held, add = "reminder-magic") {
 }
 
 //: The same words as the server's `matches`: every word somewhere in the reminder.
+loadReminders.words = (r) => [r.text, r.description, r.location, ...(r.people || []), r.target_title].filter(Boolean).join(" ").toLowerCase();
 loadReminders.matches = function (r, q) {
-  const hay = [r.text, r.description, r.location, ...(r.people || []), r.target_title].filter(Boolean).join(" ").toLowerCase();
+  const hay = loadReminders.words(r);
   return q.toLowerCase().split(/\s+/).filter(Boolean).every((word) => hay.includes(word));
 };
+loadReminders.none = (q) => (q ? `No reminders match “${q}”.` : reminderFilter === "done" ? "Nothing completed yet." : "All clear: nothing open.");
+loadReminders.say = (box, typed, q, rows) => window.meaningSay?.(box, q !== typed && rows.length && q);
+//: `typed`, or it with its slips put right when it finds nothing open as typed (meaning.js).
+loadReminders.spelled = async (typed, open) =>
+  (typed && (await lazyScript("/js/meaning.js"), window.meaningSpelled?.(typed, (await open.catch(() => [])).map(loadReminders.words)))) || typed;
 
 // A count of due-or-overdue reminders on the Reminders tab button, so you
 // notice them from any tab.
@@ -1133,7 +1144,6 @@ loadReminders.tick = (reminder, checkbox) => lazyScript("/js/reminder-edit.js").
 
 //: The reminders whose time was assumed (quickadd.js `qaAssume`), by the time they were given: a time changed since is the person's own.
 loadReminders.assumed = (reminder) => JSON.parse(prefs.get("assumedTimes") || "{}")[reminder.id] === reminder.due_at;
-loadReminders.assumed.mark = (made, slots) => slots?.assumed && made?.id && prefs.set("assumedTimes", JSON.stringify({ ...JSON.parse(prefs.get("assumedTimes") || "{}"), [made.id]: made.due_at }));
 
 function reminderItem(reminder, label) {
   const li = document.createElement("li");
@@ -1287,12 +1297,14 @@ reminderItem.facts = (reminder, text, target, edit, label) => {
     facts.appendChild(chip(`Alert ${reminder.alert_words}`, "tag"));
   }
 
+  if (reminder.people?.length) facts.appendChild(chip(`With ${reminder.people.join(", ")}`, "tag"));
   if (reminder.location) facts.appendChild(chip(`At ${reminder.location}`, "tag"));
   if (target && (reminder.target_title || reminder.entry_preview)) {
     const noteChip = chip(`${target.word}: ${reminder.target_title || reminder.entry_preview}`, "link", target.open);
     noteChip.title = target.label.replace(/^ph:\S+ /, "");
     facts.appendChild(noteChip);
   }
+  if (!reminder.done && reminder.brief) lazyScript("/js/reminder-notify.js").then((ok) => ok && announceReminders.chip(facts, reminder));
   if (!reminder.done && loadReminders.assumed(reminder)) facts.appendChild(chip("Time assumed · change", "link", () => edit()));
   return facts;
 };

@@ -487,7 +487,7 @@ def test_the_kinds_docks_do_not_inherit_the_flowcharts_one_row_rule():
     assert "flex-wrap" not in plain
     assert "flex-wrap: nowrap" in css.split(".dgm-dock:has(> .dgm-addsplit) {", 1)[1].split("}", 1)[0]
     # The kinds' palette is the Add sheet at every width, so no tile can sit under the dock's buttons.
-    assert ".dgm-addlist :is(.dgm-palette, .dgm-lib-hint)" in css
+    assert ".dgm-addlist .dgm-palette,\n.dgm-addlist .dgm-lib-hint" in css
     touch = (Path(__file__).resolve().parents[1] / "frontend" / "js" / "diagram-touch.js").read_text(encoding="utf-8")
     builder = (Path(__file__).resolve().parents[1] / "frontend" / "js" / "diagram-builder.js").read_text(encoding="utf-8")
     assert '"dgm-compact" : "dgm-addlist"' in touch

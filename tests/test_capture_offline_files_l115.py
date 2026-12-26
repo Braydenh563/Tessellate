@@ -12,6 +12,7 @@ posted, then the files attach to it. Driven with Playwright
 
 import re
 from pathlib import Path
+from tests._js_run import function, run
 
 JS = Path(__file__).resolve().parents[1] / "frontend" / "js"
 
@@ -20,21 +21,37 @@ def _src(name):
     return (JS / name).read_text(encoding="utf-8")
 
 
+_HELD = """
+const said = [], status = { textContent: "", classList: { add: (name) => said.push("class " + name) } };
+const fields = { "save-status": status, "entry-content": { value: "words" }, "entry-title": { value: "" }, "entry-tags": { value: "" } };
+const $ = (id) => fields[id];
+let captureStagedImages = ["picture"], captureStagedFiles = ["file"], stored = true;
+const noteOutboxAdd = async (body, held) => (said.push(["held", body, held.images, held.files]), stored);
+const clearStagedImages = () => said.push("images let go"), resetCaptureForm = () => said.push("form reset");
+const renderCaptureFiles = () => said.push(["chips", captureStagedFiles]), focusCaptureBox = () => {};
+"""
+
+
+def _held_offline(body):
+    source = "\n".join(function("capture-save.js", name) for name in ("heldOffline", "heldOffline.form", "heldOffline.left", "nextCapture"))
+    return run(source, _HELD, body)
+
+
+_SAVE = 'const sent = heldOffline.form(); const ok = await heldOffline(new TypeError("offline"), "body", null, null, sent);'
+
+
 def test_the_staged_bytes_are_held_with_the_note_not_refused():
-    """Source text: holding a file needs a browser offline mid-save; scratchpad/ui-sweeps drives that, this keeps the order."""
-    text = _src("capture-save.js")
-    block = text[text.index("async function heldOffline"):]
-    block = block[: block.index("\nasync function saveEntry")]
-    # no longer a refusal for staged pictures and files
-    assert "captureStagedImages.length || captureStagedFiles.length ||" not in block
-    assert "noteOutboxAdd(body, { images: captureStagedImages, files: captureStagedFiles })" in block
-    # the staged copies are let go only once the bytes are held, then the form resets
-    assert block.index("noteOutboxAdd(") < block.index("nextCapture(")
-    step = block[block.index("function nextCapture("):]
-    assert step.index("clearStagedImages(") < step.index("resetCaptureForm(")
-    assert "captureStagedFiles = []" in block
-    # a failed hold (no IndexedDB, quota) keeps the words and says so, as before
-    assert "Tessellate is not answering. Your note is kept here. Save again when it is back." in block
+    """A save with staged pictures and files while the server is gone: the bytes go with the note, then are let go."""
+    got = _held_offline(_SAVE + " return { ok, said, staged: captureStagedFiles };")
+    assert got["ok"] is True and got["staged"] == []
+    assert got["said"] == [["held", "body", ["picture"], ["file"]], "images let go", "form reset", ["chips", []]]
+
+
+def test_a_hold_that_fails_keeps_the_words_and_the_files_and_says_so():
+    """No IndexedDB or no room: nothing is reset or let go."""
+    got = _held_offline("stored = false; " + _SAVE + " return { ok, said, staged: captureStagedFiles, told: status.textContent };")
+    assert got["ok"] is True and got["staged"] == ["file"] and got["said"][1:] == ["class error"]
+    assert "Save again" in got["told"]
 
 
 def test_the_outbox_stores_blobs_in_indexeddb_and_flushes_them_in_order():

@@ -29,6 +29,11 @@ RELATED_UNDER = 3
 SAID = "matched a related word"
 
 
+def naming(word: str) -> str:
+    """`SAID` with the word named, once the row is written up (`matched.near`)."""
+    return f"matched the related word \u201c{word.lower()}\u201d"
+
+
 def related_rows(session: Session, terms: list, asked, kinds: list, space, depth: int, have: list, engine) -> list[dict]:  # noqa: ANN001
     """The rows that hold a word related to each term (then to any), never
     one the typed words already brought, each marked `related`. A quoted
@@ -38,8 +43,12 @@ def related_rows(session: Session, terms: list, asked, kinds: list, space, depth
     if asked.phrases:
         return []
     seen = {(row["kind"], row["ref_id"]) for row in have}
+    #: Beside a real answer they only top the list up to `RELATED_UNDER`, and each must be near every word: one hit for
+    #: "invoices overdue" was followed by ten notes that said client, supplier or late.
+    expressions = related_match.expressions(terms, asked.excluded)[: 1 if have else None]
+    room = RELATED_UNDER - len(have) if have else None
     wanted_is, _has = engine._flag_filters(asked)  # noqa: SLF001
-    for expression in related_match.expressions(terms, asked.excluded):
+    for expression in expressions:
         try:
             found = engine._candidates(session, expression, kinds, space, asked.since, asked.until, depth, flags=wanted_is, tags=asked.filters["tag"], asked=asked)  # noqa: SLF001
         except Exception:  # noqa: BLE001  # a list word FTS5 will not read is no reason to fail a search
@@ -47,7 +56,7 @@ def related_rows(session: Session, terms: list, asked, kinds: list, space, depth
             return []
         fresh = [{**row, "score": row["score"] * RELATED_WEIGHT, "related": SAID} for row in found if (row["kind"], row["ref_id"]) not in seen]
         if fresh:
-            return fresh
+            return fresh[:room]
     return []
 
 
@@ -69,3 +78,17 @@ def typo_and_related(session: Session, rows: list, terms: list, asked, kinds: li
     if hybrid and terms and len(rows) < RELATED_UNDER:
         rows = rows + related_rows(session, terms, asked, kinds, space, depth, rows, engine)
     return rows, terms
+
+
+def under_typed(made: list) -> list:
+    """`(Scored, tier)` pairs with every related row's score below the lowest of
+    the rows the typed words found. The weight above is on bm25 alone, which a
+    short note full of the related word still wins against one long note holding
+    the typed one, and a list sorted by score then led with the guess."""
+    typed = [scored.score for scored, _level in made if scored is not None and not scored.row.get("related") and scored.scores["bm25"] > 0]
+    if typed:
+        ceiling = min(typed) * 0.99
+        for scored, _level in made:
+            if scored is not None and scored.row.get("related"):
+                scored.score = min(scored.score, ceiling)
+    return made

@@ -56,10 +56,10 @@ PAGE_TOPICS: list[dict] = [
             "## Kinds of note\n- is:favourite (is:pinned still works), is:private, is:linked, is:untagged, is:draft and is:review.\n"
             "- tags:<2 also takes <=, >, >= or a bare number for exactly that many.\n"
             "- has:link, has:file, has:image, has:task or has:reminder. space:work keeps that space.\n"
-            "- kind:note asks the search engine.\n"
+            "- kind:note keeps notes only; kind:map keeps mind maps.\n"
             "## Properties, links and views\n- type:meeting, prop:status=open, prop:effort>2, links:[[Kiln plan]], rel:supports and entity:\"Sam Lee\". A minus in front of one excludes it.\n"
             "- A bar then offers the same notes as a Table or on the graph.\n"
-            "- Filter options matches by meaning and keeps a search. Narrow only the notes list here.\n"
+            "- Filter narrows this list by category, tag, date, kind, file or favourite, matches by meaning and saves the filter.\n"
             "## On a card\n- A category chip opens its options. A tag chip shows its notes, and its menu renames or removes it.\n"
             "- The plus beside the tags adds one. The calendar chip lists dates mentioned, which are not reminders.\n"
             "- A link chip opens the other note, and the Connections column says why. Drag or Alt+Up and Alt+Down reorders cards."
@@ -102,7 +102,7 @@ PAGE_TOPICS: list[dict] = [
             "- Delete puts a recording in the bin. Its more menu has Download audio and Transcribe, which is on its page too.\n"
             "- Transcribing runs in the background, with progress, Stop and a notification.\n"
             "## The transcript\n- Lines show their times. Press one to play from there, and download them as SRT or VTT subtitles.\n"
-            "- With the Speakers bundle (Settings, Packages), voices are labelled Speaker 1, Speaker 2, on this computer.\n"
+            "- With the {name:speakersPackage|low} (Settings, Packages), voices are labelled Speaker 1, Speaker 2, on this computer.\n"
             "- Label speakers by voice does it for an old transcript. Rename a speaker names a label for good.\n"
             "- Without the bundle, with the local AI on, turns are labelled from what was said (Name the speakers redoes it).\n"
             "## Saving and safety\n- Audio is saved every 10 seconds, so closing the tab loses only the last few, and says \"Recording recovered\".\n"
@@ -309,7 +309,7 @@ PAGE_TOPICS: list[dict] = [
             "## More or less\n- More of this and Less of this are in the menu on a Rediscover card or forgotten connection.\n- A Rediscover note has Keep (rests it a month), Link and Not again.\n"
             "- Also on a pattern, a note's suggested tags and each suggestion row.\n"
             "- Less shows fewer of that kind.\n"
-            "## Quiet hours\n- Quiet hours are learned from when you turn suggestions down, or set with Edit (22, 23 or none).\n"
+            "## Quiet hours\n- Quiet hours are learned from when you turn suggestions down. Edit on their row takes hours such as 22, 23, or none.\n"
             "- Then the Dashboard, the Tidy count and nudges offer nothing; a list you open still shows."
         ),
     },
@@ -318,14 +318,14 @@ PAGE_TOPICS: list[dict] = [
         "keywords": ("utility model", "vision model", "per feature", "inherited", "Same as chat model",),
         "badge": {"label": "Models", "section": "models"},
         "body": (
-            "Each job can run on the chat model, a small utility model or one of its own.\n"
-            "## Utility model\n- Quick background jobs run on it, so a big slow chat model is not tied up filing notes.\n"
+            "Each job can run on the chat model, a small {name:backgroundModel|low} or one of its own.\n"
+            "## {name:backgroundModel}\n- Quick background jobs run on it, so a big slow chat model is not tied up filing notes.\n"
             "- Point it at a small fast model, such as llama3.2, or leave Same as chat model.\n"
             "## Pictures and scans\n- Vision model on Auto-detect uses the first installed model that can see images.\n"
             "- Pick one by hand if you have several or Auto-detect misses the one you want.\n"
             "- OCR model on Automatic prefers GLM-OCR, DeepSeek-OCR or PaddleOCR-VL, then the vision model.\n"
             "- Scanned PDFs need the “Read scanned PDFs” package (Settings, Packages).\n"
-            "## Per feature\n- A feature left on \"inherited\" follows the chat model, or the utility model if it runs in background.\n"
+            "## Per feature\n- A feature left on \"inherited\" follows the chat model, or the {name:backgroundModel|low} if it runs in background.\n"
             "- Give one its own model, such as a bigger one for drafting or a small one for the Guide.\n"
             "- The box in Chat, Ask and the Writing room has the same choice: change either and both follow.\n"
             "- Reset on a row returns it to inherited; the button below resets all and says how many."
@@ -680,7 +680,7 @@ PAGE_TOPICS: list[dict] = [
             "- Treemap boxes notes by category, sized by their links. Tessellation gives each note its own tile.\n"
             "- Matrix lists notes down and across, a filled square where two link. Past 300 notes it groups by category.\n"
             "- Timeline runs left to right by when notes were made, with links as arcs above.\n"
-            "- Subway draws each category as a line and each note as a station. Galaxy and Brain are in 3D.\n"
+            "- Subway draws each category as a line and each note as a station. The Scenes are in 3D.\n"
             "## Shape, colour and size\n- Organic follows the links, Clusters gathers each category and Galaxy puts the best-connected in the middle.\n"
             "- Colour paints dots by category, topic, note type, age, tag or another rule.\n"
             "- Size grows a dot for more connections, a longer note or a more recent one.\n"
@@ -714,16 +714,19 @@ PAGE_TOPICS: list[dict] = [
     },
     {
         "id": "reminder-after",
-        "keywords": ("triage", "overdue", "outlook", "google calendar", "ics",),
+        "keywords": ("triage", "overdue", "outlook", "google calendar", "ics", "dates in my notes", "expires", "no reminder yet"),
         "badge": {"label": "Reminders", "tab": "reminders"},
         "body": (
             "What happens after a reminder falls due, and how to use other calendars.\n"
-            "## Late and done\n- Overdue has Sort out: keep, drop or reschedule each or all, and Undo restores.\n"
+            "## Late and done\n- Overdue has Sort out: keep, bin or reschedule each or all, and Undo restores.\n"
             "- Ticking off a reminder from a note asks how it went and adds that line. Skip adds nothing.\n"
-            "- A reminder naming a person or topic your notes know offers Brief: promises, then their last notes.\n"
+            "- A reminder naming a person or topic your notes know says how many notes name them: press it to read up. When it is due, Brief adds what is promised.\n"
+            "## Dates in your notes\n- Dates your notes name (\"passport expires 3 March\") are listed under your reminders until one is set.\n"
+            "- Remind me sets it: a month ahead for what runs out, yearly for a birthday. Not this one is on its ⋯ menu.\n"
             "## Other calendars\n- Add all to calendar (.ics) in the More menu saves every upcoming one, each with its due or early alert.\n"
             "- Add to Google Calendar and Add to Outlook open that service's page, only when you press them.\n"
-            "- Import a calendar (.ics) as reminders or events. Repeats keep their skipped and moved days; what was left out, or came in only once, is named."
+            "- Import a calendar (.ics) reads a file as reminders or events, and names any it left out.\n"
+            "- Repeats keep their skipped and moved days. One that came in only once is named."
         ),
     },
     {

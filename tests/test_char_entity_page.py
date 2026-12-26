@@ -40,7 +40,8 @@ def test_mentions_are_newest_first_marked_at_the_longest_name_or_loose(client, s
     new_row = by_id[new.id]
     assert new_row["context"][new_row["hit_start"] : new_row["hit_end"]] == "Sam"
     assert by_id[loose.id]["context"] == "Nothing here says the name" and (by_id[loose.id]["hit_start"], by_id[loose.id]["hit_end"]) == (0, 0)
-    assert old_row["kind"] == "note" and old_row["title"] == "Met Sam Lee at the studio. Good talk."
+    #: The app's one reader of a note's name (study.title_of), so a note is called the same here as in the notes list.
+    assert old_row["kind"] == "note" and old_row["title"] == "Met Sam Lee at the studio"
     assert old_row["created_at"].startswith("2026-01-05")
 
 

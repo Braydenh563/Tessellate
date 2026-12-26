@@ -37,6 +37,13 @@ COUNT_FRAMES: tuple[str, ...] = (
     "Altogether you have {count} about {topic}{span}.", "I see {count} about {topic}{span}.", "Counting them up, you have {count} about {topic}{span}.",
 )
 
+#: A count off the notebook's tables, of any kind they keep: `{thing}` ("3 open reminders due this week"), `{end}` its "." or ":".
+TABLE_FRAMES: tuple[str, ...] = (
+    "You have {thing}{end}", "There {be} {thing}{end}", "Your notebook holds {thing}{end}", "I count {thing}{end}",
+    "That comes to {thing}{end}", "In all, there {be} {thing}{end}", "Altogether you have {thing}{end}", "I see {thing}{end}",
+    "Counting them up, you have {thing}{end}", "Your notebook has {thing}{end}", "In all, you have {thing}{end}", "I can see {thing}{end}",
+)
+
 #: A search's lead above its list: `{count}` ("three notes"), `{about}` (' about “bread”' or "").
 LIST_FRAMES: tuple[str, ...] = (
     "I found {count}{about}.", "{Count}{about} turned up.", "There {be} {count}{about}.", "{Count}{about} came up.",

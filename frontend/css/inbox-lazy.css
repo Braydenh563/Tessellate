@@ -64,39 +64,12 @@
   margin: 0;
   font-size: inherit;
 }
-/* The score as a short bar with its number beside it. */
-.link-suggestion-score {
-  display: inline-flex;
-  flex: none;
-  align-items: center;
-  gap: var(--space-1);
-  font-variant-numeric: tabular-nums;
-}
-.link-suggestion-bar {
-  display: inline-block;
-  width: 3rem;
-  height: 0.375rem;
-  border-radius: var(--radius-pill);
-  background: var(--border);
-  overflow: hidden;
-}
-.link-suggestion-bar > span {
-  display: block;
-  height: 100%;
-  background: var(--accent);
-}
 .link-suggestion-actions {
   grid-area: actions;
   display: flex;
   align-items: center;
   gap: var(--space-1);
 }
-/* "Add a reason" is the row's optional step: quiet and in the muted ink
-   until it is aimed at, so Link, the one action with an edge, reads first. */
-.link-suggestion-actions > .link-suggestion-add-reason:not(:hover, :focus-visible) {
-  color: var(--muted);
-}
-
 /* The sentence a link type was read from, on the reason line of the grid. */
 .link-suggestion-context {
   grid-area: reason;
@@ -122,9 +95,6 @@
   }
   .link-suggestion-join {
     display: none;
-  }
-  .link-suggestion-actions > .link-suggestion-add-reason {
-    margin-inline-end: auto;
   }
 }
 /* The Links bar: the one bulk button, the ⋯ of the two Atlas passes, and
@@ -217,6 +187,114 @@
   flex: 0 0 auto;
   margin: 0;
 }
+/* A name's page as one room (L-general-8505): what to act on and read in a wide column, what it is made of beside it.
+   Plain rows under quiet headings with one hairline between, so what is new and what is late are the only colour. */
+.room {
+  display: grid;
+  gap: var(--space-6);
+  align-content: start;
+  padding-top: var(--space-2);
+}
+.room .entity-section + .entity-section {
+  margin-top: var(--space-6);
+}
+.room-main,
+.room-side {
+  min-width: 0;
+}
+.room .entity-section > .inbox-row {
+  margin: 0;
+  padding: var(--space-2) 0;
+  border: 0;
+  border-radius: 0;
+  gap: var(--space-1);
+}
+.room .entity-section > .inbox-row + .inbox-row:not([hidden]) {
+  border-top: 1px solid var(--divider);
+}
+.room .inbox-row[hidden] {
+  display: none;
+}
+.room .entity-section > .room-tick {
+  flex-direction: row;
+  gap: var(--space-2);
+}
+.room-words {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.room .is-late {
+  color: var(--error);
+}
+.room-count {
+  font-weight: 400;
+}
+.room-more {
+  margin-top: var(--space-1);
+}
+/* One line each: a name, and its day or what happened to it at the far end; under it where the two do not fit. */
+.room-new > .inbox-row,
+.room-side .entity-section > .inbox-row {
+  flex-flow: row wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0 var(--space-3);
+}
+.room-folded {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+
+  & > .entity-section-title,
+  & > .room-more {
+    margin: 0;
+  }
+}
+/* What is written reads as writing: the whole page is a way in, so a row is underlined when it is pointed at. */
+.room .inbox-row-title {
+  color: var(--ink);
+  font-size: var(--text-md);
+  font-weight: 500;
+  text-decoration-color: transparent;
+}
+
+.room .inbox-row-title:hover,
+.room .inbox-row-title:focus-visible {
+  text-decoration-color: currentcolor;
+}
+.room:focus {
+  outline: none;
+}
+.room-add {
+  flex: 0 0 auto;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin: 0;
+
+  & > input {
+    flex: 1 1 14rem;
+    min-width: 0;
+    margin: 0;
+  }
+}
+/* A page, not a choice: on a phone it has the height of one. */
+@media (max-width: 599.98px) {
+  .sheet-card.entity-card {
+    block-size: 92dvh;
+    max-block-size: 92dvh;
+  }
+}
+@media (min-width: 820px) {
+  .sheet-card.entity-card:not(.sheet-card-corner) {
+    max-width: 68rem;
+  }
+  .room {
+    grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr);
+    gap: var(--space-8);
+  }
+}
+
 .relation-type-row {
   align-items: center;
   gap: var(--space-2);
@@ -603,4 +681,24 @@
 }
 .other-names > .other-name-add {
   margin-block: 0;
+}
+
+/* A link between two contacts (L-general-6352): who, what they are, the cross. */
+.contact-section > .contact-relation-row { flex-direction: row; align-items: center; gap: var(--space-2); }
+.contact-section > .contact-relation-row > button.linklike { margin-inline-end: auto; }
+.contact-relation-add { display: inline-flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); }
+
+/* "Named in" under both columns, each note with the words around the name (L-general-6554). */
+.contact-page-body > .contact-named-in { grid-column: 1 / -1; }
+.contact-section > .inbox-row:has(> .contact-passage) { flex-wrap: wrap; }
+.contact-passage mark { padding: 0 0.12em; border-radius: var(--radius-sm); background: var(--accent-soft); color: var(--ink); font-weight: 600; }
+.contact-section > .inbox-row > .contact-passage {
+  flex: 0 0 100%;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  line-clamp: 3;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+  margin: var(--space-1) 0 0;
 }

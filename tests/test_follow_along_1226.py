@@ -5,13 +5,13 @@ page itself was driven at 1440, 1280 touch and 390."""
 import json
 import shutil
 import subprocess
-import time
 
 import pytest
 
 from tessellate.ai import recognise_steps
 from tessellate.api import routes_utilities
 from tests._app_js import JS_DIR
+from tests._clock import least_cpu
 
 node = pytest.mark.skipif(not shutil.which("node"), reason="needs node")
 
@@ -47,6 +47,7 @@ def run(expression: str):
     script = (
         "const window = globalThis;\nconst ensureModule = { follow: {} }, document = { addEventListener() {} };\n"
         "const stripFrontmatter = (t) => t.replace(/^---\\n[\\s\\S]*?\\n---\\n/, '');\n"
+        + (JS_DIR / "markdown.js").read_text(encoding="utf-8").split("// MD-LISTS-BEGIN")[1].split("// MD-LISTS-END")[0]
         + (JS_DIR / "follow-along.js").read_text(encoding="utf-8")
         + f"\nconst F = ensureModule.follow.open; console.log(JSON.stringify({expression}));"
     )
@@ -307,9 +308,8 @@ def test_the_whole_reading_is_each_need_for_the_number_served():
 @pytest.mark.parametrize("unit", ["1 ", "1", "1,000", "for 1m ", "225g ", "(", " \n", "an hour and ", "cup "])
 def test_a_long_odd_line_is_read_quickly(unit):
     line = (unit * 4000)[:4000]
-    started = time.perf_counter()
-    recognise_steps.reading(line, [line], [line, "100g " + line], 3)
-    assert time.perf_counter() - started < 1
+    took, _ = least_cpu(lambda: recognise_steps.reading(line, [line], [line, "100g " + line], 3), under=1)
+    assert took.took < 1
 
 
 def test_the_route_answers_and_keeps_none_of_the_words(client, caplog):

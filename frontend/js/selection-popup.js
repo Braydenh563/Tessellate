@@ -31,12 +31,23 @@ function selectionMenuItems() {
         wrapFieldSelection(field, "==", "==")
       ),
       //: UX-19: the colours are a menu to pick from, not a name to type.
-      makeMenuItem("ph:palette Highlight in a colour…", "Green, blue, pink, purple or orange", () => {
-        const at = document.querySelector(".selection-popup")?.getBoundingClientRect() || { left: 80, bottom: 80 };
-        openMenuAtPoint(["green", "blue", "pink", "purple", "orange"].map((c) => ({
-          label: `ph:highlighter ${c[0].toUpperCase()}${c.slice(1)}`,
-          run: () => wrapFieldSelection(field, `==${c}|`, "=="),
-        })), "Highlight colour", at.left, at.bottom);
+      makeMenuItem("ph:palette Highlight in a colour…", "Green, blue, pink, purple or orange", async () => {
+        //: Hidden by now, but its inline corner still says where the selection was.
+        const corner = document.querySelector(".selection-popup")?.style;
+        if (!(await ensureModule("colourPicker"))) return;
+        //: The tints are the marks' own (05-sidebars-themes.css), so each swatch is what it will paint.
+        ColourPicker.open(field.el || document.activeElement, {
+          title: "Highlight colour",
+          keepAt: { left: parseFloat(corner?.left) || 80, top: parseFloat(corner?.top) || 80 },
+          palette: {
+            green: "var(--ok-soft)",
+            blue: "var(--accent-soft)",
+            pink: "rgba(236, 72, 153, 0.22)",
+            purple: "rgba(168, 85, 247, 0.22)",
+            orange: "rgba(249, 115, 22, 0.22)",
+          },
+          only: (c) => wrapFieldSelection(field, `==${c}|`, "=="),
+        });
       }),
       makeMenuItem("ph:text-b Bold", "Wrap this in **bold**", () =>
         wrapFieldSelection(field, "**", "**")
@@ -96,12 +107,15 @@ function selectionMenuItems() {
         renderEntries();
       });
     }),
+    //: A name, not a passage: its page gathers whatever says it (entity-page.js `openRoom`).
+    ...selectionMenuItems.room(text),
     makeMenuItem("ph:address-book Contact…", "Open, make or add to a contact with these words", () =>
       personMenu(text, document.querySelector(".selection-popup")?.getBoundingClientRect() || { left: 80, bottom: 80 })
     ),
     makeMenuItem("ph:alarm Set a reminder", "Read a reminder out of the selection, linked to this note", () =>
       remindFromSelection(text, noteId)
-    )
+    ),
+    ...guessItem(text, noteId, from.includes(true))
   );
 
   // Never gated on a model (owner-1026b K3): with none, the preview splits
@@ -120,6 +134,11 @@ function selectionMenuItems() {
   );
   return items;
 }
+
+selectionMenuItems.room = (text) =>
+  text.length > 60 || text.includes("\n")
+    ? []
+    : [makeMenuItem("ph:stack Everything about this", "One page of every note, document, board and reminder that says it", () => openRoom(text))];
 
 function showSelectionPopupAt(rect, text, source, point) {
   const box = selectionPopup();
@@ -211,6 +230,43 @@ async function remindFromSelection(text, entryId = null) {
   } catch (error) {
     toast(error.message || voiceLine("failed", "read a reminder from that"), true);
   }
+}
+
+//: Marks what the reader missed (`ai/promises_guess.py`). Not over a box being written in: its words are not the note's yet.
+function guessItem(text, noteId, sealed) {
+  if (typeof noteId !== "number" || selectionPopupField || sealed) return [];
+  return [makeMenuItem("ph:target Mark as a guess", "Promises asks how it turned out, once, after its day", () => markAsGuess(text, noteId))];
+}
+
+//: A sentence of a note is a guess because the person says so, or, when it was read as one already, is none.
+async function markAsGuess(words, entryId) {
+  const post = (path, body) => apiJson(`/promises/guesses${path}`, { method: "POST", body: JSON.stringify(body) })
+    .finally(() => document.dispatchEvent(new CustomEvent("promises:changed")));
+  const mark = () => post("", { entry_id: entryId, words });
+  let said;
+  try {
+    said = await mark();
+  } catch (error) {
+    return toast(error.message || voiceLine("failed", "mark that as a guess"), true);
+  }
+  const { id, before } = said;
+  if (said.state === "answered") return toast(`You have marked that guess already: ${before === "partly" ? "partly right" : before}.`);
+  const due = new Date(`${said.due}T00:00:00`);
+  const year = due.getFullYear() === new Date().getFullYear() ? {} : { year: "numeric" };
+  const day = due.toLocaleDateString(undefined, { day: "numeric", month: "short", ...year });
+  const asks = due < new Date().setHours(0, 0, 0, 0) ? "Promises asks now how it turned out." : `After ${day}, Promises asks how it turned out.`;
+  if (said.state === "marked") {
+    return offerUndo("Marked a guess", `Marked as a guess. ${asks}`, () => post(`/${id}/undo`, { entry_id: entryId, before }), mark);
+  }
+  const drop = () => post(`/${id}`, { state: "dropped" });
+  toastAction(`That is a guess already. ${asks}`, "Not a guess", async () => {
+    try {
+      await drop();
+      offerUndo("Took away a guess", "Not a guess, then. It will not be asked.", () => post(`/${id}`, { state: "clear" }), drop);
+    } catch (error) {
+      toast(error.message || voiceLine("failed", "change that guess"), true);
+    }
+  });
 }
 
 // Replace a field's selected range and reselect the passage. `input` is
@@ -343,13 +399,13 @@ async function mayAskAbout(from) {
 
 //: One door into the chat for any object: a note, a document, a board, a
 //: file. Named, so the agent's own tools find it.
-async function askAtlasAboutThing(kind, name, from = null) {
+async function askAtlasAboutThing(kind, name, from = null, question = "") {
   if (from && !(await mayAskAbout(from))) return;
   const label = String(name || "").trim().slice(0, 80) || `this ${kind}`;
   await switchTab("chat");
   const input = $("chat-input");
   if (!input) return;
-  input.value = `Tell me about my ${kind} "${label}" and what it connects to.`;
+  input.value = question || `Tell me about my ${kind} "${label}" and what it connects to.`;
   input.dispatchEvent(new Event("input", { bubbles: true }));
   input.focus();
 }

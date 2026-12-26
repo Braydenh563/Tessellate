@@ -18,15 +18,14 @@
 //: `vaultOpen` (declared in app.js's notes) is an accessor, so every place that sets it,
 //: Settings, private spaces and the lock screen included, also tells `vaultstate`
 //: listeners (locked-picture.js, L-general-790).
-let vaultOpenValue = null;
-Object.defineProperty(globalThis, "vaultOpen", {
-  get: () => vaultOpenValue,
+((open) => Object.defineProperty(globalThis, "vaultOpen", {
+  get: () => open,
   set(value) {
-    if (value === vaultOpenValue) return;
-    vaultOpenValue = value;
+    if (value === open) return;
+    open = value;
     document.dispatchEvent(new Event("vaultstate"));
   },
-});
+}))(null);
 
 const appState = (() => {
   const values = new Map();

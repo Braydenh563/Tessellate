@@ -1499,7 +1499,7 @@ input.md-task-inline:disabled,
    accent slab: this box is a mark at the text's size, not a target. Scoped
    by `.entry-list`, not `#entry-list`: the note page's list is
    `.note-page-list`, where the box kept the 44px slab at 360 (L-general-1771). */
-.entry-list:not(#tool-list) .entry-content .entry-task > input[type="checkbox"]:disabled {
+:is(.entry-list:not(#tool-list) .entry-content, .art-read-words) .entry-task > input[type="checkbox"]:disabled {
   width: 1.125rem;
   height: 1.125rem;
   min-width: 0;
@@ -1510,7 +1510,7 @@ input.md-task-inline:disabled,
   cursor: default;
   pointer-events: none;
 }
-.entry-list:not(#tool-list) .entry-content .entry-task > input[type="checkbox"]:disabled:checked {
+:is(.entry-list:not(#tool-list) .entry-content, .art-read-words) .entry-task > input[type="checkbox"]:disabled:checked {
   background: var(--muted);
   border-color: var(--muted);
 }
@@ -1534,7 +1534,7 @@ input.md-task-inline:disabled,
 #entry-list .entry-content.entry-content .md-task.md-task {
   padding-inline-start: 1.6em;
 }
-.entry-list:not(#tool-list) .entry-content :is(li, td, th) input[type="checkbox"]:disabled {
+:is(.entry-list:not(#tool-list) .entry-content, .art-read-words) :is(li, td, th) input[type="checkbox"]:disabled {
   width: 1.125rem;
   height: 1.125rem;
   min-width: 0;
@@ -3577,6 +3577,16 @@ mark.global-find-hit.global-find-current {
    2100 since INBOX 790: the Find anything and command palette overlays are
    2000, so "Name this search" opened behind its own star and the press looked
    like it only darkened the page. */
+/* Sheets open at one height, whatever is in them (they were centred: tops from 73 to 517). */
+@media (min-width: 600px) and (min-height: 521px) {
+  .modal-overlay.sheet-overlay:not(.sheet-modeless, .sheet-corner, [data-panel-moved]) {
+    align-items: flex-start;
+    padding-top: 10dvh;
+  }
+  .sheet-overlay:not(.sheet-modeless, .sheet-corner, [data-panel-moved]) > .sheet-card {
+    max-height: calc(90dvh - var(--space-8));
+  }
+}
 .modal-overlay.confirm-overlay {
   z-index: calc(var(--layer-over-modal) + 2);
 }
@@ -3723,7 +3733,7 @@ mark.global-find-hit.global-find-current {
 }
 .modal-nav button.active {
   background: var(--accent-soft);
-  color: var(--ink);
+  color: var(--accent-text);
   font-weight: 600;
 }
 .modal-content {
@@ -6861,7 +6871,7 @@ select {
    so the tick stood on a line of its own over the title: 86px a row, half of
    it an empty box (measured 44x44 at 390). Its target stays whole and draws a
    1.25rem box in it, as the Reminders list's does (reminders-lazy.css). */
-.dash-list li:has(> .dash-check) {
+.dash-list li:has(> :is(.dash-check, .date-ahead-mark)) {
   display: flex;
   align-items: center;
   padding: 0 var(--space-2) 0 0;
@@ -6892,8 +6902,22 @@ select {
   background: var(--accent);
   border-color: var(--accent);
 }
-.dash-list li > .dash-check + .dash-list-text {
+.dash-list li > :is(.dash-check, .date-ahead-mark) + .dash-list-text {
   flex: 1 1 0;
   justify-content: center;
   min-height: var(--target-min);
+}
+/* A date in a note is not a task: where a reminder has its box, it has a calendar (dates-ahead.js, here and in Reminders). */
+.date-ahead-mark {
+  width: 1.25rem;
+  margin-inline-end: var(--space-1);
+  color: var(--muted);
+  line-height: calc(1.4 * var(--text-lg));
+  text-align: center;
+}
+/* In the widget, on the boxes' own column whatever a target's size is. */
+.dash-list li > .date-ahead-mark {
+  --inset: calc((var(--target-min) - 2.75rem) / 2);
+  margin-inline: calc(var(--inset) + var(--space-2)) calc(var(--inset) + var(--space-1));
+  align-self: center;
 }

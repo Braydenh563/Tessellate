@@ -51,7 +51,7 @@
       if (event.pointerType !== "touch" || !window.matchMedia(PHONE_TABS).matches) return;
       const li = event.target.closest("li[data-id]");
       if (!li || li.querySelector("textarea")) return; // the edit form is not a row
-      if (event.target.closest("button, a, input, select, [contenteditable]")) return;
+      if (event.target.closest("button:not(.open-what), a, input, select, [contenteditable]")) return;
       row = li;
       startX = event.clientX;
       startY = event.clientY;
@@ -198,5 +198,5 @@
   }
 
   onSurface("notes", initNotePage);
-  Object.assign(window, { refreshNotePageNow });
+  Object.assign(window, { initRowSwipe, refreshNotePageNow });
 })();

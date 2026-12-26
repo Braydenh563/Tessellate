@@ -713,7 +713,7 @@ function renderMarkdown(container, text, depth = 0, base = 0) {
       li.dataset.srcLine = blockLine;
       let itemText = entry.text;
       // GFM task list: "- [ ] item" / "- [x] done" → a real checkbox.
-      const task = itemText.match(/^\[([ xX])\]\s+(.*)$/);
+      const task = mdList.box(itemText);
       if (task) {
         li.className = "md-task";
         const box = document.createElement("input");
@@ -1302,7 +1302,7 @@ openHistoryEntry.section = async (entry) => {
     await openDocument(Number(entry.section.slice("doc:".length)));
   } else if (restoreTimelineView(entry)) {
     // the timeline's view was a stop in the history
-  } else if (entry.tab === "graph") await openHistoryEntry.graph(entry.section || "");
+  } else await openHistoryEntry[entry.tab]?.(entry.section || "");
 };
 //: A sub-tab not seen yet brings its page with it, as one arrival: the page came first, on the sub-tab it was left on.
 //: Another board than the one last open is not seen yet either.

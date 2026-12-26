@@ -7,7 +7,7 @@
 // runs until the Promises sub-tab is shown, which fires `promises:show`.
 
 (() => {
-  const view = { state: "open", person: "", ready: false, seq: 0, reply: null, shown: 0 };
+  const view = { state: "open", person: "", ready: false, seq: 0, reply: null, shown: 0, later: false };
   const PAGE = 50; // of each column; "Show more" adds another
   const MOST = 500; // what one request may ask for
 
@@ -117,11 +117,11 @@
   }
 
   //: One sentence and the note it is in: a press opens the note.
-  function quote(said, lead = "") {
+  function quote(said, lead = "", day = dayWords(said.at)) {
     const button = part("button", "promise-quote");
     button.type = "button";
     button.title = `Open “${said.note_title}”`;
-    button.append(part("span", "promise-said", `${lead}“${said.quote}”`), part("span", "promise-day", dayWords(said.at)));
+    button.append(part("span", "promise-said", `${lead}“${said.quote}”`), part("span", "promise-day", day));
     button.addEventListener("click", () => openNoteAtPassage(said.entry_id, said.quote));
     return button;
   }
@@ -170,7 +170,7 @@
       : listCheck(closed, `Done: ${item.what}, ${item.person.name}`, (box) => say(item, box.checked ? "done" : "open"));
     const body = part("div", "promise-body");
     const head = part("p", "promise-head");
-    //: Each person has a press of their own: "Gene and Rowan" shows either one's side.
+    //: Each person has a press of their own: "Nell and Rowan" shows either one's side.
     item.people.forEach((person, i) => {
       if (i) head.append(part("span", "muted", i === item.people.length - 1 ? " and " : ", "));
       head.append(who(person));
@@ -220,7 +220,11 @@
     ["dropped", "ph:minus-circle Drop it", "Dropped it. It will not be asked again.", "Dropped a guess", "Not a guess, or not worth marking"],
   ];
 
-  async function answer(item, [state, , said, label]) {
+  //: What a guess still ahead of its day can be told: the reader took a sentence for one that is none.
+  const NOT_ONE = ["dropped", "ph:minus-circle Not a guess", "Not a guess, then. It will not be asked.", "Took away a guess", "It will not be asked about"];
+
+  //: `control` is what a row is worked with, in either list: its answers, or its menu.
+  async function answer(item, [state, , said, label], guessRows = askedRows, control = ".guess-answers button") {
     const send = (word) => apiJson(`/promises/guesses/${item.id}`, { method: "POST", body: JSON.stringify({ state: word }) });
     const at = guessRows().findIndex((node) => node.dataset.id === item.id);
     try {
@@ -229,22 +233,110 @@
       toast(error.message || voiceLine("failed", "mark that guess"), true);
       return load();
     }
-    const back_to = () => focusBack(guessRows(), item.id, ".guess-answers button");
-    offerUndo(label, said, () => send("clear").then(() => load()).then(back_to), () => send(state).then(() => load()));
+    const back_to = () => focusBack(guessRows(), item.id, control);
+    offerUndo(label, said, () => send(item.state || "clear").then(() => load()).then(back_to), () => send(state).then(() => load()));
     await load();
     const left = guessRows();
-    (left[Math.min(Math.max(at, 0), left.length - 1)]?.querySelector(".guess-answers button") || $("promises-state").closest(".select-shell")?.querySelector(".select-opener"))?.focus();
+    (left[Math.min(Math.max(at, 0), left.length - 1)]?.querySelector(control) || $("promises-state").closest(".select-shell")?.querySelector(".select-opener"))?.focus();
   }
 
-  const guessRows = () => [...$("promises-sides").querySelectorAll(".guess-row")];
+  //: An answered guess can be given another answer, or taken back; one put aside is a guess again.
+  const AGAIN = ["clear", "ph:arrow-counter-clockwise Take the answer back", "Took the answer back.", "Took back an answer about a guess", "As if it had not been answered"];
+  const AFTER_ALL = ["clear", "ph:arrow-counter-clockwise A guess after all", "It is a guess again.", "Brought back a guess", "It is asked about after its day"];
+  const TOLD = { right: ["ph-check", "Right"], wrong: ["ph-x", "Wrong"], partly: ["ph-circle-half", "Partly right"] };
+
+  const askedRows = () => [...$("promises-sides").querySelectorAll(".guess-row")];
+  const toldRows = () => [...$("promises-sides").querySelectorAll(".guess-told-row")];
+  const laterRows = () => [...$("promises-sides").querySelectorAll(".guess-later-row")];
+
+  //: A guess that stood in view for a second has been asked: the server puts it to the person today only. The list on
+  //: screen is left as it is, and a mark that did not arrive only means it is asked another time.
+  const SEEN_MS = 1000;
+  let watching = null;
+  function watchAsked() {
+    watching?.disconnect();
+    const inView = new Set();
+    let timer = 0;
+    watching = new IntersectionObserver((entries) => {
+      for (const { target, isIntersecting } of entries) inView[isIntersecting ? "add" : "delete"](target);
+      clearTimeout(timer);
+      timer = inView.size ? setTimeout(told, SEEN_MS) : 0;
+    }, { threshold: 0.9 });
+    const own = watching;
+    function told() {
+      const seen = [...inView].filter((node) => node.isConnected);
+      if (own !== watching || document.hidden || !seen.length) return;
+      for (const node of seen) own.unobserve(node), inView.delete(node);
+      tellQuietly("/promises/guesses/asked", { ids: seen.map((node) => node.dataset.id) }).catch(() => {});
+    }
+    askedRows().forEach((node) => own.observe(node));
+  }
 
   function scoreWords({ right, wrong, partly }) {
     const said = [[right, "right"], [wrong, "wrong"], [partly, "partly right"]].filter(([n]) => n).map(([n, word]) => `${n} ${word}`);
     return `Of ${right + wrong + partly} guesses you have marked: ${said.join(", ")}.`;
   }
 
-  //: Under the two columns, and only when something is asked or there is enough to say.
-  function guesses({ due, score }) {
+  //: The guesses still ahead of their day, shut until asked for: nothing here wants anything yet.
+  function laterGuesses(items, total) {
+    const list = part("ul", "promises-list guess-later");
+    list.id = "promises-guesses-later";
+    const more = part("button", "ghost disclosure-row");
+    more.type = "button";
+    more.setAttribute("aria-controls", list.id);
+    setLabel(more, `ph:caret-right ${total === 1 ? "1 guess waits for its day" : `${total} guesses wait for their day`}`);
+    const show = () => {
+      more.setAttribute("aria-expanded", String(view.later));
+      list.classList.toggle("hidden", !view.later);
+    };
+    more.addEventListener("click", () => {
+      view.later = !view.later;
+      show();
+    });
+    list.append(...items.map((item) => {
+      const li = part("li", "promise-row guess-later-row");
+      li.dataset.id = item.id;
+      const body = part("div", "promise-body");
+      body.append(quote(item, "", `Asked after ${dayWords(item.due)}`));
+      const none = { label: NOT_ONE[1], title: NOT_ONE[4], run: () => answer(item, NOT_ONE, laterRows, "[aria-haspopup]") };
+      li.append(body, kebabMenu([none], `Actions for the guess ${item.quote}`));
+      return li;
+    }));
+    if (total > items.length) list.append(part("li", "muted guess-once", `The ${items.length} soonest are shown.`));
+    show();
+    return [more, list];
+  }
+
+  //: The guesses already answered, under Settled, and the ones that were none, under Set aside: an answer is there to be
+  //: read and changed after its Undo has gone (blind trial, 2026-12-26: it was nowhere).
+  const toldHere = () => (view.person ? [] : (view.reply.guesses?.told || []).filter((one) => view.state === (one.state === "dropped" ? "dropped" : "settled")));
+  function toldGuesses(items) {
+    const section = part("section", "promises-guesses");
+    const head = part("h3", "promises-side-head");
+    head.id = "promises-guesses-head";
+    head.append(glyph("ph-target"), view.state === "dropped" ? "Not guesses, or not worth marking" : "How your guesses turned out");
+    section.setAttribute("aria-labelledby", head.id);
+    const list = part("ul", "promises-list");
+    list.append(...items.map((item) => {
+      const li = part("li", "promise-row guess-told-row");
+      li.dataset.id = item.id;
+      const body = part("div", "promise-body");
+      if (TOLD[item.state]) {
+        const marks = part("span", "promise-chips");
+        marks.append(chip("", ...TOLD[item.state]));
+        body.append(marks);
+      }
+      body.append(quote(item, "", `Written ${dayWords(item.at)}`));
+      const others = [...(item.past ? ANSWERS : []).filter(([state]) => state !== item.state), item.state === "dropped" ? AFTER_ALL : AGAIN];
+      li.append(body, kebabMenu(others.map((one) => ({ label: one[1], title: one[4], run: () => answer(item, one, toldRows, "[aria-haspopup]") })), `Actions for the guess ${item.quote}`));
+      return li;
+    }));
+    section.append(head, list);
+    return section;
+  }
+
+  //: Under the two columns, and only when something is asked, waits, or there is enough to say.
+  function guesses({ due, later, later_total: waiting, score }) {
     const section = part("section", "promises-guesses");
     if (due.length) {
       const head = part("h3", "promises-side-head");
@@ -260,12 +352,13 @@
         buttons.setAttribute("role", "group");
         buttons.setAttribute("aria-label", `How it turned out: ${item.quote}`);
         buttons.append(...ANSWERS.map((one) => smallButton(one[1], one[4], () => answer(item, one))));
-        body.append(quote(item), buttons);
+        body.append(quote(item, "", `Written ${dayWords(item.at)}`), buttons);
         li.append(body);
         return li;
       }));
-      section.append(head, list);
+      section.append(head, part("p", "muted guess-once", "Asked once: one you leave is not asked again."), list);
     }
+    if (waiting) section.append(...laterGuesses(later, waiting));
     if (score) section.append(part("p", "muted guess-score", scoreWords(score)));
     return section;
   }
@@ -300,12 +393,15 @@
       if (option.textContent !== text) option.textContent = text;
     }
     const root = $("promises-sides");
-    const none = !totals.mine && !totals.theirs;
+    const told = toldHere();
+    const none = !totals.mine && !totals.theirs && !told.length;
     root.classList.toggle("is-empty", none);
     root.replaceChildren(...(none ? [nothingAtAll()] : SIDES.map((one) => side(one, view.reply[one[0]], totals[one[0]]))));
     if (Math.max(totals.mine, totals.theirs) > view.shown) root.append(showMore());
     const asked = view.reply.guesses;
-    if (view.state === "open" && !view.person && asked && (asked.due.length || asked.score)) root.append(guesses(asked));
+    if (view.state === "open" && !view.person && asked && (asked.due.length || asked.later_total || asked.score)) root.append(guesses(asked));
+    if (told.length) root.append(toldGuesses(told));
+    watchAsked();
   }
 
   //: One press shows the next page of both columns; the first row it brought has the focus.
@@ -364,6 +460,10 @@
     });
   }
 
+  //: A guess marked or taken back in a note, or its Undo pressed here.
+  document.addEventListener("promises:changed", () => {
+    if (view.ready && $("promises").offsetParent) load();
+  });
   //: No global at all: `showNotesSection` loads this module and then fires `promises:show`, each time it is shown.
   document.addEventListener("promises:show", (event) => {
     init();

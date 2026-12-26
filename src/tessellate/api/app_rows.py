@@ -140,6 +140,7 @@ ROUTER_ROWS: tuple[Row, ...] = (
     Row("routes_questions", "router", LOCKED, "/questions"),
     Row("routes_note_tasks", "router", LOCKED, "/note-tasks"),
     Row("routes_promises", "router", LOCKED, "/promises"),  # what is owed, both ways, read from the notes
+    Row("routes_still_open", "router", LOCKED, "/still-open"),  # tasks, promises, questions and late reminders in one list
     Row("routes_screen_acts", "router", LOCKED, "/screen-acts"),
     Row("routes_resurface", "router", LOCKED, "/resurface"),
     Row("routes_insights", "router", LOCKED, "/insights"),
@@ -149,8 +150,9 @@ ROUTER_ROWS: tuple[Row, ...] = (
     Row("routes_graph_paths", "router", LOCKED, "/graph"),  # the path finder and the pins of the graph (L-world-class-914)
     Row("routes_graph_projection", "router", LOCKED, "/graph"),
     Row("routes_help", "router", LOCKED, "/help"),
-    Row("routes_reminders", "router", LOCKED, "/reminders"),
+    #: Before the reminders' own, whose "/{reminder_id}" would read "/briefs" as one.
     Row("routes_reminder_brief", "router", LOCKED, "/reminders"),
+    Row("routes_reminders", "router", LOCKED, "/reminders"),
     # A notification's Done and Snooze, pressed by the service worker with a
     # token scoped to one reminder and those two actions (core/reminder_token.py)
     # instead of a session: the one route here outside the gate, and why is in

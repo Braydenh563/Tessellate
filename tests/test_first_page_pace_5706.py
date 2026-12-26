@@ -78,14 +78,14 @@ def test_numbers_read_behind_a_page_give_way_to_it(session, monkeypatch: pytest.
 
 
 def test_the_promise_patterns_wait_for_their_warm_up() -> None:
-    asked = "from tessellate.ai import promises_read as p; print(sum(x._compiled is not None for x in p._CUES), len(p._CUES))"
+    asked = "from tessellate.ai import promises_read as p; print(sum(x._compiled is not None for x in p._LAZY), len(p._LAZY))"
     done = subprocess.run([sys.executable, "-c", asked], capture_output=True, text=True, timeout=60, check=True)
     ready, every = map(int, done.stdout.split())
     assert ready == 0 and every > 40
     rests = []
     promises_read.make_ready(lambda: rests.append(1))
-    assert len(rests) == len(promises_read._CUES)
-    assert all(p._compiled is not None for p in promises_read._CUES)
+    assert len(rests) == len(promises_read._LAZY)
+    assert all(p._compiled is not None for p in promises_read._LAZY)
 
 
 @pytest.fixture

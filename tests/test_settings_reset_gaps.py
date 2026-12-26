@@ -33,7 +33,7 @@ def test_the_reset_button_follows_the_pane_actions_at_the_docks_own_gap():
 
 
 def test_a_reset_inside_or_after_a_dropdown_keeps_a_token_gap_from_it():
-    rule = _rule("#settings-modal :is(.select-shell > .setting-reset, .select-shell + .setting-reset)")
+    rule = _rule("#settings-modal .select-shell > .setting-reset,\n#settings-modal .select-shell + .setting-reset")
     assert "margin-inline-start: var(--space-2);" in rule
     # The inline margin that only handled one of the two shapes is gone.
     assert 'style.marginInlineStart = "var(--space-2)"' not in ROWS

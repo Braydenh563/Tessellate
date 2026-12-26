@@ -14,7 +14,7 @@
   //: The canvas and its loop, from dash-art-still.js (loaded before this file by the `dashArt` bundle).
   //: p5 did this for the moving sky, a megabyte that had to arrive before one star was drawn.
   const { dashArtStill: artStill } = window;
-  const { layout: artLayout, artDrawLines, artDrawHeld, artDrawStars, artGround, artLabels, artSkyNames, artRing, CATEGORIES, ART_GREY } = artStill.sky;
+  const { layout: artLayout, artDrawLines, artDrawHeld, artDrawStars, artGround, artLabels, artSkyNames, artRing, artFrame, ART_FARTHEST, CATEGORIES, ART_GREY } = artStill.sky;
   let artInstance = null; // the one live sketch, if any
   let artNonce = 0; // bumped by "Regenerate" for a fresh arrangement
   //: The drift reads a page-lifetime clock, so a rebuilt sketch (theme change,
@@ -197,7 +197,7 @@
     const drawn = new Map(shown.map((s) => [key(s), s]));
     for (const star of next) {
       const was = drawn.get(key(star));
-      star.from = was ? { x: was.x, y: was.y, vis: was.vis ?? 1, size: was.drawSize ?? was.size } : { x: null, y: null, vis: 0, size: 0 };
+      star.from = was ? { x: was.x, y: was.y, vis: was.vis ?? 1, size: was.drawSize ? was.drawSize / (was.grown || 1) : was.size } : { x: null, y: null, vis: 0, size: 0 };
       if (was) [star.x, star.y] = [was.x, was.y];
       drawn.delete(key(star));
     }
@@ -303,7 +303,7 @@
     //: One way in and one menu, so the line and its controls share a row on a phone too (L-general-4816).
     const pictureRows = [
       {
-        label: "ph:dice-five Regenerate",
+        label: "ph:dice-five {name:rearrange}",
         title: "A fresh arrangement of the same notes",
         run() {
           artNonce += 1;
@@ -368,10 +368,10 @@
   //: The larger view (dash-art-view.js), fetched the first time it is asked for: the card does not pay for it.
   //: `note` is the one it opens at.
   async function artOpenView(note) {
-    const files = ["/js/dash-art-read.js", "/js/dash-art-view.js"].map((file) => artStill.view || lazyScript(file));
+    const files = ["/js/dash-art-read.js", "/js/dash-art-move.js", "/js/dash-art-view.js"].map((file) => artStill.view || lazyScript(file));
     if (!(await Promise.all(files)).every(Boolean)) return lazyLoadFailed("The larger view");
     const parts = { startArt, groups: artGroups, rest: artRest, says: ART_SAYS.replace("opens one", "reads one"), holdsStill: artHoldsStill };
-    artStill.view({ note, ...parts, again: () => (artNonce += 1), follow: () => artInstance?.regenerate() });
+    artStill.view({ note, open: () => artOpenView(), ...parts, again: () => (artNonce += 1), follow: () => artInstance?.regenerate() });
   }
 
   //: **Each category is named once** (the owner, 2026-12-22): in the sky, with its count. Under it are only the names
@@ -494,28 +494,22 @@
   }
 
   //: Where the sky is looked at from: the whole of it, or close to one category, kept inside the
-  //: picture's edges.
-  function artView(width, height, cluster) {
+  //: picture's edges, or in the middle of the larger view, which goes on past them (`free`).
+  function artView(width, height, cluster, free = false) {
     //: A band is the whole sky already: closer would push its first and last months out of it.
     const near = cluster && !cluster.band;
     const k = near ? Math.min(3, Math.max(1.25, Math.min(width / (cluster.rx * 2 + Math.min(120, width / 6)), height / (cluster.ry * 2 + 80)))) : 1;
-    const within = (at, size) => Math.min(size - size / 2 / k, Math.max(size / 2 / k, at));
+    const within = (at, size) => free ? at : Math.min(size - size / 2 / k, Math.max(size / 2 / k, at));
     return { k, x: cluster ? within(cluster.x, width) : width / 2, y: cluster ? within(cluster.y + 8, height) : height / 2 };
   }
 
-  //: The same place, slid by no more than brings `cover.star` out from under what covers the sky, so nothing past the
-  //: picture's edge is ever in the open.
-  function artClear(home, width, height, cover) {
-    if (!cover) return home;
-    const { k } = home;
-    const slide = (at, middle, size, covered) => Math.min(covered, Math.max(0, (at - middle) * k + size / 2 - (size - covered - 48)));
-    return { k, x: home.x + slide(cover.star.baseX, home.x, width, cover.right) / k, y: home.y + slide(cover.star.baseY, home.y, height, cover.foot) / k };
-  }
+  //: The furthest in the larger view goes.
+  const ART_NEAREST = 5;
 
   //: One frame's step from `now` to `aim`, both plain numbers by name; true once it is there.
   function artApproach(now, aim, step) {
     let there = true;
-    for (const key of Object.keys(aim)) {
+    for (const key of Reflect.ownKeys(aim)) {
       const left = aim[key] - (now[key] ?? 1);
       if (Math.abs(left) < 0.004) now[key] = aim[key];
       else {
@@ -526,41 +520,118 @@
     return there;
   }
 
+  //: How much of the view may lie past the sky's edge, moved by hand.
+  const ART_SLACK = 0.35;
+
+  //: `to` with no more than `slack` of the open view past the sky's edge, so there is always some of it; and with none
+  //: allowed, as when the view is all the way out, in the middle again. A view that was already past it (`was`) is let stay.
+  function artKept(to, was, slack, sky, open) {
+    const kept = { k: to.k };
+    for (const [i, axis] of ["x", "y"].entries()) {
+      const shown = open[i] / to.k;
+      const over = Math.min(ART_SLACK, slack) * shown;
+      //: The middle of what is open is this far from the middle of the view.
+      const off = (sky[i] / to.k - shown) / 2;
+      let [low, high] = [shown / 2 - over + off, sky[i] - shown / 2 + over + off];
+      if (low > high) low = high = sky[i] / 2 + off;
+      if (slack >= ART_SLACK) [low, high] = [Math.min(low, was[axis]), Math.max(high, was[axis])];
+      kept[axis] = Math.min(high, Math.max(low, to[axis]));
+    }
+    return kept;
+  }
+
+  //: The view of the whole sky in the `w` by `h` of it that nothing lies over.
+  function artWide(width, height, [w, h]) {
+    const k = Math.min(w / width, h / height);
+    return { k, x: width / 2 + (width - w) / 2 / k, y: height / 2 + (height - h) / 2 / k };
+  }
+
   //: The way into the sky: the view as it is and as it is heading, and how lit each category is. `sx` and
   //: `sy` put a point of the sky on the screen; `moving` while it is on its way, `step` a frame of that.
-  //: `cover()` is what lies over the sky's right or foot and the star to keep out from under it (dash-art-read.js).
-  function artCamera(cover = () => null) {
+  //: `cover()` is the note that is read, those it is linked to and what lies over the sky's right or foot (dash-art-read.js).
+  function artCamera(cover) {
     let [width, height] = [0, 0];
+    //: Where a person has put the view, or the category they are in: what it goes back to when a note is closed.
     let home = null;
     let view = null;
     let aim = null;
-    let light = {};
+    //: The note framed, and what it is linked to: another is framed when it is read, the same one never twice.
+    let framed = null;
+    let near = new Set();
+    //: By category, and `read` for how far the sky has given way to the note that is read.
+    const read = Symbol("read");
+    let light = { [read]: 0 };
     let lightAim = {};
+    let pace = 0.16;
+    const frame = () => {
+      const covered = cover?.();
+      camera.open = [width - (covered?.right ?? 0), height - (covered?.foot ?? 0)];
+      framed = covered?.star ?? null;
+      if (framed) near = new Set([framed, ...covered.near]);
+      lightAim[read] = Number(Boolean(framed));
+      return framed ? artFrame(home, width, height, { ...covered, open: camera.open }) : home;
+    };
+    const go = (cut) => {
+      camera.moving = !cut && !artHoldsStill();
+      if (!camera.moving) [view, light] = [{ ...aim }, { ...lightAim }];
+    };
+    const put = (to, slack, cut) => {
+      pace = 0.3;
+      home = aim = artKept(to, aim, slack, [width, height], camera.open);
+      go(cut);
+    };
     const camera = {
       moving: false,
       focused: null,
+      open: [0, 0],
       zoom: () => view.k,
+      //: Whether it is as far out and as far in as it goes.
+      ends: () => ({ least: aim.k <= Math.min(1, home.k), most: aim.k >= ART_NEAREST }),
+      //: A star grows more slowly than the sky does: closer, there is more room between them, not only more of each.
+      grown: () => view.k ** -0.45,
       lit: (name) => light[name] ?? 1,
+      //: The note that is read and those it is linked to are lit wherever they are, and the others give way.
+      part(star) {
+        const own = light[star.cat] ?? 1;
+        return near.has(star) ? own + (1 - own) * light[read] : own * (1 - 0.55 * light[read]);
+      },
       sx: (x) => (x - view.x) * view.k + width / 2,
       sy: (y) => (y - view.y) * view.k + height / 2,
       //: Look at `name`'s cluster, or at all of them: at once when nothing may move or the sky is new (`cut`).
       look(name, clusters, size, cut) {
         [width, height] = size;
+        pace = 0.16;
         camera.focused = name;
-        home = artView(width, height, clusters.find((c) => c.name === name));
-        aim = artClear(home, width, height, cover());
+        home = artView(width, height, clusters.find((c) => c.name === name), Boolean(cover));
         lightAim = Object.fromEntries(clusters.map((c) => [c.name, !name || c.name === name ? 1 : ART_DIM]));
-        camera.moving = !cut && !artHoldsStill();
-        if (!camera.moving) [view, light] = [{ ...aim }, { ...lightAim }];
+        aim = frame();
+        go(cut);
       },
-      //: What covers the sky has changed.
+      //: A note was read, or closed.
       show() {
-        aim = artClear(home, width, height, cover());
-        camera.moving = !artHoldsStill();
-        if (!camera.moving) view = { ...aim };
+        const covered = cover?.();
+        if (covered && covered.star === framed) return;
+        pace = 0.16;
+        aim = frame();
+        go();
+      },
+      //: Closer by `by` about a place on the screen, the middle of what is in the open unless one is given.
+      closer(by, at = camera.open.map((size) => size / 2), cut = false) {
+        const [dx, dy, least] = [at[0] - width / 2, at[1] - height / 2, Math.min(1, aim.k)];
+        const k = Math.min(ART_NEAREST, Math.max(least, aim.k * by));
+        put({ k, x: aim.x + dx / aim.k - dx / k, y: aim.y + dy / aim.k - dy / k }, by < 1 ? k / least - 1 : ART_SLACK, cut);
+      },
+      //: The sky moved by so much of the screen, as a hand moves it.
+      slide: (dx, dy, cut = false) => put({ k: aim.k, x: aim.x - dx / aim.k, y: aim.y - dy / aim.k }, ART_SLACK, cut),
+      //: The whole sky, in what is in the open.
+      wide() {
+        pace = 0.16;
+        home = artView(width, height);
+        aim = artWide(width, height, camera.open);
+        go();
       },
       step() {
-        const there = artApproach(view, aim, 0.16);
+        const there = artApproach(view, aim, pace);
         camera.moving = !(artApproach(light, lightAim, 0.16) && there);
       },
       apply(ctx) {
@@ -571,7 +642,7 @@
       //: The whole sky, evenly lit, while `run` draws it: what Save PNG saves.
       whole(run) {
         const was = [view, light];
-        [view, light] = [artView(width, height), {}];
+        [view, light] = [artView(width, height), { [read]: 0 }];
         run();
         [view, light] = was;
       },
@@ -643,15 +714,17 @@
   //: The drift goes on under the glide: a star eases from where it was
   //: drawn towards its new place as that place drifts, so it arrives on
   //: the moving point rather than on a still one and then lurching.
-  function artPlaceStars(particles, t, gliding, e, lit) {
+  //: `grown` is how large a star is at the view's nearness.
+  function artPlaceStars(particles, t, gliding, e, { lit, grown }) {
     for (const dot of particles) {
       const x = dot.baseX + Math.cos(t + dot.phase) * dot.amp;
       const y = dot.baseY + Math.sin(t * 1.3 + dot.phase) * dot.amp;
       const from = gliding ? dot.from : null;
       dot.x = from && from.x !== null ? from.x + (x - from.x) * e : x;
       dot.y = from && from.y !== null ? from.y + (y - from.y) * e : y;
+      dot.grown = grown;
       dot.vis = from ? from.vis + (1 - from.vis) * e : 1;
-      dot.drawSize = from ? from.size + (dot.size - from.size) * e : dot.size;
+      dot.drawSize = (from ? from.size + (dot.size - from.size) * e : dot.size) * grown;
       dot.lit = lit(dot);
     }
   }
@@ -700,7 +773,7 @@
       //: The star under the pointer or the keys.
       let held = null;
       const camera = view ? (view.camera = artCamera(() => view.reader.cover())) : artCamera();
-      const lit = view ? (star) => camera.lit(star.cat) * view.born(star) : (star) => camera.lit(star.cat);
+      const lit = view ? (star) => camera.part(star) * view.born(star) : camera.part;
 
       const compose = (scale) => {
         const next = artLayout(groups, width, height, artNonce);
@@ -719,15 +792,15 @@
         const now = p.millis();
         const u = glide && !settled ? artGlideStep(glide, now) : 1;
         const e = glide?.soft ? artEaseSoft(u) : artEaseOut(u);
-        artPlaceStars(particles, t, u < 1, e, lit);
+        artPlaceStars(particles, t, u < 1, e, { lit, grown: camera.grown() });
         const lines = u < 1 ? artLineFade(glide.lineFrom, u) : 1;
         ctx.save();
         ctx.clearRect(0, 0, width, height);
         camera.apply(ctx);
         artBehind(ctx, onto.ground, u < 1 ? glide.ground : null, 1 - e, width, height);
         view?.under(ctx, clusters, dark);
-        artDrawLines(ctx, particles, lines, dark);
-        if (held && !settled) artDrawHeld(ctx, held, dark);
+        artDrawLines(ctx, particles, lines, { dark, zoom: camera.zoom() });
+        if (!settled) for (const star of new Set([view?.reader.star, held])) if (star) artDrawHeld(ctx, star, { dark, zoom: camera.zoom() });
         const leaving = u < 1 ? artLeave(glide.leaving, u) : [];
         artDrawStars(ctx, leaving.concat(particles), t, dark);
         ctx.restore();
@@ -791,9 +864,7 @@
         camera.look(name, clusters, [width, height]);
         if (view) view.say(name);
         else artSay(holder.parentElement, name);
-        if (still) return;
-        attend();
-        p.frameRate(ART_GLIDE_FPS);
+        if (!still) attend();
       };
 
       p.setup = () => {
@@ -846,7 +917,7 @@
         }
         if (camera.moving) {
           camera.step();
-          if (!camera.moving && !glide) p.frameRate(ART_FRAME_RATE);
+          p.frameRate(camera.moving || glide ? ART_GLIDE_FPS : ART_FRAME_RATE);
         }
         paint();
         const now = p.millis();
@@ -907,7 +978,7 @@
         stars: () => (view ? view.within(particles) : particles),
         clusters: () => clusters,
         zoom: camera.zoom,
-        place: (point) => ({ x: camera.sx(point.x), y: camera.sy(point.y), width }),
+        place: (point) => ({ x: camera.sx(point.x), y: camera.sy(point.y), ...view?.reader.leaves(point), width: camera.open[0], height: camera.open[1] }),
         held: () => held,
         focused: () => camera.focused,
         focus: (name) => p.focus(name),

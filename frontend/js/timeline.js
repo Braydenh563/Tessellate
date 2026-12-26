@@ -124,6 +124,14 @@ TIMELINE_ROW_FULL_DATE.span = function timelineSpanLabel(from, until) {
   return `${format.format(from)} to ${format.format(last)}`;
 };
 
+//: What a row says under its title: a note's words, or what a note of a sketch or a recording alone holds.
+timelineRow.snippet = function timelineSnippet(entry, rest, title) {
+  if (entry.holds && !noteSays(entry.preview, title)) return entry.holds;
+  if (entry.kind === "note" || !entry.kind) return rest;
+  const other = stripMarkdownPreview(entry.preview || "").replace(/\s+/g, " ").trim();
+  return other.replace(/^#+\s*/, "") === title ? "" : other;
+};
+
 function timelineRow(entry) {
   // A board *is* an `Entry` (MINDMAP_PLAN.md §2) and `/timeline` has always
   // returned one, so without this a mind map reads as a note titled
@@ -144,10 +152,7 @@ function timelineRow(entry) {
   //: is its note's own `# Title` line and for a reminder it is the reminder's
   //: text, so both rows repeated their title underneath it, the board's with
   //: the markdown hash still on it (measured: "R board" over "# R board").
-  const other = stripMarkdownPreview(entry.preview || "").replace(/\s+/g, " ").trim();
-  const snippet = entry.kind === "note" || !entry.kind
-    ? rest
-    : other && other.replace(/^#+\s*/, "") !== title ? other : "";
+  const snippet = timelineRow.snippet(entry, rest, title);
   return {
     id: entry.id,
     //: Identity across kinds: note 3 and document 3 are two different things,
@@ -858,6 +863,9 @@ timelineCountLine.show = (loaded, tail, rows) => {
   const all = rows.length === loaded && !timelineFilter && !$("timeline-search").value.trim();
   const read = timelineNextCursor && all && strong.textContent.match(/^\d+ of /)?.[0];
   if (read) strong.replaceChildren(Object.assign(document.createElement("span"), { className: "timeline-read", textContent: read }), strong.textContent.slice(read.length));
+  //: "17 of 18 items" was cut to "17 of 18 ..." there too: the noun goes, as a span the phone's bar already hides.
+  const noun = strong.lastChild?.nodeType === Node.TEXT_NODE && strong.textContent.includes(" of ") && strong.lastChild.textContent.match(/ items?.*$/)?.[0];
+  if (noun) strong.lastChild.textContent = strong.lastChild.textContent.slice(0, -noun.length), strong.append(Object.assign(document.createElement("span"), { textContent: noun }));
   $("timeline-count").dataset.kinds = timelineKindsText(rows);
 };
 
@@ -1872,39 +1880,6 @@ function timelineStepScale(delta) {
   return true;
 }
 
-//: **The density strip** (TIMELINE_PLAN decision 7). The one thing the feed
-//: cannot show: how much was written across the *whole* range, including the
-//: pages that have not been fetched, so that six months of silence and the
-//: fortnight everything happened in are visible at a glance and one drag away.
-//: It is the only SVG left in the tab, and it is one path.
-//:
-//: **It hides when the shape it would draw says nothing**, which the plan
-//: asked to be measured rather than assumed (section 7: "it may read as noise
-//: and should hide below a threshold measured then"). It hid under 200 notes
-//: until 2026-09-20, and the measurement
-//: (`scratchpad/ui-sweeps/timelinedensity.js`, over a 2,000-note seed sliced
-//: into every size from 25 notes up, in both of the two shapes a notebook
-//: comes in) says a count is the wrong variable: it admits a notebook the
-//: strip cannot draw and hides one it can.
-//:
-//: - **A young notebook**, everything written in the last few weeks. The span
-//:   is the range, so 200 notes over 18 days fill 18 of the 120 slots and the
-//:   other 102 are empty: a comb of 18 teeth, which is the same complaint the
-//:   48-note seed earned, at the size that passed. 86% of the strip is either
-//:   empty or at the peak.
-//: - **An old, sparse notebook**, a few notes a month for years. 150 notes
-//:   fill 103 slots with a peak of 5, and that reads as a profile: 16% at an
-//:   extreme. The count rule hid it.
-//:
-//: So the test is on the drawn shape: enough slots carry something that the
-//: strip is not a comb, and the peak is deep enough that the bars differ at
-//: all (with a peak of 1 to 3 every bar is full, a third or two thirds, which
-//: is a bar code). Measured values: a fifth of the slots, and a peak of four.
-//: Both are read off the density of the **whole range**, not off what is
-//: loaded, so the strip does not appear halfway down a notebook that was
-//: always big enough.
-const TIMELINE_SCRUBBER_MIN_SLOTS = 24;
-const TIMELINE_SCRUBBER_MIN_PEAK = 4;
 const TIMELINE_SCRUBBER_SLOTS = 120;
 const TIMELINE_SCRUBBER_HEIGHT = 1000; // the viewBox's own units
 

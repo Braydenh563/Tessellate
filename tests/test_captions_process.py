@@ -101,6 +101,27 @@ def test_the_child_is_launched_with_the_model_and_cleanly(installed, monkeypatch
     assert int(command[command.index("--threads") + 1]) >= 1
 
 
+def test_the_packaged_app_runs_the_helper_itself(installed, monkeypatch):
+    """The computer's own Python has none of the app's code, and kept the installed numpy open."""
+    monkeypatch.setattr(sys, "frozen", True, raising=False)
+    command = captions_process._command(installed)
+    assert command[:2] == [sys.executable, "captions-helper"]
+
+
+@pytest.mark.parametrize("name", ["llama-helper", "captions-helper"])
+def test_a_helper_subcommand_runs_its_own_helper(name, monkeypatch):
+    from tessellate import __main__ as launcher
+    from tessellate.ai import captions_helper, llama_helper
+
+    ran = []
+    monkeypatch.setattr(captions_helper, "main", lambda argv: ran.append(("captions-helper", argv)) or 0)
+    monkeypatch.setattr(llama_helper, "main", lambda argv: ran.append(("llama-helper", argv)) or 0)
+    monkeypatch.setattr(sys, "argv", ["tessellate", name, "--model", "m"])
+    with pytest.raises(SystemExit):
+        launcher._run_subcommand()
+    assert ran == [(name, ["--model", "m"])]
+
+
 def test_the_log_is_truncated_per_start_and_named(installed, child, clock, tmp_path):
     captions_process.ensure_started()
     assert (tmp_path / "logs" / "captions-helper.log").is_file()
@@ -114,10 +135,11 @@ def test_status_says_starting_while_a_start_is_in_progress(installed, child, clo
         captions_process.starting = False
 
 
-def test_the_stopped_message_names_the_step_that_works_first():
-    """A restart clears the crash count (seen with the real helper, L-world-class-7843); reinstall is for when it stops again."""
-    hint = captions_process.STOPPED_HINT
+@pytest.mark.parametrize("hint", [captions_process.STOPPED_HINT, captions_process.NOT_STARTED_HINT])
+def test_a_helper_message_names_the_step_that_works_first(hint):
+    """A restart clears the crash count (seen with the real helper, L-world-class-7843); reinstall is for when that does not help."""
     assert hint.index("Restart Tessellate") < hint.index("reinstall Live captions")
+    assert hint.endswith(captions_process.RECOVERY_HINT)
 
 
 def test_a_dead_child_is_restarted_on_the_next_use(installed, child, clock):
@@ -165,10 +187,11 @@ def test_a_child_that_never_answers_is_a_sentence_and_is_killed(installed, child
     assert captions_process.starting is False
 
 
-def test_a_child_that_exits_before_a_port_is_a_sentence(installed, monkeypatch, clock):
-    monkeypatch.setattr(captions_process, "_command", lambda model: [sys.executable, "-c", "raise SystemExit(3)"])
-    with pytest.raises(captions_process.HelperError) as err:
+def test_a_child_that_exits_before_a_port_is_a_sentence(installed, monkeypatch, clock, caplog):
+    monkeypatch.setattr(captions_process, "_command", lambda model: [sys.executable, "-c", "print('lost', file=__import__('sys').stderr); raise SystemExit(3)"])
+    with caplog.at_level("WARNING", "tessellate.captions"), pytest.raises(captions_process.HelperError) as err:
         captions_process.ensure_started()
+    assert "ended with code 3" in caplog.text and "lost" in caplog.text
     assert err.value.args[0] == captions_process.NOT_STARTED_HINT
     assert captions_process._proc is None
 

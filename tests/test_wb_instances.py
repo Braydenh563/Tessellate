@@ -995,6 +995,7 @@ async function wbApplyHistoryEntry() { return applies; }
 function toast() {}
 function wbIsMap() { return false; }
 function voiceLine() { return ""; }
+document.querySelectorAll = () => []; // no notice on screen to put away
 (async () => {
 const emb = I.mount(fakeEl("div", "box"), 5);
 const fired = { page: 0, emb: 0 };

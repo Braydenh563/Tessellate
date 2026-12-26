@@ -42,49 +42,18 @@ async function askConsoleViewIntro() {
   if (prefsCache && !prefsCache.console_view_intro_seen && (await desktopShell())) maybeShowConsoleViewIntro();
 }
 
-//: The words the server refuses with (`api/this_computer.py` REFUSAL), shown
-//: before the press rather than after it. tests/test_ui_recipes.py holds them equal.
-const THIS_COMPUTER_ONLY = "Not available on this device. Do it on the computer Tessellate runs on.";
-
-//: DESIGN.md, "A control that acts on the computer Tessellate runs on": on
-//: another device, each `[data-this-computer]` block gets one note line and
-//: dimmed controls, `="hide"` is hidden, and a press toasts the note instead
-//: of asking the server for a 403. Help toggles inside still work.
+//: Another device's page, and Docker's, hold back the controls that are not theirs (held-back.js); the computer's own never fetches it.
 async function markOtherDevice() {
   const health = await healthFacts();
-  if (!health || health.this_computer !== false) return;
-  document.documentElement.dataset.otherDevice = "1";
-  for (const block of document.querySelectorAll("[data-this-computer]:not([data-this-computer='hide'])")) {
-    const note = document.createElement("p");
-    note.className = "muted small this-computer-note";
-    note.textContent = THIS_COMPUTER_ONLY;
-    if (block.tagName === "SECTION") block.prepend(note);
-    else block.before(note);
-  }
-  document.addEventListener("click", refuseOnOtherDevice, true);
-  document.addEventListener("keydown", (event) => {
-    if (event.key === "Enter" || event.key === " ") refuseOnOtherDevice(event);
-  }, true);
-}
-
-function onOtherDevice() {
-  return document.documentElement.dataset.otherDevice === "1";
+  const from = health?.this_computer === false ? "1" : health?.container_host ? "docker" : "";
+  if (!from) return;
+  document.documentElement.dataset.otherDevice = from;
+  if (await ensureModule("heldBack")) markHeldBack(document);
 }
 
 //: At load, not from `startApp`: `/health` is open before the unlock, and the
 //: settings markup is already parsed (app.js is held to its gzip ratchet).
 markOtherDevice().catch(() => {});
-
-function refuseOnOtherDevice(event) {
-  const target = event.target instanceof Element ? event.target : null;
-  const control = target?.closest("button, input, select, textarea, label, a");
-  if (!control?.closest("[data-this-computer]")) return;
-  if (control.closest("[data-help-for], .help-body, summary")) return;
-  event.preventDefault();
-  event.stopImmediatePropagation();
-  toast(THIS_COMPUTER_ONLY, "info");
-}
-
 
 let selectMode = false;
 const selectedIds = new Set();

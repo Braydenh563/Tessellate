@@ -14,10 +14,10 @@ pytestmark = pytest.mark.skipif(not shutil.which("node"), reason="needs node")
 
 STUB = """
 const classes = new Set(), window = {};
-const button = { classList: { toggle: (n, on) => (on ? classes.add(n) : classes.delete(n)) }, addEventListener() {} };
+const button = { classList: { toggle: (n, on) => (on ? classes.add(n) : classes.delete(n)) }, addEventListener() {}, append() {} };
 let onScroll = null;
 const document = { createElement: () => button, addEventListener: (n, fn) => { if (n === "scroll") onScroll = fn; },
-  body: { appendChild() {}, classList: { toggle() {} } } };
+  body: { append() {}, classList: { toggle() {} } } };
 const scroller = { name: "editor", scrollTop: 0, clientHeight: 600, closest: () => null };
 const page = { name: "page", scrollTop: 0, clientHeight: 900, closest: () => null };
 let target = scroller;

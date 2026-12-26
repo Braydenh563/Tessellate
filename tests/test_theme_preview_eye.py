@@ -23,7 +23,9 @@ def test_no_hover_preview_where_eyes_exist():
     assert "THEME_HOVER_PREVIEW_MS" not in CONTROLS
     body = CONTROLS.split("function themeEyeButton", 1)[1].split("\nfunction ", 1)[0]
     assert "pointerenter" not in body and '"focus"' not in body
-    assert "pointerover" not in CONTROLS.split("function previewTheme", 1)[1].split('$("theme-surprise")', 1)[0]
+    #: Another hover may stand in the file (it reads a section ahead); none of them may preview.
+    hovers = re.findall(r'addEventListener\("pointerover".*?\n\s*\}\);', CONTROLS, re.S)
+    assert not [h for h in hovers if "preview" in h.lower()]
 
 
 def test_a_held_preview_has_apply_and_cancel_and_ends_on_the_ways_out():

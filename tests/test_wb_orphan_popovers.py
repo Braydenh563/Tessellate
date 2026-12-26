@@ -82,7 +82,7 @@ def test_a_gone_item_closes_its_bar_and_a_live_one_keeps_its_own():
     code = "\n".join(
         [
             _function("editor.js", "editorSurfaceGone"),
-            _function("editor.js", "editorCloseOrphans"),
+            _function("whiteboard-items.js", "editorCloseOrphans"),
             _function("whiteboard.js", "wbFindItem"),
             _const("whiteboard.js", "WB_ITEM_POPOVERS").replace("const ", "global.", 1),
             _function("whiteboard.js", "wbCloseOrphanedPopovers"),
