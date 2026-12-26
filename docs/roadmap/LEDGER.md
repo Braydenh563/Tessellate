@@ -11,13 +11,13 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | graph | 0 | 5 | 0 | 0 | 7 | 5 |
 | chat | 0 | 51 | 0 | 1 | 15 | 51 |
 | whiteboard | 0 | 2 | 0 | 0 | 3 | 2 |
-| documents | 0 | 4 | 0 | 0 | 2 | 4 |
-| mindmap | 0 | 8 | 2 | 0 | 7 | 10 |
+| documents | 0 | 5 | 0 | 0 | 2 | 5 |
+| mindmap | 0 | 11 | 2 | 0 | 7 | 13 |
 | ui-modernisation | 0 | 65 | 0 | 0 | 23 | 65 |
 | timeline | 0 | 0 | 0 | 0 | 4 | 0 |
 | world-class | 0 | 34 | 1 | 0 | 10 | 35 |
 | general | 0 | 102 | 4 | 2 | 18 | 106 |
-| all | 0 | 271 | 7 | 3 | 89 | 278 |
+| all | 0 | 275 | 7 | 3 | 89 | 282 |
 
 ## Dispatch
 
@@ -105,6 +105,7 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-documents-7910** `documents` open, S: The code panel's question box answers about the open file alone: 'how do I change the theme' there is read as a question about the code, with no way on to the app's help. From w-onebox-1226. Evidence: documents-codekit.js docAssistAsk posts to /documents/{id}/code-assist, which reads the open file only
 - [ ] **L-documents-8500** `documents` open, S: Opening Find moves no text down in a document or a code file, its field sits in the middle of the bar, and the line numbers' switch is easy to find. From owner 2026-12-26. Evidence: INBOX 1999, 16:30Z
 - [ ] **L-documents-8501** `documents` open, S: Offer to treat a .py document as Python, and dock its output under the code. From owner 2026-12-26, design page, yes. Evidence: INBOX 1999 16:14Z; set B P17
+- [ ] **L-documents-8502** `documents` open, S: The document editor shows a sideways scroll bar. From owner, 2026-12-26 ~16:43Z. Evidence: Owner: 'Teh document editor has a horizontal scroll bar?', picture: Windows, dark, window about 1333 px wide at 150%, long markdown document, list open, bar at the foot of .doc-main (overflow-y auto makes overflow-x auto)
 
 ## mindmap
 - [ ] **L-mindmap-36** `mindmap` blocked-hardware, M: Map pick-up at 500 topics under 50 ms: trace recalc and hit tests on the first move. From BACKLOG audit 2026-12-19, BL-11-14, area performance, impact 2. Evidence: Measured 72 to 92 ms after two attempts; L-mindmap-26 not open Traced 2026-12-20 (500 topics, unthrottled): single pick-up median 116 ms, branch 61 ms; first move about 56 ms main thread: d3 handler 19 ms (wbMapEdgeContext 3.2, rigidEdge 2.4 to 5, querySelectorAll 4, getBoundingClientRect 2.6), drag hit test forcing 14.4 ms (style 3, layout 3, prepaint 7), paint 6, layerize 6.6, commit 6; will-change: translate on #wb-html-layer made no difference. Worker graph9 2026-12-21: not attempted; needs a measured 4x trace loop with repeated failed attempts behind it, and no change was made (boot bytes at 0 headroom unchanged). Worker graph10 2026-12-21: not reached (context limit after the graph and boot traces); no change. Worker graph11 2026-12-21: mapperf booked the hover onto the topic with the press and first move (hover 14 to 23 ms at 500 topics, 1x); now its own step, as the pan's is. After: branch pick-up 37 to 49 ms over 5 runs (under 50); the first single pick-up 47 to 111 ms (median 70), the first drag after the open, so first-use costs (cold code, first style of the drag classes, idle warms) land in it. Press plus first move profiled: JS about 25 ms, none over 4 ms (wbMapBranchDragOrigin 9.6 incl. wbCaptureBulkMoveOrigin 8.6, wbMapEdgeContext 3.7); the rest is hit tests (9 ms traced), style, prepaint and paint of the 500-topic DOM. Next: trace the first single pick-up against a second one on the same board to name the first-use cost. Worker visual2 2026-12-21: at 500 topics 1x after the L-mindmap-49 cuts, pick-up drag 118/108 ms, branch 55/63 (2 runs); a trace of the drag's first step has main thread 70 ms: JS 20, Layerize 20, LayoutView::HitTest 13, paint 6, style 5. The JS is no longer the bulk; the layerize and hit test of 500 topics are the renderer's, measured on a software raster here, so the under-50 ms target needs a reading on the owner's hardware. Checked 2026-12-21 (w-hw-rest): not doable here; it needs a real GPU raster; Chromium here is software-rasterised (drawImage and layerize cost differ by an order), so a number measured here cannot decide the row.
@@ -119,6 +120,9 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-mindmap-6653** `mindmap` open, M: A 250-topic map fits at 10 per cent whatever the look, words 1.4px. From L-mindmap-6600 remainder, 2026-12-26. Evidence: 1440x900, map 1882x6253: open such a map with its branches folded, or centred on the root at a readable zoom
 - [ ] **L-mindmap-6654** `mindmap` open, M: New maps grow both ways from the centre by default. From L-mindmap-6600 remainder, 2026-12-26. Evidence: to the right only a 100-topic map is 1863x2579; both sides halves the height; an owner's choice, as it changes what a new map looks like
 - [ ] **L-mindmap-7250** `mindmap` open, M: Suggested topics cannot be added by touch or mouse: give the ghost layer an Add button beside its Enter key. From w-devicechecks Chromium touch 390x844, 2026-12-26. Evidence: frontend/js/whiteboard-map.js:1441: two ghosts 201x46 px, a tap only toggles aria-pressed, no Add control; only Enter adds
+- [ ] **L-mindmap-8500** `mindmap` open, M: Branches taper from thick to thin again, plainly visible, on the new look too. From owner, 2026-12-26 ~16:44Z. Evidence: Owner: 'what happened to the thick to not so thick lines?? are they still there in the map? I liked them'. whiteboard-map-notes.js WB_MAP_RIBBON_CALM cut the taper from 6.5 to 2 (WIDE, THIN) down to 3.5 to 2 on main branches and 2 to 1.75 on the rest (decision 49)
+- [ ] **L-mindmap-8501** `mindmap` open, M: Line styles for the whole map and one branch, picked from small drawings: tapered, even, dotted, dashed, double, hand-drawn, curved, elbow, straight. From owner, 2026-12-26 ~16:46Z. Evidence: Owner: 'can there be line styles??'. The Branch line menu has thickness, shape (curved, elbow, straight), dashed and arrowhead, for one topic, as word lists
+- [ ] **L-mindmap-8502** `mindmap` open, S: The box round a mind map cuts across its outermost topics. From owner, 2026-12-26 ~16:44Z. Evidence: Owner: 'edge nodes get cut off by that border', picture: a heavy dark rounded box around the map with the outermost topics lying across it. Find what draws it; topics must sit wholly inside, or the box goes
 
 ## ui-modernisation
 - [ ] **L-ui-modernisation-3060** `ui-modernisation` open, L: One sheet per component: move .select-opener, .icon-only, .chip and .dock each into its last sheet, then into @layer components, a component a time with computed styles compared. From design system pass 2026-12-22. Evidence: 736 class and property pairs are set in 2 or more sheets, 211 in 3 or more; the worst are .active and .ghost background in 12, .icon-only in 10, .select-opener height in 10; 80 uses of !important
