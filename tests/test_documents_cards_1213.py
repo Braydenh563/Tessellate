@@ -78,8 +78,8 @@ def test_the_cards_use_the_boards_grid_track_and_tokens_only() -> None:
     block = css[css.index("#library-docs-list.library-docs-cards {") :]
     block = block[: block.index("}")]
     assert "repeat(auto-fill, minmax(17rem, 1fr))" in block
-    boards = css[css.index("#library-boards-grid:not(.library-list) {") :][:200]
-    assert "repeat(auto-fill, minmax(17rem, 1fr))" in boards
+    boards = css[css.index(":is(#library-grid, #library-boards-grid):not(.library-list) {") :][:200]
+    assert "repeat(auto-fill, minmax(min(17rem, 100%), 1fr))" in boards
     assert "var(--space-6)" in block
     assert not re.search(r"\d+px", block)
     # The page's words are the preview: the same sentence is not printed again under it.

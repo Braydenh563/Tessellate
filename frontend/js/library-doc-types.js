@@ -496,7 +496,7 @@ async function loadLibrary() {
   //: (qa-1005: past 6s on a loaded machine; dockgrammar621.js read it as a
   //: second segment style).
   renderLibraryView();
-  showSkeletons(grid, libraryView() === "list" ? 8 : 3 * (prefs.has("libraryColumns") ? libraryColumnCount(grid) : 1)); //: never measured for: nobody sees a first page wait
+  showSkeletons(grid, libraryView() === "list" ? 8 : 12);
   //: Asked together with the list: a code file's card is drawn from the type table (L-documents-165).
   //: Kept a minute (L-general-506): any write here empties `apiJson`'s cache, a
   //: change from another window or device does too (notes-sync.js).
@@ -768,11 +768,7 @@ async function refreshLibrarySemantic() {
 // tag card is two, so a row-aligned grid would leave a hole under every tag),
 // and the arrow keys can move by one card or by n.
 //
-// n comes from the grid's own width against the 17rem card the masonry used
-// (`CARD_MIN_REM`, notes-list-view.js: Notes' Cards gallery counts by it too, L-ui-modernisation-414),
-// so the count of columns at every width is what it was. One column in Rows,
-// and below 600, where the phone band has always drawn a single column.
-let libraryColumnsShown = 1, libraryColumnsObserver = null;
+const libraryColumnCount = {};
 
 //: How many columns at least `min` px wide a grid holds: the count last measured at this window's width, kept, as the grid's own width,
 //: read while the page is drawn, laid the arriving page out (30 to 69ms at 4x CPU). A grid's observer passes the width it
@@ -786,33 +782,3 @@ libraryColumnCount.kept = (name, grid, width, min, space) => {
   if (was !== at || kept !== count) prefs.setJSON(name, [at, count]);
   return count;
 };
-
-function libraryColumnCount(grid, width = 0) {
-  if (libraryView() === "list" || window.innerWidth < 600) return 1;
-  //: **A log is one column** (INBOX 426 z, image 89). An activity row is
-  //: laid out as a line (when, what, the detail), and the masonry dealt
-  //: those lines into 17rem columns: the time and the title took the width
-  //: and the detail was left 11px, one letter to a line down the page.
-  //: `grid-column: 1 / -1` was the old answer and means nothing to columns
-  //: dealt by script, so the Activity chip deals one.
-  if (libraryKind === "activity") return 1;
-  const rem = prefs.rootPx();
-  return libraryColumnCount.kept("libraryColumns", grid, width, CARD_MIN_REM * rem, 1.5 * rem);
-}
-
-// Re-deals the cards when the width changes the column count (a resize, the
-// sidebar folding, the sub-tab becoming visible after measuring 0 wide), and
-// only then: a resize that keeps the count moves nothing.
-function watchLibraryColumns(grid) {
-  if (libraryColumnsObserver || typeof ResizeObserver !== "function") return;
-  // The re-deal waits a frame: rendering inside the callback resizes the
-  // grid it observes, which the browser reports as "ResizeObserver loop
-  // completed with undelivered notifications".
-  // The count is read here, where the page is laid out: read in the frame, it
-  // laid out the arriving page on every visit, to find the same count.
-  const moved = () => grid.clientWidth && libraryColumnCount(grid, grid.clientWidth) !== libraryColumnsShown;
-  libraryColumnsObserver = new ResizeObserver(() => {
-    if (moved()) requestAnimationFrame(() => moved() && renderLibrary({ quiet: true }));
-  });
-  libraryColumnsObserver.observe(grid);
-}

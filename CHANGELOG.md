@@ -7,6 +7,7 @@ below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
 
+- Library, All and Contents are calmer: cards are one height a row, the filter chips are plain words until chosen, a run of the same time is said once, Contents uses two text sizes on one left edge a column, and its rail has air and whole focus rings.
 - The turning ring in a quiet button that is working is the accent colour again, like every other ring; it had gone grey with the icons.
 - The Guide without a model: "how do I search by tag", what leaves your computer, sums and what Ask can read open on the sentence that answers them again.
 - Search: when a damaged search index and a damaged note are found together, the repair writes nothing at all, and one that a full disk stops leaves search working (it had taken the index away first).

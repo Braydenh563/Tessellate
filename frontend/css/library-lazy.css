@@ -108,6 +108,11 @@
   margin-bottom: var(--space-3);
 }
 
+/* The chips repeat the sub-tabs above with counts, so they are plain words until one is chosen (L-ui-modernisation-6963). */
+#tab-library .library-chip:not(.active, :hover, :focus-visible) {
+  background: transparent;
+}
+
 /* Activity answers "what did I do", not "what kind of thing is this", the
    other ten chips all filter by kind, so it sat among them looking like an
    eleventh kind rather than the different question it actually is. Set
@@ -128,15 +133,6 @@
 .library-chip-activity {
   padding-left: calc(var(--space-5) + var(--space-2));
   border-left: 1px solid var(--border);
-}
-
-.library-grid {
-  /* How wide a card's spine is. One value, so the seven kind-colours below
-     cannot drift apart: see the note on the spine. */
-  /* One column top to bottom; more are dealt by script (`libraryColumnCount`,
-     `.library-columns`), which reads this gap. A CSS-columns fallback read a
-     one-column deal down two or more columns (L-world-class-958). */
-  column-gap: var(--space-6);
 }
 
 .library-card {
@@ -237,7 +233,7 @@
 .library-card-preview code {
   font-size: 0.92em;
   padding: 0 0.2em;
-  border-radius: var(--radius-sm);
+  border-radius: var(--radius-md);
   background: var(--chip-bg);
 }
 
@@ -526,8 +522,8 @@
   margin-bottom: var(--space-6);
 }
 
-/* The cards are dealt into columns once they are here: until then their placeholders stand in as many. */
-.library-grid[aria-busy="true"]:not(.library-list, .library-columns, .library-file-rows) {
+/* Placeholders stand in the grid's columns. */
+.library-grid[aria-busy="true"]:not(.library-list, .library-file-rows) {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(min(17rem, 100%), 1fr));
 }
@@ -735,6 +731,9 @@ body.scroll-top-visible #library-view-skills {
     flex-direction: column;
     gap: var(--space-2);
   }
+  #tab-library .library-filters {
+    margin-block: calc(var(--space-3) * -1) 0;
+  }
 }
 
 /* **The map's font** (MINDMAP_PLAN.md §13e's remainder). One face for every
@@ -800,16 +799,12 @@ body.scroll-top-visible #library-view-skills {
   box-shadow: none;
 }
 
-#library-grid.library-columns > .library-col > .library-card {
-  margin-bottom: 0;
-}
-
 .library-grid:not(.library-list) .library-card > .library-card-thumb {
   width: calc(100% + var(--space-6) * 2);
   max-width: none;
   height: 8rem;
   margin: calc(var(--space-6) * -1) calc(var(--space-6) * -1) 0;
-  border-radius: calc(var(--radius-lg) - 1px) calc(var(--radius-lg) - 1px) 0 0;
+  border-radius: var(--radius-lg) var(--radius-lg) 0 0;
   border-bottom: 1px solid var(--border);
 }
 
@@ -853,14 +848,23 @@ body.scroll-top-visible #library-view-skills {
 /* 5. The boards grid is the same reading order by the simpler means: its
       cards are one height (a picture of fixed size and a line of facts), so
       a row-major grid packs them as tightly as the masonry did. */
-#library-boards-grid:not(.library-list) {
+:is(#library-grid, #library-boards-grid):not(.library-list) {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(17rem, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(17rem, 100%), 1fr));
   gap: var(--space-6);
 }
 
-#library-boards-grid:not(.library-list) > .library-card {
+:is(#library-grid, #library-boards-grid):not(.library-list) > :is(.library-card, .skeleton) {
   margin-bottom: 0;
+}
+
+#library-grid > .list-window-sentinel {
+  grid-column: 1 / -1;
+}
+
+/* A run of one time says it once; hover and focus show the rest. */
+.library-card-when-repeat:not(:hover, :focus-within) .library-card-when {
+  opacity: 0;
 }
 
 /* **The first load holds still** (the owner, 2026-12-25: "the first load of the boards library tab is a bit funky"): what
@@ -873,7 +877,6 @@ body.scroll-top-visible #library-view-skills {
 }
 #library-boards-grid:not(.library-list) > .skeleton {
   height: 17.9rem;
-  margin-bottom: 0;
 }
 #library-boards-filter:empty {
   min-height: calc(var(--control-h) + 2 * var(--ring-room));
@@ -981,15 +984,10 @@ body.scroll-top-visible #library-view-skills {
   font-size: var(--text-md);
 }
 
-/* A note has no title and no filename, its own words are the only way to
-   recognise it, so three lines was showing a third of what the card had room
-   for. Reported as "I can't see a lot of the response in the cards". Eight,
-   with the server sending 420 characters rather than 160 to fill them. The
-   other kinds keep three: a document has a title, a file has a name, and their
-   preview is a reminder rather than the thing itself. */
+/* A note has no title and no filename, so it shows a line more than the other kinds, clipped to keep the rows even. */
 .library-note .library-card-preview:where(:not(.library-list .library-card-preview)) {
-  -webkit-line-clamp: 8;
-  line-clamp: 8;
+  -webkit-line-clamp: 4;
+  line-clamp: 4;
 }
 
 .library-card-meta {
@@ -3042,13 +3040,13 @@ button.outline-twist:focus-visible:where(:not(.code-block code :is(.tok-atom, .t
 
 @media (max-width: 819.98px) {
 .contents-list:where(:not(.sidebar-panel ~ :where(.tab-main, .doc-main, .notes-rail))) {
-  padding-left: calc(3 * var(--space-3) + 2em);
+  padding-left: calc(3 * var(--space-3) + 2em - 1px); /* under the heading's name, less the row's border */
 }
 }
 
 @media (min-width: 820px) {
 .contents-list {
-  padding-left: calc(3 * var(--space-3) + 2em);
+  padding-left: calc(3 * var(--space-3) + 2em - 1px); /* under the heading's name, less the row's border */
 }
 }
 
@@ -7805,39 +7803,10 @@ Every other embed in this editor draws an *object* through the renderer
 }
 
 /* --- the Library, second pass: cards in reading order, one anatomy ----------
-   docs/roadmap/agent-remaining/pass2.md, findings 1 to 4, measured at 1440 in
-   Quiet on a seeded notebook.
-   1. The cards are dealt into columns in order (library.js
-      `libraryColumnCount`): the grid is a row of `.library-col`s, each a
-      column of cards with the grid's own gap, and the incremental
-      renderer's sentinel takes a line of its own under them, or it would
-      sit at the top of the row and ask for the next chunk forever.
-   2. The picture on a card bleeds to the card's three top edges. Two rules
-      had disagreed: one bled it with a negative margin, a later one set its
-      width to 100%, and together they drew it 48px narrower than the card,
-      flush left, with a hole on the right.
-   3. A category is the note meta row's: a dot in the category's colour and
-      the name in ink. An unset one is left out (library.js). */
-#library-grid.library-columns {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: flex-start;
-  row-gap: 0;
-}
-
-#library-grid.library-columns > .library-col {
-  flex: 1 1 0;
-  min-width: 0;
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-6);
-}
-
-#library-grid.library-columns > .list-window-sentinel {
-  flex: 0 0 100%;
-  list-style: none;
-}
-
+   docs/roadmap/agent-remaining/pass2.md, findings 1 to 4.
+   1. Cards are a plain grid, read across, one height a row (L-ui-modernisation-6963).
+   2. The picture on a card bleeds to the card's three top edges.
+   3. A category is the note meta row's: a dot and the name; an unset one is left out (library.js). */
 /* 4. A board or map card put its kind icon on a row of its own above the
       title, a 20px line that said nothing the picture under it does not.
       The icon leads the title, as it does on every other card. */
@@ -18811,6 +18780,19 @@ button.library-image-text:is(:hover, :focus-visible) {
 .contents-heading > .contents-dot {
   margin-inline: 0.2em;
 }
+.contents-heading > .category-mark {
+  justify-content: center;
+  width: 1rem;
+}
+/* Two sizes on the page: a title or a heading, and everything quieter under them. */
+.contents-heading-name {
+  font-size: var(--text-lg);
+}
+.contents-count,
+.contents-heading-row,
+.contents-row .library-file-meta {
+  font-size: var(--text-sm);
+}
 .contents-row .contents-label {
   font-size: var(--text-lg);
   font-weight: 500;
@@ -18836,7 +18818,7 @@ button.library-image-text:is(:hover, :focus-visible) {
 .contents-more > .contents-label {
   min-height: var(--target-min);
   padding-inline: calc(var(--space-3) + 1px) var(--space-3); /* a row's border */
-  font-size: var(--text-md);
+  font-size: var(--text-sm);
 }
 .contents-rail {
   flex: 0 0 auto;
@@ -18844,6 +18826,9 @@ button.library-image-text:is(:hover, :focus-visible) {
   top: 3.5rem;
   display: flex;
   flex-direction: column;
+  /* A ring's room inside its own scroll box, and air between the buttons (L-ui-modernisation-8251). */
+  gap: var(--space-1);
+  padding: var(--ring-room);
   width: 10.75rem;
   margin-top: var(--space-4);
   max-height: calc(100dvh - 9rem);
@@ -18851,7 +18836,7 @@ button.library-image-text:is(:hover, :focus-visible) {
   scrollbar-width: none;
 }
 .contents-rail.is-letters {
-  width: var(--target-min);
+  width: calc(var(--target-min) + 2 * var(--ring-room));
 }
 .contents-rail-jump {
   flex: none;
