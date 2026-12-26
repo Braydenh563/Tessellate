@@ -66,6 +66,20 @@ finderState.terms = () => {
   const query = parseNoteQuery(finderQuery);
   return [...query.phrases, ...query.words].filter((t) => t.length > 1);
 };
+//: **The words you typed, marked in the rows** as the Notes filter marks them: each text node of a
+//: rendered title or quote on its own, so the markdown around a match (bold, links) stays as drawn.
+finderState.mark = (element) => {
+  const terms = finderState.terms();
+  if (!terms.length) return;
+  const nodes = [];
+  const walk = document.createTreeWalker(element, NodeFilter.SHOW_TEXT);
+  for (let node = walk.nextNode(); node; node = walk.nextNode()) nodes.push(node);
+  for (const node of nodes) {
+    const holder = document.createElement("span");
+    highlightInto(holder, node.textContent, terms);
+    node.replaceWith(...holder.childNodes);
+  }
+};
 
 function finderOverlay() { return document.getElementById("finder-overlay"); }
 
@@ -97,36 +111,55 @@ function finderActions(query) {
   });
 }
 
-async function finderSearch(append = false) {
-  //: The composed one-line answer above the results when the query is a
-  //: question (CHAT_PLAN composer everywhere, row 4); asked after the results
-  //: are drawn so it never holds them up, and dropped if a newer search runs.
-  async function finderAnswerLine(query, run) {
-    const line = document.getElementById("finder-answer");
-    if (!line) return;
-    line.classList.add("hidden");
-    line.replaceChildren();
-    if (!/\?\s*$|^(?:what|when|where|who|why|how|which|do|does|did|is|are|can)\s/i.test(query)) return;
-    const got = await apiJson(`/read/answer?q=${encodeURIComponent(query)}&tz_offset_minutes=${-new Date().getTimezoneOffset()}`, { silent: true }).catch(() => null);
-    if (run !== finderState.run || !got || !got.answer) return;
-    const text = document.createElement("span");
-    text.textContent = got.answer.text;
-    line.appendChild(text);
-    const id = (got.answer.sources || [])[0];
-    if (id) {
-      const open = document.createElement("button");
-      open.type = "button";
-      open.className = "ghost small finder-answer-open";
-      open.textContent = "Open the note";
-      open.addEventListener("click", () => {
-        closeFinder();
-        openThing("note", id, { terms: finderState.terms() });
+//: The composed one-line answer above the results when the query is a
+//: question (CHAT_PLAN composer everywhere, row 4); asked after the results
+//: are drawn so it never holds them up, and dropped if a newer search runs.
+async function finderAnswerLine(query, run) {
+  const line = document.getElementById("finder-answer");
+  if (!line) return;
+  line.classList.add("hidden");
+  line.replaceChildren();
+  //: A sum, a share, a unit or a date question is worked out, as Ctrl+K does; words with no number never reach the server.
+  if (/\d|\b(?:christmas|noon|midnight|days? until|days? till|time is it)\b|[√]/i.test(query) && query.length <= 120) {
+    const worked = await apiJson(`/utilities/work?q=${encodeURIComponent(query)}`, { silent: true }).catch(() => null);
+    if (run !== finderState.run) return;
+    if (worked?.answer) {
+      const said = document.createElement("span");
+      said.textContent = worked.answer;
+      const copy = document.createElement("button");
+      copy.type = "button";
+      copy.className = "ghost small finder-answer-open";
+      copy.textContent = "Copy";
+      copy.addEventListener("click", () => {
+        copyToClipboard(worked.answer.replace(/\.$/, "")).then((ok) => ok && toast(voiceLine("done", "Copied the answer")));
       });
-      line.appendChild(open);
+      line.append(said, copy);
+      line.classList.remove("hidden");
+      return;
     }
-    line.classList.remove("hidden");
   }
+  if (!/\?\s*$|^(?:what|when|where|who|why|how|which|do|does|did|is|are|can)\s/i.test(query)) return;
+  const got = await apiJson(`/read/answer?q=${encodeURIComponent(query)}&tz_offset_minutes=${-new Date().getTimezoneOffset()}`, { silent: true }).catch(() => null);
+  if (run !== finderState.run || !got || !got.answer) return;
+  const text = document.createElement("span");
+  appendInline(text, got.answer.text);
+  line.appendChild(text);
+  const id = (got.answer.sources || [])[0];
+  if (id) {
+    const open = document.createElement("button");
+    open.type = "button";
+    open.className = "ghost small finder-answer-open";
+    open.textContent = "Open the note";
+    open.addEventListener("click", () => {
+      closeFinder();
+      openThing("note", id, { terms: finderState.terms() });
+    });
+    line.appendChild(open);
+  }
+  line.classList.remove("hidden");
+}
 
+async function finderSearch(append = false) {
   const run = ++finderState.run;
   finderState.page = append ? finderState.page + 1 : 1;
   const query = finderQuery.trim();
@@ -465,6 +498,7 @@ function finderRender() {
     //: and can begin with anything, a `#` or a `1.` included, so it must not
     //: go through the markdown renderer joined to an app-written icon token.
     setNoteLabel(title, icons[hit.kind] || "ph:dot", hit.title || "(untitled)", 70);
+    finderState.mark(title);
     head.appendChild(title);
     //: **A kind chip on every row** (decision 46): the group heading names a
     //: kind only while the list is grouped, and a date sort or a filtered
@@ -491,7 +525,10 @@ function finderRender() {
     row.appendChild(head);
     if (hit.thumb) row.appendChild(finderState.kinds.thumb(hit));
     const snippet = finderState.kinds.snippetLine(hit);
-    if (snippet) row.appendChild(snippet);
+    if (snippet) {
+      finderState.mark(snippet);
+      row.appendChild(snippet);
+    }
     //: One line of facts, not a row of chips: this is what the row *is*,
     //: which is DESIGN.md's `.library-file-meta` recipe ("short statements,
     //: dot separators, `--text-sm`, `--muted`, one rank"). Chips here read as
