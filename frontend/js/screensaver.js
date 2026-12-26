@@ -433,6 +433,12 @@
     };
   }
 
+  //: Answers what ends it.
+  const watchSize = (view, fn) => {
+    const seen = new ResizeObserver(fn);
+    seen.observe(view);
+    return () => seen.disconnect();
+  };
   //: A battery saver is made for the size it starts at: a turned phone or another window gets a new one, once the size has
   //: settled. It had stayed as it was, its time off the side of a narrower window. `fits`: one that sees to it itself.
   const SETTLE_MS = 400;
@@ -449,10 +455,9 @@
       view.replaceChildren();
       saver(kit);
     };
-    const sized = new ResizeObserver(() => { if (sizeNow() !== made) run.later("sized", SETTLE_MS, again); });
-    sized.observe(view);
+    const sized = watchSize(view, () => { if (sizeNow() !== made) run.later("sized", SETTLE_MS, again); });
     const begun = Promise.resolve(saver(kit)).then(() => { layer.dataset.ready = "1"; });
-    return handle(kit, begun, () => { sized.disconnect(); kit.gone?.(); });
+    return handle(kit, begun, () => { sized(); kit.gone?.(); });
   }
 
   function screensaverScene(layer, rec, how = {}) {
@@ -485,13 +490,12 @@
       if (run.quiet) kit.once?.();
       kit.read = kit.readClock;
     };
-    //: A thread of its own has nothing to watch: the page says when its size is another (`resized`).
-    const sized = how.view ? null : new ResizeObserver(resized);
     screensaverScene.now = run.behind ? was : kit;
     const begun = begin(kit);
-    sized?.observe(view);
+    //: A thread of its own has nothing to watch: the page says when its size is another (`resized`).
+    const sized = how.view ? null : watchSize(view, resized);
     const made = handle(kit, begun, () => {
-      sized?.disconnect();
+      sized?.();
       kit.back.stop();
       kit.front.stop();
     });
