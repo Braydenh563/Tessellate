@@ -6801,7 +6801,7 @@ select {
   cursor: pointer;
 }
 
-.autocorrect-mark:where(:not(:is(.doc-sidebar-section, .library-view-section, .doc-list))) {
+.autocorrect-mark {
   padding-top: 0;
   padding-bottom: 0;
 }

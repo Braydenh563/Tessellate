@@ -72,3 +72,11 @@ def test_no_declaration_is_overridden_by_the_same_selector_later() -> None:
         later.update((context, s, p) for s in selectors for p in props)
     assert len(rules) > 5000, "the parser lost the sheets"
     assert not dead, "set again later by the same selector: delete the first\n  " + "\n  ".join(dead)
+
+
+def test_the_library_sheet_needs_no_exclusion_chain():
+    """A rule moved here from a boot sheet once carried a list of the rules it had to lose to, 145 names at the
+    longest, in `:where(:not(...))`. Every name was checked against the app's own elements (samecss.js); a rule that
+    has to lose to another stands above it."""
+    css = next(p for p in CSS_FILES if p.name == "library-lazy.css").read_text(encoding="utf-8")
+    assert css.count(":where(:not(") == 0
