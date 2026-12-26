@@ -237,6 +237,8 @@ _NOT_A_DEED = frozenset(
 _NOT_SAID = re.compile(r"^\s*(?:>|#|\||```|~~~)")
 _MARK = re.compile(r"^\s*(?:[-*+]|\d{1,3}[.)])\s+(?:\[(?P<box>[ xX])\]\s+)?")
 _SPLIT = re.compile(r"(?<=[.!?;])" + NOT_ABBREVIATED + r"\s+(?=[\"'“‘(]?[A-Z0-9])")
+#: "@Ines Varga" is Ines Varga; an address ("a@b") is not a name.
+_AT_NAME = re.compile(r"(?<![^\s(“\"'])@(?=[^\W\d_])")
 _EMPHASIS = re.compile(r"\*\*|__|`|\[\[|\]\]|(?<!\w)[*_](?=\w)|(?<=\w)[*_](?!\w)")
 #: Where the thing promised stops: a reason or a second thought is not part of it.
 _CLAUSE = re.compile(r"\s*(?:[;:()]|,? (?:because|since|so that|so we|so I|but|although|though|unless|(?:even )?if|when|once|which|and (?:then|also|I|he|she|they|we))\b|,(?= )).*$", re.IGNORECASE)
@@ -433,6 +435,9 @@ class _Reader:
     def _sentence(self, sentence: str, *, listed: bool, box: bool | None, at: int) -> None:
         said, before = sentence, len(self.found)
         self.written = self._dated.of(said)
+        #: On a task "@Sam" says whose it is (promises_owned.py), unless the line speaks for itself: "I will send @Sam ...".
+        if box is None or sentence.startswith("I "):
+            sentence = _AT_NAME.sub("", sentence)
         #: A known name written small is read as the name, at the same length, and quoted as it was written.
         if self._small:
             sentence = self._small.sub(lambda m: m.group(0).title(), sentence)
