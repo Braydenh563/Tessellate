@@ -7,6 +7,7 @@ below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
 
+- Agent with a small model: a round that must call a tool and writes a reply instead is stopped after a sentence or two and asked again; it wrote on unseen for up to four minutes first.
 - Agent with a small model: a request for one act ends at its card, with the app's own line on what waits for you; the model no longer spends a second round repeating the app's instructions to you.
 - Chat: "find the note about the invoice and pin it", "delete both my shopping notes, I have been" and "open the rent note and tell me how much it is" are read whole; the half after the "and" was taken as part of the note's name.
 - Agent: asked about a category that does not exist, or one whose notes are older than the newest forty, the model is shown the notes that say the word instead of nothing.
