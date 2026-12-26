@@ -9314,6 +9314,15 @@ Every other embed in this editor draws an *object* through the renderer
   border-radius: var(--radius-sm);
 }
 
+.wb-map-node[data-look="calm"][data-body="picture"][data-level] {
+  padding: var(--space-2);
+}
+
+.wb-map-node[data-look="calm"] .wb-map-node-picture {
+  aspect-ratio: 16 / 9;
+  max-height: none;
+}
+
 .wb-map-node-icon {
   flex: 0 0 auto;
   /* Part ink: the branch colour alone was 1.63 to 2.42:1 on the topic (L-ui-modernisation-3064, 3:1). */
