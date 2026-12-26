@@ -188,3 +188,13 @@
     justify-content: space-between;
   }
 }
+/* Forced colours paint every background the system's: the colour is the content here, so it is kept. */
+@media (forced-colors: active) {
+  .colour-chip,
+  .colour-area,
+  .colour-thumb,
+  .colour-hue {
+    forced-color-adjust: none;
+    border: 1px solid CanvasText;
+  }
+}
