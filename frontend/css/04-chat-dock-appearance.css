@@ -457,8 +457,8 @@ body.scroll-top-visible #tab-notes .layout > .tab-main {
   overflow: hidden;
 }
 
-/* New chat stands on the search field's own box: one width, one left edge, one icon column, and a face that says it is
-   pressed. As a bare accent line it read as a link floating over the field (the owner, 2026-12-22). */
+/* New chat is the list's first row, not a bar over it: one width, one icon column, no ground until the pointer is on it
+   (it was a grey filled bar that said again what the page's title said). */
 #chat-sidebar .chat-new-row {
   flex: none;
   width: 100%;
@@ -466,14 +466,14 @@ body.scroll-top-visible #tab-notes .layout > .tab-main {
   margin-bottom: var(--space-2);
   justify-content: flex-start;
   padding-inline: var(--space-2);
-  border-color: var(--border);
-  background: var(--ghost-btn-bg);
+  border-color: transparent;
+  background: transparent;
   color: var(--ink);
 }
 
 #chat-sidebar .chat-new-row > .ph {
   margin: 0;
-  color: var(--accent-text);
+  color: var(--muted);
 }
 
 #chat-sidebar .chat-new-row:hover,
@@ -940,10 +940,11 @@ body.scroll-top-visible #tab-notes .layout > .tab-main {
   box-shadow: none;
   overflow: hidden;
 }
-/* The one edge at rest is the dashed one: this control needs a model and there is none (05's rule, which the quiet edge hid). */
+/* No model: muted words beside Skills' ink, no dashed edge (a dashed edge is an empty slot), and the notice above names
+   Plan and Agent. */
 .chat-dock-bar .chat-tool-group>button.ghost.ai-unavailable:not([aria-pressed="true"]),
 .chat-dock-controls .seg>button.ai-unavailable {
-  border: 1px dashed currentColor;
+  border-color: transparent;
   color: var(--muted);
 }
 .chat-dock-controls .seg>button {
