@@ -242,6 +242,7 @@ GAPS_TOPICS.append({
         "Ask in Chat, Ask or the Statistics page about anything the notebook keeps, like a table: notes, documents, boards, files, recordings, reminders, goals, contacts, bookmarks, chats, links, tags, categories and spaces.\n"
         "## What you can ask\n- Any wording works, with or without a model. The answer says what it understood (\"notes with no tag, newest first\").\n"
         "- What is missing: \"any lacking tags?\", \"contacts with no birthday\", \"which category is empty\".\n"
+        "- Either side of a day: \"notes before 2026\", \"files older than June\", \"do I have anything overdue?\".\n"
         "- One thing's details: \"how big is the lease scan\", \"Lena's phone number\".\n"
         "- Compare (\"more notes in Work or Garden\") and go on (\"only the ones from June\", \"which is the longest\").\n"
         "- Filter (tagged, in a category, containing a word, over 20 words, about a meaning).\n"

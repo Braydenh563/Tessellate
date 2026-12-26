@@ -7,7 +7,7 @@ below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
 
-- Chat, Ask and the Statistics page's ask box answer any question about what the notebook keeps from one reader, model or none: count, list, sort, group, compare, add up and average notes, documents, boards, files, recordings, reminders, goals, contacts, bookmarks, chats, links, tags, categories and spaces by any of their fields, and what lacks one ("any lacking tags?"). A follow-on ("only the ones from June") goes on from the last answer, and a question it cannot count gives the nearest figure instead of a refusal.
+- Chat, Ask and the Statistics page's ask box answer any question about what the notebook keeps from one reader, model or none: count, list, sort, group, compare, add up and average notes, documents, boards, files, recordings, reminders, goals, contacts, bookmarks, chats, links, tags, categories and spaces by any of their fields, and what lacks one ("any lacking tags?"). A follow-on ("only the ones from June") goes on from the last answer, "before 2026" and "older than June" are read as the side of the day they name, and a question it cannot count gives the nearest figure instead of a refusal.
 - Private: the words of a reminder on a private note or document no longer show in digests, briefings, recaps, tool lists or the acts that look a reminder up.
 - A reminder that repeats is counted on every day it falls, not only the first.
 - Speed: in a big, tagged notebook (2,000 notes), saving a note takes under half the time, suggested tags for a draft come 4 to 6 times sooner, the Notes filter box answers each key in 11 ms where it took 28, and the Tidy badge is counted a quarter faster.

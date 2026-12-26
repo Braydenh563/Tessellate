@@ -9,7 +9,7 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | Plan | Plan file open | LEDGER open | LEDGER partly | Owner calls | Needs hardware | Total for the session |
 | --- | --- | --- | --- | --- | --- | --- |
 | graph | 0 | 3 | 1 | 0 | 6 | 4 |
-| chat | 0 | 54 | 2 | 1 | 15 | 56 |
+| chat | 0 | 58 | 2 | 1 | 15 | 60 |
 | whiteboard | 0 | 3 | 0 | 0 | 2 | 3 |
 | documents | 0 | 4 | 0 | 0 | 2 | 4 |
 | mindmap | 0 | 8 | 0 | 0 | 4 | 8 |
@@ -17,7 +17,7 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | timeline | 0 | 4 | 0 | 0 | 1 | 4 |
 | world-class | 0 | 40 | 0 | 0 | 9 | 40 |
 | general | 0 | 106 | 1 | 0 | 18 | 107 |
-| all | 0 | 262 | 4 | 1 | 67 | 266 |
+| all | 0 | 266 | 4 | 1 | 67 | 270 |
 
 ## Dispatch
 
@@ -91,6 +91,10 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-chat-7405** `chat` open, S: Flashcards, entities, note groups and revisions as kinds the table reader knows. From composer worker, 2026-12-26. Evidence: query_kinds LEFT_OUT names them; they are not counted or listed
 - [ ] **L-chat-7406** `chat` open, S: Seal the words of a reminder on a private document at rest. From composer worker, 2026-12-26. Evidence: a reminder on a private document outside a private space is masked in every answer (d6460b16) but its text is stored plain
 - [ ] **L-chat-7408** `chat` open, S: Check a model's count of today's reminders apart from the overdue ones. From composer worker, 2026-12-26. Evidence: a model's 'You have 3 reminders today' stands when three are overdue and none is due today; tests/test_fact_check_1027.py asks the other windows
+- [ ] **L-chat-7409** `chat` open, S: Read a length bound with no kind of comparison word. From composer worker, 2026-12-26. Evidence: 'how many notes after 20 words' answers 37 in Chat; src/tessellate/ai/query_read.py
+- [ ] **L-chat-7410** `chat` open, S: Read a day counted from a holiday. From composer worker, 2026-12-26. Evidence: '2 days before christmas what is due' is read as before Christmas; src/tessellate/ai/recognise_windows.py
+- [ ] **L-chat-7411** `chat` open, S: Count the days written in a month. From composer worker, 2026-12-26. Evidence: 'how many days did I write in september' answers 'You wrote 4 notes'; stats_ask.py
+- [ ] **L-chat-7412** `chat` open, S: Answer the oldest tasks and the oldest checklist items. From composer worker, 2026-12-26. Evidence: 'the oldest tasks' is not read by Statistics, and Chat finds nothing in the notes; query_read.py, the open tasks Part
 
 ## whiteboard
 - [ ] **L-whiteboard-180** `whiteboard` open, M: [low] Pan and zoom on a 250-topic map: one 68 ms task on a zoom's first step and 51 ms pan tasks remain at 4x CPU; a 300-item board's open is unmeasured since. From L-whiteboard-144 remainder, 2026-12-20. Evidence: mapperf.js traces at 4x, 250 topics, after 144: the first wheel step is one 68 ms task (a 15 ms style pass over 33 elements when the inverse zoom is published, plus hit test 6, paint 8, layerize 7); a pan's pointerdown dispatch is 27 ms and its frames carry a 15 to 17 ms style pass over 6 to 8 elements (worst task 51 ms). The 300-item board's 465 ms opening task and its pan were not measured again. Fix (the class): find what makes a style pass over a handful of elements cost 15 ms at 4x (selector or custom-property invalidation in the board's sheets), and split the board's open. Worker visual2 2026-12-21 (mapperf and wb300open at 4x, Perf 250 and 300 text items): the body MutationObserver's overlay, select and model-gate scans ran over every card an open adds, 94 ms of the open (CDP profile); they now skip `.wb-html-layer` and `.wb-svg-layer` records, and the open's longest task went from 534 to 803 ms (4 runs) to 458 to 587 ms (3 runs), tests/test_body_watch_skips_board_180.py. The zoom's first-step style pass is the cull uncovering about 20 items: a probe flipping `wb-culled` off 7 topics and 13 lines costs 22.7 ms at 4x (median of 12), of which 7.6 ms is the class flip alone (selector matching over the app's sheets, about 0.4 ms an element) and 15 ms the subtree styling `content-visibility: hidden` skipped. `visibility: hidden` for culled topics measured zoom median 101/89 to 86/84 ms at 250 but a tool switch at 500 topics (496 culled) 340 to 515-589 ms, so it was not taken. With the companion off the zoom trace has no other style pass over 9 ms. Left, an owner call: the open is still one task that builds all 300 cards (`renderWbObjects`, 164 ms) then lays them out in its frame (150 ms); splitting it means drawing a board progressively over several frames, which changes what an open shows first. Owner, 2026-12-26: "do whatever you think is best. Ill leave it to your judgement": no longer waits for them: hub A finds the cause of the 15 ms style pass, splits the board's open, and measures the 300-item board.
