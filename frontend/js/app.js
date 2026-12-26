@@ -534,6 +534,7 @@ function purgeLockedContent() {
     el.matches("input, textarea") ? (el.value = "") : el.replaceChildren();
     el.removeAttribute("title"); // a name cut short is whole in its tooltip
   }
+  document.dispatchEvent(new Event("notebook-purged"));
   //: The open conversation's turns live in memory too (INBOX 1747, row 19): a stream still
   //: running is stopped (it filled detached nodes) and the chat starts fresh; a saved one is in the history list.
   try {

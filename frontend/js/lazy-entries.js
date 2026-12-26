@@ -44,6 +44,7 @@ Object.assign(LAZY_MODULES, {
   //: Tags, category and a property for the documents and files a Library selection holds (library-bulk.js).
   libraryBulk: ["/js/phone-shell-late.js", "/js/library-bulk.js"],
   filed: ["/js/filed.js"],
+  followAlong: ["/css/follow-lazy.css", "/js/follow-along.js"],
   //: A selection's Move to space (batch-space.js's header).
   batchSpace: ["/js/pick-row.js", "/js/batch-space.js"],
   //: Boards and maps (audit D22): the `library` files, then d3 and the nine whiteboard files (820 KB gzipped) a first
@@ -372,6 +373,8 @@ setTimeout(() => ["loadFailed", "modelMenu", "entryCard", "uiReveal"].forEach(en
 installStandIns({
   libraryOcr: ["openOcrWorkspace", "openPageReader", "ocrLoadPage", "ocrOfferBinUndo", "ocrBinField", "ocrCleanLoops", "analyseMediaRow"],
 });
+//: Follow along's door (follow-along.js): a property, so the shared scope gains no name.
+ensureModule.follow = (kind, id) => ensureModule("followAlong").then(() => ensureModule.follow.open?.(kind, id));
 //: Saving or appending a selection (selection-popup.js): async, nobody reads the result.
 installStandIns({
   selectionPopup: ["saveSelectionAsNote", "appendSelectionToNote", "mayAskAbout", "askAtlasAboutThing"],

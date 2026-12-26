@@ -62,9 +62,9 @@ function featureCatalog() {
       { name: "Capture a thought", desc: "Save anything; Atlas files it into a category and suggests tags.", reveal: "notes-capture", chord: "newNote" },
       { name: "Templates", desc: "Start a note from a prefilled shape (daily plan, project, decision, trip…).", reveal: "notes-template" },
       { name: "Improve writing", desc: "Proofread a note before saving, no model needed; rewrite or condense it with AI.", reveal: "notes-improve" },
-      // The writing room is a sub-tab of Notes: it was in the palette but in no row of
-      // this list of what the app can do.
+      // A sub-tab of Notes: it was in the palette but in no row of this list of what the app can do.
       { name: "Writing room", desc: "Turn rough thoughts into a drafted note, section by section.", reveal: "writing-room" },
+      { name: "Follow along", desc: "A note's numbered steps one at a time in large type, with timers for the times in them.", act: () => ensureModule.follow() },
       { name: "Sketch pad", desc: "Draw something and save it as a note with a caption.", reveal: "sketch", chord: "quickSketch" },
       { name: "Attachments", desc: "Attach files and images to any note.", reveal: "notes-attach" },
       // Beside Attachments, which is the entry a person who has files in the
@@ -398,6 +398,7 @@ paletteCommands.everyday = () => [
   //: Everyday words for what lives on a note (L-general-4641).
   { label: "ph:stack Move notes to another space", keywords: "move to workspace", about: "Tick the notes, then More, Move to space.", act: () => switchTab("notes").then(() => { enterSelectMode(); hud("Tick notes, then More, Move to space"); }) },
   { label: "ph:export Share a note or copy its link", keywords: "share copy link export send", about: "A note's menu, Share and export.", act: () => switchTab("notes").then(() => hud("Open a note's menu, then Share and export")) },
+  { label: "ph:list-numbers Follow along", keywords: "steps step by step recipe cook cooking repair instructions checklist timer one at a time", about: "A note's numbered steps one at a time in large type, with timers.", act: () => ensureModule.follow() },
   { label: "ph:folders Note groups", keywords: "groups gather collection set", about: "Notes you gathered by hand.", act: () => openNoteGroupsSheet() },
 ];
 
