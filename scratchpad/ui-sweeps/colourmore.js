@@ -1,0 +1,56 @@
+// "More colours" previews while choosing and chooses once, when the picker closes; Escape leaves the row exactly as
+// it was (L-ui-modernisation-8501). usage: BASE=... node colourmore.js
+const lib = require("./lib.js");
+const W = (p, ms) => p.waitForTimeout(ms);
+const press = async (page, sel) => { await page.waitForSelector(sel, { state: "attached", timeout: 6000 }); await page.focus(sel); await page.keyboard.press("Enter"); await W(page, 700); };
+const picker = ".colour-picker:not(.hidden)";
+const state = (page) => page.evaluate(() => ({
+  sheet: !!document.querySelector(".swatch-card"),
+  picker: !!document.querySelector(".colour-picker:not(.hidden)"),
+  checked: [...document.querySelectorAll(".swatch-card [role=radio][aria-checked=true]")].map((b) => b.getAttribute("aria-label")),
+  swatches: document.querySelectorAll(".swatch-card [role=radio]").length,
+}));
+const arrow = async (page) => { await page.focus(`${picker} .colour-area`); await page.keyboard.press("Shift+ArrowDown"); await W(page, 600); };
+let bad = 0;
+const check = (name, ok, got) => { if (!ok) bad++; console.log(ok ? "ok  " : "BAD ", name, ok ? "" : JSON.stringify(got)); };
+
+(async () => {
+  const { browser, page } = await lib.boot({ viewport: { width: 1440, height: 900 } });
+  const sent = [];
+  page.on("request", (r) => { if (["PATCH", "POST", "PUT"].includes(r.method()) && /\/(note-types|categories|documents)/.test(r.url())) sent.push(`${r.method()} ${r.url().split("/").slice(-2).join("/")}`); });
+  await page.evaluate(async () => {
+    await apiJson("/note-types", { method: "POST", body: JSON.stringify({ name: "More type" }) }).catch(() => {});
+    await ensureModule("categories"); await openNoteTypesSheet();
+  });
+  await W(page, 900);
+  await page.getByRole("button", { name: "Actions for More type" }).click(); await W(page, 400);
+  await page.getByRole("menuitem", { name: "Colour…" }).click(); await W(page, 600);
+  sent.length = 0;
+  let before = await state(page);
+  await press(page, ".swatch-card .swatch-more");
+  await arrow(page);
+  let now = await state(page);
+  check("note type: an arrow keeps sheet and picker, sends nothing", now.sheet && now.picker && !sent.length, { now, sent });
+  await page.keyboard.press("Escape"); await W(page, 700);
+  now = await state(page);
+  check("note type: Escape leaves the row as it was, sends nothing", !sent.length && JSON.stringify([now.checked, now.swatches, now.sheet]) === JSON.stringify([before.checked, before.swatches, true]), { before, now, sent });
+  await press(page, ".swatch-card .swatch-more");
+  await arrow(page);
+  await page.evaluate(() => closeActionMenus()); await W(page, 900);
+  check("note type: closing the picker chooses once", sent.length === 1, sent);
+  await page.keyboard.press("Escape"); await W(page, 600);
+
+  await page.evaluate(() => { openCategoryLook([]); }); await W(page, 900);
+  before = await state(page); sent.length = 0;
+  await press(page, ".swatch-card .swatch-more");
+  await arrow(page);
+  await page.keyboard.press("Escape"); await W(page, 700);
+  now = await state(page);
+  check("new category: Escape returns to Automatic alone", JSON.stringify(now.checked) === JSON.stringify(before.checked) && now.swatches === before.swatches, { before, now });
+  await page.fill(".swatch-card input[type=text]", "More cat");
+  await page.click(".swatch-card .confirm-actions button:last-child"); await W(page, 900);
+  const made = await page.evaluate(async () => (await apiJson("/categories")).find((c) => c.name === "More cat"));
+  check("new category: Create after Escape stores no colour", made && !made.colour, made);
+  await browser.close();
+  process.exit(bad ? 1 : 0);
+})();

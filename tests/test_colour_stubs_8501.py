@@ -23,3 +23,12 @@ def test_a_junk_colour_in_the_store_is_dropped_on_load_and_never_painted():
     boot = (JS / "theme-boot.js").read_text(encoding="utf-8")
     assert '["page-bg", "page-bg-dark", "accent-custom"]' in boot and 'CSS.supports("color", held)' in boot
     assert 'CSS.supports("color", hex)) root.style.setProperty("--page"' in (JS / "settings.js").read_text(encoding="utf-8")
+
+
+def test_more_colours_chooses_once_when_the_picker_closes():
+    """Behaviour: ui-sweeps/colourmore.js. A choice per gesture shut the caller's sheet on the first arrow."""
+    source = (JS / "categories-panel.js").read_text(encoding="utf-8")
+    opening = source[source.index('more.addEventListener("click"') :]
+    opening = opening[: opening.index("if (radios.length) mark(")]
+    assert "onChange: (hex) => (picked = hex)" in opening and "onChange: take" not in opening
+    assert "if (picked !== opening) take(picked)" in opening

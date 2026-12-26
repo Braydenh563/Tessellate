@@ -919,8 +919,9 @@
     //: include leaves none checked, so the first is the stop instead.
     const mark = (key) => {
       radios.forEach((radio, i) => {
-        radio.setAttribute("aria-checked", String(keys[i] === key));
-        radio.tabIndex = keys[i] === key ? 0 : -1;
+        const is = keys[i] === key && key !== undefined; // "More colours" is never the choice
+        radio.setAttribute("aria-checked", String(is));
+        radio.tabIndex = is ? 0 : -1;
       });
       if (!radios.some((radio) => radio.tabIndex === 0)) radios[0].tabIndex = 0;
       onChange?.(key);
@@ -974,15 +975,28 @@
         onChoose(hex);
       };
       if (mine) mine.dataset.key = own;
+      //: **Previewed while choosing, chosen once, when the picker closes** (a caller saves and shuts its sheet on a
+      //: choice, so a choice per gesture shut it on the first arrow). Escape or no change: the row as it was.
       more.addEventListener("click", async () => {
         if (!(await ensureModule("colourPicker"))) return;
         const on = group.querySelector('[aria-checked="true"]');
+        const held = on ? keys[radios.indexOf(on)] : value;
+        const opening = on?.style.getPropertyValue("--swatch") || "#387fe3";
+        let picked = opening;
         ColourPicker.open(more, {
           title: label,
-          value: on?.style.getPropertyValue("--swatch") || "#387fe3",
+          value: opening,
           judge,
-          onInput: (hex) => onChange?.(hex),
-          onChange: take,
+          onInput: (hex) => {
+            more.style.setProperty("--swatch", hex);
+            onChange?.(hex);
+          },
+          onChange: (hex) => (picked = hex),
+          onClose: () => {
+            more.style.setProperty("--swatch", "var(--input-bg)");
+            if (picked !== opening) take(picked);
+            else onChange?.(held);
+          },
         });
       });
     }

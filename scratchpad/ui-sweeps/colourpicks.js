@@ -44,15 +44,16 @@ const ASKERS = {
   "note-type": { run: async (page, hex) => {
       await page.evaluate(async () => {
         await apiJson("/note-types", { method: "POST", body: JSON.stringify({ name: "Swept type" }) }).catch(() => {});
-        await ensureModule("noteProperties"); await openNoteTypesSheet();
+        await ensureModule("categories"); await openNoteTypesSheet();
       });
       await W(page, 900);
-      await page.getByRole("button", { name: /colour.*Swept type|Swept type.*colour/i }).first().click(); await W(page, 500);
+      await page.getByRole("button", { name: "Actions for Swept type" }).click(); await W(page, 400);
+      await page.getByRole("menuitem", { name: "Colour…" }).click(); await W(page, 600);
       await press(page, ".swatch-card .swatch-more"); await pick(page, hex);
     }, read: (page) => page.evaluate(async () => (await apiJson("/note-types")).find((t) => t.name === "Swept type")?.colour) },
   cover: { run: async (page, hex) => {
       await page.evaluate(async () => {
-        const doc = await apiJson("/documents", { method: "POST", body: JSON.stringify({ title: "Swept cover", content: "Words." }) });
+        const doc = await apiJson("/documents", { method: "POST", body: JSON.stringify({ title: "Swept cover", content: "---\ntags: []\n---\n\nWords." }) });
         window.__doc = doc.id; await switchTab("documents"); await openDocument(doc.id);
       });
       await W(page, 2000);
