@@ -107,6 +107,7 @@ set "MM_REINSTALL=0"
 set "MM_ACTION="
 set "MM_BAD_FLAG="
 set "MM_RESTART_ARG="
+set "MM_RESTART_PID="
 
 :parse_args
 if "%~1"=="" goto :parse_done
@@ -188,6 +189,9 @@ REM  app waits for it to go (restart_app in __main__.py). Restart now goes
 REM  through this script like any other start, so it repairs and updates too.
 if /i "%~1"=="--restart-after" (
   set "MM_RESTART_ARG=--restart-after %~2"
+  set "MM_RESTART_PID=%~2"
+  REM  The open page waits for the new copy and reloads itself: no second tab.
+  set "MM_NO_BROWSER=1"
   shift
   shift
   goto :parse_args
@@ -360,7 +364,11 @@ if not defined MM_CHILD if "!MM_ACTION!"=="" (
   REM  card can offer to open it; -LauncherPath so Try again re-runs this
   REM  exact script; -DataDir for the tip that answers "where are my notes".
   REM  All three are optional on the splash's side: it degrades to saying so.
-  if exist "scripts\splash.ps1" start "" /b powershell -NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -File "scripts\splash.ps1" -StatusFile "!MM_SPLASH_FILE!" -IconPath "!MM_HOME!frontend\icon.ico" -LogPath "!MM_LOG!" -LauncherPath "!MM_SELF!" -DataDir "!MM_DATA_DIR!" >nul 2>nul
+  REM  -WindowStyle Hidden hides the console this script shares with it, so it is
+  REM  passed only when Settings says to hide the console. The dot stands for a quote.
+  set "MM_HIDE_CONSOLE="
+  if defined MM_DESKTOP findstr /R /C:"show_console_on_startup.: *false" "!MM_DATA_DIR!\preferences.json" >nul 2>nul && set "MM_HIDE_CONSOLE=-WindowStyle Hidden"
+  if exist "scripts\splash.ps1" start "" /b powershell -NoProfile -ExecutionPolicy Bypass !MM_HIDE_CONSOLE! -File "scripts\splash.ps1" -StatusFile "!MM_SPLASH_FILE!" -IconPath "!MM_HOME!frontend\icon.ico" -LogPath "!MM_LOG!" -LauncherPath "!MM_SELF!" -DataDir "!MM_DATA_DIR!" >nul 2>nul
 )
 REM  The seed line, so the splash has a step list to draw the moment it
 REM  opens rather than an empty panel for the first second.
@@ -391,6 +399,10 @@ REM  starts rather than left to surface as a traceback four minutes in. A
 REM  subset of --doctor on purpose: the rest of that table costs network
 REM  round trips, and nobody wants to wait for an Ollama probe to open their
 REM  notebook.
+REM  A restart waits for the copy it replaces to be gone first: while that one
+REM  still answered, the port check below read it as already running, opened it
+REM  and exited, and then nothing was left running.
+if defined MM_RESTART_PID call :wait_for_old_copy
 call :port_check
 set "MM_PORT_CANCELLED="
 if defined MM_PORT_STUCK call :port_stop_stuck
@@ -613,7 +625,9 @@ if not exist "%VENV_PY%" (
   call :status !MM_STEP_PYTHON! "Python" "Building the environment" "active"
   echo  !ESC![1;38;5;73m[1/4]!ESC![0m First-time setup - looking for Python to build the environment...
   set "PYTHON="
-  py -3 --version >nul 2>nul && set "PYTHON=py -3"
+  REM  A tested version first: `py -3` is the newest installed, tested or not.
+  for %%M in (13 12 11) do if not defined PYTHON py -3.%%M --version >nul 2>nul && set "PYTHON=py -3.%%M"
+  if not defined PYTHON py -3 --version >nul 2>nul && set "PYTHON=py -3"
   if not defined PYTHON (
     python --version >nul 2>nul && set "PYTHON=python"
   )
@@ -666,7 +680,7 @@ if not exist "%VENV_PY%" (
     set "MM_FAIL_FIX=Run start.bat --doctor to see what is wrong, or read the log below."
     goto :fail
   )
-  echo  !ESC![1;33m[!]!ESC![0m The environment looks broken - rebuilding it automatically...
+  echo  !ESC![1;33m[^^!]!ESC![0m The environment looks broken - rebuilding it automatically...
   call :log "self-repair: .venv has no working interpreter, rebuilding"
   rmdir /s /q ".venv" >nul 2>nul
   set "MM_AUTO_REPAIRED=1"
@@ -703,7 +717,7 @@ REM  It was all there for this same list, so a package was removed or broken
 REM  since: repaired once, with no prompt, and said if that did not help.
 if not "!MM_NEED_REPAIR!"=="0" (
   if defined MM_AUTO_REPAIRED goto :still_broken
-  echo  !ESC![1;33m[!]!ESC![0m The environment looks broken - reinstalling the dependencies automatically...
+  echo  !ESC![1;33m[^^!]!ESC![0m The environment looks broken - reinstalling the dependencies automatically...
   call :log "self-repair: a package is missing, reinstalling dependencies"
   set "MM_AUTO_REPAIRED=1"
 )
@@ -764,8 +778,8 @@ if not "!MM_NEED_PARTS!"=="0" (
     set "MM_PIP_NET=0"
     findstr /I /C:"could not resolve" /C:"unable to access" /C:"timed out" /C:"connection refused" /C:"connection reset" /C:"network is unreachable" /C:"could not connect" /C:"newconnectionerror" /C:"max retries exceeded" /C:"proxy" /C:"ssl" /C:"getaddrinfo" "!MM_PIP_LOG!" >nul 2>nul
     if not errorlevel 1 set "MM_PIP_NET=1"
-    if "!MM_PIP_NET!"=="1" echo  !ESC![1;33m[!]!ESC![0m No internet - skipping dependency update.
-    if "!MM_PIP_NET!"=="0" echo  !ESC![1;33m[!]!ESC![0m Could not update dependencies:
+    if "!MM_PIP_NET!"=="1" echo  !ESC![1;33m[^^!]!ESC![0m No internet - skipping dependency update.
+    if "!MM_PIP_NET!"=="0" echo  !ESC![1;33m[^^!]!ESC![0m Could not update dependencies:
     if "!MM_PIP_NET!"=="0" type "!MM_PIP_LOG!" 2>nul
     del /q "!MM_PIP_LOG!" >nul 2>nul
     if "!MM_LOADS!"=="0" (
@@ -801,7 +815,7 @@ if defined MM_DESKTOP (
     if errorlevel 1 set "MM_WINDOW_FAILED=1"
   )
   if defined MM_WINDOW_FAILED (
-    echo  !ESC![1;33m[!]!ESC![0m pywebview would not install - offline, or a real error - opening a browser tab instead.
+    echo  !ESC![1;33m[^^!]!ESC![0m pywebview would not install - offline, or a real error - opening a browser tab instead.
     call :status !MM_STEP_WINDOW! "Desktop window" "Not available, using a browser tab" "done"
     set "MM_DESKTOP="
   ) else (
@@ -811,7 +825,7 @@ if defined MM_DESKTOP (
     REM  without it the window just closes for real on the X button.
     if not "!MM_NEED_WINDOW!"=="0" (
       "%VENV_PY%" -m pip install --quiet --disable-pip-version-check --timeout 5 --retries 0 "pystray>=0.19.5,<0.20" Pillow
-      if errorlevel 1 echo  !ESC![1;33m[!]!ESC![0m pystray or Pillow would not install - no system tray icon this run.
+      if errorlevel 1 echo  !ESC![1;33m[^^!]!ESC![0m pystray or Pillow would not install - no system tray icon this run.
     )
   )
 )
@@ -894,6 +908,7 @@ if defined MM_DESKTOP (
   if defined MM_SPLASH_FILE del /q "!MM_SPLASH_FILE!" >nul 2>nul
   "%VENV_PY%" -m tessellate !MM_RESTART_ARG!
 )
+set "MM_APP_EXIT=!errorlevel!"
 
 echo.
 REM  The backstop. Every ordinary path already deleted this, but an error
@@ -904,6 +919,13 @@ REM  killed outright and never runs this line at all.
 if defined MM_SPLASH_FILE del /q "!MM_SPLASH_FILE!" >nul 2>nul
 call :log "the app has stopped"
 echo  Tessellate has stopped.
+REM  Closed, quit or restarted on purpose: this window has nothing left to say,
+REM  and holding it left one more console on the desktop at every Restart. It
+REM  waits for a key only when the app ended with an error, which is above.
+if "!MM_APP_EXIT!"=="0" (
+  endlocal
+  exit /b 0
+)
 pause
 endlocal
 goto :eof
@@ -939,7 +961,7 @@ endlocal
 exit /b 0
 
 :cancelled
-echo  !ESC![1;33m[!]!ESC![0m Cancelled - stopping before the next step.
+echo  !ESC![1;33m[^^!]!ESC![0m Cancelled - stopping before the next step.
 call :log "cancelled from the splash"
 endlocal
 exit /b 0
@@ -1037,7 +1059,8 @@ set "MM_DOCTOR_FAILED="
 REM  1. Python. Version AND path: "I installed Python" and "this script can
 REM  find Python" are different facts, and the second is the one that matters.
 set "MM_PY="
-py -3 --version >nul 2>nul && set "MM_PY=py -3"
+for %%M in (13 12 11) do if not defined MM_PY py -3.%%M --version >nul 2>nul && set "MM_PY=py -3.%%M"
+if not defined MM_PY py -3 --version >nul 2>nul && set "MM_PY=py -3"
 if not defined MM_PY (
   python --version >nul 2>nul && set "MM_PY=python"
 )
@@ -1383,6 +1406,16 @@ REM  is waited for (up to five more tries, about 25 seconds: a copy closing
 REM  lets go of the port, a busy one answers); another program is not, and
 REM  keeps the old message.
 call :port_pid_is_ours
+REM  A holder that ended while it was being asked about has let the port go:
+REM  look again, rather than call a copy that just closed another program.
+if not defined MM_PORT_OURS if !MM_PORT_WAITS! LSS 5 (
+  tasklist /FI "PID eq !MM_PORT_PID!" /NH 2>nul | findstr /C:" !MM_PORT_PID! " >nul 2>nul
+  if errorlevel 1 (
+    set /a MM_PORT_WAITS+=1
+    ping -n 2 127.0.0.1 >nul 2>nul
+    goto :port_check_again
+  )
+)
 if not defined MM_PORT_OURS exit /b 0
 if !MM_PORT_WAITS! GEQ 5 (
   set "MM_PORT_STUCK=1"
@@ -1393,6 +1426,16 @@ if !MM_PORT_WAITS! EQU 1 echo  !ESC![1;38;5;73m[..]!ESC![0m Tessellate is alread
 call :log "port !MM_PORT! held by Tessellate (pid !MM_PORT_PID!), not answering, wait !MM_PORT_WAITS!"
 ping -n 3 127.0.0.1 >nul 2>nul
 goto :port_check_again
+
+:wait_for_old_copy
+set /a MM_WAITED=0
+:wait_for_old_again
+tasklist /FI "PID eq !MM_RESTART_PID!" /NH 2>nul | findstr /C:" !MM_RESTART_PID! " >nul 2>nul
+if errorlevel 1 exit /b 0
+set /a MM_WAITED+=1
+if !MM_WAITED! GEQ 30 exit /b 0
+ping -n 2 127.0.0.1 >nul 2>nul
+goto :wait_for_old_again
 
 REM  The port is held by something that is not a Tessellate answering on it
 REM  (INBOX 1641, the owner: "it should be able to auto go to another port").
@@ -1454,7 +1497,7 @@ REM  tray with it; SQLite's journal keeps the notebook whole.
 REM  The splash would sit over the question; closing it shows the console.
 if defined MM_SPLASH_FILE del /q "!MM_SPLASH_FILE!" >nul 2>nul
 echo.
-echo  !ESC![1;33m[!]!ESC![0m Tessellate is already running on port !MM_PORT! but is not answering.
+echo  !ESC![1;33m[^^!]!ESC![0m Tessellate is already running on port !MM_PORT! but is not answering.
 echo         It may have frozen, or still be closing.
 choice /C SC /N /T 60 /D C /M "        Press S to stop it and start again, or C to cancel: "
 if errorlevel 2 (
@@ -1482,7 +1525,7 @@ REM  or a bracket in it cannot be re-parsed as a command separator.
 set "MM_ROW_MARK=  !ESC![1;38;5;73m[ok]!ESC![0m"
 if /i "%~1"=="x" set "MM_ROW_MARK=  !ESC![1;31m[x] !ESC![0m"
 if /i "%~1"=="x" set "MM_DOCTOR_FAILED=1"
-if /i "%~1"=="warn" set "MM_ROW_MARK=  !ESC![1;33m[!]!ESC![0m "
+if /i "%~1"=="warn" set "MM_ROW_MARK=  !ESC![1;33m[^!]!ESC![0m "
 set "MM_ROW_LABEL=%~2              "
 set "MM_ROW_LABEL=!MM_ROW_LABEL:~0,14!"
 set "MM_ROW_VALUE=%~3"

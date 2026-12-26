@@ -38,6 +38,20 @@ below). Versioning is `0.x` while the app stabilises.
 - Contacts: making, joining and parting leave no private name in the activity log, and when the first of two contacts with one name is made private or binned, the other takes the notes that name them.
 - The Guide: "how do I search by tag" and "what leaves my computer" open on the sentence that answers them again.
 - Settings, Logs: lines about saving and filing notes name the part of the app that wrote them, instead of all saying `api.entries`.
+- Windows and source launches: Restart from the app shows the start-up window and checks for updates again; after any launch that had updated itself it skipped both, and told of the old update twice.
+- Windows, from source: with "Show the console" on, the console stays on the screen; the start-up splash used to hide or minimise it.
+- Windows: opening the app a second time while its page was still loading could open a second window; it brings the first one forward.
+- Windows: the companion's fallback card had a solid grey box behind the figure; the desktop shows through it.
+- Windows: opening the app again right after closing it moved it to another port, signed out and with the default look. The closed copy now ends at once, and a new one waits for it.
+- Quit and Restart also stop the built-in model engine and the grammar checker; both went on running with nothing using them.
+- Windows, from source: the terminal window closes itself when the app is closed, quit or restarted; it used to wait at "Press any key", one more window after each Restart. After an error it still waits.
+- Windows: the tray's "Show console" switch could close the app and open nothing; the new copy now waits for the old one.
+- Windows: a source install with the console hidden ("User view") never opened its window; `start.bat` started itself over and over. It opens now.
+- Windows launcher: "Restart now" for a browser launch of start.bat left nothing running (the new copy saw the old one still answering and handed off to it); it now waits for the old copy and opens no second tab.
+- Windows launcher: with several Pythons installed, start.bat now picks 3.13, 3.12 or 3.11 before a newer untested one.
+- Windows launcher: eight `[!]` warning lines in `start.bat` printed `[ESC` and lost their words; they print the mark and the whole sentence.
+- macOS and Linux launcher: a first run picks `python3.13`, `3.12` or `3.11` before a newer untested `python3`, as `start.bat` does.
+- macOS: `start.sh --shortcut` names its Finder alias Tessellate, so `uninstall.sh --shortcuts` finds it (it was called "start.sh alias" and was left behind); one an earlier version made is removed too.
 - Settings, About: the data folder's path no longer pushes the rows under it down as it loads.
 - Fixed: "Keep mine" on a document changed in another window now keeps that window's text in the document's history.
 - Digest: says each thing once, and a job you ticked off is told as done, not as something you still need to do. Without a model it is written afresh each time the Dashboard opens.

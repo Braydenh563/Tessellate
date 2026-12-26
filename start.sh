@@ -682,6 +682,20 @@ mm_dir_size() {
   du -sh "$1" 2>/dev/null | awk '{print $1}' || echo "unknown"
 }
 
+# A tested version first, as start.bat does: a distribution or Homebrew can
+# have a newer `python3` beside a 3.11 to 3.13 (L-general-7770). Each name is
+# run, not only found: a pyenv shim for an unselected version exists and fails.
+mm_find_python() {
+  local name
+  for name in python3.13 python3.12 python3.11 python3 python; do
+    if command -v "$name" >/dev/null 2>&1 && "$name" -c '' >/dev/null 2>&1; then
+      echo "$name"
+      return 0
+    fi
+  done
+  return 0
+}
+
 mm_doctor() {
   echo "${TEAL}Tessellate - checks${RESET}"
   echo
@@ -689,9 +703,7 @@ mm_doctor() {
   # 1. Python. Version AND path: "I installed Python" and "this script can
   # find Python" are different facts, and the second is the one that matters.
   local py="" pyver="" pypath=""
-  if command -v python3 >/dev/null 2>&1; then py=python3
-  elif command -v python >/dev/null 2>&1; then py=python
-  fi
+  py="$(mm_find_python)"
   if [ -z "$py" ]; then
     mm_row x "Python" "not found on PATH" "Install Python 3.11, 3.12 or 3.13, then run this again."
   else
@@ -873,7 +885,10 @@ mm_shortcut() {
   if [ "$(uname)" = "Darwin" ]; then
     local desktop="$HOME/Desktop"
     [ -d "$desktop" ] || mm_fail "No Desktop folder at $desktop." "Create it, or start the app from this folder."
-    if osascript -e "tell application \"Finder\" to make alias file to POSIX file \"$here/start.sh\" at POSIX file \"$desktop\"" >/dev/null 2>&1; then
+    # Named, or Finder calls it "start.sh alias", which uninstall.sh does not
+    # look for; and Finder refuses a name that is taken, so ours goes first.
+    rm -f "$desktop/Tessellate" 2>/dev/null
+    if osascript -e "tell application \"Finder\" to make alias file to POSIX file \"$here/start.sh\" at POSIX file \"$desktop\" with properties {name:\"Tessellate\"}" >/dev/null 2>&1; then
       echo " ${TEAL}[done]${RESET} Alias to start.sh created on your Desktop."
     else
       # A symlink is not a Finder alias, but it opens the same file and it
@@ -1150,10 +1165,7 @@ VENV_PY=".venv/bin/python"
 # Only the first run needs a system Python; later launches use .venv.
 if [ ! -x "$VENV_PY" ]; then
   mm_status "$MM_STEP_PYTHON" "Python" "Building the environment" "active"
-  PYTHON=""
-  if command -v python3 >/dev/null 2>&1; then PYTHON=python3
-  elif command -v python >/dev/null 2>&1; then PYTHON=python
-  fi
+  PYTHON="$(mm_find_python)"
   if [ -z "$PYTHON" ]; then
     mm_status "$MM_STEP_PYTHON" "Python" "Not found on PATH" "failed"
     mm_fail "No Python found." "Install Python 3.11, 3.12 or 3.13, then run this again."
