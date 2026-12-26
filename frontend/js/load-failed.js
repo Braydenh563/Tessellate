@@ -55,4 +55,6 @@
 
   //: The file's whole surface: what other files and the stand-ins call (ranked row 37a).
   Object.assign(window, { surfaceFailed });
+  //: With this file, three seconds after boot, comes what keeps the other lazy files for when the server is gone.
+  lazyScript("/js/offline-keep.js");
 })();
