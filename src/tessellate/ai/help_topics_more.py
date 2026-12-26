@@ -413,7 +413,7 @@ MORE_TOPICS: list[dict] = [
             "- Differs means the same thing with a different number or a not, or what the model judges a disagreement.\n"
             "- Repeats means you wrote it already. Answers means it answers an open question.\n"
             "- A date in a document's paragraph offers a reminder. Private notes are never shown.\n"
-            "## Turn it off\n- It is on until you turn it off: a document's menu, While you write, Margin reader, or the margin button in a note's foot. Remembered on this device.\n"
+            "## Turn it off\n- It is on until you turn it off with the eye over the notes, and Undo brings it back.\n- Or: a document's menu, While you write, Margin reader, or the margin button in a note's foot. Remembered on this device.\n"
             "- Settings, What it knows about you, Stop learning switches it off everywhere, by its Margin reader row."
         ),
         "badge": {"label": "Stop learning", "section": "memory", "target": "learned-switches-group"},

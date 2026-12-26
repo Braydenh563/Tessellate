@@ -11,13 +11,13 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | graph | 0 | 5 | 0 | 0 | 7 | 5 |
 | chat | 0 | 51 | 0 | 1 | 15 | 51 |
 | whiteboard | 0 | 2 | 0 | 0 | 3 | 2 |
-| documents | 0 | 4 | 0 | 0 | 2 | 4 |
+| documents | 0 | 3 | 0 | 0 | 2 | 3 |
 | mindmap | 0 | 8 | 2 | 0 | 7 | 10 |
 | ui-modernisation | 0 | 65 | 0 | 0 | 23 | 65 |
 | timeline | 0 | 0 | 0 | 0 | 4 | 0 |
 | world-class | 0 | 34 | 1 | 0 | 10 | 35 |
 | general | 0 | 102 | 4 | 2 | 18 | 106 |
-| all | 0 | 271 | 7 | 3 | 89 | 278 |
+| all | 0 | 270 | 7 | 3 | 89 | 277 |
 
 ## Dispatch
 
@@ -104,7 +104,6 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-documents-4202** `documents` open, M: Documents: the other '/' templates still paste plain markdown. From owner's messages of 2026-12-22 to 26, checked by hub 13's agent 2026-12-26. Evidence: message 184: maths, charts and links are cards; name the remaining templates first, then build. Still markdown in a note's editor, read from editor.js and not yet checked on screen: table, callouts and toggle, columns, contents, code block, graph, notes table, saved search, section graph, diagram
 - [ ] **L-documents-7910** `documents` open, S: The code panel's question box answers about the open file alone: 'how do I change the theme' there is read as a question about the code, with no way on to the app's help. From w-onebox-1226. Evidence: documents-codekit.js docAssistAsk posts to /documents/{id}/code-assist, which reads the open file only
 - [ ] **L-documents-8500** `documents` open, S: Opening Find moves no text down in a document or a code file, its field sits in the middle of the bar, and the line numbers' switch is easy to find. From owner 2026-12-26. Evidence: INBOX 1999, 16:30Z
-- [ ] **L-documents-8501** `documents` open, S: Offer to treat a .py document as Python, and dock its output under the code. From owner 2026-12-26, design page, yes. Evidence: INBOX 1999 16:14Z; set B P17
 
 ## mindmap
 - [ ] **L-mindmap-36** `mindmap` blocked-hardware, M: Map pick-up at 500 topics under 50 ms: trace recalc and hit tests on the first move. From BACKLOG audit 2026-12-19, BL-11-14, area performance, impact 2. Evidence: Measured 72 to 92 ms after two attempts; L-mindmap-26 not open Traced 2026-12-20 (500 topics, unthrottled): single pick-up median 116 ms, branch 61 ms; first move about 56 ms main thread: d3 handler 19 ms (wbMapEdgeContext 3.2, rigidEdge 2.4 to 5, querySelectorAll 4, getBoundingClientRect 2.6), drag hit test forcing 14.4 ms (style 3, layout 3, prepaint 7), paint 6, layerize 6.6, commit 6; will-change: translate on #wb-html-layer made no difference. Worker graph9 2026-12-21: not attempted; needs a measured 4x trace loop with repeated failed attempts behind it, and no change was made (boot bytes at 0 headroom unchanged). Worker graph10 2026-12-21: not reached (context limit after the graph and boot traces); no change. Worker graph11 2026-12-21: mapperf booked the hover onto the topic with the press and first move (hover 14 to 23 ms at 500 topics, 1x); now its own step, as the pan's is. After: branch pick-up 37 to 49 ms over 5 runs (under 50); the first single pick-up 47 to 111 ms (median 70), the first drag after the open, so first-use costs (cold code, first style of the drag classes, idle warms) land in it. Press plus first move profiled: JS about 25 ms, none over 4 ms (wbMapBranchDragOrigin 9.6 incl. wbCaptureBulkMoveOrigin 8.6, wbMapEdgeContext 3.7); the rest is hit tests (9 ms traced), style, prepaint and paint of the 500-topic DOM. Next: trace the first single pick-up against a second one on the same board to name the first-use cost. Worker visual2 2026-12-21: at 500 topics 1x after the L-mindmap-49 cuts, pick-up drag 118/108 ms, branch 55/63 (2 runs); a trace of the drag's first step has main thread 70 ms: JS 20, Layerize 20, LayoutView::HitTest 13, paint 6, style 5. The JS is no longer the bulk; the layerize and hit test of 500 topics are the renderer's, measured on a software raster here, so the under-50 ms target needs a reading on the owner's hardware. Checked 2026-12-21 (w-hw-rest): not doable here; it needs a real GPU raster; Chromium here is software-rasterised (drawImage and layerize cost differ by an order), so a number measured here cannot decide the row.
@@ -185,7 +184,7 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-ui-modernisation-8505** `ui-modernisation` open, M: The Notebook constellation is easy to use: the picked note stays centred in the free space, no tooltip over the picked note, moving and zooming obvious, one bar. From owner 2026-12-26. Evidence: INBOX 1999, 15:50Z
 - [ ] **L-ui-modernisation-8506** `ui-modernisation` open, L: One rail and one line instead of three bars, and hold Alt to see every key. From owner 2026-12-26, design page, yes. Evidence: INBOX 1999 16:14Z; set A shell, keys; w-design-blend
 - [ ] **L-ui-modernisation-8507** `ui-modernisation` open, L: Today on the Dashboard: one sentence, one box, one floor of tiles. From owner 2026-12-26, design page, yes. Evidence: INBOX 1999 16:14Z; set A today; w-design-blend
-- [ ] **L-ui-modernisation-8508** `ui-modernisation` open, M: Margin whisper: past notes beside what is being written. From owner 2026-12-26, design page, yes. Evidence: INBOX 1999 16:14Z; set B C06
+- [ ] **L-ui-modernisation-9500** `ui-modernisation` open, S: Notes hidden with Not this can be seen and brought back after the toast has gone. From worker w-whisper, first-time tester 2026-12-26. Evidence: frontend/js/margin-reader.js marginSavePlace: kept in the browser's prefs, forty places, no list
 
 ## timeline
 

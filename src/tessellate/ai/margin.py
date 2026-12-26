@@ -85,7 +85,7 @@ _JUDGED = {"contradicts", "repeats", "answers", "unrelated"}
 #: nothing in common ("went better than expected").
 _SAYING = frozenset(
     """
-    able accept actually agree agreed almost already amount another anyone anything away bad best better bit bother certain certainly chance come
+    able accept actually agree agreed almost already amount another anyone anything away back bad best better bit bother came certain certainly chance come
     coming decide decided different difficult easy enough expect expected everyone everybody everything far find found get getting
     glad gone great guess half happen happened hard hope hoped hoping instead know known leave left likely little lot maybe mostly
     move need needed needs never nice nobody nothing often people perhaps place plan possible possibly pretty probably quick quickly quite
@@ -240,10 +240,11 @@ def _date_card(paragraph: str, now: datetime) -> dict | None:
     except Exception:  # noqa: BLE001
         logger.debug("_date_card: fell back", exc_info=True)
         return None
-    if not mentions:
+    #: "Last year" is a date with nothing left to be reminded of.
+    ahead = ((one, one.at if isinstance(one.at, datetime) else datetime(one.at.year, one.at.month, one.at.day, 9)) for one in mentions)
+    mention, at = next(((one, at) for one, at in ahead if at.replace(tzinfo=None) > now.replace(tzinfo=None)), (None, None))
+    if mention is None:
         return None
-    mention = mentions[0]
-    at = mention.at if isinstance(mention.at, datetime) else datetime(mention.at.year, mention.at.month, mention.at.day, 9)
     return {
         "kind": "date",
         "text": f"A date: {mention.phrase}. Make a reminder?",

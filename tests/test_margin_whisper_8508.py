@@ -134,6 +134,11 @@ def test_a_private_page_being_written_reaches_no_meaning_model_either(client, mo
     assert seen == ["the meaning model", None]
 
 
+def test_a_date_gone_by_offers_no_reminder(client):
+    assert _read(client, "We planted the hedge along the lane last year and it took.") == []
+    assert [c["kind"] for c in _read(client, "The hedge man is booked, tomorrow at noon.")] == ["date"]
+
+
 # --- the page -------------------------------------------------------------------
 
 
@@ -199,3 +204,10 @@ def test_the_reader_keeps_to_the_page_it_is_on():
     assert "marginClear()" in _function("marginAsk").split("marginLoadPlace")[0], "back from a blank line, the notes come back"
     assert "place !== marginState.place" in _function("marginCard"), "Undo puts it back on the page it was hidden from"
     assert "card.paragraph" in _function("marginRemind"), "a date keeps the words it was read in"
+
+
+def test_it_turns_off_from_where_it_shows_and_says_the_way_back():
+    assert "Turn off the margin reader" in _function("marginRender")
+    assert '["Undo", () => marginState.on || marginToggle()]' in _function("marginToggle")
+    off = _function("marginAsk").split("reply.off")[1]
+    assert "marginClear()" in off.split("return")[0], "switched off in Settings, the notes leave the page"

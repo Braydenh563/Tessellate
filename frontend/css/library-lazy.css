@@ -7901,10 +7901,11 @@ Every other embed in this editor draws an *object* through the renderer
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: var(--space-2);
   padding-inline: var(--space-3) 0;
   color: var(--muted);
   font-size: var(--text-sm);
+  gap: 0;
+  white-space: nowrap;
 }
 .doc-margin-head > button {
   pointer-events: auto;

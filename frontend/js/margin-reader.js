@@ -166,6 +166,14 @@
     marginRender(marginState.cards.filter((one) => one !== card));
   }
 
+  //: The first time, where they all go off: the one line on a phone has no head to hold the switch.
+  function marginHiddenSaid() {
+    const first = !marginHiddenSaid.said;
+    marginHiddenSaid.said = true;
+    if (!first) return "Hidden here from now on.";
+    return `Hidden here from now on. ${marginNote() ? "The notepad button below the note" : "Margin reader, in the document's ⋯ menu,"} turns them all off.`;
+  }
+
   function marginCard(card) {
     const box = document.createElement("article");
     box.className = `doc-margin-card is-${card.kind}`;
@@ -220,7 +228,7 @@
       const held = box.contains(document.activeElement);
       marginDrop(card);
       if (held) marginFocus() || marginBack();
-      toast("Hidden here from now on.", false, {
+      toast(marginHiddenSaid(), false, {
         action: ["Undo", () => {
           //: Another page opened since: the note comes back on the page it was hidden from.
           if (place !== marginState.place) {
@@ -337,7 +345,10 @@
       learned.setAttribute("aria-label", learned.textContent.trim());
       learned.classList.add("icon-only");
       learned.querySelector(".ph-text")?.remove();
-      head.append(from, learned);
+      const off = smallButton("ph:eye-slash", "Turn off the margin reader", marginToggle);
+      off.classList.add("icon-only");
+      off.setAttribute("aria-label", "Turn off the margin reader");
+      head.append(from, learned, off);
       const list = document.createElement("div");
       list.className = "doc-margin-cards";
       for (const card of cards) list.append(marginCard(card));
@@ -408,6 +419,7 @@
       marginState.asked = at.text;
       if (judge) marginState.judged = at.text;
       if (reply.off) {
+        marginClear();
         if (prefs.get(MARGIN_KEY, null) === "1") marginOffNote();
         return;
       }
@@ -460,6 +472,8 @@
       // A private window can refuse storage; the switch still applies for now.
     }
     applyMarginReader(!marginState.on);
+    //: It is one switch for documents and notes, so turning it off here says so, with the way back.
+    if (!marginState.on) toast("Earlier notes are off, in documents and in notes.", false, { action: ["Undo", () => marginState.on || marginToggle()] });
   }
 
   $("doc-margin-reader")?.addEventListener("click", marginToggle);
