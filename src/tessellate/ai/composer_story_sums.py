@@ -68,7 +68,7 @@ _EACH = (
 
 def _times(low: str) -> str | None:
     found = next((m for pattern in _EACH if (m := pattern.search(low))), None)
-    if not found or len(re.findall(r"\d[\d,.]*", low)) != 2 or "%" in low:
+    if not found or len(re.findall(r"\d[\d,.]*", low)) != 2 or "%" in low or re.search(r"\b(?:only|but|free|owe)\b", low):
         return None
     first, second = _num(found[1]), _num(found[2])
     return f"**{_money(low, first * second)}**. {_say(first)} × {_say(second)} = {_say(first * second)}."
@@ -173,35 +173,6 @@ def _at_that_rate(low: str) -> str | None:
     one = _num(found[3]) / _num(found[1])
     whole = one * _num(found[4])
     return f"**{_money(low, whole)}**. One is {_say(_num(found[3]))} ÷ {_say(_num(found[1]))} = {_say(one)}, so {_say(_num(found[4]))} come to {_say(whole)}."
-
-
-#: "takes 2.5 hours and i start at 4, when is it done".
-_ENDS = re.compile(r"(?P<n>\d+(?:\.\d+)?) (?P<unit>hours?|hrs?|minutes?|mins?)\b(?: and (?P<more>\d+) (?:minutes?|mins?))?.*?\b(?:start(?:s|ing)?|begin|leave|put it in|goes in|go in)\b.*?\bat (?P<h>\d{1,2})(?:[:.](?P<m>\d\d))? ?(?P<half>am|pm)?\b", re.I)
-
-
-def _ends_at(low: str) -> str | None:
-    found = _ENDS.search(low)
-    if not found or not re.search(r"\bwhen\b|\bwhat time\b|\bfinish|\bdone\b|\bready\b", low):
-        return None
-    took = _num(found["n"]) * (60 if found["unit"].startswith("h") else 1) + int(found["more"] or 0)
-    start = int(found["h"]) % 24 * 60 + int(found["m"] or 0)
-    if found["half"] and int(found["h"]) <= 12:
-        start = int(found["h"]) % 12 * 60 + int(found["m"] or 0) + (720 if found["half"].lower() == "pm" else 0)
-    end = int(start + took) % 1440
-    began = f"{found['h']}{':' + found['m'] if found['m'] else ''}{' ' + found['half'] if found['half'] else ''}"
-    return f"**{_clock(end, start, bool(found['half']))}**. That is {began} plus {_lasting(int(took))}."
-
-
-def _clock(end: int, start: int, half: bool) -> str:
-    """Minutes of the day as a time, written as the start was: with am and pm, on a 24-hour clock, or bare."""
-    if half:
-        return f"{(end // 60) % 12 or 12}:{end % 60:02d} {'pm' if end >= 720 else 'am'}"
-    return f"{end // 60 if start >= 780 else (end // 60 - 1) % 12 + 1}:{end % 60:02d}"
-
-
-def _lasting(took: int) -> str:
-    hours, minutes = divmod(took, 60)
-    return " and ".join(p for p in (f"{hours} hour{'s' * (hours != 1)}" if hours else "", f"{minutes} minutes" if minutes else "") if p)
 
 
 #: Grams in one level US cup, for the things people ask about.
@@ -329,7 +300,7 @@ def _rounded(low: str) -> str | None:
         value = Decimal(found[1].replace(",", "")).quantize(Decimal(1).scaleb(-places), ROUND_HALF_UP)
         return f"**{value:,f}**."
     dozen = re.search(r"\b(\d+|a|half a) dozen\b", low)
-    if dozen and re.search(r"\bhow (?:much|many)\b", low):
+    if dozen and re.search(r"\bhow (?:much|many)\b", low) and len(re.findall(r"\d+", low)) == dozen[1].isdigit():  # 18 boxes of a dozen is another sum
         count = {"a": 1, "half a": 0.5}.get(dozen[1]) or int(dozen[1])
         return f"**{_say(count * 12)}**. A dozen is 12."
     return None
@@ -449,7 +420,7 @@ def _part_of(low: str) -> str | None:
 def _paid(low: str) -> str | None:
     """Pay by the hour, over the week, the month and the year."""
     found = _PAID.search(low)
-    if not found or re.search(r"%|\btax\b", low):
+    if not found or re.search(r"%|\btax\b", low) or len(re.findall(r"\d[\d,.]*", low)) != 2:  # tips or a second job would be left out
         return None
     rate, hours = (_num(found[1]), _num(found[2])) if found[1] else (_num(found[6]), _num(found[4]))
     per = found["per"] or found["per2"]
@@ -464,7 +435,7 @@ def _paid(low: str) -> str | None:
 
 #: These read their own shape whole, so they need no asking word beside them ("yearly pay?").
 _CERTAIN = (_in_ratio, _split_bill, _part_left, _before, _part_of, _paid, _flour)
-_KINDS = (_ends_at, _saved_up, _by_what_percent, _at_that_rate, _saved, _worked_by, _tipped, _rounded, _priced, _clocked, _scaled, _shared, _times, _kept)
+_KINDS = (_saved_up, _by_what_percent, _at_that_rate, _saved, _worked_by, _tipped, _rounded, _priced, _clocked, _scaled, _shared, _times, _kept)
 
 
 def answer(request: Request) -> str | None:

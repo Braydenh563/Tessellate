@@ -18,6 +18,7 @@ from tessellate.ai import (
     composer_draft,
     composer_figures_said,
     composer_known,
+    composer_ledger_sums,
     composer_maths,
     composer_maths_figures,
     composer_origins,
@@ -723,6 +724,11 @@ def _settled(made: General | None) -> bool:
     return made is not None and made.kind not in _ONLY_NEAR and not (made.kind == "sides" and made.loose)
 
 
+def _figured(request: Request, today: datetime.date) -> str | None:
+    """A sum whose figures are all in the ask: the reader of each kind of question, then the reader of a story."""
+    return composer_figures_said.answer(request, today) or composer_ledger_sums.answer(request, today)
+
+
 def _answer(question: str, today: datetime.date, seed: str = "") -> General | None:
     if (first := urgent(question)) is not None:
         return first
@@ -733,7 +739,7 @@ def _answer(question: str, today: datetime.date, seed: str = "") -> General | No
         return made
     if not request.low and not request.given:
         return None
-    if (made := composer_figures_said.answer(request, today)) is not None:  # every figure it holds has its place
+    if (made := _figured(request, today)) is not None:  # every figure it holds has its place
         return General(made, "maths")
     if request.given:
         return _one(request, today)
@@ -876,7 +882,7 @@ def complete_as_typed(text: str) -> bool:
         return True
     if request.given:
         return request.act == "rewrite" or composer_small_asks.by_letter(request.low)
-    if re.search(r"\d", text) and composer_story_sums.answer(request) is not None:
+    if re.search(r"\d", text) and (composer_ledger_sums.answer(request, datetime.date.min.replace(year=2000)) or composer_story_sums.answer(request)) is not None:
         return True
     return bool(re.search(r"\d", text)) and composer_maths.answer(request) is not None
 

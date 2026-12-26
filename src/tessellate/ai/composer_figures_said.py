@@ -97,7 +97,8 @@ _WAYS = re.compile(rf"\b{N} (?:ways|people|of us|friends)\b|\b(?:between|among) 
 def _tip_split(low: str) -> str | None:
     """"bill is 84, 10% tip, split 4 ways": the tip on, then the shares."""
     rates, ways = re.findall(_PC, low), _WAYS.search(low)
-    if len(rates) != 1 or not re.search(r"\b(?:tip|service)\b", low) or not ways or not re.search(r"\b(?:split|each|shar\w*|divid\w*|per person)\b", low):
+    uneven = re.search(r"\bno \w+\b|\bonly\b|\bif i (?:had|didn't|didnt)\b", low)  # "my share if i had no wine" is not an even split
+    if uneven or len(rates) != 1 or not re.search(r"\b(?:tip|service)\b", low) or not ways or not re.search(r"\b(?:split|each|shar\w*|divid\w*|per person)\b", low):
         return None
     count = float(next(g for g in ways.groups() if g))
     bill = figures(re.sub(_PC, " ", low[:ways.start()] + " " + low[ways.end():]))
