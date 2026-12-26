@@ -429,14 +429,13 @@ FRONT_TOPICS: list[dict] = [
         ),
         "body": (
             "Notes, Goals and lists holds them.\n"
-            "## Make and tick\n- A goal has steps, a progress bar and an optional target day; a list holds things to cross off.\n"
-            "- New goal takes a name, term, target day and steps; New list takes a name.\n"
+            "## Make and tick\n- A goal has steps and a progress bar; a list holds things to cross off.\n"
+            "- New goal takes a name, term, day, space and steps; New list takes a name.\n"
             "- The add line adds a step, the box ticks it, the cross removes it.\n"
             "- A card's menu renames, dates, finishes or deletes it.\n"
             "## Across the app\n- The bar filters goals and lists.\n"
-            "- A goal or list is in one space, or in none, and one in none shows in every space.\n"
-            "- New goal asks which; a card's menu has Move to space… and Take out of its space.\n"
-            "- One in a private space is sealed with it, steps and all, and is out of sight while the space is locked.\n"
+            "- One in no space shows everywhere; a card's menu has Move to space….\n"
+            "- A private space seals its own.\n"
             "- A step with a day, like remind me about Fix the graph friday, becomes a reminder.\n"
             "- Ticking the reminder ticks the step.\n"
             "- A date written in a goal or step shows as a chip that sets the target day or a reminder.\n"
