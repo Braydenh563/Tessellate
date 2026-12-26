@@ -142,7 +142,7 @@ def more_topic() -> dict:
                 "/time, /open, /new and /list are read as the plain sentence they stand for.",
                 "So \"/new buy milk\" and \"create a note: buy milk\" are one thing, and a note is made only once you confirm.",
                 "A command typed without the words it needs says how to type it and offers examples to tap.",
-                "Typing /made, /edited or /list on its own opens a stepped panel above the box: which kinds, which period, which word.",
+                "Typing /edited or /list on its own opens a stepped panel above the box: which kinds, which period, which word.",
                 "The panel fills the line as you tap, with Back and Cancel.",
             )),
             ("A slip, or two at once", (

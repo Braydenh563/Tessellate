@@ -1,11 +1,10 @@
-// chat-steps.js: a bare /made, /edited or /list in the chat box opens a stepped panel (which type, which period, which word) that
+// chat-steps.js: a bare /edited or /list in the chat box opens a stepped panel (which type, which period, which word) that
 // fills the command line as it goes, with Back and Cancel (L-chat-1110, the owner 2026-10-12). Preloaded with the quickNote bundle.
-// No model, nothing fetched: the steps mirror the guides `ai/slash_extra.py` and `ai/slash_more.py` answer a bare command with.
+// No model, nothing fetched. /made takes one choice, which the "/" argument strip offers (slash-args.js).
 (() => {
   const PERIODS = ["today", "yesterday", "this week", "last week", "this month", "last month"];
   //: One entry per command: its steps in order. `multi` is a set of checkboxes, `lead` the word that joins its step onto the line.
   const CHAT_STEPS = {
-    made: [{ ask: "When?", options: PERIODS }],
     edited: [{ ask: "When?", options: PERIODS }],
     list: [
       { ask: "Which kinds?", multi: true, options: ["notes", "documents", "boards", "mind maps", "reminders", "files", "meetings"] },
@@ -17,7 +16,7 @@
 
   //: The command a draft is, bare: "/made" and nothing else, so a command with its words typed is the person's own.
   function chatStepsBare(text) {
-    const found = /^\/(made|edited|list)\s*$/i.exec(text || "");
+    const found = /^\/(edited|list)\s*$/i.exec(text || "");
     return found ? found[1].toLowerCase() : "";
   }
 
