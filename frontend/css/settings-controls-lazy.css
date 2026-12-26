@@ -263,7 +263,8 @@
 #settings-modal .tool-row.setting-check > span > * {
   grid-column: 1;
 }
-#settings-modal .setting-check:not(.tool-picker > *) > :is(.setting-hint-toggle, .graph-help-toggle) {
+#settings-modal .setting-check:not(.tool-picker > *) > .setting-hint-toggle,
+#settings-modal .setting-check:not(.tool-picker > *) > .graph-help-toggle {
   grid-area: 1 / 2;
 }
 #settings-modal .setting-check:not(.tool-picker > *) > input[type="checkbox"] {
@@ -1651,4 +1652,22 @@
   #settings-modal .modal-card {
     overflow: clip;
   }
+}
+
+/* **A fold off screen costs a setting nothing** (L-general-6454): a custom property written on the root restyles every
+   element that is drawn, and with its folds open this page was 1,450 of the window's 1,960. The browser now skips a fold's
+   body until it is near the view; find in page and a jump to a heading still reach it, and the clip margin keeps the rings
+   that stand a few pixels out. A skipped body holds its own margins, so the space under a heading is the summary's alone. */
+#settings-appearance .settings-group[open]::details-content {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 600px;
+  overflow-clip-margin: var(--space-5);
+}
+#settings-appearance .settings-group > summary + p,
+#settings-appearance .settings-group > summary + .setting-label,
+#settings-appearance .settings-group > summary + .help-body.hidden + .glass-sample,
+#settings-appearance .settings-group > summary + .help-body.hidden + .screensaver-room,
+#settings-appearance .settings-group > summary + .fold-help-wrap,
+#settings-appearance .advanced-css > summary {
+  margin-top: 0;
 }

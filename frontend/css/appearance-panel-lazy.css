@@ -318,7 +318,8 @@
 #appearance-panel .tool-row.setting-check > span > * {
   grid-column: 1;
 }
-#appearance-panel .setting-check:not(.tool-picker > *) > :is(.setting-hint-toggle, .graph-help-toggle) {
+#appearance-panel .setting-check:not(.tool-picker > *) > .setting-hint-toggle,
+#appearance-panel .setting-check:not(.tool-picker > *) > .graph-help-toggle {
   grid-area: 1 / 2;
 }
 #appearance-panel .setting-check:not(.tool-picker > *) > input[type="checkbox"] {

@@ -7,6 +7,10 @@ below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
 
+- Lag: a drag on a look slider in Appearance (glass, corners, shadow, background strength) keeps the thumb's sixty frames (30 to 45 ms of work a frame before, 6 to 10 after): the Glass sample and the background follow it at once, the page as soon as it rests, and the number is stored once, on release.
+- Lag: the Timeline no longer lays its page out a second time to put the day beside it at its top.
+- Lag: a change in Appearance restyles only what is on screen, not the folds above and below it (92 to 45 ms of style a change with every fold open), its cards are built once and not at every press (11 to 2 ms), and the background's switch leaves the rest of Settings alone.
+- Lag: the animated background finds out whether something covers it without laying the page out (up to 266 ms every two seconds before, none now).
 - Lag: with a notice on screen, opening Appearance in Settings no longer lays the page out about thirty times to place the notice (forced layout 900 to 1,580 ms before, 115 to 330 ms after, at four times CPU slowdown).
 - The app no longer goes back to its loading screen by itself when an updated background worker takes over.
 - Companions: the desktop companion wears the look you chose (your name's own, a saved one or a persona's) instead of always falling back to Atlas; Atlas's feet show when it stands on the bottom bar.
