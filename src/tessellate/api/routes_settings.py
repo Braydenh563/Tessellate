@@ -374,7 +374,7 @@ class PreferencesBody(BaseModel):
     birthday: str | None = Field(default=None, max_length=10, pattern=r"^(\d{4}-\d{2}-\d{2})?$")
     season_locale: str | None = Field(default=None, max_length=35)
     #: Settings, General, State or region (L-timeline-20): "AU-QLD", or "" for most states.
-    holiday_region: str | None = Field(default=None, max_length=43, pattern=r"^([A-Z]{2}-[^<>\x00-\x1f]{1,40})?$")
+    holiday_region: str | None = Field(default=None, max_length=43, pattern=r"^([A-Z]{2}(-[^<>\x00-\x1f]{1,40})?)?$")
     #: Minutes of no use after which the search-by-meaning model is dropped from
     #: memory (decision 62; it loads again on the next search or save). 0 keeps it.
     embedder_idle_unload_minutes: int | None = Field(default=None, ge=0, le=1440)

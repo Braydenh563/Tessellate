@@ -31,12 +31,19 @@ EXCEPT_MONTHS = lazy_compile(rf"\b{_NOT}(?P<months>{_MONTH_LIST})")
 EXCEPT_HOLIDAYS = lazy_compile(
     rf"\b{_NOT}(?:bank|public)[\s-]holidays?(?:\s(?:in|for)\s(?P<country>{'|'.join(_COUNTRIES)}))?\b"
 )
-_ORDER = ("FREQ", "INTERVAL", "BYDAY", "BYMONTHDAY", "BYMONTH", "BYSETPOS", "HOLIDAYS", "UNTIL")
+_DATE = rf"(?:\d{{1,2}}(?:st|nd|rd|th)?(?:\sof)?\s(?:{_MONTH})|(?:{_MONTH})\s\d{{1,2}}(?:st|nd|rd|th)?)(?:\s(?:19|20)\d\d)?(?![\w'\u2019])"
+EXCEPT_DATES = lazy_compile(rf"\b{_NOT}(?P<dates>{_DATE}(?:(?:\s?,\s?(?:and\s)?|\s(?:and|or|nor)\s)(?:on\s)?(?:the\s)?{_DATE}){{0,5}})")
+#: The rule parts that take days out which RRULE has no word for: the calendar file says them as dates.
+APP_ONLY = ("HOLIDAYS", "NOTON")
+_ORDER = ("FREQ", "INTERVAL", "BYDAY", "BYMONTHDAY", "BYMONTH", "BYSETPOS", "HOLIDAYS", "NOTON", "UNTIL")
 
 
 def left_out(limit: str, locale: str | None = None) -> dict[str, str] | None:
     """The rule parts that leave out what these words name, or None when they name neither months nor holidays."""
     low = limit.lower()
+    if found := EXCEPT_DATES.fullmatch(low):
+        dates = [_dated(one) for one in lazy_compile(_DATE).findall(found["dates"])]
+        return {"NOTON": ",".join(dates)} if all(dates) else None
     if found := EXCEPT_MONTHS.fullmatch(low):
         out = {_MONTHS[m] for m in lazy_compile(_MONTH).findall(found["months"])}
         return {"BYMONTH": ",".join(str(m) for m in range(1, 13) if m not in out)}
@@ -44,6 +51,17 @@ def left_out(limit: str, locale: str | None = None) -> dict[str, str] | None:
         region = _COUNTRIES[found["country"]] if found["country"] else home_region(locale)
         return {"HOLIDAYS": region or UNKNOWN}
     return None
+
+
+def _dated(said: str) -> str:
+    """"25 december" as `1225`, with a year `20261225`; "" for a day no month has."""
+    day, year = (lazy_compile(r"(?<!\d)\d{1,2}(?!\d)").search(said), lazy_compile(r"(?:19|20)\d\d").search(said))
+    month = _MONTHS[lazy_compile(_MONTH).search(said)[0]]
+    try:
+        date(int(year[0]) if year else 2000, month, int(day[0]))
+    except ValueError:
+        return ""
+    return f"{year[0] if year else ''}{month:02}{int(day[0]):02}"
 
 
 def with_parts(rule: str, extra: dict[str, str]) -> str:
@@ -62,6 +80,8 @@ def skipped(day: date, parts: dict) -> bool:
     """Whether the rule's months or holidays leave this day out."""
     months = parts.get("BYMONTH")
     if months and str(day.month) not in months.split(","):
+        return True
+    if "NOTON" in parts and {f"{day:%m%d}", f"{day:%Y%m%d}"} & set(parts["NOTON"].split(",")):
         return True
     return "HOLIDAYS" in parts and is_holiday(day, parts["HOLIDAYS"])
 
@@ -85,7 +105,12 @@ def month_words(parts: dict) -> str:
 
 
 def except_words(parts: dict) -> str:
-    return month_words(parts) + (" except public holidays" if "HOLIDAYS" in parts else "")
+    named = []
+    for said in parts["NOTON"].split(",") if "NOTON" in parts else []:
+        day = date(int(said[:-4] or 2000), int(said[-4:-2]), int(said[-2:]))
+        named.append(f"{day.day} {localised_days(day.strftime('%B'))}" + (f" {day.year}" if said[:-4] else ""))
+    dates = f" except on {listed(named)}" if named else ""
+    return month_words(parts) + dates + (" except public holidays" if "HOLIDAYS" in parts else "")
 
 
 def working_day_words(parts: dict) -> str:

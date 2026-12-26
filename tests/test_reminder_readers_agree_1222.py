@@ -113,7 +113,7 @@ TABLE: list[tuple[str, str, Due | str]] = [
     ("T", "take bins out every friday until 1 march", Due("2026-12-25 09:00", "Take bins out", "FREQ=WEEKLY;UNTIL=20270301")),
     ("T", "standup every weekday until 1 march at 7am", Due("2026-12-23 07:00", "Standup", "FREQ=WEEKLY;BYDAY=MO,TU,WE,TH,FR;UNTIL=20270301")),
     ("T", "take bins out every friday from 4 january to 1 march", Due("2027-01-08 09:00", "Take bins out", "FREQ=WEEKLY;UNTIL=20270301")),
-    ("T", "standup every weekday except 25 december", "except 25 december"),
+    ("T", "standup every weekday except 25 december", Due("2026-12-23 09:00", "Standup", "FREQ=WEEKLY;BYDAY=MO,TU,WE,TH,FR;NOTON=1225")),
     ("T", "gym on mondays not in august", Due("2026-12-28 09:00", "Gym", "FREQ=WEEKLY;BYDAY=MO;BYMONTH=1,2,3,4,5,6,7,9,10,11,12")),
     ("T", "pay card on the last weekday of the month", Due("2026-12-31 09:00", "Pay card", "FREQ=MONTHLY;BYDAY=MO,TU,WE,TH,FR;BYSETPOS=-1")),
     ("T", "team call every day except friday at 9am", Due("2026-12-23 09:00", "Team call", "FREQ=WEEKLY;BYDAY=MO,TU,WE,TH,SA,SU")),

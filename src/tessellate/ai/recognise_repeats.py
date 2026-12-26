@@ -14,8 +14,8 @@ import re
 from datetime import date, time
 from typing import Callable
 
-from tessellate.ai.repeat_exceptions import EXCEPT_HOLIDAYS, EXCEPT_MONTHS, UNKNOWN, except_words, working_day_words
-from tessellate.ai.recognise_windows import _MONTHS, _ORDINAL_N, _PARTS, _WEEKDAY_CODES, HOLIDAY_NAMES, _amount, home_region
+from tessellate.ai.repeat_exceptions import EXCEPT_DATES, EXCEPT_HOLIDAYS, EXCEPT_MONTHS, UNKNOWN, except_words, working_day_words
+from tessellate.ai.recognise_windows import _MONTHS, _ORDINAL_N, _PARTS, _WEEKDAY_CODES, HOLIDAY_NAMES, _amount, home_region, _season_first_months
 from tessellate.core.listing import listed
 from tessellate.core.lazyre import lazy_compile
 from tessellate.core.calendar_words import ORDINALS, WEEKDAYS, WEEKDAY_ALT_LOWER, localised_days
@@ -123,7 +123,7 @@ def _narrowed_words(parts: dict) -> str:
     """A repeat with days left out, or counted in working days, said back."""
     if "BYSETPOS" in parts:
         return working_day_words(parts)
-    plain = ";".join(f"{k}={v}" for k, v in parts.items() if k not in ("BYMONTH", "HOLIDAYS"))
+    plain = ";".join(f"{k}={v}" for k, v in parts.items() if k not in ("BYMONTH", "HOLIDAYS", "NOTON"))
     return rule_words(plain) + except_words(parts)
 
 
@@ -157,7 +157,7 @@ def rule_words(rule: str) -> str:
     parts = dict(item.split("=", 1) for item in rule.split(";") if "=" in item)
     n = int(parts.get("INTERVAL", 1))
     every = "every other" if n == 2 else f"every {n}" if n > 1 else "every"
-    if "BYSETPOS" in parts or "BYMONTH" in parts or "HOLIDAYS" in parts:
+    if parts.keys() & {"BYSETPOS", "BYMONTH", "HOLIDAYS", "NOTON"}:
         return _narrowed_words(parts)
     codes = [c for c in parts.get("BYDAY", "").split(",") if c]
     if codes:
@@ -222,7 +222,7 @@ def _days_left_out(low: str, repeat: tuple[int, int]) -> re.Match | None:
     """"not in august" or "except bank holidays", said outside the repeat's own words."""
     if not any(word in low for word in _LEAVING):
         return None
-    for pattern in (EXCEPT_MONTHS, EXCEPT_HOLIDAYS):
+    for pattern in (EXCEPT_DATES, EXCEPT_MONTHS, EXCEPT_HOLIDAYS):
         if (found := pattern.search(low)) and (found.end() <= repeat[0] or found.start() >= repeat[1]):
             return found
     return None
@@ -254,7 +254,9 @@ _ONE_DAY = lazy_compile(r"(?<!\d)\d{1,2}(?!\d)|(?:mon|tues|wednes|thurs|fri|satu
 
 
 #: A whole month as an end: "until march" stops before it, "until the end of march" or "through march" takes it in.
-_A_MONTH = lazy_compile(rf"(?:(?P<part>start|beginning|middle|end)\sof\s(?:the\s)?)?(?P<month>{_MONTH})(?:\s(?P<year>(?:19|20)\d\d))?")
+_A_MONTH = lazy_compile(rf"(?:(?P<part>start|beginning|middle|end)\sof\s(?:the\s)?)?(?P<month>{_MONTH}|spring|summer|autumn|winter)(?:\s(?P<year>(?:19|20)\d\d))?")
+#: "until 2027" stops before it, "through 2027" or "until the end of 2027" takes it in.
+_A_YEAR = lazy_compile(r"(?:(?P<part>start|beginning|end)\sof\s(?:the\s)?)?(?P<year>20\d\d)")
 
 
 def _ends_on(low: str) -> tuple[str, object] | None:
@@ -263,7 +265,14 @@ def _ends_on(low: str) -> tuple[str, object] | None:
         return None
     if month := _A_MONTH.fullmatch(found[2]):
         part = month["part"] or ("end" if found[1] in ("through", "to", "-") else "start")
-        return "month", (_MONTHS[month["month"]], {"beginning": "start"}.get(part, part), int(month["year"] or 0))
+        part, year = {"beginning": "start"}.get(part, part), int(month["year"] or 0)
+        if first := _season_first_months().get(month["month"]):  # three months from its first
+            number = (first + {"start": 0, "middle": 1, "end": 2}[part] - 1) % 12 + 1
+            return "month", (number, part, year + (number < first) if year else 0)
+        return "month", (_MONTHS[month["month"]], part, year)
+    if year := _A_YEAR.fullmatch(found[2]):
+        inside = year["part"] == "end" or (not year["part"] and found[1] in ("through", "to", "-"))
+        return "on" if inside else "before", f"31 December {year['year']}" if inside else f"1 January {year['year']}"
     if _ONE_DAY.search(found[2]):
         return ("before" if found[1] == "before" else "on", found[2])
     return None

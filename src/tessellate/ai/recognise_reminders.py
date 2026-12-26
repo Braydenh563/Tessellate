@@ -46,7 +46,7 @@ _TIME_KINDS = frozenset({"date", "datetime", "time", "range", "recurrence", "ale
 STORED_RULE = lazy_compile(
     r"FREQ=(?:DAILY|WEEKLY|MONTHLY|YEARLY)(?:;INTERVAL=\d{1,2})?"
     r"(?:;BYDAY=(?:-1|[1-4])?(?:MO|TU|WE|TH|FR|SA|SU)(?:,(?:MO|TU|WE|TH|FR|SA|SU)){0,6})?(?:;BYMONTHDAY=\d{1,2})?"
-    r"(?:;BYMONTH=\d{1,2}(?:,\d{1,2}){0,10})?(?:;BYSETPOS=(?:-1|1))?(?:;HOLIDAYS=[A-Z]{2}(?:-[A-Z0-9]{1,6})?)?(?:;UNTIL=\d{8})?"
+    r"(?:;BYMONTH=\d{1,2}(?:,\d{1,2}){0,10})?(?:;BYSETPOS=(?:-1|1))?(?:;HOLIDAYS=[A-Z]{2}(?:-[A-Z0-9]{1,6})?)?(?:;NOTON=(?:\d{4}){1,2}(?:,(?:\d{4}){1,2}){0,5})?(?:;UNTIL=\d{8})?"
 )
 
 
@@ -196,7 +196,7 @@ def on_its_repeat(rule: str, due: datetime) -> datetime:
         return due
     if "BYSETPOS" not in parts and _on_pattern(due.date(), parts):  # its day, but one left out: the rule's next turn
         return next_occurrence(rule, due)
-    at = f"FREQ={parts['FREQ']}" + "".join(f";{k}={parts[k]}" for k in ("BYDAY", "BYMONTHDAY", "BYMONTH", "BYSETPOS", "HOLIDAYS") if k in parts)
+    at = f"FREQ={parts['FREQ']}" + "".join(f";{k}={parts[k]}" for k in ("BYDAY", "BYMONTHDAY", "BYMONTH", "BYSETPOS", "HOLIDAYS", "NOTON") if k in parts)
     return first_of(f"{at};BYHOUR={due.hour};BYMINUTE={due.minute}", due) or due
 
 
@@ -612,7 +612,9 @@ def _not_understood(said: str, text: str, spans: list, repeat: Span | None, now:
     oddly, a day that could be one of two, a repeat with an end. Without it the reminder is saved for some other time."""
     timed = [s for s in spans if s.kind in _TIME_KINDS and s.kind != "alert"]
     if repeat is not None and (limit := limit_said(text, (repeat.start, repeat.end), repeat.value)):
-        return f"\u201c{limit}\u201d would be lost: a repeat can end on a day, after a while or after a count, with no days left out. Say it that way, or give one day."
+        if "term" in limit.lower() or "school" in limit.lower():
+            return "School term and holiday dates are not known here. Give the last day instead, as in \u201cuntil 18 December\u201d."
+        return f"\u201c{limit}\u201d would be lost. A repeat can end on a day, month, season or year, or after a count, and leave out months, dates or public holidays."
     if two := which_after_next(text.lower(), now.date()):
         return two
     left = _blanked(text.lower(), spans)

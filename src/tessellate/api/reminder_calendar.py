@@ -18,6 +18,7 @@ from fastapi import HTTPException, Response
 from sqlalchemy.orm import Session
 
 from tessellate.ai import event_times, recognise_reminders
+from tessellate.ai.repeat_exceptions import APP_ONLY
 from tessellate.api.downloads import attachment_headers
 from tessellate.core import clock, deps
 from tessellate.core.config import loaded_users_clock
@@ -81,6 +82,9 @@ _ICS_PRIORITY = {"high": 1, "normal": 5, "low": 9}
 ICS_RRULE = {"daily": "DAILY", "weekly": "WEEKLY", "monthly": "MONTHLY"}
 
 
+_APP_PARTS = re.compile(rf";(?:{'|'.join(APP_ONLY)})=[^;]*")
+
+
 def repeat_zone() -> ZoneInfo | None:
     """The zone a repeat's days are counted in: the saved one, else this machine's. A rule's weekdays and months are
     the person's, so its times are written on that clock, not UTC's. None for UTC, or a machine that names no zone."""
@@ -102,7 +106,7 @@ def calendar_repeat(reminder, zone: ZoneInfo | None, whole_day: bool = False) ->
         return f"FREQ={word}"
     if not reminder.recurring.startswith("FREQ="):
         return ""
-    rule = re.sub(r";HOLIDAYS=[^;]*", "", reminder.recurring)
+    rule = _APP_PARTS.sub("", reminder.recurring)
     if whole_day or not (last := re.search(r"UNTIL=(\d{8})$", rule)):
         return rule
     end = datetime.strptime(last[1], "%Y%m%d").replace(hour=23, minute=59, second=59, tzinfo=zone or timezone.utc)
@@ -164,7 +168,7 @@ def holiday_dates(reminder, zone: ZoneInfo | None) -> list[str]:
     """`EXDATE` for the turns a public holiday takes out, `RDATE` for the working day that stands in: RRULE has no
     word for a holiday. Each is written the way the start is, at its clock on that turn's date."""
     rule = reminder.recurring
-    if ";HOLIDAYS=" not in rule:
+    if not _APP_PARTS.search(rule):
         return []
     first = loaded_users_clock(reminder.due_at).replace(tzinfo=None)
     last = first.replace(year=first.year + _HOLIDAY_YEARS, day=min(first.day, 28))
@@ -177,7 +181,7 @@ def holiday_dates(reminder, zone: ZoneInfo | None) -> list[str]:
                 return days
             days.add(at.date())
 
-    kept, raw = turns(rule), turns(re.sub(r";HOLIDAYS=[^;]*", "", rule))
+    kept, raw = turns(rule), turns(_APP_PARTS.sub("", rule))
     if zone is None:  # the start's UTC clock, on the UTC date each local turn falls on
         start = clock.aware_utc(reminder.due_at).astimezone(timezone.utc)
         head, shift, stamp = ":", start.date() - first.date(), f"T{start:%H%M%S}Z"
