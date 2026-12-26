@@ -83,6 +83,7 @@ fillBatchMore.run = (host) => {
         { label: "ph:download-simple Download .md", title: "Save notes as markdown files", description: "Save the selected notes as markdown files in one zip", run: batchExport, group: "move" },
         { label: "ph:file-doc Download as Word", title: "One Word file of the ticked notes", run: () => batchOut("asWord"), group: "move" },
         { label: "ph:printer Print or save as PDF", title: "Print the ticked notes, or save a PDF", run: () => batchOut("print"), group: "move" },
+        { label: "ph:globe Save as a web page", title: "One page that opens in any browser", run: () => batchSelection().length && saveWebCopy(batchSelection()), group: "move" },
       ],
       "More for the selected notes"
     )

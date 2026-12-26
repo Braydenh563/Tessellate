@@ -537,10 +537,11 @@ downloadBlob.printText = async (title, markdown) => {
 };
 downloadBlob.print = async (ids) => downloadBlob.printText(...(await downloadBlob.notes(ids)));
 
-//: One category, tag or search taken out, as files or on paper (L-general-4635).
-downloadBlob.rows = (how, rows) => {
+//: One category, tag or search taken out, as files, on paper or as a web page called `name` (L-general-4635).
+downloadBlob.rows = (how, rows, name = "") => {
   const ids = rows.map((note) => note.id);
   if (!ids.length) return toast("There are no notes there.", "info");
+  if (how === "web") return saveWebCopy(ids, name);
   return how === "print" ? downloadBlob.print(ids) : downloadExport("markdown", ids);
 };
 

@@ -1247,6 +1247,7 @@
   //: The whole notebook as a folder (WORLD_CLASS 25b): notes, attachments,
   //: documents and boards, which From a Tessellate folder reads back whole.
   wire("export-folder").addEventListener("click", () => downloadExport("folder"));
+  wire("export-web").addEventListener("click", () => saveWebCopy());
 
   //: One step (INBOX 464 (18)): the button opens its picker and choosing
   //: starts the import. The folder picker posts through the same function,

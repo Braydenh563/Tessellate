@@ -682,6 +682,9 @@ installStandIns({
 //: The calendar, the tasks and the reminders on paper (print-lists.js, L-general-4749): a press, and nobody reads a value.
 LAZY_MODULES.printLists = ["/js/print-lists.js"];
 installStandIns({ printLists: ["printList"] });
+//: Notes as one web page anybody can open (web-copy.js).
+LAZY_MODULES.webCopy = ["/js/web-copy.js"];
+installStandIns({ webCopy: ["saveWebCopy"] });
 //: Notes, Tasks (tasks-view.js), the card and the nesting in the Goals view's sheet.
 LAZY_MODULES.tasksView = ["/css/goals-lazy.css", "/js/capture-ask-late.js", "/js/pick-row.js", "/js/tasks-acts.js", "/js/row-select.js", "/js/list-kit.js", "/js/tasks-view.js"];
 //: Notes, Promises (promises-view.js): the drawn check and the chips are the Tasks view's.

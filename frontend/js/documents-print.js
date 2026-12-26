@@ -138,13 +138,14 @@
     }
   }
   docPaper.picked = docPaperPicked;
-  //: **Markdown that is not the open document** (a note, or several): the same paper, filled from the text itself.
-  docPaper.text = async (markdown) => {
+  //: **Markdown that is not the open document** (a note, or several): the same paper, filled from the text itself. `clean` is what
+  //: takes the controls out while it is still on the page: a file (web-copy.js) needs another cleaner than paper.
+  docPaper.text = async (markdown, clean = docExportClean.paper) => {
     const host = docPaperHost();
     try {
       renderDocPreview.fill(host, markdown, { title: "" });
       await docPaperSettled(host);
-      return docExportClean.paper(host);
+      return clean(host);
     } finally {
       host.remove();
     }

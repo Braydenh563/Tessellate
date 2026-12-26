@@ -1040,7 +1040,7 @@ onSurface("notes", () => {
     $("notes-more-menu")?.removeAttribute("open");
     openTagsSheet();
   });
-  for (const [id, how] of [["notes-download-listed", "md"], ["notes-print-listed", "print"]]) {
+  for (const [id, how] of [["notes-download-listed", "md"], ["notes-print-listed", "print"], ["notes-web-listed", "web"]]) {
     $(id).addEventListener("click", () => {
       $("notes-more-menu")?.removeAttribute("open");
       ensureModule("skills").then(() => downloadBlob.rows(how, libraryVisibleRows()));

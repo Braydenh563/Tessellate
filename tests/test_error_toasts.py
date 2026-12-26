@@ -359,6 +359,9 @@ FAULTS = {
         '"Replace in every document could not be loaded."': 'the lazy script failed to load: a file missing from the install or a broken fetch',
         '"The export could not be loaded."': 'the lazy script failed to load: a file missing from the install or a broken fetch',
     },
+    'web-copy.js': {
+        '"The web page could not be made."': 'a lazy script failed to load: a file missing from the install or a broken fetch',
+    },
     'print-lists.js': {
         '"The print dialog could not be loaded."': 'the lazy script failed to load: a file missing from the install or a broken fetch',
         '"The reminders could not be read."': 'the reminders request failed',
