@@ -1109,7 +1109,7 @@
 
     // Inline add-context / continue-thought forms (Wave B).
     if (options.actions && inlineAction && inlineAction.id === entry.id) {
-      li.appendChild(renderInlineAction(entry));
+      li.classList.toggle("is-writing", Boolean(li.appendChild(renderInlineAction(entry)).querySelector("textarea")));
     }
 
     const drawLinks = () => {

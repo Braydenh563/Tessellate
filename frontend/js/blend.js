@@ -193,7 +193,7 @@ blend.shell = () => {
   for (const id of ["library-subtabs", "notes-subtabs"]) parted.observe($(id), { subtree: true, attributes: true, attributeFilter: ["class"] });
   for (const id of ["library-view-whiteboard", "wb-canvas-view"]) $(id) && parted.observe($(id), { attributes: true, attributeFilter: ["class"] });
   //: A frame later, once the app's own watchers of the same width have moved what is theirs.
-  for (const query of [blend.wide, blend.two]) query.addEventListener("change", () => requestAnimationFrame(blend.shell.fit));
+  for (const query of [blend.wide, blend.two]) query.addEventListener("change", () => afterFrames(blend.shell.fit, 1));
 };
 const BLEND_MAIN = { notes: "#notes-new-note", library: "#library-new-doc", reminders: "#reminders-new", timeline: "#timeline-add", graph: "#graph-add-node", chat: "#chat-new", ...{ "library-subtab-docs": "#library-docs-new", "library-subtab-boards": "#wb-boards-new", "library-subtab-images": "#library-images-upload", "library-subtab-files": "#library-images-upload", "library-subtab-recordings": "#recordings-record", "library-subtab-links": "#bookmark-add", "library-subtab-contacts": "#contacts-new", "library-subtab-skills": "#skills-add-new", goals: "#goals-new-goal", tasks: "#tasks-new-task" } };
 //: These have a main button of their own beside what they make, so the line's stands back.
@@ -210,7 +210,7 @@ blend.side = () => {
     if (e.target.closest("#library-subtab-all") && libraryKind !== "all") $("library-filters").querySelector('[data-kind="all"]')?.click();
     side.classList.toggle("has-kind", libraryKind !== "all" && all.classList.contains("active"));
   });
-  for (const field of document.querySelectorAll("#tab-library .dock-search input, #tab-reminders .dock-search input")) field.placeholder = "Filter";
+  for (const field of document.querySelectorAll("#tab-library .dock-search input, #tab-reminders .dock-search input")) field.placeholder = "Search";
   return side;
 };
 
@@ -218,25 +218,18 @@ blend.side = () => {
 blend.menu = (opener, fill) => {
   const was = $("blend-more-menu");
   if (was) return was.hidePopover();
-  const menu = blend.el("div", "blend-more-menu");
+  const items = [];
+  let group = 1;
+  fill((icon, word, real) => real && items.push({ label: `${icon.replace(/^ph ph-([\w-]+).*$/, "ph:$1")} ${word}`.trim(), group, disabled: Boolean(real.disabled), run: () => real.disabled || (menu.hidePopover(), real.click()) }), () => group++);
+  //: The rows, their arrow keys and typing to one are the app's menu; the popover, its look and its place are the blend's.
+  const menu = kebabMenu(items, opener.textContent.trim() || "More").querySelector(".action-menu");
+  menu.className = "blend-more-menu";
   menu.id = "blend-more-menu";
   menu.popover = "auto";
-  menu.setAttribute("role", "menu");
-  fill((icon, word, real) => {
-    if (!real) return;
-    const b = blend.el("button", "", blend.el("i", icon), word);
-    b.type = "button";
-    b.disabled = Boolean(real.disabled);
-    b.setAttribute("role", "menuitem");
-    b.addEventListener("click", () => (menu.hidePopover(), real.click()));
-    menu.append(b);
-  }, () => menu.append(document.createElement("hr")));
-  menu.addEventListener("keydown", (e) => {
-    if (!["ArrowDown", "ArrowUp"].includes(e.key)) return;
-    e.preventDefault();
-    const all = [...menu.querySelectorAll("button:enabled")];
-    all.at((all.indexOf(document.activeElement) + (e.key === "ArrowDown" ? 1 : -1)) % all.length)?.focus();
-  });
+  for (const row of menu.querySelectorAll(".menu-item")) row.classList.remove("menu-item", "menu-item-unavailable");
+  for (const line of menu.querySelectorAll(".menu-sep")) line.replaceWith(document.createElement("hr"));
+  //: The app's Escape closes its own menus, and keeps the popover from closing itself.
+  menu.addEventListener("keydown", (e) => e.key === "Escape" && menu.hidePopover());
   menu.addEventListener("toggle", (e) => e.newState === "closed" && (menu.remove(), opener.setAttribute("aria-expanded", "false"), opener.focus()));
   document.body.append(menu);
   menu.showPopover();
@@ -244,7 +237,7 @@ blend.menu = (opener, fill) => {
   const r = opener.getBoundingClientRect();
   if (r.left < 200) Object.assign(menu.style, { left: `${r.right + 8}px`, bottom: `${Math.max(12, innerHeight - r.bottom)}px`, top: "auto", right: "auto", transformOrigin: "bottom left" });
   else Object.assign(menu.style, { right: `${innerWidth - r.right}px`, top: `${r.bottom + 6}px`, left: "auto", bottom: "auto", transformOrigin: "top right" });
-  menu.querySelector("button:enabled")?.focus();
+  menu.querySelector('button:not([aria-disabled="true"])')?.focus();
 };
 //: Everything the two bars held as a picture, by its name.
 blend.more = (opener) => blend.menu(opener, (put, rule) => {
@@ -336,6 +329,26 @@ blend.keys = () => {
 };
 
 // --- Dashboard ---------------------------------------------------------------------------------------------------------
+//: A note the box wrote can be taken back, as one written on Notes can.
+blend.offerNoteUndo = (id) => {
+  const again = async () => {
+    blend.data = null;
+    blend.dashboard();
+    await refreshEntries([id]);
+  };
+  offerUndo(
+    "Created a note",
+    "Note kept",
+    async () => {
+      await api(`/entries/${id}`, { method: "DELETE" });
+      await again();
+    },
+    async () => {
+      await api(`/entries/${id}/restore`, { method: "POST" });
+      await again();
+    }
+  );
+};
 //: **The one box.** Enter does what the lit word says; a question lights Ask, "remind me" lights Remind, a press overrides.
 blend.box = () => {
   const box = blend.el("form", "blend-box");
@@ -395,6 +408,7 @@ blend.box = () => {
       } else {
         const made = await apiJson("/entries", { method: "POST", body: JSON.stringify({ content: text, defer_filing: true }) });
         blend.floor.fresh = made.id;
+        blend.offerNoteUndo(made.id);
       }
       field.value = "";
       if (kind !== "ask") blend.data = null, blend.dashboard(), loadEntries();
@@ -416,6 +430,51 @@ blend.floor = (host, { notes, due, byId }) => {
   if (!W || !H) return;
   //: What the words under the tiles take: no tile and no name stands behind them.
   const room = H - (W < 500 ? 112 : 88);
+  const { shown, r, cells, seeds, tiles } = blend.floor.lay(notes, W, H, room);
+  const points = (x, y, size) => [0, 1, 2, 3, 4, 5].map((i) => `${(x + size * Math.sin((i * Math.PI) / 3)).toFixed(1)},${(y - size * Math.cos((i * Math.PI) / 3)).toFixed(1)}`).join(" ");
+  const svg = blend.svg("svg", { viewBox: `0 0 ${W} ${H}`, tabindex: 0, role: "application", "aria-label": `${shown.length} notes as tiles. Arrow keys move, Enter opens.` });
+  const ground = blend.svg("path", { class: "blend-cell", d: cells.map((c) => `M${points(c.x, c.y, r).replaceAll(" ", "L")}Z`).join("") }, svg);
+  ground.setAttribute("aria-hidden", "true");
+  const now = Date.now();
+  const at = new Map();
+  for (const t of tiles) {
+    const days = (now - t.note.at) / 86400000;
+    const lit = 0.74 - 0.31 * Math.min(1, Math.sqrt(Math.max(0, days) / 45));
+    t.shape = blend.svg("polygon", { points: points(t.x, t.y, r - 1.25), class: `blend-tile${t.note.id === blend.floor.fresh ? " is-new" : ""}` }, svg);
+    t.shape.style.fill = `oklch(from ${categoryDotColour(t.note.subject)} ${lit.toFixed(3)} ${(0.055 + (lit - 0.43) * 0.2).toFixed(3)} h)`;
+    at.set(t.note.id, t);
+  }
+  for (const d of due) {
+    const t = at.get(d.note);
+    if (t && !t.due) t.due = d, blend.svg("circle", { cx: t.x, cy: t.y + r * 0.52, r: Math.max(2.5, r * 0.15), class: "blend-due-dot" }, svg);
+  }
+  const joins = blend.svg("path", { class: "blend-joins" }, svg);
+  blend.floor.names(svg, seeds);
+  const says = blend.el("div", "blend-floor-says");
+  const words = blend.el("p", "");
+  says.append(words);
+  if (document.querySelector('#dash-grid > [data-widget="art"]')) says.append(blend.floor.views());
+  const rest = () => words.replaceChildren(blend.el("b", "", `${notes.length} notes`), blend.el("span", "", due.length ? "Bright is new. A dot is due." : "Bright is new."));
+  let picked = null;
+  const pick = (t) => {
+    if (t === picked) return;
+    for (const x of tiles) x.shape.classList.remove("is-picked", "is-lit");
+    picked = t;
+    host.classList.toggle("is-picking", Boolean(t));
+    if (!t) return joins.setAttribute("d", ""), rest();
+    const near = [...new Set([...t.note.to, ...notes.filter((n) => n.to.includes(t.note.id)).map((n) => n.id)])].map((id) => at.get(id)).filter(Boolean);
+    t.shape.classList.add("is-picked", "is-lit");
+    for (const n of near) n.shape.classList.add("is-lit");
+    joins.setAttribute("d", near.map((n) => `M${t.x},${t.y}L${n.x},${n.y}`).join(""));
+    words.replaceChildren(blend.el("b", "", t.note.name), blend.el("span", "", [t.note.subject, blend.when(t.note.at), t.due && `due ${blend.when(t.due.at)}`, near.length && `joined to ${near.length}`].filter(Boolean).join(", ")));
+  };
+  blend.floor.hands(svg, { tiles, r, pick, picked: () => picked });
+  rest();
+  host.replaceChildren(...host.querySelectorAll(":scope > .dash-body"), svg, says);
+  blend.floor.fresh = null;
+};
+//: Where each note's tile stands: a patch for each subject, grown cell by cell from its seed.
+blend.floor.lay = (notes, W, H, room) => {
   const shown = notes.slice(-600);
   const groups = new Map();
   for (const n of shown) groups.set(n.subject, [...(groups.get(n.subject) || []), n]);
@@ -450,24 +509,10 @@ blend.floor = (host, { notes, due, byId }) => {
     s.own.push(tile);
     tiles.push(tile);
   }
-  const points = (x, y, size) => [0, 1, 2, 3, 4, 5].map((i) => `${(x + size * Math.sin((i * Math.PI) / 3)).toFixed(1)},${(y - size * Math.cos((i * Math.PI) / 3)).toFixed(1)}`).join(" ");
-  const svg = blend.svg("svg", { viewBox: `0 0 ${W} ${H}`, tabindex: 0, role: "application", "aria-label": `${shown.length} notes as tiles. Arrow keys move, Enter opens.` });
-  const ground = blend.svg("path", { class: "blend-cell", d: cells.map((c) => `M${points(c.x, c.y, r).replaceAll(" ", "L")}Z`).join("") }, svg);
-  ground.setAttribute("aria-hidden", "true");
-  const now = Date.now();
-  const at = new Map();
-  for (const t of tiles) {
-    const days = (now - t.note.at) / 86400000;
-    const lit = 0.74 - 0.31 * Math.min(1, Math.sqrt(Math.max(0, days) / 45));
-    t.shape = blend.svg("polygon", { points: points(t.x, t.y, r - 1.25), class: `blend-tile${t.note.id === blend.floor.fresh ? " is-new" : ""}` }, svg);
-    t.shape.style.fill = `oklch(from ${categoryDotColour(t.note.subject)} ${lit.toFixed(3)} ${(0.055 + (lit - 0.43) * 0.2).toFixed(3)} h)`;
-    at.set(t.note.id, t);
-  }
-  for (const d of due) {
-    const t = at.get(d.note);
-    if (t && !t.due) t.due = d, blend.svg("circle", { cx: t.x, cy: t.y + r * 0.52, r: Math.max(2.5, r * 0.15), class: "blend-due-dot" }, svg);
-  }
-  const joins = blend.svg("path", { class: "blend-joins" }, svg);
+  return { shown, r, cells, seeds, tiles };
+};
+//: Each patch's name, on its heart.
+blend.floor.names = (svg, seeds) => {
   const named = [];
   for (const s of seeds) {
     //: The name stands on the patch's heart, its oldest and darkest tiles.
@@ -481,24 +526,9 @@ blend.floor = (host, { notes, due, byId }) => {
     word.textContent = s.name;
     word.addEventListener("click", () => blend.subject(s.name));
   }
-  const says = blend.el("div", "blend-floor-says");
-  const words = blend.el("p", "");
-  says.append(words);
-  if (document.querySelector('#dash-grid > [data-widget="art"]')) says.append(blend.floor.views());
-  const rest = () => words.replaceChildren(blend.el("b", "", `${notes.length} notes`), blend.el("span", "", due.length ? "Bright is new. A dot is due." : "Bright is new."));
-  let picked = null;
-  const pick = (t) => {
-    if (t === picked) return;
-    for (const x of tiles) x.shape.classList.remove("is-picked", "is-lit");
-    picked = t;
-    host.classList.toggle("is-picking", Boolean(t));
-    if (!t) return joins.setAttribute("d", ""), rest();
-    const near = [...new Set([...t.note.to, ...notes.filter((n) => n.to.includes(t.note.id)).map((n) => n.id)])].map((id) => at.get(id)).filter(Boolean);
-    t.shape.classList.add("is-picked", "is-lit");
-    for (const n of near) n.shape.classList.add("is-lit");
-    joins.setAttribute("d", near.map((n) => `M${t.x},${t.y}L${n.x},${n.y}`).join(""));
-    words.replaceChildren(blend.el("b", "", t.note.name), blend.el("span", "", [t.note.subject, blend.when(t.note.at), t.due && `due ${blend.when(t.due.at)}`, near.length && `joined to ${near.length}`].filter(Boolean).join(", ")));
-  };
+};
+//: The pointer and the keys on the floor: `pick` lights a tile, `picked` says which is lit.
+blend.floor.hands = (svg, { tiles, r, pick, picked }) => {
   const under = (e) => {
     const box = svg.getBoundingClientRect();
     const x = e.clientX - box.x;
@@ -513,19 +543,17 @@ blend.floor = (host, { notes, due, byId }) => {
     const t = under(e);
     if (t) blend.open(t.note);
   });
-  svg.addEventListener("focus", () => svg.matches(":focus-visible") && !picked && pick(tiles.reduce((a, b) => (b.note.at > a.note.at ? b : a), tiles[0])));
+  svg.addEventListener("focus", () => svg.matches(":focus-visible") && !picked() && pick(tiles.reduce((a, b) => (b.note.at > a.note.at ? b : a), tiles[0])));
   svg.addEventListener("blur", () => pick(null));
   svg.addEventListener("keydown", (e) => {
     const way = { ArrowRight: [1, 0], ArrowLeft: [-1, 0], ArrowDown: [0, 1], ArrowUp: [0, -1] }[e.key];
-    if (e.key === "Enter" && picked) return e.preventDefault(), blend.open(picked.note);
-    if (!way || !picked) return;
+    const on = picked();
+    if (e.key === "Enter" && on) return e.preventDefault(), blend.open(on.note);
+    if (!way || !on) return;
     e.preventDefault();
-    const ahead = tiles.map((t) => ({ t, along: (t.x - picked.x) * way[0] + (t.y - picked.y) * way[1], off: Math.abs((t.x - picked.x) * way[1]) + Math.abs((t.y - picked.y) * way[0]) })).filter((o) => o.along > 2);
+    const ahead = tiles.map((t) => ({ t, along: (t.x - on.x) * way[0] + (t.y - on.y) * way[1], off: Math.abs((t.x - on.x) * way[1]) + Math.abs((t.y - on.y) * way[0]) })).filter((o) => o.along > 2);
     if (ahead.length) pick(ahead.reduce((a, b) => (b.along + b.off * 2 < a.along + a.off * 2 ? b : a)).t);
   });
-  rest();
-  host.replaceChildren(...host.querySelectorAll(":scope > .dash-body"), svg, says);
-  blend.floor.fresh = null;
 };
 //: Two pictures of the same notes in one place: the floor, and the constellation, which is the app's own widget stood there.
 blend.floor.views = () => {
@@ -570,7 +598,7 @@ blend.dashboard = async () => {
     //: Wide, it stands beside the page and does not scroll with it; on a phone it is the next thing down.
     blend.two.matches ? document.body.append(floor) : page.querySelector(".blend-box").after(floor);
     new MutationObserver(() => blend.floor.sky()).observe($("dash-grid"), { childList: true });
-    new ResizeObserver(() => blend.dashboard.data && blend.floor(floor, blend.dashboard.data)).observe(floor);
+    observeSize(floor, { write: () => blend.dashboard.data && blend.floor(floor, blend.dashboard.data) });
   }
   const data = await blend.read();
   if (blend.dashboard.data === data) return;
@@ -740,8 +768,10 @@ blend.level = (article, beside, title) => {
       pushed += push;
     });
   };
-  blend.level.seen?.disconnect();
-  (blend.level.seen = new ResizeObserver(() => requestAnimationFrame(stand))).observe(article);
+  blend.level.stop?.();
+  const job = { write: stand };
+  observeSize(article, job, true);
+  blend.level.stop = () => observeSize.stop(article, job);
 };
 //: The first lines of a note as they were written, its title line and its marks taken out.
 blend.excerpt = (note, most = 96, near = null) => {
@@ -1041,13 +1071,14 @@ blend.timeline = async () => {
   mark();
   if (blend.timeline.on) return;
   blend.timeline.on = true;
-  let soon = 0;
-  new MutationObserver(() => (soon ||= requestAnimationFrame(() => ((soon = 0), blend.timeline.mark())))).observe(feed, { childList: true, subtree: true });
+  const marking = { write: () => blend.timeline.mark() };
+  new MutationObserver(() => resizeNextFrame(marking)).observe(feed, { childList: true, subtree: true });
 };
 blend.dark = () => document.documentElement.dataset.mode === "dark";
 
 //: The phone's note page gets the same company: what is already known, under the note, in place of its link chips.
-new MutationObserver(async (changes) => {
+blend.body = new MutationObserver(async (changes) => {
+  if (changes.some((c) => c.type === "attributes")) blend.arrive();
   const sheet = changes.flatMap((c) => [...c.addedNodes]).find((n) => n.dataset?.sheet === "note");
   const id = Number(location.hash.match(/notes\/(\d+)/)?.[1] || blend.note.tapped);
   const list = sheet?.querySelector(".note-page-list");
@@ -1061,7 +1092,8 @@ new MutationObserver(async (changes) => {
   list.prepend(blend.el("li", "blend-day", day));
   beside.replaceChildren(...blend.beside(entry, data, null));
   blend.level(list, beside, blend.name(entry));
-}).observe(document.body, { childList: true });
+});
+blend.body.observe(document.body, { childList: true });
 document.addEventListener("click", (e) => (blend.note.tapped = e.target.closest?.("#entry-list li[data-id]")?.dataset.id || blend.note.tapped), true);
 document.addEventListener("notebook-written", () => {
   blend.data = null;
@@ -1082,7 +1114,7 @@ const blendStart = () => {
   if (typeof whenScriptsLoaded !== "function") return setTimeout(blendStart, 30);
   return whenScriptsLoaded().then(() => {
     blend.arrive();
-    new MutationObserver(blend.arrive).observe(document.body, { attributes: true, attributeFilter: ["data-tab"] });
+    blend.body.observe(document.body, { childList: true, attributes: true, attributeFilter: ["data-tab"] });
     blend.keys();
   });
 };
