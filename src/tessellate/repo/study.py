@@ -5,6 +5,8 @@ the rows themselves and `repo/__init__.py` for the rules every repository keeps 
 from __future__ import annotations
 
 import json
+import re
+from collections.abc import Callable
 
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
@@ -35,6 +37,38 @@ def all_open(session: Session, note_ids: list[int]) -> bool:
     if not ids:
         return True
     return session.scalar(select(func.count(Entry.id)).where(Entry.id.in_(ids), Entry.is_private.is_(False))) == len(ids)
+
+
+def _plain(text: str) -> str:
+    return " ".join(re.findall(r"\w+", (text or "").casefold()))
+
+
+def open_sources(session: Session) -> Callable[[Document], bool]:
+    """A test of whether a saved set may still show its questions (L-chat-3668): every note it was made from is
+    there and not private. A set saved before the note ids were kept has its source found by its cards' words:
+    while some note is private (its text is sealed, so it cannot be searched), every answer must be in an open note."""
+    sealed = session.scalar(select(func.count(Entry.id)).where(Entry.is_private.is_(True))) or 0
+    pool: list[str] = []
+
+    def shown(doc: Document) -> bool:
+        ids = (record_of(doc.properties) or {}).get("notes")
+        if ids:
+            return all_open(session, ids)
+        if not sealed:
+            return True
+        if not pool:
+            texts = session.scalars(select(Entry.content).where(Entry.is_private.is_(False), Entry.is_deleted.is_(False)))
+            pool.append("\n".join(f" {_plain(t)} " for t in texts))
+        answers = [_plain(line[6:]) for line in (doc.content or "").splitlines() if line.startswith("**A:**")]
+        return bool(answers) and all(f" {a} " in pool[0] for a in answers)
+
+    return shown
+
+
+def held_ids(session: Session) -> set[int]:
+    """The saved sets that may not be shown, for search to leave out."""
+    shown = open_sources(session)
+    return {d.id for d in marked_rows(session) if record_of(d.properties) and not shown(d)}
 
 
 def add(session: Session, title: str) -> Document:

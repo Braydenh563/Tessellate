@@ -112,3 +112,22 @@ def test_a_deck_saved_in_chat_is_moved_on_by_running_it_to_the_end(client, sessi
             break
     session.expire_all()
     assert study_review.due(session, TODAY + dt.timedelta(days=1)) == [], history[-1]["answer"]
+
+
+def test_an_old_set_with_no_source_ids_is_withheld_once_its_note_is_private(client, session, monkeypatch):
+    """Sets saved before the ids were kept: the source is found by the cards' words in the open notes."""
+    pin_clock(monkeypatch, NOW)
+    note = client.post("/entries", json={"content": "The Fushimi shrine is a row of red gates on a hill."}).json()
+    _save(session, "deck", "Kyoto", cards=[("Which shrine is a row of red gates on a hill?", "Fushimi shrine")])
+    later = TODAY + dt.timedelta(days=1)
+    card = lambda: next(i for i in client.get("/library").json()["items"] if i["title"] == "Flashcards: Kyoto")  # noqa: E731
+    assert [r[2] for r in study_review.due(session, later)] == ["Kyoto"] and "red gates" in card()["preview"]
+    session.add(Entry(content="Another private note.", is_private=True))
+    session.commit()
+    assert [r[2] for r in study_review.due(session, later)] == ["Kyoto"], "an open note still holds the cards"
+    session.get(Entry, note["id"]).is_private = True
+    session.commit()
+    assert study_review.due(session, later) == []
+    assert "red gates" not in card()["preview"] and "private" in card()["detail"]
+    found = client.get("/search", params={"q": "shrine red gates"}).json()
+    assert "Kyoto" not in str(found), [h for h in found["hits"] if "Kyoto" in str(h)]

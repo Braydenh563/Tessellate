@@ -72,6 +72,7 @@ from tessellate.search.index_store import ENTRY_KINDS
 from tessellate.search.query import HAS_VALUES
 from tessellate.search.scored import WEIGHTS, Scored, score_for
 from tessellate.repo import memberships
+from tessellate.repo import study as study_repo
 from tessellate.search.snippet import clip_words, code_line, window_words
 
 if TYPE_CHECKING:
@@ -1462,6 +1463,12 @@ def _ranked_as(session: Session, q: str, ctx: dict | None, limit: int, hybrid: b
     rows = _filter_rows(session, candidates[0], asked) if candidates[0] else candidates[0]
     if not rows:
         return [], candidates[1], _reads_by_limit(terms, asked)
+    #: A saved quiz or deck made from a note now private shows none of it (L-chat-3668).
+    if any(row["kind"] == "document" for row in rows):
+        held = study_repo.held_ids(session)
+        rows = [row for row in rows if row["kind"] != "document" or row["ref_id"] not in held]
+        if not rows:
+            return [], candidates[1], _reads_by_limit(terms, asked)
     return _rank_rows(session, rows, subject, q, candidates[1], context, hybrid), candidates[1], _reads_by_limit(terms, asked)
 
 

@@ -117,10 +117,10 @@ def _study(session: Session, terms: list[str], space: str) -> list[dict]:
     from tessellate.api import study_sets
     from tessellate.repo import study as study_repo
 
-    out = []
+    out, shown = [], study_repo.open_sources(session)
     for doc in study_repo.marked_rows(session):
         record = study_sets.marked(doc)
-        if record is None or doc.is_private or (space and (doc.workspace_id or "default") != space):
+        if record is None or doc.is_private or (space and (doc.workspace_id or "default") != space) or not shown(doc):
             continue
         score = _score(terms, doc.title or "", doc.content or "")
         if score:

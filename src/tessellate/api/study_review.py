@@ -74,11 +74,11 @@ def due_day(record: dict, made: datetime | None) -> date | None:
 
 def _sets(session: Session) -> list[tuple[date, str, str, str]]:
     """(due day, kind, name, the line that starts it) for each saved set that may be named, oldest due first."""
-    out = []
+    out, shown = [], repo.open_sources(session)
     for doc in repo.marked_rows(session):
         record = repo.record_of(doc.properties)
         day = due_day(record, doc.created_at) if record else None
-        if not record or not day or doc.is_private or not repo.all_open(session, record.get("notes") or []):
+        if not record or not day or doc.is_private or not shown(doc):
             continue
         name = doc.title.split(": ", 1)[-1]
         start = str(record.get("retake") or "").strip()
