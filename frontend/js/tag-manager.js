@@ -232,13 +232,14 @@
   }
 
   function tagMenuItems(name) {
-    const out = (how) => ensureModule("skills").then(() => downloadBlob.rows(how, allEntries.filter((e) => noteListed(e) && (e.tags || []).includes(name))));
+    const out = (how) => ensureModule("skills").then(() => downloadBlob.rows(how, allEntries.filter((e) => noteListed(e) && (e.tags || []).includes(name)), name));
     return [
       { label: "ph:eye Show what has it", title: `Show everything tagged ${name}`, run: () => showTagNotes(name) },
       { label: "ph:pencil-simple Rename…", title: `Rename ${name} everywhere it is used`, run: () => renameTagEverywhere(name) },
       { label: "ph:arrows-merge Merge into…", title: `Fold ${name} into another tag`, run: () => mergeTagsInto([name]) },
       { label: "ph:download-simple Download .md", title: "Save its notes as markdown files", group: "out", run: () => out("md") },
       { label: "ph:printer Print or save as PDF", title: "Print its notes, or save a PDF", group: "out", run: () => out("print") },
+      { label: "ph:globe Save as a web page", title: "One page that opens in any browser", group: "out", run: () => out("web") },
       { label: "ph:trash Remove everywhere…", title: `Take ${name} off everything`, danger: true, group: "danger", run: () => removeTagsEverywhere([name]) },
     ];
   }

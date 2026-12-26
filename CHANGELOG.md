@@ -70,6 +70,9 @@ below). Versioning is `0.x` while the app stabilises.
 - Settings: how its buttons are told from cards, tiles and hints is said once instead of in eight lists; nothing looks different.
 - Buttons: what a plain icon button looks like is one rule instead of a list of exceptions in four sheets. The view switches, the graph's zoom buttons and the document assistant's Send light up under the pointer from the start, not only after a board has been opened, and an icon button shows a press.
 - Styles: the Library's sheet is a tenth smaller and its 339 exclusion lists are gone; nothing looks different. Two things follow plain order now: a frame's title keeps its ink under the pointer while you edit it, and a hidden line cap on list rows.
+- Notes save as one web page that anybody can open in a browser, with no Tessellate and no connection: a list, a search, working links between the notes, a map of them and the pictures inside the file. It is in a category's, a tag's, the list's and the ticked notes' menus and in Settings, Import & export. Private notes are always left out.
+- Two notes can be read side by side with only the words that differ marked: tick two and choose More, Compare two notes, or press Compare on a pair in Tidy's Near-duplicate notes before merging it.
+- A document saved as HTML keeps the ticks in its task boxes, its links are dark enough to read, and a diagram's words for screen readers no longer show under it.
 - The turning ring in a quiet button that is working is the accent colour again, like every other ring; it had gone grey with the icons.
 - The Guide without a model: "how do I search by tag", what leaves your computer, sums and what Ask can read open on the sentence that answers them again.
 - Graph: picking a layout while the map is still moving no longer breaks the minimap's lines for a moment.

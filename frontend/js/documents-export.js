@@ -47,7 +47,7 @@
   --ground: #ffffff;
   --rule: #e2e4eb;
   --inner: #f5f6f9;
-  --accent: #4f6df5;
+  --accent: #3f5bdf;
 }
 @media (prefers-color-scheme: dark) {
   :root {
@@ -130,6 +130,7 @@ ul.task-list, .task-list { list-style: none; padding-left: 1.2em; }
 .md-ol-i-dot { list-style-type: lower-roman; }
 .md-ol-1-paren > li::marker { content: counter(list-item) ") "; }
 input[type="checkbox"] { margin-right: 0.4em; }
+.visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 .callout {
   margin: 1.5em 0;
   padding: 0.8em 1em;
@@ -206,14 +207,14 @@ details.callout[open] > .callout-head::before { content: "\\25BE\\2002"; }
   //: The meta line is one line and it is the provenance: what this was and when
   //: it was taken. Without it an exported page is undated, and a document that
   //: is edited weekly becomes several undated files with the same name.
-  function docExportHtmlDocument(title, bodyHtml, savedOn, extraCss = "") {
+  function docExportHtmlDocument(title, bodyHtml, savedOn, extraCss = "", head = "") {
     const name = docExportEscape(title || "Untitled document");
     const meta = savedOn ? `<p class="doc-export-meta">${docExportEscape(savedOn)}</p>\n` : "";
     return (
       "<!doctype html>\n" +
       '<html lang="en">\n<head>\n<meta charset="utf-8">\n' +
       '<meta name="viewport" content="width=device-width, initial-scale=1">\n' +
-      `<title>${name}</title>\n<style>${DOC_EXPORT_CSS}${extraCss}</style>\n</head>\n` +
+      `${head}<title>${name}</title>\n<style>${DOC_EXPORT_CSS}${extraCss}</style>\n</head>\n` +
       `<body>\n<main>\n${meta}${bodyHtml}\n</main>\n</body>\n</html>\n`
     );
   }
@@ -328,7 +329,8 @@ main { max-width: none; margin: 0; }
   //: alt text, which says what was there rather than drawing a broken frame.
   const DOC_EXPORT_IMAGE_BUDGET = 8 * 1024 * 1024;
 
-  async function docExportInlineImages(root) {
+  //: `fit(blob)` answers a smaller copy of a picture to write in (web-copy.js); a document's go in as they are.
+  async function docExportInlineImages(root, { budget = DOC_EXPORT_IMAGE_BUDGET, fit = (blob) => blob } = {}) {
     let spent = 0;
     let inlined = 0;
     let dropped = 0;
@@ -339,13 +341,13 @@ main { max-width: none; margin: 0; }
         continue;
       }
       let dataUri = null;
-      if (src && !/^https?:/i.test(src) && spent < DOC_EXPORT_IMAGE_BUDGET) {
+      if (src && !/^https?:/i.test(src) && spent < budget) {
         try {
           // `api()` (F5), silent: a picture that will not load is dropped below.
           const response = await api(src, { silent: true });
           {
-            const blob = await response.blob();
-            if (spent + blob.size <= DOC_EXPORT_IMAGE_BUDGET) {
+            const blob = await fit(await response.blob());
+            if (spent + blob.size <= budget) {
               dataUri = `data:${blob.type || "application/octet-stream"};base64,${await blobToBase64(blob)}`;
               spent += blob.size;
             }
@@ -487,5 +489,7 @@ main { max-width: none; margin: 0; }
   //: What a listing has none of.
   const DOC_CODE_WITHOUT = ["style", "font", "showTitle", "contents", "h1Page", "numberHeadings", "links", "comments", "suggestions", "images", "tasks"];
   docExportHtmlRun.dialog = docExportDialogRun;
+  //: The file's shell and its pictures, for a page of notes (web-copy.js).
+  Object.assign(docExportHtmlRun, { shell: docExportHtmlDocument, inlineImages: docExportInlineImages });
   Object.assign(window, { docExportHtmlRun });
 })();

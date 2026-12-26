@@ -220,7 +220,7 @@ function featureCatalog() {
       { name: "Note templates", desc: "Edit the shapes a new note can start from, or write your own.", reveal: "settings:templates" },
     ]},
     { group: "Data & control", items: [
-      { name: "Export", desc: "Download everything as JSON, Markdown or CSV.", reveal: "set-export" },
+      { name: "Export", desc: "Download everything as JSON, Markdown or CSV, or one web page anybody can open.", reveal: "set-export" },
       { name: "Import markdown", desc: "Bring in notes from an Obsidian-style vault.", reveal: "set-import-md" },
       { name: "Backups", desc: "Snapshot your notebook and restore it later.", reveal: "set-backups" },
       { name: "Sync between computers", desc: "Over the home network or through a folder you choose; a change made on both keeps the other words in History.", reveal: "sync-group" },
@@ -645,11 +645,11 @@ function paletteCommands() {
     { label: "ph:info Settings, About", reveal: "settings:about", about: "The version you have and whether a newer one exists." },
     { label: "ph:archive Back up now", keywords: "backup snapshot save a copy", about: "Save a copy of the whole notebook, now.", act: () => { openSettingsModal("data"); backupNow(); } },
     { label: "ph:export Export markdown", about: "Every note as a Markdown file, in one download.", act: () => downloadExport("markdown") },
+    { label: "ph:globe Save notes as a web page", keywords: "export html website share publish browser", about: "Every note in one page that opens in any browser.", act: () => saveWebCopy() },
     { label: "ph:palette Appearance panel", keywords: "pop out theme colour text font layout background art motion peek look panel", about: "Every look setting in a panel beside the app.", act: () => openAppearancePanel() },
     { label: "ph:arrows-out Toggle full screen", keywords: "fullscreen maximise window f11", about: "The whole window fills the screen, and back (F11 outside the editor).", act: () => appFullscreen.toggle() },
     { label: "ph:circle-half Toggle light/dark", keywords: "theme dark mode light mode night", chord: "toggleTheme", act: toggleTheme },
-    //: INBOX 430: also in Find anything, which lists these same commands;
-    //: the row says which it will do, since this list is built per query.
+    //: INBOX 430: also in Find anything; the row says which it will do, since this list is built per query.
     { label: nameMarkBuddyShowing() ? "ph:eye-slash Hide companion" : "ph:person-simple Show companion", chord: "toggleCompanion", act: () => nameMarkBuddyToggle() },
     ...(nameMarkBuddyShowing() ? [{ label: "ph:crosshair Focus companion", keywords: "companion atlas keyboard tab reach arrow keys menu", about: "Put the keyboard on it: arrow keys move it, Enter says hello, Shift+F10 opens its menu.", act: () => setTimeout(() => document.querySelector("#nm-buddy .nm-buddy-face")?.focus(), 150) }] : []),
     { label: "ph:keyboard Keyboard shortcuts", reveal: "shortcuts", chord: "help", keywords: "bold italic underline heading formatting keys" }, ...paletteCommands.everyday(),
