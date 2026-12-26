@@ -4,6 +4,9 @@
 
 (() => {
   const GC = window.GraphCanvasKit;
+  //: d3 listens for fingers only where an element has `ontouchstart` or a touch screen was counted as it bound: one plugged in
+  //: later, or a remote session's, could not pinch or drag here (L-world-class-1018).
+  Element.prototype.ontouchstart ??= null;
   const { gcDotR, GC_DRAG_THRESHOLD_PX, GC_MAX_RADIUS, GC_SLOP_PX, gcBowPoint, gcBowScratch, gcCameraStill, gcCat, gcCurvedLinks, gcHoverChanged, gcOpenTopic, gcPlateAtWorld, gcPlateTitle, gcRenameTopicInline, gcRequestDraw, gcRequestMinimapFrame, gcSetHovered, gcTab, gcTopicCore, gcTopicMembers, gcVisibleAtTime } = GC;
 
   // --- hit-testing ----------------------------------------------------------------

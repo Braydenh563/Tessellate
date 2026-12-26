@@ -11,6 +11,9 @@ from sqlalchemy.orm import Session
 
 from tessellate.core.database import Document
 
+#: What a study set is marked as; `entry.study_sets.KINDS` names them for people.
+SET_KINDS = ("quiz", "deck")
+
 
 def marked_rows(session: Session, *, live_only: bool = True):
     """Documents whose properties mention a study record; the caller keeps the ones that really are."""
@@ -39,4 +42,4 @@ def _is_set(properties: str | None) -> bool:
         found = json.loads(properties or "{}").get("study")
     except (ValueError, TypeError, AttributeError):
         return False
-    return isinstance(found, dict) and found.get("kind") in ("quiz", "deck")
+    return isinstance(found, dict) and found.get("kind") in SET_KINDS

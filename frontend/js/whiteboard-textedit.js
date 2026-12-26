@@ -223,7 +223,7 @@
       surface.el.focus({ preventScroll: true });
       const before = surface.text;
       const out = wbFmtState.textMore?.wrapScript(before, state.from, state.to, mark);
-      if (!out) return toast("Pick up to 20 characters with no spaces to lower or raise them.");
+      if (!out) return toast(`Pick up to ${wbFmtState.textMore?.SCRIPT_MAX} characters with no spaces to lower or raise them.`);
       surface.el.dataset.wbFormatted = "1";
       wbSpliceEditable(surface, before, out.text);
       surface.setSelectionRange(out.from, out.to);
@@ -1040,6 +1040,8 @@
     const step = wbStacks.undo.at(-1)?.label;
     try {
       if (!(await wbApplyHistoryEntry(wbStacks.undo, wbStacks.redo))) return;
+      //: The notice that offered it has nothing left to offer; pressed now, it would take back the step before.
+      for (const note of document.querySelectorAll(".toast")) if (note.toastUndo) dismissToast(note);
       wbUpdateUndoRedoButtons();
       wbInstances.changed();
       //: C32: no labels on a board's history, so the notice names the place. A live-region line, not a toast: the canvas change is the feedback (L-whiteboard-116).

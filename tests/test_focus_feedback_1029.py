@@ -68,9 +68,9 @@ def test_a_wiki_link_with_no_target_offers_to_create_it_in_the_card():
     src = frontend_text("notes-list.js")
     inline = _body(src, "function renderNoteInline(")
     assert "!mapTarget" in inline
-    #: The chip is drawn by editor-inline-ai.js, which also words it for locked private notes (audit 1222).
+    #: The chip is drawn by notes-list-late.js, its one caller's bundle, and words itself for locked private notes (audit 1222).
     assert "appendMissingLinkChip(element, name)" in inline
-    chip = _body(frontend_text("editor-inline-ai.js"), "function appendMissingLinkChip(")
+    chip = _body(frontend_text("notes-list-late.js"), "function appendMissingLinkChip(")
     assert '"Create"' in chip
     assert "offerToCreateWikiTarget(name)" in chip and "stopPropagation()" in chip
 

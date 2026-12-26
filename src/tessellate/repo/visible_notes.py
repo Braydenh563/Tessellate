@@ -98,6 +98,11 @@ def with_figures(session: Session, *, limit: int) -> list:
     ).all()
 
 
+def ids_here(session: Session) -> frozenset[int]:
+    """The ids of the visible notes in the asker's space."""
+    return frozenset(session.scalars(select(Entry.id).where(*_visible())))
+
+
 def ids_anywhere(session: Session) -> set[int]:
     """The ids of the visible notes in every space, the locked and the hidden ones too: whether a note still is, for a
     memory of it to be dropped. Read on the connection, so no space narrows it; ids only."""

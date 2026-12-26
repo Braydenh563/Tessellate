@@ -83,7 +83,7 @@ PROP_ACTS: dict[str, tuple[Spec, bh.Activity, float]] = {
     "hold_lantern": (
         Spec("lantern", 6.0, 4, "curious", (0.3, 0.5)),
         _act("wave", (10.0, 20.0), ((0, 1, 1, 0), (0.15, 1, 1.02, 0.02), (0.9, 1, 1.02, 0.02), (1, 1, 1, 0)), (("curiosity", -0.15),), "curious"),
-        3,
+        0.4,  # not 3: it showed in 11.7 of 12 seeded hours against the table's 7.4 (30 seeds; 7.4 to 8.8 here)
     ),
     "lift_weights": (
         Spec("dumbbell", 2.0, 4, "strain", (0.28, 0.2)),
@@ -115,7 +115,7 @@ PROP_ACTS: dict[str, tuple[Spec, bh.Activity, float]] = {
     "knit_starlight": (
         Spec("knit", 2.0, 4, "content", (0.1, 0.7)),
         _act("sit", (30.0, 60.0), ((0, 1, 1, 0), (0.1, 1, 0.97, 0.05), (0.9, 1, 0.97, 0.05), (1, 1, 1, 0)), (("rest", -0.15), ("curiosity", -0.1)), "content"),
-        2,
+        0.5,  # not 2: 10.8 of 12 seeded hours against the table's 6.3
     ),
     #: L178: the catalogue's idle acts with a prop (`act.cloud_pillow` and the rest; the hour weights are the catalogue's;
     #: each at L178_WEIGHT: the Mind's freshness term lifts a rare act to most hours (facepalm 12 of 12 against the table's 4), so at 1
@@ -159,6 +159,8 @@ PROP_ACTS: dict[str, tuple[Spec, bh.Activity, float]] = {
         L178_WEIGHT,
     ),
 }
+#: An act that can run this long (s) gives way to the ten-minute sit: one begun just before it held the sit off by up to 70 s.
+LONG_ACT = 20.0
 #: Acts with no prop that the app has and the desk had not.
 #: What a presence spell (INBOX 1692) uses that the short acts do not: a sky, a blanket, a plant. Weight 0: the mind never
 #: picks them by itself, only the engine's spell does, for minutes.
@@ -236,6 +238,7 @@ def register() -> None:
         _add(name, act, weight, spec.face)
     for name, (act, weight, face) in PLAIN_ACTS.items():
         _add(name, act, weight, face)
+    bh.YIELD_TO_SIT.update(n for n in (*PROP_ACTS, *PLAIN_ACTS) if bh.ACTIVITIES[n].seconds[1] >= LONG_ACT)
     for name, (spec, act) in SPELL_ACTS.items():
         _add(name, act, 0, spec.face)
     # E5 (c): these register after the catalogue was read, so they would carry none of its mood, energy and day weights;

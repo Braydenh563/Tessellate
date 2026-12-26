@@ -49,12 +49,14 @@ def test_the_ai_dot_says_how_the_last_answer_went():
     assert "lastAnswerFacts = {" in APP
 
 
-def test_a_suggested_link_is_two_chips_a_bar_and_a_reason_on_request():
+def test_a_suggested_link_is_two_chips_a_facts_line_and_a_reason_on_request():
     inbox = _js_scope.unwrapped((JS / "suggestions-inbox.js").read_text(encoding="utf-8"))
     row = _body(inbox, "inboxLinkRow")
     assert "link-suggestion-note" in row and "ph-arrows-left-right" in row
     assert "Add a reason" in row and 'reason.classList.add("hidden")' in row
-    assert "inboxScoreBar(" in row
+    #: The percent bar went (L-ui-modernisation-6974): how sure is the facts line's title.
+    assert "inboxFacts(sigs, s.confidence ?? s.similarity)" in row
+    assert "% sure" in _body(inbox, "inboxFacts")
     assert "at ${Math.round(LINK_ALL_AT * 100)}% or more`" in inbox
 
 

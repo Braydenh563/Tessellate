@@ -211,9 +211,10 @@ def keep_first_for(question: str) -> list[str] | None:
     the budget. They were appended last and so cut first, and the model, told
     about web search by the help text but not handed the tool, thought for 150
     seconds and answered that it had no way to look (owner, 2026-10-12)."""
-    if toolwords.asks_web(question) and tool_enabled("web_search"):
+    move = toolwords.named_move(question)
+    if toolwords.asks_web(question) and tool_enabled("web_search") and not (move or "").startswith("browser_"):
         return ["web_search", "read_url", *CORE_TOOLS]
-    if move := toolwords.named_move(question):
+    if move:
         return list(dict.fromkeys([move, *CORE_TOOLS]))
     #: "show me where X is on screen" is answered by `find_on_screen` or not at all: last of 27, a tight budget cut it (L-chat-990).
     from tessellate.ai import act_registry

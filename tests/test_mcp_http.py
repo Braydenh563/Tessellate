@@ -14,6 +14,7 @@ import subprocess
 import sys
 from pathlib import Path
 
+import pytest
 from fastapi.testclient import TestClient
 
 from tessellate.core import deps, mcp_clients
@@ -169,6 +170,19 @@ def test_another_device_is_refused_unless_lan_mode_is_on(client):
     deps.get_config().set_preference(netbind.LAN_PREF, True)
     reply = _post(away, made["token"], _rpc("ping"))
     assert reply.status_code == 200
+
+
+@pytest.mark.parametrize("header", ["Forwarded", "X-Forwarded-Host", "X-Forwarded-Proto"])
+def test_a_tunnels_end_on_this_computer_is_another_device(client, header):
+    from tessellate.core import netbind
+
+    made = _made(client)
+    headers = {"Authorization": f"Bearer {made['token']}", header: "for=203.0.113.9"}
+    answer = client.post("/mcp", json=_rpc("ping"), headers=headers)
+    assert answer.status_code == 403
+    deps.get_config().set_preference(netbind.LAN_PREF, True)
+    answer = client.post("/mcp", json=_rpc("ping"), headers=headers)
+    assert answer.status_code == 200
 
 
 def test_the_client_list_is_behind_the_lock(client):

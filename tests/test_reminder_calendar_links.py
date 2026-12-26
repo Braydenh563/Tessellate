@@ -13,7 +13,7 @@ from __future__ import annotations
 from datetime import datetime, timedelta, timezone
 from urllib.parse import parse_qs, urlsplit
 
-from tessellate.core import vault
+from tessellate.core import deps, vault
 import pytest
 from tests._clock import SUITE_NOW, pin_clock
 
@@ -51,6 +51,7 @@ def test_a_reminders_own_lead_is_the_alert(client):
 
 
 def test_google_link_is_prefilled(client):
+    deps.get_config().set_preference("timezone", "UTC")  # a repeat is otherwise on this machine's clock
     made = _add(client, "Call Mum, about Sunday", recurring="weekly")
     links = client.get(f"/reminders/{made['id']}/calendar-links").json()
     parts = urlsplit(links["google"])

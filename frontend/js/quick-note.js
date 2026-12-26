@@ -460,7 +460,8 @@
     quickNoteStatus("Saving…");
     try {
       const slots = await quickAddSlots(quickNoteBox());
-      const heldReminder = slots?.due ? { title: slots.title, due: slots.due.toISOString(), recurring: slots.recurring || "none" } : null;
+      const repeat = { recurring: slots?.recurring || "none" };
+      const heldReminder = slots?.due ? { title: slots.title, due: slots.due.toISOString(), ...repeat, ...quickNoteReminder.detail(slots) } : null;
       const result = await createNoteSafely({ content, tags: slots?.tags || [], ...createNoteSafely.lock.ask($("quick-note-private")) }, { heldReminder, held: staged.held });
       quickNoteFiles.remove(staged.items);
       const now = quickNoteBox().value;
@@ -490,10 +491,11 @@
   async function quickNoteReminder(entryId, slots, headers = {}) {
     try {
       const text = (slots.title.split("\n")[0] || "Quick note").slice(0, 100);
+      const said = { priority: "normal", recurring: slots.recurring || "none", ...quickNoteReminder.detail(slots) };
       const reminder = await apiJson("/reminders", {
         method: "POST",
         headers,
-        body: JSON.stringify({ text, due_at: slots.due.toISOString(), entry_id: entryId, priority: "normal", recurring: slots.recurring || "none" }),
+        body: JSON.stringify({ text, due_at: slots.due.toISOString(), entry_id: entryId, ...said }),
       });
       loadReminders();
       reminderMadeUndo(reminder);
@@ -502,6 +504,12 @@
       return ` The reminder was not set: ${error.message}`;
     }
   }
+  //: The reading cuts who and where out of the title ("Dinner with Sam at Nonna's on Friday" is "Dinner"), so the
+  //: reminder is given them: its row said only "Dinner". A note held offline carries them the same way.
+  quickNoteReminder.detail = (slots) => {
+    const { location = slots.location, people = slots.people } = slots.reading?.slots || {};
+    return { ...(location ? { location } : {}), ...(people?.length ? { people } : {}) };
+  };
 
   //: The full composer: the words move (after anything Capture already holds) and the popup's copy is cleared.
   function quickNoteToCapture() {

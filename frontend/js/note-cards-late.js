@@ -87,7 +87,7 @@ noteIsMeeting.steps = (entry, tasks = true) => {
   };
   const steps = entry.step_count ?? count(/^ ?\d{1,3}[.)][ \t]+\S/);
   if (steps > 1 || !tasks) return steps;
-  const ticks = entry.tasks_open == null ? count(/^ ?[-*+][ \t]+\[[ xX]\][ \t]+\S/) : entry.tasks_open + entry.tasks_done;
+  const ticks = entry.tasks_open == null ? count({ test: (line) => /^ ?[-*+]/.test(line) && mdList.task(line)?.[2] }) : entry.tasks_open + entry.tasks_done;
   return ticks > 1 ? ticks : 0;
 };
 

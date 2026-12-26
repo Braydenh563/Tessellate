@@ -39,13 +39,15 @@ the laptop is when the timeline is opened.
 from __future__ import annotations
 
 import re
+from datetime import datetime
 
 from pydantic import BaseModel, Field
 
-from tessellate.core import clock, config, deps
+from tessellate.core import clock, config, deps, task_line
 from tessellate.entry import meetings_cues
 from tessellate.entry import properties as note_properties
 from tessellate.entry.schemas import EntryCreate
+from tessellate.entry.task_lines import said, strip_cite
 
 MEETING_TYPE = "Meeting"
 #: The tag the Library's Meetings chip and the Notes sidebar's Meetings row
@@ -83,7 +85,7 @@ _HEADING = re.compile(r"^(#{1,6})[ \t]+(.+?(?<![ \t])|[ \t])[ \t]*(?:#{1,60}[ \t
 #: Only the marker is a regex; the words after it are read by hand
 #: (`_rest`), so no pattern ends in a space run that a long line of
 #: tabs and no-break spaces can backtrack through (CodeQL polynomial regex).
-_TASK_HEAD = re.compile(r"(?:[-*+]|\d{1,3}[.)])[ \t]+\[([ xX])\]")
+_TASK_HEAD = re.compile(rf"{task_line.BULLET}[ \t]+\[([ xX])\](?=[ \t]|$)")
 _BULLET_HEAD = re.compile(r"(?:[-*+]|\d{1,3}[.)])[ \t]+")
 
 
@@ -113,12 +115,6 @@ def _bullet_words(line: str) -> str | None:
 #: The owner: the first `@Name` in the line. A word, as a mention is
 #: everywhere else in the app; "Sam Lee" is written `@Sam`.
 _OWNER = re.compile(r"(?<![\w@])@([A-Za-z][\w.'-]{0,39})")
-#: The citation the Summarise pass writes after a line it filled in:
-#: `, from “the words it came from”`. Read off before the line's due is
-#: parsed, so a quoted "by Friday" never sets a reminder's day.
-#: Read by hand, not one regex: a `[^”]*` tried from every "from “" in a
-#: long line is quadratic (CodeQL polynomial regex).
-_CITE_OPEN = re.compile(r"from[ \t]+“")
 
 #: How long a typed title or attendee name may be: a line of a list, not a
 #: paragraph.
@@ -245,20 +241,6 @@ def _sections(content: str) -> dict[str, tuple[int, int]]:
     if open_name is not None and open_name not in found:
         found[open_name] = (open_at, len(lines))
     return found
-
-
-def strip_cite(text: str) -> str:
-    """The line without its `, from “...”` tail: the first "from “" after the
-    line's second-last closing quote, with the comma and spaces before it."""
-    text = text or ""
-    said = text.removesuffix("\n").rstrip(" \t")
-    if not said.endswith("”"):
-        return text.strip()
-    found = _CITE_OPEN.search(said, said.rfind("”", 0, len(said) - 1) + 1)
-    if not found:
-        return text.strip()
-    head = said[: found.start()].rstrip(" \t")
-    return head.removesuffix(",").strip()
 
 
 def action_items(content: str) -> list[dict]:
@@ -393,6 +375,14 @@ def meeting_date(content: str) -> str:
 _ATTENDEE_LABELS = ("attendees", "present", "in attendance", "who was there")
 
 
+def starts(at: str) -> datetime | None:
+    """A meeting's date as written, as a time."""
+    try:
+        return datetime.fromisoformat(at.strip().replace(" ", "T")).replace(tzinfo=None)
+    except ValueError:
+        return None
+
+
 def attendees(content: str) -> list[str]:
     found, _ = note_properties.split(content or "")
     listed = [v for v in found.get("attendees") or [] if v]
@@ -410,7 +400,7 @@ def attendees(content: str) -> list[str]:
 def reminder_text(item: dict) -> str:
     """What the reminder an action item becomes says: the task, its owner
     kept as written so "@Sam" still says whose it is."""
-    return _clean(item["text"], 300)
+    return _clean(said(item["text"]), 300)
 
 
 # --- decisions and actions read with no model (WORLD_CLASS 28.5 row 2) ------

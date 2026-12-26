@@ -202,13 +202,14 @@ def test_it_stands_far_less_it_is_doing_something() -> None:
 
 
 def test_a_spell_lasts_minutes_and_they_differ_through_the_evening() -> None:
-    # Seed 2, not 1 (E3, intent unchanged): a seeded run shifts whenever an earlier draw moves, so seed 1 now draws a
-    # short-spell evening (share 0.46); across seeds 1 to 8 the share is 0.46 to 0.63, seven of eight over the 0.5 bar.
-    r = spell_run(2, (17, 18, 19))
-    lengths = [n[2] for n in r["spells"]]
+    # Over four seeds, not one: a seeded run shifts whenever an earlier draw moves, and one seed's median is luck (seed 2's went 180 to
+    # 114 s with L-general-2540 while the pooled median of seeds 1 to 12 stayed 180).
+    runs = [spell_run(s, (17, 18, 19)) for s in (1, 2, 3, 4)]
+    lengths = [n[2] for r in runs for n in r["spells"]]
     assert statistics.median(lengths) >= 120.0, lengths
-    assert len({n[0] for n in r["spells"]}) >= 4, [n[0] for n in r["spells"]]
-    assert r["spell_share"] >= 0.5, r["spell_share"]
+    assert all(len({n[0] for n in r["spells"]}) >= 4 for r in runs), [[n[0] for n in r["spells"]] for r in runs]
+    shares = [r["spell_share"] for r in runs]
+    assert min(shares) >= 0.5, shares
 
 
 def test_a_spell_costs_a_few_pictures_a_second_not_a_stream() -> None:

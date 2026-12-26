@@ -13,8 +13,9 @@ from datetime import timedelta
 
 import pytest
 
+from tessellate.core.content_hash import content_hash
 from tessellate.core.database import utcnow
-from tessellate.entry import task_lines
+from tessellate.entry import tagnames, task_lines
 from tests._clock import SUITE_NOW, pin_clock
 
 @pytest.fixture(autouse=True)
@@ -302,7 +303,9 @@ def test_a_moved_task_takes_its_sub_tasks_its_marks_and_its_reminders(client):
     assert now["content"] == "# Trip\n\n- [ ] Fly"
     landed = client.get(f"/entries/{to}").json()["content"]
     assert landed == "# Away\n\n- [ ] Book\n- [ ] Pack !high #someday\n  - [ ] Tape\n    - [x] Scissors\n\nLast words."
-    assert out.json()["to"] == {"entry_id": to, "before": "# Away\n\n- [ ] Book\n\nLast words.", "content": landed}
+    moved = out.json()["to"]
+    #: The two bodies of the Undo, each with the hash that has it refused once the note was edited again.
+    assert moved == {"entry_id": to, "before": away["content"], "before_hash": content_hash(away["content"]), "content": landed, "content_hash": content_hash(landed)}
     assert out.json()["reminders"] == [{"id": made["id"], "before": {"entry_id": eid}, "after": {"entry_id": to}}]
     assert _reminder(client, made["id"])["entry_id"] == to
     client.put(f"/reminders/{made['id']}", json={"entry_id": eid, "restore": True})
@@ -378,3 +381,18 @@ def test_a_day_in_a_tasks_words_is_its_due_day(client):
     tasks = client.get("/note-tasks").json()["projects"][0]["tasks"]
     #: The suite's now is Saturday 1 August 2026, so Friday is the 7th.
     assert [task.get("due_day") for task in tasks] == ["2026-08-07", None, None]
+
+
+def test_parking_one_task_leaves_the_rest_of_its_note_open(client):
+    """`#someday` on a box is that task's word. Read as the note's tag it parked every task in the note."""
+    made = client.post("/entries", json={"content": "# Bench\n\n- [ ] Plane the top\n- [ ] Oil it", "defer_filing": True}).json()
+    park = {"line": 2, "text": "Plane the top", "someday": True}
+    after = client.post(f"/note-tasks/{made['id']}/someday", json=park).json()
+    assert after["counts"] == {"open": 1, "done": 0, "someday": 1} and after["someday"] is False
+    back = client.post(f"/note-tasks/{made['id']}/someday", json=park | {"someday": False}).json()
+    assert back["counts"]["open"] == 2
+
+
+def test_a_note_tagged_by_an_old_parked_task_opens_again_when_it_comes_back():
+    held = tagnames.follow_words(["garden", "someday"], "- [ ] Paint it #someday", "- [ ] Paint it")
+    assert held == ["garden"]

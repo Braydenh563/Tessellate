@@ -126,3 +126,8 @@ function reopenAnswerPanel({ panel, answer } = {}) {
     list.scrollTop += row.getBoundingClientRect().top - list.getBoundingClientRect().top;
   });
 }
+
+//: Tells the server something was seen or opened, behind the page: no toast, and no step to take back.
+function tellQuietly(path, body) {
+  return apiJson(path, { method: "POST", silent: true, body: JSON.stringify(body) });
+}

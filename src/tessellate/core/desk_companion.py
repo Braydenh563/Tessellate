@@ -38,7 +38,7 @@ import threading
 import time
 from typing import Any, Callable
 
-from tessellate.core import jobs
+from tessellate.core import desk_remark, jobs
 from tessellate.core.overlay import capture, sizing
 from tessellate.core.desk_companion_scripts import (  # noqa: F401  (re-exported: callers and tests read them here)
     COMPANION_ATLAS,
@@ -66,6 +66,7 @@ from tessellate.core.desk_companion_screen import (  # noqa: F401  (re-exported:
     _system_dpi,
     clamp_corner,
     companion_ex_style,
+    key_out_ground,
     hit_script,
     panel_corner,
     panel_placement,
@@ -83,6 +84,8 @@ logger = logging.getLogger(__name__)
 
 #: The preference the Settings switch and the tray item write.
 PREF = "desktop_companion"
+#: The in-app "Say something from your notes" switch, as the app window last answered it.
+REMARKS_PREF = "desktop_companion_remarks"
 #: Where the person dragged it: the bottom-right corner of the resting window.
 POS_PREF = "desktop_companion_pos"
 
@@ -174,14 +177,10 @@ _active: DeskCompanion | None = None
 def _config():  # noqa: ANN202
     """The notebook's preferences: the running app's, else read off disk (the
     server may not be up yet when the tray is first asked)."""
-    try:
-        from tessellate.core import deps
+    from tessellate.core import deps
+    from tessellate.core.config import ConfigManager
 
-        return deps.get_config()
-    except Exception:  # noqa: BLE001 - before the server has built its state
-        from tessellate.core.config import ConfigManager
-
-        return ConfigManager()
+    return deps.peek_config() or ConfigManager()
 
 
 def _pref(key: str, default: Any) -> Any:
@@ -727,6 +726,9 @@ class DeskCompanion:
         self.overlay_why = ""
         #: Why the see-through figure is not used on this machine (Wayland), shown in the card's menu.
         self.overlay_note = ""
+        #: The day's line (`desk_remark`): the thread's stop, and whether the app window last said it was locked.
+        self._remark_stop = threading.Event()
+        self._locked = False
         self.look = "masculine"
         #: Appearance > Companion size as the app window last said it (0.7 to 1.6; Medium is 1).
         self.size_pref = sizing.MEDIUM
@@ -884,8 +886,7 @@ class DeskCompanion:
             "easy_drag": False,
             "transparent": see_through,  # the resting figure only: the overlay's quick panel keeps its surface
             "shadow": not see_through,  # the Windows drop shadow outlines the whole window
-            # WinForms keys the window's transparency on its back colour: pywebview's default is white, which
-            # shows as an opaque white box when the key does not take (owner, 2026-12-21).
+            # pywebview leaves a transparent window's own grey behind the page: `key_out_ground` sets this colour and keys it out.
             "background_color": KEY_COLOUR,
             "hidden": True,
             "js_api": DeskApi(self),
@@ -944,6 +945,9 @@ class DeskCompanion:
             logger.info("desk companion: the app window gave no look, keeping %s", _look_label(look))
         else:
             look, motion = _look_in_force(data, look)
+            self._locked = data.get("locked") is True
+            if not self._locked and isinstance(data.get("remarks"), bool):
+                _set_pref(REMARKS_PREF, data["remarks"])
             self._explain_figure(data)
             self._want_frames(data)
         if self._walk_forced and (motion is None or motion[0]):
@@ -1345,6 +1349,7 @@ class DeskCompanion:
     def _stop_runner(self, died: bool = False) -> None:
         """The runner stopped. Only a death is remembered for the next start: a clean stop (off, a restart, closing)
         leaves nothing to replay. A death before the engine was ready keeps the last good place."""
+        self._remark_stop.set()
         if died and self.runner is not None:
             place, carried = self._runner_place(), self._runner_carry()
             if place is not None:
@@ -1369,14 +1374,26 @@ class DeskCompanion:
             self.runner.show()
             self.shown = True
             logger.info("desk companion: overlay shown")
+            self._offer_remark()
             self._make_panel()
             return True
         if self.runner is not None and self.shown:
             self.runner.hide()
             self._hide_panel_window()
             self.shown = False
+            self._remark_stop.set()
             logger.info("desk companion: overlay hidden")
         return self.runner is not None
+
+    def _offer_remark(self) -> None:
+        """Start the thread that says the day's line beside the figure, unless the app is locked or "Say something
+        from your notes" is off (a hidden window's last answer stands)."""
+        self._remark_stop.set()
+        runner = self.runner
+        if self._locked or not _pref(REMARKS_PREF, True) or not hasattr(runner, "say"):
+            return
+        self._remark_stop = stop = threading.Event()
+        jobs.thread("desk-remark", lambda: desk_remark.offer(stop, runner.say), stop=stop.set)
 
     def _make_panel(self) -> None:
         """The quick panel's window, made once and kept hidden, so a click only
@@ -1658,6 +1675,8 @@ class DeskCompanion:
             )
         if self.window is None or due == self.shown:
             return
+        if due and self.transparent and not self.panel:
+            logger.info("desk companion: the card's ground keyed out: %s", key_out_ground(self.window, KEY_COLOUR))
         (self.window.show if due else self.window.hide)()
         self.shown = due
         logger.info("desk companion: %s", "shown" if due else "hidden")

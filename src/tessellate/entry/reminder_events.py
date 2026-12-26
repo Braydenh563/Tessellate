@@ -21,6 +21,16 @@ from tessellate.entry.manager import log_action
 from tessellate.repo import reminders as reminder_repo
 
 
+#: `Reminder.kind` of the one a meeting has of itself (`entry/meeting_reminder.py`). A mark, not a third kind of thing:
+#: every reader is told "reminder".
+MEETING = "meeting"
+
+
+def said_kind(reminder) -> str:  # noqa: ANN001
+    kind = reminder.kind or "reminder"
+    return "reminder" if kind == MEETING else kind
+
+
 def is_its_own_time(new: datetime, current: datetime) -> bool:
     """The time a reminder already has, as the edit form hands it back: its
     datetime field is cut to the minute, so "unchanged" is the same minute.
@@ -49,7 +59,7 @@ def has_ended(start: datetime, end: datetime | None, now: datetime) -> bool:
 
 def fields(reminder) -> dict:  # noqa: ANN001
     """What an event adds to a reminder's JSON: the kind and the end."""
-    return {"kind": reminder.kind or "reminder", "end_at": reminder.end_at.isoformat() if reminder.end_at else None}
+    return {"kind": said_kind(reminder), "end_at": reminder.end_at.isoformat() if reminder.end_at else None}
 
 
 def feed_fields(session: Session, reminder) -> dict:  # noqa: ANN001
@@ -80,7 +90,8 @@ def apply_update(reminder, sent: dict, *, start: datetime) -> None:  # noqa: ANN
         check(kind, start, end if "end_at" in sent and sent["end_at"] is not None else None)
     else:
         check(kind, start, end)
-    reminder.kind = kind
+    if not (kind == "reminder" and reminder.kind == MEETING):
+        reminder.kind = kind
     reminder.end_at = end if kind == "event" else None
 
 

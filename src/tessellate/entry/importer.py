@@ -18,7 +18,7 @@ from pathlib import Path
 from typing import BinaryIO, NamedTuple
 
 from tessellate.core import parse_guard, textdecode, zipread
-from tessellate.entry import manager_text
+from tessellate.entry import manager_text, properties
 from tessellate.entry.import_folders import folders_of, kept_folder
 
 INSTALL_HINT = (
@@ -229,7 +229,9 @@ PREVIEW_ROWS = 1000
 
 def preview_row(key: str, name: str, body: str, already: bool, folder: str = "") -> dict:
     """One note as the import preview draws it: named by its first heading, else by its file, else (this app's export
-    names a file `<id>-<its words>`) as the note is named in a list."""
+    names a file `<id>-<its words>`) as the note is named in a list. Its words come whole: the route clips them."""
+    #: As the note will read: a `title:` in the block is its heading, and the block itself is not its words.
+    body = properties.split(properties.lift_title(body))[1]
     first, _, rest = body.strip().partition("\n")
     title, words = Path(name).stem, body
     if first.startswith("#") and first.lstrip("#").strip():
@@ -237,7 +239,7 @@ def preview_row(key: str, name: str, body: str, already: bool, folder: str = "")
     elif re.match(r"\d+-", title):
         title = manager_text.display_title(body)
         words = rest if title == first.strip() else body
-    return {"key": key, "title": title, "snippet": " ".join(words.split())[:140], "already": already, "folder": kept_folder(folder)}
+    return {"key": key, "title": title, "snippet": words.strip(), "already": already, "folder": kept_folder(folder)}
 
 
 def unticked(text: str) -> set[str]:

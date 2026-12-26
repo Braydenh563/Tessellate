@@ -373,11 +373,11 @@ function renderEntries(appendOnly = false) {
     });
     return renderEntries.waiting;
   }
-  //: A row's open menu would be drawn away under the pointer (its ⋯ is in the row), so the draw
-  //: waits for it to close: a save landing a moment after Make private took the menu that was
-  //: being read (deepflows private and link, 2 of 14 runs at 1440).
-  const heldMenu = document.querySelector('#entry-list > li [aria-haspopup="menu"][aria-expanded="true"]');
-  if (heldMenu) return renderEntries.afterMenu(heldMenu, appendOnly);
+  //: **A draw waits for what it would take from under the hand**: a row's open menu (its ⋯ is in the row: a save landing
+  //: just after Make private took the menu being read), and a box or button still pressed, whose click was lost with it
+  //: (L-general-6362: the card's box "now and then does not take a press").
+  const underHand = () => document.querySelector('#entry-list > li [aria-haspopup="menu"][aria-expanded="true"], #entry-list > li :is(input, button):active');
+  if (underHand()) return renderEntries.afterHeld(appendOnly, underHand);
   const list = $("entry-list");
   rememberNoteFilter(noteSearch);
   // Drafts stay out of All/category views entirely, user-reported: they

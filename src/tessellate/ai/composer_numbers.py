@@ -15,7 +15,7 @@ from __future__ import annotations
 import re
 
 from tessellate.entry import timewords
-from tessellate.core.lazyre import lazy_compile
+from tessellate.core.lazyre import lazy_compile, outside
 
 #: `timewords` knows "a", "an", "a couple of" and "few" as counts of a time
 #: phrase; here they are ordinary words, so only its plain numbers are kept.
@@ -66,11 +66,4 @@ def normalise(question: str) -> str:
         return text
     #: "whats on tmrw" is the day, not a word to search for (R9-8, R9-14).
     text = _TOMORROW.sub("tomorrow", text)
-    out: list[str] = []
-    last = 0
-    for quoted in _QUOTED.finditer(text):
-        out.append(_plain(text[last : quoted.start()]))
-        out.append(quoted.group(0))
-        last = quoted.end()
-    out.append(_plain(text[last:]))
-    return "".join(out)
+    return outside(_QUOTED, _plain, text)

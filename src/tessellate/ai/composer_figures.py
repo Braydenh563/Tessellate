@@ -12,13 +12,14 @@ from __future__ import annotations
 
 import json
 import re
+from collections.abc import Callable
 from datetime import date, datetime
 
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from tessellate.core import first_line
-from tessellate.ai import composer_aliases, composer_frame, realise, recognise
+from tessellate.ai import composer_aliases, composer_amounts, composer_frame, realise, recognise
 from tessellate.core.database import Entry
 from tessellate.core.sentence_end import SENTENCE_END
 from tessellate.core.calendar_words import MONTHS_LOWER
@@ -152,7 +153,7 @@ def budget_lines(content: str) -> dict[str, tuple[str, float]]:
         return {}
     body = content.split("\n", 1)[-1]
     out: dict[str, tuple[str, float]] = {}
-    for chunk in re.split(r"[.;\n]", body):
+    for chunk in re.split(r"[;\n]|\.(?!\d)", body):  # the point of "18.50" ends no line
         found = _LINE.match(chunk)
         if found:
             label = found.group("label").strip()
@@ -171,26 +172,32 @@ def _total_of(amounts: dict) -> float:
     return sum(v for _l, v in amounts.values())
 
 
+def _cash(*entries: Entry) -> Callable[[float], str]:
+    return composer_amounts.money_in(*(e.content or "" for e in entries))
+
+
 def _budget_compare(budgets: list[tuple[Entry, dict]], dirn: str | None) -> str:
     older, newer = sorted(budgets, key=lambda b: b[0].created_at)[:2]
     (eo, ao), (en, an) = older, newer
+    say = _cash(eo, en)
     to, tn = _total_of(ao), _total_of(an)
     high = dirn is None or re.fullmatch(_HIGH, dirn) is not None
     first, second = (eo, en) if (to >= tn) == high else (en, eo)
     f_total, s_total = (to, tn) if first is eo else (tn, to)
     word = "higher" if high else "lower"
-    lead = f"{_name_of(first)} is {word} overall, {_num(f_total)} against {_num(s_total)} for {_name_of(second)}." if to != tn else f"Both come to {_num(to)}."
+    lead = f"{_name_of(first)} is {word} overall, {say(f_total)} against {say(s_total)} for {_name_of(second)}." if to != tn else f"Both come to {say(to)}."
     moves = []
     for key, (label, then) in ao.items():
         if key in an and an[key][1] != then:
             now = an[key][1]
-            moves.append(f"{label.lower()} {'rose' if now > then else 'fell'} from {_num(then)} to {_num(now)}")
+            moves.append(f"{label.lower()} {'rose' if now > then else 'fell'} from {say(then)} to {say(now)}")
     return f"{lead} From {_name_of(eo)} to {_name_of(en)}, {'; '.join(moves)}." if moves else lead
 
 
 def _budget_total(entry: Entry, amounts: dict) -> str:
-    parts = ", ".join(f"{label.lower()} {_num(v)}" for label, v in amounts.values())
-    return f"{_name_of(entry)} comes to {_num(_total_of(amounts))}: {parts}."
+    say = _cash(entry)
+    parts = ", ".join(f"{label.lower()} {say(v)}" for label, v in amounts.values())
+    return f"{_name_of(entry)} comes to {say(_total_of(amounts))}: {parts}."
 
 
 def _budget_answer(question: str, budgets: list[tuple[Entry, dict]]) -> str | None:
@@ -198,7 +205,8 @@ def _budget_answer(question: str, budgets: list[tuple[Entry, dict]]) -> str | No
     if (which or diff) and len(budgets) >= 2:
         totals = sorted(_total_of(a) for _e, a in budgets[:2])
         if diff and not which:
-            return f"By {_num(totals[1] - totals[0])}, {_num(totals[1])} against {_num(totals[0])}."
+            say = _cash(*(e for e, _a in budgets[:2]))
+            return f"By {say(totals[1] - totals[0])}, {say(totals[1])} against {say(totals[0])}."
         return _budget_compare(budgets, which.group("w") if which else None)
     if _TOTAL.search(question) and budgets:
         return " ".join(_budget_total(e, a) for e, a in budgets[:2])
@@ -218,10 +226,14 @@ def _spent(session: Session, what: str) -> str | None:
     #: A note that says the money was spent answers "spend"; a budget line is another kind (L-chat-498).
     if not rows or _spent_elsewhere(notes, {e.id for e, _a in budgets}, stem):
         return None
-    label = next(a[k][0] for _e, a in budgets for k in a if k.startswith(stem))
-    parts = ", ".join(f"{_num(v)} in {_name_of(e)}" for e, v in rows)
+    return _spent_said(next(a[k][0] for _e, a in budgets for k in a if k.startswith(stem)), rows)
+
+
+def _spent_said(label: str, rows: list[tuple[Entry, float]]) -> str:
+    say = _cash(*(e for e, _v in rows))
+    parts = ", ".join(f"{say(v)} in {_name_of(e)}" for e, v in rows)
     kind = " These are budgeted, not spent." if all(_BUDGET_TITLE.search(_name_of(e)) for e, _v in rows) else ""
-    return f"{label}: {parts}" + (f"; {_num(sum(v for _e, v in rows))} together." if len(rows) > 1 else ".") + kind
+    return f"{label}: {parts}" + (f"; {say(sum(v for _e, v in rows))} together." if len(rows) > 1 else ".") + kind
 
 
 _BUDGET_TITLE = re.compile(r"\bbudget", re.I)

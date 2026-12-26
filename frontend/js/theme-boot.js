@@ -67,6 +67,78 @@ MOTION.query.addEventListener?.("change", () => {
   document.dispatchEvent(new Event("motionchange"));
 });
 
+//: A flat palette wears `[data-flat]` (solid panes, the flat looks' chrome). The rules of the six in
+//: palettes-lazy.css and of your own palette are not boot CSS: they are kept in `lookCss` and adopted here,
+//: before first paint; `applyPalette` (ai-tools.js) keeps that copy current.
+const LOOK = {
+  sheet: null,
+  text: null,
+  //: The flat looks' themes, spread into the table below.
+  themes: {
+    fjord: { palette: "fjord", glass: "off", radius: "10" },
+    moss: { palette: "moss", font: "literata", glass: "off", radius: "6", density: "spacious" },
+    pine: { palette: "pine", glass: "on", radius: "16" },
+    dusk: { palette: "dusk", glass: "on", radius: "14" },
+    cocoa: { palette: "cocoa", font: "serif", glass: "off", radius: "12" },
+    onyx: { palette: "onyx", glass: "off", radius: "3" },
+    blossom: { palette: "blossom", glass: "on", radius: "18", density: "spacious" },
+    heather: { palette: "heather", font: "literata", glass: "off", radius: "8" },
+    clay: { palette: "clay", font: "serif", glass: "off", radius: "5", density: "spacious" },
+    newsprint: { palette: "newsprint", font: "serif", glass: "off", radius: "0", density: "compact" },
+    seaglass: { palette: "seaglass", font: "readable", glass: "on", radius: "20" },
+    aurora: { palette: "aurora", font: "lexend", glass: "on", radius: "12" },
+  },
+  //: Looks whose rules are not boot CSS: the lazy sheet's, and your own.
+  lazy: /^(?!(default|parchment|sage|ocean|lagoon|ember|plum|carbon|midnight|rosewood|utilitarian|paper|mono)$)/,
+  wear(palette, css) {
+    const flat = LOOK.lazy.test(palette) || /^(utilitarian|paper|mono)$/.test(palette);
+    const root = document.documentElement.dataset;
+    if (flat) root.flat = "";
+    else delete root.flat;
+    if (palette !== "default") root.palette = palette;
+    else delete root.palette;
+    if (!css || !css.includes(`="${palette}"]`)) return;
+    if (!LOOK.sheet) document.adoptedStyleSheets = [...document.adoptedStyleSheets, (LOOK.sheet = new CSSStyleSheet())];
+    LOOK.sheet.replaceSync(css);
+  },
+  //: The mark in a lazy look (phone-shell.js `emblemArt`): every tone is the accent's own chroma at a mid lightness
+  //: near its own, since a turned hue at indigo's saturation read as neon on the greens.
+  emblem(accentHex) {
+    if (!LOOK.lazy.test(document.documentElement.dataset.palette || "default")) return null;
+    const tone = (l, c, turnBy) => `oklch(from ${accentHex} ${l} ${c} calc(h + ${turnBy}))`;
+    return {
+      stops: [tone("clamp(0.54, l + 0.06, 0.68)", "c", -12), tone("clamp(0.48, l, 0.62)", "c", 0), tone("clamp(0.38, l - 0.08, 0.52)", "c", 18)],
+      pearl: tone(0.9, "calc(c * 0.5)", 0),
+      shadow: tone(0.22, "calc(c * 0.5)", 0),
+    };
+  },
+  //: A look from `applyPalette`: one whose rules are not kept yet leaves the look showing until they are here
+  //: (never a frame of `data-palette` with nothing behind it). Then the rules of a palette that is not boot CSS, the
+  //: lazy sheet's or your own made from its seed, kept for the next first paint and worn now.
+  async show(id) {
+    LOOK.id = id;
+    const kept = prefs.get("lookCss", "");
+    if (!LOOK.lazy.test(id)) return LOOK.wear(id, kept);
+    if (kept.includes(`="${id}"]`)) LOOK.wear(id, kept);
+    let css = "";
+    if (id === "own") {
+      if (await ensureModule("ownPalette")) css = LOOK.own.css(appearancePref("palette-own"));
+    } else {
+      LOOK.text ||= fetch(LAZY_MODULES.paletteSheet[0]).then((r) => (r.ok ? r.text() : "")).catch(() => "");
+      css = await LOOK.text;
+      if (!css) LOOK.text = null;
+    }
+    if (LOOK.id !== id) return;
+    if (!css) {
+      if (!kept.includes(`="${id}"]`)) toast("That palette could not load.", true, { action: ["Try again", () => LOOK.show(id)] });
+      return;
+    }
+    if (css !== prefs.get("lookCss", "")) prefs.set("lookCss", css);
+    LOOK.wear(id, css);
+    if (bgArtOn()) startBgArt();
+  },
+};
+
 (function () {
   const _r = document.documentElement;
   //: Opened by the desktop loading window (`_handoff_url`, __main__.py): that
@@ -95,6 +167,7 @@ MOTION.query.addEventListener?.("change", () => {
     lagoon: { palette: "lagoon", glass: "on", radius: "14" },
     midnight: { palette: "midnight", glass: "on", radius: "12" },
     rosewood: { palette: "rosewood", font: "serif", glass: "on", radius: "16" },
+    ...LOOK.themes,
   };
   // No look chosen means the default look, Quiet utilitarian (settings.js
   // `DEFAULT_THEME_PRESET`); an explicit choice, "default" (Classic)
@@ -120,7 +193,7 @@ MOTION.query.addEventListener?.("change", () => {
 
   _r.dataset.pageWash = pref("page-wash", "on");
   const palette = pref("palette", "default");
-  if (palette && palette !== "default") _r.dataset.palette = palette;
+  LOOK.wear(palette, pref("lookCss", ""));
   const accent = pref("accent", "indigo");
   if (accent && accent !== "indigo") _r.dataset.accent = accent;
   //: The opening's hue (settings.js `applyEffectiveAccent`): a picked accent has no rule of its own to paint from yet.
@@ -155,5 +228,5 @@ MOTION.query.addEventListener?.("change", () => {
   _r.style.setProperty("--glass-blur", pref("glass-blur", "14") + "px");
   _r.style.setProperty("--bg-art-opacity", Number(pref("bg-intensity", "45")) / 100);
   const page = pref("page-bg", null);
-  if (page) _r.style.setProperty("--page", page);
+  if (CSS.supports("background", page)) _r.style.setProperty("--page", page);
 })();

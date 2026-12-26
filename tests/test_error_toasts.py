@@ -46,6 +46,9 @@ EXPECTED = {
     'attachment-actions.js': [
         '`Describing a file needs the local AI. ${AI_OFFLINE_HINT}.`',
     ],
+    'capture-ask-late.js': [
+        '"Reading is paused in Settings, What it knows about you."',
+    ],
     'capture-ask-more.js': [
         'voiceLine("failed", "read the clipboard") + " That part of the template is empty."',
     ],
@@ -157,9 +160,6 @@ EXPECTED = {
     'pick-row.js': [
         'shape.full || "That\'s as many as one message can carry."',
     ],
-    'questions-view.js': [
-        '"Reading is paused in Settings, What it knows about you."',
-    ],
     'settings-controls.js': [
         '"No skills found in that file."',
         '"No personas found in that file."',
@@ -209,7 +209,7 @@ EXPECTED = {
         '"That SVG was not exported from a board here, so it has no board inside it. Insert it as a picture instead."',
     ],
     'whiteboard-library.js': [
-        '"That file is too large to be a library (8 MB at most)."',
+        "`That file is too large to be a library (${mb} MB at most).`",
         '"That file is not a Tessellate library."',
     ],
     'whiteboard-map-marks.js': [
@@ -262,6 +262,9 @@ for _name, _messages in EXPECTED_RULE4.items():
 #: fault. Anything that passes `true` and is not a failed request's own
 #: `.message` has to appear here.
 FAULTS = {
+    'theme-boot.js': {
+        '"That palette could not load."': 'the palettes file failed to load: missing from the install or a broken fetch',
+    },
     'timeline-detail.js': {
         'voiceLine("failed", "open that note")': 'a note the strip had just listed could not be read; the one on screen stays, and it offers Try again',
     },
@@ -454,6 +457,7 @@ FAULTS = {
         'wentAway ? "The app hasn\'t come back yet. Start it again by hand." : "The app didn\'t restart. Close and reopen it by hand."': "the restart did not happen or the app did not return; Try again restarts it",
     },
     'settings-controls-appearance.js': {
+        '"Your own palette could not load."': 'the lazy script failed to load: a file missing from the install or a broken fetch',
         'voiceLine("failed", "reset those settings")': 'resetting settings failed',
     },
     'settings-health.js': {

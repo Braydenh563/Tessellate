@@ -36,7 +36,7 @@
 
   //: Eight rows fit beside a conversation; grouped, a heading is worth a few more.
   function chatListLimit(searching) {
-    return (searching ? 4 : chatView.group === "none" ? 1 : 3) * RECENT_CHATS_SHOWN;
+    return searching ? prefs.limits.chats_found : (chatView.group === "none" ? 1 : 3) * RECENT_CHATS_SHOWN;
   }
 
   // Pinned notes stay first by default (a divider marks the boundary), that promise predates this

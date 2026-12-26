@@ -38,66 +38,6 @@ from tessellate.ai.model_manager import ModelManager
 from tessellate.ai.ollama_client import OllamaClient, OllamaError, ToolsUnsupportedError
 
 
-def _now_hint() -> str:
-    """The date line of the agent system prompt: weekday, the week ahead, and the clock last."""
-    # The model needs "now" to turn "in 10 minutes" into a real time.
-    # The user's wall clock. This line is what "remind me in 10 minutes"
-    # is computed from, so resolving it against the server's zone instead
-    # puts every relative time out by the offset between them.
-    from datetime import timedelta
-
-    from tessellate.core import deps
-    from tessellate.core.config import user_now
-
-    local = user_now(deps.peek_config())
-    # To the minute, not the microsecond. This string sits near the top of a
-    # prompt that is resent on every round of every turn, and Ollama's prefix
-    # cache keeps only the tokens *before* the first difference, so a clock
-    # that ticked every microsecond invalidated the history and the notes
-    # below it every single time, and each round re-read the whole prompt from
-    # scratch. A tool loop runs its rounds seconds apart, so a minute-precision
-    # clock is identical across all of them, and no answer this app gives
-    # needs the seconds: "remind me in 10 minutes" is not resolved to one.
-    #: **The weekday and the week ahead, because the model was computing them
-    #: and getting them wrong.** The owner's transcript, 2026-09-21: he asked
-    #: for a reminder two hours before midnight, and the model reasoned "the
-    #: current date and time is 2026-09-21T15:55+10:00 ... midnight for today
-    #: is 2026-09-22T00:00 ... two hours before midnight is 2026-09-22T22:00",
-    #: which is a day out: two hours before that midnight is the 21st at
-    #: 22:00. It also had a note saying the work was due "Friday" and no way
-    #: to turn that into a date without counting days from an ISO string.
-    #:
-    #: An ISO timestamp does not say what day of the week it is, so a small
-    #: model derives it, and deriving a weekday from a date is exactly the
-    #: arithmetic these models are worst at. The days are cheap to state and
-    #: they are facts, so they are stated: naming them costs about 120
-    #: characters against `PROSE_BUDGET_CHARS` and removes a whole class of
-    #: wrong answer.
-    #:
-    #: The "still today" sentence that followed is gone (INBOX 527): it taught
-    #: reminder arithmetic, which `ai/when.py` now does. The week stays,
-    #: because placing a note's "due Friday" is reading, not a tool argument.
-    #: The day number by hand, not `%-d`: that flag is glibc's, and Windows'
-    #: strftime raises "Invalid format string" on it, which took every agent
-    #: turn down on the owner's machine before the first event.
-    week = ", ".join(
-        f"{day:%a} {day.day} {day:%b}" for day in (local + timedelta(days=n) for n in range(1, 8))
-    )
-    #: The order inside this line matters for the same reason the line's own
-    #: position does. The weekday, the week ahead and the rule change once a
-    #: day; the timestamp changes every minute. So the daily part goes first
-    #: and the minute goes last, which keeps the prefix cache holding
-    #: everything up to the minute that actually ticked.
-    #: `tests/test_prompt_prefix_stability.py` asserts the clock is last, and
-    #: it caught this being written the other way round.
-    now_hint = (
-        f" Today is {local.strftime('%A')}, and the next seven days are {week}."
-        f" The current date and time is {local.replace(second=0, microsecond=0).isoformat()}"
-        f" ({local.tzname() or 'local time'})."
-    )
-    return now_hint
-
-
 def _notes_section(notes: list[dict], budget: "context.ContextBudget | None", named: set | None = None) -> str:
     """The `My notes:` block of the agent user message, trimmed to the budget and honest about what was cut.
 
@@ -181,7 +121,7 @@ def build_agent_messages(
     style_hint = librarian.STYLE_HINTS.get(style, librarian.STYLE_HINTS["friendly"])
     profile_hint = f" About the user: {profile.strip()}" if profile.strip() else ""
     persona = (persona_prompt or librarian.DEFAULT_PERSONA).strip()
-    now_hint = _now_hint()
+    now_hint = librarian.clock_hint()
     # **The clock goes last, and that ordering is the whole point.** A
     # prefix cache (Ollama's, llama.cpp's, every backend that has one) keeps
     # the tokens *before the first difference* and re-reads everything after

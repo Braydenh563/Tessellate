@@ -525,7 +525,6 @@ def test_an_unreachable_server_raises_the_error_the_routes_already_catch(openai_
     """`OllamaError` IS the neutral error, aliased. Every `except OllamaError`
     in the routes was written to mean "the AI backend failed", and a new parent
     class would have quietly stopped them firing for the second provider."""
-    import requests
 
     capture_post.queue.append(FakeResponse(status=500, text="boom"))
     with pytest.raises(OllamaError):

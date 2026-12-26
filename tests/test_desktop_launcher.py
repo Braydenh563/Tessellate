@@ -16,6 +16,7 @@ cleanly on the platform this sandbox actually has.
 from __future__ import annotations
 
 import os
+import re
 import sys
 import types
 import warnings
@@ -254,7 +255,11 @@ def test_loading_window_swaps_to_the_real_url_once_the_server_answers(monkeypatc
     # First open: the bridge on 127.0.0.1 hands the saved settings to localhost
     # (tests/test_origin_handoff.py holds the rest).
     #: The swap is marked `from=loading` since 2026-12-13 (no second splash, theme-boot.js).
-    assert window.load_url_calls == [f"http://{launcher.HOST}:{launcher.PORT}/origin-bridge.html?to=localhost&from=loading"]
+    #: The fragment carries the launch's one-time tickets since 2026-12-26 (tests/test_launch_proof.py).
+    [opened] = window.load_url_calls
+    address, _, fragment = opened.partition("#")
+    assert address == f"http://{launcher.HOST}:{launcher.PORT}/origin-bridge.html?to=localhost&from=loading"
+    assert re.fullmatch(r"here=[\w-]{40,}&then=[\w-]{40,}", fragment)
     # Asked for directly: the window must take focus once it swaps from the
     # loading page to the real app, not just navigate silently in place.
     assert window.show_calls >= 1
@@ -593,7 +598,7 @@ def test_tray_has_no_hide_console_item_without_a_real_console(monkeypatch, tmp_p
     # in the app, then managing the app itself. Reported as "the options and
     # buttons in the system tray dont fully navigate to the propper features,
     # just the tabs or settings modal", every entry between "New note" and
-    # "View Logs" is the answer to that.
+    # "View logs" is the answer to that.
     assert texts == [
         "Open Tessellate",
         "New note",
@@ -604,7 +609,7 @@ def test_tray_has_no_hide_console_item_without_a_real_console(monkeypatch, tmp_p
         "Whiteboard",
         "Background tasks",
         "Settings",
-        "View Logs",
+        "View logs",
         None,  # separator
         "Hide to tray",
         "Show desktop companion",  # BACKLOG 16: the Settings switch, from the tray

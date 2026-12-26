@@ -383,14 +383,8 @@
       range = { from: range.from, to: range.from + text.length };
       markDocDirty();
     });
-    const done = () => input.remove();
-    input.addEventListener("change", done);
-    input.addEventListener("blur", done);
-    try {
-      input.showPicker();
-    } catch {
-      input.click();
-    }
+    input.colourClose = () => input.remove();
+    input.click();
     return input;
   }
 

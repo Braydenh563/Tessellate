@@ -181,8 +181,6 @@ def test_done_removes_the_confirmed_fact_and_hides_the_plan(session):
 
 
 def test_done_is_for_plans_only(session):
-    import pytest
-
     with pytest.raises(ValueError):
         insights.done(session, {"rule": "recurrence", "text": "x", "note_ids": [1], "slots": {}})
 

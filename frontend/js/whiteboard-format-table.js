@@ -550,6 +550,7 @@
   //: table grows or shrinks by one row's or column's share, so the others keep
   //: their size. Merged cells and a set row height or column width follow.
   function wbTableReshape(d, axis, at, remove) {
+    const [maxRows, maxCols] = [50, 20];
     const cells = wbTableCells(d);
     const rows = cells.length;
     const cols = cells[0].length;
@@ -557,8 +558,8 @@
       toast(`A table keeps at least one ${axis === "row" ? "row" : "column"}; delete the table instead.`, "info");
       return;
     }
-    if (!remove && (axis === "row" ? rows >= 50 : cols >= 20)) {
-      toast(axis === "row" ? "A table holds up to 50 rows." : "A table holds up to 20 columns.", "info");
+    if (!remove && (axis === "row" ? rows >= maxRows : cols >= maxCols)) {
+      toast(axis === "row" ? `A table holds up to ${maxRows} rows.` : `A table holds up to ${maxCols} columns.`, "info");
       return;
     }
     let next;

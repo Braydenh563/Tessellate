@@ -11,10 +11,11 @@ from __future__ import annotations
 
 import re
 
+from tessellate.core import task_line
 from tessellate.core.note_marks import TASK_LINE
 
 #: The same, open only.
-OPEN_TASK_LINE = re.compile(r"^[ \t]*[-*+][ \t]*\[ \]", re.M)
+OPEN_TASK_LINE = task_line.OPEN_TASK
 
 
 def kind(line: str) -> str:

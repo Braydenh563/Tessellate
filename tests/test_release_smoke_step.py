@@ -320,7 +320,6 @@ def test_the_msi_carries_the_same_repair_shortcut_as_the_exe_installer():
     same way: exactly one shortcut running --reinstall, on the same exe
     with --desktop, in the same component as the ordinary shortcut so the
     two come and go together."""
-    import xml.etree.ElementTree as ET
 
     root = ET.fromstring(WXS.read_text(encoding="utf-8"))
     ns = {"w": root.tag[1:].split("}")[0]} if root.tag.startswith("{") else {}

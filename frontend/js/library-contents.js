@@ -193,8 +193,8 @@ const contentsNotePath = (entry) => (entry.is_private ? "" : entry.source_path |
 contentsNoteMark.holds = (entry) => {
   if (entry.is_private) return { glyph: "ph-lock", says: "Private" };
   const text = String(entry.content || "");
-  const boxes = text.match(/^\s*[-*+]\s+\[[ xX]\]/gm) || [];
-  if (boxes.length) return { glyph: "ph-check-square", says: "Has a checklist", fact: `${boxes.filter((box) => /[xX]\]$/.test(box)).length} of ${boxes.length} done` };
+  const boxes = text.split("\n").map((line) => mdList.task(line)).filter(Boolean);
+  if (boxes.length) return { glyph: "ph-check-square", says: "Has a checklist", fact: `${boxes.filter((box) => box[1] !== " ").length} of ${boxes.length} done` };
   const host = /https?:\/\/(?:www\.)?([^\s/?#)\]>"']+)/i.exec(text)?.[1];
   return host ? { glyph: "ph-link", says: "Has a link", fact: host } : {};
 };

@@ -140,11 +140,11 @@ def test_the_statistics_pass_over_the_notes_is_kept_until_a_note_moves(client):
     from datetime import datetime, timezone
     from unittest import mock
 
-    from tessellate.ai import composer_frame, stats_book
+    from tessellate.ai import stats_book
     from tessellate.core import deps
 
     now = datetime(2026, 10, 14, 15, tzinfo=timezone.utc)
-    counted = mock.Mock(wraps=composer_frame.note_words)
+    counted = mock.Mock(wraps=stats_book.note_words)
     with deps.get_db().session() as session:
 
         def figures() -> tuple[int, int]:
@@ -152,7 +152,7 @@ def test_the_statistics_pass_over_the_notes_is_kept_until_a_note_moves(client):
             return tuple(stats_book.value(stats_book.THINGS[key], stats_book.items(book, session, key)) for key in ("notes", "words"))
 
         a, b, c = _seed(session, ["one two three", "four five", "six"])
-        with mock.patch.object(composer_frame, "note_words", counted):
+        with mock.patch.object(stats_book, "note_words", counted):
             first = figures()
             asked = counted.call_count
             assert figures() == first == (3, 6)

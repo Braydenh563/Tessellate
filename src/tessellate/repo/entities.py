@@ -8,6 +8,8 @@ from sqlalchemy import delete, func, select
 from sqlalchemy.orm import Session
 
 from tessellate.core.database import Entity, EntityMention, Entry, EntryDate
+from tessellate.entry import contact_people, name_sources
+from tessellate.entry.contact_people import open_notes
 
 #: A note naming more people than this says nothing about any one pair (the graph's co-mention lines, a contact's links).
 COMENTION_NOTE_CAP = 12
@@ -19,6 +21,14 @@ def visible_note_ids(session: Session) -> set[int]:
 
 def find(session: Session, entity_id: int) -> Entity | None:
     return session.get(Entity, entity_id)
+
+
+def make(session: Session, name: str, kind: str | None) -> Entity:
+    """A new name, with its id."""
+    entity = Entity(name=name, kind=kind)
+    session.add(entity)
+    session.flush()
+    return entity
 
 
 def named_with_counts(session: Session) -> list[tuple[Entity, int]]:
@@ -44,7 +54,8 @@ def entity_ids_in_note(session: Session, entry_id: int) -> set[int]:
 
 
 def add_mention(session: Session, entity_id: int, entry_id: int) -> None:
-    session.add(EntityMention(entity_id=entity_id, entry_id=entry_id))
+    """One an "@" in the note makes."""
+    session.add(EntityMention(entity_id=entity_id, entry_id=entry_id, found_by=name_sources.AT))
 
 
 def drop_mention(session: Session, entity_id: int, entry_id: int) -> None:
@@ -92,6 +103,17 @@ def unmerged(session: Session) -> list[Entity]:
     return list(session.scalars(select(Entity).where(Entity.merged_into.is_(None))))
 
 
+def sayable(session: Session) -> list[Entity]:
+    """`unmerged`, less the people whose contact is private: a brief names nobody it would not list. While anything
+    private is shut, only people with an open contact, so that a name left out says nothing (L-general-9500)."""
+    from tessellate.repo import other_names
+
+    shown, hidden = contact_people.sides(session)
+    if other_names.shut(session):
+        return [entity for entity in unmerged(session) if entity.id in shown]
+    return [entity for entity in unmerged(session) if entity.id not in hidden]
+
+
 def name_of(session: Session, entity_id: int) -> str:
     return session.scalar(select(Entity.name).where(Entity.id == entity_id)) or ""
 
@@ -104,6 +126,21 @@ def mention_names(session: Session) -> list[tuple[str, int]]:
             select(Entity.name, EntityMention.entry_id).join(Entity, Entity.id == EntityMention.entity_id)
         )
     ]
+
+
+def notes_naming_each(session: Session, entity_ids: set[int]) -> dict[int, dict[int, str]]:
+    """`{entity id: {note id: its space}}` over the open notes that name each, for a list that counts them. An
+    archived note is in no count (L-general-526)."""
+    out: dict[int, dict[int, str]] = {}
+    if entity_ids:
+        rows = session.execute(
+            select(EntityMention.entity_id, Entry.id, Entry.workspace_id)
+            .join(Entry, Entry.id == EntityMention.entry_id)
+            .where(EntityMention.entity_id.in_(entity_ids), Entry.is_deleted.is_(False), Entry.archived_at.is_(None), open_notes(session))
+        )
+        for entity_id, note_id, space in rows:
+            out.setdefault(entity_id, {})[note_id] = space
+    return out
 
 
 def newest_notes_naming(
@@ -121,7 +158,8 @@ def newest_notes_naming(
         Entry.id.in_(named),
         Entry.workspace_id == workspace_id,
         Entry.is_deleted.is_(False),
-        Entry.is_private.is_(False),
+        Entry.archived_at.is_(None),
+        open_notes(session),
     )
     if skip is not None:
         query = query.where(Entry.id != skip)

@@ -607,7 +607,7 @@ input.backup-retention-input {
    is the rule that stops the next one. "Hidden" has no case where something
    else should win. Settings is the one exception: it is skipped, not discarded (01-forms-settings.css,
    L-general-1108); `:where` keeps this rule's specificity. */
-.hidden:where(:not(#settings-modal)) {
+.hidden:where(:not(#settings-modal, .page-ahead)) {
   display: none !important;
 }
 /* **And the HTML attribute needs exactly the same protection.** Reported with
@@ -733,7 +733,7 @@ details.tool-chip[open] > .tool-chip-body {
 .tool-confirm > p:first-child {
   font-weight: 600;
 }
-.tool-confirm > p:nth-child(1) > .ph-lead {
+.tool-confirm > p:first-child > .ph-lead {
   color: var(--warn);
 }
 .tool-confirm p {
@@ -1366,9 +1366,16 @@ body.graph-fullscreen-on .sidebar-panel {
   width: 16rem;
   max-height: 46vh;
 }
+/* Beside the pane the sentence is said once, there: the row is its name and key (a note's category line stays). */
+#palette-list .rich-picker-about:not(:has(*)) {
+  display: none;
+}
 @media (max-width: 43.99rem) {
   #palette-preview {
     display: none;
+  }
+  #palette-list .rich-picker-about {
+    display: block;
   }
 }
 #palette-list li.palette-empty {
@@ -2031,11 +2038,6 @@ button.ghost.setting-keys:is(:hover, :focus-visible) {
 .accent-preview-text {
   color: var(--accent-text);
 }
-.accent-offer {
-  flex-wrap: wrap;
-  gap: var(--space-3);
-  font-size: var(--text-sm);
-}
 /* The background cards (Brief 95): the palette card's recipe, a still frame
    of the style as its preview (over the page, as the art sits), and the
    cost as a status label beside the name. */
@@ -2067,12 +2069,6 @@ button.ghost.setting-keys:is(:hover, :focus-visible) {
 }
 .bg-style-facts > .chip {
   flex: none;
-}
-.accent-offer-dot {
-  width: 0.9rem;
-  aspect-ratio: 1;
-  border-radius: var(--radius-pill);
-  background: var(--swatch);
 }
 /* --- Wave K: empty states, mobile tap targets, high-contrast -------------------- */
 .empty-state {
