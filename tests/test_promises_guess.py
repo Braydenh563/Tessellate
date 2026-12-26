@@ -51,6 +51,17 @@ GUESSES = [
     ("I bet the queue won't be long on Sunday.", date(2026, 3, 8)),
     ("- I reckon the paint dries by tonight.", date(2026, 3, 4)),
     ("I guess this will take about an hour.", date(2026, 3, 4)),
+    ("My estimate is 3 weeks.", date(2026, 3, 25)),
+    ("My guess is about a fortnight.", date(2026, 3, 18)),
+    ("I'm guessing the bill comes to more next month.", date(2026, 4, 30)),
+    ("I'm reckoning the paint dries by Friday.", date(2026, 3, 6)),
+    ("Reckon it'll be a month.", date(2026, 4, 4)),
+    ("Reckon it rains Saturday.", date(2026, 3, 7)),
+    ("Bet the train is late tomorrow, it'll be chaos.", date(2026, 3, 5)),
+    ("5 quid says it snows on Saturday.", date(2026, 3, 7)),
+    ("A tenner says we lose on Sunday.", date(2026, 3, 8)),
+    ("£5 says Marcus gets the job by Friday.", date(2026, 3, 6)),
+    ("I'm probably going to finish by Friday.", date(2026, 3, 6)),
 ]
 
 NOT_GUESSES = [
@@ -94,6 +105,19 @@ NOT_GUESSES = [
     "I expect you to be there on Monday.",
     "Recipe: it should take 20 minutes to brown.",
     "I reckon she'll like it.",
+    "We're probably going to order takeaway tonight.",
+    "I'm most likely going to stay in this weekend.",
+    "Probably going to order takeaway tonight.",
+    "Probably gonna paint the shed on Saturday.",
+    "I'm guessing we'll order takeaway tonight.",
+    "I bet you can't do it by Friday.",
+    "Bet you couldn't finish it in a week.",
+    "I bet you won't eat that before Saturday.",
+    "5 quid says it snows.",
+    "My estimate is attached, due Friday.",
+    "The bet slip says Saturday.",
+    "I'm thinking of ordering takeaway tonight.",
+    "Guess what is happening on Friday.",
 ]
 
 

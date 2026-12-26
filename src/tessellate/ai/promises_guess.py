@@ -24,17 +24,24 @@ def _rx(pattern: str) -> re.Pattern[str]:
 
 #: One pass over a note before it is split: a note with none of these holds no guess.
 WORTH = _rx(
-    r"\b(?:reckon|bet|betting|think|guess|suspect|expect|imagine|doubt|estimate|figure|predict|prediction|probably|likely|"
-    r"odds|chances|should|wager|money|give it|i[’']d say)\b"
+    r"\b(?:reckon(?:ing)?|bet|betting|think|guess(?:ing)?|suspect(?:ing)?|expect|imagine|doubt|estimat(?:e|ing)|figure|predict(?:ing)?|prediction|"
+    r"probably|likely|odds|chances|should|wager|money|give it|i[’']d say|quid|tenner|fiver|bucks|pounds|dollars|euros)\b|[£$€]\d"
 )
 
+#: "5 quid says it snows": a stake that does the saying is the writer's own wager, not somebody's word.
+_STAKE = r"(?:[£$€] ?\d+|\b(?:\d+|a|one|five|ten) (?:quid|pounds|bucks|dollars|euros|tenner|fiver)|\ba (?:tenner|fiver)) (?:says|that)\b"
+_STAKED = _rx(_STAKE)
 #: A wager or a named prediction: any clause after it can be marked.
 _WAGER = _rx(
     r"\bI(?:'d|’d|'ll|’ll| would| will)? (?:bet|wager)\b(?! (?:[£$€\d]|on\b))|\bI(?:'m|’m| am) betting\b|\bmy (?:bet|prediction|guess|estimate)\b"
-    r"|\bmy money(?:'s|’s| is) on\b|\bI predict\b|^(?:prediction|guess|bet)\s*:"
+    r"|\bmy money(?:'s|’s| is) on\b|\bI predict\b|^(?:prediction|guess|bet)\s*:|^bet (?=(?:it|they|he|she|we|that|the)\b)|" + _STAKE
 )
+#: A dare, not a guess: a wager on what the listener can or will do.
+_DARE = _rx(r"\bbet (?:that )?you (?:can(?:['’]?t|not)?|could(?:n['’]?t)?|won['’]?t|wouldn['’]?t|daren['’]?t|dare)\b")
 #: Words of doubt: what follows must still look ahead.
+#: The subject may be left off a first word: "Reckon it'll be a month".
 _THINK = _rx(
+    r"^(?:reckon(?:ing)?|(?:I )?guessing|betting)\b|\bI(?:'m|’m| am) (?:guessing|reckoning|estimating|predicting|suspecting)\b|"
     r"\bI(?: also| still| really| do)? (?:reckon|think|guess|suspect|expect(?! you\b)|imagine|doubt|estimate|figure)\b|\bI(?:'d|’d| would) (?:say|guess)\b"
     r"|\b(?:odds are|chances are|I give it)\b"
 )
@@ -44,10 +51,11 @@ _SHOULD = _rx(r"\bshould(?:n't|n’t| not)? (?:only )?(?:take|cost|last|be (?:do
 _AHEAD = _rx(
     r"\b(?:will|won['’]t|going to|gonna|likely to|takes?|costs?|needs?)\b|['’]ll\b|\b(?:before|by) |\b(?:rains|snows|wins|loses|arrives|comes|gets|passes|fails|dries|sells)\b"
 )
-#: "I'll", "we will": the writer's own doing, which is a plan unless it is about how it turns out.
+#: "I'll", "we will", "probably going to": the writer's own doing, which is a plan unless it is about how it turns out.
+_ADVERBS = r"(?: (?:probably|likely|definitely|also|just|then|most|still))*"
 _OWN = _rx(
-    r"\b(?:I|we)(?:'ll|’ll| will|(?:'m|’m| am|'re|’re| are) (?:going to|likely to)| should)"
-    r"(?: (?:probably|likely|definitely|also|just|then|most))* (?P<verb>[a-z]+)\b"
+    rf"(?:\b(?:I|we)(?:{_ADVERBS} (?:will|should)|'ll|’ll|(?:'m|’m| am|'re|’re| are){_ADVERBS} (?:going to|gonna|likely to))"
+    rf"|^(?:(?:most )?(?:probably|likely) )?(?:going to|gonna)){_ADVERBS} (?P<verb>[a-z]+)\b"
 )
 _OUTCOMES = frozenset("finish be take cost need get pass fail win lose end run make miss manage reach hit find hear sell".split())
 
@@ -55,6 +63,8 @@ _OUTCOMES = frozenset("finish be take cost need get pass fail win lose end run m
 _NOT = _rx(
     r"\?|^(?:if|when|maybe|perhaps|what if|could|would|does|do you|will)\b|\b(?:if|unless|whether|hope|hoping|hopefully|wish|wonder|wondering|"
     r"love it|want|fingers crossed|recipe)\b"
+    #: An estimate that is a document, not a guess.
+    r"|\bmy estimate(?:'s|’s| is)? (?:attached|enclosed|due|below|above)\b"
 )
 #: Already happened, or about now.
 _PAST = _rx(
@@ -69,8 +79,10 @@ _QUOTED = re.compile(r"[\"“][^\"”]*[\"”]")
 
 _WORDS = {w: n for n, w in enumerate("one two three four five six seven eight nine ten eleven twelve".split(), 1)} | {"a": 1, "an": 1, "a couple of": 2, "a few": 3}
 _COUNT = r"(?P<n>\d{1,3}|a couple of|a few|an?|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve)"
+#: What leads to a length of time: the thing taking it, or the guess being the length itself ("my estimate is 3 weeks").
+_LEADS = r"(?:takes?|taking|lasts?|needs?|give it|within|should be|(?:'ll|’ll| will) (?:only )?be|my (?:guess|estimate|bet|prediction)(?:'s|’s| is))"
 _SPAN = _rx(
-    r"\b(?:takes?|taking|lasts?|needs?|give it|within|should be)\b[^,.;]{0,30}?\b" + _COUNT + r"[- ](?P<unit>minute|hour|day|week|fortnight|month|year)s?\b"
+    r"(?:\b|(?<=['’ ]))" + _LEADS + r"\b[^,.;]{0,30}?\b" + _COUNT + r"[- ](?P<unit>minute|hour|day|week|fortnight|month|year)s?\b"
     r"|\b(?:a|an) " + _COUNT.replace("?P<n>", "?P<n2>") + r"[- ](?P<unit2>day|week|month|year)[- ]job\b"
 )
 _DAYS_IN = {"minute": 0, "hour": 0, "day": 1, "week": 7, "fortnight": 14}
@@ -124,7 +136,7 @@ def when(sentence: str, written: datetime) -> date | None:
 def _doubted(sentence: str) -> bool:
     """Whether it is put as a guess about what is ahead, and is more than the writer's own plan."""
     if _WAGER.search(sentence):
-        return True
+        return not _DARE.search(sentence)
     if not (_SHOULD.search(sentence) or ((_THINK.search(sentence) or _LIKELY.search(sentence)) and _AHEAD.search(sentence))):
         return False
     own = _OWN.search(sentence)
@@ -136,6 +148,6 @@ def _doubted(sentence: str) -> bool:
 def read(sentence: str, written: datetime) -> date | None:
     """The day to ask how `sentence` turned out, or None when it is no guess."""
     said = _QUOTED.sub(" ", sentence)
-    if _NOT.search(said) or _PAST.search(said) or _THEIRS.search(said) or not _doubted(said):
+    if _NOT.search(said) or _PAST.search(said) or _THEIRS.search(_STAKED.sub(" ", said)) or not _doubted(said):
         return None
     return when(said, written)
