@@ -20,7 +20,7 @@ from fastapi import APIRouter, Depends, Query
 from sqlalchemy.orm import Session
 
 from tessellate.ai import promises, questions
-from tessellate.ai.composer_frame import note_title
+from tessellate.ai.study import note_title
 from tessellate.api import routes_note_tasks
 from tessellate.core import clock, config, text_memo
 from tessellate.core.database import Entry, Reminder
