@@ -328,7 +328,10 @@ def _offered_open(req: _StreamRequest) -> bool:
 def _plan_turn(req: _StreamRequest, prepared: dict) -> _Turn:
     t = _Turn()
     t.ollama_running = req.ollama.is_running()
-    if prepared["intent"] == intent.ACT and t.ollama_running and req.use_tools and not req.body.notes_only and not _offered_open(req) and agent_policy.size_tier(req.model_manager.chat_model()).name not in ("tiny", "small"):
+    if (
+        prepared["intent"] == intent.ACT and t.ollama_running and req.use_tools and not req.body.notes_only
+        and not _offered_open(req) and not agent_policy.size_tier(req.model_manager.chat_model()).narrow_toolbox
+    ):
         #: With a model in Agent mode, an act is the agent's: its tools are the
         #: same, and it can ask and plan (decision 38 is for no model).
         prepared["intent"] = intent.NOTES

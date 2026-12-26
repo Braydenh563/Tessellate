@@ -36,6 +36,9 @@ SMALL_MODEL_MAX_ROUNDS = 4
 #: Below this many billion parameters a model is "tiny" (H3): the 1.5B the
 #: harness was measured on, against the 3B to 8B the small rules were made for.
 TINY_MODEL_PARAMS_B = 3.0
+#: Under this a model is offered no tools at all (L-chat-8440): a 0.5B given them took 31.7 s to say no notes match France,
+#: and 6.6 s without them to say Paris. The app's own readers and acts need no tool call, so they still run.
+TOOLS_MIN_PARAMS_B = 1.0
 
 
 class SizeTier(NamedTuple):
@@ -54,6 +57,8 @@ class SizeTier(NamedTuple):
     #: Characters of prose a round with tools offered may write before its
     #: stream is closed; None never cuts. Prose only: thinking is not counted.
     reply_chars: int | None
+    #: Offered tools in a chat turn at all.
+    tools: bool = True
 
 
 #: **The one place a size decision lives** (H3; before, one boolean under 8B).
@@ -64,6 +69,7 @@ class SizeTier(NamedTuple):
 #: 3B to 8B tier gets twice the room. A name that gives no size is treated as
 #: large: narrowing a capable model on a guess is the worse mistake.
 SIZE_TIERS = {
+    "smallest": SizeTier("smallest", True, True, SMALL_MODEL_MAX_ROUNDS, True, 2_400, tools=False),
     "tiny": SizeTier("tiny", True, True, SMALL_MODEL_MAX_ROUNDS, True, 2_400),
     "small": SizeTier("small", True, True, SMALL_MODEL_MAX_ROUNDS, True, 4_800),
     "large": SizeTier("large", False, False, None, False, None),
@@ -76,9 +82,24 @@ def size_tier(model: str) -> SizeTier:
     size = parameter_count(model)
     if size is None:
         return SIZE_TIERS["unsized"]
+    if size < TOOLS_MIN_PARAMS_B:
+        return SIZE_TIERS["smallest"]
     if size < TINY_MODEL_PARAMS_B:
         return SIZE_TIERS["tiny"]
     return SIZE_TIERS["small" if size < SMALL_MODEL_PARAMS_B else "large"]
+
+
+def too_small_event(model: str) -> dict:
+    """The agent's own "unsupported" event, for a model this table gives no tools: the turn is answered as a plain question."""
+    return {
+        "type": "unsupported",
+        "model": model,
+        "message": (
+            f"'{model}' is too small to use tools well, so this answered as a plain question instead of using Agent mode. "
+            f"Pick a model of {TOOLS_MIN_PARAMS_B:g}B or more in Settings, Models to use Agent mode."
+        ),
+        "offer": None,
+    }
 
 
 #: Said after a tool round's prose was cut at its tier's `reply_chars`.

@@ -16,7 +16,7 @@ from tessellate.ai.model_manager import ModelManager
 from tessellate.ai.ollama_client import OllamaClient, OllamaError
 
 OFFLINE_MESSAGE = (
-    "The AI answer isn't available right now (Ollama doesn't seem to be "
+    "The AI answer isn't available right now (the model doesn't seem to be "
     "running), but here are the notes that match your question."
 )
 #: What a route says when the model call failed and the provider's own error
@@ -36,6 +36,30 @@ def offline_message(ollama) -> str:  # noqa: ANN001
     from tessellate.ai import ollama_client
 
     return BUSY_MESSAGE if ollama_client.is_quiet(getattr(ollama, "base_url", "")) else OFFLINE_MESSAGE
+
+
+#: The route's own clock cut the model off (`core/deadline.py`, L-chat-7739): it was running, and only slower than the time.
+_RAN_OUT = "The model was still writing when the"
+_RAN_OUT_MESSAGE = _RAN_OUT + (
+    " {seconds:.0f} seconds for this answer ran out. The Chat tab waits for as long as "
+    "it takes; a smaller model in Settings, Models answers sooner."
+)
+_WITH_NOTES = " Here are the notes that match your question."
+
+
+def failed_message(with_notes: bool = False) -> str:
+    """What an answer that broke off says: that its time ran out, or that the call failed. Never that the model is off,
+    which `is_running` had just denied."""
+    from tessellate.core import deadline
+
+    seconds = deadline.ran_out()
+    said = _RAN_OUT_MESSAGE.format(seconds=seconds) if seconds else AI_FAILED_MESSAGE
+    return said + (_WITH_NOTES if with_notes else "")
+
+
+def is_apology(said: str) -> bool:
+    """Whether `said` is one of the lines above and no answer, so it is neither kept nor shown as one."""
+    return said.startswith((OFFLINE_MESSAGE, BUSY_MESSAGE, NO_RESULTS_MESSAGE, AI_FAILED_MESSAGE, _RAN_OUT))
 
 
 NO_RESULTS_MESSAGE = "I couldn't find any saved notes matching that question."
@@ -1019,7 +1043,7 @@ def answer(
         )
         return reply["content"].strip(), reply["thinking"]
     except OllamaError:
-        return OFFLINE_MESSAGE, None
+        return failed_message(with_notes=True), None
 
 
 # Said without the model, when Ollama isn't up. A greeting shouldn't produce an
@@ -1104,7 +1128,7 @@ def converse(
         text = reply["content"].strip()
         return (f"{text}\n\n{general_ask.mark_for(question)}" if text and intent == "general" else text), reply["thinking"]
     except OllamaError:
-        return (OFFLINE_ABOUT_APP if intent == "about_app" else OFFLINE_SMALLTALK), None
+        return failed_message(), None
 
 
 # --- AI writing help -----------------------------------------------------

@@ -13,6 +13,7 @@ best unrelated note stood 0.05 to 0.12, once 0.16.
 from __future__ import annotations
 
 from tessellate.ai import general_ask, meaning
+from tessellate.core import first_line
 from tessellate.entry import manager_text
 from tessellate.search import search_manager
 
@@ -63,10 +64,20 @@ def _close(question: str, held: set[str]) -> bool:
 
 def goes_past(question: str, notes: list[dict]) -> bool:
     """Whether an answer may say what no note does: a lesson, or a question anyone could answer that no note sent with
-    it is on. "When is rent paid" beside the rent note may not."""
+    it is on. "When is rent paid" beside the rent note may not, nor "tell me about the harbor launch" beside the note of
+    that name: an invention there would stand under "general knowledge"."""
+    if _is_titled(question, notes):
+        return False
     if general_ask.is_lesson(question):
         return True
     return is_open(question) and not any(_close(question, _words(row)) for row in notes)
+
+
+def _is_titled(question: str, notes: list[dict]) -> bool:
+    """Whether "tell me about the X" names a note by its whole title line."""
+    things = general_ask.the_things(question) if general_ask.is_told_of(question) else []
+    lines = [_words({"content": row.get("title") or first_line.of(row.get("content"))}) for row in notes]
+    return any(thing <= line for thing in things for line in lines)
 
 
 def _words(row: dict) -> set[str]:

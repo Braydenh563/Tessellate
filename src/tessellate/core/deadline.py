@@ -48,13 +48,31 @@ DEADLINES: dict[tuple[str, str], float] = {
 #: How often a waiting route looks for a browser that has gone.
 WATCH_SECONDS = 0.5
 
-_current: contextvars.ContextVar[StopEvent | None] = contextvars.ContextVar("model_deadline", default=None)
+
+class Deadline(StopEvent):
+    """The stop flag of one route, which also says whether it was the clock that set it."""
+
+    #: The seconds the route had, once they ran out; None while they have not, or when the browser left.
+    ran_out: float | None = None
+
+    def run_out(self, seconds: float) -> None:
+        self.ran_out = seconds
+        self.set()
+
+
+_current: contextvars.ContextVar[Deadline | None] = contextvars.ContextVar("model_deadline", default=None)
 _log = logging.getLogger("tessellate.deadline")
 
 
-def current() -> StopEvent | None:
+def current() -> Deadline | None:
     """The flag for the route this thread is serving, or None outside one."""
     return _current.get()
+
+
+def ran_out() -> float | None:
+    """The seconds this route had, when they ran out; None otherwise."""
+    event = _current.get()
+    return event.ran_out if event is not None else None
 
 
 def seconds_for(method: str, template: str) -> float | None:
@@ -74,12 +92,12 @@ async def guard(request: Request):  # noqa: ANN201
     if seconds is None:
         yield
         return
-    event = StopEvent()
+    event = Deadline()
 
     def expire() -> None:
         request.state.deadline_expired = True
         _log.info("%s %s passed its %s s deadline", request.method, request.url.path, seconds)
-        event.set()
+        event.run_out(seconds)
 
     from tessellate.core import jobs  # the request path imports this before the pool exists
 

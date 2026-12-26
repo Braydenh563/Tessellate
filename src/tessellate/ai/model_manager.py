@@ -262,7 +262,8 @@ SMALL_MODEL_PARAMS_B = 8.0
 #: why this is a name rule: reading it costs nothing, works before the model
 #: has ever been loaded, and works for every provider the app can talk to
 #: (`/api/show` is Ollama's, and llama.cpp/Jan/vLLM answer nothing like it).
-_PARAM_TAG = re.compile(r"(?:^|[:\-_/])(\d{1,3}(?:\.\d)?)\s*b(?![a-z0-9])", re.IGNORECASE)
+#: Millions too (`gemma3:270m`), of two digits or more: `-1m` is a context length.
+_PARAM_TAG = re.compile(r"(?:^|[:\-_/])(?:(\d{1,3}(?:\.\d)?)\s*b|(\d{2,3})\s*m)(?![a-z0-9])", re.IGNORECASE)
 
 
 def parameter_count(name: str) -> float | None:
@@ -284,10 +285,7 @@ def parameter_count(name: str) -> float | None:
     match = _PARAM_TAG.search(str(name or ""))
     if match is None:
         return None
-    try:
-        return float(match.group(1))
-    except ValueError:  # pragma: no cover: the regex only matches numbers
-        return None
+    return float(match.group(1)) if match.group(1) else int(match.group(2)) / 1000
 
 
 def is_small_model(name: str) -> bool | None:

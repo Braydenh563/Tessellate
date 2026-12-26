@@ -138,3 +138,17 @@ def test_a_day_said_with_no_month_is_no_miss(ai_client, fake_ollama):
     ai_client.post("/entries", json={"content": "# Landlord\n\nMrs Okafor. Rent is 1150 pounds on the 1st."})
     said = _ask(ai_client, "/chat/stream", "what day is rent due")
     assert "on the 1st" in said and "has a day ahead" not in said, said[-600:]
+
+
+@pytest.mark.parametrize(("question", "title", "past"), [
+    ("tell me about the harbor launch", "Harbor launch plan", False),
+    ("Tell me more about the kitchen renovation", "Kitchen renovation", False),
+    ("tell me about the French Revolution", "Paris trip", True),
+    ("teach me about the harbor launch", "Harbor launch plan", True),
+    ("tell me about volcanoes", "Volcanoes poster for school", True),
+])
+def test_a_note_that_bears_the_name_is_what_the_thing_is(question, title, past):
+    """An invented answer about the person's own launch was kept, under "general knowledge from the model"."""
+    from tessellate.ai import relevance
+
+    assert relevance.goes_past(question, [{"content": f"# {title}\n\nOn the 14th."}]) is past

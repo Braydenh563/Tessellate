@@ -18,7 +18,7 @@ SURFACES = {
     "agent": {"use_tools": True},
     "ask": {"use_tools": False, "notes_only": True},
 }
-MARKS = (general_ask.NOT_FROM_NOTES, general_ask.WRITTEN, general_ask.PARTLY)
+MARKS = general_ask.MARKS
 #: Bare subjects: Ask looks these up, and the agent's own brief lets it search first and then teach.
 BARE = [q for q in TABLE["general"] if general_ask.is_topic(q) and not general_ask.is_general(q)]
 
@@ -108,6 +108,7 @@ def test_a_personal_fact_no_note_holds_is_never_put_to_what_the_model_knows(note
 @pytest.mark.parametrize("surface", ["chat", "ask"])
 @pytest.mark.parametrize("question, mark", [
     ("teach me the quadratic equation", general_ask.NOT_FROM_NOTES),
+    ("when is the piano lesson", general_ask.A_GUESS),
     ("write me a poem about autumn", general_ask.WRITTEN),
 ])
 def test_the_reply_says_once_where_it_came_from(notebook, surface, question, mark):

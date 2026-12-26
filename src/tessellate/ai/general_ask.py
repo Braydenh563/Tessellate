@@ -23,8 +23,11 @@ NOT_FROM_NOTES = "This is general knowledge from the model, not from your notes.
 WRITTEN = "Written by the model, not from your notes."
 #: Under an answer that used a note and added to it.
 PARTLY = "Part of this is general knowledge from the model, not from your notes."
+#: Under an answer that may be about one thing of the person's ("when is the boiler service") and no note holds: told to
+#: say so, a small model still gave a date.
+A_GUESS = "None of your notes say this. It is general knowledge from the model, and a guess about anything of your own."
 #: Every line the app itself puts under a model's answer to say where it is from.
-MARKS = (NOT_FROM_NOTES, WRITTEN, PARTLY)
+MARKS = (NOT_FROM_NOTES, WRITTEN, PARTLY, A_GUESS)
 #: Ends a question the person sent on to the model after their notes had no answer: the one press From your notes
 #: offers (`offered`), read back here (`sent_on`), and typed by hand just as well.
 FROM_KNOWLEDGE = "from general knowledge"
@@ -252,6 +255,14 @@ def is_lesson(question: str) -> bool:
     return is_general(text) and bool(_LESSON.match(text) or _MADE.match(text) or _SUM.match(text) or _HANDS_OVER.match(text))
 
 
+_TOLD_OF = re.compile(r"^(?:tell (?:me|us) (?:more |all )?about|what(?:'s| is| do you know) about) (?:the|that|this)\b", re.IGNORECASE)
+
+
+def is_told_of(question: str) -> bool:
+    """"Tell me about the X": one thing pointed at, which is taught only when it is not the person's own."""
+    return bool(_TOLD_OF.match(_LEAD.sub("", _tidy(question))))
+
+
 def may_be_own(question: str) -> bool:
     """Whether a general-looking question may be about one thing of the person's ("how is the basil", "when is rent
     paid"): with no note on it the model must not guess."""
@@ -331,7 +342,9 @@ def without_marks(answer: str) -> str:
 
 def mark_for(question: str) -> str:
     """The line under an answer that used no note at all."""
-    return WRITTEN if is_made(question) else NOT_FROM_NOTES
+    if is_made(question):
+        return WRITTEN
+    return A_GUESS if may_be_own(question) else NOT_FROM_NOTES
 
 
 def asks_more_than_chat(question: str) -> bool:

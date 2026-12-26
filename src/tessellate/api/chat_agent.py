@@ -17,7 +17,8 @@ from collections.abc import Iterator
 from fastapi import HTTPException
 from starlette.concurrency import run_in_threadpool
 
-from tessellate.ai import act_steps, acts, budget as run_budget, commands, composer_compose, consent_store, edit_lock, skill_runner, starter_acts, tools
+from tessellate.ai import act_steps, acts, agent_policy, budget as run_budget, commands, composer_compose, consent_store, edit_lock
+from tessellate.ai import skill_runner, starter_acts, tools
 from tessellate.ai.lazy import LazyModule
 from tessellate.ai.tools import tool_off
 from tessellate.api.chat_request import ChatRequest, _StreamRequest, _in_full, _small_model_mode
@@ -93,6 +94,8 @@ def _agent_events(req: _StreamRequest, prepared: dict, tools_provider) -> Iterat
     elif not req.allowed_tools and (off := tool_off.switched_off_line(_in_full(req))):
         #: Said before any model call (L-chat-2), not as a refusal after the model tried.
         agent_events = iter([{"type": "answer", "delta": off}])
+    elif tools_provider is req.ollama and not agent_policy.size_tier(asked := req.model_manager.chat_model()).tools:
+        agent_events = iter([agent_policy.too_small_event(asked)])
     else:
         agent_events = agent.run_agent(
             req.session,

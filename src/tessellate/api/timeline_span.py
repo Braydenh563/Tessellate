@@ -52,7 +52,7 @@ def _span_said_by_model(notes: list[dict], first, last, now) -> str:  # noqa: AN
         style=deps.get_config().get_preference("communication_style", "friendly"),
         persona_prompt=None, use_utility_model=True,
     )
-    if said in (librarian.OFFLINE_MESSAGE, librarian.BUSY_MESSAGE, librarian.NO_RESULTS_MESSAGE):
+    if librarian.is_apology(said):
         return ""
     return trim_assistant_padding(said)
 

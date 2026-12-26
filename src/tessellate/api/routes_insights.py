@@ -991,6 +991,8 @@ def weekly_digest(session: Session = Depends(get_session)) -> dict:
         persona_prompt=None,
         use_utility_model=True,  # a background job, keep the chat model free
     )
+    if librarian.is_apology(digest):
+        return {"digest": composed_week(session), "thinking": None, "cacheable": False, "source": NO_AI_LABEL}
     # The same trim the stream applies (see there).
     return {
         "digest": trim_assistant_padding(digest),

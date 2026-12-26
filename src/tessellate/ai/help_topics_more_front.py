@@ -312,7 +312,7 @@ FRONT_TOPICS: list[dict] = [
             "## Numbers and dates\n- Calculate does sums, percentages, conversions and day counts, and Read text reads dates.\n"
             "- So a small model computes nothing itself; Check answer finds numbers your notes do not hold.\n"
             "- Propose act shows a change as a card you confirm.\n"
-            "- In Agent mode a model below 8B (by name) gets a short toolbox and shorter steps."
+            "- In Agent mode a model below 8B (by name) gets a short toolbox and shorter steps; below 1B it gets none and answers plainly."
         ),
         "badge": {"label": "Tools it can use", "section": "tools"},
     },
