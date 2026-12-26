@@ -11,11 +11,11 @@ from datetime import date, datetime, timedelta, timezone
 from typing import Callable
 
 from tessellate.ai import recognise_reminders, recognise_rules
+from tessellate.ai.recognise_windows import _WEEKDAY_CODES
 
 _ORDER = ("FREQ", "INTERVAL", "BYDAY", "BYMONTHDAY", "UNTIL")
 #: A count past this is stepped no further: twenty years of weekdays.
 _MOST = 5200
-_WEEK = ("MO", "TU", "WE", "TH", "FR", "SA", "SU")
 
 
 def _last_day(value: str, zone, as_written: bool) -> str:  # noqa: ANN001
@@ -171,10 +171,10 @@ def in_their_days(rule: str, day: int, here: date, there: date) -> str | None:
 def _shift_weekdays(parts: dict[str, str], shift: int) -> bool:
     """BYDAY moved `shift` days. False when "every other week" would then pair different days: some crossed into
     the next week and some did not."""
-    moved = [_WEEK.index(code) + shift for code in parts["BYDAY"].split(",")]
+    moved = [_WEEKDAY_CODES.index(code) + shift for code in parts["BYDAY"].split(",")]
     if parts.get("INTERVAL", "1") != "1" and len({index // 7 for index in moved}) > 1:
         return False
-    parts["BYDAY"] = ",".join(_WEEK[index] for index in sorted(index % 7 for index in moved))
+    parts["BYDAY"] = ",".join(_WEEKDAY_CODES[index] for index in sorted(index % 7 for index in moved))
     return True
 
 

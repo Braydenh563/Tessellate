@@ -139,7 +139,8 @@ def test_the_same_file_after_the_clocks_change_adds_nothing(client, monkeypatch,
     [made] = _send(client, body, tz=60)["added"]
     clock[0] = datetime(2030, 12, 2, tzinfo=timezone.utc)
     assert _send(client, body, tz=0)["added"] == []
-    assert client.put(f"/reminders/{made}", json={"done": True}).status_code == 200
+    done = client.put(f"/reminders/{made}", json={"done": True})
+    assert done.status_code == 200, done.text
     assert _send(client, body, tz=0)["added"] == []
 
 
@@ -211,7 +212,8 @@ def test_done_rolls_a_shifted_series_to_the_right_day(client, monkeypatch):
         monkeypatch.setattr(module, "utcnow", lambda: datetime(2027, 1, 1, tzinfo=timezone.utc))
     body = _file(("SUMMARY:Call", "DTSTART;TZID=America/New_York:20270104T220000", "RRULE:FREQ=WEEKLY;BYDAY=MO,TH"))
     [made] = _send(client, body, tz=60)["added"]
-    assert client.get(f"/reminders/{made}").json()["due_at"].startswith("2027-01-05T03:00")
+    row = client.get(f"/reminders/{made}").json()
+    assert row["due_at"].startswith("2027-01-05T03:00")
     done = client.post(f"/reminders/{made}/complete?tz_offset_minutes=60")
     assert done.json()["due_at"].startswith("2027-01-08T03:00"), done.text
 
