@@ -5124,7 +5124,9 @@ rect.board-minimap-card,
 .chip > .ph-star::before,
 .ph-star.star-fill::before {
   content: "";
-  display: block;
+  /* Inline, as the glyph it stands in for: a block broke the line, and a favourite's title sat over its preview. */
+  display: inline-block;
+  vertical-align: -0.125em;
   width: 1em;
   height: 1em;
   background: currentColor;
@@ -8925,9 +8927,12 @@ aside[data-resizable].sidebar-collapsed > :not(.sidebar-collapse-toggle):not(.si
    View, Show and Time: two left edges for one rank of head. The chevron
    goes to the far end, where a disclosure's state reads without moving the
    word, and the summary gives its inset back so every name stands on the
-   section's own edge. */
+   section's own edge: as a margin that takes out what the padding puts in,
+   so the hover fill reaches past the word and the chevron instead of
+   stopping on them (owner, 2026-12-26). */
 #graph-options .graph-options-fold > summary:not(.icon-only):not(.icon-button) {
-  padding-inline: 0;
+  margin-inline: calc(-1 * var(--space-2));
+  padding-inline: var(--space-2);
   border: 0;
 }
 
@@ -8937,8 +8942,6 @@ aside[data-resizable].sidebar-collapsed > :not(.sidebar-collapse-toggle):not(.si
   color: var(--muted);
 }
 
-/* With no inset a hover fill would hug the word; the head and the panel's
-   menu rows answer the pointer in ink instead. */
 #graph-options .graph-options-fold > summary:not(.icon-only):not(.icon-button):hover,
 #graph-options .graph-options-fold > summary:not(.icon-only):not(.icon-button):is(:focus-visible, :has(:focus-visible)) {
   background: var(--row-hover-bg);
@@ -10308,6 +10311,12 @@ li:has(> .check-row) + li:has(> .check-row) > .check-row {
   padding: 0 var(--card-pad-x) var(--space-2);
   min-height: 1.2em;
   margin-bottom: var(--space-2);
+}
+/* The answer to a typed question sits on the same inset as the count above it, never against the card's edge. */
+.finder-answer {
+  margin: 0;
+  padding: 0 var(--card-pad-x) var(--space-2);
+  align-items: baseline;
 }
 .finder-results {
   /* `min-height: 0`, or this flex child refuses to shrink below its content

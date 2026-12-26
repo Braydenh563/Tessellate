@@ -1,5 +1,6 @@
-"""A line with a reason carries a small diamond (the owner, 2026-12-25: "because of the colour on links in the graph
-now, I cant tell if links do or dont have a reason"). The drawing is run in node over a canvas that writes down what
+"""A line with a reason carries a dot while one of its notes is pointed at (the owner, 2026-12-25: "because of the
+colour on links in the graph now, I cant tell if links do or dont have a reason"; 2026-12-26, of a diamond on every
+one: "why are there random diamonds on links now? they look wierd and out of place"). The drawing is run in node over a canvas that writes down what
 it is told; how it looks was looked at in both themes."""
 
 from __future__ import annotations
@@ -18,7 +19,7 @@ SCRIPT = """
 %s
 const gcBowScratch = {}, gcBowPoint = () => ({ x: 50, y: 40 });
 const gcTokens = { card: "card", ink: "ink" };
-globalThis.Path2D = class { constructor() { this.at = []; } moveTo(x, y) { this.at.push([x, y]); } lineTo() {} closePath() {} };
+globalThis.Path2D = class { constructor() { this.at = []; } moveTo(x, y) { this.at.push([x, y]); } arc() {} };
 const node = (x, y) => ({ x, y });
 const run = (edges, k, tree = null, curvedLinks = false) => {
   const drawn = [];
@@ -49,10 +50,10 @@ def drawn() -> dict:
 
 def test_a_reasoned_line_is_marked_in_the_middle_in_ink(drawn):
     [[alpha, ink, [[x, y]]]] = drawn["one"]
-    assert (alpha, ink, x, y) == (1, "ink", 50, -4.5)
+    assert (alpha, ink, x, y) == (1, "ink", 53, 0)
     #: The same size on screen at any zoom, and on the bow of a bowed line, not on the straight between its ends.
-    assert drawn["zoomed"][0][2] == [[50, -2.25]]
-    assert drawn["bow"][0][2] == [[50, 15.5]]
+    assert drawn["zoomed"][0][2] == [[51.5, 0]]
+    assert drawn["bow"][0][2] == [[53, 20]]
 
 
 def test_a_plain_a_short_and_an_unseen_line_are_not(drawn):
@@ -65,4 +66,8 @@ def test_the_mark_fades_with_its_line(drawn):
 
 def test_the_key_says_what_it_is():
     key = frontend_text("graph-canvas-key.js")
-    assert "A small diamond on one says it has a reason" in key
+    assert "marked with a dot when you point at either of its notes" in key
+
+
+def test_no_line_is_marked_until_its_note_is_pointed_at():
+    assert "if (over ? !s.searchOver : hl.hovering && byHover) reasoned.push(edge, level);" in SOURCE

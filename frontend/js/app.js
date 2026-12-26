@@ -498,7 +498,7 @@ function lockFieldForPin(pin) {
     $("lock-message").textContent = lockFieldForPin.marked || (pin
       ? "Enter your PIN or password to unlock your notebook."
       : "Enter your password to unlock your notebook.");
-    $("lock-message").textContent += lockNow.kept?.() || "";
+    if (!lockFieldForPin.marked) $("lock-message").textContent += lockNow.kept?.() || "";
   }
 }
 

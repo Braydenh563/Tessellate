@@ -6,7 +6,8 @@
 //: count or words quoted from one note or reminder, and a quote opens where
 //: it came from. The model's week stays below, on request.
 (() => {
-  async function renderDayDigest(box, refined = false) {
+  //: `quietBox` takes the categories nothing was added to: the least pressing lines, so they stand last.
+  async function renderDayDigest(box, quietBox, refined = false) {
     let day;
     try {
       day = await apiJson(refined ? "/insights/day?refine=1" : "/insights/day", { silent: true });
@@ -32,7 +33,10 @@
         showCategoryNotes(line.category);
       },
     };
+    const quiet = (day.lines || []).filter((line) => line.part === "quiet");
+    quietBox.replaceChildren(...digestQuiet(quiet, opens.quiet));
     for (const line of day.lines || []) {
+      if (line.part === "quiet") continue;
       //: **A sentence the composer wrote is a sentence, not a button** (INBOX
       //: 904 B83: "One note written and one note edited since this time
       //: yesterday" took the row's hover and click like a control). It is read,
@@ -63,21 +67,21 @@
       li.addEventListener("click", open);
       list.appendChild(li);
     }
-    if (!list.childElementCount) {
-      const quiet = document.createElement("p");
-      quiet.className = "muted";
-      quiet.textContent = day.empty || "";
-      box.replaceChildren(quiet);
+    if (!list.childElementCount && day.empty) {
+      const nothing = document.createElement("p");
+      nothing.className = "muted";
+      nothing.textContent = day.empty;
+      box.replaceChildren(nothing);
       return;
     }
-    box.replaceChildren(list);
+    box.replaceChildren(...(list.childElementCount ? [list] : []));
     //: **The model refines after the first paint** (L-chat-200, decision 53): the
     //: engine's lines show at once; with a model running (and Save power off) the
     //: count lines are reworded by it only where every number and link survived,
     //: so a slow model never holds the dashboard back.
     if (!refined && !box.dataset.refined) {
       box.dataset.refined = "1";
-      pageArrives.after(() => renderDayDigest(box, true));
+      pageArrives.after(() => renderDayDigest(box, quietBox, true));
     }
     //: **One feature you have not used, once a week** (CHAT_PLAN section 9 row 5): the
     //: server picks it (`/usage/offer`: ninety days unused, never again within seven
@@ -117,6 +121,37 @@
     }
     //: Asked once, in the pass that stays on screen (the first pass hands over to it).
     if (refined) offerUnused().catch(() => {});
+  }
+
+  //: The categories gone quiet, as rows under one label: the name opens its notes, the facts stand to the right.
+  function digestQuiet(lines, open) {
+    if (!lines.length) return [];
+    const head = document.createElement("p");
+    head.className = "eyebrow";
+    head.textContent = "Gone quiet";
+    const list = document.createElement("ul");
+    list.className = "dash-list digest-quiet";
+    for (const line of lines) {
+      const [days, notes] = line.counts;
+      const row = document.createElement("li");
+      row.className = "digest-day-line digest-day-said";
+      row.dataset.part = line.part;
+      const name = document.createElement("a");
+      name.href = "#";
+      name.className = "digest-day-open";
+      name.textContent = line.category;
+      name.title = `Show the notes in ${line.category}`;
+      name.addEventListener("click", (event) => {
+        event.preventDefault();
+        open(line);
+      });
+      const facts = document.createElement("span");
+      facts.className = "muted text-sm";
+      facts.textContent = `${notes} ${notes === 1 ? "note" : "notes"}, last one ${days} days ago`;
+      row.append(name, facts);
+      list.appendChild(row);
+    }
+    return [head, list];
   }
 
   function digestSaidLine(line, opens) {
@@ -292,5 +327,172 @@
   }
 
   //: The file's whole surface: what other files and the stand-ins call (ranked row 37a).
-  Object.assign(window, { dashPatternBit, dashTodayLine, renderBackupsWidget, renderDayDigest });
+  // The weekly digest stays (the owner, 2026-12-24: "instantly cleared when I switch tabs"). A week written with no model
+  // was never kept, so leaving the tab threw it away; and a kept one went at midnight UTC, mid-morning here. Every
+  // finished digest is now kept for the seven days it is about, per space, with when it was written and its source.
+  // Generation is a module-level promise, so leaving the Dashboard never cancels it.
+  const DIGEST_KEY = "digestCache";
+  const DIGEST_KEPT_DAYS = 7;
+  let digestPromise = null; // the in-flight generation, shared across renders
+
+  //: The kept digest of the space in view, `{text, source, at}`, or null.
+  function loadDigestCache() {
+    const kept = prefs.json(DIGEST_KEY, {})[activeSpaceId()];
+    return kept?.text && Date.now() - kept.at < DIGEST_KEPT_DAYS * 86400000 ? kept : null;
+  }
+
+  function keepDigest(space, digest) {
+    const live = Object.entries(prefs.json(DIGEST_KEY, {})).filter(([, one]) => Date.now() - one?.at < DIGEST_KEPT_DAYS * 86400000);
+    prefs.set(DIGEST_KEY, JSON.stringify({ ...Object.fromEntries(live), [space]: digest }));
+  }
+
+  // Kicks off (or reuses) one generation, streaming each chunk to `onDelta`, and resolves with the digest.
+  // One the model broke off (`cacheable` false with no source) is shown and not kept.
+  function generateDigest(onDelta, composed = false) {
+    const space = activeSpaceId();
+    digestPromise ??= streamDigest(onDelta, composed)
+      .then(({ text, cacheable }) => {
+        const digest = { text, source: streamDigest.source, at: Date.now() };
+        if (cacheable || digest.source) keepDigest(space, digest);
+        return digest;
+      })
+      .finally(() => {
+        digestPromise = null;
+      });
+    return digestPromise;
+  }
+
+  //: `streamDigest.source` is the caption the last streamed digest came with ("" when a model wrote it).
+  async function streamDigest(onDelta, composed = false) {
+    const response = await api(`/insights/digest/stream${composed ? "?composed=true" : ""}`, { method: "POST" });
+    let text = "";
+    let cacheable = true;
+    streamDigest.source = "";
+    // NDJSON: one JSON object per line, same shape as the chat stream.
+    await ensureModule("ndjson");
+    await api.ndjson(response, (event) => {
+        if (event.type === "answer") {
+          text += event.delta;
+          if (onDelta) onDelta(text);
+        } else if (event.type === "answer_final") {
+          //: The server took a greeting or an announcement off the digest
+          //: (`routes_insights`, `trim_assistant_padding`). The words already
+          //: drawn are replaced once, and the trimmed text is what is cached.
+          text = event.text || text;
+          if (onDelta) onDelta(text);
+        } else if (event.type === "done") {
+          cacheable = event.cacheable !== false;
+        } else if (event.type === "source") {
+          //: With no model the server says so ("Your notes, no AI", CHAT_PLAN P7).
+          streamDigest.source = event.label || "";
+        }
+    }, { label: "Digest stream" });
+    return { text, cacheable };
+  }
+
+
+  async function renderDigestWidget(outer) {
+    const dayBox = document.createElement("div");
+    const body = document.createElement("div");
+    const quietBox = document.createElement("div");
+    outer.classList.add("digest-widget");
+    outer.replaceChildren(dayBox, body, quietBox);
+    //: Awaited at the end, not dropped (dashcls-1031): the widget counted as
+    //: drawn while the day's lines were still in flight, so a revisit swapped in
+    //: a 119px body that grew to 259px a fetch later and pushed every card below.
+    const dayDrawn = renderDayDigest(dayBox, quietBox);
+    //: **The week under its own label, its source as a footnote** (the owner, 2026-11-04: "clicking
+    //: generate this week's digest only shows the line, from your notes, no ai"). The week was all
+    //: there, under the card's fold, and its first line was the source caption at body size, so the
+    //: one line in view read as the whole answer. Now "This week" labels it, the caption is a muted
+    //: footnote, and a click scrolls the card to the week.
+    const weekHead = () => {
+      const head = document.createElement("p");
+      head.className = "eyebrow";
+      head.textContent = "This week";
+      return head;
+    };
+    const toWeek = (head) => {
+      for (let el = body.parentElement; el && el !== document.body; el = el.parentElement) {
+        if (el.scrollHeight > el.clientHeight + 1 && nearestScrollParent.scrolls(el)) {
+          el.scrollTop += head.getBoundingClientRect().top - el.getBoundingClientRect().top;
+          return;
+        }
+      }
+    };
+    const showDigest = ({ text, source, at }, scroll = false) => {
+      const head = weekHead();
+      const out = document.createElement("div");
+      renderMarkdown(out, text.trimStart());
+      out.className = "digest-week";
+      //: One quiet foot: when it was written, how long it stays on hover, and Regenerate at the end of the line.
+      const foot = document.createElement("div");
+      foot.className = "digest-foot";
+      const note = document.createElement("small");
+      note.className = "muted";
+      const until = new Date(at + DIGEST_KEPT_DAYS * 86400000).toLocaleDateString(undefined, { weekday: "long", day: "numeric", month: "long" });
+      note.textContent = `Written ${relativeTime(new Date(at).toISOString())}`;
+      note.title = [source, `Kept until ${until}`].filter(Boolean).join(". ");
+      foot.append(note, smallButton("ph:arrows-clockwise Regenerate", "Rebuild this week's digest now", runGeneration));
+      body.replaceChildren(head, out, foot);
+      if (scroll) toWeek(head);
+    };
+
+    const runGeneration = () => {
+      const thinking = document.createElement("p");
+      thinking.className = "muted";
+      setLabel(thinking, "ph:spin Thinking about your week…");
+      body.replaceChildren(thinking);
+      // Live-render the text as it streams in; the ring stays until the first
+      // token arrives, then the words take over.
+      const live = document.createElement("div");
+      const liveHead = weekHead();
+      let started = false;
+      generateDigest((soFar) => {
+        if (!body.isConnected) return;
+        renderMarkdown(live, soFar.trimStart());
+        if (!started) {
+          started = true;
+          body.replaceChildren(liveHead, live);
+          toWeek(liveHead);
+        }
+      })
+        .then((digest) => {
+          // The widget may have been left or redrawn while we waited: only paint if this body is still on screen.
+          if (body.isConnected) showDigest(digest, true);
+        })
+        .catch((error) => {
+          if (!body.isConnected) return;
+          //: A failed Regenerate leaves the week that was there.
+          const before = loadDigestCache();
+          if (before) showDigest(before);
+          else body.replaceChildren(smallButton("ph:sparkle Generate this week's digest", "", runGeneration));
+          toast(error.message, true);
+        });
+    };
+
+    const cached = loadDigestCache();
+    if (cached !== null) {
+      showDigest(cached);
+      //: One no model wrote costs nothing to say again, so what was ticked since is never still to do in it.
+      if (cached.source) {
+        generateDigest(null, true)
+          .then((digest) => body.isConnected && showDigest(digest))
+          .catch(() => {}); // the kept week stays
+      }
+    } else if (digestPromise) {
+      runGeneration(); // one is already running (from before a tab switch)
+    } else {
+      //: Never gated on a model (owner-1026b K3): with none, the server
+      //: composes the week from the notes' own rows (`activity.week`), and a
+      //: model, once on, writes the next one.
+      //: Ghost: the Dashboard has one filled button, Save in Quick capture
+      //: (unslop 1103, 11: two at once, 208x32 and 58x32).
+      const generate = smallButton("ph:sparkle Generate this week's digest", "", runGeneration);
+      body.append(generate);
+    }
+    await dayDrawn;
+  }
+
+  Object.assign(window, { dashPatternBit, dashTodayLine, renderBackupsWidget, renderDigestWidget });
 })();
