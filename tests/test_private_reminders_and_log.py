@@ -10,16 +10,9 @@ from sqlalchemy import text
 from tessellate.core import vault
 from tessellate.entry import private_log, private_tags
 
+pytestmark = pytest.mark.usefixtures("open_vault")
+
 WORDS = "zqxreminder"
-
-
-@pytest.fixture(autouse=True)
-def open_vault(session):
-    vault.close()
-    vault.create(session, "test-passphrase")
-    session.commit()
-    yield
-    vault.close()
 
 
 def _note(client, private=False):

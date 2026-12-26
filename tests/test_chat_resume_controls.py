@@ -72,7 +72,6 @@ def test_the_popup_agent_writes_its_thinking_as_it_arrives() -> None:
 
 
 def test_the_guide_reads_a_stream_and_can_fall_back() -> None:
-    #: The Guide's chat moved from settings.js to help-chat.js (a lazy bundle).
     settings = with_pieces("help-chat.js")
     assert "async function helpChatStreamTurn({ pending, signal, body, line = null })" in settings
     assert 'api.stream("/help/ask/stream"' in settings
