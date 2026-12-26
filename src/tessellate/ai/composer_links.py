@@ -6,6 +6,7 @@ Parts only; `composer` wraps them as it does every answer."""
 from __future__ import annotations
 
 import re
+from collections.abc import Callable
 
 from tessellate.core import first_line
 from tessellate.ai import composer_frame, meaning, realise
@@ -38,14 +39,20 @@ def _asked_stems(question: str) -> set[str]:
     return {meaning.stem(w) for w in meaning.words_of(question) if w not in _NOT_SUBJECT}
 
 
-def strays(question: str, entries: list, connected: set[int]) -> set[int]:
+def strays(question: str, entries: list, connected: set[int], filed_in: Callable[[object], str]) -> set[int]:
     """The notes that came into a topic question only by a link and hold none
     of its words (INBOX 1767 e: "Ice Breakers", two steps from a gym note).
-    They are not Matching records for it: the Elsewhere row names them."""
+    They are not Matching records for it: the Elsewhere row names them. A note
+    filed in a category named for the topic is of it, whatever it says (L-chat-3674)."""
     asked = _asked_stems(question)
     if not (asked and connected) or asks_about_links(question):
         return set()
-    return {e.id for e in entries if e.id in connected and not asked & {meaning.stem(w) for w in meaning.words_of(f"{e.content} {e.tags or ''}")}}
+
+    def holds(text: str) -> bool:
+        return bool(asked & {meaning.stem(w) for w in meaning.words_of(text)})
+
+    #: The category is looked up only for a note whose own words hold none.
+    return {e.id for e in entries if e.id in connected and not (holds(f"{e.content} {e.tags or ''}") or holds(filed_in(e)))}
 
 
 def _pairs(notes: list[dict]) -> list[tuple[dict, dict, str]]:

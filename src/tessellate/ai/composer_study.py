@@ -66,7 +66,7 @@ def owns(question: str, history: list[dict]) -> bool:
     decision 82, L-chat-283): a quiz or flashcard ask, or a reply to a quiz
     question still running. Ahead of a count, a list and a note search: the
     owner's "quiz me" was once answered "Counted your notes"."""
-    found = match(question)
+    found = match(quiz_set.style_of(question)[0])
     if (found is not None and found[0] in ("quiz", "flash")) or composer_cards.owns(question, history):
         return True
     last = str((history or [{}])[-1].get("answer") or "") if history else ""
@@ -85,7 +85,9 @@ def answer(ctx: Ctx) -> Reply | None:
     """A flashcard run's turn (composer_cards), else a study reader's."""
     got = composer_cards.answer(ctx, _flashcards)
     if isinstance(got, tuple):
-        return Reply(got[0], asks=got[1])
+        #: A deck run to the end moves its saved set on in the review queue (L-chat-3668).
+        ended = re.match(rf"{composer_cards.DONE}: every one of the \d+ cards from \*\*(?P<t>.+?)\*\*", got[0])
+        return Reply(got[0], asks=got[1], study={"kind": "deck", "name": ended["t"], "reviewed": True} if ended else None)
     return got or _answer(ctx)
 
 
@@ -95,7 +97,7 @@ def _answer(ctx: Ctx) -> Reply | None:
         return _save_quiz(ctx)
     if got := settings(ctx, match):
         return got
-    found = None if _retrying(ctx, question) else match(question)
+    found, style = (None, "") if _retrying(ctx, question) else _styled(question)
     if found:
         kind, topic, count = found
         if kind.startswith("summary"):
@@ -105,7 +107,7 @@ def _answer(ctx: Ctx) -> Reply | None:
             return _terms(ctx, topic, more=ctx.follow_kind == "more")
         if kind == "flash":
             return replace(_flashcards(ctx, topic), study=None)  # kept only on "save them" (L-chat-758)
-        return _start_quiz(ctx, topic, count)
+        return _start_quiz(ctx, topic, count, style)
     return _retry_quiz(ctx) if _retrying(ctx, question) else _continue_quiz(ctx)
 
 
@@ -118,6 +120,13 @@ def _told_whole(ctx: Ctx, topic: str) -> bool:
     if len(found) == 1 and len(str(found[0].get("content") or "").split()) < 2:
         found += _body_matches(study.content_stems(topic), ctx, 8)  # a note that is only the name, and the notes that say things of it
     return len(found) > 1 and all(len(str(n.get("content") or "").split()) <= _SHORT_NOTE for n in found)
+
+
+def _styled(question: str) -> tuple[tuple | None, str]:
+    """What the ask matches and the quiz style it names; cards asked for with a style are a quiz (they have no choices)."""
+    asked, style = quiz_set.style_of(question)
+    found = match(asked)
+    return (("quiz", *found[1:]) if found and style and found[0] == "flash" else found), style
 
 
 def _length_ask(ctx: Ctx) -> tuple[str, bool, bool]:

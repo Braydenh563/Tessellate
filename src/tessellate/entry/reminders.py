@@ -6,7 +6,7 @@ from datetime import datetime, timedelta, timezone
 from typing import Annotated, Literal
 
 from fastapi import HTTPException
-from pydantic import Field, field_validator
+from pydantic import AfterValidator, Field, field_validator
 from sqlalchemy.orm import Session
 
 from tessellate.ai import adapt_answers_use, recognise_reminders, reminder_detail
@@ -19,11 +19,18 @@ from tessellate.repo import content as content_repo
 from tessellate.repo import reminders as reminder_repo
 
 Priority = Literal["low", "normal", "high"]
+def _falls(rule: str) -> str:
+    if rule.startswith("FREQ=") and not recognise_reminders.keeps(rule):
+        raise ValueError("That repeat has no day to fall on.")
+    return rule
+
+
 #: The three words, or a rule the reader keeps as itself (every weekday,
 #: every 2 weeks, the last Friday of the month: TIMELINE_PLAN 11 row 8).
 Recurring = Annotated[
     str,
     Field(max_length=130, pattern=r"^(?:none|daily|weekly|monthly|" + recognise_reminders.STORED_RULE.pattern + r")$"),
+    AfterValidator(_falls),
 ]
 
 

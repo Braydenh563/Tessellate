@@ -63,6 +63,37 @@ below). Versioning is `0.x` while the app stabilises.
 - Chat with no model: tell it something ("the dentist is at 3pm now") and it names the older note that says otherwise, and offers to update it or to save a new one linked to it. Two facts in one message are offered as two notes, and a short line about your day is offered as a note instead of being searched for.
 - Chat with no model: ask about a person or a subject (“Priya”, “tell me about the allotment”, “catch me up on the move”) and you get one short piece, the note that says who or what it is first and what belongs together side by side, with no count, no “you wrote” before each line and no stock line in it. Three points asked for are three points. “What else?” after the whole of it says that was all, and is no longer offered then; “and her birthday?” is the birthday of the person just told.
 - Chat with no model: a reply that finds nothing is one short line with one way on, “Make a note about” it. The first question after a start answers in under a second on 2,000 notes (it took over four).
+- Ask history: a reopened answer says whether it came from your notes or from the app.
+- Chat: "what should I revise first?" answers with the note that says what to revise first.
+- Chat: a linked note filed in the category you ask about is kept with the matching notes.
+- Chat: a question about a subject by name ("what do I need to study for accounting") finds the notes that use its
+  unit code (ACC2100) and says what each assessment covers.
+- Notes: a card's checkboxes are ready as soon as the list redraws, so a press just after Undo is no longer lost, and
+  the keyboard stays on the box.
+- Reminders and dates: Halloween, Valentine's Day, April Fools' Day and Guy Fawkes are read as days, with either apostrophe.
+- Reminders: an hour with no am or pm is read by what the words are about ("halloween party at 7" is the evening, "wake up at 6" the morning), and "Make it 7 am" under the box is one press the other way. "Run at 6 am", with a space, is 06:00 again, not 18:00.
+- Reminders: a repeat's own chip says its last day and the days it leaves out. A repeat with no real day in it is refused, and one that starts later ("from 1 June") starts then with days left out too.
+- Calendar export: the menu says what Google Calendar's and Outlook's pages cannot carry.
+- Alarms: changing an alarm keeps the days its reminder leaves out.
+- Reminders: what the chips under the box say is what is saved: an hour still to come today is today, and a repeat's end or left-out day no longer shows as a second date.
+- Reminders: typing "7am" in a reminder's date field keeps the day the field has. "Make it 7 pm" can be pressed back again.
+- Chat: "what should I revise first?" skips ticked lines and other work, and still names the next exam.
+- Private notes: a quiz or deck is sealed with the note it was made from, even one saved later or by an older version; its turns in Chat lose their questions and answers; one you made private yourself stays private.
+- Private notes: an answer that quoted a note is cleared in every space's chats, not only the open one; a quiz or deck you move to a private space takes its own turns in Chat with it; and chats from older versions are looked through once, at the next unlock.
+- Spaces: moving something to a locked private space asks for your password and goes on. A note said it was there already, and stayed where it was.
+- Library and Documents: no longer slow down with old saved quizzes once some notes are private (200 quizzes, 2,000 notes: 430 ms to 100, and 360 to 30).
+- Chat: a quiz's 1, 2 and 3 are full-size targets on a phone.
+- Chat: "show me everything about accounting" finds notes that write only the unit code, and codes written "ACC-2100" or "acc 2100" are read.
+- Chat: a quiz no longer counts a right choice or true or false on its last question as a miss.
+- Models: the blind comparison stays inside its card with a long model name or a long word in an answer.
+- Chat: a unit code no longer rewrites your words ("chat history" stays history); "list my X stuff" keeps every note; a saved set from a now-private note is held back.
+- Chat: multiple choice and true or false quizzes from your notes, also by saying "make it multiple choice" mid-quiz or after it.
+- Chat: per week, per tag and per category tables get count cards under them.
+- Chat: saved quizzes and flashcard decks come back for review on a spaced schedule; ask "what is due for review" for the due sets, each with a chip that starts it.
+- Chat: "list my workout stuff" and "everything about workout" name documents, boards, files and reminders beside notes.
+- Compare two models: each model has its own answer length and instruction.
+- Chat: ask about a subject by name ("what do I need to study for accounting", "when is my accounting exam") and notes that only use its unit code (ACC2100) answer it.
+- Chat: "what do I know about courses and study" keeps the linked notes filed in that category, even when their words do not name it.
 - Shorter words: the empty saved-themes line, and the two "Open Settings, Models" tooltips.
 
 - Fixed: a tick or button held while the notes list redrew lost the press; a tick made while the last one was still saving is no longer refused, and Undo waits for the card to show it.
@@ -109,6 +140,8 @@ below). Versioning is `0.x` while the app stabilises.
 - Settings: Undo after resetting several settings at once puts all of them back, not one.
 - Atlas: "Motion at rest: Always alive" moves more lightly after 30 seconds without input (main thread at rest on the Graph, 4x slow-down, about 680 ms a second before and 470 after) and is whole again on your first move, key or touch.
 - Lag: after the first sign-in since the app started, the greeting, the day line and the filing model's warm-up wait two minutes before they ask your model, run one at a time and stop the moment you ask something (three model calls in the first 40 seconds before, none after).
+- A job that ends in a failure ("Couldn't read that page") is announced as an alert to a screen reader, as other failures are, and stays nine seconds like them.
+- **The one ask box, after driving it.** In the Guide, a mistyped question offers "As typed: ..." as Chat does (the cut to four chips took it). A privacy question in words the help has no topic for was labelled "From your notes" with a model running; it now says "From the app". "What can you do for me" asked after another question with no model running is answered as the first time, with its chips. The label of who answered is shown whole at 360px in Chat and in the Guide.
 - Contacts: the link offered for a typed name stays out of code and markup, offers a name that is also an everyday word only where it reads as a name, and works with a phone's suggested words and in comment replies.
 - Contacts: the offer is reached with Alt+Enter, shown on it and rebindable; Tab indents as before. Pressing it in a board comment no longer closes the comment.
 - Contacts: undoing a join never writes over a link made since, and a new goal's and list's name takes "@".

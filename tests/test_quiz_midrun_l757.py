@@ -58,7 +58,7 @@ def test_multiple_choice_lists_answers_of_its_sort_and_takes_a_number(client, se
         history.append({"question": question, "answer": text})
     options = re.findall(r"^(\d)\. (.+)$", text, re.M)
     assert "Pick one" in text and len(options) >= 2, text
-    asked = re.search(r"question 1 of \d+\n\n(.+)", text).group(1)
+    asked = re.search(r"question 1 of \d+[^\n]*\n\n(.+)", text).group(1)
     card = next(c for c in study.cards(DB, facts=True) if c.q == asked)
     number = next(n for n, words in options if words == card.a)
     graded = _chat(client, number, history)["text"]

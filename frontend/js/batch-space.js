@@ -11,12 +11,22 @@
 //: the notes are in now, since a note moved out of the space on screen is
 //: one this window's own space filter no longer sees.
 (() => {
+  //: A locked private space answers 423: the password is asked for there, and the move goes on.
+  async function opened(send) {
+    try {
+      return await send();
+    } catch (error) {
+      if (error.status !== 423 || !(await privateSpaces("unlock"))) throw error;
+      return send();
+    }
+  }
+
   function batchSpaceRequest(spaceId, ids, from, keepPrivate = true) {
-    return api(`/spaces/${encodeURIComponent(spaceId)}/move-notes`, {
+    return opened(() => apiJson(`/spaces/${encodeURIComponent(spaceId)}/move-notes`, {
       method: "POST",
-      headers: { "Content-Type": "application/json", "X-Auth-Token": authToken(), "X-Workspace-ID": from },
+      headers: { "X-Workspace-ID": from },
       body: JSON.stringify({ ids, keep_private: keepPrivate }),
-    }).then((r) => r.json());
+    }));
   }
 
   function pickSpaceDialog(title) {
@@ -119,11 +129,11 @@
     const noun = THING_WORDS[kind];
     const space = await askSpace(ids.length === 1 ? `this ${noun}` : nounCount(ids.length, noun));
     if (!space) return null;
-    const send = (to, what, which, from, keep = true) => apiJson(`/spaces/${encodeURIComponent(to)}/move`, {
+    const send = (to, what, which, from, keep = true) => opened(() => apiJson(`/spaces/${encodeURIComponent(to)}/move`, {
       method: "POST",
       headers: { "X-Workspace-ID": from },
       body: JSON.stringify({ kind: what, ids: which, keep_private: keep }),
-    });
+    }));
     const fromPrivate = spacesCache.find((s) => s.id === activeSpaceId())?.is_private && !space.is_private;
     //: Only a document and a contact can be private outside a private space.
     const asks = fromPrivate && (kind === "document" || kind === "contact");
