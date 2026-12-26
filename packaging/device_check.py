@@ -147,7 +147,7 @@ def splash_pids() -> list[int]:
     """The processes drawing scripts/splash.ps1 now."""
     ask = (
         "Get-CimInstance Win32_Process -Filter \"Name='powershell.exe'\" | "
-        "Where-Object { $_.CommandLine -like '*-File*splash.ps1*' } | ForEach-Object { $_.ProcessId }"
+        "Where-Object { $_.ProcessId -ne $PID -and $_.CommandLine -like '*-File*splash.ps1*' } | ForEach-Object { $_.ProcessId }"
     )
     got = subprocess.run(["powershell", "-NoProfile", "-Command", ask], capture_output=True, text=True, timeout=60).stdout
     return [int(x) for x in got.split()]
@@ -212,6 +212,18 @@ def check_packaged_start_drag() -> str:
 PASSWORD = "testpassword123"
 
 
+def open_settings(page, section: str, tab: str = "") -> None:  # noqa: ANN001
+    """A Settings section, at its tab. A first desktop run asks its console question over the page: answered first."""
+    page.wait_for_timeout(4000)
+    asked = page.locator(".confirm-overlay .confirm-actions button")
+    while asked.count():
+        asked.first.click()
+        page.wait_for_timeout(800)
+    page.evaluate(f"openSettingsModal({section!r})")
+    if tab:
+        page.click(f'#{section}-tabs button[title="{tab}"]')
+
+
 def press_restart(port: int) -> None:
     """Restart, pressed in the page: Settings, About, the button, then the question's own yes."""
     from playwright.sync_api import sync_playwright
@@ -224,7 +236,7 @@ def press_restart(port: int) -> None:
             page.fill("#lock-password", PASSWORD)
             page.click("#lock-submit")
             page.wait_for_timeout(3000)
-            page.evaluate("openSettingsModal('about')")
+            open_settings(page, "about")
             page.click("#about-restart")
             with page.expect_response(lambda r: r.url.endswith("/system/restart")) as asked:
                 page.click(".confirm-actions button:last-child")
@@ -670,7 +682,7 @@ def check_wayland_row() -> str:
                     page.fill("#lock-password", PASSWORD)
                     page.click("#lock-submit")
                     page.wait_for_timeout(3000)
-                    page.evaluate("openSettingsModal('shortcuts')")
+                    open_settings(page, "shortcuts", "Capture from anywhere")
                     line = page.locator("#capture-hotkey-status")
                     wait_for(lambda: line.inner_text().strip(), 30, "the hotkey row's line")
                     line.scroll_into_view_if_needed()
@@ -1007,7 +1019,7 @@ def press_install(page, base: str) -> str:  # noqa: ANN001
     page.fill("#lock-password", "testpassword123")
     page.click("#lock-submit")
     page.wait_for_timeout(3000)
-    page.evaluate("openSettingsModal('websearch')")
+    open_settings(page, "websearch", "Your SearXNG instance")
     button = page.locator("#searxng-start")
     button.wait_for(state="visible", timeout=60_000)
     words = button.inner_text().strip()
