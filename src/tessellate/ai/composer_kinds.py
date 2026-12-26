@@ -26,7 +26,7 @@ from tessellate.ai.realise import say_day
 from tessellate.ai import act_registry, activity, glossary, composer_items, composer_kind_asks, composer_records, composer_show, composer_study_base, realise
 from tessellate.core import shortcut_keys, clock
 from tessellate.repo import chat_pool as chat_pool_repo
-from tessellate.core.calendar_words import MONTH_ALT_LOWER, WEEKDAY_ANY, day_said, localised_days
+from tessellate.core.calendar_words import MONTH_ALT_LOWER, WEEKDAY_ANY, day_said
 
 log = logging.getLogger(__name__)
 
