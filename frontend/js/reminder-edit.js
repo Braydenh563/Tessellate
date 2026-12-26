@@ -270,18 +270,6 @@
     return wrap;
   }
 
-  //: What an import brought in and what it left out, in sentences and without a zero (L-general-8501).
-  function reminderImportWords({ added, updated, skipped }) {
-    const parts = [];
-    if (added.length) parts.push(`Imported ${nounCount(added.length, "reminder")}.`);
-    if (updated.length) parts.push(`Updated ${nounCount(updated.length, "reminder")}.`);
-    if (skipped.length) {
-      const more = skipped.length > 1 ? `, and ${skipped.length - 1} more` : "";
-      parts.push(`Left out ${nounCount(skipped.length, "reminder")}: ${skipped[0].reason.replace(": ", ", ")}${more}.`);
-    }
-    return parts.join(" ") || "That calendar has no reminders.";
-  }
-
   async function snoozeReminderTo(reminder, when) {
     const before = { due_at: reminder.due_at, done: Boolean(reminder.done) };
     const put = (body) =>
@@ -668,7 +656,8 @@
         return;
       }
       loadReminders();
-      const message = reminderImportWords(result);
+      const skipped = result.skipped.length ? ` Skipped ${result.skipped.length}: ${result.skipped[0].reason}${result.skipped.length > 1 ? " and more" : ""}.` : "";
+      const message = `Imported ${result.added.length}, updated ${result.updated.length}.${skipped}`;
       const each = (path, method) => async () => {
         for (const id of result.added) await apiJson(path(id), { method });
         loadReminders();
