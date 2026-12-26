@@ -45,6 +45,11 @@ latest dated additions are at the top of
    claiming, one commit per step, push per batch, five-line reports. Owner,
    2026-12-20 (standing): efficient and token-saving, nothing unnecessary,
    but thorough: fix at the cause, no shortcuts that leave issues for later.
+   Owner, 2026-12-26 (standing, every hub and worker, now and later): miss nothing
+   the owner has said; then "the absolute ultimate improvement and cleanup, and
+   refinement, and optimisation and polish of the app that it has ever seen ...
+   Impress me. even do things I hadnt even said or thought of ... on every aspect
+   of the app." Aim there, not at "passes"; write down what you notice on the way.
 5a. **Speed without losing quality:** targeted tests plus `scripts/gate.sh`
    per step. Before every push, docs-only included, the lint set (`pytest` over
    `gate.sh --list-lints`, two minutes); at most one push per 45 minutes.

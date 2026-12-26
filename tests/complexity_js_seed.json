@@ -4,7 +4,7 @@
  "answer-kit.js::messageMetaLine#0": 39,
  "answer-tools.js::toolChip#0": 33,
  "app-palette.js::openPalette#0": 31,
- "app.js::api#0": 56,
+ "app.js::api#0": 54,
  "ask-compose.js::askQuestion#0": 30,
  "ask-compose.js::renderChatMeta#0": 29,
  "atlas-body.js::atlasBody#0": 63,

@@ -132,7 +132,7 @@
     microbes(p, ctx) {
       const HL = 7; // wake points kept per organism
       const CELL = 80;
-      let W = 0, H = 0, cap = 0, n = 0, frameNo = 0, owe = 0;
+      let W = 0, H = 0, cap = 0, n = 0, frameNo = 0, owe = 0, homes = 0;
       const species = [];
       let X, Y, VX, VY, ANG, SPIN, AGE, NEXT, LIFE, DIV, BORN, DYING, SEED, OFF, ORBR, ORBD, SP, HOX, HOY;
       let HX, HY, HN, HH, AQ, FIELDS, grid;
@@ -300,8 +300,8 @@
                 dx = (aliX / mates) * 0.6 + (cohX / mates - x) * 0.01;
                 dy = (aliY / mates) * 0.6 + (cohY / mates - y) * 0.01;
               }
-              dx += VX[i] * 0.5 + (hx - x) * 0.0004;
-              dy += VY[i] * 0.5 + (hy - y) * 0.0004;
+              // A shoal has no home: called back to one, it crossed the middle on every trip and stayed there.
+              dx += VX[i] * 0.5; dy += VY[i] * 0.5;
               break;
             }
             case "orbit": {
@@ -368,8 +368,8 @@
                 const ax = Math.cos(ANG[i]) * sp.size * 1.1, ay = Math.sin(ANG[i]) * sp.size * 1.1;
                 const kid = n++;
                 place(kid, SP[i], X[i] + ax, Y[i] + ay);
-                // A daughter moves out: homes that stayed together would gather the page into one crowd.
-                settleAt(kid, HOX[i] + p.random(-W, W) * 0.3, HOY[i] + p.random(-H, H) * 0.3);
+                // A daughter moves out, each to the next point of an even spread (the R2 sequence) over the page.
+                homes++; settleAt(kid, (homes * 0.7548776662 % 1) * W, (homes * 0.569840291 % 1) * H);
                 ANG[kid] = ANG[i]; BORN[kid] = 1; VX[kid] = VX[i]; VY[kid] = VY[i];
                 X[i] -= ax; Y[i] -= ay;
               }

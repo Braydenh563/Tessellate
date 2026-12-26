@@ -461,8 +461,8 @@ function paletteCommands() {
     { label: "ph:flow-arrow New diagram", about: "A flowchart, sequence, mind map or timeline built from blocks.", act: () => lazyScript("/js/documents-mermaid.js").then(() => diagramModel.door({ doc: true })) },
     { label: "ph:code New code file", act: () => ensureModule("library").then(() => LIBRARY_CREATE_BY_KIND.code.run()) },
     { label: "ph:sparkle Write a note from rough thoughts", reveal: "writing-room", keywords: "writing room desk draft" },
-    { label: "ph:chat-circle New chat", reveal: "chat-new", chord: "newChat" },
-    { label: "ph:ghost Private chat", reveal: "chat-private", about: "A chat that is not saved or remembered." },
+    { label: "ph:chat-circle New chat", reveal: "chat-new", chord: "newChat" }, { label: "ph:download-simple Save chat", act: () => chatCopyDoor("save"), keywords: "save chat conversation transcript export file markdown text", about: "The whole chat as a Markdown or text file." },
+    { label: "ph:ghost Private chat", reveal: "chat-private", about: "A chat that is not saved or remembered." }, { label: "ph:copy Copy chat", act: () => chatCopyDoor("copy"), keywords: "copy chat conversation transcript thinking sources clipboard", about: "The whole chat, with thinking and sources if you keep them ticked." },
     // The popup agent (Ctrl+Shift+A) is Chat's tool-calling agent, reachable from anywhere but
     // only by knowing its chord; this "what can I do here" list is where it belongs.
     { label: "ph:strategy Ask the agent anything", reveal: "agent-palette", chord: "askAgent" },
