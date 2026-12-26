@@ -1251,10 +1251,7 @@ body.scroll-top-visible .skills-split > .tab-main {
 [data-wb-layer="wb-overlay-layer"] {
   overflow: visible;
 }
-/* Two small spacing helpers, so a one-off gap doesn't need an attribute. */
-.stack-top-gap {
-  margin-top: var(--space-3);
-}
+/* A small spacing helper, so a one-off gap doesn't need an attribute. */
 .row-top-gap,
 .form-label-spaced {
   margin-top: var(--space-6);
@@ -7236,19 +7233,6 @@ input[type="file"] {
   min-width: 0;
 }
 
-/* --- the boot splash: one progress indicator, not two -----------------------------
-   The splash drew three animated dots and, under them, a progress bar: two
-   indicators for one wait, the dots saying "busy" and the bar saying "this
-   far". The bar is the one that tells more, so the dots leave the screen
-   and stay only as the screen reader's "Loading" status they carry. */
-.boot-splash-dots {
-  position: absolute;
-  inline-size: 1px;
-  block-size: 1px;
-  overflow: hidden;
-  clip-path: inset(50%);
-  white-space: nowrap;
-}
 /* --- the dock (UI_MODERNISATION_PLAN.md Phase 8) -----------------------------
    One recipe for the control row at the top of every tab and sub-tab. Four
    zones, always in this order, the grammar the plan states in full:
@@ -7621,20 +7605,6 @@ input[type="file"] {
   display: flex;
   flex-direction: column;
 }
-/* A section header that also carries its section's one action (GRAPH.md's
-   "the button could be the row" candidates: Physics' "Unpin all", Links'
-   "Suggest links"). Each used to sit under the label on its own
-   `.graph-option-row`, naming the thing again ("Pinned notes", "Similar
-   notes") before a button whose own words already said it; folding it into
-   the header removes that row, and the gap it cost, without shrinking
-   anything else in the panel. Shared by name with every dock menu, the same
-   as `.dock-menu-section` itself, for whichever one needs this shape next. */
-.dock-menu-section-head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--space-3);
-}
 .dock-menu .segmented-control {
   height: var(--control-h);
 }
@@ -7668,11 +7638,6 @@ input[type="file"] {
   height: 100%;
   aspect-ratio: auto;
 }
-/* A link to a sibling surface sits with the title as a quiet ghost, not as
-   one more button in the control run. */
-.dock-link {
-  white-space: nowrap;
-}
 .graph-fullscreen .dock[data-dock-name="graph"] {
   padding: var(--space-3) var(--space-6);
   border-bottom: 1px solid var(--border);
@@ -7682,7 +7647,6 @@ input[type="file"] {
   /* Same trade as the link beside it: on a phone the dock's row is the
      scarce thing, and a count is the one part of the identity zone that the
      map itself already shows. */
-  .dock-identity .dock-link,
   .dock-identity .dock-chip {
     display: none;
   }
@@ -7755,7 +7719,6 @@ summary > .ph-lead,
 .doc-dock-menu-item > .ph-lead,
 .doc-dock-menu-btn > .ph-lead,
 .dock-menu-check > .ph-lead,
-.dock-link > .ph-lead,
 .nav-history-item > .ph-lead,
 .library-image-menu-item > .ph-lead,
 .wb-menu-item > .ph-lead,
@@ -9729,8 +9692,7 @@ aside[data-resizable].sidebar-collapsed > :not(.sidebar-collapse-toggle):not(.si
 .dock > * > button.ghost,
 .dock > * > details > summary,
 .dock > * > details > summary:not(.icon-only):not(.icon-button),
-.dock > * > .menu-wrap > button.ghost,
-.dock .dock-link {
+.dock > * > .menu-wrap > button.ghost {
   border: 1px solid transparent;
   border-radius: var(--radius-md);
   background: none;
@@ -9751,9 +9713,7 @@ aside[data-resizable].sidebar-collapsed > :not(.sidebar-collapse-toggle):not(.si
 .dock > * > details[open] > summary:not(.icon-only):not(.icon-button),
 .dock > * > details[open] > summary,
 .dock > * > .menu-wrap > button.ghost:hover,
-.dock .dock-link:hover,
-.dock > * > .menu-wrap > button.ghost:is(:focus-visible, :has(:focus-visible)),
-.dock .dock-link:is(:focus-visible, :has(:focus-visible)) {
+.dock > * > .menu-wrap > button.ghost:is(:focus-visible, :has(:focus-visible)) {
   background: var(--ghost-btn-bg);
   color: var(--ink);
 }
@@ -11142,7 +11102,6 @@ summary,
 .doc-dock-menu-item,
 .doc-dock-menu-btn,
 .dock-menu-check,
-.dock-link,
 .nav-history-item,
 .library-image-menu-item,
 .wb-menu-item,
@@ -12498,14 +12457,6 @@ li:focus-within > .entry-meta .entry-actions > button.ghost,
   .nav-history-menu,
   .library-image-menu-list,
   .wb-board-menu
-) .action-menu-item,
-:is(
-  .action-menu,
-  .select-menu,
-  .doc-dock-menu-list,
-  .nav-history-menu,
-  .library-image-menu-list,
-  .wb-board-menu
 ) .wb-menu-item,
 :is(
   .action-menu,
@@ -12615,14 +12566,6 @@ li:focus-within > .entry-meta .entry-actions > button.ghost,
     .nav-history-menu,
     .library-image-menu-list,
     .wb-board-menu
-  ) .action-menu-item,
-  :is(
-    .action-menu,
-    .select-menu,
-    .doc-dock-menu-list,
-    .nav-history-menu,
-    .library-image-menu-list,
-    .wb-board-menu
   ) .wb-menu-item,
   :is(
     .action-menu,
@@ -12662,7 +12605,6 @@ li:focus-within > .entry-meta .entry-actions > button.ghost,
   .dock-menu-check,
   .nav-history-item,
   .library-image-menu-item,
-  .action-menu-item,
   .wb-menu-item,
   .select-option
 ):hover,
@@ -12679,7 +12621,6 @@ li:focus-within > .entry-meta .entry-actions > button.ghost,
   .dock-menu-check,
   .nav-history-item,
   .library-image-menu-item,
-  .action-menu-item,
   .wb-menu-item,
   .select-option
 ):focus-visible {
