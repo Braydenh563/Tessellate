@@ -219,7 +219,8 @@
     if (!how) return null;
     const blocked = [...GC.gcOverlayBoxes(s, t), ...GC.gcCat.cardBoxes(s, t)];
     const scale = (b) => ({ left: b.left * k, right: b.right * k, top: b.top * k, bottom: b.bottom * k });
-    const inset = 4;
+    //: A fitted map's names keep to its clear band too (`gcFitRoom`); one panned or zoomed names up to the edge.
+    const inset = s.userZoomed ? 4 : Math.max(4, (s.fitRoom || 0) * 0.75);
     const edge = { left: -t.x + inset, top: -t.y + inset, right: s.dims.w - t.x - inset, bottom: s.dims.h - t.y - inset };
     if (Number.isFinite(s.tree.nameFloor)) edge.bottom = Math.min(edge.bottom, s.tree.nameFloor * k, s.tree.foot ? s.tree.foot(s) * k - 2 : Infinity);
     for (const [left, top, right, bottom] of s.tree.nameWalls || []) blocked.push({ left, top, right, bottom });
