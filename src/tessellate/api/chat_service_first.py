@@ -495,9 +495,14 @@ def _quiz_or_topic_events(req: _StreamRequest, follow, ollama_running: bool) -> 
     quiz = _quiz_events(req, follow, ollama_running)
     if quiz is not None or req.skill:
         return quiz
-    held = req.body.note_ids or req.body.open_note_id or req.body.as_of  # about a note in hand, or another day
-    now = user_now(deps.get_config()).replace(tzinfo=None)
-    return chat_extra.topic_events(req.session, req.question or "") or (None if held else chat_extra.open_item_events(req.session, req.question or "", now=now))
+    return chat_extra.topic_events(req.session, req.question or "") or _still_open_events(req)
+
+
+def _still_open_events(req: _StreamRequest) -> list[dict] | None:
+    """What is still open for a name, unless the question is about a note in hand or another day."""
+    if req.body.note_ids or req.body.open_note_id or req.body.as_of:
+        return None
+    return chat_extra.open_item_events(req.session, req.question or "", now=user_now(deps.get_config()).replace(tzinfo=None))
 
 
 def _kept_or_walked(req: _StreamRequest, ollama_running: bool) -> list[dict] | None:
