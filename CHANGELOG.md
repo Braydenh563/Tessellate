@@ -7,6 +7,7 @@ below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
 
+- Building the app no longer nests one start-and-stop wrapper per route module (about 10 ms of garbage collection per build).
 - A start no longer re-checks the whole search index: the repairs for older rows run once after an update or a crash (from 57 to 70 ms of every start to about 1 ms).
 - A refusal to use an online model names the switch as Settings writes it, Keep Atlas on this machine, and the Guide's Two windows help names the three buttons.
 - The Timeline's Year view reads up to 40,000 items and says where it starts when a year holds more; its day numbers stay readable on any category colour you pick.

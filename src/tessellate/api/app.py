@@ -1295,8 +1295,12 @@ class _LazyRouters(BaseRoute):
                 if self.settled[index]:
                     continue
                 routes = self.app.router.routes
+                lifespan = self.app.router.lifespan_context
                 try:
                     self.app.include_router(router, dependencies=self.gates[row.gate])
+                    # FastAPI wraps the app's lifespan in each included router's: a hundred deep, rebuilt
+                    # and collected with every app (L-general-7504). No route module has one.
+                    self.app.router.lifespan_context = lifespan
                 except Exception:  # noqa: BLE001
                     self._log_failure(index, row)
                     continue
