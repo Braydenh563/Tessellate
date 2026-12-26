@@ -10,6 +10,8 @@ a pinned clock (CLAUDE.md section 4 and 8): real inference is unverified.
 import time
 from datetime import timedelta
 
+import pytest
+
 from tests._clock import SUITE_NOW, pin_clock
 
 from tessellate.ai import janitor
@@ -32,12 +34,20 @@ def _burst(client, fake):
     return ids
 
 
+@pytest.fixture()
+def by_hand(monkeypatch):
+    """These tests run each retry pass themselves and count its asks. The burst queues a pass of its own on the job
+    thread, which started about 10 ms before the test's first: on a loaded machine it ran beside it and spent the
+    same attempts ("assert 0 == 3"). That the burst queues one is the last test's to check."""
+    monkeypatch.setattr(filing_retry, "queue", lambda: None)
+
+
 def _states(client, ids):
     got = [client.get(f"/entries/{i}/filing").json() for i in ids]
     return [(g["filing_state"], g["category"]) for g in got]
 
 
-def test_a_burst_saved_while_the_model_is_busy_is_asked_again_when_it_frees_up(client, monkeypatch):
+def test_a_burst_saved_while_the_model_is_busy_is_asked_again_when_it_frees_up(client, monkeypatch, by_hand):
     from tests.fakes import FakeOllama
 
     pin_clock(monkeypatch, SUITE_NOW)
@@ -50,7 +60,7 @@ def test_a_burst_saved_while_the_model_is_busy_is_asked_again_when_it_frees_up(c
     assert filing_retry.retry_stand_ins() == 0  # settled notes are not asked twice
 
 
-def test_the_retry_skips_a_model_that_is_still_stalled_without_spending_an_attempt(client, monkeypatch):
+def test_the_retry_skips_a_model_that_is_still_stalled_without_spending_an_attempt(client, monkeypatch, by_hand):
     from tests.fakes import FakeOllama
 
     pin_clock(monkeypatch, SUITE_NOW)
@@ -63,7 +73,7 @@ def test_the_retry_skips_a_model_that_is_still_stalled_without_spending_an_attem
     assert [s for s, _ in _states(client, ids)] == [manager.STAND_IN] * 3
 
 
-def test_a_model_that_never_helps_is_asked_a_bounded_number_of_times_then_the_words_stand(client, monkeypatch):
+def test_a_model_that_never_helps_is_asked_a_bounded_number_of_times_then_the_words_stand(client, monkeypatch, by_hand):
     from tests.fakes import FakeOllama
 
     pin_clock(monkeypatch, SUITE_NOW)
@@ -77,7 +87,7 @@ def test_a_model_that_never_helps_is_asked_a_bounded_number_of_times_then_the_wo
     assert all(state != manager.STAND_IN for state, _ in _states(client, ids))
 
 
-def test_a_stand_in_past_its_deadline_settles_to_its_words_answer_unasked(client, monkeypatch):
+def test_a_stand_in_past_its_deadline_settles_to_its_words_answer_unasked(client, monkeypatch, by_hand):
     from tests.fakes import FakeOllama
 
     pin_clock(monkeypatch, SUITE_NOW)

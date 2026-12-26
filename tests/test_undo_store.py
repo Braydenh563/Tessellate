@@ -22,7 +22,7 @@ DOCS = documents_text()
 
 
 def test_the_store_loads_first_in_the_library_bundle():
-    bundle = re.search(r"library: \[(.*?)\]", APP, re.S).group(1)
+    bundle = re.search(r"library: \[(.*?)\]", (JS / "lazy-entries.js").read_text(encoding="utf-8"), re.S).group(1)
     files = re.findall(r'"(/js/[^"]+)"', bundle)
     #: documents-warm.js goes ahead of it (L-documents-83: the Documents fetches start while the bundle arrives); it reads no history.
     assert files[:2] == ["/js/documents-warm.js", "/js/undo-store.js"]

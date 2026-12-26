@@ -110,7 +110,7 @@ function ok(label, good, detail) {
   // 2. Branch to a loose topic: it joins the tree, said before it is made.
   const two = await dragTo(ids.a, ids.loose);
   ok("over a loose topic, the target wears the accent ring", two.mid.branch && !two.mid.cross && two.mid.outline === "solid", JSON.stringify(two.mid));
-  ok("the announcer says where it will go", /put "Loose idea" under "Branch A"/.test(two.mid.said), two.mid.said);
+  ok("the announcer says where it will go", /put “Loose idea” under “Branch A”/.test(two.mid.said), two.mid.said);
   const parent = await page.evaluate((id) => wbState.objects.find((o) => o.id === id).parent_id, ids.loose);
   ok("the release hangs it there, as promised", parent === ids.a, `parent ${parent}`);
 

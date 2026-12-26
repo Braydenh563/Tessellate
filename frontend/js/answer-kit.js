@@ -525,8 +525,8 @@ streamChatEvents.skillBody = (body, { skill, skillInputs, skillFromStep, skillOn
   //
   // Nothing was removed: every field is still here, and the ones that moved into
   // tooltips moved because they answer a question nobody asks mid-conversation.
-  //: The model for the meta line: none under a reply whose badge at the top already names it (INBOX 1997).
-  const unlessBadged = (model, badged) => (badged ? "" : model);
+  //: "" where the badge in the head already names the model (L-chat-3657).
+  messageMetaLine.unnamed = (bubble, model) => (bubble.querySelector(".msg-role > .reply-by") ? "" : model);
 
   function messageMetaLine({ model, elapsedMs, stats, toolCount = 0, rounds = 0, usedTools = null, stopped }) {
     const row = document.createElement("div");

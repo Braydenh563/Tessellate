@@ -1363,16 +1363,17 @@ def _without(rows: list, asked) -> list:  # noqa: ANN001
 
 def _own_snippet(row, terms: list[str]) -> str:  # noqa: ANN001
     """The row's quoted line; never the title again (L-general-179): a board whose words matched
-    only through a card, or a file read by its caption, quoted its own heading and nothing of why."""
-    snippet = _snippet(row["body"], terms)
+    only through a card, or a file read by its caption, quoted its own heading and nothing of why,
+    and a note opening with its title read "Flights / Flights Out to Lisbon...". The leading title
+    line is dropped before the window is cut, so a title-only match quotes the text under it."""
+    body = strip_properties(row["body"] or "")  # not the properties block: data, never what a result quotes
     title = " ".join((row.get("title") or "").lstrip("# ").split()).lower()
-    if snippet and " ".join(snippet.lstrip("# ").split()).lower() != title:
-        return snippet
-    for line in strip_properties(row["body"] or "").splitlines():  # not the properties block: data, never what a result quotes
-        flat = " ".join(line.lstrip("# ").split())
-        if flat and flat.lower() != title:
-            return _snippet(flat, terms)
-    return snippet
+    lines = body.lstrip().split("\n")
+    if title and " ".join(lines[0].lstrip("# ").split()).lower() == title:
+        rest = "\n".join(lines[1:]).strip()
+        if rest:
+            body = rest
+    return _snippet(body, terms)
 
 
 def _section_line(row: dict, terms: list) -> tuple[int, str] | None:

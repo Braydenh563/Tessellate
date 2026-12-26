@@ -55,8 +55,8 @@
                 <ul>
                   <li><b>Easiest</b> Install Ollama from ollama.com and start it.</li>
                   <li><b>Another one</b> Pick the second choice for LM Studio, llama.cpp, Jan or vLLM.</li>
+                  <li><b>Built-in</b> No server: install the Built-in model bundle in Packages.</li>
                   <li><b>Address</b> Leave it empty unless you changed the port.</li>
-                  <li><b>No model</b> Notes and word search work without one.</li>
                 </ul>
               </div>
               <div class="setting-row" data-this-computer>
@@ -66,6 +66,7 @@
                 <select id="llm-provider-select" class="small-select setting-control">
                   <option value="ollama">Ollama</option>
                   <option value="openai">LM Studio / llama.cpp / Jan / vLLM</option>
+                  <option value="builtin">Built-in (the app runs a small model)</option>
                 </select>
               </div>
               <div class="setting-row" data-this-computer>
@@ -5824,7 +5825,7 @@
                   <i class="ph ph-question" aria-hidden="true"></i>
                 </button></div>
             </div>
-            <p class="muted" id="privacy-your-data">Notes stay on this computer. <button type="button" class="linklike" data-goto-section="data" data-goto-target="export-json">Export</button> copies them, and <button type="button" class="linklike" data-goto-section="data" data-goto-target="clear-box">Clear and forget</button> clears this browser.</p>
+            <p class="muted" id="privacy-your-data">Notes stay on this computer. <button type="button" class="linklike" data-goto-section="data" data-goto-target="export-json">Export</button> copies them; <button type="button" class="linklike" data-goto-section="data" data-goto-target="clear-box">Clear and forget</button> clears this browser.</p>
             <nav class="tabs-line popup-kinds pane-tabs" id="privacy-tabs" aria-label="Privacy sections">
               <button type="button" data-target='[data-fold-key="privacy-your-private-notes"]'><i class="ph ph-lock-key pop-tab-glyph ph-lead" aria-hidden="true"></i>Your private notes</button>
               <button type="button" data-target='[data-fold-key="privacy-your-model"]'><i class="ph ph-cpu pop-tab-glyph ph-lead" aria-hidden="true"></i>Your model</button>

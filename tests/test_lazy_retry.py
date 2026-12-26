@@ -69,3 +69,42 @@ def test_the_capture_bar_checks_the_load_and_says_why():
     # said once per press, not per keystroke (INBOX 1592: the check is inline in `captureBar`, one global fewer)
     assert 'else if (event.type !== "input") lazyLoadFailed("The capture bar");' in block
     assert 'ensureModule("captureCard")' in block
+
+
+#: The table is lazy-entries.js's, the next script: a press that lands between the two waits for it (L-general-7881).
+EARLY = """
+const src = require('fs').readFileSync(process.argv[2], 'utf8');
+const code = src.slice(src.indexOf('function whenScriptsLoaded()'), src.indexOf('ensureModule.ready = new Set();'));
+let ready;
+const document = { readyState: 'loading', addEventListener: (type, fn) => (ready = fn) };
+const lazyModuleLoads = new Map(), lazyFiles = (files) => files.map(() => Promise.resolve(true));
+eval(code.replace('const TAB_MODULES', 'var TAB_MODULES') + `
+  ensureModule.ready = new Set();
+  const early = ensureModule('m');
+  const LAZY_MODULES = { m: ['/js/a.js'] };
+  document.readyState = 'interactive';
+  ready();
+  early.then((ok) => console.log(JSON.stringify(ok)));
+`);
+"""
+
+
+@node
+def test_a_bundle_asked_for_before_the_table_arrives_is_still_loaded(tmp_path):
+    runner = tmp_path / "early.js"
+    runner.write_text(EARLY, encoding="utf-8")
+    out = subprocess.run(["node", str(runner), str(ROOT / "frontend" / "js" / "app.js")], capture_output=True, text=True, timeout=30)
+    assert out.returncode == 0, out.stderr
+    assert json.loads(out.stdout) is True
+
+
+@node
+def test_a_table_that_never_came_answers_no_rather_than_asking_for_ever(tmp_path):
+    script = EARLY.split("eval(")[0].replace("'loading'", "'complete'") + (
+        "eval(code.replace('const TAB_MODULES', 'var TAB_MODULES') + `ensureModule.ready = new Set();"
+        " ensureModule('m').then((ok) => console.log(JSON.stringify(ok))); const LAZY_MODULES = {};`);"
+    )
+    (tmp_path / "never.js").write_text(script, encoding="utf-8")
+    out = subprocess.run(["node", str(tmp_path / "never.js"), str(ROOT / "frontend" / "js" / "app.js")], capture_output=True, text=True, timeout=30)
+    assert out.returncode == 0, out.stderr
+    assert json.loads(out.stdout) is False

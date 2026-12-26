@@ -3,7 +3,7 @@
 // a saved link. Moved out of notes-list.js on 2026-10-05 (the boot-script gzip
 // budget, ratchet in tests/test_static_compression.py): they draw only after a
 // person presses Edit. Loaded on first use, in the same bundle as
-// note-panels.js (`LAZY_MODULES.notePanels`, app.js; `similarNoteRow` is
+// note-panels.js (`LAZY_MODULES.notePanels`, lazy-entries.js; `similarNoteRow` is
 // there), whose stand-ins for `renderRelatedWhileEditing` and
 // `renderNoteBookmarksWhileEditing` fetch this file and then call the real
 // one. `renderEditForm` calls both and reads neither's result (they are

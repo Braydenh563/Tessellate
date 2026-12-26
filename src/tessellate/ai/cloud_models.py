@@ -30,7 +30,7 @@ _clients: dict[str, object] = {}
 
 _REFUSED = (
     "“{model}” runs on Ollama's servers, not on this computer, and Tessellate is set to keep the AI local, so "
-    "nothing is sent to it. Pick another model in Settings, Models, or turn off “Keep the AI on this machine” there."
+    "nothing is sent to it. Pick another model in Settings, Models, or turn off “Keep Atlas on this machine” there."
 )
 _ALLOWED = "“{model}” runs on Ollama's servers. Your notes and questions are sent to it over the internet."
 

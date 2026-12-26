@@ -252,7 +252,7 @@ def test_the_lock_marks_the_editor_purged_and_unlock_reopens_the_document():
     reopen = reopen[: reopen.index("\n  }\n")]
     assert "docSaveQueue.purged = false;" in reopen and 'location.hash !== `#/docs/${id}`' in reopen
     unlock = (ROOT / "vault-unlock.js").read_text(encoding="utf-8")
-    restore = unlock[unlock.index("async function bringBack()"):]
+    restore = unlock[unlock.index("async function bringBack(turn)"):]
     restore = restore[: restore.index("\n  }\n")]
     #: The kept copies are put back by `putBack`, waited for before the document opens again.
     assert "putKept(id, value, held)" in unlock[unlock.index("async function putBack("):]
