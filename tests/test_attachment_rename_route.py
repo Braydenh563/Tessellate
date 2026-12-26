@@ -63,3 +63,15 @@ def test_an_empty_name_is_refused(ai_client, session):
 
 def test_renaming_a_file_that_is_not_there_is_a_404(ai_client):
     assert ai_client.put("/files/999999", json={"filename": "x.pdf"}).status_code == 404
+
+
+def test_the_same_file_twice_on_a_note_is_one_file(client):
+    """Dropped or picked again, a file already on the note is not a second copy of it; a changed one is."""
+    note = client.post("/entries", json={"content": "bed plan"}).json()["id"]
+
+    def put(body: bytes) -> list:
+        return client.post(f"/entries/{note}/files", files={"file": ("plan.txt", body, "text/plain")}).json()["attachments"]
+
+    assert len(put(b"beans")) == 1
+    assert len(put(b"beans")) == 1
+    assert len(put(b"peas!")) == 2

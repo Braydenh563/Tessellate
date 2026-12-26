@@ -7,6 +7,7 @@ below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
 
+- A file dropped or picked twice onto the same note is kept once (a changed file of the same name is still added).
 - Importing a Google or Outlook calendar keeps its repeats (they used to come in once, or be dropped as past), a series that began long ago arrives at its next time instead of years overdue, a repeat that cannot be kept is named, and times keep their clock across a daylight saving change.
 - Checks: the companion's cut check times a late hand-over by the frame it is drawn in, so a busy runner no longer reads its own movement as a jump.
 - Back while a question is on screen (delete this, name this) closes the question and stays on the page; it used to change the page behind it.
