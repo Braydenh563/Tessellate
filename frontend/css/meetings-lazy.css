@@ -804,7 +804,7 @@ button.captions-off {
   flex: 1 0 14rem;
   margin-top: var(--space-2);
   resize: vertical;
-  line-height: 1.6;
+  line-height: 1.5;
 }
 
 .meeting-page .mp-extra {
