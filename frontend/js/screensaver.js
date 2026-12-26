@@ -19,7 +19,7 @@
   const linear = (v) => (v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4);
   const GRID = [32, 12]; // fine enough that a branch or a lit window behind the date is seen
   const INK = { light: [1, 1.05], dark: [0.011, 0.061] };
-  function inkFor(pixels, wants) {
+  function inkFor(pixels, wants, was) {
     let [low, high, tone] = [1, 0, 0];
     for (let i = 0; i < pixels.length; i += 4) {
       const lum = 0.2126 * linear(pixels[i] / 255) + 0.7152 * linear(pixels[i + 1] / 255) + 0.0722 * linear(pixels[i + 2] / 255);
@@ -36,7 +36,9 @@
     };
     const [dark, pale] = [veil(high, 0.03, (v) => v <= onDark), veil(low, 0.98, (v) => v >= onLight)];
     //: The shade that changes the picture least: one star in a night sky asks for a deep shade, and a pale one there is a fog.
-    return (wants ? wants === "dark" : pale * (0.98 - tone) < dark * (tone - 0.03)) ? { ink: "dark", veil: pale } : { ink: "light", veil: dark };
+    //: Of two that would do much the same the ink it has stays, so the time does not turn over with each tower that goes by.
+    const stays = { dark: 1.7, light: 0.6 }[was] || 1;
+    return (wants ? wants === "dark" : pale * (0.98 - tone) < dark * (tone - 0.03) * stays) ? { ink: "dark", veil: pale } : { ink: "light", veil: dark };
   }
   //: The app's own mark (phone-shell.js), as big as the view asks for; it settles in as the scene comes up.
   screensaverPaint.mark = (kit, share, arrive = true) => {
@@ -44,6 +46,35 @@
     art.classList.add("screensaver-mark");
     return art;
   };
+  //: The ground goes by under the time, and what passes near the glass with it: both are looked at every few seconds, small,
+  //: as bytes from the card that nothing waits for. A copy through a 2D canvas held the page, and once a minute was a street
+  //: too late.
+  const [PEEK, PEEK_S, AHEAD] = [[160, 90], 5, 0.06];
+  function looking(kit, box, shaded) {
+    let next = kit.t + PEEK_S;
+    kit.peek = async () => {
+      if (kit.t < next) return;
+      next = kit.t + PEEK_S;
+      const [back, front] = await Promise.all([kit.back.glimpse(...PEEK), kit.front.glimpse(...PEEK)]);
+      const [vw, vh] = [kit.view.clientWidth, kit.view.clientHeight];
+      if (!kit.run.on || !back || !front || !vw) return;
+      const [w, h] = PEEK;
+      const up = kit.back.kind === "gl"; // from the foot up, and its colours already thinned by how clear they are
+      //: As far to each side as comes in under it before the next look.
+      const from = Math.max(0, Math.floor((box.offsetLeft / vw - AHEAD) * w));
+      const to = Math.min(w, Math.ceil(((box.offsetLeft + box.offsetWidth) / vw + AHEAD) * w));
+      const seen = [];
+      for (let y = Math.max(0, Math.floor(box.offsetTop / vh * h)); y < Math.min(h, Math.ceil((box.offsetTop + box.offsetHeight) / vh * h)); y += 1) {
+        for (let x = from; x < to; x += 1) {
+          const i = ((up ? h - 1 - y : y) * w + x) * 4;
+          const a = front[i + 3] / 255;
+          for (let c = 0; c < 3; c += 1) seen.push(back[i + c] * (1 - a) + front[i + c] * (up ? 1 : a));
+          seen.push(255);
+        }
+      }
+      if (seen.length) shaded(inkFor(seen, kit.place.ink, box.dataset.ink));
+    };
+  }
   function clock(kit) {
     const { view, rec, run } = kit;
     if (run.small || !(rec.time || rec.logo)) return;
@@ -55,27 +86,34 @@
     box.append(shade, time, date);
     view.append(box);
     const probe = cloth(...GRID, 1, { willReadFrequently: true });
+    const shaded = ({ ink, veil }) => {
+      box.dataset.ink = ink;
+      shade.style.opacity = veil.toFixed(2);
+    };
     const read = () => {
       const { canvas } = kit.back;
       const [vw, vh] = [view.clientWidth, view.clientHeight];
       if (!vw || kit.back.lost) return;
       const [kx, ky] = [canvas.width / vw, canvas.height / vh];
-      probe.ctx.drawImage(canvas, Math.max(0, box.offsetLeft * kx), Math.max(0, box.offsetTop * ky), box.offsetWidth * kx, box.offsetHeight * ky, 0, 0, ...GRID);
-      const { ink, veil } = inkFor(probe.ctx.getImageData(0, 0, ...GRID).data, kit.place.ink);
-      box.dataset.ink = ink;
-      shade.style.opacity = veil.toFixed(2);
+      //: What passes near the glass is on the front stage, clear but for that.
+      const from = [Math.max(0, box.offsetLeft * kx), Math.max(0, box.offsetTop * ky), box.offsetWidth * kx, box.offsetHeight * ky];
+      for (const stage of [kit.back, kit.front]) probe.ctx.drawImage(stage.canvas, ...from, 0, 0, ...GRID);
+      shaded(inkFor(probe.ctx.getImageData(0, 0, ...GRID).data, kit.place.ink));
     };
+    let first = true;
     const paint = () => {
       const now = new Date();
       time.textContent = now.toLocaleTimeString([], { hour: "numeric", minute: "2-digit", ...clockOptions() });
       date.textContent = now.toLocaleDateString([], { weekday: "long", day: "numeric", month: "long" });
       //: Read inside a frame, while the picture is still there to read.
-      kit.read = read;
+      if (first || run.quiet) kit.read = read;
+      first = false;
       if (run.quiet) kit.once?.();
       run.later("clock", 60000 - (now.getTime() % 60000) + 20, () => afterFrames(() => run.on && paint(), 1));
     };
     kit.readClock = read;
     paint();
+    if (!run.quiet) looking(kit, box, shaded);
   }
 
   // --- the pace -----------------------------------------------------------------
@@ -235,13 +273,14 @@
       kit.back.begin(kit.t, place.light?.(kit) || world?.light, place.lamps?.(kit) || []);
       place.frame(kit, kit.t, dt * kit.speed);
       kit.back.end();
+      kit.front.begin(kit.t, place.light?.(kit) || world?.light, place.lamps?.(kit) || []);
+      place.fore?.(kit, kit.t, dt * kit.speed);
+      kit.front.end();
       if (kit.read) {
         kit.read();
         kit.read = null;
       }
-      kit.front.begin(kit.t, place.light?.(kit) || world?.light, place.lamps?.(kit) || []);
-      place.fore?.(kit, kit.t, dt * kit.speed);
-      kit.front.end();
+      kit.peek?.();
       pace.frames += 1;
       pace.ms += performance.now() - began;
     };
