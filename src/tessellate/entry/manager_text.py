@@ -9,7 +9,7 @@ import re
 from types import SimpleNamespace
 from typing import TYPE_CHECKING
 
-from tessellate.core import first_line
+from tessellate.core import first_line, task_line
 from tessellate.core.lookahead import Ahead
 
 if TYPE_CHECKING:
@@ -346,7 +346,7 @@ def join_blocks(text: str, strip=lambda line: line, limit: int | None = None) ->
 
 
 #: The marks a line opens with, and a drawn table's or code fence's own lines.
-_LINE_MARKS = re.compile(r"^(?:#{1,6}(?:[ \t]|$)|>[ \t]?|(?:[-*+]|\d{1,3}[.)])(?:[ \t]\[[ xX]\])?(?:[ \t]|$)|\|)+")
+_LINE_MARKS = re.compile(rf"^(?:#{{1,6}}(?:[ \t]|$)|>[ \t]?|(?:[-*+]|\d{{1,3}}[.)])(?:[ \t]{task_line.BOX})?(?:[ \t]|$)|\|)+")
 
 
 def bare_line(line: str) -> str:
