@@ -508,3 +508,14 @@ async function resolveCategoryChoice(select) {
   const name = await promptDialog("Name for the new category", "", { confirmLabel: "Create" });
   return name || undefined;
 }
+
+//: Swap every `staged:<key>` for the url its upload produced. A pure string
+//: function on purpose: it is the step that decides what gets *saved*, so it
+//: is the step worth being able to test on its own.
+function rewriteStagedUrls(content, urlByKey) {
+  let out = content;
+  for (const [key, url] of Object.entries(urlByKey)) {
+    out = out.split(stagedImageUrl(key)).join(url);
+  }
+  return out;
+}

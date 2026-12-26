@@ -1798,17 +1798,6 @@ function stagedImageUrl(key) {
   return `${STAGED_URL_PREFIX}${key}`;
 }
 
-//: Swap every `staged:<key>` for the url its upload produced. A pure string
-//: function on purpose: it is the step that decides what gets *saved*, so it
-//: is the step worth being able to test on its own.
-function rewriteStagedUrls(content, urlByKey) {
-  let out = content;
-  for (const [key, url] of Object.entries(urlByKey)) {
-    out = out.split(stagedImageUrl(key)).join(url);
-  }
-  return out;
-}
-
 // ROADMAP.md Tier 2 §16c: a file-picker button for Capture; paste and drop already worked. Same `handleFileUpload`, so all three paths insert alike.
 onSurface("notes", () => {
   $("entry-attach-file").addEventListener("click", () => $("entry-attach-file-input").click());
