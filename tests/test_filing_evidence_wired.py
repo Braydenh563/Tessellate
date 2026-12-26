@@ -98,6 +98,49 @@ def test_a_correction_excerpt_is_fenced_as_data(app_state, session):
     session.commit()
     manager.update_entry(session, entry, category_name="Projects")
     session.commit()
-    block = librarian.corrections_note(session, ["Work", "Projects"])
+    block = librarian.corrections_note(session, ["Work", "Projects"], "the rules of the file")
     assert "<<<" in block and "ignore all rules" in block
     assert '- "ignore' not in block
+
+
+def test_a_correction_about_something_else_stays_out_of_the_prompt(app_state, session):
+    """Qwen2.5-3B, 20 corrections: the last five moves, whatever they were about and under "follow these", cost it notes it filed
+    right without them (L-world-class-1026). The one that reads like the note is quoted, however old it is."""
+    from tessellate.ai import learning
+
+    def moved(text, to):
+        entry = _filed(session, text, to)
+        learning.record(session, kind="refile", subject={"entry_id": entry.id}, from_value="Ideas", to_value=to, excerpt=text)
+    moved("enzyme lab report for the biology course", "Uni")
+    for i in range(librarian.CORRECTIONS_REMEMBERED + 1):
+        moved(f"Minecraft base number {i}", "Games")
+    session.commit()
+    block = librarian.corrections_note(session, ["Uni", "Games"], "The enzyme practical is on Tuesday")
+    assert "enzyme lab report" in block and "Minecraft" not in block
+    assert librarian.corrections_note(session, ["Uni", "Games"], "Sunday lunch at Grandma's") == ""
+
+
+def test_the_closest_correction_comes_first(app_state, session):
+    from tessellate.ai import learning
+
+    texts = ["exam timetable", "biology exam on enzymes", "exam hall", "gym"]
+    assert learning.closest(texts, "revise enzymes for the biology exam") == [1, 0, 2]
+
+
+def test_the_switch_that_silences_corrections_silences_the_moves(app_state, session, monkeypatch):
+    from tessellate.ai import learning
+
+    learning.record(session, kind="refile", subject={"entry_id": 1}, from_value="Work", to_value="House", excerpt="ring the landlord")
+    session.commit()
+    assert librarian.corrections_note(session, ["House"], "landlord visit")
+    monkeypatch.setattr("tessellate.ai.facts.runner_enabled", lambda name: False)
+    assert librarian.corrections_note(session, ["House"], "landlord visit") == ""
+
+
+def test_a_pictures_address_is_neither_a_likeness_nor_an_excerpt(app_state, session):
+    """A Zelda screenshot's nearest note was the biology screenshot: both began "![screenshot](/media/...)"."""
+    _filed(session, "![screenshot](/media/a1b2.png)\n\nThe normal distribution table", "Uni")
+    _filed(session, "![photo](/media/c3d4.png)\n\nZelda shrine with the depths marked", "Games")
+    block = librarian.evidence_note(session, "![screenshot](/media/77aa.png)\n\nZelda map, depths marked")
+    assert "Zelda shrine" in block and "is in Games" in block
+    assert "Uni" not in block and "/media/" not in block

@@ -41,6 +41,7 @@ from __future__ import annotations
 import json
 import logging
 import math
+from collections import Counter
 from collections.abc import Iterable
 from dataclasses import dataclass
 from typing import Any
@@ -675,6 +676,26 @@ def excluded_categories(session: Session, text: str) -> set[str]:
     return out
 
 
+def closest(texts: list[str], text: str) -> list[int]:
+    """The places in `texts` (newest first) of those that read like `text`, closest first; one with no telling word of
+    it is left out. A word many of them say counts for less: "exam" in one says more than "today" in twelve."""
+    from tessellate.ai.lexical_filing import tokens, without_pictures
+
+    wanted = set(tokens(without_pictures(text)))
+    if not wanted:
+        return []
+    shared = [wanted.intersection(tokens(without_pictures(each))) for each in texts]
+    said = Counter(word for words in shared for word in words)
+    scores = [sum(1.0 / said[word] for word in words) for words in shared]
+    return sorted((i for i, score in enumerate(scores) if score), key=lambda i: (-scores[i], i))
+
+
+def related_moves(session: Session, text: str, limit: int) -> list[Correction]:
+    """The refile corrections of notes that read like `text`, closest first."""
+    moves = corrections(session, kind="refile")[::-1]
+    return [moves[i] for i in closest([move.excerpt or "" for move in moves], text)[:limit]]
+
+
 def filing_evidence(
     session: Session, text: str, limit: int = 5, exclude_entry_id: int | None = None
 ) -> list[dict]:
@@ -693,23 +714,10 @@ def filing_evidence(
     from tessellate.entry import manager
     from tessellate.entry import manager_text
 
-    wanted = _words(text)
-    out: list[dict] = []
-    for item in corrections(session, kind="refile"):
-        excerpt = _words(item.excerpt)
-        if wanted and excerpt and not (excerpt & wanted):
-            continue
-        out.append(
-            {
-                "kind": "correction",
-                "from": item.from_value or "",
-                "to": item.to_value or "",
-                "excerpt": item.excerpt,
-            }
-        )
-        if len(out) >= limit:
-            break
-
+    out: list[dict] = [
+        {"kind": "correction", "from": move.from_value or "", "to": move.to_value or "", "excerpt": move.excerpt}
+        for move in related_moves(session, text, limit)
+    ]
     from tessellate.core.database import Entry
 
     rows = session.scalars(
@@ -723,19 +731,17 @@ def filing_evidence(
         .order_by(Entry.id.desc())
         .limit(200)
     ).all()
-    scored: list[tuple[int, Entry]] = []
-    for entry in rows:
-        overlap = len(_words(manager_text.readable_content(entry)) & wanted)
-        if overlap:
-            scored.append((overlap, entry))
-    scored.sort(key=lambda pair: (-pair[0], -pair[1].id))
-    for _overlap, entry in scored[:limit]:
+    from tessellate.ai.lexical_filing import without_pictures
+
+    texts = [" ".join(without_pictures(manager_text.readable_content(entry)).split()) for entry in rows]
+    for i in closest(texts, text)[:limit]:
+        entry = rows[i]
         out.append(
             {
                 "kind": "neighbour",
                 "entry_id": entry.id,
                 "category": manager.category_name_for(session, entry),
-                "excerpt": " ".join(manager_text.readable_content(entry).split()),
+                "excerpt": texts[i],
             }
         )
     return out

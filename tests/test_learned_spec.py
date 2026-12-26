@@ -48,7 +48,8 @@ def test_a_refile_is_recorded_and_reaches_the_next_filing_prompt(session):
     from tessellate.ai import learning
 
     entry = _note(session, "fixed the flaky retry in the payments worker", category="Work")
-    learning.record(session, kind="refile", subject={"entry_id": entry.id}, from_value="Work", to_value="Projects")
+    # With its excerpt, as `manager.update_entry` writes it: the words are how a move is matched to the next note.
+    learning.record(session, kind="refile", subject={"entry_id": entry.id}, from_value="Work", to_value="Projects", excerpt=entry.content)
     session.commit()
     rows = learning.corrections(session, kind="refile")
     assert [(r.from_value, r.to_value) for r in rows] == [("Work", "Projects")]
