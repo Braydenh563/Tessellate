@@ -701,6 +701,7 @@ def test_retry_sites_are_reads_or_reloads():
             lines = (JS / name).read_text(encoding="utf-8").split("\n")
             window = "\n".join(lines[max(0, line - 12) : line])
             tail = window[window.rfind("try {") :] if "try {" in window else window
+            #: reminder-triage.js's Clear completed retries only the rows that failed (`left`), never the whole batch.
             if name == "reminder-triage.js":
                 continue
             assert not re.search(r'method: "(POST|PUT|PATCH|DELETE)"', tail), f"{name}:{line}: a retry beside a write"

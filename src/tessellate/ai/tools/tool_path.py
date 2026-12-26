@@ -1,6 +1,6 @@
 """The read tool for "how are these two notes related": the chain between them (§9).
 
-The body is unchanged. Imports run
+Imports run
 one way: this file reads `tool_read`'s preview width, never the other way round.
 """
 
