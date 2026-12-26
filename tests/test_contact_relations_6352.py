@@ -97,6 +97,16 @@ def test_a_join_carries_links_over_and_its_undo_puts_them_back(client):
     assert _relations(client, ada) == [] and _relations(client, twin) == [("Ben", "Manager")]
 
 
+def test_undoing_a_join_puts_back_a_link_to_a_contact_in_the_bin(client):
+    ada, twin, ben = _contact(client, "Ada"), _contact(client, "Ada"), _contact(client, "Ben")
+    _link(client, twin, ben, "manager")
+    client.delete(f"/contacts/{ben['id']}")
+    joined = client.post(f"/contacts/{ada['id']}/join", json={"other_id": twin["id"]}).json()["joined"]
+    assert client.post(f"/contacts/{ada['id']}/part", json=joined).status_code == 200
+    assert client.post(f"/bin/contact/{ben['id']}/restore").status_code == 200
+    assert _relations(client, ada) == [] and _relations(client, twin) == [("Ben", "Manager")]
+
+
 def test_the_contacts_file_names_who_they_are_linked_to(client):
     ada, ben = _contact(client, "Ada"), _contact(client, "Ben")
     _link(client, ada, ben, "partner")

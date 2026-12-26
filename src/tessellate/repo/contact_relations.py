@@ -10,6 +10,7 @@ from sqlalchemy import or_, select
 from sqlalchemy.orm import Session
 
 from tessellate.core.database import Contact, ContactRelation
+from tessellate.entry.bin import including_binned
 from tessellate.repo import Conflict, Invalid, NotFound, contacts, other_names
 
 #: kind -> (its word, the kind the other end reads, how the pair is said).
@@ -114,7 +115,10 @@ def put_back(session: Session, was: list[list], old: int, new: int) -> None:
     """A join's Undo: `old`'s links as `move` found them. A row is written only where `move` removed it (its id is
     gone) or it is still as `move` left it; anything else under that id is somebody's newer link and stays."""
     for relation_id, contact_id, other_id, kind in was:
-        if kind not in KINDS or contacts.find(session, contact_id) is None or contacts.find(session, other_id) is None:
+        #: One in the bin is still there to be linked to: `contacts.find` would leave its link on the wrong contact.
+        with including_binned(session):
+            gone = session.get(Contact, contact_id) is None or session.get(Contact, other_id) is None
+        if kind not in KINDS or gone:
             continue
         row = session.get(ContactRelation, relation_id)
         if row is None:
