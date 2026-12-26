@@ -5124,7 +5124,9 @@ rect.board-minimap-card,
 .chip > .ph-star::before,
 .ph-star.star-fill::before {
   content: "";
-  display: block;
+  /* Inline, as the glyph it stands in for: a block broke the line, and a favourite's title sat over its preview. */
+  display: inline-block;
+  vertical-align: -0.125em;
   width: 1em;
   height: 1em;
   background: currentColor;

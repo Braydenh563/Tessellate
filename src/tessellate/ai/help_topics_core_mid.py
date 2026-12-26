@@ -164,7 +164,7 @@ MID_TOPICS: list[dict] = [
             "- The link shows on both notes, with a menu to add a reason, open or remove it.\n"
             "- Atlas suggests links as you write. A note's menu has Link to, like its popup on the Graph.\n"
             "- Its menu has Copy wiki link (a [[link]] for another note) and Copy app link (opens the note).\n"
-            "- Delete the [[name]] and its link goes with it; rename a note, picture, file or recording and a toast offers to update links (not in code).\n"
+            "- Delete the [[name]] and its link goes with it; renaming a note, picture, file or recording offers to update links (not in code; a private space keeps to its own, while open).\n"
             "## Suggested links\n- Find links to add (Loose ends), Suggest links (the Graph's ⋯) or the palette open Suggestions.\n"
             "- Suggestions (four kinds): Links, pairs with reasons and how sure; Link types; Tensions, notes that may disagree; Names, to Merge.\n"
             "- Link N at 70% or more links every pair that sure, after asking. More has Suggest reasons and Explain your existing links.\n"

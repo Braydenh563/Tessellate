@@ -3246,6 +3246,17 @@ body.notebook-locked #toast-box {
 :is(#toast-box, .toast-host):is(:hover, :focus-within) .toast-more-rest {
   display: none;
 }
+/* A finger's tap is hover and focus too, before its click: the count's words changed, the card grew 48px under the
+   finger and the press was lost. On touch the stack opens for the "+N more" button and the keyboard only. */
+@media (hover: none) {
+  :is(#toast-box, .toast-host):not(:has(:focus-visible, .toast-more-open:focus)) :is(.toast.is-behind, .toast-more-folded) {
+    display: none;
+  }
+
+  :is(#toast-box, .toast-host):not(:has(:focus-visible, .toast-more-open:focus)) .toast-more-rest {
+    display: inline;
+  }
+}
 
 /* **Toasts at the bottom on a phone** (the owner's decision, 2026-09-24): at
    the top a due-reminder toast sat over the Notes sub-tabs for its whole

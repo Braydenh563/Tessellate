@@ -36,6 +36,7 @@ claude/w-layers-1226 7875
 claude/hub-1219-ledger 8500
 claude/w-ci-1226 7500
 claude/w-layers-1226 7860
+agent/roam-sonnet3-1226 8450
 claude/hub-a-1226 9100
 claude/w-maprows-1226 8650
 claude/w-spots-1226 8700

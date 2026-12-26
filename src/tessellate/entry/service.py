@@ -334,7 +334,7 @@ def _wiki_link_targets_of(session: Session, entry: Entry) -> list[Entry]:
                     Entry.is_private.is_(False),
                     Entry.content.ilike(pattern, escape=LIKE_ESCAPE),
                 )
-                .order_by(Entry.id)
+                .order_by(*manager_wiki.SCREEN_ORDER)
                 .limit(REFERENCE_SOURCES_MAX)
             ):
                 if plain_label(other.content, 60).strip().casefold() == wanted:
