@@ -326,3 +326,14 @@ def test_the_first_check_waits_for_the_app_a_second_at_a_time(tmp_path):
     """Half a minute asleep because the app was still starting is a reminder half a minute late."""
     notifier = rn.ReminderNotifier(rn.FiredStore(tmp_path / rn.STORE_NAME), "notify-send", session_source=lambda: None)
     assert notifier.tick() <= 1.0
+
+
+def test_a_faded_banner_is_still_listened_to():
+    """Windows reports a banner that fades as dismissed (TimedOut, after about 7 s) though its buttons live on in the
+    notification centre: only a notification closed by hand, or hidden, ends the wait. Pressed for real by
+    `device_check.py reminder-toast`."""
+    script = rn._TOAST_SCRIPT
+    loop = script[script.index("while (") :]
+    assert loop.index("Wait-Event -Timeout $left") < loop.index("Remove-Event") < loop.index("mmAct")
+    assert "-in 'UserCanceled', 'ApplicationHidden') { break }" in loop
+    assert loop.count("{") == loop.count("}") and str(rn.ACTION_WAIT_S) in script

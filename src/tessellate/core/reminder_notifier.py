@@ -203,10 +203,15 @@ _TOAST_SCRIPT = (
     "Register-ObjectEvent -InputObject $toast -EventName Activated -SourceIdentifier mmAct | Out-Null;"
     "Register-ObjectEvent -InputObject $toast -EventName Dismissed -SourceIdentifier mmGone | Out-Null;"
     "[Windows.UI.Notifications.ToastNotificationManager]::CreateToastNotifier($env:MM_TOAST_APP).Show($toast);"
-    "$e = Wait-Event -Timeout " + str(ACTION_WAIT_S) + ";"
-    "if ($e -and $e.SourceIdentifier -eq 'mmAct') {"
+    # A banner that fades is "dismissed" for the reason TimedOut and stays in the notification centre with its
+    # buttons: still listened for. Closed by hand, it is over.
+    "$until = (Get-Date).AddSeconds(" + str(ACTION_WAIT_S) + ");"
+    "while (($left = [int]($until - (Get-Date)).TotalSeconds) -gt 0) {"
+    " $e = Wait-Event -Timeout $left; if (-not $e) { break }; Remove-Event -EventIdentifier $e.EventIdentifier;"
+    " if ($e.SourceIdentifier -eq 'mmAct') {"
     " try { [Console]::Out.WriteLine(([Windows.UI.Notifications.ToastActivatedEventArgs]$e.SourceEventArgs).Arguments) }"
-    " catch { [Console]::Out.WriteLine('open') } }"
+    " catch { [Console]::Out.WriteLine('open') }; break }"
+    " if ([string]$e.SourceEventArgs.Reason -in 'UserCanceled', 'ApplicationHidden') { break } }"
 )
 
 

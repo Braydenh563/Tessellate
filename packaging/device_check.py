@@ -1518,6 +1518,48 @@ def check_companion_late() -> str:
     return "a start 12 s late: the figure came, one window, no card left"
 
 
+def toast_press(button: str) -> bool:
+    """The button of this name on a reminder's notification, pressed: on its banner, or in the notification centre when that is open."""
+    script = (
+        "Add-Type -AssemblyName UIAutomationClient, UIAutomationTypes; $a = [System.Windows.Automation.AutomationElement];"
+        f"$named = New-Object System.Windows.Automation.PropertyCondition($a::NameProperty, '{button}');"
+        "foreach ($w in $a::RootElement.FindAll('Children', [System.Windows.Automation.Condition]::TrueCondition)) {"
+        " if ($w.Current.Name -notmatch 'otification') { continue }; $b = $w.FindFirst('Descendants', $named);"
+        " if ($b) { $b.GetCurrentPattern([System.Windows.Automation.InvokePattern]::Pattern).Invoke(); 'pressed'; break } }"
+    )
+    return "pressed" in subprocess.run(["powershell", "-NoProfile", "-Command", script], capture_output=True, text=True, timeout=60).stdout
+
+
+def check_reminder_toast() -> str:
+    """A due reminder as Windows' own notification, its Done pressed on the banner, and another's from the notification centre (L-world-class-1011)."""
+    data, port, u = data_folder(console_view_intro_seen=True, update_choice_made=True), 8787, user32()
+    with driven(data, port) as (window, _, ask):
+        u.ShowWindow(window[0], 6)
+
+        def ring(text: str) -> int:
+            due = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(time.time() + 6))
+            return ask("/reminders", {"text": text, "due_at": due})["id"]
+
+        def done(number: int) -> bool:
+            listed = ask("/reminders?include_done=true")
+            rows = listed if isinstance(listed, list) else next(v for v in listed.values() if isinstance(v, list))
+            return any(r["id"] == number and r["done"] for r in rows)
+
+        first = ring("Water the ferns")
+        wait_for(lambda: toast_press("Done"), 60, "the banner's Done button")
+        shot("toast-banner")
+        wait_for(lambda: done(first), 20, "Done on the banner marking the reminder done")
+        later = ring("Ring the dentist")
+        time.sleep(25)  # the banner is up 5 s, then gone to the centre
+        for key, up in ((0x5B, 0), (0x4E, 0), (0x4E, 2), (0x5B, 2)):  # Windows and N
+            u.keybd_event(key, 0, up, 0)
+        time.sleep(3)
+        shot("toast-centre")
+        wait_for(lambda: toast_press("Done"), 30, "Done in the notification centre")
+        wait_for(lambda: done(later), 20, "Done in the notification centre marking the reminder done")
+    return "Done worked on the banner, and in the notification centre after the banner had gone"
+
+
 def check_setup_packages() -> str:
     """Setup with two packages asked for: the app installs them at its first start, as one job the bell shows (757, 767)."""
     wanted = ["documents", "pdfpages"]
