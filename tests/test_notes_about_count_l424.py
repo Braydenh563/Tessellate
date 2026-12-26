@@ -31,4 +31,4 @@ def test_what_are_my_notes_about_is_the_list_and_the_count_adds_up(notebook):  #
     counted = _said(client, "how many notes are about bread")
     #: "what did I write about" answers from the notes themselves since L-chat-8503; the count is asked for by name.
     #: "Banana bread" names bread: counted with the rest since L-general-3263, so the two counts are one.
-    assert counted.startswith("You have four notes about bread.")
+    assert counted.startswith("You have 4 notes about bread.")

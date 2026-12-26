@@ -804,7 +804,7 @@
         const leaving = u < 1 ? artLeave(glide.leaving, u) : [];
         artDrawStars(ctx, leaving.concat(particles), t, dark);
         ctx.restore();
-        const ink = { rim, dark, font, scale: onto.scale, plain: view?.growing() };
+        const ink = { rim, dark, font, scale: onto.scale };
         artLabels(ctx, clusters, { view: camera, strength: lines, lit: view ? (name) => camera.lit(name) * view.named(name) : camera.lit, ...ink });
         if (!settled) (view?.over || artSkyNames)(ctx, { stars: particles, clusters, camera, held, width, height, strength: lines, ink });
         if (held && !settled) artRing(ctx, camera.sx(held.x), camera.sy(held.y), (held.drawSize / 2) * camera.zoom() + 5, dark);

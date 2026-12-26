@@ -50,7 +50,7 @@ def _offer(kept: dict | None, note_content: str, api_error: str | None = None) -
     parts = [
         _function(source, "function keepNoteEditLocally(draft, now = false) {"),
         _function(source, "function forgetNoteEditLocally() {"),
-        *(re.search(rf"  const {name} = .*?;\n", source).group(0) for name in ("keptName", "keptLabel")),
+        *(re.search(rf"^ *const {name} = .*;$", source, re.M).group(0) for name in ("keptName", "keptLabel")),
         _function(source, "async function offerKeptNoteEdit() {"),
     ]
     script = (

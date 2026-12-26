@@ -7,6 +7,12 @@ below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
 
+- The running bar no longer sits over the foot of the page for the housekeeping each start does by itself; the Activity panel still lists it (L-general-8517).
+- Chat on a short phone keeps its first starter whole: the line above gives way before it does.
+- Settings, Appearance: Reset counts what is changed again once a look is picked, reset or put back.
+- "Stuff done today" and "work done yesterday" in Chat answer with the day's list again instead of a thank you.
+- Earlier notes under Capture read a note's tags again; the tour on an empty notebook counts only the Timeline cards it shows.
+- Words kept from a note that is gone for good save at once as a new note, and are filed afterwards.
 - Speed: going back to Notes after scrolling down it takes about half the time (click to picture at 4x CPU, 3,000 notes: 232 ms from 416), and the place is kept as before (L-general-553).
 - Speed: each letter typed in the Notes search draws what fits the window first and the rest after it (longest frame at 4x CPU 155 ms from 265), and so does Notes opened again (138 ms held from 168).
 - Speed: turning the wheel over notes no longer lights up every card that slides under the pointer, which was two thirds of the work (3,000 notes, 20 notches at 4x CPU: 640 ms from 2,300); the Library's lists too.
@@ -103,6 +109,7 @@ below). Versioning is `0.x` while the app stabilises.
 - Changing text size, density, zoom, motion, border style and the other one-press looks in Settings now shows a notice with Undo.
 - Margin notes hidden with Not this are listed in Settings, What it knows about you, under Learned from your notes, each with Show again.
 - A note that is only an embed is named in lists by what it embeds, not by its raw ![[ ]] mark.
+- The constellation says each category's count on a past day too, under its name.
 - Editors: a line written right to left (Arabic, Hebrew) is laid out from the right in documents, code files and note boxes, with its bullet, quote bar and indent guides on that side (L-documents-7840).
 - Fixed: Ctrl+F with a writing check's menu open over a note's edit box searches that note, not the page, and closing the menu puts the cursor back in the box (L-documents-9300).
 - Plan a day: a day left open past midnight offers a time still to come, a time offered for tomorrow keeps clear of tomorrow's meetings, and a late reminder says when it was due, today's by its hour.
