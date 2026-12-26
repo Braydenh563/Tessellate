@@ -358,3 +358,13 @@ def test_a_notification_that_could_not_be_shown_is_in_the_log(tmp_path, caplog):
     with caplog.at_level("WARNING"):
         notifier.collect()
     assert "the reminder notification went wrong: no such app" in caplog.text and notifier.listening == []
+
+
+def test_the_notifier_asks_the_sign_in_routes_and_takes_no_answer_as_locked(app_state, session, monkeypatch):
+    """Nobody registered (a process that never built the app) is a locked notebook, not an open one."""
+    from tessellate.api import routes_auth
+
+    assert rn._hooks["notebook_open"] is routes_auth.notebook_open
+    assert rn._notebook_open(session) is True  # no password yet
+    monkeypatch.delitem(rn._hooks, "notebook_open")
+    assert rn._notebook_open(session) is False

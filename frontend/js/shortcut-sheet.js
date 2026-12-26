@@ -6,6 +6,17 @@
   // from drifting apart; two copies of this logic is how one of them goes stale.
   const SHORTCUT_LIST_IDS = ["shortcut-list", "shortcut-list-settings"];
 
+  function saveShortcutOverrides() {
+    // Only store what differs from the defaults, so improving a default later
+    // reaches everyone who never changed it.
+    const overrides = {};
+    for (const [id, def] of Object.entries(DEFAULT_SHORTCUTS)) {
+      if (shortcuts[id].keys !== def.keys) overrides[id] = shortcuts[id].keys;
+    }
+    prefs.set(SHORTCUT_STORE, JSON.stringify(overrides));
+    restampShortcutHints();
+  }
+
   // While rebinding, this handler runs before everything else and swallows the
   // keypress: otherwise pressing Ctrl+K to rebind it would also open the
   // palette you're trying to move.
@@ -82,7 +93,7 @@
   //: to be read from the top. A key named in no set is drawn under the last.
   const SHORTCUT_SETS = [
     ["Go and find", ["palette", "findAnything", "search", "find", "navigateBack", "navigateForward", "settings", "whiteboard", "help"]],
-    ["Capture and write", ["newNote", "quickNote", "todaysNote", "newDocument", "pasteNote", "quickSketch", "recordMeeting", "save", "editorMenu"]],
+    ["Capture and write", ["newNote", "quickNote", "todaysNote", "newDocument", "pasteNote", "quickSketch", "recordMeeting", "save", "editorMenu", "takeOffer"]],
     ["Ask", ["newChat", "askAgent", "askAtlas", "inlineAi", "attachNote", "agentMode", "stopAI"]],
     ["Edit, and the app", ["undo", "redo", "selectionActions", "toast", "renameRow", "toggleTheme", "toggleCompanion", "screensaver", "viewBackground", "lanPanel", "forceReload"]],
   ];
@@ -170,5 +181,16 @@
     //: Thirty-five rows: typed to (row 1643, `listFilter`; the sets' names leave while it is, in the stylesheet).
     listFilter(list, { label: "Filter shortcuts", rows: ":scope > li[data-shortcut]" })?.refresh();
   }
+  function saveShortcutOverrides() {
+    // Only store what differs from the defaults, so improving a default later
+    // reaches everyone who never changed it.
+    const overrides = {};
+    for (const [id, def] of Object.entries(DEFAULT_SHORTCUTS)) {
+      if (shortcuts[id].keys !== def.keys) overrides[id] = shortcuts[id].keys;
+    }
+    prefs.set(SHORTCUT_STORE, JSON.stringify(overrides));
+    restampShortcutHints();
+  }
+
   Object.assign(window, { captureShortcutKey, renderShortcutList });
 })();

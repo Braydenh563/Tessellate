@@ -196,6 +196,8 @@ body.scroll-top-visible #tab-notes .layout > .tab-main {
   display: flex;
   flex-direction: column;
   gap: var(--space-3);
+  /* The resize handle covers the first 16px (page-aside.js); the words start after it. */
+  padding-inline-start: 1rem;
 }
 
 #notes-rail[hidden]:not(.page-staying) {
@@ -3767,7 +3769,9 @@ i.category-mark:not([data-emoji=""])::before {
      min-height: 0 is what lets a flex child (#doc-panes) shrink to fit the
      space that's actually left, instead of overflowing it. */
   min-height: 0;
-  overflow-y: auto;
+  /* Down only: at 125% and 150% the head, which runs to the card's edges, rounds a
+     pixel past them, and that pixel drew a sideways bar on Windows (L-documents-8502). */
+  overflow: hidden auto;
 }
 
 /* The editor/preview area is the one part of this card that should give up
@@ -4763,7 +4767,7 @@ i.category-mark:not([data-emoji=""])::before {
 
 /* A unit after a field ("days") is part of the label's sentence, so it takes
    the label's size: it was the body's 16px beside 14.7px labels. */
-#settings-modal .settings-group .row > input + span.muted {
+#settings-modal .settings-group .row > input:where([type]) + span.muted {
   font-size: var(--text-lg);
 }
 

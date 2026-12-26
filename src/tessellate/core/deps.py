@@ -131,6 +131,8 @@ def refuse_multiple_workers() -> None:
 DEFAULT_BASE_URLS = {
     "ollama": "http://localhost:11434",
     "openai": "http://localhost:1234/v1",
+    #: The built-in runner's port is chosen per run (`ai/llama_process.port`); this is its host, for the address check.
+    "builtin": "http://127.0.0.1/v1",
 }
 
 
@@ -582,6 +584,17 @@ def get_session(request: Request = None) -> Iterator[Session]:
 def _counted_session(request: Request | None, *, seal: bool = True) -> Iterator[Session]:
     with _gate.request(request):
         yield from _open_session(request, seal=seal)
+
+
+def get_plain_session(request: Request) -> Iterator[Session]:
+    """A session that reads no `X-Workspace-ID`: for a route with no sign-in,
+    where the header's 422 for an unknown space would say which spaces exist."""
+    with _gate.request(request):
+        session = get_db().session()
+        try:
+            yield session
+        finally:
+            session.close()
 
 
 @contextmanager

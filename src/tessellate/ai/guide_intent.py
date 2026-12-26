@@ -224,8 +224,7 @@ def changes_line(question: str) -> str:
     lead = _pick(_ATLAS_LEADS, question).format(acts=_acts_said())
     example = f"For example, “{act_registry.ACTS['tag'].example}” or “{act_registry.ACTS['reminder'].example}”."
     guard = (
-        "Each change has Undo; reminders, new notes and pins happen at once, and tags, moves, renames, "
-        "links, added lines and deletes wait for you to confirm them."
+        "Every change waits for you to confirm it, and has Undo."
     )
     model = "With no model running the app does these itself from your words; a connected model adds writing and its other tools."
     return f"{lead} {example}\n\n{guard} {model}"

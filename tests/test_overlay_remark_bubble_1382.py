@@ -11,8 +11,10 @@ import pytest
 
 from tessellate.core import desk_remark, vault
 from tessellate.core.overlay import bubble
+from tests._clock import pin_clock
 
 WORK = (0, 0, 1920, 1040)
+
 LONG = "“Ring the dentist about the crown before the insurance year ends and ask what it costs” is due today, from your note on teeth."
 
 
@@ -198,7 +200,7 @@ def test_the_thread_says_the_line_once_and_stops_when_told(client, monkeypatch):
     _due(client, "Ring the dentist")
     monkeypatch.setattr(desk_remark, "SETTLE", 0.0)
     monkeypatch.setattr(desk_remark, "AGAIN", 0.0)
-    monkeypatch.setattr("tessellate.core.config.user_now", lambda _config: NOW)
+    pin_clock(monkeypatch, NOW)
     stop, lines = threading.Event(), []
     looks = []
     real = desk_remark.pick

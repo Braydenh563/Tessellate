@@ -141,7 +141,7 @@ MID_TOPICS.extend(
                 "- Each source row shows its count (On this computer, 4 models); press it to fold or open it.\n"
                 "## Pin and choose\n- Every model has a pin that lifts it to the top.\n"
                 "- The arrows move, Enter chooses (in the search, the first match) and Escape closes it.\n"
-                "- “Composer, no model” answers from your notes without a model, for Chat and Ask, until you choose again.\n"
+                "- “{name:withoutModel}” answers from your notes alone, for Chat and Ask, until you choose again.\n"
                 "- With no server answering, the models it last had stay listed; Connect a model is under them.\n"
                 "- It is the same choice as Settings, Models."
             ),
@@ -156,7 +156,7 @@ MID_TOPICS.extend(
             ),
             "body": (
                 "The Chats list beside the chat shows your latest saved chats, under New chat.\n"
-                "## Find and open\n- The search box above it finds a chat by its title or by anything said in it and lists up to 32 matches.\n"
+                "## Find and open\n- The search box above it finds a chat by its title or by anything said in it and lists up to {limit:chats_found} matches.\n"
                 "- A fork, or a chat with forks, wears a branch mark.\n"
                 "- Press it, or Forks of this chat in the chat's ⋯ menu, for the tree of copies.\n"
                 "- Each shows the turn it was forked after; press one to open it.\n"
@@ -429,7 +429,7 @@ MID_TOPICS.extend(
                 "- It marks Changed, Contradicts then, No longer says or Says now. With a model on, it judges each pair.\n"
                 "- In Ask, the clock button answers from your notes on a day you pick, by date or slider.\n"
                 "- Back to now returns to today. Notes are grouped by the month each version was written.\n"
-                "## Two windows\n- A save over text changed elsewhere is refused. Keep yours, take theirs or compare.\n- A document you overwrite keeps theirs in History."
+                "## Two windows\n- In two windows, a save over text changed elsewhere is refused. Choose Keep mine, Take theirs or Compare.\n- A document you overwrite keeps theirs in History."
             ),
             "badge": {"label": "Notes", "tab": "notes"},
         },
@@ -628,7 +628,7 @@ MID_TOPICS.extend(
                 "## The No model connected line\n- The No model connected line sits above the Chat box and the Ask box; its close button hides it.\n"
                 "- It returns at the next start of the app.\n"
                 "- Connecting a model in Settings, Models always brings the answers back.\n"
-                "- Hide the line for good under Model backend."
+                "- Hide the line for good under {name:modelServer}."
             ),
             "badge": {"label": "Notes", "tab": "notes"},
         },

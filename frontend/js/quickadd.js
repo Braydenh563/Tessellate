@@ -10,7 +10,7 @@
 // chips said. With no reading (the route missing, the server away) no chips
 // show and every field does what it did before.
 //
-// Lazy (app.js `LAZY_MODULES.quickAdd`, fetched a few seconds after boot):
+// Lazy (lazy-entries.js `LAZY_MODULES.quickAdd`, fetched a few seconds after boot):
 // the reminders box and the timeline's search are attached when it loads,
 // the quick note, meeting and palette fields when they open.
 
@@ -116,7 +116,12 @@
   //: itself (every 2 weeks, weekdays, the last Friday of the month,
   //: TIMELINE_PLAN 11 row 8) without its hour, which is the due time's.
   //: `null` for a shape the store does not take; its chip says so.
-  const QA_RULE = /^FREQ=(?:DAILY|WEEKLY|MONTHLY|YEARLY)(?:;INTERVAL=\d{1,2})?(?:;BYDAY=(?:-1|[1-4])?[A-Z]{2}(?:,[A-Z]{2}){0,6})?(?:;BYMONTHDAY=\d{1,2})?(?:;UNTIL=\d{8})?$/;
+  const QA_RULE = new RegExp(
+    /^FREQ=(?:DAILY|WEEKLY|MONTHLY|YEARLY)(?:;INTERVAL=\d{1,2})?/.source +
+    /(?:;BYDAY=(?:-1|[1-4])?[A-Z]{2}(?:,[A-Z]{2}){0,6})?(?:;BYMONTHDAY=\d{1,2})?/.source +
+    /(?:;BYMONTH=\d{1,2}(?:,\d{1,2}){0,10})?(?:;BYSETPOS=(?:-1|1))?/.source +
+    /(?:;HOLIDAYS=[A-Z]{2}(?:-[A-Z0-9]{1,6})?)?(?:;UNTIL=\d{8})?$/.source,
+  );
   function qaRecurring(value) {
     if (["daily", "weekly", "monthly"].includes(value)) return value;
     if (value && typeof value === "object") {
@@ -138,7 +143,7 @@
   }
 
   function qaDayWords(date) {
-    return new Date(`${date}T00:00:00`).toLocaleDateString(undefined, { weekday: "short", day: "numeric", month: "short" });
+    return clockOptions.day(new Date(`${date}T00:00:00`), { weekday: "short", day: "numeric", month: "short" });
   }
 
   //: What a chip stands for, as its save will carry it (`data-value`, which the
@@ -595,7 +600,7 @@
       const words = slots.due
         ? reminderDueText(slots.due)
         : slots.date && !slots.ask
-          ? `${new Date(`${slots.date}T12:00`).toLocaleDateString(undefined, { weekday: "short", day: "numeric", month: "short" })}, what time?`
+          ? `${clockOptions.day(new Date(`${slots.date}T12:00`), { weekday: "short", day: "numeric", month: "short" })}, what time?`
           : slots.both ? "two reminders" : "when?";
       return {
         group: "Do it",
@@ -611,7 +616,7 @@
     if (qaIntent(state.reading, "new_note") && read.content) {
       return {
         group: "Do it",
-        label: `ph:note Save as a note: ${String(read.content).slice(0, 60)}`,
+        label: `ph:note Save as a note: ${noteNamePlain(read.content, 60)}`,
         about: "Opens Quick note with these words, ready to save.",
         run: () => { openQuickNote(); setTimeout(() => { const box = $("quick-note-text"); box.value = String(read.content); box.dispatchEvent(new Event("input", { bubbles: true })); box.focus(); }, 60); },
       };

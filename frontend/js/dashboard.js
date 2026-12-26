@@ -342,9 +342,9 @@ function cachedGreetingPhrase(now = new Date(), shown = !entriesEverLoaded) {
 //: Regenerate steps along the composer's frames for the day (L-chat-291): each press asks for
 //: the next one, so with no model two presses never show the same line. Kept on the
 //: function, not as a new shared global name.
-async function refreshAiGreeting(forced = false) {
+async function refreshAiGreeting(forced = false, again = false) {
   const now = new Date();
-  if (!forced && cachedGreetingPhrase(now)) return refreshAiGreeting.paintFact(); // still fresh for this block
+  if (!forced && !again && cachedGreetingPhrase(now)) return refreshAiGreeting.paintFact(); // still fresh for this block
   const block = greetingBlock(now.getHours());
   const rotate = forced ? ++refreshAiGreeting.rotation : 0;
   const body = await apiJson(`/insights/greeting?block=${block}&rotate=${rotate}`, { silent: true }).catch(
@@ -352,6 +352,12 @@ async function refreshAiGreeting(forced = false) {
   );
   const phrase = body && body.greeting;
   if (!phrase) return false;
+  //: The server keeps the model quiet while the app loads (L-general-6457): ask once more when it says.
+  //: Five asks at most: a model that never answers must not be asked all day.
+  clearTimeout(refreshAiGreeting.later);
+  const tries = again ? refreshAiGreeting.tries + 1 : 0;
+  refreshAiGreeting.tries = tries;
+  if (body.later && tries < 5) refreshAiGreeting.later = setTimeout(() => refreshAiGreeting(false, true), body.later * 1000 + 500);
   const punctuation = (body && body.punctuation) || ".";
   const appendName = !(body && body.append_name === false);
   prefs.set(
@@ -1086,51 +1092,6 @@ function skillRunTimes() {
   } catch {
     return {};
   }
-}
-
-function noteSkillRun(name) {
-  // **Refuse a nameless run rather than storing it.** This guard exists
-  // because the absence of it cost the whole dashboard, and the failure is
-  // worth recording in full because nothing about it is visible at this line.
-  //
-  // §88.0 fixed a call site that read `startSkill(skill.name)` where an object
-  // was expected. While that bug was live, `skill` was a *string*, so
-  // `skill.name` was `undefined`, and this function was called with it. That
-  // alone would have been harmless, but `JSON.stringify` converts `undefined`
-  // inside an array to **`null`**, so what landed in localStorage was a real
-  // `null` element, not a missing one. Fixing the call site stopped new poison
-  // and did nothing about the `null` already written, which persists across
-  // every reload, forever, in any profile that ran a skill during that window.
-  //
-  // The damage then surfaced nowhere near here: `recentSkillLinks` below
-  // reads that array on every dashboard render, and `withoutLeadingEmoji`
-  // calls `.replace()` on the `null`. That throw propagated out of
-  // the quick links -> `renderDashboard` -> `refreshActiveTab`, i.e. it
-  // escaped *before* `grid.replaceChildren()` and the widget loop had run, so
-  // the reported symptoms were "the dashboard widgets are completely broken"
-  // and a toast reading "Couldn't load this tab: Cannot read properties of
-  // null (reading 'replace')", two reports, one cause, neither of them
-  // pointing at the skills feature that actually caused it.
-  //
-  // The shape CLAUDE.md names: a value that is invalid where it is *used*,
-  // not where it is *set*, does its damage nowhere near the code at fault.
-  if (typeof name !== "string" || !name) return;
-  let recent = [];
-  try {
-    recent = prefs.json(RECENT_SKILLS_KEY, []);
-  } catch {
-    recent = [];
-  }
-  recent = [name, ...recent.filter((n) => n !== name)].slice(0, 8);
-  prefs.set(RECENT_SKILLS_KEY, JSON.stringify(recent));
-  // The time goes in beside it, pruned to the names still on the list so the
-  // map cannot grow forever in a profile that tries a lot of skills.
-  const times = skillRunTimes();
-  times[name] = new Date().toISOString();
-  for (const key of Object.keys(times)) {
-    if (!recent.includes(key)) delete times[key];
-  }
-  prefs.set(SKILL_RUN_TIMES_KEY, JSON.stringify(times));
 }
 
 //: A skill's name usually starts with its own emoji, "stethoscope Notebook health

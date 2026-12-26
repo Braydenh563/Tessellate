@@ -186,7 +186,7 @@ GAPS_TOPICS.append({
         "- Untrusted networks, seen but kept closed, have Trust (asks your password) and Forget.\n"
         "## The switch\n- Off closes the port and signs other devices out, with no restart.\n"
         "- Losing Wi-Fi or joining an untrusted network closes the port by itself.\n"
-        "- Left on and unused for 14 days, it turns itself off and says so in the bell.\n"
+        "- Left on and unused for {limit:lan_unused_days} days, it turns itself off and says so in the bell.\n"
         "- Each time a phone opens the app, the privacy receipt lists it as a connection coming in, with its address only.\n"
         "- A phone can never turn it on, trust a network or loosen a setting: those say Not available on this device.\n"
         "- A device outside your own network is never let in.\n"
@@ -502,7 +502,7 @@ GAPS_TOPICS.extend([
         "id": "needle",
         "keywords": ("needle",),
         "body": (
-            "Needle is the package Tool calling without Ollama (about 36 MB, in Settings, Packages).\n"
+            "Needle is the package Tool calling without Ollama (about {size:needle}, in Settings, Packages).\n"
             "- It is a small model that picks and fills the app's tools, with no model server.\n"
             "- It runs tools; it does not write replies.\n"
             "- On Windows, Setup offers it too."
@@ -552,7 +552,7 @@ GAPS_TOPICS.extend([
     },
 ])
 GAPS_META.update({
-    "needle": {"title": "Tool calling without Ollama (needle)", "path": "Settings, Packages"},
+    "needle": {"title": "{name:pkgTools}", "path": "Settings, Packages"},
     "plan-mode": {"title": "Plan mode", "path": "Chat tab, Plan"},
     "markdown": {"title": "Markdown and the / menu", "path": "A note or a document"},
     "merge-duplicate": {"title": "Merging and duplicating notes", "path": "Notes tab, Tidy"},
@@ -604,7 +604,7 @@ GAPS_TOPICS.append(
             "- Check for a newer version asks GitHub only when pressed, never under the Offline lock.\n"
             "- It also has Choose another model for search, Download again for speech, and Remove your own copy.\n"
             "## Missing or updated\n- Files missing means the search files are gone or damaged.\n"
-            "- Download the missing files fetches them (67 MB).\n"
+            "- Download the missing files fetches them ({limit:search_model_size}).\n"
             "- If you said no to that download before the app carried it, search by meaning starts turned off.\n"
             "- A newer model is checked before use, and the app's own stays; notes are not read again.\n"
             "- ONNX Runtime itself arrives with an app update.\n"
@@ -663,7 +663,7 @@ GAPS_TOPICS.append(
             "- Settings, Appearance, Screensaver has a card for each scene, with a live preview.\n"
             f"{_scenes_said(full='Full scenes', light='Light scenes, for a bright room')}"
             "- The companion you chose lives in the full scenes and has a day of its own there.\n"
-            "- The full scenes go on: a wood, a road or a sea floor is another each time it starts, and goes back the way it came.\n"
+            "- A wood, road or sea floor scene is new ground each time it starts, and the same ground when it turns back.\n"
             "## Make it yours\n- Each scene has its own choices: its hour, who is in it, its colours and how much moves.\n"
             "- Show or hide the time and the app's logo, or shuffle through the scenes you tick.\n- Shuffle goes to another scene every 5 minutes until it dims. Change scene sets how often, or only at each start.\n"
             "- Battery savers are a group of their own. With reduced motion every scene is still, and once it dims nothing moves.\n"

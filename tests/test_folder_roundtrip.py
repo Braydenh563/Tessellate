@@ -15,7 +15,7 @@ import zipfile
 
 import pytest
 
-from tessellate.api.routes_settings_transfer import _parse_frontmatter
+from tessellate.entry.dir_import import parse_frontmatter
 from tessellate.core import deps
 from tessellate.core.database import Entry
 from tessellate.entry import app_import, export_folder
@@ -120,7 +120,7 @@ def exported(client, tmp_path):
 
 def _import(data: bytes):
     session = deps.get_db().session()
-    result = app_import.read("memorymap", [("tessellate-notebook.zip", data)], parse_frontmatter=_parse_frontmatter)
+    result = app_import.read("memorymap", [("tessellate-notebook.zip", data)], parse_frontmatter=parse_frontmatter)
     written = export_folder.write(session, result, deps.get_config().uploads_dir)
     return session, result, written
 

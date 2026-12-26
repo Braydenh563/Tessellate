@@ -26,4 +26,4 @@ def test_the_dashboard_paints_the_engine_lines_before_it_asks_for_rewording() ->
     """Source text: paint order is seen only in a running page; this pins that the engine lines are drawn before the rewording request."""
     text = app_js_text()
     body = text[text.index("async function renderDayDigest"):]
-    assert body.index("box.replaceChildren(list)") < body.index("renderDayDigest(box, true)")
+    assert body.index("box.replaceChildren(...(list.childElementCount ? [list] : []))") < body.index("renderDayDigest(box, quietBox, true)")

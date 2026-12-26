@@ -305,7 +305,7 @@ async function openSettingsModal(section = "general", scrollToId = null) {
   //: at its build for the rest (settings-controls.js; L675: reading it here built About, Data and Appearance).
   openSettingsModal.refresh();
   //: The setting search's results, each long section's index and the model
-  //: cards arrive with the first open (app.js `LAZY_MODULES.settingsUi`);
+  //: cards arrive with the first open (lazy-entries.js `LAZY_MODULES.settingsUi`);
   //: every call into them is behind a `typeof` guard.
   await ensureModule("settingsUi");
   //: The search rows are read in idle slots from here, so the first key finds them (settings-find.js).
@@ -1309,6 +1309,7 @@ function applyZoomVar() {
 
 function applyAppearance() {
   const root = document.documentElement;
+  appName.refresh();
   root.dataset.fontsize = appearancePref("fontsize");
   root.dataset.font = appearancePref("font");
   measureLabelOptics();
@@ -1883,8 +1884,6 @@ $("settings-profile-btn")?.addEventListener("click", () => showSettingsSection("
 // once the job has had time to finish), and every two seconds while any line
 // on screen says "Running…". It stops by itself: no visible line, no timer.
 
-const JOB_STATUS_WORDS = { ok: "succeeded", failed: "failed", cancelled: "stopped" };
-
 let jobRunsList = null;
 let jobRunsTimer = 0;
 let jobRunsInFlight = false;
@@ -1922,7 +1921,7 @@ function jobRunLine(run, bare) {
   if (run.status === "failed") {
     return { text: `${head} · failed: ${run.error || "no reason was recorded"}`, title, failed: true, running: false };
   }
-  const word = JOB_STATUS_WORDS[run.status] || run.status;
+  const word = { ok: "succeeded", cancelled: "stopped" }[run.status] || run.status;
   return {
     text: `${head} · ${word}${run.result ? ` · ${run.result}` : ""}`,
     title,

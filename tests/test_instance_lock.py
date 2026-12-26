@@ -210,6 +210,11 @@ def _running_lock(tmp_path, monkeypatch, port=8765):
     monkeypatch.setattr(il, "pid_alive", lambda pid: False)
     started = []
     monkeypatch.setattr(launcher, "_run_server", lambda: started.append(True))
+    #: The plain address on every machine: where `localhost` works, a first window goes by the origin bridge instead.
+    monkeypatch.setattr(launcher, "window_host", lambda port=None: launcher.HOST)
+    #: `_run_desktop` sets these for its own process: put back after, or a later test's restart ends the test run.
+    for name in ("TESSELLATE_DESKTOP", "TESSELLATE_LAUNCHED"):
+        monkeypatch.setenv(name, "")
     return lock, started
 
 

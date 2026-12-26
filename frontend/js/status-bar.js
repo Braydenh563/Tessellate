@@ -333,20 +333,6 @@ async function refreshBackgroundTasks() {
   if (settingsModalOpen() && currentSettingsSection === "tasks" && !taskLineStream.controller) renderTasks(body);
 }
 
-//: **Housekeeping is listed, not announced** (INBOX 432). Warming the filing
-//: model at launch opened the Agent activity panel over the notes and then
-//: flew "Finished: Warming up the filing model" past the corner, two signals
-//: for work nobody asked for and nothing waits on; filing a note already has
-//: its own line under the composer. They still get a row in the run list and
-//: still say so when they fail.
-//: Start-up upkeep and Settings downloads too (INBOX 653).
-const QUIET_TASK_KINDS = new Set([
-  "job-warm-filing", "job-file-entry", "filing-late",
-  "embeddings", "embedding-model", "reindex", "searxng-start", "searxng",
-  "job-caption", "caption", "page-read", "ocr-range", "pull", "extra",
-  "job-warm", "maintenance", "job-maintenance", "redate", "job-redate", "job-names", "backup",
-]);
-
 // --- optional extras and embedding models: Settings, Packages, is settings-packages.js (lazy, INBOX 595) ---
 
 async function refreshModelStatus() {
@@ -703,6 +689,14 @@ bodyNodesAdded.observer.observe(document.body, { childList: true, subtree: true,
     //: Out of room (`syncEdgeFade` sheds the tray and Other devices first): the ⋯ says it for them.
     opener.classList.toggle("status-due", Boolean(bar.querySelector("[data-tuck][hidden]:is([data-live], .has-count)")));
   };
+  //: **Read once the frame has laid out** (L-general-6366): `tucked` asks `checkVisibility`, which in the observer's own
+  //: turn restyled the whole page a press had just changed (82 ms of a Library card's open at 4x, 2,000 notes), and the
+  //: frame then did it again.
+  let due = false;
+  const syncSoon = () => {
+    if (!due) afterFrames(() => ((due = false), sync()));
+    due = true;
+  };
   //: The app's one watch (above), told of two more places: the bar's own states, and a question settled in the agent's window.
   bodyNodesAdded.watch.push((records) => {
     const held = document.activeElement;
@@ -715,7 +709,7 @@ bodyNodesAdded.observer.observe(document.body, { childList: true, subtree: true,
       //: Gone back behind the ⋯ with the focus on it, or on nothing because its panel closed: the ⋯ takes it.
       if ((held === target || (opened && held === document.body)) && !target.checkVisibility()) opener.focus({ preventScroll: true });
     }
-    if (ours.length) sync();
+    if (ours.length) syncSoon();
   });
   bodyNodesAdded.observer.observe(bar, { subtree: true, attributeFilter: ["class", "hidden", "aria-expanded", "data-live"] });
   bodyNodesAdded.observer.observe($("command-palette-overlay"), { subtree: true, attributeFilter: ["data-pending-act"] });

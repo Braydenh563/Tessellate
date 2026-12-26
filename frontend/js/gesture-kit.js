@@ -139,7 +139,7 @@
     const fact = (label, value, why) => {
       if (value === null || value === undefined || value === "") return;
       const dt = document.createElement("dt");
-      dt.textContent = label;
+      appName.put(dt, label);
       const dd = document.createElement("dd");
       dd.textContent = String(value);
       if (why) dd.title = why;
@@ -147,10 +147,10 @@
     };
     fact("Family", spec.family, "The architecture this model is built on");
     fact("Size", spec.parameters, "How many parameters it has");
-    fact("Quantisation", spec.quantisation, "How much its weights were compressed to fit in memory");
+    fact("{name:compression}", spec.quantisation, "How much its weights were compressed to fit in memory");
     if (spec.context_length) {
       fact(
-        "Declared window",
+        "{name:readsAtOnceShort}",
         `${compactTokens(spec.context_length)} tokens`,
         "What the model says it can hold"
       );
@@ -275,8 +275,8 @@
     const facts = [`Written ${shortDate(full.created_at)}`];
     if (full.category && full.category !== "Uncategorised") facts.push(`in ${full.category}`);
     if (full.tags?.length) facts.push(`tagged ${all(full.tags)}`);
-    const boxes = (full.content || "").match(/^[ \t]*(?:[-*+]|\d{1,3}[.)])[ \t]+\[[ xX]\]/gm) || [];
-    const open = boxes.filter((box) => box.endsWith("[ ]")).length;
+    const boxes = (full.content || "").split("\n").map((line) => mdList.task(line)).filter(Boolean);
+    const open = boxes.filter((box) => box[1] === " ").length;
     const tasks = open ? ` ${open} of ${nounCount(boxes.length, "task")} ${open === 1 ? "is" : "are"} still open.` : "";
     const links = full.links || [];
     const name = (link) => `“${noteNamePlain(link.preview).slice(0, 80) || "a note"}”`;
@@ -454,6 +454,10 @@
     const MIN_DICTATION_MS = 500;
     if (recorder) {
       recorder.stop(); // second press = stop → transcribe
+      return;
+    }
+    if (typeof MediaRecorder === "undefined") {
+      toast("This browser cannot record audio.", "info");
       return;
     }
     if (voiceStatus === null) {

@@ -183,7 +183,7 @@ HELP_TOPICS: list[dict] = [
             "Reminders groups items into Overdue, Today, Tomorrow, Next 7 days, Later and Done.\n"
             "## Add one\n- Add a reminder on the Reminders tab: type plain words in the box (New reminder when narrow) and press Add.\n"
             "- “probably around 7pm” reads as the time; “when I get home” is left off.\n- Chips under it show how it was read. A chip's pencil edits it, and a dashed chip adds a missing one. More options has every field.\n"
-            "- Quick set adds your usual times.\n- An unclear or past time, or a repeat that ends, is asked about.\n- A day with no time is set at your usual hour, else 9:00. The row says Time assumed; press it to change.\n"
+            "- Quick set adds your usual times.\n- An unclear or past time is asked about.\n- A day with no time is set at your usual hour, else 9:00. The row says Time assumed; press it to change.\n"
             "## Several, or no date\n- \"next friday\" works.\n- \"Call mum tomorrow at 9 and pay rent on Friday at 5pm\" sets two.\n"
             "- Pasted lines are listed, then added together.\n- With no date, Keep without a date puts it in your Tasks Inbox.\n"
             "## From elsewhere\n- Or say \"call mum tomorrow evening\" in a note.\n"
@@ -192,8 +192,9 @@ HELP_TOPICS: list[dict] = [
             "- Remind me is on a note's, document's, board's and file's ⋯ menu, and in the / menu.\n"
             "- A reminder's row opens what it is about; right-click or hold it for its ⋯ menu.\n"
             "- The chat also answers \"when is my dentist reminder?\" and does \"push the dentist reminder back a day\".\n"
-            "## Look after them\n- Double-click a row to edit. Ctrl+click or Shift+click picks several: Done, Move or Delete.\n- Snooze brings one back in ten minutes, an hour, or tomorrow at 9am.\n- Set a priority or repeat one, with an early alert like \"1 day before\".\n"
-            "- Repeats: \"every weekday\", \"every Monday and Thursday\", \"the last Friday\", \"for 4 weeks\", \"until 1 March\".\n"
+            "## Look after them\n- Double-click a row to edit. Ctrl or Shift+click picks several: Done, Move or Delete.\n- Snooze: ten minutes, an hour, or tomorrow at 9am.\n- Set a priority or repeat one, with an early alert like \"1 day before\".\n"
+            "- Repeats: \"every weekday\", \"last working day\", \"for 4 weeks\", \"until March\" (excluded), "
+            "\"not in August\", \"except 25 December\", \"except bank holidays\".\n"
             "## Notifications\n- Notifications fire on the minute while a tab is open, with Done and Snooze on them.\n"
             "- The desktop app notifies when closed.\n"
             "- If notifications are off, the list and Settings, General have Allow or the steps. Quiet hours are there too.\n"
@@ -253,7 +254,7 @@ HELP_TOPICS: list[dict] = [
             "- Other sub-tabs are Documents, Boards & maps (whiteboards and mind maps), Images and Files.\n"
             "- Documents show as rows or cards, by the Rows and Cards buttons beside Sort, with first lines or picture.\n"
             "- Each sub-tab's top bar ends with a ? that says what it holds.\n"
-            "## Chips and search\n- Filter chips narrow All to one kind. Filter can also match by meaning or include the bin.\n"
+            "## Chips and search\n- Filter chips narrow All to one kind. Filter can also {name:matchMeaning|low} or include the bin.\n"
             "- The Highlights chip lists every passage you marked in a note, each with its note.\n"
             "- The Activity chip lists everything you and Atlas did, by day. Export activity saves a spreadsheet: when, who, what, which item.\n"
             "- Events about private notes are left out of it.\n"
@@ -520,7 +521,7 @@ HELP_TOPICS: list[dict] = [
             "## Change a key\n- Press its keys, marked with a pencil, then the new ones, or Remove keys. The field above finds one.\n- A setting with a shortcut shows its keys beside its name: press them to change them. On a Mac, Cmd works for Ctrl.\n"
             "## Everywhere\n- {keys:palette} command palette, {keys:findAnything} find anything, {keys:find} find on this page (in a note you edit, that note).\n"
             "- / jumps to search (Chat and Graph have their own), {keys:undo} undo, {keys:redo} redo (phones: More, Commands).\n"
-            "- {keys:navigateBack} and {keys:navigateForward} back and forward, {keys:renameRow} rename, double-click Notes or Library for their first sub-tab.\n"
+            "- {keys:navigateBack} and {keys:navigateForward} back and forward, {keys:renameRow} rename, {keys:takeOffer} to an offer under the caret, double-click Notes or Library for their first sub-tab.\n"
             "- {keys:settings} settings, {keys:toggleTheme} light or dark, {keys:toggleCompanion} companion (show or hide the companion), {keys:screensaver} start the screensaver, {keys:viewBackground} see the background without the app.\n"
             "- Ctrl+R or F5 reload, {keys:forceReload} reload clearing cached files.\n"
             "- Press t then a letter to jump to a tab (m works too).\n"
@@ -560,25 +561,26 @@ HELP_TOPICS: list[dict] = [
             "cloud model",
             "gemini",
             "pick the model by task",
-            "model by task",
+            "model by task", "built-in model", "without ollama",
         ),
         "body": (
             "You do not need to use a model: without one, Atlas answers from your notes. Connect a model in Settings, Models, which picks the chat model and an optional smaller one for background jobs.\n"
             "## Connect one\n- Any OpenAI-compatible server works, such as Ollama, LM Studio, llama-server, Jan or vLLM.\n"
+            "- No server at all: install the Built-in model bundle in Settings, Packages, then pick Built-in.\n"
             "- Ollama is at ollama.com; capturing notes and keyword search work fine without it.\n"
             "- A blank address means the usual one: Ollama :11434, LM Studio :1234/v1.\n"
-            "- A hosted model, such as ChatGPT through the OpenAI API with its API key, is allowed too.\n"
-            "- Turn off Keep Atlas on this machine first, since your notes then leave this computer.\n"
+            "- A hosted model (ChatGPT through the OpenAI API, say) works once {name:keepAtlas} is off; notes then leave.\n"
             "- Until one is connected, the page says that its built-in composer answers, with no AI.\n"
             "- There is no single switch for Atlas: stop your model server and answers come from your notes.\n"
             "- To keep a model connected but leave plain Ask off it, set Who answers plain Ask to Quoted from your notes.\n"
             "## Choose and tune\n- Sampling parameters (temperature, top-p, top-k, min-p, repeat penalty) start at the model's own advice.\n"
             "- Change one only for a reason; Reset puts it back.\n"
-            "- Pick the model by task, off by default, sends short simple questions to the utility model.\n"
-            "- Longer ones stay with the chat model. This needs two or more chat models and a utility model.\n"
+            "- Pick the model by task, off by default, sends short simple questions to the {name:backgroundModel|low}.\n"
+            "- Longer ones stay with the chat model. This needs two or more chat models and a {name:backgroundModel|low}.\n"
             "- A model you pick for a feature, or with Regenerate with, always wins.\n"
             "## The No model connected banner\n- It sits above Ask, Chat and the writing desk, and Atlas still answers from your notes.\n"
-            "- Under Model backend, Hide the \"No model connected\" notices hides it for good, saved on this device.\n"
+            "- Its close button hides it until the next start of the app.\n"
+            "- Under {name:modelServer}, Hide the \"No model connected\" notices hides it for good, saved on this device.\n"
             "- Or use the arrow beside Connect a model: Hide these popups, then Show them again in the toast."
         ),
         "badge": {"label": "Models", "section": "models"},
@@ -684,7 +686,7 @@ HELP_TOPICS: list[dict] = [
             "- In the reader, Analyse this page lists key points and terms on this device, sending nothing.\n"
             "## If it does not run\n- The Web panel says SearXNG is stopped as it opens, with Start.\n"
             "- If SearXNG is down, the reply and Web panel offer \"Start SearXNG\" or \"Install SearXNG\".\n"
-            "- The reply also offers \"Set it up in Settings\", \"Open the web panel\", \"Use another provider\" and \"Search my notes instead\".\n"
+            "- The reply also offers \"Set it up in Settings\", \"Open the web panel\", \"{name:otherSearch}\" and \"Search my notes instead\".\n"
             "- With SearXNG chosen and no address saved, the reply says it is not set up and links it.\n"
             "- Banter or a doubtful word is never sent unasked. It asks whether you meant your notes or the web.\n"
             "- For Docker: docker run -d --name searxng -p 8888:8080 -v searxng:/etc/searxng searxng/searxng.\n"
@@ -901,7 +903,7 @@ HELP_TOPICS: list[dict] = [
             "- Also from the command palette (Ask the Guide), the Help pane in Settings and, on a phone, More.\n"
             "## Buttons and models\n- An answer's open button lands on the control it is about, ringed.\n"
             "- A question an answer suggests is a button under it: one press asks it, here and in Chat and Ask.\n"
-            "- It answers on the utility model (Settings, Models), whether or not background jobs use it too.\n"
+            "- It answers on the {name:backgroundModel|low} (Settings, Models), whether or not background jobs use it too.\n"
             "- Settings, Models can also give the guide a model of its own."
         ),
         "badge": {"label": "Help", "section": "help"},

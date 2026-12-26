@@ -252,7 +252,7 @@ def test_buttons_js_builds_hidden_are_named_when_they_show():
     js = _all_js()
     map_js = _read("whiteboard-map.js")
     for marker in (
-        'box.setAttribute("aria-label", task === "done" ? "Done" : "Not done");',
+        'box.setAttribute("aria-label", appendPlainText.taskName(task === "done", wbMapLabel(d)));',
         'noteMark.setAttribute("aria-label", "Open the note behind this topic");',
         'link.setAttribute("aria-label", app ? "Open what this topic links to" : "Open the page this topic links to");',
         'chevron.setAttribute("aria-label", chevron.title);',
@@ -268,7 +268,7 @@ def test_a_task_checkbox_in_a_note_card_is_named_by_its_task():
     cards = _read("notes-list-late.js")
     start = cards.index('box.type = "checkbox";')
     block = cards[start: start + 900]
-    assert 'box.setAttribute("aria-label", `${box.checked ? "Done" : "To do"}: ' in block
+    assert 'box.setAttribute("aria-label", appendPlainText.taskName(box.checked, task[2]));' in block
 
 
 def test_the_heatmap_scroller_is_a_tab_stop_with_a_ring():

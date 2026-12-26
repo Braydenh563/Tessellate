@@ -525,6 +525,9 @@ streamChatEvents.skillBody = (body, { skill, skillInputs, skillFromStep, skillOn
   //
   // Nothing was removed: every field is still here, and the ones that moved into
   // tooltips moved because they answer a question nobody asks mid-conversation.
+  //: "" where the badge in the head already names the model (L-chat-3657).
+  messageMetaLine.unnamed = (bubble, model) => (bubble.querySelector(".msg-role > .reply-by") ? "" : model);
+
   function messageMetaLine({ model, elapsedMs, stats, toolCount = 0, rounds = 0, usedTools = null, stopped }) {
     const row = document.createElement("div");
     row.className = "msg-meta muted";
@@ -566,10 +569,10 @@ streamChatEvents.skillBody = (body, { skill, skillInputs, skillFromStep, skillOn
           `Notes + question: ~${compactTokens(c.notes)} tokens`
         : "";
       const meter = metaItem(`${fill}%`, {
-        title: `${approx}${fill}% of the context window`,
+        title: `${approx}${fill}% of ${appName.low("readRoom")}`,
         detail:
-          `${approx}${compactTokens(inTok)} of this model's ${compactTokens(stats.context_tokens)} ` +
-          "context window was used by this turn." +
+          `${approx}${compactTokens(inTok)} of the ${compactTokens(stats.context_tokens)} tokens this model can read at once ` +
+          "went on this turn." +
           (fill >= 80
             ? "\n\nPast about 80%, the next turn is the one that starts dropping " +
               "the oldest part of its own prompt. Compress in the header " +
@@ -635,7 +638,7 @@ streamChatEvents.skillBody = (body, { skill, skillInputs, skillFromStep, skillOn
     }
     if (model) {
       row.appendChild(
-        metaItem(model, { title: `The model that answered: ${model}`, kind: "model" })
+        metaItem(shortModelName(model), { title: `The model that answered: ${model}`, kind: "model" })
       );
     }
     if (toolCount) {
@@ -1722,7 +1725,7 @@ streamChatEvents.skillBody = (body, { skill, skillInputs, skillFromStep, skillOn
     }),
     hybrid: (info) => ({
       text: `ph:target ${Math.round(info.score * 100)}% similar · “${info.terms.join("”, “")}”`,
-      title: `Matched by meaning and words`,
+      title: `Matched by meaning and words, ${Math.round(info.score * 100)}% similar`,
       detail: `Matched both by meaning (${Math.round(info.score * 100)}% similarity) and by the ${info.terms.length === 1 ? "word" : "words"} “${info.terms.join(", ")}”.`,
     }),
   };

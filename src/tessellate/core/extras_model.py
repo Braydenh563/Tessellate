@@ -11,7 +11,7 @@ from tessellate.core.extras_translate_data import (
     _TRANSLATE_LANGUAGES,
     _TRANSLATE_PAIRS,
 )
-from tessellate.core import bundled, extra_downloads, ocr_packs
+from tessellate.core import bundled, extra_downloads, names, ocr_packs
 from tessellate.core.extra_downloads import Download
 
 
@@ -20,6 +20,25 @@ CAPTIONS_MODEL_FILE = "ggml-tiny.en-q5_1.bin"
 
 
 CAPTIONS_MODEL_VERSION = "hf-5359861-tiny.en-q5_1"
+
+
+#: The built-in model runner's GGUF (L-chat-873): Qwen2.5 0.5B Instruct, Q4_K_M.
+LOCAL_MODEL_FILE = "qwen2.5-0.5b-instruct-q4_k_m.gguf"
+
+
+LOCAL_MODEL_VERSION = "hf-9217f5d-qwen2.5-0.5b-q4_k_m"
+
+#: PyPI has only the source of llama-cpp-python, which needs a C++ compiler; its own index has built CPU wheels.
+LLAMA_WHEEL_INDEX = "https://abetlen.github.io/llama-cpp-python/whl/cpu"
+#: Version 0.3.38's wheels there, read 2026-12-26: Windows x64, macOS arm64, Linux x86_64 and aarch64 (glibc, musl).
+LLAMA_WHEEL_HASHES = (
+    "8c6a06b7128cd9dff06e9c3d918e6a7a7f95b39554a1bec12e84537df9a4bdf4",
+    "1b239fcfd73288435d09f30a1c46488132cfa65a14c0d3fb71dc51daf355e197",
+    "9a27213ff2b65614f3a25d87cf1721829588ed475650e84ded16a8dedb033426",
+    "ba02704e16b02e2f6f85b0c9b01f6efcb86b8427385f825788493d949a80778a",
+    "8d0d83923a702dbaa76b00c41c5650308e277e2a406daa0db1ee246b2a1646e1",
+    "72ede898e86e5bf87ef58f77eb783f4bcdc935f7c487dd439242db8c15081726",
+)
 
 
 NATURAL_VOICE_VERSION = "ljspeech-medium-cf910fb"
@@ -39,9 +58,9 @@ class Extra:
 
     #: Stable id used by the API. Never a package name from the client.
     id: str
-    label: str
+    label: str = names.Named()  # type: ignore[assignment]
     #: What turns on when it is installed, in the user's terms.
-    enables: str
+    enables: str = names.Named()  # type: ignore[assignment]
     #: Exactly what goes to pip. A tuple because some extras are several
     #: packages that are useless apart.
     packages: tuple[str, ...]
@@ -52,7 +71,7 @@ class Extra:
     #: Rough download size, so nobody starts a 2 GB install by accident.
     size: str
     #: Said on the card, before the button is pressed.
-    caveat: str = ""
+    caveat: str = names.Named("")  # type: ignore[assignment]
     #: Why this cannot be installed *yet*, or "" when it can be.
     #:
     #: Two of these extras install a library the app does not call anywhere:
@@ -93,6 +112,10 @@ class Extra:
     #: means anywhere. A row with no build for this computer is greyed with
     #: `NO_BUILD_REASON` and refused by `start()`, like `unavailable`.
     platforms: tuple[str, ...] = ()
+    #: Extra arguments for this entry's `pip install`, ahead of the lock.
+    pip_args: tuple[str, ...] = ()
+    #: sha256 of the first package's wheels on an index other than PyPI (`pip_args`), added to its lock.
+    wheel_hashes: tuple[str, ...] = ()
 
 
 #: **Spelling packs (D30, owner decision 2026-11-11).** A Hunspell word list for another
@@ -115,7 +138,7 @@ def _spell_pack_extras() -> tuple[Extra, ...]:
     return tuple(
         Extra(
             id=f"spell-{lang}",
-            label=f"{name} spelling (Hunspell)",
+            label=f"{{name:pkgSpelling:{name}}}",
             short_label=f"{name} spelling",
             enables=f"Spelling checks for documents written in {name} (a document whose language "
             "is set to it), from a Hunspell dictionary kept and read on this computer. "
@@ -176,7 +199,7 @@ def _translate_language_extras() -> tuple[Extra, ...]:
         out.append(
             Extra(
                 id=f"translate-{lang}",
-                label=f"Translate offline: {name} (Bergamot)",
+                label=f"{{name:pkgTranslateTo:{name}}}",
                 short_label=f"{name} translation",
                 enables=(
                     f"Translate this between English and {name}, both ways, on this "
@@ -204,14 +227,14 @@ def _reading_language_extras() -> tuple[Extra, ...]:
     return tuple(
         Extra(
             id=pack.id,
-            label=f"Read {pack.name} in pictures (RapidOCR)",
+            label=f"{{name:pkgTextIn:{pack.name}}}",
             short_label=f"{pack.name} in pictures",
             enables=f"RapidOCR reads {pack.languages} as well. A page is tried with it by itself when the "
             "usual reading looks wrong, so there is nothing to choose.",
             packages=(pack.version,),
             module="",
             size=f"~{round(sum(size for _sha, size in pack.files) / 1_000_000)} MB",
-            caveat=" ".join(filter(None, ("Needs Read text in pictures (RapidOCR) as well.", pack.caveat))),
+            caveat=" ".join(filter(None, ("Needs {name:pkgText} as well.", pack.caveat))),
             kind="download",
             version=pack.version,
             licence=ocr_packs.LICENCE,

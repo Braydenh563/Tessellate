@@ -17,7 +17,7 @@
 // of this file.
 //
 // **Loaded in the Library bundle, before documents.js**, not after it
-// (`LAZY_MODULES` in app.js). Measured on the split, with a scope analysis
+// (`LAZY_MODULES` in lazy-entries.js). Measured on the split, with a scope analysis
 // of both files: this file's own top-level code reads nothing from
 // documents.js (its top level is declarations, tables and constants), while
 // documents.js has top-level wiring (`onDomReady` callbacks, the command
@@ -1673,7 +1673,7 @@ function docOpenCodeFixes() {
   if (!items.length) {
     items.push({
       group: "fix",
-      label: "ph:info No quick fix at the caret",
+      label: "ph:info No quick fix at {name:theCursor|low}",
       title: "F8 goes to the next problem",
       disabled: true,
       run: () => toast("Nothing to fix at the cursor. F8 goes to the next problem."),

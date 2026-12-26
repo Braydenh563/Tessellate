@@ -21,6 +21,21 @@ SETTLE, AGAIN = 20.0, 1200.0
 SAID_PREF = "desktop_companion_remark_day"
 
 
+#: The remarks are the dashboard's to build: `api/remarks_warm` registers its own here at import, so `core` imports
+#: nothing from `api` (as `reminder_notifier.register_notebook_open`). Nobody registered, nothing is said.
+_hooks: dict[str, Callable] = {}
+
+
+def register_remarks(found_for: Callable) -> None:
+    """`found_for(session, now)`: the best remarks for now, as the dashboard shows them."""
+    _hooks["remarks"] = found_for
+
+
+def _remarks(session: Any, now: datetime) -> list[dict]:
+    found_for = _hooks.get("remarks")
+    return found_for(session, now) if found_for else []
+
+
 def _open(session: Any, entry_id: Any) -> bool:
     entry = session.get(Entry, entry_id)
     if entry is None or entry.is_private or entry.is_deleted:
@@ -43,14 +58,13 @@ def pick(session: Any, config: Any, now: datetime) -> str | None:
     """Today's line, or None: already said today, the "Lines written from your notes" switch off, or nothing sayable.
     In a quiet hour only a reminder due is said, as in the app."""
     from tessellate.ai import adapt_feeds
-    from tessellate.api import remarks_warm
 
     if config.get_preference("personal_wording", True) is False or config.get_preference(SAID_PREF, "") == now.date().isoformat():
         return None
     quiet = adapt_feeds.quiet()
     #: An "overdue" line quotes several reminders and names only the first, so the words are checked too.
     hidden = [r.text.strip() for r in session.query(Reminder).filter(Reminder.done.is_(False), Reminder.entry_id.is_not(None)) if not _open(session, r.entry_id)]
-    for remark in remarks_warm.found_for(session, now):
+    for remark in _remarks(session, now):
         if (not quiet or remark["kind"] == "due") and _sayable(session, remark) and not any(t and t in remark["text"] for t in hidden):
             return remark["text"].replace("**", "")
     return None

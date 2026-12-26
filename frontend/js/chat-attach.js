@@ -451,9 +451,17 @@ function setActiveChoice(button, on) {
 //: hand-rolled `.split("\n")[0]` on a note's content everywhere else.
 function noteNamePlain(content, limit = 0) {
   const line = stripFrontmatter(String(content ?? "")).split("\n").map((l) => l.trim()).find(Boolean) || "";
-  const name = notePreviewText(flattenNoteMarkdown(line.replace(/^(?:>\s*|[-*+]\s+\[[ xX]\]\s+)+/, ""))).replace(/^[#>\s]+/, "").trim();
+  const name = notePreviewText(flattenNoteMarkdown(line.replace(/^(?:>\s*|(?:[-*+]|\d+[.)])\s+\[[ xX]\]\s+)+/, ""))).replace(/^[#>\s]+/, "").trim();
   return limit ? clipText(name, limit) : name;
 }
+
+//: **What a reminder about a note says**, the one way: the note's words, never its
+//: Markdown ("# Sourdough logLoaf 6"), and nothing of a private note's (a
+//: reminder's text is stored unencrypted).
+noteNamePlain.followUp = (entry) => {
+  if (entry.is_private) return "Follow up: private note";
+  return `Follow up: ${noteNamePlain(entry.title || entry.content, 60) || "a note"}`;
+};
 
 function renderAttachments() {
   const box = $("chat-attachments");
@@ -493,25 +501,6 @@ function notePickerUsedIn(row) {
 //: One line of facts, the parts that exist joined by a middle dot.
 function notePickerFacts(...parts) {
   return parts.filter(Boolean).join(" · ");
-}
-
-//: The empty state recipe (`.empty-state`): one sentence and, where there is
-//: one, the one thing to do about it.
-function notePickerEmpty(list, text, action) {
-  const li = document.createElement("li");
-  li.className = "empty-state note-picker-empty";
-  const line = document.createElement("p");
-  line.textContent = text;
-  li.appendChild(line);
-  if (action) {
-    const button = document.createElement("button");
-    button.type = "button";
-    button.className = "ghost small";
-    setLabel(button, action.label);
-    button.addEventListener("click", action.run);
-    li.appendChild(button);
-  }
-  list.appendChild(li);
 }
 
 //: The phone sheet's own close while the panel is in one (`openNotePicker`, chat-picker.js), else null.

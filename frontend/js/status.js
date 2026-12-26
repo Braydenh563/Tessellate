@@ -484,7 +484,7 @@ reminderDueText.whole = (from, to) => {
 reminderDueText.span = (start, end) => {
   const [from, to] = [start, end].map((at) => (at instanceof Date ? at : parseServerTime(at)));
   if (!to) return reminderDueText(from);
-  const day = (at) => at.toLocaleDateString(undefined, { weekday: "short", day: "numeric", month: "short" });
+  const day = (at) => clockOptions.day(at, { weekday: "short", day: "numeric", month: "short" });
   const clock = (at) => at.toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit", ...clockOptions() });
   if (reminderDueText.whole(from, to)) {
     const [first, last] = [day(from), day(new Date(to - 60000))]; // midnight ends the day before
@@ -956,6 +956,7 @@ function toastCloseButton(note, timer) {
   setLabel(button, "ph:x");
   button.title = "Dismiss";
   button.setAttribute("aria-label", "Dismiss this notification");
+  button.setAttribute("aria-live", "off");
   button.addEventListener("click", () => {
     clearTimeout(timer);
     dismissToast(note);
@@ -1066,7 +1067,7 @@ document.addEventListener("click", () => {
     toastYield();
   }, 1);
 });
-//: L-general-1767: hover or Alt draws a dimmed toast whole; clicks pass through.
+//: L-general-1767: hover or Alt draws a dimmed toast whole; its buttons work, clicks beside them pass through.
 {
   const peek = (on) => $("toast-box")?.classList.toggle("is-peek", on);
   //: No toast, no read: the box's rect forced a layout on every move of every drag (L-mindmap-49, 8 to 10ms of a 4x pick-up).
@@ -1266,9 +1267,6 @@ function toast(message, isError = false, { exempt = false, about, retry, action 
   if (isError && typeof nameMarkBuddyCue === "function") nameMarkBuddyCue("startle", "error");
   const note = document.createElement("div");
   note.className = isError ? "toast error" : "toast";
-  //: A failure is said at once, as the app's other failures are (load-failed.js); the
-  //: nearest live region wins, so it is not said twice by #toast-box (APG record, L440).
-  if (isError) note.setAttribute("role", "alert");
   const text = document.createElement("span");
   text.className = "toast-msg";
   toast.words(text, message, isError);
@@ -1321,8 +1319,14 @@ toast.over = (about) => {
   for (const note of document.querySelectorAll(".toast")) if (note.about === about) dismissToast(note);
 };
 toast.life = (isError, action) => (isError ? 9000 : action ? 8000 : TOAST_LIFE_MS);
-//: A fault leads with its glyph, so it is not told apart by a coloured edge alone.
-toast.words = (el, message, isError) => (isError ? setLabel(el, `ph:warning-circle ${message}`) : (el.textContent = message));
+//: A fault leads with its glyph, so it is not told apart by a coloured edge alone, and is said at once as the app's
+//: other failures are (load-failed.js): the nearest live region wins, so #toast-box does not say it twice (L440). Only
+//: the words take the role: an alert on the card is atomic and reads its buttons too.
+toast.words = (el, message, isError) => {
+  if (!isError) return void (el.textContent = message);
+  el.setAttribute("role", "alert");
+  setLabel(el, `ph:warning-circle ${message}`);
+};
 
 // A toast with one action button, used for Undo (Wave J). The button
 // stays until clicked or the toast times out (a bit longer than usual,
@@ -1360,12 +1364,16 @@ function toastProgress(message) {
     //: Its action is the toast recipe's button and is kept in the bell like
     //: any other (INBOX 584: a bare link here read "this file.Show it").
     done(finalMessage, { isError = false, actionLabel = null, onAction = null, go = null, record = true } = {}) {
-      toast.words(text, finalMessage, isError);
+      //: A new element for a failure: an alert is heard on arrival, not when added later.
+      const words = isError ? text.cloneNode() : text;
+      toast.words(words, finalMessage, isError);
+      text.replaceWith(words);
       note.classList.toggle("error", Boolean(isError));
       if (actionLabel && onAction) {
         note.appendChild(toastActions(toastActionButton(note, actionLabel, keepToastAction(finalMessage, actionLabel, onAction, { go, record }))));
       }
-      note.toastTimer = setTimeout(() => dismissToast(note), TOAST_LIFE_MS);
+      note.toastLife = toast.life(isError, onAction);
+      note.toastTimer = setTimeout(() => dismissToast(note), note.toastLife);
       note.appendChild(toastCloseButton(note, note.toastTimer));
     },
   };
@@ -1379,6 +1387,8 @@ function toastProgress(message) {
 function toastActions(...buttons) {
   const row = document.createElement("div");
   row.className = "toast-actions";
+  //: Off inside the polite region, so a button's label is not announced as the notice's words.
+  row.setAttribute("aria-live", "off");
   row.append(...buttons);
   return row;
 }

@@ -47,6 +47,7 @@ clock = time.time
 #: The app's own scripts, styles and fonts are files, not work the app did.
 _BY_DESIGN = re.compile(r"/(stream|events|lan-watch)\b|^/logs(/|$)|^/diagnostics|^/(js|css|vendor|fonts)/|\.(woff2?|wasm|png|svg|ico)$")
 _ID_SEGMENT = re.compile(r"^(\d+|[0-9a-f]{8}-[0-9a-f-]{27}|[0-9a-f]{16,}|[A-Za-z0-9_-]{24,})$")
+_FEED = re.compile(r"(/reminders/feed/)[^/?]+(?=\.ics)")
 _HOME = re.compile(r"(/home/[^/\s\"']+|/Users/[^/\s\"']+|[A-Za-z]:\\Users\\[^\\\s\"']+|/root\b)")
 _STRING_LITERAL = re.compile(r"'(?:[^']|'')*'")
 _NUMBER_LITERAL = re.compile(r"(?<![\w.])-?\d+(?:\.\d+)?(?![\w.])")
@@ -60,6 +61,8 @@ def redact(text: object, limit: int = 300) -> str:
 
 def route_of(path: str) -> str:
     """`/entries/12/links?x=1` becomes `/entries/:id/links`."""
+    #: A calendar link's token is its own permission (core/reminder_feed.py).
+    path = _FEED.sub(r"\1:token", path)
     segments = path.split("?")[0].split("/")
     return "/".join(":id" if _ID_SEGMENT.match(s) else s for s in segments)[:120] or "/"
 

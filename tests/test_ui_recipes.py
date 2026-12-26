@@ -34,6 +34,8 @@ from tests._css_paths import FORMER_08, FORMER_10, sheets
 from tests._css_unwrap import unwrap as _unwrap
 from tests._css_unwrap import unwrap_all
 from tests._app_js import index_html_text
+from tests._js_run import function as js_function, run
+from tessellate.ai import help_chat
 
 ROOT = Path(__file__).resolve().parent.parent
 CSS = sorted((ROOT / "frontend" / "css").glob("*.css"))
@@ -601,7 +603,9 @@ def test_the_quiet_button_recipe_holds() -> None:
         "the stepper is one quiet pill whose hairline is drawn inward, so it is the buttons' height"
     )
     #: The accent until 2026-12-26 (L-ui-modernisation-6951): the fill is the cue now, and the accent means "this one".
-    assert "color: var(--muted)" in rules.get("button.ghost:not(.icon-only, .icon-button) > .ph-lead", ""), (
+    #: The working ring is a `.ph-lead` too and keeps its accent, so the rule leaves it out, in `:where()` so a danger
+    #: button's own icon rule (one class fewer) still wins.
+    assert "color: var(--muted)" in rules.get("button.ghost:not(.icon-only, .icon-button) > .ph-lead:where(:not(.spinner))", ""), (
         "a labelled quiet button's leading icon is muted; the accent is for the main action, the chosen thing and links"
     )
     html = (ROOT / "frontend" / "index.html").read_text(encoding="utf-8")
@@ -3986,7 +3990,7 @@ def test_dialogs_and_panels_share_one_radius_token() -> None:
 def test_the_panel_tier_is_padded_by_one_token() -> None:
     """The floating panels (notifications, agent activity, the node popup, the
     tour's card, the board overview) are padded `--panel-pad`; they were
-    9.6, 12.8, 16 and 8px."""
+    9.6, 12.8, 16 and 8px. Source text: one token by name is the point, and the pixels are the same either way."""
     consistency = sheets("07-whiteboard-misc.css")
     assert "--panel-pad: var(--space-5)" in consistency
     rule = next(body for sel, body in _rules(consistency) if ".card.agent-monitor" in sel and ".notif-panel" in sel)
@@ -5309,7 +5313,7 @@ def test_the_autonomous_override_names_what_it_falls_back_to():
     (INBOX 430): "Same as utility model (currently llama3.2)" (op4-1005)."""
     js = with_pieces("status-settings.js")  # moved off boot with the other Settings pickers (2026-12-06)
     body = _function_body(js, "renderAutonomousModelPicker")
-    assert "Same as utility model (currently ${fallback})" in body
+    assert "Same as {name:backgroundModel|low}${fallback ? ` (currently ${fallback})`" in body
     assert "status.utility_model || status.chat_model" in body
 
 
@@ -5492,7 +5496,7 @@ SEG_BUILT_IN_SCRIPT = {
     ("documents-export.js", "seg"): "the print setup's values",
     ("skills.js", "seg seg-compact chat-skill-pace"): "a skill's pace, a value",
     ("whiteboard-export.js", "seg seg-compact wb-export-seg"): "Export this board: an option's value (the area, the size, where it is saved)",
-    ("timeline-calendar.js", "seg seg-compact timeline-cal-span"): "not a popup: the calendar head's view mode (Month, Week, Day)",
+    ("timeline-calendar.js", "seg seg-compact timeline-cal-span"): "not a popup: the calendar head's view mode (Year, Month, Week, Day)",
     ("dashboard-focus.js", "seg focus-presets-seg"): "not a popup: the focus timer's length, a value (UI_MODERNISATION V8)",
 }
 
@@ -5652,6 +5656,11 @@ def test_a_rail_rows_title_takes_the_full_width_and_its_menu_overlays_it() -> No
     assert "absolute" in declared("#conversation-list li .entry-actions", "position"), "a chat row's ⋮ overlays the row"
     assert "absolute" in declared("#category-list li .category-actions", "position") or "absolute" in declared(".category-actions", "position")
     assert "absolute" in declared(".menu-wrap.doc-item-menu", "position"), "a Documents row's ⋮ overlays the row"
+    # On a touch screen it was opacity 0 there, and the words faded short of it: the show rule needs the hide rule's
+    # weight, and the line under the title the row's width.
+    touch = css[css.index("were a blank 44px the row's words faded under") :]
+    assert touch[touch.index("*/") + 2 :].split("}")[0].split() == [".menu-wrap.doc-item-menu", "{", "opacity:", "1;"]
+    assert "stretch" in declared(".doc-item-meta", "align-self")
     # No right padding held back for the ⋮: the row keeps its own 0.6rem, the
     # old `var(--space-9)` (2rem) reservation is gone.
     #: Written as longhands since the row's rule moved to library-lazy.css (L-ui-modernisation-51).
@@ -6337,14 +6346,16 @@ class _ThisComputerScan(HTMLParser):
 
 
 def test_a_control_that_acts_on_this_computer_says_so_elsewhere() -> None:
-    from tessellate.api.this_computer import REFUSAL
+    from tessellate.api.this_computer import CONTAINER_REFUSAL, REFUSAL
 
     scan = _ThisComputerScan()
     scan.feed((ROOT / "frontend" / "index.html").read_text(encoding="utf-8"))
     assert not THIS_COMPUTER_CONTROLS - scan.marked, sorted(THIS_COMPUTER_CONTROLS - scan.marked)
+    held = (ROOT / "frontend" / "js" / "held-back.js").read_text(encoding="utf-8")
+    assert f'const THIS_COMPUTER_ONLY = "{REFUSAL}";' in held
+    assert f'? "{CONTAINER_REFUSAL}"' in held
     #: skills-boot.js since L-general-153: the other-device answer is asked at load, so it stayed eager.
     skills = (ROOT / "frontend" / "js" / "skills-boot.js").read_text(encoding="utf-8")
-    assert f'const THIS_COMPUTER_ONLY = "{REFUSAL}";' in skills
     assert "markOtherDevice().catch" in skills
 
 
@@ -6836,6 +6847,7 @@ PANEL_FIXED_JS = {
     "library-contents-more.js": "the Activity card's read-only detail dialog: small, centred, closed at once (it was masked while library.js held a head elsewhere)",
     "library-link-groups.js": "the bookmark folder manager: a small centred list dialog, re-rendered in place (same note)",
     "settings-appearance.js": "Reset appearance's section picker: a confirm with tick boxes, small, centred, answered at once",
+    "settings-rows.js": "a settings pane's reset picker: the same confirm with tick boxes",
     "chat-edit.js": "an inline edit overlay",
     "citation-peek.js": "an anchored panel",
     "chat-copy.js": "Copy or save chat: a confirm with tick boxes, small, centred, answered at once",
@@ -7004,22 +7016,23 @@ def test_a_live_view_mark_reveals_per_span() -> None:
 
     One rule (`docLiveSpanTouched`), named in DESIGN.md's recipe index; the
     line-wide reveal survives only as the code fence's block rule, and the
-    Guide says what the editor does.
-
-    Source text: a recipe index lint; the behaviour is driven by scratchpad/ui-sweeps/cm-reveal.js.
+    Guide has a topic for it. The browser half is scratchpad/ui-sweeps/cm-reveal.js.
     """
-    design = design_text()
-    assert "| A markdown mark in Live view" in design and "`docLiveSpanTouched(ranges, from, to)`" in design
+    index_rows = [line for line in design_text().splitlines() if line.startswith("|") and "`docLiveSpanTouched(" in line]
+    assert index_rows, "the span rule is not in the recipe index"
     js = ROOT / "frontend" / "js"
     defined = [p.name for p in js.glob("*.js") if "function docLiveSpanTouched(" in p.read_text(encoding="utf-8")]
     assert defined == ["documents-live-table.js"], f"the span rule is defined in {defined}; one recipe, one place"
-    documents = documents_text()
-    assert documents.count("touched(doc.lineAt(from).from, doc.lineAt(to).to)") == 1, (
-        "an inline span reveals by its line again; the line-wide rule is only `blockRevealed`"
-    )
-    topics = help_chat_text()
-    assert '"id": "live-view-marks"' in topics
-    assert "shows its markdown only while the cursor" in topics
+    #: The build's own two rules, run on "alpha **one** beta" with the caret in "beta": a span stays rendered, a block reveals.
+    build = (js / "documents-cm.js").read_text(encoding="utf-8")
+    rules = "\n".join(re.search(rf"^ *const {name} = \([^)]*\) =>[^;]*;", build, re.M)[0] for name in ("rangeRevealed", "blockRevealed"))
+    stands = """
+    const probe = (from, to) => docLiveSpanTouched([{ from: 16, to: 16 }], from, to);
+    const touched = probe, doc = { lineAt: () => ({ from: 0, to: 18 }) };
+    """
+    seen = run(js_function("documents-live-table.js", "docLiveSpanTouched"), stands, rules + " return [rangeRevealed(6, 13), blockRevealed(6, 13)];")
+    assert seen == [False, True]
+    assert any(t["id"] == "live-view-marks" for t in help_chat.HELP_TOPICS)
 
 
 def test_an_equation_field_has_one_door() -> None:
@@ -9637,7 +9650,7 @@ def test_one_top_bar_glyph_names_one_destination():
 
 def test_a_file_under_a_job_wears_the_media_busy_chip():
     """L-general-736: one chip, the shared ring, a polite live host, repainted from the polled tasks."""
-    js = (ROOT / "frontend/js/value-field.js").read_text(encoding="utf-8")  # media-busy.js moved from lightbox.js for the boot gzip cap, then folded into value-field.js (one request per file)
+    js = (ROOT / "frontend/js/media-busy.js").read_text(encoding="utf-8")
     assert 'setLabel(next, `ph:spin ${word}…`)' in js and '"chip chip-busy media-busy-chip"' in js
     assert 'setAttribute("aria-live", "polite")' in js and '"mm-tasks"' in js
     assert 'new Event("mm-tasks")' in (ROOT / "frontend/js/status-bar.js").read_text(encoding="utf-8")
@@ -10166,3 +10179,15 @@ def test_every_dialog_head_has_room_under_it() -> None:
     for card in (name.strip() for name in listed.split(",")):
         own = " ".join(body for selector, body in rules if re.search(re.escape(card) + r"(?![\w-])", selector.replace("#improve-card", ".improve-card")))
         assert re.search(r"(?<![\w-])(?:row-)?gap:", own), f"{card} gives up the head's space and has no gap of its own"
+
+
+def test_an_offer_about_typed_words_keeps_the_box() -> None:
+    """DESIGN_RECIPES, "An offer about words just typed": read after a pause, pressed without moving the caret,
+    its own shortcut to reach it (never Tab, which is the box's) and Escape to put it away (name-offer.js,
+    L-general-6354)."""
+    js = frontend_text("name-offer.js")
+    assert "SETTLE_MS = 300" in js and 'addEventListener("mousedown", (event) => event.preventDefault())' in js
+    assert 'event.key === "Escape"' in js and "matchesShortcut(event, shortcuts.takeOffer.keys)" in js and 'shortcutHint("takeOffer")' in js
+    assert 'inside && event.key === "Tab"' in js
+    #: A touch screen has no key to press, so none is named there.
+    assert re.search(r"@media \(pointer: coarse\)\s*\{\s*\.name-offer > kbd\s*\{\s*display: none", sheets("library-lazy.css"))

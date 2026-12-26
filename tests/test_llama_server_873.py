@@ -16,6 +16,7 @@ import pytest
 from tessellate.ai import llama_server
 from tessellate.core import egress
 from tessellate.core.extra_downloads import platform_key
+from tests._app_js import with_pieces
 
 FAKE = f"""#!{sys.executable}
 import sys
@@ -76,10 +77,44 @@ def _pin(url, blob, sha=None):
     path.write_text(json.dumps({"version": "b1", "assets": {platform_key(): entry}}), encoding="utf-8")
 
 
-def test_without_a_release_file_nothing_is_fetched_and_a_template_appears(served):
-    with pytest.raises(llama_server.EngineError, match="Fill in"):
+def test_without_a_release_nothing_is_fetched_and_no_file_is_left_to_edit(served):
+    with pytest.raises(llama_server.EngineError, match="address and SHA-256"):
         llama_server.download()
-    assert llama_server.manifest_path().exists() and llama_server.status()["pinned"] is False
+    assert not llama_server.manifest_path().exists() and llama_server.status()["pinned"] is False
+
+
+def test_a_release_named_on_the_sheet_downloads_without_a_size(ai_client, served):
+    blob, url, _ = served
+    sha = hashlib.sha256(blob).hexdigest()
+    named = ai_client.put("/models/llama-server/release", json={"url": url, "sha256": "sha256:" + sha.upper()})
+    assert named.status_code == 200 and named.json()["pinned"] and named.json()["sha256"] == sha
+    assert llama_server.download()["downloaded"]
+
+
+def test_the_sheet_links_the_page_a_release_is_found_on():
+    """The address and SHA-256 it asks for are on a page nothing on the sheet named: the server says where, the sheet links it."""
+    assert llama_server.status()["releases"].endswith("/llama.cpp/releases")
+    sheet = with_pieces("model-bench.js")
+    assert "page.href = s.releases;" in sheet and "page.hidden = url.hidden" in sheet
+
+
+def test_the_shipped_release_is_ready_on_the_sheet_and_a_named_one_takes_its_place(served, monkeypatch):
+    """Two ways to the program: the release this version ships with, and one the person names, which wins."""
+    blob, url, tmp_path = served
+    own, shipped = "a" * 64, "b" * 64
+    entry = {"url": "https://example.com/shipped.zip", "sha256": shipped, "size": 7, "unpack": "zip", "binary": "llama-server"}
+    llama_server.SHIPPED.write_text(json.dumps({"assets": {platform_key(): {**entry, "version": "b9"}}}), encoding="utf-8")
+    before = llama_server.status()
+    assert (before["url"], before["sha256"], before["version"], before["size"]) == (entry["url"], shipped, "b9", 7)
+    named = llama_server.set_release("https://example.com/own.tar.gz", own)
+    assert (named["sha256"], named["version"], named["size"]) == (own, "", None)
+
+
+def test_a_release_that_is_not_safe_is_refused(ai_client, served):
+    for url, sha in (("http://example.com/x.zip", "0" * 64), ("https://example.com/x.zip", "abc")):
+        refused = ai_client.put("/models/llama-server/release", json={"url": url, "sha256": sha})
+        assert refused.status_code == 409
+    assert not llama_server.manifest_path().exists()
 
 
 def test_the_offline_lock_refuses_before_any_connection(served):
@@ -222,7 +257,7 @@ def test_the_routes_report_and_refuse_plainly(ai_client, served):
     status = ai_client.get("/models/llama-server").json()
     refused = ai_client.post("/models/llama-server/download")
     stopped = ai_client.post("/models/llama-server/stop").json()
-    assert status["downloaded"] is False and refused.status_code == 409 and "Fill in" in refused.json()["detail"]
+    assert status["downloaded"] is False and refused.status_code == 409 and "SHA-256" in refused.json()["detail"]
     assert stopped["running"] is False
 
 

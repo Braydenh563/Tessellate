@@ -63,7 +63,7 @@ def test_b28_a_picture_pasted_as_markup_or_an_address_is_placed_or_refused_with_
     """B28: the board's paste took files and text only, and no picture was checked
     against the upload cap before the request."""
     source = _js("whiteboard.js")
-    assert "wbPictureCap = 50 * 1024 * 1024;" in source
+    assert "wbPictureCap = prefs.limits.upload_mb * 1024 * 1024;" in source
     assert "if (file.size > wbPictureCap) return wbPictureTooBig();" in source
     handler = _between(source, 'document.addEventListener("paste", (e) => {', 'document.addEventListener("copy"')
     assert "wbPastedPictureAddress(data, html)" in handler
@@ -72,7 +72,7 @@ def test_b28_a_picture_pasted_as_markup_or_an_address_is_placed_or_refused_with_
     assert "text/uri-list" in helper and "img[src]" in helper
     # The L-whiteboard-78 carve put wbPlaceUploadedImage above it; the paste handler follows it now.
     place = _between(source, "async function wbPlacePastedAddress(", 'document.addEventListener("paste"')
-    assert "is not downloaded" in place  # a web address is refused with the reason, not dropped
+    assert "is not downloaded. Save it first" in place  # a web address is refused with the reason, not dropped
 
 
 def test_b34_an_empty_board_keeps_one_line_after_its_card_is_put_away():
@@ -93,9 +93,10 @@ def test_b34_an_empty_board_keeps_one_line_after_its_card_is_put_away():
 
 def test_d53_run_output_cut_at_4000_characters_says_so():
     """D53: a console row and a failed test's reason were sliced at 4,000 characters in silence."""
-    source = _js("documents-code.js")
-    cut = "`${String(text).slice(0, 4000)}\\nOutput cut at 4,000 characters.`"
-    assert source.count(cut) == 2
+    source = _js("documents-code-run.js")
+    cut = '`${String(text).slice(0, OUTPUT_CAP)}\\nOutput cut at ${OUTPUT_CAP.toLocaleString("en-GB")} characters.`'
+    assert source.count(cut) == 1  # the one place that cuts, and both that show a run's words ask it
+    assert source.count(".textContent = cutOutput(text);") == 2
     assert ".textContent = String(text).slice(0, 4000);" not in source
 
 

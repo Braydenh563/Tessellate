@@ -29,9 +29,11 @@ row keeps the note's own words (`original`), so a shifted sentence is checked ag
 from __future__ import annotations
 
 import re
+from collections.abc import Iterator
+from contextlib import contextmanager
 
 from tessellate.core.listing import listed, numbered
-from tessellate.core.lazyre import lazy_compile
+from tessellate.core.lazyre import lazy_compile, outside
 from datetime import date, datetime
 
 from tessellate.ai import day_sense, quote_marks
@@ -172,30 +174,12 @@ def _shift_words(text: str) -> str:
     return _WORD_RE.sub(lambda m: _case_like(m.group(1), _WORDS[m.group(1).lower()]), text)
 
 
-def _shift_part(text: str) -> str:
-    out = []
-    cursor = 0
-    for match in _KEEP.finditer(text):
-        out.append(_shift_words(text[cursor:match.start()]))
-        out.append(match.group(0))
-        cursor = match.end()
-    out.append(_shift_words(text[cursor:]))
-    return "".join(out)
-
-
 def shift_person(text: str, quoted: bool = False) -> str:
     """`text` with the writer's first person said as the reader's second.
     `quoted`: the whole text is someone else's words, so nothing changes."""
     if quoted or not text:
         return text
-    out = []
-    cursor = 0
-    for match in _THEIRS.finditer(text):
-        out.append(_shift_part(text[cursor:match.start()]))
-        out.append(match.group(0))
-        cursor = match.end()
-    out.append(_shift_part(text[cursor:]))
-    return "".join(out)
+    return outside(_THEIRS, lambda part: outside(_KEEP, _shift_words, part), text)
 
 
 #: "you called mum, she was fine": two sentences joined by a comma alone. Only a comma before a
@@ -311,12 +295,30 @@ _INFLECT: list = []
 
 
 def _engine():  # noqa: ANN202
-    """`inflect`'s engine, built on first use: the import costs over a second, and most turns count no noun."""
+    """`inflect`'s engine, built on first use: most turns count no noun."""
     if not _INFLECT:
-        import inflect
+        with _unchecked():
+            import inflect
 
         _INFLECT.append(inflect.engine())
     return _INFLECT[0]
+
+
+@contextmanager
+def _unchecked() -> Iterator[None]:
+    """`inflect` has `typeguard` rewrite each of its methods to check its arguments' types as it is imported: 1.1 s in
+    which no page is answered, and every call five times slower after. What it is handed here is always a plain word."""
+    try:
+        import typeguard
+    except ImportError:  # a release of `inflect` that checks nothing
+        yield
+        return
+    checked = typeguard.typechecked
+    typeguard.typechecked = lambda target: target
+    try:
+        yield
+    finally:
+        typeguard.typechecked = checked
 
 
 def _plain_words(text: str) -> bool:

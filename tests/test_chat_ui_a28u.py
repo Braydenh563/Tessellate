@@ -95,4 +95,4 @@ def test_e41_the_models_pane_speaks_plainly():
     chat = (JS_DIR / "model-spec.js").read_text(encoding="utf-8")
     spec = chat[chat.index('["Size", spec.parameters]') :][:1500]
     assert "Thinking mode declared" not in spec and '"Thinking switch"' in spec
-    assert "in use`" not in spec and '"Reads at once"' in spec
+    assert "in use`" not in spec and '"{name:readsAtOnce}"' in spec

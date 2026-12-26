@@ -1,6 +1,6 @@
 // assistant-avatar.js: the app's emblem as an assistant's head (INBOX 463 (2)).
 //
-// Lazy (app.js, `LAZY_MODULES.assistantAvatar`): only a person who sets
+// Lazy (lazy-entries.js, `LAZY_MODULES.assistantAvatar`): only a person who sets
 // Appearance, Assistant avatar to "App emblem" ever needs it. Entered through
 // `assistantEmblemInto`, a `LAZY_ENTRY_POINTS` stand-in, from
 // `assistantAvatar` (chat-agent.js), which hands over an empty box of the

@@ -4,7 +4,7 @@
   // tests/test_static_compression.py): a row in the palette, Tools and features
   // or Quick access reaches `revealFeature` only by a person's click, so none
   // of this is needed to draw the first screen. Loaded on first use by
-  // `LAZY_MODULES.reveal` (app.js), whose stand-in for `revealFeature` fetches
+  // `LAZY_MODULES.reveal` (lazy-entries.js), whose stand-in for `revealFeature` fetches
   // this file and then calls the real one. `catalogueRun` is in
   // app-features.js: its `run` closure only names `revealFeature` when a row is
   // clicked.
@@ -572,6 +572,7 @@
     "set-companion": { settings: "appearance", el: "avatar-buddy-row" },
     "set-screensaver": { open: () => openSettingsModal("appearance", "screensaver-group"), el: "screensaver-preview" },
     "set-contrast": { settings: "appearance", el: "contrast-toggle" },
+    "set-names": { settings: "appearance", el: "technical-names-toggle" },
     "set-custom-css": { settings: "appearance", el: "custom-css" },
     "set-search-relevance": { settings: "searchindex", el: "search-relevance-group" },
     "set-export": { settings: "data", el: "export-json" },

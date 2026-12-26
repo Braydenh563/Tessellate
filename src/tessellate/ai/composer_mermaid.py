@@ -26,6 +26,7 @@ import re
 from dataclasses import dataclass
 from datetime import date
 
+from tessellate.core import task_line
 from tessellate.ai.composer_ask import user_today
 from tessellate.core.calendar_words import MONTHS_SHORT, MONTHS_SHORT_LOWER
 
@@ -50,7 +51,7 @@ _DATE = re.compile(
 _HEADING = re.compile(r"^\s{0,3}#{1,6}\s+(\S.*)$")
 _ITEM = re.compile(r"^(\s*)(?:([-*+])|(\d{1,3})[.)])\s+(?:\[[ xX]\]\s+)?(\S.*)$")
 #: A checklist line: a bullet, then a `[ ]` or `[x]` box (1546 P3: a note of tasks is a flow).
-_TASK = re.compile(r"^(\s*)[-*+]\s+\[[ xX]\]\s+(\S.*)$")
+_TASK = re.compile(rf"^(\s*){task_line.BULLET}\s+\[[ xX]\]\s+(\S.*)$")
 _STEP_WORD = re.compile(r"^(?:first(?:ly)?|then|next|after that|afterwards|finally|lastly|step \d+)\b[,:]?\s*", re.I)
 #: Read over a sentence whose spaces are single (`_sentences`), so each space is one ` `.
 _THEN = re.compile(r"(?:[,;.] ?| )(?:and )?(?:then|after that|afterwards|next|finally)\b[,:]? ", re.I)
@@ -541,7 +542,7 @@ def diagram(text: str, *, want: str | None = "", notes: list[dict] | None = None
     if made is None:
         return None
     said = _SAID[made.shape]
-    made.note = why or f"Drew {said} from your words by plain rule, with no model. A saved note shows it as a picture."
+    made.note = why or f"Drew {said} from your words without a model. A saved note shows it as a picture."
     return made
 
 
@@ -581,7 +582,7 @@ def _given_text(question: str, previous: str, opened: str) -> str:
 
 def _subject(question: str) -> tuple[str, list[str]]:
     """(the subject as said, its words) of "a diagram of my notes on X"."""
-    bare = re.sub(r"[?.!]+$", "", question.strip())
+    bare = question.strip().rstrip("?.!")
     found = _SUBJECT_AFTER.search(bare)
     said = found.group(1).strip() if found else ""
     words = [w for w in re.findall(r"[a-z0-9']+", (said or bare).lower()) if w not in _NOT_SUBJECT and len(w) > 2]
@@ -605,7 +606,7 @@ def _about(notes: list[dict], words: list[str]) -> list[dict]:
 def _notes_lead(count: int, said: str) -> str:
     on = f" on {said}" if said else ""
     which = f"your {count} notes{on}" if count != 1 else f"your note{on}"
-    return f"Here are {which} as {{shape}}, drawn by plain rule with no model." if count != 1 else f"Here is {which} as {{shape}}, drawn by plain rule with no model."
+    return f"Here are {which} as {{shape}}, drawn without a model." if count != 1 else f"Here is {which} as {{shape}}, drawn without a model."
 
 
 def answer(question: str, notes: list[dict], *, previous: str = "", opened: str = "") -> dict | None:
@@ -619,7 +620,7 @@ def answer(question: str, notes: list[dict], *, previous: str = "", opened: str 
     text = _given_text(question, previous, opened)
     if text:
         made = diagram(text, want=want)
-        lead = "Here it is as {shape}, drawn by plain rule with no model."
+        lead = "Here it is as {shape}, drawn without a model."
     else:
         if _REFERS.search(question) and not _SUBJECT_AFTER.search(question):
             return None  # "turn this into a flowchart" with nothing to turn

@@ -428,7 +428,7 @@ def test_the_limit_refuses_a_suggestion_it_has_no_room_for():
 
 def test_the_kinds_are_a_bundle_of_their_own_never_at_boot():
     rows = lazy_modules_source()
-    assert 'diagramKinds: ["/js/diagram-kinds.js"]' in rows
+    assert 'diagramKinds: ["/js/pick-row.js", "/js/diagram-kinds.js"]' in rows
     for boot in ("app.js", "lazy-entries.js"):
         assert "diagramKinds" not in (JS / boot).read_text(encoding="utf-8"), boot
     assert "diagram-kinds.js" not in (ROOT / "frontend" / "index.html").read_text(encoding="utf-8")
@@ -470,7 +470,7 @@ def test_the_flowchart_pane_file_stays_lean_and_its_joins_load_when_used():
     size = len(gzip.compress(BUILDER.read_bytes(), 9))
     assert size <= 12000, size
     rows = lazy_modules_source()
-    assert 'diagramJoins: ["/js/diagram-joins.js"]' in rows
+    assert 'diagramJoins: ["/js/pick-row.js", "/js/diagram-joins.js"]' in rows
     builder = BUILDER.read_text(encoding="utf-8")
     assert builder.count('ensureModule("diagramJoins")') == 1 and "function joinItems" not in builder and "function joinPick" not in builder
     for boot in ("app.js", "lazy-entries.js"):

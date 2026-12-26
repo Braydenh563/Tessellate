@@ -11,6 +11,7 @@ from pathlib import Path
 from tessellate.ai import help_chat
 from tests import _js_scope
 from tests._guide import guide
+from tests._app_js import lazy_modules_source
 
 ROOT = Path(__file__).resolve().parents[1]
 JS = ROOT / "frontend" / "js"
@@ -35,7 +36,7 @@ def test_the_sheet_is_the_inbox_recipe_with_checkable_rows():
 
 def test_it_is_lazy_and_reached_from_the_dock():
     app = _read("app.js")
-    assert 'tidy: ["/css/tidy-lazy.css", "/js/status-late.js", "/js/tidy.js", "/js/tidy-shelves.js"]' in app
+    assert 'tidy: ["/css/tidy-lazy.css", "/js/status-late.js", "/js/tidy.js", "/js/tidy-shelves.js"]' in lazy_modules_source()
     assert 'tidy: ["openTidySheet"]' in app
     html = (ROOT / "frontend" / "index.html").read_text(encoding="utf-8")
     dock = html[html.index('data-dock-name="notes"') : html.index('id="batch-bar"')]

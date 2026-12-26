@@ -170,7 +170,7 @@ button.answer-foot-chip.quiet:not(:hover, :focus-visible, [aria-expanded="true"]
    (`.fold-summary::after` in 01-forms-settings.css) at the chip's end, turned
    down while its part is open. Ask next's chips ask a question and carry none. */
 .answer-foot-chip::after {
-  content: "\e136"; /* ph-caret-down, as `.fold-summary::after` */
+  content: "\e136"; content: "\e136" / ""; /* ph-caret-down, as `.fold-summary::after` */
   /* In the flow at the label's end: the `.chip-interactive::after` hit-target
      overhang this replaced was absolute, so the caret sat on the icon at the
      button's top edge (INBOX 1706). */
@@ -316,6 +316,20 @@ button.answer-foot-chip.quiet:not(:hover, :focus-visible, [aria-expanded="true"]
   .msg-role > .msg-actions {
     flex: none;
     flex-wrap: nowrap;
+  }
+  /* Where the reply came from outranks the name the picture already gives: with both, 360px read "Composer, from yo...".
+     The name stays for a screen reader. */
+  .msg-role:has(> .reply-by):has(> .msg-actions) {
+    column-gap: var(--space-1);
+  }
+  .msg-role:has(> .reply-by):has(> .msg-actions) > .msg-role-name {
+    position: absolute;
+    white-space: nowrap;
+    clip-path: inset(50%);
+  }
+  .msg-role:has(> .msg-actions) > .reply-by {
+    margin-inline-start: 0;
+    max-width: 16rem;
   }
 }
 

@@ -1,9 +1,9 @@
 """llama.cpp's `llama-server` as a managed local engine (L-chat-873), like the captions helper.
 
 Nothing here connects out by itself: the download is one click on Settings' sheet, refused under the Offline lock,
-and it only fetches what is pinned: per platform a https url, the file's sha256 and its size, in
+and it only fetches what is pinned: per platform a https url and the file's sha256, in
 `tessellate/data/llama_server.json` (made by `scripts/pin_llama_server.py`), or in `<data>/llama-server/release.json`
-for a release of the person's own choosing. A download is kept only if the bytes hash to the pin.
+(written by the sheet) for a release of the person's own choosing. A download is kept only if the bytes hash to the pin.
 The program then runs as a child of the app on 127.0.0.1 and stops when asked or when the app exits.
 """
 
@@ -30,14 +30,10 @@ from tessellate.core.subproc import NO_WINDOW
 from tessellate.core.extra_downloads import _open_url, platform_key, url_allowed
 
 SHIPPED = Path(__file__).resolve().parents[1] / "data" / "llama_server.json"
+#: Where the person finds another release: a link they open in their browser, never fetched here.
+RELEASES = "https://github.com/ggml-org/llama.cpp/releases"
 MAX_BYTES = 800 * 1024 * 1024
 MAX_UNPACKED = 4 * MAX_BYTES
-TEMPLATE = {
-    "version": "",
-    "note": "Fill one platform below from a llama.cpp release you trust: its https url, the file's sha256 and its size "
-    "in bytes, how to unpack it (file, tar or zip) and the program's name inside it. Nothing is downloaded without this.",
-    "assets": {"linux-x86_64": {"url": "", "sha256": "", "size": 0, "unpack": "tar", "binary": "llama-server"}},
-}
 _SHA = re.compile(r"^[0-9a-f]{64}$")
 _NAME = re.compile(r"^[A-Za-z0-9._-]{1,64}$")
 
@@ -59,12 +55,29 @@ def manifest_path() -> Path:
     return folder() / "release.json"
 
 
-def write_template() -> Path:
-    path = manifest_path()
-    if not path.exists():
-        path.parent.mkdir(parents=True, exist_ok=True)
-        path.write_text(json.dumps(TEMPLATE, indent=2), encoding="utf-8")
-    return path
+def set_release(url: str, sha256: str) -> dict:
+    """Name this computer's download from the sheet: the address and SHA-256 a llama.cpp release page shows. The
+    other platforms in the file are kept, and nothing is written unless the pin reads back as safe."""
+    url, sha = url.strip(), sha256.strip().lower().removeprefix("sha256:")
+    if not url_allowed(url):
+        raise EngineError("Give the release's https address.")
+    if not _SHA.match(sha):
+        raise EngineError("The SHA-256 is 64 characters, 0 to 9 and a to f. The release page shows it beside the file.")
+    try:
+        data = json.loads(manifest_path().read_text(encoding="utf-8"))
+        assets = dict(data["assets"])
+    except (OSError, ValueError, KeyError, TypeError):
+        data, assets = {}, {}
+    name = url.split("?")[0].lower()
+    assets[platform_key()] = {
+        "url": url,
+        "sha256": sha,
+        "unpack": "zip" if name.endswith(".zip") else "tar" if name.endswith((".tar.gz", ".tgz")) else "file",
+        "binary": "llama-server.exe" if platform_key().startswith("windows") else "llama-server",
+    }
+    manifest_path().parent.mkdir(parents=True, exist_ok=True)
+    manifest_path().write_text(json.dumps({"version": str(data.get("version", "")), "assets": assets}, indent=2), encoding="utf-8")
+    return status()
 
 
 def _entry(path: Path) -> dict | None:
@@ -77,8 +90,10 @@ def _entry(path: Path) -> dict | None:
     if not isinstance(entry, dict):
         return None
     url, sha, size = str(entry.get("url", "")), str(entry.get("sha256", "")).lower(), entry.get("size")
+    #: A release file written by hand may state the size; the sheet cannot (a release page shows it rounded).
     unpack, binary = entry.get("unpack", "file"), str(entry.get("binary", ""))
-    if not (url_allowed(url) and _SHA.match(sha) and isinstance(size, int) and 0 < size <= MAX_BYTES):
+    sized = size is None or (isinstance(size, int) and 0 < size <= MAX_BYTES)
+    if not (url_allowed(url) and _SHA.match(sha) and sized):
         return None
     if unpack not in {"file", "tar", "zip"} or not _NAME.match(binary):
         return None
@@ -149,8 +164,7 @@ def download() -> dict:
         raise EngineError("The Offline lock is on. Turn it off in Settings, Privacy, then download.")
     entry = pin()
     if entry is None:
-        write_template()
-        raise EngineError(f"No download is named for this computer ({platform_key()}). Fill in {manifest_path()} first.")
+        raise EngineError(f"No download is named for this computer ({platform_key()}). Give its address and SHA-256 first.")
     with _lock:
         if _state["downloading"]:
             raise EngineError("A download is already running.")
@@ -162,12 +176,12 @@ def download() -> dict:
         with _open_url(entry["url"]) as response, part.open("wb") as out:
             while chunk := response.read(1024 * 256):
                 total += len(chunk)
-                if total > entry["size"]:
-                    raise EngineError("The download is larger than the release file says. Nothing was kept.")
+                if total > (entry["size"] or MAX_BYTES):
+                    raise EngineError("The download is larger than it should be. Nothing was kept.")
                 digest.update(chunk)
                 out.write(chunk)
-        if total != entry["size"] or digest.hexdigest() != entry["sha256"]:
-            raise EngineError("The download does not match the release file's size and hash. Nothing was kept.")
+        if (entry["size"] and total != entry["size"]) or digest.hexdigest() != entry["sha256"]:
+            raise EngineError("The download does not match its SHA-256 (or stated size). Nothing was kept.")
         _unpack(entry["unpack"], part, entry["binary"], folder() / "bin")
     except EngineError:
         raise
@@ -274,8 +288,10 @@ def status() -> dict:
         "platform": platform_key(),
         "pinned": entry is not None,
         "version": entry["version"] if entry else "",
-        "size": entry["size"] if entry else 0,
-        "manifest": str(manifest_path()),
+        "size": entry["size"] if entry else None,
+        "releases": RELEASES,
+        "url": entry["url"] if entry else "",
+        "sha256": entry["sha256"] if entry else "",
         "offline_lock": egress.offline_lock(),
     }
 

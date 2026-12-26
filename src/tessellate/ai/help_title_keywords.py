@@ -57,6 +57,7 @@ BY_TITLE: dict[str, tuple[str, ...]] = {
     "diagram-ai": ("asking the diagram builder for a change, its suggestions and versions",),
     "find-a-place": ("finding where something is",),
     "chat-typos": ("how chat reads a slip",),
+    "technical-names": ("plain and technical names",),
     "equation-numbers": ("numbering and citing equations",),
     "document-synced": ("a paragraph shown in two documents",),
     "document-board": ("a board shown in a document",),

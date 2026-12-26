@@ -884,7 +884,7 @@ button.reply-by.chip.item-label {
 /* The one disclosure caret (DESIGN.md, "A disclosure marker"), drawn here
    because this fold lives in a lazy sheet; same glyph, turn and timing. */
 .grounding-fold > .fold-summary::before {
-  content: "\e136"; /* ph-caret-down */
+  content: "\e136"; content: "\e136" / ""; /* ph-caret-down */
   flex: none;
   font-family: Phosphor, sans-serif;
   font-size: 1em;
@@ -1122,4 +1122,10 @@ button.answer-grounding-thumb:is(:focus-visible, :has(:focus-visible)) {
 
 .reply-layout-open {
   text-align: start;
+}
+/* The Guide's head holds no actions, so the label has the row: at half of it a phone read "Composer, from your no...". */
+.help-chat-msg > .msg-role > .reply-by {
+  flex-shrink: 1;
+  min-width: 0;
+  max-width: 16rem;
 }

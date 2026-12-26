@@ -59,6 +59,7 @@ MID_TOPICS: list[dict] = [
             "private note", "note private",
             "encrypt",
             "forgot password",
+            "ad blocker",
             "recovery key",
             "idle",
             "pin code",
@@ -72,11 +73,11 @@ MID_TOPICS: list[dict] = [
         ),
         "body": (
             "Settings, Account & security sets a password, typed twice the first time.\n"
-            "## Lock and sessions\n- The lock button in the top bar locks it now, and it locks itself after the idle time you choose there.\n"
+            "## Lock and sessions\n- The lock button in the top bar locks it now; it locks itself after the idle time you choose.\n"
             "- Sessions lists each open one with an End button.\n"
             "- After a few wrong passwords the lock screen counts down the wait.\n"
-            "- While it is locked, an open dialog or popover is put away and comes back after you unlock.\n"
-            "- Every open tab locks together. Unsaved words are sealed with your password on lock, and put back after you unlock.\n"
+            "- An open dialog or popover is put away meanwhile and comes back.\n"
+            "- Every open tab locks together. Unsaved words are sealed with your password and put back after you unlock.\n"
             "- If the lock screen says they are only in this window, unlock there before you close it.\n"
             "- Where you left off, in the toast and the {keys:palette} palette, lists those boxes and jumps there.\n"
             "- Waiting marks sealed words whose box holds others: press to add them.\n"
@@ -86,13 +87,14 @@ MID_TOPICS: list[dict] = [
             "## Forgot the password\n- Press Forgot your password? on the lock screen, on this computer.\n"
             "- With a recovery key you set a new one and keep private notes.\n"
             "- Without it, a reset keeps everything else and leaves private notes sealed.\n"
+            "## Taken for another device\n- An ad blocker or VPN can do that: open Tessellate from its icon or start file.\n"
             "## PIN and Windows Hello\n- Set up a PIN for this computer takes your password, then 4 to 12 digits twice.\n"
             "- The lock screen then takes the PIN or password, on this computer only; phones need the password.\n"
             "- The computer's own protected store keeps it, never the notebook or a backup.\n"
             "- Five wrong PINs, a password change or Forget PIN remove it.\n"
             "- Unlock with Windows Hello, under the PIN, takes face, finger or Windows PIN on this computer only.\n"
             "- A password change, re-encrypting or a restore turns it off; your password always works.\n"
-            "- Windows keeps its key, so nothing in your notebook or backups gets easier to open.\n"
+            "- Windows keeps its key: your notebook and backups get no easier to open.\n"
             "- The switch shows only in a browser that supports it, at a localhost address."
         ),
         "badge": {"label": "Account & security", "section": "account"},
@@ -119,6 +121,7 @@ MID_TOPICS: list[dict] = [
             "- Each result wears its kind, and the chips narrow to one.\n"
             "- A document is matched by meaning a section at a time, and opens at that section.\n"
             "- Each result has a line saying why it was found, and a note you open from one has your words marked.\n"
+            "- Sums, unit conversions and date questions are answered at the top.\n"
             "- Point at a result for its handle, then drag it onto the chat, a board, a document or the tray.\n"
             "## Narrow and save\n- Typed filters such as tag:work, cat:work, -word, status:open (a property) or tags:<2 (how many tags) narrow a search.\n"
             "- is:deleted looks in the bin, which is otherwise left out.\n"
@@ -164,7 +167,8 @@ MID_TOPICS: list[dict] = [
             "- The link shows on both notes, with a menu to add a reason, open or remove it.\n"
             "- Atlas suggests links as you write. A note's menu has Link to, like its popup on the Graph.\n"
             "- Its menu has Copy wiki link (a [[link]] for another note) and Copy app link (opens the note).\n"
-            "- Delete the [[name]] and its link goes with it; rename a note, picture, file or recording and a toast offers to update links (not in code).\n"
+            "- Delete the [[name]] and its link goes with it; rename a note, picture, file or recording and a message offers to update links (not in code).\n"
+            "- In a private space, only its own links change, while it is open.\n"
             "## Suggested links\n- Find links to add (Loose ends), Suggest links (the Graph's ⋯) or the palette open Suggestions.\n"
             "- Suggestions (four kinds): Links, pairs with reasons and how sure; Link types; Tensions, notes that may disagree; Names, to Merge.\n"
             "- Link N at 70% or more links every pair that sure, after asking. More has Suggest reasons and Explain your existing links.\n"
@@ -215,7 +219,7 @@ MID_TOPICS: list[dict] = [
             "- Drafting, skills marked needs a model, and Agent mode without the Needle package wait for one.\n"
             "- Settings, Logs shows last errors; this is what to send when you report a problem.\n"
             "- A finished task's Logs, in Background tasks, opens them filtered to it.\n"
-            "- After an update, if something looks broken, open Settings, Import & export, Clear app cache.\n"
+            "- After an update, if something looks broken, open Settings, Import & export, {name:refreshFiles}.\n"
             "- It forgets saved copies of pages and scripts, reloads them, and deletes nothing in your notebook.\n"
             "## Clear and undo\n- Clear and forget removes recent searches in every search box, saved previews, the Atlas guide's conversation.\n"
             "- And dismissed suggestions, each with Undo for ten seconds.\n"
@@ -245,9 +249,9 @@ MID_TOPICS: list[dict] = [
             "If the app feels slow, turn on Performance mode in Settings, Appearance: it switches off the glass, the background art and most animation.\n"
             "## The app itself\n- Settings, Appearance also has the glass and Animated background switches on their own.\n"
             "## A slow AI\n- If the AI is slow, the model is the cause, not the app, as it runs on this computer.\n"
-            "- A smaller model answers faster. Settings, Models, Test my models times yours.\n"
-            "- The built-in search engine uses about 300 MB of memory while the app is open.\n"
-            "- Ollama's nomic-embed-text in Settings, Search and index keeps Tessellate itself near 100 MB.\n"
+            "- A smaller model answers faster. Settings, Models, {name:testModels} times yours.\n"
+            "- The built-in search engine uses about {limit:engine_memory_mb} MB of memory while the app is open.\n"
+            "- Ollama's nomic-embed-text in Settings, Search and index keeps Tessellate itself near {limit:app_memory_mb} MB.\n"
             "## On battery\n- Low power (Settings, Background tasks) ticks what may run on battery and when plugged in.\n"
             "- An unticked item rests until the power source changes.\n"
             "- Animations are the companion and Atlas loops, and background jobs are the tidying passes.\n"
