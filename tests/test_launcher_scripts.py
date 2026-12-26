@@ -1494,3 +1494,11 @@ class TestTheActionFiles:
     @pytest.mark.parametrize("name", ACTION_BAT)
     def test_bat_files_are_crlf_on_disk(self, name):
         assert b"\r\n" in (ROOT / name).read_bytes()
+
+
+def test_a_restart_waits_for_the_old_copy_before_the_port_check():
+    """Source text: cmd cannot be run here (device-checks.yml runs it on Windows); before this wait the new
+    start.bat found the old copy answering, opened it and exited, leaving nothing running."""
+    bat = (ROOT / "start.bat").read_text(encoding="utf-8")
+    assert bat.index("if defined MM_RESTART_PID call :wait_for_old_copy") < bat.index("\ncall :port_check\n")
+    assert 'set "MM_NO_BROWSER=1"' in bat[bat.index('if /i "%~1"=="--restart-after"') :][:600]

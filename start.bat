@@ -107,6 +107,7 @@ set "MM_REINSTALL=0"
 set "MM_ACTION="
 set "MM_BAD_FLAG="
 set "MM_RESTART_ARG="
+set "MM_RESTART_PID="
 
 :parse_args
 if "%~1"=="" goto :parse_done
@@ -188,6 +189,9 @@ REM  app waits for it to go (restart_app in __main__.py). Restart now goes
 REM  through this script like any other start, so it repairs and updates too.
 if /i "%~1"=="--restart-after" (
   set "MM_RESTART_ARG=--restart-after %~2"
+  set "MM_RESTART_PID=%~2"
+  REM  The open page waits for the new copy and reloads itself: no second tab.
+  set "MM_NO_BROWSER=1"
   shift
   shift
   goto :parse_args
@@ -391,6 +395,10 @@ REM  starts rather than left to surface as a traceback four minutes in. A
 REM  subset of --doctor on purpose: the rest of that table costs network
 REM  round trips, and nobody wants to wait for an Ollama probe to open their
 REM  notebook.
+REM  A restart waits for the copy it replaces to be gone first: while that one
+REM  still answered, the port check below read it as already running, opened it
+REM  and exited, and then nothing was left running.
+if defined MM_RESTART_PID call :wait_for_old_copy
 call :port_check
 set "MM_PORT_CANCELLED="
 if defined MM_PORT_STUCK call :port_stop_stuck
@@ -1402,6 +1410,16 @@ if !MM_PORT_WAITS! EQU 1 echo  !ESC![1;38;5;73m[..]!ESC![0m Tessellate is alread
 call :log "port !MM_PORT! held by Tessellate (pid !MM_PORT_PID!), not answering, wait !MM_PORT_WAITS!"
 ping -n 3 127.0.0.1 >nul 2>nul
 goto :port_check_again
+
+:wait_for_old_copy
+set /a MM_WAITED=0
+:wait_for_old_again
+tasklist /FI "PID eq !MM_RESTART_PID!" /NH 2>nul | findstr /C:" !MM_RESTART_PID! " >nul 2>nul
+if errorlevel 1 exit /b 0
+set /a MM_WAITED+=1
+if !MM_WAITED! GEQ 30 exit /b 0
+ping -n 2 127.0.0.1 >nul 2>nul
+goto :wait_for_old_again
 
 REM  The port is held by something that is not a Tessellate answering on it
 REM  (INBOX 1641, the owner: "it should be able to auto go to another port").

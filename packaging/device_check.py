@@ -187,8 +187,11 @@ def check_packaged_restart() -> str:
     for i in range(5):
         proc, hwnd = app_window(data, 8772)
         user32().PostMessageW(hwnd, 0x0010, 0, 0)  # WM_CLOSE
-        time.sleep(6)
-        kill_tree(proc)
+        try:  # a real exit, not a kill: error 1411 is what Windows says while the window classes go
+            proc.wait(30)
+        except subprocess.TimeoutExpired:
+            kill_tree(proc)
+            raise AssertionError(f"close {i + 1}: the process was still running after 30 s") from None
         wait_for(lambda: not health(8772), 30, f"the server stopping after close {i + 1}")
     text = logs_of(data)
     (OUT / "restart.log").write_text(text, encoding="utf-8")
@@ -476,6 +479,7 @@ def check_start_and_restart() -> str:
             ).stdout.strip()
             return f"the launcher built .venv ({version}) and served; Restart now stopped it and a new copy answered"
         finally:
+            (OUT / "start-full-app.log").write_text(logs_of(Path(data)), encoding="utf-8")
             port_processes_gone(8000)
             kill_tree(proc)
 
