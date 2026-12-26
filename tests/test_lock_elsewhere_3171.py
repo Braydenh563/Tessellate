@@ -10,6 +10,7 @@ loaded afresh (measured: 0 of the notes' words in the heap). What cannot be seal
 from __future__ import annotations
 
 import json
+import re
 import shutil
 import subprocess
 from pathlib import Path
@@ -83,12 +84,12 @@ def test_a_page_not_opened_yet_has_nothing_to_lock():
 # --- what the lock does ---------------------------------------------------------
 
 
-def _gone(*, sealed: str = "true", recording: bool = False, cover: str = "hidden", mode: str = "", back: bool = False) -> dict:
+def _gone(*, sealed: str = "true", recording: bool = False, cover: str = "hidden", mode: str = "", back: bool = False, restoring: bool = False) -> dict:
     body = _cut(app_js_text(), "lockNow.gone = async function", "\n};\n")
     return _node(f"""
 const said = [], store = {{ token: "t" }};
 let lockedByHand = false, vaultOpen = true;
-const pinHere = null, lockNow = {{ open: true }};
+const pinHere = null, lockNow = {{ open: true, restoring: {json.dumps(restoring)} }};
 const overlay = {{ dataset: {{ mode: {json.dumps(mode)} }}, classList: {{ contains: () => {json.dumps(cover == "hidden")} }} }};
 const $ = () => overlay;
 const prefs = {{ remove: (key) => delete store[key] }};
@@ -127,6 +128,26 @@ def test_a_recording_in_hand_keeps_the_page():
 
 def test_an_unlock_while_the_words_were_being_sealed_is_not_undone():
     assert _gone(back=True)["said"] == ["leave", "cover"]
+
+
+def test_this_tabs_own_restore_is_not_a_lock():
+    """A restore ends every session and says what it did before reloading: a poll's 401 took the page first."""
+    assert _gone(restoring=True)["said"] == []
+    restore = _cut(app_js_text(), "lockNow.restore = async", "\n};\n")
+    got = _node(f"""
+const lockNow = {{}};
+{restore}
+lockNow.restore(async () => 1).then(async () => {{
+  const after = lockNow.restoring;
+  await lockNow.restore(async () => {{ throw new Error("no"); }}).catch(() => {{}});
+  console.log(JSON.stringify({{ after, failed: lockNow.restoring }}));
+}});
+""")
+    #: Held until the caller's reload; let go when the restore was refused, so a real lock still locks.
+    assert got == {"after": True, "failed": False}
+    for name in ("settings-controls-data.js", "settings-backups.js"):
+        source = (Path(__file__).resolve().parents[1] / "frontend/js" / name).read_text(encoding="utf-8")
+        assert re.search(r"lockNow\.restore\(.*/backups/(bundle/)?restore", source), name
 
 
 def test_the_lock_screen_already_up_is_left_and_a_password_prompt_is_not_one():

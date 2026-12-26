@@ -182,8 +182,7 @@
     form.append("password", password);
     setLabel(status, "ph:spin Restoring…");
     try {
-      const response = await api.upload("/backups/bundle/restore", form);
-      const result = await response.json();
+      const result = await lockNow.restore(async () => (await api.upload("/backups/bundle/restore", form)).json());
       $("restore-bundle-password").value = "";
       const held = result.held ? `${result.held} ` : "";
       status.textContent = `Restored, with ${result.files} attached file${result.files === 1 ? "" : "s"}. ${held}Reloading to unlock it.`;

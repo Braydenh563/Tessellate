@@ -284,7 +284,7 @@ window.addEventListener("storage", (event) => {
 lockNow.gone = async function () {
   //: Up already: locked, or this very call made twice (a burst of 401s), for nothing waits before the cover is up.
   const cover = $("lock-overlay");
-  if (!cover.classList.contains("hidden") && cover.dataset.mode !== "prompt") return;
+  if (lockNow.restoring || (!cover.classList.contains("hidden") && cover.dataset.mode !== "prompt")) return;
   prefs.remove("token"); // dead for every tab of this browser: they hear it and do the same
   lockedByHand = true; // no loader starts again, no quiet new session
   vaultOpen = false;
@@ -299,6 +299,18 @@ lockNow.gone = async function () {
   if (sealed && !recordingLive()) return typedWords("afresh");
   //: The page stays, so what its surfaces hold in memory is let go one by one (space-swap.js has the list).
   if ((await ensureModule("spaceSwap")) && lockedByHand) swapSpace.forget();
+};
+//: **A restore ends every session, this one included, and says what it did before its own reload.** A 401 meanwhile
+//: (a poll here, or another tab's) is that restore, not a lock: `gone` took the page from under "Restored". Every
+//: caller reloads once `send` has answered.
+lockNow.restore = async (send) => {
+  lockNow.restoring = true;
+  try {
+    return await send();
+  } catch (error) {
+    lockNow.restoring = false;
+    throw error;
+  }
 };
 //: The lock screen's word on what was being typed (app.js, `showLockScreen`'s line).
 lockNow.kept = () => {

@@ -10,6 +10,8 @@ below). Versioning is `0.x` while the app stabilises.
 - Links: where several notes start with the same words, a `[[link]]` is stored for the one a click opens (pinned, then newest), not the oldest.
 ## [Unreleased]
 
+- Restoring a backup: the page no longer reloads to the lock screen before it has said "Restored" and what came with it.
+
 - A quiet button that is busy shows its spinner in the accent colour again, not faded grey.
 
 - Digest: says each thing once, and a job you ticked off is told as done, not as something you still need to do. Without a model it is written afresh each time the Dashboard opens.
