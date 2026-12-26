@@ -184,20 +184,23 @@ def check_packaged_start_drag() -> str:
 def check_packaged_restart() -> str:
     """Start and close five times; error 1411 (class not registered at exit) must not appear."""
     data = Path(tempfile.mkdtemp())
-    for i in range(5):
-        proc, hwnd = app_window(data, 8772)
-        user32().PostMessageW(hwnd, 0x0010, 0, 0)  # WM_CLOSE
-        try:  # a real exit, not a kill: error 1411 is what Windows says while the window classes go
-            proc.wait(30)
-        except subprocess.TimeoutExpired:
-            kill_tree(proc)
-            raise AssertionError(f"close {i + 1}: the process was still running after 30 s") from None
-        wait_for(lambda: not health(8772), 30, f"the server stopping after close {i + 1}")
-    text = logs_of(data)
-    (OUT / "restart.log").write_text(text, encoding="utf-8")
-    bad = [line for line in text.splitlines() if "1411" in line or "Traceback" in line]
+    # Close must quit, not hide to the tray, or nothing exits and nothing can log 1411.
+    (data / "preferences.json").write_text(json.dumps({"close_to_tray": False}), encoding="utf-8")
+    try:
+        for i in range(5):
+            proc, hwnd = app_window(data, 8772)
+            user32().PostMessageW(hwnd, 0x0010, 0, 0)  # WM_CLOSE
+            try:  # a real exit, not a kill: error 1411 is what Windows says while the window classes go
+                proc.wait(30)
+            except subprocess.TimeoutExpired:
+                kill_tree(proc)
+                raise AssertionError(f"close {i + 1}: the process was still running after 30 s") from None
+            wait_for(lambda: not health(8772), 30, f"the server stopping after close {i + 1}")
+    finally:
+        (OUT / "restart.log").write_text(logs_of(data), encoding="utf-8")
+    bad = [line for line in logs_of(data).splitlines() if "1411" in line or "Traceback" in line]
     need(not bad, f"after five launches the log has: {bad[:5]}")
-    return "five launches and closes; no 1411 and no traceback in the log"
+    return "five launches, each closed to a real exit; no 1411 and no traceback in the log"
 
 
 def check_packaged_mcp() -> str:
