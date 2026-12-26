@@ -109,7 +109,7 @@ function drawSidebar() {
     "ph:star Favourites",
     allEntries.filter((e) => e.pinned && noteListed(e)).length,
     favouritesOnly,
-    "Notes you have starred, they also float to the top of every list",
+    "Your favourites, which also sit at the top of every list",
     toggleFilter(false)
   );
 

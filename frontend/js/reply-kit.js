@@ -772,8 +772,12 @@
       const line = Object.assign(document.createElement("p"), { className: "notice notice-warn history-trimmed-notice" });
       line.setAttribute("role", "note");
       const many = dropped !== 1;
-      const lost = dropped > 0 ? `The oldest ${many ? `${dropped} exchanges` : "exchange"} no longer fit the model's window, so this answer was written without ${many ? "them" : "it"}. Compress in the header keeps the gist.` : "";
-      setLabel(line, `ph:warning ${lost}${clipped > 0 ? `${lost ? " " : ""}Your message was too long for the model's window, so its middle was left out.` : ""}`);
+      const lost = dropped > 0
+        ? `The oldest ${many ? `${dropped} exchanges` : "exchange"} no longer fit in what the model can read at once, ` +
+          `so this answer was written without ${many ? "them" : "it"}. Compress in the header keeps the gist.`
+        : "";
+      const cut = clipped > 0 ? "Your message was too long for the model to read at once, so its middle was left out." : "";
+      setLabel(line, `ph:warning ${[lost, cut].filter(Boolean).join(" ")}`);
       container.insertBefore(line, container.querySelector(":scope > .msg-meta"));
     }
     //: Nested, not a global: the shared scope is capped (test_global_scope_ratchet).

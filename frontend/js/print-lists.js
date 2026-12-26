@@ -102,7 +102,7 @@
     const month = span === "month" || span === "agenda";
     const title = month ? new Intl.DateTimeFormat(undefined, { month: "long", year: "numeric" }).format(timelineCalDate(first)) : spanWords(first, last, first === last ? LONG : { day: "numeric", month: "long", year: "numeric" });
     const page = pageOf(title, ...(month ? [monthGrid(period)] : dayList(period)));
-    if (period.more) page.append(el("p", "", "This period holds more than the calendar read, so some notes are not here."));
+    if (period.more) page.append(el("p", "", "This period has too many notes to show them all, so some are missing."));
     return toPaper("Print the calendar", title, page, month ? { orientation: "landscape" } : undefined);
   }
 

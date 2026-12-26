@@ -25,7 +25,7 @@
     }
     const notes =
       moved.vectors === "kept"
-        ? "Your notes keep their search data and nothing is embedded again."
+        ? "Your notes keep their search data and nothing needs reading again."
         : "Your notes are read again in the background once it is here.";
     return `The search engine moved. A one-time download of ${moved.download} from huggingface.co and pypi.org replaces the old one. ${notes} Keyword search works meanwhile.`;
   }

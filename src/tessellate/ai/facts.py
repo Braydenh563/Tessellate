@@ -652,7 +652,7 @@ def _derive_note(  # noqa: ANN001
     return added
 
 
-_HALT_LINES = {"stopped": "Stopped between notes.", "budget": "Reached the token budget, so it stopped reading."}
+_HALT_LINES = {"stopped": "Stopped between notes.", "budget": "Reached its reading limit, so it stopped."}
 
 
 def _halt_reason(spent: int, budget: int) -> str:

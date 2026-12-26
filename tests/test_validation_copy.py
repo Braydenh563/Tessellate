@@ -100,7 +100,7 @@ def test_a_category_merge_names_a_category_not_a_tag_l_general_1121(client):
 
 def test_a_nul_in_a_category_name_or_an_imported_file_is_refused_l_general_1120(client):
     made = client.post("/categories", json={"name": "a\x00b"})
-    assert made.status_code == 422 and "null character" in made.text, made.text
+    assert made.status_code == 422 and "hidden character" in made.text, made.text
     files = [("files", ("n.md", "hello\x00world".encode(), "text/markdown"))]
     got = client.post("/import/markdown", files=files)
     assert got.json()["imported"] == 0 and got.json()["skipped"], got.text

@@ -103,7 +103,7 @@ FEATURES: list[tuple[str, tuple[str, ...], str]] = [
     ("reminders-ics", ("Add to calendar",), "add reminders to my calendar"),
     ("dashboard-menu", ("Continue", "Tools & features"), "what is in the dashboard menu"),
     # Accessibility
-    ("toasts", ("toast", "focused"), "a message is covering the button"),
+    ("toasts", ("message", "field in use"), "a message is covering the button"),
     ("zoom", ("400%",), "zoom the app"),
     ("single-keys", ("Single-key shortcuts",), "turn off single key shortcuts"),
     ("screen-reader", ("screen reader",), "does it work with a screen reader"),
