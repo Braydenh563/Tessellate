@@ -12,6 +12,7 @@ from __future__ import annotations
 import argparse
 import json
 import os
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -323,6 +324,107 @@ def check_parse_memory() -> str:
     return f"1.5 GB under a 512 MB cap was refused: {words}"
 
 
+def count_flips(runner, seconds: float) -> int:  # noqa: ANN001
+    """How often the overlay's window was hidden or shown while nothing asked it to."""
+    calls: list[str] = []
+    host = runner.host
+    real = host.hide, host.show
+    host.hide = lambda: (calls.append("hide"), real[0]())
+    host.show = lambda: (calls.append("show"), real[1]())
+    try:
+        time.sleep(seconds)
+    finally:
+        host.hide, host.show = real
+    return len(calls)
+
+
+def perch_on(runner, mine: int, pad: int) -> None:  # noqa: ANN001
+    """"Perch" puts the figure on the real window: its box ends near that window's top edge, inside its width."""
+    need(runner.command("perch"), "the perch command was refused")
+
+    def there() -> bool:
+        a, b = rect_of(mine), rect_of(pad)
+        return abs(a[3] - b[1]) <= 40 and b[0] - 60 <= (a[0] + a[2]) // 2 <= b[2] + 60
+
+    try:
+        wait_for(there, 60, "the figure reaching the window's top edge")
+    except AssertionError as exc:
+        raise AssertionError(f"{exc}; figure {rect_of(mine)}, window {rect_of(pad)}") from None
+    say(f"perched: figure {rect_of(mine)} on window {rect_of(pad)}")
+    shot("overlay-perched")
+
+
+def check_overlay_looks() -> str:
+    """Both figures open a whole window on the screen (the wider frame canvases)."""
+    import ctypes
+
+    from tessellate.core.overlay import host, sprites, win32
+    from tessellate.core.overlay.runner import OverlayRunner
+
+    w = win32.load()
+    u = user32()
+    u.FindWindowW.restype = ctypes.c_void_p
+    sizes = {}
+    for look in sprites.LOOKS:
+        runner = OverlayRunner(w=w, look=look, on_died=lambda: None)
+        try:
+            need(runner.start(30), f"{look}: did not start")
+            runner.show()
+            time.sleep(4)
+            r = rect_of(u.FindWindowW(host.CLASS_NAME, None))
+            sizes[look] = (r[2] - r[0], r[3] - r[1])
+            screen = (u.GetSystemMetrics(0), u.GetSystemMetrics(1))
+            need(min(sizes[look]) > 80 and r[0] >= 0 and r[1] >= 0 and r[2] <= screen[0] and r[3] <= screen[1], f"{look}: window {r}")
+            shot(f"look-{look}", r)
+        finally:
+            runner.stop()
+        time.sleep(1)
+    return f"whole on a {screen[0]}x{screen[1]} screen at 100%: {sizes}"
+
+
+def check_display_scale() -> str:
+    """Can a runner be put at 200%? Changes the scale live, then asks a new process what it gets."""
+    import ctypes
+
+    subprocess.run(["powershell", "-NoProfile", "-Command", "Set-DisplayResolution -Width 1920 -Height 1080 -Force"], capture_output=True)
+    time.sleep(3)
+    u = user32()
+    paths, modes = (ctypes.c_byte * (72 * 16))(), (ctypes.c_byte * (64 * 32))()
+    np, nm = ctypes.c_uint32(16), ctypes.c_uint32(32)
+    need(u.QueryDisplayConfig(2, ctypes.byref(np), paths, ctypes.byref(nm), modes, None) == 0, "QueryDisplayConfig failed")
+    source = bytes(paths)[:12]  # adapter LUID and source id
+
+    class Info(ctypes.Structure):
+        _fields_ = [("type", ctypes.c_int32), ("size", ctypes.c_uint32), ("source", ctypes.c_byte * 12), ("rel", ctypes.c_int32 * 3)]
+
+    info = Info(-3, ctypes.sizeof(Info), (ctypes.c_byte * 12).from_buffer_copy(source))
+    got = u.DisplayConfigGetDeviceInfo(ctypes.byref(info))
+    need(got == 0, f"the display will not say its scales (error {got})")
+    low, now, high = info.rel
+    steps = [100, 125, 150, 175, 200]
+    want = min(len(steps) - 1 + low, high)
+    info.type, info.size = -4, 24
+    info.rel[0] = want
+    got = u.DisplayConfigSetDeviceInfo(ctypes.byref(info))
+    need(got == 0, f"setting the scale failed (error {got}); allowed steps {low}..{high}")
+    time.sleep(3)
+    ask = "import ctypes; u=ctypes.windll.user32; u.SetProcessDPIAware(); print(u.GetDpiForSystem())"
+    dpi = int(subprocess.run([sys.executable, "-c", ask], capture_output=True, text=True).stdout.strip())
+    need(dpi >= 144, f"the scale was set to step {want} but a new process still gets {dpi} dpi (it changes at sign-in)")
+    return f"a new process gets {dpi} dpi"
+
+
+def check_wayland_hotkey() -> str:
+    """Under a real Wayland compositor with no X server, the hotkey row says it is not available."""
+    from tessellate.core import hotkey
+
+    need(os.environ.get("WAYLAND_DISPLAY") and not os.environ.get("DISPLAY"), "not a Wayland-only session")
+    subprocess.run(["weston-info"] if not shutil.which("wayland-info") else ["wayland-info"], check=True, capture_output=True, timeout=30)
+    state = hotkey.apply("Ctrl+Alt+Shift+J")
+    need(not state.supported and not state.registered and state.reason, f"{state.as_dict()}")
+    return f"headless weston (not a real screen): {state.reason}"
+
+
 def check_overlay() -> str:
     """The desk companion's real window: it starts, finds windows to stand on, and survives twenty toggles."""
     import logging
@@ -369,11 +471,15 @@ def check_overlay() -> str:
         need(u.IsWindowVisible(ctypes.c_void_p(mine)), "hidden after twenty toggles")
         need(u.GetForegroundWindow() == focus, "the overlay took the focus")
         shot("overlay")
+        perch_on(runner, mine, pad)
+        flips = count_flips(runner, 12)
+        need(flips < 4, f"the overlay hid and showed {flips} times in 12 idle seconds")
         cpu = time.process_time()
         time.sleep(20)
         idle = (time.process_time() - cpu) / 20
         return (
             f"layered, topmost, no focus taken; {len(stand)} standable windows; visible after 20 toggles; window {r[2] - r[0]}x{r[3] - r[1]}; "
+            f"perched on a real window; {flips} hide/show in 12 s; "
             f"idle {idle:.1%} of a core over 20 s"
         )
     finally:
