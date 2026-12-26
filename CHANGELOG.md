@@ -11,6 +11,7 @@ below). Versioning is `0.x` while the app stabilises.
 - Lag: the Timeline no longer lays its page out a second time to put the day beside it at its top.
 - Lag: a change in Appearance restyles only what is on screen, not the folds above and below it (92 to 45 ms of style a change with every fold open), its cards are built once and not at every press (11 to 2 ms), and the background's switch leaves the rest of Settings alone.
 - Lag: the animated background finds out whether something covers it without laying the page out (up to 266 ms every two seconds before, none now).
+- Timeline: the first row in view says its day after a scroll, also when the row that carried the date has gone by (6 of 14 stops began undated), and Today is away while the Timeline holds nothing.
 - Lag: with a notice on screen, opening Appearance in Settings no longer lays the page out about thirty times to place the notice (forced layout 900 to 1,580 ms before, 115 to 330 ms after, at four times CPU slowdown).
 - The app no longer goes back to its loading screen by itself when an updated background worker takes over.
 - Companions: the desktop companion wears the look you chose (your name's own, a saved one or a persona's) instead of always falling back to Atlas; Atlas's feet show when it stands on the bottom bar.
