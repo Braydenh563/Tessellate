@@ -120,8 +120,8 @@
   //: not answer within BRIEF_WAIT_MS: the toast is the reminder, and a busy
   //: server (a model answering) must not hold it back (review of L-general-11).
   //: The notes and what is open are two lookups, so whichever came is shown.
-  async function reminderBrief(id) {
-    const late = new Promise((done) => setTimeout(() => done(null), BRIEF_WAIT_MS));
+  async function reminderBrief(id, wait = BRIEF_WAIT_MS) {
+    const late = new Promise((done) => setTimeout(() => done(null), wait));
     const inTime = (path) => Promise.race([apiJson(path, { silent: true }).catch(() => null), late]);
     const [about, open] = await Promise.all([inTime(`/reminders/${id}/brief`), inTime(`/reminders/${id}/brief/promises`)]);
     const brief = { names: about?.names?.length ? about.names : open?.names || [], notes: about?.notes || [], promises: open?.promises || [] };
@@ -327,8 +327,8 @@
   announceReminders.notice = syncNotice;
   //: From the Reminders list, before it is due (shell-reminders.js).
   announceReminders.brief = async (reminder) => {
-    const brief = await reminderBrief(reminder.id);
-    return brief ? reminderBriefSheet(reminder, brief) : toast("Those notes could not be read. Try again.", true);
+    const brief = await reminderBrief(reminder.id, 10 * BRIEF_WAIT_MS); // asked for, so it waits for a busy server
+    return brief ? reminderBriefSheet(reminder, brief) : toast("Nothing to show: those notes may have been deleted.");
   };
   offerStartWith.change = changeStartWith;
   Object.assign(window, { announceReminders, offerStartWith });

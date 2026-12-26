@@ -7,7 +7,8 @@ below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
 
-- Reminders: one that names somebody says how many notes you have about them ("2 notes about Tom Bright"); press it to read them before it is due.
+- Reminders: one that names somebody says how many notes you have about them ("2 notes about Tom Bright"); press it to read them before it is due. The words on a
+  reminder's note link no longer lose the tails of their letters.
 - Contacts: with no model, notes that say a contact's name are joined to it, the ones already written included, so the note's
   Connections names them and a reminder to call them brings those notes. A first name your notes use alone is offered as another name.
 - Security: with the newest FastAPI, a request wrongly labelled as a file got the large upload limit on every route; ordinary routes keep their small one again.

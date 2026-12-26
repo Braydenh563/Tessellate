@@ -30,7 +30,7 @@ from tessellate.core.database import LIKE_ESCAPE, Contact, Entity, EntityMention
 from tessellate.core.database_models_more import AuditLog
 from tessellate.entry import people_names as said
 from tessellate.entry import said_names
-from tessellate.entry.name_matching import let_go_of_matches, match_all, mention
+from tessellate.entry.name_matching import match_all, mention
 from tessellate.repo import Conflict, Invalid, NotFound
 
 logger = logging.getLogger("tessellate.other_names")
@@ -454,13 +454,12 @@ def _forget_log(session: Session, entity_id: int) -> None:
 
 def _only_theirs(session: Session, contact: Contact, entity: Entity) -> bool:
     """Whether the entity is nothing but this contact's name, so sealing may take it from the plain table: made by
-    this contact, untouched since (same name, still a person, nothing merged either way), named by no note but
-    those matched to it and held by no other contact in any space. Anything else is somebody's work, or was there before: it stays."""
+    this contact, untouched since (same name, still a person, nothing merged either way), named by no note and held
+    by no other contact in any space. Anything else is somebody's work, or was there before: it stays."""
     if contact.made_entity_id != entity.id or entity.model != "local" or entity.kind not in (None, "person") or said.folded(entity.name) != said.folded(contact.name):
         return False
     if merged_into(session, [entity.id]).keys() - {entity.id}:
         return False
-    let_go_of_matches(session, entity, contact)
     if session.scalar(select(EntityMention.id).where(EntityMention.entity_id == entity.id).limit(1)) is not None:
         return False
     with database.impersonate_workspace(session, ""):
