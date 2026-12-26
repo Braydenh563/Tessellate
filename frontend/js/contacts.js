@@ -99,7 +99,8 @@
       }
     }
     if (!found.has(contactsFilter)) contactsFilter = "";
-    const refocus = nounCount.keepChip(box);
+    //: The Library.s own helper: not there when a contact was opened before the Library ever was.
+    const refocus = nounCount.keepChip?.(box);
     box.classList.toggle("hidden", !found.size);
     const byCount = [...found].sort((a, b) => b[1].n - a[1].n || a[1].words.localeCompare(b[1].words));
     box.replaceChildren(
