@@ -1,0 +1,175 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Tessellate: the wall</title>
+<style>
+:root{--grout:#d5d6d0;--ink:#171b19;--mut:#454d49;--sheet:#fff;--line:#c2c4bd;--serif:"Iowan Old Style","Palatino Linotype",Palatino,"Book Antiqua",Georgia,serif}
+@media (prefers-color-scheme:dark){:root{--grout:#1a1d1c;--ink:#eceeea;--mut:#b6bdb8;--sheet:#242927;--line:#444b47}}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;height:100dvh;overflow:hidden;background:var(--grout);color:var(--ink);font:14px/1.4 system-ui,sans-serif}
+button,input,textarea{font:inherit;color:inherit}button{cursor:pointer;background:none;border:0;border-radius:6px;padding:8px 11px}
+button:hover{background:color-mix(in srgb,var(--ink) 9%,transparent)}:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+#view{position:fixed;inset:0;overflow:hidden;touch-action:none;cursor:grab}#view:active{cursor:grabbing}
+#wall{position:absolute;left:0;top:0;transform-origin:0 0}#wall.fly{transition:transform .55s cubic-bezier(.2,.7,.2,1)}
+.t{position:absolute;display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-start;gap:6px;padding:11px 12px;text-align:left;border-radius:3px;overflow:hidden;color:#fff;background:var(--g);box-shadow:inset 0 1px 0 #ffffff38,inset 0 -2px 0 #00000040}
+.t:hover{background:var(--g);filter:brightness(1.12)}.t:focus-visible{outline:4px solid var(--ink);z-index:2}
+.t b{font:600 16px/1.18 var(--serif)}.t i{font-style:normal;font-size:11.5px;line-height:1.42;white-space:pre-line}
+.big b{font-size:21px}.big i{font-size:12.5px}
+.t i.q{font:italic 15px/1.35 var(--serif)}
+#wall.far .t{padding:calc(6px/var(--k))}#wall.far .t i,#wall.mid .t:not(.big) i{display:none}
+#wall.far .t b{font-size:min(30px,calc(11.5px/var(--k)));overflow-wrap:anywhere;hyphens:auto}#wall.far .big b{font-size:min(36px,calc(15px/var(--k)))}
+.t.off{background:color-mix(in srgb,var(--g) 14%,var(--grout));color:transparent;box-shadow:none}
+.t.on{outline:4px solid var(--ink);z-index:2}
+.name,.bare{position:absolute;border-radius:3px}.bare{background:color-mix(in srgb,var(--ink) 4%,transparent)}
+.name{display:flex;align-items:center;padding:0 14px;background:var(--sheet);border-bottom:8px solid;font:600 min(44px,calc(17px/var(--k)))/1.05 var(--serif)}
+svg{position:absolute;overflow:visible;pointer-events:none;z-index:2;left:0;top:0}svg path{fill:none;stroke:#fff;stroke-width:5;filter:drop-shadow(0 0 2px #000)}
+nav{position:fixed;left:50%;bottom:14px;transform:translateX(-50%);display:flex;align-items:center;gap:2px;padding:6px;background:var(--sheet);border-radius:11px;box-shadow:0 8px 30px #0005;width:max-content;max-width:calc(100% - 20px);z-index:4}
+nav input[type=search]{background:none;border:0;padding:8px 10px;width:230px;min-width:60px}nav input[type=range]{width:120px}
+#count{padding:0 8px;color:var(--mut);white-space:nowrap}
+#sheet{position:fixed;right:0;top:0;bottom:0;width:min(440px,100%);background:var(--sheet);padding:22px 28px 90px;overflow:auto;z-index:5;box-shadow:-16px 0 40px #0004}
+#sheet h1{font:600 30px/1.15 var(--serif);margin:26px 0 6px}#where{color:var(--mut)}
+#sheet textarea:focus-visible{outline:0;border-left-color:var(--ink)}
+#sheet textarea{width:100%;min-height:200px;margin:18px 0;border:0;border-left:3px solid transparent;padding-left:12px;background:none;resize:none;font:18px/1.65 var(--serif)}
+#rel button{display:block;width:100%;text-align:left;border-left:8px solid var(--g);border-radius:0;margin:4px 0}#rel b{display:block;font-family:var(--serif);font-size:16px}#rel span{color:var(--mut)}
+#list{position:fixed;inset:0;overflow:auto;background:var(--sheet);padding:24px 24px 100px;z-index:3}#list div{max-width:680px;margin:auto}#list button{display:block;width:100%;text-align:left;font-family:var(--serif);font-size:17px}
+@media (max-width:700px){nav{left:8px;right:8px;transform:none;width:auto;max-width:none;flex-wrap:wrap;justify-content:center}nav input[type=search]{width:100%;flex-basis:100%}#count{display:none}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+<main id="view"><div id="wall" role="group" aria-label="Your notes as tiles. Arrow keys move between neighbours, Enter opens."><svg id="threads" aria-hidden="true"></svg></div></main>
+<div id="list" hidden></div>
+<nav aria-label="Wall controls"><input id="q" type="search" placeholder="Find a word, then Enter" aria-label="Find"><button id="fit">Whole wall</button><button id="add">New note</button><button id="play">Replay the year</button><input id="time" type="range" min="0" max="1000" value="1000" aria-label="Show the notebook as it was"><button id="lv" aria-pressed="false">List</button><span id="count" role="status"></span></nav>
+<aside id="sheet" hidden aria-label="Open note"><button id="close">Close (Esc)</button><h1 id="title"></h1><div id="where"></div><textarea id="body" aria-label="Note text"></textarea><div id="rel"></div></aside>
+<script>
+/* Every note and name here is invented. */
+const SRC=`# Garden|#1f5c46
+Slugs ate half the lettuce|Went out at six and found lace where the little gems were. Copper tape round the raised bed this weekend, and water in the morning so the soil is dry by dusk.
+Soil test|pH 6.4. Potassium low. Wood ash in autumn, compost as mulch.
+Spring planting|- Tomatoes on the south wall\\n- Beans along the fence\\n- Seed potatoes by February\\n- Lettuce under netting
+Frost|First one: 9 November.
+The pear is leaning|Stake it before the winter wind. Tam has a spare post and offered to help drive it in.
+Water butt|Fit the second one off the shed roof.
+Compost heap|Too wet and smells sour. Turn it, add torn cardboard, leave the lid off on dry days.
+Seed tins|- Broad beans, 2025\\n- Rocket, saved\\n- Sweet peas from Nell
+Bindweed|Back along the fence. Dig, don't pull.
+Greenhouse pane|Measure the cracked one: 61 by 45.
+Garlic in|Two rows of cloves on the shortest day, as Gran did it.
+Bees|Loud on the borage all afternoon. Leave it to seed.
+Netting|Order before the pigeons find the brassicas.
+# Seed library|#8a3b1c
+Grant budget|Drawer cabinet 300, scanner 120, volunteer training 300, display boards 340. Total 1,060. Deadline 13 January, one page of narrative, two referees.
+A seed swap box|A small drawer cabinet by the door, labelled by month. People leave what they saved and take what they will sow.
+Rota rewrite|- Saturdays shared evenly\\n- Four week cycle\\n- Cover for May\\n- Draft to Priya by Friday
+Priya|Head librarian. Likes things on one page. Birthday 12 March.
+Borrowing rule|Take seed in spring, bring some back in autumn. No fines, ever.
+Why it matters|Most flats here have a windowsill and nothing else. A windowsill is enough for basil and a lot of hope.
+Volunteer induction|Order: welcome, the drawers, the ledger, how to label, tea.
+Labels|Variety, year, who saved it.
+Launch day|Story hour under the mulberry, then open the drawers at noon.
+Referees|Ask Tam and the school gardener.
+Leaflet|One side. Big type. A picture of the cabinet.
+Scanner|Second-hand is fine.
+Germination test|Ten seeds on damp paper, a week on the radiator shelf. Fewer than six, do not lend.
+# Kitchen|#6e2233
+Sourdough|- Feed starter 8am\\n- Mix 1pm\\n- Four folds\\n- Fridge overnight\\n- Bake 240C, lid on 20 min
+Miso aubergine|Halve, score, brush with miso, mirin and a little sugar. 25 minutes at 200C, baste twice.
+Plum jam|Equal fruit and sugar. Lemon at the end.
+Gran's lentils|Onion until it is nearly too dark. That is the whole secret, she said, and then added cumin when she thought nobody was looking.
+Market|Fish van Fridays only.
+Green tomato chutney|For everything that will not ripen after the first frost.
+Stock bag|Peelings in the freezer until the bag is full.
+Too much courgette|Fritters, soup, then give the rest to Tam.
+Pickled beans|Three jars, open after six weeks.
+Oat biscuits|Less butter than the book says.
+Dinner Saturday|Nell and Tam. No nuts.
+Knife|Sharpen it. Really.
+# Orkney|#14586b
+Orkney in May|Ferry from Scrabster, three nights in Stromness, one on Westray. Walk out to the bird cliffs early, before the day boats land.
+Ferry booking|Renew before the month ends.
+Packing|- Waterproofs\\n- Binoculars\\n- Flask\\n- The small notebook
+Puffins|Noup Head or Castle o' Burrian. Ask Nell about tide times.
+Lodging|Room over the bakery, Stromness.
+Ring of Brodgar|Go at evening when the coaches have gone.
+Train north|Book the window seat on the left after Inverness.
+Weather|Expect all of it in one day.
+Postcards|Mum, Priya, the volunteers.
+Sketch the harbour|Ten minutes each morning, however bad.
+# Home|#463a75
+Boiler pressure|Drops about once a fortnight. Top up to 1.3 bar. If it goes weekly, ring the engineer and say it may be the expansion vessel.
+Spare key|Under the blue pot.
+North window|Draughty. Foam seal, 5mm.
+Meter readings|- March 4812\\n- June 4990\\n- September 5121\\n- December 5388
+Insurance|Renews 2 April. Do not let it roll over at the new price.
+Hall shelf|Two brackets, 60cm.
+Bin day|Tuesday. Glass every other week.
+Paint|The kitchen white is the chalky one in the shed, half a tin left.
+Smoke alarm|Battery, hallway.
+Neighbour's parcel|Ours until Thursday.
+# Reading|#454d1c
+On walking slowly|Attention is a kind of pace. You cannot notice the hedge from a car, and you cannot notice a sentence at the speed of a feed.
+Index cards|One idea per card. Shuffle. The accidents are the point.
+From the almanac|> Sow when the soil no longer sticks to your boot.
+Library loan|Due 8 January.
+Essay idea|Lending seed is lending next year. What else do we borrow forward?
+Poem|The one about the plum in the icebox. Read it at the launch?
+Margins|I write more in cheap paperbacks than in good ones.
+Chapter three|Saving seed is older than writing about it.
+Nell says read|The book on hedgerows.
+Quote to keep|> A garden is a conversation you have slowly.`;
+const C=128,G=5,D=[],N=[];
+for(const l of SRC.trim().split("\n")){if(l[0]==="#"){const[n,g]=l.slice(2).split("|");D.push({n,g,notes:[]})}else{const[t,b]=l.split("|");const d=D[D.length-1];d.notes.push({t,b:b.replace(/\\n/g,"\n"),d})}}
+/* One tile is laid per district in turn, as the year went. A laid tile is never moved; a new one takes the nearest free space to its district. */
+const SEEDS=[[0,0],[5,0],[10,0],[0,4],[5,4],[10,4]],used=new Set;
+const size=b=>b.startsWith("- ")?[1,2]:b.length>115?[2,2]:b.length>55?[2,1]:[1,1];
+const slots=[];for(let y=-9;y<=9;y++)for(let x=-9;x<=9;x++)slots.push([x,y,x*x+y*y*1.5+Math.atan2(y,x)/99]);slots.sort((a,b)=>a[2]-b[2]);
+function lay(n,fixed){const[w,h]=fixed||size(n.b),[sx,sy]=SEEDS[D.indexOf(n.d)];
+ for(const[dx,dy]of slots){const x=sx+dx,y=sy+dy,cells=[];for(let i=0;i<w;i++)for(let j=0;j<h;j++)cells.push(x+i+","+(y+j));
+  if(cells.some(c=>used.has(c)))continue;cells.forEach(c=>used.add(c));Object.assign(n,{x,y,w,h});return}}
+D.forEach(d=>lay(d.head={d},[2,1]));
+for(let i=0;i<20;i++)D.forEach(d=>{const n=d.notes[i];if(n){n.k=N.length;lay(n);N.push(n)}});
+const $=id=>document.getElementById(id),wall=$("wall"),view=$("view");
+let k=1,tx=0,ty=0,open=null,cur=0,timer;
+const STOP=new Set("the and for with from that this have before about into then them they what when will just your more than not one two out off its has was are take small month back room like put good make can how too all over under after until only also very does".split(" "));
+const words=n=>new Set((n.t+" "+n.b).toLowerCase().match(/[a-z]{3,}/g)?.filter(w=>!STOP.has(w)).map(w=>w.length>3?w.replace(/s$/,""):w));
+function paint(n){const e=n.el,b=document.createElement("b"),i=document.createElement("i");b.textContent=n.t;const q=n.b.startsWith("> ");i.className=q?"q":"";i.textContent=q?n.b.slice(2):n.b.replace(/^- /gm,"\u25a1 ");e.replaceChildren(b,i);e.setAttribute("aria-label",n.t+", "+n.d.n);n.words=words(n)}
+function make(n){const e=n.el=document.createElement("button");e.className="t"+(n.w*n.h>3?" big":"");e.tabIndex=-1;e.style.cssText=`--g:${n.d.g};left:${n.x*C}px;top:${n.y*C}px;width:${n.w*C-G}px;height:${n.h*C-G}px`;e.onclick=()=>{if(!moved)show(n)};e.onfocus=()=>cur=n.k;paint(n);wall.append(e)}
+N.forEach(make);N[0].el.tabIndex=0;
+const box=(c,x,y,w,h)=>{const e=document.createElement("div");e.className=c;e.style.cssText=`left:${x*C}px;top:${y*C}px;width:${w*C-G}px;height:${h*C-G}px`;wall.append(e);return e};
+D.forEach(d=>{const h=d.head,e=box("name",h.x,h.y,h.w,h.h);e.textContent=d.n;e.style.borderBottomColor=d.g});
+/* bare, unglazed places: room for what has not been written yet */
+{const a=[...used].map(c=>c.split(",").map(Number)),X=a.map(c=>c[0]),Y=a.map(c=>c[1]);for(let x=Math.min(...X)-6;x<=Math.max(...X)+6;x++)for(let y=Math.min(...Y)-5;y<=Math.max(...Y)+5;y++)if(!used.has(x+","+y))box("bare",x,y,1,1)}
+function apply(fly){wall.classList.toggle("fly",!!fly);wall.style.transform=`translate(${tx}px,${ty}px) scale(${k})`;wall.style.setProperty("--k",k);wall.classList.toggle("far",k<.72);wall.classList.toggle("mid",k>=.72&&k<.95)}
+function frame(list,max=1.4,fly=true){if(!list.length)return;const x0=Math.min(...list.map(n=>n.x))*C,y0=Math.min(...list.map(n=>n.y))*C,x1=Math.max(...list.map(n=>n.x+n.w))*C,y1=Math.max(...list.map(n=>n.y+n.h))*C;
+ const W=innerWidth-(open&&innerWidth>900?440:0),H=innerHeight-90;k=Math.min(max,(W-40)/(x1-x0),(H-30)/(y1-y0));if(innerWidth<700&&k<.6){k=.6;tx=16-x0*k;ty=16-y0*k}else{tx=(W-(x0+x1)*k)/2;ty=(H-(y0+y1)*k)/2+10}apply(fly)}
+const shown=()=>N.filter(n=>!n.el.hidden);
+function zoom(f,x,y){const nk=Math.max(.2,Math.min(2.2,k*f));tx=x-(x-tx)*nk/k;ty=y-(y-ty)*nk/k;k=nk;apply()}
+view.addEventListener("wheel",e=>{e.preventDefault();zoom(Math.exp(-e.deltaY*.0015),e.clientX,e.clientY)},{passive:false});
+const pts=new Map;let moved=false,travel=0;
+view.onpointerdown=e=>{pts.set(e.pointerId,e);if(pts.size===1){moved=false;travel=0}};
+addEventListener("pointermove",e=>{const p=pts.get(e.pointerId);if(!p)return;const o=[...pts.values()];
+ if(o.length===2){const q=o.find(v=>v!==p),a=Math.hypot(p.clientX-q.clientX,p.clientY-q.clientY),b=Math.hypot(e.clientX-q.clientX,e.clientY-q.clientY);moved=true;zoom(b/a,(e.clientX+q.clientX)/2,(e.clientY+q.clientY)/2)}
+ else{const dx=e.clientX-p.clientX,dy=e.clientY-p.clientY;travel+=Math.abs(dx)+Math.abs(dy);if(travel>6)moved=true;tx+=dx;ty+=dy;apply()}pts.set(e.pointerId,e)});
+["pointerup","pointercancel"].forEach(t=>addEventListener(t,e=>pts.delete(e.pointerId)));
+function related(n){const rare=w=>1/N.filter(m=>m.words.has(w)).length;return N.filter(m=>m!==n&&!m.el.hidden).map(m=>{const s=[...n.words].filter(w=>m.words.has(w));return{m,s,v:s.reduce((a,w)=>a+rare(w),0)}}).filter(r=>r.v>=.25).sort((a,b)=>b.v-a.v).slice(0,4)}
+function threads(){N.forEach(n=>n.el.classList.remove("on"));$("threads").replaceChildren();if(!open)return;const r=related(open),mid=n=>[(n.x+n.w/2)*C,(n.y+n.h/2)*C];
+ open.el.classList.add("on");r.forEach(({m})=>{m.el.classList.add("on");const[a,b]=mid(open),[c,d]=mid(m),p=document.createElementNS("http://www.w3.org/2000/svg","path");p.setAttribute("d",`M${a} ${b}Q${(a+c)/2} ${Math.min(b,d)-90} ${c} ${d}`);$("threads").append(p)});
+ $("rel").replaceChildren(...r.map(({m,s})=>{const b=document.createElement("button"),t=document.createElement("b"),w=document.createElement("span");t.textContent=m.t;w.textContent=m.d.n+". Both mention "+s.slice(0,3).join(", ");b.style.setProperty("--g",m.d.g);b.append(t,w);b.onclick=()=>show(m);return b}));
+ if(!r.length)$("rel").textContent="No other note shares its words yet."}
+function show(n){open=n;$("sheet").hidden=false;$("list").hidden=true;$("lv").ariaPressed=false;$("title").textContent=n.t;$("where").textContent=n.d.n;$("body").value=n.b;threads();if(innerWidth>900)frame([n,...related(n).map(r=>r.m)],1);$("body").focus({preventScroll:true})}
+function close(){if(!open)return;const n=open;open=null;$("sheet").hidden=true;threads();n.el.focus({preventScroll:true})}
+$("close").onclick=close;$("body").oninput=()=>{open.b=$("body").value;paint(open);threads()};
+function filter(){const q=$("q").value.trim().toLowerCase(),upto=Math.ceil(+$("time").value/1000*N.length);let hits=0;
+ N.forEach(n=>{n.el.hidden=n.k>=upto;n.hit=!n.el.hidden&&(!q||(n.t+" "+n.b).toLowerCase().includes(q));n.el.classList.toggle("off",!n.hit&&!n.el.hidden);if(n.hit)hits++});
+ $("count").textContent=hits+(q?" found":" notes");if(!$("list").hidden)listing()}
+function listing(){const box=document.createElement("div");box.append(...N.filter(n=>n.hit).map(n=>{const b=document.createElement("button");b.textContent=n.t+", "+n.d.n;b.onclick=()=>show(n);return b}));$("list").replaceChildren(box)}
+$("q").oninput=filter;$("q").onkeydown=e=>{if(e.key==="Enter")frame(N.filter(n=>n.hit))};
+$("time").oninput=()=>{clearInterval(timer);filter()};
+$("lv").onclick=()=>{const on=$("list").hidden;$("list").hidden=!on;$("lv").ariaPressed=on;if(on)listing()};
+$("fit").onclick=()=>frame(shown());
+$("play").onclick=()=>{close();clearInterval(timer);$("q").value="";frame(N);if(matchMedia("(prefers-reduced-motion:reduce)").matches){$("time").value=1000;return filter()}
+ $("time").value=0;filter();timer=setInterval(()=>{$("time").value=+$("time").value+9;filter();if($("time").value>=1000)clearInterval(timer)},60)};
+$("add").onclick=()=>{const d=D[0],n={t:"New note",b:"",d,k:N.length};$("time").value=1000;lay(n);d.notes.push(n);N.push(n);make(n);filter();show(n)};
+addEventListener("keydown",e=>{if(e.key==="Escape")return close();if(e.target.matches("input,textarea")||e.ctrlKey||e.metaKey||e.altKey)return;
+ if(e.key==="/"){e.preventDefault();return $("q").focus()}if(e.key==="0")return frame(shown());if(e.key==="+"||e.key==="=")return zoom(1.25,innerWidth/2,innerHeight/2);if(e.key==="-")return zoom(.8,innerWidth/2,innerHeight/2);
+ const v={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[e.key];if(!v||!e.target.classList.contains("t"))return;e.preventDefault();const a=N[cur],c=n=>[n.x+n.w/2,n.y+n.h/2],[ax,ay]=c(a);
+ const best=N.filter(n=>n.hit&&n!==a).map(n=>{const[x,y]=c(n),f=(x-ax)*v[0]+(y-ay)*v[1],s=Math.abs((x-ax)*v[1]+(y-ay)*v[0]);return{n,f,s:f+3*s}}).filter(o=>o.f>.1).sort((p,q)=>p.s-q.s)[0];
+ if(best){a.el.tabIndex=-1;best.n.el.tabIndex=0;best.n.el.focus({preventScroll:true});const r=best.n.el.getBoundingClientRect();if(r.left<0||r.top<0||r.right>innerWidth||r.bottom>innerHeight-80){tx+=innerWidth/2-(r.left+r.right)/2;ty+=innerHeight/2-(r.top+r.bottom)/2;apply(true)}}});
+view.addEventListener("scroll",()=>view.scrollTo(0,0));addEventListener("resize",()=>frame(shown(),1.4,false));
+filter();frame(N,1.4,false);
+</script></html>
