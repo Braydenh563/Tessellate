@@ -42,7 +42,8 @@ FRONT_TOPICS: list[dict] = [
         "body": (
             "The corner companion is a small character with a place of its own, like a house cat. It perches on a panel or toolbar and rides with it as the page scrolls.\n"
             "## Choose and size\n- Choose who it is in Settings, Appearance, Atlas and faces, Corner companion: Off, You or The chat's persona.\n"
-            "- Atlas or Your own character, with a name and parts of its own, are the other choices.\n"
+            "- Atlas or Your own character, with a name and parts of its own, are the other choices. Edit your character is in its menu too.\n"
+            "- Your own character follows you to your other browsers; Saved companions stay on this device.\n"
             "- Companion size is Small, Medium or Large, or drag its corner handle. Double-click the handle for Medium.\n"
             "- On this device only: a phone keeps its own size.\n"
             "## Where it stays\n- Switching pages does not move it; it stays with its page, out of sight while you are elsewhere.\n"
@@ -284,6 +285,7 @@ FRONT_TOPICS: list[dict] = [
             "- Words change only the parts they name: \"no hat\" takes one off, \"a blue fox\" colours it. Undo goes back a step at a time.\n"
             "- The dice beside a companion's name gives it a random one that suits what it is.\n"
             "- Choose parts yourself sets each part, from kind of figure to shoes, and its colour; skin and hair take any colour (More colours).\n"
+            "- Parts the figure cannot wear, such as hair on a fox, are left out. Your pick is kept for when it can.\n"
             "## Settings\n- In Settings, Appearance, Atlas and faces, Avatar animation (Always, On hover, Off) sets blinking and moods.\n"
             "- Faces follow the pointer turns eyes and heads toward your mouse.\n"
             "- Face looks sets hair, brows and jaw: Neutral, Masculine or Feminine, never read from a name.\n"

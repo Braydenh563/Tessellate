@@ -286,7 +286,7 @@
     //: Any other move ends a flight where it is (`nameMarkBuddyThrow`).
     nmb.flight?.stop();
     const fromKind = nmb.perch;
-    const x = Math.round(Math.min(Math.max(0, spot.x), innerWidth - NMB_W));
+    const x = Math.round(nmb.wide.within(spot.x));
     //: A tuck behind the bottom bar is chosen below the box's own limit (its body is behind the bar, `bottom.top - NMB_SEAT`); clamped to the box it sat 14px higher than the chooser measured, head over the words it had cleared (L-ui-modernisation-2029: 42 px of words chosen, 561 settled at 1093x614).
     const y = Math.round(Math.min(Math.max(0, spot.y), innerHeight - NMB_H * Number(spot.legs !== "peek")));
     nameMarkBuddyShowMoved(buddy, x, y);

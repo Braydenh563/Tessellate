@@ -212,3 +212,67 @@ def test_a_tooltip_says_what_it_wears(tmp_path: Path):
     """, tmp_path)
     assert got["bad"] == []
     assert "dressed as Thor" in got["thor"] and "with an umbrella" in got["thor"]
+
+
+def test_the_pickers_leave_out_what_the_figure_cannot_wear(tmp_path: Path):
+    """L-general-8500: skin and hair were offered on a fox, whose drawing has neither. Every part left out changes nothing on that figure, and
+    skin, hair and a creature's colour are left in wherever they do."""
+    studio = (ROOT / "frontend" / "js" / "companion-studio.js").read_text(encoding="utf-8")
+    got = run(studio + DRAW + """
+    const wrong = [];
+    const options = Object.fromEntries(PROFILE_LOOK_PARTS.map(([key, , list]) => [key, list()]));
+    for (const kind of [...options.kind, ""]) {
+      const base = kind ? { kind } : {};
+      const idle = K.nameMarkIdleParts("Marisol", base);
+      for (const key of ["skin", "hair", "hairtone", "ears", "coat"]) {
+        const changes = new Set(options[key].filter((value) => value !== "none").map((value) => draw({ ...base, [key]: value }))).size > 1;
+        if (changes === idle.includes(key)) wrong.push(`${kind || "from the name"} ${key} ${changes}`);
+      }
+    }
+    console.log(JSON.stringify(wrong));
+    """, tmp_path)
+    assert got == []
+
+
+def test_a_coat_kept_from_a_creature_leaves_a_person_alone(tmp_path: Path):
+    """A black coat picked for a cat and kept turned a person's mouth and lashes white."""
+    got = run(DRAW + """
+    console.log(JSON.stringify(["person", "elf"].map((kind) => draw({ kind, coat: "black" }) === draw({ kind }))));
+    """, tmp_path)
+    assert got == [True, True]
+
+
+def test_a_hat_and_a_held_thing_count_where_it_stands():
+    """L-general-8500: only the 64 by 92 box counted, so a hat stood over words and an umbrella went past a phone's edge."""
+    shape = (ROOT / "frontend/js/avatars-shape.js").read_text(encoding="utf-8")
+    start = shape.index("  nmb.wide = {")
+    wide = shape[start : shape.index("\n  };\n", start) + 6]
+    script = f"""
+const NMB_W = 64, NMB_DROP = 0, innerWidth = 390;
+const nmb = {{ scale: 1 }};
+{wide}
+nmb.wide.read = function () {{ return Object.assign(this, this.now); }};
+const at = (now, x) => {{ nmb.wide.now = now; return [nmb.wide.within(x), nmb.wide.boxes(100, 100, "stand", "").length]; }};
+const plain = {{ left: 0, top: 9, right: 9 }}, umbrella = {{ left: 1, top: 9, right: 24 }}, hat = {{ left: 1, top: 22, right: 9 }};
+console.log(JSON.stringify([at(plain, 100), at(umbrella, 390), at(hat, -5), nmb.wide.boxes(100, 100, "sit", "peek").length, nmb.wide.boxes(100, 100, "stand", "")[0].top]));
+"""
+    node = shutil.which("node")
+    if not node:
+        pytest.skip("node is not installed")
+    done = subprocess.run([node, "-e", script], capture_output=True, text=True, check=True)
+    assert json.loads(done.stdout) == [[100, 0], [390 - 64 - 24, 1], [1, 1], 0, 82]
+    assert "nmb.wide?.boxes(x, y, pose, legs)" in shape, "the placement asks for it"
+    assert "nmb.wide.within(spot.x)" in (ROOT / "frontend/js/avatars-travel.js").read_text(encoding="utf-8"), "a move stays in the window"
+
+
+def test_the_menu_edits_your_own_character():
+    menu = (ROOT / "frontend/js/companion-menu.js").read_text(encoding="utf-8")
+    assert 'who === "custom" || who === "me"' in menu
+    assert "`ph:pencil-simple ${label}`, run: () => nameMarkBuddyMakeIt(who)" in menu
+
+
+def test_a_search_lands_on_a_row_with_no_box_of_its_own():
+    """A label drawn as `display: contents` has no place to scroll to: the row is landed on."""
+    find = (ROOT / "frontend/js/settings-find.js").read_text(encoding="utf-8")
+    assert 'el.getClientRects().length ? el : el.closest(".setting-row")' in find
+    assert "settingRowPeek" in (ROOT / "frontend/js/settings-pane-tools.js").read_text(encoding="utf-8")

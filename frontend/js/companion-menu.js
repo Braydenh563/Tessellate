@@ -344,17 +344,25 @@
               if (value === "custom" && !nameMarkBuddyMade("custom")) nameMarkBuddyMakeIt("custom");
             },
           })),
-        ...(nameMarkBuddyMade("me") ? [] : [{ label: "ph:user-circle-plus Create your avatar", run: () => nameMarkBuddyMakeIt("me") }]),
+        ...(who === "me" || nameMarkBuddyMade("me") ? [] : [{ label: "ph:user-circle-plus Create your avatar", run: () => nameMarkBuddyMakeIt("me") }]),
       ],
     });
-    //: The saved look, not the select's value: Settings' body is drawn only when it opens (INBOX 1501).
-    const look = appearancePref("atlas-look");
-    items.push({
-      group: "who",
-      label: "ph:coat-hanger Atlas look",
-      items: [["masculine", "Masculine"], ["feminine", "Feminine"], ["auto", "Auto: match your faces"]]
-        .map(([value, label]) => ({ ...pick(look === value, label), run: () => choose("atlas-look", value) })),
-    });
+    //: **How the one on screen looks** (L-general-8500: your own character's menu offered Atlas's look and no way to change its
+    //: own). Atlas has three, one press each; your character and your avatar open where they are made.
+    if (who === "custom" || who === "me") {
+      const made = nameMarkBuddyMade(who);
+      const label = who === "me" ? `${made ? "Edit" : "Create"} your avatar` : `${made ? "Edit" : "Make"} your character`;
+      items.push({ group: "who", label: `ph:pencil-simple ${label}`, run: () => nameMarkBuddyMakeIt(who) });
+    } else if (who !== "persona") {
+      //: The saved look, not the select's value: Settings' body is drawn only when it opens (INBOX 1501).
+      const look = appearancePref("atlas-look");
+      items.push({
+        group: "who",
+        label: "ph:coat-hanger Atlas look",
+        items: [["masculine", "Masculine"], ["feminine", "Feminine"], ["auto", "Auto: match your faces"]]
+          .map(([value, label]) => ({ ...pick(look === value, label), run: () => choose("atlas-look", value) })),
+      });
+    }
     const size = nmb.scale || 1;
     items.push({
       group: "who",

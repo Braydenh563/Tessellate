@@ -208,6 +208,8 @@
       oneTabStop(buttons);
       count.classList.add("hidden");
       if (typeof renderSettingResults === "function") renderSettingResults("");
+      clearTimeout(filterSettings.showTimer);
+      window.settingRowPeek?.(null);
       return;
     }
 
@@ -263,9 +265,12 @@
     //: 100 to 190 ms of the key that changed the match at 4x CPU, and a fast "dark mode" switched panes twice on the way
     //: (scratchpad/ui-sweeps/handlerlag.js). The result list and the nav filter above are already on screen.
     clearTimeout(filterSettings.showTimer);
-    if (first && first !== currentSettingsSection) {
+    const row = settingsFound ? renderSettingResults.found[0] : null;
+    if (first && (first !== currentSettingsSection || row)) {
       filterSettings.showTimer = setTimeout(function showFirstSettingsMatch() {
-        if (first !== currentSettingsSection && $("settings-search").value.trim().toLowerCase() === query) showSettingsSection(first, true);
+        if ($("settings-search").value.trim().toLowerCase() !== query) return;
+        if (first !== currentSettingsSection) showSettingsSection(first, true);
+        window.settingRowPeek?.(row);
       }, 160);
     }
   }

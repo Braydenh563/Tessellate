@@ -505,6 +505,7 @@ const MIRRORED_UI_EXTRAS = [
   "avatar-motion",
   "avatar-follow",
   "avatar-buddy",
+  "avatar-buddy-custom",
   "atlas-style",
   "assistant-avatar",
   "atlas-look",
@@ -578,11 +579,14 @@ let uiStateOnServer = null;
 
 //: The payload, built from `localStorage`, in `mirroredUiKeys()` order so two
 //: of these are comparable as strings.
+//: A value past what the notebook holds (`UI_VALUE_MAX`, routes_settings.py) is left out, never cut: half a character or half a
+//: stylesheet on the second browser is worse than none.
+const UI_VALUE_MAX = 4000;
 function uiStatePayload() {
   const state = {};
   for (const key of mirroredUiKeys()) {
     const value = prefs.get(key, null);
-    if (value != null) state[key] = String(value).slice(0, 400);
+    if (value != null && String(value).length <= UI_VALUE_MAX) state[key] = String(value);
   }
   return state;
 }
@@ -594,7 +598,7 @@ function uiStatePayload() {
 function uiStateFingerprint(state) {
   const out = {};
   for (const key of mirroredUiKeys()) {
-    if (state[key] != null) out[key] = String(state[key]).slice(0, 400);
+    if (state[key] != null) out[key] = String(state[key]);
   }
   return JSON.stringify(out);
 }
@@ -756,6 +760,11 @@ function applyRestoredLook() {
   applyPalette(appearancePref("palette"), false);
   renderBrandLogo();
   if (bgArtOn()) startBgArt();
+  //: The companion too, your own character's parts with it (L-general-8500).
+  const buddy = document.getElementById("nm-buddy");
+  if (buddy) delete buddy.dataset.seed;
+  window.nameMarkBuddyCustomReset?.();
+  window.syncNameMarkBuddy?.();
 }
 
 //: **Live sync between two open windows** (OPEN ledger 286). A change in one

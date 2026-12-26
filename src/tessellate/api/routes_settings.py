@@ -339,6 +339,10 @@ class SkillItem(BaseModel):
 #: Names a browser still reports (Chromium says "Asia/Calcutta" for Kolkata),
 #: stored as their current name; a tz database without the legacy links refuses them. Without this the
 #: whole startup PUT, week start and season included, was refused in India (L914).
+#: The longest one interface setting may be: a screen of custom CSS, or a character's every part. The browser's own
+#: `UI_VALUE_MAX` (ai-tools.js) leaves a longer one out of its copy.
+UI_VALUE_MAX = 4000
+
 _LEGACY_ZONES = {
     "Asia/Calcutta": "Asia/Kolkata", "Asia/Katmandu": "Asia/Kathmandu", "Asia/Saigon": "Asia/Ho_Chi_Minh",
     "Asia/Rangoon": "Asia/Yangon", "Asia/Dacca": "Asia/Dhaka", "Asia/Thimbu": "Asia/Thimphu",
@@ -753,7 +757,7 @@ class PreferencesBody(BaseModel):
         if len(value) > 80:
             raise ValueError("Too many interface settings")
         for key, item in value.items():
-            if len(str(key)) > 40 or len(str(item)) > 400:
+            if len(str(key)) > 40 or len(str(item)) > UI_VALUE_MAX:
                 raise ValueError(f"Interface setting {key!r} is too long")
         return value
 

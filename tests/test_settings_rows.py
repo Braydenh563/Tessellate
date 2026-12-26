@@ -106,6 +106,7 @@ NO_ROW = {
     "week_start_locale": "reported by the browser at startup; the First day of the week row overrides it",
     "season_locale": "reported by the browser at startup; the Seasons row overrides it",
     "semantic_engine_moved": "a status, not a choice: the old engine's files, listed under Old search files with Remove",
+    "locale_reads": "what the calendar rows' automatic choices come to, worked out for them to say; nothing to set",
     "semantic_choice_made": "set by the one-time download question; Download search by meaning is the row that changes the answer",
     # Edited as lists or documents in their own panes, not one control.
     "writing_dictionary": "the dictionary editor (Documents)",

@@ -16,7 +16,8 @@
     return {
       pack: NM_BACK[style.back || own.pack]?.behind, tailed: (full || own.tailUp) && own.tailed, behind: own.behind, marking: own.marking,
       facing: own.facing, crest: !(own.capped && headwear) && own.crest,
-      hairBehind: [...(hair.behind || []), ...((!hatOn && hair.tops) || [])], hairFalls: hair.falls, eyemask: worn.includes("eyemask") && NM_FACEWEAR.eyemask, dark: Boolean(beast?.patches || beast?.bandit || creature?.glow || nmDarkCoat(style)),
+      hairBehind: [...(hair.behind || []), ...((!hatOn && hair.tops) || [])], hairFalls: hair.falls, eyemask: worn.includes("eyemask") && NM_FACEWEAR.eyemask,
+      dark: Boolean(beast?.patches || beast?.bandit || creature?.glow || nmDarkCoat(creature, style)),
     };
   }
   function nmRows(ctx, parent, place, className) {
@@ -316,10 +317,12 @@
   //: What shut eyes and a drawn mouth are inked in: light on a dark patch, the screen's own light on a screen.
   const nmFaceInk = ({ art, creature }) => creature?.glow || (art.dark ? "#ffffff" : K.NM_CHAR_INK);
 
-  const nmLipInk = (creature, style) => creature?.glow || (nmDarkCoat(style) && !creature?.muzzle && !creature?.snout ? "#ffffff" : K.NM_CHAR_INK);
+  const nmLipInk = (creature, style) => creature?.glow || (nmDarkCoat(creature, style) && !creature?.muzzle && !creature?.snout ? "#ffffff" : K.NM_CHAR_INK);
   //: A black cat's face is drawn light, or it is not there at all.
-  function nmDarkCoat(style) {
-    return Boolean(K.NM_TONES[style.coat]) && K.nmLuma(K.NM_TONES[style.coat]) < 0.25;
+  //: Only a creature has a coat: one kept from before turned a person's mouth white.
+  function nmDarkCoat(creature, style) {
+    return Boolean(creature && !creature.human)
+      && Boolean(K.NM_TONES[style.coat]) && K.nmLuma(K.NM_TONES[style.coat]) < 0.25;
   }
   //: Half the way between the eyes: a frog's are out in the bulges on its head.
   const nmEyeSpread = (creature, rolled) => creature?.eyeX ?? rolled;

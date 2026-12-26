@@ -225,8 +225,8 @@
   //: **A companion of your own** (INBOX 426 e, the owner: "add the ability to
   //: make a custom companion that isnt based off your name"). Any name, and
   //: the same parts as Your look (look, mood, hair, skin, clothes, headwear,
-  //: eyewear, what it holds), each "From its name" until you choose; kept on
-  //: this computer (`avatar-buddy-custom`), like the rest of Appearance.
+  //: eyewear, what it holds), each "From its name" until you choose; kept as
+  //: `avatar-buddy-custom`, and with your other settings, so another browser has it too.
   let nameMarkBuddyCustomCache = null;
   //: Forget the read copy, after another file wrote `avatar-buddy-custom`.
   function nameMarkBuddyCustomReset() {

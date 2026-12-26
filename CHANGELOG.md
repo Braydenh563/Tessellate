@@ -7,6 +7,9 @@ below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
 
+- Companion: your own character follows you to your other browsers (it was never sent), its menu edits it, the builder keeps the figure and Undo in view and leaves out parts the figure cannot wear, and a hat or an umbrella no longer hangs off the screen's edge or counts as empty space.
+- Settings: a search now lands on the exact row and opens the fold it is in, for every section ("companion" opened Themes; some rows were never landed on at all).
+- Settings kept with the app are sent whole or not at all: a value over 400 characters, such as a long custom CSS, was cut short.
 - Still open: Undo of an added task no longer writes over what was typed into the Inbox note since; asking what is still open on something reads your notes, not the Guide; the 3D spiral's hours follow the 12 or 24 hour setting.
 - Notes: saved filters are there again after a reload (they came back only when one more was saved).
 - Speed: scrolling a long list costs half the style work (3,000 notes at 4x CPU, 12 wheel ticks: 553 ms from 1,160), since a scroll no longer works out the look of every row.

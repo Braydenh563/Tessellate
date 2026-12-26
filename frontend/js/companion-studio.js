@@ -85,6 +85,36 @@
     return { ...one, read, write: keep, undo };
   }
 
+  //: The parts that change nothing on this figure: a fox has a coat, not skin and hair, and a person has no coat. Their pickers
+  //: step out; a pick kept there is drawn again with a figure that wears it (L-general-8500).
+  function idleParts(seed, style) {
+    const { animal, mutant } = AvatarKit.nameMarkTryOn(style, () => nameMood(seed || "You"));
+    const creature = animal && AvatarKit.NAME_MARK_CREATURES[animal];
+    if (creature && !creature.human) return ["skin", "hair", "hairtone", "ears"];
+    if (mutant) return [];
+    return creature?.hairFixed ? ["coat", "hair", "hairtone"] : ["coat"];
+  }
+
+  //: **The figure stays in sight while its parts are picked**: a small one stands at the top of an open fold, with Undo beside it.
+  function followOn(before, { seed, read }, undo) {
+    const bar = el("div", "look-follow");
+    const stand = el("div", "look-follow-figure");
+    const again = Object.assign(el("button", "ghost small", "Undo"), { type: "button" });
+    again.addEventListener("click", () => undo.click());
+    bar.append(stand, again);
+    before.before(bar);
+    const fold = bar.closest("details");
+    const paint = () => {
+      again.classList.toggle("hidden", undo.classList.contains("hidden"));
+      const key = JSON.stringify([seed(), read()]);
+      if (!fold.open || stand.dataset.drawn === key) return;
+      stand.dataset.drawn = key;
+      stand.replaceChildren(figure(seed(), 56, read()));
+    };
+    fold.addEventListener("toggle", paint);
+    return paint;
+  }
+
   const synced = [];
   //: Returns the style's own `write`, with Undo, for the Shuffle and Start over beside it.
   function nameMarkStudio(host, plain) {
@@ -118,16 +148,20 @@
     const top = el("div", "look-top");
     top.append(stage, form);
     host.append(top, fold);
+    const follow = [shelves, one.parts].map((below) => followOn(below, one, back));
     synced.push(() => {
       if (!host.isConnected) return;
+      follow.forEach((paint) => paint());
       const key = JSON.stringify([one.seed(), one.read()]);
       if (stage.dataset.drawn === key) return;
       stage.dataset.drawn = key;
       stage.replaceChildren(figure(one.seed(), 112, one.read()));
+      const idle = idleParts(one.seed(), one.read());
+      for (const part of one.parts.querySelectorAll("[data-look-part]")) part.classList.toggle("hidden", idle.includes(part.dataset.lookPart));
       if (fold.open) paintShelves(shelves, one);
     });
     return one;
   }
   nameMarkStudio.sync = () => synced.forEach((run) => run());
-  Object.assign(AvatarKit, { nameMarkStudio });
+  Object.assign(AvatarKit, { nameMarkIdleParts: idleParts, nameMarkStudio });
 })();

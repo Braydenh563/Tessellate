@@ -300,10 +300,34 @@
     return out.concat(topics.slice(0, limit - out.length));
   }
 
+  //: **The pane behind the results stands at the first of them** ("companion" showed Appearance at its Themes, with the
+  //: companion four folds further down). Its fold opens for the look and shuts again at the next search, unless something
+  //: in it was used: a search is not a choice of what stays open.
+  function settingRowPeek(row) {
+    if (row && settingRowPeek.at === row.el) return;
+    settingRowPeek.at = row?.el;
+    settingRowPeek.shut?.();
+    if (!row || settingRowIsTopic(row) || !row.el.isConnected) return;
+    const fold = row.el.closest("details:not([open])");
+    if (fold) {
+      fold.open = true;
+      const keep = () => { settingRowPeek.shut = null; };
+      settingRowPeek.shut = () => {
+        settingRowPeek.shut = null;
+        fold.open = false;
+      };
+      for (const type of ["pointerdown", "keydown", "change"]) fold.addEventListener(type, keep, { once: true });
+    }
+    //: Its section's head first, so the tab row marks that section, then the row itself if it is further down than a screen.
+    row.el.closest("details, .settings-group")?.scrollIntoView({ block: "start" });
+    (row.el.closest(".setting-row") || row.el).scrollIntoView({ block: "nearest" });
+  }
+
   //: Open the section and bring the setting into view. `flashRevealed` scrolls
   //: only when it is not already in the window and draws the same ring every
   //: catalogue deep link draws.
   function openSettingRow(row) {
+    settingRowPeek.shut = null;
     if (row.el.isConnected && window.openAppearancePanel?.reveal?.(row.el)) return;
     showSettingsSection(row.section);
     requestAnimationFrame(() => {
@@ -311,11 +335,14 @@
       if (!el.isConnected) return;
       for (let fold = el.closest("details"); fold; fold = fold.parentElement?.closest("details")) fold.open = true;
       window.toolGroupOpen?.(el);
-      if (!el.getClientRects().length) return;
+      //: A label whose row lays its parts out itself (`display: contents`: a switch or a button beside its words) has no box
+      //: of its own, and a search that picked it went nowhere: the row is what is shown and ringed.
+      const shown = el.getClientRects().length ? el : el.closest(".setting-row");
+      if (!shown?.getClientRects().length) return;
       const panel = el.closest(".appearance-panel-body");
       //: The panel scrolls inside the window, so "in the window" is not "in view" there.
-      if (panel) panel.scrollTop += el.getBoundingClientRect().top - panel.getBoundingClientRect().top - 12;
-      flashRevealed(el);
+      if (panel) panel.scrollTop += shown.getBoundingClientRect().top - panel.getBoundingClientRect().top - 12;
+      flashRevealed(shown);
       //: The row's control, not its words (OPEN, a11y: "Accent colour" landed on its
       //: DIV): a `.setting-label` stands beside its control inside `.setting-row`, and
       //: a control can be a button group (the swatches), whose chosen button is the
@@ -328,8 +355,8 @@
       if (control && control.getClientRects().length) {
         (typeof focusSelect === "function" && control.tagName === "SELECT" ? focusSelect : (c) => c.focus({ preventScroll: true }))(control);
       } else {
-        el.tabIndex = -1;
-        el.focus({ preventScroll: true });
+        shown.tabIndex = -1;
+        shown.focus({ preventScroll: true });
       }
     });
   }
@@ -750,5 +777,6 @@
   //: The file's whole surface: what other files and the stand-ins call (ranked row 37a).
   //: One property of the scan object, not a global of its own (the global-name cap).
   settingRowsScan.warmSoon = settingRowsWarmSoon;
-  Object.assign(window, { settingRowsDrop: (el) => settingRowsScan.panes.delete(el), findSettings, openSettingRow, renderHelpTopics, renderSettingResults, settingQueryAlts, settingResultsKey, settingRowIsTopic, settingRowText, settingRowsScan, settingsSectionOpened });
+  Object.assign(window, { settingRowsDrop: (el) => settingRowsScan.panes.delete(el), findSettings, openSettingRow, renderHelpTopics, renderSettingResults, settingQueryAlts, settingResultsKey, settingRowIsTopic,
+    settingRowPeek, settingRowText, settingRowsScan, settingsSectionOpened });
 })();
