@@ -35,6 +35,8 @@ with its owner named in the entry.
 
 ## Open items
 
+2000. **"Until March" on a repeat (w-tasklines-1226, L-general-6351).** Kept as stopping before 1 March ("through March" and
+    "the end of March" take March in), and said back as the date. Recommendation, taken: keep; the owner may say otherwise.
 1999. **The owner to hub 15, 2026-12-26 09:56Z:** "should hub b open its own pr from 399?" Answered yes: from its own branch
     into `claude/hub-1219-ledger`, as hub A did with 400; passed on to hub B word for word.
     **Asked of the owner by hub 15, 2026-12-26 10:03Z:** (a) L-ui-modernisation-6951: button words inside cards go from

@@ -122,8 +122,8 @@
   //: not answer within BRIEF_WAIT_MS: the toast is the reminder, and a busy
   //: server (a model answering) must not hold it back (review of L-general-11).
   //: The notes and what is open are two lookups, so whichever came is shown.
-  async function reminderBrief(id) {
-    const late = new Promise((done) => setTimeout(() => done(null), BRIEF_WAIT_MS));
+  async function reminderBrief(id, wait = BRIEF_WAIT_MS) {
+    const late = new Promise((done) => setTimeout(() => done(null), wait));
     const inTime = (path) => Promise.race([apiJson(path, { silent: true }).catch(() => null), late]);
     const [about, open] = await Promise.all([inTime(`/reminders/${id}/brief`), inTime(`/reminders/${id}/brief/promises`)]);
     const brief = { names: about?.names?.length ? about.names : open?.names || [], notes: about?.notes || [], promises: open?.promises || [] };
@@ -337,6 +337,20 @@
 
   //: The file's whole surface: what other files and the stand-ins call (ranked row 37a).
   announceReminders.notice = syncNotice;
+  //: From the Reminders list, before it is due (shell-reminders.js).
+  announceReminders.brief = async (reminder) => {
+    const brief = await reminderBrief(reminder.id, 10 * BRIEF_WAIT_MS); // asked for, so it waits for a busy server
+    return brief ? reminderBriefSheet(reminder, brief) : toast("Nothing to show: those notes may have been deleted.");
+  };
+  //: Read up before it is due, not only from the toast when it is: "2 notes about Tom Bright" opens the same sheet.
+  //: Built here, not in the list's own file, which every launch loads.
+  announceReminders.chip = (facts, reminder) => {
+    const { names, notes } = reminder.brief;
+    const who = names.length > 2 ? `${names[0]} and ${names.length - 1} more` : names.join(" and ");
+    const known = chip(`ph:notebook ${nounCount(notes, "note")} about ${who}`, "link", () => announceReminders.brief(reminder));
+    known.title = `Read what your notes say about ${names.join(", ")}`;
+    facts.appendChild(known);
+  };
   offerStartWith.change = changeStartWith;
   Object.assign(window, { announceReminders, offerStartWith });
 })();

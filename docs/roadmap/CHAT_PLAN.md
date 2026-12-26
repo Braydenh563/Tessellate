@@ -1845,7 +1845,7 @@ more"; volunteered insight "should be togglable and also dynamic".
 | B30 | "Why this answer": the intent, notes, shape and time, as a job's lines (INBOX 805) | Every answer |
 | B31 | "Wrong fact" on any line, feeding the audit (decision 68) | Suppressed next turn |
 | B32 | "Pin as true": the person's word beats any inference | Quoted as theirs |
-| B40 | A rating on each answer adds it to the gold set; a weekly answer gallery is published for the owner | The gallery link in the PR |
+| B40 | Taken out 2026-12-26: a rating wrote the answer to a file nothing read. Wrong fact and Pin as true (B31, B32) are the ratings that change an answer | No route or menu item left |
 | B41 | INBOX 1300 C16, C26: "make more variations and make it compose the message like an ai"; greeting sub line rotates, composed (wire unused `composer_voice.today_line` into `dashboard.js:463`), pools grown by composition | No repeat in 20 asks |
 
 Owner: the Atlas agent (brief-assistant, running) builds 70, then B1 to B12

@@ -898,7 +898,7 @@ function previewBlocks(text) {
   return String(text || "")
     .replace(/^(```|~~~)[^\n]*\n([\s\S]*?)(?:\n\1[^\n]*|(?![\s\S]))/gm, "$2")
     .replace(/\$\$[\s\S]*?\$\$/g, "formula")
-    .replace(/^([ \t]*[-*+][ \t]+)\[[ xX]\][ \t]+/gm, "$1")
+    .replace(/^([ \t]*(?:[-*+]|\d+[.)])[ \t]+)\[[ xX]\][ \t]+/gm, "$1")
     .replace(/^[ \t]*\|?[ \t]*:?-{2,}:?[ \t]*(?:\|[ \t]*:?-{2,}:?[ \t]*)*\|?[ \t]*$/gm, "")
     .replace(/^[ \t]*\|(.*)\|[ \t]*$/gm, (_row, cells) => cells.split("|").map((cell) => cell.trim()).filter(Boolean).join(" · "));
 }
@@ -985,11 +985,13 @@ async function loadReminders() {
   //: done list pages on the server, so it asks with `q` and its total counts the matches.
   const q = ($("reminder-search")?.value || "").trim();
   remindersDone.q = q ? `&q=${encodeURIComponent(q)}` : "";
-  const [openRows, donePage] = await Promise.all([
+  const [openRows, donePage, briefs] = await Promise.all([
     openReminders(0).then((rows) => (q ? rows.filter((r) => loadReminders.matches(r, q)) : rows)).catch(() => null),
     api(`/reminders?only_done=true&limit=${wantDone ? remindersDone.page : `${REMINDERS_SHORT}&newest=true`}${remindersDone.q}`)
       .then(async (r) => ({ rows: await r.json(), total: Number(r.headers.get("X-Total-Count")) || 0, cursor: r.headers.get("X-Next-Cursor") }))
       .catch(() => null),
+    //: What the notes hold on whoever each names. An extra: without it the list is whole.
+    apiJson("/reminders/briefs", { silent: true }).catch(() => null),
   ]);
   if (token !== remindersDone.token) return;
   clearSkeletons($("reminder-groups"));
@@ -1005,7 +1007,8 @@ async function loadReminders() {
   const held = reminderFocusHeld(groupsBox);
   reminderRows.begin(`${reminderFilter}|${q}`, groupsBox);
   groupsBox.replaceChildren();
-  const reminders = [...(reminderFilter === "done" ? [] : openRows), ...(wantDone ? donePage.rows : [])];
+  //: Copies, as the open list is kept between loads; the brief is part of each row's signature.
+  const reminders = [...(reminderFilter === "done" ? [] : openRows.map((r) => ({ ...r, brief: briefs?.[r.id] }))), ...(wantDone ? donePage.rows : [])];
   const everything = openRows.length + donePage.total;
   $("reminders-empty").classList.toggle("hidden", everything > 0 || !!q);
   $("reminder-clear-done").classList.toggle("hidden", !donePage.total || !wantDone); // with the done rows it clears
@@ -1060,7 +1063,7 @@ loadReminders.draw = function drawReminderGroups(groupsBox, groups, doneTotal) {
     count.textContent = label === "Done" ? doneTotal : items.length;
     heading.append(text, ...(label === "Done recently" ? [] : [count])); // five of them is not a count of anything
     if (label === "Overdue") {
-      const triage = smallButton("ph:funnel Sort out", "Keep, drop or reschedule each", () =>
+      const triage = smallButton("ph:funnel Sort out", "Keep, bin or reschedule each", () =>
         loadReminders.act("triage", items)
       );
       heading.appendChild(triage);
@@ -1150,7 +1153,6 @@ loadReminders.tick = (reminder, checkbox) => lazyScript("/js/reminder-edit.js").
 
 //: The reminders whose time was assumed (quickadd.js `qaAssume`), by the time they were given: a time changed since is the person's own.
 loadReminders.assumed = (reminder) => JSON.parse(prefs.get("assumedTimes") || "{}")[reminder.id] === reminder.due_at;
-loadReminders.assumed.mark = (made, slots) => slots?.assumed && made?.id && prefs.set("assumedTimes", JSON.stringify({ ...JSON.parse(prefs.get("assumedTimes") || "{}"), [made.id]: made.due_at }));
 
 function reminderItem(reminder, label) {
   const li = document.createElement("li");
@@ -1310,6 +1312,7 @@ reminderItem.facts = (reminder, text, target, edit, label) => {
     noteChip.title = target.label.replace(/^ph:\S+ /, "");
     facts.appendChild(noteChip);
   }
+  if (!reminder.done && reminder.brief) lazyScript("/js/reminder-notify.js").then((ok) => ok && announceReminders.chip(facts, reminder));
   if (!reminder.done && loadReminders.assumed(reminder)) facts.appendChild(chip("Time assumed · change", "link", () => edit()));
   return facts;
 };

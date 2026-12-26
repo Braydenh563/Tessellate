@@ -33,7 +33,7 @@ from collections.abc import Iterator
 from contextlib import contextmanager
 
 from tessellate.core.listing import listed, numbered
-from tessellate.core.lazyre import lazy_compile
+from tessellate.core.lazyre import lazy_compile, outside
 from datetime import date, datetime
 
 from tessellate.ai import day_sense, quote_marks
@@ -190,30 +190,12 @@ def _in_title(match: re.Match) -> bool:
     return bool(_TITLE_NEXT.match(match.string, match.end()))
 
 
-def _shift_part(text: str) -> str:
-    out = []
-    cursor = 0
-    for match in _KEEP.finditer(text):
-        out.append(_shift_words(text[cursor:match.start()]))
-        out.append(match.group(0))
-        cursor = match.end()
-    out.append(_shift_words(text[cursor:]))
-    return "".join(out)
-
-
 def shift_person(text: str, quoted: bool = False) -> str:
     """`text` with the writer's first person said as the reader's second.
     `quoted`: the whole text is someone else's words, so nothing changes."""
     if quoted or not text:
         return text
-    out = []
-    cursor = 0
-    for match in _THEIRS.finditer(text):
-        out.append(_shift_part(text[cursor:match.start()]))
-        out.append(match.group(0))
-        cursor = match.end()
-    out.append(_shift_part(text[cursor:]))
-    return "".join(out)
+    return outside(_THEIRS, lambda part: outside(_KEEP, _shift_words, part), text)
 
 
 #: "you called mum, she was fine": two sentences joined by a comma alone. Only a comma before a

@@ -17989,10 +17989,6 @@ button.library-image-text:is(:hover, :focus-visible) {
 .contents-section {
   scroll-margin-top: calc(var(--space-9) + var(--space-6));
 }
-/* A category's dot takes the room of a glyph, so every heading's name starts at one edge. */
-.contents-heading > .contents-dot {
-  margin-inline: 0.2em;
-}
 .contents-row .contents-label {
   font-size: var(--text-lg);
   font-weight: 500;
@@ -18121,6 +18117,30 @@ button.library-image-text:is(:hover, :focus-visible) {
   margin: var(--space-3) var(--space-2) var(--space-1);
   font-size: var(--text-sm);
   color: var(--muted);
+}
+
+/* "Link Ada Lovelace?" under a name typed without "@" (name-offer.js): a popover at the caret. */
+.name-offer {
+  position: fixed;
+  z-index: var(--layer-menu);
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  max-width: calc(100vw - var(--space-5));
+  padding: var(--space-2);
+  background: var(--card);
+  border: 1px solid var(--glass-border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-md);
+}
+.name-offer > kbd {
+  align-self: center;
+}
+
+@media (pointer: coarse) {
+  .name-offer > kbd {
+    display: none;
+  }
 }
 
 /* A fact the same on every row is not drawn (`rowActions.sameOnEvery`, sheets-selects.js; DESIGN.md, "At rest"). */
