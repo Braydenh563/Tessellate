@@ -1275,7 +1275,9 @@ function openSheet({ label, sub = "", name, build, variant = "", modal = true, r
     //: **One Escape, one sheet.** A sheet can open over a sheet (a ⋯ action
     //: sheet over the note page, INBOX 392), and every sheet's listener is
     //: on the document, so one Escape closed both. Only the topmost answers.
-    const sheets = document.querySelectorAll(".sheet-overlay:not(.sheet-leaving)");
+    //: Not a shut one: the dialogs a phone shows as sheets keep the class while hidden, and one moved to the end
+    //: of the body (`liftOpenedDialogs`) then swallowed every Escape.
+    const sheets = document.querySelectorAll(".sheet-overlay:not(.sheet-leaving):not(.hidden)");
     if ((sheets.length && sheets[sheets.length - 1] !== overlay) || [...document.querySelectorAll(".confirm-overlay, .icon-picker")].some((o) => overlay.compareDocumentPosition(o) & Node.DOCUMENT_POSITION_FOLLOWING)) return;
     //: A dialog over this sheet (Connect to… over the Blocks list) takes the Escape too.
     //: A ⋯ menu open over the sheet takes its own Escape (an entity page's).

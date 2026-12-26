@@ -59,3 +59,17 @@ def test_an_undo_in_a_touch_sheet_is_never_faded_out():
     body = frontend_text("status.js")
     body = body[body.index("function toastYield"):body.index('document.addEventListener("focusin", (e) => toastYield')]
     assert 'matchMedia("(hover: none)")' in body and 'toggle("is-yielding", covers && !lift)' in body and 'if (lift) box.classList.add("is-above")' in body
+
+
+def test_a_dialog_opened_from_a_note_page_is_drawn_over_it():
+    """A phone's Connections and History opened under the note's page: nothing seemed to happen."""
+    scroll = frontend_text("navigation-scroll.js")
+    assert "liftOpenedDialogs();" in scroll and "document.body.append(overlay)" in scroll
+    #: A shut dialog keeps the sheet class, so "the top sheet" must skip it or Escape is swallowed.
+    assert ".sheet-overlay:not(.sheet-leaving):not(.hidden)" in frontend_text("phone-shell.js")
+
+
+def test_what_the_note_page_menu_shows_elsewhere_closes_the_page_first():
+    assert "notePageClose()" in frontend_text("navigation-tabs.js").replace("?.", "")
+    assert "notePageClose?.();" in frontend_text("note-panels.js")
+    assert "function toggleInline" in frontend_text("entry-menu.js")

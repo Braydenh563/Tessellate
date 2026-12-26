@@ -37,6 +37,8 @@
   function toggleNotePanel(entry, kind) {
     const open = notePanel.id === entry.id && notePanel.kind === kind;
     Object.assign(notePanel, open ? { id: null, kind: null } : { id: entry.id, kind });
+    //: The panel is drawn on the list's row, which a phone's note page covers: from the page's menu nothing showed.
+    notePageClose?.();
     renderEntries();
     return !open;
   }

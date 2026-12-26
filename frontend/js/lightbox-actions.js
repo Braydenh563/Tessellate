@@ -5,6 +5,7 @@
 (() => {
   async function reevaluateEntry(entry) {
     closeActionMenus();
+    notePageClose?.(); //: what it finds is shown under the list's row, which a phone's note page covers
     toast("Atlas is reading this note…");
     // Show a spinner on this exact card while the AI works.
     busyEntryId = entry.id;

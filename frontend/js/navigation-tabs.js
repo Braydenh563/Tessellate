@@ -187,6 +187,8 @@ async function switchTab(name) {
   if (!(await confirmLeavingUnsavedWork(name))) return;
   //: Boards are a page of the Library, with no tab of their own: "Open the whiteboard" still says the old name.
   if (name === "whiteboard") return switchTab("library").then(() => document.querySelector('#library-subtabs [data-target="library-view-whiteboard"]')?.click());
+  //: A phone's note page covers the window: left up, "Show in graph" from its menu opened the graph under it.
+  if (name !== prefs.get("activeTab", null) && typeof notePageClose !== "undefined") notePageClose?.();
   surfaceBuild(name);
   SURFACES.idleArm();
   infoOff(); refreshAiGreeting.closeLook(name); //: the hero's look panel previews the dashboard
