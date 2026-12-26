@@ -16,12 +16,12 @@ marked `captions` and skipped without the URL, the shape of
 **The window is whisper.cpp `stream`'s idea, in our shape.** `stream` (MIT,
 ggml authors) samples the microphone itself through SDL; the browser owns the
 microphone here, so the page posts 16 kHz mono PCM chunks and this module
-keeps the rolling window: every `STEP_MS` of new audio the last `LENGTH_MS`
-go to the helper as one WAV, with `audio_ctx` cut to the window, never under `AUDIO_CTX_FLOOR` (the encoder
+keeps the rolling window: every `STEP_MS` of new audio the window (`LENGTH_MS`,
+or up to `BACKLOG_MS` of what waited) goes to the helper as one WAV, with `audio_ctx` cut to the window, never under `AUDIO_CTX_FLOOR` (the encoder
 otherwise always works a full 30 s; measured 2.25 s to 0.72 s for a 5 s window
 on tiny.en, caption82-1010.md). At most one request is in flight: a chunk that
-arrives meanwhile only extends the buffer, so latency never queues. A pause, or
-a full window, commits the running line and starts the next, so the text a
+arrives meanwhile only extends the buffer (the page sends it without waiting),
+so latency never queues. A pause, or a full window, commits the running line and starts the next, so the text a
 person has read never moves.
 
 **Audio stays local by construction**: a helper URL that is not on this
@@ -56,6 +56,10 @@ BYTES_PER_MS = SAMPLE_RATE * 2 // 1000  # 16-bit mono
 #: New audio between two helper calls, and the window each call carries.
 STEP_MS = 700
 LENGTH_MS = 6000
+#: The most one call carries when the helper has fallen behind: what waited is read, not dropped.
+BACKLOG_MS = 2 * LENGTH_MS
+#: How long Stop waits for the call that is out before it saves without its answer.
+STOP_WAIT_SECONDS = 10.0
 #: The least encoder context a window is read with: cut to the window itself Whisper loops and invents
 #: (51% of words wrong on clips up to 6 s, 13% at this floor, and faster for not looping).
 AUDIO_CTX_FLOOR = 512
@@ -191,6 +195,12 @@ class Session:
     lines: list[str] = field(default_factory=list)
     failures: int = 0
     inflight: bool = False
+    #: Bytes of `pcm` the call that is out has read, and where speech that came
+    #: after it began: closing the line drops the first and keeps the second.
+    sent: int = 0
+    late_start: int | None = None
+    #: Set while no call is out; `flush` waits on it.
+    idle: threading.Event = field(default_factory=threading.Event)
     stopped: bool = False
     #: The app's own helper is still starting (model load, about 5 s): `begin` answers at once and the
     #: audio chunks are kept, not sent, until it is up (L-general-579). `warm_error` is a failed start.
@@ -266,14 +276,18 @@ class Session:
 
     def _trim(self) -> None:
         del self.pcm[: max(0, len(self.pcm) - KEEP_MS * BYTES_PER_MS)]
+        self.sent = 0
 
     def _commit(self) -> None:
         if self.running:
             self.lines.append(self.running)
             self.timings.append((self.line_start, self.heard_ms))
             self.running = ""
-        self._trim()
-        self.voiced = False
+        del self.pcm[: max(0, self.sent - KEEP_MS * BYTES_PER_MS)]
+        self.sent = 0
+        self.voiced = self.late_start is not None
+        if self.late_start is not None:
+            self.line_start, self.late_start = self.late_start, None
 
     def _hear(self, chunk: bytes) -> None:
         """Take a chunk into the window and the silence count (lock held)."""
@@ -295,6 +309,8 @@ class Session:
                 self.line_start = before
             self.silent_ms = 0
             self.voiced = self.dirty = True
+            if self.inflight and self.late_start is None:
+                self.late_start = before
         else:
             self.silent_ms += len(chunk) // BYTES_PER_MS
 
@@ -308,15 +324,23 @@ class Session:
         if not (closing or due):
             return None, False
         if closing and not self.dirty:
+            self.sent = len(self.pcm)
             self._commit()  # nothing new since the last answer: just close it
             return None, False
+        return self._take(), closing
+
+    def _take(self) -> bytes:
+        """The window for one call, marked as out (lock held)."""
         self.inflight, self.dirty, self.asked_ms = True, False, self.heard_ms
-        return bytes(self.pcm[-LENGTH_MS * BYTES_PER_MS :]), closing
+        self.sent, self.late_start = len(self.pcm), None
+        self.idle.clear()
+        return bytes(self.pcm[-BACKLOG_MS * BYTES_PER_MS :])
 
     def _settle(self, text: str | None, error: CaptionsError | None, closing: bool) -> dict:
         """Apply the helper's answer (or failure) and answer the page."""
         with self.lock:
             self.inflight = False
+            self.idle.set()
             if error is None:
                 self.failures = 0
                 self.running = text or self.running
@@ -350,11 +374,32 @@ class Session:
             window, closing = self._plan()
             if window is None:
                 return self.view(**({"busy": True} if busy else {}))
+        return self._settle(*_read(window), closing)
+
+    def flush(self) -> None:
+        """At Stop: wait for the call that is out, then read what was said since."""
+        deadline = time.monotonic() + STOP_WAIT_SECONDS
+        while True:
+            with self.lock:
+                if not self.inflight:
+                    if self.warming or self.warm_error is not None or not self.dirty:
+                        return
+                    window = self._take()
+                    break
+            if not self.idle.wait(max(0.0, deadline - time.monotonic())):
+                return
         try:
-            text, error = infer(window, audio_ctx=min(1500, max(AUDIO_CTX_FLOOR, len(window) // BYTES_PER_MS // 20 + 64))), None
-        except CaptionsError as exc:
-            text, error = None, exc
-        return self._settle(text, error, closing)
+            self._settle(*_read(window), closing=True)
+        except CaptionsError:  # the fifth failure running: keep what is already written
+            logger.info("captions: the last words could not be read")
+
+
+def _read(window: bytes) -> "tuple[str | None, CaptionsError | None]":
+    """One window to the helper, its encoder context cut to the window."""
+    try:
+        return infer(window, audio_ctx=min(1500, max(AUDIO_CTX_FLOOR, len(window) // BYTES_PER_MS // 20 + 64))), None
+    except CaptionsError as exc:
+        return None, exc
 
 
 def infer(pcm: bytes, audio_ctx: int = 0) -> str:
