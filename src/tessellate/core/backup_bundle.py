@@ -117,6 +117,7 @@ KEPT_ON_RESTORE = frozenset(
         "semantic_auto_install",
         "bundled_off",
         "desktop_companion",
+        "desktop_companion_remark_day",
         "show_console_on_startup",
         "close_to_tray",
         "new_window_on_launch",
@@ -127,6 +128,8 @@ KEPT_ON_RESTORE = frozenset(
         "allow_lan",
         "allowed_hosts",
         "local_name",
+        #: Each serial opens a calendar link: one handed out, renewed or stopped here stays as it is here.
+        "reminder_feeds",
         "fallback_endpoints",
         "llm_provider",
         "web_browser_reads",
@@ -175,6 +178,8 @@ _RESTORED = frozenset(
         "ocr_engine",
         "ocr_language",
         "ocr_model",
+        #: When each person's or subject's room was last looked at, by the ids that come back with the notes.
+        "rooms_looked",
         "sample_notebook_added",
         "sample_notebook_categories",
         "sampling_overrides",
