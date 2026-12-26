@@ -130,3 +130,9 @@ def test_the_same_thing_said_twice_or_already_set_is_listed_once(client):
     assert _said(client) == [("Send Priya the sensor quote", "2026-08-20")]
     client.post("/reminders", json={"text": "send priya the sensor quote", "due_at": "2026-08-20T09:00:00Z"})
     assert _noted(client) == []
+
+
+def test_a_day_a_clause_is_only_about_is_no_plan(client):
+    _write(client, "A five-line journal\n\nOne line each: what I learned, what I am grateful for, what tomorrow needs.")
+    _write(client, "Call the vet tomorrow")
+    assert [text for text, _ in _said(client)] == ["Call the vet"]
