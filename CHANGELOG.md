@@ -8,7 +8,7 @@ below). Versioning is `0.x` while the app stabilises.
 ## [Unreleased]
 
 - A meeting sheet opened from the Dashboard is headed by the meeting's title, and Date and people opens from there too.
-- Changing text size, spacing or zoom in Settings now shows a notice with Undo, as other looks do.
+- Changing text size, density, zoom, motion, border style and the other one-press looks in Settings now shows a notice with Undo.
 - Margin notes hidden with Not this are listed in Settings, Learned from your notes, each with Show again.
 - A note that is only an embed is named in lists by what it embeds, not by its raw ![[ ]] mark.
 - The constellation says each category's count on a past day too, under its name.

@@ -40,14 +40,6 @@
     appName.refresh();
   });
 
-  //: A choice kept on this device alone, with the toast and Undo the shared ones get from the server's answer.
-  function keptHere(key, change) {
-    const old = prefs.get(key, null);
-    change();
-    const now = prefs.get(key, null);
-    if (old !== now) ensureModule("settingsData").then(() => settingsPrefsSeen.onDevice(key, old, now));
-  }
-
   // Wave O: expanded appearance controls.
   onSurface("settings-appearance", () => {
     for (const b of document.querySelectorAll("#theme-seg button")) {
@@ -58,7 +50,7 @@
     }
     for (const b of document.querySelectorAll("#fontsize-seg button")) {
       b.addEventListener("click", () => {
-        keptHere("fontsize", () => prefs.set("fontsize", b.dataset.fontsize));
+        prefs.set("fontsize", b.dataset.fontsize);
         applyAppearance();
         renderAppearance();
       });
@@ -71,7 +63,8 @@
   });
   wire("density-seg").addEventListener("change", (e) => {
     //: Auto is no choice at all: the window's height decides.
-    keptHere("density", () => (e.target.value === "auto" ? prefs.remove("density") : prefs.set("density", e.target.value)));
+    if (e.target.value === "auto") prefs.remove("density");
+    else prefs.set("density", e.target.value);
     applyAppearance();
     renderAppearance();
   });
@@ -235,8 +228,26 @@
     clearTimeout(holdPlace.late);
     holdPlace.late = setTimeout(settle, 400);
   }
+  //: A look no `/preferences` answer reports (this device's own, or one that is not a theme's): compared around each
+  //: press on a row, for the same toast and Undo every other look has.
+  function noteOwnLooks(event) {
+    if (!event.target.closest?.(":is(.setting-row, .setting-check)")) return;
+    const rows = paintSettingRow.looks.map((row) => row.key).filter((key) => !LOOK_KEYS.includes(key));
+    const keys = [...new Set([...rows, "zoom", "avatar-buddy-size", "avatar-buddy-motion", "avatar-buddy-rest", "avatar-buddy-actions"])];
+    const before = keys.map((key) => prefs.get(key, null));
+    const look = Object.fromEntries(LOOK_KEYS.map((key) => [key, prefs.get(key, null)]));
+    setTimeout(() => {
+      const changes = keys.map((key, at) => ({ key, old: before[at], new: prefs.get(key, null) })).filter((c) => c.old !== c.new);
+      //: What the same press moved in a theme's look too (Motion off stills the background) goes in the one Undo.
+      if (changes.length) LOOK_KEYS.forEach((key) => prefs.get(key, null) !== look[key] && changes.push({ key, old: look[key], new: prefs.get(key, null) }));
+      if (changes.length) ensureModule("settingsData").then(() => settingsPrefsSeen.onDevice(changes));
+    });
+  }
   //: On the page, not on a pane: the Appearance panel takes the same rows out of the Settings window.
-  for (const type of ["click", "input", "change"]) document.addEventListener(type, holdPlace, true);
+  for (const type of ["click", "input", "change"]) {
+    document.addEventListener(type, holdPlace, true);
+    document.addEventListener(type, noteOwnLooks, true);
+  }
   onSurface("settings-appearance", () => {
     $("glass-looks").addEventListener("click", (event) => {
       const name = event.target.closest("button")?.dataset.glassLook;
@@ -314,10 +325,10 @@
   // All four routes go through app.js's setZoom, so the slider, the buttons, the
   // Ctrl+/- shortcut and the command palette cannot disagree about the range,
   // the step, or where the value is stored.
-  wire("zoom-slider").addEventListener("input", (e) => keptHere("zoom", () => setZoom(Number(e.target.value))));
-  wire("zoom-in").addEventListener("click", () => keptHere("zoom", () => nudgeZoom(1)));
-  wire("zoom-out").addEventListener("click", () => keptHere("zoom", () => nudgeZoom(-1)));
-  wire("zoom-reset").addEventListener("click", () => keptHere("zoom", () => setZoom(100)));
+  wire("zoom-slider").addEventListener("input", (e) => setZoom(Number(e.target.value)));
+  wire("zoom-in").addEventListener("click", () => nudgeZoom(1));
+  wire("zoom-out").addEventListener("click", () => nudgeZoom(-1));
+  wire("zoom-reset").addEventListener("click", () => setZoom(100));
   onSurface("settings-appearance", () => {
     for (const btn of document.querySelectorAll("#border-style-seg button")) {
       btn.addEventListener("click", () => {

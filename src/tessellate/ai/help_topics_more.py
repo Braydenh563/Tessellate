@@ -266,7 +266,7 @@ MORE_TOPICS: list[dict] = [
             "## Type and layout\n- The app's text size: Settings, Appearance, Text & layout, Text size. A document has its own.\n- Font: System, Serif, Literata, Mono, Arial, Readable, Lexend or OpenDyslexic.\n"
             "- Also Density, Line spacing, Line width, Corner rounding, Zoom, Border style and Shadow intensity.\n"
             "- Note text has a face of its own, and so has Code (Courier New).\n"
-            "- Text size, Density and Zoom carry a small screen: On this device only. A change to one offers Undo.\n"
+            "- Text size, Density and Zoom carry a small screen: On this device only. A change to a look offers Undo.\n"
             "## Effects\n- Effects & accessibility has Performance mode and Progress indicators; Glass has the kinds of glass, Opacity, Blur and Shine.\n"
             "- It also has Motion (Follow the system, Always on or Off) and Interface animations with Reveal replies.\n"
             "- Interface animations are on by default, and Reveal replies covers replies no model wrote.\n"

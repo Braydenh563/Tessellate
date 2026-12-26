@@ -958,7 +958,11 @@
     return text.length > 24 ? `${text.slice(0, 23)}…` : text;
   }
   const SETTING_NAMES = {
-    fontsize: "text size", density: "spacing",
+    fontsize: "text size", contrast: "high-contrast mode", perf: "performance mode", "ui-motion": "interface animations",
+    "reply-motion": "reveal replies", "panel-pos": "panels open where you left them", "panel-push": "move the app aside for a docked panel",
+    "progress-motion": "progress indicators", "avatar-motion": "avatar animation", "avatar-follow": "faces follow the pointer",
+    "avatar-buddy": "corner companion", "avatar-buddy-size": "companion size", "avatar-buddy-motion": "companion movement",
+    "avatar-buddy-rest": "motion at rest", "avatar-buddy-actions": "companion behaviour", "face-look": "face looks", "dash-mark": "dashboard mark",
     custom_templates: "templates", sensitive_filing: "topics that file themselves", bgArt: "background art", "bg-style": "background style",
     "bg-motion": "background motion", "bg-intensity": "background intensity", "bg-hour": "background time of day",
     "bg-pace": "background pace", "bg-colours": "background colours", "bg-sky": "background weather", "bg-year": "background season",
@@ -1070,13 +1074,23 @@
     const [was, now] = sent && !sent.has("ui_state") ? [{}, {}] : [before.ui_state || {}, data.ui_state || {}];
     const looks = [...new Set([...Object.keys(was), ...Object.keys(now)])]
       .filter((key) => (LOOK_KEYS.includes(key) || key === "themePreset") && was[key] !== now[key])
+      .filter((key) => {
+        const { [key]: said } = settingsPrefsSeen.said;
+        delete settingsPrefsSeen.said[key];
+        return said === undefined || said !== now[key];
+      })
       .map((key) => ({ key, old: was[key] ?? null, new: now[key] ?? null }));
     if (looks.length) noteSettingChange({ kind: "look", changes: looks });
   }
 
-  //: Text size, spacing and zoom stay on this device (`DEVICE_ONLY_KEYS`), so no `/preferences` answer carries them:
-  //: the control says its own change, for the same toast and Undo every other look has.
-  settingsPrefsSeen.onDevice = (key, old, now) => noteSettingChange({ kind: "look", changes: [{ key, old, new: now }] });
+  //: A look kept on this device, or not part of a theme (text size, zoom, motion), is in no `/preferences` diff above:
+  //: the pane reports it, for the same toast and Undo.
+  settingsPrefsSeen.onDevice = (changes) => {
+    for (const c of changes) if (LOOK_KEYS.includes(c.key)) settingsPrefsSeen.said[c.key] = c.new;
+    noteSettingChange({ kind: "look", changes });
+  };
+  //: Theme looks already said by the line above, so the `/preferences` answer that follows does not say them again.
+  settingsPrefsSeen.said = {};
 
   //: The change a coalescing tick continues, and the toast that will offer its Undo.
   const settingFresh = { last: null };
@@ -1283,6 +1297,17 @@
         //: The path a fresh load applies the look by (the saved themes' own Apply).
         applyThemeChoice(prefs.get("theme", "system"), false);
         applyAppearance();
+        //: What a control of its own draws besides `applyAppearance`.
+        if (kept.changes.some((c) => c.key === "contrast")) document.documentElement.dataset.contrast = prefs.get("contrast", "off");
+        if (kept.changes.some((c) => /^(atlas|face|assistant|dash|avatar)-/.test(c.key))) {
+          await ensureModule("characters");
+          await ensureModule("companionSettings");
+          atlasRepaint();
+          nameMarkRepaintAll();
+          repaintAssistantAvatars();
+          paintDashEmblem();
+          nameMarkBuddyMotionApply();
+        }
         settingsLookDrawn();
         //: The Undo's own copy to the notebook, sent now and marked, so the debounced mirror has nothing left to send. A
         //: 2.5 s busy window used to cover it and swallowed the next real change too (L-world-class-49).
