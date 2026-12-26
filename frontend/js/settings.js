@@ -703,6 +703,7 @@ const APPEARANCE_DEFAULTS = {
   fontsize: "normal",
   font: "system", // system | serif | mono
   density: "comfortable", // comfortable | compact | spacious
+  "palette-own": "", // "#rrggbb/kind": the colour your own palette is made from (own-palette.js)
   "note-font": "app", // app | serif | literata | readable | lexend | opendyslexic | mono: a note's own face (L-ui-modernisation-507)
   "code-font": "mono", // mono | courier: code's face, through `--mono`
   "read-leading": "normal", // tight | normal | roomy: a note's and a document's line height
@@ -942,6 +943,31 @@ const THEME_PRESETS = {
   rosewood: {
     label: "Rosewood",
     values: { palette: "rosewood", font: "serif", glass: "on", radius: "16" },
+  },
+  //: The six flat ones: each a ground of its own, one accent, and the shape that goes with it.
+  fjord: {
+    label: "Fjord",
+    values: { palette: "fjord", glass: "off", radius: "10" },
+  },
+  moss: {
+    label: "Moss Garden",
+    values: { palette: "moss", font: "literata", glass: "off", radius: "6", density: "spacious" },
+  },
+  pine: {
+    label: "Pine Forest",
+    values: { palette: "pine", glass: "on", radius: "16" },
+  },
+  dusk: {
+    label: "Dusk",
+    values: { palette: "dusk", glass: "on", radius: "14" },
+  },
+  cocoa: {
+    label: "Cocoa",
+    values: { palette: "cocoa", font: "serif", glass: "off", radius: "12" },
+  },
+  onyx: {
+    label: "Onyx",
+    values: { palette: "onyx", glass: "off", radius: "3" },
   },
 };
 
@@ -1551,9 +1577,9 @@ const PALETTES = [
   {
     id: "midnight",
     name: "Midnight",
-    note: "Deep navy and lamplight gold.",
-    light: { page: "linear-gradient(135deg,#eef1f8,#f4f2ec 45%,#eceff6)", card: "rgba(255,255,255,0.85)", accent: "#9a6a00", border: "rgba(20,28,51,0.15)" },
-    dark: { page: "linear-gradient(135deg,#0a0f1f,#0f1630 45%,#0b1226)", card: "rgba(22,30,56,0.85)", accent: "#f2c14e", border: "rgba(200,215,255,0.16)" },
+    note: "Deep navy under a pale moon.",
+    light: { page: "linear-gradient(135deg,#eef1f8,#f2f3f8 45%,#eceff6)", card: "rgba(255,255,255,0.85)", accent: "#3f4f8c", border: "rgba(20,28,51,0.15)" },
+    dark: { page: "linear-gradient(135deg,#0a0f1f,#0f1630 45%,#0b1226)", card: "rgba(22,30,56,0.85)", accent: "#b9c8f5", border: "rgba(200,215,255,0.16)" },
   },
   {
     id: "rosewood",
@@ -1569,13 +1595,56 @@ const PALETTES = [
     light: { page: "linear-gradient(135deg,#f2f3f5,#eceef1 45%,#e7e9ed)", card: "rgba(255,255,255,0.9)", accent: "#2b3441", border: "rgba(20,24,31,0.18)" },
     dark: { page: "linear-gradient(135deg,#0a0b0d,#101216 45%,#0c0e11)", card: "rgba(24,27,33,0.9)", accent: "#cdd5e0", border: "rgba(255,255,255,0.14)" },
   },
+  {
+    id: "fjord",
+    name: "Fjord",
+    note: "Slate water and low cloud.",
+    light: { page: "#e3e8ed", card: "#f8fafb", accent: "#35627c", border: "rgba(23,34,43,0.14)" },
+    dark: { page: "#151b21", card: "#1d252d", accent: "#8fbdd6", border: "rgba(228,235,240,0.13)" },
+  },
+  {
+    id: "moss",
+    name: "Moss",
+    note: "Lichen on a north wall.",
+    light: { page: "#e5e8dd", card: "#f9faf5", accent: "#55691c", border: "rgba(32,36,26,0.14)" },
+    dark: { page: "#161911", card: "#1f2318", accent: "#b5c96a", border: "rgba(233,236,223,0.13)" },
+  },
+  {
+    id: "pine",
+    name: "Pine",
+    note: "Deep woods, one coral.",
+    light: { page: "#e2ebe5", card: "#f9fbf9", accent: "#a9412b", border: "rgba(22,36,28,0.14)" },
+    dark: { page: "#0b1b15", card: "#11271e", accent: "#ff9d84", border: "rgba(227,239,232,0.13)" },
+  },
+  {
+    id: "dusk",
+    name: "Dusk",
+    note: "The blue hour and a rose.",
+    light: { page: "#e3e5ef", card: "#fafafd", accent: "#a0416a", border: "rgba(30,33,48,0.14)" },
+    dark: { page: "#161823", card: "#1f222f", accent: "#f29bb8", border: "rgba(232,233,242,0.13)" },
+  },
+  {
+    id: "cocoa",
+    name: "Cocoa",
+    note: "Warm brown, cool mint.",
+    light: { page: "#eae4df", card: "#fbf9f7", accent: "#14695a", border: "rgba(42,34,29,0.14)" },
+    dark: { page: "#1a1512", card: "#251f1b", accent: "#74d6bf", border: "rgba(239,233,228,0.13)" },
+  },
+  {
+    id: "onyx",
+    name: "Onyx",
+    note: "White by day, black at night.",
+    light: { page: "#ffffff", card: "#ffffff", accent: "#1d4ed8", border: "rgba(11,11,12,0.16)" },
+    dark: { page: "#000000", card: "#000000", accent: "#8ab4ff", border: "rgba(242,242,244,0.2)" },
+  },
 ];
 
 function activePalette() {
   // Through appearancePref, so a theme supplies the palette until you pick one
   // yourself: at which point yours wins and stays won.
   const saved = appearancePref("palette");
-  return PALETTES.some((p) => p.id === saved) ? saved : "default";
+  //: "own" is the palette made from one colour or a picture (own-palette.js): there once a seed is kept.
+  return PALETTES.some((p) => p.id === saved) || (saved === "own" && prefs.get("palette-own", null)) ? saved : "default";
 }
 
 

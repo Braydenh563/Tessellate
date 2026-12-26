@@ -458,6 +458,8 @@ HELP_TOPICS: list[dict] = [
         ),
         "body": (
             "Settings, Appearance controls theme (light/dark/system), accent colour, fonts, density, glass and background. Its row of section buttons (Themes, Colour, Text, Glass and more) opens a section and goes to it.\n"
+            "## Themes and palettes\n- A theme sets colours and shape in one go; a palette, under Colour, changes colours only.\n"
+            "- Fjord, Moss, Pine, Dusk, Cocoa and Onyx are flat: solid panes and one accent. Onyx is true black at night.\n"
             "## Motion and comfort\n- There are High-contrast and motion options for comfort and accessibility.\n"
             "- Motion is Follow the system (the default), Always on or Off.\n"
             "- Follow the system stills Atlas, background art, the Graph and whiteboard when your browser asks for less motion.\n"

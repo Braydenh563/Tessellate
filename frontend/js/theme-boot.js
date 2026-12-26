@@ -67,6 +67,20 @@ MOTION.query.addEventListener?.("change", () => {
   document.dispatchEvent(new Event("motionchange"));
 });
 
+//: A flat palette wears `[data-flat]` (solid panes, the flat looks' chrome). The rules of the six in
+//: palettes-lazy.css and of your own palette are not boot CSS: they are kept in `lookCss` and adopted here,
+//: before first paint; `applyPalette` (ai-tools.js) keeps that copy current.
+const LOOK = {
+  sheet: null,
+  wear(palette, css) {
+    const flat = !/^(default|parchment|sage|ocean|lagoon|ember|plum|carbon|midnight|rosewood)$/.test(palette);
+    document.documentElement.toggleAttribute("data-flat", flat);
+    if (!css || !css.includes(`="${palette}"]`)) return;
+    if (!LOOK.sheet) document.adoptedStyleSheets = [...document.adoptedStyleSheets, (LOOK.sheet = new CSSStyleSheet())];
+    LOOK.sheet.replaceSync(css);
+  },
+};
+
 (function () {
   const _r = document.documentElement;
   //: Opened by the desktop loading window (`_handoff_url`, __main__.py): that
@@ -95,6 +109,12 @@ MOTION.query.addEventListener?.("change", () => {
     lagoon: { palette: "lagoon", glass: "on", radius: "14" },
     midnight: { palette: "midnight", glass: "on", radius: "12" },
     rosewood: { palette: "rosewood", font: "serif", glass: "on", radius: "16" },
+    fjord: { palette: "fjord", glass: "off", radius: "10" },
+    moss: { palette: "moss", font: "literata", glass: "off", radius: "6", density: "spacious" },
+    pine: { palette: "pine", glass: "on", radius: "16" },
+    dusk: { palette: "dusk", glass: "on", radius: "14" },
+    cocoa: { palette: "cocoa", font: "serif", glass: "off", radius: "12" },
+    onyx: { palette: "onyx", glass: "off", radius: "3" },
   };
   // No look chosen means the default look, Quiet utilitarian (settings.js
   // `DEFAULT_THEME_PRESET`); an explicit choice, "default" (Classic)
@@ -121,6 +141,7 @@ MOTION.query.addEventListener?.("change", () => {
   _r.dataset.pageWash = pref("page-wash", "on");
   const palette = pref("palette", "default");
   if (palette && palette !== "default") _r.dataset.palette = palette;
+  LOOK.wear(palette, localStorage.getItem("lookCss"));
   const accent = pref("accent", "indigo");
   if (accent && accent !== "indigo") _r.dataset.accent = accent;
   //: The opening's hue (settings.js `applyEffectiveAccent`): a picked accent has no rule of its own to paint from yet.

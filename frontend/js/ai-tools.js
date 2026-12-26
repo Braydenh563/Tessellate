@@ -801,7 +801,7 @@ window.addEventListener("storage", lookFromOtherWindow);
 // Which manual overrides are currently sitting on top of the theme. Shown in
 // the UI so "why isn't the theme's colour showing?" has a visible answer.
 const OVERRIDABLE_KEYS = [
-  "theme", "palette", "accent", "accent-custom", "accent-tabs", "page-bg", "font", "fontsize",
+  "theme", "palette", "palette-own", "accent", "accent-custom", "accent-tabs", "page-bg", "font", "fontsize",
   "density", "radius", "glass", "glass-blur", "glass-opacity", "glass-sheen", "glass-controls", "page-wash",
   "glass-sheen-strength", "bg-style", "bg-motion", "bg-intensity", "bg-hour", "bg-pace", "bg-colours", "bg-sky", "bg-year", "bg-face", "zoom",
   "read-leading", "read-measure", "note-font", "code-font",
@@ -817,6 +817,24 @@ const OVERRIDABLE_KEYS = [
 // run from a user's own click, long after every script has loaded.
 const LOOK_KEYS = [...OVERRIDABLE_KEYS, "bgArt"].filter((key) => !DEVICE_ONLY_KEYS.includes(key));
 
+//: The rules of a palette that is not boot CSS: the six's sheet, or your own made from its seed. Kept for the
+//: next first paint (`LOOK.wear`, theme-boot.js) and worn now.
+LOOK.fetch = async (id) => {
+  let css = "";
+  if (id === "own") {
+    await ensureModule("ownPalette");
+    css = ownPaletteCss(appearancePref("palette-own"));
+  } else {
+    LOOK.fetch.sheet ||= fetch(LAZY_MODULES.paletteSheet[0]).then((r) => (r.ok ? r.text() : ""));
+    css = await LOOK.fetch.sheet;
+    if (!css) LOOK.fetch.sheet = null;
+  }
+  if (!css || document.documentElement.dataset.palette !== id) return;
+  if (css !== prefs.get("lookCss", "")) prefs.set("lookCss", css);
+  LOOK.wear(id, css);
+  if (bgArtOn()) startBgArt();
+};
+
 function applyPalette(id, remember = true) {
   const root = document.documentElement;
   // "default" means "no palette overrides", leave the attribute off rather
@@ -824,6 +842,8 @@ function applyPalette(id, remember = true) {
   if (id && id !== "default") root.dataset.palette = id;
   else delete root.dataset.palette;
   if (remember) prefs.set("palette", id || "default");
+  LOOK.wear(id || "default", prefs.get("lookCss", ""));
+  if (/^(fjord|moss|pine|dusk|cocoa|onyx|own)$/.test(id)) LOOK.fetch(id);
   // The generative background paints from the accent, so it has to be rebuilt, 
   // and so does the dashboard constellation, for the same reason.
   if (bgArtOn()) startBgArt();

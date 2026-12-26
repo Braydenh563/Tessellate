@@ -791,12 +791,12 @@ body.scroll-top-visible #library-view-skills {
   font-weight: 600;
 }
 
-:root:is([data-palette="utilitarian"], [data-palette="paper"], [data-palette="mono"]) .library-note,
-:root:is([data-palette="utilitarian"], [data-palette="paper"], [data-palette="mono"]) .library-document,
-:root:is([data-palette="utilitarian"], [data-palette="paper"], [data-palette="mono"]) .library-chat,
-:root:is([data-palette="utilitarian"], [data-palette="paper"], [data-palette="mono"]) .library-file,
-:root:is([data-palette="utilitarian"], [data-palette="paper"], [data-palette="mono"]) .library-tag,
-:root:is([data-palette="utilitarian"], [data-palette="paper"], [data-palette="mono"]) .library-archived {
+:root[data-flat] .library-note,
+:root[data-flat] .library-document,
+:root[data-flat] .library-chat,
+:root[data-flat] .library-file,
+:root[data-flat] .library-tag,
+:root[data-flat] .library-archived {
   box-shadow: none;
 }
 
@@ -2944,15 +2944,15 @@ button.outline-twist:focus-visible:where(:not(.code-block code :is(.tok-atom, .t
 }
 }
 
-.doc-prose-panel .doc-prose-tools .doc-prose-tool.ghost.small:where(:not(.doc-dock .doc-dock-identity > .doc-back.ghost:hover, .doc-dock .doc-dock-identity > .doc-back.ghost:is(:focus-visible, :has(:focus-visible)), .timeline-days .timeline-day.ghost.small:hover, .timeline-days .timeline-day.ghost.small:is(:focus-visible, :has(:focus-visible)), :root:is([data-palette="utilitarian"], [data-palette="paper"], [data-palette="mono"]) .graph-help-toggle:not(:hover):not([aria-expanded="true"]))) {
+.doc-prose-panel .doc-prose-tools .doc-prose-tool.ghost.small:where(:not(.doc-dock .doc-dock-identity > .doc-back.ghost:hover, .doc-dock .doc-dock-identity > .doc-back.ghost:is(:focus-visible, :has(:focus-visible)), .timeline-days .timeline-day.ghost.small:hover, .timeline-days .timeline-day.ghost.small:is(:focus-visible, :has(:focus-visible)), :root[data-flat] .graph-help-toggle:not(:hover):not([aria-expanded="true"]))) {
   background: transparent;
 }
 
-.doc-prose-panel .doc-prose-tools .doc-prose-tool.ghost.small:where(:not(:root:is([data-palette="utilitarian"], [data-palette="paper"], [data-palette="mono"]) .graph-help-toggle:not(:hover):not([aria-expanded="true"]), :root:is([data-palette="utilitarian"], [data-palette="paper"], [data-palette="mono"]) :is( .skill-card-facts > .skill-fact, .library-image-tile .chip-interactive.library-image-usage-chip ))) {
+.doc-prose-panel .doc-prose-tools .doc-prose-tool.ghost.small:where(:not(:root[data-flat] .graph-help-toggle:not(:hover):not([aria-expanded="true"]), :root[data-flat] :is( .skill-card-facts > .skill-fact, .library-image-tile .chip-interactive.library-image-usage-chip ))) {
   box-shadow: none;
 }
 
-.doc-prose-panel .doc-prose-tools .doc-prose-tool.ghost.small:where(:not(.wb-map-strip-menu .wb-menu-row .wb-map-pick-follow:not(:disabled):hover, .wb-map-strip-menu .wb-menu-row .wb-map-pick-follow:not(:disabled):is(:focus-visible, :has(:focus-visible)), :root:is([data-palette="utilitarian"], [data-palette="paper"], [data-palette="mono"]) .graph-help-toggle:not(:hover):not([aria-expanded="true"]))) {
+.doc-prose-panel .doc-prose-tools .doc-prose-tool.ghost.small:where(:not(.wb-map-strip-menu .wb-menu-row .wb-map-pick-follow:not(:disabled):hover, .wb-map-strip-menu .wb-menu-row .wb-map-pick-follow:not(:disabled):is(:focus-visible, :has(:focus-visible)), :root[data-flat] .graph-help-toggle:not(:hover):not([aria-expanded="true"]))) {
   color: var(--ink);
 }
 
@@ -3331,9 +3331,9 @@ math .math-cancel:where(:not(.code-block pre, :is( .action-menu, .select-menu, .
 }
 }
 
-.doc-prose-panel .doc-prose-tools .doc-prose-tool.ghost.small:hover:where(:not(:root:is([data-palette="utilitarian"], [data-palette="paper"], [data-palette="mono"]) .setting-hint-toggle:not(:hover):not(:focus-visible):not([aria-expanded="true"]))),
-.doc-prose-panel .doc-prose-tools .doc-prose-tool.ghost.small[aria-pressed="true"]:where(:not(:root:is([data-palette="utilitarian"], [data-palette="paper"], [data-palette="mono"]) .setting-hint-toggle:not(:hover):not(:focus-visible):not([aria-expanded="true"]))),
-.doc-prose-panel .doc-prose-tools .doc-prose-tool.ghost.small:is(:focus-visible, :has(:focus-visible)):where(:not(:root:is([data-palette="utilitarian"], [data-palette="paper"], [data-palette="mono"]) .setting-hint-toggle:not(:hover):not(:focus-visible):not([aria-expanded="true"]))) {
+.doc-prose-panel .doc-prose-tools .doc-prose-tool.ghost.small:hover:where(:not(:root[data-flat] .setting-hint-toggle:not(:hover):not(:focus-visible):not([aria-expanded="true"]))),
+.doc-prose-panel .doc-prose-tools .doc-prose-tool.ghost.small[aria-pressed="true"]:where(:not(:root[data-flat] .setting-hint-toggle:not(:hover):not(:focus-visible):not([aria-expanded="true"]))),
+.doc-prose-panel .doc-prose-tools .doc-prose-tool.ghost.small:is(:focus-visible, :has(:focus-visible)):where(:not(:root[data-flat] .setting-hint-toggle:not(:hover):not(:focus-visible):not([aria-expanded="true"]))) {
   background: var(--ghost-btn-bg);
 }
 
@@ -3710,13 +3710,13 @@ math .math-cancel:where(:not(.code-block pre, :is( .action-menu, .select-menu, .
   font-size: var(--text-sm);
 }
 
-.doc-prose-rowhead .doc-prose-act.ghost.small:hover:where(:not(.doc-dock .doc-dock-identity > .doc-back.ghost:hover, .doc-dock .doc-dock-identity > .doc-back.ghost:is(:focus-visible, :has(:focus-visible)), .timeline-days .timeline-day.ghost.small:hover, .timeline-days .timeline-day.ghost.small:is(:focus-visible, :has(:focus-visible)), :root:is([data-palette="utilitarian"], [data-palette="paper"], [data-palette="mono"]) .graph-help-toggle:not(:hover):not([aria-expanded="true"]))),
-.doc-prose-rowhead .doc-prose-act.ghost.small:focus-visible:where(:not(.doc-dock .doc-dock-identity > .doc-back.ghost:hover, .doc-dock .doc-dock-identity > .doc-back.ghost:is(:focus-visible, :has(:focus-visible)), .timeline-days .timeline-day.ghost.small:hover, .timeline-days .timeline-day.ghost.small:is(:focus-visible, :has(:focus-visible)), :root:is([data-palette="utilitarian"], [data-palette="paper"], [data-palette="mono"]) .graph-help-toggle:not(:hover):not([aria-expanded="true"]))) {
+.doc-prose-rowhead .doc-prose-act.ghost.small:hover:where(:not(.doc-dock .doc-dock-identity > .doc-back.ghost:hover, .doc-dock .doc-dock-identity > .doc-back.ghost:is(:focus-visible, :has(:focus-visible)), .timeline-days .timeline-day.ghost.small:hover, .timeline-days .timeline-day.ghost.small:is(:focus-visible, :has(:focus-visible)), :root[data-flat] .graph-help-toggle:not(:hover):not([aria-expanded="true"]))),
+.doc-prose-rowhead .doc-prose-act.ghost.small:focus-visible:where(:not(.doc-dock .doc-dock-identity > .doc-back.ghost:hover, .doc-dock .doc-dock-identity > .doc-back.ghost:is(:focus-visible, :has(:focus-visible)), .timeline-days .timeline-day.ghost.small:hover, .timeline-days .timeline-day.ghost.small:is(:focus-visible, :has(:focus-visible)), :root[data-flat] .graph-help-toggle:not(:hover):not([aria-expanded="true"]))) {
   background: var(--ghost-btn-bg);
 }
 
-.doc-prose-rowhead .doc-prose-act.ghost.small:hover:where(:not(.wb-map-strip-menu .wb-menu-row .wb-map-pick-follow:not(:disabled):hover, .wb-map-strip-menu .wb-menu-row .wb-map-pick-follow:not(:disabled):is(:focus-visible, :has(:focus-visible)), :root:is([data-palette="utilitarian"], [data-palette="paper"], [data-palette="mono"]) .graph-help-toggle:not(:hover):not([aria-expanded="true"]))),
-.doc-prose-rowhead .doc-prose-act.ghost.small:focus-visible:where(:not(.wb-map-strip-menu .wb-menu-row .wb-map-pick-follow:not(:disabled):hover, .wb-map-strip-menu .wb-menu-row .wb-map-pick-follow:not(:disabled):is(:focus-visible, :has(:focus-visible)), :root:is([data-palette="utilitarian"], [data-palette="paper"], [data-palette="mono"]) .graph-help-toggle:not(:hover):not([aria-expanded="true"]))) {
+.doc-prose-rowhead .doc-prose-act.ghost.small:hover:where(:not(.wb-map-strip-menu .wb-menu-row .wb-map-pick-follow:not(:disabled):hover, .wb-map-strip-menu .wb-menu-row .wb-map-pick-follow:not(:disabled):is(:focus-visible, :has(:focus-visible)), :root[data-flat] .graph-help-toggle:not(:hover):not([aria-expanded="true"]))),
+.doc-prose-rowhead .doc-prose-act.ghost.small:focus-visible:where(:not(.wb-map-strip-menu .wb-menu-row .wb-map-pick-follow:not(:disabled):hover, .wb-map-strip-menu .wb-menu-row .wb-map-pick-follow:not(:disabled):is(:focus-visible, :has(:focus-visible)), :root[data-flat] .graph-help-toggle:not(:hover):not([aria-expanded="true"]))) {
   color: var(--ink);
 }
 
@@ -7864,7 +7864,7 @@ Every other embed in this editor draws an *object* through the renderer
       it is the glyph in muted ink, and a row's pin and menu arrive with the
       pointer as every other Library row's menu does (the mark already says
       which links are pinned). */
-:root:is([data-palette="utilitarian"], [data-palette="paper"], [data-palette="mono"]) .bookmark-mark {
+:root[data-flat] .bookmark-mark {
   background: transparent;
   color: var(--muted);
 }

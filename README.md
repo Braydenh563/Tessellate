@@ -163,7 +163,7 @@ sentence.
 
 <p align="center">
   <img src="docs/screenshots/settings.png" alt="Settings open on Appearance, with a grid of themes to pick from" width="850">
-  <br><sub><b>Settings</b>: fifteen themes and your own accent</sub>
+  <br><sub><b>Settings</b>: twenty-one themes and your own accent</sub>
 </p>
 
 <p align="center">
@@ -241,7 +241,7 @@ the renamed installer does not replace the old one in place.
 | **Code** | A document can be code: completions, snippets, problems underlined, and run, tests and a debugger in a sandbox with no network. JavaScript, TypeScript and SQL run at once, Python after one download. |
 | **Visualise** | A graph of your notes with the reason for each link, a web of how your contacts are connected, a Statistics page you can ask, a timeline, whiteboards with shapes, connectors and 1,530 icons, and mind maps with tasks, numbered branches and a style per level. |
 | **Navigate** | A command palette (`Ctrl`+`K`) for every command and place, Find anything (`Ctrl`+`P`) across notes and documents, by word or by meaning, tabs in the order you like, a note or document open beside the page, and reminders in plain language ("call Sam tomorrow evening"). |
-| **Personalise** | Fifteen themes in light and dark, your own accent, type, density and corners, drawn faces for people and personas, animated backgrounds and screensavers with battery savers among them, and an optional companion that can live on your desktop (Windows and Linux X11). |
+| **Personalise** | Twenty-one themes in light and dark, your own accent, type, density and corners, drawn faces for people and personas, animated backgrounds and screensavers with battery savers among them, and an optional companion that can live on your desktop (Windows and Linux X11). |
 | **Accessibility** | Named controls, 4.5:1 contrast, a layout that holds at 400% zoom, reduced motion, and a switch for single-key shortcuts. |
 
 The [CHANGELOG](CHANGELOG.md) lists what is new in each release.

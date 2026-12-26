@@ -968,7 +968,7 @@ def test_a_circle_is_a_face_a_colour_or_a_drawn_shape():
 # --- colour literals (UI_MODERNISATION Phase 13 decision 10) ------------------------
 
 #: The two files whose job is colour.
-COLOUR_HOMES = {"00-tokens-shell.css", "05-sidebars-themes.css"}
+COLOUR_HOMES = {"00-tokens-shell.css", "05-sidebars-themes.css", "palettes-lazy.css"}
 #: The literals still outside them, per file, as Brief 57 left them: a ratchet
 #: that only goes down. A file not named here may hold none.
 COLOUR_LITERALS_LEFT = {
@@ -1026,7 +1026,7 @@ def test_colour_literals_live_in_the_two_colour_files():
         counts[path.name] = len(COLOUR_LITERAL.findall(text))
     over = {n: (c, COLOUR_LITERALS_LEFT.get(n, 0)) for n, c in counts.items() if c > COLOUR_LITERALS_LEFT.get(n, 0)}
     assert not over, (
-        "New colour literals outside 00-tokens-shell.css and 05-sidebars-themes.css "
+        "New colour literals outside 00-tokens-shell.css, 05-sidebars-themes.css and palettes-lazy.css "
         f"(file: found, allowed): {over}. Use a token, or declare one in a colour file."
     )
 
