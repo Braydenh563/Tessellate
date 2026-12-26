@@ -158,11 +158,11 @@ PLAIN = {
         derived_facts.kind derived_facts.model document_ai_edits.verb document_revisions.source entry_dates.precision
         entry_links.link_type entry_links.origin entry_links.workspace_id entry_opens.day note_scores.workspace_id
         promise_marks.key promise_marks.state reminders.priority reminders.recurring reminders.importance
-        reminders.workspace_id reminders.kind reminders.skip_dates review_cards.key whiteboard_nodes.group_id whiteboard_nodes.client_key
+        goals.workspace_id reminders.workspace_id reminders.kind reminders.skip_dates review_cards.key whiteboard_nodes.group_id whiteboard_nodes.client_key
         whiteboard_nodes.workspace_id whiteboard_objects.kind whiteboard_objects.group_id whiteboard_objects.client_key
         whiteboard_objects.workspace_id whiteboard_sketches.group_id whiteboard_sketches.client_key
         whiteboard_sketches.workspace_id""",
-    _SHARED: """board_libraries.name goals.title goals.history goal_items.text
+    _SHARED: """board_libraries.name
         note_types.name relation_types.name relation_types.inverse spaces.name users.username
         user_preferences.content web_pages.url web_pages.title web_pages.domain web_pages.text""",
     _OWN: "entries.content entry_revisions.content entry_links.reason entries.source_path ask_turns.sealed_answer",
