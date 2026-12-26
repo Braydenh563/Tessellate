@@ -269,7 +269,8 @@ Glass belongs to the Classic looks and is off by default. A surface reads the sa
   blurred layers on a screen, none inside another, never a control, never a dim. Under an open dialog the page
   stops blurring. Over still ground a card is tint and light alone.
 - **Three tiers:** `--glass-filter` (panes), `--bar-blur` with `--bar-ground` (bars over a scroller, a floor under
-  the dials, `glass-bars-lazy.css`), `--glass-filter-float` (menus, popovers, windows). No hand-written copy.
+  the dials, `glass-bars-lazy.css`), `--glass-filter-float` (the palette, windows, floating toolbars). No hand-written copy. A menu of rows is
+  opaque (`07-whiteboard-misc.css`, the one popover shell) and takes only the kind's rim.
 - **Four kinds, one material** (`glass-material-lazy.css`, `--pane-fill`, `--glass-rim`), told apart with the labels
   hidden: Thick (milky, tinted by the accent, light pooled along the top, a shaded lower edge), Frosted (widest
   blur, grain, matt rim), Light (thin, saturated behind, bright hairline), Clear (no frost, a lens rim, words on a

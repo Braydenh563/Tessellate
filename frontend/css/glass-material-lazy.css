@@ -51,6 +51,25 @@
 :root[data-bg-soft="true"]:not([data-glass-kind="light"]):not([data-glass="off"]):not([data-contrast="on"]) #tab-notes #browse::before {
   backdrop-filter: none;
 }
+:root[data-bg-soft="true"][data-glass-kind="light"]:not([data-glass="off"]):not([data-contrast="on"])
+  :is(#sidebar, #notes-rail, #chat-sidebar, #tab-notes #browse) {
+  --glass-filter: saturate(190%);
+}
+
+/* Accent words on an accent wash read 4.1:1 over a lit pane in the dark: they lean to the ink, still in the accent. */
+:root:not([data-glass="off"]):not([data-contrast="on"]) :is(#chat-new, .timeline-day.is-today .timeline-day-name) {
+  color: color-mix(in srgb, var(--accent-text) 60%, var(--ink));
+}
+
+/* High contrast promises solid panels and no blur, so every tier that reads a token stops here. */
+:root[data-contrast="on"][data-contrast] {
+  --glass-filter: none;
+  --glass-filter-float: none;
+}
+:root[data-contrast="on"][data-glass-clear="on"] body {
+  text-shadow: none;
+}
+
 /* ---- One material, four kinds -------------------------------------------------------------------------------------
    Every pane reads the same tokens (`--card`, `--glass-border`, `--glass-rim`, `--glass-filter`), so a kind is a set
    of values for them and nothing else. `data-glass-kind` is the kind the person's dials are nearest to
@@ -130,10 +149,6 @@
   --glass-border: rgba(255, 255, 255, 0.34);
   --glass-rim: inset 0 0 0 0.5px rgba(255, 255, 255, 0.16);
   --glass-shadow: 0 1px 2px rgba(0, 0, 0, 0.4), 0 6px 18px rgba(0, 0, 0, 0.3);
-}
-
-:root[data-glass-kind="light"][data-bg-soft="true"]:not([data-glass="off"]):not([data-contrast="on"]) {
-  --glass-filter: saturate(190%);
 }
 
 /* Clear: no frost at all. A lens rim, lit from the upper left and shaded to the lower right; the words stand on a

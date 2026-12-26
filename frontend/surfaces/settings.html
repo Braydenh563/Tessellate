@@ -2297,18 +2297,18 @@
                 </div>
               </div>
 
-              <div class="glass-sample" id="glass-sample" role="group" aria-label="A sample of this glass">
+              <div class="glass-sample" id="glass-sample" aria-hidden="true">
                 <div class="card glass-sample-card">
                   <strong>How panels look</strong>
                   <small class="muted">Quiet words, like dates and hints.</small>
                   <div class="row glass-sample-controls">
-                    <button type="button">Button</button>
-                    <button type="button" class="ghost">Quiet one</button>
+                    <button type="button" tabindex="-1">Button</button>
+                    <button type="button" tabindex="-1" class="ghost">Quiet one</button>
                     <div class="tabs-line popup-kinds" id="glass-sample-tabs" role="tablist" aria-label="Sample choice">
-                      <button type="button" role="tab" class="active" aria-selected="true">One</button>
-                      <button type="button" role="tab" aria-selected="false">Two</button>
+                      <button type="button" tabindex="-1" role="tab" class="active" aria-selected="true">One</button>
+                      <button type="button" tabindex="-1" role="tab" aria-selected="false">Two</button>
                     </div>
-                    <input type="checkbox" role="switch" aria-label="Sample tick box" checked>
+                    <label class="checkbox-label"><input type="checkbox" tabindex="-1" checked>On</label>
                   </div>
                 </div>
               </div>

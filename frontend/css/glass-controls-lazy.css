@@ -53,9 +53,11 @@
       inset 0 -1px 0 var(--glass-highlight);
   }
 
-  /* Chosen: the accent seen through the glass. */
-  & button.ghost:is(.active, .is-on, [aria-pressed="true"], [aria-expanded="true"]):not([aria-haspopup="menu"]):not(.status-item, .dialog-head button, .disclosure-row) {
+  /* Chosen, or holding its panel open: the accent seen through the glass, under full ink (the accent's own words read
+     3.4:1 on it in the dark). A fold that is merely unfolded is not chosen. */
+  & button.ghost:is(.active, .is-on, [aria-pressed="true"], [aria-haspopup][aria-expanded="true"]):not([aria-haspopup="menu"]):not(.status-item, .dialog-head button, .disclosure-row) {
     border-color: color-mix(in srgb, var(--accent) 62%, transparent);
+    color: var(--ink);
     background: color-mix(in srgb, var(--accent) 24%, color-mix(in srgb, var(--card) 80%, transparent));
     box-shadow:
       inset 0 1px 0 var(--glass-highlight),
@@ -106,19 +108,18 @@
     background-image: none;
   }
 
-  /* A switch: a track you can see into, and a bead of a knob. */
-  & :where(.checkbox-label > input[type="checkbox"]:not(.sr-only)) {
+  /* A switch: a track you can see into, and a bead of a knob (`::after`; `::before` is only its touch area). */
+  & :where(.checkbox-label > input[type="checkbox"]:not(.sr-only), .setting-check input[type="checkbox"], .check-row input[type="checkbox"], .semantic-toggle input[type="checkbox"]) {
     box-shadow: inset 0 1px 3px color-mix(in srgb, var(--ink) 30%, transparent);
   }
-  & :where(.checkbox-label > input[type="checkbox"]:not(.sr-only))::before {
+  & :where(.checkbox-label > input[type="checkbox"]:not(.sr-only), .setting-check input[type="checkbox"], .check-row input[type="checkbox"], .semantic-toggle input[type="checkbox"])::after {
     box-shadow:
       inset 0 1px 0 color-mix(in srgb, white 70%, transparent),
       var(--shadow-sm);
   }
 
-  /* A menu is a pane that floats: the kind's own rim around it, and its rows light up like the buttons do. */
-  & :where(.kebab-menu, .action-menu, .select-list, .context-menu) {
-    background-image: var(--glass-face);
+  /* A menu keeps its solid ground and its "more below" shade (07-whiteboard-misc.css); the glass is its rim. */
+  & :where(.action-menu, .select-menu, .context-menu) {
     box-shadow: var(--glass-rim), var(--glass-shadow);
   }
 }
