@@ -1077,6 +1077,10 @@
       meetingRecorder.stop();
       return;
     }
+    if (typeof MediaRecorder === "undefined") {
+      meetingSay("This browser cannot record audio. Live captions still work.", true);
+      return;
+    }
     //: Asked now, used after Stop: transcription is offered only when the
     //: add-on is there, and its absence no longer stops a recording (row 1).
     if (voiceStatus === null) {
@@ -1721,6 +1725,10 @@
   //: Three seconds through the chosen settings: the level moves while it
   //: listens, then it plays back. Names the device it used.
   async function testMicrophone(level, status, button) {
+    if (typeof MediaRecorder === "undefined") {
+      status.textContent = "This browser cannot record audio.";
+      return;
+    }
     let stream = null;
     try {
       stream = await navigator.mediaDevices.getUserMedia({ audio: micAudioConstraints() });

@@ -42,3 +42,11 @@ def test_the_recorder_names_its_type_before_it_starts():
     assert _made(["audio/mp4"]) == "audio/mp4"
     assert _made([]) == "", "an engine that names none of them records its own"
     assert "new MediaRecorder(meetingStream)" not in JS, "the meeting recorder is made with a named type"
+
+
+def test_a_browser_without_a_recorder_is_told_so_before_the_microphone_opens():
+    """Measured in WebKit 26.6 as Playwright builds it: no MediaRecorder, and both record buttons threw a ReferenceError."""
+    for start in ("async function toggleMeetingRecording()", "async function toggleDictation(", "async function testMicrophone("):
+        body = JS[JS.index(start) :]
+        guard = body.find('typeof MediaRecorder === "undefined"')
+        assert -1 < guard < body.index("getUserMedia"), start
