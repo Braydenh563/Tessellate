@@ -149,8 +149,9 @@ def remind_action(entry_id: int, body: RemindBody, session: Session = Depends(ge
     existing = _reminders_for(session, entry.id).get(text.lower())
     if existing is not None:
         return routes_reminders._to_out(session, existing)
-    zone = timezone(timedelta(minutes=body.tz_offset_minutes))
-    local_now = utcnow().astimezone(zone)
+    #: Their zone, not only today's offset: "6 January at 9" said in summer is nine in January.
+    local_now = routes_reminders._their_clock(body.tz_offset_minutes)
+    zone = local_now.tzinfo
     due = _read_due(body.when, local_now) if body.when.strip() else _read_due(item["text"], local_now)
     if due is None:
         raise HTTPException(
