@@ -11,7 +11,6 @@ something about bread" said "about something about bread". The reader is
 from __future__ import annotations
 
 import json
-import re
 from datetime import datetime
 
 import pytest
@@ -87,5 +86,6 @@ def test_the_four_reported_questions(client, session, monkeypatch, notes_only):
     assert _said(client, "When did I last write something about bread", notes_only=notes_only).startswith("You last wrote about bread on ")
     history = [{"question": "what did I write about bread", "answer": "You have three notes about bread.\n\nYou wrote x."}]
     #: The turn before asked again, its lead alone (the composer varies its opening after a turn).
-    #: One sentence with the count; the opener's words vary (L-chat-393).
-    assert re.fullmatch(r"[^.\n]*\bthree notes about bread\.", _said(client, "keep it short", history=history, notes_only=notes_only))
+    #: Short is what the three notes say, not how many there are (L-chat-8503).
+    short = _said(client, "keep it short", history=history, notes_only=notes_only)
+    assert "\n" not in short and len(short.split()) <= 25 and "Rye needs a longer proof" in short, short

@@ -86,8 +86,15 @@ def _documents_of(session: Session):  # noqa: ANN202
 
 def _documents_read(session: Session):  # noqa: ANN202
     from tessellate.repo import documents as documents_repo
+    from tessellate.repo import study as study_repo
 
-    return lambda: [{"id": d.id, "title": d.title or "Untitled", "content": d.content or ""} for d in documents_repo.live(session, limit=200, file_type="md")]
+    def read() -> list[dict]:
+        rows = documents_repo.live(session, limit=200, file_type="md")
+        #: A saved set from a note now private is never quoted (L-chat-3668).
+        held = study_repo.held_ids(session, {d.id for d in rows})
+        return [{"id": d.id, "title": d.title or "Untitled", "content": d.content or ""} for d in rows if d.id not in held]
+
+    return read
 
 
 def _tags(raw: str | None) -> list[str]:
@@ -108,7 +115,7 @@ def _goals(session: Session) -> list[dict]:
 
 def _reminders(session: Session) -> list[dict]:
     #: Their times on the person's clock, as the chat's `now` is: read as stored (UTC), an evening's reminder was "tomorrow at 2am".
-    from tessellate.ai.tools.tool_write import reminder_texts
+    from tessellate.ai.reminder_private import reminder_texts
 
     rows = reminder_repo.every(session, include_done=True, limit=300)
     #: One kept on a private note is said without its words or its place, as every other lister says it.

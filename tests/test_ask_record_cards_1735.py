@@ -66,7 +66,7 @@ def test_padding_is_even_and_nothing_that_fits_is_clipped():
     assert rule and "padding-inline: var(--space-5);" in rule.group(1)
     meta = re.search(r"\.record-meta \{([^}]*)\}", LAZY_CSS).group(1)
     assert "flex-wrap: wrap;" in meta and "overflow: hidden" not in meta
-    assert "text-overflow: ellipsis" not in LAZY_CSS.split("A Matching records card", 1)[1].split("Grounded in, as a source list", 1)[0]
+    assert "text-overflow: ellipsis" not in LAZY_CSS.split("A Matching records card", 1)[1].split("The holder under an answer", 1)[0]
 
 
 def test_both_ask_paths_draw_the_cards():

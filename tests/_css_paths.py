@@ -47,6 +47,7 @@ CSS_FILES = [
     CSS_DIR / "library-lazy.css",
     #: A web link's card (`LAZY_MODULES.linkCards`).
     CSS_DIR / "link-cards-lazy.css",
+    CSS_DIR / "bench-lazy.css",
     CSS_DIR / "beside-lazy.css",
     #: A note's picture and its controls, on a card before the Library is open (`LAZY_MODULES.notePicture`).
     CSS_DIR / "image-edit-lazy.css",
@@ -88,6 +89,8 @@ CSS_FILES = [
     #: An answer's foot row (answer-kit.js `answerFootGather`, CHAT_PLAN B2),
     #: loaded by answer-kit.js itself, after ask-compose-lazy.css's bundle.
     CSS_DIR / "answer-foot-lazy.css",
+    #: An answer's sources beside it (answer-sources.js loads it).
+    CSS_DIR / "answer-sources-lazy.css",
     #: The chat context pill's popover (usage-ledger.js loads it).
     CSS_DIR / "usage-lazy.css",
     #: The overdue triage sheet (reminder-triage.js loads it).

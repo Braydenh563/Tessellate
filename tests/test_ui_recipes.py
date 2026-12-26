@@ -4303,7 +4303,7 @@ def test_one_builder_draws_a_thinking_fold() -> None:
     style and consistent". Five surfaces drew the model's reasoning and no two
     matched (Chat's caret-triangle fold, the popup agent's monospace tool-chip
     box, Ask's dashed "Model's thinking", the Guide's smaller copy, the writing
-    room's "What Atlas was thinking"). `thinkingFold` (chat-agent.js) is the
+    room's "What Atlas was thinking"). `thinkingFold` (chat-agent-late.js) is the
     one builder; a second one, a fold in the markup, or a stylesheet giving
     one surface's body its own look fails here."""
     js = {path.name: path.read_text(encoding="utf-8") for path in JS}
@@ -4316,14 +4316,14 @@ def test_one_builder_draws_a_thinking_fold() -> None:
     #: The builder, plus Agent Activity's run row, which borrows the old
     #: disclosure look for a run (not reasoning) and says so in its class.
     allowed = {
-        ("chat-agent.js", 'className = "agent-step thinking-fold"'),
+        ("chat-agent-late.js", 'className = "agent-step thinking-fold"'),
         ("agent-activity.js", 'className = "agent-step step-thinking agent-run-step"'),
     }
     assert set(fold_classes) == allowed and len(fold_classes) == len(allowed), (
         f"a thinking fold built outside thinkingFold: {sorted(set(fold_classes) - allowed)}"
     )
     bodies = [name for name, text in js.items() for _ in re.finditer(r'className\s*=\s*"thinking"', text)]
-    assert bodies == ["chat-agent.js"], f"the reasoning body is built in {bodies}"
+    assert bodies == ["chat-agent-late.js"], f"the reasoning body is built in {bodies}"
     #: Every surface that shows reasoning asks the builder.
     for name, call in (
         ("chat-turn.js", "const el = thinkingFold();"),

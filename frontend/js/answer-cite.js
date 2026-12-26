@@ -305,6 +305,7 @@
       ...(answerEl && !answerEl.nodeType ? [...answerEl] : answerEl ? [answerEl] : []),
     ];
     if (!targets.length) return;
+    Kit.answerSources?.unwrap(targets);
     //: **Idempotent.** The Ask tab now calls this after every live paint as
     //: well as once at the end (INBOX 320), and a paint that happened not to
     //: rebuild the box would otherwise collect a second set of digits.
@@ -312,7 +313,7 @@
       for (const old of target.querySelectorAll(".answer-citation")) old.remove();
       target.normalize();
     }
-    if (!sentences || !sentences.length) return;
+    if (!sentences || !sentences.length) return void Kit.answerSources?.rewrap(targets);
     //: Notes only: a document or recording in `rawResults` has its own table's id, and note 1 is not document 1.
     const byId = new Map((rawResults || []).filter((entry) => !isItemRow(entry)).map((entry) => [entry.id, entry]));
     // One number per note, in the order they are first cited, the numbering a
@@ -356,6 +357,8 @@
     if (sentences.some((g) => g.said)) {
       ensureModule("askCompose").then(() => markSaidSentences(targets, sentences));
     }
+    //: The sentences are wrapped again over the fresh marks (answer-sources.js).
+    Kit.answerSources?.rewrap(targets);
   }
 
   function collapseCitationRuns(targets) {
@@ -619,8 +622,12 @@
     const existing = first.parentElement.querySelector(":scope > .answer-support");
     if (existing) existing.remove();
     if (!support || !support.low) return;
+    //: The sources' foot line counts a partly backed answer (answer-sources.js), so it is not said here too.
+    if (support.by_model !== false && support.supported && evidenceChecksKnown !== false) return;
     const line = document.createElement("p");
     line.className = "notice notice-warn answer-support";
+    //: Nothing backs it: the foot chip then says what was read, not "Sources" (answer-foot.js).
+    if (support.by_model !== false && !support.supported) line.classList.add("answer-support-zero");
     line.setAttribute("role", "note");
     const { supported = 0, sentences = 0 } = support;
     //: No model wrote an answer composed from the notes (INBOX 724): the

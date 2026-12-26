@@ -51,7 +51,7 @@ Said = tuple[str, int, str]
 def _notes(session: Session) -> list[Row]:
     from tessellate.repo import visible_notes
 
-    return [(row.id, row.content or "") for row in visible_notes.all_rows(session, boards=False)]
+    return [(row.id, row.content or "") for row in visible_notes.texts(session)]
 
 
 def _titled(notes: list[Row], thing: str, words: ask_claim.Words, holds: re.Pattern) -> Row | None:
