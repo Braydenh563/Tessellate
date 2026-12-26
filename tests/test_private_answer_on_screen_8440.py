@@ -67,3 +67,24 @@ def test_a_lock_hides_the_answer_on_screen_before_anything_is_read_and_leaves_th
     assert out["rows"] == ["q1", "ordinary", "q2", "hidden line"]
     assert out["turns"] == [{"answer": "ordinary"}, {"question": "q2", "answer": "hidden line"}]
     assert out["title"] == "Chat with a private answer"
+
+
+def test_a_hidden_answer_of_the_ask_box_says_it_is_shut_too(client):
+    client.headers["X-Auth-Token"] = client.post("/auth/setup", json={"password": PASSWORD}).json()["token"]
+    space = client.post("/spaces", json={"name": "Shed", "is_private": True}).json()["id"]
+    client.post("/private-spaces/unlock", json={"secret": PASSWORD})
+    note = client.post("/entries", json={"content": WORDS}).json()["id"]
+    with client.stream("POST", "/chat/stream", json={"question": "what do my notes say about the blue gate?", "notes_only": True}) as asked:
+        said = asked.read().decode()
+    assert "blue gate" in said
+    turn = client.get("/ask-history").json()["turns"][0]["id"]
+    plain = client.get(f"/ask-history/{turn}").json()
+    assert (plain["private"], plain["shut"]) == (False, False)
+    assert client.post(f"/spaces/{space}/move-notes", json={"ids": [note]}).status_code == 200
+    opened = client.get(f"/ask-history/{turn}").json()
+    assert (opened["private"], opened["shut"]) == (True, False)
+    client.post("/private-spaces/lock")
+    hidden = client.get(f"/ask-history/{turn}").json()
+    assert (hidden["private"], hidden["shut"]) == (True, True) and "ivy pot" not in json.dumps(hidden)
+    js = (ROOT / "frontend/js/ask-history.js").read_text(encoding="utf-8")
+    assert "if (turn.shut) answerBox.append(smallButton(" in js and "addEventListener(moved, askHistoryLockMoved)" in js

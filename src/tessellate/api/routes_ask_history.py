@@ -102,6 +102,9 @@ def get_ask_turn(turn_id: int, session: Session = Depends(get_session)) -> dict:
     return {
         **_summary(turn, question_seal.hiding(session)),
         "answer": turn.answer,
+        #: It quotes something private: `shut` while that is locked, when the answer above is the line that says so.
+        "private": bool(turn.sealed_answer),
+        "shut": bool(turn.sealed_answer) and not turn.opened,
         "raw_results": [r.model_dump(mode="json") for r in rows],
         "omitted_results": len(ids) - len(rows),
         # Same badge data the live answer had, older rows saved before this

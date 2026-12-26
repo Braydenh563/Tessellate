@@ -169,6 +169,8 @@
     lastQuestion = turn.question;
     const answerBox = $("ai-answer");
     renderMarkdown(answerBox, turn.answer);
+    if (turn.shut) answerBox.append(smallButton("ph:lock-open Unlock", "Show this answer again", () => privateSpaces("unlock")));
+    viewAskHistoryTurn.shown = turn;
     renderAnswerGrounding.clear($("chat-results"));
     $("ai-answer-grounding").replaceChildren();
     $("ai-answer-grounding").classList.add("hidden");
@@ -227,6 +229,11 @@
       rawList.appendChild(row);
     }
     ensureModule("replyKit").then(() => replyRecordCards(rawList, turn.raw_results, matchInfo, scored)).catch(() => {});
+    //: The count beside the heading is this answer's, not the last one's.
+    $("ask-records-count").textContent = String(turn.raw_results.length || "");
+    if (!turn.raw_results.length && !turn.omitted_results) {
+      rawList.append(Object.assign(document.createElement("li"), { className: "muted", textContent: turn.shut ? "Hidden with the answer." : "No matching records." }));
+    }
     if (turn.omitted_results) {
       const li = document.createElement("li");
       li.className = "muted";
@@ -273,6 +280,24 @@
     $("ask-status").textContent = "";
     askTurnInHand(turn);
   }
+
+  //: As private things lock or open, the answer in hand that quotes one is drawn again: hidden at once, or whole
+  //: (L-general-8440, as the open chat does in chat-list.js). What is half typed for the next question stays.
+  async function askHistoryLockMoved(event) {
+    const shown = viewAskHistoryTurn.shown;
+    if (event.type === "private-spaces-closed" && shown?.private && shown.question === lastQuestion) $("ai-answer").replaceChildren("Hidden while locked.");
+    if (askHistoryOpen) loadAskHistoryPage("again");
+    if (!lastQuestion || askController || !$("ai-answer").textContent) return;
+    //: One just asked was never opened from the history: found there by its question.
+    const id = shown?.question === lastQuestion ? shown.id : (await apiJson("/ask-history?limit=30", { silent: true }).catch(() => null))?.turns.find((t) => t.question === lastQuestion)?.id;
+    const mine = id && (await apiJson(`/ask-history/${id}`, { silent: true }).catch(() => null));
+    if (!mine?.private) return;
+    const typed = $("question").value;
+    if (conversation.at(-1)?.question === mine.question) conversation.pop();
+    await viewAskHistoryTurn(mine.id);
+    $("question").value = typed;
+  }
+  for (const moved of ["private-notes-open", "private-spaces-open", "private-spaces-closed"]) document.addEventListener(moved, askHistoryLockMoved);
 
   async function toggleAskHistoryPin(id, pinned) {
     //: A failure is said, not swallowed (audit 2026-10-05, FE-12).
