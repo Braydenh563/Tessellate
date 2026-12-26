@@ -430,6 +430,7 @@
       const button = e.currentTarget;
       await ensureModule("nameMaker");
       const own = button.dataset.nameKind === "companion";
+      if (own) await ensureModule("characters");
       SURFACES.nameMaker.fill(button, own ? { about: nameMarkBuddyCustom().style.kind, avoid: prefs.json("avatar-buddy-presets", []).map((p) => p.name) } : { saves: button.dataset.nameKind === "person" });
     });
   }

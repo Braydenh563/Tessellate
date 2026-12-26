@@ -121,13 +121,13 @@
       //: All eight arms: two curl up beside the head, so the small round picture, cut at the neck, still shows what it is.
       behind: both(...tube("M16 52 C2 60 -10 50 -5 40 C-1 33 8 38 4 44", "base-", 7)),
       facing: [["o 13 14 2.6", "base-", 0], ["o 25 2 2.2", "base-", 0], ["o 46 7 2.8", "base-", 0], ["o 52 16 2", "base-", 0]],
-      arm: { l: "M13.5 54 Q9 61 7.5 67 C3 78 -13 72 -10 60 C-8 53 -1 55 -3 61", w: 7.5 },
+      arm: { l: "M13.5 54 Q9 61 7.5 67 C3 78 -13 72 -10 60 C-8 53 -1 55 -3 61", w: 7.5, swing: 0.3, grip: [68, 60] },
     },
     kraken: {
       outline: "M32 -15 C38 -7 47 0 52 5 C58 11 59 20 59 30 C59 44 52 52 50 60 C44 66 20 66 14 60 C12 52 5 44 5 30 C5 20 6 11 12 5 C17 0 26 -7 32 -15 Z", tall: true,
       behind: both(["M16 4 C4 2 -6 6 -9 18 C0 16 6 20 10 28 Z", "base-"]),
       legs: [...tube("M20 62 C18 76 24 82 14 91", "base", 6), ...tube("M29 64 C30 76 26 84 30 91", "base", 6), ...tube("M35 64 C34 76 38 84 34 91", "base", 6), ...tube("M44 62 C46 76 40 82 50 91", "base", 6)],
-      arm: { l: "M13.5 56 Q9 61 7.5 67 C2 80 -14 70 -10 52 C-7 40 -16 34 -9 22 C-6 17 0 18 -1 23", w: 6.5 },
+      arm: { l: "M13.5 56 Q9 61 7.5 67 C2 80 -14 70 -10 52 C-7 40 -16 34 -9 22 C-6 17 0 18 -1 23", w: 6.5, swing: 0.1, grip: [68, 21] },
       hand: [["o -10 46 1.4", "#e98f84", 0], ["o -11 34 1.4", "#e98f84", 0], ["o -3 72 1.4", "#e98f84", 0]],
     },
     bird: { torso: "slim", behind: [["M42 66 L66 80 L58 80 L64 90 L40 76 Z", "base-"]], crest: [["M28 6 C28 -4 38 -8 44 -6 C38 -4 36 0 36 6 Z", "base"]] },
@@ -180,7 +180,7 @@
     snake: {
       shape: "coil", tail: false, outline: "M32 4 C47 4 58 13 58 26 C58 38 46 44 41 48 C39 54 40 60 44 66 L20 66 C24 60 25 54 23 48 C18 44 6 38 6 26 C6 13 17 4 32 4 Z",
       stand: [["o 32 82 33 9.5", "base"], ["o 30 72 27 8.5", "base"], ["o 33 64 19 7", "base"], ["M8 82 Q32 90 56 82 M12 72 Q30 79 50 72 M21 64 Q33 69 45 64", null, "base-", 2]],
-      arm: { r: "M46 82 C60 84 62 74 56.5 67 C51 58 60 46 68 50", w: 6, hideLeft: true, l: "M18 70 Q12 68 7.5 67" },
+      arm: { r: "M46 82 C60 84 62 74 56.5 67 C51 58 60 46 68 50", w: 6, hideLeft: true, swing: 0.16, grip: [68, 48], from: [46, 82], l: "M18 70 Q12 68 7.5 67" },
     },
     axolotl: {
       gills: null, headShape: "flat", tall: true,
@@ -192,7 +192,7 @@
       outline: "M32 22 C48 22 57 31 57 43 C57 57 46 65 32 65 C18 65 7 57 7 43 C7 31 16 22 32 22 Z",
       behind: both(["M18 30 L17 14 L25 14 L24 30 Z", "base"], ["o 21 13 7.5", "base"]),
       legs: [...tube("M20 62 L4 72 L2 84", "base-", 4), ...tube("M24 64 L13 78 L13 90", "base-", 4), ...tube("M29 65 L24 80 L26 90", "base-", 4)],
-      arm: { l: "M13 52 Q9 62 7.5 67", w: 8, big: { l: "0 52", r: "64 52" } },
+      arm: { l: "M13 52 Q9 62 7.5 67", w: 8, big: { l: "0 52", r: "64 52" }, swing: 0.16, grip: [68, 42], from: [64, 52] },
       hand: [["M5 69 C-10 72 -21 60 -19 45 C-18 34 -13 28 -9 25 L-4 46 L4 25 C13 30 17 42 13 55 C11 63 9 67 5 69 Z", "base"], ["M-13 42 Q-15 55 -6 62", null, "base+", 2.4]],
     },
     raccoon: {
@@ -202,7 +202,7 @@
     hedgehog: { behind: [["M4 48 L-12 46 L-2 37 L-14 28 L-1 23 L-10 10 L4 10 L0 -5 L14 1 L15 -15 L25 -4 L32 -18 L39 -4 L49 -15 L50 1 L64 -5 L60 10 L74 10 L65 23 L78 28 L66 37 L76 46 L60 48 Z", "#6b4a2f"], burst(32, 26, 34, 15, 0.14, "#8a6440", 28)], quills: null, tall: true, arm: { l: "M13.5 58 Q11 61 10 65", w: 6 } },
     sloth: {
       tail: false, headShape: "flat", behind: [burst(32, 20, 34, 9, 0.12, "base-", 21)],
-      arm: { l: "M13 52 C-4 56 -8 72 -6 86", w: 7.5 }, hand: [["M-9 85 Q-13 93 -7 95 M-5 87 Q-6 95 0 95", null, "#f3dfc4", 2.2]],
+      arm: { l: "M13 52 C-4 56 -8 72 -6 86", w: 7.5, swing: 0.65, grip: [70, 84] }, hand: [["M-9 85 Q-13 93 -7 95 M-5 87 Q-6 95 0 95", null, "#f3dfc4", 2.2]],
     },
     capybara: { headShape: "box", torso: "broad", ears: null, behind: roundEars(9, 5, 4.6, "base", "#5a3f2e"), legs: [["M20 70 L30 70 L30 89 L18 89 Z", "base-"]] },
     bee: {

@@ -9,9 +9,9 @@
   //: head-top slot). Drawn hidden like every slot; `nmb-act-tea`, `-knit` and `-stars` show them (characters-lazy.css).
   function nameCharacterSpellProps(ctx, arm) {
     const { LW, body, make, star, top } = ctx;
-    //: A claw or a tail lifts a sixth as far (avatars-doings.js), so its mug is turned back a sixth as far.
-    const own = ctx.creature?.arm;
-    const mug = make("g", { class: "nmp nmp-mug", transform: `rotate(${own?.big || own?.hideLeft ? 18 : 112} 56.5 67)` }, arm);
+    //: A long arm, a claw or a tail lifts a share as far (`swing`, avatars-doings.js), so its mug is turned back that share.
+    const back = Math.round(112 * (ctx.creature?.arm?.swing || 1));
+    const mug = make("g", { class: "nmp nmp-mug", transform: `rotate(${back} 56.5 67)` }, arm);
     make("rect", { x: 52.5, y: 62, width: 8.5, height: 9.5, rx: 1.8, fill: "#f6f1e7", stroke: "#8a6d4a", "stroke-width": LW }, mug);
     make("path", { d: "M52.5 64.5 Q48 64.5 48 67.5 Q48 70.5 52.5 70.5", fill: "none", stroke: "#8a6d4a", "stroke-width": 1.4, "stroke-linecap": "round" }, mug);
     make("ellipse", { cx: 56.75, cy: 62.6, rx: 3.6, ry: 1, fill: "#9a6338" }, mug);
@@ -30,6 +30,16 @@
     [[28, -9, 3.2], [40, -4, 2.4], [52, -11, 2.8]].forEach(([x, y, r]) => star(x, y, r, "#ffd84a", sky));
   }
 
+  //: Where a hand's things are drawn: they are drawn about (56.5, 67), and a kind whose arm ends elsewhere (`grip`: a claw, a
+  //: curl, the tip of a sloth's long arm) has them moved there. Acts read the same numbers off the mark (avatars-doings.js).
+  function nmGrip({ creature, make, svg }, arm, side) {
+    const { grip, swing, from = [50.5, 56] } = creature?.arm || {};
+    if (!grip) return arm;
+    svg.dataset.nmGrip = [swing, ...from, ...grip].join(" ");
+    const dx = grip[0] - 56.5;
+    return make("g", { transform: `translate(${side === "r" ? dx : -dx} ${grip[1] - 67})` }, arm);
+  }
+
   //: One layer of `drawCharacter`: reads what the layers before it made from `ctx`, hands on what the layers after it use.
   function drawCharacterFront(ctx) {
     const { LW, base, beast, body, capSlot, cuff, eyes, eyewear, full, head, heart, line, make, mini, outlined, reading, shape, star, stroke, svg, top } = ctx;
@@ -37,23 +47,24 @@
     if (full) {
       for (const side of ["l", "r"]) {
         const arm = K.nmArm(ctx, side);
-        if (side === "r" && reading.hand) nameCharacterHeld(reading.hand, arm, { make, shape, stroke, outlined, star, heart, base, line, ctx });
+        const hand = nmGrip(ctx, arm, side);
+        if (side === "r" && reading.hand) nameCharacterHeld(reading.hand, arm, { hand, make, shape, stroke, outlined, star, heart, base, line, ctx });
         //: The hand slots: a bell and a lantern held up in the right hand,
         //: the unplugged cable in the left.
         if (side === "r") {
-          const note = make("g", { class: "nmp nmp-note" }, arm);
+          const note = make("g", { class: "nmp nmp-note" }, hand);
           make("rect", { x: 51, y: 60, width: 11, height: 13, rx: 1.5, fill: "#fffbe6", stroke: "#b8a55a", "stroke-width": LW, transform: "rotate(-10 56.5 66.5)" }, note);
           for (const ly of [64, 67, 70]) make("path", { d: `M53.5 ${ly} L59.5 ${ly - 1}`, stroke: "#c9b56a", "stroke-width": 0.8, "stroke-linecap": "round" }, note);
-          const bell = make("g", { class: "nmp nmp-bell" }, arm);
+          const bell = make("g", { class: "nmp nmp-bell" }, hand);
           make("path", { d: "M51.5 73 C51.5 64 61.5 64 61.5 73 L63 75 L50 75 Z", fill: "#f5c518", stroke: "#8a6d00", "stroke-width": LW, "stroke-linejoin": "round" }, bell);
           make("circle", { cx: 56.5, cy: 77, r: 1.6, fill: "#8a6d00" }, bell);
-          nameCharacterSpellProps(ctx, arm);
-          const lantern = make("g", { class: "nmp nmp-lantern" }, arm);
+          nameCharacterSpellProps(ctx, hand);
+          const lantern = make("g", { class: "nmp nmp-lantern" }, hand);
           make("circle", { class: "nmp-lantern-glow", cx: 56.5, cy: 74, r: 9, fill: "#ffd84a", "fill-opacity": 0.35 }, lantern);
           make("rect", { x: 52.5, y: 69, width: 8, height: 10, rx: 2, fill: "#ffe9a3", stroke: "#6b4a2f", "stroke-width": LW }, lantern);
           make("path", { d: "M54 69 C54 65 59 65 59 69", fill: "none", stroke: "#6b4a2f", "stroke-width": 1.2 }, lantern);
         } else {
-          const cable = make("g", { class: "nmp nmp-cable" }, arm);
+          const cable = make("g", { class: "nmp nmp-cable" }, hand);
           make("path", { d: "M7 68 C4 76 12 82 6 90", fill: "none", stroke: "#33323a", "stroke-width": 1.6, "stroke-linecap": "round" }, cable);
           make("rect", { x: 3, y: 64, width: 8, height: 6, rx: 1.4, fill: "#6b7a8f", stroke: "#33323a", "stroke-width": 1 }, cable);
           for (const x of [5, 9]) make("path", { d: `M${x} 64 L${x} 61`, stroke: "#9aa0a6", "stroke-width": 1.2 }, cable);
@@ -89,9 +100,10 @@
     if (!full && !mini && reading.hand) {
       const hand = make("g", { class: "nmc-mark-hand", transform: "translate(4 -6) scale(0.82)" }, svg);
       outlined("M61 82 Q59 74 56.5 67", base, 6, hand);
-      nameCharacterHeld(reading.hand, hand, { make, shape, stroke, outlined, star, heart, base, line, ctx });
+      nameCharacterHeld(reading.hand, hand, { hand, make, shape, stroke, outlined, star, heart, base, line, ctx });
     }
     svg.dataset.nmChar = "1";
+    if (ctx.creature?.headClear) svg.dataset.nmLevel = "1";
     //: What it holds, so a pose that needs both hands (hanging) can keep the
     //: holding hand down and the thing in it on show.
     if (reading.hand) svg.dataset.nmHeld = reading.hand;
@@ -112,7 +124,7 @@
     const { make, shape, stroke, outlined, star, heart } = t;
     const hx = 57;
     const hy = 67;
-    const g = make("g", { class: "nmc-held" }, arm);
+    const g = make("g", { class: "nmc-held" }, t.hand);
     const wood = "#8a5a2b";
     const steel = "#c9d1d9";
     const pole = (x1, y1, x2, y2, colour = wood, width = 2) => outlined(`M${x1} ${y1} L${x2} ${y2}`, colour, width, g);

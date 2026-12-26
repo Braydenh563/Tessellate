@@ -1,26 +1,27 @@
 // L-general-8500: every doing of a generated companion (avatars-doings.js), three moments each, as contact sheets, and the
 // main-thread cost of one running against standing still. Animations are sought, not waited for, so it takes about a minute.
-// Env: SEED (a name or figure to draw it as), ACTS (comma list), SHEET (acts per picture, 9), THEME=dark, COST=1 (cost only),
+// Env: KIND (a creature kind by its own id: a name is read for what it means, so SEED=Kraken draws an octopus), SEED (a name or figure to draw it as), ACTS (comma list), SHEET (acts per picture, 9), THEME=dark, COST=1 (cost only),
 // POSE (stand|sit). Exits 1 when an act's prop is not shown or something is left behind after it.
 const { boot, OUT, mainCpuMs } = require('./lib.js');
 const THEME = process.env.THEME || 'light';
 const POSE = process.env.POSE || 'stand';
 const PER = Number(process.env.SHEET || 9);
-const TAG = `${THEME}-${POSE}-${(process.env.SEED || 'me').replace(/\W+/g, '')}`;
+const TAG = `${THEME}-${POSE}-${(process.env.KIND || process.env.SEED || 'me').replace(/\W+/g, '')}`;
 
 (async () => {
   const { browser, page, ctx } = await boot({ viewport: { width: 1280, height: 800 }, scale: 3 });
-  await page.evaluate(async (seed) => {
+  await page.evaluate(async ([seed, kind]) => {
     localStorage.removeItem('nm-buddy-spots');
     localStorage.setItem('nm-buddy-hint', 'done');
-    prefs.set('avatar-buddy', 'me');
+    prefs.set('avatar-buddy', kind ? 'custom' : 'me');
+    if (kind) prefs.set('avatar-buddy-custom', JSON.stringify({ name: 'Doing', style: { kind } }));
     await ensureModule('characters');
     //: Another character in the corner: the screensaver's own override of whose seed it wears.
     if (seed) window.AvatarKit.nmb.guest = seed;
     syncNameMarkBuddy();
     lazyScript('/css/companion-doings-lazy.css');
     lazyScript('/js/avatars-doings.js');
-  }, process.env.SEED || '');
+  }, [process.env.SEED || '', process.env.KIND || '']);
   await page.waitForFunction(() => window.AvatarKit?.nmb?.doings && document.getElementById('nm-buddy'), null, { timeout: 20000 });
   await page.waitForTimeout(3000);
   //: A refused style or a markup parse error draws nothing and says so only here.

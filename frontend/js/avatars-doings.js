@@ -390,11 +390,31 @@
   }
 
   //: What rides an arm, drawn as it looks once the arm has turned: the box is turned back by the same about the same shoulder.
-  function held(name, act, spec, limb, degrees) {
+  function held(side, act, spec, limb, grip, full) {
+    const name = side === "l" ? "armL" : "armR";
+    if (!spec[name]) return;
+    const off = grip ? gripOff(grip, side, full) : [0, 0];
     const view = unitsOf(limb);
     const host = layer(name, act, spec[name], view, null, limb);
     host.style.transformOrigin = limb.style.transformOrigin;
-    host.style.transform = `rotate(${-degrees}deg)`;
+    host.style.transform = `rotate(${-full * (grip ? grip[0] : 1)}deg) translate(${(off[0] / view[2]) * 100}%, ${(off[1] / view[3]) * 100}%)`;
+  }
+
+  //: `at` turned by `degrees` about `from`, in drawing units.
+  function turned([x, y], [px, py], degrees) {
+    const a = (degrees * Math.PI) / 180;
+    return [px + (x - px) * Math.cos(a) - (y - py) * Math.sin(a), py + (x - px) * Math.sin(a) + (y - py) * Math.cos(a)];
+  }
+
+  //: How far from where every hand ends up this kind's does, for a prop drawn at the usual place (`nmGrip`, avatars-draw-held.js).
+  function gripOff([swing, px, py, gx, gy], side, full) {
+    const sign = side === "r" ? 1 : -1;
+    //: Turned inward it works over the lap (a puzzle, a page): the thing stays over the work, where an arm this short of a turn cannot reach.
+    if (full * sign > 0) return [0, 0];
+    const across = (x) => (side === "r" ? x : 64 - x);
+    const own = turned([across(gx), gy], [across(px), py], full * swing);
+    const usual = turned([32 + sign * 24.5, 67], [32 + sign * 18.5, 56], full);
+    return [own[0] - usual[0], own[1] - usual[1]];
   }
 
   //: A figure that carries something of its own (a wand, a mug) puts it down for an act that fills that hand: a plain
@@ -412,17 +432,17 @@
     const mark = buddy.querySelector(".nm-figure:not(.nmb-fig-leaving) > .name-mark.nm-char");
     if (!mark) return;
     const arms = ["l", "r"].map((side) => mark.querySelector(`.nmb-arm-${side}`));
-    //: A claw or a tail turns a sixth as far (characters-lazy.css says why), and what it holds is set upright by the same angle.
-    const share = mark.querySelector(".nmc-bigclaw, .nmc-tailarm") ? 0.16 : 1;
-    const turns = (buddy.dataset.doSide === "l" && act === "wavepointer" ? [-spec.arms[1], -spec.arms[0]] : spec.arms).map((turn) => turn * share);
-    arms.forEach((limb, i) => limb?.style.setProperty("--nmd-a", `${turns[i]}deg`));
+    //: A claw, a tail or a long arm turns a share as far (characters-lazy.css says why), and what it holds is set upright by the same angle.
+    const grip = mark.dataset.nmGrip?.split(" ").map(Number);
+    const full = buddy.dataset.doSide === "l" && act === "wavepointer" ? [-spec.arms[1], -spec.arms[0]] : spec.arms;
+    arms.forEach((limb, i) => limb?.style.setProperty("--nmd-a", `${full[i] * (grip ? grip[0] : 1)}deg`));
     if (mark.querySelector(`.nmd-${act}`)) return;
     const body = mark.querySelector(":scope > .nm-body");
     if (spec.back) layer("back", act, spec.back, unitsOf(body), body.firstChild, body);
     if (spec.under) layer("under", act, spec.under, unitsOf(body), arms[0], body);
     if ((spec.armR || spec.empty) && mark.dataset.nmHeld && arms[1]) emptyHand(buddy, act, mark, arms[1]);
-    if (spec.armL) held("armL", act, spec, arms[0], turns[0]);
-    if (spec.armR) held("armR", act, spec, arms[1], turns[1]);
+    held("l", act, spec, arms[0], grip, full[0]);
+    held("r", act, spec, arms[1], grip, full[1]);
     let front = spec.front || "";
     if (spec.paws || spec.eyes) {
       const eyes = mark.querySelector(".nm-eyes");

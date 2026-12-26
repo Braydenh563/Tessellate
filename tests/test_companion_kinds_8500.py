@@ -1,4 +1,6 @@
-"""The creature kinds read from their silhouettes (avatars-kinds.js).
+"""Source text: a picture needs a browser, so this holds the shape of the drawing rows and their rules.
+
+The creature kinds read from their silhouettes (avatars-kinds.js).
 
 The owner asked for it by name: a pig without a cat's ears, a snake without
 arms and legs, a crab that is more than a red blob, real tentacles. The picture
@@ -145,18 +147,51 @@ def test_the_shine_follows_a_head_of_its_own_shape() -> None:
     assert "K.nmSheen(ctx, torso)" in body and "M12 14 Q16 6 25 4" not in body
 
 
-def test_a_claw_and_a_tail_have_their_own_way_with_an_act() -> None:
-    """Turned as a pair of arms is, the snake's tail left its coil and the crab's claws lay over its face; raised, the claws
-    were bare arms; and what they hold is turned back by the same sixth."""
+@needs_node
+def test_a_claw_a_tail_and_a_long_arm_have_their_own_way_with_an_act(kinds) -> None:
+    """Turned as a pair of arms is, a tentacle or a sloth's arm crossed the face, the snake's tail left its coil and the crab's
+    claws lay over its eyes; and a mug hung in the middle of a long arm. Each says how far it turns and where it holds."""
+    own = {name: kind["arm"] for name, kind in kinds.items() if "swing" in (kind.get("arm") or {})}
+    assert {"crab", "snake", "octopus", "kraken", "sloth"} <= set(own)
+    for name, arm in own.items():
+        assert 0 < arm["swing"] < 1 and len(arm["grip"]) == 2, name
+        # Held out beside the face, not over it: the head is 4 to 60 across.
+        assert arm["grip"][0] > 60, name
+    for name, kind in kinds.items():
+        arm = kind.get("arm") or {}
+        assert not (arm.get("big") or arm.get("hideLeft")) or "swing" in arm, name
     css = (ROOT / "frontend" / "css" / "characters-lazy.css").read_text(encoding="utf-8")
     assert ".nmb-arm-r.nmc-tailarm { transform-origin: 46px 82px; }" in css
-    doings = (JS / "avatars-doings.js").read_text(encoding="utf-8")
-    share = float(re.search(r'"\.nmc-bigclaw, \.nmc-tailarm"\) \? ([\d.]+) : 1', doings)[1])
-    mug = int(re.search(r"hideLeft \? (\d+) : 112", (JS / "avatars-draw-held.js").read_text(encoding="utf-8"))[1])
-    assert round(112 * share) == mug
+    assert ".nmb-arm.nmc-ownswing {" in css and ".nmc-raised.nmc-ownswing" in css
+    # Set only while an act holds the arms, so nothing stays half raised after it.
+    assert "--nmd-own: var(--nmd-a);" in (ROOT / "frontend" / "css" / "companion-doings-lazy.css").read_text(encoding="utf-8")
     wear = (JS / "avatars-wear.js").read_text(encoding="utf-8")
     holds = wear[wear.index("function nmHolds") : wear.index("const nmWingGrown")]
     assert "nmHandArt(ctx" in holds
+
+
+def test_eyes_on_stalks_stay_on_them() -> None:
+    """A tilting head slid a crab's eyes off its stalks, which are the body's."""
+    assert "if (ctx.creature?.headClear) svg.dataset.nmLevel" in (JS / "avatars-draw-held.js").read_text(encoding="utf-8")
+    css = (ROOT / "frontend" / "css" / "characters-lazy.css").read_text(encoding="utf-8")
+    rule = css[css.index(".nm-char[data-nm-level] .nm-buddy-head {") :][:140]
+    assert "rotate: none" in rule and "transform: none" in rule and "translate: none" in rule
+
+
+def test_a_goggles_strap_is_cut_to_a_kinds_own_head() -> None:
+    """The strap stuck out past both sides of a duck's narrow head."""
+    wear = (JS / "avatars-wear.js").read_text(encoding="utf-8")
+    strap = wear[wear.index("function nmStrap") :][:700]
+    assert '"clip-path": `url(#${id("c")})`' in strap
+    assert "K.nmStrap(ctx, g, eyes)" in (JS / "avatars-draw-face.js").read_text(encoding="utf-8")
+
+
+def test_a_clip_margin_is_a_plain_length() -> None:
+    """Chromium computes `overflow-clip-margin: calc(...)` without a box keyword as 0, and every spacing token is a calc: the focus
+    ring of each control at the right edge of an Appearance fold was cut off."""
+    for sheet in sorted((ROOT / "frontend" / "css").glob("*.css")):
+        for value in re.findall(r"overflow-clip-margin:\s*([^;]+);", sheet.read_text(encoding="utf-8")):
+            assert not re.match(r"calc\(|var\(--space-", value), f"{sheet.name}: {value}"
 
 
 def test_the_desktop_window_draws_a_wide_figure_smaller_and_never_cuts_it() -> None:

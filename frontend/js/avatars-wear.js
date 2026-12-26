@@ -248,7 +248,8 @@
     const own = creature?.arm;
     const [d, width] = nmArmPath(creature, side);
     const pivot = own?.big?.[side] || (side === "l" ? "13.5 56" : "50.5 56");
-    const kindOfArm = `nmb-arm nmb-arm-${side}${own?.big ? " nmc-bigclaw" : ""}${own?.hideLeft ? " nmc-tailarm" : ""}`;
+    const swung = own?.swing ? " nmc-ownswing" : "";
+    const kindOfArm = `nmb-arm nmb-arm-${side}${own?.big ? " nmc-bigclaw" : ""}${own?.hideLeft ? " nmc-tailarm" : ""}${swung}`;
     //: A kind whose one "arm" is its tail has nothing on the left: an empty group holds what that hand would.
     if (own?.hideLeft && side === "l") return make("g", { class: kindOfArm, "data-pivot": pivot }, body);
     const arm = outlined(d, base, width, body, { class: kindOfArm, "data-pivot": pivot });
@@ -260,6 +261,14 @@
       for (const o of [-1.5, 1.5]) make("path", { d: `M${ax} ${ay + o} L${bx} ${by + o}`, stroke: cuff.line, "stroke-width": 0.7 }, arm);
     }
     return arm;
+  }
+
+  //: The goggles' strap: across the usual head, or cut to a kind's own outline (it stuck out past a duck's narrow head on
+  //: both sides); under stalk eyes there is no head at that height, so it only joins the two lenses.
+  function nmStrap({ creature, id, make, stroke }, g, [[lx, y], [rx]]) {
+    if (creature?.headClear) return stroke(`M${lx} ${y} L${rx} ${y}`, g, 3, "#6b4a2f");
+    if (!K.nmOutline(creature)) return stroke(`M4 ${y} L60 ${y}`, g, 3, "#6b4a2f");
+    return stroke(`M-10 ${y} L74 ${y}`, make("g", { "clip-path": `url(#${id("c")})` }, g), 3, "#6b4a2f");
   }
 
   //: The two arms raised to a ledge (hanging, climbing); a tail-armed kind hangs by its tail alone.
@@ -302,7 +311,7 @@
   //: A kind with something where a brim would fall (stalks, a tall mantle) wears its hat higher.
   const nmHatSeat = ({ creature, make }, top) => (creature?.hatLift ? make("g", { transform: `translate(0 ${-creature.hatLift})` }, top) : top);
 
-  Object.assign(K, { nmArm, nmEvenMouth, nmHolds, nmEyeY, nmHatSeat, nmMouthY, nmRuff, nmStood, nmTail, nmWingGrown });
+  Object.assign(K, { nmArm, nmEvenMouth, nmHolds, nmEyeY, nmHatSeat, nmMouthY, nmRuff, nmStood, nmStrap, nmTail, nmWingGrown });
   Object.assign(K, { nmArmPath, nmHandArt, nmOwnLegs, nmBase, nmEye, nmEyeStyle, nmFaceParts, nmFacewear,
     nmGarment, nmHat, nmHeld, nmLegwear, nmNeckAndBack, nmPalette, nmRows, nmSleeve });
 })();

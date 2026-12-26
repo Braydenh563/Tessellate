@@ -1557,6 +1557,12 @@
   min-width: 0;
 }
 
+/* As tall as the field it fills, in a settings row or not (28 beside a 32 field in a persona and a saved companion). */
+#settings-modal button.icon-only[data-name-for] {
+  min-inline-size: max(var(--control-h-lg), var(--target-min));
+  min-block-size: max(var(--control-h-lg), var(--target-min));
+}
+
 /* The line that counts what the filters hide, then its button. */
 #logs-filtered-out {
   display: flex;
@@ -1652,7 +1658,8 @@
 #settings-appearance .settings-group[open]::details-content {
   content-visibility: auto;
   contain-intrinsic-size: auto 600px;
-  overflow-clip-margin: var(--space-5);
+  /* A plain length: Chromium takes a bare `calc()` here, which every spacing token is, as 0, and cut the ring of each control at the edge. */
+  overflow-clip-margin: var(--ring-room);
 }
 #settings-appearance .settings-group > p:nth-child(2),
 #settings-appearance .settings-group > summary + .setting-label,

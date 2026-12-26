@@ -1,4 +1,6 @@
-"""L-general-3500: Atlas on "Always alive" cost the main thread 100 to 225 ms of every second with nobody at the app
+"""Source text: which rules are light is read from the style sheet; the cost itself needs a browser (the sweep below).
+
+L-general-3500: Atlas on "Always alive" cost the main thread 100 to 225 ms of every second with nobody at the app
 (1x CPU; 433 to 676 at 4x). Decided: full motion while the app is in use, and after thirty seconds without a press a lighter
 motion that ends at the next one. Measured by `scratchpad/ui-sweeps/companionalive.js`: 17 ms a second light, 27 still."""
 

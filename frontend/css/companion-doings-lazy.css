@@ -72,6 +72,7 @@
 
 /* Each shoulder turned as the act holds it (`arms`, avatars-doings.js, the one place the angles are). */
 #nm-buddy:not([data-atlas-figure]):is(.nmb-act-tea, .nmb-act-journal, .nmb-act-fish, .nmb-act-stars, .nmb-act-blanket, .nmb-act-knit, .nmb-act-plant, .nmb-act-sketch, .nmb-act-bubbles, .nmb-act-firefly, .nmb-act-plane, .nmb-act-conduct, .nmb-act-dance, .nmb-act-sneeze, .nmb-act-hiccup, .nmb-act-tiptoe, .nmb-act-wavepointer, .nmb-act-rubeyes, .nmb-act-nodoff, .nmb-act-puzzle, .nmb-act-snack, .nmb-act-hug, .nmb-act-tap, .nmb-act-proud, .nmb-act-lookdown, .nmb-act-agree, .nmb-act-starpile, .nmb-act-daydream, .nmb-act-tinker, .nmb-act-weights, .nmb-act-dinner, .nmb-act-kneel, .nmb-act-cloudpillow, .nmb-act-shudder, .nmb-act-juggle, .nmb-act-map, .nmb-act-balance, .nmb-act-skyfloat, .nmb-act-leanedge, .nmb-act-cardnap, .nmb-act-tailchase, .nmb-act-tailstretch, .nmb-act-pace, .nmb-act-game, .nmb-act-dust) .nm-figure :is(.nmb-arm-l, .nmb-arm-r) {
+  --nmd-own: var(--nmd-a);
   transform: rotate(var(--nmd-a));
 }
 
