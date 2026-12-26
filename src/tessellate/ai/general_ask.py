@@ -159,7 +159,7 @@ _JOINED = re.compile(r",|\b(?:and|or|vs\.?|versus|with|against)\b", re.IGNORECAS
 #: What a question measures by, which is never its subject: a note on "two weeks until the exam" is not on the wedding, and
 #: "how many days until the dentist" is about the dentist.
 _MEASURES = frozenset(meaning.stem(w) for w in (
-    "second seconds minute minutes hour hours day days week weeks month months year years time times date until till since ago left cost costs price amount total due number count"
+    "second seconds minute minutes hour hours day days week weeks month months year years time times date until till since ago left cost costs price amount total due number count last looked seen checked"
 ).split())
 
 
@@ -238,6 +238,12 @@ def is_general(question: str) -> bool:
         return True
     asks = _ASKS.match(text) or _ASKS.match(_asked_of(text)) or (_HANDS_OVER.match(text) and _MY_WORK.search(text))
     return bool(asks) and not is_personal(text)
+
+
+def brings_its_work(question: str) -> bool:
+    """Whether the thing to work on is in the message ("factorise: ...", "fix this code: ..."), so neither the notes nor
+    the app's help is what it asks."""
+    return bool(_HANDS_OVER.match(_LEAD.sub("", _tidy(question)))) and is_general(question)
 
 
 def is_topic(question: str) -> bool:

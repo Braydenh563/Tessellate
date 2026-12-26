@@ -392,6 +392,15 @@ def _choose_events(req: _StreamRequest, prepared: dict, t: _Turn) -> tuple:
     return chat_degrade.agent_or_notes(chain([first], agent_events), lambda: _plain_events(req, prepared, False)), None
 
 
+def _a_model_wrote(req: _StreamRequest, t: _Turn) -> bool:
+    """Whether the answer is a model's own words, which are the ones to check."""
+    if "app" in req.drew:
+        return False  # the app's own words, checked against no note (L-general-3110)
+    #: No model and no tool fallback ran: the words are the engine's, dates read from rows (L-chat-299).
+    ran = t.ollama_running or t.tools_only
+    return bool(t.answer_text and ran and MODEL_STOPPED_NOTE not in t.answer_text and t.exact_grounding is None)
+
+
 def _check_model_prose(req: _StreamRequest, prepared: dict, t: _Turn) -> Iterator[str]:
     """**The model proposes, the engine decides** (CHAT_PLAN decision 53): a
     model's plain answer passes the same validators as the engine's, so a
@@ -399,12 +408,7 @@ def _check_model_prose(req: _StreamRequest, prepared: dict, t: _Turn) -> Iterato
     said under it. The agent path checks its own (`agent.py`, H2). A model that
     stopped leaves the composed answer under MODEL_STOPPED_NOTE: the engine's
     words, not the model's."""
-    #: No model and no tool fallback ran: the words are the engine's, dates read from rows (L-chat-299).
-    if "app" in req.drew:
-        return  # the app's own words, checked against no note (L-general-3110)
-    if MODEL_STOPPED_NOTE in t.answer_text or t.exact_grounding is not None or not t.answer_text or not (t.ollama_running or t.tools_only):
-        return
-    if not _checks_grounding(prepared, t.agentic, t.composing, t.conversational):
+    if not _a_model_wrote(req, t) or not _checks_grounding(prepared, t.agentic, t.composing, t.conversational):
         return
     if chat_general.is_made_up(req, prepared, t.answer_text):
         t.answer_text = librarian.NO_RESULTS_MESSAGE

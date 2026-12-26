@@ -25,7 +25,8 @@ from dataclasses import dataclass, replace
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from tessellate.ai import activity_new, app_howto, guide_lead, guide_outside, help_chat, intent, notebook_stats, personal, question_noise, setting_asks
+from tessellate.ai import activity_new, app_howto, general_ask, guide_lead, guide_outside, help_chat, intent, notebook_stats
+from tessellate.ai import personal, question_noise, setting_asks
 from tessellate.core.lazyre import lazy_compile
 
 NOTES, APP, BOTH, NEITHER = "notes", "app", "both", "neither"
@@ -160,13 +161,18 @@ def _by_its_shape(text: str, lean: str) -> Choice | None:
     if _HOW_I.match(text):
         #: "How do I chat with my notes" asks how, whatever it is about.
         return Choice(NOTES) if guide_lead.asks_notes(text) else None
-    if guide_outside.asks_the_weather(text):
+    if _of_neither(text):
         return Choice(NEITHER)
     if _STATE.search(text) or (lean == NOTES and _points_back(text)):
         return Choice(NOTES)
     if (where := _WHERE_THE.match(text)) and not _names_a_part(where["what"]):
         return Choice(NOTES, sure=False)
     return Choice(NOTES) if guide_lead.asks_notes(text) or personal.about_own_notes(text) else None
+
+
+def _of_neither(text: str) -> bool:
+    """The weather, or work the message carries: "help me with my maths homework: factorise ..." opened Settings, Help."""
+    return guide_outside.asks_the_weather(text) or general_ask.brings_its_work(text)
 
 
 def _points_back(text: str) -> bool:

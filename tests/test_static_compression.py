@@ -188,6 +188,9 @@ PIECE_CAP = 32_000
 #: (picture-name.js), which its bundles load: 249,768.
 #: 2026-12-22, an event's span, end and whole day (`reminderDueText`, status.js): 250,678, 228 over. The insight verdicts
 #: (`insightVerdictItems`, `insightSend`) moved from status.js to the lazy status-late.js, which their callers load. The cap did not move.
+#: 2026-12-26, maths drawn in answers met the hub's own additions: 250,732, 282 over. `thinkingPaint`
+#: moved from chat-agent.js to the lazy chat-agent-late.js, `saveShortcutOverrides` from settings-wiring.js to shortcut-run.js
+#: and `notePickerEmpty` from chat-attach.js to pick-row.js, each beside its callers: 250,439. The cap did not move.
 TOTAL_CAP = 250_450
 
 

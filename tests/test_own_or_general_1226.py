@@ -152,3 +152,15 @@ def test_a_note_that_bears_the_name_is_what_the_thing_is(question, title, past):
     from tessellate.ai import relevance
 
     assert relevance.goes_past(question, [{"content": f"# {title}\n\nOn the 14th."}]) is past
+
+
+@pytest.mark.parametrize(("question", "note"), [
+    ("when was the boiler last looked at", "Boiler serviced in March."),
+    ("when was the roof last checked", "Roof tiles replaced after the storm."),
+])
+def test_when_a_thing_was_last_seen_to_is_about_the_thing(question, note):
+    """"Last" and "looked" were counted as what it is about, so the one note on the boiler was not sent."""
+    from tessellate.ai import relevance
+
+    held = {relevance.meaning.stem(w) for w in relevance.meaning.words_of(note)}
+    assert relevance._said(question, held, False)

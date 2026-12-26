@@ -316,13 +316,6 @@ function thinkingFold(open = true) {
   return el;
 }
 
-//: Reasoning as Markdown, data fences out, newest line in view (INBOX 489).
-function thinkingPaint(fold, raw) {
-  const body = fold.querySelector(".thinking");
-  if (!body.paint) body.paint = liveMarkdownRenderer(body, () => keepAtBottom(body));
-  body.paint(String(raw || "").replace(/<<<(?:end )?data[^<>]{0,40}>>>/g, ""));
-}
-
 //: **Each reply wears the face of the persona that answered it** (the
 //: owner, 2026-09-27: "should we update the assistant chat bubble app logos
 //: to the persona avatars used for those specific chat messages??"; decided

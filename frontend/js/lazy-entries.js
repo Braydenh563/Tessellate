@@ -308,7 +308,7 @@ Object.assign(LAZY_MODULES, {
   //: The Timeline (timeline.js, timeline-scrubber.js; L-general-153): its tab's first press brings it.
   timeline: ["/js/timeline.js", "/js/timeline-rows.js", "/js/timeline-scrubber.js", "/css/page-aside-lazy.css", "/js/page-aside.js", "/js/timeline-aside.js"],
   //: The popup agent (palette.js; L-general-153): Ctrl+K, the status bar's agent button and the drop of files come with the first gesture; what boot reads synchronously is palette-boot.js.
-  palette: ["/js/palette.js"],
+  palette: ["/js/chat-agent-late.js", "/js/palette.js"],
   //: The "/" and "[[" menu (editor.js; L-general-153): the first selection bar, inline AI or note box brings it, as does the library bundle; editor-boot.js is what boot reads.
   editor: ["/js/picture-name.js", "/js/editor.js"],
   //: Saving a note and watching it get filed (capture-save.js; L-general-153): the first Save, Ctrl+Enter or filing watch brings it.
@@ -441,7 +441,7 @@ installStandIns({
   featureRows: ["renderQuickLinks"],
   loadFailed: ["surfaceFailed"],
   appearancePanel: ["openAppearancePanel"],
-  shortcutRun: ["runShortcut", "resetShortcuts", "setShortcutStatus", "setShortcutStatusError"],
+  shortcutRun: ["runShortcut", "resetShortcuts", "saveShortcutOverrides", "setShortcutStatus", "setShortcutStatusError"],
   captureUpload: ["handleFileUpload", "commitCaptureImages", "uploadStagedFiles"],
   heldFiles: ["heldFilesKeep", "keepWords"],
   libraryAdd: ["addLibraryFiles"],

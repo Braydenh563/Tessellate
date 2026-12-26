@@ -525,9 +525,13 @@ the context and tool writing posts at anthropic.com/engineering, and llama.cpp's
 | Mending arguments | Never fired in the study | Mended by schema; a refusal names the fix | None |
 | What a tool returns | An error or an empty result says the next step | Most do | An unknown category, or one older than the newest forty notes, gave nothing. Pays |
 | Long results | Cut to a fixed size; the oldest cleared first | Shortened to the window; a repeated read is a pointer | None in four rounds |
-| Prompts shortened by a model | 4 to 5 points lost for half the tokens, large models only | Not done | Not worth it |
-| The first call | A required call is held to the schema by the server | An instruction's first round must be a call | "Make one new note" and "throw away" were not read as instructions. Tried, see the numbers |
+| Prompts shortened by a model | 4 to 5 points lost for half the tokens, large models only | No model shortens a prompt | Not worth it |
+| The first call | A required call is held to the schema by the server | An instruction's first round must be a call | "Make one new note" and "throw away" were not read as instructions. Kept: the first word came at 1.0 s, 3.9 s without it |
 | Acts read with no model | Not studied | A plain act never reaches the model | An act with a second half was read as a name. Pays |
+
+Measured on 18 fixed jobs with a real 1.5B, two runs a side: 10 and 14 passed before (35.7k and 46.3k tokens), 17 and 16 after
+(32.2k and 33.1k). A temperature of 0.2 passed the same 16 and wasted two rounds: not kept. Provisional until five runs a side.
+A 0.5B is offered no tools (L-chat-8440): a question on a note took 15.8 s with them, 3.8 s without.
 
 ## 6. Consistency rules
 

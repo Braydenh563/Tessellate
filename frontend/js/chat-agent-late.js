@@ -115,6 +115,13 @@ function draftTranslateKind() {
   return `translate-${code}`;
 }
 
+//: Reasoning as Markdown, data fences out, newest line in view (INBOX 489).
+function thinkingPaint(fold, raw) {
+  const body = fold.querySelector(".thinking");
+  if (!body.paint) body.paint = liveMarkdownRenderer(body, () => keepAtBottom(body));
+  body.paint(String(raw || "").replace(/<<<(?:end )?data[^<>]{0,40}>>>/g, ""));
+}
+
 function thinkingFoldIn(host) {
   return host.querySelector(".thinking-fold") || host.appendChild(thinkingFold(false));
 }
