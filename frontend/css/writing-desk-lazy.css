@@ -29,3 +29,13 @@
 #draft-offline:not(.hidden) ~ .draft-columns .draft-rule-line {
   display: none;
 }
+
+/* Writing room: the draft's Save is filled only once there is a draft to save. */
+#writing-room #draft-save:disabled,
+#writing-room #draft-save:disabled ~ .split-button-slot > button {
+  background: var(--btn-quiet-bg);
+  color: var(--muted);
+}
+#writing-room .draft-column-head > label {
+  font-size: var(--text-sm);
+}

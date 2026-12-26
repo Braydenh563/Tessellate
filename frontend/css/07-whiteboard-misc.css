@@ -16249,63 +16249,50 @@ header#top-bar[data-scrolled="1"],
 }
 
 /* **The Notes pages' small faults** (L-ui-modernisation-6958 to 6961). */
-/* A phone's card: the offered category gives its width up so it shares the
-   line with the category, the chip's words ellipsised. */
+/* Phone card: the offered category shrinks. */
 @media (max-width: 599.98px) {
-  #entry-list:not(.is-rows) .entry-links:has(> .entry-links-more) > .link-connection {
+  #entry-list .entry-links:has(> .entry-links-more) .link-connection {
     max-width: calc(100% - 7rem);
     min-width: 0;
   }
-  #entry-list:not(.is-rows) .entry-meta.note-meta > .chip.filing-offer {
+  #entry-list .note-meta > .chip.filing-offer {
     flex: 1 1 7rem;
     min-width: 0;
   }
 }
-/* Capture: the collapsed formatting strip is one button's worth, so it takes the end of the tools row. */
-@media (min-width: 1200px) {
-  .note-composer:has(> #note-toolbar.is-collapsed) {
+/* Capture: the shut format strip ends the tools row. */
+@media (min-width: 1100px) {
+  .note-composer:has(> .note-toolbar.is-collapsed) {
     display: grid;
     grid-template-columns: minmax(0, 1fr) auto;
     align-items: center;
   }
-  .note-composer:has(> #note-toolbar.is-collapsed) > * {
+  .note-composer:has(> .note-toolbar.is-collapsed) > :is(div, input, textarea, p) {
     grid-column: 1 / -1;
   }
-  .note-composer:has(> #note-toolbar.is-collapsed) > .note-composer-foot {
+  .note-composer:has(> .note-toolbar.is-collapsed) > .note-composer-foot {
     grid-column: 1;
   }
-  .note-composer:has(> #note-toolbar.is-collapsed) > #note-toolbar {
+  .note-composer:has(> .note-toolbar.is-collapsed) > #note-toolbar {
     grid-column: 2;
     order: 1;
-    margin: 0 var(--space-2) 0 0;
+    margin: 0;
     border: 0;
   }
 }
-/* A title in the box is under the page's title, not level with it. */
 .note-composer > #entry-title {
   font-size: var(--text-body);
 }
-/* Writing room: the draft's Save is filled only once there is a draft to save. */
-#writing-room #draft-save:disabled,
-#writing-room #draft-save:disabled ~ .split-button-slot > button {
-  background: var(--btn-quiet-bg);
-  color: var(--muted);
-}
-#writing-room .draft-column-head > label {
-  font-size: var(--text-sm);
-}
-/* Ask: the composer and its notice run to the card's edge while no arrow is up to stand over them. */
+/* Ask: full width while no arrow is up. */
 @media (min-width: 600px) {
-  body:not(.scroll-top-visible) #tab-notes #ask > :is(.ask-query-row, .notice) {
+  body:not(.scroll-top-visible) #ask > :is(.ask-query-row, .notice) {
     margin-right: calc(var(--card-pad-x) - var(--scroll-top-clearance) - var(--space-3));
   }
 }
-/* The questions to try are the empty page's content, not a footnote under the field. */
 #ask > #suggested-questions:not(.hidden) {
   display: flex;
   flex-flow: row wrap;
   justify-content: center;
-  margin-top: var(--space-6);
 }
 #ask > #suggested-questions > span {
   flex-basis: 100%;
@@ -16313,17 +16300,11 @@ header#top-bar[data-scrolled="1"],
 }
 #ask > #suggested-questions > .chip-interactive {
   flex: 0 0 auto;
-  font-size: var(--text-md);
 }
 
-/* A narrow phone's bar keeps one row: the filled action says "New", its name says what (L-ui-modernisation-8254). */
-@media (max-width: 399.98px) {
+/* A phone's bar keeps one row: the filled action says "+ New", its name says what (L-ui-modernisation-8254). */
+@media (max-width: 599.98px) {
   .dock .dock-actions .dock-noun {
-    display: none;
-  }
-}
-@media (max-width: 379.98px) {
-  .dock .dock-actions > button:has(> .dock-noun) > .ph-lead {
     display: none;
   }
 }

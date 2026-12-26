@@ -1,4 +1,6 @@
-"""The Notes pages' small faults (L-ui-modernisation-6958, 6959, 6960, 6961, 6962)."""
+"""Source text: layout is measured in a browser; these pin the rules that give it.
+
+The Notes pages' small faults (L-ui-modernisation-6958, 6959, 6960, 6961, 6962)."""
 
 from pathlib import Path
 
@@ -16,11 +18,11 @@ def test_capture_title_is_under_the_page_title():
 
 
 def test_capture_tools_share_one_row_while_formatting_is_closed():
-    assert ".note-composer:has(> #note-toolbar.is-collapsed) > #note-toolbar {" in ROOT_CSS
+    assert ".note-composer:has(> .note-toolbar.is-collapsed) > #note-toolbar {" in ROOT_CSS
 
 
 def test_the_writing_room_save_is_quiet_until_there_is_a_draft():
-    assert "#writing-room #draft-save:disabled," in ROOT_CSS
+    assert "#writing-room #draft-save:disabled," in (Path(__file__).resolve().parents[1] / "frontend/css/writing-desk-lazy.css").read_text(encoding="utf-8")
 
 
 def test_the_questions_dock_holds_the_way_to_what_was_learned():
@@ -29,9 +31,9 @@ def test_the_questions_dock_holds_the_way_to_what_was_learned():
 
 
 def test_a_phone_card_offer_shares_the_category_line():
-    assert "#entry-list:not(.is-rows) .entry-meta.note-meta > .chip.filing-offer {" in ROOT_CSS
+    assert "#entry-list .note-meta > .chip.filing-offer {" in ROOT_CSS
 
 
 def test_the_suggested_questions_are_the_empty_page():
     assert "#ask > #suggested-questions:not(.hidden) {" in ROOT_CSS
-    assert "body:not(.scroll-top-visible) #tab-notes #ask > :is(.ask-query-row, .notice)" in ROOT_CSS
+    assert "body:not(.scroll-top-visible) #ask > :is(.ask-query-row, .notice)" in ROOT_CSS

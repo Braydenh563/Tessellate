@@ -1,4 +1,6 @@
-"""A phone bar keeps one row (L-ui-modernisation-8253, 8254)."""
+"""Source text: one row is a browser measure; these pin the rules that give it.
+
+A phone bar keeps one row (L-ui-modernisation-8253, 8254)."""
 
 from pathlib import Path
 
