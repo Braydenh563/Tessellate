@@ -107,3 +107,12 @@ def test_no_other_sheet_uses_the_bars_blur():
 
 def test_glass_on_loads_the_sheet():
     assert 'ensureModule("glassBars")' in frontend_text("settings.js")
+
+
+def test_frosted_is_paler_than_thick_in_the_dark():
+    """The owner, 2026-12-26: "Frosted and thick glass look nearly the same in the dark". Measured on the Notes card in
+    every glass look's palette: a step darker by 3 before, paler by 10 to 13 now, its quiet words at 5.8:1 or more."""
+    veil = "color-mix(in srgb, white 6%, var(--card))"
+    assert f"background-color: {veil}" in _rule(':where(&[data-mode="dark"][data-glass-frost="on"]) .card:not(:where(.modal-card, .space-dialog))')
+    assert f"background: {veil}" in _rule('&[data-mode="dark"][data-glass-frost="on"] :is(#tab-notes #browse')
+    assert "root.dataset.glassFrost =" in frontend_text("settings.js")

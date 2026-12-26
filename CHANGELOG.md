@@ -7,6 +7,7 @@ below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
 
+- Glass: in the dark, Frosted is now visibly paler than Thick (the two looked nearly the same).
 - Glass: the Library's tabs are a glass pane that looks the same at rest and scrolled, and the bar under them now blurs the cards that pass behind it (its blur drew nothing, so their titles stayed readable).
 - Search: when a damaged search index and a damaged note are found together, the repair writes nothing at all, and one that a full disk stops leaves search working (it had taken the index away first).
 - Starting up loads about 3 KB less: the "choose from your notebook" window and the memory of what a list looked like come when they are first used.

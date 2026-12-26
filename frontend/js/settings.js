@@ -1355,6 +1355,8 @@ function applyAppearance() {
   root.style.setProperty("--glass-opacity", Number(appearancePref("glass-opacity")) / 100);
   //: Glass this clear leaves words straight on the picture: they get a soft edge (00-tokens-shell.css).
   root.dataset.glassClear = root.dataset.glass === "on" && Number(appearancePref("glass-opacity")) <= 30 ? "on" : "off";
+  //: Much blur on a thinned pane is ground glass, which the dark draws paler (glass-bars-lazy.css).
+  root.dataset.glassFrost = Number(appearancePref("glass-blur")) >= 16 && Number(appearancePref("glass-opacity")) < 90 ? "on" : "off";
   applyZoomVar();
   root.style.setProperty("--border-style", appearancePref("border-style", "solid"));
   // Belt and braces over the two fixes above. A custom property will happily

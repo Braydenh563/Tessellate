@@ -13,11 +13,11 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | whiteboard | 0 | 1 | 0 | 0 | 3 | 1 |
 | documents | 0 | 1 | 0 | 0 | 2 | 1 |
 | mindmap | 0 | 8 | 2 | 0 | 7 | 10 |
-| ui-modernisation | 0 | 59 | 0 | 0 | 23 | 59 |
+| ui-modernisation | 0 | 58 | 0 | 0 | 23 | 58 |
 | timeline | 0 | 0 | 0 | 0 | 4 | 0 |
 | world-class | 0 | 40 | 0 | 0 | 9 | 40 |
 | general | 0 | 95 | 4 | 0 | 18 | 99 |
-| all | 0 | 255 | 8 | 1 | 88 | 263 |
+| all | 0 | 254 | 8 | 1 | 88 | 262 |
 
 ## Dispatch
 
@@ -127,7 +127,6 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-ui-modernisation-6551** `ui-modernisation` open, S: Dashboard: one line says how many notes have no category and opens Tidy. From owner answer 2026-12-26 10:27Z. Evidence: INBOX 1925 (a), owner chose it: under the greeting, e.g. "22 notes to sort", opens openTidySheet("shelves"); within the boot budget; nothing shown at zero
 - [ ] **L-ui-modernisation-6552** `ui-modernisation` open, S: Phone note card: 'Needs a category' keeps its words and the other chips fold. From owner answer 2026-12-26 10:27Z. Evidence: INBOX 1925 (b), owner chose it: at 390 the chips fold to +1 and bare glyphs
 - [ ] **L-ui-modernisation-6553** `ui-modernisation` open, M: Every reset asks what to keep. From owner's messages of 2026-12-23 to 26, checked by hub 13's agent 2026-12-26. Evidence: only the "Reset appearance" link asks; the header "Reset N changes" button and the other settings pages reset with no choice: settings-rows.js:487-505, settings-appearance.js:339-420; send all through askResetSections
-- [ ] **L-ui-modernisation-6555** `ui-modernisation` open, S: Frosted and thick glass look nearly the same in the dark. From owner's messages of 2026-12-23 to 26, checked by hub 13's agent 2026-12-26. Evidence: thick 1 and 14px, frosted 0.7 and 24px read nearly the same on a dark page; measure pixels over the same ground
 - [ ] **L-ui-modernisation-6556** `ui-modernisation` open, S: Ask: a lone '...' button wraps onto its own line. From owner's messages of 2026-12-23 to 26, checked by hub 13's agent 2026-12-26. Evidence: Notes, Ask, 1440x900, while an answer is written: a lone button near x 303, y 316, under the Ask again chips
 - [ ] **L-ui-modernisation-6557** `ui-modernisation` open, S: The companion may still be cut in half after Alt+Shift+W. From owner's messages of 2026-12-23 to 26, checked by hub 13's agent 2026-12-26. Evidence: check Alt+Shift+W with the companion on; its report was that it is cut in half
 - [ ] **L-ui-modernisation-6558** `ui-modernisation` open, S: Notes rows view: the category badge is cut short. From owner's messages of 2026-12-22 to 26, checked by hub 13's agent 2026-12-26. Evidence: rows view at 1440 wide cuts it to "Needs a ca..." with room to spare
