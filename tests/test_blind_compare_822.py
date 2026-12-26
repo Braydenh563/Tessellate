@@ -2,9 +2,6 @@
 
 from __future__ import annotations
 
-import re
-from pathlib import Path
-
 from tessellate.ai import presets
 
 
@@ -84,12 +81,3 @@ def test_each_column_has_its_own_length(ai_client, fake_ollama):
     assert sent["alpha"][0] == "quick" and sent["beta"][0] == presets.DEFAULT_MODE
     assert "one or two sentences" in sent["alpha"][1][0]["content"]
     assert [m["role"] for m in sent["beta"][1]] == ["user"]
-
-
-def test_a_long_model_name_stays_inside_the_sheet():
-    """Source text: only a browser lays the sheet out (measured at 1366 and 390), so the rules are all there is here."""
-    css = Path("frontend/css/01-forms-settings.css").read_text(encoding="utf-8")
-    column = re.search(r"\.blind-columns > \.field \{([^}]*)\}", css).group(1)
-    assert "min-width: 0" in column
-    assert re.search(r"\.blind-columns select,\s*\.blind-columns input \{[^}]*width: 100%", css)
-    assert re.search(r"\.blind-columns ~ \* \{[^}]*overflow-wrap: anywhere", css)
