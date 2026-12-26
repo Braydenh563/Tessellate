@@ -1,5 +1,9 @@
 """Asks whose answer the app already held and did not find, or that another reader took, through Chat's own route (L-chat-8402)."""
 
+import json
+import re
+from pathlib import Path
+
 import pytest
 
 from tessellate.ai import app_howto, composer_general, composer_known
@@ -7,6 +11,9 @@ from tessellate.ai.composer_money import _standing
 from tessellate.entry import manager
 from tests.test_chat_any_1226d import TODAY, _chat
 
+ROOT = Path(__file__).resolve().parents[1]
+#: Of 554, measured 2026-12-26.
+FLOOR = 447
 BUDGET = "# Budget\n\nRent £950, food £280, transport £90 a month. Trying to save £200."
 LAUNCH = "# Launch party\n\nMaya, Tom and Priya are coming to the launch on 20 January 2027."
 BOOKS = "# Book list\n\nTom recommended The Overstory by Richard Powers. Read Piranesi next."
@@ -51,6 +58,7 @@ def test_what_is_told_at_length_finds_its_answer(ask, held):
 
 @pytest.mark.parametrize("ask,never", [
     ("how do i cook the chicken that was left out of the freezer to thaw", "Throw it out"),
+    ("whats the exchange rate for yen", "price of one currency"),
     ("my friend cheated at chess and now i have 3 bishops", "bishop"),
 ])
 def test_a_longer_question_on_something_else_is_not_the_cards(ask, never):
@@ -71,3 +79,14 @@ def test_a_that_of_its_own_points_at_nothing_before(ask, own):
 
 def test_a_key_is_never_met_by_a_longer_word_made_of_two():
     assert not composer_known._met("butter", "buttermilk") and composer_known._met("friend", "friendship") and composer_known._met("procrastinat", "procrastinating")
+
+
+def test_the_general_reader_keeps_what_it_has_won():
+    """Every open ask of the marked set with a check of its own (`must`), through the general reader alone; the notebook's readers
+    and the acts answer most of the rest. The floor only goes up."""
+    rows = [r for r in json.loads((ROOT / "tests/fixtures/composer/any_1226.json").read_text(encoding="utf-8"))["rows"] if r["set"] != "held" and r.get("must")]
+    right = 0
+    for row in rows:
+        made = composer_general.answer(row["ask"], TODAY)
+        right += made is not None and all(re.search(check, made.text, re.I | re.S) for check in row["must"].split(";;"))
+    assert len(rows) == 554 and right >= FLOOR, right

@@ -310,7 +310,7 @@ def _the_same(question: str, fit: likeness.Fit, card: dict) -> bool:
     says much and is nowhere in the card is a different subject."""
     if fit.score < _THE_SAME or _only_touches(question, fit):
         return False
-    if _told_at_length(question, fit):
+    if _told_at_length(question, fit, card):
         return True
     left = _left_over(fit, card)
     if any(likeness.is_fixed(w) for w in left) or left and _A_PAIR.search(question):
@@ -322,14 +322,17 @@ def _the_same(question: str, fit: likeness.Fit, card: dict) -> bool:
 _WHOLE, _WITH_MORE = 0.95, 0.75
 
 
-def _told_at_length(question: str, fit: likeness.Fit) -> bool:
+def _told_at_length(question: str, fit: likeness.Fit, card: dict) -> bool:
     """"Is it safe to eat chicken that's been out on the counter overnight" says all of "chicken left out overnight", and how it came
-    about: the rest is the story, not another subject. An asking of one telling word is no such thing, nor is a pair weighed."""
+    about: the rest is the story, not another subject. An asking of one telling word is no such thing, nor is a pair weighed, nor one
+    that lacks what the question is of ("the exchange rate for yen")."""
     if fit.held < _WHOLE or fit.score < _WITH_MORE or _A_PAIR.search(question):
         return False
     if (doing := _TO_DO.match(question)) and doing[1].lower() in fit.missing or any(w[0].isdigit() for w in fit.missing):
         return False
-    return sum(not likeness.is_small(w) for w in _askings()[1].words[fit.at]) > 1
+    askings = _askings()[1]
+    of = max((w for w in likeness.split(question) if not likeness.is_small(w)), key=askings.weight, default="")
+    return of not in _left_over(fit, card) and sum(not likeness.is_small(w) for w in askings.words[fit.at]) > 1
 
 
 def _left_over(fit: likeness.Fit, card: dict) -> list[str]:
@@ -363,7 +366,7 @@ def _nearest(question: str) -> tuple[dict, bool, bool] | None:
     fits = _ranked(question)
     if not fits or fits[0][0].score < _NEAR:
         return None
-    if found := next(((card, True, not fit.missing or _told_at_length(question, fit)) for fit, card in fits[:3] if _the_same(question, fit, card)), None):
+    if found := next(((card, True, not fit.missing or _told_at_length(question, fit, card)) for fit, card in fits[:3] if _the_same(question, fit, card)), None):
         return found
     fit, card = fits[0]
     left = _left_over(fit, card)
