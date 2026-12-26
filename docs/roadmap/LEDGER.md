@@ -16,8 +16,8 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | ui-modernisation | 0 | 60 | 0 | 0 | 23 | 60 |
 | timeline | 0 | 0 | 0 | 0 | 4 | 0 |
 | world-class | 0 | 34 | 1 | 0 | 10 | 35 |
-| general | 0 | 92 | 4 | 2 | 18 | 96 |
-| all | 0 | 247 | 7 | 3 | 89 | 254 |
+| general | 0 | 91 | 4 | 2 | 18 | 95 |
+| all | 0 | 246 | 7 | 3 | 89 | 253 |
 
 ## Dispatch
 
@@ -243,7 +243,6 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-general-6558** `general` open, S: A day of the month said late on that day gets no date instead of the next one or a time today. From roam-sonnet 2026-12-26. Evidence: read_by_rule at 2026-12-31 23:30: 'pay rent on the 31st' and "party new year's eve" give no date; today's 09:00 has passed, nothing rolls to the next one
 - [ ] **L-general-7350** `general` open, S: Back with a question up over the manual or Statistics closes the page, not the question. From roam agent 2026-12-26. Evidence: frontend/js/router-overlays.js routerBackHook returns early when the history entry is Manual or Statistics, so a question dialog open over them stays while Back closes the page (read in code, not reproduced)
 - [ ] **L-general-7351** `general` open, S: Northern lights screensaver: leaning curtains, and no frame until both lost drawing contexts are back. From lost branch check 2026-12-26 (hub 15). Evidence: claude/w-screensavertwo-1222 0d96c7c02 not here though L-general-4650 is closed; screensaver.js:273 waits for one context only
-- [ ] **L-general-7352** `general` open, S: "Remind me" on a note writes its words, not its Markdown ("# Sourdough logLoaf 6"). From lost branch check 2026-12-26 (hub 15). Evidence: audit b1; entry-card.js:160 slices the raw text, graph-popup-more.js:546 the same
 - [ ] **L-general-7353** `general` open, M: The 1222 audits' findings are each matched to a row, a fix or a reason by reading, not by word overlap. From lost branch check 2026-12-26 (hub 15). Evidence: 548 findings on nine claude/audit-*-1222 branches; about 60 read by hand, two were lost ("Remind me" and "the Console cannot see the open file before a run", an idea)
 - [ ] **L-general-8601** `general` open, M: Limits, sizes and counts still typed by hand in messages and the Guide: read each from the constant or table the app already holds. From w-words-1226 (L-general-4517). Evidence: lan-watch.js:151,181 (14 days; :335 reads it); semantic-notice.js:24 and settings-models.js:914 (130 MB); settings-packages.js:646 (67 MB); routes_tasks.py:99 (90 MB, not the default model); ollama_client.py:1191 (274 MB); batch-more.js:36 (2 to 20); personas-pane.js:32,35,83 (8, 40); the 8 letters of a password in settings.html:5435, index.html:340, settings-wiring.js:315, account-recovery.js:131 against NEW_PASSWORD_MIN_CHARS; 50 MB in whiteboard-effects.js:220, whiteboard-format.js:1117, whiteboard-pdf.js:10, whiteboard-pointer-more.js:97; notes-lazy.js:286 (the is: filters); guide_advice.py:165,190,200; Guide counts of templates, icons and skills in help_topics_core_tail.py:262,322 and help_topics_more.py:854
 - [ ] **L-general-8602** `general` open, S: Shortcuts still typed by hand in tooltips and hints: a Mac reads Ctrl, and a rebound key is wrong; use keysOr or chordLabel. From w-words-1226 (L-general-4517). Evidence: capture-card.js:133, editor-selection-bar.js:149, lightbox-read.js:245, translate.js:168, diagram-bar.js:108, diagram-kindbar.js:161, palette.js:912, settings.html:4208,4227
