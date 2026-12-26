@@ -8,6 +8,10 @@ below). Versioning is `0.x` while the app stabilises.
 ## [Unreleased]
 
 - Ask and Chat: a highlighted line that holds an emoji shows the whole emoji, not two "?" marks; linking a mention after an emoji in a document works again.
+- **New: a later note that changes an earlier one is found and said on both.** Write "launch has to be 23 February now" and the note that said 2 March shows "Since then, Dec 26: “launch has to be 23 February now”", in Notes, an opened Timeline row and the graph's note card. A reminder still set for the old day moves with one press (or goes to the bin when the thing is off), the old day is no longer offered as a reminder, and Chat lists it when asked whether your notes contradict each other. Found by rule, with no model; "Not the same thing" is remembered.
+- **New: Chat answers with what stands now.** "When is the launch", "how much is the fence", "what did I decide for the booking site" and "what's the latest on the fence" give the newer note's value, quote what it replaced and say when a reminder is still set for the old day. The same with no model.
+- **Fixed: a weekday and its date were read as two days.** "Flying out Friday 8 January" offered a reminder on the Friday before as well. "Friday 8th" is that day too.
+- **Fixed: reminders offered from a note's words.** A birthday party is no longer set to come round every year, "9 January at The Crown, 7pm" keeps its 7pm, "Remind me on 4 January to ring the dentist" is named "Ring the dentist", and a day whose reminder was moved from an older note is not offered again.
 - Fixed: a minimised window's pill covered buttons (Add for today on Reminders, the graph's legend, the chat list's Browse all). It sits in the bottom bar now.
 - Fixed: the Guide's own picture opens the large view when pressed; the window's head used to take the press.
 - The command palette has "Export your notes" (download, take out, copy): "download my notes" used to find only the search-model download.

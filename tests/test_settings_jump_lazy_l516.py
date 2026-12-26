@@ -12,7 +12,7 @@ def test_the_jump_list_is_not_a_boot_script_and_loads_where_its_select_shows():
     assert "phone-settings-jump.js" not in (ROOT / "index.html").read_text(encoding="utf-8")
     assert 'phoneSettingsJump: ["/js/phone-settings-jump.js"]' in (ROOT / "js" / "lazy-entries.js").read_text(encoding="utf-8")
     shell = (ROOT / "js" / "phone-shell.js").read_text(encoding="utf-8")
-    assert 'matchMedia("(max-width: 819.98px)")' in shell and 'ensureModule("phoneSettingsJump")' in shell
+    assert 'dockAt("(max-width: 819.98px)", (on) => on && ensureModule("phoneSettingsJump"))' in shell
     css = (ROOT / "css" / "07-whiteboard-misc.css").read_text(encoding="utf-8")
     assert "@media (max-width: 819.98px) {\n  /* Beside the search field" in css, "the select's own breakpoint moved: move the loader's"
 

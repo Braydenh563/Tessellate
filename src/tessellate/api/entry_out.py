@@ -14,6 +14,7 @@ from sqlalchemy.orm import Session
 
 from tessellate.core import task_line
 from tessellate.ai import adapt_feeds, composer_gist, filing_certainty
+from tessellate.api import moved_out
 from tessellate.core import cjk
 from tessellate.core.content_hash import content_hash
 from tessellate.entry.schemas import (
@@ -51,6 +52,7 @@ def to_out(
     member: tuple[list[str], list[str]] | None = None,
     live_offers: set[int] | None = None,
     sketches: set[str] | None = None,
+    moved: list[dict] | None = None,
 ) -> EntryOut:
     # Decrypted here if private and the vault is open, every read of a
     # note's text goes through this one helper.
@@ -138,6 +140,7 @@ def to_out(
         filing_state=getattr(entry, "filing_state", "done") or "done",
         similar=similar,
         filing_offer=_offer(session, entry, made_links, live_offers),
+        moved=moved_out.of_note(session, entry.id, moved),
     )
 
 
@@ -220,6 +223,7 @@ def to_out_bulk(session: Session, entries: list, light: bool = False) -> list[En
     live_offers = set() if light else filing_offer.live_ids(session, entries)
     #: A private note's text is ciphertext here, so it names no picture.
     sketches = uploads_repo.sketches_shown(session, (e.content for e in entries))
+    moved = moved_out.for_notes(session, ids)
     rows = [
         to_out(
             session,
@@ -233,6 +237,7 @@ def to_out_bulk(session: Session, entries: list, light: bool = False) -> list[En
             member=(also_in.get(e.id, []), in_groups.get(e.id, [])),
             live_offers=live_offers,
             sketches=sketches,
+            moved=moved.get(e.id, []),
         )
         for e in entries
     ]

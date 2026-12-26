@@ -9,15 +9,15 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | Plan | Plan file open | LEDGER open | LEDGER partly | Owner calls | Needs hardware | Total for the session |
 | --- | --- | --- | --- | --- | --- | --- |
 | graph | 0 | 4 | 0 | 0 | 7 | 4 |
-| chat | 0 | 30 | 4 | 1 | 21 | 34 |
+| chat | 0 | 32 | 4 | 1 | 21 | 36 |
 | whiteboard | 0 | 3 | 0 | 0 | 3 | 3 |
 | documents | 0 | 10 | 0 | 0 | 2 | 10 |
 | mindmap | 0 | 2 | 0 | 2 | 7 | 2 |
-| ui-modernisation | 0 | 17 | 4 | 1 | 23 | 21 |
+| ui-modernisation | 0 | 18 | 4 | 1 | 23 | 22 |
 | timeline | 0 | 1 | 0 | 0 | 4 | 1 |
 | world-class | 0 | 7 | 3 | 0 | 19 | 10 |
-| general | 0 | 48 | 8 | 0 | 21 | 56 |
-| all | 0 | 122 | 19 | 4 | 107 | 141 |
+| general | 0 | 49 | 8 | 0 | 21 | 57 |
+| all | 0 | 126 | 19 | 4 | 107 | 145 |
 
 ## Dispatch
 
@@ -118,6 +118,7 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-ui-modernisation-8509** `ui-modernisation` open, M: The splash, the lock screen and every loading state in the new design, one family: launcher splash to first page without a jump; placeholders take the shape of what is coming in the view chosen (rows, cards, columns, width). From owner, 2026-12-26. Evidence: Owner, 2026-12-26: 'should the splash get a new design as well?? what about the loading screens and the skeleton loaders (they need to be dynamic)'. Now: scripts/splash.ps1, #boot-splash, js/skeleton-memory.js (remembers the last shape), 44 showSkeletons calls
 - [ ] **L-ui-modernisation-8510** `ui-modernisation` open, M: Library and every wide list: short eye travel at 1366 to 2560, the view switch in plain sight, and better views than List and Cards where they earn it (a preview beside the list, a gallery by kind). From owner, 2026-12-26. Evidence: Owner, 2026-12-26: 'when notes like that stretch all the way across th epage it is a lot of eye movement'; 'with the library layout if there are better view options or methods feel free please'. Blend at 1366: title x 370, time x 1300; the List and Cards switch is only behind the more menu
 - [ ] **L-ui-modernisation-8511** `ui-modernisation` open, M: Nothing lost in the new design: a test that every control, menu row, tab and panel of today's look is reachable in the blend, run after every merge. From owner, 2026-12-26. Evidence: Owner, 2026-12-26: 'all the new features and things that all the other sessions and free roam agents do will need to be incorporated into the new designs. I want no features lost'
+- [ ] **L-ui-modernisation-9650** `ui-modernisation` open, S: Back to top covers a card's words at 1280, and the first theme toast covers a card on a phone. From roam-1226-blind-tester. Evidence: 44x44 at 924,687 at 1280x800; toast 370x109 at 390
 
 ## timeline
 
@@ -177,6 +178,7 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-general-8548** `general` open, S: tests/test_companion_rests_3388.py::test_a_resting_companion_looks_at_an_untouched_page_once_a_minute_at_most is intermittently red. From w-linuxdesk2 2026-12-26. Evidence: Fails on base 2eaa9e0a5 too, intermittently, [default] and [off]: assert 4 <= 3, line 64.
 - [ ] **L-general-9600** `general` open, S: Graph labels looked doubled just after the tab opens. From free roam opus5, 2026-12-26. Evidence: seen once in a screenshot 1.5 s after opening the Graph tab; not reproduced or measured
 - [ ] **L-general-8515** `general` open, S: A server drop while a code bundle loads leaves the screen half working until a reload: the next open should load what is missing. From Sonnet free roam, 2026-12-26 21:48Z. Evidence: Aborting one of the documents bundle's file requests: docListen is not defined, setDocView is not defined until the page is reloaded; lazyScript and ensureModule, frontend/js/app.js
+- [ ] **L-general-9650** `general` open, S: Most used shows a bare count with nothing that says it is times opened. From roam-1226-blind-tester. Evidence: Most used rows read x4, x5
 
 ## Owner calls
 
@@ -487,6 +489,8 @@ Start with the orient skill and CLAUDE.md. Read "## Plan session briefs" at the 
 - [ ] **L-chat-7403** `chat` open, S: One word count for a note everywhere. From composer worker, 2026-12-26. Evidence: the total over raw content and the total of note_words differ (793 and 662 on the test notebook); a title-only note is 0 words in answers and more on its card
 - [ ] **L-timeline-9200** `timeline` open, S: A document of only a picture or a table reads as empty in the timeline: a note's row says what it holds (entry/holds.py), a document's does not. From worker skymap, 2026-12-26. Evidence: routes_timeline.py _place_documents sends no holds
 - [ ] **L-chat-7412** `chat` open, S: Answer the oldest tasks and the oldest checklist items. From composer worker, 2026-12-26. Evidence: 'the oldest tasks' is not read by Statistics, and Chat finds nothing in the notes; query_read.py, the open tasks Part
+- [ ] **L-chat-9650** `chat` open, S: What's the latest on X, of a note written today that names its own day: "Today, you now fly out Saturday 9 January". The guard is in composer_digest_lines._dated_line; this answer comes from another builder. From roam-1226-blind-tester. Evidence: notebook of 11 notes, AI off, asked the day it was written
+- [ ] **L-chat-9651** `chat` open, S: "When does Harlow launch" says no date where the launch day stands in a note joined to Harlow only by its people. From roam-1226-blind-tester. Evidence: note headed Harlow, launch in a meeting note that does not name it
 - [ ] **L-chat-7405** `chat` open, S: Flashcards, entities, note groups and revisions as kinds the table reader knows. From composer worker, 2026-12-26. Evidence: query_kinds LEFT_OUT names them; they are not counted or listed
 - [ ] **L-chat-7406** `chat` open, S: Seal the words of a reminder on a private document at rest. From composer worker, 2026-12-26. Evidence: a reminder on a private document outside a private space is masked in every answer (d6460b16) but its text is stored plain
 - [ ] **L-chat-7404** `chat` open, S: Summary of a tag or category says all of it, by its name. From composer worker, 2026-12-26. Evidence: 'summarize everything tagged running' uses 3 of 5 notes; 'quick summary of my health notes' says 'about running'
