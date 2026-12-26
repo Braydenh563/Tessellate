@@ -335,6 +335,14 @@ def entity_elsewhere(session: Session, entity_id: int) -> list[dict]:
     return elsewhere(session, _find(directory, entity=entity_id), directory)
 
 
+def notes_naming(session: Session, contact: Contact) -> list[Entry]:
+    """Every note naming them that a page may read (none private or in the bin), newest first."""
+    directory = known(session)
+    person = _find(directory, contact=contact.id)
+    ids = _note_ids(session, directory, person) if person else set()
+    return contacts_repo.visible_notes(session, ids)
+
+
 def page(session: Session, contact: Contact) -> dict:
     """The contact's record with everything that mentions it. A private one's holders are not looked for."""
     directory = known(session)

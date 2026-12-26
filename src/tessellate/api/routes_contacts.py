@@ -13,7 +13,7 @@ from fastapi import APIRouter, Depends, File, Form, HTTPException, Query, Respon
 from pydantic import BaseModel, Field
 from sqlalchemy.orm import Session
 
-from tessellate.api import bounds, contact_between, library_offers, paging
+from tessellate.api import bounds, contact_between, contact_brief, library_offers, paging
 from tessellate.api.downloads import attachment_headers
 from tessellate.entry.schemas import WikiRenameIn
 from tessellate.core import textdecode, vcard
@@ -59,6 +59,14 @@ class ContactUpdate(BaseModel):
     fields: list[FieldIn] | None = Field(default=None, max_length=contacts.MAX_FIELDS)
     birthday: str | None = Field(default=None, max_length=40)
     entity_id: int | None = None
+
+
+class PointIn(BaseModel):
+    text: str = Field(min_length=1, max_length=500, pattern=r"\S")
+
+
+class PointGoneIn(PointIn):
+    entry_id: int
 
 
 class PrivacyIn(BaseModel):
@@ -261,8 +269,20 @@ def remove_relation(contact_id: int, relation_id: int, session: Session = Depend
 @router.get("/{contact_id}")
 def get_contact(contact_id: int, session: Session = Depends(get_session)) -> dict:
     """The whole record: details, fields, the log with each line's notes, the notes naming it, its events, and what is
-    between you (`contact_between`): the promises open with them and who they are named with."""
-    return contact_between.between(session, people.page(session, contacts.get(session, contact_id)))
+    between you (`contact_between`): the promises open with them and who they are named with. `brief` is what to know
+    before you meet (`contact_brief`)."""
+    return contact_brief.brief(session, contact_between.between(session, people.page(session, contacts.get(session, contact_id))))
+
+
+@router.post("/{contact_id}/raise", status_code=201)
+def add_point(contact_id: int, body: PointIn, session: Session = Depends(get_session)) -> dict:
+    """A point of your own to bring up with them, a line of the note "To raise with <name>"."""
+    return contact_brief.add_point(session, contacts.get(session, contact_id), body.text)
+
+
+@router.delete("/{contact_id}/raise")
+def drop_point(contact_id: int, body: PointGoneIn, session: Session = Depends(get_session)) -> dict:
+    return contact_brief.drop_point(session, contacts.get(session, contact_id), body.entry_id, body.text)
 
 
 @router.patch("/{contact_id}")

@@ -345,6 +345,15 @@ def join_blocks(text: str, strip=lambda line: line, limit: int | None = None) ->
     return "".join(out)
 
 
+#: The marks a line opens with, and a drawn table's or code fence's own lines.
+_LINE_MARKS = re.compile(r"^(?:#{1,6}(?:[ \t]|$)|>[ \t]?|(?:[-*+]|\d{1,3}[.)])(?:[ \t]\[[ xX]\])?(?:[ \t]|$)|\|)+")
+
+
+def bare_line(line: str) -> str:
+    """One line's own words: its heading, list, box or quote marks off, its links and emphasis read."""
+    return strip_inline_markdown(wiki_plain(_LINE_MARKS.sub("", line.strip()))).strip()
+
+
 #: A picture's `|` options in its alt (`![A river|300|right](url)`): a width in
 #: pixels (or `300x200`) and left, centre or right. Not words.
 _IMAGE_OPTION = re.compile(r"\d{1,4}(?:x\d{1,4})?|left|centre|center|right|wrap", re.IGNORECASE)
