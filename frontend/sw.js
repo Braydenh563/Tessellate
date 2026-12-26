@@ -18,7 +18,8 @@
 //    back a stale file: an edited file is a different key. So stamped
 //    `/js/*`, `/css/*` and `/surfaces/*` (a surface's markup fetched on its first open), the vendored libraries, the icons and the manifest
 //    are cache-first, and a reload no longer waits on the disk cache's
-//    revalidation.
+//    revalidation. The lazy ones, which would otherwise be held only after
+//    a first use, are fetched once the page is idle (`keepFiles`).
 //
 // What a failed navigation gets is `/offline.html`: "Tessellate is not running
 // on this computer", one line of what to do, and Retry. It is kept at install
@@ -155,6 +156,57 @@ async function takeShare(request) {
   return Response.redirect(`/?${query.toString()}`, 303);
 }
 
+//: **The lazy code is kept before it is wanted.** A file fetched only on first use is not here when the server goes
+//: away, so the page, idle and long after boot, sends the list it already holds (offline-keep.js) and the files are
+//: fetched a few at a time, skipping what is held. An older stamp of the same path goes, so a path has one entry.
+//: A failed fetch ends the run: the server is gone, and the next load carries on.
+const KEEP_AT_ONCE = 4;
+
+async function keepFiles(paths) {
+  const cache = await caches.open(CACHE);
+  const held = new Set((await cache.keys()).map((request) => request.url));
+  const queue = paths.map((path) => new URL(path, self.location.origin)).filter((url) => cacheable(url) && !held.has(url.href));
+  let gone = false;
+  const next = async () => {
+    for (let url; !gone && (url = queue.shift()); ) {
+      try {
+        const response = await fetch(url.href, { priority: "low" });
+        if (!storable(response)) continue;
+        for (const old of await cache.keys(url.href, { ignoreSearch: true })) await cache.delete(old);
+        await cache.put(url.href, response);
+      } catch {
+        gone = true;
+      }
+    }
+  };
+  await Promise.all(Array.from({ length: KEEP_AT_ONCE }, next));
+}
+
+self.addEventListener("message", (event) => {
+  if (event.data?.type === "keep" && Array.isArray(event.data.urls)) event.waitUntil(keepFiles(event.data.urls));
+});
+
+//: **A bundle's one request, answered from the kept files** when the network cannot. `/bundle.js?f=a.js,b.js&h=…`
+//: names which files run together (lazy-entries.js `lazyBundleRuns`), so it is joined here as routes_bundle.py joins
+//: it. Only when `h`, the hash of the files' stamps as `lazyBundleRuns` makes it, matches what is held: a missing
+//: or different file is a failed request, never a short bundle.
+async function keptBundle(url) {
+  const cache = await caches.open(CACHE);
+  const hits = [];
+  const stamps = [];
+  for (const name of (url.searchParams.get("f") || "").split(",")) {
+    const [key] = (await cache.keys(new URL(`/js/${name}`, url.origin).href, { ignoreSearch: true })).slice(-1);
+    if (!key) return Response.error();
+    stamps.push(new URL(key.url).search);
+    hits.push(await cache.match(key));
+  }
+  let hash = 0;
+  for (const c of stamps.join()) hash = (Math.imul(hash, 31) + c.charCodeAt(0)) | 0;
+  if ((hash >>> 0).toString(36) !== url.searchParams.get("h")) return Response.error();
+  const texts = await Promise.all(hits.map((hit) => hit.text()));
+  return new Response(texts.join("\n;\n"), { headers: { "Content-Type": "application/javascript" } });
+}
+
 self.addEventListener("fetch", (event) => {
   const request = event.request;
   if (request.method === "POST" && new URL(request.url).pathname === SHARE_PATH && new URL(request.url).origin === self.location.origin) {
@@ -182,6 +234,10 @@ self.addEventListener("fetch", (event) => {
   // A ranged request is a partial body; it is not stored whole.
   if (request.headers.has("range")) return;
   const url = new URL(request.url);
+  if (url.origin === self.location.origin && url.pathname === "/bundle.js") {
+    event.respondWith(fetch(request).catch(() => keptBundle(url)));
+    return;
+  }
   if (!cacheable(url)) return;
 
   event.respondWith(

@@ -466,7 +466,8 @@ Object.assign(LAZY_MODULES, {
   browserKept: ["/js/undo-store.js", "/js/browser-kept.js"],
   privateCheck: ["/js/private-check.js"],
   //: The failed-load state (load-failed.js's header).
-  loadFailed: ["/js/load-failed.js"],
+  //: With the failed-load state, three seconds after boot, comes what keeps the other lazy files for when the server is gone.
+  loadFailed: ["/js/load-failed.js", "/js/offline-keep.js"],
   //: Atlas's blink and arm rig (atlas-motion.js's header): the drawing is boot's, the motion arrives with the first figure that mounts.
   //: Its throwing stars are carved out of it (atlas-toss.js, L624); named here, not in app.js, whose gzip cap is tight.
   atlasMotion: ["/js/atlas-motion.js", "/js/atlas-toss.js"],
@@ -525,6 +526,8 @@ Object.assign(LAZY_MODULES, {
     "/js/sketch-pad.js",
   ],
 });
+//: The document editor's engine, named once: documents-cm-load.js loads it and offline-keep.js keeps it.
+LAZY_MODULES.docEngine = ["/vendor/codemirror/codemirror.min.js"];
 //: Copy chat and Save chat (chat-copy.js), with the Sources list and the file name it reuses.
 LAZY_MODULES.chatCopy = [...LAZY_MODULES.chatTurn, ...LAZY_MODULES.pictureFrame, "/js/chat-copy.js"];
 Object.assign(LAZY_MODULES, {
@@ -1000,16 +1003,59 @@ function lazyFiles(files) {
     return files.map((f, i) => later.then((loads) => loads[i]));
   }
   const first = new Map(lazyBundleRuns(files).map((run) => [run.js[0], run]));
+  const gate = lazyFiles.whole(files);
   return files.map((f) => {
-    const run = first.get(f);
-    if (run) {
-      const one = lazyScript(run.url, 1);
-      for (const g of run.js) lazyFileLoads.set(g, one);
-      one.then((ok) => ok || run.js.forEach((g) => lazyFileLoads.get(g) == one && lazyFileLoads.delete(g)));
-    }
-    return lazyScript.modules?.has(f) ? lazyScript.module(f) : lazyScript(f);
+    if (gate && !lazyFileLoads.has(f) && !lazyFiles.early.has(f)) return lazyFiles.after(gate, f, first.get(f));
+    return lazyFiles.run(f, first.get(f));
   });
 }
+lazyFiles.run = (f, run) => {
+  if (run) {
+    const one = lazyScript(run.url, 1);
+    for (const g of run.js) lazyFileLoads.set(g, one);
+    one.then((ok) => ok || run.js.forEach((g) => lazyFileLoads.get(g) == one && lazyFileLoads.delete(g)));
+  }
+  return lazyScript.modules?.has(f) ? lazyScript.module(f) : lazyScript(f);
+};
+//: **A bundle runs whole or not at all.** Its classic scripts name each other, so the ones that arrived when another
+//: did not (the server gone a moment after a load) ran in pieces and threw (`mdRunFormat is not defined`). Every
+//: request a bundle still needs is preloaded first, the script tags then read those bytes, and one failure runs none:
+//: `ensureModule` answers false, and its caller says the usual sentence. One request is whole by itself, so it
+//: is not held back. A bundle sharing a file that is still waiting waits on that gate too, which keeps the order.
+//: `early` runs ahead of its bundle on purpose and only starts fetches (documents-warm.js's header).
+lazyFiles.early = new Set(["/js/documents-warm.js"]);
+lazyFiles.gates = new Map(); // file: its bundle's gate, while it waits
+lazyFiles.whole = (files) => {
+  const runs = new Map(lazyBundleRuns(files).flatMap((run) => run.js.map((f) => [f, run.url])));
+  const urls = new Set(), shared = new Set();
+  for (const f of files) {
+    if (lazyFileLoads.has(f)) lazyFiles.gates.has(f) && shared.add(lazyFiles.gates.get(f));
+    else if (!lazyFiles.early.has(f) && !lazyScript.modules?.has(f)) urls.add(runs.get(f) || f + lazyAssetStamp(f));
+  }
+  if (!urls.size || urls.size + shared.size < 2) return null;
+  return Promise.all([...shared, ...[...urls].map(lazyFiles.preload)]).then((all) => all.every(Boolean));
+};
+lazyFiles.preload = (url) =>
+  new Promise((resolve) => {
+    const el = document.createElement("link");
+    el.rel = "preload";
+    el.as = url.includes(".css") ? "style" : "script";
+    el.href = url;
+    el.onload = () => (el.remove(), resolve(true));
+    el.onerror = () => (el.remove(), resolve(false));
+    document.head.appendChild(el);
+  });
+//: The file's place in `lazyFileLoads` is taken now, so nobody else asks for it, and given back to `lazyScript` when
+//: the gate opens; the gate's callbacks run in this order, so the tags keep the bundle's.
+lazyFiles.after = (gate, f, run) => {
+  const names = run ? run.js : [f];
+  const load = gate.then((ok) => {
+    for (const g of names) (lazyFileLoads.delete(g), lazyFiles.gates.delete(g));
+    return ok ? lazyFiles.run(f, run) : false;
+  });
+  for (const g of names) (lazyFileLoads.set(g, load), lazyFiles.gates.set(g, gate));
+  return load;
+};
 //: A low-priority warm fetch, kept on `lazyFiles.warm` while in flight so `lazyFiles` can wait for it.
 lazyFiles.warm = new Map();
 lazyFiles.fetchWarm = (file) => lazyFiles.warm.set(file, fetch(file, { priority: "low" }).catch(() => 0).finally(() => lazyFiles.warm.delete(file))).get(file);

@@ -368,7 +368,7 @@ for (const type of ["focusin", "input", "click"]) {
     //: Every search box carries `data-search-scope`: the first focus loads its
     //: suggestions (search-suggest.js, lazy), and typing or a press after Escape
     //: opens them again. Not a `LAZY_ENTRY_POINTS` stand-in: app.js is at its cap.
-    else if (box.matches?.("input[data-search-scope]")) ensureModule("searchSuggest").then(() => openSearchSuggest(box));
+    else if (box.matches?.("input[data-search-scope]")) ensureModule("searchSuggest").then((ok) => ok && openSearchSuggest(box));
   });
 }
 

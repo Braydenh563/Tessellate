@@ -612,7 +612,7 @@ function seedLibraryDocsAll() {
 //: hidden behind the Library tab.
 async function libraryNewDocument(fileType = null) {
   const named = listFilter.words($("library-docs-search"));
-  await ensureModule("library");
+  if (!(await ensureModule("library"))) return lazyLoadFailed();
   switchTab("documents");
   //: Through `window`: the editors are in by now, and a bare name would ask the
   //: list bundle for a stand-in it does not need (test_library_list_bundle.py).

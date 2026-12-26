@@ -264,7 +264,8 @@ async function switchTab(name) {
   const lazyPage = lazy && !lazyTabsReady.has(lazy) ? $(`tab-${name}`) : null;
   if (lazyPage) (lazyPage.inert = true, tabFirstRead(name));
   try {
-    if (lazy) await ensureModule(lazy);
+    //: The tab's code did not arrive: said once, and nothing below calls into it.
+    if (lazy && !(await ensureModule(lazy))) return arrival?.end(), lazyLoadFailed();
   } catch (error) {
     arrival?.end();
     throw error;

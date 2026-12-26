@@ -38,7 +38,7 @@
     for (let mark; (mark = docFrontmatterParse.blockMark.exec(rest.slice(at)))?.[0].length; ) at += mark[0].length;
     return from + at;
   };
-  const DOC_CM_BUNDLE = "/vendor/codemirror/codemirror.min.js";
+  const DOC_CM_BUNDLE = LAZY_MODULES.docEngine[0];
   //: **Warm on idle** (perf-1026): the Documents list is the signal that a
   //: document is about to open, so the editor bundle (about 140 ms to evaluate)
   //: is loaded in a spare moment and the checker's files are fetched into the
