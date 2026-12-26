@@ -1069,8 +1069,7 @@ def _aware(reply: dict, question: str, tab: str | None, actions: list[str] | Non
 
 def composed_only(question: str) -> dict | None:
     """The turns that are the same with or without a model (G5 parity): a
-    greeting or thanks, a yes or no about the app, and a question about the
-    person's own notes, handed to Chat with a chip."""
+    greeting or thanks, and a yes or no about the app."""
     social = social_reply(question)
     if social:
         return social
@@ -1079,7 +1078,7 @@ def composed_only(question: str) -> dict | None:
         by_id = {t["id"]: t for t in HELP_TOPICS}
         used = [by_id[i] for i in said[1] if i in by_id]
         return {"content": said[0], "badges": badges_for(used), "sources": source_names(used)}
-    return guide_lead.hands_over(question)
+    return None
 
 
 def _early_reply(question: str, tab: str | None) -> dict | None:

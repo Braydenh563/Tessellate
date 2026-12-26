@@ -10,11 +10,11 @@ import logging
 
 
 from tessellate.ai import composer_money, composer_retry, composer, composer_unplaced, composer_aware, composer_digest, composer_digest_sentences, composer_extra, composer_suggest, composer_tone, composer_web, personal
-from tessellate.ai import app_howto, ask_chips, composer_dialogue, feature_link, grounding, persona_answer, persona_jobs, persona_vary, realise, said_where
+from tessellate.ai import app_howto, ask_chips, composer_dialogue, feature_link, grounding, guide_outside, persona_answer, persona_jobs, persona_vary, realise, said_where
 from tessellate.ai import (
     validate,
 )
-from tessellate.api import chat_by_name, chat_chips, chat_items, chat_nearest, chat_people, chat_recent, chat_pick, chat_service_walk, chat_web
+from tessellate.api import chat_by_name, chat_chips, chat_items, chat_nearest, chat_people, chat_recent, chat_pick, chat_service_walk, chat_web, onebox
 from tessellate.api.chat_meta import lean_row, meta_event
 from tessellate.core import deps
 from tessellate.entry import task_lines
@@ -266,9 +266,14 @@ def _composed_events(req: _StreamRequest, prepared: dict, ollama_running: bool) 
     under the same rule. A running model still answers every Chat turn."""
     result, follow, current, older = _composed_result(req, prepared)
     if (howto := _app_howto_events(req, result, follow)) is not None:
+        req.drew.add("app")
         return howto
+    if result.get("shape") == "help":
+        req.drew.add("app")
     result = chat_nearest.off_subject(req, result, follow, composer._words)
     said_none, missed = _said_none_or_missed(result)
+    if missed and (helped := onebox.instead_of_a_miss(req)) is not None:
+        return [*chat_web.nothing_found_meta(prepared), *helped]
     if (instead := _instead_of_a_miss(req, result, follow, missed)) is not None:
         return instead
     if missed:
@@ -456,7 +461,7 @@ def _in_persona(req: _StreamRequest, result: dict, text: str, *, missed: bool) -
 
 def _about_the_world(question: str) -> bool:
     """A question for the web, never one that names a day still to come: that is the person's calendar (audit 1222 c1)."""
-    return personal.general(question) and not composer_extra.composer_plan.on_a_day_ahead(question, user_now(deps.get_config()).date())
+    return (personal.general(question) or guide_outside.world_how_to(question)) and not composer_extra.composer_plan.on_a_day_ahead(question, user_now(deps.get_config()).date())
 
 
 def _world_reply(req: _StreamRequest, result: dict, *, missed: bool, follow) -> str:  # noqa: ANN001

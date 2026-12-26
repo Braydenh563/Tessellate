@@ -20,7 +20,7 @@ from tessellate.ai import (
     starter_acts,
     tool_fallback,
 )
-from tessellate.api import chat_bare_language, chat_by_name, chat_extra, chat_items, chat_service_retrieve, chat_service_scope, chat_service_walk, study_sets
+from tessellate.api import chat_bare_language, chat_by_name, chat_extra, chat_items, chat_service_retrieve, chat_service_scope, chat_service_walk, onebox, study_sets
 from tessellate.core import deps
 from tessellate.core.config import user_now
 from tessellate.api.chat_attach import _attached_notes
@@ -74,6 +74,8 @@ def _no_model_events(req: _StreamRequest, prepared: dict, ollama_running: bool) 
     if (early := _early_events(req, prepared, ollama_running)) is not None:
         return early
     if not prepared["notes"] and not req.images_raw:
+        if not ollama_running and (helped := onebox.instead_of_a_miss(req)) is not None:
+            return helped
         return (None if ollama_running else _to_do_events(req)) or _no_notes_events(req, ollama_running, prepared)
     if _composed(req, ollama_running) or not ollama_running:
         return _composed_events(req, prepared, ollama_running)
@@ -521,6 +523,7 @@ def _first_events(req: _StreamRequest, prepared: dict, ollama_running: bool, too
         )}])
     model = {"name": req.model_manager.chat_model(), "chosen": req.body.composer_only, "connected": req.body.composer_only and deps.get_ollama().is_running()}
     if (asked := setting_asks.events(req.question, deps.get_config(), ollama_running, **model)) is not None:
+        req.drew.add("app")
         return iter(asked)  # a settings or capability question is the app's own (L-chat-797 to 799), never a note search
     if (place := said_where.events(req.session, req.question or "")) is not None:
         return iter(place)

@@ -70,6 +70,10 @@ def _linked_labels(answer: str) -> list[str]:
     return labels[:5]
 
 
+#: What a reply says it drew on (`ai/question_source.USED`).
+Used = Literal["notes", "app", "both", "neither"]
+
+
 class ChatTurn(BaseModel):
     question: str = Field(max_length=bounds.TURN_TEXT_MAX)
     answer: str = Field(max_length=bounds.TURN_TEXT_MAX)
@@ -95,6 +99,8 @@ class ChatTurn(BaseModel):
     offer_id: str | None = Field(default=None, max_length=40)
     #: The chat's held directives after this turn ("pirate", "uk", "-uk"), echoed back (`ai/chat_directives.py`).
     held: list[Annotated[str, Field(max_length=60)]] | None = Field(default=None, max_length=12)
+    #: What that answer drew on ("notes", "app", "both", "neither"), echoed back so a follow-on keeps to it (`api/onebox.py`).
+    used: Used | None = None
 
     @model_validator(mode="after")
     def _objects_from_links(self):  # noqa: ANN202
@@ -840,6 +846,10 @@ class _StreamRequest:
     offer_yes: bool = False
     #: The note a held offer makes (`composer_talk.held_offer`); the yes is its consent.
     offer_note: str = ""
+    #: Where the question is answered from (`question_source.Choice`), and what the paths that answered say they drew on
+    #: ("app", "neither"); a set, so a copy of the request made on the way adds to the same one.
+    choice: object | None = None
+    drew: set[str] = field(default_factory=set)
 
     def tip_events(self) -> list[dict]:
         return [{"type": "tip", "text": self.tip}] if self.tip else []
