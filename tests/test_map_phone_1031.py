@@ -47,10 +47,10 @@ def _box(x0: int, y0: int, x1: int, y1: int) -> dict:
 
 
 @needs_node
-def test_a_phone_opens_a_large_map_at_055():
+def test_a_phone_opens_a_large_map_at_a_readable_075():
     # Owner 2026-12-22 (L-mindmap-2191), over the 1:1 of 2026-12-21: at 1:1 a
-    # 390 screen showed 1 topic of 26.
-    assert _scales(364) == {"open": 0.55, "pad": 16, "phone": True}
+    # 390 screen showed 1 topic of 26. At 0.55 the words stood 8px tall (L-mindmap-6652).
+    assert _scales(364) == {"open": 0.75, "pad": 16, "phone": True}
 
 
 @needs_node
@@ -72,15 +72,6 @@ def test_a_wide_canvas_opens_at_1_to_1_from_the_content_edge():
     assert _scales(1200) == {"open": 1, "pad": 64, "phone": False}
 
 
-def test_the_frame_uses_the_scales_and_a_tidy_that_spills_frames_a_narrow_canvas_the_same_way():
-    start = WB.index("function wbFrameMapOnOpen(")
-    body = WB[start : WB.index("\n}\n", start)]
-    assert "scales.open" in body and "wbZoomToFit({ animate: false, padding: scales.pad })" in body and "scales.min" not in body
-    # Review: desktop keeps the plain fit; only a narrow canvas takes the phone
-    # frame, through wbFrameSpilledMap (tests/test_polish5_1031.py).
-    assert "wbMapSpillsOffCanvas()) wbFrameSpilledMap();" in MAP
-
-
 def test_the_boards_picker_face_is_the_name_alone():
     """The name had to lose its kind and count on a phone; design-boards 1222 gives every width that face,
     with the kind as the row's icon and the count as a chip that goes first where the name needs the room."""
@@ -96,26 +87,27 @@ def test_the_notes_list_ends_above_the_floating_button():
 
 
 @needs_node
-def test_a_phone_fits_a_map_that_reads_fitted_and_keeps_a_wide_one_at_1_to_1():
-    # L-mindmap-52 (hub decision 2026-12-21): fit on open only a map that stays
-    # readable fitted (scale at or over 0.5); a wide template keeps the 1:1 root frame.
-    start = WB.index("function wbMapFitsPhone(")
+def test_a_map_fits_only_where_the_fit_still_reads():
+    # L-mindmap-52: fit on open only a map that stays readable fitted. L-mindmap-6652 raised a phone's floor
+    # to 0.75 (words 8px at 0.55); L-mindmap-6653: a 250-topic tidy no longer fits to 10 per cent on a desktop.
+    start = WB.index("function wbMapFitReads(")
     fn = WB[start : WB.index("\n}\n", start) + 3]
     free = {"left": 0, "top": 0, "right": 372, "bottom": 700}
 
-    def run(width: int, height: int) -> bool:
-        script = fn + f"console.log(JSON.stringify(wbMapFitsPhone({{width: {width}, height: {height}}}, {json.dumps(free)}, 16)));"
+    def run(width: int, height: int, floor: float) -> bool:
+        script = fn + f"console.log(JSON.stringify(wbMapFitReads({{width: {width}, height: {height}}}, {json.dumps(free)}, 16, {floor})));"
         return json.loads(subprocess.run(["node", "-e", script], capture_output=True, text=True, check=True).stdout)
 
-    assert run(400, 300) is True  # 340 / 400 = 0.85
-    assert run(1210, 300) is False  # 0.28: a wide template
-    assert run(600, 1800) is False  # tall: 668 / 1800 = 0.37
+    assert run(400, 300, 0.75) is True  # 340 / 400 = 0.85
+    assert run(600, 300, 0.75) is False  # 0.57: words would stand under 9px
+    assert run(600, 300, 0.5) is True
+    assert run(1882, 6253, 0.5) is False  # the 250-topic map: 0.1
 
 
-def test_the_phone_frame_fits_only_what_wbmapfitsphone_allows():
+def test_the_frame_fits_only_what_reads():
     start = WB.index("function wbFrameMapOnOpen(")
     body = WB[start : WB.index("\n}\n", start)]
-    assert "scales.phone && wbMapFitsPhone(bounds, wbFreeArea(container), scales.pad)" in body
+    assert "scales.phone && wbMapFitReads(bounds, wbFreeArea(container), scales.pad, scales.open)" in body
 
 
 def test_a_new_map_takes_keyboard_focus_on_its_canvas():

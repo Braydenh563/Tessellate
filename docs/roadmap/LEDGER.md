@@ -12,12 +12,12 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | chat | 0 | 47 | 0 | 1 | 15 | 47 |
 | whiteboard | 0 | 1 | 0 | 0 | 3 | 1 |
 | documents | 0 | 2 | 0 | 0 | 2 | 2 |
-| mindmap | 0 | 5 | 2 | 0 | 7 | 7 |
+| mindmap | 0 | 3 | 2 | 0 | 7 | 5 |
 | ui-modernisation | 0 | 60 | 0 | 0 | 23 | 60 |
 | timeline | 0 | 0 | 0 | 0 | 4 | 0 |
 | world-class | 0 | 34 | 1 | 0 | 10 | 35 |
 | general | 0 | 94 | 4 | 2 | 18 | 98 |
-| all | 0 | 244 | 7 | 3 | 89 | 251 |
+| all | 0 | 242 | 7 | 3 | 89 | 249 |
 
 ## Dispatch
 
@@ -102,8 +102,6 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-mindmap-6402** `mindmap` partly, M: Map redesign 3, one look for the default map. Build: the centre is the only filled pill; a main branch is its tint with its colour's text and no outline; a leaf is bare text on the page with its line running under or into it, no box, no side stripe (the owner dislikes side stripes), no shadow. A picture topic is 16:9 with its title under it, at most 160px wide by default, so siblings keep a row pitch. Spacing: leaf gap 8, branch gap 24, level gap 72, from tokens. Saved looks and a topic's own fill, box and shape keep working and stay in Format. Check: draw calls for boxes at rest, contrast 4.5:1 in both themes, tests/ map look specs, a second reviewer in light, dark and glass. From w-look-1226. Evidence: 1366x768 light: six fills, six outlines, a 3px darker right or left edge on each leaf, a shadow on every topic, a glow on the chosen one; text at 30, 20 and 15px; picture topics are 220x220 beside 210x44 leaves, so rows of siblings sit 157 to 377 against 160 to 203; a phone shows them at 55%, leaf text 8px Part done by L-mindmap-6600 (decision 49): solid centre, tinted main branches with no outline, leaves as bare words with the line running to them, no stripe and no shadow; leaf gap 8 and branch gap 24 (WB_MAP_GAPS.calm), text contrast 5.9 light and 7.94 dark at the least. The centre keeps the others' corner radius and the level gap is 56, not 72 (a narrower map fits larger). Left: picture topics at 16:9 and 160px with the title under, gaps read from tokens, a second reviewer in light, dark and glass. **Now (w-maprows):** built: picture topics 160 wide at 16:9. Decided: gaps stay board units (leaf 8, level 56) so density never moves saved maps. Left: a second reviewer's pass in light, dark and glass.
 - [ ] **L-mindmap-6650** `mindmap` open, M: Fishbone thumbnails in the calm look: lines cross the words where a topic carries marks or a date. From L-mindmap-6600 remainder, 2026-12-26. Evidence: 9 of 21 lines, 30-topic map: the server sizes a topic by its words alone (_calm_box), so a right-hung row's edge is a guess; send the drawn width
 - [ ] **L-mindmap-6651** `mindmap` open, M: Cross-links on radial and free maps run long right-angled detours. From L-mindmap-6600 remainder, 2026-12-26. Evidence: one link on the 30-topic radial map runs outside the whole branch; the tree layouts are clear
-- [ ] **L-mindmap-6652** `mindmap` open, S: Phone: a map opens at 55 to 59 per cent, words 8px tall. From L-mindmap-6600 remainder, 2026-12-26. Evidence: 390x844, 5 topics; the folded count is about 22px tall on screen there, under 24
-- [ ] **L-mindmap-6653** `mindmap` open, M: A 250-topic map fits at 10 per cent whatever the look, words 1.4px. From L-mindmap-6600 remainder, 2026-12-26. Evidence: 1440x900, map 1882x6253: open such a map with its branches folded, or centred on the root at a readable zoom
 - [ ] **L-mindmap-6654** `mindmap` open, M: New maps grow both ways from the centre by default. From L-mindmap-6600 remainder, 2026-12-26. Evidence: to the right only a 100-topic map is 1863x2579; both sides halves the height; an owner's choice, as it changes what a new map looks like
 
 ## ui-modernisation

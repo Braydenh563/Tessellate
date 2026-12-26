@@ -841,12 +841,13 @@
     return origin;
   }
 
-  //: A whole-map tidy that spilled fits the map, as it always did; only a narrow
-  //: canvas takes the 1:1 frame of `wbFrameMapOnOpen`, where a fit reads at 4px.
+  //: A whole-map tidy that spilled fits the map where the fit still reads (half size or more); a bigger map, and
+  //: any map on a narrow canvas, takes the frame it opens with (`wbFrameMapOnOpen`), on its root.
   function wbFrameSpilledMap() {
     const container = wbInstances.container();
-    if (container && container.clientWidth <= WB_MAP_PHONE_MAX_WIDTH) wbFrameMapOnOpen();
-    else wbZoomToFit({ animate: false });
+    const scales = container && wbMapFrameScales(container);
+    if (scales && !scales.phone && wbMapFitReads(wbContentBounds(), wbFreeArea(container), scales.pad, 0.5)) wbZoomToFit({ animate: false });
+    else wbFrameMapOnOpen();
   }
 
   //: Is any part of the map outside the canvas right now? Read off the rendered
