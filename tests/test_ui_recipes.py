@@ -5494,7 +5494,7 @@ SEG_BUILT_IN_SCRIPT = {
     ("documents-export.js", "seg"): "the print setup's values",
     ("skills.js", "seg seg-compact chat-skill-pace"): "a skill's pace, a value",
     ("whiteboard-export.js", "seg seg-compact wb-export-seg"): "Export this board: an option's value (the area, the size, where it is saved)",
-    ("timeline-calendar.js", "seg seg-compact timeline-cal-span"): "not a popup: the calendar head's view mode (Month, Week, Day)",
+    ("timeline-calendar.js", "seg seg-compact timeline-cal-span"): "not a popup: the calendar head's view mode (Year, Month, Week, Day)",
     ("dashboard-focus.js", "seg focus-presets-seg"): "not a popup: the focus timer's length, a value (UI_MODERNISATION V8)",
 }
 
@@ -5654,6 +5654,11 @@ def test_a_rail_rows_title_takes_the_full_width_and_its_menu_overlays_it() -> No
     assert "absolute" in declared("#conversation-list li .entry-actions", "position"), "a chat row's ⋮ overlays the row"
     assert "absolute" in declared("#category-list li .category-actions", "position") or "absolute" in declared(".category-actions", "position")
     assert "absolute" in declared(".menu-wrap.doc-item-menu", "position"), "a Documents row's ⋮ overlays the row"
+    # On a touch screen it was opacity 0 there, and the words faded short of it: the show rule needs the hide rule's
+    # weight, and the line under the title the row's width.
+    touch = css[css.index("were a blank 44px the row's words faded under") :]
+    assert touch[touch.index("*/") + 2 :].split("}")[0].split() == [".menu-wrap.doc-item-menu", "{", "opacity:", "1;"]
+    assert "stretch" in declared(".doc-item-meta", "align-self")
     # No right padding held back for the ⋮: the row keeps its own 0.6rem, the
     # old `var(--space-9)` (2rem) reservation is gone.
     #: Written as longhands since the row's rule moved to library-lazy.css (L-ui-modernisation-51).

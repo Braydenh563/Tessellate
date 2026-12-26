@@ -204,6 +204,12 @@
     opacity: 1;
   }
 }
+/* Over a picture the dots were the page's grey on whatever the picture held (1.0:1 on a dusk sky): the card's own ground
+   is under them there. */
+.library-card-thumb ~ .library-card-menu {
+  border-radius: var(--radius-md);
+  background: var(--card);
+}
 
 .library-card-icon {
   flex: 0 0 auto;
@@ -6704,6 +6710,8 @@ textarea.has-gutter {
 }
 
 .doc-item-meta {
+  /* The row's width, as its title is: at its own words' width the fade for the menu fell on "25 min ago", clear of it. */
+  align-self: stretch;
   font-size: var(--text-sm);
   overflow: hidden;
   text-overflow: ellipsis;
@@ -6776,7 +6784,9 @@ textarea.has-gutter {
 }
 
 @media (hover: none) {
-.doc-item-menu {
+/* Both classes: alone it lost to the resting `opacity: 0` above, so on a touch screen a document's Rename and Delete
+   were a blank 44px the row's words faded under. */
+.menu-wrap.doc-item-menu {
     opacity: 1;
   }
 }
