@@ -7,6 +7,7 @@ below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
 
+- A question that is not a delete answers with its verb or Continue, never OK; Select all and New category in Manage categories are quiet buttons.
 - Tidy says "nothing to tidy" once, on a line that opens the clear reviews; a suggestion row is its reason, one accept and a menu, with no percent bar.
 - Timeline: a plain note draws no kind icon (only what differs does), table names are set like every list name, the day strip's controls are one height, and the feed's hover is the list's own ground.
 - Settings: the first setting is much higher (General at 1440x900: 300px down to 197px). A pane no longer repeats its name beside the list, its buttons sit on the section row, a lone open first section draws no heading, Peek joins Pop out and Expand all, and on a phone the search box takes the room while you type in it.

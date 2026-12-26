@@ -164,7 +164,7 @@ MID_TOPICS: list[dict] = [
             "- Its menu has Copy wiki link (a [[link]] for another note) and Copy app link (opens the note).\n"
             "- Delete the [[name]] and its link goes with it; rename a note, picture, file or recording and a toast offers to update links (not in code).\n"
             "## Suggested links\n- Find links to add (Loose ends), Suggest links (the Graph's ⋯) or the palette open Suggestions.\n"
-            "- Suggestions (four kinds): Links, pairs with reasons and how sure; Link types; Tensions, notes that may disagree; Names, to Merge.\n"
+            "- Suggestions (four kinds): Links, pairs with their reason (rest on it for how sure; the row's menu adds a reason or dismisses); Link types; Tensions, notes that may disagree; Names, to Merge.\n"
             "- Link N above 70% links every pair that sure, after asking. More has Suggest reasons and Explain your existing links.\n"
             "- Accepting or dismissing one teaches it which reasons to trust, and a dismissed one stays gone.\n"
             "- The sheet's list picks the kind, and each row says how many wait, as in Links (3).\n"

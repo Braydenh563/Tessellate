@@ -5,6 +5,7 @@ features, the Guide."""
 
 from __future__ import annotations
 
+import json
 import re
 from pathlib import Path
 
@@ -235,3 +236,16 @@ def test_a_suggested_row_is_a_reason_an_accept_and_a_menu():
     acts = inbox[inbox.index("function inboxActions(") :][:600]
     assert "answer: true" in acts and "adaptPace.rows(kind)" in acts
     assert inbox.count("inboxActions(") == 3, "one builder, used by links and by the names and types row"
+
+
+def test_a_confirm_never_says_ok_and_category_buttons_are_quiet():
+    """The verb is run for real (L-ui-modernisation-6974, 7 and 8)."""
+    import subprocess
+
+    dialogs = _read("dialogs.js")
+    fn = dialogs[dialogs.index("confirmDialog.verb = ") : dialogs.index("// One confirm at a time")]
+    asks = ["Delete this?", "Permanently delete this note?", "Restart Tessellate?", "These words come from a note. Add them anyway?"]
+    script = f"const confirmDialog={{}};{fn};console.log(JSON.stringify({json.dumps(asks)}.map(confirmDialog.verb)))"
+    out = subprocess.run(["node", "-e", script], capture_output=True, text=True, check=True).stdout
+    assert json.loads(out) == ["Delete", "Delete", "Restart", "Continue"]
+    assert '[state.allButton, create].forEach((b) => b.classList.add("quiet"));' in _read("categories-panel.js")

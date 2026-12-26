@@ -10,16 +10,17 @@
 // returns `undefined`, which `if (!confirm(...)) return;` reads as "no", so
 // the button silently did nothing ("the recycle bin empty now button doesn't
 // work either"). This dialog is styled like the app and can mark danger.
-//: `checkbox` (`{label, title, checked}`) adds one optional second decision ("also take this picture out of the notes that show it") and resolves to `{ok, checked}`; without it callers still get a plain boolean. **The button says what it does**, never "OK" where a verb fits: with no label, the question's first word is used when it is one of these actions.
+//: `checkbox` (`{label, title, checked}`) adds one optional second decision ("also take this picture out of the notes that show it") and resolves to `{ok, checked}`; without it callers still get a plain boolean. **The button says what it does**, never "OK": with no label, the question's first word is used when it is one of these actions.
 //: A property, not a global (the scope ratchet).
 confirmDialog.verb = (message) => {
   const verbs = new Set(
-    "delete remove clear discard reset replace archive leave disconnect overwrite restore empty forget unlink stop merge move rename revert undo lock".split(" ")
+    "delete remove clear discard reset replace archive leave disconnect overwrite restore empty forget unlink stop merge move rename revert undo lock end restart revoke make reinstall switch".split(" ")
   );
-  const first = String(message || "").trim().split(/\s+/)[0]?.replace(/[^A-Za-z]/g, "") || "";
-  return verbs.has(first.toLowerCase())
-    ? first[0].toUpperCase() + first.slice(1).toLowerCase()
-    : "OK";
+  const words = String(message || "").trim().split(/\s+/).map((w) => w.replace(/[^A-Za-z]/g, "").toLowerCase());
+  //: "Permanently delete 3 items?" is a delete.
+  const word = words[0] === "permanently" ? words[1] : words[0];
+  //: No verb to take from the question ("Add them anyway?"): "Continue" says it goes ahead, "OK" says nothing.
+  return verbs.has(word) ? word[0].toUpperCase() + word.slice(1) : "Continue";
 };
 
 // One confirm at a time (HR20): a second ask waits for the first to close, so
