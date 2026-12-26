@@ -938,6 +938,7 @@ MORE_TOPICS: list[dict] = [
             "- Or use the tray icon's menu.\n"
             "- It works while the desktop app runs.\n"
             "- It steps aside for full screen and follows Companion movement in Appearance.\n"
+            "- Once a day it says a line from your notes beside it (never a private one); clicks pass through it.\n"
             "- It is still when Fades only or Windows animation effects are off.\n"
             "## Click and right-click\n- Click for a remark from your notes, Quick note (files wait as chips until Save), Quick search.\n"
             "- Also New reminder, Open today, Open Tessellate, Come here, Take a nap, Sit on a window, Hide for 10 minutes.\n"

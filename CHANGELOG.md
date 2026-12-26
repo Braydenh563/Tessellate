@@ -7,11 +7,18 @@ below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
 
+- Desktop companion: once a day it says one line from your notes in a bubble beside it, never from a private or binned note; clicks pass through it.
 - Desktop companion: it stretches in about as many hours of a day as the table says (7 to 9 in 12, not all 12).
 - Docker: the host's own browser now gets every control kept for the computer the app runs on (offline lock, web search, installs, restores, a PIN), only through the loopback-published port; publishing wider means removing `TESSELLATE_PUBLISHED_ON_LOOPBACK` (docs/DOCKER.md).
 - Docker: Make a link for another app (and its Undo) now works from the host's own browser.
 - Capture: line numbers now sit on their lines' baselines.
 - Lock screen over the network: "Install the certificate" now sits level with its '?' button.
+- Windows: a source install with the console hidden ("User view") never opened its window; `start.bat` started itself over and over. It opens now.
+- Windows launcher: "Restart now" for a browser launch of start.bat left nothing running (the new copy saw the old one still answering and handed off to it); it now waits for the old copy and opens no second tab.
+- Windows launcher: with several Pythons installed, start.bat now picks 3.13, 3.12 or 3.11 before a newer untested one.
+- Windows launcher: eight `[!]` warning lines in `start.bat` printed `[ESC` and lost their words; they print the mark and the whole sentence.
+- macOS and Linux launcher: a first run picks `python3.13`, `3.12` or `3.11` before a newer untested `python3`, as `start.bat` does.
+- macOS: `start.sh --shortcut` names its Finder alias Tessellate, so `uninstall.sh --shortcuts` finds it (it was called "start.sh alias" and was left behind); one an earlier version made is removed too.
 - Back while a question is on screen (delete this, name this) closes the question and stays on the page; it used to change the page behind it.
 - Back (browser button or a phone's gesture) now closes quick note, New goal, the templates, New space and the other dialogs like them; it used to do nothing.
 - Keyboard: after deleting several selected notes, focus is on the next note rather than lost.

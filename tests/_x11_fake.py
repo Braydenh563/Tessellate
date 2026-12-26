@@ -56,6 +56,9 @@ class FakeX:
         self.window = 4242
         return self.window
 
+    def click_through(self, win: int) -> None:
+        self.calls.append(("through", win))
+
     def present(self, win: int, bgra: bytes, width: int, height: int, x: int, y: int) -> None:
         self.calls.append(("present", win, width, height, x, y))
         self.presented.append({"bgra": bgra, "w": width, "h": height, "x": x, "y": y})

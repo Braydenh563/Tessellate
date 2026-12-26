@@ -8,3 +8,4 @@ hub13-34 6550
 hub13-w-look 6400
 claude/w-linuxdesk-1226 7805
 agent/roam-sonnet2-1226 7350
+claude/w-linuxdesk2-1226 8700
