@@ -72,9 +72,7 @@
       shine(all) {
         for (const star of all) {
           star.shine ??= star.fresh;
-          star.reach ??= star.ray;
           star.fresh = days.at === null ? star.shine : Number(days.at - made(star) < 7 * DAY);
-          star.ray = star.shine ? star.reach : Math.min(star.reach, star.clear);
           if (star.note) star.bright = still.sky.artBright(star.note, days.at ?? Date.now());
         }
       },
@@ -118,8 +116,8 @@
       .map(({ star, far }) => ({ star, part: 1 - far ** 3 }));
   }
 
-  //: The '?' beside the title and what it opens, as every sheet's head has them.
-  function artHelp(card) {
+  //: The title's row: the '?' and what it opens, as every sheet's head has them, the find field and the menu.
+  function artHead(state, card) {
     const head = card.querySelector(".sheet-head");
     const help = smallButton("ph:question", "About the constellation", () => {});
     help.classList.add("dialog-head-btn");
@@ -132,9 +130,10 @@
       ["Go back", "Drag the slider under the sky."],
     ], "constellation#Larger view");
     const actions = el("span", "dialog-head-actions");
-    actions.append(head.querySelector(".sheet-close"));
+    actions.append(artMenu(state), head.querySelector(".sheet-close"));
     head.querySelector(".sheet-title").after(help);
-    head.append(actions);
+    //: On a phone the field is a row of its own under the others, so it comes after them to the keyboard too.
+    head.append(...(window.matchMedia("(max-width: 599.98px)").matches ? [actions, state.finder.box] : [state.finder.box, actions]));
     head.after(body);
   }
 
@@ -156,40 +155,39 @@
     return list;
   }
 
-  //: The row over the sky: which category is being looked at, a star looked for, and what can be done with the picture.
-  function artBar(state) {
-    const bar = el("div", "dock art-bar");
-    bar.setAttribute("role", "toolbar");
-    bar.setAttribute("aria-label", "Constellation");
-    const pick = document.createElement("select");
-    pick.setAttribute("aria-label", "Category to look closer at");
-    pick.append(new Option("All categories", ""), ...state.view.groups.map((group) => new Option(`${group.name} (${group.count})`, group.name)));
-    pick.addEventListener("change", () => state.sky.focus(pick.value || null));
-    const show = smallButton("ph:arrow-right Show in Notes", "The notes in this category", () => {
-      const name = pick.value;
-      state.close();
-      showCategoryNotes(name);
-    });
-    show.hidden = true;
-    const looking = el("div", "dock-group");
-    looking.append(pick, show);
+  //: What the card's menu has. It and the find field are in the title's row: a bar of its own took 46px from the sky
+  //: (L-ui-modernisation-6401). A press on a category is the way into it, by keyboard Space, and Escape the way out.
+  function artMenu(state) {
     const again = () => {
       state.changed = true;
       state.kit.again();
       state.sky.regenerate();
     };
-    const picture = el("div", "dock-actions");
-    //: As the card has them.
-    picture.append(kebabMenu([
+    return kebabMenu([
       { label: "ph:dice-five Regenerate", title: "A fresh arrangement of the same notes", run: again },
       { label: "ph:floppy-disk Save PNG", title: "Save an image large enough to print", run: () => state.sky.saveSettled() },
-    ], "This picture"));
-    bar.append(looking, state.finder.box, picture);
-    state.view.say = (name) => {
-      pick.value = name || "";
-      show.hidden = !name;
-    };
-    return bar;
+    ], "This picture");
+  }
+
+  //: The way to the notes of the category looked at, over the sky's corner: in the line under it, it took the sky's
+  //: height as it came and the sky was laid out again beneath the finger.
+  function artShow(state) {
+    const show = smallButton("ph:arrow-right Show in Notes", "The notes in this category", () => {
+      const name = state.sky.focused();
+      state.close();
+      showCategoryNotes(name);
+    });
+    show.classList.add("art-show");
+    show.hidden = true;
+    state.view.say = (name) => (show.hidden = !name);
+    return show;
+  }
+
+  //: The line under the sky: the key, and the days.
+  function artUnder(state) {
+    const under = el("div", "art-under");
+    under.append(state.key.list, state.time);
+    return under;
   }
 
   //: How many notes the sky is of on the day in hand.
@@ -254,6 +252,7 @@
     }
     state.time.hidden = stars.length < 2 || new Date(Math.min(...stars.map(made))).toDateString() === new Date().toDateString();
     state.sky = state.kit.startArt(holder, view);
+    view.say(view.looked);
     state.changedDay();
     const drawn = state.sky.artStars();
     state.key.read(drawn, view.groups.some((group) => group.notes.length && group.count > group.notes.length));
@@ -399,15 +398,15 @@
       build(card, close) {
         state.close = close;
         card.classList.add("art-view");
-        artHelp(card);
+        artHead(state, card);
         state.time = artTime(state);
         state.list = artList(state.view.groups, (id) => {
           close();
           flashEntry(id);
         });
         const stage = el("div", "art-stage");
-        stage.append(holder, state.finder.none, state.reader.panel);
-        card.append(artBar(state), stage, state.time, state.key.list, state.list);
+        stage.append(holder, artShow(state), state.finder.none, state.reader.panel);
+        card.append(stage, artUnder(state), state.list);
       },
       onClose() {
         unkey();

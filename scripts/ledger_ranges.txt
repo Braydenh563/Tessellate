@@ -23,3 +23,6 @@ claude/w-devicechecks-1226 7250
 claude/w-lagscene-1226 7350
 claude/w-designframe-1226 8200
 claude/w-lagpress-1226 8150
+hub13-w-skel 6500
+hub13-34 6550
+hub13-w-look 6400

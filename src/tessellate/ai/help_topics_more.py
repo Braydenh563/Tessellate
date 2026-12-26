@@ -219,8 +219,9 @@ MORE_TOPICS: list[dict] = [
         ),
         "body": (
             "The dashboard's Notebook constellation draws your notes as a night sky.\n"
-            "## Read the sky\n- A star is a note, bigger the longer, brighter the newer, and this week's shine.\n"
-            "- A solid line is a link, and a faint thread one between categories. A dotted figure is the category's own shape.\n"
+            "## Read the sky\n- A star is a note, bigger the longer, brighter the newer, and this week's has a ring.\n"
+            "- A line is a link, and a faint thread one between categories.\n"
+            "- Categories that share more links stand nearer, and one with more notes is larger.\n"
             "- Dust in a category is its older notes, past the 24 the card draws as stars.\n"
             "- Point at a star for its name (12 or fewer are all named), press to open the note, press a category to look closer.\n"
             "- The line under the sky says how many notes are new this week and names the newest.\n"
@@ -229,7 +230,8 @@ MORE_TOPICS: list[dict] = [
             "- Press again, or Open note, to open it. Larger view comes back at that note.\n"
             "- Find a note lights the stars with that name, and Enter reads the next one.\n"
             "- The slider shows any past day, and Watch it grow fills the sky from its first star.\n"
-            "- Its menu and the card's have Regenerate and Save PNG. The larger one is large enough to print.\n"
+            "- The most linked and the newest notes are named, and more as you look closer. Escape leaves a category.\n"
+            "- The menu beside its title and the card's have Regenerate and Save PNG.\n"
             "- Arrows walk the stars, Enter opens (here, reads), Space looks closer and Escape goes back a step."
         ),
         "badge": {"label": "Dashboard", "tab": "dashboard"},

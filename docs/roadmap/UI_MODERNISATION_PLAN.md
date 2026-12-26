@@ -74,9 +74,10 @@ becomes an INBOX entry with a one-line recommendation, which is then taken.
 
 - **The constellation is for seeing where notes gather and what is fresh, and for reading them there** (L-ui-modernisation-6600, 2026-12-26).
   The Graph is where every note and link is worked on; this is a calm picture, read in seconds. A star is a note:
-  bigger is longer, brighter is newer (on the slider's day), a glint is this week, dust is older notes. A figure is the
-  category's own shape through its longest notes; a solid line is a real link. Places come from names and ids, so a new
-  note moves nothing and only Regenerate does. The larger view names the week's notes and each category's longest at
+  bigger is longer, brighter is newer (on the slider's day), a ring is this week, dust is older notes. Every line is a
+  real link; a note with none is a dot alone. **Categories that share more links stand nearer** and one with more notes
+  goes further (L-ui-modernisation-6400): the names are seated by the rank of what each pair shares, so a new
+  note moves nothing and only Regenerate does. The larger view names the week's notes and the most linked at
   rest, the rest near the pointer; a one-line key says only what is in this sky. A press reads the note over the sky, a
   second press or Open note leaves for Notes, and the sky comes back at that note. By keyboard: arrows walk, Enter reads,
   Space looks closer, Escape goes back a step; Find a note dims the rest. A screen reader has the same notes as a list.

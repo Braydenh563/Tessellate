@@ -48,15 +48,21 @@ const node = (tag) => {
 };
 const wired = (el) => { const add = el.classList; add.add = (c) => { el.className = `${el.className || ""} ${c}`; }; return el; };
 globalThis.document = { createElement: (t) => wired(node(t)), createTextNode: (t) => t, querySelector: () => null, body: {}, documentElement: { dataset: {} }, fonts: { status: "loaded" } };
-globalThis.window = globalThis; globalThis.matchMedia = () => ({ matches: false }); globalThis.getComputedStyle = () => ({ fontFamily: "x" });
+globalThis.window = globalThis; globalThis.matchMedia = () => ({ matches: false });
+globalThis.getComputedStyle = () => ({ fontFamily: "x", getPropertyValue: () => "#fff" });
 Object.assign(globalThis, { reducedMotionWanted: () => still, batteryModeOn: () => false, Power: { allows: () => true }, resolvedTheme: () => "dark", refreshArtForTheme: { faces: { changes: 0 } }, currentAccentHex: () => "#336699",
-  categoryDotColour: () => "#884422", categoryMark: () => wired(node("i")), observeSize: Object.assign((el, job) => { Promise.resolve().then(() => job.write(job.read([{ contentRect: { width: wide, height: 280 } }]))); }, { stop() {} }), afterFrames: (f) => f(), nounCount: (n, w) => `${n} ${w}s`, dashEmpty() {}, setTimeout: () => 0,
+  categoryDotColour: () => "#884422", categoryMark: () => wired(node("i")),
+  observeSize: Object.assign((el, job) => {
+    globalThis.sized = () => job.write(job.read([{ contentRect: { width: wide, height: 280 } }]));
+    Promise.resolve().then(sized);
+  }, { stop() {} }),
+  afterFrames: (f) => f(), nounCount: (n, w) => `${n} ${w}s`, dashEmpty() {}, setTimeout: () => 0,
   smallButton: (label, title, run) => Object.assign(wired(node("button")), { label, title, run }),
   //: The rows of the ⋯ are found by their labels, as a button is.
   kebabMenu: (rows) => { const menu = node("span"); menu.append(...rows.map((row) => Object.assign(wired(node("button")), row))); return menu; } });
 let sky = [{ id: 1, category: "Work", title: "a", length: 40, created_at: "2026-12-01" }, { id: 2, category: "Work", title: "b", length: 90, created_at: "2026-12-01" }, { id: 3, category: "Home", title: "c", length: 60, created_at: "2026-12-01" }];
 let fetchDashStats = async () => ({ total_entries: 3, categories: [{ name: "Work", count: 2 }, { name: "Home", count: 1 }] });
-let apiJson = async () => { if (!sky) throw new Error("refused"); return sky; };
+let shared = []; let apiJson = async (path) => { if (!sky) throw new Error("refused"); return path === "/insights/sky/between" ? shared : sky; };
 Object.assign(globalThis, { fetchDashStats, apiJson });
 //: `ms` of frames at sixty a second.
 const run = (ms) => { for (const end = clock + ms; clock < end; ) { clock += 1000 / 60; const due = frames; frames = []; for (const f of due) f(clock); } };

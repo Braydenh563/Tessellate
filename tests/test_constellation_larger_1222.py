@@ -69,21 +69,26 @@ def _run(body: str, view: bool = False, asks: str = ""):
     return json.loads(done.stdout)
 
 
-def test_a_line_is_a_link_and_a_category_with_few_keeps_its_dotted_figure():
+def test_a_line_is_a_link_and_a_note_with_none_is_a_dot_alone():
+    """A category with few links had a dotted figure through its stars, under a caption that said a line is a link
+    (L-ui-modernisation-6400): every line drawn is a link now."""
     out = _run(
         """
 fill("Woven", 10, { links: (i) => [(i + 1) % 10, (i + 9) % 10, (i + 5) % 10] }); fill("Loose", 8, { links: (i) => (i === 0 ? [1] : i === 1 ? [0] : []) });
-const stars = await draw(body); const of = (cat) => stars.filter((s) => s.cat === cat);
+let dashes = 0; const make = document.createElement;
+document.createElement = (t) => {
+  const el = make(t); const get = el.getContext;
+  el.getContext = (...a) => Object.assign(get.call(el, ...a), { setLineDash: () => (dashes += 1) }); return el;
+};
+const stars = await draw(body); const of = (cat) => stars.filter((s) => s.cat === cat); out.dashes = dashes;
 out.true = stars.every((s) => s.links.every((o) => s.note.links.includes(o.note.id)));
-out.woven = of("Woven").reduce((n, s) => n + s.links.length, 0); out.figure = of("Woven").some((s) => s.to);
-out.loose = of("Loose").reduce((n, s) => n + s.links.length, 0); out.dotted = of("Loose").filter((s) => s.to).length;
-out.twice = of("Loose").some((s) => s.to && s.near.includes(s.to));
+out.woven = of("Woven").reduce((n, s) => n + s.links.length, 0);
+out.loose = of("Loose").reduce((n, s) => n + s.links.length, 0);
 """
     )
     assert out["true"], "no line joins two notes that are not linked"
     assert out["woven"] == 11, "about one a star, of the fifteen there are"
-    assert not out["figure"], "links enough: no made-up lines"
-    assert out["loose"] == 1 and out["dotted"] >= 6 and not out["twice"]
+    assert out["loose"] == 1 and out["dashes"] == 0, "no made-up lines"
 
 
 def test_threads_across_categories_are_few_and_one_for_any_two():
@@ -98,7 +103,7 @@ out.count = threads.length; out.pairs = new Set(threads).size;
     assert out == {"count": 8, "pairs": 8}
 
 
-def test_this_weeks_notes_shine_and_an_import_is_not_all_glints():
+def test_this_weeks_notes_are_marked_and_an_import_is_not_all_marks():
     out = _run(
         """
 fill("Week", 6, { days: 3 }); fill("Old", 5, { days: 40 });
@@ -168,15 +173,22 @@ def test_the_larger_view_has_a_route_to_every_star_and_category_that_is_not_the_
         """
 fill("Work", 6); fill("Home", 6); await draw(body);
 await enlarge();
+const holderKey = (k) => one("art-holder-large").fire("keydown", { key: k, preventDefault() {}, stopPropagation() {} });
 out.sheet = [sheet.rest.variant, sheet.rest.label];
 const list = sheet.card.children.at(-1).children.map((li) => li.children[0].textContent); out.listed = list.length; out.hasNames = list[0].startsWith("Work 0, Work, ");
-out.options = all.filter((x) => x.tag === "select").at(-1).children.map((o) => o.text);
+out.select = all.some((x) => x.tag === "select"); const head = sheet.card.children.find((x) => x.className === "sheet-head").children.at(-1);
+out.menu = head.children[0].children.map((a) => a.label);
+out.far = one("art-show").hidden; holderKey(" "); out.near = one("art-show").hidden; out.over = one("art-stage").children.includes(one("art-show"));
 """,
         view=True,
     )
     assert out["sheet"] == ["panel", "Notebook constellation"]
     assert out["listed"] == 12 and out["hasNames"], "every star has a route that is not the canvas"
-    assert out["options"] == ["All categories", "Work (6)", "Home (6)"]
+    #: The select went with its bar (L-ui-modernisation-6401): the ways in are a press on the name, Space on a star, and the find field.
+    assert out["select"] is False
+    assert out["menu"] == ["ph:dice-five Regenerate", "ph:floppy-disk Save PNG"]
+    assert out["far"] is True and out["near"] is False, "a category looked at has the way to its notes"
+    assert out["over"], "over the sky, so its coming does not change the sky's height"
 
 
 DAYS = """

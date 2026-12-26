@@ -36,6 +36,12 @@
 .art-holder > .art-veil.is-leaving {
   opacity: 0;
 }
+.art-holder > canvas:not(.art-veil) {
+  transition: opacity var(--ui-slow) var(--ease-out);
+}
+.art-holder.is-veiled > canvas:not(.art-veil) {
+  opacity: 0;
+}
 /* The note a star is, beside it. */
 .art-tip {
   position: absolute;
@@ -139,6 +145,12 @@
 .art-stage > .art-holder {
   flex: 1 1 0;
   min-width: 0;
+}
+/* The way out to a category's notes. Solid: names pass under it. */
+.art-stage > .art-show {
+  position: absolute;
+  inset: var(--space-3) auto auto var(--space-3);
+  background: var(--modal-bg-opaque);
 }
 /* The note read over the sky (dash-art-read.js): beside it on a desk, under it on a phone. Solid in every look: the
    sky's edge is behind it while a star is slid out from under. */
@@ -267,8 +279,8 @@
   box-shadow: 0 0 0 0.3rem color-mix(in srgb, currentColor 30%, transparent);
 }
 .art-key-mark.is-week {
-  border-radius: 0;
-  clip-path: polygon(50% 0, 58% 42%, 100% 50%, 58% 58%, 50% 100%, 42% 58%, 0 50%, 42% 42%);
+  background: radial-gradient(circle, currentColor 30%, transparent 34%);
+  border: 1px solid currentColor;
 }
 .art-key-mark.is-link {
   width: 1.1rem;
@@ -279,8 +291,20 @@
   background: radial-gradient(circle, currentColor 45%, transparent 50%) 0 0 / 0.35rem 0.35rem;
   border-radius: 0;
 }
+/* Last whichever side of the find field it was put (a window made wide again). */
+.art-view > .sheet-head > .dialog-head-actions {
+  order: 1;
+}
+/* One line under the sky: the key, then the days, which take what is left. */
+.art-under {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-5);
+}
 .art-time {
   display: flex;
+  flex: 1 1 26rem;
   flex-wrap: wrap;
   align-items: center;
   gap: var(--space-2) var(--space-4);
@@ -289,12 +313,12 @@
   display: none;
 }
 .art-time > input[type="range"] {
-  flex: 1 1 12rem;
+  flex: 1 1 6rem;
   min-width: 0;
 }
 /* Wide enough for the longest day, so the slider keeps its width while it is moved. */
 .art-time-said {
-  min-width: 18rem;
+  min-width: 17rem;
   font-size: var(--text-md);
   font-variant-numeric: tabular-nums;
 }
@@ -303,15 +327,29 @@
   .art-caption > button {
     margin-inline-start: calc(-1 * var(--space-5));
   }
-  .art-bar > .dock-group {
-    flex: 1 1 60%;
+  /* The field takes a row of its own under the title. */
+  .art-view > .sheet-head {
+    flex-wrap: wrap;
   }
-  .art-bar > .dock-actions {
-    order: 1;
-  }
-  .art-bar > .art-find {
+  .art-view > .sheet-head > .art-find {
     order: 2;
     flex: 1 1 100%;
+  }
+  .art-time {
+    flex-basis: 100%;
+  }
+  /* The words beside the controls, one row for the two. */
+  .art-foot {
+    flex-wrap: nowrap;
+    align-items: center;
+    margin-block-start: calc(-1 * var(--space-1));
+    column-gap: var(--space-2);
+  }
+  /* The link keeps its 44px to a finger, over a line of its own height: the two lines are no taller than the button beside them. */
+  .art-now {
+    display: flex;
+    align-items: center;
+    block-size: 1.4em;
   }
   .art-read {
     inset: auto 0 0;
@@ -321,13 +359,6 @@
     border-inline-start: 0;
     border-block-start: 1px solid var(--border);
     padding: var(--space-3) var(--space-4);
-  }
-  .art-bar > .dock-group > .select-shell {
-    flex: 1 1 0;
-    min-width: 0;
-  }
-  .art-bar button {
-    white-space: nowrap;
   }
   .art-read-links {
     flex-wrap: nowrap;

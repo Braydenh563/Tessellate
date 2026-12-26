@@ -156,21 +156,20 @@ def test_space_looks_closer_at_the_note_being_read_and_the_arrows_keep_to_the_se
         READ
         + """
 find("home"); key("ArrowRight"); key("Enter"); const seen = [title()]; key("ArrowRight"); seen.push(title()); find(""); out.seen = seen;
-key(" "); out.cat = all.filter((x) => x.tag === "select").at(-1).value;
+key(" "); run(700); let went = null; globalThis.showCategoryNotes = (name) => { went = name; }; press("Show in Notes").run(); out.cat = went;
 """,
         view=True,
     )
     assert out == {"seen": ["Home 0", "Home 0"], "cat": "Home"}
 
 
-def test_a_glint_of_a_past_week_stays_clear_of_the_name_under_it():
+def test_a_past_weeks_notes_have_the_ring_that_day_and_not_today():
     out = _run(
         """
-const c = { name: "A", x: 100, y: 100, rx: 60, ry: 30 }; const far = { note: { created_at: ago(40) }, fresh: 0, ray: 20, clear: 4 };
-const days = dashArtStill.view.days([far], () => {}); days.at = NOW - 39 * DAYS; days.shine([far]); out.past = [far.fresh, far.ray];
-fill("Work", 24, { days: 20 }); fill("Home", 24, { days: 20 }); const all24 = await draw(body);
-out.room = all24.every((s) => s.clear >= s.size / 2);
+const far = { note: { created_at: ago(40) }, fresh: 0 };
+const days = dashArtStill.view.days([far], () => {}); days.at = NOW - 39 * DAYS; days.shine([far]);
+out.past = far.fresh; days.at = null; days.shine([far]); out.now = far.fresh;
 """,
         view=True,
     )
-    assert out == {"past": [1, 4], "room": True}
+    assert out == {"past": 1, "now": 0}
