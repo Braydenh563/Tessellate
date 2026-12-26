@@ -42,6 +42,7 @@ from tessellate.core.database_base import SealedWriteRefused
 from tessellate.core.database_models_more import AuditLog
 from tessellate.entry import private_space  # its hook seals what lands in a private space here
 from tessellate.entry import import_spaces, manager, manager_private, manager_purge, sync_facts, sync_here, sync_keys
+from tessellate.entry.schemas import known_note_colour
 from tessellate.entry.sync_facts import iso as _iso, utc as _utc, when as _when
 from tessellate.entry.sync_here import KEY_PREFIX
 
@@ -282,6 +283,14 @@ def _find(session: Session, me: str, sid: str) -> Entry | None:
     return session.scalars(select(Entry).where(Entry.client_key == KEY_PREFIX + sid)).first()
 
 
+def _colour(value: Any) -> str | None:
+    """The other device's note colour under the rule a save here follows; one this app cannot draw is no colour."""
+    try:
+        return known_note_colour(value) if isinstance(value, str) else None
+    except ValueError:
+        return None
+
+
 def _set_state(session: Session, entry: Entry, item: dict) -> None:
     """Write the whole state; ciphertext stays ciphertext, sealed with this key when `sync_keys.opened` could."""
     entry.is_private = item["is_private"]  # first: the category's read flushes, and only a private row's tags are sealed
@@ -292,7 +301,7 @@ def _set_state(session: Session, entry: Entry, item: dict) -> None:
     entry.deleted_at = _when(item.get("deleted_at"))
     entry.archived_at = _when(item.get("archived_at"))
     entry.pinned = bool(item.get("pinned"))
-    entry.colour = item.get("colour") if isinstance(item.get("colour"), str) else None
+    entry.colour = _colour(item.get("colour"))
     session.flush()
     if not entry.is_private:
         manager.record_dates(session, entry)

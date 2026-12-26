@@ -35,8 +35,8 @@ def test_the_file_is_wrapped_and_exports_one_name():
 
 
 def test_it_loads_with_library_js_and_after_it():
-    app = _read("frontend", "js", "app.js")
-    line = re.search(r"libraryList: \[([^\]]*)\]", app).group(1)
+    bundles = _read("frontend", "js", "lazy-entries.js")  # where LAZY_MODULES lives; app.js has a stub list of this name
+    line = re.search(r"libraryList: \[([^\]]*)\]", bundles).group(1)
     assert line.index("/js/library.js") < line.index("/js/library-links.js")
 
 

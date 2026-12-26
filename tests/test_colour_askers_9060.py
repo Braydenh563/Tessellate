@@ -243,3 +243,10 @@ def test_your_look_takes_a_skin_and_a_hair_colour_of_its_own():
     assert "nameMarkTone(own.skin" in read("avatars-mood.js") and "nameMarkTone(own.hairtone" in read("avatars-mood.js")
     assert "nmSkinFor(style.skin" in read("avatars-draw.js")
     assert "nmOwnTone(style.hairTone" in read("avatars-draw-body.js")
+
+
+def test_a_synced_note_colour_follows_the_rule_a_save_does():
+    from tessellate.entry.sync_segments import _colour
+
+    sent = ["teal", "#AB12cd", "red; x: y", "#ff00", 7, None]
+    assert [_colour(value) for value in sent] == ["teal", "#ab12cd", None, None, None, None]
