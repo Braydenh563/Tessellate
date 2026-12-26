@@ -34,6 +34,8 @@ const PREFS_SCHEMA = {
   zoom: { default: "100", version: 1 },
   //: "on" hides the status bar until the pointer meets the foot, at any size (also hidden under 650px tall; syncStatusHide).
   "status-autohide": { default: "off", version: 1 },
+  //: "on" shows the technical name of a thing, the plain one in its tooltip (names.js).
+  "technical-names": { default: "off", version: 1 },
   "graph-spread": { default: "50", version: 1 },
   "graph-gravity": { default: "50", version: 1 },
   //: Interface animations: "on" (the default) or "off". Its absence must
@@ -219,8 +221,12 @@ const SHORTCUT_MAC = /mac|iphone|ipad/i.test(
   (navigator.userAgentData && navigator.userAgentData.platform) || navigator.platform || "",
 );
 
+//: Which names the server's words use (names.js); the companion's and the capture window's requests send it too.
+const namesHeader = () => prefs.get("technical-names") === "on" && { "X-Names": "technical" };
+
 //: What every request says: who asks, in which space (the server scopes each read to it), and the
-//: person's own shortcuts, so an answer names the keys they set (core/shortcut_keys.py). `api()`
+//: person's own shortcuts, so an answer names the keys they set (core/shortcut_keys.py), and calls
+//: things by the names they chose (core/names.py). `api()`
 //: sends it; a call that replaces `api()`'s headers (a FormData body must not carry its JSON
 //: Content-Type) starts from it: one with the token alone filed an import in the wrong space.
 function authHeaders() {
@@ -228,6 +234,7 @@ function authHeaders() {
     "X-Auth-Token": authToken(),
     "X-Workspace-ID": activeSpaceId(),
     "X-Shortcuts": (SHORTCUT_MAC ? "mac " : "") + encodeURIComponent(prefs.get("keyboardShortcuts", "")),
+    ...namesHeader(),
   };
 }
 const SHORTCUT_SOURCE = { table: () => ({}) };

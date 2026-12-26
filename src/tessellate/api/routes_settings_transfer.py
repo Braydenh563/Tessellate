@@ -42,7 +42,7 @@ from tessellate.entry.import_folders import kept_folder
 from tessellate.entry.tagnames import inline_tags, normalise_tags
 from tessellate.entry.dir_import_parts import (  # noqa: F401  # the folder import's parts, by their old names
     _import_root_for, _inside, _text_hash, _already_imported, _directory_import_detail, _until_stopped,
-    _already_in, _bin_again,
+    _already_in, _bin_again, as_kept,
 )
 from tessellate.api.this_computer import this_computer_only
 
@@ -525,7 +525,7 @@ def _import_directory_files(directory_path: str, run: "jobruns.Run"):
                     continue
                 made.append(_note_from_vault_file(session, meta, body, relative, posixpath.dirname(relative)))
                 n["imported"] += 1
-                known.setdefault(relative, set()).add(_text_hash(body.strip()))
+                known.setdefault(relative, set()).add(_text_hash(as_kept(body)))
                 if n["imported"] % 50 == 0:
                     session.commit()
             except Exception:
@@ -667,7 +667,7 @@ def _import_markdown_files(
         binned += bool(entry.is_deleted)
         ids.append(entry.id)
         made.append(entry)
-        known.setdefault(relative, set()).add(_text_hash(body.strip()))
+        known.setdefault(relative, set()).add(_text_hash(as_kept(body)))
     _link_imported(session, made)
     detail = f"markdown x{imported}" + (f", {already} already in" if already else "")
     manager.log_action(session, "imported", "data", detail=detail)

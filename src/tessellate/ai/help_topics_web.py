@@ -98,7 +98,7 @@ MODEL_BLIND: dict = {
     "keywords": ("blind comparison", "compare two models", "a or b", "which answer is better", "vote between models"),
     "badge": {"label": "Models", "section": "models"},
     "body": (
-        "{keys:palette}, Compare two models blind (or Settings, Models, Test my models) pits two installed models.\n"
+        "{keys:palette}, Compare two models blind (or Settings, Models, {name:testModels}) pits two installed models.\n"
         "- You can give each model its own short note.\n"
         "- Type a prompt or take one from the sample groups, and read two answers marked A and B.\n"
         "- Vote for A, for B or for neither and only then are the names shown; the scores add up per model under the sheet.\n"
@@ -123,7 +123,7 @@ LLAMA_ENGINE_META = {
 }
 MODEL_BLIND_META = {
     "title": "Compare two models blind",
-    "path": "Settings, Models, Test my models",
+    "path": "Settings, Models, {name:testModels}",
     "target": "bench-box",
 }
 MCP_OUTSIDE: dict = {

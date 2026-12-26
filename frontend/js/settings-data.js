@@ -506,11 +506,13 @@
   //: nothing was made.
   function importSummary(result) {
     const made = result.imported ?? (result.ids || []).length;
-    //: An empty file is left out, not a failure: the status line beside this names it.
-    const empty = (result.skipped || []).filter((line) => /: empty$/.test(line)).length;
-    const failed = (result.skipped || []).length - empty;
+    //: An empty file, and a note in the other app's bin, are left out, not failures: the status line beside this names them.
+    const count = (reason) => (result.skipped || []).filter((line) => reason.test(line)).length;
+    const empty = count(/: empty$/);
+    const binned = count(/: in .+ bin$/);
+    const failed = (result.skipped || []).length - empty - binned;
     const parts = [`Imported ${nounCount(made, "note")}`, result.already && `skipped ${result.already} already here`];
-    parts.push(empty && `${empty} empty ${empty === 1 ? "file" : "files"} left out`, failed && `${failed} failed`);
+    parts.push(empty && `${empty} empty ${empty === 1 ? "file" : "files"} left out`, binned && `${binned} from the bin left out`, failed && `${failed} failed`);
     return `${parts.filter(Boolean).join(", ")}.`;
   }
 

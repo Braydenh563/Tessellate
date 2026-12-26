@@ -628,7 +628,7 @@
   wire("clear-app-cache").addEventListener("click", async (event) => {
     event.currentTarget.disabled = true;
     await clearAppCache();
-    toast("App cache cleared. Reloading.");
+    toast("The app has fresh files. Reloading.");
     setTimeout(() => location.reload(), 900);
   });
 
@@ -918,7 +918,7 @@
         toast(
           body.started === false
             ? "A pass is already running. Its results will appear below."
-            : "Optimization started. Its changes will be listed below when it finishes."
+            : "Tidying started. Its changes will be listed below when it finishes."
         );
         // The pass runs on a worker thread, so there is nothing to await. Look
         // again shortly rather than leaving the panel showing the previous run.

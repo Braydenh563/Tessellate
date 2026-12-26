@@ -55,7 +55,7 @@
     box.focus?.();
   };
   // DOC-COMMANDS-BEGIN
-  const DOC_COMMANDS = [
+  const DOC_COMMANDS = appName.live([
     { id: "save", icon: "ph:floppy-disk", label: "Save this document", keys: "Ctrl+S",
       run: () => saveDocument() },
     { id: "find", icon: "ph:magnifying-glass", label: "Find and replace in this document", keys: "Ctrl+F",
@@ -93,9 +93,9 @@
     { id: "indent", icon: "ph:text-indent", label: "Indent the line or list item", keys: "Tab", run: null },
     { id: "outdent", icon: "ph:text-outdent", label: "Outdent the line or list item", keys: "Shift+Tab", run: null },
     { id: "move-section", icon: "ph:arrows-down-up", label: "Move the section, from the outline", keys: "Alt+↑ / Alt+↓", run: null },
-    { id: "move-block-up", icon: "ph:arrow-up", label: "Move the block at the caret up: a paragraph, list item, table or section", keys: "Alt+↑", prose: true,
+    { id: "move-block-up", icon: "ph:arrow-up", label: "Move the block at {name:theCursor|low} up: a paragraph, list item, table or section", keys: "Alt+↑", prose: true,
       run: () => docBlockMoveRun.command(-1) },
-    { id: "move-block-down", icon: "ph:arrow-down", label: "Move the block at the caret down: a paragraph, list item, table or section", keys: "Alt+↓", prose: true,
+    { id: "move-block-down", icon: "ph:arrow-down", label: "Move the block at {name:theCursor|low} down: a paragraph, list item, table or section", keys: "Alt+↓", prose: true,
       run: () => docBlockMoveRun.command(1) },
     { id: "turn-into", icon: "ph:swap", label: "Turn into: paragraph, heading, list, to-do, quote, callout or code", keys: "none", prose: true,
       run: () => docTurnIntoMenu() },
@@ -119,7 +119,7 @@
       run: () => applyMarkdown("equation") },
     //: L-documents-251, run by documents-notes.js. Ctrl+Alt+F is Replace's, so footnote takes Word's endnote key.
     //: L-documents-254. Ctrl+Enter is a table's exit and a code file's run-cell, so the page break has no chord.
-    { id: "columns", icon: "ph:columns", label: "Columns: wrap the selected lines, or change the block the caret is in", keys: "none", prose: true,
+    { id: "columns", icon: "ph:columns", label: "Columns: wrap the selected lines, or change the block {name:theCursor|low} is in", keys: "none", prose: true,
       run: () => applyMarkdown("columnsel") },
     { id: "format-copy", icon: "ph:paint-brush", label: "Format painter: copy the format of the selection or word", keys: "none", prose: true,
       run: () => docFormatCopy() },
@@ -250,7 +250,7 @@
     { id: "complete", icon: "ph:list-magnifying-glass", label: "Suggest completions", keys: "Ctrl+Space", code: true, run: null },
     { id: "format", icon: "ph:brackets-curly", label: "Format the code, or the selected lines", keys: "Shift+Alt+F",
       code: true, run: () => docRunControl("doc-code-format", "Formatting") },
-    { id: "quick-fix", icon: "ph:wrench", label: "Quick fixes, or writing suggestions, at the caret", keys: "Alt+Enter",
+    { id: "quick-fix", icon: "ph:wrench", label: "Quick fixes, or writing suggestions, at {name:theCursor|low}", keys: "Alt+Enter",
       code: true, run: () => docOpenCodeFixes() },
     //: CodeMirror's default keymap has always bound this chord; the row is what
     //: puts it in the palette and the shortcut sheet (INBOX 402).
@@ -270,11 +270,11 @@
       code: true, run: () => docOpenSymbols() },
     { id: "run-timeout", icon: "ph:timer", label: "Set the run time limit", keys: "none",
       code: true, run: () => docSetRunTimeout() },
-    { id: "definition", icon: "ph:arrow-square-in", label: "Go to where the name at the caret is defined", keys: "F12",
+    { id: "definition", icon: "ph:arrow-square-in", label: "Go to where the name at {name:theCursor|low} is defined", keys: "F12",
       code: true, run: () => docGoToDefinition() },
-    { id: "references", icon: "ph:list-magnifying-glass", label: "Find uses of the name at the caret", words: "references usages list every use", keys: "Shift+F12",
+    { id: "references", icon: "ph:list-magnifying-glass", label: "Find uses of the name at {name:theCursor|low}", words: "references usages list every use", keys: "Shift+F12",
       code: true, run: () => docShowReferences() },
-    { id: "rename-symbol", icon: "ph:pencil-simple", label: "Rename the name at the caret everywhere in this file", words: "symbol variable function refactor", keys: "F2",
+    { id: "rename-symbol", icon: "ph:pencil-simple", label: "Rename the name at {name:theCursor|low} everywhere in this file", words: "symbol variable function refactor", keys: "F2",
       code: true, run: () => docShowReferences.rename() },
     //: Every find chord named in one list, since Ctrl+G reads by file type
     //: (VS Code's Go to line in code, find next in prose, where F3 does it
@@ -297,7 +297,7 @@
     { id: "finding-previous", icon: "ph:arrow-circle-up", label: "Go to the previous writing suggestion", keys: "Shift+F8",
       prose: true, run: () => docGoToFinding(docFindingStep(docActiveBox() || docSurface(), true)) },
     //: The chord is on the quick-fix row: one chord, one row (the shortcut sheet lists it once).
-    { id: "finding-here", icon: "ph:lightbulb", label: "Suggestions for the word at the caret", keys: "none",
+    { id: "finding-here", icon: "ph:lightbulb", label: "Suggestions for the word at {name:theCursor|low}", keys: "none",
       prose: true, run: () => {
         const finding = docFindingAtOffset(docOffsetOf(docActiveBox() || docSurface()) ?? -1);
         if (finding) docOpenSuggestFor(finding, true);
@@ -320,13 +320,13 @@
     //: For prose too (INBOX 904 B18): there it lists the text sections.
     { id: "snippets", icon: "ph:puzzle-piece", label: "Snippets and sections: insert one, or save the selection as one", keys: "none",
       run: () => docCodeSideFrom("snippets") },
-    { id: "run-cell", icon: "ph:rows", label: "Run the cell at the caret (between # %% markers)", keys: "Ctrl+Enter",
+    { id: "run-cell", icon: "ph:rows", label: "Run the cell at {name:theCursor|low} (between # %% markers)", keys: "Ctrl+Enter",
       code: true, runs: true, run: () => docRunCell() },
     //: Brief 70 (DOCUMENTS_PLAN 23, I2): Debug on VS Code's own keys, bound in
     //: the editor by `docDebugExtension` for the kinds it steps.
     { id: "debug", icon: "ph:bug", label: "Debug this file, or continue to the next breakpoint", keys: "F5",
       code: true, run: () => docDebugAct("continue") },
-    { id: "debug-breakpoint", icon: "ph:circle", label: "Add or remove a breakpoint on the caret's line", keys: "F9",
+    { id: "debug-breakpoint", icon: "ph:circle", label: "Add or remove a breakpoint on {name:theCursor|low}'s line", keys: "F9",
       code: true, run: () => docDebugToggleHere() },
     { id: "debug-over", icon: "ph:arrow-bend-down-right", label: "Step over the line (while debugging)", keys: "F10",
       code: true, run: () => docDebugAct("over") },
@@ -348,7 +348,7 @@
       code: true, run: () => docIdeCall("docIdeFoldAll", false) },
     { id: "unfold-all", icon: "ph:arrows-out-line-vertical", label: "Unfold every block in a code file", keys: "Ctrl+Alt+]",
       code: true, run: () => docIdeCall("docIdeFoldAll", true) },
-    { id: "toggle-fold", icon: "ph:caret-line-down", label: "Fold or unfold the block at the caret", keys: "Ctrl+Alt+.",
+    { id: "toggle-fold", icon: "ph:caret-line-down", label: "Fold or unfold the block at {name:theCursor|low}", keys: "Ctrl+Alt+.",
       code: true, run: () => docIdeCall("docIdeFoldAll", "toggle") },
     { id: "problems", icon: "ph:warning-circle", label: "List every problem in this file", keys: "Ctrl+Shift+M",
       code: true, run: () => docPanelToggle("problems") },
@@ -368,7 +368,7 @@
       code: true, run: () => docIdeCall("docIdeOpenPalette") },
     { id: "split", icon: "ph:columns", label: "Split the editor: this file again, beside itself", keys: "Ctrl+\\",
       code: true, run: () => docIdeCall("docIdeToggleSplit") },
-    { id: "outline", icon: "ph:tree-view", label: "Show the outline: this file's symbols, following the caret", keys: "none",
+    { id: "outline", icon: "ph:tree-view", label: "Show the outline: this file's symbols, following {name:theCursor|low}", keys: "none",
       code: true, run: () => showDocSidebarSection("outline") },
     { id: "keybindings", icon: "ph:keyboard", label: "Every editor command and its key", keys: "Ctrl+K Ctrl+S",
       code: true, run: () => docIdeCall("docIdeOpenKeys") },
@@ -376,11 +376,11 @@
       code: true, run: () => docIdeCall("docIdeToggleMinimap") },
     { id: "compare-version", icon: "ph:git-diff", label: "Compare with a saved version", keys: "none",
       code: true, run: () => docIdeCall("docIdeCompareMenu") },
-    { id: "compare-revert", icon: "ph:arrow-counter-clockwise", label: "Put back the compared hunk at the caret", keys: "none",
+    { id: "compare-revert", icon: "ph:arrow-counter-clockwise", label: "{name:putBackChange} at {name:theCursor|low}", keys: "none",
       code: true, run: () => docIdeCall("docIdeRevertAtCaret") },
     { id: "compare-stop", icon: "ph:x", label: "Stop comparing with a saved version", keys: "none",
       code: true, run: () => docIdeCall("docIdeStopCompare") },
-  ];
+  ]);
   //: **Only while a document is open and on screen.** The palette is reachable
   //: from every tab, and "Bold" run from the Notes tab would wrap a selection in
   //: a document nobody is looking at. `activeTab` is where the app keeps which
@@ -439,7 +439,7 @@
         }
       }
       const label = document.createElement("span");
-      label.textContent = command.label;
+      appName.put(label, command.says);
       li.append(keys, label);
       list.appendChild(li);
     }

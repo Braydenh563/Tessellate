@@ -1353,7 +1353,7 @@
           run: () => run(now()?.override_kind === "composer" ? "composer" : now()?.model || "")(),
         },
         ...others.map((name) => ({ label: `ph:cpu ${name}`, title: `Answer this once with ${name}`, run: run(name) })),
-        { label: "ph:notebook Without a model", title: "Answer from your notes alone, no model", run: run("composer") },
+        { label: "ph:notebook {name:withoutModel}", title: "Answer from your notes alone, no model", run: run("composer") },
       ],
     };
   }

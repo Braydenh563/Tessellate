@@ -21,6 +21,7 @@ import pytest
 
 from tessellate.ai import help_page
 from tessellate.ai.help_chat import HELP_TOPICS
+from tessellate.core import names
 
 ROOT = Path(__file__).resolve().parents[1]
 FRONTEND = ROOT / "frontend"
@@ -145,7 +146,9 @@ def _js_cards() -> list[dict]:
 
 def _cards() -> list[tuple[str, str, list, str]]:
     static = [(i, c["sentence"], [(a, b, k[0] if k else "") for a, b, k in rows], c["guide"]) for i, c in _static_cards().items() for rows in c["lists"]]
-    return static + [(f"{c['file']} {c['id']}", str(c["sentence"]), [(*r, "")[:3] for r in c["rows"]], c["guide"]) for c in _js_cards()]
+    cards = static + [(f"{c['file']} {c['id']}", str(c["sentence"]), [(*r, "")[:3] for r in c["rows"]], c["guide"]) for c in _js_cards()]
+    #: A card says a thing by its key in the names table (L-general-8600): judged as it is read.
+    return [(n, names.fill(s), [(names.fill(str(a)), names.fill(str(b)), k) for a, b, k in rows], names.fill(g)) for n, s, rows, g in cards]
 
 
 def test_every_help_card_is_a_sentence_and_four_short_rows() -> None:

@@ -41,7 +41,7 @@ from tessellate.ai.provider import (
     offered_tool_names,
     split_thinking,
 )
-from tessellate.core import activity
+from tessellate.core import activity, names
 
 # `OllamaError` is not a subclass of the neutral error, it *is* the neutral
 # error. Every `except OllamaError` in the routes was written to mean "the AI
@@ -1167,10 +1167,8 @@ class OllamaClient(Provider):
             status = resp.status_code if resp is not None else None
             if status in (400, 501) or "does not support" in body.lower():
                 raise OllamaError(
-                    f"'{model}' can't create embeddings: it looks like a chat "
-                    "model, not an embedding model. Download and select a "
-                    "dedicated embedding model such as 'nomic-embed-text' as the "
-                    "search engine."
+                    f"'{model}' can't create embeddings: it looks like a chat model. "
+                    + names.fill("Download one of the {name:searchModels|low}, such as 'nomic-embed-text', and select it as the search engine.")
                 ) from exc
             #: **The model is chosen but not downloaded**, which is the other
             #: way this is routinely misconfigured and the one the message
@@ -1184,7 +1182,7 @@ class OllamaClient(Provider):
             #: button is, since this app pulls models for you.
             if status == 404 or "not found" in body.lower():
                 raise OllamaError(
-                    f"The embedding model '{model}' is selected but not "
+                    names.fill("The {name:searchModel|low}") + f" '{model}' is selected but not "
                     "downloaded. Settings, Models has a download button for "
                     f"it, or run 'ollama pull {model}'. If you are not sure "
                     "which to use, 'nomic-embed-text' is the recommended one "
@@ -1192,7 +1190,7 @@ class OllamaClient(Provider):
                 ) from exc
             raise OllamaError(
                 f"Search by meaning with “{model}” failed: {exc}. You can change or "
-                "re-download the embedding model in Settings, Models."
+                + names.fill("re-download the {name:searchModel|low} in Settings, Models.")
             ) from exc
         except (
             requests.RequestException,

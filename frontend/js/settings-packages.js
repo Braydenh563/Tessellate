@@ -391,7 +391,7 @@
                     : packagesBulk("uninstall", removable, bundle.id),
               },
             ],
-            `More for the ${bundle.label} bundle`)
+            `More for ${bundle.label}`)
         );
         head.appendChild(actions);
         li.appendChild(head);
@@ -505,7 +505,7 @@
     //: (`.extras-name`) so the name wraps beside its tick rather than under it
     //: (measured at 390 without it: the tick alone on a line, the name below).
     const name = document.createElement("strong");
-    name.textContent = extra.label;
+    appName.put(name, extra.says);
     const named = document.createElement("span");
     named.className = "extras-name";
     const pick = packagesPick(extra);
@@ -813,5 +813,8 @@
   $("packages-embed-link")?.addEventListener("click", () => openSettingsModal("searchindex"));
 
   //: The file's whole surface: what other files and the stand-ins call (ranked row 37a).
+  //: The rest of a row says a package by name too: read again from the server, which names it as this browser asks.
+  document.addEventListener("names-changed", () => { if ($("extras-list")?.firstElementChild) renderExtras(); });
+
   Object.assign(window, { renderExtras });
 })();

@@ -358,7 +358,7 @@
             <button type="button" class="icon-only ghost small graph-help-toggle"
               data-help-for="doc-dock-help" aria-controls="doc-dock-help" aria-expanded="false"
               title="About these controls" aria-label="About these controls"><i class="ph ph-question" aria-hidden="true"></i></button>
-            <div class="help-body hidden" id="doc-dock-help" role="dialog" aria-label="About the document controls" data-guide="documents-toolbar">
+            <div class="help-body hidden" id="doc-dock-help" role="dialog" data-names="theCursor cursorPosition putBackChange bulletStyles" aria-label="About the document controls" data-guide="documents-toolbar">
               <p>Write a page, some code or a diagram, saved as you go.</p>
               <ul class="doc-help-view">
                 <li><b>Add things</b> Type / for headings, tables, pictures and more.</li>
@@ -901,7 +901,7 @@
             title="Python runner missing" aria-description="Running Python files needs the Python runner. Opens Settings at its package row."><i class="ph ph-warning ph-lead" aria-hidden="true"></i> Python runner</button>
           <span class="doc-statusbar-spacer"></span>
           <span id="doc-caret" class="doc-statusbar-item doc-statusbar-fact"
-            title="Caret position" aria-description="Where the cursor is (and how far through a long document), and what is selected">Ln 1, Col 1</span>
+            data-say-title="{name:cursorPosition}" aria-description="Where the cursor is (and how far through a long document), and what is selected">Ln 1, Col 1</span>
           <!-- The file type, where VS Code puts the language: a button that
   opens the grouped picker (`docTypeMenu`, INBOX 1482). -->
           <!-- The indent, as VS Code shows it ("Spaces: 4"): a code file only (`docIndent`, L-documents-1103). -->

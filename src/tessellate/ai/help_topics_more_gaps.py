@@ -551,7 +551,7 @@ GAPS_TOPICS.extend([
     },
 ])
 GAPS_META.update({
-    "needle": {"title": "Tool calling without Ollama (needle)", "path": "Settings, Packages"},
+    "needle": {"title": "{name:pkgTools}", "path": "Settings, Packages"},
     "plan-mode": {"title": "Plan mode", "path": "Chat tab, Plan"},
     "markdown": {"title": "Markdown and the / menu", "path": "A note or a document"},
     "merge-duplicate": {"title": "Merging and duplicating notes", "path": "Notes tab, Tidy"},

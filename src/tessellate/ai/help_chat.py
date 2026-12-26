@@ -49,7 +49,7 @@ import re
 from collections import Counter
 from collections.abc import Iterator
 
-from tessellate.core import clock, text_memo
+from tessellate.core import clock, names, text_memo
 from tessellate import SUPPORT_EMAIL
 from tessellate.ai.provider import ProviderError
 from tessellate.ai import AI_NAME, act_registry, directive_scope, guide_labels, guide_lead, guide_outside, guide_table, guide_titles, guide_ways, help_page, help_title_keywords, help_words, presets, variants
@@ -281,6 +281,26 @@ for _topic in HELP_TOPICS:
         k for k in (*_KEYWORDS_ADD_GUIDE.get(_topic["id"], ()), *help_title_keywords.BY_TITLE.get(_topic["id"], ()))
         if k not in _topic["keywords"]
     )
+
+
+def _names_in(topic: dict, *, about: bool = False) -> str:
+    """A topic's text as it is written, each thing by its key; `about` leaves only what it is about: titles, headings, first line."""
+    body = dict.get(topic, "body", "")
+    meta = TOPIC_META.get(topic["id"], {})
+    if about:
+        body = "\n".join(line for i, line in enumerate(body.split("\n")) if not i or line.startswith("## "))
+    return " ".join((body, dict.get(meta, "title", ""), "" if about else dict.get(meta, "path", "") + TOPIC_LEADS.get(topic["id"], "")))
+
+
+#: A topic about a thing is asked for by either of its names, whichever one is on the screen (core/names.py).
+for _topic in HELP_TOPICS:
+    _topic["keywords"] += tuple(k for n in names.both(_names_in(_topic, about=True)) if (k := n.lower()) not in _topic["keywords"])
+_ASKED = {k for _topic in HELP_TOPICS for k in _topic["keywords"]}
+for _topic in HELP_TOPICS:
+    if _topic["id"].startswith("technical-names"):  # those it lists, but for one word on its own ("drop"), which is anyone's
+        _topic["keywords"] += tuple(
+            k for pair in names.examples().values() if "{}: {}.".format(*pair) in _topic["body"] for n in pair if " " in (k := n.lower()) and k not in _ASKED
+        )
 
 
 @functools.lru_cache(maxsize=None)
@@ -601,9 +621,9 @@ def help_listing() -> dict:
                     "id": topic_id,
                     "title": topic_title(topic),
                     "path": TOPIC_META.get(topic_id, {}).get("path", ""),
-                    "lead": TOPIC_LEADS.get(topic_id, ""),  # never prompt text (INBOX 1612)
+                    "lead": names.fill(TOPIC_LEADS.get(topic_id, "")),  # never prompt text (INBOX 1612)
                     "body": topic["page"],  # drawn as a page (help-page.js)
-                    "find": help_words.find_words(topic["keywords"], topic_title(topic)),
+                    "find": " ".join((help_words.find_words(topic["keywords"], topic_title(topic)), *names.both(_names_in(topic)))).strip(),
                     "link": topic["badge"],
                     "image": image_for(topic_id),
                 }

@@ -14,8 +14,8 @@ from sqlalchemy import and_, func, or_, select, text
 from sqlalchemy.orm import Session
 
 from tessellate.ai import event_times, recognise_reminders, reminder_detail
-from tessellate.core import clock, config
-from tessellate.core.database import Entry, Reminder, utcnow
+from tessellate.core import clock, config, ics_repeat
+from tessellate.core.database import AuditLog, Entry, Reminder, utcnow
 from tessellate.entry import people_names
 from tessellate.entry.manager import log_action
 from tessellate.repo import Conflict, NotFound
@@ -260,14 +260,38 @@ def create(session: Session, **fields) -> Reminder:
     return reminder
 
 
-def already_here(session: Session, event) -> bool:  # noqa: ANN001
-    """Whether an event of another app's calendar is a reminder already: the same words at the same time."""
+def already_here(session: Session, event, theirs=timezone.utc) -> bool:  # noqa: ANN001
+    """Whether an event of another app's calendar is a reminder already: the same words at the same time, or for a
+    series the same words, repeat and time of day, whichever of its times the reminder has reached.
+
+    The time of day is compared on a clock, not in UTC, which moves an hour with summer time: the event's own zone,
+    or `theirs`, whose clock a ticked-off reminder was rolled on by (`_same_clock`)."""
     if event.own_id:
         return False
+    if event.recurring != "none":
+        rows = session.execute(
+            select(Reminder.id, Reminder.due_at).where(Reminder.text == event.text, Reminder.recurring == event.recurring, Reminder.deleted_at.is_(None))
+        )
+        return any(_same_clock(session, event, reminder_id, due.replace(tzinfo=timezone.utc), theirs) for reminder_id, due in rows)
     same = select(Reminder.id).where(
         Reminder.text == event.text, Reminder.due_at == event.due_at.replace(tzinfo=timezone.utc), Reminder.deleted_at.is_(None)
     )
     return session.scalar(same.limit(1)) is not None
+
+
+def _same_clock(session: Session, event, reminder_id: int, due: datetime, theirs) -> bool:  # noqa: ANN001
+    """Whether the reminder due at `due` is on the series `event` is one time of, on either clock that could have set it."""
+    mine = event.due_at.replace(tzinfo=timezone.utc)
+    if any(ics_repeat.same_series(event.recurring, due.astimezone(zone), mine.astimezone(zone)) for zone in (event.zone, theirs)):
+        return True
+    #: A ticked-off reminder keeps the reader's clock from whichever half of the year it was first read in, so the
+    #: series' time half a year off counts too. Only for one that was rolled on: else two an hour apart would merge.
+    rolled = select(AuditLog.id).where(AuditLog.entity_type == "reminder", AuditLog.entity_id == reminder_id, AuditLog.detail == "rolled on")
+    if session.scalar(rolled.limit(1)) is None:
+        return False
+    here = mine.astimezone(theirs)
+    other = (mine.astimezone(event.zone) + timedelta(days=182)).astimezone(theirs)
+    return ics_repeat.same_series(event.recurring, due.astimezone(theirs), here.replace(hour=other.hour, minute=other.minute))
 
 
 def import_event(session: Session, event) -> tuple[str, Reminder]:  # noqa: ANN001
@@ -291,6 +315,7 @@ def import_event(session: Session, event) -> tuple[str, Reminder]:  # noqa: ANN0
     #: update leaves the stored description alone (it would double on every round trip).
     said = {"location": event.location, "people": event.people}
     if verb == "added":
+        reminder.repeat_day = event.repeat_day  # an update keeps the row's own
         said["description"] = event.description
     for column, value in reminder_detail.stored(said).items():
         setattr(reminder, column, value)

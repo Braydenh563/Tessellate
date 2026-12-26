@@ -12,7 +12,7 @@ from pathlib import Path
 from tessellate.entry import provenance
 from tessellate.core import deps, jobs
 from tessellate.core.database import utcnow
-from tessellate.entry import frontmatter_keys, manager
+from tessellate.entry import frontmatter_keys, manager, properties
 from tessellate.entry.export_folder import BIN_FOLDER
 from tessellate.repo import notes as notes_repo
 
@@ -55,6 +55,12 @@ def _inside(root: Path, f: Path) -> bool:
 
 #: Stands for "this path is a private note": matched without its text.
 _PRIVATE = object()
+
+
+def as_kept(body: str) -> str:
+    """A file's text as its note keeps it: a `title:` in the block becomes its heading at save (`lift_title`), so a file
+    compared word for word was new every time, and importing it again made a second note."""
+    return properties.lift_title(body).strip()
 
 
 def _text_hash(text: str) -> str:
@@ -104,7 +110,7 @@ def _was_binned(relative: str) -> bool:
 def _already_in(session, known: dict, meta: dict, body: str, relative: str) -> bool:  # noqa: ANN001
     """This file is a note already: by its path and text (`known`), by its path alone when that note is private, or
     as your own export come back (L-general-660)."""
-    seen, text = known.get(relative) or known.get(provenance.hidden_path(relative)), body.strip()
+    seen, text = known.get(relative) or known.get(provenance.hidden_path(relative)), as_kept(body)
     if seen is not None and (seen is _PRIVATE or _text_hash(text) in seen):
         return True
     return frontmatter_keys.is_own_note(session, meta.get("created"), text, _was_binned(relative))

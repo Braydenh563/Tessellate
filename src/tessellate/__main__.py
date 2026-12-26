@@ -1518,7 +1518,7 @@ def _tray_new_note(window) -> None:
 
     In the quick capture window (core/capture_window.py), over whatever is
     open; with none to show, in the app's own, guarded by the lock overlay as
-    View Logs is and by `typeof`, for a click while the page is loading.
+    View logs is and by `typeof`, for a click while the page is loading.
     """
     from tessellate.core import capture_window
 
@@ -1584,7 +1584,7 @@ def _tray_menu_items(pystray, window, console_hwnd, console_hidden, console_targ
             "Settings",
             _tray_go(window, "if (typeof openSettingsModal === 'function') openSettingsModal();"),
         ),
-        pystray.MenuItem("View Logs", lambda icon, item: _tray_view_logs(window)),
+        pystray.MenuItem("View logs", lambda icon, item: _tray_view_logs(window)),
         pystray.Menu.SEPARATOR,
         # The other half of "there is a difference between minimising the app
         # and quitting the app", the same hide the window's own close button
@@ -1620,7 +1620,7 @@ def _start_tray(
     console_hidden: bool,
     console_targets: dict[int, str] | None = None,
 ):
-    """The system tray icon: Open / View Logs / Restart / Quit.
+    """The system tray icon: Open / View logs / Restart / Quit.
 
     Returns None: and the caller falls back to an ordinary window that
     really closes on the X button, when pystray or Pillow aren't installed.

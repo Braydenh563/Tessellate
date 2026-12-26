@@ -593,7 +593,7 @@ def test_tray_has_no_hide_console_item_without_a_real_console(monkeypatch, tmp_p
     # in the app, then managing the app itself. Reported as "the options and
     # buttons in the system tray dont fully navigate to the propper features,
     # just the tabs or settings modal", every entry between "New note" and
-    # "View Logs" is the answer to that.
+    # "View logs" is the answer to that.
     assert texts == [
         "Open Tessellate",
         "New note",
@@ -604,7 +604,7 @@ def test_tray_has_no_hide_console_item_without_a_real_console(monkeypatch, tmp_p
         "Whiteboard",
         "Background tasks",
         "Settings",
-        "View Logs",
+        "View logs",
         None,  # separator
         "Hide to tray",
         "Show desktop companion",  # BACKLOG 16: the Settings switch, from the tray

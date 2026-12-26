@@ -137,6 +137,7 @@
     { key: "read-leading", id: "read-leading" },
     { key: "read-measure", id: "read-measure" },
     { key: "contrast", id: "contrast-toggle", on: "on", base: "off" },
+    { key: "technical-names", id: "technical-names-toggle", on: "on", base: "off" },
     { key: "motion", id: "motion-seg", seg: "motionChoice" },
     { key: "ui-motion", id: "ui-motion-toggle", on: "on", off: "off" },
     { key: "reply-motion", id: "reply-motion-toggle", on: "on", off: "off", base: "on" },
@@ -751,12 +752,12 @@
     await paintSync(() => apiJson("/sync/pair", { method: "DELETE" }));
   }
 
-  //: For a notebook folder copied to a second computer (both have the one sync id): a new id here, and the
+  //: For a notebook folder copied to a second computer (both have the one sync ID): a new id here, and the
   //: other computers pair again. Notes already shared may reach them once more, as copies.
   async function syncReset() {
     const ok = await confirmDialog(
-      "Make a new sync id for this notebook? Computers paired with it will need to pair again, and notes already shared may reach them a second time.",
-      { confirmLabel: "Make a new id" },
+      "Make a new sync ID for this notebook? Computers paired with it will need to pair again, and notes already shared may reach them a second time.",
+      { confirmLabel: "Make a new ID" },
     );
     if (ok) await paintSync(() => apiJson("/sync/reset", { method: "POST" }));
   }

@@ -23,7 +23,7 @@ from pydantic import BaseModel, Field
 from tessellate.core import clock
 from tessellate.api.this_computer import this_computer_only
 from tessellate.ai import bench, facts
-from tessellate.core import activity, deps, jobruns, jobs
+from tessellate.core import activity, deps, jobruns, jobs, names
 from tessellate.core.atomic_io import atomic_write_text
 
 logger = logging.getLogger("tessellate.api.bench")
@@ -145,7 +145,7 @@ def budgets(request: Request, live: bool = False, x_auth_token: str | None = Hea
         session.close()
     return {"budgets": budget_rows(loopback(base, headers), ids), "ids": ids}
 
-OFF = "The model bench is switched off. Turn it on in Settings, What it knows about you."
+OFF = "Testing models is switched off. Turn it on in Settings, Models, under {name:testModels}."
 BUSY = "A model test is already running. Stop it or wait for it to finish."
 NO_MODELS = "Pick at least one installed model to test."
 NOT_RUNNING = "The model server isn't running. Start it and try again."
@@ -184,7 +184,7 @@ def _run(models: list[str], size: int, budget_seconds: float) -> None:
             #: One Activity row with Stop: the pool's "Timing a model" row is
             #: dropped while it runs (`routes_tasks._pool_rows`), and this
             #: kind covers the run's own row.
-            live = activity.start("model-bench", "Model bench", stoppable=True, ledger=False, stop_event=_stop)
+            live = activity.start("model-bench", names.plain("{name:testModels}"), stoppable=True, ledger=False, stop_event=_stop)
             try:
                 with activity.bind(live), jobruns.bound(job):
                     report = bench.run(
@@ -215,7 +215,7 @@ def _run(models: list[str], size: int, budget_seconds: float) -> None:
 def start(body: BenchBody) -> dict:
     config = deps.get_config()
     if not facts.enabled(config, "model_bench"):
-        raise HTTPException(status_code=403, detail=OFF)
+        raise HTTPException(status_code=403, detail=names.fill(OFF))
     provider = deps.get_ollama()
     if not provider.is_running():
         raise HTTPException(status_code=409, detail=NOT_RUNNING)

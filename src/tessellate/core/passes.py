@@ -43,7 +43,7 @@ _stop = jobruns.stop_asked
 def _label(kind: str) -> str:
     from tessellate.core import jobruns
 
-    return jobruns.KINDS.get(kind, kind)
+    return jobruns.kind_label(kind) or kind
 
 
 def schedule(kind: str) -> str:
