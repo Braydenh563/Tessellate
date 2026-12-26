@@ -83,6 +83,21 @@ def along(track: Track, u: float) -> list[float]:
     return track[-1][1:]
 
 
+def _first(table: dict[str, Any], by: tuple[tuple[str, str], ...]) -> Any:
+    """The first of a figure's own words (its costume, then its kind, then what it holds) that a table has a row for."""
+    return next((row for group, name in by if (row := table.get(group, {}).get(name))), None)
+
+
+def _leans(table: dict[str, Any], kind: str, costume: str) -> dict[str, float]:
+    """How much likelier each desk act is for this kind in this costume, the two multiplied."""
+    leans: dict[str, float] = {}
+    for group, name in (("kind", kind), ("costume", costume)):
+        for act, times in table.get(group, {}).get(name, {}).items():
+            for desk in _desk_acts().get(act, ()):
+                leans[desk] = leans.get(desk, 1.0) * float(times)
+    return leans
+
+
 class Life:
     """One figure's share of the tables. `reading` is `clean`ed; Atlas has none and keeps to what suits it."""
 
@@ -95,23 +110,13 @@ class Life:
         self.atlas = atlas
         self.mood = r.get("mood", "")
         kind, costume, hand = r.get("animal", ""), r.get("costume", ""), r.get("hand", "")
-        own = t.get("own", {})
         self._rides = {} if "ride" in off else t.get("rides", {})
         self._any = t.get("any", [])
-        self.own = (
-            t.get("atlas", []) if atlas
-            else own.get("costume", {}).get(costume) or own.get("kind", {}).get(kind) or own.get("hand", {}).get(hand) or []
-        )
+        by = (("costume", costume), ("kind", kind), ("hand", hand))
+        self.own = t.get("atlas", []) if atlas else _first(t.get("own", {}), by) or []
         self.step = "" if atlas else next((s for s, kinds in t.get("steps", {}).items() if kind in kinds), "")
-        tricks = t.get("tricks", {})
-        self.trick = None if atlas or TRICK in off else (
-            tricks.get("costume", {}).get(costume) or tricks.get("kind", {}).get(kind) or tricks.get("hand", {}).get(hand) or t.get("plain")
-        )
-        self.leans: dict[str, float] = {}
-        for group, name in (("kind", kind), ("costume", costume)):
-            for act, by in t.get("leans", {}).get(group, {}).get(name, {}).items():
-                for desk in _desk_acts().get(act, ()):
-                    self.leans[desk] = self.leans.get(desk, 1.0) * float(by)
+        self.trick = None if atlas or TRICK in off else _first(t.get("tricks", {}), by) or t.get("plain")
+        self.leans = _leans(t.get("leans", {}), kind, costume)
 
     # --- getting about ---------------------------------------------------------------
 

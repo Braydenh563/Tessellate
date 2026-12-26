@@ -909,6 +909,20 @@ class Engine(WarpMixin, CommandsMixin, HangMixin, RoamMixin, FlightMixin, InputM
         k = min(1.0, dt * POSE_RATE)
         return bh.Pose(out[0], out[1], out[2], self.cur.drag + (target.drag - self.cur.drag) * k)
 
+    def _ride_lean(self, now: float, warp: dict[str, Any]) -> float:
+        """It leans into the way as its ride sets off, and back as it stops."""
+        u = min(1.0, (now - warp["t0"]) / warp["w"].total)
+        return 0.09 * math.sin(2 * math.pi * u) * (1 if self.facing > 0 else -1)
+
+    def _act_pose(self, now: float) -> tuple[float, float, float]:
+        """The squash and lean of the act it is in: its own trick's, or the act's keyframes."""
+        way = 1 if self.facing > 0 else -1
+        if self.act == "trick" and self.life is not None:
+            sx, sy, lean, _up, _solid = self.life.body(self._act_u(now))
+            return sx, sy, lean * way
+        p = bh.scaled(bh.sample(bh.ACTIVITIES[self.act or "breathe"].keys, self._act_u(now), self.act_var.ease), self.act_var.amp)
+        return p.sx, p.sy, p.lean * way
+
     def _target_pose(self, now: float) -> bh.Pose:
         """What the body shape wants now: the act's keyframes, a turn's squeeze, a lean into the
         way it travels, a crouch or a landing's squash, a mood's carriage, and the tail's lag."""
@@ -923,15 +937,10 @@ class Engine(WarpMixin, CommandsMixin, HangMixin, RoamMixin, FlightMixin, InputM
         elif s_ == "warp" and self.warp is not None and self.warp["kind"] == "portal":
             squeeze = self._warp_view(now)[2]
             sx, sy = 1.0 - 0.8 * squeeze, 1.0 - 0.2 * squeeze
-        elif s_ == "act" and self.act == "trick" and self.life is not None:
-            sx, sy, lean, _up, _solid = self.life.body(self._act_u(now))
-            lean *= 1 if self.facing > 0 else -1
-        elif s_ == "warp" and self.warp is not None and self.warp["kind"] == "ride":  # it leans into the way as it sets off, and back as it stops
-            u = min(1.0, (now - self.warp["t0"]) / self.warp["w"].total)
-            lean = 0.09 * math.sin(2 * math.pi * u) * (1 if self.facing > 0 else -1)
+        elif s_ == "warp" and self.warp is not None and self.warp["kind"] == "ride":
+            lean = self._ride_lean(now, self.warp)
         elif s_ == "act":
-            p = bh.scaled(bh.sample(bh.ACTIVITIES[self.act or "breathe"].keys, (now - self.act_started) / max(0.01, self.act_len), self.act_var.ease), self.act_var.amp)
-            sx, sy, lean = p.sx, p.sy, p.lean * (1 if self.facing > 0 else -1)
+            sx, sy, lean = self._act_pose(now)
         else:
             sx, sy, lean = self._ground_pose(now, s_)
         if self.turn_to != 0:
@@ -951,6 +960,14 @@ class Engine(WarpMixin, CommandsMixin, HangMixin, RoamMixin, FlightMixin, InputM
     def _act_u(self, now: float) -> float:
         return (now - self.act_started) / max(0.01, self.act_len)
 
+    def _step_bounce(self) -> tuple[float, float]:
+        """How tall a ground companion stands in its stride and how it rocks: it bounces with its steps, a roller does not,
+        a waddler rocks from foot to foot (`life`)."""
+        stride = self.travel / self._scale() * 2 * math.pi / (STRIDE * 2)
+        step = self.life.step if self.life is not None else ""
+        sy = 1.0 if step == "roll" else 1.0 + 0.012 * math.sin(stride)
+        return sy, life.WADDLE * math.sin(stride / 2) if step == "waddle" else 0.0
+
     def _ground_pose(self, now: float, s_: str) -> tuple[float, float, float]:
         """The squash and lean of a crouch, a landing, a step or a mood's stand."""
         sx = sy = 1.0
@@ -964,12 +981,9 @@ class Engine(WarpMixin, CommandsMixin, HangMixin, RoamMixin, FlightMixin, InputM
             lean = LEAN_MAX * speed * (1 if self.vx_px > 0 else -1) * (1.6 if self.mode == "dash" else 1.0)
             if self.gait == "float":  # the window never bobs: a floater's breath is in the figure
                 sy = 1.0 + DRIFT_BREATH * (1.0 - math.cos(2 * math.pi * self.drift_phase)) / 2.0
-            if self.gait == "walk":  # a ground companion bounces with its steps
-                stride = self.travel / self._scale() * 2 * math.pi / (STRIDE * 2)
-                step = self.life.step if self.life is not None else ""
-                sy = 1.0 if step == "roll" else 1.0 + 0.012 * math.sin(stride)
-                if step == "waddle":  # rocks from foot to foot
-                    lean += life.WADDLE * math.sin(stride / 2)
+            if self.gait == "walk":
+                sy, rock = self._step_bounce()
+                lean += rock
         elif s_ == "stand":
             mood = self.mind.mood(now, self.hour)
             sy = {"sleepy": 0.975, "proud": 1.035, "bored": 0.985, "startled": 1.05}.get(mood, 1.0)

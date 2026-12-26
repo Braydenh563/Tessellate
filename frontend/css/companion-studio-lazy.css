@@ -53,7 +53,7 @@ button.look-costume-tile {
   white-space: normal;
 }
 
-button.look-costume-tile:hover {
+button.look-costume-tile:is(:hover, :focus-visible) {
   background: var(--hover-veil);
 }
 

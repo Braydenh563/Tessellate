@@ -75,7 +75,7 @@ FRONT_TOPICS: list[dict] = [
             "companion paper plane", "companion conducts", "companion sketches", "companion chases its tail", "companion leans on the edge",
         ),
         "body": (
-            "On its own, Atlas does the same small things as the desktop companion.\n"
+            "On its own, Atlas does what the desktop companion does, and your companion does most of it.\n"
             "## Things it does\n- Push-ups, dumbbells, tea, a biscuit, fishing, a journal, the stars, a blanket nap and watering a plant.\n"
             "- A puzzle, dinner, bubbles from a wand, knitting starlight, a nod, a dance, a proud pose and tiptoeing.\n"
             "- A daydream, pacing, a made-up game, a gear, dusting off, a sneeze, a hiccup, a hug and a foot tap.\n"
@@ -83,9 +83,9 @@ FRONT_TOPICS: list[dict] = [
             "- Conducting, sketching, kneeling to a sprout, leaning on the edge, a tail chase, a balance and a back float.\n"
             "- A shake or a pout leaves it miffed for a moment, and a shrug a smirk.\n"
             "- To take hold of a panel's edge it leaps up from its feet and grabs.\n"
-            "- A companion made from a name has a trick of its own: Thor calls lightning, a ghost fades, a cloud rains.\n"
-            "- Right-click it to ask for the trick by its name.\n"
-            "- Between acts it glances, tilts its head, lets out a breath, blinks slowly and flicks its tail, by its mood and kind.\n"
+            "## Its own trick\n- A companion made from a name has a trick of its own: Thor calls lightning, a ghost fades, a cloud rains.\n"
+            "- Right-click it to ask for it.\n"
+            "- Between acts it glances, tilts its head, breathes out, blinks slowly and flicks its tail, by mood and kind.\n"
             "## When\n- The loud ones (push-ups, dumbbells) wait for a lull.\n"
             "- Tea and stretches lean to morning, bubbles, dancing and snacks to afternoon, dinner and knitting to evening.\n"
             "- The loud ones hold off at night.\n"
@@ -95,7 +95,7 @@ FRONT_TOPICS: list[dict] = [
             "- Their switches are Lean into a rub or a pat and Turn upside down when shaken, twirl at a fast swipe.\n"
             "- A hard throw into the top bar bonks it. When you throw it holding something, that lies tipped beside it.\n"
             "- A long way across the page is sometimes a ride on a cloud, bubble or gust of motes.\n"
-            "## Turn off\n- These are one group, \"Atlas does the desk companion's routines\", in Corner companion's What it does on its own.\n"
+            "## Turn off\n- These are one group, \"Atlas and your companion do the desk companion's routines\", in Corner companion's What it does on its own.\n"
             "- It is under Settings, Appearance. Only Lively plays them unasked."
         ),
         "badge": {"label": "Corner companion", "section": "appearance", "target": "avatar-buddy-row"},
@@ -173,11 +173,11 @@ FRONT_TOPICS: list[dict] = [
             "- Atlas keeps more room and plays less. A cat or owl keeps its distance, a dog or fox wanders more.\n"
             "## Getting about\n- It takes a calm way: a portal for a long way, also its pick after a hard throw.\n"
             "- Or it vanishes in smoke or sparkles, rides a cloud, floats in a bubble or walks round the window's edges.\n"
-            "- Or it rides: a broom for a wizard, a wave for a sea god, a board, a carpet or balloons. Atlas takes an open book or a paper plane.\n"
+            "## Rides and walks\n- It may ride: a broom for a wizard, a wave for a sea god, a board, a carpet or balloons. Atlas takes an open book or a paper plane.\n"
             "- A rabbit hops along, a penguin waddles, a robot rolls and a turtle plods.\n"
-            "- Right-click it and choose Go for a ride to send it off; it comes home after a while.\n"
-            "- On your desk it takes the same rides, does the same trick and keeps the same habits.\n"
-            "- Never the same way twice in a row.\n"
+            "- Right-click it and choose Go for a ride; it comes home after a while.\n"
+            "- On your desk it rides, does its trick and keeps its habits too.\n"
+            "## Arriving\n- Never the same way twice in a row.\n"
             "- On a new page it fades in or takes a few steps, and glances at the page rather than crossing it.\n"
             "- Arriving it gives a little at the knees, waking it rises, and after a reaction it breathes out.\n"
             "- To have it glide, walk on, tumble or drop in instead, turn on Showy entrances in Settings, Appearance, Atlas and faces.\n"

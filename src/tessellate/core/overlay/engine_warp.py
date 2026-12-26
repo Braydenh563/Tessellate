@@ -109,9 +109,13 @@ class WarpMixin:
             self.rng, gait=self.gait, long_leg=long_leg or seen, mood=self.mind.mood(self.now, self.hour),
             recent=self.modes[-3:], edge_ok=flat and opposite and self.perch is None,
             run_ok=abs(goal[0] - self.x) >= RUN_MIN * self._scale(), between=then == "spell" or seen,
-            ride=self._ride_weight(goal, long_leg or seen), hops=self.life is not None and self.life.step == "hop",
+            ride=self._ride_weight(goal, long_leg or seen), hops=self._hops(),
         )
         return mode
+
+    def _hops(self) -> bool:
+        """Whether its walk is a hop (a rabbit, a frog: `life`)."""
+        return self.life is not None and self.life.step == "hop"
 
     def _ride_weight(self, goal: tuple[float, float], long_leg: bool) -> float:
         """How likely one of its own rides is for this leg, and which it would be (`ride_next`); none without a `Life`."""

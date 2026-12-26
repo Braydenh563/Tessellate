@@ -50,6 +50,9 @@ class FramesMixin:
             return f"wave{int(now * WAVE_FPS + 1e-6) % self.wave_frames}"
         return self._extra_name(name, now)
 
+    def _ride_frame(self, ride: str) -> str:
+        return "sit" if self.life is not None and self.life.ride(ride)["sit"] else "stand"
+
     def _state_frame(self, now: float) -> str:
         s = self.state
         if s in ("card", "walk", "drift"):
@@ -58,10 +61,8 @@ class FramesMixin:
             return bh.activity_frame(bh.ACTIVITIES[self.act or "breathe"], (now - self.act_started) / max(0.01, self.act_len))
         if s == "crouch":
             return "land"
-        if s == "warp" and self.warp is not None and self.warp["kind"] == "edge":
-            return self._edge_warp_frame(now)
-        if s == "warp" and self.warp is not None and self.warp["kind"] == "ride" and self.life is not None:
-            return "sit" if self.life.ride(self.warp["ride"])["sit"] else "stand"
+        if s == "warp" and self.warp is not None and self.warp["kind"] in ("edge", "ride"):
+            return self._edge_warp_frame(now) if self.warp["kind"] == "edge" else self._ride_frame(self.warp["ride"])
         if s in FRAME_OF:
             return self._fixed_frame(s)
         if s == "fly":

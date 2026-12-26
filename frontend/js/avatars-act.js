@@ -147,6 +147,13 @@
   //: now and then after a cheer, pleased with itself.
   function nameMarkBuddyFlourish(buddy, act, ended) {
     if (act === "trick" || (ended === "cheer" && Math.random() < 0.4)) nmb.micro?.trick(buddy);
+    //: A startle ends in a breath let out 1 to 3 s later (INBOX 1719 b; the desktop's `EXHALE_AFTER`).
+    if (ended === "startle") setTimeout(() => window.atlasMicroDo?.exhale?.(buddy.querySelector(".atl-figure-box")), 1000 + Math.random() * 2000);
+  }
+  //: Which way a turn or a glance goes: a glance to the pointer's side, a turn to either.
+  function nameMarkBuddyTurnSide(buddy, act) {
+    const lx = act === "glance" && nmb.pointer ? nmb.pointer[0] - K.nameMarkBuddyHeadAt()[0] : Math.random() - 0.5;
+    buddy.dataset.turn = lx < 0 ? "l" : "r";
   }
   function nameMarkBuddyAct(act, ms) {
     const buddy = document.getElementById("nm-buddy");
@@ -198,7 +205,7 @@
     nmb.timer = 0;
     //: Out from behind the panel before anything else.
     act = nameMarkBuddyPeekExit(was, act, ["peek", "peekside"], "emerge");
-    if (NMB_SCENE_ACTS.includes(was)) {
+    if (nameMarkBuddyHasProps(was)) {
       buddy.classList.add("nmb-unwind");
       clearTimeout(nmb.unwindTimer);
       //: The unwind out of a scene act lasts 1.3s (inlined to keep the shared scope at its cap, 1587).
@@ -210,8 +217,6 @@
     nameMarkBuddyFlourish(buddy, act, quiet ? was : null);
     if (quiet && (was === "wave" || was === "cheer")) window.atlasMicroCast?.();
     else if (!quiet) window.atlasMicroCast?.stop();
-    //: A startle ends in a breath let out 1 to 3 s later (INBOX 1719 b; the desktop's `EXHALE_AFTER`).
-    if (quiet && was === "startle") setTimeout(() => window.atlasMicroDo?.exhale?.(buddy.querySelector(".atl-figure-box")), 1000 + Math.random() * 2000);
     if (!act) {
       nameMarkBuddySchedule();
       return;
@@ -227,10 +232,7 @@
     if (!ms && NMB_SPELLS[act]) ms = nameMarkBuddySpellMs(act);
     if (act === "glance") nameMarkBuddyAim(nmb.pointer);
     if (act === "look" || act === "nap") nameMarkBuddyRelease();
-    if (act === "turn" || act === "glance") {
-      const lx = act === "glance" && nmb.pointer ? nmb.pointer[0] - K.nameMarkBuddyHeadAt()[0] : Math.random() - 0.5;
-      buddy.dataset.turn = lx < 0 ? "l" : "r";
-    }
+    if (act === "turn" || act === "glance") nameMarkBuddyTurnSide(buddy, act);
     //: A class removed and added in one frame does not restart its animation,
     //: so the same act twice in a row (a second cheer) forces one style pass;
     //: any other act does not, since each style pass here is measurable.
@@ -239,7 +241,7 @@
       joined = false;
       void buddy.offsetWidth;
     }
-    if (NMB_SCENE_ACTS.includes(act)) nameMarkBuddyScene(buddy);
+    nameMarkBuddyProps(buddy, act);
     if (act === "lie") nameMarkBuddyLieDown(buddy, lieSide);
     const variant = nameMarkBuddyNextVariant(act);
     if (act === "tilt") nameMarkBuddyTilt(Math.random() < 0.5 ? -0.7 : 0.7, (ms || spec.ms) - 400);
@@ -366,6 +368,13 @@
     }
     if (manner.give) char.animate([{ translate: "0px 0px" }, { translate: `0px ${manner.give}px`, offset: 0.12 }, { translate: "0px -1px", offset: 0.3 }, { translate: "0px 0px", offset: 0.5 }, { translate: "0px 0px" }], options);
   }
+
+  function nameMarkBuddyProps(buddy, act) {
+    if (NMB_SCENE_ACTS.includes(act)) nameMarkBuddyScene(buddy);
+    //: A generated companion's doings bring their own (avatars-doings.js, once loaded).
+    nmb.doings?.show(buddy, act);
+  }
+  const nameMarkBuddyHasProps = (act) => NMB_SCENE_ACTS.includes(act) || !!nmb.doings?.has(act);
 
   //: The acts that bring something of their own, and how long getting up
   //: out of one takes (the CSS's slow transition, plus the prop's delay).

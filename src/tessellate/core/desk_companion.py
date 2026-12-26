@@ -267,6 +267,13 @@ def _locked_look(saved_look: Any, look: str, motion: tuple[bool, str] | None) ->
     return saved_look, motion
 
 
+def _remember_look(look: str, figure: Any) -> None:
+    """Keep the look an unlocked window gave, and what kind of figure it is (`overlay.life`)."""
+    _set_pref(LOOK_PREF, look)
+    if isinstance(figure, dict):
+        _set_pref(LIFE_PREF, {"look": look, "is": life.clean(figure.get("life"))})
+
+
 def _look_in_force(data: dict[str, Any], look: str) -> tuple[str, tuple[bool, str] | None]:
     """The look and motion an answer stands for. A locked app window has not
     read its prefs and answers the default look (INBOX 1670), so the last
@@ -290,9 +297,7 @@ def _look_in_force(data: dict[str, Any], look: str) -> tuple[str, tuple[bool, st
     if data.get("locked") is True:
         return _locked_look(saved_look, look, motion)
     if not undrawn:
-        _set_pref(LOOK_PREF, look)
-    if not undrawn and isinstance(figure := data.get("figure"), dict):
-        _set_pref(LIFE_PREF, {"look": look, "is": life.clean(figure.get("life"))})
+        _remember_look(look, data.get("figure"))
     if motion is not None and isinstance(m, dict):
         _set_pref(MOTION_PREF, [m["mode"], motion[1]])
     return look, motion

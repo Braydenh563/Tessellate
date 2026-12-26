@@ -264,6 +264,12 @@
     "": ["happy", "calm", "cute"],
   };
   const NMB_ATLAS_NEAR = ["curious", "happy", "proud", "shy"];
+  //: The face it now wears; a running doing's props go onto the new figure with it.
+  function nameMarkBuddyWears(buddy, face) {
+    buddy.dataset.expr = face;
+    nmb.doings?.dress(buddy);
+  }
+
   function nameMarkBuddyExpress(expr, ms = 0, { drift = false } = {}) {
     const buddy = document.getElementById("nm-buddy");
     if (!buddy || nameMarkBuddyStill()) return;
@@ -305,7 +311,7 @@
       next.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 280, easing: NMB_CURVE.inOut }).finished.then(() => old.remove(), () => old.remove());
     } else if (old) old.replaceWith(next);
     else char.prepend(next);
-    buddy.dataset.expr = want;
+    nameMarkBuddyWears(buddy, want);
     //: The mood its arms take (the CSS's `data-feel`): this face, or its own.
     buddy.dataset.feel = want || nmb.reading?.mood || "";
     nmbTempo.seen = 0;

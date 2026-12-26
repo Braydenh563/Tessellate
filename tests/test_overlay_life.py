@@ -1,4 +1,6 @@
-"""The desktop companion's own rides, tricks, walks and habits (L-general-8500): one table with the app's, and nothing without it."""
+"""Source text: the desk menu is built in a page only the overlay opens, so its one row check reads the file; the rest runs the engine.
+
+The desktop companion's own rides, tricks, walks and habits (L-general-8500): one table with the app's, and nothing without it."""
 
 from __future__ import annotations
 

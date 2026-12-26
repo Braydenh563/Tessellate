@@ -175,18 +175,12 @@ class CommandsMixin:
             self._wake_up(now)
         elif self.reduced:
             return False
-        elif name == "come":
-            return self._come(now)
-        elif name == "wander":
-            return self._wander(now)
-        elif name == "trick":
-            return self._do_trick(now)
-        elif name == "ride":
-            return self._go_riding(now)
-        elif name == "perch":
-            return self._sit_on_window(now)
         else:
-            return False
+            goes = {
+                "come": self._come, "wander": self._wander, "trick": self._do_trick,
+                "ride": self._go_riding, "perch": self._sit_on_window,
+            }.get(name)
+            return goes(now) if goes is not None else False
         return True
 
     def _stay(self, now: float) -> bool:
