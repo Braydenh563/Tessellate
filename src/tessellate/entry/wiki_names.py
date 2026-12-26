@@ -16,7 +16,7 @@ from contextlib import contextmanager
 from sqlalchemy.orm import Session
 
 from tessellate.core import crypto, events, vault
-from tessellate.core.database import Document, impersonate_workspace, utcnow
+from tessellate.core.database import Document, Entry, impersonate_workspace, utcnow
 from tessellate.entry import manager, manager_wiki, private_space
 from tessellate.entry.manager_text import plain_label, readable_content
 from tessellate.repo import documents as documents_repo
@@ -146,43 +146,61 @@ def _short_links(session: Session, old: str, new: str, item) -> dict[str, str]: 
     as well. Only where the words no longer start the new name and no other note answered them
     first. Private pages (unlocked) and board text boxes are read too: they are counted."""
     words = old.split()
-    if isinstance(item, Document) or item.is_board or (item.is_private and not session.info.get(_INSIDE)) or not words:
+    if not words or not _by_prefix(session, item):
         return {}
     texts = _writing(session, f"%[[%{like_part(words[0])}%")
     broken = {name for text in texts for name in _LINK_TARGET.findall(text or "") if _broken(old, new, name)}
-    #: Only those this note answered: an exact name, or an older note starting with the words, comes first.
-    ours = [name for name in broken if all(_later_prefix(other, item) for other in _answering(session, name))]
+    #: Only those a click opened this note for.
+    ours = [name for name in broken if _opens(session, name, item)]
     now = _stand_in(session, new, item) if ours else None
     return dict.fromkeys(ours, now) if now else {}
 
 
 def _broken(old: str, new: str, written: str) -> bool:
-    """Whether `[[written]]` began the old opening line and does not begin the new one."""
+    """Whether `[[written]]` began the old opening line and does not begin the new one. Never part of an
+    "@" name: that is a person."""
     low = written.lower()
-    return low != old.lower() and old.lower().startswith(low) and not new.lower().startswith(low)
+    return not low.startswith("@") and low != old.lower() and old.lower().startswith(low) and not new.lower().startswith(low)
+
+
+def _by_prefix(session: Session, item) -> bool:  # noqa: ANN001
+    """Whether a link can reach `item` by its first few words: a note, readable here."""
+    return not (isinstance(item, Document) or item.is_board or (item.is_private and not session.info.get(_INSIDE)))
+
+
+#: The #tags a first line closes with: what a link can leave off and still carry the whole name.
+_CLOSING_TAGS = re.compile(r"(?<!\s)(?:\s+#[^\s#\[\]|]+)+\s*$")
+
+
+def _linkable(new: str) -> list[str]:
+    """The names a link may carry for `new`, best first: the whole name, never a stub of it. Without its
+    closing #tags; one over 120 characters, its first sentence (two words or more), else the words that fit
+    (a sentence is not tried below that length, "Call Dr. Singh" would become [[Call Dr]])."""
+    name = new if writable_name(new) else _CLOSING_TAGS.sub("", new).strip().rstrip(".,:;!?")
+    if len(name) <= 120:
+        return [name] if writable_name(name) else []
+    sentence = re.split(r"[.!?](?=\s|$)", name, maxsplit=1)[0].strip()
+    fits = name[:121].rsplit(" ", 1)[0].rstrip(".,:;!?")
+    return [one for one in [sentence] * (len(sentence.split()) > 1) + [fits] if writable_name(one)]
 
 
 def _stand_in(session: Session, new: str, item) -> str | None:  # noqa: ANN001
-    """What a short link becomes: the whole new name, never its first few words. Where no link can
-    hold that (a #tag, over 120 characters): what is before the first such mark, else its first sentence
-    (two words or more), else the words that fit. A sentence is not tried first, "Call Dr. Singh" would
-    become [[Call Dr]]. None if it means another."""
-    names = [new]
-    if not writable_name(new):
-        before = re.split(r"[\[\]|#]", new, maxsplit=1)[0].strip().rstrip(".,:;!?")
-        sentence = re.split(r"[.!?](?=\s|$)", before, maxsplit=1)[0].strip()
-        fits = before[:121].rsplit(" ", 1)[0].rstrip(".,:;!?")
-        names = [before] if writable_name(before) else [sentence] * (len(sentence.split()) > 1) + [fits]
-    for name in filter(writable_name, names):
-        others = [other for other in _answering(session, name) if other[1] != item.id]
-        if all(_later_prefix(other, item) for other in others):
-            return name
-    return None
+    """What a link becomes where it cannot, or need not, hold `new` as it is. None if nothing safe would open `item`."""
+    return next((name for name in _linkable(new) if _opens(session, name, item)), None)
 
 
-def _later_prefix(other: tuple[str, int], item) -> bool:  # noqa: ANN001
-    """A newer note that only starts with the words: a link never read it while `item` answered."""
-    return other[0] == "prefix" and other[1] > item.id
+def _opens(session: Session, name: str, item) -> bool:  # noqa: ANN001
+    """Whether a click on `[[name]]` opens the note `item`, `name` being the start of its opening line. Anything
+    called exactly that says no; a note that only starts with it, only when the screen reads it first."""
+    others = [other for other in _answering(session, name) if other[0] == "document" or other[1] != item.id]
+    if any(kind != "prefix" for kind, _ in others):
+        return False
+    text = _text(item)
+    if manager_wiki.wiki_opening(text) == name.lower():
+        return True
+    mine = manager_wiki.screen_rank(item, text)
+    rows = [session.get(Entry, other_id) for _, other_id in others]
+    return all(manager_wiki.screen_rank(row, _text(row)) < mine for row in rows)
 
 
 def _private_holders(session: Session, links: Callable[[str], bool], item) -> int | None:  # noqa: ANN001
@@ -249,8 +267,12 @@ def _blocked(session: Session, new: str, item) -> str | None:  # noqa: ANN001
 def _plan(session: Session, old: str, new: str, item) -> dict:  # noqa: ANN001
     """What renaming `item` from `old` to `new` would touch, and what it would not."""
     short = _short_links(session, old, new, item)
-    swaps = [_swapper(session, old, new)] if writable_name(new) or not short else []
+    #: A first line with closing #tags: the full link takes what the short ones take.
+    to = new if writable_name(new) else _stand_in(session, new, item) if _by_prefix(session, item) else None
+    swaps = [_swapper(session, old, to or new)] if to or not short else []
     swaps += [_swapper(session, was, now) for was, now in short.items()]
+    if to and to != new:
+        short = {**short, old: to}
 
     def swap(text: str) -> str:
         for one in swaps:
@@ -280,8 +302,8 @@ def _plan(session: Session, old: str, new: str, item) -> dict:  # noqa: ANN001
         "private": private,
         "locked": locked,
         "short": short,
-        #: Short forms can carry a name no link holds whole (a #tag in the first line).
-        "blocked": None if short and why == "unwritable" else why,
+        #: A link can carry a name no link holds whole (a #tag in the first line).
+        "blocked": None if to and why == "unwritable" else why,
     }
 
 

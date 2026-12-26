@@ -8,6 +8,7 @@ from __future__ import annotations
 import pytest
 
 from tessellate.core import vault
+from tessellate.entry import manager_wiki
 from tests.test_wiki_rename_safety import (  # noqa: F401  # `signed_in` is its fixture
     _ask,
     _board,
@@ -49,10 +50,10 @@ def test_a_short_link_that_still_reaches_the_note_is_left(client):
     assert _content(client, "entries", note["id"]) == "See [[Zebra protocol]]"
 
 
-def test_a_short_link_another_note_answered_first_is_not_taken(client):
-    _note(client, "Budget review for March")
+def test_a_short_link_another_note_answers_first_is_not_taken(client):
     target = _note(client, "Budget review for April")
-    _note(client, "See [[Budget review]]")  # the older note answers it
+    _note(client, "Budget review for March")
+    _note(client, "See [[Budget review]]")  # the newer note answers it, as on the screen
     assert _edit(client, target["id"], "Spending in April")["wiki_rename"] is None
 
 
@@ -184,3 +185,59 @@ def test_the_offer_names_a_link_as_a_public_note_writes_it(client):
     offer = _edit(client, target["id"], "Quokka work")["wiki_rename"]
     assert (offer["old_link"], offer["notes"], offer["private"]) == ("Zebra protocol", 1, 1)
     assert public
+
+
+def test_a_person_mention_is_never_a_short_link(client):
+    target = _note(client, "@Ada rang about the boiler")
+    note = _note(client, "Ask [[@Ada]] tomorrow")
+    assert _edit(client, target["id"], "Boiler fixed today")["wiki_rename"] is None
+    assert _content(client, "entries", note["id"]) == "Ask [[@Ada]] tomorrow"
+
+
+def test_a_short_link_the_newest_note_answers_is_its_own_to_carry(client):
+    _note(client, "Call the bank")
+    mum = _note(client, "Call mum")
+    note = _note(client, "Then [[Call]]")
+    offer = _edit(client, mum["id"], "Ring dad")["wiki_rename"]
+    _ok(_ask(client, "entries", mum["id"], offer["old"]))
+    assert _content(client, "entries", note["id"]) == "Then [[Ring dad]]"
+
+
+def test_the_server_reads_a_short_name_as_the_screen_does_newest_first(client, session):
+    mum = _note(client, "Call mum")
+    bank = _note(client, "Call the bank")
+    heading = _note(client, "# Call the vet")
+    assert manager_wiki.find_by_wiki_name(session, "Call").id == bank["id"]  # plain openings before headings
+    assert manager_wiki.find_by_wiki_name(session, "Call the v").id == heading["id"]
+    twice = _note(client, "Call mum")
+    assert manager_wiki.find_by_wiki_name(session, "Call mum").id == twice["id"] != mum["id"]
+    _ok(client.put(f"/entries/{mum['id']}", json={"content": "Call mum", "pinned": True}))
+    session.expire_all()
+    assert manager_wiki.find_by_wiki_name(session, "Call mum").id == mum["id"]
+
+
+@pytest.mark.parametrize("new", ["C# tips", "Fix F# build", "Ask [[Ada]] to come", "#work Monday standup", "Tea | coffee"])
+def test_a_new_name_with_a_mark_inside_is_never_cut_to_a_stub(client, new):
+    target = _note(client, "Zebra protocol kickoff")
+    note = _note(client, "See [[Zebra protocol]] and [[Zebra protocol kickoff]]")
+    offer = _edit(client, target["id"], new)["wiki_rename"]
+    assert offer["blocked"] == "unwritable" and "new_link" not in offer
+    assert _content(client, "entries", note["id"]) == "See [[Zebra protocol]] and [[Zebra protocol kickoff]]"
+
+
+def test_a_tagged_new_name_carries_the_full_link_as_well_as_the_short_one(client):
+    target = _note(client, "Call mum")
+    note = _note(client, "full [[Call mum]] short [[Call]]")
+    offer = _edit(client, target["id"], "Ring mum #family")["wiki_rename"]
+    assert "blocked" not in offer and offer["new_link"] == "Ring mum"
+    _ok(_ask(client, "entries", target["id"], offer["old"]))
+    assert _content(client, "entries", note["id"]) == "full [[Ring mum]] short [[Ring mum]]"
+
+
+def test_a_tagged_new_name_is_offered_for_a_full_link_alone(client):
+    target = _note(client, "Call mum")
+    note = _note(client, "[[Call mum]]")
+    offer = _edit(client, target["id"], "Ring mum #family")["wiki_rename"]
+    assert (offer["new_link"], offer["notes"]) == ("Ring mum", 1)
+    _ok(_ask(client, "entries", target["id"], offer["old"]))
+    assert _content(client, "entries", note["id"]) == "[[Ring mum]]"
