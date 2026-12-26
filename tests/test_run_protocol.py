@@ -75,7 +75,6 @@ def test_every_language_the_toolbar_offers_has_a_row_in_the_protocol():
 
 
 def test_the_protocol_is_a_lazy_bundle_not_boot_code():
-    app = _js("app.js")
     assert 'run: ["/js/run-core.js"' in lazy_modules_source()
     index = (ROOT / "frontend" / "index.html").read_text(encoding="utf-8")
     assert 'src="/js/run-core.js' not in index
@@ -371,7 +370,6 @@ def test_debug_is_a_mode_of_the_protocol_for_three_languages():
     debuggable = {rows[i] for i in range(1, len(rows), 2) if "debug:" in rows[i + 1]}
     assert debuggable == {"js", "ts", "py"}
     assert 'mode === "debug" ? lang.debug' in source
-    app = _js("app.js")
     assert '"/js/run-debug.js"]' in lazy_modules_source()
 
 

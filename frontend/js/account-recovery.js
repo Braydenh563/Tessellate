@@ -55,6 +55,7 @@
     if (RECOVERY.wired) return;
     RECOVERY.wired = true;
     $("lock-forgot-close").addEventListener("click", closeForgotPassword);
+    $("lock-forgot-back").addEventListener("click", closeForgotPassword);
     $("lock-forgot-have").addEventListener("click", (event) => forgotChoose("key", event.detail > 0));
     $("lock-forgot-lost").addEventListener("click", (event) => forgotChoose("reset", event.detail > 0));
     $("lock-recovery-submit").addEventListener("click", submitRecovery);
@@ -104,7 +105,13 @@
     $("lock-reset-open-logs").classList.add("hidden");
     $("lock-reset-code").value = "";
     if (here) forgotChoose("key");
-    else $("lock-forgot-close").focus();
+    else {
+      //: At localhost, yet taken for another device: the server says what marked the page.
+      $("lock-forgot-marked").textContent = status.marked || "";
+      $("lock-forgot-marked").classList.toggle("hidden", !status.marked);
+      $("lock-forgot-steps").classList.toggle("hidden", !!status.marked);
+      $("lock-forgot-back").focus();
+    }
   }
 
   function closeForgotPassword() {

@@ -59,7 +59,7 @@ def test_a_diagram_pass_is_drawn_under_the_draft_with_the_shared_mermaid_recipe(
     assert 'ensureModule("mermaid")' in drawn and "mermaidDrawIn(host)" in drawn
     assert "drawDraftDiagram();\n  saveDraftLocally();" in desk
     assert 'id="draft-diagram"' in (ROOT / "frontend" / "index.html").read_text(encoding="utf-8")
-    app = _js("app.js")
+
     assert 'writingDesk: ["/css/writing-desk-lazy.css", "/js/chat-agent-late.js", "/js/writing-desk.js"]' in lazy_modules_source()
 
 

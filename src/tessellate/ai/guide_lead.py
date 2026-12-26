@@ -160,8 +160,8 @@ _OPENINGS = (
     (re.compile(r"\bsearch\b.{0,12}\bby\b|\boperators?\b", re.I), "search", r"Typed filters"),
     (re.compile(r"\btags?\b.{0,15}\b(?:as i (?:type|write)|while i (?:type|write))", re.I), "tags-categories", r"Type #word"),
     (re.compile(r"\b(?:do|can|to) (?:i |you )?(?:tag|add (?:a )?tags? to) (?:a|my|one|the|this) note\b", re.I), "tags-categories", r"Type #word"),
-    (re.compile(r"\b(?:do|work out|calculate)\b.{0,6}\bsums?\b", re.I), "calculator", ""),
-    (re.compile(r"\b(?:get to|open|find)\b.{0,10}\bcalculator\b", re.I), "calculator", ""),
+    (re.compile(r"\b(?:do|work out|calculate)\b.{0,6}\bsums?\b", re.I), "calculator", r"Do a sum"),
+    (re.compile(r"\b(?:get to|open|find)\b.{0,10}\bcalculator\b", re.I), "calculator", r"Do a sum"),
     #: The four chat controls the audit found led by another topic's sentence (L-chat-560): each names the topic and its own line.
     (re.compile(r"\bwhat\b.{0,12}\bevidence\b", re.I), "why-this-answer", r"Under an answer"),
     (re.compile(r"\bregenerat\w*\b|\brun (?:an answer )?again\b", re.I), "chat-controls", r"Each message"),

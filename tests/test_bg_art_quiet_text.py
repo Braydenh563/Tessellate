@@ -65,6 +65,7 @@ function canvas() {
   return el;
 }
 const tokens = {};
+const worn = new Set();
 const box = {
   console, setTimeout: () => 0, clearTimeout: noop, setInterval: () => 0, clearInterval: noop,
   requestAnimationFrame: () => 0, cancelAnimationFrame: noop, performance: { now: () => 0 }, navigator: {}, URL,
@@ -76,7 +77,7 @@ const box = {
 box.document = { addEventListener: noop, createElement: canvas, createElementNS: canvas, documentElement: {}, dispatchEvent: noop };
 for (const one of ["getElementById", "querySelector", "elementFromPoint"]) box.document[one] = () => null;
 box.document.querySelectorAll = () => [];
-box.document.body = { appendChild: noop, style: { setProperty: noop, getPropertyValue: () => "", removeProperty: noop } };
+box.document.body = { appendChild: noop, style: { setProperty: (name, value) => worn.add(`${name}: ${value}`), getPropertyValue: () => "", removeProperty: noop } };
 box.window = Object.assign(box, { addEventListener: noop, removeEventListener: noop, innerWidth: 640, innerHeight: 400, devicePixelRatio: 1 });
 vm.createContext(box);
 vm.runInContext(shared + luma + main + rest.join("\n"), box);
@@ -112,7 +113,7 @@ for (const [theme, set] of Object.entries(themes)) {
     }
   }
 }
-console.log(JSON.stringify(out));
+console.log(JSON.stringify({ out, worn: [...worn] }));
 """
 
 
@@ -133,7 +134,11 @@ def test_every_colour_a_canvas_style_uses_leaves_quiet_text_readable(tmp_path):
     files = [JS / "bg-art.js", SETTINGS, *[JS / f"bg-art-{one}.js" for one in ("microbes", "webs", "nature", "scenes")]]
     run = subprocess.run([node, str(script), *map(str, files)], capture_output=True, text=True, timeout=90, check=False)
     assert run.returncode == 0, run.stderr
-    out = json.loads(run.stdout)
+    told = json.loads(run.stdout)
+    out = told["out"]
     assert len(out) == 4 * len(CANVAS)
     assert {key: got["bad"] for key, got in out.items() if got["bad"]} == {}
     assert all(got["colours"] for got in out.values())
+    #: The shade the page wears follows the theme by itself. It was a colour made from the theme of the moment, and dark
+    #: mode's pale one stayed on light cards when the next picture did not finish (the owner, 2026-12-27).
+    assert told["worn"] == ["--muted: color-mix(in srgb, var(--muted-plain) 40%, var(--ink))"]

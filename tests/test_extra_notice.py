@@ -63,7 +63,6 @@ def test_surfaces_mount_it_and_nobody_builds_a_second_one() -> None:
     assert 'extraNoticeMount(lb.doc, "pdfpages")' in lightbox
     assert re.search(r'extraNoticeMount\([^)]*"rapidocr"', library)
     assert 'extraNoticeMount(' in chat and '"searxng"' in chat
-    app = (ROOT / "frontend" / "js" / "app.js").read_text(encoding="utf-8")
     assert 'extraNotice: ["/js/extra-notice.js"]' in lazy_modules_source()
     for path in (ROOT / "frontend" / "js").glob("*.js"):
         if path.name != "extra-notice.js":

@@ -358,7 +358,7 @@ REVIEWED_COMPUTED: dict[tuple[str, str], str] = {
     ("wb_config.py", "_refusal(exc)"): "api/wb_config.py: its validators' own ValueError sentences or WRONG_KIND, checked in SOURCES",
     ("wb_convert.py", "detail"): "_refuse's callers pass literals and f-strings of size caps and the format's name",
     ("wb_import.py", "detail"): "one of two literal sentences, chosen by what the XMind archive holds",
-    ("routes_auth.py", "WRONG_PASSWORD_LINE"): "a constant in routes_auth.py, one fixed sentence",
+    ("routes_auth.py", "PIN_ELSEWHERE_LINE if elsewhere else WRONG_PASSWORD_LINE"): "two constants in routes_auth.py, fixed sentences",
     ("routes_blind.py", "NOT_RUNNING"): "a constant in routes_blind.py, one fixed sentence",
     ("routes_llama_server.py", "str(exc)"): "EngineError from ai/llama_server.py: literal sentences, with the download's file and platform names",
     ("routes_mcp_servers.py", "str(exc)"): "ToolError from ai/mcp_tools.py and ai/mcp_client.py: literal sentences",

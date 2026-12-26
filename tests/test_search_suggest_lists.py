@@ -187,7 +187,6 @@ def test_every_search_box_names_its_scope_and_the_web_panel_shares_the_store() -
 
 
 def test_the_suggestions_are_a_lazy_bundle_called_from_a_boot_listener() -> None:
-    app = (JS / "app.js").read_text(encoding="utf-8")
     # meaning.js joined the bundle for suggestions by meaning (L199).
     assert 'searchSuggest: ["/js/picture-name.js", "/js/meaning.js", "/js/search-suggest.js"]' in lazy_modules_source()
     capture = with_pieces("capture-ask.js")

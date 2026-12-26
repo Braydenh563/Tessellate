@@ -40,7 +40,6 @@
   }
   function colours(name) {
     const value = getComputedStyle(document.documentElement).getPropertyValue(name).trim();
-    colours[name] = value;
     return (value.match(/#[0-9a-f]{3,8}\b|\b(?:rgb|hsl|oklch|color)a?\([^()]*\)/gi) || [value || "#888"]).map((one) => {
       read.clearRect(0, 0, 1, 1);
       read.fillStyle = one;
@@ -119,22 +118,25 @@
     return Array.from({ length: STOPS + 1 }, (_, i) => flip(bend(flip((i / STOPS) * 255))) / 255);
   }
 
-  //: The quiet text a shade nearer the full ink, while there is a background behind it; none given puts its own back.
+  //: The quiet text a shade nearer the full ink, while there is a background behind it; not `up` puts the theme's back.
+  //: **Said as a sum of the theme's own tokens, never as a colour**: it was the colour worked out when the picture was
+  //: put up, and a switch of theme whose picture did not finish left dark mode's pale grey on white cards (the owner,
+  //: 2026-12-27: "hard to read on light theme", 1.6:1).
   //: Settings has a ground of its own and keeps the theme's: the background's switch stands in it, and does not restyle it.
-  function quietText(colour) {
-    for (const [el, shade] of [[document.body, colour], [$("settings-modal"), colour && colours["--muted"]]]) {
-      if (!shade) el?.style.removeProperty("--muted");
+  const OVER = `color-mix(in srgb, var(--muted-plain) ${Math.round((1 - DEEPER) * 100)}%, var(--ink))`;
+  function quietText(up) {
+    for (const [el, shade] of [[document.body, OVER], [$("settings-modal"), "var(--muted-plain)"]]) {
+      if (!up) el?.style.removeProperty("--muted");
       else if (el && el.style.getPropertyValue("--muted") !== shade) el.style.setProperty("--muted", shade);
     }
   }
 
   function deeper() {
     const [[muted], [ink]] = [coloursOf("--muted"), coloursOf("--ink")];
-    const words = muted.map((v, i) => Math.round(v + (ink[i] - v) * DEEPER));
-    quietText(`rgb(${words.join(" ")})`);
-    return words;
+    quietText(true);
+    return muted.map((v, i) => Math.round(v + (ink[i] - v) * DEEPER));
   }
-  window.BgArtKit.words = (up) => void (up ? deeper() : quietText(""));
+  window.BgArtKit.words = (up) => void (up ? deeper() : quietText(false));
   const strength = () => Number(getComputedStyle(document.documentElement).getPropertyValue("--bg-art-opacity")) || 0.45;
   //: The rule as it stands now, for a canvas style, which makes its own colours: each is held to it as it is made
   //: (`bgCapRgb`, bg-art.js). `to` is where one that breaks it is taken: black on a dark page, white on a light one.
@@ -143,12 +145,15 @@
     return Object.assign(passes, { to: passes.dark ? 0 : 255 });
   };
 
-  //: The layer at the strength asked for, and the curve for what it shows (`pictures`, as bytes).
-  function toneFor(layer, pictures) {
+  //: The layer at the strength asked for: only once what it shows has been through its curve.
+  function reveal(layer) {
+    layer.style.removeProperty("opacity"); // the sheet's own
+    layer.dataset.read = "1";
+  }
+  //: The curve for what a layer shows (`pictures`, as bytes).
+  function toneFor(pictures) {
     const most = strength();
     const [words, pages] = [deeper(), coloursOf("--page")];
-    layer.style.removeProperty("opacity"); // the sheet's own: the strength asked for
-    layer.dataset.read = "1";
     return curve(limit(pages, words, most), rangeOf(pictures), pages[0][0] * 0.3 + pages[0][1] * 0.59 + pages[0][2] * 0.11);
   }
   //: The curve as a filter, for what is not drawn on the card: `url(...)`, in the layer it is for.
@@ -346,7 +351,7 @@
       scene?.alone(on);
     });
     const hooks = {
-      seen: (data) => (gone ? null : toneFor(layer, [data])),
+      seen: (data) => (gone ? null : toneFor([data])),
       flat: (stops) => { layer.style.filter = stops ? filterOf(layer, stops) : "none"; },
     };
     layer.style.opacity = "0";
@@ -358,7 +363,9 @@
       if (gone) made?.stop();
       if (gone || !made) return gone;
       scene = made;
-      return (await made.ready) !== false;
+      if ((await made.ready) === false) return false;
+      if (!gone) reveal(layer);
+      return true;
     };
     const ready = (async () => {
       if (!(await up(apart))) await up(here);
@@ -376,7 +383,7 @@
         deaf();
         scene?.stop();
         delete layer.dataset.read;
-        if (!document.querySelector(".bg-art-layer[data-read]")) quietText("");
+        if (!document.querySelector(".bg-art-layer[data-read]")) quietText(false);
       },
     };
   }
@@ -386,7 +393,8 @@
     let [it, gone, awake, alone] = [null, false, true, false];
     //: What it has just painted, put through the curve once, there and then: nothing is left to do when it is shown.
     const tone = (canvases) => {
-      const stops = toneFor(layer, canvases.map(bytesOf));
+      const stops = toneFor(canvases.map(bytesOf));
+      reveal(layer); // painted through it below, before the next frame
       if (alone) return "none";
       const filter = filterOf(layer, stops, true);
       for (const el of canvases) {
@@ -423,7 +431,7 @@
         deaf();
         it?.stop();
         delete layer.dataset.read;
-        if (!document.querySelector(".bg-art-layer[data-read]")) quietText("");
+        if (!document.querySelector(".bg-art-layer[data-read]")) quietText(false);
       },
       get pace() { return it?.pace; },
     };

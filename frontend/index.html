@@ -413,10 +413,18 @@
           </ul>
         </template>
       </div>
-      <p id="lock-forgot-remote" class="notice hidden">
-        <i class="ph ph-desktop" aria-hidden="true"></i>
-        <span>Reset your password on the computer this notebook lives on. Another device can't do it.</span>
-      </p>
+      <div id="lock-forgot-remote" class="lock-forgot-remote hidden">
+        <div id="lock-forgot-steps">
+        <p>Only the computer Tessellate runs on can reset the password.</p>
+        <ol>
+          <li>On that computer, open Tessellate.</li>
+          <li>On its lock screen, choose <b>Forgot your password?</b></li>
+          <li>Use your recovery key, or reset without one.</li>
+        </ol>
+        </div>
+        <p id="lock-forgot-marked" class="hidden"></p>
+        <button type="button" id="lock-forgot-back" class="lock-forgot-action">Back to sign in</button>
+      </div>
       <div id="lock-forgot-paths">
         <div class="tabs-line popup-kinds lock-forgot-kinds" id="lock-forgot-kinds" role="tablist" aria-label="How to reset">
           <button type="button" id="lock-forgot-have" role="tab" aria-selected="true" aria-controls="lock-forgot-key-pane">I have my recovery key</button>

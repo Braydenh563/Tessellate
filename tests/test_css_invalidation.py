@@ -464,4 +464,4 @@ def test_settings_keeps_the_theme_s_quiet_text_over_a_picture():
     """Source text: what a write restyles is timing. L-general-6459: the background's switch deepened `--muted` on <body>, so
     every row of Settings was styled again (55 ms at 1x, 19 with the window keeping the theme's own)."""
     body = _function_body(_js("bg-art-scenes.js"), "function quietText(")
-    assert 'document.body, colour' in body and '$("settings-modal"), colour && colours["--muted"]' in body
+    assert "document.body, OVER" in body and '$("settings-modal"), "var(--muted-plain)"' in body

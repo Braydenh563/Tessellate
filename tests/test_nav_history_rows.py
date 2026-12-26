@@ -140,7 +140,6 @@ def test_the_list_is_capped_and_says_how_much_is_left():
 
 
 def test_the_rows_are_a_lazy_bundle_with_its_own_stylesheet():
-    app = (JS / "app.js").read_text(encoding="utf-8")
     assert 'navHistory: ["/css/nav-history-lazy.css", "/js/nav-history.js"]' in lazy_modules_source()
     nav = frontend_text("navigation.js")
     assert "function renderNavHistoryMenu" not in nav, "the rows moved out of the boot script"

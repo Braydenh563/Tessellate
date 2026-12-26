@@ -180,5 +180,4 @@ def test_the_worker_and_the_palette_row_are_wired():
     assert 'extraNoticeMount(slot, "translate"' in sheet
     panes = (JS / "settings-panes.js").read_text(encoding="utf-8") + (JS / "app-features.js").read_text(encoding="utf-8")
     assert "Translate this" in panes
-    app = (JS / "app.js").read_text(encoding="utf-8")
     assert '"/js/translate.js"' in lazy_modules_source()

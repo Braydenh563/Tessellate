@@ -68,7 +68,8 @@ RUN_STEPS = (
 
 def asked(question: str) -> tuple[str, str] | None:
     """("use" | "how" | "vague", what is asked) for a request about the app, else None."""
-    text = (question or "").strip()
+    #: Runs of spaces are one space first: a pattern looking for the end of a long run reads it again from each place in it.
+    text = " ".join((question or "").split())
     if _VAGUE.match(text):
         return "vague", ""
     #: "start a new chat" is the Chat tool, not notes that say "start" (L-chat-480).

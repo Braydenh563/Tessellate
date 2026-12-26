@@ -162,7 +162,6 @@ def test_the_timeline_window_follows_an_edited_day(edited):
 
 
 def test_the_editor_is_its_own_lazy_file_called_from_quick_add():
-    app = _js_scope.unwrapped((JS / "app.js").read_text(encoding="utf-8"))
     # shell-reminders-late.js joined the bundle ahead of its callers (71d66b66, boot diet).
     assert 'quickAdd: ["/css/quickadd-lazy.css", "/js/shell-reminders-late.js", "/js/quickadd-lines.js", "/js/quickadd.js", "/js/quickadd-edit.js"]' in lazy_modules_source()
     index = (ROOT / "frontend" / "index.html").read_text(encoding="utf-8")
