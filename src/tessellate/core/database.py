@@ -1332,6 +1332,9 @@ class AskTurn(Base, WorkspaceMixin):
     # sentences. The sources list needs nothing here, it is built from
     # `raw_result_ids`, which this table has always kept.
     grounding: Mapped[str] = mapped_column(SealedText(locked="[]"), default="[]")
+    #: The whole answer, encrypted, while something it quotes is private; the columns above say so meanwhile
+    #: (`entry/private_answers.py`, the only reader).
+    sealed_answer: Mapped[str] = mapped_column(Text, default="")
     #: No model wrote the answer (the composer did), so a reopened turn counts
     #: its support as the live one did (`grounding.composed_support`), never
     #: with the model counter and its draft warning (chatfoot L6, W1 A5).

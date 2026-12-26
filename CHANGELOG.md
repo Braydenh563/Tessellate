@@ -10,6 +10,9 @@ below). Versioning is `0.x` while the app stabilises.
 - Links: where several notes start with the same words, a `[[link]]` is stored for the one a click opens (pinned, then newest), not the oldest.
 ## [Unreleased]
 
+- Private notes and spaces: a chat or Ask answer that quotes a note or document you make private is hidden with it and
+  comes back whole, sources included, once you unlock. Before, a note's answers lost their words for good and an
+  ordinary document's stayed readable. Moving things into a private space also clears their plain words off the disk at once.
 - Ask history: a reopened answer says whether it came from your notes or from the app.
 - Chat: "what should I revise first?" answers with the note that says what to revise first.
 - Chat: a linked note filed in the category you ask about is kept with the matching notes.

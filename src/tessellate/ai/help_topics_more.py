@@ -646,6 +646,7 @@ MORE_TOPICS: list[dict] = [
             "- A reminder from it says A private reminder, as a private note's does.\n"
             "- A link from an ordinary note into it shows as A private note.\n"
             "- A picture shared with one shows Locked picture, unlock to see it.\n"
+            "- An answer that quoted something in it is hidden until you unlock.\n"
             "- It cannot be deleted or brought back with Undo.\n"
             "## Moving and exporting\n- Inside one, a note's Make private is locked on: Move it out of this space to share it.\n"
             "- Moving notes out asks Keep it private (the default) or Make it ordinary.\n"

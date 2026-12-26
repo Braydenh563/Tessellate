@@ -128,7 +128,7 @@ def test_a_private_links_tags_and_group_are_sealed(client, session):
 #: Why a text column is not sealed. Every other one must be in `database._SEALED_COLUMNS`.
 _APP = "the app's own words: a kind, state, key, id, model or colour, never a person's text"
 _SHARED = "no private owner: it is a list the whole notebook shares"
-_OWN = "sealed by its own path (note text, its history, link reasons), not the flush hook"
+_OWN = "sealed by its own path (note text, its history, link reasons, an answer held), not the flush hook"
 _REMOVED = "rows are deleted or scrubbed when the note is made private"
 _RUNS = "a run's words: sealed as the row is written when they quote a person"
 _JOBS = "counts, the app's own reasons, stored file names and ids, or a chosen folder's path"
@@ -165,7 +165,7 @@ PLAIN = {
     _SHARED: """board_libraries.name goals.title goals.history goal_items.text
         note_types.name relation_types.name relation_types.inverse spaces.name users.username
         user_preferences.content web_pages.url web_pages.title web_pages.domain web_pages.text""",
-    _OWN: "entries.content entry_revisions.content entry_links.reason entries.source_path",
+    _OWN: "entries.content entry_revisions.content entry_links.reason entries.source_path ask_turns.sealed_answer",
     _REMOVED: """entry_properties.key entry_properties.value entry_dates.phrase derived_facts.text
         derived_facts.original_text derived_facts.payload tensions.reason entities.name""",
     #: `quotes` or an agent run seals them (test_private_run_history_3094); any other run's words are the app's own.

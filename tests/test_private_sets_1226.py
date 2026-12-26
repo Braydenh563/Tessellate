@@ -178,7 +178,7 @@ def test_the_next_unlock_redacts_the_quiz_turns_an_older_version_left_once(clien
     session.query(Vault).one().answers_checked_at = None  # as the auto-migrator leaves an older notebook's
     chat = _chat_kept(session)
     with monkeypatch.context() as old:
-        old.setattr(private_answers, "redact", lambda *_: 0)
+        old.setattr(private_answers, "hold", lambda *_: 0)
         private_space.switch(session, note if shut == "note" else doc, True)
         session.commit()
     assert len(_said(session, chat)) == 4

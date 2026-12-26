@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import json
 import re
+from collections.abc import Callable
 from datetime import datetime, timedelta
 from typing import Annotated
 
@@ -28,6 +29,7 @@ from tessellate.ai import consent_store, forms
 from tessellate.api.onebox import LABELS
 from tessellate.entry.schemas import TurnFrame
 from tessellate.ai.grounding import composed_support, support as grounding_support
+from tessellate.entry import private_answers
 from tessellate.entry.manager import log_action
 
 router = APIRouter(prefix="/conversations", tags=["conversations"])
@@ -814,12 +816,19 @@ def _entry_cards(session: Session, note_ids: set, board_ids: set) -> tuple[dict,
     return notes, maps
 
 
+def _change(session: Session, reply: dict, how: Callable[[dict], None]) -> None:
+    try:
+        private_answers.change(session, reply, how)
+    except private_answers.StillHeld as exc:
+        raise HTTPException(status_code=423, detail="Unlock your private notes and spaces first.") from exc
+
+
 @router.get("/{conversation_id}")
 def get_conversation(
     conversation_id: int, session: Session = Depends(get_session)
 ) -> dict:
     conversation = _existing(session, conversation_id)
-    messages = json.loads(conversation.messages)
+    messages = private_answers.shown(session, json.loads(conversation.messages))
     #: Chats saved before the composed rule above kept the model counter's
     #: notice on a notes-only answer; mended on the way out (INBOX 1706).
     for message in messages:
@@ -1085,10 +1094,13 @@ def set_turn_followups(
         return {"saved": False}
 
     cleaned = [text.strip()[:200] for text in body.followups if text.strip()]
-    if cleaned:
-        messages[position]["followups"] = cleaned
-    else:
-        messages[position].pop("followups", None)
+
+    def keep(reply: dict) -> None:
+        reply.pop("followups", None)
+        if cleaned:
+            reply["followups"] = cleaned
+
+    _change(session, messages[position], keep)
     # `updated_at` is deliberately held where it was, and holding it takes an
     # explicit assignment, because the column carries `onupdate=utcnow` and
     # would otherwise move on any UPDATE at all. A suggestion the user has not
@@ -1164,21 +1176,33 @@ def set_turn_act_outcome(
     conversation = _existing(session, conversation_id)
     messages = json.loads(conversation.messages)
     position = index * 2 + 1
-    acts = messages[position].get("acts") if 0 <= position < len(messages) else None
-    if not acts or not 0 <= n < len(acts):
+    if not 0 <= position < len(messages):
         return {"saved": False}
-    card = acts[n]
+    found = []
+
+    def answer(reply: dict) -> None:
+        acts = reply.get("acts") or []
+        if 0 <= n < len(acts):
+            found.append(acts[n])
+            _settle_card(acts[n], body, session)
+
+    _change(session, messages[position], answer)
+    if not found:
+        return {"saved": False}
+    conversations_repo.set_quietly(session, conversation, messages=json.dumps(messages))
+    session.commit()
+    return {"saved": True, "state": body.outcome}
+
+
+def _settle_card(card: dict, body: ActOutcomeBody, session: Session) -> None:
     if (card.get("consent_id") or "") != body.consent_id or (card.get("label") or "") != body.label:
         raise HTTPException(status_code=409, detail="That is not the card saved there.")
     if card.get("outcome") == body.outcome:
-        return {"saved": True, "state": body.outcome}
+        return
     if not _may_become(card, body.outcome):
         raise HTTPException(status_code=409, detail="That card was already answered.")
     _apply_outcome(card, body, session)
     card["outcome"] = body.outcome
-    conversations_repo.set_quietly(session, conversation, messages=json.dumps(messages))
-    session.commit()
-    return {"saved": True, "state": body.outcome}
 
 
 class AnswerBody(BaseModel):
@@ -1238,14 +1262,18 @@ def edit_answer(
     position = index * 2 + 1  # user, assistant, user, assistant, …
     if index < 0 or position >= len(messages):
         raise HTTPException(status_code=404, detail="That turn could not be found.")
-    messages[position]["content"] = body.content
-    messages[position]["edited"] = True
-    if messages[position].get("versions"):
-        # The pager opens on the last version, which is this answer.
-        messages[position]["versions"][-1]["text"] = body.content
-    steps = _rewrite_answer_steps(messages[position].get("steps"), body.content)
-    if steps:
-        messages[position]["steps"] = steps
+
+    def write(reply: dict) -> None:
+        reply["content"] = body.content
+        reply["edited"] = True
+        if reply.get("versions"):
+            # The pager opens on the last version, which is this answer.
+            reply["versions"][-1]["text"] = body.content
+        steps = _rewrite_answer_steps(reply.get("steps"), body.content)
+        if steps:
+            reply["steps"] = steps
+
+    _change(session, messages[position], write)
     conversation.messages = json.dumps(messages)
     conversation.updated_at = utcnow()
     session.commit()
