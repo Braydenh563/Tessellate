@@ -61,12 +61,13 @@ def test_a_reminder_arrives_whole_and_a_second_pull_changes_nothing(pair):  # no
     remind(a, "Dentist", priority="high", recurring="monthly", alert_minutes=60)
     row = rows(a)[0]
     row.kind, row.end_at, row.repeat_day = "event", DUE + timedelta(hours=1), 31
+    row.skip_dates = '["2030-01-01", "2030-02-01>20300202T090000Z"]'
     row.description, row.location, row.people, row.importance = "Bring the form", "Main street", '["Sam"]', "critical"
     a.session.commit()
     assert pull(b)["applied"] == 1
     row, here = rows(a)[0], rows(b)[0]
     for name in ("text", "due_at", "end_at", "kind", "repeat_day", "priority", "recurring", "alert_minutes", "description",
-                 "location", "people", "importance", "done", "created_at"):
+                 "location", "people", "importance", "done", "created_at", "skip_dates"):
         assert getattr(here, name) == getattr(row, name), name
     assert (pull(b)["applied"], pull(a)["applied"], len(rows(a)), len(rows(b))) == (0, 0, 1, 1)
 

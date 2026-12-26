@@ -138,7 +138,7 @@
   }
 
   function qaDayWords(date) {
-    return new Date(`${date}T00:00:00`).toLocaleDateString(undefined, { weekday: "short", day: "numeric", month: "short" });
+    return clockOptions.day(new Date(`${date}T00:00:00`), { weekday: "short", day: "numeric", month: "short" });
   }
 
   //: What a chip stands for, as its save will carry it (`data-value`, which the
@@ -595,7 +595,7 @@
       const words = slots.due
         ? reminderDueText(slots.due)
         : slots.date && !slots.ask
-          ? `${new Date(`${slots.date}T12:00`).toLocaleDateString(undefined, { weekday: "short", day: "numeric", month: "short" })}, what time?`
+          ? `${clockOptions.day(new Date(`${slots.date}T12:00`), { weekday: "short", day: "numeric", month: "short" })}, what time?`
           : slots.both ? "two reminders" : "when?";
       return {
         group: "Do it",

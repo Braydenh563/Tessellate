@@ -22,5 +22,5 @@ def test_a_name_is_kept_for_every_input_it_is_made_from():
 
 def test_the_made_name_still_does_the_room_cut_the_tail_and_the_twin_date():
     made = OVERLAYS[OVERLAYS.index("const made = () => {") :][:1500]
-    for part in ("gcLabelRoomCut(text, cut0, room)", "gcLabelTail(text, cut, limit, s)", "dupTwinKeys", "toLocaleDateString"):
+    for part in ("gcLabelRoomCut(text, cut0, room)", "gcLabelTail(text, cut, limit, s)", "dupTwinKeys", "clockOptions.day("):
         assert part in made

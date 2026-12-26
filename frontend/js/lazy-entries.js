@@ -312,7 +312,7 @@ Object.assign(LAZY_MODULES, {
   //: The "/" and "[[" menu (editor.js; L-general-153): the first selection bar, inline AI or note box brings it, as does the library bundle; editor-boot.js is what boot reads.
   editor: ["/js/picture-name.js", "/js/editor.js"],
   //: Saving a note and watching it get filed (capture-save.js; L-general-153): the first Save, Ctrl+Enter or filing watch brings it.
-  captureSave: ["/js/capture-save.js"],
+  captureSave: ["/js/notes-list-late.js", "/js/capture-save.js"],
   things: ["/css/inbox-lazy.css", "/js/things-open.js"],
   //: The capture box's document chips and tag suggestions, the Ask box's stop, retry and copy, a note's highlight and the Ask history badge (capture-ask-more.js; L-general-153): the first gesture brings it.
   captureAskMore: ["/js/picture-name.js", "/js/sheets-selects-late.js", "/js/editor.js", "/js/capture-ask-more.js"],

@@ -92,7 +92,8 @@
     const day = when ? new Date(when.replace(" ", "T")) : null;
     if (when) {
       const said = day && !Number.isNaN(day.getTime())
-        ? day.toLocaleDateString(undefined, { weekday: "short", day: "numeric", month: "short" }) + (/\d:\d/.test(when) ? `, ${day.toLocaleTimeString(undefined, { hour: "2-digit", minute: "2-digit", ...clockOptions() })}` : "")
+        ? clockOptions.day(day, { weekday: "short", day: "numeric", month: "short" })
+          + (/\d:\d/.test(when) ? `, ${day.toLocaleTimeString(undefined, { hour: "2-digit", minute: "2-digit", ...clockOptions() })}` : "")
         : when;
       rows.push({ label: "When", text: said });
     }
@@ -262,7 +263,7 @@
     const mentioned = [];
     for (const when of entry.dates || []) {
       const day = new Date(`${when.at}T00:00:00`);
-      const dayLabel = day.toLocaleDateString(undefined, { day: "numeric", month: "short" });
+      const dayLabel = clockOptions.day(day, { day: "numeric", month: "short" });
       //: UX-02: a clock said with the day, shown as written.
       const clock = when.precision === "minute" && /^\d{2}:\d{2}$/.test(when.time || "")
         ? new Date(`${when.at}T${when.time}:00`).toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit", ...clockOptions() })

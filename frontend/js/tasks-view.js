@@ -49,7 +49,7 @@
   }
 
   const zone = () => `?tz_offset_minutes=${-new Date().getTimezoneOffset()}`;
-  const dayOf = (at) => parseServerTime(at).toLocaleDateString(undefined, { weekday: "short", day: "numeric", month: "short" });
+  const dayOf = (at) => clockOptions.day(parseServerTime(at), { weekday: "short", day: "numeric", month: "short" });
 
   //: A tick, from a row or the sheet. A repeating task stays open: the server rolls its reminder on and says when.
   const tickTask = (project, task, done) => change(() => loadReminders.tickTask(project, task, done), "tick that");

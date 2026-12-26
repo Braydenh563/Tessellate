@@ -50,7 +50,7 @@ def next_occurrence(rule: str, after: datetime, day_of_month: int | None = None)
     is the anchor a monthly or yearly repeat returns to when the month
     allows (`Reminder.repeat_day`)."""
     parts = _rule_parts(rule)
-    interval = int(parts.get("INTERVAL", 1))
+    interval = max(1, int(parts.get("INTERVAL", 1)))  # a row stored before the store refused 0 still moves on
     freq = parts.get("FREQ", "DAILY")
     if freq == "MONTHLY":
         return _add_months(after, interval, parts, day_of_month)
@@ -62,6 +62,20 @@ def next_occurrence(rule: str, after: datetime, day_of_month: int | None = None)
             day += timedelta(weeks=interval - 1)
         return datetime.combine(day, after.timetz())
     return after + timedelta(days=interval * (7 if freq == "WEEKLY" else 1))
+
+
+def phase(rule: str, at: datetime) -> tuple:
+    """What every time of one series shares, on the person's clock: two times that differ here are not one series."""
+    parts = _rule_parts(rule)
+    interval, freq = max(1, int(parts.get("INTERVAL", 1))), parts.get("FREQ", "DAILY")
+    if freq in ("MONTHLY", "YEARLY"):
+        months = interval * (12 if freq == "YEARLY" else 1)
+        nth = re.match(r"-?\d", parts.get("BYDAY", ""))
+        #: The 29th to the 31st stand on a shorter month's last day, so they count as the 28th.
+        return (at.time(), (at.year * 12 + at.month) % months, at.weekday() if nth else min(at.day, 28))
+    if freq == "WEEKLY" and "," in parts.get("BYDAY", ""):
+        return (at.time(), (at.toordinal() - at.weekday() - 1) // 7 % interval)
+    return (at.time(), at.toordinal() % (interval * (7 if freq == "WEEKLY" else 1)))
 
 
 def past_end(rule: str, day: date) -> bool:
