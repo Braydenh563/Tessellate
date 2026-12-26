@@ -10,7 +10,9 @@
 // returns `undefined`, which `if (!confirm(...)) return;` reads as "no", so
 // the button silently did nothing ("the recycle bin empty now button doesn't
 // work either"). This dialog is styled like the app and can mark danger.
-//: `checkbox` (`{label, title, checked}`) adds one optional second decision ("also take this picture out of the notes that show it") and resolves to `{ok, checked}`; without it callers still get a plain boolean. **The button says what it does**, never "OK": with no label, the question's first word is used when it is one of these actions.
+//: `checkbox` (`{label, title, checked}`) adds one optional second decision ("also take this picture out of the
+//: notes that show it") and resolves to `{ok, checked}`; without it callers still get a plain boolean.
+//: **The button says what it does**, never "OK": with no label, the question's verb, else "Continue".
 //: A property, not a global (the scope ratchet).
 confirmDialog.verb = (message) => {
   const verbs = new Set(

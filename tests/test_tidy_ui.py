@@ -249,3 +249,9 @@ def test_a_confirm_never_says_ok_and_category_buttons_are_quiet():
     out = subprocess.run(["node", "-e", script], capture_output=True, text=True, check=True).stdout
     assert json.loads(out) == ["Delete", "Delete", "Restart", "Continue"]
     assert '[state.allButton, create].forEach((b) => b.classList.add("quiet"));' in _read("categories-panel.js")
+
+
+def test_a_sheet_head_shows_help_and_close_at_rest():
+    """Source text: two declarations; measured in the app (L-ui-modernisation-6974, 1)."""
+    css = (Path(__file__).resolve().parent.parent / "frontend" / "css" / "panel-movable-lazy.css").read_text()
+    assert '.dialog-head:not(:hover, :focus-within) :is(.panel-place, .panel-min):not(:has([aria-expanded="true"])) {\n  opacity: 0;' in css
