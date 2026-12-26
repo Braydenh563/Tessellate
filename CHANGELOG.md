@@ -16,6 +16,11 @@ below). Versioning is `0.x` while the app stabilises.
   the keyboard stays on the box.
 - Reminders and dates: Halloween, Valentine's Day, April Fools' Day and Guy Fawkes are read as days, with either apostrophe.
 - Reminders: repeats with days left out ("except bank holidays", "not in August", "except 25 December", "last working day of every month") and ends said by month ("until March") are saved, not asked.
+- Reminders: an hour with no am or pm is read by what the words are about ("halloween party at 7" is the evening, "wake up at 6" the morning), and "Make it 7 am" under the box is one press the other way. "Run at 6 am", with a space, is 06:00 again, not 18:00.
+- Reminders: a repeat's own chip says its last day and the days it leaves out. A repeat with no real day in it is refused, and one that starts later ("from 1 June") starts then with days left out too.
+- Calendar export: a repeat is written on your own clock with its time zone, so other calendars keep its weekday and its hour when the clocks change. The menu says what Google Calendar's and Outlook's pages cannot carry.
+- Alarms: changing an alarm keeps the days its reminder leaves out.
+- Chat: "what should I revise first?" skips ticked lines and other work, and still names the next exam.
 - Calendar export: a monthly repeat on the 29th to 31st, or a yearly 29 February, no longer skips short months in other calendar apps; left-out days go with it.
 - Settings, About: the data folder's path no longer pushes the rows under it down as it loads.
 - Fixed: "Keep mine" on a document changed in another window now keeps that window's text in the document's history.

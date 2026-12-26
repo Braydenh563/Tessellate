@@ -1257,14 +1257,15 @@ function reminderItem(reminder, label) {
     //: The same event on a provider's own add-event page, filled in. The
     //: server only builds the address (`GET /reminders/{id}/calendar-links`);
     //: nothing is sent anywhere until this press opens the page, and a
-    //: private note's words are never in it.
+    //: private note's words are never in it. What a provider's page has no place for is said here, before the press;
+    //: the calendar file above carries all of it.
     {
-      label: "ph:google-logo Add to Google Calendar",
+      label: `ph:google-logo Add to Google Calendar${/X-SKIP=(?:[^;]*,)?(?!M\d)\w/.test(reminder.recurring) ? " (days left out stay in)" : ""}`,
       run: () => lazyScript("/js/reminder-edit.js").then(() => snoozeReminderTo.calendarPage(reminder.id, "google")),
       group: "go",
     },
     {
-      label: "ph:microsoft-outlook-logo Add to Outlook",
+      label: `ph:microsoft-outlook-logo Add to Outlook${reminder.recurring && reminder.recurring !== "none" ? " (once, no repeat)" : ""}`,
       run: () => lazyScript("/js/reminder-edit.js").then(() => snoozeReminderTo.calendarPage(reminder.id, "outlook")),
       group: "go",
     },

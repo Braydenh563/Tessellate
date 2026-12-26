@@ -9,15 +9,15 @@ from __future__ import annotations
 
 import re
 
-from datetime import date, datetime, timedelta, timezone
+from datetime import date, timedelta
 
 from fastapi import HTTPException, Response
 from sqlalchemy.orm import Session
 
 from tessellate.ai import event_times
-from tessellate.ai.recognise_rules import _rule_parts, next_occurrence
+from tessellate.ai.recognise_rules import NoDayLeft, _rule_parts, next_occurrence
+from tessellate.api.calendar_zones import Written, utc_stamp, zone_lines
 from tessellate.api.downloads import attachment_headers
-from tessellate.core import clock
 from tessellate.core.config import loaded_users_clock
 from tessellate.core.database import utcnow
 from tessellate.entry.manager_text import readable_content
@@ -59,8 +59,8 @@ def ics_fold(line: str) -> str:
 # middle: a file. Written by hand rather than with a library, because the
 # format is small and the rules a calendar app is strict about are few and
 # all here: CRLF line ends, lines folded at 75 octets (bytes, so a folded
-# line never splits a UTF-8 character), backslash, `;`, `,` and newlines escaped, times
-# in UTC with a `Z`, and a UID that stays the same across exports so a second
+# line never splits a UTF-8 character), backslash, `;`, `,` and newlines escaped, a one-off's
+# times in UTC with a `Z` and a repeat's in its zone (`calendar_zones`), and a UID that stays the same across exports so a second
 # import updates the event instead of duplicating it.
 
 _ICS_PRIORITY = {"high": 1, "normal": 5, "low": 9}
@@ -79,7 +79,7 @@ def _say_month_end(parts: dict, first: date, day_of_month: int | None) -> None:
         parts.update(BYMONTH="2", BYMONTHDAY=upto, BYSETPOS="-1")
 
 
-def calendar_repeat(rule: str, first: date, day_of_month: int | None = None) -> str:
+def calendar_repeat(rule: str, first: date, day_of_month: int | None = None, written: Written | None = None) -> str:
     """A stored repeat ("monthly", or a rule) first due on `first` as a calendar takes it, "" for none. Its last day is
     a moment, the kind of value the event's start is. A day some months lack (the 29th to the 31st, 29 February) is
     said as the last of the days up to it, or a calendar skips the short months; months left out are BYMONTH. What
@@ -94,11 +94,11 @@ def calendar_repeat(rule: str, first: date, day_of_month: int | None = None) -> 
     if out:
         parts["BYMONTH"] = ",".join(str(m) for m in range(1, 13) if m not in out)
     if last := parts.pop("UNTIL", None):
-        parts["UNTIL"] = f"{last}T235959Z"
+        parts["UNTIL"] = written.until(last) if written else f"{last}T235959Z"
     return ";".join(f"{k}={v}" for k, v in parts.items())
 
 
-def ics_exceptions(rule: str, due: datetime, day_of_month: int | None = None) -> list[str]:
+def ics_exceptions(rule: str, written: Written, day_of_month: int | None = None) -> list[str]:
     """EXDATE (and, for a working day moved off a holiday, RDATE) lines for the days and holidays a rule leaves out
     over three years, which RRULE cannot say."""
     tokens = [t for t in _rule_parts(rule).get("X-SKIP", "").split(",") if t and not t.startswith("M")]
@@ -108,20 +108,23 @@ def ics_exceptions(rule: str, due: datetime, day_of_month: int | None = None) ->
                    for drop in ((), tokens))
     plain = plain.replace(";X-SKIP=;", ";").removesuffix(";X-SKIP=")
     last = _rule_parts(rule).get("UNTIL", "99999999")
-    #: Days are counted on the person's calendar, as the app counts them; the file's times are the first one's, in UTC.
-    first = loaded_users_clock(due).replace(tzinfo=None)
+    #: Days are counted on the person's calendar, as the app counts them.
+    first = loaded_users_clock(written.due).replace(tzinfo=None)
     horizon = first + timedelta(days=3 * 366)
 
     def days(of: str) -> set[date]:
         at, found = first, set()
         while at <= horizon and f"{at:%Y%m%d}" <= last:
             found.add(at.date())
-            at = next_occurrence(of, at, day_of_month or first.day)
+            try:
+                at = next_occurrence(of, at, day_of_month or first.day)
+            except NoDayLeft:
+                break
         return found
 
     had, has = days(plain), days(kept)
     return [
-        f"{name}:{','.join(ics_time(due + (day - first.date())) for day in sorted(gone))}"
+        written.line(name, *map(written.on, sorted(gone)))
         for name, gone in (("EXDATE", had - has), ("RDATE", has - had)) if gone
     ]
 
@@ -137,11 +140,6 @@ def ics_text(value: str) -> str:
     )
 
 
-def ics_time(value: datetime) -> str:
-    moment = clock.aware_utc(value)
-    return moment.astimezone(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
-
-
 def _event_details(session: Session, reminder) -> str:
     """The note's opening as an event's description, or "". A private note's
     words never leave in a file or a link: the calendar gets the reminder's
@@ -154,22 +152,27 @@ def _event_details(session: Session, reminder) -> str:
     return " ".join(readable_content(entry).split())[:280]
 
 
-def ics_span(reminder) -> list[str]:
-    """When it is. Whole days are written as days, whose end is the day after (RFC 5545 3.6.1), so another calendar draws them so."""
+def times_of(reminder) -> tuple[Written, str, str]:
+    """How a reminder's times are written, with its start and its end (a quarter of an hour when it has none). Whole
+    days are written as days, whose end is the day after (RFC 5545 3.6.1), so another calendar draws them so."""
     end = reminder.end_at if reminder.kind == "event" else None
     if end:
         first, till = (loaded_users_clock(at).replace(tzinfo=None) for at in (reminder.due_at, end))
         if event_times.whole_day(first, till):
-            return [f"DTSTART;VALUE=DATE:{first:%Y%m%d}", f"DTEND;VALUE=DATE:{till + timedelta(days=1):%Y%m%d}"]
-    return [f"DTSTART:{ics_time(reminder.due_at)}", f"DTEND:{ics_time(end or reminder.due_at + timedelta(minutes=15))}"]
+            whole = Written(reminder.due_at, days=True)
+            return whole, whole.on(first.date()), whole.on(till.date() + timedelta(days=1))
+    written = Written.of(reminder.due_at, reminder.recurring != "none")
+    return written, written.stamp(reminder.due_at), written.stamp(end or reminder.due_at + timedelta(minutes=15))
 
 
 def ics_event(session: Session, reminder, stamp: str) -> list[str]:
+    written, start, end = times_of(reminder)
     lines = [
         "BEGIN:VEVENT",
         f"UID:reminder-{reminder.id}@memorymap.local",
         f"DTSTAMP:{stamp}",
-        *ics_span(reminder),
+        written.line("DTSTART", start),
+        written.line("DTEND", end),
         f"SUMMARY:{ics_text(reminder.text)}",
         # The import tells an event's real end from a reminder's 15 minute stand-in by this (L-timeline-1720).
         f"X-TESSELLATE-KIND:{(reminder.kind or 'reminder').upper()}",
@@ -181,9 +184,9 @@ def ics_event(session: Session, reminder, stamp: str) -> list[str]:
     if reminder.location:
         lines.append(f"LOCATION:{ics_text(reminder.location)}")
     first = loaded_users_clock(reminder.due_at).replace(tzinfo=None)
-    if rule := calendar_repeat(reminder.recurring, first.date(), reminder.repeat_day):
+    if rule := calendar_repeat(reminder.recurring, first.date(), reminder.repeat_day, written):
         lines.append(f"RRULE:{rule}")
-        lines += ics_exceptions(reminder.recurring, clock.aware_utc(reminder.due_at), reminder.repeat_day)
+        lines += ics_exceptions(reminder.recurring, written, reminder.repeat_day)
         # The import takes our own repeat back as it was stored, not as a calendar had to be told it.
         lines.append(f"X-TESSELLATE-RRULE:{reminder.recurring}")
     if reminder.done:
@@ -200,8 +203,11 @@ def ics_event(session: Session, reminder, stamp: str) -> list[str]:
 
 
 def ics_response(session: Session, reminders: list, filename: str) -> Response:
-    stamp = ics_time(utcnow())
+    stamp = utc_stamp(utcnow())
     lines = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Tessellate//Reminders//EN", "CALSCALE:GREGORIAN"]
+    repeating = [r for r in reminders if times_of(r)[0].zone]
+    if repeating:
+        lines += zone_lines(times_of(repeating[0])[0].zone, min(r.due_at.year for r in repeating))
     for reminder in reminders:
         lines += ics_event(session, reminder, stamp)
     lines.append("END:VCALENDAR")

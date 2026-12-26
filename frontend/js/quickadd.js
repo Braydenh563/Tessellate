@@ -286,10 +286,27 @@
         : `Read “${span.text}” as this. ${on ? "Press to leave it as words." : "Press to use it."}`;
       row.insertBefore(el, ask);
     }
+    qaHalf(state);
     quickAddAttach.edit?.draw(state, spans, qaDraw, qaSlotsOf);
     if (state.asked && !qaMissing(state)) qaSetAsk(state, "");
     row.classList.toggle("hidden", !spans.length && !state.opts.always && ask.classList.contains("hidden"));
     state.opts.onSlots?.(qaSlotsOf(state));
+  }
+
+  //: An hour said without its half is guessed by what the words are about ("party at 7" is the evening): the other
+  //: half is one press, and goes into the words, so what is saved is what is read. Not beside a time set by hand.
+  function qaHalf(state) {
+    const half = state.reading?.slots?.half;
+    if (!half || state.off.size || state.edits?.time) return;
+    const el = chip(`ph:swap Make it ${half.words}`, "tag qa-chip qa-half", () => {
+      const { field, text } = state;
+      field.value = `${text.slice(0, half.at)} ${half.add}${text.slice(half.at)}`;
+      field.dispatchEvent(new Event("input", { bubbles: true }));
+      field.focus();
+      qaStart(state);
+    });
+    el.dataset.kind = "half";
+    state.row.insertBefore(el, state.ask);
   }
 
   function qaSetAsk(state, words) {

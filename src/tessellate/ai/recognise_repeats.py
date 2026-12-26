@@ -14,7 +14,7 @@ import re
 from datetime import date, time
 from typing import Callable
 
-from tessellate.ai.recognise_windows import _MONTHS, _ORDINAL_N, _PARTS, _WEEKDAY_CODES, HOLIDAY_NAMES, HOLIDAYS, _amount
+from tessellate.ai.recognise_windows import _MONTHS, _ORDINAL_N, _PARTS, _WEEKDAY_CODES, HOLIDAY_NAMES, HOLIDAYS, _amount, _valid_day
 from tessellate.core.listing import listed
 from tessellate.core.lazyre import lazy_compile
 from tessellate.core.calendar_words import ORDINALS, WEEKDAYS, WEEKDAY_ALT_LOWER, localised_days
@@ -143,7 +143,9 @@ def rule_words(rule: str) -> str:
         return _without_skipped(rule)
     if ";UNTIL=" in rule:
         head, last = rule.split(";UNTIL=")
-        day = date(int(last[:4]), int(last[4:6]), int(last[6:8]))
+        if not _valid_day(*(ymd := (int(last[:4]), int(last[4:6]), int(last[6:8])))):
+            return rule_words(head)  # a row from before such a day was refused
+        day = date(*ymd)
         return f"{rule_words(head)} until {localised_days(f'{day.day} {day:%B %Y}')}"
     if rule in ("daily", "weekly", "monthly"):
         return {"daily": "every day", "weekly": "every week", "monthly": "every month"}[rule]
@@ -167,6 +169,8 @@ def _skip_words(tokens: str) -> str:
         if re.fullmatch(r"M\d\d?", token):
             months.append(f"{date(2000, int(token[1:]), 1):%B}")
         elif token.isdigit():
+            if not _valid_day(2000, int(token[:2]), int(token[2:])):
+                continue  # a row from before such a day was refused
             day = date(2000, int(token[:2]), int(token[2:]))
             days.append(localised_days(f"{day.day} {day:%B}"))
         else:
@@ -248,6 +252,12 @@ _ENDS_ON = lazy_compile(r"(?:up\s)?(until|till|til|through|ending|ends|stopping|
 _ONE_DAY = lazy_compile(r"(?<!\d)\d{1,2}(?!\d)|(?:mon|tues|wednes|thurs|fri|satur|sun)day|tomorrow")
 
 
+#: The days a repeat can leave out by one month and day: the fixed ones, and those a country's calendar reads but keeps
+#: on one date. Easter and Thanksgiving move, so a repeat cannot say them.
+FIXED_LEFT_OUT = {
+    **HOLIDAYS, "boxing day": (12, 26), "anzac day": (4, 25), "australia day": (1, 26), "canada day": (7, 1),
+    "waitangi day": (2, 6), "juneteenth": (6, 19), "veterans day": (11, 11),
+}
 _LEFT_OUT = lazy_compile(r"(?:(?:but|and)\s)?(?:except|excluding|excl\.?|apart\sfrom|other\sthan|not|bar|skipping|skip)\s(?:(?:for|on|in|during|over|the)\s)*(?P<what>.+)")
 _MONTH_END = lazy_compile(rf"(?:(?:the\s)?end\sof\s(?:the\s)?)?(?P<m>{_MONTH})(?:\s(?P<y>(?:19|20)\d\d))?")
 
@@ -256,14 +266,14 @@ def _left_out(what: str, holidays: str | None) -> str | None:
     """The X-SKIP tokens of "bank holidays, august and christmas", or None when any part of it cannot be said."""
     tokens = []
     for part in re.split(r"\s?,\s?(?:and\s|or\s)?|\s(?:and|or|&)\s", what):
-        part = re.sub(r"^(?:(?:on|in|the)\s)+|\sday$(?<!christmas day)", "", part.strip())
+        part = re.sub(r"^(?:(?:on|in|the)\s)+", "", part.strip()).replace("\u2019", "'")
         dated = re.fullmatch(rf"(\d{{1,2}})(?:st|nd|rd|th)?\s(?:of\s)?({_MONTH})|({_MONTH})\s(\d{{1,2}})(?:st|nd|rd|th)?", part)
         if re.fullmatch(r"(?:(?:bank|public)[\s-])?holidays?", part) and holidays:
             tokens.append(holidays)
         elif part in _MONTHS:
             tokens.append(f"M{_MONTHS[part]}")
-        elif part in HOLIDAYS:
-            tokens.append("{:02d}{:02d}".format(*HOLIDAYS[part]))
+        elif fixed := FIXED_LEFT_OUT.get(part) or FIXED_LEFT_OUT.get(part.removesuffix(" day")):
+            tokens.append("{:02d}{:02d}".format(*fixed))
         elif dated:
             tokens.append(f"{_MONTHS[dated[2] or dated[3]]:02d}{int(dated[1] or dated[4]):02d}")
         else:

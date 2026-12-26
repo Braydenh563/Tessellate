@@ -330,11 +330,16 @@ def complete(session: Session, reminder: Reminder, tz_offset_minutes: int) -> No
         now = utcnow().replace(tzinfo=timezone.utc).astimezone(zone).replace(tzinfo=None)
         # A 31st clamped to the 28th remembers it was a 31st (Brief 101b).
         anchor = reminder.repeat_day or due.day
+        over = False
         for _ in range(1000):
-            due = recognise_reminders.next_occurrence(reminder.recurring, due, anchor)
+            try:
+                due = recognise_reminders.next_occurrence(reminder.recurring, due, anchor)
+            except recognise_reminders.NoDayLeft:
+                over = True
+                break
             if due > now:
                 break
-        if recognise_reminders.past_end(reminder.recurring, due.date()):
+        if over or recognise_reminders.past_end(reminder.recurring, due.date()):
             reminder.done = True  # that was its last time
             log_action(session, "edited", "reminder", reminder.id, "done")
             return

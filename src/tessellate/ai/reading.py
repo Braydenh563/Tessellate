@@ -23,17 +23,19 @@ from __future__ import annotations
 
 import functools
 import re
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from datetime import date, datetime
 
 from tessellate.ai import act_registry, event_span
 from tessellate.ai import recognise as rec
 from tessellate.ai import recognise_reminders, screensaver_asks
+from tessellate.ai.recognise_repeats import limit_said, rule_words
 from tessellate.core.request_words import PLACES
 from tessellate.core.database import UNCATEGORISED
 from tessellate.core.listing import listed
 from tessellate.core import text_memo
 from tessellate.core.calendar_words import MONTHS, WEEKDAYS, localised_days
+from tessellate.entry import bare_hours
 
 #: The bands of decision 48, highest first: a reading is in the first band
 #: whose floor its confidence reaches. Set 2026-10-10 by the eval
@@ -294,15 +296,36 @@ def read(text: str, *, now: datetime, context: dict | None = None) -> Reading:
     return _read_question(raw, spans, now, locale, context)
 
 
+def _limit_told(raw: str, spans: list, rule: str) -> list:
+    """The spans with a repeat's end and left-out days said by the repeat itself ("every Friday, not on 25 December"),
+    not as a day of their own beside it."""
+    repeat = next((s for s in spans if s.kind == "recurrence" and s.rank == 0), None)
+    plain = re.sub(r";(?:X-SKIP|UNTIL)=[^;]*", "", rule)
+    if repeat is None or plain == rule or not (said := limit_said(raw, (repeat.start, repeat.end), repeat.value)):
+        return spans
+    at = raw.index(said)
+    told = replace(repeat, read_as=repeat.read_as + rule_words(rule).removeprefix(rule_words(plain)))
+    return [told if s is repeat else s for s in spans if s is repeat or not at <= s.start < at + len(said)]
+
+
+def _half(raw: str, spans: list, due: datetime | None) -> dict | None:
+    """The press that turns a guessed morning into the evening, or back (`bare_hours.other_half`)."""
+    clocks = [(s.start, s.end) for s in spans if s.rank == 0 and s.kind in _CLOCKED | {"number"}]
+    return bare_hours.other_half(raw, clocks, due.hour) if due else None
+
+
 def _read_dated(raw: str, surface: str, spans: list, now: datetime, locale: str, known, tense: str, context: dict) -> Reading:
     """A line on a surface that dates what it holds (quick add, the timeline): one reminder-shaped reading."""
     if surface == "event":
         #: The calendar's sheet has a day and a time of its own, so only a doubt is asked (`event_span`).
         slots, spans = event_span.read(raw, now.replace(tzinfo=None), locale=locale, known=known)
         ask, confirm = slots.pop("ask", ""), slots.pop("confirm", "")
+        if slots["clock_said"] and slots["end_at"] is None and (half := _half(raw, spans, slots["due_at"])):
+            slots["half"] = half
         return Reading(surface, slots, spans, SCORES["ambiguous" if ask or confirm else "act"], "reminder", question=ask or confirm or None)
     slots, used = _reminder_slots(raw, spans, now, locale, known, tense)
     _repeat_slots(slots, spans)
+    spans = _limit_told(raw, spans, str(slots.get("recurring") or ""))
     ask, confirm = slots.pop("ask", ""), slots.pop("confirm", "")
     if slots["due_at"] is None:
         return Reading(surface, slots, spans, SCORES["missing_slot"], "reminder", question=ask or DATED_SURFACES[surface])
@@ -311,6 +334,8 @@ def _read_dated(raw: str, surface: str, spans: list, now: datetime, locale: str,
         day = slots["due_at"]
         return Reading(surface, slots, spans, SCORES["missing_slot"], "reminder",
                        question=localised_days(f"What time on {WEEKDAYS[day.weekday()]} {day.day} {MONTHS[day.month - 1]}?"))
+    if half := _half(raw, spans, slots["due_at"]):
+        slots["half"] = half
     if confirm:
         return Reading(surface, slots, spans, SCORES["ambiguous"], "reminder", question=confirm)
     return _weigh(Reading(surface, slots, spans, SCORES["act"], "reminder"), used, context)

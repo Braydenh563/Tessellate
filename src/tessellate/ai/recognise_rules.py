@@ -17,6 +17,34 @@ def _rule_parts(rule: str) -> dict:
     return dict(item.split("=", 1) for item in (word or rule).split(";") if "=" in item)
 
 
+#: The longest rule the store keeps (`entry/reminders.py`).
+MAX_RULE = 80
+
+
+class NoDayLeft(ValueError):
+    """A rule whose every day is one it leaves out."""
+
+
+def _real_day(year: str, month: str, day: str) -> bool:
+    return month.isdigit() and day.isdigit() and 1 <= int(month) <= 12 and _valid_day(int(year), int(month), int(day))
+
+
+def can_fall(rule: str) -> bool:
+    """Whether a rule of the store's shape names real days and leaves some: not 99 January, not every month left out."""
+    parts = _rule_parts(rule)
+    out = parts.get("X-SKIP", "").split(",")
+    last = parts.get("UNTIL", "20000101")
+    return (
+        len(rule) <= MAX_RULE
+        and int(parts.get("INTERVAL", 1)) > 0
+        and 1 <= int(parts.get("BYMONTHDAY", 1)) <= 31
+        and ("BYSETPOS" not in parts or parts.get("BYDAY", "")[:1].isalpha())
+        and _real_day(last[:4], last[4:6], last[6:])
+        and all(_real_day("2000", t[:2], t[2:]) for t in out if t.isdigit())
+        and len({t for t in out if re.fullmatch(r"M\d+", t)}) < 12
+    )
+
+
 def skipped(day: date, parts: dict) -> bool:
     """Whether a rule leaves this day out (X-SKIP): a month ("M8"), a day of every year ("1225") or a country's
     (and state's, "AU-QLD") public holidays."""
@@ -36,11 +64,11 @@ def skipped(day: date, parts: dict) -> bool:
 
 def _placed_day(year: int, month: int, parts: dict) -> date | None:
     """The day BYSETPOS names among a month's BYDAY days that are not left out: the last working day."""
-    codes = parts["BYDAY"].split(",")
+    codes = parts.get("BYDAY", ",".join(_WEEKDAY_CODES)).split(",")
     days = [date(year, month, d) for d in range(1, calendar.monthrange(year, month)[1] + 1)]
     days = [d for d in days if _WEEKDAY_CODES[d.weekday()] in codes and not skipped(d, parts)]
     n = int(parts["BYSETPOS"])
-    return days[n if n < 0 else n - 1] if days else None
+    return days[n if n < 0 else n - 1] if len(days) >= abs(n) else None
 
 
 def _day_fits(day: date, parts: dict) -> bool:
@@ -78,14 +106,14 @@ def next_occurrence(rule: str, after: datetime, day_of_month: int | None = None)
     keeps) falls after `after`, at `after`'s time of day: what completing a
     repeating reminder rolls it on to (`routes_reminders`). `day_of_month`
     is the anchor a monthly or yearly repeat returns to when the month
-    allows (`Reminder.repeat_day`)."""
+    allows (`Reminder.repeat_day`). `NoDayLeft` when it leaves out every day it falls on."""
     parts = _rule_parts(rule)
     anchor = day_of_month or after.day
     for _ in range(800):  # past a skipped month of a daily rule, or a year of skipped months
         after = _step(after, parts, anchor)
-        if after is not None and ("BYSETPOS" in parts or not skipped(after.date(), parts)):
-            break
-    return after
+        if "BYSETPOS" in parts or not skipped(after.date(), parts):
+            return after
+    raise NoDayLeft(rule)
 
 
 def _step(after: datetime, parts: dict, day_of_month: int) -> datetime:
@@ -94,10 +122,11 @@ def _step(after: datetime, parts: dict, day_of_month: int) -> datetime:
     freq = parts.get("FREQ", "DAILY")
     if "BYSETPOS" in parts:
         year, month = after.year, after.month
-        while True:
+        for _ in range(60):
             year, month = year + (month - 1 + interval) // 12, (month - 1 + interval) % 12 + 1
             if day := _placed_day(year, month, parts):
                 return datetime.combine(day, after.timetz())
+        raise NoDayLeft(parts["BYSETPOS"])
     if freq == "MONTHLY":
         return _add_months(after, interval, parts, day_of_month)
     if freq == "YEARLY":

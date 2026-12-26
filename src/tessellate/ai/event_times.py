@@ -62,7 +62,10 @@ def coming(rule: str, start: datetime, end: datetime | None, window: tuple[datet
     long = end - start if end else timedelta()
     out, at, day = [], start, anchor or start.day
     for _ in range(20 * MOST):
-        at = recognise_reminders.next_occurrence(rule, at, day)
+        try:
+            at = recognise_reminders.next_occurrence(rule, at, day)
+        except recognise_reminders.NoDayLeft:
+            break
         if at > window[1] or len(out) >= MOST or recognise_reminders.past_end(rule, at.date()):
             break
         if at > now and at + long >= window[0]:

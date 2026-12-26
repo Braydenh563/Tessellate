@@ -21,11 +21,12 @@ from tessellate.ai.recognise import (
 )
 from tessellate.ai.recognise_days import dotted_clocks, in_part, no_such_day, unread_clock, which_after_next, window_opens
 from tessellate.ai.recognise_repeats import end_said, limit_said, rule_words, says_repeat, second_question, unkept_repeat, weekly_question
-from tessellate.ai.recognise_rules import _STORED_REPEATS, _add_months, _day_fits, _rule_parts, leaving_out, next_occurrence, past_end, skipped
+from tessellate.ai.recognise_rules import _STORED_REPEATS, _add_months, _day_fits, _rule_parts, NoDayLeft, can_fall, leaving_out, next_occurrence, past_end, skipped
 from tessellate.ai.recognise_windows import HOLIDAY_NAMES, holiday_token
 from tessellate.core.calendar_words import usual_clock, localised_days
 from tessellate.core.clock import on_users_zone
 from tessellate.core.lazyre import lazy_compile
+from tessellate.entry.bare_hours import heard_in
 
 # --- Magic Add: a reminder sentence with its time taken out (UX-01) ---------
 #
@@ -46,6 +47,11 @@ STORED_RULE = lazy_compile(
     r"(?:;BYDAY=(?:-1|[1-4])?(?:MO|TU|WE|TH|FR|SA|SU)(?:,(?:MO|TU|WE|TH|FR|SA|SU)){0,6})?(?:;BYMONTHDAY=\d{1,2})?(?:;BYSETPOS=(?:-1|[1-3]))?"
     r"(?:;X-SKIP=(?:M(?:1[0-2]|[1-9])|\d{4}|[A-Z]{2}(?:-[A-Z0-9]{1,3})?)(?:,(?:M(?:1[0-2]|[1-9])|\d{4}|[A-Z]{2}(?:-[A-Z0-9]{1,3})?)){0,11})?(?:;UNTIL=\d{8})?"
 )
+
+
+def keeps(rule: str) -> bool:
+    """Whether the store takes a rule: its shape, its length, and days it can fall on."""
+    return bool(STORED_RULE.fullmatch(rule)) and can_fall(rule)
 
 
 #: "The last of the 28th to the Nth", which is how a calendar is told of the Nth in short months too.
@@ -73,13 +79,13 @@ def stored_repeat(rule: str) -> str | None:
     #: February's 28th on into March (ledger row 414), so the day stays.
     if found and int(found.group(2) or 0) < 29:
         return _STORED_REPEATS["FREQ=" + found.group(1)]
-    return head if STORED_RULE.fullmatch(head) else None
+    return head if keeps(head) else None
 
 
 def kept_repeat(said: str) -> str:
     """A `recurring` handed to a tool as the store keeps it: one of the three words or a stored rule, else "none"."""
     word = said.strip()
-    return word.lower() if word.lower() in _STORED_REPEATS.values() else word if STORED_RULE.fullmatch(word) else "none"
+    return word.lower() if word.lower() in _STORED_REPEATS.values() else word if keeps(word) else "none"
 
 
 def _month_of(said: str, first: date, *, out: bool) -> date:
@@ -116,14 +122,20 @@ def _last_day(kind: str, said, rule: str, first: datetime, now: datetime) -> dat
     return last if last >= first.date() else None
 
 
-def _off_the_left_out(parsed: dict, rule: str, now: datetime) -> dict:
-    """The reading under a rule that leaves days out, its first time moved off one of them."""
+def _off_the_left_out(parsed: dict, rule: str, after: datetime) -> dict | None:
+    """The reading under a rule that leaves days out, its first time moved off one of them; None when the store cannot
+    keep the rule or it leaves no day. `after` is now, or the start said."""
+    if not keeps(rule):
+        return None
     due = parsed["due_at"]
-    if "BYSETPOS=" in rule:  # a working day is found from now: a holiday can put it either side of the plain one
-        due = first_of(f"{rule};BYHOUR={due.hour};BYMINUTE={due.minute}", now) or due
+    if "BYSETPOS=" in rule:  # a working day is found from the start: a holiday can put it either side of the plain one
+        due = first_of(f"{rule};BYHOUR={due.hour};BYMINUTE={due.minute}", after)
     elif skipped(due.date(), _rule_parts(rule)):
-        due = next_occurrence(rule, due, due.day)
-    return {**parsed, "recurring": rule, "due_at": due}
+        try:
+            due = next_occurrence(rule, due, due.day)
+        except NoDayLeft:
+            return None
+    return {**parsed, "recurring": rule, "due_at": due} if due else None
 
 
 def _with_its_end(text: str, limit: str, now: datetime, **how) -> dict | None:  # noqa: ANN003
@@ -131,16 +143,18 @@ def _with_its_end(text: str, limit: str, now: datetime, **how) -> dict | None:  
     holidays"): read without those words, then kept as the rule's UNTIL or X-SKIP. None when they cannot be, and it is asked."""
     if (end := end_said(limit, holiday_token(how.get("locale")))) is None:
         return None
-    parsed = parse_reminder_text(" ".join(text.replace(limit, " ", 1).split()), now, **how)
+    text = " ".join(text.replace(limit, " ", 1).split())
+    parsed = parse_reminder_text(text, now, **how)
     if not parsed or parsed.get("ask") or parsed.get("confirm") or not (rule := parsed.get("recurring")):
         return None
     kind, said = end
     if kind == "skip":
-        return _off_the_left_out(parsed, leaving_out(rule, said), now)
+        return _off_the_left_out(parsed, leaving_out(rule, said), _from_start(_spans_of(text, now, **how), now))
     if "UNTIL=" in rule or (last := _last_day(kind, said, rule, parsed["due_at"], now)) is None:
         return None
     full = next((k for k, v in _STORED_REPEATS.items() if v == rule), rule)
-    return {**parsed, "recurring": f"{full};UNTIL={last:%Y%m%d}"}
+    ended = f"{full};UNTIL={last:%Y%m%d}"
+    return {**parsed, "recurring": ended} if keeps(ended) else None
 
 
 def first_of(rule: str, now: datetime) -> datetime | None:
@@ -166,13 +180,13 @@ def on_its_repeat(rule: str, due: datetime) -> datetime:
     return first_of(f"{at};BYHOUR={due.hour};BYMINUTE={due.minute}", due) or due
 
 
-def repeat_in(said: str) -> str | None:
-    """How often a few words alone say ("every weekday", "yearly"), as the store keeps it; None when it cannot be kept."""
-    spans = recognise(said, now=datetime(2000, 1, 1), tense="future", bare_hours=True)
-    repeat = next((s for s in spans if s.kind == "recurrence" and s.rank == 0), None)
-    if repeat is None or unkept_repeat(said) or limit_said(said, (repeat.start, repeat.end), repeat.value):
+def repeat_in(said: str, now: datetime) -> str | None:
+    """How often a few words alone say ("every weekday", "every friday except christmas"), as the store keeps it; None
+    when it cannot be kept."""
+    parsed = parse_reminder_text(f"{said} at 9am", now)
+    if parsed is None or parsed.get("ask") or parsed.get("recurring") in (None, "none"):
         return None
-    return stored_repeat(repeat.value)
+    return parsed["recurring"]
 
 
 def _known_day(spans: list, now: datetime) -> datetime | None:
@@ -213,9 +227,18 @@ def _repeat_instant(spans: list, repeat: Span, now: datetime) -> datetime | None
     clock = next((s.value for s in spans if s.kind in ("time", "datetime") and _says_clock(s)), None)
     if clock is not None and "BYHOUR" not in rule:
         rule += f";BYHOUR={clock.hour};BYMINUTE={clock.minute}"
-    start = _start_of([s for s in spans if s is not repeat])
-    after = datetime.combine(start, time(0), now.tzinfo) - timedelta(minutes=1) if start else now
-    return first_of(rule, max(after, now))
+    return first_of(rule, _from_start(spans, now))
+
+
+def _from_start(spans: list, now: datetime) -> datetime:
+    """The moment a repeat is looked for from: now, or the eve of the day it is said to start."""
+    start = _start_of([s for s in spans if s.kind != "recurrence"])
+    return max(now, datetime.combine(start, time(0), now.tzinfo) - timedelta(minutes=1)) if start else now
+
+
+def _spans_of(text: str, now: datetime, *, locale: str | None = None, known: dict | None = None, tense: str = "future") -> list:
+    """The first readings of a reminder's own words, a bare number after a day its hour."""
+    return [s for s in recognise(text, now=now, locale=locale, tense=tense, known=known, bare_hours=True) if s.rank == 0]
 
 
 def _reminder_instant(text: str, now: datetime, locale: str | None, tense: str, spans: list, repeat: Span | None) -> datetime | None:
@@ -403,22 +426,15 @@ def _ended(said: str, text: str, repeat: Span | None, now: datetime, **how) -> d
     return _with_its_end(said, limit, now, **how) if limit else None
 
 
-def parse_reminder_text(
+def _parsed_text(
     text: str, now: datetime, *, locale: str | None = None, known: dict | None = None, tense: str = "future"
 ) -> dict | None:
-    """A reminder from a sentence `resolve` reads, with no model, or None.
-
-    {"text", "due_at", "priority", "source"}, and "recurring" ("daily",
-    "weekly", "monthly") when the sentence repeats ("water the plants every
-    tuesday"): the shape of `reminder_parser.parse_relative`. The text keeps
-    the sentence's own words minus the time; a sentence that was only a time
-    keeps itself, since an empty reminder is worse than a redundant one.
-    """
+    """`parse_reminder_text`, inside the sentence its bare hours are read by."""
     said = text  # "at 10 to 4pm" is asked as it was written, not as the window it was read as
     text = window_start(text)
     if tense == "future" and (missing := no_such_day(text.lower(), now.date())):
         return _asked_for_a_day(text, missing)
-    spans = [s for s in recognise(text, now=now, locale=locale, tense=tense, known=known, bare_hours=True) if s.rank == 0]
+    spans = _spans_of(text, now, locale=locale, tense=tense, known=known)
     read = spans
     due_text, spans = _due_words(text, spans) if tense == "future" else (text, spans)
     repeat = _its_repeat(spans)
@@ -438,14 +454,29 @@ def parse_reminder_text(
     if ask:
         return {**parsed, "ask": ask}
     _repeat_and_alert(parsed, repeat, spans)
-    return _no_holidays(parsed, now, locale)
+    return _no_holidays(parsed, _from_start(spans, now), locale)
 
 
-def _no_holidays(parsed: dict, now: datetime, locale: str | None) -> dict:
+def parse_reminder_text(
+    text: str, now: datetime, *, locale: str | None = None, known: dict | None = None, tense: str = "future"
+) -> dict | None:
+    """A reminder from a sentence `resolve` reads, with no model, or None.
+
+    {"text", "due_at", "priority", "source"}, and "recurring" ("daily",
+    "weekly", "monthly") when the sentence repeats ("water the plants every
+    tuesday"): the shape of `reminder_parser.parse_relative`. The text keeps
+    the sentence's own words minus the time; a sentence that was only a time
+    keeps itself, since an empty reminder is worse than a redundant one.
+    """
+    with heard_in(text):
+        return _parsed_text(text, now, locale=locale, known=known, tense=tense)
+
+
+def _no_holidays(parsed: dict, after: datetime, locale: str | None) -> dict:
     """A working day is no bank holiday, where the country is known."""
     rule = parsed.get("recurring", "")
     if "BYSETPOS=" in rule and "X-SKIP=" not in rule and (token := holiday_token(locale)):
-        return _off_the_left_out(parsed, leaving_out(rule, token), now)
+        return _off_the_left_out(parsed, leaving_out(rule, token), after) or parsed
     return parsed
 
 

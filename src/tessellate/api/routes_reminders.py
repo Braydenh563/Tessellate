@@ -12,7 +12,7 @@ from fastapi import APIRouter, Depends, File, Form, HTTPException, Query, Respon
 
 from tessellate.api import bounds, paging, typed_line
 from tessellate.entry import reminder_events
-from tessellate.api.reminder_calendar import calendar_repeat, complete_or_refuse, ics_response, ics_time
+from tessellate.api.reminder_calendar import calendar_repeat, complete_or_refuse, ics_response, times_of
 from tessellate.entry.reminder_detail_schemas import DetailIn
 from tessellate.entry.schemas import not_blank
 from pydantic import BaseModel, Field, model_validator
@@ -281,12 +281,14 @@ def calendar_links(reminder_id: int, session: Session = Depends(get_session)) ->
     .ics file, saved here, keeps its description (`_event_details`)."""
     reminder = _existing(session, reminder_id)
     end = reminder.end_at or reminder.due_at + timedelta(minutes=15)
+    written, start, stop = times_of(reminder)
     google = {
         "action": "TEMPLATE",
         "text": reminder.text,
-        "dates": f"{ics_time(reminder.due_at)}/{ics_time(end)}",
+        "dates": f"{start}/{stop}",
+        **({"ctz": written.zone} if written.zone else {}),
     }
-    if rule := calendar_repeat(reminder.recurring, loaded_users_clock(reminder.due_at).date(), reminder.repeat_day):
+    if rule := calendar_repeat(reminder.recurring, loaded_users_clock(reminder.due_at).date(), reminder.repeat_day, written):
         google["recur"] = f"RRULE:{rule}"
     outlook = {
         "path": "/calendar/action/compose",

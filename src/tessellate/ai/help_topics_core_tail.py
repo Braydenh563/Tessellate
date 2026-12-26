@@ -1924,6 +1924,7 @@ TAIL_TOPICS.extend(
                 "The box on Reminders takes a sentence, such as \"Call mum tomorrow evening, high priority\". Enter or Add works out the time and the priority.\n"
                 "## Times and repeats\n- \"tomorrow at 5pm\", \"next Friday\", \"on Halloween\", \"tonight\", \"in 20 minutes\" or \"every Tuesday\" are read with no AI.\n"
                 "- They show as chips before Enter. Press one to leave it as words. With no day or time it asks.\n"
+                "- An hour alone is read by its words: a party at 7 is the evening. Make it 7 am swaps it.\n"
                 "- More options has a priority, a repeat (once, daily, weekly or monthly) and Quick set.\n"
                 "- Quick set: in 30 min, in 1 hour, in 3 hours, tonight 7pm, tomorrow at your usual time or 2pm, this weekend, next week.\n"
                 "- More options also adds details, place, people and importance. Make it an event adds an end, and may be past. Editing one keeps its length when the start moves.\n"
