@@ -407,13 +407,15 @@ Object.assign(LAZY_MODULES, {
   //: The hero's menu and its clock's look (dash-hero.js), after the dashboard's first draw.
   dashHero: ["/css/dash-hero-lazy.css", "/js/dash-hero.js"],
   //: Its Boards & maps widget (INBOX 553(d)): see dash-boards.js.
-  meetings: ["/css/meetings-lazy.css", "/js/media-late.js", "/js/filed.js", "/js/meetings.js", "/js/meetings-wrap.js", "/js/meetings-recordings.js", "/js/meetings-recordings-more.js", "/css/file-preview-lazy.css", "/js/side-pane.js", "/js/meetings-recordings-page.js"],
-  dashBoards: ["/js/notes-list-late.js", "/js/picture-name.js", "/js/chat-picker.js", "/js/dash-boards.js"],
+  meetings: ["/css/meetings-lazy.css", "/css/goals-lazy.css", "/js/list-kit.js", "/js/media-late.js", "/js/filed.js", "/js/meetings.js", "/js/meetings-wrap.js", "/js/meetings-before.js", "/js/meetings-recordings.js", "/js/meetings-recordings-more.js", "/css/file-preview-lazy.css", "/js/side-pane.js", "/js/meetings-recordings-page.js"],
+  dashBoards: ["/js/notes-list-late.js", "/js/picture-name.js", "/js/pick-row.js", "/js/chat-picker.js", "/js/dash-boards.js"],
   dashArt: ["/css/dash-art-lazy.css", "/js/dash-art-still.js", "/js/dash-art-sky.js", "/js/dash-art-touch.js", "/js/dash-art.js"],
   //: The Appearance quick panel (appearance-panel.js, INBOX 1435).
   appearancePanel: ["/css/appearance-panel-lazy.css", "/css/appearance-panel-own-lazy.css", "/js/appearance-panel.js"],
   //: Settings, Appearance, Glass controls: the icon buttons' glass, fetched only while the switch is on.
   glassControls: ["/css/glass-controls-lazy.css"],
+  //: The controls another device, or Docker, cannot use (held-back.js's header).
+  heldBack: ["/js/held-back.js"],
   //: Ask, Chat and the Guide's screen context (screen-context.js's header).
   screenContext: ["/js/screen-context.js"],
   //: Word-style equation fields, MathLive and its glue (math-field.js's header; INBOX 1473 a):
@@ -531,6 +533,8 @@ LAZY_MODULES.chatCopy = [...LAZY_MODULES.chatTurn, ...LAZY_MODULES.pictureFrame,
 Object.assign(LAZY_MODULES, {
   //: Who an "@" means: the menu's rows, the chips in drawn text, the peek (mention.js's header).
   mention: ["/js/mention.js"],
+  //: "Link Ada Lovelace?" under a name typed without "@" (name-offer.js).
+  nameOffer: ["/css/library-lazy.css", "/js/picture-name.js", "/js/editor.js", "/js/mention.js", "/js/name-offer.js"],
   //: The board's sidebar, layers and shape picker (L-whiteboard-2500), fetched by the first use of any of them.
   boardSide: [
     ...LAZY_MODULES.boards,

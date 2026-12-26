@@ -36,6 +36,7 @@ const W = +(process.env.W || 1440), H = +(process.env.H || 900);
     for (let i = 0; i < 40; i++) { await page.mouse.wheel(0, 300); await page.waitForTimeout(25); }
     // Touch contexts ignore the wheel: scroll the real scroller directly.
     await page.evaluate(() => { const t = window.__t; if (t && t.scrollHeight > t.clientHeight + 800 && t.scrollTop < 500) t.scrollTop = 3000; });
+    await page.evaluate(() => { if (window.__t?.closest('#tab-documents')) window.__t.scrollTop -= 40; });
     await page.waitForTimeout(700);
     const before = await page.evaluate(() => ({ top: window.__t && window.__t.scrollTop, vis: document.getElementById('scroll-top').classList.contains('visible') }));
     let hit = null, after = null;
@@ -64,6 +65,9 @@ const W = +(process.env.W || 1440), H = +(process.env.H || 900);
   const small = await page.evaluate(() => document.getElementById('scroll-top').classList.contains('visible'));
   await page.evaluate((q) => { const e = document.querySelector(q); e.scrollTop = e.clientHeight * 3; }, sc);
   await page.waitForTimeout(700);
+  //: A narrow document holds the arrow while you read on and shows it as you head back (`docReadingOn`).
+  await page.evaluate((q) => { document.querySelector(q).scrollTop -= 40; }, sc);
+  await page.waitForTimeout(500);
   const dBefore = await page.evaluate((q) => ({ top: document.querySelector(q).scrollTop, vis: document.getElementById('scroll-top').classList.contains('visible') }), sc);
   let dHit = null, dAfter = null, kept = null;
   if (dBefore.vis) {

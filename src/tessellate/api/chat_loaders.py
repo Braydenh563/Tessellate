@@ -14,6 +14,7 @@ from tessellate.core import deps, text_memo
 from tessellate.core.config import loaded_users_clock
 from tessellate.core.database import Category, Entry, writes
 from tessellate.core.read_scope import scope
+from tessellate.entry import reminder_events
 from tessellate.repo import chat_pool as chat_pool_repo
 from tessellate.repo import reminders as reminder_repo
 
@@ -107,7 +108,7 @@ def _reminders(session: Session) -> list[dict]:
 
     rows = reminder_repo.every(session, include_done=True, limit=300)
     return [{"id": r.id, "text": r.text, "due_at": wall(r.due_at), "done": r.done, "entry_id": r.entry_id, "priority": r.priority,
-             "created_at": wall(r.created_at), "done_at": wall(r.done_at), "kind": r.kind or "reminder", "end_at": wall(r.end_at), "location": r.location or "",
+             "created_at": wall(r.created_at), "done_at": wall(r.done_at), "kind": reminder_events.said_kind(r), "end_at": wall(r.end_at), "location": r.location or "",
              "recurring": r.recurring, "repeat_day": r.repeat_day, "skip_dates": r.skip_dates} for r in rows]
 
 

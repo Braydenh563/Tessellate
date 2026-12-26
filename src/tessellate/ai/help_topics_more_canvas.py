@@ -101,7 +101,7 @@ CANVAS_TOPICS: list[dict] = [
             "- {keys:undo} undoes it in one step.\n"
             "## Boundaries and notes\n- To box topics that are not one branch, select them (Ctrl-click or a box) and choose Draw a boundary round the selected topics in the topic's menu or {keys:palette}.\n"
             "- Box this branch has a Fill the boundary row that cycles seven colours.\n"
-            "- Add a sticky note… pins up to 200 characters beside a topic. Both export with the map.\n"
+            "- Add a sticky note… pins a short note beside a topic. Both export with the map.\n"
             "## Cards that are not joined\n- A bar in free space offers to make loose cards and topics branches of the centre topic, in one press; {keys:undo} puts them back.\n"
             "- Its X leaves them as they are. It comes back for a new one, or when you choose Make loose cards branches in the More sheet.\n"
             "## Find a command\n- To find any command of a board or map by name, type in the filter field at the top of the More sheet."

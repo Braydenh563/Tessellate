@@ -1123,3 +1123,9 @@ button.answer-grounding-thumb:is(:focus-visible, :has(:focus-visible)) {
 .reply-layout-open {
   text-align: start;
 }
+/* The Guide's head holds no actions, so the label has the row: at half of it a phone read "Composer, from your no...". */
+.help-chat-msg > .msg-role > .reply-by {
+  flex-shrink: 1;
+  min-width: 0;
+  max-width: 16rem;
+}

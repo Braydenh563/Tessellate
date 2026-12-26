@@ -713,7 +713,7 @@ function renderMarkdown(container, text, depth = 0, base = 0) {
       li.dataset.srcLine = blockLine;
       let itemText = entry.text;
       // GFM task list: "- [ ] item" / "- [x] done" → a real checkbox.
-      const task = itemText.match(/^\[([ xX])\]\s+(.*)$/);
+      const task = mdList.box(itemText);
       if (task) {
         li.className = "md-task";
         const box = document.createElement("input");

@@ -45,7 +45,7 @@ from typing import Any
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from tessellate.core import atomic_io, crypto, events, paths, sync_state
+from tessellate.core import atomic_io, crypto, events, limits, paths, sync_state
 from tessellate.core.database import Entry, impersonate_workspace, utcnow
 from tessellate.core.jsontext import json_file_dict
 from tessellate.entry import (
@@ -67,7 +67,7 @@ FILE_SUFFIX = ".json"
 FILES_SUFFIX = "-files"
 STATE_FILE = "folder_sync_state.json"
 #: The quietest folder a person can point this at still has to hold a passphrase worth the name.
-MIN_PASSPHRASE = 8
+MIN_PASSPHRASE = limits.MIN_PASSPHRASE
 _OPEN_ERRORS = (crypto.DecryptionError, ValueError, KeyError, TypeError, OSError)
 
 

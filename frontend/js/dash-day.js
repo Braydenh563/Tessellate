@@ -12,7 +12,8 @@
     try {
       day = await apiJson(refined ? "/insights/day?refine=1" : "/insights/day", { silent: true });
     } catch {
-      box.replaceChildren();
+      //: A failed re-ask keeps the digest already shown.
+      if (!refined) box.replaceChildren();
       return;
     }
     //: The dashboard's own list (`.dash-list`): every line opens where it came
@@ -22,6 +23,7 @@
     const opens = {
       //: The reminder a line quotes, or the first of the ones a number counts (`opens`), in its list.
       due: (line, at = 0) => openThing("reminder", line.source?.reminder_id ?? line.opens?.[at]),
+      meetings: (line) => openThing("note", line.source.entry_id),
       questions: async () => {
         await switchTab("notes");
         showNotesSection("questions");
@@ -79,6 +81,7 @@
     //: engine's lines show at once; with a model running (and Save power off) the
     //: count lines are reworded by it only where every number and link survived,
     //: so a slow model never holds the dashboard back.
+    if (refined && day.later && (box.dayTries = (box.dayTries || 0) + 1) < 5) setTimeout(() => box.isConnected && renderDayDigest(box, true), day.later * 1000 + 500);
     if (!refined && !box.dataset.refined) {
       box.dataset.refined = "1";
       pageArrives.after(() => renderDayDigest(box, quietBox, true));

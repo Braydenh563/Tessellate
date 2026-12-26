@@ -134,6 +134,12 @@ def started(monkeypatch, tmp_path):
     monkeypatch.setattr(launcher, "_claim_notebook", lambda: did.append("claimed"))
     monkeypatch.setattr(launcher, "_run_server", lambda: did.append("served"))
     monkeypatch.setattr(launcher, "_run_desktop", lambda **kw: did.append(kw))
+
+    def leave():  # the real one ends the process
+        did.append("left")
+        raise SystemExit(0)
+
+    monkeypatch.setattr(launcher, "_leave", leave)
     monkeypatch.setattr("tessellate.core.instance_lock.release", lambda: did.append("released"))
     monkeypatch.setattr("tessellate.core.reminder_notifier.start", lambda *a, **k: did.append("announcing"))
     monkeypatch.setattr("webbrowser.open", lambda url: did.append(url))
@@ -149,8 +155,9 @@ def test_without_a_tray_only_the_app_runs_and_it_announces_reminders_itself(star
 
 def test_with_a_tray_the_window_is_made_hidden(started, monkeypatch):
     monkeypatch.setattr(start_with, "has_tray", lambda: True)
-    launcher._run_in_background()
-    assert started == [{"hidden_relaunch": True, "background": True}]
+    with pytest.raises(SystemExit):
+        launcher._run_in_background()
+    assert started == [{"hidden_relaunch": True, "background": True}, "left"], "the process ends with its window"
 
 
 def test_one_already_running_is_left_alone(started, monkeypatch):

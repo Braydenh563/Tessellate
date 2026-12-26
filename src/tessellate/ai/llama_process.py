@@ -276,9 +276,7 @@ def _touch() -> None:
     _last_use = clock()
     if _timer is not None:
         _timer.cancel()
-    _timer = threading.Timer(IDLE_STOP_SECONDS, idle_check)
-    _timer.daemon = True
-    _timer.start()
+    _timer = jobs.timer(IDLE_STOP_SECONDS, idle_check)
 
 
 def idle_check() -> bool:

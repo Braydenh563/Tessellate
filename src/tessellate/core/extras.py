@@ -496,6 +496,7 @@ def _status_row(extra: Extra) -> dict:
     return {
         "id": extra.id,
         "label": extra.label,
+        "says": vars(extra)["label"],  # as it is written, so the page can show either name (names.js)
         "enables": extra.enables,
         "size": extra.size,
         "caveat": _caveat(extra, installed),

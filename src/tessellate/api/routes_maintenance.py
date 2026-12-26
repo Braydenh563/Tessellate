@@ -16,7 +16,7 @@ from fastapi import APIRouter, Depends, HTTPException, Request
 from pydantic import BaseModel
 
 from tessellate.api.routes_files import reveal_folder
-from tessellate.api.this_computer import this_computer_only
+from tessellate.api.this_computer import runs_on_this_computer, this_computer_only
 from tessellate.core import deps, doctor, maintenance, netbind, start_with
 from tessellate.core.subproc import NO_WINDOW
 from tessellate.search import websearch
@@ -72,7 +72,7 @@ class ReinstallBody(BaseModel):
     enabled: bool
 
 
-@router.post("/system/reinstall-on-start", dependencies=_HOST)
+@router.post("/system/reinstall-on-start", dependencies=[Depends(runs_on_this_computer)])
 def reinstall_on_start(body: ReinstallBody) -> dict:
     """Leave (or take back) the marker start.sh and start.bat read as
     `--reinstall` once. The packaged app has no .venv to rebuild."""
@@ -84,7 +84,7 @@ def reinstall_on_start(body: ReinstallBody) -> dict:
     return {"reinstall_pending": maintenance.set_reinstall(_data_dir(), body.enabled)}
 
 
-@router.post("/system/open-logs-folder", dependencies=_HOST)
+@router.post("/system/open-logs-folder", dependencies=[Depends(runs_on_this_computer)])
 def open_logs_folder() -> dict:
     """Open the launcher logs. From any shell on this computer, not only the
     desktop window: a browser tab started by start.sh is who needs them most,
@@ -94,7 +94,7 @@ def open_logs_folder() -> dict:
     return {"path": str(folder)}
 
 
-@router.post("/system/open-notification-settings", dependencies=_HOST)
+@router.post("/system/open-notification-settings", dependencies=[Depends(runs_on_this_computer)])
 def open_notification_settings() -> dict:
     """The system's own notification page, on this computer. The address is
     a constant per system and nothing from the request reaches it."""
@@ -119,7 +119,7 @@ class StartWithBody(BaseModel):
     on: bool
 
 
-@router.post("/system/start-with-computer", dependencies=_HOST)
+@router.post("/system/start-with-computer", dependencies=[Depends(runs_on_this_computer)])
 def start_with_computer(body: StartWithBody) -> dict:
     """The system's own start-up entry, written or removed; it acts at the next sign-in (core/start_with.py)."""
     try:
@@ -135,7 +135,7 @@ def start_with_computer(body: StartWithBody) -> dict:
         raise HTTPException(status_code=500, detail="Could not change the start-up list. Check that your home folder is writable.") from exc
 
 
-@router.post("/system/desktop-shortcut", dependencies=_HOST)
+@router.post("/system/desktop-shortcut", dependencies=[Depends(runs_on_this_computer)])
 def desktop_shortcut() -> dict:
     """The shortcut `start --shortcut` makes, at the same path."""
     try:

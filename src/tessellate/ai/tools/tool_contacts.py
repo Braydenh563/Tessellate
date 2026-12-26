@@ -11,7 +11,7 @@ from datetime import datetime
 from sqlalchemy.orm import Session
 
 from tessellate.ai.tools._common import ToolError, ToolSpec
-from tessellate.entry import people_names
+from tessellate.entry import contact_people, people_names
 from tessellate.repo import Conflict, Invalid, NotFound, contacts, other_names
 from tessellate.repo.contacts import DETAIL_KINDS
 
@@ -25,14 +25,14 @@ def find(session: Session, ref) -> dict:  # noqa: ANN001
     if not text:
         raise ToolError("Say which contact: their name")
     called = lambda r: [n.casefold() for n in (r["name"] or "", *r["also_called"])]  # noqa: E731
-    rows = [r for r in contacts.listing(session) if any(text in name for name in called(r))]
+    #: The private ones go before anything is compared: an answer that differs for one would say it is there.
+    kept_back = contact_people.left_out(session)
+    rows = [r for r in contacts.listing(session) if any(text in name for name in called(r)) and not kept_back(contacts.get(session, r["id"]))]
     rows = [r for r in rows if text in called(r)] or rows
     if not rows:
         raise ToolError(f"I found no contact called “{ref}”")
     if len(rows) > 1:
         raise ToolError(f"{len(rows)} contacts match “{ref}”: " + "; ".join(r["name"] for r in rows[:5]))
-    if rows[0]["is_private"]:
-        raise ToolError(f"“{rows[0]['name']}” is private, so Chat leaves it alone")
     return rows[0]
 
 

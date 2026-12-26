@@ -19,10 +19,19 @@ from __future__ import annotations
 
 import re
 
-_BOX = re.compile(r"^([ \t]*)((?:[-*+]|\d{1,3}[.)])[ \t]+)\[([ xX])\][ \t]*(.*)$")
+from tessellate.core import task_line
+from tessellate.entry.manager_text import wiki_plain
+
+_BOX = task_line.PARTS
 _FENCE = re.compile(r"^[ \t]*(```|~~~)")
 _SOMEDAY = re.compile(r"(?:^|(?<=\s))#someday\b[ \t]*", re.I)
 _PRIORITY = re.compile(r"(?:^|(?<=\s))!(high|low)\b[ \t]*", re.I)
+#: The citation the Summarise pass writes after a line it filled in:
+#: `, from “the words it came from”`. Read off before the line's due is
+#: parsed, so a quoted "by Friday" never sets a reminder's day.
+#: Read by hand, not one regex: a `[^”]*` tried from every "from “" in a
+#: long line is quadratic (CodeQL polynomial regex).
+_CITE_OPEN = re.compile(r"from[ \t]+“")
 SOMEDAY_TAG = "someday"
 MAX_TASK = 300
 
@@ -38,6 +47,30 @@ def shown(words: str) -> str:
 
 def without_someday(words: str) -> str:
     return _SOMEDAY.sub("", words)
+
+
+def strip_cite(text: str) -> str:
+    """The line without its `, from “...”` tail: the first "from “" after the
+    line's second-last closing quote, with the comma and spaces before it."""
+    text = text or ""
+    said = text.removesuffix("\n").rstrip(" \t")
+    if not said.endswith("”"):
+        return text.strip()
+    found = _CITE_OPEN.search(said, said.rfind("”", 0, len(said) - 1) + 1)
+    if not found:
+        return text.strip()
+    head = said[: found.start()].rstrip(" \t")
+    return head.removesuffix(",").strip()
+
+
+def said(words: str) -> str:
+    """A task as a reminder says it: no marks, a link by the words it draws, and not the citation a summary wrote."""
+    return wiki_plain(strip_cite(shown(words)))
+
+
+def key(words: str) -> str:
+    """What joins a reminder to its task: the two say the same words. Every reader of the join asks this."""
+    return " ".join(said(words).split())[:MAX_TASK].rstrip().casefold()
 
 
 def without_marks(text: str) -> str:
@@ -207,14 +240,14 @@ def _find(text: str, line: int, words: str) -> tuple[int, re.Match]:
 
 def _rewritten(text: str, number: int, line: str) -> str:
     lines = text.split("\n")
-    lines[number] = line
+    lines[number] = line.rstrip("\r") + "\r" * lines[number].endswith("\r")  # a CRLF note stays one
     return "\n".join(lines)
 
 
 def tick(text: str, line: int, words: str, done: bool) -> str:
     number, found = _find(text, line, words)
-    mark = "x" if done else " "
-    return _rewritten(text, number, f"{found.group(1)}{found.group(2)}[{mark}] {found.group(4)}".rstrip())
+    said, mark = found.string, "x" if done else " "  # only the box changes
+    return _rewritten(text, number, said[: found.start(3)] + mark + said[found.end(3) :])
 
 
 def park(text: str, line: int, words: str, someday: bool) -> str:

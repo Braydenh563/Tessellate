@@ -94,6 +94,7 @@
     field.placeholder = label;
     field.setAttribute("aria-label", ariaLabel);
     field.autocomplete = "off";
+    field.dataset.mention = "";
     const go = el("button", "small list-add-go", "Add");
     go.type = "submit";
     form.append(glyph("plus"), field, go);

@@ -389,6 +389,7 @@ li.priority-low .reminder-text {
 }
 #reminder-groups .reminder-facts > .chip > .ph-text {
   min-width: 0;
+  line-height: 1.4; /* the chip's own is 1, and hiding what overflows cut the tail off a g */
   overflow: hidden;
   text-overflow: ellipsis;
 }
