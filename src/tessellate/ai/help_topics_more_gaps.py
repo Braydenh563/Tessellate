@@ -662,7 +662,7 @@ GAPS_TOPICS.append(
             "- Settings, Appearance, Screensaver has a card for each scene, with a live preview.\n"
             f"{_scenes_said(full='Full scenes', light='Light scenes, for a bright room')}"
             "- The companion you chose lives in the full scenes and has its own day there.\n"
-            "- Each start is another place: a wood, a road, a sea floor, what a train passes.\n"
+            "- Each start is another place: a wood, a sea floor, what a train passes, a quarter of Atlantis.\n"
             "- In Above the Earth it is day and night where it is now, and the moon has its real shape.\n"
             "## Make it yours\n- Each scene has its own choices: its hour, who is in it, its colours and how much moves.\n"
             "- Show or hide the time and the app's logo.\n- Shuffle goes through the scenes you tick, another every 5 minutes until it dims. Change scene sets how often, or only at each start.\n"

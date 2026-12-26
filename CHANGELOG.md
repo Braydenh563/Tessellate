@@ -9,6 +9,9 @@ below). Versioning is `0.x` while the app stabilises.
 
 - Animated backgrounds have depth: they lean away from the mouse, near things more than far ones. Settings, Appearance, Animated background has a switch for it, and it stays level when motion is reduced.
 - Three new animated backgrounds: Contour lines, a map of hills that slowly move; Raked sand, a stone garden that is always being raked; and Marbled paper, inks on water that are combed and stirred into another sheet each time.
+- Two new animated backgrounds: Contour lines, a map of hills that slowly move, and Raked sand, a stone garden that is always being raked.
+- A new screensaver, Atlantis: down the streets of a drowned city, another quarter each time, with a shoal round the towers and jellyfish for lanterns. By night the windows remember being lit, in a tide that crosses the city, and now and then the city stands for a moment as it was.
+- Screensavers: the time and date stay easy to read as the ground goes by. What is under them is looked at every five seconds instead of once a minute, near things too, and the shade behind the date's first letters is whole.
 - A new screensaver, Above the Earth: a space station's round window with the real coasts, towns and moon, and day and night where they are now.
 - A new screensaver, Train window: a seat in an old carriage with a lamp and tea, and the land going by, with tunnels and other trains.
 - A new screensaver, Train window: a seat in an old carriage with a lamp and tea, and the land going by, with tunnels and other trains. Each journey is another: farmland, a coast with a lighthouse, mountains, a desert or the edge of a city, in one of four carriages.
