@@ -92,6 +92,9 @@
   take `role="button"`), so it is read as something to press. -->
               <h2 class="chat-title-line"><button type="button" id="chat-title" class="chat-title"
                 title="Click to rename this conversation">New chat</button></h2>
+              <button type="button" id="chat-help-toggle" class="icon-only ghost small graph-help-toggle"
+                data-help-for="chat-help" aria-controls="chat-help" aria-expanded="false"
+                title="About this chat" aria-label="About this chat"><i class="ph ph-question" aria-hidden="true"></i></button>
               <span class="chat-subline">
                 <!-- A button, not a `<span>`. Its own tooltip already read
   "change it in Settings -> Models", so the app knew this is
@@ -187,9 +190,6 @@
   where the list's own New chat is a press further away. -->
               <button type="button" id="chat-new-head" class="ghost small icon-only"
                 title="New chat" aria-label="New chat"><i class="ph ph-plus" aria-hidden="true"></i></button>
-              <button type="button" id="chat-help-toggle" class="icon-only ghost small graph-help-toggle"
-                data-help-for="chat-help" aria-controls="chat-help" aria-expanded="false"
-                title="About this chat" aria-label="About this chat"><i class="ph ph-question" aria-hidden="true"></i></button>
               <div class="help-body hidden" id="chat-help" role="dialog" aria-label="About this chat" data-guide="ask-chat#Let it change things">
                 <p>Ask about your notes in plain words and see which notes the answer used.</p>
                 <ul>

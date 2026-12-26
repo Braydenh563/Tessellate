@@ -302,6 +302,7 @@ MORE_TOPICS: list[dict] = [
             "## The More sheet\n- More opens a sheet with the other tabs first.\n"
             "- Then come Ask the agent, Commands, Guide, Agent activity while the agent runs, and Settings.\n"
             "- More is lit while one of its pages is showing, and carries the count of reminders due.\n"
+            "## The top of a page\n- A page's filters, sort and extra buttons are in the ... beside its title.\n"
             "## Moving around\n- Press the tab you are on again to go back to the top of its page.\n"
             "- The bar shrinks to icons while you scroll down and gets its words back on the way up.\n"
             "- The app menu (the three dots at the top right) holds Forward, Recent places, Redo and Find.\n"

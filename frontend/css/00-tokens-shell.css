@@ -2599,17 +2599,8 @@ header#top-bar:has(.ai-status-wrap:hover, .ai-status:focus-visible, .ai-status-p
   gap: var(--space-1);
   padding: 2px;
   border-radius: var(--radius-lg);
-  /* A well, not a slab. Every raised surface in the app now carries a lit top
-     edge; a bar of tabs is the opposite kind of thing, a channel the active
-     tab sits *in*, so its edge is shaded along the top and lit along the
-     bottom -- the same light, from the same direction, hitting a recess. That
-     inversion is what makes the raised tab read as raised. The chip recess,
-     not `--field-inset`: dark's 28% black read as a black slab (the owner,
-     2026-12-13, lane WL). */
-  background: var(--chip-bg);
-  box-shadow:
-    inset 0 1px 2px var(--field-inset),
-    inset 0 -1px 0 var(--glass-edge);
+  /* No ground and no edge of its own (DESIGN.md, "Page anatomy" 8: the frame is quieter than the page). It was a well,
+     and a boxed track with an outlined tab in it was as loud as the page's title. */
   /* Scroll rather than wrap when the window is genuinely too narrow.
      min-width:0 is what actually lets a flex item shrink below its content.
      The tabs are still the LAST thing to give up space, everything beside
@@ -2752,6 +2743,7 @@ header#top-bar:has(.ai-status-wrap:hover, .ai-status:focus-visible, .ai-status-p
      pins stays the only place the page inset is set for everyone else. */
   padding-left: var(--page-gutter);
   padding-right: var(--page-gutter);
+  scrollbar-gutter: stable;
   /* The page is the scrolling element, not the window (§36A). `min-height: 0`
      is what lets a flex item shrink below its content and therefore scroll at
      all: without it the item grows to fit and the overflow never engages. */
@@ -2785,7 +2777,75 @@ header#top-bar:has(.ai-status-wrap:hover, .ai-status:focus-visible, .ai-status-p
    the rhythm between them. */
 .tab-page>.card,
 .tab-page>.card.placeholder {
-  margin: 0 0 var(--space-6);
+  margin: 0;
+}
+/* **One frame** (DESIGN.md, "Page anatomy" 3; L-ui-modernisation-6953). Every page's card stands on the same four
+   edges, whatever is in it. Measured with real scrollbars at 1440: three right edges (1418, 1422, 1432) and feet from
+   310 to 855. What scrolls, the page or its part under the sub-tabs, reaches the window's edge and keeps the room of
+   its bar, which stands in the gutter; the card fills what is left. */
+#tab-notes,
+#tab-library {
+  padding-right: var(--page-gutter);
+  scrollbar-gutter: auto;
+}
+#tab-notes .layout > .tab-main,
+.tab-page > .library-view-section,
+#wb-boards-landing {
+  margin-right: calc(-1 * var(--page-gutter));
+  padding-right: var(--page-gutter);
+  scrollbar-gutter: stable;
+}
+/* `--ring-room` on the other sides: the scroller clips a focus ring that stands on its edge. */
+#tab-notes .layout > .tab-main,
+.tab-page > .library-view-section {
+  margin-left: calc(-1 * var(--ring-room));
+  padding-left: var(--ring-room);
+}
+.tab-page > .library-view-section,
+.tab-page > #library-view-whiteboard:not(.wb-fullscreen) {
+  width: calc(100% + var(--ring-room) + var(--page-gutter));
+  max-width: calc(var(--content-max) + var(--ring-room) + var(--page-gutter));
+  margin-block: calc(-1 * var(--ring-room));
+  padding-block: var(--ring-room);
+}
+/* The board's own canvas does not scroll; its gallery does. */
+#library-view-whiteboard {
+  padding-right: var(--page-gutter);
+  scrollbar-gutter: auto;
+}
+#tab-notes .layout > .tab-main {
+  display: flex;
+  flex-direction: column;
+}
+#tab-notes .layout > .tab-main > .card {
+  flex: 1 0 auto;
+}
+#tab-notes .layout > .tab-main > .card,
+.library-view-section > .card,
+#wb-boards-landing > .card {
+  margin-bottom: 0;
+}
+@supports selector(::-webkit-scrollbar) {
+  @media (hover: hover) and (pointer: fine) {
+    .tab-page,
+    #tab-notes .layout > .tab-main,
+    .tab-page > .library-view-section,
+    #wb-boards-landing {
+      /* The bar stands in the gutter, so the padding is what it leaves. */
+      padding-right: max(0px, calc(var(--page-gutter) - var(--space-3)));
+      scrollbar-width: auto;
+      scrollbar-color: auto;
+      &::-webkit-scrollbar {
+        width: min(var(--space-3), var(--page-gutter));
+      }
+      &::-webkit-scrollbar-thumb {
+        border-width: 1px;
+      }
+    }
+    .tab-page:not(#tab-notes, #tab-library) > .tab-placeholder:first-child {
+      right: max(0px, calc(var(--page-gutter) - var(--space-3)));
+    }
+  }
 }
 .layout {
   display: grid;

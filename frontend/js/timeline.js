@@ -812,9 +812,9 @@ function timelineCountLine(shown, loaded, tail) {
   const said = known && /^\d/.test(tail) ? "" : ` · ${tail}`;
   return `${count} item${shown === 1 && !more && !known ? "" : "s"}${range}${said}`;
 }
-//: The one place that writes the count: the figure is the dock's title (`.dock-chip > strong`), the kinds its hover.
+//: The one place that writes the count: the figure is the dock's title (`.dock-chip > strong`), the kinds its hover; nothing counted, the page's name.
 timelineCountLine.write = (line, [, count, rest = ""] = line.match(/^(.*?)( · .*)?$/)) =>
-  $("timeline-count").replaceChildren(...(count ? [Object.assign(document.createElement("strong"), { textContent: count })] : []), rest);
+  $("timeline-count").replaceChildren(...[["strong", count || "Timeline"], ["span", rest]].map(([tag, textContent]) => Object.assign(document.createElement(tag), { textContent })));
 timelineCountLine.show = (loaded, tail, rows) => {
   timelineCountLine.write(rows.length ? timelineCountLine(rows.length, loaded, tail) : "");
   $("timeline-count").dataset.kinds = timelineKindsText(rows);

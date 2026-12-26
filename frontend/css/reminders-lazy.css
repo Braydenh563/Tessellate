@@ -5,31 +5,36 @@
    A one-line field 1,350px wide over a list whose dates stood 900px from
    their words was two things nobody's eye could cross. From 1100 the form is
    a rail at the list's left (the rail the Notes and Library tabs have) and
-   the list takes the rest, to a width a row is still one glance across. */
+   the list takes the rest. The two stand on the page's own four edges ("One
+   frame", 00-tokens-shell.css): the pair began at 203 where every page
+   begins at 60 (1920), and the rail ended at 704 of 855 (1440). */
 @media (min-width: 1100px) {
   #tab-reminders:not(.hidden) {
     display: grid;
-    grid-template-columns: 22rem minmax(0, 72rem);
-    align-content: start;
+    grid-template-columns: 22rem minmax(0, calc(var(--content-max) - 22rem - var(--space-3)));
+    align-content: stretch;
     justify-content: center;
-    gap: var(--space-4);
-  }
-  #tab-reminders .reminders-card {
-    align-self: start;
-    margin: 0;
+    gap: var(--space-3);
   }
   /* The add form, and the month under it. */
   .reminders-rail {
     position: sticky;
     top: 0;
-    display: grid;
-    align-content: start;
+    display: flex;
+    flex-direction: column;
     align-self: start;
-    gap: var(--space-4);
-    /* The tab's height less the bars round it; past that the rail scrolls
-       and the list stays where it was. */
-    max-height: calc(100dvh - 7rem);
+    gap: var(--space-3);
+    /* What the window shows of the page; past that the rail scrolls and the list stays where it was. */
+    height: calc(var(--page-viewport) - var(--page-top) - var(--page-bottom));
     overflow-y: auto;
+  }
+  .reminders-rail > .card {
+    flex: none;
+    margin: 0;
+  }
+  #reminder-month,
+  #reminder-compose:has(+ .hidden) {
+    flex: 1 0 auto;
   }
   #reminders-new,
   .reminders-new-word {

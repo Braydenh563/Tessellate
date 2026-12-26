@@ -139,8 +139,11 @@ further out. The same hairline `kebabMenu` draws. -->
             <input id="reminder-search" class="search-field-input" type="search" placeholder="Search reminders"
               aria-label="Search reminders: their words, details, place and people" autocomplete="off">
           </div>
+        </div>
+        <div class="dock-arrange">
           <!-- One of three lists, so a seg beside the search (TIMELINE_PLAN decision 28), not a chip row of its own under
-  the bar. In this zone, not the arrange one: a tight bar folds that away into the ⋯. -->
+  the bar. The arrange zone, as on every other page: a phone's bar folds it into the ⋯ (DESIGN.md, "Page
+  anatomy"; it was a third row there). -->
           <div class="seg seg-compact" id="reminder-filter" role="group" aria-label="Which reminders to show">
             <button type="button" class="active" aria-pressed="true" data-filter="open"><i class="ph ph-circle ph-lead" aria-hidden="true"></i> Open</button>
             <button type="button" aria-pressed="false" data-filter="all"><i class="ph ph-list-bullets ph-lead" aria-hidden="true"></i> All</button>

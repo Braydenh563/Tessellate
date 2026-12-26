@@ -1177,9 +1177,17 @@ body.scroll-top-visible .skills-split > .tab-main {
 .skills-split {
   display: grid;
   grid-template-columns: minmax(0, 1fr) 18.75rem;
-  gap: var(--space-6);
+  gap: var(--space-3); /* as `.layout`: every panel stands one gutter from its page */
   align-items: stretch;
-  min-height: 0;
+  min-height: 100%;
+}
+.skills-split > .tab-main {
+  display: flex;
+  flex-direction: column;
+}
+.skills-split > .tab-main > .card {
+  flex: 1 0 auto;
+  margin-bottom: 0;
 }
 /* Reported: the AI Skills page "isnt suitable for smaller resolutions like
    mobile phones", the fixed 18.75rem sidebar column never gave way, so a
@@ -2161,9 +2169,6 @@ dialog[data-panel-moved]::backdrop {
   flex-wrap: wrap;
   --control-h: var(--control-h-body);
 }
-#capture > .row.space-between {
-  margin-bottom: var(--space-4);
-}
 /* **`:not(.menu-item)` is the whole point of this pair of selectors now.**
    These rules were written for the row's own controls and are descendant
    selectors, so they also reached every button inside any popup that opens
@@ -2214,19 +2219,6 @@ dialog[data-panel-moved]::backdrop {
    a control height, and DESIGN.md says so.
    The head rows had the height on the row and nothing on what stood in it,
    which is why a 36px row held a 32px dot beside a 38.8px picker. */
-/* `:not(.graph-help-toggle)`: the round '?' is the one control in these
-   heads that is a circle rather than a control-height button, and this rule
-   set its height alone, which drew it as an oval (INBOX 179, reported
-   twice). Its own size lives with the recipe in 07-whiteboard-misc.css. */
-/* After the heading by sibling rather than `.row:has(> h2) button`: that
-   `:has()` with a classless rightmost compound restyled the whole page on
-   every DOM insertion anywhere (audit FEAT-02). */
-:is(#capture, #writing-room, #ask) > .row > h2 ~ button:not(.graph-help-toggle),
-:is(#capture, #writing-room, #ask) > .row > h2 ~ * button:not(.graph-help-toggle) {
-  height: var(--control-h-lg);
-  padding-block: 0;
-  margin: 0;
-}
 /* **One writing surface**, the recipe `.ask-composer` one panel down already
    uses: one bordered box carries the edge, the inset and the fields inside
    it give theirs up, so a title, a formatting strip and a note box read as
@@ -2610,13 +2602,7 @@ dialog[data-panel-moved]::backdrop {
   margin-top: var(--space-4);
   margin-bottom: 0;
 }
-/* The head row owns the step under itself, exactly as `#capture`'s does (see
-   its rule above), and the status line owns none: it is empty most of the
-   time, and an empty paragraph's own margins were what put 13.6px above the
-   empty state while every other block sat on 9.6. */
-#ask > .row.space-between {
-  margin-bottom: var(--space-4);
-}
+/* Empty most of the time; its own margins put 13.6px above the empty state where every other block sits on 9.6. */
 #ask > p.status {
   margin: 0;
 }
@@ -4515,12 +4501,15 @@ rect.board-minimap-card,
   text-overflow: ellipsis;
   white-space: nowrap;
 }
-/* On a phone the row is two lines: where the note goes beside Private, then
-   the two ways to save it, each half the card. Private keeps its word: the
-   lock alone was an icon nobody could guess. */
+/* On a phone where the note goes is a line of text over one line of buttons: Private on a line with it was a second
+   row of 44px, and the stuck foot, 107px, lay over the Filing select at 390x844. Private keeps its word: the lock
+   alone was an icon nobody could guess. */
 @media (max-width: 599.98px) {
+  .capture-commit-row {
+    row-gap: 0;
+  }
   .capture-commit-row > .capture-space-hint {
-    flex: 1 1 50%;
+    flex: 1 1 100%;
     min-width: 0;
     overflow: hidden;
     text-overflow: ellipsis;
@@ -4528,7 +4517,7 @@ rect.board-minimap-card,
   }
   .capture-commit-row > #save-draft-btn,
   .capture-commit-row > #save-btn {
-    flex: 1 1 40%;
+    flex: 1 1 auto;
   }
   /* The category on a line of its own, as wide as the tags; the two that add to it under it. */
   .capture-filing-row > .select-shell {
@@ -7315,6 +7304,13 @@ input[type="file"] {
   margin: 0;
   white-space: nowrap;
 }
+/* The largest words on the page after a person's own (DESIGN.md, "Page anatomy" 5). */
+.dock-identity h2,
+.dock-chip > strong {
+  color: var(--ink);
+  font-size: var(--text-h3);
+  font-weight: 600;
+}
 
 .help-accordion > details {
   margin: 0;
@@ -7344,12 +7340,12 @@ input[type="file"] {
   font-size: var(--text-sm);
   font-variant-numeric: tabular-nums;
 }
-/* Where the tab above already names the page, its size is the dock's title: the figure in the heading's ink and size,
-   the rest quiet beside it (Graph, Timeline; the Library's sub-tabs write theirs in the `h2`). */
-.dock-chip > strong {
-  color: var(--ink);
-  font-size: var(--text-body);
-  font-weight: 600;
+/* Where the tab above already names the page, its size is the dock's title: the figure in the title's type
+   (`.dock-chip > strong`, above), the rest quiet beside it (Graph, Timeline; the Library writes its own in the `h2`). */
+h2.dock-chip > span {
+  color: var(--muted);
+  font-size: var(--text-sm);
+  font-weight: 400;
 }
 /* Search grows into what is left of the row and never drops below a
    readable width; the row wraps under it before it does. The basis is also
@@ -7687,7 +7683,7 @@ input[type="file"] {
      scarce thing, and a count is the one part of the identity zone that the
      map itself already shows. */
   .dock-identity .dock-link,
-  .dock-identity .dock-chip {
+  .dock-identity .dock-chip:where(:not(h2)) {
     display: none;
   }
 
@@ -9186,6 +9182,10 @@ aside[data-resizable].sidebar-collapsed > :not(.sidebar-collapse-toggle):not(.si
   --glide-fill: var(--accent-soft);
   --glide-ring: var(--pick-ring);
 }
+/* The app's own tabs are the frame: the soft ground says where you are, with no edge. */
+:root:is([data-palette="utilitarian"], [data-palette="paper"], [data-palette="mono"]) #tab-bar {
+  --glide-ring: none;
+}
 /* --- the primary action floats, where a dock has one ----------------------
    Three docks in the app have a single filled action, and only three:
    Graph's "New note", Library's "New document" and Timeline's "Today". On a
@@ -9609,7 +9609,7 @@ aside[data-resizable].sidebar-collapsed > :not(.sidebar-collapse-toggle):not(.si
   background: none;
 }
 
-.dock .dock-identity h2 {
+.dock .dock-identity h2:where(:not(.dock-chip)) {
   flex: 0 0 auto;
   min-width: max-content;
 }
@@ -9950,32 +9950,6 @@ li:has(> .check-row) + li:has(> .check-row) > .check-row {
    than its neighbours (32px against 36px, measured on three docks). */
 .dock .graph-help-toggle,
 .dock [class*="help"][class*="icon-only"] {
-  width: var(--control-h);
-  height: var(--control-h);
-}
-
-/* **A '?' is a circle, in every head that sets its own control height**
-   (INBOX 179: "'?' tooltip circle buttons are ovals again"). Measured
-   across every tab, the Library's sub-tabs, the whiteboard, the documents
-   editor and Settings: fourteen of fifteen were square, and `#draft-help`
-   in the Writing room head came out 32x36, because
-   `#writing-room > .row:has(> h2) button` (an id, a class and an element)
-   outranks `.graph-help-toggle`'s own 2rem and sets only the height. An id
-   plus a class ties that selector and wins on file order, which this file
-   is for. The head's own height, `--control-h-lg`, not the 2.25rem every
-   copy measured before the controls came down to 32px: in Capture's head
-   it stood 36px beside a 32px Template (INBOX 437 (4)). */
-#capture .graph-help-toggle,
-#writing-room .graph-help-toggle,
-#ask .graph-help-toggle {
-  width: var(--control-h-lg);
-  height: var(--control-h-lg);
-  padding: 0;
-}
-/* The Writing room's head is a `.dock` now (DESIGN.md dock recipe): there the
-   '?' is the dock's own control height, 28px beside the More button, not the
-   old head's 32 (dockgrammar621.js measured 32x32 against 28x28). */
-#writing-room .dock .graph-help-toggle {
   width: var(--control-h);
   height: var(--control-h);
 }
@@ -11525,6 +11499,11 @@ li:focus-within > .entry-meta .entry-actions > button.ghost,
   box-shadow: var(--pick-ring);
 }
 
+/* The strip has no box, so its chosen tab has no edge (DESIGN.md, "Page anatomy" 5). */
+:root:is([data-palette="utilitarian"], [data-palette="paper"], [data-palette="mono"]) #top-bar #tab-bar button.active {
+  box-shadow: none;
+}
+
 :root:is([data-palette="utilitarian"], [data-palette="paper"], [data-palette="mono"]) #dash-name-nudge button:hover,
 :root:is([data-palette="utilitarian"], [data-palette="paper"], [data-palette="mono"]) #dash-name-nudge button:is(:focus-visible, :has(:focus-visible)) {
   background: var(--chip-bg);
@@ -12353,19 +12332,12 @@ li:focus-within > .entry-meta .entry-actions > button.ghost,
    Writing room and Ask carry their model picker in their header now (a
    choice about the surface, not the request). On a phone the header has no
    room for it beside its buttons: measured at 390, the Writing room
-   dock's picker and Ask's History button were pushed off screen. Below 600
-   Ask's picker takes its own full-width line under the header's buttons; the
-   Writing room's leaves the bar, one row, and is "Model for this feature" in
+   dock's picker and Ask's History button were pushed off screen. Ask's folds
+   into its More menu with the dock; below 600 the Writing room's leaves the bar, one row, and is "Model for this feature" in
    its More menu. */
 @media (max-width: 599.98px) {
   [data-dock-name="writing-room"] .dock-actions > .select-shell:has(#draft-feature-model) {
     display: none;
-  }
-  #ask .ask-header-actions > .select-shell:has(#ask-feature-model) {
-    order: 9;
-    flex: 1 1 100%;
-    min-width: 0;
-    max-width: none;
   }
   .dock[data-dock-name="dashboard"] {
     flex-wrap: nowrap;
@@ -12397,17 +12369,6 @@ li:focus-within > .entry-meta .entry-actions > button.ghost,
     -webkit-line-clamp: 2;
     -webkit-box-orient: vertical;
     white-space: normal;
-  }
-}
-
-/* Ask's buttons join the title's line and the picker alone takes the next
-   (L384: measured at 390 the group wrapped whole, three lines for two). */
-@media (max-width: 599.98px) {
-  #ask .ask-header-actions {
-    display: contents;
-  }
-  #ask h2 {
-    flex: 1;
   }
 }
 
@@ -14465,7 +14426,7 @@ input[type="file"]:active::file-selector-button {
 
 .tab-placeholder:first-child {
   position: absolute;
-  inset: var(--page-top) var(--page-gutter) var(--page-bottom) var(--page-gutter);
+  inset: var(--page-top) var(--page-gutter) var(--page-bottom);
   height: auto;
   /* `width: auto` so the insets size it: `.tab-page > *`'s 100% ran it 16px past the right gutter. */
   width: auto;
@@ -14745,7 +14706,6 @@ input[type="file"]:active::file-selector-button {
    (a few pixels the first control and the last one stand in). */
 :where(.doc-sidebar-section):is(.doc-sidebar-section, .doc-sidebar .doc-outline-wrap),
 :is(.doc-sidebar .doc-outline-wrap),
-:where(.library-view-section):is(.library-view-section, .doc-sidebar .doc-outline-wrap),
 :where(.doc-list):is(.doc-list, .doc-sidebar .doc-outline-wrap),
 :where(.wb-side-section):is(.wb-side-section, .doc-sidebar .doc-outline-wrap) {
   padding-inline: var(--ring-room);
@@ -14759,7 +14719,6 @@ input[type="file"]:active::file-selector-button {
 }
 
 .doc-sidebar-section,
-.library-view-section,
 .doc-list {
   padding-block: var(--ring-room);
 }
@@ -14883,6 +14842,8 @@ input[type="file"]:active::file-selector-button {
    - the week's day heads stood on the top of their row, which hides down to
      keep its scrollbar gutter: the same room at its top. */
 .sidebar-head h2 {
+  /* A step under the page's title ("Page anatomy" 7). */
+  font-size: var(--text-lg);
   overflow: clip;
   overflow-clip-margin: var(--ring-room);
 }
@@ -15069,22 +15030,11 @@ input[type="file"]:active::file-selector-button {
 }
 
 /* Room: strips of chips and tiles that scroll across (`overflow-x: auto`
-   clips down as well), and the notes page, whose cards stand on its edges
-   under 600. */
+   clips down as well). The pages' own room is in "One frame", 00-tokens-shell.css. */
 :where(.launch-row):is(.launch-row, #tab-notes .layout > .tab-main),
-:where(.library-filters):is(.library-filters, #tab-notes .layout > .tab-main),
-:is(#tab-notes .layout > .tab-main) {
+:where(.library-filters):is(.library-filters, #tab-notes .layout > .tab-main) {
   padding-inline: var(--ring-room);
   margin-inline: calc(-1 * var(--ring-room));
-}
-
-/* The notes column keeps its ring room on the right as padding but no longer
-   takes it back out as a negative margin: that margin pushed the grid's
-   scrollable width 4px past its box (INBOX 1435: scrollWidth 1412 for 1408
-   at 1440, 1003 for 999 at 1024, 368 for 364 at 390). The cards end 4px
-   short of the grid's edge instead; the left edge is unchanged. */
-#tab-notes .layout > .tab-main {
-  margin-right: 0;
 }
 
 @media (max-width: 599.98px) {
@@ -16060,12 +16010,6 @@ header#top-bar[data-scrolled="1"],
   #tab-notes #browse {
     --card-pad-x: 0px;
     --card-pad-y: 0px;
-  }
-  #tab-notes .layout > .tab-main {
-    /* Not 0: the cards stand on this edge, and their focus ring needs
-       `--ring-room` (08-consistency.css, "Ring room"; the margin there takes
-       it back out). */
-    padding-right: var(--ring-room);
   }
   /* The list ends above the floating New note, 53.6px of back-to-top
      clearance being less than the fab's own height, offset and a step. Only
