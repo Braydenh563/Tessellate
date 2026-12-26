@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import re
+
 from fastapi import APIRouter, Depends
 from sqlalchemy.orm import Session
 
@@ -33,7 +35,7 @@ def reminder_brief(reminder_id: int, session: Session = Depends(get_session)) ->
         return {"names": [], "notes": []}
     from tessellate.repo import entities as entities_repo
 
-    named = _named_in(reminder.text, entities_repo.unmerged(session))
+    named = _named_in(reminder.text, entities_repo.unmerged(session), promise_rows.people(session))
     found = entities_repo.newest_notes_naming(
         session, [e.id for e in named], reminder.workspace_id, reminder.entry_id, BRIEF_NOTES
     )
@@ -62,13 +64,27 @@ def reminder_promises(reminder_id: int, session: Session = Depends(get_session))
     }
 
 
-def _named_in(text: str, entities: list) -> list:
+def _alone(text: str, entities: list, people: list[str]) -> set[int]:
+    """The people the words call by a first name nobody else has: "Call Priya", with one Priya in the notebook."""
+    said = set(re.findall(r"[^\W_]+", text.casefold()))
+    full: dict[str, set[str]] = {}
+    for name in people:
+        first, _, rest = people_names.folded(name).partition(" ")
+        if rest and first in said and not people_names.is_ordinary(first):
+            full.setdefault(first, set()).add(people_names.folded(name))
+    only = {next(iter(names)) for names in full.values() if len(names) == 1}
+    return {entity.id for entity in entities if people_names.folded(entity.name) in only} if only else set()
+
+
+def _named_in(text: str, entities: list, people: list[str]) -> list:
     """The entities a reminder's words name. A cheap substring test first: the name's rule is read only for
     names the words already hold, so thousands of entities cost one scan each."""
     words = text.casefold()
+    alone = _alone(text, entities, people)
     return [
         entity
         for entity in entities
-        if any(name.casefold() in words for name in people_names.names_of(entity))
+        if entity.id in alone
+        or any(name.casefold() in words for name in people_names.names_of(entity))
         and people_names.Names(people_names.names_of(entity), person=entity.kind in (None, "person")).first(text)
     ]

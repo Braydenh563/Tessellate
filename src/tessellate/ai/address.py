@@ -20,6 +20,7 @@ error, and cut at `CUT` characters as the dashboard cuts it.
 from __future__ import annotations
 
 import re
+import sys
 from datetime import date
 from functools import cache
 
@@ -59,6 +60,12 @@ def clean(raw: object) -> str:
 
 def name_of(config) -> str:  # noqa: ANN001
     return clean(config.get_preference("display_name", "")) if config is not None else ""
+
+
+def loaded_name() -> str:
+    """The name on the settings the app has loaded, "" when there are none (`config.loaded_user_now`'s way)."""
+    deps = sys.modules.get("tessellate.core.deps")
+    return name_of(deps.peek_config() if deps else None)
 
 
 def asks(text: str) -> str | None:

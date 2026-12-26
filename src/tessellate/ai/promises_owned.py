@@ -1,0 +1,64 @@
+"""An action item with somebody's name on it is owed by them: `- [ ] Send the deposit form @Priya by Friday`, in a meeting.
+
+Everywhere else a tick box is the writer's own ("- [ ] Call @Priya" is theirs to do), so only a meeting's lines are read
+this way (`entry/meetings.py`: the owner is the `@Name`), and only where the name stands beside the task and not inside
+it: "Send @Priya the form" and "Talk to @Priya" are said of the person, not to them."""
+
+from __future__ import annotations
+
+import re
+from datetime import datetime
+
+from tessellate.ai.promises_read import _GIVE, _MAX_SENTENCE, THEIRS, Line, _short, timed, words_of
+from tessellate.entry import meetings
+from tessellate.entry.task_lines import said
+
+#: `@Priya`, `@Priya Shah`, or the link a picked name writes: `[[@Priya Shah]]`, `[[@Priya Shah#4|@Priya Shah]]`.
+_NAME = r"(?:\[\[@(?P<link>[^\[\]|#\n]{1,90})[^\[\]\n]{0,120}\]\]|(?<![\w@])@(?P<bare>[^\W\d_][\w'’-]{0,39}(?: [A-Z][\w'’-]{0,39})?))"
+_FIRST = re.compile(rf"^{_NAME}\s*(?:[:,]\s*)?(?:to\s+|will\s+|should\s+)?")
+_LAST = re.compile(rf"\s*[(,:]?\s*{_NAME}\)?$")
+#: Words a name after them belongs to: "Send it to @Priya".
+_LEADS_ON = re.compile(r"(?:^|\s)(?:to|with|for|from|about|of|by|at|and|or|on|ask|tell|remind|call|ring|phone|text|email|message|meet|thank|invite|chase|brief)$", re.IGNORECASE)
+_DEED = re.compile(rf"(?:{_GIVE})\b", re.IGNORECASE)
+
+
+def _owned(text: str) -> tuple[str, str] | None:
+    """The owner and the task without them, or None where the name is part of the task."""
+    if found := _FIRST.match(text):
+        rest = text[found.end() :]
+    elif found := _LAST.search(text):
+        rest = text[: found.start()]
+        if _LEADS_ON.search(rest):
+            return None
+    else:
+        return None
+    rest = rest.strip(" .,;:")
+    return ((found["link"] or found["bare"]).strip(), rest) if rest else None
+
+
+def read(content: str, written: datetime) -> list[Line]:
+    """What a meeting's action items say somebody owes, in their order; none for any other note."""
+    if "@" not in content or not meetings.is_meeting(content):
+        return []
+    lines = []
+    for item in meetings.action_items(content):
+        words = said(item["text"])[:_MAX_SENTENCE]
+        text, due, guess = timed(words, written)
+        if (owned := _owned(text.strip(" .,;"))) is None:
+            continue
+        who, task = owned
+        deed = _DEED.match(task)
+        lines.append(
+            Line("makes", THEIRS, who, _short(task), words, words_of(task, besides=who), due, item["done"], item["line"],
+                 (who,), deed=deed.group(0).lower() if deed else "", guess=guess)
+        )
+    return lines
+
+
+def over(lines: list[Line], content: str, written: datetime) -> list[Line]:
+    """A note's reading with its owned action items in place of what their lines were read as."""
+    owned = read(content, written)
+    if not owned:
+        return lines
+    taken = {line.at for line in owned}
+    return sorted([*(line for line in lines if line.at not in taken), *owned], key=lambda line: line.at)
