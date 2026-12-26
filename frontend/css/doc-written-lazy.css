@@ -44,7 +44,12 @@ button.doc-written-mark:hover {
 }
 /* Over its words, so near them: a heading's own space above goes over the date. */
 @container doc-page (max-width: 68.74875rem) {
-  #doc-panes > #doc-preview.has-written > .doc-written-mark + * {
+  #doc-panes > #doc-preview.has-written > .doc-written-mark + h1,
+  #doc-panes > #doc-preview.has-written > .doc-written-mark + h2,
+  #doc-panes > #doc-preview.has-written > .doc-written-mark + h3,
+  #doc-panes > #doc-preview.has-written > .doc-written-mark + h4,
+  #doc-panes > #doc-preview.has-written > .doc-written-mark + h5,
+  #doc-panes > #doc-preview.has-written > .doc-written-mark + h6 {
     margin-block-start: 0;
   }
 }

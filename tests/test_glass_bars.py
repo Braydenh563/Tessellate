@@ -116,5 +116,5 @@ def test_frosted_is_paler_than_thick_in_the_dark():
     every glass look's palette: a step darker by 3 before, paler by 10 to 13 now, its quiet words at 5.8:1 or more."""
     veil = "color-mix(in srgb, white 6%, var(--card))"
     assert f"background-color: {veil}" in _rule(':where(&[data-mode="dark"][data-glass-frost="on"]) .card:not(:where(.modal-card, .space-dialog))')
-    assert f"background: {veil}" in _rule('&[data-mode="dark"][data-glass-frost="on"] :is(#tab-notes #browse')
+    assert f"background: {veil}" in _rule('&[data-mode="dark"][data-glass-frost="on"] #tab-notes #browse::before')
     assert "root.dataset.glassFrost =" in frontend_text("settings.js")

@@ -36,4 +36,4 @@ def test_a_phone_card_offer_shares_the_category_line():
 
 def test_the_suggested_questions_are_the_empty_page():
     assert "#ask > #suggested-questions:not(.hidden) {" in ROOT_CSS
-    assert "body:not(.scroll-top-visible) #ask > :is(.ask-query-row, .notice)" in ROOT_CSS
+    assert "body:not(.scroll-top-visible) #ask > .ask-query-row,\n  body:not(.scroll-top-visible) #ask > .notice {" in ROOT_CSS

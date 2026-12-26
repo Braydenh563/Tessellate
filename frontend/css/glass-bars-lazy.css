@@ -110,8 +110,11 @@
     pointer-events: none;
   }
 
-  &[data-mode="dark"][data-glass-frost="on"] :is(#tab-notes #browse, #tab-library .library-view-section > .card,
-    #tab-library .library-controls, #graph-card, #tab-timeline > .card)::before {
+  &[data-mode="dark"][data-glass-frost="on"] #tab-notes #browse::before,
+  &[data-mode="dark"][data-glass-frost="on"] #tab-library .library-view-section > .card::before,
+  &[data-mode="dark"][data-glass-frost="on"] #tab-library .library-controls::before,
+  &[data-mode="dark"][data-glass-frost="on"] #graph-card::before,
+  &[data-mode="dark"][data-glass-frost="on"] #tab-timeline > .card::before {
     background: color-mix(in srgb, white 6%, var(--card));
   }
 

@@ -148,7 +148,7 @@
       if (!next) return;
       on = next;
     } catch (error) {
-      return toast(error.message || "Couldn't read when it was written.", true);
+      return toast(error.message || voiceLine("failed", "read when it was written"), true);
     }
     if (docView !== "rendered") setDocView("rendered", { persist: false });
     const preview = $("doc-preview");

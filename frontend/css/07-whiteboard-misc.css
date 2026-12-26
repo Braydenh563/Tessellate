@@ -16201,10 +16201,9 @@ header#top-bar[data-scrolled="1"],
     grid-template-columns: minmax(0, 1fr) auto;
     align-items: center;
   }
-  .note-composer:has(> .note-toolbar.is-collapsed) > div,
-  .note-composer:has(> .note-toolbar.is-collapsed) > input,
-  .note-composer:has(> .note-toolbar.is-collapsed) > textarea,
-  .note-composer:has(> .note-toolbar.is-collapsed) > p {
+  #entry-title,
+  #entry-content,
+  #entry-read {
     grid-column: 1 / -1;
   }
   .note-composer:has(> .note-toolbar.is-collapsed) > .note-composer-foot {
