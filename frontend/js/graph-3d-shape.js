@@ -223,7 +223,7 @@
   // --- the camera ---------------------------------------------------------------
   const FOCAL = 1.25; // of the shorter side: a gentle perspective
   const NEAR = 0.05;
-  const START = { galaxy: { yaw: 0.5, pitch: 0.62 }, brain: { yaw: -0.95, pitch: 0.24 } };
+  const START = { galaxy: { yaw: 0.5, pitch: 0.62 }, brain: { yaw: -0.95, pitch: 0.24 }, islands: { yaw: 0.5, pitch: 0.55 }, city: { yaw: 0.62, pitch: 0.6 }, spiral: { yaw: 0.3, pitch: 0.3 }, ocean: { yaw: 0.4, pitch: 0.2 } };
   const camera = (kind) => ({ ...START[kind], dist: 3, x: 0, y: 0, z: 0 });
 
   //: What a camera makes of a point, on a view `w` by `h` whose middle is `cx`, `cy`: left, top and how far off.
@@ -318,5 +318,5 @@
   //: How many names a view this big carries before they are a crowd.
   const nameRoom = (view) => clamp(Math.round((view.w * view.h) / 40000), 6, 26);
 
-  window.Graph3d = { TAU, clamp, dice, galaxy, dust, stars, brain, brainCloud, camera, lens, fit, facing, nearTurn, seat, nameRoom };
+  window.Graph3d = { TAU, clamp, dice, idSeed, catOrder, galaxy, dust, stars, brain, brainCloud, camera, lens, fit, facing, nearTurn, seat, nameRoom };
 })();

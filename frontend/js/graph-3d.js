@@ -7,7 +7,16 @@
   const S = window.Graph3d;
   const GC = window.GraphCanvasKit;
   const { gcTab: s, gcStill, gcRequestDraw } = GC;
-  const LOOK = { galaxy: { far: 0.5, stars: 900, dust: 2600 }, brain: { far: 0.72, cloud: 7000 } };
+  //: Each view's own numbers: `far` how much the back fades, `hold` the angles it may be tipped to, `bend` how far its links
+  //: bow (up from the ground, or in towards the middle), `reach` how far behind the middle a note is still named.
+  const LOOK = {
+    galaxy: { far: 0.5, reach: 0.9, stars: 900, dust: 2600 },
+    brain: { far: 0.72, reach: 0.05, bend: -0.55, cloud: 7000 },
+    islands: { far: 0.4, reach: 0.9, bend: 0.32, hold: [0.16, 1.4] },
+    city: { far: 0.45, reach: 0.9, bend: 0.3, hold: [0.14, 1.4] },
+    spiral: { far: 0.62, reach: 0.2, bend: -0.5, hold: [-0.9, 1.2] },
+    ocean: { far: 0.4, reach: 0.9, hold: [-0.25, 1.2] },
+  };
   const NEAREST = 0.45; // how close the camera comes to the middle, in the scene's own units (it is 2 across)
   const LEAVE = 1.8; // and how many times further off than the whole scene needs
   const TURN = 0.0055; // radians a pixel dragged
@@ -28,8 +37,12 @@
       this.by = prefs.get("graph-orbits", null) === "age" ? "age" : "links";
       const told = notes.map((n) => ({
         id: String(n.id), category: n.category || "", links: info?.degree?.get(n.id) || 0, at: Date.parse(n.created_at || "") || 0,
+        at2: Date.parse(n.edited_at || n.updated_at || n.created_at || "") || 0, words: n.words || 0,
       }));
-      Object.assign(this, kind === "brain" ? S.brain(told) : S.galaxy(told, this.by));
+      const spots = new Map(notes.map((n, i) => [n.id, i]));
+      const pairs = notes.flatMap((n, i) => [...(info?.near?.get(n.id) || [])].map((id) => [i, spots.get(id)]).filter(([, j]) => j > i));
+      Object.assign(this, kind === "galaxy" ? S.galaxy(told, this.by) : S[kind](told, pairs));
+      this.look3d = LOOK[kind];
       this.told = told;
       this.fresh = !cams[kind];
       this.cam = cams[kind] ||= { ...S.camera(kind), ox: 0, oy: 0, fit: 3 };
@@ -82,7 +95,17 @@
     }
     turn(yaw, pitch) {
       this.cam.yaw += yaw;
-      this.cam.pitch = S.clamp(this.cam.pitch + pitch, -1.45, 1.45);
+      this.cam.pitch = this.tip(this.cam.pitch + pitch);
+    }
+    //: A pitch this view may stand at: ground seen from below is no picture.
+    tip(pitch) {
+      return S.clamp(pitch, ...(this.look3d.hold || [-1.45, 1.45]));
+    }
+    //: Turned to a note, a view that is read from above stays above.
+    level(turn) {
+      if (this.kind === "galaxy") turn.pitch = S.clamp(this.cam.pitch, 0.45, 1.1);
+      else if (this.look3d.hold) turn.pitch = this.kind === "spiral" ? this.tip(turn.pitch) : this.tip(this.cam.pitch);
+      return turn;
     }
     //: The whole view (or some of its notes) in the room the bars and panels leave, as `frameTree` does for a flat one.
     frame(instant = false, some = null) {
@@ -111,9 +134,17 @@
     }
     //: What a fit has to hold: the notes, and for the Brain the whole of its shape.
     outline() {
-      if (this.kind !== "brain") return this.at;
-      this.hull ||= Float32Array.of(...this.at, ...S.brainCloud(900).pos);
+      if (this.kind === "galaxy") return this.at;
+      this.hull ||= this.kind === "brain" ? Float32Array.of(...this.at, ...S.brainCloud(900).pos) : this.solidHull();
       return this.hull;
+    }
+    //: The corners a solid scene reaches: its faces' own points, thinned, and its notes.
+    solidHull() {
+      const pos = this.faces?.pos || [];
+      const out = [...this.at];
+      const skip = Math.max(1, Math.ceil(pos.length / 3 / 1500)) * 3;
+      for (let i = 0; i < pos.length; i += skip) out.push(pos[i], pos[i + 1], pos[i + 2]);
+      return Float32Array.from(out);
     }
     //: Where to stand to look at some notes: over their middle, near enough to read them.
     near(notes) {
@@ -121,8 +152,7 @@
       for (const node of notes) for (let k = 0; k < 3; k += 1) mid[k] += (this.at[node._i3 * 3 + k] || 0) / notes.length;
       let wide = 0;
       for (const node of notes) wide = Math.max(wide, Math.hypot(...mid.map((v, k) => (this.at[node._i3 * 3 + k] || 0) - v)));
-      const turn = S.facing(...mid);
-      if (this.kind === "galaxy") turn.pitch = S.clamp(this.cam.pitch, 0.45, 1.1);
+      const turn = this.level(S.facing(...mid));
       return { ...turn, x: mid[0] * 0.7, y: mid[1] * 0.7, z: mid[2] * 0.7, dist: S.clamp(wide * 3 + 0.5, 0.9, this.cam.fit) };
     }
     //: Turns to a note that is round the back or off the view, and leaves the camera be when the note can be seen.
@@ -135,9 +165,7 @@
       if (!always && seen && out[2] < this.cam.dist + 0.1) return true;
       s.userZoomed = true;
       const near = this.cam.dist < this.cam.fit * 0.8 ? 0.8 : 0;
-      const turn = S.facing(...p);
-      //: The Galaxy is a disc: seen from its edge every orbit is one line, so it is always looked at from above.
-      if (this.kind === "galaxy") turn.pitch = S.clamp(this.cam.pitch, 0.45, 1.1);
+      const turn = this.level(S.facing(...p));
       this.go({ ...turn, ox: 0, oy: 0, x: p[0] * near, y: p[1] * near, z: p[2] * near, ...(always ? { dist: Math.min(this.cam.dist, always) } : {}) });
       return true;
     }
@@ -170,7 +198,7 @@
       if (method === "scaleBy") return this.zoomBy(first);
       if (method === "translateBy") {
         s.userZoomed = true;
-        return this.go({ yaw: this.cam.yaw - first * TURN, pitch: S.clamp(this.cam.pitch + second * TURN, -1.45, 1.45) }, 150);
+        return this.go({ yaw: this.cam.yaw - first * TURN, pitch: this.tip(this.cam.pitch + second * TURN) }, 150);
       }
       const [x, y] = method === "translateTo" ? [first, second] : first.invert([s.dims.w / 2, s.dims.h / 2]);
       const node = s.nodes.find((n) => Math.hypot(n.x - x, n.y - y) < 1);
@@ -194,19 +222,84 @@
       this.inks = s.nodes.map((node) => parts(GC.gcLodInk(s, node.colour)));
       const ink = parts(tokens.ink);
       const less = gcStill() ? 0.4 : 1;
-      const points = this.kind === "brain" ? this.cloud(ink, night, less) : this.sky(ink, night, less);
-      const strong = S.clamp(9 / Math.sqrt(edges.length || 1), 0.16, 0.62) * (night ? 1 : 1.15);
-      const lines = edges.filter((e) => this.shows(e.source) && this.shows(e.target)).map((e) => this.line(e, strong));
-      paint.load({ points, lines: [...this.orbits(ink, night), ...lines] });
+      const scenery = { galaxy: () => this.sky(ink, night, less), brain: () => this.cloud(ink, night, less) }[this.kind];
+      const points = scenery ? scenery() : [this.lights(ink, night)];
+      const strong = (this.faces ? 0.7 : 1) * S.clamp(9 / Math.sqrt(edges.length || 1), 0.16, 0.62) * (night ? 1 : 1.15);
+      const lines = edges.filter((e) => this.shows(e.source) && this.shows(e.target)).flatMap((e) => this.line(e, strong, edges.length));
+      paint.load({ points, lines: [...this.orbits(ink, night), ...this.rails(ink, night), ...lines], faces: this.ground3d(ink, night) });
       this.ringTold = null;
       S.tour.settle(this);
     }
     shows(node) {
       return node?._i3 !== undefined && GC.gcVisibleAtTime(node, s);
     }
-    line({ source, target }, alpha) {
-      const spot = ({ _i3: i }) => this.at.subarray(i * 3, i * 3 + 3);
-      return { from: spot(source), to: spot(target), inks: [source, target].map((n) => [...this.inks[n._i3], alpha]) };
+    //: The points a link runs through: straight, or bowed over the ground or in towards the middle (`bend`). A notebook of
+    //: many links has fewer pieces to each.
+    way(source, target, many = s.edges.length) {
+      const [a, b] = [source, target].map(({ _i3: i }) => this.at.subarray(i * 3, i * 3 + 3));
+      const { bend } = this.look3d;
+      const pieces = bend ? (many > 2500 ? 3 : many > 900 ? 5 : 9) : 1;
+      if (pieces === 1) return [a, b];
+      const far = Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]);
+      const mid = [0, 1, 2].map((k) => (a[k] + b[k]) / 2);
+      if (bend > 0) mid[1] = Math.max(a[1], b[1]) + far * bend;
+      else [mid[0], mid[1], mid[2]] = mid.map((v, k) => (this.kind === "spiral" && k === 1 ? v : v * (1 + bend)));
+      return Array.from({ length: pieces + 1 }, (_, n) => {
+        const t = n / pieces;
+        return [0, 1, 2].map((k) => (1 - t) ** 2 * a[k] + 2 * t * (1 - t) * mid[k] + t * t * b[k]);
+      });
+    }
+    line({ source, target }, alpha, many) {
+      const points = this.way(source, target, many);
+      const [from, to] = [this.inks[source._i3], this.inks[target._i3]];
+      const ink = (n) => [...mix(from, to, n / (points.length - 1)), alpha];
+      return points.slice(1).map((p, n) => ({ from: points[n], to: p, inks: [ink(n), ink(n + 1)] }));
+    }
+    //: The thin lines a scene draws itself: the ocean's depths, the edge of the stair.
+    rails(ink, night) {
+      return (this.lines || []).map(({ from, to, alpha }) => ({ from, to, inks: Array(2).fill([...ink, alpha * (night ? 0.7 : 0.6)]) }));
+    }
+    //: The colours of the parts that are no note's, from the page's own: ground, water, floor and lamplight.
+    tones(ink, night) {
+      const page = this.page();
+      const accent = parts(GC.s.gcTokens.accent);
+      const water = mix(page, mix(accent, [0.16, 0.5, 0.72], 0.7), night ? 0.34 : 0.3);
+      return {
+        [S.TONE.land]: this.kind === "spiral" ? mix(page, ink, 0.16) : mix(page, [0.86, 0.74, 0.52], night ? 0.55 : 0.8),
+        [S.TONE.water]: water,
+        [S.TONE.floor]: this.kind === "ocean" ? mix(page, water, 0.75) : mix(page, ink, night ? 0.1 : 0.14),
+        [S.TONE.light]: this.kind === "city" ? (night ? [1, 0.88, 0.58] : [1, 0.97, 0.82]) : mix(water, [1, 1, 1], night ? 0.55 : 0.75),
+      };
+    }
+    page() {
+      GC.gcLodInk(s, GC.s.gcTokens.ink); // reads the page's own ground
+      return (GC.s.gcTokens.ground || [18, 20, 28]).map((v) => v / 255);
+    }
+    lights(ink, night) {
+      const { pos, tint, size, alpha } = this.points;
+      const tones = this.tones(ink, night);
+      const rgba = new Float32Array(size.length * 4);
+      for (let i = 0; i < size.length; i += 1) {
+        const own = tint[i] === S.TONE.water ? mix(tones[S.TONE.water], tones[S.TONE.light], 0.5) : tint[i] < 0 ? tones[tint[i]] : this.inks[tint[i]];
+        rgba.set([...own, alpha[i]], i * 4);
+      }
+      return { pos, rgba, size };
+    }
+    //: The solid parts, each in its note's own colour or a tone of the page, already lit.
+    ground3d(ink, night) {
+      if (!this.faces) return null;
+      const { pos, tint, light } = this.faces;
+      const [page, tones] = [this.page(), this.tones(ink, night)];
+      const soft = { islands: 0.62, city: night ? 0.5 : 0.78, spiral: 0.45, ocean: 0.5 }[this.kind];
+      const rgb = new Float32Array(light.length * 3);
+      const known = new Map();
+      for (let i = 0; i < light.length; i += 1) {
+        const key = tint[i];
+        if (!known.has(key)) known.set(key, key < 0 ? tones[key] : mix(page, this.inks[key], soft));
+        const own = known.get(key);
+        for (let k = 0; k < 3; k += 1) rgb[i * 3 + k] = Math.min(1, own[k] * light[i]);
+      }
+      return { pos, rgb };
     }
     //: Each orbit as a thin line, so a note is seen to stand on one.
     orbits(ink, night) {
@@ -284,7 +377,7 @@
     //: Every note's own fade toward lit or dimmed, and the notes far first, as the painter's run of numbers.
     notes(hl, dt) {
       const rate = gcStill() || !GC.s.gcTokens.fadeMs ? 1 : S.clamp(dt / GC.s.gcTokens.fadeMs, 0, 1);
-      const far = LOOK[this.kind].far;
+      const { far } = this.look3d;
       const order = [];
       let easing = false;
       s.nodes.forEach((node, i) => {
@@ -314,14 +407,13 @@
       if (this.litFor === key) return;
       this.litFor = key;
       const own = id == null ? (line ? [line] : []) : s.edges.filter((e) => (e.source.id === id || e.target.id === id) && this.shows(e.source) && this.shows(e.target));
-      paint.light(own.map((e) => this.line(e, 0.95)));
+      paint.light(own.flatMap((e) => this.line(e, 0.95, 1)));
     }
     ground(ctx) {
       const { w, h } = s.dims;
       ctx.clearRect(0, 0, w, h);
       if (!this.night || this.kind !== "galaxy") return;
-      GC.gcLodInk(s, GC.s.gcTokens.ink); // reads the page's own ground
-      const page = GC.s.gcTokens.ground || [18, 20, 28];
+      const page = this.page().map((v) => v * 255);
       const sky = ctx.createRadialGradient(w / 2 + this.cam.ox, h / 2 + this.cam.oy, 0, w / 2, h / 2, Math.hypot(w, h) * 0.6);
       const glow = parts(GC.s.gcTokens.accent).map((v) => v * 255);
       sky.addColorStop(0, d3.rgb(...mix(page, glow, 0.13)).toString());
@@ -336,7 +428,7 @@
       const dpr = Math.min(s.dpr, ctx.canvas === s.canvas ? (gcStill() ? 1.5 : 2) : 4);
       paint.size(w, h, dpr);
       const calls = paint.draw(eye, {
-        notes: run, dpr, dim, far: LOOK[this.kind].far, wide: s.nodes.length > 300 ? 1 : 1.4,
+        notes: run, dpr, dim, far: this.look3d.far, fog: this.page(), wide: s.nodes.length > 300 ? 1 : 1.4,
         rim: parts(GC.s.gcTokens.card), halo: this.night ? 0.5 : 0.28,
       });
       ctx.drawImage(paint.canvas, 0, 0, w, h);
@@ -421,7 +513,7 @@
       const [list, asked] = [[], new Set()];
       //: The same dots are kept clear in every frame, and the last frame's names go first: what has a seat keeps it.
       const top = new Set(this.best.slice(0, most));
-      const reach = this.kind === "brain" ? 0.05 : 0.9;
+      const { reach } = this.look3d;
       for (const i of wants) {
         if (i === undefined || asked.has(i) || !shown.has(i)) continue;
         asked.add(i);
@@ -480,6 +572,33 @@
     }
     //: What an orbit holds, said once on its near side: "12 to 30 links", "Back to 3 Dec 2026".
     captions(ctx, eye) {
+      return [...this.places(ctx, eye), ...this.ringNames(ctx, eye)];
+    }
+    //: The words that stand in the scene itself: a category's name over its part, a depth, a month.
+    places(ctx, eye) {
+      this.signs ||= this.regions();
+      const out = [0, 0, 0];
+      return this.signs.flatMap(({ at, text, rim, list }) => {
+        if (list && !list.some((i) => this.shows(s.nodes[i]))) return [];
+        const [x, y, z] = rim ? [Math.sin(this.cam.yaw - 0.75) * rim, at[1], Math.cos(this.cam.yaw - 0.75) * rim] : at;
+        if (!text || !eye.see(x, y, z, out) || (this.look3d.reach < 0.5 && out[2] > this.cam.dist + 0.25)) return [];
+        return [{ x: out[0], y: out[1], r: 0, w: this.wide(ctx, text), text }];
+      });
+    }
+    //: The Galaxy's and the Brain's categories, named where their notes are: outside the arm, off the brain's surface.
+    regions() {
+      const own = new Map();
+      this.told.forEach((node, i) => own.set(node.category, [...(own.get(node.category) || []), i]));
+      const all = [...own].filter(([name]) => name).sort((a, b) => b[1].length - a[1].length).slice(0, 12);
+      return all.map(([text, list]) => {
+        const mid = [0, 1, 2].map((k) => list.reduce((sum, i) => sum + this.at[i * 3 + k], 0) / list.length);
+        const far = Math.hypot(...mid) || 1;
+        if (this.kind === "brain") return { at: mid.map((v) => (v / far) * Math.max(far, 0.75) * 1.12), text, list };
+        const flat = Math.hypot(mid[0], mid[2]) || 1;
+        return { at: [(mid[0] / flat) * 1.08, 0.03, (mid[2] / flat) * 1.08], text, list };
+      });
+    }
+    ringNames(ctx, eye) {
       this.ringTold ||= this.rings.map((ring, k) => {
         const [first, last] = [ring.first, ring.last];
         const range = first.links === last.links ? nounCount(first.links, "link") : `${last.links} to ${nounCount(first.links, "link")}`;
@@ -499,8 +618,9 @@
     // --- what the pointer asks --------------------------------------------------------
     noteAt(x, y) {
       let [best, near] = [null, Infinity];
+      const tall = this.foot && this.lens();
       for (const node of s.nodes) {
-        const gap = Math.hypot(node.x - x, node.y - y) - node.r;
+        const gap = Math.min(Math.hypot(node.x - x, node.y - y) - node.r, tall ? this.bodyGap(tall, node, x, y) : Infinity);
         if (gap > GC.GC_SLOP_PX || !GC.gcVisibleAtTime(node, s)) continue;
         //: Over two notes the nearer to the eye answers; beside them, the one the pointer is closest to.
         const rank = gap <= 0 ? this.depth[node._i3] - 100 : gap;
@@ -508,19 +628,42 @@
       }
       return best;
     }
+    //: How far a point is off a note's body, from its foot to its top: a building answers all the way down.
+    bodyGap(eye, node, x, y) {
+      const i = node._i3 * 3;
+      const out = [0, 0, 0];
+      if (node.x <= HIDDEN || !eye.see(this.foot[i], this.foot[i + 1], this.foot[i + 2], out)) return Infinity;
+      const [dx, dy] = [node.x - out[0], node.y - out[1]];
+      const t = S.clamp(((x - out[0]) * dx + (y - out[1]) * dy) / (dx * dx + dy * dy || 1), 0, 1);
+      return Math.hypot(out[0] + dx * t - x, out[1] + dy * t - y) - (this.half * 1.15 * eye.focal) / out[2];
+    }
     //: The line under the pointer, on the near half of the view.
     edgeAt(x, y) {
       let [best, near] = [null, 5];
+      const eye = this.lens();
       for (const edge of s.edges) {
         const { source: a, target: b } = edge;
         if (!this.shows(a) || !this.shows(b) || a.x <= HIDDEN || b.x <= HIDDEN) continue;
-        const [dx, dy] = [b.x - a.x, b.y - a.y];
-        const t = S.clamp(((x - a.x) * dx + (y - a.y) * dy) / (dx * dx + dy * dy || 1), 0, 1);
-        if (this.depth[a._i3] * (1 - t) + this.depth[b._i3] * t > this.cam.dist + 0.1) continue;
-        const gap = Math.hypot(a.x + dx * t - x, a.y + dy * t - y);
+        if (Math.min(a.x, b.x) - 200 > x || Math.max(a.x, b.x) + 200 < x || Math.min(a.y, b.y) - 300 > y || Math.max(a.y, b.y) + 300 < y) continue;
+        const gap = this.wayGap(eye, this.way(a, b), x, y);
         if (gap < near) [best, near] = [edge, gap];
       }
       return best;
+    }
+    //: How far a point is off a link as it is drawn, its far half left out.
+    wayGap(eye, way, x, y) {
+      let [near, before] = [Infinity, null];
+      for (const p of way) {
+        const at = [0, 0, 0];
+        const here = eye.see(...p, at) ? at : null;
+        if (here && before) {
+          const [dx, dy] = [here[0] - before[0], here[1] - before[1]];
+          const t = S.clamp(((x - before[0]) * dx + (y - before[1]) * dy) / (dx * dx + dy * dy || 1), 0, 1);
+          if (before[2] * (1 - t) + here[2] * t < this.cam.dist + 0.1) near = Math.min(near, Math.hypot(before[0] + dx * t - x, before[1] + dy * t - y));
+        }
+        before = here;
+      }
+      return near;
     }
     //: Lets the graphics memory go: another layout was drawn, or the tab was left. The next frame makes it again.
     free() {
@@ -627,12 +770,15 @@
     for (const node of nodes) [node.x, node.y] = [width / 2, height / 2];
     return { nodes, links: [], useLinks: true, fill: true, solid: new Solid(kind, nodes, info) };
   };
-  Object.assign(window.gcLayouts, {
-    galaxy: {
-      layout: layout("galaxy"),
-      line: (view) => `the ${view.tree?.solid?.by === "age" ? "newest" : "best linked"} notes are at the centre, the rest on orbits; drag to turn it.`,
-    },
-    brain: { layout: layout("brain"), line: () => "each category has its own part of a brain; drag to turn it." },
-  });
+  //: What each view says of itself under the map (and in the list, graph-3d-tour.js).
+  const SAID = {
+    galaxy: (view) => `the ${view.tree?.solid?.by === "age" ? "newest" : "best linked"} notes are at the centre, the rest on orbits; drag to turn it.`,
+    brain: () => "each category has its own part of a brain; drag to turn it.",
+    islands: () => "each category is an island; the better linked a note, the higher it stands, and one with no links is adrift.",
+    city: () => "each category is a district and each note a building, as tall as it is long; lit windows were changed lately.",
+    spiral: (view) => `time as a stair, one turn a ${view.tree?.solid?.turn || "year"}; notes from the same time of the ${view.tree?.solid?.turn || "year"} stand in line.`,
+    ocean: () => "notes you changed lately float, and those left alone sink.",
+  };
+  for (const [kind, line] of Object.entries(SAID)) window.gcLayouts[kind] = { layout: layout(kind), line };
   S.Solid = Solid;
 })();
