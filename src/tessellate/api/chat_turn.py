@@ -108,8 +108,7 @@ def _chat_reply(  # noqa: ANN001
             ollama,
             mode=mode,
             images=images,
-            image_context=image_context,
-            **shared,
+            image_context=image_context, **shared,
         )
     else:
         ai_response, ai_thinking = librarian.answer(
@@ -675,7 +674,7 @@ def _relay_events(req: _StreamRequest, prepared: dict, t: _Turn, events) -> Iter
     #: before anything reads or saves it (`fence.AnswerScrubber`).
     scrubber = fence.AnswerScrubber()
     #: The brief's `[Sn]` sentence ids the model wrote back (L-chat-59).
-    marks = prepared["mark_scrubber"] = cite_marks.MarkScrubber(prepared.get("marks") or {})
+    marks = prepared["mark_scrubber"] = cite_marks.MarkScrubber(prepared.get("marks") or {}, frozenset() if t.composing else cite_marks.noted_in(prepared["notes"]))
     #: A composed turn ends with Next chips (INBOX 1729 a).
     closing = composer_talk.Closing(req.session, req.body.question or "", user_now(deps.get_config()).date(), t.composing or t.composed or prepared["stats"] is not None, req.history, own=lambda: chat_recent.own_asks(req.session))
     try:
@@ -724,10 +723,10 @@ def _trim_answer(t: _Turn, prepared: dict) -> Iterator[str]:
     the answer disagreeing about where sentence two starts. Not a composed
     answer: its opening line is a fixed phrase, and its quotes are the
     person's words, which no trim may touch."""
-    trimmed = t.answer_text if t.composing else fix_weekdays(trim_assistant_padding(t.answer_text))
+    trimmed = t.answer_text if t.composing or prepared["intent"] == intent.SMALLTALK else fix_weekdays(trim_assistant_padding(t.answer_text))
     if not t.composing and not t.written_by_app:
         prepared["numbered_cites"] = why.numbered_cites(trimmed, prepared.get("notes") or [])
-        trimmed = cite_marks.without_numbers(trimmed)
+        trimmed = cite_marks.without_numbers(trimmed, cite_marks.noted_in(prepared.get("notes") or []))
     if trimmed != t.answer_text:
         t.answer_text = trimmed
         #: The browser has already drawn the untrimmed text, so it is sent the

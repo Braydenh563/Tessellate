@@ -307,7 +307,7 @@ function replaySavedAssistantMessage(message, lastQuestionText) {
     handles.bubble.appendChild(
       messageMetaLine({
         ...message, // stats and stopped, as saved
-        model: (message.stats || by).model,
+        model: by ? "" : message.stats.model, //: the badge at the top names it
         elapsedMs: message.elapsed_ms,
         toolCount: (message.tools || []).length,
         rounds: (message.stats || by).round || 0,

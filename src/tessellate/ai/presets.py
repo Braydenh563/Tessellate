@@ -151,6 +151,10 @@ BACKGROUND_MODE = "background"
 #: and 0.611, one citation task flipping, against a gate of two points.
 BENCH_MODE = "bench"
 
+#: Small talk and "what can you do" (INBOX 1997, L-chat-3656): a reasoning model thought for 2,000 tokens over
+#: "how are you doing today?", over a minute before the first word.
+CHAT_MODE = "chat"
+
 INTERNAL_MODES: dict[str, ResponseMode] = {
     #: The Guide panel (`ai/help_chat.py`): Quick's shape, because a "how do I
     #: save a note" answer is two or three sentences and the low temperature
@@ -194,6 +198,17 @@ INTERNAL_MODES: dict[str, ResponseMode] = {
         label="Background",
         description="The app's own short jobs: thinking off, Normal's cap.",
         max_output_tokens=MODES["normal"].max_output_tokens,
+        temperature=None,
+        think=False,
+        length_hint="",
+    ),
+    #: No length hint: Normal's asks for "a complete answer" from "the notes", and the brief of such a turn
+    #: (`librarian.CONVERSATIONAL`, `ABOUT_APP_BRIEF`) says its own length. The cap holds the longest tour.
+    CHAT_MODE: ResponseMode(
+        id=CHAT_MODE,
+        label="Chat",
+        description="Small talk and questions about the app: thinking off, a short cap.",
+        max_output_tokens=384,
         temperature=None,
         think=False,
         length_hint="",

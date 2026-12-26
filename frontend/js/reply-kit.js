@@ -973,7 +973,7 @@
         ? ["From the help", "No model answered: this is the app's own help for what you asked", "help"]
         : ["Composer, from your notes", "The composer answered from your notes with no model: every sentence comes from a note", "notes"];
     }
-    if (model) return [`Atlas, ${model}`, `Atlas answered with ${model}`];
+    if (model) return [`Atlas, ${shortModelName(model)}`, `Atlas answered with ${model}`];
     if (engine) return ["Composer", "The app answered this itself, with no model", "engine"];
     return null;
   }

@@ -20,7 +20,7 @@ from tessellate.ai import (
     starter_acts,
     tool_fallback,
 )
-from tessellate.api import chat_bare_language, chat_by_name, chat_extra, chat_items, chat_service_retrieve, chat_service_scope, chat_service_walk, study_sets
+from tessellate.api import chat_bare_language, chat_by_name, chat_extra, chat_general, chat_items, chat_service_retrieve, chat_service_scope, chat_service_walk, study_sets
 from tessellate.core import deps
 from tessellate.core.config import user_now
 from tessellate.api.chat_attach import _attached_notes
@@ -105,7 +105,7 @@ def _plain_events(req: _StreamRequest, prepared: dict, ollama_running: bool) -> 
         yield from own
         return
     yield from _pre_answer_events(req, prepared)
-    yield from _model_stream_events(req, prepared, messages)
+    yield from chat_general.taught(prepared["intent"], _model_stream_events(req, prepared, messages))
 
 
 def _pre_answer_events(req: _StreamRequest, prepared: dict) -> list[dict]:
@@ -659,6 +659,9 @@ def _follow_up(req: _StreamRequest):
         return None  # "tick the first one" is the act on the task the list showed (R9-9), not a follow-on to rewrite
     req.question = chat_service_scope.named_act(req)
     composed = _reads_follow_ons(req)
+    if composed and (meant := chat_general.example_ask(req.session, req.question, req.history)):
+        req.question = req.body.question = meant  # "show me an example" searched the notes for "example" (L-chat-3654)
+        return None
     more = composer.follow_on(req.question, req.history) if composed else None
     if _cuts_last_reply(req, more):
         return None

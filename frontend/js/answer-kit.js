@@ -633,7 +633,7 @@ streamChatEvents.skillBody = (body, { skill, skillInputs, skillFromStep, skillOn
     }
     if (model) {
       row.appendChild(
-        metaItem(model, { title: `The model that answered: ${model}`, kind: "model" })
+        metaItem(shortModelName(model), { title: `The model that answered: ${model}`, kind: "model" })
       );
     }
     if (toolCount) {
