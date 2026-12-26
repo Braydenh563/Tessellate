@@ -598,9 +598,9 @@ def _from_code_table(question: str, seed: str) -> General | None:
 
 #: A trouble or a question: what a card can be about, as against a day told.
 _WANTS_HELP = re.compile(
-    r"^(?:why|how|what (?:should|can|could|do|to|causes|actually)|is (?:it|there)|can (?:i|you)|any|where does|whats? (?:the )?(?:best|difference))\b|\b(?:what (?:do|should|can) (?:i|we) do|what now|what went wrong|any (?:way|ideas?|tips|advice)|best way|how (?:do|can) (?:i|you) |anything (?:i|we) can|help)\b"
+    r"^(?:why|how|what (?:should|can|could|do|to|causes|actually)|is (?:it|there)|can (?:i|you)|any|where does|whats? (?:the )?(?:best|difference))\b|\b(?:what (?:do|should|can) (?:i|we) do|what now|what went wrong|any (?:way|ideas?|tips|advice)|best way|how (?:do|can) (?:i|you) |am i (?:entitled|owed|allowed)|anything (?:i|we) can|help)\b"
     r"|\b(?:wont|won't|will not|wouldn't|not (?:working|charging|draining|heating|rising|starting|cooling|flushing|turning)|keeps?|stopped|stuck|broken|leak\w*|blocked|smells?|burnt|stung|bitten|twisted|hurts?|swollen|swelling|dropping|slow|mouldy|damp|flashing|beeping|chirping|"
-    r"sticking|dripping|split|sank|got wet|come on|came on|dropped to|too (?:much|salty|hot|cold|sweet|spicy)|has used|used my|temperature of|(?:all )?over the inside|is (?:full of|covered in)|going into the|really (?:high|slow|loud))\b", re.I)
+    r"sticking|dripping|split|sank|got wet|come on|came on|dropped to|too (?:much|salty|hot|cold|sweet|spicy)|has used|used my|temperature of|(?:all )?over the inside|is (?:full of|covered in)|going into the|really (?:high|slow|loud)|has gone|(?:dog|cat|puppy) (?:has )?(?:ate|eaten|swallowed)|caught fire|on fire)\b", re.I)
 #: Told of a day, not of a trouble.
 _A_STORY = re.compile(r"\b(?:yesterday|last (?:night|week|weekend)|we (?:had|went|laughed|saw)|i (?:saw|am reading|wrote)|he|she|they)\b|\bwas (?:lovely|great|fun|nice|good)\b", re.I)
 

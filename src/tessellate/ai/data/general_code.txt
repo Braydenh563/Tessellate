@@ -1108,6 +1108,7 @@ The first is for `.zip`, the second for `.tar.gz`. `mkdir out` first for the tar
 @@ bash sh-processes
 ? process|what is running|cpu|memory
 ? see|list|find|using|show|running
+! \bport\b
 ps aux --sort=-%cpu | head -10
 ===
 The ten busiest programs; use `--sort=-%mem` for memory. `top` or `htop` updates live.
@@ -1731,6 +1732,7 @@ print(items[len(items) - 1])   # or items[-1]
 You asked for a position that is not there. Positions count from 0, so a list of 3 has 0, 1 and 2. Check for an empty list and for a loop that runs one too far.
 @@ any err-syntax
 ? syntax ?error|unexpected (?:token|eof|indent)|invalid syntax
+! indent
 ===
 The code can't be read, and the mistake is on the line named or just above it. Look for a bracket or quote that never closes, a missing `:` or `,`, or `=` where `==` was meant. In JavaScript, "Unexpected token <" usually means a web page came back where JSON or a script was expected.
 @@ any err-404
@@ -1738,3 +1740,73 @@ The code can't be read, and the mistake is on the line named or just above it. L
 ? error|getting|why|mean|request|fetch|page
 ===
 404 means the server is there but has nothing at that address. Check the spelling and capitals of the path, whether the route or file exists, and, after moving pages, whether a redirect is needed. Open the exact address in the browser's network tab.
+@@ python py-swap
+? swap|exchange
+? variables?|values?|numbers?|two
+a, b = 1, 2
+a, b = b, a
+===
+The right side is packed into a pair before anything is assigned, so no temporary name is needed.
+%%%
+assert (a, b) == (2, 1)
+@@ javascript js-remove-value
+? remove|delete|take out
+? array|list
+? value|item|element|name|by its|specific
+let items = ["a", "b", "c", "b"];
+items = items.filter((item) => item !== "b");   // every match
+
+const list = ["a", "b", "c"];
+const at = list.indexOf("b");
+if (at !== -1) list.splice(at, 1);              // only the first
+===
+`filter` makes a new array without the value; `splice` changes the array you have. Check for -1, or `splice` removes the last item.
+%%%
+if (items.join() !== "a,c" || list.join() !== "a,c") throw 1;
+@@ javascript js-date-iso
+? yyyy-?mm-?dd|iso
+? date|today
+const now = new Date();
+const two = (n) => String(n).padStart(2, "0");
+const text = `${now.getFullYear()}-${two(now.getMonth() + 1)}-${two(now.getDate())}`;
+===
+This uses the local date. `toISOString().slice(0, 10)` is shorter but gives the date in UTC, which can be a day out near midnight.
+%%%
+if (!/^\d{4}-\d\d-\d\d$/.test(text)) throw 1;
+@@ git git-match-remote
+? local changes|everything|commits?|branch
+? match(?:es|ing)? (?:the )?(?:remote|origin|github|main)|same as (?:the )?(?:remote|origin|github)
+git fetch origin
+git stash push -u                # keeps your changes, just in case
+git reset --hard origin/<<branch|main>>
+===
+`reset --hard` makes the branch and files identical to the remote, losing local commits on it; the stash line keeps unsaved work you can get back with `git stash pop`. Leave it out, and add `git clean -fd`, if you want new files gone too.
+%%%
+git init -q up && git -C up commit -q --allow-empty -m one && git -C up branch -M main
+git clone -q up down && cd down && echo x > new.txt
+# then
+[ "$(git rev-parse HEAD)" = "$(git rev-parse origin/main)" ] && [ ! -e new.txt ]
+@@ css css-centre-image
+? (?:cent(?:re|er)|middle)
+? image|img|picture|photo|logo
+img {
+  display: block;
+  margin: 0 auto;
+}
+===
+An image is inline by default, so it needs `display: block` before the automatic side margins centre it. Put the rule in a `<style>` element or your stylesheet.
+@@ excel xl-other-sheet
+? (?:from|on|in) (?:another|a different|the other) (?:sheet|tab|worksheet)|another tab|other sheet
+='Sheet2'!A1
+=ARRAYFORMULA(Sheet2!A2:A)
+===
+The first line brings one cell across; the second, in Google Sheets, pulls a whole column and follows new rows. In Excel 365 use `=Sheet2!A2:A100`. Quote the sheet name if it has spaces. To match rows by a value instead, use `XLOOKUP` or `VLOOKUP`.
+@@ any err-npm-eacces
+? eacces
+? npm
+mkdir -p ~/.npm-global
+npm config set prefix ~/.npm-global
+export PATH="$HOME/.npm-global/bin:$PATH"
+===
+npm is trying to write where your user may not. These give it a folder of your own; put the `export` line in `~/.bashrc` or `~/.zshrc`. Using a version manager such as nvm also avoids it. Do not use `sudo npm install -g`.
+

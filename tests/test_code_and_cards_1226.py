@@ -111,3 +111,92 @@ def test_knowledge(ask, must):
 def test_their_own_is_left_alone(ask):
     made = composer_general.answer(ask, TODAY)
     assert made is None or made.kind in ("near", "cannot", "feeling", "social"), made.text[:200]
+
+
+# Written after the first sixty passed, scored 18 of 40 before their causes were fixed.
+LATER = [
+# code
+("bash, how do i find all the log files older than a week and delete them",r"find .*-mtime \+7"),
+("excel: add up column C but only where column A says rent",r"(?i)SUMIF"),
+("how would i swap two variables in python without a temp one",r"a, b = b, a"),
+("javascript remove an item from an array by its value",r"filter|splice"),
+("git how do i throw away all my local changes and match the remote",r"reset --hard"),
+("sql count how many orders each customer has made",r"(?i)GROUP BY"),
+("css make two divs sit side by side",r"flex|grid"),
+("i need a regex for a time like 23:59",r"\[0-5\]\\?d|\[0-5\]\[0-9\]"),
+("in excel how do i stop the top row scrolling away",r"(?i)freeze"),
+("python check whether a file exists before opening it",r"exists|FileNotFoundError|is_file"),
+("getting IndentationError: unexpected indent in python, what does it mean",r"(?i)indent"),
+("linux command to see which process is using port 3000",r"lsof|ss |fuser"),
+("how do i rename a git branch",r"branch -m"),
+("js get todays date as yyyy-mm-dd",r"toISOString|getFullYear"),
+("powershell no, bash: count the lines in notes.txt",r"wc -l"),
+("why does my python list change when i change a copy of it",r"(?i)copy|same list|reference"),
+("google sheets pull a column from another tab",r"(?i)'?Sheet|VLOOKUP|!"),
+("sql delete duplicate rows but keep one",r"(?i)DELETE"),
+("how to centre an image in html",r"margin|text-align|flex|place-items"),
+("npm says EACCES permission denied when installing globally",r"(?i)prefix|nvm|permission"),
+# knowledge
+("the shower has gone really weak, hardly any water coming out",r"(?i)limescale|head|pressure"),
+("my hands are freezing and the thermostat says 19 but it feels colder, is that normal",r"(?i)thermostat|draught|18|humid"),
+("there's a horrible smell coming from the kitchen sink drain",r"(?i)bicarb|drain|hot water|vinegar"),
+("chip pan caught fire, what do i do",r"999|never|lid"),
+("i swallowed a fish bone and it feels stuck",r"(?i)999|A&E|doctor|111"),
+("my dog ate a load of chocolate",r"(?i)vet"),
+("how do i get sticky label residue off a jar",r"(?i)oil|soak|soapy|alcohol"),
+("the car battery is flat, how do i jump start it",r"(?i)jump|red|positive"),
+("my screen has gone sideways on the computer",r"(?i)ctrl|rotat|orientation|display settings"),
+("why do my ears pop on a plane",r"(?i)pressure"),
+("how long do hard boiled eggs last in the fridge",r"(?i)week|days"),
+("why did the vikings come to england",r"(?i)land|raid|wealth|trade"),
+("what makes popcorn pop",r"(?i)steam|water|moisture"),
+("my cheese sauce has gone grainy, can i rescue it",r"(?i)heat|milk|whisk"),
+("ive got a really bad headache that came on suddenly like a thunderclap",r"999"),
+("washing came out covered in bits of tissue",r"(?i)rewash|lint|dryer|shake|tape"),
+("how do i get a splinter out",r"(?i)tweezer|needle"),
+("the boiler is making a banging noise",r"(?i)engineer|limescale|kettling|air"),
+("my flight got cancelled, am i entitled to anything",r"(?i)refund|compensat|airline"),
+("i keep getting cramp in my calf at night",r"(?i)stretch"),
+]
+
+
+@pytest.mark.parametrize("ask,wanted", LATER)
+def test_written_later(ask, wanted):
+    assert re.search(wanted, _said(ask))
+
+
+@pytest.mark.parametrize("ask", [
+    'when did raj last do the boiler',
+    'what did i write about the car',
+    'my friend cheated at chess',
+    'did i pay the parking ticket',
+    'sam had chicken pox when we were little',
+    'remind me to ring the dentist about my toothache',
+    'add bleed the radiator to my to do list',
+    'the titanic is my favourite film',
+    'we watched the thunder and lightning from the porch',
+    'my hay fever notes',
+    "what did the doctor say about mum's back",
+    'how did the meeting about the deposit go',
+    "why is priya's wifi password in my notes",
+    'my cat was sick on the rug yesterday and we laughed',
+    'he locked himself out again, classic',
+    'how much did the boiler cost me',
+    'what time is the flight',
+    'summarise my notes on the great fire of london',
+    'find my recipe for cheese sauce',
+    'when is the car due for its mot',
+    'where did i put the spare key',
+    'i had a lovely walk and saw foxes in the garden',
+    'the season finale was stuck on a cliffhanger',
+    'my boss keeps dropping work on me',
+    'how do i tag this note about pigeons',
+    'is there anything in my notes about wasps',
+    'what did i decide about the isa',
+    'tom burnt the dinner again',
+    'my phone bill is due friday',
+    'why does my sister keep borrowing my car',
+])
+def test_a_new_card_takes_nothing_else(ask):
+    made = composer_general.answer(ask, datetime.date(2026, 12, 26))
+    assert made is None or made.kind in ("near", "cannot", "feeling", "social")
