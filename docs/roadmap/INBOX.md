@@ -35,6 +35,24 @@ with its owner named in the entry.
 
 ## Open items
 
+1926. **The owner's list of 2026-12-26** (hub 13; each line is fixed and moved to HISTORY, or becomes a row).
+    N1 "cant change between models and composer now" (the sheet is empty with no server; no lasting "Composer, no model").
+    N2 "these look selected?" (the Model select draws "Model: off" and "Connect a model" both as chosen).
+    N3 "there is still a lot of lag" (tab switches 190 to 450 ms, an Appearance press 984 ms, the backdrop switch 678 ms,
+    the glass slider 260 ms, a chat keydown 328 ms, two long model jobs one after another while the app starts).
+    N4 "sometimes the app just randomly goes to a loading screen then goes back to normal" (a new service worker reloaded the page).
+    N5 "I also still believe the constelation ui/ux and designa and usability cna be improved."
+    N6 "there are still a lot of issues with the map is ui/ux with visuals, accessibility and look and everything. it is just messy."
+    N7 "there are still a lot of subtle issues with ui ux as well."
+    N8 "also the graph goes too close to the edges" (dots 25 px from the left edge, 35 px from the right, one under it).
+    N9 a slop audit, in the next hub session: find what reads as junk an LLM added, list the types, the places and how much
+    should go, and show the owner that list before anything is deleted.
+    C-A "teach me the quadratic equation" is refused. C-B "show me an example" after "what can you do?" searched the notes for
+    "example". C-C unrelated notes sent as sources, an unrelated Next step. C-D citation marks on sentences that need none.
+    C-E raw note numbers in prose. C-F 37 s for a word of small talk, 56 s for "what can you do?", 2 min with notes. C-G an odd
+    greeting line, an empty Evidence chip, the long raw model name twice. C-H "can you also add a copy/save chat transcription
+    with thinking and sources included option in chats??". C-I Stop on a model's answer writes another without the model.
+    S "the files tab and probably other pages skeleton loaders are wrong and out of date" (2026-12-25).
 1925. **A newcomer's notes: two things seen on a phone, not built (w-roam-b-1222, 2026-12-22).**
     (a) Home, where the app opens, says nothing when most notes have no category; recommendation: one
     fact in the line under the greeting ("22 notes to sort") that opens `openTidySheet("shelves")`,
