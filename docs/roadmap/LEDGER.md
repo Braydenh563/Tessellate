@@ -9,7 +9,7 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | Plan | Plan file open | LEDGER open | LEDGER partly | Owner calls | Needs hardware | Total for the session |
 | --- | --- | --- | --- | --- | --- | --- |
 | graph | 0 | 1 | 1 | 0 | 6 | 2 |
-| chat | 0 | 35 | 2 | 1 | 15 | 37 |
+| chat | 0 | 43 | 2 | 1 | 15 | 45 |
 | whiteboard | 0 | 1 | 0 | 1 | 2 | 1 |
 | documents | 0 | 3 | 0 | 0 | 2 | 3 |
 | mindmap | 0 | 4 | 0 | 0 | 4 | 4 |
@@ -17,7 +17,7 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | timeline | 0 | 3 | 0 | 1 | 1 | 3 |
 | world-class | 0 | 39 | 0 | 0 | 9 | 39 |
 | general | 0 | 80 | 1 | 5 | 17 | 81 |
-| all | 0 | 187 | 4 | 8 | 66 | 191 |
+| all | 0 | 195 | 4 | 8 | 66 | 199 |
 
 ## Dispatch
 
@@ -70,6 +70,14 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-chat-3659** `chat` open, S: Stop on a model's answer writes another without the model (C-I). From owner, 2026-12-26. Evidence: Stop must stop and keep what was written; agent_turn.py, chat_service*.py
 - [ ] **L-chat-3660** `chat` open, L: The composer as a database: any question about the notebook's data, answered exactly (N14). From owner, 2026-12-26. Evidence: "needs to be quereyable like a database so it should be able to tell me absolutely anything in specific detail and specs": count, list, sum, compare, group, filter and sort any object kind by any field; on the Statistics page's ask box too ("any lacking tags?" was refused)
 - [ ] **L-chat-3661** `chat` open, L: The composer rebuilt where it is weak (headline). From owner, 2026-12-26. Evidence: "the composer also still has a lot left to be desired and could be soo much better": a set of a few hundred real phrasings over a seeded notebook, read and scored like a person would, worst classes first, each fixed at its cause, not one phrase at a time
+- [ ] **L-chat-6600** `chat` open, L: Retire the older records readers behind the table reader. From composer worker, 2026-12-26. Evidence: query_* answers first in Chat, Ask and Statistics; composer_records, composer_query, composer_sources and stats_read, stats_say, stats_book still run behind it for the shapes it gives way on and for charts. Move those shapes over, then delete them
+- [ ] **L-chat-6601** `chat` open, M: Read acts over a filtered set. From composer worker, 2026-12-26. Evidence: 'tag my notes from last week as recent' and 'move all notes with no category to Home' are refused; query_read already gives the set, the act has to take it with one confirmation
+- [ ] **L-chat-6602** `chat` open, M: Answer trends and vague gaps over the tables. From composer worker, 2026-12-26. Evidence: 'are my notes getting longer', 'how do my goals compare', 'what are my notes missing', 'who do i have more details for', 'longest title' are not read; '3 random notes' gives one
+- [ ] **L-chat-6603** `chat` open, S: One word count for a note everywhere. From composer worker, 2026-12-26. Evidence: the total over raw content and the total of note_words differ (793 and 662 on the test notebook); a title-only note is 0 words in answers and more on its card
+- [ ] **L-chat-6604** `chat` open, S: Summary of a tag or category says all of it, by its name. From composer worker, 2026-12-26. Evidence: 'summarize everything tagged running' uses 3 of 5 notes; 'quick summary of my health notes' says 'about running'
+- [ ] **L-chat-6605** `chat` open, S: Flashcards, entities, note groups and revisions as kinds the table reader knows. From composer worker, 2026-12-26. Evidence: query_kinds LEFT_OUT names them; they are not counted or listed
+- [ ] **L-chat-6606** `chat` open, S: Seal the words of a reminder on a private document at rest. From composer worker, 2026-12-26. Evidence: a reminder on a private document outside a private space is masked in every answer (d6460b16) but its text is stored plain
+- [ ] **L-chat-6607** `chat` open, S: Ask box: 'show me my goals' and 'show me my kitchen notes' open or quote notes. From composer worker, 2026-12-26. Evidence: Chat and Statistics list them; the two seen misses of the Ask box in tests/_composer_asked.py
 
 ## whiteboard
 - [ ] **L-whiteboard-180** `whiteboard` owner-call, M: [low] Pan and zoom on a 250-topic map: one 68 ms task on a zoom's first step and 51 ms pan tasks remain at 4x CPU; a 300-item board's open is unmeasured since. From L-whiteboard-144 remainder, 2026-12-20. Evidence: mapperf.js traces at 4x, 250 topics, after 144: the first wheel step is one 68 ms task (a 15 ms style pass over 33 elements when the inverse zoom is published, plus hit test 6, paint 8, layerize 7); a pan's pointerdown dispatch is 27 ms and its frames carry a 15 to 17 ms style pass over 6 to 8 elements (worst task 51 ms). The 300-item board's 465 ms opening task and its pan were not measured again. Fix (the class): find what makes a style pass over a handful of elements cost 15 ms at 4x (selector or custom-property invalidation in the board's sheets), and split the board's open. Worker visual2 2026-12-21 (mapperf and wb300open at 4x, Perf 250 and 300 text items): the body MutationObserver's overlay, select and model-gate scans ran over every card an open adds, 94 ms of the open (CDP profile); they now skip `.wb-html-layer` and `.wb-svg-layer` records, and the open's longest task went from 534 to 803 ms (4 runs) to 458 to 587 ms (3 runs), tests/test_body_watch_skips_board_180.py. The zoom's first-step style pass is the cull uncovering about 20 items: a probe flipping `wb-culled` off 7 topics and 13 lines costs 22.7 ms at 4x (median of 12), of which 7.6 ms is the class flip alone (selector matching over the app's sheets, about 0.4 ms an element) and 15 ms the subtree styling `content-visibility: hidden` skipped. `visibility: hidden` for culled topics measured zoom median 101/89 to 86/84 ms at 250 but a tool switch at 500 topics (496 culled) 340 to 515-589 ms, so it was not taken. With the companion off the zoom trace has no other style pass over 9 ms. Left, an owner call: the open is still one task that builds all 300 cards (`renderWbObjects`, 164 ms) then lays them out in its frame (150 ms); splitting it means drawing a board progressively over several frames, which changes what an open shows first.
