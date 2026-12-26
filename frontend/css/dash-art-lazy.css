@@ -219,7 +219,7 @@
   line-height: 1.5;
 }
 .art-read[hidden],
-.art-read-links[hidden],
+.art-read-more[hidden],
 .art-read-back[hidden] {
   display: none;
 }
@@ -260,16 +260,32 @@
 .art-read-words > :first-child {
   margin-block-start: 0;
 }
-.art-read-links {
-  margin-block-start: var(--space-5);
-  padding-block-start: var(--space-4);
+/* What the note is linked to: its heading waits at the foot of what is seen until the list is reached. */
+.art-view .art-read-more {
+  position: sticky;
+  bottom: 0;
+  margin: var(--space-5) 0 0;
   border-block-start: 1px solid var(--border);
+  background: var(--modal-bg-opaque);
 }
-.art-view .art-read-linked {
-  margin: 0 0 var(--space-1);
+.art-read-more > .art-read-down {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  padding-inline: 0 var(--space-2);
+  border-color: transparent;
+  background: transparent;
+  color: var(--muted);
   font-size: var(--text-sm);
   font-weight: 600;
-  color: var(--muted);
+}
+/* The way down, while there is one. */
+.art-read-page:not(.is-more) .art-read-down {
+  pointer-events: none;
+}
+.art-read-page:not(.is-more) .art-read-down > .ph {
+  visibility: hidden;
 }
 .art-read-list {
   margin: 0;
@@ -347,6 +363,20 @@
   flex: 0 1 18rem;
   min-width: 0;
 }
+/* A search that is on looks on, wherever the focus is. */
+.art-find.is-on {
+  border-color: var(--accent);
+}
+.art-find > .search-field-input::-webkit-search-cancel-button {
+  display: none;
+}
+.art-find > .art-find-clear {
+  flex: none;
+  margin-inline-end: calc(-1 * var(--space-1));
+}
+.art-find > .art-find-clear[hidden] {
+  display: none;
+}
 .art-found {
   flex: none;
   font-size: var(--text-sm);
@@ -400,7 +430,7 @@
   background: radial-gradient(circle, currentColor 45%, transparent 50%) 0 0 / 0.35rem 0.35rem;
   border-radius: 0;
 }
-/* Last whichever side of the find field it was put (a window made wide again). */
+/* At the end of the row, though the field after it is nearer the sky to the keyboard. */
 .art-view > .sheet-head > .dialog-head-actions {
   order: 1;
 }
@@ -428,6 +458,12 @@
 .art-time[hidden] {
   display: none;
 }
+.art-line-said {
+  font-size: var(--text-md);
+}
+.art-line-said[hidden] {
+  display: none;
+}
 .art-time > input[type="range"] {
   flex: 1 1 6rem;
   min-width: 0;
@@ -443,6 +479,11 @@
   .art-caption > button {
     margin-inline-start: calc(-1 * var(--space-5));
   }
+  /* A phone's window is all but the sky's, so the note that is read has room for what it is linked to. */
+  .sheet-card.sheet-card-panel.art-view {
+    height: 96dvh;
+    max-height: 96dvh;
+  }
   /* The field takes a row of its own under the title. */
   .art-view > .sheet-head {
     flex-wrap: wrap;
@@ -451,17 +492,17 @@
     order: 2;
     flex: 1 1 100%;
   }
-  /* The day in words over its slider, and the key at their end. */
-  .art-time {
-    flex-basis: 12rem;
-  }
-  .art-under {
-    align-items: end;
+  /* The day in words and what a line is, over the slider and the key. */
+  .art-time:not([hidden]) {
+    display: contents;
   }
   .art-time-said {
     order: -1;
-    flex: 1 1 100%;
+    flex: 1 1 auto;
     min-width: 0;
+  }
+  .art-line-said {
+    order: -1;
   }
   /* The words beside the controls, one row for the two. */
   .art-foot {

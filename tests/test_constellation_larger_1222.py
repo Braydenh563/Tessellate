@@ -177,7 +177,7 @@ await enlarge();
 const holderKey = (k) => one("art-holder-large").fire("keydown", { key: k, preventDefault() {}, stopPropagation() {} });
 out.sheet = [sheet.rest.variant, sheet.rest.label];
 const list = sheet.card.children.at(-1).children.map((li) => li.children[0].textContent); out.listed = list.length; out.hasNames = list[0].startsWith("Work 0, Work, ");
-out.select = all.some((x) => x.tag === "select"); const head = sheet.card.children.find((x) => x.className === "sheet-head").children.at(-1);
+out.select = all.some((x) => x.tag === "select"); const head = sheet.card.children.find((x) => x.className === "sheet-head").children.find((x) => x.className === "dialog-head-actions");
 out.menu = head.children[0].children.map((a) => a.label);
 const place = one("art-place"); out.far = place.hidden; holderKey(" "); out.near = place.hidden; out.named = one("art-place-name").children.at(-1).textContent ?? one("art-place-name").textContent;
 out.over = one("art-stage").children.includes(place); out.ways = place.children[0].children.map((x) => x.label).filter(Boolean); run(900); place.children[0].children[0].run(); out.back = place.hidden;

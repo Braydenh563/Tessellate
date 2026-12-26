@@ -21,14 +21,22 @@
     text.tabIndex = 0;
     text.setAttribute("role", "group");
     text.setAttribute("aria-label", "The note's text");
-    const linked = el("div", "art-read-links");
-    const said = el("h4", "art-read-linked");
+    const said = el("h4", "art-read-more");
     const list = el("ul", "art-read-list");
     list.setAttribute("aria-label", "Linked notes");
-    linked.append(said, list);
-    //: The note and what it is linked to, scrolled as one.
+    //: The note and what it is linked to, scrolled as one. How many it is linked to stands at the foot of what is seen
+    //: until its list is reached, and is the way down to all of it: on a phone the list was under the fold and nothing said so.
     const page = el("div", "art-read-page");
-    page.append(title, text, linked);
+    const down = Object.assign(button("ph:caret-down", "Show the linked notes", () => list.scrollIntoView({ block: "nearest", behavior: "auto" })), { className: "ghost small art-read-down" });
+    const many = el("span", "art-read-linked");
+    //: Its words are its name.
+    down.removeAttribute("aria-label");
+    down.replaceChildren(many, el("i", "ph ph-caret-down"));
+    said.append(down);
+    page.append(title, text, said, list);
+    //: By its foot, not its share: a list longer than the panel is never all in view.
+    const below = ({ isIntersecting, intersectionRect, boundingClientRect }) => !isIntersecting || intersectionRect.bottom < boundingClientRect.bottom - 8;
+    new IntersectionObserver((told) => page.classList.toggle("is-more", below(told.at(-1))), { root: page, threshold: Array.from({ length: 41 }, (_, i) => i / 40) }).observe(list);
     const back = button("ph:arrow-u-up-left Back", "", ways.back);
     back.classList.add("art-read-back");
     const head = el("div", "art-read-head");
@@ -41,7 +49,7 @@
     const foot = el("div", "art-read-foot");
     foot.append(steps, button("Open note", "Open this note in Notes", ways.open, false));
     panel.append(head, page, foot);
-    return { panel, page, about, title, text, linked, said, list, back, which };
+    return { panel, page, about, title, text, said, many, list, back, which };
   }
 
   //: **A pressed star is read where it is.** It used to close the sky and leave for Notes, so a person could look at one
@@ -57,7 +65,7 @@
     let listed = null;
     let trail = [];
     const button = (label, name, run, plain) => Object.assign(smallButton(label, name, run, plain), { type: "button" });
-    const { panel, page, about, title, text, linked, said, list, back, which } = artPanel(button, {
+    const { panel, page, about, title, text, said, many, list, back, which } = artPanel(button, {
       back: () => reader.back(),
       close: () => reader.away(),
       step: (by) => reader.step(by),
@@ -131,6 +139,8 @@
         if (had && back.hidden) sky.home();
         return true;
       },
+      //: Where a linked note that is out of view is named: at the edge its line leaves by, and pressed there too.
+      leaves: (star) => (star !== reader.star && reader.star?.near.includes(star) ? sky.leaves(reader.star, star) : null),
       //: The notes it is linked to, of those there were on the day shown.
       near: () => (reader.star?.near || []).filter(sky.there),
       link() {
@@ -140,7 +150,7 @@
         if (ids === listed) return;
         listed = ids;
         const had = list.contains(document.activeElement);
-        said.textContent = nounCount(near.length, "linked note");
+        many.textContent = nounCount(near.length, "linked note");
         list.replaceChildren(...near.map((other) => {
           const to = button("", "", () => reader.follow(other));
           to.className = "ghost small art-read-link";
@@ -153,7 +163,7 @@
           item.append(to);
           return item;
         }));
-        linked.hidden = !near.length;
+        said.hidden = list.hidden = !near.length;
         if (had) sky.home();
       },
       //: And pointed at there, it is lit here.
@@ -201,7 +211,11 @@
     field.setAttribute("enterkeyhint", "search");
     const said = el("span", "muted art-found");
     said.setAttribute("role", "status");
-    box.append(el("i", "ph ph-magnifying-glass search-field-icon"), field, said);
+    //: Its own, there as long as the words are: the browser's goes with the focus, and a search nothing showed kept the
+    //: sky faint.
+    const wipe = Object.assign(smallButton("ph:x", "Clear the search (Esc)", () => (finder.clear(), field.focus())), { type: "button", hidden: true });
+    wipe.classList.add("art-find-clear");
+    box.append(el("i", "ph ph-magnifying-glass search-field-icon"), field, said, wipe);
     //: Over the sky, which does not move for it: the sky holds titles, and only a big category's newest.
     const none = el("div", "art-none");
     none.hidden = true;
@@ -222,13 +236,17 @@
         return wanted.every((word) => name.includes(word));
       },
       //: How bright a star is while a name is looked for.
-      lit: (star) => (!wanted.length || finder.hit(star) ? 1 : 0.12),
+      lit: (star) => (!wanted.length || finder.hit(star) ? 1 : 0.3),
       count() {
         const hits = finder.on ? sky.stars().filter(finder.hit).length : 0;
         said.textContent = finder.on ? (hits ? String(hits) : "None") : "";
         said.title = finder.on ? nounCount(hits, "note") : "";
         none.hidden = !finder.on || hits > 0;
         nobody.textContent = sky.past() ? "No star had that name on this day." : "No star here has that name.";
+      },
+      focus() {
+        field.focus();
+        field.select();
       },
       clear() {
         if (!field.value) return false;
@@ -239,6 +257,8 @@
     };
     const look = () => {
       wanted = field.value.toLowerCase().split(/\s+/).filter(Boolean);
+      wipe.hidden = !field.value;
+      box.classList.toggle("is-on", finder.on);
       sky.found();
       finder.count();
     };
@@ -246,6 +266,8 @@
     field.addEventListener("keydown", (event) => {
       if (event.key !== "Enter" || !finder.on) return;
       event.preventDefault();
+      //: A finger's keyboard lies over the note it has just found.
+      if (window.matchMedia("(pointer: coarse)").matches) field.blur();
       sky.next(event.shiftKey ? -1 : 1);
     });
     return finder;
@@ -280,9 +302,13 @@
       item.append(el("i", `art-key-mark is-${mark}`), words);
       return item;
     };
+    //: The one of them a person asks first, said without a press.
+    const line = el("span", "muted art-line-said", "A line is a link");
+    line.hidden = true;
     const key = {
       list,
       open,
+      line,
       //: True when it changed, so Escape knows it closed something.
       show(up) {
         if (list.hidden === !up) return false;
@@ -291,12 +317,14 @@
         return true;
       },
       read(stars, dusty) {
+        const linked = stars.some((star) => star.links.length || star.far.length);
+        line.hidden = !linked;
         list.replaceChildren(
-          row("long", "Bigger is longer"),
-          row("new", "Brighter is newer"),
-          ...(stars.some((star) => star.fresh) ? [row("week", "This week")] : []),
-          ...(stars.some((star) => star.links.length || star.far.length) ? [row("link", "Linked notes")] : []),
-          ...(dusty ? [row("dust", "Older notes")] : [])
+          row("long", "Bigger is a longer note"),
+          row("new", "Brighter is a newer note"),
+          ...(stars.some((star) => star.fresh) ? [row("week", "A ring is this week's")] : []),
+          ...(linked ? [row("link", "A line is a link")] : []),
+          ...(dusty ? [row("dust", "Dust is older notes")] : [])
         );
       },
     };

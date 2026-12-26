@@ -371,7 +371,7 @@
     const files = ["/js/dash-art-read.js", "/js/dash-art-move.js", "/js/dash-art-view.js"].map((file) => artStill.view || lazyScript(file));
     if (!(await Promise.all(files)).every(Boolean)) return lazyLoadFailed("The larger view");
     const parts = { startArt, groups: artGroups, rest: artRest, says: ART_SAYS.replace("opens one", "reads one"), holdsStill: artHoldsStill };
-    artStill.view({ note, ...parts, again: () => (artNonce += 1), follow: () => artInstance?.regenerate() });
+    artStill.view({ note, open: () => artOpenView(), ...parts, again: () => (artNonce += 1), follow: () => artInstance?.regenerate() });
   }
 
   //: **Each category is named once** (the owner, 2026-12-22): in the sky, with its count. Under it are only the names
@@ -590,6 +590,7 @@
       //: A star grows more slowly than the sky does: closer, there is more room between them, not only more of each.
       grown: () => view.k ** -0.45,
       lit: (name) => light[name] ?? 1,
+      reads: (star) => Boolean(framed) && near.has(star),
       //: The note that is read and those it is linked to are lit wherever they are, and the others give way.
       part(star) {
         const own = light[star.cat] ?? 1;
@@ -978,7 +979,7 @@
         stars: () => (view ? view.within(particles) : particles),
         clusters: () => clusters,
         zoom: camera.zoom,
-        place: (point) => ({ x: camera.sx(point.x), y: camera.sy(point.y), width: camera.open[0], height: camera.open[1] }),
+        place: (point) => ({ x: camera.sx(point.x), y: camera.sy(point.y), ...view?.reader.leaves(point), width: camera.open[0], height: camera.open[1] }),
         held: () => held,
         focused: () => camera.focused,
         focus: (name) => p.focus(name),
