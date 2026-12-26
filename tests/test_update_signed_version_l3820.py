@@ -177,6 +177,8 @@ def windows(app_state, monkeypatch, tmp_path):
     monkeypatch.setattr(routes_update.sys, "frozen", True, raising=False)
     monkeypatch.setattr(routes_update, "__version__", "0.8.0")
     monkeypatch.setattr(update_verify.refusal, "__kwdefaults__", {**update_verify.refusal.__kwdefaults__, "installed": "0.8.0"})
+    #: As if these made-up releases could all open the notebook; the real limit has its own tests.
+    monkeypatch.setattr(update_verify, "LAST_THAT_CANNOT_OPEN", "0.0.1")
     monkeypatch.setattr(routes_update.tempfile, "mkdtemp", lambda prefix="": str(tmp_path))
     launched, fetched = [], []
     monkeypatch.setattr(routes_update.subprocess, "Popen", lambda *a, **k: launched.append(a))
@@ -288,6 +290,80 @@ def test_nothing_older_installs_without_the_persons_own_choice(client, windows):
     assert fetched == []
 
 
+@pytest.mark.parametrize("version", ["0.7.0", "0.8.0"])
+def test_a_release_that_cannot_open_the_notebook_is_not_installed(client, windows, monkeypatch, version):
+    """0.7.0 and 0.8.0, run on a notebook this version had opened, stopped at the start: "no such column: ref_id"."""
+    monkeypatch.setattr(update_verify, "LAST_THAT_CANNOT_OPEN", "0.8.0")
+    monkeypatch.setattr(routes_update, "__version__", "0.8.1")
+    private, public = _pair()
+    data = _installer_bytes(version)
+    _, fetched = windows(public, version, data, sig=_sign(private, data))
+    said = f"Version {version} cannot open the notebook as this version keeps it, so it was not installed. Your notes are unchanged."
+    listed = client.get("/update/releases").json()["releases"]
+    assert [r["cannot_open"] for r in listed] == [said]
+    answer = client.post("/update/apply", params={"tag": f"v{version}", "older": True})
+    assert answer.status_code == 409 and answer.json()["detail"] == said
+    assert fetched == []
+
+
+def test_a_release_after_the_last_that_cannot_open_is_offered(client, windows, monkeypatch):
+    monkeypatch.setattr(update_verify, "LAST_THAT_CANNOT_OPEN", "0.8.0")
+    monkeypatch.setattr(routes_update, "__version__", "0.9.0")
+    private, public = _pair()
+    data = _installer_bytes("0.8.1")
+    launched, _ = windows(public, "0.8.1", data, manifest=_manifest(private, "0.8.1", data))
+    row = client.get("/update/releases").json()["releases"][0]
+    assert row["older"] is True and row["cannot_open"] == ""
+    assert _press(client, tag="v0.8.1", older=True)["outcome"] == "launched" and len(launched) == 1
+
+
+#: "\u00b2" (a superscript two) is a digit to `str.isdigit` and not to `int`; `int` also refuses past 4,300 digits.
+UNREADABLE = ["v0.9.0-\u00b2", "v\u0663.0.0", "v0.9", "v0.9.0\n", "nightly", "", None, 7, "v0.9.0-" + "9" * 5000, "v" + "9" * 5000 + ".0.0"]
+
+
+def _listing(monkeypatch, tags, name=None):
+    version = "9.9.9"
+    name = name or _name(version)
+    good = {"tag_name": f"v{version}", "assets": [{"name": name, "browser_download_url": f"{RELEASES}/v{version}/x.exe"}]}
+    rows = [*({"tag_name": tag, "assets": good["assets"]} for tag in tags), "not a release", good]
+    monkeypatch.setattr(routes_update.requests, "get", lambda url, **k: _Response(rows[0 if tags else -1] if url.endswith("latest") else rows))
+
+
+def test_a_tag_that_does_not_parse_hides_no_other_release(client, windows, monkeypatch, app_state):
+    _listing(monkeypatch, UNREADABLE)
+    listed = client.get("/update/releases").json()["releases"]
+    assert [r["tag"] for r in listed] == ["v9.9.9"]
+    app_state.set_preference("update_beta", True)
+    found = client.get("/update/check").json()
+    assert (found["checked"], found["latest"], found["can_auto_apply"]) == (True, "9.9.9", True)
+
+
+@pytest.mark.parametrize("tag", UNREADABLE)
+def test_a_latest_release_that_does_not_parse_is_no_update(client, windows, monkeypatch, tag):
+    _listing(monkeypatch, [tag])
+    answer = client.get("/update/check")
+    assert answer.status_code == 200 and answer.json()["checked"] is False
+    pressed = client.post("/update/apply")
+    assert pressed.status_code == 502
+
+
+@pytest.mark.parametrize(
+    "name",
+    [
+        "Tessellate-Setup-x\\..\\..\\evil.exe",
+        "Tessellate-Setup-/../../evil.exe",
+        "Tessellate-Setup-9.9.8-windows-x86_64.exe",
+        "Tessellate-Setup-9.9.9.exe",
+    ],
+)
+def test_only_the_installers_own_file_name_is_taken(client, windows, monkeypatch, name):
+    _listing(monkeypatch, [], name)
+    listed = client.get("/update/releases").json()["releases"]
+    found = client.get("/update/check").json()
+    pressed = client.post("/update/apply", params={"tag": "v9.9.9"})
+    assert (listed, found["can_auto_apply"], pressed.status_code) == ([], False, 502)
+
+
 def test_only_the_list_in_settings_says_older():
     """The page's own `applyUpdateNow`, run in node: what each caller asks the server for."""
     source = (ROOT / "frontend" / "js" / "update-dialogs.js").read_text(encoding="utf-8")
@@ -361,6 +437,19 @@ def test_the_release_step_signs_what_the_app_accepts(tmp_path, monkeypatch):
     assert _signer().main(asked) == 1
     manifest.unlink()
     assert _signer().main(asked) == 1
+
+
+def test_a_version_the_updater_cannot_read_stops_before_the_release_is_made():
+    """Source text: the workflow's own check, run in bash, and the same pattern the app reads versions with."""
+    jobs = yaml.safe_load((ROOT / ".github" / "workflows" / "release.yml").read_text(encoding="utf-8"))["jobs"]
+    assert jobs["github-release"]["needs"] == "resolve-version"
+    script = next(s["run"] for s in jobs["resolve-version"]["steps"] if s.get("id") == "resolve")
+    line = next(part for part in script.splitlines() if part.strip().startswith("SHAPE="))
+    assert line.strip() == f"SHAPE='^{update_verify.VERSION_RE.pattern}$'"
+    test = script[script.index("SHAPE=") : script.index("CODE=")]
+    for version, stops in (("0.8.1", False), ("0.9.0-beta.12", False), ("0.9", True), ("0.9.0_b", True), ("0.9.0-\u00b2", True)):
+        ran = subprocess.run(["bash", "-c", test], env={"VERSION": version, "PATH": os.environ["PATH"]}, capture_output=True, text=True)
+        assert (ran.returncode != 0) is stops, (version, ran.stdout)
 
 
 def test_everything_signed_is_uploaded_after_it_is_checked():

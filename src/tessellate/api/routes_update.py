@@ -64,8 +64,6 @@ def _github(path: str, **params):  # noqa: ANN202
     asked = {"params": params} if params else {}
     with fetch_deadline.within(GITHUB_DEADLINE_SECONDS):
         return requests.get(f"{GITHUB_REPO_API}{path}", timeout=4, headers=GITHUB_HEADERS, **asked)
-ASSET_PREFIX = "Tessellate-Setup-"
-ASSET_SUFFIX = ".exe"
 
 #: The only hosts an installer may be downloaded from, and the reason is that
 #: this file downloads an executable and then runs it.
@@ -107,8 +105,8 @@ def _download_url_is_allowed(url: str) -> bool:
 #: URL (CodeQL py/partial-ssrf). It no longer reaches one, and only `v` and a
 #: version the updater can compare gets as far as the listing: `v0.9.0`, or a
 #: beta's `v0.9.0-beta.1`.
-def _is_release_tag(tag: str) -> bool:
-    return tag.startswith("v") and update_verify.VERSION_RE.fullmatch(tag[1:]) is not None
+def _is_release_tag(tag: object) -> bool:
+    return isinstance(tag, str) and tag.startswith("v") and update_verify.VERSION_RE.fullmatch(tag[1:]) is not None
 
 
 #: How long `_exit_once_launched` waits after the apply thread finishes
@@ -132,11 +130,21 @@ def _release_version(release: dict) -> str:
     return str(release.get("tag_name") or "").lstrip("vV")
 
 
+def _readable(body: object) -> list[dict]:
+    """The releases in GitHub's list whose tag is a version. Any other is skipped: one odd tag
+    raised in the comparison and hid every version."""
+    rows = body if isinstance(body, list) else []
+    return [r for r in rows if isinstance(r, dict) and not r.get("draft") and _is_release_tag(r.get("tag_name"))]
+
+
 def _windows_asset(release: dict) -> dict | None:
+    if not _is_release_tag(release.get("tag_name")):
+        return None
+    #: The exact name, never one the listing makes up: it becomes a path (`_run_apply`).
+    name = update_verify.installer_name(_release_version(release))
     assets = release.get("assets") or []
     for candidate in assets:
-        name = str(candidate.get("name") or "")
-        if name.startswith(ASSET_PREFIX) and name.endswith(ASSET_SUFFIX):
+        if candidate.get("name") == name:
             #: The digest GitHub lists for the asset, and the signed manifest and
             #: old signature beside it, all from this same answer (`update_verify`).
             links = {a.get("name"): a.get("browser_download_url") for a in assets}
@@ -585,11 +593,11 @@ def _read_release(response, beta: bool):  # noqa: ANN001
         response.raise_for_status()
         release = response.json()
         if beta:
-            listed = [r for r in release if isinstance(r, dict) and not r.get("draft") and r.get("tag_name")]
+            listed = _readable(release)
             if not listed:
                 return None, _no_releases()
             release = max(listed, key=lambda r: release_key(r["tag_name"]))
-        if not isinstance(release, dict):
+        if not isinstance(release, dict) or not _is_release_tag(release.get("tag_name")):
             raise ValueError("GitHub did not answer with a release")
     except Exception:
         logger.info("update check got an answer it could not read", exc_info=True)
@@ -680,7 +688,7 @@ def list_releases() -> dict:
     try:
         response = _github("/releases", per_page=10)
         response.raise_for_status()
-        releases = response.json()
+        releases = _readable(response.json())
     except Exception:
         logger.info("release list fetch failed", exc_info=True)
         return {"available": False, "reason": "unreachable", "releases": []}
@@ -690,7 +698,7 @@ def list_releases() -> dict:
         asset = _windows_asset(release)
         if not asset or not asset.get("download_url"):
             continue  # a source-only tag (no installer attached) can't be applied here
-        tag = str(release.get("tag_name") or "")
+        tag = release["tag_name"]
         out.append(
             {
                 "tag": tag,
@@ -698,6 +706,8 @@ def list_releases() -> dict:
                 #: Read from the tag, never the release's name: what the row and the
                 #: confirm say, and whether the press must say `older` (`apply_update`).
                 "older": release_key(asset["version"]) < release_key(__version__),
+                #: Said in place of the confirm; "" when it opens this notebook.
+                "cannot_open": update_verify.cannot_open(asset["version"]) or "",
                 "name": release.get("name") or tag,
                 "published_at": release.get("published_at"),
                 "prerelease": bool(release.get("prerelease")),
@@ -804,7 +814,7 @@ def _release_to_apply(tag: str | None) -> dict:
             "internet connection and try again.",
         ) from exc
     if tag:
-        release = next((r for r in body if r.get("tag_name") == tag), None)
+        release = next((r for r in _readable(body) if r["tag_name"] == tag), None)
         if release is None:
             raise HTTPException(status_code=404, detail="No release found for that tag.")
     else:
@@ -860,7 +870,9 @@ def apply_update(tag: str | None = None, older: bool = False) -> dict:
         #: Said before 70 MB are fetched; `refusal` checks it again on the file.
         allow_older = older and tag is not None
         reason = update_verify.not_newer(asset["version"], __version__)
-        if reason and not allow_older:
+        if reason and allow_older:
+            reason = update_verify.cannot_open(asset["version"])
+        if reason:
             raise HTTPException(status_code=409, detail=reason)
         _state.attempt += 1
         attempt = _state.attempt

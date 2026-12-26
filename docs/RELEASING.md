@@ -132,6 +132,16 @@ The step writes two files beside the installer:
 - `.sig` signs the SHA-256 alone. 0.7.0 and 0.8.0 ask only for this one, so it
   stays for as long as they should be able to update from inside the app.
 
+Before the release is made, the first job also refuses a version the updater
+cannot read (`VERSION_RE`): `0.9.0` and `0.9.0-beta.1` are fine, `0.9` is not.
+
+An older release is offered only when it can open the notebook this version keeps.
+Before each release, open a copy of a notebook this version has used with the
+previous release (`git worktree add <folder> v0.8.0`, then its server with
+`TESSELLATE_DATA_DIR` on the copy), add a note and a reminder, and edit a note. If it
+does not start or a save fails, set `LAST_THAT_CANNOT_OPEN` in
+`core/update_verify.py` to that release.
+
 It then checks both the way the app does (`--check`), before the upload. Up to
 `OLD_FORM_ENDS` in `core/update_verify.py` the app still takes a release with only
 a `.sig`, if the version inside the installer is the one offered; when

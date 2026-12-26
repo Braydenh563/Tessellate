@@ -66,6 +66,14 @@ jobs:
           else
             VERSION="${GITHUB_REF_NAME#v}"
           fi
+          # A version the app cannot read is skipped by every install
+          # (`VERSION_RE` in core/update_verify.py, this same pattern), and the
+          # signing step below refuses it, but only once the release is public.
+          SHAPE='^[0-9]{1,9}\.[0-9]{1,9}\.[0-9]{1,9}(-[0-9A-Za-z]{1,20}(\.[0-9A-Za-z]{1,20})*)?$'
+          if [[ ! "$VERSION" =~ $SHAPE ]]; then
+            echo "::error::release version $VERSION is not one the updater reads, such as 0.9.0 or 0.9.0-beta.1"
+            exit 1
+          fi
           # The tag must say what the code says: the app reports
           # src/tessellate/__init__.py's __version__ (About, /health, the
           # updater's comparison), and installer.iss stamps the installer

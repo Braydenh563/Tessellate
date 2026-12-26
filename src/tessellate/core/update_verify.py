@@ -54,6 +54,12 @@ PUBLIC_KEYS: tuple[str, ...] = ("d8ba6aafbb33b6bda0303c7f626d47a89473b8709911738
 #: `packaging/sign_release.py` goes on writing `.sig`, which 0.7.0 and 0.8.0 ask for.
 OLD_FORM_ENDS = "0.10.0"
 
+#: The last release that cannot open a notebook this version has opened. Run on
+#: one, 2026-12-26: 0.7.0 and 0.8.0 both stop at the start on the search index's
+#: new storage ("no such column: ref_id"), and the notebook is left as it was.
+#: `docs/RELEASING.md` says when to raise it.
+LAST_THAT_CANNOT_OPEN = "0.8.0"
+
 CHUNK = 1 << 20
 #: The signed message starts with this, so no signature made for one purpose is
 #: ever valid for the other: the old form's message is 32 bytes, shorter than it.
@@ -61,7 +67,9 @@ MANIFEST_CONTEXT = b"tessellate update manifest, format 2\n"
 SIGNATURE_HEX = 128  # an Ed25519 signature is 64 bytes
 #: Where the version resource is looked for: 880 KB into the 0.7.0 and 0.8.0 installers.
 RESOURCE_BYTES = 8 << 20
-VERSION_RE = re.compile(r"[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z]+(\.[0-9A-Za-z]+)*)?")
+#: ASCII digits, and few of them: `str.isdigit` also takes a superscript two, which `int`
+#: refuses, as it does thousands of digits. `release.yml` holds a tag to this same pattern.
+VERSION_RE = re.compile(r"[0-9]{1,9}\.[0-9]{1,9}\.[0-9]{1,9}(-[0-9A-Za-z]{1,20}(\.[0-9A-Za-z]{1,20})*)?")
 UNCHECKABLE = "The update could not be checked, so it was not installed. Download it from the releases page instead."
 MISMATCH = "The downloaded installer does not match the one that was published, so it was not installed."
 UNSIGNED = "The update's signature could not be verified, so it was not installed."
@@ -69,12 +77,15 @@ UNNAMED = "The update's signature does not say which version it is, so it was no
 WRONG_VERSION = "The installer is signed as version {signed}, not {offered}, so it was not installed."
 WRONG_FILE = "The update's signature is for a different file, so it was not installed."
 NOT_NEWER = "Version {offered} is not newer than the {installed} you have, so it was not installed."
+CANNOT_OPEN = (
+    "Version {offered} cannot open the notebook as this version keeps it, so it was not installed. Your notes are unchanged."
+)
 
 
 def _version_tuple(text: str) -> tuple[int, ...]:
     parts = []
     for piece in text.split("."):
-        digits = "".join(ch for ch in piece if ch.isdigit())
+        digits = "".join(re.findall("[0-9]", piece))
         parts.append(int(digits) if digits else 0)
     return tuple(parts) or (0,)
 
@@ -84,8 +95,20 @@ def release_key(text: str) -> tuple:
     pre-release of the same numbers, then the pre-release's own parts
     (`beta.2` below `rc.1`, `beta.10` above `beta.9`)."""
     base, _, pre = str(text).strip().lstrip("vV").partition("-")
-    parts = tuple((0, int(p)) if p.isdigit() else (1, p) for p in pre.split(".") if p)
+    parts = tuple((0, int(p)) if re.fullmatch("[0-9]+", p) else (1, p) for p in pre.split(".") if p)
     return (_version_tuple(base), 0 if pre else 1, parts)
+
+
+def installer_name(version: str) -> str:
+    """The one file name a release's Windows installer has (`installer.iss`, `OutputBaseFilename`)."""
+    return f"Tessellate-Setup-{version}-windows-x86_64.exe"
+
+
+def cannot_open(offered: str) -> str | None:
+    """Why `offered` would not start on this notebook, or None when it does."""
+    if release_key(offered) > release_key(LAST_THAT_CANNOT_OPEN):
+        return None
+    return CANNOT_OPEN.format(offered=offered)
 
 
 def not_newer(offered: str, installed: str = __version__) -> str | None:

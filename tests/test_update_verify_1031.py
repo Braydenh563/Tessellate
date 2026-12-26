@@ -94,6 +94,7 @@ def test_a_malformed_key_or_signature_is_a_refusal_not_a_crash(installer):
 
 def test_the_release_asset_carries_its_digest_and_signature_link():
     release = {
+        "tag_name": "v0.9.9",
         "assets": [
             {"name": "Tessellate-Setup-0.9.9-windows-x86_64.exe", "browser_download_url": "https://github.com/x/Tessellate-Setup-0.9.9-windows-x86_64.exe", "size": 3, "digest": DIGEST},
             {"name": "Tessellate-Setup-0.9.9-windows-x86_64.exe.sig", "browser_download_url": "https://github.com/x/Tessellate-Setup-0.9.9-windows-x86_64.exe.sig"},

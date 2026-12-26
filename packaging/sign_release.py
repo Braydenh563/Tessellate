@@ -41,7 +41,7 @@ BEFORE_ANY_RELEASE = "0.0.0"
 
 def misnamed(path: Path, version: str) -> str | None:
     """Why this file is not the installer of `version`, or None when it is."""
-    if path.name != f"Tessellate-Setup-{version}-windows-x86_64.exe":
+    if path.name != update_verify.installer_name(version):
         return f"{path.name} is not named as the installer of {version}"
     stated = update_verify.stated_version(path)
     if stated != version:

@@ -549,7 +549,8 @@
       const option = document.createElement("option");
       option.value = release.tag;
       option.dataset.older = release.older ? "1" : "";
-      const mark = release.older ? " (older)" : release.version === result.current ? " (current)" : "";
+      option.dataset.cannotOpen = release.cannot_open;
+      const mark = release.older ? (release.cannot_open ? " (older, cannot open this notebook)" : " (older)") : release.version === result.current ? " (current)" : "";
       //: The tag first: it is what installs, and a release's name can say anything.
       option.textContent = `${release.tag}${release.name === release.tag ? "" : `, ${release.name}`}${mark}`;
       select.appendChild(option);
@@ -565,13 +566,18 @@
     const status = $("update-version-status");
     const tag = select.value;
     if (!tag) return;
+    const { cannotOpen } = select.selectedOptions[0].dataset;
     const older = Boolean(select.selectedOptions[0].dataset.older);
     //: Not newer, the running version again included: only this press may ask for it.
     const notNewer = older || tag === `v${select.dataset.current}`;
+    if (notNewer && cannotOpen) {
+      status.textContent = cannotOpen;
+      return;
+    }
     if (
       !(await confirmDialog(
         older
-          ? `Install the older ${tag}?\n\nYou have ${select.dataset.current}, and what was added since will be gone from the app. ` +
+          ? `Install the older ${tag}?\n\nYou have ${select.dataset.current}. Your notes stay, and features added since then will be missing. ` +
               "Tessellate will close once the installer starts."
           : `Download and install ${tag} now? Tessellate will close once the installer starts.`,
         { confirmLabel: older ? "Install older version" : "Install" }
