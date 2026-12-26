@@ -113,6 +113,11 @@ def test_the_popped_out_panel_asks_too(measured) -> None:
     assert [row[0] for row in popped["dialog"]["rows"]] == ["Text & layout", "Glass"]
 
 
+def test_clearing_manual_changes_asks_first(measured) -> None:
+    assert measured["overrides"]["dialog"], measured["overrides"]
+    assert measured["overridesKept"] is True
+
+
 def test_the_tab_orders_reset_can_be_undone(measured) -> None:
     assert measured["tabs"] == {"offered": True, "reset": True, "back": True}, measured["tabs"]
 

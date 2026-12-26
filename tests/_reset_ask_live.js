@@ -104,6 +104,19 @@ const value = (page, id) => page.evaluate((id) => { const el = document.getEleme
     const box = go?.getBoundingClientRect();
     return !!box && document.elementFromPoint(box.x + box.width / 2, box.y + box.height / 2) === go;
   });
+  //: "Clear my changes" under the theme gallery takes several at once, so it asks too.
+  await open(page, 'appearance');
+  await page.evaluate(() => {
+    prefs.set('accent-custom', '#aa3355');
+    prefs.set('page-bg', '#f4efe6');
+    renderAppearance();
+    document.getElementById('theme-clear-overrides').click();
+  });
+  await wait(page, 700);
+  out.overrides = await read(page);
+  await page.keyboard.press('Escape');
+  await wait(page, 400);
+  out.overridesKept = await page.evaluate(() => prefs.has('accent-custom') && prefs.has('page-bg'));
   //: One setting with no question still has its Undo: the tab order.
   await open(page, 'general');
   out.tabs = await page.evaluate(async () => {

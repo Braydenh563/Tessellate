@@ -708,8 +708,10 @@
 
   // Drop the manual layer, keeping the chosen theme, the counterpart to
   // "reset the theme" below.
-  function clearManualOverrides() {
-    for (const key of manualOverrides()) prefs.remove(key);
+  async function clearManualOverrides() {
+    const keys = manualOverrides();
+    if (!(await resetAsk.one($("theme-clear-overrides"), keys.length))) return;
+    for (const key of keys) prefs.remove(key);
     applyCustomAccent(null);
     applyPageBackground(null);
     applyThemePreset(activeThemePreset());
