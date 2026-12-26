@@ -140,13 +140,14 @@ _WHY = (
     _s(rf"what does\s+{_T}\s+do"),
 )
 _MODEL_NAME = r"(?:model|llm|language model|ai model|chat model)"
+_NOW = r"(?: (?:right now|now|at the moment|just now))?"
 _MODEL = (
     _s(rf"(?:which|what) (?:ai |chat |language |local )?{_MODEL_NAME}(?: are you| are you using| is (?:this|that|it|answering|running|being used|connected|loaded|on|in use)| do you (?:use|run)| am i (?:talking|speaking|chatting) (?:to|with))"),
     _s(r"(?:which|what) (?:is|'s) (?:answering|writing|replying|talking|running|behind (?:this|you|the answers))(?: (?:to )?me)?"),
     _s(rf"(?:are|do) you (?:using|running|on|a|an|got) (?:an? |any )?(?:ai |local |chat |language )?{_MODEL_NAME}"),
     _s(rf"do you have (?:a |an |any )?(?:ai |local |chat |language )?(?:{_MODEL_NAME}|brain)(?: connected| running| on| set up)?"),
-    _s(rf"(?:is|are) (?:there |there a |a |an |any )(?:an? |any )?(?:ai |chat |local |language )?(?:{_MODEL_NAME}|llm)(?: (?:connected|running|on|set up|available|loaded|installed|working))?"),
-    _s(rf"(?:is|are) (?:the |my |a )?(?:local )?(?:{_MODEL_NAME}|ollama|ai)(?: server)? (?:up|running|on|off|connected|working|loaded|installed|started|available)"),
+    _s(rf"(?:is|are) (?:there |there a |a |an |any )(?:an? |any )?(?:ai |chat |local |language )?(?:{_MODEL_NAME}|llm)(?: (?:connected|running|on|set up|available|loaded|installed|working))?{_NOW}"),
+    _s(rf"(?:is|are) (?:the |my |a )?(?:local )?(?:{_MODEL_NAME}|ollama|ai)(?: server)? (?:up|running|on|off|connected|working|loaded|installed|started|available){_NOW}"),
     _s(r"(?:is|are) ollama(?: up| running| on| connected| working| installed| started)?"),
     #: Never a bare "it", "that" or "this": "who wrote it" after a note about a book asks about the book, and identity ("am i talking to a bot") is small talk about the persona (L-chat-800).
     _s(r"who (?:wrote|made|composed|generated|said|is writing) (?:the answer|that answer|this answer|these answers)"),
@@ -224,7 +225,7 @@ def _saved_name(config) -> str:  # noqa: ANN001
 
 
 def _model_events(said: str, running: bool, name: str) -> list[dict]:
-    who = bool(re.search(r"\bwho (?:wrote|made|composed|generated|said|is writing)|\b(?:did|was|is) (?:a|an|the) ", said, re.I))
+    who = bool(re.search(r"\bwho (?:wrote|made|composed|generated|said|is writing)|\b(?:did|was|is) (?:a|an|the) (?!.*\b(?:running|connected|on|up|loaded|available|installed|started|working)\b)", said, re.I))
     ollama = bool(re.search(r"\bollama\b", said, re.I))
     if running:
         text = f"A model is connected: {name}. It writes the open-ended answers, and your notes are looked up and quoted by the app itself. Change it in Settings, Models."
