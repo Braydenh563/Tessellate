@@ -189,7 +189,7 @@ def check_packaged_start_drag() -> str:
         big = [w for w in mine if w[3][2] - w[3][0] > 100 and w[3][3] - w[3][1] > 100]
         need(len(big) == 1, f"{len(big)} windows of the app are up ({[w[2] for w in big]})")
         need(splashed, "no splash was seen while starting, so its end proves nothing")
-        need(not splash_pids(), f"the splash has not ended: processes {splash_pids()} still draw it")
+        splash_ended("the splash ending")
         u.ShowWindow(hwnd, 1)
         u.SetForegroundWindow(hwnd)
         # The runner's own console can be on top, and SetForegroundWindow is refused to a background process.
@@ -212,6 +212,20 @@ def check_packaged_start_drag() -> str:
 PASSWORD = "testpassword123"
 
 
+def returning_page(browser):  # noqa: ANN001, ANN201
+    """A page past the welcome and the tour, which otherwise sit over everything a check presses."""
+    page = browser.new_page(viewport={"width": 1440, "height": 900})
+    page.add_init_script("localStorage.setItem('onboardingDone', '1'); localStorage.setItem('tourDone', '1');")
+    return page
+
+
+def splash_ended(what: str) -> None:
+    """The splash's own process gone soon after the window is up; it would otherwise give up only after minutes."""
+    started = time.time()
+    wait_for(lambda: not splash_pids(), 30, what)
+    say(f"the splash's process had ended {time.time() - started:.1f} s after being asked")
+
+
 def open_settings(page, section: str, tab: str = "") -> None:  # noqa: ANN001
     """A Settings section, at its tab. A first desktop run asks its console question over the page: answered first."""
     page.wait_for_timeout(4000)
@@ -231,7 +245,7 @@ def press_restart(port: int) -> None:
     with sync_playwright() as play:
         browser = play.chromium.launch(channel="msedge")
         try:
-            page = browser.new_page(viewport={"width": 1440, "height": 900})
+            page = returning_page(browser)
             page.goto(f"http://127.0.0.1:{port}", wait_until="domcontentloaded")
             page.fill("#lock-password", PASSWORD)
             page.click("#lock-submit")
@@ -284,7 +298,7 @@ def restart_once(start, data: Path, port: int, round_: int) -> str:  # noqa: ANN
     wait_for(lambda: health(port), 180, f"press {round_}: the new copy answering")
     new = wait_for(lambda: main_window(not_pid=old), 90, f"press {round_}: the window coming back")[0]
     time.sleep(8)
-    need(not splash_pids(), f"press {round_}: a splash is still up")
+    splash_ended(f"press {round_}: the splash ending")
     user32().PostMessageW(new[0], 0x0010, 0, 0)  # WM_CLOSE
     wait_for(lambda: not health(port), 60, f"press {round_}: the new copy closing")
     try:
@@ -677,7 +691,7 @@ def check_wayland_row() -> str:
             with sync_playwright() as play:
                 browser = play.chromium.launch()
                 try:
-                    page = browser.new_page(viewport={"width": 1440, "height": 900})
+                    page = returning_page(browser)
                     page.goto("http://127.0.0.1:8776", wait_until="domcontentloaded")
                     page.fill("#lock-password", PASSWORD)
                     page.click("#lock-submit")
@@ -993,7 +1007,7 @@ def check_searxng_install() -> str:
             wait_for(lambda: health(8773), 90, "the server answering /health")
             with sync_playwright() as play:
                 browser = play.chromium.launch()
-                page = browser.new_page(viewport={"width": 1440, "height": 900})
+                page = returning_page(browser)
                 try:
                     return press_install(page, base)
                 finally:
