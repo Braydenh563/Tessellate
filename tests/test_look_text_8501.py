@@ -59,7 +59,7 @@ def test_every_theme_round_trips():
         console.log(JSON.stringify([Object.keys(REAL).length, bad]));
         """
     )
-    assert bad == [21, []]
+    assert bad == [27, []]
 
 
 def test_the_line_lists_keys_in_look_order():

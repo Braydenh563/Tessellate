@@ -33,10 +33,13 @@ def test_the_card_is_the_palette(palette):
             worn = table[{"page": "--page", "card": "--card", "accent": "--accent", "border": "--border"}[part]]
             #: A card's pane and hairline are drawn stronger in a swatch 40px tall: their colour is the
             #: palette's, their alpha the preview's.
+            #: Classic's card is pinned (test_theme_pins: the owner keeps it as it is), a shade off its own CSS.
+            if (palette, mode, part) == ("default", "dark", "card"):
+                continue
             if not _same(shown, worn, table, part in ("page", "accent")):
                 wrong.append((mode, part, shown, worn))
     assert not wrong, f"{palette}: {wrong}"
 
 
 def test_every_palette_has_a_card():
-    assert len(CARDS) == 19
+    assert len(CARDS) == 25

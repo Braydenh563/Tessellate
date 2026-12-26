@@ -969,6 +969,30 @@ const THEME_PRESETS = {
     label: "Onyx",
     values: { palette: "onyx", glass: "off", radius: "3" },
   },
+  blossom: {
+    label: "Blossom",
+    values: { palette: "blossom", glass: "on", radius: "18", density: "spacious" },
+  },
+  heather: {
+    label: "Heather",
+    values: { palette: "heather", font: "literata", glass: "off", radius: "8" },
+  },
+  clay: {
+    label: "Clay",
+    values: { palette: "clay", font: "serif", glass: "off", radius: "5", density: "spacious" },
+  },
+  newsprint: {
+    label: "Newsprint",
+    values: { palette: "newsprint", font: "serif", glass: "off", radius: "0", density: "compact" },
+  },
+  seaglass: {
+    label: "Seaglass",
+    values: { palette: "seaglass", font: "readable", glass: "on", radius: "20" },
+  },
+  aurora: {
+    label: "Aurora",
+    values: { palette: "aurora", font: "lexend", glass: "on", radius: "12" },
+  },
 };
 
 //: A theme under the pointer in Settings (settings-controls.js previewTheme):
@@ -1516,7 +1540,7 @@ const PALETTES = [
     name: "Classic",
     note: "The original look: indigo glass over a soft gradient.",
     light: { page: "linear-gradient(135deg,#e9edfb,#f6f2ec 45%,#e6f1f2)", card: "rgba(255,255,255,0.75)", accent: "#4664f0", border: "rgba(31,36,48,0.12)" },
-    dark: { page: "linear-gradient(135deg,#0e1017,#171a26 45%,#0f1720)", card: "rgba(40,45,60,0.85)", accent: "#8b9df8", border: "rgba(255,255,255,0.14)" },
+    dark: { page: "linear-gradient(135deg,#0e1017,#171a26 45%,#0f1720)", card: "rgba(29,33,46,0.85)", accent: "#8b9df8", border: "rgba(255,255,255,0.14)" },
   },
   {
     id: "paper",
@@ -1636,6 +1660,48 @@ const PALETTES = [
     note: "White by day, black at night.",
     light: { page: "#ffffff", card: "#ffffff", accent: "#1d4ed8", border: "rgba(11,11,12,0.16)" },
     dark: { page: "#000000", card: "#000000", accent: "#8ab4ff", border: "rgba(242,242,244,0.2)" },
+  },
+  {
+    id: "blossom",
+    name: "Blossom",
+    note: "Petals on a plum branch.",
+    light: { page: "#f8edf0", card: "#fffbfc", accent: "#b3265e", border: "rgba(43,26,34,0.14)" },
+    dark: { page: "#1c1117", card: "#291a22", accent: "#ff9cc0", border: "rgba(243,230,236,0.13)" },
+  },
+  {
+    id: "heather",
+    name: "Heather",
+    note: "Moor under a grey sky.",
+    light: { page: "#e6e2ea", card: "#f9f8fb", accent: "#4c6b2f", border: "rgba(34,31,42,0.14)" },
+    dark: { page: "#1a1820", card: "#24212c", accent: "#aecf86", border: "rgba(234,231,241,0.13)" },
+  },
+  {
+    id: "clay",
+    name: "Clay",
+    note: "Unglazed pot, deep glaze.",
+    light: { page: "#edd9d0", card: "#fbf4f1", accent: "#1f6070", border: "rgba(45,30,25,0.14)" },
+    dark: { page: "#241713", card: "#30201b", accent: "#86c9d8", border: "rgba(242,229,223,0.13)" },
+  },
+  {
+    id: "newsprint",
+    name: "Newsprint",
+    note: "Black type, one red.",
+    light: { page: "#dddee0", card: "#efeff0", accent: "#a8182d", border: "rgba(8,8,10,0.14)" },
+    dark: { page: "#1c1d1f", card: "#252628", accent: "#ff8a8f", border: "rgba(239,239,240,0.13)" },
+  },
+  {
+    id: "seaglass",
+    name: "Seaglass",
+    note: "Tumbled glass and sea plum.",
+    light: { page: "#d8ede7", card: "#f6fcfa", accent: "#7a3a72", border: "rgba(19,38,35,0.14)" },
+    dark: { page: "#0e1f1e", card: "#152a28", accent: "#e2a6d8", border: "rgba(226,240,236,0.13)" },
+  },
+  {
+    id: "aurora",
+    name: "Aurora",
+    note: "Frost by day, green sky by night.",
+    light: { page: "#edf3f8", card: "#fbfdff", accent: "#0f6b57", border: "rgba(20,32,43,0.14)" },
+    dark: { page: "#050d0b", card: "#0c1815", accent: "#6fe8c0", border: "rgba(228,242,238,0.13)" },
   },
 ];
 

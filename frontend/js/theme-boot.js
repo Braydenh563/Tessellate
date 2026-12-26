@@ -72,8 +72,10 @@ MOTION.query.addEventListener?.("change", () => {
 //: before first paint; `applyPalette` (ai-tools.js) keeps that copy current.
 const LOOK = {
   sheet: null,
+  //: Looks whose rules are not boot CSS: the lazy sheet's, and your own.
+  lazy: /^(?!(default|parchment|sage|ocean|lagoon|ember|plum|carbon|midnight|rosewood|utilitarian|paper|mono)$)/,
   wear(palette, css) {
-    const flat = !/^(default|parchment|sage|ocean|lagoon|ember|plum|carbon|midnight|rosewood)$/.test(palette);
+    const flat = LOOK.lazy.test(palette) || /^(utilitarian|paper|mono)$/.test(palette);
     document.documentElement.toggleAttribute("data-flat", flat);
     if (!css || !css.includes(`="${palette}"]`)) return;
     if (!LOOK.sheet) document.adoptedStyleSheets = [...document.adoptedStyleSheets, (LOOK.sheet = new CSSStyleSheet())];
@@ -115,6 +117,12 @@ const LOOK = {
     dusk: { palette: "dusk", glass: "on", radius: "14" },
     cocoa: { palette: "cocoa", font: "serif", glass: "off", radius: "12" },
     onyx: { palette: "onyx", glass: "off", radius: "3" },
+    blossom: { palette: "blossom", glass: "on", radius: "18", density: "spacious" },
+    heather: { palette: "heather", font: "literata", glass: "off", radius: "8" },
+    clay: { palette: "clay", font: "serif", glass: "off", radius: "5", density: "spacious" },
+    newsprint: { palette: "newsprint", font: "serif", glass: "off", radius: "0", density: "compact" },
+    seaglass: { palette: "seaglass", font: "readable", glass: "on", radius: "20" },
+    aurora: { palette: "aurora", font: "lexend", glass: "on", radius: "12" },
   };
   // No look chosen means the default look, Quiet utilitarian (settings.js
   // `DEFAULT_THEME_PRESET`); an explicit choice, "default" (Classic)

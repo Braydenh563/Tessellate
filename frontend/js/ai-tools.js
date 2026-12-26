@@ -843,7 +843,7 @@ function applyPalette(id, remember = true) {
   else delete root.dataset.palette;
   if (remember) prefs.set("palette", id || "default");
   LOOK.wear(id || "default", prefs.get("lookCss", ""));
-  if (/^(fjord|moss|pine|dusk|cocoa|onyx|own)$/.test(id)) LOOK.fetch(id);
+  if (LOOK.lazy.test(id || "default")) LOOK.fetch(id);
   // The generative background paints from the accent, so it has to be rebuilt, 
   // and so does the dashboard constellation, for the same reason.
   if (bgArtOn()) startBgArt();

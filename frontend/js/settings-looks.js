@@ -227,9 +227,8 @@
     function applyCheckedLook(check, label, message) {
       const theme = { name: "imported look", values: check.values, preset: check.preset };
       changeLookWithUndo(label, message, () => {
-        // A custom accent outranks a named one: a file naming an accent alone means that accent.
+        //: A custom accent outranks a named one, so naming an accent alone means that accent; "system" is never stored.
         if (check.values.accent && !check.values["accent-custom"]) prefs.remove("accent-custom");
-        // "System" is the absence of a choice (`applyThemeChoice`), never a stored one.
         if (check.values.theme === "system") {
           delete check.values.theme;
           prefs.remove("theme");
