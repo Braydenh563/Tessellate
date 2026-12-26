@@ -13,7 +13,6 @@ decisions 47 and 53). A request that needs a model still says so.
 
 from __future__ import annotations
 
-import json
 import math
 import re
 from collections import Counter
@@ -22,6 +21,7 @@ from datetime import datetime
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
+from tessellate.core.jsontext import json_list
 from tessellate.core import first_line
 from tessellate.ai import act_steps, commands, day_digest, filing_noise, lexical_filing, realise, tagging, utilities
 from tessellate.ai import recognise_questions
@@ -249,11 +249,7 @@ def _listed():
 
 
 def _tags_of(entry: Entry) -> list[str]:
-    try:
-        tags = json.loads(entry.tags or "[]")
-    except (TypeError, ValueError):
-        return []
-    return [str(tag) for tag in tags if tag] if isinstance(tags, list) else []
+    return [str(tag) for tag in json_list(entry.tags) if tag]
 
 
 def _tag_untagged(session: Session, **_: object) -> tuple[str, dict | None]:
