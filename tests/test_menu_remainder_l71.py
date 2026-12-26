@@ -41,7 +41,7 @@ def test_a_board_submenu_row_has_the_command_rows_icon_box() -> None:
     #: A group row's icon sits inside its words box (by class: by place, `span:first-child`, the rule restyled every map
     #: topic's plus, 2026-12-24). It must draw the box a command row's icon draws: same width, a box of its own.
     boxes: dict[str, dict[str, str]] = {"command": {}, "submenu": {}}
-    for selectors, body in re.findall(r"([^{}]+)\{([^{}]*)\}", re.sub(r"/\*.*?\*/", "", css08_text(), flags=re.S)):
+    for selectors, body in re.findall(r"(?:(?<=[{}])|\A)([^{}]+)\{([^{}]*)\}", re.sub(r"/\*.*?\*/", "", css08_text(), flags=re.S)):
         for selector in split_top(selectors.strip()):
             if ".wb-board-menu" not in selector or not selector.endswith("> .ph:first-child"):
                 continue
