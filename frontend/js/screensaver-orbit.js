@@ -315,12 +315,12 @@ void main(){
   const CELL = Object.fromEntries(NAMES.map((name) => [name, cellOf(name)]));
 
   // --- the pictures it is read from ---
-  const HOME = "/vendor/natural-earth/";
+  const HOME = "/vendor/natural-earth";
   let maps = null;
   async function fetched() {
     maps ??= await Promise.all(["ground", "masks"].map(async (name) => {
       const image = new Image();
-      image.src = `${HOME}${name}.webp`;
+      image.src = `${HOME}/${name}.webp`;
       await image.decode();
       return image;
     }));

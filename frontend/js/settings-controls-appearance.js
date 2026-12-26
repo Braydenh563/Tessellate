@@ -239,10 +239,7 @@
     $("glass-sample-tabs").addEventListener("click", (event) => {
       const pressed = event.target.closest("button");
       if (!pressed) return;
-      for (const button of event.currentTarget.children) {
-        button.classList.toggle("active", button === pressed);
-        button.setAttribute("aria-selected", String(button === pressed));
-      }
+      for (const button of event.currentTarget.children) button.classList.toggle("active", button === pressed);
     });
     $("glass-perf-off").addEventListener("click", () => {
       $("perf-mode").value = "off";
