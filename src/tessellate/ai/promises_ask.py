@@ -37,6 +37,7 @@ _BORROWED, _LENT = "borrowed", "lent"
 _LISTS = (
     (MINE, rf"(?:what|who|which people) (?:else )?do i (?:still )?owe(?: {_ANYONE})?(?: (?:something|anything|things|a reply|an answer|stuff))?"),
     (MINE, rf"what (?:else )?do i (?:still )?owe (?:to )?{_WHO}"),
+    (MINE, rf"what (?:else )?(?:do i (?:still )?(?:have|need) to do|should i (?:still )?do|have i (?:still )?got to do)(?: still)? for {_WHO}"),
     (MINE, rf"what (?:have i|did i|i(?:'ve|’ve| have)?) (?:promise(?:d)?|commit(?:ted)?(?: to)?|agree(?:d)? to do)(?: (?:to )?{_ANYONE})?(?: to do)?"),
     (MINE, r"(?:what|which) promises (?:have i made|did i make|do i have|have i got|am i yet to keep)"),
     (MINE, rf"what (?:have i|did i|i(?:'ve|’ve| have)?) promise(?:d)? (?:to (?:do for )?)?{_WHO}"),
@@ -53,6 +54,7 @@ _LISTS = (
     (THEIRS, rf"what did {_WHO} say (?:he|she|they)(?:'d|’d| would) do(?: for me)?"),
     (_LENT, r"(?:what|who) (?:have i|did i) (?:lent|lend)(?: (?:out|things to|to))?|(?:have i lent|did i lend) (?:anyone )?anything(?: out)?|who has (?:my things|my stuff|something of mine)"),
     ("", rf"what(?:'s|’s| is)?(?: still)? (?:open|outstanding|unfinished|pending|between me|between us|left)(?: and| with| between me and) {_WHO}"),
+    ("", rf"(?:(?:is there|do i have|have i got) )?(?:anything|something)(?: else)?(?: still)? (?:open|outstanding|unfinished|pending|left)(?: to do)? (?:with|for|between me and) {_WHO}"),
     ("", rf"what (?:do|have) {_WHO} and i (?:still )?(?:owe each other|have open|outstanding|got open)"),
     ("", r"(?:what are|show(?: me)?|list|read|do i have any|any)(?: all)? (?:my |the )?(?:open |outstanding )?(?:promises|commitments)|(?:my|open|outstanding) (?:open |outstanding )?(?:promises|commitments)"),
 )

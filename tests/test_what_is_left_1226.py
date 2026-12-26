@@ -77,3 +77,15 @@ def test_the_next_step_under_a_list_of_jobs_is_to_do_one(left, client, question,
     asks = [a for e in events(question) if e["type"] == "offer" for a in [*e["offer"].get("asks", []), *(b for o in e["offer"].get("also", []) for b in o.get("asks", []))]]
     assert first in asks and not any("per week" in a for a in asks), asks
     assert any(e["type"] == "act" for e in events(first)), "the chip does what it says"
+
+
+@pytest.mark.parametrize("question", ["what do I still have to do for Priya?", "anything outstanding with Priya?", "is there anything still open with Priya?"])
+def test_what_is_open_with_one_person_is_every_job_of_theirs(left, question):
+    """The first gave the whole list the job stood on, the other person's lines too."""
+    said = left(question, "# Work list\n\n- [ ] Ask Priya about the venue\n- [ ] order toner")
+    assert "You owe Priya two things" in said and "Ask about the venue" in said and "Send the budget" in said, said
+    assert "toner" not in said, said
+
+
+def test_what_a_thing_needs_is_not_read_as_a_persons(left):
+    assert "You owe" not in left("what do I still have to do for the party?", "# Party\n\n- [ ] buy balloons")

@@ -9,6 +9,7 @@ below). Versioning is `0.x` while the app stabilises.
 
 - Chat: tell it a thing is done ("I called the vet", "bought stamps and paid the plumber", "Tom sent me the photos") and it finds the open job, whether a tick box, a promise, a plan or a reminder, and asks "Mark it done?". Yes marks it everywhere it shows, and Undo opens all of it again. "I haven't called the vet yet" offers a reminder.
 - Chat: "can Marcus eat the pasta?" leads with the allergy or diet your notes give, then says what the recipe holds of it; "what should I cook tonight?" lists your recipes.
+- Chat: "anything outstanding with Priya?" and "what do I still have to do for Priya?" list what is open with that person, as "what do I owe Priya?" does.
 - Chat: "how much have I spent?" counts a bill whose note also plans the next one, and leaves out rent and prices of things only viewed. Two notes compared say which is the cheaper when both give a price. "When did I last run?" tells the later of two on one day.
 - Chat: "tick off X" finds promises and plans too, says so when a job is already done, and offers to keep what is on no list as a note.
 - Chat: a person or a subject in many notes is told as one short piece by theme, as one in a few notes was, with the rest behind Show more; it was "Priya comes up in twelve notes" and a line for each. A reminder is told as a reminder and no longer counted as a note.
