@@ -13,7 +13,7 @@ from datetime import timedelta
 from tests._clock import SUITE_NOW, pin_clock
 
 from tessellate.ai import janitor
-from tessellate.core import deps
+from tessellate.core import deps, model_gate
 from tessellate.entry import filing_retry, manager
 
 BURST = ("milk and eggs from the shop", "more shopping: bread", "shopping list for friday")
@@ -101,3 +101,25 @@ def test_every_stand_in_asks_for_the_one_deduplicated_retry_job(client, monkeypa
     _burst(client, FakeOllama(running=True))
     # Every retry job carries the one key, so the queue keeps one of them.
     assert queued.count(filing_retry.DEDUPE_KEY) >= 1
+
+
+def test_a_cut_retry_keeps_its_try_and_queues_itself_again(client, monkeypatch):
+    from tests.fakes import FakeOllama
+
+    pin_clock(monkeypatch, SUITE_NOW)
+    fake = FakeOllama(running=True)
+    ids = _burst(client, fake)
+    janitor._stall_set(fake, None)
+    timers = []
+    monkeypatch.setattr(filing_retry.jobs, "timer", lambda seconds, fn: timers.append(fn))
+    monkeypatch.setattr(filing_retry._queue_later, "timer", None)
+
+    def cut(session, entry, workspace_id):
+        with model_gate.interactive():  # a person's call arrives mid-ask
+            return False
+
+    monkeypatch.setattr(filing_retry, "_ask", cut)
+    filing_retry.retry_stand_ins()
+    assert filing_retry.queue in timers
+    assert set(filing_retry._attempts.values()) <= {0}
+    assert [s for s, _ in _states(client, ids)] == [manager.STAND_IN] * 3

@@ -250,14 +250,43 @@ def test_a_cut_warm_up_is_tried_again(monkeypatch):
     assert ran == [True] and timers == [model_gate.RETRY_SECONDS]
 
 
-@pytest.mark.parametrize("window", [True, False])
-def test_resume_waits_for_the_window(quiet, monkeypatch, window):
-    from tessellate.core import jobs
+@pytest.mark.parametrize(("kind", "waits"), [("autonomous", True), ("pass", True), ("ocr", False), ("file-entry", False)])
+def test_only_the_apps_own_resumed_work_waits(quiet, monkeypatch, kind, waits):
+    from tessellate.core import jobs, jobstore
 
     ran, timers = [], []
-    monkeypatch.setattr(jobs, "resume", lambda: ran.append(1))
-    monkeypatch.setattr(jobs, "timer", lambda seconds, fn: timers.append(seconds))
-    if window:
-        model_gate.app_started()
-    jobs.resume_when_quiet()
-    assert (ran, timers) == (([], [120.0]) if window else ([1], []))
+    monkeypatch.setattr(jobstore, "prune", lambda db=None: None)
+    monkeypatch.setattr(jobstore, "resume", lambda db=None, enqueue=None: enqueue(kind, None, (), {}, "", None, 1))
+    monkeypatch.setattr(jobs, "resubmit", lambda *args: ran.append(args[0]))
+    monkeypatch.setattr(jobs, "timer", lambda seconds, fn, *args: timers.append(seconds))
+    model_gate.app_started()
+    jobs.resume()
+    assert (ran, timers) == (([], [120.0]) if waits else ([kind], []))
+
+
+def test_a_launch_with_no_password_starts_the_window():
+    from pathlib import Path
+
+    from tessellate.api import app
+
+    source = Path(app.__file__).read_text(encoding="utf-8")
+    assert "if not _has_password():\n        model_gate.app_started()" in source
+
+
+@pytest.mark.parametrize("why", ["held", "cut"])
+def test_a_stand_in_retry_comes_back_by_itself_and_never_waits(monkeypatch, why):
+    from tessellate.entry import filing_retry
+
+    timers = []
+    monkeypatch.setattr(filing_retry.jobs, "timer", lambda seconds, fn: timers.append((seconds, fn)))
+    monkeypatch.setattr(filing_retry.janitor, "_stalled", lambda client: False)
+    monkeypatch.setattr(filing_retry.deps, "get_ollama", lambda: None)
+    monkeypatch.setattr(filing_retry, "_waiting", lambda: [("default", 1)])
+    monkeypatch.setattr(filing_retry, "_expired", lambda *a: False)
+    monkeypatch.setattr(filing_retry._queue_later, "timer", None)
+    asked = []
+    monkeypatch.setattr(filing_retry, "_retry_one", lambda *a: asked.append(a) or filing_retry._queue_later() or 1)
+    monkeypatch.setattr(model_gate, "taken", lambda: why == "held")
+    filing_retry.retry_stand_ins()
+    assert bool(asked) == (why == "cut")
+    assert timers == [(model_gate.RETRY_SECONDS, filing_retry.queue)]

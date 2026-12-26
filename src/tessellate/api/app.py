@@ -42,6 +42,7 @@ from tessellate.api import asset_strip, locale_scope, paging, routes_auth, route
 from tessellate.api.routes_auth import require_unlock
 from tessellate.api.this_computer import is_another_device
 from tessellate.core import (
+    model_gate,
     afterunlock,
     backup,
     clock_sight,
@@ -980,9 +981,12 @@ def _start_services() -> Path:
     #: housekeeping and the queued jobs start after the unlock answer has
     #: gone (core/afterunlock.py), never beside it.
     afterunlock.arm(_has_password())
+    #: With no password there is no sign-in to start the quiet window.
+    if not _has_password():
+        model_gate.app_started()
     # The durable jobs (core/jobstore.py): the readings and filings a closed
     # or killed process left queued or half done are queued again, once.
-    afterunlock.defer("resume-jobs", jobs.resume_when_quiet)
+    afterunlock.defer("resume-jobs", jobs.resume)
     ledger_path = deps.get_config().data_dir / egress.LEDGER_NAME
     # Keep the ledger current as connections happen, not only on a receipt
     # read and at a clean shutdown, so a killed process loses at most

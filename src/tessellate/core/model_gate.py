@@ -130,6 +130,11 @@ def interactive() -> Iterator[None]:
             _condition.notify_all()
 
 
+def taken() -> bool:
+    """Would a background call have to wait, for another one or a person's?"""
+    return _one_background.locked() or busy()
+
+
 def busy() -> bool:
     """Is an interactive call in flight right now?"""
     with _condition:

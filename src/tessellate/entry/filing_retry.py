@@ -42,6 +42,16 @@ def queue() -> None:
     jobs.enqueue("file-entry", retry_stand_ins, dedupe_key=DEDUPE_KEY)
 
 
+def _queue_later() -> None:
+    """The model is taken or cut this ask: queue again, never wait on the lane."""
+    pending = _queue_later.timer
+    if pending is None or not pending.is_alive():
+        _queue_later.timer = jobs.timer(model_gate.RETRY_SECONDS, queue)
+
+
+_queue_later.timer = None
+
+
 def stand_ins_waiting() -> int:
     """How many notes are stand-ins. A count only: the launch asks it before
     queueing the retry, so a notebook with none shows no "Filing a note" row."""
@@ -101,6 +111,7 @@ def _retry_one(workspace_id: str, entry_id: int) -> int:
                     _attempts.pop(key, None)
                 elif model_gate.gave_way(stop):
                     _attempts[key] -= 1
+                    _queue_later()
             return 1
 
 
@@ -112,6 +123,10 @@ def retry_stand_ins() -> int:
     asked = 0
     for workspace_id, entry_id in _waiting():
         if janitor._stalled(deps.get_ollama()) and not _expired(workspace_id, entry_id):
+            continue
+        #: The model lane is one wide: waiting here held every new note's filing.
+        if model_gate.taken() and not _expired(workspace_id, entry_id):
+            _queue_later()
             continue
         try:
             asked += _retry_one(workspace_id, entry_id)

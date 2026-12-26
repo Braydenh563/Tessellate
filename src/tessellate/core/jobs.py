@@ -1080,6 +1080,10 @@ def forget(durable_id: int) -> bool:
     return current.forget(durable_id) if current is not None else False
 
 
+#: Durable kinds nobody pressed anything for.
+_OWN_KINDS = frozenset({"autonomous", "pass"})
+
+
 def resume(db=None) -> dict:  # noqa: ANN001
     """At launch: prune old endings, then queue again what the last run
     left (`jobstore.resume`). Never raises."""
@@ -1087,19 +1091,15 @@ def resume(db=None) -> dict:  # noqa: ANN001
     database = jobstore.peek_db(db)
 
     def again(kind, func, args, kwargs, name, dedupe_key, durable_id):  # noqa: ANN001, ANN202
-        return resubmit(kind, func, args, kwargs, name, dedupe_key, durable_id, database)
+        job = (kind, func, args, kwargs, name, dedupe_key, durable_id, database)
+        #: The app's own passes sit out the sign-in's quiet window; what a
+        #: person queued (a reading, a filing, a pull) goes at once (L-general-6457).
+        wait = model_gate.quiet_in() if kind in _OWN_KINDS else 0.0
+        if wait:
+            return timer(wait, resubmit, *job)
+        return resubmit(*job)
 
     return jobstore.resume(db=database, enqueue=again)
-
-
-def resume_when_quiet() -> None:
-    """`resume` once the sign-in's quiet window is over: what the last run left
-    is mostly model work (L-general-6457)."""
-    wait = model_gate.quiet_in()
-    if wait:
-        timer(wait, resume)
-    else:
-        resume()
 
 
 def stop_running(kind: str, name: str = "", durable_id: int | None = None) -> tuple[bool, str]:
