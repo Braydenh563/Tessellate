@@ -1425,7 +1425,7 @@ def _rank_rows(session: Session, rows: list, subject: str, q: str, terms: list, 
         if note_ids:
             hops = _hops_from(session, int(open_entry), note_ids)
     made = [(score_for(row, best_raw, filters_only, cosines, hops), level) for row, level in zip(rows, levels, strict=True)]
-    return title_rank.listed([(scored, level) for scored, level in made if scored is not None])
+    return title_rank.listed([(scored, level) for scored, level in related_pass.under_typed(made) if scored is not None])
 
 
 def _asks_for_something(terms: list, asked) -> bool:  # noqa: ANN001
