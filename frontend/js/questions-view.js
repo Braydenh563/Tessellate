@@ -129,7 +129,9 @@
     let reply;
     try {
       const one = questionsView.entry ? `&entry_id=${questionsView.entry.id}` : "";
-      reply = await apiJson(`/questions?state=${questionsView.state}&limit=30&offset=${questionsView.offset}${one}`, { silent: true });
+      const asked = apiJson(`/questions?state=${questionsView.state}&limit=30&offset=${questionsView.offset}${one}`, { silent: true });
+      if (!more) showSkeletons(list, 3, "li", asked);
+      reply = await asked;
     } catch {
       surfaceFailed(list, "your questions", () => loadQuestions());
       return;
