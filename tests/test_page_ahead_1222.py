@@ -27,6 +27,8 @@ var apiJson = (path, options) => { sent.push(path); return fail === path ? Promi
 const LAZY_MODULES = { hero: ["/js/hero.js"] }; const lazyModuleLoads = new Map(); const lazyFileLoads = new Map();
 const ensureModule = (name) => { loaded.push(name); lazyModuleLoads.set(name, 1); LAZY_MODULES[name].forEach((f) => lazyFileLoads.set(f, 1)); };
 const lazyScript = (file) => { loaded.push(file); lazyFileLoads.set(file, 1); };
+const lazyAssetStamp = () => ""; const fetched = [];
+const document = { createElement: () => ({}), head: { append: (el) => { loaded.push(el.href); fetched.push([el.rel, el.as, lazyFileLoads.has(el.href)]); } } };
 const whenScriptsLoaded = () => Promise.resolve();
 const pageArrives = { after: (run) => whole.push(run) };
 const open = async (page) => { sent.length = loaded.length = 0; lazyModuleLoads.clear(); lazyFileLoads.clear(); pageAhead("dashboard"); await 0; await 0;
@@ -55,6 +57,16 @@ def test_what_a_page_wanted_twice_running_is_asked_for_at_the_start_and_only_onc
     assert first == second == [[], []]
     assert third == [["/stats", "/sky"], ["hero", "/js/alone.js"]]
     assert total == ["/stats", "/sky"], "the page took the answers on their way and asked for neither again"
+
+
+def test_a_file_on_its_own_is_fetched_and_left_for_the_page_to_run():
+    """Run at the start, read-acts.js came before the bundle it reads from (two reloads in four on a phone): its page had
+    no folds. Fetched only, it is not marked loaded, so the page's own `lazyScript` runs it in its place."""
+    got = _run("""
+        const page = async () => { lazyScript("/js/alone.js"); };
+        for (let i = 0; i < 4; i += 1) await open(page);
+        console.log(JSON.stringify(fetched));""")
+    assert got == [["preload", "script", False]] * 2
 
 
 def test_a_read_that_changes_every_time_is_never_guessed_and_the_days_own_two_are():
