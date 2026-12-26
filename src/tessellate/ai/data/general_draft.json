@@ -4279,7 +4279,7 @@
      "first name"
     ]
    ],
-   "use": "In SQL Server use CONCAT or + instead of ||.",
+   "use": "In MySQL use CONCAT, and in SQL Server CONCAT or +, instead of ||.",
    "code": "SELECT first_name || ' ' || last_name AS full_name\nFROM users;"
   },
   {
@@ -4363,7 +4363,7 @@
      "sort"
     ]
    ],
-   "use": "Excel 365 and Google Sheets. 2 is the column to sort by, -1 for largest first.",
+   "use": "Excel 365 or 2021. 2 is the column to sort by, -1 for largest first. In Google Sheets use FALSE instead of -1.",
    "code": "=SORT(A2:C100, 2, -1)"
   },
   {
