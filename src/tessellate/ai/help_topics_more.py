@@ -635,7 +635,7 @@ MORE_TOPICS: list[dict] = [
             "make a space private", "seal a space", "secret space", 
         ),
         "body": (
-            "A private space seals everything in it with your password, as a private note is. That covers notes, documents and boards, and the bytes on disk of recordings, pictures and note files.\n"
+            "A private space seals everything in it with your password, as a private note is. That covers notes, documents, boards and goals, and the bytes on disk of recordings, pictures and note files.\n"
             "## Make one\n- Turn on Private in New space or Edit space, which asks once with the count of what gets sealed.\n"
             "- Edit space opens from {keys:palette}, Rename space, or the pencil beside a space in the picker.\n"
             "- Turning it off asks the same.\n"
@@ -644,7 +644,7 @@ MORE_TOPICS: list[dict] = [
             "- They lock after the idle minutes in Settings, Account & security, and always when the window closes.\n"
             "- The setting is Lock private spaces when idle, ten minutes by default.\n"
             "## While locked\n- A locked space shows only its name with a lock.\n"
-            "- Its contents are out of search, the Graph, timeline, dashboard, exports and Atlas. Goals and lists still show: they belong to no space.\n"
+            "- Its contents are out of search, the Graph, timeline, dashboard, exports and Atlas. So are its goals and lists; one in no space still shows.\n"
             "- A reminder from it says A private reminder, as a private note's does.\n"
             "- A link from an ordinary note into it shows as A private note.\n"
             "- A picture shared with one shows Locked picture, unlock to see it.\n"

@@ -175,8 +175,10 @@ def reminders_holding(session: Session, like: str) -> list[Reminder]:
 
 def goals_writing(session: Session, like: str) -> list[Goal]:
     """Goals and lists not in the bin whose title or a step matches the LIKE pattern."""
-    step = select(GoalItem.goal_id).where(GoalItem.text.ilike(like, escape=LIKE_ESCAPE))
-    return list(session.scalars(select(Goal).where(Goal.deleted_at.is_(None), or_(Goal.title.ilike(like, escape=LIKE_ESCAPE), Goal.id.in_(step)))))
+    #: Opened first: in a private space the column holds ciphertext, which no pattern matches.
+    title, text = func.opened(Goal.title, type_=String), func.opened(GoalItem.text, type_=String)
+    step = select(GoalItem.goal_id).where(text.ilike(like, escape=LIKE_ESCAPE))
+    return list(session.scalars(select(Goal).where(Goal.deleted_at.is_(None), or_(title.ilike(like, escape=LIKE_ESCAPE), Goal.id.in_(step)))))
 
 
 def step_texts(session: Session, goal_id: int) -> list[str]:

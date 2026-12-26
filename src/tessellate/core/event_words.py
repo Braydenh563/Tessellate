@@ -23,6 +23,7 @@ PRIVATE_LABELS = {
     "conversation": "a private chat",
     "bookmark": "a private bookmark", "recording": "a private recording",
     "category": "a private category", "group": "a private group",
+    "goal": "a private goal",
 }
 PRIVATE_NOTE_LABEL = "a private note"
 #: How a line begins that says an item was made private or readable (`entry/sync_facts.switched`): when, and no words.
@@ -62,9 +63,10 @@ def in_private_space(session: Session) -> bool:
 
 
 def owner_private(session: Session, entity_type: str, entity_id: int) -> bool:
-    from tessellate.core.database import Bookmark, Conversation, Category, Document, Entry, NoteGroup, Recording, Reminder, Space
+    from tessellate.core.database import Bookmark, Category, Conversation, Document, Entry, Goal, NoteGroup, Recording, Reminder, Space
 
-    model = {"board": Entry, "entry": Entry, "reminder": Reminder, "conversation": Conversation, "bookmark": Bookmark, "recording": Recording, "category": Category, "group": NoteGroup}.get(entity_type, Document)
+    model = {"board": Entry, "entry": Entry, "reminder": Reminder, "conversation": Conversation, "bookmark": Bookmark, "recording": Recording, "category": Category,
+             "group": NoteGroup, "goal": Goal}.get(entity_type, Document)
     with session.no_autoflush:
         row = session.get(model, entity_id)
         if row is None:
@@ -75,5 +77,5 @@ def owner_private(session: Session, entity_type: str, entity_id: int) -> bool:
             entry = session.get(Entry, row.entry_id)
             if entry is not None and entry.is_private:
                 return True
-        space = session.get(Space, row.workspace_id or session.info.get("workspace_id") or "default")
+        space = session.get(Space, row.workspace_id or ("" if entity_type == "goal" else session.info.get("workspace_id") or "default"))
         return bool(space is not None and space.is_private)

@@ -412,7 +412,7 @@ def _restore_note(session: Session, args: dict) -> dict:
     return result
 
 
-def _set_reminder(session: Session, args: dict) -> dict:
+def _set_reminder(session: Session, args: dict, space: str | None = None) -> dict:
     """A reminder at a time the app works out (INBOX 527; AGENT_SKILLS_REFORM,
     decided 2026-09-21): `when` is the user's own words, resolved by
     `ai/when.py` against their clock; `due_at` stays as an escape hatch. Both
@@ -438,6 +438,8 @@ def _set_reminder(session: Session, args: dict) -> dict:
     if held:
         return held
     reminder = Reminder(text=text, due_at=due_at, entry_id=entry_id, priority=priority, recurring=repeat, **reminder_detail.stored(args))
+    if space:  # the app's own say, never an argument of the tool: a goal step's reminder is in the goal's space
+        reminder.workspace_id = space
     session.add(reminder)
     session.flush()
     manager.log_action(session, "created", "reminder", reminder.id, text[:80])

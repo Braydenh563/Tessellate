@@ -137,7 +137,7 @@ def _written(value: datetime | date | None) -> str:
 #: The things whose words are a private note's own. A recording is not: only its space seals it, so it stays found.
 _FOLLOWS_ITS_NOTE = frozenset({"attachments", "reminders"})
 #: Tables whose rows a private space seals (`_in_private_space`, which knows only the space the object in memory is in).
-_SEALED_BY_ITS_SPACE = frozenset({"conversations", "ask_turns", "bookmarks", "reminders", "recordings"})
+_SEALED_BY_ITS_SPACE = frozenset({"conversations", "ask_turns", "bookmarks", "reminders", "recordings", "goals"})
 
 
 @functools.lru_cache(maxsize=None)

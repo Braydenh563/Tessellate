@@ -799,7 +799,7 @@ def _space_clause(space, params: dict) -> list[str]:  # noqa: ANN001
         return ["AND space NOT IN (" + ", ".join(f":{name}" for name in names) + ")"]
     if space:
         params["space"] = space
-        return ["AND space = :space"]
+        return ["AND space IN (:space, '')"]  # "" is a goal in no space
     return []
 
 

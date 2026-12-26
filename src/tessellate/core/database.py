@@ -175,9 +175,21 @@ def _add_workspace_filter(execute_state):
             execute_state.statement = execute_state.statement.options(
                 with_loader_criteria(
                     WorkspaceMixin,
-                    lambda cls: cls.workspace_id.notin_(sealed),
+                    lambda cls: or_(cls.workspace_id.is_(None), cls.workspace_id.notin_(sealed)) if cls is Goal else cls.workspace_id.notin_(sealed),
                     include_aliases=True
                 )
+            )
+            # A step has no space of its own: it is out of reach with its goal (L-general-8440).
+            goals = Goal.__table__
+            execute_state.statement = execute_state.statement.options(
+                with_loader_criteria(GoalItem, GoalItem.goal_id.notin_(select(goals.c.id).where(goals.c.workspace_id.in_(sealed))), include_aliases=True)
+            )
+        # A goal private in its own right has no words to show while the vault is shut.
+        if LinkReason.key_source() is None:
+            goals = Goal.__table__
+            execute_state.statement = execute_state.statement.options(
+                with_loader_criteria(Goal, Goal.is_private.is_(False), include_aliases=True),
+                with_loader_criteria(GoalItem, GoalItem.goal_id.notin_(select(goals.c.id).where(goals.c.is_private.is_(True))), include_aliases=True),
             )
         workspace_id = execute_state.session.info.get("workspace_id")
         if workspace_id and workspace_id != "all":
@@ -185,7 +197,8 @@ def _add_workspace_filter(execute_state):
             execute_state.statement = execute_state.statement.options(
                 with_loader_criteria(
                     WorkspaceMixin,
-                    lambda cls: true() if cls is EntryLink else cls.workspace_id == workspace_id,
+                    lambda cls: true() if cls is EntryLink else or_(cls.workspace_id.is_(None), cls.workspace_id == workspace_id) if cls is Goal
+                    else cls.workspace_id == workspace_id,
                     include_aliases=True
                 ),
                 # A link is the user's own and is never dropped by a move
@@ -216,7 +229,7 @@ def _add_workspace_filter(execute_state):
                 execute_state.statement = execute_state.statement.options(
                     with_loader_criteria(
                         WorkspaceMixin,
-                        lambda cls: cls.workspace_id.notin_(hidden),
+                        lambda cls: or_(cls.workspace_id.is_(None), cls.workspace_id.notin_(hidden)) if cls is Goal else cls.workspace_id.notin_(hidden),
                         include_aliases=True
                     )
                 )
@@ -281,7 +294,8 @@ def _stamp_edited_at(session, flush_context, instances):
 def _sealed_by_space(session: Session, obj: object, private_spaces: set | None) -> bool:
     """A row its space seals, or its own flag, or the private note it is kept in."""
     # Before `_set_workspace` has stamped a new row: the request's space.
-    space = obj.workspace_id or session.info.get("workspace_id") or "default"
+    # A goal with no space is in none: it is never taken for the request's.
+    space = obj.workspace_id if isinstance(obj, Goal) else obj.workspace_id or session.info.get("workspace_id") or "default"
     private = space in (_private_space_ids(session) if private_spaces is None else private_spaces)
     flag = _OWN_PRIVATE.get(type(obj))  # private in its own right: a picture in a private note (L-general-784), a contact
     if flag:
@@ -376,6 +390,9 @@ def _set_workspace(session, flush_context, instances):
         for obj in session.new:
             if isinstance(obj, WorkspaceMixin):
                 # Ensure we don't overwrite if manually set elsewhere
+                # A goal says which space it is in, "none" included (`repo/goals.create`).
+                if isinstance(obj, Goal) and "workspace_id" in obj.__dict__:
+                    continue
                 if not obj.__dict__.get("workspace_id"):
                     obj.workspace_id = workspace_id
 
@@ -1396,26 +1413,30 @@ class Bookmark(Base, WorkspaceMixin, PermanentIds):
     created_at: Mapped[datetime] = mapped_column(DateTime, default=stamp)
 
 
-class Goal(Base, PermanentIds):
+class Goal(Base, PermanentIds, WorkspaceMixin):
     """A goal or a list (Brief 98): titled, ticked-off items with progress. `kind` is "goal" (`target_date`, achieved with `done_at`) or "list".
     `term` (L-chat-304) is short, medium, long, someday or "". `repeat` (daily, weekly, monthly; lists only), its `period_start` and the JSON
-    `history` of past periods are L-chat-303 (`repo/goal_repeat.py`). Additive columns: `_add_missing_columns` puts them on an old database."""
+    `history` of past periods are L-chat-303 (`repo/goal_repeat.py`). `workspace_id` is its space, NULL for none: shown everywhere (L-general-8440).
+    Additive columns: `_add_missing_columns` puts them on an old database."""
 
     __tablename__ = "goals"
 
     id: Mapped[int] = mapped_column(primary_key=True)
-    title: Mapped[str] = mapped_column(String(200))
+    title: Mapped[str] = mapped_column(SealedTitle(200, locked="A private goal"))
     kind: Mapped[str] = mapped_column(String(8), default="goal")
     target_date: Mapped[str] = mapped_column(String(10), default="")
     done_at: Mapped[datetime | None] = mapped_column(DateTime, default=None)
     term: Mapped[str] = mapped_column(String(8), default="")
     repeat: Mapped[str] = mapped_column(String(8), default="")
     period_start: Mapped[str] = mapped_column(String(10), default="")
-    history: Mapped[str] = mapped_column(Text, default="")
+    history: Mapped[str] = mapped_column(SealedText(), default="")
     deleted_at: Mapped[datetime | None] = mapped_column(DateTime, default=None)  # in the bin since (`entry/kept_bin.py`)
     created_at: Mapped[datetime] = mapped_column(DateTime, default=utcnow)
     #: When the goal, a step or a note of it last changed (`core/changed.py`); None before that.
     updated_at: Mapped[datetime | None] = mapped_column(DateTime, default=None)
+    workspace_id: Mapped[str | None] = mapped_column(String, default=None, index=True)
+    #: Private in its own right, as a contact can be: it came out of a private space that was deleted, or was kept private.
+    is_private: Mapped[bool] = mapped_column(Boolean, default=False, server_default="0")
 
 
 class GoalItem(Base):
@@ -1425,7 +1446,7 @@ class GoalItem(Base):
 
     id: Mapped[int] = mapped_column(primary_key=True)
     goal_id: Mapped[int] = mapped_column(ForeignKey("goals.id", ondelete="CASCADE"), index=True)
-    text: Mapped[str] = mapped_column(String(300))
+    text: Mapped[str] = mapped_column(SealedTitle(300, locked="A private step"))
     done_at: Mapped[datetime | None] = mapped_column(DateTime, default=None)
     #: The reminder this step is (L-chat-292); ticking that reminder ticks the step (`repo/goal_reminders.py`).
     #: Additive: `_add_missing_columns` puts it on an existing database.
@@ -1842,6 +1863,7 @@ _SEALED_COLUMNS.update(
         Conversation: ("title", "messages", "folder"), Category: ("name", "description"), NoteGroup: ("name",),
         AskTurn: ("question", "answer", "when_phrase", "match_info", "grounding"),
         Reminder: ("text", "description", "location", "people"),
+        Goal: ("title", "history"), GoalItem: ("text",),
         Bookmark: ("url", "title", "note", "group_name", "tags", "favicon", "excerpt", "page_text", "picture"),
         PageRead: ("text", "caption", "regions"),
         BinnedReading: ("text", "caption", "regions", "label"),
@@ -1852,6 +1874,10 @@ _SEALED_COLUMNS.update(
 )
 
 
-_SPACE_SEALED.extend((Conversation, AskTurn, Reminder, Bookmark, Recording, MediaUpload, Attachment, Category, NoteGroup))
+_SPACE_SEALED.extend((Conversation, AskTurn, Reminder, Bookmark, Recording, MediaUpload, Attachment, Category, NoteGroup, Goal))
+
+# A goal is private by its space or its own flag, as a contact is; a step goes as its goal does.
+_OWN_PRIVATE[Goal] = "is_private"
+_SEALED_BY_OWNER[GoalItem] = (Goal, "goal_id")
 
 changed.listen(Goal, GoalItem, GoalNote)  # what a sync has to know of a change
