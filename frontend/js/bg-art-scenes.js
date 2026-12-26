@@ -211,7 +211,8 @@
   //: land on the background already up, and the next press only stopped it). `how` is `next`, the timer's own value
   //: (`bg-turn`), or `switch`: the timer on, at the pace it last had, or off.
   const KEPT = ["bg-turn", "bg-style", "bgArt", "bg-skip"];
-  const nameOf = (id) => document.querySelector(`[data-bg-style="${id}"] .theme-name`)?.textContent || screensaverScenes.find((one) => one.id === id)?.name || id.charAt(0).toUpperCase() + id.slice(1);
+  const cardName = (id) => [...document.querySelectorAll("[data-bg-style]")].find((card) => card.dataset.bgStyle === id)?.querySelector(".theme-name")?.textContent;
+  const nameOf = (id) => cardName(id) || screensaverScenes.find((one) => one.id === id)?.name || id.charAt(0).toUpperCase() + id.slice(1);
   function shuffle(how) {
     const was = KEPT.map((key) => prefs.get(key, null));
     const put = (values) => {

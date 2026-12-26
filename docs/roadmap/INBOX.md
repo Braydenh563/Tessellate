@@ -35,6 +35,78 @@ with its owner named in the entry.
 
 ## Open items
 
+1999. **The owner to hub 15, 2026-12-26 09:56Z:** "should hub b open its own pr from 399?" Answered yes: from its own branch
+    into `claude/hub-1219-ledger`, as hub A did with 400; passed on to hub B word for word.
+    **Asked of the owner by hub 15, 2026-12-26 10:03Z:** (a) L-ui-modernisation-6951: button words inside cards go from
+    blue to dark on soft grey? It reverses INBOX 1580, so nothing is built before the answer. (b) Some of the status bar's 14
+    controls behind one menu? (c) The tab says "Goals and lists", its page title "Goals": which words for both?
+    **The owner, 10:06Z:** "your decision". Decided: (a) yes, dark words, always on a soft grey fill that shows at rest, never bare
+    dark words: 1580's complaint was that a borderless action does not look like a button, and the fill answers it; its lint moves
+    with it, and contrast is measured in both themes. (b) Yes, the less used controls behind one menu, none removed, each still
+    named in the Guide. (c) "Goals and lists" for both. Built by hub A.
+    **The owner, 10:15Z, on the slop list (L-general-6364):** "Remove the safe ones". Section 1 of the report only, in tested batches
+    by hub B; looks (section 2), `.pop-card`, `reassert` and the text export route are not covered.
+    **The owner, 10:16Z:** "ask me all questions that need my decisions". Answers (10:27Z): Quiet, Paper and Mono "Keep them
+    different"; predictions "Yes, quietly"; "Line on the Dashboard, Readable label on phones" for notes without a category; the
+    second video link "I'll describe it"; the emblem "Keep it" moving; the five layout oddities (L-timeline-3160) "Fix all five".
+    **Hub 13's check of the owner's 385 messages is done:** none missing outright, the weak ones are rows. Message 116, find bar
+    "should it be centred?": decided, it stays on the right, where browsers and editors have it and it covers the least text.
+    **The owner, ~10:32Z:** "what was that second video I sent?? can you retireve it for me?" (L-general-6505): asked of hub 13,
+    whose session holds the link; the link itself is given in chat only, not in this public repository.
+    **The owner, ~10:35Z:** "are you doing the graph major improvement as well?" (yes: hub A, asked for the state of each graph row);
+    "is everything merging into pr399 once finished?" (yes, and 399 alone into `main`); "that's the one Im testing in" (they run
+    `claude/hub-1219-ledger`: it must stay runnable, and they are told when a hub's work has landed there).
+    **Decided by hub 15 (L-general-3500):** "Always alive" keeps its full motion while you use the app; after 30 seconds without a
+    press Atlas moves in a lighter way until you come back, and the setting's help says so. The owner may change it.
+    **The owner, ~10:37Z:** "do you have the free roam opus and sonnet agents running?" (they were set for after the open rows; both
+    started now in hub 15's own free places, one Opus, one Sonnet, own branches, reviewed before a merge, L-general-6367).
+    **The owner, ~10:39Z:** "Ill want them to run again after all the open rows are closed too. make sure to do the extensive deep
+    audits of absolutely every aspect and deep part of the app down to the lowest level for everything once the open rows are all
+    closed" (L-general-6367 and 6365: neither closes on the round begun today).
+    **The owner, ~10:46Z:** "make sure that absolutely everything is optimised." (L-general-6366 widened: every part has a measured
+    number, before and after, not only the screens that were reported.)
+    **The owner, ~10:48Z:** "also make sure that each sub session fo the hubs knows if it has a question it should ask its hub"
+    (a rule in `agent_common.md`; both hubs tell their running workers now and name themselves in every brief).
+    **The owner, ~11:20Z** (asked whether to drop L-general-3210): "do whatever you think is best. Ill leave it to your
+    judgement, just make sure nothing is missing, it is all refined, it is all done, and it is the best possible app to use. do
+    research to help make your decision if necessary" (3210 closed, not built; the rows that waited for them decided or given to a
+    hub, only L-chat-920 still needs their own typing; design and scope calls are decided by the hubs with research, recorded, and
+    told, not asked; the decisions they have made already stand).
+    **The owner, ~11:30Z:** "what's the progress to finishing everything?", "I mean all the open items", "then we'll focus on all
+    the other stuff" (open rows first, by every session; no new free roam or audit until they are closed).
+    **The owner, ~11:35Z and 11:40Z:** "I thought there were 187 open items?? whatg added to it?" (answered: 121 added, one
+    closed; duplicates are joined, a new row needs its hub's yes), then "focus on finishing the things with the smallest counts to
+    get them out of the way and push harder to finish the rest of the open items" (documents, timeline, whiteboard, graph, mindmap
+    emptied first).
+    **The owner, ~11:45Z:** "after everything is closed you know the drill, more audits, more free roam agents, more optimisation, design improvement, redesign, removing slop code and slop design, improving ux, optimising, refining, polishing until there is nothing left to polish or wrong. keep testing in windows as well."
+    (the rounds of HANDOVER's "After the last open row", repeated until one finds nothing; every round also runs on Windows).
+    **The owner, ~11:50Z:** "also do the sub session workers use agents themselves to work on more things or nah?" (only for
+    look-ups until now; from now a cloud worker with several rows runs up to two of its own, `agent_common.md`).
+    **The owner, ~11:55Z:** "make sure everything is done to be the most token efficient and most productive, I dont want any usage
+    wasted" (the rule "No usage wasted" in `agent_common.md`).
+    **The owner, ~12:00Z:** "and rememeber to archive sessions that are no longer needed and are finished to free up space" (a
+    worker is archived once its report is in and nothing is unpushed, before its merge; three closed at once).
+    **The owner, ~12:02Z:** "I see a free roam sonnet agent running but not an opus one?" (Opus finished its first leg, contacts in
+    notes, now in review; both roam again once the open rows are closed).
+    **The owner, ~12:05Z:** "also ensure nothing is left half finished or not done. everything needs to be done properly to ensure
+    there arent more bugs that cost usage later" (the rule "Nothing half finished" in `agent_common.md`; every worker branch is
+    checked as landed or dropped with a reason before PR 399 merges).
+    **The owner, ~11:47Z:** "oh yeah I give you permission to delete all old branches too" (373 of 437 are fully landed by GitHub's
+    own comparison; the session's git access refuses the delete, so the owner has a script; 29 older ones hold commits that are not
+    here and are read first).
+    **The owner, ~11:55Z:** "also keep removing slop code and optimising" (beside the open rows, not after them: hub B keeps a
+    worker on slop, hub A one on speed, and every worker leaves the files it touches cleaner and no slower).
+    **The owner, ~12:06Z:** "Im going to gym", then ~12:07Z: "run some more free roam agents" (now, not only after the last open
+    row: one Opus from each hub as cloud sessions and one Sonnet here, each in ground the first three did not walk).
+1998. **The owner's order for the end of the work** (2026-12-26 ~09:48Z, then "take these words to heart"), word for word:
+    "make sure nothing Ive said has been missed. after everything is closed. I want the absolute ultimate improvement and cleanup,
+    and refinement, and optimisation and polish of the app that it has ever seen. I need you to go full sicko mode. Impress me. even
+    do things I hadnt even said or thought of. you opus and sonnet often catch issues and things that werent explored before. do your
+    magic. on every aspect of the app."
+    Order: (1) hub 13 checks each of the owner's own messages since 2026-12-22 against the app, a miss becomes a row; (2) every open row;
+    (3) rounds, repeated until one finds nothing: the slop list (L-general-6364), speed by flame graph (6366), both models' audits (6365),
+    free roam (6367), and L-ui-modernisation-6550, L-general-6550, L-general-6551, L-general-6552.
+
 1997. **The owner's list of 2026-12-26** (hub 13; each line is fixed and moved to HISTORY, or becomes a row).
     **Rows:** N1 L-chat-3651, N2 3652, C-A 3653, C-B 3654, C-C to C-E 3655, C-F 3656, C-G 3657, C-H 3658, C-I 3659, N14 3660,
     the composer rebuilt 3661; N13 L-general-6363, N9 6364, audits 6365, flame graphs 6366, free roam 6367; design
@@ -62,18 +134,6 @@ with its owner named in the entry.
     figure the dashboard shows belongs on the Statistics page too). N14, next hub: "the composer needs to be able to do more
     things and needs to be quereyable like a database so it should be able to tell me absolutely anything in specific detail".
     S "the files tab and probably other pages skeleton loaders are wrong and out of date" (2026-12-25).
-1925. **A newcomer's notes: two things seen on a phone, not built (w-roam-b-1222, 2026-12-22).**
-    (a) Home, where the app opens, says nothing when most notes have no category; recommendation: one
-    fact in the line under the greeting ("22 notes to sort") that opens `openTidySheet("shelves")`,
-    within the boot budget. (b) On a phone a note card's chips fold to "+1" and bare glyphs, so "Needs
-    a category" is unreadable there; recommendation: keep that one chip's words and fold the others.
-1924. **Predictions that come back to be marked** (an idea from building Promises, 2026-12-22). Notes hold guesses:
-   "I reckon this takes 5 weeks", "I bet Marcus stays". The reader behind Promises (`ai/promises_read.py`) could find
-   them the same way, and a later note, or the day itself, would ask once how it turned out. After a year the page
-   says something no notes app does: "you guess 3 weeks and it takes 5". Not built: whether being marked by your own
-   notebook is welcome is the owner's to say, and it needs a year of notes to be worth anything. Recommendation: yes,
-   as a quiet fifth state inside Promises and never a notification, after Promises has been lived with for a month.
-
 ## Placed (last 20, newest first)
 - 2026-11-05: 1685 (the shape bar, Filled keeps its colour, the app's own colour popover with hex and opacity) to WHITEBOARD_PLAN "Placed from INBOX, 2026-11-04"; 1686 (Atlas perches on every mind map node) to MINDMAP_PLAN "Placed from INBOX, 2026-11-04".
 
