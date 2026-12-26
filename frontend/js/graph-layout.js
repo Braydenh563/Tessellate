@@ -493,7 +493,7 @@ function layoutHierarchy(nodes, kind, width, height, info, physics) {
       });
     }
   });
-  return { nodes: placed, links, radial, arc, vertical, rowNames: arc && "slant" };
+  return { nodes: placed, links, radial, arc, vertical, rowNames: arc && "slant", whole: laid.whole };
 }
 
 // Straight diagonals read as loose string: a tree's lines are graph-tree-wrap.js's, a radial's follow the rings.

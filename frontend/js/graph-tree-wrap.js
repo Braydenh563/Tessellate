@@ -84,6 +84,7 @@ window.gcLayouts.treeWrap = (() => {
     const best = plans.find((p) => p.k * row >= NAMED) || plans.find((p) => p.k >= WHOLE) || evened() || plans[0];
     let { k, most, cols } = best;
     const { gap } = best;
+    laid.whole = k >= WHOLE; // said to the canvas, which makes room for it (`gcTreeFoldingMinimap`)
     if (k < WHOLE) {
       //: Too tall to show whole: the columns the width holds at the zoom it is read at.
       k = READ;
