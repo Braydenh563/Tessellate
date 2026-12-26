@@ -810,6 +810,36 @@
   "notice": "frontend/vendor/p5.LICENSE.txt"
  },
  {
+  "path": "frontend/vendor/patrickhand/LICENSE",
+  "sha256": "377f4f9c19e935228552478eb68cc2ed82910988a60ba60e2ac73b09f32d02d1",
+  "size": 4376,
+  "library": "Patrick Hand",
+  "version": "400, latin and latin-ext (woff2, unchanged from @fontsource/patrick-hand 6.0.0)",
+  "upstream": "https://fonts.google.com/specimen/Patrick+Hand",
+  "licence": "SIL OFL 1.1",
+  "notice": "frontend/vendor/patrickhand/LICENSE"
+ },
+ {
+  "path": "frontend/vendor/patrickhand/patrick-hand-latin-400-normal.woff2",
+  "sha256": "865d24b095739364368d7c49c3385954747410f488ffc107ee5090d27613f507",
+  "size": 24080,
+  "library": "Patrick Hand",
+  "version": "400, latin and latin-ext (woff2, unchanged from @fontsource/patrick-hand 6.0.0)",
+  "upstream": "https://fonts.google.com/specimen/Patrick+Hand",
+  "licence": "SIL OFL 1.1",
+  "notice": "frontend/vendor/patrickhand/LICENSE"
+ },
+ {
+  "path": "frontend/vendor/patrickhand/patrick-hand-latin-ext-400-normal.woff2",
+  "sha256": "85e2da3ec1b16c90d10efb642ec1c22528f17e184c56e909807eebf539d1ef2b",
+  "size": 19284,
+  "library": "Patrick Hand",
+  "version": "400, latin and latin-ext (woff2, unchanged from @fontsource/patrick-hand 6.0.0)",
+  "upstream": "https://fonts.google.com/specimen/Patrick+Hand",
+  "licence": "SIL OFL 1.1",
+  "notice": "frontend/vendor/patrickhand/LICENSE"
+ },
+ {
   "path": "frontend/vendor/perfect-freehand/LICENSE",
   "sha256": "6a5ac82b42ce0af6a1e5fe39b46f0b52f1368e81e437175e8d9ae21569c8688e",
   "size": 1073,
