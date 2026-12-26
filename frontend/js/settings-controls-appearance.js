@@ -706,13 +706,32 @@
 
   // Drop the manual layer, keeping the chosen theme, the counterpart to
   // "reset the theme" below.
-  function clearManualOverrides() {
-    for (const key of manualOverrides()) prefs.remove(key);
-    applyCustomAccent(null);
-    applyPageBackground(null);
-    applyThemePreset(activeThemePreset());
-    renderAppearance();
-    toast("Your manual changes are cleared, the theme is showing on its own.");
+  //: By section, as Reset appearance asks: only the changes of the reader's that sit on top of the theme.
+  async function clearManualOverrides() {
+    const mine = manualOverrides();
+    const own = (section) => resetAppearance.keys(section).filter((key) => mine.includes(key));
+    const sections = await askReset("Clear my changes", resetAppearance.items((section) => own(section).length), {
+      go: "Clear",
+      same: "There are no changes of yours on top of the theme.",
+    });
+    if (!sections) return;
+    const was = sections.flatMap(own).map((key) => [key, prefs.get(key, "")]);
+    const repaint = () => {
+      applyCustomAccent(prefs.get("accent-custom", null));
+      applyPageBackground(prefs.get("page-bg", null));
+      applyThemePreset(activeThemePreset());
+      renderAppearance();
+    };
+    const quiet = () => Object.assign(settingsLook, { quiet: Date.now() + 5000, quietWords: "Clear my changes" });
+    quiet();
+    for (const [key] of was) prefs.remove(key);
+    repaint();
+    const undo = () => {
+      quiet();
+      for (const [key, value] of was) prefs.set(key, value);
+      repaint();
+    };
+    toast("Cleared. The theme shows through there now.", false, { action: ["Undo", undo] });
   }
 
   function applyContrast(on) {
@@ -725,10 +744,13 @@
   // default because I want my own colours instead" does exactly that, rather
   // than wiping the colours too (user request).
   function resetThemeOnly() {
-    prefs.remove("themePreset");
-    applyThemePreset("");
-    renderAppearance();
-    toast("Theme reset to the app default. Your own changes are still applied.");
+    const was = activeThemePreset();
+    const put = (name) => {
+      applyThemePreset(name);
+      renderAppearance();
+    };
+    put("");
+    toast("Theme reset to the app default. Your own changes are still applied.", false, { action: ["Undo", () => put(was)] });
   }
 
   function nearLogBottom() {
