@@ -53,25 +53,43 @@ def pointing(session: Session) -> list[tuple[int, int, bool, bool, bool]]:
     return [(i, person, bool(own) or space in private, binned is not None, made == person) for i, person, own, space, binned, made in rows]
 
 
-def unlinked_names(session: Session) -> list[str]:
-    """The name of every open contact that points at nobody."""
+def _open_ones(session: Session, *also) -> list:  # noqa: ANN002
+    """`(id, name, entity id)` of every contact neither private, in a private space nor in the bin, oldest first."""
     private = database._private_space_ids(session)  # noqa: SLF001
     c = _CONTACT.c
-    open_one = and_(c.entity_id.is_(None), c.is_private.is_(False), c.deleted_at.is_(None))
-    return [name for name, space in session.execute(select(c.name, c.workspace_id).where(open_one)) if space not in private]
+    rows = session.execute(select(c.id, c.name, c.entity_id, c.workspace_id).where(c.is_private.is_(False), c.deleted_at.is_(None), *also).order_by(c.id))
+    return [(i, name, person) for i, name, person, space in rows if space not in private]
 
 
-def sides(session: Session) -> tuple[set[int], set[int]]:
-    """The people with an open contact, and those whose only contacts are sealed; each the one a merge ends at."""
+def unlinked(session: Session) -> list[tuple[int, str]]:
+    """`(id, name)` of every open contact that points at nobody: another had its name first."""
+    session.flush()  # a table read flushes nothing by itself
+    return [(i, name) for i, name, _ in _open_ones(session, _CONTACT.c.entity_id.is_(None))]
+
+
+def open_names(session: Session) -> list[tuple[int | None, str]]:
+    """`(its person, its name)` of every open contact."""
+    end = _merge_ends(session)
+    return [(end(person), name) for _, name, person in _open_ones(session)]
+
+
+def _merge_ends(session: Session) -> Callable[[int | None], int | None]:
+    """The person a chain of merges ends at."""
     into = dict(session.execute(select(_ENTITY.c.id, _ENTITY.c.merged_into).where(_ENTITY.c.merged_into.is_not(None))).all())
 
-    def end(person: int) -> int:
+    def end(person: int | None) -> int | None:
         for _ in range(10):
             if person not in into:
                 break
             person = into[person]
         return person
 
+    return end
+
+
+def sides(session: Session) -> tuple[set[int], set[int]]:
+    """The people with an open contact, and those whose only contacts are sealed; each the one a merge ends at."""
+    end = _merge_ends(session)
     rows = pointing(session)
     shown = {end(person) for _, person, sealed, binned, _ in rows if not sealed and not binned}
     return shown, {end(person) for _, person, sealed, _, _ in rows if sealed} - shown

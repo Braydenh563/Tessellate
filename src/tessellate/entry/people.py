@@ -19,7 +19,7 @@ from sqlalchemy.orm import Session
 
 from tessellate.core import first_line, vault
 from tessellate.core.database import Contact, Entry
-from tessellate.entry import by_address, name_matching, private_space, wiki_names
+from tessellate.entry import by_address, contact_people, name_matching, private_space, wiki_names
 from tessellate.entry.manager_text import plain_label, strip_inline_markdown, wiki_plain
 from tessellate.repo import contacts as contacts_repo
 from tessellate.repo import documents as documents_repo
@@ -177,8 +177,9 @@ def _unique(names: Iterable[str]) -> tuple[str, ...]:
 
 def _without_contact(session: Session, everyone: list) -> list:
     """`(person, notes naming them)` for the people the notes name who have no contact, most named first."""
-    #: A private contact's person too: "named in 2 notes" would offer the very name it keeps back.
-    taken = contacts_repo.for_entity_ids(session, [c.entity_id for c, _ in everyone if c.entity_id])
+    #: A private contact's person too: "named in 2 notes" would offer the very name it keeps back. Asked of every
+    #: space, locked or not: `everyone` is short of a locked one's, and an answer that changes with it tells of them.
+    taken = contacts_repo.for_entity_ids(session, [c.entity_id for c, _ in everyone if c.entity_id]).keys() | contact_people.hidden(session)
     named = [(e, n) for e, n in entities_repo.named_with_counts(session) if e.kind == "person" and e.id not in taken]
     return sorted(named, key=lambda row: (-row[1], row[0].name.casefold()))
 

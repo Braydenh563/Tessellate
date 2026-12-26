@@ -437,7 +437,8 @@ def test_an_open_private_spaces_contact_is_named_only_inside_it(client, session,
         if said:
             assert tool_contacts.find(session, "Tom Bright")["id"] == tom["id"]
         else:
-            with pytest.raises(ToolError, match="private"):
+            #: As for a name nobody has: "is private" told whoever asked for part of a name that there is one, and whose.
+            with pytest.raises(ToolError, match="^I found no contact called “Tom Bright”$"):
                 tool_contacts.find(session, "Tom Bright")
 
 

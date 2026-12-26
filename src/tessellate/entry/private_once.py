@@ -3,7 +3,9 @@
 A reminder on a private note is sealed as making the note private now seals it. A person a sealed contact made is
 taken back out of the plain entity table (`repo/other_names.seal`); no record of the making was kept then, so it is
 proved from what only that path writes: the model mark "local", the contact's own name and a creation in the same
-moment. It runs when a session is first granted the key, as that session."""
+moment. It runs when a session is first granted the key, as that session.
+
+Two parts, each with its own mark and its own commit, so that a notebook which had the first is given the second alone."""
 
 from __future__ import annotations
 
@@ -16,12 +18,20 @@ from tessellate.core import vault
 
 _log = logging.getLogger(__name__)
 #: Its own name: a notebook the earlier, narrower pass marked ("private_copies") still gets this one.
-MARK = ("backfilled", "private_sealed_5")
+MARK = ("backfilled", "private_sealed_4")
+#: The names sealed contacts left in the plain tables, the ones in the bin too.
+NAMES_MARK = ("names_sealed", "contact_names")
 _SAME_MOMENT = timedelta(seconds=1)
 
 
+def _done(session, mark: tuple[str, str]) -> bool:  # noqa: ANN001
+    from tessellate.core.database import AuditLog
+
+    return session.scalar(select(AuditLog.id).where(AuditLog.action == mark[0], AuditLog.entity_type == mark[1]).limit(1)) is not None
+
+
 def run(session) -> None:  # noqa: ANN001
-    """Needs the key; runs once."""
+    """Needs the key; each part runs once."""
     import importlib
 
     from tessellate.core import database
@@ -29,36 +39,52 @@ def run(session) -> None:  # noqa: ANN001
 
     if vault.key() is None:
         return
+    for mark, part in ((MARK, _seal_rows), (NAMES_MARK, _seal_names)):
+        with database.impersonate_workspace(session, ""):
+            if _done(session, mark):
+                continue
+            importlib.import_module("tessellate.entry.private_files").owe_scrub(session)
+            part(session)
+            log_action(session, mark[0], mark[1], 0)
+        importlib.import_module("tessellate.entry.manager_private").scrub_private_leftovers(session)  # commits
+
+
+def _seal_rows(session) -> None:  # noqa: ANN001
+    import importlib
+
+    from tessellate.core import database
+
+    noted = select(database.Reminder.entry_id).where(database.Reminder.entry_id.is_not(None))
+    private = select(database.Entry).where(database.Entry.is_private.is_(True), database.Entry.id.in_(noted))
+    reindex = importlib.import_module("tessellate.entry.manager_private")._reindex_reminders
+    for entry in session.scalars(private).all():
+        reindex(session, entry.id, True)
+    _seal_left_readable(session)
+    #: An older run title names its recording, overview or document, and cannot say whether that one is private.
+    runs = database.JobRunLog
+    plain = {runs.title: "A finished run", runs.label: "A finished run", runs.lines: []}
+    session.execute(update(runs).where(runs.kind.in_(("transcription", "studio", "code-run"))).values(plain))
+    #: Names left by notes made private or deleted for good while only the mention went.
+    importlib.import_module("tessellate.entry.names_let_go").let_go(session)
+
+
+def _seal_names(session) -> None:  # noqa: ANN001
+    import importlib
+
+    from tessellate.core import database
+    from tessellate.entry.bin import including_binned
+
     names = importlib.import_module("tessellate.repo.other_names")
-    with database.impersonate_workspace(session, ""):
-        log = database.AuditLog
-        if session.scalar(select(log.id).where(log.action == MARK[0], log.entity_type == MARK[1]).limit(1)):
-            return
-        importlib.import_module("tessellate.entry.private_files").owe_scrub(session)
-        noted = select(database.Reminder.entry_id).where(database.Reminder.entry_id.is_not(None))
-        private = select(database.Entry).where(database.Entry.is_private.is_(True), database.Entry.id.in_(noted))
-        reindex = importlib.import_module("tessellate.entry.manager_private")._reindex_reminders
-        for entry in session.scalars(private).all():
-            reindex(session, entry.id, True)
-        _seal_left_readable(session)
-        #: An older run title names its recording, overview or document, and cannot say whether that one is private.
-        runs = database.JobRunLog
-        plain = {runs.title: "A finished run", runs.label: "A finished run", runs.lines: []}
-        session.execute(update(runs).where(runs.kind.in_(("transcription", "studio", "code-run"))).values(plain))
-        for contact in session.scalars(select(database.Contact).where(database.Contact.entity_id.is_not(None))).all():
-            if not (contact.is_private or contact.workspace_id in database._private_space_ids(session)):  # noqa: SLF001
-                continue
-            entity = session.get(database.Entity, contact.entity_id)
-            if entity is None or entity.model != "local" or entity.name != contact.name:
-                continue
-            if abs(entity.created_at.replace(tzinfo=None) - contact.created_at.replace(tzinfo=None)) > _SAME_MOMENT:
-                continue
-            contact.made_entity_id = entity.id
-            names.seal(session, contact)
-        #: Names left by notes made private or deleted for good while only the mention went.
-        importlib.import_module("tessellate.entry.names_let_go").let_go(session)
-        log_action(session, MARK[0], MARK[1], 0)
-    importlib.import_module("tessellate.entry.manager_private").scrub_private_leftovers(session)  # commits
+    with including_binned(session):
+        contacts = list(session.scalars(select(database.Contact).order_by(database.Contact.id)))
+    for contact in contacts:
+        if not names.is_sealed(session, contact):
+            continue
+        entity = session.get(database.Entity, contact.entity_id) if contact.entity_id is not None else None
+        if entity is not None and contact.made_entity_id is None and entity.model == "local" and entity.name == contact.name:
+            if abs(entity.created_at.replace(tzinfo=None) - contact.created_at.replace(tzinfo=None)) <= _SAME_MOMENT:
+                contact.made_entity_id = entity.id
+        names.seal(session, contact)
 
 
 def _seal_left_readable(session) -> None:  # noqa: ANN001

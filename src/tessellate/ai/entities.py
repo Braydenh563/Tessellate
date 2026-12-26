@@ -34,7 +34,7 @@ from tessellate.core.database import (
     like_escape,
     utcnow,
 )
-from tessellate.entry import people_names
+from tessellate.entry import name_sources, people_names
 
 logger = logging.getLogger("tessellate.entities")
 
@@ -166,14 +166,17 @@ def merge_entities(session: Session, keep: Entity, gone: Entity) -> int:
     """
     if keep.id == gone.id:
         return 0
-    have = set(session.scalars(select(EntityMention.entry_id).where(EntityMention.entity_id == keep.id)))
+    have = {m.entry_id: m for m in session.scalars(select(EntityMention).where(EntityMention.entity_id == keep.id))}
     moved = 0
     for mention in session.scalars(select(EntityMention).where(EntityMention.entity_id == gone.id)).all():
-        if mention.entry_id in have:
+        held = have.get(mention.entry_id)
+        if held is not None:
+            if mention.found_by == name_sources.MODEL:
+                held.found_by = name_sources.MODEL
             session.delete(mention)
         else:
             mention.entity_id = keep.id
-            have.add(mention.entry_id)
+            have[mention.entry_id] = mention
             moved += 1
     names = [*(keep.aliases or []), gone.name, *(gone.aliases or [])]
     seen = {keep.name.casefold()}
@@ -184,6 +187,10 @@ def merge_entities(session: Session, keep: Entity, gone: Entity) -> int:
             seen.add(folded)
             aliases.append(str(alias))
     keep.aliases = aliases or None
+    #: Each name keeps the contact it came with; the emptied person's own name is the contact's that made them.
+    brought = {**(gone.names_from or {}), **({people_names.folded(gone.name): {"contact": gone.made_by}} if gone.made_by else {})}
+    keep.names_from = {**brought, **(keep.names_from or {})} or None
+    gone.names_from = None
     keep.kind = keep.kind or gone.kind
     gone.aliases = None
     gone.merged_into = keep.id
@@ -204,6 +211,7 @@ def _entity_state(entity: Entity) -> dict:
         "kind": entity.kind,
         "aliases": list(entity.aliases) if entity.aliases else None,
         "merged_into": entity.merged_into,
+        "names_from": entity.names_from,
     }
 
 
@@ -219,6 +227,8 @@ def merge_with_undo(session: Session, keep: Entity, gone: Entity) -> tuple[int, 
     """
     from tessellate.core.database_models_more import AuditLog
 
+    theirs = select(EntityMention.entry_id).where(EntityMention.entity_id == gone.id)
+    shared = select(EntityMention).where(EntityMention.entity_id == keep.id, EntityMention.entry_id.in_(theirs))
     snapshot = {
         "keep": _entity_state(keep),
         "gone": _entity_state(gone),
@@ -227,9 +237,12 @@ def merge_with_undo(session: Session, keep: Entity, gone: Entity) -> tuple[int, 
                 "id": row.id,
                 "entry_id": row.entry_id,
                 "created_at": row.created_at.isoformat() if row.created_at else None,
+                "found_by": row.found_by,
             }
             for row in session.scalars(select(EntityMention).where(EntityMention.entity_id == gone.id)).all()
         ],
+        #: `keep`'s own in the same notes: a merge changes nothing of theirs but who found them.
+        "found_by": {str(row.id): row.found_by for row in session.scalars(shared)},
         "redirected": list(session.scalars(select(Entity.id).where(Entity.merged_into == gone.id))),
     }
     moved = merge_entities(session, keep, gone)
@@ -271,6 +284,7 @@ def _restore_mention(session: Session, mention: dict, gone_id: int) -> None:
             entity_id=gone_id,
             entry_id=mention["entry_id"],
             created_at=datetime.fromisoformat(created) if created else utcnow(),
+            found_by=mention.get("found_by"),
         )
     )
 
@@ -281,6 +295,7 @@ def _restore_entities(session: Session, snapshot: dict, keep: Entity, gone: Enti
         entity.kind = state["kind"]
         entity.aliases = list(state["aliases"]) if state["aliases"] else None
         entity.merged_into = state["merged_into"]
+        entity.names_from = state.get("names_from")
     for earlier_id in snapshot.get("redirected") or []:
         earlier = session.get(Entity, earlier_id)
         if earlier is not None and earlier.merged_into == keep.id:
@@ -311,6 +326,9 @@ def undo_merge(session: Session, undo_id: int) -> Entity:
     _restore_entities(session, snapshot, keep, gone)
     for mention in snapshot.get("mentions") or []:
         _restore_mention(session, mention, gone.id)
+    for mention_id, found_by in (snapshot.get("found_by") or {}).items():
+        if (kept := session.get(EntityMention, int(mention_id))) is not None and kept.entity_id == keep.id:
+            kept.found_by = found_by
     snapshot["undone"] = True
     row.payload = snapshot
     session.flush()
@@ -379,7 +397,9 @@ def extract_entities_pass(
                     )
                 ).first()
                 if not already:
-                    session.add(EntityMention(entity_id=entity.id, entry_id=entry.id))
+                    session.add(EntityMention(entity_id=entity.id, entry_id=entry.id, found_by=name_sources.MODEL))
+                else:
+                    already.found_by = name_sources.MODEL  # the notes' own from here on, whoever matched it first
         except Exception:  # noqa: BLE001  # one bad note must not stop the pass
             logger.debug("entity extraction failed on entry %s", entry.id, exc_info=True)
             # A write that failed half way leaves the session unusable; drop

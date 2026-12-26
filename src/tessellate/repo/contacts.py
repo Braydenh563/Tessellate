@@ -40,7 +40,7 @@ from tessellate.core.database import (
 )
 from tessellate.core import backup_tidy, birthday as dates, database
 from tessellate.entry import people_names as said
-from tessellate.entry import names_let_go, private_space
+from tessellate.entry import name_sources, names_let_go, private_space
 from tessellate.entry.name_matching import let_go_of_matches
 from tessellate.repo import Conflict, Invalid, NotFound, content, other_names
 from tessellate.repo.other_names import LOCKED
@@ -152,25 +152,34 @@ def _match(session: Session, contact: Contact, entity: Entity) -> None:
 
 
 def _name_settled(session: Session, contact: Contact, name: str) -> None:
-    """A contact pointing at nobody has come to `name`, or gone from it: who else has it is matched by it only while
-    they alone do."""
-    if contact.entity_id is not None or other_names.is_sealed(session, contact):
-        return
+    """A contact pointing at nobody has come to `name`, or gone from it."""
+    if contact.entity_id is None and not other_names.is_sealed(session, contact):
+        _settle(session, name)
+
+
+def _settle(session: Session, name: str) -> None:
+    """Who has the name is matched by it only while they alone do."""
     session.flush()
     entity = said.holder(session, name)
     if entity is not None:
-        let_go_of_matches(session, entity, contact, unsaid_only=True)
+        let_go_of_matches(session, entity, unsaid_only=True)
         other_names.match_soon(session, entity)
 
 
 def _leave_own(session: Session, contact: Contact) -> None:
     """The contact is to be the record of somebody else, or of nobody: the person it made goes if nothing else uses it."""
     made = session.get(Entity, contact.made_entity_id) if contact.made_entity_id is not None else None
-    if made is not None and made.id == contact.entity_id:
-        let_go_of_matches(session, made, contact)
-        contact.entity_id = None
-        names_let_go.let_go(session, [made.id])
-    contact.entity_id = contact.made_entity_id = None
+    others = other_names.used_by_others(session, contact)
+    contact.entity_id, was = None, contact.entity_id
+    contact.made_entity_id = None
+    session.flush()
+    if made is None or made.id != was or others:  # somebody else's too: their mentions are not this contact's to take
+        return
+    if (heir := other_names.heir(session, contact)) is not None:
+        link_by_name(session, heir)
+        return
+    let_go_of_matches(session, made)
+    names_let_go.let_go(session, [made.id])
 
 
 def _link_to(session: Session, contact: Contact, entity_id: int) -> None:
@@ -208,7 +217,7 @@ def link_by_name(session: Session, contact: Contact) -> None:
         _match(session, contact, entity)
         return
     if entity is None and not contact.is_private and not _space_private(session, contact.workspace_id):
-        made = Entity(name=contact.name, kind="person", model="local")
+        made = Entity(name=contact.name, kind="person", model="local", made_by=contact.id)
         session.add(made)
         session.flush()
         contact.entity_id = contact.made_entity_id = made.id
@@ -222,12 +231,19 @@ def relink_own_entity(session: Session, contact: Contact) -> None:
     if other_names.is_sealed(session, contact):
         return
     if contact.entity_id is None and contact.made_entity_id is not None:
+        if other_names.take_back(session, contact):
+            _settle(session, contact.name)
+            return
         contact.made_entity_id = None
         link_by_name(session, contact)
     elif contact.entity_id is not None:
         entity = said.survivor(session, session.get(Entity, contact.entity_id))
         if entity is not None:
+            if not entity.name:
+                other_names.name_again(session, contact, entity)
             _match(session, contact, entity)
+    else:
+        _name_settled(session, contact, contact.name)
 
 
 private_space.RELINK_CONTACT = relink_own_entity
@@ -561,6 +577,8 @@ def update(session: Session, contact: Contact, changes: dict) -> Contact:
 
 def keep_names(session: Session, contact: Contact, old: str) -> None:
     """After a rename the notes' person answers to both names (never written for a private contact)."""
+    if _rename_undone(session, contact, old):
+        return
     #: One that pointed at nobody had a name somebody else has: that stays theirs alone.
     theirs = contact.entity_id is None and said.holder(session, old) is not None
     if contact.entity_id is None:
@@ -569,13 +587,35 @@ def keep_names(session: Session, contact: Contact, old: str) -> None:
     entity = session.get(Entity, contact.entity_id) if contact.entity_id is not None else None
     if entity is None:
         return
+    renamed = {"contact": contact.id, "was": said.folded(old)}
+    if theirs and entity.made_by == contact.id:  # made for the new name: they go with it
+        name_sources.put(entity, contact.name, renamed)
     held = {entity.name.casefold(), *(str(a).casefold() for a in entity.aliases or [])}
     #: The new name stays another person's where the notes already gave it to one.
     new = [name for name in (old, contact.name) if name.casefold() not in held and ((name == old and not theirs) or said.holder(session, name) is None)]
     if new:
         entity.aliases = [*(entity.aliases or []), *new]
+        for name in new:
+            name_sources.put(entity, name, renamed if name == contact.name else {"contact": contact.id})
         _match(session, contact, entity)
     session.flush()
+
+
+def _rename_undone(session: Session, contact: Contact, old: str) -> bool:
+    """A contact has back the name it had before `old`: what only that rename brought goes again, matches and all."""
+    entity = said.survivor(session, session.get(Entity, contact.entity_id)) if contact.entity_id is not None else None
+    if entity is None or name_sources.of(entity, old) != {"contact": contact.id, "was": said.folded(contact.name)}:
+        return False
+    if any(said.folded(alias) == said.folded(old) for alias in entity.aliases or []):
+        other_names.drop(session, entity, old)
+        _match(session, contact, entity)
+    elif entity.aliases or said.folded(entity.name) != said.folded(old):
+        return False  # they have been given names of their own since
+    else:
+        _leave_own(session, contact)
+        link_by_name(session, contact)
+    session.flush()
+    return True
 
 
 def set_private(session: Session, contact: Contact, private: bool) -> Contact:
@@ -616,6 +656,7 @@ def delete(session: Session, contact: Contact, unmade: bool = False) -> None:
     contact.deleted_at = _now()
     _log(session, "deleted", contact)
     session.flush()
+    other_names.hand_on(session, contact)
     _name_settled(session, contact, contact.name)
 
 
@@ -629,7 +670,7 @@ def restore(session: Session, contact: Contact) -> None:
     _log(session, "restored", contact)
     session.flush()
     relink_own_entity(session, contact)  # what went from its person while it was in the bin
-    _name_settled(session, contact, contact.name)
+    other_names.unseal(session, contact)
 
 
 content.CONTACTS.own_restore = restore
@@ -649,11 +690,19 @@ def remove(session: Session, contact: Contact, action: str = "deleted", unmade: 
         session.execute(sa_delete(ContactNote).where(ContactNote.interaction_id.in_(ids)))
         session.execute(sa_delete(ContactInteraction).where(ContactInteraction.id.in_(ids)))
     _log(session, action, contact)
+    other_names.hand_on(session, contact)
     entity = session.get(Entity, contact.entity_id) if contact.entity_id is not None else None
-    if unmade and entity is not None and contact.made_entity_id == entity.id:
-        let_go_of_matches(session, entity, contact)
+    if unmade and entity is not None and contact.made_entity_id == entity.id and not other_names.used_by_others(session, contact):
+        let_go_of_matches(session, entity)
+    name, plain = contact.name, not other_names.is_sealed(session, contact)
     session.delete(contact)
     session.flush()
+    if plain:
+        _settle(session, name)
+    if entity is not None and not entity.name and not other_names.contact_ids(session, entity):
+        session.delete(entity)  # a sealed contact's, nameless, and nobody can give it its name back
+        session.flush()
+        return
     #: Undone, the person it made and no note names goes too, so a contact made by mistake leaves nothing.
     if unmade and entity is not None and entity.model == "local" and not note_ids_naming(session, entity.id) and not for_entity_ids(session, [entity.id]):
         if len(other_names.merged_into(session, [entity.id])) == 1:

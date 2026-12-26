@@ -225,13 +225,13 @@ def _clear_dangling_similar() -> None:
         logger.info("cleared %s near-duplicate marks that named a deleted note", cleared)
 
 
-def join_contacts_to_notes() -> int:
+def join_contacts_to_notes(stop: Callable[[], bool] = lambda: stop_requested("maintenance")) -> int:
     """Match the people kept by hand to the notes that say their name and are no mention of them yet: the contacts made
     before a contact was matched as it is made, and any a job was stopped for. Nothing new costs no reading, and Stop
     is honoured between chunks. How many mentions it made."""
     from tessellate.entry import name_matching
 
-    return name_matching.match_missed(lambda: stop_requested("maintenance"))
+    return name_matching.match_missed(stop)
 
 
 def _join_contacts() -> None:

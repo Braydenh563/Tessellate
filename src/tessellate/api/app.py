@@ -715,6 +715,8 @@ def _startup_maintenance() -> None:
             ("_install_pending_extras", "Install the packages picked in Setup"),
             ("_read_note_dates", "Queue reading the dates written in your notes"),
             ("_seed_companion_milestone", "Note how many notes there are"),
+            #: Last: the one step whose length is the notebook's, and Stop ends it between two chunks.
+            ("_join_contacts_to_notes", "Join contacts to the notes that name them"),
         )
         run.plan([words for _, words in steps])
         for index, (step, words) in enumerate(steps):
@@ -726,6 +728,13 @@ def _startup_maintenance() -> None:
                 run.say(f"That step did not finish: {words.lower()}. Settings, Logs has the detail.")
             run.step(index + 1)
         run.result = "at start"
+
+
+def _join_contacts_to_notes() -> None:
+    """Contacts from before they were matched to notes, and any match a job was stopped in (`core/passes.py`)."""
+    from tessellate.core import jobs, passes
+
+    passes.join_contacts_to_notes(lambda: jobs.stop_requested() or passes.stop_requested("maintenance"))
 
 
 def _rewrite_old_pages() -> None:

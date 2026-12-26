@@ -13,7 +13,10 @@ it counts for both.
 
 **Notes already written** are matched in the background (`entry/name_matching.py`), in chunks. Removing a name takes back the
 mentions in notes that say it and none of the person's other names. Undo is an audit row, as a merge's is; the
-sealed names keep none (the log is not sealed), and are put back by the opposite call."""
+sealed names keep none (the log is not sealed), and are put back by the opposite call.
+
+**What goes with a contact.** Sealed or binned, a contact takes the names it brought and no others: which those are,
+and who found each mention, is what `entry/name_sources.py` keeps."""
 
 from __future__ import annotations
 
@@ -21,16 +24,17 @@ import json
 import logging
 from collections.abc import Iterable
 
-from sqlalchemy import delete, event, func, select, update
+from sqlalchemy import and_, delete, event, false, func, or_, select, update
 from sqlalchemy.orm import Session
 
 from tessellate.ai.entities import MERGE_ACTION, merge_entities
 from tessellate.core import database
 from tessellate.core.database import LIKE_ESCAPE, Contact, Entity, EntityMention, Entry, like_escape
 from tessellate.core.database_models_more import AuditLog
-from tessellate.entry import contact_people, names_let_go, said_names
+from tessellate.entry import contact_people, name_sources, names_let_go, said_names
 from tessellate.entry import people_names as said
-from tessellate.entry.name_matching import let_go_of_matches, match_all, mention
+from tessellate.entry.name_matching import let_go_of_matches, match_all
+from tessellate.entry.name_matching import mention as mention_in
 from tessellate.repo import Conflict, Invalid, NotFound
 
 logger = logging.getLogger("tessellate.other_names")
@@ -233,15 +237,18 @@ def _refuse_taken(session: Session, name: str, whose: str, entity: Entity | None
 # ---- the entity's names ------------------------------------------------------------------------------------
 
 
-def _note_ids_saying(session: Session, entity: Entity, name: str, kept: list[str]) -> list[int]:
-    """The notes it is mentioned in that say `name` and none of the names it keeps."""
-    word = f"%{like_escape(said.clean(name).split()[0])}%"
+def _saying(session: Session, entity: Entity, name: str, kept: list[str]) -> dict[int, tuple[EntityMention, bool]]:
+    """`{note: (the mention, whether the app made it)}` for the notes it is mentioned in that say `name` and none of the names it keeps."""
+    word = f"%{like_escape(said.like_word(name))}%"
     rows = session.execute(
-        select(Entry.id, Entry.content)
-        .join(EntityMention, EntityMention.entry_id == Entry.id)
+        select(EntityMention, Entry)
+        .join(Entry, EntityMention.entry_id == Entry.id)
         .where(EntityMention.entity_id == entity.id, Entry.content.ilike(word, escape=LIKE_ESCAPE))
     )
-    return [entry_id for entry_id, content in rows if said.says(content, name) and not said.says(content, kept)]
+    return {
+        entry.id: (mention, name_sources.is_ours(mention.found_by, entry))
+        for mention, entry in rows if said.says(entry.content, name) and not said.says(entry.content, kept)
+    }
 
 
 def _tombstone(session: Session, entity: Entity, name: str) -> Entity | None:
@@ -250,30 +257,59 @@ def _tombstone(session: Session, entity: Entity, name: str) -> Entity | None:
     return next((row for row in rows if said.folded(row.name) == said.folded(name)), None)
 
 
-def _take(session: Session, entity: Entity, name: str) -> dict:
-    """Take an other name off, with the mentions only it had matched; one a merge brought is its own person again."""
+def _take(session: Session, entity: Entity, name: str, *, going: bool = False) -> dict:
+    """Take an other name off, with the mentions only it had matched; one a merge brought is its own person again.
+    `going`: the name leaves with its contact, so what the app matched by it goes and what a model found stays, under
+    that name (a person of their own where no merge had left one)."""
     want = said.folded(name)
     kept = [n for n in said.names_of(entity) if said.folded(n) != want or n == entity.name]
-    ids = _note_ids_saying(session, entity, name, kept)
+    held = _saying(session, entity, name, kept)
     gone = _tombstone(session, entity, name)
     at = next((i for i, alias in enumerate(entity.aliases or []) if said.folded(alias) == want), 0)
+    source = name_sources.of(entity, name)
     entity.aliases = [a for a in entity.aliases or [] if said.folded(a) != want] or None
-    if ids:
-        session.execute(delete(EntityMention).where(EntityMention.entity_id == entity.id, EntityMention.entry_id.in_(ids)).execution_options(synchronize_session="fetch"))
+    name_sources.put(entity, name, None)
+    moving = {i: mention.found_by for i, (mention, ours) in held.items() if not (going and ours)}
+    for mention, _ in held.values():
+        session.delete(mention)
+    if going and gone is None and moving:
+        gone = Entity(name=name, kind="person")
+        session.add(gone)
+    session.flush()
     if gone is not None:
         gone.merged_into = None
-        mention(session, gone.id, ids)
+        mention_in(session, gone.id, moving)
+        session.flush()
+        if going and not names_let_go.mentioned(session, gone.id):
+            _discard(session, gone)
+            gone = None
     session.flush()
-    return {"mentions": ids, "gone": gone.id if gone is not None else None, "at": at}
+    found = {str(i): mention for i, mention in moving.items()}
+    return {"mentions": list(held), "found": found, "source": source, "gone": gone.id if gone is not None else None, "at": at}
 
 
-def _give(session: Session, entity: Entity, name: str, *, gone: Entity | None = None, at: int | None = None, mentions: list[int] | None = None) -> None:
+def _discard(session: Session, entity: Entity) -> None:
+    """The row goes; a contact that still points at it keeps its number, to be given a person again."""
+    for contact_id, person, *_ in contact_people.pointing(session):
+        if person == entity.id:
+            names_let_go.unlink(session, contact_id, person)
+    session.flush()
+    session.delete(entity)
+    session.flush()
+
+
+def _give(session: Session, entity: Entity, name: str, *, gone: Entity | None = None, source: dict | None = None, state: dict | None = None) -> None:
+    """Add an other name, with where it came from; `state` is what `_take` said of it, to put it back as it was."""
+    state = state or {}
     if gone is not None and gone.merged_into is None and gone.id != entity.id:
         merge_entities(session, entity, gone)
     aliases = [a for a in entity.aliases or [] if said.folded(a) != said.folded(name)]
-    aliases.insert(len(aliases) if at is None else at, name)
+    aliases.insert(len(aliases) if state.get("at") is None else state["at"], name)
     entity.aliases = aliases
-    mention(session, entity.id, mentions or [])
+    if source := source or state.get("source"):
+        name_sources.put(entity, name, source)
+    found = state.get("found") or {}
+    mention_in(session, entity.id, {i: found.get(str(i)) for i in state.get("mentions") or []})
     session.flush()
     match_soon(session, entity)
 
@@ -294,7 +330,7 @@ def _own_entity(session: Session, contact: Contact) -> Entity:
     name needs somebody to be the name of."""
     entity = said.survivor(session, session.get(Entity, contact.entity_id)) if contact.entity_id is not None else None
     if entity is None:
-        entity = Entity(name=contact.name, kind="person", model="local")
+        entity = Entity(name=contact.name, kind="person", model="local", made_by=contact.id)
         session.add(entity)
         session.flush()
         contact.entity_id = contact.made_entity_id = entity.id
@@ -340,9 +376,16 @@ def add(session: Session, name: str, *, entity: Entity | None = None, contact: C
         _refuse_taken(session, name, entity.name, entity, contact)
     other = _other_holder(session, name, entity)
     gone = other if other is not None and _bare(session, other, name) else None
-    _give(session, entity, name, gone=gone)
+    _give(session, entity, name, gone=gone, source=_through(session, entity, contact))
     undo_id = _keep_undo(session, "add", entity, name, {})
     return _result(said.names_of(entity)[1:], undo_id, entity)
+
+
+def _through(session: Session, entity: Entity, contact: Contact | None) -> dict | None:
+    """Whom a name given now came with: the person's one contact. With two it is not known whose it is."""
+    if contact is None or len(_pointing_at(session, entity)) != 1:
+        return None
+    return {"contact": contact.id}
 
 
 def _refuse_shut(session: Session, entity: Entity | None, contact: Contact | None) -> None:
@@ -420,7 +463,7 @@ def replace(session: Session, entity: Entity, names: list[str]) -> None:
         if sealed:
             _add_sealed(session, contact, name, anyway=True)
         else:
-            _give(session, entity, name)
+            _give(session, entity, name, source=_through(session, entity, contact))
 
 
 def undo(session: Session, undo_id: int) -> dict:
@@ -446,7 +489,7 @@ def undo(session: Session, undo_id: int) -> dict:
         if gone is not None and said.folded(gone.name) != said.folded(name):
             gone = None  # let go since, and its number is another name's now
         if not has:
-            _give(session, entity, name, gone=gone, at=state.get("at"), mentions=state.get("mentions"))
+            _give(session, entity, name, gone=gone, state=state)
         state["op"] = "add"
     row.payload = state
     session.flush()
@@ -456,64 +499,251 @@ def undo(session: Session, undo_id: int) -> dict:
 # ---- sealing ------------------------------------------------------------------------------------------------
 
 
-def _forget_log(session: Session, entity_id: int) -> None:
-    """The log's lines that say an other name of theirs: the log is not sealed."""
-    session.execute(
-        update(AuditLog)
-        .where(AuditLog.action.in_((ACTION, MERGE_ACTION)), AuditLog.entity_type == "entity", AuditLog.entity_id == entity_id)
-        .values(detail=names_let_go.SEALED_LINE, payload=None)
-        .execution_options(synchronize_session="fetch")
-    )
+def _pointing_at(session: Session, entity: Entity) -> list[tuple[int, bool]]:
+    """`(contact id, whether it is open)` for every contact of this person, through merges."""
+    chain = merged_into(session, [entity.id])
+    return [(i, not sealed and not binned) for i, person, sealed, binned, _ in contact_people.pointing(session) if person in chain]
 
 
-def _only_theirs(session: Session, contact: Contact, entity: Entity, names: list[str]) -> bool:
-    """Whether the person is nothing but this contact's name, so sealing may take it from the plain table: made by
-    this contact, untouched since (its name, or the one it had before a rename, `names` then holding the new one; still
-    a person, nothing merged either way) and held by no other contact in any space. Anything else is somebody's work,
-    or was there before: it stays."""
-    if contact.made_entity_id != entity.id or entity.model != "local" or entity.kind not in (None, "person"):
-        return False
-    if said.folded(contact.name) not in {said.folded(entity.name), *(said.folded(name) for name in names)}:
-        return False
-    if merged_into(session, [entity.id]).keys() - {entity.id}:
-        return False
-    return all(person != entity.id or i == contact.id or binned for i, person, _, binned, _ in contact_people.pointing(session))
+def contact_ids(session: Session, entity: Entity) -> list[int]:
+    """Every contact of this person: in any space, sealed or not, and in the bin."""
+    return [i for i, _ in _pointing_at(session, entity)]
 
 
-def _drop_person(session: Session, contact: Contact, entity: Entity, names: list[str]) -> None:
-    """Take the sealed contact's own person out of the plain table, with the mentions only its name had matched. One
-    given other names by hand stays while an open note says their main name, and goes with the last (`names_let_go`)."""
-    person, main = entity.id, entity.name
-    given = any(said.folded(name) != said.folded(contact.name) for name in names)
-    let_go_of_matches(session, entity, contact, binned_only=given)
-    if session.scalar(select(EntityMention.id).where(EntityMention.entity_id == person).limit(1)) is not None:
-        return
-    if said.folded(main) != said.folded(contact.name):  # renamed since: the old name is in this row alone
-        _set_sealed(contact, _once([main, *sealed_names(contact)]))
-    for other, held, *_ in contact_people.pointing(session):
-        if held == person:
-            names_let_go.unlink(session, other, person)
+def used_by_others(session: Session, contact: Contact) -> bool:
+    """Whether another contact is the record of this one's person."""
+    entity = said.survivor(session, session.get(Entity, contact.entity_id)) if contact.entity_id is not None else None
+    return entity is not None and any(i != contact.id for i in contact_ids(session, entity))
+
+
+def _held_by_others(session: Session, contact: Contact, entity: Entity) -> list[int]:
+    """The other open contacts of this person."""
+    return [i for i, is_open in _pointing_at(session, entity) if is_open and i != contact.id]
+
+
+def _forget_log(session: Session, ids: set[int], names: set[str] | None = None) -> None:
+    """The log's lines about these people (of `names`, when given): the log is not sealed, and a join undone since
+    leaves its line on the other person."""
+    rows = session.scalars(select(AuditLog).where(AuditLog.action.in_((ACTION, MERGE_ACTION)), AuditLog.entity_type == "entity"))
+    for row in rows:
+        payload = row.payload if isinstance(row.payload, dict) else {}
+        about = {row.entity_id} | {side.get("id") if isinstance(side, dict) else side for side in (payload.get("gone"), payload.get("keep"))}
+        if not about & ids:
+            continue
+        words = f"{row.detail or ''} {json.dumps(payload, ensure_ascii=False)}".casefold()
+        if names is None or any(name in words for name in names):
+            row.detail, row.payload = names_let_go.SEALED_LINE, None
     session.flush()
-    session.delete(entity)
+
+
+def heir(session: Session, contact: Contact) -> Contact | None:
+    """The open contact of the same name that points at nobody, because this one had the person first."""
+    want = said.folded(contact.name)
+    other = next((i for i, name in contact_people.unlinked(session) if i != contact.id and said.folded(name) == want), None)
+    if other is None:
+        return None
+    with database.impersonate_workspace(session, ""):
+        return session.scalar(select(Contact).where(Contact.id == other))
+
+
+def _clear_folded(session: Session, entity: Entity) -> None:
+    """What merges left behind under this person: each row says a name."""
+    chain = merged_into(session, [entity.id]).keys() - {entity.id}
+    for contact_id, person, *_ in contact_people.pointing(session):
+        if person in chain:
+            session.execute(update(Contact.__table__).where(Contact.__table__.c.id == contact_id).values(entity_id=entity.id))
+    if chain:
+        session.expire_all()
+        session.execute(delete(Entity).where(Entity.id.in_(chain)).execution_options(synchronize_session="fetch"))
+
+
+def _only_theirs(contact: Contact, entity: Entity, names: list[str]) -> bool:
+    """Whether the person is nothing but this contact's name: made by it and untouched since (its name, or the one it
+    had before a rename, `names` then holding the new one; still a person). Anything else is somebody's work, or was
+    there before: the row stays and only its name goes."""
+    made = contact.id == entity.made_by or entity.id == contact.made_entity_id
+    if not made or entity.model != "local" or entity.kind not in (None, "person"):
+        return False
+    return said.folded(contact.name) in {said.folded(entity.name), *(said.folded(name) for name in names)}
+
+
+def _pass_to(session: Session, contact: Contact, entity: Entity, other: Contact) -> None:
+    """The person is the other contact's now; this one keeps the number, to be given them back."""
+    names_let_go.unlink(session, contact.id, entity.id)
+    other.entity_id = other.made_entity_id = entity.id
     session.flush()
+    match_soon(session, entity)
+
+
+def _part_from(session: Session, contact: Contact, entity: Entity, others: list[int]) -> list[str]:
+    """Take one of two contacts off the person they share: the names it brought, and nothing the others did."""
+    with database.impersonate_workspace(session, ""):
+        theirs = list(session.scalars(select(Contact.name).where(Contact.id.in_(others)).order_by(Contact.id)))
+    chain, own = merged_into(session, [entity.id]), said.folded(contact.name)
+    its_own = or_(Entity.id == contact.entity_id, Entity.made_by == contact.id)
+    folded_in = session.scalars(select(Entity).where(Entity.id.in_(chain), its_own, Entity.id != entity.id))
+    brought = {own} | name_sources.given_through(entity, [contact.id]) | {said.folded(row.name) for row in folded_in}
+    brought -= {said.folded(name) for name in theirs} | name_sources.given_through(entity, others)
+    if said.folded(entity.name) in brought:  # it was this one's person: it is called what the other calls them
+        old, new = entity.name, theirs[0]
+        entity.aliases = [old, *(a for a in entity.aliases or [] if said.folded(a) not in (said.folded(new), said.folded(old)))]
+        entity.name, entity.made_by = new, others[0]
+    names = [a for a in entity.aliases or [] if said.folded(a) in brought]
+    alone = None
+    for name in names:
+        state = _take(session, entity, name, going=True)
+        alone = state["gone"] if said.folded(name) == own else alone
+    _forget_log(session, set(chain), brought)
+    if own in brought:
+        names_let_go.unlink(session, contact.id, entity.id)
+        if alone is not None:  # a model still finds this name in the notes: it is known to be a private contact's
+            contact.entity_id, contact.made_entity_id = alone, None
+    return names
+
+
+def _hand_back(session: Session, contact: Contact, entity: Entity) -> list[str]:
+    """Every other name off a person no open contact has: one that came with another contact (binned, or sealed too)
+    goes to that one's row, and the rest is `contact`'s."""
+    kept: dict[int, list[str]] = {}
+    others = {i for i, _ in _pointing_at(session, entity)} - {contact.id}
+    names = []
+    for name in list(entity.aliases or []):
+        by = name_sources.of(entity, name).get("contact")
+        _take(session, entity, name, going=True)
+        kept.setdefault(by, []).append(name) if by in others else names.append(name)
+    for other, rows in _any(session, kept):
+        _set_sealed(other, _once([*sealed_names(other), *rows]))
+    return names
+
+
+def _any(session: Session, by_id: dict[int, list[str]]) -> list[tuple[Contact, list[str]]]:
+    """Contacts in any space and in the bin."""
+    from tessellate.entry.bin import including_binned
+
+    if not by_id:
+        return []
+    with including_binned(session), database.impersonate_workspace(session, ""):
+        return [(row, by_id[row.id]) for row in session.scalars(select(Contact).where(Contact.id.in_(by_id)))]
+
+
+def _seal_person(session: Session, contact: Contact, entity: Entity) -> list[str]:
+    """No open contact has this person. They pass to an unlinked one of the name; else the app's matches go, and with
+    no note left that names them the row, or its name (`entry/name_sources.py`, 6). One given other names by hand
+    stays while an open note says their main name, and goes with the last (`names_let_go`)."""
+    chain, main = set(merged_into(session, [entity.id])), entity.name
+    other = heir(session, contact) if said.folded(main) == said.folded(contact.name) else None
+    aliases = list(entity.aliases or [])
+    names = _hand_back(session, contact, entity)
+    entity.names_from = None  # it says the name before a rename
+    _clear_folded(session, entity)
+    _forget_log(session, chain)
+    if other is not None:
+        _pass_to(session, contact, entity, other)
+        return names
+    given = any(said.folded(name) != said.folded(contact.name) for name in aliases)
+    let_go_of_matches(session, entity, binned_only=given)
+    if not names_let_go.mentioned(session, entity.id):
+        if _only_theirs(contact, entity, aliases):
+            _discard(session, entity)
+        else:
+            entity.name = ""
+    return [main, *names]
+
+
+def _seal_left(session: Session, contact: Contact) -> list[str]:
+    """The people this contact made and was pointed away from since: they say its name with nobody to open them. One
+    from before the makers were kept is known by the name, where no open contact has it."""
+    unknown = Entity.made_by.is_(None) if heir(session, contact) is None else false()
+    legacy = (unknown, Entity.model == "local", func.lower(Entity.name) == func.lower(contact.name))
+    person = or_(Entity.kind.is_(None), Entity.kind == "person")
+    names: list[str] = []
+    for left in session.scalars(select(Entity).where(Entity.merged_into.is_(None), person, or_(Entity.made_by == contact.id, and_(*legacy)))).all():
+        if _pointing_at(session, left):
+            continue
+        chain = set(merged_into(session, [left.id]))
+        names += [left.name, *(left.aliases or [])]
+        for name in list(left.aliases or []):
+            _take(session, left, name, going=True)
+        _clear_folded(session, left)
+        _forget_log(session, chain)
+        let_go_of_matches(session, left)
+        if not names_let_go.mentioned(session, left.id):
+            session.delete(left)
+            session.flush()
+    return names
 
 
 def seal(session: Session, contact: Contact) -> None:
-    """The contact is about to be sealed: its other names leave the entity for its own row, and a person only it
-    made goes, with the notes matched to them. Call it while the row is still readable."""
+    """The contact is about to be sealed: the names it brought leave the entity table for its own row, and its person
+    goes with them unless another contact or a note has them. Call it while the row is still readable."""
+    session.flush()
     entity = said.survivor(session, session.get(Entity, contact.entity_id)) if contact.entity_id is not None else None
-    if entity is None:
+    names: list[str] = []
+    if entity is not None:
+        others = _held_by_others(session, contact, entity)
+        names = _part_from(session, contact, entity, others) if others else _seal_person(session, contact, entity)
+    names += _seal_left(session, contact)
+    _keep_beside(session, contact, names)
+    #: The name is one fewer's now: whoever else has it alone is matched by it.
+    for name in _once([contact.name, *names]):
+        if (other := said.holder(session, name)) is not None:
+            match_soon(session, other)
+
+
+def _keep_beside(session: Session, contact: Contact, names: list[str]) -> None:
+    kept = [name for name in _once([*sealed_names(contact), *names]) if name and said.folded(name) != said.folded(contact.name)]
+    if kept:
+        _set_sealed(contact, kept)
+    session.flush()
+
+
+def hand_on(session: Session, contact: Contact) -> None:
+    """The contact is going (to the bin, or for good): another of the same name that pointed at nobody has the person
+    now. The names given through this one wait in its own row, and come back with it (`contacts.restore`)."""
+    entity = said.survivor(session, session.get(Entity, contact.entity_id)) if contact.entity_id is not None else None
+    if entity is None or is_sealed(session, contact) or said.folded(entity.name) != said.folded(contact.name):
         return
-    names = list(entity.aliases or [])
-    for name in names:
-        _take(session, entity, name)
-    if names:
-        _set_sealed(contact, _once([*sealed_names(contact), *names]))
-    _forget_log(session, entity.id)
+    if _held_by_others(session, contact, entity) or (other := heir(session, contact)) is None:
+        return
+    names = _hand_back(session, contact, entity)
+    _pass_to(session, contact, entity, other)
+    _keep_beside(session, contact, names)
+
+
+def take_back(session: Session, contact: Contact) -> bool:
+    """The person `hand_on` or sealing passed to another contact of the name is this one's again, if they still have them."""
+    was = session.get(Entity, contact.made_entity_id) if contact.made_entity_id is not None else None
+    if was is None or was.merged_into is not None or said.folded(was.name) != said.folded(contact.name):
+        return False
+    held = _held_by_others(session, contact, was)
+    if len(held) != 1 or (was.made_by or min(contact.id, held[0])) != contact.id:
+        return False
+    with database.impersonate_workspace(session, ""):
+        holder = session.scalar(select(Contact).where(Contact.id == held[0]))
+    if holder.entity_id != was.id or said.folded(holder.name) != said.folded(contact.name):
+        return False
+    for name in list(was.aliases or []):  # one given to the other meanwhile is theirs, and so is the person
+        if name_sources.of(was, name).get("contact") == holder.id:
+            return False
+    holder.entity_id = holder.made_entity_id = None
+    contact.entity_id = contact.made_entity_id = was.id
     session.flush()
-    if _only_theirs(session, contact, entity, names):
-        _drop_person(session, contact, entity, names)
+    return True
+
+
+def name_again(session: Session, contact: Contact, entity: Entity) -> None:
+    """The row sealing left without a name is its contact's person again, with whoever the notes called that meanwhile."""
+    other = _other_holder(session, contact.name, entity)
+    entity.name = contact.name
     session.flush()
+    if other is not None and _bare(session, other, contact.name):
+        merge_entities(session, entity, other)
+        entity.aliases = [a for a in entity.aliases or [] if said.folded(a) != said.folded(contact.name)] or None
+
+
+def drop(session: Session, entity: Entity, name: str) -> None:
+    """Take a name off with what it matched, leaving what a model found under it."""
+    _take(session, entity, name, going=True)
 
 
 def unseal(session: Session, contact: Contact) -> None:
@@ -524,9 +754,10 @@ def unseal(session: Session, contact: Contact) -> None:
     contact.details = json.dumps(plain_details(contact))
     entity = _own_entity(session, contact)
     for name in names:
-        if said.folded(name) != said.folded(entity.name):
+        if said.folded(name) not in {said.folded(n) for n in said.names_of(entity)}:
             other = _other_holder(session, name, entity)
-            _give(session, entity, name, gone=other if other is not None and _bare(session, other, name) else None)
+            gone = other if other is not None and _bare(session, other, name) else None
+            _give(session, entity, name, gone=gone, source=_through(session, entity, contact))
 
 
 def refuse_sealed_merge(session: Session, *entities: Entity) -> None:

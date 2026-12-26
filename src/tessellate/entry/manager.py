@@ -1163,6 +1163,9 @@ def restore_entry(session: Session, entry: Entry) -> None:
         },
     )
     session.flush()
+    #: Contacts made, opened or sealed while it was in the bin matched the notes without it.
+    importlib.import_module("tessellate.entry.name_matching").read_note(session, entry)
+    session.flush()
 
 
 @events.writes("entry", "archived")

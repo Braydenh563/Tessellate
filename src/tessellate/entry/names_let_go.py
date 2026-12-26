@@ -4,7 +4,7 @@ The entity table is not sealed and nothing lists a name no note says, so one lef
 deleted for good, was only readable in the file. It stays while a note, an open contact in any space, another name
 merged into it or the person's own work on it (a name, a kind, a merge: each is a row in the log) still uses it.
 A sealed contact keeps nobody once their last note goes: its own row says the name, and a plain copy beside it is what
-sealing is against."""
+sealing is against. One somebody worked on keeps the row and loses the name (`entry/name_sources.py`, 6)."""
 
 from __future__ import annotations
 
@@ -40,9 +40,22 @@ def unlink(session: Session, contact_id: int, person: int) -> None:
     session.execute(update(table).where(table.c.id == contact_id).values(entity_id=None, made_entity_id=person))
 
 
+def mentioned(session: Session, person: int) -> bool:
+    return session.scalar(select(EntityMention.id).where(EntityMention.entity_id == person).limit(1)) is not None
+
+
 def _kept(pointing: list[tuple[int, int, bool, bool, bool]], sweep: bool) -> set[int]:
-    """The people a contact keeps. A sweep takes only what is provably the app's: a sealed contact's person, if it made them."""
+    """The people a contact keeps. A sweep deletes only what is provably the app's: a sealed contact's person, if it made them."""
     return {person for _, person, sealed, binned, made in pointing if (not sealed and not binned) or (sweep and sealed and not made)}
+
+
+def _unname(session: Session, entity_ids: Iterable[int]) -> None:
+    """The sealed people no note names who are still there (somebody worked on them): the row waits for the contact, its name does not."""
+    ids = sorted(contact_people.hidden(session) & set(entity_ids))
+    named = select(EntityMention.id).where(EntityMention.entity_id == Entity.id).exists()
+    for at in range(0, len(ids), _CHUNK):
+        theirs = update(Entity).where(Entity.id.in_(ids[at : at + _CHUNK]), Entity.name != "", ~named)
+        session.execute(theirs.values(name="").execution_options(synchronize_session="fetch"))
 
 
 def let_go(session: Session, entity_ids: Iterable[int] | None = None) -> int:
@@ -72,5 +85,7 @@ def let_go(session: Session, entity_ids: Iterable[int] | None = None) -> int:
                 unlink(session, contact_id, person)
         for at in range(0, len(gone), _CHUNK):
             session.execute(delete(Entity).where(Entity.id.in_(gone[at : at + _CHUNK])).execution_options(synchronize_session="fetch"))
+        if entity_ids is not None:  # a sweep has not asked the contacts to keep the name first
+            _unname(session, entity_ids)
     session.flush()
     return len(gone)

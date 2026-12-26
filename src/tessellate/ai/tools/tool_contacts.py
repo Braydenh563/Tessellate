@@ -25,14 +25,14 @@ def find(session: Session, ref) -> dict:  # noqa: ANN001
     if not text:
         raise ToolError("Say which contact: their name")
     called = lambda r: [n.casefold() for n in (r["name"] or "", *r["also_called"])]  # noqa: E731
-    rows = [r for r in contacts.listing(session) if any(text in name for name in called(r))]
+    #: The private ones go before anything is compared: an answer that differs for one would say it is there.
+    kept_back = contact_people.left_out(session)
+    rows = [r for r in contacts.listing(session) if any(text in name for name in called(r)) and not kept_back(contacts.get(session, r["id"]))]
     rows = [r for r in rows if text in called(r)] or rows
     if not rows:
         raise ToolError(f"I found no contact called “{ref}”")
     if len(rows) > 1:
         raise ToolError(f"{len(rows)} contacts match “{ref}”: " + "; ".join(r["name"] for r in rows[:5]))
-    if contact_people.left_out(session)(contacts.get(session, rows[0]["id"])):
-        raise ToolError(f"“{rows[0]['name']}” is private, so Chat leaves it alone")
     return rows[0]
 
 

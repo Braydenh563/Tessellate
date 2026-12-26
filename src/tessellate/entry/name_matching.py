@@ -12,23 +12,24 @@ from __future__ import annotations
 
 import re
 import threading
+import unicodedata
 from collections import Counter
 from collections.abc import Callable, Iterable
 from dataclasses import dataclass, field
 from typing import Any
 
-from sqlalchemy import and_, delete, or_, select
+from sqlalchemy import delete, or_, select
 from sqlalchemy.orm import Session
 
 from tessellate.core import database, text_memo
 from tessellate.core.database import LIKE_ESCAPE, WRITTEN_MODELS, Contact, Entity, EntityMention, Entry, Space, like_escape, writes
-from tessellate.entry import contact_people, names_let_go
+from tessellate.entry import contact_people, name_sources, names_let_go
 from tessellate.entry import people_names as said
 
 CHUNK = 200
 #: With more names than this a query for each would cost more than reading the notes.
 _ASKED_FOR = 40
-_WORD = re.compile(r"\w+")
+_WORD = re.compile(r"[^\W_]+")
 #: `entry/people.py` puts its two here (it reads the contacts, which read this): the people an `@` can mean in a session's
 #: view, and whom a text's mentions mean.
 KNOWN: Callable[[Session], Any] | None = None
@@ -36,7 +37,7 @@ MEANT: Callable[[Any, str], Iterable[int]] | None = None
 
 
 def _words(text: str) -> list[str]:
-    return _WORD.findall(text.casefold())
+    return _WORD.findall(unicodedata.normalize("NFC", text).casefold())
 
 
 @dataclass(frozen=True)
@@ -45,7 +46,8 @@ class _People:
 
     names: dict[int, tuple[str, ...]] = field(default_factory=dict)
     firsts: dict[str, list[tuple[int, frozenset[str]]]] = field(default_factory=dict)
-    #: A name with no letters in it (an emoji) has no first word: always asked.
+    #: A name with no letters in it (an emoji) has no first word, and one in a script with no spaces is inside
+    #: another: always asked.
     odd: frozenset[int] = frozenset()
     #: The names of the sealed people an open note may still be a mention of: only ever let go of, never matched.
     sealed: dict[int, tuple[str, ...]] = field(default_factory=dict)
@@ -57,7 +59,7 @@ class _People:
         for person, theirs in names.items():
             for name in theirs:
                 words = _words(said.clean(name))
-                if words:
+                if words and not said.runs_on(said.clean(name)):
                     firsts.setdefault(words[0], []).append((person, frozenset(words)))
                 else:
                     odd.add(person)
@@ -110,9 +112,10 @@ def _by_name(session: Session, shown: set[int], hidden: set[int]) -> tuple[dict[
 
 def _read_people(session: Session) -> _People:
     names, sealed = _by_name(session, *contact_people.sides(session))
-    holders = Counter(folded for theirs in names.values() for folded in {said.folded(n) for n in theirs})
-    #: A contact whose name another already had points at nobody: it is one more of that name.
-    holders.update(said.folded(name) for name in contact_people.unlinked_names(session))
+    theirs = {person: {said.folded(n) for n in every} for person, every in names.items()}
+    holders = Counter(folded for every in theirs.values() for folded in every)
+    #: A contact whose name another already had points at nobody, or at somebody it does not name: one more of that name.
+    holders.update(folded for person, name in contact_people.open_names(session) if (folded := said.folded(name)) not in theirs.get(person, ()))
     return _People.of({person: tuple(n for n in theirs if holders[said.folded(n)] == 1) for person, theirs in names.items()}, sealed)
 
 
@@ -132,12 +135,12 @@ def _people(session: Session) -> _People:
     return people
 
 
-def mention(session: Session, entity_id: int, entry_ids: list[int]) -> int:
-    """Mentions of the entity in these notes, one each; a note gone, binned for good or private since gets none."""
-    return _mention_all(session, {(entity_id, i) for i in entry_ids})
+def mention(session: Session, entity_id: int, found: dict[int, str | None]) -> int:
+    """Mentions of the entity in these notes (`{note: who found it}`); a note gone, binned for good or private since gets none."""
+    return _mention_all(session, {(entity_id, i) for i in found}, found)
 
 
-def _mention_all(session: Session, pairs: set[tuple[int, int]]) -> int:
+def _mention_all(session: Session, pairs: set[tuple[int, int]], found: dict[int, str | None] | None = None) -> int:
     if not pairs:
         return 0
     entry_ids = {entry_id for _, entry_id in pairs}
@@ -146,7 +149,8 @@ def _mention_all(session: Session, pairs: set[tuple[int, int]]) -> int:
     have = {(person, entry_id) for person, entry_id in session.execute(held)}
     live = set(session.scalars(select(Entry.id).where(Entry.id.in_(entry_ids), contact_people.open_notes(session))))
     fresh = sorted(pair for pair in pairs - have if pair[1] in live)
-    session.add_all(EntityMention(entity_id=person, entry_id=entry_id) for person, entry_id in fresh)
+    by = found or {}
+    session.add_all(EntityMention(entity_id=person, entry_id=i, found_by=by.get(i, name_sources.NAME)) for person, i in fresh)
     return len(fresh)
 
 
@@ -169,7 +173,7 @@ def _still_meant(session: Session, entry: Entry, gone: set[int]) -> set[int]:
 
 
 def _let_go_of_unsaid(session: Session, entry: Entry, people: _People, have: set[int], says: set[int]) -> None:
-    """The mentions only a name could have made, in a note that no longer says it."""
+    """The mentions the app made (`have`), in a note that no longer says the name."""
     gone = (have & people.names.keys()) - says
     gone -= _still_meant(session, entry, gone)
     left = {person for person in have & people.sealed.keys() if not said.says(entry.content or "", people.sealed[person])}
@@ -181,17 +185,18 @@ def _let_go_of_unsaid(session: Session, entry: Entry, people: _People, have: set
 
 def read_note(session: Session, entry: Entry) -> None:
     """A note was written or rewritten: who it names, among the people kept by hand. A mention a model made is
-    left; one only these names could have made goes when the note no longer says them, nor means them with an `@`."""
+    left; one the app made goes when the note no longer says the name, nor means them with an `@`."""
     if entry.is_private or contact_people.in_private_space(session, entry.workspace_id):
         return
     people = _people(session)
     if not (people.names or people.sealed):
         return
     says = people.said_in(entry.content or "")
-    have = set(session.scalars(select(EntityMention.entity_id).where(EntityMention.entry_id == entry.id)))
-    session.add_all(EntityMention(entity_id=person, entry_id=entry.id) for person in sorted(says - have))
-    if entry.entities_extracted_at is None:
-        _let_go_of_unsaid(session, entry, people, have, says)
+    have = dict(session.execute(select(EntityMention.entity_id, EntityMention.found_by).where(EntityMention.entry_id == entry.id)).all())
+    session.add_all(EntityMention(entity_id=person, entry_id=entry.id, found_by=name_sources.NAME) for person in sorted(says - have.keys()))
+    ours = {person for person, found_by in have.items() if name_sources.is_ours(found_by, entry)}
+    if ours:
+        _let_go_of_unsaid(session, entry, people, ours, says)
 
 
 def _never() -> bool:
@@ -200,10 +205,10 @@ def _never() -> bool:
 
 def _next_notes(session: Session, people: _People, cursor: int, chunk: int) -> list:
     query = select(Entry.id, Entry.content, Entry.workspace_id).where(Entry.id > cursor, contact_people.open_notes(session), Entry.is_deleted.is_(False))
-    # The first word is enough to leave most notes unread; `says` decides on the text.
-    firsts = {said.clean(name).split()[0] for names in people.names.values() for name in names}
-    if len(firsts) <= _ASKED_FOR and all(word.isascii() for word in firsts):  # SQLite folds the case of these alone
-        query = query.where(or_(*(Entry.content.ilike(f"%{like_escape(word)}%", escape=LIKE_ESCAPE) for word in firsts)))
+    # The first word is enough to leave most notes unread ("@Tom" is Tom Bright); `says` decides on the text.
+    words = {said.like_word(said.clean(name).split()[0]) for names in people.names.values() for name in names}
+    if len(words) <= _ASKED_FOR and all(words):
+        query = query.where(or_(*(Entry.content.ilike(f"%{like_escape(word)}%", escape=LIKE_ESCAPE) for word in words)))
     return session.execute(query.order_by(Entry.id).limit(max(1, chunk))).all()
 
 
@@ -229,7 +234,7 @@ def _scan(wanted: set[int] | None, stop: Callable[[], bool], chunk: int) -> tupl
         while not stop():
             # Read again for each chunk: one gone, folded away, sealed or renamed meanwhile is matched no further.
             people = _people(session) if wanted is None else _people(session).only(wanted)
-            rows = _next_notes(session, people, cursor, chunk) if people.names else []
+            rows = _next_notes(session, people, cursor, chunk) if people.firsts or people.odd else []
             if not rows:
                 return added, True
             added += _mention_all(session, _named_by(session, people, rows))
@@ -271,22 +276,17 @@ def match_missed(stop: Callable[[], bool] = _never, chunk: int = CHUNK) -> int:
     return added
 
 
-def let_go_of_matches(session: Session, entity: Entity, contact: Contact, binned_only: bool = False, unsaid_only: bool = False) -> None:
-    """Take back the mentions of this person that no model made: in a note no model has read, or made after one read
-    it. For the person `contact` itself made, every note read before the contact is one too. What a model found is
-    the notes' own, and stays. `binned_only` leaves the notes that are not in the bin, `unsaid_only` those that
-    still name them, by a name nobody shares or an `@`."""
-    ours = or_(Entry.entities_extracted_at.is_(None), Entry.entities_extracted_at < EntityMention.created_at)
-    if contact.made_entity_id == entity.id:
-        ours = or_(ours, Entry.entities_extracted_at < contact.created_at)
-    if binned_only:
-        ours = and_(ours, Entry.is_deleted.is_(True))
+def let_go_of_matches(session: Session, entity: Entity, binned_only: bool = False, unsaid_only: bool = False) -> None:
+    """Take back the mentions of this person that the app made (`entry/name_sources.py`): what a model found is the
+    notes' own, and stays. `binned_only` leaves the notes that are not in the bin, `unsaid_only` those that still name
+    them, by a name nobody shares or an `@`."""
     with database.impersonate_workspace(session, ""):
-        theirs = select(EntityMention.id, Entry).join(Entry, Entry.id == EntityMention.entry_id).where(EntityMention.entity_id == entity.id, ours)
-        rows = session.execute(theirs).all()
+        theirs = select(EntityMention.id, Entry).join(Entry, Entry.id == EntityMention.entry_id).where(EntityMention.entity_id == entity.id, name_sources.ours())
+        rows = session.execute(theirs.where(Entry.is_deleted.is_(True)) if binned_only else theirs).all()
         if unsaid_only:
             people, who = _people(session), {entity.id}
-            rows = [(i, e) for i, e in rows if not e.is_private and not who & (people.said_in(e.content or "") | _still_meant(session, e, who))]
+            open_rows = [(i, e) for i, e in rows if not e.is_private]
+            rows = [(i, e) for i, e in open_rows if not who & (people.said_in(e.content or "") | _still_meant(session, e, who))]
         ids = [i for i, _ in rows]
         for at in range(0, len(ids), 500):
             session.execute(delete(EntityMention).where(EntityMention.id.in_(ids[at : at + 500])), execution_options={"synchronize_session": False})

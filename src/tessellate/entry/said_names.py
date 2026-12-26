@@ -118,6 +118,8 @@ def offered(session: Session, entity: Entity | None, known: Iterable[str], taken
     names = people_names.names_of(entity)
     others = _others(session, entity)
     first = _first_name(entity.name, others)
+    if not names:  # a sealed contact's person, whose name is in its row alone
+        return []
     #: By their words, not their mention rows: with no model a name nobody has added to has none yet.
     saying = or_(*(Entry.content.ilike(f"%{like_escape(name)}%", escape=LIKE_ESCAPE) for name in filter(None, (*names, first))))
     rows = session.execute(

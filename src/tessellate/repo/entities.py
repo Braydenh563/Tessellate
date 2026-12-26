@@ -8,7 +8,7 @@ from sqlalchemy import delete, func, select
 from sqlalchemy.orm import Session
 
 from tessellate.core.database import Entity, EntityMention, Entry, EntryDate
-from tessellate.entry import contact_people
+from tessellate.entry import contact_people, name_sources
 from tessellate.entry.contact_people import open_notes
 
 #: A note naming more people than this says nothing about any one pair (the graph's co-mention lines, a contact's links).
@@ -46,7 +46,8 @@ def entity_ids_in_note(session: Session, entry_id: int) -> set[int]:
 
 
 def add_mention(session: Session, entity_id: int, entry_id: int) -> None:
-    session.add(EntityMention(entity_id=entity_id, entry_id=entry_id))
+    """One an "@" in the note makes."""
+    session.add(EntityMention(entity_id=entity_id, entry_id=entry_id, found_by=name_sources.AT))
 
 
 def drop_mention(session: Session, entity_id: int, entry_id: int) -> None:
