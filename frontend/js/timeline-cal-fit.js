@@ -23,7 +23,7 @@
       .filter((r) => !r.done && r.due_at && !r.end_at && (r.recurring || "none") === "none" && parseServerTime(r.due_at) < now)
       .map((r) => ({
         key: `${MARK}reminder:${r.id}`, reminder: r, text: r.text, late: true,
-        from: `Was due ${dayWords(parseServerTime(r.due_at))}`, open: () => flashReminder(r.id),
+        from: `Was due ${reminderDueText(r.due_at)}`, open: () => flashReminder(r.id),
       }));
   }
 
@@ -91,6 +91,7 @@
   //: The next free half hour from now, or from the usual hour on a day to come; past eleven, or full, it is the day after.
   function nextFree(day = state.day) {
     const [hour, minute] = presetDate.time().split(":").map(Number);
+    if (day < today()) day = today(); // a day left open past midnight
     for (let i = 0; i < 14; i += 1, day = timelineDayShift(day, 1)) {
       const from = day === today() ? minutesOf(new Date()) + 1 : hour * 60 + minute;
       const free = firstFree(day, from, LAST);

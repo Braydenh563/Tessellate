@@ -226,6 +226,25 @@ def test_a_copied_topic_is_pasted_once_with_its_look():
     assert "wbMapCopyBranch.paste(clip.items, under.id)" in frontend_text("js/whiteboard-clipboard.js")
 
 
+def test_topics_copied_with_their_parent_stay_under_it():
+    source = frontend_text("js/whiteboard-map-record.js")
+    start = source.index("async function wbMapPasteTopics(")
+    paste = source[start : source.index("\n});", start) + 2]
+    script = f"""
+    const under = {{}}; let id = 100;
+    Object.assign(globalThis, {{
+      wbMapLabel: (p) => p.text, wbMapCopiedLook: () => ({{}}), wbSaveMany: async () => {{}}, wbMapTidy: async () => {{}},
+      renderWhiteboardNow() {{}}, selectWbItem() {{}},
+      wbMapCreateNode: async ({{ parentId, text }}) => {{ id += 1; under[text] = [id, parentId]; return {{ id, data: {{}} }}; }},
+    }});
+    {paste}
+    const topic = (n, parent) => ({{ key: `object:${{n}}`, parent: parent ? `object:${{parent}}` : "", payload: {{ kind: "topic", text: `t${{n}}` }} }});
+    wbMapPasteTopics([topic(3, 2), topic(2, 1), topic(4, 9)], 7).then(() => console.log(JSON.stringify(under)));"""
+    done = subprocess.run(["node", "-e", script], capture_output=True, text=True, check=True, timeout=60)
+    got = json.loads(done.stdout)
+    assert got["t2"][1] == 7 and got["t4"][1] == 7 and got["t3"][1] == got["t2"][0]
+
+
 def test_a_map_wide_line_style_replaces_the_old_dashed():
     patch = frontend_text("js/whiteboard-map-theme.js").split("wbMapLevelLooks.patch = ")[1][:400]
     assert '"edge_line" in patch' in patch and "edge_dashed: null" in patch

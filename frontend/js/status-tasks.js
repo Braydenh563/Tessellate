@@ -107,7 +107,6 @@ function noticeTaskTransitions(running, history) {
     run.progress = fraction(task);
     renderAgentRunSummary(run);
     backgroundRunRows.set(key, run);
-    if (!QUIET_TASK_KINDS.has(task.kind)) openPanelForRun(run);
     //: Upkeep the app starts itself is not news for the bell: only its
     //: failure is, which agentActivityNotice records below (audit 1030 Y7).
     if (!QUIET_TASK_KINDS.has(task.kind)) task.noticeId = recordNotification({

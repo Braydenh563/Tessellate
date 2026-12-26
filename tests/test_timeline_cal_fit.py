@@ -39,7 +39,7 @@ Object.assign(globalThis, {
   clockOptions: { day: (d) => timelineBucketKey(d) },
   TIMELINE_CAL_TIME: { format: (d) => `${pad(d.getHours())}:${pad(d.getMinutes())}` },
   presetDate: { time: () => "09:00" },
-  notePreviewText: (s) => s,
+  notePreviewText: (s) => s, reminderDueText: (d) => timelineBucketKey(new Date(d)),
   timelineCal: { rows: [], parts: { clock: () => true, reschedule: (row, at) => moved.push([row.id, at.toISOString()]) } },
   timelineBlocks: { refresh() {}, reveal() {} },
   appState: { subscribe() {} },
@@ -170,6 +170,15 @@ def test_a_reminder_or_meeting_in_a_list_says_its_time():
     clock = _js("timeline-rows.js").split("timelineRowElement.clock = ", 1)[1][:400]
     assert 'density === "full" || row.allDay || row.until' in clock
     assert "timelineRowElement.clock(row, density)" in _js("timeline.js")
+
+
+@node
+def test_a_day_left_open_past_midnight_offers_a_time_still_to_come():
+    body = THREE + """await timelineFit.load(); const box = timelineFit.column("2027-01-14");
+    globalThis.Date = class extends RealDate { constructor(...a) { super(...(a.length ? a : [NOW + 864e5])); } static now() { return NOW + 864e5; } };
+    all(box, "timeline-cal-fitadd");
+    await timelineFit.drop("fit:task:5:1", "2027-01-14", null); return sent.at(-1)[1].due_at;"""
+    assert _run(body) == "2027-01-15T10:30:00.000Z"
 
 
 @node

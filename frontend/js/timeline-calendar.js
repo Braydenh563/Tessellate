@@ -210,8 +210,9 @@
     const box = $("timeline-calendar");
     const span = timelineCalSpan();
     const [first, last] = timelineCalRange(span === "agenda" ? "month" : span, timelineCal.focus);
-    //: A phone's list runs two weeks past its month, so the 30th is not followed by nothing.
-    const until = span === "agenda" ? timelineDayShift(last, 14) : last;
+    //: A phone's list runs two weeks past its month, so the 30th is not followed by nothing; a day
+    //: reads the next one too, so the free time offered on it (timeline-cal-fit.js) misses what is there.
+    const until = span === "agenda" ? timelineDayShift(last, 14) : span === "day" ? timelineDayShift(last, 1) : last;
     const url = timelineCalUrl(first, until);
     const render = ++timelineCal.renders;
     const pressed = document.activeElement?.closest?.("#timeline-calendar [data-cal-act]");
