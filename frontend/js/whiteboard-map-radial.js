@@ -467,6 +467,44 @@ async function wbMapStampSet(node, name, how) {
   if (patch) await wbMapSetExtra(node, { stamps: patch.stamps, stamped: patch.stamped }, patch.said);
 }
 
+//: One stamp's chip, on a topic or on a board item: a press toggles yours, and its options open from the chip itself
+//: (right-click, a touch hold, or Shift+F10 on it), so no second button stands beside each one.
+function wbStampChip(name, glyph, said, count, yours, press) {
+  const chip = document.createElement("button");
+  chip.type = "button";
+  chip.className = "wb-map-stamp";
+  chip.dataset.stamp = name;
+  chip.setAttribute("aria-pressed", String(yours));
+  chip.setAttribute("aria-keyshortcuts", "Shift+F10");
+  const act = yours ? "press to take yours back" : "press to add yours";
+  chip.title = `${said}: ${act}; right-click or hold to remove`;
+  chip.setAttribute("aria-label", `${said}, ${count}${yours ? ", yours included" : ""}. ${act[0].toUpperCase()}${act.slice(1)}; Shift+F10 for more.`);
+  const icon = document.createElement("i");
+  icon.className = `ph ph-${glyph}`;
+  icon.setAttribute("aria-hidden", "true");
+  chip.append(icon, String(count));
+  const options = () => {
+    const box = chip.getBoundingClientRect();
+    openMenuAtPoint([
+      makeMenuItem("Remove one", "Takes one off the count", () => press("one")),
+      { ...makeMenuItem("Clear all", `Every count of this stamp; ${keysOr("undo", "Undo")} brings them back`, () => press("all")), danger: true },
+    ], `${said} stamp options`, box.left, box.bottom, chip);
+  };
+  chip.addEventListener("contextmenu", (event) => {
+    event.preventDefault();
+    event.stopPropagation();
+    options();
+  });
+  chip.addEventListener("keydown", (event) => {
+    if (event.key !== "ContextMenu" && !(event.key === "F10" && event.shiftKey)) return;
+    event.preventDefault();
+    event.stopPropagation();
+    options();
+  });
+  wireLongPress(chip, options);
+  return chip;
+}
+
 //: A topic's callout (canvasdepth2), read off its own data: content. The
 //: card wraps (`data-extras`) only while it carries one, so every other topic
 //: keeps the one row it has always been.
@@ -492,28 +530,8 @@ function wbMapPaintExtras(node, data) {
         chip.className = "wb-map-tag";
         chip.textContent = label;
         return chip;
-      }), ...stamps.map(([name, glyph, said]) => {
-        const yours = mine.includes(name);
-        const wrap = document.createElement("span");
-        wrap.className = "wb-map-stamp-wrap";
-        const chip = document.createElement("button");
-        chip.type = "button";
-        chip.className = "wb-map-stamp";
-        chip.dataset.stamp = name;
-        chip.setAttribute("aria-pressed", String(yours));
-        chip.title = `${said}: ${yours ? "press to take yours back" : "press to add yours"}`;
-        chip.setAttribute("aria-label", `${said}, ${data.stamps[name]}${yours ? ", yours included" : ""}. ${yours ? "Press to take yours back." : "Press to add yours."}`);
-        const icon = document.createElement("i");
-        icon.className = `ph ph-${glyph}`;
-        icon.setAttribute("aria-hidden", "true");
-        chip.append(icon, String(data.stamps[name]));
-        const live = () => wbMapLiveDatum({ id: Number(node.dataset.id) });
-        wrap.append(chip, kebabMenu([
-          { label: "Remove one", title: "Takes one off the count", run: () => wbMapStampSet(live(), name, "one") },
-          { label: "Clear all", title: `Every count; ${keysOr("undo", "Undo")} restores them`, description: `Every count of this stamp; ${keysOr("undo", "Undo")} brings them back`, danger: true, run: () => wbMapStampSet(live(), name, "all") },
-        ], `${said} stamp options`));
-        return wrap;
-      }));
+      }), ...stamps.map(([name, glyph, said]) => wbStampChip(name, glyph, said, data.stamps[name], mine.includes(name),
+        (how) => wbMapStampSet(wbMapLiveDatum({ id: Number(node.dataset.id) }), name, how))));
     }
     tags.title = labels.length ? "Labels: double-click to change them" : "";
   }
@@ -659,7 +677,16 @@ function wbMapCrossLinkInfo(sketchId) {
 //: A waypoint handle shown or hidden, with the line's `<g>` that shows its ends.
 function wbMapEdgeShown(handle, on) {
   handle.classList.toggle("is-shown", on);
-  handle.parentNode.classList.toggle("is-shown", on);
+  const path = handle._wbPath;
+  const grips = [handle, ...path._wbEnds];
+  if (on) {
+    path._wbHost.append(...grips);
+    wbInstances.layer("wb-overlay-zoom-group").appendChild(path._wbHost);
+    return;
+  }
+  const label = path.parentNode.querySelector(".wb-map-edge-label");
+  for (const grip of grips) path.parentNode.insertBefore(grip, label);
+  path._wbHost.remove();
 }
 
 //: A branch's own structure, by the words its menu uses (XMind's list).

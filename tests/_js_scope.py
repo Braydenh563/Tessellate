@@ -251,8 +251,7 @@ FOLDED = {"whiteboard-map-chrome.js": "whiteboard-map-waypoints.js", "whiteboard
           "whiteboard-ctxmenu-wire.js": "whiteboard-place.js", "whiteboard-help-sheet.js": "whiteboard-keys.js",
           "library-media-select.js": "library-readings.js",
           "documents-block-move.js": "documents-tablemenu.js", "documents-format-bar.js": "documents-callouts.js",
-          "whiteboard-shapes-js.js": "whiteboard-shape-more.js", "documents-code-indent.js": "documents-code-css.js",
-          "media-busy.js": "value-field.js"}
+          "whiteboard-shapes-js.js": "whiteboard-shape-more.js", "documents-code-indent.js": "documents-code-css.js"}
 _FOLD_LINE = re.compile(r"^// Folded in whole from ([\w.-]+\.js) .*\n", re.M)
 
 

@@ -2,8 +2,6 @@
 (() => {
   const Kit = window.ChatTurnKit;
 
-  //: The model for the meta line: none under a reply whose badge at the top already names it (INBOX 1997).
-  const unlessBadged = (model, badged) => (badged ? "" : model);
 
   //: A turn stopped before its first word offers the next step: ask again, or
   //: edit the question, which goes back in the box if the box is empty (L-chat-517).
@@ -284,7 +282,8 @@
       if (answerRaw || toolEvents.length) {
         bubble.appendChild(
           messageMetaLine({
-            model: unlessBadged(model, answerRaw),
+            //: Named once: not again under a head whose badge says it (L-chat-3657).
+            model: messageMetaLine.unnamed(bubble, model),
             elapsedMs,
             stats: t.stats,
             toolCount: toolEvents.length,

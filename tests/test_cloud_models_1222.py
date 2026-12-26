@@ -82,7 +82,7 @@ def test_nothing_is_sent_to_a_cloud_model(sent, client, way, model):
     with pytest.raises(OllamaError) as refused:
         WAYS[way](CLIENTS[client](), model)
     assert not sent
-    assert model in str(refused.value) and "Keep the AI on this machine" in str(refused.value)
+    assert model in str(refused.value) and "Keep Atlas on this machine" in str(refused.value)
 
 
 @pytest.mark.parametrize("client", CLIENTS)

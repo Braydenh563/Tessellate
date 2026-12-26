@@ -54,20 +54,18 @@ BOOT_SHIMS = {"boot-guard.js", "theme-boot.js"}
 #: any more, but the rule this file exists for is unchanged for them: they run
 #: after every script index.html lists, and inside a bundle they run in the
 #: order the table gives, because `ensureModule` sets `async = false`. Reading
-#: the table out of app.js rather than restating it here means a file moved
+#: the table out of lazy-entries.js rather than restating it here means a file moved
 #: between bundles is checked in its new position on the next run.
 LAZY_TABLE = re.compile(r"const LAZY_MODULES = \{(.*?)\n\};", re.S)
 
 
 def _lazy_order() -> list[str]:
-    app = (FRONTEND / "js" / "app.js").read_text(encoding="utf-8")
-    table = LAZY_TABLE.search(app)
-    assert table, "app.js has no LAZY_MODULES table; has the lazy loader moved?"
+    extra = (FRONTEND / "js" / "lazy-entries.js").read_text(encoding="utf-8")
+    table = LAZY_TABLE.search(extra)
+    assert table, "lazy-entries.js has no LAZY_MODULES table; has the lazy loader moved?"
     names = [name for name in re.findall(r'"/js/([A-Za-z0-9_.-]+\.js)"', table.group(1))]
     assert names, "the LAZY_MODULES table lists no files"
-    #: lazy-entries.js extends the table (`Object.assign(LAZY_MODULES, ...)`, app.js is at its cap), so its
-    #: files are lazy too; the check's intent is unchanged, only where the table is written.
-    extra = (FRONTEND / "js" / "lazy-entries.js").read_text(encoding="utf-8")
+    #: lazy-entries.js also extends the table (`Object.assign(LAZY_MODULES, ...)`), so those files are lazy too.
     block = re.search(r"Object\.assign\(LAZY_MODULES, \{(.*?)\n\}\);", extra, re.S)
     if block:
         names += [n for n in re.findall(r'"/js/([A-Za-z0-9_.-]+\.js)"', block.group(1)) if n not in names]

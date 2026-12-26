@@ -1,4 +1,4 @@
-// Lazily loaded (LAZY_MODULES.editConflict in app.js): the edit-conflict
+// Lazily loaded (LAZY_MODULES.editConflict in lazy-entries.js): the edit-conflict
 // dialog runs only when a save comes back 409, so it stays off the boot
 // scripts' gzip budget (tests/test_static_compression.py). The comment
 // explaining the dialog is above isEditConflict in menus.js.

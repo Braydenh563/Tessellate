@@ -3,7 +3,7 @@
 // atlas.js on 2026-10-05 (the boot-script gzip budget, tests/test_boot_budget.py):
 // the figure draws whole without either, its tail in its drawn shape and its
 // rings at rest, so nothing here is needed for the first frame. Loaded by
-// `LAZY_MODULES.atlasLife` (app.js) when a layered figure is first made
+// `LAZY_MODULES.atlasLife` (lazy-entries.js) when a layered figure is first made
 // (`atlasFigure`, which then calls `atlasRigLowerAttach`, `atlasRingLoops`,
 // `atlasPropLoops` (atlas-props.js) and `atlasTailAttach`); the lower body's pose for the
 // state (`atlasRigLower`) came with them the same day, for the same budget;

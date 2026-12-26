@@ -1,7 +1,7 @@
 // account-recovery.js: "Forgot your password?" and the recovery key (INBOX 663).
 //
 // The owner: "there is no forgot password option in the lock screen", then
-// "it needs to be robust and secure." Lazy (app.js `LAZY_MODULES.accountRecovery`,
+// "it needs to be robust and secure." Lazy (lazy-entries.js `LAZY_MODULES.accountRecovery`,
 // with recovery-lazy.css): nothing here is needed until the link is pressed,
 // setup has just finished, or Settings asks for a key, and the boot budget
 // (tests/test_boot_budget.py) is not the place for it.
@@ -55,6 +55,7 @@
     if (RECOVERY.wired) return;
     RECOVERY.wired = true;
     $("lock-forgot-close").addEventListener("click", closeForgotPassword);
+    $("lock-forgot-back").addEventListener("click", closeForgotPassword);
     $("lock-forgot-have").addEventListener("click", (event) => forgotChoose("key", event.detail > 0));
     $("lock-forgot-lost").addEventListener("click", (event) => forgotChoose("reset", event.detail > 0));
     $("lock-recovery-submit").addEventListener("click", submitRecovery);
@@ -96,13 +97,21 @@
     const here = status?.reset_here !== false;
     $("lock-forgot-card").classList.remove("hidden");
     $("lock-forgot-remote").classList.toggle("hidden", here);
+    //: Focus lands on Close, so the card itself says why there is nothing to type (L-world-class-984).
+    if (!here) $("lock-forgot-card").setAttribute("aria-describedby", "lock-forgot-remote");
     $("lock-forgot-paths").classList.toggle("hidden", !here);
     $("lock-reset-submit").disabled = true;
     $("lock-reset-where").classList.add("hidden");
     $("lock-reset-open-logs").classList.add("hidden");
     $("lock-reset-code").value = "";
     if (here) forgotChoose("key");
-    else $("lock-forgot-close").focus();
+    else {
+      //: At localhost, yet taken for another device: the server says what marked the page.
+      $("lock-forgot-marked").textContent = status.marked || "";
+      $("lock-forgot-marked").classList.toggle("hidden", !status.marked);
+      $("lock-forgot-steps").classList.toggle("hidden", !!status.marked);
+      $("lock-forgot-back").focus();
+    }
   }
 
   function closeForgotPassword() {

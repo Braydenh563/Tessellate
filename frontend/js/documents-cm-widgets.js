@@ -10,7 +10,8 @@
     record.cells.push(Decoration.mark({ class: cls, inclusiveStart: true }).range(span.from + pad, span.to));
     for (const m of cell.matchAll(/(`+).+?\1|(\[[ xX]\])(?!\S)/g)) {
       const from = span.from + m.index;
-      if (m[2] && !rangeRevealed(from, from + 3)) ranges.push(Decoration.replace({ widget: new DocTaskWidget(m[2] !== "[ ]", from, from + 3) }).range(from, from + 3));
+      if (!m[2] || rangeRevealed(from, from + 3)) continue;
+      ranges.push(Decoration.replace({ widget: new DocTaskWidget(m[2] !== "[ ]", from, from + 3, cell.slice(m.index + 3)) }).range(from, from + 3));
     }
   };
 
@@ -85,17 +86,15 @@
     //: sentences with brackets in front of them. Toggling writes the source, so
     //: the document and the tick can never disagree.
     class DocTaskWidget extends WidgetType {
-      constructor(checked, from, to) {
+      constructor(checked, from, to, words) {
         super();
-        this.checked = checked;
-        this.from = from;
-        this.to = to;
+        Object.assign(this, { checked, from, to, words });
       }
       //: The tick and the marker's length, not its place (DX1): with the start
       //: in it, every box below a typed key was built again, per key. The click
       //: asks the view where the box is now.
       eq(other) {
-        return other.checked === this.checked && other.to - other.from === this.to - this.from;
+        return other.checked === this.checked && other.words === this.words && other.to - other.from === this.to - this.from;
       }
       //: **The view is handed in, and the listener goes on the element.** The
       //: first version toggled from the plugin's own `mousedown` handler, which
@@ -122,7 +121,7 @@
         box.type = "checkbox";
         box.className = "cm-md-task";
         box.checked = this.checked;
-        box.setAttribute("aria-label", this.checked ? "Done" : "Not done");
+        box.setAttribute("aria-label", appendPlainText.taskName(this.checked, this.words));
         hit.appendChild(box);
         const size = this.to - this.from;
         hit.addEventListener("click", (event) => {

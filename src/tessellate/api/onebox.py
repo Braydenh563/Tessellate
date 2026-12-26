@@ -96,9 +96,9 @@ def _the_guides(req: _StreamRequest) -> bool:
     answer about the app. With no model Chat's own readers say the app's help, and turn here on a miss."""
     if req.choice.used != APP or setting_asks.names_one(req.question) or not _app_topics(req):
         return False
-    #: "Can you search the web" is answered from what is switched on here, which Chat hands its model as a fact. The whole
-    #: tour, and the example asked for after it, are Chat's own wherever in the chat they come (L-chat-3654).
-    if capability.asks_overview(req.question) or chat_general.is_own_example(req.body) or (not req.history and capability.asks(req.question)):
+    #: "Can you search the web" is answered from what is switched on here, which Chat hands its model as a fact, first
+    #: question or fifth. The example asked for after the whole tour is Chat's own too (L-chat-3654).
+    if capability.asks(req.question) or chat_general.is_own_example(req.body):
         return False
     #: "Notebook stats" is a listing said by its name, which Chat's own readers draw with a model up or not.
     if not req.choice.sure and not question_source.ASKS.match(req.question):
