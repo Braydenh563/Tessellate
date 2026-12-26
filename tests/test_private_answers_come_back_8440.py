@@ -34,7 +34,8 @@ def space(client):
 
 
 def _unlock(client):
-    assert client.post("/private-spaces/unlock", json={"secret": PASSWORD}).status_code == 200
+    opened = client.post("/private-spaces/unlock", json={"secret": PASSWORD})
+    assert opened.status_code == 200
 
 
 def _made(client, kind):
@@ -90,11 +91,12 @@ def _reads(client, turn, chat):
 
 def test_shut_it_says_so_and_none_of_it_is_left_in_the_file(client, moved):
     _kind, _id, turn, chat = moved
-    assert client.post("/private-spaces/lock").json() == {"open": False}
+    locked = client.post("/private-spaces/lock").json()
+    assert locked == {"open": False}
     ask, saved = _reads(client, turn, chat)
     assert ask["answer"] == ask["answer_preview"] == private_answers.HELD
     assert ask["raw_results"] == [] and ask["omitted_results"] == 0
-    assert saved[1] == {"role": "assistant", "content": private_answers.HELD, "tokens": 9}
+    assert saved[1] == {"role": "assistant", "content": private_answers.HELD, "tokens": 9, "shut": True}
     assert saved[3]["content"] == "A long proof."
     assert b"quokkatown" not in _raw()
     _unlock(client)
@@ -158,7 +160,8 @@ def test_a_document_and_a_note_of_the_same_number_are_two_things(client, session
 
 def test_an_edit_and_the_suggestions_of_a_held_answer_are_sealed_with_it(client, session, moved):
     chat = moved[3]
-    assert client.put(f"/conversations/{chat}/turns/0/answer", json={"content": "Behind the blue gate."}).status_code == 200
+    edited = client.put(f"/conversations/{chat}/turns/0/answer", json={"content": "Behind the blue gate."})
+    assert edited.status_code == 200
     client.put(f"/conversations/{chat}/turns/0/followups", json={"followups": ["Who hung it at the gate?"]})
     session.expire_all()
     assert "gate" not in session.get(Conversation, chat).messages

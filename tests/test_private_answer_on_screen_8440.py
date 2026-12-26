@@ -1,4 +1,7 @@
-"""An answer hidden while private things are locked, as the open chat draws it (L-general-8440)."""
+"""Source text: the redraw needs a page, so its function is run as it stands in the file with the page stood in for.
+
+An answer hidden while private things are locked, as the open chat draws it (L-general-8440).
+"""
 
 import json
 import re
