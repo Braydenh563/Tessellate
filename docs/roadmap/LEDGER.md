@@ -9,7 +9,7 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | Plan | Plan file open | LEDGER open | LEDGER partly | Owner calls | Needs hardware | Total for the session |
 | --- | --- | --- | --- | --- | --- | --- |
 | graph | 0 | 3 | 1 | 0 | 6 | 4 |
-| chat | 0 | 42 | 2 | 1 | 15 | 44 |
+| chat | 0 | 42 | 1 | 1 | 15 | 43 |
 | whiteboard | 0 | 3 | 0 | 0 | 2 | 3 |
 | documents | 0 | 4 | 0 | 0 | 2 | 4 |
 | mindmap | 0 | 8 | 0 | 0 | 4 | 8 |
@@ -17,7 +17,7 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | timeline | 0 | 4 | 0 | 0 | 1 | 4 |
 | world-class | 0 | 34 | 0 | 0 | 10 | 34 |
 | general | 0 | 101 | 1 | 2 | 18 | 102 |
-| all | 0 | 239 | 4 | 3 | 68 | 243 |
+| all | 0 | 239 | 3 | 3 | 68 | 242 |
 
 ## Dispatch
 
@@ -506,7 +506,6 @@ Start with the orient skill and CLAUDE.md. Read "## Plan session briefs" at the 
 6. When all eight plans have 0 open items and their pull requests are merged, start the closing session with its brief, the same way, and run it to done.
 7. To the owner: one short message only when something changed (a PR ready to merge, a question, a blocker, a session done), five lines at most.
 ```
-- [ ] **L-chat-1907** `chat` partly, L: Scripted multi-turn chat conversations, what is left. From L-chat-1107 rest, 2026-12-21. Built: tests/test_chat_scripts_1907.py (17 acts, 11 how-tos, 4 vague, 4 card amends, model off and on). Left, each seen 2026-12-22 on the seeded notebook, model off: after a card, "and the wifi one too" finds no note "wifi one"; "delete it" after a cancel reads "no don't" as the note; "bring it back" says nothing in the bin about ""; "what's on it now" after adding a line lists three notes; "add a node Exams to it" appends text to the map (not map_node); "move the rent note there" fails; "remind me the day before" after an exam asks for the words. Evidence: probe 2026-12-22, ai/card_amend.py amends only a reminder's time; acts not yet scripted: the rest of act_registry.ACTS
 - [ ] **L-chat-1904** `chat` partly, M: A 7B instruct model does not reach for plan, calculate or ask_user on the seven TOOL_TURNS (bar 2 of 2 each, got 0 of 2). From w-hw-chat 2026-12-21 (L-chat-919). Evidence: tests/test_chat_model_evals.py TOOL_TURNS on Qwen2.5-7B Q4_K_M via llama-server --jinja: plan 0/2, calculate 0/2 (answered 18x42 in words), ask 0/2; check whether calculate, plan and ask_user are offered and described so a 7B reaches for them (tool shortlist, descriptions), then rerun Partly done 2026-12-22 (calculate and make_plan are now offered for these sentences: tests/test_agent_small_offers_l1904.py). Left: rerun tests/test_chat_model_evals.py on the 7B (no model here); ask_user was already offered.
 - [ ] **L-general-2540** `general` partly, S: Bring the desk Mind's stretch to within 4 hours of the table. From L-general-685 remainder. Evidence: stretch shows in 12 of 12 seeded hours against the table's 7 (a chain follower, rest_head then stretch); RARITY in behaviour.py does not reach it. Worker w-l2540-1222 2026-12-22, not landed (no code change): an own weight 0.12 to 0.22 on stretch before RARITY, with the rest_head chain ending rest_head, yawn (or removed), gives 9 to 11 hours of 12 at 0.16 to 0.18, but every value breaks a seed-bound bar (nearest: test_overlay_life_1670 float, seed 1 away 0.283 against 0.25). Needs a hub call on re-drawing that bar's seeds Hub B 2026-12-26: (a). Measure over at least 12 seeds before and after. If mean away stays <= 0.25 and rises no more than the spread between seeds, the bar is that mean plus each seed <= 0.30, comment says one seed measured luck; if the mean really rises, leave open with the numbers.
 - [ ] **L-graph-2601** `graph` partly, M: Graph first 10 s at 2,000 notes, 4x CPU: 21 to 39 long tasks (1.9 to 3.8 s, max 218 to 402 ms) run to run; no single function owns them: the long animation frames are style, layout and raster after 10 to 70 ms of script (the light settle frames, the reveal's whole frame at about 4 s, the surface's first paint at 0.1 to 0.9 s). Lines and dots in the light frame are not the cost (a line budget of 1 changed nothing). Needs a trace-based fix per frame class, with a quieter rig than this one (the spread is the same size as any change). From w-graph3-1221 (L-graph-2138 split). Evidence: scratchpad/ui-sweeps/graphfirst10.js, graphfirst10loaf.js, graphfirst10style.js Partly (w-graphboard-1222, 1440x900, 4x CPU): baseline 31 to 44 long tasks, 2.6 to 4.8 s, max 263 to 513 ms. Trace: the classes are the scene warm's 16 bands (about 110 to 135 ms each, half `drawImage` raster flush), lag-watch-wrapped draw frames followed by a 90 to 215 ms Commit, and one 420 ms first task. Culling lines outside a band was tried and reverted: a warm alone was 153 to 585 ms of long tasks without it, 259 to 610 with it. Next: cut raster per band (not script), on a rig whose spread is under 20%.
