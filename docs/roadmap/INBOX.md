@@ -51,6 +51,8 @@ with its owner named in the entry.
     second video link "I'll describe it"; the emblem "Keep it" moving; the five layout oddities (L-timeline-3160) "Fix all five".
     **Hub 13's check of the owner's 385 messages is done:** none missing outright, the weak ones are rows. Message 116, find bar
     "should it be centred?": decided, it stays on the right, where browsers and editors have it and it covers the least text.
+    **The owner, ~10:32Z:** "what was that second video I sent?? can you retireve it for me?" (L-general-6505): asked of hub 13,
+    whose session holds the link; the link itself is given in chat only, not in this public repository.
 1998. **The owner's order for the end of the work** (2026-12-26 ~09:48Z, then "take these words to heart"), word for word:
     "make sure nothing Ive said has been missed. after everything is closed. I want the absolute ultimate improvement and cleanup,
     and refinement, and optimisation and polish of the app that it has ever seen. I need you to go full sicko mode. Impress me. even
