@@ -115,8 +115,8 @@ def _read_range(
     if not pdfpages.available():
         return OcrRangeReadOut(
             message=(
-                "Reading a PDF needs the small PDF rasteriser: install the "
-                "“PDF pages” package in Settings, Packages."
+                "Reading a PDF needs one more package. Install "
+                "“Read scanned PDFs” in Settings, Packages."
             )
         )
     count = pdfpages.page_count(path)

@@ -1002,10 +1002,13 @@ class TestTheBrowserBootSplash:
     def test_it_carries_a_tip_line_in_the_markup(self):
         """In the markup, not made by boot-guard.js: it has to be there
         before first paint and survive a script that never runs, which is
-        the case boot-guard.js itself exists for."""
+        the case boot-guard.js itself exists for.
+
+        Source text: the fact is that the line is in the markup itself, before any script runs.
+        """
         html = _read(ROOT / "frontend" / "index.html")
         assert 'class="boot-splash-tip"' in html
-        assert "Your notes never leave this machine." in html
+        assert "Your notes never leave this computer." in html
 
     def test_the_tip_line_is_styled_in_the_first_stylesheet(self):
         css = _read(ROOT / "frontend" / "css" / "00-tokens-shell.css")
@@ -1031,7 +1034,7 @@ class TestOneDesignThreeSurfaces:
         main = _read(ROOT / "src" / "tessellate" / "__main__.py") + _read(ROOT / "src" / "tessellate" / "launcher_loading.py")
         ps1 = _read(ROOT / "scripts" / "splash.ps1")
         html = _read(ROOT / "frontend" / "index.html")
-        shared = "Your notes never leave this machine."
+        shared = "Your notes never leave this computer."
         assert shared in main and shared in ps1 and shared in html
         for tip in (
             "The command palette runs any command by name.",

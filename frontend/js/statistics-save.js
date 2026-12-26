@@ -240,7 +240,7 @@
   async function savePicture(page) {
     if (page.back) page.back();
     try {
-      if (!(await ensureModule("pictureFrame")) || !(await lazyScript("/js/chart-picture.js"))) throw new Error("The picture writer could not be loaded. Try again.");
+      if (!(await ensureModule("pictureFrame")) || !(await lazyScript("/js/chart-picture.js"))) throw new Error("The part that saves files could not be loaded. Try again.");
       const { frame, png } = saveFile.picture;
       const text = new XMLSerializer().serializeToString(drawing(page));
       await saveFile(fileName(page, "png"), await png(frame(text, { title: "Statistics", note: page.card.querySelector(".stats-days").textContent, pad: 28 })));

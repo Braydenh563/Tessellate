@@ -34,15 +34,18 @@ def test_b01_first_steps_stay_reachable_from_customise_and_the_bell():
 
 
 def test_b05_connect_a_model_is_a_split_button_with_a_hide_row():
-    """The caret half holds Hide these popups, the Settings preference, so the
-    switch need not be found in Settings, Models."""
+    """The caret half holds Hide these notices, the Settings preference, so the
+    switch need not be found in Settings, Models.
+
+    Source text: the split button is built in the page by a notice that needs a missing model; this keeps its two halves.
+    """
     status = frontend_text("status.js")
     body = status[status.index("function renderAiOfflineNotice(") :].split("\n}\n")[0]
     assert "aiOfflineSplit(link)" in body
     js = (ROOT / "frontend" / "js" / "offline-split.js").read_text(encoding="utf-8")
     split = js[js.index("function aiOfflineSplit(") :]
     assert "split-button-main" in split and "split-button-caret" in split
-    assert "kebabMenu(" in split and "Hide these popups" in split
+    assert "kebabMenu(" in split and "Hide these notices" in split
     hide = js[js.index("function hideAiOfflineNotices(") :].split("\n  }\n")[0]
     assert '"hideOfflineNotice"' in hide and "Show them again" in hide
     css = (ROOT / "frontend" / "css" / "offline-split-lazy.css").read_text(encoding="utf-8")

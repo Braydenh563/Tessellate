@@ -23,7 +23,7 @@
   const MODEL_GROUPS = {
     text: { title: "Chat and filing", about: "Answers your questions and files your notes. Start small." },
     moe: { title: "Bigger machines", about: "Large downloads that answer at a smaller model's speed. They need the big one's memory." },
-    embedding: { title: "Search", about: "Turns notes into numbers for semantic search. Optional: the built-in engine needs no download." },
+    embedding: { title: "Search", about: "Turns notes into numbers for search by meaning. Optional: the built-in engine needs no download." },
     vision: { title: "Images", about: "Can look at a picture you attach in chat." },
     ocr: { title: "Reading text", about: "Reads scanned pages and the text in images." },
   };
@@ -252,7 +252,7 @@
   }
 
   async function modelRemove(installedName) {
-    if (!(await confirmDialog(`Remove “${installedName}” from Ollama? This frees its disk space, you can re-download it any time.`))) return;
+    if (!(await confirmDialog(`Remove “${installedName}” from Ollama? This frees its disk space. You can download it again any time.`))) return;
     try {
       await api("/models/delete", { method: "POST", body: JSON.stringify({ name: installedName }) });
       toast(voiceLine("done", `Removed ${installedName}`));
@@ -686,7 +686,7 @@
     const offline = $("suggested-offline");
     if (offline) {
       offline.classList.toggle("hidden", !!status.ollama_running);
-      if (!offline.textContent) setLabel(offline, "ph:info Ollama is not running, so nothing can download yet. Install it from ollama.com and start it first; then press Download.");
+      if (!offline.textContent) setLabel(offline, "ph:info Ollama is not running, so nothing can download yet. Install it from ollama.com, start it, then press Download.");
     }
     const note = $("suggested-hide-wrap")?.querySelector("span");
     if (note) note.textContent = hide && hidden ? `Hide models too big for this computer (${hidden} hidden)` : "Hide models too big for this computer";
@@ -713,7 +713,7 @@
     $("suggested-hardware-edit")?.classList.toggle("hidden", !hw);
     const known = Boolean(modelHardwareGb && hw);
     line.classList.toggle("muted", !known);
-    if (!known) return void (line.textContent = "Models Ollama can download for you. This computer's memory could not be read, so fit is not shown. Edit tells us what it has.");
+    if (!known) return void (line.textContent = "Models Ollama can download for you. This computer's memory could not be read, so fit is not shown. Press Edit to enter it.");
     ensureModule("statistics").then(() => {
       const say = (text) => Object.assign(document.createElement("p"), { className: "muted text-sm", textContent: text });
       line.replaceChildren(say("This computer"), statsCard.tiles(modelHardwareTiles(hw)), ...(hw.override ? [say("You corrected these numbers.")] : []));

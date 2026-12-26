@@ -426,7 +426,7 @@ def _validated_import_directory(path_value: str) -> Path:
     than the original unchecked string living on past this function.
     """
     if not path_value or "\x00" in path_value:
-        raise ValueError("Invalid directory path")
+        raise ValueError("That folder path is not valid.")
     # Normalised with `realpath` and confined by a prefix test before the
     # disk is touched at all: the form CodeQL's path-injection query knows
     # as a guard (a `Path.resolve(strict=True)` first is itself a read of
@@ -439,7 +439,7 @@ def _validated_import_directory(path_value: str) -> Path:
         raise ValueError("Outside the folders an import may read")
     p = Path(real)
     if not p.is_dir():
-        raise ValueError("Invalid directory path")
+        raise ValueError("That folder path is not valid.")
     # **Inside home or the data folder, judged after `resolve`** (WORLD_CLASS
     # _PLAN §12, S3). "There is no narrower base directory" above was written
     # for the owner at their own keyboard; for anyone holding a token over a
@@ -742,7 +742,7 @@ def import_document(file: UploadFile, session: Session = Depends(get_session)) -
 
     data = file.file.read(MAX_DOCUMENT_IMPORT_BYTES + 1)
     if len(data) > MAX_DOCUMENT_IMPORT_BYTES:
-        raise HTTPException(status_code=413, detail="That file is larger than 20 MB.")
+        raise HTTPException(status_code=413, detail=f"That file is larger than {MAX_DOCUMENT_IMPORT_BYTES // (1024 * 1024)} MB.")
     if not data:
         raise HTTPException(status_code=400, detail="That file is empty.")
 

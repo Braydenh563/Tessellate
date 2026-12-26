@@ -626,8 +626,8 @@
       return;
     }
     const said = got.source === "model"
-      ? `Under "${got.topic}", from your notes.`
-      : `Under "${got.topic}": your notes that match it${got.reason === "offline" ? " (no model is running, so these are their titles)" : ""}.`;
+      ? `Under “${got.topic}”, from your notes.`
+      : `Under “${got.topic}”: your notes that match it${got.reason === "offline" ? " (no model is running, so these are their titles)" : ""}.`;
     const chosen = await wbMapBranchPicker(rows, {
       title: "Branches from your notes",
       about: said,

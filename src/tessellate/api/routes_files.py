@@ -166,9 +166,9 @@ def upload_file(
     suffix = Path(file.filename or "file").suffix[:12].lower()
     if suffix not in ATTACHMENT_SUFFIXES:
         raise HTTPException(415, (
-            f"'{suffix or 'that file type'}' can't be attached. "
-            "Images, PDFs, office documents, text and code files are supported, "
-            "video and audio attachments aren't yet."
+            f"“{suffix or 'that file type'}” can't be attached. "
+            "Images, PDFs, office documents, text and code files can be. "
+            "Video and audio can't be attached yet."
         ))
     uploads_dir: Path = deps.get_config().uploads_dir
     # The folder is created at startup, but it only has to go missing once (a
@@ -882,7 +882,7 @@ class PdfUnlockIn(BaseModel):
     password: str = Field(min_length=1, max_length=1024)
 
 
-NEEDS_RASTERISER = "Viewing PDF pages needs a small rasteriser: install “Read scanned PDFs” in Settings, Packages."
+NEEDS_RASTERISER = "Viewing PDF pages needs one more package. Install “Read scanned PDFs” in Settings, Packages."
 PDF_UNREADABLE = "This PDF couldn't be opened. It may be corrupted, or saved in a way this app's reader doesn't support."
 PDF_LOCKED = "This PDF has a password. Enter it to see the pages."
 

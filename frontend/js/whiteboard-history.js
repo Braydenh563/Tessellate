@@ -526,7 +526,7 @@
       close();
       try {
         await wbRestoreToEvent(boardId, snap.event_id);
-        const said = `Board put back as it was at "${snap.name}". ${keysOr("undo", "Undo")} takes it back.`;
+        const said = `Board put back as it was at “${snap.name}”. ${keysOr("undo", "Undo")} takes it back.`;
         wbAnnounce(said);
         toast(said);
       } catch (err) {

@@ -285,7 +285,7 @@ def move_map_node(
         if body.parent_id == node.id:
             raise HTTPException(
                 status_code=422,
-                detail="A node can't be its own parent.",
+                detail="A topic can't go under itself.",
             )
         parent = whiteboard_repo.object_by_id(db, body.parent_id)
         if parent is None or parent.board_id != board_id:
@@ -296,7 +296,7 @@ def move_map_node(
         if _is_descendant(db, node.id, parent.id, board_id):
             raise HTTPException(
                 status_code=422,
-                detail="That would make the node a descendant of itself. Move the branch out first.",
+                detail="That would put a topic inside itself. Move the branch out first.",
             )
         node.parent_id = parent.id
     events.record(
@@ -386,7 +386,7 @@ def _check_new_parent(move, parents: dict) -> None:
     if move.parent_id is None:
         return
     if move.parent_id == move.id:
-        raise HTTPException(status_code=422, detail="A node can't be its own parent.")
+        raise HTTPException(status_code=422, detail="A topic can't go under itself.")
     if move.parent_id not in parents:
         raise HTTPException(status_code=404, detail="That node is not on this board.")
 
@@ -412,7 +412,7 @@ def _checked_batch(db: Session, board_id: int, moves) -> dict:
         raise HTTPException(
             status_code=422,
             detail=(
-                f"That would make node {offender} a descendant of itself. "
+                f"That would put topic {offender} inside itself. "
                 "Move the branch out first."
             ),
         )

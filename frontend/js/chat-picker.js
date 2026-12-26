@@ -133,7 +133,7 @@
         //: URL: the bytes are already on the server.
         add: (row) => {
           if (row.store === "file") return attachLibraryFile(row.id, name(row));
-          if (attachedImages.length >= 4) return false;
+          if (attachedImages.length >= attachImageFiles.most) return false;
           attachedImages.push({ id: row.id, url: row.url || `/media/${row.filename}`, name: name(row) });
           renderImageAttachments();
           return true;
