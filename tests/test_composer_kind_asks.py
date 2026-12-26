@@ -145,7 +145,7 @@ def test_bookmarks_alone_are_listed(client, shed, typed):
 
 def test_a_kind_with_nothing_on_the_subject_says_so(client, shed):
     said = _final(sd.ask(client, "any bookmarks concerning volcanoes"))
-    assert said.startswith("No bookmark matches “volcanoes”."), said
+    assert said.startswith("No, you have no bookmarks about volcanoes."), said
 
 
 def test_an_earlier_chat_is_named_when_asked_about(client, shed):

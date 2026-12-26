@@ -13,7 +13,7 @@ from __future__ import annotations
 
 import re
 
-from tessellate.ai import meaning
+from tessellate.ai import meaning, particular
 from tessellate.core.calendar_words import WEEKDAY_ALT_LOWER
 
 #: Under a taught answer, said by the app and never left to the model.
@@ -38,7 +38,7 @@ _OWN_PLACE = r"keep|store|put|leave|hide|park|take (?:it|this|that|them)"
 _FRAME = re.compile(
     r"^(?:(?:hey|hi|ok|okay|so|and|please|atlas|well|now|then)[, ]+)*"
     r"(?:(?:can|could|would|will) you (?:please )?|please )?"
-    r"(?:(?:teach|tell|show|give|help|remind|walk|talk|write|make|create|draft|compose|build|plan|quiz|test|sing|suggest|recommend) (?:me|us)\b(?: through)?"
+    r"(?:(?:teach|tell|show|give|help|remind|walk|talk|write|make|create|draft|compose|build|plan|quiz|test|sing|suggest|recommend|draw) (?:me|us)\b(?: through)?"
     r"|explain (?:to )?(?:me|us)\b"
     r"|i(?:'d| would)? (?:want|need|like|have) to (?:learn|know|understand|see)|i (?:do not|don't|dont|can't|cannot) (?:understand|get|remember)"
     r"|(?:how do|(?:how|where) (?:can|could|should|would)) (?:i|we)\b|where do (?:i|we)\b(?! (?:" + _OWN_PLACE + r")\b)|(?:can|could|should) (?:i|we)\b|do you know)",
@@ -88,7 +88,7 @@ _NEAR_NOW = re.compile(
 )
 #: How a question or a request for a thing to be made opens. Anything else ("the boiler is broken") keeps the notes' path.
 _ASKS = re.compile(
-    r"^(?:teach|explain|define|describe|compare|contrast|write|compose|draft|invent|suggest|recommend|solve|prove|derive|convert|outline"
+    r"^(?:teach|explain|define|describe|compare|contrast|write|compose|draft|invent|suggest|recommend|solve|prove|derive|convert|outline|translate|(?:the )?differences? between|(?:the )?(?:definition|meaning) of|(?:some )?(?:tips|ideas|advice) (?:for|on)"
     r"|what|what's|whats|which|who|who's|whom|whose|why|when|where|how|is|are|was|were|does|do|did|can|could|should|would|will"
     r"|(?:give|tell|help|walk|talk) (?:me|us)|show (?:me|us) (?:how|why|what|an?|the (?:steps|way|difference))|i (?:want|need|like|do not|don't|dont|can't|cannot)|i'd like"
     r"|(?:list|name|give) (?:the )?(?:\d+|two|three|four|five|ten|some|a few)"
@@ -134,7 +134,7 @@ _ASKING = frozenset(
     "walk talk through name list outline please some any about between into than then not no yes more most much many work works working example examples "
     "summarise summarize instance mean means meaning thing things way ways like want need know learn understand get got make made use used using good best difference note notes "
     "find say said says saying long often just also really very bit simple simply basics basic idea ideas "
-    "simply simple simpler again detail details further go on continue keep going shorter longer elaborate expand clarify rephrase reword another one it both two three".split()
+    "simply simple simpler again detail details further go on continue keep going shorter longer elaborate expand clarify rephrase reword another one it both two three else exactly needed".split()
 )
 
 _EXAMPLE = re.compile(
@@ -144,6 +144,12 @@ _EXAMPLE = re.compile(
     r"|^(?:like what|such as|for (?:example|instance)|e\.?g\.?)[.?! ]*$",
     re.IGNORECASE,
 )
+
+
+#: "Like I'm ten" says how to teach it, and "who wrote" asks after a book, not a note.
+_NOT_THEIRS = re.compile(r"\b(?:like|as if|as though) i(?:'m| am|m| were) .*$|^who (?:wrote|has written)\b", re.IGNORECASE)
+#: "Tell me when the lease ends" asks what the rest asks.
+_TELL = re.compile(r"^(?:tell|show|give|remind) (?:me|us) (?=(?:what|when|where|who|which|how|whose)\b)", re.IGNORECASE)
 
 
 def _tidy(question: str) -> str:
@@ -223,24 +229,31 @@ def is_on_notes(question: str) -> bool:
     return bool(_NOTEBOOK.search(_tidy(question)))
 
 
+#: "What should I wear for the choir thing": an occasion of theirs that only the notes know.
+_THEIR_OCCASION = re.compile(r"\bfor (?:the|this|that) (?:\w+ ){0,2}(?:thing|do|event)\b", re.IGNORECASE)
+
+
 def is_advice(question: str) -> bool:
     """Whether it asks what to do in the asker's own case, which a model can answer with no note on it."""
     text = _LEAD.sub("", _tidy(question))
     if _NOTEBOOK.search(text) or _NEAR_NOW.search(text) or _WHAT_NEXT.search(text) or _KEPT.search(_asked_of(text)) or _OF_ONESELF.match(text):
         return False
-    return bool(subject_stems(text)) and bool(_ADVICE.search(text))
+    return bool(subject_stems(text)) and bool(_ADVICE.search(text)) and not _THEIR_OCCASION.search(text)
 
 
 def is_general(question: str) -> bool:
     """Whether a model may answer this from what it knows when no note does. A turn that names no subject ("do the
-    thing", "what's this?") is not one."""
+    thing", "what's this?") is not one, and neither is one that asks after a thing of somebody's life."""
     text = _LEAD.sub("", _tidy(question))
     if not subject_stems(text) or _KEPT.search(_asked_of(text)) or _THE_WHOLE.match(text) or _OF_ONESELF.match(_asked_of(text)):
         return False
     if (_SUM.match(text) and not _LONG_WORD.search(text)) or is_advice(text):
         return True
     asks = _ASKS.match(text) or _ASKS.match(_asked_of(text)) or (_HANDS_OVER.match(text) and _MY_WORK.search(text))
-    return bool(asks) and not is_personal(text)
+    if not asks or is_personal(text):
+        return False
+    #: Words to be made or reworked name no fact to look up: "a regex that matches an email address".
+    return is_made(text) or bool(_HANDS_OVER.match(text)) or not particular.asks_one_thing(_TELL.sub("", text))
 
 
 def brings_its_work(question: str) -> bool:
@@ -389,15 +402,39 @@ def asks_example(question: str) -> bool:
 
 #: A turn that only points at the answer before it ("explain it more simply", "why", "another one").
 _POINTS_BACK = re.compile(
-    r"\b(?:why|how so|how come|go on|continue|keep going|again|another|more|simpl\w+|shorter|longer|details?|elaborate|expand|explain|clarify|rephrase|reword)\b",
+    r"\b(?:why|how so|how come|go on|continue|keep going|again|another|more|simpl\w+|shorter|longer|details?|elaborate|expand|explain|clarify|rephrase|reword|exactly|else|one|ones|needed)\b",
     re.IGNORECASE,
 )
 
 
+#: What a short follow-on asks of the thing just talked about ("and how much was that", "where do they live", "who is paying").
+_SLOTS = frozenset(meaning.stem(w) for w in (
+    "time day date place address price cost costs colour size number room conditions condition reason name phone email result next happens happen happened paying pay paid "
+    "due back live lives staying start starts finish end ends open called old big far left else exactly needed though there coming long soon late early"
+).split())
+_FOLLOW_WORDS = 7
+#: "What can you do" is about the app, not the last answer.
+_YOU = re.compile(r"\byou\b", re.IGNORECASE)
+
+
+def _asks_a_slot(text: str) -> bool:
+    """Whether a short question names nothing of its own but the fact it wants."""
+    if len(text.split()) > _FOLLOW_WORDS or not _ASKS_ON.match(text) or _PERSONAL.search(text) or _NOTEBOOK.search(text) or _NEAR_NOW.search(text):
+        return False
+    return not _YOU.search(text) and subject_stems(text) <= _SLOTS
+
+
+_ASKS_ON = re.compile(r"^(?:(?:and|but|so|ok|okay)[, ]+)*(?:(?:for|with|at|by|from|to|in) )?(?:what|who|whom|whose|when|where|why|which|how|any|is|are|was|were|did|does|do)\b", re.IGNORECASE)
+
+
+def _names_nothing(text: str) -> bool:
+    """Whether a turn has no subject of its own: an example asked for, one more part of the last answer, or "why is that"."""
+    return asks_example(text) or _asks_a_slot(text) or bool(_POINTS_BACK.search(text)) and not subject_stems(text) and not is_personal(text)
+
+
 def leans_on(question: str, history: list[dict] | None) -> str:
     """The question a turn with no subject of its own leans on: the last one asked that names one, or ""."""
-    text = _tidy(question)
-    if not (asks_example(text) or (_POINTS_BACK.search(text) and not subject_stems(text) and not is_personal(text))):
+    if not _names_nothing(_tidy(question)):
         return ""
     asked = (str((t or {}).get("question") or "").strip() for t in reversed(history or []))
-    return next((q for q in asked if q and not asks_example(q) and (subject_stems(q) or not _POINTS_BACK.search(q))), "")
+    return next((q for q in asked if q and not asks_example(q) and not _asks_a_slot(q) and (subject_stems(q) or not _POINTS_BACK.search(q))), "")

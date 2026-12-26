@@ -85,7 +85,7 @@ def _no_forecast(req: _StreamRequest) -> list | None:
     if not onebox.of_neither(req) or _web_pref_on() or req.images_raw or not guide_outside.asks_the_weather(req.question or ""):
         return None
     req.drew.add("neither")
-    return [{"type": "answer", "delta": personal.general_reply(False)}, *_web_chip(req)]
+    return [{"type": "answer", "delta": personal.WEATHER_REPLY}, *_web_chip(req)]
 
 
 def _no_model_events(req: _StreamRequest, prepared: dict, ollama_running: bool) -> list | None:
@@ -316,6 +316,13 @@ def _this_note_ids(req: _StreamRequest) -> tuple[list, bool]:
     return req.body.note_ids or ([req.body.open_note_id] if req.body.open_note_id else []) or _last_frame_lead(req), attached
 
 
+def _of_the_last_answer(req: _StreamRequest) -> bool:
+    from tessellate.ai import composer_this
+
+    asked = req.question or ""
+    return composer_this.asks_when_it_is(asked) or composer_dialogue.asks_how_far_off(asked, req.history)
+
+
 def _this_note_said(req: _StreamRequest) -> str | None:
     """"When did I make this note?" with one note attached or open: said from
     that note's own record, no other note read (INBOX 1461, `composer_this`)."""
@@ -326,7 +333,7 @@ def _this_note_said(req: _StreamRequest) -> str | None:
         return composer_this.WHICH_ONE
     if not composer_this.kind(req.question or "") or len(ids) > 1:
         return None
-    if not attached and composer_this.asks_when_it_is(req.question or ""):
+    if not attached and _of_the_last_answer(req):
         return None  # "when is it" after an answer follows that answer's subject; only a note attached or open is "it" (L-chat-982)
     if not ids:
         #: "This note" with none attached or open: asked, never the week's list. After an answer, a "this note"
@@ -363,6 +370,8 @@ def miscounts(req: _StreamRequest, events: list[dict]) -> bool:
 
     if req.skill or req.images_raw or req.body.as_of or req.body.note_ids or _of_the_table(req, composer_working_table):
         return False
+    if any(e.get("tabled") for e in events):
+        return False  # the shared count itself: `query_answer`, which the Statistics page asks too
 
     counted = chat_service_retrieve._counted(req.session, req.question or "")
     return counted is not None and counted.value is not None and not stats_say.states("".join(str(e.get("delta") or "") for e in events), counted.value)
@@ -377,7 +386,7 @@ def _extra_events(req: _StreamRequest, follow) -> list[dict] | None:  # noqa: AN
         #: The answer to "which note?" was turned into its act (`chat_extra.slot_reply`); the typed words ("like the
         #: bean note") would be read again as a "like" filter here, so that turn reads the act, not the typing.
         asked="" if composer_suggest.pending_kind(req.history or []) else req.body.question, ask=bool(req.body.notes_only),
-        voice=_cs()._chat_voice(req), bare=getattr(req, "bare", ""),
+        voice=_cs()._chat_voice(req), bare=getattr(req, "bare", ""), as_of=bool(req.body.as_of),  # the tables are of today
     )
     #: A quiz or deck made this turn is kept in the Library (L-chat-285).
     return study_sets.keep(req.session, found) if found else found
@@ -449,7 +458,10 @@ def _model_on_events(req: _StreamRequest, question: str) -> list[dict] | None:
         return chat_extra.kinds_events(req.session, question, now, finds=False)
     #: A question over the records is the records' answer, the model's facts word for word (L-chat-627).
     #: Then a board, document, image, file or recording listed, picked or found (lane P), model or none.
-    return (chat_extra.record_events(req.session, question, now=now, bare=getattr(req, "bare", ""), ask=bool(req.body.notes_only), model_up=True)
+    #: A plain count is written by the model from the figure it is handed (`chat_service_retrieve._counted`).
+    figure = chat_service_retrieve._counted(req.session, req.body.question or question)
+    return ((None if req.body.open_note_id or req.body.as_of or figure else chat_extra.table_events(req.session, req.body.question or question, req.history, now, model_up=True))
+            or chat_extra.record_events(req.session, question, now=now, bare=getattr(req, "bare", ""), ask=bool(req.body.notes_only), model_up=True)
             or chat_extra.kinds_events(req.session, question, now) or chat_extra.open_events(req.session, question) or _focus_events(req)
             or chat_extra.worked_events(req.session, question, now))
 
@@ -502,6 +514,12 @@ def _held_or_open_events(req: _StreamRequest, follow) -> list[dict] | None:  # n
     return found if found or _of_what_is_held(req) else _extra_events(req, follow)
 
 
+def _unopened_link_events(req: _StreamRequest, link: str | None) -> list[dict] | None:
+    """A link to open with a model up and no tool that could: the model was asked about the notes instead (L-general-720)."""
+    opens = link and composer_web.opens_link(req.question or "") and not (req.use_tools and _web_allowed(req))
+    return _link_events(req, link) if opens else None
+
+
 def _app_first_events(req: _StreamRequest, follow, ollama_running: bool) -> list[dict] | None:  # noqa: ANN001
     """What the app's own engine says before an act or a note search, when it
     answers this turn (no model, or From your notes): a study, plan or sum
@@ -513,13 +531,13 @@ def _app_first_events(req: _StreamRequest, follow, ollama_running: bool) -> list
         return walked
     if (exact := _quiz_or_topic_events(req, follow, ollama_running)) is not None:
         return exact
+    link = composer_web.url_in(question)
     if not _app_answers(req, ollama_running):
-        return _model_on_events(req, question)
+        return _unopened_link_events(req, link) or _model_on_events(req, question)
     if not req.skill:
         found = _held_or_open_events(req, follow)
         if found is not None:
             return found
-    link = composer_web.url_in(question)
     if link and composer_web.reads_link(question):
         return _link_events(req, link)
     #: "japanese note", "notes written in French" (INBOX 1490): notes found by

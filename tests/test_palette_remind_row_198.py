@@ -5,13 +5,13 @@ the same), and a sentence with no recognised act leaves the palette's own rows f
 from __future__ import annotations
 
 from tests._app_js import frontend_text
+from tests.test_palette_command_leads_l3233 import _tail
 from tests.test_quickadd import slots  # noqa: F401  (the node harness fixture)
 
 
 def test_the_reminder_row_is_first_and_names_the_title_and_the_day():
-    palette = frontend_text("app-palette.js")
-    start = palette.index("const act = (typeof quickAddPaletteRow")
-    assert "return [...(act ? [act] : []), ...utilityPaletteRows(lowered)" in palette[start : start + 1400]
+    rows = _tail("remind me friday", [{"label": "Set a reminder"}], act={"label": "Remind you"}, worked=[{"label": "Start a timer"}])
+    assert rows[:2] == ["Remind you", "Start a timer"], rows
     row = frontend_text("quickadd.js")
     row = row[row.index("function quickAddPaletteRow") : row.index("async function qaPaletteRemind")]
     assert 'label: `${thingIcon("reminder")} Remind you: ${slots.title || query.trim()} (${words})`' in row and 'group: "Do it"' in row

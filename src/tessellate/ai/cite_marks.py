@@ -102,7 +102,7 @@ _NOTE_BRACKETED = lazy_compile(
     r"[ \t]*[(\[](?:(?:see|from|in|per|source|sources|ref|based on|according to)[: ]+)?(?:your |the )?notes?:? ?(?:ids? ?)?" + _LIST + r"[)\]]", re.I
 )
 #: What may still become one at the end of a delta.
-_NOTE_OPEN = lazy_compile(r"[ \t]*[(\[](?:(?:see|from|in|per|sources?)[: ]*)?(?:(?:your |the )?n(?:o(?:t(?:es?)?)?)?[\s:#\d,&andor-]{0,24})?$|[ \t]+$", re.I)
+_NOTE_OPEN = lazy_compile(r"(?<![ \t])[ \t]*[(\[](?:(?:see|from|in|per|sources?)[: ]*)?(?:(?:your |the )?n(?:o(?:t(?:es?)?)?)?[\s:#\d,&andor-]{0,24})?$|(?<![ \t])[ \t]+$", re.I)
 #: "According to note 6, the boiler…": the whole phrase goes, and the sentence starts at its next word. Only up to a comma:
 #: "From note 1 to note 3 you go up" and "Based on notes 1 and 2 months of data" point at nothing the prompt numbered.
 _NOTE_LEAD = lazy_compile(r"(^|[.!?:]\s+|\n)(?:as (?:(?:stated|mentioned|noted|written|said|shown) )?in|according to|based on|as per|per|from|in) (?:your |the )?notes? " + _LIST + r", *(\w)", re.I)
@@ -125,6 +125,20 @@ _READS = frozenset("read reads reading open opens opened opening check checks ch
 _POINTS = _READS | frozenset("and or but in from of on at to by with that this as while so also both only then because if since where what your the using per".split())
 #: An answer about these speaks of their notes; its unbracketed numbers are left alone.
 _OTHER_NOTES = lazy_compile(r"\b(?:scales?|chords?|octaves?|melod(?:y|ies)|semitones?|fretboard|treble|arpeggios?|quavers?|crotchets?|banknotes?|bank notes?)\b", re.I)
+
+
+#: What may stand before the prompt's own "note 5". Any other word is part of a name: "Lecture note 5" is the person's title.
+_BEFORE_NUMBERED = frozenset(
+    "a the your this that and or but so as if in on of to from by with per via see check read open find cite like than then also both only while whereas because since when where "
+    "is are was were has have about under using here however though although yet still what which quote quotes quoting".split()
+)
+_WORD_BEFORE = lazy_compile(r"([\w'\u2019-]+)[ \t]+$")
+
+
+def _is_a_title(m) -> bool:  # noqa: ANN001
+    """Whether the number matched is the end of a name the person gave."""
+    before = _WORD_BEFORE.search(m.string[max(0, m.start() - 40) : m.start()])
+    return bool(before) and before[1].lower() not in _BEFORE_NUMBERED
 
 
 def _unless_known(m, noted: frozenset[int], said: str) -> str:  # noqa: ANN001

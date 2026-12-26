@@ -36,7 +36,7 @@ from tessellate.ai.tools.tool_read import GRAPH_PREVIEW_CHARS, MAX_GRAPH_NOTES, 
 from tessellate.ai.tools import tool_skills  # noqa: F401
 from tessellate.ai.tools.tool_write import LINK_TYPE_DESCRIPTION_CHARS, PRIVATE_REMINDER, private_note_ids  # noqa: F401  (moved; re-exported)
 from tessellate.ai.tools.tool_web import READ_URL_MAX_CHARS, prefetch_web  # noqa: F401  (moved; re-exported)
-from tessellate.ai.tools.tool_turn import MAX_ASK_OPTION, MAX_ASK_OPTIONS, MAX_COMPRESS_TURNS, OneOptionAsk, summarise_turns, validate_ask, validate_compress_chat, validate_make_plan  # noqa: F401  (moved; re-exported)
+from tessellate.ai.tools.tool_turn import MAX_ASK_OPTION, MAX_ASK_OPTIONS, MAX_COMPRESS_TURNS, OneOptionAsk, summarise_turns, validate_ask, validate_compress_chat, validate_make_plan, with_a_way_out  # noqa: F401  (moved; re-exported), with_a_way_out
 from tessellate.ai.tools.tool_learn import MAX_ACTIVE_PREFERENCES, MAX_PREFERENCE_CHARS  # noqa: F401  (moved; re-exported)
 from tessellate.ai.tools.tool_sets import ADD_TOOLS, CHANGE_TOOLS, CORE_TOOLS, TOOL_GROUPS, WRITE_TOOLS, tool_enabled, web_barred  # noqa: F401  (moved; re-exported)
 from tessellate.ai.tools.tool_table import TOOLS, call_example  # noqa: F401  (moved; re-exported)

@@ -38,7 +38,7 @@ def _searched(found, question: str, held: bool, as_of, widen: int) -> bool:  # n
 def floored(session: Session, question: str, found, held: bool, as_of, widen: int, more: bool = False) -> None:  # noqa: ANN001
     """Leaves on `found` only the notes that bear on the question."""
     if _searched(found, question, held, as_of, widen):
-        found.entries = relevance.keep(session, question, found, deps.get_embeddings(), more)
+        found.entries = relevance.keep(session, question, found, deps.get_embeddings(), more, found.theirs)
         found.connected_ids = found.connected_ids & {e.id for e in found.entries}
 
 
@@ -87,10 +87,10 @@ def settle(question: str, found, notes: list[dict], held: bool, as_of, teaches: 
         return _without_rows(found)
     if not _searched(found, question, held, as_of, 0):
         return notes
-    notes = _on_it(question, found, notes)
+    notes = notes if found.theirs else _on_it(question, found, notes)
     if notes or not teaches:
         return notes
-    kind = _own_kind(question, teaches)
+    kind = intent.NOTES if found.theirs else _own_kind(question, teaches)
     if kind != intent.NOTES:
         found.detected = kind
         return _without_rows(found)
@@ -183,6 +183,13 @@ def stands_for(question: str, searched: str, history: list[dict] | None, by_mode
     """What the turn is routed and searched by: the question an "example" or a bare "why" leans on, else `searched`.
     `taken`: what already decided it (a window of the person's own, a scope)."""
     return (general_ask.leans_on(question, history) if by_model and searched == question and not any(taken) else "") or searched
+
+
+def carried(question: str, searched: str, history: list[dict] | None) -> bool:
+    """Whether a turn read against the one before it ("compare those", searched as "compare runs") carries on a question
+    about the person: their notes answer it, however general its own words are."""
+    asked = [str(turn.get("question") or "") for turn in history or []]
+    return searched != question and bool(asked) and not general_ask.is_general(asked[-1])
 
 
 def example_ask(session: Session, question: str, history: list[dict] | None) -> str:

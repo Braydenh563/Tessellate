@@ -363,6 +363,8 @@ class EntryOut(BaseModel):
     wiki_linked: bool | None = None
     #: The `#` headings of the whole text outside code fences (the note card's Headings row, S74), for the same rows.
     heading_count: int | None = None
+    #: Its numbered lines, counted the same way (the card's steps chip), for the same rows.
+    step_count: int | None = None
     #: The hash of `content` (api/edit_conflicts.py): an editor sends it back
     #: as `base_hash` so a save over a newer text is refused, not lost.
     content_hash: str = ""
@@ -484,11 +486,13 @@ class EntryOut(BaseModel):
     # still write `[[old]]`: {"old", "new", "notes"}, for the offer to
     # rewrite them (`POST /entries/{id}/wiki-rename`).
     wiki_rename: dict | None = None
+    #: On an edit: how many reminders of its task lines were finished, reopened or reworded with it.
+    reminders_moved: int = 0
 
     @model_serializer(mode="wrap")
     def _drop_empty_memberships(self, handler):  # noqa: ANN001, ANN202
         out = handler(self)
-        for key in ("also_in", "groups", "trimmed", "filing_offer", "filing_check", "private_unchecked"):
+        for key in ("also_in", "groups", "trimmed", "filing_offer", "filing_check", "private_unchecked", "reminders_moved"):
             if key in out and not out[key]:
                 del out[key]
         #: Null on every list row (only `GET /entries/{id}` sets it); 21 bytes a row against the byte budget.

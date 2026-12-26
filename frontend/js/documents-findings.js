@@ -378,6 +378,18 @@
   }
 
 
+  //: **The left edge asks about line numbers** (the owner, 2026-12-26: "how do I toggle line numbers??"): a right-click or a hold
+  //: on the gutter, or on the margin before the words. In the words the editor's own menu stays.
+  function docLineNumberMenuAt(target, point) {
+    const view = docCmView;
+    if (!view || !(target instanceof Node) || !$("doc-source-wrap")?.contains(target)) return false;
+    const content = view.contentDOM;
+    if (point.x >= content.getBoundingClientRect().left + parseFloat(getComputedStyle(content).paddingLeft)) return false;
+    const label = `ph:list-numbers ${docGutterShown() ? "Hide" : "Show"} line numbers`;
+    openMenuAtPoint([{ label, run: docToggleLineNumbers }], "Line numbers", point.x, point.y, content);
+    return true;
+  }
+
   //: **A right-click or a hold on a Live table cell opens the table's menu at
   //: the pointer** (INBOX 904 B23: "I'm not given a popup menu for tables when I
   //: right click them"). The same list as the ⋯ at the header's end
@@ -738,6 +750,7 @@
   document.addEventListener("contextmenu", (event) => {
     const point = { x: event.clientX, y: event.clientY };
     if (
+      docLineNumberMenuAt(event.target, point) ||
       docTableMenuAtPoint(event.target, point.x, point.y) ||
       docOpenSuggestAtPoint(event.target, point) ||
       docEditorMenuAtPoint(event, point)
@@ -754,9 +767,10 @@
     wireLongPress(
       document,
       (event, point) =>
+        docLineNumberMenuAt(event.target, point) ||
         docTableMenuAtPoint(event.target, point.x, point.y) ||
         docOpenSuggestAtPoint(event.target, point),
-      { selector: ".doc-flag, .cm-finding, .cm-content, .doc-table-grip, textarea" }
+      { selector: ".doc-flag, .cm-finding, .cm-content, .doc-table-grip, textarea, #doc-source-wrap" }
     );
   }
 

@@ -70,3 +70,10 @@ def test_a_true_answer_is_left_as_written(notebook, fake_ollama, surface):  # no
     notebook.post("/entries", json={"content": "Passport: runs out on 3 May 2027"})
     fake_ollama.librarian_reply = "Your passport runs out on 3 May 2027."
     assert "3 May 2027" in _said(_events(notebook, "when is my passport due for renewal", **SURFACES[surface]))
+
+
+def test_the_same_day_of_another_year_is_not_today():
+    """"Due in a year" goes to the model with its date, which made an answer of today's date look read."""
+    assert own_facts._states_today("Renew it on 26 December 2026.", date(2026, 12, 26))
+    assert own_facts._states_today("Renew it on 26 December.", date(2026, 12, 26))
+    assert not own_facts._states_today("in a year: Sunday 26 December 2027", date(2026, 12, 26))

@@ -35,6 +35,8 @@ FEW_NOTES_COSINE = 0.68
 RANKED = frozenset({"semantic", "hybrid", "keyword"})
 #: The newest notes, which also stand in when a search matched nothing: they say nothing about the quadratic equation.
 NEWEST = "recent"
+#: A capital after a small-letter word is a name, not the start of a sentence; one of two ("The Salt Orchard") is not one alone.
+_MID_SENTENCE_NAME = re.compile(r"(?<=[a-z] )(?<![A-Z] )[A-Z][a-z]{2,}\b(?! [A-Z])")
 #: Words that ask over the whole notebook ("what themes come up"): no note holds them, and every note is meant.
 _OVERALL = frozenset(meaning.stem(w) for w in (
     "theme themes pattern patterns trend trends everything anything something overall overview summary recap thinking think thought thoughts feeling feel "
@@ -110,6 +112,23 @@ def is_open(question: str) -> bool:
     return general_ask.is_general(question) or general_ask.is_topic(question)
 
 
+def _on_file(question: str, notes) -> bool:  # noqa: ANN001
+    """Whether a note holds the whole of a thing the question asks about in two words or more: the notebook has the
+    subject, so a note with one word of it is on it too (the Serverless one, after "cloud computing")."""
+    return any(len(asked) > 1 and asked <= held for asked in general_ask.subjects(question) for held in notes)
+
+
+def _says_as_a_name(question: str, entry) -> bool:  # noqa: ANN001
+    """Whether a small-letter word of the question is a name in the note ("how heavy is biscuit": "weighed Biscuit at 6.8 kg").
+    A name written small in the note too ("a biscuit") is the thing, not the pet."""
+    body = manager_text.readable_content(entry)
+    stems = general_ask.subject_stems(question)
+    return len(stems) < 3 and any(
+        meaning.stem(w.lower()) in stems and not re.search(rf"\b{w.lower()}\b", body)
+        for w in _MID_SENTENCE_NAME.findall(body)
+    )
+
+
 def names_it(question: str, row: dict) -> bool:
     """Whether a document, file or board a general question found holds most of its words."""
     return _said(question, words_of(row), False)
@@ -141,10 +160,12 @@ def _bearing(question: str, direct: list, personal: bool, leads: dict, few: bool
         return leads.get(entry.id, (0.0, 0.0))[1]
 
     def least(entry) -> float:  # noqa: ANN001
-        return MEANING_LEAD if own or asked & _holds(entry) else GENERAL_LEAD
+        return MEANING_LEAD if own or asked & held[entry.id] else GENERAL_LEAD
 
     own, asked = personal or general_ask.may_be_own(question), general_ask.subject_stems(question)
-    kept = {e.id for e in direct if lead(e) >= least(e) or _said(question, _holds(e), personal)}
+    held = {e.id: _holds(e) for e in direct}
+    by_word = personal or _on_file(question, held.values())
+    kept = {e.id for e in direct if lead(e) >= least(e) or _said(question, held[e.id], by_word)}
     return _nearest(direct, lead, cosine, few) if personal and not kept else kept
 
 
@@ -154,11 +175,11 @@ def _rest_of(direct: list, leads: dict | None) -> set[int]:
     return {e.id for e in direct} if not leads else _over(direct, lambda e: leads.get(e.id, (0.0, 0.0))[0], NEAREST_LEAD)
 
 
-def keep(session, question: str, found, embeddings, more: bool = False) -> list:  # noqa: ANN001
+def keep(session, question: str, found, embeddings, more: bool = False, theirs: bool = False) -> list:  # noqa: ANN001
     """`found.entries` without the notes that do not bear on the question, in the same order. `more`: the turn asks for
-    the rest of a subject."""
+    the rest of a subject. `theirs`: it carries on a question about the person, whatever its own words say."""
     entries = list(found.entries)
-    personal = not is_open(question)
+    personal = theirs or not is_open(question)
     if not entries or _left_alone(question, found, personal):
         return entries
     if found.mode == NEWEST:
@@ -167,7 +188,7 @@ def keep(session, question: str, found, embeddings, more: bool = False) -> list:
     if leads is None and not general_ask.is_general(question):
         return entries  # no search by meaning: the words found them
     direct = [e for e in entries if e.id not in found.connected_ids]
-    kept = _bearing(question, direct, personal, leads or {}, few)
+    kept = _bearing(question, direct, personal, leads or {}, few) | {e.id for e in direct if _says_as_a_name(question, e)}
     if more and kept:
         kept |= _rest_of(direct, leads)
     #: A note the person linked to a match is context for it; with no match left it is context for nothing.
