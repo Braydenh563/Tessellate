@@ -68,13 +68,13 @@ def loose(book: Notebook) -> int:
 def test_a_board_shut_away_takes_its_drawings_cards_and_text_with_it(keyed):  # noqa: F811
     a, b, sync, keys = keyed
     plan = board(a, "the plan", 2)
-    fill(a, plan, "safe 4417")
+    fill(a, plan, "safe 4417km")
     sync(b)
-    assert lay(b).count("4417") >= 4
+    assert lay(b).count("4417km") >= 4
     keys.at(a)
     shut_away(a, plan, *(e for e in a.notes() if not e.is_board))
     assert sync(b)["error"] == ""
-    assert loose(b) == 0 and "4417" not in lay(b)
+    assert loose(b) == 0 and "4417km" not in lay(b)
     assert not [e for e in b.notes() if e.is_board]
     keys.at(a)
     a.session.expire_all()
@@ -85,7 +85,7 @@ def test_a_board_picture_kept_here_of_a_note_that_left_goes_too(keyed):  # noqa:
     from tessellate.core import board_thumbs
 
     a, b, sync, keys = keyed
-    secret = note(a, "safe 4417", 1)
+    secret = note(a, "safe 4417km", 1)
     place(a, board(a, "the plan", 2), secret)
     sync(b)
     folder = board_thumbs.thumb_dir(b.dir)
@@ -95,7 +95,7 @@ def test_a_board_picture_kept_here_of_a_note_that_left_goes_too(keyed):  # noqa:
     keys.at(a)
     shut_away(a, secret)
     sync(b)
-    assert "4417" not in lay(b) and not picture.exists()
+    assert "4417km" not in lay(b) and not picture.exists()
 
 
 # --- 2: what this computer did to the item -------------------------------------------------------------------------
@@ -104,22 +104,22 @@ def test_a_board_picture_kept_here_of_a_note_that_left_goes_too(keyed):  # noqa:
 @pytest.mark.parametrize("logged", [True, False])
 def test_a_drawing_made_here_on_their_board_is_sealed_with_it(keyed, logged):  # noqa: F811
     a, b, sync, keys = keyed
-    plan = board(a, "the plan 4417", 2)
+    plan = board(a, "the plan 4417km", 2)
     sync(b)
     keys.at(b)
     if logged:
-        draw(b, there(b), "B's own 4417")
+        draw(b, there(b), "B's own 4417km")
     else:  # by a door that writes no line, or one whose line was thinned
-        b.session.add(WhiteboardSketch(board_id=there(b).id, data=json.dumps({"text": "B's own 4417"})))
+        b.session.add(WhiteboardSketch(board_id=there(b).id, data=json.dumps({"text": "B's own 4417km"})))
         b.session.commit()
     keys.at(a)
     shut_away(a, plan)
     sync(b)
     keys.at(b)
     kept = there(b)
-    assert kept.is_private and loose(b) == 0 and "4417" not in lay(b)
+    assert kept.is_private and loose(b) == 0 and "4417km" not in lay(b)
     [stroke] = b.session.scalars(select(WhiteboardSketch).where(WhiteboardSketch.board_id == kept.id))
-    assert "B's own 4417" in stroke.data
+    assert "B's own 4417km" in stroke.data
 
 
 def test_a_drawing_whose_line_was_thinned_still_counts(keyed):  # noqa: F811
@@ -141,7 +141,7 @@ def test_a_drawing_whose_line_was_thinned_still_counts(keyed):  # noqa: F811
 
 def test_a_note_placed_on_the_default_board_here_is_sealed_not_taken(keyed):  # noqa: F811
     a, b, sync, keys = keyed
-    secret = note(a, "safe 4417", 1)
+    secret = note(a, "safe 4417km", 1)
     sync(b)
     keys.at(b)
     place(b, None, b.notes()[0])
@@ -149,12 +149,12 @@ def test_a_note_placed_on_the_default_board_here_is_sealed_not_taken(keyed):  # 
     shut_away(a, secret)
     sync(b)
     [copy] = b.notes()
-    assert copy.is_private and loose(b) == 1 and "4417" not in lay(b)
+    assert copy.is_private and loose(b) == 1 and "4417km" not in lay(b)
 
 
 def test_a_note_only_their_own_board_and_document_show_is_taken_back(keyed):  # noqa: F811
     a, b, sync, keys = keyed
-    secret = note(a, "safe 4417", 1)
+    secret = note(a, "safe 4417km", 1)
     place(a, board(a, "the plan", 2), secret)
     doc = document(a, "a paper", 3)
     a.session.add(DocumentLink(document_id=doc.id, entry_id=secret.id))
@@ -163,7 +163,7 @@ def test_a_note_only_their_own_board_and_document_show_is_taken_back(keyed):  # 
     keys.at(a)
     shut_away(a, secret)
     sync(b)
-    assert [e.content for e in b.notes()] == ["the plan"] and "4417" not in lay(b)
+    assert [e.content for e in b.notes()] == ["the plan"] and "4417km" not in lay(b)
 
 
 @pytest.mark.parametrize("done", ["comment", "words"])
@@ -172,12 +172,12 @@ def test_a_comment_or_an_edit_made_here_on_their_document_is_sealed_with_it(keye
     from tessellate.api.routes_documents import DocumentPatch, _save_document
 
     a, b, sync, keys = keyed
-    doc = document(a, "a paper 4417", 1)
+    doc = document(a, "a paper 4417km", 1)
     sync(b)
     keys.at(b)
     [mine] = b.session.scalars(select(Document))
-    said = {"threads": [{"id": "c1", "quote": "", "text": "B's remark 4417", "replies": []}]} if done == "comment" else {
-        "content": "B's line 4417"}
+    said = {"threads": [{"id": "c1", "quote": "", "text": "B's remark 4417km", "replies": []}]} if done == "comment" else {
+        "content": "B's line 4417km"}
     _save_document(mine.id, DocumentPatch(**said), b.session)
     b.session.commit()
     keys.at(a)
@@ -189,15 +189,15 @@ def test_a_comment_or_an_edit_made_here_on_their_document_is_sealed_with_it(keye
     keys.at(b)
     b.session.expire_all()
     [mine] = b.session.scalars(select(Document))
-    assert mine.is_private and "4417" not in lay(b)
-    assert "4417" in (mine.threads if done == "comment" else mine.content)
+    assert mine.is_private and "4417km" not in lay(b)
+    assert "4417km" in (mine.threads if done == "comment" else mine.content)
 
 
 def test_a_reminder_or_a_saved_link_of_this_computers_own_keeps_the_note_sealed(keyed):  # noqa: F811
     from tests.test_sync_reminders_1222 import remind
 
     a, b, sync, keys = keyed
-    one, other = note(a, "one 4417", 1), note(a, "two 4417", 2)
+    one, other = note(a, "one 4417km", 1), note(a, "two 4417km", 2)
     remind(a, "came with it", entry_id=other.id)
     sync(b)
     keys.at(b)
@@ -208,7 +208,7 @@ def test_a_reminder_or_a_saved_link_of_this_computers_own_keeps_the_note_sealed(
     sync(b)
     [kept] = b.notes()
     b.session.expire_all()
-    assert kept.is_private and mine.entry_id == kept.id and "4417" not in lay(b)
+    assert kept.is_private and mine.entry_id == kept.id and "4417km" not in lay(b)
 
 
 # --- 3: a later edit here that won a clash -------------------------------------------------------------------------
@@ -245,7 +245,7 @@ def _toggled_ahead(book: Notebook, row: object) -> None:
 @pytest.mark.parametrize("how", ["space", "switch"])
 def test_a_clock_hours_ahead_never_keeps_a_copy_readable(keyed, how):  # noqa: F811
     a, b, sync, keys = keyed
-    rows = note(a, "safe 4417", 1), document(a, "paper 4417", 2), board(a, "plan 4417", 3)
+    rows = note(a, "safe 4417km", 1), document(a, "paper 4417km", 2), board(a, "plan 4417km", 3)
     sync(b)
     keys.at(b)
     for row in [*b.notes(), *b.session.scalars(select(Document))]:
@@ -259,10 +259,10 @@ def test_a_clock_hours_ahead_never_keeps_a_copy_readable(keyed, how):  # noqa: F
         a.session.commit()
         manager_private.scrub_private_leftovers(a.session)  # as the route does
     sync(b)
-    assert "4417" not in lay(b)
+    assert "4417km" not in lay(b)
     for _ in range(2):
         sync(a), sync(b)
-    assert "4417" not in lay(a) + lay(b)
+    assert "4417km" not in lay(a) + lay(b)
 
 
 def test_opened_there_after_it_was_known_to_be_private_is_open_on_both(keyed):  # noqa: F811
@@ -288,7 +288,7 @@ def test_shut_away_again_it_is_sealed_again(keyed):  # noqa: F811
     a, b, sync, keys = keyed
     from tessellate.entry import moving
 
-    rows = note(a, "safe 4417", 1), document(a, "paper 4417", 2), board(a, "plan 4417", 3)
+    rows = note(a, "safe 4417km", 1), document(a, "paper 4417km", 2), board(a, "plan 4417km", 3)
     sync(b)
     keys.at(b)
     for entry in b.notes():
@@ -304,7 +304,7 @@ def test_shut_away_again_it_is_sealed_again(keyed):  # noqa: F811
         private_space.switch(b.session, row, False)
     b.session.commit()
     sync(b)
-    assert lay(b).count("4417") >= 3, "opened here on purpose, knowing it was shut away there"
+    assert lay(b).count("4417km") >= 3, "opened here on purpose, knowing it was shut away there"
     keys.at(a)
     a.session.expire_all()
     ids = [r.id for r in rows if isinstance(r, Entry)]
@@ -314,7 +314,7 @@ def test_shut_away_again_it_is_sealed_again(keyed):  # noqa: F811
     a.session.commit()
     shut_away(a, *rows)
     sync(b)
-    assert "4417" not in lay(b)
+    assert "4417km" not in lay(b)
 
 
 # --- 5: the folder, where the computer that shut it away is not the one that wrote it --------------------------------
@@ -448,7 +448,7 @@ def test_a_copy_that_could_not_be_taken_back_is_at_the_next_sync(keyed, monkeypa
     _full_once(b, monkeypatch, lambda: not b.session.query(Document).count())
     assert sync(b)["error"]
     sync(b)
-    assert "4417" not in lay(b)
+    assert "4417km" not in lay(b)
 
 
 @pytest.mark.parametrize("closes", [False, True])
@@ -544,7 +544,7 @@ def test_a_lock_before_the_switch_seals_the_copy_at_the_next_sync(keyed, monkeyp
     monkeypatch.setattr(sync_segments._Match, "fill", real)  # noqa: SLF001
     assert sync(b)["waiting"] == 0
     b.session.expire_all()
-    assert _copy(b, "note").is_private and "4417" not in lay(b)
+    assert _copy(b, "note").is_private and "4417km" not in lay(b)
 
 
 @pytest.mark.parametrize("kind", ["document", "board", "note"])
@@ -585,7 +585,7 @@ def test_the_folder_never_shows_a_comment_on_a_private_notes_card(two):  # noqa:
         a.session.commit()
         a.session.expire_all()
         listed, found = folder_sync.extras(a.session, a.dir, "a" * 12)
-        assert found["board"] and "4417" not in json.dumps([listed, found])
+        assert found["board"] and "4417km" not in json.dumps([listed, found])
     finally:
         vault.close()
 
