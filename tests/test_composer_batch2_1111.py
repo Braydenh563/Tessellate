@@ -105,7 +105,8 @@ def test_the_latest_notes_written_at_one_moment_keep_the_searchs_order(session):
 
 def test_books_count_the_same_way_however_it_is_asked(go):
     said = [go(q)[0] for q in ("what do I know about books", "what do I have on books", "tell me about books")]
-    assert all(text.startswith("You have three notes about books") for text in said), [t[:50] for t in said]
+    #: One answer however it is asked; the count that opened it was a stock line (L-chat-8503).
+    assert len(set(said)) == 1 and "Book club meets" in said[0] and "“Book club" not in said[0], said
 
 
 # --- B23: a bare yes takes up a note or checklist offer, the offer being the proposal ---------

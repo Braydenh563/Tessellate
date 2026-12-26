@@ -81,7 +81,15 @@ def _where_say(mode: str, scoped: bool) -> tuple[str, bool]:
     return ("Read only the notes you pointed it at", True) if scoped else ("Searched your notes", False)
 
 
-def _search_say(say, intent: str, mode, matched: int, scoped: bool, loading: bool, when: str | None = None, told_none: bool = False) -> bool:
+def _words_only(loading: bool, off: bool) -> str:
+    """Why a search read words only. The first question after a launch does while the search model loads behind it, rather
+    than waiting for it (27 s, measured)."""
+    if loading:
+        return "; the search by meaning was still loading, so it read words only"
+    return "; search by meaning is off in Settings, Search and index, so it read words only" if off else ""
+
+
+def _search_say(say, intent: str, mode, matched: int, scoped: bool, loading: bool, when: str | None = None, told_none: bool = False, off: bool = False) -> bool:
     """The "searched" line, when the question went to the notes. Whether it did.
 
     The line reads the record the answer was built from (L-chat-789): a dated lane says what it read and
@@ -97,9 +105,7 @@ def _search_say(say, intent: str, mode, matched: int, scoped: bool, loading: boo
         return True
     how = SEARCHES.get(lane.rsplit("_recent", 1)[0], "")
     where, scoped = _where_say(str(mode or ""), scoped)
-    #: The first question after a launch reads words while the search
-    #: model loads behind it, rather than waiting for it (27 s, measured).
-    later = "; the search by meaning was still loading, so it read words only" if loading else ""
+    later = _words_only(loading, off and not matched)
     if matched:
         found = f"{matched} {'note' if matched == 1 else 'notes'} matched"
         say("searched", f"{where}{f' {how}' if how and not scoped else ''}: {found}{later}.")
@@ -161,6 +167,7 @@ def lines(
     shape: str | None = None,
     context: bool = False,
     loading: bool = False,
+    meaning_off: bool = False,
     read_by: str = "",
     web_failed: str = "",
     told_none: bool = False,
@@ -188,7 +195,7 @@ def lines(
         say("searched", read_by)
         retrieval = False
     else:
-        retrieval = _search_say(say, intent, mode, matched, scoped, loading, when, told_none)
+        retrieval = _search_say(say, intent, mode, matched, scoped, loading, when, told_none, meaning_off)
     kind = (shape or "").split(":", 1)[-1]
     _answer_say(say, composed, model, matched, used, context, sent)
     #: One source has nothing to group or rank, so the shaping line and the "1 of the 1" count are skipped (L-chat-785).

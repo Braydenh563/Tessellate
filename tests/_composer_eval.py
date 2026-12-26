@@ -1195,7 +1195,8 @@ def run_ood() -> list[dict]:
             #: shifted row keeps the note's own words as `original` (decision 33), and those are what must be real.
             "grounded": all((g.get("original") if g.get("said") == "shifted" else g.get("sentence", "")) in by_id.get(g.get("note_id"), "") for g in shown),
             "no_answer": bool(_NO_ANSWER.search(text)),
-            "capability": bool(_CAPABILITY.search(text)),
+            #: Under an act the app has no tool for, and nowhere else: a tour under "who is Zed" is a stock line (L-chat-8503).
+            "capability": bool(_CAPABILITY.search(text)) == (result.get("out_of_domain") == "act"),
             "closest": not shown or "closest" in text.lower(),
         })
     return out

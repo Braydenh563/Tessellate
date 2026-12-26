@@ -30,6 +30,7 @@ _MINE = re.compile(r"^i(?:['’]ve| have|['’]m| am)?(?: just| now| finally)? (
 _NOT_A_THING = frozenset(
     "i you it this that these those there here he she they we who whom whose what which when where why how whether if can could would should do does did is are was were am has have had will "
     "please let lets remind tell show give list find search open make create add save note write set delete remove move change rename tag pin check compare draw sort help read start stop quiz "
+    "wen whn wehn hwen wat waht whta wut hwat wher whre wich whcih hwo hw wy whos whats wheres whens hows "
     "one ones first second third last other latter former thing things everything something nothing anything all none both some any no yes not".split()
 )
 #: "nope i dont need that", "you've got that wrong": said to Atlas, and no fact.
@@ -58,7 +59,8 @@ def _is_fact(text: str) -> bool:
     found = _FACT.match(text)
     if not found or not (found["rest"] or (found["verb"] or "").lower() in _WHOLE_VERBS):
         return False
-    return _names_a_thing(found["subject"]) and not _TURNED.match(found["rest"] or "")
+    #: "The longest run of days", "the start of the lease": the word names a thing there, and does nothing.
+    return _names_a_thing(found["subject"]) and not _TURNED.match(found["rest"] or "") and not re.match(r"of\b", found["rest"] or "", re.I)
 
 
 def _names_a_thing(subject: str) -> bool:

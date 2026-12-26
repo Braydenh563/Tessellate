@@ -21,7 +21,7 @@ import re
 from dataclasses import replace
 from datetime import date
 
-from tessellate.ai import composer_cards, composer_day_said, composer_frame, composer_rank, factgraph, filed_name, realise, recognise, study
+from tessellate.ai import composer_cards, composer_day_said, composer_frame, composer_overview, composer_rank, factgraph, filed_name, realise, recognise, study
 from tessellate.ai import composer_compose as compose
 from tessellate.ai import composer_quiz_set as quiz_set
 from tessellate.ai.composer_decks import (
@@ -45,6 +45,7 @@ from tessellate.ai.composer_study_base import (
     _FILLER,
     Ctx,
     Reply,
+    _body_matches,
     _link,
     _target,
     _titled_as,
@@ -76,6 +77,10 @@ def owns(question: str, history: list[dict]) -> bool:
     return _last_header(last) is not None or resumes(question, history or [])
 
 
+#: The words a note of a line or two has at most.
+_SHORT_NOTE = 30
+
+
 def answer(ctx: Ctx) -> Reply | None:
     """A flashcard run's turn (composer_cards), else a study reader's."""
     got = composer_cards.answer(ctx, _flashcards)
@@ -95,13 +100,24 @@ def _answer(ctx: Ctx) -> Reply | None:
         kind, topic, count = found
         if kind.startswith("summary"):
             level = -1 if (brief or kind == "summary-brief") else 1 if (detail or ctx.follow_kind == "more") else 0
-            return _summary(ctx, topic, level)
+            return None if level == 0 and _told_whole(ctx, topic) else _summary(ctx, topic, level)
         if kind == "terms":
             return _terms(ctx, topic, more=ctx.follow_kind == "more")
         if kind == "flash":
             return replace(_flashcards(ctx, topic), study=None)  # kept only on "save them" (L-chat-758)
         return _start_quiz(ctx, topic, count)
     return _retry_quiz(ctx) if _retrying(ctx, question) else _continue_quiz(ctx)
+
+
+def _told_whole(ctx: Ctx, topic: str) -> bool:
+    """A subject held in notes of a line or two ("give me a summary of the allotment") is told as one piece by the digest: a
+    list of them is the notes again, each cut in two by its own link (L-chat-8503). "My allotment notes" asks for the list."""
+    if not composer_overview.topic(ctx.question) or re.search(r"\bnotes?\b", topic or "", re.I) or _bullets_asked(ctx.question):
+        return False
+    found = topic_notes(topic, ctx, limit=8)
+    if len(found) == 1 and len(str(found[0].get("content") or "").split()) < 2:
+        found += _body_matches(study.content_stems(topic), ctx, 8)  # a note that is only the name, and the notes that say things of it
+    return len(found) > 1 and all(len(str(n.get("content") or "").split()) <= _SHORT_NOTE for n in found)
 
 
 def _length_ask(ctx: Ctx) -> tuple[str, bool, bool]:
@@ -178,9 +194,12 @@ def _several(ctx: Ctx, topic: str) -> Reply | None:
     """A subject several notes are about ("summarise harbor") is one summary of
     them, the defining note first, never the lead note alone (G11)."""
     found = topic_notes(topic, ctx, limit=6)
+    if len(found) == 1 and _bullets_asked(ctx.question) > sum(len(sents) for _t, sents in study.summary(str(found[0].get("content") or ""), 1)):
+        #: Three points were asked for and the note named for the subject holds one: the notes that say it hold the rest.
+        found += [n for n in _body_matches(study.content_stems(topic), ctx, 6) if n is not found[0]]
     if len(found) < 2 or re.search(r"\bthis\b", topic or "", re.I):
         return None
-    if any(composer_frame.note_title(n).lower() == (topic or "").strip().lower() for n in ctx.notes):
+    if not _bullets_asked(ctx.question) and any(composer_frame.note_title(n).lower() == (topic or "").strip().lower() for n in ctx.notes):
         return None
     return _summaries(ctx, found, _subject(topic))
 
@@ -296,21 +315,21 @@ def _bullets_asked(question: str) -> int:
     return int(n) if n.isdigit() else _COUNT_WORDS[n]
 
 
+def _points(note: dict) -> list[str]:
+    """A note's sentences, each a point linked to it; a note of one line is its own point."""
+    content = str(note.get("content") or "").strip()
+    if sents := [x for _t, group in study.summary(content, 1) for x in group]:
+        return [f"{_link(note)}: {_stopped([x])}" for x in sents]
+    return [f"[{_stopped([content.lstrip('# ')])}](#/notes/{note.get('id')})"] if content else []
+
+
 def _bulleted(notes: list[dict], n: int, subject: str) -> Reply:
     """Exactly `n` bullets over `notes`: each note's first sentence, then its next, round and round, so one note
     never fills the list while another is left out."""
-    pools = []
-    for note in notes:
-        parts = study.summary(str(note.get("content") or ""), 1)
-        sents = [x for _t, group in parts for x in group] or []
-        if sents:
-            pools.append((note, [_stopped([x]) for x in sents]))
-    lines = []
-    for depth in range(max((len(p[1]) for p in pools), default=0)):
-        lines += [f"- {_link(note)}: {texts[depth]}" for note, texts in pools if depth < len(texts)]
-    lines = lines[:n]
+    pools = [_points(note) for note in notes]
+    lines = [f"- {texts[depth]}" for depth in range(max(map(len, pools), default=0)) for texts in pools if depth < len(texts)][:n]
     about = f" of your {subject} notes" if subject else ""
-    return Reply(f"The short version{about}, in {realise.count_word(len(lines))} points:\n\n" + "\n".join(lines))
+    return Reply(f"The short version{about}, in {realise.count_word(len(lines))} point{'' if len(lines) == 1 else 's'}:\n\n" + "\n".join(lines))
 
 
 def _summaries(ctx: Ctx, notes: list[dict], subject: str = "") -> Reply:

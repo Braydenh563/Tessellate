@@ -193,7 +193,7 @@ def _by_words(session: Session, text: str, lean: str) -> Choice:
         return Choice(NOTES, sure=together or not fits)
     if guide_outside.about_the_world(text):
         return Choice(NEITHER)
-    return Choice(APP if lean == APP else NOTES, sure=lean == APP or not topics)
+    return Choice(APP if lean == APP else NOTES, sure=lean == APP or not fits)
 
 
 def _foreign(text: str) -> bool:

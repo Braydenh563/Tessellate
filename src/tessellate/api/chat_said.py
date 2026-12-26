@@ -638,7 +638,7 @@ def _asked_before(req: _StreamRequest) -> list[str]:
     the question it leans on, once each."""
     asked: list[str] = []
     for turn in composer_dialogue._standing([t for t in (req.history or [])[-3:] if str(t.get("question") or "").strip()]):
-        if turn["question"] not in asked and not composer_dialogue._MORE.match(turn["question"]):
+        if turn["question"] not in asked and not composer_dialogue.asks_more(turn["question"]):
             asked.append(turn["question"])
     return asked
 
@@ -748,14 +748,12 @@ def _awareness(req: _StreamRequest) -> composer_aware.Awareness:
 
 
 def _search_footer(prepared: dict, result: dict) -> str:
-    """How a miss was searched (words only, meaning off or loading). An app-tool
-    answer ("undo") never read the notes, so it carries none (Z64)."""
-    if result.get("shape") == "help":
+    """A miss while the search by meaning still loads is worth asking again. Search by meaning off is the person's own
+    choice, said in the Why trail and not under every miss (L-chat-8503). An app-tool answer ("undo") never read the
+    notes, so it carries none (Z64)."""
+    if result.get("shape") == "help" or not prepared.get("meaning_loading"):
         return ""
-    for key in ("meaning_loading", "meaning_off"):
-        if prepared.get(key):
-            return "\n\n" + composer_digest_sentences.PHRASES[key]
-    return ""
+    return "\n\n" + composer_digest_sentences.PHRASES["meaning_loading"]
 
 
 def _more_diagram_events(req: _StreamRequest) -> list | None:

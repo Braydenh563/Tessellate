@@ -210,6 +210,13 @@ def for_voice(seed: str, voice) -> tuple[str, tuple[tuple[str, ...], tuple[str, 
     return key, (calls, (one,) if one else ())
 
 
+def _one_fact(text: str, quotes: Iterable[str]) -> bool:
+    """Whether the answer is one fact in a note's words, so where it came from can follow it. Under what several notes say
+    that is a stock line in the middle of it (L-chat-8503)."""
+    held = [q for q in quotes if q]
+    return len(held) == 1 and "\n" not in text and text.endswith(".") and " note" not in text and _quoted(text, held)
+
+
 def reword(text: str, *, key: str, turn: int = 0, recent: Iterable[str] = (), quotes: Iterable[str] = (),
            voice: tuple[tuple[str, ...], tuple[str, ...]] = ((), ()), dressed: bool = False) -> tuple[str, str]:
     """(`text` with its composer lead said another way, the shape read) or
@@ -230,10 +237,8 @@ def reword(text: str, *, key: str, turn: int = 0, recent: Iterable[str] = (), qu
         if not _kept(slots, out):
             return text, ""
         return "\n\n".join([*paras[:i], out, *paras[i + 1:]]), shape
-    first = paras[0] if paras else ""
-    if not dressed and _quoted(first, quotes) and "\n" not in first and first.endswith(".") and " note" not in first:
-        tail = lead("found", {}, key=key, turn=turn, recent=said, voice=voice)
-        return "\n\n".join([first + tail, *paras[1:]]), "found"
+    if not dressed and _one_fact(text, quotes):
+        return text + lead("found", {}, key=key, turn=turn, recent=said, voice=voice), "found"
     return text, ""
 
 

@@ -769,7 +769,8 @@ def _why(req, prepared, grounding, composing, will_answer, tools_only, ollama_ru
     return why.lines(
         intent=prepared["intent"],
         mode=prepared.get("search_mode"),
-        matched=len(prepared.get("raw_results") or []),
+        #: A space or a template by that name is listed, and is no note that matched ("None of your notes mention work").
+        matched=sum(getattr(row, "kind", None) not in ("space", "template") for row in prepared.get("raw_results") or []),
         used=len({str(row.get("note_id")) for row in grounding if isinstance(row.get("note_id"), int)} | linked),
         when=prepared.get("when_phrase"),
         scoped=bool(req.body.attached_notes_only or req.body.note_ids),
@@ -778,6 +779,7 @@ def _why(req, prepared, grounding, composing, will_answer, tools_only, ollama_ru
         shape=shape,
         context=will_answer and ollama_running and _asks_capability(req, prepared),
         loading=bool(prepared.get("meaning_loading")),
+        meaning_off=bool(prepared.get("meaning_off")),
         read_by=str(prepared.get("read_by") or ""),
         told_none=bool(prepared.get("raw_results")) and not prepared.get("notes"),
         marks=marks,

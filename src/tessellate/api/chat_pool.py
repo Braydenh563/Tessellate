@@ -74,7 +74,7 @@ def _widened(session: Session, question: str, entries: list, scope: str = "") ->
     from tessellate.ai import composer_overview
 
     extra = _picture_notes(session, composer.subject_terms(question)) + _decision_notes(session, question)
-    subject = composer_overview.topic(question)
+    subject = composer_overview.topic(question) or composer_overview.named_alone(question)
     if subject:
         #: The notes filed under the subject (its category, its tag) come first:
         #: a keyword rank by how often a word repeats put a note that says
