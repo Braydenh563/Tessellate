@@ -298,7 +298,7 @@ _TOPIC = (
     (rf"\b{_ASK} to (.+)", "Could you please {}?"),
     (r"\b(?:asking|to ask) (?:him |her |them )?about (.+)", "I wanted to ask about {}."),
     (
-        r"\b(?:saying|to say|telling (?:him|her|them)|to tell (?:him|her|them)|to let (?:him|her|them) know)(?: that)? (.+)",
+        r"\b(?:saying|to say|announcing|informing (?:him|her|them)|telling (?:him|her|them)|to tell (?:him|her|them)|to let (?:him|her|them) know)(?: that)? (.+)",
         "I wanted to let you know that {}.",
     ),
     (r"\bto (introduce|announce) (.+?)(?= to (?:our |the )?(?:customers|clients|team|staff)\b|$)", "I'm writing to {} {}."),
@@ -384,14 +384,20 @@ def _new_year(ask: Ask) -> Letter:
     return _wishes(ask, "Happy new year", body)
 
 
+#: "Priya covers invoices": who has what while the writer is away.
+_COVERS = re.compile(r"\b(?:and )?([A-Z][a-z'-]{1,20}) (?:covers|is covering|will (?:cover|handle|deal with|look after)|is handling|handles|looks after) (?:the |my )?([\w ]{3,30}?)(?=$|[,.]| and\b| while\b)")
+
+
 def _away(ask: Ask) -> Letter:
     until = ask.when() or "[return date]"
-    cover = (ask.find(r"\b(?:go(?:es)?|contact|speak|talk|ask|email|call|ring|directed|sent?|forwarded)(?: \w+){0,2}? (?:to )?([a-z][a-z'-]{1,20})$") or ask.find(r"\burgent\b.*?\b(?:to|contact|ask|email|call|ring) ([a-z][a-z'-]{1,20})\b") or "[name]").removeprefix("to ")
+    cover = (ask.find(r"\b(?:go(?:es)?|contact|speak|talk|ask|email|call|ring|directed|sent?|forwarded)(?: \w+){0,2}? (?:to )?([a-z][a-z'-]{1,20})$") or ask.find(r"\burgent\b.*?\b(?:to|contact|ask|email|call|ring) ([a-z][a-z'-]{1,20})\b") or ask.find(r"\b(?:contact|email|call|ring) (?!me\b|my\b|us\b|the\b|for\b)([a-z][a-z'-]{1,20})\b") or "[name]").removeprefix("to ")
     cover = cover if cover.startswith("[") else upper_first(cover)
     body = [
         f"Thanks for your message. I'm away at the moment and will be back on {until}.",
         f"I'll reply when I return. If it's urgent, please contact {cover} at [email].",
     ]
+    if found := _COVERS.search(ask.text):
+        body[1] = f"I'll reply when I return. For {found[2].strip()}, please contact {found[1]} at [email]."
     return Letter("Out of office", body, "Kind regards", "Hello")
 
 
@@ -516,6 +522,10 @@ def _apology(ask: Ask) -> Letter:
 
 
 def _thanks(ask: Ask) -> Letter:
+    if ask.has(r"\bteacher\b") and ask.has(r"\b(?:kids?|child(?:ren)?|son|daughter)'?s?\b"):
+        body = ["Thank you for everything you've done for [child's name] this term. Your patience and encouragement have made a real difference, and it shows at home.",
+                "I hope you get a restful break. You've earned it."]
+        return Letter("Thank you", body, "With thanks", offer="")
     what = ask.find(r"\b(?:thank\w*(?: you)?|thanks)\b.*?\bfor (?!(?:my )?(?:boss|friend|manager|teacher|mum|mom|dad|grandma|grandpa|nan)\b)(.+)")
     if told := composer_told.to_them(ask.told()):
         return Letter("Thank you", [f"Thank you so much. {upper_first(told)}", "It has made a real difference, and I didn't want to let it pass without saying so."], "With thanks", offer="")
@@ -708,7 +718,7 @@ _MASS = r"(?i)\b(?:mould|mold|damp|noise|mice|rats|ants|cockroaches|condensation
 
 
 def _repair(ask: Ask) -> Letter:
-    fault = _fault(ask) or "[what is wrong]"
+    fault = _fault(ask) or topic(ask)[1] or "[what is wrong]"
     since = ask.find(r"\b(since (?:last |this )?\w{3,12}|for (?:\d+|a|two|three|a few) (?:days?|weeks?|months?))")
     since = proper(since)
     soon = ask.find(r"\b(today|tomorrow|this week|by \w+day|before the weekend|next week)\b")
@@ -844,6 +854,14 @@ def _closing(stated: str) -> str:
     return "Thank you, I appreciate it." if stated.endswith("?") else "Let me know if you have any questions."
 
 
+def _next_door(ask: Ask) -> Letter:
+    """A note through the neighbour's door about something of theirs: friendly first, and no accusation."""
+    about = to_you(ask.find(r"\b(?:about|regarding) (.+)") or "[what it is]")
+    body = [f"Just a friendly note about {about}. I know it's easily done, so no hard feelings.",
+            "Would you mind sorting it when you get a chance? If it helps to talk it over, please knock."]
+    return Letter("", body, "Thanks so much", "Hi there", "")
+
+
 def _general(ask: Ask) -> Letter:
     if (told := _telling(ask)) is not None and ask.has(r"\b(?:text|message|sms|note)\b"):
         return told
@@ -870,6 +888,7 @@ _KINDS = (
     (r"\bneighbou?rs?\b(?=.*\b(?:party|build\w*|works?|drill\w*|renovat\w*|scaffold\w*|noise)\b)(?!.*\bcomplain)(?!.*\b(?:their|his|her) (?:party|noise|dog|music))|\b(?:party|building work|works?)\b.*\bneighbou?rs?\b", _notice),
     (r"\bcover(?:ing)? letter\b|\bjob application\b|\bapply(?:ing)? for (?:a |the )?(?:job|role|position)", _cover),
     (r"\b(?:sorry|apologi[sz]\w*)\b(?: to (?:my |a |an |the |our )?\w+(?: \w+)?)?(?: that| because| for)? i \w+", _apology),
+    (r"\bnote\b(?=.*\bneighbou?rs?\b)(?=.*\babout\b)|\bneighbou?rs?\b.*\bnote\b.*\babout\b", _next_door),
     (r"\bget well\b|\bfeel(?:ing)? better\b", _get_well),
     (r"\bfarewell\b|\bgoodbye\b|\bwho is leaving\b", _farewell),
     (r"\bnew year\b", _new_year),
