@@ -98,14 +98,14 @@ async function measure([id, flat]) {
     for (const call of at(x)) if (call.kind === 'sprite' && call.whole && call.name !== 'moon' && Math.abs(call.turn) < 1) {
       const [cx, cy] = [call.x + call.w / 2, call.y + call.h / 2];
       const top = [cx + Math.sin(call.turn) * call.h / 2, cy - Math.cos(call.turn) * call.h / 2];
-      const one = (out.hangs[`${call.name} ${x} ${Math.round(top[0] / 8)} ${Math.round(call.h / 40)}`] ||= { name: call.name, x: [], y: [], turn: [], tall: [] });
-      one.x.push(top[0]); one.y.push(top[1]); one.turn.push(call.turn); one.tall.push(call.h);
+      const one = (out.hangs[`${call.name} ${x} ${Math.round(top[0] / 8)} ${Math.round(call.h / 40)}`] ||= { name: call.name, x: [], y: [], turn: [], tall: [], foot: [] });
+      one.x.push(top[0]); one.foot.push(cx - Math.sin(call.turn) * call.h / 2); one.y.push(top[1]); one.turn.push(call.turn); one.tall.push(call.h);
     }
   };
   const swing = kit.t;
   for (const part of out.travels ? [0, 0.2, 0.4, 0.6, 0.8, 1] : [0]) { for (let i = 0; i < 12; i += 1) { kit.t += 0.25; hung(Math.round(Math.min(reach, 8000) * part)); } await nap(); }
   kit.t = swing;
-  out.hangs = Object.values(out.hangs).map((one) => ({ name: one.name, seen: one.x.length, off: +Math.max(Math.max(...one.x) - Math.min(...one.x), Math.max(...one.y) - Math.min(...one.y)).toFixed(2), turn: +Math.max(...one.turn.map(Math.abs)).toFixed(3), bends: Math.max(...one.tall) - Math.min(...one.tall), above: Math.max(...one.y) < 0 }));
+  out.hangs = Object.values(out.hangs).map((one) => ({ name: one.name, seen: one.x.length, foot: +(Math.max(...one.foot) - Math.min(...one.foot)).toFixed(2), off: +Math.max(Math.max(...one.x) - Math.min(...one.x), Math.max(...one.y) - Math.min(...one.y)).toFixed(2), turn: +Math.max(...one.turn.map(Math.abs)).toFixed(3), bends: Math.max(...one.tall) - Math.min(...one.tall), above: Math.max(...one.y) < 0 }));
   //: Each flame, by what is drawn after it and where the floor (or the ground) under it begins.
   out.fires = [];
   if (out.travels) for (let x = 0; x <= Math.min(reach, 9000) && out.fires.length < 4; x += 300) {

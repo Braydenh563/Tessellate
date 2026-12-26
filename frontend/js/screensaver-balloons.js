@@ -255,7 +255,10 @@
     };
     function river(stage, k) {
       const { sky } = k.world;
-      stage.sprite(k.sheet, cells.puff, k.size[0] * 0.5 - 150 * Math.sin(k.cam.x * 0.0008), 792, k.size[0] * 1.5, 54, -0.03, mix(sky.low, sky.mid, 0.4), 0.95);
+      //: Reaches of it end to end, each fading into the next, that go by at the valley's own pace.
+      const reach = k.size[0] * 0.75;
+      const from = -((k.cam.x * 0.14) % reach + reach) % reach;
+      for (let i = 0; i < 4; i += 1) stage.sprite(k.sheet, cells.puff, from + i * reach, 792, reach * 2, 54, -0.03, mix(sky.low, sky.mid, 0.4), 0.8);
     }
     function flown(stage, k, one, t) {
       const { world, size } = k;

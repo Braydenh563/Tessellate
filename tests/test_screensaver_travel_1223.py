@@ -37,6 +37,8 @@ ENDLESS = ("deep", "night", "lake", "dusk", "meadow", "paper", "tiles", "atlanti
 BOUNDED = ("home", "rain", "train")
 #: Let go, and hanging from nothing: a paper lantern on the air or the water, a page that got out of its book.
 LOOSE = {"papers", "page"}
+#: Hangs from nothing either: it stands on the floor and rocks, so it is its foot that stays.
+ROCKS = {"rocker"}
 #: So far off that no walk moves them: only what is in the sky, and only behind all that stands on the ground.
 SKY = {"moon", "milky", "star", "glow", "disc", "cloud", "meteor", "tail", "streak"}
 
@@ -143,8 +145,10 @@ def test_each_start_is_another_place(seen, name):
 def test_what_hangs_turns_about_its_hook(seen, name):
     """The owner: the clock's "stick attached to the ball moving funkily at the top". Its top stays; it does not bend.
     A paper cloud's thread is slid along from above the picture, where its top is not seen."""
-    loose = [one for one in seen[name]["hangs"] if one["name"] not in LOOSE and one["turn"] and (one["off"] > 0.6 and not one["above"] or one["bends"] > 0.01)]
+    loose = [one for one in seen[name]["hangs"] if one["name"] not in LOOSE | ROCKS and one["turn"] and (one["off"] > 0.6 and not one["above"] or one["bends"] > 0.01)]
     assert not loose, f"{name}: {loose}"
+    slid = [one for one in seen[name]["hangs"] if one["name"] in ROCKS and one["foot"] > 0.6]
+    assert not slid, f"{name}: rocks off the place it stands: {slid}"
 
 
 def test_the_clocks_pendulum_swings_a_little_and_is_one_piece(seen):
