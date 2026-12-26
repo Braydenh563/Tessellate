@@ -148,3 +148,29 @@ GAPS_LATE_TOPICS.append(
     }
 )
 GAPS_LATE_META["tab-order"] = {"title": "Changing the order of the tabs", "path": "Drag a tab, or right-click or hold one"}
+
+#: L-chat-8402: what Chat answers that no note holds, with no model running.
+GAPS_LATE_TOPICS.append(
+    {
+        "id": "ask-anything",
+        "keywords": (
+            "general questions", "general knowledge", "ask anything", "what can chat answer without a model", "teach me something",
+            "write an email without a model", "homework help", "questions not in my notes", "built-in reference", "chat without a model",
+        ),
+        "body": (
+            "Chat answers more than your notes, with no model and nothing sent anywhere. Your notes always come first.\n"
+            "## Learn and look up\n- \"Teach me the quadratic equation\", \"how do volcanoes form\" or \"what is inflation\"; add \"like I'm 5\" for plainer words.\n"
+            "- Words, capitals, dates, what a short form stands for, or \"3 facts about Mars\".\n"
+            "## Work out\n- Equations with their steps, percentages, savings, bills to split and sums told as a story.\n"
+            "- \"Quiz me on fractions\" or on capitals gives practice with the answers underneath.\n"
+            "## Write and fix\n- Emails, letters, speeches, poems, plans, packing lists and short code; gaps in [brackets] are yours to fill.\n"
+            "- Paste text after a colon to shorten it, correct it, or make it polite, formal or plainer: \"make this shorter: ...\".\n"
+            "## Get advice\n- \"My sink is blocked, what do I do\" or \"how do I ask for a raise\" gives steps. \"Tea or coffee\" weighs the two.\n"
+            "## Know where it came from\n- An answer from outside your notes ends with General knowledge, not from your notes, and names its source.\n"
+            "- What it does not know it says, with a link to web search and to connecting a model.\n"
+            "- A model adds free conversation, longer writing and anything beyond the built-in reference."
+        ),
+        "badge": {"label": "Chat", "tab": "chat"},
+    }
+)
+GAPS_LATE_META["ask-anything"] = {"title": "Asking about anything, with no model", "path": "Chat tab"}

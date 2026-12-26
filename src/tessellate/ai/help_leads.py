@@ -84,6 +84,7 @@ TOPIC_LEADS: dict[str, str] = {
     "manage-categories": "Make, rename, merge, split or delete categories without losing notes.",
     "tidy": "Reviews that find loose ends in your notes and help you fix them, with no AI.",
     # Asking Atlas
+    "ask-anything": "Chat answers general questions, sums and writing with no model running.",
     "ask-chat": "Ask questions about your notes and get answers that show where they came from.",
     "answers-from-notes": "Get answers quoted from your own notes when the AI is off or not running.",
     "ask-answerer": "Choose whether plain Ask uses your model or quotes your notes.",

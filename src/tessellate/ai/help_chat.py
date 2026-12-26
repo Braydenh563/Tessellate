@@ -176,7 +176,7 @@ MAX_HISTORY_TURN_CHARS = 4000
 TAB_TOPICS: dict[str, tuple[str, ...]] = {
     "dashboard": ("dashboard",),
     "notes": ("capture", "memory"),
-    "chat": ("ask-chat", "skills"),
+    "chat": ("ask-chat", "ask-anything", "skills"),
     "graph": ("graph",),
     "library": ("library", "files-images", "whiteboard"),
     "documents": ("documents",),
