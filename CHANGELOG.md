@@ -10,6 +10,11 @@ below). Versioning is `0.x` while the app stabilises.
 - Promises: an action item with somebody's name beside it in a meeting ("Send the form @Priya by Friday") is something they owe you, settled by its tick or by a later note. Yours stay in Tasks.
 - Reminders: a reminder that says only "Priya" brings the notes and the promises of the one Priya you have, and of nobody when there are two.
 - Meetings: the sheet of a meeting still to come opens with Before you meet: what the last one decided and left open (tick it there), what you and each person coming still owe each other, and a birthday within a week. Read from your notes, with no AI.
+- Ask and Chat, with or without a model: "when am I next meeting Priya", "when did I last meet Tomas", "who was in the budget meeting", "what did we decide in it" and "what's still open from it" are answered from the meeting's own date, names and lists, not from whichever note named them.
+- The morning briefing and the dashboard's day name today's meetings, with the time and who is coming; the briefing adds what the last one left open.
+- Ask and Chat: "summarise the harbour sync" and "how did the budget meeting go" tell what a meeting came to: its notes, decisions and open items. "Who have I met this month" lists each person with the last time.
+- Ask and Chat: "prepare me for my next meeting" says how the last one ended, what is open with each person coming and a birthday near.
+- Agenda answers ("what is on tomorrow", "what meetings do I have this week"): a meeting is listed by its title and time, once, not as "Date: 2026-12-27 14:00"; and a note that opens with properties is named by its heading, not "your --- note".
 - Meetings: Remind me, in the sheet of a meeting to come, sets a reminder ten minutes before it. Change the meeting's date or title and the reminder changes with it; when it rings, its brief is about everybody coming.
 - Meetings: a name picked with @ reads as the name in an action item and in the reminder made from it, not as [[@Name]].
 - Meetings: an action item's box in the sheet can be ticked, with Undo, and its reminder is done with it.
