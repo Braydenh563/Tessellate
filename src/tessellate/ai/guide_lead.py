@@ -158,11 +158,11 @@ _OPENINGS = (
     (re.compile(r"\btour\b", re.I), "tour", ""),
     (re.compile(r"\b(?:switch|change|go)\b.{0,15}\bspaces?\b", re.I), "spaces", r"Switch"),
     (re.compile(r"\baction items?\b", re.I), "meetings", r"Write an action item"),
-    (re.compile(r"\bsearch\b.{0,12}\bby\b|\boperators?\b", re.I), "search", r"Operators"),
+    (re.compile(r"\bsearch\b.{0,12}\bby\b|\boperators?\b", re.I), "search", r"Typed filters"),
     (re.compile(r"\btags?\b.{0,15}\b(?:as i (?:type|write)|while i (?:type|write))", re.I), "tags-categories", r"Type #word"),
     (re.compile(r"\b(?:do|can|to) (?:i |you )?(?:tag|add (?:a )?tags? to) (?:a|my|one|the|this) note\b", re.I), "tags-categories", r"Type #word"),
-    (re.compile(r"\b(?:do|work out|calculate)\b.{0,6}\bsums?\b", re.I), "calculator", r"Sum takes"),
-    (re.compile(r"\b(?:get to|open|find)\b.{0,10}\bcalculator\b", re.I), "calculator", r"Open it from"),
+    (re.compile(r"\b(?:do|work out|calculate)\b.{0,6}\bsums?\b", re.I), "calculator", r"Do a sum"),
+    (re.compile(r"\b(?:get to|open|find)\b.{0,10}\bcalculator\b", re.I), "calculator", r"Do a sum"),
     #: The four chat controls the audit found led by another topic's sentence (L-chat-560): each names the topic and its own line.
     (re.compile(r"\bwhat\b.{0,12}\bevidence\b", re.I), "why-this-answer", r"Under an answer"),
     (re.compile(r"\bregenerat\w*\b|\brun (?:an answer )?again\b", re.I), "chat-controls", r"Each message"),
@@ -171,9 +171,9 @@ _OPENINGS = (
     #: Audit A42 (L-chat-806): five questions led by a topic's first sentence, which answered another one.
     (re.compile(r"\b(?:change|switch|pick|choose|set)\b.{0,15}\bpersona\b", re.I), "personas", r"Pick one"),
     (re.compile(r"\bthinking words\b", re.I), "personas", r"Each persona also has thinking words"),
-    (re.compile(r"\b(?:leaves?|leaving|leave|sent|sends?)\b.{0,12}\b(?:my|this|the) (?:computer|machine|device)\b", re.I), "privacy", r"The app binds"),
+    (re.compile(r"\b(?:leaves?|leaving|leave|sent|sends?)\b.{0,12}\b(?:my|this|the) (?:computer|machine|device)\b", re.I), "privacy", r"The app sends no usage data"),
     (re.compile(r"\bwhat happens\b.{0,15}\b(?:no|without a|without any) (?:model|ai)\b", re.I), "troubleshooting", r"With no model"),
-    (re.compile(r"\b(?:can|does|do|will)\b.{0,12}\b(?:read|see|access|know)\b.{0,12}\b(?:my|the|all my) (?:notes|notebook)\b", re.I), "ask-chat", r'"Ask your notebook"'),
+    (re.compile(r"\b(?:can|does|do|will)\b.{0,12}\b(?:read|see|access|know)\b.{0,12}\b(?:my|the|all my) (?:notes|notebook)\b", re.I), "ask-chat", r'"Ask your notes"'),
 )
 _OFF = re.compile(r"\b(?:turn|switch|shut|get rid of|disable|hide|stop)\b.{0,10}\boff\b|\b(?:turn off|switch off|disable|hide|get rid of)\b", re.I)
 _OFF_SENTENCE = re.compile(r"\bOff\b|\bturn(?:ed)? off\b")
