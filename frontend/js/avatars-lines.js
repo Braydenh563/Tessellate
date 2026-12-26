@@ -338,6 +338,7 @@
   const PROFILE_LOOK_PARTS = [
     newPart("costume", "Costume", "Figure"),
     newPart("kind", "Kind", "Figure"),
+    newPart("coat", "Creature's colour", "Figure"),
     ["look", "Look", () => ["masculine", "feminine", "neutral"], "Figure"],
     newPart("build", "Build", "Figure"),
     ["skin", "Skin", () => NAME_MARK_SKIN_KINDS, "Figure"],

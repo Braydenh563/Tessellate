@@ -35,7 +35,7 @@ const draw = (style, seed = "Marisol", mode = "figure", size = 64) => { K.st.nam
 
 def test_every_part_draws_something_of_its_own_and_has_a_name(tmp_path: Path):
     got = run(DRAW + """
-    const beside = { bottomtone: { bottoms: "trousers" }, hattone: { hat: "bucket" }, extratone: { neck: "scarf" }, sleeves: { outfit: "stripes" }, eyetone: { eyes: "round" } };
+    const beside = { coat: { kind: "fox" }, bottomtone: { bottoms: "trousers" }, hattone: { hat: "bucket" }, extratone: { neck: "scarf" }, sleeves: { outfit: "stripes" }, eyetone: { eyes: "round" } };
     const bare = { outfit: "tee", hair: "none", hat: "none", eyewear: "none", hand: "none", beard: "none", marks: "none", mood: "none", skin: "peach" };
     const out = {};
     for (const [key, label, options] of PROFILE_LOOK_PARTS) {
@@ -99,8 +99,11 @@ def test_a_shuffle_keeps_what_was_picked_and_what_the_name_says(tmp_path: Path):
         ("red panda in a yellow raincoat", {"kind": "redpanda", "outfit": "raincoat", "outfittone": "mustard"}),
         ("blonde girl, green eyes, blue hoodie, sunglasses", {"kind": "person", "look": "feminine", "hairtone": "blond", "eyetone": "green", "outfit": "hoodie", "outfittone": "blue", "eyewear": "shades"}),
         ("robot holding a flower", {"kind": "robot", "hand": "flower"}),
-        ("a black cat with round glasses and a red scarf", {"kind": "cat", "eyewear": "glasses", "neck": "scarf", "extratone": "red"}),
+        ("a black cat with round glasses and a red scarf", {"kind": "cat", "coat": "black", "eyewear": "glasses", "neck": "scarf", "extratone": "red"}),
         ("curly hair, freckles and a long beard", {"hair": "curls", "marks": "freckles", "beard": "longbeard"}),
+        ("blue fox", {"kind": "fox", "coat": "blue"}),
+        ("make the raincoat pink", {"outfit": "raincoat", "outfittone": "pink"}),
+        ("I would really love a cat", {"kind": "cat"}),
         ("quarterly budget", {}),
         ("", {}),
     ],
@@ -128,6 +131,9 @@ def test_words_become_the_parts_they_name(words: str, parts: dict, tmp_path: Pat
         ("green eyes, not angry", {"eyetone": "green", "mood": "none"}, ["green eyes", "not angry"]),
         ("bald and barefoot, no clothes", {"hair": "none", "shoes": "none", "outfit": "none"}, ["bald", "barefoot", "no clothes"]),
         ("not just a wizard", {"costume": "oldwizard"}, ["grey-bearded wizard"]),
+        ("ditch the hat", {"hat": "none"}, ["no hat"]),
+        ("get rid of the shades", {"eyewear": "none"}, ["no shades"]),
+        ("wings off, scarf on", {"back": "none", "neck": "scarf"}, ["no wings", "scarf"]),
         ("no idea", {}, []),
     ],
 )
@@ -135,6 +141,20 @@ def test_no_without_and_not_take_a_part_off(words: str, parts: dict, said: list,
     """"no hat" drew a bucket hat, and "not a wizard" a wizard."""
     got = run(f"console.log(JSON.stringify(AvatarKit.nameMarkFromWords({json.dumps(words)})));", tmp_path)
     assert got == {"style": parts, "said": said}
+
+
+def test_a_part_taken_off_is_gone_from_the_drawing(tmp_path: Path):
+    """A dragon kept its own wings, and the cool mood its shades, under "None"."""
+    got = run(DRAW + """
+    const has = (style, mark) => draw(style).includes(mark);
+    console.log(JSON.stringify([has({ kind: "dragon" }, "nm-wing"), has({ kind: "dragon", back: "none" }, "nm-wing"),
+      has({ mood: "cool" }, "nm-eyewear"), has({ mood: "cool", eyewear: "none" }, "nm-eyewear"), draw({ kind: "fox" }) !== draw({ kind: "fox", coat: "blue" })]));
+    """, tmp_path)
+    assert got == [True, False, True, False, True]
+
+
+def test_a_colour_alone_is_for_the_whole_of_it(tmp_path: Path):
+    assert run('console.log(JSON.stringify(AvatarKit.nameMarkFromWords("can you make him blue instead").whole));', tmp_path) == "blue"
 
 
 def test_words_change_only_the_parts_they_name(tmp_path: Path):

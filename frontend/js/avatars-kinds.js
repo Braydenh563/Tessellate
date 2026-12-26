@@ -332,5 +332,8 @@
     const top = Number(bodyPath.match(/^M\S+ (\S+)/)[1]);
     return ctx.make("path", { ...look, d: bodyPath, pathLength: 100, "stroke-dasharray": "6 100", "stroke-dashoffset": -89, transform: `translate(4.8 ${((top + 26) * 0.15).toFixed(2)}) scale(0.85)` }, parent);
   };
-  Object.assign(K, { nmOutline, nmSheen });
+  //: A creature's colour is its own until one is picked, and so are its wings until "None" is.
+  const nmCoat = (creature, style) => K.NM_TONES[style.coat] || creature.head;
+  const nmWingOf = (reading, creature) => reading.wing || (reading.unwinged ? null : creature?.wing) || null;
+  Object.assign(K, { nmCoat, nmWingOf, nmOutline, nmSheen });
 })();

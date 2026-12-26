@@ -49,10 +49,13 @@
   }
 
   //: What the words became, or that they became nothing: said under the box, and to a screen reader.
-  function describe(input, note, { read, write }) {
-    const { style, said } = AvatarKit.nameMarkFromWords(input.value);
+  function describe(input, note, { read, write, seed }) {
+    const { style, said, whole } = AvatarKit.nameMarkFromWords(input.value);
+    //: A colour with no thing named ("make him blue"): a creature's own, or a person's clothes.
+    if (whole) style[AvatarKit.nameMarkTryOn({ ...read(), ...style }, () => nameMood(seed() || "You")).animal ? "coat" : "outfittone"] = whole;
     if (!Object.keys(style).length) {
-      note.textContent = input.value.trim() ? "None of those words is a part yet. Try a costume, an animal, or clothes and colours." : "";
+      note.textContent = input.value.trim() ? "None of those words is a part yet. Try a costume, an animal, or clothes and colours." : "Type what it should look like first.";
+      input.focus();
       return;
     }
     write(AvatarKit.nameMarkPutOn(read(), style));
@@ -95,7 +98,7 @@
     const id = `${host.id}-words`;
     const label = Object.assign(el("label", "stacked-label", one.who === "you" ? "Describe yourself" : "Describe it"), { htmlFor: id });
     const row = el("div", "row field-row");
-    const input = Object.assign(el("input", ""), { id, type: "text", maxLength: 160, placeholder: "A fox samurai with a lantern", autocomplete: "off" });
+    const input = Object.assign(el("input", ""), { id, type: "text", maxLength: 400, placeholder: "A fox samurai with a lantern", autocomplete: "off" });
     const go = Object.assign(el("button", "ghost", "Draw"), { type: "submit" });
     row.append(input, go, back);
     form.append(label, row, note);

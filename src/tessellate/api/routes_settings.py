@@ -72,6 +72,7 @@ class AvatarStyle(BaseModel):
     # The wider wardrobe (L-general-8500): what it is, a whole costume, and a
     # part or a colour each; "set" is "fresh" once Shuffle dresses the rest.
     kind: str = Field(default="", max_length=20, pattern=r"^[a-z]*$")
+    coat: str = Field(default="", max_length=20, pattern=r"^[a-z]*$")
     costume: str = Field(default="", max_length=20, pattern=r"^[a-z]*$")
     build: str = Field(default="", max_length=20, pattern=r"^[a-z]*$")
     eyes: str = Field(default="", max_length=20, pattern=r"^[a-z]*$")

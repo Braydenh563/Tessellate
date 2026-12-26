@@ -28,9 +28,9 @@
     mood: { happy: "smiling|cheerful|joyful", angry: "grumpy|cross", calm: "peaceful|chill", sleepy: "tired", love: "in love|loving", evil: "villain", cool: "cool", cute: "kawaii|adorable" },
   };
   //: A colour said before one of these is that thing's colour; "clothes" and the like are the garment's without choosing one.
-  const COLOUR_OF = { outfit: "outfittone", hat: "hattone", hair: "hairtone", bottoms: "bottomtone", neck: "extratone", back: "extratone" };
+  const COLOUR_OF = { kind: "coat", outfit: "outfittone", hat: "hattone", hair: "hairtone", bottoms: "bottomtone", neck: "extratone", back: "extratone" };
   const LOOSE = { outfittone: "clothes|outfit|top|clothing", hairtone: "hair|haired", eyetone: "eyes|eyed", bottomtone: "legs|bottoms", hattone: "headwear", skin: "skin|skinned" };
-  const COLOURS = { gray: "grey", gold: "mustard", golden: "mustard", yellow: "mustard", navy: "blue", violet: "purple", beige: "sand", tan: "sand", turquoise: "teal", crimson: "red", scarlet: "red", white: "cream", silver: "grey", lime: "green", peach: "coral", burgundy: "wine", maroon: "wine", ginger: "orange" };
+  const COLOURS = { black: "charcoal", gray: "grey", gold: "mustard", golden: "mustard", yellow: "mustard", navy: "blue", violet: "purple", beige: "sand", tan: "sand", turquoise: "teal", crimson: "red", scarlet: "red", white: "cream", silver: "grey", lime: "green", peach: "coral", burgundy: "wine", maroon: "wine", ginger: "orange" };
   const HAIR_COLOURS = { yellow: "blond", gold: "blond", golden: "blond", orange: "copper", grey: "silver", gray: "silver", charcoal: "black", wine: "red", violet: "purple" };
   const HAIR_ONLY = { blonde: "blond", blond: "blond", brunette: "brown", redhead: "copper", ginger: "copper" };
   const plainOf = (text) => String(text || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f'’]/g, "").replace(/\([^)]*\)/g, " ").replace(/[^a-z0-9]+/g, " ").trim();
@@ -61,12 +61,12 @@
 
   //: **"No", "without" and "not"** take the next thing off, past an "a", a colour or a word or two ("not a very tall hat"); "or", and an "and"
   //: after "without", carry it on to the one after ("without a hat or glasses").
-  const NOT = /^(no|not|without|never|nor|neither|isnt|arent|doesnt|dont|remove|lose|minus)$/;
+  const NOT = /^(no|not|without|never|nor|neither|isnt|arent|doesnt|dont|remove|lose|minus|ditch|drop)$/;
   const FILLER = /^(a|an|the|any|his|her|its|their|my|wearing|wear|have|having|with|is|be|too|very|so|really|kind|of|give|it|them|me)$/;
   //: Words that only name a part, so they mean something only when it is taken off, and words that say on their own that a part is bare.
   const NAMED = { costume: "costume|fancy dress|dressed up", shoes: "shoe|footwear", beard: "facial hair", eyewear: "eyewear", neck: "jewellery|jewelry", marks: "tattoo|make up|makeup|mark", hand: "anything in hand" };
   const BARE = { shoes: "barefoot|bare feet", hair: "bald|bald head", beard: "clean shaven", hand: "empty handed|empty hands|holding nothing" };
-  const THING_OF = Object.fromEntries(Object.entries(COLOUR_OF).slice(0, 4).map(([thing, tone]) => [tone, thing]));
+  const THING_OF = Object.fromEntries(Object.entries(COLOUR_OF).slice(1, 5).map(([thing, tone]) => [tone, thing]));
   const partIn = (list, phrase) => Object.keys(list).find((part) => list[part].split("|").includes(phrase));
   const singular = (phrase) => {
     const known = (one) => sayings().has(one) || partIn(NAMED, one) || partIn(BARE, one);
@@ -116,13 +116,23 @@
     return not.left > 0;
   }
 
-  const startsNot = (words, at) => (NOT.test(words[at]) ? words[at] : words[at] === "take" && words.slice(at + 1, at + 6).includes("off") ? "no" : "");
+  //: "Take the hat off", "get rid of the hat": said before it. "Hat off": said after.
+  const startsNot = (words, at) => {
+    if (NOT.test(words[at])) return words[at];
+    if (words[at] === "get" && words[at + 1] === "rid") return "no";
+    return words[at] === "take" && words.slice(at + 1, at + 6).includes("off") ? "no" : "";
+  };
+  const endsNot = (words, next) => (/^(off|gone|away)$/.test(words[next]) ? { word: "no", left: 0 } : null);
+  //: Ways of talking that hold a part's word and mean none: "I would love a cat", "a hat would be cool".
+  const TALK = /\b(i|we|id|would|you|really|also) (really )?(love|like)\b|\bwould (be|look) (so |really |very )?\w+/g;
 
   //: `{ style, said }`: the parts the words ask for ("none" for one taken off), and what was understood, in the order it was said.
   function nameMarkFromWords(text) {
-    const words = plainOf(text).split(" ").filter(Boolean);
+    const words = plainOf(text).replace(TALK, " ").split(" ").filter(Boolean);
     const [style, said] = [{}, []];
     let colour = "";
+    //: The colour's place in the last thing said, for "make the raincoat pink".
+    let last = "";
     let not = null;
     const off = {};
     const say = (word) => said.includes(word) || said.push(word);
@@ -140,7 +150,8 @@
       for (const [part, value] of sayings().get(phrase) || []) {
         const slot = part === "colour" ? value : COLOUR_OF[part];
         if (part !== "colour") keep(part, value);
-        if (colour && slot) keep(slot, colourFor(slot, colour));
+        if (colour && slot && value !== "person") keep(slot, colourFor(slot, colour));
+        last = slot && value !== "person" ? slot : last;
       }
     };
     const takeOff = (phrase, spoken) => {
@@ -162,6 +173,7 @@
       else if (HAIR_ONLY[word]) hairOnly(word);
       else if (isColour(word) && size < 2) colour = word;
       else {
+        if (size) not ||= endsNot(words, at + size);
         if (not && size) takeOff(phrase, words.slice(at, at + size).join(" "));
         else wear(phrase);
         if (not && !stillNot(not, words, at + (size || 1), size)) not = null;
@@ -170,9 +182,12 @@
       }
       at += 1;
     }
+    if (colour && !not && last) keep(last, colourFor(last, colour));
+    const whole = colour && !not && !last ? colourFor("coat", colour) : "";
+    if (whole) say(whole);
     //: A kind said beside a costume wears it ("a fox knight"), and a person's words choose a person only when nothing else did.
     if (style.kind === "person" && K.NM_COSTUMES[style.costume]) delete style.kind;
-    return { style, said };
+    return { style, said, ...(whole && { whole }) };
   }
 
   //: **Onto a style that is there already**: only the parts the words name change. A costume is its own clothes, so it takes the place of the

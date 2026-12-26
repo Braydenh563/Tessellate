@@ -74,7 +74,7 @@ def test_every_saved_figure_draws_as_it_did(tmp_path: Path) -> None:
 
 #: What the wider builder saves: every option of every part, worn over what shows it, and the Shuffle ("set": "fresh"), which saves only its
 #: number, so its lists are part of every figure saved with it.
-SHOWN = {"bottomtone": {"bottoms": "trousers"}, "hattone": {"hat": "bucket"}, "extratone": {"neck": "scarf"}, "sleeves": {"outfit": "stripes"}, "eyetone": {"eyes": "round"}}
+SHOWN = {"coat": {"kind": "fox"}, "bottomtone": {"bottoms": "trousers"}, "hattone": {"hat": "bucket"}, "extratone": {"neck": "scarf"}, "sleeves": {"outfit": "stripes"}, "eyetone": {"eyes": "round"}}
 ROLLS = """
 const out = {};
 for (const seed of ["Marisol", "Teo", "Sleepy panda", "Zeus"]) for (const own of [{}, { look: "feminine" }, { look: "masculine" }, { costume: "thor" }, { kind: "fox" }]) {

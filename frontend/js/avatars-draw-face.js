@@ -189,7 +189,7 @@
     const openMouth = (d) => {
       make("path", { d, fill: inner, stroke: NM_CHAR_INK, "stroke-width": 1.4, "stroke-linejoin": "round" }, head);
     };
-    const lip = K.nmLipInk(creature);
+    const lip = K.nmLipInk(creature, style);
     if (mouth === "smile") stroke(`M27 ${my - 1} Q32 ${my + 3.4} 37 ${my - 1}`, head, 1.8, lip);
     else if (mouth === "lopsided") stroke(`M27 ${my} Q33 ${my + 3} 37.5 ${my - 2}`, head, 1.8, lip);
     else if (mouth === "smirk") stroke(`M28 ${my + 0.5} Q33 ${my + 1.8} 37 ${my - 1.8}`, head, 1.8, lip);

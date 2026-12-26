@@ -117,8 +117,8 @@
         nameMarkBuddyKeepCustom({ name: nameMarkBuddyCustom().name, style });
         mountBuddyCustom();
       };
-      nameMarkLookPickers(host, "avatar-buddy-look-", "From its name", read, keep);
       const studio = AvatarKit.nameMarkStudio(document.getElementById("avatar-buddy-studio"), { who: "it", seed: () => nameMarkBuddyCustom().name, read, write: keep });
+      nameMarkLookPickers(host, "avatar-buddy-look-", "From its name", read, studio.write);
       let typing = 0;
       input?.addEventListener("input", () => {
         clearTimeout(typing);
@@ -129,6 +129,9 @@
       });
       document.getElementById("avatar-buddy-shuffle")?.addEventListener("click", () => {
         studio.write(AvatarKit.nameMarkShuffled(read()));
+      });
+      document.getElementById("avatar-buddy-reset")?.addEventListener("click", () => {
+        studio.write({});
       });
     }
     const custom = nameMarkBuddyCustom();
@@ -150,8 +153,8 @@
         repaintOwnFace();
         markPrefsDirty();
       };
-      nameMarkLookPickers(host, "profile-look-", "From your name", ownNameMarkStyle, keep);
       const studio = AvatarKit.nameMarkStudio(document.getElementById("profile-look-studio"), { who: "you", seed: () => userMarkSeed(), read: ownNameMarkStyle, write: keep });
+      nameMarkLookPickers(host, "profile-look-", "From your name", ownNameMarkStyle, studio.write);
       document.getElementById("profile-look-shuffle")?.addEventListener("click", () => {
         studio.write(AvatarKit.nameMarkShuffled(ownNameMarkStyle()));
       });

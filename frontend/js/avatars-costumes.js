@@ -9,7 +9,7 @@
   const NM_NEW_PARTS = {
     kind: () => ["person", ...Object.keys(K.NAME_MARK_CREATURES)], costume: () => Object.keys(NM_COSTUMES), build: () => Object.keys(NM_BUILDS), eyes: () => NM_EYES, eyetone: () => Object.keys(NM_EYE_TONES),
     beard: () => Object.keys(NM_BEARDS), marks: () => Object.keys(NM_MARKS), ears: () => Object.keys(NM_EAR_THINGS), neck: () => Object.keys(NM_NECK), back: () => [...Object.keys(NM_BACK), ...NM_BACK_WINGS],
-    outfittone: () => tones, hattone: () => tones, bottomtone: () => tones, extratone: () => tones, sleeves: () => NM_SLEEVES, bottoms: () => Object.keys(NM_BOTTOMS), shoes: () => Object.keys(NM_SHOES),
+    coat: () => tones, outfittone: () => tones, hattone: () => tones, bottomtone: () => tones, extratone: () => tones, sleeves: () => NM_SLEEVES, bottoms: () => Object.keys(NM_BOTTOMS), shoes: () => Object.keys(NM_SHOES),
   };
 
   //: **Costumes.** Myth and folklore are drawn as themselves; the ones a book, a film or a cartoon brings to mind are the type, never the
@@ -218,7 +218,7 @@
       result.mutant = result.limbs = result.wing = null;
     }
     if (NM_BACK_WINGS.includes(own.back)) result.wing = own.back;
-    if (own.back === "none") result.wing = null;
+    if (own.back === "none") Object.assign(result, { wing: null, unwinged: true });
     if (own.marks) style.features = style.features.filter((one) => !NM_MARKS[one]);
     if (typeof NM_MARKS[own.marks] === "string") style.features.push(own.marks);
     else if (own.marks) style.marks = own.marks;
@@ -236,6 +236,8 @@
     for (const [key, kinds, slot] of [["hat", K.NAME_MARK_HAT_KINDS.concat(K.NM_HATS_KNOWN), K.NAME_MARK_HEAD_KINDS], ["eyewear", K.NAME_MARK_EYEWEAR_KINDS.concat(K.NM_FACEWEAR_KNOWN), K.NAME_MARK_FACE_KINDS]]) {
       const chosen = pick(own[key], kinds);
       if (!chosen) continue;
+      //: "None" is none: the cool mood's shades come off too.
+      if (key === "eyewear" && chosen === "none") result.style.noShades = true;
       result.props = result.props.filter((prop) => !slot.includes(prop));
       result.style.accessories = result.style.accessories.filter((one) => !slot.includes(one));
       if (chosen !== "none") result.props.push(chosen);

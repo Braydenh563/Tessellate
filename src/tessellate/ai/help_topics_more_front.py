@@ -276,7 +276,7 @@ FRONT_TOPICS: list[dict] = [
             "- Describe yourself takes plain words: \"a fox samurai with a lantern\", \"Thor with pink hair\". No model is needed.\n"
             "- Costumes holds heroes of myth, story and work. Naming a film, show or game picks one in its spirit, not a copy.\n"
             "- Shuffle dresses it in things that go together and keeps what you picked. In a costume it changes only the face, hair and build.\n"
-            "- Words change only the parts they name, and \"no hat\" takes one off. Undo goes back a step at a time.\n"
+            "- Words change only the parts they name: \"no hat\" takes one off, \"a blue fox\" colours it. Undo goes back a step at a time.\n"
             "- The dice beside a companion's name gives it a random one that suits what it is.\n"
             "- Choose parts yourself sets each part, from kind of figure to shoes, and its colour.\n"
             "## Settings\n- In Settings, Appearance, Atlas and faces, Avatar animation (Always, On hover, Off) sets blinking and moods.\n"

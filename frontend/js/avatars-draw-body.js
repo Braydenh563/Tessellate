@@ -8,7 +8,7 @@
     const { LW, back, base, beast, creature, defs, full, hairStyle, hatOn, id, line, make, outlined, pair, reading, shade, shape, skin, style, tailRoll, worn } = ctx;
     // --- behind the body: tail, wings, long hair, a mane, raised arms ---------
     K.nmRows(ctx, back, "pack");
-    const wing = reading.wing || creature?.wing || null;
+    const wing = K.nmWingOf(reading, creature);
     if (wing) {
       const wingColour = { angel: "#ffffff", bird: nmMix(base, "#ffffff", 0.35), phoenix: "#f28e2c", dragon: nmMix(base, "#000000", 0.25), bat: "#4a3f55", fairy: "#cfe8ff", bee: "#e8f4ff", butterfly: pair.cloth[0] }[wing] || "#ffffff";
       const soft = ["fairy", "bee"].includes(wing);
