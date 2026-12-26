@@ -100,7 +100,7 @@ def test_the_drop_hands_its_branch_to_the_pin() -> None:
 
 def test_pluses_only_places_the_buttons_and_draws_no_line() -> None:
     edges = frontend_text("whiteboard-map-edges.js")
-    head = edges.index("function wbRenderMapEdges({ only = null, plusesOnly = false } = {})")
+    head = edges.index("function wbRenderMapEdges({ only = null, plusesOnly = false, most = Infinity } = {})")
     early = edges[head : edges.index("const zoomGroup", head)]
     assert "wbRenderMapEdgePluses(wbMapVisibleEdges(index, wbMapConcealed(index)), wbMapLayout(), only);" in early
     assert "return;" in early
