@@ -30,10 +30,10 @@ def test_one_of_each_kind_is_written_and_read_back(ask):
 
 
 @pytest.mark.parametrize("path, body, kind", [("/documents/{document}", None, "documents"), ("/preferences", {"recycle_bin_days": 30}, "settings")])
-def test_a_thing_that_did_not_survive_is_named(ask, client, tmp_path, path, body, kind):
+def test_a_thing_that_did_not_survive_is_named(ask, tmp_path, path, body, kind):
     kept = device_upgrade.fill(ask)
     if body is None:
-        assert client.delete(path.format(document=ask("/documents")[0]["id"])).status_code < 300
+        ask(path.format(document=ask("/documents")[0]["id"]), method="DELETE")
     else:
         ask(path, body, "PUT")
     with pytest.raises(AssertionError, match=f'changed by the upgrade: {{"{kind}"'):

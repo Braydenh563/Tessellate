@@ -1662,10 +1662,10 @@ def banners_on() -> str:
     return quiet
 
 
-def ring(ask, text: str, wait: int) -> int:  # noqa: ANN001
-    """A reminder due in `wait` seconds: its id."""
+def ring(ask, text: str, wait: int, note: int | None = None) -> int:  # noqa: ANN001
+    """A reminder due in `wait` seconds, about `note`: its id."""
     due = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(time.time() + wait))
-    return ask("/reminders", {"text": text, "due_at": due})["id"]
+    return ask("/reminders", {"text": text, "due_at": due, "entry_id": note})["id"]
 
 
 def check_reminder_toast() -> str:
@@ -1759,13 +1759,21 @@ def check_upgrade_last_release() -> str:
             wait_for(main_window, 120, "the app opening again by itself after the update")
         finally:
             end_app(port)
-        with driven(None, port, app=exe) as (_, page, ask):
+        with driven(None, port, app=exe) as (window, page, ask):
             now = ask("/health")["version"]
             need(now == frozen_smoke.source_version(), f"{exe} is still {now}")
             said = device_upgrade.compare(ask, kept, data)
+            page.get_by_role("button", name="User view").click()  # the first start's question, still unanswered
             device_day.search(page, "boiler", "Idris Vale")
             shot("upgrade-after")
-    return f"{was} to {now}: {said}; it opened again by itself"
+            man = next(e["id"] for e in device_upgrade.rows(ask, "/entries?limit=100") if e["content"].startswith("Idris Vale"))
+            user32().ShowWindow(window[0], 6)
+            quiet = banners_on()
+            ring(ask, "Bleed the radiators", 6, note=man)
+            got = toast_press(f"Snooze {ask('/preferences')['snooze_minutes']} minutes", 60)
+            need(got == "pressed" and "from your note" in TOAST["saw"], f"no banner for a reminder on a note (Do not disturb: {quiet}); {got}; {TOAST['saw'][:300]}")
+            need(not device_day.wrong(ask), f"in Logs: {device_day.wrong(ask)}")
+    return f"{was} to {now}: {said}; it opened again by itself; a reminder on its note was shown"
 
 
 def check_setup_packages() -> str:

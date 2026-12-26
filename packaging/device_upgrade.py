@@ -33,20 +33,20 @@ def fill(ask) -> dict:  # noqa: ANN001
     return state(ask)
 
 
+def rows(ask, path: str) -> list[dict]:  # noqa: ANN001
+    got = ask(path)
+    return got if isinstance(got, list) else next(v for v in got.values() if isinstance(v, list))
+
+
 def state(ask) -> dict:  # noqa: ANN001
     """What a person would look for, in the words they wrote."""
-
-    def rows(path: str) -> list[dict]:
-        got = ask(path)
-        return got if isinstance(got, list) else next(v for v in got.values() if isinstance(v, list))
-
-    talk = rows("/conversations")[0]["id"]
+    talk = rows(ask, "/conversations")[0]["id"]
     return {
-        "notes": sorted([e["content"], sorted(e["tags"]), bool(e["is_private"]), e["created_at"][:19]] for e in rows("/entries?limit=100")),
-        "documents": sorted([d["title"], ask(f"/documents/{d['id']}")["content"]] for d in rows("/documents")),
-        "reminders": sorted([r["text"], r["due_at"][:19], r["recurring"], r["entry_id"]] for r in rows("/reminders?include_done=true")),
-        "boards": sorted(b["title"] for b in rows("/whiteboard/boards")),
-        "spaces": sorted(s["name"] for s in rows("/spaces")),
+        "notes": sorted([e["content"], sorted(e["tags"]), bool(e["is_private"]), e["created_at"][:19]] for e in rows(ask, "/entries?limit=100")),
+        "documents": sorted([d["title"], ask(f"/documents/{d['id']}")["content"]] for d in rows(ask, "/documents")),
+        "reminders": sorted([r["text"], r["due_at"][:19], r["recurring"], r["entry_id"]] for r in rows(ask, "/reminders?include_done=true")),
+        "boards": sorted(b["title"] for b in rows(ask, "/whiteboard/boards")),
+        "spaces": sorted(s["name"] for s in rows(ask, "/spaces")),
         "chat": [m["content"] for m in ask(f"/conversations/{talk}")["messages"]],
         "settings": [ask("/preferences")[k] for k in ("recycle_bin_days", "week_start")],
     }
