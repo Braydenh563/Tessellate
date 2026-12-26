@@ -71,6 +71,8 @@ class IcsReminder:
     #: A kept repeat's left-out days (`event_times.skipped`), and which reminder a moved time of one is (our export says).
     skips: str | None = None
     override_id: int | None = None
+    #: The zones the file describes itself, by TZID (one dict for the whole file).
+    zones: dict = field(default_factory=dict)
     #: The time the rule counts from, on the clock it was written by: (wall time, zone, a date alone).
     anchor: tuple | None = None
     uid: str = ""
@@ -115,6 +117,9 @@ def _unfold(text: str) -> list[tuple[int, str]]:
 _PIECE = re.compile(r'((?:"[^"]*"|[^";:])*)([;:]|$)')
 
 
+_DATED = ("DTSTART", "DTEND", "DUE", "EXDATE", "RDATE", "RECURRENCE-ID")
+
+
 def _split(line: str) -> tuple[str, dict[str, str], str]:
     """`NAME;PARAM=V:value` as the name, its params and the value."""
     head: list[str] = []
@@ -134,7 +139,12 @@ def _split(line: str) -> tuple[str, dict[str, str], str]:
     for param in params:
         key, _, val = param.partition("=")
         found[key.upper()] = val.strip('"')
-    return name.upper(), found, line[at:]
+    value = line[at:]
+    #: A date holds no ":", so one left in its value is the zone's, written unquoted ("GMT+01:00", "tzone://...").
+    if name.upper() in _DATED and "TZID" in found and ":" in value:
+        rest, _, value = value.rpartition(":")
+        found["TZID"] += f":{rest}"
+    return name.upper(), found, value
 
 
 def _unescape(value: str) -> str:
@@ -159,7 +169,7 @@ class _UnknownZone(ValueError):
     pass
 
 
-def _anchor(value: str, params: dict[str, str], local) -> tuple:  # noqa: ANN001
+def _anchor(value: str, params: dict[str, str], local, zones: dict) -> tuple:  # noqa: ANN001
     """A date or time as (wall time, its zone, whether it is a date alone); ValueError for a value that is neither."""
     if _is_day(value, params):  # a day names no time
         return datetime.combine(datetime.strptime(value.strip()[:8], "%Y%m%d"), ring_times.default_time()), local, True
@@ -167,15 +177,15 @@ def _anchor(value: str, params: dict[str, str], local) -> tuple:  # noqa: ANN001
     if value.endswith("Z"):
         return datetime.strptime(value, "%Y%m%dT%H%M%SZ"), timezone.utc, False
     zone_name = params.get("TZID")
-    zone = ics_zones.zone_named(zone_name) if zone_name else local
+    zone = ics_zones.zone_named(zone_name) or zones.get(zone_name) if zone_name else local
     if zone is None:
         raise _UnknownZone(zone_name)
     return datetime.strptime(value, "%Y%m%dT%H%M%S"), zone, False
 
 
-def _when(value: str, params: dict[str, str], local: timezone) -> datetime:
+def _when(value: str, params: dict[str, str], local: timezone, zones: dict) -> datetime:
     """A DTSTART as naive UTC."""
-    wall, zone, _ = _anchor(value, params, local)
+    wall, zone, _ = _anchor(value, params, local, zones)
     return ics_series.utc(wall, zone)
 
 
@@ -230,18 +240,18 @@ def _own_id(uid: str) -> int | None:
 def _apply_when(event: IcsReminder, name: str, params: dict[str, str], value: str, local: timezone) -> bool:
     """The event's time, its end, its repeat and its kind; False for any other property."""
     if name == "DUE" or (name == "DTSTART" and not event.due_said):
-        event.anchor = _anchor(value, params, local)
+        event.anchor = _anchor(value, params, local, event.zones)
         event.due_at, event.due_said = ics_series.utc(*event.anchor[:2]), name == "DUE"
         if name == "DTSTART" and event.anchor[2]:
             event.whole_from = _day(value, local)
     elif name == "DTEND":
         # A date-only end is exclusive (RFC 5545 3.6.1): the event runs to the last minute of the day before.
-        event.end_at = _day(value, local) - timedelta(minutes=1) if _is_day(value, params) else _when(value, params, local)
+        event.end_at = _day(value, local) - timedelta(minutes=1) if _is_day(value, params) else _when(value, params, local, event.zones)
     elif name in ("EXDATE", "RDATE"):
-        times = [_anchor(one.split("/")[0], params, local) for one in value.split(",") if one.strip()]
+        times = [_anchor(one.split("/")[0], params, local, event.zones) for one in value.split(",") if one.strip()]
         (event.excluded if name == "EXDATE" else event.added).extend(times)
     elif name == "RECURRENCE-ID":
-        event.instead_of = _anchor(value, params, local)
+        event.instead_of = _anchor(value, params, local, event.zones)
         event.from_here_on = params.get("RANGE", "").upper() == "THISANDFUTURE"
     elif name == "X-TESSELLATE-ID":
         event.override_id = _own_id(value.strip())
@@ -301,13 +311,15 @@ def _events(text: str, local) -> list[IcsReminder]:  # noqa: ANN001
     found: list[IcsReminder] = []
     event: IcsReminder | None = None
     in_alarm = False
-    for number, line in _unfold(text):
-        name, params, value = _split(line)
+    lines = [(number, *_split(line)) for number, line in _unfold(text)]
+    #: Read first: nothing says a zone is written above the events that name it.
+    zones = ics_zones.written_zones((name, value) for _, name, _, value in lines)
+    for number, name, params, value in lines:
         word = value.upper()
         if name in ("BEGIN", "END") and word == "VALARM":
             in_alarm = name == "BEGIN"
         elif name == "BEGIN" and word in _WHAT:
-            event, in_alarm = IcsReminder(line=number, what=_WHAT[word]), False
+            event, in_alarm = IcsReminder(line=number, what=_WHAT[word], zones=zones), False
         elif name == "END" and word in _WHAT and event is not None:
             found.append(event)
             event = None

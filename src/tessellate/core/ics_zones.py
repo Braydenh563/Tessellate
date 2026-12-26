@@ -2,12 +2,15 @@
 
 The table is Unicode CLDR `common/supplemental/windowsZones.xml` (tzdata 2021a), the "001" (default) zone of each
 Windows name with the words of its comment, under the Unicode License v3 (docs/THIRD_PARTY.md). A name this cannot
-place is None: the event is said to be unreadable, never put in a guessed zone.
+place is None: the event is said to be unreadable, never put in a guessed zone. A name of the file's own ("Customized
+Time Zone") is worked out from the VTIMEZONE block the file carries for it (`written_zones`).
 """
 
 from __future__ import annotations
 
+import calendar
 import re
+from datetime import datetime, timedelta, timezone, tzinfo
 from functools import lru_cache
 from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
@@ -167,10 +170,19 @@ def _iana(name: str) -> ZoneInfo | None:
         return None
 
 
+#: "GMT+01:00", "UTC-0330": a zone that is only its distance from UTC.
+_FIXED = re.compile(r"(?:GMT|UTC)([+-])(\d{1,2})(?::?(\d\d))?")
+
+
 @lru_cache(maxsize=256)
-def zone_named(tzid: str) -> ZoneInfo | None:
+def zone_named(tzid: str) -> tzinfo | None:
     """An IANA name (with or without a "/mozilla.org/.../" prefix), a Windows name, or Outlook's "(UTC-05:00) ..." one."""
     name = tzid.strip().strip('"')
+    if name.casefold() == "tzone://microsoft/utc":
+        return ZoneInfo("Etc/UTC")
+    if fixed := _FIXED.fullmatch(name):
+        offset = timedelta(hours=int(fixed[2]), minutes=int(fixed[3] or 0))
+        return timezone(-offset if fixed[1] == "-" else offset) if offset < timedelta(hours=24) else None
     if name in WINDOWS:
         return _iana(WINDOWS[name][0])
     shown = _BY_DISPLAY.get(re.sub(r"^\((?:UTC|GMT)[^)]*\)\s*", "", name).casefold()) if name.startswith("(") else None
@@ -180,3 +192,108 @@ def zone_named(tzid: str) -> ZoneInfo | None:
     #: A vendor's prefix before the zone: the last two or three parts are the IANA name.
     tails = ["/".join(parts[-3:]), "/".join(parts[-2:])] if name.startswith("/") else [name]
     return next((zone for tail in tails if (zone := _iana(tail)) is not None), None)
+
+
+_CODES = ("MO", "TU", "WE", "TH", "FR", "SA", "SU")
+
+
+class _Written(tzinfo):
+    """A file's own VTIMEZONE: each change of the clock once a year on the nth (or last) weekday of a month, which is
+    what calendars write; or one offset all year. Worked out by arithmetic, so no rule in a file is ever walked."""
+
+    def __init__(self, changes: tuple) -> None:
+        super().__init__()
+        #: (month, which weekday of it or -1, the weekday, the time of day, the offset from then on)
+        self.changes = changes
+
+    def __str__(self) -> str:
+        return f"VTIMEZONE{self.changes}"
+
+    def _on(self, year: int, change: tuple) -> datetime:
+        month, which, weekday, at, _ = change
+        first, length = calendar.monthrange(year, month)
+        days = range(1 + (weekday - first) % 7, length + 1, 7)
+        return datetime(year, month, days[-1 if which < 0 else which - 1], *at)
+
+    def utcoffset(self, moment):  # noqa: ANN001, ANN201
+        if len(self.changes) == 1:
+            return self.changes[0][4]
+        wall = moment.replace(tzinfo=None)
+        passed = [(self._on(wall.year, change), change[4]) for change in self.changes]
+        #: Before this year's first change, the last one of the year before still holds.
+        return max((one for one in passed if one[0] <= wall), default=max(passed))[1]
+
+    def dst(self, moment):  # noqa: ANN001, ANN201
+        return timedelta(0)
+
+    def tzname(self, moment):  # noqa: ANN001, ANN201
+        return None
+
+    def fromutc(self, moment):  # noqa: ANN001, ANN201
+        for offset in (change[4] for change in self.changes):
+            wall = moment + offset
+            if self.utcoffset(wall) == offset:
+                return wall
+        return moment + self.utcoffset(moment)
+
+
+def _offset(value: str) -> timedelta:
+    found = re.fullmatch(r"([+-])(\d\d)(\d\d)(?:\d\d)?", value.strip())
+    offset = timedelta(hours=int(found[2]), minutes=int(found[3])) if found else None
+    if offset is None or offset >= timedelta(hours=24):
+        raise ValueError("not an offset")
+    return -offset if found[1] == "-" else offset
+
+
+def _change(part: dict[str, str]) -> tuple:
+    """One STANDARD or DAYLIGHT block; ValueError for a rule that is not once a year on a weekday of a month."""
+    offset = _offset(part.get("TZOFFSETTO", ""))
+    if "RRULE" not in part:
+        return (1, 1, 0, (0, 0), offset)
+    rule = dict(piece.partition("=")[::2] for piece in part["RRULE"].upper().split(";"))
+    day = re.fullmatch(r"(-1|\+?[1-4])(MO|TU|WE|TH|FR|SA|SU)", rule.get("BYDAY", ""))
+    month = rule.get("BYMONTH", "")
+    if rule.get("FREQ") != "YEARLY" or not day or not month.isdigit() or not 1 <= int(month) <= 12:
+        raise ValueError("not a yearly change")
+    start = datetime.strptime(part.get("DTSTART", "").strip(), "%Y%m%dT%H%M%S")
+    return (int(month), int(day[1]), _CODES.index(day[2]), (start.hour, start.minute), offset)
+
+
+def _written(parts: list[dict[str, str]]) -> _Written | None:
+    """The zone of one VTIMEZONE: its yearly changes still running (no UNTIL), else its one offset."""
+    try:
+        running = [part for part in parts if "RRULE" in part and "UNTIL=" not in part["RRULE"].upper()]
+        if not running:
+            running = [max(parts, key=lambda part: part.get("DTSTART", ""))]
+            running = [{key: value for key, value in running[0].items() if key != "RRULE"}]
+        if len(running) > 2:
+            return None
+        return _Written(tuple(_change(part) for part in running))
+    except ValueError:
+        return None
+
+
+def written_zones(lines) -> dict[str, tzinfo]:  # noqa: ANN001
+    """The zones a file describes itself, by TZID; `lines` are its (name, value) pairs in order."""
+    out: dict[str, tzinfo] = {}
+    name, parts, part = None, None, None
+    for key, value in lines:
+        word = value.strip().upper()
+        if key == "BEGIN" and word == "VTIMEZONE":
+            name, parts, part = None, [], None
+        elif parts is None:
+            continue
+        elif key == "BEGIN" and word in ("STANDARD", "DAYLIGHT"):
+            part = {}
+        elif key == "END" and word in ("STANDARD", "DAYLIGHT") and part is not None:
+            parts.append(part)
+            part = None
+        elif key == "END" and word == "VTIMEZONE":
+            if name and parts and (zone := _written(parts)):
+                out[name] = zone
+            parts = None
+        elif part is not None:
+            part[key] = value
+        elif key == "TZID":
+            name = value.strip()
+    return out

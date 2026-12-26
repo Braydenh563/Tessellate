@@ -357,3 +357,42 @@ def test_many_masters_of_one_uid_do_not_each_read_every_exception():
     reading = _read(*masters, *moved)
     assert cpu_now() - began < 15
     assert len(reading.events) == 9000
+
+
+# --- zones a file writes itself ------------------------------------------------
+
+
+@pytest.mark.parametrize("tzid,due", [("tzone://Microsoft/Utc", datetime(2030, 1, 10, 9)), ("GMT+01:00", datetime(2030, 1, 10, 8)),
+                                      ("UTC-0330", datetime(2030, 1, 10, 12, 30)), ('"GMT+01:00"', datetime(2030, 1, 10, 8))])
+def test_a_zone_name_with_a_colon_is_read_whole_with_or_without_quotes(tzid, due):
+    assert _one(f"DTSTART;TZID={tzid}:20300110T090000").due_at == due
+
+
+def _zoned(tzid: str, *events: str) -> str:
+    part = lambda kind, start, to, rule: [f"BEGIN:{kind}", f"DTSTART:{start}", "TZOFFSETFROM:+0000", f"TZOFFSETTO:{to}", *rule, f"END:{kind}"]
+    zone = ["BEGIN:VTIMEZONE", f"TZID:{tzid}", *part("STANDARD", "16010101T030000", "+0545", ["RRULE:FREQ=YEARLY;BYDAY=-1SU;BYMONTH=10"]),
+            *part("DAYLIGHT", "16010101T020000", "+0645", ["RRULE:FREQ=YEARLY;BYDAY=-1SU;BYMONTH=3"]), "END:VTIMEZONE"]
+    #: After the event, as nothing says a zone comes first.
+    return "\r\n".join(["BEGIN:VCALENDAR", "BEGIN:VEVENT", *events, "END:VEVENT", *zone, "END:VCALENDAR"])
+
+
+@pytest.mark.parametrize("tzid", ["Customized Time Zone", "Mine: the second"])
+def test_a_zone_the_file_describes_is_used_by_its_own_offsets(tzid):
+    quoted = f'"{tzid}"' if ":" in tzid else tzid
+    for start, due in (("20300110T090000", datetime(2030, 1, 10, 3, 15)), ("20300710T090000", datetime(2030, 7, 10, 2, 15))):
+        event, = ics_import.read(_zoned(tzid, "SUMMARY:Thing", f"DTSTART;TZID={quoted}:{start}"), 60, LONDON, now=NOW).events
+        assert event.due_at == due
+
+
+def test_a_repeat_in_a_described_zone_rings_at_its_moments():
+    body = _zoned("Customized Time Zone", "SUMMARY:Thing", "DTSTART;TZID=Customized Time Zone:20300107T090000", "RRULE:FREQ=WEEKLY")
+    event, = ics_import.read(body, 0, ZoneInfo("Asia/Kathmandu"), now=NOW).events
+    assert event.due_at == datetime(2030, 1, 7, 3, 15)
+
+
+@pytest.mark.parametrize("rule", ["FREQ=SECONDLY", "FREQ=YEARLY;BYDAY=9SU;BYMONTH=3", "FREQ=YEARLY;BYDAY=SU;BYMONTH=13"])
+def test_a_zone_block_that_cannot_be_worked_out_is_said_not_walked(rule):
+    body = _zoned("Customized Time Zone", "SUMMARY:Thing", "DTSTART;TZID=Customized Time Zone:20300107T090000").replace("FREQ=YEARLY;BYDAY=-1SU;BYMONTH=10", rule)
+    began = cpu_now()
+    reading = ics_import.read(body, 0, LONDON, now=NOW)
+    assert reading.events == [] and "time zone" in reading.skipped[0]["reason"] and cpu_now() - began < 2
