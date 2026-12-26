@@ -17,10 +17,7 @@ import warnings
 from pathlib import Path
 
 from tessellate.core import desktop_entry, startup_status
-from tessellate.launcher_loading import (
-    _STARTUP_PHASE_PERCENT,
-    _loading_html,
-)
+from tessellate.launcher_loading import _loading_html
 
 #: Names other modules read from here; they live in `launcher_loading` now.
 from tessellate.launcher_loading import (
@@ -286,6 +283,7 @@ def _run_server() -> None:
     delaying.
     """
     _ensure_std_streams()
+    startup_status.set_phase(startup_status.LOADING)
     import uvicorn
 
     from tessellate.api.app import create_app
@@ -496,9 +494,9 @@ def _push_status_to_window(window, text: str) -> None:
     to crash the launcher before it gets to actually starting the app.
     """
 
-    pct = _STARTUP_PHASE_PERCENT.get(text, _STARTUP_PHASE_PERCENT["Starting the server…"])
+    behind = json.dumps(startup_status.finished(text))
     try:
-        window.evaluate_js(f"window.__mmSetStatus && window.__mmSetStatus({json.dumps(text)}, {pct})")
+        window.evaluate_js(f"window.__mmSetStatus && window.__mmSetStatus({json.dumps(text)}, {behind})")
     except Exception as exc:
         logger.debug("couldn't update the loading window: %s", exc, exc_info=True)
 
@@ -603,16 +601,14 @@ def _desktop_port() -> int:
     return PORT
 
 
-def _wait_for_server_with_progress(window, timeout: float = 45.0) -> bool:
+def _wait_for_server_with_progress(window, timeout: float = 180.0) -> bool:
     """Same poll `_wait_for_server` does, plus pushing `startup_status`'s
     current phase to the loading window whenever it changes, see that
     module's own docstring for why this can read it directly rather than
-    over HTTP. A longer default timeout than `_wait_for_server`'s own: that
-    function times out fast because its caller has no better option than to
-    open a window pointed at a server that may never come up; this one's
-    caller has a loading window already open and a real "still working, here
-    is what on" status to show while it waits, so there is more reason to be
-    patient before calling it a failure.
+    over HTTP. The clock starts again with every phase, so the first start
+    after an update may take as long as its changes to a big notebook do: it
+    used to be called a failure at 45 seconds while it was still working. A
+    start that really stops says so itself (`_serve_for_window`), at once.
     """
     import socket
 
@@ -623,6 +619,7 @@ def _wait_for_server_with_progress(window, timeout: float = 45.0) -> bool:
         if phase != last_shown:
             _push_status_to_window(window, phase)
             last_shown = phase
+            deadline = time.monotonic() + timeout
         if startup_status.get_failure():
             return False
         try:
@@ -680,7 +677,7 @@ def _boot_and_swap(window) -> None:
     instance_lock.set_focus_handler(lambda: _bring_forward(window))
     from tessellate.core import jobs
 
-    jobs.thread("desktop-server", _run_server)
+    jobs.thread("desktop-server", _serve_for_window)
     if _wait_for_server_with_progress(window):
         # Tick the step this process owns *before* the swap: after it this page
         # no longer exists. The socket answered, so the step is genuinely over;
@@ -697,6 +694,33 @@ def _boot_and_swap(window) -> None:
             _focus_window(window)
     else:
         _say_start_failed(window)
+
+
+#: Said when a package or a file of the app is missing; the next start looks again (scripts/ready.py).
+APP_BROKEN = "Part of Tessellate could not be loaded. Close it and start it again: it puts missing parts back by itself."
+
+
+def _app_broken(exc: ImportError) -> str:
+    """The start scripts no longer load the whole app to see if it loads, so a copy that cannot is noted here."""
+    logger.error("the app could not be loaded", exc_info=exc)
+    if sys.prefix != sys.base_prefix:
+        try:
+            (Path(sys.prefix) / ".mm_failed").touch()
+        except OSError:
+            logger.warning("could not leave the note that asks the next start for a repair", exc_info=True)
+    return APP_BROKEN
+
+
+def _serve_for_window() -> None:
+    """`_run_server` on the window's thread: a start that ends in an error is said in the window at once."""
+    try:
+        _run_server()
+    except ImportError as exc:
+        startup_status.fail(_app_broken(exc))
+    except Exception:
+        logger.exception("the app did not start")
+        if not startup_status.get_failure():
+            startup_status.fail("Tessellate did not start. Check the logs, then restart it.")
 
 
 def _say_start_failed(window) -> None:  # noqa: ANN001
@@ -1905,6 +1929,8 @@ def _run_server_holding_lock() -> None:
         _run_server()
     except start_check.CannotOpenError as refused:
         _cannot_start(str(refused))
+    except ImportError as exc:
+        _cannot_start(_app_broken(exc))
     finally:
         instance_lock.release()
 

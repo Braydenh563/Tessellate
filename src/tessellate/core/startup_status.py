@@ -19,8 +19,21 @@ needs it before there is any other way to ask.
 from __future__ import annotations
 
 import threading
+from collections.abc import Callable
 
 _lock = threading.Lock()
+#: Every phase of an ordinary start in the order they run, so the loading window can say how many are behind it.
+#: A phase that is not listed (another program holds the file, a change to the notebook) is said and leaves the bar.
+PHASES = (
+    "Loading the app…",
+    "Opening your notebook…",
+    "Starting local services…",
+    "Getting search ready…",
+    "Starting the server…",
+)
+LOADING, OPENING, SERVICES, SEARCH, SERVING = PHASES
+COPYING = "Keeping a copy of your notebook before the update changes it…"
+
 _phase = "Starting…"
 _failure = ""
 
@@ -36,6 +49,27 @@ def fail(text: str) -> None:
     global _phase, _failure
     with _lock:
         _phase = _failure = text
+
+
+def counted(changes: int) -> Callable[..., None]:
+    """What Alembic calls after each change to the notebook's tables: the window says which of how many comes next.
+    Nothing to say when there are none."""
+    done = 0
+
+    def say(**_kw: object) -> None:
+        nonlocal done
+        done += 1
+        if done < changes:
+            set_phase(f"Updating your notebook, change {done + 1} of {changes}…")
+
+    if changes:
+        set_phase(f"Updating your notebook, change 1 of {changes}…")
+    return say
+
+
+def finished(phase: str) -> int | None:
+    """The share of the start's phases behind `phase`, counted and never guessed; None for one outside the list."""
+    return PHASES.index(phase) * 100 // len(PHASES) if phase in PHASES else None
 
 
 def get_failure() -> str:

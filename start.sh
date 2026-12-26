@@ -1056,8 +1056,8 @@ if [ -z "${MM_CHILD:-}" ] && [ "$MM_NO_UPDATE" = "0" ] && [ "$MM_UPDATE_PLAN" !=
   # checkout that has diverged is left exactly as it is and the step says so.
   if [ "$MM_UPDATE_PLAN" = "stable" ]; then
     MM_UPDATE_OK=1
-    if run_with_timeout 8 git -c http.lowSpeedLimit=1000 -c http.lowSpeedTime=5 \
-         fetch --tags --quiet origin >"$GIT_LOG" 2>&1; then
+    if run_with_timeout 8 git -c http.lowSpeedLimit=1000 -c http.lowSpeedTime=5 -c gc.auto=0 \
+         -c maintenance.auto=false fetch --tags --quiet origin >"$GIT_LOG" 2>&1; then
       # `--sort=-v:refname` is git's own version ordering, so v1.10.0 comes
       # before v1.9.0 rather than after it the way a plain sort would have it.
       MM_LATEST_TAG="$(git tag -l 'v*' --sort=-v:refname 2>/dev/null | head -1)"
@@ -1069,15 +1069,18 @@ if [ -z "${MM_CHILD:-}" ] && [ "$MM_NO_UPDATE" = "0" ] && [ "$MM_UPDATE_PLAN" !=
         echo "no release tag to move to on the stable channel" > "$GIT_LOG"
         MM_UPDATE_OK=0
       else
-        git merge --ff-only "$MM_LATEST_TAG" >"$GIT_LOG" 2>&1 || MM_UPDATE_OK=0
+        git -c gc.auto=0 merge --ff-only --no-stat "$MM_LATEST_TAG" >"$GIT_LOG" 2>&1 || MM_UPDATE_OK=0
       fi
     else
       MM_UPDATE_OK=0
     fi
   else
+    # The clock is on the download alone. It used to cover `git pull`, so a big
+    # update on a slow line could be stopped half way through writing the files.
     MM_UPDATE_OK=1
-    run_with_timeout 8 git -c http.lowSpeedLimit=1000 -c http.lowSpeedTime=5 \
-      pull --ff-only >"$GIT_LOG" 2>&1 || MM_UPDATE_OK=0
+    { run_with_timeout 8 git -c http.lowSpeedLimit=1000 -c http.lowSpeedTime=5 -c gc.auto=0 \
+        -c maintenance.auto=false fetch --quiet >"$GIT_LOG" 2>&1 \
+      && git -c gc.auto=0 merge --ff-only --no-stat '@{u}' >"$GIT_LOG" 2>&1; } || MM_UPDATE_OK=0
   fi
   if [ "$MM_UPDATE_OK" = "1" ]; then
     # git's own progress line ("Already up to date." / "Fast-forward...") is
@@ -1109,6 +1112,9 @@ if [ -z "${MM_CHILD:-}" ] && [ "$MM_NO_UPDATE" = "0" ] && [ "$MM_UPDATE_PLAN" !=
     fi
   fi
   rm -f "$GIT_LOG" 2>/dev/null || true
+  # git's own tidying was part of the pull, some of it before the window. It
+  # runs beside the start instead, and only when git says there is enough.
+  [ "$MM_UPDATE_OK" = "1" ] && ( nice git gc --auto --quiet >/dev/null 2>&1 & )
   mm_bail_if_cancelled
   export MM_CHILD=1
   exec "$0" "${MM_ORIG_ARGS[@]}"
@@ -1197,20 +1203,26 @@ fi
 mm_bail_if_cancelled
 
 # --- 2. Install / update dependencies --------------------------------
-NEED_INSTALL=1
-if [ -f ".venv/.mm_installed" ]; then
-  REQ_HASH=$(cksum requirements.txt | awk '{print $1}')
-  LAST_HASH=$(cat ".venv/.mm_installed" 2>/dev/null || echo "")
-  [ "$REQ_HASH" = "$LAST_HASH" ] && NEED_INSTALL=0
+# scripts/ready.py reads what is in .venv and answers in a fifth of a second:
+# pip runs only when something this version names is really missing or too old,
+# whatever changed in requirements.txt. It also points .venv at this folder
+# after a move or a rename, which needs no build and no internet.
+MM_READY=0
+MM_NEEDS="$("$VENV_PY" scripts/ready.py ${MM_DESKTOP:+--window} 2>/dev/null)" || MM_READY=$?
+if [ $((MM_READY & 4)) -ne 0 ]; then
+  # It was all there for this same list, so a package was removed or broken
+  # since: repaired once, with no prompt, and said if that did not help.
+  if [ -n "${MM_AUTO_REPAIRED:-}" ]; then
+    mm_status "$MM_STEP_DEPS" "Dependencies" "Still broken after a repair" "failed"
+    mm_fail "The virtual environment is broken and reinstalling the dependencies did not fix it." \
+            "Run ./start.sh --reinstall to rebuild it from scratch, or read the log below."
+  fi
+  echo " ${YELLOW}[!]${RESET} The environment looks broken - reinstalling the dependencies automatically..."
+  export MM_AUTO_REPAIRED=1
 fi
 
-if [ "$NEED_INSTALL" = "0" ] && ! "$VENV_PY" -c "import tessellate" >/dev/null 2>&1; then
-  echo "        The app folder moved since it was installed - relinking it..."
-  NEED_INSTALL=1
-fi
-
-if [ "$NEED_INSTALL" = "1" ]; then
-  mm_status "$MM_STEP_DEPS" "Dependencies" "Installing, this can take a few minutes" "active"
+if [ $((MM_READY & 1)) -ne 0 ]; then
+  mm_status "$MM_STEP_DEPS" "Dependencies" "${MM_NEEDS:-Installing, this can take a few minutes}" "active"
   echo "        First setup only: this needs the internet once. After that Tessellate works offline."
   echo "        pip's own progress prints below as it happens:"
   # `--timeout 5 --retries 0` makes pip fail fast per-connection instead of
@@ -1240,10 +1252,16 @@ if [ "$NEED_INSTALL" = "1" ]; then
   PIP_MAX_ATTEMPTS=3
   PIP_DELAY=5
   while true; do
-    if run_with_timeout 20 "$VENV_PY" -m pip install --upgrade pip --timeout 5 --retries 0 2>&1 | tee "$PIP_LOG" && \
-       run_with_timeout 180 "$VENV_PY" -m pip install -r requirements.txt --timeout 5 --retries 0 2>&1 | tee -a "$PIP_LOG" && \
-       run_with_timeout 60 "$VENV_PY" -m pip install -e . --timeout 5 --retries 0 2>&1 | tee -a "$PIP_LOG"; then
-      cksum requirements.txt | awk '{print $1}' > ".venv/.mm_installed"
+    if run_with_timeout 180 "$VENV_PY" -m pip install -r requirements.txt --disable-pip-version-check --timeout 5 --retries 0 2>&1 | tee "$PIP_LOG"; then
+      # Prove it once, here, where something changed. Loading the whole app to
+      # see if it loads cost 1.3 s of every start; now a start that finds it
+      # cannot load says so in its window and is repaired by the next one.
+      if ! "$VENV_PY" -c "import tessellate.api.app" >/dev/null 2>&1; then
+        mm_status "$MM_STEP_DEPS" "Dependencies" "Still broken after a repair" "failed"
+        mm_fail "The virtual environment is broken and reinstalling the dependencies did not fix it." \
+                "Run ./start.sh --reinstall to rebuild it from scratch, or read the log below."
+      fi
+      "$VENV_PY" scripts/ready.py --installed || true
       mm_status "$MM_STEP_DEPS" "Dependencies" "Installed" "done"
       break
     fi
@@ -1259,7 +1277,9 @@ if [ "$NEED_INSTALL" = "1" ]; then
         tail -n 8 "$PIP_LOG" | sed 's/^/        /'
       fi
       rm -f "$PIP_LOG" 2>/dev/null || true
-      if "$VENV_PY" -c "import tessellate" >/dev/null 2>&1; then
+      # The app itself, not `import tessellate`: that is a five-line package
+      # and loads whatever is missing beneath it.
+      if "$VENV_PY" -c "import tessellate.api.app" >/dev/null 2>&1; then
         echo "        Launching with existing installation..."
         mm_status "$MM_STEP_DEPS" "Dependencies" "Kept the existing install" "done"
       else
@@ -1280,56 +1300,15 @@ else
 fi
 mm_bail_if_cancelled
 
-# --- 2b. Prove it, don't just infer it - repair once if it's wrong ----
-# NEED_INSTALL's own marker (.venv/.mm_installed) only records "pip
-# finished last time the hash changed"; it says nothing about *right now*.
-# A package removed by hand (an antivirus quarantine, a disk-cleanup tool,
-# a person "tidying up" .venv) leaves NEED_INSTALL at 0 above, and this is
-# the only place left that notices before the traceback does, at step 4,
-# with no repair and no explanation.
-#
-# `import tessellate` alone is not enough - it is a five-line package with
-# no submodule imports of its own (src/tessellate/__init__.py), so it stays
-# importable no matter which real dependency is gone. What --doctor's own
-# .venv row checks (`import fastapi, sqlalchemy, memorymap`, mm_doctor
-# below) has the same gap: none of those three touches the app's own
-# import chain either. `tessellate.api.app` is the actual entry point
-# `python -m tessellate` loads (__main__.py's own `from tessellate.api.app
-# import create_app`), so importing it here walks the real chain - down
-# through ai/embeddings.py, ai/model_manager.py, core/config.py - and
-# catches a missing python-dotenv, requests, cryptography or any other
-# transitive dependency that the shallow check would have missed and let
-# through to a bare traceback instead. Costs under a second even on the
-# healthy path (measured: ~0.7s broken, ~1.7s importing everything clean),
-# well inside the budget of a step this script already pays for once
-# every launch.
-if ! "$VENV_PY" -c "import tessellate.api.app" >/dev/null 2>&1; then
-  if [ -n "${MM_AUTO_REPAIRED:-}" ]; then
-    mm_status "$MM_STEP_DEPS" "Dependencies" "Still broken after a repair" "failed"
-    mm_fail "The virtual environment is broken and reinstalling the dependencies did not fix it." \
-            "Run ./start.sh --reinstall to rebuild it from scratch, or read the log below."
-  fi
-  echo " ${YELLOW}[!]${RESET} The environment looks broken - reinstalling the dependencies automatically..."
-  # Only the marker, not the whole .venv: whatever is still good in there
-  # (the interpreter, the untouched packages) stays, and step 2 above already
-  # knows how to bring the rest back - pip's own "Requirement already
-  # satisfied" skips everything that is not actually missing, so this is
-  # fast even though it looks like the same full install.
-  rm -f ".venv/.mm_installed"
-  export MM_AUTO_REPAIRED=1
-  exec "$0" "${MM_ORIG_ARGS[@]}"
-fi
-
 # pywebview is optional and only the app window needs it, so it installs
 # on demand rather than for everyone. A failure is not fatal - the app
 # falls back to a browser tab, and it needs the same timeout treatment as
-# the rest of step 2: this can run even when NEED_INSTALL was 0, so it is
-# the one bit of network work that isn't skipped just because the venv
-# already has everything else.
+# the rest of step 2. pip is started only when it is not there yet: asking
+# pip "is it installed?" took half a second of every start, or two.
 if [ -n "${MM_DESKTOP:-}" ]; then
-  mm_status "$MM_STEP_WINDOW" "Desktop window" "Checking window support" "active"
-  echo "        Checking desktop window support..."
-  if ! run_with_timeout 20 "$VENV_PY" -m pip install --quiet --timeout 5 --retries 0 pywebview; then
+  [ $((MM_READY & 2)) -ne 0 ] && mm_status "$MM_STEP_WINDOW" "Desktop window" "Adding what the window needs" "active"
+  if [ $((MM_READY & 2)) -ne 0 ] \
+     && ! run_with_timeout 20 "$VENV_PY" -m pip install --quiet --disable-pip-version-check --timeout 5 --retries 0 pywebview; then
     echo " ${YELLOW}[!]${RESET} pywebview would not install (offline, or a real error) - opening a browser tab instead."
     mm_status "$MM_STEP_WINDOW" "Desktop window" "Not available, using a browser tab" "done"
     unset MM_DESKTOP

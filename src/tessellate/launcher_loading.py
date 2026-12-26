@@ -1,7 +1,6 @@
 """The desktop window's loading page, split out of `__main__.py` (audit-1028
 K24, dec-1111-k2.md): the inline page shown before the server answers, its
-look and motion recolouring, and the phase-to-percent table. Moved whole and
-unchanged; `__main__` imports these names back, so `launcher._LOADING_HTML`
+look and motion recolouring. `__main__` imports these names back, so `launcher._LOADING_HTML`
 and `launcher._loading_html()` stay where the desktop path and the tests
 read them. Imports nothing from `__main__`.
 """
@@ -209,8 +208,9 @@ _LOADING_HTML = """<!doctype html>
         mmOwn.state = "active";
         mmRender();
       }
-      // pct is this process's own progress through its own phases; the bar
-      // shows it inside the slice the launcher's finished steps left.
+      // pct is how many of this process's own phases are behind it, counted;
+      // null for one outside the list, which leaves the bar where it is.
+      if (pct === null) return;
       var scaled = mmBase + (100 - mmBase) * (mmHalf + (1 - mmHalf) * pct / 100);
       mmBar(scaled);
     };
@@ -342,25 +342,3 @@ def _loading_html(steps=None, data_dir: str | None = None) -> str:
             json.dumps(f"Your notes live in {data_dir}, as plain files you can copy."),
         )
     return html
-
-# Coarse phase name -> a fixed progress-bar percentage. Real percentages
-# aren't knowable, create_app() has no notion of "38% done", but a handful
-# of ordered, named phases read as real progress rather than an indeterminate
-# spinner, which is what was asked for ("a progress bar with sub text
-# showing the action currently being done"). A phase this map doesn't know
-# about (core/startup_status.py's own default, or a future phase string
-# added there without updating this) still shows as text, just without
-# advancing the bar past whatever the last known phase left it at.
-_STARTUP_PHASE_PERCENT = {
-    "Starting…": 4,
-    "Setting up your notebook…": 30,
-    "Starting local services…": 55,
-    "Warming up search…": 75,
-    "Starting the server…": 92,
-}
-
-
-#: Read by `__main__` (imported there).
-__all__ = [
-    "_STARTUP_PHASE_PERCENT",
-]

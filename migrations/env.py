@@ -95,6 +95,8 @@ def run_migrations_online() -> None:
             connection=connection,
             target_metadata=target_metadata,
             render_as_batch=True,
+            # The app counts the changes for its start window; a terminal passes none.
+            on_version_apply=config.attributes.get("on_step"),
         )
         with context.begin_transaction():
             context.run_migrations()
