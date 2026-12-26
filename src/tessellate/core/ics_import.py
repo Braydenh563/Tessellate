@@ -362,7 +362,7 @@ def _close(found: list[IcsReminder], reading: IcsReading, local, now: datetime) 
             try:
                 problem = _placed(event, _taken(stood_for, event), local, now, work)
             except ics_series.Unreadable as exc:
-                problem = f"line {event.line}: {exc}"
+                problem = f"line {event.line}: {exc.why()}"
             except (ValueError, OverflowError, TypeError, KeyError):
                 problem = f"line {event.line}: the {event.what} has a date this cannot work with"
         if problem is None:  # one cancelled time of a series: left out of it, nothing to say

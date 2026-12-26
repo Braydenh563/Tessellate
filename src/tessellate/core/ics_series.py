@@ -29,8 +29,22 @@ _NUMBERS = {"INTERVAL": (1, 1000), "COUNT": (1, 10_000_000), "BYMONTHDAY": (-31,
             "BYSETPOS": (-366, 366), "BYHOUR": (0, 23), "BYMINUTE": (0, 59), "BYSECOND": (0, 59)}
 
 
+#: Why a rule's next time cannot be worked out, as the import's list says it. An `Unreadable` carries the key, so no
+#: exception's own text reaches an answer.
+WHY = {
+    "unknown": "its repeat is not one this can read",
+    "no-day": "its repeat names a day no month has",
+    "too-many": "the file has too many repeats to work out",
+    "never": "its repeat never comes round",
+    "past": "its repeat cannot be kept and its first time is past",
+}
+
+
 class Unreadable(ValueError):
-    """A rule whose next time cannot be worked out; the words say why."""
+    """A rule whose next time cannot be worked out; its first argument is a key of `WHY`."""
+
+    def why(self) -> str:
+        return WHY.get(self.args[0] if self.args else "", WHY["unknown"])
 
 
 @dataclass
@@ -86,9 +100,9 @@ def _parts(rule: str) -> dict[str, str]:
     known = {"FREQ", "UNTIL", "BYDAY", "WKST", *_NUMBERS}
     unknown = set(parts) - known or parts.get("FREQ") not in {*_PERIOD_DAYS, *_SHORT}
     if unknown or not (_numbers_fit(parts) and _days_fit(parts)) or (parts["FREQ"] == "DAILY" and "BYSETPOS" in parts):
-        raise Unreadable("its repeat is not one this can read")
+        raise Unreadable("unknown")
     if _no_such_day(parts):
-        raise Unreadable("its repeat names a day no month has")
+        raise Unreadable("no-day")
     return parts
 
 
@@ -138,7 +152,7 @@ class _Walk:
         key = ("comes", rule, self.start)
         if key not in self.work.seen:
             if self.work.missed > MAX_WORK // 2:
-                raise Unreadable("the file has too many repeats to work out")
+                raise Unreadable("too-many")
             far = self.start.replace(year=self.start.year + max(0, (9899 - self.start.year) // 400) * 400)
             first = next(iter(rrulestr(rule, dtstart=far)), None)
             #: A day walked costs about a fifth of a time yielded.
@@ -147,7 +161,7 @@ class _Walk:
             self.work.missed += 0 if first else walked
             self.work.seen[key] = first is not None
         if not self.work.seen[key]:
-            raise Unreadable("its repeat never comes round")
+            raise Unreadable("never")
 
     def _steps(self, since: datetime, at: datetime) -> int:
         """The periods dateutil went through to get from `since` to `at`: what a time costs, not one a time."""
@@ -237,7 +251,7 @@ class _Walk:
                 if seen == count:
                     return at
                 if self.work.left < 0:
-                    raise Unreadable("the file has too many repeats to work out")
+                    raise Unreadable("too-many")
             return at
         except OverflowError:
             return None
@@ -390,7 +404,7 @@ def _sub_daily(rule: str, start: datetime, zone, after: datetime) -> Series | No
     first = utc(start, zone)
     if first < after:
         if set(parts) - {"FREQ", "INTERVAL", "COUNT", "UNTIL", "WKST"}:
-            raise Unreadable("its repeat cannot be kept and its first time is past")
+            raise Unreadable("past")
         step = timedelta(seconds=_SHORT[parts["FREQ"]] * int(parts.get("INTERVAL", 1)))
         gone = -((first - after) // step)
         first += gone * step
@@ -413,6 +427,8 @@ def resolve(rule: str, start: datetime, zone, mine, after: datetime, work: Work,
                 work.seen[key] = _kept(_Walk(rule, start, zone, work), after, mine, out, extra)
         except (ValueError, OverflowError, TypeError, KeyError, IndexError) as exc:
             if utc(start, zone) < after:
-                raise Unreadable(str(exc) if isinstance(exc, Unreadable) else "its repeat is not one this can read") from exc
+                if isinstance(exc, Unreadable):
+                    raise
+                raise Unreadable("unknown") from exc
             work.seen[key] = Series(utc(start, zone), once=True)
     return work.seen[key]
