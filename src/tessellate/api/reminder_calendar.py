@@ -194,6 +194,8 @@ def ics_event(session: Session, reminder, stamp: str, excluded: list | None = No
     if reminder.location:
         lines.append(f"LOCATION:{ics_text(reminder.location)}")
     rule = repeat_rule(reminder, utc=False)
+    if rule and any(";VALUE=DATE:" in line for line in lines):
+        rule = re.sub(r"(UNTIL=\d{8})T\d{6}", r"\1", rule)  # a day, as its DTSTART is
     if rule:
         lines.append(f"RRULE:{rule}")
     if excluded:

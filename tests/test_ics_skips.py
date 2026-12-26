@@ -146,3 +146,10 @@ def test_an_older_notebook_gains_the_column_and_keeps_its_reminders(tmp_path):
         assert con.execute("SELECT text FROM reminders").fetchone() == ("call the dentist",)
     finally:
         con.close()
+
+
+def test_a_whole_day_repeat_with_an_end_writes_its_last_day_as_a_date(book):
+    """RFC 5545 3.3.10: UNTIL is the same kind of value as DTSTART."""
+    _up(book, _cal(["SUMMARY:Camp", "DTSTART;VALUE=DATE:20260803", "DTEND;VALUE=DATE:20260805", "RRULE:FREQ=WEEKLY;UNTIL=20260901"]))
+    rule = next(line for line in book.get("/reminders/export.ics").text.split("\r\n") if line.startswith("RRULE:"))
+    assert rule.endswith("UNTIL=20260831") or rule.endswith("UNTIL=20260901"), rule
