@@ -12,7 +12,10 @@ from fastapi import HTTPException
 from pydantic import BaseModel, Field, field_validator
 from sqlalchemy.orm import Session
 
-from tessellate.core.board_model import BOARD_LAYOUTS, BOARD_TYPES, DEFAULT_BOARD_LAYOUT, DEFAULT_BOARD_TYPE, MAP_APP_DEFAULT_PINS, MAP_LEVELS, MAP_LEVEL_FIELDS, MAP_LEVEL_THEME_FIELDS, MAP_THEME_FIELDS, MAP_THEME_FONT_RANGE, MEDIA_URL_RE, WhiteboardSketchOut
+from tessellate.core.board_model import (
+    BOARD_LAYOUTS, BOARD_TYPES, DEFAULT_BOARD_LAYOUT, DEFAULT_BOARD_TYPE, MAP_APP_DEFAULT_PINS, MAP_LEVELS, MAP_LEVEL_FIELDS, MAP_LEVEL_THEME_FIELDS,
+    MAP_THEME_FIELDS, MAP_THEME_FONT_RANGE, MEDIA_URL_RE, WhiteboardSketchOut,
+)
 from tessellate.core.database import Entry, WhiteboardSketch
 from tessellate.entry import private_board
 from tessellate.repo import whiteboard as whiteboard_repo

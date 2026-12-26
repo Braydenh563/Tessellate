@@ -16,8 +16,8 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | ui-modernisation | 0 | 38 | 0 | 0 | 10 | 38 |
 | timeline | 0 | 4 | 0 | 0 | 1 | 4 |
 | world-class | 0 | 40 | 0 | 0 | 9 | 40 |
-| general | 0 | 93 | 1 | 6 | 17 | 94 |
-| all | 0 | 228 | 4 | 8 | 66 | 232 |
+| general | 0 | 94 | 1 | 6 | 17 | 95 |
+| all | 0 | 229 | 4 | 8 | 66 | 233 |
 
 ## Dispatch
 
@@ -197,6 +197,7 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-general-6556** `general` open, M: Fifteen or so of the owner's reports rest on notes, not on a run: drive each. From owner's messages of 2026-12-22 to 26, checked by hub 13's agent 2026-12-26. Evidence: messages 114 (foot of the graph note popup), 115 (board View menu over an open sidebar), 153 (skeletons in About), 131, 132, 167 (screensaver motion), 161, 162, 171 to 174, 176 (dot lag): drive each in the running app; a fault becomes a row
 - [ ] **L-general-8400** `general` open, S: The companion window's put-back-on-top call is never made. From slop audit 2026-12-26 (L-general-6364). Evidence: reassert in core/overlay/host.py:225 and x11.py:428 posts topmost and has no caller in src or tests. Find out whether the companion's window can lose its place on top (Windows, X11) and nothing puts it back: call it there with a test, or remove it.
 - [ ] **L-general-8401** `general` open, S: A document's plain-text export has no way in from the app. From slop audit 2026-12-26 (L-general-6364). Evidence: GET /documents/{id}/export.txt (api/routes_documents.py:1095) is named by its own tests only (tests/test_doc_export_formats_l316.py): no menu item, page script or help line. Give plain text a place in the document's export menu, or ask the owner before removing the route: someone's own tool may call it.
+- [ ] **L-general-7875** `general` open, M: Copy chat saves a file the exports test does not know: the test is red. From w-layers-1226 2026-12-26. Evidence: tests/test_export_pictures_5521.py:214: ['chat-copy.js'] not in SAVES (585a2e39)
 
 ## Owner calls
 

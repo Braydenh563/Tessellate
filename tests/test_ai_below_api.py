@@ -1,4 +1,6 @@
-"""`ai` sits below `api` (L-general-3734): it never imports a route or anything beside one.
+"""Source text: which way imports run is a fact of the source that no request can show.
+
+`ai` sits below `api` (L-general-3734): it never imports a route or anything beside one.
 
 What an act and a route both do lives in `entry` or `core`, and both call it.
 `STILL_UP` is what is left to move; it only shrinks, and a new import fails.

@@ -21,7 +21,9 @@ from tessellate.repo import whiteboard as wb_repo
 from tessellate.entry.board_state import BoardOut, _store_board_numbered, _store_board_settings
 from tessellate.core.board_model import DEFAULT_MAP_LAYOUT
 from tessellate.entry.board_tree import MAX_IMPORT_CHARS
-from tessellate.api.wb_import import MapImport, _flatten_parsed, _mermaid_mindmap_outline, _parse_freemind, _parse_markdown_outline, _parse_opml, _parse_xmind, _restore_import_links
+from tessellate.api.wb_import import (
+    MapImport, _flatten_parsed, _mermaid_mindmap_outline, _parse_freemind, _parse_markdown_outline, _parse_opml, _parse_xmind, _restore_import_links,
+)
 from tessellate.entry.board_tree import _place_map_nodes
 from tessellate.api.wb_map import _outline_from_paste
 from tessellate.api.wb_preview import _preview_fields
