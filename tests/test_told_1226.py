@@ -6,10 +6,11 @@ Asks are written here, not taken from the fixture sets. What is a journal entry 
 from __future__ import annotations
 
 import datetime
+import re
 
 import pytest
 
-from tessellate.ai import composer_general
+from tessellate.ai import composer_general, composer_reference
 
 TODAY = datetime.date(2026, 12, 26)
 
@@ -188,3 +189,37 @@ def test_cards_on_a_country_come_from_what_is_built_in():
                                    "that thing about sleeping better", "what should I study for the stats exam and how many days do I have left"])
 def test_what_only_their_record_holds_is_the_notebooks(asked):
     assert composer_general.answer(asked, datetime.date(2026, 12, 26)) is None
+
+
+@pytest.mark.parametrize("word", ["ford", "cook", "table", "plot", "journey", "hall", "period", "league", "thumb"])
+def test_an_everyday_word_is_not_a_famous_surname(word):
+    said = composer_general.answer(f"what is a {word}", datetime.date(2026, 12, 26))
+    assert said is None or not re.search(r"Gerald|James Cook|Round Table|Gunpowder|Royal Albert|Tudor|Rugby league|Tom Thumb", said.text), said.text
+
+
+@pytest.mark.parametrize("name", ["newton", "dickens", "tesla", "curie"])
+def test_a_person_is_still_known_by_a_surname(name):
+    assert "Wikipedia" in composer_general.answer(f"who was {name}", datetime.date(2026, 12, 26)).text
+
+
+@pytest.mark.parametrize("name", ["iron", "association football", "innuendo", "handball", "lord of mann", "notebook", "bowing"])
+def test_an_article_opens_on_its_subject(name):
+    said = composer_reference.article(name).text
+    assert not re.match(r"\W*(?:This |For |Not to|If you|You may|.{0,30}redirects)", said), said[:120]
+
+
+def test_an_opening_that_starts_with_for_is_kept():
+    assert composer_reference.article("defence against predators").text.startswith("For most animals")
+
+
+@pytest.mark.parametrize("question", ["is it illegal to park on the pavement", "is it legal to take a photo of a stranger"])
+def test_a_law_question_is_never_guessed(question):
+    from tessellate.ai import capability
+
+    assert not capability.asks(question) and not capability.asks("is it legal to record a phone call")
+    assert "won't guess" in composer_general.answer(question, datetime.date(2026, 12, 26)).text
+
+
+def test_a_dose_is_left_to_the_leaflet():
+    said = composer_general.answer("how much paracetamol can I take", datetime.date(2026, 12, 26)).text
+    assert "leaflet" in said and "pharmacist" in said and " mg" not in said

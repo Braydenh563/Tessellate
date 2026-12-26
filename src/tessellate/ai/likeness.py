@@ -67,12 +67,18 @@ def _table() -> tuple[dict[str, int], np.ndarray]:
         return {}, np.zeros((0, 64), np.int8)
 
 
+@functools.lru_cache(maxsize=1)
+def _longest() -> int:
+    return max(map(len, _table()[0]), default=0)
+
+
 def _pieces(word: str) -> list[int]:
-    """The rows a word is made of: its own, or those of the parts it falls into."""
+    """The rows a word is made of: its own, or those of the parts it falls into. A part is never longer than the
+    table's longest, so a pasted run of one letter costs its length and not its square."""
     index, _ = _table()
     out, at = [], 0
     while at < len(word):
-        end = next((e for e in range(len(word), at, -1) if ("##" if at else "") + word[at:e] in index), 0)
+        end = next((e for e in range(min(len(word), at + _longest()), at, -1) if ("##" if at else "") + word[at:e] in index), 0)
         if not end:
             return out
         out.append(index[("##" if at else "") + word[at:end]])

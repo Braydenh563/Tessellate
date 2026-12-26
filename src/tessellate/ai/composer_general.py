@@ -426,6 +426,8 @@ def with_general(question: str, today: datetime.date, seed: str = "") -> tuple[s
 _LIVE = "I answer from your notes, and nothing leaves this computer"
 #: (what is asked, what can be said of it, chips). Each says what is in the way once, then what there is instead.
 _CANNOT: tuple[tuple[re.Pattern, str, tuple[str, ...]], ...] = tuple((re.compile(p, re.I), line, asks) for p, line, asks in (
+    #: No card on that very point: the law differs by place, and a guess at it could cost somebody.
+    (r"^(?:is it|are|is|can i|am i|would it be) .*\b(?:legal|illegal|against the law|allowed by law|a crime)\b", "The law on that differs from place to place, and I hold no law books, so I won't guess. Your government's own site or a free advice service will have the rule where you live. With {web} on, I can look for it.", ()),
     (r"\b(?:check|what(?:'?s| is)|show|see|tell me|look ?up|how much(?: money)?(?: is| have i got| do i have)?)\b.{0,30}\b(?:bank balance|(?:in|on) my (?:bank|savings|current) account|balance (?:of|on|in) my (?:\w+ )?account)\b|\bmy (?:bank )?balance\b", "I can't see your bank: nothing here is connected to it. Your banking app or a cash machine will show the balance, and if you tell me the figure I'll help you plan around it.", ("How to make a budget", "Remind me to check my balance on Friday")),
     (r"\b(?:is|are|will) (?:the |my )?(?:trains?|buses|bus|flights?|tube|ferry)\b.{0,25}\b(?:running|on time|delayed|late|cancelled)\b", f"{_LIVE}, so I can't see live travel times. The operator's app or departure board will show delays, and I can remind you to check before you leave.", ("Remind me to leave at 8am",)),
     (r"\bhas (?:my|the) (?:takeaway|food|order) (?:left|been sent|set off|arrived)\b|\bwhere(?:'?s| is| has)? (?:my|the) (?:parcel|package|delivery|order|takeaway)\b|\btrack (?:my|the|a) (?:parcel|package|delivery|order)\b", "I can't track parcels from here, sorry. The tracking link in your dispatch email or the courier's site will say where it is, and if it is late I can write the message asking about it.", ("Write a message about a late parcel", "Remind me to chase my parcel tomorrow")),
@@ -610,8 +612,23 @@ _OWN_RECORD = re.compile(r"\b(?:did|have|had|was|were) (?:i|we)\b|\bi'?ve\b|\b(?
 _THEIR_DAYS = re.compile(r"^(?:(?:please|now|ok|so|can you|could you|help me|help me to) )*plan (?:out )?my (?:day|week|weekend|month|evening)\W*$|^.*\bhow (?:many days|long) (?:do|have) (?:i|we) (?:have |got )?(?:left|to go)\W*$", re.I)
 
 
+#: Longer than anyone types: a paste. Only what is asked of it is read, so a long one costs its length and no more.
+_A_PASTE = 3000
+
+
+def _of_a_paste(question: str, today: datetime.date, seed: str) -> General | None:
+    """"Summarise this: ..." over a page pasted in. A paste that opens on no such ask is text, not a question."""
+    head = re.split(r"[:\n]", question.strip()[:300], maxsplit=1)
+    if len(head) < 2 or read(f"{head[0]}: x", seed).act != "rewrite":
+        return None
+    request = read(re.sub(r"[^\S\n]{2,}", " ", question), seed)
+    return _piece(request, today) or _reworded(request, today)
+
+
 def answer(question: str, today: datetime.date, seed: str = "") -> General | None:
     """The finished answer to a general request, or None when it is the notebook's or nothing here can do it."""
+    if len(question) > _A_PASTE:
+        return _of_a_paste(question, today, seed)
     if composer_figures_said.calculators(question) or _THEIR_DAYS.match(question):
         return None
     question = composer_known.turned(composer_told.recast(question))
@@ -1001,6 +1018,8 @@ def complete_as_typed(text: str) -> bool:
         return True
     if request.given:
         return request.act == "rewrite" or composer_small_asks.by_letter(request.low)
+    if len(text) > _A_PASTE:  # a page of figures is no sum
+        return False
     if re.search(r"\d", text) and (composer_ledger_sums.answer(request, datetime.date.min.replace(year=2000)) or composer_story_sums.answer(request)) is not None:
         return True
     return bool(re.search(r"\d", text)) and composer_maths.answer(request) is not None

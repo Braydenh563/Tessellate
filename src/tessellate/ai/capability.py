@@ -330,6 +330,10 @@ _SAFE_DOING = lazy_compile(r"^(?:is|are) (?:it|this) (?:\w+ )?(?:safe|secure|pri
                            r"(?!.*\b(?:notes?|notebook|data|passwords?|files?|here|app|computer|information|documents?|you|atlas|tessellate|private(?:ly)?|online|offline|cloud|syncs?|backups?)\b)", re.I)
 
 
+#: "Is it legal to record a phone call" is about the law, and the word "record" in it is not the app's history.
+_OF_THE_LAW = lazy_compile(r"\b(?:il)?legal(?:ly)?\b|\b(?:against|by) the law\b|\ba crime\b|\ballowed by law\b", re.I)
+
+
 def safe_doing(question: str) -> bool:
     """"Is it safe to fly while pregnant": about the doing, never about where the notes are kept."""
     return bool(_SAFE_DOING.match(_clean(question)))
@@ -348,7 +352,7 @@ def _names_its_object(rest: str) -> bool:
 def asks(question: str) -> bool:
     """Whether `question` asks what Atlas can do rather than asking it to."""
     text = _clean(question)
-    if safe_doing(question):
+    if safe_doing(question) or _OF_THE_LAW.search(text):
         return False
     if _CHANGES.match(text) or _OVERVIEW.match(text) or _PRIVACY.match(text) or _overview_in_other_words(text):
         return True
