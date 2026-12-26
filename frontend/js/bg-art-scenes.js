@@ -12,6 +12,7 @@
   const PROBE = [96, 54];
   const PASS = 4.5;
   const DEEPER = 0.6;
+  const ROUNDED = 0.2; // colour is kept in whole steps, and faint strokes blended over and over drift by it
 
   //: The hour chosen, or by the page: "look" is the usual, "now" this device's own clock.
   const hourOf = (chosen, dark) => ({ now: "auto", look: "" }[chosen] ?? chosen) || hourFor(dark);
@@ -52,18 +53,23 @@
   //: see through clear glass"): one lamp in a room had a scene shown at a third of the Intensity asked for, and most nights
   //: were the page's own shade. This is the brightest grey (or, on a light page, the darkest) that `text` still passes over
   //: with any of `pages` behind it at `most`. No channel of the picture gets past it, so a cloud that goes by, or the next hour, cannot either.
-  function limit(pages, text, most) {
+  //: **The one rule, for every background**: may this colour stand behind `text`, over each of `pages`, at `most`?
+  function passer(pages, text, most) {
     const words = light(...text);
     const against = (lum) => (Math.max(words, lum) + 0.05) / (Math.min(words, lum) + 0.05);
     const dark = pages.every((page) => light(...page) < words);
-    const passes = (grey) => pages.every((page) => against(light(...page.map((v) => v * (1 - most) + grey * most))) >= PASS);
-    let [good, bad] = dark ? [0, 256] : [255, -1];
+    const passes = (colour) => pages.every((page) => against(light(...page.map((v, i) => v * (1 - most) + colour[i] * most))) >= PASS + ROUNDED);
+    return Object.assign(passes, { dark });
+  }
+  function limit(pages, text, most) {
+    const passes = passer(pages, text, most);
+    let [good, bad] = passes.dark ? [0, 256] : [255, -1];
     while (Math.abs(good - bad) > 1) {
       const mid = Math.round((good + bad) / 2);
-      if (passes(mid)) good = mid;
+      if (passes([mid, mid, mid])) good = mid;
       else bad = mid;
     }
-    return { dark, grey: good };
+    return { dark: passes.dark, grey: good };
   }
   //: A canvas, small, as bytes.
   function bytesOf(canvas) {
@@ -129,10 +135,17 @@
     return words;
   }
   window.BgArtKit.words = (up) => void (up ? deeper() : quietText(""));
+  const strength = () => Number(getComputedStyle(document.documentElement).getPropertyValue("--bg-art-opacity")) || 0.45;
+  //: The rule as it stands now, for a canvas style, which makes its own colours: each is held to it as it is made
+  //: (`bgCapRgb`, bg-art.js). `to` is where one that breaks it is taken: black on a dark page, white on a light one.
+  window.BgArtKit.holds = (canvases = 1) => {
+    const passes = passer(coloursOf("--page"), deeper(), 1 - (1 - strength()) ** canvases);
+    return Object.assign(passes, { to: passes.dark ? 0 : 255 });
+  };
 
   //: The layer at the strength asked for, and the curve for what it shows (`pictures`, as bytes).
   function toneFor(layer, pictures) {
-    const most = Number(getComputedStyle(document.documentElement).getPropertyValue("--bg-art-opacity")) || 0.45;
+    const most = strength();
     const [words, pages] = [deeper(), coloursOf("--page")];
     layer.style.removeProperty("opacity"); // the sheet's own: the strength asked for
     layer.dataset.read = "1";
@@ -423,5 +436,5 @@
       preview: (target, o) => preview(id, target, o),
     };
   }
-  Object.assign(window.BgArtKit, { sceneLimit: limit, sceneHour: hourOf, turn, turned, ticked, shuffle });
+  Object.assign(window.BgArtKit, { sceneLimit: limit, scenePasser: passer, sceneHour: hourOf, turn, turned, ticked, shuffle });
 })();

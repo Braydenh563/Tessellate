@@ -545,12 +545,10 @@
             if (sp.glow === "none" || a <= 0.01) continue;
             const pulse = sp.glow === "pulse" ? 0.55 + 0.45 * Math.sin(frameNo * 0.06 + OFF[i]) : 0.8;
             g.globalAlpha = bgAlpha(pulse * a);
-            if (ctx.dark) g.globalCompositeOperation = "lighter";
             // At its own size and on whole pixels, the plain copy: no
             // resampling and no boxed coordinates.
             g.drawImage(sp.glowSprite, (X[i] - sp.glowHalf) | 0, (Y[i] - sp.glowHalf) | 0);
           }
-          g.globalCompositeOperation = "source-over";
           // Bodies: one atlas cell each, at the organism's own strength; a
           // dividing organism is two, a little smaller, pulling apart. On
           // whole pixels: at a fractional place every copy is resampled, which
