@@ -7,6 +7,7 @@ below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
 
+- The Guide: "how do I search by tag" and "what leaves my computer" open on the sentence that answers them again.
 - Settings, About: the data folder's path no longer pushes the rows under it down as it loads.
 - Fixed: "Keep mine" on a document changed in another window now keeps that window's text in the document's history.
 - Search: when a damaged search index and a damaged note are found together, the repair writes nothing at all, and one that a full disk stops leaves search working (it had taken the index away first).
@@ -68,8 +69,14 @@ below). Versioning is `0.x` while the app stabilises.
 - Undoing the answer to a guess puts the keyboard focus back on it.
 - A guess written in two notes keeps its answer when one goes, is not asked again for a changed full stop, cannot be marked before its day, and "this weekend" is asked after Sunday.
 - Speed: in a big, tagged notebook (2,000 notes), saving a note takes under half the time, suggested tags for a draft come 4 to 6 times sooner, the Notes filter box answers each key in 11 ms where it took 28, and the Tidy badge is counted a quarter faster.
+- Chat: the model that answered is named once, by its short name; hover for the full one.
+- Documents: Download as .txt sits beside Download as .md, in Download or print and the command palette.
+- Back (or Escape) with a question up over the manual or Statistics closes the question and keeps the page.
+- Reminders: "the 31st" said late on the 31st means next month's.
+- Remind me on a note, and other labels taken from one, say the note's words without its Markdown; a private note's words are never copied into a reminder.
 - Checks: the companion's cut check times a late hand-over by the frame it is drawn in, so a busy runner no longer reads its own movement as a jump.
 - Words: every label, message, tooltip, empty state, error and Guide line was read again and put plainly: one word for one thing (the bin, the model, the cursor, a package), errors say what to do next, and counts read as words ("1 note", "2 notes", no "note(s)").
+- Built-in model: chat with no Ollama or other model server. Install the Built-in model bundle in Settings, Packages, then choose Built-in under Settings, Models. It runs a small model (Qwen2.5 0.5B Instruct, 491 MB, Apache-2.0) in a helper process that only this computer can reach, stops when the app does, and says so when memory is short. Measured on 3 CPU threads against llama-server on the same model: ready in 0.5 s (0.6 s), first word 0.06 s warm (0.10 s), 32 words a second (32), 796 MB peak (764 MB).
 - Back while a question is on screen (delete this, name this) closes the question and stays on the page; it used to change the page behind it.
 - Back (browser button or a phone's gesture) now closes quick note, New goal, the templates, New space and the other dialogs like them; it used to do nothing.
 - Keyboard: after deleting several selected notes, focus is on the next note rather than lost.
@@ -77,6 +84,8 @@ below). Versioning is `0.x` while the app stabilises.
 - Keyboard: moving a reminder to the bin keeps your place in the list (the next row, or the add box when it was the last); focus used to fall to the top of the page.
 - Sums and dates: "what day was 25 december" answers the one that has been, not next year's, and "days between 1 jan and 1 mar" reads its two days together (59 days; it said 306, from next January back to last March).
 - Cleanup: tests that stood twice, history entries repeated by merges, comments that only said where code had moved and nine old measuring scripts that nothing ran are gone, and copied helpers in the tests and the app's Python now have one home each.
+- Lock: what you were typing always comes back after an unlock. On a slow computer over plain http it could stay sealed and unsaid until the next unlock, and a second lock in that moment could lose words from a box with no draft of its own and leave the others readable in the browser. A key or server that is slow to answer is now asked again.
+- Built-in model, Ollama and LM Studio on this computer: a proxy set for the whole computer can no longer carry what is sent to them. A download that fills the disk says so, and Connect names the built-in model in plain words.
 - Lock: a lock made in another tab, or a session that ended by itself, now clears this tab too: its page is loaded afresh and nothing of the notes stays in its memory. What you were typing is sealed first and comes back when you unlock; that holds over plain http from another device too. Words whose box already holds others stay sealed and wait in Where you left off, which adds them to the box; two tabs that lock in the same moment no longer lose the first one's words. Where it still cannot be sealed, or a picture is waiting in that window only, the page is emptied but not reloaded, and the lock screen says so.
 - Filing: "Sell the BHP shares this week" still waits for you as money; only the verb ("Mum shares her recipes") is let through. "Delete it" about a note whose name holds a backslash no longer stops the chat.
 - Docker: Make a link for another app (and its Undo) now works from the host's own browser.

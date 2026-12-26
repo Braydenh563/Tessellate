@@ -31,7 +31,7 @@ def _lock_now(*, kept: bool = True, told: bool = True, recording: bool = False) 
     afresh = afresh[: afresh.index("\n  }\n") + 5]
     script = f"""
 const said = [], store = {{}};
-let lockedByHand = false, vaultOpen = true;
+let locks = 0, lockedByHand = false, vaultOpen = true;
 const els = {{}};
 const $ = (id) => (els[id] ||= {{ classList: {{ add() {{}} }} }});
 const localStorage = {{ removeItem() {{}} }};

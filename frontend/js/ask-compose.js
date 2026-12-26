@@ -38,10 +38,11 @@
   //: nothing pulled, or the chosen chat model is not among what it has.
   function askAiOffCause() {
     const s = modelStatus || {};
-    const server = s.provider && s.provider !== "ollama" ? "The model server" : "Ollama";
+    const server = { openai: "The model server", builtin: "The built-in model" }[s.provider] || "Ollama";
     //: A fresh install chose no provider: say what Ask does, not that Ollama failed (deep audit 1212 AI row 15).
     if (s.chat_model_chosen === false && s.ollama_running === false) return "No model is set up, so Ask answers from your notes alone.";
     //: Settings, Models' own words (routes_models.py), so the cause reads the same in both places (L-ui-modernisation-492).
+    if (s.ollama_running === false && s.provider === "builtin") return s.unreachable_hint || `${server} is not answering.`;
     if (s.ollama_running === false) return s.base_url ? `Nothing answered at ${s.base_url}.` : `${server} is not answering.`;
     if (!(s.installed_models || []).length) return `${server} is answering but has no models installed.`;
     return `The chat model “${s.chat_model || "none chosen"}” is not installed.`;
@@ -1374,7 +1375,7 @@
     //: "Atlas" heads the answer; the chip says where it came from (CHAT_PLAN
     //: decisions 36 and 76, amended 2026-12-05): "Composer, from your notes" with no model, "Atlas, <model>" with one.
     if (meta.composed) setAnsweredBy("Composer, from your notes", "The composer answered from your notes, with no model: every sentence comes from a note", "notes");
-    else if (meta.answered_by) setAnsweredBy(`Atlas, ${meta.answered_by}`, `Atlas answered with ${meta.answered_by}`);
+    else if (meta.answered_by) setAnsweredBy(`Atlas, ${shortModelName(meta.answered_by)}`, `Atlas answered with ${meta.answered_by}`);
     else if (meta.ollama_running === false) {
       setAnsweredBy("chat model offline", "The chat model is not running, so nothing answered this");
     } else setAnsweredBy("", "");

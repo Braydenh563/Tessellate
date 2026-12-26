@@ -611,7 +611,7 @@
     if (qaIntent(state.reading, "new_note") && read.content) {
       return {
         group: "Do it",
-        label: `ph:note Save as a note: ${String(read.content).slice(0, 60)}`,
+        label: `ph:note Save as a note: ${noteNamePlain(read.content, 60)}`,
         about: "Opens Quick note with these words, ready to save.",
         run: () => { openQuickNote(); setTimeout(() => { const box = $("quick-note-text"); box.value = String(read.content); box.dispatchEvent(new Event("input", { bubbles: true })); box.focus(); }, 60); },
       };

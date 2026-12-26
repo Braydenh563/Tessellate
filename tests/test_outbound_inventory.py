@@ -69,6 +69,14 @@ INVENTORY = {
     ),
     "entry/sync_link.py": ("another computer the person paired by typing its address, over its own HTTPS port, certificate pinned on first contact", "the person presses Pair or Sync now in Settings, after pairing; nothing runs in the background"),
     "core/languagetool.py": ("this computer only: the installed LanguageTool child process on 127.0.0.1", "a grammar check once the LanguageTool extra is installed"),
+    "ai/llama_client.py": (
+        "this computer only: the app's own built-in model child process on 127.0.0.1 (no proxy, no redirect)",
+        "a question or a filing job while Built-in is the chosen model backend",
+    ),
+    "ai/llama_process.py": (
+        "this computer only: the same child process on 127.0.0.1 (a health probe at its start, no proxy)",
+        "the built-in model's start, once its runner and model are installed from Settings, Packages",
+    ),
     "ai/llama_server.py": (
         "the pinned release URL of the llama-server engine (sha256 checked); its own engine over 127.0.0.1 for a health probe (no proxy, no redirect)",
         "a Download click for the engine in Settings (never under the Offline lock); loopback otherwise",

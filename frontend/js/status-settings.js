@@ -34,7 +34,7 @@
     // Name the backend that actually answered. Saying "Ollama not detected"
     // when the app was pointed at LM Studio sends people to install the wrong
     // thing (§6).
-    const backend = status?.provider === "openai" ? "The model server" : "Ollama";
+    const backend = { openai: "The model server", builtin: "The built-in model" }[status?.provider] || "Ollama";
     //: The dot is the line's class, as on the search engine line under it,
     //: not a typed "●"/"○" beside a CSS dot: two alphabets for one signal.
     //: Section 21 row 12: an address the person typed that nothing answers is

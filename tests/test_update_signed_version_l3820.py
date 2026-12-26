@@ -191,7 +191,7 @@ def windows(app_state, monkeypatch, tmp_path):
         release = {"tag_name": f"v{version}", "assets": assets}
 
         def fake_get(url, **kwargs):
-            if "api.github.com" in url:
+            if url.startswith(routes_update.GITHUB_REPO_API):
                 return _Response(release if url.endswith("latest") else [release])
             name = url.rsplit("/", 1)[-1]
             fetched.append(name)

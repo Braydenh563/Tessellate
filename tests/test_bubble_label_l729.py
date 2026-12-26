@@ -12,7 +12,7 @@ from pathlib import Path
 def test_chat_and_ask_labels_name_atlas():
     js = frontend_text("reply-kit.js") + frontend_text("ask-compose.js")
     assert "Composer, from your notes" in js and "Atlas's assistant, from your notes" not in js
-    assert "`Atlas, ${model}`" in js and "`Atlas, ${meta.answered_by}`" in js
+    assert "`Atlas, ${shortModelName(model)}`" in js and "`Atlas, ${shortModelName(meta.answered_by)}`" in js
     assert '"From your notes", "Answered from your notes with no model' not in js
 
 
