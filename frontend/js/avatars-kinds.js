@@ -116,8 +116,11 @@
     ghost: { crest: [["M28 6 C24 -6 34 -14 44 -10 C36 -10 34 -4 40 6 Z", "base"]], tall: true },
     alien: { headShape: "dome", torso: "slim" },
     octopus: {
-      hatLift: 6, outline: "M32 -3 C54 -3 68 11 68 27 C68 42 56 50 52 56 C48 66 16 66 12 56 C8 50 -4 42 -4 27 C-4 11 10 -3 32 -3 Z",
+      hatLift: 6, outline: "M32 -3 C51 -3 60 9 60 23 C60 36 51 43 50 50 C48 60 16 60 14 50 C13 43 4 36 4 23 C4 9 13 -3 32 -3 Z",
       legs: [...tube("M20 60 C18 76 -2 72 -2 84 C-2 93 12 92 10 85", "base-", 8), ...tube("M28 62 C28 76 18 78 20 90", "base-", 8), ...tube("M36 62 C36 76 46 78 44 90", "base-", 8), ...tube("M44 60 C46 76 66 72 66 84 C66 93 52 92 54 85", "base-", 8)],
+      //: All eight arms: two curl up beside the head, so the small round picture, cut at the neck, still shows what it is.
+      behind: both(...tube("M16 52 C2 60 -10 50 -5 40 C-1 33 8 38 4 44", "base-", 7)),
+      facing: [["o 13 14 2.6", "base-", 0], ["o 25 2 2.2", "base-", 0], ["o 46 7 2.8", "base-", 0], ["o 52 16 2", "base-", 0]],
       arm: { l: "M13.5 54 Q9 61 7.5 67 C3 78 -13 72 -10 60 C-8 53 -1 55 -3 61", w: 7.5 },
     },
     kraken: {
