@@ -289,8 +289,11 @@ def _offered(session: Session, old: str, new: str, item, plan: dict) -> dict:  #
     """The offer's facts, from a plan with something to say."""
     found = {"old": old, "new": new, "notes": len(plan["notes"]), **_left(plan)}
     if plan["short"]:
-        #: What the offer says: the longest way it was written, not the whole line.
-        found["old_link"] = max(plan["short"], key=len)
+        #: What the offer says: the longest way it was written, not the whole line; a public page's way
+        #: before one only a private note uses.
+        said = [*(row.content for row in [*plan["notes"], *plan["documents"]]), *(text for box in _board_texts(session) for text in box)]
+        public = {name for text in said for name in _LINK_TARGET.findall(text or "")} & set(plan["short"])
+        found["old_link"] = max(public or plan["short"], key=len)
         found["new_link"] = plan["short"][found["old_link"]]
     if plan["documents"]:
         found["documents"] = len(plan["documents"])

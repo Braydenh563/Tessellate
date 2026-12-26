@@ -174,3 +174,13 @@ def test_a_tagged_first_line_takes_the_words_before_the_tag_never_a_stub(client,
     assert offer["new_link"] == name
     _ok(_ask(client, "entries", target["id"], offer["old"]))
     assert _content(client, "entries", note["id"]) == f"See [[{name}]]"
+
+
+def test_the_offer_names_a_link_as_a_public_note_writes_it(client):
+    target = _note(client, "Zebra protocol kickoff notes")
+    public = _note(client, "See [[Zebra protocol]]")
+    secret = _note(client, "Secretly [[Zebra protocol kickoff]]")
+    _private(client, secret["id"])
+    offer = _edit(client, target["id"], "Quokka work")["wiki_rename"]
+    assert (offer["old_link"], offer["notes"], offer["private"]) == ("Zebra protocol", 1, 1)
+    assert public
