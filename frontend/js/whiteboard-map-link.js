@@ -511,7 +511,7 @@ function wbMapEdgeApply(wrap, geom) {
   hit.setAttribute("d", geom.line);
   //: The grips only once built (`wbRenderMapEdges.grips`), which places them
   //: itself from the topics as they are then.
-  const handle = wrap.querySelector(".wb-map-edge-handle");
+  const handle = path._wbHandle;
   if (handle) {
     handle.setAttribute("cx", String(geom.grip.x));
     handle.setAttribute("cy", String(geom.grip.y));

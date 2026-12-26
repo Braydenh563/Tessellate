@@ -677,7 +677,16 @@ function wbMapCrossLinkInfo(sketchId) {
 //: A waypoint handle shown or hidden, with the line's `<g>` that shows its ends.
 function wbMapEdgeShown(handle, on) {
   handle.classList.toggle("is-shown", on);
-  handle.parentNode.classList.toggle("is-shown", on);
+  const path = handle._wbPath;
+  const grips = [handle, ...path._wbEnds];
+  if (on) {
+    path._wbHost.append(...grips);
+    wbInstances.layer("wb-overlay-zoom-group").appendChild(path._wbHost);
+    return;
+  }
+  const label = path.parentNode.querySelector(".wb-map-edge-label");
+  for (const grip of grips) path.parentNode.insertBefore(grip, label);
+  path._wbHost.remove();
 }
 
 //: A branch's own structure, by the words its menu uses (XMind's list).
