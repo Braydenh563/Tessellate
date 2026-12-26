@@ -145,7 +145,7 @@ REVIEWS: dict[str, Review] = {
         ),
         Review(
             "short-notes", "Empty or very short notes",
-            "Notes of a word or two, with no links, files or pin. Move to bin sends each ticked note to the recycle bin, where it can be restored.",
+            "Notes of a word or two, with no links, files or pin. Move to bin sends each ticked note to the bin, where it can be restored.",
             False, False, finds="Notes of a word or two with nothing attached.",
         ),
         Review(

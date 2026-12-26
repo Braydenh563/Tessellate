@@ -368,7 +368,7 @@ function renderNoteInline(element, text, terms) {
     link.dataset.wiki = name;
     const label = wikiLinkLabel(name);
     link.textContent = label;
-    link.title = mapTarget?.kind === "person" ? `Open ${label}` : `Go to the note starting "${label}"`;
+    link.title = mapTarget?.kind === "person" ? `Open ${label}` : `Go to the note starting “${label}”`;
     const follow = (event) => {
       event.stopPropagation();
       const target = resolveWikiTarget(name);
