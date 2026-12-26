@@ -1005,7 +1005,7 @@ class TestTheBrowserBootSplash:
         the case boot-guard.js itself exists for."""
         html = _read(ROOT / "frontend" / "index.html")
         assert 'class="boot-splash-tip"' in html
-        assert "Your notes never leave this machine." in html
+        assert "Your notes never leave this computer." in html
 
     def test_the_tip_line_is_styled_in_the_first_stylesheet(self):
         css = _read(ROOT / "frontend" / "css" / "00-tokens-shell.css")
@@ -1031,7 +1031,7 @@ class TestOneDesignThreeSurfaces:
         main = _read(ROOT / "src" / "tessellate" / "__main__.py") + _read(ROOT / "src" / "tessellate" / "launcher_loading.py")
         ps1 = _read(ROOT / "scripts" / "splash.ps1")
         html = _read(ROOT / "frontend" / "index.html")
-        shared = "Your notes never leave this machine."
+        shared = "Your notes never leave this computer."
         assert shared in main and shared in ps1 and shared in html
         for tip in (
             "The command palette runs any command by name.",
