@@ -63,7 +63,7 @@ from tessellate.repo import auth as auth_repo
 
 # The wrong-password line says the way out (audit H-6); settings-wiring.js says the same words.
 WRONG_PASSWORD_LINE = "That password is wrong. Try again, or use Forgot your password."
-#: At localhost, yet marked as passed on, on a page that is not the launch's own (`marked_yet_here`).
+#: At localhost, yet marked as passed on, and neither the launch's own page nor this computer's address (`marked_yet_here`).
 MARKED_LINE = (
     "An ad blocker, VPN or web shield makes this page look like another device. Open Tessellate from its icon or start "
     "file instead of this address, or turn off the blocker's option to hide your IP address and reload."
@@ -272,7 +272,8 @@ def _from_this_computer(request: Request) -> bool:
       password, whatever it sends);
     - no forwarding header, because a tunnel or reverse proxy on this
       machine connects from 127.0.0.1 on somebody else's behalf (unless the
-      page is this launch's own: `marked_yet_here`);
+      page is this launch's own, or it names only this computer's network
+      address: `marked_yet_here`);
     - the Host the browser named is a loopback name. A DNS-rebinding page
       (evil.example re-pointed at 127.0.0.1) reaches this server from
       loopback and is same-origin with itself, so the Origin check in

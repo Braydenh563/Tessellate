@@ -724,7 +724,8 @@ trust (`api/this_computer.py`). An ad blocker can add one to the app's own windo
 3. The cookie is HttpOnly, SameSite=Strict, for one host name, for the browser's session, and named by port. The app
    keeps SHA-256 hashes in memory only and compares them in constant time; the service worker never caches either page.
 4. A proof counts only on a loopback connection, to a loopback socket, under a loopback name, and never when the app was
-   told to trust a proxy's headers; what a header itself names, 127.0.0.1 included, proves nothing. So a tunnel, the network and DNS rebinding are judged as before, cookie or not.
+   told to trust a proxy's headers; without one, a header counts only when all it names is this
+   computer's network address, never 127.0.0.1. So a tunnel, the network and DNS rebinding are judged as before, cookie or not.
 5. A stolen link is spent, or late. A cross-site page cannot read a ticket, send the cookie or learn if a ticket was good.
 6. One launch only: a restart ends every proof. A restart asked for by a proven page hands the next copy one new hash.
 7. A second launch, `start.bat` and `start.sh` get tickets with the token in `instance.lock`, a file only its owner reads.
