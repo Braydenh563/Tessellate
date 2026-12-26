@@ -89,6 +89,9 @@ KNOWN = frozenset({1, 2, 3, 6, 15})
         ("- Note 6: new shoes", "- new shoes"),
         ("### Note 6\nRent.", "### Your note\nRent."),
         ("Take note 6 minutes in.", "Take note 6 minutes in."),
+        ("Let me read note 6 fully to see.", "Let me read your note fully to see."),
+        ("I opened note 6 again.", "I opened your note again."),
+        ("Note 6 eggs and 6 percent.", "Note 6 eggs and 6 percent."),
     ],
 )
 def test_a_note_number_never_reaches_the_prose(said, kept):

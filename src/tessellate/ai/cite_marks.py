@@ -112,9 +112,9 @@ _NOTE_SUBJECT = lazy_compile(r"\b(?P<the>your |the )?(?P<word>notes?) " + _LIST 
 #: The same words in bold or italics ("**Note 10** says"), and as a label before the note's own ("- Note 10: new shoes").
 _NOTE_MARKED = lazy_compile(r"(?P<m>\*{1,3}|_{1,2})(?P<in>(?:your |the )?notes? " + _LIST + r":?)(?P=m)", re.I)
 _NOTE_LABEL = lazy_compile(r"(?m)^(?P<lead>[ \t]*(?:[-*+] |\d+[.)] )?)notes? " + _LIST + r"(?::|[ \t]+[-\u2013\u2014])[ \t]+(?=\S)", re.I)
-#: Any other place a number ends the phrase ("See note 4.", "### Note 7"). "Note 5 minutes" is not one.
+#: Any other place a number ends the phrase ("See note 4.", "### Note 7"). "Note 5 minutes" is not one: a count of something, a plural or a unit.
 _NOTE_ANY = lazy_compile(
-    r"\b(?P<the>your |the )?(?P<word>notes?) " + _LIST + r"(?=[ \t]*(?:$|[\n.,;:!?)\"\u201d'\u2019*_])(?![:.]\d)| (?:and|or|that|which|as|for|on|about|in|you|to)\b)", re.I
+    r"\b(?P<the>your |the )?(?P<word>notes?) " + _LIST + r"(?=[ \t]*(?:$|[\n.,;:!?)\"\u201d'\u2019*_])(?![:.]\d)| (?!\w+s\b|(?:per|percent|people|children|second|minute|hour|day|week|month|year|time|thing|am|pm|min|sec|hr|kg|km|cm|mm|ml|more|or so|out of)\b)[a-z])", re.I
 )
 
 
