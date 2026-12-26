@@ -31,6 +31,8 @@ _STUDY = re.compile(
     r"|\bwhat should i (?:review|revise|study)(?: today| now| next| first| this week)?$",
     re.I,
 )
+#: A note's own sentence saying what comes first (L-chat-7912): it answers "what should I revise first".
+_FIRST_SAID = re.compile(r"[^.!?\n]*\b(?:review|revise|study)\b[^.!?\n]*\bfirst\b[^.!?\n]*", re.I)
 _EXAM = re.compile(r"\b(?:exams?|tests?|quiz(?:zes)?|midterms?|finals?)\b", re.I)
 _SUM = re.compile(r"^(?:please |can you |could you )?(?P<op>add up|sum(?! up\b)|sum up(?= (?:all )?(?:the )?(?:figures|numbers|amounts|costs)\b)|total(?: up)?|tally(?: up)?|what(?:'s| is) the (?:total|sum|average|mean) (?:of|in|for)) (?:all )?(?:the )?(?:figures |numbers |amounts |costs )?(?:in |on |of )?(?P<name>.+)$", re.I)
 #: "since August", "since 1 August", "in three months": the asker's own line, in place of two months.
@@ -193,6 +195,16 @@ def _said(value: float) -> str:
     return f"{value:,.2f}".rstrip("0").rstrip(".") if value % 1 else f"{int(value):,}"
 
 
+def said_first(session: Session) -> str | None:
+    """What the newest notes say to revise first, in their words; None when none says."""
+    out = []
+    for entry in sorted(_notes(session), key=_touched, reverse=True):
+        if found := _FIRST_SAID.search(entry.content or ""):
+            words = found.group(0).strip().lstrip("-*#> ").strip()
+            out.append(f"{activity._link('note', entry.id, activity._title_of(entry.content))}: {words}.")
+    return " ".join(out[:3]) or None
+
+
 def answer(session: Session, typed: str, now: datetime) -> str | None:
     """The advice or the sum the question asks for, or None."""
     text = " ".join(str(typed or "").replace("?", " ").split())
@@ -202,6 +214,8 @@ def answer(session: Session, typed: str, now: datetime) -> str | None:
         return summed
     if _STUDY.search(text):
         verb = next((v for v in ("review", "revise", "study") if re.search(rf"\b{v}\b", text, re.I)), "study")
+        if re.search(r"\bfirst$", text, re.I) and (said := said_first(session)) is not None:
+            return said
         if (said := study(session, now, verb)) is not None:
             return said
         if re.search(r"\breview\b", text, re.I):
