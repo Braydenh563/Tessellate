@@ -1,0 +1,510 @@
+[
+ {
+  "id": "shell",
+  "screen": "Whole app",
+  "kind": "full redesign",
+  "title": "One rail and one line instead of three bars",
+  "gain": "The page starts at the top of the window: about 170 of 768 pixels go to bars now, 58 after. There are six places to know, and Find reaches everything else.",
+  "cost": "L",
+  "loses": "Library, Chat and the rest move from the top to the side, so the hand has to learn them again. The status bar goes; its busy signs move to the foot of the rail.",
+  "now": "now/notes-1366-light.webp",
+  "proposed": "proposed/notes.webp",
+  "width": 1366,
+  "theme": "light",
+  "also": [
+   {
+    "now": "now/notes-1366-dark.webp",
+    "proposed": "proposed/notes-dark.webp",
+    "width": 1366,
+    "theme": "dark"
+   }
+  ]
+ },
+ {
+  "id": "today",
+  "screen": "Dashboard",
+  "kind": "full redesign",
+  "title": "Today: one sentence, one box, one floor of tiles",
+  "gain": "Opening the app answers what is next and lets you type straight away. The notebook itself is the picture, and it grows by a tile with each note.",
+  "cost": "L",
+  "loses": "The movable widgets are no longer the first thing. They stay behind Customise, off by default.",
+  "now": "now/dash-1366-light.webp",
+  "proposed": "proposed/today.webp",
+  "width": 1366,
+  "theme": "light",
+  "also": [
+   {
+    "now": "now/dash-1366-dark.webp",
+    "proposed": "proposed/today-dark.webp",
+    "width": 1366,
+    "theme": "dark"
+   },
+   {
+    "now": "now/dash-390-light.webp",
+    "proposed": "proposed/today-phone.webp",
+    "width": 390,
+    "theme": "light"
+   }
+  ]
+ },
+ {
+  "id": "tiles",
+  "screen": "Whole app",
+  "kind": "style",
+  "title": "Each category is a tile with its own colour and its own cut",
+  "gain": "A note is known at a glance in a list, on the map or in an answer. The cut mark tells categories apart for people who do not see the colours apart.",
+  "cost": "M",
+  "loses": "The free choice of any small icon becomes a choice of cut; icons already chosen stay in the category list.",
+  "now": "now/cats-1366-light.webp",
+  "proposed": "proposed/tiles.webp",
+  "width": 1366,
+  "theme": "light"
+ },
+ {
+  "id": "notes-phone",
+  "screen": "Notes on a phone",
+  "kind": "smaller redesign",
+  "title": "Rows, not cards, and one button to write",
+  "gain": "Nine notes on a screen where there was one and a half. Writing is under the thumb on every page.",
+  "cost": "M",
+  "loses": "Links, reminder and tags are read in the note, not in the list.",
+  "now": "now/notes-390-light.webp",
+  "proposed": "proposed/notes-phone.webp",
+  "width": 390,
+  "theme": "light",
+  "also": [
+   {
+    "now": "now/note-390-light.webp",
+    "proposed": "proposed/note-phone.webp",
+    "width": 390,
+    "theme": "light"
+   }
+  ]
+ },
+ {
+  "id": "capture",
+  "screen": "Capture",
+  "kind": "smaller redesign",
+  "title": "Writing a note is a blank page",
+  "gain": "Nothing to fill in before the first word. Where the note will go is told at the foot, with the reason, and can be changed there.",
+  "cost": "M",
+  "loses": "Category, tags and date fields are no longer in view; they open from the foot.",
+  "now": "now/capture-1366-light.webp",
+  "proposed": "proposed/capture.webp",
+  "width": 1366,
+  "theme": "light"
+ },
+ {
+  "id": "days",
+  "screen": "Reminders and Timeline",
+  "kind": "full redesign",
+  "title": "Days: one river for what is coming and what was written",
+  "gain": "What is ahead sits above the now line and what you wrote sits below it, so there is one place to look for anything with a date. A reminder is still typed in plain words.",
+  "cost": "L",
+  "loses": "Reminders and Timeline stop being two tabs. The table view moves into the menu.",
+  "now": "now/rem-1366-light.webp",
+  "proposed": "proposed/days.webp",
+  "width": 1366,
+  "theme": "light",
+  "also": [
+   {
+    "now": "now/rem-390-light.webp",
+    "proposed": "proposed/days-phone.webp",
+    "width": 390,
+    "theme": "light"
+   },
+   {
+    "now": "now/time-1366-light.webp",
+    "proposed": "proposed/days.webp",
+    "width": 1366,
+    "theme": "light"
+   }
+  ]
+ },
+ {
+  "id": "week",
+  "screen": "Timeline calendar",
+  "kind": "smaller redesign",
+  "title": "A week with hours, and what was written under it",
+  "gain": "You see the gaps in a day, which a month of cut-off titles cannot show.",
+  "cost": "M",
+  "loses": "Month is one press away and not the first view.",
+  "now": "now/cal-1366-light.webp",
+  "proposed": "proposed/week.webp",
+  "width": 1366,
+  "theme": "light"
+ },
+ {
+  "id": "loops",
+  "screen": "Tasks, promises, questions, goals",
+  "kind": "full redesign",
+  "title": "Still open: every loose end in one list",
+  "gain": "Four sub-tabs become one page: yours to do, waiting on somebody, not answered yet. Each line keeps the tile of the note it came from.",
+  "cost": "L",
+  "loses": "Four separate pages with their own filters. The filters move to the side list.",
+  "now": "now/tasks-1366-light.webp",
+  "proposed": "proposed/loops.webp",
+  "width": 1366,
+  "theme": "light"
+ },
+ {
+  "id": "map",
+  "screen": "Graph",
+  "kind": "full redesign",
+  "title": "The map: every note a tile, joined notes side by side",
+  "gain": "Titles can be read without zooming, and the same note is in the same place tomorrow. Picking a tile lights the ones it is joined to.",
+  "cost": "L",
+  "loses": "The floating web is no longer the first view. It stays in the view menu, because it shows long joins better.",
+  "now": "now/graph-1366-light.webp",
+  "proposed": "proposed/map.webp",
+  "width": 1366,
+  "theme": "light",
+  "also": [
+   {
+    "now": "now/graph-1366-dark.webp",
+    "proposed": "proposed/map-dark.webp",
+    "width": 1366,
+    "theme": "dark"
+   },
+   {
+    "now": "now/graph-390-light.webp",
+    "proposed": "proposed/map-phone.webp",
+    "width": 390,
+    "theme": "light"
+   }
+  ]
+ },
+ {
+  "id": "maplist",
+  "screen": "Graph",
+  "kind": "accessibility",
+  "title": "The map as a list, for keys and screen readers",
+  "gain": "Everything the picture says can be read in words and walked with the arrow keys.",
+  "cost": "M",
+  "loses": "Nothing; it is one more view.",
+  "now": "now/graph-1366-light.webp",
+  "proposed": "proposed/maplist.webp",
+  "width": 1366,
+  "theme": "light"
+ },
+ {
+  "id": "ask",
+  "screen": "Chat and Ask",
+  "kind": "full redesign",
+  "title": "Ask: an answer you can check, with its sources beside it",
+  "gain": "The words the answer came from stand next to the sentence that used them. There is one place to ask, not one in Notes and one in Chat.",
+  "cost": "L",
+  "loses": "Speech bubbles, and the row of modes under the box: they fold into one menu that says what each may change.",
+  "now": "now/chat-1366-light.webp",
+  "proposed": "proposed/ask.webp",
+  "width": 1366,
+  "theme": "light",
+  "also": [
+   {
+    "now": "now/chat-1366-dark.webp",
+    "proposed": "proposed/ask-dark.webp",
+    "width": 1366,
+    "theme": "dark"
+   },
+   {
+    "now": "now/chat-390-light.webp",
+    "proposed": "proposed/ask-phone.webp",
+    "width": 390,
+    "theme": "light"
+   }
+  ]
+ },
+ {
+  "id": "library",
+  "screen": "Library",
+  "kind": "smaller redesign",
+  "title": "Shelves that look like what they hold",
+  "gain": "A document shows its page and a board shows its drawing, so you find things by sight. Ten sub-tabs become one side list with counts.",
+  "cost": "M",
+  "loses": "The even grid of mixed cards; it stays as a view.",
+  "now": "now/library-1366-light.webp",
+  "proposed": "proposed/library.webp",
+  "width": 1366,
+  "theme": "light",
+  "also": [
+   {
+    "now": "now/library-390-light.webp",
+    "proposed": "proposed/library-phone.webp",
+    "width": 390,
+    "theme": "light"
+   }
+  ]
+ },
+ {
+  "id": "doc",
+  "screen": "Documents",
+  "kind": "smaller redesign",
+  "title": "The page first, the tools when words are picked",
+  "gain": "The page gets the whole window at a comfortable line length. A note that says the same thing shows in the margin beside the line it bears on.",
+  "cost": "M",
+  "loses": "The standing row of formatting buttons. Tools opens it and can keep it open.",
+  "now": "now/doc-1366-light.webp",
+  "proposed": "proposed/doc.webp",
+  "width": 1366,
+  "theme": "light",
+  "also": [
+   {
+    "now": "now/doc-1366-dark.webp",
+    "proposed": "proposed/doc-dark.webp",
+    "width": 1366,
+    "theme": "dark"
+   },
+   {
+    "now": "now/doc-390-light.webp",
+    "proposed": "proposed/doc-phone.webp",
+    "width": 390,
+    "theme": "light"
+   }
+  ]
+ },
+ {
+  "id": "code",
+  "screen": "Code editor",
+  "kind": "smaller redesign",
+  "title": "Run, and see what happened beside the line",
+  "gain": "The last result, a line to try and the problems found share one side panel. Nothing has to be opened to know whether the file works.",
+  "cost": "M",
+  "loses": "Some width for code; the panel folds away.",
+  "now": "now/code-1366-light.webp",
+  "proposed": "proposed/code.webp",
+  "width": 1366,
+  "theme": "light"
+ },
+ {
+  "id": "board",
+  "screen": "Boards",
+  "kind": "smaller redesign",
+  "title": "A board with one short tool rail and your notes at hand",
+  "gain": "Tools have names under them, and any note can be dragged on and stays a live note.",
+  "cost": "M",
+  "loses": "Less used tools move under More.",
+  "now": "now/board-1366-light.webp",
+  "proposed": "proposed/board.webp",
+  "width": 1366,
+  "theme": "light"
+ },
+ {
+  "id": "mind",
+  "screen": "Mind maps",
+  "kind": "smaller redesign",
+  "title": "Branches in tile colours, and the keys written down",
+  "gain": "Each branch is easy to follow, and the few keys that make a map fast are in view until you know them.",
+  "cost": "S",
+  "loses": "The row of layout tools, which moves into the menu.",
+  "now": "now/mind-1366-light.webp",
+  "proposed": "proposed/mind.webp",
+  "width": 1366,
+  "theme": "light"
+ },
+ {
+  "id": "contact",
+  "screen": "Contacts",
+  "kind": "full redesign",
+  "title": "A person, not a form",
+  "gain": "The page says when you meet next and what you meant to ask, then shows what you wrote about them. Empty fields are not shown; one link adds a detail.",
+  "cost": "M",
+  "loses": "Seeing every possible field at once.",
+  "now": "now/contact-1366-light.webp",
+  "proposed": "proposed/contact.webp",
+  "width": 1366,
+  "theme": "light",
+  "also": [
+   {
+    "now": "now/contact-390-light.webp",
+    "proposed": "proposed/contact-phone.webp",
+    "width": 390,
+    "theme": "light"
+   }
+  ]
+ },
+ {
+  "id": "meeting",
+  "screen": "Meetings",
+  "kind": "full redesign",
+  "title": "A meeting has a page of its own while it happens",
+  "gain": "The points are at the left, your words in the middle, and decisions and jobs gather at the right as you type them. No bare headings or empty boxes are left in the note after.",
+  "cost": "L",
+  "loses": "The meeting as one plain note to edit; it is still kept as one when finished.",
+  "now": "now/meeting-1366-light.webp",
+  "proposed": "proposed/meeting.webp",
+  "width": 1366,
+  "theme": "light"
+ },
+ {
+  "id": "stats",
+  "screen": "Statistics",
+  "kind": "smaller redesign",
+  "title": "Your year in tiles, as a page",
+  "gain": "One sentence says what the figures mean, and every day is a tile you can open. It gets the full page and the back button.",
+  "cost": "M",
+  "loses": "Some small charts, which move under the question box.",
+  "now": "now/stats-1366-light.webp",
+  "proposed": "proposed/stats.webp",
+  "width": 1366,
+  "theme": "light"
+ },
+ {
+  "id": "find",
+  "screen": "Search and command palette",
+  "kind": "smaller redesign",
+  "title": "Find or do: one box with a preview",
+  "gain": "You can tell the right note before opening it. Things to do sit under things to open, so nobody has to know a command exists.",
+  "cost": "M",
+  "loses": "The filter chips; the Tab key steps through kinds.",
+  "now": "now/find-1366-light.webp",
+  "proposed": "proposed/find.webp",
+  "width": 1366,
+  "theme": "light"
+ },
+ {
+  "id": "settings",
+  "screen": "Settings",
+  "kind": "smaller redesign",
+  "title": "Settings as a page, showing the change as you make it",
+  "gain": "A note beside the controls changes with them, so there is no guessing. Few choices first, and the other 24 behind one line.",
+  "cost": "M",
+  "loses": "The wall of theme cards on opening.",
+  "now": "now/set-1366-light.webp",
+  "proposed": "proposed/settings.webp",
+  "width": 1366,
+  "theme": "light",
+  "also": [
+   {
+    "now": "now/set-390-light.webp",
+    "proposed": "proposed/settings-phone.webp",
+    "width": 390,
+    "theme": "light"
+   }
+  ]
+ },
+ {
+  "id": "lock",
+  "screen": "Sign-in",
+  "kind": "style",
+  "title": "The notebook, shut",
+  "gain": "The door looks like the place behind it. It says plainly that nothing leaves the computer.",
+  "cost": "S",
+  "loses": "The soft gradient and the badge.",
+  "now": "now/lock-1366-light.webp",
+  "proposed": "proposed/lock.webp",
+  "width": 1366,
+  "theme": "light",
+  "also": [
+   {
+    "now": "now/lock-1366-dark.webp",
+    "proposed": "proposed/lock-dark.webp",
+    "width": 1366,
+    "theme": "dark"
+   }
+  ]
+ },
+ {
+  "id": "first",
+  "screen": "First run",
+  "kind": "full redesign",
+  "title": "Your first tile, before any set-up",
+  "gain": "A new person writes a real note in the first half minute and sees where it went. The password comes straight after, with something worth keeping behind it.",
+  "cost": "M",
+  "loses": "The welcome card and the three-step list. The note waits in memory until a password is set.",
+  "now": "now/first0.webp",
+  "proposed": "proposed/first.webp",
+  "width": 1366,
+  "theme": "light"
+ },
+ {
+  "id": "keys",
+  "screen": "Whole app",
+  "kind": "accessibility",
+  "title": "Hold Alt to see every key",
+  "gain": "Every control shows its letter on the page itself, so the keyboard is learned in place and not from a list.",
+  "cost": "M",
+  "loses": "Alt is taken inside the app; it must give way to the browser and to screen readers.",
+  "now": "now/notes-1366-light.webp",
+  "proposed": "proposed/keys.webp",
+  "width": 1366,
+  "theme": "light"
+ },
+ {
+  "id": "small-dash",
+  "screen": "Dashboard, present look",
+  "kind": "UX",
+  "title": "Quick access on one line, set-up steps gone once used",
+  "gain": "The widgets start about 200 pixels higher, so the reader sees their notebook and not five large buttons.",
+  "cost": "S",
+  "loses": "The hint under each button; it moves to the tooltip. The steps stay in Help.",
+  "now": "now/dash-1366-light.webp",
+  "proposed": "proposed/s-dash-1366-light.webp",
+  "width": 1366,
+  "theme": "light"
+ },
+ {
+  "id": "small-notes",
+  "screen": "Notes, present look",
+  "kind": "style",
+  "title": "Notes as writing: a book face, a category edge, fewer boxes",
+  "gain": "Your words look different from the app's words, and the boxes round every link and tag are gone. Joined notes become a count, as the side panel already lists them.",
+  "cost": "S",
+  "loses": "Following a link straight from the list; the side panel does it.",
+  "now": "now/notes-1366-light.webp",
+  "proposed": "proposed/s-notes-1366-light.webp",
+  "width": 1366,
+  "theme": "light"
+ },
+ {
+  "id": "small-chat",
+  "screen": "Chat, present look",
+  "kind": "UX",
+  "title": "No model is a fact, not a warning",
+  "gain": "One quiet line says where answers come from and offers a model, so the box reads as ready to use.",
+  "cost": "S",
+  "loses": "The menu that hides the notice; Settings keeps that switch.",
+  "now": "now/chat0-1366-light.webp",
+  "proposed": "proposed/s-chat-1366-light.webp",
+  "width": 1366,
+  "theme": "light"
+ },
+ {
+  "id": "small-selected",
+  "screen": "Whole app, present look",
+  "kind": "accessibility",
+  "title": "The chosen tab is solid, and focus has a strong ring",
+  "gain": "The chosen tab differs from the bar at 1.3 to 1 now; solid it is 5.9 to 1. People with low sight, or a phone in the sun, can tell where they are.",
+  "cost": "S",
+  "loses": "A little of the softness.",
+  "now": "now/notes-1366-light.webp",
+  "proposed": "proposed/s-sel-1366-light.webp",
+  "width": 1366,
+  "theme": "light"
+ },
+ {
+  "id": "small-phone",
+  "screen": "Notes on a phone, present look",
+  "kind": "UX",
+  "title": "Eight sub-tabs fold into the title",
+  "gain": "About 50 pixels go back to the notes, and the five sub-tabs that ran off the edge can all be seen in one menu.",
+  "cost": "S",
+  "loses": "One more press to change sub-tab.",
+  "now": "now/notes-390-light.webp",
+  "proposed": "proposed/s-phone-390-light.webp",
+  "width": 390,
+  "theme": "light"
+ },
+ {
+  "id": "small-bar",
+  "screen": "Library, present look",
+  "kind": "UX",
+  "title": "The bottom bar folds into the top",
+  "gain": "Every page is 37 pixels taller. Back, forward and find are where a browser has them.",
+  "cost": "S",
+  "loses": "The open count leaves the corner, and undo stays on its keys and in the menu.",
+  "now": "now/library-1366-light.webp",
+  "proposed": "proposed/s-bar-1366-light.webp",
+  "width": 1366,
+  "theme": "light"
+ }
+]

@@ -1,6 +1,6 @@
 // The mock kit: tokens, tiles, shell. Pages are strings; shoot.js photographs them.
 const V='../../frontend/vendor/';
-const CATS={Allotment:['#3E7D2A',0],Letterpress:['#B23A2E',1],Reading:['#1F6F8B',2],Study:['#3457B1',3],Home:['#7A5C3E',4],Recipes:['#A94E12',5],Travel:['#7B3F98',6],Work:['#A12C62',7],Ideas:['#5E6B00',8],Health:['#00736B',9],Money:['#55606B',10]};
+const CATS={Allotment:['#3E7D2A',0],Letterpress:['#B23A2E',1],Reading:['#1F6F8B',2],Study:['#3457B1',3],Home:['#7A5C3E',4],Recipes:['#A94E12',5],Travel:['#7B3F98',6],Work:['#A12C62',7],Ideas:['#3D4743',8],Health:['#00736B',9],Money:['#55606B',10]};
 const hexPts=(x,y,r)=>[0,1,2,3,4,5].map(i=>{const a=Math.PI/180*(60*i-90);return (x+r*Math.cos(a)).toFixed(1)+','+(y+r*Math.sin(a)).toFixed(1)}).join(' ');
 // Eleven cuts, so a category is told by its mark as well as its colour.
 function cut(k,x,y,r,c='var(--sheet)'){const s=r*.42,L=(a,b,d,e)=>`<line x1="${x+a*s}" y1="${y+b*s}" x2="${x+d*s}" y2="${y+e*s}" stroke="${c}" stroke-width="${r*.2}" stroke-linecap="round"/>`;
