@@ -451,6 +451,24 @@ async function rest(out) {
   await page.evaluate(() => window.lose?.restoreContext());
   await page.waitForFunction((n) => screensaverScene.now.pace.frames > n, (await frames()) + 3, { timeout: 15000 }).catch(() => {});
   out.found = await colours();
+  //: Both contexts gone and back one after the other: not a frame, asked for or not, until the second one's pictures are there.
+  out.both = await page.evaluate(async () => {
+    const kit = screensaverScene.now;
+    if (!kit.front.gl) return null;
+    const wait = (ms) => new Promise((go) => setTimeout(go, ms));
+    const [back, front] = [kit.back, kit.front].map((stage) => stage.gl.getExtension('WEBGL_lose_context'));
+    back.loseContext(); front.loseContext();
+    await wait(400);
+    const [from, seen] = [kit.pace.frames, []];
+    back.restoreContext(); await wait(700);
+    seen.push(kit.pace.frames - from);
+    let early = 0;
+    const real = kit.place.frame;
+    kit.place.frame = (...given) => { if (kit.remaking) early += 1; return real(...given); };
+    front.restoreContext();
+    for (let i = 0; i < 100 && kit.pace.frames - from < 4; i += 1) { if (kit.remaking) kit.once(); await wait(60); }
+    return [...seen, early, kit.pace.frames - from >= 4];
+  });
   await page.keyboard.press('k'); await wait(page, 400);
   out.canvases = await page.evaluate(() => document.querySelectorAll('.screensaver canvas').length);
   //: What five starts leave behind, once the scene's own pictures are made: nodes and listeners after a collection.

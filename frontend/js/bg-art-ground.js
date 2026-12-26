@@ -189,18 +189,42 @@
     sand(p, ctx) {
       const GAP = 11, TEETH = 7, STEP = 6;
       const BAND = GAP * TEETH;
-      let W = 0, H = 0, rand = Math.random, stones = [], bands = 0, band = 0, x = 0, way = 1, dark = "", lit = "", next = [0, 0, 0];
+      let W = 0, H = 0, rand = Math.random, stones = [], bands = 0, band = 0, x = 0, way = 1, dark = "", lit = "", next = [0, 0, 0], under = null;
       const edge = new Float32Array(4), tooth = new Float32Array(TEETH * 2);
       const groove = (gx, y0) => {
         const swell = (at) => y0 + next[0] * Math.sin(at * next[1] + next[2]);
         let y = swell(gx);
         for (const s of stones) {
-          const dx = gx - s.x, d = y - s.y;
+          //: How far off the stone the groove would pass it, straight on: of its own line and not of one that another stone
+          //: has bent, or the grooves between two stones ran together on the one's axis. So it has one side all the way.
+          const dx = gx - s.x, d = swell(s.x) - s.y;
           const off = 1 - (dx * dx + d * d) / (s.reach * s.reach * 60); // a stone's push is gone eight stones away
-          //: One side of the stone for its whole length: a swell that crossed its middle would run through it.
-          if (off > 0) y += (bgRound(dx, d, swell(s.x) < s.y ? -1 : 1, s.reach) - d) * off * off;
+          if (off > 0) y += (bgRound(dx, d, d < 0 ? -1 : 1, s.reach) - d) * off * off;
+        }
+        //: A second stone's push can put a groove back over the first one's rings: it goes round them, on its own side.
+        for (const s of stones) {
+          const dx = gx - s.x, rim = s.reach * s.reach - dx * dx, side = swell(s.x) < s.y ? -1 : 1;
+          if (rim > 0) y = s.y + side * Math.max(side * (y - s.y), Math.sqrt(rim));
         }
         return y;
+      };
+      //: A whole band at once, before anybody looks: a line a tooth, where the rake's own steps are a stroke each.
+      const swath = (g) => {
+        const top = band * BAND - GAP / 2, last = W + STEP;
+        const along = (y0, back) => { for (let at = 0; at <= last; at += STEP) { const x0 = back ? last - at : at - STEP; g.lineTo(x0, groove(x0, y0)); } };
+        g.globalCompositeOperation = "destination-out";
+        g.fillStyle = "#000";
+        g.beginPath();
+        along(top, false); along(top + BAND, true);
+        g.fill();
+        g.globalCompositeOperation = "source-over";
+        g.beginPath();
+        for (let i = 0; i < TEETH; i++) { const y0 = top + (i + 0.5) * GAP; g.moveTo(-STEP, groove(-STEP, y0)); along(y0, false); }
+        for (const [ink, by, thick] of INKS) {
+          g.strokeStyle = ink === 0 ? dark : lit;
+          g.lineWidth = thick;
+          g.save(); g.translate(0, by); g.stroke(); g.restore();
+        }
       };
       //: The rake's next step: the old grooves under it smoothed away, then its teeth's own.
       const rake = (g, from, to) => {
@@ -242,7 +266,7 @@
         for (const s of stones) {
           bgStone(g, s, ctx, rand, [dark, lit]);
         }
-        if (ctx.still) p.drawingContext.drawImage(canvas, 0, 0, W, H);
+        if (ctx.still) under = canvas; // `settle` lays it under the grooves: the rake would take it off
         else p.canvas.style.backgroundImage = `url(${canvas.toDataURL()})`;
       };
       return {
@@ -265,10 +289,14 @@
         settle() {
           const g = p.drawingContext, first = Math.round(bands / 3);
           for (let i = 0; i < bands + (ctx.still ? 0 : first); i++) {
-            const end = way > 0 ? W + STEP : -STEP;
-            for (; way > 0 ? x < end : x > end; x += way * STEP) rake(g, x, x + way * STEP);
+            swath(g);
             pass();
           }
+          if (!under) return;
+          g.globalCompositeOperation = "destination-over";
+          g.drawImage(under, 0, 0, W, H);
+          g.globalCompositeOperation = "source-over";
+          under = null;
         },
         frame() {
           rake(p.drawingContext, x, x + way * 2);

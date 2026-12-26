@@ -253,6 +253,7 @@ def test_nothing_stands_behind_the_time_or_in_the_fire(live: dict) -> None:
 def test_no_frame_is_drawn_from_pictures_that_are_not_back_yet(live: dict) -> None:
     """When a lost context came back the scene went on drawing while its pictures were painted again one by one."""
     assert live["rest"]["errors"] == []
+    assert live["rest"]["both"] in (None, [0, 0, True]), "frames with one context back, while pictures are remade, and after"
 
 
 def test_a_start_leaves_nothing_behind(live: dict) -> None:

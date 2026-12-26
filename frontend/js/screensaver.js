@@ -295,7 +295,8 @@
       cancelAnimationFrame(id);
       id = 0;
     };
-    kit.once = (dt = 0) => draw(dt);
+    //: Not while its pictures are painted again: `remake` draws it when they are all there.
+    kit.once = (dt = 0) => { if (!kit.remaking) draw(dt); };
   }
 
   //: A place that has none of its own: it follows the companion a little late, and drifts by itself without one.

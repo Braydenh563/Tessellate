@@ -3,7 +3,8 @@
 const { boot } = require(process.env.SWEEPS + "/lib.js");
 
 (async () => {
-  const { browser, page } = await boot({ width: 1280, height: 800 });
+  const { browser, page } = await boot();
+  await page.setViewportSize({ width: 1280, height: 800 });
   const style = (name, more = {}) => page.evaluate(async ([name, more]) => {
     for (const [key, value] of Object.entries({ bgArt: "on", "bg-style": name, "bg-motion": "moving", "bg-turn": "never", "bg-lean": "on", ...more })) prefs.set(key, value);
     startBgArt();
@@ -53,6 +54,27 @@ const { boot } = require(process.env.SWEEPS + "/lib.js");
     const less = BgArtKit.parallax.allowed();
     window.reducedMotionWanted = real;
     return [usual, less];
+  });
+
+  //: The long pause of Contour lines, whose two sheets take turns: the picture kept is the one in view, not both. The page's
+  //: long waits are cut short for it.
+  await style("contours");
+  await page.waitForTimeout(2500);
+  out.frozen = await page.evaluate(async () => {
+    const lit = (c) => { const { data } = c.getContext("2d").getImageData(0, 0, c.width, c.height); let n = 0; for (let i = 3; i < data.length; i += 4) if (data[i] > 12) n += 1; return n; };
+    const found = [];
+    const real = [window.setTimeout.bind(window), HTMLCanvasElement.prototype.toBlob];
+    HTMLCanvasElement.prototype.toBlob = function kept(...given) { found.push([lit(this), ...[...document.querySelectorAll("canvas.bg-art-canvas")].filter((c) => c.style.opacity !== "0").map(lit)]); return real[1].apply(this, given); };
+    window.setTimeout = (go, ms, ...more) => real[0](go, ms > 2000 ? 60 : ms, ...more);
+    window.dispatchEvent(new Event("blur"));
+    await new Promise((go) => real[0](go, 600));
+    const now = performance.now.bind(performance);
+    performance.now = () => now() + 60000;
+    for (let i = 0; i < 60 && !found.length; i += 1) await new Promise((go) => real[0](go, 100));
+    [window.setTimeout, HTMLCanvasElement.prototype.toBlob] = real;
+    delete performance.now;
+    window.dispatchEvent(new Event("focus"));
+    return found[0] || null;
   });
 
   //: A scene, on the page itself so that its camera can be read while it draws.

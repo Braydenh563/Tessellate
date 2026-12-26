@@ -20,7 +20,9 @@ const luma = fs.readFileSync(process.argv[3], "utf8").match(/function bgLuma[\s\
 const noop = () => {};
 const sheet = (name, log) => {
   const g = { canvas: null };
-  for (const k of ["beginPath", "closePath", "stroke", "fill", "drawImage", "save", "restore", "clip", "arc", "fillRect", "setTransform"]) g[k] = noop;
+  for (const k of ["beginPath", "closePath", "stroke", "fill", "drawImage", "save", "restore", "clip", "translate", "fillRect", "setTransform"]) g[k] = noop;
+  g.arc = (x, y, r) => log.push(["arc", x, y, r]);
+  g.drawImage = () => log.push(["picture", g.globalCompositeOperation]);
   g.createLinearGradient = g.createRadialGradient = () => ({ addColorStop: noop });
   g.moveTo = (x, y) => log.push([name, x, y]);
   g.lineTo = (x, y) => log.push([name, x, y, true]);
@@ -97,6 +99,47 @@ console.log(JSON.stringify([jumps.length, Math.max(...jumps.slice(0, 1e5)), jump
     )
     assert out[0] > 10_000
     assert out[2] is False, f"a groove jumped {out[1]:.0f}px in one step"
+
+
+def test_no_groove_crosses_the_rings_about_a_stone(tmp_path):
+    """A second stone's push put a groove back over the first one's rings."""
+    out = _node(
+        tmp_path,
+        """
+let [near, points] = [Infinity, 0];
+for (let start = 0; start < 40; start++) {
+  setting.length = 0;
+  const style = run("sand", start * 977);
+  for (let i = 0; i < 400; i++) style.frame(0);
+  const rings = {};
+  for (const [kind, x, y, r] of setting) if (kind === "arc") rings[x] = [x, y, Math.max(r, rings[x]?.[2] || 0)];
+  for (const [x, y, r] of Object.values(rings)) for (const one of log) {
+    if (one[0] !== "one") continue;
+    points++;
+    near = Math.min(near, Math.hypot(one[1] - x, one[2] - y) - r);
+  }
+}
+console.log(JSON.stringify([points, near]));
+""",
+    )
+    assert out[0] > 100_000
+    assert out[1] > 0, f"a groove is {-out[1]:.0f}px inside a ring"
+
+
+def test_a_still_garden_has_its_stones(tmp_path):
+    """Drawn first, the stones were raked off again: a still picture and the card in Settings had grooves about nothing."""
+    out = _node(
+        tmp_path,
+        """
+const style = box.B.sand(p, { dark: true, density: 1, baseHue: 220, still: true, start: 7 });
+style.init();
+style.settle();
+const at = log.findIndex((one) => one[0] === "picture");
+console.log(JSON.stringify([log[at], log.length - 1 - at, at]));
+""",
+    )
+    assert out[0] == ["picture", "destination-over"]
+    assert out[1] == 0 and out[2] > 1000, "the stones go under the grooves, after the last of them"
 
 
 def test_the_leaves_at_the_foot_lie_apart():

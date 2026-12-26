@@ -224,7 +224,7 @@
     const { tunnel, carriage } = inside(kit, S, tables, left, lamp);
     const spot = (id, x, acts, weight, more) => ({ id, x, secs: [30, 90], acts, when: () => weight, y: 800, ...more });
     return {
-      wide, line: 560, S, country: line.name, strolls: true, going: 6, world: { sky: ["clear", "fair", "mist"] }, from: Math.max(0, PANE * 1.4 - kit.size[0] / 2),
+      wide, line: 560, S, country: line.name, strolls: true, going: 6, world: { sky: ["clear", "fair", "mist"] }, from: Math.max(0, Math.min(PANE * 1.4 - kit.size[0] / 2, PANE - 150)),
       start: () => ({ x: PANE + (kit.size[0] < 900 ? 190 : 240) + roll.near(20) }),
       ground: () => ({ y: SEAT, size: 1.02 }),
       lamps: (k) => tables.map(({ x }) => ({ x: x - k.cam.x, y: 640, reach: 760, power: lamp(k), colour: [1.2, 0.78, 0.42] })),

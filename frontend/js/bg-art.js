@@ -1440,7 +1440,7 @@
           const c = source.getContext("2d");
           for (const el of [canvas, twin.canvas]) {
             const k = /\* ([\d.]+)\)$/.exec(el.style.opacity);
-            c.globalAlpha = k ? Number(k[1]) : 1;
+            c.globalAlpha = k ? Number(k[1]) : el.style.opacity === "0" ? 0 : 1; // the sheet nobody sees is not in it
             c.drawImage(el, 0, 0);
           }
         }
