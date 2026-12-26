@@ -29,7 +29,7 @@ logger = logging.getLogger("tessellate.redate")
 
 #: Raised when `timewords` learns to read something new; a notebook whose
 #: stored version is lower is read again.
-VERSION = 5  # 5: "in a year", "by Wednesday", "Thursday 10am", "due in March"
+VERSION = 6  # 6: "December 2027"; a month a named day falls in is not kept beside it
 DONE_KEY = "dates_read_version"
 CURSOR_KEY = "dates_read_cursor"
 CHUNK = 200
@@ -55,7 +55,7 @@ def _reread(session, entry: Entry) -> bool:
         for phrase, at, until in session.execute(select(EntryDate.phrase, EntryDate.at, EntryDate.until).where(EntryDate.entry_id == entry.id))
     }
     found = timewords.find(entry.content, entry.created_at)
-    if not any((mention.phrase[:60], mention.at, mention.until) not in stored for mention in found):
+    if {(mention.phrase[:60], mention.at, mention.until) for mention in found} == stored:
         return False
     manager.record_dates(session, entry, now=entry.created_at)
     return True

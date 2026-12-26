@@ -7,6 +7,7 @@ below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
 
+- A note's date chip keeps the date ahead and says a day once: "due December 2027" beside "today" was dropped, and "in six months" beside "9 June" read "Jun, Jun 9". Notes already saved are read again once.
 - **New: a note's Connections lists the other notes about the same person**, with no model and no contact saved (two notes about Priya showed "Nothing is joined").
 - Filing with no model: a shopping list is offered Shopping and a note about a person People, not the subject of one item or of what they like (a grocery list was offered "Relationships", a friend's birthday "Art & Cooking").
 - The dashboard follows what you write while it is open: a note saved with Alt+N or Quick capture shows in its counts, first steps and widgets at once, where it used to wait for the next visit.

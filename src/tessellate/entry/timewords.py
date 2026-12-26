@@ -188,6 +188,8 @@ _RULES: list[tuple[str, object]] = [
      lambda m, t: _written_date(m.group(3), _MONTHS[m.group(2).lower()], int(m.group(1)), t)),
     (_WEEKDAY_BEFORE + r"\b(" + _MONTH_PATTERN + r")\b\.?\s+(\d{1,2})(?:st|nd|rd|th)?\b(?!:)(?:,?\s+(\d{4})\b)?",
      lambda m, t: _written_date(m.group(3), _MONTHS[m.group(1).lower()], int(m.group(2)), t)),
+    #: "due December 2027": a month with its year, before the "due in March" rule reads the year after as next year.
+    (r"\b(" + _MONTH_PATTERN + r")\b\.?,?\s+((?:19|20)\d\d)(?![\d-])", lambda m, t: (date(int(m.group(2)), _MONTHS[m.group(1).lower()], 1), MONTH)),
     (r"the day after tomorrow", lambda m, t: (t + timedelta(days=2), DAY)),
     (r"the day before yesterday", lambda m, t: (t - timedelta(days=2), DAY)),
     (r"tomorrow(?: morning| afternoon| evening| night)?",
@@ -419,5 +421,16 @@ def find(text: str, now: datetime | date) -> list[Mention]:
             claimed[slice(*span)] = b"\1" * (span[1] - span[0])
             found.append((span[0], mention))
     found.sort(key=lambda pair: pair[0])
-    return [mention for _, mention in found[:MAX_MENTIONS]]
+    return _said_once([mention for _, mention in found])[:MAX_MENTIONS]
+
+
+def _said_once(found: list[Mention]) -> list[Mention]:
+    """A month or a year that a named day already falls in is that day said twice ("in six months. Next check-up
+    is 9 June"), so only the day is kept."""
+    days = [m.at for m in found if m.precision in (DAY, MINUTE)]
+    months, years = {(d.year, d.month) for d in days}, {d.year for d in days}
+    return [
+        m for m in found
+        if not (m.precision == MONTH and (m.at.year, m.at.month) in months) and not (m.precision == YEAR and m.at.year in years)
+    ]
 TENS = {"twenty": 20, "thirty": 30, "forty": 40, "fifty": 50, "sixty": 60, "seventy": 70, "eighty": 80, "ninety": 90}
