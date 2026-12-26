@@ -10,7 +10,6 @@ from __future__ import annotations
 import importlib
 import json
 import logging
-import re
 
 from sqlalchemy import delete, or_, select, text, update
 from sqlalchemy.orm import Session
@@ -28,9 +27,9 @@ from tessellate.core.database import (
     EntryLink,
     EntryRevision,
 )
-from tessellate.core.jsontext import json_list
 from tessellate.entry import (
     names_let_go,
+    private_answers,
     private_board,
     private_files,
     private_log,
@@ -228,46 +227,6 @@ def rekey_private_extras(session: Session, old_key: bytes, new_key: bytes) -> No
     _rekey_sealed_columns(session, swap)
 
 
-#: What a stored answer says once a note it quoted has been made private
-#: (SEC-14, audit 2026-10-05).
-PRIVATE_ANSWER_REDACTED = (
-    "This answer quoted a note that is now private, so its words were removed. "
-    "Ask again to get an answer from what is still readable."
-)
-
-#: This many words of the note in a row, found in an answer, count as a
-#: quote: long enough that ordinary phrasing does not trip it, short enough
-#: that a clause lifted out of a longer sentence does.
-_QUOTE_WORDS = 6
-
-
-def _word_runs(text: str) -> set[tuple[str, ...]]:
-    words = re.findall(r"\w+", (text or "").lower())
-    return {tuple(words[i : i + _QUOTE_WORDS]) for i in range(len(words) - _QUOTE_WORDS + 1)}
-
-
-def _quotes(text: str, runs: set[tuple[str, ...]]) -> bool:
-    return bool(runs) and not runs.isdisjoint(_word_runs(text))
-
-
-def _ids_in(value) -> set[int]:  # noqa: ANN001
-    """Every note id a stored answer's bookkeeping names: plain ids, and the
-    `id` / `note_id` of each dict (raw results, grounding marks)."""
-    found: set[int] = set()
-    for item in value or []:
-        if isinstance(item, int) and not isinstance(item, bool):
-            found.add(item)
-        elif isinstance(item, dict):
-            for key in ("id", "note_id", "entry_id"):
-                if isinstance(item.get(key), int):
-                    found.add(item[key])
-    return found
-
-
-def _json_list(text: str | None) -> list:
-    return json_list(text)
-
-
 def scrub_excerpts(session: Session, entry_id: int) -> int:
     """L-general-609: take a note's own words out of its audit rows.
 
@@ -303,86 +262,6 @@ def scrub_tool_details(session: Session, entry_id: int) -> int:
         row.detail = sealed_detail(row.detail or "")
         scrubbed += 1
     return scrubbed
-
-
-def _redact_answers_quoting(session: Session, entry_id: int, plaintext: str) -> int:
-    """SEC-14: no stored answer goes on quoting a note that is now private.
-
-    An Ask turn or a saved chat reply is redacted when it named the note
-    (its results, its marks, its attached notes) or repeats one of the
-    note's sentences verbatim, however it got there (an agent's tool step, a
-    paraphrase that kept a line). The question, the person's own words,
-    stays; the answer, its thinking, its steps and its sources go, and the
-    reply says why. Returns how many answers were redacted.
-    """
-    from tessellate.core.database import AskTurn, Conversation
-
-    fragments = _word_runs(plaintext)
-    questions = private_sets.questions_of(plaintext)
-    redacted = 0
-    for turn in session.scalars(select(AskTurn)):
-        redacted += _redact_turn(turn, entry_id, fragments)
-    for conversation in session.scalars(select(Conversation)):
-        redacted += _redact_conversation(conversation, entry_id, fragments, questions)
-    return redacted
-
-
-def _redact_turn(turn, entry_id: int, fragments) -> int:  # noqa: ANN001
-    """1 when this Ask turn was redacted, else 0."""
-    named = entry_id in _ids_in(_json_list(turn.raw_result_ids)) | _ids_in(
-        _json_list(turn.connected_ids)
-    ) | _ids_in(_json_list(turn.grounding))
-    if not named and not _quotes(" ".join((turn.answer or "", turn.grounding or "", turn.match_info or "")), fragments):
-        return 0
-    if turn.answer == PRIVATE_ANSWER_REDACTED:
-        return 0
-    turn.answer = PRIVATE_ANSWER_REDACTED
-    turn.grounding = "[]"
-    turn.match_info = "{}"
-    turn.raw_result_ids = json.dumps([i for i in _json_list(turn.raw_result_ids) if i != entry_id])
-    turn.connected_ids = json.dumps([i for i in _json_list(turn.connected_ids) if i != entry_id])
-    return 1
-
-
-def _names_or_quotes(reply: dict, entry_id: int, fragments) -> bool:  # noqa: ANN001
-    """Whether an assistant reply lists the note among its sources or holds its words."""
-    ids = _ids_in(reply.get("raw_results")) | _ids_in(reply.get("connected_ids")) | _ids_in(reply.get("sentence_grounding"))
-    return entry_id in ids or _quotes(json.dumps(reply, ensure_ascii=False), fragments)
-
-
-def _with_their_runs(replies: list[tuple], questions: list[str]) -> list[dict]:
-    """The note's own replies, and every reply of a run one of them, or one of its set's questions, is in."""
-    tied: set[str] = set()
-    for message, named, runs in replies:
-        if named or any(q in str(message.get("content")) for q in questions):
-            tied |= runs
-    return [message for message, named, runs in replies if named or runs & tied]
-
-
-def _quoting_replies(messages: list, entry_id: int, fragments, questions: list[str]) -> list[dict]:  # noqa: ANN001
-    """The assistant replies that name or quote the note, and every turn of a quiz or a run through cards that does:
-    its later turns name no note, and "The answer was: Paris" is too short to be found as a quote."""
-    replies, asked_with_it = [], False  # (the reply, whether it is the note's, the runs it is a turn of)
-    for message in (m for m in messages if isinstance(m, dict)):
-        if message.get("role") == "user":
-            asked_with_it = entry_id in _ids_in(message.get("note_ids"))
-        elif message.get("role") == "assistant" and not message.get("redacted"):
-            named = asked_with_it or _names_or_quotes(message, entry_id, fragments)
-            replies.append((message, named, private_sets.runs_in(str(message.get("content") or ""))))
-    return _with_their_runs(replies, questions)
-
-
-def _redact_conversation(conversation, entry_id: int, fragments, questions: list[str]) -> int:  # noqa: ANN001
-    """How many assistant replies in this conversation were redacted."""
-    messages = _json_list(conversation.messages)
-    quoting = _quoting_replies(messages, entry_id, fragments, questions)
-    for message in quoting:
-        keep = {k: message[k] for k in ("role", "persona", "elapsed_ms", "tokens") if k in message}
-        message.clear()
-        message.update(keep, content=PRIVATE_ANSWER_REDACTED, redacted=True)
-    if quoting:
-        conversation.messages = json.dumps(messages)
-    return len(quoting)
 
 
 def _reindex_reminders(session: Session, entry_id: int, private: bool) -> None:
@@ -476,7 +355,7 @@ def set_private(session: Session, entry: Entry, private: bool, at: str = "") -> 
         if not crypto.is_encrypted(entry.content):
             plain: str | None = entry.content
             # Before the text is sealed: the redaction looks for its sentences.
-            _redact_answers_quoting(session, entry.id, entry.content)
+            private_answers.redact(session, private_answers.of_note(entry.id, entry.content))
             scrub_excerpts(session, entry.id)
             scrub_tool_details(session, entry.id)
             entry.content = crypto.encrypt(key, entry.content)

@@ -640,6 +640,7 @@ def seal_legacy() -> int:
         with impersonate_workspace(session, ""):
             sealed += flag_embedded(session) + _release_unreferenced(session) + mark_sealed_contacts(session)
             sealed += importlib.import_module("tessellate.entry.private_sets").seal_legacy(session)
+            sealed += importlib.import_module("tessellate.entry.private_answers").sweep(session)
             for attachment_id in ids:
                 row = session.get(Attachment, attachment_id)
                 if row is None or not note_private(session, row.entry_id):

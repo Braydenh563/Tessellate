@@ -486,6 +486,9 @@ class Vault(Base):
     recovery_salt: Mapped[bytes | None] = mapped_column(LargeBinary(32), default=None)
     recovery_wrapped_dek: Mapped[bytes | None] = mapped_column(LargeBinary(128), default=None)
     recovery_created_at: Mapped[datetime | None] = mapped_column(DateTime, default=None)
+    #: When every saved answer was looked through for private words (`entry/private_answers.sweep`). A vault made
+    #: before that was done has none (the auto-migrator adds the column empty), and the next unlock does it.
+    answers_checked_at: Mapped[datetime | None] = mapped_column(DateTime, default=stamp)
 
 
 #: Where notes land when no AI is available or it cannot decide: the lack of a filing, kept as a category's name.

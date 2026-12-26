@@ -52,8 +52,9 @@ def _plain(text: str) -> str:
 _ASKING_WORDS = frozenset("what when where which does this that with from your have there their about blank".split())
 
 
-def _private_count(session: Session) -> int:
-    return session.scalar(select(func.count(Entry.id)).where(Entry.is_private.is_(True))) or 0
+def _private_ids(session: Session) -> set[int]:
+    """In every space: a set may be kept in another space than its note."""
+    return {row[0] for row in session.connection().execute(text("SELECT id FROM entries WHERE is_private = 1"))}
 
 
 def private_texts(session: Session) -> list[tuple[int, str]]:
@@ -82,17 +83,36 @@ def came_from(record: dict, content: str, entry_id: int, text: str | None) -> bo
     return bool(text) and any(_held_in(card, held) for card in _cards(content))
 
 
+def sources_of(session: Session, contents: list[str]) -> list[list[int]]:
+    """For each saved set's text, the ids of the readable notes that hold one of its cards. Binned notes too: one can
+    come back and be made private."""
+    if not contents:
+        return []
+    #: By the first word of its answer, so a note is asked only about the cards it could hold.
+    cards: dict[str, list[tuple[int, tuple[str, str]]]] = {}
+    for at, content in enumerate(contents):
+        for card in _cards(content):
+            cards.setdefault(card[1].partition(" ")[0], []).append((at, card))
+    found: list[list[int]] = [[] for _ in contents]
+    for entry_id, content in session.connection().execute(text("SELECT id, content FROM entries WHERE is_private = 0")):
+        plain = _plain(content)
+        held, asked = [f" {plain} "], cards.keys() & {"", *plain.split()}
+        for at in {at for word in asked for at, card in cards[word] if _held_in(card, held)}:
+            found[at].append(entry_id)
+    return found
+
+
 def open_sources(session: Session) -> Callable[[Document], bool]:
     """A test of whether a saved set may still show its questions (L-chat-3668): no note it was made from
     is private. A set saved before the note ids were kept has its source found by its cards' words:
     while some note is private (its text is sealed, so it cannot be searched), every card must be in an open note."""
-    sealed = _private_count(session)
+    sealed = _private_ids(session)
     texts: list[str] = []
 
     def shown(doc: Document) -> bool:
         ids = (record_of(doc.properties) or {}).get("notes")
         if ids is not None:
-            return not (sealed and any_private(session, ids))
+            return sealed.isdisjoint(ids)
         if not sealed:
             return True
         if not texts:
@@ -106,7 +126,7 @@ def open_sources(session: Session) -> Callable[[Document], bool]:
 
 def held_ids(session: Session, among: set[int]) -> set[int]:
     """Which of these documents are saved sets that may not be shown. Nothing is held while no note is private."""
-    if not among or not _private_count(session):
+    if not among or not _private_ids(session):
         return set()
     shown = open_sources(session)
     return {d.id for d in marked_rows(session) if d.id in among and record_of(d.properties) and not shown(d)}

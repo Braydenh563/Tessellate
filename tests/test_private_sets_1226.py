@@ -7,8 +7,9 @@ from sqlalchemy import text
 
 from tessellate.entry import study_sets
 from tessellate.core import crypto, vault
-from tessellate.core.database import Conversation, Document, Entry
-from tessellate.entry import manager_private, private_files, private_sets, private_space
+from tessellate.core.database_manager import DatabaseManager
+from tessellate.core.database import Conversation, Document, Entry, Space, Vault, impersonate_workspace
+from tessellate.entry import manager_private, private_answers, private_files, private_sets, private_space
 from tests.test_chat_quiz_route_l283 import _chat, _seed
 
 CARD = ("Where is the secret Harbourside clinic?", "Paris")
@@ -117,3 +118,107 @@ def test_the_next_unlock_seals_a_set_an_older_version_left_readable(client, sess
     assert "Harbourside" in _raw(session, doc)
     private_files.seal_legacy()
     assert crypto.is_encrypted(_raw(session, doc))
+
+
+#: A quiz saved in a chat: only its first turn has the question's words, and none names the note.
+RUN = [
+    {"role": "user", "content": "study flashcards from Clinic"},
+    {"role": "assistant", "content": f"**Flashcards from Clinic** · 1 of 2\n\n{CARD[0]}"},
+    {"role": "user", "content": "next"},
+    {"role": "assistant", "content": "The answer was: Paris\n\n**Flashcards from Clinic** · 2 of 2"},
+    {"role": "user", "content": "thanks"},
+    {"role": "assistant", "content": "Any time."},
+]
+
+
+def _chat_kept(session, space="default") -> int:
+    chat = Conversation(title="Study", messages=json.dumps(RUN), workspace_id=space)
+    session.add(chat)
+    session.commit()
+    return chat.id
+
+
+def _said(session, chat_id) -> list[str]:
+    session.expire_all()
+    with impersonate_workspace(session, ""):
+        return [m["content"] for m in json.loads(session.get(Conversation, chat_id).messages) if m["role"] == "assistant" and not m.get("redacted")]
+
+
+def test_a_chat_in_another_space_keeps_none_of_it_and_a_private_spaces_own_chat_is_left(client, session, unlocked_vault):
+    note, _ = _set(client, session, notes=True)
+    session.add(Space(id="shut", name="Shut", is_private=True))
+    session.commit()
+    other, own = _chat_kept(session, "work"), _chat_kept(session, "shut")
+    with impersonate_workspace(session, "default"):
+        assert manager_private.set_private(session, note, True)
+        session.commit()
+    assert _said(session, other) == ["Any time."]
+    assert len(_said(session, own)) == 3
+
+
+def test_a_deck_made_private_by_itself_takes_its_chat_with_it_and_leaves_its_open_notes_answers(client, session, unlocked_vault):
+    _, doc = _set(client, session, notes=True)
+    chat = _chat_kept(session)
+    answer = Conversation(title="Where", messages=json.dumps([{"role": "assistant", "content": "The secret Harbourside clinic is in Paris."}]))
+    session.add(answer)
+    private_space.switch(session, doc, True)
+    session.commit()
+    assert _said(session, chat) == ["Any time."]
+    assert _said(session, answer.id) == ["The secret Harbourside clinic is in Paris."]
+
+
+@pytest.mark.parametrize("shut", ["note", "deck"])
+def test_the_next_unlock_redacts_the_quiz_turns_an_older_version_left_once(client, session, open_vault, monkeypatch, shut):
+    note, doc = _set(client, session, notes=True)
+    session.query(Vault).one().answers_checked_at = None  # as the auto-migrator leaves an older notebook's
+    chat = _chat_kept(session)
+    with monkeypatch.context() as old:
+        old.setattr(private_answers, "redact", lambda *_: 0)
+        private_space.switch(session, note if shut == "note" else doc, True)
+        session.commit()
+    assert len(_said(session, chat)) == 3
+    private_files.seal_legacy()
+    assert _said(session, chat) == ["Any time."]
+    later = _chat_kept(session)
+    private_files.seal_legacy()
+    assert len(_said(session, later)) == 3, "the look through every chat is done once"
+
+
+def test_an_older_notebooks_vault_gets_the_column_empty_and_a_new_vault_is_done(tmp_path):
+    db = DatabaseManager(tmp_path / "old.db")
+    with db.engine.begin() as connection:
+        connection.execute(text("INSERT INTO vault (kdf_salt, wrapped_dek, created_at) VALUES (x'00', x'00', '2026-01-01')"))
+        connection.execute(text("ALTER TABLE vault DROP COLUMN answers_checked_at"))
+    db.engine.dispose()
+    again = DatabaseManager(tmp_path / "old.db")
+    with again.session() as session:
+        assert session.query(Vault).one().answers_checked_at is None
+        session.add(Vault(kdf_salt=b"s", wrapped_dek=b"w"))
+        session.flush()
+        assert session.query(Vault).order_by(Vault.id.desc()).first().answers_checked_at is not None
+
+
+def test_an_old_set_from_an_open_note_is_given_its_notes_at_an_unlock_and_then_follows_them(client, session, unlocked_vault):
+    note, doc = _set(client, session)
+    other = client.post("/entries", json={"content": "Kept shut."}).json()
+    assert manager_private.set_private(session, session.get(Entry, other["id"]), True)
+    session.commit()
+    kept = doc.updated_at
+    private_files.seal_legacy()
+    session.expire_all()
+    assert study_sets.marked(doc)["notes"] == [note.id] and not doc.is_private and doc.updated_at == kept
+    assert manager_private.set_private(session, note, True)
+    session.commit()
+    assert crypto.is_encrypted(_raw(session, doc))
+
+
+def test_a_set_that_may_come_from_a_note_no_key_opens_is_not_given_any(client, session, unlocked_vault):
+    _, doc = _set(client, session)
+    other = client.post("/entries", json={"content": "Kept shut."}).json()
+    assert manager_private.set_private(session, session.get(Entry, other["id"]), True)
+    session.commit()
+    session.execute(text("UPDATE entries SET content = :c WHERE id = :i"), {"c": crypto.encrypt(crypto.new_dek(), "Kept shut."), "i": other["id"]})
+    session.commit()
+    private_files.seal_legacy()
+    session.expire_all()
+    assert "notes" not in study_sets.marked(doc)

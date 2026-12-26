@@ -5,7 +5,6 @@ none of them is. Every way out of a document already honours a private one, so n
 from __future__ import annotations
 
 import json
-import re
 from collections.abc import Callable
 
 from sqlalchemy import select
@@ -14,22 +13,6 @@ from sqlalchemy.orm import Session
 from tessellate.core import crypto, vault
 from tessellate.core.database import Document, impersonate_workspace
 from tessellate.repo import study as repo
-
-
-#: The run a chat turn belongs to: a question's or a card's head line, or the score line at the end of a quiz
-#: (`ai/composer_decks.py`, `ai/composer_study.py`).
-_RUN = re.compile(r"\*\*(?:Quiz on|Flashcards from) (.+?)\*\* ·|Quiz finished on \[?\*\*(.+?)\*\*")
-
-
-def runs_in(text: str) -> set[str]:
-    return {(quiz or finished).casefold() for quiz, finished in _RUN.findall(text)}
-
-
-def questions_of(text: str) -> list[str]:
-    """Every question a quiz or a deck can put from this note."""
-    from tessellate.ai import study
-
-    return [card.q for card in study.cards(text, facts=True)]
 
 
 def _not_loaded(session: Session, document: Document, private: bool) -> None:
@@ -82,19 +65,30 @@ def reopen(session: Session, entry_id: int, text: str, key: bytes) -> None:
 
 def seal_legacy(session: Session) -> int:
     """Seal the sets an older version left readable though their note was private: they kept no note ids, so each is
-    looked for by its cards' words in the private notes. How many. The caller holds the key."""
+    looked for by its cards' words in the private notes. How many. The caller holds the key.
+
+    One that came from none of them gets its open notes' ids, so the Library, Chat and search read those from here on
+    and no longer look for its words in every note on every request."""
     key = vault.key()
     open_sets = [(d, record) for d in repo.marked_rows(session, live_only=False) if not d.is_private and (record := repo.record_of(d.properties))]
     if key is None or not open_sets:
         return 0
-    sealed = 0
+    sealed, unread = 0, False
     for entry_id, content in repo.private_texts(session):
         try:
             text = crypto.decrypt(key, content) if crypto.is_encrypted(content) else content
         except crypto.DecryptionError:
+            unread = True  # sealed under a key a password reset removed: what it says cannot be ruled out
             continue
         for document, record in open_sets:
             if not document.is_private and repo.came_from(record, document.content, entry_id, text):
                 _seal(session, document, record)
                 sealed += 1
+    if not unread:
+        _name_notes(session, [(d, record) for d, record in open_sets if not d.is_private and record.get("notes") is None])
     return sealed
+
+
+def _name_notes(session: Session, sets: list[tuple[Document, dict]]) -> None:
+    for (document, record), ids in zip(sets, repo.sources_of(session, [d.content for d, _ in sets]), strict=True):
+        document.properties = json.dumps({**json.loads(document.properties), "study": {**record, "notes": ids}})
