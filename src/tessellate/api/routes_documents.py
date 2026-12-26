@@ -699,6 +699,7 @@ def _import_bundle(session: Session, file: UploadFile, name: str) -> dict:
         document = document_repo.create(session, title=title, content=content, file_type="md")
         log_action(session, "imported", "document", document.id, private_space.audit_title(session, document))
         session.commit()
+    _process_committed_media(session, document.content)
     return {**_full(document, session), "truncated": False, "encoding_note": "", "kept_chars": len(content)}
 
 

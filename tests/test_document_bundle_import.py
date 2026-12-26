@@ -5,7 +5,9 @@
 
 from __future__ import annotations
 
+import hashlib
 import io
+import json
 import re
 import stat
 import zipfile
@@ -284,3 +286,21 @@ def test_an_export_that_could_not_come_back_says_so(client, monkeypatch, over):
     assert exported.status_code == 200 and "can't be imported" in exported.headers["x-reimport"]
     refused = _import(client, "Big.zip", exported.content)
     assert refused.status_code in (413, 422), refused.text
+
+
+def test_imported_pictures_are_read_like_a_saved_documents(client, monkeypatch):
+    seen = []
+    monkeypatch.setattr(routes_documents, "_process_committed_media", lambda session, content: seen.append(content))
+    made = _ok(_import(client, "a.zip", _zip(**{"a.md": "![x](assets/x.png)", "assets/x.png": PNG})))
+    assert seen == [made["content"]]
+
+
+@pytest.mark.parametrize("added", [-3, 99])
+def test_a_comment_that_says_more_than_the_text_holds_is_not_followed(client, added):
+    text = "abcdefgh"
+    buffer = io.BytesIO()
+    with zipfile.ZipFile(buffer, "w") as archive:
+        archive.writestr("a.md", text)
+        sha = hashlib.sha256(text.encode()).hexdigest()
+        archive.comment = json.dumps({"title": "T", "added": added, "sha": sha}).encode()
+    assert _ok(_import(client, "a.zip", buffer.getvalue()))["content"] == text
