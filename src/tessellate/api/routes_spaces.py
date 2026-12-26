@@ -3,7 +3,7 @@ import re
 from fastapi import APIRouter, BackgroundTasks, Depends, Header, HTTPException
 from pydantic import BaseModel, Field
 
-from tessellate.api.schemas import SpaceResponse, SpaceCreate, SpaceUpdate
+from tessellate.entry.schemas import SpaceResponse, SpaceCreate, SpaceUpdate
 from tessellate.core import backup_tidy, deps, file_bin, paths, spacelock, vault
 from tessellate.core.database import Entry, Space
 from tessellate.core.database import impersonate_workspace

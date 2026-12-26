@@ -6,7 +6,7 @@ from fastapi import HTTPException
 from sqlalchemy.orm import Session
 
 from tessellate.api import routes_entries
-from tessellate.api.schemas import EntryCreate
+from tessellate.entry.schemas import EntryCreate
 from tessellate.core import deps
 from tessellate.entry import sample_notebook
 

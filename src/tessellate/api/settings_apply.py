@@ -17,7 +17,7 @@ from pathlib import Path
 from fastapi import HTTPException
 from sqlalchemy.orm import Session
 
-from tessellate.api.schemas import NOTE_COLOURS
+from tessellate.entry.schemas import NOTE_COLOURS
 from tessellate.core import backup, deps
 from tessellate.core.validation_copy import preference_label, preference_value
 from tessellate.entry import manager

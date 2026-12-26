@@ -32,7 +32,7 @@ from tessellate.api.edit_conflicts import (
 from tessellate.api import entry_out
 from tessellate.api.routes_entries_list import _list_view, _semantic_rows
 from tessellate.api.routes_entries_refs import _reference_rows_batch
-from tessellate.api.schemas import (
+from tessellate.entry.schemas import (
     ContextBody,
     EntryCreate,
     EntryOut,

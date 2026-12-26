@@ -90,7 +90,7 @@ def write_binding(db: Session, entry_id: int, binds: dict) -> bool:
     edit made meanwhile is kept and this card is skipped, never overwritten)."""
     from tessellate.api import routes_entries
     from tessellate.core.content_hash import content_hash
-    from tessellate.api.schemas import EntryUpdate
+    from tessellate.entry.schemas import EntryUpdate
 
     entry = whiteboard_repo.entry(db, entry_id)
     text = _bind_text(entry)

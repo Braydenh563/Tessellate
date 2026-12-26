@@ -31,7 +31,7 @@ from sqlalchemy.orm import Session
 from tessellate.ai import learning, taxonomy
 from tessellate.ai.tools._common import ToolError
 from tessellate.ai.tools.categories import _create_category, _merge_categories
-from tessellate.api.schemas import NOTE_COLOURS
+from tessellate.entry.schemas import NOTE_COLOURS
 from tessellate.core import deps
 from tessellate.core.database import UNCATEGORISED
 from tessellate.core.deps import get_session

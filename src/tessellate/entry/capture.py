@@ -5,7 +5,7 @@ the commit, tag suggestions, the embedding, wiki links, documents, media. The
 route in `api/routes_entries.py` parses the request, calls `create`, shapes the
 answer, and then calls `start_background`: that is last on purpose, so the
 filing thread can never race the commit that makes the note visible to its
-own session. A body here is an `api.schemas.EntryCreate` (this module never
+own session. A body here is an `entry.schemas.EntryCreate` (this module never
 imports the API layer).
 """
 

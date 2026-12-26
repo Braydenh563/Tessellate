@@ -25,11 +25,12 @@ from tessellate.ai import captioning, docreader, vision_ocr
 from tessellate.api import media_kinds, bounds, paging, svg_upload
 from tessellate.api.routes_photo_marks import PhotoFactsOut, of as photo_of, stamp as photo_stamp
 from tessellate.api.downloads import sealed_aware, unsealed
-from tessellate.api.edit_conflicts import one_save_at_a_time, refuse_if_stale
+from tessellate.api.edit_conflicts import refuse_if_stale
+from tessellate.core.save_lock import one_save_at_a_time
 from tessellate.core.content_hash import content_hash
 from tessellate.api.entry_out import to_out
 from tessellate.api.routes_entries import _existing_entry
-from tessellate.api.schemas import EntryOut
+from tessellate.entry.schemas import EntryOut
 from tessellate.core import (
     deps,
     diskspace,

@@ -19,8 +19,8 @@ from pydantic import BaseModel, Field
 from sqlalchemy.orm import Session
 
 from tessellate.ai import promises_read
-from tessellate.api.edit_conflicts import one_save_at_a_time
-from tessellate.api.schemas import EntryUpdate
+from tessellate.core.save_lock import one_save_at_a_time
+from tessellate.entry.schemas import EntryUpdate
 from tessellate.core import clock, config, deps
 from tessellate.core.database import Entry
 from tessellate.core.deps import get_session
