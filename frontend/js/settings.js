@@ -566,6 +566,8 @@ function toggleTheme() {
     applyResolvedMode();
   });
   scheduleThemeArt();
+  //: An open Appearance page says the mode too: left alone it showed the one before the press (L-ui-modernisation-6553).
+  if (document.getElementById("theme-seg")?.checkVisibility() && typeof renderAppearance === "function") renderAppearance();
 }
 
 // --- Wave J: accent themes + generative background --------------------------------
@@ -996,6 +998,14 @@ function activeThemePreset() {
   //: the same fallback so the first paint agrees.
   const name = prefs.get("themePreset", null) ?? DEFAULT_THEME_PRESET;
   return THEME_PRESETS[name] ? name : "";
+}
+
+//: The themes to choose from: one is new when its palette is, or by its own name.
+function offeredThemes() {
+  const palette = (name) => THEME_PRESETS[name].values.palette || "default";
+  return Object.keys(THEME_PRESETS).filter(
+    (name) => LOOK.offered("palette", palette(name), themeValue("palette")) && LOOK.offered("theme", name, activeThemePreset()),
+  );
 }
 
 // What the selected theme says about one setting, or undefined.

@@ -130,6 +130,7 @@
   //: group's data attribute. Zoom, the accent and the palette are left out:
   //: each already has its own reset beside it.
   const LOOK_ROWS = [
+    { key: "theme", id: "theme-seg", seg: "themeChoice" },
     { key: "fontsize", id: "fontsize-seg", seg: "fontsize" },
     { key: "font", id: "font-seg" },
     { key: "density", id: "density-seg", ui: "auto" },
@@ -147,6 +148,7 @@
     { key: "progress-motion", id: "progress-motion" },
     { key: "show-thinking-words", id: "pref-show-thinking-words", on: "on", off: "off" },
     { key: "perf", id: "perf-mode" },
+    { key: "looks-new", id: "looks-new-toggle", on: "on", base: "off" },
     { key: "glass", id: "glass-toggle", on: "on", off: "off" },
     { key: "glass-controls", id: "glass-controls-toggle", on: "on", off: "off" },
     { key: "page-wash", id: "page-wash-toggle", on: "on", off: "off" },
@@ -503,7 +505,7 @@
     }
     if (!button) return;
     //: Appearance counts what its reset would ask about, the colours and the screensaver among it.
-    const count = pane.id === "settings-appearance" ? resetAsk.changes().reduce((sum, change) => sum + change.count, 0) : changed.length;
+    const count = pane.id === "settings-appearance" ? resetAppearance.changes().reduce((sum, change) => sum + change.count, 0) : changed.length;
     //: A focused button that leaves takes the focus with it: the page's own entry in the list gets it.
     if (!count && document.activeElement === button) document.querySelector("#settings-nav button.active")?.focus();
     button.hidden = !count;
@@ -559,19 +561,23 @@
     resetSettingRows([row], `Reset ${name}`, `Back to default: ${name}.`);
   }
 
-  //: A pane's reset: the changed rows under the page's own headings, asked about before more than one goes back.
+  //: The header's button: with more than one changed setting they are listed, and any of them can be kept
+  //: (L-general-6355, L-ui-modernisation-6553). One has nothing to keep, so it goes at once.
   async function resetSettingSection(pane) {
+    //: Appearance has choices that are no row here (accent, palette, screensaver): both its resets ask one question.
     if (pane.id === "settings-appearance") return resetAppearance();
-    const rows = settingRowsIn(pane).filter((row) => settingRowEl(row)?.classList.contains("setting-modified"));
-    if (!rows.length) return;
-    const sectionOf = (row) => resetAsk.section($(row.id));
-    const names = [...new Set(rows.map(sectionOf))];
-    const sections = names.map((name) => ({ key: name, name, count: rows.filter((row) => sectionOf(row) === name).length }));
-    const picked = await resetAsk.ask(resetAsk.title(pane), sections);
-    if (!picked?.length) return;
-    const chosen = rows.filter((row) => picked.includes(sectionOf(row)));
-    if (chosen.length === 1) return resetSettingRow(chosen[0]);
-    resetSettingRows(chosen, `Reset ${chosen.length} settings`, `${chosen.length} settings are back to their defaults.`);
+    let rows = settingRowsIn(pane).filter((row) => settingRowEl(row)?.classList.contains("setting-modified"));
+    if (rows.length > 1) {
+      const items = rows.map((row) => {
+        const words = settingDefaultWords(row);
+        return { key: row.id, label: settingRowName(row, settingRowEl(row)), detail: words ? `Back to ${words}` : "" };
+      });
+      const picked = await askReset("Reset changed settings", items);
+      rows = picked && rows.filter((row) => picked.includes(row.id));
+    }
+    if (!rows?.length) return;
+    if (rows.length === 1) return resetSettingRow(rows[0]);
+    resetSettingRows(rows, `Reset ${rows.length} settings`, `${rows.length} settings are back to their defaults.`);
   }
 
   // --- when to paint --------------------------------------------------------------

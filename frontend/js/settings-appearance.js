@@ -46,8 +46,11 @@
       });
       holder.appendChild(button);
     }
+    const offered = offeredThemes();
     for (const card of holder.querySelectorAll(".theme-card")) {
       const { preset } = card.dataset;
+      //: The cell round a card, its eye in it, is made after the first draw (`decorateThemeCards`).
+      for (const box of [card, card.closest(".theme-card-cell")]) box?.classList.toggle("hidden", !offered.includes(preset));
       card.setAttribute("aria-pressed", String(preset === active));
       //: A card shows the mode that is on, light or dark.
       const colours = themeSwatch(THEME_PRESETS[preset]);
@@ -63,9 +66,11 @@
     } else if (!overrides.length) {
       note.textContent = `${THEME_PRESETS[active].label} is showing exactly as designed.`;
     } else {
+      //: As the page names them, never the stored keys ("fontsize").
+      const said = { theme: "light or dark", fontsize: "text size", "bg-style": "background style", "accent-custom": "custom accent", "page-bg": "background colour" };
       note.textContent =
         `${nounCount(overrides.length, "setting")} you changed ` +
-        `(${overrides.map((key) => (key === "theme" ? "mode" : key.replace(/-/g, " "))).join(", ")}) ${overrides.length === 1 ? "is" : "are"} on top of ` +
+        `(${overrides.map((key) => said[key] || key.replace(/-/g, " ")).join(", ")}) ${overrides.length === 1 ? "is" : "are"} on top of ` +
         (active ? `the ${THEME_PRESETS[active].label} theme.` : "the default look.");
     }
     $("theme-clear-overrides").disabled = overrides.length === 0;
@@ -233,6 +238,7 @@
     say("perf-mode-hint", perfWhy);
     $("perf-mode-hint").classList.toggle("hidden", !perfWhy);
     $("glass-toggle").checked = appearancePref("glass") === "on";
+    $("looks-new-toggle").checked = prefs.get("looks-new", null) === "on";
     $("glass-controls-toggle").checked = appearancePref("glass-controls") === "on";
     if ($("page-wash-toggle")) $("page-wash-toggle").checked = appearancePref("page-wash") === "on";
     renderGlassRows();
@@ -282,6 +288,7 @@
     for (const [i, palette] of PALETTES.entries()) {
       const swatch = dark ? palette.dark : palette.light;
       const card = grid.children[i];
+      card.classList.toggle("hidden", !LOOK.offered("palette", palette.id, current));
       card.setAttribute("aria-pressed", String(palette.id === current));
       // The preview must show *its own* palette, so these are inline.
       const { style } = card.querySelector(".theme-preview");
@@ -353,16 +360,6 @@
   };
   const barChanged = () => Boolean(prefsCache?.status_bar_clock || prefsCache?.status_bar_hidden?.length);
 
-  //: The page's own heading over a control, and the page's name over it, for the lists a reset asks with.
-  const pageName = (el) => el?.closest(".settings-section")?.querySelector(":scope > .settings-pane-title h3, :scope > .dock h3")?.textContent.trim() || "";
-  const settingSectionName = (el) =>
-    el?.closest(".settings-group")?.querySelector("h3")?.textContent.trim() || pageName(el) || el?.closest("[role=dialog]")?.querySelector("h2, h3")?.textContent.trim() || "";
-  //: The page's name in the sentence "Reset appearance" already set; outside a page, the section's own.
-  const resetTitle = (el) => {
-    const name = pageName(el) || settingSectionName(el);
-    return `Reset ${name.charAt(0).toLowerCase()}${name.slice(1)}`;
-  };
-
   //: Appearance's sections with what is changed in each, and the stored keys a reset of it removes: its own list and its rows'.
   function appearanceChanges() {
     //: Looked for in the whole document: popped out, the folds are in the panel and not in the page.
@@ -377,62 +374,23 @@
       //: Kept as one record of what differs from the usual; the older one-word choice counts as one.
       if (key === "screensaver") count += screensaverChanges();
       if (key === "statusbar") count += Number(Boolean(prefsCache?.status_bar_clock)) + Number(Boolean(prefsCache?.status_bar_hidden?.length));
-      return { key, name: settingSectionName(fold.firstElementChild), count, keys: [...new Set([...RESET_KEYS[key](), ...own.map((row) => row.key)])] };
+      return { key, count, keys: [...new Set([...RESET_KEYS[key](), ...own.map((row) => row.key)])] };
     });
   }
   const screensaverChanges = () => (prefs.has("screensaver") ? Object.keys(prefs.json("screensaver", {})).length || 1 : 0);
 
-  //: **Every reset asks what to keep** (the owner, 2026-12-24: "untick sections I dont want to reset"). `sections` are
-  //: {key, name, count}; only the changed ones are listed. One change in all goes straight back, its Undo covers it.
-  //: Answers the keys to reset, or null.
-  function askResetSections(title, sections) {
-    const changed = sections.filter((section) => section.count);
-    if (changed.reduce((sum, section) => sum + section.count, 0) <= 1) return Promise.resolve(changed.map((section) => section.key));
-    return new Promise((resolve) => {
-      const overlay = make("div", "modal-overlay confirm-overlay");
-      overlay.setAttribute("role", "dialog");
-      overlay.setAttribute("aria-modal", "true");
-      overlay.setAttribute("aria-labelledby", "reset-sections-name");
-      const heading = make("h3", "confirm-title", title);
-      heading.id = "reset-sections-name";
-      const list = make("div", "reset-sections");
-      const { close, open } = dialogLife(overlay, (answer) => resolve(answer || null));
-      const boxes = changed.map((section) => {
-        const label = make("label", "checkbox-label");
-        const box = make("input");
-        box.type = "checkbox";
-        box.value = section.key;
-        box.checked = true;
-        label.append(box, make("span", "", section.name), make("small", "muted", section.count === 1 ? "1 change" : `${section.count} changes`));
-        list.append(label);
-        return box;
-      });
-      const ticked = () => boxes.filter((box) => box.checked).map((box) => box.value);
-      const go = smallButton("Reset", "Reset the ticked sections", () => close(ticked()), false);
-      go.classList.add("danger");
-      list.addEventListener("change", () => { go.disabled = !ticked().length; });
-      const row = make("div", "row confirm-actions");
-      row.append(smallButton("Cancel", "Cancel", () => close(null)), go);
-      const card = make("div", "card modal-card confirm-card");
-      card.append(heading, make("p", "muted", "Untick anything you want to keep."), list, row);
-      overlay.append(card);
-      open(confirmDialog.host());
-      boxes[0].focus();
+  //: A tab's own words, without the number the popped-out panel hangs on it ("Themes15").
+  const tabWords = (tab) => [...tab.childNodes].filter((node) => !node.matches?.(".pop-count")).map((node) => node.textContent).join("").trim();
+  //: The sections a reset would change, named as the page's own tabs name them; `counts` is what goes in each.
+  const resetSectionItems = (counts) =>
+    [...document.querySelectorAll("#appearance-tabs [data-target]")].flatMap((tab) => {
+      const key = tab.dataset.target.match(/appearance-([a-z]+)/)?.[1];
+      const count = RESET_KEYS[key] ? counts(key) : 0;
+      return count ? [{ key, label: tabWords(tab), detail: count === 1 ? "1 change" : `${count} changes` }] : [];
     });
-  }
-
-  //: A reset button that only reaches its own section of a page: asks when it would take more than one change.
-  //: `title` and `name` are for a button that takes something else than its section.
-  async function confirmResetOne(el, count, { title = resetTitle(el), name = settingSectionName(el) } = {}) {
-    if (count <= 1) return true;
-    return Boolean((await askResetSections(title, [{ key: name, name, count }]))?.length);
-  }
-  function make(tag, className = "", text = "") {
-    const el = document.createElement(tag);
-    if (className) el.className = className;
-    if (text) el.textContent = text;
-    return el;
-  }
+  resetAppearance.items = resetSectionItems;
+  resetAppearance.changes = appearanceChanges;
+  resetAppearance.keys = (section) => RESET_KEYS[section]();
 
   //: The page drawn again from what is stored now.
   function paintLook(background) {
@@ -446,27 +404,11 @@
     syncStatusHide();
     renderBrandLogo();
   }
-  //: These stored keys let go, the page drawn again, and one notice with the way back; its own, so the settings' is not
-  //: raised beside it.
-  function dropLook(keys, words, said) {
-    const was = keys.filter((key) => prefs.has(key)).map((key) => [key, prefs.get(key, "")]);
-    const quiet = () => Object.assign(settingsLook, { quiet: Date.now() + 5000, quietWords: words });
-    const show = () => {
-      paintLook(false);
-      if (bgArtOn()) startBgArt();
-      else stopBgArt();
-      renderAppearance();
-    };
-    quiet();
-    for (const [key] of was) prefs.remove(key);
-    show();
-    toast(said, false, { action: ["Undo", () => { quiet(); for (const [key, value] of was) prefs.set(key, value); show(); }] });
-  }
   async function resetAppearance() {
     const changes = appearanceChanges();
-    if (!changes.some((change) => change.count)) return toast("Appearance is already the default.");
-    const sections = await askResetSections(resetTitle($("settings-appearance")), changes);
-    if (!sections?.length) return;
+    const items = resetSectionItems((key) => changes.find((change) => change.key === key).count);
+    const sections = await askReset("Reset appearance", items, { same: "Appearance is already on its defaults." });
+    if (!sections) return;
     //: A stored value that is the look's own counts as no change, and is one as soon as the look goes: it goes with it.
     const goes = (change) => sections.includes(change.key) || (!change.count && sections.includes("themes"));
     const keys = changes.filter(goes).flatMap((change) => change.keys).filter((key) => key !== "screensaver");
@@ -526,7 +468,9 @@
   function manualOverrides() {
     //: A stored value that is the look's own default is no change of the reader's: 100% zoom, and, with no theme on, the default accent.
     const own = { zoom: "100", accent: activeThemePreset() ? null : "indigo" };
-    return OVERRIDABLE_KEYS.filter((key) => prefs.get(key, null) !== null && String(prefs.get(key, null)) !== own[key]);
+    //: Nor is one that says what would show without it: a reset row left "normal" stored, and the note still counted it.
+    const usual = (key) => (key in own ? own[key] : String(themeValue(key) ?? APPEARANCE_DEFAULTS[key]));
+    return OVERRIDABLE_KEYS.filter((key) => prefs.get(key, null) !== null && String(prefs.get(key, null)) !== usual(key));
   }
 
   // The two seeded styles say what they grew from and what grew, so the
@@ -775,16 +719,34 @@
       const { was } = await screensaverDo("set", { scene: scene.id });
       toast(`The screensaver shows ${scene.name} now.`, false, { action: ["Undo", () => screensaverDo("set", { scene: was.scene })] });
     });
-    $("bg-reset").addEventListener("click", async () => {
-      if (!(await resetAsk.one($("bg-reset"), BG_KEYS.filter((key) => prefs.has(key)).length))) return;
-      const was = BG_KEYS.filter((key) => prefs.has(key)).map((key) => [key, prefs.get(key, "")]);
-      //: One notice with one Undo: the settings' own ("Background style: wander to moon") would stack a second.
-      Object.assign(settingsLook, { quiet: Date.now() + 5000, quietWords: "Background" });
-      for (const key of BG_KEYS) prefs.remove(key);
-      restartBackground();
-      toast("The background is back to its defaults.", false, { action: ["Undo", () => { for (const [key, value] of was) prefs.set(key, value); restartBackground(); }] });
-    });
+    $("bg-reset").addEventListener("click", resetBackground);
   });
+
+  //: The background's own choices by their rows' names, and the keys each row keeps.
+  const BG_ROWS = [
+    ["Style", ["bg-style"]],
+    ["Shuffle backgrounds", ["bg-turn", "bg-mix", "bg-skip"]],
+    ["Movement", ["bg-motion"]],
+    ["Intensity", ["bg-intensity"]],
+    ["Time of day", ["bg-hour"]],
+    ["Weather", ["bg-sky"]],
+    ["Season", ["bg-year"]],
+    ["Clock face", ["bg-face"]],
+    ["Colours", ["bg-colours"]],
+    ["Pace", ["bg-pace"]],
+  ];
+  async function resetBackground() {
+    const items = BG_ROWS.filter(([, keys]) => keys.some((key) => prefs.has(key))).map(([label]) => ({ key: label, label }));
+    const picked = await askReset("Reset the background", items, { same: "The background is already on its defaults." });
+    if (!picked) return;
+    const keys = BG_ROWS.filter(([label]) => picked.includes(label)).flatMap(([, own]) => own);
+    const was = keys.filter((key) => prefs.has(key)).map((key) => [key, prefs.get(key, "")]);
+    //: One notice with one Undo: the settings' own ("Background style: wander to moon") would stack a second.
+    Object.assign(settingsLook, { quiet: Date.now() + 5000, quietWords: "Background" });
+    for (const [key] of was) prefs.remove(key);
+    restartBackground();
+    toast("The background is back to its defaults.", false, { action: ["Undo", () => { for (const [key, value] of was) prefs.set(key, value); restartBackground(); }] });
+  }
 
   function toggleBgArt(on) {
     prefs.set("bgArt", on ? "on" : "off");
@@ -827,7 +789,6 @@
     hint.classList.toggle("hidden", !text);
   }
 
-  const resetAsk = { ask: askResetSections, changes: appearanceChanges, one: confirmResetOne, drop: dropLook, section: settingSectionName, title: resetTitle };
   Object.assign(window, { manualOverrides, renderAppearance, renderBgMotionHint, renderBgStyleGrid, renderGlassRows, renderProgressMotionHint });
-  Object.assign(window, { renderThemePresets, resetAppearance, resetAsk, toggleBgArt });
+  Object.assign(window, { renderThemePresets, resetAppearance, toggleBgArt });
 })();

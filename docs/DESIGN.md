@@ -410,7 +410,7 @@ What six kinds of product already taught the people who use this one, and the nu
 **HIG and Material 3.** Sheets rise from the bottom, dialogs are decisions. Sets: 44px targets under a finger, motion of
 120, 180 and 240ms.
 
-Every reset asks what to keep: it lists its changed sections, each with how many changes, to untick (`resetAsk`, settings-appearance.js). One change goes straight back, with Undo.
+Every reset asks what to keep: it lists only what it would change, each to untick, and gives an Undo (`askReset`, reset-ask.js).
 
 ## Before you finish
 

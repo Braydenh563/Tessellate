@@ -21,6 +21,7 @@ import subprocess
 from pathlib import Path
 
 import pytest
+from tests._browsers import browser_run
 
 ROOT = Path(__file__).resolve().parent.parent
 SWEEP = ROOT / "scratchpad" / "ui-sweeps" / "typegate.js"
@@ -93,6 +94,6 @@ def test_node_parses_the_sweep():
 def test_live_gate_holds():
     env = dict(os.environ, BASE=os.environ["TESSELLATE_TYPEGATE_BASE"],
                PLAYWRIGHT_BROWSERS_PATH=os.environ.get("PLAYWRIGHT_BROWSERS_PATH", "/opt/pw-browsers"))
-    r = subprocess.run(["node", str(SWEEP)], env=env, cwd=ROOT, capture_output=True,
+    r = browser_run(["node", str(SWEEP)], env=env, cwd=ROOT, capture_output=True,
                        text=True, timeout=900)
     assert r.returncode == 0, r.stdout[-2000:] + r.stderr[-2000:]

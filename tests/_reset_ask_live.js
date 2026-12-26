@@ -23,7 +23,7 @@ const read = (page) => page.evaluate(() => {
     toast,
     dialog: {
       title: o.querySelector('h3').textContent,
-      rows: [...o.querySelectorAll('.reset-sections label')].map((l) => [l.querySelector('span').textContent, l.querySelector('small').textContent]),
+      rows: [...o.querySelectorAll('.reset-sections label')].map((l) => [l.querySelector('.reset-words').firstChild.textContent, l.querySelector('small')?.textContent || '']),
       heights: [...o.querySelectorAll('.reset-sections label')].map((l) => Math.round(l.getBoundingClientRect().height)),
       focus: document.activeElement?.type === 'checkbox' && o.contains(document.activeElement),
       card: { left: card.left, right: card.right, top: card.top, bottom: card.bottom },
@@ -82,7 +82,9 @@ const value = (page, id) => page.evaluate((id) => { const el = document.getEleme
   out.screensaver = await read(page);
   await page.keyboard.press('Escape'); await wait(page, 300);
   await open(page, 'shortcuts');
-  await page.evaluate(() => prefs.set('keyboardShortcuts', JSON.stringify({ palette: 'Alt+1', search: 'Alt+2' })));
+  await page.evaluate(() => prefs.set('keyboardShortcuts', JSON.stringify(Object.fromEntries(Object.keys(DEFAULT_SHORTCUTS).slice(0, 2).map((id, i) => [id, `Alt+${i + 1}`])))));
+  //: The page reads them as it starts.
+  await page.evaluate(() => { shortcuts = loadShortcuts(); });
   await press(page, '#shortcuts-reset-settings');
   out.shortcuts = await read(page);
   await press(page, '.confirm-overlay .confirm-actions button.danger');
@@ -140,7 +142,7 @@ const value = (page, id) => page.evaluate((id) => { const el = document.getEleme
   await wait(page, 700);
   out.wholeReset = { rows: (await read(page)).dialog?.rows };
   await page.click('.confirm-overlay .confirm-actions button.danger'); await wait(page, 1200);
-  out.wholeReset.left = await page.evaluate(() => [prefs.has('radius'), resetAsk.changes().filter((one) => one.count).map((one) => one.name)]);
+  out.wholeReset.left = await page.evaluate(() => [prefs.has('radius'), resetAppearance.changes().filter((one) => one.count).map((one) => one.key)]);
   //: One setting with no question still has its Undo: the tab order.
   await open(page, 'general');
   out.tabs = await page.evaluate(async () => {

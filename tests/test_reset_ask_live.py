@@ -60,11 +60,12 @@ def measured(tmp_path_factory: pytest.TempPathFactory):
         server.wait(timeout=10)
 
 
-def test_a_page_with_changes_in_two_sections_asks_and_names_them_as_the_page_does(measured) -> None:
+def test_a_page_with_two_changes_asks_and_names_each_with_what_it_goes_back_to(measured) -> None:
     assert measured["header"] == "Reset 2 changes"
     dialog = measured["general"]["dialog"]
-    assert dialog and dialog["title"] == "Reset general"
-    assert dialog["rows"] == [["Calendar and dates", "1 change"], ["Notifications and briefing", "1 change"]]
+    assert dialog and dialog["title"] == "Reset changed settings"
+    assert [row[0] for row in dialog["rows"]] == ["First day of the week", "Mute notifications except reminders"]
+    assert dialog["rows"][1][1] == "Back to off"
     assert dialog["focus"], "focus moves into the dialog"
 
 
@@ -74,7 +75,7 @@ def test_escape_closes_it_changes_nothing_and_gives_focus_back(measured) -> None
     assert "settings-reset-section" in escaped["focus"]
 
 
-def test_an_unticked_section_is_kept(measured) -> None:
+def test_an_unticked_setting_is_kept(measured) -> None:
     kept = measured["kept"]
     assert kept["week"] == kept["changed"]["week"] and kept["mute"] == kept["before"]["mute"]
 
@@ -95,14 +96,14 @@ def test_appearance_header_and_link_ask_the_same_question(measured) -> None:
 
 def test_a_sections_own_reset_asks_about_that_section_alone(measured) -> None:
     dialog = measured["background"]["dialog"]
-    assert dialog and [row[0] for row in dialog["rows"]] == ["Animated background"]
+    assert dialog and [row[0] for row in dialog["rows"]] == ["Movement", "Intensity"]
     assert measured["backgroundFocus"] == "ghost icon-only"
 
 
 def test_the_screensaver_and_shortcut_buttons_ask_too(measured) -> None:
-    for name, heading in (("screensaver", "Screensaver"), ("shortcuts", "Your shortcuts")):
+    for name, rows in (("screensaver", ["Time and logo", "Dimming and battery"]), ("shortcuts", ["Open the command palette", "Jump to search"])):
         dialog = measured[name]["dialog"]
-        assert dialog and dialog["rows"] == [[heading, "2 changes"]], (name, measured[name])
+        assert dialog and [row[0].split(" (")[0] for row in dialog["rows"]] == rows, (name, measured[name])
     stored, toast = measured["shortcutsAfter"]
     assert stored is None and "Undo" in toast
 
@@ -121,7 +122,7 @@ def test_clearing_manual_changes_asks_first(measured) -> None:
 def test_clear_my_changes_and_reset_theme_say_what_goes_and_can_be_undone(measured) -> None:
     """The first asked to "Reset themes", which it keeps, and neither gave a way back."""
     dialog = measured["overrides"]["dialog"]
-    assert dialog["title"] == "Clear my changes" and dialog["rows"] == [["Changes on top of the theme", "2 changes"]]
+    assert dialog["title"] == "Clear my changes" and dialog["rows"] == [["Colour", "2 changes"]]
     was = ["default", "#aa3355", "#f4efe6"]
     assert measured["cleared"] == {"gone": ["accent-custom", "page-bg"], "back": was}
     assert measured["themeOnly"] == {"gone": ["themePreset"], "back": was}
@@ -130,7 +131,7 @@ def test_clear_my_changes_and_reset_theme_say_what_goes_and_can_be_undone(measur
 def test_a_whole_reset_leaves_nothing_changed(measured) -> None:
     """A radius stored at the look's own value counted as no change, was left out, and was one once the look had gone."""
     whole = measured["wholeReset"]
-    assert "Text & layout" not in [name for name, _ in whole["rows"]], whole
+    assert [name for name, _ in whole["rows"]] == ["Themes", "Colour"], whole
     assert whole["left"] == [False, []], whole
 
 

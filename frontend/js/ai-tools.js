@@ -518,6 +518,7 @@ const MIRRORED_UI_EXTRAS = [
   "tourDone",
   "activeTab",
   "graph-layout",
+  "looks-new",
   "graph-colour",
   "graph-view-names",
   "graph-size",

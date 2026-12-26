@@ -1,4 +1,5 @@
-"""A start waits on one search-index catch-up read, not six (L-general-7503): the rest run behind the lock screen."""
+"""A start waits on one search-index catch-up read, not six (L-general-7503): the rest run behind the lock screen,
+once per release or after a crash."""
 
 from __future__ import annotations
 
@@ -9,13 +10,13 @@ from tessellate.core import deps, jobs
 from tessellate.core.database import Attachment, PageRead
 from tessellate.core.database_manager import DatabaseManager
 from tessellate.entry import manager
-from tessellate.search import index, index_kinds
+from tessellate.search import index
 
 #: Where each catch-up lives, and whether the start itself waits for it.
 RECONCILES = {
     (index, "reconcile_private_files"): True,
     (index, "reconcile_boards"): False,
-    (index_kinds, "reconcile_split_kinds"): False,
+    (index, "reconcile_split_kinds"): False,
     (index, "reconcile_sources"): False,
     (index, "reconcile_note_files"): False,
     (index, "reconcile_filed"): False,
@@ -32,8 +33,16 @@ def ran(monkeypatch: pytest.MonkeyPatch) -> list[str]:
     return names
 
 
+def _unstamped(path) -> None:
+    """A notebook an older version indexed: whole, with no word of which release last repaired it."""
+    db = DatabaseManager(path)
+    with db.engine.begin() as connection:
+        connection.exec_driver_sql("DROP TABLE index_stamp")
+    db.engine.dispose()
+
+
 def test_a_start_waits_for_the_private_files_alone_and_the_rest_run_once(tmp_path, ran) -> None:
-    DatabaseManager(tmp_path / "n.db").engine.dispose()  # the start that makes the index fills it whole
+    _unstamped(tmp_path / "n.db")  # the start that makes the index fills it whole
     assert ran == []
     db = DatabaseManager(tmp_path / "n.db")
     assert ran == ["reconcile_private_files"]
@@ -44,8 +53,45 @@ def test_a_start_waits_for_the_private_files_alone_and_the_rest_run_once(tmp_pat
     db.engine.dispose()
 
 
+def test_a_start_repairs_nothing_until_the_next_release(tmp_path, ran, monkeypatch: pytest.MonkeyPatch) -> None:
+    def start() -> None:
+        db = DatabaseManager(tmp_path / "n.db")
+        db.catch_up_search_index()
+        db.engine.dispose()
+
+    start()
+    start()
+    assert ran == []
+    monkeypatch.setattr(index, "__version__", "999.0.0")
+    start()
+    assert len(ran) == len(RECONCILES)
+    start()
+    assert len(ran) == len(RECONCILES)
+
+
+def test_a_start_that_stopped_before_the_catch_up_does_it_next_time(tmp_path, ran) -> None:
+    _unstamped(tmp_path / "n.db")
+    DatabaseManager(tmp_path / "n.db").engine.dispose()
+    db = DatabaseManager(tmp_path / "n.db")
+    assert db.search_behind
+    db.engine.dispose()
+
+
+def test_a_start_after_a_crash_repairs_again(tmp_path, ran) -> None:
+    db = DatabaseManager(tmp_path / "n.db")
+    db._ensure_search_index()
+    assert ran == []
+    db._crashed = True
+    db._ensure_search_index()
+    db.catch_up_search_index()
+    assert len(ran) == len(RECONCILES)
+    db.engine.dispose()
+
+
 def test_the_app_and_a_reload_both_catch_up(client, ran) -> None:
-    deps.reload_db()  # a restored backup: caught up before it is used
+    with deps.get_db().engine.begin() as connection:
+        connection.exec_driver_sql("DROP TABLE index_stamp")
+    deps.reload_db()  # a restored backup from an older version: caught up before it is used
     assert sorted(ran) == sorted(name for _, name in RECONCILES)
     assert not deps.get_db().search_behind
 
