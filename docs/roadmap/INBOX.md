@@ -110,6 +110,10 @@ with its owner named in the entry.
     **The owner, ~13:03Z:** "Also I'm curious, if left to their own devices, what design changes overall and globally and for each
     feature and screen would sonnet and opus make?? Like for full redesigns, smaller redesigns, changes in UX, accessibility, style etc.
     should we see what they each come up with and decide what to implement?" (yes: L-ui-modernisation-8502, from the head that holds 400.)
+    **The owner, ~13:04Z:** "Should we draft up some designs?" (yes, L-ui-modernisation-8502.) "Mane for the name change make it like
+    a toggle to use simple names or not or maybe use simple names but put it in the tool tips or smth? Or vice versa?" (decided: plain
+    names shown, the technical name in the tooltip, one switch in Settings to swap them; L-general-8600, hub B.) "Keep going I'm still
+    at gym so impress me"
 1998. **The owner's order for the end of the work** (2026-12-26 ~09:48Z, then "take these words to heart"), word for word:
     "make sure nothing Ive said has been missed. after everything is closed. I want the absolute ultimate improvement and cleanup,
     and refinement, and optimisation and polish of the app that it has ever seen. I need you to go full sicko mode. Impress me. even
