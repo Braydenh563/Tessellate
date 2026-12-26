@@ -664,8 +664,8 @@ EXTRAS: tuple[Extra, ...] = (
         id="vad",
         label="{name:pkgSpeech}",
         short_label="Speech detection engine",
-        enables="Finds where speech is in a recording, on this computer. Needs the model below as "
-        "well; the Speech detection bundle installs both.",
+        enables="Tells a voice from noise, so live captions end a line at a pause. Needs the model "
+        "below as well; the Speech detection bundle installs both.",
         packages=("onnxruntime",),
         module="onnxruntime",
         size="~24 MB, nothing if the natural voice or OCR already brought it",
