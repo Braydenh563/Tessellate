@@ -422,6 +422,8 @@ def _rather(found: re.Match) -> tuple[str, str]:
 
 def _game_asked(request: Request, low: str) -> str | None:
     """A daft choice, something odd, or a guessing game: played, not asked about."""
+    if re.fullmatch(r"(?:can we |let'?s |shall we |i want to )?play (?:a game of )?would you rather(?: with me)?", low):
+        return "Gladly. Would you rather always be ten minutes early, or always be exactly on time but never remember how you got there? You first, then ask me one."
     if found := _RATHER.match(request.raw.lower().strip(" ?.!")):
         picked = choose(request, _rather(found), "rather")
         return f"I'd go with this: {picked}, because {choose(request, _WHY_THAT, 'why')} Which would you pick, and why?"

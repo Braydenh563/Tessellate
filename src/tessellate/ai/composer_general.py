@@ -450,7 +450,8 @@ _LIVE = "I answer from your notes, and nothing leaves this computer"
 #: (what is asked, what can be said of it, chips). Each says what is in the way once, then what there is instead.
 _CANNOT: tuple[tuple[re.Pattern, str, tuple[str, ...]], ...] = tuple((re.compile(p, re.I), line, asks) for p, line, asks in (
     (r"\b(?:check|what(?:'?s| is)|show|see|tell me|look ?up|how much(?: money)?(?: is| have i got| do i have)?)\b.{0,30}\b(?:bank balance|(?:in|on) my (?:bank|savings|current) account|balance (?:of|on|in) my (?:\w+ )?account)\b|\bmy (?:bank )?balance\b", "I can't see your bank: nothing here is connected to it. Your banking app or a cash machine will show the balance, and if you tell me the figure I'll help you plan around it.", ("How to make a budget", "Remind me to check my balance on Friday")),
-    (r"\bwhere(?:'?s| is| has)? (?:my|the) (?:parcel|package|delivery|order)\b|\btrack (?:my|the|a) (?:parcel|package|delivery|order)\b", "I can't track parcels from here, sorry. The tracking link in your dispatch email or the courier's site will say where it is, and if it is late I can write the message asking about it.", ("Write a message about a late parcel", "Remind me to chase my parcel tomorrow")),
+    (r"\b(?:is|are|will) (?:the |my )?(?:trains?|buses|bus|flights?|tube|ferry)\b.{0,25}\b(?:running|on time|delayed|late|cancelled)\b", f"{_LIVE}, so I can't see live travel times. The operator's app or departure board will show delays, and I can remind you to check before you leave.", ("Remind me to leave at 8am",)),
+    (r"\bhas (?:my|the) (?:takeaway|food|order) (?:left|been sent|set off|arrived)\b|\bwhere(?:'?s| is| has)? (?:my|the) (?:parcel|package|delivery|order|takeaway)\b|\btrack (?:my|the|a) (?:parcel|package|delivery|order)\b", "I can't track parcels from here, sorry. The tracking link in your dispatch email or the courier's site will say where it is, and if it is late I can write the message asking about it.", ("Write a message about a late parcel", "Remind me to chase my parcel tomorrow")),
     (r"\b(?:call|phone|ring|order|get|book|hail)\b (?:me |us )?(?:a |an |the )?(?:taxi|cab|uber)\b", "I can't call a taxi from here, sorry. A local firm or a taxi app will get you one, and I can set a reminder for when you need to leave.", ("Remind me to leave at 8am",)),
     (r"\b(?:is there|how(?:'?s| is)(?: the)?|what(?:'?s| is)(?: the)?|check (?:the )?)\b.{0,20}\btraffic\b|\btraffic (?:on|to|near) (?:my|the)\b", "I have no live traffic or your location, so I can't say. A maps app will show the jams on your way, and I can remind you to check it before you set off.", ("Remind me to check the traffic at 5pm",)),
     (r"\b(?:opening|closing) (?:hours|times?)\b|\bwhat time (?:does|do|is) .{3,40}\b(?:open|close|shut)\b|\bis .{3,30} (?:still )?open (?:today|tonight|now|this evening|tomorrow)\b", f"{_LIVE}, so I don't have opening hours. The shop's own page, its listing in a maps app or a quick phone call will tell you, or turn on {{web}} and I'll look.", ()),
@@ -645,7 +646,7 @@ _DO_IT = re.compile(r"^(?:(?:please|can you|could you|just|now|ok|then) )*\w+ (?
 
 #: Asks whose card is beyond doubt from a few words, whatever a likeness of words would find ("burnt" is also a pan):
 #: (what is said, the card's first asking). The words round a hurt are what did it, not what to look after.
-_HURT_PART = r"(?:the (?:tip|back) of )?(?:my|his|her|their) (?:\w+ )?(?:finger|thumb|hand|arm|wrist|leg|foot|feet|toe|knee|ankle|mouth|tongue|lip)s?\b(?! ?nail)"
+_HURT_PART = r"(?:on )?(?:the (?:tip|back) of )?(?:my|his|her|their) (?:\w+ )?(?:finger|thumb|hand|arm|wrist|leg|foot|feet|toe|knee|ankle|mouth|tongue|lip)s?\b(?! ?nail)"
 _OUTRIGHT: tuple[tuple[re.Pattern, str], ...] = tuple((re.compile(p, re.I), ask) for p, ask in (
     (rf"\b(?:burn(?:t|ed)?|scalded) {_HURT_PART}", "how to treat a small burn"),
     (rf"\b(?:cut|sliced|gashed) {_HURT_PART}", "how to treat a cut"),
@@ -653,18 +654,31 @@ _OUTRIGHT: tuple[tuple[re.Pattern, str], ...] = tuple((re.compile(p, re.I), ask)
     (r"\bsurprise\b.{0,40}\bparty\b|\bparty\b.{0,30}\bsurprise\b", "how to organise a surprise party"),
     (r"\b(?:stop thinking|keep thinking|replaying|cringing)\b.{0,40}\b(?:embarrass\w*|stupid|awkward|cringe\w*)\b", "how to get over a mistake i keep replaying"),
     (r"\bacoustic\b.{0,20}\belectric\b|\belectric\b.{0,20}\bacoustic\b", "acoustic or electric guitar first"),
-    (r"\b(?:gift|present)s?\b.{0,60}\b(?:(?:doesn'?t|does not) (?:want|need) anything|has everything)\b", "gift for someone who has everything"),
+    (r"\b(?:gift|present)s?\b.{0,60}\b(?:(?:doesn'?t|does not) (?:want|need) anything|has everything)\b(?!.*\bbudget\b)", "gift for someone who has everything"),
     (r"\b(?:repair|fix)\b.{0,60}\b(?:new one|buy a new|get a new)\b", "should i repair it or buy a new one"),
+    (r"\b(?:clear(?:ing)? out|sort(?:ing)? out|declutter) (?:the |my |our )?(?:loft|garage|shed|attic|spare room|cupboards?)\b", "how to declutter"),
+    (r"^(?=.*\bcheap\b)(?=.*\bdate\b)(?=.*\bideas?\b)", "how to celebrate on a tight budget"),
+    (r"\b(?:more|\d+) (?:push|press)[- ]?ups?\b", "how to build up to 20 push ups"),
+    (r"\bbored\b.{0,30}\b(?:\d{1,2}[- ]year[- ]old|kids?|child\w*|toddler)\b", "rainy day ideas for a young child"),
     (r"\b5 ?k\b.{0,60}\bplan\b|\bplan\b.{0,30}\b5 ?k\b", "couch to 5k plan"),
 ))
+
+
+#: "when did he sprain his ankle" is asked of the notes, however plainly it names a hurt.
+_RECALLED = re.compile(r"^(?:when|did|has|have|who|where|what did|how did)\b", re.I)
 
 
 def _outright(question: str, seed: str) -> General | None:
     """The card an ask names beyond doubt, ahead of the drafts and of any card a likeness of words would find."""
     request = read(question, seed)
-    if request.given or urgent(question) or composer_known.names_in(request.low):
+    if request.given or urgent(question):
         return None
-    card = next((composer_known.written("advice", ask) for said, ask in _OUTRIGHT if said.search(request.low)), None)
+    if _OUT_THERE.search(request.low) and (made := cannot(request)) is not None:
+        return made
+    hit = next(((said, ask) for said, ask in _OUTRIGHT if said.search(request.low)), None)
+    if hit is None or _RECALLED.match(request.low):
+        return None
+    card = composer_known.written("advice", hit[1])
     return General(_credited(card["answer"]), "advice", request.object) if card else None
 
 
@@ -850,7 +864,14 @@ def _answer(question: str, today: datetime.date, seed: str = "") -> General | No
 
 
 #: Theirs, and nowhere a notebook could reach: the courier's, the bank's, the road's.
-_OUT_THERE = re.compile(r"\b(?:parcel|package|delivery|bank balance|savings account|bank account|traffic)\b")
+_OUT_THERE = re.compile(r"\b(?:parcel|package|delivery|takeaway|trains?|buses|flight|bank balance|savings account|bank account|traffic)\b")
+
+
+def _beyond_the_notes(request: Request, today: datetime.date) -> General | None:
+    """Said of one's own: what no notebook could reach, then anyone's card, then what no app can do."""
+    if _OUT_THERE.search(request.low) and (made := cannot(request)) is not None:  # "my parcel" is out in the world, not in a note
+        return made
+    return _for_anyone(request, today) or _closest(request) or (cannot(request) if re.match(r"(?:how|do|will|would|can) ", request.low) else None)
 
 
 def _last_of(request: Request, today: datetime.date) -> General | None:
@@ -858,9 +879,7 @@ def _last_of(request: Request, today: datetime.date) -> General | None:
     if (card := composer_known.written("advice", request.low) or composer_known.written("explain", request.low)) is not None:  # asked in the very words a card was written for
         return General(_credited(card["answer"]), "advice", request.object)
     if of_the_notebook(request):
-        if _OUT_THERE.search(request.low) and (made := cannot(request)) is not None:  # "my parcel" is out in the world, not in a note
-            return made
-        return _for_anyone(request, today) or _closest(request) or (cannot(request) if re.match(r"(?:how|do|will|would|can) ", request.low) else None)
+        return _beyond_the_notes(request, today)
     if (made := cannot(request)) is not None:
         return made
     made = _one(replace(request, text=_EXAMPLES.sub("", request.text), low=_EXAMPLES.sub("", request.low), object=_EXAMPLES.sub("", request.object)), today)

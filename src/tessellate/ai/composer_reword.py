@@ -319,7 +319,7 @@ _ORDER = re.compile(r"^(?:please |just |hey,? |you (?:need|have) to |you must |i
 
 
 #: "send me the report now i've been waiting all week": the order and the grumble, run together.
-_RUN_ON = re.compile(r"(?<![.!?,;:]) (?=(?:i've|i'm|i have|i am|we've|we're|it's) )", re.I)
+_RUN_ON = re.compile(r"(?<![.!?,;:]) (?=(?:i've|i'm|i have|i am|we've|we're|it's) )|, (?=(?:you're|you are) )", re.I)
 _FED_UP = re.compile(r"\b(?:sick of|fed up|annoyed|angry|furious|frustrat\w+)\b", re.I)
 _BLAMED = re.compile(r"\byou(?: people| guys| lot)? (?P<how>never|always|don'?t ever|keep) (?P<what>[^.!?]+)", re.I)
 
@@ -538,9 +538,22 @@ def _phrase(request: Request, before: str) -> str:
     return re.sub(r"^this(?: phrase| sentence)?$", "", said)
 
 
+_SAME_LANGUAGE = re.compile(r"\btone\b|\b(?:nicely|politely|kindly|gently)\b")
+
+
+def _phrase_answer(held: dict, said: str, key: str, language: str) -> str:
+    """A phrase the app holds, in the one language asked for, or in all it has."""
+    shown, words = f"“{said[0].upper()}{said[1:]}”", held["phrases"][key]
+    if not language:
+        return f"{shown}:\n\n" + _in_each(held["languages"], words)
+    if word := words[held["languages"].index(language)]:
+        return f"{shown} in {language} is **{word}**."
+    return f"I don't have {shown} in {language}. In the languages I do have it in:\n\n" + _in_each(held["languages"], words)
+
+
 def _translated(request: Request) -> str | None:
     """A common phrase in another language; for anything longer, where the offline translator is."""
-    if re.search(r"\btone\b", asked_of(request)):
+    if _SAME_LANGUAGE.search(asked_of(request)):
         return None  # "translate the tone of this" asks for other words in the same language
     from tessellate.ai.composer_reference import phrases
 
@@ -553,12 +566,7 @@ def _translated(request: Request) -> str | None:
     said = _phrase(request, low[:found.start()] if found else low)
     key = said if said in held["phrases"] else held["also"].get(said, "")
     if key and (known or not language):
-        shown, words = f"“{said[0].upper()}{said[1:]}”", held["phrases"][key]
-        if known and not words[held["languages"].index(language)]:
-            return f"I don't have {shown} in {language}. In the languages I do have it in:\n\n" + _in_each(held["languages"], words)
-        if known:
-            return f"{shown} in {language} is **{words[held['languages'].index(language)]}**."
-        return f"{shown}:\n\n" + _in_each(held["languages"], words)
+        return _phrase_answer(held, said, key, language if known else "")
     return _translator(held["languages"]) if said and re.search(r"\btranslat|\bsay\b", low) else None
 
 
@@ -611,7 +619,7 @@ def _passes() -> tuple:
 
     return (
         (r"\bcapitali[sz]|\bcapital letters? (?:where|properly|right)|\bsentence case\b", lambda r: _capitalised(r.given)),
-        (r"\bpolite|\bnicer?\b|\bkinder\b|\bless (?:rude|harsh|blunt|angry|aggressive)\b|\bsoft(?:er|en)\b|\bgentl(?:er|y)\b", lambda r: polite(_tidied(r.given))),
+        (r"\bpolite|\bnic(?:e|er|ely)\b|\bkinder\b|\bless (?:rude|harsh|blunt|angry|aggressive)\b|\bsoft(?:er|en)\b|\bgentl(?:er|y)\b", lambda r: polite(_tidied(r.given))),
         (r"\b(?:into|as|to) a question\b", _asked_as),
         (r"\bopposite\b|\bantonyms?\b", _turned),
         (r"\b(?:longer|expand|lengthen|more detail(?:ed)?|elaborate|flesh)\b", _longer),
