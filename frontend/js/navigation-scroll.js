@@ -431,7 +431,7 @@ let overlayReturnFocus = null;
 // picked up by the same observer watching <body> for added nodes.
 // `.lightbox` is the same idea under a different class (it's built at runtime
 // rather than living in index.html), so it locks the page too.
-const OVERLAY_SELECTOR = ".modal-overlay, .lightbox";
+const OVERLAY_SELECTOR = ".modal-overlay, .lightbox, #palette-overlay, #sketch-overlay, #improve-overlay";
 
 function syncScrollLock() {
   const anyOpen = [...document.querySelectorAll(OVERLAY_SELECTOR)].some(

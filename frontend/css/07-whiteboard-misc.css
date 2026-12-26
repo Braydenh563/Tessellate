@@ -1818,8 +1818,8 @@ html.is-farewell {
   /* --modal-bg, not --card: this floats over arbitrary page content and has
      to be legible against all of it. Same reasoning as .notif-panel. */
   background: var(--modal-bg);
-  backdrop-filter: blur(var(--glass-blur)) saturate(160%) brightness(1.04);
-  -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(160%) brightness(1.04);
+  backdrop-filter: var(--glass-filter-float);
+  -webkit-backdrop-filter: var(--glass-filter-float);
   box-shadow: var(--glass-shadow);
 }
 .space-menu.hidden {
@@ -1917,12 +1917,6 @@ html.is-farewell {
    panel instead of reinventing it per-dialog. */
 dialog::backdrop {
   background: var(--scrim);
-  backdrop-filter: blur(4px);
-}
-/* A moved or docked panel's backdrop drops the blur with the dim (the owner
-   2026-11-22; panel-movable-lazy.css clears the dim). */
-dialog[data-panel-moved]::backdrop {
-  backdrop-filter: none;
 }
 .space-dialog {
   /* **The same inset from the window as a `.modal-overlay` dialog** (INBOX
@@ -5073,7 +5067,7 @@ rect.board-minimap-card,
   /* Backdrop blur, because `--modal-bg` is deliberately 4% see-through (see
      CLAUDE.md's nav-history story) and this bar sits directly over the densest
      text in the app, the note it is formatting. */
-  backdrop-filter: blur(8px);
+  backdrop-filter: var(--glass-filter-float);
   /* Never wider than the window. The placement in editor.js clamps the left
      edge only, so a bar wider than the window ran off its right side (499px
      in a 390px window, measured); here it wraps onto a second row instead,
@@ -5527,8 +5521,8 @@ rect.board-minimap-card,
   border-radius: var(--radius);
   background: var(--modal-bg);
   border: 1px solid var(--glass-border);
-  backdrop-filter: blur(var(--glass-blur)) saturate(160%) brightness(1.04);
-  -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(160%) brightness(1.04);
+  backdrop-filter: var(--glass-filter-float);
+  -webkit-backdrop-filter: var(--glass-filter-float);
   box-shadow: var(--glass-shadow), inset 0 1px 0 var(--glass-highlight);
 }
 .wb-topbar-left {
@@ -5758,8 +5752,8 @@ rect.board-minimap-card,
   border-radius: var(--radius-pill);
   background: var(--modal-bg);
   border: 1px solid var(--glass-border);
-  backdrop-filter: blur(var(--glass-blur)) saturate(160%) brightness(1.04);
-  -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(160%) brightness(1.04);
+  backdrop-filter: var(--glass-filter-float);
+  -webkit-backdrop-filter: var(--glass-filter-float);
   box-shadow: var(--glass-shadow), inset 0 1px 0 var(--glass-highlight);
   /* Wraps rather than runs off the canvas: a multi-selection shows the
      twelve arrange actions, which is wider than a phone. The rail's own
@@ -8981,8 +8975,8 @@ aside[data-resizable].sidebar-collapsed > :not(.sidebar-collapse-toggle):not(.si
     background: var(--modal-bg);
     border-top: 1px solid var(--glass-border);
     /* INBOX 89: same hand-picked-18px bug as #top-bar (00-tokens-shell.css). */
-    backdrop-filter: blur(var(--glass-blur)) saturate(150%);
-    -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(150%);
+    backdrop-filter: var(--glass-filter);
+    -webkit-backdrop-filter: var(--glass-filter);
     border-radius: 0;
     box-shadow: none;
     /* Nothing scrolls here any more, and a scroller with seven equal columns

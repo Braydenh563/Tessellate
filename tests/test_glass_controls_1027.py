@@ -4,8 +4,8 @@ appearances? also they should only be glass if the glass aesthetic is
 enabled").
 
 A switch in Settings, Appearance, off by default, dresses the app's icon
-buttons in the image chip's glass (80% panel, the clear glass filter, a
-hairline, ink). The rules live in a lazy sheet, fetched only when the switch
+buttons in the image chip's glass (80% panel, a
+hairline, ink; no blur of its own since the glass was redone). The rules live in a lazy sheet, fetched only when the switch
 is on (the boot CSS is held by tests/test_boot_budget.py), and every one of
 them needs the glass look on: with glass off, or Performance mode, nothing
 changes.
@@ -38,9 +38,10 @@ def test_every_rule_is_glass_only_while_the_glass_look_and_the_switch_are_on():
         #: (or a comma inside :not()) would be read as several.
         assert "," not in selector, selector
         assert selector.startswith(GUARD), selector
-    blurred = [body for _s, body in rules if "backdrop-filter" in body]
-    assert blurred and all("backdrop-filter: var(--glass-filter-clear);" in b and "-webkit-backdrop-filter: var(--glass-filter-clear);" in b for b in blurred)
-    assert any("color-mix(in srgb, var(--card) 80%, transparent)" in b for b in blurred)
+    #: A control never blurs (DESIGN.md, Glass): it sits on glass that already has. tests/test_glass_layers_9051.py
+    #: holds that for every sheet; here, the chip is still the card's own tint.
+    assert not [b for _s, b in rules if "backdrop-filter" in b]
+    assert any("color-mix(in srgb, var(--card) 80%, transparent)" in b for _s, b in rules)
 
 
 def test_a_chip_leaves_menu_openers_and_chosen_buttons_alone():

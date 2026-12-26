@@ -20,6 +20,15 @@
     backdrop-filter: var(--bar-blur);
   }
 
+  /* **Under an open dialog the panes below stop blurring** (DESIGN.md, Glass: blur is spent once per place): the dim
+     covers them, and the dialog's own glass is the one layer left to redraw. */
+  &.modal-open :is(header#top-bar, #status-bar, main, #phone-tab-dock) {
+    --glass-filter: none;
+    --glass-filter-float: none;
+    --glass-filter-clear: none;
+    --bar-blur: none;
+  }
+
   /* **The map's dock is the head of the map's card**, as the Library's is of its own (the owner, 2026-12-26: "the glass in
      the graph top dock doesnt look right"). It floated 8px inside the card with a border, a shadow and a rim of its own,
      and at the Opacity dial's full its ground was solid: in Classic dark rgb(24 27 37) on a card painted near

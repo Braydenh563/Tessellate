@@ -1,0 +1,26 @@
+/* The glass material (docs/DESIGN.md, Glass). Fetched with the bars, only while glass is on (`glassBars`,
+   lazy-entries.js), so nothing here reaches a flat look or Performance mode.
+   **Blur is spent once per place.** A page card blurs only while the art moves behind it, and under an open dialog
+   the panes below stop blurring: the dialog's own glass is the only one the compositor has to redraw. */
+:root:not([data-bg-art="on"]):not([data-glass="off"]):not([data-contrast="on"]) main section.card.glass {
+  backdrop-filter: none;
+}
+:root:not([data-bg-art="on"]):not([data-glass="off"]):not([data-contrast="on"]) #tab-notes #browse::before {
+  backdrop-filter: none;
+}
+:root:not([data-bg-art="on"]):not([data-glass="off"]):not([data-contrast="on"]) #tab-library .library-view-section > .card::before {
+  backdrop-filter: none;
+}
+:root:not([data-bg-art="on"]):not([data-glass="off"]):not([data-contrast="on"]) #tab-library .library-controls::before {
+  backdrop-filter: none;
+}
+:root:not([data-bg-art="on"]):not([data-glass="off"]):not([data-contrast="on"]) #tab-timeline > .card::before {
+  backdrop-filter: none;
+}
+:root:not([data-bg-art="on"]):not([data-glass="off"]):not([data-contrast="on"]) #graph-card:not(.graph-fullscreen)::before {
+  backdrop-filter: none;
+}
+/* The palette floats over whatever page is open, so it is a float pane (the dim behind it no longer blurs). */
+:where(:root:not([data-glass="off"]):not([data-contrast="on"])) #palette-card {
+  backdrop-filter: var(--glass-filter-float);
+}

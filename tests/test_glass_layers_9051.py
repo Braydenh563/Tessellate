@@ -1,0 +1,65 @@
+"""Source text: what the compositor blurs is measured in a browser (glass-9051 sweep, 2026-12-26); what is pinned here is
+which selectors may blur at all. Blur is spent once per place (docs/DESIGN.md, Glass)."""
+
+import re
+from pathlib import Path
+
+CSS_DIR = Path("frontend/css")
+CSS = {p.name: re.sub(r"/\*.*?\*/", "", p.read_text(encoding="utf-8"), flags=re.S) for p in sorted(CSS_DIR.glob("*.css"))}
+
+#: A control sits on glass that has already blurred. Words that name one, at the end of a selector.
+CONTROL = re.compile(r"(?<![\w-])(button|input|select|textarea|summary)(?![\w-])|\.(chip|seg|switch|btn|tab-btn|scroll-top|pill)[\w-]*")
+
+
+def _blurred():
+    for name, css in CSS.items():
+        for match in re.finditer(r"(?:(?<=[{};])|\A)([^{};]+)\{([^{}]*)\}", css):
+            selector, body = match.group(1).strip(), match.group(2)
+            if re.search(r"(?<![-\w])backdrop-filter:(?!\s*none)", body):
+                yield name, selector
+
+
+def test_no_control_has_a_backdrop_filter():
+    bad = []
+    for name, selector in _blurred():
+        for part in re.split(r",(?![^()]*\))", selector):
+            #: The subject is the last compound; `:has()` and `:not()` arguments are not it.
+            subject = re.split(r"[\s>+~]+", re.sub(r":(not|has|is|where)\([^()]*(\([^()]*\))*[^()]*\)", "", part).strip())[-1]
+            if CONTROL.search(subject):
+                bad.append(f"{name}: {part.strip()}")
+    assert not bad, "a control blurs: " + "; ".join(bad)
+
+
+def test_a_dim_does_not_blur_behind_a_window_that_does():
+    scrims = [s for _n, s in _blurred() if re.search(r"(\.modal|#palette|#sketch|#improve)-overlay(?![\w-])[^ ]*$|::backdrop", s)]
+    assert not scrims, scrims
+
+
+def test_the_copies_are_tokens():
+    loose = [
+        f"{name}: {value}"
+        for name, css in CSS.items()
+        for value in re.findall(r"(?<![-\w])backdrop-filter:\s*(blur\([^;]*)", css)
+    ]
+    assert loose == [], loose
+    shell = CSS["00-tokens-shell.css"]
+    for token in ("--glass-filter:", "--glass-filter-float:", "--glass-filter-clear:"):
+        assert token in shell
+
+
+def test_an_open_dialog_stops_the_panes_below():
+    bars = CSS["glass-bars-lazy.css"]
+    block = bars[bars.index("&.modal-open") :]
+    head, body = block.split("{", 1)
+    assert "main" in head and "header#top-bar" in head and "#status-bar" in head
+    body = body.split("}", 1)[0]
+    assert all(f"{t}: none;" in body for t in ("--glass-filter", "--glass-filter-float", "--glass-filter-clear", "--bar-blur"))
+    nav = Path("frontend/js/navigation-scroll.js").read_text(encoding="utf-8")
+    assert "#palette-overlay" in re.search(r"const OVERLAY_SELECTOR = [^;]+;", nav).group(0)
+
+
+def test_page_cards_blur_only_over_moving_art():
+    material = CSS["glass-material-lazy.css"]
+    for pane in ("section.card.glass", "#browse::before", ".library-view-section > .card::before", "#tab-timeline > .card::before"):
+        rule = [r for r in re.findall(r"([^{}]+)\{[^{}]*backdrop-filter: none;[^{}]*\}", material) if pane in r]
+        assert rule and ':not([data-bg-art="on"])' in rule[0], pane

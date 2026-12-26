@@ -3311,8 +3311,8 @@ body.notebook-locked #toast-box {
   border-radius: var(--radius-lg);
   background: var(--modal-bg);
   border: 1px solid var(--glass-border);
-  backdrop-filter: blur(var(--glass-blur)) saturate(160%) brightness(1.04);
-  -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(160%) brightness(1.04);
+  backdrop-filter: var(--glass-filter-float);
+  -webkit-backdrop-filter: var(--glass-filter-float);
   box-shadow: var(--glass-shadow);
 }
 #global-find-bar.hidden {
@@ -3382,8 +3382,8 @@ mark.global-find-hit.global-find-current {
   border-radius: var(--radius-lg);
   background: var(--modal-bg);
   border: 1px solid var(--glass-border);
-  backdrop-filter: blur(var(--glass-blur)) saturate(160%) brightness(1.04);
-  -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(160%) brightness(1.04);
+  backdrop-filter: var(--glass-filter-float);
+  -webkit-backdrop-filter: var(--glass-filter-float);
   box-shadow: var(--glass-shadow);
 }
 #status-clock-detail.hidden {
@@ -3466,7 +3466,6 @@ mark.global-find-hit.global-find-current {
   position: fixed;
   inset: 0;
   background: var(--scrim);
-  backdrop-filter: blur(4px);
   display: flex;
   align-items: center;
   /* Should a dialog ever be taller than the screen, its top (and its close)

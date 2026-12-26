@@ -670,7 +670,6 @@ header#top-bar select,
 :root[data-glass="off"] .notes-subtabs,
 :root[data-glass="off"] .library-subtabs,
 :root[data-glass="off"] .graph-zoom,
-:root[data-glass="off"] .scroll-top,
 :root[data-glass="off"] .toast,
 /* Found by tests/test_ui_recipes.py the day it was written: nineteen
    surfaces that blurred on their own and stayed glassy with the setting
@@ -680,10 +679,6 @@ header#top-bar select,
 :root[data-glass="off"] #global-find-bar,
 :root[data-glass="off"] #status-clock-detail,
 :root[data-glass="off"] .answer,
-:root[data-glass="off"] .modal-overlay,
-:root[data-glass="off"] #palette-overlay,
-:root[data-glass="off"] #sketch-overlay,
-:root[data-glass="off"] #improve-overlay,
 :root[data-glass="off"] .help-popover,
 :root[data-glass="off"] .chat-dock-more-panel,
 :root[data-glass="off"] .graph-popup,
@@ -694,7 +689,6 @@ header#top-bar select,
 :root[data-glass="off"] .wb-object-text,
 :root[data-glass="off"] .wb-topbar,
 :root[data-glass="off"] .wb-context,
-:root[data-glass="off"] dialog::backdrop,
 :root[data-glass="off"] .chord-guide,
 /* The phone's bottom bar is the box around the tab strip now, and the box
    is what carries the ground and the blur (10-responsive.css, Phase 11). */
@@ -3803,8 +3797,8 @@ button.answer-figure-open {
      see that rule's comment. */
   background: var(--modal-bg);
   box-shadow: var(--glass-shadow);
-  backdrop-filter: blur(var(--glass-blur)) saturate(160%) brightness(1.04);
-  -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(160%) brightness(1.04);
+  backdrop-filter: var(--glass-filter-float);
+  -webkit-backdrop-filter: var(--glass-filter-float);
   --control-h: 1.875rem;
 }
 

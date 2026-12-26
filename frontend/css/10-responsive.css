@@ -291,8 +291,8 @@
        with every other blurred surface. */
     background: var(--modal-bg);
     border-top: 1px solid var(--glass-border);
-    backdrop-filter: blur(var(--glass-blur)) saturate(150%);
-    -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(150%);
+    backdrop-filter: var(--glass-filter);
+    -webkit-backdrop-filter: var(--glass-filter);
     /* Height, because that is the only thing that changes when it recedes,
        and it is one of the three animations in this stylesheet that a
        transform cannot replace (INBOX 308, the owner on doing animations as

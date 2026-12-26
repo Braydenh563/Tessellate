@@ -307,6 +307,7 @@ select optgroup {
                       by 65%. It reads as the top edge glowing, not as a spot,
                       and its height is fixed so a tall panel is not washed. */
   --glass-filter: blur(var(--glass-blur)) saturate(150%) brightness(1.02);
+  --glass-filter-float: blur(var(--glass-blur)) saturate(160%) brightness(1.05);
   /* The clear variant (DESIGN.md, Glass & materials, rule 1): blur only. */
   --glass-filter-clear: blur(var(--glass-blur));
   --glass-edge: rgba(255, 255, 255, 0.34);
@@ -972,6 +973,7 @@ select,
   --glass-highlight: rgba(255, 255, 255, 0.11);
   --glass-edge: rgba(255, 255, 255, 0.05);
   --glass-filter: blur(var(--glass-blur)) saturate(140%);
+  --glass-filter-float: blur(var(--glass-blur)) saturate(150%) brightness(1.1);
   /* **Dark's shadows answer the same slider light's do, and there are three
      of them, not two.** Reported as "glass looks better on light mode and not
      dark but idk if thats an actual thing or if the values are different".
@@ -1333,8 +1335,8 @@ header#top-bar {
   /* INBOX 89: "blur ... doesn't do anything." A hand-picked 18px here,
      matching --glass-blur's own default so closely that only moving the
      slider ever exposed it: the top bar never read the token at all. */
-  backdrop-filter: blur(var(--glass-blur)) saturate(150%);
-  -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(150%);
+  backdrop-filter: var(--glass-filter);
+  -webkit-backdrop-filter: var(--glass-filter);
 }
 /* The wordmark is the first thing that may go: it is decoration next to the
    tabs, and reclaiming it buys a whole tab's worth of room. */
@@ -2165,8 +2167,8 @@ p.status {
   border: 1px solid var(--glass-border);
   border-radius: var(--radius-md);
   background: var(--modal-bg);
-  backdrop-filter: blur(var(--glass-blur)) saturate(160%) brightness(1.04);
-  -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(160%) brightness(1.04);
+  backdrop-filter: var(--glass-filter-float);
+  -webkit-backdrop-filter: var(--glass-filter-float);
   box-shadow: var(--glass-shadow);
 }
 .library-image-tile img {

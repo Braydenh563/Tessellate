@@ -8,8 +8,6 @@
    to a component file (08-consistency.css until UI plan 13b), which dresses it once, and a button the person has
    chosen (active, pressed, open) keeps its own fill. */
 :root:not([data-glass="off"])[data-glass-controls="on"] button.ghost.icon-only:not(.dialog-head-btn):not(.active):not([aria-pressed="true"]):not([aria-expanded="true"]):not([aria-haspopup="menu"]) {
-  backdrop-filter: var(--glass-filter-clear);
-  -webkit-backdrop-filter: var(--glass-filter-clear);
   border-color: var(--divider);
   color: var(--ink);
 }
@@ -18,6 +16,4 @@
    so hover and focus stay one state without a comma here. */
 :root:not([data-glass="off"])[data-glass-controls="on"] button.ghost.icon-only:not(.dialog-head-btn):not(.active):not([aria-pressed="true"]):not([aria-expanded="true"]):not([aria-haspopup="menu"]):not(:hover:enabled):not(:focus-visible) {
   background: color-mix(in srgb, var(--card) 80%, transparent);
-  backdrop-filter: var(--glass-filter-clear);
-  -webkit-backdrop-filter: var(--glass-filter-clear);
 }

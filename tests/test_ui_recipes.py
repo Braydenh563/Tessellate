@@ -4876,13 +4876,8 @@ def test_the_top_bar_well_never_grows_to_fill_the_gap() -> None:
 # ---------------------------------------------------------------------------
 #: `--bar-blur` (2026-12-24): the same dials with a floor, for a bar whose words have page words passing right behind them
 #: (DESIGN.md, Glass; glass-bars-lazy.css, the one file that may use it: tests/test_glass_bars.py).
-GLASS_TOKENS = {"var(--glass-filter)", "var(--glass-filter-clear)", "var(--bar-blur)", "none", "none !important"}
+GLASS_TOKENS = {"var(--glass-filter)", "var(--glass-filter-float)", "var(--glass-filter-clear)", "var(--bar-blur)", "none", "none !important"}
 LITERAL_BACKDROPS = {
-    "blur(var(--glass-blur)) saturate(160%) brightness(1.04)": 21,
-    "blur(4px)": 5,  # modal scrims, not panels
-    "blur(var(--glass-blur)) saturate(150%)": 4,
-    "blur(8px)": 3,
-    "blur(var(--glass-blur)) saturate(140%)": 1,
     "blur(6px) saturate(150%) !important": 1,
     "blur(16px)": 1,
 }
