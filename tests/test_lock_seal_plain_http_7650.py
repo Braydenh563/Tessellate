@@ -105,3 +105,20 @@ def test_nothing_else_comes_to_rest_on_a_device_that_could_not_seal_before():
     """The words typed at a lock only: files and private drafts stay in the window there, as they did."""
     got = _held(False, 'await heldFilesKeep.scope(); return { kept: await heldFilesKeep.seal("a private draft") };')
     assert got == {"kept": None}
+
+
+@pytest.mark.parametrize("signed_in, back", [(True, "kestrel half a note"), (False, None)])
+def test_a_key_that_comes_while_the_lock_screen_fades_opens_the_words(signed_in, back):
+    """The fade told held-files.js the lock had changed, the key on its way was thrown away, and the words stayed sealed.
+    Behind a real lock (no sign-in left) the key does go."""
+    got = _held(False, f"""
+  await heldFilesKeep.scope();
+  const box = await heldFilesKeep.sealer()("kestrel half a note");
+  up = true; for (const f of heard.lockscreen) f();
+  prefs.get = (key) => (key === "token" && {json.dumps(signed_in)} ? "t" : "");
+  const load = lazyScript;
+  globalThis.lazyScript = async (file) => {{ const done = await load(file); for (const f of heard.lockscreen) f(); return done; }};
+  const words = await heldFilesKeep.unseal(box);
+  return {{ words, key: Boolean(heldFilesKeep.sealer()) }};
+""")
+    assert got == {"words": back, "key": signed_in}

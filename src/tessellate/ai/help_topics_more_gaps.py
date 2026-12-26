@@ -305,6 +305,23 @@ GAPS_TOPICS.append({
 })
 GAPS_META["ask-money"] = {"title": "Asking about your money", "path": "Chat"}
 
+#: L-chat-3668: saved quizzes and flashcards come back for spaced review.
+GAPS_TOPICS.append({
+    "id": "study-review",
+    "keywords": ("due for review", "review queue", "spaced repetition", "what should i review"),
+    "body": (
+        "Quizzes and flashcard decks you save from Chat come back for review on a spaced schedule, with or without a model.\n"
+        "## Review\n- Ask “what's due for review” for the sets due today, each with a chip that starts it.\n"
+        "- A new set is due the next day.\n"
+        "- Four in five or better, or every card got, waits longer: 1, 3, 7, 14, 30, then 60 days.\n"
+        "- A weaker quiz comes back tomorrow.\n"
+        "## Your sets\n- The Library card says when a set is next due.\n"
+        "- Make a note private and its quizzes and decks are sealed with it, and open again with it."
+    ),
+    "badge": {"label": "Chat", "tab": "chat"},
+})
+GAPS_META["study-review"] = {"title": "Spaced review", "path": "Chat"}
+
 #: The owner, 2026-12-13: tables, pictures, files, figures and checklists inside notes, cited as cards.
 GAPS_TOPICS.append({
     "id": "answer-items",
@@ -320,10 +337,12 @@ GAPS_TOPICS.append({
         "## Matching records\n- Matching records lists more than notes, such as documents, boards, recordings, reminders, contacts and saved chats.\n"
         "- Also diagrams, code files, mind maps, files, images, bookmarks, goals, spaces, saved searches and templates.\n"
         "- A card needs every word of the question in it, or a citation; its kind shows and it opens.\n"
+        "- A linked note counts when its words, tags or category name the topic.\n"
         "- With the search model on, documents, files, images, recordings, bookmarks, reminders and goals also match by meaning.\n"
         "- Chats, spaces, searches, templates and meaning-only finds are listed, not read; never the open chat.\n"
         "## In the answer\n- The answer reads them too, with a model or without, naming each by kind; its mark opens it.\n"
         "- An empty board or mind map is named as empty.\n"
+        "- List my gym stuff names notes, documents, boards, files and reminders.\n"
         "- A reminder, goal, document, board, file, picture, recording, bookmark or contact named is a link.\n"
         "- A reminder card shows when it is due, with Done and Tomorrow, also in Chat's Sources."
     ),

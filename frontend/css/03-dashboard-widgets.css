@@ -1554,6 +1554,10 @@ header#top-bar select,
   margin: 0;
 }
 
+/* The row runs to the page's scrollbar, which covers what is outside it: the ring goes inside. */
+.dash-quicklinks button:focus-visible {
+  outline-offset: -2px;
+}
 .launch-row {
   display: flex;
   flex-wrap: wrap;
@@ -2252,6 +2256,9 @@ header#top-bar select,
 @media (max-width: 819.98px), (pointer: coarse) {
   .chat-followups .chip-interactive {
     min-height: var(--target-min);
+    /* A quiz's 1, 2 and 3 are as wide as they are tall: 24px before. */
+    min-width: var(--target-min);
+    justify-content: center;
   }
 }
 
@@ -2297,7 +2304,7 @@ header#top-bar select,
 }
 
 .chat-trail-list > li:nth-child(n + 2)::before {
-  content: "\e13a"; /* ph-caret-right */
+  content: "\e13a"; content: "\e13a" / ""; /* ph-caret-right */
   flex: none;
   font-family: Phosphor, sans-serif;
   font-size: 0.9em;

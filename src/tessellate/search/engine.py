@@ -72,6 +72,7 @@ from tessellate.search.index_store import ENTRY_KINDS
 from tessellate.search.query import HAS_VALUES
 from tessellate.search.scored import WEIGHTS, Scored, score_for
 from tessellate.repo import memberships
+from tessellate.repo import study as study_repo
 from tessellate.search.snippet import clip_words, code_line, window_words
 
 if TYPE_CHECKING:
@@ -1363,16 +1364,17 @@ def _without(rows: list, asked) -> list:  # noqa: ANN001
 
 def _own_snippet(row, terms: list[str]) -> str:  # noqa: ANN001
     """The row's quoted line; never the title again (L-general-179): a board whose words matched
-    only through a card, or a file read by its caption, quoted its own heading and nothing of why."""
-    snippet = _snippet(row["body"], terms)
+    only through a card, or a file read by its caption, quoted its own heading and nothing of why,
+    and a note opening with its title read "Flights / Flights Out to Lisbon...". The leading title
+    line is dropped before the window is cut, so a title-only match quotes the text under it."""
+    body = strip_properties(row["body"] or "")  # not the properties block: data, never what a result quotes
     title = " ".join((row.get("title") or "").lstrip("# ").split()).lower()
-    if snippet and " ".join(snippet.lstrip("# ").split()).lower() != title:
-        return snippet
-    for line in strip_properties(row["body"] or "").splitlines():  # not the properties block: data, never what a result quotes
-        flat = " ".join(line.lstrip("# ").split())
-        if flat and flat.lower() != title:
-            return _snippet(flat, terms)
-    return snippet
+    lines = body.lstrip().split("\n")
+    if title and " ".join(lines[0].lstrip("# ").split()).lower() == title:
+        rest = "\n".join(lines[1:]).strip()
+        if rest:
+            body = rest
+    return _snippet(body, terms)
 
 
 def _section_line(row: dict, terms: list) -> tuple[int, str] | None:
@@ -1462,6 +1464,13 @@ def _ranked_as(session: Session, q: str, ctx: dict | None, limit: int, hybrid: b
     rows = _filter_rows(session, candidates[0], asked) if candidates[0] else candidates[0]
     if not rows:
         return [], candidates[1], _reads_by_limit(terms, asked)
+    #: A saved quiz or deck made from a note now private shows none of it (L-chat-3668).
+    documents = {row["ref_id"] for row in rows if row["kind"] == "document"}
+    if documents:
+        held = study_repo.held_ids(session, documents)
+        rows = [row for row in rows if row["kind"] != "document" or row["ref_id"] not in held]
+        if not rows:
+            return [], candidates[1], _reads_by_limit(terms, asked)
     return _rank_rows(session, rows, subject, q, candidates[1], context, hybrid), candidates[1], _reads_by_limit(terms, asked)
 
 

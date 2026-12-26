@@ -1,6 +1,6 @@
 // run-debug.js: JavaScript for the debugger (DOCUMENTS_PLAN 23, D3).
 //
-// Lazy, in the `run` bundle (`LAZY_MODULES.run` in app.js) with run-core.js.
+// Lazy, in the `run` bundle (`LAZY_MODULES.run` in lazy-entries.js) with run-core.js.
 //
 // **Why a pass at all.** Debug steps a script with JS-Interpreter, which reads
 // ES5. Run keeps the worker's native engine, so a script that runs may still

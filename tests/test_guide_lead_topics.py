@@ -8,6 +8,8 @@ the audit found unanswered (composer, plan mode, confirm, stop) are rows.
 
 from __future__ import annotations
 
+import re
+
 import pytest
 
 from tessellate.ai import help_chat
@@ -132,3 +134,16 @@ def test_the_set_is_a_hundred_questions():
 def test_the_first_topic_answers_the_question(question, leads):
     topics = help_chat.topics_for(question)
     assert topics and topics[0]["id"] in leads.split("|"), (question, topics[0]["id"] if topics else None)
+
+
+def test_every_opening_names_a_sentence_its_topic_still_has():
+    """A reworded sentence left "how do I search by tag" opening on what search is, with nothing said (2026-12-26)."""
+    from tessellate.ai import guide_lead, help_topics_core
+
+    by_id = {t["id"]: t for t in help_topics_core.HELP_TOPICS}
+    lost = [
+        (topic_id, starts)
+        for _, topic_id, starts in guide_lead._OPENINGS
+        if topic_id not in by_id or (starts and not any(re.match(starts, s) for s in guide_lead._sentences(by_id[topic_id])))
+    ]
+    assert lost == []

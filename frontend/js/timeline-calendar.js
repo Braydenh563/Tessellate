@@ -29,9 +29,11 @@
   //: Pages of 1,000 read for one period at most: a month of 5,000 notes is
   //: five, and past ten the dots are a count of what arrived.
   const TIMELINE_CAL_PAGES = 10;
+  //: A year is read further: newest first, so a short read leaves its early months blank.
+  const TIMELINE_CAL_YEAR_PAGES = 40;
   //: Where the week's hour rows open: the working day, not midnight.
   const TIMELINE_CAL_FIRST_HOUR = 8;
-  const TIMELINE_CAL_SPANS = ["month", "week", "day"];
+  const TIMELINE_CAL_SPANS = ["year", "month", "week", "day"];
   const TIMELINE_CAL_SPAN_STORE = "timeline-cal-span";
   const TIMELINE_CAL_REPEAT = "This is a later repeat. Move its next one, and the rest follow.";
   const TIMELINE_CAL_DRAG = "application/x-memorymap-calendar";
@@ -48,6 +50,7 @@
     birthdays: {},
     rows: [],
     more: false,
+    readTo: "",
     //: The reminders tab's door: a filter on top of the feed's kinds, shown as
     //: a removable chip and never stored.
     only: null,
@@ -83,7 +86,9 @@
 
   //: The span drawn at this width (decision 14): the month needs 1024, the
   //: hour rows 768, and below that the month is dots over a list ("agenda").
+  //: A year is twelve small months, which fit at any width.
   function timelineCalSpan() {
+    if (timelineCal.span === "year") return "year";
     if (!window.matchMedia("(min-width: 768px)").matches) return "agenda";
     if (timelineCal.span === "month" && !window.matchMedia("(min-width: 1024px)").matches) return "week";
     return timelineCal.span;
@@ -93,6 +98,7 @@
   //: Monday, as the feed's week buckets do (`timelineBucketKey`).
   function timelineCalRange(span, key) {
     if (span === "day") return [key, key];
+    if (span === "year") return [`${key.slice(0, 4)}-01-01`, `${key.slice(0, 4)}-12-31`];
     if (span === "week") {
       const first = timelineBucketKey(timelineCalDate(key), "week");
       return [first, timelineDayShift(first, 6)];
@@ -113,13 +119,13 @@
       + `&end=${utc(last, "23:59:59")}&tz=${-new Date().getTimezoneOffset()}&limit=1000&also=true${kind}`;
   }
 
-  async function timelineCalFetch(url) {
+  async function timelineCalFetch(url, pages) {
     await loadMapBoardIndex();
     const rows = [];
     let cursor = null;
     let more = false;
     let coming = [];
-    for (let page = 0; page < TIMELINE_CAL_PAGES; page += 1) {
+    for (let page = 0; page < pages; page += 1) {
       const body = await apiJson(cursor ? `${url}&cursor=${encodeURIComponent(cursor)}` : url);
       rows.push(...(body.rows || []).map(timelineRow));
       coming = [...coming, ...(body.coming || [])];
@@ -127,10 +133,12 @@
       more = Boolean(cursor);
       if (!cursor) break;
     }
+    //: The day a read cut short stopped on: rows come newest first.
+    const readTo = more && rows.length ? timelineBucketKey(rows.at(-1).when, "day") : "";
     //: A repeat's later days, and an event still on from before the window (L-general-4711): no row of the feed is either.
     const here = new Set(rows.map((row) => row.key));
     rows.push(...coming.map(timelineRow).filter((row) => !here.has(row.key)));
-    return { rows, more };
+    return { rows, more, readTo };
   }
 
   //: What each day holds (decision 15), by the local day the row sits on.
@@ -210,7 +218,7 @@
     if (pressed) box.dataset.refocusAct = pressed.dataset.calAct;
     if (url !== timelineCal.url) {
       //: The same period read again (something added, moved or undone in it) keeps what is drawn until the new rows are here.
-      const again = timelineCal.painted === `${span}:${first}` && (span === "agenda" || box.querySelector(".timeline-cal-month, .timeline-cal-weekwrap"));
+      const again = timelineCal.painted === `${span}:${first}` && (span === "agenda" || box.querySelector(".timeline-cal-month, .timeline-cal-weekwrap, .timeline-cal-year"));
       if (!again) timelineCalMount(box, timelineCalHead(span, first));
       //: The head is already mounted, so `showSkeletons(box)` saw a non-empty
       //: box and drew nothing (owner, 2026-10-12: no loading state). The
@@ -222,7 +230,8 @@
       let read = null;
       try {
         const marks = lazyScript("/js/timeline-cal-holidays.js").then((ok) => (ok ? timelineHolidays.load(first, last) : {}));
-        [read, timelineCal.holidays] = await Promise.all([timelineCalFetch(url), marks, lazyScript("/js/timeline-cal-blocks.js"), span === "agenda" && ensureModule("dateField")]);
+        [read, timelineCal.holidays] = await Promise.all([timelineCalFetch(url, span === "year" ? TIMELINE_CAL_YEAR_PAGES : TIMELINE_CAL_PAGES), marks, lazyScript("/js/timeline-cal-blocks.js"),
+          span === "agenda" && ensureModule("dateField"), span === "year" && lazyScript("/js/timeline-cal-year.js")]);
       } catch {
         read = null;
       }
@@ -239,6 +248,7 @@
       timelineCal.url = url;
       timelineCal.rows = read.rows;
       timelineCal.more = read.more;
+      timelineCal.readTo = read.readTo;
     }
     timelineCalDraw(box, span, first, last);
   }
@@ -269,7 +279,8 @@
       timelineBlocks.agenda(box, all, days, timelineCal.painted === drawn);
     } else {
       feed.replaceChildren();
-      const grid = span === "month" ? timelineCalMonth(first, last, days) : timelineBlocks.weekGrid(first, last, days, span);
+      const grid = span === "year" ? timelineYear.grid(first, last, days)
+        : span === "month" ? timelineCalMonth(first, last, days) : timelineBlocks.weekGrid(first, last, days, span);
       timelineCalMount(box, head, grid);
       trim = timelineCalFit(grid);
     }
@@ -344,7 +355,8 @@
     //: One head for good, with its span strip never lifted out: moving an element
     //: cancels its running animation, which is the strip's glide.
     const head = timelineCal.headEl || (timelineCal.headEl = Object.assign(document.createElement("div"), { className: "timeline-cal-head" }));
-    const seg = span === "agenda" ? null : timelineCalSpanSeg(span);
+    const phone = !window.matchMedia("(min-width: 768px)").matches;
+    const seg = phone ? null : timelineCalSpanSeg(span);
     for (const child of [...head.children]) if (child !== seg) child.remove();
     const unit = span === "agenda" ? "month" : span;
     const step = (delta) => smallButton(
@@ -363,7 +375,11 @@
     title.setAttribute("role", "status");
     //: A week across two months names both ("Nov to Dec 2026").
     const [from, to] = [timelineCalDate(first), timelineCalDate(timelineCalRange(span, first)[1])];
-    title.textContent = span === "day" ? TIMELINE_CAL_LONG.format(from) : span === "week" && to.getMonth() !== from.getMonth() ? `${from.toLocaleDateString(undefined, { month: "short" })} to ${TIMELINE_CAL_MONTH.format(to)}` : TIMELINE_CAL_MONTH.format(from);
+    title.textContent = span === "year" ? first.slice(0, 4)
+      : span === "day" ? TIMELINE_CAL_LONG.format(from)
+      : span === "week" && to.getMonth() !== from.getMonth()
+        ? `${from.toLocaleDateString(undefined, { month: "short" })} to ${TIMELINE_CAL_MONTH.format(to)}`
+        : TIMELINE_CAL_MONTH.format(from);
     const name = smallButton(`${title.textContent} ph:caret-down`, "Go to another day, month or year", () => lazyScript("/js/timeline-cal-blocks.js").then((ok) => ok && timelineBlocks.jump(name)));
     name.classList.add("timeline-cal-titlebtn");
     name.dataset.calAct = "title";
@@ -374,6 +390,15 @@
     //: Both steps before the title: after it, the later one moved with the date's length.
     head.prepend(back, on, title);
     if (seg && seg.parentNode !== head) head.appendChild(seg);
+    //: A phone has two spans, the month and the year, and one button between them: a strip took a row of its own.
+    if (phone) {
+      const other = span === "year" ? "month" : "year";
+      const swap = smallButton(other === "year" ? "ph:squares-four" : "ph:calendar-blank", `Show the ${other}`, () => timelineCalSetSpan(other));
+      swap.classList.add("icon-only", "timeline-cal-swap");
+      swap.setAttribute("aria-label", swap.title);
+      swap.dataset.calAct = "swap";
+      head.appendChild(swap);
+    }
     if (timelineCal.only) {
       const only = smallButton("ph:x Show: reminders", "Show every kind again", () => {
         timelineCal.only = null;
@@ -398,7 +423,7 @@
       seg = document.createElement("div");
       seg.className = "seg seg-compact timeline-cal-span";
       seg.setAttribute("role", "group");
-      seg.setAttribute("aria-label", "Month, week or day");
+      seg.setAttribute("aria-label", "How much the calendar shows");
       seg.dataset.spans = names.join();
       for (const name of names) {
         const button = document.createElement("button");
@@ -706,10 +731,10 @@
 
   function timelineCalMove(delta, unit) {
     const date = timelineCalDate(timelineCal.focus);
-    if (unit === "month") {
+    if (unit === "month" || unit === "year") {
       const day = date.getDate();
       date.setDate(1);
-      date.setMonth(date.getMonth() + delta);
+      date.setMonth(date.getMonth() + delta * (unit === "year" ? 12 : 1));
       date.setDate(Math.min(day, new Date(date.getFullYear(), date.getMonth() + 1, 0).getDate()));
     } else {
       date.setDate(date.getDate() + delta * (unit === "week" ? 7 : 1));
@@ -727,6 +752,11 @@
     paintTimelineCalendar();
   }
 
+  //: Sent here to see a reminder: a year only shades its day, so the month opens. The stored choice is left alone.
+  function timelineCalNearer() {
+    if (timelineCal.span === "year") timelineCal.span = "month";
+  }
+
   //: A note offer's "Show on calendar" (INBOX 904 B72): this view on that day,
   //: every kind shown, the span the reader last chose kept. The read is dropped:
   //: the reminder was made after it, and the month's cached rows lack it.
@@ -734,6 +764,7 @@
     timelineCal.url = "";
     timelineCal.only = null;
     timelineCal.focus = key;
+    timelineCalNearer();
     $("timeline-calendar").dataset.refocus = "1";
     prefs.set("timeline-view", "calendar");
     syncTimelineViewSeg();
@@ -745,6 +776,7 @@
   function timelineCalendarReminders() {
     timelineCal.only = "reminder";
     timelineCal.focus = timelineBucketKey(new Date(), "day");
+    timelineCalNearer();
     prefs.set("timeline-view", "calendar");
     syncTimelineViewSeg();
     paintTimeline();

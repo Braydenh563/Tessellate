@@ -560,15 +560,15 @@ HELP_TOPICS: list[dict] = [
             "cloud model",
             "gemini",
             "pick the model by task",
-            "model by task",
+            "model by task", "built-in model", "without ollama",
         ),
         "body": (
             "You do not need to use a model: without one, Atlas answers from your notes. Connect a model in Settings, Models, which picks the chat model and an optional smaller one for background jobs.\n"
             "## Connect one\n- Any OpenAI-compatible server works, such as Ollama, LM Studio, llama-server, Jan or vLLM.\n"
+            "- No server at all: install the Built-in model bundle in Settings, Packages, then pick Built-in.\n"
             "- Ollama is at ollama.com; capturing notes and keyword search work fine without it.\n"
             "- A blank address means the usual one: Ollama :11434, LM Studio :1234/v1.\n"
-            "- A hosted model, such as ChatGPT through the OpenAI API with its API key, is allowed too.\n"
-            "- Turn off Keep Atlas on this machine first, since your notes then leave this computer.\n"
+            "- A hosted model (ChatGPT through the OpenAI API, say) works once Keep Atlas on this machine is off; notes then leave.\n"
             "- Until one is connected, the page says that its built-in composer answers, with no AI.\n"
             "- There is no single switch for Atlas: stop your model server and answers come from your notes.\n"
             "- To keep a model connected but leave plain Ask off it, set Who answers plain Ask to Quoted from your notes.\n"
@@ -578,6 +578,7 @@ HELP_TOPICS: list[dict] = [
             "- Longer ones stay with the chat model. This needs two or more chat models and a utility model.\n"
             "- A model you pick for a feature, or with Regenerate with, always wins.\n"
             "## The No model connected banner\n- It sits above Ask, Chat and the writing desk, and Atlas still answers from your notes.\n"
+            "- Its close button hides it until the next start of the app.\n"
             "- Under Model backend, Hide the \"No model connected\" notices hides it for good, saved on this device.\n"
             "- Or use the arrow beside Connect a model: Hide these popups, then Show them again in the toast."
         ),
@@ -636,7 +637,8 @@ HELP_TOPICS: list[dict] = [
             "## Quizzes\n- Quizzes run in Chat, model or none (Ask points there).\n"
             "- \"quiz me on lecture 5\" asks from definitions, bold terms and lists; \"quiz me\" offers notes.\n"
             "- \"yes\" quizzes a mix.\n"
-            "- Answer in your own words; \"hint\", \"skip\", \"how did I do\", \"multiple choice\" and \"stop\" work.\n"
+            "- Answer in your own words; \"hint\", \"skip\", \"how did I do\" and \"stop\" work.\n"
+            "- Ask for a \"multiple choice\" or \"true or false\" quiz, or say it mid-quiz; \"no multiple choice\" goes back.\n"
             "- After a score \"yes\" retries the misses.\n"
             "- \"Save this quiz\" keeps it in the Library (Quizzes); \"save them\" keeps flashcards (Flashcards).\n"
             "- Both open in Chat again.\n"
@@ -1102,6 +1104,7 @@ HELP_TOPICS: list[dict] = [
             "- Counts are exact with no AI; a model says the counted answer in its own words, adding no figure.\n"
             "- Private and binned notes are never counted.\n"
             "## Summaries and opening\n- Abbreviations are learned from notes: with Cloud Computing beside CC, \"what does CC stand for?\" works.\n"
+            "- A subject finds its unit code: \"when is my accounting exam\" reads notes that only say ACC2100.\n"
             "- \"Summarise this\" sums up what you have open, or the category the sidebar is filtered to.\n"
             "- \"summarise Travel\" reads every note in that category.\n"
             "- With a note open, \"what's left to do?\", \"when is the deadline?\" or \"who is involved?\" reads it alone.\n"

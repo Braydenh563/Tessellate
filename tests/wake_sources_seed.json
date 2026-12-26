@@ -108,6 +108,7 @@
  "notes-list-view-late.js::raf": 1,
  "notes-list.js::raf": 2,
  "notes-rail-spy.js::mutation-observer": 1,
+ "notes-sync.js::interval": 1,
  "notes-wire.js::resize-observer": 1,
  "obj-drag.js::raf": 1,
  "phone-settings-jump.js::mutation-observer": 1,
