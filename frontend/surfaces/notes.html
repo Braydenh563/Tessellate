@@ -597,7 +597,7 @@ Link to another note with [[its first few words]], or name somebody with @."></t
                 <i class="ph ph-question" aria-hidden="true"></i>
               </button>
             </div>
-            <div class="dock-arrange">
+            <div class="dock-arrange" data-fold-word="Model">
               <!-- The model this box answers on: the Ask tab row of Settings,
   Models, read and written through the same call, so picking
   here moves that row and the reverse. Filled by
@@ -611,10 +611,10 @@ Link to another note with [[its first few words]], or name somebody with @."></t
                 title="Model that answers here" aria-description="The model that answers here, the same choice as the Ask tab row in Settings, Models"><option value="">As in Settings</option></select>
             </div>
             <div class="dock-actions">
-              <button id="ask-history-toggle" class="ghost small" type="button"
+              <button id="ask-history-toggle" class="ghost small" type="button" data-fold-narrow
                 aria-expanded="false" aria-controls="ask-history-panel"
                 title="Browse past questions" aria-description="Browse every question you've asked and its answer">
-                <i class="ph ph-clock-counter-clockwise ph-lead" aria-hidden="true"></i> History<span id="ask-history-badge" class="chip hidden"></span></button>
+                <i class="ph ph-clock-counter-clockwise ph-lead" aria-hidden="true"></i> <span class="dock-word">History</span><span id="ask-history-badge" class="chip hidden"></span></button>
               <button id="new-chat-btn" class="ghost small hidden"
                 title="Start fresh" aria-description="Clear this answer and its follow-ups and start fresh">Start over</button>
             </div>
@@ -866,8 +866,8 @@ Link to another note with [[its first few words]], or name somebody with @."></t
               </select>
             </div>
             <div class="dock-actions">
-              <button id="questions-ask" class="ghost small" type="button"
-                title="Ask about open questions" aria-description="Ask about the questions you have not answered yet"><i class="ph ph-sparkle ph-lead" aria-hidden="true"></i> Ask about these</button>
+              <button id="questions-ask" class="ghost small" type="button" data-fold-narrow
+                title="Ask about open questions" aria-description="Ask about the questions you have not answered yet"><i class="ph ph-sparkle ph-lead" aria-hidden="true"></i> <span class="dock-word">Ask about these</span></button>
               <button id="questions-refresh" class="ghost small" type="button" data-fold-narrow
                 title="Read your notes for questions now"><i class="ph ph-arrow-clockwise ph-lead" aria-hidden="true"></i> <span class="dock-word">Read notes now</span></button>
             </div>

@@ -646,8 +646,8 @@ body.scroll-top-visible #tab-notes .layout > .tab-main {
 .chat-headline {
   display: flex;
   flex-wrap: wrap;
-  align-items: baseline;
-  column-gap: var(--space-4);
+  align-items: center;
+  column-gap: var(--space-3);
   row-gap: var(--space-1);
   min-width: 0;
   margin-right: auto;

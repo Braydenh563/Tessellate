@@ -54,8 +54,9 @@ find the part you need in [DESIGN_RECIPES.md](DESIGN_RECIPES.md) and use that.
    chosen one takes the soft ground and no edge. Nothing in the frame is larger or bolder than the page's title.
 
 A phone keeps this order in two rows at most: the title with its `?` and `⋯`, then the search. All else in the dock goes
-behind the `⋯`, the filled action becomes the floating button (the body ends clear of it), and the content starts in the
-top third of the screen.
+behind the `⋯` (a worded action through `data-fold-narrow`, a filter or sort by standing in `.dock-arrange`), the filled
+action becomes the floating button (the card ends clear of it, inside its own edge), and the content starts in the top
+third of the screen.
 
 A phone on its side is a phone (`PHONE_SIDE`: 600px and wider, 520px and shorter, a finger). Its rules go in
 `phone-side-lazy.css`, each under `:root[data-phone-side]`: one 48px bar, no status bar at rest, `--page-gutter` clear

@@ -7,6 +7,8 @@ below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
 
+- Design: a page's title is the largest thing on it: the main tabs lost their box, side panels and skill cards have smaller headings, and the title grew a step.
+- Phones: a page's head is two rows at most. Reminders' Open, All and Done, Ask's History and model, and Questions' Ask about these are in the `...` beside the title; Capture's Save bar is one row lower and no longer covers Filing; Library pages reach the foot.
 - Design: every page stands in the same frame: same top, right edge and foot whatever is in it, so nothing shifts between tabs or when a list grows long. Capture and Ask have the same head as other pages, the `?` stands beside the title it explains, and the Timeline's count is its title.
 - Design: the design guide gained the rules behind the coming clean-up: the frame is quieter than the page, the accent only for the main button, what is chosen and links, rows at rest show a name and one line, every page shares one frame, nothing is said twice.
 - Lag: with a notice on screen, opening Appearance in Settings no longer lays the page out about thirty times to place the notice (forced layout 900 to 1,580 ms before, 115 to 330 ms after, at four times CPU slowdown).

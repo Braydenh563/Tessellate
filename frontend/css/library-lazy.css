@@ -6270,7 +6270,7 @@ mark.text-highlight-yellow { background: var(--warn-soft); }
        a fact that is true of most of them: it is a small label in muted ink,
        and "Yours" keeps the accent, since that is the one worth seeing. */
 .skill-card-title {
-  font-size: var(--text-body);
+  font-size: var(--text-lg);
 }
 
 /* 13. A skill card's title is an `h3` inside a `.card`, so the eyebrow
@@ -18484,8 +18484,16 @@ button.library-image-text:is(:hover, :focus-visible) {
   #tab-library .dock[data-dock-name^="library"] > .dock-find {
     flex-basis: 100%;
   }
-  .library-view-section:has(> .dock-fab) {
+  /* Inside the card, so a short page's card still reaches the foot (it stood 49px up; DESIGN.md, "Page anatomy" 3). */
+  .library-view-section > section.card,
+  #wb-boards-landing > section.card {
     padding-bottom: calc(var(--target-min) + 2 * var(--space-5));
+  }
+  /* That room clears the back-to-top button too, so its own (above) is not added to it. */
+  body.scroll-top-visible .library-view-section {
+    padding-bottom: var(--ring-room);
+  }
+  .library-view-section:has(> .dock-fab) {
     scroll-padding-bottom: calc(var(--target-min) + var(--space-5) + var(--space-3));
   }
   /* An open board shares the section with its list, so the list's New would

@@ -4425,7 +4425,6 @@ rect.board-minimap-card,
 .chat-toolbar .chat-headline {
   flex-wrap: nowrap;
   min-width: 0;
-  margin-right: 0; /* the `?` follows it */
 }
 
 .chat-toolbar .chat-subline {
@@ -4498,12 +4497,15 @@ rect.board-minimap-card,
   text-overflow: ellipsis;
   white-space: nowrap;
 }
-/* On a phone the row is two lines: where the note goes beside Private, then
-   the two ways to save it, each half the card. Private keeps its word: the
-   lock alone was an icon nobody could guess. */
+/* On a phone where the note goes is a line of text over one line of buttons: Private on a line with it was a second
+   row of 44px, and the stuck foot, 107px, lay over the Filing select at 390x844. Private keeps its word: the lock
+   alone was an icon nobody could guess. */
 @media (max-width: 599.98px) {
+  .capture-commit-row {
+    row-gap: 0;
+  }
   .capture-commit-row > .capture-space-hint {
-    flex: 1 1 50%;
+    flex: 1 1 100%;
     min-width: 0;
     overflow: hidden;
     text-overflow: ellipsis;
@@ -4511,7 +4513,7 @@ rect.board-minimap-card,
   }
   .capture-commit-row > #save-draft-btn,
   .capture-commit-row > #save-btn {
-    flex: 1 1 40%;
+    flex: 1 1 auto;
   }
   /* The category on a line of its own, as wide as the tags; the two that add to it under it. */
   .capture-filing-row > .select-shell {
@@ -7298,6 +7300,13 @@ input[type="file"] {
   margin: 0;
   white-space: nowrap;
 }
+/* The largest words on the page after a person's own (DESIGN.md, "Page anatomy" 5). */
+.dock-identity h2,
+.dock-chip > strong {
+  color: var(--ink);
+  font-size: var(--text-h3);
+  font-weight: 600;
+}
 
 .help-accordion > details {
   margin: 0;
@@ -7327,22 +7336,12 @@ input[type="file"] {
   font-size: var(--text-sm);
   font-variant-numeric: tabular-nums;
 }
-/* Where the tab above already names the page, its size is the dock's title: the figure in the heading's ink and size,
-   the rest quiet beside it (Graph, Timeline; the Library's sub-tabs write theirs in the `h2`). */
-/* The count as the heading itself (Timeline): the title's type, and the rest the chip's. */
-.dock-identity > h2.dock-chip {
-  color: var(--ink);
-  font-size: var(--text-body);
-}
-.dock-identity > h2.dock-chip > span {
+/* Where the tab above already names the page, its size is the dock's title: the figure in the title's type
+   (`.dock-chip > strong`, above), the rest quiet beside it (Graph, Timeline; the Library writes its own in the `h2`). */
+h2.dock-chip > span {
   color: var(--muted);
   font-size: var(--text-sm);
   font-weight: 400;
-}
-.dock-chip > strong {
-  color: var(--ink);
-  font-size: var(--text-body);
-  font-weight: 600;
 }
 /* Search grows into what is left of the row and never drops below a
    readable width; the row wraps under it before it does. The basis is also
@@ -9178,6 +9177,10 @@ aside[data-resizable].sidebar-collapsed > :not(.sidebar-collapse-toggle):not(.si
 :root:is([data-palette="utilitarian"], [data-palette="paper"], [data-palette="mono"]) #tab-bar {
   --glide-fill: var(--accent-soft);
   --glide-ring: var(--pick-ring);
+}
+/* The app's own tabs are the frame: the soft ground says where you are, with no edge. */
+:root:is([data-palette="utilitarian"], [data-palette="paper"], [data-palette="mono"]) #tab-bar {
+  --glide-ring: none;
 }
 /* --- the primary action floats, where a dock has one ----------------------
    Three docks in the app have a single filled action, and only three:
@@ -11455,6 +11458,11 @@ li:focus-within > .entry-meta .entry-actions > button.ghost,
   background: var(--accent-soft);
   color: var(--accent-text);
   box-shadow: var(--pick-ring);
+}
+
+/* The strip has no box, so its chosen tab has no edge (DESIGN.md, "Page anatomy" 5). */
+:root:is([data-palette="utilitarian"], [data-palette="paper"], [data-palette="mono"]) #top-bar #tab-bar button.active {
+  box-shadow: none;
 }
 
 :root:is([data-palette="utilitarian"], [data-palette="paper"], [data-palette="mono"]) #dash-name-nudge button:hover,
@@ -14793,6 +14801,8 @@ input[type="file"]:active::file-selector-button {
    - the week's day heads stood on the top of their row, which hides down to
      keep its scrollbar gutter: the same room at its top. */
 .sidebar-head h2 {
+  /* A step under the page's title ("Page anatomy" 7). */
+  font-size: var(--text-lg);
   overflow: clip;
   overflow-clip-margin: var(--ring-room);
 }
