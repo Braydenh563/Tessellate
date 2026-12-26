@@ -201,6 +201,8 @@
       refreshAfterToolChanges(); // what the typed yes wrote, as Confirm does
       return !event.done;
     }
+    //: What ran at once (a reminder kept, a job marked done, "undo that") shows on the lists too; a reopened turn's wrote long ago.
+    if (event.done && typeof event.state !== "string") refreshAfterToolChanges();
     return false;
   }
   function renderActCard(holder, event) {

@@ -136,7 +136,7 @@
         ensureModule("readTasks").then((ok) => {
           if (!ok || !body.isConnected || shown !== id) return;
           renderMarkdown.tasks.note(body, { id, content }, redraw);
-          renderMarkdown.tasks.told(body, { id, jobs: entry.done_jobs });
+          renderMarkdown.tasks.told(body, { id, jobs: entry.done_jobs, after: () => shown === id && read(id) });
           back?.();
         });
       };

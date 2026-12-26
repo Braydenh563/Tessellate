@@ -6,6 +6,7 @@ import pytest
 
 from tessellate.ai import one_tick
 from tessellate.entry import manager
+from tests._js_run import function, run
 
 SHED = "I want to repaint the shed before winter. The garden looks tired."
 BUDGET = "Met Priya. I'll send Priya the budget by Friday."
@@ -62,3 +63,13 @@ def test_a_sentence_rewritten_or_made_private_shows_no_mark(client, session, not
 def test_words_no_job_says_are_not_found(client, notes):
     gone = client.post(f"/entries/{notes['shed'].id}/job", json={"words": "wash the dog", "done": True})
     assert gone.status_code == 404
+
+
+def test_what_chat_ran_at_once_is_drawn_on_the_lists_and_a_reopened_turn_reads_nothing():
+    stands = "let reads = 0; const refreshAfterToolChanges = () => (reads += 1), document = { querySelectorAll: () => [] };"
+    body = """
+    const seen = [];
+    for (const event of [{ done: true }, { done: true, state: "done" }, { label: "Delete it" }]) { reads = 0; settledBySentence(event); seen.push(reads); }
+    return seen;
+    """
+    assert run(function("ask-compose.js", "settledBySentence"), stands, body) == [1, 0, 0]

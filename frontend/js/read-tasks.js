@@ -296,8 +296,9 @@
   }
 
   //: **A plan or a promise marked done shows it in its note** (L-chat-7963): `jobs` are the sentences (`done_jobs`,
-  //: entry_out.py), each drawn as a ticked line is, its box first. Unticked, the job is open again wherever it shows.
-  function told(host, { id, jobs, live = true }) {
+  //: entry_out.py), each drawn as a ticked line is, its box first. Unticked, the job is open again wherever it shows;
+  //: `after` draws a place no list refresh reaches.
+  function told(host, { id, jobs, live = true, after }) {
     for (const job of jobs || []) {
       const { said, at } = lettersOf(host);
       const wanted = [...job].map(bare).join("");
@@ -322,15 +323,16 @@
       hit.append(box);
       spans[0].before(hit);
       if (live) hit.addEventListener("click", (event) => event.stopPropagation()); // a card opens on a press on its words
-      box.addEventListener("change", () => openAgain(id, job, box));
+      box.addEventListener("change", () => openAgain(id, job, box, after));
     }
   }
 
-  async function openAgain(id, words, box) {
+  async function openAgain(id, words, box, after) {
     const put = (done) => async () => {
       await apiJson(`/entries/${id}/job`, { method: "POST", body: JSON.stringify({ words, done }) });
       await refreshEntries([id]);
       await window.refreshNotePage?.([id]);
+      await after?.();
     };
     try {
       await put(false)();
