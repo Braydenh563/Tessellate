@@ -867,6 +867,7 @@
 
   function place(show) {
     const there = $("doc-python-offer");
+    $("doc-statusbar")?.classList.toggle("is-offering", show);
     if (!show) there?.remove();
     else if (!there) $("doc-statusbar")?.querySelector(".doc-statusbar-spacer")?.before(offer());
   }

@@ -7046,7 +7046,7 @@ input.doc-title-input::placeholder {
     white-space: nowrap;
     padding-inline: var(--space-2);
   }
-  .doc-statusbar:has(> .doc-python-offer) > :is(.doc-statusbar-item, .doc-margin, #doc-indent-slot) {
+  .doc-statusbar.is-offering > :is(.doc-statusbar-item, .doc-margin, #doc-indent-slot) {
     display: none;
   }
 }
