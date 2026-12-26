@@ -503,6 +503,47 @@ async function renderPaceWidget(body) {
   body.append(headline, dashDayBars(days.rows, "word", "Words written each day"), caption, dashStatsButton("pace-statistics"));
 }
 
+//: The log lines the activity monitor shows (`appendAgentLog`), read as they are written; a dropped stream is asked for again.
+let agentLogStreamStarted = false;
+async function streamAgentLogs() {
+  if (agentLogStreamStarted) return;
+  agentLogStreamStarted = true;
+  let cursor = 0;
+  while (true) {
+    try {
+      // `api.stream` (F5), silent: a 401 or a refusal throws into the wait
+      // below without the lock screen, as the hand-rolled fetch did.
+      const response = await api.stream(`/logs/stream?after=${cursor}`, { silent: true });
+
+      const reader = response.body.getReader();
+      const decoder = new TextDecoder();
+      let buffer = "";
+
+      while (true) {
+        const { value, done } = await reader.read();
+        if (done) break;
+        buffer += decoder.decode(value, { stream: true });
+        const lines = buffer.split("\n");
+        buffer = lines.pop(); // keep last incomplete line
+
+        for (const line of lines) {
+          if (!line.trim()) continue;
+          const msg = JSON.parse(line);
+          if (msg.cursor) cursor = msg.cursor;
+
+          if (msg.type === "open") {
+            cursor = msg.latest || cursor;
+          } else if (msg.type === "record") {
+            appendAgentLog(msg.record);
+          }
+        }
+      }
+    } catch (e) {
+      await new Promise(r => setTimeout(r, 5000));
+    }
+  }
+}
+
 //: After the app has painted: the agent log stream, then the wheel-scroll wiring
 //: (the strips built at run time, the Library sub-tabs and editor toolbars, are in
 //: the DOM by then; idempotent per element, `data-wheel-x`). Then recordings a

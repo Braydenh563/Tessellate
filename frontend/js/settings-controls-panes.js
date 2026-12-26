@@ -604,8 +604,8 @@
   function renderRunBudget(prefs) {
     const tokens = $("run-budget-tokens");
     const seconds = $("run-budget-seconds");
-    if (tokens) tokens.value = String(prefs.run_budget_tokens ?? 20000);
-    if (seconds) seconds.value = String(prefs.run_budget_seconds ?? 90);
+    if (tokens) tokens.value = String(prefs.run_budget_tokens ?? "");
+    if (seconds) seconds.value = String(prefs.run_budget_seconds ?? "");
   }
 
   //: **One save at a time.** Each save is a read-modify-write of `disabled_tools`

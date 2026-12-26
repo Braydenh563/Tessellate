@@ -17,7 +17,7 @@ from collections.abc import Iterator
 from datetime import datetime
 from sqlalchemy.orm import Session
 
-from tessellate.ai import capability, composer, composer_aware, composer_lists, composer_open, composer_plan, composer_social, fact_check, filed_name, intent, phrasing, realise
+from tessellate.ai import capability, composer, composer_aware, composer_lists, composer_open, composer_plan, composer_social, fact_check, filed_name, intent, phrasing, realise, think_limit
 from tessellate.ai import composer_digest_sentences
 from tessellate.ai import acts, composer_dialogue, task_acts
 from tessellate.ai import composer_read, reading
@@ -502,8 +502,9 @@ def _held_reply(req: _StreamRequest, messages: list) -> dict:
     thinking (shown only with words that are kept), its token counts. A model
     that fails leaves no words."""
     held: dict = {"prose": "", "thinking": [], "stats": None}
+    model = req.model_manager.chat_model()
     try:
-        for piece in req.ollama.chat_stream(req.model_manager.chat_model(), messages, req.mode):
+        for piece in think_limit.enough(lambda how: req.ollama.chat_stream(model, messages, how), req.mode, model):
             if "thinking_delta" in piece:
                 held["thinking"].append({"type": "thinking", "delta": piece["thinking_delta"]})
             elif "stats" in piece:

@@ -52,7 +52,7 @@ from collections.abc import Iterator
 from tessellate.core import clock, text_memo
 from tessellate import SUPPORT_EMAIL
 from tessellate.ai.provider import ProviderError
-from tessellate.ai import AI_NAME, act_registry, directive_scope, guide_labels, guide_lead, guide_outside, guide_table, guide_titles, guide_ways, help_page, help_title_keywords, help_words, presets, variants
+from tessellate.ai import AI_NAME, act_registry, directive_scope, guide_labels, guide_lead, guide_outside, guide_table, guide_titles, guide_ways, help_page, help_title_keywords, help_words, presets, think_limit, variants
 from tessellate.ai.ask_chips import with_asks  # the chips under an answer
 from tessellate.ai.guide_lead import help_sentences  # the sentence cutter, a leaf with the lead rules (G5)
 from tessellate.ai.help_topics_core import HELP_TOPICS  # the table, moved out whole (AI23)
@@ -1224,9 +1224,8 @@ def answer_stream(
     #: events that can actually happen. Under `"quick"` this loop's
     #: `thinking_delta` branch had never once run on a real backend.
     try:
-        for piece in ollama.chat_stream(
-            model_manager.utility_model(), messages, mode=presets.GUIDE_MODE
-        ):
+        model = model_manager.utility_model()
+        for piece in think_limit.enough(lambda how: ollama.chat_stream(model, messages, mode=how), presets.GUIDE_MODE, model):
             thinking = piece.get("thinking_delta")
             if thinking:
                 yield {"type": "thinking", "text": thinking}

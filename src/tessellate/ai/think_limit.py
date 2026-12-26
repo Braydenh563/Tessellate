@@ -44,9 +44,10 @@ def _told_not_to(stream: Iterator[dict], model: str) -> Iterator[dict]:
 
 
 def enough(ask: Callable[[str | None], Iterator[dict]], mode: str | None, model: str) -> Iterator[dict]:
-    """The pieces of `ask(mode)`, asked again without thinking when Normal's thinking passes the limit with nothing
+    """The pieces of `ask(mode)`, asked again without thinking when Normal's or the Guide's passes the limit with nothing
     else begun. A model that thinks all the same is asked once from then on, and stopped at `WHOLE_SECONDS`."""
-    if presets.resolve(mode).id != presets.DEFAULT_MODE:
+    how = presets.resolve(mode)
+    if how.think is False or how.id == "detailed":
         yield from ask(mode)
     elif model in _deaf:
         yield from _until(ask(mode), WHOLE_SECONDS)

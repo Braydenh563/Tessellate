@@ -976,9 +976,9 @@ def run_agent(
         state.read_outside()
     loop = _Loop(allowance=plan.granted, ceiling=plan.ceiling, must_call=must_call, settle=settle)
     #: **The run this turn belongs to, if it belongs to one** (Brief 13).
-    #: None for an ordinary chat turn: that is bounded per turn already, by
-    #: `loop.allowance`, and has no notion of a run to belong to. See
-    #: `ai/budget.py` for why this is a scope rather than a parameter.
+    #: A chat turn's own is opened by `chat_agent._budgeted`; None for a caller
+    #: that opened none. See `ai/budget.py` for why this is a scope rather than
+    #: a parameter.
     spend = run_budget.current()
     card = _TurnCard(question, show_plan)
     turn = _Turn(

@@ -192,7 +192,7 @@ PIECE_CAP = 32_000
 #: (`insightVerdictItems`, `insightSend`) moved from status.js to the lazy status-late.js, which their callers load. The cap did not move.
 #: 2026-12-26, maths drawn in answers met the hub's own additions: 250,732, 282 over. `thinkingPaint` moved from
 #: chat-agent.js to the lazy chat-agent-late.js and `notePickerEmpty` from chat-attach.js to pick-row.js, each beside
-#: its callers: 250,439. The cap did not move.
+#: its callers. After the hub's next merge `promptTitle` followed, to chat-attach-late.js. The cap did not move.
 #: 2026-12-26, a lock made in another tab: 250,475, 25 over. `saveShortcutOverrides` moved from settings-wiring.js to the lazy shortcut-sheet.js, its one caller. The cap did not move.
 TOTAL_CAP = 250_450
 

@@ -336,7 +336,27 @@ _WORDED = lazy_compile(rf"(?<![\w.,$£€¥-])(\d{{1,3}}(?:,\d{{3}})+(?:\.\d{{1,
 _PAYS = lazy_compile(
     r"\b(?:pa(?:y|ys|id|ying)|charg\w+|cost\w*|spen[dt]\w*|pric\w+|quot\w+|ow(?:e|es|ed|ing)|rent|bills?|invoic\w+|budget\w*|fees?|fares?|deposits?|refund\w*|worth|earn\w*"
     r"|salary|wages?|b(?:uy|ought)|s(?:ell|old)|lent|lend|borrow\w*|sav(?:e|ed|ings)|tips?|donat\w+|money|cash|cheque|bank|tickets?|due|for (?:petrol|fuel|food))\b", re.I)
-_WEIGHS = lazy_compile(r"\b(?:weigh\w*|weights?|lift\w*|bench\w*|squat\w*|deadlift\w*|dumb-?bells?|kettlebells?|reps?|sets?|lighter|heavier|overweight|body)\b", re.I)
+_WEIGHS = lazy_compile(r"\b(?:weigh\w*|weights?|lift\w*|bench\w*|squat\w*|deadlift\w*|dumb-?bells?|kettlebells?|reps?|sets?|lighter|heavier|overweight|body"
+    r"|lost|gain\w*|put on|caught|bab(?:y|ies)|born)\b", re.I)
+#: Where one statement ends and the next begins, for what is said of an amount.
+_CLAUSE_END = lazy_compile(r"[;!?\n]|[.,](?!\d)|\b(?:and|but|since|because|so|while|when|we|i)\b", re.I)
+#: "A 10 pound turkey" is its weight; "of" after the unit is a weight of something.
+_BY_WEIGHT = lazy_compile(r"\s+of\b|(?:\s|-)(?:bag|sack|turkey|goose|fish|pike|carp|salmon|baby|dog|cat|hammer|ball|weight|plate|joint)s?\b", re.I)
+
+
+def _is_paid(raw: str, start: int, end: int, beside: str) -> bool:
+    """Whether "12 pounds" at `start` is money: what stands before it in its sentence pays, or its own clause does and
+    weighs nothing. A word of paying or of weighing elsewhere in the note says nothing about it."""
+    if _BY_WEIGHT.match(raw, end):
+        return False
+    #: The whole line: one long line is read from its last 400 characters.
+    sentence = re.split(r"[;!?\n]|\.(?!\d)", raw[max(0, start - 400):start])[-1]
+    before = _CLAUSE_END.split(sentence)[-1]
+    after = _CLAUSE_END.split(raw[end:end + 200])[0]
+    if _WEIGHS.search(before):
+        return False
+    heading = raw.lstrip().split("\n", 1)[0] if raw.lstrip().startswith("#") else ""
+    return bool(_PAYS.search(sentence) or (not _WEIGHS.search(after) and _PAYS.search(f"{after} {heading} {beside}")))
 
 
 def worded_money(text: str, beside: str = "") -> list[tuple[str, float, int, int]]:
@@ -345,7 +365,7 @@ def worded_money(text: str, beside: str = "") -> list[tuple[str, float, int, int
     found, raw = [], text or ""
     for m in _WORDED.finditer(raw):
         name = m.group(3).lower()
-        if name in ("pound", "pounds") and (_WEIGHS.search(raw) or not _PAYS.search(f"{raw} {beside}") or re.match(r"\s+of\b", raw[m.end():])):
+        if name in ("pound", "pounds") and not _is_paid(raw, m.start(), m.end(), beside):
             continue
         found.append((_SIGN_OF[name], float(m.group(1).replace(",", "")) * (1000 if m.group(2) else 1), m.start(), m.end()))
     return found

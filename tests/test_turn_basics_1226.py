@@ -1,4 +1,6 @@
-"""What every chat turn does right (owner, 2026-12-26: L-chat-3654, 3655, 3656, the rows a second reading reopened).
+"""Source text: a call that forgets its mode looks like any other when it runs, so the one test that reads the code lists the calls.
+
+What every chat turn does right (owner, 2026-12-26: L-chat-3654, 3655, 3656, the rows a second reading reopened).
 
 A number that is no citation stays in the prose, a question about the person's own notes keeps its note, a model that thinks
 too long is told once, and the app's own short jobs never think. Each test fails with its part of the wiring taken out."""
@@ -11,8 +13,9 @@ from types import SimpleNamespace
 
 import pytest
 
-from tessellate.ai import cite_marks, general_ask, presets, relevance, think_limit
+from tessellate.ai import agent_turn, cite_marks, general_ask, librarian, presets, relevance, think_limit
 from tessellate.ai.answer_trim import trim_assistant_padding
+from tessellate.api import chat_said
 from tessellate.search import search_manager
 from tests.test_chat_general_1997 import _own_calls, _stream, _text
 
@@ -167,6 +170,35 @@ def test_a_turn_that_thinks_too_long_is_told_not_to(ai_client, fake_ollama, monk
     events = _stream(ai_client, "what do my notes say about the boiler", use_tools=tools)
     assert slow.modes[1:2] == [presets.BACKGROUND_MODE] and slow.now <= think_limit.THINK_SECONDS + 1
     assert _text(events)
+
+
+def test_the_model_saying_the_apps_answer_and_the_last_round_are_bounded_too(monkeypatch):
+    """Red with either call given the provider's own stream (review of 2026-12-26)."""
+    said = lambda *_a, **_k: iter([{"content_delta": "Friday."}])  # noqa: E731
+    fake = SimpleNamespace(chat_stream=said, chat_tools_stream=said)
+    slow = _Slow(fake, monkeypatch, 90)
+    req = SimpleNamespace(ollama=fake, model_manager=SimpleNamespace(chat_model=lambda: "m"), mode="normal")
+    assert chat_said._held_reply(req, [])["prose"] == "Friday."
+    assert slow.modes == ["normal", presets.BACKGROUND_MODE]
+    slow.modes.clear()
+    state, card = agent_turn._TurnState(messages=[], offered=[]), SimpleNamespace(drawn=False)
+    list(agent_turn._wrap_up_round(fake, "m", "normal", state, card, False))
+    assert slow.modes == ["normal", presets.BACKGROUND_MODE]
+
+
+def test_a_blocking_answer_that_was_only_thought_says_so():
+    fake = SimpleNamespace(chat_stream=lambda *_: iter([]))
+    text, thinking = librarian._written(fake, "m", [], "normal", with_notes=True)
+    assert text == librarian.failed_message(True) and thinking is None
+
+
+@pytest.mark.parametrize(("asked", "sent"), [
+    ("how do volcanoes work, from general knowledge", "how do volcanoes work"),
+    ("did you get that from general knowledge?", ""), ("is this from general knowledge", ""),
+    ("what did I learn from general knowledge", ""),
+])
+def test_only_a_question_is_sent_on(asked, sent):
+    assert general_ask.sent_on(asked) == sent
 
 
 def test_a_model_that_thinks_whatever_it_is_told_is_asked_once(monkeypatch):

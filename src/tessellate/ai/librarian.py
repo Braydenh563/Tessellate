@@ -78,7 +78,7 @@ def _written(ollama: OllamaClient, model: str, messages: list[dict], mode: str |
         broke = True
     text, thinking = "".join(said).strip(), "".join(thought).strip() or None
     #: A stream the clock closed can also just end.
-    if not broke and not deadline.ran_out():
+    if text and not broke and not deadline.ran_out():
         return text, thinking
     if not text:
         return failed_message(with_notes), None

@@ -77,12 +77,16 @@ _ABOUT_WORDS = lazy_compile(r"\b(?:mean|meant|meaning|referring|refer|stand for|
 _MOST = lazy_compile(r"^what(?:'s| is| was| were)? (?:my|the|our) (biggest|largest|highest|smallest|cheapest|lowest|priciest) (.+)$", re.I)
 _MONEY_NOUNS = frozenset({"expense", "expenses", "cost", "costs", "bill", "bills", "purchase", "purchases", "payment", "payments", "spend", "spending"})
 _SMALL = frozenset({"smallest", "cheapest", "lowest"})
+#: "Sam paid me £50", "sold the bike for £80": money that came in.
+_CAME_IN = r"\b(?:paid|pays|gave|gives|sent|transferred) (?:me|us)\b|\bs(?:old|elling)\b|\breceived\b|\bgot paid\b"
+_IN = lazy_compile(_CAME_IN, re.I)
 #: Clauses about money that is not spent: owed, earned, a target, a budget,
 #: an asking price, a balance still due, or an amount the note denies ("not
 #: $320 each way"). A refund is read apart (`_REFUND`) and taken off.
 _NOT_SPENT = lazy_compile(
     r"\b(?:owes?|owed|lent|lend|borrow\w*|earn\w*|salary|income|refund\w*|saved|savings|save|goal|targets?|budget\w*"
     r"|listing|listed|asking|quoted|due|balance|unpaid|reached|aim\w*|limit|cap)\b|\bnot\s+(?:[A-Z]{3}\s*)?[$£€]"
+    r"|" + _CAME_IN +
     #: "keep food under $100" is the aim, not money spent (gold answer 15).
     r"|\bkeep(?:\s+\w+){0,4}\s+(?:under|below)\b",
     re.I,
@@ -314,7 +318,7 @@ def _subject(rest: str) -> tuple[list[str], str]:
 def _one_of_several(items: list, views: list, win: _Win | None, subject: list[str]) -> bool:
     """One amount in a note of several, with no refund or balance beside it: nothing to add up, so the digest says it
     with its week and what sits beside it (gold answer 15). Another sentence's spend makes it a sum of one (L-chat-320)."""
-    if len(items) != 1 or len(_read(" ".join(s.text for s in items[0].view.sentences))) <= 1:
+    if len(items) != 1 or len(_read(" ".join(s.text for s in items[0].view.sentences if not _IN.search(s.text)))) <= 1:
         return False
     #: "Rent is $300 a week" beside "Paid rent $280": the sum says both, the paid and the standing amount.
     view, said = items[0].view, items[0].sentence

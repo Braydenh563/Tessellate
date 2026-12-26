@@ -334,11 +334,16 @@ def offered(question: str) -> str:
     return f"{_tidy(question).rstrip('?.! ')}, {FROM_KNOWLEDGE}"
 
 
+#: What comes from somewhere: a verb of getting or being, with at most "that" after it.
+_WHERE_FROM = re.compile(r"\b(?:get|gets|got|getting|learn\w*|comes?|came|coming|takes?|taken|took|is|was|are|were|be|know|knew)(?: (?:that|this|it|these|those|all))*$", re.I)
+
+
 def sent_on(question: str) -> str:
     """The question a turn sends on to the model's own knowledge, or "" for any other turn."""
     text = _tidy(question).rstrip("?.! ")
-    head = text[: -len(FROM_KNOWLEDGE)].rstrip(" ,") if text.lower().endswith(FROM_KNOWLEDGE) else ""
-    return head
+    head = text[: -len(FROM_KNOWLEDGE)].rstrip() if text.lower().endswith(FROM_KNOWLEDGE) else ""
+    #: "Did you get that from general knowledge?" asks where something came from; the offered question has a comma.
+    return "" if _WHERE_FROM.search(head) else head.rstrip(" ,")
 
 
 def without_marks(answer: str) -> str:

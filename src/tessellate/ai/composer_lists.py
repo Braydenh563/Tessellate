@@ -401,6 +401,9 @@ def _the(subject: str) -> str:
 _ENDING_VERB = lazy_compile(r"^(?P<noun>.+?) (?P<verb>expires|ends|starts|begins|arrives|happens|renews|finishes)$", re.I)
 
 
+_DID = lazy_compile(r"^(?:i|we|you)\b", re.I)
+
+
 def _the_and_verb(subject: str) -> tuple[str, str]:
     found = _ENDING_VERB.match(subject.strip())
     return (_the(found.group("noun")), found.group("verb").lower()) if found else (_the(subject), "is")
@@ -413,7 +416,8 @@ def _until(out, asked: str, views: list, today: date) -> bool:  # noqa: ANN001
         return False
     view, day, sentence = found
     the, verb = _the_and_verb(subject)
-    the = the[:1].upper() + the[1:]
+    #: "How long since I started the job": what they did is no noun to put before "was".
+    the = "That" if _DID.match(subject) else the[:1].upper() + the[1:]
     n, gap = abs((day - today).days), recognise_questions.asked_gap(asked, day, today, realise.count_word)
     if n == 0:
         line = f"{the} {verb} today." if tense == "future" else f"{the} was today."

@@ -17,7 +17,7 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from tessellate.core import first_line
-from tessellate.ai import context, fence, followup_context, librarian, memory, tools, toolwords, turn_claims
+from tessellate.ai import context, fence, followup_context, librarian, memory, think_limit, tools, toolwords, turn_claims
 from tessellate.ai.agent_card import _TurnCard
 from tessellate.ai.agent_policy import (
     SETTLE_NUDGE,
@@ -1199,7 +1199,7 @@ def _wrap_up_round(
     # reads the stop, not prose, to mark the step stalled.
     state.messages.append({"role": "user", "content": WRAP_UP_NUDGE})
     try:
-        for piece in ollama.chat_tools_stream(agent_model, state.messages, [], mode=mode):
+        for piece in think_limit.enough(lambda how: ollama.chat_tools_stream(agent_model, state.messages, [], mode=how), mode, agent_model):
             if "content_delta" in piece:
                 wrapped += piece["content_delta"]
                 yield {"type": "answer", "delta": piece["content_delta"]}
