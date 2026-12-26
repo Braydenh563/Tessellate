@@ -15,9 +15,9 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | mindmap | 0 | 8 | 0 | 0 | 4 | 8 |
 | ui-modernisation | 0 | 40 | 0 | 0 | 10 | 40 |
 | timeline | 0 | 4 | 0 | 0 | 1 | 4 |
-| world-class | 0 | 33 | 0 | 0 | 9 | 33 |
+| world-class | 0 | 35 | 0 | 0 | 9 | 35 |
 | general | 0 | 99 | 1 | 0 | 18 | 100 |
-| all | 0 | 236 | 4 | 1 | 67 | 240 |
+| all | 0 | 238 | 4 | 1 | 67 | 242 |
 
 ## Dispatch
 
@@ -214,6 +214,8 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-general-7352** `general` open, S: "Remind me" on a note writes its words, not its Markdown ("# Sourdough logLoaf 6"). From lost branch check 2026-12-26 (hub 15). Evidence: audit b1; entry-card.js:160 slices the raw text, graph-popup-more.js:546 the same
 - [ ] **L-general-7353** `general` open, M: The 1222 audits' findings are each matched to a row, a fix or a reason by reading, not by word overlap. From lost branch check 2026-12-26 (hub 15). Evidence: 548 findings on nine claude/audit-*-1222 branches; about 60 read by hand, two were lost ("Remind me" and "the Console cannot see the open file before a run", an idea)
 - [ ] **L-general-7771** `general` open, M: Runner checks still to write: overlay repaint on a look change (L-chat-899), foot offsets and title-bar hang (906, 774), fallback card styles (2760), silent setup with packages ticked (757, 767). From w-winrunner-1226. Evidence: packaging/device_check.py check_overlay; runner screen is virtual, 100 to 175%
+- [ ] **L-world-class-961** `world-class` open, M: World-class row 3: needs a Windows desktop. From BACKLOG audit 2026-12-19, BL-world-class-plan-3, area tests-ci, impact 2. Evidence: row text names a Windows desktop; L-id not in LEDGER Can be done on GitHub runner (windows-desktop): Press Restart now from a source install. Built: device-checks run 51936909291; start-and-restart: Restart now from a source start.bat, after the start.bat wait fix Reopened (w-winrunner2): desktop-console not passed on a runner. The port-free wait added to packaging/device_check.py is unrun.
+- [ ] **L-world-class-962** `world-class` open, M: World-class row 4: needs a Windows desktop. From BACKLOG audit 2026-12-19, BL-world-class-plan-4, area tests-ci, impact 2. Evidence: row text names a Windows desktop; L-id not in LEDGER Can be done on GitHub runner (windows-desktop): Restart five times and read the logs for error 1411. Built: device-checks run 51936909291; packaged-restart: five real exits, no 1411 Reopened (w-winrunner2): Restart five times not passed, packaged or source (round 2 met the previous copy on its port, run 51951900498). Fix in packaging/device_check.py unrun; if it still fails, the closed app is holding its port.
 
 ## Owner calls
 - [ ] **L-timeline-3160** `timeline` open, S: Dashboard and Timeline, taste to settle: Quick access's fifth tile alone on a second row at 820; the first visible Timeline row undated once its day's head scrolls off; Recently added cut mid-line at its card's end; Clock and text look over the tab bar at 390; Today floating on an empty Timeline at 390. From Dashboard and Timeline review, 2026-12-22. Evidence: measured in the app at those widths, both themes; nothing overlaps a control. Owner, 2026-12-26: "Fix all five (Recommended)": the tidiest fix for each, nothing removed.

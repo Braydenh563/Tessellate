@@ -10,8 +10,7 @@ on:
   push:
     branches:
       - main
-      - "claude/hub-1219-ledger"
-      - "claude/w-winrunner2-1226"  # this branch's own runs; goes before the merge
+      - "claude/hub-1219-ledger"  # this branch's own runs; goes before the merge
     paths:
       - ".github/workflows/device-checks.yml"
       - "*.bat"

@@ -14,6 +14,7 @@ import json
 import os
 import re
 import shutil
+import socket
 import subprocess
 import sys
 import tempfile
@@ -161,6 +162,7 @@ def main_window(not_pid: int = 0):  # noqa: ANN201
 def app_window(data: Path, port: int, stderr=None):  # noqa: ANN001, ANN201
     """The packaged app, launched as the Start Menu does: (process, hwnd, splash seen) once the page is in the window."""
     env = dict(os.environ, TESSELLATE_DATA_DIR=str(data), TESSELLATE_PORT=str(port))
+    wait_for(lambda: port_free(port), 60, f"port {port} being free")
     started = time.time()
     proc = subprocess.Popen([str(exe()), "--desktop"], env=env, cwd=tempfile.gettempdir(), stdout=stderr, stderr=stderr)
     seen: list[int] = []
@@ -210,6 +212,12 @@ def check_packaged_start_drag() -> str:
 
 
 PASSWORD = "testpassword123"
+
+
+def port_free(port: int) -> bool:
+    """Nothing listening: a copy still on its way out makes the next one take another port."""
+    with socket.socket() as probe:
+        return probe.connect_ex(("127.0.0.1", port)) != 0
 
 
 def returning_page(browser):  # noqa: ANN001, ANN201
@@ -336,8 +344,10 @@ def check_packaged_restart() -> str:
 def source_desktop(data: Path, port: int, out):  # noqa: ANN001, ANN201
     """start-desktop.bat on the .venv the launcher built, its output in `out`."""
     env = dict(os.environ, TESSELLATE_DATA_DIR=str(data), TESSELLATE_PORT=str(port))
+    wait_for(lambda: port_free(port), 60, f"port {port} being free")
     proc = subprocess.Popen(["cmd", "/c", ".\\start-desktop.bat"], cwd=ROOT, env=env, stdout=out, stderr=out, stdin=subprocess.DEVNULL)
     wait_for(main_window, 900, "a main window titled Tessellate")
+    wait_for(lambda: health(port), 180, "the server answering /health")  # the loading window has the title too
     time.sleep(8)
     return proc
 
