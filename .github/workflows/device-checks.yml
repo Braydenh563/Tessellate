@@ -1,0 +1,97 @@
+# Device checks: what only a real Windows or macOS machine can show, run on
+# GitHub's hosted runners (packaging/device_check.py holds the assertions).
+# By hand from the Actions tab, or by pushing a branch named device-checks/*.
+# Never on a pull request, never required, and it publishes nothing.
+name: Device checks
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - "device-checks/**"
+      - "claude/w-winrunner-1226"
+    paths:
+      - "packaging/device_check.py"
+      - ".github/workflows/device-checks.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  windows-source:
+    name: Windows, from source
+    runs-on: windows-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.13"
+      - name: Install the app
+        shell: bash
+        run: |
+          pip install -e . pywebview Pillow
+      - name: Checks
+        shell: bash
+        run: python packaging/device_check.py --out out splash hotkey parse-memory overlay fullscreen launchers
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: windows-source
+          path: out
+
+  windows-packaged:
+    name: Windows, packaged app
+    runs-on: windows-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.13"
+      - name: Build the frozen app (as package-check.yml does)
+        shell: bash
+        run: |
+          python -m pip install --upgrade pip
+          pip install fastapi "uvicorn[standard]" SQLAlchemy alembic python-dotenv \
+            requests "certifi>=2026.11.20" numpy "fsspec[http]" bcrypt cryptography \
+            python-multipart defusedxml tzdata pywebview pystray Pillow pyinstaller \
+            holidays inflect rapidfuzz mcp
+          pip install -e . --no-deps
+          pip install --require-hashes --no-deps -r requirements/extras/semantic.txt
+          pip install --require-hashes --no-deps -r requirements/extras/rapidocr.txt
+          python packaging/fetch_bundled.py
+          pyinstaller packaging/windows/tessellate.spec --distpath dist --workpath build --noconfirm
+      - name: Checks
+        shell: bash
+        run: python packaging/device_check.py --out out packaged-start-drag packaged-restart packaged-mcp
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: windows-packaged
+          path: out
+
+  macos:
+    name: macOS, launchers
+    runs-on: macos-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.13"
+      - name: Checks
+        run: |
+          pip install Pillow
+          python packaging/device_check.py --out out launchers
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: macos
+          path: out

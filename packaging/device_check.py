@@ -1,0 +1,465 @@
+"""Checks that need a real Windows or macOS machine, run on GitHub's hosted runners.
+
+    python packaging/device_check.py --out out <check>...
+
+Each check asserts, saves a screenshot or a log into --out, and adds a PASS or FAIL line to
+--out/results.md (and the job summary). One failing check does not stop the next; the exit
+code is 1 when any failed. Run by .github/workflows/device-checks.yml.
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import os
+import subprocess
+import sys
+import tempfile
+import threading
+import time
+import traceback
+import urllib.request
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "src"))
+OUT = Path("out")
+WINDOWS = sys.platform == "win32"
+
+
+def say(text: str) -> None:
+    print(text, flush=True)
+
+
+def need(ok: object, words: str) -> None:
+    if not ok:
+        raise AssertionError(words)
+
+
+def shot(name: str, box: tuple[int, int, int, int] | None = None) -> None:
+    from PIL import ImageGrab
+
+    try:
+        ImageGrab.grab(bbox=box, all_screens=box is None).save(OUT / f"{name}.png")
+    except OSError as exc:
+        say(f"no screenshot {name}: {exc}")
+
+
+# ---- Windows helpers ---------------------------------------------------------
+
+
+def user32():
+    import ctypes
+
+    u = ctypes.WinDLL("user32", use_last_error=True)
+    u.SetProcessDPIAware()
+    return u
+
+
+def windows_of(pid: int | None = None, title: str | None = None) -> list[tuple[int, int, str, tuple[int, int, int, int]]]:
+    """Visible top-level windows as (hwnd, pid, title, rect), topmost first."""
+    import ctypes
+    from ctypes import wintypes
+
+    u = user32()
+    found: list = []
+    proto = ctypes.WINFUNCTYPE(wintypes.BOOL, wintypes.HWND, wintypes.LPARAM)
+
+    def each(hwnd, _):  # noqa: ANN001
+        if not u.IsWindowVisible(hwnd):
+            return True
+        owner = wintypes.DWORD()
+        u.GetWindowThreadProcessId(hwnd, ctypes.byref(owner))
+        text = ctypes.create_unicode_buffer(256)
+        u.GetWindowTextW(hwnd, text, 256)
+        r = wintypes.RECT()
+        u.GetWindowRect(hwnd, ctypes.byref(r))
+        if (pid is None or owner.value == pid) and (title is None or text.value == title):
+            found.append((hwnd, owner.value, text.value, (r.left, r.top, r.right, r.bottom)))
+        return True
+
+    u.EnumWindows(proto(each), 0)
+    return found
+
+
+def rect_of(hwnd: int) -> tuple[int, int, int, int]:
+    import ctypes
+    from ctypes import wintypes
+
+    r = wintypes.RECT()
+    user32().GetWindowRect(hwnd, ctypes.byref(r))
+    return r.left, r.top, r.right, r.bottom
+
+
+def drag(start: tuple[int, int], delta: tuple[int, int]) -> None:
+    u = user32()
+    u.SetCursorPos(*start)
+    time.sleep(0.3)
+    u.mouse_event(0x0002, 0, 0, 0, 0)  # left down
+    for i in range(1, 21):
+        time.sleep(0.03)
+        u.SetCursorPos(start[0] + delta[0] * i // 20, start[1] + delta[1] * i // 20)
+        u.mouse_event(0x0001, 0, 0, 0, 0)
+    time.sleep(0.2)
+    u.mouse_event(0x0004, 0, 0, 0, 0)  # left up
+    time.sleep(0.8)
+
+
+def wait_for(what, timeout: float, words: str):  # noqa: ANN001, ANN201
+    end = time.time() + timeout
+    while time.time() < end:
+        got = what()
+        if got:
+            return got
+        time.sleep(0.5)
+    raise AssertionError(f"timed out after {timeout:.0f} s: {words}")
+
+
+def health(port: int) -> bool:
+    try:
+        with urllib.request.urlopen(f"http://127.0.0.1:{port}/health", timeout=2) as r:
+            return r.status == 200
+    except OSError:
+        return False
+
+
+def logs_of(data: Path) -> str:
+    return "\n".join(p.read_text(encoding="utf-8", errors="replace") for p in sorted(data.glob("logs/*.log")))
+
+
+def kill_tree(proc: subprocess.Popen) -> None:
+    if WINDOWS:
+        subprocess.run(["taskkill", "/F", "/T", "/PID", str(proc.pid)], capture_output=True)
+    else:
+        proc.kill()
+
+
+# ---- packaged Windows app ----------------------------------------------------
+
+
+def exe() -> Path:
+    return ROOT / "dist" / "Tessellate" / "Tessellate.exe"
+
+
+def app_window(data: Path, port: int):  # noqa: ANN201
+    """The packaged app, launched as the Start Menu does: (process, hwnd) once the page is in the window."""
+    env = dict(os.environ, TESSELLATE_DATA_DIR=str(data), TESSELLATE_PORT=str(port))
+    started = time.time()
+    proc = subprocess.Popen([str(exe()), "--desktop"], env=env, cwd=tempfile.gettempdir())
+    wait_for(lambda: health(port), 90, "the server answering /health")
+    main = wait_for(
+        lambda: [w for w in windows_of(title="Tessellate") if w[3][2] - w[3][0] > 600], 60, "a main window titled Tessellate"
+    )
+    say(f"window after {time.time() - started:.1f} s: {main[0][3]}")
+    time.sleep(8)  # the splash goes and the page draws
+    return proc, main[0][0]
+
+
+def check_packaged_start_drag() -> str:
+    data = Path(tempfile.mkdtemp())
+    proc, hwnd = app_window(data, 8771)
+    try:
+        u = user32()
+        mine = windows_of(pid=next(w[1] for w in windows_of(title="Tessellate")))
+        say(f"visible windows of the app: {[(w[2], w[3]) for w in mine]}")
+        big = [w for w in mine if w[3][2] - w[3][0] > 100 and w[3][3] - w[3][1] > 100]
+        need(len(big) == 1, f"the splash has not ended: {len(big)} windows are up ({[w[2] for w in big]})")
+        u.ShowWindow(hwnd, 1)
+        u.SetForegroundWindow(hwnd)
+        time.sleep(1)
+        before = rect_of(hwnd)
+        shot("start-before-drag")
+        drag((before[0] + 250, before[1] + 15), (120, 80))
+        after = rect_of(hwnd)
+        shot("start-after-drag")
+        moved = (after[0] - before[0], after[1] - before[1])
+        need(abs(moved[0] - 120) <= 20 and abs(moved[1] - 80) <= 20, f"dragged by (120, 80), the window moved by {moved}")
+        need(u.IsHungAppWindow(hwnd) == 0, "the window is not responding")
+        return f"one window after the splash; {before} -> {after}, moved {moved}"
+    finally:
+        (OUT / "start.log").write_text(logs_of(data), encoding="utf-8")
+        kill_tree(proc)
+
+
+def check_packaged_restart() -> str:
+    """Start and close five times; error 1411 (class not registered at exit) must not appear."""
+    data = Path(tempfile.mkdtemp())
+    for i in range(5):
+        proc, hwnd = app_window(data, 8772)
+        user32().PostMessageW(hwnd, 0x0010, 0, 0)  # WM_CLOSE
+        time.sleep(6)
+        kill_tree(proc)
+        wait_for(lambda: not health(8772), 30, f"the server stopping after close {i + 1}")
+    text = logs_of(data)
+    (OUT / "restart.log").write_text(text, encoding="utf-8")
+    bad = [line for line in text.splitlines() if "1411" in line or "Traceback" in line]
+    need(not bad, f"after five launches the log has: {bad[:5]}")
+    return "five launches and closes; no 1411 and no traceback in the log"
+
+
+def check_packaged_mcp() -> str:
+    """`Tessellate.exe --mcp` driven by the MCP Python client over stdio."""
+    import asyncio
+
+    from mcp import ClientSession, StdioServerParameters
+    from mcp.client.stdio import stdio_client
+
+    data = tempfile.mkdtemp()
+
+    async def run() -> list[str]:
+        params = StdioServerParameters(command=str(exe()), args=["--mcp"], env=dict(os.environ, TESSELLATE_DATA_DIR=data))
+        async with stdio_client(params) as (read, write):
+            async with ClientSession(read, write) as session:
+                await asyncio.wait_for(session.initialize(), 90)
+                tools = await asyncio.wait_for(session.list_tools(), 60)
+                return [t.name for t in tools.tools]
+
+    names = asyncio.run(run())
+    (OUT / "mcp-tools.txt").write_text("\n".join(names), encoding="utf-8")
+    need(names, "the MCP server listed no tools")
+    return f"initialize and tools/list answered; {len(names)} tools"
+
+
+# ---- Windows, from source ----------------------------------------------------
+
+
+def check_splash() -> str:
+    """scripts/splash.ps1: it draws, keeps one size, shows a failure and leaves on __done__."""
+    status = Path(tempfile.mkdtemp()) / "status.txt"
+    status.write_text("1|5|Checking Python|3.13|active\n", encoding="utf-8")
+    proc = subprocess.Popen(
+        ["powershell", "-NoProfile", "-ExecutionPolicy", "Bypass", "-File", str(ROOT / "scripts" / "splash.ps1"), "-StatusFile", str(status)]
+    )
+    try:
+        def splash():  # noqa: ANN202
+            return [w for w in windows_of(pid=proc.pid) if w[3][2] - w[3][0] > 200]
+
+        first = wait_for(splash, 30, "the splash window")[0]
+        time.sleep(2)
+        shot("splash-working", first[3])
+        with status.open("a", encoding="utf-8") as f:
+            f.write("1|5|Checking Python|3.13|done\n2|5|Installing|packages|active\n")
+        time.sleep(2)
+        second = splash()[0]
+        with status.open("a", encoding="utf-8") as f:
+            f.write("2|5|Installing|no network|failed\n")
+        time.sleep(2)
+        failed = splash()[0]
+        shot("splash-failed", failed[3])
+        u = user32()
+        u.ShowWindow(failed[0], 6)
+        time.sleep(1)
+        need(u.IsIconic(failed[0]), "the splash did not minimise")
+        u.ShowWindow(failed[0], 9)
+        status.write_text("5|5|Ready||done\n__done__\n", encoding="utf-8")
+        wait_for(lambda: proc.poll() is not None, 20, "the splash leaving on __done__")
+        sizes = {(w[3][2] - w[3][0], w[3][3] - w[3][1]) for w in (first, second, failed)}
+        need(len(sizes) == 1, f"the splash changed size: {sizes}")
+        return f"drew at {sizes.pop()}, kept that size through a step and a failure, minimised, closed on __done__"
+    finally:
+        if proc.poll() is None:
+            kill_tree(proc)
+
+
+def check_hotkey() -> str:
+    """RegisterHotKey on real Windows: the key fires the action, and a taken combination says so."""
+    from tessellate.core import hotkey
+
+    u = user32()
+    fired = threading.Event()
+    hotkey.start(fired.set)
+    combo = "Ctrl+Alt+Shift+J"
+    first = hotkey.apply(combo)
+    need(first.registered, f"not registered: {first.reason}")
+    for vk in (0x11, 0x12, 0x10, 0x4A):
+        u.keybd_event(vk, 0, 0, 0)
+    for vk in (0x4A, 0x10, 0x12, 0x11):
+        u.keybd_event(vk, 0, 2, 0)
+    need(fired.wait(5), "the keys were pressed and nothing fired")
+    hotkey.apply(combo, enabled=False)
+    other = "Ctrl+Alt+Shift+K"
+    mods, vk, _ = hotkey.parse(other)
+    need(u.RegisterHotKey(None, 1, mods, vk), "the clash could not be set up")
+    clash: list = []
+    worker = threading.Thread(target=lambda: clash.append(hotkey.apply(other)))
+    worker.start()
+    worker.join(20)
+    u.UnregisterHotKey(None, 1)
+    need(clash and not clash[0].registered, "a taken combination was reported as registered")
+    hotkey.apply(other, enabled=False)
+    return f"registered and fired; a taken key answered: {clash[0].reason}"
+
+
+def check_parse_memory() -> str:
+    """The parse child's job object: an allocation past the cap fails in the child, not the app."""
+    from tessellate.core import parse_guard
+
+    parse_guard.MEMORY_BYTES = 512 * 1024**2
+    need(parse_guard.enabled(), "the parse child is off")
+    try:
+        parse_guard.run("check", bytearray, (1536 * 1024**2,), timeout=60)
+    except parse_guard.ParseStopped as exc:
+        words = str(exc)
+    else:
+        raise AssertionError("1.5 GB was allocated under a 512 MB cap")
+    finally:
+        parse_guard.stop_all()
+    need(words == parse_guard.TOO_BIG, f"stopped with another sentence: {words}")
+    return f"1.5 GB under a 512 MB cap was refused: {words}"
+
+
+def check_overlay() -> str:
+    """The desk companion's real window: it starts, finds windows to stand on, and survives twenty toggles."""
+    import logging
+    from collections import Counter
+
+    logging.basicConfig(filename=str(OUT / "overlay.log"), level=logging.INFO, force=True)
+    from tessellate.core.overlay import host, win32
+    from tessellate.core.overlay.runner import OverlayRunner
+
+    w = win32.load()
+    u = user32()
+    pads = [subprocess.Popen(["notepad.exe"]) for _ in range(1)]
+    wait_for(lambda: windows_of(title="Untitled - Notepad"), 30, "a real window to stand on")
+    pad = windows_of(title="Untitled - Notepad")[0][0]
+    u.ShowWindow(pad, 1)
+    u.MoveWindow(pad, 200, 250, 600, 350, True)
+    runner = OverlayRunner(w=w, on_died=lambda: None)
+    try:
+        need(runner.start(30), "the overlay did not start")
+        runner.show()
+        time.sleep(4)
+        import ctypes
+
+        u.FindWindowW.restype = ctypes.c_void_p
+        mine = u.FindWindowW(host.CLASS_NAME, None)
+        need(mine, "no overlay window")
+        mons = [m[0] for m in win32.monitors(w)]
+        tally: Counter = Counter()
+        found = win32.windows(w, os.getpid(), mine, mons, tally)
+        stand = [i for i in found if i.perch]
+        say(f"window scan: {len(found)} listed, {len(stand)} standable, {dict(tally)}")
+        need(stand, f"0 standable windows: {dict(tally)}")
+        ex = u.GetWindowLongW(ctypes.c_void_p(mine), -20) & 0xFFFFFFFF
+        need(ex & 0x80000 and ex & 0x80 and ex & 0x08000000, f"not layered, tool and no-activate: {ex:#x}")
+        need(ex & 0x8, f"not topmost: {ex:#x}")
+        focus = u.GetForegroundWindow()
+        for _ in range(20):
+            runner.hide()
+            time.sleep(0.1)
+            runner.show()
+            time.sleep(0.15)
+        time.sleep(2)
+        r = rect_of(mine)
+        need(u.IsWindowVisible(ctypes.c_void_p(mine)), "hidden after twenty toggles")
+        need(u.GetForegroundWindow() == focus, "the overlay took the focus")
+        shot("overlay")
+        cpu = time.process_time()
+        time.sleep(20)
+        idle = (time.process_time() - cpu) / 20
+        return (
+            f"layered, topmost, no focus taken; {len(stand)} standable windows; visible after 20 toggles; window {r[2] - r[0]}x{r[3] - r[1]}; "
+            f"idle {idle:.1%} of a core over 20 s"
+        )
+    finally:
+        runner.stop()
+        for p in pads:
+            kill_tree(p)
+
+
+def check_fullscreen() -> str:
+    """Full screen and back on a real WinForms window: a maximised window stays maximised, a small one keeps its place."""
+    import webview
+
+    from tessellate.core import window_fit
+
+    result: dict = {}
+    window = webview.create_window("Fit check", html="<p>fit</p>", width=1000, height=700)
+
+    def run() -> None:
+        try:
+            time.sleep(3)
+            u = user32()
+            hwnd = windows_of(title="Fit check")[0][0]
+            toggle = window_fit.fullscreen_toggle(window)
+            for name, maximise in (("maximised", True), ("small", False)):
+                u.ShowWindow(hwnd, 3 if maximise else 9)
+                time.sleep(1)
+                before = rect_of(hwnd)
+                toggle()
+                time.sleep(2)
+                full = rect_of(hwnd)
+                toggle()
+                time.sleep(2)
+                result[name] = (before, full, rect_of(hwnd), bool(u.IsZoomed(hwnd)))
+                shot(f"fullscreen-{name}")
+        except Exception as exc:  # noqa: BLE001 - reported below
+            result["error"] = repr(exc)
+        finally:
+            window.destroy()
+
+    webview.start(run)
+    need("error" not in result and len(result) == 2, f"{result}")
+    for name, (before, full, after, zoomed) in result.items():
+        need(full != before, f"{name}: full screen did not change the window")
+        need(after == before, f"{name}: {before} came back as {after}")
+        need(zoomed == (name == "maximised"), f"{name}: maximised reads {zoomed}")
+    return f"{result}"
+
+
+# ---- launchers, Windows and macOS --------------------------------------------
+
+
+def launch(args: list[str], name: str, timeout: int = 600) -> str:
+    env = dict(os.environ, TESSELLATE_DATA_DIR=tempfile.mkdtemp())
+    cmd = ["cmd", "/c", *args] if WINDOWS else ["bash", *args]
+    done = subprocess.run(cmd, cwd=ROOT, env=env, capture_output=True, text=True, errors="replace", timeout=timeout, stdin=subprocess.DEVNULL)
+    text = done.stdout + done.stderr
+    (OUT / f"{name}.log").write_text(text, encoding="utf-8")
+    need(done.returncode == 0, f"{args} exited {done.returncode}: {text[-600:]}")
+    need("is not recognized" not in text and "command not found" not in text, f"{args} ran a missing command: {text[-600:]}")
+    return text
+
+
+def check_launchers() -> str:
+    ext = "bat" if WINDOWS else "sh"
+    start, uninstall = (f".\\start.{ext}", f".\\uninstall.{ext}") if WINDOWS else (f"./start.{ext}", f"./uninstall.{ext}")
+    launch([start, "--help"], "start-help")
+    launch([start, "--doctor"], "start-doctor")
+    launch([f".\\doctor.{ext}" if WINDOWS else f"./doctor.{ext}"], "doctor")
+    launch([start, "--shortcut"], "start-shortcut")
+    dry = launch([uninstall, "--dry-run", "--shortcuts"], "uninstall-dry-run")
+    need("dry run" in dry.lower(), "the dry run did not say it was one")
+    need((ROOT / "pyproject.toml").exists() and (ROOT / "src").is_dir(), "the dry run removed something")
+    return "start --help, --doctor, --shortcut, doctor and uninstall --dry-run all exit 0"
+
+
+def main() -> int:
+    global OUT
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--out", default="out")
+    parser.add_argument("checks", nargs="+")
+    args = parser.parse_args()
+    OUT = Path(args.out).resolve()
+    OUT.mkdir(parents=True, exist_ok=True)
+    failed = 0
+    for name in args.checks:
+        say(f"== {name}")
+        try:
+            line = f"PASS {name}: {globals()['check_' + name.replace('-', '_')]()}"
+        except Exception as exc:  # noqa: BLE001 - every check reports, then the next runs
+            traceback.print_exc()
+            shot(f"fail-{name}")
+            line = f"FAIL {name}: {type(exc).__name__}: {exc}"
+            failed += 1
+        say(line)
+        for target in (OUT / "results.md", os.environ.get("GITHUB_STEP_SUMMARY")):
+            if target:
+                with open(target, "a", encoding="utf-8") as f:
+                    f.write(f"- {line}\n")
+    (OUT / "done.json").write_text(json.dumps({"failed": failed}), encoding="utf-8")
+    return 1 if failed else 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
