@@ -17,6 +17,7 @@ from tessellate.ai import (
     composer_draft,
     composer_figures_said,
     composer_known,
+    composer_ledger_sums,
     composer_maths,
     composer_maths_figures,
     composer_pieces,
@@ -670,6 +671,8 @@ def _answer(question: str, today: datetime.date, seed: str = "") -> General | No
         return General(made, "maths")
     if request.given:
         return _one(request, today)
+    if (made := composer_ledger_sums.answer(request, today)) is not None:  # a story's figures are read together, before the question is split
+        return General(made, "maths")
     if (made := _several(question, today, seed)) is not None:
         return made
     if (made := vague(request)) is not None:
@@ -809,7 +812,7 @@ def complete_as_typed(text: str) -> bool:
         return True
     if request.given:
         return request.act == "rewrite" or composer_small_asks.by_letter(request.low)
-    if re.search(r"\d", text) and composer_story_sums.answer(request) is not None:
+    if re.search(r"\d", text) and (composer_ledger_sums.answer(request, datetime.date.min.replace(year=2000)) or composer_story_sums.answer(request)) is not None:
         return True
     return bool(re.search(r"\d", text)) and composer_maths.answer(request) is not None
 
