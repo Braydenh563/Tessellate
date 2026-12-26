@@ -294,13 +294,13 @@ def yes_no(question: str) -> tuple[str, list[str]] | None:
     if _NEEDS_MODEL.search(text):
         return (
             "No. With no model, Ask and Chat still answer from your notes; drafting, the skills marked needs a model "
-            "and Agent mode without the Needle extra wait for one."
+            "and Agent mode without the Needle package wait for one."
         ), ["models", "troubleshooting"]
     #: "how much space does it use" asks about the disk, not the price (L-chat-38).
     if _COST.search(text) and not _SIZE.search(text):
         return (
             "There is nothing to buy in the app: Tessellate is AGPL-3.0 open source (Settings, Help, Credits). "
-            "A hosted model you connect is billed by its own provider.",
+            "A hosted model you connect is billed by the company that runs it.",
             ["credits", "models"],
         )
     platform = _PLATFORM.search(text)

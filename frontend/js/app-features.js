@@ -51,9 +51,9 @@ function featureCatalog() {
     { group: "Audio", items: [
       { name: "New meeting", desc: "A meeting note: when, who, agenda, notes, decisions and action items.", reveal: "meeting-new" },
       { name: "Wrap up a meeting", desc: "Its decisions, action items and next date on one sheet, saved in one press.", reveal: "meeting-wrap" },
-      { name: "Record a meeting", desc: "Record a meeting or lecture, saved as you go; transcribed when the Voice notes add-on is installed.", reveal: "meeting" },
+      { name: "Record a meeting", desc: "Record a meeting or lecture, saved as you go; written out when the Voice notes package is installed.", reveal: "meeting" },
       { name: "Voice note", desc: "A voice memo, kept in Library, Recordings.", reveal: "voice-note" },
-      { name: "Dictation", desc: "Speak a note into Capture; the Voice notes add-on types it.", reveal: "notes-dictation" },
+      { name: "Dictation", desc: "Speak a note into Capture; the Voice notes package types it.", reveal: "notes-dictation" },
       { name: "Recordings", desc: "Every recording kept: play at 0.5 to 2x, the waveform, markers, trim.", reveal: "recordings" },
       { name: "Audio overview", desc: "Your notes, or a brief before a meeting, read aloud in a natural voice and saved as a recording; needs the Natural voice package.", reveal: "studio" },
       { name: "Live captions", desc: "Write what the microphone hears as you go, on this computer; run it again to stop and save a note.", act: () => toggleLiveCaptions() },
@@ -102,9 +102,9 @@ function featureCatalog() {
       // nobody has been told about is not a feature anyone has.
       { name: "Ask from anywhere", desc: "The agent, over whatever you are working on, in any tab.", reveal: "agent-palette", chord: "askAgent" },
       { name: "What it knows about you", desc: "See, correct or forget what Atlas remembers and has learned.", reveal: "settings:memory" },
-      { name: "Web search", desc: "Opt-in, off by default: one of the two features that can go online.", reveal: "chat-web-search" },
+      { name: "Web search", desc: "Off by default. It goes online only when you turn it on.", reveal: "chat-web-search" },
       { name: "Export chat", desc: "Download a conversation as Markdown.", reveal: "chat-export" },
-      { name: "Search relevance", desc: "How strict semantic search is about what counts as a real match.", reveal: "set-search-relevance" },
+      { name: "Search relevance", desc: "How strict search by meaning is about what counts as a match.", reveal: "set-search-relevance" },
       //: Chat's answers that need no model (ai/utilities.py), named nowhere in
       //: either list, so "calculator" and "convert" found nothing (Brief 90).
       { name: "Quick answers", desc: "Sums, percentages, unit and currency conversions, dates and word counts, answered in Chat with no model.", reveal: "chat-answers" },
@@ -122,7 +122,7 @@ function featureCatalog() {
       { name: "Code editor", desc: "A code file with highlighting, formatting and its own keys, kept beside your documents.", reveal: "doc-code" },
       { name: "Blocks and the “/” menu", desc: "Type / for headings, quotes, callouts, tables, columns and embeds.", reveal: "doc-insert" },
       { name: "Outline", desc: "Every heading as a list you can jump around by, marking where you are.", reveal: "doc-outline" },
-      { name: "Breadcrumbs", desc: "The heading trail above the text says where in the document the caret is.", reveal: "doc-crumbs" },
+      { name: "Breadcrumbs", desc: "The heading trail above the text says where in the document the cursor is.", reveal: "doc-crumbs" },
       { name: "Find and replace", desc: "Search the document, step through matches, replace one or all.", reveal: "doc-find" },
       { name: "Focus mode", desc: "Hide everything but the text you are writing.", reveal: "doc-focus" },
       { name: "Document properties", desc: "Title, tags and your own fields, stored as front matter at the top.", reveal: "doc-properties" },
@@ -166,7 +166,7 @@ function featureCatalog() {
     ]},
     { group: "Map & discovery", items: [
       { name: "Graph view", desc: "Your notes as a network of links, threads and similarity.", tab: "graph" },
-      { name: "Contacts web", desc: "People as dots, a line for each way two are linked: company, tag, notes, events.", reveal: "contacts-web" }, { name: "Edit on the map", desc: "Click any node to edit its content and tags in place.", reveal: "graph-edit" },
+      { name: "Contacts web", desc: "People as dots, a line for each way two are linked: company, tag, notes, events.", reveal: "contacts-web" }, { name: "Edit on the map", desc: "Click any item on the map to edit its text and tags there.", reveal: "graph-edit" },
       { name: "Map layouts", desc: "Web, Tree, Radial, Matrix, Timeline or Subway, in the map's bar.", reveal: "graph-layout" }, { name: "Lines on the map", desc: "Main lines or all lines, and a bubble per category when zoomed out.", reveal: "graph-lines" }, { name: "Physics controls", desc: "Gravity, Spread and Link force sliders reshape the layout; Reshuffle layout deals a new one.", reveal: "graph-physics" },
       { name: "Suggestions", desc: "Links to add, disagreements, names to merge and link types, decided one by one.", reveal: "suggestions" },
       { name: "Suggested links", desc: "Atlas proposes connections between related notes.", reveal: "graph-suggest" },
@@ -461,8 +461,8 @@ function paletteCommands() {
     { label: "ph:flow-arrow New diagram", about: "A flowchart, sequence, mind map or timeline built from blocks.", act: () => lazyScript("/js/documents-mermaid.js").then(() => diagramModel.door({ doc: true })) },
     { label: "ph:code New code file", act: () => ensureModule("library").then(() => LIBRARY_CREATE_BY_KIND.code.run()) },
     { label: "ph:sparkle Write a note from rough thoughts", reveal: "writing-room", keywords: "writing room desk draft" },
-    { label: "ph:chat-circle New chat", reveal: "chat-new", chord: "newChat" },
-    { label: "ph:ghost Private chat", reveal: "chat-private", about: "A chat that is not saved or remembered." },
+    { label: "ph:chat-circle New chat", reveal: "chat-new", chord: "newChat" }, { label: "ph:download-simple Save chat", act: () => chatCopyDoor("save"), keywords: "save chat conversation transcript export file markdown text", about: "The whole chat as a Markdown or text file." },
+    { label: "ph:ghost Private chat", reveal: "chat-private", about: "A chat that is not saved or remembered." }, { label: "ph:copy Copy chat", act: () => chatCopyDoor("copy"), keywords: "copy chat conversation transcript thinking sources clipboard", about: "The whole chat, with thinking and sources if you keep them ticked." },
     // The popup agent (Ctrl+Shift+A) is Chat's tool-calling agent, reachable from anywhere but
     // only by knowing its chord; this "what can I do here" list is where it belongs.
     { label: "ph:strategy Ask the agent anything", reveal: "agent-palette", chord: "askAgent" },
@@ -602,7 +602,7 @@ function paletteCommands() {
     { label: "ph:brain Settings, What it knows about you", reveal: "settings:memory", keywords: "what it remembers memory preference standing instruction forget everything privacy", about: "All it remembers or has learned, to correct, stop or forget." },
     { label: "ph:file-dashed Settings, Templates", reveal: "settings:templates", about: "The shapes a new note or document can start from." },
     { label: "ph:shield-check Settings, Account & security", reveal: "settings:account", keywords: "recovery key forgot forgotten password reset", about: "The password, the lock and when it asks for it." },
-    { label: "ph:globe-hemisphere-west Settings, Privacy", reveal: "settings:privacy", about: "The two things that can go online, both off by default." },
+    { label: "ph:globe-hemisphere-west Settings, Privacy", reveal: "settings:privacy", about: "What has connected to the internet, and what can." },
     { label: "ph:folder-simple Settings, Filing and pictures", reveal: "settings:filing", keywords: "filing notes style category tags ask when unsure captions background tasks", about: "How new notes are filed, and what happens to pictures." },
     { label: "ph:list-checks Settings, Background tasks", reveal: "settings:tasks", about: "What the app is working on while you write." },
     { label: "ph:magnifying-glass Settings, Search and index", reveal: "settings:searchindex", keywords: "reindex rebuild strict match relevance engine", about: "The search engine, the index it builds, and how strict a match must be." },
@@ -657,7 +657,7 @@ function paletteCommands() {
     { label: "ph:wifi-high Other devices", keywords: "lan network wifi phone open close trusted networks address", about: "Whether a phone on this network can open the app, with the switch and the trusted networks.", chord: "lanPanel", act: () => openLanPanel() },
     { label: "ph:arrow-left Go back", about: "To the page or view you were on before.", chord: "navigateBack", act: () => stepTabHistory(-1) },
     { label: "ph:arrow-right Go forward", about: "Forward again, after going back.", chord: "navigateForward", act: () => stepTabHistory(1) },
-    { label: "ph:arrows-clockwise Reload the app", about: "Clears cached files first, so the newest version loads.", chord: "forceReload", act: () => forceReloadApp() },
+    { label: "ph:arrows-clockwise Reload the app", about: "Fetches fresh files first, so the newest version loads.", chord: "forceReload", act: () => forceReloadApp() },
     //: The one way in to private notes was a chip on a card (audit 1031 N49).
     { label: "ph:lock-key Unlock private notes", keywords: "unlock private notes vault password open", about: "Enter your password to read your private notes.", act: () => unlockPrivateNotes() },
     ...paletteCommands.restRows(),

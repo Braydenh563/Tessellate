@@ -92,10 +92,6 @@ def _amounts(sentence: str, now: datetime) -> list[Figure]:
     return [f for f in _figures(sentence) if not any(a <= f.at < b for a, b in dated)]
 
 
-def _quoted(sentence: str) -> str:
-    return ask_focus.quoted(sentence)
-
-
 def _whole(amounts: list[Figure], sentence: str, about: list[str], words: ask_claim.Words) -> list[Figure]:
     """The budget itself out of "spent $31,200 of $84,000", when the budget is what is asked about."""
     whole = [f for f in amounts if re.search(r"\bof\s*$", sentence[: f.at], re.I)]
@@ -121,7 +117,7 @@ def _than(m: re.Match, rows: list, now: datetime, words: ask_claim.Words):  # no
     else:
         lower = figure.value < asked[0].value
         verdict = f"{'Yes' if lower == (m['way'].lower().split()[0] in _LOW) else 'No'}, it is {figure.shown}"
-    return f"{verdict}: {_quoted(sentence)}, {ask_focus._cited(note_id, content)}.", note_id, " ".join(about)  # noqa: SLF001
+    return f"{verdict}: {ask_focus.quoted(sentence)}, {ask_focus._cited(note_id, content)}.", note_id, " ".join(about)  # noqa: SLF001
 
 
 def _beside(sentence: str, stems: list[str], others: list[str], now: datetime, words: ask_claim.Words) -> Figure | None:
@@ -178,9 +174,9 @@ def _plural(name: str) -> bool:
 
 def _side_verdict(a: str, b: str, way: str, one: tuple, two: tuple, *, polar: bool) -> str:
     low = way.lower().split()[0] in _LOW
-    cites = f"{_quoted(one[1])}, {ask_focus._cited(one[2], one[3])}"  # noqa: SLF001
+    cites = f"{ask_focus.quoted(one[1])}, {ask_focus._cited(one[2], one[3])}"  # noqa: SLF001
     if two[2] != one[2] or two[1] != one[1]:
-        cites += f", and {_quoted(two[1])}, {ask_focus._cited(two[2], two[3])}"  # noqa: SLF001
+        cites += f", and {ask_focus.quoted(two[1])}, {ask_focus._cited(two[2], two[3])}"  # noqa: SLF001
     if one[0].value == two[0].value:
         return f"{'No, they' if polar else 'They'} are the same, {one[0].shown}: {cites}."
     first = (one[0].value < two[0].value) == low
@@ -248,9 +244,9 @@ def _trend(m: re.Match, session: Session, now: datetime, words: ask_claim.Words)
         return None
     move, up = moves.pop(), m["way"].lower() in _UPWARD
     verdict = "No, it is unchanged" if move == 0 else "Yes" if (move > 0) == up else "No, it went up" if move > 0 else "No, it went down"
-    text = f"{verdict}, from {old[1].shown} to {new[1].shown}: {_quoted(new[2])}, {ask_focus._cited(new[3], new[4])}"  # noqa: SLF001
+    text = f"{verdict}, from {old[1].shown} to {new[1].shown}: {ask_focus.quoted(new[2])}, {ask_focus._cited(new[3], new[4])}"  # noqa: SLF001
     if old[2] != new[2]:
-        text += f", and {_quoted(old[2])}, {ask_focus._cited(old[3], old[4])}"  # noqa: SLF001
+        text += f", and {ask_focus.quoted(old[2])}, {ask_focus._cited(old[3], old[4])}"  # noqa: SLF001
     return f"{text}.", new[3], " ".join(about)
 
 

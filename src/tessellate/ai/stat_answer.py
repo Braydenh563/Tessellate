@@ -3,7 +3,6 @@ reader that `notebook_stats` itself asks, `activity`, can build one without impo
 
 from __future__ import annotations
 
-import json
 from dataclasses import dataclass, field
 
 from sqlalchemy import func
@@ -80,14 +79,6 @@ def _visible(query, archived: bool = False):
     #: A draft and a blank note are in no other count either (`manager.count_notes`).
     query = query.where(Entry.is_draft.is_(False), func.trim(Entry.content, " \t\r\n") != "")
     return query if archived else query.where(Entry.archived_at.is_(None))
-
-
-def _tags_of(raw: str) -> list[str]:
-    try:
-        parsed = json.loads(raw or "[]")
-    except (ValueError, TypeError):
-        return []
-    return [str(tag).strip() for tag in parsed if str(tag).strip()] if isinstance(parsed, list) else []
 
 
 def _plural(n: int, word: str) -> str:

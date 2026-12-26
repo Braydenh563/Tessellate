@@ -36,7 +36,7 @@ MID_TOPICS.extend(
             "body": (
                 "Quick add shows what your words were read as, in chips under the box, as you type.\n"
                 "## Where and what\n- It works in Reminders, Quick note, a new meeting's title, the Timeline's search and the command palette.\n"
-                "- It reads a day, a time, a repeat, a person, a #tag or a window like \"last week\".\n"
+                "- It reads a day, a time, a repeat, a person, a #tag or a span like \"last week\".\n"
                 "- Enter saves what the chips say.\n- Press a chip to leave those words as words.\n"
                 "## What Enter saves\n- When something needed is missing (a reminder with no time), it asks once and saves nothing until you add it, rather than guessing.\n"
                 "- In Quick note a day is an offer of a reminder on the note, used when pressed or when the note starts \"remind me\".\n"
@@ -75,7 +75,7 @@ MID_TOPICS.extend(
             "body": (
                 "Quick note ({keys:quickNote}, or in the command palette) opens a small box over any tab.\n"
                 "## Save one\n- Type and press Ctrl+Enter. The note is saved and filed in the background while you stay put.\n"
-                "- Escape closes it and keeps the words for next time; Open in Capture moves them to the full composer.\n"
+                "- Escape closes it and keeps the words for next time; Open in Capture moves them there.\n"
                 "- A word you are typing is finished in grey (Tab takes it).\n"
                 "- #word tags the note, [[ links a note, @ mentions a person and / opens the block menu.\n"
                 "- Chips under the box show the tags, day and time it read. Press a day's chip for a reminder.\n"
@@ -87,7 +87,7 @@ MID_TOPICS.extend(
                 "## Links and clearing\n- A bare link pasted into Capture or Quick note offers its page through the web clipper, while web search is allowed.\n"
                 "- \"Clear\" (the eraser icon) is in every box you type into, including Ask, Chat and the popup agent.\n"
                 "- In Capture it is Clear all. The title and note also have their own x.\n"
-                "- It shows only while the box holds something, empties it, and Undo (in the toast, or beside the box in a popup) puts it all back."
+                "- It shows only while the box holds something, empties it, and Undo (in the notice, or beside the box in a popup) puts it back."
             ),
             "badge": {"label": "Notes", "tab": "notes"},
         },
@@ -133,7 +133,7 @@ MID_TOPICS.extend(
             "id": "chat-model-picker",
             "keywords": (
                 "model picker", "choose a model", "pick a model", "pin a model", "pinned model", "recent models",
-                "search models", "model for the chat tab", "switch the model", "which model",
+                "search models", "model for the chat tab", "switch the model", "which model", "composer, no model", "answer without a model",
             ),
             "body": (
                 "Open the model picker from the gear under the Chat box, or the model's name in the header. In Ask and Writing it is beside the box.\n"
@@ -141,6 +141,8 @@ MID_TOPICS.extend(
                 "- Each source row shows its count (On this computer, 4 models); press it to fold or open it.\n"
                 "## Pin and choose\n- Every model has a pin that lifts it to the top.\n"
                 "- The arrows move, Enter chooses (in the search, the first match) and Escape closes it.\n"
+                "- “Composer, no model” answers from your notes without a model, for Chat and Ask, until you choose again.\n"
+                "- With no server answering, the models it last had stay listed; Connect a model is under them.\n"
                 "- It is the same choice as Settings, Models."
             ),
             "badge": {"label": "Chat", "tab": "chat"},
@@ -258,12 +260,12 @@ MID_TOPICS.extend(
                 "## Choosing yourself\n- There is no switch that turns filing off. You can choose a note's category yourself in the Filing box on the Capture tab.\n"
                 "- File two by hand into one category and the saved line offers that as a rule. Stop is under the switch.\n"
                 "- Filings Atlas was unsure of wait in is:review, with Accept the filing on the note's menu.\n"
-                "## When unsure\n- Ask me when filing is not sure is off by default, also in Capture's Filing options menu beside Filing.\n"
+                "## When unsure\n- Ask me when filing is not sure is off by default, also in Capture's Filing options menu.\n"
                 "- It holds any filing under 70%: the note waits in Uncategorised and offers two or three choices.\n"
-                "- A note about health, money, family, law or identity is offered as a choice instead, without this next switch.\n"
-                "- In Settings, Filing and pictures: File health, money and family notes by their words too files them.\n"
+                "- A note about health, money, family, law or identity is offered as a choice instead, unless the next switch is on.\n"
+                "- In Settings, Filing and pictures: “File health, money and family notes by their words too” files them.\n"
                 "## Search model and style\n- Load the search model when the app starts readies filing by meaning at launch, else on the first note.\n"
-                "- Off, that first note waits a few seconds.\n"
+                "- Off, the first note waits a few seconds.\n"
                 "- Let the search model go after an idle hour frees its memory. The next search loads it again.\n"
                 "- Filing style files by topic, by project or by time."
             ),
@@ -344,7 +346,7 @@ MID_TOPICS.extend(
                 "## Run a review\n- The overview lists all eleven reviews, each a rule with no AI, with a count. Empty ones come last.\n"
                 "- Press a row to open one, and back to return.\n"
                 "- Tick rows (each says why and what the button does), then press it. One Undo puts the batch back.\n"
-                "- The toast, {keys:undo} or Recent runs undo it.\n"
+                "- A notice, {keys:undo} or Recent runs undo it.\n"
                 "- A row's cross dismisses it for good (Undo restores it).\n"
                 "- Apply automatically runs a review after each note is filed.\n"
                 "- Merging, renaming, binning and removing once-used tags never run on their own.\n"
@@ -468,7 +470,7 @@ MID_TOPICS.extend(
             "body": (
                 "What a note card shows.\n"
                 "## Views\n- Notes has three views: Rows, Cards (one column of whole notes, the default) and Gallery.\n"
-                "- Gallery: as many columns as fit a 17rem card (one on a phone), newest at the top left.\n"
+                "- Gallery: as many columns as fit (one on a phone), newest at the top left.\n"
                 "- A reply thread stays in its parent's column, and arrow keys move across and down.\n"
                 "## What is drawn\n- Tables and code blocks look as in a document, with Copy, and named languages are coloured.\n"
                 "- Search does not mark words inside them. Rows shows each as one short line and a first picture as a small square.\n"
@@ -509,7 +511,7 @@ MID_TOPICS.extend(
                 "## Read and view\n- Unread and Pinned narrow the list, with counts. Opening a link marks it read, and Read later undoes that.\n"
                 "- Sort by newest, oldest, title or By site (folds per site), and view a List or Cards.\n"
                 "- A link's page is beside the list in a wide window, else tapping its title opens it: Open, Read here with find, Edit and what names it.\n- Under a short list are addresses in your notes to Add, or Not now.\n"
-                "- With web on (Settings, Web search), saving fetches icon, excerpt and text, and Refresh again. Off, nothing is requested.\n- A web link on its own line is a card. Get preview, beside it, asks that site once for its title and picture.\n- Both are kept here. A link in a private note asks you first, and the card's right-click menu has Remove preview.\n"
+                "- With web on (Settings, Web search), saving fetches icon, excerpt and text, as does Refresh. Off, nothing is requested.\n- A web link on its own line is a card. Get preview, beside it, asks that site once for its title and picture.\n- Both are kept here. A link in a private note asks you first, and the card's right-click menu has Remove preview.\n"
                 "## Folders and icons\n- Icon and colour, in a link's or a folder's menu, picks an emoji and highlight colour.\n"
                 "- Drag a link onto a folder chip, another link (filed together) or All (taken out). New folder makes one.\n"
                 "- Drag a folder onto another to nest it, one level; double-click or F2 renames it. Right-click or hold one for the rest: Manage, Delete.\n"
@@ -539,7 +541,7 @@ MID_TOPICS.extend(
                 "- By topic uses subjects the graph finds in links. F2 or right-click a heading to rename it or show it on the graph.\n"
                 "- By type groups notes under their note type (Meeting, Book, your own), and the notes with no type come last.\n"
                 "## Keys\n- Up and Down move, Right opens a row, Left folds it, Home and End jump and Enter opens.\n"
-                "- A note written here has no folder. Folders come from an imported vault."
+                "- A note written here has no folder. Folders come from an import."
             ),
             "badge": {"label": "Library", "tab": "library"},
         },
@@ -558,7 +560,7 @@ MID_TOPICS.extend(
                 "## In the answer itself\n- Atlas can place a picture in its answer with [picture 2], or [picture 2.2] for a second.\n"
                 "- It shows as a figure with its caption and a From note 2 link; click for the image viewer.\n"
                 "- Atlas shows one only when it answers or shows the point.\n"
-                "- Ask for it (show me the sketch) and a cited note's picture appears even without the token.\n"
+                "- Ask for it (show me the sketch) and a cited note's picture appears anyway.\n"
                 "- At most three figures an answer; reopening the chat draws them again."
             ),
             "badge": {"label": "Chat", "tab": "chat"},
@@ -582,7 +584,7 @@ MID_TOPICS.extend(
                 "- With more than one file a filmstrip beside it jumps to any of them.\n"
                 "- A video or a sound file plays here.\n"
                 "## Zoom and pages\n- The foot zooms out, in, fit, 1:1 and Rotate. Type a percentage (150, Enter) or pick 25 to 400 and Fit.\n"
-                "- A PDF's 'Page 3 of 12' is a field too: type 7 and Enter, or open its arrow for pages.\n"
+                "- A PDF's “Page 3 of 12” is a field too: type 7 and Enter, or open its arrow for pages.\n"
                 "- On a trackpad, pinch to zoom.\n"
                 "- Scroll zooms at the pointer, drag moves, and double-click switches fit and actual size.\n"
                 "- Keys: Left and Right, plus and minus, 0, 1, R, I, Ctrl+C (copy the picture), Escape.\n"
@@ -608,11 +610,11 @@ MID_TOPICS.extend(
                 "## Model or no model\n- On, your model writes the answer, marked Atlas and the model's name.\n"
                 "- Off, it is marked Composer, from your notes, with no AI.\n"
                 "- With no model running, the Chat tab answers the same way and its box stays open.\n"
-                "- Agent mode is greyed then unless the Needle extra can run it (the app's own tools go first).\n"
+                "- Agent mode is then greyed without the Needle package (the app's own tools go first).\n"
                 "## What the answer says\n- It opens with the answer. A topic opens with how many notes and which months.\n"
                 "- For example: You have eleven notes about uni, from one semester, July to early November.\n"
                 "- Three or more dated notes read as a few short paragraphs, related notes in one sentence.\n"
-                "- It ends with one insight; your slang is quoted, a finish congratulated.\n"
+                "- It ends with one insight. It quotes your slang and cheers a finish.\n"
                 "- One source mark lights its note.\n"
                 "- It says what your notes lack (Nothing yet on due dates) or how stale a fact is (Nothing on bench since September).\n"
                 "- It can end with one offer you press (a reminder, checklist or note, with Undo).\n"
@@ -624,7 +626,7 @@ MID_TOPICS.extend(
                 "- Tell me more, or the second one, follows on from the answer before.\n"
                 "- Every sentence cites a note. The app says which of your words no note held.\n"
                 "## The No model connected line\n- The No model connected line sits above the Chat box and the Ask box; its close button hides it.\n"
-                "- It returns at the next start of the app, a new session.\n"
+                "- It returns at the next start of the app.\n"
                 "- Connecting a model in Settings, Models always brings the answers back.\n"
                 "- Hide the line for good under Model backend."
             ),
@@ -640,7 +642,7 @@ MID_TOPICS.extend(
             "body": (
                 "Settings, Models, Who answers plain Ask picks Your model (the default) or Quoted from your notes.\n"
                 "## Who writes it\n- With your model, Ask writes the answer and cites your notes.\n"
-                "- With Quoted from your notes, the composer answers a plain question by quoting your notes, with no AI.\n"
+                "- With Quoted from your notes, the app answers a plain question by quoting your notes, with no AI.\n"
                 "- A small model (3B and under) answers best this way.\n"
                 "## Long messages\n- A long message is read for its questions, and a quoted title is matched whole.\n"
                 "- Several questions are answered in order; an entry with no question is offered as a note.\n"
@@ -663,13 +665,13 @@ MID_TOPICS.extend(
                 "- In Chat a link scrolls to that question and lights it.\n"
                 "- In Ask it opens the earlier answer under the line; a second press folds it.\n"
                 "- The line is saved with the chat. A question you type yourself starts a new chain.\n"
-                "## Short follow-ups\n- what about running?, and Oppenheimer? or the second one is answered like a first question.\n"
-                "- no, the data structures one stays chosen for the next shorter.\n"
-                "- tell me more, once all is said, says that is all your notes hold.\n"
+                "## Short follow-ups\n- “what about running?”, “and Oppenheimer?” or “the second one” is answered like any question.\n"
+                "- “no, the data structures one” holds for the next follow-up.\n"
+                "- tell me more, once all is said, says your notes hold no more.\n"
                 "- After a trip, when do we leave?, how long is it? and how much will it cost? ask that trip's note.\n"
                 "- who owns it?, the to-do list?, the second one and where did you get that? work the same way.\n"
                 "- Remind me to call him keeps the name of the person you were asking about.\n"
-                "- A word meaning two things (python the code or snake) takes the newer and chips the other.\n"
+                "- A word meaning two things (python the code or snake) takes the newer and offers the other.\n"
                 "## Chips\n- A question the answer suggests (ask me \"...\", Try \"...\") joins them.\n"
                 "- Its quoted words in the answer are a button that asks it too.\n"
                 "- After a hello or what can you do?, chips ask about your most used categories and tags.\n"
@@ -750,7 +752,7 @@ MID_TOPICS.extend(
                 "- In a saved chat, Keep the earlier version as a copy (on by default) saves \"before the edit\".\n"
                 "## Keep or rate\n- In Ask the menu keeps the answer as a note, document, mind map or flashcards, with Undo.\n" "- Print this answer opens the print dialog, to print it or save it as a PDF.\n"
                 "- It can set a reminder to come back, or rate it good or not good.\n"
-                "- Ratings stay in answer_gold.jsonl in your data folder, never sent anywhere.\n"
+                "- Ratings stay in your data folder, never sent anywhere.\n"
                 "- On a phone a Chat answer shows only Copy and the dots."
             ),
             "badge": {"label": "Chat", "tab": "chat"},
@@ -891,7 +893,7 @@ MID_TOPICS.extend(
                 "Drag a card to put a list in your own order: Notes, and Library's Documents, Boards and maps, Images and Files.\n"
                 "## Reorder\n- Take the left grip, or hold still, then move. Moving at once selects text, so press those words and hold to retry.\n"
                 "- A picture needs no wait. On a phone, hold until it lifts.\n- The sort then reads Custom order.\n"
-                "- Drop it where it started, or press Escape, and nothing changes.\n- The toast has Undo.\n"
+                "- Drop it where it started, or press Escape, and nothing changes.\n- A notice has Undo.\n"
                 "- In Custom order, a line above and the card's menu say how to move.\n"
                 "- Focus a card and press Alt+Up or Alt+Down, or use Move up and Move down in its menu.\n"
                 "## Copy\n- Press Ctrl+C (Cmd+C on a Mac) on a focused card, or Copy card in its menu.\n"
@@ -920,11 +922,11 @@ MID_TOPICS.extend(
                 "## Move and size\n- Drag its head to move it and any edge or corner to resize it.\n"
                 "- The head always stays on screen, and the content scrolls inside.\n"
                 "- A moved or docked panel drops the backdrop, so the app beside it works.\n"
-                "- A click outside shuts a centred panel not typed in.\n"
+                "- A click outside shuts an untouched centred panel.\n"
                 "- Tab to the corner mark, then arrow keys move 16 pixels, Shift and arrows resize and Home resets.\n"
                 "## Remembered place\n- Each panel keeps its place and size on this computer. The switch is Panels open where you left them.\n"
                 "- It is in Settings, Appearance. Off, every panel opens in the middle.\n"
-                "- The Panel position button docks left, right or bottom, fills the window (Fill the window) or Put back in the middle.\n"
+                "- The Panel position button docks left, right or bottom, fills the window or puts it back in the middle.\n"
                 "- Its menu also turns remembering off, and a double-click on the head puts the panel back.\n"
                 "- A double-click on the corner mark puts only the size back.\n"
                 "## Dock it\n- Drag the head to a screen edge to dock it. An outline shows the zone, and letting go fills it.\n"
@@ -957,7 +959,7 @@ MID_TOPICS.extend(
                 "- Every slider's number is a field: type a value and Enter applies it, Esc puts it back.\n"
                 "- Arrow keys step it, and Shift steps by ten.\n"
                 "- A message's buttons are one Tab stop: Left, Right, Home and End move among them.\n"
-                "- A toast moves clear of the field in use, Send and the page title; with no room it fades and lets clicks through."
+                "- A notice moves clear of the field in use, Send and the page title, or fades and lets clicks through."
             ),
             "badge": {"label": "Appearance", "section": "appearance"},
         },
@@ -991,7 +993,7 @@ MID_TOPICS.extend(
             ),
             "body": (
                 "Right-click a card, sticky, shape or topic and choose Comment… for a thread on it; the count at its top right opens it again.\n"
-                "## Comment actions\n- The count moves when covered and is a dot when small. Too small to press, use the menu. Hover or focus outlines the item.\n- Reply answers one step in under a comment. Edit changes it in place; Enter keeps, Esc restores, and it says edited.\n"
+                "## Comment actions\n- The count moves when covered and is a dot when small. If too small to press, use the menu. Hover or focus outlines the item.\n- Reply indents under a comment. Edit changes it in place; Enter keeps, Esc restores, and it says edited.\n"
                 "- Resolve folds it under N resolved, and the corner counts only open ones. Delete removes it with its replies.\n"
                 "## Write one\n- In the box, Attach adds a bookmark, note, document or board, / offers links, a bookmark, an emoji or the date, and [[ links a note.\n"
                 "- A link alone on its line is a card: what kind of page it is, and what your bookmark of it kept. The web is not asked.\n"
@@ -1013,7 +1015,7 @@ MID_TOPICS.extend(
                 "## Sticky or card\n- A note from your notebook is a card, not a sticky.\n"
                 "- Its note button, or right-click, Open what this card shows, opens it in Notes; Show on board comes back.\n"
                 "- A sticky (N, or the note on the tool dock) is paper: its colour, a lift, and a folded corner.\n"
-                "- A text box (T) is words on the board, with no fill and no edge; a dashed one shows while it is empty, pointed at or selected.\n"
+                "- A text box (T) is words on the board, with no fill or edge; a dashed edge shows while it is empty, pointed at or selected.\n"
                 "## Colour and shape\n- Select a sticky; its bar starts with Paper, seven colours (yellow, orange, pink, purple, blue, green, grey).\n"
                 "- Other colours, and a text box's fill or edge, are under the bar's ... menu, Box.\n"
                 "- The folded corner can be switched off for one note (Format panel, Folded corner) or as the board's default (View, Background, grid and page, Stickies).\n"
@@ -1046,7 +1048,7 @@ MID_TOPICS.extend(
                 "- An emoji lands as a sticker, an icon as a shape you can recolour. On a map topic, either becomes its icon.\n"
                 "- Match all copies (Insert, Emoji and icons) makes copies look alike; Swap everywhere changes one everywhere.\n"
                 "- Each is one Undo step.\n"
-                "## In text\n- In a note or document, the note toolbar smiley, Insert or / menu puts one at the caret.\n"
+                "## In text\n- In a note or document, the note toolbar smiley, Insert or / puts one at the cursor.\n"
                 "- An icon is written :ph-name: and shows as the icon in reading, Live and HTML export.\n"
                 "- A document's Insert menu (and /) has Emoji or icon, Symbol, Equation and Calculator. The note editor strip has three of them.\n"
                 "- {keys:palette} lists Emoji, Icons, Symbols and calculator over any text box; with none, a pick is copied.\n"
@@ -1097,7 +1099,7 @@ MID_TOPICS.extend(
                 "- SQL runs on a SQLite database made for the run, and each statement's result is a table.\n"
                 "- A CSV the query names is a table (Sales 2026.csv is sales_2026). Its panel's Query as SQL selects its first 50 rows.\n"
                 "- Python runs once installed in Settings, Packages. input() and prompt() read lines from the panel's Input box.\n"
-                "- The arrow beside Run runs the selected lines and the cell at the caret (between # %% markers).\n"
+                "- The arrow beside Run runs the selected lines and the cell at the cursor (between # %% markers).\n"
                 "- Stop ends a run; one still going after two seconds is listed in Activity, whose Stop ends it too.\n"
                 "## Notebook data\n- Notebook data is behind the arrow beside Run. The next run can read a CSV file (notebook.csv) or a tag's notes (notebook.notes).\n- It is read-only and leaves private notes out. Add an example writes the lines that read it.\n"
                 "## Preview and tests\n- HTML, CSS (over a sample page), SVG and p5.js sketches show as a page; Live refreshes it as you type.\n"
@@ -1172,18 +1174,18 @@ MID_TOPICS.extend(
             ),
             "body": (
                 "Assistant (beside Run, on a code document) and Snippets (in the ⋯ menu) open the code panel beside the editor, a sheet on a phone.\n"
-                "## Assistant\n- The Assistant tab works on the selected lines, or the whole file: Explain, Fix (the problem at the caret), Write tests, Refactor.\n"
+                "## Assistant\n- The Assistant tab works on the selected lines, or the whole file: Explain, Fix (the problem at the cursor), Write tests, Refactor.\n"
                 "- Or type a question below them. Sent empty, it flags the field.\n"
                 "- A change comes back as a diff: Apply puts it in the editor, where one Ctrl+Z takes it out, and Reject leaves the file alone.\n"
-                "- With no model, Fix applies the quick fix. Find uses and Rename act on the name at the caret and never need one.\n"
+                "- With no model, Fix applies the quick fix. Find uses and Rename act on the name at the cursor and never need one.\n"
                 "- A question those tools answer runs the tool: format, run tests, where a name is used, symbols.\n"
-                "- Any other goes to the needle extra when installed; otherwise a Needs a model line links to Settings.\n"
+                "- Any other goes to the Needle package if installed; otherwise a Needs a model line links to Settings.\n"
                 "- Explain, Write tests, Refactor and the selection bar's Ask row ({keys:inlineAi}) stay on screen, disabled, and a press says why.\n"
-                "## Snippets\n- The Snippets tab holds ready-made code and your own; a row goes in at the caret, or drag a row into the text.\n"
+                "## Snippets\n- The Snippets tab holds ready-made code and your own; a row goes in at the cursor, or drag it into the text.\n"
                 "- Tab walks a built-in row's stops.\n"
                 "## Sections\n- In a text document the same panel is Sections (the document's ⋯ menu, Sections, or {keys:palette}).\n"
                 "- It holds ready-made blocks: a meeting block, a risk table or a callout, with today's date filled in and prompts Tab walks.\n"
-                "- A row goes in at the caret or where you drop it, with blank lines round it. One Ctrl+Z takes it out.\n"
+                "- A row goes in at the cursor or where you drop it, with blank lines round it. One Ctrl+Z takes it out.\n"
                 "- Save keeps the selected text as a section of your own."
             ),
             "badge": {"label": "Library", "tab": "library"},

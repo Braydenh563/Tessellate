@@ -1167,7 +1167,7 @@ function plainHttpError(status, detail, fallback = "") {
   if (status === 404) return "That could not be found. It may have been deleted.";
   if (status === 400 || status === 405 || status === 422) return "That was not accepted. Try again.";
   if (status === 403) return "That is not allowed.";
-  if (status >= 500) return "Something went wrong inside Tessellate. Try again; if it keeps happening, Settings, Logs has the details.";
+  if (status >= 500) return "Tessellate hit an error of its own. Try again. If it keeps happening, Settings, Logs has the details.";
   return "That did not work. Try again.";
 }
 
@@ -1312,6 +1312,10 @@ function toast(message, isError = false, { exempt = false, about, retry, action 
   toastStack(box, () => box.appendChild(note));
 }
 toast.refused = new Set();
+//: A change the server refused that nothing caught is still said: a press that does nothing reads as done. A read is not: nobody asked.
+window.addEventListener("unhandledrejection", ({ reason: error }) => {
+  if (error?.write) toast(error.message, true);
+});
 //: What a notice was `about` has worked since, or is no longer so: it goes (L-general-3232).
 toast.over = (about) => {
   for (const note of document.querySelectorAll(".toast")) if (note.about === about) dismissToast(note);

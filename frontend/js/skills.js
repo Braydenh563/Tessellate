@@ -777,6 +777,8 @@ async function batchDelete() {
   for (const id of ids) await api(`/entries/${id}`, { method: "DELETE" });
   exitSelectMode();
   await refreshEntries(ids);
+  //: The row that had focus when select mode ended may be one of the deleted: the first left takes it.
+  restoreFocusTo(() => document.querySelector("#entry-list > li[data-id]") || $("note-search"));
   const restoreAll = async () => {
     for (const id of ids) await api(`/entries/${id}/restore`, { method: "POST" });
     await refreshEntries(ids);

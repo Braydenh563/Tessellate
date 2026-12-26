@@ -213,6 +213,16 @@ def _reply(text: str, offer: dict | None = None, asks: list[str] | None = None) 
     return events
 
 
+def _chosen_events(connected: bool, name: str) -> list[dict]:
+    """The same question where the person picked the composer (L-chat-3651): what is connected, and what answers."""
+    there = f"{name} is connected and is not asked" if connected else "No model is asked"
+    return _reply(f"The composer is chosen here, so these answers are put together from your notes. {there}. Pick a model in the Model menu to have it answer.")
+
+
+def _saved_name(config) -> str:  # noqa: ANN001
+    return (str(config.get_preference("chat_model", "") or "") if config else "") or "your chat model"
+
+
 def _model_events(said: str, running: bool, name: str) -> list[dict]:
     who = bool(re.search(r"\bwho (?:wrote|made|composed|generated|said|is writing)|\b(?:did|was|is) (?:a|an|the) ", said, re.I))
     ollama = bool(re.search(r"\bollama\b", said, re.I))
@@ -237,9 +247,10 @@ def _web_on(config) -> bool:  # noqa: ANN001
     return bool(config and config.get_preference("web_search_enabled", False))
 
 
-def events(question: str, config, running: bool) -> list[dict] | None:
+def events(question: str, config, running: bool, *, name: str = "", chosen: bool = False, connected: bool = False) -> list[dict] | None:
     """The reply events for a settings or capability question, or None when the sentence is not one. `running` is
-    whether a model answers now; `config` holds the preferences."""
+    whether a model answers now; `config` holds the preferences; `name` is the model this surface answers with.
+    `chosen`: the composer was picked over a model, and `connected` says whether there is one to pick."""
     said = " ".join((question or "").split())
     if not said or len(said) > 120:
         return None
@@ -252,8 +263,7 @@ def events(question: str, config, running: bool) -> list[dict] | None:
         state = "Web search is on right now." if _web_on(config) else "Web search is off right now."
         return _reply(_PRIVATE + state, _open("settings:websearch", "Open Settings, Web search"))
     if _hit(_MODEL, said.rstrip("? ")) or _hit(_CONNECT, said):  # the pattern ends at a full stop: "which model are you using?" was a note search
-        name = str(config.get_preference("chat_model", "") or "your chat model") if config else "your chat model"
-        return _model_events(said.rstrip("? "), running, name)
+        return _chosen_events(connected, name) if chosen else _model_events(said.rstrip("? "), running, name or _saved_name(config))
     return _web_events(said, config)
 
 

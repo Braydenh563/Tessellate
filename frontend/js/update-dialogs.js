@@ -39,7 +39,7 @@ async function checkForUpdate(silent = false) {
       //: which it was, and had nothing to update to.
       status.textContent =
         result && result.reason === "disabled"
-          ? "Enable the checkbox above, then try again."
+          ? "Turn on “Check GitHub for a newer version” above, then try again."
           : (result && result.message) || "Couldn't reach GitHub to check for updates.";
     }
     applyBtn?.classList.add("hidden");

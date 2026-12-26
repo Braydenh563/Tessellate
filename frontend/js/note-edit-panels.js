@@ -239,7 +239,7 @@
     titleInput.className = "note-edit-title";
     titleInput.dataset.autocorrect = ""; // autocorrect.js serves it
     titleInput.placeholder = "Title";
-    titleInput.setAttribute("aria-label", "Title: becomes the note's leading heading");
+    titleInput.setAttribute("aria-label", "Title: becomes the note's first heading");
     titleInput.value = draft ? draft.title : parts.title;
     titleInput.addEventListener("input", () => { noteFormDirty = true; });
     //: A private note's text sits in these two while the form is open: the lock empties them
@@ -569,10 +569,13 @@ ${textarea.value}`));
       busy = true;
       let known;
       renderEditForm.saving = new Promise((done) => (known = done));
-      await Promise.resolve(run(known)).finally(() => {
-        busy = false;
-        known();
-      });
+      //: A save the server refuses (the note binned meanwhile, too long, a 500) says why; the form stays as typed.
+      await Promise.resolve(run(known))
+        .catch((error) => toast(error.message || voiceLine("failed", "save that note"), true))
+        .finally(() => {
+          busy = false;
+          known();
+        });
     };
   };
   //: **A saved form goes as its answer comes.** It stayed until the list had been read again (197 ms at 5,000 notes)
@@ -642,7 +645,7 @@ ${textarea.value}`));
   async function holdNoteEdit(id, body, shut) {
     await ensureModule("quickNote");
     if (!(await noteEditOutboxAdd(id, body, shut))) return false;
-    toast(voiceLine("done", "Saved on this device. The change goes into your notebook as soon as the server answers"));
+    toast(voiceLine("done", "Saved on this device. The change goes into your notebook as soon as the app answers"));
     await closeNoteForm();
     focusNoteRow(id);
     return true;

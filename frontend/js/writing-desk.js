@@ -247,8 +247,8 @@
       saveDraftLocally();
       setDraftStatus(
         body.by === "composer"
-          ? `Titled "${title}" from the draft's own words. Undo puts it back.`
-          : `Titled "${title}". Undo puts it back.`
+          ? `Titled “${title}” from the draft's own words. Undo puts it back.`
+          : `Titled “${title}”. Undo puts it back.`
       );
     } catch (error) {
       setDraftStatus(error.message, true);
@@ -653,7 +653,7 @@
   function addDraftSource(entry) {
     const id = Number(entry.id);
     if (draftSources.some((s) => Number(s.id) === id)) return true;
-    if (draftSources.length >= DRAFT_MAX_SOURCES) return setDraftStatus(`Six notes is the most one draft can be written from.`, true), false;
+    if (draftSources.length >= DRAFT_MAX_SOURCES) return setDraftStatus(`One draft can be written from up to ${DRAFT_MAX_SOURCES} notes.`, true), false;
     if (entry.is_private) draftFromNote = entry.id;
     const label = entry.is_private ? "A private note" : clipText(entry.title || notePreviewText(entry.content || "") || "Untitled note", 60);
     draftSources.push({ id, label });

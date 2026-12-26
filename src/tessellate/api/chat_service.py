@@ -44,7 +44,7 @@ from tessellate.api.chat_pool import _Found, _chat_payload, _frame_matches, _win
 from tessellate.api.chat_recent import AGENT_SURFACE, ASK_SURFACE, _feature_for
 from tessellate.api.chat_agent import HEARTBEAT_SECONDS, with_dry_run, stop_when_gone, _agent_events, consent_events, _first_agent_event
 from tessellate.api.chat_said import MODEL_STOPPED_NOTE, _app_answers, _composed_lines, _in_notes, _late_panel, _newest_titles, _run_title, _save_ask_turn
-from tessellate.api import chat_service_scope, chat_service_composed, chat_turn, typed_line
+from tessellate.api import chat_service_scope, chat_service_composed, chat_turn, composer_choice, typed_line
 from tessellate.api.chat_turn import _chat_reply, _checks_grounding, _composes_offline, one_turn_models, one_turn_provider, _detect_intent, _facts_turn, _is_composing, _log_question, model_chips, unbacked, _note_with_hint, _notes_first, _relay_events, _trim_answer, _uncut, _verdicts, _why, _will_answer
 from collections.abc import AsyncIterator
 from tessellate.api.chat_service_retrieve import _resolve_plan, _worked_out, _from_records, _activity, _computed_answer, _recall_window, _search_notes, _retrieve_for, _rewind_as_of, _placed, _context_note, _context_notes, _retrieve_ranked  # noqa: F401
@@ -108,6 +108,7 @@ def _prepare(
 
 def blocking_turn(body: ChatRequest, session: Session) -> ChatResponse:
     _check_refs(session, body)
+    chat_turn.keep_composer_choice(body)
     reading = typed_line.begin(body, session)
     chat_service_scope.apply(session, body)
     _apply_open(session, body)
@@ -115,7 +116,7 @@ def blocking_turn(body: ChatRequest, session: Session) -> ChatResponse:
     said = chat_held.once(
         body, session, lambda: _held_turn(body, session).model_dump(),
         lambda text: ChatResponse(ai_response=text, raw_results=[], search_mode="command", ollama_running=False).model_dump(),
-        leads=(_BUSY_CAUSE, _OFF_CAUSE),
+        leads=(_BUSY_CAUSE, _OFF_CAUSE, composer_choice.CHOSEN_CAUSE),
     )
     return ChatResponse(**typed_line.said_once(said, reading, body.history, composer_ack.opened))
 
@@ -243,9 +244,9 @@ def _composed_chat(body: ChatRequest, session: Session) -> ChatResponse:
     #: on the Ask surface, which is what "Ask again" reads back.
     req.use_tools = False
     lead = librarian.offline_message(req.ollama)
-    cause = _BUSY_CAUSE if lead == librarian.BUSY_MESSAGE else _OFF_CAUSE
+    cause = composer_choice.CHOSEN_CAUSE if body.composer_only else _BUSY_CAUSE if lead == librarian.BUSY_MESSAGE else _OFF_CAUSE
     commanded = _guarded_slash_lines(req)
-    meta, said = _read_to_its_end(commanded if commanded is not None else _stream_lines(req))
+    meta, said = _read_to_its_end(commanded if commanded is not None else composer_choice.lines(body.composer_only, _stream_lines(req)))
     skip = ("ai_response", "answered_by", "ollama_running", "raw_results", "search_mode")
     fields = {k: meta[k] for k in ChatResponse.model_fields if k in meta and k not in skip}
     return ChatResponse(
@@ -605,6 +606,7 @@ def stream_lines(body: ChatRequest, session: Session) -> AsyncIterator[str]:
     scope and open note applied, then the turn run on a worker thread and
     stopped when the browser goes."""
     _check_refs(session, body)
+    chat_turn.keep_composer_choice(body)
     if body.peek:
         body.answer_from = "notes"
     reading = typed_line.begin(body, session)
@@ -661,7 +663,7 @@ def _interactive_lines(req):  # noqa: ANN001, ANN202
 def _lines_for(req):  # noqa: ANN001, ANN202
     """A skill with no model is the composer's (O7, `_skill_lines`); every
     other turn is `_stream_lines`."""
-    return _skill_lines(req) if req.skill and not req.ollama.is_running() else _stream_lines(req)
+    return _skill_lines(req) if req.skill and not req.ollama.is_running() else composer_choice.lines(req.body.composer_only, _stream_lines(req))
 
 
 def _answer_lines(req: _StreamRequest) -> Iterator[str]:

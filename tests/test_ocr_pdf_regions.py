@@ -134,4 +134,4 @@ def test_without_the_rasteriser_it_says_so_rather_than_failing(two_pages: Path, 
     out = _pdf_regions_for(two_pages, 0, "", "")
     assert out.source == "none"
     assert out.pages == 0
-    assert "rasteriser" in out.message
+    assert "Read scanned PDFs" in out.message

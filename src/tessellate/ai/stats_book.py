@@ -21,8 +21,8 @@ from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from tessellate.ai import notebook_tasks
+from tessellate.ai.notebook_filters import _tags_of
 from tessellate.ai.query_kinds import note_words  # one count of a note's words, here and in the tables
-from tessellate.ai.stat_answer import _tags_of
 from tessellate.ai.stats_period import Period
 from tessellate.core import first_line
 from tessellate.core import filetypes

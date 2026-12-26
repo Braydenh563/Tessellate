@@ -10,11 +10,9 @@ any place crossing a line, which on a map of long links is every place.
 
 import json
 import re
-import shutil
-import subprocess
 
-import pytest
 from tests._js_scope import canvas_text
+from tests.test_graph_compose_1400 import _run
 
 CANVAS = canvas_text()
 
@@ -26,15 +24,6 @@ def _function(name: str) -> str:
 
 def _const(name: str) -> str:
     return re.search(rf"\nconst {name} = [^\n]+\n", CANVAS).group(0)
-
-
-def _run(script: str):
-    node = shutil.which("node")
-    if not node:
-        pytest.skip("node is not installed")
-    run = subprocess.run([node, "-e", script], capture_output=True, text=True, timeout=60)
-    assert run.returncode == 0, run.stderr
-    return json.loads(run.stdout)
 
 
 KIT = (

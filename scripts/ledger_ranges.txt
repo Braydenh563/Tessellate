@@ -4,3 +4,11 @@ claude/w-syncprocess-1223 5750
 hub13-w-past 6450
 claude/w-composer-1226 6600
 claude/w-composer-1226 7408
+claude/hub-b-1226 8400
+hub13-w-skel 6500
+hub13-34 6550
+hub13-w-look 6400
+claude/w-deslop-1226 8450
+claude/w-words-1226 8100
+claude/w-words-1226 8600
+agent/roam-sonnet2-1226 7350

@@ -284,7 +284,7 @@
     //: while Settings is open, and every answer rebuilt each row and its
     //: enhanced select (20 rows and 34 menus replaced during a 40-step scroll
     //: of Help), invalidating the page under whatever was being scrolled.
-    const sig = JSON.stringify([featureModelRows, featureModelNames, featureModelFollow, status.feature_models_overridden]);
+    const sig = JSON.stringify([featureModelRows, featureModelNames, featureModels.follow, status.feature_models_overridden]);
     if (!list || list.dataset.sig === sig) return;
     list.dataset.sig = sig;
     list.replaceChildren();
@@ -317,19 +317,16 @@
       //: picking one round-trips to `applyFeatureModel` unchanged and the
       //: backend stores the sentinel, not a name that would go stale the next
       //: time that role's model changes.
-      let savedValue = "";
-      if (row.override_kind === "model") savedValue = row.override_value;
-      else if (row.override_kind === "chat") savedValue = featureModelFollow.chat;
-      else if (row.override_kind === "utility") savedValue = featureModelFollow.utility;
       fillModelSelect(
         select,
         featureModelNames,
         [
           { value: "", label: `Inherited: ${row.inherits}` },
-          { value: featureModelFollow.chat, label: "Same as chat model" },
-          { value: featureModelFollow.utility, label: "Same as utility model" },
+          row.composer && featureModels.option(),
+          { value: featureModels.follow.chat, label: "Same as chat model" },
+          { value: featureModels.follow.utility, label: "Same as utility model" },
         ],
-        savedValue
+        featureModels.chosen(row)
       );
       select.addEventListener("change", () => applyFeatureModel(row.key, select.value));
 
@@ -473,7 +470,7 @@
 
     const when = pass.finished_at ? whenText(pass.finished_at) : "";
     $("autonomous-review-title").textContent =
-      `What the last run changed, ${changes.length} thing(s)` + (when ? `, ${when}` : "");
+      `What the last run changed, ${nounCount(changes.length, "thing")}` + (when ? `, ${when}` : "");
     list.replaceChildren(...changes.map((change) => changeRow(change)));
   }
 

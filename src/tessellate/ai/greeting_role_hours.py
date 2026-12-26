@@ -257,7 +257,7 @@ ROLE_HOURS: dict[str, tuple[str, str, str, str, str, str, str]] = {
     "spy": (
         "The hour is late, and the safe house sleeps.",
         "The day is starting, and your cover is fresh.",
-        "The morning briefing is ready, and the coast clear.",
+        "The morning briefing is ready, and the coast is clear.",
         "It is midday, and the contact is in place.",
         "The afternoon is quiet, and no one followed you.",
         "The evening is here, and the files are secure.",

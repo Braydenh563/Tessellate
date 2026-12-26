@@ -156,7 +156,11 @@ const harness = () => {
     const before = { turns: chatConv.turns, title: $('chat-title').textContent };
     chatConv.turns = [{ question: 'Q', answer: 'A' }];
     $('chat-title').textContent = '\u65c5\u884c plans';
-    const got = await exportsTake(() => exportChatMarkdown());
+    const got = await exportsTake(async () => {
+      chatCopyDoor('save');
+      for (let i = 0; i < 100 && !document.querySelector('.chat-copy-card'); i++) await new Promise((r) => setTimeout(r, 100));
+      [...document.querySelectorAll('.chat-copy-card button')].find((b) => b.textContent.trim() === 'Save').click();
+    });
     chatConv.turns = before.turns; $('chat-title').textContent = before.title;
     return got;
   });

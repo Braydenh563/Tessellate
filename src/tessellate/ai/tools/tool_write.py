@@ -385,7 +385,7 @@ def _delete_note(session: Session, args: dict) -> dict:
         "deleted": entry.id,
         "recoverable": True,
         "undo": {"tool": "restore_note", "arguments": {"note_id": entry.id}},
-        "label": f"ph:trash Moved {_named(entry)} to the recycle bin",
+        "label": f"ph:trash Moved {_named(entry)} to the bin",
     }
 
 
@@ -408,7 +408,7 @@ def _restore_note(session: Session, args: dict) -> dict:
     if entry.is_deleted:
         manager.restore_entry(session, entry)
     result = _note_summary(session, entry)
-    result["label"] = f"ph:recycle Restored {_named(entry)} from the recycle bin"
+    result["label"] = f"ph:recycle Restored {_named(entry)} from the bin"
     result["undo"] = {"tool": "delete_note", "arguments": {"note_id": entry.id}}
     return result
 

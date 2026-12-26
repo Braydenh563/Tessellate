@@ -102,7 +102,7 @@ SUGGESTED_MODELS: dict[str, list[dict]] = {
         # --- 8 GB of RAM, or any modern GPU ---
         {"name": "llama3.1:8b", "size": "~4.9 GB", "purpose": "Better reasoning and reliable tool calls"},
         {"name": "qwen3.5:9b", "size": "~6.6 GB", "purpose": "Best tool use at this size. Thinks, so slower per answer"},
-        {"name": "mistral-nemo", "size": "~7.1 GB", "purpose": "Long-document work: a large context window"},
+        {"name": "mistral-nemo", "size": "~7.1 GB", "purpose": "Long documents: it can read a lot at once"},
         {"name": "gemma4:12b", "size": "~7.6 GB", "purpose": "Long-form writing and summarising"},
     ],
     # Mixture-of-experts: big download, small working set. These need the
@@ -114,8 +114,8 @@ SUGGESTED_MODELS: dict[str, list[dict]] = {
     # size alone nobody with 16 GB would try one, and they are the best
     # answer for that machine.
     "moe": [
-        {"name": "gemma4:e2b", "size": "~7.2 GB", "purpose": "MoE: 2B-class speed with more capability. Try it if bigger models are too slow"},
-        {"name": "gemma4:e4b", "size": "~9.6 GB", "purpose": "MoE: noticeably more capable + better writing than the e2b"},
+        {"name": "gemma4:e2b", "size": "~7.2 GB", "purpose": "As quick as a small model, but more capable. Try it if bigger models are too slow"},
+        {"name": "gemma4:e4b", "size": "~9.6 GB", "purpose": "Noticeably more capable than the e2b, and writes better"},
         # Unsloth's quantisation-aware-training GGUFs of the same two models,
         # asked for by name. QAT means the model was fine-tuned *while*
         # quantised rather than squashed afterwards, so a 4-bit copy holds up
@@ -132,17 +132,17 @@ SUGGESTED_MODELS: dict[str, list[dict]] = {
         # is `license:gemma`, so it stays behind Google's terms (core/embedmodels.py).
         {"name": "hf.co/unsloth/gemma-4-E2B-it-qat-GGUF:UD-Q4_K_XL", "size": "~4.0 GB",
          "licence": "Apache-2.0", "licence_url": "https://huggingface.co/unsloth/gemma-4-E2B-it-qat-GGUF",
-         "purpose": "MoE, quantisation-aware 4-bit: e2b answers at roughly half the download"},
+         "purpose": "Compressed: e2b answers at roughly half the download"},
         {"name": "hf.co/unsloth/gemma-4-E4B-it-qat-GGUF:UD-Q4_K_XL", "size": "~5.3 GB",
          "licence": "Apache-2.0", "licence_url": "https://huggingface.co/unsloth/gemma-4-E4B-it-qat-GGUF",
-         "purpose": "MoE, quantisation-aware 4-bit: e4b answers at roughly half the download"},
+         "purpose": "Compressed: e4b answers at roughly half the download"},
         # `label`: what the card prints. The pull tag stays "gemma4:26b" (the
         # model is the 26B-A4B one: 26B of weights, about 4B active per word).
-        {"name": "gemma4:26b", "label": "gemma4:26b (a4b)", "size": "~19 GB", "purpose": "MoE (a4b): 26B of weights, about 4B working at a time, so far better answers than its speed suggests. Needs ~16 GB", "ram_gb": 16},
-        {"name": "qwen3.5:35b-a3b", "size": "~21 GB", "purpose": "MoE: the most capable here, still quick. Needs ~24 GB", "ram_gb": 24},
+        {"name": "gemma4:26b", "label": "gemma4:26b (a4b)", "size": "~19 GB", "purpose": "Uses only part of itself at a time (a4b), so it answers far better than its speed suggests. Needs ~16 GB", "ram_gb": 16},
+        {"name": "qwen3.5:35b-a3b", "size": "~21 GB", "purpose": "The most capable here, and still quick. Needs ~24 GB", "ram_gb": 24},
     ],
     "embedding": [
-        {"name": "nomic-embed-text", "size": "~274 MB", "purpose": "Solid general-purpose embeddings"},
+        {"name": "nomic-embed-text", "size": "~274 MB", "purpose": "A solid all-rounder for search by meaning"},
         {"name": "mxbai-embed-large", "size": "~670 MB", "purpose": "Higher quality, a little slower"},
         {"name": "bge-m3", "size": "~1.2 GB", "purpose": "Better on long notes and mixed languages"},
     ],
@@ -172,7 +172,7 @@ SUGGESTED_MODELS: dict[str, list[dict]] = {
          "licence": "LFM Open License v1.0", "licence_url": "https://huggingface.co/LiquidAI/LFM2.5-VL-1.6B-GGUF/blob/main/LICENSE",
          "terms_url": "https://huggingface.co/LiquidAI/LFM2.5-VL-1.6B-GGUF/blob/main/LICENSE", "purpose": "Liquid's small vision model, not in Ollama's own library, pulled from its publisher's Hub repo instead"},
         {"name": "qwen3-vl:2b", "size": "~1.9 GB", "purpose": "Smallest of the Qwen-VL line"},
-        {"name": "qwen2.5vl:3b", "size": "~2.2 GB", "purpose": "A fallback for the 2B/4B Qwen3-VL entries either side of it, if either is ever pulled from Ollama's library and not this catalogue"},
+        {"name": "qwen2.5vl:3b", "size": "~2.2 GB", "purpose": "A spare in case the Qwen3-VL models listed here are withdrawn"},
         {"name": "qwen3-vl:4b", "size": "~3.3 GB", "purpose": "A step up from the 2B"},
         {"name": "minicpm-v", "size": "~5.5 GB", "purpose": "Notably strong at reading text in images"},
         {"name": "llava", "size": "~4.7 GB", "purpose": "General-purpose vision, the longest-established option"},
@@ -212,7 +212,7 @@ SUGGESTED_MODELS: dict[str, list[dict]] = {
          "purpose": "Layout, tables, formulas, charts. Strong on structured pages"},
         {"name": "hf.co/unsloth/Qwen3-VL-4B-Instruct-GGUF:Q4_K_M", "size": "~2.5 GB",
          "licence": "Apache-2.0", "licence_url": "https://huggingface.co/unsloth/Qwen3-VL-4B-Instruct-GGUF",
-         "purpose": "Reads documents and answers about them, a VLM as well as a reader"},
+         "purpose": "Reads documents and answers about them, it sees pictures as well as reading text"},
         {"name": "hf.co/ggml-org/DeepSeek-OCR-GGUF:Q8_0", "size": "~3.6 GB",
          "licence": "MIT", "licence_url": "https://huggingface.co/deepseek-ai/DeepSeek-OCR",
          "purpose": "The most accurate on dense and handwritten pages. Needs ~8 GB", "ram_gb": 8},
@@ -344,6 +344,9 @@ class Feature:
     #: One line for the Settings row, the rest of the explanation belongs in
     #: the section's own '?' popover (DESIGN.md's help recipe).
     note: str
+    #: Whether "Composer, no model" may be this feature's lasting choice: only a
+    #: surface the app can answer itself, in its own words, with no model.
+    composer: bool = False
 
 
 #: The first pass. Three surfaces were named in the ask; the Guide is here
@@ -365,6 +368,7 @@ FEATURES: tuple[Feature, ...] = (
         label="Chat tab",
         role="chat",
         note="Answers in the Chat tab, including agent mode.",
+        composer=True,
     ),
     #: The Notes tab's Ask box. It shares `/chat/stream` with the Chat tab
     #: and ran on the row above without saying so; a model picker on the Ask
@@ -421,6 +425,13 @@ FEATURE_PREF_PREFIX = "feature_model_"
 FOLLOW_CHAT_MODEL = "__follow_chat_model__"
 FOLLOW_UTILITY_MODEL = "__follow_utility_model__"
 FOLLOW_SENTINELS = (FOLLOW_CHAT_MODEL, FOLLOW_UTILITY_MODEL)
+
+#: **"Composer, no model", kept until it is changed** (L-chat-3651; the owner:
+#: "cant change between models and composer now"). A third sentinel, and not a
+#: model either: the surface answers in the app's own words and wakes nothing.
+#: Taken only by a feature whose row says `composer`; the Ask box keeps its own
+#: switch for the same thing (`ask-answer-from`), so its row does not.
+COMPOSER_ONLY = "__composer_only__"
 
 
 def feature_pref_key(feature: str) -> str:
@@ -502,6 +513,8 @@ class ModelManager:
             return ModelManager(self._config).chat_model()
         if raw == FOLLOW_UTILITY_MODEL:
             return ModelManager(self._config).utility_model()
+        if raw == COMPOSER_ONLY:
+            return ""  # no model of its own: what does need one (a skill run) uses the role's
         return raw
 
     # --- feature overrides, read and written through the app's own manager ---
@@ -511,6 +524,10 @@ class ModelManager:
         known_feature(feature)
         return str(self._config.get_preference(feature_pref_key(feature), "") or "")
 
+    def composes(self, feature: str) -> bool:
+        """Whether this feature's lasting choice is the composer, not a model."""
+        return self.feature_override(feature) == COMPOSER_ONLY
+
     def feature_model(self, feature: str) -> str:
         """The model this feature would actually run on right now."""
         row = known_feature(feature)
@@ -519,8 +536,11 @@ class ModelManager:
 
     def set_feature_model(self, feature: str, name: str) -> None:
         """Point one feature at a model. An empty name clears the override."""
-        known_feature(feature)
-        self._config.set_preference(feature_pref_key(feature), (name or "").strip())
+        row = known_feature(feature)
+        name = (name or "").strip()
+        if name == COMPOSER_ONLY and not row.composer:
+            raise ValueError(f"{row.label} can't answer without a model.")
+        self._config.set_preference(feature_pref_key(feature), name)
 
     def clear_feature_model(self, feature: str) -> None:
         self.set_feature_model(feature, "")
@@ -567,6 +587,8 @@ class ModelManager:
                 kind = "chat"
             elif override == FOLLOW_UTILITY_MODEL:
                 kind = "utility"
+            elif override == COMPOSER_ONLY:
+                kind = "composer"
             else:
                 kind = "model"
             rows.append(
@@ -575,6 +597,7 @@ class ModelManager:
                     "label": feature.label,
                     "note": feature.note,
                     "role": feature.role,
+                    "composer": feature.composer,
                     "model": self._resolve_override(override) or inherits,
                     "inherits": inherits,
                     "overridden": bool(override),
@@ -1039,7 +1062,7 @@ def _reindex_pass(
                 run.cancel(f"stopped after {job.done} of {job.total} notes")
                 taskhistory.record(
                     "reindex",
-                    "Re-indexing your notes",
+                    "Getting your notes ready for search",
                     "cancelled",
                     f"stopped after {job.done} of {job.total}",
                     duration_ms=(time.monotonic() - started) * 1000,
@@ -1072,7 +1095,7 @@ def _reindex_pass(
         run.result = f"{job.done} notes indexed"
         taskhistory.record(
             "reindex",
-            "Re-indexing your notes",
+            "Getting your notes ready for search",
             "completed",
             f"{job.done} notes re-embedded with {embeddings.backend_id()}",
             duration_ms=(time.monotonic() - started) * 1000,
@@ -1085,13 +1108,13 @@ def _reindex_pass(
         job.error = str(exc)
         #: A sentence on the last-run line, not the exception: its text can carry
         #: a path or a library's wording (ledger 1547). The log has the traceback.
-        run.fail("The re-index stopped before it finished. The log has the reason.")
+        run.fail("Getting your notes ready for search stopped before it finished. Settings, Logs has the reason.")
         # The ending that mattered most and was hardest to see: a re-index that
         # dies halfway used to leave exactly the same empty screen as one that
         # finished, with the reason only in the log console.
         taskhistory.record(
             "reindex",
-            "Re-indexing your notes",
+            "Getting your notes ready for search",
             "failed",
             str(exc),
             duration_ms=(time.monotonic() - started) * 1000,
@@ -1316,8 +1339,8 @@ def served_name(configured: str, listed: list[dict]) -> str:
 def stop_reindex(_name: str = "") -> tuple[bool, str]:
     """Quit on the re-index row (`jobs.CANCELLERS`): (acted, message)."""
     if cancel_reindex():
-        return True, "Asked the re-index to stop."
-    return False, "Nothing is re-indexing."
+        return True, "Asked the search rebuild to stop."
+    return False, "No search rebuild is running."
 
 
 def stop_pulls(name: str = "") -> tuple[bool, str]:
@@ -1325,7 +1348,7 @@ def stop_pulls(name: str = "") -> tuple[bool, str]:
     if not name:
         stopped = [n for n, job in (pull_statuses() or {}).items()
                    if job.get("status") == "running" and cancel_pull(n)]
-        return bool(stopped), f"Stopped {len(stopped)} download(s)." if stopped else "Nothing is downloading."
+        return bool(stopped), f"Stopped {len(stopped)} download{'' if len(stopped) == 1 else 's'}." if stopped else "Nothing is downloading."
     if cancel_pull(name):
         return True, f"Asked the {name} download to stop."
     return False, "That download isn't running."

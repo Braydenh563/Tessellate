@@ -127,9 +127,9 @@ def describe_http_error(exc: requests.HTTPError, model: str) -> str:
     lowered = detail.lower()
     if "memory" in lowered:
         advice = (
-            " This machine does not have enough free memory to run the model. "
+            " This computer does not have enough free memory to run the model. "
             "Close something large, or pick a smaller model or a smaller "
-            "quantisation (a q4 build of the same model needs roughly half "
+            "version (a q4 build of the same model needs roughly half "
             "what a q8 does)."
         )
     elif "runner process has terminated" in lowered or "unable to load model" in lowered:
@@ -140,7 +140,7 @@ def describe_http_error(exc: requests.HTTPError, model: str) -> str:
         )
     elif status == 404 or "not found" in lowered:
         advice = (
-            f" Ollama does not have '{model}'. Pull it first, or choose a "
+            f" Ollama does not have '{model}'. Download it first, or choose a "
             "different model in Settings."
         )
     else:
@@ -644,7 +644,7 @@ class OllamaClient(Provider):
         except requests.RequestException:
             return False, "Ollama did not answer, so the model could not be stopped. Is Ollama running?"
         self.forget_context_decision(model)
-        return True, f"Stopped {model}: it is out of memory until the next question."
+        return True, f"Stopped {model}: it stays unloaded until your next question."
 
     def list_models(self) -> list[dict]:
         """Installed models (name, size, modified date, ...)."""
@@ -655,6 +655,8 @@ class OllamaClient(Provider):
             cloud_models.learn(self.base_url, rows)
             return rows
         except (requests.RequestException, ValueError) as exc:
+            if _is_refusal(exc):  # closed since it last answered: `is_running` must not say up on its memory
+                _mark_down(self.base_url)
             raise OllamaError(f"Could not list Ollama models: {exc}") from exc
 
     def pull(self, name: str) -> Iterator[dict]:
@@ -1189,7 +1191,7 @@ class OllamaClient(Provider):
                     "and is about 274 MB."
                 ) from exc
             raise OllamaError(
-                f"Embedding with '{model}' failed: {exc}. You can change or "
+                f"Search by meaning with “{model}” failed: {exc}. You can change or "
                 "re-download the embedding model in Settings, Models."
             ) from exc
         except (
