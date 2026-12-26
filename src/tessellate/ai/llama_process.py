@@ -10,8 +10,9 @@ read from the child's first stdout line, a bounded restart, terminate on stop.
 `ensure_started()` before its first request; the child loads the model (a
 second or two for the pinned 0.5B file) and answers `GET /`.
 
-**The port is chosen once per app run** (`port()`), so the provider's address
-never moves while the app is open, even across a restart of the child.
+**Port and secret, per start.** The child binds a port the system picks and
+prints it, so the address is never one another program could have taken
+first; `key()` is the secret each request must carry.
 
 **Stop.** `IDLE_STOP_SECONDS` after the last request, at app shutdown
 (`atexit`), on Remove or reinstall of either row, and when its stdin closes.
@@ -23,7 +24,7 @@ import atexit
 import logging
 import os
 import queue
-import socket
+import secrets
 import subprocess  # noqa: S404  # fixed args, no shell
 import sys
 import threading
@@ -32,8 +33,10 @@ from pathlib import Path
 
 import requests
 
-from tessellate.core import egress, extras, extras_model, jobs
+from tessellate.core import egress, extras, extras_model, hardware, jobs
 from tessellate.core.subproc import NO_WINDOW
+
+from . import llama_helper
 
 logger = logging.getLogger("tessellate.llama")
 
@@ -43,13 +46,17 @@ IDLE_STOP_SECONDS = 900.0
 RESTART_WINDOW = 600.0
 MAX_RESTARTS = 3
 CONTEXT = 4096
+#: Free memory below which the child is not started (measured: see CHANGELOG, built-in model).
+MIN_FREE_GB = 0.8
 
 ENGINE_ID = "localllm"
 MODEL_ID = "localmodel"
 
 NOT_INSTALLED_HINT = "Install the built-in model in Settings, Packages."
-STOPPED_HINT = "The built-in model stopped. Reinstall it in Settings, Packages."
-NOT_STARTED_HINT = "The built-in model didn't start. Reinstall it in Settings, Packages."
+STOPPED_HINT = "The built-in model keeps stopping. Free some memory, or reinstall it in Settings, Packages."
+NOT_STARTED_HINT = "The built-in model didn't start. Free some memory, or reinstall it in Settings, Packages."
+CRASHED_HINT = "The built-in model stopped mid-answer. Ask again."
+LOW_MEMORY_HINT = "Not enough free memory for the built-in model. Close other programs, then ask again."
 
 clock = time.monotonic
 sleep = time.sleep
@@ -62,7 +69,7 @@ class HelperError(RuntimeError):
 _lock = threading.RLock()
 _proc: subprocess.Popen | None = None
 _port = 0
-_chosen_port = 0
+_key = ""
 _crashes: list[float] = []
 _last_use: float | None = None
 _timer: threading.Timer | None = None
@@ -88,19 +95,13 @@ def model_name() -> str:
     return Path(extras_model.LOCAL_MODEL_FILE).stem
 
 
-def port() -> int:
-    """A free loopback port, chosen on first ask and kept for this app run."""
-    global _chosen_port
-    with _lock:
-        if not _chosen_port:
-            with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as probe:
-                probe.bind(("127.0.0.1", 0))
-                _chosen_port = probe.getsockname()[1]
-        return _chosen_port
-
-
 def base_url() -> str:
-    return f"http://127.0.0.1:{port()}/v1"
+    """The running child's `/v1` address; port 0 while there is none."""
+    return f"http://127.0.0.1:{_port}/v1"
+
+
+def key() -> str:
+    return _key
 
 
 def _alive() -> bool:
@@ -109,6 +110,18 @@ def _alive() -> bool:
 
 def running() -> bool:
     return _alive() and bool(_port)
+
+
+def crashed(wait: float = 1.0) -> bool:
+    """Did the child die under an answer? Waits briefly: the socket closes before the process is reaped."""
+    proc = _proc
+    if proc is None:
+        return False  # stopped on purpose
+    try:
+        proc.wait(timeout=wait)
+    except subprocess.TimeoutExpired:
+        return False
+    return True
 
 
 def gave_up() -> bool:
@@ -121,28 +134,16 @@ def _note_crash() -> None:
     _crashes[:] = [t for t in _crashes if now - t < RESTART_WINDOW] + [now]
 
 
-def _python() -> str:
-    if not getattr(sys, "frozen", False):
-        return sys.executable
-    return extras.find_system_python() or sys.executable
-
-
 def _command(model: Path) -> list[str]:
+    #: A packaged build has no Python of its own to call: the app runs itself
+    #: (`__main__`'s `llama-helper`), on the interpreter the engine was installed for.
+    start = [sys.executable, "llama-helper"] if getattr(sys, "frozen", False) else [sys.executable, "-m", "tessellate.ai.llama_helper"]
     threads = max(1, (os.cpu_count() or 2) - 1)
-    return [
-        _python(), "-m", "tessellate.ai.llama_helper",
-        "--model", str(model), "--port", str(port()),
-        "--threads", str(threads), "--context", str(CONTEXT),
-        "--exit-on-stdin-close",
-    ]
+    return [*start, "--model", str(model), "--threads", str(threads), "--context", str(CONTEXT), "--exit-on-stdin-close"]
 
 
-def _env() -> dict[str, str]:
-    env = dict(os.environ)
-    frozen = extras.frozen_extras_dir()
-    if frozen is not None:
-        env["PYTHONPATH"] = os.pathsep.join(filter(None, [str(frozen), env.get("PYTHONPATH", "")]))
-    return env
+def _env(secret: str) -> dict[str, str]:
+    return {**os.environ, llama_helper.KEY_ENV: secret}
 
 
 def _log_path() -> Path:
@@ -179,20 +180,21 @@ def _healthy(found: int) -> bool:
     session = requests.Session()
     session.trust_env = False  # never through a proxy: this is loopback
     try:
-        return session.get(f"http://127.0.0.1:{found}/", timeout=1).status_code < 500
+        return session.get(f"http://127.0.0.1:{found}/", headers={"Authorization": f"Bearer {_key}"}, timeout=1).status_code == 200
     except requests.RequestException:
         return False
 
 
 def _spawn(model: Path) -> None:
-    global _proc, _port
+    global _proc, _port, _key
     log = _log_path()
     log.parent.mkdir(parents=True, exist_ok=True)
     handle = log.open("w", encoding="utf-8")
+    _key = secrets.token_urlsafe(32)
     try:
         proc = subprocess.Popen(  # noqa: S603  # fixed args, no shell
             _command(model), stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=handle,
-            env=_env(), start_new_session=True, creationflags=NO_WINDOW, text=True,
+            env=_env(_key), start_new_session=True, creationflags=NO_WINDOW, text=True,
         )
     except (OSError, subprocess.SubprocessError) as exc:
         logger.warning("Couldn't start the built-in model: %s", type(exc).__name__)
@@ -202,8 +204,6 @@ def _spawn(model: Path) -> None:
     _proc, _port = proc, 0
     deadline = clock() + START_TIMEOUT
     found = _read_port(proc, deadline)
-    #: The client's address is `port()` for the whole run: a child on any other port is no use to it.
-    found = found if found == port() else 0
     while found and clock() < deadline and proc.poll() is None:
         if _healthy(found):
             _port = found
@@ -255,6 +255,9 @@ def ensure_started() -> str:
             _kill()
             if gave_up():
                 raise HelperError(STOPPED_HINT)
+        free = hardware.free_memory_gb()
+        if free is not None and free < MIN_FREE_GB:
+            raise HelperError(LOW_MEMORY_HINT)
         try:
             _spawn(model)
         except HelperError:
@@ -299,9 +302,7 @@ def stop() -> None:
 
 
 def reset_for_tests() -> None:
-    global _chosen_port
     stop()
-    _chosen_port = 0
 
 
 #: A reinstall or removal of the engine or the model replaces a file the runner holds open.

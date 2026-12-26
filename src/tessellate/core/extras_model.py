@@ -28,6 +28,18 @@ LOCAL_MODEL_FILE = "qwen2.5-0.5b-instruct-q4_k_m.gguf"
 
 LOCAL_MODEL_VERSION = "hf-9217f5d-qwen2.5-0.5b-q4_k_m"
 
+#: PyPI has only the source of llama-cpp-python, which needs a C++ compiler; its own index has built CPU wheels.
+LLAMA_WHEEL_INDEX = "https://abetlen.github.io/llama-cpp-python/whl/cpu"
+#: Version 0.3.38's wheels there, read 2026-12-26: Windows x64, macOS arm64, Linux x86_64 and aarch64 (glibc, musl).
+LLAMA_WHEEL_HASHES = (
+    "8c6a06b7128cd9dff06e9c3d918e6a7a7f95b39554a1bec12e84537df9a4bdf4",
+    "1b239fcfd73288435d09f30a1c46488132cfa65a14c0d3fb71dc51daf355e197",
+    "9a27213ff2b65614f3a25d87cf1721829588ed475650e84ded16a8dedb033426",
+    "ba02704e16b02e2f6f85b0c9b01f6efcb86b8427385f825788493d949a80778a",
+    "8d0d83923a702dbaa76b00c41c5650308e277e2a406daa0db1ee246b2a1646e1",
+    "72ede898e86e5bf87ef58f77eb783f4bcdc935f7c487dd439242db8c15081726",
+)
+
 
 NATURAL_VOICE_VERSION = "ljspeech-medium-cf910fb"
 
@@ -100,6 +112,10 @@ class Extra:
     #: means anywhere. A row with no build for this computer is greyed with
     #: `NO_BUILD_REASON` and refused by `start()`, like `unavailable`.
     platforms: tuple[str, ...] = ()
+    #: Extra arguments for this entry's `pip install`, ahead of the lock.
+    pip_args: tuple[str, ...] = ()
+    #: sha256 of the first package's wheels on an index other than PyPI (`pip_args`), added to its lock.
+    wheel_hashes: tuple[str, ...] = ()
 
 
 #: **Spelling packs (D30, owner decision 2026-11-11).** A Hunspell word list for another

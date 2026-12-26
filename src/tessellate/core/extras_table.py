@@ -11,6 +11,8 @@ from tessellate.core.extras_model import (  # noqa: F401  (re-exported: callers 
     CAPTIONS_MODEL_FILE,
     CAPTIONS_MODEL_VERSION,
     Extra,
+    LLAMA_WHEEL_HASHES,
+    LLAMA_WHEEL_INDEX,
     LOCAL_MODEL_FILE,
     LOCAL_MODEL_VERSION,
     NATURAL_VOICE_VERSION,
@@ -452,10 +454,13 @@ EXTRAS: tuple[Extra, ...] = (
         enables="Runs a GGUF chat model on this computer, for machines where "
         "installing Ollama is not an option. Needs the built-in model below "
         "as well; the Built-in model bundle installs both.",
-        packages=("llama-cpp-python",),
+        packages=("llama-cpp-python==0.3.38",),
         module="llama_cpp",
-        size="~30 MB, and it compiles on some platforms",
+        size="~30 MB download",
+        caveat="On a computer with no ready-made build (an Intel Mac, say) it is built from source, which needs a C++ compiler.",
         licence="MIT",
+        pip_args=("--extra-index-url", LLAMA_WHEEL_INDEX, "--prefer-binary"),
+        wheel_hashes=LLAMA_WHEEL_HASHES,
     ),
     #: **To bump the model:** a Hugging Face `resolve/<commit>/` URL (a commit,
     #: never `main`), `sha256sum` and the byte size, written here; the marker

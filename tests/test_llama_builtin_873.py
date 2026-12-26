@@ -68,7 +68,7 @@ def runner(monkeypatch, tmp_path):
     monkeypatch.setattr(llama_process, "model_path", lambda: model)
     monkeypatch.setattr(llama_process, "_log_path", lambda: tmp_path / "logs" / "llama-helper.log")
     flags: list[str] = []
-    monkeypatch.setattr(llama_process, "_command", lambda m: [sys.executable, FAKE, "--port", str(llama_process.port()), *flags])
+    monkeypatch.setattr(llama_process, "_command", lambda m: [sys.executable, FAKE, *flags])
     llama_process.reset_for_tests()
     yield flags
     llama_process.reset_for_tests()
@@ -78,8 +78,7 @@ def test_supervisor_starts_lazily_and_stops(runner):
     assert not llama_process.running()
     url = llama_process.ensure_started()
     assert llama_process.running() and url == llama_process.base_url()
-    #: The address is the child's own port, kept for the app run.
-    assert llama_process._port == llama_process.port()
+    assert llama_process._port and llama_process.key()
     llama_process.stop()
     assert not llama_process.running()
 
@@ -153,22 +152,141 @@ def test_a_call_written_as_text_is_lifted():
     assert llama_helper.lift_tool_calls(plain) is plain
 
 
-def test_a_streamed_tool_turn_arrives_as_one_chunk():
-    def calls(arguments: dict, stream: bool):  # noqa: ANN202
-        assert not stream  # a tool turn is answered whole
-        return {"choices": [{"message": {"role": "assistant", "content": '<tool_call>{"name": "pin", "arguments": {}}</tool_call>'}}]}
+def _events(url: str, body: dict) -> list[dict]:
+    reply = requests.post(f"{url}/v1/chat/completions", json=body, timeout=5)
+    lines = [line[6:] for line in reply.text.splitlines() if line.startswith("data: ")]
+    return [json.loads(line) for line in lines if line != "[DONE]"]
 
+
+def _serving(complete):  # noqa: ANN001, ANN202
     out = io.StringIO()
-    server = llama_helper.serve(calls, "tiny", 0, out)
+    server = llama_helper.serve(complete, "tiny", 0, out)
     threading.Thread(target=server.serve_forever, daemon=True).start()
+    return server, f"http://127.0.0.1:{int(out.getvalue())}"
+
+
+def _pieces(*parts: str):  # noqa: ANN202
+    def complete(arguments: dict, stream: bool):  # noqa: ANN202
+        assert stream
+        return iter([{"choices": [{"delta": {"content": part}}]} for part in parts])
+
+    return complete
+
+
+TOOLS = {"messages": [{"role": "user", "content": "x"}], "tools": [{"type": "function"}], "stream": True}
+
+
+def test_a_streamed_tool_turn_sends_words_at_once_and_lifts_the_call():
+    server, url = _serving(_pieces("Looking ", "now <to", "ol_call>{\"name\": \"pin\", ", "\"arguments\": {}}</tool_call>"))
     try:
-        body = {"messages": [{"role": "user", "content": "x"}], "tools": [{"type": "function"}], "stream": True}
-        reply = requests.post(f"http://127.0.0.1:{int(out.getvalue())}/v1/chat/completions", json=body, timeout=5)
-        events = [line[6:] for line in reply.text.splitlines() if line.startswith("data: ")]
-        assert events[-1] == "[DONE]"
-        choice = json.loads(events[0])["choices"][0]
-        assert choice["finish_reason"] == "tool_calls"
-        assert choice["delta"]["tool_calls"][0]["index"] == 0
-        assert choice["delta"]["tool_calls"][0]["function"]["name"] == "pin"
+        choices = [event["choices"][0] for event in _events(url, TOOLS)]
     finally:
         server.shutdown()
+    words = [c["delta"]["content"] for c in choices if c["delta"].get("content")]
+    assert words == ["Looking ", "now "]  # the tag never shows, even split across tokens
+    assert choices[-1]["finish_reason"] == "tool_calls"
+    (call,) = choices[-1]["delta"]["tool_calls"]
+    assert call["index"] == 0 and call["function"]["name"] == "pin"
+
+
+def test_a_plain_answer_in_a_tool_turn_keeps_every_character():
+    server, url = _serving(_pieces("a <", " b <tool"))
+    try:
+        choices = [event["choices"][0] for event in _events(url, TOOLS)]
+    finally:
+        server.shutdown()
+    assert "".join(c["delta"].get("content") or "" for c in choices) == "a < b <tool"
+    assert choices[-1]["finish_reason"] == "stop"
+
+
+def test_stop_ends_the_generation():
+    closed = threading.Event()
+
+    def complete(arguments: dict, stream: bool):  # noqa: ANN202
+        def endless():
+            try:
+                while True:
+                    yield {"choices": [{"delta": {"content": "word " * 200}}]}
+            finally:
+                closed.set()
+
+        return endless()
+
+    server, url = _serving(complete)
+    try:
+        reply = requests.post(f"{url}/v1/chat/completions", json={**TOOLS, "tools": None}, stream=True, timeout=5)
+        next(reply.iter_lines())
+        reply.close()
+        assert closed.wait(5), "the model kept generating after the reader left"
+    finally:
+        server.shutdown()
+
+
+def test_an_engine_error_mid_stream_is_said():
+    def complete(arguments: dict, stream: bool):  # noqa: ANN202
+        raise ValueError("too long")
+
+    server, url = _serving(complete)
+    try:
+        (event,) = _events(url, {**TOOLS, "tools": None})
+    finally:
+        server.shutdown()
+    assert "too long" in event["error"]["message"]
+
+
+def test_the_child_refuses_a_request_without_the_secret(runner):
+    url = llama_process.ensure_started()
+    session = requests.Session()
+    session.trust_env = False
+    assert session.get(f"{url}/models", timeout=5).status_code == 401
+    body = {"messages": [{"role": "user", "content": "x"}]}
+    assert session.post(f"{url}/chat/completions", json=body, timeout=5).status_code == 401
+    good = {"Authorization": f"Bearer {llama_process.key()}"}
+    assert session.get(f"{url}/models", headers=good, timeout=5).status_code == 200
+
+
+def test_a_new_start_has_a_new_secret_and_the_client_follows(runner):
+    client = llama_client.BuiltinLlamaClient()
+    client.chat("fake-model", [{"role": "user", "content": "one"}])
+    first = llama_process.key()
+    llama_process.stop()
+    assert "echo: two" in json.dumps(client.chat("fake-model", [{"role": "user", "content": "two"}]))
+    assert llama_process.key() != first
+
+
+def test_a_crash_mid_answer_is_not_a_short_answer_and_the_next_ask_restarts(runner):
+    client = llama_client.BuiltinLlamaClient()
+    with pytest.raises(llama_client.OllamaError, match="mid-answer"):
+        list(client.chat_stream("fake-model", [{"role": "user", "content": "die"}]))
+    assert "echo: again" in json.dumps(client.chat("fake-model", [{"role": "user", "content": "again"}]))
+
+
+def test_two_asks_at_once_start_one_child(runner):
+    client, said = llama_client.BuiltinLlamaClient(), []
+    asks = [threading.Thread(target=lambda n=n: said.append(client.chat("fake-model", [{"role": "user", "content": f"ask{n}"}]))) for n in (1, 2)]
+    for ask in asks:
+        ask.start()
+    for ask in asks:
+        ask.join(20)
+    assert sorted(reply["content"] for reply in said) == ["echo: ask1", "echo: ask2"]
+
+
+def test_low_memory_is_said_and_nothing_starts(runner, monkeypatch):
+    monkeypatch.setattr(llama_process.hardware, "free_memory_gb", lambda: 0.3)
+    with pytest.raises(llama_process.HelperError, match="free memory"):
+        llama_process.ensure_started()
+    assert not llama_process.running() and not llama_process.gave_up()
+
+
+def test_the_packaged_app_runs_the_helper_itself(monkeypatch, tmp_path):
+    monkeypatch.setattr(sys, "frozen", True, raising=False)
+    command = llama_process._command(tmp_path / "m.gguf")
+    assert command[:2] == [sys.executable, "llama-helper"]
+
+
+def test_the_engine_installs_from_prebuilt_wheels_held_to_the_lock():
+    engine = extras.EXTRAS_BY_ID["localllm"]
+    lock = extras._lock_path(engine).read_text(encoding="utf-8")
+    block = lock[lock.index("llama-cpp-python==0.3.38") :].split("# via")[0]
+    assert all(digest in block for digest in engine.wheel_hashes) and len(engine.wheel_hashes) == 6
+    assert "--prefer-binary" in engine.pip_args and engine.pip_args[0] == "--extra-index-url"

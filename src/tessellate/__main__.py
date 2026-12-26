@@ -1723,6 +1723,14 @@ def main() -> None:
         #: `sys.stdout` at a log file, and the caller reads the pipe.
         with open(1, "w", encoding="utf-8", newline="\n", closefd=False) as out:  # noqa: SIM115
             raise SystemExit(mcp_server.run_tool_command(sys.argv[2:], stdout=out))
+    #: The built-in model's child in a packaged build, which has no `python -m` (`ai/llama_process.py`).
+    if sys.argv[1:2] == ["llama-helper"]:
+        _close_bootloader_splash()
+        from tessellate.ai import llama_helper
+        from tessellate.core import extras
+
+        extras.activate_frozen_extras()
+        raise SystemExit(llama_helper.main(sys.argv[2:]))
     parser = argparse.ArgumentParser(prog="tessellate", description="Tessellate")
     parser.add_argument(
         "--desktop",
