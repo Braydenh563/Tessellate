@@ -259,6 +259,7 @@ def _asks_capability(req: _StreamRequest, prepared: dict) -> bool:
 
 
 def _capability_answer(req: _StreamRequest, ollama_running: bool, voice: str, speaker: str = "") -> str:
+    req.drew.add("app")  # said outright or handed to the model as a fact: the turn drew on the app either way
     try:
         web = bool(deps.get_config().get_preference("web_search_enabled", False))
     except Exception:  # noqa: BLE001  # an unreadable preference is off

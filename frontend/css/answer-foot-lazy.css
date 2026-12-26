@@ -317,6 +317,22 @@ button.answer-foot-chip.quiet:not(:hover, :focus-visible, [aria-expanded="true"]
     flex: none;
     flex-wrap: nowrap;
   }
+  /* Where the reply came from outranks the name the picture already gives: with both, 360px read "Composer, from yo...".
+     The name stays for a screen reader. */
+  .msg-role:has(> .reply-by):has(> .msg-actions) {
+    column-gap: var(--space-1);
+  }
+  .msg-role:has(> .reply-by):has(> .msg-actions) > .msg-role-name {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  .msg-role:has(> .msg-actions) > .reply-by {
+    margin-inline-start: 0;
+    max-width: 16rem;
+  }
 }
 
 /* **A phone's question and a one-line answer fit the pane** (L-chat-563). At 390x844 with the Next strip they spanned
