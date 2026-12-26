@@ -105,7 +105,9 @@
       if (!lb.lightboxEditTarget) return;
       button.disabled = true;
       try {
-        const wasText = lb.lightboxEditTarget.text;
+        //: What Undo puts back: the text this save replaces, which after "Keep mine" is the other window's.
+        let wasText = lb.lightboxEditTarget.text;
+        let kept = false;
         //: `base_hash`: the text this edit opened on, so a save over a file another window changed meanwhile is
         //: asked about (keep mine, take theirs), not silently written over it (WORLD_CLASS_PLAN 22.1 item 5).
         let saved = null;
@@ -119,7 +121,7 @@
             if (!isEditConflict(error)) throw error;
             const current = error.detail.current;
             const answer = await editConflictPrompt({ noun: "file", mine: lb.docEdit.value, theirs: current.content || "" });
-            if (answer === "mine") lb.lightboxEditTarget.hash = current.content_hash;
+            if (answer === "mine") [lb.lightboxEditTarget.hash, wasText, kept] = [current.content_hash, current.content || "", true];
             else {
               if (answer === "theirs") {
                 lb.lightboxEditTarget.text = current.content || "";
@@ -132,7 +134,7 @@
           }
         }
         lb.lightboxEditTarget.hash = saved.content_hash || null;
-        pushRequestUndo("Edited a file's text", lb.lightboxEditTarget.url, "PUT", { text: wasText }, { text: saved.text ?? lb.docEdit.value }, () => lb.lightboxLoadExtractedText?.());
+        const step = await pushRequestUndo("Edited a file's text", lb.lightboxEditTarget.url, "PUT", { text: wasText }, { text: saved.text ?? lb.docEdit.value }, () => lb.lightboxLoadExtractedText?.());
         //: Re-rendered from what the server wrote back, not from what was
         //: typed. They are the same today; if they ever differ, a normalised
         //: line ending, a file the OS rewrote, the reader should be looking at
@@ -141,7 +143,9 @@
         setLightboxEditing(false);
         lb.editFileBtn.focus({ preventScroll: true });
         lb.lightboxLoadExtractedText?.();
-        toast(voiceLine("done", "Saved"));
+        //: A file keeps no history of its own, so the way back is offered where a finger can reach it.
+        if (kept) offerUndo.shown(step, "Saved over the other window's text.");
+        else toast(voiceLine("done", "Saved"));
       } catch (error) {
         //: A 409 is the server declining to overwrite (`docview.editability`),
         //: and its `detail` is written to be read by a person, so it is shown
@@ -149,6 +153,8 @@
         toast(error.message || voiceLine("failed", "save that file"), true);
       } finally {
         button.disabled = !editDirty();
+        //: The button was switched off while the save was away, so a question put away (or a refusal) left the keyboard nowhere.
+        if (lb.editing() && document.activeElement === document.body) lb.docEdit.focus({ preventScroll: true });
       }
     });
     saveFileBtn.classList.remove("ghost");

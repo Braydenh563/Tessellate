@@ -7,6 +7,7 @@ below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
 
+- **Fixed: Undo after "Keep mine"** (two windows on one note or file) brings back the other window's words, not the text you opened on; an attached file's editor offers that Undo in its message. The keyboard stays where you were after the question, and Undo after "Make a note" from a document selection works on first use.
 - Documents: pictures that come in with an imported zip get their words and captions, as on a saved document.
 - Renaming a note: a `[[@name]]` mention is left alone, a link is rewritten only when a click on it opened that note, a new name is never cut to a stub, and a first line ending in a #tag updates full links too.
 - Links: where several notes start with the same words, a `[[link]]` is stored for the one a click opens (pinned, then newest), not the oldest.

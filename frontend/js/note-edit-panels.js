@@ -408,6 +408,8 @@
               const answer = await editConflictPrompt({ noun: "note", mine: after.content, theirs: current.content || "" });
               if (answer === "mine") {
                 base = current.content_hash;
+                //: Undo gives back what this save replaces, which is now the other window's.
+                for (const key of Object.keys(before)) before[key] = current[key];
                 continue;
               }
               if (answer === "theirs") takeText(current);
