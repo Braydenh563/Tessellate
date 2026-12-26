@@ -194,7 +194,6 @@ def test_request_bound_long_tasks_register_with_activity():
 def test_a_tracked_job_that_fails_on_a_file_keeps_the_sentence_not_the_path():
     """L505: `activity.track` put `str(exc)` on the run's line, which for an
     OSError is "[Errno 28] ...: '/home/x/...'"; jobruns keeps the sentence."""
-    import pytest
 
     seen = {}
 

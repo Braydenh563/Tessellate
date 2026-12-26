@@ -72,42 +72,41 @@ _OF_A_KIND = lazy_compile(r"^(?:(?:when|where) (?:do|does|can|should|are|is) (?:
 _WH = lazy_compile(r"^(what|where|who|when|how|why)(?:'?s|'re) ", re.IGNORECASE)
 
 
+def _of_the_world(text: str) -> bool:
+    """A thing of the wide world: a country's, a famous person's deed, or something named after one."""
+    return bool(_WORLD.search(text) or _FAMOUS_DEED.search(text) or _NAMED_AFTER.search(text))
+
+
+def _of_a_life(text: str) -> bool:
+    """A thing somebody's, dear, priced, kept or gone by, that no reference book holds."""
+    return any(shape.search(text) for shape in (_OF_THEIRS, _LOOKED_UP, _PRICED, _ITS_KEPT)) or bool(_PAST.match(text))
+
+
 def asks_one_thing(question: str) -> bool:
     """Whether `question` (its lead-in off, its spaces single) asks after one thing of the person's own life."""
     text = _WH.sub(lambda m: f"{m[1]} is ", question).rstrip("?.! ")
-    if _WORLD.search(text) or _FAMOUS_DEED.search(text) or _NAMED_AFTER.search(text):
+    if _of_the_world(text):
         return False
     theirs, named = bool(_THEIRS.search(text)), bool(_NAMED.search(text))
-    settled = _by_who_it_names(text, theirs, named)
-    return _by_what_it_asks(text, theirs, named) if settled is None else settled
-
-
-def _by_who_it_names(text: str, theirs: bool, named: bool) -> bool | None:
-    """What the person or name in the question settles; None when it settles nothing."""
     does = bool(re.search(_PERSON_VERB, text, re.IGNORECASE))
-    if theirs and does:
+    if theirs and does or not does and _PUBLIC_NAME.search(text):
+        return does
+    if _TEACHES.match(text) and not _OF_THEIRS.search(text):
+        return theirs and not _ONE_THING.search(text) or named and does
+    if _of_a_life(text):
         return True
-    if _PUBLIC_NAME.search(text) and not does:
-        return False
-    if _OF_THEIRS.search(text):
-        return True
-    return (theirs and not _ONE_THING.search(text) or named and does) if _TEACHES.match(text) else None
+    return _asks_which(text, theirs, named)
 
 
-def _of_a_thing_kept(text: str) -> bool:
-    return any(shape.search(text) for shape in (_LOOKED_UP, _PRICED, _ITS_KEPT)) or bool(_PAST.match(text)) or bool(
-        _WHICH_ONE.match(text) and (not _OF_A_KIND.match(text) or _ANY_KEPT.search(text)))
-
-
-def _by_what_it_asks(text: str, theirs: bool, named: bool) -> bool:
-    """What the form of the question settles: a price, a choice, a yes or no, a "what"."""
-    one = theirs or named or bool(_ONE_THING.search(text))
-    if _of_a_thing_kept(text):
-        return True
+def _asks_which(text: str, theirs: bool, named: bool) -> bool:
+    """The rest of `asks_one_thing`: how much, yes or no, which one it is, of what sort, or of a thing named as somebody's."""
     if _MAY.match(text) and not theirs:
         return named
+    one = theirs or named or bool(_ONE_THING.search(text))
     if _AMOUNT.match(text) or re.match(r"(?:is|are|was|were|do|does|did|has|have|can|could|should|would|will)\b", text, re.IGNORECASE):
         return one or bool(_ANY_KEPT.search(text))
-    #: "Which" and "what size" may ask of the one thing they name; "what is" and "what causes" are asked of the world.
-    which = _WHICH_ONE.match(text) or re.match(r"what (?!is\b|are\b|causes?\b|makes?\b|happens?\b|happened\b)\w+", text, re.IGNORECASE)
-    return one if which else theirs or named
+    if _WHICH_ONE.match(text):
+        return one or not _OF_A_KIND.match(text) or bool(_ANY_KEPT.search(text))
+    if re.match(r"what (?!is\b|are\b|causes?\b|makes?\b|happens?\b|happened\b)\w+", text, re.IGNORECASE):
+        return one
+    return theirs or named

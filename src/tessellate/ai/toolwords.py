@@ -429,3 +429,7 @@ def attached_ask(question: str, notes: list[dict]) -> tuple[str, set[str]]:
     if not (any(n.get("attached") for n in notes) and re.search(r"\b(?:this|these|that|the attached) notes?\b", question, re.I)):
         return "", set()
     return ("\n\n(Shorter than the note: two or three sentences.)" if re.search(r"\bsummar", question, re.I) else ""), {"summarize_notes"}
+
+
+#: "What's in my paint costs note": the note shown, not a price in it nor the note a reminder of that name is on.
+ASKS_WHAT_IS_IN = lazy_compile(r"^\s*(?:(?:and|so|ok|okay) )*what(?:'s|\u2019s|s| is| does it say) (?:in|on|inside) (?:my|the|our|that) (?:[\w'&-]+ ){1,6}note[\s?.]*$", re.I)

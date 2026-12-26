@@ -374,7 +374,7 @@ def clipped_words(note: dict) -> str:
     with no words. The chip and the link text quote it themselves. Six words,
     never the first sentence (owner decision, L-chat-333): "gym today. bench
     60 kg" and "gym today. squats 80 kg" were two notes both named “gym today”."""
-    first = _first_line(str(note.get("content") or "").strip())
+    first = _first_line(_words_of(note))
     words = _LINE_MARK.sub("", first, count=1).strip().split()
     said = " ".join(words[:_CLIP_WORDS]).rstrip(",;:")
     #: Six words that end a sentence are the whole clause: no stop, no ellipsis ("…slept badly", voice 1110).
@@ -408,10 +408,17 @@ def name_rest(note: dict, body: str) -> str:
     return body + "." if body and body[-1] not in ".!?”\"" else body
 
 
+def _words_of(note: dict) -> str:
+    """A note's text without the property block it can open with, whose "---" is nobody's name."""
+    from tessellate.entry import properties  # it brings the database with it, and the composer imports without
+
+    return properties.strip(str(note.get("content") or "")).strip()
+
+
 def link_text(note: dict) -> str:
     """A note's name as the text of a link to it: the heading when it has one, else `name_of`'s quoted first line
     (a lower-case "hi" is “hi”, never "your hi note" inside brackets)."""
-    explicit = _title_of(str(note.get("content") or "").strip())
+    explicit = _title_of(_words_of(note))
     return explicit or name_of(note)
 
 
@@ -447,7 +454,7 @@ def name_of(note: dict) -> str:
     at most, in quotes (“Dentist said to floss more and…”), in a list, a
     sentence, a link's text and the Open chip. The day is the caller's muted
     second field, never part of the name."""
-    content = str(note.get("content") or "").strip()
+    content = _words_of(note)
     title = _title_of(content)
     if title:
         return _titled(title, str(note.get("kind") or "note"))
@@ -491,7 +498,7 @@ def note_label(note: dict) -> str:
     ("Trip planning: flights to Lisbon" is the trip planning note); "" for
     a section's label ("Pros:", "Attendees:"), the note's own category, or
     a label too long to be a name."""
-    head = _PREFIX.match(_first_line(str(note.get("content") or "").strip()))
+    head = _PREFIX.match(_first_line(_words_of(note)))
     label = re.sub(r"\s+", " ", head.group(1).strip()) if head else ""
     key = label.lower()
     if not label or len(label.split()) > 5 or key in SECTION_LABELS or key == str(note.get("category") or "").strip().lower():
@@ -567,6 +574,13 @@ def short_name(note: dict, lower=_lower) -> str:  # noqa: ANN001
     if _ONLY_PICTURES.fullmatch(content.split("\n", 1)[0].strip()):
         return composer_threads.picture_name(note)
     return name_of(note)
+
+
+def stopped_title(note: dict) -> str:
+    """A first sentence that stops before the note's end is its name ("Marcus Lee, chair of the garden committee"), else ""."""
+    content, title = " ".join(str(note.get("content") or "").split()), note_title(note)
+    stops = bool(title) and content.startswith(title) and content[len(title):len(title) + 2] in {". ", "! ", "? "}
+    return title if stops and not title.endswith("…") else ""
 
 
 def _first_line(content: str) -> str:

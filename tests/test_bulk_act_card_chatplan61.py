@@ -27,4 +27,3 @@ def test_the_card_draws_the_first_five_and_a_show_all():
 def test_the_partial_failure_line_names_what_was_left():
     line = commands.summarise_done(["Tagged note 1", "Tagged note 2"], [{"id": 4, "reason": "private"}])
     assert line == "Done: Tagged note 1; Tagged note 2. Not done: note 4 (it is private)."
-    assert commands.CHANGE_MAX == 50

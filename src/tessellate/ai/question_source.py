@@ -159,24 +159,28 @@ def _of_the_notebook_itself(text: str) -> bool:
     return activity_new.read(text) is not None or (shown != text and notebook_stats.stats_is_subject(shown))
 
 
-def _sum_or_app(text: str) -> Choice | None:
-    if utilities.kind_of(text) in _SUMS:
-        return Choice(NOTES)  # a sum is Chat's to work out: "the square root of 144" met the board's help by its words
-    return Choice(APP) if _names_the_app(text) else None
+def _of_their_state(text: str, lean: str) -> bool:
+    """Words that settle on the notes: what is left or done, a figure of the notebook, a look back."""
+    return bool(_STATE.search(text) or _A_LEADER.search(text)) or lean == NOTES and _points_back(text)
 
 
 def _by_its_shape(text: str, lean: str) -> Choice | None:
     """The choice the question's own shape settles, before any note or help topic is looked at."""
+    if intent.asks_the_kind(text):
+        return Choice(APP)
     if lean == NOTES and (_a_line_for_chat(text) or _of_the_notebook_itself(text)):
         return Choice(NOTES)
-    if (settled := _sum_or_app(text)) is not None:
-        return settled
+    if utilities.kind_of(text) in _SUMS:
+        return Choice(NOTES)  # a sum is Chat's to work out: "the square root of 144" met the board's help by its words
+    if _names_the_app(text):
+        return Choice(APP)
     if _HOW_I.match(text):
         #: "How do I chat with my notes" asks how, whatever it is about.
         return Choice(NOTES) if guide_lead.asks_notes(text) else None
     if guide_outside.asks_the_weather(text):
         return Choice(NEITHER)
-    if _STATE.search(text) or (lean == NOTES and _points_back(text)):
+    #: "Which tag is biggest" is a figure of the notebook, not how tags work.
+    if _of_their_state(text, lean):
         return Choice(NOTES)
     if (where := _WHERE_THE.match(text)) and not _names_a_part(where["what"]):
         return Choice(NOTES, sure=False)
@@ -185,6 +189,9 @@ def _by_its_shape(text: str, lean: str) -> Choice | None:
 
 def _points_back(text: str) -> bool:
     return bool(_POINTS.search(text) or _RELATED.match(text)) and not _IT_THE_APP.match(text)
+
+
+_A_LEADER = re.compile(r"\b(?:which|what) (?:tag|category|space)\b.*\b(?:biggest|largest|smallest|fullest|most|fewest|least)\b", re.I)
 
 
 def _by_words(session: Session, text: str, lean: str) -> Choice:

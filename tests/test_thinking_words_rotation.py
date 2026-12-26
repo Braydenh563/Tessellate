@@ -246,9 +246,7 @@ def test_the_editor_has_a_textarea_a_suggest_button_and_client_side_validation()
     #: checked here too so a mistake reads as one sentence beside the box
     #: rather than a raw 422.
     wrong = _function(SHEETS, "wordsWrong")
-    #: The numbers are the server's own (`core/limits.py`), read from `/auth/status`.
-    assert "words_min: min, words_max: max, word_chars: long } = prefs.limits" in wrong
-    assert "words.length < min || words.length > max" in wrong
+    assert "words.length < min || words.length > max" in wrong and "words_min: min, words_max: max, word_chars: long } = prefs.limits" in wrong
     assert "w.length > long" in wrong
     assert 'w.includes("!")' in wrong
     assert "String.fromCharCode(8212)" in wrong

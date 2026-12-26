@@ -13,6 +13,12 @@
   min-width: 0;
 }
 
+/* The palette's chips follow its head row, which already leaves the gap. */
+.palette-head + .qa-chips {
+  margin-top: 0;
+  margin-bottom: var(--space-3);
+}
+
 /* A chip switched off keeps its place, struck through, so pressing it again
    is where the pointer already is. */
 .qa-chip.is-off {

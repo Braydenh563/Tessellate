@@ -28,12 +28,13 @@ from typing import TYPE_CHECKING
 
 from sqlalchemy.orm import Session
 
-from tessellate.ai import promises_deeds
+from tessellate.ai import address, promises_deeds, promises_owned
 from tessellate.ai import promises_read as read
 from tessellate.ai.promises_read import MINE, THEIRS, Line, guess_key, key_of, who_key
 from tessellate.ai.study import note_title
 from tessellate.core import clock, config, text_memo
 from tessellate.core.listing import listed
+from tessellate.entry import people_names
 from tessellate.repo import promises as rows
 
 if TYPE_CHECKING:
@@ -101,7 +102,7 @@ class Promise:
     dropped: bool = False
     mark: str | None = None
     n: int = 0  # its place in the order they were made
-    others: list[str] = field(default_factory=list)  # who else it is with: "Gene and Rowan"
+    others: list[str] = field(default_factory=list)  # who else it is with: "Nell and Rowan"
     part_done: dict[str, Said] = field(default_factory=dict)  # whose part a note says is done
 
     @property
@@ -206,8 +207,10 @@ class _People:
         return name[0].upper() + name[1:]
 
     def called(self, key: str) -> list[str]:
-        """Every name a person's key is said by."""
-        return [self.name(key), *(other for other, own in self.same.items() if own == key)]
+        """Every name a person's key is said by, a first name too when nobody else has it."""
+        first = key.split(" ")[0]
+        alone = [first] if self._full.get(first) == {key} and not people_names.is_ordinary(first) else []
+        return [self.name(key), *alone, *(other for other, own in self.same.items() if own == key)]
 
 
 # -- what is remembered of a note ----------------------------------------------
@@ -255,7 +258,7 @@ class _Notes:
             key = (hashlib.sha1(note.content.encode(), usedforsecurity=False).digest(), written.date(), edited, held)
             lines = self._recall(key, note.content)
             if lines is None:
-                lines = read.read_note(note.content, written, self._known, (), held)
+                lines = promises_owned.over(read.read_note(note.content, written, self._known, (), held), note.content, written)
                 if lines and edited:
                     late[note.id] = note.content, key
                 else:
@@ -269,7 +272,7 @@ class _Notes:
             lines, written = found[entry_id]
             if entry_id in before:
                 here = [(text, until.astimezone(self._zone)) for text, until in before[entry_id]]
-                lines = read.read_note(content, written, self._known, here, key[-1])
+                lines = promises_owned.over(read.read_note(content, written, self._known, here, key[-1]), content, written)
                 found[entry_id] = lines, written
             self._keep(key, content, lines)
         return found
@@ -419,6 +422,9 @@ class Ledger:
         now = config.loaded_user_now()
         self.today = now.date()
         self._zone = now.tzinfo
+        #: Nobody owes themselves: what a note says the writer took on by name is their own, and Tasks has it.
+        name = who_key(address.loaded_name())
+        self._me = {name, name.split(" ")[0]} if name else set()
         self._marks = rows.marks(session)
         self._hand = {entry_id for entry_id, _ in self._marks}
         self._notes = {}
@@ -439,6 +445,8 @@ class Ledger:
             if lines:
                 self._notes[note.id] = note
             for line in lines:
+                if line.side == THEIRS and who_key(line.who) in self._me:
+                    continue
                 self.people.meet(line)
                 said.append((Said(note.id, line.written or written, line), note.archived_at is not None))
         return sorted(said, key=lambda one: one[0].at)
@@ -497,7 +505,7 @@ class Ledger:
             state, at = self._marked(promise)
             if state == "open" and at is not None and at >= one.at:
                 continue  # it was said not to be: only a newer note settles it
-            #: What I owe two people is a thing each: "bought Gene's present" leaves Rowan's to buy. What two
+            #: What I owe two people is a thing each: "bought Nell's present" leaves Rowan's to buy. What two
             #: people owe me is one thing, and either of them can bring it.
             if promise.side == MINE and persons and set(promise.owing) - set(persons):
                 for person in set(persons) & set(promise.owing):
@@ -558,7 +566,7 @@ class Ledger:
         return note_title(self._notes[entry_id].content, size=60)
 
     def names(self, keys: list[str]) -> str:
-        """"Gene", "Gene and Rowan", "Gene, Rowan and Sam"."""
+        """"Nell", "Nell and Rowan", "Nell, Rowan and Sam"."""
         said = [self.name(key) for key in keys]
         return listed(said)
 
@@ -674,7 +682,7 @@ def ledger(session: Session, space: str | None = None) -> Ledger:
     if seen is None:
         return Ledger(session, space)
     now = config.loaded_user_now()
-    key = (*seen, now.date(), str(now.tzinfo))
+    key = (*seen, now.date(), str(now.tzinfo), address.loaded_name())
     return _LEDGERS.get(key) or _LEDGERS.put(key, Ledger(session, space))
 
 

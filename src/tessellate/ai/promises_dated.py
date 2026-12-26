@@ -13,13 +13,14 @@ from datetime import datetime, timedelta
 from difflib import SequenceMatcher
 
 from tessellate.ai import recognise_windows as windows
+from tessellate.core.sentence_end import SENTENCE_END
 
 #: `(the text, when it stopped being the text)`, oldest first; what the note says now is not one of them.
 Version = tuple[str, datetime]
 
 _SPACES = re.compile(r"\s+")
 _MARKUP = re.compile(r"\*\*|__|`|\[\[|\]\]|[*_]")
-_PIECES = re.compile(r"\n|(?<=[.!?;])\s+")
+_PIECES = re.compile(r"\n|" + SENTENCE_END + r"\s+|(?<=;)\s+")
 _DIGITS = re.compile(r"\d+")
 #: A sentence this like an older one is that one with its spelling mended.
 _SAME = 0.88

@@ -177,14 +177,10 @@ _active: DeskCompanion | None = None
 def _config():  # noqa: ANN202
     """The notebook's preferences: the running app's, else read off disk (the
     server may not be up yet when the tray is first asked)."""
-    try:
-        from tessellate.core import deps
+    from tessellate.core import deps
+    from tessellate.core.config import ConfigManager
 
-        return deps.get_config()
-    except Exception:  # noqa: BLE001 - before the server has built its state
-        from tessellate.core.config import ConfigManager
-
-        return ConfigManager()
+    return deps.peek_config() or ConfigManager()
 
 
 def _pref(key: str, default: Any) -> Any:

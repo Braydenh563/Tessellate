@@ -102,7 +102,7 @@ _NOTE_BRACKETED = lazy_compile(
     r"[ \t]*[(\[](?:(?:see|from|in|per|source|sources|ref|based on|according to)[: ]+)?(?:your |the )?notes?:? ?(?:ids? ?)?" + _LIST + r"[)\]]", re.I
 )
 #: What may still become one at the end of a delta.
-_NOTE_OPEN = lazy_compile(r"[ \t]*[(\[](?:(?:see|from|in|per|sources?)[: ]*)?(?:(?:your |the )?n(?:o(?:t(?:es?)?)?)?[\s:#\d,&andor-]{0,24})?$|[ \t]+$", re.I)
+_NOTE_OPEN = lazy_compile(r"(?<![ \t])[ \t]*[(\[](?:(?:see|from|in|per|sources?)[: ]*)?(?:(?:your |the )?n(?:o(?:t(?:es?)?)?)?[\s:#\d,&andor-]{0,24})?$|(?<![ \t])[ \t]+$", re.I)
 #: "According to note 6, the boiler…": the whole phrase goes, and the sentence starts at its next word.
 _NOTE_LEAD = lazy_compile(r"(^|[.!?:]\s+|\n)(?:as (?:(?:stated|mentioned|noted|written|said|shown) )?in|according to|based on|as per|per|from|in) (?:your |the )?notes? " + _LIST + r"\b,? *(\w)", re.I)
 _NOTE_TAIL = lazy_compile(r",? (?:as (?:(?:stated|mentioned|noted|written|said|shown) )?in|according to|based on|as per|per|see|from|in) (?:your |the )?notes? " + _LIST + r"\b(?!\s?[:.]\d)", re.I)

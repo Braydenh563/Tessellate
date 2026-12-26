@@ -161,6 +161,10 @@ def _day_of_month(m, t):
     return date(month.year, month.month, int(m.group(1))), DAY
 
 
+def _month_to_come(month: int, today: date) -> date:
+    return date(today.year + (month <= today.month), month, 1)
+
+
 def _weekday_late(m, t):
     return _weekday(m, t)
 
@@ -211,6 +215,9 @@ _RULES: list[tuple[str, object]] = [
     (r"in (\d{1,3}|a|an|one|two|three|four|five|six|seven|eight|nine|ten|"
      r"eleven|twelve|few|couple of) months?",
      lambda m, t: (_add_months(t, _count(m.group(1)) or 0), MONTH)),
+    # "service it again in a year", "in 10 years' time"; not "in three years of trying". A month exact, as those are.
+    (r"\bin (\d{1,2}|a|one|two|three|four|five|six|seven|eight|nine|ten) years?\b(?! of\b)",
+     lambda m, t: (_add_months(t, 12 * _count(m.group(1))), MONTH)),
     # "three days ago", "a week ago"
     (r"(\d{1,3}|a|an|one|two|three|four|five|six|seven|eight|nine|ten|eleven|"
      r"twelve|few|couple of) (day|week|fortnight)s? ago",
@@ -218,6 +225,8 @@ _RULES: list[tuple[str, object]] = [
     (r"(\d{1,3}|a|an|one|two|three|four|five|six|seven|eight|nine|ten|eleven|"
      r"twelve|few|couple of) months? ago",
      lambda m, t: (_add_months(t, -(_count(m.group(1)) or 0)), MONTH)),
+    (r"(\d{1,2}|a|one|two|three|four|five|six|seven|eight|nine|ten) years? ago",
+     lambda m, t: (_add_months(t, -12 * _count(m.group(1))), MONTH)),
     # "last friday", "next tues", "this monday", "on wednesday"
     # The lambda is NOT redundant, though CodeQL's `py/unnecessary-lambda`
     # says so (#47) and the suggested `_weekday` is a NameError: this table is
@@ -225,6 +234,14 @@ _RULES: list[tuple[str, object]] = [
     # defers the lookup to call time, which is the only reason the module
     # imports at all. Checked by replacing it and watching the suite fail.
     (r"(last|next|this|on) (" + "|".join(WEEKDAY_NUMBERS) + r")\b", _weekday_late),
+    # A deadline ("by Wednesday"), and a day with its clock ("dentist Thursday 10am"): whole names only for that one,
+    # "we sat at 3 tables" is no Saturday.
+    (r"\b(by|before|until|till) (" + "|".join(WEEKDAY_NUMBERS) + r")\b", _weekday_late),
+    (r"\b()(" + "|".join(name for name in WEEKDAY_NUMBERS if name.endswith("day")) + r")(?=,? (?:(?:at|@) ?)?\d{1,2}(?::\d\d| ?[ap]m\b)| at \d)",
+     _weekday_late),
+    # "MOT due in March", "next March": a month to come. A bare "in March" may be the last one, so it stays unread.
+    (r"\b(?:(?:due|expires?|expiring|renews?|ends?|starts?|begins?|opens?) in|next) (" + _MONTH_PATTERN + r")\b(?! (?:be|not|have|need|also|seem)\b)",
+     lambda m, t: (_month_to_come(_MONTHS[m.group(1).lower()], t), MONTH)),
 ]
 
 _COMPILED = [(lazy_compile(pattern, re.IGNORECASE), resolve) for pattern, resolve in _RULES]
@@ -273,11 +290,14 @@ _FUTURE_WORD = lazy_compile(
 SENTENCE_BACK = 400
 
 
-def _happened(match: re.Match) -> bool:
-    """Whether the sentence the weekday sits in says it already happened."""
+def _happened(match: re.Match, after: bool = False) -> bool:
+    """Whether the sentence the weekday sits in says it already happened; `after` reads its words past the day as well
+    ("Thursday 10am we met")."""
     #: The words just before it: read from the start each time, a page of weekdays with no full stop took 30 s.
     before = match.string[max(0, match.start() - SENTENCE_BACK) : match.start()]
     sentence = re.split(r"[.!?\n]", before)[-1]
+    if after:
+        sentence += re.split(r"[.!?\n]", match.string[match.end() : match.end() + SENTENCE_BACK])[0]
     return bool(_PAST_WORD.search(sentence)) and not _FUTURE_WORD.search(sentence)
 
 
@@ -297,7 +317,7 @@ def _weekday(match: re.Match, today: date):
         return (today - timedelta(days=behind), DAY)
     if which == "next":
         return (_monday(today) + timedelta(days=7 + (target - _week_first()) % 7), DAY)
-    if which == "on" and _happened(match):
+    if which not in ("this", "next") and _happened(match, after=not which):
         return (today - timedelta(days=(today.weekday() - target) % 7), DAY)
     return (today + timedelta(days=ahead), DAY)  # "this"/"on": the coming one
 

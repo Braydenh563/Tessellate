@@ -172,9 +172,11 @@ def read(question: str, today: date) -> Asked | None:
     return _read_windowed(question, today)
 
 
-def _lived_window(text: str, today: date, back: bool):  # noqa: ANN202
-    """The window `text` names, when it is past and one the person lived through ("what happened in 1066" is not)."""
-    return None if before_living(text) or not (back or _PAST.search(text)) else _window(text, today)
+def _gone_window(text: str, today: date, back):  # noqa: ANN001, ANN202
+    """The window asked about, when it is of days gone by: "before you were born" and a day ahead are none."""
+    if before_living(text) or not (back or _PAST.search(text)):
+        return None
+    return _window(text, today)
 
 
 def _read_windowed(question: str, today: date) -> Asked | None:
@@ -189,7 +191,7 @@ def _read_windowed(question: str, today: date) -> Asked | None:
     generic = _GENERIC.search(text)
     if not (back or _OWN.search(text) or _HAPPENED.match(text) or generic) or _is_dated_listing(text, back):
         return None
-    window = _lived_window(text, today, bool(back))
+    window = _gone_window(text, today, back)
     if window is None:
         return None
     phrase, span = window
@@ -284,6 +286,7 @@ def _document_events(session: Session, lo: datetime, hi: datetime, inside) -> li
     out: list[_Event] = []
     documents = session.scalars(
         select(Document).where(
+            Document.is_private.is_(False),
             ((Document.created_at >= lo) & (Document.created_at < hi))
             | ((Document.updated_at >= lo) & (Document.updated_at < hi))
             | ((Document.deleted_at >= lo) & (Document.deleted_at < hi))
@@ -740,6 +743,13 @@ def _themed(session: Session, rows: list[_Event], asked: Asked) -> list[str] | N
     return themed
 
 
+def _news(rows: list) -> list:
+    """The rows whose words may be said: a reminder on a private note is counted and is not news."""
+    from tessellate.ai.reminder_private import PRIVATE_REMINDER
+
+    return [r for r in rows if r[3] != PRIVATE_REMINDER]
+
+
 def answer(question: str, session: Session, now: datetime) -> StatAnswer | None:
     """The activity recap, or None when `question` is not an own-activity question with a window."""
     from tessellate.ai import question_noise
@@ -760,7 +770,7 @@ def answer(question: str, session: Session, now: datetime) -> StatAnswer | None:
     themed = _themed(session, rows, asked)
     from tessellate.ai import composer_extra  # the composer's front door (tests/test_composer_boundary.py)
 
-    lines = [*composer_extra.composer_happened.recap_lead(session, rows, _window_said(asked), bool(themed)), f"{_head(asked, today)} you {_summary(rows)}:", *(themed or _recap_lines(rows, asked, today, glosses))]
+    lines = [*composer_extra.composer_happened.recap_lead(session, _news(rows), _window_said(asked), bool(themed)), f"{_head(asked, today)} you {_summary(rows)}:", *(themed or _recap_lines(rows, asked, today, glosses))]
     if named:
         lines = [f"{_head(asked, today)}, your notes say:", *named, "", *lines]
     if len(rows) > _LIMIT and not themed:

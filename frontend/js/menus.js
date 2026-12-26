@@ -1057,8 +1057,9 @@
     const from = Math.max(0, Math.min(text.length, row.hit_start | 0));
     const to = Math.max(from, Math.min(text.length, row.hit_end | 0));
     const mark = document.createElement("mark");
-    mark.textContent = text.slice(from, to);
-    line.append(document.createTextNode(text.slice(0, from)), mark, document.createTextNode(text.slice(to)));
+    //: A link is said as its words, as the note itself draws it.
+    mark.textContent = wikiLinks.words(text.slice(from, to));
+    line.append(wikiLinks.words(text.slice(0, from)), mark, wikiLinks.words(text.slice(to)));
     return line;
   }
 

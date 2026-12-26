@@ -170,7 +170,7 @@
       : listCheck(closed, `Done: ${item.what}, ${item.person.name}`, (box) => say(item, box.checked ? "done" : "open"));
     const body = part("div", "promise-body");
     const head = part("p", "promise-head");
-    //: Each person has a press of their own: "Gene and Rowan" shows either one's side.
+    //: Each person has a press of their own: "Nell and Rowan" shows either one's side.
     item.people.forEach((person, i) => {
       if (i) head.append(part("span", "muted", i === item.people.length - 1 ? " and " : ", "));
       head.append(who(person));
@@ -428,7 +428,9 @@
     const wanted = more ? PAGE : Math.min(Math.max(view.shown, PAGE), MOST);
     let reply;
     try {
-      reply = await page(had, wanted);
+      const asked = page(had, wanted);
+      showSkeletons($("promises-sides"), 2, "div", asked);
+      reply = await asked;
       //: The last thing between you and one person went: everybody's list, not an empty one.
       if (view.person && !reply.people.some((one) => one.key === view.person)) {
         view.person = "";

@@ -709,8 +709,8 @@ def _nudge_claim(
     return True
 
 
-def claim_notice(answer: str, unsupported: list[str], did_write: bool = False) -> list[dict]:
-    """The heads-up under an answer that says a change was made when none was."""
+def claim_notice(answer: str, unsupported: list[str], did_write: bool) -> list[dict]:
+    """The one line under a reply that says something was saved when nothing was, wherever the model spoke."""
     if unsupported:
         # Named, not vague: the answer may have claimed five things, and the
         # user needs to know which did not happen, since the rest may be true.
