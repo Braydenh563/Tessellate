@@ -79,9 +79,10 @@ _NOTEBOOK = re.compile(
 )
 #: "Who wrote Hamlet", "who saved the most goals": somebody's work in the world, though the notebook's own words ask it.
 _WHO_MADE = re.compile(r"^(?:who|which \w+)(?:'s| is| was| has| had)? (?:wrote|written|saved|captured)\b", re.IGNORECASE)
-#: A day or a stretch of days near now: what was done in it is the notebook's.
+#: A day or a stretch of days near now, or whose thing comes next: what was done in it is the notebook's.
 _NEAR_NOW = re.compile(
     r"\b(?:today|tonight|yesterday|tomorrow|lately|recently|(?:this|last|next|past) (?:week|weekend|month|year|night|few)"
+    r"|whose (?:\w+ ){1,2}is (?:it|next|first|soonest|coming up)|next (?:birthday|anniversary|appointment|meeting)"
     r"|" + WEEKDAY_ALT_LOWER + r")\b",
     re.IGNORECASE,
 )
