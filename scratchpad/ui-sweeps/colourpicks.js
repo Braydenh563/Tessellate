@@ -234,6 +234,45 @@ const ASKERS = {
       await page.evaluate(() => { localStorage.removeItem("wb-laser"); try { wbStopPresenting(); } catch {} });
       return got.worn?.startsWith("light-dark(") ? got.kept : JSON.stringify(got);
     } },
+  //: A map's branch colours made from one colour: kept as the hex, the branches recoloured, one Undo puts it back.
+  "map-scheme": { now: true, run: async (page, hex) => {
+      await board(page);
+      await page.evaluate(async () => {
+        const made = await apiJson("/whiteboard/boards", { method: "POST", body: JSON.stringify({ name: `Swept map ${Date.now()}`, type: "map", layout: "tree-right" }) });
+        await openWhiteboardBoard(made.id);
+        window.sweptMap = made.id;
+      });
+      await W(page, 1500);
+      await page.evaluate(() => wbMapThemeDialog()); await W(page, 900);
+      await press(page, "#wb-map-look .wb-map-own-scheme");
+      await page.waitForSelector(".colour-picker:not(.hidden) .colour-hex input", { timeout: 6000 });
+      await page.fill(".colour-picker:not(.hidden) .colour-hex input", "#c0ffee");
+      await page.press(".colour-picker:not(.hidden) .colour-hex input", "Tab"); await W(page, 300);
+      await page.keyboard.press("Escape"); await W(page, 900);
+      const none = await page.evaluate(() => wbMapTheme().palette || "");
+      if (none) throw new Error(`Escape wrote ${none}`);
+      await press(page, "#wb-map-look .wb-map-own-scheme"); await pick(page, hex);
+    },
+    read: (page) => page.evaluate(async () => {
+      const worn = () => `${wbMapTheme().palette || ""} ${wbMapPalette().join()}`;
+      const after = wbMapTheme().palette, colours = new Set(wbMapPalette()).size;
+      const words = document.querySelector("#wb-map-look select option:checked")?.parentElement.closest("select");
+      await wbUndo(); await new Promise((r) => setTimeout(r, 1500));
+      const undone = wbMapTheme().palette || "";
+      return colours === 8 && !undone ? after : `${after} ${colours} colours, undone to ${worn()} ${words?.value}`;
+    }) },
+  //: Your look's skin and hair: any colour, drawn on the face and kept by Save.
+  face: { run: async (page, hex) => {
+      await page.evaluate(async () => { await openSettingsModal("preferences"); }); await W(page, 2500);
+      await press(page, "#profile-look-skin .swatch-more"); await pick(page, hex);
+      await press(page, "#profile-look-hairtone .swatch-more"); await pick(page, hex);
+      const drawn = await page.evaluate((h) => decodeURIComponent(document.querySelector("#profile-avatar img")?.src || "").toLowerCase().includes(h), hex);
+      if (!drawn) throw new Error("the face does not wear the colour");
+      await press(page, "#prefs-save"); await W(page, 1500);
+    }, read: async (page) => {
+      const style = await page.evaluate(async () => (await apiJson("/preferences")).avatar_style);
+      return style.skin === style.hairtone ? style.skin : JSON.stringify(style);
+    } },
   diagram: { now: true, run: async (page, hex) => {
       await page.evaluate(async () => { await switchTab("documents"); await openDiagramBuilder({ source: "flowchart TD\n  A[One] --> B[Two]", onDone: (s) => (window.__out = s) }); });
       await W(page, 2500);

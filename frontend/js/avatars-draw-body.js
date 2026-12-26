@@ -44,7 +44,7 @@
       }
     }
     const toneKey = NAME_MARK_HAIR_TONE_KINDS.includes(style.hairTone) ? style.hairTone : skin.hair[((style.hairColour || 0) + (style.hair || "").length) % skin.hair.length];
-    const hairColour = creature?.hairTone || NM_CHAR_HAIR_TONES[toneKey];
+    const hairColour = creature?.hairTone || (hexRgb.six(style.hairTone) ? style.hairTone : NM_CHAR_HAIR_TONES[toneKey]);
     //: Hair's own outline: darker than the hair, except on near-black hair,
     //: where it is a faint lighter rim so the shape holds on a dark page.
     const hairLine = nmLuma(hairColour) < 0.045 ? nmMix(hairColour, "#ffffff", 0.22) : nmMix(hairColour, "#000000", 0.45);

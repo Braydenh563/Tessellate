@@ -656,9 +656,9 @@
       if (mood) result.mood = mood === "none" ? null : mood;
       const hair = pick(own.hair, NAME_MARK_HAIR_KINDS.concat(Object.keys(NAME_MARK_HAIR_ALIASES)));
       if (hair) result.style.hair = hair === "none" ? null : NAME_MARK_HAIR_ALIASES[hair] || hair;
-      const skin = pick(own.skin, NAME_MARK_SKIN_KINDS);
+      const skin = hexRgb.six(own.skin) ? own.skin : pick(own.skin, NAME_MARK_SKIN_KINDS);
       if (skin && skin !== "none") result.style.skin = skin;
-      const tone = pick(own.hairtone, NAME_MARK_HAIR_TONE_KINDS);
+      const tone = hexRgb.six(own.hairtone) ? own.hairtone : pick(own.hairtone, NAME_MARK_HAIR_TONE_KINDS);
       if (tone && tone !== "none") result.style.hairTone = tone;
       const outfit = pick(own.outfit, ["tee", "hoodie", "scoop", "collar", "sweater", "blazer", "suit", "dress"]);
       if (outfit) result.style.outfit = outfit === "none" ? null : outfit;

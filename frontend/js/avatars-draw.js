@@ -327,7 +327,9 @@
     //: a creature with no coat of its own takes the pair's gel body.
     const person = !beast && !reading.mutant;
     const skinRoll = rnd();
-    const skin = NM_CHAR_SKINS.find((one) => one.name === style.skin) || NM_CHAR_SKINS[Math.floor(skinRoll * NM_CHAR_SKINS.length)];
+    const rolled = NM_CHAR_SKINS[Math.floor(skinRoll * NM_CHAR_SKINS.length)];
+    //: A skin of the person's own colour keeps the rolled skin's hair colours.
+    const skin = NM_CHAR_SKINS.find((one) => one.name === style.skin) || (hexRgb.six(style.skin) ? { ...rolled, skin: style.skin } : rolled);
     const base = nmHex(beast ? creature.head : null) || (person ? skin.skin : pair.body);
     const light = nmMix(base, "#ffffff", 0.28);
     const shade = nmMix(base, "#000000", 0.16);

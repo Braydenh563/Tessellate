@@ -220,3 +220,21 @@ def test_the_laser_takes_any_colour_and_the_slides_leave_an_open_picker_its_keys
     #: The presentation's capture listener took Tab, Enter and Escape from the picker, so Escape ended the slides.
     keys = present[present.index('window.addEventListener("keydown"') :]
     assert keys.index('event.target.closest?.(".action-menu")) return;') < keys.index('if (event.key === "Tab")')
+
+
+def test_a_map_offers_a_scheme_made_from_one_colour():
+    dialogs = (JS_DIR / "whiteboard-map-dialogs.js").read_text(encoding="utf-8")
+    assert 'field.key === "palette" ? [wbMapOwnScheme(own)]' in dialogs and '"Your own"' in dialogs
+    assert "wbMapSetTheme({ palette: picked })" in dialogs
+
+
+# --- the companion's skin and hair --------------------------------------------------------------------
+
+
+def test_your_look_takes_a_skin_and_a_hair_colour_of_its_own():
+    read = lambda name: (JS_DIR / name).read_text(encoding="utf-8")  # noqa: E731
+    assert "custom: true" in read("companion-settings.js")
+    assert "tonal && hexRgb.six(value)" in read("avatars.js")
+    assert "hexRgb.six(own.skin)" in read("avatars-mood.js") and "hexRgb.six(own.hairtone)" in read("avatars-mood.js")
+    assert "skin: style.skin" in read("avatars-draw.js")
+    assert "hexRgb.six(style.hairTone)" in read("avatars-draw-body.js")
