@@ -12,6 +12,7 @@ from __future__ import annotations
 import argparse
 import json
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -557,10 +558,12 @@ def check_fullscreen() -> str:
 # ---- launchers, Windows and macOS --------------------------------------------
 
 
-def launch(args: list[str], name: str, timeout: int = 600) -> str:
+def launch(args: list[str], name: str, timeout: int = 600, keys: str | None = None) -> str:
     env = dict(os.environ, TESSELLATE_DATA_DIR=tempfile.mkdtemp())
     cmd = ["cmd", "/c", *args] if WINDOWS else ["bash", *args]
-    done = subprocess.run(cmd, cwd=ROOT, env=env, capture_output=True, text=True, errors="replace", timeout=timeout, stdin=subprocess.DEVNULL)
+    done = subprocess.run(
+        cmd, cwd=ROOT, env=env, capture_output=True, text=True, errors="replace", timeout=timeout, input=keys or ""
+    )
     text = done.stdout + done.stderr
     (OUT / f"{name}.log").write_text(text, encoding="utf-8")
     need(done.returncode == 0, f"{args} exited {done.returncode}: {text[-600:]}")
@@ -568,17 +571,92 @@ def launch(args: list[str], name: str, timeout: int = 600) -> str:
     return text
 
 
+ESC = "\x1b"
+
+
+def mark_lines() -> list[tuple[str, int, str]]:
+    """Every line of every .bat that prints a `[!]` mark, as (file, line number, line)."""
+    return [
+        (bat.name, n, line)
+        for bat in sorted(ROOT.glob("*.bat"))
+        for n, line in enumerate(bat.read_text(encoding="utf-8").splitlines(), 1)
+        if re.search(r"\[\^*!\]", line) and not line.lstrip().lower().startswith("rem")
+    ]
+
+
+def check_bat_marks() -> str:
+    """Each `[!]` line, run by real cmd with delayed expansion, prints its mark and all of its words."""
+    lines = mark_lines()
+    need(lines, "no [!] line was found")
+    bad = []
+    for name, n, line in lines:
+        stored = 'set "MM_ROW_MARK=' in line
+        net = "0" if '=="0"' in line else "1"
+        script = ["@echo off", "setlocal EnableDelayedExpansion", f'set "ESC={ESC}"', 'set "MM_PORT=8000"', f'set "MM_PIP_NET={net}"']
+        if "errorlevel 1" in line:
+            script.append("cmd /c exit 1")
+        script.append(line)
+        if stored:
+            script.append("echo !MM_ROW_MARK!X")
+        probe = Path(tempfile.mkdtemp()) / "probe.bat"
+        probe.write_bytes(("\r\n".join(script) + "\r\n").encode("utf-8"))
+        # "warn" is what the `if /i "%~1"=="warn"` line is called with.
+        got = subprocess.run(["cmd", "/c", str(probe), "warn"], capture_output=True, timeout=60).stdout
+        words = "X" if stored else line.split("[0m ", 1)[1].replace("!MM_PORT!", "8000")
+        want = f"  {ESC}[1;33m[!]{ESC}[0m {words}\r\n".encode()
+        say(f"{name}:{n} {got!r}")
+        if got != want:
+            bad.append(f"{name}:{n} printed {got!r}, not {want!r}")
+    (OUT / "bat-marks.txt").write_text("\n".join(bad) or f"{len(lines)} lines right", encoding="utf-8")
+    need(not bad, f"{len(bad)} of {len(lines)} lines lose text: {bad[:2]}")
+    return f"{len(lines)} lines print their mark and every word"
+
+
+def desktop_folder() -> Path:
+    if WINDOWS:
+        ask = ["powershell", "-NoProfile", "-Command", "[Environment]::GetFolderPath('Desktop')"]
+        return Path(subprocess.run(ask, capture_output=True, text=True).stdout.strip())
+    return Path.home() / "Desktop"
+
+
+def says(text: str, words: str, what: str) -> None:
+    need(words in text, f"{what} does not say {words!r}: {text[-600:]}")
+
+
 def check_launchers() -> str:
+    """Each launcher by the words it prints and what it leaves on the disk, not by its exit code alone."""
     ext = "bat" if WINDOWS else "sh"
     start, uninstall = (f".\\start.{ext}", f".\\uninstall.{ext}") if WINDOWS else (f"./start.{ext}", f"./uninstall.{ext}")
-    launch([start, "--help"], "start-help")
-    launch([start, "--doctor"], "start-doctor")
-    launch([f".\\doctor.{ext}" if WINDOWS else f"./doctor.{ext}"], "doctor")
-    launch([start, "--shortcut"], "start-shortcut")
+    desktop = desktop_folder()
+    desktop.mkdir(exist_ok=True)
+    helped = launch([start, "--help"], "start-help")
+    for flag in ("--doctor", "--shortcut", "--reinstall"):
+        says(helped, flag, "start --help")
+    for name, args in (("start-doctor", [start, "--doctor"]), ("doctor", [f".\\doctor.{ext}" if WINDOWS else f"./doctor.{ext}"])):
+        table = launch(args, name)
+        for row in ("Python", "Port"):
+            says(table, row, name)
+    before = set(desktop.iterdir())
+    made = launch([start, "--shortcut"], "start-shortcut")
+    says(made, "[done]", "start --shortcut")
+    new = sorted(p.name for p in set(desktop.iterdir()) - before)
+    say(f"the shortcut left on the Desktop: {new}")
+    need(new, "start --shortcut said done and nothing new is on the Desktop")
     dry = launch([uninstall, "--dry-run", "--shortcuts"], "uninstall-dry-run")
-    need("dry run" in dry.lower(), "the dry run did not say it was one")
+    says(dry.lower(), "dry run", "the dry run")
+    for name in new:
+        says(dry, str(desktop / name), "uninstall --dry-run --shortcuts")
+        need((desktop / name).exists(), f"the dry run removed {name}")
     need((ROOT / "pyproject.toml").exists() and (ROOT / "src").is_dir(), "the dry run removed something")
-    return "start --help, --doctor, --shortcut, doctor and uninstall --dry-run all exit 0"
+    if WINDOWS:
+        kept = launch([".\\reinstall.bat"], "reinstall-no", keys="N\r\n")
+        says(kept, "Nothing changed.", "reinstall.bat answered N")
+        need("Removing" not in kept, "reinstall.bat answered N and went on")
+        menu = launch([".\\tools.bat"], "tools-menu", keys="7Q")
+        says(menu, "Tessellate tools", "tools.bat")
+        version = (ROOT / "src" / "tessellate" / "__init__.py").read_text(encoding="utf-8").split('__version__ = "')[1].split('"')[0]
+        says(menu, version, "tools.bat choice 7")
+    return f"each said what it did; --shortcut left {new} and the dry run names it"
 
 
 def port_processes_gone(port: int) -> None:
