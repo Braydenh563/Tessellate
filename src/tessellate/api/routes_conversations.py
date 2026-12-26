@@ -944,7 +944,9 @@ def replace_last_turn(
     replaced = []
     if len(messages) >= 2:
         messages, replaced = messages[:-2], messages[-2:]  # drop the last user+assistant pair
-    _not_lose(session, replaced)
+    if private_answers.unreadable(session, replaced):
+        #: Shut since it was asked: the new answer is kept and the held one is not written over, so it goes after.
+        messages, replaced = [*messages, *replaced], []
     fresh = _turn_messages(body)
     private_answers.carry(session, replaced, fresh[-1])
     messages.extend(fresh)
