@@ -13,11 +13,11 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | whiteboard | 0 | 2 | 0 | 0 | 2 | 2 |
 | documents | 0 | 4 | 0 | 0 | 2 | 4 |
 | mindmap | 0 | 8 | 0 | 0 | 4 | 8 |
-| ui-modernisation | 0 | 42 | 0 | 0 | 10 | 42 |
+| ui-modernisation | 0 | 43 | 0 | 0 | 10 | 43 |
 | timeline | 0 | 3 | 0 | 0 | 1 | 3 |
 | world-class | 0 | 40 | 0 | 0 | 9 | 40 |
 | general | 0 | 101 | 1 | 0 | 18 | 102 |
-| all | 0 | 249 | 4 | 1 | 67 | 253 |
+| all | 0 | 250 | 4 | 1 | 67 | 254 |
 
 ## Dispatch
 
@@ -132,6 +132,7 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-ui-modernisation-6561** `ui-modernisation` open, S: First-run Dashboard: the greeting and the search share one row of the grid. From lost branch check 2026-12-26 (hub 15). Evidence: row L-ui-modernisation-647 (d54b3d025) was lost: reproduce at 1440 and 1024 first
 - [ ] **L-ui-modernisation-8500** `ui-modernisation` open, L: Backgrounds and screensavers: faster, better drawn, and more of them. From owner, 2026-12-26. Evidence: Owner: "Can you make any optimisations improvements and additions to the backgrounds, screensavers, themes, palates etc?? ... Do more pls." Look at every bg-art-* scene and every saver at 390, 1366 and 2560, both themes: the weak ones redrawn, cost a frame measured before and after, new ones of a kind that is missing. With L-general-6553, L-general-7351 and L-ui-modernisation-6502. No scene removed; text over a background still reads at 4.5 to 1; still under reduced motion.
 - [ ] **L-ui-modernisation-8501** `ui-modernisation` open, L: Themes, palettes and choosing colours. From owner, 2026-12-26. Evidence: Owner: "improvements and additions to the backgrounds, screensavers, themes, palates etc?? What about choosing colours??" One way to choose a colour wherever the app asks (accent, category, board, map, sketch, highlight, companion): the app's own swatches, recent colours, a picker with hex, an eyedropper where the browser has one, a warning and a near readable shade when words would not read, keyboard and touch. More palettes and themes, each checked for contrast in light and dark; a theme from one colour or a picture; sharing one as text. Quiet, Paper and Mono stay as they are and different; no gold or navy look added. With L-ui-modernisation-6503.
+- [ ] **L-ui-modernisation-8502** `ui-modernisation` open, L: Two free designs of the whole app, one by each model, for the owner to choose from. From owner, 2026-12-26. Evidence: Owner: "if left to their own devices, what design changes overall and globally and for each feature and screen would sonnet and opus make?? Like for full redesigns, smaller redesigns, changes in UX, accessibility, style etc. should we see what they each come up with and decide what to implement?" One Opus and one Sonnet session, the same short brief, neither sees the other's work nor the plans; each drives the app and draws its proposals as real screens (throwaway branch, invented content): the app as a whole, then every screen, sorted full redesign, smaller redesign, UX, accessibility, style, each with now and proposed, what a person gains, what it costs. One page side by side for the owner, who chooses; nothing is built before that. Starts from the head that holds PR 400. Feeds L-ui-modernisation-3262 and L-general-6550.
 
 ## timeline
 
