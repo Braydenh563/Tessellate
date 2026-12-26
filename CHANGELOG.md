@@ -7,6 +7,8 @@ below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
 
+- Chat: "file my note under Work", "pin my note" or "tag the note health" uses the note you attached, and asks which note you mean when none is. It looked for a note about the word "my" or "note" and said there was none.
+- Models: when the search model can't be switched, the message says why. It said only that it had failed, with the reason left in the logs.
 - Viewer: two fingers on a PDF zoom its pages. On a phone the pinch enlarged the whole app and left the PDF at 100%.
 - Chat with a model: "ask me whether to continue" draws the question. When the model offered one choice the question was dropped and it answered for you; a second choice (No, or Something else) is added now.
 - Chat: "open https://..." opens or reads the page, or says what is needed for it; it was answered "I found no note called https://...". In a box that reads notes only the reply says so, and no longer sends you to a web search switch that is already on. With a small model, "on the page you have open, find ..." looks in that page.
