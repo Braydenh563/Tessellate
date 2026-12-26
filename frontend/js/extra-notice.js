@@ -18,7 +18,7 @@
   //: One sentence per package in the registry (`core/extras.py`), plus SearXNG,
   //: which has its own installer. Sentence case, under 90 characters.
   const EXTRA_NOTICE_WHAT = {
-    pdfpages: "Showing this PDF's pages needs the “Read scanned PDFs” package.",
+    pdfpages: "Showing this PDF's pages needs “{name:pkgPdf}”.",
     browserreads: "Reading walled sites needs the Browser-like reads package.",
     voice: "Voice notes need the voice package.",
     vad: "Skipping silence in recordings needs the speech detection package.",
@@ -42,14 +42,14 @@
     "spell-fr": "Spelling for French needs the French spelling pack.",
     "spell-de": "Spelling for German needs the German spelling pack.",
     "spell-es": "Spelling for Spanish needs the Spanish spelling pack.",
-    needle: "Local tool calls need the Needle package.",
+    needle: "Local tool calls need “{name:pkgTools}”.",
     translate: "Translating offline needs the translate package.",
     "translate-fr": "Translating French offline needs the French translation package.",
     "translate-de": "Translating German offline needs the German translation package.",
     "translate-it": "Translating Italian offline needs the Italian translation package.",
     "translate-pt": "Translating Portuguese offline needs the Portuguese translation package.",
     "translate-es": "Translating Spanish into English offline needs the Spanish translation package.",
-    localllm: "A built-in model needs the local model package.",
+    localllm: "A built-in model needs “{name:pkgRunner}”.",
     localmodel: "The built-in model needs its download.",
     captions: "Live captions need the captions package.",
     captionmodel: "Live captions need the captions model.",
@@ -184,7 +184,7 @@
     text.className = "ai-offline-text";
     if (phase === "installing") text.textContent = id === "searxng" ? "Setting SearXNG up." : "Installing…";
     else if (phase === "installed") text.textContent = id === "searxng" ? "SearXNG is on. Undo stops it." : "Installed. Undo removes it.";
-    else text.textContent = EXTRA_NOTICE_WHAT[id];
+    else appName.put(text, EXTRA_NOTICE_WHAT[id]);
     const install = document.createElement("button");
     install.type = "button";
     install.className = "ghost small";

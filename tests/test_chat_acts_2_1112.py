@@ -36,10 +36,9 @@ def test_summarise_my_notes_asks_no_which_do_you_mean():
 
 def test_a_morning_and_an_afternoon_reminder_read_alike():
     """L-chat-25: "at 9" beside "at 3pm" read as two formats; every clock says its half of the day."""
-    from datetime import datetime
 
     from tessellate.ai.commands import _clock
 
-    assert _clock(datetime(2026, 11, 13, 9, 0)) == "9am"
-    assert _clock(datetime(2026, 11, 13, 15, 0)) == "3pm"
-    assert _clock(datetime(2026, 11, 13, 9, 30)) == "9:30am"
+    assert _clock(dt.datetime(2026, 11, 13, 9, 0)) == "9am"
+    assert _clock(dt.datetime(2026, 11, 13, 15, 0)) == "3pm"
+    assert _clock(dt.datetime(2026, 11, 13, 9, 30)) == "9:30am"
