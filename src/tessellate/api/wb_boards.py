@@ -23,8 +23,12 @@ from tessellate.entry.manager_text import apply_title, extract_title, readable_c
 from tessellate.core import deps, events
 from tessellate.core.deps import get_session
 from tessellate.api import paging
-from tessellate.api.wb_model import BOARD_TYPES, DEFAULT_BOARD_TYPE
-from tessellate.api.wb_board import BoardBackground, BoardCreate, BoardLayer, BoardOut, BoardTypeMixin, MAX_BOARD_LAYERS, _board_background, _board_layers, _board_numbered, _board_settings, _board_theme, _require_board, _store_board_background, _store_board_layers, _store_board_numbered, _store_board_settings, _store_board_theme
+from tessellate.core.board_model import BOARD_TYPES, DEFAULT_BOARD_TYPE
+from tessellate.entry.board_state import (
+    BoardBackground, BoardCreate, BoardLayer, BoardOut, BoardTypeMixin, MAX_BOARD_LAYERS, _board_background, _board_layers, _board_numbered,
+    _board_settings, _board_theme, _require_board, _store_board_background, _store_board_layers, _store_board_numbered, _store_board_settings,
+    _store_board_theme,
+)
 from tessellate.api.wb_preview import _preview_fields
 
 router = APIRouter()

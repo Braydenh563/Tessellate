@@ -414,8 +414,8 @@ def _export_markdown(destination: str, leave_private: bool = False) -> int:
     typing `--export .` means.
     """
     from tessellate.ai import wiring
-    from tessellate.api.export_rows import export_rows
-    from tessellate.api.routes_settings_transfer import build_markdown_export
+    from tessellate.entry.export_rows import export_rows
+    from tessellate.entry.markdown_export import build_markdown_export
     from tessellate.core import deps
 
     target = Path(destination).expanduser()

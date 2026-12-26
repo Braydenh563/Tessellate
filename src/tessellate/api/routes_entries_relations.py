@@ -18,7 +18,7 @@ from tessellate.ai import adapt_feeds, backend_hint, learning, librarian, links,
 from tessellate.ai import tensions as tensions_module
 from tessellate.api.entry_out import to_out
 from tessellate.api.routes_entries import _existing_entry
-from tessellate.api.schemas import (
+from tessellate.entry.schemas import (
     EntryOut,
 )
 from tessellate.core import deps, jobruns

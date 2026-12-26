@@ -201,7 +201,7 @@ def _apply_fold(kind: str, data: dict, fold, old: dict, changed: list) -> None:
 
 
 def _checked_object_data(data: dict) -> dict:
-    from tessellate.api.routes_whiteboard import WhiteboardObjectData
+    from tessellate.core.board_model import WhiteboardObjectData
 
     try:
         return WhiteboardObjectData(**data).model_dump(exclude_none=True) | {k: v for k, v in data.items() if k in ("library_ref",)}
@@ -242,7 +242,7 @@ def _delete_board_item(session: Session, args: dict) -> dict:
     """Take one item off its board. A card's note stays in the notebook."""
     kind = str(args.get("kind") or "")
     row = _load(session, kind, args.get("item_id"))
-    from tessellate.api.routes_whiteboard import _forget_links_to
+    from tessellate.entry.board_state import _forget_links_to
 
     before = _state(kind, row)
     #: Its connectors go with it, as they do when a person deletes it, and

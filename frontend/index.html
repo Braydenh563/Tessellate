@@ -537,7 +537,7 @@
         <span class="atlas-mark" data-atlas-avatar="32" aria-hidden="true"><i class="ph ph-compass" aria-hidden="true"></i></span>
         <div class="atlas-intro-words">
           <p class="atlas-name">Atlas</p>
-          <p class="muted atlas-line">Explains the app, never your notes.</p>
+          <p class="muted atlas-line">Explains the app, and answers from your notes.</p>
         </div>
       </div>
       <div id="help-chat-messages" class="help-chat-messages" role="log" aria-live="polite" aria-label="Atlas">
@@ -569,10 +569,11 @@
         <div id="help-chat-empty" class="atlas-welcome" aria-live="off">
           <p class="empty-title">Ask how anything in the app works</p>
           <p class="muted atlas-welcome-line">
-            Here I only answer about the app, from its own help. I
-            cannot read your notes or your documents; ask those in Chat.
+            Pick a topic, or ask. Each answer says whether it came from
+            the app or from your notes.
           </p>
           <div class="atlas-starters" id="help-chat-starters"></div>
+          <button type="button" class="ghost small" id="help-chat-topics"><i class="ph ph-book-open-text ph-lead" aria-hidden="true"></i> All help topics</button>
         </div>
       </div>
       <!-- The composer, along the foot, which is where the popup agent puts
@@ -582,7 +583,7 @@
   second action and a labelled button for it is what made the old head
   row two buttons wide. -->
       <form id="help-chat-form" class="row help-chat-form atlas-composer">
-        <input type="text" id="help-chat-input" data-autocorrect data-no-selection-popup placeholder="Ask about the app" maxlength="1000" autocomplete="off" aria-label="Ask Atlas a question">
+        <input type="text" id="help-chat-input" data-autocorrect data-no-selection-popup placeholder="Ask about the app or your notes" maxlength="1000" autocomplete="off" aria-label="Ask Atlas a question">
         <button type="submit" id="help-chat-send" class="icon-only icon-primary" title="Ask Atlas" aria-label="Ask Atlas"><i class="ph ph-paper-plane-right" aria-hidden="true"></i></button>
         <button type="button" class="icon-only ghost small graph-help-toggle"
           data-help-for="help-chat-help" aria-controls="help-chat-help" aria-expanded="false"
@@ -596,7 +597,7 @@
           <p>Ask how to do something in this app.</p>
           <ul>
             <li><b>Ask</b> Type "how do I" and what you want to do.</li>
-            <li><b>Not your notes</b> For those, use Ask or Chat.</li>
+            <li><b>Your notes too</b> The answer says where it came from.</li>
             <li><b>Private</b> Nothing you type here is saved.</li>
           </ul>
         </template>

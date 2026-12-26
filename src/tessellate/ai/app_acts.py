@@ -352,7 +352,7 @@ def _plan_setting(parsed: dict, c: dict) -> dict:
 
 
 def _decks(session: Session, kind: str):  # noqa: ANN202
-    from tessellate.api import study_sets
+    from tessellate.entry import study_sets
     from tessellate.repo import study as repo
 
     found = [(d, study_sets.marked(d)) for d in repo.marked_rows(session)]
@@ -471,7 +471,7 @@ def _export_notes(session: Session, args: dict) -> dict:
 
 
 def _set_server(session: Session, key: str, value) -> dict:  # noqa: ANN001
-    from tessellate.api import settings_apply
+    from tessellate.entry import settings_apply
     from tessellate.core import deps
 
     config = deps.get_config()
