@@ -17,6 +17,7 @@
   //: Names are read this near the pointer, and no more of them than this at once.
   const NEAR_PX = 170;
   const NEAR_MOST = 7;
+  const FOUND_FEW = 24;
   //: How much there is of a star that is still to come, while the sky fills.
   const GHOST = 0.16;
   const { el, day: date } = still.read;
@@ -139,8 +140,11 @@
     const linked = new Set([read, pointed, ...(read ? reader.near() : []), ...(finder.on ? [] : held?.near || [])]);
     const first = there.filter((star) => linked.has(star)).sort((a, b) => (b === read) - (a === read));
     const picks = first.map((star) => ({ star, part: 1, over: true, must: star === read, clear: star === read || star === pointed ? 5 : 0, at: reader.leaves?.(star) }));
-    //: What was looked for, after the note that is read and all it is linked to.
-    if (finder.on) return [...picks, ...there.filter((star) => finder.hit(star) && !linked.has(star)).map((star) => ({ star, part: 1, over: true }))];
+    //: What was looked for, after the note that is read and all it is linked to: a few of them over whatever stands there.
+    if (finder.on) {
+      const hits = there.filter((star) => finder.hit(star) && !linked.has(star));
+      return [...picks, ...hits.map((star) => ({ star, part: 1, over: hits.length <= FOUND_FEW }))];
+    }
     if (camera.focused && !read) return [...picks, ...still.sky.artInside(there.filter((star) => !linked.has(star)), camera.focused)];
     const from = pointer ?? (about && { x: camera.sx(about.x), y: camera.sy(about.y) });
     const near = !from ? [] : there

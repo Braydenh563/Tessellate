@@ -524,8 +524,8 @@
       const reach = dot.drawSize * dot.halo * (0.8 + 0.4 * bright);
       const shine = dot.fresh ? twinkle : twinkle * bright;
       //: A light too faint to see is not drawn: half the cost of a sky of a thousand old notes.
-      //: Nor that of a star still to come, while the sky fills.
-      if (shine > 0.1 && dot.lit > 0.2) {
+      //: Nor that of a star still to come, while the sky fills, or of one a search is not for.
+      if (shine > 0.1 && dot.lit > 0.32) {
         ctx.globalAlpha = shine;
         ctx.drawImage(artGlow(dot.hue, dark), dot.x - reach, dot.y - reach, reach * 2, reach * 2);
       }
@@ -765,7 +765,7 @@
       const off = (star.fresh ? artRingAt(star) : star.drawSize / 2) * camera.zoom() + 4 + clear;
       const round = ({ x, y }) => [{ x: x + off, y: y - h / 2 }, { x: x - off - w, y: y - h / 2 }, { x: x - w / 2, y: y + off }, { x: x - w / 2, y: y - off - h }];
       const spots = at ? [at, ...at.ways] : [{ x: camera.sx(star.x), y: camera.sy(star.y) }];
-      const sides = round(spots.find((spot) => round(spot).some((box) => free({ ...box, w, h }, over))) ?? spots[0]);
+      const sides = round((at && spots.find((spot) => round(spot).some((box) => free({ ...box, w, h }, over)))) || spots[0]);
       const order = [star.side ?? 0, 0, 1, 2, 3];
       const side = order.find((i) => free({ ...sides[i], w, h })) ?? (over ? order.find((i) => free({ ...sides[i], w, h }, true)) : undefined) ?? (must ? order[0] : undefined);
       if (side === undefined) continue;
