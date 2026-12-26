@@ -182,6 +182,8 @@
   const NM_VIEWER_ACTS = [
     ["wave", "Wave"], ["cheer", "Cheer"], ["hop", "Hop"], ["stretch", "Stretch"], ["shrug", "Shrug"], ["wiggle", "Wiggle"],
     ["juggle", "Juggle stars"], ["map", "Read its map"], ["meditate", "Meditate"],
+    //: A generated companion's doings (avatars-doings.js): offered once they have loaded, and not for Atlas.
+    ["tea", "Make tea", true], ["sketch", "Sketch", true], ["bubbles", "Blow bubbles", true], ["dance", "Dance", true],
   ];
   function nameMarkViewerActs(buddy) {
     const row = document.createElement("div");
@@ -189,9 +191,9 @@
     row.setAttribute("role", "group");
     row.setAttribute("aria-label", "Ask it to");
     const atlas = nameMarkBuddyHasAtlas(buddy);
-    for (const [act, label] of NM_VIEWER_ACTS) {
+    for (const [act, label, ownOnly] of NM_VIEWER_ACTS) {
       const spec = NAME_MARK_BUDDY_ACTS[act];
-      if (!spec || !spec.poses.includes(nmb.pose) || (spec.atlas && !spec.plain && !atlas) || (spec.generated && atlas)) continue;
+      if (!spec || (ownOnly && (atlas || !nmb.doings)) || !spec.poses.includes(nmb.pose) || (spec.atlas && !spec.plain && !atlas) || (spec.generated && atlas)) continue;
       row.appendChild(chip(label, "nm-viewer-act", () => {
         //: Asked for an act, Atlas opens its eyes for it, in 0.6s. Its face dozes on its own mood (atlas.js), which the
         //: body's sleep does not cover, so a drowsy Atlas waved and cheered with its eyes shut (the owner, 2026-11-04).
@@ -825,9 +827,22 @@
     notes: { read: 1.4, ponder: 1.2 }, documents: { read: 1.4, ponder: 1.2 }, library: { read: 1.5 },
     graph: { map: 1.8, look: 1.3, ponder: 1.2 }, chat: { ponder: 1.6, tilt: 1.2 }, timeline: { look: 1.2, map: 1.2 },
   };
+  //: **The generated companions' own doings** (L-general-8500): their props, sheet and table come once one has been out and
+  //: idle a while (avatars-doings.js), and each pick after asks which of them this figure can do.
+  function companionDoingsWake(idle) {
+    const buddy = document.getElementById("nm-buddy");
+    if (!buddy || nmb.atlasLook) return;
+    if (nmb.doings) return nmb.doings.suit(buddy);
+    if (idle < NMB_DOINGS_IDLE_MS) return;
+    lazyScript("/css/companion-doings-lazy.css");
+    lazyScript("/js/avatars-doings.js");
+  }
+  const NMB_DOINGS_IDLE_MS = 12000;
+
   const NMB_MIND = {
     //: Multipliers on the pick's weights for what you are doing right now.
     drive(now = Date.now(), idle = now - nmb.lastInput, scrollAgo = nameMarkBuddyScrollAgo(), tab = nameMarkBuddyTab()) {
+      companionDoingsWake(idle);
       const out = {};
       const mul = (table) => {
         for (const [act, k] of Object.entries(table)) out[act] = (out[act] ?? 1) * k;

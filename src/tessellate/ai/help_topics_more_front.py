@@ -92,7 +92,7 @@ FRONT_TOPICS: list[dict] = [
             "- Their switches are Lean into a rub or a pat and Turn upside down when shaken, twirl at a fast swipe.\n"
             "- A hard throw into the top bar bonks it. When you throw it holding something, that lies tipped beside it.\n"
             "- A long way across the page is sometimes a ride on a cloud, bubble or gust of motes.\n"
-            "## Turn off\n- These are one group, \"Atlas does the desk companion's routines\", in Corner companion's What it does on its own.\n"
+            "## Turn off\n- These are one group, \"Atlas and your companion do the desk companion's routines\", in Corner companion's What it does on its own.\n"
             "- It is under Settings, Appearance. Only Lively plays them unasked."
         ),
         "badge": {"label": "Corner companion", "section": "appearance", "target": "avatar-buddy-row"},
