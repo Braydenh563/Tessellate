@@ -1104,7 +1104,8 @@ def _start_services() -> Path:
     search_query.configure_before(deps.get_config().get_preference("before_includes_day", False))
     if deps.get_config().get_preference("warm_search_model_at_launch", True):
         afterunlock.defer("search-warmup", _warm_search_at_launch)
-        _warm_reads_again()
+        afterunlock.defer("reads-warmup", _warm_reads, gentle=True)
+        afterunlock.again("reads-again", _reads_emptied, _warm_reads, gentle=True)
     #: Before the tidy warm-up, whose duplicate scan takes a minute in a big notebook: a first save waits for whatever
     #: of the filing read is left, and contacts from before wait to be joined. With no lock screen, housekeeping does both.
     if afterunlock.armed():
@@ -1161,16 +1162,21 @@ def _warm_tidy_at_launch() -> None:
             routes_tidy.warm_summary()
 
 
-def _warm_reads_again() -> None:
-    """A lock lets go of all that was read of the notes, so the unlock after it reads them again behind the page, as the
-    first one did (L-general-8551)."""
+def _warm_reads() -> None:
+    """What the answers read of every note, before anybody asks."""
     from tessellate.ai import warm_reads
     from tessellate.core import power
 
-    afterunlock.again(
-        "reads-again", lambda: warm_reads.emptied() and power.allowed("warmup"),
-        lambda: warm_reads.warm_in_background(deps.get_db().session),
-    )
+    if power.allowed("warmup"):
+        warm_reads.warm_in_background(deps.get_db().session)
+
+
+def _reads_emptied() -> bool:
+    """A lock lets go of all that was read of the notes, so the unlock after it reads them again behind the page, as the
+    first one did (L-general-8551)."""
+    from tessellate.ai import warm_reads
+
+    return warm_reads.emptied()
 
 
 def _warm_search_at_launch() -> None:
@@ -1186,9 +1192,6 @@ def _warm_search_at_launch() -> None:
     from tessellate.ai import spelling
 
     spelling.warm_in_background()
-    from tessellate.ai import warm_reads
-
-    warm_reads.warm_in_background(deps.get_db().session)
 
 
 class Layer(NamedTuple):

@@ -16,6 +16,7 @@ from tessellate.ai.composer_study import Ctx, Reply
 from tessellate.ai.tools import tool_records
 from tessellate.ai.tools._common import _visible
 from tessellate.api import chat_layout, chat_table_gate
+from tessellate.api import chat_moved
 from tessellate.api.chat_loaders import _boards, _documents, _documents_made, _documents_of, _documents_read, _goals, _links, _near, _notes, _older_open, _open_more, _reminders  # noqa: F401  (re-exported: callers and tests read them here)
 from tessellate.core import deps, first_line
 from tessellate.core.config import user_now, week_first_day
@@ -72,6 +73,16 @@ _FORGETTING = re.compile(
 )
 
 
+def _moved_since(session: Session, now: datetime, subject: str, told: str) -> list[str]:
+    """The days, prices and choices a later note changed, as the notes' own cards say them, less what `told` already says."""
+    from tessellate.ai import moved_on, supersede
+    from tessellate.api import library_offers
+
+    no = set(library_offers.kept_back())
+    held = [c for c in moved_on.ledger(session).changes if c.key not in no and supersede.about(subject, c.was.said, c.now.said)]
+    return [moved_on.spoken(c, now.date()) for c in held if not (c.was.phrase and c.was.phrase.lower() in told)][-6:]
+
+
 def _changes_of_mind(session: Session, now: datetime, question: str = "") -> str:
     """The insights reader's dated changes of mind (a plan left open is none: audit 1222 b1), then each subject a newer
     note replaced (`supersede.changes`, the pairing answers are read through), L-chat-8."""
@@ -81,6 +92,7 @@ def _changes_of_mind(session: Session, now: datetime, question: str = "") -> str
     #: A named subject keeps only its own changes (L-chat-245): the words in the line or in either note.
     lines = [i.text for i in insights.from_session(session, now.date(), limit=12) if i.rule == "contrast" and supersede.about(subject, i.text)][:4]
     lines += [supersede.changes_line(r, now.date()) for r in supersede.changes(_notes(session)) if supersede.about(subject, str(r.older.get("content")), str(r.newer.get("content")))][-4:]
+    lines += _moved_since(session, now, subject, " ".join(lines).lower())
     if not lines and subject:
         return f"I found no change of mind about {subject} in your dated notes."
     if not lines:
@@ -143,9 +155,14 @@ def _drawn_rows(session: Session, said: query_say.Said, result: dict, for_model:
 def table_events(session: Session, question: str, history: list[dict] | None, now: datetime, *, for_model: bool = False, model_up: bool = False, note_open: bool = False, ask: bool = False) -> list[dict] | None:
     """A question any kind of thing the notebook keeps answers by its fields ("any notes with no tag", "the biggest file"),
     read, counted and said by the reader the Statistics page asks (`ai/query_answer`), model or none (L-chat-3660)."""
+    if composer_suggest.open_ended(question):
+        return None  # "find a note": which one is asked, and the reply names it
     if _an_act(question, now) or _OF_THE_WORDS.search(question) or _is_drawn(question):
         return None
     try:
+        #: A day, a price or a choice a later note changed, before a reader that would find the first one written or its reminder.
+        if not note_open and (stands := chat_moved.events(session, question, now)) is not None:
+            return stands
         if not for_model and (share := _share_events(session, question, now)) is not None:
             return share
         return _read_off_the_tables(session, question, _asked_before(history), now, for_model=for_model, model_up=model_up, note_open=note_open, ask=ask)

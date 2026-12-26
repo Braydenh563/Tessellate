@@ -330,12 +330,17 @@ def media_kind(text: str) -> str:
     return f"{found['lead']} book{found['mid']} reading{found['tail']}" if found else text
 
 
+#: "Did I buy a bike from anyone" asks whether a bike was bought: the notes were searched for "a bike from anyone".
+_FROM_ANYONE = re.compile(r"^(?P<ask>(?:did|have) (?:i|we) .{3,80}?) (?:from|off) (?:any|some)(?:one|body|where)(?P<end>[?.! ]*)$", re.I)
+
+
 def drop_filler(text: str) -> str:
     """`text` without its filler words and the punctuation typed after them
     ("errrmmm. hi test test" is "hi test test"), and without the asides at its
     ends ("erm, recent notes ig"); as typed when nothing else is left ("hmm"
     alone is a turn of its own). `ai/noise_asides` holds both passes; "I need to ..., what ...?" is its question (`question_need`)."""
-    return question_need.reach_as_number(question_need.ask_after_need(noise_asides.drop_filler(text)))
+    kept = question_need.reach_as_number(question_need.ask_after_need(noise_asides.drop_filler(text)))
+    return _FROM_ANYONE.sub(r"\g<ask>\g<end>", kept)
 
 
 #: A courtesy closing a request ("hide the companion, thanks", "gym routine thank you"). Plain words in a

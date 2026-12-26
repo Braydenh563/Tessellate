@@ -315,7 +315,8 @@ function linkNeighbours(wanted, rows) {
   for (const id of wanted) {
     const was = allEntries.find((entry) => entry.id === id);
     if (was?.content === now.get(id)?.content) continue;
-    for (const link of [...(was?.links || []), ...(now.get(id)?.links || [])]) near.add(link.entry_id);
+    //: `moved` is quoted on the other note (moved-lines.js).
+    for (const note of [was, now.get(id)]) for (const link of [...(note?.links || []), ...(note?.moved || [])]) near.add(link.entry_id);
     for (const entry of allEntries) if (entry.links?.some((link) => link.entry_id === id)) near.add(entry.id);
   }
   return [...near].filter((id) => !wanted.includes(id));
@@ -1773,9 +1774,10 @@ function renderWindowed(list, items, buildItem, { keep, afterChunk, settled, gro
   });
   noteWindow.win = win;
   noteWindow.fill = win.fill;
-  //: A redraw builds the rows built before it, the note jumped to or edited, or the first screenful.
+  //: The first screenful is always built, so a row new at the top is not an empty shell that grows under the pointer; a
+  //: redraw also builds the rows built before it and the note jumped to or edited.
   const first = windowRows.firstScreenful(notesViewMode, innerWidth, innerHeight, NOTE_WINDOW.first);
-  win.add(list, items, (item, i) => (keep.size ? keep.has(item[0].id) : i < first));
+  win.add(list, items, (item, i) => i < first || keep.has(item[0].id));
   noteWindow.masonry?.changed();
   afterChunk?.();
 }
