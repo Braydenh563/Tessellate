@@ -1,4 +1,6 @@
-"""A look reaches everything (owner, 2026-12-26): the selection, caret, scrollbar, code colour and the constellation's
+"""Source text: which rules leave three looks alone and read tokens is a property of the sheet, with no browser here.
+
+A look reaches everything (owner, 2026-12-26): the selection, caret, scrollbar, code colour and the constellation's
 greys take the look's own hue, from tokens it already has. Quiet, Paper and Mono stay as they were (compared pixel by
 pixel in the running app when this landed)."""
 

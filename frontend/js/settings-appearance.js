@@ -64,7 +64,7 @@
     //: Only what a rule sets `--accent` from: the palette, the mode and the theme. Any other
     //: attribute (`data-motion`, density, font) made a new key, and so a lift, a read and a
     //: restore: 31ms of a motion choice at 4x (INBOX 1534).
-    const key = ["data-palette", "data-mode", "data-theme"].map((n) => root.getAttribute(n)).join("|") + prefs.get("custom-css", "");
+    const key = ["data-palette", "data-mode", "data-theme"].map((n) => root.getAttribute(n)).join("|") + LOOK.turn + prefs.get("custom-css", "");
     if (themeDefaultAccent.kept?.key === key) return themeDefaultAccent.kept.value;
     const chosen = root.dataset.accent;
     const inline = root.style.getPropertyValue("--accent");
@@ -145,6 +145,8 @@
     mini.innerHTML = extra === "is-large" ? LARGE_PAGE : '<i class="lm-side"></i><span class="lm-card"><b>Aa</b><i class="lm-lines"></i></span>';
     return mini;
   }
+
+  Object.assign(settingsLook, { miniPage, miniTokens: MINI_TOKENS });
 
   //: Chosen is a tick as well as a ground: never colour alone.
   function chosenMark() {
@@ -232,6 +234,14 @@
 
   settingsLook.chooseTheme = chooseTheme;
 
+  //: Opens the row that makes a palette from words, a colour or a picture, at its first field.
+  function makeALook() {
+    $("own-row").closest("details").open = true;
+    $("own-words").focus({ preventScroll: true });
+    //: After the fold has its height: its grids are drawn as it opens, and the row was left under the edge.
+    afterFrames(() => $("own-row").scrollIntoView({ block: "start" }), 3);
+  }
+
   //: Opens the themes and brings the one in use into view.
   function showAllLooks() {
     const fold = document.querySelector('[data-fold-key="appearance-themes"]');
@@ -261,11 +271,13 @@
       const all = box.querySelector("[data-look-all]");
       all.textContent = `All ${Object.keys(THEME_PRESETS).length} looks`;
       all.addEventListener("click", showAllLooks);
+      box.querySelector("[data-look-make]").addEventListener("click", makeALook);
     }
     const active = activeThemePreset();
     for (const card of row.children) card.setAttribute("aria-pressed", String(card.dataset.suggest === active));
-    const own = manualOverrides().some((key) => key !== "theme");
-    const name = THEME_PRESETS[active]?.label || "Default look";
+    const saved = settingsLook.savedInUse();
+    const own = !saved && manualOverrides().some((key) => key !== "theme");
+    const name = saved || THEME_PRESETS[active]?.label || "Default look";
     box.querySelector("[data-look-name]").textContent = own ? `${name}, with changes of yours` : name;
     afterFrames(lookSheet);
   }
@@ -394,10 +406,10 @@
     const { preset = "", palette, saved } = card?.dataset || {};
     const values = !card || preset ? null : saved ? savedValues(saved) : { palette: palette || "own" };
     settingsLook.themePreview = preset;
-    settingsLook.held = values || {};
+    settingsLook.held = card ? { "palette-dark": "", ...values } : {};
     applyAppearance();
     applyThemeChoice(appearancePref("theme"), false);
-    applyPalette(appearancePref("palette"), false);
+    applyPalette(activePalette(), false);
     if (!values) return applyEffectiveAccent();
     //: As choosing it would: the look's own accent, not the one set on top.
     delete document.documentElement.dataset.accent;
@@ -516,6 +528,7 @@
     $("page-material").value = appearancePref("page-material");
     $("custom-css").value = prefs.get("custom-css", null) || "";
     renderPaletteGrid();
+    renderDarkPalette();
     renderLookNow();
     _segActive("theme-seg", "themeChoice", effectiveTheme());
     _segActive("fontsize-seg", "fontsize", appearancePref("fontsize"));
@@ -543,6 +556,24 @@
   //: app's own Motion choice, Off; it deliberately does not override the operating
   //: system's, which can be on for a medical reason. `typingDots` still steps
 
+  //: Another palette for dark mode: the same names as the grid, and Yours once one is kept.
+  function renderDarkPalette() {
+    const select = $("palette-dark");
+    const own = prefs.get("palette-own", "") ? [{ id: "own", name: "Yours" }] : [];
+    const names = [{ id: "", name: "Same as light" }, ...PALETTES, ...own];
+    if (select.length !== names.length) select.replaceChildren(...names.map(({ id, name }) => new Option(name, id)));
+    select.value = appearancePref("palette-dark");
+    select.onchange = () => {
+      const name = select.selectedOptions[0].text;
+      settingsLook.lookFile.changeWithUndo("Dark mode palette", select.value ? `Dark mode wears ${name}.` : "Dark mode wears the same palette.", () => {
+        if (select.value) prefs.set("palette-dark", select.value);
+        else prefs.remove("palette-dark");
+        applyPalette(activePalette(), false);
+        renderAppearance();
+      });
+    };
+  }
+
   function renderPaletteGrid() {
     const grid = $("palette-grid");
     if (!grid) return;
@@ -554,15 +585,16 @@
         if (!ok) return;
         LOOK.own.card(grid);
         const own = grid.querySelector("[data-own]");
-        if (own && !own.querySelector(".look-mini")) {
-          own.firstChild.replaceWith(miniPage("own", "", "theme-preview"));
-          own.appendChild(chosenMark());
-        }
+        if (own && !own.querySelector(".look-check")) own.appendChild(chosenMark());
         settingsLook.eyes?.();
         lookSheet();
       });
     }
   }
+  //: A look whose rules came after the press: the page's cards and swatches are read again.
+  LOOK.drawn = () => {
+    if (!$("settings-modal").classList.contains("hidden") || document.querySelector("#appearance-panel:not(.hidden)")) renderAppearance();
+  };
   //: Also how your own palette is worn (own-palette.js).
   LOOK.choose = (id) => {
     prefs.remove("accent-custom");
@@ -608,7 +640,7 @@
   //: the reader unticks. The screensaver goes through its own reset, and the bar's slots and clock are the notebook's.
   const RESET_KEYS = {
     themes: () => ["themePreset"],
-    colour: () => ["palette", "palette-own", "theme", "accent", "accent-custom", "accent-tabs", "page-bg", "page-material"],
+    colour: () => ["palette", "palette-dark", "palette-own", "theme", "accent", "accent-custom", "accent-tabs", "page-bg", "page-material"],
     type: () => ["fontsize", "font", "note-font", "code-font", "density", "read-leading", "read-measure", "radius", "zoom"],
     glass: () => ["glass", "glass-blur", "glass-opacity", "glass-sheen", "glass-sheen-strength", "glass-controls"],
     effects: () => ["perf", "motion", "ui-motion", "reply-motion", "progress-motion", "contrast", "page-wash"],
@@ -744,8 +776,13 @@
 
   function manualOverrides() {
     //: A stored value that is the look's own default is no change of the reader's: 100% zoom, and, with no theme on, the default accent.
+    //: Nor is one that is just what the look says already, or a palette of your own that is kept and not worn.
     const own = { zoom: "100", accent: activeThemePreset() ? null : "indigo" };
-    return OVERRIDABLE_KEYS.filter((key) => prefs.get(key, null) !== null && String(prefs.get(key, null)) !== own[key]);
+    const worn = (key) => key !== "palette-own" || [appearancePref("palette"), appearancePref("palette-dark")].includes("own");
+    return OVERRIDABLE_KEYS.filter((key) => {
+      const value = prefs.get(key, null);
+      return value !== null && worn(key) && ![own[key], themeValue(key)].some((same) => same != null && String(same) === String(value));
+    });
   }
 
   // The two seeded styles say what they grew from and what grew, so the

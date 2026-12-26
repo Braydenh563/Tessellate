@@ -1,4 +1,6 @@
-"""Page material (owner, 2026-12-26): one tiny tile in the look's ink on the page ground, barely there, carried like
+"""Source text: the lists a look travels through and the lazy wiring are spellings, with no browser here to drive them.
+
+Page material (owner, 2026-12-26): one tiny tile in the look's ink on the page ground, barely there, carried like
 every other look preference."""
 
 import json

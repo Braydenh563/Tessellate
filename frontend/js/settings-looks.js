@@ -60,7 +60,8 @@
     return {
       theme: oneOf(["light", "dark", "system"]),
       palette: oneOf([...PALETTES.map((p) => p.id), "own"]),
-      "palette-own": (v) => (typeof v === "string" && /^#[0-9a-f]{6}\/(monochromatic|analogous|complementary|triadic)$/.test(v) ? v : null),
+      "palette-dark": oneOf([...PALETTES.map((p) => p.id), "own"]),
+      "palette-own": (v) => (typeof v === "string" && /^#[0-9a-f]{6}\/(monochromatic|analogous|complementary|triadic)(\/(tinted|deep))?$/.test(v) ? v : null),
       accent: oneOf(ACCENTS.map((a) => a.name)),
       "accent-custom": (v) => (typeof v === "string" && hexRgb.six(v) ? v.toLowerCase() : null),
       //: Kept as JSON text: a tab's name to its own accent.
@@ -135,9 +136,10 @@
         else out.values[key] = clean;
       }
       //: Your own palette is nothing without the colour it is made from.
-      if (out.values.palette === "own" && !out.values["palette-own"]) {
-        delete out.values.palette;
-        out.skipped.push("palette (its colour is missing)");
+      for (const key of ["palette", "palette-dark"]) {
+        if (out.values[key] !== "own" || out.values["palette-own"]) continue;
+        delete out.values[key];
+        out.skipped.push(`${key === "palette" ? "palette" : "dark mode palette"} (its colour is missing)`);
       }
       if (data.preset) {
         if (typeof data.preset === "string" && Object.hasOwn(THEME_PRESETS, data.preset)) out.preset = data.preset;
@@ -379,7 +381,7 @@
     });
     if (prefsCache) prefsCache.custom_themes = next;
     input.value = "";
-    renderCustomThemes();
+    LOOK.drawn();
     toast(voiceLine("done", `Saved “${name}”`));
   }
 
@@ -392,6 +394,8 @@
       if (DEVICE_ONLY_KEYS.includes(key)) continue;
       prefs.set(key, value);
     }
+    //: A look with a palette and no other for dark mode wears it in both.
+    if (theme.values?.palette && !theme.values["palette-dark"]) prefs.remove("palette-dark");
     if (theme.preset) prefs.set("themePreset", theme.preset);
     else prefs.remove("themePreset");
     // The same functions startup uses, so a restored look is applied by exactly
@@ -452,6 +456,13 @@
     return theme ? { ...THEME_PRESETS[theme.preset]?.values, ...theme.values } : null;
   };
 
+  //: The saved look being worn, by name: everything it holds is what is set now.
+  settingsLook.savedInUse = () =>
+    savedThemes().find(({ preset, values = {} }) => {
+      const keys = Object.keys(values).filter((key) => !DEVICE_ONLY_KEYS.includes(key));
+      return keys.length && (preset || "") === activeThemePreset() && keys.every((key) => String(appearancePref(key)) === String(values[key]));
+    })?.name;
+
   function savedThemeCard(theme) {
     const values = { ...THEME_PRESETS[theme.preset]?.values, ...theme.values };
     const card = document.createElement("div");
@@ -469,7 +480,9 @@
     if (hex) mini.style.setProperty("--accent", hex);
     if (values.radius !== undefined) mini.style.setProperty("--radius", `${Number(values.radius)}px`);
     preview.appendChild(mini);
-    preview.addEventListener("click", () => applySavedTheme(theme));
+    preview.setAttribute("aria-pressed", String(settingsLook.savedInUse() === theme.name));
+    preview.addEventListener("click", () =>
+      settingsLook.lookFile.changeWithUndo("Saved look", `Your look “${theme.name}”.`, () => applySavedTheme(theme, false)));
     lookSheet();
 
     const foot = document.createElement("div");
@@ -478,6 +491,8 @@
     name.className = "saved-look-name";
     name.textContent = theme.name;
     name.title = theme.name;
+    //: The words are part of the card to a pointer; the picture is the button a keyboard finds.
+    name.addEventListener("click", () => preview.click());
     const remove = smallButton("ph:trash", `Delete “${theme.name}”`, () => {
       deleteSavedTheme(theme.name).catch((e) => toast(e.message, true));
     });

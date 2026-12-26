@@ -300,7 +300,7 @@ async function openSettingsModal(section = "general", scrollToId = null) {
   afterFrames(() => $("settings-close").focus(), 1);
   //: What a pane shows that can change while the window is closed is read per pane, now for a built pane and
   //: at its build for the rest (settings-controls.js; L675: reading it here built About, Data and Appearance).
-  openSettingsModal.refresh();
+  openSettingsModal.refresh?.();
   //: The setting search's results, each long section's index and the model
   //: cards arrive with the first open (lazy-entries.js `LAZY_MODULES.settingsUi`);
   //: every call into them is behind a `typeof` guard.
@@ -630,6 +630,7 @@ currentAccentHex.worn = (...more) => {
     ...["--accent", ...more].map((one) => root.style.getPropertyValue(one)),
     prefs.get("custom-css", ""),
     currentAccentHex.system.matches,
+    LOOK.turn,
   ].join("|");
 };
 function currentAccentHex() {
@@ -700,7 +701,8 @@ const APPEARANCE_DEFAULTS = {
   fontsize: "normal",
   font: "system", // system | serif | mono
   density: "comfortable", // comfortable | compact | spacious
-  "palette-own": "", // "#rrggbb/kind": the colour your own palette is made from (own-palette.js)
+  "palette-dark": "", // another palette in dark mode; "" is the same one
+  "palette-own": "", // "#rrggbb/kind[/depth]": the colour your own palette is made from (own-palette.js)
   "note-font": "app", // app | serif | literata | readable | lexend | opendyslexic | mono: a note's own face (L-ui-modernisation-507)
   "code-font": "mono", // mono | courier: code's face, through `--mono`
   "read-leading": "normal", // tight | normal | roomy: a note's and a document's line height
@@ -1472,6 +1474,7 @@ function renderThemeToggle() {
 
 function applyResolvedMode() {
   document.documentElement.dataset.mode = resolvedTheme();
+  if (appearancePref("palette-dark")) applyPalette(activePalette(), false);
   renderThemeToggle();
   //: A picked accent is toned per mode (`accentTone`), so it is re-toned here.
   applyEffectiveAccent();
@@ -1479,6 +1482,8 @@ function applyResolvedMode() {
   // is written inline: so it has to be re-picked here rather than left to the
   // stylesheet, which cannot outrank it.
   applyPageBackground(currentPageBackground());
+  //: The emblem and an open Appearance page are drawn from the mode's own accent.
+  renderBrandLogo(), LOOK.drawn?.();
 }
 
 // Follow the OS while the choice is "System", without a reload.
@@ -1515,7 +1520,6 @@ function applyThemeChoice(choice, remember = true) {
       if ($("page-bg-custom")) $("page-bg-custom").value = "#f5f7fb";
     }
     applyResolvedMode();
-    renderBrandLogo();
   });
   // The dashboard constellation reads light-or-dark when it is built, so it
   // has to be rebuilt too, the background art already was, which is why only
@@ -1712,7 +1716,7 @@ const PALETTES = [
 function activePalette() {
   // Through appearancePref, so a theme supplies the palette until you pick one
   // yourself: at which point yours wins and stays won.
-  const saved = appearancePref("palette");
+  const saved = (resolvedTheme() === "dark" && appearancePref("palette-dark")) || appearancePref("palette");
   //: "own" is the palette made from one colour or a picture (own-palette.js): there once a seed is kept.
   return PALETTES.some((p) => p.id === saved) || (saved === "own" && prefs.get("palette-own", null)) ? saved : "default";
 }
