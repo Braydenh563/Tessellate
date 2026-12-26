@@ -219,22 +219,23 @@ def _a_board_by_its_own_reader(said: query_say.Said, _question: str) -> bool:
     """ "My boards", "how many boards do I have", "my newest board": a mind map is said as one, with what each holds
     (L-chat-636), and the last one edited is a whiteboard with a newer mind map named beside it (L-chat-674)."""
     plan = said.plan
-    return plan.kind == "board" and not plan.group and plan.agg in (None, "", "count") and all(c.op == "within" or c.key == "type" for c in plan.conds)
+    return plan.kind == "board" and not plan.group and plan.sort in (None, "", "created_at", "updated_at") and plan.agg in (None, "", "count") and all(c.op == "within" or c.key == "type" for c in plan.conds)
 
 
 def _a_library_kind_by_its_own_reader(said: query_say.Said, question: str) -> bool:
     """A document or a file by what was used, by its days, or none found by its name: their reader weighs the use, reads
-    the text and says what else the library holds (L-chat-223, L-chat-673). A whole list keeps its table."""
+    the text and says what else the library holds (L-chat-223, L-chat-673). Every file attached is the table's: that
+    reader leaves the pictures to the picture list."""
     plan = said.plan
     if plan.kind not in _LIBRARY or plan.group or plan.agg:
         return False
-    return bool(_USED.search(question)) or _listed_whole(plan) or not (said.found and said.found.total)
+    return bool(_USED.search(question)) or plan.kind != "file" and _listed_whole(plan) or not (said.found and said.found.total)
 
 
 def _drawn_with_its_shares(said: query_say.Said, _question: str) -> bool:
     """ "My tags", "what are my most common tags": the list comes with its bars or its ranking (L-chat-717, L-chat-1333)."""
     plan = said.plan
-    return plan.kind in ("tag", "category") and not (plan.group or plan.agg or plan.conds) and plan.sort in (None, "", "notes")
+    return plan.kind in ("tag", "category") and not (plan.group or plan.agg or plan.conds or plan.limit) and plan.sort == "notes"
 
 
 def _none_of_it_then(said: query_say.Said, _question: str) -> bool:

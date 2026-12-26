@@ -148,7 +148,7 @@ def table_events(session: Session, question: str, history: list[dict] | None, no
     #: With no model, a summary of one tag or category is every note in it (L-chat-7404), though the act layer reads
     #: "sum up" too; a model reads them itself.
     if not (for_model or model_up) and (summed := set_summary.said(question, session, now, lambda: _notes(session))):
-        return [{"type": "answer", "delta": summed, "records": True, "tabled": True}]
+        return [{"type": "answer", "delta": summed.text, "records": True, "tabled": True}, {**_cites_event([]), "next": summed.asks}]
     #: Open work by its age is the open-work writer's (L-chat-7412): "longest" is no size there.
     if _an_act(question, now) or _OF_THE_WORDS.search(question) or _is_drawn(question) or open_work.age_ask(question, 1):
         return None
