@@ -13,11 +13,11 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | whiteboard | 0 | 1 | 0 | 1 | 2 | 1 |
 | documents | 0 | 3 | 0 | 0 | 2 | 3 |
 | mindmap | 0 | 4 | 0 | 0 | 4 | 4 |
-| ui-modernisation | 0 | 25 | 0 | 0 | 10 | 25 |
+| ui-modernisation | 0 | 26 | 0 | 0 | 10 | 26 |
 | timeline | 0 | 3 | 0 | 1 | 1 | 3 |
 | world-class | 0 | 39 | 0 | 0 | 9 | 39 |
-| general | 0 | 84 | 1 | 7 | 17 | 85 |
-| all | 0 | 196 | 4 | 10 | 66 | 200 |
+| general | 0 | 87 | 1 | 7 | 17 | 88 |
+| all | 0 | 200 | 4 | 10 | 66 | 204 |
 
 ## Dispatch
 
@@ -98,6 +98,7 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-ui-modernisation-6502** `ui-modernisation` open, S: Companion: re-check how it looks over the Wander background. From owner-1225 audit. Evidence: a companion drawn wrong in a Wander background picture (2026-12-25); picture not reproducible from the repo; companion fixes since: CHANGELOG Unreleased looks and peek lines
 - [ ] **L-ui-modernisation-6503** `ui-modernisation` open, S: Parchment palette copy and accent: check against the no-gold taste. From standing taste. Evidence: frontend/js/settings.js:1505 note says Paper, ink and a little gold
 - [ ] **L-ui-modernisation-3262** `ui-modernisation` open, L: The design as a whole: research, then general improvement, then the small places. From owner, 2026-12-26. Evidence: "the design is a lot of small places and niche things is still wrong. on a wider stance I thing the desing still needs a lot of overall general improvement so do research on that as well". "clean it up to be a proper usable app professionaly built". Research with sources, findings against docs/DESIGN.md, then surface by surface, measured in both themes and on glass
+- [ ] **L-ui-modernisation-6550** `ui-modernisation` open, L: One way of moving: every open, close, switch, load and drag uses the same few motions. From owner, 2026-12-26. Evidence: Owner, 2026-12-22 to 26: transitions, skeletons and page loads 'professionally and mordernly handled', 'transitions should hide lag'. After L-general-6500 to 6503 and the tab rows: list every motion in the app with its length and curve, reduce to the few tokens in docs/DESIGN.md, and measure that nothing jumps (layout shift 0) and a press answers inside 100 ms at 4x slowdown.
 
 ## timeline
 
@@ -166,6 +167,9 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-general-6365** `general` open, L: Deep audits, again and again, until a round finds nothing. From owner, 2026-12-26. Evidence: After the open rows: "the full suite of deep audits with bot opus and sonnet5.6 again, then fix all the findings. and then Ill want to do that again until there is nothing left to find and no issues left". The deep-audit skill; ensure full functionality of everything
 - [ ] **L-general-6366** `general` open, L: Speed by flame graph: rank where the time goes, fix the worst, measure each. From owner, 2026-12-26. Evidence: Owner sent a reel's method: py-spy or cProfile for the server, a performance trace for the page, pytest --durations and job timings for CI (80 min); a ranked list; one bottleneck an agent, looking for 10 times and not 10%; every change benchmarked before and after and kept only if the number moved. "speed up everuthing"
 - [ ] **L-general-6367** `general` open, L: Free-roam agents, Opus and Sonnet, left to their own devices. From owner, 2026-12-26. Evidence: "free roam opus and sonnet agents that are left to their own devices to do whatever they want with the repo". Own branch each, an open brief, reviewed before a merge; no feature removed
+- [ ] **L-general-6550** `general` open, L: The finishing round, page by page: every surface taken to its best, after the open rows. From owner, 2026-12-26. Evidence: Owner: 'the absolute ultimate improvement and cleanup, and refinement, and optimisation and polish of the app that it has ever seen ... on every aspect of the app'. One Opus critic and one Sonnet builder per surface (dashboard, notes, library, documents, code, boards, maps, graph, timeline, reminders, chat and Ask, statistics, settings, contacts, backgrounds and screensavers, companion, sign-in and first run, phone). Each is driven as a real person would: 0, 40 and 2,000 notes; empty, loading, error and long-text states; 360 to 2560 wide; both themes, glass on and off; keyboard only, touch, reduced motion. Closed only when a tester who did not build it finds nothing left, with before and after pictures for the owner.
+- [ ] **L-general-6551** `general` open, L: Things nobody asked for: ideas from the free-roam agents, each built whole or not at all. From owner, 2026-12-26. Evidence: Owner: 'even do things I hadnt even said or thought of. you opus and sonnet often catch issues and things that werent explored before'. Goes with L-general-6367. An idea counts when it makes something the app already does quicker, clearer or joined to the rest; it is built with its Guide topic, test and phone layout, and it adds no button to a busy bar. Nothing is removed or renamed without the owner. The owner gets a short list with pictures and can say no to any.
+- [ ] **L-general-6552** `general` open, L: Reliability round: the app is trusted with a professional's notes. From owner, 2026-12-26. Evidence: Owner, 2026-12-22: 'sooo reliable that I have no issues or qualms using it properly and professionally'. Kill it in the middle of a write, fill the disk, pull the network, run it for a day, open it twice, restore every backup, move an old notebook forward, 20,000 notes; every failure says what happened and loses no words. Each case leaves a test.
 
 ## Owner calls
 
