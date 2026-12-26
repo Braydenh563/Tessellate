@@ -34,66 +34,78 @@ def _sign(private, data: bytes = BYTES) -> bytes:
     return private.sign(hashlib.sha256(data).digest())
 
 
+@pytest.fixture(autouse=True)
+def _while_the_first_form_is_taken(monkeypatch):
+    monkeypatch.setattr(update_verify, "HASH_ONLY_UP_TO", "0.9.0")
+    monkeypatch.setattr(routes_update, "__version__", "0.8.0")
+
+
+def _refusal(path, **given):
+    # These are about the hash and the first form of the signature, so the version is
+    # one that form is still taken for; test_update_version_signed_3820.py has the rest.
+    return update_verify.refusal(path, version=update_verify.HASH_ONLY_UP_TO, **given)
+
+
 @pytest.fixture()
 def installer(tmp_path):
-    path = tmp_path / "Tessellate-Setup-9.9.9.exe"
+    path = tmp_path / "Tessellate-Setup-0.9.0.exe"
     path.write_bytes(BYTES)
     return path
 
 
 def test_a_matching_digest_passes_without_a_key(installer):
-    assert update_verify.refusal(installer, digest=DIGEST, signature=None, keys=()) is None
+    assert _refusal(installer, digest=DIGEST, signature=None, keys=()) is None
 
 
 def test_a_different_file_is_refused(installer):
     installer.write_bytes(BYTES + b"tampered")
-    reason = update_verify.refusal(installer, digest=DIGEST, signature=None, keys=())
+    reason = _refusal(installer, digest=DIGEST, signature=None, keys=())
     assert reason and "does not match" in reason
 
 
 @pytest.mark.parametrize("digest", [None, "", "md5:abcd", "sha256:", "sha256:zz", 7])
 def test_no_usable_digest_and_no_key_is_refused(installer, digest):
-    reason = update_verify.refusal(installer, digest=digest, signature=None, keys=())
+    reason = _refusal(installer, digest=digest, signature=None, keys=())
     assert reason and "could not be checked" in reason
 
 
 def test_a_pinned_key_requires_a_valid_signature(installer):
     private, public = _pair()
-    assert update_verify.refusal(installer, digest=DIGEST, signature=_sign(private), keys=(public,)) is None
-    missing = update_verify.refusal(installer, digest=DIGEST, signature=None, keys=(public,))
+    assert _refusal(installer, digest=DIGEST, signature=_sign(private), keys=(public,)) is None
+    missing = _refusal(installer, digest=DIGEST, signature=None, keys=(public,))
     assert missing and "signature" in missing
     other, _ = _pair()
-    wrong = update_verify.refusal(installer, digest=DIGEST, signature=_sign(other), keys=(public,))
+    wrong = _refusal(installer, digest=DIGEST, signature=_sign(other), keys=(public,))
     assert wrong and "signature" in wrong
 
 
 def test_a_signature_over_another_file_is_refused(installer):
     private, public = _pair()
-    reason = update_verify.refusal(installer, digest=None, signature=_sign(private, b"another file"), keys=(public,))
+    reason = _refusal(installer, digest=None, signature=_sign(private, b"another file"), keys=(public,))
     assert reason and "signature" in reason
 
 
 def test_any_pinned_key_may_sign_so_a_key_can_be_rotated(installer):
     old, old_public = _pair()
     _, new_public = _pair()
-    assert update_verify.refusal(installer, digest=None, signature=_sign(old), keys=(new_public, old_public)) is None
+    assert _refusal(installer, digest=None, signature=_sign(old), keys=(new_public, old_public)) is None
 
 
 def test_a_malformed_key_or_signature_is_a_refusal_not_a_crash(installer):
-    assert update_verify.refusal(installer, digest=None, signature=b"short", keys=("nothex",))
-    assert update_verify.refusal(installer, digest=None, signature=b"\0" * 64, keys=("00" * 32,))
+    assert _refusal(installer, digest=None, signature=b"short", keys=("nothex",))
+    assert _refusal(installer, digest=None, signature=b"\0" * 64, keys=("00" * 32,))
 
 
 def test_the_release_asset_carries_its_digest_and_signature_link():
     release = {
         "assets": [
-            {"name": "Tessellate-Setup-9.9.9.exe", "browser_download_url": "https://github.com/x/Tessellate-Setup-9.9.9.exe", "size": 3, "digest": DIGEST},
-            {"name": "Tessellate-Setup-9.9.9.exe.sig", "browser_download_url": "https://github.com/x/Tessellate-Setup-9.9.9.exe.sig"},
+            {"name": "Tessellate-Setup-0.9.0.exe", "browser_download_url": "https://github.com/x/Tessellate-Setup-0.9.0.exe", "size": 3, "digest": DIGEST},
+            {"name": "Tessellate-Setup-0.9.0.exe.sig", "browser_download_url": "https://github.com/x/Tessellate-Setup-0.9.0.exe.sig"},
         ]
     }
     asset = routes_update._windows_asset(release)
     assert asset["digest"] == DIGEST
-    assert asset["signature_url"] == "https://github.com/x/Tessellate-Setup-9.9.9.exe.sig"
+    assert asset["signature_url"] == "https://github.com/x/Tessellate-Setup-0.9.0.exe.sig"
 
 
 # --- through the route: nothing is started that did not verify -------------
@@ -123,10 +135,10 @@ def _apply(client, app_state, monkeypatch, tmp_path, *, digest, served=BYTES, si
     monkeypatch.setattr(routes_update.sys, "platform", "win32")
     monkeypatch.setattr(routes_update.sys, "frozen", True, raising=False)
     monkeypatch.setattr(routes_update.update_verify, "PUBLIC_KEYS", keys)
-    assets = [{"name": "Tessellate-Setup-9.9.9.exe", "browser_download_url": "https://github.com/Braydenh563/Tessellate/releases/download/v9.9.9/Tessellate-Setup-9.9.9.exe", "size": len(served), "digest": digest}]
+    assets = [{"name": "Tessellate-Setup-0.9.0.exe", "browser_download_url": "https://github.com/Braydenh563/Tessellate/releases/download/v0.9.0/Tessellate-Setup-0.9.0.exe", "size": len(served), "digest": digest}]
     if sig_asset is not None:
-        assets.append({"name": "Tessellate-Setup-9.9.9.exe.sig", "browser_download_url": "https://github.com/Braydenh563/Tessellate/releases/download/v9.9.9/Tessellate-Setup-9.9.9.exe.sig"})
-    release = {"tag_name": "v9.9.9", "assets": assets}
+        assets.append({"name": "Tessellate-Setup-0.9.0.exe.sig", "browser_download_url": "https://github.com/Braydenh563/Tessellate/releases/download/v0.9.0/Tessellate-Setup-0.9.0.exe.sig"})
+    release = {"tag_name": "v0.9.0", "assets": assets}
 
     def fake_get(url, **kwargs):
         if "releases/latest" in url:
@@ -155,7 +167,7 @@ def test_a_download_that_does_not_match_its_digest_is_never_started(client, app_
     assert launched == []
     assert state["outcome"] == "failed"
     assert "installer" in state["step"].lower()
-    assert not (tmp_path / "Tessellate-Setup-9.9.9.exe").exists()
+    assert not (tmp_path / "Tessellate-Setup-0.9.0.exe").exists()
 
 
 def test_a_release_with_no_digest_is_never_started(client, app_state, monkeypatch, tmp_path):
@@ -191,16 +203,17 @@ def test_the_release_signature_is_what_the_app_verifies(tmp_path, monkeypatch):
     private = Ed25519PrivateKey.generate()
     seed = private.private_bytes(serialization.Encoding.Raw, serialization.PrivateFormat.Raw, serialization.NoEncryption()).hex()
     public = private.public_key().public_bytes(serialization.Encoding.Raw, serialization.PublicFormat.Raw).hex()
-    installer = tmp_path / "Tessellate-Setup-9.9.9.exe"
+    installer = tmp_path / "Tessellate-Setup-0.9.0.exe"
     installer.write_bytes(b"an installer" * 1000)
     monkeypatch.setenv("UPDATE_SIGNING_KEY", seed)
-    assert signer.main([str(installer)]) == 0
-    signature = (tmp_path / "Tessellate-Setup-9.9.9.exe.sig").read_bytes()
-    assert update_verify.refusal(installer, digest=None, signature=signature, keys=(public,)) is None
+    monkeypatch.setattr(signer, "pinned_keys", lambda: (public,))
+    assert signer.main(["--version", "0.9.0", str(installer)]) == 0
+    signature = (tmp_path / "Tessellate-Setup-0.9.0.exe.sig").read_bytes()
+    assert _refusal(installer, digest=None, signature=signature, keys=(public,)) is None
     monkeypatch.setenv("UPDATE_SIGNING_KEY", "")
-    assert signer.main([str(installer)]) == 1
+    assert signer.main(["--version", "0.9.0", str(installer)]) == 1
     monkeypatch.setenv("UPDATE_SIGNING_KEY", "not hex")
-    assert signer.main([str(installer)]) == 1
+    assert signer.main(["--version", "0.9.0", str(installer)]) == 1
 
 
 def test_the_owners_key_is_pinned_and_the_release_signs_and_uploads_the_signature():
@@ -210,6 +223,6 @@ def test_the_owners_key_is_pinned_and_the_release_signs_and_uploads_the_signatur
     assert update_verify.PUBLIC_KEYS and all(len(bytes.fromhex(k)) == 32 for k in update_verify.PUBLIC_KEYS)
     release = (root / ".github" / "workflows" / "release.yml").read_text(encoding="utf-8")
     assert "UPDATE_SIGNING_KEY: ${{ secrets.UPDATE_SIGNING_KEY }}" in release
-    assert "python packaging/sign_release.py dist/installer/Tessellate-Setup-*.exe" in release
+    assert "python packaging/sign_release.py --version \"$VERSION\" dist/installer/Tessellate-Setup-*.exe" in release
     assert "dist/installer/Tessellate-Setup-*.exe.sig" in release
     assert release.index("sign_release.py") < release.index("Upload installers to the release")

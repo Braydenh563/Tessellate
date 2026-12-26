@@ -11,6 +11,7 @@ things to get right before that.
 - [Verifying the release](#verifying-the-release)
 - [If something goes wrong](#if-something-goes-wrong)
 - [Re-releasing or patching a bad release](#re-releasing-or-patching-a-bad-release)
+- [Trying the updater's signature](#trying-the-updaters-signature)
 - [Version numbering](#version-numbering)
 
 ## Quick reference
@@ -41,7 +42,7 @@ git push origin v0.4.0
 #    Jobs run as: resolve-version, github-release, then
 #    build-windows-installer and build-linux-package in parallel
 #    (about 10 to 15 minutes each). When all are green, the .exe, the
-#    installer's .sig, the Linux .tar.gz and the Linux .zip are attached.
+#    installer's .sig and .vsig, the Linux .tar.gz and the Linux .zip are attached.
 ```
 
 Cannot push a tag from where you are working (a credential without tag-ref
@@ -122,7 +123,10 @@ what the bundle is made of. It publishes nothing.
 
 The release also needs the `UPDATE_SIGNING_KEY` repository secret. The installer
 is signed with it (`packaging/sign_release.py`), the app pins the public key
-(`core/update_verify.py`), and a release without the secret stops at that step.
+(`core/update_verify.py`), and a release without the secret stops at that step. So
+does one the app itself would refuse: the step reads its signatures back with the
+app's own check. The first release with a `.vsig` needs
+[the trial](#trying-the-updaters-signature) before it.
 
 ### 4. The week and the bad days still pass
 
@@ -186,7 +190,8 @@ after the release exists:
   `/DMyAppVersion=` the version in `src/tessellate/__init__.py`; it refuses a
   `TESSELLATE_VERSION` (the tag) that differs.
 - Signs the installer for the in-app updater, then uploads
-  `Tessellate-Setup-<version>-windows-x86_64.exe` and its `.sig` to the release.
+  `Tessellate-Setup-<version>-windows-x86_64.exe`, its `.sig` (the hash) and its
+  `.vsig` (the version and the hash) to the release.
   The WiX `.msi` steps are present but run only when the repository variable
   `TESSELLATE_MSI` is `on`: its toolkit's licence terms stopped the release build.
 
@@ -215,8 +220,8 @@ not as something you `pip install`; the reason is in the comment at the top of
    and confirm:
    - the description matches what you wrote in `CHANGELOG.md`, not GitHub's
      generic notes (a sign the header rename was missed);
-   - `Tessellate-Setup-<version>-windows-x86_64.exe`, its `.sig`, the Linux
-     `.tar.gz` and the Linux `.zip` are all attached.
+   - `Tessellate-Setup-<version>-windows-x86_64.exe`, its `.sig` and `.vsig`,
+     the Linux `.tar.gz` and the Linux `.zip` are all attached.
 3. **If you can reach a Windows machine, run the installer once.** The pipeline
    proves the build starts and serves its page, and the Package check proves a
    silent install works. Neither is a person double-clicking the installer on a
@@ -304,6 +309,57 @@ git push origin :refs/tags/v0.4.0
 Then fix the problem, bump to `0.4.1`, and go through the checklist again from the
 top. A version number burned on a bad build is cheap to skip, and not worth
 fighting the tag to reuse.
+
+## Trying the updater's signature
+
+The updater used to check only that the owner signed an installer, not which version
+it was, so someone who could edit the release listing could offer a genuine old
+installer as the newest. A second file, `.vsig`, signs the version and the hash
+together. Try it once, as a pre-release, before the first real release that has it.
+It takes a Windows machine with 0.8.0 installed. **Nothing here has been run yet.**
+
+1. On a branch, bump the version to `0.8.1` in every place in the checklist and push
+   it. The number is used up by the trial. It must be three plain numbers: the
+   app's version picker takes nothing else.
+2. Actions, **Release**, **Run workflow**: choose that branch, version `0.8.1`, and
+   tick **trial**. That makes a pre-release which is not "latest". Installs that
+   check for updates are still offered 0.8.0; people who turned on betas do see it.
+3. When it is green, check that the release has the `.exe`, `.exe.sig` and
+   `.exe.vsig`, and that `https://github.com/Braydenh563/Tessellate/releases/latest`
+   still opens 0.8.0.
+4. Download the three files into one folder. The first command must say `checked`,
+   the second must refuse the `.vsig`:
+
+   ```
+   python packaging/sign_release.py --check --version 0.8.1 <the .exe>
+   python packaging/sign_release.py --check --version 9.9.9 <the .exe>
+   ```
+
+5. On the 0.8.0 machine: Settings, About, pick v0.8.1 from the version list and
+   install it. It must install and reopen as 0.8.1. This is the old signature, read by
+   an app that knows only that one.
+6. In 0.8.1, pick v0.8.1 again and install it. It must install. This is the new one.
+7. Now the attack, on the trial release only. Take 0.8.0's `.exe` and `.exe.sig`,
+   rename both to 0.8.1's names, and upload them over the trial's, leaving its
+   `.vsig` alone (`gh release upload v0.8.1 <the two files> --clobber`). In 0.8.1,
+   install v0.8.1 once more. It must say the installer is not signed as the version it
+   was offered as, and nothing may be installed.
+8. Delete the trial release and its tag (the commands are under
+   [Re-releasing](#re-releasing-or-patching-a-bad-release)).
+
+If step 5 or 6 refuses, do not release: read Settings, Logs, and fix that first.
+
+### Ending the old signature
+
+An app takes the old `.sig` alone only for a version no newer than `HASH_ONLY_UP_TO`
+in `core/update_verify.py`, which names the one release that carries both: 0.9.0. If
+the first real release with a `.vsig` has another number, set it to that number. For
+the release after it, set it to `None`; a test goes red until you do. From then on
+the app installs nothing without a `.vsig`, so the version list can no longer go back
+to 0.8.0 or older, which have none. Those are downloaded from the releases page.
+
+Keep writing `.sig` after that, for as long as anyone may still be on 0.7.0 or
+0.8.0: it is the only signature those two can read.
 
 ## Version numbering
 
