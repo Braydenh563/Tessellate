@@ -67,6 +67,11 @@ with its owner named in the entry.
     number, before and after, not only the screens that were reported.)
     **The owner, ~10:48Z:** "also make sure that each sub session fo the hubs knows if it has a question it should ask its hub"
     (a rule in `agent_common.md`; both hubs tell their running workers now and name themselves in every brief).
+    **The owner, ~11:20Z** (asked whether to drop L-general-3210): "do whatever you think is best. Ill leave it to your
+    judgement, just make sure nothing is missing, it is all refined, it is all done, and it is the best possible app to use. do
+    research to help make your decision if necessary" (3210 closed, not built; the rows that waited for them decided or given to a
+    hub, only L-chat-920 still needs their own typing; design and scope calls are decided by the hubs with research, recorded, and
+    told, not asked; the decisions they have made already stand).
 1998. **The owner's order for the end of the work** (2026-12-26 ~09:48Z, then "take these words to heart"), word for word:
     "make sure nothing Ive said has been missed. after everything is closed. I want the absolute ultimate improvement and cleanup,
     and refinement, and optimisation and polish of the app that it has ever seen. I need you to go full sicko mode. Impress me. even
