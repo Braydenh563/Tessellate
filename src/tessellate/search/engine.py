@@ -1085,16 +1085,15 @@ _QUOTE_REACH = 600
 def _plain_quote(text: str, terms: list[str], width: int) -> str:
     """The quote with its markdown read ("Ingredients · 500g flour", not "## Ingredients - 500g flour"), as the
     Library's previews are; empty when the word is only in the markup (an address), which is quoted as written."""
-    lowered = text.lower()
-    at = next((found for found in map(lowered.find, terms) if found >= 0), -1)
+    finder = matched.Finder(terms)
+    at = finder.first(text)
     near = max(0, at - _QUOTE_REACH)
     start = max(text.rfind("\n", 0, near) + 1, near - _QUOTE_REACH)
     end = text.find("\n", max(at, 0) + _QUOTE_REACH)
     plain = plain_line(readable_embeds(unpictured(text[start : end if end >= 0 else None][: 4 * _QUOTE_REACH])))
     if at < 0:
         return clip_words(plain, width)
-    lowered = plain.lower()
-    at = next((found for found in map(lowered.find, terms) if found >= 0), -1)
+    at = finder.first(plain)
     return window_words(plain, max(0, at - width // 3), width) if at >= 0 else ""
 
 
