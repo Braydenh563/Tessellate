@@ -42,6 +42,7 @@ DOCK_MENU_WORDS = {
     "doc-text-size": "text size",
     "doc-line-spacing": "line spacing",
     "doc-toolbar-mode": "toolbar row",
+    "doc-line-numbers-row": "line numbers",
     "doc-code-wrap-row": "wrap",
     "doc-whitespace-row": "whitespace",
     "doc-minimap-row": "minimap",

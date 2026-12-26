@@ -300,7 +300,7 @@ HELP_TOPICS: list[dict] = [
             "## The status bar\n- The status bar counts characters, words, lines and reading time. An emoji is one character.\n"
             "- A code file shows lines, characters and language instead. Past 200 lines, the cursor's place adds how far through you are.\n"
             "- The type button lists file types; Markdown is rich text, a .mmd diagram opens beside its picture (Library, Diagrams).\n"
-            "- Code files show line numbers in a monospace face, and Tab and Shift+Tab indent.\n"
+            "- Line numbers (on for code): right-click the left edge, the ⋯ menu or {keys:palette}. Tab and Shift+Tab indent.\n"
             "- The status bar shows the indent (Spaces: 4 or Tabs). Press it to change it for that document, or detect it from the file."
         ),
         "badge": {"label": "Library", "tab": "library"},

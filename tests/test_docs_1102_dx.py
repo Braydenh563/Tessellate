@@ -143,3 +143,12 @@ def test_dx8_print_drops_the_renderers_chrome_and_keeps_blocks_whole():
         assert chrome in strip
     # Paper is cleaned by the same list (2026-12-22), so nothing has to hide it there.
     assert "${DOC_EXPORT_STRIP}, ${DOC_EXPORT_LIVE}" in documents_text().split("docExportClean.paper = ")[1][:200]
+
+
+def test_the_last_table_column_has_room_for_the_row_menu() -> None:
+    """Source text: the last cell pads for the menu, so its column floor adds that width."""
+    js = (ROOT / "frontend/js/documents-cm-load.js").read_text(encoding="utf-8")
+    assert 'const lastMin = "calc(var(--doc-table-col-min) + 1.75rem)";' in js
+    assert "minmax(${lastMin}, 1fr)" in js
+    theme = (ROOT / "frontend/js/documents-cm-theme.js").read_text(encoding="utf-8")
+    assert 'paddingRight: "calc(var(--space-4) + 1.75rem)"' in theme

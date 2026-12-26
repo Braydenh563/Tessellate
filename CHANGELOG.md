@@ -30,6 +30,9 @@ below). Versioning is `0.x` while the app stabilises.
 - A document can say when each part of it was written: "Dates in the text" in its history puts the day beside each part in Read, with the last change to it and whether an AI edit made it, however far a paragraph has moved since. Press a date for what changed then. A version's menu also opens its day on the calendar, among everything else written around it.
 - The Timeline over days with nothing in them says so and offers Show everything, where it said "Nothing here yet" and offered a new note.
 - Links between notes are links wherever a note is read: opened on the Timeline, in the bin, on a board, embedded in another note or shown under a chat step, `[[Call with Ines]]` was drawn with its brackets and could not be pressed.
+- Live tables: the last column is wide enough for its row menu, so a narrow screen no longer breaks its header mid-word.
+- Find in a document or note moves no text in a wide window (only a match on the first lines makes room), and its field sits level with its buttons.
+- Line numbers: right-click or hold the page's left edge, or use the ⋯ menu's Page and toolbar, or type line numbers in the command list.
 - A refusal to use an online model names the switch as Settings writes it, Keep Atlas on this machine, and the Guide's Two windows help names the three buttons.
 - The Timeline's Year view reads up to 40,000 items and says where it starts when a year holds more; its day numbers stay readable on any category colour you pick.
 - The side panel's drag handle no longer lies on the edge of the notes list and its scrollbar, and the focus ring on the Dashboard's quick buttons is whole at the right edge.

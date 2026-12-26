@@ -11,13 +11,13 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | graph | 0 | 2 | 0 | 0 | 7 | 2 |
 | chat | 0 | 46 | 6 | 1 | 15 | 52 |
 | whiteboard | 0 | 2 | 0 | 0 | 3 | 2 |
-| documents | 0 | 5 | 0 | 0 | 2 | 5 |
+| documents | 0 | 4 | 0 | 0 | 2 | 4 |
 | mindmap | 0 | 11 | 2 | 0 | 7 | 13 |
 | ui-modernisation | 0 | 27 | 0 | 0 | 23 | 27 |
 | timeline | 0 | 0 | 0 | 0 | 4 | 0 |
 | world-class | 0 | 17 | 18 | 0 | 10 | 35 |
 | general | 0 | 96 | 5 | 2 | 21 | 101 |
-| all | 0 | 206 | 31 | 3 | 92 | 237 |
+| all | 0 | 205 | 31 | 3 | 92 | 236 |
 
 ## Dispatch
 
@@ -99,9 +99,8 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 
 ## documents
 - [ ] **L-documents-237** `documents` blocked-hardware, M: Typing inside an inline mark in a note box redraws the mark and CodeMirror's selection write forces a layout per key: keep the caret's mark DOM stable while typing in it. From lane LG, owner 0.8.0 log: keydown in #capture after 157ms, panel-movable oninput 71ms (forced 44). Evidence: 4x, scratchpad lg/tracetype.js: plain lines 3 forced layouts (7 ms) over two lines; lines with **bold** and a link 12 forced (65 ms), all in CodeMirror updateSelection after the live preview redraws the caret's marks; total style+layout 583 vs 285 ms Lane pf re-measure (4x, 16 keys inside a bold span, stack trace): the highlighter's inner span is replaced each key (the `cm-md-strong` wrapper and the line are kept), but only 1 Layout plus 1 style recalc came from `updateSelection` and 14 forced in all (54ms); the owner log's 12 forced / 65ms did not reproduce with this line, so the cause stays open. Lane MK, 2026-12-13 (4x CPU, LG's case rebuilt as an untracked probe: #entry-content in Capture and #entry-edit-content, line `Some **bold words here** and [a link](url) end`, 30 keys each): every forced layout is CodeMirror's `updateSelection` -> `Selection.collapse` (codemirror.min.js 8:46320), one per reveal flip as the caret crosses a mark boundary (bold 6 to 7 Layouts, link 6, both 7; plain 1); typing inside a mark forces nothing (bold inside 2 forced, 0 to 2 ms, plain 3); the live plugin already rebuilds only on a flip (documents-cm.js:1418). The forced layout is the frame's own layout pulled forward, not extra: style+layout across a marked line 247 vs 221 ms plain (Capture), 221 vs 217 (edit form); arrows only 36 vs 22, 49 vs 16 (the markers' own reflow); task 1854 vs 1620 ms, key p50 40 vs 32 ms. LG's 583 vs 285 total did not reproduce. The owner's `panel-movable oninput (forced 44)` is the same collapse, run in CodeMirror's MutationObserver microtask and billed by LoAF to the first `input` listener (panel-movable.js:1244). Needs the owner's Windows trace to find what makes the 157 ms key. Checked 2026-12-21 (w-hw-rest): not doable here; it needs a real GPU raster; Chromium here is software-rasterised (drawImage and layerize cost differ by an order), so a number measured here cannot decide the row.
-- [ ] **L-documents-4202** `documents` open, M: Documents: the other '/' templates still paste plain markdown. From owner's messages of 2026-12-22 to 26, checked by hub 13's agent 2026-12-26. Evidence: message 184: maths, charts and links are cards; name the remaining templates first, then build. Still markdown in a note's editor, read from editor.js and not yet checked on screen: table, callouts and toggle, columns, contents, code block, graph, notes table, saved search, section graph, diagram
+- [ ] **L-documents-9300** `documents` open, S: Note editor: Ctrl+F with a writing-check popup open opens the page search, not the note's Find. From w-docfind-1226, noticed on screen. Evidence: 1440: a note's edit box, a writing-check popup menu holds focus, Ctrl+F opens the page search instead of the note's Find (keys reach only the editor's own keymap).
 - [ ] **L-documents-7840** `documents` open, S: Code editor lines take no per-line text direction (right to left). From w-devicerows RTL pass. Evidence: CodeMirror document lines; needs perLineTextDirection, not in the vendored build as far as checked (unverified) Owned by hub A (2026-12-26); not to be fixed from the device rows.
-- [ ] **L-documents-7910** `documents` open, S: The code panel's question box answers about the open file alone: 'how do I change the theme' there is read as a question about the code, with no way on to the app's help. From w-onebox-1226. Evidence: documents-codekit.js docAssistAsk posts to /documents/{id}/code-assist, which reads the open file only
 - [ ] **L-documents-8500** `documents` open, S: Opening Find moves no text down in a document or a code file, its field sits in the middle of the bar, and the line numbers' switch is easy to find. From owner 2026-12-26. Evidence: INBOX 1999, 16:30Z
 - [ ] **L-documents-8501** `documents` open, S: Offer to treat a .py document as Python, and dock its output under the code. From owner 2026-12-26, design page, yes. Evidence: INBOX 1999 16:14Z; set B P17
 

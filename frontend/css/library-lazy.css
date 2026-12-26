@@ -13915,7 +13915,19 @@ input[type="color"].wb-mixed {
   grid-template-columns: var(--target-min) minmax(0, 1fr) auto;
   align-items: center;
   gap: var(--space-1) var(--space-2);
-  padding: var(--space-2);
+}
+
+/* The library's own `2px 6px 4px` and `.2em .6em .2em 0` outrank a plain rule and left the row off the bar's middle. */
+:is(.doc-editor, .note-surface) .cm-editor .cm-panel.cm-search {
+  padding: var(--space-1) var(--space-2);
+}
+
+:is(.doc-editor, .note-surface) .cm-editor .cm-panel.cm-search :is(input, button, textarea, label) {
+  margin: 0;
+}
+
+:is(.doc-editor, .note-surface) .cm-search .menu-wrap {
+  display: flex;
 }
 
 :is(.doc-editor, .note-surface) .cm-search [hidden] {
@@ -13960,6 +13972,7 @@ input[type="color"].wb-mixed {
 /* A field of lines (docFindRows): as tall as its lines, scrolled sideways as a one-line field is, no handle and no bar. */
 textarea.field-lines,
 :is(.doc-editor, .note-surface) .cm-search textarea.cm-textfield {
+  align-self: center;
   inline-size: 100%;
   min-block-size: var(--target-min);
   padding-block: calc((var(--target-min) - 1lh) / 2 - 1px);
@@ -14059,7 +14072,7 @@ textarea.field-lines,
 
   :is(.doc-editor, .note-surface) .cm-editor .cm-panel.cm-search button[name="close"] {
     position: absolute;
-    inset-block-start: var(--space-2);
+    inset-block-start: var(--space-1);
     inset-inline-end: var(--space-2);
   }
 
@@ -14075,12 +14088,8 @@ textarea.field-lines,
   }
 }
 
-/* The text starts below the floating panel (its height with the Replace row, set by docFindPanel), so the first lines scroll clear of it. */
-:is(.doc-editor, .note-surface) .cm-editor {
-  --doc-find-clear: var(--space-4);
-}
-
-:is(.doc-editor, .note-surface) .cm-editor:has(.cm-search) .cm-content {
+/* Room above the text, only while docFindPanel asks for it: a narrow pane, or a match on the first lines that cannot scroll clear. */
+:is(.doc-editor, .note-surface) .cm-editor[data-find-room] .cm-content {
   padding-block-start: var(--doc-find-clear);
 }
 
