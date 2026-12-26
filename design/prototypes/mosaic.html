@@ -120,11 +120,13 @@ for(const l of SRC.trim().split("\n")){if(l[0]==="#"){const[n,g]=l.slice(2).spli
 /* One tile is laid per district in turn, as the year went. A laid tile is never moved; a new one takes the nearest free space to its district. */
 /* Each district has its own column, half of them growing up from the middle and half down. It cannot fragment, and a laid tile never moves. */
 const used=new Set;
-const size=b=>b.startsWith("- ")?[1,2]:b.length>115?[2,2]:b.length>55?[2,1]:[1,1];
-function lay(n,fixed){const[w,h]=fixed||size(n.b),d=n.d;for(let r=0;;r++)for(let c=0;c+w<=d.W;c++){
+const fit=(b,t)=>b.startsWith("- ")?[1,2]:b.length>115?[2,2]:b.length>55?[2,1]:[1,1];
+/* a long word gets a wider tile, never smaller type */
+const size=n=>{const[w,h]=fit(n.b);return[t9(n.t)?2:w,h]},t9=t=>t.split(/\s+/).some(x=>x.length>9);
+function lay(n,fixed){const[w,h]=fixed||size(n),d=n.d;for(let r=0;;r++)for(let c=0;c+w<=d.W;c++){
  const x=d.x0+c,y=d.up?-r-h:r,cells=[];for(let a=0;a<w;a++)for(let b=0;b<h;b++)cells.push(x+a+","+(y+b));
  if(cells.some(k=>used.has(k)))continue;cells.forEach(k=>used.add(k));return Object.assign(n,{x,y,w,h})}}
-function layAll(){const cols=Math.ceil(D.length/2),cells=D.reduce((a,d)=>a+d.notes.reduce((b,n)=>{const[w,h]=size(n.b);return b+w*h},0),0),W=Math.max(5,Math.round(Math.sqrt(cells*1.8)/cols));
+function layAll(){const cols=Math.ceil(D.length/2),cells=D.reduce((a,d)=>a+d.notes.reduce((b,n)=>{const[w,h]=size(n);return b+w*h},0),0),W=Math.max(5,Math.round(Math.sqrt(cells*1.8)/cols));
  D.forEach((d,i)=>{d.W=W;d.up=i<cols;d.x0=(i%cols)*W;lay(d.head={d},W>6?[W,2]:[2,1])});
  const most=Math.max(...D.map(d=>d.notes.length));for(let i=0;i<most;i++)D.forEach(d=>{const n=d.notes[i];if(n){n.k=N.length;lay(n);N.push(n)}})}
 /* Your own files stay on this page: nothing is sent or saved. A folder, else the first #tag, names the district. */
