@@ -30,7 +30,7 @@ BEFORE_THE_STACK = set(
     doc-comment-body doc-dictionary-body doc-embed-block-body doc-prose-panel faded-card farewell-card finder-card
     first-steps from-notes-body graph-controls-body graph-pane-body graph-popup-body inbox-body lan-panel library-board-card
     lightbox-doc-body lock-card lock-forgot-card log-term-body markdown-body mm-body msg-body nm-body nmb-body
-    note-embed-body notes-rail-body notif-body notif-panel notif-steps palette-body plan-steps reply-note-card reminders-card sidebar-panel skill-fact-panel
+    note-embed-body notes-rail-body notif-body notif-panel notif-steps plan-steps reply-note-card reminders-card sidebar-panel skill-fact-panel
     timeline-row-body tool-preview-body tour-block-panel tour-card web-panel
     """.split()
 )

@@ -24,23 +24,12 @@ def test_boards_picker_drops_default_row_while_gallery_counts_none():
 PALETTE = (ROOT / "frontend/js/app-palette.js").read_text()
 
 
-def test_palette_offers_three_matching_notes_after_commands():
-    # The rows moved to palette-objects.js (L-general-177); the count stays three.
-    assert "PALETTE_NOTE_ROWS = 3" in (ROOT / "frontend/js/palette-objects.js").read_text()
-    # Commands first, then the notes, then the hand-off row; a typed sentence
-    # (more than two words), or one no command is named by, leads with the notes
-    # instead, and the notes are never in both places (`lead`).
-    assert "...(lead ? noteRows : []), ...shownCommands, ...(lead ? [] : noteRows), handoff" in PALETTE
-    # L-general-177: the box asks every kind, so no `kind=note` narrows the request.
-    assert "&limit=${PALETTE_NOTE_ASK}" in PALETTE and "kind=note&limit=${PALETTE_NOTE_ASK}" not in PALETTE
-
-
 def test_palette_focuses_before_it_draws_the_catalogue():
-    body = PALETTE.split("async function openPalette(opts)")[1].split("function closePalette")[0]
-    assert body.index('$("palette-input").focus()') < body.index("renderPalette($(\"palette-input\").value)")
+    body = (ROOT / "frontend/js/search.js").read_text(encoding="utf-8").split("function openFinder(")[1].split("function closeFinder")[0]
+    assert body.index("input.focus();") < body.index("finderSearch();")
     assert "requestAnimationFrame" not in body
-    # A late usage answer must not draw 108 rows into a closed palette.
-    assert 'classList.contains("hidden")) return;' in body and 'renderPalette("", next)' in body
+    # A late usage answer must not draw into a closed box.
+    assert 'classList.contains("hidden") && finderState.drawn' in (ROOT / "frontend/js/search.js").read_text(encoding="utf-8")
 
 
 def test_system_log_lines_do_not_count_as_unread():
@@ -58,10 +47,6 @@ def test_more_carries_the_reminders_due_count():
     assert "function phoneMoreDueCount" in shell
     # The reminders fetch repaints More, or the badge would wait for a run.
     assert "  syncPhoneMoreRuns();" in rem
-
-
-def test_palette_note_rows_are_lexical_only():
-    assert "words.every((w) => text.includes(w))" in PALETTE
 
 
 def test_redo_waits_for_an_undo_still_settling():

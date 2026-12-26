@@ -47,12 +47,13 @@ def _ranked(query: str, rows: list[dict]) -> list[str]:
     if not node:
         pytest.skip("node is not installed")
     script = (
+        r"const escapeForFind = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');" "\n"
         "const PALETTE_ALIASES = {}; const PALETTE_FILLER = new Set();\n"
         "const paletteUsage = new Map(); const PALETTE_WHY = [];\n"
         "const meaningAlts = () => null, meaningHolds = () => false, meaningCloseness = () => 0,"
         " meaningMissing = () => 0, meaningWords = (t) => String(t).split(/\\s+/).filter(Boolean);\n"
         "const palettePrefixPicks = () => ({}); const paletteFeature = (r) => r.label;\n"
-        + "".join(_function(f) for f in ("paletteText", "paletteName", "paletteTarget", "paletteWords", "paletteHolds", "paletteScore", "paletteVocab",
+        + "".join(_function(f) for f in ("paletteText", "paletteName", "paletteTarget", "paletteWords", "paletteHolds", "paletteStarts", "paletteNamed", "paletteScore", "paletteVocab",
                                           "paletteTier", "paletteWhy", "paletteRanked"))
         + f"\nconst rows = {json.dumps(rows)};\n"
         f"console.log(JSON.stringify(paletteRanked(rows, {json.dumps(query)}).map((r) => r.label)));\n"

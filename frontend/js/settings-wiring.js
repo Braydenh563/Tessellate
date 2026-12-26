@@ -671,10 +671,10 @@ document.addEventListener("keydown", (e) => {
       }
     }
   }
-  if (e.key === "Escape" && !$("palette-overlay").classList.contains("hidden")) {
-    //: Asked first: it opens over every layer below. A '?' open on its foot
-    //: takes this press for itself (`menus.js` marks it spent).
-    if (!e.helpPopoverSpent) closePalette();
+  if (e.key === "Escape" && !$("finder-overlay").classList.contains("hidden")) {
+    //: Asked first: it opens over every layer below. Once search.js is in, its own capture handler answers. A '?' open
+    //: on the box takes this press for itself (`menus.js` marks it spent).
+    if (!e.helpPopoverSpent) closeFinder();
     return;
   }
   if (e.key === "Escape" && !$("notif-panel").classList.contains("hidden")) {
@@ -1183,8 +1183,7 @@ let tabJumpArmedAt = 0;
 //: because the tab switch that follows does not depend on the save landing.
 function closeOverlaysForChord() {
   if (settingsModalOpen()) closeSettingsModal();
-  const palette = $("palette-overlay");
-  if (palette && !palette.classList.contains("hidden")) closePalette();
+  if (!$("finder-overlay").classList.contains("hidden")) closeFinder();
   const sketch = $("sketch-overlay");
   if (sketch && !sketch.classList.contains("hidden")) closeSketch();
   //: Atlas's sheet, when it is open (settings.js owns the closer).
@@ -1815,41 +1814,46 @@ function singleKeysOn() {
   }
 }
 
-//: Ctrl+K types ahead while the lazy palette loads (CI, 2026-10-06): the overlay opens at once, inside the keydown
-//: (`{ toggle }` from the chord: lazy `runShortcut` lost the words, PR 333); app-palette.js keeps them and runs an Enter.
+//: One box, two doors (L-general-8506). Words typed while its files load are kept: the overlay opens at once, inside
+//: the keydown (CI, 2026-10-06; lazy `runShortcut` lost the words, PR 333), and search.js reads `findEarly`.
 {
-  const load = window.openPalette;
-  window.openPalette = (...args) => {
-    if (args[0]?.toggle && !$("palette-overlay").classList.contains("hidden")) return closePalette();
-    const input = $("palette-input");
-    if (!window.paletteEarly) {
-      //: What was selected, before the palette's box takes the focus (Count
-      //: words and Insert template act on it, app-palette.js `paletteCaught`).
+  const load = window.openFinder;
+  window.openPalette = (opts) => window.openFinder("", opts);
+  window.openFinder = (words = "", opts = {}) => {
+    surfaceBuild("finder");
+    const overlay = $("finder-overlay");
+    const input = $("finder-input");
+    const open = !overlay.classList.contains("hidden");
+    if (open && opts.toggle) return closeFinder();
+    let early = window.findEarly;
+    if (!open) {
+      //: What was selected, before the box takes the focus (app-palette.js `paletteCaught`).
       const held = window.getSelection();
       const range = held?.rangeCount ? held.getRangeAt(0).cloneRange() : null;
-      const early = (window.paletteEarly = { returnFocus: document.activeElement, selection: String(held || ""), range });
+      early = window.findEarly = { returnFocus: document.activeElement, selection: String(held || ""), range };
       early.onKey = (e) => e.key === "Enter" && (e.preventDefault(), (early.enter = true));
-      input.value = "";
+      input.value = words;
       input.addEventListener("keydown", early.onKey);
-      $("palette-overlay").classList.remove("hidden");
+      overlay.classList.remove("hidden");
       input.focus();
     }
-    // Still set after the load: the file never came, so close it here.
-    //: Escape before the file arrives: close at once; `cancelled` stops the late open (app-palette.js).
-    window.closePalette ||= () => {
-      const early = window.paletteEarly;
-      if (early) early.cancelled = true;
+    const shut = () => {
       input.removeEventListener("keydown", early?.onKey);
-      $("palette-overlay").classList.add("hidden");
+      overlay.classList.add("hidden");
       early?.returnFocus?.focus?.();
     };
-    return load(...args).finally(() => {
-      const early = window.paletteEarly;
-      if (!early) return;
-      window.paletteEarly = null;
-      input.removeEventListener("keydown", early.onKey);
-      $("palette-overlay").classList.add("hidden");
-      early.returnFocus?.focus?.();
+    //: Escape before the file arrives: close at once; `cancelled` stops the late open (search.js).
+    window.closeFinder ||= () => {
+      const waiting = window.findEarly;
+      if (waiting) waiting.cancelled = true;
+      shut();
+    };
+    //: Still set after the load: the file never came, so close it here.
+    return load(words, opts).finally(() => {
+      early?.onKey && input.removeEventListener("keydown", early.onKey);
+      if (!window.findEarly) return;
+      window.findEarly = null;
+      shut();
     });
   };
 }

@@ -85,10 +85,8 @@ def test_the_lock_tier_is_the_top_and_the_splash_its_top():
 
 
 def test_ctrl_k_palette_opens_over_every_panel_and_dialog():
-    """L-general-881: `#palette-overlay` sat at the panel layer (42) under Find
-    anything (63) and Settings, and took focus there unseen. It is now the
-    finder's tier (drawn later in the page, so over it) and under the confirm."""
-    pal = z_of("#palette-overlay")
-    assert pal == z_of(".finder-overlay")
+    """L-general-881: the palette sat at the panel layer (42) under Find anything and Settings, and took focus there
+    unseen. Ctrl+K opens the Find box now (L-general-8506): over the dialogs and under the confirm."""
+    pal = z_of(".finder-overlay")
     assert pal > z_of(".modal-overlay")
     assert pal < z_of(".modal-overlay.confirm-overlay")

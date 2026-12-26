@@ -11,7 +11,6 @@ with filters. Each help names the other, and so does the Guide topic.
 from __future__ import annotations
 
 from pathlib import Path
-from tests._guide import guide
 
 ROOT = Path(__file__).resolve().parents[1]
 HTML = (ROOT / "frontend" / "index.html").read_text(encoding="utf-8")
@@ -22,17 +21,9 @@ def _block(open_tag: str) -> str:
     return HTML[at : HTML.index("</div>", at)]
 
 
-def test_the_palette_help_points_to_find_anything() -> None:
-    block = _block('id="palette-help"')
-    assert "Find anything searches all you keep" in block and 'data-keys="findAnything"' in block
-
-
-def test_find_anything_help_points_to_the_palette() -> None:
-    assert "command palette" in guide("find-anything", "search")
-
-
 def test_the_guide_topic_says_which_is_for_what() -> None:
+    """Two searches were two boxes; they are one (L-general-8506), and the Guide says so."""
     from tessellate.ai.help_topics_more import MORE_TOPICS  # noqa: PLC0415
 
     body = next(t["body"] for t in MORE_TOPICS if t["id"] == "find-anything")
-    assert "The command palette (Ctrl+K) is for commands and places" in body
+    assert "{keys:palette} opens this same box" in body and "Search everything for" not in body

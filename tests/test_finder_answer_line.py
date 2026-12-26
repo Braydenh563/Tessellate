@@ -19,5 +19,6 @@ def test_the_answer_has_the_list_inset():
 
 def test_a_sum_is_worked_out_with_the_calculator_route():
     js = app_js_text()
-    body = js.split("async function finderAnswerLine", 1)[1].split("async function finderSearch", 1)[0]
+    #: A sum is the box's first row now (L-general-8506), not the line a question gets.
+    body = js.split("function paletteUtilityAnswer", 1)[1][:2400]
     assert "/utilities/work?q=" in body and "copyToClipboard" in body

@@ -35,7 +35,7 @@ def test_notifications_take_focus_on_open_and_give_it_back_on_close():
 def test_every_overlay_closer_names_a_fallback():
     for name, fallback in (
         ("settings.js", '"#settings-btn"'),
-        ("app-palette.js", "aria-selected='true'"),
+        ("search.js", "aria-selected='true'"),
         ("onboarding.js", "aria-selected='true'"),
         ("tour.js", "aria-selected='true'"),
     ):

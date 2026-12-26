@@ -326,23 +326,24 @@ async function doors(out) {
   out.key = await started();
   out.asked = {};
   for (const typed of ['screensaver', 'screen saver', 'lock screen picture', 'Screensaver']) {
+    //: Both doors open the one box; the palette's is still what the Ctrl+K chord and the menus call.
     await page.evaluate(() => openPalette());
-    await page.waitForSelector('#palette-input');
-    await page.fill('#palette-input', typed);
-    await wait(page, 500);
-    const palette = await page.$$eval('#palette-list [role="option"] .rich-picker-label', (rows) => rows.slice(0, 2).map((row) => row.textContent.trim()));
+    await page.waitForSelector('#finder-input');
+    await page.fill('#finder-input', typed);
+    await wait(page, 1500);
+    const palette = await page.$$eval('#finder-results .finder-row-title', (rows) => rows.slice(0, 2).map((row) => row.textContent.trim()));
     await page.keyboard.press('Escape'); await wait(page, 200);
     await page.evaluate(() => openFinder());
     await page.waitForSelector('#finder-input');
     await page.fill('#finder-input', typed);
     await wait(page, 1500);
-    const finder = await page.$$eval('#finder-results button', (rows) => rows.slice(0, 2).map((row) => row.innerText.split('\n')[0].trim()));
+    const finder = await page.$$eval('#finder-results .finder-row-title', (rows) => rows.slice(0, 2).map((row) => row.textContent.trim()));
     out.asked[typed] = [palette, finder];
     if (typed === 'lock screen picture') { await page.locator('#finder-results button').first().click(); out.finder = await started(); }
     else { await page.keyboard.press('Escape'); await wait(page, 200); }
   }
   await page.evaluate(() => openPalette());
-  await page.fill('#palette-input', 'screensaver'); await wait(page, 400);
+  await page.fill('#finder-input', 'screensaver'); await wait(page, 1500);
   await page.keyboard.press('Enter');
   out.palette = await started();
   // The lock's own menu, by the right button and by the keyboard's menu key; the button shows once there is a password.

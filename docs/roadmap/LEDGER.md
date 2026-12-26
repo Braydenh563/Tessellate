@@ -16,8 +16,8 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | ui-modernisation | 0 | 27 | 0 | 0 | 23 | 27 |
 | timeline | 0 | 0 | 0 | 0 | 4 | 0 |
 | world-class | 0 | 9 | 5 | 0 | 18 | 14 |
-| general | 0 | 66 | 3 | 0 | 21 | 69 |
-| all | 0 | 161 | 11 | 1 | 106 | 172 |
+| general | 0 | 65 | 3 | 0 | 21 | 68 |
+| all | 0 | 160 | 11 | 1 | 106 | 171 |
 
 ## Dispatch
 
@@ -210,7 +210,6 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-general-8512** `general` open, M: Importing the same document twice says it is already here and offers to open it (warn, do not block). From roam-sonnet4 2026-12-26. Evidence: routes_documents.py import_document: importing butts.md twice made documents 2 and 3, identical, nothing said
 - [ ] **L-general-8504** `general` open, M: A calendar series from a zone whose clocks change on other days than yours comes in once; a reminder that keeps its zone would repeat it. From roam review 2026-12-26. Evidence: core/ics_series.py
 - [ ] **L-general-8505** `general` partly, L: Rooms: a page that gathers everything about one thing, built on the entity page. Built 2026-12-26: the page, what is new, tick off with Undo, any name can have one, private notes left out, about 100 ms on 5,000 notes. Left: a blind tester's try, and the way in from Find (L-general-8506). From owner 2026-12-26, design page, yes. Evidence: INBOX 1999 16:14Z; set B C05
-- [ ] **L-general-8506** `general` open, M: One Find box where the notebook ranks above commands. From owner 2026-12-26, design page, yes. Evidence: INBOX 1999 16:14Z; set B P03
 - [ ] **L-general-8507** `general` open, M: Still open: every loose end in one list. From owner 2026-12-26, design page, yes. Evidence: INBOX 1999 16:14Z; set A loops
 - [ ] **L-general-8508** `general` open, M: A person, not a form, and one page on them before you meet. From owner 2026-12-26, design page, yes. Evidence: INBOX 1999 16:14Z; set A contact; set B C14
 - [ ] **L-general-8509** `general` open, M: A meeting is a page: timed agenda, notes, decisions and actions. From owner 2026-12-26, design page, yes. Evidence: INBOX 1999 16:14Z; set B P22

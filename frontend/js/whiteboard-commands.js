@@ -621,8 +621,7 @@
         .then((got) => {
           if (wbActReading.q !== q || !got.act) return;
           wbActReading.act = got.act;
-          const field = $("palette-input");
-          if (!$("palette-overlay").classList.contains("hidden") && field.value.trim() === q) renderPalette(field.value);
+          if ($("finder-input")?.value.trim() === q && typeof finderState !== "undefined") finderState.refresh?.();
         })
         .catch(() => {});
       return null;

@@ -40,7 +40,7 @@ def test_settle_lives_in_the_lazy_file_and_settings_loads_it():
 
 def test_every_closer_the_hook_calls_is_a_global_function():
     names = re.findall(r'\["[\w-]+", "(close\w+)"\]', LAZY)
-    assert len(names) >= 6
+    assert len(names) >= 5  # the palette and Find anything are one box (L-general-8506)
     everything = "\n".join(p.read_text(encoding="utf-8") for p in JS.glob("*.js"))
     for name in names:
         #: A wrapped file (W29 carve) defines it inside and exports it on window.

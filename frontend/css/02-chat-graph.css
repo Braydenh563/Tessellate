@@ -1307,79 +1307,9 @@ body.graph-fullscreen-on .sidebar-panel {
     border-color: transparent;
   }
 }
-/* --- Wave F: command palette --------------------------------------------------- */
-#palette-overlay {
-  position: fixed;
-  inset: 0;
-  background: var(--scrim);
-  backdrop-filter: blur(4px);
-  display: flex;
-  justify-content: center;
-  align-items: flex-start;
-  padding-top: 12vh;
-  /* Ctrl+K works over any open panel or dialog (L-general-881): the palette's
-     tier is the finder's (later in the page, so it draws over it), under the
-     confirm tier. At the panel layer it opened underneath Settings. */
-  z-index: calc(var(--layer-over-modal) + 1);
-}
-#palette-card {
-  width: min(44rem, 92vw);
-  padding: var(--space-5);
-  background: var(--modal-bg);
-}
-/* These id rules outrank the generic .hidden helper, restate it. */
-#palette-overlay.hidden,
+/* An id rule outranks the generic .hidden helper, restate it. */
 #sketch-overlay.hidden {
   display: none;
-}
-.palette-head {
-  display: flex;
-  align-items: center;
-  gap: var(--space-2);
-  margin-bottom: var(--space-3);
-}
-.palette-head > .search-field {
-  flex: 1;
-  min-width: 0;
-}
-#palette-input {
-  font-size: var(--text-body);
-}
-/* A rich picker (rich-picker.js, DESIGN.md's recipe index): the list and,
-   from 44rem, the chosen row beside it. The rows, the group headings, the
-   keycaps, the lit row and the pane are the recipe's, drawn by the same
-   builders as the "/" menu; only the frame and the height are the
-   palette's. */
-.palette-body {
-  display: flex;
-  align-items: stretch;
-  min-height: 0;
-  border-radius: var(--radius-md);
-  overflow: hidden;
-}
-#palette-list {
-  flex: 1 1 auto;
-  min-width: 0;
-  max-height: 46vh;
-}
-#palette-preview {
-  width: 16rem;
-  max-height: 46vh;
-}
-@media (max-width: 43.99rem) {
-  #palette-preview {
-    display: none;
-  }
-}
-#palette-list li.palette-empty {
-  padding: var(--space-2) var(--space-3);
-}
-.palette-hint {
-  font-size: var(--text-sm);
-  margin: var(--space-2) 0 0;
-}
-.palette-hint-more {
-  margin-inline-start: var(--space-1);
 }
 /* --- Wave F: mobile / PWA responsive pass --------------------------------------- */
 @media (max-width: 599.98px) {

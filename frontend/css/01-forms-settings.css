@@ -2278,8 +2278,7 @@ button:not(.ghost) > .spinner {
    can render nearly invisible. This recipe's own buttons keep the ring. */
 .dialog-head .dialog-head-btn.ghost:focus-visible,
 .dialog-head-actions > .dialog-head-btn.ghost:focus-visible,
-.popover-head > .popover-close.ghost:focus-visible,
-.palette-head > .dialog-head-btn.ghost:focus-visible {
+.popover-head > .popover-close.ghost:focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: 2px;
 }

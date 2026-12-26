@@ -15,7 +15,6 @@ plural, opens that place; a note or an act that only mentions it follows.
 
 from __future__ import annotations
 
-import re
 from pathlib import Path
 
 import pytest
@@ -47,18 +46,11 @@ def test_the_place_a_word_names_is_first(typed: str, place: str) -> None:
 
 
 def test_find_anything_puts_the_named_place_above_content() -> None:
-    """Source text: finderActions needs the app's global scope and DOM; the palette sweep checks the row order in a browser."""
-    search = _js_scope.unwrapped((JS / "search.js").read_text(encoding="utf-8"))
-    actions = search[search.index("function finderActions(") :][:1600]
-    assert re.search(r"place: Boolean\(command\.place\)", actions)
-    sorted_ = search[search.index("function finderSorted(") :][:900]
-    assert "b.place" in sorted_ and "a.place" in sorted_
-    start = search.index("function finderRender(")
-    render = search[start : search.index("\n}\n", start)]  # the whole function: it grew past the old 4000-character window
-    assert "rows = [...rows].sort((a, b) => finderGroupAt(a) - finderGroupAt(b));" in render
-    group_at = search[search.index("function finderGroupAt(") :][:200]
-    assert "if (hit.place) return -1;" in group_at
-    assert 'hit.place ? "k:place"' in render and 'hit.place ? "Go to"' in render
+    """Source text: the matcher needs the app's global scope; test_one_find_1226.py runs the order itself in node."""
+    order = (JS / "find-order.js").read_text(encoding="utf-8")
+    assert "row.picked || row.place || row.told" in order
+    assert "Number(Boolean(b.place)) - Number(Boolean(a.place))" in order
+    assert 'row.place ? "Go to"' in (JS / "find-box.js").read_text(encoding="utf-8")
     palette = _js_scope.unwrapped((JS / "app-palette.js").read_text(encoding="utf-8"))
     ranked = palette[palette.index("function paletteRanked(") :][:2400]
     assert "place: s.score === 5" in ranked

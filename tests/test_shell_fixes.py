@@ -5,6 +5,7 @@ keep the wiring from being removed.
 """
 
 import json
+import re
 import shutil
 import subprocess
 from pathlib import Path
@@ -12,7 +13,6 @@ from pathlib import Path
 import pytest
 
 from tests._app_js import app_js_text, frontend_text
-from tests import _js_scope
 
 ROOT = Path(__file__).resolve().parent.parent
 
@@ -132,13 +132,13 @@ def test_an_import_that_made_nothing_still_says_what_happened():
 
 def test_palette_is_a_combobox_with_a_live_count():
     html = (ROOT / "frontend" / "index.html").read_text(encoding="utf-8")
-    start = html.index('<input id="palette-input"')
-    field = html[start : html.index(">", html.index("aria-autocomplete", start))]
-    for attr in ('role="combobox"', 'aria-expanded="true"', 'aria-haspopup="listbox"', 'aria-controls="palette-list"'):
+    start = html.index('<input type="search" id="finder-input"')
+    field = html[start : html.index(">", html.index("spellcheck", start))]
+    for attr in ('data-suggest-pane="finder-results"', 'aria-label="Find anything"'):
         assert attr in field
-    assert 'id="palette-count" class="visually-hidden" role="status" aria-live="polite"' in html
-    js = _js_scope.unwrapped((ROOT / "frontend" / "js" / "app-palette.js").read_text(encoding="utf-8"))
-    assert 'aria-activedescendant' in js and "if (count.textContent !== said)" in js
+    assert re.search(r'id="finder-summary"[^>]*role="status"|role="status"[^>]*id="finder-summary"', html)
+    js = (ROOT / "frontend" / "js" / "find-box.js").read_text(encoding="utf-8")
+    assert "aria-activedescendant" in js and "if (summary.textContent !== line)" in js
 
 
 def test_onboarding_dialog_is_named_by_its_slide_heading():

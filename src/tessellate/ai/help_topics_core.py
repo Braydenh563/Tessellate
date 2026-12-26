@@ -918,19 +918,18 @@ HELP_TOPICS: list[dict] = [
         "id": "command-palette",
         "keywords": ("command palette", "jump anywhere", "quick actions", "jump to", "answer in the palette"),
         "body": (
-            "{keys:palette} opens the command palette, to jump to any tab or setting or run a quick action.\n"
-            "## Run something\n- Quick actions include new note, new chat, back up now and toggle the theme.\n"
-            "- Typed words find features in Tools and features, matching settings and every act Chat does (it opens Chat with the words).\n"
-            "- Words match by meaning too (\"trash\" finds the bin, \"keybord\" the shortcuts), and a word a letter out offers the nearest.\n"
-            "- What you ran for the same words comes first next time. Hover a row to see why it is there.\n"
+            "{keys:palette} opens the box that finds things and runs commands, the same one as Find anything ({keys:findAnything}).\n"
+            "## Run something\n- Your notebook comes first. Commands sit under Do, or start with > to see only them.\n"
+            "- A command or place typed by its full name is first.\n"
+            "- Words match by meaning too (\"trash\" finds the bin), and a word a letter out offers the nearest.\n"
+            "- What you ran for the same words comes first next time. Hover a command to see why it is there.\n"
             "- A typed act (\"merge these notes\") gets a row that shows what it would do before you run it.\n"
             "## Typed answers\n- Type a reminder (\"remind me friday 9 dentist\") and it is the first row, with its chips under the box.\n"
             "- Type a sum, a conversion or a clock (\"15% of 240\", \"3pm Tokyo in London\") and the answer is first. Enter copies it.\n"
             "- Small tools run here: timer 10 minutes (or 90s timer, countdown 2h), a stopwatch and Count words.\n"
-            "- A line that ends in a question mark, or starts like how do I, where is or can I, is offered to Atlas first.\n"
-            "## Notes and search\n- Type a note's name for the top three matches under the commands. Enter opens one.\n"
-            "- The last row, Search everything for, opens Find anything ({keys:findAnything}) with your words already searched.\n"
-            "- The popup agent ({keys:askAgent}) is a different box. The palette runs fixed commands, while the agent answers open requests.\n"
+            "## Notes and search\n- Every list ends with New note called your words and Ask Atlas about them.\n"
+            "- A short name also offers Everything about it, its own page.\n"
+            "- The popup agent ({keys:askAgent}) is a different box: it answers open requests.\n"
             "- In the Today digest, the counts in each sentence are links to the notes they count."
         ),
         "badge": {"label": "Keyboard shortcuts", "section": "shortcuts"},

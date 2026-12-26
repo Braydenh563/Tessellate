@@ -891,7 +891,7 @@ button.map-chip:focus-visible {
    `.editor-menu-*` under names any list of choices can wear: the owner asked
    for "more similar design styles elsewhere in the app" of exactly this
    menu. Only the anatomy lives here; where a picker sits and how wide it is
-   stay with that picker (`.editor-menu-list` above, `#palette-list`). */
+   stay with that picker (`.editor-menu-list` above, the Find box). */
 /* The tag list under a tags field (tag-suggest.js, INBOX 435): a child of
    <body> while open, placed in window coordinates under (or over) the field
    at the field's own width; the escaped menus' tier, so it shows over the
@@ -1189,7 +1189,8 @@ button.map-chip:focus-visible {
    keyboard. `pointer: coarse` as well as `hover: none`, so a tablet with a
    trackpad keeps them. */
 @media (hover: none) and (pointer: coarse) {
-  .palette-hint,
+  .finder-foot,
+  .finder-row-keys,
   .rich-picker-keys {
     display: none;
   }

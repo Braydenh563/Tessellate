@@ -2,6 +2,33 @@
    Notes sidebar, fetched with search.js (lazy-entries.js `LAZY_MODULES.search`; the
    card's own rules stay in 07-whiteboard-misc.css). Brief 47, decision 46. */
 
+/* The gutter the drag grip stands in (obj-drag.js), so it never covers a row's glyph. */
+.finder-row {
+  padding-inline-start: var(--space-8);
+}
+
+/* Past due, in the ink Reminders uses for it. */
+.finder-row-when.is-late {
+  color: var(--error);
+}
+
+/* The count and what orders it share a line, Sort at its end. */
+.finder-countline {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding: 0 var(--card-pad-x);
+  margin-bottom: var(--space-2);
+}
+.finder-countline > .finder-summary {
+  margin: 0;
+  padding: 0;
+}
+.finder-countline > .finder-sort {
+  margin-inline-start: auto;
+}
+
 /* The kind chip on every row: the display chip, at the head's end beside the
    date, never shrinking; the title is still the one part that gives. */
 .finder-row-head .finder-kind {
@@ -117,6 +144,11 @@
   color: var(--ink);
   border-radius: var(--radius-sm);
 }
+/* A command's key, at the end of its row. */
+.finder-row-keys {
+  flex: none;
+  margin-inline-start: auto;
+}
 /* Why this is a result, as one line of facts under it: `--text-sm`, muted,
    dot separators, one rank. DESIGN.md's `.library-file-meta` recipe, not a
    row of chips, which read as things you could press. */
@@ -138,8 +170,8 @@
 /* --- Find anything: group heads read as heads --- */
 /* Owner's screenshot: "notes", "documents" in 11px lowercase, and "24
    results" sitting directly on the first of them. A head is the small 600
-   label in ink (the section-head grammar used across the app) with its
-   count muted beside it and a hairline under it, and the summary line keeps
+   label in ink (the section-head grammar used across the app) with
+   a hairline under it, and the summary line keeps
    a step of room above the first group. */
 .finder-group {
   display: flex;
@@ -150,11 +182,6 @@
   border-bottom: 1px solid var(--divider);
   color: var(--ink);
   font-size: var(--text-sm);
-}
-.finder-group-count {
-  color: var(--muted);
-  font-weight: 400;
-  font-variant-numeric: tabular-nums;
 }
 
 /* The answer to a typed question sits on the same inset as the count above it, never against the card's edge. */

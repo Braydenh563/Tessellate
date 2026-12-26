@@ -593,7 +593,7 @@
     "board-layers": { open: async () => (await revealBoard(false)) && window.wbOpenSidebar("layers"), el: "wb-layers-tree", fallback: "wb-boards-new-menu" },
 
     // Data and control
-    palette: { open: () => openPalette(), el: "palette-overlay", flash: false },
+    palette: { open: () => openPalette(), el: "finder-overlay", flash: false },
     features: { open: () => openFeatures(), el: "features-card", flash: false },
     shortcuts: { open: () => openShortcuts(), el: "shortcuts-card", flash: false },
     onboarding: { open: () => openOnboarding(), el: "onboarding-card", flash: false },

@@ -60,9 +60,8 @@ def test_the_agents_foot_goes_when_it_has_nothing_to_say() -> None:
 
 
 def test_the_palettes_help_sits_with_its_field() -> None:
-    card = HTML[HTML.index('id="palette-card"') : HTML.index('id="palette-list"')]
-    head = card[card.index('class="palette-head"') :]
-    order = [head.index(key) for key in ('id="palette-input"', 'data-help-for="palette-help"', 'id="palette-close"')]
+    head = HTML[HTML.index('class="finder-head dialog-head"') : HTML.index('id="finder-results"')]
+    order = [head.index(key) for key in ('id="finder-input"', 'data-help-for="finder-help"', 'id="finder-close"')]
     assert order == sorted(order)
     assert "palette-foot" not in re.sub(r"command-palette-foot", "", HTML)
 
