@@ -147,6 +147,9 @@ def _doubted(sentence: str) -> bool:
 
 def read(sentence: str, written: datetime) -> date | None:
     """The day to ask how `sentence` turned out, or None when it is no guess."""
+    #: Most sentences hold none of the cues: they are not read four more times to find that out.
+    if not WORTH.search(sentence):
+        return None
     said = _QUOTED.sub(" ", sentence)
     if _NOT.search(said) or _PAST.search(said) or _THEIRS.search(_STAKED.sub(" ", said)) or not _doubted(said):
         return None
