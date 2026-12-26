@@ -330,7 +330,8 @@
       const due = parseServerTime(made.due_at) || new Date(made.due_at);
       const binned = meetingBinPair("reminder", made.id, redraw);
       pushUndo("Made a reminder from an action item", binned.undo, binned.redo);
-      toastAction(`Reminder set for ${clockOptions.day(due, { weekday: "short", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit", ...clockOptions() })}.`, "Show it", () => openThing("reminder", made.id));
+      toastAction(`Reminder set for ${clockOptions.day(due, { weekday: "short", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit", ...clockOptions() })}.`, "Show it",
+        () => openThing("reminder", made.id));
       redraw();
     } catch (error) {
       button.disabled = false;

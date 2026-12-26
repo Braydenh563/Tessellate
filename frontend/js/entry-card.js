@@ -92,7 +92,8 @@
     const day = when ? new Date(when.replace(" ", "T")) : null;
     if (when) {
       const said = day && !Number.isNaN(day.getTime())
-        ? clockOptions.day(day, { weekday: "short", day: "numeric", month: "short" }) + (/\d:\d/.test(when) ? `, ${day.toLocaleTimeString(undefined, { hour: "2-digit", minute: "2-digit", ...clockOptions() })}` : "")
+        ? clockOptions.day(day, { weekday: "short", day: "numeric", month: "short" })
+          + (/\d:\d/.test(when) ? `, ${day.toLocaleTimeString(undefined, { hour: "2-digit", minute: "2-digit", ...clockOptions() })}` : "")
         : when;
       rows.push({ label: "When", text: said });
     }
