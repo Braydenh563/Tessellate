@@ -9095,18 +9095,40 @@ Every other embed in this editor draws an *object* through the renderer
 }
 
 /* The other line styles (L-mindmap-8501). Dots are round caps on a dash of no
-   length; the double line and the pen's are paths of their own, drawn thin. */
+   length; the double line and the pen's are paths of their own, drawn thin.
+   An even main branch is half as thick again, and a gap grows
+   with the line, or the round caps of a thick one would close it. */
+.wb-map-edge.wb-map-edge-main {
+  stroke-width: 4.5;
+}
+
+.wb-map-edge.wb-map-edge-main.wb-map-edge-thin {
+  stroke-width: 2.5;
+}
+
+.wb-map-edge.wb-map-edge-main.wb-map-edge-thick {
+  stroke-width: 7;
+}
+
+.wb-map-edge.wb-map-edge-dashed.wb-map-edge-thick {
+  stroke-dasharray: 11 12;
+}
+
 .wb-map-edge.wb-map-edge-dotted {
   stroke-dasharray: 0.01 8;
   stroke-width: 4;
 }
 
-.wb-map-edge.wb-map-edge-main {
-  stroke-width: 4.5;
+.wb-map-edge.wb-map-edge-dotted.wb-map-edge-thin {
+  stroke-width: 2.6;
 }
 
-.wb-map-edge.wb-map-edge-double,
-.wb-map-edge.wb-map-edge-hand {
+.wb-map-edge.wb-map-edge-dotted.wb-map-edge-thick {
+  stroke-dasharray: 0.01 11;
+  stroke-width: 6;
+}
+
+.wb-map-edge:is(.wb-map-edge-double, .wb-map-edge-hand) {
   stroke-width: 1.6;
 }
 

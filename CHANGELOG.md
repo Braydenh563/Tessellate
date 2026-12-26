@@ -7,6 +7,12 @@ below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
 
+- Mind map: branches taper from thick to thin again, trunk to twig, in every look, in exports and in the Library's pictures.
+- Mind map: Branch line now has six line styles (tapered, even, dotted, dashed, double, hand-drawn) beside curved, elbow and straight, picked from small drawings for one line, its branch or the whole map; pointing at one tries it on the map.
+- Mind map: no box is drawn across the outer topics any more (it was the browser's focus ring round the lines), and a boundary leaves more room round its topics.
+- Mind map: arrowheads are one steady size, and dotted lines and arrowheads are in the exported picture.
+- Mind map: Enter on a toolbar button presses it instead of adding a topic; a copied topic is pasted once, under the selected topic, with its look and line.
+- A map made from a note leaves the note's hashtags out of its title.
 - Timeline: the calendar's placeholder is one block the size of the window (it stood seven windows tall), and a load that failed shows its words alone.
 - Loading: Tasks, Questions and Promises now show placeholders, as do the Timeline's table and calendar; on a first visit, reminders, the log, chat suggestions, tools, backups and privacy switches wait in the shape of their rows.
 - Documents: pictures that come in with an imported zip get their words and captions, as on a saved document.

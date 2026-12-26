@@ -672,6 +672,10 @@
           else wbMapAddChild(mapNode.id);
           return null;
         }
+        //: **A control reached with the keyboard keeps its own Enter** (L-mindmap-8501): on a toolbar button it added a
+        //: topic, so no menu of the strip could be opened without a pointer. After a click the key is the map's still.
+        if (e.key === "Enter" && !wbInstances.container()?.contains(document.activeElement)
+          && document.activeElement?.matches("button:focus-visible, [role='menuitem']:focus-visible, a:focus-visible")) return null;
         if (e.key === "Enter" && !e.ctrlKey && !e.metaKey && !e.altKey) {
           e.preventDefault();
           wbMapAddSibling(mapNode.id, { above: e.shiftKey });

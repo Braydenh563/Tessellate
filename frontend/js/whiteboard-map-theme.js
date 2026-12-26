@@ -202,6 +202,8 @@ wbMapLevelLooks.names = (theme) => {
 //: map ("Pill" for its boxes) does not read as an older look and turn it
 //: Classic. A patch that names one itself, or that leaves no theme, is as sent.
 wbMapLevelLooks.patch = (theme, patch) => {
+  //: A line style said now replaces an older map's own "dashed", or taking it off would bring that back.
+  if ("edge_line" in patch) patch = { ...patch, edge_dashed: null };
   const next = { ...theme, ...patch };
   if (!Object.values(next).some((value) => value !== null && value !== false && value !== "")) return patch;
   const names = wbMapLevelLooks.names(theme);
@@ -732,15 +734,15 @@ const WB_MAP_THEME_GROUPS = [
     label: "Lines",
     icon: "bezier-curve",
     fields: [
+      { key: "edge_line", label: "Style", kind: "select", options: [
+        ["", "As the shape draws"], ["tapered", "Tapered"], ["even", "Even"], ["dotted", "Dotted"],
+        ["dashed", "Dashed"], ["double", "Double"], ["hand", "Hand-drawn"],
+      ] },
       { key: "edge_style", label: "Shape", kind: "select", options: [
         ["", "Curved"], ["elbow", "Elbow"], ["straight", "Straight"],
       ] },
       { key: "edge_width", label: "Thickness", kind: "select", options: [
         ["", "Normal"], ["thin", "Thin"], ["thick", "Thick"],
-      ] },
-      { key: "edge_line", label: "Style", kind: "select", options: [
-        ["", "As the shape draws"], ["tapered", "Tapered"], ["even", "Even"], ["dotted", "Dotted"],
-        ["dashed", "Dashed"], ["double", "Double"], ["hand", "Hand-drawn"],
       ] },
       { key: "edge_arrow", label: "Arrowhead", kind: "select", options: [
         ["", "As the line draws"], ["on", "Always"], ["off", "Never"],

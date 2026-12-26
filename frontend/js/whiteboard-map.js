@@ -186,6 +186,8 @@ document.addEventListener("paste", (event) => {
   if (target?.closest?.("input, textarea, select, [contenteditable='true'], [contenteditable='plaintext-only'], dialog, .modal-overlay")) return;
   const data = event.clipboardData;
   if (!data || [...(data.items || [])].some((item) => item.kind === "file")) return;
+  //: The board's own copy is the board's paste: read here as words too, one Ctrl+V made two topics (L-mindmap-8501).
+  if (wbClipboard?.stamp && (data.getData("text/html") || "").includes(`content="${wbClipboard.stamp}"`)) return;
   const text = data.getData("text/plain") || "";
   if (!text.trim()) return;
   event.preventDefault();

@@ -2,7 +2,7 @@
 //   node scratchpad/ui-sweeps/maplines.js <output folder> [base ref]
 // "After" is this checkout, "before" a worktree of the base ref. Each is served
 // on its own port and data dir, both are taken down at the end, and every sheet
-// is one PNG: the two builds side by side. LOOKS and ONLY=after narrow a run.
+// is one PNG: the two builds side by side (the line styles and the export: after only). LOOKS and ONLY=after narrow a run.
 const { execFileSync, spawnSync } = require("child_process");
 const fs = require("fs");
 const os = require("os");
@@ -44,6 +44,30 @@ async function shots(base, tag) {
       const file = path.join(tmp, `${tag}-${look}-${theme}.png`);
       await page.screenshot({ path: file });
       found[`${look}-${theme}`] = file;
+    }
+    //: Every line style on one map, one to a branch, then all thick, then the file it exports.
+    if (tag === "after") {
+      await page.evaluate(async () => {
+        const styles = ["tapered", "even", "dotted", "dashed", "double", "hand"];
+        const root = wbState.objects.find((o) => o.parent_id == null).id;
+        await wbMapSetTheme({ hierarchy: null, palette: null });
+        for (const [i, o] of wbState.objects.filter((o) => o.parent_id === root).entries()) await wbMapSetNodeStyle(o, { branch_line: styles[i] });
+        renderWhiteboardNow();
+      });
+      const shoot = async (name, from) => {
+        const file = path.join(tmp, `${tag}-${name}-${theme}.png`);
+        await from.waitForTimeout(500);
+        await from.screenshot({ path: file });
+        found[`${name}-${theme}`] = file;
+      };
+      await shoot("styles", page);
+      await page.evaluate(async () => { await wbMapSetTheme({ edge_width: "thick", edge_style: "elbow" }); renderWhiteboardNow(); });
+      await shoot("styles-thick-elbow", page);
+      const svg = path.join(tmp, "map.svg");
+      fs.writeFileSync(svg, await page.evaluate(() => wbBuildExportSvg("board").svg));
+      const picture = await browser.newPage({ viewport: { width: 1440, height: 900 } });
+      await picture.goto(`file://${svg}`);
+      await shoot("styles-export", picture);
     }
     await browser.close();
   }

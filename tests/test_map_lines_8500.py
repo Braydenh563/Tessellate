@@ -161,3 +161,48 @@ def test_a_map_from_a_note_leaves_the_hashtags_out_of_its_title(client, words, t
     made = client.post(f"/whiteboard/maps/from-note/{note['id']}", json={})
     assert made.status_code in (200, 201), made.text[:300]
     assert made.json()["title"] == title
+
+
+def _css_width(classes: str) -> float:
+    """The stroke width the sheet gives a line with these classes: most classes wins, then the later rule."""
+    names = {f"wb-map-edge{'-' + word if word else ''}" for word in ["", *classes.split()]}
+    best = (0, 0, None)
+    text = re.sub(r"/\*.*?\*/", "", frontend_text("css/library-lazy.css"), flags=re.S)
+    for at, rule in enumerate(re.finditer(r"([^{}]+)\{([^{}]*)\}", text)):
+        width = re.search(r"stroke-width:\s*([\d.]+)", rule[2])
+        for selector in re.split(r",(?![^(]*\))", rule[1]) if width else ():
+            if not re.fullmatch(r"(\.wb-map-edge[\w-]*|:is\((\.wb-map-edge[\w-]*,? ?)+\))+", selector.strip()):
+                continue
+            either = re.findall(r":is\(([^)]*)\)", selector)
+            plain = re.findall(r"\.([\w-]+)", re.sub(r":is\([^)]*\)", "", selector))
+            if set(plain) <= names and all(names & set(re.findall(r"\.([\w-]+)", one)) for one in either):
+                best = max(best, (len(plain) + len(either), at, float(width[1])))
+    return best[2]
+
+
+@pytest.mark.parametrize("style", ["", "main", "dotted", "dashed", "double", "hand"])
+def test_thin_and_thick_reach_every_style(style):
+    thin, normal, thick = (_css_width(f"{style} {width}") for width in ("thin", "", "thick"))
+    assert thin < normal < thick, (style, thin, normal, thick)
+
+
+def test_an_exported_line_keeps_its_dots_and_its_arrowhead():
+    body = frontend_text("js/whiteboard-export.js").split("mapEdges() {")[1].split("return out;")[0]
+    assert '"linecap", "linejoin"' in body and "markerEnd" in body and "getPointAtLength" in body
+
+
+def test_a_toolbar_button_reached_by_keyboard_keeps_enter():
+    source = frontend_text("js/whiteboard-menus.js")
+    guard = source.index("button:focus-visible")
+    assert guard < source.index("wbMapAddSibling(mapNode.id, { above: e.shiftKey })")
+
+
+def test_a_copied_topic_is_pasted_once_with_its_look():
+    paste = frontend_text("js/whiteboard-map.js").split('document.addEventListener("paste"')[1].split("wbMapPasteWithChip")[0]
+    assert "wbClipboard.stamp" in paste, "the board's own copy is pasted as words as well"
+    assert "wbMapCopyBranch.paste(clip.items, under.id)" in frontend_text("js/whiteboard-clipboard.js")
+
+
+def test_a_map_wide_line_style_replaces_the_old_dashed():
+    patch = frontend_text("js/whiteboard-map-theme.js").split("wbMapLevelLooks.patch = ")[1][:400]
+    assert '"edge_line" in patch' in patch and "edge_dashed: null" in patch

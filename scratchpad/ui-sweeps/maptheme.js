@@ -183,7 +183,7 @@ const show = (o) => console.log("    " + JSON.stringify(o));
 
   //: The other drawing: a dashed line is a stroke, and a stroke is where a
   //: thickness is a number anybody can read off the screen.
-  await page.evaluate(async () => { await wbMapSetTheme({ edge_dashed: true }); });
+  await page.evaluate(async () => { await wbMapSetTheme({ edge_line: "dashed" }); });
   await page.waitForTimeout(600);
   const stroked = await read();
   show({ stroked: stroked.leafEdge });
@@ -191,7 +191,7 @@ const show = (o) => console.log("    " + JSON.stringify(o));
     !stroked.leafEdge.ribbon && stroked.leafEdge.dashed && stroked.leafEdge.thick
       && stroked.leafEdge.strokeWidth > before.leafEdge.strokeWidth,
     `${before.leafEdge.strokeWidth}px to ${stroked.leafEdge.strokeWidth}px, dashed ${stroked.leafEdge.dashed}`);
-  await page.evaluate(async () => { await wbMapSetTheme({ edge_dashed: null }); });
+  await page.evaluate(async () => { await wbMapSetTheme({ edge_line: null }); });
   await page.waitForTimeout(500);
 
   // --- the strip reads the effective look, not the stored one ---

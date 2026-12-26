@@ -225,7 +225,7 @@ function wbMapThemeRow(field) {
     //: `null`, not `""`: the empty option is "this map says nothing", and the
     //: endpoint reads a null as the field being dropped from the theme.
     return wbMapThemeDialog.row(field.label, wbMapThemeDialog.select(`${field.label}, for every topic on this map`, options,
-      String(wbMapLevelLooks.names(theme)[field.key] ?? theme[field.key] ?? ""),
+      String(wbMapLevelLooks.names(theme)[field.key] ?? theme[field.key] ?? (field.key === "edge_line" && theme.edge_dashed ? "dashed" : "")),
       (raw) => wbMapSetTheme({ [field.key]: raw === "" ? null : field.number ? Number(raw) : raw })));
   }
   const checks = document.createElement("span");

@@ -926,14 +926,7 @@
       if (!created) break;
       // The copy looks like the original: the styling lives in `data` and the
       // create endpoint only takes a label, so it is written straight after.
-      const style = {};
-      for (const key of [...WB_MAP_STYLE_KEYS, ...WB_MAP_CONTENT_KEYS]) {
-        if (node.data?.[key] != null) style[key] = node.data[key];
-      }
-      if (Object.keys(style).length) {
-        created.data = { ...created.data, ...style };
-        await wbSaveObject(created);
-      }
+      await wbMapCopyLook(created, node.data);
       mapped.set(node.id, created.id);
     }
     await wbMapTidy({ quiet: true });
@@ -941,6 +934,30 @@
     const rootCopy = mapped.get(id);
     if (rootCopy) selectWbItem("object", rootCopy);
     toast(`Copied ${nounCount(mapped.size, "topic")}.`);
+  });
+
+  async function wbMapCopyLook(created, data) {
+    const keys = [...WB_MAP_STYLE_KEYS, ...WB_MAP_CONTENT_KEYS].filter((key) => data?.[key] != null);
+    if (!keys.length) return;
+    created.data = { ...created.data, ...Object.fromEntries(keys.map((key) => [key, data[key]])) };
+    await wbSaveObject(created);
+  }
+
+  //: Copied topics pasted with a topic selected go under it, each with its own look and its branch's line. They
+  //: landed loose on top of the map, beside a second topic made of their words. One Undo step.
+  wbMapCopyBranch.paste = wbRecorded("wbMapPasteTopics", async function wbMapPasteTopics(items, parentId) {
+    let last = null;
+    for (const { payload } of items) {
+      const created = await wbMapCreateNode({
+        parentId, kind: payload.kind, text: wbMapLabel(payload), refId: payload.data?.ref_id ?? null,
+      });
+      if (!created) break;
+      await wbMapCopyLook(created, payload.data);
+      last = created;
+    }
+    await wbMapTidy({ quiet: true });
+    renderWhiteboardNow();
+    if (last) selectWbItem("object", last.id);
   });
 
   //: A branch big enough that copying it is a mistake rather than an intention.

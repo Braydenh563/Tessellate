@@ -933,6 +933,7 @@ TAIL_TOPICS.extend(
                 "- On touch, hold it for the ring: Add child, Add beside, Fold, Delete, Move under, Cross-link and More.\n"
                 "- Hold Alt on the ring to remove instead of add. Double-click a line to label it.\n"
                 "- A selected topic's bar (by it, or along the foot on a phone) has colour, size, Text, Shape and Branch line, with resets.\n"
+                "- Branch line draws this line, its branch or the whole map tapered, even, dotted, dashed, double or hand-drawn, and curved, elbow or straight. Point at a drawing to try it.\n"
                 "- Drag the square on its bottom right corner to resize it; hold Shift as you drag to scale its text with it.\n"
                 "- Pick several topics (drag round them, or Shift-click) to change colour, bold, tasks, fold or add a shared summary.\n"
                 "- A topic's menu has Summarise this branch: a few sentences about everything under it go into the topic's note, yours to change or keep.\n"

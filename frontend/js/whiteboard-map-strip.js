@@ -496,18 +496,22 @@
       const state = window.wbMapState;
       const [theme, data] = [state?.theme, node.data];
       const map = this.target(node) === "map";
-      if (map) state.theme = { ...theme, ...wbMapLevelLooks.patch(theme || {}, patch) };
-      else node.data = { ...data, ...patch };
+      const shown = map ? { ...theme, ...wbMapLevelLooks.patch(theme || {}, patch) } : { ...data, ...patch };
+      if (map) state.theme = shown;
+      else node.data = shown;
+      //: Something else that wrote meanwhile (an Undo under the pointer) has the last word.
       this.undo = () => {
-        if (map) state.theme = theme;
-        else node.data = data;
+        if (map && state.theme === shown) state.theme = theme;
+        if (!map && node.data === shown) node.data = data;
       };
+      this.on = field + value;
       this.draw();
     },
     end() {
       if (!this.undo) return;
       this.undo();
       this.undo = null;
+      this.on = null;
       this.draw();
     },
     draw() {
@@ -517,7 +521,10 @@
     tryOn(button, id, value) {
       const field = this.fields[id];
       if (!field) return;
-      button.addEventListener("pointerenter", (event) => { if (event.pointerType !== "touch") this.show(field, value); });
+      //: Only a pointer that moves: a menu opening under a resting one is not a question.
+      button.addEventListener("pointermove", (event) => {
+        if (event.pointerType !== "touch" && (event.movementX || event.movementY) && this.on !== field + value) this.show(field, value);
+      });
       button.addEventListener("pointerleave", () => this.end());
       button.addEventListener("focus", () => { if (button.matches(":focus-visible")) this.show(field, value); });
       button.addEventListener("blur", () => this.end());

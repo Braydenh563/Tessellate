@@ -388,7 +388,6 @@
           clone.setAttribute("stroke", wbExportColour(look.stroke) || "none");
           clone.setAttribute("stroke-width", look.strokeWidth || "1");
           if (look.fillOpacity && look.fillOpacity !== "1") clone.setAttribute("fill-opacity", look.fillOpacity);
-          for (const cap of ["linecap", "linejoin"]) clone.setAttribute(`stroke-${cap}`, look.getPropertyValue(`stroke-${cap}`));
           if (look.strokeDasharray && look.strokeDasharray !== "none") clone.setAttribute("stroke-dasharray", look.strokeDasharray);
           if (el.tagName === "text") {
             clone.setAttribute("font-size", look.fontSize);
@@ -418,9 +417,18 @@
           clone.setAttribute("fill", paint(look.fill) || "none");
           clone.setAttribute("stroke", paint(look.stroke) || "none");
           clone.setAttribute("stroke-width", look.strokeWidth || "2");
+          //: A dot is a round cap on a dash of no length: without its cap it is nothing.
+          for (const cap of ["linecap", "linejoin"]) clone.setAttribute(`stroke-${cap}`, look.getPropertyValue(`stroke-${cap}`));
           if (look.opacity && look.opacity !== "1") clone.setAttribute("opacity", look.opacity);
           if (look.strokeDasharray && look.strokeDasharray !== "none") clone.setAttribute("stroke-dasharray", look.strokeDasharray);
           out.push(clone.outerHTML);
+          //: The arrowhead is a marker, which a standalone picture has no copy of: drawn here at the size it has there.
+          if (look.markerEnd && look.markerEnd !== "none") {
+            const length = edge.getTotalLength();
+            const [tip, back] = [edge.getPointAtLength(length), edge.getPointAtLength(Math.max(0, length - 3))];
+            const turn = (Math.atan2(tip.y - back.y, tip.x - back.x) * 180) / Math.PI;
+            out.push(`<path d="M-13.7 -5.5 L0 0 L-13.7 5.5 Z" fill="${clone.getAttribute("stroke")}" transform="translate(${tip.x.toFixed(1)} ${tip.y.toFixed(1)}) rotate(${turn.toFixed(1)})"/>`);
+          }
         }
         return out;
       },
