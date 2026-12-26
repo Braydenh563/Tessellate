@@ -177,6 +177,8 @@ function buildConnectionGroups(list, kind, data, beforeOpen = () => {}) {
           ["ph:arrow-up-right This note links to", data.outgoing, noteRow, "out"],
           ["ph:arrow-down-left Notes that link here", data.incoming, (l) => withContext(noteRow(l), data.backlinkContext?.get(l.id)), "in"],
           ["ph:link-break Mentioned, not linked", data.mentions, mentionRow, "unlinked"],
+          //: Says who: "Also about Priya", "Also about Priya and Sam".
+          [`ph:user Also about ${[...new Set((data.same_person || []).map((r) => r.name))].join(" and ")}`, data.same_person, noteRow, ["same person", "same person"]],
           ["ph:file-text In these documents", data.documents, docRow, ["document", "documents"]],
           ["ph:squares-four On these boards and maps", data.boards, boardRow, ["board", "boards"]],
           ["ph:image Files it uses", data.files, fileRow, ["file", "files"]],
@@ -374,7 +376,7 @@ async function drawNotesRail(entry, key) {
   //: One chip, the panel head's one fact: how many things this note is
   //: joined to.
   //: Unlinked mentions are offers, not links, so they are not counted.
-  const linked = shown - (answer.links.mentions || []).length - (answer.links.numbers || []).length;
+  const linked = shown - ["mentions", "numbers", "same_person"].reduce((sum, key) => sum + (answer.links[key] || []).length, 0);
   count.textContent = linked === 1 ? "1 link" : `${linked} links`;
   //: "0 links" over a list of offers read as a contradiction; the
   //: empty line below says it once there is nothing at all (dog3-1026 row 14).

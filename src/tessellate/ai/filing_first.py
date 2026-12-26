@@ -91,17 +91,21 @@ class First:
     confidence: int
 
 
+#: The kinds read from how a note opens, first match wins: a shopping list is one with boxes too.
+_OPENINGS = (
+    ("errand", filing_errands.is_list),
+    ("checklist", lambda text: _checkbox_lines(text) >= 2),
+    ("quote", _QUOTE.match),
+    ("journal", _JOURNAL.match),
+)
+
+
 def kind_of(content: str) -> str | None:
     """The note's kind from its shape, or None."""
     text = content.strip()
-    if filing_errands.is_list(text):
-        return "errand"
-    if _checkbox_lines(text) >= 2:
-        return "checklist"
-    if _QUOTE.match(text):
-        return "quote"
-    if _JOURNAL.match(text):
-        return "journal"
+    opened = next((kind for kind, reads in _OPENINGS if reads(text)), None)
+    if opened:
+        return opened
     if len(text.split()) <= 8 and _PHONE.search(text):
         return "contact"
     if recognise_units.kitchen_measures(text) >= 2:
@@ -194,6 +198,15 @@ def _home(kind: str, names: dict[int, str]) -> str | None:
     return next((kept[h] for h in HOMES[kind] if h in kept), None)
 
 
+def _kind_home(kind: str | None, content: str, names: dict[int, str]) -> tuple[str | None, str | None]:
+    """`(kind, the category that keeps it)`; a shopping list with boxes, where no category keeps shopping, is
+    still a checklist."""
+    home = _home(kind, names) if kind else None
+    if home is None and kind == "errand" and _checkbox_lines(content) >= 2:
+        return "checklist", _home("checklist", names)
+    return kind, home
+
+
 def read_first(session: Session, content: str, exclude_entry_id: int | None = None) -> First | None:
     """The category the note's opening or kind names, or None to vote."""
     names = {i: n for i, n in session.execute(select(Category.id, Category.name)).all() if n != UNCATEGORISED}
@@ -207,10 +220,7 @@ def read_first(session: Session, content: str, exclude_entry_id: int | None = No
     linked = _linked_from(session, content, names, exclude_entry_id) if kind == "link" else None
     if linked:
         return First(linked[0], f"It links to {linked[1]}, as your {linked[0]} notes do.", KIND_CONFIDENCE)
-    home = _home(kind, names) if kind else None
-    #: A shopping list with boxes, where no category keeps shopping, is still a checklist.
-    if home is None and kind == "errand" and _checkbox_lines(content) >= 2:
-        kind, home = "checklist", _home("checklist", names)
+    kind, home = _kind_home(kind, content, names)
     if kind and home:
         return First(home, f"It reads as {'an' if kind[0] in 'aeiou' else 'a'} {kind} note, which you keep in {home}.", KIND_CONFIDENCE)
     return None
