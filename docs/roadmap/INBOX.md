@@ -96,6 +96,17 @@ with its owner named in the entry.
     here and are read first).
     **The owner, ~11:55Z:** "also keep removing slop code and optimising" (beside the open rows, not after them: hub B keeps a
     worker on slop, hub A one on speed, and every worker leaves the files it touches cleaner and no slower).
+    **The owner, ~12:06Z:** "Im going to gym", then ~12:07Z: "run some more free roam agents" (now, not only after the last open
+    row: one Opus from each hub as cloud sessions and one Sonnet here, each in ground the first three did not walk).
+    **The owner, ~12:15Z:** "also the point of the free roam agent is that it can do whatever it wants to improve the app and there
+    are no instructions, i mean i guess you cna point them towards certain areas" (a free roam brief is an area at most, no list of
+    things to try; told to the running one and both hubs; L-general-6367).
+    **The owner, ~12:13Z:** "keep progressing and dont get stuck" (both hubs told what stood still: 400 with a conflict and four
+    reds since 10:42Z, one session that never started; smaller landings, more often).
+    **The owner, ~12:57Z:** "Also opus, I want to see what improvements you can make to the generated companions and avatars. Can
+    you improve on and expand atlas at all?? Can you expand and add to the possible generations of the custom avatars?? Can you make any
+    optimisations improvements and additions to the backgrounds, screensavers, themes, palates etc?? What about choosing colours?? Do more
+    pls." (three Opus workers, now: L-general-8500, L-ui-modernisation-8500, L-ui-modernisation-8501.)
 1998. **The owner's order for the end of the work** (2026-12-26 ~09:48Z, then "take these words to heart"), word for word:
     "make sure nothing Ive said has been missed. after everything is closed. I want the absolute ultimate improvement and cleanup,
     and refinement, and optimisation and polish of the app that it has ever seen. I need you to go full sicko mode. Impress me. even

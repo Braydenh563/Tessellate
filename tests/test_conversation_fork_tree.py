@@ -6,16 +6,7 @@ sidebar of five copies of one chat could not say which came from which.
 """
 
 from __future__ import annotations
-
-
-def _chat(client, title, turns):
-    made = client.post("/conversations", json={"question": turns[0][0], "answer": turns[0][1]})
-    assert made.status_code == 201, made.text
-    conversation_id = made.json()["id"]
-    for question, answer in turns[1:]:
-        client.post(f"/conversations/{conversation_id}/turns", json={"question": question, "answer": answer})
-    client.put(f"/conversations/{conversation_id}", json={"title": title})
-    return conversation_id
+from tests.test_conversation_fork import _chat
 
 
 def _fork(client, conversation_id, **body):

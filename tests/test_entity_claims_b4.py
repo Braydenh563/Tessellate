@@ -21,14 +21,7 @@ from datetime import datetime
 from tessellate.ai.entities import extract_entities_pass
 from tessellate.core.database import DerivedFact, Entity, EntityMention, Entry, EntryRevision
 from tests._app_js import app_js_text
-
-
-def _note(session, text, when, *, private=False):
-    entry = Entry(content=text, ai_confidence=0, is_private=private)
-    session.add(entry)
-    session.flush()
-    entry.created_at = entry.updated_at = when
-    return entry
+from tests.test_char_entity_page import _note
 
 
 def _entity(session, name, *entries, kind=None, aliases=None, model=None):
