@@ -554,7 +554,7 @@
     const actions = rowActions([
       { label: "Approve", title: "Let this app in", description: "Let this app in with the notes chosen above", run: approve },
       { label: "Deny", title: "Refuse this sign-in", danger: true, run: deny },
-    ], `${request.client_name} sign-in actions`);
+    ], `${request.client_name} sign-in actions`, { answer: true });
     row.append(name, facts, actions);
     li.append(row);
     return li;

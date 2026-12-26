@@ -299,7 +299,7 @@
       names.className = "manage-suggest-names";
       names.textContent = text;
       names.title = title;
-      const wrap = rowActions(actions, `Actions for ${text}`);
+      const wrap = rowActions(actions, `Actions for ${text}`, { answer: true });
       el.append(names, wrap);
       box.appendChild(el);
     };

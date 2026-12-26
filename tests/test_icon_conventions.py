@@ -50,7 +50,6 @@ VERTICAL_KEBABS = {
     "settings-packages.js": 2,  # a package row, a bundle row
     "chat-list.js": 1,  # the Chats rail (moved out of sheets-selects.js, the gzip budget)
     "chat-folders.js": 1,  # a folder head row in the same Chats rail (L-chat-300)
-    "shell-reminders.js": 1,  # a reminder row
     "tag-manager.js": 1,  # Manage tags, one row per tag
 }
 VERTICAL_IN_MARKUP = {"wb-lib-more"}  # the board sidebar's narrow head

@@ -4892,10 +4892,10 @@ math .math-cancel:where(:not(.code-block pre, :is( .action-menu, .select-menu, .
 }
 
 .skill-card .skill-card-facts > :is(.chip, button).skill-fact:where(:not(.library-image-tile .chip:not(.chip.tag))) {
-  padding: 0 var(--space-2);
+  padding: 0 var(--space-1);
   border: none;
   border-radius: var(--radius-sm);
-  background: var(--chip-bg);
+  background: none;
   color: var(--muted);
   font-size: var(--text-sm);
   font-weight: 500;
@@ -6309,6 +6309,7 @@ mark.text-highlight-yellow { background: var(--warn-soft); }
   flex-wrap: wrap;
   align-items: center;
   gap: var(--space-2);
+  margin-inline: calc(-1 * var(--space-1)); /* a fact's own padding, so its words start under the name */
 }
 /* Both margins were for a search box that sat on its own between two cards.
    It is in the Skills dock now, where `.dock`'s own gaps place it and
@@ -6605,12 +6606,6 @@ textarea.has-gutter {
   display: flex;
 }
 
-/* Its menu beside Run is Run's height, not the 28px of a lone icon; never
-   under the touch floor, which is the larger of the two on a phone. */
-.skill-card-footer .skill-card-more > button {
-  min-width: max(var(--control-h-lg), var(--target-min));
-  min-height: max(var(--control-h-lg), var(--target-min));
-}
 
 /* **The fold on a picture card is a chip, not a bar** (INBOX 118: the
    full-width tinted disclosure "is the heaviest element on the card").
@@ -9045,9 +9040,27 @@ Every other embed in this editor draws an *object* through the renderer
   color: var(--warn);
 }
 
-/* The card's ⋯ sits at the footer's far end, after Run and Edit. */
+/* The card's ⋯ ends the name's line and hangs into the card's own corner; Run and Edit come in before it, and the name shortens
+   for them on its one line, so nothing moves (DESIGN.md, "At rest"). */
 .skill-card-more {
-  margin-inline-start: auto;
+  margin-block: calc(-1 * var(--space-2));
+  margin-inline-end: calc(-1 * var(--space-2));
+}
+.skill-card-quick {
+  flex: 0 0 auto;
+  margin-block: calc(-1 * var(--space-2));
+  white-space: nowrap;
+}
+.skill-card:not(:hover, :focus-within) .skill-card-quick {
+  inline-size: 0;
+  overflow: clip;
+}
+.skill-card-header > .skill-card-title {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .skills-workers-state {
@@ -9058,23 +9071,9 @@ Every other embed in this editor draws an *object* through the renderer
   margin-top: var(--space-6);
 }
 
-/* Beside a Run that cannot be pressed: the reason, quieter than the actions, and the way to the fix. */
-.skill-card-footer > button.skill-card-gate.ghost {
+/* Where Run would be when it cannot be pressed: the reason, quieter than an action, and the way to the fix. */
+.skill-card-quick > button.skill-card-gate.ghost {
   color: var(--muted);
-}
-
-.skill-card-footer {
-  display: flex;
-  /* Run first and on the left. It is the reason the card exists, and a
-     primary action hiding in the bottom-right corner behind a secondary one
-     is the layout that made "Schedule" look like the main button. */
-  justify-content: flex-start;
-  gap: var(--space-3);
-  /* The card's own gap above the hairline, nothing added (INBOX 450:
-     "Never run" stood 16px over the line and 24px over Run). */
-  margin-top: 0;
-  padding-top: var(--space-3);
-  border-top: 1px solid var(--glass-border);
 }
 
 .log-detail {
@@ -18824,4 +18823,9 @@ button.library-image-text:is(:hover, :focus-visible) {
   margin: var(--space-3) var(--space-2) var(--space-1);
   font-size: var(--text-sm);
   color: var(--muted);
+}
+
+/* A fact the same on every row is not drawn (`rowActions.sameOnEvery`, sheets-selects.js; DESIGN.md, "At rest"). */
+[data-same-fact] :is(.library-card-when, .doc-list-when, .library-file-when, .library-image-age, .library-image-age + .library-file-meta-sep) {
+  display: none;
 }

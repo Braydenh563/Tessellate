@@ -6108,14 +6108,16 @@ def _css_all() -> str:
     return "\n".join(p.read_text(encoding="utf-8") for p in CSS)
 
 
-def test_a_rows_repeated_action_is_quiet_and_three_fold_into_its_menu() -> None:
+def test_a_rows_repeated_action_is_quiet_and_two_fold_into_its_menu() -> None:
     """DESIGN.md, Row actions (INBOX 810): a column of thirty-one bordered
     "Change" buttons was the loudest thing in the Shortcuts pane. A repeated
-    action is a quiet text button, a destructive one is muted until aimed at,
-    and a row of three or more keeps its first and folds the rest into ⋯."""
+    action is a quiet text button and a destructive one is muted until aimed at.
+    The rule moved on 2026-12-26 (DESIGN.md, "At rest"): two or more are all in
+    the ⋯, the first also beside it on hover; before, three folded behind a
+    first that was always drawn."""
     body = _function_body(with_pieces("sheets-selects.js"), "rowActions")
     assert 'b.classList.add("quiet")' in body and 'b.classList.add("danger")' in body
-    assert "actions.length < 3" in body and "kebabMenu(actions.slice(1), ariaLabel)" in body
+    assert "actions.length < (answer ? 3 : 2)" in body and "kebabMenu(answer ? actions.slice(1) : actions, ariaLabel)" in body
     css = _forms_css()
     assert re.search(r"button\.ghost\.quiet \{[^}]*border-color: transparent;[^}]*background: none", css)
     assert re.search(r"button\.ghost\.quiet\.danger \{[^}]*color: var\(--muted\)", css)

@@ -429,7 +429,7 @@ li.priority-low .reminder-text {
 }
 
 /* The ⋯ is always drawn; the snoozes and Edit come in beside it with the
-   pointer or the focus. Nothing lies over the date any more. */
+   pointer or the focus (`.row-quick`). Nothing lies over the date any more. */
 #reminder-groups .entry-actions {
   flex-wrap: wrap;
   justify-content: flex-end;
@@ -446,21 +446,6 @@ li.priority-low .reminder-text {
 #reminder-groups .entry-actions > button:is(:hover, :focus-visible),
 #reminder-groups .entry-actions > button:is(:hover, :focus-visible) > .ph {
   color: var(--ink);
-}
-#tab-reminders .entry-actions > button:not(:last-of-type) {
-  opacity: 0;
-  transition: opacity var(--ui-fast) var(--ease-out);
-}
-/* Named, not `*` (test_hover_invalidation_l367). */
-#tab-reminders li:hover .entry-actions > button,
-#tab-reminders li:focus-within .entry-actions > button {
-  opacity: 1;
-}
-/* A finger has no hover and a phone no room: the ⋯ alone, which lists all of them. */
-@media (hover: none), (max-width: 599.98px) {
-  #reminder-groups .entry-actions > button {
-    display: none;
-  }
 }
 
 /* Not `hidden`: that makes the row a scroller its form's foot would stick to instead of the page, and it cut the

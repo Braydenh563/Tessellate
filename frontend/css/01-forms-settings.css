@@ -2491,6 +2491,20 @@ button:not(.ghost) > .spinner {
   padding: var(--space-1) var(--space-3);
   font-size: var(--text-base);
 }
+/* A row's quick way to what its ⋯ also holds (DESIGN.md, "At rest"): it comes with the pointer or the keyboard, in room kept
+   for it, so nothing moves. A finger has no hover and a phone no room: the ⋯ alone, which lists all of them. */
+.row-quick {
+  opacity: 0;
+  transition: opacity var(--ui-fast) var(--ease-out);
+}
+:is(li, .inbox-row, .memory-row, .skill-card):is(:hover, :focus-within) .row-quick {
+  opacity: 1;
+}
+@media (hover: none), (max-width: 599.98px) {
+  .row-quick {
+    display: none;
+  }
+}
 .entry-links {
   margin-top: var(--space-2);
   display: flex;

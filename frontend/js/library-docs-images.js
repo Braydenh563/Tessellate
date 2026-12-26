@@ -251,6 +251,7 @@ async function renderLibraryDocuments() {
     document.getElementById("library-docs-page-next").disabled = libraryDocsCurrentPage >= totalPages;
   }
 
+  rowActions.sameOnEvery(list, docs.map((doc) => relativeTime(doc.updated_at))); // `.doc-list-when`
   for (const doc of docs) list.appendChild(libraryDocsScroll.item(doc));
   if (scrolled) libraryDocsScroll.watch(list);
   syncLibraryDocsSelectbar();

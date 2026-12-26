@@ -551,11 +551,14 @@ const PHONE_ACTION_SHEET = "(max-width: 599.98px)";
 //: **Row actions** (DESIGN.md, INBOX 810): an action repeated on every row of
 //: a list is a quiet text button (no edge, no face at rest; the ghost tint,
 //: the ring and a 24px floor under the pointer or the keyboard), a
-//: destructive one waits in the muted ink until it is aimed at, and three or
-//: more fold into the row's ⋯ behind the first. `actions` are kebabMenu items
-//: (`label`, `title`, `run`, `danger`), so a row moves between the two shapes
-//: without its caller changing.
-function rowActions(actions, ariaLabel) {
+//: destructive one waits in the muted ink until it is aimed at. **At rest a row
+//: is its words and its ⋯** (DESIGN.md, "At rest"): two or more actions are all in
+//: the ⋯, and the first also comes beside it under the pointer or the keyboard
+//: (`.row-quick`, 01-forms-settings.css), in room kept for it so nothing moves; a
+//: finger has the ⋯ alone. One action needs no menu and stays. `answer` is for a
+//: row that asks something (Merge or Not these): its answers stay on screen.
+//: `actions` are kebabMenu items (`label`, `title`, `run`, `danger`).
+function rowActions(actions, ariaLabel, { answer = false } = {}) {
   actions = actions.filter(Boolean); // an action left out on this device is null
   const wrap = document.createElement("span");
   wrap.className = "entry-actions row-actions";
@@ -566,10 +569,22 @@ function rowActions(actions, ariaLabel) {
     if (action.description) b.setAttribute("aria-description", action.description);
     return b;
   };
-  if (actions.length < 3) wrap.append(...actions.map(button));
-  else wrap.append(button(actions[0]), kebabMenu(actions.slice(1), ariaLabel));
+  if (actions.length < (answer ? 3 : 2)) {
+    wrap.append(...actions.map(button));
+    return wrap;
+  }
+  const first = button(actions[0]);
+  if (!answer) first.classList.add("row-quick");
+  wrap.append(first, kebabMenu(answer ? actions.slice(1) : actions, ariaLabel));
   return wrap;
 }
+
+//: **A fact that is the same on every row is not drawn** (DESIGN.md, "At rest"): thirteen cards each said "9 min ago".
+//: `words` is what each row would say; with three rows or more all saying one thing, the list hides that column
+//: (`data-same-fact`, library-lazy.css).
+rowActions.sameOnEvery = (list, words) => {
+  list.toggleAttribute("data-same-fact", words.length > 2 && words.every((word) => word === words[0]));
+};
 
 //: **Type to filter a long list** (row 1643, WORLD_CLASS_PLAN 22.2: "every
 //: list with more than 20 rows can be filtered by typing"; DESIGN.md's
