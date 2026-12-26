@@ -105,6 +105,7 @@ MORE_TOPICS: list[dict] = [
             "- A written .zip reads back and Obsidian frontmatter is understood; a preview lets you untick.\n"
             "- Stop keeps what is in.\n- The same group brings notes in from another app.\n"
             "- To keep a file whole and editable, use Library, Documents, more menu, Import a file as a document.\n"
+            "- A document's zip with pictures, its own export, comes back there with them.\n"
             "- Tidy up duplicates finds notes that say much the same thing, no AI needed; merging keeps every tag, bins the rest.\n"
             "## Backups\n- Backups: Back up now, and how many to keep; one is also taken each day while the app is in use.\n"
             "- Each holds notes and documents with their pictures, files and recordings (each stored once).\n"

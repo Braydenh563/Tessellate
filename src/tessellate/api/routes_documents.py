@@ -19,7 +19,7 @@ from fastapi import APIRouter, Depends, HTTPException, Query, Response, UploadFi
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import StreamingResponse
 
-from tessellate.api import document_files, paging
+from tessellate.api import document_bundle, document_files, paging
 from tessellate.api.chat_agent import stop_when_gone
 from tessellate.api.downloads import attachment_headers, safe_filename
 from pydantic import BaseModel, Field, field_validator
@@ -681,6 +681,18 @@ def _refuse_unwritable(items: list[ContentItem], documents: dict[int, Document])
         )
 
 
+def _import_bundle(session: Session, file: UploadFile, name: str) -> dict:
+    """The document's own zip with its pictures, back as a document (`document_bundle`)."""
+    data = file.file.read(MAX_IMPORT_BYTES + 1)
+    if len(data) > MAX_IMPORT_BYTES:
+        raise HTTPException(status_code=413, detail="That file is larger than 50 MB.")
+    title, content = document_bundle.read(data, name, session, MAX_IMPORT_BYTES)
+    document = document_repo.create(session, title=title, content=content, file_type="md")
+    log_action(session, "imported", "document", document.id, private_space.audit_title(session, document))
+    session.commit()
+    return {**_full(document, session), "truncated": False, "encoding_note": "", "kept_chars": len(content)}
+
+
 @router.post("/import", status_code=201)
 def import_document(
     file: UploadFile, session: Session = Depends(get_session)
@@ -704,6 +716,8 @@ def import_document(
     """
     name = (file.filename or "file").strip() or "file"
     suffix = docview.effective_suffix(name)
+    if suffix == ".zip":
+        return _import_bundle(session, file, name)
     stage_as = document_files.import_suffix(file, suffix)
 
     # Written to a scratch file rather than held in memory: docview reads a

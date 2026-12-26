@@ -7,6 +7,7 @@ below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
 
+- Documents: the "with pictures" zip can be imported again, title and pictures included; it was refused with "Can't read a .zip".
 - Links: renaming a note now also offers to update links written as its first few words (the way the capture box suggests linking); they went dead without a word.
 - Back while a question is on screen (delete this, name this) closes the question and stays on the page; it used to change the page behind it.
 - Back (browser button or a phone's gesture) now closes quick note, New goal, the templates, New space and the other dialogs like them; it used to do nothing.
