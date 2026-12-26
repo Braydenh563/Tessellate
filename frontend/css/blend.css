@@ -426,54 +426,53 @@
     color: var(--ink);
     font-weight: 600;
   }
-
-  /* More, and the keys. */
-  :root[data-design="blend"] .blend-more-menu {
-    position: fixed;
-    width: max-content;
-    min-width: 13rem;
-    max-width: 20rem;
-    margin: 0;
-    padding: 0.4rem;
-    background: var(--modal-bg);
-    border: 1px solid var(--line);
-    border-radius: 8px;
-    box-shadow: 0 16px 40px rgb(0 0 0 / 0.3);
-    color: var(--ink);
-  }
-  :root[data-design="blend"] .blend-more-menu > button {
-    display: flex;
-    align-items: center;
-    justify-content: flex-start;
-    gap: 0.7rem;
-    width: 100%;
-    min-height: var(--control-h-rail);
-    margin: 0;
-    padding: 0 0.6rem;
-    background: none;
-    border: 0;
-    border-radius: var(--radius);
-    box-shadow: none;
-    color: var(--ink);
-    font-size: var(--text-base);
-    font-weight: 400;
-    text-align: left;
-  }
-  :root[data-design="blend"] .blend-more-menu > button:hover {
-    background: color-mix(in srgb, var(--ink) 9%, transparent);
-  }
-  :root[data-design="blend"] .blend-more-menu > button[aria-disabled="true"] {
-    opacity: 0.45;
-  }
-  :root[data-design="blend"] .blend-more-menu i {
-    font-size: 1.15rem;
-    color: var(--muted);
-  }
-  :root[data-design="blend"] .blend-more-menu hr {
-    margin: 0.35rem 0.6rem;
-    border: 0;
-    border-top: 1px solid var(--line);
-  }
+}
+/* More, and the keys. */
+:root[data-design="blend"] .blend-more-menu {
+  position: fixed;
+  width: max-content;
+  min-width: 13rem;
+  max-width: 20rem;
+  margin: 0;
+  padding: 0.4rem;
+  background: var(--modal-bg);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  box-shadow: 0 16px 40px rgb(0 0 0 / 0.3);
+  color: var(--ink);
+}
+:root[data-design="blend"] .blend-more-menu > button {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 0.7rem;
+  width: 100%;
+  min-height: max(var(--control-h-rail), var(--target-min));
+  margin: 0;
+  padding: 0 0.6rem;
+  background: none;
+  border: 0;
+  border-radius: var(--radius);
+  box-shadow: none;
+  color: var(--ink);
+  font-size: var(--text-base);
+  font-weight: 400;
+  text-align: left;
+}
+:root[data-design="blend"] .blend-more-menu > button:hover {
+  background: color-mix(in srgb, var(--ink) 9%, transparent);
+}
+:root[data-design="blend"] .blend-more-menu > button[aria-disabled="true"] {
+  opacity: 0.45;
+}
+:root[data-design="blend"] .blend-more-menu i {
+  font-size: 1.15rem;
+  color: var(--muted);
+}
+:root[data-design="blend"] .blend-more-menu hr {
+  margin: 0.35rem 0.6rem;
+  border: 0;
+  border-top: 1px solid var(--line);
 }
 .blend-key {
   position: fixed;
@@ -4633,25 +4632,49 @@
   font: 600 3rem / 1 var(--own-words);
   letter-spacing: -0.02em;
 }
-:root[data-design="blend"] .blend-room-tiles > div {
+:root[data-design="blend"] .blend-room-strip {
+  width: fit-content;
+  max-width: 100%;
+  touch-action: pan-y;
+}
+:root[data-design="blend"] .blend-room-strip > div {
   display: flex;
-  gap: 2px;
 }
 /* Each row sits in the gaps of the one above it, as the floor's do. */
-:root[data-design="blend"] .blend-room-tiles > div + div {
+:root[data-design="blend"] .blend-room-strip > div + div {
   margin-top: -6px;
 }
-:root[data-design="blend"] .blend-room-tiles > div:nth-child(even) {
+:root[data-design="blend"] .blend-room-strip > div:nth-child(even) {
   margin-left: calc(0.875rem + 1px);
 }
-:root[data-design="blend"] .blend-room-tiles a {
-  width: 1.75rem;
+:root[data-design="blend"] .blend-room-strip a {
+  display: grid;
+  flex: none;
+  width: calc(1.75rem + 2px);
+  padding-right: 2px;
+  border-radius: var(--radius-sm, 4px);
+}
+:root[data-design="blend"] .blend-room-strip a > i {
   aspect-ratio: 0.866;
   background: oklch(from var(--subject) var(--lit) calc(0.055 + (var(--lit) - 0.43) * 0.2) h);
   clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%);
 }
-:root[data-design="blend"] .blend-room-tiles a:is(:hover, :focus-visible) {
+:root[data-design="blend"] .blend-room-strip a.is-on > i {
   background: var(--ink);
+}
+:root[data-design="blend"] .blend-room-tile {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  min-height: var(--target-min);
+  margin: 0.15rem 0 0;
+  color: var(--muted);
+  font-size: var(--text-sm);
+  white-space: pre;
+}
+:root[data-design="blend"] .blend-room-tile > a {
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 :root[data-design="blend"] .blend-room-says {
   margin: 1.25rem 0 0;
@@ -4787,8 +4810,11 @@
   :root[data-design="blend"] #browse > .blend-room > h2 {
     font-size: 2.5rem;
   }
-  :root[data-design="blend"] #browse > .blend-room .blend-room-tiles a {
-    width: calc((100% - 28px) / 15.5);
+  :root[data-design="blend"] #browse > .blend-room .blend-room-strip {
+    width: 100%;
+  }
+  :root[data-design="blend"] #browse > .blend-room .blend-room-strip a {
+    width: calc(100% / 15.5);
   }
   :root[data-design="blend"] .blend-room > .blend-room-says {
     margin-bottom: 1rem;
@@ -5540,4 +5566,366 @@
 }
 :root[data-design="blend"] .blend-box-when:empty {
   display: none;
+}
+/* === Find anything ==================================================================================================== */
+/* The same box as Find's: what you type is the largest thing in it, the kinds are words, a result is a line of your own. */
+:root[data-design="blend"] .finder-overlay {
+  padding-top: 12vh;
+  background: rgb(0 0 0 / 0.45);
+}
+:root[data-design="blend"] .finder-overlay .finder-card {
+  position: relative;
+  max-width: 46rem;
+  max-height: calc(100dvh - 12vh - 1.5rem);
+  overflow: hidden;
+  background: var(--modal-bg-opaque);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  box-shadow: 0 24px 64px rgb(0 0 0 / 0.4);
+}
+/* The box's name is what its field says; the head keeps its buttons, at the end of the field's own line. */
+:root[data-design="blend"] .finder-card > .finder-head {
+  position: absolute;
+  inset: 0.5rem 0.5rem auto auto;
+  z-index: 1;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+:root[data-design="blend"] .finder-card > .finder-head .dialog-head-title {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+:root[data-design="blend"] .finder-card > .finder-bar {
+  margin: 0;
+  padding: 0.35rem 12.5rem 0.35rem 0.4rem;
+  background: none;
+  border: 0;
+  border-bottom: 1px solid var(--line);
+  border-radius: 0;
+  box-shadow: none;
+  outline: 0;
+}
+:root[data-design="blend"] .finder-bar #finder-input {
+  height: var(--control-h-touch);
+  background: none;
+  border: 0;
+  box-shadow: none;
+  outline: 0;
+  font: 400 1.25rem / 1.4 var(--own-words);
+}
+:root[data-design="blend"] .finder-card > .finder-controls {
+  padding: 0.6rem 0.75rem 0;
+}
+:root[data-design="blend"] .finder-controls .finder-sort > .muted {
+  display: none;
+}
+:root[data-design="blend"] .finder-controls :is(select, .select-shell, .select-shell > button) {
+  background: none;
+  border: 0;
+  box-shadow: none;
+  color: var(--muted);
+}
+:root[data-design="blend"] .finder-card > .finder-summary {
+  margin: 0;
+  padding: 0.35rem 1rem 0;
+}
+:root[data-design="blend"] .finder-card > .finder-results {
+  gap: 0;
+  padding: 0.25rem 0 0.75rem;
+}
+:root[data-design="blend"] .finder-results > .finder-group {
+  width: 100%;
+  margin: 0;
+  padding: 0.9rem 1rem 0.3rem;
+  background: none;
+  border: 0;
+  color: var(--muted);
+  font: 400 var(--text-sm) / 1.4 var(--ui-font);
+}
+:root[data-design="blend"] .finder-results > .finder-row {
+  gap: 0.1rem;
+  padding: 0.45rem 1rem;
+  border: 0;
+  border-radius: 0;
+}
+:root[data-design="blend"] .finder-results > .finder-row:is(:hover, .is-active, :focus-visible) {
+  background: color-mix(in srgb, var(--ink) 9%, transparent);
+}
+:root[data-design="blend"] .finder-results > .finder-row.is-active {
+  background: color-mix(in srgb, var(--ink) 13%, transparent);
+}
+:root[data-design="blend"] .finder-row :is(.finder-row-snippet, .finder-why) {
+  padding-left: 1.6rem;
+}
+:root[data-design="blend"] .finder-row .finder-row-snippet {
+  -webkit-line-clamp: 1;
+}
+/* Under a heading that names the kind, the row does not name it again. */
+:root[data-design="blend"] .finder-results:has(> .finder-group) .finder-kind {
+  display: none;
+}
+:root[data-design="blend"] .finder-results .finder-kind {
+  background: none;
+  border: 0;
+  color: var(--muted);
+}
+:root[data-design="blend"] .finder-card > .finder-more {
+  align-self: stretch;
+  min-height: var(--control-h-row);
+  margin: 0;
+  background: none;
+  border: 0;
+  border-top: 1px solid var(--line);
+  border-radius: 0;
+}
+@media (max-width: 599.98px) {
+  :root[data-design="blend"] .finder-overlay {
+    padding: 0;
+  }
+  :root[data-design="blend"] .finder-overlay .finder-card {
+    height: 100dvh;
+    max-height: none;
+    border: 0;
+    border-radius: 0;
+  }
+  :root[data-design="blend"] .finder-card > .finder-bar {
+    padding-right: 9.25rem;
+  }
+}
+:root[data-design="blend"] .finder-card > .finder-bar.finder-bar {
+  height: auto;
+  align-items: center;
+  padding-block: 0.35rem;
+  padding-left: 1rem;
+}
+:root[data-design="blend"] .finder-card > .finder-bar > .search-field-icon {
+  position: static;
+  inset: auto;
+  translate: none;
+  transform: none;
+}
+:root[data-design="blend"] .finder-bar #finder-input {
+  padding-left: 0.6rem;
+}
+:root[data-design="blend"] .finder-card > .finder-head {
+  top: 0.35rem;
+  height: var(--control-h-touch);
+  align-items: center;
+}
+:root[data-design="blend"] .finder-results > .empty-state {
+  align-items: flex-start;
+  padding: 1.5rem 1rem;
+  text-align: left;
+}
+/* A result is two lines: its name and day, then its words with why it is here at the end. */
+:root[data-design="blend"] .finder-results > .finder-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  column-gap: 1rem;
+}
+:root[data-design="blend"] .finder-row > .finder-row-head {
+  grid-column: 1 / -1;
+}
+:root[data-design="blend"] .finder-row > .finder-why:not(.finder-row-snippet + .finder-why) {
+  grid-column: 1 / -1;
+}
+:root[data-design="blend"] .finder-row > .finder-row-snippet + .finder-why {
+  padding-left: 0;
+}
+@media (max-width: 599.98px) {
+  :root[data-design="blend"] .finder-row > .finder-why.finder-why {
+    grid-column: 1 / -1;
+    padding-left: 1.6rem;
+  }
+}
+/* --- What the accessibility audit found ------------------------------------------------------------------------------- */
+:root[data-design="blend"] .blend-more-menu {
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+:root[data-design="blend"] .blend-menu-foot {
+  margin: 0.4rem 0 0;
+  padding: 0.5rem 0.6rem 0.2rem;
+  border-top: 1px solid var(--line);
+  color: var(--muted);
+  font-size: var(--text-sm);
+}
+/* A name inside a line of text is as tall as the text and takes a press from the lines round it. */
+:root[data-design="blend"] :is(.reminder-facts .chip.link, .meeting-glance .link-button, .blend-page-list .entry-content .wiki-link, .blend-gloss) {
+  position: relative;
+}
+:root[data-design="blend"] :is(.reminder-facts .chip.link, .meeting-glance .link-button, .blend-page-list .entry-content .wiki-link)::after {
+  content: "";
+  position: absolute;
+  inset: 50% -0.25rem auto;
+  height: 1.5rem;
+  translate: 0 -50%;
+}
+:root[data-design="blend"] .blend-room-part li > label {
+  min-height: var(--target-min);
+}
+:root[data-design="blend"] .timeline-cal-cell button {
+  min-height: 1.75rem;
+}
+:root[data-design="blend"] :is(#settings-search, #chat-sidebar-search) {
+  min-height: var(--target-min);
+}
+@media (max-width: 599.98px) {
+  :root[data-design="blend"] .reminder-facts .chip.link::after {
+    height: var(--target-min);
+  }
+  :root[data-design="blend"] details.blend-room-part.blend-room-part > summary.summary-line {
+    min-height: var(--target-min);
+  }
+  :root[data-design="blend"] #entry-title.note-title-field.note-title-field,
+  :root[data-design="blend"] #capture #entry-title {
+    min-height: var(--target-min);
+  }
+  :root[data-design="blend"] #top-bar {
+    gap: 0.25rem;
+  }
+  :root[data-design="blend"] #top-bar .header-controls {
+    gap: 0;
+  }
+  :root[data-design="blend"] #top-bar > .blend-title {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+}
+/* The narrowest phones, and any phone with its text made large. */
+@media (max-width: 359.98px) {
+  :root[data-design="blend"] #top-bar {
+    gap: 0;
+    padding-inline: 0.25rem;
+  }
+  :root[data-design="blend"] #top-bar :is(.space-switcher-caret, .header-cluster-end > :empty) {
+    display: none;
+  }
+  :root[data-design="blend"] #top-bar .header-controls {
+    gap: 0;
+  }
+  :root[data-design="blend"] #top-bar .blend-title {
+    font-size: var(--text-base);
+  }
+  :root[data-design="blend"] #capture .capture-commit-row > button {
+    padding-inline: 0.6rem;
+  }
+  :root[data-design="blend"] #capture .capture-commit-row > button > i {
+    display: none;
+  }
+}
+/* The greeting keeps no room for the menu that stands at the end of its line. */
+:root[data-design="blend"] #dash-greeting.dash-greeting {
+  margin-right: 0;
+  white-space: nowrap;
+}
+@media (max-width: 599.98px) {
+  :root[data-design="blend"] .dash-head {
+    padding-inline: 0;
+  }
+}
+@media (max-width: 599.98px) {
+  /* The words under the map are part of its foot, edge to edge, so they stay on two lines. */
+  :root[data-design="blend"] .blend-floor-says {
+    inset: auto 0 0;
+    padding: 0.6rem 0;
+    border-radius: 0;
+  }
+}
+@media (max-width: 359.98px) {
+  :root[data-design="blend"] .dash-head,
+  :root[data-design="blend"] .dash-head :is(.dash-dock, .dock-actions) {
+    gap: 0;
+  }
+  :root[data-design="blend"] .dash-head :is(.dash-dock, .dock-actions) {
+    flex: none;
+    flex-wrap: nowrap;
+  }
+  :root[data-design="blend"] #dash-greeting.dash-greeting {
+    font-size: var(--text-base);
+  }
+}
+/* The whole of a row that runs past the edge, at its end. */
+:root[data-design="blend"] .blend-all.blend-all {
+  position: sticky;
+  top: 0;
+  z-index: var(--layer-dock);
+  display: grid;
+  place-items: center;
+  align-self: flex-end;
+  justify-self: end;
+  width: 2.75rem;
+  min-height: 2.75rem;
+  margin: -2.75rem 0 0 auto;
+  padding: 0;
+  background: var(--ground);
+  border: 0;
+  border-radius: 0;
+  box-shadow: -1rem 0 0.75rem var(--ground);
+  color: var(--ink);
+}
+:root[data-design="blend"] .blend-all > span {
+  display: none;
+}
+@media (max-width: 599.98px) {
+  :root[data-design="blend"] #notes-subtabs.notes-subtabs {
+    padding-right: 3.25rem;
+    mask-image: none;
+  }
+}
+@media (max-width: 819.98px) {
+  :root[data-design="blend"] .blend-side::after {
+    content: "";
+    flex: 0 0 3.25rem;
+  }
+}
+/* A list with a tick by the one you are in: the rest keep the tick's room. */
+:root[data-design="blend"] .blend-more-menu:has(.ph-check) > button:not(:has(> i)) {
+  padding-left: calc(0.6rem + 1.15rem + 0.7rem);
+}
+:root[data-design="blend"] #notes-subtabs ~ .blend-all {
+  margin-top: calc(-2.75rem - 10px);
+}
+@media (max-width: 599.98px) {
+  :root[data-design="blend"] #notes-subtabs {
+    scroll-padding-right: 3.5rem;
+  }
+}
+@media (max-width: 819.98px) {
+  :root[data-design="blend"] .blend-side.has-kind > #library-subtabs > #library-subtab-all {
+    box-shadow: none;
+    font-weight: 400;
+  }
+  :root[data-design="blend"] .blend-side.has-kind .library-chip.active:not(#glide):not(#glide):not(#glide):not(#glide) {
+    background: none !important;
+    border-radius: 0;
+    box-shadow: inset 0 -2px 0 var(--ink) !important;
+  }
+}
+/* A list to choose from is a quiet fill wherever it stands, never a drawn box beside filled ones. */
+:root[data-design="blend"] :is(#writing-room .select-opener, #settings-jump):not(:focus-visible) {
+  background-color: color-mix(in srgb, var(--ink) 8%, transparent);
+  border-color: transparent;
+}
+:root[data-design="blend"] .draft-from-row > #draft-add-source {
+  padding-left: 0.9rem;
+}
+:root[data-design="blend"] .reminder-facts .chip.link .ph-text {
+  line-height: 1.4;
+}
+:root[data-design="blend"] #settings-modal .pane-tabs > button.active::after {
+  background: var(--ink);
+}
+@media (max-width: 599.98px) {
+  :root[data-design="blend"] #settings-modal .modal-nav > :is(.settings-search-field, #settings-jump) {
+    flex: 1 1 0;
+    min-width: 0;
+    height: var(--target-min);
+    min-height: 0;
+  }
 }

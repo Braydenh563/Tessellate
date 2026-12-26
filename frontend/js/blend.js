@@ -127,6 +127,8 @@ blend.shell = () => {
   blend.shell.on = true;
   const line = blend.el("div", "blend-line");
   const title = blend.el("strong", "blend-title");
+  title.role = "heading";
+  title.ariaLevel = "1";
   const find = blend.button("magnifying-glass", "Find or do anything", () => $("dash-find").click(), "blend-find");
   find.id = "blend-find";
   find.title = `Find or do anything (${$("dash-find")?.querySelector("kbd")?.textContent || ""})`;
@@ -142,21 +144,25 @@ blend.shell = () => {
   const more = blend.button("dots-three", "More", () => blend.more(more));
   more.setAttribute("aria-haspopup", "menu");
   foot.append(blend.button("gear-six", "Settings", () => $("settings-btn").click(), "is-settings"), more);
-  document.body.append(parts, line);
+  //: Before the page, as they are read: Tab goes the rail, the line, then what is under it.
+  $("app-main").before(parts, line);
   $("top-bar").append(busy, foot);
   //: Settings is a page beside the rail, so the rail leaves it for the place pressed.
   $("top-bar").addEventListener("click", (e) => {
     if (document.body.classList.contains("settings-open") && e.target.closest('[role="tab"]')) $("settings-close").click();
   });
   const side = blend.side();
+  const everyKind = blend.shell.all(side, "Every kind of thing");
+  const everyPart = blend.shell.all($("notes-subtabs"), "Every part of Notes");
   blend.shell.place = () => {
     const tab = document.body.dataset.tab;
     title.textContent = document.querySelector("#tab-bar > .active .tab-label")?.textContent || "Settings";
     //: An open board is the whole page: its own bar is the line, and "Boards" on it is the way back.
     document.documentElement.toggleAttribute("data-board", tab === "library" && ["library-view-whiteboard", "wb-canvas-view"].every((id) => $(id) && !$(id).classList.contains("hidden")));
     //: The chosen kind is on screen in the row that scrolls, however it was reached.
-    if (!blend.two.matches) blend.shell.show(document.querySelector("#library-subtabs > .active"));
+    if (!blend.two.matches) blend.shell.show(document.querySelector(".blend-side.has-kind .library-chip.active") || document.querySelector("#library-subtabs > .active"));
     if (!blend.wide.matches) return;
+    foot.querySelector(".is-settings").ariaCurrent = document.body.classList.contains("settings-open") ? "page" : null;
     const part = tab === "library" ? document.querySelector("#library-subtabs > .active")?.id : tab === "notes" && document.querySelector("#notes-subtabs > .active")?.getAttribute("aria-controls");
     main.classList.toggle("is-quiet", blend.own.includes(part));
     const here = BLEND_MAIN[part] ? part : tab;
@@ -173,6 +179,8 @@ blend.shell = () => {
   blend.shell.fit = () => {
     const wide = blend.wide.matches;
     blend.giveBack();
+    everyPart.remove();
+    everyKind.remove();
     if (wide) {
       line.append(title, find, main);
       parts.append(blend.borrow($("notes-subtabs")));
@@ -181,10 +189,12 @@ blend.shell = () => {
     } else {
       document.querySelector("#top-bar .space-switcher").after(title);
       document.querySelector("#top-bar .header-controls").prepend(find);
+      $("notes-subtabs").after(everyPart);
     }
     //: Library's choices are a column with room for one, a row that scrolls without.
     side.append(blend.borrow($("library-subtabs")), blend.borrow($("library-filters")));
-    blend.two.matches ? document.body.append(side) : $("tab-library").prepend(side);
+    blend.two.matches ? $("app-main").before(side) : $("tab-library").prepend(side);
+    if (!blend.two.matches) side.after(everyKind);
     const floor = $("blend-floor");
     if (floor) blend.two.matches ? document.body.append(floor) : document.querySelector(".blend-box").after(floor);
     blend.shell.place();
@@ -192,9 +202,25 @@ blend.shell = () => {
   blend.shell.fit();
   const parted = new MutationObserver(() => blend.shell.place());
   for (const id of ["library-subtabs", "notes-subtabs"]) parted.observe($(id), { subtree: true, attributes: true, attributeFilter: ["class"] });
+  parted.observe(document.body, { attributes: true, attributeFilter: ["class"] });
   for (const id of ["library-view-whiteboard", "wb-canvas-view"]) $(id) && parted.observe($(id), { attributes: true, attributeFilter: ["class"] });
   //: A frame later, once the app's own watchers of the same width have moved what is theirs.
   for (const query of [blend.wide, blend.two]) query.addEventListener("change", () => afterFrames(blend.shell.fit, 1));
+};
+//: **A row longer than the phone has its whole list behind one press**, at the row's end, so nothing is found only by sliding.
+blend.shell.all = (row, name) => {
+  const b = blend.button("caret-down", name, () => blend.menu(b, (put, rule) => {
+    let last = null;
+    for (const real of row.querySelectorAll("button")) {
+      if (real.hidden || getComputedStyle(real).display === "none") continue;
+      if (last && last !== real.parentElement) rule();
+      last = real.parentElement;
+      put(real.classList.contains("active") ? "ph ph-check" : "", real.textContent.trim().replace(/\s*\d+$/, ""), real);
+    }
+  }), "blend-all");
+  b.setAttribute("aria-haspopup", "menu");
+  b.setAttribute("aria-label", name);
+  return b;
 };
 const BLEND_MAIN = { notes: "#notes-new-note", library: "#library-new-doc", reminders: "#reminders-new", timeline: "#timeline-add", graph: "#graph-add-node", chat: "#chat-new", ...{ "library-subtab-docs": "#library-docs-new", "library-subtab-boards": "#wb-boards-new", "library-subtab-images": "#library-images-upload", "library-subtab-files": "#library-images-upload", "library-subtab-recordings": "#recordings-record", "library-subtab-links": "#bookmark-add", "library-subtab-contacts": "#contacts-new", "library-subtab-skills": "#skills-add-new", goals: "#goals-new-goal", tasks: "#tasks-new-task" } };
 //: These have a main button of their own beside what they make, so the line's stands back.
@@ -211,13 +237,14 @@ blend.side = () => {
     if (chip && !all.classList.contains("active")) (side.stepping = true), all.click(), (side.stepping = false);
     if (!side.stepping && e.target.closest("#library-subtab-all") && libraryKind !== "all") $("library-filters").querySelector('[data-kind="all"]')?.click();
     side.classList.toggle("has-kind", libraryKind !== "all" && all.classList.contains("active"));
+    blend.shell.place?.();
   });
   for (const field of document.querySelectorAll("#tab-library .dock-search input, #tab-reminders .dock-search input")) field.placeholder = "Search";
   return side;
 };
 
 //: One menu, for whatever a button holds: each row an icon, a word and the button it presses.
-blend.menu = (opener, fill) => {
+blend.menu = (opener, fill, foot = "") => {
   const was = $("blend-more-menu");
   if (was) return was.hidePopover();
   const items = [];
@@ -233,12 +260,15 @@ blend.menu = (opener, fill) => {
   //: The app's Escape closes its own menus, and keeps the popover from closing itself.
   menu.addEventListener("keydown", (e) => e.key === "Escape" && menu.hidePopover());
   menu.addEventListener("toggle", (e) => e.newState === "closed" && (menu.remove(), opener.setAttribute("aria-expanded", "false"), opener.focus()));
+  if (foot && matchMedia("(hover: hover)").matches) menu.append(blend.el("p", "blend-menu-foot", foot));
   document.body.append(menu);
   menu.showPopover();
   opener.setAttribute("aria-expanded", "true");
   const r = opener.getBoundingClientRect();
-  if (r.left < 200) Object.assign(menu.style, { left: `${r.right + 8}px`, bottom: `${Math.max(12, innerHeight - r.bottom)}px`, top: "auto", right: "auto", transformOrigin: "bottom left" });
+  if (r.left < 200) Object.assign(menu.style, { left: `${r.right + 8}px`, bottom: `${Math.max(12, Math.min(innerHeight - r.bottom, innerHeight - 12 - menu.offsetHeight))}px`, top: "auto", right: "auto", transformOrigin: "bottom left" });
   else Object.assign(menu.style, { right: `${innerWidth - r.right}px`, top: `${r.bottom + 6}px`, left: "auto", bottom: "auto", transformOrigin: "top right" });
+  //: A window as short as a phone on its side, or zoomed twice: the menu scrolls and stays whole.
+  menu.style.maxHeight = r.left < 200 ? `${innerHeight - 24}px` : `${innerHeight - r.bottom - 18}px`;
   menu.querySelector('button:not([aria-disabled="true"])')?.focus();
 };
 //: Everything the two bars held as a picture, by its name.
@@ -263,7 +293,7 @@ blend.more = (opener) => blend.menu(opener, (put, rule) => {
   rule();
   row("lock-simple", "Lock", "lock-btn");
   row("power", "Quit Tessellate", "quit-btn");
-});
+}, "Hold Alt to see every key");
 
 // --- Hold Alt ------------------------------------------------------------------------------------------------------------
 //: **The keyboard, learned in place.** Hold Alt and every control in view wears its letter; Alt and the letter presses it.
@@ -332,17 +362,21 @@ blend.keys = () => {
 
 // --- Dashboard ---------------------------------------------------------------------------------------------------------
 //: A note the box wrote can be taken back, as one written on Notes can.
-blend.offerNoteUndo = (id) => {
+blend.offerNoteUndo = (id, text) => {
   const again = async () => {
     blend.data = null;
     blend.dashboard();
     await refreshEntries([id]);
+    renderDashboard({ refresh: true });
   };
   offerUndo(
     "Created a note",
     "Note kept",
     async () => {
       await api(`/entries/${id}`, { method: "DELETE" });
+      //: The words are yours again, where you wrote them, unless you have begun on others.
+      const field = $("blend-box-text");
+      if (!field.value) (field.value = text), field.dispatchEvent(new Event("input"));
       await again();
     },
     async () => {
@@ -431,10 +465,10 @@ blend.box = () => {
       } else {
         const made = await apiJson("/entries", { method: "POST", body: JSON.stringify({ content: text, defer_filing: true }) });
         blend.floor.fresh = made.id;
-        blend.offerNoteUndo(made.id);
+        blend.offerNoteUndo(made.id, text);
       }
       field.value = "";
-      if (kind !== "ask") blend.data = null, blend.dashboard(), loadEntries();
+      if (kind !== "ask") blend.data = null, blend.dashboard(), loadEntries().then(() => renderDashboard({ refresh: true }));
     } catch (error) {
       toast(error.message, true); // the words stay in the box
     } finally {
@@ -1041,18 +1075,41 @@ blend.room.turned = () => {
 blend.room.part = (title, kids, count) => blend.two.matches
   ? blend.el("section", "blend-room-part", blend.el("h3", "", title), ...kids)
   : blend.el("details", "blend-room-part", blend.el("summary", "summary-line", title, blend.el("small", "", String(count)), blend.el("i", "ph ph-caret-right")), ...kids);
-//: Its notes as the tiles they are on the Dashboard's floor, oldest first, two rows of them; each is a link to its note.
+//: Its notes as the tiles they are on the Dashboard's floor, oldest first, two rows of them; each is a link to its note, and
+//: the line under them names the one the pointer, the finger or the keyboard is on. A finger is wider than a tile, so it
+//: slides along them and the name is what it presses; every note is in the list beside them too.
 blend.room.tiles = (own) => {
   const box = blend.el("div", "blend-room-tiles");
+  const said = blend.el("p", "blend-room-tile");
+  const say = (n) => {
+    box.querySelector(".is-on")?.classList.remove("is-on");
+    if (!n) return said.replaceChildren(own.length > 1 ? "A tile a note, oldest first" : "");
+    box.querySelector(`[data-note="${n.id}"]`).classList.add("is-on");
+    said.replaceChildren(blend.link(n), ` ${blend.when(n.at)}`);
+  };
+  const at = (e) => own.find((n) => String(n.id) === document.elementFromPoint(e.clientX, e.clientY)?.closest("[data-note]")?.dataset.note);
+  const strip = blend.el("div", "blend-room-strip");
   own.slice(-45).forEach((n, i, all) => {
-    if (i % 15 === 0) box.append(blend.el("div", ""));
-    const a = blend.el("a", "", blend.el("span", "visually-hidden", n.name));
+    if (i % 15 === 0) strip.append(blend.el("div", ""));
+    const a = blend.el("a", "", blend.el("i", ""), blend.el("span", "visually-hidden", n.name));
     a.href = `#/notes/${n.id}`;
-    a.title = `${n.name}, ${blend.when(n.at)}`;
+    a.dataset.note = n.id;
     a.style.setProperty("--lit", (0.45 + (0.3 * (i + 1)) / all.length).toFixed(3));
-    a.addEventListener("click", (e) => (e.preventDefault(), blend.note(n.id)));
-    box.lastChild.append(a);
+    a.addEventListener("focus", () => say(n));
+    strip.lastChild.append(a);
   });
+  let finger = false;
+  strip.addEventListener("pointerdown", (e) => ((finger = e.pointerType !== "mouse"), finger && say(at(e))));
+  strip.addEventListener("pointermove", (e) => at(e) && say(at(e)));
+  strip.addEventListener("pointerleave", (e) => e.pointerType === "mouse" && say());
+  strip.addEventListener("click", (e) => {
+    const tile = e.target.closest("[data-note]");
+    if (!tile) return;
+    e.preventDefault();
+    if (!finger || !e.detail) blend.note(Number(tile.dataset.note));
+  });
+  box.append(strip, said);
+  say();
   return box;
 };
 //: What is not done: the boxes still to tick in its notes, by the app's own tick (and its Undo), and its reminders.
@@ -1202,6 +1259,14 @@ blend.rows = new MutationObserver(() => {
   const back = blend.rows.of && !blend.wide.matches && document.querySelector(`#entry-list > li[data-id="${blend.rows.of}"]`);
   blend.rows.of = null;
   if (back && document.body.dataset.tab === "notes") back.click();
+});
+//: On a phone a note reached from elsewhere (a search, a link, the map) opens as its page, as a tap on its row does.
+blend.reached = new MutationObserver((changes) => {
+  if (blend.wide.matches) return;
+  const li = changes.map((c) => c.target).find((n) => n.matches("li.is-opened:not(.is-editing)") && !n.dataset.reached);
+  if (!li) return;
+  li.dataset.reached = "";
+  setTimeout(() => (delete li.dataset.reached, li.click()), 120);
 });
 // --- Chat --------------------------------------------------------------------------------------------------------------
 //: **An answer beside what it rests on.** The app's own source cards, drawn as the notes they are: number, name, the words
@@ -1484,6 +1549,7 @@ const blendStart = () => {
     blend.body.observe(document.body, { childList: true, attributes: true, attributeFilter: ["data-tab"] });
     blend.keys();
     blend.rows.observe($("entry-list"), { childList: true, subtree: true });
+    blend.reached.observe($("entry-list"), { attributes: true, attributeFilter: ["class"], subtree: true });
     $("entry-list").querySelectorAll(":scope > li[data-id]").forEach(blend.nameRow);
     blend.library.observe($("library-grid"), { childList: true });
     blend.people.observe($("library-view-contacts"), { childList: true, subtree: true });

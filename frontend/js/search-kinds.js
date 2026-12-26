@@ -95,7 +95,8 @@
   //: The row's two-line preview, or null when it has nothing beyond the title. Opens without the row's own title,
   //: printed twice otherwise (L-chat-959). Moved here whole from `finderRender` (search.js), which calls it.
   function snippetLine(hit) {
-    let own = hit.snippet || "";
+    //: A first line written as a heading ("# Harbor launch plan") is the title too, so its marks go before the two are compared.
+    let own = (hit.snippet || "").replace(/^#{1,6}\s+/, "");
     while (hit.title && own.startsWith(hit.title)) own = own.slice(hit.title.length).replace(/^[\s.:\-\u2013\u2014]+/, "");
     if (!own || hit.snippet === hit.title) return null;
     const snippet = document.createElement("span");

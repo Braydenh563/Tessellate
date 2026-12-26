@@ -498,7 +498,8 @@ function finderRender() {
     //: things you could press, and two of them under every row turned the
     //: list into a field of badges. Reported with a screenshot.
     //: Where it lives first (L-general-179): the space, or the note a file hangs on.
-    const reasons = [oneSpace ? "" : hit.where, ...(hit.explain || [])].filter(Boolean);
+    const spaceSaid = sameSpace && / space$/.test(hit.where || ""); // every note is in the one space
+    const reasons = [spaceSaid || oneSpace ? "" : hit.where, ...(hit.explain || [])].filter(Boolean);
     if (reasons.length) {
       const why = document.createElement("span");
       why.className = "finder-why muted";
