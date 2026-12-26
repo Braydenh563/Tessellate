@@ -128,7 +128,7 @@ def _notes(session: Session, since, until, kinds: set[str]) -> list[_Item]:  # n
 
 def board_items(session: Session, kinds: set[str] | None = None) -> list[_Item]:
     """Every live board and map, with its edit stamp: the latest of its own edit, a card placed or a drawing changed."""
-    from tessellate.api.routes_whiteboard import _board_settings
+    from tessellate.entry.board_state import _board_settings
 
     wanted = kinds or {"board", "map"}
     if not wanted & {"board", "map"}:

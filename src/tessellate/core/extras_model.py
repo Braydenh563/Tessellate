@@ -1,6 +1,6 @@
 """The shape of an optional install (`Extra`), the model versions it pins and the helpers that build the spelling and translation rows.
 
-Moved out of `extras.py` whole (L-world-class-914, a pure move); `extras` imports the names back. Data only.
+`extras` imports the names back. Data only.
 """
 
 from __future__ import annotations

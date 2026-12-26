@@ -4,8 +4,7 @@ A note written for oneself drops the "I": "Slept 5 hours, felt awful all
 day.", "Changed my mind: we use Postgres". Said back as an answer it read as
 a fragment with no one doing anything. A sentence that opens on what the
 writer did is said as "You slept 5 hours and felt awful all day." One rule
-for the digest (moved here from `composer_digest_sentences`, which missed
-the irregular pasts "slept" and "felt"), the composer's quoted answers and
+for the digest, the composer's quoted answers and
 the period summaries (`composer_happened`). No model, so the same with one on
 (decision 75), where these sentences are the model's context.
 """

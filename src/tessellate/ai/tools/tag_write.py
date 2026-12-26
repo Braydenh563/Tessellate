@@ -1,4 +1,4 @@
-"""The tools that rename or remove a tag everywhere it is used (moved from `tool_write.py` for its line cap)."""
+"""The tools that rename or remove a tag everywhere it is used."""
 
 from __future__ import annotations
 

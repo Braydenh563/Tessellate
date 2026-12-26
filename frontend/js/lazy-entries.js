@@ -447,7 +447,7 @@ installStandIns({
   libraryAdd: ["addLibraryFiles"],
 });
 //: On their way before the first picture is pasted, as app.js's own list of these is.
-whenScriptsLoaded().then(() => setTimeout(() => ["captureUpload", "heldFiles"].forEach(ensureModule), 3000));
+whenScriptsLoaded().then(() => setTimeout(() => ["captureUpload", "heldFiles", "vault"].forEach(ensureModule), 3000));
 //: A lone Alt is nobody's (INBOX 1422): its release hands focus to the window's
 //: own menu, which stays until blur. Cancelled; Alt+key is untouched.
 document.addEventListener("keydown", (e) => { document.altAlone = e.key === "Alt"; }, true);
@@ -742,6 +742,31 @@ ensureModule.hold = (() => {
   };
 })();
 
+//: **A lazy file that is a real ES module** (L-general-3708; how to add one: docs/ARCHITECTURE.md). `import()` with the
+//: file's own stamp, the URL a script tag would have had; its exports go on `window`, where the classic scripts and the
+//: stand-ins look. Kept in `lazyFileLoads` like any file. A failed `import()` stays failed for its URL (the browser's
+//: module map), so a retry asks for another. A module loads through its bundle (`lazyFiles`), never `lazyScript`.
+lazyScript.modules = new Set(["/js/edit-conflict.js"]);
+lazyBundleRuns.modules = lazyScript.modules; //: never joined into a run of classic scripts
+lazyScript.failed = {};
+lazyScript.module = (file) => {
+  if (!lazyFileLoads.has(file)) {
+    const again = lazyScript.failed[file] ? `&retry=${lazyScript.failed[file]}` : "";
+    lazyFileLoads.set(
+      file,
+      import(file + lazyAssetStamp(file) + again).then(
+        (exports) => (Object.assign(window, exports), ensureModule.hold?.(), true),
+        (error) => {
+          console.warn(`${file} did not load`, error);
+          lazyScript.failed[file] = (lazyScript.failed[file] || 0) + 1;
+          return !lazyFileLoads.delete(file);
+        }
+      )
+    );
+  }
+  return lazyFileLoads.get(file);
+};
+
 //: **A bundle's scripts in one request** (here, not in app.js: its gzip cap) (L-general-143; routes_bundle.py): the Library's 88 files were 176 requests.
 //: One url per unbroken run of `/js/` files (a vendor file between two runs must run between them, so it splits the
 //: run) naming the files and a hash of their stamps (the cache key); one already loaded stays out of it.
@@ -752,7 +777,7 @@ function lazyBundleRuns(files) {
   const LAZY_RUN_MAX = 8;
   let cur = [];
   for (const f of [...files, ""]) {
-    if (f.startsWith("/js/") && f.endsWith(".js") && !lazyFileLoads.has(f)) {
+    if (f.startsWith("/js/") && f.endsWith(".js") && !lazyFileLoads.has(f) && !lazyBundleRuns.modules?.has(f)) {
       cur.push(f);
       if (cur.length === LAZY_RUN_MAX) (runs.push(cur), (cur = []));
     } else if (cur.length) (runs.push(cur), (cur = []));
@@ -780,7 +805,7 @@ function lazyFiles(files) {
       for (const g of run.js) lazyFileLoads.set(g, one);
       one.then((ok) => ok || run.js.forEach((g) => lazyFileLoads.get(g) == one && lazyFileLoads.delete(g)));
     }
-    return lazyScript(f);
+    return lazyScript.modules?.has(f) ? lazyScript.module(f) : lazyScript(f);
   });
 }
 //: A low-priority warm fetch, kept on `lazyFiles.warm` while in flight so `lazyFiles` can wait for it.

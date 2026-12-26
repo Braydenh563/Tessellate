@@ -65,11 +65,7 @@
       toast(error.message || voiceLine("failed", "change that promise"), true);
       return load();
     }
-    //: Its Undo brings the row back, and the focus with it (the toast that was pressed is gone); not out of a field or a dialog.
-    const back_to = () => {
-      const held = document.activeElement;
-      if (!held || held === document.body || held.closest(".toast")) rows().find((row) => row.dataset.id === item.id)?.querySelector("input, button")?.focus();
-    };
+    const back_to = () => focusBack(rows(), item.id, "input, button");
     offerUndo(LABEL[next], SAID[next], () => send(back).then(() => load()).then(back_to), () => send(next).then(() => load()));
     await load();
     //: The row left the list: the one that took its place has the focus, else the filter that says what is shown.
@@ -78,6 +74,12 @@
   }
 
   const rows = () => [...$("promises-sides").querySelectorAll(".promise-row")];
+
+  //: Undo brings the row back, and the focus with it (the toast that was pressed is gone); not out of a field or a dialog.
+  function focusBack(list, id, control) {
+    const held = document.activeElement;
+    if (!held || held === document.body || held.closest(".toast")) list.find((row) => row.dataset.id === id)?.querySelector(control)?.focus();
+  }
 
   //: What a reminder about it says: the thing itself when it is mine, who to ask when it is theirs.
   function reminderWords(item) {
@@ -210,6 +212,64 @@
     return section;
   }
 
+  //: The four answers to a guess whose day has gone, and what each toast and undo entry says.
+  const ANSWERS = [
+    ["right", "ph:check Right", "Marked it right.", "Marked a guess right", "It turned out as you guessed"],
+    ["wrong", "ph:x Wrong", "Marked it wrong.", "Marked a guess wrong", "It did not turn out that way"],
+    ["partly", "ph:circle-half Partly", "Marked it partly right.", "Marked a guess partly right", "It was right in part"],
+    ["dropped", "ph:minus-circle Drop it", "Dropped it. It will not be asked again.", "Dropped a guess", "Not a guess, or not worth marking"],
+  ];
+
+  async function answer(item, [state, , said, label]) {
+    const send = (word) => apiJson(`/promises/guesses/${item.id}`, { method: "POST", body: JSON.stringify({ state: word }) });
+    const at = guessRows().findIndex((node) => node.dataset.id === item.id);
+    try {
+      await send(state);
+    } catch (error) {
+      toast(error.message || voiceLine("failed", "mark that guess"), true);
+      return load();
+    }
+    const back_to = () => focusBack(guessRows(), item.id, ".guess-answers button");
+    offerUndo(label, said, () => send("clear").then(() => load()).then(back_to), () => send(state).then(() => load()));
+    await load();
+    const left = guessRows();
+    (left[Math.min(Math.max(at, 0), left.length - 1)]?.querySelector(".guess-answers button") || $("promises-state").closest(".select-shell")?.querySelector(".select-opener"))?.focus();
+  }
+
+  const guessRows = () => [...$("promises-sides").querySelectorAll(".guess-row")];
+
+  function scoreWords({ right, wrong, partly }) {
+    const said = [[right, "right"], [wrong, "wrong"], [partly, "partly right"]].filter(([n]) => n).map(([n, word]) => `${n} ${word}`);
+    return `Of ${right + wrong + partly} guesses you have marked: ${said.join(", ")}.`;
+  }
+
+  //: Under the two columns, and only when something is asked or there is enough to say.
+  function guesses({ due, score }) {
+    const section = part("section", "promises-guesses");
+    if (due.length) {
+      const head = part("h3", "promises-side-head");
+      head.id = "promises-guesses-head";
+      head.append(glyph("ph-target"), "How did these turn out?");
+      section.setAttribute("aria-labelledby", head.id);
+      const list = part("ul", "promises-list");
+      list.append(...due.map((item) => {
+        const li = part("li", "promise-row guess-row");
+        li.dataset.id = item.id;
+        const body = part("div", "promise-body");
+        const buttons = part("div", "guess-answers");
+        buttons.setAttribute("role", "group");
+        buttons.setAttribute("aria-label", `How it turned out: ${item.quote}`);
+        buttons.append(...ANSWERS.map((one) => smallButton(one[1], one[4], () => answer(item, one))));
+        body.append(quote(item), buttons);
+        li.append(body);
+        return li;
+      }));
+      section.append(head, list);
+    }
+    if (score) section.append(part("p", "muted guess-score", scoreWords(score)));
+    return section;
+  }
+
   function nothingAtAll() {
     const list = part("ul", "promises-none");
     const empty = listEmpty(...EMPTY[view.state]);
@@ -244,6 +304,8 @@
     root.classList.toggle("is-empty", none);
     root.replaceChildren(...(none ? [nothingAtAll()] : SIDES.map((one) => side(one, view.reply[one[0]], totals[one[0]]))));
     if (Math.max(totals.mine, totals.theirs) > view.shown) root.append(showMore());
+    const asked = view.reply.guesses;
+    if (view.state === "open" && !view.person && asked && (asked.due.length || asked.score)) root.append(guesses(asked));
   }
 
   //: One press shows the next page of both columns; the first row it brought has the focus.

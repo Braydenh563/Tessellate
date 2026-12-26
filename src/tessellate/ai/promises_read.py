@@ -22,7 +22,7 @@ import re
 from dataclasses import dataclass, field, replace
 from datetime import date, datetime
 
-from tessellate.ai import common_words, promises_deeds, promises_doubt, recognise, tag_stem
+from tessellate.ai import common_words, promises_deeds, promises_doubt, promises_guess, recognise, tag_stem
 from tessellate.core.calendar_words import WEEKDAYS_LOWER
 from tessellate.core.note_marks import FENCE
 from tessellate.core.sentence_end import NOT_ABBREVIATED
@@ -287,7 +287,7 @@ _NEVER_SMALL = frozenset("will may can".split())
 class Line:
     """One thing a sentence says about a promise: that it was made, or that it was kept."""
 
-    kind: str  # "makes" | "keeps" | "chases" (somebody asked again: it raises a promise, and never starts one)
+    kind: str  # "makes" | "keeps" | "chases" (somebody asked again: it raises a promise, and never starts one) | "guesses"
     side: str
     who: str  # as written, "" when the sentence names nobody
     what: str  # "Send two case studies"
@@ -408,6 +408,9 @@ class _Reader:
             if line is not None:
                 found = [line, *(self._and_did(line) if line.kind == "keeps" else ())]
                 self.found.extend(replace(one, quote=said) if one.quote == sentence else one for one in found)
+            #: What says something about a promise is read as that, never as a guess too: one mark would answer both.
+            if line is None and (due := promises_guess.read(said, self.written)):
+                self.found.append(Line("guesses", "", "", "", said, frozenset(), due, None, at))
         held = _HOLDS.match(sentence)
         self._held = (held, said) if held else None
         self._meet(sentence)
@@ -475,7 +478,7 @@ class _Reader:
         if _denied(sentence, m, how, verb) or self._own_business(side, how, verb, rest):
             return None
         who = self._whom(sentence, m, how, verb, rest)
-        if who is None or _YOU.match(rest):
+        if _nothing_owed(side, verb, rest, who):
             return None
         #: The commas of "Gene, Rowan and Sam" are no end of a clause: the list is said with "and" from here.
         if "," in who:
@@ -591,6 +594,18 @@ class _Reader:
             return (self._who(hit.group("who"), opens=False) or "") if hit else ""
         said = m.groupdict().get("who")
         return self._who(said, opens=m.start("who") == 0, before=sentence[: m.start("who")]) if said else ""
+
+
+def _nothing_owed(side: str, verb: str, rest: str, who: str | None) -> bool:
+    """Nobody is named, it is aimed at the writer ("send you"), or it is only an errand: "call the plumber" is a job
+    to do, not a word given to anybody (L-chat-3662), where "call the plumber back" is owed."""
+    if who is None or _YOU.match(rest):
+        return True
+    return side == MINE and verb in _RINGING and not re.search(r"\bback\b", rest) and all(_THE_ROLE.fullmatch(one) for one in names_in(who))
+
+
+_RINGING = frozenset({"call", "ring", "phone"})
+_THE_ROLE = re.compile(rf"[Tt]he (?:{_ROLES})")
 
 
 #: The sentences that say it happened: (side, pattern, the deed when the sentence has no verb of its own).
@@ -724,6 +739,6 @@ _WORTH = re.compile(
 def read_note(content: str, written: datetime, known: frozenset[str] = frozenset()) -> list[Line]:
     """Every promise made or kept in one note, in the order it is written. `written` is the note's own clock, which
     "by Friday" is read on; `known` is the people this notebook has met (`who_key` form)."""
-    if not content or not _WORTH.search(content):
+    if not content or not (_WORTH.search(content) or promises_guess.WORTH.search(content)):
         return []
     return _Reader(content, written, known).read()
