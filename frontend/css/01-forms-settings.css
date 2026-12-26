@@ -6334,6 +6334,16 @@ select {
 /* Stacked on a phone, the two columns span the sheet like the fields under them. */
 .blind-columns > .field {
   flex: 1 1 14rem;
+  min-width: 0;
+}
+/* A long model name is cut inside its own column, and a long word in an answer or a name wraps in the sheet. */
+.blind-columns select,
+.blind-columns input {
+  width: 100%;
+  min-width: 0;
+}
+.blind-columns ~ * {
+  overflow-wrap: anywhere;
 }
 
 .blind-reply {
