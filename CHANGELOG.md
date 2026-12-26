@@ -7,6 +7,10 @@ below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
 
+- A note you write again and again knows it: open one of three or more with the same name ("Kiln log 5", "Weekly review 12 March", "Knee again") on the Timeline, on the Graph or beside it in Notes, and a strip says which one it is, how often they come and shows each on its day. The arrows read the one before and after without leaving the page, and its menu starts the next one with the last one's headings, lights them all on the Graph or lists them.
+- A document can say when each part of it was written: "Dates in the text" in its history puts the day beside each part in Read, with the last change to it and whether an AI edit made it, however far a paragraph has moved since. Press a date for what changed then. A version's menu also opens its day on the calendar, among everything else written around it.
+- The Timeline over days with nothing in them says so and offers Show everything, where it said "Nothing here yet" and offered a new note.
+- Links between notes are links wherever a note is read: opened on the Timeline, in the bin, on a board, embedded in another note or shown under a chat step, `[[Call with Ines]]` was drawn with its brackets and could not be pressed.
 - The turning ring in a quiet button that is working is the accent colour again, like every other ring; it had gone grey with the icons.
 - The Guide without a model: "how do I search by tag", what leaves your computer, sums and what Ask can read open on the sentence that answers them again.
 - Search: when a damaged search index and a damaged note are found together, the repair writes nothing at all, and one that a full disk stops leaves search working (it had taken the index away first).

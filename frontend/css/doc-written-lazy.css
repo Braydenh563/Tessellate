@@ -1,0 +1,109 @@
+/* doc-written-lazy.css: when each part of a document was written, in Read (documents-written.js, DESIGN_RECIPES.md
+   "Dates beside a document's words"). Over the words in a narrow page; in the margin, with a rule down the run, where the
+   page has room for one, and the words stay where they were. */
+#doc-panes:has(> .doc-preview.has-written) {
+  container: doc-page / inline-size;
+}
+.doc-preview.has-written {
+  position: relative;
+}
+.doc-written-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  margin-block: 0 var(--space-5);
+  color: var(--muted);
+  font-size: var(--text-sm);
+}
+.doc-written-mark {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--space-3);
+  width: fit-content;
+  min-height: 0;
+  margin: var(--space-5) 0 var(--space-1);
+  padding: 0;
+  background: none;
+  border: 0;
+  box-shadow: none;
+  color: var(--muted);
+  font: inherit;
+  font-size: var(--text-sm);
+  line-height: 1.5;
+  text-align: start;
+}
+.doc-written-mark.is-newest {
+  color: var(--accent-text, var(--accent));
+}
+button.doc-written-mark:hover {
+  background: none;
+  color: var(--text);
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+/* Over its words, so near them: a heading's own space above goes over the date. */
+@container doc-page (max-width: 68.74875rem) {
+  #doc-panes > #doc-preview.has-written > .doc-written-mark + * {
+    margin-block-start: 0;
+  }
+}
+/* A folded part takes its date with it, and leaves the next part's. */
+#doc-preview > .doc-written-mark:has(+ .read-away) {
+  display: none;
+}
+#doc-panes.reading > #doc-preview > .doc-written-mark.read-away:not(:has(+ .read-away)) {
+  display: flex;
+}
+@media (pointer: coarse) {
+  button.doc-written-mark {
+    min-height: var(--target-min);
+    align-items: center;
+    margin-block: var(--space-1) 0;
+  }
+}
+@container doc-page (min-width: 68.75rem) {
+  #doc-panes.reading > #doc-preview.has-written {
+    padding-inline: calc(var(--doc-gutter) + 10rem);
+  }
+  /* The block bar's own room (09-editor.css), kept, so the words stand exactly where they stood. */
+  @media (hover: hover) {
+    #doc-panes.reading > #doc-preview.has-written {
+      padding-inline-end: calc(var(--target-min) + 2 * var(--space-1) + 2px + var(--space-2) + 10rem);
+    }
+  }
+  /* As wide as Read's own cap (04-chat-dock-appearance.css, and 09-editor.css for the serif) and the two margins. */
+  #tab-documents:not(.doc-wide) #doc-panes.reading > #doc-preview.has-written {
+    max-width: calc(var(--doc-measure) + 2 * var(--doc-gutter) + 20rem);
+  }
+  #tab-documents.doc-serif:not(.doc-wide) #doc-panes.reading > #doc-preview.has-written {
+    max-width: calc(82ch + 20rem);
+  }
+  #doc-panes.reading > .has-written > .doc-written-mark {
+    position: absolute;
+    inset-inline-start: var(--space-3);
+    flex-direction: column;
+    align-items: flex-end;
+    width: 8.75rem;
+    min-height: 0;
+    margin: var(--written-at, 0) 0 0;
+    padding-block: 0.25em;
+    text-align: end;
+  }
+  #doc-panes.reading > .has-written > .doc-written-mark::after {
+    content: "";
+    position: absolute;
+    inset-block-start: 0;
+    inset-inline-end: calc(-1 * var(--space-3));
+    height: var(--written-run, 100%);
+    border-inline-start: 2px solid currentColor;
+    opacity: 0.35;
+    pointer-events: none;
+  }
+}
+@media print {
+  .doc-written-mark,
+  .doc-written-head {
+    display: none;
+  }
+}

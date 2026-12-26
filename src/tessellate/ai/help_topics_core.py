@@ -1017,15 +1017,20 @@ HELP_TOPICS: list[dict] = [
             "name this version",
             "compare versions",
             "side by side",
+            "when was this written",
+            "when did i write",
+            "dates in the text",
         ),
         "body": (
             "Documents keep a history.\n"
             "## Versions\n- The ... menu, History, lists every version, newest first, with who changed it: you, an AI edit or a restore.\n"
             "- Each shows how many words it gained or lost, and its opening.\n"
-            "- Name this version keeps the text under a name. Named shows only those, and a row's ... menu renames one.\n"
+            "- Name this version keeps the text under a name. Named shows only those, and a row's ... menu renames one or opens that day on the calendar.\n"
             "- \"Changes\" shows a version side by side with the one after it on a wide window.\n"
             "- \"View\" reads an old version without changing anything.\n"
             "- \"Restore\" puts it back at once and keeps the replaced one. {keys:undo} or the toast's Undo returns your text.\n"
+            "- \"Dates in the text\" says beside each part in Read when it was written and last changed. "
+            "Press a date for what changed then; the button hides them.\n"
             "- Rename, archive, a detached note or link and a dictionary word undo the same way.\n"
             "## What is kept\n- A stretch of editing is one entry, holding the text from before it. A save that cuts much of the text adds another.\n"
             "- The AI panel has a separate \"AI edits\" log for reverting one specific suggestion the model made."

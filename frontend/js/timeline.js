@@ -571,6 +571,23 @@ function timelineQuery() {
   return url;
 }
 
+//: A range with nothing in it is not a notebook with nothing in it: it says so, and the way out is the whole of it.
+function timelineEmptySays(box) {
+  const range = $("timeline-days");
+  const elsewhere = range.value !== "0" && allEntries.length > 0;
+  box.querySelector(".empty-title").textContent = elsewhere ? "Nothing in these days" : "Nothing here yet";
+  box.querySelector("p.muted").textContent = elsewhere ? "Your notes are from other days." : "Notes with a date, written or mentioned, will appear here.";
+  box.querySelector('[data-empty-action="capture"]').classList.toggle("hidden", elsewhere);
+  const all = box.querySelector("[data-timeline-all]");
+  all.classList.toggle("hidden", !elsewhere);
+  all.onclick = () => {
+    range.value = "0";
+    range.dispatchEvent(new Event("change", { bubbles: true }));
+    const options = range.closest("details")?.querySelector("summary");
+    (options?.checkVisibility() ? options : $("tab-timeline")).focus({ preventScroll: true });
+  };
+}
+
 //: The body takes no room while the empty state or its failure shows: a class, not a `:has` (restyled the feed per row fill, L-general-160).
 function timelineBodyEmpty(on) {
   $("timeline-empty").previousElementSibling?.classList.toggle("is-empty", on);
@@ -1006,6 +1023,7 @@ function paintTimeline() {
   //: with nothing in it is still a month to look at and drop a reminder on.
   const nothingLoaded = timelineRows.length === 0 && !calendar;
   $("timeline-empty").classList.toggle("hidden", !nothingLoaded);
+  if (nothingLoaded && !$("timeline-empty").classList.contains("is-failed")) timelineEmptySays($("timeline-empty"));
   //: With nothing loaded there is no day to jump back to: Today sat alone over the empty card (L-timeline-3160).
   $("timeline-jump-today").classList.toggle("hidden", nothingLoaded);
   timelineBodyEmpty(!calendar && rows.length === 0);
