@@ -13,11 +13,11 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | whiteboard | 0 | 1 | 0 | 0 | 3 | 1 |
 | documents | 0 | 1 | 0 | 0 | 2 | 1 |
 | mindmap | 0 | 8 | 2 | 0 | 7 | 10 |
-| ui-modernisation | 0 | 60 | 0 | 0 | 23 | 60 |
+| ui-modernisation | 0 | 59 | 0 | 0 | 23 | 59 |
 | timeline | 0 | 0 | 0 | 0 | 4 | 0 |
 | world-class | 0 | 40 | 0 | 0 | 9 | 40 |
 | general | 0 | 95 | 4 | 0 | 18 | 99 |
-| all | 0 | 256 | 8 | 1 | 88 | 264 |
+| all | 0 | 255 | 8 | 1 | 88 | 263 |
 
 ## Dispatch
 
@@ -126,7 +126,6 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-ui-modernisation-8358** `ui-modernisation` open, M: Board arrowhead list section labels sit left of the column. From w-smallui-1226. Evidence: menus.js: -50.8px in the arrowhead select; connect picker label 3px; shapes picker 12px from its opener
 - [ ] **L-ui-modernisation-6551** `ui-modernisation` open, S: Dashboard: one line says how many notes have no category and opens Tidy. From owner answer 2026-12-26 10:27Z. Evidence: INBOX 1925 (a), owner chose it: under the greeting, e.g. "22 notes to sort", opens openTidySheet("shelves"); within the boot budget; nothing shown at zero
 - [ ] **L-ui-modernisation-6552** `ui-modernisation` open, S: Phone note card: 'Needs a category' keeps its words and the other chips fold. From owner answer 2026-12-26 10:27Z. Evidence: INBOX 1925 (b), owner chose it: at 390 the chips fold to +1 and bare glyphs
-- [ ] **L-ui-modernisation-6553** `ui-modernisation` open, M: Every reset asks what to keep. From owner's messages of 2026-12-23 to 26, checked by hub 13's agent 2026-12-26. Evidence: only the "Reset appearance" link asks; the header "Reset N changes" button and the other settings pages reset with no choice: settings-rows.js:487-505, settings-appearance.js:339-420; send all through askResetSections
 - [ ] **L-ui-modernisation-6554** `ui-modernisation` open, S: The Library's tabs have no glass. From owner's messages of 2026-12-23 to 26, checked by hub 13's agent 2026-12-26. Evidence: the strip is transparent with no blur, the Notes strip has it: glass-bars-lazy.css:64-72. Also look at the Library dock on scroll in a real browser: blur(18px) is set but card titles stay readable behind it in headless shots
 - [ ] **L-ui-modernisation-6555** `ui-modernisation` open, S: Frosted and thick glass look nearly the same in the dark. From owner's messages of 2026-12-23 to 26, checked by hub 13's agent 2026-12-26. Evidence: thick 1 and 14px, frosted 0.7 and 24px read nearly the same on a dark page; measure pixels over the same ground
 - [ ] **L-ui-modernisation-6556** `ui-modernisation` open, S: Ask: a lone '...' button wraps onto its own line. From owner's messages of 2026-12-23 to 26, checked by hub 13's agent 2026-12-26. Evidence: Notes, Ask, 1440x900, while an answer is written: a lone button near x 303, y 316, under the Ask again chips
