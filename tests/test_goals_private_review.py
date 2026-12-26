@@ -194,3 +194,20 @@ def test_sync_still_knows_the_goals_it_keeps_home(signed_in):
     finally:
         session.close()
 
+
+# --- ids ---------------------------------------------------------------------------
+
+
+def test_an_id_a_hidden_goal_holds_is_answered_like_a_free_one(signed_in):
+    space = _space(signed_in)
+    hidden = _goal(signed_in, space)
+    step = hidden["items"][0]["id"]
+    open_goal = _ok(signed_in.post("/goals", json={"title": "Marmalade"}, headers=_in("default")))
+    _shut(signed_in)
+    made = signed_in.post("/goals", json={"title": "probe", "id": hidden["id"]}, headers=_in("default"))
+    assert made.status_code == 201, made.text
+    assert made.json()["id"] != hidden["id"]
+    with_step = signed_in.post("/goals", json={"title": "probe two", "items": [{"text": "x", "id": step}]}, headers=_in("default"))
+    assert with_step.status_code == 201 and with_step.json()["items"][0]["id"] != step, with_step.text
+    added = signed_in.post(f"/goals/{open_goal['id']}/items", json={"text": "x", "id": step}, headers=_in("default"))
+    assert added.status_code == 201 and added.json()["items"][0]["id"] != step, added.text
