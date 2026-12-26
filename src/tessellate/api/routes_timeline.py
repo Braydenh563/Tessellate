@@ -748,8 +748,10 @@ def _cut_page(
 def _first_line(text: str, title: str | None = "") -> str:
     """The opening line of a document, as its one-line preview: its title is
     already the row's title, so an opening line that only says it again is
-    passed over (L-ui-modernisation-6969)."""
-    lines = (stripped for line in (text or "").splitlines() if (stripped := line.strip().lstrip("#").strip()))
+    passed over (L-ui-modernisation-6969), as are the property block and a
+    rule, which are not words (L-timeline-6600)."""
+    body = note_properties.strip(text)
+    lines = (s for line in body.splitlines() if (s := line.strip().lstrip("#").strip()).strip("-*_= "))
     first = next(lines, "")
     if title and first.strip(" *_`").casefold() == title.strip(" *_`").casefold():
         return next(lines, "")

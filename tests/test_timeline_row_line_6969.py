@@ -40,6 +40,10 @@ def _row(client, title: str, content: str) -> dict:
         ("**Sourdough method**\nFeed the starter.", "Feed the starter."),
         ("Flour first.\nSourdough method", "Flour first."),
         ("# Sourdough method\n", ""),
+        # L-timeline-6600: a property block is not the preview, nor is a rule.
+        ("---\ntype: recipe\ntags: [bread]\n---\n# Sourdough method\nFeed the starter.", "Feed the starter."),
+        ("---\ntype: recipe\n---\n", ""),
+        ("***\n\n---\nFeed the starter.", "Feed the starter."),
     ],
 )
 def test_the_preview_is_the_first_line_after_the_title(client, content, preview):

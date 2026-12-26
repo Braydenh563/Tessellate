@@ -14,10 +14,10 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | documents | 0 | 1 | 0 | 1 | 2 | 1 |
 | mindmap | 0 | 9 | 0 | 0 | 4 | 9 |
 | ui-modernisation | 0 | 57 | 0 | 0 | 10 | 57 |
-| timeline | 0 | 4 | 0 | 1 | 1 | 4 |
+| timeline | 0 | 3 | 0 | 1 | 1 | 3 |
 | world-class | 0 | 39 | 0 | 0 | 9 | 39 |
 | general | 0 | 88 | 1 | 7 | 17 | 89 |
-| all | 0 | 237 | 4 | 11 | 66 | 241 |
+| all | 0 | 236 | 4 | 11 | 66 | 240 |
 
 ## Dispatch
 
@@ -136,7 +136,6 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-ui-modernisation-6604** `ui-modernisation` open, S: A tap on a note row on a phone opened nothing once in CI. From hub-a. Evidence: CI 51929468492 UI sweeps 4 of 5, link @390 dark; six local runs passed; openRow now says what the page saw of the tap
 
 ## timeline
-- [ ] **L-timeline-6600** `timeline` open, S: A document opening with a --- property block shows --- as its Timeline preview. From hub-a. Evidence: routes_timeline.py _first_line; from w-tlempty, read not reproduced
 
 ## world-class
 - [ ] **L-world-class-953** `world-class` blocked-hardware, S: Calculator widget pointerout lag not reproduced as script or style; check the hover repaint of the dashboard layer on Windows. From L-general-435. Evidence: owner log: 1800 ms pointerout on div.calc-head, 504 ms on button.calc-key; here style 0.5 to 1 ms, hover repaints the dashboard tab layer 69 to 278 ms Paint at load 26 to 58. From owner lag log 12-12 (agents). Lane E, 2026-12-12 (4x CPU, Calculator first on the dashboard, head then 8 keys hovered, invalidation trace): each key hover restyles 1 to 7 elements (worst 33 ms at 4x); the rest is frame work over 49 paints of the root layers (1440x900 and 1440x1660, 14 to 21 ms each), 78 commits (314 ms) and 40 ms of raster, about 115 ms a hover at 4x; 372 of the 422 animation restyles are the always-running .emblem-float and .emblem-shadow-breathe, 50 are the key's own transition. Nothing here comes near 1800 ms; it needs the owner's Windows GPU and raster to attribute. Checked 2026-12-21 (w-hw-world): Needs the Windows repaint timing on real hardware; Chromium here has no Windows compositor. No Windows host or Windows browser in this Linux sandbox (Chromium, Firefox, WebKit only), so it cannot be run here.
