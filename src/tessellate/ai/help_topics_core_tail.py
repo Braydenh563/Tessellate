@@ -1464,7 +1464,7 @@ TAIL_TOPICS.extend(
                 "connection",
             ),
             "body": (
-                "Keys, dragging, selecting and the gear's Options on the graph.\n"
+                "Keys, dragging, selecting and Options on the graph.\n"
                 "## Keys\n- Press the map. Arrow keys move between notes, N steps to the next connected note, Enter opens one, Shift+F10 its menu.\n"
                 "- Plus and minus zoom, 0 fits the whole map (Ctrl too), Shift and the arrows pan, and Esc leaves.\n"
                 "## Mouse\n- Drag a note to move it; double-click pins it, again frees.\n"
@@ -1706,23 +1706,28 @@ TAIL_TOPICS.extend(
                 "named together",
                 "person page",
                 "project page",
+                "everything about",
+                "room",
+                "gather everything",
                 "open items",
                 "claims",
                 "what changed about",
                 "found by",
             ),
             "body": (
-                "Atlas notes the people, places, projects, organisations and things your notes name, each with a kind.\n"
-                "## Open a page\n- Show, People and places on the Graph draws them, and two named together in two notes or more are joined.\n"
-                "- Press one there, or open People and things from the command palette.\n"
-                "- A name under a note's Connections, People and projects it names, opens its page too.\n"
-                "## On the page\n- Also called lists the other names it goes by: Add a name, or its × to remove one.\n"
-                "- Open items lists a project's unticked tasks and reminders, or the tasks that name a person.\n"
-                "- Claims lists each sentence naming it, with its note and who found it. Press one to open the note there.\n"
-                "- What changed lists claims an edit added, changed or dropped, with the day.\n"
-                "- There is a Timeline of its notes by month, every note naming it with the sentence, and the dates they mention.\n"
-                "- Linked notes lists notes that link to its notes without naming it. The page also shows what it is named with.\n"
-                "- The line under its name says which model found it, and when.\n"
+                "One page gathers everything about a person, project, place or thing. It needs no model.\n"
+                "## Open a page\n- Open People and things from the command palette and pick a name, or type any name your notes use.\n"
+                "- Or select a name in a note, then its ⋯, Everything about this.\n"
+                "- Show, People and places on the Graph draws them: press one. A name under a note's Connections opens its page too.\n"
+                "## On the page\n- New since lists what was added or changed since you last opened it.\n"
+                "- Open items holds unticked tasks and reminders, soonest first; on a person's page, the ones that name them. Tick one there.\n"
+                "- Promises and Questions are the open ones that say it. Mentioned in is every note that does.\n"
+                "- Beside them: its people, documents, boards, recordings, goals, bookmarks, what it is named with, linked notes and dates.\n"
+                "- Claims, What changed and Timeline are folded: press Show.\n"
+                "- When a model found the name, the line under it says which, and when.\n"
+                "- Private notes are never on it. A part with nothing in it is left out.\n"
+                "## Work on it\n- Add a note about it in the line at the top, or press Ask about this.\n"
+                "- Also called lists its other names: Add a name, or its × to remove one.\n"
                 "## Rename, merge, mention\n- The ⋯ sets the Kind, Renames it or Merges it into another, moving every mention.\n"
                 "- Undo in the toast, or {keys:undo}, splits the two back as they were.\n"
                 "- Suggestions, Names offers the merges that look right (\"Sam\" and \"Sam Lee\").\n"
@@ -1903,7 +1908,7 @@ TAIL_TOPICS.extend(
                 "- Three or more notes of one name (Kiln log 3) get a strip that steps between them.\n"
                 "- In Select mode Space ticks a row, and the bar moves, tags or deletes them.\n"
                 "- The density strip beside the feed shows how much you wrote: press or drag.\n"
-                "- On a wide window the day in view is beside the feed; Options can hide it.\n"
+                "- On a wide window The day beside the feed, in Options, shows or hides it.\n"
                 "- Above the feed, the calendar strip shows the last seven days and any ahead, with a dot under each day that has a page.\n"
                 "- Press a day to open or start its page, or a day ahead to see what is on it. Arrows move a week, and the month opens a calendar."
             ),

@@ -10,6 +10,8 @@ from __future__ import annotations
 import io
 import json
 
+import pytest
+
 from tessellate import mcp_server
 from tessellate.core import deps
 
@@ -49,11 +51,18 @@ def test_an_unknown_or_turned_off_tool_is_refused(app_state):
     assert code == 1
 
 
-def test_main_routes_the_tool_word_before_argparse():
-    import inspect
+def test_main_routes_the_tool_word_before_argparse(monkeypatch):
+    import argparse
 
     from tessellate import __main__
 
-    assert 'sys.argv[1:2] == ["tool"]' in inspect.getsource(__main__._run_subcommand)
-    main = inspect.getsource(__main__.main)
-    assert 0 < main.index("_run_subcommand()") < main.index("ArgumentParser(")
+    def no_flags_yet(*_args, **_kw):
+        raise AssertionError("argparse was reached before the word `tool`")
+
+    handed: list[list[str]] = []
+    monkeypatch.setattr("sys.argv", ["tessellate", "tool", "search_notes", "--json", "{}"])
+    monkeypatch.setattr(argparse, "ArgumentParser", no_flags_yet)
+    monkeypatch.setattr(mcp_server, "run_tool_command", lambda argv, stdout: handed.append(argv) or 3)
+    with pytest.raises(SystemExit) as left:
+        __main__.main()
+    assert left.value.code == 3 and handed == [["search_notes", "--json", "{}"]]

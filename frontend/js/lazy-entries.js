@@ -50,7 +50,7 @@ const LAZY_MODULES = {
   quickAccess: ["/css/quick-access-lazy.css", "/js/screensaver-list.js", "/js/app-features.js", "/js/quick-access.js"],
   notesRail: ["/js/notes-list-late.js", "/css/page-aside-lazy.css", "/js/page-aside.js", "/js/notes-rail-spy.js"],
   //: The suggestions inbox (GRAPH_PLAN KG9): see suggestions-inbox.js.
-  inbox: ["/css/inbox-lazy.css", "/js/phone-shell-late.js", "/js/suggestions-inbox.js", "/js/mention.js", "/js/other-names.js", "/js/entity-page.js", "/js/kept-numbers.js", "/js/link-types.js", "/js/pick-row.js", "/js/note-properties.js"],
+  inbox: ["/css/goals-lazy.css", "/css/inbox-lazy.css", "/js/list-kit.js", "/js/phone-shell-late.js", "/js/suggestions-inbox.js", "/js/mention.js", "/js/other-names.js", "/js/entity-page.js", "/js/kept-numbers.js", "/js/link-types.js", "/js/pick-row.js", "/js/note-properties.js"],
   //: 2026-10-05 (gzip budget), the next seven: each file's header says why.
   reveal: ["/js/timeline-late.js", "/js/reveal-targets.js", "/js/shortcut-sheet.js", "/js/shortcut-fixed.js"],
   onboarding: ["/js/onboarding.js"],
@@ -907,7 +907,7 @@ LAZY_MODULES.reminders = ["/css/reminders-lazy.css", "/js/reminder-edit.js"];
 //: The month under the add form: after the page is up (reminder-edit.js asks for it), so the tab press never waits for it.
 LAZY_MODULES.reminderMonth = ["/js/date-field.js", "/js/reminder-month.js"];
 LAZY_MODULES.stillOpen = ["/css/goals-lazy.css", "/css/still-open-lazy.css", "/js/list-kit.js", "/js/capture-ask-late.js", "/js/still-open.js", "/js/dash-still-open.js"];
-LAZY_MODULES.promisesView = ["/css/goals-lazy.css", "/css/promises-lazy.css", "/js/list-kit.js", "/js/promises-view.js"];
+LAZY_MODULES.promisesView = ["/css/goals-lazy.css", "/css/promises-lazy.css", "/js/status-late.js", "/js/list-kit.js", "/js/promises-view.js"];
 //: The lock screen's prompt mode (lock-prompt.js): every caller asks after a press, so it is fetched then, not at boot (BOOT_ELEMENTS_CAP).
 LAZY_MODULES.lockPrompt = ["/js/lock-prompt.js"];
 installStandIns({ lockPrompt: ["askPasswordPrompt"] });

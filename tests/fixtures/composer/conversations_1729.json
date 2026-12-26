@@ -21,9 +21,9 @@
       {"ask": "any more?", "has": ["Statistics"], "uses": "weekday"}
     ]},
     {"name": "statistics, then its tags", "turns": [
-      {"ask": "statistics", "has": ["You have 9 notes in 4 categories"], "chips_have": ["Which tags do I use most?"]},
+      {"ask": "statistics", "has": ["9 notes in 4 categories"], "chips_have": ["Which tags do I use most?"]},
       {"ask": "what are those distinct tags??", "has": ["Your 10 distinct tags", "- study (4)"], "uses": "10 distinct tags"},
-      {"ask": "which categories", "has": ["Courses & Study (4)"], "uses": "List my categories"}
+      {"ask": "which categories", "has": ["**Courses & Study**, 4 notes"], "uses": "List my categories"}
     ]},
     {"name": "statistics, then the busiest month", "turns": [
       {"ask": "statistics", "has": ["Your busiest month was July, with 5 notes"]},
@@ -33,7 +33,7 @@
     {"name": "statistics, then the documents", "turns": [
       {"ask": "statistics", "has": ["2 documents"]},
       {"ask": "what documents do I have?", "has": ["Thesis outline", "Lab protocol"], "uses": "documents"},
-      {"ask": "list those categories", "has": ["Your notes sit in 4 categories"], "uses": "categories"}
+      {"ask": "list those categories", "has": ["4 categories"]}
     ]},
     {"name": "tags slash, then charts", "turns": [
       {"ask": "/tags", "chart_or_panel": true},
@@ -46,9 +46,9 @@
       {"ask": "show notes per weekday", "has": ["Here are your notes per weekday"], "chart": "weekday"}
     ]},
     {"name": "chips of the overview are answered", "turns": [
-      {"ask": "statistics", "has": ["You have 9 notes"]},
+      {"ask": "statistics", "has": ["9 notes in 4 categories"]},
       {"ask": "Which was my busiest month?", "has": ["July 2026 was your busiest month"], "uses": "Which was my busiest month?"},
-      {"ask": "Notebook statistics", "has": ["You have 9 notes"], "uses": "Notebook statistics"}
+      {"ask": "Notebook statistics", "has": ["9 notes in 4 categories"], "uses": "Notebook statistics"}
     ]},
     {"name": "weekday chart, then the rest", "turns": [
       {"ask": "show notes per weekday", "has": ["Here are your notes per weekday"], "chart": "weekday"},
@@ -61,7 +61,7 @@
       {"ask": "other diagrams?", "has": ["Here are your notes per"], "uses": "Show notes per"}
     ]},
     {"name": "stumped keeps the subject's acts", "turns": [
-      {"ask": "statistics", "has": ["You have 9 notes"]},
+      {"ask": "statistics", "has": ["9 notes in 4 categories"]},
       {"ask": "blorpity zzq", "has": ["blorpity zzq"], "chips_have": ["Which tags do I use most?"], "uses": "Which tags do I use most?"}
     ]}
   ]

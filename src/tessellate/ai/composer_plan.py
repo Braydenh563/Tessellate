@@ -26,6 +26,7 @@ from tessellate.ai import when as when_words
 from tessellate.ai import composer_compose as compose
 from tessellate.ai import composer_day_part as day_part
 from tessellate.ai import composer_due_lines as due_lines
+from tessellate.ai import composer_casing
 from tessellate.ai import composer_meeting_days as meeting_days
 from tessellate.ai import composer_event_fit as event_fit
 from tessellate.ai import composer_plan_tense as tense
@@ -737,12 +738,13 @@ def _until(ctx: Ctx, subject: str) -> Reply | None:
     #: the one that defines it, keep their place; reminders and the rest stay in date order.
     by_id = {n.get("id"): n for n in ctx.notes}
     found = note_rank.lead_by(found, subject, lambda e: by_id.get(e.note_id) or {"content": ""})
-    ev = event_fit.counting_down_to(found, wanted, today)
+    ev = event_fit.counting_down_to(found, wanted, today) or event_fit.ending(subject.strip(), found, today)
     if ev is None:
         return Reply(said) if (said := event_fit.no_day(subject, wanted, found, ctx.notes, today)) else None
     days = (ev.day - today).days
-    lead = pick(ctx.seed, "until", (
-        f"{compose.sentence_case(subject.strip())} is {_days_away(days)} away, on {_long(ev.day)}." if days > 1 else f"{compose.sentence_case(subject.strip())} is {_days_away(days)}, {_long(ev.day)}.",
+    named = composer_casing.own_casing(subject.strip(), [ev.shown or "", ev.title, ev.text])
+    lead = event_fit.does_it(named, days, _days_away(days), _long(ev.day), ctx.asked or ctx.question) or pick(ctx.seed, "until", (
+        f"{compose.sentence_case(named)} is {_days_away(days)} away, on {_long(ev.day)}." if days > 1 else f"{compose.sentence_case(named)} is {_days_away(days)}, {_long(ev.day)}.",
         f"{_long(ev.day)} is when it falls, which is {_days_away(days)} from today." if days > 1 else f"That falls {_days_away(days)}: {_long(ev.day)}.",
     ))
     other = event_fit.also([e for e in found if wanted <= _stems(e.text)], ev, wanted)

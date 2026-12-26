@@ -59,14 +59,15 @@ const prefs = {
   //: message that names one. Words in the page hold `{name}` in a `data-limit-*` template.
   limits: {},
   useLimits(status) {
-    const limits = status?.limits ?? prefs.limits;
-    //: Settings is built later than the first call, so it is filled when it arrives.
-    if (limits !== prefs.limits) onSurface("settings", () => prefs.useLimits());
-    prefs.limits = limits;
-    const say = (words) => words.replace(/\{([a-z_]+)\}/g, (m, name) => prefs.limits[name] ?? m);
-    for (const el of document.querySelectorAll("[data-limit-text]")) el.textContent = say(el.dataset.limitText);
-    for (const el of document.querySelectorAll("[data-limit-placeholder]")) el.placeholder = say(el.dataset.limitPlaceholder);
+    prefs.limits = status?.limits ?? prefs.limits;
+    prefs.limitWords(document);
     return status;
+  },
+  //: The words that name a limit, filled in under `root`: the page, then each part built later as it arrives (surfaceBuild).
+  limitWords(root) {
+    const say = (words) => words.replace(/\{([a-z_]+)\}/g, (m, name) => prefs.limits[name] ?? m);
+    for (const el of root.querySelectorAll("[data-limit-text]")) el.textContent = say(el.dataset.limitText);
+    for (const el of root.querySelectorAll("[data-limit-placeholder]")) el.placeholder = say(el.dataset.limitPlaceholder);
   },
   //: Counts writes, so a reader may keep a value until it moves (docGutterPref).
   writes: 0,
@@ -175,6 +176,9 @@ function clockOptions() {
 
 //: `prefsCache` is a `let` in settings-panes.js, not a window property, and
 //: is in its temporal dead zone until that script has run.
+//: What "From my language and region" comes to here, for Settings to say.
+clockOptions.regionHour12 = () => new Intl.DateTimeFormat([], { hour: "numeric" }).resolvedOptions().hour12;
+
 clockOptions.choice = () => {
   try {
     return prefsCache?.time_format || "auto";

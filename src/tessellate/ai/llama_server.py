@@ -1,8 +1,9 @@
 """llama.cpp's `llama-server` as a managed local engine (L-chat-873), like the captions helper.
 
 Nothing here connects out by itself: the download is one click on Settings' sheet, refused under the Offline lock,
-and it only fetches what the release file names. That file (`<data>/llama-server/release.json`, written by the sheet) is the pin:
-per platform a https url and the file's sha256. A download is kept only if the bytes hash to the pin.
+and it only fetches what is pinned: per platform a https url and the file's sha256, in
+`tessellate/data/llama_server.json` (made by `scripts/pin_llama_server.py`), or in `<data>/llama-server/release.json`
+(written by the sheet) for a release of the person's own choosing. A download is kept only if the bytes hash to the pin.
 The program then runs as a child of the app on 127.0.0.1 and stops when asked or when the app exits.
 """
 
@@ -22,15 +23,17 @@ import time
 import urllib.error
 import zipfile
 from contextlib import closing
-from pathlib import Path
+from pathlib import Path, PurePosixPath
 
 from tessellate.core import egress
 from tessellate.core.subproc import NO_WINDOW
 from tessellate.core.extra_downloads import _open_url, platform_key, url_allowed
 
-#: Where the person finds a release: a link they open in their browser, never fetched here.
+SHIPPED = Path(__file__).resolve().parents[1] / "data" / "llama_server.json"
+#: Where the person finds another release: a link they open in their browser, never fetched here.
 RELEASES = "https://github.com/ggml-org/llama.cpp/releases"
 MAX_BYTES = 800 * 1024 * 1024
+MAX_UNPACKED = 4 * MAX_BYTES
 _SHA = re.compile(r"^[0-9a-f]{64}$")
 _NAME = re.compile(r"^[A-Za-z0-9._-]{1,64}$")
 
@@ -77,10 +80,10 @@ def set_release(url: str, sha256: str) -> dict:
     return status()
 
 
-def pin() -> dict | None:
-    """This platform's checked entry from the release file, or None."""
+def _entry(path: Path) -> dict | None:
+    """This platform's checked entry from one pins file, or None."""
     try:
-        data = json.loads(manifest_path().read_text(encoding="utf-8"))
+        data = json.loads(path.read_text(encoding="utf-8"))
         entry = data["assets"][platform_key()]
     except (OSError, ValueError, KeyError, TypeError):
         return None
@@ -94,39 +97,64 @@ def pin() -> dict | None:
         return None
     if unpack not in {"file", "tar", "zip"} or not _NAME.match(binary):
         return None
-    return {"url": url, "sha256": sha, "size": size, "unpack": unpack, "binary": binary, "version": str(data.get("version", ""))[:40]}
+    return {"url": url, "sha256": sha, "size": size, "unpack": unpack, "binary": binary, "version": str(entry.get("version") or data.get("version", ""))[:40]}
+
+
+def pin() -> dict | None:
+    """The person's own release file first, then the release this version ships with."""
+    return _entry(manifest_path()) or _entry(SHIPPED)
 
 
 def binary_path() -> Path | None:
     entry = pin()
-    found = folder() / "bin" / entry["binary"] if entry else None
-    if found is None:
-        found = next(iter((folder() / "bin").glob("*")), None) if (folder() / "bin").is_dir() else None
-    return found if found and found.is_file() else None
+    names = [entry["binary"]] if entry else ["llama-server", "llama-server.exe"]
+    return next((p for p in (folder() / "bin" / n for n in names) if p.is_file()), None)
+
+
+def _wanted(name: str, binary: str) -> bool:
+    """The program itself, or a library it loads."""
+    return name == binary or name.endswith((".dll", ".dylib", ".metal")) or ".so" in name
+
+
+def _kept(names: list[str], program: str, binary: str) -> list[str]:
+    """The program and the libraries that stand beside it in the archive."""
+    beside = (PurePosixPath(n) for n in names if PurePosixPath(n).parent == PurePosixPath(program).parent)
+    return [str(p) for p in beside if _NAME.match(p.name) and _wanted(p.name, binary)]
+
+
+def _unpack_archive(kind: str, fetched: Path, binary: str, fresh: Path) -> None:
+    """The program's own folder in the archive, its wanted files only, up to `MAX_UNPACKED` bytes in all."""
+    archive = tarfile.open(fetched) if kind == "tar" else zipfile.ZipFile(fetched)
+    with archive:
+        #: A tar's library names are links to one file; `extractfile` follows a link inside the archive only.
+        names = [m.name for m in archive.getmembers() if m.isfile() or m.issym()] if kind == "tar" else archive.namelist()
+        program = next((n for n in names if PurePosixPath(n).name == binary), None)
+        if program is None:
+            raise EngineError(f"{binary} is not in the download.")
+        left = MAX_UNPACKED
+        for name in _kept(names, program, binary):
+            inside = PurePosixPath(name)
+            with archive.extractfile(name) if kind == "tar" else archive.open(name) as held, (fresh / inside.name).open("wb") as out:
+                while chunk := held.read(1024 * 1024):
+                    left -= len(chunk)
+                    if left < 0:
+                        raise EngineError("The download unpacks to far more than it should. Nothing was kept.")
+                    out.write(chunk)
 
 
 def _unpack(kind: str, fetched: Path, binary: str, bin_dir: Path) -> None:
-    """Keep only the one program (by base name), never a path from inside the archive."""
-    bin_dir.mkdir(parents=True, exist_ok=True)
-    whole = bin_dir / binary
+    """Keep the program and the libraries beside it, flat, never a path from inside the archive."""
     #: Under another name until it is all there: half a program with the right name read as downloaded.
-    target = bin_dir.parent / "unpacked.part"
+    fresh = bin_dir.with_name("unpacked.part")
+    shutil.rmtree(fresh, ignore_errors=True)
+    fresh.mkdir(parents=True)
     if kind == "file":
-        shutil.copyfile(fetched, target)
-    elif kind == "tar":
-        with tarfile.open(fetched) as tar:
-            member = next((m for m in tar.getmembers() if m.isfile() and Path(m.name).name == binary), None)
-            if member is None:
-                raise EngineError(f"{binary} is not in the download.")
-            target.write_bytes(tar.extractfile(member).read())  # type: ignore[union-attr]
+        shutil.copyfile(fetched, fresh / binary)
     else:
-        with zipfile.ZipFile(fetched) as archive:
-            name = next((n for n in archive.namelist() if not n.endswith("/") and Path(n).name == binary), None)
-            if name is None:
-                raise EngineError(f"{binary} is not in the download.")
-            target.write_bytes(archive.read(name))
-    target.chmod(0o755)
-    target.replace(whole)
+        _unpack_archive(kind, fetched, binary, fresh)
+    (fresh / binary).chmod(0o755)
+    shutil.rmtree(bin_dir, ignore_errors=True)
+    fresh.replace(bin_dir)
 
 
 @egress.labelled("Downloading the model engine (llama-server) from its pinned release")
@@ -157,11 +185,11 @@ def download() -> dict:
         _unpack(entry["unpack"], part, entry["binary"], folder() / "bin")
     except EngineError:
         raise
-    except (OSError, urllib.error.URLError, tarfile.TarError, zipfile.BadZipFile) as exc:
+    except (OSError, KeyError, urllib.error.URLError, tarfile.TarError, zipfile.BadZipFile) as exc:
         raise EngineError(f"The download failed: {exc}") from exc
     finally:
         part.unlink(missing_ok=True)
-        (folder() / "unpacked.part").unlink(missing_ok=True)
+        shutil.rmtree(folder() / "unpacked.part", ignore_errors=True)
         with _lock:
             _state["downloading"] = False
     return status()
@@ -203,25 +231,31 @@ def start(model_path: str, wait_seconds: float = 60.0) -> dict:
     model = Path(model_path)
     if not model.is_absolute() or not model.is_file() or model.suffix.lower() != ".gguf":
         raise EngineError("Choose a .gguf model file, as a full path.")
+    #: The second try is for a graphics driver it falls over on: on the processor alone it still answers.
+    if _launch(binary, model, wait_seconds) or _launch(binary, model, wait_seconds, "--device", "none"):
+        return status()
+    raise EngineError("llama-server did not start (the model may not fit in memory or is not a supported file).")
+
+
+def _launch(binary: Path, model: Path, wait_seconds: float, *extra: str) -> bool:
+    """One try: running and answering `/health`, or stopped again."""
+    port = _free_port()
     with _lock:
         if running():
             raise EngineError("llama-server is already running. Stop it first.")
-        port = _free_port()
         proc = subprocess.Popen(  # noqa: S603  # our own downloaded program, no shell, fixed flags
-            [str(binary), "--host", "127.0.0.1", "--port", str(port), "-m", str(model)],
+            [str(binary), "--host", "127.0.0.1", "--port", str(port), "-m", str(model), *extra],
             stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
             creationflags=NO_WINDOW,
         )
         _state.update(proc=proc, port=port, model=str(model))
     deadline = time.monotonic() + wait_seconds
-    while time.monotonic() < deadline:
-        if not running():
-            break
+    while time.monotonic() < deadline and running():
         if _healthy(port):
-            return status()
+            return True
         time.sleep(0.2)
-    stop()
-    raise EngineError("llama-server did not start (the model may not fit in memory or is not a supported file).")
+    _end()
+    return False
 
 
 def _end() -> None:
@@ -254,6 +288,7 @@ def status() -> dict:
         "platform": platform_key(),
         "pinned": entry is not None,
         "version": entry["version"] if entry else "",
+        "size": entry["size"] if entry else None,
         "releases": RELEASES,
         "url": entry["url"] if entry else "",
         "sha256": entry["sha256"] if entry else "",

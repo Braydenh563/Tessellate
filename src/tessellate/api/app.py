@@ -1037,6 +1037,7 @@ def _start_services() -> Path:
     startup_status.set_phase(startup_status.OPENING)
     init_app_state()
     _finish_restore()
+    jobs.thread("search catch-up", _catch_up_search)
     # A job record still saying "running" belongs to the process that just
     # ended; say so before anything new can be mistaken for it.
     jobruns.mark_interrupted()
@@ -1116,6 +1117,14 @@ def _start_services() -> Path:
     # page asks for both once it is unlocked (`POST /models/warm-filing`).
     startup_status.set_phase(startup_status.SERVING)
     return ledger_path
+
+
+def _catch_up_search() -> None:
+    """The index's catch-up with an older version's notebook, off the start path (L-general-7503)."""
+    try:
+        deps.get_db().catch_up_search_index()
+    except Exception:  # noqa: BLE001  # search still answers from the index as it was; the next start tries again
+        logging.getLogger("tessellate.startup").warning("The search index was not caught up this start", exc_info=True)
 
 
 def _has_password() -> bool:
@@ -1310,6 +1319,14 @@ def _first_segment(path: str) -> str:
     return "/" + path.lstrip("/").split("/", 1)[0]
 
 
+def _runs_nothing(lifespan) -> bool:  # noqa: ANN001  # a FastAPI lifespan context
+    """Whether it is FastAPI's own empty one, or several of them merged (a router that includes others)."""
+    if type(lifespan).__name__ == "_DefaultLifespan":
+        return True
+    merged = getattr(lifespan, "__wrapped__", None)
+    return getattr(merged, "__name__", "") == "merged_lifespan" and all(_runs_nothing(cell.cell_contents) for cell in merged.__closure__ or ())
+
+
 class _LazyRouters(BaseRoute):
     """Includes each router of `ROUTER_ROWS` at the first request that could reach it
     (L-world-class-230). It sits in `app.routes` where the table's routers used to start
@@ -1374,11 +1391,16 @@ class _LazyRouters(BaseRoute):
                 if self.settled[index]:
                     continue
                 routes = self.app.router.routes
+                own = self.app.router.lifespan_context
                 try:
                     self.app.include_router(router, dependencies=self.gates[row.gate])
                 except Exception:  # noqa: BLE001
                     self._log_failure(index, row)
                     continue
+                #: FastAPI wraps the app's lifespan once per include, 146 deep at a start; a router with
+                #: nothing of its own to run adds only the depth (L-general-7504).
+                if _runs_nothing(router.lifespan_context) and not (router.on_startup or router.on_shutdown):
+                    self.app.router.lifespan_context = own
                 included = routes.pop()
                 # In place, not a new list: the request that called `matches` is
                 # iterating this very list and must see the router it just included.
@@ -1608,6 +1630,10 @@ def _add_system_routes(app: FastAPI, locked: list) -> None:
     # used to be defined inline here, but it feeds and is fed by the rest
     # of that module's update machinery, so it moved to sit next to it.
 
+    _add_changelog_route(app, locked)
+
+
+def _add_changelog_route(app: FastAPI, locked: list) -> None:
     @app.get("/changelog", tags=["system"], dependencies=locked)
     def changelog(offset: int = Query(default=0, ge=0), limit: int = Query(default=60, ge=0, le=2000), cursor: str | None = paging.cursor_param()) -> dict:
         """CHANGELOG.md, so "what changed?" is answerable inside the app.

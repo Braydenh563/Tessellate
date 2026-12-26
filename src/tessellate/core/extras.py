@@ -970,7 +970,8 @@ def _requirements_path() -> Path:
 #: an install used to take whatever PyPI's newest release was that day.
 #: The floor is the release current on 2026-11-21 (read from PyPI), the cap
 #: the next major, or the next minor for a 0.x project, as requirements.txt
-#: caps its own; fastembed's bound is requirements.txt's. A constraint, not
+#: caps its own (llama-cpp-python is one lower: see LLAMA_WHEEL_HASHES);
+#: fastembed's bound is requirements.txt's. A constraint, not
 #: a requirement, so it bounds the package wherever it is pulled in and the
 #: extra's `packages` stay names. The hashed locks (L-world-class-691,
 #: requirements/extras, scripts/lock_extras.py) are resolved against them.
@@ -985,7 +986,7 @@ EXTRA_BOUNDS = (
     "pytesseract>=0.3.13,<0.4",
     "rapidocr>=3.10,<4",
     "opencv-python-headless>=5.1,<6",
-    "llama-cpp-python>=0.3.37,<0.4",
+    "llama-cpp-python>=0.3.36,<0.4",
     "sherpa-onnx>=2.0,<3",
     "sentence-transformers>=6.3,<7",
     "torch>=2.15,<3",

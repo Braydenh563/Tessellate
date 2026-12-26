@@ -993,10 +993,9 @@ MORE_TOPICS: list[dict] = [
             "- Or use the tray icon's menu.\n"
             "- It works while the desktop app runs.\n"
             "- It steps aside for full screen and follows Companion movement in Appearance.\n"
-            "- It keeps still when Fades only is on or Windows animation effects are off.\n"
             "- Once a day it says a line from your notes beside it (never a private one); clicks pass through it.\n"
+            "- It keeps still when Fades only is on or Windows animation effects are off.\n"
             "## Click and right-click\n- Press it for a remark from your notes, Quick note (files wait as chips until Save) and Quick search.\n"
-
             "- Also New reminder, Open today, Open Tessellate, Come here, Take a nap, Sit on a window, Hide for 10 minutes.\n"
             "- Right-click it for Companion (Atlas masculine or feminine, your own or a saved one, summoned once).\n"
             "- Also Stay here or Roam, Activity (Calm, Lively or Still; only Lively takes trips).\n"
@@ -1035,6 +1034,7 @@ TOPIC_META: dict[str, dict] = {
     "note-tasks": {"title": "Tasks in your notes", "path": "Notes tab, Tasks"},
     "promises": {"title": "Promises", "path": "Notes tab, Promises"},
     "still-open": {"title": "Still open", "path": "Reminders tab, Still open"},
+    "guesses": {"title": "Guesses", "path": "Notes tab, Promises"},
     "screen-driving": {"title": "Atlas shows you where things are", "path": "Chat tab"},
     "make-a-diagram": {"title": "Making a diagram", "path": "Library tab, Create"},
     "capture": {"title": "Capturing a note", "path": "Notes tab", "steps": (
@@ -1319,7 +1319,7 @@ HELP_GROUPS: list[tuple[str, tuple[str, ...]]] = [
     )),
     ("Asking Atlas", (
         "ask-chat", "chat-typos", "answers-from-notes", "ask-answerer", "chat-controls", "chat-context", "context-window", "chat-private", "copy-save-chat", "chat-attach-cards", "pinned-chat-context", "chat-model-picker", "chat-list", "queued-messages", "wrap-lines", "slash-commands", "slash-commands-more", "slash-commands-make", "chat-acts", "chat-acts-boards", "answer-offers", "tasks", "nicknames", "follow-up-trail", "why-this-answer", "line-verdicts", "answer-menu", "answer-pictures", "answer-items", "answer-layouts", "time-and-recency", "notebook-questions", "ask-decisions", "ask-reminders", "ask-runs", "ask-money", "studyhelp",
-        "contradictions", "skills", "writing-guides", "settings-row-edit", "personas", "persona-draft", "chat-asking", "answer-style", "memory", "held-directives", "learned", "adapt", "open-questions", "goals-lists", "note-tasks", "promises", "screen-driving",
+        "contradictions", "skills", "writing-guides", "settings-row-edit", "personas", "persona-draft", "chat-asking", "answer-style", "memory", "held-directives", "learned", "adapt", "open-questions", "goals-lists", "note-tasks", "promises", "guesses", "screen-driving",
     )),
     ("Documents and code", (
         "documents", "documents-controls", "document-ai-ask", "spelling-check", "word-suggestions-learn", "diagram-builder", "diagram-blocks", "diagram-reading", "diagram-kinds", "diagram-elsewhere", "diagram-ai", "diagram-lines", "diagram-styling", "diagram-chart-kinds", "chart-maker", "documents-replace", "live-view-marks", "documents-features", "documents-list-styles", "writing-streak", "documents-paste", "documents-comments", "documents-turn-into", "documents-align", "documents-pictures", "documents-to-note", "documents-agent-edit", "callouts", "equation-editor", "equation-numbers", "document-graph", "document-sections", "document-base", "document-query", "document-synced", "document-subpages", "document-board", "document-reading", "document-print", "document-notes", "document-columns", "document-history", "writing-checks", "code-files", "json-schema", "code-completions", "code-tabs", "vim-keys", "code-run", "csv-grid",
@@ -1452,11 +1452,13 @@ MORE_TOPICS.append({
     "id": "chat-asking",
     "title": "Asking Chat in plain words",
     "keywords": (
-        "jot this down", "note to self", "remember that i", "which note about", "take a tag off all notes", "remove a tag from all notes", "cancel all reminders about", "go to the bin", "empty the bin in chat", "how many notes have i deleted", "make this a reminder", "schedule an event in chat",
+        "teach me", "general knowledge", "show me an example", "jot this down", "note to self", "remember that i", "which note about", "take a tag off all notes", "remove a tag from all notes", "cancel all reminders about", "go to the bin", "empty the bin in chat", "how many notes have i deleted", "make this a reminder", "schedule an event in chat",
     ),
     "badge": {"label": "Chat", "tab": "chat"},
     "body": (
-        "With no model, say what you want the way you would to a person.\n"
+        "Say what you want the way you would to a person.\n"
+        "## With a model\n- \"teach me the quadratic equation\" is taught from what the model knows, and a line under it says so.\n"
+        "- What is about you or your notes comes from your notes.\n- \"show me an example\" is an example of the answer before it.\n"
         "## Save and plan\n- \"jot this down: ...\", \"note to self: ...\" or \"save this as a note: ...\" makes a note.\n"
         "- Line breaks are kept; \"remember that I am allergic to nuts\" goes to What it remembers.\n"
         "- \"schedule lunch with Priya on Thursday at 1pm\" adds an event.\n"

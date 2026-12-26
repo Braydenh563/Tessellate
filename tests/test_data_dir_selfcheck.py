@@ -209,7 +209,6 @@ def test_the_check_is_cheap_at_two_thousand_notes(app_state, session, monkeypatc
     """Cheap means the work does not grow with the notes: a fixed number of
     queries, two directory listings and no file check per row. Counted, not
     timed (a 50 ms bound failed at 140.6 ms on a loaded CI runner, 2026-11-14)."""
-    import os
 
     from sqlalchemy import event
 

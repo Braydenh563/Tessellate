@@ -38,7 +38,7 @@ from pathlib import Path
 import requests
 
 from tessellate.core import egress, extras, extras_model, jobs
-from tessellate.core.subproc import NO_WINDOW
+from tessellate.core.subproc import NO_WINDOW, last_words
 
 logger = logging.getLogger("tessellate.captions")
 
@@ -114,32 +114,11 @@ def _note_crash() -> None:
 
 
 def _command(model: Path) -> list[str]:
+    #: A packaged build runs itself (`__main__`'s `captions-helper`). It ran the computer's own Python, which has
+    #: none of the app's code, and which kept the installed numpy open, so the next package could not install.
+    start = [sys.executable, "captions-helper"] if getattr(sys, "frozen", False) else [sys.executable, "-m", "tessellate.ai.captions_helper"]
     threads = max(1, min(4, (os.cpu_count() or 2) // 2))
-    return [
-        _python(),
-        "-m",
-        "tessellate.ai.captions_helper",
-        "--model",
-        str(model),
-        "--threads",
-        str(threads),
-        "--exit-on-stdin-close",
-    ]
-
-
-def _python() -> str:
-    if not getattr(sys, "frozen", False):
-        return sys.executable
-    return extras.find_system_python() or sys.executable
-
-
-def _env() -> dict[str, str]:
-    env = dict(os.environ)
-    # A frozen app's extras live in a folder the child must see.
-    frozen = extras.frozen_extras_dir()
-    if frozen is not None:
-        env["PYTHONPATH"] = os.pathsep.join(filter(None, [str(frozen), env.get("PYTHONPATH", "")]))
-    return env
+    return [*start, "--model", str(model), "--threads", str(threads), "--exit-on-stdin-close"]
 
 
 def _log_path() -> Path:
@@ -194,7 +173,6 @@ def _spawn(model: Path) -> None:
             stdin=subprocess.PIPE,  # held open: its closing tells the child we are gone
             stdout=subprocess.PIPE,
             stderr=handle,
-            env=_env(),
             start_new_session=True,
             creationflags=NO_WINDOW,
             text=True,
@@ -214,6 +192,7 @@ def _spawn(model: Path) -> None:
             _port = port
             return
         sleep(POLL_SECONDS)
+    logger.warning("The captions helper did not start: %s", last_words(proc, log))
     _kill()
     raise HelperError(NOT_STARTED_HINT)
 

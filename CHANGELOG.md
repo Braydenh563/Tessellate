@@ -16,6 +16,9 @@ below). Versioning is `0.x` while the app stabilises.
 - Speed: a page is made ready while the pointer is on its way to its tab, so the press only shows it: a first Chat press works out the look of 27 elements where it was 541, and its longest wait at 4x CPU is about 90 ms from 170 (L-general-8150).
 - Speed: a Settings section is built and its lists are asked for while the pointer is on its way to its row, so a first visit comes in about half the time (Web search 107 ms from 513, Filing 98 from 347; L-ui-modernisation-6800).
 - Speed: putting one thing on a page (a line of an answer, a toast, a menu) no longer works out the look of the whole page again: 184 elements on Notes instead of 1,643, 15 on Chat instead of 391.
+- The Library page reads its counts of notes, documents and study sets in one go, so it opens with one read less; the Guide names "The day beside the feed" as Options does.
+- Settings, General, Calendar and dates: the default of first day, date order, clock and seasons now says what it comes to ("Automatic: Monday", "Automatic: day first"), where it said "From my language and region".
+- Library on a phone: a row no longer ends in a lone "·" when every item has the same age and the age is hidden.
 - The dashboard follows what you write while it is open: a note saved with Alt+N or Quick capture shows in its counts, first steps and widgets at once, where it used to wait for the next visit.
 - A reminder made from a quick note keeps who and where: "Dinner with Sam on Friday at 7pm at Nonna's" was a reminder reading only "Dinner". The Reminders list now shows the people of any reminder too.
 - **New: the Reminders page lists the days your notes name that nothing will remind you of** ("Passport expires 3 March 2027", "Mum's birthday is 14 January"), with one press to set one: a month ahead for what runs out, every year for a birthday, an hour before for an appointment. "Not this one" is remembered. In its last week such a day is on the Dashboard's Reminders widget too.
@@ -30,9 +33,14 @@ below). Versioning is `0.x` while the app stabilises.
 - Looks: on the twelve flat looks and your own, the mark keeps the accent's own strength, so the greens no longer glow.
 - Timeline: the calendar's placeholder is one block the size of the window (it stood seven windows tall), and a load that failed shows its words alone.
 - Loading: Tasks, Questions and Promises now show placeholders, as do the Timeline's table and calendar; on a first visit, reminders, the log, chat suggestions, tools, backups and privacy switches wait in the shape of their rows.
+- **Fixed in the installed app: public holidays, live captions, and a second package.** The calendar showed no public holidays and logged an error, because the library's language files were left out of the build. Live captions ran on a Python found on the computer, which has none of the app's code; the app runs them itself now, and a package installed after them no longer fails on a file they held open.
+- Live captions: a few words said and stopped before the model had loaded are kept; they used to come back empty.
+- **Fixed: on most Windows PCs the built-in model never started.** The version it came from was compiled for a processor feature few computers have; it uses one that runs on all of them now. When it, or the captions helper, does not start, Logs say why.
+- Settings: a button pressed in the first moment of the window (Export settings, Sync now, Pair) is kept and carried out; it used to do nothing. The new-password box says its shortest length again.
 - Documents: pictures that come in with an imported zip get their words and captions, as on a saved document.
 - Renaming a note: a `[[@name]]` mention is left alone, a link is rewritten only when a click on it opened that note, a new name is never cut to a stub, and a first line ending in a #tag updates full links too.
 - Links: where several notes start with the same words, a `[[link]]` is stored for the one a click opens (pinned, then newest), not the oldest.
+- Everything about one thing on one page: a person's or project's page now also gathers its promises, questions, documents, boards, reminders, recordings, goals and bookmarks, says what is new since you last opened it, and lets you tick things off, add a note or ask about it there. It needs no model, and any name can have a page: type it in People and things, or select it in a note.
 
 - Reminders search puts a slip right ("pasport" finds "Renew passport") and says what it searched for.
 - Timeline on a phone: a filtered or partial count reads "17 of 18" rather than "17 of 18 ...".
@@ -43,8 +51,38 @@ below). Versioning is `0.x` while the app stabilises.
 - **The one ask box, after driving it.** In the Guide, a mistyped question offers "As typed: ..." as Chat does (the cut to four chips took it). A privacy question in words the help has no topic for was labelled "From your notes" with a model running; it now says "From the app". "What can you do for me" asked after another question with no model running is answered as the first time, with its chips. The label of who answered is shown whole at 360px in Chat and in the Guide.
 - A repeat whose months left out cover every turn ("3 March except in March") is now asked about instead of being set centuries ahead.
 
+- Chat with a model: a question about your own things ("how much did the plumber cost", "is Farah coming on Sunday") reads your notes and is never answered as general knowledge; a short follow-on ("and how much was that") keeps to the note before it.
+- Chat: a question that names a month finds the note that says it, whenever you wrote it; "can you remind me how much..." answers instead of explaining reminders; "what happened in 1066" no longer lists your notes.
+- Chat with a model: a sum is said as worked out, not as something your notes state, and "Lecture note 5" in an answer keeps its number.
+- Guide: "what is a board", "what is a tag" and "what is a map" open on what the thing is.
+- Chat: "file my note under Work", "pin my note" or "tag the note health" uses the note you attached, and asks which note you mean when none is. It looked for a note about the word "my" or "note" and said there was none.
+- Models: when the search model can't be switched, the message says why. It said only that it had failed, with the reason left in the logs.
+- Viewer: two fingers on a PDF zoom its pages. On a phone the pinch enlarged the whole app and left the PDF at 100%.
+- Chat with a model: "ask me whether to continue" draws the question. When the model offered one choice the question was dropped and it answered for you; a second choice (No, or Something else) is added now.
+- Chat: "open https://..." opens or reads the page, or says what is needed for it; it was answered "I found no note called https://...". In a box that reads notes only the reply says so, and no longer sends you to a web search switch that is already on. With a small model, "on the page you have open, find ..." looks in that page.
+- Personas: Draft with Atlas keeps a voice the model wrote without its label; half the drafts of a 7B model were set aside for one built from your words alone.
+- Chat with a model: a message that lists its jobs ("do three things: ...", "first ..., then ...") is planned as you listed them, at once. A model was asked to write the plan, took up to a minute, and could drop a job or make one up.
+- Filing with a model: the filed notes shown to it as examples come from the whole notebook; only the newest 200 were looked at.
+- Filing with no model: a note about as close to two categories as to one now waits, unless the words of your notes settle it, and so does one where a single word points to a category its meaning is far from. With the search model that comes with the app, 2 of 38 new notes went to a wrong category instead of 11, and the same 22 went to the right one.
+- Filing with a model: it is told only about the moves you made to notes like the one it is filing. It used to see your last five moves whatever they were about. Over the test notes as a whole the two file equally well.
+- Chat: what you say after an act may lean on it: "and the wifi one too", "same for the rent note", "delete it" after you turned a card down, "move the rent note there" after making a category, "add a node Exams to it" after making a mind map, "what's on it now" after adding a line, and "remind me the day before" after a note of a coming day. Each still waits on its own Confirm card.
+- Chat with no model: a one or two word line added to the end of a note ("Bread") is read back with the rest of the note; it was left out.
+- Chat: a mind map, category or board you call "Uni" is found by that name, and no longer looked for as "university".
+- Chat: "the dozen notes I wrote most recently", "my latest twenty notes" and "pull up my last 12 notes" list that many of the newest notes, instead of three, or a search for a note by those words.
+- Models: stopping a download no longer leaves an error in the log; the next download goes on from where it stopped.
+- Filing: a note that says someone "shares" or "stocks" something (a recipe, a kitchen, a freezer) is no longer held as being about investing.
+- Models: "Composer, no model" is a choice of its own for Chat and Ask, in the composer's Model menu, the model sheet and Settings, and it stays until you choose again. With no model server answering, the models it last had are still listed, with Connect a model and Try again.
+- Chat: Stop keeps the words already written and nothing more is added; it used to put an answer from the notes in their place, and a message of two questions went on to the second.
+- Models: Connect a model is no longer drawn as a chosen model in the Model menu, and "Regenerate with, Same model" follows the Chat tab's own choice.
+- Chat with a model: "teach me the quadratic equation" is taught, from what the model knows, and a line under it says it is not from your notes; what is about you still comes only from your notes.
+- Chat: "show me an example" is an example of the answer before it, with or without a model, and no longer a search for the word example.
+- Chat with a model: notes that do not bear on the question are no longer sent to the model or listed as its sources, and the numbers the app gives notes in the prompt ("(Note 6, 15)") never reach the answer.
+- Chat with a model: small talk and questions about the app are answered without a thinking pass, and on Normal a model that has thought for 20 seconds with no answer begun is asked again without thinking.
+- Chat: a greeting is no longer cut down to a bare name, no empty Evidence chip shows where no notes were read, and the model's name is short and shown once.
 - Shorter words: the empty saved-themes line, and the two "Open Settings, Models" tooltips.
 
+- Fixed: a tick or button held while the notes list redrew lost the press; a tick made while the last one was still saving is no longer refused, and Undo waits for the card to show it.
+- Starting up no longer re-checks the whole search index before the app is ready: on 2,000 notes the database opens in about 55 ms instead of 550, and the check (now about 140 ms) runs behind the lock screen. The route modules no longer nest the app's start-up 146 deep (under 1 ms back).
 - Reminders: one that names somebody says how many notes you have about them ("2 notes about Tom Bright"); press it to read them before it is due. The words on a
   reminder's note link no longer lose the tails of their letters.
 - Contacts: with no model, notes that say a contact's name are joined to it, the ones already written included, so the note's
@@ -63,11 +101,25 @@ below). Versioning is `0.x` while the app stabilises.
   back exactly what was there. A name is found with either apostrophe, its accents typed either way, part of it in bold, and in Chinese or Thai.
 - Speed: after you unlock, the notes that filing compares with are read ahead of the other start-up work, and contacts from before are joined to their notes
   right after, not minutes later. A note saved in the first seconds still waits for the rest of that reading.
+- A job that ends in a failure ("Couldn't read that page") is announced as an alert to a screen reader, as other failures are, and stays nine seconds like them.
+- **The one ask box, after driving it.** In the Guide, a mistyped question offers "As typed: ..." as Chat does (the cut to four chips took it). A privacy question in words the help has no topic for was labelled "From your notes" with a model running; it now says "From the app". "What can you do for me" asked after another question with no model running is answered as the first time, with its chips. The label of who answered is shown whole at 360px in Chat and in the Guide.
+- A repeat whose months left out cover every turn ("3 March except in March") is now asked about instead of being set centuries ahead.
+- Shorter words: the empty saved-themes line, and the two "Open Settings, Models" tooltips.
 - Chat no longer takes a question about your own things ("do I know a Sam", "which notes are linked", "which comes first") for one about the app, and "what can you do for me" gets the full answer whenever it is asked. The quiet grey text on the light theme is dark enough to read.
 - The ring on a quiet button that is working is the accent colour again (it had gone grey with its icon), and a new device waiting to be allowed is told so in the server's own words.
 - **Fixed: on a light theme the quiet text (tab names, dates, card lines) could stay the pale grey of the dark one** after a switch, with a page background on. It follows the theme by itself now (1.47:1 before, 7.7:1 after).
 - The Library's first open loads about 30 KB less script, and starting up about 1 KB less.
 - Restoring a backup leaves its "Restored" line up for three seconds instead of one before the page reloads.
+- Promises: select words in a note and choose Mark as a guess for one the app missed; it is asked about once, like the others. The guesses still ahead of their day are behind one line under your promises, each with Not a guess for a sentence read wrongly. Both have Undo (L-world-class-2443).
+- Fixed: Undo on the notice for a changed look said "renderAppearance is not defined" when Settings had not been opened since the app started, though the look did go back.
+- Promises opens sooner the first time after a start: reading 2,000 notes takes about a third less time, and finds the same things (L-world-class-2443).
+- Promises: the guesses you have answered are listed under Settled, with how each turned out, and can be given another answer or have it taken back; the ones you put aside are under Set aside. After Undo had gone they were in no list.
+- Promises: plain facts and plans ("expecting a parcel", "I need to book the van", "we meet on Tuesday") are no longer taken for guesses: 0 of 154 in three fresh trials, from 24.
+- Promises: marking "delivered on December 20" as a guess just after that day asks about it now, not next year.
+- On a phone, the Undo after a row's menu can be seen and pressed when the next row takes the focus.
+- Promises: a guess is asked about once only. One you have seen and left is not asked again after that day (it came back at every visit for two months), and the row says when you wrote it.
+- Predictions: Promises notices a guess by its shape (how sure you are, a claim about what is to come, when it can be told) rather than by a list of words, so far more of the ways people put one are found; one with no day is asked about after three months (L-world-class-2443).
+- Promises: a promise or guess added to an old note counts from the edit that added it, or from the date written beside or above it, not from the day the note began (L-world-class-8550).
 - Settings: "Reset N changes" on a settings page now lists them first, so you can untick the ones to keep.
 - Settings: Undo after resetting several settings at once puts all of them back, not one.
 - Atlas: "Motion at rest: Always alive" moves more lightly after 30 seconds without input (main thread at rest on the Graph, 4x slow-down, about 680 ms a second before and 470 after) and is whole again on your first move, key or touch.
@@ -89,6 +141,16 @@ below). Versioning is `0.x` while the app stabilises.
 - Quit and Restart also stop the built-in model engine and the grammar checker; both went on running with nothing using them.
 - Windows, from source: the terminal window closes itself when the app is closed, quit or restarted; it used to wait at "Press any key", one more window after each Restart. After an error it still waits.
 - Windows: the tray's "Show console" switch could close the app and open nothing; the new copy now waits for the old one.
+- Desktop app: a reminder due as the app starts is announced at once. The first check always failed, and the next came half a minute later; the notebook is also no longer opened on the window's own thread.
+- Settings can now download the llama.cpp engine on Windows, macOS and Linux: each file's address, size and hash is pinned, and the Windows one was fetched, started and asked on a real runner.
+- A touch screen connected after the app opened, or a remote session's, now pinches the graph and drags on boards; only taps and scrolling worked.
+- Windows: a reminder's own notification with Done and Snooze now appears; Windows refused how its buttons were listened to, and nothing was shown.
+- A reminder notification the system refused to show is now named in the logs with the reason; it failed silently.
+- Windows: Done and Snooze on a reminder's notification still work from the notification centre after its banner has faded, for ten minutes; they did nothing once it had gone.
+- Desktop companion: once a day it says one line from your notes in a bubble beside it, never from a private or binned note; clicks pass through it.
+- Windows Setup: Needle, the small model that runs the app's tools without Ollama, is a third unticked choice (about 36 MB, no Python needed).
+- Windows, from source: every line of the launcher's log says when it was written.
+- Model bench: a local engine's file sizes show again; the line that drew them called something that was gone.
 - Windows: a source install with the console hidden ("User view") never opened its window; `start.bat` started itself over and over. It opens now.
 - Windows launcher: "Restart now" for a browser launch of start.bat left nothing running (the new copy saw the old one still answering and handed off to it); it now waits for the old copy and opens no second tab.
 - Windows launcher: with several Pythons installed, start.bat now picks 3.13, 3.12 or 3.11 before a newer untested one.
@@ -357,6 +419,18 @@ below). Versioning is `0.x` while the app stabilises.
 - The model test's refusal names its own switch, Settings, Models, Test my models.
 - On a Mac, the keys that cannot be rebound now read ⌘, ⌥ and ⇧ in tooltips, menus, hints and help, not Ctrl. One script does it, and a chord in a note's own title stays as you wrote it, in tooltips too.
 - Words: every limit, size and count a message or the Guide names (password length, upload and merge limits, download sizes, how long the network door waits, the question limit, thinking words) is read from where the app holds it, so it cannot go stale.
+- Chat, Ask and the Statistics page's ask box answer any question about what the notebook keeps from one reader, model or none: count, list, sort, group, compare, add up and average notes, documents, boards, files, recordings, reminders, goals, contacts, bookmarks, chats, links, tags, categories and spaces by any of their fields, and what lacks one ("any lacking tags?"). A follow-on ("only the ones from June") goes on from the last answer, "before 2026" and "older than June" are read as the side of the day they name, and a question it cannot count gives the nearest figure instead of a refusal.
+- With no model, a note's amounts are added up with their currency however it is asked ("so whats that in total", "add it up", "total of my paint costs note"), and "what's in my paint costs note" shows the note, not one price.
+- "When is the dentist and where is it" answers both, in the order asked, and "how long is that" after it counts the days to that day.
+- "Do reminders repeat", "can a note have two categories": how a kind of thing works is answered from the Guide, never with a new reminder or a list.
+- A countdown reads as a sentence ("Your passport expires in 243 days"), and a day held only in a note's title is found.
+- "Notes I have opened more than 10 times", "tags used fewer than 3 times": a bound on a number of times is read; it was taken for a number of words.
+- "Tag all of them", "link these", "note this down" are orders again, and not a list of the tags, links or notes.
+- A count of anything the notebook keeps is said another way from chat to chat, in the persona's voice, as the other answers are.
+- `#/statistics` and `#/manual` typed into an open window open their page, where nothing opened before, and the window's title names them.
+- After "what's left to do on the shed job", "how many is that" and "which ones are done" are of that list.
+- Private: the words of a reminder on a private note or document no longer show in digests, briefings, recaps, tool lists or the acts that look a reminder up.
+- A reminder that repeats is counted on every day it falls, not only the first.
 - Speed: in a big, tagged notebook (2,000 notes), saving a note takes under half the time, suggested tags for a draft come 4 to 6 times sooner, the Notes filter box answers each key in 11 ms where it took 28, and the Tidy badge is counted a quarter faster.
 - Live captions: when the helper does not start, the message says to restart Tessellate first, and to reinstall only if that does not help.
 - Chat: the model that answered is named once, by its short name; hover for the full one.
@@ -387,7 +461,6 @@ below). Versioning is `0.x` while the app stabilises.
 - Find anything: a search held to a date that finds nothing says it is the date, and offers the same words at any date.
 - Reminders: a calendar app can follow a space's open reminders by a link (Settings, Other devices). Off until made, answered only while network access is on, no words of private notes, and stopped at once by New link or Turn off. A new password, Lock everywhere, a restore or making the space private ends it too.
 - Phones: each block of Settings that only the app's computer can use says so above it; Settings had lost the line since it loads when first opened.
-- Desktop companion: once a day it says one line from your notes in a bubble beside it, never from a private or binned note; clicks pass through it.
 - Desktop companion: it stretches, holds its lantern and knits starlight in about as many hours of a day as the table says, not in nearly every one.
 - Docker: the host's own browser now gets the controls kept for the computer the app runs on (offline lock, web search, restores, tool links, a PIN), only through the loopback-published port. Those that run a program or open a window stay off there, and one line says why. Publishing wider means removing `TESSELLATE_PUBLISHED_ON_LOOPBACK` (docs/DOCKER.md).
 - Docker: Make a link for another app (and its Undo) now works from the host's own browser.
@@ -1716,7 +1789,7 @@ below). Versioning is `0.x` while the app stabilises.
 - Tabs, Settings panes and Library subtabs open with less work: a hidden page's sizes are no longer thrown away and written again on every visit, which restyled the whole page two or three times a press.
 - Notes: a card that needs a category offers up to two "File in" buttons and a new one (Gifts, Shopping), each one press.
 - Filing with no model: a present or a thing to buy files into Gifts or Shopping where you keep one, and offers that category where you do not.
-- Promises: one to several people ("Gene and Jayden", "mum & dad", "Jayden's teacher") is one row naming all of them, counted for each; "bought Gene's present" leaves Jayden's.
+- Promises: one to several people ("Nell and Rowan", "mum & dad", "Rowan's teacher") is one row naming all of them, counted for each; "bought Nell's present" leaves Rowan's.
 - Promises: "christmas present", "Easter eggs" and "Friday shirt" keep the word, and the day read from it says "Likely by".
 - People and contacts: Also called holds the other names somebody goes by (Gen for Genevieve), added and removed by hand with Undo; notes already written are matched too, and a private contact's stay sealed.
 - Search, Ask, Tasks, dates, link offers, the graph and the timeline know a person by any of their names.

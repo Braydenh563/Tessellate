@@ -43,6 +43,10 @@
 // concern even though the gallery happens to live inside the Library's
 // Whiteboard sub-tab.
 
+//: d3 listens for fingers only where an element has `ontouchstart` or a touch screen was counted as it bound: one plugged in
+//: later, or a remote session's, could not pinch or drag here (L-world-class-1018).
+Element.prototype.ontouchstart ??= null;
+
 // ======================= WHITEBOARD LOGIC =======================
 // **Held-space panning, middle-mouse panning, and wheel zoom from every
 // tool.** Reported directly: "the whiteboard is really annoying to use with

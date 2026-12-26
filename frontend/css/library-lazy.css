@@ -17208,8 +17208,8 @@ button.wb-present-handle.card.glass:is(:hover, :focus-visible) {
   #library-docs-list:not(.library-docs-cards) .doc-list-meta {
     grid-column: 2 / 4;
   }
-  .library-list .library-card-meta > :first-child:not(:empty):has(+ .library-card-when:not(:empty))::after,
-  #library-docs-list:not(.library-docs-cards) .doc-list-size:has(+ .doc-list-when)::after {
+  .library-list:not([data-same-fact]) .library-card-meta > :first-child:not(:empty):has(+ .library-card-when:not(:empty))::after,
+  #library-docs-list:not(.library-docs-cards):not([data-same-fact]) .doc-list-size:has(+ .doc-list-when)::after {
     content: "\00b7";
     margin-inline-start: var(--space-2);
   }
