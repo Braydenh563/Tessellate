@@ -73,7 +73,7 @@
           if (!m?.web) status.textContent = m?.composed ? "Composing from your notes, no AI…" : "Waking the model…";
         },
         onRelated: (event) => {
-          t.related = event.items;
+          t.related = event.items.map(({ kind, id }) => ({ kind, id }));
           ensureModule("replyKit").then(() => renderRelatedElsewhere(groundingHolder, event.items)).catch(() => {});
         },
         onUnsupported: (event) => {

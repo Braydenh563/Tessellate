@@ -290,6 +290,6 @@ def test_a_reopened_answer_with_nothing_to_say_draws_no_section(client, session)
 
 
 def test_the_page_saves_and_draws_them_again():
-    assert "t.related = event.items" in (JS / "chat-turn-stream.js").read_text(encoding="utf-8")
-    assert "related: t.related?.map" in (JS / "chat-turn.js").read_text(encoding="utf-8")
-    assert "renderRelatedElsewhere(handles.groundingHolder, message.related)" in (JS / "chat-list.js").read_text(encoding="utf-8")
+    assert "t.related = event.items.map(({ kind, id })" in (JS / "chat-turn-stream.js").read_text(encoding="utf-8")
+    assert "related: t.related," in (JS / "chat-turn.js").read_text(encoding="utf-8")
+    assert "drawSavedRelated(handles.groundingHolder, message.related)" in (JS / "chat-list.js").read_text(encoding="utf-8")

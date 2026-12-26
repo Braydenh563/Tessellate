@@ -147,7 +147,7 @@ button.connection-row:is(:hover, :focus-visible) {
 .connection-row-why {
   overflow-wrap: anywhere;
   font-size: var(--text-lg);
-  line-height: 1.45;
+  line-height: 1.4;
   color: var(--muted);
 }
 /* The glyph stands by the name, whatever is under it. */

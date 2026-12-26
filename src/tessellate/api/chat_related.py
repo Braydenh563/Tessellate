@@ -61,7 +61,7 @@ def items(
     One in `shown` is on the screen already. Among equals, the one that speaks to `asked` goes first, then the newest
     link; beside an answer from several notes, a link that neither speaks to it nor comes from a note that
     does is left out: it is about one of the others. `only` are the ones a saved answer showed."""
-    links, texts = _readable(session, cited, shown, only)
+    links, texts = _worth_reading(session, cited, shown, only)
     names = {n: named(text) for n, text in texts.items()}
     people = _few_named(session, set(names))
     kinds = relation_types.kinds(session) if links else {}
@@ -73,7 +73,7 @@ def items(
     return [{"kind": "note", "id": other, "label": names[other], "reason": why} for other, (_, _, why) in picked]
 
 
-def _readable(
+def _worth_reading(
     session: Session, cited: set[int], shown: frozenset[int], only: set[int] | None,
 ) -> tuple[list[Link], dict[int, str]]:
     """The links to notes not on the screen, with what both ends say; a private note or a board is neither."""
