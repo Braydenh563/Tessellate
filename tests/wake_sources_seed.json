@@ -27,6 +27,7 @@
  "avatars-world.js::raf": 1,
  "bg-art.js::interval": 1,
  "bg-art.js::raf": 1,
+ "blend.js::mutation-observer": 6,
  "captions.js::interval": 1,
  "captions.js::raf": 1,
  "capture-ask-more.js::raf": 2,

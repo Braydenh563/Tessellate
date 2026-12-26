@@ -183,7 +183,7 @@ blend.shell = () => {
   blend.shell.fit();
   new MutationObserver(() => blend.shell.place()).observe($("library-subtabs"), { subtree: true, attributes: true, attributeFilter: ["class"] });
   //: A frame later, once the app's own watchers of the same width have moved what is theirs.
-  for (const query of [blend.wide, blend.two]) query.addEventListener("change", () => requestAnimationFrame(blend.shell.fit));
+  for (const query of [blend.wide, blend.two]) query.addEventListener("change", () => afterFrames(blend.shell.fit, 1));
 };
 const BLEND_MAIN = { notes: "#notes-new-note", library: "#library-new-doc", reminders: "#reminders-new", timeline: "#timeline-add", graph: "#graph-add-node", chat: "#chat-new", ...{ "library-subtab-docs": "#library-docs-new", "library-subtab-boards": "#wb-boards-new", "library-subtab-images": "#library-images-upload", "library-subtab-skills": "#skills-add-new" } };
 //: Library's two rows of choices are one column: what kind of thing, with how many. A kind that only filters All is a press
@@ -317,6 +317,26 @@ blend.keys = () => {
 };
 
 // --- Dashboard ---------------------------------------------------------------------------------------------------------
+//: A note the box wrote can be taken back, as one written on Notes can.
+blend.offerNoteUndo = (id) => {
+  const again = async () => {
+    blend.data = null;
+    blend.dashboard();
+    await refreshEntries([id]);
+  };
+  offerUndo(
+    "Created a note",
+    "Note kept",
+    async () => {
+      await api(`/entries/${id}`, { method: "DELETE" });
+      await again();
+    },
+    async () => {
+      await api(`/entries/${id}/restore`, { method: "POST" });
+      await again();
+    }
+  );
+};
 //: **The one box.** Enter does what the lit word says; a question lights Ask, "remind me" lights Remind, a press overrides.
 blend.box = () => {
   const box = blend.el("form", "blend-box");
@@ -376,6 +396,7 @@ blend.box = () => {
       } else {
         const made = await apiJson("/entries", { method: "POST", body: JSON.stringify({ content: text, defer_filing: true }) });
         blend.floor.fresh = made.id;
+        blend.offerNoteUndo(made.id);
       }
       field.value = "";
       if (kind !== "ask") blend.data = null, blend.dashboard(), loadEntries();
@@ -565,7 +586,7 @@ blend.dashboard = async () => {
     //: Wide, it stands beside the page and does not scroll with it; on a phone it is the next thing down.
     blend.two.matches ? document.body.append(floor) : page.querySelector(".blend-box").after(floor);
     new MutationObserver(() => blend.floor.sky()).observe($("dash-grid"), { childList: true });
-    new ResizeObserver(() => blend.dashboard.data && blend.floor(floor, blend.dashboard.data)).observe(floor);
+    observeSize(floor, { write: () => blend.dashboard.data && blend.floor(floor, blend.dashboard.data) });
   }
   const data = await blend.read();
   if (blend.dashboard.data === data) return;
@@ -692,8 +713,10 @@ blend.level = (article, beside, title) => {
       pushed += push;
     });
   };
-  blend.level.seen?.disconnect();
-  (blend.level.seen = new ResizeObserver(() => requestAnimationFrame(stand))).observe(article);
+  blend.level.stop?.();
+  const job = { write: stand };
+  observeSize(article, job, true);
+  blend.level.stop = () => observeSize.stop(article, job);
 };
 //: The first lines of a note as they were written, its title line and its marks taken out.
 blend.excerpt = (note, most = 96, near = null) => {
@@ -939,13 +962,14 @@ blend.timeline = async () => {
   mark();
   if (blend.timeline.on) return;
   blend.timeline.on = true;
-  let soon = 0;
-  new MutationObserver(() => (soon ||= requestAnimationFrame(() => ((soon = 0), blend.timeline.mark())))).observe(feed, { childList: true, subtree: true });
+  const marking = { write: () => blend.timeline.mark() };
+  new MutationObserver(() => resizeNextFrame(marking)).observe(feed, { childList: true, subtree: true });
 };
 blend.dark = () => document.documentElement.dataset.mode === "dark";
 
 //: The phone's note page gets the same company: what is already known, under the note, in place of its link chips.
-new MutationObserver(async (changes) => {
+blend.body = new MutationObserver(async (changes) => {
+  if (changes.some((c) => c.type === "attributes")) blend.arrive();
   const sheet = changes.flatMap((c) => [...c.addedNodes]).find((n) => n.dataset?.sheet === "note");
   const id = Number(location.hash.match(/notes\/(\d+)/)?.[1] || blend.note.tapped);
   const list = sheet?.querySelector(".note-page-list");
@@ -956,7 +980,8 @@ new MutationObserver(async (changes) => {
   if (!entry) return;
   beside.replaceChildren(...blend.beside(entry, data, null));
   blend.level(list, beside, blend.name(entry));
-}).observe(document.body, { childList: true });
+});
+blend.body.observe(document.body, { childList: true });
 document.addEventListener("click", (e) => (blend.note.tapped = e.target.closest?.("#entry-list li[data-id]")?.dataset.id || blend.note.tapped), true);
 document.addEventListener("notebook-written", () => {
   blend.data = null;
@@ -977,7 +1002,7 @@ const blendStart = () => {
   if (typeof whenScriptsLoaded !== "function") return setTimeout(blendStart, 30);
   return whenScriptsLoaded().then(() => {
     blend.arrive();
-    new MutationObserver(blend.arrive).observe(document.body, { attributes: true, attributeFilter: ["data-tab"] });
+    blend.body.observe(document.body, { childList: true, attributes: true, attributeFilter: ["data-tab"] });
     blend.keys();
   });
 };
