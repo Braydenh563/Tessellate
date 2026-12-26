@@ -19,3 +19,6 @@ ten people, their own notes, find a note from three weeks ago, Mosaic against th
 - Find glazes over what does not match, so the answer is seen where it lives.
 - Opening a note draws threads to notes sharing rare words, and names the words.
 - Invented notes, word matching, no model, nothing saved. Untested on people.
+- Topics are columns growing from the middle, so they stay whole at any size.
+- "Open my folder" lays out your own .md and .txt files in the page; nothing is sent.
+  2,000 invented files: 1.7 s to lay, about 0.1 s to open one (headless Chromium, this container).

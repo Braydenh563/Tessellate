@@ -13,12 +13,13 @@ button:hover{background:color-mix(in srgb,var(--ink) 9%,transparent)}:focus-visi
 .t b{font:600 16px/1.18 var(--serif)}.t i{font-style:normal;font-size:11.5px;line-height:1.42;white-space:pre-line}
 .big b{font-size:21px}.big i{font-size:12.5px}
 .t i.q{font:italic 15px/1.35 var(--serif)}
+#wall.tiny .t b{display:none}
 #wall.far .t{padding:calc(6px/var(--k))}#wall.far .t i,#wall.mid .t:not(.big) i{display:none}
 #wall.far .t b{font-size:min(30px,calc(11.5px/var(--k)));overflow-wrap:anywhere;hyphens:auto}#wall.far .big b{font-size:min(36px,calc(15px/var(--k)))}
 .t.off{background:color-mix(in srgb,var(--g) 14%,var(--grout));color:transparent;box-shadow:none}
 .t.on{outline:4px solid var(--ink);z-index:2}
 .name,.bare{position:absolute;border-radius:3px}.bare{background:color-mix(in srgb,var(--ink) 4%,transparent)}
-.name{display:flex;align-items:center;padding:0 14px;background:var(--sheet);border-bottom:8px solid;font:600 min(44px,calc(17px/var(--k)))/1.05 var(--serif)}
+.name{display:flex;align-items:center;padding:0 14px;background:var(--sheet);border-bottom:8px solid;font:600 min(96px,calc(15px/var(--k)))/1.05 var(--serif)}
 svg{position:absolute;overflow:visible;pointer-events:none;z-index:2;left:0;top:0}svg path{fill:none;stroke:#fff;stroke-width:5;filter:drop-shadow(0 0 2px #000)}
 nav{position:fixed;left:50%;bottom:14px;transform:translateX(-50%);display:flex;align-items:center;gap:2px;padding:6px;background:var(--sheet);border-radius:11px;box-shadow:0 8px 30px #0005;width:max-content;max-width:calc(100% - 20px);z-index:4}
 nav input[type=search]{background:none;border:0;padding:8px 10px;width:230px;min-width:60px}nav input[type=range]{width:120px}
@@ -34,7 +35,7 @@ nav input[type=search]{background:none;border:0;padding:8px 10px;width:230px;min
 </style>
 <main id="view"><div id="wall" role="group" aria-label="Your notes as tiles. Arrow keys move between neighbours, Enter opens."><svg id="threads" aria-hidden="true"></svg></div></main>
 <div id="list" hidden></div>
-<nav aria-label="Wall controls"><input id="q" type="search" placeholder="Find a word, then Enter" aria-label="Find"><button id="fit">Whole wall</button><button id="add">New note</button><button id="play">Replay the year</button><input id="time" type="range" min="0" max="1000" value="1000" aria-label="Show the notebook as it was"><button id="lv" aria-pressed="false">List</button><span id="count" role="status"></span></nav>
+<nav aria-label="Wall controls"><input id="q" type="search" placeholder="Find a word, then Enter" aria-label="Find"><button id="fit">Whole wall</button><button id="add">New note</button><button id="mine">Open my folder</button><input id="files" type="file" webkitdirectory multiple hidden><button id="play">Replay the year</button><input id="time" type="range" min="0" max="1000" value="1000" aria-label="Show the notebook as it was"><button id="lv" aria-pressed="false">List</button><span id="count" role="status"></span></nav>
 <aside id="sheet" hidden aria-label="Open note"><button id="close">Close (Esc)</button><h1 id="title"></h1><div id="where"></div><textarea id="body" aria-label="Note text"></textarea><div id="rel"></div></aside>
 <script>
 /* Every note and name here is invented. */
@@ -115,30 +116,39 @@ Quote to keep|> A garden is a conversation you have slowly.`;
 const C=128,G=5,D=[],N=[];
 for(const l of SRC.trim().split("\n")){if(l[0]==="#"){const[n,g]=l.slice(2).split("|");D.push({n,g,notes:[]})}else{const[t,b]=l.split("|");const d=D[D.length-1];d.notes.push({t,b:b.replace(/\\n/g,"\n"),d})}}
 /* One tile is laid per district in turn, as the year went. A laid tile is never moved; a new one takes the nearest free space to its district. */
-const SEEDS=[[0,0],[5,0],[10,0],[0,4],[5,4],[10,4]],used=new Set;
+/* Each district has its own column, half of them growing up from the middle and half down. It cannot fragment, and a laid tile never moves. */
+const used=new Set;
 const size=b=>b.startsWith("- ")?[1,2]:b.length>115?[2,2]:b.length>55?[2,1]:[1,1];
-const slots=[];for(let y=-9;y<=9;y++)for(let x=-9;x<=9;x++)slots.push([x,y,x*x+y*y*1.5+Math.atan2(y,x)/99]);slots.sort((a,b)=>a[2]-b[2]);
-function lay(n,fixed){const[w,h]=fixed||size(n.b),[sx,sy]=SEEDS[D.indexOf(n.d)];
- for(const[dx,dy]of slots){const x=sx+dx,y=sy+dy,cells=[];for(let i=0;i<w;i++)for(let j=0;j<h;j++)cells.push(x+i+","+(y+j));
-  if(cells.some(c=>used.has(c)))continue;cells.forEach(c=>used.add(c));Object.assign(n,{x,y,w,h});return}}
-D.forEach(d=>lay(d.head={d},[2,1]));
-for(let i=0;i<20;i++)D.forEach(d=>{const n=d.notes[i];if(n){n.k=N.length;lay(n);N.push(n)}});
+function lay(n,fixed){const[w,h]=fixed||size(n.b),d=n.d;for(let r=0;;r++)for(let c=0;c+w<=d.W;c++){
+ const x=d.x0+c,y=d.up?-r-h:r,cells=[];for(let a=0;a<w;a++)for(let b=0;b<h;b++)cells.push(x+a+","+(y+b));
+ if(cells.some(k=>used.has(k)))continue;cells.forEach(k=>used.add(k));return Object.assign(n,{x,y,w,h})}}
+function layAll(){const cols=Math.ceil(D.length/2),cells=D.reduce((a,d)=>a+d.notes.reduce((b,n)=>{const[w,h]=size(n.b);return b+w*h},0),0),W=Math.max(5,Math.round(Math.sqrt(cells*1.8)/cols));
+ D.forEach((d,i)=>{d.W=W;d.up=i<cols;d.x0=(i%cols)*W;lay(d.head={d},W>6?[W,2]:[2,1])});
+ const most=Math.max(...D.map(d=>d.notes.length));for(let i=0;i<most;i++)D.forEach(d=>{const n=d.notes[i];if(n){n.k=N.length;lay(n);N.push(n)}})}
+/* Your own files stay on this page: nothing is sent or saved. A folder, else the first #tag, names the district. */
+const HUES=["#1f5c46","#8a3b1c","#6e2233","#14586b","#463a75","#454d1c","#5c3a2e","#2f4a57"];
+function read(files){return Promise.all([...files].filter(f=>/\.(md|txt|markdown)$/i.test(f.name)).map(async f=>{const x=(await f.text()).replace(/^---\n[\s\S]*?\n---\n/,"").trim(),dir=(f.webkitRelativePath||"").split("/").slice(1,-1)[0],tag=x.match(/(?:^|\s)#([a-z][\w-]+)/i);
+ return{name:dir||(tag?tag[1]:"Notes"),t:f.name.replace(/\.\w+$/,""),b:x,at:f.lastModified}}))}
+function rebuild(items){const by=new Map;for(const m of items.sort((a,b)=>a.at-b.at)){const key=by.has(m.name)||by.size<HUES.length*3?m.name:"Everything else";if(!by.has(key))by.set(key,[]);by.get(key).push(m)}
+ D.length=N.length=0;used.clear();open=null;$("sheet").hidden=true;[...wall.children].forEach(e=>e.id!=="threads"&&e.remove());$("threads").replaceChildren();
+ let i=0;for(const[n,list]of by){const d={n,g:HUES[i++%HUES.length],notes:[]};list.forEach(m=>d.notes.push({t:m.t,b:m.b,d}));D.push(d)}
+ layAll();build();$("time").value=1000;$("q").value="";filter();frame(N,1.4,false)}
 const $=id=>document.getElementById(id),wall=$("wall"),view=$("view");
 let k=1,tx=0,ty=0,open=null,cur=0,timer;
 const STOP=new Set("the and for with from that this have before about into then them they what when will just your more than not one two out off its has was are take small month back room like put good make can how too all over under after until only also very does".split(" "));
-const words=n=>new Set((n.t+" "+n.b).toLowerCase().match(/[a-z]{3,}/g)?.filter(w=>!STOP.has(w)).map(w=>w.length>3?w.replace(/s$/,""):w));
-function paint(n){const e=n.el,b=document.createElement("b"),i=document.createElement("i");b.textContent=n.t;const q=n.b.startsWith("> ");i.className=q?"q":"";i.textContent=q?n.b.slice(2):n.b.replace(/^- /gm,"\u25a1 ");e.replaceChildren(b,i);e.setAttribute("aria-label",n.t+", "+n.d.n);n.words=words(n)}
+const words=n=>new Set((n.t+" "+n.b).toLowerCase().match(/\p{L}{3,}/gu)?.filter(w=>!STOP.has(w)).map(w=>w.length>3?w.replace(/s$/,""):w)||[]);
+function paint(n){const e=n.el,b=document.createElement("b"),i=document.createElement("i");b.textContent=n.t;const q=n.b.startsWith("> ");i.className=q?"q":"";i.textContent=q?n.b.slice(2):n.b.replace(/^- /gm,"\u25a1 ");if(i.textContent.length>260)i.textContent=i.textContent.slice(0,260)+"\u2026";e.replaceChildren(b,i);e.setAttribute("aria-label",n.t+", "+n.d.n);n.words=words(n)}
 function make(n){const e=n.el=document.createElement("button");e.className="t"+(n.w*n.h>3?" big":"");e.tabIndex=-1;e.style.cssText=`--g:${n.d.g};left:${n.x*C}px;top:${n.y*C}px;width:${n.w*C-G}px;height:${n.h*C-G}px`;e.onclick=()=>{if(!moved)show(n)};e.onfocus=()=>cur=n.k;paint(n);wall.append(e)}
-N.forEach(make);N[0].el.tabIndex=0;
+function build(){N.forEach(make);cur=0;N[0].el.tabIndex=0;
 const box=(c,x,y,w,h)=>{const e=document.createElement("div");e.className=c;e.style.cssText=`left:${x*C}px;top:${y*C}px;width:${w*C-G}px;height:${h*C-G}px`;wall.append(e);return e};
 D.forEach(d=>{const h=d.head,e=box("name",h.x,h.y,h.w,h.h);e.textContent=d.n;e.style.borderBottomColor=d.g});
 /* bare, unglazed places: room for what has not been written yet */
-{const a=[...used].map(c=>c.split(",").map(Number)),X=a.map(c=>c[0]),Y=a.map(c=>c[1]);for(let x=Math.min(...X)-6;x<=Math.max(...X)+6;x++)for(let y=Math.min(...Y)-5;y<=Math.max(...Y)+5;y++)if(!used.has(x+","+y))box("bare",x,y,1,1)}
-function apply(fly){wall.classList.toggle("fly",!!fly);wall.style.transform=`translate(${tx}px,${ty}px) scale(${k})`;wall.style.setProperty("--k",k);wall.classList.toggle("far",k<.72);wall.classList.toggle("mid",k>=.72&&k<.95)}
+{const a=[...used].map(c=>c.split(",").map(Number)),X=a.map(c=>c[0]),Y=a.map(c=>c[1]);const m=a.length<600?5:1;for(let x=Math.min(...X)-m;x<=Math.max(...X)+m;x++)for(let y=Math.min(...Y)-m;y<=Math.max(...Y)+m;y++)if(!used.has(x+","+y))box("bare",x,y,1,1)}}
+function apply(fly){wall.classList.toggle("fly",!!fly);wall.style.transform=`translate(${tx}px,${ty}px) scale(${k})`;wall.style.setProperty("--k",k);wall.classList.toggle("far",k<.72);wall.classList.toggle("tiny",k<.34);wall.classList.toggle("mid",k>=.72&&k<.95)}
 function frame(list,max=1.4,fly=true){if(!list.length)return;const x0=Math.min(...list.map(n=>n.x))*C,y0=Math.min(...list.map(n=>n.y))*C,x1=Math.max(...list.map(n=>n.x+n.w))*C,y1=Math.max(...list.map(n=>n.y+n.h))*C;
  const W=innerWidth-(open&&innerWidth>900?440:0),H=innerHeight-90;k=Math.min(max,(W-40)/(x1-x0),(H-30)/(y1-y0));if(innerWidth<700&&k<.6){k=.6;tx=16-x0*k;ty=16-y0*k}else{tx=(W-(x0+x1)*k)/2;ty=(H-(y0+y1)*k)/2+10}apply(fly)}
 const shown=()=>N.filter(n=>!n.el.hidden);
-function zoom(f,x,y){const nk=Math.max(.2,Math.min(2.2,k*f));tx=x-(x-tx)*nk/k;ty=y-(y-ty)*nk/k;k=nk;apply()}
+function zoom(f,x,y){const nk=Math.max(.06,Math.min(2.2,k*f));tx=x-(x-tx)*nk/k;ty=y-(y-ty)*nk/k;k=nk;apply()}
 view.addEventListener("wheel",e=>{e.preventDefault();zoom(Math.exp(-e.deltaY*.0015),e.clientX,e.clientY)},{passive:false});
 const pts=new Map;let moved=false,travel=0;
 view.onpointerdown=e=>{pts.set(e.pointerId,e);if(pts.size===1){moved=false;travel=0}};
@@ -146,7 +156,7 @@ addEventListener("pointermove",e=>{const p=pts.get(e.pointerId);if(!p)return;con
  if(o.length===2){const q=o.find(v=>v!==p),a=Math.hypot(p.clientX-q.clientX,p.clientY-q.clientY),b=Math.hypot(e.clientX-q.clientX,e.clientY-q.clientY);moved=true;zoom(b/a,(e.clientX+q.clientX)/2,(e.clientY+q.clientY)/2)}
  else{const dx=e.clientX-p.clientX,dy=e.clientY-p.clientY;travel+=Math.abs(dx)+Math.abs(dy);if(travel>6)moved=true;tx+=dx;ty+=dy;apply()}pts.set(e.pointerId,e)});
 ["pointerup","pointercancel"].forEach(t=>addEventListener(t,e=>pts.delete(e.pointerId)));
-function related(n){const rare=w=>1/N.filter(m=>m.words.has(w)).length;return N.filter(m=>m!==n&&!m.el.hidden).map(m=>{const s=[...n.words].filter(w=>m.words.has(w));return{m,s,v:s.reduce((a,w)=>a+rare(w),0)}}).filter(r=>r.v>=.25).sort((a,b)=>b.v-a.v).slice(0,4)}
+function related(n){const df=new Map;N.forEach(m=>m.words.forEach(w=>df.set(w,(df.get(w)||0)+1)));const rare=w=>1/df.get(w);return N.filter(m=>m!==n&&!m.el.hidden).map(m=>{const s=[...n.words].filter(w=>m.words.has(w));return{m,s,v:s.reduce((a,w)=>a+rare(w),0)}}).filter(r=>r.v>=.25).sort((a,b)=>b.v-a.v).slice(0,4)}
 function threads(){N.forEach(n=>n.el.classList.remove("on"));$("threads").replaceChildren();if(!open)return;const r=related(open),mid=n=>[(n.x+n.w/2)*C,(n.y+n.h/2)*C];
  open.el.classList.add("on");r.forEach(({m})=>{m.el.classList.add("on");const[a,b]=mid(open),[c,d]=mid(m),p=document.createElementNS("http://www.w3.org/2000/svg","path");p.setAttribute("d",`M${a} ${b}Q${(a+c)/2} ${Math.min(b,d)-90} ${c} ${d}`);$("threads").append(p)});
  $("rel").replaceChildren(...r.map(({m,s})=>{const b=document.createElement("button"),t=document.createElement("b"),w=document.createElement("span");t.textContent=m.t;w.textContent=m.d.n+". Both mention "+s.slice(0,3).join(", ");b.style.setProperty("--g",m.d.g);b.append(t,w);b.onclick=()=>show(m);return b}));
@@ -171,5 +181,6 @@ addEventListener("keydown",e=>{if(e.key==="Escape")return close();if(e.target.ma
  const best=N.filter(n=>n.hit&&n!==a).map(n=>{const[x,y]=c(n),f=(x-ax)*v[0]+(y-ay)*v[1],s=Math.abs((x-ax)*v[1]+(y-ay)*v[0]);return{n,f,s:f+3*s}}).filter(o=>o.f>.1).sort((p,q)=>p.s-q.s)[0];
  if(best){a.el.tabIndex=-1;best.n.el.tabIndex=0;best.n.el.focus({preventScroll:true});const r=best.n.el.getBoundingClientRect();if(r.left<0||r.top<0||r.right>innerWidth||r.bottom>innerHeight-80){tx+=innerWidth/2-(r.left+r.right)/2;ty+=innerHeight/2-(r.top+r.bottom)/2;apply(true)}}});
 view.addEventListener("scroll",()=>view.scrollTo(0,0));addEventListener("resize",()=>frame(shown(),1.4,false));
-filter();frame(N,1.4,false);
+layAll();build();filter();frame(N,1.4,false);
+$("mine").onclick=()=>$("files").click();$("files").onchange=async e=>{const items=await read(e.target.files);if(items.length)rebuild(items);else $("count").textContent="No .md or .txt files in that folder"};
 </script></html>
