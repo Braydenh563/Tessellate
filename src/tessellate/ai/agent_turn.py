@@ -348,8 +348,8 @@ class _TurnPlan:
     granted: int
     ceiling: int
     #: The prompt already holds the whole note the question names: round one is asked for the answer (`_in_the_prompt`).
-    held: frozenset[str] = frozenset()
-    #: The ids of the notes the prompt holds.
+    held: bool = False
+    #: The ids of the notes the prompt holds whole; one cut short is still to be read.
     sent_ids: frozenset[int] = frozenset()
 
 
@@ -678,7 +678,7 @@ def _prepare_turn(
         granted=granted,
         ceiling=ceiling,
         held=_answers_first(question, notes, allowed_tools, clipped, tier),
-        sent_ids=frozenset(n["id"] for n in notes if n.get("id") and n.get("sent")),
+        sent_ids=frozenset(n["id"] for n in _sent_whole(notes)),
     )
 
 
@@ -914,29 +914,31 @@ _INFORMATION_QUESTION = re.compile(
 )
 
 
-def _in_the_prompt(question: str, notes: list[dict]) -> frozenset[str]:
-    """The words of the notes that answer, when the ones sent with the question already hold what it asks for, else none:
-    a small model is then asked to answer before it is given tools (L-chat-7452). "What do my notes say about running"
+def _sent_whole(notes: list[dict]) -> list[dict]:
+    """The notes that went out with nothing cut, once the messages are built."""
+    return [n for n in notes if n.get("sent") == len(str(n.get("content") or "")) and not n.get("briefed")]
+
+
+def _in_the_prompt(question: str, notes: list[dict]) -> bool:
+    """Whether the notes sent with the question already hold what it asks for: a small model is then asked to answer
+    before it is given tools (L-chat-7452). "What do my notes say about running"
     with both running notes in the prompt took three rounds on a 2B model, the first word at 94 s, to read them again.
     Every word asked about must stand in one note that went out whole, so a cut one, one the budget left out, and "my
     sister's phone number" with a note on the sister and one on the plumber's number keep the tools; so does a stretch of
     time, which other notes may fill, and another job (reminders, tags, a count, the web). Read once the messages are built, and a miss still gets its tools (`agent._nudge_look`)."""
     text = (question or "").strip()
     if not _INFORMATION_QUESTION.match(text) or toolwords.named_tools(text):
-        return frozenset()
+        return False
     focus = tools.focus_for(text)
     if focus is None or set(focus) - set(tools.focus_for("") or ()):
-        return frozenset()
-    whole = [n for n in notes if n.get("sent") == len(str(n.get("content") or "")) and not n.get("briefed")]
+        return False
     asked = general_ask.subject_stems(text)
-    if not asked or recognise.without_windows(text) != text:
-        return frozenset()
-    return frozenset().union(*(words for n in whole if asked <= (words := relevance.words_of(n))))
+    return bool(asked) and recognise.without_windows(text) == text and any(asked <= relevance.words_of(n) for n in _sent_whole(notes))
 
 
-def _answers_first(question: str, notes: list[dict], allowed_tools: list[str] | None, clipped, tier) -> frozenset[str]:  # noqa: ANN001
-    """What a small model's own turn, sent whole, already holds of what is asked."""
-    return _in_the_prompt(question, notes) if allowed_tools is None and not clipped and tier.narrow_toolbox else frozenset()
+def _answers_first(question: str, notes: list[dict], allowed_tools: list[str] | None, clipped, tier) -> bool:  # noqa: ANN001
+    """A small model's own turn, sent whole, whose prompt holds what is asked."""
+    return allowed_tools is None and not clipped and tier.narrow_toolbox and _in_the_prompt(question, notes)
 
 
 #: The writes that change the category tree rather than a note.

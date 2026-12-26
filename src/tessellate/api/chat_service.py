@@ -396,8 +396,8 @@ def _choose_events(req: _StreamRequest, prepared: dict, t: _Turn) -> tuple:
 
 def _a_model_wrote(req: _StreamRequest, t: _Turn) -> bool:
     """Whether the answer is a model's own words, which are the ones to check."""
-    if "app" in req.drew:
-        return False  # the app's own words, checked against no note (L-general-3110)
+    if req.drew:
+        return False  # the app's own words, about itself or saying it has no forecast, checked against no note (L-general-3110)
     #: No model and no tool fallback ran: the words are the engine's, dates read from rows (L-chat-299).
     ran = t.ollama_running or t.tools_only
     return bool(t.answer_text and ran and MODEL_STOPPED_NOTE not in t.answer_text and t.exact_grounding is None)

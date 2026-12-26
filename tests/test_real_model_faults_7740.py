@@ -6,10 +6,11 @@ from __future__ import annotations
 
 import json
 import time
+from types import SimpleNamespace
 
 import pytest
 
-from tessellate.ai import fact_check, general_ask, librarian, whole_answer
+from tessellate.ai import composer_money, fact_check, general_ask, librarian, whole_answer
 from tessellate.ai.recognise_questions import asked_gap
 from tessellate.ai.ollama_client import OllamaError
 from tessellate.core import deadline, jobs
@@ -227,6 +228,9 @@ UNTOLD = "Your notes hold amounts, but I could not tell which were spent on the 
     (PAID, "You paid £85. The notes don't mention Sam directly, but the link is clear.", False),
     (PAID, "You paid £85 for a service, but there is no mention of Sam at all.", False),
     (PAID, "You paid the plumber £85, so I can't tell you what went to Sam.", False),
+    (PAID, "You paid £85; the note doesn't say what day.", True),
+    ("The app launch is on 3 March.", "The app has its launch on 3 March.", True),
+    ("Nothing is due this week.", "You're all clear this week.", True),
     (UNTOLD, "I can't tell from your notes which amounts were for the new tyres.", True),
     (UNTOLD, "The app has already worked out exactly how much you paid for the new tyres.", False),
     (UNTOLD, "It is in the data block.", False),
@@ -235,4 +239,19 @@ UNTOLD = "Your notes hold amounts, but I could not tell which were spent on the 
 ])
 def test_the_apps_line_stands_when_the_model_talks_round_it(facts, said, kept):
     """A 2B model's replies to "how much did I pay for the new tyres" and "... Sam", with every figure in them right."""
-    assert fact_check.keeps(said, facts, "how much did I pay", {}, False) is kept
+    assert fact_check.keeps(said, facts, "how much did I pay Sam for the new tyres", {}, False) is kept
+
+
+@pytest.mark.parametrize(("note", "ask", "payee"), [
+    ("Sam fixed the tap and charged £85.", "how much did I pay Sam", "Sam "), ("Paid Sam £85.", "how much did I pay Sam", "Sam "),
+    ("Took Sam to the vet, they charged £85.", "how much did I pay for Sam", ""), ("Kennel for Rex charged £60.", "how much did I spend on Rex", ""),
+    ("Sam and I were charged £40 for dinner.", "how much did I pay for Sam", ""), ("Sam's dentist charged me £85.", "how much did I spend on Sam's dentist", ""),
+])
+def test_only_the_one_who_was_paid_is_named_as_paid(note, ask, payee):
+    assert composer_money._payee(ask, SimpleNamespace(sentence=SimpleNamespace(text=note))) == payee
+
+
+def test_the_apps_line_that_it_has_no_forecast_stands(ai_client, fake_ollama):
+    ai_client.post("/entries", json={"content": "Water the fern."})
+    said = [json.loads(line) for line in ai_client.post("/chat/stream", json={"question": "what's the weather this week"}).text.splitlines() if line.strip()]
+    assert not [e for e in said if e["type"] == "answer_final"], "the app's own line is no model's prose to check"

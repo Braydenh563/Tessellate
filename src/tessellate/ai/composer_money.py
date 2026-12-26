@@ -401,8 +401,10 @@ def _note_name(view) -> str:  # noqa: ANN001
 def _payee(asked: str, item: Item) -> str:
     """"Sam " when the person asked about is named beside the amount, so the sum says who it went to: a small model given
     "You paid £85, going by Plumber" answered that no note mentions Sam."""
-    for name in re.findall(r"\b[A-Z][\w'-]+", asked):
-        if re.search(rf"\b{re.escape(name)}\b.*\b(?:charged|billed)\b|\b(?i:paid|gave) {re.escape(name)}\b", item.sentence.text):
+    for name in re.findall(r"\b[A-Z][\w-]+\b(?!')", asked):
+        #: The one who charged, never one the charge was for: "Kennel for Rex charged £60", "Sam and I were charged".
+        did = rf"(?:^|[.;,]|\band )\W*{re.escape(name)} (?:(?:charged|billed)\b|(?!and\b|or\b)\w+(?:ed|t)\b[^,;.]*\band (?:charged|billed)\b)"
+        if re.search(rf"{did}|\b(?i:paid|gave) {re.escape(name)}\b(?!')", item.sentence.text):
             return f"{name} "
     return ""
 

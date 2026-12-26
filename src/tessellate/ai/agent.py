@@ -21,7 +21,7 @@ from typing import Any
 
 from sqlalchemy.orm import Session
 
-from tessellate.ai import act_registry, agent_outbound, consent_store, fact_check, general_ask, librarian, listed_jobs, relevance, think_limit, tool_says, tools, toolwords, turn_claims
+from tessellate.ai import act_registry, agent_outbound, consent_store, fact_check, general_ask, librarian, listed_jobs, think_limit, tool_says, tools, toolwords, turn_claims
 from tessellate.ai import budget as run_budget
 from tessellate.ai.tools.tool_dry import dry_run_result
 from tessellate.ai.tools import _common as tools_common
@@ -673,11 +673,8 @@ def _unread_note(session: Session, plan: "_TurnPlan", state: _TurnState) -> bool
 
 def _nudge_look(session: Session, plan: "_TurnPlan", state: _TurnState, loop: _Loop, card: _TurnCard, answer: str):
     """**Asked for the answer from the prompt's notes, it found none there, or only part**: the tools are given and it
-    looks. Once, since only round one goes without them. An answer that told nearly all the note holds has missed nothing in it,
-    whatever it adds ("they don't cover every possible event" cost a 2B model three rounds and 100 s of saying it again)."""
+    looks. Once, since only round one goes without them, and only for a note it has not read."""
     if not (plan.held and loop.round_number == 0 and answer):
-        return False
-    if len(plan.held & relevance.words_of({"content": answer})) >= 0.8 * len(plan.held):
         return False
     if not (_FALLS_SHORT.search(answer) or fact_check.says_nothing_found(answer, state.asked)):
         return False

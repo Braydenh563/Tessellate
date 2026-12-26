@@ -100,13 +100,6 @@ def test_a_note_is_held_only_when_it_went_out_whole():
     assert not _in_the_prompt(BEST, _went_out({**LONG, "content": LONG["content"] + " x" * librarian.MAX_NOTE_CHARS}, RUNNING))
 
 
-def test_an_answer_that_told_the_whole_note_is_the_answer(app_state):
-    """A 2B model's reply, 2026-12-26: every word of the note, then filler that read as a gap, and 100 s of rounds."""
-    told = "They don't cover every possible event. You have a tempo run on Tuesday and a long run on Sunday."
-    said, _events = _turn(ASK, told)
-    assert said.offered == [set()]
-
-
 DENTIST = "# Dentist\n\nCheck-up booked for 2027-01-21. Ask about the night guard."
 NO_TIME = "The check-up is on 2027-01-21, but the note only gives the date, not a time."
 
@@ -122,6 +115,16 @@ def test_it_looks_only_for_a_note_it_has_not_read(session, others, rounds):
     rows = [{"id": e.id, "title": "Dentist", "content": DENTIST} for e in held]
     list(agent.run_agent(session, "when is the dentist", rows, _Models("small-2b"), said))
     assert len(said.offered) == rounds
+
+
+def test_a_note_that_was_cut_is_still_to_be_read(session):
+    whole = manager.create_entry(session, "# Running\n\nTempo run on Tuesday.")
+    cut = manager.create_entry(session, "# Running times\n\nRunning. " + "word " * 120 + "Best 5k time 21:40")
+    session.commit()
+    said = _Said("Tempo run on Tuesday, but your notes don't say your best time.", "21:40.")
+    rows = [{"id": e.id, "title": "Running", "content": e.content, "pinned": e is cut} for e in (whole, cut)]
+    list(agent.run_agent(session, ASK, rows, _Models("small-2b"), said))
+    assert len(said.offered) == 2
 
 
 @pytest.mark.parametrize("short", [

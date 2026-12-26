@@ -167,7 +167,8 @@ def test_when_a_thing_was_last_seen_to_is_about_the_thing(question, note):
 
 
 @pytest.mark.parametrize(("question", "general"), [
-    ("what do I know about zanzibar", False), ("so, what do I know about zanzibar?", False), ("what do we remember about the trip", False),
+    ("what do I know about zanzibar", False), ("so, what do I know about zanzibar?", False), ("what do we remember about the trip", False), ("what do I currently know about tides", False),
+    ("what do we know about dark matter", True), ("what do we know so far about exoplanets", True),
     ("what do I say to a friend about grief", True), ("what do I need to know about mortgages", True), ("what should I know about Zanzibar", True),
 ])
 def test_what_one_knows_already_is_only_in_the_notes(question, general):
