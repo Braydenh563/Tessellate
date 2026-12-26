@@ -4,7 +4,12 @@
 
 :root[data-design="blend"] {
   --rail: 5.75rem;
-  --ground: #ffffff;
+  /* A theme's own solid surface is the ground, and the rail is worked out from it, so all of them hold in both modes. */
+  --ground: rgb(from var(--modal-bg) r g b);
+  --rail-ground: color-mix(in srgb, var(--ink) 5%, var(--ground));
+  --card: var(--ground);
+  --inner: var(--ground);
+  --modal-bg-opaque: var(--ground);
   --page: var(--ground) !important;
   --line: color-mix(in srgb, var(--ink) 13%, transparent);
   --own-words: "Literata", Georgia, serif;
@@ -46,6 +51,10 @@
   --muted: #aeaca6;
 }
 
+:root[data-design="blend"][data-mode="dark"]:not([data-palette="utilitarian"]) {
+  --rail-ground: color-mix(in srgb, #000 28%, var(--ground));
+  --modal-bg-opaque: color-mix(in srgb, var(--ink) 5%, var(--ground));
+}
 :root[data-design="blend"][data-design] {
   background: var(--ground) !important;
 }
