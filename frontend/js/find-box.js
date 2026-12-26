@@ -224,11 +224,24 @@
     }, () => {});
   }
 
+  //: What the list at rest holds, so a reopen with the same rows draws nothing (L-general-521). Typed words: none.
+  function restKey(query, rows) {
+    if (query) return "";
+    return JSON.stringify([finderKind, rows.map((row) => [keyOf(row), row.label, row.section, row.keys])]);
+  }
+
+  //: The kept list, lit from the top again, with this opening's actions behind it.
+  function reopened(results, rows) {
+    finderState.view.rows = rows;
+    finderState.pointer = null;
+    light(0);
+    results.scrollTop = 0;
+  }
+
   function render() {
     const results = document.getElementById("finder-results");
     const summary = document.getElementById("finder-summary");
     if (!results) return;
-    finderRenderFilters();
     const query = finderQuery.trim();
     const held = finderState.moved ? keyOf(finderState.view?.rows[finderState.active]) : null;
     let rows = rowsFor(query);
@@ -237,6 +250,13 @@
     //: Nothing of theirs and no command: the box says why, with one way on, over the two rows that start something.
     const nothing = Boolean(query) && !commandsOnly && !hits && !rows.some((row) => !row.special && row.group !== "Nearest");
     if (nothing) rows = rows.filter((row) => row.group !== "Nearest");
+    const rest = restKey(query, rows);
+    if (rest && rest === finderState.rest && results.childElementCount) {
+      reopened(results, rows);
+      return pressHeld();
+    }
+    finderState.rest = rest;
+    finderRenderFilters();
     finderState.pointer = null;
     results.replaceChildren();
     results.parentNode.querySelectorAll(":scope > .finder-more, :scope > .finder-nothing").forEach((el) => el.remove());
