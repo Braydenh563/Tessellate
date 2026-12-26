@@ -333,7 +333,7 @@ class _Reading:
             if other := re.search(r"\| +(?:or|and) (?!with|in\b|from|about|that|not\b|the\b|on\b|at\b|made|written)([\w'-]+)\W*$", self.words.text):
                 self.unknown = ("tags", other[1])
         elif missed := re.search(r"\b(?:tagged(?: with| as)?|(?:with|has|have|having|under) the (?:tag|label)|#)\s*#?(?!with\b|as\b|in\b|yet\b|only\b|and\b|or\b|but\b|once\b|twice\b|with\w*\b|from\b|this\b|last\b)(?P<what>[\w'-]+)", self.words.text):
-            if not re.search(r"\bnot (?:been )?$", self.words.text[: missed.start()]):
+            if missed["what"] not in self.kind.called and not re.search(r"\bnot (?:been )?$", self.words.text[: missed.start()]):
                 self.unknown = ("tags", missed["what"])
 
     def _valued_as(self, key: str, said: str, refused: bool, verb: str) -> bool:
@@ -648,12 +648,20 @@ class _Reading:
             self.add(one.key, "has", None, f"{'on' if one.key == 'note' else 'in'} a {one.called[0]}")
         if found := self.words.take(rf"{_HOLD} (?P<what>{_any_of(called)})(?: (?:attached|on (?:them|it)|for|set|in (?:them|it)|attached to (?:them|it)))?(?! (?:most|least)\b)"):
             self._holds(called[found["what"]], found["what"])
+        self._held_kind(called)
+
+    def _held_kind(self, called: dict[str, Field]) -> None:
+        """"todo notes", "photo notes": what they hold, said before the noun, unless it is a tag's or a category's own name."""
+        own = {name for key in ("tags", "category") if key in self.fields for name in self._names_alone(key)}
+        held = [w for w, f in called.items() if f.type in ("number", "names") and f.key != self.kind.size and w not in own and w not in self.kind.called]
+        if held and (found := self.words.take(rf"(?<!most )(?<!least )(?<!fewest )(?<!many )(?<!many more )(?<!more )(?<!well )(?P<what>{_any_of(held)})(?= {_any_of(self.kind.called)}(?! (?:have|has|do|did|are|is|hold|per|each)\b))")):
+            self._holds(called[found["what"]], found["what"])
 
     def _holds(self, one: Field, said: str) -> None:
         name = one.called[0]
         if one.key == self.kind.size and re.search(r"\bhow (?:many|much|long)\b", self.words.text.partition("|")[0]):
             self.words.text += f" {said}"
-        elif one.type == "names" and one.key not in ("phone", "email", "address"):
+        elif one.type == "names" and one.key not in ("phone", "email", "address") and name.split()[0].endswith("s"):
             self.add(one.key, "has", None, f"with {name}")
         else:
             self.add(one.key, "has", None, f"with {'an' if name[0] in 'aeiou' else 'a'} {name}")

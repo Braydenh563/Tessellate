@@ -187,8 +187,13 @@ def the_notes_say_more(said: query_say.Said, book: query_answer.query_kinds.Book
     return any(words <= set(re.findall(r"\w+", note["content"].lower())) and recognise.date_mentions(note["content"].lower()) for note in book.rows("note"))
 
 
-def left_to_the_composer(said: query_say.Said, question: str) -> bool:
-    """The questions the composer answers better than a table does."""
+_SHOWN = re.compile(r"\W*(?:show|list|give)\b", re.I)
+
+
+def left_to_the_composer(said: query_say.Said, question: str, *, ask: bool = False) -> bool:
+    """The questions the composer answers better than a table does. In the Ask box it has no list of its own to show."""
+    if ask and _SHOWN.match(question) and not said.plan.agg:
+        return False
     if said.plan.agg == "tell":
         return _told_of_one(said) or _goals_and_their_steps(said, question)
     if any(rule(said, question) for rule in _BETTER_TOLD):

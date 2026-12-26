@@ -260,3 +260,13 @@ def test_every_count_that_can_be_said_is_a_number_to_the_reader():
     assert not [n for n in said if not re.fullmatch(query_read._NUM, n)]
     #: Its length is what the first question with a number in it waits for: 500 counts one by one took 1.6 s to compile.
     assert len(query_read._NUM) < 1000
+
+
+def test_what_notes_hold_can_be_said_before_the_noun(book):
+    """"todo notes" was read as every note: the word was taken for a slip of the keys and dropped."""
+    notes = query_kinds.book(book, nb.NOW).rows("note")
+    for question, key in (("todo notes", "left"), ("show me my to do notes", "left"), ("checklist notes", "boxes"), ("photo notes", "images"), ("tagged notes", "tags")):
+        said = query_answer.answer(question, book, nb.NOW)
+        assert {r["_title"] for r in said.found.rows} == {r["_title"] for r in notes if r[key]}, question
+    most = query_answer.answer("most linked note", book, nb.NOW).found.rows[0]
+    assert len(most["links"]) == max(len(r["links"]) for r in notes)

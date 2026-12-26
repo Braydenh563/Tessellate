@@ -140,7 +140,7 @@ def _drawn_rows(session: Session, said: query_say.Said, result: dict, for_model:
     return chat_layout.records_events(session, result, "" if for_model else said.text)
 
 
-def table_events(session: Session, question: str, history: list[dict] | None, now: datetime, *, for_model: bool = False, model_up: bool = False, note_open: bool = False) -> list[dict] | None:
+def table_events(session: Session, question: str, history: list[dict] | None, now: datetime, *, for_model: bool = False, model_up: bool = False, note_open: bool = False, ask: bool = False) -> list[dict] | None:
     """A question any kind of thing the notebook keeps answers by its fields ("any notes with no tag", "the biggest file"),
     read, counted and said by the reader the Statistics page asks (`ai/query_answer`), model or none (L-chat-3660)."""
     if _an_act(question, now) or _OF_THE_WORDS.search(question) or _is_drawn(question):
@@ -148,19 +148,19 @@ def table_events(session: Session, question: str, history: list[dict] | None, no
     try:
         if not for_model and (share := _share_events(session, question, now)) is not None:
             return share
-        return _read_off_the_tables(session, question, _asked_before(history), now, for_model=for_model, model_up=model_up, note_open=note_open)
+        return _read_off_the_tables(session, question, _asked_before(history), now, for_model=for_model, model_up=model_up, note_open=note_open, ask=ask)
     except Exception:  # noqa: BLE001  # the older readers answer
         log.exception("chat: the notebook's tables could not be read")
         return None
 
 
-def _read_off_the_tables(session: Session, question: str, earlier: list[str], now: datetime, *, for_model: bool, model_up: bool, note_open: bool) -> list[dict] | None:
+def _read_off_the_tables(session: Session, question: str, earlier: list[str], now: datetime, *, for_model: bool, model_up: bool, note_open: bool, ask: bool) -> list[dict] | None:
     if chat_table_gate.picks_from_the_composer(question, earlier, session, now):
         return None
     said, book = query_answer.answer(question, session, now, earlier), query_answer.query_kinds.book(session, now)
     if isinstance(said, query_answer.Unread) and chat_table_gate.says_what_is_missing(question, said):
         return [{"type": "answer", "delta": query_say.miss(said, book), "records": True}]
-    if not isinstance(said, query_say.Said) or chat_table_gate.left_to_the_composer(said, question) or chat_table_gate.the_notes_say_more(said, book) or model_up and chat_table_gate.handed_to_the_model(said):
+    if not isinstance(said, query_say.Said) or chat_table_gate.left_to_the_composer(said, question, ask=ask) or chat_table_gate.the_notes_say_more(said, book) or model_up and chat_table_gate.handed_to_the_model(said):
         return None
     if note_open and chat_table_gate.of_the_open_note(said, question):
         return None
@@ -304,7 +304,7 @@ def _early_events(session: Session, typed: str, history: list[dict], now: dateti
         return undone
     if (nothing := composer_cancel.nothing_reply(typed, history)) is not None:
         return nothing
-    if not as_of and (tabled := table_events(session, typed, history, now, note_open=note_open)) is not None:
+    if not as_of and (tabled := table_events(session, typed, history, now, note_open=note_open, ask=ask)) is not None:
         return tabled
     #: An edit history, a non-note kind found or counted, advice, a note's sum (L-chat-382 to 388), before the
     #: records reader: its sources read one kind at a time and would count maps as boards or miss a search.
