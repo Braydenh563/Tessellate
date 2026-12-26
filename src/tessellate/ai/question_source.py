@@ -162,14 +162,14 @@ def _by_its_shape(text: str, lean: str) -> Choice | None:
         return Choice(NOTES) if guide_lead.asks_notes(text) else None
     if guide_outside.asks_the_weather(text):
         return Choice(NEITHER)
-    if _STATE.search(text) or (lean == NOTES and _points_back(text)):
+    if _STATE.search(text) or (lean == NOTES and points_back(text)):
         return Choice(NOTES)
     if (where := _WHERE_THE.match(text)) and not _names_a_part(where["what"]):
         return Choice(NOTES, sure=False)
     return Choice(NOTES) if guide_lead.asks_notes(text) or personal.about_own_notes(text) else None
 
 
-def _points_back(text: str) -> bool:
+def points_back(text: str) -> bool:
     return bool(_POINTS.search(text) or _RELATED.match(text)) and not _IT_THE_APP.match(text)
 
 

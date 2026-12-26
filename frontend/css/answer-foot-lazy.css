@@ -324,9 +324,7 @@ button.answer-foot-chip.quiet:not(:hover, :focus-visible, [aria-expanded="true"]
   }
   .msg-role:has(> .reply-by):has(> .msg-actions) > .msg-role-name {
     position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
+    white-space: nowrap;
     clip-path: inset(50%);
   }
   .msg-role:has(> .msg-actions) > .reply-by {
