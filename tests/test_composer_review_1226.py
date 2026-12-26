@@ -34,3 +34,10 @@ def test_how_far_along_still_says_the_goals_steps(book):
 def test_when_was_the_dentist_is_the_day_it_is_due_and_not_the_day_it_was_made(book):
     said = query_answer.answer("when was the dentist", book, NOW)
     assert said.plan.tells == ("due_at",)
+
+
+def test_a_repeating_reminder_due_tomorrow_is_told_on_tomorrow(session):
+    session.add(Reminder(text="Take vitamins", due_at=datetime(2026, 12, 16, 10, 0), recurring="daily"))
+    session.commit()
+    said = query_answer.answer("what reminders do I have tomorrow", session, NOW)
+    assert "16 December" not in said.plain and "tomorrow" in said.plain
