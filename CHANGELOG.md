@@ -7,6 +7,7 @@ below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
 
+- A month-end reminder (the 29th to the 31st) sent to another calendar stays at the month end; shorter months are no longer skipped there.
 - A repeating reminder sent to another calendar (.ics or Google) keeps its clock time through daylight saving, instead of moving by an hour twice a year.
 - "Remind me" on a meeting action for a day across a daylight saving change keeps the clock time said (it came an hour out).
 - A file dropped or picked twice onto the same note is kept once (a changed file of the same name is still added).

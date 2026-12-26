@@ -314,3 +314,23 @@ def test_a_repeat_leaves_at_its_clock_time_not_a_fixed_utc_one(client):
     assert "DTSTART:20300701T090000\r\n" in body and "DTEND:20300701T091500\r\n" in body
     assert "RRULE:FREQ=WEEKLY;UNTIL=20301231T235959\r\n" in body
     assert "DTSTART:20300701T080000Z\r\n" in body  # a one-off is a moment
+
+
+@pytest.mark.parametrize(
+    "recurring,day,written",
+    [
+        ("FREQ=MONTHLY;BYMONTHDAY=31", 31, "FREQ=MONTHLY;BYMONTHDAY=-1"),
+        ("monthly", 31, "FREQ=MONTHLY;BYMONTHDAY=-1"),
+        ("monthly", 30, "FREQ=MONTHLY;BYMONTHDAY=28,29,30;BYSETPOS=-1"),
+    ],
+)
+def test_a_month_end_repeat_is_a_month_end_in_another_calendar(client, recurring, day, written):
+    """This app uses a shorter month's last day; a plain "the 31st" skips those months elsewhere."""
+    client.post("/reminders", json={"text": "Meter", "due_at": f"2030-07-{day}T12:00:00+00:00", "recurring": recurring})
+    body = client.get("/reminders/export.ics").text
+    assert f"RRULE:{written}\r\n" in body, body
+    held = client.get("/reminders").json()[0]
+    client.delete(f"/reminders/{held['id']}")
+    _upload(client, body)
+    #: The same repeat, however it is spelled: a "monthly" that began on the 31st comes back naming its day.
+    assert _by_text(client, "Meter")["recurring"] in (recurring, f"FREQ=MONTHLY;BYMONTHDAY={day}")

@@ -169,6 +169,16 @@ def _plain_days(parts: dict[str, str], shift: int) -> None:
         parts["BYDAY"] = ",".join(codes[(codes.index(day) + shift) % 7] for day in days)
 
 
+def _month_end(parts: dict[str, str]) -> None:
+    """"The last day", or the last of 28 to 30, as the day the store keeps: it clamps to a shorter month itself."""
+    days = parts.get("BYMONTHDAY", "")
+    if days == "-1":
+        parts["BYMONTHDAY"] = "31"
+    elif parts.get("BYSETPOS") == "-1" and days in ("28,29", "28,29,30", "28,29,30,31"):
+        parts["BYMONTHDAY"] = days.rsplit(",", 1)[1]
+        del parts["BYSETPOS"]
+
+
 def _plain_parts(rule: str, start: datetime, shift: int) -> dict[str, str]:
     """A rule's parts with another calendar's spellings written the store's way."""
     parts = dict(part.split("=", 1) for part in rule.split(";") if "=" in part)
@@ -180,6 +190,7 @@ def _plain_parts(rule: str, start: datetime, shift: int) -> dict[str, str]:
     if "BYSETPOS" in parts and parts.get("BYDAY") in recognise_rules._WEEKDAY_CODES and parts["BYSETPOS"] in ("-1", "1", "2", "3", "4"):
         parts["BYDAY"] = parts.pop("BYSETPOS") + parts["BYDAY"]
     _plain_days(parts, shift)
+    _month_end(parts)
     return parts
 
 

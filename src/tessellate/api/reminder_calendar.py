@@ -83,6 +83,17 @@ def calendar_rule(rule: str, utc: bool = True) -> str:
     return re.sub(r"(UNTIL=\d{8})$", r"\1T235959Z" if utc else r"\1T235959", rule)
 
 
+def month_end_rule(rule: str, day: int) -> str:
+    """A monthly rule past the 28th, said as this app keeps it: a shorter month gets its last day, where another
+    calendar skips the month for a plain "the 31st" (RFC 5545 3.3.10)."""
+    parts = dict(part.split("=", 1) for part in rule.split(";"))
+    day = int(parts.get("BYMONTHDAY", day))
+    if parts["FREQ"] != "MONTHLY" or "BYDAY" in parts or day <= 28:
+        return rule
+    parts["BYMONTHDAY"] = "-1" if day >= 31 else ",".join(map(str, range(28, day + 1))) + ";BYSETPOS=-1"
+    return ";".join(f"{key}={value}" for key, value in parts.items())
+
+
 def ics_text(value: str) -> str:
     return (
         value.replace("\\", "\\\\")
@@ -142,11 +153,11 @@ def ics_event(session: Session, reminder, stamp: str) -> list[str]:
         lines.append(f"DESCRIPTION:{ics_text(opening)}")
     if reminder.location:
         lines.append(f"LOCATION:{ics_text(reminder.location)}")
-    rule = ICS_RRULE.get(reminder.recurring)
-    if rule:
-        lines.append(f"RRULE:FREQ={rule}")
-    elif reminder.recurring.startswith("FREQ="):
-        lines.append(f"RRULE:{calendar_rule(reminder.recurring, utc=False)}")
+    word = ICS_RRULE.get(reminder.recurring)
+    rule = f"FREQ={word}" if word else reminder.recurring
+    if rule.startswith("FREQ="):
+        day = reminder.repeat_day or loaded_users_clock(clock.aware_utc(reminder.due_at)).day
+        lines.append(f"RRULE:{calendar_rule(month_end_rule(rule, day), utc=False)}")
     if reminder.done:
         lines.append("STATUS:COMPLETED")
     lines += [
