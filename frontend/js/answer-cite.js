@@ -691,6 +691,6 @@
     }
     return row;
   }
-  Object.assign(Kit, { addInlineCitations, askOpenContext, citationKey, citedAddress, citationNumbers, citationTextIndex, citeKey, groundingThumbs, isItemRow, notePictures, numberMatchingRecords, openRecordItem, renderAnswerSupport, showCitedPassage });
+  Object.assign(Kit, { addInlineCitations, askOpenContext, citationKey, citationMarker, citedAddress, citationNumbers, citationTextIndex, citeKey, groundingThumbs, isItemRow, notePictures, numberMatchingRecords, openRecordItem, renderAnswerSupport, showCitedPassage });
   Object.assign(window, { addInlineCitations, citationKey, citationNumbers, citationTextIndex, clickableResult, numberMatchingRecords, placeResultBadge });
 })();

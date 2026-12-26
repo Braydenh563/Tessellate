@@ -9,15 +9,15 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | Plan | Plan file open | LEDGER open | LEDGER partly | Owner calls | Needs hardware | Total for the session |
 | --- | --- | --- | --- | --- | --- | --- |
 | graph | 0 | 2 | 0 | 0 | 7 | 2 |
-| chat | 0 | 19 | 6 | 1 | 21 | 25 |
+| chat | 0 | 19 | 5 | 1 | 21 | 24 |
 | whiteboard | 0 | 2 | 0 | 0 | 3 | 2 |
 | documents | 0 | 9 | 0 | 0 | 2 | 9 |
 | mindmap | 0 | 12 | 2 | 0 | 7 | 14 |
 | ui-modernisation | 0 | 29 | 1 | 0 | 23 | 30 |
 | timeline | 0 | 0 | 0 | 0 | 4 | 0 |
 | world-class | 0 | 7 | 3 | 0 | 18 | 10 |
-| general | 0 | 43 | 11 | 0 | 21 | 54 |
-| all | 0 | 123 | 23 | 1 | 106 | 146 |
+| general | 0 | 42 | 10 | 0 | 21 | 52 |
+| all | 0 | 122 | 21 | 1 | 106 | 143 |
 
 ## Dispatch
 
@@ -71,7 +71,6 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-chat-8400** `chat` open, L: General questions are answered freely, with a model, in Chat, Ask and Agent, said to be general knowledge, never refused because no note matches. From owner 2026-12-26 ~11:43Z (to hub B). Evidence: Word for word: "also the ai needs to be able to do things freely like answer general questions, as I tried asking it to teach me the quadratic equation but since it didnt have anythign to do with any of my notes it refused." personal.general() is False for "teach me the quadratic equation", "explain photosynthesis" and "solve x^2-5x+6=0" (True for "what is the capital of France"), and general_reply only sends the person to web search.
 - [ ] **L-chat-8401** `chat` open, L: The agent harness: researched against current practice for small local models, measured on fixed tasks, and rebuilt where it loses. From owner 2026-12-26 ~11:43Z (to hub B). Evidence: Word for word: "the ai also needs to be a lot better as a harness. research agentic harnesses too". Start: ai/agent.py, agent_turn.py, agent_policy.py, agent_guards.py, tool_fallback.py, toolrank.py, context.py. Reading: arXiv 2611.21407 and 2610.02001 (harnesses for small local models), the harness and context engineering posts at anthropic.com/engineering.
 - [ ] **L-chat-8402** `chat` open, L: The composer answers any request well, properly and accurately with no model running. From owner 2026-12-26 ~11:46Z (to hub B). Evidence: Word for word: "the composer needs to be soooo much better and better as an ai that isnt an ai. it should be able to respond well and properly and right to everythign and anythign and comply to absolutely any request approprieately and accurately".
-- [ ] **L-chat-8500** `chat` partly, L: Ask: an answer that can be checked, with its sources beside it. From owner 2026-12-26, design page, yes. Evidence: INBOX 1999 16:14Z; set A ask Built 2026-12-26 (answer-sources.js): the sources beside the answer with the quoted line, press a sentence to see it, a count at the foot. Left: a sentence with no citation is not matched or counted yet, and a blind tester's try.
 - [ ] **L-chat-7741** `chat` open, S: The newest notes asked of a model come as prose, not as the app's cards: list_notes draws no layout, read_records does (tool_read.py _list_notes). From w-realmodel 2026-12-26, records7 on Qwen2.5-7B. Evidence: tests/test_records_tool_evals.py: 3 of 3 whole turns called list_notes (limit 12, offset 0), none read_records; the answer had no cards
 - [ ] **L-chat-9200** `chat` open, S: Chat: a day named with a meeting question, and meetings counted by their own date. From w-roam-opus3-1226, 2026-12-26. Evidence: in the running app with no model, 'when is my next meeting tomorrow' and 'how many meetings did I have this month' (counts notes by the day written, not meetings by their date)
 - [ ] **L-chat-7400** `chat` open, L: Retire the older records readers behind the table reader. From composer worker, 2026-12-26. Evidence: query_* answers first in Chat, Ask and Statistics; composer_records, composer_query, composer_sources and stats_read, stats_say, stats_book still run behind it for the shapes it gives way on and for charts. Move those shapes over, then delete them Not started 2026-12-26.
@@ -194,8 +193,6 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-general-8620** `general` open, M: A paste over the note limit offers Save as a document instead. From roam 1226. Evidence: capture box, 5.4M character paste: only 'over the 500,000 limit. Shorten it or split it in two.'; documents take far more
 - [ ] **L-general-8512** `general` open, M: Importing the same document twice says it is already here and offers to open it (warn, do not block). From roam-sonnet4 2026-12-26. Evidence: routes_documents.py import_document: importing butts.md twice made documents 2 and 3, identical, nothing said
 - [ ] **L-general-8504** `general` partly, M: A calendar series from a zone whose clocks change on other days than yours comes in once; a reminder that keeps its zone would repeat it. From roam review 2026-12-26. Evidence: core/ics_series.py 2026-12-26 (w-small4): built and tested (6134bef88: `reminders.repeat_zone`, migration e8b3c5a1f7d4). Left: see it in the running app (list chip, the edit form's Repeat, duplicate), test the migration upgrade, decide the Google link for an offset or custom zone (it carries no repeat).
-- [ ] **L-general-8505** `general` partly, L: Rooms: a page that gathers everything about one thing, built on the entity page. Built 2026-12-26: the page, what is new, tick off with Undo, any name can have one, private notes left out, about 100 ms on 5,000 notes. Left: a blind tester's try, and the way in from Find (L-general-8506). From owner 2026-12-26, design page, yes. Evidence: INBOX 1999 16:14Z; set B C05
-- [ ] **L-general-8506** `general` open, M: One Find box where the notebook ranks above commands. From owner 2026-12-26, design page, yes. Evidence: INBOX 1999 16:14Z; set B P03
 - [ ] **L-general-8507** `general` open, M: Still open: every loose end in one list. From owner 2026-12-26, design page, yes. Evidence: INBOX 1999 16:14Z; set A loops
 - [ ] **L-general-8508** `general` open, M: A person, not a form, and one page on them before you meet. From owner 2026-12-26, design page, yes. Evidence: INBOX 1999 16:14Z; set A contact; set B C14
 - [ ] **L-general-8509** `general` open, M: A meeting is a page: timed agenda, notes, decisions and actions. From owner 2026-12-26, design page, yes. Evidence: INBOX 1999 16:14Z; set B P22

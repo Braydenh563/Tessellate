@@ -92,7 +92,6 @@ function routerCloseTopOverlay() {
   }
   const closers = [
     ["sketch-overlay", "closeSketch"],
-    ["palette-overlay", "closePalette"],
     ["finder-overlay", "closeFinder"],
     ["shortcuts-overlay", "closeShortcuts"],
     ["features-overlay", "closeFeatures"],

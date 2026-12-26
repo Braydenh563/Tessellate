@@ -1056,10 +1056,11 @@ function toastYield(target = document.activeElement) {
   box.classList.remove("is-yielding");
   const spot = $("tour-spot");
   const lit = spot && !spot.classList.contains("hidden") ? spot.getBoundingClientRect() : null;
+  //: An Undo in a phone's sheet goes to the top of the window instead of fading (status-late.js).
   box.classList.toggle("is-yielding", [...box.children].some((el) => {
     const b = el.getBoundingClientRect();
     return (!wide && meets(b, focused)) || (lit && meets(b, lit)) || ((area?.role == "dialog" || !el.toastTimer) && work.some((r) => meets(b, r)));
-  }));
+  }) && !globalThis.toastLifts?.(box, area));
 }
 document.addEventListener("focusin", (e) => toastYield(e.target));
 document.addEventListener("pointerdown", (e) => (toastYield.pressed = e.target), true);

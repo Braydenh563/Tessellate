@@ -23,6 +23,12 @@ below). Versioning is `0.x` while the app stabilises.
 - The UI sweeps check every Settings section again (they could skip all of them without saying), in both themes, with half as many font runs.
 - Notes on a wide window: the column beside the list draws the open note's text and its connections together, so the connections no longer jump down a moment later.
 - Calendar import: a repeat from a time zone whose clocks change on other days than yours repeats at that zone's time (it came in once); the reminder says which zone, and the .ics file and the timeline keep it.
+- If the server or network goes away just after a page loads, the app no longer throws errors: once the page has been idle a while its remaining parts are kept for this version (about 14 MB, skipped with data saving on), and a part that cannot be loaded in full now says so instead of running in pieces.
+- Ask and Chat: "What do I still need for the seed library?" lists the open tasks and reminders its page shows, each with the note it came from, with no model.
+- A name's page: a ticked row stays where it stands until the page is next opened, and on a phone Undo no longer covers the title.
+- Ask again offers a question once, however its capitals were typed.
+- One Find box: the command palette and Find anything are one. Typing a word shows your own things first, then commands, a new note and a question for Atlas.
+- Find: a command shows beside your notes only when it holds the words typed; a dated row says Was due or Due from the record; a page you keep, typed by its full name, is the first row.
 - Chat: "what is the vet's name" reads the name in the note, a title asked for is said ("It is called Wifi."), and a subject with no note last month names the last note there was.
 - Fixed: a minimised window's pill covered buttons (Add for today on Reminders, the graph's legend, the chat list's Browse all). It sits in the bottom bar now.
 - Fixed: the Guide's own picture opens the large view when pressed; the window's head used to take the press.

@@ -69,7 +69,6 @@
  "phone-shell.js::openSheet": 196,
  "quick-access.js::quickAccessManage": 280,
  "reply-calc-panes.js::replyCalcWorkPane": 165,
- "search.js::finderRender": 177,
  "settings-health.js::renderHealthBlock": 221,
  "settings-health.js::renderSamplingRows": 170,
  "settings-looks.js::arrow": 197,

@@ -173,11 +173,11 @@ MORE_TOPICS: list[dict] = [
             "jump to a note", "saved searches", "find a chat",
         ),
         "body": (
-            "Find anything ({keys:findAnything}, or the magnifying glass in the status bar) finds notes, everything else you keep, and actions.\n"
+            "Find anything ({keys:findAnything}, or the magnifying glass in the status bar) finds notes, everything else you keep, and actions. {keys:palette} opens this same box.\n"
             "## What it finds\n- Notes, boards, mind maps, diagrams, documents, code, files, links, reminders, goals and chats.\n"
             "- Pictures by caption or text, and recordings by what was said.\n"
             "- It also finds meetings, flashcard and quiz sets, spaces, saved searches and templates.\n"
-            "- The palette's actions come last, so \"dark\" shows Toggle light/dark.\n"
+            "- Commands come after your things, under Do, so \"dark\" shows Toggle light/dark.\n"
             "- A place named in full (graph, reminders) comes first, under Go to.\n"
             "- Plain words (note: buy clay, new meeting with Sam) add a matching Do it row.\n"
             "- The Notes sidebar's \"Search everything\" field opens this box on Enter, with your words.\n"
@@ -190,7 +190,7 @@ MORE_TOPICS: list[dict] = [
             "- When a date is what found nothing, it says so and offers the same words at any date.\n"
             "## Suggestions\n- It suggests recent searches, then titles, tags and categories. Tab or Right takes the grey one.\n"
             "- Settings, Search and index, Search boxes turns that off.\n"
-            "## Ask instead\n- The command palette ({keys:palette}) is for commands and places. Its Search everything for row opens this box.\n"
+            "## Ask instead\n- {keys:palette} opens this same box. Start with > to see commands only.\n"
             "- Chat and Ask find the same from a sentence, such as find the Signup flow diagram or find my saved graph view Weekly.\n"
             "- So does how many images do I have. Each find has an Open button, and a picture or file shows as a card.\n"
             "- They list notes holding a table, checklist, picture, code or link, and say when something was edited (how many times did I edit it)."

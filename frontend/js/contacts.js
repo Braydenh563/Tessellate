@@ -437,7 +437,7 @@
       const sheet = card.closest(".sheet-overlay:not(.sheet-leaving)");
       if (!sheet) return window.removeEventListener("keydown", onKey, true);
       if (event.key !== "Escape" || !dirty() || document.querySelector(".confirm-overlay, .action-menu:not(.hidden)")) return;
-      if ([...document.querySelectorAll(".sheet-overlay:not(.sheet-leaving)")].pop() !== sheet) return;
+      if ([...document.querySelectorAll(".sheet-overlay:not(.sheet-leaving):not(.hidden)")].pop() !== sheet) return;
       event.preventDefault();
       event.stopPropagation();
       leave();

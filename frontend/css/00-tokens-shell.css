@@ -852,7 +852,7 @@ select optgroup {
        panel 42: 55 block bar (-2), 59 selection bar (-1), 60 panels and menus, 61 inline AI (+1), 90 history menu (+2)
        sheet 52: 100 skip link (-2), 200 board menu (-1), 1000 full-screen surfaces, 1010 dialogs (+1), 1020 lightbox and escaped menus (+2)
        over-modal 62: find bar, clock and tour (-2), tour spot (-1), tour card;
-         palette and finder (+1), confirm and password prompt (+2)
+         the Find box (+1), confirm and password prompt (+2)
        menu 68: help popover and caret menus (-2), escaped menus (-1), pointer menu
          host and HUD, toast (+2)
        lock 80: chord guide and drag grip (-2), drag ghost (-1), boot splash (+1)

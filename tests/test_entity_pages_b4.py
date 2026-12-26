@@ -52,7 +52,7 @@ def test_a_person_page_lists_only_the_tasks_that_name_them(client, session):
     sam = _entity(session, "Sam Lee", note, kind="person", aliases=["Sam"])
     page = client.get(f"/entities/{sam}").json()
     assert [i["text"] for i in page["open_items"]] == [
-        "Ask Sam Lee about wiring", "Send the rota @Sam", "Call Sam about the kiln",
+        "Call Sam about the kiln", "Ask Sam Lee about wiring", "Send the rota @Sam",  # a day first, as the page shows them
     ]
 
 
@@ -114,9 +114,9 @@ def test_the_page_draws_open_items_timeline_and_links_and_connections_open_it():
 
 def test_the_page_draws_every_part_and_can_be_reached_from_a_name():
     js = app_js_text()
-    page = js[js.index("function entityDrawRoom(") :]
+    page = js[js.index("function entityLayout(") :]
     page = page[: page.index("function entitySection(")]
     for part in ("promises", "questions", "documents", "boards", "recordings"):
         assert f"parts.{part}" in page, part
-    assert "entityNew(page)" in page and "entityOpenRows(page)" in page
+    assert "entityNew(page)" in page and "open: page.open_items" in page
     assert "?look=true`" in js and "openRoom(text)" in js and "openRoom(name, close)" in js

@@ -83,6 +83,14 @@ def test_the_foot_says_one_thing_about_the_whole_answer():
     assert run("P.sourcesFootLine({ total: 5, missing: 2, sources: 2 })") == "2 of 5 sentences have no source in your notes."
     #: No note used: the app's own notice says so, once.
     assert run("P.sourcesFootLine({ total: 3, missing: 3, sources: 0 })") == ""
+    #: A linked board is a source with no row, so no count is claimed over the rows listed.
+    assert run("P.sourcesFootLine({ total: 3, missing: 0, sources: 2, linked: true })") == "Every sentence has a source."
+
+
+def test_an_aside_and_the_apps_own_remark_are_not_sentences_to_source():
+    said = ["(Your notes say this three times.)", "(document Seed library)", "There is nothing in these notes about “treasurer”.",
+            "You were talking about seed; ask me what else.", "The hinge arrived (on Monday)."]
+    assert run(f"{json.dumps(said)}.map((s) => P.claimsSomething(s))") == [False, False, False, False, True]
 
 
 HINGE = "Seed library: The hinge arrived."
@@ -162,3 +170,9 @@ def test_sentences_are_one_tab_stop_with_arrows_and_say_their_source():
     code = SOURCE.read_text()
     for needed in ('"aria-describedby"', '"aria-expanded"', "ArrowDown", "announce(", "isCollapsed"):
         assert needed in code, needed
+
+
+def test_the_cards_under_an_answer_are_not_its_sentences():
+    """A checklist card's head and boxes were read as nine sentences, and one "has no source in your notes"."""
+    skips = SOURCE.read_text().split("const SENTENCE_SKIPS = ")[1].split(";")[0]
+    assert ".reply-panel" in skips

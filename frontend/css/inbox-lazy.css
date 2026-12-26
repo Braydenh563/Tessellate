@@ -293,6 +293,11 @@
 .room .inbox-row-title:focus-visible {
   text-decoration-color: currentcolor;
 }
+/* Ticked where it stands: struck until the page is next opened. */
+.room .room-tick.is-done .inbox-row-title {
+  color: var(--muted);
+  text-decoration: line-through;
+}
 .room:focus {
   outline: none;
 }
