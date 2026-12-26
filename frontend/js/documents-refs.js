@@ -209,7 +209,7 @@
   // REFS-ENGINE-END
 
   //: The property `notes: end`: the notes are headed Endnotes. Anything else keeps them at the foot.
-  const notesAtEnd = (text) => /^notes:[ \t]*(["']?)end\1[ \t]*$/m.test(/^---\n([\s\S]*?)\n---/.exec(String(text))?.[1] || "");
+  const notesAtEnd = (text) => (/^notes:[ \t]*(["']?)end\1[ \t]*$/m.test(/^---\n([\s\S]*?)\n---/.exec(String(text))?.[1] || ""));
 
   window.RefsEngine = { ANY, AT_END, CAPTION, ID, LIST, MARK, MISSING, REF, contents, figureLine, indexOf, masked, notesAtEnd, scan, words, written };
 })();
