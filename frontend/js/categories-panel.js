@@ -84,6 +84,8 @@
           all.forEach((n) => state.selected[every ? "delete" : "add"](n));
           syncManageSelection(list, footer, state);
         });
+        //: Quiet words, not two outlined blue buttons: the sheet has no main action of its own here.
+        [state.allButton, create].forEach((b) => b.classList.add("quiet"));
         tools.append(search, ...manageListControls({
           sortKey: "manage-categories-sort",
           state,

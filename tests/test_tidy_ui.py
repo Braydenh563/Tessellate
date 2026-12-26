@@ -5,6 +5,7 @@ features, the Guide."""
 
 from __future__ import annotations
 
+import json
 import re
 from pathlib import Path
 
@@ -159,8 +160,10 @@ def test_the_review_picker_is_an_overview_of_all_nine_not_a_dropdown():
     font = (ROOT / "frontend" / "vendor" / "phosphor" / "style.css").read_text(encoding="utf-8")
     for _, glyph in icons:
         assert f".ph-{glyph}:" in font, glyph
-    assert '"Nothing to tidy"' in tidy
-    assert "!state.reviews[a].count - !state.reviews[b].count" in tidy, "the empty reviews sort last"
+    #: The clear reviews are said once, on one line that opens them (L-ui-modernisation-6974, 5).
+    draw = tidy[tidy.index("function tidyOverviewDraw") : tidy.index("function tidyOverviewRow")]
+    assert "Nothing to tidy in ${clear.length}" in draw and 'setAttribute("aria-expanded"' in draw
+    assert tidy.count("Nothing to tidy in") == 1 and 'count.textContent = "Nothing to tidy"' not in tidy
     assert 'smallButton("ph:arrow-left All reviews"' in tidy and 'back.id = "tidy-back"' in tidy
     assert 'button.addEventListener("click", () => tidyShow(review.key))' in tidy
     #: The dock's badge is still the total of every review.
@@ -224,3 +227,46 @@ def test_the_card_is_tall_enough_for_all_eleven_rows_on_a_laptop():
     assert rule, "no .sheet-card.tidy-card rule"
     match = re.search(r"max-height:\s*(\d+)dvh", rule.group(1))
     assert match and int(match.group(1)) >= 80, "the tidy card must not stop at the sheet's 66dvh"
+
+
+def test_a_suggested_row_is_a_reason_an_accept_and_a_menu():
+    """Source text: the three row builders are the whole of it (L-ui-modernisation-6974, 6); measured in the app."""
+    inbox = _read("suggestions-inbox.js")
+    assert "inboxScoreBar" not in inbox and "link-suggestion-bar" not in inbox
+    acts = inbox[inbox.index("function inboxActions(") :][:600]
+    assert "answer: true" in acts and "adaptPace.rows(kind)" in acts
+    assert inbox.count("inboxActions(") == 3, "one builder, used by links and by the names and types row"
+
+
+def test_a_confirm_never_says_ok_and_category_buttons_are_quiet():
+    """The verb is run for real (L-ui-modernisation-6974, 7 and 8)."""
+    import subprocess
+
+    dialogs = _read("dialogs.js")
+    fn = dialogs[dialogs.index("confirmDialog.verb = ") : dialogs.index("// One confirm at a time")]
+    asks = ["Delete this?", "Permanently delete this note?", "Restart Tessellate?", "These words come from a note. Add them anyway?"]
+    script = f"const confirmDialog={{}};{fn};console.log(JSON.stringify({json.dumps(asks)}.map(confirmDialog.verb)))"
+    out = subprocess.run(["node", "-e", script], capture_output=True, text=True, check=True).stdout
+    assert json.loads(out) == ["Delete", "Delete", "Restart", "Continue"]
+    assert '[state.allButton, create].forEach((b) => b.classList.add("quiet"));' in _read("categories-panel.js")
+
+
+def test_a_sheet_head_shows_help_and_close_at_rest():
+    """Source text: two declarations; measured in the app (L-ui-modernisation-6974, 1)."""
+    css = (Path(__file__).resolve().parent.parent / "frontend" / "css" / "panel-movable-lazy.css").read_text()
+    assert '.dialog-head:not(:hover, :focus-within) :is(.panel-place, .panel-min):not(:has([aria-expanded="true"])) {\n  opacity: 0;' in css
+
+
+def test_desktop_sheets_open_at_one_height():
+    """Source text: one rule; tops measured 90 for three sheets at 1440x900 (L-ui-modernisation-6974, 3)."""
+    css = (Path(__file__).resolve().parent.parent / "frontend" / "css" / "01-forms-settings.css").read_text()
+    rule = css[css.index(".modal-overlay.sheet-overlay:not(.sheet-modeless, .sheet-corner, [data-panel-moved]) {") :]
+    assert rule[: rule.index("}")].count("align-items: flex-start;") == 1 and "padding-top: 10dvh;" in rule
+
+
+def test_the_palette_says_each_thing_once():
+    """Source text: the pane carries the sentence and the row the key (L-ui-modernisation-6974, 9); measured."""
+    front = Path(__file__).resolve().parent.parent / "frontend"
+    css = (front / "css" / "02-chat-graph.css").read_text()
+    assert "#palette-list .rich-picker-about:not(:has(*)) {\n  display: none;" in css
+    assert 'richPickerPreview(pane, { ...parts, keys: "" });' in _read("app-palette.js")
