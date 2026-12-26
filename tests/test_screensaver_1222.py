@@ -191,6 +191,7 @@ def test_a_scene_left_on_all_night_stops_when_unseen_and_comes_back(live):
     assert rest["runs"] > 0 and rest["back"] > 0 and rest["hidden"] == rest["lost"] == 0, rest
     assert rest["drawn"] > 20 and rest["found"] > 20, "the picture is painted again after a lost context"
     assert rest["canvases"] == 0
+    assert rest["errors"] == [], "a frame drawn before the pictures were painted again threw"
 
 
 def test_without_webgl_every_scene_still_draws(live):

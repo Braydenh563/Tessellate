@@ -1,4 +1,6 @@
-"""L-general-7051: a release from this one on opens a notebook a later one has used.
+"""Source text: the only file read is `_schema_columns.json`, the columns as they stood, held to compare the models with.
+
+L-general-7051: a release from this one on opens a notebook a later one has used.
 
 Releases already out can not (0.7.0 and 0.8.0 stop at the start; `update_verify.LAST_THAT_CANNOT_OPEN` refuses
 them). What this side can hold: an index in a form it does not know is made again from the notebook, and every

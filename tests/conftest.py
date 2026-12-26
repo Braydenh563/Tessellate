@@ -170,8 +170,30 @@ def pytest_runtest_logreport(report):
 _CI_RUN: list = []
 
 
+# --- a browser module runs on one worker (L-general-7502) ----------
+#
+# A module that runs `browser_run` starts a server and Chromiums in a module fixture. Spread test by test, every
+# xdist worker that got one of its tests ran that fixture again: four servers and up to sixteen browsers for the
+# screensaver on four cores, and half an hour of slot waits before the first assertion.
+
+@pytest.hookimpl(tryfirst=True)
+def pytest_collection_modifyitems(config, items):
+    if not config.pluginmanager.hasplugin("xdist"):
+        return
+    for item in items:
+        module = getattr(item, "module", None)
+        if hasattr(module, "browser_run"):
+            item.add_marker(pytest.mark.xdist_group(module.__name__))
+
+
 def pytest_configure(config):
     _one_scan(config)
+    #: The workers read the command line again, not the option changed here, so they are told through the environment.
+    if os.environ.get("PYTEST_XDIST_WORKER"):
+        config.option.loadgroup = config.option.loadgroup or "TESSELLATE_LOADGROUP" in os.environ
+    elif getattr(config.option, "dist", "no") == "load":
+        config.option.dist = "loadgroup"
+        os.environ["TESSELLATE_LOADGROUP"] = "1"
     if os.environ.get("CI") and not os.environ.get("PYTEST_XDIST_WORKER"):
         _CI_RUN[:] = [config]
     _test_map.register(config)

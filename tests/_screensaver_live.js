@@ -421,6 +421,8 @@ async function chat(out) {
 //: A scene that runs all night: nothing is drawn while the window is hidden, a lost context comes back, and it draws without one.
 async function rest(out) {
   const { browser, page } = await boot({ viewport: { width: 960, height: 600 }, serviceWorkers: 'block' });
+  out.errors = [];
+  page.on('pageerror', (error) => out.errors.push(error.message));
   const frames = () => page.evaluate(() => screensaverScene.now.pace.frames);
   const goes = async (ms) => { const from = await frames(); await wait(page, ms); return (await frames()) - from; };
   const hide = (is) => page.evaluate((v) => { Object.defineProperty(document, 'hidden', { configurable: true, get: () => v }); document.dispatchEvent(new Event('visibilitychange')); }, is);
@@ -462,7 +464,11 @@ async function rest(out) {
   const up = async () => {
     await start(page, { scene: 'night' });
     await page.waitForFunction(() => !!document.querySelector('body > .screensaver[data-ready]'));
-    await wait(page, 500); await page.keyboard.press('k'); await wait(page, 200);
+    await wait(page, 500);
+    //: Until its figure has dozed off (2 s without input), as one on a screen left alone has: the press that ends the
+    //: screensaver is swallowed, so nothing woke it, and each start kept its nodes. A quick machine never got that far.
+    await page.waitForFunction(() => atlasTailCalm.rest.wake.size > 0, null, { timeout: 8000 }).catch(() => {});
+    await page.keyboard.press('k'); await wait(page, 200);
   };
   //: What every start adds. The app goes on loading its own parts for the first of them on a new notebook, thousands of
   //: nodes at a time, so the third lowest of nine: a start that leaves something leaves it each time.
@@ -519,9 +525,11 @@ async function found(out) {
     document.documentElement.classList.add('shell-curtain');
     await screensaverDo('start', 'home');
     const seen = new Set();
-    for (const till = performance.now() + 4000; performance.now() < till;) {
+    //: Four seconds, and three from when the figure is there: a busy machine brought it in later than the four (30 s at most).
+    for (let now = performance.now(), from = now, first = 0; now - from < 30000 && (now - from < 4000 || !first || now - first < 3000); now = performance.now()) {
       await new Promise(requestAnimationFrame);
       const buddy = document.querySelector('.screensaver #nm-buddy');
+      if (buddy && !first) first = now;
       if (buddy) document.documentElement.classList.remove('shell-curtain');
       if (buddy) seen.add(`${getComputedStyle(buddy).clipPath} ${getComputedStyle(buddy).opacity}`);
     }
