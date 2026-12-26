@@ -56,6 +56,16 @@ def test_the_timeline_count_line_names_its_kinds():
     assert "timelineKindsText(rows)" in frontend_text("timeline-calendar.js")
 
 
+def test_a_phones_timeline_title_is_the_ranges_count_and_never_cut():
+    """"299 of 346 items" was "299 of ..." at 390: how far the feed has read is a piece of its own, left off on a phone."""
+    text = frontend_text("timeline.js")
+    show = text[text.index("timelineCountLine.show =") :]
+    show = show[: show.index("\n};")]
+    assert 'className: "timeline-read"' in show and "rows.length === loaded" in show, "a filter's count is never shortened"
+    css = (ROOT / "frontend" / "css" / "06-timeline-dialogs.css").read_text(encoding="utf-8")
+    assert '.dock[data-dock-name="timeline"] #timeline-count span {\n    display: none;' in css
+
+
 def test_an_export_says_which_entries_are_a_boards_companion(client, session):
     from tessellate.core.database import Entry
 
