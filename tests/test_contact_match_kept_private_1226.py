@@ -479,3 +479,15 @@ def test_a_contact_moved_into_a_private_space_is_scrubbed_from_the_file_and_its_
     data_dir = deps.get_config().data_dir
     held = b"".join(path.read_bytes() for path in sorted(data_dir.glob("*.db*")))
     assert [word for word in (b"Quillon", b"zanzibar", b"Quillby") if word in held] == []
+
+
+def test_a_join_undone_takes_back_the_mention_of_a_name_that_is_shared_again(client, session):
+    note = _note(client, "Tom Bright rang")
+    first, second = _contact(client, "Tom Bright"), _contact(client, "Tom Bright")
+    assert _notes_of(session, first["entity_id"]) == set() == _notes_of(session, second["entity_id"])
+    joined = _ok(client.post(f"/contacts/{first['id']}/join", json={"other_id": second["id"]}))
+    session.expire_all()
+    _ok(client.post(f"/contacts/{first['id']}/part", json=joined["joined"]))
+    session.expire_all()
+    everyone = session.query(EntityMention).filter_by(entry_id=note).all()
+    assert everyone == [], [(m.entity_id, m.found_by) for m in everyone]

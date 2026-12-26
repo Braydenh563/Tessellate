@@ -17,6 +17,7 @@ from sqlalchemy.orm import Session
 from tessellate.ai.entities import MergeUndoError, merge_with_undo, undo_merge
 from tessellate.core.database import Contact, ContactInteraction, Entity
 from tessellate.entry import people_names as said
+from tessellate.entry.name_matching import let_go_of_matches
 from tessellate.repo import Conflict, Invalid, contacts, other_names
 
 CHANGED = "They have changed since they were joined, so this can't be undone."
@@ -151,5 +152,11 @@ def part(session: Session, keep: Contact, joined: Joined) -> Contact:
         if entity is not None and not contacts.note_ids_naming(session, entity_id):
             session.delete(entity)
     session.flush()
+    #: A name both go by is shared again, so it says nobody: each keeps only the notes their other names give.
+    theirs = [session.get(Entity, i) for i in (keep.entity_id, other.entity_id) if i is not None]
+    for name in (keep.name, other.name):
+        theirs += said.holders(session, name)
+    for entity in {e.id: e for e in theirs if e is not None}.values():
+        let_go_of_matches(session, entity, unsaid_only=True)
     contacts._log(session, "parted", keep)  # noqa: SLF001
     return other
