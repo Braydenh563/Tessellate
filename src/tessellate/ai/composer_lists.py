@@ -363,18 +363,31 @@ def _dated(view, today: date, tense: str) -> list[tuple[date, int]]:  # noqa: AN
     return composer_named_days._days_named(view, today, tense)
 
 
-def _day_for(view, wanted: set, today: date, tense: str):  # noqa: ANN001, ANN202
-    """`(day, place)` of a note's day nearest today on the side asked, or None. Of several days, one in a sentence that
-    names the thing: "MOT runs out on 14 March" for the MOT."""
+def _days_for(view, wanted: set, today: date, tense: str) -> list[tuple[date, int]]:  # noqa: ANN001
+    """`(day, place)` of a note's days on the side asked. Of several, those in a sentence that names the thing: "MOT runs
+    out on 14 March" for the MOT."""
     days = _dated(view, today, "future") + _dated(view, today, "past") if tense == "any" else _dated(view, today, tense)
     said = [(d, at) for d, at in days if (s := _sentence_at(view, at)) is not None and wanted & {composer._stem(w) for w in composer._words(s.text)}]  # noqa: SLF001
-    return min(said or days, key=lambda d: abs((d[0] - today).days), default=None)
+    return said or days
+
+
+def _named_stems(subject: str) -> set[str]:
+    return {composer._stem(w) for w in composer._words(subject) if len(w) > 2} - {composer._stem(w) for w in composer_body._NOTE_NOUNS}  # noqa: SLF001
+
+
+def _find_only(views: list, subject: str, today: date, tense: str):  # noqa: ANN202
+    """`_find`, or None where the note gives the thing more than one day: which is meant is not the app's to guess when a
+    yes or a no hangs on it ("signed 1 March 2025, ends 31 May 2027")."""
+    found = _find(views, subject, today, tense)
+    if found is None or len({at for _, at in _days_for(found[0], _named_stems(subject), today, "any")}) > 1:
+        return None
+    return found
 
 
 def _find(views: list, subject: str, today: date, tense: str):  # noqa: ANN202
     """`(view, day, sentence)` of the note that names `subject` with a day
     nearest today on the side `tense` asks ("future", "past" or "any")."""
-    wanted = {composer._stem(w) for w in composer._words(subject) if len(w) > 2} - {composer._stem(w) for w in composer_body._NOTE_NOUNS}
+    wanted = _named_stems(subject)
     if not wanted:
         return None
     #: The note titled as the subject first, then one whose title holds it
@@ -385,7 +398,7 @@ def _find(views: list, subject: str, today: date, tense: str):  # noqa: ANN202
     for view in note_rank.lead_by(sorted(views, key=lambda v: v.rank), subject, lambda v: v.note):
         if not wanted <= {composer._stem(w) for w in composer._words(str(view.note.get("content") or ""))}:
             continue
-        found = _day_for(view, wanted, today, tense)
+        found = min(_days_for(view, wanted, today, tense), key=lambda d: abs((d[0] - today).days), default=None)
         if found and (sentence := _sentence_at(view, found[1])) is not None:
             return view, found[0], sentence
     return None
@@ -437,7 +450,7 @@ def _until(out, asked: str, views: list, today: date) -> bool:  # noqa: ANN001
 
 
 def _order(out, asked: str, views: list, today: date) -> bool:  # noqa: ANN001
-    found = composer_which_day.said(composer_which_day.read(_q(asked)), views, today, _find, _day)
+    found = composer_which_day.said(composer_which_day.read(_q(asked)), views, today, _find_only, _day)
     if found is None:
         return False
     line, rows = found

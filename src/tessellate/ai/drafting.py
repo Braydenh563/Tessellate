@@ -17,7 +17,8 @@ DRAFTING = (
 )
 _DRAFT_ASK = re.compile(
     r"^\s*(?:(?:can|could|would) you |please |help me (?:to )?)*(?:(?:draft|write|compose)(?: me)? (?:a |an |the |some )?(?:[a-z]+ ){0,2}?"
-    r"(?:text|message|msg|email|e-mail|note|reply|letter|card|sms|dm|toast|speech)\b|write to\b)",
+    r"(?:text|message|msg|email|e-mail|note|reply|letter|card|sms|dm|toast|speech)\b"
+    r"|write to\b(?! (?:my|the|our) (?:[\w'-]+ ){0,2}(?:list|diary|journal|log|notebook|planner|calendar|document|doc|file|board)\b))",
     re.IGNORECASE,
 )
 
@@ -30,14 +31,22 @@ def asks_draft(question: str) -> bool:
 _A_NOTE = re.compile(r"\bnotes?\b", re.IGNORECASE)
 
 
+#: A second thing asked for, which is a tool's to do: "and remind me to send it on Friday".
+_AND_DO = re.compile(
+    r"\b(?:and|then)(?: then| also)? (?:please )?(?:remind|tick|check off|mark|add|save|file|pin|tag|delete|remove|create|make|set|put|move|open|schedule|book|log)\b", re.IGNORECASE)
+
+
 def is_only_written(question: str) -> bool:
     """A draft and nothing done with it, so no tool has a part in it: handed the toolbox for "help me write to the council
     about the bins", a 1.5B model wrote about the tool it would call and no letter."""
-    return asks_draft(question) and not _A_NOTE.search(question) and not general_ask.is_kept(question) and not general_ask.needs_today(question)
+    return asks_draft(question) and not _A_NOTE.search(question) and not _AND_DO.search(question) and not general_ask.is_kept(question) and not general_ask.needs_today(question)
 
 
 #: Whom it is to, past a title: "to Mr Osei" is to Osei.
-_DRAFT_TO = re.compile(r"\bto (?:my |the |our )?(?:(?:mr|mrs|ms|miss|dr|prof|sir)\.? )?([a-z][a-z'-]{2,})\b", re.IGNORECASE)
+_DRAFT_TO = re.compile(
+    #: "An email to cancel my gym membership" says what it is for.
+    r"\bto (?!(?:cancel|ask|book|complain|say|tell|thank|invite|confirm|change|renew|request|arrange|apologi[sz]e|decline|accept|explain|remind|check|chase|order|return|quit"
+    r"|resign|join|move|reschedule|postpone|report|sell|buy|get|let|make|find|give|see|go|be|send)\b)(?:my |the |our )?(?:(?:mr|mrs|ms|miss|dr|prof|sir)\.? )?([a-z][a-z'-]{2,})\b", re.IGNORECASE)
 _ABOUT = re.compile(r"\b(?:about|on|regarding|re)\b (.+)", re.IGNORECASE)
 
 

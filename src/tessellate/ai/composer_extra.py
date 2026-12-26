@@ -92,7 +92,7 @@ def asks_worked(question: str) -> bool:
 def _which_day(ctx: Ctx) -> Reply | None:
     from tessellate.ai import composer_lists, composer_small  # at the call: both read this door
 
-    return composer_which_day.answer(ctx, composer_small._views, composer_lists._find, composer_lists._day)  # noqa: SLF001
+    return composer_which_day.answer(ctx, composer_small._views, composer_lists._find_only, composer_lists._day)  # noqa: SLF001
 
 
 def worked(ctx: Ctx) -> Reply | None:

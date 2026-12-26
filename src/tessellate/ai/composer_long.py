@@ -518,7 +518,7 @@ def _own_ask(part: str) -> bool:
 #: "When is my physio": the one thing the ask is about, which "and what do I pay" and "and when does it open" go on about.
 _ASKED_OF = lazy_compile(r"^(?:when|where|who|what|which)(?:'s|’s| is| are| was| were) (?P<x>(?:my|the|our) [\w'’-]+(?: (?!(?:on|at|in|for|with|to|of|from|like|called|about|due)\b)[\w'’-]+){0,3})\W*$", re.I)
 _OF_IT = lazy_compile(r"^(?P<a>(?:what|when|where|who|how(?: \w+)?) (?:is|was|does|did|will|can) )(?:it|he|she)\b", re.I)
-_OPEN_PAY = lazy_compile(r"^(?:what|how much) (?:do|did|will|should|am) i (?:have to )?(?:pay|paying|owe|spend)\W*$", re.I)
+_OPEN_PAY = lazy_compile(r"^(?:what|how much) (?:do|did|will|should|am) i (?:have to )?(?:pay|paying)\W*$", re.I)
 
 
 def _carried_on(pieces: list[str]) -> list[str]:

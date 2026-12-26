@@ -22,7 +22,7 @@ NOTES = [
 ASKED = [
     ("is my mot due before mum's birthday?", "No, mum's birthday comes first: 19 February 2027, 23 days before the MOT on 14 March 2027"),
     ("is mum's birthday before the mot", "Yes, mum's birthday is on 19 February 2027, 23 days before the MOT on 14 March 2027"),
-    ("does my MOT run out after mum\u2019s birthday?", "Yes, the MOT is on 14 March 2027, 23 days after mum's birthday on 19 February 2027"),
+    ("does my MOT run out after mum\u2019s birthday?", "Yes, the MOT runs out on 14 March 2027, 23 days after mum's birthday on 19 February 2027"),
     ("which comes first, the work review or the mot?", "The work review comes first: 9 January 2027, 64 days before the MOT on 14 March 2027"),
     ("the mot or mum's birthday, which is sooner", "Mum's birthday comes first: 19 February 2027, 23 days before the MOT on 14 March 2027"),
     ("how many days between mum's birthday and the mot", "23 days, from mum's birthday on 19 February 2027 to the MOT on 14 March 2027"),

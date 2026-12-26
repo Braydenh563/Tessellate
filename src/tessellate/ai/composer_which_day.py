@@ -36,6 +36,18 @@ class Ask:
     second: str
     #: "after" for "is the trip after the dentist".
     before: bool = True
+    #: Which end of each is asked, "start", "end" or "".
+    ends: tuple[str, str] = ("", "")
+
+
+_ENDS = tuple((end, lazy_compile(rf"\b(?:{words})\b", re.I)) for end, words in (
+    ("start", r"start\w*|beg[iau]n\w*|open\w*"), ("end", r"end(?:s|ed|ing)?|finish\w*|expir\w+|(?:run|runs|running|ran) out|over|clos\w+|until|till")))
+
+
+def _end_of(text: str) -> str:
+    """The one end of a thing the words are about, or "" for neither or both."""
+    said = [end for end, form in _ENDS if form.search(text)]
+    return said[0] if len(said) == 1 else ""
 
 
 def _subject(said: str) -> str:
@@ -48,8 +60,17 @@ def read(question: str) -> Ask | None:
     for kind, form in _FORMS:
         if found := form.match(text):
             rel = (found.groupdict().get("rel") or "before").lower()
-            return Ask(kind, _subject(found["a"]), _subject(found["b"]), rel in _SOONER)
+            return Ask(kind, _subject(found["a"]), _subject(found["b"]), rel in _SOONER, (_end_of(found["a"]), _end_of(found["b"])))
     return None
+
+
+_FALLS = lazy_compile(r"\b(?:ends|starts|begins|finishes|expires|runs out|closes|opens)\b", re.I)
+
+
+def _falls(ask: Ask, sentence: str) -> str:
+    """The note's own word for the day, where one end of the thing was asked: "the MOT runs out on"."""
+    said = _FALLS.search(sentence) if ask.ends[0] else None
+    return said[0].lower() if said else "is"
 
 
 def _called(subject: str, sentence: str) -> str:
@@ -63,7 +84,9 @@ def _found(views: list, ask: Ask, today: date, find: Callable):  # noqa: ANN202
     for tense in ("future", "any"):
         pair = [find(views, name, today, tense) for name in (ask.first, ask.second)]
         if all(pair):
-            return pair
+            #: "Does the course end before the trip" is not answered by the day it starts.
+            other = [asked and (told := _end_of(p[2].text)) and told != asked for p, asked in zip(pair, ask.ends)]
+            return None if any(other) else pair
     return None
 
 
@@ -82,7 +105,7 @@ def said(ask: Ask, views: list, today: date, find: Callable, _day: Callable) -> 
     elif ask.kind == "apart":
         line = f"{gap[:1].upper() + gap[1:]}, from {first} on {_day(d_first, today)} to {later} on {_day(d_later, today)}."
     elif ask.kind == "order" and (a_day < b_day) == ask.before:
-        line = f"Yes, {a} is on {_day(a_day, today)}, {gap} {'before' if ask.before else 'after'} {b} on {_day(b_day, today)}."
+        line = f"Yes, {a} {_falls(ask, pair[0][2].text)} on {_day(a_day, today)}, {gap} {'before' if ask.before else 'after'} {b} on {_day(b_day, today)}."
     else:
         named = first[:1].upper() + first[1:] if ask.kind == "first" else f"No, {first}"
         line = f"{named} comes first: {_day(d_first, today)}, {gap} before {later} on {_day(d_later, today)}."

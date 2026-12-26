@@ -11,6 +11,8 @@ from tessellate.ai import composer
 _WELL = frozenset({"well", "great", "good", "fine", "ok", "okay", "soundly", "brilliantly", "nicely", "properly", "deeply", "better", "healthily"})
 _BADLY = frozenset({"badly", "poorly", "terribly", "awfully", "horribly", "worse", "rough", "terrible", "bad", "awful"})
 _NOT = frozenset({"not", "never", "didn't", "didnt", "hardly", "barely", "haven't", "wasn't"})
+#: Hoped or meant, and so no word on how it went.
+_WISHED = frozenset({"hope", "hoping", "want", "wish", "need", "should", "if", "will", "to", "might", "could", "tomorrow"})
 #: How far past the verb its word may stand: "slept really very badly".
 _NEAR = 4
 
@@ -27,18 +29,25 @@ def _went(text: str, verb: frozenset[str]) -> bool | None:
     for i, word in enumerate(words):
         if word not in verb and not verb & set(composer._words(word)):  # noqa: SLF001  # `verb` is held as stems
             continue
+        if _WISHED & set(words[max(0, i - 3):i]):
+            continue
         for said in words[i + 1:i + 1 + _NEAR]:
+            if said in ("better", "worse") and "never" in words[max(0, i - 2):i]:
+                return said == "better"  # "never slept better" is as well as it gets
             if said in _WELL or said in _BADLY:
                 return (said in _WELL) != bool(_NOT & set(words[max(0, i - 2):i + _NEAR]))
     return None
 
 
 def find(words: list[str], verb: frozenset[str], views: list):  # noqa: ANN201
-    """`(yes, view, sentence)` from the newest note that says how it went, or None."""
+    """`(yes, view, sentence)` from the newest note that says how it went, or None; `(None, view, sentences)` when that note
+    says both."""
     if (well := asked(words)) is None:
         return None
     for view in sorted(views, key=lambda v: (v.written is None, -(v.written.toordinal() if v.written else 0), v.rank)):
-        for sentence in view.sentences:
-            if (went := _went(sentence.text, verb)) is not None:
-                return went == well, view, sentence
+        told = [(went, sentence) for sentence in view.sentences if (went := _went(sentence.text, verb)) is not None]
+        if len({went for went, _ in told}) > 1:
+            return None, view, [next(s for went, s in told if went == way) for way in dict.fromkeys(went for went, _ in told)]
+        if told:
+            return told[0][0] == well, view, told[0][1]
     return None

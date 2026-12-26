@@ -574,13 +574,26 @@ def _say_taste(out, view, said: list, today: date) -> None:  # noqa: ANN001
 _GONE_FOR = lazy_compile(r"^(?:go|gone|been) (?:for|on) (?:a |an |my )?((?:run|walk|swim|ride|cycle|hike|jog)\b.*)$", re.I)
 
 
+#: How far or how long a run was: under a note's name for it, a run done ("Running: 5k in 27:40").
+_HOW_FAR = lazy_compile(r"\b\d+(?:\.\d+)? ?(?:k|km|kms|mi|miles?|laps?|lengths?|min|mins|minutes?|hours?)\b|\b\d{1,2}:\d\d\b", re.I)
+_TO_COME = lazy_compile(r"\b(?:plan\w*|need\w*|want\w*|will|going to|next|should|hope\w*|before i|target\w*|goal\w*|aim\w*|meet\w*|every|cost\w*|tomorrow|race|sign(?:ed)? up)\b", re.I)
+
+
+def _is_a_time(sentence) -> bool:  # noqa: ANN001
+    text = sentence.text
+    return bool(sentence.kind != "task" and _HOW_FAR.search(text)) and not (_TO_COME.search(text) or _UNDONE.search(text) or planned(text))
+
+
 def _did_bare(out, verb: str, views: list, today: date) -> bool:  # noqa: ANN001
     """"Did I go for a run": the line that says so, else the note called by it that is not a plan."""
     said = _first_did(views, _verb_forms(verb), [])
-    titled = next(((v, s) for v in sorted(views, key=lambda v: v.rank) if _titled_for(v, _stems(verb)) for s in v.sentences), None)
-    if (best := said if said and said[1].kind != "task" and _UNDONE.search(said[1].text) is None else titled) is None:
+    titled = next(((v, s) for v in sorted(views, key=lambda v: v.rank) if _titled_for(v, _stems(verb)) for s in v.sentences if _is_a_time(s)), None)
+    if (best := said if said and said[1].kind != "task" and not (_UNDONE.search(said[1].text) or _TO_COME.search(said[1].text)) else titled) is None:
         return False
-    _say_did(out, *best, verb, today)
+    if _is_a_time(best[1]):
+        _say_line(out, *best, f"Yes, {_note_of(best[0], today)} says so")  # "Walk with Priya, 8 km" is no order to walk
+    else:
+        _say_did(out, *best, verb, today)
     return True
 
 
@@ -597,7 +610,12 @@ def _say_seen(out, words: list, obj, views: list, today: date) -> bool:  # noqa:
 
 def _say_how_well(out, words: list, verb, views: list, today: date) -> bool:  # noqa: ANN001
     how = composer_how_well.find(words, verb, views)
-    if how is not None:
+    if how is not None and how[0] is None:
+        line = f"Both: {_note_of(how[1], today)} says “{'” and “'.join(_MARKED.sub('', s.text).strip(' .') for s in how[2])}”."
+        out.lines.append(line)
+        for s in how[2]:
+            composer_lists._cite(out, how[1], s, line)  # noqa: SLF001
+    elif how is not None:
         _say_line(out, how[1], how[2], f"{'Yes' if how[0] else 'No'}, {_note_of(how[1], today)} says")
     return how is not None
 

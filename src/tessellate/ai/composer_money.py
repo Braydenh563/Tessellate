@@ -463,7 +463,10 @@ def _only_priced(out, items: list[Item]) -> bool:  # noqa: ANN001
 #: said as the rate it is, never as money paid (audit 1031 C30).
 _PER = lazy_compile(r"\s*(?:/|(?:a|per|each|every)\s+)(?P<per>day|week|fortnight|month|quarter|year|time|session|visit|lesson|class)\b", re.I)
 #: "Netflix is 10.99 a month, Spotify 11.99, gym 32": the rest of a list is by the same period as its first.
-_NEXT_RATE = lazy_compile(r"\s*(?:,|\band\b)\s*(?:and\s+)?(?P<name>[a-z][a-z'+ -]{1,30}?)\s+(?P<sign>[$£€¥]?)(?P<n>\d{1,6}(?:\.\d{2})?)(?=\s*(?:[,;.)\n]|\band\b|$))(?!\.\d)", re.I)
+_NEXT_RATE = lazy_compile(r"\s*(?:,|\band\b)\s*(?:and\s+)?(?P<name>[a-z][a-z'+ -]{1,30}?)\s+(?P<sign>[$£€¥]?)(?P<n>\d{1,6}(?:\.\d{2})?)(?P<own>\s*(?:/|(?:a|per)\s+)(?:day|week|month|year)\b)?(?=\s*(?:[,;.)\n]|\band\b|$))(?!\.\d)", re.I)
+#: What makes a thing with a figure after it no priced name: "paid since 2019", "I am 34", "renews on 14", "walked 12".
+_NO_NAME = lazy_compile(r"\b(?:i|i'm|we|he|she|it|am|is|are|was|were|be|since|on|in|at|by|until|till|for|of|from|to|about|over|under|age|aged|room|page|week|day|chapter|no|number|\w{3,}ed|read|ran|did|got)\b", re.I)
+_CANCELLED = lazy_compile(r"\b(?:cancel\w*|stopped|ended|quit|dropped|no longer|used to)\b", re.I)
 _APPROX = lazy_compile(r"\b(?:about|around|roughly|approximately|approx|~)\b", re.I)
 _RATE_FILLER = lazy_compile(r"\b(?:is|are|was|were|cost|costs|runs|about|around|roughly|approximately|approx|at|of|comes to|come to)\b|~", re.I)
 #: A period typed with the ask ("what do I spend on rent a month") is no part of the subject.
@@ -495,9 +498,21 @@ def _listed_after(text: str, at: int, first: _Rate) -> list[_Rate]:
     """What a list goes on to price by `first`'s period: each named, with `first`'s sign or, after a figure with none, none."""
     more: list[_Rate] = []
     while (m := _NEXT_RATE.match(text, at)) and (m["sign"] or not first.sign) and not _PERIOD_ASKED.search(m["name"]):
-        more.append(_Rate(m[0].strip(" ,"), m["sign"] or first.sign, float(m["n"]), first.per, m.start("sign")))
+        gone = _CANCELLED.search(m["name"])
+        #: A whole figure is a price once the list has gone on to another: "walked 12" after the first is none.
+        if not gone and (_NO_NAME.search(m["name"]) or not (m["sign"] or m["own"] or "." in m["n"] or more)):
+            break
+        if not gone:
+            per = _PER.match(m["own"])["per"].lower() if m["own"] else first.per
+            more.append(_Rate(m[0].strip(" ,"), m["sign"] or first.sign, float(m["n"]), per, m.start("sign")))
         at = m.end()
     return more
+
+
+def _is_over(text: str, rate: _Rate) -> bool:
+    """Whether the amount is of something given up: "cancelled Netflix, it was 10.99 a month"."""
+    own = _clause_at(text, rate)
+    return bool(_CANCELLED.search(own) or (re.match(r"\s*(?:it|that|which|was)\b", own, re.I) and _CANCELLED.search(text[: rate.start])))
 
 
 def _a_rate(item: Item) -> bool:
@@ -510,13 +525,18 @@ def _clause_at(text: str, rate: _Rate) -> str:
     return re.split(r"[;,]|\band\b", text[: rate.start])[-1]
 
 
+def _rates_paid(text: str) -> list[_Rate]:
+    """The standing amounts still paid: none earned, owed, aimed at or given up."""
+    return [r for r in _rates_in(text) if not _NOT_SPENT.search(_clause_at(text, r) + r.said) and not _is_over(text, r)]
+
+
 def _rates(views: list, subject: list[str]) -> list[tuple[str, Item]]:
     """The standing amounts the notes give about the subject, each as the
     words to say it and its Item (for the citation)."""
     found: list[tuple[str, Item]] = []
     for view in views:
         for sentence in view.sentences:
-            hits = [r for r in _rates_in(sentence.text) if not _NOT_SPENT.search(_clause_at(sentence.text, r) + r.said)]
+            hits = _rates_paid(sentence.text)
             if not hits or not _about(view, sentence, subject):
                 continue
             #: A list with a capital past its first word is of names: "Netflix 10.99 a month, Spotify 11.99".
@@ -530,11 +550,17 @@ def _rates(views: list, subject: list[str]) -> list[tuple[str, Item]]:
     return found
 
 
+#: Paid or got by the month, and nothing anybody subscribes to.
+_NO_SUBSCRIPTION = lazy_compile(
+    r"\b(?:rent|mortgage|loan|council|tax|taxes|gas|electric\w*|energy|water|petrol|fuel|food|grocer\w*|child ?care|nursery|wages?|pay|paid me|gives?|gave|gets?|pocket money|allowance"
+    r"|saving|sav\w*|put(?:ting)? (?:away|aside|by)|pension|interest|donat\w+|spend\w*|bus|train|parking|repayments?)\b", re.I)
+
+
 def _subscribed(views: list, subject: list[str]) -> list[tuple[str, Item]]:
     """What is paid by the month or the year, for "subscriptions" no note calls by that word."""
     if [w for w in subject if not w.startswith("subscri")] or not subject:
         return []
-    return [r for r in _rates(views, []) if r[0].endswith((" a month", " a year"))]
+    return [r for r in _rates(views, []) if re.search(r" a (?:week|month|quarter|year)$", r[0]) and not _NO_SUBSCRIPTION.search(r[0])]
 
 
 def _rates_total(rates: list[tuple[str, Item]]) -> str:
