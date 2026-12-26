@@ -379,7 +379,7 @@
   function fillSpaces() {
     const select = $("goal-new-space");
     const inside = activeSpaceId() === SPACE_ALL ? "" : activeSpaceId();
-    select.replaceChildren(new Option("No space: in every one", ""), ...spacesCache.map((space) => new Option(space.name, space.id)));
+    select.replaceChildren(new Option("No space (shows in all)", ""), ...spacesCache.map((space) => new Option(space.name, space.id)));
     select.value = inside;
   }
 
