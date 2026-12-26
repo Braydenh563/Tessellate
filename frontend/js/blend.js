@@ -3,7 +3,7 @@
 // time, and a note read as a page with what is already known beside it. Everything else is the app's own code, restyled.
 const blend = {
   wide: window.matchMedia("(min-width: 600px)"),
-  two: window.matchMedia("(min-width: 900px)"), // room for a list and a page side by side
+  two: window.matchMedia("(min-width: 820px)"), // room for a list and a page side by side
   data: null,
   //: One read of the notes and the reminders for the sentence, the picture and the timeline; a write empties it.
   read() {
@@ -130,8 +130,10 @@ blend.shell = () => {
   const busy = blend.el("div", "blend-busy");
   const foot = blend.el("div", "blend-foot");
   //: Dashboard's box already takes a note, so its button holds the rest: your own Quick access, by name.
-  const own = blend.button("plus", "New", () => blend.menu(own, (row) => {
+  const own = blend.button("plus", "New", () => blend.menu(own, (row, rule) => {
     for (const link of document.querySelectorAll("#dash-quicklinks .quick-link")) row(link.querySelector("i")?.className || "", (link.querySelector(".quick-link-label") || link).textContent.trim(), link);
+    rule();
+    for (const item of document.querySelectorAll("#dash-quicklinks .menu-item")) row(item.querySelector("i")?.className || "", item.textContent.trim().replace("quick access", "this list"), item);
   }), "blend-new");
   own.setAttribute("aria-haspopup", "menu");
   main.append(own);
@@ -143,7 +145,7 @@ blend.shell = () => {
   const side = blend.side();
   blend.shell.place = () => {
     const tab = document.body.dataset.tab;
-    title.textContent = $(`tab-btn-${tab}`)?.getAttribute("aria-label") || "";
+    title.textContent = $(`tab-btn-${tab}`)?.querySelector(".tab-label").textContent || "Settings";
     if (!blend.wide.matches) return;
     const at = document.querySelector(BLEND_MAIN[tab] || "none");
     const node = at?.closest(".menu-wrap, .split-button, .doc-dock-menu") || at;
@@ -166,6 +168,7 @@ blend.shell = () => {
     //: Library's choices are a column with room for one, a row that scrolls without.
     side.append(blend.borrow($("library-subtabs")), blend.borrow($("library-filters")));
     blend.two.matches ? document.body.append(side) : $("tab-library").prepend(side);
+    side.scrollLeft = 0;
     const floor = $("blend-floor");
     if (floor) blend.two.matches ? document.body.append(floor) : document.querySelector(".blend-box").after(floor);
     blend.shell.place();
@@ -234,6 +237,8 @@ blend.more = (opener) => blend.menu(opener, (put, rule) => {
   rule();
   row("sun", "Theme", "theme-btn");
   row("arrows-out-simple", "Full screen", "fullscreen-btn");
+  row("alarm", $("status-reminders").textContent.trim() + " open reminders", "status-reminders");
+  row("command", "Commands", "status-command");
   row("tray", "Tray", "status-tray");
   row("robot", "Ask an agent", "status-agent");
   row("lifebuoy", "Ask how something works", "status-guide");
@@ -317,7 +322,7 @@ blend.box = () => {
   const field = blend.el("textarea");
   field.id = "blend-box-text";
   field.rows = 1;
-  field.placeholder = "Write something down, or ask your notes";
+  field.placeholder = "Write it down, or ask";
   field.setAttribute("aria-label", field.placeholder);
   const foot = blend.el("div", "blend-box-foot");
   foot.setAttribute("role", "radiogroup");
@@ -447,7 +452,10 @@ blend.floor = (host, { notes, due, byId }) => {
     word.addEventListener("click", () => blend.subject(s.name));
   }
   const says = blend.el("div", "blend-floor-says");
-  const rest = () => says.replaceChildren(blend.el("b", "", `${notes.length} notes`), blend.el("span", "", due.length ? "Bright is new. A white dot has something due." : "Bright is new."));
+  const words = blend.el("p", "");
+  says.append(words);
+  if (document.querySelector('#dash-grid > [data-widget="art"]')) says.append(blend.floor.views());
+  const rest = () => words.replaceChildren(blend.el("b", "", `${notes.length} notes`), blend.el("span", "", due.length ? "Bright is new. A dot is due." : "Bright is new."));
   let picked = null;
   const pick = (t) => {
     if (t === picked) return;
@@ -459,7 +467,7 @@ blend.floor = (host, { notes, due, byId }) => {
     t.shape.classList.add("is-picked", "is-lit");
     for (const n of near) n.shape.classList.add("is-lit");
     joins.setAttribute("d", near.map((n) => `M${t.x},${t.y}L${n.x},${n.y}`).join(""));
-    says.replaceChildren(blend.el("b", "", t.note.name), blend.el("span", "", [t.note.subject, blend.when(t.note.at), t.due && `due ${blend.when(t.due.at)}`, near.length && `joined to ${near.length}`].filter(Boolean).join(", ")));
+    words.replaceChildren(blend.el("b", "", t.note.name), blend.el("span", "", [t.note.subject, blend.when(t.note.at), t.due && `due ${blend.when(t.due.at)}`, near.length && `joined to ${near.length}`].filter(Boolean).join(", ")));
   };
   const under = (e) => {
     const box = svg.getBoundingClientRect();
@@ -488,6 +496,25 @@ blend.floor = (host, { notes, due, byId }) => {
   rest();
   host.replaceChildren(svg, says);
   blend.floor.fresh = null;
+};
+//: Two pictures of the same notes in one place: the floor, and the constellation, which is the app's own widget stood there.
+blend.floor.views = () => {
+  const now = document.documentElement.dataset.floor === "sky" ? "sky" : "tiles";
+  const group = blend.el("div", "seg blend-views");
+  group.setAttribute("role", "group");
+  group.setAttribute("aria-label", "Your notebook as");
+  for (const [value, word] of [["tiles", "Tiles"], ["sky", "Sky"]]) {
+    const b = blend.el("button", value === now ? "active" : "", word);
+    b.type = "button";
+    b.setAttribute("aria-pressed", String(value === now));
+    b.addEventListener("click", () => {
+      document.documentElement.dataset.floor = value;
+      for (const x of group.children) x.classList.toggle("active", x === b), x.setAttribute("aria-pressed", String(x === b));
+      window.dispatchEvent(new Event("resize"));
+    });
+    group.append(b);
+  }
+  return group;
 };
 blend.dashboard = async () => {
   const page = $("tab-dashboard");

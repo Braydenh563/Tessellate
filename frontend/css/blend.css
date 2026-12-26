@@ -308,7 +308,7 @@
   }
   :root[data-design="blend"] .blend-main {
     position: relative;
-    width: 8.75rem;
+    width: 9.5rem;
   }
   :root[data-design="blend"] .blend-main > * {
     display: none !important;
@@ -346,7 +346,7 @@
     position: fixed;
     top: 0;
     left: var(--rail);
-    z-index: calc(var(--layer-dock) + 2);
+    z-index: calc(var(--layer-dock) + 4);
     display: none;
     align-items: center;
     gap: 0.25rem;
@@ -517,25 +517,46 @@
   display: flex;
   align-items: center;
 }
-:root[data-design="blend"] #dash-hero > :not(.dash-clock),
+:root[data-design="blend"] #dash-hero > :not(.dash-clock, .dash-hero-text),
+:root[data-design="blend"] .dash-hero-text > :is(.dash-wordmark, .dash-submessage),
+:root[data-design="blend"] .dash-clock-time,
 :root[data-design="blend"] #dash-find,
 :root[data-design="blend"] #dash-quicklinks {
   display: none;
 }
-:root[data-design="blend"] .dash-clock {
+/* The greeting is the app speaking: one line at the head, the day beside it, its own menu when you reach for it. */
+:root[data-design="blend"] #dash-hero {
   display: flex;
-  flex-direction: row-reverse;
-  justify-content: flex-end;
   align-items: baseline;
-  gap: 0.75rem;
+  flex-wrap: wrap;
+  gap: 0 0.75rem;
 }
-:root[data-design="blend"] :is(.dash-clock-date, .dash-clock-time) {
+:root[data-design="blend"] .dash-hero-text {
+  display: flex;
+  align-items: center;
+  padding: 0;
+}
+:root[data-design="blend"] .dash-hero-text > .dash-greeting {
+  margin: 0;
   color: var(--ink);
-  font-size: var(--text-h3);
-  font-weight: 600;
+  font: 600 var(--text-h3) / 1.4 var(--ui-font);
+  letter-spacing: 0;
 }
-:root[data-design="blend"] .dash-clock-time {
+:root[data-design="blend"] .dash-hero-menu {
+  position: static;
+  opacity: 0;
+}
+:root[data-design="blend"] #dash-hero:is(:hover, :focus-within) .dash-hero-menu {
+  opacity: 1;
+}
+@media (hover: none) {
+  :root[data-design="blend"] .dash-hero-menu {
+    opacity: 1;
+  }
+}
+:root[data-design="blend"] .dash-clock-date {
   color: var(--muted);
+  font-size: var(--text-base);
   font-weight: 400;
 }
 :root[data-design="blend"] .dash-dock {
@@ -702,7 +723,7 @@
   color: var(--muted);
   font-size: var(--text-sm);
 }
-@media (min-width: 900px) {
+@media (min-width: 820px) {
   :root[data-design="blend"] {
     --floor: 41vw;
   }
@@ -719,7 +740,7 @@
     width: var(--floor);
   }
 }
-@media (max-width: 899.98px) {
+@media (max-width: 819.98px) {
   :root[data-design="blend"] .blend-floor {
     height: 19rem;
     margin: 0 calc(-1 * var(--page-gutter, 1rem)) 1.5rem;
@@ -746,9 +767,26 @@
   break-inside: avoid;
   margin: 0 0 1.75rem;
 }
-/* The floor is the picture now; the constellation is still in Customise for whoever put it there themselves. */
-:root[data-design="blend"] #dash-grid:not(.is-editing) > [data-widget="art"] {
+/* The constellation stands where the floor does, by the switch under them; while you arrange widgets it is one of them. */
+:root[data-design="blend"]:not([data-floor="sky"]) #dash-grid:not(.is-editing) > [data-widget="art"],
+:root[data-design="blend"] #dash-grid:not(.is-editing) > [data-widget="art"] > .row {
   display: none;
+}
+:root[data-design="blend"][data-floor="sky"] #dash-grid:not(.is-editing) > [data-widget="art"] {
+  position: fixed;
+  inset: var(--bar) 0 5.5rem auto;
+  z-index: 2;
+  width: var(--floor);
+  margin: 0 !important;
+  padding: 0;
+  border: 0;
+}
+:root[data-design="blend"][data-floor="sky"] #dash-grid:not(.is-editing) > [data-widget="art"] :is(.dash-body, .art-holder) {
+  height: 100%;
+  box-sizing: border-box;
+}
+:root[data-design="blend"][data-floor="sky"] .blend-floor > svg {
+  visibility: hidden;
 }
 :root[data-design="blend"] #dash-grid > .dash-widget {
   padding: 0.75rem 0 0;
@@ -763,7 +801,7 @@
 }
 
 /* --- Notes: the list, the page, and what you already know --------------------------------------------------------- */
-@media (min-width: 900px) {
+@media (min-width: 820px) {
   :root[data-design="blend"] #tab-notes {
     --page-gutter: 0px;
     padding: var(--bar) 0 0;
@@ -841,9 +879,6 @@
     flex: 1 1 0;
     order: 1;
     min-width: max-content;
-  }
-  :root[data-design="blend"] #browse > .dock #search-help {
-    display: none;
   }
   :root[data-design="blend"] .blend-subjects {
     max-width: 100%;
@@ -1251,17 +1286,17 @@
     --page-gutter: 1rem;
   }
   :root[data-design="blend"] .dash-head {
-    flex-wrap: wrap;
-    gap: 0.25rem 1rem;
-    padding-top: 0.75rem;
+    flex-wrap: nowrap;
+    gap: 0.5rem;
+    padding-top: 0.25rem;
   }
   :root[data-design="blend"] #dash-hero {
-    flex-basis: 100%;
-    order: 1;
+    flex: 1 1 auto;
+    order: 0;
   }
   :root[data-design="blend"] .dash-dock {
-    flex: 1 1 100%;
-    order: 0;
+    flex: none;
+    order: 1;
   }
   :root[data-design="blend"] .blend-open {
     margin-top: 0.25rem;
@@ -1366,7 +1401,7 @@
 }
 
 /* === chat ============================================================================================================ */
-@media (min-width: 900px) {
+@media (min-width: 820px) {
   :root[data-design="blend"] #tab-chat > .layout {
     grid-template-columns: 17rem minmax(0, 1fr) !important;
     gap: 0;
@@ -1401,6 +1436,8 @@
     margin-inline: 0;
     padding-inline: 2rem;
   }
+}
+@media (min-width: 1100px) {
   :root[data-design="blend"] #chat-messages > .msg.assistant:has(> .blend-sources) {
     display: grid;
     grid-template-columns: minmax(0, 1fr) 16rem;
@@ -1420,7 +1457,7 @@
     display: none;
   }
 }
-@media (max-width: 899.98px) {
+@media (max-width: 1099.98px) {
   :root[data-design="blend"] .blend-sources {
     display: none;
   }
@@ -1816,16 +1853,6 @@
     min-height: 3.5rem;
     padding: 0.75rem 1rem 0.75rem 0;
   }
-  :root[data-design="blend"] #timeline-feed .timeline-row {
-    grid-template-columns: auto 5.5rem minmax(0, 1fr) 17rem;
-  }
-  :root[data-design="blend"] #timeline-feed .timeline-row-meta {
-    justify-content: flex-start;
-    overflow: hidden;
-  }
-  :root[data-design="blend"] #timeline-feed .timeline-row-meta > .chip.category {
-    flex: 0 0 5.5rem;
-  }
   :root[data-design="blend"] :is(#chat-main, #chat-sidebar, #tab-chat > .layout, #chat-main > .chat-toolbar) {
     border-top: 0;
     border-radius: 0;
@@ -1980,15 +2007,10 @@
     flex-wrap: nowrap;
   }
   /* The words say it; the picture beside each said it again. */
-  :root[data-design="blend"] #timeline-view-seg i,
   :root[data-design="blend"] #tab-timeline .doc-dock-menu-btn > i:first-child,
   :root[data-design="blend"] #graph-card .doc-dock-menu-btn > i:first-child,
   :root[data-design="blend"] #timeline-count > span {
     display: none;
-  }
-  :root[data-design="blend"] #timeline-view-seg > button {
-    width: auto;
-    padding-inline: 0.65rem;
   }
   /* The graph is the page: its controls stand on it without a plate. */
   :root[data-design="blend"] #graph-card {
@@ -2128,6 +2150,117 @@
   font-variant-numeric: tabular-nums;
 }
 
+/* A reminder's quick changes come over the end of its row, so its words have the row until you reach for them. */
+@media (min-width: 600px) {
+  :root[data-design="blend"] #reminder-list-card .entry-list > li {
+    position: relative;
+  }
+  :root[data-design="blend"] #reminder-list-card .reminder-main {
+    padding-right: 2.75rem;
+  }
+  :root[data-design="blend"] #reminder-list-card .entry-list > li .entry-actions {
+    position: absolute;
+    inset: 0.25rem 0 auto auto;
+    flex-wrap: nowrap;
+    width: auto;
+    background: var(--ground);
+  }
+}
+/* A view is a word at every width, never a picture to be learned. */
+:root[data-design="blend"] #timeline-view-seg i {
+  display: none;
+}
+:root[data-design="blend"] #timeline-view-seg > button.icon-only {
+  display: inline-flex;
+  width: auto;
+  min-width: 0;
+  aspect-ratio: auto;
+  padding-inline: 0.65rem;
+  font-size: var(--text-base);
+}
+:root[data-design="blend"] #timeline-view-seg > button::after {
+  content: attr(data-word) !important;
+}
+/* A question is read whole: ten lines of it, whatever its size. */
+:root[data-design="blend"] .msg.user .msg-body.entry-clamped {
+  max-height: none;
+  padding-block: 0.25rem; /* the letters' own height, or two whole lines measure as cut */
+  -webkit-line-clamp: 10;
+  line-clamp: 10;
+}
+
+/* A new chat starts where the first question will stand: at the left of the column, on the composer. */
+:root[data-design="blend"] #chat-messages > .chat-empty {
+  align-items: flex-start;
+  justify-content: flex-end;
+  min-height: 100%;
+  margin: 0;
+  padding: 0 0 1.5rem;
+  text-align: left;
+}
+:root[data-design="blend"] .chat-empty :is(#chat-empty-emblem, .chat-empty-line) {
+  display: none;
+}
+:root[data-design="blend"] .chat-empty:not(.chat-empty-private) > .empty-title {
+  margin: 0 0 0.75rem;
+  font: 500 2rem / 1.2 var(--own-words);
+  letter-spacing: -0.015em;
+}
+:root[data-design="blend"] .chat-empty #chat-suggest {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 0;
+  width: min(100%, 38rem);
+  margin: 0;
+}
+:root[data-design="blend"] .chat-empty #chat-suggest > .chip {
+  min-height: 2.75rem;
+  padding: 0.35rem 0;
+  background: none;
+  border: 0;
+  border-top: 1px solid var(--line);
+  border-radius: 0;
+  box-shadow: none;
+  color: var(--ink);
+  font-size: var(--text-body);
+  font-weight: 400;
+}
+:root[data-design="blend"] .chat-empty #chat-suggest > .chip:hover {
+  background: none;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+:root[data-design="blend"] .chat-empty button:is(.place-link, .ghost) {
+  padding-inline: 0;
+  background: none;
+  border: 0;
+  color: var(--ink);
+}
+/* A field in use has one line round it, not two. */
+:root[data-design="blend"] .chat-composer:focus-within {
+  border-color: var(--ink);
+  outline: 0;
+  box-shadow: 0 0 0 1px var(--ink);
+}
+:root[data-design="blend"] #chat-offline .ai-offline-connect {
+  font-weight: 400;
+}
+:root[data-design="blend"] .blend-main i {
+  color: inherit !important;
+}
+.blend-floor-says {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+.blend-floor-says > p {
+  display: grid;
+  flex: 1 1 0;
+  min-width: 0;
+  margin: 0;
+}
+
 /* === every width ===================================================================================================
    Under 600 a phone: one line that names the page, one pane, the app's own bar for a thumb.
    600 to 899 a tablet upright: the rail and the line, one pane.  900 to 1199: two panes; the page's own controls stand
@@ -2137,7 +2270,7 @@
   font-weight: 600;
   white-space: nowrap;
 }
-@media (min-width: 900px) {
+@media (min-width: 820px) {
   :root[data-design="blend"] .library-view-section {
     margin-left: var(--side);
   }
@@ -2152,16 +2285,26 @@
   }
 }
 @media (min-width: 1100px) {
+  :root[data-design="blend"] #timeline-feed .timeline-row {
+    grid-template-columns: auto 5.5rem minmax(0, 1fr) 17rem;
+  }
+  :root[data-design="blend"] #timeline-feed .timeline-row-meta {
+    justify-content: flex-start;
+    overflow: hidden;
+  }
+  :root[data-design="blend"] #timeline-feed .timeline-row-meta > .chip.category {
+    flex: 0 0 5.5rem;
+  }
   :root[data-design="blend"] #tab-reminders:not(.hidden) {
     grid-template-columns: 20rem minmax(0, 1fr);
   }
 }
-@media (min-width: 1200px) {
+@media (min-width: 1100px) {
   :root[data-design="blend"] .blend-line > .blend-title {
     display: none;
   }
 }
-@media (min-width: 600px) and (max-width: 1199.98px) {
+@media (min-width: 600px) and (max-width: 1099.98px) {
   :root[data-design="blend"] .blend-line {
     left: var(--rail);
     padding-left: 1.75rem;
@@ -2208,9 +2351,18 @@
     height: auto;
     padding: 0;
   }
+  :root[data-design="blend"] #tab-timeline .dock {
+    flex-wrap: wrap;
+    height: auto !important;
+    gap: 0.25rem 0.75rem;
+  }
+  :root[data-design="blend"] #timeline-count {
+    display: none;
+  }
 }
+
 /* A page that is not wide enough for what it already knows beside it has it below. */
-@media (min-width: 900px) and (max-width: 1199.98px) {
+@media (min-width: 820px) and (max-width: 1099.98px) {
   :root[data-design="blend"] .blend-note {
     grid-template-columns: minmax(0, 1fr);
     align-content: start;
@@ -2219,14 +2371,18 @@
     grid-template-columns: 18rem minmax(0, 1fr) !important;
   }
 }
-@media (max-width: 899.98px) {
+@media (max-width: 819.98px) {
   :root[data-design="blend"] #tab-dashboard > .blend-floor {
     position: relative;
-    height: 24rem;
+    flex: none;
+    height: min(24rem, 52dvh);
   }
   :root[data-design="blend"] #tab-library > .blend-side {
     display: flex;
     align-items: center;
+    align-self: stretch;
+    max-width: 100%;
+    box-sizing: border-box;
     gap: 0.25rem;
     flex: none;
     width: auto;
@@ -2248,7 +2404,25 @@
   }
   :root[data-design="blend"] #tab-library > .blend-side button {
     width: auto;
+    min-height: 2.75rem;
     white-space: nowrap;
+  }
+}
+@media (min-width: 600px) and (max-width: 819.98px) {
+  :root[data-design="blend"] #tab-notes > .layout {
+    padding: 0;
+    margin: 0;
+  }
+  :root[data-design="blend"] #browse > .dock[data-dock-name="notes"] {
+    top: 0;
+    margin: 0 0 0.5rem;
+  }
+  :root[data-design="blend"] #tab-timeline .dock-group,
+  :root[data-design="blend"] #tab-timeline .dock-actions {
+    flex: none;
+  }
+  :root[data-design="blend"] #timeline-feed .timeline-row-meta > .chip:not(.category) {
+    display: none;
   }
 }
 @media (max-width: 599.98px) {
@@ -2279,5 +2453,51 @@
   }
   :root[data-design="blend"] :is(.blend-line, .blend-parts, .blend-foot) {
     display: none;
+  }
+  /* The line says where you are; the page does not say it again. */
+  :root[data-design="blend"] #tab-reminders .dock-identity > h2 {
+    display: none;
+  }
+  :root[data-design="blend"] #timeline-count {
+    display: none;
+  }
+  :root[data-design="blend"] #tab-timeline .dock-arrange {
+    order: -1;
+  }
+  :root[data-design="blend"] #chat-offline.ai-offline-note {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+  :root[data-design="blend"] #chat-offline > .split-button {
+    grid-area: 2 / 1;
+    justify-self: start;
+  }
+  :root[data-design="blend"] #chat-offline > .icon-only {
+    grid-area: 1 / 2;
+  }
+  :root[data-design="blend"] #tab-reminders .dock-find {
+    flex: 1 1 60%;
+    order: -1;
+  }
+  :root[data-design="blend"] #graph-card .graph-overlay > .dock,
+  :root[data-design="blend"] #graph-card :is(.graph-legend-key, .graph-zoom, .graph-legend) {
+    background: none;
+    border: 0;
+    box-shadow: none;
+    backdrop-filter: none;
+  }
+  /* The mark is the way to your spaces here too. */
+  :root[data-design="blend"] .space-switcher-btn > .ph:first-child {
+    opacity: 0;
+  }
+  :root[data-design="blend"] #top-bar #brand-logo {
+    display: block;
+    position: absolute;
+    top: 50%;
+    left: 0.75rem;
+    width: 1.75rem;
+    height: 1.75rem;
+    margin: 0;
+    translate: 0 -50%;
+    pointer-events: none;
   }
 }
