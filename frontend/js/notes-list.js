@@ -286,7 +286,7 @@ const TAG_COUNT_RE = /^tags:(<=|>=|<|>|=)?(\d+)$/;
 //: unsure, or left the note in Uncategorised, and nobody has decided since.
 //: The server's `review_queue_count` is the same rule, and `filing_check` its verdict.
 function entryNeedsReview(entry) {
-  if (!entry || entry.user_filed || entry.is_draft || entry.is_board || entry.filing_state === "pending") return false;
+  if (!entry || entry.user_filed || entry.is_draft || entry.is_board || entry.is_private || entry.archived_at || entry.filing_state === "pending") return false;
   return !!entry.filing_check || !entry.category || entry.category === "Uncategorised";
 }
 

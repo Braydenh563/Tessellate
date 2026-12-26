@@ -27,7 +27,7 @@
 }
 @media (hover: hover) {
   .locked-picture:hover {
-    border-color: var(--accent);
+    border-color: var(--edge-hover);
     background: var(--hover-veil);
     color: var(--ink);
   }

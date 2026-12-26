@@ -416,7 +416,7 @@ function docCmExtensions(CM) {
     //: line numbers, where every code editor the owner compares this with
     //: puts it.
     docCmParts.code.of(docCodeTools(CM)),
-    docCmExtensions.keepCaret(CM),
+    docMeasureNextFrame.plugin(CM), docCmExtensions.keepCaret(CM),
     CM.view.keymap.of([docCmKeymap.home]),
     //: Live's decorations, off until `setDocView` turns them on. Findings are
     //: a separate plugin because they are drawn in *every* view: an underline

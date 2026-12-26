@@ -1,37 +1,24 @@
 // notes-list-load.js: notes list paging and entry loading, out of notes-list.js (L-world-class-914 size cap).
 // Classic script, loaded right after notes-list.js, so top-level order is unchanged.
 
-function skeletonRemember(container) {
-  //: Cards dealt into columns are remembered as cards: a whole column is no card's height.
-  const dealt = [...container.querySelectorAll(":scope > .library-col")];
-  //: The mean, not the first row: a group's heading would make every one short.
-  //: Rows run down the page, so the walk stops at the first one below the fold: every row read the whole list's layout (INBOX 1426 L6).
-  const shown = [];
-  for (const run of dealt.length ? dealt : [container]) {
-    for (const el of run.children) {
-      if (el.matches(".skeleton, .empty-state")) continue;
-      if (el.getBoundingClientRect().top >= innerHeight) break;
-      shown.push(el);
-    }
-  }
-  const seen = prefs.json("skeleton-seen", {});
-  if (!shown.length) {
-    //: Nothing here, and it says so: the next visit in this space gets no placeholders for rows that are not coming.
-    if (!container.parentElement?.querySelector(".empty-state:not(.hidden, .is-failed)")) return;
-    (seen[skeletonRemember.at(container)] ||= [])[3] = activeSpaceId();
-    return prefs.setJSON("skeleton-seen", seen);
-  }
-  const height = Math.round(shown.reduce((sum, el) => sum + el.offsetHeight, 0) / shown.length);
-  if (!height) return;
-  const n = Math.min(shown.length, 30);
-  const span = dealt.length ? 0 : shown[n - 1].getBoundingClientRect().bottom - shown[0].getBoundingClientRect().top;
-  seen[skeletonRemember.at(container)] = [n, height, Math.round(span)];
-  prefs.setJSON("skeleton-seen", seen);
-}
+//: Where a list stands, for what its next placeholders are drawn from (`showSkeletons`); measured after each draw by
+//: skeleton-memory.js, which only an idle moment needs.
+const skeletonPlace = {};
+skeletonPlace.scrolled = (el) => {
+  let by = 0;
+  for (let p = el.parentElement; p; p = p.parentElement) by += p.scrollTop;
+  return by;
+};
+skeletonPlace.lead = (container) => {
+  const page = container.closest("[id^='library-view-'], .settings-section, .tab-page, .modal-card");
+  const from = (el) => el.getBoundingClientRect().top + skeletonPlace.scrolled(el);
+  return page ? Math.round(from(container) - from(page)) : 0;
+};
 
-//: A list drawn as cards one time and as rows the next has a shape for each, and one for each density.
-skeletonRemember.at = (container) =>
-  [container.id, ...["library-list", "library-docs-cards", "library-file-rows", "is-cards"].filter((look) => container.classList.contains(look)), prefs.get("density", "")].filter(Boolean).join(" ");
+//: A list has a shape for each way it is drawn: each width and density, cards or rows, and each Library sub-tab.
+skeletonPlace.at = (container) =>
+  [container.id, innerWidth, prefs.get("density"), prefs.get("libraryView"), prefs.get("library-links-view"), prefs.get("library-media-view"),
+    prefs.get("timeline-view"), container.closest("#tab-library") && document.querySelector("#library-subtabs [aria-selected='true']")?.id].join("|");
 
 function clearSkeletons(container) {
   if (!container) return;
@@ -39,12 +26,14 @@ function clearSkeletons(container) {
   container.removeAttribute("aria-busy");
   const held = container.querySelectorAll(":scope > .skeleton");
   for (const el of held) el.remove();
-  //: The caller draws its rows right after this in the same task; a timer past the next frame sees them and reads
-  //: a clean page (K1; no observer or frame loop, test_frontend_wake_sources), in an idle moment, not 80 ms on (L-general-652):
-  //: with Settings opening, the timer's reads forced 227 ms of layout at 4x; idle waits for the frame already coming.
+  //: Placeholders that were placed had the list hold their room.
+  //: Asked of the list, not of its placeholders: a caller that draws over them clears after (the documents, the contacts).
+  if (asked && container.style.minHeight) container.style.position = container.style.minWidth = container.style.minHeight = "";
+  //: The caller draws its rows right after this; they are measured a second on, settled (a card off the first
+  //: frame still has its stand-in height) and off a clean page (K1; no observer or frame loop, L-general-652).
   if (asked && container.id) {
-    if (window.requestIdleCallback) requestIdleCallback(() => skeletonRemember(container), { timeout: 1500 });
-    else setTimeout(skeletonRemember, 80, container);
+    const idle = window.requestIdleCallback;
+    setTimeout(() => (idle ? requestIdleCallback(() => skeletonRemember(container), { timeout: 1500 }) : skeletonRemember(container)), 1000);
   }
   const arrival = pageArrives.over(container);
   if (arrival) return void arrival.look(); //: still unseen: it comes with its page
@@ -589,7 +578,7 @@ function ensureOneCardCount(list, generation, source) {
   }
   if (!wanted.length) return;
   for (const id of wanted) source.inFlight.add(id);
-  apiJson(source.path(wanted.join(",")), { silent: true })
+  pageArrives.soon(list, apiJson(source.path(wanted.join(",")), { silent: true })
     .then((answer) => {
       if (generation !== _entriesLoadGeneration) return;
       const counts = (answer && answer[source.key || "counts"]) || {};
@@ -618,7 +607,7 @@ function ensureOneCardCount(list, generation, source) {
     .catch(() => {})
     .finally(() => {
       for (const id of wanted) source.inFlight.delete(id);
-    });
+    }));
 }
 
 function ensureMapChipsFor(page, generation) {
@@ -702,6 +691,7 @@ function notesRailSync() {
 function scheduleNotesRail(browse) {
   const rail = browse === undefined ? null : $("notes-rail");
   if (rail && !browse && !rail.hidden) {
+    pageArrives.beside($("browse"), rail);
     rail.hidden = true;
     rail.dataset.section = "1";
   } else if (rail && browse && rail.dataset.section) {
@@ -711,10 +701,11 @@ function scheduleNotesRail(browse) {
   const handle = rail && renderNotesRail.handle;
   if (handle) handle.hidden = rail.hidden;
   clearTimeout(notesRailTimer);
-  //: 120 ms only for a walk down the list. Coming beside a list just drawn, or leaving an empty one, it moves in the list's
-  //: own write: after it, it narrowed or widened the page in view (a space switch: shift 0.101).
+  //: 120 ms only for a walk down the list: beside one just drawn it moves in the list's own write (a space switch: 0.101).
   const still = document.getElementById("notes-rail")?.hidden || !allEntries.length;
-  if (still) queueMicrotask(renderNotesRail); //: this runs at the top of the render: once it has drawn, before the frame
+  //: Once the render it opens has drawn, before the frame; a page on its way waits for its column.
+  const coming = still && notesRailId == null && pageArrives.over(document.getElementById("notes-rail"));
+  if (still) queueMicrotask(coming ? () => coming.wait(renderNotesRail.arrive()) : renderNotesRail);
   else notesRailTimer = setTimeout(renderNotesRail, 120);
 }
 
@@ -740,10 +731,11 @@ async function renderNotesRail() {
   const rail = $("notes-rail");
   if (!rail) return;
   syncNotesRailToggle();
-  //: **Leaving Notes leaves the column as it is** (L-general-527): hidden here, every return drew the list at full
-  //: width (4 gallery columns), then with the column (2): four layouts and three refits a show (178 to 573 ms at 4x).
+  //: **Leaving Notes leaves the column as it is** (L-general-527): hidden here, every return drew the list wide, then
+  //: beside it: four layouts and three refits a show (178 to 573 ms at 4x).
   if ((prefs.get("activeTab", null) || "dashboard") !== "notes") return;
-  if ($("browse")?.classList.contains("hidden")) return; // the same with Browse away (`scheduleNotesRail`)
+  if ($("browse")?.classList.contains("hidden")) return; // the same with Browse away
+  if (pageArrives.holds($("browse"))) return; // or being left
   //: INBOX 571: the rail follows the note in view (notes-rail-spy.js).
   if (notesRailWide.matches) ensureModule("notesRail");
   const mark = typeof notesRailMark === "function" ? notesRailMark : () => {};
@@ -775,13 +767,16 @@ async function renderNotesRail() {
 }
 //: **The column comes with the page** (`pageArrives`): picked by the spy it was there 600 ms after the list, and the list
 //: it stands beside was drawn wide, then narrow. The first visit opens it on the first note, pinned as an opened one is.
-renderNotesRail.arrive = () => {
+//: So do the sidebar's folds: their carets made each heading 21px, then 40, and a section kept folded was seen open first.
+renderNotesRail.arrive = async () => {
+  //: A press draws a list gone stale two frames on (phone-shell.js): there is no note to open it on before that.
+  if ($("entry-list").dataset.stale === "") await new Promise((drawn) => afterFrames(() => drawn()));
   if (notesRailId == null) notesRailId = noteEngine.shown?.find((entry) => !entry.is_draft)?.id ?? null;
   clearTimeout(notesRailTimer);
-  return renderNotesRail();
+  return Promise.all([renderNotesRail(), renderNotesRail.warm()]);
 };
 //: Its code is in before the first visit (`curtainShell`).
-renderNotesRail.warm = () => notesRailWide.matches && !notesRailHiddenByChoice() && Promise.all([ensureModule("notesRail"), ensureModule("connections")]);
+renderNotesRail.warm = () => Promise.all((notesRailWide.matches && !notesRailHiddenByChoice() ? ["notesRail", "connections", "categories"] : ["categories"]).map((name) => ensureModule(name)));
 
 //: Back to the note the column is about, in the list: where Escape and hiding
 //: the column put the keyboard, so focus is never left on something that has

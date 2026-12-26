@@ -26,8 +26,7 @@ PINNED = {
     "are you an AI?": "I'm Atlas, the app's guide, and I'm software, not a person.",
     "are you a real person?": "I'm Atlas, the app's guide, and I'm software, not a person.",
     "is this a bot?": "I'm Atlas, the app's guide, and I'm software, not a person.",
-    "what did I write about the boiler?": "That is one for your notebook, not the help",
-    "when is my dentist appointment?": "That is one for your notebook, not the help",
+    #: "What did I write about the boiler" left with L-general-3110: the Guide's box answers it (`test_onebox_3110.py`).
     "is my data private?": "Yes. Your notes stay on this computer",
     "does it work offline?": "Yes, it works offline",
     "is it free?": "There is nothing to buy in the app",

@@ -16,6 +16,7 @@ import re
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
+from tessellate.ai import note_recency
 from tessellate.core.request_words import ACT_LEAD
 
 INTENTS = frozenset({"open_object"})
@@ -73,6 +74,8 @@ def _is_a_topic(verb: str, rest: str, kind: str | None, quoted: bool, raw: str =
         return True  # "open note 12", "open my passport note": the note act's, with its number and its follow-ons
     if kind is not None or quoted:
         return not rest
+    if note_recency.counted_listing(rest):
+        return True  # "pull up the dozen notes I wrote most recently": rows to list, not a title (L-general-720)
     if _OWN_TITLE.match(rest) and verb in _OPEN_VERBS:
         return False  # "open my resume": a title said with "my", looked up in documents and notes before any note's words (L-chat-947)
     return not rest or verb in ("find", "show me") or bool(_TOPIC.match(rest))
@@ -124,16 +127,14 @@ def _document_rows(session: Session) -> list[dict]:
 
 def _board_rows(session: Session) -> list[dict]:
     """Boards and mind maps, with private and binned ones left out."""
-    from fastapi import Response
-
-    from tessellate.api import wb_boards
-    from tessellate.core.database import Entry
+    from tessellate.entry import boards
+    from tessellate.entry.manager_text import extract_title
 
     rows: list[dict] = []
-    for board in wb_boards.list_boards(Response(), type=None, limit=wb_boards.BOARDS_PAGE_SIZE, offset=0, cursor=None, db=session):
-        entry = session.get(Entry, board.id) if board.id is not None else None
-        if entry is not None and not entry.is_private and not entry.is_deleted:
-            rows.append({"kind": "map" if board.type == "map" else "board", "id": board.id, "title": board.title or "Untitled"})
+    for entry, board_type in boards.listed(session):
+        if not entry.is_private and not entry.is_deleted:
+            title = extract_title(entry.content) or entry.content.strip()[:40] or f"Note {entry.id}"
+            rows.append({"kind": "map" if board_type == "map" else "board", "id": entry.id, "title": title})
     return rows
 
 

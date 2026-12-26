@@ -11,7 +11,7 @@ from pathlib import Path
 
 from fastapi import HTTPException, UploadFile
 
-from tessellate.api.downloads import safe_filename
+from tessellate.core.safe_filename import safe_filename
 from tessellate.core import docview, filetypes
 
 _TEXT_SUFFIXES = docview.PLAIN_TEXT_SUFFIXES | docview.MARKDOWN_SUFFIXES | docview.CODE_SUFFIXES

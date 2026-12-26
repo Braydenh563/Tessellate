@@ -104,6 +104,20 @@
     timelineRowElement.stopKey = pane.scrollTop ? row?.dataset.key : null;
     applyTimelineRowTabOrder();
   };
+  //: **The first row whole under the stuck head says its day** though a row above it, scrolled off, said it first
+  //: (L-timeline-3160): a week's list began with a blank date column. Marked once a scroll has settled.
+  timelineRowElement.leadDay = () => {
+    const pane = $("timeline-scroll");
+    if (!pane.clientHeight || timelineViewMode() !== "feed") return;
+    const head = pane.querySelector(".timeline-bucket-head")?.offsetHeight || 0;
+    //: The date's own line, not the row: a compact row's padding passes under the head with the day still whole.
+    const top = pane.getBoundingClientRect().top + head;
+    const day = [...pane.querySelectorAll(".timeline-row > .timeline-row-when")].find((el) => el.getBoundingClientRect().top >= top);
+    const old = pane.querySelector(".timeline-row-when.is-lead");
+    if (old === day) return;
+    old?.classList.remove("is-lead");
+    day?.classList.add("is-lead");
+  };
   //: The row Today means in a date-sorted table: newest first, the first that
   //: has reached today (the days ahead are above it); oldest first, the first
   //: from today on. Failing that, the one nearest it.
@@ -129,6 +143,9 @@
     return tr;
   };
   onSurface("timeline", () => {
-    $("timeline-scroll").addEventListener("scrollend", timelineRowElement.stopInView, { passive: true });
+    $("timeline-scroll").addEventListener("scrollend", () => {
+      timelineRowElement.leadDay();
+      timelineRowElement.stopInView();
+    }, { passive: true });
   });
 })();

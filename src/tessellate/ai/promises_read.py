@@ -491,7 +491,7 @@ class _Reader:
         if _denied(sentence, m, how, verb) or self._own_business(side, how, verb, rest):
             return None
         who = self._whom(sentence, m, how, verb, rest)
-        if who is None or _YOU.match(rest):
+        if _nothing_owed(side, verb, rest, who):
             return None
         #: The commas of "Gene, Rowan and Sam" are no end of a clause: the list is said with "and" from here.
         if "," in who:
@@ -607,6 +607,18 @@ class _Reader:
             return (self._who(hit.group("who"), opens=False) or "") if hit else ""
         said = m.groupdict().get("who")
         return self._who(said, opens=m.start("who") == 0, before=sentence[: m.start("who")]) if said else ""
+
+
+def _nothing_owed(side: str, verb: str, rest: str, who: str | None) -> bool:
+    """Nobody is named, it is aimed at the writer ("send you"), or it is only an errand: "call the plumber" is a job
+    to do, not a word given to anybody (L-chat-3662), where "call the plumber back" is owed."""
+    if who is None or _YOU.match(rest):
+        return True
+    return side == MINE and verb in _RINGING and not re.search(r"\bback\b", rest) and all(_THE_ROLE.fullmatch(one) for one in names_in(who))
+
+
+_RINGING = frozenset({"call", "ring", "phone"})
+_THE_ROLE = re.compile(rf"[Tt]he (?:{_ROLES})")
 
 
 #: The sentences that say it happened: (side, pattern, the deed when the sentence has no verb of its own).

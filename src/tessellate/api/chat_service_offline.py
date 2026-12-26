@@ -217,7 +217,7 @@ def _app_said(req: _StreamRequest, prepared: dict, ollama_running: bool) -> list
     if placed is not None and ask_sentence.said(req.session, req.question or "", user_now(deps.get_config()).replace(tzinfo=None), composer._words) is not None:  # noqa: SLF001
         placed = None
     if placed is not None:
-        return [{"type": "answer", "delta": placed["text"]}, {"type": "offer", "offer": placed["offer"]}]
+        return [{"type": "answer", "delta": placed["text"], "from": "app"}, {"type": "offer", "offer": placed["offer"]}]
     if _nothing_open(req.body):
         return [{"type": "answer", "delta": composer_digest_sentences.PHRASES["nothing_open"]}]
     return None

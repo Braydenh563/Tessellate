@@ -25,52 +25,24 @@ from pydantic import BaseModel, Field
 from sqlalchemy.orm import Session
 
 from tessellate.api import routes_entries, routes_reminders
-from tessellate.api.schemas import EntryCreate, EntryOut, EntryUpdate
-from tessellate.core import activity, config, deps
+from tessellate.entry.schemas import EntryOut, EntryUpdate
+from tessellate.core import activity, deps
 from tessellate.core.database import utcnow
 from tessellate.repo import reminders as reminder_repo
 from tessellate.core.deps import get_session
 from tessellate.entry import manager
-from tessellate.entry import manager_text
+from tessellate.entry import manager_text, reminders
 from tessellate.entry import meetings as shape
+from tessellate.entry.meetings import MeetingCreate
 
 router = APIRouter(tags=["meetings"])
 
 
-class MeetingCreate(BaseModel):
-    title: str = Field(default="", max_length=shape.MAX_TITLE)
-    #: `YYYY-MM-DDTHH:MM` from a datetime field, or a date, or nothing: the
-    #: writer's own clock, written into the note as they read it.
-    when: str = Field(default="", max_length=20, pattern=r"^$|^\d{4}-\d{2}-\d{2}(?:[T ]\d{2}:\d{2})?$")
-    attendees: list[str] = Field(default_factory=list, max_length=shape.MAX_ATTENDEES)
-    agenda: list[str] = Field(default_factory=list, max_length=50)
-    notes: str = Field(default="", max_length=200_000)
-    #: A category picked by hand; none lets filing decide, as Capture does.
-    category: str | None = Field(default=None, max_length=120)
-
-
 @router.post("/meetings", response_model=EntryOut, status_code=201)
 def create_meeting(body: MeetingCreate, session: Session = Depends(get_session)) -> EntryOut:
-    """A new meeting note in the one shape, tagged `meeting` and typed
-    Meeting, filed like any note (in the background, so the sheet never waits on a
-    model)."""
-    when = body.when.replace("T", " ")
-    #: No title is named by its date, the writer's or today's (L-world-class-948): several plain "Meeting"s could
-    #: not be told apart, and the recorder already names a take "Recording <date>".
-    title = body.title.strip() or f"{shape.MEETING_TYPE} {when or f'{config.user_now(deps.get_config()):%Y-%m-%d %H:%M}'}"
-    content = shape.compose(title, when, body.attendees, body.agenda, body.notes)
-    return routes_entries.create_entry(
-        EntryCreate(
-            content=content,
-            tags=[shape.MEETING_TAG],
-            #: Not `note_type`: that writes the type's other fields empty into
-            #: the block ("project –" on every card), and the Properties sheet
-            #: offers a type's fields as rows whether or not they are written.
-            category=body.category or None,
-            defer_filing=not body.category,
-        ),
-        session,
-    )
+    """A new meeting note in the one shape (`entry/meetings.as_note`), filed like any note (in the background, so the
+    sheet never waits on a model)."""
+    return routes_entries.create_entry(shape.as_note(body), session)
 
 
 def _meeting_entry(session: Session, entry_id: int):  # noqa: ANN202
@@ -160,7 +132,7 @@ def remind_action(entry_id: int, body: RemindBody, session: Session = Depends(ge
     if due.tzinfo is None:
         due = due.replace(tzinfo=zone)
     due = due.astimezone(timezone.utc)
-    routes_reminders._reject_if_in_the_past(due)
+    reminders.reject_if_in_the_past(due)
     reminder = reminder_repo.create(session, text=text, due_at=due, entry_id=entry.id, priority="normal")
     session.commit()
     return routes_reminders._to_out(session, reminder)

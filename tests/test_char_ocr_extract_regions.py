@@ -87,5 +87,6 @@ def test_the_rapidocr_engine_is_used_when_picked_and_none_when_chosen_but_not_pi
 
 
 def test_a_missing_binary_or_package_is_none(monkeypatch):
+    """None is nothing installed, [] is a page with no text; the workspace says which."""
     monkeypatch.setattr(ocr, "tesseract_available", lambda: False)
     assert ocr.extract_regions(Path("x.png")) is None
