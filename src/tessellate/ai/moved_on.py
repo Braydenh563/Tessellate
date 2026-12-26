@@ -15,7 +15,7 @@ Both sides are given as the sentences the person wrote, never as a claim of the 
 from __future__ import annotations
 
 import re
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from datetime import date, datetime
 
 from sqlalchemy.orm import Session
@@ -44,12 +44,13 @@ _CLAUSE = re.compile(r"[,;]\s+|\s+[-\u2013\u2014]\s+|\s+(?:because|since|but|so|
 #: One value at a time: a second one takes the first one's place. A kitchen can be blue and painted.
 _SINGLE = re.compile(r"\b(?:address|password|passcode|pin|code|number|phone|email|hours|days|room|gate|seat|desk|bay|username|landlord|manager|doctor|gp|deadline)\b", re.I)
 _USE = r"(?i:decided (?:to use|on)|cho(?:se|osing|ose)|pick(?:ed)?|go(?:ing)? with|went with|settled on|us(?:e|ing))"
-_THING = r"(?!(?i:an?|the|it|that|this|these|those|my|our|your|their|his|her|its|more|less|one|two|to|for|as|with)\b)[A-Za-z][\w.+-]+(?:\s[A-Z][\w.+-]*)?"
+_THING = r"(?!(?i:an?|the|it|that|this|these|those|my|our|your|their|his|her|its|more|less|one|two|to|for|as|with)\b)[A-Za-z](?:[\w.+-]|['\u2019](?=\w))+(?:\s[A-Z][\w.+-]*)?"
 #: What a pick is for: "Framer for the booking site".
 _FOR = re.compile(r"\bfor\s+(?P<what>[^,;.!?]+)", re.I)
 _PICKED = re.compile(rf"\b{_USE}\s+(?P<v>{_THING})")
 _PICKS = (
     re.compile(rf"\b{_USE}\s+(?P<v>{_THING}),?\s+(?:not|instead of|rather than|over)\s+(?P<x>{_THING})"),
+    re.compile(rf"\b(?i:not) {_USE}\s+(?P<x>{_THING})(?: (?i:after all|any ?more|now))?[,;.]?\s+(?:(?i:but|and)\s+)?{_USE}\s+(?P<v>{_THING})"),
     re.compile(rf"\b(?i:switch(?:ed|ing)?|mov(?:ed|ing)|chang(?:ed|ing)) from (?P<x>{_THING}) to (?P<v>{_THING})"),
     re.compile(rf"\b(?i:switch(?:ed|ing)?) to (?P<v>{_THING}) from (?P<x>{_THING})"),
     re.compile(rf"\b(?i:swapped|dropped) (?P<x>{_THING}) for (?P<v>{_THING})"),
@@ -69,8 +70,9 @@ _COMMON = frozenset(study.content_stems(
     "budget price cost fee quote deposit payment bill deadline plan project work job list idea office room code number password hours site"
 ))
 #: Said after the thing's own name they add nothing to it: "the dentist appointment" is the dentist.
-_SAYS_NO_MORE = frozenset(study.content_stems("appointment meeting call visit booking project site website"))
+SAYS_NO_MORE = frozenset(study.content_stems("appointment meeting call visit booking project site website birthday"))
 _CAPITAL = re.compile(r"[A-Z][a-z\u00c0-\u024f]{2,}")
+_OWNS = re.compile(r"['\u2019]s\s+[a-z]")
 _DAYS_AND_MONTHS = frozenset(
     "monday tuesday wednesday thursday friday saturday sunday january february march april may june july august september october november december "
     "mon tue tues wed thu thur thurs fri sat sun jan feb mar apr jun jul aug sep sept oct nov dec christmas easter".split()
@@ -112,6 +114,8 @@ class Fact:
     changes: bool = False
     #: Values it says it is moving away from.
     away: frozenset = frozenset()
+    #: Which of the days its sentence gives the one thing: "flying out 8 January, back 11 January" is 0, then 1.
+    turn: int = 0
 
     @property
     def at(self) -> datetime:
@@ -150,7 +154,7 @@ class _Book:
 
     def names(self, note: Note) -> frozenset[str]:
         """The people, firms and products a note names: words written with a capital inside a sentence, and never without."""
-        inside, opens = _capitals(note.content)
+        inside, opens = capitals(note.content)
         words = inside | {w for w in opens if self._is_name(w)}
         return frozenset(w for w in words if w not in _DAYS_AND_MONTHS and self._never_small(w))
 
@@ -164,18 +168,20 @@ class _Book:
         """Whether a word that opens a line is written with a capital inside a sentence somewhere else."""
         key = f"^{word}"
         if key not in self.proper:
-            self.proper[key] = any(word in _capitals(n.content)[0] for n in self.notes if word.capitalize() in n.content)
+            self.proper[key] = any(word in capitals(n.content)[0] for n in self.notes if word.capitalize() in n.content)
         return self.proper[key]
 
 
 @text_memo.lru(4096)
-def _capitals(content: str) -> tuple[frozenset[str], frozenset[str]]:
+def capitals(content: str) -> tuple[frozenset[str], frozenset[str]]:
     """The words written with a capital inside a sentence, and those that open one."""
     inside: set[str] = set()
     opens: set[str] = set()
     for _, sentence in _sentences(content, ticked=True):
         for m in _CAPITAL.finditer(sentence):
-            opening = not re.search(r"\w", sentence[: m.start()]) or sentence[: m.start()].rstrip().endswith(":")
+            #: "Priya's party" opens with a name, "launch" in "Launch is 2 March" may not be one.
+            owns = _OWNS.match(sentence, m.end()) and study.content_stems(m.group())
+            opening = not owns and (not re.search(r"\w", sentence[: m.start()]) or sentence[: m.start()].rstrip().endswith(":"))
             (opens if opening else inside).add(m.group().lower())
     return frozenset(inside), frozenset(opens)
 
@@ -234,7 +240,7 @@ def _date(note: Note, place: int, sentence: str, clause: str, before: str, here:
         return None
     phrase, first = stays[-1]
     at, ranged = _landed(phrase, first, clause, here)
-    about, words = _named(clause, before, *(p for p, _ in held))
+    about, words = _named(clause, before, *(p for p, _, _ in here))
     moved = bool(_MOVED.search(clause) or (words != clause and _MOVED.search(words)))
     return Fact(note, DATE, about, words, sentence, place, at, phrase, moved, frozenset([*away, first] if ranged else away))
 
@@ -243,7 +249,11 @@ def _dates(note: Note, place: int, sentence: str) -> list[Fact]:
     here = [(phrase.strip(" .,;"), at, until) for phrase, at, until in note.dates if phrase.strip(" .,;") in sentence]
     if not here:
         return []
-    return [fact for clause, before in _clauses(sentence) if (fact := _date(note, place, sentence, clause, before, here))]
+    out: list[Fact] = []
+    for clause, before in _clauses(sentence):
+        if fact := _date(note, place, sentence, clause, before, here):
+            out.append(replace(fact, turn=sum(f.clause == fact.clause for f in out)))
+    return out
 
 
 def _money(found: re.Match) -> tuple[str, float, str]:
@@ -253,17 +263,18 @@ def _money(found: re.Match) -> tuple[str, float, str]:
 
 def _amounts(note: Note, place: int, sentence: str) -> list[Fact]:
     out = []
+    #: Over the whole sentence: "now £4,650, not £4,200" is two clauses.
+    away = frozenset(_money(m) for m in _MONEY.finditer(sentence) if _AWAY.search(sentence[: m.start()]))
     for clause, before in _clauses(sentence):
         held = list(_MONEY.finditer(clause))
         if not held or _SPENT.search(clause):
             continue
-        away = [_money(m) for m in held if _AWAY.search(clause[: m.start()])]
         stays = [m for m in held if _money(m) not in away]
         #: Two figures side by side are a breakdown ("setup £1,200, plus £300 for photos").
         if len(stays) != 1:
             continue
         about, words = _named(clause, before, stays[0].group())
-        out.append(Fact(note, AMOUNT, about, words, sentence, place, _money(stays[0]), stays[0].group().strip(), bool(_REPRICED.search(clause)), frozenset(away)))
+        out.append(Fact(note, AMOUNT, about, words, sentence, place, _money(stays[0]), stays[0].group().strip(), bool(_REPRICED.search(clause)), away))
     return out
 
 
@@ -312,12 +323,10 @@ def _may_change(content: str) -> bool:
     return _ANY_CHANGE.search(content) is not None
 
 
-def _follows(words: str, one: str, about: frozenset[str]) -> str:
-    """The stem that comes straight after `one` in `words`, or ""."""
-    stems = study.content_stems(words)
-    at = stems.index(one) if one in stems else -1
-    after = stems[at + 1] if 0 <= at < len(stems) - 1 else ""
-    return after if after in about else ""
+def _follows(words: str, one: str, about: frozenset[str]) -> bool:
+    """Whether a stem of `about` comes straight after `one`, with no stop between ("the Lisbon trip: flying out" is no compound)."""
+    runs = (study.content_stems(run) for run in re.split(r"[:;,.()]", words))
+    return any(first == one and after in about for run in runs for first, after in zip(run, run[1:], strict=False))
 
 
 def _apart(was: Fact, now: Fact, names: list[set[str]]) -> bool:
@@ -333,7 +342,7 @@ def _apart(was: Fact, now: Fact, names: list[set[str]]) -> bool:
 
 def _more_said(f: Fact, other: Fact, shared: frozenset[str], called: frozenset[str]) -> bool:
     """"Launch party" is not the launch, and a "soft launch" is one only where both notes speak of it."""
-    extra = f.about - other.about - called - _SAYS_NO_MORE
+    extra = f.about - other.about - called - SAYS_NO_MORE
     if not extra:
         return False
     if any(_follows(f.clause, one, extra) for one in shared):
@@ -351,9 +360,12 @@ def _one_thing(was: Fact, now: Fact, book: _Book) -> bool:
         return False
     called = frozenset(study.content_stems(" ".join(names[0] | names[1])))
     shared = (was.about & now.about) - called
-    if not shared or len(shared) / min(len(f.about - called) for f in (was, now)) < 0.6:
+    #: The same person or place in both lets a little more be said around the thing.
+    enough = 0.5 if names[0] & names[1] else 0.6
+    if not shared or len(shared) / min(len(f.about - called) for f in (was, now)) < enough:
         return False
-    if _more_said(was, now, shared, called) or _more_said(now, was, shared, called):
+    #: "Not £4,200" names what it replaces, so what else each says of the fence sets nothing apart.
+    if was.value not in now.away and (_more_said(was, now, shared, called) or _more_said(now, was, shared, called)):
         return False
     return not shared <= _COMMON or bool(names[0] & names[1]) or was.note.id == now.note.id
 
@@ -370,7 +382,7 @@ def _repicked(was: Fact, now: Fact, book: _Book) -> bool:
 
 
 def _moved_day(was: Fact, now: Fact, book: _Book) -> bool:
-    return (was.value in now.away or was.value.date() >= now.at.date()) and _one_thing(was, now, book)
+    return was.turn == now.turn and (was.value in now.away or was.value.date() >= now.at.date()) and _one_thing(was, now, book)
 
 
 def _restated(was: Fact, now: Fact, book: _Book) -> bool:
@@ -454,6 +466,10 @@ class Ledger:
         #: "Pushed from 2 March to 9 March" was read as eight days: the one it landed on.
         self.landed = {(c.now.note.id, c.now.phrase): c.now.value for c in self.changes if c.kind == DATE and c.now.phrase.lower().startswith("from ")}
         self._days = {(c.was.note.id, c.was.value.date()): c for c in self.changes if c.kind in (DATE, OFF)}
+
+    def moved_here(self, note_id: int, day: date, no: set[str]) -> list[int]:
+        """The notes whose day this one moved to `day`: a reminder of theirs set for it is this day's too."""
+        return [c.was.note.id for c in self.of.get(note_id, ()) if c.kind == DATE and c.now.note.id == note_id and c.now.value.date() == day and c.key not in no]
 
     def moved_day(self, note_id: int, day: date, no: set[str]) -> Change | None:
         """What a later line did to a day this note names: moved it, or called it off. `no`: the changes said not to be."""

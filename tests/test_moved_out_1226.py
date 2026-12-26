@@ -115,3 +115,63 @@ def test_every_surface_that_opens_a_note_draws_the_line():
     assert "movedLines.reminder(" in (js / "shell-reminders.js").read_text(encoding="utf-8")
     #: Saving the note that changes another reads the other again, so its line is there without a reload.
     assert "?.moved || []" in (js / "notes-list.js").read_text(encoding="utf-8")
+
+
+OUT = "Booked the Lisbon trip: flying out Friday 9 October, back Monday 12 October."
+MOVED_OUT = "The Lisbon trip has moved: we now fly out Saturday 10 October, back Tuesday 13 October."
+
+
+def test_a_day_whose_reminder_was_carried_over_is_not_offered_again(client):
+    old = _write(client, OLD)
+    made = client.post("/reminders", json={"text": "Launch day checks", "due_at": "2026-10-02T09:00:00Z", "entry_id": old}).json()
+    _write(client, NEW)
+    assert [d["on"] for d in client.get("/reminders/noted").json()["dates"]] == ["2026-09-23"]
+    client.put(f"/reminders/{made['id']}", json={"due_at": "2026-09-23T09:00:00Z"})
+    assert client.get("/reminders/noted").json()["dates"] == []
+
+
+@pytest.mark.parametrize(("notes", "question", "stands"), [
+    ((OLD, NEW), "when is the launch?", "**Wednesday 23 September**"),
+    ((OLD, NEW), "is the launch still on", "**Wednesday 23 September**"),
+    (("Harlow site\n\nLaunch is 2 October", NEW), "when does Harlow launch", "**Wednesday 23 September**"),
+    (("The boiler service is £90", "Boiler service has gone up to £110"), "how much is the boiler service", "**£110**"),
+    (("Decided to use Webflow for the booking site", "We use Framer, not Webflow, for the booking site"), "what did I decide about the booking site", "**Framer**"),
+    (("Pottery class is 2 October", "Pottery class is cancelled"), "when is pottery class", "It is off"),
+    ((OUT, MOVED_OUT), "When do we fly to Lisbon?", "**Saturday 10 October**"),
+    ((OUT, MOVED_OUT), "when are we back from Lisbon?", "**Tuesday 13 October**"),
+    (("The fence is £4,200", "The fence is now £4,650, not £4,200"), "What is the latest on the fence price?", "**£4,650**"),
+    (("Dentist with Dr. Patel 6 October at 9:30am", "The dentist rang: Dr. Patel is now on 8 October at 2pm"), "When is my dentist appointment?", "8 October"),
+])
+def test_chat_answers_with_what_stands_now(client, notes, question, stands):
+    for note in notes:
+        _write(client, note)
+    said = client.post("/chat", json={"question": question}).json()["ai_response"]
+    assert stands in said and "Before that" in said
+
+
+def test_the_latest_on_a_thing_that_changed_twice_is_both(client):
+    _write(client, "Dave quoted £4,200 for the back fence")
+    _write(client, "Going with Hartley's Timber for the fence panels")
+    _write(client, "Dave says the back fence is now £4,650, not £4,200")
+    _write(client, "Not using Hartley's Timber after all, going with Oakfield Fencing for the fence panels")
+    ask = lambda q: client.post("/chat", json={"question": q}).json()["ai_response"]  # noqa: E731
+    both = ask("what's the latest on the fence?")
+    assert "- **Oakfield Fencing**" in both and "- **£4,650**" in both
+    priced = ask("what is the latest on the fence price?")
+    assert "**£4,650**" in priced and "Oakfield" not in priced
+
+
+def test_chat_says_a_reminder_is_still_on_the_old_day(client):
+    old = _write(client, OLD)
+    client.post("/reminders", json={"text": "Launch day checks", "due_at": "2026-10-02T09:00:00Z", "entry_id": old})
+    _write(client, NEW)
+    said = client.post("/chat", json={"question": "when is the launch"}).json()["ai_response"]
+    assert "23 September" in said and "Launch day checks" in said and "still set for 2 October" in said
+
+
+@pytest.mark.parametrize("question", ["when is the launch party", "when is the dentist", "when did I write about the launch", "how much is the launch"])
+def test_chat_leaves_what_no_note_changed_to_the_other_readers(client, question):
+    _write(client, OLD)
+    _write(client, NEW)
+    _write(client, "Launch party is 9 October at Nonna's")
+    assert "Before that" not in client.post("/chat", json={"question": question}).json()["ai_response"]

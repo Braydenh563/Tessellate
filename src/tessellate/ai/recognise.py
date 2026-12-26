@@ -35,7 +35,7 @@ from datetime import date, datetime, time, timedelta
 
 from tessellate.ai.recognise_units import COUNT_NUMBER_WORDS, GLUED_ONLY, NOT_IN_TEXT, SUM_OF_MONEY, bare_prices, sum_of, counted_noun, SPACED_CAPITALS, CURRENCY_NAMES, UNITS, WRITTEN_SHAPES
 from tessellate.ai.recognise_around import only_window_leftover
-from tessellate.ai.recognise_days import _SPOKEN_HOURS, _WORD_MINUTES, _hour24, _spoken_clock, _word_clock, _word_clock_ok, ahead, counted_days, dotted_clocks, in_part, parts_alone, said_half, small_hours, window_opens
+from tessellate.ai.recognise_days import _SPOKEN_HOURS, _WORD_MINUTES, _hour24, _spoken_clock, _word_clock, _word_clock_ok, ahead, counted_days, dotted_clocks, in_part, parts_alone, said_half, small_hours, window_opens, with_weekday
 from tessellate.ai.recognise_holidays import with_holiday_year
 from tessellate.ai.recognise_repeats import repeat_cands
 from tessellate.ai.recognise_windows import (
@@ -1285,7 +1285,7 @@ def _date_cands(raw: str, low: str, now: datetime, locale: str | None, tense: st
     out += _pattern_cands(low, now)
     if bare_hours:
         out += [_part_cand(low, said) for said in parts_alone(low)]
-    return out + [_base_cand(base, low, now, bare_hours) for base in bases]
+    return out + [_base_cand(base, low, now, bare_hours) for base in with_weekday(low, bases)]
 
 
 def _spoken_cands(low: str) -> list[tuple]:

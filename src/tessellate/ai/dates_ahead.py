@@ -25,7 +25,10 @@ from tessellate.repo import timeline as timeline_repo
 
 #: Comes round every year, so its reminder does too.
 YEARLY_RULE = "FREQ=YEARLY"
-_YEARLY = re.compile(r"\b(?:birthday|anniversary)\b", re.IGNORECASE)
+#: Not what is held for it: "Priya's birthday party is on Saturday" is this Saturday's alone.
+_YEARLY = re.compile(
+    r"\b(?:birthday|anniversary)\b(?!(?:['\u2019]s)?\s+(?:\w+\s+)?(?:part(?:y|ies)|dinner|lunch|brunch|breakfast|tea|drinks|do|bash|meal|"
+    r"trip|outing|weekend|picnic|barbecue|bbq|celebrations?|presents?|gifts?|cards?|cake)\b)", re.IGNORECASE)
 #: Something to act on before the day: a reminder on the morning a passport runs out is too late to be one.
 _RUNS_OUT = re.compile(r"\b(?:expir(?:es|y|ing|e)|renew(?:s|al|ed)?|runs out|(?:lease|contract|warranty|insurance|policy|visa) ends?)\b", re.IGNORECASE)
 #: How many days before, the longest that is still ahead.
@@ -34,6 +37,8 @@ _LEAD_MOST = _LEADS[0]
 #: A day with a clock is an appointment: its reminder rings this many minutes before as well.
 _ALERT_MINUTES = 60
 #: What a day leaves hanging on the words before it: "Mum's birthday is", "The deposit is due on".
+#: "Remind me on 4 January to ring the dentist": the asking is all that stands before the day, and what for comes after it.
+_ASKING_ONLY = re.compile(r"^(?:(?:please|can you|could you)\s+)*(?:remind me|don['\u2019]?t (?:let me )?forget|remember)$", re.IGNORECASE)
 _HANGING = re.compile(r"(?:^|(?<![\s,;:(-])[\s,;:(-]+)(?:is|are|on|at|by|the|of|from|for|due|until|till|before|in|this|next)$|(?<![\s,;:(-])[\s,;:(-]+$", re.IGNORECASE)
 #: The day is what the clause is about, not when something happens: "what tomorrow needs", "how Friday went".
 _ASKED = re.compile(r"\b(?:what|how|whether|why|if)\s+$", re.IGNORECASE)
@@ -70,7 +75,9 @@ def _name(sentence: str, phrase: str) -> str:
     said = before
     while (cut := _HANGING.sub("", said)) != said:
         said = cut
-    if len(said.split()) < 2 and after.strip(" .,;:!?)"):
+    if _ASKING_ONLY.match(said.strip(" .,;:-")):
+        said = re.sub(r"^[\s,;:-]*(?:to|about|that)\s+", "", after).strip(" .,;:!?)")
+    elif len(said.split()) < 2 and after.strip(" .,;:!?)"):
         said = f"{said} {after.strip(' .,;:!?)')}".strip()
     said = said.strip(" .,;:-")
     return reminder_parser.worded(said) if said else ""
@@ -178,9 +185,12 @@ def noted(session: Session, kept_back: set[str]) -> list[dict]:
     rows = _standing(session, timeline_repo.dates_from(session, now.replace(tzinfo=None)), kept_back)
     if not rows:
         return []
+    changed = moved_on.ledger(session)
+    #: A reminder carried over from the note that first named the day is this day's.
+    before = {(entry.id, row.at.date()): changed.moved_here(entry.id, row.at.date(), kept_back) for row, entry in rows}
     reminded: dict[int | None, list[date]] = {}
     seen: set = set()
-    for entry_id, due, words in reminder_repo.set_already(session, list({entry.id for _, entry in rows}), clock.naive_utc(now)):
+    for entry_id, due, words in reminder_repo.set_already(session, list({entry.id for _, entry in rows}.union(*before.values())), clock.naive_utc(now)):
         day = config.loaded_users_clock(due).date()
         reminded.setdefault(entry_id, []).append(day)
         seen.add((day, words.casefold()))
@@ -193,7 +203,7 @@ def noted(session: Session, kept_back: set[str]) -> list[dict]:
         item, read_to[place] = _one(row, entry, now, read_to.get(place, 0))
         if item is None or item["key"] in kept_back or (entry.id, day) in kept:
             continue
-        if any(day - timedelta(days=_LEAD_MOST) <= due <= day for due in reminded.get(entry.id, [])):
+        if any(day - timedelta(days=_LEAD_MOST) <= due <= day for note_id in (entry.id, *before.get((entry.id, day), ())) for due in reminded.get(note_id, [])):
             continue
         marks = {item["key"], (day, item["text"].casefold())}
         if marks & seen or _contacts_own(session, item):

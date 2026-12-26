@@ -44,6 +44,9 @@ _DAY_AFTER_NEXT = lazy_compile(rf"\b(?:on )?(?:the )?(?P<d>{_NAMES}|weekend) aft
 #: "the 1st of the month": one day, the next to come, its "of the month" with it.
 _OF_THE_MONTH = lazy_compile(rf"\b(?:on )?(?:the )?(?P<d>last day|(?:\d{{1,2}}(?:st|nd|rd|th)|{'|'.join(ORDINALS)})(?: day)?) of the month\b")
 
+#: "friday 8th" with no month said. A month right after it is the date reader's ("friday 8th jan").
+_DAY_NUMBERED = lazy_compile(rf"\b(?P<d>{_NAMES}),? (?:the )?(?P<n>\d{{1,2}})(?:st|nd|rd|th)\b(?! (?:of|{'|'.join(_MONTHS)})\b)")
+_WEEKDAY_ALONE = lazy_compile(rf"(?:on |this )?(?:{_NAMES})\.?")
 #: (start, end, the day, the part of it said).
 Base = tuple[int, int, date, "str | None"]
 
@@ -58,6 +61,31 @@ def _day_at(low: str, at: int, today: date, tense: str) -> tuple[date, int] | No
         if got and got[0] == got[1]:
             return got[0], at + len(lead) + found[1]
     return None
+
+
+def _numbered(low: str, today: date):  # noqa: ANN202
+    """"Friday 8th" as the next 8th that is a Friday; one more than a year off is a slip, left as it was."""
+    for found in _DAY_NUMBERED.finditer(low):
+        weekday = _WEEKDAY_CODES.index(found["d"][:2].upper())
+        for ahead in range(366):
+            day = today + timedelta(days=ahead)
+            if day.day == int(found["n"]) and day.weekday() == weekday:
+                yield found.start(), found.end(), day, None
+                break
+
+
+def with_weekday(low: str, bases: list[tuple]) -> list[tuple]:
+    """The days with the weekday said before one taken into it: "Friday 8 January" is one day, and next Friday was offered beside it."""
+    alone = {base[1]: base for base in bases if _WEEKDAY_ALONE.fullmatch(low[base[0]:base[1]])}
+    out, taken = [], set()
+    for base in bases:
+        gap = re.search(r",? (?:the )?$", low[max(0, base[0] - 6):base[0]])
+        lead = alone.get(base[0] - len(gap.group())) if gap else None
+        if lead and base[1] not in alone:
+            taken.add(lead[:2])
+            base = (lead[0], *base[1:])
+        out.append(base)
+    return [base for base in out if base[:2] not in taken]
 
 
 def _moved(day: date, amount: int, unit: str) -> date:
@@ -122,6 +150,7 @@ def counted_days(low: str, today: date, tense: str | None = None) -> list[Base]:
     out = list(_from_a_day(low, today, tense or "future"))
     if tense == "past":
         return out
+    out.extend(_numbered(low, today))
     for found in _DAY_WEEK.finditer(low):
         base = _day_at(low, found.start("d"), today, "future")
         if base:

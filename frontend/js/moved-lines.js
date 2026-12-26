@@ -51,6 +51,7 @@
       const send = async (undo) => {
         await apiJson("/entries/moved/not-now", { method: "POST", body: JSON.stringify({ key: change.key, undo }) });
         redraw?.(change);
+        if (short) loadReminders();
       };
       try {
         await send(false);
@@ -81,7 +82,7 @@
   }
 
   /** The line under a reminder set for a day a later note moved or called off. */
-  movedLines.reminder = (reminder) => line(reminder.moved, { reminder: { ...reminder, to: reminder.moved.to }, redraw: () => loadReminders(), short: true });
+  movedLines.reminder = (reminder) => line(reminder.moved, { reminder: { ...reminder, to: reminder.moved.to }, redraw: () => refreshEntries([reminder.entry_id, reminder.moved.entry_id]), short: true });
 
   /** On a note's card, above its foot (a run of cards to read only has no acts, so none of these). */
   movedLines.card = (foot, entry, { actions }) => {

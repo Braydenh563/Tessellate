@@ -44,10 +44,19 @@ def _pairs(*said: tuple[int, str]) -> list[tuple[int, int]]:
         ("My address is 12 Oak Street", "My address is now 4 Birch Road"),
         ("Uni days this semester: Tuesday and Thursday", "Uni days are now Monday and Wednesday"),
         ("Pottery class with Leo 14 January at 18:00", "Leo says pottery class is cancelled"),
+        # As a tester who was told nothing of the rule wrote them (2026-12-26).
+        ("Booked the Lisbon trip: flying out Friday 8 January, back Monday 11 January. Staying at Casa do Rio.",
+         "The Lisbon trip has moved: we now fly out Saturday 9 January, back Tuesday 12 January."),
+        ("Priya's birthday party is Saturday 9 January at The Crown, 7pm. Bring a bottle.", "Priya's party is off, she has the flu. No new date yet."),
+        ("Going with Hartley's Timber for the fence panels, they were friendliest.",
+         "Changed my mind: not using Hartley's Timber after all, going with Oakfield Fencing for the panels."),
+        ("Dentist with Dr. Patel on Tuesday 5 January at 9:30am, checkup and a filling.", "The dentist rang: Dr. Patel is now on Thursday 7 January at 2pm instead of the 5th."),
+        ("Dave the builder quoted £4,200 for redoing the back fence and gate.", "Dave says timber has gone up, the fence is now £4,650, not £4,200."),
     ],
 )
 def test_a_change_is_found(older: str, newer: str) -> None:
-    assert _pairs((20, older), (0, newer)) == [(1, 2)]
+    #: A set: a trip that moved changes the day out and the day back.
+    assert set(_pairs((20, older), (0, newer))) == {(1, 2)}
 
 
 @pytest.mark.parametrize(
@@ -66,6 +75,9 @@ def test_a_change_is_found(older: str, newer: str) -> None:
         # Money already spent, and another sort of figure.
         ("Paid rent £590", "Rent went up to £640"),
         ("Rent is £590 a month", "Rent for the year is now £7,680 a year"),
+        ("Priyanka's leaving party is Friday 15 January at The Crown.", "Priya's party is off, she has the flu."),
+        ("Mum's party is 9 January", "Priya's party is off"),
+        ("Dentist for the dog, Mr. Okafor the vet, Tuesday 19 January at 10am", "The dentist rang: Dr. Patel is now on Thursday 7 January at 2pm."),
         # The day had passed, so it was not moved.
         ("Team lunch 10 December", "Team lunch moved to 14 January"),
         # Nothing is changed.

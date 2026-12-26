@@ -114,6 +114,7 @@ CSS_FILES = [
     #: A note's steps, one at a time (follow-along.js).
     CSS_DIR / "follow-lazy.css",
     CSS_DIR / "note-again-lazy.css",
+    CSS_DIR / "moved-lines-lazy.css",
     CSS_DIR / "doc-written-lazy.css",
     #: The faces that are only fetched when chosen (L-general-4817).
     CSS_DIR / "fonts-lazy.css",
