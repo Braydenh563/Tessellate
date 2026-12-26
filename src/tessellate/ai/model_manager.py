@@ -58,6 +58,8 @@ class Embedder(Protocol):
 # one they should start with out of sight; sorted by size, the first thing they
 # see is the thing most likely to work.
 #
+# `best_at` is the card's extra tags, as data: read out of `purpose` they went
+# missing when that sentence was reworded.
 # `purpose` says what the model is *for* rather than how good it is. "Strong
 # all-rounder" is not a decision anyone can act on; "the smallest one worth
 # using: fine on a laptop with no GPU" is.
@@ -98,12 +100,12 @@ SUGGESTED_MODELS: dict[str, list[dict]] = {
         {"name": "qwen3.5:2b", "size": "~2.7 GB", "purpose": "The lightest one genuinely worth using"},
         {"name": "llama3.2", "size": "~2.0 GB", "purpose": "Fast all-rounder: the default, and a good first choice"},
         {"name": "granite4.1:3b", "size": "~2.1 GB", "purpose": "Strong instruction-following at a small size"},
-        {"name": "qwen3.5:4b", "size": "~3.4 GB", "purpose": "Follows instructions closely: good for agent mode"},
+        {"name": "qwen3.5:4b", "size": "~3.4 GB", "best_at": ["agent"], "purpose": "Follows instructions closely: good for agent mode"},
         # --- 8 GB of RAM, or any modern GPU ---
-        {"name": "llama3.1:8b", "size": "~4.9 GB", "purpose": "Better reasoning and reliable tool calls"},
-        {"name": "qwen3.5:9b", "size": "~6.6 GB", "purpose": "Best tool use at this size. Thinks, so slower per answer"},
-        {"name": "mistral-nemo", "size": "~7.1 GB", "purpose": "Long documents: it can read a lot at once"},
-        {"name": "gemma4:12b", "size": "~7.6 GB", "purpose": "Long-form writing and summarising"},
+        {"name": "llama3.1:8b", "size": "~4.9 GB", "best_at": ["agent"], "purpose": "Better reasoning and reliable tool calls"},
+        {"name": "qwen3.5:9b", "size": "~6.6 GB", "best_at": ["agent"], "purpose": "Best tool use at this size. Thinks, so slower per answer"},
+        {"name": "mistral-nemo", "size": "~7.1 GB", "best_at": ["long documents"], "purpose": "Long documents: it can read a lot at once"},
+        {"name": "gemma4:12b", "size": "~7.6 GB", "best_at": ["writing"], "purpose": "Long-form writing and summarising"},
     ],
     # Mixture-of-experts: big download, small working set. These need the
     # RAM of the model they are named after and run at roughly the speed of
@@ -174,9 +176,9 @@ SUGGESTED_MODELS: dict[str, list[dict]] = {
         {"name": "qwen3-vl:2b", "size": "~1.9 GB", "purpose": "Smallest of the Qwen-VL line"},
         {"name": "qwen2.5vl:3b", "size": "~2.2 GB", "purpose": "A spare in case the Qwen3-VL models listed here are withdrawn"},
         {"name": "qwen3-vl:4b", "size": "~3.3 GB", "purpose": "A step up from the 2B"},
-        {"name": "minicpm-v", "size": "~5.5 GB", "purpose": "Notably strong at reading text in images"},
+        {"name": "minicpm-v", "size": "~5.5 GB", "best_at": ["ocr"], "purpose": "Notably strong at reading text in images"},
         {"name": "llava", "size": "~4.7 GB", "purpose": "General-purpose vision, the longest-established option"},
-        {"name": "qwen2.5vl:7b", "size": "~6.0 GB", "purpose": "Strong all-round vision and text reading"},
+        {"name": "qwen2.5vl:7b", "size": "~6.0 GB", "best_at": ["ocr"], "purpose": "Strong all-round vision and text reading"},
         {"name": "qwen3-vl:8b", "size": "~6.1 GB", "purpose": "The largest of the small Qwen3-VL tags"},
         {"name": "qwen2.5vl:32b", "size": "~21 GB", "purpose": "The most capable here. Needs ~24 GB", "ram_gb": 24},
     ],
