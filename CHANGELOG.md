@@ -15,6 +15,12 @@ below). Versioning is `0.x` while the app stabilises.
 - Quit and Restart also stop the built-in model engine and the grammar checker; both went on running with nothing using them.
 - Windows, from source: the terminal window closes itself when the app is closed, quit or restarted; it used to wait at "Press any key", one more window after each Restart. After an error it still waits.
 - Windows: the tray's "Show console" switch could close the app and open nothing; the new copy now waits for the old one.
+- Desktop companion: once a day it says one line from your notes in a bubble beside it, never from a private or binned note; clicks pass through it.
+- Desktop companion: it stretches in about as many hours of a day as the table says (7 to 9 in 12, not all 12).
+- Docker: the host's own browser now gets every control kept for the computer the app runs on (offline lock, web search, installs, restores, a PIN), only through the loopback-published port; publishing wider means removing `TESSELLATE_PUBLISHED_ON_LOOPBACK` (docs/DOCKER.md).
+- Docker: Make a link for another app (and its Undo) now works from the host's own browser.
+- Capture: line numbers now sit on their lines' baselines.
+- Lock screen over the network: "Install the certificate" now sits level with its '?' button.
 - Windows: a source install with the console hidden ("User view") never opened its window; `start.bat` started itself over and over. It opens now.
 - Windows launcher: "Restart now" for a browser launch of start.bat left nothing running (the new copy saw the old one still answering and handed off to it); it now waits for the old copy and opens no second tab.
 - Windows launcher: with several Pythons installed, start.bat now picks 3.13, 3.12 or 3.11 before a newer untested one.

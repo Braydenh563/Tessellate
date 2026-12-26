@@ -329,7 +329,9 @@ class X11Host:
     runner's `on_event`. The loop blocks in `select` on the X connection and a wake pipe,
     for as long as the next timer asks, so a standing figure costs nothing between blinks."""
 
-    def __init__(self, w: Any, on_event: EventHandler | None = None, on_exit: Callable[[], Any] | None = None) -> None:
+    def __init__(self, w: Any, on_event: EventHandler | None = None, on_exit: Callable[[], Any] | None = None, *, through: bool = False) -> None:
+        #: A window no click reaches (the remark bubble, `bubble.py`).
+        self.through = through
         self.w = w
         self.on_event = on_event
         self.on_exit = on_exit
@@ -434,6 +436,8 @@ class X11Host:
         self._tid = threading.get_ident()
         try:
             self.hwnd = int(self.w.create_window(TITLE))
+            if self.through:
+                self.w.click_through(self.hwnd)
             if self._stopping:  # given up on before the window was made (L-general-114): its owner is gone, no ready path
                 logger.warning("overlay: the window came up after it was given up on, closing it")
                 self._ready.set()

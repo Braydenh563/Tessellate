@@ -26,6 +26,7 @@ PANEL_GAP = 8
 LOOK_SCRIPT = (
     "(function(){try{const lk=document.getElementById('lock-overlay');return JSON.stringify({"
     "locked:!!(lk&&!lk.classList.contains('hidden')),"
+    "remarks:typeof nameMarkBuddyActOff==='function'?!nameMarkBuddyActOff('remark'):null,"
     "look:typeof atlasLook==='function'?atlasLook():'',"
     "who:typeof appearancePref==='function'?appearancePref('avatar-buddy','off'):'off',"
     "figure:" + capture.FIGURE_JS + ","
