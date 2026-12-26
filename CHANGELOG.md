@@ -7,6 +7,8 @@ below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
 
+- Desktop companion: it stretches in about as many hours of a day as the table says (7 to 9 in 12, not all 12).
+- Docker: the host's own browser now gets every control kept for the computer the app runs on (offline lock, web search, installs, restores, a PIN), only through the loopback-published port; publishing wider means removing `TESSELLATE_PUBLISHED_ON_LOOPBACK` (docs/DOCKER.md).
 - Docker: Make a link for another app (and its Undo) now works from the host's own browser.
 - Capture: line numbers now sit on their lines' baselines.
 - Lock screen over the network: "Install the certificate" now sits level with its '?' button.
