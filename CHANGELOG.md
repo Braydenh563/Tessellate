@@ -33,6 +33,10 @@ below). Versioning is `0.x` while the app stabilises.
 - Chat: a question that names a month finds the note that says it, whenever you wrote it; "can you remind me how much..." answers instead of explaining reminders; "what happened in 1066" no longer lists your notes.
 - Chat with a model: a sum is said as worked out, not as something your notes state, and "Lecture note 5" in an answer keeps its number.
 - Guide: "what is a board", "what is a tag" and "what is a map" open on what the thing is.
+- Test my models: the models take turns, ten notes at a time, so a run the time limit ends is still scored and still suggests one, on the notes all of them finished. On a slower computer the half hour could run out inside the first model and leave no score at all.
+- Settings, Models: a download counts all of a model's files, so its bar no longer starts again at "0 MB of 0 MB" as it finishes, and a model you added by name shows its size once it is here.
+- Chat, Ask, notes and documents: Arabic and Hebrew text runs right to left, each paragraph and list by its own first letter, bullets with it. A model's answer ran left to right, and a chat's name that ended in a number had a hole in it.
+- Links with an icon leave a small gap before their words ("What can you change?" on a new chat); the two touched.
 - Chat: "file my note under Work", "pin my note" or "tag the note health" uses the note you attached, and asks which note you mean when none is. It looked for a note about the word "my" or "note" and said there was none.
 - Models: when the search model can't be switched, the message says why. It said only that it had failed, with the reason left in the logs.
 - Viewer: two fingers on a PDF zoom its pages. On a phone the pinch enlarged the whole app and left the PDF at 100%.
