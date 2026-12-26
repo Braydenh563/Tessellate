@@ -294,7 +294,7 @@ blend.bar = (line) => {
       const section = document.querySelector("#notes-subtabs > .active")?.getAttribute("aria-controls");
       if (section === "ask") blend.ask();
       const page = { notes: (phone || section === "ask") && `#${section}`, library: `#${kind}`, reminders: "#reminder-list-card", timeline: "#tab-timeline", graph: "#graph-card" }[tab];
-      const dock = page && [...document.querySelectorAll(`${page} .dock[data-dock-name]`)].find((d) => !d.closest("#wb-canvas-view"));
+      const dock = page ? [...document.querySelectorAll(`${page} .dock[data-dock-name]`)].find((d) => !d.closest("#wb-canvas-view")) : null;
       //: A page of the Library is chosen before it is shown: measured, and set, once it is.
       if (dock && !dock.dataset.bar && !dock.parentElement.offsetWidth) return void (line.dataset.of = "", show(""), setTimeout(() => dock.parentElement.offsetWidth && blend.shell.place(), 60));
       if (dock && !dock.dataset.bar) take(dock, tab);
