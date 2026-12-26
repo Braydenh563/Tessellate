@@ -286,7 +286,7 @@ def _on_their_own(session, question: str, kind: str) -> bool:  # noqa: ANN001
     """Whether the words point at a thing of theirs that a note or a category is named after, or at a list they keep."""
     if (told := _TOLD_OF.match(question)) and chat_pool_repo.category_note_ids(session, told["x"], 1):
         return True
-    if kind in ("teach", "feeling"):  # "nobody remembered my birthday" is not asking for the note on a birthday
+    if kind in ("teach", "feeling", "reword", "maths"):  # "nobody remembered my birthday" and "bullet points: milk, and book the dentist" ask for no note
         return False
     if (shelf := _FROM_A_SHELF.match(question)) is not None:
         return any(_named_after(session, composer_general.note_words(name)) for name in _SHELVES[shelf["verb"].lower()])

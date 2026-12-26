@@ -163,6 +163,11 @@ def _what_is_wrong(found: re.Match) -> list[str]:
 _TWO_THINGS = re.compile(r"^(?P<a>[\w .'-]{2,30}?) (?:vs\.?|versus|and|or) (?P<b>[\w .'-]{2,30}?),? (?:what(?:'s| is|s)? )?(?:the )?difference$", re.I)
 _THEN_MAKE = re.compile(r"^(?P<of>.{8,}?)[,.]? (?:can you |could you |please )?(?P<ask>(?:make|write|give|draft|create|build|plan) (?:me )?(?:a|an|some) [\w ]{3,30})$", re.I)
 
+#: "I have 3 exams in 10 days, how should I split revision", "4 exams next week, how do I divide my time": the timetable that says it.
+_HOW_TO_SHARE = re.compile(r"\bhow (?:do|should|can|would) (?:i|we) (?:best )?(?:split|divide|share|spread|space|plan|organi[sz]e|schedule|balance|fit)\b", re.I)
+_TO_REVISE_FOR = re.compile(r"\b(?:revis\w+|exams?|finals)\b", re.I)
+_BY_WHEN = re.compile(r"\b(?:\w+|\d+) (?:days?|weeks?)\b|\bnext week\b", re.I)
+
 
 def plainer(question: str) -> list[str]:
     """Other ways to say one question with the talk around it taken off, the least changed first: "whats the diff between
@@ -171,6 +176,8 @@ def plainer(question: str) -> list[str]:
     request = read(question)
     if request.given or len(request.text) > 240:
         return []
+    if _HOW_TO_SHARE.search(text := request.low) and _TO_REVISE_FOR.search(text) and _BY_WHEN.search(text):
+        return [f"make a study timetable for {_HOW_TO_SHARE.sub('for', text)}"]
     said = [_spelled(unwrapped(question))]
     for change in (lambda t: _BEFORE.sub("", t), lambda t: " ".join(_PADDING.sub("", t).split()), lambda t: _AFTER.sub("", t), lambda t: _AFTER.sub("", t),
                    lambda t: re.sub(r"^(.{12,}?\?) .+$", r"\1", t), lambda t: re.sub(r"^((?:what|who|when|where|why|how|which|is|are|do|does|did|can)\b.{8,}?),? (?:and|but) (?:why|how|what|when|where|who|is|are|does|did|do|can|should|lakes?|not)\b.*$", r"\1", t, flags=re.I)):

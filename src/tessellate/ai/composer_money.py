@@ -432,14 +432,30 @@ _RATE_FILLER = lazy_compile(r"\b(?:is|are|was|were|cost|costs|runs|about|around|
 _PERIOD_ASKED = lazy_compile(r"\b(?:(?:a|per|each|every) (?:day|week|fortnight|month|quarter|year)|daily|weekly|monthly|yearly|annually)\b", re.I)
 
 
+#: "Rent £950, food £280, transport £90 a month": what stands before a figure in a run that says its period once.
+_IN_THE_RUN = lazy_compile(r"^\s*(?P<label>[a-z][\w'-]*(?: [\w'-]+){0,2}?):? (?P<sign>[$£€¥])\s?(?P<n>\d[\d,]*(?:\.\d+)?)\s*$", re.I)
+_CLAUSES = lazy_compile(r"[;,](?!\d)|\band\b")
+
+
+def _standing(text: str) -> list[tuple[str, str, str, str]]:
+    """Every standing amount in a sentence: the clause before it, its sign, its figure and its period. "Rent is $300 a week and I
+    earn $420 a week" is two (L-chat-320), and a bare run ("rent £950, food £280, transport £90 a month") is one of each."""
+    found: list[tuple[str, str, str, str]] = []
+    for hit in _RATE.finditer(text):
+        *run, before = _CLAUSES.split(text[: hit.start()])
+        mine = [(before, hit["sign"], hit["n"], hit["per"].lower())]
+        for clause in reversed([c for c in run if c.strip()]):
+            one = _IN_THE_RUN.match(clause)
+            if not one or one["sign"] != hit["sign"] or _PAID.search(clause):
+                break
+            mine.insert(0, (one["label"], one["sign"], one["n"], hit["per"].lower()))
+        found += mine
+    return [one for one in found if not _NOT_SPENT.search(f"{one[0]}{one[1]}{one[2]}")]
+
+
 def _a_rate(item: Item) -> bool:
     """"Rent is $300 a week": a standing amount, never added to what was paid (L-chat-320)."""
-    return any(float(m["n"].replace(",", "")) == item.value for m in _RATE.finditer(item.sentence.text))
-
-
-def _clause_at(text: str, hit: re.Match) -> str:
-    """The clause before a standing amount: "Rent is $300 a week and I earn $420 a week" is two (L-chat-320)."""
-    return re.split(r"[;,]|\band\b", text[: hit.start()])[-1]
+    return any(float(n.replace(",", "")) == item.value for _, _, n, _ in _standing(item.sentence.text))
 
 
 def _rates(views: list, subject: list[str]) -> list[tuple[str, Item]]:
@@ -448,13 +464,13 @@ def _rates(views: list, subject: list[str]) -> list[tuple[str, Item]]:
     found: list[tuple[str, Item]] = []
     for view in views:
         for sentence in view.sentences:
-            hit = next((h for h in _RATE.finditer(sentence.text) if not _NOT_SPENT.search(_clause_at(sentence.text, h) + h[0])), None)
-            if not hit or not _about(view, sentence, subject):
-                continue
-            before = _clause_at(sentence.text, hit)
-            label = " ".join(_RATE_FILLER.sub(" ", before).split()).strip(" :-,") or _note_name(view)  # noqa: SLF001
-            said = f"{label.lower()} {'about ' if _APPROX.search(before) else ''}{hit['sign']}{hit['n']} a {hit['per'].lower()}"
-            found.append((said, Item(label, hit["sign"], float(hit["n"].replace(",", "")), view, sentence)))
+            held = _standing(sentence.text) if _about(view, sentence, subject) else []
+            #: The one that names what was asked ("what do I spend on food"), not all that share its line.
+            named = [one for one in held if subject and any(w.startswith(st) for w in composer._words(one[0]) for st in subject)]
+            for before, sign, n, per in named or held:
+                label = " ".join(_RATE_FILLER.sub(" ", before).split()).strip(" :-,") or _note_name(view)  # noqa: SLF001
+                said = f"{label.lower()} {'about ' if _APPROX.search(before) else ''}{sign}{n} a {per}"
+                found.append((said, Item(label, sign, float(n.replace(",", "")), view, sentence)))
     return found
 
 
@@ -504,6 +520,8 @@ def _holds_other_amounts(views: list, win, named: tuple) -> bool:  # noqa: ANN00
 def _spent(out, rest: str, views: list, today: date) -> bool:  # noqa: ANN001
     win = _window_asked(rest, today, views)
     subject, said = _subject(_PERIOD_ASKED.sub(" ", rest))
+    if _PERIOD_ASKED.search(rest) and not win and (rates := _rates(views, subject)):  # "what do I spend each month"
+        return _say_rates(out, rates, "Your notes give a regular amount:")
     every = _items(views, win, subject)
     items = [i for i in spent_only(every, today) if not _a_rate(i)]
     on = f" on {said}" if said else ""

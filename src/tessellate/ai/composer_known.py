@@ -155,8 +155,15 @@ def _keyed(name: str) -> tuple[tuple[frozenset, dict], ...]:
     return tuple((frozenset(w for k in card["keys"] for w in plain(k).split()), card) for card in cards(name) if card.get("keys"))
 
 
+#: Endings that are words too: "friend" is in "friendship", where "butter" is not in "buttermilk".
+_ENDINGS = frozenset({"able", "less", "ship", "ally", "ingly"})
+
+
 def _met(key: str, word: str) -> bool:
     """A key is the word or, from four letters, its stem: "procrastinat" is met by "procrastinating", "star" never by "start"."""
+    tail = word[len(key):]
+    if len(tail) > 3 and tail in common_words.WORDS and tail not in _ENDINGS:
+        return False
     return word == key or len(key) > 3 and word.startswith(key) and not (len(key) < 6 and len(word) == len(key) + 1 and word[-1] not in "sdey") and word != f"{key}er"
 
 
@@ -303,10 +310,26 @@ def _the_same(question: str, fit: likeness.Fit, card: dict) -> bool:
     says much and is nowhere in the card is a different subject."""
     if fit.score < _THE_SAME or _only_touches(question, fit):
         return False
+    if _told_at_length(question, fit):
+        return True
     left = _left_over(fit, card)
     if any(likeness.is_fixed(w) for w in left) or left and _A_PAIR.search(question):
         return False
     return fit.said >= (0.7 if left else 0.55) and all(w in common_words.WORDS for w in left)
+
+
+#: An asking said whole inside a longer question, and a question that near it.
+_WHOLE, _WITH_MORE = 0.95, 0.75
+
+
+def _told_at_length(question: str, fit: likeness.Fit) -> bool:
+    """"Is it safe to eat chicken that's been out on the counter overnight" says all of "chicken left out overnight", and how it came
+    about: the rest is the story, not another subject. An asking of one telling word is no such thing, nor is a pair weighed."""
+    if fit.held < _WHOLE or fit.score < _WITH_MORE or _A_PAIR.search(question):
+        return False
+    if (doing := _TO_DO.match(question)) and doing[1].lower() in fit.missing or any(w[0].isdigit() for w in fit.missing):
+        return False
+    return sum(not likeness.is_small(w) for w in _askings()[1].words[fit.at]) > 1
 
 
 def _left_over(fit: likeness.Fit, card: dict) -> list[str]:
@@ -340,7 +363,7 @@ def _nearest(question: str) -> tuple[dict, bool, bool] | None:
     fits = _ranked(question)
     if not fits or fits[0][0].score < _NEAR:
         return None
-    if found := next(((card, True, not fit.missing) for fit, card in fits[:3] if _the_same(question, fit, card)), None):
+    if found := next(((card, True, not fit.missing or _told_at_length(question, fit)) for fit, card in fits[:3] if _the_same(question, fit, card)), None):
         return found
     fit, card = fits[0]
     left = _left_over(fit, card)

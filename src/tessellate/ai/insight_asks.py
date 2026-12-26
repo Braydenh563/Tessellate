@@ -12,7 +12,7 @@ from collections import Counter
 from datetime import date
 
 from tessellate.core.calendar_words import day_said
-from tessellate.ai import insights, insights_more
+from tessellate.ai import act_registry, insights, insights_more
 
 _SUBJECT = re.compile(r"\b(?:about|with|on|alongside|around|of|in)\s+(?:my |the |our )?([a-z][\w' -]{1,40}?)(?:\s+notes?)?\s*[?.!]*$", re.I)
 _STREAK = re.compile(r"\bstreaks?\b|\bweeks? (?:in a row|running)\b|\bevery week\b", re.I)
@@ -111,6 +111,8 @@ _RULES = ((_DRIFT, _drift), (_LOAD, _load), (_SPAN, _span), (_TOGETHER, _togethe
 
 
 def answer(question: str, notes: list[dict], today: date) -> str | None:
-    """The measured line a rule-named question asks for, else None."""
+    """The measured line a rule-named question asks for, else None. "How do I set a reminder that repeats every week" asks how."""
+    if act_registry.standalone_howto(question):
+        return None
     q = " ".join(question.split())
     return next((said for pattern, read in _RULES if pattern.search(q) and (said := read(q, notes, today)) is not None), None)

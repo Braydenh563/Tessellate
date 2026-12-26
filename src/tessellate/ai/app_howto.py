@@ -97,13 +97,16 @@ def _says_all(rest: str, texts: list[str], short: bool = False) -> bool:
 
 
 #: "how do I search it": the process is the earlier turn's, so the follow-on reading keeps it.
-_POINTS_BACK = lazy_compile(r"\b(?:it|that|this|them|those|these|one|there|again|instead)\b", re.I)
+#: "A reminder that repeats" and "due this week" point at nothing said before.
+_POINTS_BACK = lazy_compile(r"\b(?:it|that|this(?! (?:week|month|year|morning|evening|afternoon)\b)|them|those|these|one|there|again|instead)\b", re.I)
+
+_ITS_OWN_THAT = lazy_compile(r"\b(?P<of>an? (?:\w+ ){1,2})that (?=\w)", re.I)
 
 
 def standalone(question: str) -> bool:
     """A how-to that names its own process, so an earlier turn's subject is not part of it (L-chat-1907)."""
     read = asked(question)
-    return bool(read and read[0] == "how" and read[1] and not _POINTS_BACK.search(read[1]))
+    return bool(read and read[0] == "how" and read[1] and not _POINTS_BACK.search(_ITS_OWN_THAT.sub(r"\g<of>", read[1])))
 
 
 act_registry.standalone_howto = standalone  # for the composer (act_registry.standalone_howto)

@@ -561,9 +561,10 @@ def _first_events(req: _StreamRequest, prepared: dict, ollama_running: bool, too
     if (asked := setting_asks.events(req.question, deps.get_config(), ollama_running, **model)) is not None:
         req.drew.add("app")
         return iter(asked)  # a settings or capability question is the app's own (L-chat-797 to 799), never a note search
-    if (place := said_where.events(req.session, req.question or "") or _no_forecast(req)) is not None:
-        return iter(place)
     own = prepared.get("early_events")
+    #: "The difference between weather and climate" is already answered: only a turn with no answer of the app's own lacks a forecast.
+    if (place := said_where.events(req.session, req.question or "") or (_no_forecast(req) if own is None else None)) is not None:
+        return iter(place)
     if own is not None:
         #: The app's own reader wrote it (a plan, a countdown, a quiz): its
         #: times and counts are worked here, so no note is expected to hold them.

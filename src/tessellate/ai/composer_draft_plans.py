@@ -316,7 +316,7 @@ _STUDY_DAYS = ("Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday
 
 def study(ask: Ask, today: datetime.date) -> str:
     weeks = number(ask, "week", 4, 16)
-    days = number(ask, "day", 0, 21) or (weeks * 7 if weeks < 3 else 0)
+    days = number(ask, "day", 0, 21) or (weeks * 7 if weeks < 3 else 0) or 7 * bool(re.search(r"\bnext week\b", ask.low))
     named = _subjects(ask, number(ask, "(?:exam|subject|test|paper)", 3, 12))
     if on := day_named(ask.low, today):
         left = (on - today).days - 1

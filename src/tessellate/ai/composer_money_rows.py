@@ -145,9 +145,15 @@ def _claimed(text: str, op: str, order: tuple | None, rows: list, named: list, w
     return op not in _SINGLE or bool(order) or bool(_BY_MONTH.search(text) or _TABLE.search(text)) or _lines_only(rows, named, *window)
 
 
+#: "What do I spend each month" asks for the standing amounts the notes give ("rent £950 a month"), which `composer_money` says.
+EACH_TIME = re.compile(r"^(?:and |so )?(?:what|how much) do (?:i|we) (?:usually |normally )?(?:spend|pay)\b.*\b(?:a|per|each|every) (?:week|fortnight|month|year)$", re.I)
+
+
 def read(question: str, rows: list, now: datetime) -> Ask | None:
     """The query a question asks of the money rows, or None when it is not one."""
     text = " ".join(question.split()).rstrip("?.! ")
+    if EACH_TIME.match(text) and any(r.kind == "rate" for r in rows):
+        return None
     cats = sorted({r.category for r in rows})
     named = _named(text, cats)
     if not rows or not (named or _MONEY.search(text)):

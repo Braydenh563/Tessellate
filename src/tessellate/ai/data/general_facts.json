@@ -498,7 +498,7 @@
 {"ask":["is an avocado a fruit","is avocado a vegetable"],"keys":[],"answer":"**Yes**, botanically a large berry with one seed."},
 {"ask":["is a pumpkin a fruit or vegetable","is pumpkin a fruit"],"keys":[],"answer":"**A fruit botanically**, since it holds seeds, though it is cooked as a vegetable."},
 {"ask":["how many seeds are on a strawberry","seeds on a strawberry"],"keys":[],"answer":"**About 200** on a typical one, on the outside."},
-{"ask":["how long does it take to boil an egg","egg boiling time"],"keys":[],"answer":"**About 6 minutes** for a runny yolk and **9 to 12** for hard, in boiling water with a large egg."},
+{"ask":["how long does it take to boil an egg","egg boiling time","how long to boil an egg so the yolk is jammy, runny, soft or hard"],"keys":[],"answer":"**About 6 minutes** for a runny yolk, **7 to 8** for jammy and **9 to 12** for hard, in boiling water with a large egg."},
 {"ask":["what temperature should chicken be cooked to","safe temperature for chicken"],"keys":[],"answer":"**75°C (165°F)** at the thickest part is the usual safe guide."},
 {"ask":["what is a safe fridge temperature","what temperature should a fridge be"],"keys":[],"answer":"**At or below 5°C (41°F)**, and a freezer about minus 18°C."},
 {"ask":["how many grams in an ounce","ounce to grams"],"keys":[],"answer":"**About 28.35 grams.**"},
