@@ -400,7 +400,7 @@ def test_the_handoff_holds_the_boot_splash_plain():
     assert launcher._handoff_url("http://localhost:8795") == "http://localhost:8795?from=loading"
     assert launcher._handoff_url("http://127.0.0.1:8795/origin-bridge.html?to=localhost").endswith("&from=loading")
     main = (REPO / "src" / "tessellate" / "__main__.py").read_text(encoding="utf-8")
-    assert "window.load_url(_handoff_url(_window_url(PORT)))" in main
+    assert "window.load_url(_entry_url(_handoff_url(_window_url(PORT))))" in main
     boot = (REPO / "frontend" / "js" / "theme-boot.js").read_text(encoding="utf-8")
     #: A pattern test, not URLSearchParams: the boot script also runs in tests' bare vm sandbox (test_motion_resolved).
     assert '/[?&]from=loading(?:&|$)/.test(location.search)' in boot and 'dataset.boot = "handoff"' in boot

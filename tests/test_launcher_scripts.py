@@ -526,9 +526,12 @@ class TestSelfRepairStructure:
     def test_start_bat_relaunches_carry_mm_args(self):
         """start.bat's own MM_ARGS (captured from %* before :parse_args,
         see TestBatchFileRules) is the same fix already in place there;
-        the two self-repair relaunches just have to keep using it."""
-        text = _read(START_BAT)
-        assert text.count('call "!MM_SELF!" !MM_ARGS!') >= 3
+        every relaunch just has to keep using it. There are two: after an
+        update and after .venv was rebuilt. Putting back a missing package no
+        longer relaunches at all (L-general-8502): it does that and goes on."""
+        relaunches = re.findall(r'(?m)^\s*call "!MM_SELF!".*$', _read(START_BAT))
+        assert len(relaunches) == 2
+        assert {line.strip() for line in relaunches} == {'call "!MM_SELF!" !MM_ARGS!'}
 
 
 class TestSelfRepair:
@@ -604,9 +607,10 @@ class TestSelfRepair:
         real_pip = site_packages / "pip"
         for dist_info in site_packages.glob("pip-*.dist-info"):
             shutil.rmtree(dist_info)
-        if real_pip.exists():
-            shutil.rmtree(real_pip)
-        real_pip.mkdir()
+        # scripts/ready.py reads requirement lines with pip's own `packaging`.
+        for entry in real_pip.iterdir():
+            if entry.name != "_vendor":
+                shutil.rmtree(entry) if entry.is_dir() else entry.unlink()
         (real_pip / "__init__.py").write_text(
             '"""Stub pip - tests/conftest.py refuses the real one."""\n',
             encoding="utf-8",
@@ -645,7 +649,7 @@ if __name__ == "__main__":
         repo.mkdir()
         shutil.copy2(ROOT / "start.sh", repo / "start.sh")
         (repo / "start.sh").chmod(0o755)
-        for name in ("src", "frontend", "migrations"):
+        for name in ("src", "frontend", "migrations", "scripts"):
             shutil.copytree(ROOT / name, repo / name)
         for name in ("alembic.ini", "pyproject.toml", "requirements.txt", ".env.example"):
             shutil.copy2(ROOT / name, repo / name)
@@ -662,10 +666,7 @@ if __name__ == "__main__":
         (site_packages / "mm_test_editable.pth").write_text(
             str(repo / "src") + "\n", encoding="utf-8"
         )
-        req_hash = subprocess.run(
-            ["cksum", "requirements.txt"], cwd=repo, capture_output=True, text=True, check=True
-        ).stdout.split()[0]
-        (repo / ".venv" / ".mm_installed").write_text(req_hash, encoding="utf-8")
+        subprocess.run([str(venv_py), "scripts/ready.py", "--installed"], cwd=repo, check=True)
         healthy = subprocess.run(
             [str(venv_py), "-c", "import tessellate.api.app"], capture_output=True
         )
@@ -756,9 +757,7 @@ if __name__ == "__main__":
         assert up, "the app never came back up after the automatic repair:\n" + out
         # Repaired once, not in a loop, and said so in one line.
         assert out.count("looks broken - reinstalling") == 1, out
-        # The flag this run was started with survived the repair's own
-        # relaunch (see TestSelfRepairStructure.
-        # test_start_sh_reexecs_with_the_arguments_it_was_given).
+        # The flag this run was started with is still in force after it.
         assert "No browser will be opened (--no-browser)" in out, out
 
     def test_a_repair_that_does_not_fix_it_fails_once_with_no_loop(self, tmp_path):

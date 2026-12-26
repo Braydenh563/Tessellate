@@ -1221,9 +1221,9 @@ if [ $((MM_READY & 4)) -ne 0 ]; then
   export MM_AUTO_REPAIRED=1
 fi
 
-if [ $((MM_READY & 1)) -ne 0 ]; then
+if [ $((MM_READY & 3)) -ne 0 ]; then
   mm_status "$MM_STEP_DEPS" "Dependencies" "${MM_NEEDS:-Installing, this can take a few minutes}" "active"
-  echo "        First setup only: this needs the internet once. After that Tessellate works offline."
+  echo "        This needs the internet. After it, Tessellate works offline."
   echo "        pip's own progress prints below as it happens:"
   # `--timeout 5 --retries 0` makes pip fail fast per-connection instead of
   # its default (a 15s socket timeout retried 5 times, which is several
@@ -1253,10 +1253,10 @@ if [ $((MM_READY & 1)) -ne 0 ]; then
   PIP_DELAY=5
   while true; do
     if run_with_timeout 180 "$VENV_PY" -m pip install -r requirements.txt --disable-pip-version-check --timeout 5 --retries 0 2>&1 | tee "$PIP_LOG"; then
-      # Prove it once, here, where something changed. Loading the whole app to
-      # see if it loads cost 1.3 s of every start; now a start that finds it
-      # cannot load says so in its window and is repaired by the next one.
-      if ! "$VENV_PY" -c "import tessellate.api.app" >/dev/null 2>&1; then
+      # A repair is proved by loading the whole app. That cost 1.3 s of every
+      # start; any other start that cannot load says so in its own window and
+      # is repaired by the next one (__main__.py `_app_broken`).
+      if [ $((MM_READY & 4)) -ne 0 ] && ! "$VENV_PY" -c "import tessellate.api.app" >/dev/null 2>&1; then
         mm_status "$MM_STEP_DEPS" "Dependencies" "Still broken after a repair" "failed"
         mm_fail "The virtual environment is broken and reinstalling the dependencies did not fix it." \
                 "Run ./start.sh --reinstall to rebuild it from scratch, or read the log below."
@@ -1306,8 +1306,8 @@ mm_bail_if_cancelled
 # the rest of step 2. pip is started only when it is not there yet: asking
 # pip "is it installed?" took half a second of every start, or two.
 if [ -n "${MM_DESKTOP:-}" ]; then
-  [ $((MM_READY & 2)) -ne 0 ] && mm_status "$MM_STEP_WINDOW" "Desktop window" "Adding what the window needs" "active"
-  if [ $((MM_READY & 2)) -ne 0 ] \
+  [ $((MM_READY & 8)) -ne 0 ] && mm_status "$MM_STEP_WINDOW" "Desktop window" "Adding what the window needs" "active"
+  if [ $((MM_READY & 8)) -ne 0 ] \
      && ! run_with_timeout 20 "$VENV_PY" -m pip install --quiet --disable-pip-version-check --timeout 5 --retries 0 pywebview; then
     echo " ${YELLOW}[!]${RESET} pywebview would not install (offline, or a real error) - opening a browser tab instead."
     mm_status "$MM_STEP_WINDOW" "Desktop window" "Not available, using a browser tab" "done"

@@ -6,7 +6,10 @@
 - 0: nothing to do.
 - PARTS (1): something requirements.txt names is missing or too old: run pip.
 - BROKEN (4), with PARTS: it was all there for this same list, or the last start could not load the app.
-- WINDOW (2), with `--window`: the desktop window's own packages are missing.
+- WINDOW (8), with `--window`: the desktop window's own packages are missing.
+
+Python itself ends with 1 on an error and 2 when it cannot open a file, so the start scripts read either as PARTS:
+not being able to ask is never taken for "all there".
 
 L-general-8502: a changed requirements.txt used to mean pip's own update, every line and a build of this folder, and
 an unchanged one still meant a start of the whole app to see if it loads and pip once more for the window: 5 of the 11
@@ -32,7 +35,7 @@ from pip._vendor.packaging.requirements import Requirement
 from pip._vendor.packaging.utils import canonicalize_name
 
 ROOT = Path(__file__).resolve().parents[1]
-PARTS, WINDOW, BROKEN = 1, 2, 4
+PARTS, BROKEN, WINDOW = 1, 4, 8
 #: Below this line requirements.txt lists what runs the tests; a start needs none of it.
 TESTS = "# Tests"
 #: Written by the app when it could not be loaded (`__main__._app_broken`); the next start looks again.

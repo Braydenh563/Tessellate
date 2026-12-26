@@ -682,8 +682,9 @@ REM  scripts\ready.py reads what is in .venv and answers in a moment: pip
 REM  runs only when something this version names is really missing or too
 REM  old, whatever changed in requirements.txt or its file time. It also
 REM  points .venv at this folder after a move or a rename, which needs no
-REM  build and no internet. Its exit code: 1 parts missing, 2 the window's
-REM  own packages missing, 4 all there once for this same list and now not.
+REM  build and no internet. Its exit code: 1 parts missing, 4 all there once
+REM  for this same list and now not, 8 the window's own packages missing. 2 is
+REM  Python's own word for a file it cannot open, and counts as 1.
 set "MM_NEEDS="
 set "MM_NEEDS_FILE=%TEMP%\mm_needs_%RANDOM%.txt"
 set "MM_READY_ARGS="
@@ -693,8 +694,8 @@ set "MM_READY=!errorlevel!"
 set /p MM_NEEDS=<"!MM_NEEDS_FILE!"
 del /q "!MM_NEEDS_FILE!" >nul 2>nul
 if not defined MM_NEEDS set "MM_NEEDS=Installing, this can take a few minutes"
-set /a "MM_NEED_PARTS=MM_READY & 1"
-set /a "MM_NEED_WINDOW=MM_READY & 2"
+set /a "MM_NEED_PARTS=MM_READY & 3"
+set /a "MM_NEED_WINDOW=MM_READY & 8"
 set /a "MM_NEED_REPAIR=MM_READY & 4"
 call :log "ready: !MM_READY!, !MM_NEEDS!"
 
@@ -710,7 +711,7 @@ if not "!MM_NEED_REPAIR!"=="0" (
 if not "!MM_NEED_PARTS!"=="0" (
   call :status !MM_STEP_DEPS! "Dependencies" "!MM_NEEDS!" "active"
   echo  !ESC![1;38;5;73m[2/4]!ESC![0m Installing dependencies - this can take a few minutes for heavy AI models.
-  echo         First setup only: this needs the internet once. After that Tessellate works offline.
+  echo         This needs the internet. After it, Tessellate works offline.
   echo         pip's own progress prints below as it happens:
 
   REM  `--timeout 5 --retries 0` makes pip give up on a dead connection in
@@ -744,14 +745,19 @@ if not "!MM_NEED_PARTS!"=="0" (
   "%VENV_PY%" -m pip install -r requirements.txt --prefer-binary --disable-pip-version-check --timeout 5 --retries 0 2>"!MM_PIP_LOG!"
   if errorlevel 1 set "PIP_FAILED=1"
 
-  REM  Prove it once, here, where something changed. Loading the whole app to
-  REM  see if it loads was part of every start; now a start that finds it
-  REM  cannot load says so in its window and is repaired by the next one.
+  REM  A repair, or an install that failed, is proved by loading the whole
+  REM  app. That was part of every start; any other start that cannot load
+  REM  says so in its own window and is repaired by the next one.
   REM  The app itself, not `import tessellate`: that is a five-line package
   REM  and loads whatever is missing beneath it.
+  set "MM_PROVE="
+  if "!PIP_FAILED!"=="1" set "MM_PROVE=1"
+  if not "!MM_NEED_REPAIR!"=="0" set "MM_PROVE=1"
   set "MM_LOADS=1"
-  "%VENV_PY%" -c "import tessellate.api.app" >nul 2>nul
-  if errorlevel 1 set "MM_LOADS=0"
+  if defined MM_PROVE (
+    "%VENV_PY%" -c "import tessellate.api.app" >nul 2>nul
+    if errorlevel 1 set "MM_LOADS=0"
+  )
 
   if "!PIP_FAILED!"=="1" (
     if defined MM_LOG type "!MM_PIP_LOG!" >> "!MM_LOG!" 2>nul
