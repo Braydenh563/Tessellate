@@ -115,7 +115,7 @@
   }
 
   //: One Undo step for a run of typing in one notes field, however many saves it took (its words are read when undone).
-  function typedStep(s) {
+  function typedUndo(s) {
     const run = s.fresh;
     if (!run) return;
     s.fresh = null;
@@ -142,7 +142,7 @@
     try {
       const data = await apiJson(`/entries/${s.id}/meeting`, { method: "PUT", body: JSON.stringify(body), keepalive });
       settle(s, data);
-      typedStep(s);
+      typedUndo(s);
     } catch (error) {
       for (const part of parts) s.dirty.add(part);
       if (error.status !== 409) throw error;

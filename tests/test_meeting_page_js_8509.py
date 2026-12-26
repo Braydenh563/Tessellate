@@ -52,7 +52,9 @@ const el = () => ({ on: {}, value: "", setAttribute() {}, addEventListener(kind,
 
 
 def test_enter_adds_a_line_and_pasted_lines_are_one_each() -> None:
-    code = ADD_FIELD + _block("function addField(label, placeholder, add) {", "\n  }\n")
+    #: A pasted task box is read by the app's one reader of a task line.
+    lists = (JS_DIR / "markdown.js").read_text(encoding="utf-8").split("// MD-LISTS-BEGIN")[1].split("// MD-LISTS-END")[0]
+    code = lists + ADD_FIELD + _block("function addField(label, placeholder, add) {", "\n  }\n")
     call = (
         'const got = []; const field = addField("Add", "Add", (text) => got.push(text));'
         ' field.value = "  Ship  "; field.on.keydown({ key: "Enter", preventDefault() {} });'

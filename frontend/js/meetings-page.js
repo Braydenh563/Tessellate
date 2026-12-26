@@ -58,9 +58,10 @@
       if (said) put(said);
     });
     input.addEventListener("paste", (event) => {
-      const marker = /^\s*(?:[-*+]|\d{1,3}[.)])\s+(?:\[[ xX]\]\s*)?/;
+      //: A pasted bullet, number or task box is not part of the point.
+      const words = (line) => mdList.task(line)?.[2] ?? line.replace(/^\s*(?:[-*+]|\d{1,3}[.)])\s+/, "");
       const pasted = event.clipboardData?.getData("text/plain") || "";
-      const lines = pasted.split(/\r?\n/).map((line) => line.replace(marker, "").trim()).filter(Boolean);
+      const lines = pasted.split(/\r?\n/).map((line) => words(line).trim()).filter(Boolean);
       if (lines.length < 2 || input.value) return;
       event.preventDefault();
       lines.forEach(put);
