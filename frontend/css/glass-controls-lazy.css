@@ -8,12 +8,18 @@
 :root:not([data-glass="off"])[data-glass-controls="on"]:not([data-contrast="on"]) {
   /* A control floats over a bar. One that repeats down a list lies on its card: the light on its edges, no shadow of its
      own (175 of them floated on Notes, one over another). */
-  & :where(li, article, tr, .entry, [role="listitem"], [role="row"]) :where(button, .select-opener, .chip-interactive) {
+  & :where(li, article, tr, .entry, [role="listitem"], [role="row"]) :where(button),
+  & :where(li, article, tr, .entry, [role="listitem"], [role="row"]) :where(.select-opener),
+  & :where(li, article, tr, .entry, [role="listitem"], [role="row"]) :where(.chip-interactive) {
     --shadow-sm: 0 0 transparent;
   }
 
   /* The neutral controls: a ghost button with words or a glyph, a drop-down, a search box. */
-  & :where(button.ghost:not(.quiet, .place-link, .disclosure-row, .status-item, .dialog-head button, [aria-haspopup="menu"]), .select-opener, .chip-interactive, button.chip, .search-field) {
+  & :where(button.ghost:not(.quiet, .place-link, .disclosure-row, .status-item, .dialog-head button, [aria-haspopup="menu"])),
+  & :where(.select-opener),
+  & :where(.chip-interactive),
+  & :where(button.chip),
+  & :where(.search-field) {
     border: 1px solid var(--divider);
     background: color-mix(in srgb, var(--card) 80%, transparent);
     box-shadow:
@@ -40,14 +46,20 @@
   }
 
   /* Lights up: a brighter pane with a pool of light where the pointer is. */
-  & :where(button.ghost:not(.quiet, .place-link, .disclosure-row, .status-item, .dialog-head button, [aria-haspopup="menu"]), .select-opener, .chip-interactive, button.chip):is(:hover:enabled, :focus-visible) {
+  & :where(button.ghost:not(.quiet, .place-link, .disclosure-row, .status-item, .dialog-head button, [aria-haspopup="menu"])):is(:hover:enabled, :focus-visible),
+  & :where(.select-opener):is(:hover:enabled, :focus-visible),
+  & :where(.chip-interactive):is(:hover:enabled, :focus-visible),
+  & :where(button.chip):is(:hover:enabled, :focus-visible) {
     border-color: color-mix(in srgb, var(--ink) 26%, transparent);
     color: var(--ink);
     background-color: light-dark(color-mix(in srgb, white 62%, var(--card)), color-mix(in srgb, var(--ink) 5%, var(--card)));
   }
 
   /* Pressed: it sinks (01-forms-settings.css scales it 0.97) and the light moves to the lower edge. */
-  & :where(button.ghost:not(.quiet, .place-link, .disclosure-row, .status-item, .dialog-head button), .select-opener, .chip-interactive, button.chip):active:not(:disabled) {
+  & :where(button.ghost:not(.quiet, .place-link, .disclosure-row, .status-item, .dialog-head button)):active:not(:disabled),
+  & :where(.select-opener):active:not(:disabled),
+  & :where(.chip-interactive):active:not(:disabled),
+  & :where(button.chip):active:not(:disabled) {
     box-shadow:
       inset 0 2px 4px color-mix(in srgb, var(--ink) 24%, transparent),
       inset 0 -1px 0 var(--glass-highlight);
@@ -65,7 +77,9 @@
       var(--shadow-sm);
   }
 
-  & :where(button, .select-opener, .chip-interactive):disabled {
+  & :where(button):disabled,
+  & :where(.select-opener):disabled,
+  & :where(.chip-interactive):disabled {
     box-shadow: none;
     border-color: var(--divider);
   }
@@ -80,7 +94,8 @@
 
   /* A segmented control and the app's tabs: a well of glass, and the chosen one a lens that slides in it
      (shell-reminders.js `glideStrip`). The page's underline tabs keep their line. */
-  & :where(.seg, .segmented-control) {
+  & :where(.seg),
+  & :where(.segmented-control) {
     background-color: color-mix(in srgb, var(--card) 60%, transparent);
     box-shadow:
       inset 0 1px 3px color-mix(in srgb, var(--ink) 12%, transparent),
@@ -89,7 +104,8 @@
   /* The lens under the chosen one is the accent itself, lit from above and rimmed: its words are `--on-accent`
      (00-tokens-shell.css), so a pale tint left them near white on white, and it has to be the clearest thing in the
      bar. The flat looks keep their soft fill and dark words; Settings' own list keeps its soft ground too. */
-  &:not([data-flat]) :where(.seg, .segmented-control),
+  &:not([data-flat]) :where(.seg),
+  &:not([data-flat]) :where(.segmented-control),
   &:not([data-flat]) #tab-bar {
     --glide-fill: linear-gradient(color-mix(in srgb, white 10%, transparent), transparent 55%), color-mix(in srgb, var(--accent-surface) 94%, transparent);
     --glide-ring: inset 0 1px 0 var(--glass-highlight), inset 0 -1px 0 color-mix(in srgb, black 20%, transparent), var(--shadow-sm);
@@ -97,7 +113,8 @@
 
   /* Words on glass take the full ink: the muted grey fell under 4.5:1 once the pane lit (painted sweep). The
      chosen one keeps its accent ground clean of the press veil. */
-  & :where(.seg, .segmented-control) > :where(button, label):not(.active) {
+  & :where(.seg, .segmented-control) > :where(button):not(.active),
+  & :where(.seg, .segmented-control) > :where(label):not(.active) {
     color: var(--ink);
   }
   & :where(.seg, .segmented-control) > button:not(.active):is(:hover:enabled, :focus-visible) {
@@ -109,17 +126,25 @@
   }
 
   /* A switch: a track you can see into, and a bead of a knob (`::after`; `::before` is only its touch area). */
-  & :where(.checkbox-label > input[type="checkbox"]:not(.sr-only), .setting-check input[type="checkbox"], .check-row input[type="checkbox"], .semantic-toggle input[type="checkbox"]) {
+  & :where(.checkbox-label > input[type="checkbox"]:not(.sr-only)),
+  & :where(.setting-check input[type="checkbox"]),
+  & :where(.check-row input[type="checkbox"]),
+  & :where(.semantic-toggle input[type="checkbox"]) {
     box-shadow: inset 0 1px 3px color-mix(in srgb, var(--ink) 30%, transparent);
   }
-  & :where(.checkbox-label > input[type="checkbox"]:not(.sr-only), .setting-check input[type="checkbox"], .check-row input[type="checkbox"], .semantic-toggle input[type="checkbox"])::after {
+  & :where(.checkbox-label > input[type="checkbox"]:not(.sr-only))::after,
+  & :where(.setting-check input[type="checkbox"])::after,
+  & :where(.check-row input[type="checkbox"])::after,
+  & :where(.semantic-toggle input[type="checkbox"])::after {
     box-shadow:
       inset 0 1px 0 color-mix(in srgb, white 70%, transparent),
       var(--shadow-sm);
   }
 
   /* A menu keeps its solid ground and its "more below" shade (07-whiteboard-misc.css); the glass is its rim. */
-  & :where(.action-menu, .select-menu, .context-menu) {
+  & :where(.action-menu),
+  & :where(.select-menu),
+  & :where(.context-menu) {
     box-shadow: var(--glass-rim), var(--glass-shadow);
   }
 }

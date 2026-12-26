@@ -263,7 +263,8 @@
     //: The day's page carries the calendar whichever store holds it
     //: (DOCUMENTS_PLAN section 14); `timelineIsDailyNote` is what knows the set.
     if (timelineIsDailyNote(row)) glyph.className = "ph ph-calendar-dot";
-    mark.appendChild(glyph);
+    //: A plain note is the commonest row and says nothing by its icon: only what differs is drawn.
+    if (row.kind !== "note" || glyph.className !== `ph ${TIMELINE_KIND_GLYPHS.note || "ph-note"}`) mark.appendChild(glyph);
     return mark;
   };
 

@@ -537,6 +537,9 @@ def unsaid_reply(question: str, web_on: bool, *, web_pref: bool = False) -> str:
     return f"{lead}. If you meant it in general, turn on web search in [Settings](#/settings/websearch) to look it up."
 
 
+WEATHER_REPLY = "The weather is not something this app knows by itself. Turn on web search in [Settings](#/settings/websearch) to look it up."
+
+
 def general_reply(web_on: bool, *, web_pref: bool = False, by_choice: bool = False) -> str:
     """A question about the world with nothing in the notes. `web_on`: the web
     could run this turn and found nothing. `web_pref`: Settings has web on but

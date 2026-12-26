@@ -46,6 +46,9 @@ EXPECTED = {
     'attachment-actions.js': [
         '`Describing a file needs the local AI. ${AI_OFFLINE_HINT}.`',
     ],
+    'capture-ask-late.js': [
+        '"Reading is paused in Settings, What it knows about you."',
+    ],
     'capture-ask-more.js': [
         'voiceLine("failed", "read the clipboard") + " That part of the template is empty."',
     ],
@@ -157,9 +160,6 @@ EXPECTED = {
     'pick-row.js': [
         'shape.full || "That\'s as many as one message can carry."',
     ],
-    'questions-view.js': [
-        '"Reading is paused in Settings, What it knows about you."',
-    ],
     'settings-controls.js': [
         '"No skills found in that file."',
         '"No personas found in that file."',
@@ -209,7 +209,7 @@ EXPECTED = {
         '"That SVG was not exported from a board here, so it has no board inside it. Insert it as a picture instead."',
     ],
     'whiteboard-library.js': [
-        '"That file is too large to be a library (8 MB at most)."',
+        "`That file is too large to be a library (${mb} MB at most).`",
         '"That file is not a Tessellate library."',
     ],
     'whiteboard-map-marks.js': [

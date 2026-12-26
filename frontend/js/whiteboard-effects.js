@@ -217,8 +217,8 @@
 
   async function uploadPicture(file) {
     if (!file || !file.type?.startsWith("image/")) return null;
-    if (file.size > 50 * 1024 * 1024) {
-      toast("That picture is over 50 MB. Pick a smaller one.");
+    if (file.size > prefs.limits.upload_mb * 1024 * 1024) {
+      toast(`That picture is over ${prefs.limits.upload_mb} MB. Pick a smaller one.`);
       return null;
     }
     try {

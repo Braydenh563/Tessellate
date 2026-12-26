@@ -15,9 +15,11 @@ import re
 import shutil
 import socket
 import subprocess
+import sys
 import time
 import urllib.error
 import urllib.request
+from html.parser import HTMLParser
 from pathlib import Path
 
 import pytest
@@ -526,9 +528,12 @@ class TestSelfRepairStructure:
     def test_start_bat_relaunches_carry_mm_args(self):
         """start.bat's own MM_ARGS (captured from %* before :parse_args,
         see TestBatchFileRules) is the same fix already in place there;
-        the two self-repair relaunches just have to keep using it."""
-        text = _read(START_BAT)
-        assert text.count('call "!MM_SELF!" !MM_ARGS!') >= 3
+        every relaunch just has to keep using it. There are two: after an
+        update and after .venv was rebuilt. Putting back a missing package no
+        longer relaunches at all (L-general-8502): it does that and goes on."""
+        relaunches = re.findall(r'(?m)^\s*call "!MM_SELF!".*$', _read(START_BAT))
+        assert len(relaunches) == 2
+        assert {line.strip() for line in relaunches} == {'call "!MM_SELF!" !MM_ARGS!'}
 
 
 class TestSelfRepair:
@@ -604,9 +609,10 @@ class TestSelfRepair:
         real_pip = site_packages / "pip"
         for dist_info in site_packages.glob("pip-*.dist-info"):
             shutil.rmtree(dist_info)
-        if real_pip.exists():
-            shutil.rmtree(real_pip)
-        real_pip.mkdir()
+        # scripts/ready.py reads requirement lines with pip's own `packaging`.
+        for entry in real_pip.iterdir():
+            if entry.name != "_vendor":
+                shutil.rmtree(entry) if entry.is_dir() else entry.unlink()
         (real_pip / "__init__.py").write_text(
             '"""Stub pip - tests/conftest.py refuses the real one."""\n',
             encoding="utf-8",
@@ -645,7 +651,7 @@ if __name__ == "__main__":
         repo.mkdir()
         shutil.copy2(ROOT / "start.sh", repo / "start.sh")
         (repo / "start.sh").chmod(0o755)
-        for name in ("src", "frontend", "migrations"):
+        for name in ("src", "frontend", "migrations", "scripts"):
             shutil.copytree(ROOT / name, repo / name)
         for name in ("alembic.ini", "pyproject.toml", "requirements.txt", ".env.example"):
             shutil.copy2(ROOT / name, repo / name)
@@ -662,10 +668,7 @@ if __name__ == "__main__":
         (site_packages / "mm_test_editable.pth").write_text(
             str(repo / "src") + "\n", encoding="utf-8"
         )
-        req_hash = subprocess.run(
-            ["cksum", "requirements.txt"], cwd=repo, capture_output=True, text=True, check=True
-        ).stdout.split()[0]
-        (repo / ".venv" / ".mm_installed").write_text(req_hash, encoding="utf-8")
+        subprocess.run([str(venv_py), "scripts/ready.py", "--installed"], cwd=repo, check=True)
         healthy = subprocess.run(
             [str(venv_py), "-c", "import tessellate.api.app"], capture_output=True
         )
@@ -756,9 +759,7 @@ if __name__ == "__main__":
         assert up, "the app never came back up after the automatic repair:\n" + out
         # Repaired once, not in a loop, and said so in one line.
         assert out.count("looks broken - reinstalling") == 1, out
-        # The flag this run was started with survived the repair's own
-        # relaunch (see TestSelfRepairStructure.
-        # test_start_sh_reexecs_with_the_arguments_it_was_given).
+        # The flag this run was started with is still in force after it.
         assert "No browser will be opened (--no-browser)" in out, out
 
     def test_a_repair_that_does_not_fix_it_fails_once_with_no_loop(self, tmp_path):
@@ -947,11 +948,13 @@ class TestTheWindowsSplash:
         assert "TotalSeconds" in self.text
         assert '$($secs)s' in self.text
 
-    def test_there_are_five_tips_and_they_rotate_every_six_seconds(self):
+    def test_a_first_run_has_five_tips_and_they_rotate_every_six_seconds(self):
         t = self.text
         block = t[t.index("$tips = @(") : t.index("$tip  ", t.index("$tips = @("))]
         quoted = re.findall(r'^\s*"[^"]+",?\s*$', block, re.M)
-        assert len(quoted) == 4, quoted  # the fifth is the data folder, below
+        assert len(quoted) == 3, quoted
+        #: The other two: the first run's own, only without a .venv (an update showed it too), and the data folder.
+        assert block.count("The first run installs about 300 MB once.") == 1
         assert "as plain files you can copy" in t
         assert "TotalSeconds -ge 6" in t
 
@@ -1003,12 +1006,26 @@ class TestTheBrowserBootSplash:
         """In the markup, not made by boot-guard.js: it has to be there
         before first paint and survive a script that never runs, which is
         the case boot-guard.js itself exists for.
-
-        Source text: the fact is that the line is in the markup itself, before any script runs.
         """
-        html = _read(ROOT / "frontend" / "index.html")
-        assert 'class="boot-splash-tip"' in html
-        assert "Your notes never leave this computer." in html
+        tips = []
+
+        class Splash(HTMLParser):
+            open: list[str] = []
+
+            def handle_starttag(self, tag, attrs):
+                if tag not in ("img", "br", "input", "meta", "link"):
+                    self.open.append(f"{dict(attrs).get('class') or ''}")
+
+            def handle_endtag(self, tag):
+                if self.open:
+                    self.open.pop()
+
+            def handle_data(self, data):
+                if self.open and "boot-splash-tip" in self.open[-1].split() and any("boot-splash" in c.split() for c in self.open[:-1]):
+                    tips.append(data.strip())
+
+        Splash().feed(_read(ROOT / "frontend" / "index.html"))
+        assert tips and len(tips[0].split()) >= 4 and tips[0].endswith("."), "the splash has no tip line of its own"
 
     def test_the_tip_line_is_styled_in_the_first_stylesheet(self):
         css = _read(ROOT / "frontend" / "css" / "00-tokens-shell.css")
@@ -1036,12 +1053,18 @@ class TestOneDesignThreeSurfaces:
         html = _read(ROOT / "frontend" / "index.html")
         shared = "Your notes never leave this computer."
         assert shared in main and shared in ps1 and shared in html
-        for tip in (
-            "The command palette runs any command by name.",
-            "The first run installs about 300 MB once. Later starts take seconds.",
-        ):
-            assert tip in main, tip
-            assert tip in ps1, tip
+        tip = "The command palette runs any command by name."
+        assert tip in main and tip in ps1
+
+    def test_only_a_first_run_is_called_one(self):
+        """The splash named a first run on an update too (2026-12-26). It says so while there is no .venv, and the
+        loading page, which comes after every install, never does."""
+        first = "The first run installs about 300 MB once."
+        ps1 = _read(ROOT / "scripts" / "splash.ps1")
+        assert ps1.count(first) == 1
+        guard = ps1[:ps1.index(first)].splitlines()[-2]
+        assert '".venv"' in guard and "-not (Test-Path" in guard, guard
+        assert first not in _read(ROOT / "src" / "tessellate" / "launcher_loading.py")
 
     def test_the_loading_window_seeds_itself_from_the_launcher(self):
         main = _read(ROOT / "src" / "tessellate" / "__main__.py")
@@ -1497,3 +1520,113 @@ class TestTheActionFiles:
     @pytest.mark.parametrize("name", ACTION_BAT)
     def test_bat_files_are_crlf_on_disk(self, name):
         assert b"\r\n" in (ROOT / name).read_bytes()
+
+
+def test_a_restart_waits_for_the_old_copy_before_the_port_check():
+    """Source text: cmd cannot be run here (device-checks.yml runs it on Windows); before this wait the new
+    start.bat found the old copy answering, opened it and exited, leaving nothing running."""
+    bat = (ROOT / "start.bat").read_text(encoding="utf-8")
+    assert bat.index("if defined MM_RESTART_PID call :wait_for_old_copy") < bat.index("\ncall :port_check\n")
+    assert 'set "MM_NO_BROWSER=1"' in bat[bat.index('if /i "%~1"=="--restart-after"') :][:600]
+
+
+def _picked_python(tmp_path: Path, versions: dict[str, str]) -> str:
+    """What start.sh's `mm_find_python` picks when PATH holds exactly these fake interpreters."""
+    for name, version in versions.items():
+        fake = tmp_path / name
+        fake.write_text(f"#!/bin/sh\nexit {0 if version else 1}\n")
+        fake.chmod(0o755)
+    text = _read(ROOT / "start.sh")
+    body = text[text.index("mm_find_python() {") :]
+    body = body[: body.index("\n}") + 2]
+    run = subprocess.run(
+        [shutil.which("bash"), "-c", f'{body}\nPATH="{tmp_path}"; mm_find_python'], capture_output=True, text=True, check=False
+    )
+    return run.stdout.strip()
+
+
+@pytest.mark.skipif(sys.platform == "win32", reason="start.sh")
+class TestStartShPicksATestedPython:
+    """As start.bat does: 3.13, 3.12, 3.11 before a newer untested `python3` (L-general-7770)."""
+
+    def test_a_tested_version_beats_a_newer_python3(self, tmp_path):
+        assert _picked_python(tmp_path, {"python3": "3.14", "python3.12": "3.12", "python3.11": "3.11"}) == "python3.12"
+
+    def test_python3_when_no_tested_name_is_there(self, tmp_path):
+        assert _picked_python(tmp_path, {"python3": "3.14", "python": "3.14"}) == "python3"
+
+    def test_a_name_that_does_not_run_is_passed_over(self, tmp_path):
+        # A pyenv shim for a version that is not selected exists and exits 1.
+        assert _picked_python(tmp_path, {"python3.13": "", "python3": "3.12"}) == "python3"
+
+    def test_every_use_of_a_system_python_asks_it(self):
+        text = _read(ROOT / "start.sh")
+        assert text.count("$(mm_find_python)") == 2
+        assert "PYTHON=python3" not in text and "py=python3" not in text
+
+
+class TestBatMarksSurviveDelayedExpansion:
+    """`[!]` under delayed expansion: `^^!` unquoted, `^!` inside quotes. Real cmd printed `[ESC` for the unquoted `^!`
+    on eight lines of start.bat (device-checks run 51946324547); packaging/device_check.py bat-marks runs each on Windows."""
+
+    def test_every_mark_in_every_bat_has_the_carets_its_quoting_needs(self):
+        wrong, seen = [], 0
+        for bat in sorted(ROOT.glob("*.bat")):
+            for number, line in enumerate(_read(bat).splitlines(), 1):
+                if line.lstrip().lower().startswith("rem"):
+                    continue
+                for mark in re.finditer(r"\[(\^*)!\]", line):
+                    seen += 1
+                    quoted = line[: mark.start()].count('"') % 2 == 1
+                    if mark.group(1) != ("^" if quoted else "^^"):
+                        wrong.append(f"{bat.name}:{number} {line.strip()[:60]}")
+        assert seen >= 9, "the marks moved: this check no longer sees them"
+        assert not wrong, "\n".join(wrong)
+
+
+#: What Finder does for `make alias file`: it names the alias "start.sh alias" unless given a name, and says where an
+#: alias points. Real macOS printed "Alias created" and the dry run found none (device-checks run 51944330516).
+_FAKE_FINDER = r"""#!/bin/bash
+script="$2"
+if [[ "$script" == *"make alias file"* ]]; then
+  name="start.sh alias"
+  [[ "$script" =~ name:\"([^\"]+)\" ]] && name="${BASH_REMATCH[1]}"
+  [ -e "$HOME/Desktop/$name" ] && exit 1
+  [[ "$script" =~ POSIX\ file\ \"([^\"]+)\" ]] && echo "${BASH_REMATCH[1]}" > "$HOME/Desktop/$name"
+  exit 0
+fi
+[[ "$script" =~ alias\ file\ \"([^\"]+)\" ]] && cat "$HOME/Desktop/${BASH_REMATCH[1]}"
+"""
+
+
+@pytest.mark.skipif(sys.platform == "win32", reason="start.sh")
+class TestMacShortcutIsFoundByTheUninstaller:
+    def _mac(self, tmp_path: Path) -> tuple[Path, Path, dict]:
+        repo = _scratch_repo(tmp_path)
+        bin_dir, home = tmp_path / "bin", tmp_path / "home"
+        bin_dir.mkdir()
+        (home / "Desktop").mkdir(parents=True)
+        for name, body in (("uname", "#!/bin/sh\necho Darwin\n"), ("osascript", _FAKE_FINDER)):
+            (bin_dir / name).write_text(body)
+            (bin_dir / name).chmod(0o755)
+        return repo, home / "Desktop", dict(os.environ, HOME=str(home), PATH=f"{bin_dir}{os.pathsep}{os.environ['PATH']}")
+
+    def _run(self, repo: Path, env: dict, *args: str) -> str:
+        done = subprocess.run(["bash", *args], cwd=repo, env=env, capture_output=True, text=True, timeout=120, check=False)
+        assert done.returncode == 0, done.stdout + done.stderr
+        return done.stdout
+
+    def test_the_alias_it_makes_is_the_one_the_dry_run_lists(self, tmp_path):
+        repo, desktop, env = self._mac(tmp_path)
+        for _ in range(2):  # a second --shortcut replaces the first rather than failing
+            assert "on your Desktop" in self._run(repo, env, "./start.sh", "--shortcut")
+        assert [p.name for p in desktop.iterdir()] == ["Tessellate"]
+        assert str(desktop / "Tessellate") in self._run(repo, env, "./uninstall.sh", "--dry-run", "--shortcuts")
+
+    def test_an_alias_an_earlier_version_named_is_listed_only_when_it_is_this_copy(self, tmp_path):
+        repo, desktop, env = self._mac(tmp_path)
+        old = desktop / "start.sh alias"
+        old.write_text(f"{repo}/start.sh\n")
+        assert str(old) in self._run(repo, env, "./uninstall.sh", "--dry-run", "--shortcuts")
+        old.write_text("/somewhere/else/start.sh\n")
+        assert str(old) not in self._run(repo, env, "./uninstall.sh", "--dry-run", "--shortcuts")

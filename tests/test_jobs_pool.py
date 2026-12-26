@@ -25,7 +25,6 @@ from tests._wait import Patience
 def joins_offered(monkeypatch):
     """Every `Thread.join` timeout asked for while the fixture is live (L-general-70):
     a shutdown's budget is the waits it allows itself, not a loaded runner's clock."""
-    import threading
 
     offered: list = []
     real = threading.Thread.join

@@ -22,6 +22,7 @@ from __future__ import annotations
 import re
 from datetime import date, datetime, timedelta
 
+from tessellate.core import task_line
 from tessellate.ai import composer_mermaid as cm
 from tessellate.ai import composer_mermaid_more_kinds as kinds
 from tessellate.core.lazyre import lazy_compile
@@ -128,12 +129,12 @@ def _count(n: int, one: str, many: str = "") -> str:
     return f"{n} {one if n == 1 else many or one + 's'}"
 
 
-_BY_RULE = "drawn by plain rule with no model"
+_BY_RULE = "drawn without a model"
 
 
 # --- kanban ------------------------------------------------------------------------------------
 
-_BOX = re.compile(r"^\s{0,12}(?:[-*+]|\d{1,3}[.)])\s+\[([ xX])\]\s+(\S.*)$")
+_BOX = re.compile(task_line.named())
 _BULLET = re.compile(r"^\s{0,12}(?:[-*+]|\d{1,3}[.)])\s+(\S.*)$")
 _DOING = re.compile(r"\s*[(\[]?\b(?:in progress|doing|started|underway|wip)\b[)\]]?\s*", re.I)
 _COLUMN = (("To do", r"to ?-?do|todo|backlog|next|open"), ("Doing", r"doing|in progress|started|underway|wip"), ("Done", r"done|finished|complete[d]?"))

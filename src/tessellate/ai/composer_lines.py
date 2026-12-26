@@ -55,7 +55,7 @@ CLOSERS: tuple[Cand, ...] = (
     c("Want me to dig further?", "w"), c("Tell me if I should look deeper.", "w"), c("That is the lot for now.", "w"),
     c("Anything else?", "t"), c("More on request.", "t"), c("Ask for detail.", "t"),
     c("Further detail is available on request.", "f"), c("Let me know if anything else is needed.", "f"),
-    c("I can expand on any of these.", "f"), c("Please say if you would like more.", "f"),
+    c("I can expand on any of these.", "f"), c("Say if you would like more.", "f"),
     c("Poke me if you want the long version.", "p"), c("That is the whole pile, for now.", "p"), c("More where that came from, if you like.", "p"),
     c("Shout if you want the deep dive.", "p"),
     c("One thing at a time is enough. Pick one and I will stay on it.", "w", "S"), c("You do not have to do it all today.", "w", "S"),
@@ -230,14 +230,14 @@ FRAMES: dict[str, tuple[Cand, ...]] = {
         c("Which note should I {what}? Open one and ask again, or name it.", "w"), c("I need a note to {what}. Name one, or open it first.", "w"),
         c("Which note do you want to {what}? Open it, or say its name.", "w"),
         c("Which note to {what}? Name it or open it.", "t"), c("A note to {what}: name one.", "t"),
-        c("Please name the note I should {what}, or open it first.", "f"), c("To {what}, I need a note; please name one or open it.", "f"),
+        c("Name the note I should {what}, or open it first.", "f"), c("To {what}, I need a note; name one or open it.", "f"),
         c("Pick a note and I will {what}. Name it or open it.", "p"), c("Point me at a note to {what}.", "p"),
     ),
     "study_which_source": (
         c("What should I {what}? Name a topic, a category, a tag or a note.", "w"),
         c("Happy to. Which topic should I {what}? A category, a tag or one note works too.", "w"),
         c("Which topic, category, tag or note should I {what}?", "t"), c("A topic, category, tag or note to {what}?", "t"),
-        c("Please name a topic, a category, a tag or a note for me to {what}.", "f"),
+        c("Name a topic, a category, a tag or a note for me to {what}.", "f"),
         c("Which topic would you like me to {what}? A category, a tag or a single note also works.", "f"),
         c("Pick a topic, a category, a tag or a note to {what}.", "p"),
         c("Name your subject: a topic, a category, a tag or a note to {what}.", "p"),
@@ -354,7 +354,7 @@ FRAMES: dict[str, tuple[Cand, ...]] = {
         c("No need to apologise. What would you like to try?", "w"), c("Not at all. Ask it another way and I will look again.", "w"),
         c("It's completely fine. What can I do for you?", "w"), c("Don't worry about it. Let's try again.", "w"), c("That's okay. What are you looking for?", "w"),
         c("It's fine. Go on.", "t"), c("No harm. Again?", "t"), c("All good.", "t"), c("Fine. What next?", "t"),
-        c("There is nothing to apologise for. How may I help?", "f"), c("No apology is necessary. Please continue.", "f"), c("That is quite all right. What would you like next?", "f"),
+        c("There is nothing to apologise for. How may I help?", "f"), c("No apology is necessary. Continue.", "f"), c("That is quite all right. What would you like next?", "f"),
         c("Pah, no harm done. Where were we?", "p"), c("Forgiven before you finished typing. What next?", "p"), c("Apology accepted, notebook still intact.", "p"),
         c("It really is fine, you are juggling a lot. Take your time.", "w", "S"), c("No worries, a rough moment is allowed. Let's get it sorted.", "w", "U"),
     ),
@@ -385,7 +385,7 @@ FRAMES: dict[str, tuple[Cand, ...]] = {
         c("Good. Anything else?", "w"), c("All right. What next?", "w"), c("Noted. Ask whenever you like.", "w"), c("Okay. I am here when you need me.", "w"),
         c("Understood. Just say what you want to look up.", "w"), c("Glad that worked. What else?", "w", "H"),
         c("Okay.", "t"), c("Noted.", "t"), c("Next?", "t"), c("Ready when you are.", "t"),
-        c("Understood. Please let me know what else you need.", "f"), c("Very good. I remain at your disposal.", "f"), c("Noted. How may I help next?", "f"),
+        c("Understood. Let me know what else you need.", "f"), c("Very good. I remain at your disposal.", "f"), c("Noted. How may I help next?", "f"),
         c("Roger that. Notebook stays open.", "p"), c("Cool cool. What are we hunting next?", "p"), c("Filed under done. What now?", "p"),
         c("Okay, one thing down. What is next on your list?", "w", "S"),
     ),
@@ -443,14 +443,14 @@ FRAMES: dict[str, tuple[Cand, ...]] = {
     "act_ask": (
         c("I need a little more for that: {missing}.", "w"), c("Almost there. {missing}?", "w"), c("Before I do it, {missing}.", "w"),
         c("Need: {missing}.", "t"), c("{missing}?", "t"),
-        c("To proceed I require {missing}.", "f"), c("Please provide {missing} so that I can proceed.", "f"),
+        c("To proceed I require {missing}.", "f"), c("Provide {missing} so that I can proceed.", "f"),
         c("One gap left: {missing}.", "p"), c("I am missing one thing: {missing}.", "p"),
     ),
     "act_baddate": (
         c("I could not read “{said}” as a date or time. Try something like “tomorrow at 9” or “Friday 3pm”.", "w"),
         c("“{said}” did not read as a date to me. A day and a time, like “Friday at 3pm”, works best.", "w"),
         c("Could not read “{said}” as a date. Try “tomorrow 9am”.", "t"), c("Date unclear: “{said}”.", "t"),
-        c("“{said}” could not be read as a date or time; please give a day and a time, for example “Friday at 3pm”.", "f"),
+        c("“{said}” could not be read as a date or time; give a day and a time, for example “Friday at 3pm”.", "f"),
         c("I was unable to interpret “{said}” as a date. A day and a time will do.", "f"),
         c("“{said}” has me stumped as a date. Give me a day and a time and I will set it.", "p"),
         c("I cannot make a date out of “{said}”. Try “Friday at 3pm”.", "p"),
@@ -494,7 +494,7 @@ FRAMES: dict[str, tuple[Cand, ...]] = {
     "card_gone": (
         c("That card is no longer open, so nothing was done. Ask again and I will set it up.", "w"), c("That card has closed, so I did nothing. Ask me again and I will set it up.", "w"), c("That card is not open any more, so nothing was done. Ask again and I will set it up.", "w"),
         c("Card closed. Nothing done. Ask again.", "t"), c("That card is gone, so nothing was done.", "t"), c("No open card, so nothing ran. Ask again.", "t"),
-        c("That card is no longer open and no action was taken. Please ask again and it will be set up.", "f"), c("The card has expired, so nothing was done. Ask again to set it up.", "f"),
+        c("That card is no longer open and no action was taken. Ask again and it will be set up.", "f"), c("The card has expired, so nothing was done. Ask again to set it up.", "f"),
         c("That card has slipped away and nothing was done. Ask again and I will set it up.", "p"), c("The card is closed and nothing happened. Ask me again and I will set it up.", "p"),
     ),
     "none_week": (
@@ -529,7 +529,7 @@ SOCIAL_HEADS: dict[str, tuple[Cand, ...]] = {
     "how": _heads(w="All good here.|Doing well, thanks.|Fine, thank you.|Steady and ready.|Glad you asked.", t="Fine.|Good.|Ready.|All well.",
                   f="I am well, thank you.|Quite well, thank you.|In good order, thank you.|Very well.", p="Pages crisp, pencils sharp.|Living my best notebook life.|Never better.|Shelves tidy, ink full."),
     "sorry": _heads(w="No need to apologise.|Not at all.|It's completely fine.|Don't worry about it.|That's okay.", t="Fine.|No harm.|All good.|Forget it.",
-                    f="There is nothing to apologise for.|No apology is necessary.|That is quite all right.|Please think nothing of it.",
+                    f="There is nothing to apologise for.|No apology is necessary.|That is quite all right.|Think nothing of it.",
                     p="Forgiven before you finished typing.|Pah, no harm done.|Apology accepted.|Already forgotten."),
     "laugh": _heads(w="Glad something made you smile.|Good to hear.|Glad you found that funny.|Heh.|Nice to hear a laugh.", t="Ha.|Heh.|Good.|Funny.",
                     f="I am pleased that amused you.|Delighted to be of amusement.|Most agreeable.|Quite so.", p="Ha, I will be here all week.|Comedy break over.|Tell me I am funny again.|Ba dum tss."),
@@ -543,12 +543,12 @@ SOCIAL_HEADS: dict[str, tuple[Cand, ...]] = {
 }
 SOCIAL_TAILS: dict[str, tuple[Cand, ...]] = {
     "*": (*_heads(w="What can I find for you?|Anything you want to look up?|Tell me what you need from your notes.|Ask whenever you like.|Your notes are ready when you are.|What shall we look at?",
-                  t="Next?|What do you need?|Ask away.|Go on.|More?", f="How may I assist with your notes?|What would you like to review?|Please say what you need.|I remain at your disposal.",
+                  t="Next?|What do you need?|Ask away.|Go on.|More?", f="How may I assist with your notes?|What would you like to review?|Say what you need.|I remain at your disposal.",
                   p="What are we digging up?|Where shall the notebook take us?|Point me at a page.|What is the hunt?"),
           c("We can take it one thing at a time.", "w", "SU"), c("Tell me what is most pressing and we will start there.", "w", "S"), c("What can I take off your plate?", "w", "S"),
           c("One item first.", "t", "S"), c("Take it in order, and I will keep pace.", "f", "S")),
     "confused": _heads(w="Which part should I look at again?|Ask it another way and I will redo it.|Name the note you mean and I will start there.|Tell me which bit lost you.",
-                       t="Which part?|Say it another way.|Name the note.|Try again.", f="Which point should I clarify?|Please rephrase and I will try again.|Please name the note you mean.|Which part was unclear?",
+                       t="Which part?|Say it another way.|Name the note.|Try again.", f="Which point should I clarify?|Rephrase and I will try again.|Name the note you mean.|Which part was unclear?",
                        p="Point at the knot and I will unpick it.|Which bit shall I untangle?|Say it another way and I will have another go.|Name the page and I will start there."),
 }
 
@@ -578,9 +578,9 @@ SOCIAL_HEADS.update({
 })
 SOCIAL_TAILS.update({
     "insult": _heads(w="Tell me what you were after, in any words.|Could you try asking another way?|Name the note and I will start there.|Let me have another go.", t="Again?|Say it another way.|What did you need?|Try me again.",
-                     f="Please describe what you need and I will try again.|Shall we try another approach?|Please rephrase and I shall retry.|What would be most useful?", p="Give me another swing.|Say it differently and I will try harder.|Point at the page you wanted.|Round two?"),
+                     f="Describe what you need and I will try again.|Shall we try another approach?|Rephrase and I shall retry.|What would be most useful?", p="Give me another swing.|Say it differently and I will try harder.|Point at the page you wanted.|Round two?"),
     "emotion": (*_heads(w="Take whatever time you need.|I can list today's plans, or you could jot down what's on your mind.|I'm here when you want to look something up.|Tell me what would help.", t="Here when needed.|Plans for today?|Note it down?|Say what helps.",
-                        f="Take whatever time you need.|I can list today's plans, or you may note down what is on your mind.|I am available whenever you are ready.|Please say what would be useful.",
+                        f="Take whatever time you need.|I can list today's plans, or you may note down what is on your mind.|I am available whenever you are ready.|Say what would be useful.",
                         p="I will keep the notebook warm.|Shall we do one small thing from your list?|Jot it down and I will hold the page.|Say the word and I will fetch today's plans."),
                 c("We can take it one thing at a time.", "w", "SU"), c("Tell me what is most pressing and we will start there.", "w", "S")),
     "who": _heads(w="With no model running I answer from your notes in their own words.|I find things in your notes and say what they say.|Connect a model and I can write as well.|Ask me when something is, or what you decided.",
@@ -592,9 +592,9 @@ SOCIAL_TAILS.update({
     "joke": _heads(w="If you saved one, ask me for it.|If one of your notes has a good one, I can find it.|Want me to search your notes for a joke?|Finding your notes is what I do.", t="Search your notes for one?|I only report notes.|Saved one? Ask.|Ask about a note.",
                    f="A joke recorded in your notes can be found on request.|I report what your notes contain.|Shall I search your notes for one?|Locating your notes is what I do.", p="Saved a good one? I will fetch it.|Shall I rummage your notes for a joke?|Your notes may be funnier than I am.|Ask for a note instead."),
     "unclear": _heads(w="Try a word or two about what you need.|Ask about a note, a date or a list.|What did you mean to ask?|You could start with “what's on today”.", t="Try again.|A word or two?|Ask about a note.|What do you need?",
-                      f="Please try again in a few words.|What would you like to find?|Please ask about a note, a date or a reminder.|You could begin with “what is on today”.", p="Say it again with words.|What did you mean to ask?|Ask about a note and I will cheer up.|Try “what's on today”."),
+                      f="Try again in a few words.|What would you like to find?|Ask about a note, a date or a reminder.|You could begin with “what is on today”.", p="Say it again with words.|What did you mean to ask?|Ask about a note and I will cheer up.|Try “what's on today”."),
     "test": _heads(w="Ask me something real whenever you like.|Try “what's on today” or “remind me to call the dentist on Friday”.|Everything runs on this computer, and I can answer from your notes right now.|Say “what can you do” for the short tour.",
-                   t="Ask something.|Next?|Notes ready.|Try “what's on today”.", f="Ask about a note, a date or a reminder to continue.|Please state what to find.|Answers are drawn from your notes, with the source shown.|Say “what can you do” for a summary of the available functions.",
+                   t="Ask something.|Next?|Notes ready.|Try “what's on today”.", f="Ask about a note, a date or a reminder to continue.|State what to find.|Answers are drawn from your notes, with the source shown.|Say “what can you do” for a summary of the available functions.",
                    p="Ask me something real.|Try “what's on today”.|Say “what can you do” for the tour.|What shall we dig up?"),
     "nothing": (*_heads(w="Could you put it another way?|Is there a word you might have used in the note?|Do you remember roughly when you wrote it?|Which note might it be in?|Want to try a different word?",
                         t="Another word?|Which note?|When did you write it?|Rephrase?", f="Could you rephrase the question?|Which entry might contain it?|Do you recall approximately when it was recorded?|Would a different wording help?",
@@ -640,7 +640,7 @@ FRAMES["social_emotion"] = (
 FRAMES["social_insult"] = (
     c("Fair. I can do better.", "w"), c("Point taken. Tell me what you were after, in any words, and I'll have another go.", "w"),
     c("Fair. Again?", "t"), c("Sorry, that one's on me.", "t"),
-    c("My apologies. Please describe what you need and I will try again.", "f"), c("Understood. I will try to do better.", "f"),
+    c("My apologies. Describe what you need and I will try again.", "f"), c("Understood. I will try to do better.", "f"),
     c("Ouch. Give me another swing and I will do better.", "p"), c("Fair hit.", "p"),
 )
 FRAMES["social_joke"] = (
@@ -652,13 +652,13 @@ FRAMES["social_joke"] = (
 FRAMES["social_unclear"] = (
     c("Not sure what that was. Ask me about a note, a date or a reminder.", "w"), c("Hmm, that looks like a stray key or two.", "w"),
     c("Not words. Try again?", "t"), c("Missed that.", "t"),
-    c("The message was not recognised. You could begin with “what is on today”.", "f"), c("I did not understand that. Please ask about a note, a date or a reminder.", "f"),
+    c("The message was not recognised. You could begin with “what is on today”.", "f"), c("I did not understand that. Ask about a note, a date or a reminder.", "f"),
     c("My decoder gave up. Say it again with words.", "p"), c("Gibberish detected.", "p"),
 )
 FRAMES["social_test"] = (
     c("Loud and clear. Try “what's on today” or “remind me to call the dentist on Friday”.", "w"), c("All good on my end. What would you like to find?", "w"),
     c("Received. Notes ready.", "t"), c("Working.", "t"),
-    c("All systems are working. What should be located?", "f"), c("Working as expected. Please state what to find.", "f"),
+    c("All systems are working. What should be located?", "f"), c("Working as expected. State what to find.", "f"),
     c("Mic check passed. Ask me something real.", "p"), c("Testing, testing, and it works.", "p"),
 )
 FRAMES["social_nothing"] = (

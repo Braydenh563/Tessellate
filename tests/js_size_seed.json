@@ -46,7 +46,6 @@
  "graph-worker.js::quadCharge": 185,
  "graph.js::initGraphMinimap": 160,
  "icon-picker.js::openIconPicker": 351,
- "library-create-skills.js::skillCard": 162,
  "library-render.js::libraryActions": 241,
  "library-render.js::renderLibrary": 222,
  "library-selectbars.js::arrow": 353,

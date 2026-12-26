@@ -149,7 +149,8 @@
   margin-block: 0 0.6em;
 }
 
-.print-flow :is(h1, h2, h3, h4, h5, h6):where(.print-heading) + * {
+/* What follows a heading, marked by print-pages.js: `heading + *` names nothing, and every insert in the app paid for it. */
+.print-flow .print-after {
   margin-block-start: 0;
 }
 

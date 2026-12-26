@@ -125,7 +125,7 @@ process.stdout.write(JSON.stringify({ next, leaving }));
 def test_regenerate_retargets_the_live_sketch_rather_than_rebuilding_it():
     body = SOURCE[SOURCE.index("async function renderArtWidget(body)") :]
     body = body[: body.index("\nfunction startArt")]
-    regen = body[body.index('"ph:dice-five Regenerate"') :]
+    regen = body[body.index('"ph:dice-five {name:rearrange}"') :]
     regen = regen[: regen.index("Save PNG")]
     assert "artInstance.regenerate()" in regen and "remove()" not in regen
     save = body[body.index('"ph:floppy-disk Save PNG"') :]

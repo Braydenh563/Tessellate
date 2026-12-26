@@ -103,6 +103,9 @@ def _the_guides(req: _StreamRequest) -> bool:
     #: "Notebook stats" is a listing said by its name, which Chat's own readers draw with a model up or not.
     if not req.choice.sure and not question_source.ASKS.match(req.question):
         return False
+    #: "Does a reminder repeat every week" is how one works, which Chat's readers would answer with a list of them.
+    if intent.asks_the_kind(req.question):
+        return True
     #: After any other turn the follow-on readers take "it" in "how do I make flashcards for it" for the last note.
     return bool(req.choice.before or req.history) or not (req.body.composer_only or req.body.answer_from == "notes" or not req.ollama.is_running())
 

@@ -32,6 +32,26 @@ def dates_of(session: Session, entry_ids: list[int]) -> list[EntryDate]:
     return list(session.scalars(select(EntryDate).where(EntryDate.entry_id.in_(entry_ids)).order_by(EntryDate.id)))
 
 
+def dates_from(session: Session, since_wall: datetime) -> list[tuple[EntryDate, Entry]]:
+    """Every day a note of your own names on or after `since_wall`, soonest first: a week or a year is too loose to be a
+    day, and a page saved from the web, a draft, a board and an archived note are not your plans."""
+    query = (
+        select(EntryDate, Entry)
+        .join(Entry, Entry.id == EntryDate.entry_id)
+        .where(
+            EntryDate.at >= since_wall,
+            EntryDate.precision.not_in(("week", "year")),
+            *visible_notes().whereclause.clauses,
+            Entry.is_draft.is_(False),
+            Entry.is_board.is_(False),
+            Entry.archived_at.is_(None),
+            Entry.source_url.is_(None),
+        )
+        .order_by(EntryDate.at, EntryDate.id)
+    )
+    return [(row[0], row[1]) for row in session.execute(query)]
+
+
 def space_names(session: Session) -> dict[str, str]:
     return {space.id: space.name for space in session.scalars(select(Space))}
 

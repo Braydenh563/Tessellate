@@ -33,7 +33,7 @@
     actions.className = "row empty-actions";
     const make = document.createElement("button");
     make.type = "button";
-    make.className = "small";
+    make.className = "ghost small";
     make.append(contactIcon("ph-plus"), " New contact");
     make.dataset.emptyAction = "new-contact";
     actions.appendChild(make);
@@ -99,7 +99,8 @@
       }
     }
     if (!found.has(contactsFilter)) contactsFilter = "";
-    const refocus = nounCount.keepChip(box);
+    //: The Library.s own helper: not there when a contact was opened before the Library ever was.
+    const refocus = nounCount.keepChip?.(box);
     box.classList.toggle("hidden", !found.size);
     const byCount = [...found].sort((a, b) => b[1].n - a[1].n || a[1].words.localeCompare(b[1].words));
     box.replaceChildren(
@@ -212,8 +213,8 @@
     const all = body.contacts || [];
     const rows = contactFilters(all);
     nounCount.dock?.("library-contacts", rows.length, "contact", undefined, body.total || all.length);
-    //: With none, the empty state's New contact is the one button (as on Documents and Images).
-    if (!q) for (const id of ["contacts-new", "contacts-web"]) $(id)?.classList.toggle("hidden", !(body.total || all.length));
+    //: No web to see until someone is in it.
+    if (!q) $("contacts-web")?.classList.toggle("hidden", !(body.total || all.length));
     const { nodes, order } = contactItems(rows);
     list.replaceChildren(...(rows.length ? nodes : [q && body.total ? contactsNoMatch(q) : contactsEmpty()]));
     renderContacts.drawn?.(order, body.total || all.length, q);
@@ -767,7 +768,52 @@
     });
   }
 
+  //: A link between two contacts (L-general-6352), made and taken off with Undo. A link made again has a new number.
+  //: Drawn again only while a contact is on screen: an Undo pressed elsewhere opens nothing.
+  const redrawContact = (id) => (document.querySelector(".contact-card, .contact-pane-head") ? openContact(id) : null);
+
+  async function relateContact(page, kind) {
+    const other = await joinContact.pick({ title: "Link a contact", about: `Who they are to “${page.name}”.`, but: page.id, none: "A second contact shows up here." });
+    if (!other) return;
+    const base = `/contacts/${page.id}/relations`;
+    let id = null;
+    const add = async () => {
+      id = (await apiJson(base, { method: "POST", body: JSON.stringify({ other_id: other.id, kind }) })).relation_id;
+      await redrawContact(page.id);
+    };
+    const drop = async () => {
+      await apiJson(`${base}/${id}`, { method: "DELETE" });
+      await redrawContact(page.id);
+    };
+    try {
+      await add();
+    } catch (error) {
+      return toast(error.message, true);
+    }
+    offerUndo(`Linked “${other.name}” and “${page.name}”`, "Linked.", drop, add);
+  }
+
+  async function unrelateContact(page, relation) {
+    const base = `/contacts/${page.id}/relations`;
+    let id = relation.relation_id;
+    const add = async () => {
+      id = (await apiJson(base, { method: "POST", body: JSON.stringify({ other_id: relation.id, kind: relation.kind }) })).relation_id;
+      await redrawContact(page.id);
+    };
+    const drop = async () => {
+      await apiJson(`${base}/${id}`, { method: "DELETE" });
+      await redrawContact(page.id);
+    };
+    try {
+      await drop();
+    } catch (error) {
+      return toast(error.message, true);
+    }
+    offerUndo(`Took off the link with “${relation.name}”`, "Link taken off.", add, drop);
+  }
+
   Object.assign(ContactPage.on, { call: contactCall, log: openInteractionEditor, leave: () => contactClose?.() });
+  Object.assign(ContactPage.on, { relate: relateContact, unlink: unrelateContact });
 
   //: The file's whole surface: what other files and the stand-ins call.
   SURFACES.wire("contacts-sort", "change", (event) => {

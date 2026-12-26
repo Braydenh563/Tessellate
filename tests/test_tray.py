@@ -102,7 +102,7 @@ def test_restart_never_hands_windows_an_unquoted_argv(monkeypatch):
 
 
 def test_the_menu_has_the_items_it_advertises():
-    for label in ("Open Tessellate", "New note", "View Logs", "Restart", "Quit"):
+    for label in ("Open Tessellate", "New note", "View logs", "Restart", "Quit"):
         assert f'pystray.MenuItem("{label}"' in SOURCE, label
 
 
@@ -198,7 +198,8 @@ def test_quit_and_restart_stop_background_work_before_exiting():
         # `rindex`, not `index`: the comment above the call names it too, and
         # matching the prose instead of the code is how this test would pass
         # for a version that stops nothing.
-        exit_call = "os._exit(0)" if callback == "_tray_quit" else "_replace_process(argv)"
+        # `_leave` is `os._exit` with the notebook's lock let go (tests/test_instance_lock.py runs it).
+        exit_call = "_leave()" if callback == "_tray_quit" else "_replace_process(argv)"
         assert block.index("_stop_background_work()") < block.rindex(exit_call), callback
 
 

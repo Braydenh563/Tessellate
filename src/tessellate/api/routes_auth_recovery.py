@@ -11,8 +11,8 @@ from pathlib import Path
 from fastapi import APIRouter, Depends, Header, HTTPException, Request, Response
 from pydantic import BaseModel, Field
 from sqlalchemy.orm import Session
+from tessellate.core.passwords import hash_password, new_password_problem, password_warning
 from tessellate.core import (
-    mcp_clients,
     crypto,
     desktop_dialog,
     hellostore,
@@ -20,36 +20,32 @@ from tessellate.core import (
     reset_code,
     pinstore,
     sealed_rekey,
-    sync_state,
     vault,
 )
 from tessellate.core.config import ConfigManager
 from tessellate.core.deps import get_config, get_session
 from tessellate.entry import manager_private
-from tessellate.api.this_computer import this_computer_only
+from tessellate.api.this_computer import runs_on_this_computer
 from tessellate.repo import auth as auth_repo
 from tessellate.api import routes_auth as _base  # patched on the original by tests: read late
 from tessellate.api.routes_auth import (
     MAX_PASSWORD_CHARS,
     PasswordBody,
     _clear_unlock_failures,
+    _check_current_password,
     _client_key,
     _from_this_computer,
     _get_user,
     _grant_media,
-    _hash_password,
     _iso,
     _issue_token,
     _media_tickets,
-    _new_password_problem,
     _owner_seen,
-    _password_matches,
     _refuse_if_throttled,
     _revoke_media,
     _unlock_failed,
     _unlock_succeeded,
     end_every_session,
-    password_warning,
     require_unlock,
 )
 
@@ -116,17 +112,7 @@ def rotate_vault_key(
     leaves the OLD key and OLD ciphertext exactly as they were; there is no
     step where a note is only half-migrated.
     """
-    user = _get_user(session)
-    if user is None:
-        raise HTTPException(status_code=400, detail="No password is set yet. Set one up first.")
-    # SEC-04 (audit 2026-10-05): the unlock throttle, or a session that never
-    # gave the password (sign-in off) could guess it here at bcrypt speed.
-    client = _client_key(request)
-    _refuse_if_throttled(client)
-    if not _password_matches(body.current_password, user.password_hash):
-        _unlock_failed(client)
-        raise HTTPException(status_code=401, detail="That isn't your current password.")
-    _unlock_succeeded(client)
+    _check_current_password(request, session, body.current_password)
 
     if not vault.exists(session):
         raise HTTPException(status_code=400, detail="There are no private notes to re-encrypt yet.")
@@ -213,8 +199,7 @@ def rotate_vault_key(
     _base._active_tokens.clear()
     _media_tickets.clear()
     vault.revoke_all()
-    sync_state.revoke_passes(get_config().data_dir)  # L-world-class-929: a pass is a session too
-    mcp_clients.revoke_all()
+    _base.end_lasting_passes()
     token = _issue_token(request)
     vault.grant(token)
     _grant_media(request, response, token)
@@ -263,8 +248,7 @@ def _end_sessions_and_issue(request: Request, response: Response) -> str:
     _base._active_tokens.clear()
     _media_tickets.clear()
     vault.revoke_all()
-    sync_state.revoke_passes(get_config().data_dir)
-    mcp_clients.revoke_all()
+    _base.end_lasting_passes()
     token = _issue_token(request)
     vault.grant(token)
     _grant_media(request, response, token)
@@ -284,15 +268,7 @@ def make_recovery_key(
     reason `/auth/change-password` gives: an unlocked screen is not proof of
     knowing it, and this hands out a second way into private notes.
     """
-    user = _get_user(session)
-    if user is None:
-        raise HTTPException(status_code=400, detail="No password is set yet. Set one up first.")
-    client = _client_key(request)
-    _refuse_if_throttled(client)
-    if not _password_matches(body.current_password, user.password_hash):
-        _unlock_failed(client)
-        raise HTTPException(status_code=401, detail="That isn't your current password.")
-    _unlock_succeeded(client)
+    _check_current_password(request, session, body.current_password)
     if vault.key() is None:
         # A session without the password (sign-in off): the one just checked
         # opens the vault for it, as change-password does.
@@ -318,7 +294,7 @@ class SaveRecoveryKeyBody(BaseModel):
 RECOVERY_KEY_FILE = "tessellate-recovery-key.txt"
 
 
-@router.post("/recovery-key/save", dependencies=[Depends(require_unlock), Depends(this_computer_only)])
+@router.post("/recovery-key/save", dependencies=[Depends(require_unlock), Depends(runs_on_this_computer)])
 def save_recovery_key(body: SaveRecoveryKeyBody, config: ConfigManager = Depends(get_config)) -> dict:
     """Download .txt in the desktop window: a native Save dialog (INBOX 671).
 
@@ -371,7 +347,7 @@ def recover(
     user = _get_user(session)
     if user is None:
         raise HTTPException(status_code=400, detail="No password is set yet. Set one up first.")
-    problem = _new_password_problem(body.new_password)
+    problem = new_password_problem(body.new_password)
     if problem:
         raise HTTPException(status_code=400, detail=problem)
     if crypto.normalise_recovery_key(body.recovery_key) is None:
@@ -385,7 +361,7 @@ def recover(
         raise HTTPException(status_code=401, detail="That recovery key is wrong.")
     _unlock_succeeded(client)
     vault.rewrap_with(session, dek, body.new_password)
-    user.password_hash = _hash_password(body.new_password)
+    user.password_hash = hash_password(body.new_password)
     # Spent: its wrap is overwritten by the successor's in this commit.
     new_key = vault.issue_recovery(session, dek)
     _base.log_action(session, "edited", "user", user.id, "password reset with the recovery key")
@@ -494,4 +470,4 @@ def password_check(body: PasswordBody) -> dict:
     """What setup will say about this password, before it is chosen
     (L-ui-modernisation-417: the weak-password warning came after the write,
     in a toast). Stateless: it rates a string and keeps nothing."""
-    return {"problem": _new_password_problem(body.password), "warning": password_warning(body.password)}
+    return {"problem": new_password_problem(body.password), "warning": password_warning(body.password)}

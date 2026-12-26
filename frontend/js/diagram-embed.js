@@ -88,7 +88,7 @@
   async function save(source, offer = null) {
     if (offer?.fence) {
       const [view, fenceSource, near] = offer.fence;
-      offer = { label: "Link the fence", run: (row) => {
+      offer = { label: appName("linkHere"), run: (row) => {
         const text = docStr(view.state.doc);
         const at = diagramModel.fence(text, fenceSource, Math.min(near, text.length));
         if (!at) return toast("That diagram is no longer in the document.", "info");

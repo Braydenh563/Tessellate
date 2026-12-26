@@ -7,7 +7,7 @@ the path are guarded here by shape, because the numbers need a browser.
 """
 
 from pathlib import Path
-from tests._app_js import documents_text
+from tests._app_js import documents_text, lazy_modules_source
 
 JS = documents_text()
 
@@ -35,12 +35,11 @@ def test_the_document_is_fetched_beside_the_engine_bundle():
 
 # L-documents-83: the chain before the bundle's code runs.
 JS_DIR = Path(__file__).resolve().parent.parent / "frontend" / "js"
-APP = (JS_DIR / "app.js").read_text()
 WARM = (JS_DIR / "documents-warm.js").read_text()
 
 
 def test_the_warm_file_is_the_first_of_the_library_bundle():
-    library = APP.split("  library: [", 1)[1].split("],", 1)[0]
+    library = lazy_modules_source().split("  library: [", 1)[1].split("],", 1)[0]
     first = [line for line in library.splitlines() if line.strip().startswith('"')][0]
     assert first.strip().startswith('"/js/documents-warm.js"')
 

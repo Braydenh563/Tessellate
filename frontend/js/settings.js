@@ -171,11 +171,6 @@ function showSettingsSection(name, settle = false) {
   document.dispatchEvent(new Event("settings-section-shown")); // the jump row marks the top again (`paneTabsFollow`)
   currentSettingsSection = name;
   if (name === "about") window.loadChangelog?.(); // the 1 MB changelog is fetched with About, not every open (L-general-161)
-  //: After the jump list has followed the nav (phone-shell.js), say the pane's name once.
-  setTimeout(() => {
-    const jump = document.getElementById("settings-jump");
-    if (jump) window.echoSettingsPaneTitle?.(jump);
-  }, 0);
   // Part of the same back/forward stack every tab and sub-tab already lives
   // in (app.js's tabHistory): asked for directly. Safe to call on every
   // section switch, restores included: recordTabVisit no-ops both when
@@ -189,6 +184,8 @@ function showSettingsSection(name, settle = false) {
   enhanceAllSelects($(`settings-${name}`));
   ensureSettingsPaneTitle($(`settings-${name}`), name);
   ensureSettingsFoldAll($(`settings-${name}`));
+  window.echoSettingsPaneTitle?.(name);
+  window.watchPaneHead?.($(`settings-${name}`));
   //: Loaded on the first open of Settings (settings-find.js).
   if (typeof settingsSectionOpened === "function") settingsSectionOpened(name);
   //: The chosen pane's row keeps a row of room in the sidebar (INBOX 1696 e).
@@ -1360,6 +1357,7 @@ function applyZoomVar() {
 
 function applyAppearance() {
   const root = document.documentElement;
+  appName.refresh();
   root.dataset.fontsize = appearancePref("fontsize");
   root.dataset.font = appearancePref("font");
   measureLabelOptics();
@@ -1751,7 +1749,7 @@ function stopBgArt() {
 // Which generative background to paint, persisted like the other appearance prefs (more variety of art).
 const BG_ART_STYLES = ["aurora", "constellation", "waves", "bubbles", "mesh", "microbes", "mycelium", "dusk", "ripples", "fireflies", "rain", "wander", "drift", "home", "lake", "night", "sky", "deep", "tiles", "meadow", "paper", "wash", "relief", "pond", "turning", "moon", "faces", "leaf", "windows", "year"];
 //: The scenes with no edge in them: glass over one has nothing to blur (css/glass-material-lazy.css).
-const BG_ART_SOFT = ["aurora", "drift", "dusk", "fireflies", "mesh", "waves"];
+bgArtStyle.soft = ["aurora", "drift", "dusk", "fireflies", "mesh", "waves"];
 // One source of truth for the chosen style: it once read a "bgArtStyle" key nothing writes (the picker saves "bg-style").
 function bgArtStyle() {
   const saved = appearancePref("bg-style");
@@ -1768,7 +1766,7 @@ function startBgArt() {
     stopBgArt();
     return;
   }
-  document.documentElement.dataset.bgSoft = BG_ART_SOFT.includes(bgArtStyle());
+  document.documentElement.dataset.bgSoft = bgArtStyle.soft.includes(bgArtStyle());
   // Wanting a calm background isn't the same as wanting a calm interface, so
   // the art has its own setting. "Moving" is an explicit request and wins over
   // the reduced-motion hint: the hint exists to protect people from motion
@@ -1855,10 +1853,17 @@ document.addEventListener("motionchange", () => {
 
 // Settings modal (Wave A).
 $("settings-btn").addEventListener("click", () => openSettingsModal());
-//: The first sign Settings is about to open (the gear under the pointer, in focus or touched) starts the fetch of its
-//: body (L-world-class-760), which then parses ahead in idle slots while the click lands. Settings opened any
-//: other way (the palette, a link, a key) fetches in `openSettingsModal` before it builds.
-for (const type of ["pointerover", "focusin", "touchstart"]) $("settings-btn").addEventListener(type, () => SURFACES.load("settings"), { passive: true });
+//: The first sign Settings is about to open (the gear under the pointer, in focus or touched) fetches its body
+//: (L-world-class-760), then builds it and brings the window's files, each in a task of its own, so the press finds them
+//: done (L-ui-modernisation-6800). Opened any other way (the palette, a link, a key), `openSettingsModal` does each itself.
+openSettingsModal.ahead = async () => {
+  await SURFACES.load("settings");
+  for (const step of [() => surfaceBuild("settings"), () => ensureModule("settingsControls"), () => openSettingsModal.section?.("general"), () => ensureModule("settingsUi")]) {
+    await new Promise((next) => setTimeout(next));
+    await step();
+  }
+};
+for (const type of ["pointerover", "focusin", "touchstart"]) $("settings-btn").addEventListener(type, openSettingsModal.ahead, { passive: true, once: true });
 $("settings-close").addEventListener("click", () => closeSettingsModal());
 $("settings-peek").addEventListener("click", () => setSettingsPeek(!$("settings-modal").classList.contains("peeking")));
 
@@ -2024,8 +2029,6 @@ $("settings-profile-btn")?.addEventListener("click", () => showSettingsSection("
 // once the job has had time to finish), and every two seconds while any line
 // on screen says "Running…". It stops by itself: no visible line, no timer.
 
-const JOB_STATUS_WORDS = { ok: "succeeded", failed: "failed", cancelled: "stopped" };
-
 let jobRunsList = null;
 let jobRunsTimer = 0;
 let jobRunsInFlight = false;
@@ -2063,7 +2066,7 @@ function jobRunLine(run, bare) {
   if (run.status === "failed") {
     return { text: `${head} · failed: ${run.error || "no reason was recorded"}`, title, failed: true, running: false };
   }
-  const word = JOB_STATUS_WORDS[run.status] || run.status;
+  const word = { ok: "succeeded", cancelled: "stopped" }[run.status] || run.status;
   return {
     text: `${head} · ${word}${run.result ? ` · ${run.result}` : ""}`,
     title,

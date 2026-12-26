@@ -206,6 +206,8 @@ class Session:
     #: audio chunks are kept, not sent, until it is up (L-general-579). `warm_error` is a failed start.
     warming: bool = False
     warm_error: "CaptionsError | None" = None
+    #: Set while no start is being waited for; `flush` waits on it.
+    warmed: threading.Event = field(default_factory=threading.Event)
     job: activity.Job | None = None
     lock: threading.Lock = field(default_factory=threading.Lock)
     #: **Keeping the audio** (ledger libr-1011 row 1226), only when the page
@@ -377,7 +379,10 @@ class Session:
         return self._settle(*_read(window), closing)
 
     def flush(self) -> None:
-        """At Stop: wait for the call that is out, then read what was said since."""
+        """At Stop: wait for the call that is out, then read what was said since. Words said while the helper was
+        still starting wait for it too: a short dictation ended before it was up came back empty."""
+        if self.warming:
+            self.warmed.wait(captions_process.START_TIMEOUT)
         deadline = time.monotonic() + STOP_WAIT_SECONDS
         while True:
             with self.lock:
@@ -451,6 +456,7 @@ def _warm(session: "Session") -> None:
             session.warm_error = exc
         finally:
             session.warming = False
+            session.warmed.set()
 
     jobs.thread("captions-warm", run)
 

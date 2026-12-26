@@ -7,6 +7,11 @@ so the Guide's order is the one it always had. Data only: no imports.
 
 from __future__ import annotations
 
+from tessellate.core import jobruns, names
+
+#: The jobs with a time of their own, named as Background jobs names them.
+_SCHEDULED = ", ".join(names.lowered(jobruns.KINDS[kind]) for kind in ("embeddings-backfill", "backup", "night-shift", "learned-audit", "autonomous", "resurface", "maintenance"))
+
 FRONT_TOPICS: list[dict] = [
     {
         "id": "graph-categories",
@@ -178,6 +183,7 @@ FRONT_TOPICS: list[dict] = [
             "- Two seconds after your last move it can go still to save power, and your next move wakes it.\n"
             "- Motion at rest is still when idle (the default), alive on mains power only (still the moment you unplug), or always alive.\n"
             "- Always alive still goes quiet on a computer too slow for it.\n"
+            "- Always alive moves more lightly after 30 seconds without input, and fully again at once.\n"
             "- To keep it still, set Corner companion to Off in Settings, Appearance, Atlas and faces."
         ),
         "badge": {"label": "Corner companion", "section": "appearance", "target": "avatar-buddy-row"},
@@ -323,7 +329,7 @@ FRONT_TOPICS: list[dict] = [
             "window too small", "bigger window", "tokens window", "n ctx",
         ),
         "body": (
-            "Settings, Models, Context window is how much the model can hold at once.\n"
+            "Settings, Models, {name:readsAtOnce} is how much the model can hold at once.\n"
             "## Auto or a number\n- Empty means auto: the model's own window, held back only by free memory.\n"
             "- The line under the box says the number in use and why.\n"
             "- A number you type for a model always wins.\n"
@@ -498,15 +504,15 @@ FRONT_TOPICS: list[dict] = [
         "body": (
             "Settings, Search and index chooses how search by meaning works.\n"
             "## The engine\n- Search engine: the built-in one (recommended) or an Ollama model such as nomic-embed-text.\n"
-            "- Built in, it uses about 300 MB of memory while open; with Ollama the app stays near 100 MB.\n"
+            "- Built in, it uses about {limit:engine_memory_mb} MB of memory while open; with Ollama the app stays near {limit:app_memory_mb} MB.\n"
             "- Chat models cannot do this.\n"
-            "## Download and changes\n- It comes with the installed app; a source copy fetches fastembed and a model, about 130 MB.\n"
+            "## Download and changes\n- It comes with the installed app; a source copy fetches fastembed and a model, {limit:search_download}.\n"
             "- It asks once, with Download and No thanks; search uses keywords until you say yes.\n"
             "- Download search by meaning turns it on or off. Once downloaded, it reads Repair search by meaning by itself.\n"
             "- Settings, Packages keeps a manual Install.\n"
             "- Changing the engine re-reads every note in the background, with Stop in Background tasks.\n"
             "- Search uses the current model until then.\n"
-            "## Embedding models\n- Choices run from MiniLM (smallest, fastest) and BGE Small (default) to Multilingual E5, BGE M3, Qwen3.\n"
+            "## {name:searchModels}\n- Choices run from MiniLM (smallest, fastest) and BGE Small (default) to Multilingual E5, BGE M3, Qwen3.\n"
             "## Model details\n- Each shows size, languages, context, licence and state: Comes with the app, Downloaded, Not downloaded, Files missing.\n- Your search model says In use once its files are here, and Chosen until then.\n"
             "- Use switches in one press. Other terms (EmbeddingGemma) mean a link instead.\n"
             "- Each row's ⋯ has Use, Install or Reinstall, and Uninstall, not on the one in use.\n"
@@ -526,7 +532,7 @@ FRONT_TOPICS: list[dict] = [
         "body": (
             "After an upgrade from a version that ran search by meaning on PyTorch, the question about downloading it says the engine moved.\n"
             "## The one download\n- The old model files do not work with the new engine, so one download replaces them.\n"
-            "- It is about 130 MB for BGE Small, asked first, with keyword search working meanwhile.\n"
+            "- It is {limit:search_download} for BGE Small, asked first, with keyword search working meanwhile.\n"
             "- Notes made with BGE Small or Multilingual E5 Small keep their search data; notes made with any other model are read again in the background.\n"
             "## Old files\n- Once ready, Settings, Search and index, Old search files lists old model folders with sizes.\n"
             "- Remove deletes one; in the packaged app it also removes PyTorch and sentence-transformers.\n"
@@ -596,14 +602,14 @@ FRONT_TOPICS: list[dict] = [
         ),
         "body": (
             "Settings, Background tasks shows what the app is doing right now.\n"
-            "## Running jobs\n- Re-indexing, downloads, installs and search setup each show a progress bar.\n"
+            "## Running jobs\n- {name:rebuildSearch}, downloads, installs and search setup each show a progress bar.\n"
             "- A bar moves when steps cannot be counted; rows say how long and who started them.\n"
             "- Stop appears on jobs that can stop safely; finished jobs keep how long they took.\n"
             "- Every run, a chat answer or an Agent turn too, has its lines in a fold: what it searched, each tool it called, done; live while it runs.\n"
             "- Stop is also in Activity, opened from the status bar's job slot.\n"
             "## Background jobs\n- Background jobs lists every job, never-run ones too, with when it ran and how it went.\n"
             "- That record survives a restart.\n"
-            "- Scheduled ones (librarian, night shift, daily backup, resurfacing, embeddings, housekeeping) say when and have Run now.\n"
+            f"- The scheduled ones ({_SCHEDULED}) say when and have Run now.\n"
             "- Controls like Back up now, Rebuild search index and importers show \"Last run 2h ago, succeeded, 412 notes indexed\".\n"
             "- Hover for the exact time; a failure says why.\n"
             "- Ask \"what ran overnight\" or \"when did I last back up\" and the answer comes from these records, with times.\n"
@@ -654,7 +660,7 @@ FRONT_TOPICS: list[dict] = [
             "- A damaged file is kept aside.\n"
             "- Attached files that are gone are listed with their notes; the backups hold them, and Restore puts them back.\n"
             "- Check and repair removes recording audio no recording names, and attached files no note names.\n"
-            "- Restoring a backup within 14 days still finds them, and files older than this notebook stay."
+            "- Restoring a backup within {limit:undo_keep_days} days still finds them, and files older than this notebook stay."
         ),
         "badge": {"label": "About", "section": "about"},
     },
@@ -672,7 +678,7 @@ FRONT_TOPICS: list[dict] = [
             "## Check this computer\n- Check this computer runs the doctor.sh and doctor.bat checks: Python, free disk, port, model server, notes folder.\n"
             "- Also last launch, search model, web search (SearXNG) and other devices.\n"
             "- Each row has a tick, warning or cross, what to do, and a repair button where there is one.\n"
-            "- Repair buttons include Start SearXNG, Open Models and Re-index.\n"
+            "- Repair buttons include Start SearXNG, Open Models and Rebuild search index.\n"
             "## Reinstall and uninstall\n- Reinstall on next start rebuilds the app's Python environment, the same as reinstall.sh.\n"
             "- Notes, settings and models are not touched, and Cancel takes it back.\n"
             "- A copy from the installer has no environment to rebuild: its Repair shortcut is the way.\n"
@@ -727,7 +733,7 @@ FRONT_TOPICS: list[dict] = [
             "- Bundles (Documents, Vision, AI, Voice, Desktop, Code, Languages) group what one kind of work needs.\n"
             "- A bundle's Install fetches what is missing; its ⋯ reinstalls or removes them all.\n"
             "- The Built-in model bundle runs a small model inside the app, with no model server to set up.\n"
-            "- Dictation, embedding models and LanguageTool are under Models in Packages.\n"
+            "- Dictation, {name:searchModels|low} and LanguageTool are under Models in Packages.\n"
             "## Install\n- Tick packages to install, reinstall or remove several, one after another; a failure stops no others.\n"
             "- Known sizes show a bar with a percentage; others show a moving bar.\n"
             "- Install pressed while another is running waits its turn and says Waiting.\n"

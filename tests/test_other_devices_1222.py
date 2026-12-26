@@ -244,7 +244,6 @@ _NOT_SWEPT = ("/mermaid-frame", "/changelog", "/openapi.json")
 
 
 def _roots():
-    import sys
     from pathlib import Path
 
     from tessellate.core import deps

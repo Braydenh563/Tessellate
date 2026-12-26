@@ -141,7 +141,7 @@ MID_TOPICS.extend(
                 "- Each source row shows its count (On this computer, 4 models); press it to fold or open it.\n"
                 "## Pin and choose\n- Every model has a pin that lifts it to the top.\n"
                 "- The arrows move, Enter chooses (in the search, the first match) and Escape closes it.\n"
-                "- “Composer, no model” answers from your notes without a model, for Chat and Ask, until you choose again.\n"
+                "- “{name:withoutModel}” answers from your notes alone, for Chat and Ask, until you choose again.\n"
                 "- With no server answering, the models it last had stay listed; Connect a model is under them.\n"
                 "- It is the same choice as Settings, Models."
             ),
@@ -156,7 +156,7 @@ MID_TOPICS.extend(
             ),
             "body": (
                 "The Chats list beside the chat shows your latest saved chats, under New chat.\n"
-                "## Find and open\n- The search box above it finds a chat by its title or by anything said in it and lists up to 32 matches.\n"
+                "## Find and open\n- The search box above it finds a chat by its title or by anything said in it and lists up to {limit:chats_found} matches.\n"
                 "- A fork, or a chat with forks, wears a branch mark.\n"
                 "- Press it, or Forks of this chat in the chat's ⋯ menu, for the tree of copies.\n"
                 "- Each shows the turn it was forked after; press one to open it.\n"
@@ -343,7 +343,7 @@ MID_TOPICS.extend(
             ),
             "body": (
                 "Tidy is the broom in the Notes dock, beside the search help. Its number is how many things reviews found.\n"
-                "## Run a review\n- The overview lists all eleven reviews, each a rule with no AI, with a count. Empty ones come last.\n"
+                "## Run a review\n- The overview lists all eleven reviews, each a rule with no AI, with a count. Clear ones fold into one line that opens them.\n"
                 "- Press a row to open one, and back to return.\n"
                 "- Tick rows (each says why and what the button does), then press it. One Undo puts the batch back.\n"
                 "- A notice, {keys:undo} or Recent runs undo it.\n"
@@ -628,7 +628,7 @@ MID_TOPICS.extend(
                 "## The No model connected line\n- The No model connected line sits above the Chat box and the Ask box; its close button hides it.\n"
                 "- It returns at the next start of the app.\n"
                 "- Connecting a model in Settings, Models always brings the answers back.\n"
-                "- Hide the line for good under Model backend."
+                "- Hide the line for good under {name:modelServer}."
             ),
             "badge": {"label": "Notes", "tab": "notes"},
         },
@@ -768,7 +768,7 @@ MID_TOPICS.extend(
                 "Library, Skills lists every skill.\n"
                 "## Find a skill\n- Filter All skills, Yours or Built-in, each with its count.\n"
                 "- The sort button (arrows) orders by Yours first, Name A to Z or Recently run.\n"
-                "- Each card says whether the skill Reads only or Changes notes, and how its last run went.\n"
+                "- A card says if it Changes notes and how its last run went; press it for its steps and tools.\n"
                 "## Edit and run\n- Run shows on the card you point at and is in its ⋯; so is Edit on your own.\n"
                 "- Duplicate copies any skill, built-in too, as your own. Delete has Undo.\n"
                 "- Settings, Skills is where a skill is written and edited.\n"
@@ -1096,6 +1096,7 @@ MID_TOPICS.extend(
             ),
             "body": (
                 "Run (Ctrl+Shift+Enter, beside Format) runs a code document in a sandbox with no network and none of your notes but those you pick.\n"
+                "- A document whose text is Python, or named .py, offers Treat as Python once, in the bar at its foot. The x keeps it as it is.\n"
                 "## Which files run\n" + "".join(f"- {line}\n" for line in runtable.summary()) +
                 "## Run code\n- The Output panel under the editor shows what it prints, and its errors and their lines. Line N goes to the line.\n"
                 "- JavaScript runs as it is (JSX becomes React.createElement calls). TypeScript runs with types removed, not checked.\n"

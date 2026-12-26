@@ -37,7 +37,7 @@ logger = logging.getLogger(__name__)
 #: Named by the feature, as the voice add-on's hint is: what to install, where.
 INSTALL_HINT = (
     "Telling voices apart needs “Speaker labels” in Settings, Packages. "
-    "Install the Speakers bundle, then try again."
+    "Install the {name:speakersPackage|low}, then try again."
 )
 
 #: The two model files the "speakermodels" extra writes (names fixed there).

@@ -31,6 +31,7 @@ ENTRY = re.compile(r'^\s*(\w+):\s*\{\s*keys:\s*"([^"]+)"', re.MULTILINE)
 #: either get a button that carries its chord or a line here; a line here for
 #: an action that has since grown a button fails (it would be stale).
 NO_BUTTON = {
+    "takeOffer": "the offer under the caret is the control, and prints the key from the table (name-offer.js)",
     "search": "the search field itself is the control; the key only focuses it",
     "help": "opened from Settings and the palette row, which prints its chord from the table",
     "quickNote": "a palette and Settings row that prints its chord (`chord:` in settings-panes.js)",
@@ -149,7 +150,7 @@ def _run_hints(platform: str, calls: str) -> list:
     source = (ROOT / "frontend" / "js" / "prefs.js").read_text(encoding="utf-8")
     block = source[source.index("const SHORTCUT_MAC") : source.index("prefs.rootPx =")]
     script = (
-        f"Object.defineProperty(globalThis, 'navigator', {{ value: {{ platform: {json.dumps(platform)} }}, configurable: true }});\n"
+        f"Object.defineProperty(globalThis, 'navigator', {{ value: {{ platform: {json.dumps(platform)} }}, configurable: true }});\nconst prefs = {{}};\n"
         + block
         + "\nSHORTCUT_SOURCE.table = () => ({ newNote: { keys: 'Ctrl+Shift+N' }, rel: { keys: 'Ctrl+Alt+R' },"
         " back: { keys: 'Alt+ArrowLeft' }, settings: { keys: 'Ctrl+,' }, search: { keys: '/' } });\n"

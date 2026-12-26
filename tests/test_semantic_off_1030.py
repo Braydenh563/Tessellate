@@ -16,9 +16,10 @@ from pathlib import Path
 import pytest
 
 from tessellate.core import deps
+from tests._js_scope import unwrapped
 
 ROOT = Path(__file__).resolve().parent.parent
-STATUS = "\n".join((ROOT / "frontend" / "js" / name).read_text(encoding="utf-8") for name in ("status.js", "status-embedding.js", "status-ai-pill.js"))
+STATUS = "\n".join(unwrapped((ROOT / "frontend" / "js" / name).read_text(encoding="utf-8")) for name in ("status.js", "status-embedding.js", "status-ai-pill.js"))
 needs_node = pytest.mark.skipif(not shutil.which("node"), reason="needs node")
 
 

@@ -30,7 +30,7 @@ from sqlalchemy.exc import DatabaseError
 
 from tessellate.core import backup, backup_files, crypto, sealed_files, undo_bin, vault, zipread
 from tessellate.core.backup_read import readable
-from tessellate.core.database import Attachment, Document, Entry, MediaUpload, Recording, Space
+from tessellate.core.database import Attachment, Contact, Document, Entry, MediaUpload, Recording, Space
 from tessellate.core.database_manager import DatabaseManager
 from tessellate.entry import backup_rows, export_folder, folder_files, import_files, manager, manager_text
 from tessellate.entry.bin import including_binned
@@ -121,6 +121,12 @@ class Copy:
             self._rows(kind)
         self.items.sort(key=lambda item: WHYS.index(item.why))
         return self
+
+    def contact_here(self, row) -> int | None:  # noqa: ANN001
+        """The id a contact of the backup's has here, None when it is gone."""
+        with including_binned(self.now):
+            found = self._both(Contact)[1].of(row)
+        return None if found is None else found.id
 
     def _both(self, model, *columns: str) -> "tuple[list, _Here]":  # noqa: ANN001
         """The backup's rows and the notebook's, read past every space's filter: a row in another
@@ -279,6 +285,7 @@ class Copy:
         for at, came in self._files_of(mend.values()).items():
             mend[at].files = tuple(sorted(came - had[at]))
         self._find_again(items)
+        backup_rows.link_again(self, [item for item in items if item.kind == "contact" and item.here is not None])
 
     def _gone(self, items: list[Item], mend: dict[int, Item]) -> tuple[ReadResult, dict, list[str]]:
         """What is not here, as a folder import's records; each note of the backup that is asked for, by its id; and

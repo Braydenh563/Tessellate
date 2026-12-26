@@ -136,6 +136,10 @@ def begin(body, session: Session) -> Reading | None:  # noqa: ANN001  # a ChatRe
         if before != last.question:
             body.history = [*body.history[:-1], last.model_copy(update={"question": before})]
     found = read(body.question, session, before)
+    if _plain(found.line):
+        #: A word only the notebook spells ("bib") stands for every reader after this one: the composer knows the notes
+        #: that were found, and where none were it read "bin".
+        typo_context.GIVEN.set(frozenset(_as_written(session, found.line)))
     if not found.fixed:
         return None
     body.raw_question = body.raw_question or body.question
@@ -146,8 +150,11 @@ def begin(body, session: Session) -> Reading | None:  # noqa: ANN001  # a ChatRe
 def said(lines: Iterable[str], reading: Reading | None, history: Iterable, opened) -> Iterator[str]:  # noqa: ANN001
     """The turn's lines, opened by how the line was read (`composer_ack.opened`) with the chip that asks again as
     typed, when a word that is looked up was read as another."""
-    if given := typo_context.GIVEN.get():
-        return _each_under(typo_context.GIVEN, given, iter(lines))
+    given = typo_context.GIVEN.get()
+    return _each_under(typo_context.GIVEN, given, _opened(lines, reading, history, opened)) if given else _opened(lines, reading, history, opened)
+
+
+def _opened(lines: Iterable[str], reading: Reading | None, history: Iterable, opened) -> Iterator[str]:  # noqa: ANN001
     if reading is None or not reading.told:
         return iter(lines)
     quoted = question_noise.repair(reading.line, known=frozenset(w for w in _WORD.findall(reading.line.lower()) if w not in question_noise.SLANG))

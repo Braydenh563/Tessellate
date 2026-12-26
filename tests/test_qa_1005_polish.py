@@ -29,12 +29,12 @@ def test_a_note_cards_task_line_is_a_box_not_brackets():
     #: The line is built by `noteTaskItem`, which `renderNoteText` calls (split by size).
     start = src.index("function noteTaskItem")
     body = src[start : src.index("\n}\n", src.index("function renderNoteText"))]
-    assert r"/^\s*[-*+]\s+\[([ xX])\]\s+(.*)$/" in body
+    assert "const task = mdList.task(line);" in body  # the one reader (L-general-3731)
     assert 'item.className = "entry-task"' in body and "box.disabled = true" in body
     #: The break after the task stays in the text the next flush renders.
     assert 'buffer.push("");' in body
     css = (CSS / "01-forms-settings.css").read_text(encoding="utf-8")
-    box = _rule(css, '.entry-list:not(#tool-list) .entry-content .entry-task > input[type="checkbox"]:disabled')
+    box = _rule(css, ':is(.entry-list:not(#tool-list) .entry-content, .art-read-words) .entry-task > input[type="checkbox"]:disabled')
     # 1.125rem since the target floor (audit 1031 class 28, test_ux_1031_targets).
     assert "min-height: 0" in box and "width: 1.125rem" in box
     assert "line-through" in _rule(css, ".entry-task:has(> input:checked)")

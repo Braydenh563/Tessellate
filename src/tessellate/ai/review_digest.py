@@ -10,11 +10,12 @@ from __future__ import annotations
 
 import re
 from datetime import date, datetime, time, timedelta, timezone
+from types import SimpleNamespace
 
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from tessellate.ai import activity, composer_extra, composer_voice, notebook_stats, realise
+from tessellate.ai import activity, composer_extra, composer_voice, notebook_stats, realise, reminder_private
 from tessellate.ai.review_words import kind  # noqa: F401  (the review words live in a leaf the Guide also reads)
 
 def _notes(session: Session, start: date, zone, end: date | None = None) -> list[dict]:  # noqa: ANN001
@@ -81,9 +82,12 @@ def _named(rows: list, today: date, zone) -> str:  # noqa: ANN001
 
 
 def _reminders(session: Session) -> list:
+    """Every reminder with the words a lister may show, never those of one on a private note (`reminder_texts`)."""
     from tessellate.core.database import Reminder
 
-    return list(session.scalars(select(Reminder).where(Reminder.deleted_at.is_(None)).order_by(Reminder.due_at)))
+    rows = session.scalars(select(Reminder).where(Reminder.deleted_at.is_(None)).order_by(Reminder.due_at)).all()
+    texts = reminder_private.reminder_texts(session, rows)
+    return [SimpleNamespace(text=texts[r.id], due_at=r.due_at, created_at=r.created_at, done=r.done, done_at=r.done_at) for r in rows]
 
 
 def _unlinked(session: Session) -> set[int]:
@@ -160,9 +164,13 @@ def week_window(today: date) -> tuple[date, str]:
     return (monday, "this week") if monday < today else (today - timedelta(days=6), "in the last seven days")
 
 
+def _ticked_off(rows: list, start: date, today: date, zone) -> list[str]:
+    return [r.text for r in rows if r.done and (d := activity._local(r.done_at, zone)) and start <= d.date() <= today]
+
+
 def _finished(rows: list, kept: list[str], start: date, today: date, zone) -> list[str]:
     """What was ticked off from `start` to `today`: reminders, then promises kept that no reminder says already."""
-    done = [_reminder_words(r.text) for r in rows if r.done and (d := activity._local(r.done_at, zone)) and start <= d.date() <= today]
+    done = [_reminder_words(text) for text in reminder_private.sayable(_ticked_off(rows, start, today, zone))]
     said = {text.casefold() for text in done}
     return done + [what for what in kept if what.strip("“”").casefold() not in said]
 
@@ -177,7 +185,9 @@ def week(session: Session, now: datetime, *, headed: bool = False) -> str:
     paras = [composer_voice.week_review(notes, today=today, unlinked=_unlinked(session), since=start if said == "this week" else None, told=told)["text"].strip()] if notes else []
     #: What the week held comes before its counts (L-chat-485).
     paras[:0] = [lead] if (lead := composer_extra.composer_happened.happened(notes, done, "" if headed else said)) else []
-    tail = _reminder_lines(rows, start, today, zone, ahead=7, ticked=0 < len(done) <= _NAMED)
+    #: One on a private note is counted and never named, so the count is still said.
+    kept_back = reminder_private.PRIVATE_REMINDER in _ticked_off(rows, start, today, zone)
+    tail = _reminder_lines(rows, start, today, zone, ahead=7, ticked=0 < len(done) <= _NAMED and not kept_back)
     if not paras and not tail:
         return f"Nothing was written or finished {said}."
     if not paras:

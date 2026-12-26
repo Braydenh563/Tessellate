@@ -14,7 +14,11 @@ const listeners = {};
 const buttons = {};
 const menus = [];
 const state = { box: null, undoBreaks: 0, finished: 0, dispatched: null, view: null };
+//: The real names table (names.js), on the plain names: a stub would hide a token left unfilled.
+const names = { window: {}, prefs: { get: () => null } };
+vm.runInNewContext(fs.readFileSync(path.resolve(__dirname, "..", "frontend", "js", "names.js"), "utf8"), names);
 const ctx = {
+  appName: names.window.appName,
   console, Math, Object, Array, Boolean, String,
   window: { addEventListener: (type, fn, capture) => { listeners[type] = { fn, capture }; } },
   document: {
@@ -23,7 +27,7 @@ const ctx = {
       return (buttons[md] ||= { nextElementSibling: null, after(el) { this.nextElementSibling = el; } });
     },
   },
-  kebabMenu: (items, label) => { const wrap = { items, label, classList: { add() {}, contains: (c) => c === "doc-list-styles" } }; menus.push(wrap); return wrap; },
+  kebabMenu: (items, label) => { const wrap = { items, label, querySelectorAll: () => [], classList: { add() {}, contains: (c) => c === "doc-list-styles" } }; menus.push(wrap); return wrap; },
   docSurfaceById: () => state.box,
   docUndoBreak: () => { state.undoBreaks += 1; },
   finishMarkdownEdit: () => { state.finished += 1; },

@@ -9,6 +9,7 @@ from sqlalchemy import or_
 from sqlalchemy.orm import Session
 
 from tessellate.ai import note_rank
+from tessellate.ai.tools.tool_write import reminder_texts
 from tessellate.api.chat_cited import _RELATED_LIMIT
 from tessellate.core.database import LIKE_ESCAPE, Conversation, like_escape
 from tessellate.repo import chat_pool as chat_pool_repo
@@ -94,8 +95,11 @@ def _related_elsewhere(session: Session, question: str, chat_id: int | None = No
         lambda c: c.id,
         lambda c: c.messages if isinstance(c.messages, str) else "",
     )
+    due = reminder_repo.matching(session, _any_word, 4 * _RELATED_LIMIT)
+    words_of = reminder_texts(session, due)
     _add(
-        reminder_repo.matching(session, _any_word, _RELATED_LIMIT),
+        #: One on a private note or document says nothing of its words, so it is not found by them either.
+        [r for r in due if words_of[r.id] == (r.text or "")],
         "reminder",
         lambda r: r.text,
         lambda r: r.id,

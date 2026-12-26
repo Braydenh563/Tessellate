@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import re
 
+from tessellate.core.task_line import BOX
 from tessellate.entry.manager_text import join_blocks, strip_inline_markdown
 
 #: Heading/blockquote markers, stripped before the whitespace collapse below
@@ -40,7 +41,7 @@ _MD_TABLE_RULE = re.compile(
     r"^(?:[ \t]*\|)?(?:[ \t]*:?-{2,}:?[ \t]*\|)+[ \t]*(?::?-+:?[ \t]*)?\r?$", re.MULTILINE
 )
 #: With a task's box when it has one: "Passport", not "[ ] Passport".
-_MD_LIST_MARKER = re.compile(r"^[ \t]*(?:[-*+]|\d{1,3}[.)])[ \t]+(?:\[[ xX]\][ \t]+)?", re.MULTILINE)
+_MD_LIST_MARKER = re.compile(r"^[ \t]*(?:[-*+]|\d{1,3}[.)])[ \t]+(?:" + BOX + r"[ \t]+)?", re.MULTILINE)
 _MD_WIKI_LINK = re.compile(r"\[\[#?\s*([^\]\n|]{1,300})(?:\|([^\]\n]{1,300}))?\]\]")
 #: A bare pipe: the whitespace round it is folded by the `split()` below, and
 #: `\s*\|\s*` was quadratic in a long run of whitespace.

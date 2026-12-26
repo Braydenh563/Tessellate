@@ -197,6 +197,11 @@
   }
 }
 
+.guess-once {
+  margin: 0;
+  padding: 0 var(--space-2) var(--space-2);
+}
+
 .guess-score {
   margin: 0;
   padding: var(--space-3) var(--space-2) 0;

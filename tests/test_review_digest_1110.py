@@ -155,13 +155,13 @@ def test_a_small_week_says_each_thing_once(client, session, monkeypatch):
     """The owner's card, 2026-12-26: one note named three times, the ticked reminder named and counted,
     "This week" under a "This week" heading, "at at" where a time had stood, and a span of one day."""
     pin_clock(monkeypatch, NOW)
-    entry = manager.create_entry(session, "I still need to buy Gene and Jayden a christmas present", "Shopping")
+    entry = manager.create_entry(session, "I still need to buy Nell and Rowan a christmas present", "Shopping")
     entry.created_at = entry.updated_at = dt.datetime(2026, 11, 9, 10)
     session.add(Reminder(text="I'm going to go and play golf at at Boomerang Hills", due_at=dt.datetime(2026, 11, 9, 17),
                          done=True, done_at=dt.datetime(2026, 11, 9, 18), created_at=dt.datetime(2026, 11, 9, 8)))
     session.commit()
     said = review_digest.week(session, NOW, headed=True)
-    assert said.startswith("You still need to buy Gene and Jayden a christmas present"), said
+    assert said.startswith("You still need to buy Nell and Rowan a christmas present"), said
     assert said.count("I still need to buy") == 1 and "What stands out" not in said
     assert "You ticked off “I'm going to go and play golf at Boomerang Hills”." in said
     assert "You wrote one note this week, on yesterday" not in said and "You wrote one note this week, yesterday." in said
@@ -170,13 +170,13 @@ def test_a_small_week_says_each_thing_once(client, session, monkeypatch):
 
 
 def test_a_job_ticked_off_is_not_still_to_do(client, session, monkeypatch):
-    """The owner, 2026-12-26: "I already ticked buying gene and jayden a present", under a digest that said
-    "you still need to buy Gene and Jayden a christmas present"."""
+    """The owner, 2026-12-26: "I already ticked buying nell and rowan a present", under a digest that said
+    "you still need to buy Nell and Rowan a christmas present"."""
     from tessellate.ai import promises
     from tessellate.core import clock
 
     pin_clock(monkeypatch, NOW)
-    entry = manager.create_entry(session, "I still need to buy Gene and Jayden a christmas present", "Shopping")
+    entry = manager.create_entry(session, "I still need to buy Nell and Rowan a christmas present", "Shopping")
     entry.created_at = entry.updated_at = dt.datetime(2026, 11, 9, 10)
     session.commit()
     assert "till need to buy" in review_digest.week(session, NOW, headed=True)
@@ -185,5 +185,5 @@ def test_a_job_ticked_off_is_not_still_to_do(client, session, monkeypatch):
     session.commit()
     said = review_digest.week(session, NOW, headed=True)
     assert "till need to" not in said and "What stands out" not in said, said
-    assert said.startswith("You ticked off “Buy Gene and Jayden a christmas present”."), said
+    assert said.startswith("You ticked off “Buy Nell and Rowan a christmas present”."), said
     assert "since been done" in review_digest.reminder_note(session, NOW)

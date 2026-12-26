@@ -88,7 +88,7 @@
         list.appendChild(
           sheetRow(
             row.override_kind === "utility" ? "ph ph-check" : "ph ph-arrows-clockwise",
-            "Same as utility model",
+            "Same as {name:backgroundModel|low}",
             () => {
               close();
               if (row.override_kind !== "utility") applyFeatureModel(key, featureModels.follow.utility);

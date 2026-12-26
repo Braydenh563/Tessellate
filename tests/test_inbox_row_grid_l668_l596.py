@@ -16,7 +16,7 @@ def test_tidy_rows_use_row_actions():
     assert "rowActions(actions" in _text("categories-panel.js")
     assert "rowActions([" in _text("tag-manager.js")
     inbox = _text("suggestions-inbox.js")
-    assert "rowActions(actions" in inbox
+    assert "rowActions([accept, ...rest, ...pace]" in inbox
     assert "smallButton(\"ph:arrows-merge Merge\"" not in inbox
 
 

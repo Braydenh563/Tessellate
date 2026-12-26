@@ -6,7 +6,7 @@
   const call = (path, method = "GET", body = null, headers = {}) =>
     fetch(path, {
       method,
-      headers: { "Content-Type": "application/json", "X-Auth-Token": prefs.get("token", ""), "X-Workspace-ID": activeSpaceId(), ...headers },
+      headers: { "Content-Type": "application/json", "X-Auth-Token": prefs.get("token", ""), "X-Workspace-ID": activeSpaceId(), ...namesHeader(), ...headers },
       ...(body ? { body } : {}),
     });
 

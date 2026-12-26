@@ -64,10 +64,8 @@ function setLabel() {}
 function nounCount(n, w) { return `${n} ${w}s`; }
 let libraryItems = [], libraryKind = "all", libraryTruncated = {};
 let librarySemanticIds = null, libraryPageSize = "all", libraryCurrentPage = 1;
-let libraryColumnsShown = 1, librarySelection = new Set();
+let librarySelection = new Set();
 const LIBRARY_KINDS = [], LIBRARY_EMPTY_SAYS = {};
-function watchLibraryColumns() {}
-function libraryColumnCount() { return 1; }
 function libraryView() { return "cards"; }
 function librarySorted(items) { return items; }
 function renderLibraryContextBars() {}
@@ -75,7 +73,7 @@ function toggleLibrarySelection() {}
 toggleLibrarySelection.keep = () => false;
 function libraryDockCount() {}
 function ensureLibraryGridStop() {}
-function libraryCard(item) { return item.id; }
+function libraryCard(item) { return { toJSON: () => item.id, classList: { toggle() {} } }; }
 libraryCard.age = () => "";
 const rowActions = { sameOnEvery() {} };
 function renderIncrementally(grid, items, make) { drawn.push(items.map(make)); }

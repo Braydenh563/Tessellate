@@ -26,6 +26,8 @@ from pathlib import Path
 
 import pytest
 from tests._app_js import app_js_text
+from tests._js_run import function
+from tests._js_run import run as run_js
 
 ROOT = Path(__file__).resolve().parents[1]
 #: documents.js and the two files split out of it on 2026-09-24, joined:
@@ -486,10 +488,22 @@ def test_scala_proto_and_graphql_are_reindented_by_their_braces_l_documents_2127
 
 
 def test_format_says_what_it_did_for_a_language_without_a_formatter_l_documents_2127():
-    """Source text: the three outcomes are notices inside the editor's format action, which needs a loaded page."""
-    text = (Path(__file__).resolve().parents[1] / "frontend/js/documents-code-format.js").read_text(encoding="utf-8")
-    assert "Trimmed line ends" in text and "Line ends are tidy and the indentation is left as written" in text
-    assert "The app cannot format ." in text
+    source = "\n".join(
+        function("documents-code-format.js", name) for name in ("DOC_FORMAT_REINDENT", "docFormatCodeText", "docFormatTell", "docFormatSaid")
+    )
+    stands = """
+    const said = [], toast = (words) => said.push(words), toastAction = (words) => said.push(words), revealFeature = () => {};
+    const chordLabel = (chord) => chord, docCodeScan = () => ({ profile: null });
+    """
+    body = """
+    for (const changed of [true, false]) docFormatTell({ ext: "py" }, false, false, changed);
+    said.push(docFormatCodeText("x", "zz", "  ").error);
+    return said;
+    """
+    trimmed, tidy, refused = run_js(source, stands, body)
+    assert trimmed.startswith("Trimmed line ends") and "Ruff" in trimmed
+    assert tidy.startswith("Line ends are tidy and the indentation is left as written")
+    assert "cannot format .zz files" in refused
 
 
 def test_every_offered_code_type_has_colours_but_graphql_l_documents_2127():

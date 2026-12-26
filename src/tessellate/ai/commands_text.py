@@ -107,6 +107,8 @@ _THESE = {
     "these notes": False, "these": False, "those notes": False, "those": False,
     "them": False, "these ones": False, "the notes": False,
     "this note": True, "this": True, "it": True, "that note": True,
+    #: Named by nothing: the attached note, else the person is asked which. "my note" was looked up as a note about "my".
+    "my note": True, "the note": True, "my notes": False,
 }
 _ABOUT_WORDS = ("about ", "on ", "for ", "mentioning ", "that mention ", "called ", "named ", "titled ")
 _NOTE_HEADS = lazy_compile(
@@ -203,7 +205,8 @@ def _bare_target(text: str) -> dict | None:
     phrase = _drop_article(re.sub(r"\s+(?:please|pls|thanks|thank you|now|for me)\W*$", "", text.strip(), flags=re.I).strip(" .,'\"“”"))
     phrase = _drop_article(_one_named(phrase) or phrase)
     words = re.findall(r"[\w'’-]+", phrase.lower())
-    if _VAGUE & set(words):
+    #: "Tax things" typed with its capital in the middle of a sentence is a name; "the old stuff" is not.
+    if _VAGUE & set(words) and not re.match(r"[A-Z][a-z]", phrase):
         return None
     if not 1 <= len(words) <= 6 or words[0].isdigit() or words[-1] in _APP_NOUNS or all(w in _APP_NOUNS for w in words):
         return None

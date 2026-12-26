@@ -22,7 +22,7 @@ from tessellate.entry.filing_late import LateFiling as _LateFiling
 from tessellate.repo import memberships
 from tessellate.search import search_manager
 
-logger = logging.getLogger("tessellate.api.entries")
+logger = logging.getLogger(__name__)
 
 
 def near_duplicate(session: Session, entry):  # noqa: ANN001, ANN201
