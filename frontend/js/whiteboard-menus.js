@@ -472,6 +472,9 @@
 
   function wbMenusKeydownPart1({ e, selectWbTool, wbSetSpaceHeld }) {
       if (typeof e.key !== "string") return null; // a keydown with no key (see the ring's handler above)
+      //: **A key something off the board has answered is spent** (L-mindmap-8501): Enter on a map's card in the Library
+      //: opened the map at once when it was still loaded, and then, on its way up here, added a topic to it.
+      if (e.defaultPrevented && !wbInstances.container()?.contains(e.target)) return null;
       //: A key typed inside an embed is for that board (L-whiteboard-54), and only
       //: when it may be edited; any other is the page board's, while it shows.
       const embed = wbInstances.embedFor(e.target);

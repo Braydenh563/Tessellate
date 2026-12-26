@@ -439,6 +439,18 @@
 //: walked every handle on the map twice per add and toggled each one (12ms
 //: at 301 topics). The one to show is found by its line's end, and the ones
 //: to hide are the ones showing now.
+//: **A grip never covers the selected topic's + and link** (L-mindmap-8501): they hang on the side its line comes in
+//: from, so on a short line the grips lay over them and a tap on the + took hold of the line instead.
+wbSyncMapEdgeHandles.under = (id) => {
+  const host = wbInstances.query("#wb-overlay-zoom-group > .wb-map-edge-grips");
+  const buttons = host ? wbInstances.query(`.wb-map-node[data-id="${id}"] .wb-map-actions`)?.children : null;
+  if (!buttons) return;
+  const taken = Array.from(buttons, (button) => button.getBoundingClientRect());
+  const grips = Array.from(host.children, (grip) => [grip, grip.getBoundingClientRect()]);
+  for (const [grip, g] of grips) {
+    grip.classList.toggle("is-under", taken.some((r) => g.left < r.right && g.right > r.left && g.top < r.bottom && g.bottom > r.top));
+  }
+};
 function wbSyncMapEdgeHandles() {
   const group = wbInstances.query("#wb-zoom-group .wb-map-edges");
   if (!group) return;
@@ -457,6 +469,7 @@ function wbSyncMapEdgeHandles() {
     if (!want.has(host._wbHandle)) wbMapEdgeShown(host._wbHandle, false);
   }
   for (const handle of want) if (!handle.classList.contains("is-shown")) wbMapEdgeShown(handle, true);
+  if (want.size) wbSyncMapEdgeHandles.under(id);
   //: **The selected topic's own lines lend their middle to its grips**
   //: (MINDMAP_PLAN 15, row 3): their mid-line `+` sat under the add row and
   //: the waypoint handle (`deepen72a.js`, 4 overlaps at 1440, 8 at 390), so a

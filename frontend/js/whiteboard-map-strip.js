@@ -284,6 +284,8 @@
     //: a `:has` re-matches on every change below the row).
     select.parentElement.classList.add("has-map-picks");
     if (row.classList.contains("is-grid")) select.parentElement.classList.add("has-map-pick-grid");
+    //: Three or fewer fit beside their name on a phone too, so the menu is that much shorter.
+    if (select.options.length <= 3) select.parentElement.classList.add("has-map-pick-few");
     return row;
   }
 
@@ -579,7 +581,9 @@
       const reset = document.getElementById("wb-map-line-reset");
       const said = [...Object.values(this.fields), "edge_dashed", ...(target === "branch" ? ["branch_line"] : [])].some((field) => held[field]);
       if (!reset) return;
-      reset.parentElement.classList.toggle("hidden", !said);
+      //: Always there, so the menu keeps its height and nothing moves under the pointer when a first look is picked.
+      if (!said && document.activeElement === reset) document.querySelector(`[data-line-for="${target}"]`)?.focus();
+      reset.disabled = !said;
       reset.lastElementChild.textContent = { line: "Reset this line", branch: "Reset its branch", map: "Reset the whole map" }[target];
     },
   };
@@ -587,6 +591,13 @@
   function wbWireMapChoices() {
     wbWireMapIconMore();
     wbMapLines.wire();
+    //: **The centre's ink follows a change of theme or accent at once** (L-mindmap-8500): it was written when the map was
+    //: drawn, so white stayed on the dark theme's pale accent (2.4 to 1) until something else redrew the map.
+    new MutationObserver(() => {
+      if (!wbIsMap()) return;
+      const was = wbMapCache.accentInk;
+      if (wbMapAccentInk() !== was) renderWhiteboardNow();
+    }).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme", "data-mode", "data-accent", "style"] });
     for (const select of document.querySelectorAll("#wb-map-strip select")) {
       if (select.id === "wb-map-text-size") wbMapSizeStepper(select);
       else wbMapPickRow(select);

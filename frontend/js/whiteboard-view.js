@@ -598,6 +598,8 @@ function wbPublishInvZoom(el, inv, inst = wbInstances.page) {
   el.toggleAttribute("data-wb-zoom-far", Number(inv) > 2);
   //: The clone arrows stand a fixed number of screen pixels off their sides.
   wbLayoutCloneGrips();
+  const held = window.wbIsMap?.() ? wbSelectedMapNode() : null;
+  if (held) requestAnimationFrame(() => wbSyncMapEdgeHandles.under(held.id));
   window.wbPaintCommentMarks?.zoomed?.();
   const supported =
     typeof CSSStyleSheet !== "undefined"

@@ -12,6 +12,10 @@ below). Versioning is `0.x` while the app stabilises.
 - Mind map: no box is drawn across the outer topics any more (it was the browser's focus ring round the lines), and a boundary leaves more room round its topics.
 - Mind map: arrowheads are one steady size, and dotted lines and arrowheads are in the exported picture.
 - Mind map: Enter on a toolbar button presses it instead of adding a topic; a copied topic is pasted once, under the selected topic, with its look and line.
+- Mind map: a selected topic's + and link buttons are never covered by its line's grips, so a tap on the + always adds a topic.
+- Mind map: Enter on a map in the Library opens it and no longer also adds a topic to it.
+- Mind map: the centre topic's words change with the theme at once; after a switch to dark they stayed white on pale blue.
+- Mind map: a menu of a topic's bar is shorter on a phone, and the Branch line menu keeps its size when a line is changed.
 - A map made from a note leaves the note's hashtags out of its title.
 - Timeline: the calendar's placeholder is one block the size of the window (it stood seven windows tall), and a load that failed shows its words alone.
 - Loading: Tasks, Questions and Promises now show placeholders, as do the Timeline's table and calendar; on a first visit, reminders, the log, chat suggestions, tools, backups and privacy switches wait in the shape of their rows.

@@ -270,32 +270,32 @@
     const y2 = py(edge.y2);
     const dx = x2 - x1;
     const dy = y2 - y1;
-    const d = Math.abs(dx) >= Math.abs(dy)
-      ? `M${round2(x1)} ${round2(y1)} C${round2(x1 + dx / 2)} ${round2(y1)} ${round2(x2 - dx / 2)} ${round2(y2)} ${round2(x2)} ${round2(y2)}`
-      : `M${round2(x1)} ${round2(y1)} C${round2(x1)} ${round2(y1 + dy / 2)} ${round2(x2)} ${round2(y2 - dy / 2)} ${round2(x2)} ${round2(y2)}`;
-    if (edge.line === "tapered") {
-      //: **Thick to thin, as the map draws it** (L-mindmap-8500): two curves half
+    const flat = Math.abs(dx) >= Math.abs(dy);
+    const lean = Math.sign(dx * dy) || 1;
+    //: The line's four points: its ends and its two bends, for a curve to lean on and an elbow to turn at.
+    const [from, to] = edge.line === "tapered" ? MAP_PREVIEW_TAPER[Math.min(3, Math.max(1, Number(edge.step) || 3)) - 1] : [0, 0];
+    const side = (s) => {
+      const [a, b, mid] = [(s * from) / 2, (s * to) / 2, (s * -lean * (from + to)) / 4];
+      return flat
+        ? [[x1, y1 + a], [x1 + dx / 2 + mid, y1 + a], [x2 - dx / 2 + mid, y2 + b], [x2, y2 + b]]
+        : [[x1 + a, y1], [x1 + a, y1 + dy / 2 + mid], [x2 + b, y2 - dy / 2 + mid], [x2 + b, y2]];
+    };
+    const through = (points) => {
+      const at = points.map(([x, y]) => `${round2(x)} ${round2(y)}`);
+      if (edge.shape === "straight") return `${at[0]} L${at[3]}`;
+      return `${at[0]} ${edge.shape === "elbow" ? "L" : "C"}${at.slice(1).join(" ")}`;
+    };
+    if (to) {
+      //: **Thick to thin, as the map draws it** (L-mindmap-8500): two lines half
       //: a width either side. The bend of each is slid along by the same half, or
       //: the line would pinch where it runs steeply.
-      const [from, to] = MAP_PREVIEW_TAPER[Math.min(3, Math.max(1, Number(edge.step) || 3)) - 1];
-      const flat = Math.abs(dx) >= Math.abs(dy);
-      const lean = Math.sign(dx * dy) || 1;
-      const side = (s) => {
-        const [a, b, mid] = [(s * from) / 2, (s * to) / 2, (s * -lean * (from + to)) / 4];
-        return flat
-          ? [[x1, y1 + a], [x1 + dx / 2 + mid, y1 + a], [x2 - dx / 2 + mid, y2 + b], [x2, y2 + b]]
-          : [[x1 + a, y1], [x1 + a, y1 + dy / 2 + mid], [x2 + b, y2 - dy / 2 + mid], [x2 + b, y2]];
-      };
-      const say = (points) => points.map(([x, y]) => `${round2(x)} ${round2(y)}`);
-      const there = say(side(1));
-      const back = say(side(-1).reverse());
       curve.setAttribute("class", "board-minimap-ribbon");
-      curve.setAttribute("d", `M${there[0]} C${there.slice(1).join(" ")} L${back[0]} C${back.slice(1).join(" ")} Z`);
+      curve.setAttribute("d", `M${through(side(1))} L${through(side(-1).reverse())} Z`);
       return curve;
     }
     if (edge.line === "dotted") curve.setAttribute("stroke-dasharray", "0.1 1.8");
     if (edge.line === "dashed") curve.setAttribute("stroke-dasharray", "2.4 2");
-    curve.setAttribute("d", d);
+    curve.setAttribute("d", `M${through(side(1))}`);
     return curve;
   }
 

@@ -5125,6 +5125,7 @@ mark.text-highlight-yellow { background: var(--warn-soft); }
 }
 .wb-map-strip-menu #wb-map-line-reset {
   justify-self: start;
+  min-height: var(--target-min);
 }
 
 .wb-map-strip-menu .wb-menu-row.has-map-pick-grid {
@@ -5160,11 +5161,11 @@ mark.text-highlight-yellow { background: var(--warn-soft); }
    column inside the 21rem door: below the tablet band and under touch the
    name goes over its previews instead, and the previews still never wrap. */
 @media (max-width: 819.98px), (pointer: coarse) {
-  .wb-map-strip-menu .wb-menu-row.has-map-picks {
+  .wb-map-strip-menu .wb-menu-row.has-map-picks:not(.has-map-pick-few) {
     grid-template-columns: minmax(0, 1fr);
     row-gap: var(--space-1);
   }
-  .wb-map-strip-menu .wb-menu-row > .wb-map-picks {
+  .wb-map-strip-menu .wb-menu-row:not(.has-map-pick-few) > .wb-map-picks {
     grid-row: 2;
   }
   .wb-map-strip-menu .wb-map-icon-more {
@@ -5620,7 +5621,7 @@ textarea.has-gutter {
 }
 
 @media (max-width: 819.98px), (pointer: coarse) {
-.wb-map-strip-menu .wb-menu-row.has-map-picks > :not(:first-child) {
+.wb-map-strip-menu .wb-menu-row.has-map-picks:not(.has-map-pick-few) > :not(:first-child) {
     grid-column: 1;
   }
 }
@@ -9128,12 +9129,22 @@ Every other embed in this editor draws an *object* through the renderer
   stroke-width: 6;
 }
 
-.wb-map-edge:is(.wb-map-edge-double, .wb-map-edge-hand) {
+.wb-map-edge.wb-map-edge-double {
   stroke-width: 1.6;
 }
 
-.wb-map-edge.wb-map-edge-thick:is(.wb-map-edge-double, .wb-map-edge-hand) {
+/* One line where Double is two, so it is drawn with a heavier pen: at Double's
+   weight, Thick was thinner than another style's normal (3px). */
+.wb-map-edge.wb-map-edge-hand {
+  stroke-width: 2.2;
+}
+
+.wb-map-edge.wb-map-edge-double.wb-map-edge-thick {
   stroke-width: 2.6;
+}
+
+.wb-map-edge.wb-map-edge-hand.wb-map-edge-thick {
+  stroke-width: 4;
 }
 
 .wb-map-edge.wb-map-edge-thin:is(.wb-map-edge-double, .wb-map-edge-hand) {
@@ -13682,6 +13693,12 @@ input[type="color"].wb-mixed {
   transform-box: fill-box;
   transform-origin: center;
   transform: scale(var(--wb-inv-zoom));
+}
+
+/* Under the selected topic's + and link: those are pressed far more, and the
+   grip comes back with room (closer in, or from the line itself). */
+.wb-map-edge-grips > .is-under:not(.is-dragging) {
+  visibility: hidden;
 }
 
 .wb-map-edge-group:hover .wb-map-edge-end,

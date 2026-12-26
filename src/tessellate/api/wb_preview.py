@@ -224,10 +224,10 @@ def _said_line(data: dict) -> dict:
     return {key: word for key, word in said.items() if word}
 
 
-def _line_looks(parents: dict[int, int | None], topics: dict, theme: dict, layout: str) -> dict[int, tuple[int, str]]:
-    """Each topic's line as `(steps out, style)`: 1 for a main branch, 2 for the next, 3 for the twigs. A line's own
+def _line_looks(parents: dict[int, int | None], topics: dict, theme: dict, layout: str) -> dict[int, tuple[int, str, str]]:
+    """Each topic's line as `(steps out, style, shape)`: 1 for a main branch, 2 for the next, 3 for the twigs. A line's own
     choice wins over its branch's, the nearest branch over one further in, and any of them over the map's."""
-    looks: dict[int, tuple[int, str]] = {}
+    looks: dict[int, tuple[int, str, str]] = {}
     children = _branch_children(parents)
     top = {"shape": LAYOUT_SHAPES.get(layout, "curve"), **_said_line(theme)}
     pending = [(root, 0, top) for root in children.get(None, [])]
@@ -242,7 +242,7 @@ def _line_looks(parents: dict[int, int | None], topics: dict, theme: dict, layou
             if word in LINE_STYLES or word in LINE_SHAPES:
                 said["line" if word in LINE_STYLES else "shape"] = word
         own = {**said, **_said_line(data)}
-        looks[topic] = (min(3, step), own.get("line") or ("tapered" if own["shape"] == "curve" else "even"))
+        looks[topic] = (min(3, step), own.get("line") or ("tapered" if own["shape"] == "curve" else "even"), own["shape"])
         pending.extend((child, step + 1, said) for child in children.get(topic, []))
     return looks
 
@@ -935,7 +935,7 @@ def _preview_edges(
 ) -> list[dict]:
     """The lines from each kept child to its kept parent: one, or a fishbone rib's segments (`ribbed` names the
     parents that draw ribs). An edge takes the *child's* colour, which is what the canvas does: a branch is one
-    colour from where it leaves the trunk all the way out. `step` and `line` are how thick and in which style
+    colour from where it leaves the trunk all the way out. `step`, `line` and `shape` (when not a curve) are how thick and in which style
     (`_line_looks`), so the picture thins from trunk to twig as the map does."""
     edges: list[dict] = []
     if not parent_of:
@@ -952,7 +952,9 @@ def _preview_edges(
                 if child.get("color"):
                     edge["color"] = child["color"]
                 if child_id in lines:
-                    edge["step"], edge["line"] = lines[child_id]
+                    edge["step"], edge["line"], shape = lines[child_id]
+                    if shape != "curve":
+                        edge["shape"] = shape
                 edges.append(edge)
     return edges
 

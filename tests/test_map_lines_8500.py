@@ -136,6 +136,25 @@ def test_a_thumbnail_thins_from_trunk_to_twig_and_follows_the_maps_style(client)
     assert _lines(client, board) == [(1, "dotted"), (2, "dotted"), (3, "dotted")], "a new map style is a new picture"
 
 
+def test_a_thumbnail_turns_as_the_maps_lines_turn(client):
+    board, _ = _map(client, {"edge_style": "elbow", "edge_line": "tapered"})
+    row = next(b for b in client.get("/whiteboard/boards").json() if b["id"] == board)
+    assert {e.get("shape") for e in row["preview_edges"]} == {"elbow"}
+    draw = frontend_text("map-preview.js")
+    assert 'edge.shape === "straight"' in draw and 'edge.shape === "elbow" ? "L" : "C"' in draw
+
+
+def test_nothing_covers_the_add_button_and_no_key_is_answered_twice():
+    """A grip over the + took the tap (390 and 1440); Enter on a Library card opened the map and added a topic to it."""
+    ways = frontend_text("whiteboard-map-chrome.js")
+    assert "wbSyncMapEdgeHandles.under(id)" in ways and 'classList.toggle("is-under"' in ways
+    assert re.search(r"\.wb-map-edge-grips > \.is-under:not\(\.is-dragging\) \{\s*visibility: hidden", frontend_text("css/library-lazy.css"))
+    assert "if (e.defaultPrevented && !wbInstances.container()?.contains(e.target)) return null;" in frontend_text("whiteboard-menus.js")
+    ink = frontend_text("whiteboard-map-strip.js")
+    assert '"data-theme", "data-mode", "data-accent"' in ink, "the centre's ink follows the theme while the map is open"
+    assert "ctx.colors?.get(d.id) || wbMapCache.accentInk" in frontend_text("whiteboard-drag.js"), "and a kept paint knows it"
+
+
 def test_a_branch_line_is_saved_and_goes_out_and_comes_back(client):
     board, ids = _map(client)
     said = {"kind": "topic", "board_id": board, "parent_id": ids[0], "x": 300, "y": 40, "data": {"content": "Main", "branch_line": "dashed elbow"}}
