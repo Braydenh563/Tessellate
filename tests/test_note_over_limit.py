@@ -20,6 +20,7 @@ def test_a_paste_too_long_for_a_note_can_be_kept_as_a_text_document(client):
 
 
 def test_both_capture_surfaces_offer_it():
+    """Source text: two capture surfaces must call one offer; no request shows it."""
     for name in ("capture-save.js", "capture-card.js"):
         text = (JS_DIR / name).read_text(encoding="utf-8")
         assert "note-over-limit.js" in text and "offerDocument" in text, name

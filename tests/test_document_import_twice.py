@@ -1,6 +1,6 @@
 """Source text: the one-helper test below counts call sites, which no request can show.
 
-Importing the same document twice says it is already here (L-general-8512): warn, never block."""
+Importing the same document twice says it is already here (L-general-8512): one document, not a second copy."""
 
 from __future__ import annotations
 
@@ -17,7 +17,8 @@ def test_the_second_import_names_the_first(client):
     first = _post(client, "butts.md", b"# Butts\n\nThe same words.")
     assert first["already_here"] is None
     second = _post(client, "copy of butts.md", b"# Butts\n\nThe same words.\n")
-    assert second["id"] != first["id"]
+    assert second["id"] == first["id"]
+    assert len(client.get("/documents").json()) == 1
     assert second["already_here"] == {"id": first["id"], "title": first["title"]}
 
 
@@ -33,6 +34,19 @@ def test_a_word_file_converted_in_the_browser_is_checked_too(client):
     again = client.post("/documents", json={"title": "Plan", "content": "Body of plan", "file_type": "md", "imported": True}).json()
     assert again["already_here"]["id"] == made["id"]
     assert client.post("/documents", json={"title": "Plan", "content": "Body of plan"}).json()["already_here"] is None
+
+
+def test_a_document_with_pictures_is_the_same_only_with_the_same_pictures(client):
+    png = b"\x89PNG\r\n\x1a\n" + b"one" * 20
+    up = client.post("/media/upload", files={"file": ("d.png", png, "image/png")}).json()
+    made = client.post("/documents", json={"title": "Cap", "content": f"![d]({up['url']})\n", "file_type": "md"}).json()
+    bundle = client.get(f"/documents/{made['id']}/export.zip").content
+    assert _post(client, "Cap.zip", bundle)["id"] == made["id"]
+    other = client.post("/media/upload", files={"file": ("d.png", png + b"two", "image/png")}).json()
+    second = client.post(
+        "/documents", json={"title": "Cap", "content": f"![d]({other['url']})\n", "file_type": "md", "imported": True}
+    ).json()
+    assert second["already_here"] is None and second["id"] != made["id"]
 
 
 def test_every_import_in_the_app_goes_through_the_one_helper_that_says_so():
