@@ -942,6 +942,9 @@ def _has_todo_note(ctx: Ctx) -> bool:
     return any(re.fullmatch(r"to[- ]?do", first(n), re.I) for n in ctx.notes[:300])
 
 
+_FOLLOW_UP = re.compile(r"\bfollow(?:ing)? up\b", re.I)
+
+
 def _left(ctx: Ctx) -> Reply | None:
     if ctx.open_ids:
         return None  # with a note open, that note's own list (composer_open)
@@ -953,7 +956,8 @@ def _left(ctx: Ctx) -> Reply | None:
     tasks = _not_reminded(reminders, open_work.linked(found, ctx.open_more, composer_frame.name_of))  # every open item is counted; OPEN_LIMIT are listed
     owed, needed = _said_besides(ctx, reminders, found)
     head = _left_head(ctx, [(len(reminders), "reminder"), (len(owed), "promise"), (len(needed), "other thing"), (len(tasks), "unticked checklist item")])
-    if not head:
+    #: What to follow up on is in the notes ("applied on 5 December"), so promises alone are no whole answer to it.
+    if not head or not (reminders or tasks) and _FOLLOW_UP.search(ctx.question):
         return Reply(compose.say("left_none", ctx.mood), empty=True)
     lines = [head]
     for name, rows in (("Reminders", [_reminder_line(x, today) for x in reminders]), ("Promises", owed), ("From your notes", needed)):

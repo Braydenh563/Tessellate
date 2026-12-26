@@ -54,6 +54,19 @@ def _open(session) -> dict:
     }
 
 
+def test_two_things_joined_by_and_the_are_both_marked(chat, session):
+    """"I packed the tent and the torch" offered the tent alone: what followed "and the" was taken for more talk."""
+    said, _ = chat("I bought the stamps and the car service")
+    assert "buy stamps" in said, said
+    manager.create_entry(session, "# Packing\n\n- [ ] tent\n- [ ] torch\n- [ ] kettle")
+    session.commit()
+    said, events = chat("I packed the tent and the torch")
+    assert "tent" in said and "torch" in said and "kettle" not in said and "Mark both done?" in said, said
+    chat("yes")
+    session.expire_all()
+    assert session.query(Entry).filter(Entry.content.like("# Packing%")).one().content.count("[x]") == 2
+
+
 def _chips(events) -> list[str]:
     return [a for e in events if e["type"] == "offer" for a in e["offer"]["asks"]]
 

@@ -40,7 +40,7 @@ _WITH = re.compile(r"^(?:(?:i|we)(?:['’]m|['’]re| am| are)? )?(?:all |now |f
 _IS_DONE = re.compile(rf"^(?:{_DONE_WORDS})$", re.I)
 _ENDS_DONE = re.compile(r"[\s,:-]+(?:(?:and |it's |that's )*(?:all )?done|at last|finally|already|too|as well|just now|today|this morning|this afternoon|tonight|yesterday|last night|earlier)$", re.I)
 #: What a sentence goes on to say about the deed is no part of what it was.
-_GOES_ON = re.compile(r"(?:,| -| –)? (?:and|but|so|because|since|which|who|where|while|then) (?:(?:it|she|he|they|the|that|there|we|i|is|was|will|now|my|his|her)\b).*$", re.I)
+_GOES_ON = re.compile(r"(?:,| -| –)? (?:and|but|so|because|since|which|who|where|while|then) (?:(?:it|she|he|they|there|we|i|is|was|will|now)\b|(?:the|that|my|his|her) [^,.;]*?\b(?:is|was|are|were|has|had|said|will|went|came|looks?|looked|seems?|works?)\b).*$", re.I)
 _NEXT = re.compile(r"\s*(?:[.;!\n]+|,(?: and)?|\band\b|&|\bthen\b)\s*", re.I)
 #: Past forms `promises_deeds` has no kind for, in the plain form a job is put in.
 _WENT = {"went": "go", "been": "go", "saw": "see", "seen": "see", "had": "have", "met": "meet", "ran": "run", "ate": "eat", "swam": "swim", "began": "begin", "chose": "choose", "sold": "sell", "caught": "catch",
