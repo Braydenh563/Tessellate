@@ -157,7 +157,7 @@ blend.shell = () => {
     if (!blend.two.matches) blend.shell.show(document.querySelector("#library-subtabs > .active"));
     if (!blend.wide.matches) return;
     const part = tab === "library" ? document.querySelector("#library-subtabs > .active")?.id : tab === "notes" && document.querySelector("#notes-subtabs > .active")?.getAttribute("aria-controls");
-    main.classList.toggle("is-quiet", BLEND_OWN.includes(part));
+    main.classList.toggle("is-quiet", blend.own.includes(part));
     const here = BLEND_MAIN[part] ? part : tab;
     const at = document.querySelector(BLEND_MAIN[here] || "none");
     const node = at?.closest(".menu-wrap, .split-button, .doc-dock-menu") || at;
@@ -197,7 +197,7 @@ blend.shell = () => {
 };
 const BLEND_MAIN = { notes: "#notes-new-note", library: "#library-new-doc", reminders: "#reminders-new", timeline: "#timeline-add", graph: "#graph-add-node", chat: "#chat-new", ...{ "library-subtab-docs": "#library-docs-new", "library-subtab-boards": "#wb-boards-new", "library-subtab-images": "#library-images-upload", "library-subtab-files": "#library-images-upload", "library-subtab-recordings": "#recordings-record", "library-subtab-links": "#bookmark-add", "library-subtab-contacts": "#contacts-new", "library-subtab-skills": "#skills-add-new", goals: "#goals-new-goal", tasks: "#tasks-new-task" } };
 //: These have a main button of their own beside what they make, so the line's stands back.
-const BLEND_OWN = ["capture", "writing-room", "ask"];
+blend.own = ["capture", "writing-room", "ask"];
 //: Library's two rows of choices are one column: what kind of thing, with how many. A kind that only filters All is a press
 //: on All and the filter, so every row in it does the same thing.
 blend.side = () => {
@@ -940,7 +940,7 @@ blend.notes = () => {
 //: **An answer beside what it rests on.** The app's own source cards, drawn as the notes they are: number, name, the words
 //: used. A press is the card's own press; pointing at a citation points at its source, and the other way about.
 blend.answer = (msg) => {
-  const cards = [...msg.querySelectorAll(".chat-source-card")];
+  const cards = [...msg.querySelectorAll(".chat-source-card, .chat-sources .record-card")];
   const key = cards.map((c) => c.dataset.cite || c.textContent).join("|");
   if (msg.dataset.blendSources === key) return;
   msg.dataset.blendSources = key;
@@ -952,17 +952,26 @@ blend.answer = (msg) => {
   const numbers = new Map([...msg.querySelectorAll(".answer-citation")].map((c) => [String(c.dataset.noteId), c.textContent.trim()]));
   const row = (card) => {
     const words = card.querySelector(".chat-source-snippet")?.textContent.trim();
-    const kind = card.querySelector(".chat-source-meta");
+    const kind = card.querySelector(".chat-source-meta, .record-meta");
     const number = numbers.get((card.dataset.obj || card.dataset.cite || "").split(":").pop()) || "";
-    const b = blend.el("button", "blend-gloss blend-source", blend.el("b", "", number && `${number} `, blend.el("span", "", card.querySelector(".chat-source-title")?.textContent.trim() || "Note")));
+    const b = blend.el("button", "blend-gloss blend-source", blend.el("b", "", number && `${number} `, blend.el("span", "", card.querySelector(".chat-source-title, .entry-title")?.textContent.trim() || "Note")));
     b.type = "button";
     b.dataset.number = number;
     const subject = card.querySelector("[data-category-dot]")?.dataset.categoryDot;
     if (subject) b.style.setProperty("--subject", categoryDotColour(subject));
     if (words) b.append(blend.el("q", "", words));
-    if (kind?.textContent.trim()) b.append(blend.el("small", "", kind.textContent.trim()));
+    const facts = kind?.matches(".record-meta") ? [...kind.children].map((k) => k.textContent.trim()).filter(Boolean).join(" · ") : kind?.textContent.trim();
+    if (facts) b.append(blend.el("small", "", facts));
     b.addEventListener("click", () => card.click());
-    return b;
+    //: A reminder found as a source can be done or put off from here, as on its own card.
+    const acts = [...card.querySelectorAll("button")].filter((a) => a.innerText.trim() || a.textContent.trim());
+    if (!acts.length) return b;
+    return blend.el("div", "blend-source-acts", b, ...acts.map((act) => {
+      const a = blend.el("button", "blend-more", act.textContent.trim());
+      a.type = "button";
+      a.addEventListener("click", () => act.click());
+      return a;
+    }));
   };
   aside.append(...cards.slice(0, 5).map(row));
   if (cards.length > 5) {
