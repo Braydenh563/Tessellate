@@ -313,7 +313,8 @@ _PENDING = _rx(r"\b(?:i|we) 've (?:just )?(?:failed|passed|bombed|aced|flunked|b
 _IDIOM = _rx(
     r"\b(?:kill me|be the death|drive me|eat (?:a horse|the whole)|hind legs|outlive (?:me|us)|of (?:your|my) life|sun burns|(?:head|brain|"
     r"heart) \w+ \w* ?(?:explode|burst)|go(?:ing)? (?:mad|insane|spare|mental)|die of|end of the world|"
-    r"boys will be boys|time will tell|que sera|never (?:mind|know|ever)$|over my dead body|when hell freezes|pigs)\b"
+    r"boys will be boys|time will tell|que sera|over my dead body|when hell freezes|pigs)\b"
+    r"|\bnever (?:mind|know|ever)$"
 )
 _CLAUSE = _rx(r"[,;]| (?:because|but|and|now it|now that|with the|with my) ")
 #: How a thing is now, or always is.
@@ -325,7 +326,7 @@ _GENERAL = _rx(r"\b(?:if|when|unless) you\b|\banything that\b|\byou 'll\b|\b(?:a
 _HEDGED = _rx(r"\b(?:probably|likely|surely|doubtless|no doubt|certainly|definitely|bound to|sure to|certain to|doomed|inevitably|eventually|"
     r"sooner or later|easily|one day|\d+ ?%)\b")
 _PARTICULAR = _rx(
-    r"^(?:(?:and|but|so|also|honestly|still|yeah|nah|ok|well|tbh),? |[\w' ]+: )*(?:(?:i|the|my|our|her|his|their|this|that|these|those|he|she|they|we|"
+    r"^(?:[\w' :,]*: )?(?:(?:and|but|so|also|honestly|still|yeah|nah|ok|well|tbh),? )*(?:(?:i|the|my|our|her|his|their|this|that|these|those|he|she|they|we|"
     r"it)\b|(?!hands|shops|everyone|people|kids|men|women|nobody|roses)[\w'-]+(?: [\w']+){0,4}? (?:'s |is |are |isn't |aren't )?(?:'ll|will|won't|gonna|"
     r"\w+ing)\b)"
 )

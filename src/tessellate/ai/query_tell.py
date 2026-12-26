@@ -163,7 +163,7 @@ def _by_words(left: list[str], kind: str, book: Book, also: Iterable[str] = ()) 
     return met[0] if len(met) == 1 else None
 
 
-_ON_A_SUBJECT = re.compile(r"(?:and |so |ok )*(?:what|how much|anything)(?: else)? (?:have|did|do) (?:i|we) (?:ever )?(?:(?P<knows>know|have|got)|written|write|saved?|noted?|said|say|put|kept|jotted|jot) (?:down )?(?:about|on)\b")
+_ON_A_SUBJECT = re.compile(r"^(?:and |so |ok )*(?:what|how much|anything)(?: else)? (?:have|did|do) (?:i|we) (?:ever )?(?:(?P<knows>know|have|got)|written|write|saved?|noted?|said|say|put|kept|jotted|jot) (?:down )?(?:about|on)\b")
 
 
 def read(text: str, book: Book, said: list[str], before: Plan | None) -> Plan | None:

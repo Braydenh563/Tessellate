@@ -115,7 +115,7 @@ def _goals(session: Session) -> list[dict]:
 
 def _reminders(session: Session) -> list[dict]:
     #: Their times on the person's clock, as the chat's `now` is: read as stored (UTC), an evening's reminder was "tomorrow at 2am".
-    from tessellate.ai.tools.tool_write import reminder_texts
+    from tessellate.ai.reminder_private import reminder_texts
 
     rows = reminder_repo.every(session, include_done=True, limit=300)
     #: One kept on a private note is said without its words or its place, as every other lister says it.

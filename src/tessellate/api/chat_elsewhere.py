@@ -9,7 +9,7 @@ from sqlalchemy import or_
 from sqlalchemy.orm import Session
 
 from tessellate.ai import note_rank
-from tessellate.ai.tools.tool_write import reminder_texts
+from tessellate.ai.reminder_private import reminder_texts
 from tessellate.api.chat_cited import _RELATED_LIMIT
 from tessellate.core.database import LIKE_ESCAPE, Conversation, like_escape
 from tessellate.repo import chat_pool as chat_pool_repo

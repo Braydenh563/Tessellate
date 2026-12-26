@@ -21,12 +21,29 @@ from tessellate.ai.query_say import Said
 FIGURES = frozenset({"count", "days", "sum", "average", "median"})
 
 
-_NOT_ROWS = re.compile(r"^(?:please |can you |could you )*(?:make|create|write|draft|compose|generate) (?:me |up )?(?:an?|another|some|new)\b(?! (?:list|table|count) of\b)|^what (?:i )?(?:have|do|did) (?:i )?(?:not|never) (?:been )?us(?:ed?|ing)\b|^how (?:do|can|could|would|should) (?:i|you)\b|^how to\b|^how long(?: is (?:it|that))? (?:altogether|in (?:total|all))$|\bhow many (?:new|old|recent|latest|total) notes\b|\bpages (?:did|have) i read\b|^how much (?:is|was|are|were|does|do|did|will) (?!.*\b(?:space|storage|room|audio|time)\b)|\bhow many times (?:have|did|do) i (?:ever )?(?:mention|write|wr[io]te|say|talk)\w*\b|\b(?:in a row|consecutive(?:ly)?|streaks?)\b|^(?:open|show|read|close)(?: me)? (?:it|this|that|them)$"
-                       #: How the app behaves is the help's, not a count of the rows: "how do reminders work", "can a note be shared".
-                       r"|\bhow (?:do|does) .+ work\b|^what (?:does|do) (?:\w+ ){1,3}do\b|^how \w+(?: \w+)? can\b|^(?:can|could) (?:a|an)\b.* be\b")
+#: What is asked of the app or of one thing, not of a table's rows, one asking to a line.
+_NOT_ROWS = re.compile("|".join((
+    r"^(?:please |can you |could you )*(?:make|create|write|draft|compose|generate) (?:me |up )?(?:an?|another|some|new)\b(?! (?:list|table|count) of\b)",
+    r"^what (?:i )?(?:have|do|did) (?:i )?(?:not|never) (?:been )?us(?:ed?|ing)\b",
+    r"^how (?:do|can|could|would|should) (?:i|you)\b",
+    r"^how to\b",
+    r"^how long(?: is (?:it|that))? (?:altogether|in (?:total|all))$",
+    r"\bhow many (?:new|old|recent|latest|total) notes\b",
+    r"\bpages (?:did|have) i read\b",
+    r"^how much (?:is|was|are|were|does|do|did|will) (?!.*\b(?:space|storage|room|audio|time)\b)",
+    r"\bhow many times (?:have|did|do) i (?:ever )?(?:mention|write|wr[io]te|say|talk)\w*\b",
+    r"\b(?:in a row|consecutive(?:ly)?|streaks?)\b",
+    r"^(?:open|show|read|close)(?: me)? (?:it|this|that|them)$",
+    #: How the app behaves is the help's, not a count of the rows: "how do reminders work", "can a note be shared".
+    r"\bhow (?:do|does) .+ work\b",
+    r"^what (?:does|do) (?:\w+ ){1,3}do\b",
+    r"^how \w+(?: \w+)? can\b",
+    r"^(?:can|could) (?:a|an)\b.* be\b",
+)))
+
 
 #: "And for how long" names no thing: it goes on from the note just told of.
-_BARE_HOW_LONG = re.compile(r"(?:(?:and|so|but) )*(?:for )?how long")
+_BARE_HOW_LONG = re.compile(r"^(?:(?:and|so|but) )*(?:for )?how long")
 
 
 #: The thing on the screen, which the caller knows and this reader does not.
@@ -78,7 +95,7 @@ def _read_plain(text: str, book: query_kinds.Book, before: Plan | None) -> Plan 
         return against
     if before is not None and (on := query_follow.go_on(text, book, before, said)) is not None:
         return on
-    best, tried = query_read._best(text, book, said or query_read._UNNAMED)
+    best, tried = query_read._best(text, book, said or tuple(query_kinds.KINDS))
     if best is not None and query_read._enough(best, text, bool(said)):
         return query_read._settled(best, text)
     if said:

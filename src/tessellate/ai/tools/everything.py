@@ -205,7 +205,7 @@ def _reminders(session: Session, since, until, kinds: set[str]) -> list[_Item]: 
     window = windows.clause(since, until, (Reminder.created_at,))
     query = select(Reminder).where(Reminder.deleted_at.is_(None), *outside_reminder_clauses(session), *([] if window is None else [window]))
     rows = session.scalars(query).all()
-    from tessellate.ai.tools.tool_write import reminder_texts
+    from tessellate.ai.reminder_private import reminder_texts
 
     texts = reminder_texts(session, rows)
     return [_Item("reminder", r.id, _clip(texts[r.id], 80), r.created_at, due=on(r.due_at), done=bool(r.done)) for r in rows]

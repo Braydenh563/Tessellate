@@ -484,7 +484,8 @@ def _world_reply(req: _StreamRequest, result: dict, *, missed: bool, follow) -> 
     """"what's the capital of France" found nothing: the world, said so, not "nothing about capital". "What is this" is the open note (audit 1031 C11); a help answer is the app's own (L-chat-182)."""
     #: "which came first" under three words after a framed answer leans on it, never the world (L-chat-479).
     framed = len((req.question or "").split()) < 4 and any(isinstance((t or {}).get("frame"), dict) for t in (req.history or [])[-2:])
-    world = missed and not follow and not framed and result.get("shape") != "help" and _about_the_world(req.question or "") and not composer_digest_sentences.about_this(req.question or "")
+    asked = _about_the_world(req.question or "") or bool(personal.the_thing(req.question or ""))
+    world = missed and not follow and not framed and result.get("shape") != "help" and asked and not composer_digest_sentences.about_this(req.question or "")
     return _of_the_world(req) if world else ""
 
 

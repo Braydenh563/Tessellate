@@ -21,6 +21,9 @@ _ASIDE = re.compile(r"^(?:how (?:does|do|did) |compare[ds]? |(?:do|did|have|are|
 _PLACES = frozenset({"about", "category", "tags", "space", "group_name", "folder", "", "file_type", "mime", "priority"})
 _BY_WORDS = re.compile(r"\b(?:more|fewer|less|the most|(?:how many|(?:total )?(?:number|amount) of)) words\b|\b(?:the )?word ?counts?(?: of| for| in)?\b")
 _BIGGER = re.compile(r"^(?:is|are) (?:my |the )|\b(?:bigger|larger|smaller|longer|shorter)(?= than\b)")
+#: How a follow-on opens, and the words that say it goes on from the last.
+_LEAD = re.compile(r"^\W*(?:and |but |also |now |ok(?:ay)? |no[, ]+|nah[, ]+|actually |sorry |wait )*(?:i (?:meant|mean) |what about |how about |and |the |only |just )*")
+_GO_ON = re.compile(r"^\W*(?:and|what about|how about|now|no\b(?! \w+s\b)|i mean|i meant|only|just|which (?:one|of|is|ones)|out of|of (?:those|them|these)|actually|sorry|but|also|same|sort|order|group|split)\b|\b(?:those|them|these|that|it|ones?|they|the rest|others?)\b")
 _THOSE = re.compile(r"\b(?:those|them|these|of which|which of|ones? (?:that|with|in|from)|only|just the|out of)\b")
 _INSTEAD = re.compile(r"^\W*(?:and |ok |sorry |actually |no[, ]+)*(?:what about|how about|and|no\b|i (?:meant|mean)|sorry|actually|now)\b|\binstead\b")
 _SPLIT = re.compile(r"^\W*(?:and |now |then |ok )*(?:(?:split|group|break|sort)(?:ed)?(?: (?:it|them|that|those))?(?: up| down)? )?(?:by|per) \w+(?: \w+)?$")
@@ -68,7 +71,7 @@ def _side(text: str, book: Book, kind: str) -> tuple[Plan, bool] | None:
 
 
 #: "Which space has more notes, Studio or Personal": the two are places the things are in.
-_WHICH_HOLDS = re.compile(r"\bwhich (?:one |space|categor(?:y|ies)|tag|folder|group)s? ?(?:(?:has|have|holds?|got) (?:got )?(?:the )?(?P<more>more|most|fewer|fewest|less|least) (?P<what>\w+)|is (?:the )?(?:bigger|larger|smaller|fuller)(?: one)?)[ ,:]+(?P<a>[^,]+?),? or (?P<b>.+)$")
+_WHICH_HOLDS = re.compile(r"\bwhich (?:one |space|categor(?:y|ies)|tag|folder|group)s? ?(?:(?:has|have|holds?|got) (?:got )?(?:the )?(?P<more>more|most|fewer|fewest|less|least) (?P<what>\w+)|is (?:the )?(?:bigger|larger|smaller|fuller)(?: one)?)[ ,:]+(?P<a>[^ ,:][^,]*?),? or (?P<b>.+)")
 
 
 def _body(text: str) -> tuple[str, bool]:
@@ -141,9 +144,9 @@ def _filled(plan: Plan, first: Plan) -> Plan:
 def _follows(text: str, said: list[str], own: list[str]) -> bool:
     """Whether the question leans on the one before it: a short one naming no kind, or one that says "those" or "what about"."""
     if not said:
-        return bool(qr._GO_ON.search(text)) or len(text.split()) <= 5
-    leans = _THOSE.search(text) or not own and _INSTEAD.search(text) or qr._LEAD.match(text).group(0).strip()
-    return bool(leans and qr._GO_ON.search(text))
+        return bool(_GO_ON.search(text)) or len(text.split()) <= 5
+    leans = _THOSE.search(text) or not own and _INSTEAD.search(text) or _LEAD.match(text).group(0).strip()
+    return bool(leans and _GO_ON.search(text))
 
 
 def go_on(text: str, book: Book, before: Plan, said: list[str]) -> Plan | None:
@@ -156,7 +159,7 @@ def go_on(text: str, book: Book, before: Plan, said: list[str]) -> Plan | None:
         return None
     if own and not _THOSE.search(text) and re.search(r"^\W*(?:and |what about |how about |ok )*(?:the |my )?\w+$", text):
         return _of_another(text, book, before, own[0])
-    trimmed = re.sub(r"\b(?:those|them|these|the rest|instead|again|the ones?|ones?|is that|are they|of which|which of|out of)\b", " ", qr._LEAD.sub("", text)).strip()
+    trimmed = re.sub(r"\b(?:those|them|these|the rest|instead|again|the ones?|ones?|is that|are they|of which|which of|out of)\b", " ", _LEAD.sub("", text)).strip()
     trimmed = qr.dated(trimmed)
     one = qr._Reading(trimmed, KINDS[base.kind], book, base)
     plan = one.read()

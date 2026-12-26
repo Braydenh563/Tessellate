@@ -18,7 +18,7 @@ from tessellate.entry import manager, private_space, tagnames
 from tessellate.entry import manager_links
 from tessellate.repo import relation_types
 from tessellate.ai import reminder_detail
-from tessellate.ai.reminder_private import PRIVATE_REMINDER, private_note_ids, reminder_texts  # noqa: F401  (read from here by the other listers)
+from tessellate.ai.reminder_private import reminder_texts
 from tessellate.ai.recognise_repeats import rule_words
 from tessellate.ai.tools.reminder_rules import held_reminder, when_and_repeat
 from tessellate.ai.tools.tool_read import _named

@@ -98,9 +98,9 @@ def test_the_sheet_links_the_page_a_release_is_found_on():
     assert "page.href = s.releases;" in sheet and "page.hidden = url.hidden" in sheet
 
 
-def test_the_shipped_release_is_ready_on_the_sheet_and_a_named_one_takes_its_place(served, monkeypatch):
+@pytest.mark.usefixtures("served")
+def test_the_shipped_release_is_ready_on_the_sheet_and_a_named_one_takes_its_place():
     """Two ways to the program: the release this version ships with, and one the person names, which wins."""
-    blob, url, tmp_path = served
     own, shipped = "a" * 64, "b" * 64
     entry = {"url": "https://example.com/shipped.zip", "sha256": shipped, "size": 7, "unpack": "zip", "binary": "llama-server"}
     llama_server.SHIPPED.write_text(json.dumps({"assets": {platform_key(): {**entry, "version": "b9"}}}), encoding="utf-8")

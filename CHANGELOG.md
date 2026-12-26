@@ -7,6 +7,10 @@ below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
 
+- Tasks: a job marked done in Promises, Reminders or an insight always ticks its box in the note; with two ways of saying the job it was missed about half the time.
+- Chat and Ask: "When does my passport expire", "when does the warranty expire" and "when does Jo's passport expire", with nothing in the notes, say your notes do not say; one was answered from the help on reminders, one as general knowledge.
+- A very long run of the same word or mark in a question or a note is read in one pass; a few of the reading rules could take minutes over one.
+
 - The dashboard follows what you write while it is open: a note saved with Alt+N or Quick capture shows in its counts, first steps and widgets at once, where it used to wait for the next visit.
 - A reminder made from a quick note keeps who and where: "Dinner with Sam on Friday at 7pm at Nonna's" was a reminder reading only "Dinner". The Reminders list now shows the people of any reminder too.
 - **New: the Reminders page lists the days your notes name that nothing will remind you of** ("Passport expires 3 March 2027", "Mum's birthday is 14 January"), with one press to set one: a month ahead for what runs out, every year for a birthday, an hour before for an appointment. "Not this one" is remembered. In its last week such a day is on the Dashboard's Reminders widget too.
