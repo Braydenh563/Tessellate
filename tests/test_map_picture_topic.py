@@ -21,5 +21,5 @@ def test_the_client_draws_a_picture_topic_160_wide_and_16_by_9():
 
 def test_the_thumbnail_draws_the_same_box():
     rows = [(0, 0, "node", "Lake", "#000", 220, 220, "rect")]
-    out = wb_preview._calm_rows(rows, [1], {1: None}, {1: {"image": "/media/a.png"}})
+    out = wb_preview._calm_rows(rows, [1], {1: None}, {1: {"image": "/media/a.png"}}, {}, {})
     assert out[0][5:7] == (175, 135)

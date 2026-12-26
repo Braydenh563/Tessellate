@@ -11,6 +11,8 @@ below). Versioning is `0.x` while the app stabilises.
 - Mind map: a map small enough to fit opens in the middle of the screen instead of under the toolbar (L-mindmap-6402).
 - Mind map: a new map grows both ways from the centre, so a big one stays readable (to the right on a phone); maps you already have keep their layout (L-mindmap-6654).
 - Mind map: a map opens on a phone at 75% instead of 55%, so its words read about 10px tall instead of 8; a map too big to read whole stays on its centre after a change of layout instead of shrinking to 10% (L-mindmap-6652, 6653).
+- Mind map: on a radial or free map a cross-link that would cross a topic bows gently round it; before, it could run right round a whole branch at right angles.
+- Mind map: a fishbone map's small picture in the Library keeps its lines off the words: each topic is drawn as wide as the page drew it, marks and date included, and lines from the head follow the spine.
 - Mind map: suggested branches have Add and Drop buttons, so a touch screen or a mouse can add them; Add says how many are taken (L-mindmap-7250).
 - Mind map: a topic's menu says less, 8 rows instead of 15: Cut, Copy, Duplicate and Copy link are icons at its head, stamps sit under Add, and the Look rows are on the topic's bar, Format and Find anything (now with Reset branch styling). On a phone it opens as a sheet headed with the topic's words (L-mindmap-6403).
 - A refusal to use an online model names the switch as Settings writes it, Keep Atlas on this machine, and the Guide's Two windows help names the three buttons.

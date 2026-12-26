@@ -26,6 +26,8 @@ global.setTimeout = (fn) => timers.push(fn);
 global.clearTimeout = (id) => { if (id) timers[id - 1] = null; };
 global.wbState = { nodes: [], sketches: [], objects: [{ id: 1 }] };
 global.wbInstances = { container: () => container };
+global.wbMapTheme = () => ({});
+global.wbMapLevelLooks = { calm: () => false };
 global.apiJson = async () => ({ stored: "old", fp: "new" });
 global.api = async () => out.push("sent");
 global.wbExportPaint = { warm: () => new Promise((r) => (readStyles = r)) };
