@@ -156,4 +156,23 @@ MOTION.query.addEventListener?.("change", () => {
   _r.style.setProperty("--bg-art-opacity", Number(pref("bg-intensity", "45")) / 100);
   const page = pref("page-bg", null);
   if (page) _r.style.setProperty("--page", page);
+  //: **The blended design, for comparing only** (design/blend/system.md): `?design=blend` or `?design=now` chooses, and the
+  //: choice is kept. Its sheet and script are fetched only here; when one look is agreed the other goes, and this block too.
+  const asked = /[?&]design=(blend|now)(?:&|$)/.exec(location.search);
+  if (asked) localStorage.setItem("design", asked[1]);
+  if (localStorage.getItem("design") === "blend") {
+    _r.dataset.design = "blend";
+    const version = (document.currentScript?.src.split("?")[1] || "");
+    for (const href of ["/css/fonts-lazy.css", "/css/blend.css"]) {
+      const sheet = document.createElement("link");
+      sheet.rel = "stylesheet";
+      sheet.setAttribute("blocking", "render");
+      sheet.href = `${href}?${version}`;
+      document.head.appendChild(sheet);
+    }
+    const script = document.createElement("script");
+    script.src = `/js/blend.js?${version}`;
+    script.defer = true;
+    document.head.appendChild(script);
+  }
 })();

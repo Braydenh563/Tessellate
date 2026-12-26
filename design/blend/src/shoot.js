@@ -1,0 +1,35 @@
+// node shoot.js <now|blend> <dark|light> <1366|390> screen...   pictures of the real app, to $SHOTS, webp to ../pics with SAVE=1.
+// Data: seed-showcase.py on its own server (BASE). `blend` sets data-design="blend" before the page loads.
+const { boot } = require('../../../scratchpad/ui-sweeps/lib.js');
+const { execFileSync } = require('child_process');
+const OUT = process.env.SHOTS || '/tmp';
+const [design, theme, width, ...screens] = process.argv.slice(2);
+const phone = width === '390';
+process.env.THEME = theme;
+const wait = (p, ms) => p.waitForTimeout(ms);
+const tab = (n) => async (p) => { await p.evaluate((t) => switchTab(t), n); await wait(p, 1200); };
+const STEPS = {
+  dash: tab('dashboard'), notes: tab('notes'), chat: tab('chat'), time: tab('timeline'), lib: tab('library'),
+  graph: async (p) => { await tab('graph')(p); await wait(p, 2500); }, rem: tab('reminders'), set: tab('settings'),
+  note: async (p) => { await tab('notes')(p); await p.evaluate(() => { const r = [...document.querySelectorAll('#tab-notes .entry, #tab-notes [data-entry-id], #tab-notes [data-id]')].find((e) => /Harbor launch plan/.test(e.textContent)); r?.querySelector(".entry-title")?.click(); }); await wait(p, 1200); },
+  answer: async (p) => { await tab('chat')(p); await p.evaluate(() => document.querySelector('#chat-list li, #chat-list [data-chat-id]')?.click()); await wait(p, 1500); },
+};
+(async () => {
+  const { page, browser } = await boot({ viewport: phone ? { width: 390, height: 844 } : { width: 1366, height: 768 }, scale: Number(process.env.SCALE || (process.env.SAVE ? 2 : 1)), ...(phone ? { hasTouch: true, isMobile: true } : {}), before: design });
+  await page.evaluate((d) => { localStorage.setItem('design', d === 'blend' ? 'blend' : ''); }, design);
+  if (design === 'blend') { await page.reload({ waitUntil: 'domcontentloaded' }); await wait(page, 4000); } else await wait(page, 2500);
+  for (const s of screens) {
+    await page.evaluate(() => document.querySelector('.sheet-overlay .sheet-close')?.click());
+    await wait(page, 200);
+    await STEPS[s](page);
+    await page.mouse.move(2, 760).catch(() => {});
+    await wait(page, 500);
+    const f = `${OUT}/${s}-${design}-${theme}-${width}.png`;
+    await page.screenshot({ path: f });
+    const m = await page.evaluate(() => ({ sw: document.documentElement.scrollWidth, iw: innerWidth }));
+    if (m.sw > m.iw) console.log(s, 'sideways', m);
+    if (process.env.SAVE) execFileSync(__dirname + '/../../../.venv/bin/python', ['-c', `from PIL import Image;Image.open('${f}').convert('RGB').save('${__dirname}/../pics/${s}-${design}-${theme}-${width}.webp',quality=84,method=5)`]);
+    console.log(f);
+  }
+  await browser.close();
+})().catch((e) => { console.error(e); process.exit(1); });

@@ -1,0 +1,20 @@
+[
+  {
+    "screen": "Dashboard",
+    "now": "dash-now-{theme}-{width}.webp",
+    "blend": "dash-blend-{theme}-{width}.webp",
+    "changed": "The boxed greeting is one sentence made from your own notes: what you wrote last and what is next, each a link. Five boxed shortcuts are five words. The main picture is every subject as a line through time, now marked, reminders ahead of it. Widgets are the same widgets without boxes.",
+    "costs": "The picture reads up to 500 notes when Dashboard opens. A large notebook needs a light route that returns only names, subjects and dates.",
+    "lost": "The constellation is not shown by default; Customise still has it. The streak and the reminder count are gone from the top.",
+    "ideas": ["Letter's opening sentence", "Lines", "Set A's rail and focus rules"]
+  },
+  {
+    "screen": "Notes with a note open",
+    "now": "note-now-{theme}-{width}.webp",
+    "blend": "note-blend-{theme}-{width}.webp",
+    "changed": "The list is dense rows, the open note is a page in a reading face, and beside it stand the notes it links to, in their own words, with the reason for each link. Categories open from All notes. J and K move, E edits.",
+    "costs": "Categories are one press away instead of always on screen.",
+    "lost": "Nothing removed. Cards and gallery are still in the view menu.",
+    "ideas": ["Gloss's note page", "Rows' density and single keys", "Set A's rail"]
+  }
+]
