@@ -72,6 +72,8 @@ _NOTEBOOK = re.compile(
     r"\b(?:notes?|notebook|entr(?:y|ies)|journals?|diary|saved|wrote|written|jotted|captured|categor(?:y|ies)|tag(?:s|ged)?|reminders?|to-?dos?|tasks?)\b",
     re.IGNORECASE,
 )
+#: "Who wrote Hamlet", "who saved the most goals": somebody's work in the world, though the notebook's own words ask it.
+_WHO_MADE = re.compile(r"^(?:who|which \w+)(?:'s| is| was| has| had)? (?:wrote|written|saved|captured)\b", re.IGNORECASE)
 #: A day or a stretch of days near now: what was done in it is the notebook's.
 _NEAR_NOW = re.compile(
     r"\b(?:today|tonight|yesterday|tomorrow|lately|recently|(?:this|last|next|past) (?:week|weekend|month|year|night|few)"
@@ -151,9 +153,17 @@ def subject_stems(question: str) -> set[str]:
 _JOINED = re.compile(r",|\b(?:and|or|vs\.?|versus|with|against)\b", re.IGNORECASE)
 
 
+#: What a question measures by, which is never its subject: a note on "two weeks until the exam" is not on the wedding, and
+#: "how many days until the dentist" is about the dentist.
+_MEASURES = frozenset(meaning.stem(w) for w in (
+    "second seconds minute minutes hour hours day days week weeks month months year years time times date until till since ago left cost costs price amount total due number count"
+).split())
+
+
 def subjects(question: str) -> list[set[str]]:
-    """The stems of each thing the question asks about."""
-    return [stems for part in _JOINED.split(_tidy(question)) if (stems := subject_stems(part))]
+    """The stems of each thing the question asks about, without what it measures by when it names something else."""
+    found = [stems for part in _JOINED.split(_tidy(question)) if (stems := subject_stems(part))]
+    return [stems - _MEASURES or stems for stems in found]
 
 
 def _asked_of(text: str) -> str:
@@ -170,7 +180,7 @@ def _asked_of(text: str) -> str:
 def is_personal(question: str) -> bool:
     """Whether the question is about the person, their days or their notes."""
     text = _asked_of(_tidy(question))
-    if _NOTEBOOK.search(text) or _NEAR_NOW.search(text) or _WHO_IS.match(text) or _WHAT_NEXT.search(text):
+    if _NOTEBOOK.search(_WHO_MADE.sub(" ", text, count=1)) or _NEAR_NOW.search(text) or _WHO_IS.match(text) or _WHAT_NEXT.search(text):
         return True
     text = _FRAME.sub(" ", text, count=1)
     if _HANDS_OVER.match(_tidy(question)) or re.search(r"\bhelp\b", _tidy(question), re.IGNORECASE):
@@ -264,7 +274,7 @@ _ASKED_OF_IT = frozenset(meaning.stem(w) for w in (
 
 def the_subject(question: str) -> set[str]:
     """The stems of what a when, where or which question is about, without what it asks of it."""
-    return subject_stems(question) - _ASKED_OF_IT
+    return subject_stems(question) - _ASKED_OF_IT - _MEASURES
 
 
 def names(question: str) -> set[str]:
@@ -281,7 +291,7 @@ _LESSON = re.compile(
     r"|(?:synonyms|antonyms|rhymes|tips|ideas|advice|steps|examples|ways) (?:for|of|on|to|about|with)|what does \w+ mean)\b",
     re.IGNORECASE,
 )
-_WHEN_WHERE = re.compile(r"^(?:when|where|what time|which)\b|^\w+(?:'s| is| are| does) \w+'s\b", re.IGNORECASE)
+_WHEN_WHERE = re.compile(r"^(?:when|where|what (?:time|day|date)|which)\b|^\w+(?:'s| is| are| does) \w+'s\b", re.IGNORECASE)
 #: "The dentist appointment", up to the word that ends the naming.
 _THE_THING = re.compile(
     r"\b(?:the|that|this|my|our) ((?:(?!(?:of|in|on|at|for|to|from|with|by|be|is|are|was|were|go|going|do|doing|need|needs|get|and|or|should|due|booked|paid)\b)[\w'-]+ ?){1,3})",

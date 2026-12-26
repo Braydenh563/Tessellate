@@ -22,6 +22,9 @@ MEANING_LEAD = 0.165
 #: this close, and only `NEAREST` of them are kept, when nothing clears `MEANING_LEAD` or holds a word of it.
 NEAREST_LEAD = 0.105
 NEAREST = 2
+#: For a question anyone could answer, a note that holds none of its words stands this far over, or is not sent: "the capital
+#: of Portugal" stood 0.22 over with a holiday in Lisbon, and a right note in other words reaches 0.30.
+GENERAL_LEAD = 0.25
 #: With few notes (`search_manager.FEW_SCORES`) the mean says little: the plain cosine is read as well, for a question about
 #: the person (an unrelated note reached 0.68 for a general one).
 FEW_NOTES_COSINE = 0.68
@@ -105,7 +108,11 @@ def _bearing(question: str, direct: list, personal: bool, leads: dict, few: bool
     def cosine(entry) -> float:  # noqa: ANN001
         return leads.get(entry.id, (0.0, 0.0))[1]
 
-    kept = _over(direct, lead, MEANING_LEAD) | {e.id for e in direct if _said(question, _holds(e), personal)}
+    def least(entry) -> float:  # noqa: ANN001
+        return MEANING_LEAD if own or asked & _holds(entry) else GENERAL_LEAD
+
+    own, asked = personal or general_ask.may_be_own(question), general_ask.subject_stems(question)
+    kept = {e.id for e in direct if lead(e) >= least(e) or _said(question, _holds(e), personal)}
     return _nearest(direct, lead, cosine, few) if personal and not kept else kept
 
 
