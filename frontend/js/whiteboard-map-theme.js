@@ -140,14 +140,7 @@ function wbMapThemedData(node) {
   const theme = wbMapTheme();
   const look = wbMapLevelLook(node);
   const branch = node?._cross ? null : wbMapCache.lineById.get(node?.id);
-  let merged = null;
-  //: The branch's line first (`branch_line`, L-mindmap-8501), for a line that says nothing of its own.
-  for (const field in branch) {
-    const own = data[field];
-    if ((own !== undefined && own !== null && own !== "") || (field === "edge_line" && data.edge_dashed)) continue;
-    if (!merged) merged = { ...data };
-    merged[field] = branch[field];
-  }
+  let merged = branch ? wbMapThemedData.lineUnder(data, branch) : null;
   //: The level next (decision 40): its own look, else its preset's. Then
   //: the map-wide theme, for a field neither the topic nor its level set.
   for (const field in look) {
@@ -165,6 +158,18 @@ function wbMapThemedData(node) {
   }
   return merged || data;
 }
+
+//: The branch's line (`branch_line`, L-mindmap-8501) under a topic that says nothing of its own; null when it adds nothing.
+wbMapThemedData.lineUnder = (data, branch) => {
+  let merged = null;
+  for (const field in branch) {
+    const own = data[field];
+    if ((own !== undefined && own !== null && own !== "") || (field === "edge_line" && data.edge_dashed)) continue;
+    if (!merged) merged = { ...data };
+    merged[field] = branch[field];
+  }
+  return merged;
+};
 
 //: What this topic would draw for one field if it said nothing: its level's,
 //: the map's, or `undefined` for the app's own. The strip's write handlers

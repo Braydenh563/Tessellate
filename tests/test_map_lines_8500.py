@@ -1,7 +1,8 @@
-"""L-mindmap-8500, 8501, 8502, 8450: the lines taper plainly, have six styles that a branch hands down, take no
-focus ring, and a map made from a note leaves the hashtags out of its title.
+"""Source text: the menu, the paste, the export and the Enter key need a laid-out page, so their wiring is read here and
+driven in a browser by scratchpad/ui-sweeps/mapline.js and maplines.js; the drawing itself runs in a node `vm`.
 
-The drawing runs in a node `vm`, the pieces of whiteboard-map.js as the page loads them.
+L-mindmap-8500, 8501, 8502, 8450: the lines taper plainly, have six styles that a branch hands down, take no
+focus ring, and a map made from a note leaves the hashtags out of its title.
 """
 
 from __future__ import annotations
@@ -118,7 +119,8 @@ def _map(client, theme=None):
         body = {"kind": "topic", "text": text, "x": i * 300, "y": i * 40, "parent_id": ids[-1] if ids else None}
         ids.append(client.post(f"/whiteboard/boards/{board}/nodes", json=body).json()["id"])
     if theme:
-        assert client.put(f"/whiteboard/boards/{board}", json={"theme": theme}).status_code == 200
+        saved = client.put(f"/whiteboard/boards/{board}", json={"theme": theme})
+        assert saved.status_code == 200
     return board, ids
 
 
@@ -137,14 +139,16 @@ def test_a_thumbnail_thins_from_trunk_to_twig_and_follows_the_maps_style(client)
 def test_a_branch_line_is_saved_and_goes_out_and_comes_back(client):
     board, ids = _map(client)
     said = {"kind": "topic", "board_id": board, "parent_id": ids[0], "x": 300, "y": 40, "data": {"content": "Main", "branch_line": "dashed elbow"}}
-    assert client.put(f"/whiteboard/objects/{ids[1]}", json=said).status_code == 200
+    saved = client.put(f"/whiteboard/objects/{ids[1]}", json=said)
+    assert saved.status_code == 200
     assert _lines(client, board) == [(1, "dashed"), (2, "dashed"), (3, "dashed")]
     for fmt in ("opml", "freemind"):
         out = client.get(f"/whiteboard/boards/{board}/export", params={"format": fmt})
         assert out.status_code == 200, out.text[:300]
         assert "dashed elbow" in out.text, fmt
     bad = {**said, "data": {"content": "Main", "branch_line": "red; url(x)"}}
-    assert client.put(f"/whiteboard/objects/{ids[1]}", json=bad).status_code == 422
+    saved = client.put(f"/whiteboard/objects/{ids[1]}", json=bad)
+    assert saved.status_code == 422
 
 
 @pytest.mark.parametrize(
@@ -168,7 +172,7 @@ def _css_width(classes: str) -> float:
     names = {f"wb-map-edge{'-' + word if word else ''}" for word in ["", *classes.split()]}
     best = (0, 0, None)
     text = re.sub(r"/\*.*?\*/", "", frontend_text("css/library-lazy.css"), flags=re.S)
-    for at, rule in enumerate(re.finditer(r"([^{}]+)\{([^{}]*)\}", text)):
+    for at, rule in enumerate(re.finditer(r"(?:(?<=[{}])|\A)([^{}]+)\{([^{}]*)\}", text)):
         width = re.search(r"stroke-width:\s*([\d.]+)", rule[2])
         for selector in re.split(r",(?![^(]*\))", rule[1]) if width else ():
             if not re.fullmatch(r"(\.wb-map-edge[\w-]*|:is\((\.wb-map-edge[\w-]*,? ?)+\))+", selector.strip()):

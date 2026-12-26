@@ -650,6 +650,20 @@
     return false;
   }
 
+  //: Enter adds beside, Shift+Enter above, Ctrl+Enter a parent. True when the key is not for anything after the map's.
+  //: **A control reached with the keyboard keeps its own Enter** (L-mindmap-8501): on a toolbar button it added a
+  //: topic, so no menu of the strip could be opened without a pointer. After a click the key is the map's still.
+  function wbMapEnterKey(e, mapNode) {
+    const at = document.activeElement;
+    if (!wbInstances.container()?.contains(at) && at?.matches("button:focus-visible, [role='menuitem']:focus-visible, a:focus-visible")) return true;
+    const chord = e.ctrlKey || e.metaKey;
+    if (e.altKey || (chord && e.shiftKey)) return false;
+    e.preventDefault();
+    if (chord) wbMapInsertParent(mapNode.id);
+    else wbMapAddSibling(mapNode.id, { above: e.shiftKey });
+    return true;
+  }
+
   function wbMenusKeydownPart2({ e, mapNode, selectWbTool }) {
       if (mapNode) {
         //: Any real key (not a bare modifier) means the person is working in
@@ -672,20 +686,7 @@
           else wbMapAddChild(mapNode.id);
           return null;
         }
-        //: **A control reached with the keyboard keeps its own Enter** (L-mindmap-8501): on a toolbar button it added a
-        //: topic, so no menu of the strip could be opened without a pointer. After a click the key is the map's still.
-        if (e.key === "Enter" && !wbInstances.container()?.contains(document.activeElement)
-          && document.activeElement?.matches("button:focus-visible, [role='menuitem']:focus-visible, a:focus-visible")) return null;
-        if (e.key === "Enter" && !e.ctrlKey && !e.metaKey && !e.altKey) {
-          e.preventDefault();
-          wbMapAddSibling(mapNode.id, { above: e.shiftKey });
-          return null;
-        }
-        if (e.key === "Enter" && (e.ctrlKey || e.metaKey) && !e.shiftKey && !e.altKey) {
-          e.preventDefault();
-          wbMapInsertParent(mapNode.id);
-          return null;
-        }
+        if (e.key === "Enter" && wbMapEnterKey(e, mapNode)) return null;
         if (wbMapSiblingKey(e, mapNode)) return null;
         if (e.key === "F2") {
           e.preventDefault();

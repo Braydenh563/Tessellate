@@ -299,6 +299,12 @@
     return curve;
   }
 
+  function mapPreviewEdgeInk(curve, colour) {
+    const ribbon = curve.classList.contains("board-minimap-ribbon");
+    if (colour) curve.setAttribute(ribbon ? "fill" : "stroke", colour);
+    else curve.classList.add(ribbon ? "board-minimap-ribbon-accent" : "board-minimap-edge-accent");
+  }
+
   //: A tapered line's two widths in the picture, by how far out it is: the main branches, the next, the twigs.
   const MAP_PREVIEW_TAPER = [[2.6, 1.1], [1.4, 0.7], [0.9, 0.5]];
 
@@ -529,9 +535,7 @@
       // The branch's colour, from the server (`_map_branch_colors`), so the
       // thumbnail is the same picture as the canvas rather than a grey diagram
       // of it.
-      const ribbon = curve.classList.contains("board-minimap-ribbon");
-      if (edge.color) curve.setAttribute(ribbon ? "fill" : "stroke", edge.color);
-      else curve.classList.add(ribbon ? "board-minimap-ribbon-accent" : "board-minimap-edge-accent");
+      mapPreviewEdgeInk(curve, edge.color);
       svg.appendChild(curve);
     }
 
