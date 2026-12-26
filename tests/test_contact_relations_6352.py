@@ -147,3 +147,35 @@ def test_an_old_database_stops_reusing_link_numbers(client, app_state):
     type(deps.get_db())(Path(engine.url.database))
     with engine.connect() as connection:
         assert "AUTOINCREMENT" in connection.execute(text("SELECT sql FROM sqlite_master WHERE name = 'contact_relations'")).scalar()
+
+
+def _import(client, cards: str, step: str = "import"):
+    return client.post(f"/contacts/vcf/{step}", files={"file": ("c.vcf", cards.encode(), "text/vcard")}).json()
+
+
+def test_a_contacts_file_brings_its_links_back(client):
+    ada, ben = _contact(client, "Ada"), _contact(client, "Ben")
+    _link(client, ada, ben, "manager")
+    cards = client.get("/contacts/export.vcf").text
+    for who in (ada, ben):
+        client.delete(f"/contacts/{who['id']}?unmade=true")
+    assert [row["links"] for row in _import(client, cards, "preview")["rows"]] == [1, 0]  # one link, said once
+    done = _import(client, cards)
+    by_name = {c["name"]: c for c in client.get("/contacts").json()["contacts"]}
+    assert _relations(client, by_name["Ada"]) == [("Ben", "Manager")] and _relations(client, by_name["Ben"]) == [("Ada", "Report")]
+    assert [x["contact"] for x in done["linked"]] == [by_name["Ada"]["id"]]
+    again = _import(client, cards)
+    assert again["linked"] == again["added"] == again["changed"] == []
+
+
+def test_a_contacts_file_links_two_already_here_and_leaves_their_own_link(client):
+    ada, ben = _contact(client, "Ada"), _contact(client, "Ben")
+    card = "BEGIN:VCARD\r\nVERSION:4.0\r\nFN:Ada\r\nRELATED;TYPE=partner;VALUE=text:Ben\r\nRELATED;TYPE=spouse:urn:uuid:1\r\nRELATED;TYPE=friend;VALUE=text:Nobody\r\nEND:VCARD\r\n"
+    (row,) = _import(client, card, "preview")["rows"]
+    assert row["status"] == "more" and row["links"] == 1 and row["adds"] == []
+    done = _import(client, card)
+    assert done["changed"] == [] and len(done["linked"]) == 1 and _relations(client, ada) == [("Ben", "Partner")]
+    undone = client.delete(f"/contacts/{done['linked'][0]['contact']}/relations/{done['linked'][0]['relation']}")
+    assert undone.status_code == 200
+    _link(client, ada, ben, "friend")
+    assert _import(client, card)["linked"] == [] and _relations(client, ada) == [("Ben", "Friend")]

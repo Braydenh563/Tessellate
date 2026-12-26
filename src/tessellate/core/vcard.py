@@ -103,6 +103,14 @@ def _field(card: dict, name: str, value: str) -> None:
     card["fields"].append({"label": label[:80], "value": said[:2000]})
 
 
+def _related(card: dict, params: list[str], value: str) -> None:
+    """Who else they are linked to, by name, as `write` says it; a link to another card by its id says no name."""
+    kind = next((p.removeprefix("TYPE=").lower() for p in params if p.startswith("TYPE=")), "")
+    other = " ".join(_text(value).split())
+    if kind and other and "VALUE=TEXT" in params:
+        card.setdefault("related", []).append((kind, other[:200]))
+
+
 def _spelled(value: str) -> str:
     """A name from `N`'s family, given and middle parts."""
     family, given, middle = (_split(value, ";") + ["", "", ""])[:3]
@@ -121,6 +129,8 @@ def _card(lines: list[tuple[str, list[str], str]]) -> dict:
             _detail(card, name, params, value)
         elif name == "BDAY":
             card["birthday"] = birthday.parse(_text(value))
+        elif name == "RELATED":
+            _related(card, params, value)
         elif name == "NOTE":
             card["description"] = _text(value)[:20_000]
         else:

@@ -5,7 +5,8 @@
 
   function rowSays(row) {
     if (row.status === "new") return [...row.card.details.map((d) => d.value), "New"].join(" · ");
-    if (row.status === "more") return `Adds ${row.adds.map((k) => DETAIL_WORDS[k] || k).join(", ")} to ${row.name}`;
+    const links = row.links ? [row.links === 1 ? "1 link" : `${row.links} links`] : [];
+    if (row.status === "more") return `Adds ${[...row.adds.map((k) => DETAIL_WORDS[k] || k), ...links].join(", ")} to ${row.name}`;
     return row.status === "same" ? `Already here as ${row.name}` : "Twice in this file";
   }
 
@@ -25,10 +26,12 @@
     const send = async () => (await api.upload("/contacts/vcf/import", formFor(file, skip))).json();
     let result = await send();
     redraw();
-    const count = result.added.length + result.changed.length;
+    const count = result.added.length + result.changed.length + result.linked.length;
     if (!count) return void toast("Nothing to import.", "info");
     const message = `Imported ${result.added.length} new, added to ${result.changed.length}.`;
     offerUndo("Imported contacts", message, async () => {
+      //: Links first: taking a made contact away takes its links with it.
+      for (const l of result.linked) await apiJson(`/contacts/${l.contact}/relations/${l.relation}`, { method: "DELETE" });
       for (const id of result.added) await apiJson(`/contacts/${id}?unmade=true`, { method: "DELETE" });
       for (const c of result.changed) await apiJson(`/contacts/${c.id}`, { method: "PATCH", body: JSON.stringify(c.before) });
       redraw();

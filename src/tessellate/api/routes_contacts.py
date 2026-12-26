@@ -185,31 +185,36 @@ def preview_vcf(file: UploadFile = File(...), session: Session = Depends(get_ses
     """What a file would do, with nothing written: who is new, and who is already here."""
     found, skipped = _cards(file)
     rows = address_book.preview(session, found)
-    return {"rows": [{**row, "card": {k: row["card"][k] for k in ("name", "details", "birthday")}, "adds": sorted(row["adds"])} for row in rows], "skipped": skipped}
+    return {"rows": [{**row, "card": {k: row["card"][k] for k in ("name", "details", "birthday")}, "adds": sorted(row["adds"]), "links": len(row["links"])} for row in rows], "skipped": skipped}
 
 
 @router.post("/vcf/import")
 def import_vcf(file: UploadFile = File(...), skip: str = Form(default="", max_length=20_000), session: Session = Depends(get_session)) -> dict:
     """Add the new people and fill what a known one lacks; `skip` is the preview's row numbers left out.
-    Answers what Undo needs: the ids made, and what each changed contact held."""
+    Answers what Undo needs: the ids made, what each changed contact held, and the links made between them."""
     found, skipped = _cards(file)
     left_out = {int(n) for n in skip.split(",") if n.strip().isdigit()}
     made: list[int] = []
     changed: list[dict] = []
+    taken: list[tuple[int, dict]] = []
     for number, row in enumerate(address_book.preview(session, found)):
         if number in left_out or row["status"] in ("same", "repeat"):
             continue
-        card = row["card"]
+        card = {k: v for k, v in row["card"].items() if k != "related"}
         if row["status"] == "new":
             contact = contacts.create(session, **card)
             people.adopt(session, contact)
             made.append(contact.id)
-        else:
+            taken.append((contact.id, row))
+            continue
+        taken.append((row["contact_id"], row))
+        if row["adds"]:
             held = address_book.before(session, row["contact_id"], row["adds"])
             contacts.update(session, contacts.get(session, row["contact_id"]), row["adds"])
             changed.append({"id": row["contact_id"], "before": held, "after": row["adds"]})
+    linked = address_book.link_up(session, taken)
     session.commit()
-    return {"added": made, "changed": changed, "skipped": skipped}
+    return {"added": made, "changed": changed, "linked": linked, "skipped": skipped}
 
 
 @router.post("/named")
