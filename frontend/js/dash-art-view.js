@@ -429,13 +429,17 @@
     if (!notes || up !== state) return;
     state.counts = artCounts(times && !Array.isArray(times) ? times : null);
     state.view.groups = groups.map((group) => ({ ...group, notes: notes.filter((note) => note.category === group.name) }));
-    const list = artList(state.view.groups, (id) => {
-      state.close();
-      flashEntry(id);
-    });
-    state.list.replaceWith(list);
-    state.list = list;
     artMount(state);
+    //: Its own task once the sky is up: 1,000 buttons to lay out were 120ms of the longest at 4x, before a star moved.
+    afterFrames(() => {
+      if (up !== state) return;
+      const list = artList(state.view.groups, (id) => {
+        state.close();
+        flashEntry(id);
+      });
+      state.list.replaceWith(list);
+      state.list = list;
+    });
   }
 
   still.view = Object.assign(open, { recolour: () => up && artMount(up), days: artDays });

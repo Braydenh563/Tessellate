@@ -13,11 +13,11 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | whiteboard | 0 | 1 | 0 | 1 | 2 | 1 |
 | documents | 0 | 3 | 0 | 0 | 2 | 3 |
 | mindmap | 0 | 9 | 0 | 0 | 4 | 9 |
-| ui-modernisation | 0 | 28 | 0 | 0 | 10 | 28 |
+| ui-modernisation | 0 | 29 | 0 | 0 | 10 | 29 |
 | timeline | 0 | 3 | 0 | 1 | 1 | 3 |
 | world-class | 0 | 39 | 0 | 0 | 9 | 39 |
 | general | 0 | 87 | 1 | 7 | 17 | 88 |
-| all | 0 | 208 | 4 | 10 | 66 | 212 |
+| all | 0 | 209 | 4 | 10 | 66 | 213 |
 
 ## Dispatch
 
@@ -107,6 +107,7 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-ui-modernisation-6550** `ui-modernisation` open, L: One way of moving: every open, close, switch, load and drag uses the same few motions. From owner, 2026-12-26. Evidence: Owner, 2026-12-22 to 26: transitions, skeletons and page loads 'professionally and mordernly handled', 'transitions should hide lag'. After L-general-6500 to 6503 and the tab rows: list every motion in the app with its length and curve, reduce to the few tokens in docs/DESIGN.md, and measure that nothing jumps (layout shift 0) and a press answers inside 100 ms at 4x slowdown.
 - [ ] **L-ui-modernisation-6601** `ui-modernisation` open, L: Tab and sub-tab transitions show the layout jumping. From owner, 2026-12-26 (INBOX N11). Evidence: "transitions between tabs and subtabs need to be smoother or animated in a way to hide and not have ui layout glitches". Rule in navigation-tabs.js pageArrives; measure every shift after a page is shown
 - [ ] **L-ui-modernisation-6700** `ui-modernisation` open, S: The README's dashboard picture is of the old constellation: take it again (docs/screenshots, both themes if both are used) once the dashboard's other moves have landed. From w-constellation-1226. Evidence: docs/screenshots/dashboard.png shows the constellation with its navy ground, even grid and dotted figures, all gone since L-ui-modernisation-6400
+- [ ] **L-ui-modernisation-6701** `ui-modernisation` open, S: An IntersectionObserver that reads its first report, not its last, can stay wrong after a busy load: Notes' floating New note button and the screensaver preview. From w-constellation-1226. Evidence: the constellation read the first entry of a batch and stayed marked hidden in 2 of 12 loads at 4x, fixed there with told.at(-1); frontend/js/notes-wire.js:36 and frontend/js/screensaver-settings.js:239, 245 still destructure ([seen])
 
 ## timeline
 

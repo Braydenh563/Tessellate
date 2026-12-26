@@ -119,3 +119,13 @@ def test_the_sketch_draws_only_while_attended_and_wakes_on_the_card():
     assert "holder.removeEventListener(type, attend)" in heard and "unattend();" in sketch[sketch.index("p.remove = ") :]
     assert 6000 <= int(re.search(r"^const ART_ATTEND_MS = (\d+);", SOURCE, re.M).group(1)) <= 12000
     assert int(re.search(r"^const ART_SETTLE_MS = (\d+);", SOURCE, re.M).group(1)) <= 2500, "a visit to the tab mounts a sketch; its glimpse stays short"
+
+
+def test_the_soft_clouds_are_painted_small_and_the_long_list_waits_for_the_sky():
+    """Opening the larger view was the page's longest task, 719 ms at 4x with 2,000 notes: gradients at full size, and
+    1,000 buttons for a screen reader laid out before the first star. 421 ms with the one small and the other after."""
+    js = Path(__file__).resolve().parent.parent / "frontend" / "js"
+    sky = (js / "dash-art-sky.js").read_text(encoding="utf-8")
+    assert float(re.search(r"const CLOUD_SCALE = ([0-9.]+);", sky).group(1)) <= 0.5
+    more = (js / "dash-art-view.js").read_text(encoding="utf-8").split("async function artMore(state) {")[1].split("\n  }\n")[0]
+    assert more.index("artMount(state);") < more.index("afterFrames(") < more.index("artList(")
