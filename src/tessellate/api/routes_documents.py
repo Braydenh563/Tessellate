@@ -25,7 +25,8 @@ from tessellate.api.downloads import attachment_headers, safe_filename
 from pydantic import BaseModel, Field, field_validator
 from sqlalchemy.orm import Session
 
-from tessellate.api.edit_conflicts import content_hash, one_save_at_a_time, refuse_if_stale
+from tessellate.api.edit_conflicts import one_save_at_a_time, refuse_if_stale
+from tessellate.core.content_hash import content_hash
 from tessellate.ai import drafter, utilities, vision_ocr, writing_guides
 from tessellate.core import activity, cjk, deps, docexport, docmeta, docthreads, docview, filetypes, syntaxcheck
 from tessellate.core.config import user_now

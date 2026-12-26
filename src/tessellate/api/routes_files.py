@@ -25,7 +25,8 @@ from tessellate.ai import captioning, docreader, vision_ocr
 from tessellate.api import media_kinds, bounds, paging, svg_upload
 from tessellate.api.routes_photo_marks import PhotoFactsOut, of as photo_of, stamp as photo_stamp
 from tessellate.api.downloads import sealed_aware, unsealed
-from tessellate.api.edit_conflicts import content_hash, one_save_at_a_time, refuse_if_stale
+from tessellate.api.edit_conflicts import one_save_at_a_time, refuse_if_stale
+from tessellate.core.content_hash import content_hash
 from tessellate.api.entry_out import to_out
 from tessellate.api.routes_entries import _existing_entry
 from tessellate.api.schemas import EntryOut
@@ -745,7 +746,7 @@ class AttachedFileTextOut(BaseModel):
     #: disabled Edit button: §R7.1 item 2 asks for the honest reason in the UI
     #: rather than a control that does nothing.
     edit_message: str = ""
-    #: The hash of `text` (`edit_conflicts.content_hash`): a save sends it back
+    #: The hash of `text` (`core.content_hash`): a save sends it back
     #: as `base_hash` so a file changed meanwhile is not overwritten unseen.
     content_hash: str = ""
 

@@ -20,13 +20,14 @@ ticked on a card) behaves exactly as before.
 
 from __future__ import annotations
 
-import hashlib
 import threading
 from collections.abc import Callable, Iterator
 from contextlib import contextmanager
 from typing import Any
 
 from fastapi import HTTPException
+
+from tessellate.core.content_hash import content_hash
 
 _held: dict[tuple[str, int], list] = {}
 _held_guard = threading.Lock()
@@ -60,15 +61,6 @@ def one_save_at_a_time(kind: str, ident: int) -> Iterator[None]:
 
 #: The error's machine name, which the frontend keys its prompt on.
 EDIT_CONFLICT = "edit_conflict"
-
-
-def content_hash(text: str | None) -> str:
-    """A short, stable fingerprint of a text: 16 hex characters of SHA-256.
-
-    Sixty-four bits is far past what two versions of one note could collide
-    in, and short enough to ride on every list row for free.
-    """
-    return hashlib.sha256((text or "").encode("utf-8")).hexdigest()[:16]
 
 
 def refuse_if_stale(

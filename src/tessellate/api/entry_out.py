@@ -14,7 +14,7 @@ from sqlalchemy.orm import Session
 
 from tessellate.ai import adapt_feeds, composer_gist, filing_certainty
 from tessellate.core import cjk
-from tessellate.api.edit_conflicts import content_hash
+from tessellate.core.content_hash import content_hash
 from tessellate.api.schemas import (
     AttachmentOut,
     DocumentRefOut,
