@@ -1,4 +1,6 @@
-"""A result's quoted line does not start by saying the title again.
+"""Source text: the marking runs in the browser only, so its two calls are read from search.js.
+
+A result's quoted line does not start by saying the title again.
 
 The row draws the title on one line and the quote under it; a note whose first
 line is its title ("Flights") read "Flights / Flights Out to Lisbon...".

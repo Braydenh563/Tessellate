@@ -7,6 +7,8 @@ below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
 
+- Reminders: "every tuesday night" repeats in the evening and the reminder is no longer called "Bins night".
+
 - Typing a list mark right after Enter gave you one no longer doubles it ("- [ ] - [ ] milk").
 
 - Find anything: the words you typed are marked in results, and a result no longer repeats its title as the preview line.
