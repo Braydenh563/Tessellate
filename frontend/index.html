@@ -778,39 +778,34 @@
   <!-- Built when the box first opens (`surfaceBuild("finder")` in openFinder, settings-body.js; L-world-class-530). -->
   <script type="text/x-surface" data-surface="finder">
     <div class="card glass finder-card">
-      <div class="row space-between finder-head dialog-head">
-        <div class="row help-head">
-          <h3 class="dialog-head-title"><i class="ph ph-magnifying-glass pop-glyph" aria-hidden="true"></i>Find anything</h3>
-          <button type="button" class="icon-only ghost small graph-help-toggle dialog-head-btn"
-            data-help-for="finder-help" aria-controls="finder-help"
-            aria-expanded="false" title="How this searches"
-            aria-label="How this searches">
-            <i class="ph ph-question" aria-hidden="true"></i>
-          </button>
+      <!-- The field is the head: the box is called what it does by its own words (L-general-8506). -->
+      <div class="finder-head dialog-head">
+        <div class="search-field finder-bar">
+          <i class="ph ph-magnifying-glass search-field-icon" aria-hidden="true"></i>
+          <input type="search" id="finder-input" data-search-scope="notes" data-suggest-pane="finder-results" class="search-field-input finder-input"
+            placeholder="Find a note, a command or a place"
+            aria-label="Find anything" autocomplete="off" spellcheck="false">
         </div>
-        <span class="dialog-head-actions">
-          <button type="button" id="finder-save" class="icon-only ghost small dialog-head-btn"
-            aria-label="Save this search" title="Save this search to the Notes sidebar"><i class="ph ph-star" aria-hidden="true"></i></button>
-          <button type="button" id="finder-close" class="icon-only ghost small dialog-head-btn"
-            aria-label="Close" title="Close (Esc)"><i class="ph ph-x" aria-hidden="true"></i></button>
-        </span>
+        <button type="button" class="icon-only ghost small graph-help-toggle dialog-head-btn"
+          data-help-for="finder-help" aria-controls="finder-help"
+          aria-expanded="false" title="About this box" aria-label="About this box">
+          <i class="ph ph-question" aria-hidden="true"></i>
+        </button>
+        <button type="button" id="finder-save" class="icon-only ghost small dialog-head-btn hidden"
+          aria-label="Save this search" title="Save this search to the Notes sidebar"><i class="ph ph-star" aria-hidden="true"></i></button>
+        <button type="button" id="finder-close" class="icon-only ghost small dialog-head-btn"
+          aria-label="Close" title="Close (Esc)"><i class="ph ph-x" aria-hidden="true"></i></button>
       </div>
-      <div class="help-body hidden" id="finder-help" role="dialog" aria-label="How this searches" data-guide="search#What it looks through">
+      <div class="help-body hidden" id="finder-help" role="dialog" aria-label="About this box" data-guide="search#What it looks through">
         <template>
-          <p>Search notes, documents, boards, files and more, all at once.</p>
+          <p>Your notes, documents, boards and the rest come first, then what the app can do.</p>
           <ul>
-            <li><b>Search</b> Type any words. Notes that mean the same come up too.</li>
-            <li><b>Narrow it</b> Press Notes, Documents or another kind under the box.</li>
+            <li><b>Commands</b> Start with &gt; to see commands only.</li>
+            <li><b>Typed answers</b> Try "12% of 80", "timer 10 minutes" or "remind me friday 9 dentist".</li>
             <li><b>Use a result</b> Press it to open it, or drag it onto a board or chat.</li>
             <li><b>Keep it</b> The star saves the search in the Notes sidebar.</li>
           </ul>
         </template>
-      </div>
-      <div class="search-field finder-bar">
-        <i class="ph ph-magnifying-glass search-field-icon" aria-hidden="true"></i>
-        <input type="search" id="finder-input" data-search-scope="notes" data-suggest-pane="finder-results" class="search-field-input finder-input"
-          placeholder="Search everything you keep"
-          aria-label="Search everything" autocomplete="off" spellcheck="false">
       </div>
       <!-- Filters and sort on one row, not two. They are one question, "which
   of these, in what order", and splitting them left a row holding
@@ -821,7 +816,7 @@
       <div class="finder-controls">
         <div class="finder-filters library-filters" id="finder-filters"
           role="group" aria-label="Filter by kind"></div>
-        <label class="finder-sort" for="finder-sort">
+        <label class="finder-sort hidden" for="finder-sort">
           <span class="muted text-sm">Sort</span>
           <select id="finder-sort" class="ghost small" aria-label="Sort results">
             <option value="best">Best match</option>
@@ -838,6 +833,7 @@
       <p id="finder-answer" class="row finder-answer hidden" role="status"></p>
       <div id="finder-results" class="finder-results" role="group"
         aria-label="Results"></div>
+      <div class="muted text-sm finder-foot">Arrows choose, Enter opens, &gt; for commands only<span data-keys-clause="palette">, <kbd data-keys="palette"></kbd> opens or closes</span></div>
     </div>
   </script>
   </div>
@@ -2202,44 +2198,6 @@
        own: jumping to a note, for instance, is only a colour change. -->
   <div id="live-region" class="visually-hidden" role="status" aria-live="polite"></div>
   <!-- Command palette: Ctrl/Cmd-K anywhere -->
-  <div id="palette-overlay" class="hidden" role="dialog" aria-modal="true" aria-label="Command palette">
-    <div class="card" id="palette-card">
-      <!-- A close x for a hand that does not know Escape (INBOX 1603); no minimise. -->
-      <div class="palette-head">
-        <div class="search-field">
-        <i class="ph ph-magnifying-glass search-field-icon" aria-hidden="true"></i>
-        <input id="palette-input" type="text" class="search-field-input" placeholder="Type a command"
-          autocomplete="off" aria-label="Command or place" aria-controls="palette-list"
-          role="combobox" aria-expanded="true" aria-haspopup="listbox" aria-autocomplete="list">
-        </div>
-        <!-- The '?' sits with the field it explains: under the list a phone, which hides the key hints, gave it a row of its own. -->
-        <button type="button" class="icon-only ghost small graph-help-toggle"
-          data-help-for="palette-help" aria-controls="palette-help"
-          aria-expanded="false" title="About these commands" aria-label="About these commands">
-          <i class="ph ph-question" aria-hidden="true"></i>
-        </button>
-        <button type="button" id="palette-close" class="icon-only ghost small dialog-head-btn"
-          title="Close (Esc)" aria-label="Close"><i class="ph ph-x" aria-hidden="true"></i></button>
-      </div>
-      <div id="palette-count" class="visually-hidden" role="status" aria-live="polite"></div>
-      <div class="palette-body">
-        <ul id="palette-list" class="rich-picker-list" role="listbox" aria-label="Commands and results"></ul>
-        <div id="palette-preview" class="rich-picker-preview hidden" aria-hidden="true"></div>
-      </div>
-      <p class="muted palette-hint">↑↓ to choose · Enter to run · Esc to close<span class="palette-hint-more" data-keys-clause="help">· <kbd data-keys="help"></kbd> for shortcuts</span></p>
-    </div>
-    <div class="help-body hidden" id="palette-help" role="dialog" aria-label="About these commands" data-guide="command-palette#Typed answers">
-      <template>
-        <p>Type to run a command, open a setting or go to a note.</p>
-        <ul>
-          <li><b>Timer</b> Type "timer 10 minutes" and press Enter.</li>
-          <li><b>Ask</b> End with a question mark to ask Atlas.</li>
-          <li><b>Find more</b> Find anything searches all you keep <kbd data-keys="findAnything"></kbd></li>
-        </ul>
-      </template>
-    </div>
-  </div>
-
   <!-- Keyboard shortcuts cheat-sheet (press ? anywhere) -->
   <!-- A note's earlier versions. The recycle bin covers deletion; this
        covers editing. -->

@@ -1,0 +1,44 @@
+// find-order.js: the one order of the Find box's rows (L-general-8506), for everything typed. A pure function, so
+// tests/test_one_find_1226.py runs it in node. The `search` bundle loads it before search.js, which draws the rows.
+//
+// The order: a place named in full, a command picked before for these words, and an act the words describe; then
+// "Your notebook"; then "Do": the commands, ending with a new note and a question for Atlas. A command that only
+// mentions a word is never offered beside notes that hold it.
+
+const findOrder = (() => {
+  //: Notebook rows before "Show all", and commands under "Do".
+  const FIND_LIMITS = { book: 6, do: 5, name: 60 };
+
+  //: A short name has a page of its own ("Everything about"); a question, a filter or a long line has none.
+  function findIsName(query) {
+    return query.length <= FIND_LIMITS.name && !/\?$|^[>#]|\b[a-z]+:\S|^(?:what|when|where|who|why|how|which|do|does|did|is|are|can)\s/i.test(query);
+  }
+
+  function findBook(query, hits, { all, kind, total }) {
+    const shown = (all || kind ? hits : hits.slice(0, FIND_LIMITS.book)).map((hit) => ({ ...hit, section: "notebook" }));
+    if (!shown.length || kind) return shown;
+    //: Right under the first row, so Enter still opens the best match.
+    if (findIsName(query)) shown.splice(1, 0, { kind: "action", special: "room", section: "notebook", query });
+    const count = Math.max(total || 0, hits.length);
+    if (!all && count > FIND_LIMITS.book) shown.push({ kind: "action", special: "all", section: "notebook", total: count });
+    return shown;
+  }
+
+  //: `commands`: the command rows, best first (app-palette.js `paletteFind`: `score`, `place`, `picked`, `told`, `ask`).
+  //: `hits`: the notebook's, best first. `opts`: `all` (Show all pressed), `kind` (a chip), `total` (the route's).
+  return function findOrder(query, commands, hits, opts = {}) {
+    const q = String(query || "").trim();
+    const rows = commands.map((command) => ({ ...command, kind: "action", section: command.group || "Commands" }));
+    if (!q || q.startsWith(">") || opts.kind === "action") return rows;
+    const book = findBook(q, hits, opts);
+    if (opts.kind) return book;
+    const first = (row) => row.picked || row.place || row.told;
+    const top = rows.filter(first).sort((a, b) => (b.picked || 0) - (a.picked || 0) || Number(Boolean(b.place)) - Number(Boolean(a.place)));
+    //: Beside notes that hold the words, only a command whose name or other words hold them too.
+    let rest = rows.filter((row) => !first(row) && (!hits.length || row.score >= 2 || row.ask));
+    if (!opts.all) rest = rest.slice(0, FIND_LIMITS.do);
+    const offers = [{ kind: "action", special: "new", query: q }];
+    if (!rest.some((row) => row.ask)) offers.push({ kind: "action", special: "ask", query: q });
+    return [...top.map((row) => ({ ...row, section: "top" })), ...book, ...[...rest, ...offers].map((row) => ({ ...row, section: "do" }))];
+  };
+})();

@@ -586,7 +586,7 @@
   //: Synchronous, for `paletteMatches`; the reading arrives on its own and
   //: redraws the palette.
   function quickAddPaletteRow(query) {
-    const field = $("palette-input");
+    const field = $("finder-input");
     const state = qaFields.get(field);
     if (!state?.reading || state.text !== query) return null;
     const slots = qaSlotsOf(state);
@@ -698,14 +698,8 @@
     //: The reader's first answer loads its tables (over 4 s cold); asked now, a few seconds after boot, so the
     //: first word typed is not the one that waits.
     qaPrewarm();
-    const palette = $("palette-input");
-    if (palette) {
-      quickAddAttach(palette, "palette", {
-        onSlots: () => {
-          if (!$("palette-overlay").classList.contains("hidden") && typeof renderPalette === "function") renderPalette(palette.value);
-        },
-      });
-    }
+    //: The Find box's field is built on its first opening (L-world-class-530).
+    onSurface("finder", () => quickAddAttach($("finder-input"), "palette", { onSlots: () => finderState.refresh?.() }));
   })();
 
   // --- The note editor's offers (CHAT_PLAN section 2, the note editor row) ---

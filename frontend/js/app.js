@@ -509,8 +509,7 @@ const LOCK_PURGE_IDS = [
   "timeline-table-body",
   "reminder-groups", // reminders
   "timeline-calendar",
-  "palette-list", // whatever was last searched for
-  "palette-preview", // and the note it was showing
+  "finder-results", // whatever was last searched for
   "dash-glance", // the dashboard's recent note titles
   "dash-more", // and its More menu, whose Continue row names the last note
 ];
@@ -1127,7 +1126,6 @@ const LAZY_ENTRY_POINTS = {
   onboarding: ["openOnboarding", "maybeShowConsoleViewIntro"],
   tour: ["openTour", "renderTourReplay"],
   updates: ["checkForUpdate", "applyUpdateNow", "showSourceUpdatedDialog", "askUpdateChoiceOnce"],
-  appPalette: ["openPalette"],
   notePanels: ["beginOrCompleteLink", "linkCancel", "toggleRelated", "toggleReferences", "toggleFaded", "toggleNoteReminders", "renderEditForm", "richPickerNote", "holdDraft", "heldDraft"],
   vault: ["unlockPrivateNotes", "ensureVaultOpen", "typedWords"],
   accountRecovery: ["openForgotPassword", "offerRecoveryKey", "showRecoveryKey", "makeRecoveryKey", "recoveryAccountRow"],

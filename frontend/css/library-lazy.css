@@ -2470,7 +2470,7 @@ button.outline-twist:focus-visible:where(:not(.code-block code :is(.tok-atom, .t
   opacity: 0;
 }
 
-.doc-dictionary-remove:where(:not(:where(.modal-overlay, .lock-overlay:not(#lock-overlay), #palette-overlay).hidden > *, :where(.modal-overlay, .lock-overlay:not(#lock-overlay), #palette-overlay):not(.hidden) > *)) {
+.doc-dictionary-remove:where(:not(:where(.modal-overlay, .lock-overlay:not(#lock-overlay)).hidden > *, :where(.modal-overlay, .lock-overlay:not(#lock-overlay)):not(.hidden) > *)) {
   transition: opacity var(--ui-fast) var(--ease-out);
 }
 
@@ -2605,7 +2605,7 @@ button.outline-twist:focus-visible:where(:not(.code-block code :is(.tok-atom, .t
   position: absolute;
 }
 
-.wb-resize-handle:where(:not(:where(.modal-overlay, .lock-overlay:not(#lock-overlay), #palette-overlay).hidden > *, :where(.modal-overlay, .lock-overlay:not(#lock-overlay), #palette-overlay):not(.hidden) > *)) {
+.wb-resize-handle:where(:not(:where(.modal-overlay, .lock-overlay:not(#lock-overlay)).hidden > *, :where(.modal-overlay, .lock-overlay:not(#lock-overlay)):not(.hidden) > *)) {
   transition:
     opacity var(--motion-fast) var(--ease-out),
     display var(--motion-fast) linear allow-discrete;
@@ -2639,7 +2639,7 @@ button.outline-twist:focus-visible:where(:not(.code-block code :is(.tok-atom, .t
   pointer-events: none;
 }
 
-.wb-rotate-handle:where(:not(:where(.modal-overlay, .lock-overlay:not(#lock-overlay), #palette-overlay).hidden > *, :where(.modal-overlay, .lock-overlay:not(#lock-overlay), #palette-overlay):not(.hidden) > *)) {
+.wb-rotate-handle:where(:not(:where(.modal-overlay, .lock-overlay:not(#lock-overlay)).hidden > *, :where(.modal-overlay, .lock-overlay:not(#lock-overlay)):not(.hidden) > *)) {
   /* see .wb-resize-handle's own comment above */
   transition:
     opacity var(--motion-fast) var(--ease-out),
@@ -2843,7 +2843,7 @@ button.outline-twist:focus-visible:where(:not(.code-block code :is(.tok-atom, .t
   pointer-events: auto;
 }
 
-.wb-clone-grip:where(:not(:where(.modal-overlay, .lock-overlay:not(#lock-overlay), #palette-overlay).hidden > *, :where(.modal-overlay, .lock-overlay:not(#lock-overlay), #palette-overlay):not(.hidden) > *)) {
+.wb-clone-grip:where(:not(:where(.modal-overlay, .lock-overlay:not(#lock-overlay)).hidden > *, :where(.modal-overlay, .lock-overlay:not(#lock-overlay)):not(.hidden) > *)) {
   transition: fill-opacity var(--motion-fast) var(--ease-out);
 }
 
@@ -2974,13 +2974,13 @@ button.outline-twist:focus-visible:where(:not(.code-block code :is(.tok-atom, .t
 /* The card's own "Built-in" marker is the same fact the persona list states,
    so it says it the same way. `--accent-soft` is this app's *selected* tone
    (DESIGN.md), and nothing about a built-in skill is selected. */
-.skill-card .chip.skill-builtin:where(:not(.appearance-panel.peeking > .dialog-head, .chip > .unlink:last-child, .dash-glance .quick-link:hover, .dash-glance .quick-link:is(:focus-visible, :has(:focus-visible)), .dialog-head .dialog-head-btn.ghost, .dialog-head-actions > .dialog-head-btn.ghost, .entry-links > .chip.link, .entry-meta > .chip.item-fact, .entry-meta > .chip.item-title, .entry-meta > .chip.suggested-tag, .entry-meta.note-meta > .chip, .finder-filters .library-chip:not(.active), .graph-fullscreen .dock[data-dock-name="graph"], .palette-head > .dialog-head-btn.ghost:focus-visible:hover, :is(.entry-meta, .skill-card-header, .sampling-row, body) .chip.item-label)),
-.skill-card-header .chip:not(.skill-fact):where(:not(.appearance-panel.peeking > .dialog-head, .chip > .unlink:last-child, .dash-glance .quick-link:hover, .dash-glance .quick-link:is(:focus-visible, :has(:focus-visible)), .dialog-head .dialog-head-btn.ghost, .dialog-head-actions > .dialog-head-btn.ghost, .entry-links > .chip.link, .entry-meta > .chip.item-fact, .entry-meta > .chip.item-title, .entry-meta > .chip.suggested-tag, .entry-meta.note-meta > .chip, .finder-filters .library-chip:not(.active), .graph-fullscreen .dock[data-dock-name="graph"], .palette-head > .dialog-head-btn.ghost, :is( .action-menu, .select-menu, .doc-dock-menu-list, .nav-history-menu, .library-image-menu-list, .wb-board-menu ) :is( .menu-item, .doc-dock-menu-item, .nav-history-item, .library-image-menu-item, .action-menu-item, .wb-menu-item, .select-option ):focus-visible, :is( .action-menu, .select-menu, .doc-dock-menu-list, .nav-history-menu, .library-image-menu-list, .wb-board-menu ) :is( .menu-item, .doc-dock-menu-item, .nav-history-item, .library-image-menu-item, .action-menu-item, .wb-menu-item, .select-option ):hover, :is(.entry-meta, .skill-card-header, .sampling-row, body) .chip.item-label)) {
+.skill-card .chip.skill-builtin:where(:not(.appearance-panel.peeking > .dialog-head, .chip > .unlink:last-child, .dash-glance .quick-link:hover, .dash-glance .quick-link:is(:focus-visible, :has(:focus-visible)), .dialog-head .dialog-head-btn.ghost, .dialog-head-actions > .dialog-head-btn.ghost, .entry-links > .chip.link, .entry-meta > .chip.item-fact, .entry-meta > .chip.item-title, .entry-meta > .chip.suggested-tag, .entry-meta.note-meta > .chip, .finder-filters .library-chip:not(.active), .graph-fullscreen .dock[data-dock-name="graph"], :is(.entry-meta, .skill-card-header, .sampling-row, body) .chip.item-label)),
+.skill-card-header .chip:not(.skill-fact):where(:not(.appearance-panel.peeking > .dialog-head, .chip > .unlink:last-child, .dash-glance .quick-link:hover, .dash-glance .quick-link:is(:focus-visible, :has(:focus-visible)), .dialog-head .dialog-head-btn.ghost, .dialog-head-actions > .dialog-head-btn.ghost, .entry-links > .chip.link, .entry-meta > .chip.item-fact, .entry-meta > .chip.item-title, .entry-meta > .chip.suggested-tag, .entry-meta.note-meta > .chip, .finder-filters .library-chip:not(.active), .graph-fullscreen .dock[data-dock-name="graph"], :is( .action-menu, .select-menu, .doc-dock-menu-list, .nav-history-menu, .library-image-menu-list, .wb-board-menu ) :is( .menu-item, .doc-dock-menu-item, .nav-history-item, .library-image-menu-item, .action-menu-item, .wb-menu-item, .select-option ):focus-visible, :is( .action-menu, .select-menu, .doc-dock-menu-list, .nav-history-menu, .library-image-menu-list, .wb-board-menu ) :is( .menu-item, .doc-dock-menu-item, .nav-history-item, .library-image-menu-item, .action-menu-item, .wb-menu-item, .select-option ):hover, :is(.entry-meta, .skill-card-header, .sampling-row, body) .chip.item-label)) {
   background: var(--chip-bg);
 }
 
-.skill-card .chip.skill-builtin:where(:not(.dialog-head .dialog-head-btn.ghost, .dialog-head-actions > .dialog-head-btn.ghost, .entry-links > .chip.link, .entry-meta > .chip.item-fact, .entry-meta > .chip.item-title, .entry-meta > .chip.item-writes, .entry-meta > .chip.suggested-tag, .entry-meta.note-meta > .chip, .finder-filters .library-chip:not(.active), .palette-head > .dialog-head-btn.ghost, .timeline-cal-item.is-done .ph-text, .timeline-row-meta > .chip.category:focus-visible:hover, :is(.answer-head, .draft-column-head, .help-chat-msg.is-assistant) .msg-role, :is(.entry-meta, .skill-card-header, .sampling-row, body) .chip.item-label)),
-.skill-card-header .chip:not(.skill-fact):where(:not(.dialog-head .dialog-head-btn.ghost, .dialog-head-actions > .dialog-head-btn.ghost, .entry-links > .chip.link, .entry-meta > .chip.item-fact, .entry-meta > .chip.item-title, .entry-meta > .chip.item-writes, .entry-meta > .chip.suggested-tag, .entry-meta.note-meta > .chip, .finder-filters .library-chip:not(.active), .palette-head > .dialog-head-btn.ghost, .timeline-cal-item.is-done .ph-text, .timeline-row-meta > .chip.category, :is( .action-menu, .select-menu, .doc-dock-menu-list, .nav-history-menu, .library-image-menu-list, .wb-board-menu ) :is( .menu-item, .doc-dock-menu-item, .nav-history-item, .library-image-menu-item, .action-menu-item, .wb-menu-item, .select-option ):focus-visible, :is( .action-menu, .select-menu, .doc-dock-menu-list, .nav-history-menu, .library-image-menu-list, .wb-board-menu ) :is( .menu-item, .doc-dock-menu-item, .nav-history-item, .library-image-menu-item, .action-menu-item, .wb-menu-item, .select-option ):hover, :is(.answer-head, .draft-column-head, .help-chat-msg.is-assistant) .msg-role, :is(.entry-meta, .skill-card-header, .sampling-row, body) .chip.item-label)) {
+.skill-card .chip.skill-builtin:where(:not(.dialog-head .dialog-head-btn.ghost, .dialog-head-actions > .dialog-head-btn.ghost, .entry-links > .chip.link, .entry-meta > .chip.item-fact, .entry-meta > .chip.item-title, .entry-meta > .chip.item-writes, .entry-meta > .chip.suggested-tag, .entry-meta.note-meta > .chip, .finder-filters .library-chip:not(.active), .timeline-cal-item.is-done .ph-text, .timeline-row-meta > .chip.category:focus-visible:hover, :is(.answer-head, .draft-column-head, .help-chat-msg.is-assistant) .msg-role, :is(.entry-meta, .skill-card-header, .sampling-row, body) .chip.item-label)),
+.skill-card-header .chip:not(.skill-fact):where(:not(.dialog-head .dialog-head-btn.ghost, .dialog-head-actions > .dialog-head-btn.ghost, .entry-links > .chip.link, .entry-meta > .chip.item-fact, .entry-meta > .chip.item-title, .entry-meta > .chip.item-writes, .entry-meta > .chip.suggested-tag, .entry-meta.note-meta > .chip, .finder-filters .library-chip:not(.active), .timeline-cal-item.is-done .ph-text, .timeline-row-meta > .chip.category, :is( .action-menu, .select-menu, .doc-dock-menu-list, .nav-history-menu, .library-image-menu-list, .wb-board-menu ) :is( .menu-item, .doc-dock-menu-item, .nav-history-item, .library-image-menu-item, .action-menu-item, .wb-menu-item, .select-option ):focus-visible, :is( .action-menu, .select-menu, .doc-dock-menu-list, .nav-history-menu, .library-image-menu-list, .wb-board-menu ) :is( .menu-item, .doc-dock-menu-item, .nav-history-item, .library-image-menu-item, .action-menu-item, .wb-menu-item, .select-option ):hover, :is(.answer-head, .draft-column-head, .help-chat-msg.is-assistant) .msg-role, :is(.entry-meta, .skill-card-header, .sampling-row, body) .chip.item-label)) {
   color: var(--muted);
 }
 

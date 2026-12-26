@@ -53,11 +53,11 @@
   //: **Scanned once per open of the palette, not once per key** (audit 1031 PF3:
   //: it cloned every label on each letter, 49 ms of a key at 4x). While the palette
   //: is open nothing edits the panes, so its rows are kept under the open's own
-  //: stamp (`data-opened`, set by `openPalette`); every other asker still reads the live panes.
+  //: stamp (`data-opened`, set by `openFinder`); every other asker still reads the live panes.
   function settingRows() {
     //: Asked before the first query, so the first word typed is read by meaning.
     meaningAsk();
-    const palette = $("palette-overlay");
+    const palette = $("finder-overlay");
     if (!palette || palette.classList.contains("hidden") || !palette.dataset.opened) return settingRowsScan();
     if (settingRows.stamp !== palette.dataset.opened) {
       settingRows.stamp = palette.dataset.opened;

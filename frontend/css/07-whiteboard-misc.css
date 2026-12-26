@@ -10229,11 +10229,14 @@ li:has(> .check-row) + li:has(> .check-row) > .check-row {
   max-height: calc(100vh - 15vh - var(--status-bar-h) - var(--space-3));
 }
 .finder-head {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
   padding: var(--space-4) var(--card-pad-x);
   border-bottom: 1px solid var(--glass-border);
 }
 
-/* The two palettes keep their own bands (an input under the head, a list
+/* The popup agent and the Find box keep their own bands (an input under the head, a list
    under that), but their head starts where every dialog's does: the card's own
    top inset. It was `--space-3` and `--space-4`, so the X sat 9px and 11px
    from the top edge against 17px in every other dialog. */
@@ -10242,8 +10245,7 @@ li:has(> .check-row) + li:has(> .check-row) > .check-row {
   padding-top: var(--card-pad-y);
 }
 
-/* And the same room under it as the popup agent's head (INBOX 498, 475):
-   the search field sat 7px under the head's hairline. */
+/* And the same room under it as the popup agent's head (INBOX 498, 475). */
 .finder-head {
   padding-bottom: var(--space-3);
   margin-bottom: var(--space-3);
@@ -10251,7 +10253,8 @@ li:has(> .check-row) + li:has(> .check-row) > .check-row {
 /* The Finder's field is the `.search-field` recipe (UX-10); this is only its
    place in the dialog. The browser's clear glyph is off: Escape clears it. */
 .finder-bar {
-  margin: var(--space-4) var(--card-pad-x);
+  flex: 1;
+  min-width: 0;
 }
 .finder-input::-webkit-search-cancel-button {
   display: none;
@@ -10306,6 +10309,14 @@ li:has(> .check-row) + li:has(> .check-row) > .check-row {
   gap: var(--space-2);
   flex: none;
 }
+/* The foot: how to drive the box, under the list. */
+.finder-foot {
+  flex: none;
+  max-width: none;
+  margin: 0;
+  padding: var(--space-3) var(--card-pad-x);
+  border-top: 1px solid var(--divider);
+}
 .finder-summary {
   margin: 0;
   padding: 0 var(--card-pad-x) var(--space-2);
@@ -10325,7 +10336,7 @@ li:has(> .check-row) + li:has(> .check-row) > .check-row {
   padding: var(--ring-room) var(--card-pad-x) var(--space-4);
   display: flex;
   flex-direction: column;
-  gap: var(--space-2);
+  gap: var(--space-1);
 }
 /* One row shape whether or not it can be opened: a hit that has nowhere to go
    still says the thing exists, and the difference between the two is that one
@@ -10337,7 +10348,7 @@ li:has(> .check-row) + li:has(> .check-row) > .check-row {
   align-items: flex-start;
   gap: var(--space-1);
   width: 100%;
-  padding: var(--space-3);
+  padding: var(--space-2) var(--space-3);
   border: 1px solid transparent;
   border-radius: var(--radius-md);
   background: none;
@@ -11708,8 +11719,7 @@ li:focus-within > .entry-meta .entry-actions > button.ghost,
 .dialog-head .dialog-head-btn.ghost[aria-expanded="true"],
 .dialog-head-actions > .dialog-head-btn.ghost:hover,
 .dialog-head-actions > .dialog-head-btn.ghost[aria-expanded="true"],
-.popover-head > .popover-close.ghost:hover,
-.palette-head > .dialog-head-btn.ghost:hover {
+.popover-head > .popover-close.ghost:hover {
   color: var(--ink);
   background: var(--chip-bg);
 }
@@ -12254,8 +12264,7 @@ li:focus-within > .entry-meta .entry-actions > button.ghost,
    `.dialog-head-actions`; both are covered. */
 .dialog-head .dialog-head-btn.ghost,
 .dialog-head-actions > .dialog-head-btn.ghost,
-.popover-head > .popover-close.ghost,
-.palette-head > .dialog-head-btn.ghost {
+.popover-head > .popover-close.ghost {
   width: var(--dialog-head-btn-size);
   height: var(--dialog-head-btn-size);
   min-height: 0;
@@ -14541,8 +14550,7 @@ input[type="file"]:active::file-selector-button {
    motion of its own (Settings' peek) keeps it. The lock screen is not in
    it: it is the boot's curtain, which fades out (below) rather than in. */
 :where(.modal-overlay):not(.hidden),
-:where(.lock-overlay:not(#lock-overlay)):not(.hidden),
-:where(#palette-overlay):not(.hidden) {
+:where(.lock-overlay:not(#lock-overlay)):not(.hidden) {
   transition: opacity var(--ui-base) var(--ease-out);
   & > :where(.card), & > :where(.modal-card), & > :where(.sheet-card) {
     transition: translate var(--ui-slow) var(--ease-out), scale var(--ui-slow) var(--ease-out);
@@ -14562,7 +14570,7 @@ input[type="file"]:active::file-selector-button {
   }
 }
 
-:where(.modal-overlay, .lock-overlay:not(#lock-overlay), #palette-overlay).hidden {
+:where(.modal-overlay, .lock-overlay:not(#lock-overlay)).hidden {
   opacity: 0;
   pointer-events: none;
   transition: opacity var(--ui-fast) var(--ease-in), display var(--ui-fast) linear allow-discrete;

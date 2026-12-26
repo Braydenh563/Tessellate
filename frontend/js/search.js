@@ -35,12 +35,12 @@
 //: here without anyone remembering this exists.
 
 //: One icon per kind, the glyph that kind wears everywhere (things.js), plus
-//: "action", which is this surface's own and is not a kind the index knows.
+//: "action", the commands, which are this box's own and not a kind the index knows.
 const FINDER_KINDS = [
   //: A map is its own kind since the index learned to tell it from a board; a diagram, a code file and a picture are
   //: too (L-general-177, 178). From `space` on they are read when asked, not indexed (`search/extras.py`, L-general-183).
   ...thingKind.rows("note", "document", "board", "map", "diagram", "code", "file", "image", "bookmark", "reminder", "chat", "recording", "goal", "meeting", "study", "space", "view", "template", "contact"),
-  { key: "action", icon: "ph:lightning", one: "action", many: "actions" },
+  { key: "action", icon: "ph:lightning", one: "command", many: "commands" },
 ];
 
 let finderKind = "";       // "" is everything
@@ -52,11 +52,12 @@ let finderCounts = {};
 let finderIndexTotals = {};
 //: The corrected query the hits are for, if the route fixed a typo.
 //: `page` and `more`: the route's paging, for "Show more".
-const finderState = { total: null, corrected: "", nearest: "", undated: null, notices: [], page: 1, more: false, timer: null, run: 0, active: -1, opener: null };
+const finderState = { total: null, corrected: "", nearest: "", undated: null, notices: [], page: 1, more: false, timer: null, run: 0, active: 0, opener: null };
 //: The box's private counters live on `finderState` rather than as four more
 //: top-level lets (tests/test_global_scope_ratchet.py): `timer` the typing
 //: pause, `run` so a slow answer cannot paint over a newer one, `active` the
-//: row the keyboard is on, `opener` what to give focus back to.
+//: row the keyboard is on, `opener` what to give focus back to. Added as they are used: `drawn` the words the rows
+//: are for, `all` once "Show all" is pressed, `moved` once the person has chosen a row, `view` the rows drawn.
 
 //: What pressing a result does: the app's one way to open a thing (`openThing`, things.js), at the words searched for.
 finderState.openHit = (hit) => openThing(hit.kind, hit.id, { ...hit, terms: ["note", "meeting", "chat"].includes(hit.kind) ? finderState.terms() : null });
@@ -84,36 +85,6 @@ finderState.mark = (element) => {
 
 function finderOverlay() { return document.getElementById("finder-overlay"); }
 
-//: The app's own actions, matched here rather than sent to the server: they
-//: are not in the index, they change with the tab you are on, and matching a
-//: dozen labels in the browser is cheaper than a round trip.
-function finderActions(query, found = false) {
-  //: The palette's rows and its ranking (app-palette.js `paletteFind`, Brief
-  //: 90): every feature, act and setting, not only the hand-written commands.
-  //: Beside things that hold the words, a row that only half answers them is noise: "french drain" listed
-  //: Translate this and two screensavers under the note about it. With nothing else found they stay.
-  return paletteFind(query).filter((command) => !(command.loose && found)).slice(0, 6).map((command) => {
-    const label = richPickerSplitLabel(command.label).text;
-    return {
-      kind: "action",
-      id: label,
-      title: label,
-      snippet: "",
-      explain: [],
-      //: Ranked just under a real content hit on purpose: someone typing
-      //: "sourdough" wants their notes, and someone typing "zoom in" gets no
-      //: content hits at all, so the ordering only matters in the case where
-      //: content exists and should win.
-      score: 0.5,
-      //: The place the words name in full goes above content (L-ui-modernisation-32):
-      //: "graph" is Go to Graph before a note called Graph theory.
-      place: Boolean(command.place),
-      written: "",
-      run: command.run,
-    };
-  });
-}
-
 //: What the route says beside its hits: the reading it corrected to, the nearest title, a date that held it back.
 finderState.said = (body) => {
   finderState.corrected = body.corrected || "";
@@ -131,25 +102,6 @@ async function finderSearch(append = false) {
     if (!line) return;
     line.classList.add("hidden");
     line.replaceChildren();
-    //: A sum, a share, a unit or a date question is worked out, as Ctrl+K does; words with no number never reach the server.
-    if (/\d|\b(?:christmas|noon|midnight|days? until|days? till|time is it)\b|[√]/i.test(query) && query.length <= 120) {
-      const worked = await apiJson(`/utilities/work?q=${encodeURIComponent(query)}`, { silent: true }).catch(() => null);
-      if (run !== finderState.run) return;
-      if (worked?.answer) {
-        const said = document.createElement("span");
-        said.textContent = worked.answer;
-        const copy = document.createElement("button");
-        copy.type = "button";
-        copy.className = "ghost small finder-answer-open";
-        copy.textContent = "Copy";
-        copy.addEventListener("click", () => {
-          copyToClipboard(worked.answer.replace(/\.$/, "")).then((ok) => ok && toast(voiceLine("done", "Copied the answer")));
-        });
-        line.append(said, copy);
-        line.classList.remove("hidden");
-        return;
-      }
-    }
     if (!/\?\s*$|^(?:what|when|where|who|why|how|which|do|does|did|is|are|can)\s/i.test(query)) return;
     const got = await apiJson(`/read/answer?q=${encodeURIComponent(query)}&tz_offset_minutes=${-new Date().getTimezoneOffset()}`, { silent: true }).catch(() => null);
     if (run !== finderState.run || !got || !got.answer) return;
@@ -173,15 +125,20 @@ async function finderSearch(append = false) {
 
   const run = ++finderState.run;
   finderState.page = append ? finderState.page + 1 : 1;
+  if (!append) finderState.moved = false;
   const query = finderQuery.trim();
   const results = document.getElementById("finder-results");
   const summary = document.getElementById("finder-summary");
   if (!results) return;
-  if (!query) {
+  //: Nothing typed, or commands only: no notebook to ask.
+  if (!query || query.startsWith(">") || finderKind === "action") {
     finderHits = [];
     finderCounts = {};
-    finderRenderEmpty();
+    finderState.total = null;
+    finderState.more = false;
+    finderState.drawn = query;
     document.getElementById("finder-answer")?.classList.add("hidden");
+    finderRender();
     return;
   }
   //: **No "Searching" flash.** Reported: "the 'searching...' text keeps
@@ -197,9 +154,8 @@ async function finderSearch(append = false) {
   }, 400);
   //: `kind` is passed to the route, not filtered here, so a filtered search
   //: gets a *full page* of that kind rather than whatever survived a page of
-  //: everything. Actions are filtered here because the route has never heard
-  //: of them.
-  const kindParam = finderKind && finderKind !== "action" ? `&kind=${finderKind}` : "";
+  //: everything.
+  const kindParam = finderKind ? `&kind=${finderKind}` : "";
   const ask = `/search?q=${encodeURIComponent(clipFor("search", query))}`;
   const [body, whole] = await Promise.all([
     apiJson(`${ask}${kindParam}&limit=30&page=${finderState.page}`, { silent: true }).catch(() => null),
@@ -220,20 +176,20 @@ async function finderSearch(append = false) {
   finderState.more = Boolean(body.more);
   if (body.total != null) finderState.total = body.total; // page 1 only: later pages keep it
   if (append) {
-    finderHits = [...finderHits.filter((hit) => hit.kind !== "action"), ...(body.hits || []), ...finderHits.filter((hit) => hit.kind === "action")];
+    finderHits = [...finderHits, ...(body.hits || [])];
     finderRender();
     return;
   }
-  //: The palette's file is lazy; in by now on any second search.
-  if (whole || !kindParam) await ensureModule("appPalette");
+  //: The commands' file is lazy; in by now on any second search.
+  await ensureModule("appPalette");
   if (run !== finderState.run) return;
-  const hits = finderKind === "action" ? [] : body.hits || [];
-  const actions = finderKind && finderKind !== "action" ? [] : finderActions(query, hits.length > 0);
+  const hits = body.hits || [];
   //: Atlas's face answers a search (INBOX 742: it barely changed): glad at
   //: something found, puzzled at nothing; the last of a burst only (atlas.js).
-  if (finderKind !== "action") atlasOn(hits.length ? "found" : "nothing");
+  atlasOn(hits.length ? "found" : "nothing");
   finderState.kinds.tally(query, whole || (kindParam ? null : body));
-  finderHits = [...hits, ...actions];
+  finderHits = hits;
+  finderState.drawn = query;
   finderRender();
   finderAnswerLine(query, run);
 }
@@ -245,12 +201,11 @@ async function finderSearch(append = false) {
 function finderSorted() {
   const rows = [...finderHits];
   const sort = document.getElementById("finder-sort")?.value || "best";
-  if (sort === "best" || sort === "category") return rows.sort((a, b) => Number(Boolean(b.place)) - Number(Boolean(a.place)) || (b.score || 0) - (a.score || 0));
+  if (sort === "best" || sort === "category") return rows.sort((a, b) => (b.score || 0) - (a.score || 0));
   const dir = sort === "newest" ? -1 : 1;
   return rows.sort((a, b) => {
-    //: An action has no date, and an undated row sorted as the empty string
-    //: would bunch every one of them at one end of a date sort. They keep
-    //: their relative order and go last either way.
+    //: An undated row sorted as the empty string would bunch every one of
+    //: them at one end of a date sort. They keep their order and go last.
     if (!a.written && !b.written) return 0;
     if (!a.written) return 1;
     if (!b.written) return -1;
@@ -264,29 +219,6 @@ function finderResultsRole(results, listing) {
   results.setAttribute("role", listing ? "listbox" : "group");
   //: A redrawn list has no chosen row yet: the input names none (L-ui-modernisation-357).
   document.getElementById("finder-input")?.removeAttribute("aria-activedescendant");
-}
-
-function finderRenderEmpty() {
-  const results = document.getElementById("finder-results");
-  const summary = document.getElementById("finder-summary");
-  if (summary) summary.textContent = "";
-  if (!results) return;
-  results.replaceChildren();
-  finderResultsRole(results, false);
-  const box = document.createElement("div");
-  box.className = "empty-state";
-  const icon = document.createElement("i");
-  icon.className = "ph ph-magnifying-glass empty-icon";
-  icon.setAttribute("aria-hidden", "true");
-  const title = document.createElement("p");
-  title.className = "empty-title";
-  title.textContent = "Search everything you keep";
-  const body = document.createElement("p");
-  body.textContent =
-    "Notes, documents, boards, mind maps, files, bookmarks, reminders and chats at once, by your words and by what they mean. Type to begin.";
-  box.append(icon, title, body);
-  results.appendChild(box);
-  finderRenderFilters();
 }
 
 //: **Nothing matched says why, and offers one way on** (row 3, CHAT_PLAN
@@ -314,7 +246,7 @@ function finderRenderNothing(results) {
   if (query) finderState.kinds.makeOffer(box, query);
 }
 
-//: Whether every row that is somewhere is in one space: the app's own actions have no place, so they are not asked.
+//: Whether every row that is somewhere is in one space.
 finderState.oneSpace = (rows) => {
   const places = rows.filter((row) => row.kind !== "action").map((row) => row.where || "");
   return places.length > 1 && places[0].startsWith("In ") && places.every((where) => where === places[0]);
@@ -409,245 +341,77 @@ async function finderFeatureOffer(query) {
 //: The kind row (Everything, the kinds found by count, More) is drawn by search-kinds.js (L-chat-724).
 const finderRenderFilters = () => finderState.filters.render();
 
-//: Where a row's group goes when grouped by kind: a place named in full first
-//: (L-ui-modernisation-32), then the chips' order, an unknown kind last.
-function finderGroupAt(hit) {
-  if (hit.place) return -1;
-  const i = FINDER_KINDS.findIndex((k) => k.key === hit.kind);
-  return i < 0 ? 99 : i;
-}
+const finderRender = () => finderState.render();
+const finderMove = (step) => finderState.move(step);
+//: Draw again from what is held: a command's reading or a lazy list arrived.
+finderState.refresh = () => {
+  if (!finderOverlay()?.classList.contains("hidden") && finderState.drawn === finderQuery.trim()) finderRender();
+};
 
-//: The summary says "30 of 152 results" (the route's `total`) and "Nothing matched." at zero, both in the live region (L-ui-modernisation-330).
-function finderRender() {
-  const results = document.getElementById("finder-results");
-  const summary = document.getElementById("finder-summary");
-  if (!results) return;
-  finderRenderFilters();
-  let rows = finderSorted();
-  results.replaceChildren(); results.parentNode.querySelector(":scope > .finder-more")?.remove();
-  finderState.active = -1;
-  finderResultsRole(results, rows.length > 0);
-  if (!rows.length) {
-    finderRenderNothing(results);
-    if (summary) summary.textContent = ["Nothing matched.", ...finderState.notices].join(" ") + (finderState.nearest && !finderState.undated?.query ? ` Maybe you mean “${finderState.nearest}”.` : "");
-    return;
-  }
-  if (summary) {
-    const notices = [...finderState.notices, finderSealed()].filter(Boolean);
-    summary.textContent = `${finderKind !== "action" && finderState.total > rows.length ? `${rows.length} of ${finderState.total} results` : nounCount(rows.length, "result")}${
-      finderState.corrected ? `, showing results for “${finderState.corrected}”` : ""
-    }${notices.length ? `. ${notices.join(" ")}` : ""}`;
-  }
-  const sameSpace = rows.length > 1 && new Set(rows.map((hit) => hit.space || "default")).size === 1;
-  const icons = Object.fromEntries(FINDER_KINDS.map((k) => [k.key, k.icon]));
-  const names = Object.fromEntries(FINDER_KINDS.map((k) => [k.key, k]));
-  //: **Grouped by kind, once there is more than one kind on screen.**
-  //: Reported: "the results could have better Information Architecture". A
-  //: flat list of thirty rows mixing notes, documents and actions asks the
-  //: reader to sort them by eye, which is the work the app should have done.
-  //: A heading per kind, in the order the filter chips run, so the two agree
-  //: about what order the world is in.
-  //:
-  //: Only when it helps: one kind, or a sort other than best match, and a
-  //: heading would be a label on a list that needs none. A date sort in
-  //: particular is a *cross-kind* question ("what changed lately"), and
-  //: grouping it by kind would break exactly the order that was asked for.
-  const sortMode = document.getElementById("finder-sort")?.value || "best";
-  const kinds = [...new Set(rows.map((hit) => hit.kind))];
-  //: **Or by category** (INBOX 1332, "Sort, Group by category"): a note under
-  //: the category it is filed in, anything else under its kind, in the order of
-  //: each group's best row, which is the order `finderSorted` left them in.
-  const byCategory = sortMode === "category";
-  const groupOf = (hit) => (hit.place ? "k:place" : byCategory && hit.kind === "note" ? `c:${hit.category || "Uncategorised"}` : `k:${hit.kind}`);
-  const grouped = (sortMode === "best" && kinds.length > 1) || (byCategory && new Set(rows.map(groupOf)).size > 1);
-  if (grouped && !byCategory) {
-    //: A place named in full first, under Go to (L-ui-modernisation-32); then by kind in the chips'
-    //: own order, and within a kind by the score the sort already put them
-    //: in. A stable sort is what keeps that last part true without sorting twice.
-    rows = [...rows].sort((a, b) => finderGroupAt(a) - finderGroupAt(b));
-  } else if (grouped) {
-    const first = new Map();
-    rows.forEach((hit) => first.has(groupOf(hit)) || first.set(groupOf(hit), first.size));
-    rows = [...rows].sort((a, b) => first.get(groupOf(a)) - first.get(groupOf(b)));
-  }
-  let lastKind = null;
-  //: "In Default space" under every row says nothing when every row says it (L-chat-959).
-  const oneSpace = finderState.oneSpace(rows);
-  const groupHead = (hit) => {
-    const head = document.createElement("p");
-    head.className = "finder-group muted";
-    const many = rows.filter((row) => groupOf(row) === groupOf(hit)).length;
-    const kind = names[hit.kind];
-    //: A heading, so it starts with a capital: the names are the in-sentence
-    //: nouns ("3 notes"), and printed alone they read as lowercase labels
-    //: once the uppercase transform went (the owner: "all lowercase and
-    //: hard to see"). The group's size beside it, muted.
-    const word = hit.place ? "Go to" : byCategory && hit.kind === "note" ? hit.category || "Uncategorised" : kind ? (many === 1 ? kind.one : kind.many) : hit.kind;
-    const label = document.createElement("span");
-    label.textContent = word.charAt(0).toUpperCase() + word.slice(1);
-    if (groupOf(hit).startsWith("c:")) paintCategoryDot(label, word);
-    const count = document.createElement("span");
-    count.className = "finder-group-count";
-    count.textContent = String(many);
-    head.replaceChildren(label, count);
-    //: Not a `role="option"` inside the listbox: a heading is not
-    //: selectable, and a screen reader walking the options would otherwise
-    //: read the word "notes" as a result.
-    head.setAttribute("aria-hidden", "true");
-    return head;
-  };
-  rows.forEach((hit, index) => {
-    if (grouped && groupOf(hit) !== lastKind) {
-      lastKind = groupOf(hit);
-      results.appendChild(groupHead(hit));
-    }
-    const open = hit.run || finderState.openHit;
-    const row = document.createElement(open ? "button" : "div");
-    if (open) row.type = "button";
-    row.className = "finder-row";
-    row.setAttribute("role", "option");
-    row.setAttribute("aria-selected", "false");
-    row.id = `finder-option-${index}`; // the input's aria-activedescendant names it (L-ui-modernisation-357)
-    //: What a drag or a copy reads the row as (obj-ref.js); a kind that is not an object is skipped there.
-    const dragKey = finderState.kinds.dragKey(hit);
-    Object.assign(row.dataset, { index: String(index) }, dragKey ? { obj: dragKey, objTitle: hit.title || "" } : {});
-    const head = document.createElement("span");
-    head.className = "finder-row-head";
-    const title = document.createElement("span");
-    title.className = "finder-row-title";
-    //: `setNoteLabel`, not `setLabel`: a hit's title is the thing's own text
-    //: and can begin with anything, a `#` or a `1.` included, so it must not
-    //: go through the markdown renderer joined to an app-written icon token.
-    setNoteLabel(title, icons[hit.kind] || "ph:dot", hit.title || "(untitled)", 70, hit.matched);
-    finderState.mark(title);
-    head.appendChild(title);
-    //: **A kind chip on every row** (decision 46): the group heading names a
-    //: kind only while the list is grouped, and a date sort or a filtered
-    //: list is not. The display chip, the one the quick-add row draws under
-    //: a field (quickadd.js), not a control: the row is the control.
-    const kindWord = finderState.kinds.kindWord(hit, names);
-    if (kindWord) head.appendChild(chip(kindWord, "tag finder-kind"));
-    if (hit.written) {
-      const when = document.createElement("span");
-      when.className = "finder-row-when muted text-xs";
-      //: A day the way the rest of the app writes one ("23 Sept"), not the
-      //: ISO date the API sends; the year only when it is not this one.
-      const day = /^\d{4}-\d\d-\d\d$/.test(hit.written) ? new Date(`${hit.written}T00:00:00`) : null;
-      when.textContent = day && !Number.isNaN(day.getTime())
-        ? day.toLocaleDateString(undefined, {
-          day: "numeric",
-          month: "short",
-          year: day.getFullYear() === new Date().getFullYear() ? undefined : "numeric",
-        })
-        : hit.written;
-      if (day) when.title = day.toLocaleDateString(undefined, { dateStyle: "full" });
-      head.appendChild(when);
-    }
-    row.appendChild(head);
-    if (hit.thumb) row.appendChild(finderState.kinds.thumb(hit));
-    const snippet = finderState.kinds.snippetLine(hit);
-    if (snippet) {
-      finderState.mark(snippet);
-      row.appendChild(snippet);
-    }
-    //: One line of facts, not a row of chips: this is what the row *is*,
-    //: which is DESIGN.md's `.library-file-meta` recipe ("short statements,
-    //: dot separators, `--text-sm`, `--muted`, one rank"). Chips here read as
-    //: things you could press, and two of them under every row turned the
-    //: list into a field of badges. Reported with a screenshot.
-    //: Where it lives first (L-general-179): the space, or the note a file hangs on.
-    const reasons = [oneSpace ? "" : hit.where, ...(hit.explain || [])].filter(Boolean);
-    if (reasons.length) {
-      const why = document.createElement("span");
-      why.className = "finder-why muted";
-      why.textContent = reasons.join(" \u00b7 ");
-      row.appendChild(why);
-    }
-    if (open) {
-      row.addEventListener("click", () => {
-        closeFinder();
-        open(hit);
-      });
-    }
-    results.appendChild(row);
-  });
-  if (finderState.more) {
-    //: Past the list's options, not one of them: a listbox holds results only (axe aria-required-children),
-    //: so this action on the list is the listbox's next sibling, reached by Tab or the pointer.
-    const more = document.createElement("button");
-    more.type = "button";
-    more.className = "ghost small finder-more";
-    setLabel(more, "ph:caret-down Show more results");
-    more.addEventListener("click", () => finderSearch(true));
-    results.after(more);
-  }
-  //: The suggestion list gives way once rows are drawn (search-suggest.js `data-suggest-pane`, L-chat-958).
-  window.fillSearchSuggest?.();
-}
-
-//: Up and down move a highlight rather than focus, so the input keeps the
-//: caret and you can keep typing: the shape every search field in the world
-//: has, and the reason this is a `listbox` with `aria-activedescendant`
-//: behaviour rather than a list of focusable buttons you tab through.
-function finderMove(step) {
-  const rows = [...document.querySelectorAll("#finder-results .finder-row")];
-  if (!rows.length) return;
-  //: **Reads first, then writes** (INBOX 1662: `onkeydown` 160ms, 101 of it forced layout): the row's box was
-  //: read after the class change, so every arrow press laid the list out.
-  const next = (finderState.active + step + rows.length) % rows.length;
-  const row = rows[next];
-  const box = row.parentElement;
-  const top = row.offsetTop;
-  const bottom = top + row.offsetHeight;
-  const seen = { top: box.scrollTop, height: box.clientHeight };
-  if (finderState.active >= 0 && rows[finderState.active]) {
-    rows[finderState.active].setAttribute("aria-selected", "false");
-    rows[finderState.active].classList.remove("is-active");
-  }
-  finderState.active = next;
-  row.setAttribute("aria-selected", "true");
-  row.classList.add("is-active");
-  document.getElementById("finder-input")?.setAttribute("aria-activedescendant", row.id);
-  //: The list's own `scrollTop`, never `scrollIntoView`, which walks every
-  //: scrolling ancestor including the page (DESIGN.md, the recipe index).
-  if (top < seen.top) box.scrollTop = top;
-  else if (bottom > seen.top + seen.height) box.scrollTop = bottom - seen.height;
-}
-
-//: `opts.kind` opens on one kind's filter (the code editor's Ctrl+Shift+F
-//: asks for documents); a caller cannot set `finderKind` itself before this
-//: file has loaded.
+//: **The one box** (L-general-8506): every way in comes here, `openPalette` included (settings-wiring.js).
+//: `opts.kind` opens on one kind's filter (the code editor's Ctrl+Shift+F asks for documents); a caller cannot set
+//: `finderKind` itself before this file has loaded. `opts.toggle`: the chord a second time closes it.
 function openFinder(prefill = "", opts = {}) {
   surfaceBuild("finder");
   const overlay = finderOverlay();
   if (!overlay) return;
-  finderKind = finderState.kinds.openKind(opts.kind);
-  finderState.opener = document.activeElement;
-  overlay.classList.remove("hidden");
+  //: Opened early by settings-wiring.js while this file loaded: what was typed meanwhile stays.
+  const early = window.findEarly;
+  window.findEarly = null;
+  if (early?.cancelled) return;
+  const open = !early && !overlay.classList.contains("hidden");
+  if (open && opts.toggle) return closeFinder();
   const input = document.getElementById("finder-input");
-  if (input) {
-    if (prefill) input.value = prefill;
-    finderQuery = input.value;
-    input.focus();
-    input.select();
+  let caught = null;
+  if (!open) {
+    finderState.opener = overlayReturnFocus = early ? early.returnFocus : document.activeElement;
+    //: A text box keeps its own caret through a blur; a rich editor's lives in the document's selection, which the
+    //: box is about to take. Count words and Insert template act on it (app-palette.js `paletteCaught`).
+    const held = window.getSelection();
+    caught = {
+      target: overlayReturnFocus,
+      selection: early ? early.selection : String(held || ""),
+      start: overlayReturnFocus?.selectionStart ?? null,
+      end: overlayReturnFocus?.selectionEnd ?? null,
+      range: early ? early.range : held?.rangeCount ? held.getRangeAt(0).cloneRange() : null,
+    };
+    //: The Settings index is read once for this open (`settingRows`, settings-find.js).
+    overlay.dataset.opened = String(performance.now());
   }
+  finderKind = finderState.kinds.openKind(opts.kind);
+  overlay.classList.remove("hidden");
+  if (!early) input.value = prefill;
+  finderQuery = input.value;
+  Object.assign(finderState, { all: false, moved: false, drawn: null, held: null });
+  input.focus();
+  if (!early) input.select();
   syncFinderStar();
-  if (finderQuery.trim()) finderSearch();
-  else finderRenderEmpty();
+  const start = () => {
+    if (caught) paletteOpened(caught);
+    if (early?.enter) finderState.enter();
+    else finderSearch();
+  };
+  //: At once when the commands are in: the list is drawn in the same turn as the box.
+  if (ensureModule.ready.has("appPalette")) start();
+  else ensureModule("appPalette").then(start);
 }
 
-function closeFinder() {
+//: `now`: a command is about to run, so focus goes back before it, not after (it may move it into an editor).
+function closeFinder(now) {
   const overlay = finderOverlay();
   if (!overlay || overlay.classList.contains("hidden")) return;
   overlay.classList.add("hidden");
+  clearTimeout(finderState.timer);
+  finderState.run++;
   //: Focus goes back where it came from. A dialog that drops focus on <body>
   //: sends the next Tab to the top of the page, which is how a keyboard user
   //: loses their place.
   //: Focus follows the frame that hides the overlay (L-general-503: focus() inside it laid the page out, 74 to 99 ms
   //: forced at 4x); a timer, not a frame loop, since that would be a new wake source.
   const opener = finderState.opener;
-  finderState.opener = null;
-  if (opener) setTimeout(() => document.contains(opener) && !finderOverlay()?.contains(document.activeElement) && opener.focus({ preventScroll: true }), 50);
+  finderState.opener = overlayReturnFocus = null;
+  if (now === true) focusBackTo(opener, "#tab-bar [aria-selected='true']");
+  else if (opener) setTimeout(() => document.contains(opener) && !finderOverlay()?.contains(document.activeElement) && opener.focus({ preventScroll: true }), 50);
 }
 
 //: The star is a favourite toggle: filled while the words in the box are a
@@ -675,32 +439,31 @@ function wireFinder() {
     const input = document.getElementById("finder-input");
     input.addEventListener("input", () => {
       finderQuery = input.value;
+      Object.assign(finderState, { all: false, moved: false });
       syncFinderStar();
       clearTimeout(finderState.timer);
+      const typed = finderQuery.trim();
       //: Long enough that a typist does not fire a query per letter (keys land
       //: about 150 ms apart), short enough for the list under 150 ms from the last
       //: key: the route answers in 10 to 30 ms, so 180 here was the whole wait
       //: (UI_MODERNISATION Find anything row 2). The abort is the
       //: `finderState.run` counter rather than an AbortController because the route
-      //: is cheap and a cancelled fetch mid-index-read is not.
-      finderState.timer = setTimeout(finderSearch, 90);
+      //: is cheap and a cancelled fetch mid-index-read is not. Commands alone ask
+      //: nothing, so they wait for nothing but the key's own frame.
+      finderState.timer = setTimeout(finderSearch, !typed || typed.startsWith(">") || finderKind === "action" ? 0 : 90);
     });
     input.addEventListener("keydown", (event) => {
       if (event.key === "ArrowDown") { event.preventDefault(); finderMove(1); }
       else if (event.key === "ArrowUp") { event.preventDefault(); finderMove(-1); }
-      else if (event.key === "Enter") {
-        const rows = [...document.querySelectorAll("#finder-results .finder-row")];
-        const row = rows[finderState.active] || rows[0];
-        if (row) { event.preventDefault(); row.click(); }
+      else if (event.key === "Enter" && !event.isComposing) {
+        //: The row may focus an editor (New note), and the Enter went on into it as a blank line.
+        event.preventDefault();
+        finderState.enter(event.ctrlKey || event.metaKey ? "new" : event.altKey ? "ask" : "");
       }
     });
     document.getElementById("finder-sort")?.addEventListener("change", finderRender);
     document.getElementById("finder-save")?.addEventListener("click", saveFinderSearch);
     document.getElementById("finder-close")?.addEventListener("click", closeFinder);
-    //: Its actions are ranked by the meaning tables: the first search for "insurance" kept a row found by "instance".
-    document.addEventListener("meaning-ready", () => {
-      if (!overlay.classList.contains("hidden") && finderHits.some((hit) => hit.kind === "action")) finderSearch();
-    });
   });
   wireBackdropClose(overlay, () => closeFinder());
   document.addEventListener("keydown", (event) => {

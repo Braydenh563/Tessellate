@@ -56,7 +56,7 @@
     "library-docs-search", "library-images-search", "bookmark-search", "web-query", "graph-search",
   ];
   //: Typed into a dialog that closes with the lock: emptied, never kept (nothing to come back to).
-  const SEARCH_ONLY_IDS = ["command-palette-input", "finder-input", "palette-input", "global-find-input", "note-picker-search"];
+  const SEARCH_ONLY_IDS = ["command-palette-input", "finder-input", "global-find-input", "note-picker-search"];
 
   const EDIT_DRAFT = "note-edit-draft";
   //: Every kept copy of typed text this browser holds: each goes into the seal and off the

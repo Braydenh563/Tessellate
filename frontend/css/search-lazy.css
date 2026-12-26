@@ -38,6 +38,10 @@
   .finder-overlay {
     padding-top: var(--space-3);
   }
+  /* The kinds take the row and Sort the next: beside it only All, More and Commands fitted. */
+  .finder-filters {
+    flex-basis: 100%;
+  }
 }
 
 /* A saved search's ⋯ is the category row's (04-chat-dock-appearance.css,
@@ -117,6 +121,11 @@
   color: var(--ink);
   border-radius: var(--radius-sm);
 }
+/* A command's key, at the end of its row. */
+.finder-row-keys {
+  flex: none;
+  margin-inline-start: auto;
+}
 /* Why this is a result, as one line of facts under it: `--text-sm`, muted,
    dot separators, one rank. DESIGN.md's `.library-file-meta` recipe, not a
    row of chips, which read as things you could press. */
@@ -138,8 +147,8 @@
 /* --- Find anything: group heads read as heads --- */
 /* Owner's screenshot: "notes", "documents" in 11px lowercase, and "24
    results" sitting directly on the first of them. A head is the small 600
-   label in ink (the section-head grammar used across the app) with its
-   count muted beside it and a hairline under it, and the summary line keeps
+   label in ink (the section-head grammar used across the app) with
+   a hairline under it, and the summary line keeps
    a step of room above the first group. */
 .finder-group {
   display: flex;
@@ -150,11 +159,6 @@
   border-bottom: 1px solid var(--divider);
   color: var(--ink);
   font-size: var(--text-sm);
-}
-.finder-group-count {
-  color: var(--muted);
-  font-weight: 400;
-  font-variant-numeric: tabular-nums;
 }
 
 /* The answer to a typed question sits on the same inset as the count above it, never against the card's edge. */

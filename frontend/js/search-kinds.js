@@ -146,8 +146,6 @@
     //: Past the first page the route counts every kind the search reaches (`found`), so a kind's chip is not capped at one page (L-chat-1605).
     const found = hits.length && !body.more ? {} : { ...(body.found || {}) };
     if (!body.more) for (const hit of hits) found[hit.kind] = (found[hit.kind] || 0) + 1;
-    //: Actions are matched here, so their count is exact: the row ranks and shows it like any other kind's.
-    found.action = finderActions(query, hits.length > 0).length;
     for (const [kind, total] of Object.entries(body.counts || {})) {
       if (!total) found[kind] = 0;
     }
@@ -205,13 +203,14 @@
   //: order), then those without; with none, by how often each was chosen.
   function ranked(query) {
     const spot = (kind) => FINDER_KINDS.indexOf(kind);
+    const kinds = FINDER_KINDS.filter((kind) => kind.key !== "action");
     if (!query) {
       const use = kindUse();
-      return { matched: [...FINDER_KINDS].sort((a, b) => (use[b.key] || 0) - (use[a.key] || 0) || spot(a) - spot(b)), none: [] };
+      return { matched: kinds.sort((a, b) => (use[b.key] || 0) - (use[a.key] || 0) || spot(a) - spot(b)), none: [] };
     }
     const count = (kind) => finderCounts[kind.key] ?? 0;
-    const matched = FINDER_KINDS.filter((kind) => count(kind) > 0).sort((a, b) => count(b) - count(a) || spot(a) - spot(b));
-    return { matched, none: FINDER_KINDS.filter((kind) => count(kind) === 0) };
+    const matched = kinds.filter((kind) => count(kind) > 0).sort((a, b) => count(b) - count(a) || spot(a) - spot(b));
+    return { matched, none: kinds.filter((kind) => count(kind) === 0) };
   }
 
   function chipFor(bar, key) {
@@ -229,11 +228,11 @@
 
   //: A chip's words: the kind and, once there is a query, how many it found. Kept quiet at zero (a fact, not a filter).
   function paintChip(chip, kind, query) {
-    const label = kind ? kind.many.charAt(0).toUpperCase() + kind.many.slice(1) : "Everything";
+    const label = kind ? kind.many.charAt(0).toUpperCase() + kind.many.slice(1) : "All";
     const count = kind ? finderCounts[kind.key] ?? 0 : null;
-    chip.textContent = kind && query ? `${label} ${count}` : label;
+    chip.textContent = kind && query && kind.key !== "action" ? `${label} ${count}` : label;
     const key = kind ? kind.key : "";
-    chip.classList.toggle("is-zero", Boolean(kind && query && count === 0 && finderKind !== key));
+    chip.classList.toggle("is-zero", Boolean(kind && kind.key !== "action" && query && count === 0 && finderKind !== key));
     //: `aria-pressed` for a screen reader; `.active` paints from the same fact.
     chip.setAttribute("aria-pressed", String(finderKind === key));
     chip.classList.toggle("active", finderKind === key);
@@ -307,12 +306,15 @@
     const everything = chipFor(bar, "");
     paintChip(everything, null, query);
     const chips = new Map();
-    for (const kind of FINDER_KINDS) {
+    for (const kind of FINDER_KINDS.filter((k) => k.key !== "action")) {
       const chip = chipFor(bar, kind.key);
       paintChip(chip, kind, query);
       chips.set(kind.key, chip);
     }
     const order = [...matched, ...none].map((kind) => kind.key);
+    //: Commands stands last, after More, whatever was found.
+    const commands = chipFor(bar, "action");
+    paintChip(commands, FINDER_KINDS.at(-1), query);
     fit(bar, everything, order, matched.length, chips, query);
     if (!bar.dataset.watched) {
       bar.dataset.watched = "1";
@@ -339,7 +341,7 @@
       const room = {
         gap: parseFloat(pad.columnGap) || 0,
         avail,
-        everything: everything.offsetWidth,
+        everything: everything.offsetWidth + (parseFloat(pad.columnGap) || 0) + bar.querySelector(':scope > [data-kind="action"]').offsetWidth,
         more: moreWrap.offsetWidth,
         all: order.length,
       };
@@ -356,6 +358,8 @@
     }
     if (hidden.length) paintMore(bar, hidden, query);
     moreWrap.classList.toggle("hidden", !hidden.length);
+    const commands = bar.querySelector(':scope > [data-kind="action"]');
+    if (bar.lastElementChild !== commands) bar.appendChild(commands);
   }
 
   finderState.filters = { render };

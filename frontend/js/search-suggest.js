@@ -179,7 +179,7 @@
   //: recent searches while the pane is empty.
   function searchSuggestCovers(input) {
     const pane = input?.dataset?.suggestPane;
-    return Boolean(pane && document.getElementById(pane)?.querySelector(".finder-row"));
+    return Boolean(pane && document.getElementById(pane)?.querySelector(".finder-row:not(.finder-offer)"));
   }
 
   function searchSuggestItems(input) {
@@ -332,7 +332,7 @@
     if (!state) return; // Find anything asks again when its rows are drawn, open or not
     const { input, list, foot } = state;
     //: Find anything draws its own results under the box: a list over them repeated its first rows and took an Escape of its own (L-chat-958).
-    const underResults = input.id === "finder-input" && Boolean($("finder-results")?.querySelector(".finder-row"));
+    const underResults = input.id === "finder-input" && Boolean($("finder-results")?.querySelector(".finder-row:not(.finder-offer)"));
     const items = state.quiet || underResults ? [] : searchSuggestItems(input);
     const rows = [];
     const nodes = [];
