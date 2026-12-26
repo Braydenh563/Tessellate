@@ -532,7 +532,7 @@
     let scene = s.scene;
     const settle = (ms) => {
       clearTimeout(s.sceneSettle);
-      s.sceneSettle = setTimeout(() => gcRequestDraw(s, true), ms);
+      s.sceneSettle = setTimeout(() => gcRequestDraw.own(s), ms);
     };
     if (scene && (scene.w !== s.dims.w || scene.h !== s.dims.h || scene.dpr !== s.dpr || scene.tokens !== GC.s.gcTokens)) scene = null;
     if (scene && (t.k !== scene.t.k || t.x !== scene.t.x || t.y !== scene.t.y)) {
@@ -632,14 +632,8 @@
     s.shownCamera = { k: t.k, x: t.x, y: t.y };
     //: A composed frame that is still moving asks for itself like any other:
     //: it counts toward the same bound (INBOX 1643).
-    if (moving && (s.selfFrames = (s.selfFrames || 0) + 1) <= gcRequestDraw.selfCap) {
-      s.drawAsking = true;
-      try {
-        gcRequestDraw(s, true);
-      } finally {
-        s.drawAsking = false;
-      }
-    } else if (!moving) {
+    if (moving) gcRequestDraw.own(s);
+    else {
       //: Not while the hover's own frame asked for its next (L-graph-54): the drift's spark counted
       //: itself in `gcFrameEnd`, and this zero wiped that count every frame, so the cap never came and a
       //: note under a resting pointer drew 39 to 59 frames a second for as long as it rested there.

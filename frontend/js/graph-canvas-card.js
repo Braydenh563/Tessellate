@@ -117,7 +117,7 @@
     //: One frame when the grace runs out, so a pointer that stopped on the
     //: crossed note gets that note's card.
     clearTimeout(s._holdTimer);
-    s._holdTimer = setTimeout(() => gcRequestDraw(s, true), GC_CARD_GRACE_MS - (now - s._ptrAt) + 1);
+    s._holdTimer = setTimeout(() => gcRequestDraw.own(s), GC_CARD_GRACE_MS - (now - s._ptrAt) + 1);
     return true;
   }
 
@@ -245,7 +245,7 @@
     }
     const left = GC_CARD_REST_MS - (now - s._restAt);
     if (left <= 0) return true;
-    if (!s._restTimer) s._restTimer = setTimeout(() => { s._restTimer = null; gcRequestDraw(s, true); }, left + 1);
+    if (!s._restTimer) s._restTimer = setTimeout(() => { s._restTimer = null; gcRequestDraw.own(s); }, left + 1);
     return false;
   }
 
@@ -389,7 +389,7 @@
       if (shown._lingerAt == null) shown._lingerAt = now;
       if (now - shown._lingerAt < GC_CARD_LINGER_MS) {
         id = shown._for;
-        if (!s._lingerTimer) s._lingerTimer = setTimeout(() => { s._lingerTimer = null; gcRequestDraw(s, true); }, GC_CARD_LINGER_MS + 1);
+        if (!s._lingerTimer) s._lingerTimer = setTimeout(() => { s._lingerTimer = null; gcRequestDraw.own(s); }, GC_CARD_LINGER_MS + 1);
       }
     }
     if (shown && (id !== shown._for || s.hoveredId != null || gcKeyboardId(s) != null)) shown._lingerAt = null;

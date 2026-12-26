@@ -418,7 +418,9 @@ function tabPageScroller(tab) {
           best = area;
           target = el;
         }
-        if (depth < 4) walk(el, depth + 1);
+        //: Not into a closed fold: the browser skips what is in it, and one read lays all of that out (the new
+        //: reminder's 203 elements, 55 ms at 4x in the task after the press; L-general-6358).
+        if (depth < 4 && el.open !== false) walk(el, depth + 1);
       }
     };
     walk(page, 1);
