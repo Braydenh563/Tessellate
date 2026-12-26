@@ -92,3 +92,34 @@ def test_no_second_way_to_write_a_date():
             if OTHER_WAY.search(code) and name != "intl-warm.js" and not (name == "prefs.js" and "made = new Intl.DateTimeFormat" in code):
                 found.append(f"{name}:{number}: {line.strip()[:100]}")
     assert not found, "write a date with dateWords (prefs.js):\n" + "\n".join(found)
+
+
+#: A day written by hand, `{day.day} {day:%B}` or `%d %b`, with no year: the server's one way is `realise.say_day`
+#: (and `calendar_words.day_said`), which adds the year when it is another one.
+BY_HAND = re.compile(r"\.day\}[^\n]*(?::%[Bb]\}|strftime\(.%[Bb])|%-?d %[Bb]")
+
+
+def test_the_server_writes_no_day_by_hand_without_its_year():
+    #: The first seven days from today, listed for the model: the year is today's or the next, never read by a person.
+    prompts = {"agent_turn.py", "librarian.py", "activity.py", "realise.py"}
+    found = []
+    for path in sorted((ROOT / "src/tessellate").rglob("*.py")):
+        if path.name in prompts:
+            continue
+        for number, line in enumerate(path.read_text(encoding="utf-8").split("\n"), 1):
+            if BY_HAND.search(line) and "%Y" not in line and ".year" not in line and "strptime" not in line and not line.lstrip().startswith("#"):
+                found.append(f"{path.name}:{number}: {line.strip()[:110]}")
+    assert not found, "say a day with realise.say_day:\n" + "\n".join(found)
+
+
+def test_a_day_from_another_year_is_said_with_it():
+    from datetime import date
+
+    from tessellate.ai import realise
+
+    today = date(2026, 12, 26)
+    assert realise.say_day(date(2030, 12, 1), today) == "Sunday 1 December 2030"
+    assert realise.say_day(date(2026, 12, 1), today, short=True) == "Tue 1 Dec"
+    assert realise.say_day(date(date.today().year, 6, 1), weekday=False) == "1 June"
+    assert realise.about_span(61) == "about 2 months"
+    assert realise.about_span(1460) == "about 4 years"

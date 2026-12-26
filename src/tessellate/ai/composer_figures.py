@@ -262,7 +262,7 @@ def _runs_in(entries: list[Entry]):  # noqa: ANN202
         dated = list(_RUN.finditer(e.content or ""))
         yield from ((m.group("day"), m.group("dist"), m.group("t")) for m in dated)
         if not dated and e.created_at:
-            yield from ((f"{e.created_at.day} {e.created_at:%B}", m.group("dist"), m.group("t")) for m in _RAN.finditer(e.content or "") if _length(m.group("dist")))
+            yield from ((realise.say_day(e.created_at, weekday=False), m.group("dist"), m.group("t")) for m in _RAN.finditer(e.content or "") if _length(m.group("dist")))
 
 
 def _runs_answer(question: str, entries: list[Entry]) -> str | None:

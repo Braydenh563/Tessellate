@@ -8,6 +8,7 @@ from datetime import datetime, timedelta
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
+from tessellate.ai.realise import say_day
 from tessellate.ai import reminder_parser
 from tessellate.ai import when as when_words
 from tessellate.ai.recognise_reminders import asked, kept_repeat, on_its_repeat, repeat_in, stored_repeat
@@ -91,7 +92,7 @@ def when_and_repeat(args: dict, now: datetime) -> tuple[datetime, str]:
         )
     if due_at < now - timedelta(minutes=1):
         raise ToolError(
-            f"{due_at.strftime('%A %d %B %H:%M')} has already passed. Ask the "
+            f"{say_day(due_at, now.date())}, {due_at:%H:%M} has already passed. Ask the "
             "user for a time that has not happened yet."
         )
     #: The user's own words win over the model's summary of them ("every monday and thursday", and `recurring` weekly).

@@ -1218,7 +1218,7 @@ def _old(out, rest: list[str], views: list, today: date, raw: str = "") -> bool:
             day, s = got
             n = (today - day).days
             line = f"Your {subject} is {realise.numbered(n, 'day')} old, started on {composer_lists._day(day, today)}"  # noqa: SLF001
-            line += f", about {n // 30} months." if n >= 60 else "."
+            line += f", {realise.about_span(n)}." if n >= 60 else "."
             out.lines.append(line)
             composer_lists._cite(out, view, s, line)  # noqa: SLF001
             return True

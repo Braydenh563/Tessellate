@@ -180,7 +180,7 @@ def _weekday_of(rest: str, target: date, today: date) -> Reply:
     said = f"That {'was' if target < today else 'is'} {_long(target)}."
     if _PLAIN_DATE.match(rest).group("year"):
         return Reply(said)
-    return Reply(realise.localised_days(f"{said}\n\n_Read as the {'last' if target < today else 'next'} {target.day} {target:%B}._"))
+    return Reply(realise.localised_days(f"{said}\n\n_Read as the {'last' if target < today else 'next'} {realise.say_day(target, today, weekday=False)}._"))
 
 
 #: "is 14 March 2027 a Sunday", "when is 14 March 2027": the calendar's, not what was written then (audit 1222 c1).

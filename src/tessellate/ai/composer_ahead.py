@@ -46,7 +46,7 @@ def distance(fact: str, today: date) -> str:
         return "today"
     if days == 1:
         return "tomorrow"
-    return f"in {days} days" if days <= 60 else f"in about {round(days / 30)} months"
+    return f"in {days} days" if days <= 60 else f"in {realise.about_span(days)}"
 
 
 def _clock_word(text: str) -> str:

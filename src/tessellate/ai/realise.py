@@ -591,10 +591,19 @@ def bullets(items: list[str]) -> str:
 
 def say_day(day: date, today: date | None = None, *, weekday: bool = True, short: bool = False) -> str:
     """The one way an answer says a day: "Wednesday 9 December" ("Wed 9 Dec" short), the year
-    only when it is not `today`'s, in the person's date order (L-chat-335)."""
+    only when it is not `today`'s (the clock's when not given), in the person's date order (L-chat-335, L-general-8501)."""
     said = f"{day:%a} {day.day} {day:%b}" if short else f"{day:%A} {day.day} {day:%B}"
     said = said if weekday else said.split(" ", 1)[1]
-    return localised_days(said + (f" {day.year}" if today is not None and day.year != today.year else ""))
+    return localised_days(said + (f" {day.year}" if day.year != (today or date.today()).year else ""))
+
+
+def about_span(days: int) -> str:
+    """"about 3 months", "about 4 years": a long stretch of days in the unit a person would use."""
+    months = round(days / 30)
+    if months < 12:
+        return f"about {months} month{'' if months == 1 else 's'}"
+    years = round(days / 365)
+    return f"about {years} year{'' if years == 1 else 's'}"
 
 
 def capped(lines: list[str], cap: int) -> list[str]:

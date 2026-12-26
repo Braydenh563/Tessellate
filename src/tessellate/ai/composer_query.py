@@ -160,7 +160,7 @@ def _group_key(row: dict, group: str, src: Source) -> list[str]:
         d = _day(row.get(src.when))
         if d is None:
             return []
-        return [{"month": f"{d:%B %Y}", "year": str(d.year), "day": realise.say_day(d, weekday=False) + f" {d.year}",
+        return [{"month": f"{d:%B %Y}", "year": str(d.year), "day": realise.say_day(d, date.min, weekday=False),
                  "week": f"Week of {realise.say_day(d.fromordinal(d.toordinal() - d.weekday()), weekday=False)}"}[group]]
     value = row.get(group)
     return [str(v) for v in value] if isinstance(value, list) else [str(value)] if value not in (None, "") else []
