@@ -80,7 +80,7 @@ def asked(question: str) -> tuple[str, str] | None:
     return None
 
 
-def _holds(rest: str, topic: dict) -> bool:
+def holds(rest: str, topic: dict) -> bool:
     """Every word asked about is said in the topic ("backing" in "backup"):
     "how do I make banana bread" is a recipe, not the topic a search found."""
     return _says_all(rest, [str(topic.get("id", "")).replace("-", " "), *topic.get("keywords", ()), str(topic.get("body", ""))])
@@ -188,10 +188,29 @@ def answer(question: str) -> dict | None:
         return _starters()
     how = f"how do I {rest}"
     topics = help_chat.topics_for(how)
-    if not topics or not _holds(rest, topics[0]):
+    if not topics or not holds(rest, topics[0]):
         return None
     if topics[0]["id"] in _SKILL_TOPICS:
         return _skills()
-    said = _guide(how)
-    buttons = _buttons(said["badges"])
-    return _reply([said["content"]], buttons) if said["content"] else None
+    found = said(how)
+    return found if found["text"] else None
+
+
+def said(question: str) -> dict:
+    """{"text", "offer"}: the help's own answer to `question`, with a button to each place it names."""
+    found = _guide(question)
+    return _reply([found["content"]], _buttons(found["badges"])) if found["content"] else {"text": "", "offer": None}
+
+
+def offer(badges: list[dict]) -> dict | None:
+    """The one offer that opens the places in `badges`."""
+    return _reply([], _buttons(badges))["offer"]
+
+
+def badge(one: dict) -> dict | None:
+    """An offer to open a place as the Guide's own chip, else None."""
+    kind, _, place = str(one.get("surface") or "").partition(":")
+    if one.get("kind") != "open" or not place or kind not in ("settings", "tab"):
+        return None
+    label = re.sub(r"^(?:Show me|Open) ", "", str(one.get("label") or place))
+    return {"label": label, "section" if kind == "settings" else "tab": place}

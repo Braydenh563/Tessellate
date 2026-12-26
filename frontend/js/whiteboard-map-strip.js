@@ -995,12 +995,12 @@
     const raw = getComputedStyle(ring).getPropertyValue(name).trim();
     const value = parseFloat(raw);
     if (!Number.isFinite(value)) return 0;
-    if (raw.endsWith("rem")) return value * (parseFloat(getComputedStyle(document.documentElement).fontSize) || 16);
+    if (raw.endsWith("rem")) return value * prefs.rootPx();
     return value;
   }
 
   function wbSizeMapRadial(ring, hostRect, clear) {
-    const rem = parseFloat(getComputedStyle(document.documentElement).fontSize) || 16;
+    const rem = prefs.rootPx();
     const band = wbMapRadialPx(ring, "--wb-radial-band") || 4.5 * rem;
     const floor = wbMapRadialPx(ring, "--wb-radial-inner") || 2.75 * rem;
     let inner = floor;

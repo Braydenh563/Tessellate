@@ -3,7 +3,7 @@
 from types import SimpleNamespace
 
 from tessellate.ai import notebook_filters, skill_composer, slash_more, starter_acts
-from tessellate.api import routes_graph
+from tessellate.entry import graph_topics
 
 RAW = '[" Work ", "", "  ", 3, null]'
 
@@ -25,11 +25,11 @@ def test_the_tag_act_keeps_spaces_and_drops_only_empty_values():
 
 
 def test_the_graph_keeps_strings_and_numbers_and_hides_a_private_note():
-    assert routes_graph._tags_of(_entry(RAW)) == [" Work ", "", "  ", "3"]
-    assert routes_graph._tags_of(_entry(RAW, private=True)) == []
+    assert graph_topics.tags_of(_entry(RAW)) == [" Work ", "", "  ", "3"]
+    assert graph_topics.tags_of(_entry(RAW, private=True)) == []
 
 
 def test_a_damaged_column_reads_as_no_tags():
     for read in (notebook_filters._tags_of, skill_composer._tags_of, slash_more._tags_of):
         assert read("{") == read('{"a": 1}') == read("") == []
-    assert starter_acts._tags_of(_entry("{")) == routes_graph._tags_of(_entry(None)) == []
+    assert starter_acts._tags_of(_entry("{")) == graph_topics.tags_of(_entry(None)) == []

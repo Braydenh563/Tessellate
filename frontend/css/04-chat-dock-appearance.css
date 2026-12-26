@@ -136,40 +136,16 @@
 }
 
 /* The Notes column scrolls itself, so the sidebar stays put while the list
-   moves: the same shape as Chat.
-   
-   Reported as "the main notes part isn't refined in the border, there's a
-   weird shadow behind it, the corners aren't rounded, and the scroll bar is
-   too far left, making the sub-menu bar look shifted right." All four are one
-   cause: making `main` the scroll container without giving it any of a scroll
-   container's furniture.
-   
-   - The scrollbar is laid *inside* the column, so it eats width from the
-     content and the sub-tab bar above it stops lining up. `scrollbar-gutter`
-     reserves that width permanently, so nothing shifts when the bar appears.
-   - `main` is not a `.card`, so it has no radius of its own, but the cards
-     inside it now slide under the sub-tab bar as you scroll, which is the
-     "weird shadow": their own shadow, against an edge that has no business
-     being hard. A little padding and a rounded clip give the column an edge
-     that matches every other surface. */
+   moves: the same shape as Chat. Its edges are the page's ("One frame",
+   00-tokens-shell.css), and its corners are the cards': they slide under the
+   sub-tab bar, and a hard edge there read as a shadow behind the column. */
 #tab-notes .layout>.tab-main {
   overflow-y: auto;
   min-height: 0;
-  /* Reserve the scrollbar's width whether or not it is showing, so the
-     sub-tab bar above never shifts. `stable` keeps the gutter on one side. */
-  scrollbar-gutter: stable;
-  padding-right: var(--space-2);
-  /* See `--scroll-top-clearance`'s own comment (00-tokens-shell.css): the
-     last note's row of controls, including its ⋯ kebab, sat directly under
-     `.scroll-top` once the list was scrolled all the way down, and a real
-     click there landed on the button, not the row. INBOX 33: this is now
-     `body.scroll-top-visible #tab-notes .layout > .tab-main` below, so a short
-     page (nothing to scroll, button never shown) does not carry padding
-     for a button that was never going to cover anything on it. */
   border-radius: var(--radius-lg);
 }
 
-/* INBOX 33: the clearance above only earns its keep while there is a
+/* INBOX 33: `--scroll-top-clearance` (00-tokens-shell.css) only earns its keep while there is a
    `.scroll-top` on screen to clear. `navigation.js`'s `initScrollTopButton`
    toggles this class in the same `update()` that shows the button, so the
    two can never drift out of sync with each other the way a fixed
@@ -186,6 +162,10 @@ body.scroll-top-visible #tab-notes .layout > .tab-main {
 @media (min-width: 600px) {
   #tab-notes #ask {
     padding-inline-end: calc(var(--scroll-top-clearance) + var(--space-3));
+  }
+  /* The head still runs to the card's edge. */
+  #tab-notes #ask > .dock {
+    margin-right: calc(-1px - var(--scroll-top-clearance) - var(--space-3));
   }
 }
 
@@ -218,7 +198,7 @@ body.scroll-top-visible #tab-notes .layout > .tab-main {
   gap: var(--space-3);
 }
 
-#notes-rail[hidden] {
+#notes-rail[hidden]:not(.page-staying) {
   display: none;
 }
 
@@ -478,7 +458,8 @@ body.scroll-top-visible #tab-notes .layout > .tab-main {
 }
 
 /* New chat stands on the search field's own box: one width, one left edge, one icon column, and a face that says it is
-   pressed. As a bare accent line it read as a link floating over the field (the owner, 2026-12-22). */
+   pressed. As a bare accent line it read as a link floating over the field (the owner, 2026-12-22), and in the ghost
+   grey it read as a slab: the accent's own wash and words, with the grey every row takes under the pointer laid over them. */
 #chat-sidebar .chat-new-row {
   flex: none;
   width: 100%;
@@ -487,18 +468,22 @@ body.scroll-top-visible #tab-notes .layout > .tab-main {
   justify-content: flex-start;
   padding-inline: var(--space-2);
   border-color: var(--border);
-  background: var(--ghost-btn-bg);
-  color: var(--ink);
+  background: var(--accent-soft);
+  color: var(--accent-text);
 }
 
 #chat-sidebar .chat-new-row > .ph {
   margin: 0;
-  color: var(--accent-text);
 }
 
 #chat-sidebar .chat-new-row:hover,
-#chat-sidebar .chat-new-row:focus-visible {
-  background: var(--accent-soft);
+#chat-sidebar .chat-new-row:focus-visible,
+#chat-sidebar .chat-new-row:active {
+  background-image: linear-gradient(var(--row-hover-bg), var(--row-hover-bg));
+}
+
+#chat-sidebar .chat-new-row:active {
+  border-color: var(--control-edge);
 }
 
 /* **The sort is a head control, not a field under the head** (INBOX 578,
@@ -648,7 +633,7 @@ body.scroll-top-visible #tab-notes .layout > .tab-main {
    separator the sidebar's own "21 min ago · 1 turn" line uses, so the two
    readings of "how big is this thread" are drawn the same way. */
 /* Between shown chips only (INBOX 1495). */
-.chat-subline>:not([hidden], [role="dialog"])~:not([hidden], [role="dialog"])::before {
+.chat-subline>:nth-child(n + 2 of :not([hidden], [role="dialog"]))::before {
   content: "\B7";
   /* Its own box, so a chip's underline stops at its words. */
   display: inline-block;
@@ -666,8 +651,8 @@ body.scroll-top-visible #tab-notes .layout > .tab-main {
 .chat-headline {
   display: flex;
   flex-wrap: wrap;
-  align-items: baseline;
-  column-gap: var(--space-4);
+  align-items: center;
+  column-gap: var(--space-3);
   row-gap: var(--space-1);
   min-width: 0;
   margin-right: auto;
@@ -780,7 +765,6 @@ body.scroll-top-visible #tab-notes .layout > .tab-main {
 }
 
 .link-button.is-name:is(:hover, :focus-visible) {
-  color: var(--accent-text);
   text-decoration-color: currentcolor;
 }
 
@@ -889,17 +873,6 @@ body.scroll-top-visible #tab-notes .layout > .tab-main {
    One height for the row, the composer's (`--composer-h`): a control's size,
    not a spacing token. Its touch floor (44px below 820) keeps the mode
    segment's buttons whole at 200% zoom (INBOX 433). */
-/* The no-model line is a line of the card, not a second box inside it. */
-.chat-dock > .ai-offline-note.notice {
-  margin: 0 0 var(--space-2);
-  padding: 0 0 var(--space-2) var(--space-2);
-  border: 0;
-  border-bottom: 1px solid var(--divider);
-  border-radius: 0;
-  background: none;
-  color: var(--muted);
-}
-
 /* One ink for every word in the row: the accent is Send's and the chosen
    mode's. The toggles and the pill were accent, grey and ink side by side. */
 .chat-dock-bar :is(.note-picker, .chat-tool-group, .chat-voice-slot .menu-wrap) > button.ghost:not([aria-pressed="true"]) {
@@ -1003,7 +976,7 @@ body.scroll-top-visible #tab-notes .layout > .tab-main {
 }
 
 .chat-dock-controls .seg>button:not(.active, [aria-pressed="true"]):is(:hover, :focus-visible) {
-  background: var(--accent-soft);
+  background: var(--row-hover-bg);
 }
 
 .chat-dock-controls select {
@@ -1026,8 +999,8 @@ body.scroll-top-visible #tab-notes .layout > .tab-main {
 .chat-dock-controls select:is(:focus-visible, :has(:focus-visible)),
 .chat-dock-controls>.chat-tool-group>button:is(:focus-visible, :has(:focus-visible)),
 .chat-dock-controls .chat-dock-more>button:is(:focus-visible, :has(:focus-visible)) {
-  border-color: var(--accent);
-  background-color: var(--accent-soft);
+  border-color: var(--ghost-btn-border-hover);
+  background-color: var(--row-hover-bg);
 }
 
 /* A toggle that is on says so with the accent, the same way the mode segment's
@@ -1133,7 +1106,7 @@ body.scroll-top-visible #tab-notes .layout > .tab-main {
   font-weight: 400;
 }
 .chat-skill:is(:hover, :focus-visible) {
-  background: var(--accent-soft);
+  background: var(--row-hover-bg);
 }
 .chat-skill[aria-disabled="true"] {
   color: var(--muted);
@@ -1525,7 +1498,7 @@ body.scroll-top-visible #tab-notes .layout > .tab-main {
 
    Three changes, and each is doing one job: centred, so a short row is not
    hard against the left edge with a gap of nothing on the right; pulled out
-   to the panel's padding edges with `--graph-popup-pad` so the band is as
+   to the panel's padding edges with `--panel-pad` so the band is as
    wide as the panel and not a stripe inside it; and given the panel's own
    bottom corners, so the band ends where the panel ends. The surface tint is
    the app's chip fill, which is the quietest surface it has: a footer that
@@ -1533,10 +1506,10 @@ body.scroll-top-visible #tab-notes .layout > .tab-main {
 .graph-popup-actions {
   display: flex;
   align-items: center;
-  margin-inline: calc(-1 * var(--graph-popup-pad));
+  margin-inline: calc(-1 * var(--panel-pad));
   margin-bottom: 0;
-  padding-inline: var(--graph-popup-pad);
-  padding-bottom: var(--graph-popup-pad);
+  padding-inline: var(--panel-pad);
+  padding-bottom: var(--panel-pad);
   border-bottom-left-radius: var(--radius);
   border-bottom-right-radius: var(--radius);
   /* No column gap: the divider's own margins are the space between two
@@ -1646,10 +1619,8 @@ body.scroll-top-visible #tab-notes .layout > .tab-main {
      422px of content width at 28rem, which still clears a 15px scrollbar. */
   width: 28rem;
   max-width: calc(100% - 1rem);
-  /* Named so the actions footer below can reach the panel's own edges
-     without a second copy of this number going stale against it. */
-  --graph-popup-pad: var(--panel-pad);
-  padding: var(--graph-popup-pad);
+  /* The actions footer above reaches the panel's own edges by the same token. */
+  padding: var(--panel-pad);
   background: var(--modal-bg);
   border: 1px solid var(--glass-border);
   border-radius: var(--radius);
@@ -2472,9 +2443,9 @@ span > .chip {
 .scroll-top:hover,
 .chat-jump-latest:hover,
 .chat-jump-latest:is(:focus-visible, :has(:focus-visible)) {
-  background: color-mix(in srgb, var(--accent) 18%, var(--modal-bg-opaque));
-  border-color: var(--accent);
-  color: var(--accent-text);
+  background: color-mix(in srgb, var(--ink) 10%, var(--modal-bg-opaque));
+  border-color: var(--ghost-btn-border-hover);
+  color: var(--ink);
 }
 
 /* --- screen-reader-only announcements --------------------------------------- */
@@ -3972,7 +3943,7 @@ i.category-mark:not([data-emoji=""])::before {
 .doc-dock-menu[open] > .doc-dock-menu-btn,
 .doc-dock .doc-dock-menu-btn:is(:focus-visible, :has(:focus-visible)) {
   background: var(--chip-bg);
-  border-color: var(--accent);
+  border-color: var(--ghost-btn-border-hover);
 }
 
 /* Focus mode's button (INBOX 425 i) is the third icon-only utility on this
@@ -3991,7 +3962,7 @@ i.category-mark:not([data-emoji=""])::before {
 .doc-dock .doc-focus-toggle.ghost:hover,
 .doc-dock .doc-focus-toggle.ghost:is(:focus-visible, :has(:focus-visible)) {
   background: var(--chip-bg);
-  border-color: var(--accent);
+  border-color: var(--ghost-btn-border-hover);
 }
 
 .doc-dock .seg button {
@@ -5405,12 +5376,6 @@ input.doc-title-input:focus-visible {
   margin-top: var(--space-5);
 }
 
-/* Words, not a box: they start on the text's own edge. */
-.tour-actions > .ghost {
-  padding-inline: var(--space-3);
-  margin-inline-start: calc(-1 * var(--space-3));
-}
-
 .tour-actions-end {
   display: flex;
   align-items: center;
@@ -5439,6 +5404,8 @@ button.ghost.tour-row {
   padding: var(--space-2);
   border-color: transparent;
   background: none;
+  /* Twelve grounds side by side were a wall (INBOX 804): each is a way to a place, so its name is a link. */
+  color: var(--accent-text);
   text-align: start;
   font-weight: 500;
   white-space: normal;

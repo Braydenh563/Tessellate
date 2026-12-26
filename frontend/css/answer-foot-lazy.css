@@ -57,6 +57,11 @@
   padding: 0 var(--space-2);
   font-size: var(--text-sm);
 }
+/* A bar under the answer, beside the filled Next chips: no fill here, so the words keep the accent. */
+button.answer-foot-chip.quiet:not(:hover, :focus-visible, [aria-expanded="true"]) {
+  background: none;
+  color: var(--accent-text);
+}
 /* A finger's quiet chip is `--target-min` tall (28.6 px at 390 before, audit chatfoot L5). */
 @media (pointer: coarse) {
   .answer-foot-chip {

@@ -27,7 +27,7 @@ ROOT = Path(__file__).resolve().parents[1]
 _LIST = (ROOT / "frontend" / "js" / "screensaver-list.js").read_text(encoding="utf-8")
 SCENES = {scene["id"]: scene for scene in json.loads(_LIST[_LIST.index("= [") + 2 : _LIST.rindex("]") + 1])}
 #: Drawn in browsers side by side, the slow ones apart.
-GROUPS = ("deep,sky,pond", "night,wash,relief", "home,pen", "lake,tiles", "dusk,meadow", "rain,paper")
+GROUPS = ("deep,sky,pond", "night,wash,relief", "home,pen,galaxy", "lake,tiles", "dusk,meadow", "rain,paper")
 #: The battery savers of screensaver-quiet.js, twelve minutes of each (tests/_screensaver_savers_live.js).
 SAVERS = "turning,moon,faces,leaf,windows,year"
 DRAWN = tuple(name for group in GROUPS for name in group.split(","))
@@ -174,6 +174,7 @@ def test_the_sky_and_the_words_of_the_savers_are_true(seen):
     assert all(min(age, 1 - age) < 0.002 for age in sums["new"]) and abs(sums["full"] - 0.5) < 0.002
     assert abs(sums["next"]) < 60, "minutes off the eclipse"
     assert sums["name"] == ["New moon", "Waxing crescent", "First quarter", "Waxing gibbous", "Full moon", "Waning gibbous", "Last quarter", "Waning crescent"]
+    assert sums["again"] < 5, "the moon paints its whole face again at each phase"
     assert 0.0655 < sums["day"] < 0.0659, "3 minutes 56 seconds earlier each night"
     said = ["FOUR OCLOCK", "FIVE PAST FOUR", "HALF PAST FOUR", "QUARTER TO FIVE", "FIVE TO TWELVE", "TWENTY FIVE PAST TWELVE"]
     assert sums["words"] == [[True, f"IT IS {words}"] for words in said]

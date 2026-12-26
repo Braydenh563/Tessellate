@@ -12,6 +12,7 @@ source, since the suite has no browser.
 
 from __future__ import annotations
 
+import re
 from pathlib import Path
 
 JS = Path(__file__).resolve().parents[1] / "frontend" / "js"
@@ -27,7 +28,10 @@ def _function(file: str, name: str) -> str:
 def test_the_api_error_carries_the_whole_refusal_body():
     """`device_pending` sits beside `detail`, so the error has to carry the
     body, not only its `detail` string."""
-    assert "body: detail," in (JS / "app.js").read_text(encoding="utf-8")
+    source = (JS / "app.js").read_text(encoding="utf-8")
+    thrown = re.findall(r"throw Object\.assign\(new Error\(errMsg\), \{([^}]*)\}\)", source)
+    assert len(thrown) == 1
+    assert "body: detail" in [part.strip() for part in thrown[0].split(",")]
 
 
 def test_the_lock_form_waits_while_the_device_is_pending():

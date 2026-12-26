@@ -112,9 +112,9 @@
 
         <!-- Capture: the start of the core loop -->
         <section class="card" id="capture">
-          <div class="row space-between">
-            <h2>Capture a thought</h2>
-            <span class="row align-center">
+          <div class="dock" data-dock-name="capture" role="toolbar" aria-label="Capture controls">
+            <div class="dock-identity">
+              <h2>Capture a thought</h2>
               <!-- Asked for directly: a "? tooltip circle somewhere that
  tells the user about [[]] note linking and / commands".
  Same disclosure pattern as #search-help below (a `?`
@@ -129,7 +129,7 @@
                 title="What can I type in a note?" aria-label="What can I type in a note?">
                 <i class="ph ph-question" aria-hidden="true"></i>
               </button>
-            </span>
+            </div>
           </div>
           <!-- Syntax that exists is useless if nobody knows it does. Every
   line below was checked against the code that implements it
@@ -586,9 +586,9 @@ Link to another note with [[its first few words]], or name somebody with @."></t
 
         <!-- Ask: conversational answer and raw records side by side -->
         <section class="card" id="ask">
-          <div class="row space-between">
-            <h2>Ask your notes</h2>
-            <span class="row ask-header-actions">
+          <div class="dock" data-dock-name="ask" data-dock-more="ask-more-menu" role="toolbar" aria-label="Ask controls">
+            <div class="dock-identity">
+              <h2>Ask your notes</h2>
               <!-- Who writes the answer (INBOX 688, 714): on, the model composes it; off, the app composes it from the notes' own sentences (`ai/composer.py`).
   A pill-switch row (INBOX 714), this device's choice, kept in step by ask-compose.js (lazy). It sits in the ask input's control row (K34), neutral until the first model status lands. -->
               <button type="button" class="icon-only ghost small graph-help-toggle"
@@ -596,6 +596,8 @@ Link to another note with [[its first few words]], or name somebody with @."></t
                 title="About AI answers" aria-label="About AI answers">
                 <i class="ph ph-question" aria-hidden="true"></i>
               </button>
+            </div>
+            <div class="dock-arrange" data-fold-word="Model">
               <!-- The model this box answers on: the Ask tab row of Settings,
   Models, read and written through the same call, so picking
   here moves that row and the reverse. Filled by
@@ -607,13 +609,15 @@ Link to another note with [[its first few words]], or name somebody with @."></t
               <select id="ask-feature-model" class="small-select feature-model-select"
                 aria-label="Model for the Ask tab"
                 title="Model that answers here" aria-description="The model that answers here, the same choice as the Ask tab row in Settings, Models"><option value="">As in Settings</option></select>
-              <button id="ask-history-toggle" class="ghost small" type="button"
+            </div>
+            <div class="dock-actions">
+              <button id="ask-history-toggle" class="ghost small" type="button" data-fold-narrow
                 aria-expanded="false" aria-controls="ask-history-panel"
                 title="Browse past questions" aria-description="Browse every question you've asked and its answer">
-                <i class="ph ph-clock-counter-clockwise ph-lead" aria-hidden="true"></i> History<span id="ask-history-badge" class="chip hidden"></span></button>
+                <i class="ph ph-clock-counter-clockwise ph-lead" aria-hidden="true"></i> <span class="dock-word">History</span><span id="ask-history-badge" class="chip hidden"></span></button>
               <button id="new-chat-btn" class="ghost small hidden"
                 title="Start fresh" aria-description="Clear this answer and its follow-ups and start fresh">Start over</button>
-            </span>
+            </div>
           </div>
           <div class="help-body hidden" id="ask-source-help" role="dialog" aria-label="About AI answers" data-guide="ask-quoted#The switch">
             <p>The switch called AI, beside the question box, picks who writes the answer.</p>
@@ -861,8 +865,8 @@ Link to another note with [[its first few words]], or name somebody with @."></t
               </select>
             </div>
             <div class="dock-actions">
-              <button id="questions-ask" class="ghost small" type="button"
-                title="Ask about open questions" aria-description="Ask about the questions you have not answered yet"><i class="ph ph-sparkle ph-lead" aria-hidden="true"></i> Ask about these</button>
+              <button id="questions-ask" class="ghost small" type="button" data-fold-narrow
+                title="Ask about open questions" aria-description="Ask about the questions you have not answered yet"><i class="ph ph-sparkle ph-lead" aria-hidden="true"></i> <span class="dock-word">Ask about these</span></button>
               <button id="questions-refresh" class="ghost small" type="button" data-fold-narrow
                 title="Read your notes for questions now"><i class="ph ph-arrow-clockwise ph-lead" aria-hidden="true"></i> <span class="dock-word">Read notes now</span></button>
             </div>
@@ -888,7 +892,7 @@ Link to another note with [[its first few words]], or name somebody with @."></t
         <section class="card hidden" id="goals" aria-labelledby="goals-heading">
           <div class="dock" data-dock-name="goals" data-dock-more="goals-more-menu" role="toolbar" aria-label="Goals controls">
             <div class="dock-identity">
-              <h2 id="goals-heading">Goals</h2>
+              <h2 id="goals-heading"></h2><!-- the tab's own words: initGoalsView -->
               <button type="button" id="goals-help-toggle" class="icon-only ghost small graph-help-toggle"
                 data-help-for="goals-help-body" aria-controls="goals-help-body"
                 aria-expanded="false" title="What is this?" aria-label="What is this?">
@@ -1293,7 +1297,7 @@ Link to another note with [[its first few words]], or name somebody with @."></t
             <li><b>Hide it</b> Bring it back from the More menu above your notes.</li>
           </ul>
         </div>
-        <p class="notes-rail-subject" id="notes-rail-subject"></p>
+        <p class="notes-rail-subject" id="notes-rail-subject" data-holds-notebook></p>
         <div class="notes-rail-body" id="notes-rail-body"></div>
       </aside>
     </div>

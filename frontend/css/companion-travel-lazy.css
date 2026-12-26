@@ -406,6 +406,6 @@
 
 /* A companion that is away (a tab switch, out for a while, scrolled out of sight) leaves none of its move behind: the ball,
    bubble, cloud, rings and puffs sit beside it in its band, so they are hidden with it (owner report 2026-12-13). */
-#nm-buddy.nmb-away ~ :is(.nmb-smoke, .nmb-wisp, .nmb-spark, .nmb-cloud, .nmb-bubble, .nmb-gust, .nmb-spiral, .nmb-eddy, .nmb-portal) {
+#nm-buddy.nmb-away ~ .nmb-fx {
   display: none;
 }

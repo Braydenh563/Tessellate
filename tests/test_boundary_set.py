@@ -10,7 +10,7 @@ from pathlib import Path
 
 import pytest
 
-from tessellate.api.wb_model import WhiteboardObjectData
+from tessellate.core.board_model import WhiteboardObjectData
 
 ROOT = Path(__file__).resolve().parents[1]
 MORE = (ROOT / "frontend" / "js" / "whiteboard-map-stamps.js").read_text(encoding="utf-8")

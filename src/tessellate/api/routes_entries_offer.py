@@ -11,9 +11,9 @@ from pydantic import BaseModel
 from sqlalchemy.orm import Session
 
 from tessellate.api import entry_out
-from tessellate.api.edit_conflicts import one_save_at_a_time
+from tessellate.core.save_lock import one_save_at_a_time
 from tessellate.api.routes_entries import _save_entry
-from tessellate.api.schemas import EntryOut, EntryUpdate
+from tessellate.entry.schemas import EntryOut, EntryUpdate
 from tessellate.core.deps import get_session
 from tessellate.entry import filing_choices as filing_choices_of
 from tessellate.entry import filing_offer

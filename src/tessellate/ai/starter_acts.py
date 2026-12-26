@@ -411,7 +411,7 @@ def _own_journal(session: Session, slots: dict, words: str) -> tuple[str, dict |
     name = note_title(entry.content, size=48)
     if not words or words.lower() in _POINTERS:
         return f"Say what to add to your {name} note, like: add buy milk to my {own}.", None
-    from tessellate.api.edit_conflicts import content_hash  # lazy: `ai` sits below `api`
+    from tessellate.core.content_hash import content_hash
 
     label = f"Add “{commands._clip(words, 80)}” to the end of “{name}”"
     steps = [{"name": "edit_note", "arguments": {"note_id": entry.id, "content": act_steps.appended(entry.content or "", words), "base_hash": content_hash(entry.content)}}]
@@ -445,7 +445,7 @@ def _today_card(session: Session, now: datetime, words: str, carried: list[Entry
         label = f"Start today's note with {'the note ' if carried else ''}“{said}”"
         items = []
     else:
-        from tessellate.api.edit_conflicts import content_hash  # lazy: `ai` sits below `api`
+        from tessellate.core.content_hash import content_hash
 
         #: A bullet in the note's own shape (a carried note as its own block), locked to the text read here.
         text = f"{(entry.content or '').rstrip()}\n\n{words}" if carried else act_steps.appended(entry.content or "", words)

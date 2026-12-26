@@ -347,14 +347,14 @@ for (const button of document.querySelectorAll("#tab-bar button")) {
     }
     //: The tab you are on, pressed again, goes to the top of its page (INBOX 1314).
     const again = button.classList.contains("active") && matchMedia(PHONE_TABS).matches;
-    //: Notes paints first, then draws a list gone stale behind another tab (INBOX 1516, 650 ms at 4x).
+    //: Notes paints first; a list gone stale is drawn in the next task (INBOX 1516).
     if (button.dataset.tab === "notes" && ($("entry-list").dataset.stale || window.notesSidebarOwed)) {
       $("entry-list").dataset.stale = "";
       //: Owed again at the draw: `renderEntries` draws the sidebar's rows and carets only for a stale list (owner 2026-12-05).
-      afterFrames(() => {
+      afterFrames(() => setTimeout(() => {
         $("entry-list").dataset.stale = "1";
         renderEntries();
-      });
+      }));
     }
     switchTab(button.dataset.tab);
     if (again) tabPageScroller(button.dataset.tab)?.scrollTo({ top: 0, behavior: reducedMotionWanted() ? "auto" : "smooth" });
@@ -568,7 +568,7 @@ function initHeaderHeightToken() {
   //: height is the same bar within a pixel writes nothing.
   let written = 0;
   //: Read with every resize job's reads, written with their writes (prefs.js `observeSize`, L-ui-modernisation-396).
-  const read = () => [Math.round(bar.getBoundingClientRect().height), parseFloat(getComputedStyle(root).fontSize) || 16];
+  const read = () => [Math.round(bar.getBoundingClientRect().height), prefs.rootPx()];
   const write = ([h, em]) => {
     // Zero while the bar is display:none (the lock screen) would collapse
     // every sticky sidebar to the full window height and hand the sheet a

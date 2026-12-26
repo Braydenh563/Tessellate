@@ -1451,13 +1451,13 @@ def propose_map_outline(
 #
 # A correction is that record. `entry/manager.update_entry` writes one when a
 # note the AI filed is moved by hand, and the next filing prompt that could
-# land in the same category carries the last few. Which is the smallest
+# land in the same category carries the closest few. Which is the smallest
 # possible version of learning: no training, no embeddings, no per-user model,
 # five lines of the user's own history in the prompt that is about to make the
 # same decision again.
 
-#: How many corrections per category ride in a filing prompt. Five, because
-#: they are the *last* five and a sixth adds a repetition rather than a fact:
+#: How many corrections ride in a filing prompt. Five, because
+#: they are the *closest* five and a sixth adds a repetition rather than a fact:
 #: the same correction made twice says one thing, and a prompt made of
 #: examples is a prompt with no room left for the note being filed.
 CORRECTIONS_REMEMBERED = 5
@@ -1469,51 +1469,33 @@ CORRECTIONS_REMEMBERED = 5
 CORRECTION_EXCERPT_CHARS = 80
 
 
-def filing_corrections(session, categories: list[str]) -> list[dict]:
-    """The last corrections that moved a note *into* one of `categories`.
+def filing_corrections(session, categories: list[str], content: str) -> list[dict]:
+    """The corrections of notes that read like `content` that moved one *into* one of `categories`, closest first.
 
     Keyed on where the note ended up rather than on where it came from,
     because that is the shape of the lesson: "notes like this belong in B" is
     usable when filing a new note, and "notes like this do not belong in A" is
     only usable if the model was about to choose A anyway.
+
+    Only the ones that read like it (L-world-class-1026); none when the corrections runner is off.
     """
-    from tessellate.ai import learning
-    from tessellate.core.database_models_more import AuditLog
+    from tessellate.ai import filing_examples
+    from tessellate.ai.facts import runner_enabled
 
     wanted = {name.strip().lower() for name in categories if str(name or "").strip()}
-    if not wanted:
+    if not wanted or not runner_enabled("corrections"):
         return []
-    out: list[dict] = []
-    rows = (
-        session.query(AuditLog)
-        .filter(AuditLog.action == "correction")
-        .order_by(AuditLog.id.desc())
-        # Read more rows than are kept: the filter below is on the payload,
-        # which SQL cannot see, and a category corrected once a month would
-        # otherwise be crowded out by a busier one.
-        .limit(CORRECTIONS_REMEMBERED * 20)
-        .all()
-    )
-    for row in learning.unsealed_rows(session, rows):  # L-general-609: a private note's move is never quoted
-        payload = row.payload if isinstance(row.payload, dict) else {}
-        to = str(payload.get("to") or "").strip()
-        if not to or to.lower() not in wanted:
-            continue
-        out.append(
-            {
-                "from": str(payload.get("from") or "").strip(),
-                "to": to,
-                "excerpt": str(payload.get("excerpt") or "").strip(),
-            }
-        )
-        if len(out) >= CORRECTIONS_REMEMBERED:
-            break
-    return out
+    moves = filing_examples.related_moves(session, content, CORRECTIONS_REMEMBERED * 20)
+    return [
+        {"from": (move.from_value or "").strip(), "to": move.to_value.strip(), "excerpt": (move.excerpt or "").strip()}
+        for move in moves
+        if (move.to_value or "").strip().lower() in wanted
+    ][:CORRECTIONS_REMEMBERED]
 
 
-def corrections_note(session, categories: list[str]) -> str:
+def corrections_note(session, categories: list[str], content: str) -> str:
     """The corrections block of a filing prompt, or "" when there are none."""
-    found = filing_corrections(session, categories)
+    found = filing_corrections(session, categories, content)
     if not found:
         return ""
     lines = []
@@ -1556,18 +1538,16 @@ def filing_style_note() -> str:
     return FILING_STYLES.get(style, "")
 
 
-#: How many rows of each kind the evidence block carries: the plan's "three
-#: nearest already-filed notes" and "last three refile corrections".
+#: How many rows the evidence block carries: the plan's "three nearest already-filed notes".
 FILING_EVIDENCE_ROWS = 3
 
 
-def evidence_note(session, content: str, already: str = "", exclude_entry_id: int | None = None) -> str:
+def evidence_note(session, content: str, exclude_entry_id: int | None = None) -> str:
     """The evidence block of a filing prompt (WORLD_CLASS_PLAN I7): the notes
-    already filed that read like this one, with their categories, and any
-    refile correction that reads like it and is not already in `already`
-    (the corrections block). "" when there is none, or when the corrections
-    runner is switched off, the same switch `excluded_categories` obeys."""
-    from tessellate.ai import learning
+    already filed that read like this one, with their categories. "" when there
+    is none, or when the corrections runner is switched off, the same switch
+    `excluded_categories` obeys. The moves are `corrections_note`'s."""
+    from tessellate.ai import filing_examples
     from tessellate.ai.facts import runner_enabled
 
     if not runner_enabled("corrections"):
@@ -1576,30 +1556,19 @@ def evidence_note(session, content: str, already: str = "", exclude_entry_id: in
 
     known = verdicts.known(session)
     lines: list[str] = []
-    seen_moves: list[str] = []
-    for item in learning.filing_evidence(
+    for item in filing_examples.filing_evidence(
         session, content, limit=FILING_EVIDENCE_ROWS, exclude_entry_id=exclude_entry_id
     ):
+        if item["kind"] != "neighbour":
+            continue
         excerpt = str(item.get("excerpt") or "")
-        if item["kind"] == "neighbour" and known:
+        if known:
             #: I7: a neighbour is quoted without the sentences marked wrong.
             excerpt = " ".join(verdicts.without_wrong(excerpt, item["entry_id"], known).split())
         excerpt = excerpt[:CORRECTION_EXCERPT_CHARS]
         #: Another note's words, fenced as data like the note itself (audit HR5).
-        quoted = fence.inline("note", excerpt)
-        if item["kind"] == "neighbour":
-            lines.append(f'- {quoted} is in {item["category"]}')
-        elif excerpt and excerpt not in already:
-            where = f" from {item['from']}" if item["from"] else ""
-            seen_moves.append(f'- {quoted} was moved{where} to {item["to"]}')
-    if not lines and not seen_moves:
-        return ""
-    out = []
-    if lines:
-        out.append("Notes already filed that read like this one:\n" + "\n".join(lines))
-    if seen_moves:
-        out.append("Moves I made to notes like it:\n" + "\n".join(seen_moves))
-    return "\n".join(out)
+        lines.append(f'- {fence.inline("note", excerpt)} is in {item["category"]}')
+    return "Notes already filed that read like this one:\n" + "\n".join(lines) if lines else ""
 
 
 def _words_candidates(session, content: str, exclude_entry_id: int | None) -> str:
@@ -1638,10 +1607,10 @@ def filing_prompt(
     style = filing_style_note()
     if style:
         parts.append(style)
-    note = corrections_note(session, categories)
+    note = corrections_note(session, categories, content)
     if note:
         parts.append(note)
-    evidence = evidence_note(session, content, already=note, exclude_entry_id=exclude_entry_id)
+    evidence = evidence_note(session, content, exclude_entry_id=exclude_entry_id)
     if evidence:
         parts.append(evidence)
     words = _words_candidates(session, content, exclude_entry_id)

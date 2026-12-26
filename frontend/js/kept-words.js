@@ -187,4 +187,9 @@
   Object.assign(keepWords, { read: (key) => live.get(key)?.text, back, settled: () => turn, waiting });
   window.keepWords = keepWords;
   back();
+  //: What this tab sealed when its session went (vault-unlock.js, `leaveTyped`), for a page that opened with no password
+  //: typed here: another tab was unlocked first. After an unlock here the lock card asks as well; the first one takes it.
+  const typedBack = () => !locked() && (prefs.has("sealedKept") || globalThis.sessionStorage?.getItem("sealed-typed")) && window.typedWords?.("restore");
+  typedBack();
+  document.addEventListener("private-spaces-open", typedBack);
 })();

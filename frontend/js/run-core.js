@@ -258,7 +258,7 @@
       else aside = "Run tests runs the tests in this file.";
     }
     const act = mode === "test" ? lang.test : mode === "debug" ? lang.debug : lang.run;
-    if (typeof act !== "function") throw new Error(mode === "debug" ? `Debug steps JavaScript, TypeScript and Python; ${lang.label} runs with Run.` : `${lang.label} has no tests to run here.`);
+    if (typeof act !== "function") throw new Error(`${lang.label} has no ${mode === "debug" ? "debugger" : "tests"} here.`);
     const { page, shows, preview, notice, ...message } = await act(request);
     //: A script's own `test(...)` calls must not end the program when no harness is there to take them.
     if (aside && request.ext !== "py") message.source = RUN_TEST_STUBS + message.source;

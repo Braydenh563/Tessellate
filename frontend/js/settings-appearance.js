@@ -3,24 +3,26 @@
 // Shared `let`s stay in settings.js; this file reads and writes them as globals.
 
 (() => {
+  //: The same words again are a new text node, and so a layout of the row.
+  const say = (id, text) => { if ($(id).textContent !== text) $(id).textContent = text; };
   function _segActive(groupId, attr, value) {
     for (const b of document.querySelectorAll(`#${groupId} button`)) {
       b.classList.toggle("active", b.dataset[attr] === value);
     }
   }
 
+  //: The three rows of cards here are built once and marked after that (L-general-6454): every press in Appearance used to
+  //: make all fifty again, 8 of its 11 ms, and took the focus off the card that was pressed.
   function renderThemePresets() {
     const holder = $("theme-presets");
     if (!holder) return;
-    holder.replaceChildren();
     const active = activeThemePreset();
-    for (const [name, preset] of Object.entries(THEME_PRESETS)) {
+    for (const [name, preset] of holder.childElementCount ? [] : Object.entries(THEME_PRESETS)) {
       const button = document.createElement("button");
       button.type = "button";
       button.className = "theme-card";
       button.dataset.preset = name;
       button.title = `Apply the ${preset.label} theme`;
-      button.setAttribute("aria-pressed", String(name === active));
       const swatch = document.createElement("span");
       swatch.className = "theme-swatch";
       // Four overlapping dots: page, card, accent, ink.
@@ -39,10 +41,17 @@
         // rather than a one-way door.
         // `true`: this is the user asking for the theme, so it clears the
         // manual tweaks that would otherwise cancel parts of it.
-        applyThemePreset(name === active ? "" : name, true);
+        applyThemePreset(name === activeThemePreset() ? "" : name, true);
         renderAppearance();
       });
       holder.appendChild(button);
+    }
+    for (const card of holder.querySelectorAll(".theme-card")) {
+      const { preset } = card.dataset;
+      card.setAttribute("aria-pressed", String(preset === active));
+      //: A card shows the mode that is on, light or dark.
+      const colours = themeSwatch(THEME_PRESETS[preset]);
+      card.querySelectorAll(".theme-dot").forEach((dot, i) => (dot.style.background = colours[i]));
     }
 
     // Say plainly which manual settings are covering the theme, so a theme that
@@ -138,7 +147,7 @@
     };
     for (const [id, [value, unit]] of Object.entries(shown)) {
       if ($(id).value !== value) $(id).value = value;
-      $(`${id}-value`).textContent = `${value}${unit}`;
+      say(`${id}-value`, `${value}${unit}`);
     }
     for (const id of ["glass-bg-row", "bg-intensity-row"]) $(id).classList.toggle("dependent-off", !bgArtOn());
   }
@@ -150,10 +159,22 @@
     window.renderThemePresets();
     document.dispatchEvent(new Event("appearance-rendered")); // the per-tab colours redraw on it (settings-controls-appearance.js)
     const holder = $("accent-swatches");
-    holder.replaceChildren();
-    for (const accent of ACCENTS) {
-      const button = document.createElement("button");
-      button.className = "accent-swatch";
+    if (!holder.childElementCount) {
+      for (const accent of ACCENTS) {
+        const button = document.createElement("button");
+        button.className = "accent-swatch";
+        button.title = accent.label;
+        button.setAttribute("aria-label", `${accent.label} accent`);
+        button.addEventListener("click", () => {
+          prefs.remove("accent-custom"); // presets clear a custom colour
+          applyAccent(accent.name); // re-derives the inline colour from scratch
+          renderAppearance();
+        });
+        holder.appendChild(button);
+      }
+    }
+    for (const [i, accent] of ACCENTS.entries()) {
+      const button = holder.children[i];
       //: Default is no accent at all, the palette's own: the swatch shows
       //: that, not a fixed hex (owner, 2026-10-12: "the selected one should
       //: match the default colour").
@@ -161,22 +182,14 @@
       //: lifted; inside the first show it settled the style of the pane the
       //: press had just shown (90 of 250 ms at 4x CPU, L-world-class-355). So
       //: the last colour read (or the stock one) now, the theme's own a frame on.
-      button.style.background = accent.swatch;
-      if (accent.name === "indigo") {
+      if (accent.name !== "indigo") button.style.background = accent.swatch;
+      else {
         button.style.background = themeDefaultAccent.kept?.value || accent.swatch;
         afterFrames(() => setTimeout(() => (button.style.background = themeDefaultAccent() || accent.swatch)), 1);
       }
-      button.title = accent.label;
-      button.setAttribute("aria-label", `${accent.label} accent`);
       // A custom colour wins, so no preset shows as active while it's set.
       const customSet = Boolean(prefs.get("accent-custom", null));
       button.classList.toggle("active", !customSet && accent.name === activeAccent());
-      button.addEventListener("click", () => {
-        prefs.remove("accent-custom"); // presets clear a custom colour
-        applyAccent(accent.name); // re-derives the inline colour from scratch
-        renderAppearance();
-      });
-      holder.appendChild(button);
     }
     renderCustomThemes();
     // Seed the harmony picker from whatever accent is showing, so "Apply" on an
@@ -223,7 +236,7 @@
     renderBgMotionHint();
     $("perf-mode").value = appearancePref("perf");
     const perfWhy = perfModeReason();
-    $("perf-mode-hint").textContent = perfWhy;
+    say("perf-mode-hint", perfWhy);
     $("perf-mode-hint").classList.toggle("hidden", !perfWhy);
     $("glass-toggle").checked = appearancePref("glass") === "on";
     $("glass-controls-toggle").checked = appearancePref("glass-controls") === "on";
@@ -232,12 +245,12 @@
     renderBgStyleGrid();
     renderBgStyleHint();
     $("radius-slider").value = appearancePref("radius");
-    $("radius-value").textContent = `${appearancePref("radius")}px`;
+    say("radius-value", `${appearancePref("radius")}px`);
     $("zoom-slider").value = appearancePref("zoom");
-    $("zoom-value").textContent = `${appearancePref("zoom")}%`;
+    say("zoom-value", `${appearancePref("zoom")}%`);
     _segActive("border-style-seg", "borderChoice", appearancePref("border-style", "solid"));
     $("shadow-intensity").value = appearancePref("shadow-intensity", "5");
-    $("shadow-intensity-value").textContent = `${appearancePref("shadow-intensity", "5")}%`;
+    say("shadow-intensity-value", `${appearancePref("shadow-intensity", "5")}%`);
     window.valueField?.refresh();
     $("accent-custom").value = prefs.get("accent-custom", null) || "#4664f0";
     $("page-bg-custom").value = prefs.get("page-bg", null) || "#f5f7fb";
@@ -269,25 +282,31 @@
   function renderPaletteGrid() {
     const grid = $("palette-grid");
     if (!grid) return;
+    if (!grid.childElementCount) buildPaletteGrid(grid);
     const current = activePalette();
     const dark = resolvedTheme() === "dark";
-    grid.replaceChildren();
-    for (const palette of PALETTES) {
+    for (const [i, palette] of PALETTES.entries()) {
       const swatch = dark ? palette.dark : palette.light;
+      const card = grid.children[i];
+      card.setAttribute("aria-pressed", String(palette.id === current));
+      // The preview must show *its own* palette, so these are inline.
+      const { style } = card.querySelector(".theme-preview");
+      style.background = swatch.page;
+      style.setProperty("--sw-card", swatch.card);
+      style.setProperty("--sw-accent", swatch.accent);
+      style.setProperty("--sw-border", swatch.border);
+    }
+  }
+  function buildPaletteGrid(grid) {
+    for (const palette of PALETTES) {
       const card = document.createElement("button");
       card.type = "button";
       card.className = "theme-card";
-      card.setAttribute("aria-pressed", String(palette.id === current));
       card.title = palette.note;
       card.setAttribute("aria-description", palette.note);
 
       const preview = document.createElement("span");
       preview.className = "theme-preview";
-      // The preview must show *its own* palette, so these are inline.
-      preview.style.background = swatch.page;
-      preview.style.setProperty("--sw-card", swatch.card);
-      preview.style.setProperty("--sw-accent", swatch.accent);
-      preview.style.setProperty("--sw-border", swatch.border);
 
       const name = document.createElement("span");
       name.className = "theme-name";

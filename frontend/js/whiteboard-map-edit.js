@@ -414,9 +414,7 @@ function wbMapNavigate(id, key) {
   if (!target || hidden.has(target.id)) return false;
   selectWbItem("object", target.id);
   //: Said aloud as well as drawn (INBOX 445): which topic, and where it sits.
-  const kids = (index.childrenOf.get(target.id) || []).length;
-  const fold = target.data?.collapsed ? `, folded, ${kids} under it` : kids ? `, ${kids} under it` : "";
-  wbAnnounce(`${wbItemSpokenName("object", target)}${fold}`);
+  wbAnnounce(`${wbItemSpokenName("object", target)}${wbMapLevelOf.words(target, index)}`);
   wbApplySelectionHighlight();
   wbUpdateSelectionBar();
   // Bring it on screen, but **only when it is actually off screen**.

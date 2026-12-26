@@ -641,7 +641,7 @@
       label.title = name;
       main.append(glyph, label, manageCountButton(count, () => showTagNotes(name)));
       li.appendChild(main);
-      const menu = kebabMenu(tagMenuItems(name), `Actions for ${name}`, { vertical: true });
+      const menu = kebabMenu(tagMenuItems(name), `Actions for ${name}`);
       menu.classList.add("manage-cat-menu");
       menu.setAttribute("role", "gridcell");
       menu.addEventListener("click", (event) => event.stopPropagation());

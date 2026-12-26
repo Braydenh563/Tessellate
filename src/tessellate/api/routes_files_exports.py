@@ -5,6 +5,10 @@
 
 from __future__ import annotations
 
+from tessellate.core.exports_folder import write_export
+
+from tessellate.core.exports_folder import _exports_dir
+
 import base64
 import binascii
 import os
@@ -15,14 +19,12 @@ from fastapi import APIRouter, Depends, HTTPException, Query, Request
 from fastapi.responses import FileResponse, Response
 from pydantic import BaseModel, Field
 from sqlalchemy.orm import Session
-from tessellate.core import clock
 from tessellate.ai import captioning
 from tessellate.api import bounds, paging
 from tessellate.api.downloads import unsealed
 from tessellate.api.this_computer import this_computer_only, without_folders
 from tessellate.core import (
     deps,
-    diskspace,
     media_process,
     ocr,
 )
@@ -37,35 +39,11 @@ from tessellate.api.routes_files_ocr import (  # noqa: E402,F401
     _set_edited_reading,
 )
 from tessellate.api import routes_files as _base  # patched on the original by tests: read late
-from tessellate.api.routes_files import (
-    _within,
-    safe_filename,
-    MediaUploadOut,
-    _existing_upload,
-)
+from tessellate.api.routes_files import MediaUploadOut, _existing_upload
+from tessellate.core.exports_folder import export_filename
+from tessellate.core.contained_file import _within
 
 router = APIRouter(tags=["files"])
-
-
-#: Where generated files land by default. Beside the notes rather than in the
-#: OS Downloads folder, so "where your data is" stays one answer unless the
-#: user deliberately points it elsewhere, see `_exports_dir` below, added
-#: after a direct request for a configurable location ("I have to dig in the
-#: app data files to find and access them").
-EXPORTS_DIRNAME = "exports"
-
-
-#: A generated export is text or a small archive, never a media library.
-MAX_SAVE_BYTES = 50 * 1024 * 1024
-
-
-def _exports_dir() -> Path:
-    """`export_save_dir` preference if set (validated at save time, see
-    `_validated_export_dir` in routes_settings.py: so this is always a real,
-    writable directory when non-empty), else the default beside the notes.
-    """
-    custom = deps.get_config().get_preference("export_save_dir", "")
-    return Path(custom) if custom else deps.get_config().data_dir / EXPORTS_DIRNAME
 
 
 class SaveFileBody(BaseModel):
@@ -76,20 +54,6 @@ class SaveFileBody(BaseModel):
     content_base64: str = Field(max_length=bounds.FILE_BASE64_MAX)
 
 
-def export_target(filename: str) -> Path:
-    """Where an export of this name goes: the exports folder (made if need be), never over a file already there."""
-    exports = _exports_dir()
-    exports.mkdir(parents=True, exist_ok=True)
-    target = _within(exports, safe_filename(filename), typed=True)
-    # Never silently overwrite: two exports of the same chat on the same day
-    # are two files someone may want to compare.
-    if target.exists():
-        stem, suffix = target.stem, target.suffix
-        stamp = clock.wall().strftime("%Y%m%d-%H%M%S")
-        target = _within(exports, f"{stem}-{stamp}{suffix}", typed=True)
-    return target
-
-
 @router.post("/files/save", dependencies=[Depends(this_computer_only)])
 def save_generated_file(body: SaveFileBody) -> dict:
     """Write a generated export next to the notes and say where it went."""
@@ -97,17 +61,7 @@ def save_generated_file(body: SaveFileBody) -> dict:
         data = base64.b64decode(body.content_base64, validate=True)
     except (ValueError, binascii.Error) as exc:
         raise HTTPException(status_code=422, detail="That file couldn't be read.") from exc
-    if len(data) > MAX_SAVE_BYTES:
-        raise HTTPException(status_code=413, detail="That file is too large to save.")
-
-    target = export_target(body.filename)
-    #: A half-written export is worse than no export: it lands in the folder
-    #: Settings lists, under the name the person chose, and opens as a
-    #: truncated file rather than as an obvious failure. `write_bytes`
-    #: truncates first and fills after, so out of space leaves exactly that.
-    with diskspace.partial_write(target):
-        target.write_bytes(data)
-    return {"path": str(target), "filename": target.name, "bytes": len(data)}
+    return write_export(body.filename, data)
 
 
 #: **What is in the exports folder, and each file back out of it.**
@@ -173,7 +127,7 @@ def download_export(filename: str) -> FileResponse:
     """One exported file, as a download. `safe_filename` and `_within`
     are the same two locks the write went through, in the same order."""
     exports = _exports_dir()
-    target = _within(exports, safe_filename(filename), typed=True)
+    target = _within(exports, export_filename(filename), typed=True)
     if not target.is_file():
         raise HTTPException(status_code=404, detail="That export is no longer there.")
     return FileResponse(str(target), filename=target.name)

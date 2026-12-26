@@ -23,6 +23,7 @@ from __future__ import annotations
 
 import contextvars
 import inspect
+import json
 import logging
 import threading
 import time
@@ -53,7 +54,6 @@ from tessellate.ai.ollama_client import OllamaClient, OllamaError
 # one.
 from tessellate.core import deps, power
 from tessellate.core.database import Category, Entry
-from tessellate.core.jsontext import wrapped_json_object
 from tessellate.core.logbuffer import safe_value
 from tessellate.entry.manager import AUTO_FILED, UNCATEGORISED, WORDS_FILED, record_filing
 
@@ -110,6 +110,8 @@ class CentroidMatch:
 
 #: A second category is a near tie, not a runner up (WORLD_CLASS_PLAN "Brief, L-general-695").
 SECOND_MARGIN = 0.04
+#: Fewer notes than this and a category's average is those notes, not what the category is about.
+MEANING_NEEDS = 3
 
 
 @dataclass
@@ -242,6 +244,9 @@ def categorise(
     #: (INBOX 434). Learned from the notes already filed, the moves made by
     #: hand and the categories' names, and abstaining when it is not sure.
     words = lexical_filing.lexical_category(session, content, exclude_entry_id=exclude_entry_id)
+    if words is not None and by_meaning and _far_in_meaning(session, content, words.name, embeddings, exclude_entry_id):
+        logger.info("janitor: a word points to '%s' and the note's meaning does not, so it waits", safe_value(words.name, 60))
+        words = None
     if words is not None:
         logger.info(
             "janitor: filed by your notebook's words -> '%s' (%d%%)",
@@ -379,6 +384,8 @@ def _semantic_category(
         session, content, embeddings, exclude_entry_id=exclude_entry_id,
         labelled=labelled, excluded=excluded,
     )
+    if match is not None and match.also:
+        return _near_tie(session, content, match, exclude_entry_id)
     if match is not None and match.similarity >= CONFIDENT_MATCH:
         confidence = min(filing_certainty.CAP, round(match.similarity * 100))
         logger.info(
@@ -486,16 +493,6 @@ def _labelled_vectors(
     return _Labelled(names=names, rows=rows, private=private)
 
 
-def _labelled_and_vector(session: Session, content: str, embeddings: EmbeddingService, exclude_entry_id: int | None, labelled: _Labelled | None):
-    """The labelled vectors and the note's own, or None when either is missing."""
-    if labelled is None:
-        labelled = _labelled_vectors(session, embeddings, exclude_entry_id)
-    if labelled is None or not labelled.names:
-        return None
-    note_vector = embeddings.embed_text(content)
-    return None if note_vector is None else (labelled, note_vector)
-
-
 def _best_centroid_match(
     session: Session,
     content: str,
@@ -510,15 +507,23 @@ def _best_centroid_match(
     `excluded` are the categories the person has corrected notes like this
     one away from (`learning.excluded_categories`, WORLD_CLASS_PLAN I7):
     never the answer, however close."""
-    ready = _labelled_and_vector(session, content, embeddings, exclude_entry_id, labelled)
-    if ready is None:
+    if labelled is None:
+        labelled = _labelled_vectors(session, embeddings, exclude_entry_id)
+    if labelled is None or not labelled.names:
         return None
-    labelled, note_vector = ready
+    return _with_near_ties(_centroid_scores(content, embeddings, labelled, excluded))
+
+
+def _centroid_scores(content: str, embeddings: EmbeddingService, labelled: _Labelled, excluded: set[str] | None) -> list[CentroidMatch]:
+    """Every category by how close its average note is to `content`, closest first; [] when nothing can be compared."""
+    note_vector = embeddings.embed_text(content)
+    if note_vector is None:
+        return []
 
     import numpy as np
 
     if labelled.rows.shape[1] != note_vector.shape[0]:
-        return None
+        return []
     order = sorted(set(labelled.names))
     index = {name: i for i, name in enumerate(order)}
     groups = np.array([index[name] for name in labelled.names])
@@ -529,11 +534,36 @@ def _best_centroid_match(
         [labelled.rows[groups == i].mean(axis=0) for i in range(len(order))]
     )
 
-    return _with_near_ties(sorted(
+    return sorted(
         (CentroidMatch(name=name, similarity=cosine_similarity(note_vector, centroid.astype("float32")))
          for name, centroid in zip(order, centroids) if not (excluded and name in excluded)),
         key=lambda m: -m.similarity,
-    ))
+    )
+
+
+def _far_in_meaning(session: Session, content: str, name: str, embeddings: EmbeddingService, exclude_entry_id: int | None) -> bool:
+    """Whether the words' category trails the closest one by more than a near tie: a word in its other sense
+    ("two keys cut, one for the shed" is not Garden). A category needs `MEANING_NEEDS` notes to be judged by."""
+    labelled = _labelled_vectors(session, embeddings, exclude_entry_id)
+    if labelled is None or labelled.names.count(name) < MEANING_NEEDS:
+        return False
+    scored = _centroid_scores(content, embeddings, labelled, learning.excluded_categories(session, content))
+    own = next((m.similarity for m in scored if m.name == name), None)
+    return own is not None and scored[0].similarity - own > SECOND_MARGIN
+
+
+def _near_tie(session: Session, content: str, match: CentroidMatch, exclude_entry_id: int | None) -> tuple[str, int, str] | None:
+    """A note as close to two categories as to one: filed only where the notebook's own words name one of them.
+
+    An encoder's scores all sit high (bge-small: 0.58 to 0.72 for a note that belongs nowhere), so being
+    over `CONFIDENT_MATCH` says little and the lead over the next category says most. With the bundled
+    model (`tests/test_near_tie_filing.py`), all 14 test notes with no home led by 0.03 or less."""
+    words = lexical_filing.lexical_category(session, content, exclude_entry_id=exclude_entry_id)
+    if words is None or words.name not in {match.name, *(one.name for one in match.also)}:
+        logger.info("janitor: as close to '%s' as to '%s', so not filed by meaning", safe_value(match.name, 60), safe_value(match.also[0].name, 60))
+        return None
+    logger.info("janitor: filed by meaning and your notebook's words -> '%s' (%d%%)", safe_value(words.name, 60), words.confidence)
+    return words.name, words.confidence, "semantic-match"
 
 
 def _with_near_ties(scored: list[CentroidMatch]) -> CentroidMatch | None:
@@ -576,10 +606,13 @@ def _knn_match(
     a split vote is the case where asking the model is worth its cost.
     `excluded` categories have no vote (see `_best_centroid_match`).
     """
-    ready = _labelled_and_vector(session, content, embeddings, exclude_entry_id, labelled)
-    if ready is None:
+    if labelled is None:
+        labelled = _labelled_vectors(session, embeddings, exclude_entry_id)
+    if labelled is None or not labelled.names:
         return None
-    labelled, note_vector = ready
+    note_vector = embeddings.embed_text(content)
+    if note_vector is None:
+        return None
     scored = _knn_scored(note_vector, labelled, excluded)
     if not scored or scored[0][0] < KNN_MIN_SIMILARITY:
         return None
@@ -692,7 +725,7 @@ def _ask_llm(
         )
         # Thinking models reason before answering; only the answer part
         # can contain the JSON we asked for.
-        data = wrapped_json_object(reply["content"])
+        data = _extract_json(reply["content"])
         category = model_category.known_category_or_propose(data["category"], existing)
         if category is None:
             return UNCATEGORISED, 0, "none"
@@ -857,7 +890,7 @@ def _late_answer(reply: dict, on_late) -> None:  # noqa: ANN001
     """The model's answer after the deadline, parsed as `_ask_llm` parses
     it and handed on; an unusable one is dropped and the stand-in stays."""
     try:
-        data = wrapped_json_object(reply["content"])
+        data = _extract_json(reply["content"])
         category = str(data["category"]).strip()
         if category:
             on_late(category, _confidence_of(data))  # `arrived` resolves it against the notebook
@@ -1043,3 +1076,17 @@ def _chat_within_deadline(
     finally:
         if slot:
             _model_slots.release()
+
+
+def _extract_json(text: str) -> dict:
+    """Small models often wrap JSON in chatter, grab the {...} part."""
+    start, end = text.find("{"), text.rfind("}")
+    if start == -1 or end <= start:
+        raise ValueError(f"no JSON object in reply: {text!r}")
+    try:
+        parsed = json.loads(text[start : end + 1])
+    except RecursionError as exc:
+        raise ValueError("reply JSON is nested too deeply") from exc
+    if not isinstance(parsed, dict):
+        raise ValueError("reply JSON is not an object")
+    return parsed

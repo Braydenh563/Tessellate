@@ -502,7 +502,7 @@ EXEMPT: dict[str, str] = {
     "extra-notice.js:extraNoticeInstall": "job: installs an optional package; the notice turns to Undo, which stops or removes it",
     "extra-notice.js:extraNoticeUndo": "inverse: the Undo of extraNoticeInstall, stops the download or removes the package it installed",
     "vault-unlock.js:keepTypedWords": "auth: seals the words typed and not saved at a lock; no note changes",
-    "vault-unlock.js:restoreTypedWords": "auth: puts the sealed typed words back at unlock and drops the seal; no note changes",
+    "vault-unlock.js:takeServers": "auth: puts the sealed typed words back at unlock and drops the seal; no note changes",
     "origin-bridge.js:(anonymous path)": "send: the one-time carry of saved settings from 127.0.0.1 to localhost (routes_origin_handoff); it writes nothing the person made and runs once before the app opens",
     "settings-health.js:renderRunningCopies": "send: asks another running copy to quit (Shut down); a quit cannot be undone, and the row names the copy and port",
     "capture-card-more.js:askCaptureSuggestions": "read: asks for tag suggestions for the capture card's words (/entries/suggest-tags); writes nothing",

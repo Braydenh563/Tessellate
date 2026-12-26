@@ -7,18 +7,25 @@ down the layer list in `routes_whiteboard.py`'s docstring, never back to `routes
 
 from __future__ import annotations
 
+from fastapi import HTTPException
+from tessellate.core.database import WhiteboardObject
+from tessellate.core import events
+from tessellate.core.board_model import DEFAULT_MAP_LAYOUT
+from tessellate.core.events import object_state as _object_state
+
+from pydantic import BaseModel
+from tessellate.repo import whiteboard as wb_repo
+from tessellate.core.board_model import MAP_TOPIC_KIND
+
+from tessellate.core.board_model import MAP_REFERENCE_KINDS
+
 import json
 
-from fastapi import HTTPException
-from pydantic import BaseModel
-from sqlalchemy.orm import Session
-
-from tessellate.api.wb_board import _require_entry
-from tessellate.api.wb_model import MAP_REFERENCE_KINDS, MAP_TOPIC_KIND
 from tessellate.core import first_line
-from tessellate.core.database import WhiteboardObject
 from tessellate.core.jsontext import json_dict
 from tessellate.repo import whiteboard as whiteboard_repo
+from sqlalchemy.orm import Session
+from tessellate.entry.board_state import _require_entry
 
 # --- maps: the same board, with a tree on it --------------------------------
 #
@@ -406,3 +413,136 @@ class MapTreeOut(BaseModel):
     #: (decision 8): the canvas reads these rather than keeping its own list,
     #: so it and the thumbnail are drawn from one copy.
     palette: list[str] = []
+
+
+def _next_position(
+    db: Session, board_id: int, parent: WhiteboardObject | None
+) -> tuple[float, float]:
+    """Where a new node goes when the caller did not say.
+
+    One column right of its parent, one row below the last sibling, the same
+    row/column convention `wbArrangeMindMap` and `generate_diagram` already
+    use, so a map built by hand, by import and by the agent does not read as
+    three different tools' opinions. Roots stack down the left edge.
+    """
+    siblings = whiteboard_repo.sibling_count(db, board_id, parent.id if parent is not None else None)
+    if parent is None:
+        return 0.0, float(siblings) * MAP_ROW
+    return float(parent.x) + MAP_COL, float(parent.y) + float(siblings) * MAP_ROW
+
+
+def _place_map_nodes(
+    db: Session,
+    board_id: int,
+    parsed: list[dict],
+    reference_for=None,
+    under: WhiteboardObject | None = None,
+) -> list[WhiteboardObject]:
+    """Write a parsed outline onto a board as map nodes, returning them.
+
+    Returns the objects rather than a count because both callers have to
+    record one `whiteboard_object`/`created` event each: a map whose nodes
+    have no events of their own replays to an empty board (Brief 7, open
+    item 4, `archive/agent-remaining/brief7-event-log.md`).
+
+    One walk for both doors onto a map made from text: an import, and the
+    AI proposal the user accepted. They differ in exactly one thing, whether
+    a line stands for a note the user already has, and that is what
+    `reference_for` answers: given a node's text it returns `(kind, ref_id)`
+    or None. An import passes nothing, because guessing that a line reading
+    "Chapter three" means a particular note in *this* notebook is the kind of
+    helpfulness whose mistakes are invisible until much later; the proposal
+    passes a lookup over the notes the user themselves chose, which is not a
+    guess.
+
+    A single running row counter is shared by the whole walk, so the map lands
+    as a readable ladder rather than with every branch stacked on top of the
+    last one at y=0.
+    """
+    created: list[WhiteboardObject] = []
+    row = [0]
+
+    def place(nodes: list[dict], parent: WhiteboardObject | None, depth: int) -> None:
+        for node in nodes:
+            #: A node built from a note already says which (the map made
+            #: from the graph's notes, `routes_map_from_notes`), and that is
+            #: not a guess from its text.
+            if node.get("note"):
+                reference = ("note", node["note"])
+            else:
+                reference = reference_for(node["text"]) if reference_for else None
+            kind, ref_id = reference if reference else (MAP_TOPIC_KIND, None)
+            data: dict = {"content": node["text"]}
+            if ref_id is not None:
+                data["ref_id"] = ref_id
+            # Whatever the file said the node looks like, already validated
+            # by `_clean_import_style`. A Markdown outline and an AI proposal
+            # carry no style at all, which is why this is a `get`.
+            data.update(node.get("style") or {})
+            #: Under an existing topic (a pasted outline), the ladder starts
+            #: beside it; the client's tidy lays it out properly after.
+            ox = float(under.x) + MAP_COL if under is not None else 0.0
+            oy = float(under.y) if under is not None else 0.0
+            obj = WhiteboardObject(
+                board_id=board_id,
+                kind=kind,
+                data=json.dumps(data),
+                x=ox + float(depth) * MAP_COL,
+                y=oy + float(row[0]) * MAP_ROW,
+                z=1,
+                parent_id=parent.id if parent is not None else None,
+            )
+            row[0] += 1
+            wb_repo.add_row(db, obj)  # flushed: its children need its id
+            created.append(obj)
+            place(node["children"], obj, depth + 1)
+
+    place(parsed, under, 0)
+    return created
+
+
+def _record_map_creation(
+    db: Session,
+    board_id: int,
+    name: str,
+    detail: str,
+    extra: dict,
+    created: list[WhiteboardObject],
+) -> None:
+    """The board event, then one event per node it was built with.
+
+    Both map doors used to record a single `board`/`created` event whose
+    payload held the outline and a node *count*, so `events.replay` rebuilt
+    the board and nothing on it: a generated or imported map replayed empty
+    (Brief 7, open item 4). The AI's own `generate_diagram` already records
+    one event per item, which is the shape decision 4 asks for; these two
+    predate it and now match.
+
+    Written here rather than inside `_place_map_nodes` because of how
+    `events.writes` nests: "the outermost write wins", so a decorated helper
+    called from inside a decorated route opens no scope of its own and its
+    event would be folded into the board's. Both routes therefore drop the
+    decorator and record explicitly, in the order replay needs, the board
+    first and its objects after.
+    """
+    events.record(
+        db,
+        "created",
+        "board",
+        board_id,
+        detail,
+        payload={
+            "after": events.board_state(name, "map", DEFAULT_MAP_LAYOUT),
+            "nodes": len(created),
+            **extra,
+        },
+    )
+    for obj in created:
+        events.record(
+            db,
+            "created",
+            "whiteboard_object",
+            obj.id,
+            f"{obj.kind} on board {board_id}",
+            payload={"after": _object_state(obj)},
+        )

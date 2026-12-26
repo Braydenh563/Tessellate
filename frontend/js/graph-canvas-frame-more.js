@@ -728,9 +728,9 @@
   }
 
   function gcFrameEnd(f, drawn) {
-    const { s, ctx, k, t, hl, over, layer, started, easing, gliding, labelBase, othersFading, placedLabels, fading } = f;
+    const { s, ctx, k, t, hl, over, started, easing, gliding, labelBase, othersFading, placedLabels, fading } = f;
     ctx.restore();
-    if (layer) return;
+    if (f.quiet) return;
     GC.gcHoverCardFrame(s);
     if (s === gcTab && typeof graphPopupId !== "undefined" && graphPopupId !== null) placeGraphPopup();
     s.timing.lastFrame = performance.now() - started;
