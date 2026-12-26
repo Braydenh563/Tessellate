@@ -620,6 +620,7 @@
     setTimeout(() => ensureModule("stillOpen").then((ok) => ok && stillOpen.count()).catch(() => {}), 600);
     return undefined;
   };
+  openHistoryEntry.reminders = (section) => loadReminders.view(section === "still-open" ? "open" : "list");
 
   onSurface("reminders", () => {
     $("reminders-views").addEventListener("click", (event) => {

@@ -313,7 +313,7 @@ async function switchTab(name) {
   if (name === "library") drawing = loadLibrary();
   if (name === "reminders") {
     refreshReminderDefaults();
-    loadReminders.view?.("list");
+    loadReminders.view("list");
     drawing = loadReminders();
   }
   arrival?.ready(drawing);

@@ -346,6 +346,7 @@ Object.assign(LAZY_MODULES, {
     "/js/whiteboard-library-layers.js", //: The layers panel, out of whiteboard-library.js (L-world-class-914 size cap), sharing `WbLibraryKit`.
     "/js/whiteboard-library-more.js", //: The shape picker and Replace with a library shape.
   ],
+  boardFloats: [...LAZY_MODULES.boards, "/css/board-floats-lazy.css", "/js/board-floats.js"],
   //: The board's ink (L-whiteboard-145, owner 2026-12-21): the smoothed pen, shape clean-up and replay, out of the first board open.
   //: `wbInkWarm` (whiteboard-caps.js) fetches it on a drawing tool, the first ink or hollow-ended line a render meets, and a stroke's end.
   boardInk: [
@@ -696,9 +697,7 @@ LAZY_MODULES.fullscreenSoft = ["/js/fullscreen-soft.js"];
 LAZY_MODULES.reminders = ["/css/reminders-lazy.css", "/js/reminder-edit.js"];
 //: The month under the add form: after the page is up (reminder-edit.js asks for it), so the tab press never waits for it.
 LAZY_MODULES.reminderMonth = ["/js/date-field.js", "/js/reminder-month.js"];
-//: Reminders, Still open (still-open.js): every loose end in one list; the dashboard's widget brings it too.
-LAZY_MODULES.stillOpen = ["/css/goals-lazy.css", "/css/still-open-lazy.css", "/js/capture-ask-late.js", "/js/list-kit.js", "/js/still-open.js"];
-LAZY_MODULES.dashStillOpen = [...LAZY_MODULES.stillOpen, "/js/dash-still-open.js"];
+LAZY_MODULES.stillOpen = ["/css/goals-lazy.css", "/css/still-open-lazy.css", "/js/list-kit.js", "/js/capture-ask-late.js", "/js/still-open.js", "/js/dash-still-open.js"];
 LAZY_MODULES.promisesView = ["/css/goals-lazy.css", "/css/promises-lazy.css", "/js/list-kit.js", "/js/promises-view.js"];
 //: The lock screen's prompt mode (lock-prompt.js): every caller asks after a press, so it is fetched then, not at boot (BOOT_ELEMENTS_CAP).
 LAZY_MODULES.lockPrompt = ["/js/lock-prompt.js"];

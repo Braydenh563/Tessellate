@@ -23,33 +23,66 @@
     icon.setAttribute("aria-hidden", "true");
     return icon;
   };
-  const post = (path, body) => apiJson(path, { method: "POST", ...(body ? { body: JSON.stringify(body) } : {}) });
   const zone = () => `?tz_offset_minutes=${-new Date().getTimezoneOffset()}`;
-  const putReminder = (id, body) => apiJson(`/reminders/${id}`, { method: "PUT", body: JSON.stringify({ ...body, restore: true }) });
   const keyOf = (row) => `${row.kind}:${row.id}`;
 
+  //: **The one door for a write from this list: none goes out without its way back.** `go` and `back` are given the
+  //: `send` they write with; `back` also what `go` was answered. `said` is the notice; `again` a redo that is not `go`.
+  //: Taken back, the row comes with the focus on it.
+  async function doWithUndo(row, label, said, go, back, again = go) {
+    let saved;
+    let wrote = 0;
+    const send = async (verb, path, body) => {
+      const answer = await (verb === "DELETE" ? api : apiJson)(path, { method: verb, ...(body ? { body: JSON.stringify(body) } : {}) });
+      wrote += 1;
+      if (answer?.reminders) saved = answer; // for the way back from an act that stops here
+      return answer;
+    };
+    try {
+      saved = await go(send);
+    } catch (error) {
+      if (wrote) await back(send, saved).catch(() => {}); // half an act is taken back, not left without its Undo
+      throw error;
+    }
+    offerUndo(
+      label, said(saved),
+      () => back(send, saved).then(() => told(keyOf(row))),
+      () => again(send, saved).then((answer) => { saved = answer ?? saved; return told(); }),
+    );
+  }
+
+  const setReminder = (send, id, body) => send("PUT", `/reminders/${id}`, { ...body, restore: true });
+
   //: A task's own line, written in its note; the Notes list holds a copy of that note, so it is told.
-  const writeTask = async (row, path, more) => {
-    const saved = await post(`/note-tasks/${row.entry_id}${path}`, { line: row.line, text: row.what, ...more });
+  const writeTask = async (send, row, path, more) => {
+    const saved = await send("POST", `/note-tasks/${row.entry_id}${path}`, { line: row.line, text: row.what, ...more });
     refreshEntries([row.entry_id]).catch(() => {});
     return saved;
   };
-  const word = (path, state) => (row) => post(`${path}/${row.id}`, { state });
+  const word = (path, state) => (send, row) => send("POST", `${path}/${row.id}`, { state });
 
   //: **What a tick, and "this no longer matters", do to each kind, and what takes each back** (`undone`, `kept`). The
   //: one place that knows a kind's routes: L-general-8403's one call for "done" replaces these rows when it lands.
-  //: A task's tick completes its own reminder on the server; `act` sees to the reminder of every other kind.
+  //: A ticked box completes its reminder on the server; `act` sees to every other one.
   const KINDS = {
     task: {
-      done: (row) => writeTask(row, `/tick${zone()}`, { done: true }), undone: (row) => writeTask(row, "/tick", { done: false }),
-      drop: (row) => writeTask(row, "/someday", { someday: true }), kept: (row) => writeTask(row, "/someday", { someday: false }),
-      dropLabel: "ph:archive-box Move to Someday", dropTitle: "Not now: Tasks keeps it under Someday", dropSaid: (name) => `Moved ${name} to Someday.`,
+      done: (send, row) => writeTask(send, row, `/tick${zone()}`, { done: true }),
+      undone: (send, row) => writeTask(send, row, "/tick", { done: false }),
+      drop: (send, row) => writeTask(send, row, "/someday", { someday: true }),
+      kept: (send, row) => writeTask(send, row, "/someday", { someday: false }),
+      dropLabel: "ph:archive-box Move to Someday", dropTitle: "Not now: Tasks keeps it under Someday", dropSaid: (name) => `Moved ${name} to Someday, in Tasks.`,
     },
     promise: {
-      done: word("/promises", "done"), undone: word("/promises", "open"),
+      done: (send, row) => send("POST", `/promises/${row.id}${zone()}`, { state: "done" }), undone: word("/promises", "open"),
       //: One written as a task is parked with it, or it would only come back as the task.
-      drop: async (row) => (await word("/promises", "dropped")(row), row.box && writeTask(row.box, "/someday", { someday: true })),
-      kept: async (row) => (row.box && await writeTask(row.box, "/someday", { someday: false }), word("/promises", "open")(row)),
+      drop: async (send, row) => {
+        await word("/promises", "dropped")(send, row);
+        if (row.box) await writeTask(send, row.box, "/someday", { someday: true });
+      },
+      kept: async (send, row) => {
+        if (row.box) await writeTask(send, row.box, "/someday", { someday: false });
+        await word("/promises", "open")(send, row);
+      },
       dropLabel: "ph:minus-circle Set aside", dropTitle: "Not a promise, or no longer one", dropSaid: (name) => `Set ${name} aside.`,
     },
     question: {
@@ -62,68 +95,67 @@
     },
   };
 
+  //: The reminders a ticked box took with it, as the server says: they are not completed again, and Undo gives them back.
+  const movedBy = (saved) => saved?.reminders || [];
+
   //: The reminder a row has goes with it: completed by the tick (a repeating one rolls on), binned with a row dropped.
-  async function takeReminder(row, verb, saved) {
-    if (!row.reminder_id || (row.kind === "task" && verb === "done")) return saved;
-    if (verb === "drop") return api(`/reminders/${row.reminder_id}`, { method: "DELETE" });
-    return post(`/reminders/${row.reminder_id}/complete${zone()}`);
+  async function takeReminder(send, row, verb, saved) {
+    if (!row.reminder_id || movedBy(saved).some((moved) => moved.id === row.reminder_id)) return saved;
+    if (verb === "drop") await send("DELETE", `/reminders/${row.reminder_id}`);
+    else {
+      const next = await send("POST", `/reminders/${row.reminder_id}/complete${zone()}`);
+      if (!next.done) return { ...saved, next_due: next.due_at };
+    }
+    return saved;
   }
 
-  async function giveReminderBack(row, verb, saved) {
-    if (row.kind === "task" && verb === "done") {
-      for (const moved of saved?.reminders || []) await putReminder(moved.id, moved.before);
-    } else if (row.reminder_id) {
-      await (verb === "drop" ? post(`/reminders/${row.reminder_id}/restore`) : putReminder(row.reminder_id, { due_at: row.due_at, done: false }));
+  async function giveReminderBack(send, row, verb, saved) {
+    const moved = movedBy(saved);
+    for (const one of moved) await setReminder(send, one.id, one.before);
+    if (row.reminder_id && !moved.some((one) => one.id === row.reminder_id)) {
+      await (verb === "drop" ? send("POST", `/reminders/${row.reminder_id}/restore`) : setReminder(send, row.reminder_id, { due_at: row.due_at, done: false }));
     }
   }
-
-  //: The day a repeating thing is next due, when the tick rolled it on instead of ending it.
-  const nextOf = (row, saved) => saved?.next_due || (row.kind !== "task" && saved?.done === false && saved.due_at) || "";
 
   //: A row done with (`verb` "done") or dropped ("drop"), said in a notice that takes it back.
-  async function act(row, verb) {
+  function act(row, verb) {
     const kind = KINDS[row.kind];
-    let saved;
-    const go = async () => {
-      saved = await kind[verb]?.(row);
-      saved = await takeReminder(row, verb, saved);
-    };
-    const back = async () => {
-      await kind[verb === "done" ? "undone" : "kept"]?.(row);
-      await giveReminderBack(row, verb, saved);
-    };
-    await go();
     const name = toastName(row.what, `the ${row.kind}`);
-    const next = verb === "done" && nextOf(row, saved);
-    const said = verb === "drop" ? kind.dropSaid(name) : next ? `Done: ${name}. Next on ${reminderDueText(next)}.` : `Done: ${name}.`;
-    offerBack(row, verb === "done" ? "Marked it done" : "Let it go", said, back, go);
-  }
-
-  //: Put off is a reminder under the row's own words (`remind_as`): the row waits under Later until its time.
-  async function putOff(row, when) {
-    const due_at = when.toISOString();
-    if (row.reminder_id) {
-      await putReminder(row.reminder_id, { due_at });
-      offerBack(row, "Put it off", `Put off until ${reminderDueText(when)}.`, () => putReminder(row.reminder_id, { due_at: row.due_at }), () => putReminder(row.reminder_id, { due_at }));
-      return;
-    }
-    const made = await post("/reminders", { text: row.remind_as, due_at, entry_id: row.entry_id, priority: "normal", recurring: "none" });
-    offerBack(
-      row, "Put it off", `Put off until ${reminderDueText(when)}.`,
-      () => api(`/reminders/${made.id}`, { method: "DELETE" }), () => post(`/reminders/${made.id}/restore`),
+    const said = (saved) => {
+      if (verb === "drop") return kind.dropSaid(name);
+      const next = saved?.next_due; // a repeating thing rolled on instead of ending
+      return next ? `Done: ${name}. Next on ${reminderDueText(next)}.` : `Done: ${name}.`;
+    };
+    return doWithUndo(
+      row, verb === "done" ? "Marked it done" : "Let it go", said,
+      async (send) => takeReminder(send, row, verb, await kind[verb]?.(send, row)),
+      async (send, saved) => {
+        await kind[verb === "done" ? "undone" : "kept"]?.(send, row);
+        await giveReminderBack(send, row, verb, saved);
+      },
     );
   }
 
-  async function bringBack(row) {
-    const bin = () => api(`/reminders/${row.reminder_id}`, { method: "DELETE" });
-    await bin();
-    offerBack(row, "Brought it back", "It is back in the list, without its reminder.", () => post(`/reminders/${row.reminder_id}/restore`), bin);
+  //: Put off is a reminder under the row's own words (`remind_as`): the row waits under Later until its time.
+  function putOff(row, when) {
+    const due_at = when.toISOString();
+    const said = () => `Put off until ${reminderDueText(when)}.`;
+    if (row.reminder_id) {
+      const at = (time) => (send) => setReminder(send, row.reminder_id, { due_at: time });
+      return doWithUndo(row, "Put it off", said, at(due_at), at(row.due_at));
+    }
+    return doWithUndo(
+      row, "Put it off", said,
+      (send) => send("POST", "/reminders", { text: row.remind_as, due_at, entry_id: row.entry_id, priority: "normal", recurring: "none" }),
+      (send, made) => send("DELETE", `/reminders/${made.id}`),
+      (send, made) => send("POST", `/reminders/${made.id}/restore`).then(() => made),
+    );
   }
 
-  //: The notice and the undo stack's entry are one act; the row comes back with the focus on it.
-  function offerBack(row, label, said, back, again) {
-    offerUndo(label, said, () => back().then(() => told(keyOf(row))), () => again().then(() => told()));
-  }
+  const bringBack = (row) => doWithUndo(
+    row, "Brought it back", () => "It is back in the list, without its reminder.",
+    (send) => send("DELETE", `/reminders/${row.reminder_id}`), (send) => send("POST", `/reminders/${row.reminder_id}/restore`),
+  );
 
   //: Every place that shows what changed: this list, the reminders beside it and the dashboard.
   async function told(back = "") {
@@ -139,6 +171,7 @@
   //: One act on one row, from the list: the row leaves at once, the next one has the focus, and a refusal puts it back.
   async function run(row, doing) {
     const at = nodes().findIndex((node) => node.dataset.id === keyOf(row));
+    if (nodes()[at]?.classList.contains("is-going")) return; // a second press on the key that sent it
     nodes()[at]?.classList.add("is-going");
     try {
       await doing();
@@ -166,15 +199,14 @@
   async function chooseAnswer(row) {
     const note = await pickEntryDialog("Which note answers it?");
     if (!note) return;
-    const send = (state, entry_id = null) => post(`/questions/${row.id}`, { state, entry_id });
-    const go = async () => {
-      await send("answered", note.id);
-      await takeReminder(row, "done");
-    };
-    run(row, async () => {
-      await go();
-      offerBack(row, "Marked a question answered", "Marked the question answered.", () => send("open").then(() => giveReminderBack(row, "done")), go);
-    });
+    run(row, () => doWithUndo(
+      row, "Marked a question answered", () => "Marked the question answered.",
+      async (send) => takeReminder(send, row, "done", await send("POST", `/questions/${row.id}`, { state: "answered", entry_id: note.id })),
+      async (send) => {
+        await KINDS.question.undone(send, row);
+        await giveReminderBack(send, row, "done");
+      },
+    ));
   }
 
   function menuFor(row) {
@@ -230,8 +262,8 @@
     const said = part("span", "");
     renderInlineMarkdown(said, row.what, [], true);
     words.append(said);
-    words.addEventListener("click", () => openRow(row));
     const body = part("div", "open-body");
+    body.addEventListener("click", () => openRow(row)); // the note's name under the words opens it too
     body.append(words, factsOf(row));
     li.append(check, body);
     if (row.group !== "later") {
@@ -290,11 +322,12 @@
       const { projects } = await apiJson("/note-tasks", { silent: true });
       const inbox = projects.find((project) => project.title.trim().toLowerCase() === "inbox");
       if (inbox) {
-        const saved = await post(`/note-tasks/${inbox.entry_id}/add`, { text });
+        const saved = await apiJson(`/note-tasks/${inbox.entry_id}/add`, { method: "POST", body: JSON.stringify({ text }) });
         pushEntriesPutUndo("Added a task", [{ id: inbox.entry_id, before: { content: saved.before }, after: { content: saved.content } }], () => told());
         refreshEntries([inbox.entry_id]).catch(() => {});
       } else {
-        pushEntryCreateUndo(await post("/entries", { content: `# Inbox\n\n- [ ] ${text}`, defer_filing: true }), "Added a task");
+        const body = JSON.stringify({ content: `# Inbox\n\n- [ ] ${text}`, defer_filing: true });
+        pushEntryCreateUndo(await apiJson("/entries", { method: "POST", body }), "Added a task");
       }
     } catch (error) {
       field.value = text;
@@ -313,17 +346,11 @@
   function lookLine() {
     const button = smallButton("ph:magnifying-glass Look for answers in my notes", "Reads your notes for anything that answers these", async () => {
       const before = view.reply.totals.asked;
-      setBusy(button, true, "Reading\u2026");
-      const reply = await post("/night/run", { budget: 20000 }).catch((error) => {
-        toast(voiceLine("failed", "read for answers", error.message), true);
-        return null;
-      });
-      setBusy(button, false);
+      const reply = await readNotesNow(button, "answers");
       if (!reply) return;
       await load();
       const found = before - view.reply.totals.asked;
-      if (reply.paused) toast("Reading is paused in Settings, What it knows about you.", "info");
-      else toast(found > 0 ? `Found an answer to ${nounCount(found, "question")}.` : "No new answers in your notes.", "info");
+      toast(found > 0 ? `Found an answer to ${nounCount(found, "question")}.` : "No new answers in your notes.", "info");
     });
     button.classList.add("open-look");
     return button;

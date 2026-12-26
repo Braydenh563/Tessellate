@@ -116,9 +116,11 @@ def test_a_question_is_answered_on_the_persons_word_alone(client, session):
     item = client.post(f"/questions/{first['id']}", json={"state": "answered"}).json()
     assert item["state"] == "answered"
     assert item["answered_by"]["by_hand"] is True and item["answered_by"]["entry_id"] is None
-    assert client.get("/questions?state=answered").json()["total"] == 1
+    answered = client.get("/questions?state=answered").json()
+    assert answered["total"] == 1
     assert session.scalar(select(EntryLink)) is None
-    assert client.post(f"/questions/{first['id']}", json={"state": "open"}).json()["state"] == "open"
+    reopened = client.post(f"/questions/{first['id']}", json={"state": "open"}).json()
+    assert reopened["state"] == "open"
 
 
 def test_dropping_is_reversible_and_recorded(client, session):

@@ -103,6 +103,11 @@
       field.keepDraft(field.value);
       form.classList.toggle("has-words", !!field.value.trim());
     });
+    //: The box stops at its limit without a word, so a long paste says what it lost.
+    field.addEventListener("paste", (event) => {
+      const held = field.value.length - (field.selectionEnd - field.selectionStart);
+      if (held + event.clipboardData.getData("text").length > field.maxLength) toast(`One line holds ${field.maxLength} characters: the rest was left out.`, "info");
+    });
     let decorated = false;
     const use = () => {
       form.classList.add("is-active");

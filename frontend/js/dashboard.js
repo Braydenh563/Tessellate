@@ -59,7 +59,7 @@ const DASH_WIDGETS = {
   //: The owner, 2026-12-05: goals "could maybe do with a dashboard widget". Open goals with their progress.
   goals: { title: "ph:target Goals", description: "Your open goals, each with how many steps are done.", render: null }, // drawn by dashboard-cards.js, no new global name
   today: { title: "ph:check-circle Today", description: "What is overdue and due today, reminders and tasks in time order, each with its tick.", due: true, render: (body) => lazyScript("/js/dash-today.js").then(() => renderRemindersWidget.today(body)) },
-  "still-open": { title: "ph:list-checks Still open", description: "What is not finished yet, from all your notes: tasks, promises, questions and late reminders, each with its tick.", due: true, render: (body) => ensureModule("dashStillOpen").then(() => renderRemindersWidget.stillOpen(body)) },
+  "still-open": { title: "ph:list-checks Still open", description: "Unfinished tasks, promises, questions and late reminders.", due: true, render: (body) => ensureModule("stillOpen").then(() => renderRemindersWidget.stillOpen(body)) },
   reminders: { title: "ph:alarm Reminders", description: "Upcoming and overdue reminders, soonest first.", due: true, render: (...args) => renderRemindersWidget(...args) },
   focus: { title: "ph:timer Focus timer", description: "A focus timer with breaks, a chime at the end and today's minutes.", render: (...args) => renderFocusTimerWidget(...args) },
   heatmap: { title: "ph:calendar-check Activity heatmap", description: "A calendar-style heatmap of note activity over the past months.", render: (...args) => renderHeatmapWidget(...args) },

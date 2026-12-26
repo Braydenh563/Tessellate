@@ -130,3 +130,30 @@ def test_a_long_group_is_cut_and_its_total_is_not(client, write):
     write("\n".join(f"- [ ] Thing number {i}" for i in range(8)))
     reply = _read(client, limit=3)
     assert len(reply["groups"]["mine"]) == 3 and reply["totals"]["mine"] == 8
+
+
+BOXED = "- [ ] Send Lena the photos, I told Lena I'd send her the photos"
+
+
+def test_a_reminder_made_for_a_promises_box_is_the_promises_own(client, write, remind):
+    note = write(BOXED)
+    row = _read(client)["groups"]["mine"][0]
+    reminder = remind(row["box"]["what"], -3, note)
+    reply = _read(client)
+    assert [(r["kind"], r["reminder_id"]) for rows in reply["groups"].values() for r in rows] == [("promise", reminder)]
+
+
+def test_a_ticked_promise_says_which_reminders_its_box_took(client, session, write, remind):
+    note = write(BOXED)
+    row = _read(client)["groups"]["mine"][0]
+    once = remind(row["box"]["what"], 3, note)
+    ticked = client.post(f"/promises/{row['id']}?tz_offset_minutes=60", json={"state": "done"}).json()
+    assert [(moved["id"], moved["before"]) for moved in ticked["reminders"]] == [(once, {"done": False})]
+    session.expire_all()
+    assert session.get(Reminder, once).done is True
+
+
+def test_a_question_in_an_archived_note_is_not_open_here(client, session, write):
+    _ask(session, write("Where is the key?", archived_at=SUITE_NOW), "Where is the key?")
+    _ask(session, write("Where is the lock?"), "Where is the lock?")
+    assert _whats(_read(client), "asked") == [("question", "Where is the lock?")]

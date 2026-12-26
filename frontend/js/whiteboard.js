@@ -1454,7 +1454,7 @@ function wbCancelBoardTimers() {
 // Jump to the real whiteboard canvas with a specific board loaded.
 async function openWhiteboardBoard(boardId, opts = null) {
   //: A board restored with the page gets here mid-bundle; its timers and Library side are later files (INBOX 1530 f, #222).
-  await ensureModule("boards");
+  await ensureModule("boards").then(() => window.wbFloats?.settle());
   //: Opening a board is the page board's; an embed that was live gives its globals back first (L-whiteboard-53).
   wbInstances.activate(wbInstances.page);
   //: A presentation ends with its board: it puts back the camera it took, which would land on the next board.

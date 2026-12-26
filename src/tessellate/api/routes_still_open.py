@@ -110,13 +110,16 @@ def _tasks(session: Session, boxes: dict[tuple[int, int], dict], zone: tzinfo | 
 
 
 def _questions(session: Session) -> list[dict]:
+    items = questions.listing(session, state="open", limit=MOST)["items"]
+    away = notes_repo.archived_among(session, {item["entry_id"] for item in items})
     return [
         _row(
             "question", "asked", item["entry_id"], item["display"] or item["text"],
             clock.aware_utc(datetime.fromisoformat(item["asked_at"])) if item["asked_at"] else None,
             id=item["id"], quote=item["text"], note_title=item["note_title"],
         )
-        for item in questions.listing(session, state="open", limit=MOST)["items"]
+        for item in items
+        if item["entry_id"] not in away
     ]
 
 
@@ -160,10 +163,19 @@ def collect(session: Session) -> list[dict]:
     parked = {id(row) for row in boxes.values() if row["box"] is None}
     rows = [row for row in rows if id(row) not in parked] + tasks
     rows += _questions(session)
+    return sorted(_joined(rows, waiting, named, notes, now), key=lambda row: _order(row, now.tzinfo))
+
+
+def _joined(rows: list[dict], waiting: list[Reminder], named: dict, notes: dict[int, Entry], now: datetime) -> list[dict]:
+    """The rows with the reminder each one has, then the late reminders that are nobody's."""
     taken = set()
     for row in rows:
         row["late"] = row["due"] is not None and row["due"] < now.date()
-        reminder = named.get((row["entry_id"], row["remind_as"].strip().casefold()))
+        box = row.get("box") or {}
+        #: A promise written as a task may have the reminder made for the task, under the task's words.
+        reminder = named.get((row["entry_id"], row["remind_as"].strip().casefold())) or named.get(
+            (box.get("entry_id"), box.get("what", "").strip().casefold())
+        )
         if reminder is not None:
             _with_reminder(row, reminder, now)
             taken.add(reminder.id)
@@ -172,7 +184,7 @@ def collect(session: Session) -> list[dict]:
             row = _reminder(reminder, notes.get(reminder.entry_id))
             _with_reminder(row, reminder, now)
             rows.append(row)
-    return sorted(rows, key=lambda row: _order(row, now.tzinfo))
+    return rows
 
 
 @router.get("")

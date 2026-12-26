@@ -273,6 +273,7 @@
         if (rows.length) light(Math.max(0, Math.min(rows.length - 1, at + (event.key === "ArrowDown" ? 1 : -1))));
       } else if (event.key === "Enter" && rows[at]) {
         event.preventDefault();
+        event.stopPropagation(); // the dialog is gone by the time the page hears it: on a map, Enter made a topic of its own
         shell.close(values[at]);
       }
     });

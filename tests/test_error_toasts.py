@@ -46,6 +46,9 @@ EXPECTED = {
     'attachment-actions.js': [
         '`Describing a file needs the local AI. ${AI_OFFLINE_HINT}.`',
     ],
+    'capture-ask-late.js': [
+        '"Reading is paused in Settings, What it knows about you."',
+    ],
     'capture-ask-more.js': [
         'voiceLine("failed", "read the clipboard") + " That part of the template is empty."',
     ],
@@ -156,9 +159,6 @@ EXPECTED = {
     ],
     'pick-row.js': [
         'shape.full || "That\'s as many as one message can carry."',
-    ],
-    'questions-view.js': [
-        '"Reading is paused in Settings, What it knows about you."',
     ],
     'settings-controls.js': [
         '"No skills found in that file."',

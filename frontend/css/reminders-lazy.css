@@ -534,8 +534,7 @@ li.priority-low .reminder-text {
    One strip over the page, over the rail and the list both from 1100. The rail measures what the window shows, so the
    strip's height comes off it and off where it sticks. */
 .reminders-views {
-  --views-h: max(var(--control-h-body), var(--target-min));
-  min-height: var(--views-h); /* the same with its count and without */
+  min-height: max(var(--control-h-body), var(--target-min)); /* the same with its count and without */
 }
 
 #tab-reminders.is-still-open > :is(.reminders-rail, .dock-fab) {
@@ -558,8 +557,7 @@ li.priority-low .reminder-text {
     grid-template-rows: max-content 1fr;
   }
   #tab-reminders > .reminders-rail {
-    --views-h: max(var(--control-h-body), var(--target-min));
-    top: calc(var(--views-h) + var(--space-3));
-    height: calc(var(--page-viewport) - var(--page-top) - var(--page-bottom) - var(--views-h) - var(--space-3));
+    top: calc(max(var(--control-h-body), var(--target-min)) + var(--space-3));
+    height: calc(var(--page-viewport) - var(--page-top) - var(--page-bottom) - max(var(--control-h-body), var(--target-min)) - var(--space-3));
   }
 }
