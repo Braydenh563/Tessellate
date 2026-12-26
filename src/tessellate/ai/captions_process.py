@@ -38,7 +38,7 @@ from pathlib import Path
 import requests
 
 from tessellate.core import egress, extras, extras_model, jobs
-from tessellate.core.subproc import NO_WINDOW
+from tessellate.core.subproc import NO_WINDOW, last_words
 
 logger = logging.getLogger("tessellate.captions")
 
@@ -214,6 +214,7 @@ def _spawn(model: Path) -> None:
             _port = port
             return
         sleep(POLL_SECONDS)
+    logger.warning("The captions helper did not start: %s", last_words(proc, log))
     _kill()
     raise HelperError(NOT_STARTED_HINT)
 

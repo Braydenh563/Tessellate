@@ -166,10 +166,11 @@ def test_a_child_that_never_answers_is_a_sentence_and_is_killed(installed, child
     assert captions_process.starting is False
 
 
-def test_a_child_that_exits_before_a_port_is_a_sentence(installed, monkeypatch, clock):
-    monkeypatch.setattr(captions_process, "_command", lambda model: [sys.executable, "-c", "raise SystemExit(3)"])
-    with pytest.raises(captions_process.HelperError) as err:
+def test_a_child_that_exits_before_a_port_is_a_sentence(installed, monkeypatch, clock, caplog):
+    monkeypatch.setattr(captions_process, "_command", lambda model: [sys.executable, "-c", "print('lost', file=__import__('sys').stderr); raise SystemExit(3)"])
+    with caplog.at_level("WARNING", "tessellate.captions"), pytest.raises(captions_process.HelperError) as err:
         captions_process.ensure_started()
+    assert "ended with code 3" in caplog.text and "lost" in caplog.text
     assert err.value.args[0] == captions_process.NOT_STARTED_HINT
     assert captions_process._proc is None
 
