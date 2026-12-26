@@ -688,7 +688,7 @@ LAZY_MODULES.tasksView = ["/css/goals-lazy.css", "/js/capture-ask-late.js", "/js
 //: The file pointed at, beside the Files list in a wide window: once the list is up (library-docs-images.js).
 LAZY_MODULES.filePreview = ["/css/file-preview-lazy.css", "/js/picture-name.js", "/js/side-pane.js", "/js/file-preview.js"];
 //: The chosen bookmark's page, beside its list or as a sheet: once the list is up (library-selectbars.js).
-LAZY_MODULES.bookmarkPage = ["/css/file-preview-lazy.css", "/js/side-pane.js", "/js/library-offers.js", "/js/pick-row.js", "/js/library-bookmark-page.js"];
+LAZY_MODULES.bookmarkPage = ["/css/file-preview-lazy.css", "/js/side-pane.js", "/js/library-offers.js", "/js/picture-name.js", "/js/pick-row.js", "/js/library-bookmark-page.js"];
 //: A note or a document read beside the page (beside.js).
 LAZY_MODULES.beside = ["/css/beside-lazy.css", "/js/beside.js"];
 installStandIns({ beside: ["openBeside"] });

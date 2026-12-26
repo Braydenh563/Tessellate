@@ -147,7 +147,7 @@ def test_stamping_runs_again_when_a_binding_changes():
 
 def _run_hints(platform: str, calls: str) -> list:
     source = (ROOT / "frontend" / "js" / "prefs.js").read_text(encoding="utf-8")
-    block = source[source.index("const SHORTCUT_MAC") :]
+    block = source[source.index("const SHORTCUT_MAC") : source.index("function nounCount(")]
     script = (
         f"Object.defineProperty(globalThis, 'navigator', {{ value: {{ platform: {json.dumps(platform)} }}, configurable: true }});\n"
         + block

@@ -620,12 +620,6 @@
       if (live() && dragged) event.stopImmediatePropagation();
       dragged = false;
     }, true);
-    canvas.addEventListener("wheel", (event) => {
-      const solid = live();
-      if (!solid) return;
-      event.preventDefault();
-      solid.zoomBy(2 ** zoomWheelDelta(event), point(event), false);
-    }, { passive: false });
   }
 
   //: `fill`: a fit asks the view itself, as it does a layout laid out for its room (`gcFrameFilled`).

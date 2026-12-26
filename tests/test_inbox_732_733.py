@@ -228,7 +228,7 @@ def test_the_dismiss_recipe_is_in_the_design_system():
 
 def test_the_guide_says_the_banners_can_be_closed():
     text = help_more_text()
-    assert "close button" in text and "new session" in text
+    assert "close button" in text and "next start of the app" in text
 
 
 def test_the_dismissal_is_written_where_the_banner_is_drawn_not_in_a_new_boot_file():
