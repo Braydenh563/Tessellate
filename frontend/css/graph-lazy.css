@@ -1108,7 +1108,8 @@
 #graph-canvas.graph-turning {
   cursor: grabbing;
 }
-.dock.graph-tour-dock {
+.dock.graph-tour-dock,
+.dock.graph-selection-dock {
   position: absolute;
   left: var(--space-3);
   bottom: var(--space-3);
@@ -1302,16 +1303,6 @@
 /* **On the key's line, at the map's foot** (2026-12-22): in the column under the bar it was laid over notes, so the map
    was fitted again as it came and the second Shift-click missed its note. The key's box is already kept clear, so
    nothing moves: the key gives way to the bar while notes are selected. A thumb reaches it, and it is the next Tab stop. */
-.dock.graph-selection-dock {
-  position: absolute;
-  left: var(--space-3);
-  bottom: var(--space-3);
-  z-index: var(--layer-stuck);
-  gap: var(--space-1);
-  width: max-content;
-  max-width: calc(100% - var(--space-3) * 3 - 4 * max(var(--control-h-lg), var(--target-min)) - var(--space-1) * 5 - 2px);
-  margin: 0;
-}
 .graph-selecting .graph-legend-row {
   visibility: hidden;
 }

@@ -837,7 +837,8 @@ details.tool-chip[open] > .tool-chip-body {
   display: none;
   /* Safari and older Chrome */
 }
-.agent-step.step-thinking summary::before {
+.agent-step.step-thinking summary::before,
+.agent-step.step-plan summary::before {
   content: "";
   flex: none;
   width: 0;
@@ -876,18 +877,6 @@ details.tool-chip[open] > .tool-chip-body {
 }
 /* Same reason as the thinking step: the native marker is drawn outside the
    summary's box, which is where the rail's circles are. Redrawn inside. */
-.agent-step.step-plan summary::before {
-  content: "";
-  flex: none;
-  width: 0;
-  height: 0;
-  border-left: 0.32rem solid currentColor;
-  border-top: 0.24rem solid transparent;
-  border-bottom: 0.24rem solid transparent;
-  transform: rotate(0deg);
-  transform-origin: 40% 50%;
-  transition: transform var(--ui-base) var(--ease-out);
-}
 .agent-step.step-plan[open] summary::before {
   transform: rotate(90deg);
 }
