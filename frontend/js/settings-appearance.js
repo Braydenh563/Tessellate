@@ -287,7 +287,7 @@
       style.setProperty("--sw-accent", swatch.accent);
       style.setProperty("--sw-border", swatch.border);
     }
-    if (prefs.get("palette-own", "") || grid.querySelector("[data-own]")) ensureModule("ownPalette").then(() => LOOK.own.card(grid));
+    if (prefs.get("palette-own", "") || grid.querySelector("[data-own]")) ensureModule("ownPalette").then((ok) => ok && LOOK.own.card(grid));
   }
   //: Also how your own palette is worn (own-palette.js).
   LOOK.choose = (id) => {

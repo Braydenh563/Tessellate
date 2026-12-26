@@ -116,14 +116,17 @@ const LOOK = {
     if (kept.includes(`="${id}"]`)) LOOK.wear(id, kept);
     let css = "";
     if (id === "own") {
-      await ensureModule("ownPalette");
-      css = LOOK.own.css(appearancePref("palette-own"));
+      if (await ensureModule("ownPalette")) css = LOOK.own.css(appearancePref("palette-own"));
     } else {
-      LOOK.text ||= fetch(LAZY_MODULES.paletteSheet[0]).then((r) => (r.ok ? r.text() : ""));
+      LOOK.text ||= fetch(LAZY_MODULES.paletteSheet[0]).then((r) => (r.ok ? r.text() : "")).catch(() => "");
       css = await LOOK.text;
       if (!css) LOOK.text = null;
     }
-    if (!css || LOOK.id !== id) return;
+    if (LOOK.id !== id) return;
+    if (!css) {
+      if (!kept.includes(`="${id}"]`)) toast("That palette could not load. Choose it again to retry.", true);
+      return;
+    }
     if (css !== prefs.get("lookCss", "")) prefs.set("lookCss", css);
     LOOK.wear(id, css);
     if (bgArtOn()) startBgArt();
@@ -220,5 +223,5 @@ const LOOK = {
   _r.style.setProperty("--glass-blur", pref("glass-blur", "14") + "px");
   _r.style.setProperty("--bg-art-opacity", Number(pref("bg-intensity", "45")) / 100);
   const page = pref("page-bg", null);
-  if (CSS.supports("color", page)) _r.style.setProperty("--page", page);
+  if (CSS.supports("background", page)) _r.style.setProperty("--page", page);
 })();

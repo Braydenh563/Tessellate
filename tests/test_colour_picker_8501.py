@@ -107,7 +107,7 @@ def test_hsv_gives_back_the_colour_it_was_given() -> None:
 def test_one_delegated_listener_opens_it_for_every_colour_field() -> None:
     lazy = _read("lazy-entries.js")
     assert 'colourPicker: ["/css/colour-picker-lazy.css", "/js/colour-picker.js"]' in lazy
-    assert """matches?.('input[type="color"]:not([data-native])')""" in lazy and "ColourPicker.forField(field)" in lazy
+    assert """matches?.('input[type="color"]')""" in lazy and "dataset.native" not in lazy and "ColourPicker.forField(field)" in lazy
 
 
 def test_the_native_dialog_is_only_the_fallback() -> None:
@@ -118,7 +118,7 @@ def test_the_native_dialog_is_only_the_fallback() -> None:
     for name in users:
         source = _read(name)
         before = source[: source.index("showPicker()")][-200:]
-        assert "native" in before, name
+        assert 'ensureModule("colourPicker")' in before and "dataset.native" not in source, name
 
 
 def test_there_is_one_saturation_and_brightness_area() -> None:

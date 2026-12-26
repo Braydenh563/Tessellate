@@ -536,7 +536,15 @@
   wire("theme-clear-overrides").addEventListener("click", clearManualOverrides);
 
   //: Your own palette's row: its maker is lazy, and only Settings or wearing it fetches it.
-  ensureModule("ownPalette").then(() => LOOK.own.wire());
+  ensureModule("ownPalette").then((ok) => ok && LOOK.own.wire());
+  //: Its file did not come: the first press on a button of the row tries again, then does what was pressed.
+  wire("own-row").addEventListener("click", async (e) => {
+    const button = e.target.closest("#harmony-apply, #own-picture");
+    if (!button || $("own-row").dataset.wired) return;
+    if (!(await ensureModule("ownPalette"))) return toast("Your own palette could not load. Try again.", true);
+    LOOK.own.wire();
+    button.click();
+  });
   wire("custom-theme-save").addEventListener("click", () => {
     saveCurrentLook().catch((error) => toast(error.message, true));
   });
