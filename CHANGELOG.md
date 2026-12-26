@@ -8,7 +8,7 @@ below). Versioning is `0.x` while the app stabilises.
 ## [Unreleased]
 
 - Two new animated backgrounds: Contour lines, a map of hills that slowly move, and Raked sand, a stone garden that is always being raked.
-- A new screensaver, Train window: a seat in an old carriage with a lamp and tea, and the land going by, with tunnels and other trains.
+- A new screensaver, Train window: a seat in an old carriage with a lamp and tea, and the land going by, with tunnels and other trains. Each journey is another: farmland, a coast with a lighthouse, mountains, a desert or the edge of a city, in one of four carriages.
 - Redrawn backgrounds: Rain has a town's lights behind the glass, Ripples starts with rain on it and light on its bed, Constellation has a river of dust and more stars, Microbes are larger, and fallen leaves lie apart. The moon's seas run together as they do in the sky, and the Watercolour jar holds flowers with stalks.
 - Night hill: the northern lights lean and have soft rays, and after the computer takes the drawing away nothing is drawn until all of it is back.
 - Search: when a damaged search index and a damaged note are found together, the repair writes nothing at all, and one that a full disk stops leaves search working (it had taken the index away first).
