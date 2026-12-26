@@ -284,7 +284,16 @@
     let done;
     const ready = new Promise((go) => { done = go; });
     const size = () => [view.clientWidth || 1, view.clientHeight || 1];
-    const unsized = onViewportResize({ read: size, write: (box) => say("size", box) });
+    //: One resize can come as two events in two frames: the same size again would only make the canvases again.
+    let drawn = String(size());
+    const unsized = onViewportResize({
+      read: size,
+      write(box) {
+        if (String(box) === drawn) return;
+        drawn = String(box);
+        say("size", box);
+      },
+    });
     const hold = () => say("held");
     let told = 0;
     const hand = ({ timeStamp }) => {
