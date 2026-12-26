@@ -7,6 +7,11 @@ below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
 
+- On the desktop the Guide shows by name in the status bar; it was inside the bar's ⋯, where nobody new would look.
+- Chat: with a note attached, "who with" and "when is she coming" answer from that note.
+- Chat: the open conversation is still there after going back and reloading.
+- Chat on a phone: an attached note's name wraps to two lines and its kind stays whole.
+- Chat's "?" card says in one line what works with no model.
 - Chat: "what day are the piano lessons" answers from "on Thursdays" or "every Wednesday"; it said the notes give no date.
 - A date said of something already done ("charged on 3 March", "renewed on 3 March") is the last one, not next year's. Saved notes are read again once.
 - Chat: a general answer that says it made or changed a note says underneath that nothing was; "how do I look after the fern" finds the plant note; "find a note" asks which one again, and the reply opens it.
