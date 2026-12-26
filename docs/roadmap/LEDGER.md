@@ -9,7 +9,7 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | Plan | Plan file open | LEDGER open | LEDGER partly | Owner calls | Needs hardware | Total for the session |
 | --- | --- | --- | --- | --- | --- | --- |
 | graph | 0 | 1 | 1 | 0 | 6 | 2 |
-| chat | 0 | 34 | 2 | 1 | 15 | 36 |
+| chat | 0 | 35 | 2 | 1 | 15 | 37 |
 | whiteboard | 0 | 1 | 0 | 1 | 2 | 1 |
 | documents | 0 | 4 | 0 | 0 | 2 | 4 |
 | mindmap | 0 | 4 | 0 | 0 | 4 | 4 |
@@ -17,7 +17,7 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | timeline | 0 | 3 | 0 | 1 | 1 | 3 |
 | world-class | 0 | 39 | 0 | 0 | 9 | 39 |
 | general | 0 | 80 | 1 | 5 | 17 | 81 |
-| all | 0 | 187 | 4 | 8 | 66 | 191 |
+| all | 0 | 188 | 4 | 8 | 66 | 192 |
 
 ## Dispatch
 
@@ -69,6 +69,7 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-chat-3661** `chat` open, L: The composer rebuilt where it is weak (headline). From owner, 2026-12-26. Evidence: "the composer also still has a lot left to be desired and could be soo much better": a set of a few hundred real phrasings over a seeded notebook, read and scored like a person would, worst classes first, each fixed at its cause, not one phrase at a time
 - [ ] **L-chat-7910** `chat` open, S: A question reopened from Ask's history does not say whether it was answered from the notes or the app. From w-onebox-1226. Evidence: ask-history.js:260 draws only 'asked <time>'; ask_turns has no column for the source, Chat keeps it in the turn's record
 - [ ] **L-chat-7911** `chat` open, S: Chat's and Ask's own copy still says only the notes can be asked; w-chatquality has the greeting and that copy. From w-onebox-1226. Evidence: surfaces/chat.html placeholder 'Ask your notes anything', the no-model line 'Chat answers from your notes'; the Guide's box says 'Ask about the app or your notes'
+- [ ] **L-chat-7912** `chat` open, S: 'What should I revise first?' is answered with what is due soonest, not with the note that says what to revise first. From w-onebox-1226. Evidence: tests/fixtures/onebox_questions.json h42 and h67, model off: the seeded note says 'Revise thermodynamics first, then optics' and the reply is the due list; the source is right
 
 ## whiteboard
 - [ ] **L-whiteboard-180** `whiteboard` owner-call, M: [low] Pan and zoom on a 250-topic map: one 68 ms task on a zoom's first step and 51 ms pan tasks remain at 4x CPU; a 300-item board's open is unmeasured since. From L-whiteboard-144 remainder, 2026-12-20. Evidence: mapperf.js traces at 4x, 250 topics, after 144: the first wheel step is one 68 ms task (a 15 ms style pass over 33 elements when the inverse zoom is published, plus hit test 6, paint 8, layerize 7); a pan's pointerdown dispatch is 27 ms and its frames carry a 15 to 17 ms style pass over 6 to 8 elements (worst task 51 ms). The 300-item board's 465 ms opening task and its pan were not measured again. Fix (the class): find what makes a style pass over a handful of elements cost 15 ms at 4x (selector or custom-property invalidation in the board's sheets), and split the board's open. Worker visual2 2026-12-21 (mapperf and wb300open at 4x, Perf 250 and 300 text items): the body MutationObserver's overlay, select and model-gate scans ran over every card an open adds, 94 ms of the open (CDP profile); they now skip `.wb-html-layer` and `.wb-svg-layer` records, and the open's longest task went from 534 to 803 ms (4 runs) to 458 to 587 ms (3 runs), tests/test_body_watch_skips_board_180.py. The zoom's first-step style pass is the cull uncovering about 20 items: a probe flipping `wb-culled` off 7 topics and 13 lines costs 22.7 ms at 4x (median of 12), of which 7.6 ms is the class flip alone (selector matching over the app's sheets, about 0.4 ms an element) and 15 ms the subtree styling `content-visibility: hidden` skipped. `visibility: hidden` for culled topics measured zoom median 101/89 to 86/84 ms at 250 but a tool switch at 500 topics (496 culled) 340 to 515-589 ms, so it was not taken. With the companion off the zoom trace has no other style pass over 9 ms. Left, an owner call: the open is still one task that builds all 300 cards (`renderWbObjects`, 164 ms) then lays them out in its frame (150 ms); splitting it means drawing a board progressively over several frames, which changes what an open shows first.
