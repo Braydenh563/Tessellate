@@ -231,8 +231,9 @@
       let read = null;
       try {
         const marks = lazyScript("/js/timeline-cal-holidays.js").then((ok) => (ok ? timelineHolidays.load(first, last) : {}));
+        const fit = ["day", "agenda"].includes(span) && lazyScript("/js/timeline-cal-fit.js").then((ok) => ok && timelineFit.load());
         [read, timelineCal.holidays] = await Promise.all([timelineCalFetch(url, span === "year" ? TIMELINE_CAL_YEAR_PAGES : TIMELINE_CAL_PAGES), marks, lazyScript("/js/timeline-cal-blocks.js"),
-          span === "agenda" && ensureModule("dateField"), span === "year" && lazyScript("/js/timeline-cal-year.js")]);
+          span === "agenda" && ensureModule("dateField"), span === "year" && lazyScript("/js/timeline-cal-year.js"), fit]);
       } catch {
         read = null;
       }
@@ -250,7 +251,7 @@
       timelineCal.rows = read.rows;
       timelineCal.more = read.more;
       timelineCal.readTo = read.readTo;
-    }
+    } else if (span === "day" || span === "agenda") window.timelineFit?.renew();
     timelineCalDraw(box, span, first, last);
   }
 
@@ -289,10 +290,7 @@
     //: not at midnight; a repaint keeps where the reader scrolled to.
     const pane = box.querySelector(".timeline-cal-hours");
     if (pane && stood !== undefined) pane.scrollTop = stood;
-    else if (pane) {
-      const hour = box.querySelector(`.timeline-cal-hourlabel[data-cal-hour="${TIMELINE_CAL_FIRST_HOUR}"]`);
-      if (hour) pane.scrollTop += hour.getBoundingClientRect().top - pane.getBoundingClientRect().top;
-    }
+    else if (pane) timelineBlocks.openAt(pane, TIMELINE_CAL_FIRST_HOUR);
     //: A month taller than the pane opens with today's row in view, not clipped
     //: at the fold with nothing to say there is more below.
     if (span === "month" && timelineCal.painted !== drawn) timelineCalShowToday(box);
@@ -302,6 +300,7 @@
     timelineCalRefocus(box);
     timelineCal.keep = undefined;
     timelineBlocks.shown(box);
+    if (span === "day" || span === "agenda") window.timelineFit?.refocus(box);
   }
 
   //: **A month taller than the pane says so** (dog2 item 5: at 1280x800 the last
@@ -750,7 +749,17 @@
   function timelineCalendarToday() {
     timelineCal.focus = timelineBucketKey(new Date(), "day");
     $("timeline-calendar").dataset.refocus = "1";
+    timelineCal.painted = ""; // the hours go back to now, also when today is the day drawn
     paintTimelineCalendar();
+  }
+
+  //: "Plan today" (the Reminders month card, the command list): the Day view on that day, with what waits beside it.
+  function timelineCalendarPlan(key = timelineBucketKey(new Date(), "day")) {
+    timelineCal.span = "day";
+    return lazyScript("/js/timeline-cal-fit.js").then((ok) => {
+      if (ok) timelineFit.unfold();
+      timelineCalendarOn(key);
+    });
   }
 
   //: Sent here to see a reminder: a year only shades its day, so the month opens. The stored choice is left alone.
@@ -906,17 +915,16 @@
     timelineCalDragEnd();
     if (!target || !key) return;
     event.preventDefault();
-    const row = timelineCal.rows.find((r) => r.key === key);
-    if (!row) return;
     const day = target.dataset.calDay;
     const hour = target.dataset.calHour === undefined ? null : Number(target.dataset.calHour);
+    const row = timelineCal.rows.find((r) => r.key === key);
+    if (!row) return window.timelineFit?.drop(key, day, hour); // from the list beside the day
     if (row.kind === "reminder") return timelineCalMoveReminder(row, day, hour);
     if (timelineIsDailyNote(row) && row.kind === "note") return timelineCalMovePage(row, day);
     toast("Only a reminder or a day page moves by dragging; a meeting's date is in its note.", "info");
   }
 
   async function timelineCalMoveReminder(row, day, hour) {
-    const before = new Date(row.whenIso);
     const after = timelineCalDate(day);
     after.setHours(hour === null ? row.when.getHours() : hour, row.when.getMinutes(), 0, 0);
     if (after.getTime() === row.when.getTime()) return;
@@ -924,6 +932,12 @@
       toast("A reminder moves only to a time still ahead: drop it on today or later.", "info");
       return;
     }
+    return timelineCalReschedule(row, after);
+  }
+
+  //: A reminder at another time, with its Undo.
+  async function timelineCalReschedule(row, after) {
+    const before = new Date(row.whenIso);
     const put = (due, restore) => async () => {
       await apiJson(`/reminders/${row.id}`, { method: "PUT", body: JSON.stringify({ due_at: due, restore, ...timelineEvent.shift(row, due) }) });
       timelineCal.url = "";
@@ -936,8 +950,11 @@
       return void toast(voiceLine("failed", "move that reminder", error.message), true);
     }
     const when = `${TIMELINE_CAL_SHORT.format(after)}, ${TIMELINE_CAL_TIME.format(after)}`;
-    pushUndo(`Moved “${row.title}” to ${when}`, put(before.toISOString(), true), put(after.toISOString(), true));
-    toast(voiceLine("done", `Moved “${row.title}” to ${when}`));
+    const act = await pushUndo(`Moved “${row.title}” to ${when}`, put(before.toISOString(), true), put(after.toISOString(), true));
+    toastAction(voiceLine("done", `Moved “${row.title}” to ${when}`), "Undo", async () => {
+      settleUndoFromToast(act);
+      await act.undo().catch((error) => toast(error.message, true));
+    });
   }
 
   //: A day page is a note titled with its day (`dailyNoteTitle`), so moving it
@@ -1002,6 +1019,7 @@
 
   //: What the blocks over the hours are made with (timeline-cal-blocks.js).
   timelineCal.parts = { item: timelineCalItem, more: timelineCalMore, glyph: timelineCalGlyph, clock: timelineCalClock, cell: timelineCalCell, stop: timelineCalStop, label: timelineCalDayLabel, span: timelineCalSetSpan };
+  timelineCal.parts.reschedule = timelineCalReschedule;
 
   //: Sweeps read the span drawn (scratchpad/ui-sweeps/calendar.js) through the entry point, not a new global.
   paintTimelineCalendar.sweep = { timelineCalSpan };
@@ -1009,4 +1027,5 @@
 
   //: The file's whole surface: what other files and the stand-ins call (ranked row 37a).
   Object.assign(window, { TIMELINE_CAL_LONG, TIMELINE_CAL_SHORT, TIMELINE_CAL_TIME, paintTimelineCalendar, timelineCal, timelineCalAdd, timelineCalDate, timelineCalendarOn, timelineCalendarReminders, timelineCalendarToday });
+  window.timelineCalendarPlan = timelineCalendarPlan;
 })();

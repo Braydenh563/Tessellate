@@ -1703,6 +1703,8 @@ function timelineRowElement(row, density) {
 
   const meta = document.createElement("span");
   meta.className = "timeline-row-meta";
+  const clock = timelineRowElement.clock(row, density);
+  if (clock) meta.append(clock);
   if (density !== "dense") {
     // The note row's own chips (`chip()`), not a second chip recipe for the
     // same facts: a tag should look the same here as in the Notes list.

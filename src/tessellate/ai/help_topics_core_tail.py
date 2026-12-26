@@ -1931,7 +1931,7 @@ TAIL_TOPICS.extend(
                 "- Quick set: in 30 min, in 1 hour, in 3 hours, tonight 7pm, tomorrow at your usual time or 2pm, this weekend, next week.\n"
                 "- More options also adds details, place, people and importance. Make it an event adds an end, and may be past. Editing one keeps its length when the start moves.\n"
                 "- Events show as a span on the Timeline, and the people link to their pages. Chat adds one too.\n"
-                "- In a wide window, the month under the form marks days with a reminder. Press a day to see or add.\n"
+                "- In a wide window, the month under the form marks days with a reminder. Press a day to see or add, or Plan the day to fit tasks into it.\n"
                 "- With five or fewer open, the last five done are listed under them.\n"
                 "## Work the list\n- Search narrows the list by words, details, place or people.\n"
                 "- A due reminder snoozes one hour or to tomorrow. Its menu adds your snooze length and Duplicate.\n"

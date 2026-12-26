@@ -283,6 +283,7 @@ TOPIC_LEADS: dict[str, str] = {
     "properties": "Give notes fields such as status or owner, and find every note with a value.",
     "timeline": "See everything you wrote by date, as a feed, a table or a calendar.",
     "timeline-controls": "Switch the Timeline's views, and filter and group what they show.",
+    "plan-day": "Give your open tasks and late reminders a time on a day.",
     "calendar-events": "Add, move and finish reminders and events on the calendar.",
     "reminders": "Keep track of what is due, and set reminders in plain words.",
     "reminders-controls": "Add a reminder from one sentence, with its time and priority worked out.",

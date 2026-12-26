@@ -471,6 +471,8 @@
   //: Today's section at the top of the feed's window, the days ahead above it
   //: (INBOX 904 B72); a fresh read and the dock's Today both land here.
   function timelineScrollToToday() {
+    //: The calendar lands by itself. A phone's has the feed's rows under its month, and this threw the month out of sight.
+    if (timelineViewMode() === "calendar") return null;
     //: A table sorted by another column has no place for Today.
     if (timelineViewMode() === "table") return timelineSort.key === "when" ? timelineRowElement.tableToToday(timelineSortedRows(timelineVisibleRows()), timelineSort.dir) : null;
     const feed = $("timeline-feed");

@@ -1319,7 +1319,7 @@ HELP_GROUPS: list[tuple[str, tuple[str, ...]]] = [
         "files-images", "image-viewer", "ocr-workspace", "ocr-correct", "ocr-engine", "object-move", "archive", "undo-bin",
     )),
     ("Graph, Timeline, Reminders and Dashboard", (
-        "graph", "graph-controls", "graph-display", "graph-categories", "graph-select", "graph-options-help", "graph-row-layouts", "graph-3d-views", "graph-map-keys", "graph-draft-map", "entities", "kept-numbers", "properties", "timeline", "timeline-controls", "calendar-events", "reminders",
+        "graph", "graph-controls", "graph-display", "graph-categories", "graph-select", "graph-options-help", "graph-row-layouts", "graph-3d-views", "graph-map-keys", "graph-draft-map", "entities", "kept-numbers", "properties", "timeline", "timeline-controls", "plan-day", "calendar-events", "reminders",
         "reminders-controls", "print-lists", "dashboard", "dashboard-controls", "constellation", "quick-access", "patterns", "notifications", "spaces", "private-spaces", "private-by-default", "statistics",
     )),
     ("Small tools", (
@@ -1432,6 +1432,22 @@ MORE_TOPICS.append({
     ),
 })
 TOPIC_META["tasks"] = {"title": "Tasks in Chat", "path": "Chat tab"}
+MORE_TOPICS.append({
+    "id": "plan-day",
+    "title": "Plan a day",
+    "keywords": ("plan today", "plan my day", "plan the day", "to fit in", "time for a task", "free time", "late reminders", "overdue tasks"),
+    "badge": {"label": "Timeline", "tab": "timeline"},
+    "body": (
+        "The Timeline's Day view has the hours, and To fit in beside them: late reminders and open tasks from your notes.\n"
+        "## Open it\n- Press Plan the day under the month in Reminders, or run Plan today from the command list.\n"
+        "- On a phone, To fit in is a fold under the month.\n"
+        "## Give things a time\n- Press + to put one at the next free half hour, or drag it onto an hour.\n"
+        "- A task gets a reminder at that time; a late reminder moves there. Both have Undo.\n"
+        "- Tick one to finish it, or press its words to open its note.\n"
+        "- Someday tasks, repeating reminders and tasks due after that day are left out."
+    ),
+})
+TOPIC_META["plan-day"] = {"title": "Plan a day", "path": "Timeline tab"}
 MORE_TOPICS.append({
     "id": "chat-asking",
     "title": "Asking Chat in plain words",

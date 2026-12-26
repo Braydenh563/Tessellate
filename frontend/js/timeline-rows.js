@@ -83,6 +83,15 @@
     return when;
   };
 
+  //: A list that dates its rows by the day still says at what time a reminder or a meeting is: that is the fact it is for.
+  timelineRowElement.clock = (row, density) => {
+    if (density === "full" || row.allDay || row.until || !(row.kind === "reminder" || row.placedBy === "meeting")) return null;
+    const clock = document.createElement("span");
+    clock.className = "timeline-row-clock";
+    clock.textContent = timelineEvent.clock(row);
+    return clock;
+  };
+
   //: Which rows share the day of the row above: a week's list prints each day
   //: once, at its first row. A span keeps its own dates, so the row under it says its day again.
   timelineRowElement.markDays = (rows) => {

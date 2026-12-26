@@ -468,8 +468,8 @@ function paletteCommands() {
     // only by knowing its chord; this "what can I do here" list is where it belongs.
     { label: "ph:strategy Ask the agent anything", reveal: "agent-palette", chord: "askAgent" },
     { label: "ph:scribble-loop New sketch", reveal: "sketch", chord: "quickSketch", keywords: "quick sketch draw drawing keep note save picture", about: "Draw something and keep it as a note." },
-    //: Commands, not a search (INBOX 644 and 666: finding a meeting is Find anything's).
-    { label: "ph:users-three New meeting", reveal: "meeting-new", about: "Agenda, notes, decisions and action items." },
+    { label: "ph:users-three New meeting", reveal: "meeting-new", about: "Agenda, notes, decisions and action items." }, // a command, not a search (INBOX 644 and 666)
+    { label: "ph:calendar-check Plan today", reveal: "plan-today", keywords: "plan my day schedule fit in tasks free time morning", about: "Today by the hour, with what is waiting beside it." },
     { label: "ph:checks Wrap up a meeting", reveal: "meeting-wrap", keywords: "decisions tasks action items next meeting finish end minutes", about: "The last meeting's decisions, tasks and next date, saved at once." },
     {
       // Reachable from anywhere, which is the point. Asked for directly: "I

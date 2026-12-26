@@ -321,7 +321,7 @@
     white-space: normal;
   }
   .timeline-feed[data-density="compact"] .timeline-row {
-    grid-template-columns: auto 6rem minmax(0, 40rem) minmax(max-content, 1fr);
+    grid-template-columns: auto 7rem minmax(0, 40rem) minmax(max-content, 1fr); /* "Wed, Sep 30, 2027" whole: 6rem ran it into the title */
   }
 }
 .timeline-row-meta {
@@ -329,6 +329,12 @@
   align-items: center;
   gap: var(--space-2);
   min-width: 0;
+}
+.timeline-row-clock {
+  color: var(--muted);
+  font-size: var(--text-sm);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
 }
 .timeline-row-when {
   align-self: start;
