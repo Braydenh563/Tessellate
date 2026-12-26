@@ -64,6 +64,8 @@ def _glance(content: str, types=("Meeting",), **props):
         + _block(REMINDERS, "function stripFrontmatter(text) {", "\n}\n")
         + _block(CARDS, "const MEETING_GLANCE_SECTIONS = {", "};\n")
         + _block(CARDS, "const MEETING_EMPTY_ITEM =", ";\n")
+        + _block(CARDS, "const meetingByTypeOrTag =", ";\n")
+        + _block(CARDS, "function meetingAgendaGlance(", "\n}\n")
         + _block(CARDS, "function meetingGlance(entry) {", "\n}\n")
         + "\nconst [content, types, props] = JSON.parse(process.argv[1]);\n"
         "process.stdout.write(JSON.stringify(meetingGlance({ content, properties: { type: types, ...props } })));\n"

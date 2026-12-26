@@ -1,0 +1,639 @@
+// meetings-page.js: a meeting as a page (L-general-8509): the agenda with its times, the notes of each point, what was
+// decided and who does what. Classic script, wrapped; loads after meetings-page-model.js. The note stays ordinary
+// markdown (`entry/meeting_page.py` reads and writes it).
+(() => {
+  const kit = window.MeetingsKit;
+  const el = (tag, className = "", text = "") => {
+    const node = document.createElement(tag);
+    if (className) node.className = className;
+    if (text) node.textContent = text;
+    return node;
+  };
+
+  // --- the pieces of the page -----------------------------------------------------------------------------------
+  //: Words that turn into a field when pressed; Enter or leaving keeps them, Escape puts them back.
+  function editInPlace(s, button, value, label, keep) {
+    const input = el("input", "mp-edit");
+    input.value = value;
+    input.setAttribute("aria-label", label);
+    let done = false;
+    const end = (save) => {
+      if (done) return;
+      done = true;
+      s.editing = null;
+      const said = input.value.trim();
+      input.replaceWith(button);
+      if (save && said !== value) keep(said);
+      else if (!save) button.focus();
+    };
+    input.addEventListener("keydown", (event) => {
+      if (event.key !== "Enter" || event.isComposing) return;
+      event.preventDefault();
+      end(true);
+      button.focus();
+    });
+    input.addEventListener("blur", () => end(true));
+    s.editing = () => end(false);
+    button.replaceWith(input);
+    input.focus();
+    input.select();
+  }
+
+  //: A field that adds a line on Enter; several pasted lines are one each.
+  function addField(label, placeholder, add) {
+    const input = el("input", "mp-add");
+    input.type = "text";
+    input.maxLength = 300;
+    input.enterKeyHint = "enter";
+    input.autocomplete = "off";
+    input.placeholder = placeholder;
+    input.setAttribute("aria-label", label);
+    let queue = Promise.resolve();
+    const put = (text) => (queue = queue.then(() => add(text)));
+    input.addEventListener("keydown", (event) => {
+      if (event.key !== "Enter" || event.isComposing) return;
+      event.preventDefault();
+      const said = input.value.trim();
+      input.value = "";
+      if (said) put(said);
+    });
+    input.addEventListener("paste", (event) => {
+      const marker = /^\s*(?:[-*+]|\d{1,3}[.)])\s+(?:\[[ xX]\]\s*)?/;
+      const pasted = event.clipboardData?.getData("text/plain") || "";
+      const lines = pasted.split(/\r?\n/).map((line) => line.replace(marker, "").trim()).filter(Boolean);
+      if (lines.length < 2 || input.value) return;
+      event.preventDefault();
+      lines.forEach(put);
+    });
+    return input;
+  }
+
+  const iconButton = (icon, label, run) => {
+    const button = smallButton(icon, label, run);
+    button.classList.add("icon-only", "mp-remove");
+    button.setAttribute("aria-label", label);
+    return button;
+  };
+
+  //: `! ` at the start of a line is a decision and `[] ` an action; on Enter the line leaves the notes.
+  function typedMark(line) {
+    const found = /^[ \t]*(!|\[ ?\])[ \t]+(.*\S)[ \t]*$/.exec(line);
+    return found ? { part: found[1] === "!" ? "decisions" : "actions", text: found[2] } : null;
+  }
+  Object.assign(kit.page, { el, editInPlace, addField, iconButton, typedMark });
+})();
+
+(() => {
+  const kit = window.MeetingsKit;
+  const { el, editInPlace, clockRead, clockWrite, clockMove, act, edit, removeItem, movePoint, tickPoint } = kit.page;
+  const renameTo = (s, { text: was }, text) => text && act(s, "Renamed a point", edit("agenda", was, { text }), edit("agenda", text, { text: was }));
+
+  //: "took 12 min" once timed, else what was planned, else a place to say it.
+  function minutesSaid(point) {
+    if (point.took !== null && point.took !== undefined) return `took ${point.took} min`;
+    return point.minutes !== null && point.minutes !== undefined ? `${point.minutes} min` : "time";
+  }
+
+  function pointRow(s, point, at, clock) {
+    const li = el("li", "mp-point");
+    li.draggable = true;
+    li.classList.toggle("is-done", Boolean(point.done));
+    li.classList.toggle("is-current", clock?.at === at);
+    if (s.sel === at) li.setAttribute("aria-current", "true");
+    const tick = el("input", "mp-tick");
+    tick.type = "checkbox";
+    tick.checked = Boolean(point.done);
+    tick.dataset.at = `tick-${at}`;
+    tick.setAttribute("aria-label", `Done: ${point.text}`);
+    tick.addEventListener("change", () => tickPoint(s, at, tick.checked));
+    const words = el("button", "mp-words", point.text);
+    words.type = "button";
+    words.dataset.at = `point-${at}`;
+    const rename = () => editInPlace(s, words, point.text, "Point", (text) => renameTo(s, point, text));
+    //: The first press chooses the point, a second edits its words (as F2 does).
+    words.addEventListener("click", () => {
+      if (s.sel === at) return rename();
+      choose(s, at);
+    });
+    words.addEventListener("keydown", (event) => {
+      if (event.key === "F2") rename();
+      else if (event.altKey && (event.key === "ArrowUp" || event.key === "ArrowDown")) {
+        event.preventDefault();
+        const to = at + (event.key === "ArrowUp" ? -1 : 1);
+        movePoint(s, at, to).then(() => s.draw?.focus(`point-${to}`));
+      }
+    });
+    const minutes = el("button", "mp-minutes muted", minutesSaid(point));
+    minutes.type = "button";
+    minutes.classList.toggle("mp-unset", point.minutes === null && !point.took);
+    minutes.setAttribute("aria-label", `Minutes for ${point.text}`);
+    minutes.addEventListener("click", () => editInPlace(s, minutes, String(point.minutes ?? ""), "Minutes", (said) => {
+      const value = /^\d{1,4}/.test(said) ? parseInt(said, 10) : null;
+      return act(s, "Changed a time", edit("agenda", point.text, { minutes: value }), edit("agenda", point.text, { minutes: point.minutes }));
+    }));
+    const menu = kebabMenu([
+      { label: "ph:pencil-simple Rename", title: "Edit the words of this point", run: rename },
+      { label: "ph:arrow-up Move up", title: "Earlier in the meeting (Alt and Up)", run: () => movePoint(s, at, at - 1) },
+      { label: "ph:arrow-down Move down", title: "Later in the meeting (Alt and Down)", run: () => movePoint(s, at, at + 1) },
+      { label: "ph:trash Remove", title: "Remove the point, keep its notes", run: () => removeItem(s, "agenda", point, "point") },
+    ], `Point actions: ${point.text}`);
+    li.addEventListener("dragstart", (event) => {
+      s.dragged = at;
+      event.dataTransfer.setData("text/plain", point.text);
+    });
+    li.addEventListener("dragover", (event) => s.dragged !== undefined && event.preventDefault());
+    li.addEventListener("drop", (event) => {
+      event.preventDefault();
+      if (s.dragged !== undefined) movePoint(s, s.dragged, at);
+    });
+    li.addEventListener("dragend", () => (s.dragged = undefined));
+    li.append(tick, words, minutes, menu);
+    return li;
+  }
+
+  function choose(s, at) {
+    s.sel = at;
+    const clock = clockRead(s.id);
+    if (clock && at >= 0 && !s.model.agenda[at].done) clockWrite(s.id, clockMove(clock, at));
+    s.draw.all();
+    s.draw.focus(`point-${at}`);
+    //: In one column the notes are under the list, out of sight past a few points.
+    if (matchMedia("(max-width: 599.98px)").matches) s.draw.notes();
+  }
+  Object.assign(kit.page, { pointRow, choose });
+})();
+
+(() => {
+  const kit = window.MeetingsKit;
+  const { el, editInPlace, iconButton, act, edit, removeItem, flush } = kit.page;
+  function decisionRow(s, item) {
+    const li = el("li", "mp-item");
+    if (item.fixed) {
+      li.append(el("span", "mp-words", item.text));
+      return li;
+    }
+    const words = el("button", "mp-words", item.text);
+    words.type = "button";
+    const keep = (text) => {
+      if (!text) return removeItem(s, "decisions", item, "decision");
+      return act(s, "Edited a decision", edit("decisions", item.text, { text }), edit("decisions", text, { text: item.text }));
+    };
+    words.addEventListener("click", () => editInPlace(s, words, item.text, "Decision", keep));
+    li.append(words, iconButton("ph:x", `Remove decision: ${item.text}`, () => removeItem(s, "decisions", item, "decision")));
+    return li;
+  }
+
+  //: "You, by Monday": the name in the line, else it is the writer's own.
+  const whoSaid = (item) => [item.owner || "You", item.due].filter(Boolean).join(", ");
+
+  function actionRow(s, item, at) {
+    const li = el("li", "mp-item mp-action");
+    li.classList.toggle("is-done", Boolean(item.done));
+    const tick = el("input", "mp-tick");
+    tick.type = "checkbox";
+    tick.checked = Boolean(item.done);
+    tick.disabled = Boolean(item.fixed);
+    tick.dataset.at = `action-${at}`;
+    tick.setAttribute("aria-label", `Done: ${item.text}`);
+    tick.addEventListener("change", () => {
+      const done = tick.checked;
+      act(s, done ? "Ticked an action" : "Unticked an action", edit("actions", item.text, { done }), edit("actions", item.text, { done: !done }));
+    });
+    const main = el("span", "mp-action-main");
+    const words = el(item.fixed ? "span" : "button", "mp-words", item.what || item.text);
+    if (!item.fixed) {
+      words.type = "button";
+      const keep = (text) => {
+        if (!text) return removeItem(s, "actions", item, "action");
+        return act(s, "Edited an action", edit("actions", item.text, { text, what: text }), edit("actions", text, { text: item.text }));
+      };
+      words.addEventListener("click", () => editInPlace(s, words, item.text, "Action, with @name and by when", keep));
+    }
+    const facts = [whoSaid(item)];
+    if (item.reminder_due) {
+      const due = parseServerTime(item.reminder_due) || new Date(item.reminder_due);
+      const shape = { weekday: "short", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit", ...clockOptions() };
+      facts.push(`reminder ${clockOptions.day(due, shape)}`);
+    }
+    main.append(words, el("span", "mp-facts muted", facts.join(" · ")));
+    const tools = el("span", "mp-action-act");
+    if (item.reminder_id) tools.append(iconButton("ph:alarm", `Show the reminder for ${item.text}`, () => flashReminder(item.reminder_id)));
+    else if (!item.done && item.line !== null && item.line !== undefined) {
+      const remind = iconButton("ph:bell-ringing", "Remind me", () => remindAbout(s, item, remind));
+      remind.title = "Remind me: when it says, or when you say";
+      remind.classList.add("meeting-remind");
+      tools.append(remind);
+    }
+    if (!item.fixed) tools.append(iconButton("ph:x", `Remove action: ${item.text}`, () => removeItem(s, "actions", item, "action")));
+    li.append(tick, main, tools);
+    return li;
+  }
+
+  async function remindAbout(s, item, button) {
+    await flush(s);
+    //: The save renumbers lines, so the item is found again by its words.
+    const now = s.model.actions.find((other) => other.text === item.text) || item;
+    await kit.meetingRemind(s.id, now, button, () => s.draw?.reload());
+  }
+
+  function lastTime(last, open) {
+    const box = el("section", "mp-last");
+    if (!last) return box;
+    const list = el("ul", "mp-plain");
+    for (const text of last.actions) list.append(el("li", "", `Still open: ${text}`));
+    for (const text of last.decisions) list.append(el("li", "", `Decided: ${text}`));
+    const go = smallButton(`ph:arrow-right ${kit.meetingWhenText(last.date)}`, `Open ${last.title}`, () => open(last.id));
+    go.classList.add("mp-open-last");
+    box.append(el("h3", "", "Last time"), go, list);
+    return box;
+  }
+  Object.assign(kit.page, { decisionRow, actionRow, lastTime });
+})();
+
+(() => {
+  const kit = window.MeetingsKit;
+  const { el, addField, clockRead, flush, addPoint, addLine, choose, touch } = kit.page;
+
+  //: The head: back, the name over when and who, then Record, the one main button and the ⋯.
+  function head(s, ui, on) {
+    const bar = el("header", "mp-head");
+    ui.back = smallButton("ph:arrow-left", "Back", () => on.close());
+    ui.back.classList.add("icon-only", "mp-back");
+    ui.back.setAttribute("aria-label", "Back");
+    const names = el("div", "mp-names");
+    ui.heading = el("h2", "mp-title", s.data.title || "Meeting");
+    ui.sub = el("p", "mp-sub muted");
+    names.append(ui.heading, ui.sub);
+    const tools = el("div", "mp-tools");
+    bar.append(ui.back, names, tools);
+    ui.status = el("p", "status mp-status");
+    ui.status.setAttribute("role", "status");
+    ui.card.append(bar, ui.status);
+    return tools;
+  }
+
+  function actions(s, ui, on, tools) {
+    const record = smallButton("ph:microphone Record", "Record and transcribe into the notes", () => on.leave(() => kit.meetingRecordInto(s.id)));
+    ui.main = smallButton("Start meeting", "Start the clock on the first point", () => (clockRead(s.id) ? on.finish() : on.start()), false);
+    ui.main.classList.add("mp-main-button");
+    const properties = () => refreshEntries([s.id]).then(() => openNotePropertiesSheet(allEntries.find((e) => e.id === s.id)));
+    const print = () => flush(s).then(() => ensureModule("skills")).then(() => downloadBlob.print([s.id]));
+    const more = kebabMenu([
+      { label: "ph:users Date and people", title: "Change when it was and who was there", run: () => on.leave(properties) },
+      { label: "ph:sparkle Summarise", title: "Find decisions and actions in your notes", run: () => on.summarise() },
+      { label: "ph:pencil-simple Edit as text", title: "Edit the note itself", run: () => on.leave(() => flashEntry(s.id).then(() => openNoteEditor(s.id))) },
+      { label: "ph:printer Print", title: "Print this meeting, or save it as a PDF", run: print },
+      { label: "ph:calendar-plus Next meeting", title: "A meeting with the same name and people", run: () => on.showWrap("") },
+    ], "Meeting actions");
+    tools.append(record, ui.main, more);
+  }
+
+  function left(s, ui) {
+    const column = el("div", "mp-left");
+    const points = el("section", "mp-points");
+    ui.total = el("p", "mp-total muted");
+    ui.list = el("ol", "mp-list");
+    ui.adder = addField("Add a point to talk about", "Add a point, like Cabinet 10 min", (words) => addPoint(s, words));
+    ui.other = smallButton("Other notes", "Notes that belong to no point", () => choose(s, -1));
+    ui.other.classList.add("mp-other");
+    points.append(el("h3", "", "To talk about"), ui.total, ui.list, ui.adder, ui.other);
+    ui.last = el("div", "mp-last-host");
+    column.append(points, ui.last);
+    return column;
+  }
+
+  function middle(ui) {
+    ui.middle = el("section", "mp-main");
+    ui.on = el("h3", "mp-on");
+    ui.time = el("p", "mp-time muted");
+    ui.notes = el("textarea", "mp-notes");
+    ui.notes.placeholder = "Type as people talk. Start a line with ! for a decision, [] for a job.";
+    ui.extra = el("div", "mp-extra");
+    ui.middle.append(ui.on, ui.time, ui.notes, ui.extra);
+    return ui.middle;
+  }
+
+  function side(s, ui) {
+    const column = el("div", "mp-side");
+    ui.wrap = el("div", "mp-wrap");
+    ui.proposal = el("div", "meeting-proposal hidden");
+    ui.proposal.setAttribute("aria-live", "polite");
+    ui.decided = el("ul", "mp-plain mp-decisions");
+    ui.jobs = el("ul", "mp-plain mp-actions");
+    column.append(
+      ui.wrap, ui.proposal,
+      el("h3", "", "Decided"), ui.decided, addField("Add a decision", "Add a decision", (text) => addLine(s, "decisions", text)),
+      el("h3", "", "Who does what"), ui.jobs, addField("Add an action", "Send the deck @Sam by Friday", (text) => addLine(s, "actions", text)),
+    );
+    return column;
+  }
+
+  function shell(s, card, on) {
+    const ui = { card };
+    card.classList.add("meeting-page");
+    const tools = head(s, ui, on);
+    actions(s, ui, on, tools);
+    const grid = el("div", "mp-grid");
+    grid.append(left(s, ui), middle(ui), side(s, ui));
+    card.append(grid);
+    return ui;
+  }
+
+  //: The notes field writes to the point chosen, else to the notes of no point; `! ` and `[] ` lines leave it on Enter.
+  function wireNotes(s, ui) {
+    const { notes } = ui;
+    notes.addEventListener("blur", () => (s.typing = null));
+    notes.addEventListener("input", () => {
+      const point = s.model.agenda[s.sel];
+      if (!s.typing) s.fresh = s.typing = { point: point?.text ?? null, before: point ? point.notes || "" : s.model.notes };
+      s.typing.after = notes.value;
+      if (point) point.notes = notes.value;
+      else s.model.notes = notes.value;
+      touch(s, point ? "agenda" : "notes");
+    });
+    notes.addEventListener("beforeinput", (event) => {
+      if (!/^insert(LineBreak|Paragraph)$/.test(event.inputType) || notes.selectionStart !== notes.selectionEnd) return;
+      const from = notes.value.lastIndexOf("\n", notes.selectionStart - 1) + 1;
+      const to = notes.value.indexOf("\n", notes.selectionStart);
+      const end = to < 0 ? notes.value.length : to;
+      const mark = kit.page.typedMark(notes.value.slice(from, end));
+      if (!mark) return;
+      event.preventDefault();
+      notes.setRangeText("", from, Math.min(end + 1, notes.value.length), "end");
+      notes.dispatchEvent(new Event("input"));
+      addLine(s, mark.part, mark.text);
+    });
+  }
+
+  Object.assign(kit.page, { shell, wireNotes });
+})();
+
+(() => {
+  const kit = window.MeetingsKit;
+  const { el, clockRead, usedMs, timeSaid, pointRow, decisionRow, actionRow, lastTime } = kit.page;
+
+  function drawClock(s, ui) {
+    const clock = clockRead(s.id);
+    setLabel(ui.main, clock ? "ph:check Finish" : "ph:play Start meeting");
+    ui.main.title = clock ? "End the meeting and tidy the note" : "Start the clock on the first point";
+    const point = s.model.agenda[s.sel];
+    const running = Boolean(clock && point && clock.at === s.sel);
+    let said = point?.minutes ? `${point.minutes} min planned` : "";
+    if (running) said = timeSaid(usedMs(clock, s.sel), point.minutes);
+    else if (clock && !s.model.agenda.length) said = timeSaid(Date.now() - clock.started, null);
+    else if (point?.took) said = `Took ${point.took} min`;
+    ui.time.textContent = said;
+    ui.time.classList.toggle("mp-over", running && point.minutes !== null && usedMs(clock, s.sel) >= (point.minutes + 1) * 60000);
+  }
+
+  //: "25 min, ends 14:25", from when the clock started, else when the meeting is.
+  function drawTotal(s, ui) {
+    const minutes = s.model.agenda.reduce((sum, p) => sum + (p.minutes || 0), 0);
+    ui.total.classList.toggle("hidden", !minutes);
+    if (!minutes) return;
+    const held = /\d:\d\d$/.test(s.data.date) ? new Date(s.data.date.replace(" ", "T")) : null;
+    const from = clockRead(s.id)?.started || held || Date.now();
+    const ends = new Date(new Date(from).getTime() + minutes * 60000);
+    ui.total.textContent = `${minutes} min, ends ${ends.toLocaleTimeString(undefined, { hour: "2-digit", minute: "2-digit", ...clockOptions() })}`;
+  }
+
+  function drawMiddle(s, ui) {
+    const point = s.model.agenda[s.sel];
+    const { notes } = ui;
+    ui.on.textContent = point ? point.text : "Notes";
+    notes.setAttribute("aria-label", point ? `Notes for ${point.text}` : "Notes");
+    //: Never the words under the caret.
+    if (document.activeElement !== notes || notes.dataset.for !== String(s.sel)) notes.value = point ? point.notes || "" : s.model.notes;
+    notes.dataset.for = String(s.sel);
+    ui.extra.replaceChildren();
+    if (point) return;
+    for (const block of s.data.extra || []) ui.extra.append(el("h4", "", block.name), el("p", "", block.text));
+  }
+
+  function makeDraw(s, ui, on) {
+    const draw = {
+      focus: (at) => ui.card.querySelector(`[data-at="${at}"]`)?.focus(),
+      notes: () => ui.middle.scrollIntoView({ block: "nearest" }),
+      lists() {
+        if (s.editing) return;
+        const held = ui.card.contains(document.activeElement) ? document.activeElement.dataset?.at : "";
+        const clock = clockRead(s.id);
+        ui.list.replaceChildren(...s.model.agenda.map((p, at) => pointRow(s, p, at, clock)));
+        ui.decided.replaceChildren(...s.model.decisions.map((d) => decisionRow(s, d)));
+        ui.jobs.replaceChildren(...s.model.actions.map((a, at) => actionRow(s, a, at)));
+        if (held) draw.focus(held);
+      },
+      head() {
+        const data = s.data;
+        ui.heading.textContent = data.title || "Meeting";
+        const when = data.date ? kit.meetingWhenText(data.date) : "No date yet";
+        ui.sub.replaceChildren(`${when} · `, ...(data.attendees.length ? thingKind.people(data.attendees) : ["nobody named yet"]));
+        if (data.private) ui.sub.append(" · private");
+      },
+      clock: () => drawClock(s, ui),
+      all() {
+        if (s.sel >= s.model.agenda.length || (s.sel === -1 && s.model.agenda.length && s.chose === undefined)) s.sel = s.model.agenda.length ? 0 : -1;
+        s.chose = s.sel;
+        ui.other.classList.toggle("hidden", !s.model.agenda.length);
+        ui.other.classList.toggle("is-chosen", s.sel < 0);
+        draw.head();
+        draw.lists();
+        drawMiddle(s, ui);
+        drawClock(s, ui);
+        drawTotal(s, ui);
+        ui.last.replaceChildren(lastTime(s.data.last, on.open));
+      },
+      saved() {
+        ui.status.textContent = "";
+        ui.status.classList.remove("error");
+        draw.all();
+      },
+      failed(said) {
+        ui.status.classList.add("error");
+        ui.status.replaceChildren(`${said} `, smallButton("Try again", "Save again", () => kit.page.flush(s)));
+      },
+      reload: () => kit.page.load(s.id).then(() => draw.all()),
+    };
+    return draw;
+  }
+
+  Object.assign(kit.page, { makeDraw });
+})();
+
+(() => {
+  const kit = window.MeetingsKit;
+  const { clockRead, clockWrite, usedMs, flush, act, edit } = kit.page;
+  //: The clock is said in whole minutes, so this is often enough.
+  const TICK_MS = 5000;
+
+  //: One timer at most, and none while the page is hidden or closed.
+  function ticker(s) {
+    let timer = 0;
+    const stop = () => clearTimeout(timer);
+    const run = () => {
+      stop();
+      if (!clockRead(s.id) || document.hidden) return;
+      timer = setTimeout(() => {
+        s.draw?.clock();
+        run();
+      }, TICK_MS);
+    };
+    return { run, stop };
+  }
+
+  function start(s, ui, clockRun) {
+    const first = s.model.agenda.findIndex((p) => !p.done);
+    const now = Date.now();
+    clockWrite(s.id, { at: first, since: now, started: now, spent: {} });
+    if (first >= 0) s.sel = first;
+    s.draw.all();
+    clockRun.run();
+    ui.notes.focus();
+  }
+
+  function showWrap(s, ui, said) {
+    ui.wrap.replaceChildren(kit.meetingFinishPanel(s.id, s.data, said, ui.status, () => s.draw?.reload()));
+    ui.wrap.scrollIntoView({ block: "nearest" });
+    ui.wrap.querySelector("input")?.focus();
+  }
+
+  async function finish(s, ui, clockRun) {
+    const clock = clockRead(s.id);
+    const at = clock?.at ?? -1;
+    const point = s.model.agenda[at];
+    //: The point being talked about when Finish is pressed was talked about.
+    if (point && !point.done && usedMs(clock, at) >= 60000) {
+      const was = { done: point.done, took: point.took };
+      const now = { done: true, took: Math.round(usedMs(clock, at) / 60000) };
+      await act(s, "Finished the meeting", edit("agenda", point.text, now), edit("agenda", point.text, was), "Meeting finished.");
+    }
+    clockWrite(s.id, null);
+    clockRun.stop();
+    await flush(s, { tidy: true });
+    s.draw?.all();
+    const made = [
+      nounCount(s.model.agenda.filter((p) => p.done).length, "point done", "points done"),
+      nounCount(s.model.decisions.length, "decision"),
+      nounCount(s.model.actions.length, "action item"),
+    ].filter((said) => !said.startsWith("0 "));
+    showWrap(s, ui, made.length ? `Finished: ${made.join(", ")}.` : "Finished. Nothing was written down.");
+  }
+
+  //: Saved and the timer stopped when the tab is hidden; and, before the sheet's own Escape, a field being edited in
+  //: place takes the first one. Returns what takes the listeners away again.
+  function listen(s, clockRun) {
+    const seen = () => {
+      if (document.hidden) {
+        clockRun.stop();
+        flush(s, { keepalive: true });
+      } else {
+        clockRun.run();
+        s.draw?.clock();
+      }
+    };
+    const escape = (event) => {
+      if (event.key !== "Escape" || !s.editing) return;
+      event.stopImmediatePropagation();
+      event.preventDefault();
+      s.editing();
+    };
+    document.addEventListener("visibilitychange", seen);
+    window.addEventListener("keydown", escape, true);
+    return () => {
+      clockRun.stop();
+      document.removeEventListener("visibilitychange", seen);
+      window.removeEventListener("keydown", escape, true);
+    };
+  }
+
+  Object.assign(kit.page, { ticker, start, showWrap, finish, listen });
+})();
+
+(() => {
+  const kit = window.MeetingsKit;
+  const { el, load, flush, clockRead, shell, wireNotes, makeDraw, ticker, start, showWrap, finish, listen } = kit.page;
+  let current = null;
+
+  function build(s, card, close, fresh) {
+    const clockRun = ticker(s);
+    //: Saved, the page closed, then on to wherever the press leads.
+    const leave = async (then) => {
+      await flush(s);
+      close();
+      then();
+    };
+    if (s.data.locked) {
+      card.classList.add("meeting-page");
+      const back = smallButton("ph:arrow-left Back", "Back", close);
+      card.append(back, el("p", "mp-locked", "This meeting is private. Unlock to read it."));
+      return () => {};
+    }
+    let ui = null;
+    const on = {
+      close,
+      leave,
+      open: (other) => leave(() => openMeetingSheet(other)),
+      start: () => start(s, ui, clockRun),
+      finish: () => finish(s, ui, clockRun),
+      showWrap: (said) => showWrap(s, ui, said),
+      //: **Summarise** (decision 3): only lines whose source words are in the note, shown with them, added when asked.
+      summarise: () => flush(s).then(() => kit.meetingSummarise(s.id, ui.proposal, ui.status, () => s.draw?.reload())),
+    };
+    ui = shell(s, card, on);
+    s.draw = makeDraw(s, ui, on);
+    wireNotes(s, ui);
+    const unlisten = listen(s, clockRun);
+    s.chose = undefined;
+    s.sel = clockRead(s.id)?.at ?? -1;
+    s.draw.all();
+    clockRun.run();
+    //: A meeting just made starts where the writing does.
+    if (fresh) setTimeout(() => (s.model.agenda.length ? ui.notes : ui.adder).focus(), 80);
+    //: Else on the way back: the sheet's own choice is the first field, which here is under the last point.
+    else afterFrames(() => ui.back.focus({ preventScroll: true }));
+    return () => {
+      unlisten();
+      s.editing = null;
+      s.draw = null;
+      flush(s);
+    };
+  }
+
+  async function openMeetingSheet(entryId, { fresh = false } = {}) {
+    let s = null;
+    try {
+      //: The note's own form, open behind, is saved and closed first: it would save older words over these.
+      if (!(await kit.meetingNoteFormDone(entryId))) throw new Error("This note is open with changes that could not be saved. Save or cancel them first.");
+      s = await load(entryId);
+    } catch (error) {
+      toast(error.message || voiceLine("failed", "open that meeting"), true, { retry: () => openMeetingSheet(entryId) });
+      return;
+    }
+    const data = s.data;
+    //: Only a meeting has a page; any other note is told so (L-general-636).
+    if (data.is_meeting === false) {
+      toast("That note isn't a meeting, so it has no meeting page.", false);
+      return;
+    }
+    if (current?.id === entryId) return;
+    current?.close();
+    let closed = () => {};
+    openSheet({
+      label: data.title || "Meeting",
+      name: "meeting",
+      headless: true,
+      variant: "page",
+      onClose: () => {
+        current = null;
+        closed();
+      },
+      build: (card, close) => {
+        current = { id: entryId, close };
+        closed = build(s, card, close, fresh);
+      },
+    });
+  }
+
+  Object.assign(kit, { openMeetingSheet });
+  Object.assign(window, { openMeetingSheet });
+})();

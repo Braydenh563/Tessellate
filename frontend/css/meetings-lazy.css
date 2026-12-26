@@ -603,3 +603,392 @@ button.captions-off {
 .meeting-wrap-next > .prop-value {
   flex: 1 1 12rem;
 }
+
+/* --- The meeting page (L-general-8509, meetings-page.js) ---------------------------------------------------------
+   A full-window sheet. No boxes round the content: rows with a line between, headings without icons, and nothing
+   under 14px. */
+.sheet-card.meeting-page {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  max-width: 100%;
+  height: 100dvh;
+  max-height: 100dvh;
+  overflow: hidden;
+  gap: var(--space-2);
+  border: 0;
+  border-radius: 0;
+  padding: var(--space-3) var(--space-5) env(safe-area-inset-bottom, 0px);
+  font-size: var(--text-body);
+}
+
+.meeting-page .mp-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+  border-bottom: 1px solid var(--divider);
+  padding-bottom: var(--space-3);
+}
+
+.meeting-page .mp-names {
+  flex: 1 1 12rem;
+  min-width: 0;
+}
+
+.meeting-page .mp-title {
+  margin: 0;
+  font-size: var(--text-h2);
+  overflow-wrap: anywhere;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+}
+
+.meeting-page .mp-sub {
+  margin: 0;
+  max-height: 3lh;
+  overflow-y: auto;
+  font-size: var(--text-lg);
+  overflow-wrap: anywhere;
+}
+
+.meeting-page .mp-tools {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin-left: auto;
+}
+
+.meeting-page .mp-status:empty,
+.meeting-page .mp-total.hidden,
+.meeting-page .mp-extra:empty,
+.meeting-page .mp-last:empty,
+.meeting-page .mp-wrap:empty {
+  display: none;
+}
+
+.meeting-page .mp-grid {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.6fr) minmax(0, 1.1fr);
+  gap: var(--space-6);
+}
+
+.meeting-page .mp-left,
+.meeting-page .mp-main,
+.meeting-page .mp-side {
+  min-width: 0;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: var(--space-1) var(--space-1) var(--space-5);
+}
+
+.meeting-page .mp-main {
+  display: flex;
+  flex-direction: column;
+}
+
+.meeting-page h3 {
+  margin: var(--space-3) 0 var(--space-2);
+  font-size: var(--text-h3);
+  overflow-wrap: anywhere;
+}
+
+.meeting-page h4 {
+  margin: var(--space-3) 0 var(--space-1);
+  font-size: var(--text-body);
+}
+
+.meeting-page .mp-total,
+.meeting-page .mp-time,
+.meeting-page .mp-facts {
+  margin: 0;
+  font-size: var(--text-lg);
+}
+
+.meeting-page .mp-over {
+  color: var(--error);
+  font-weight: 600;
+}
+
+.meeting-page .mp-list,
+.meeting-page .mp-plain {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.meeting-page .mp-point,
+.meeting-page .mp-item {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  border-bottom: 1px solid var(--divider);
+  padding: var(--space-2) 0;
+}
+
+.meeting-page .mp-point[aria-current="true"] .mp-words {
+  font-weight: 600;
+}
+
+.meeting-page .mp-point.is-current .mp-words::before {
+  content: "Now: ";
+  color: var(--muted);
+}
+
+.meeting-page .is-done .mp-words {
+  text-decoration: line-through;
+  color: var(--muted);
+}
+
+.meeting-page .mp-tick {
+  flex: none;
+  margin: 0;
+}
+
+/* Words are a button to edit them, and read as words. */
+.meeting-page button.mp-words,
+.meeting-page button.mp-minutes {
+  border: 0;
+  background: none;
+  box-shadow: none;
+  color: inherit;
+  min-height: var(--target-min);
+  padding: 0 var(--space-1);
+  border-radius: var(--radius-sm);
+  font: inherit;
+  text-align: left;
+  justify-content: flex-start;
+}
+
+.meeting-page button.mp-words:is(:hover, :focus-visible),
+.meeting-page button.mp-minutes:is(:hover, :focus-visible) {
+  background: var(--chip-bg);
+}
+
+.meeting-page .mp-words,
+.meeting-page .mp-action-main {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  white-space: normal;
+}
+
+.meeting-page .mp-action-main {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+}
+
+.meeting-page button.mp-minutes {
+  flex: none;
+  font-size: var(--text-lg);
+  color: var(--muted);
+}
+
+.meeting-page .mp-minutes.mp-unset {
+  opacity: 0.75;
+}
+
+.meeting-page .mp-action-act {
+  display: flex;
+  flex: none;
+}
+
+.meeting-page input.mp-add,
+.meeting-page input.mp-edit,
+.meeting-page .mp-notes {
+  width: 100%;
+  min-width: 0;
+  margin: 0;
+  font-size: var(--text-body);
+}
+
+.meeting-page input.mp-edit {
+  flex: 1 1 8rem;
+}
+
+.meeting-page input.mp-add {
+  margin-top: var(--space-2);
+}
+
+.meeting-page .mp-other {
+  margin-top: var(--space-2);
+}
+
+.meeting-page .mp-other.is-chosen {
+  font-weight: 600;
+}
+
+.meeting-page .mp-notes {
+  flex: 1 0 14rem;
+  margin-top: var(--space-2);
+  resize: vertical;
+  line-height: 1.6;
+}
+
+.meeting-page .mp-extra {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.meeting-page .mp-last {
+  margin-top: var(--space-5);
+  overflow-wrap: anywhere;
+}
+
+.meeting-page .mp-last li {
+  border-bottom: 1px solid var(--divider);
+  padding: var(--space-2) 0;
+}
+
+.meeting-page button,
+.meeting-page .meeting-people-chips {
+  font-size: var(--text-lg);
+}
+
+.meeting-page .meeting-finish {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  border-bottom: 1px solid var(--divider);
+  padding-bottom: var(--space-3);
+}
+
+.meeting-page .meeting-finish p {
+  flex: 1 1 10rem;
+  margin: 0;
+  font-weight: 600;
+}
+
+.meeting-page .meeting-finish .setting-check,
+.meeting-page .meeting-wrap-next {
+  flex: 1 1 100%;
+  flex-wrap: wrap;
+}
+
+.meeting-page .meeting-proposal-list {
+  margin: var(--space-2) 0;
+  padding: 0;
+  list-style: none;
+}
+
+.meeting-page .meeting-proposal-list li {
+  border-bottom: 1px solid var(--divider);
+  padding: var(--space-2) 0;
+  overflow-wrap: anywhere;
+}
+
+.meeting-page .meeting-cite {
+  display: block;
+  color: var(--muted);
+  font-size: var(--text-lg);
+}
+
+.meeting-page .mp-locked {
+  margin: var(--space-6) 0;
+  text-align: center;
+}
+
+/* 600 to 1099: the points over what came of them in one side column, the notes the main one. */
+@media (min-width: 600px) and (max-width: 1099.98px) {
+  .meeting-page .mp-grid {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.35fr);
+    grid-template-rows: auto minmax(0, 1fr);
+    gap: var(--space-4);
+  }
+
+  .meeting-page .mp-left {
+    grid-area: 1 / 1;
+    max-height: 45dvh;
+  }
+
+  .meeting-page .mp-side {
+    grid-area: 2 / 1;
+  }
+
+  .meeting-page .mp-main {
+    grid-area: 1 / 2 / 3 / 3;
+  }
+}
+
+/* A phone: one column in the order of a meeting, the main button at the thumb. */
+@media (max-width: 599.98px) {
+  .sheet-card.meeting-page {
+    padding-inline: var(--space-3);
+  }
+
+  .meeting-page .mp-grid {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
+    overflow-y: auto;
+    overflow-x: hidden;
+    padding-bottom: calc(var(--control-h-touch) + var(--space-6));
+  }
+
+  .meeting-page .mp-left {
+    display: contents;
+  }
+
+  .meeting-page .mp-main,
+  .meeting-page .mp-side {
+    flex: none;
+    overflow: visible;
+    padding-bottom: 0;
+  }
+
+  .meeting-page .mp-points {
+    order: 1;
+  }
+
+  .meeting-page .mp-main {
+    order: 2;
+  }
+
+  .meeting-page .mp-side {
+    order: 3;
+  }
+
+  .meeting-page .mp-last-host {
+    order: 4;
+  }
+
+  .meeting-page .mp-main-button {
+    position: fixed;
+    left: var(--space-3);
+    right: var(--space-3);
+    bottom: calc(var(--space-3) + env(safe-area-inset-bottom, 0px));
+    min-height: var(--control-h-touch);
+    justify-content: center;
+    z-index: 2;
+  }
+}
+
+/* Under a finger every control is the floor's 44px (`--target-min`). */
+@media (pointer: coarse) {
+  .meeting-page button,
+  .meeting-page button.mp-words,
+  .meeting-page button.mp-minutes,
+  .meeting-page input.mp-add,
+  .meeting-page input.mp-edit {
+    min-height: var(--target-min);
+  }
+
+  .meeting-page .icon-only,
+  .meeting-page .link-button,
+  .meeting-page button.mp-minutes,
+  .meeting-page .mp-tick {
+    min-width: var(--target-min);
+  }
+
+  .meeting-page .mp-tick {
+    min-height: var(--target-min);
+    padding: var(--space-3);
+  }
+}

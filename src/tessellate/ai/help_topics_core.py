@@ -801,7 +801,7 @@ HELP_TOPICS: list[dict] = [
         ),
         "badge": {"label": "Notes", "tab": "notes"},
     },
-    #: INBOX 644: meetings are one shape of note with a sheet of their own.
+    #: INBOX 644: meetings are one shape of note with a page of their own.
     {
         "id": "meetings",
         "keywords": (
@@ -821,16 +821,18 @@ HELP_TOPICS: list[dict] = [
             "next meeting",
         ),
         "body": (
-            "New meeting asks for a title, when and who, then opens a note with Agenda, Notes, Decisions and Action items.\n"
-            "## Start one\n- Use the Dashboard's Quick access, the command palette, Library's Create or Tools and features.\n"
-            "- A title like \"Sync with Ana friday 2pm\" fills When and Who.\n"
-            "- Start and open recorder records into its Notes. In the recorder press Record ({keys:recordMeeting}).\n"
-            "## Actions and the sheet\n- Write an action item as \"- [ ] Send the deck @Sam by Friday\": @Name is its owner, the plain words its due.\n"
-            "- The meeting chip (or ... menu, Meeting) opens the sheet. Remind me makes an action item a reminder.\n"
-            "- Record into it transcribes on this computer, and Date and people changes when and who.\n## Wrap up\n- In the sheet, type its decisions, its action items and the next meeting's date, then press Save.\n- An action item that says when gets a reminder. One Undo takes it all back.\n- \"Wrap up a meeting\" in the command palette opens the last one.\n"
-            "- Summarise finds decisions and actions, each with its words, and adds them only when you press Add. Undo removes them.\n"
-            "- With no AI, Summarise reads lines saying decided, agreed, Action or TODO, or a name taking a task.\n- With the AI on it rewords the same list.\n"
-            "## Where it lives\n- Every meeting is under Notes, Meetings, and sits on the Timeline at its own date.\n- Its card shows the first agenda item, the decisions and the open action items; Show the whole note opens the text."
+            "A meeting is one page: what to talk about, the notes, what was decided and who does what. It is saved as an ordinary note.\n"
+            "## Start one\n- New meeting is on the Dashboard's Quick access, the command palette, Library's Create and Tools and features.\n"
+            "- A title like \"Sync with Ana friday 2pm\" fills When and Who. To talk about takes one point per line.\n"
+            "## Run it\n- Add a point like \"Cabinet 10 min\" and press Enter. Drag, or Alt and Up or Down, to reorder.\n"
+            "- Start meeting times each point and says when it is over; ticking it moves on. Finish tidies the note, with Undo.\n"
+            "- In the notes, start a line with ! for a decision or [] for a job. \"Send the deck @Sam by Friday\" reads as Sam, by Friday.\n"
+            "- Remind me makes a job a reminder. Finish can do it for every job that says when, and set the next meeting.\n"
+            "## More\n- The meeting chip on a note, or its ... menu, opens the page. Last time shows what was still open before.\n"
+            "- Record ({keys:recordMeeting} in the recorder) transcribes on this computer into the notes.\n"
+            "- The ... menu: Date and people, Summarise, Edit as text, Print, Next meeting. \"Wrap up a meeting\" in the command palette opens the last one.\n"
+            "- Summarise shows the words each line came from and adds only when you press Add. With no AI it reads lines saying decided, agreed, Action or TODO.\n"
+            "## Where it lives\n- Every meeting is under Notes, Meetings, and on the Timeline at its own date."
         ),
         "badge": {"label": "Notes", "tab": "notes"},
     },

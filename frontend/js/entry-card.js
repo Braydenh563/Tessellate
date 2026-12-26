@@ -71,9 +71,15 @@
 
   const MEETING_EMPTY_ITEM = /^[ \t]*(?:(?:[-*+]|\d{1,3}[.)])[ \t]*)?(?:\[[ xX]\][ \t]*)?$/;
 
+  //: The first point without its time, and how many more.
+  function meetingAgendaGlance([first, ...more]) {
+    return first.replace(/\s*\((?:\d+ min|done|took \d+)(?:, (?:done|took \d+))*\)$/, "") + (more.length ? ` (+${more.length})` : "");
+  }
+
+  const meetingByTypeOrTag = (entry) => entry?.tags?.includes("meeting") || (entry?.properties?.type || []).some((value) => String(value).toLowerCase() === "meeting");
+
   function meetingGlance(entry) {
-    const types = (entry?.properties?.type || []).map((value) => String(value).toLowerCase());
-    if (!types.includes("meeting")) return null;
+    if (!meetingByTypeOrTag(entry)) return null;
     const sections = { agenda: [], decisions: [], actions: [] };
     let current = "";
     for (const line of stripFrontmatter(entry.content || "").split("\n")) {
@@ -104,7 +110,7 @@
     if (who.length && whenRow) rows[0].text = [`${rows[0].text} · with `, ...withWho];
     else if (who.length) rows.push({ label: "With", text: withWho });
     const framed = rows.length;
-    if (sections.agenda.length) rows.push({ label: "Agenda", text: plain(sections.agenda[0]) + (sections.agenda.length > 1 ? ` (+${sections.agenda.length - 1})` : "") });
+    if (sections.agenda.length) rows.push({ label: "Agenda", text: meetingAgendaGlance(sections.agenda.map(plain)) });
     if (sections.decisions.length) rows.push({ label: "Decisions", text: `${sections.decisions.length}: ${plain(sections.decisions[0])}` });
     const marks = sections.actions.map((line) => mdList.task(line)?.[1]);
     const open = sections.actions.filter((_line, at) => marks[at] === " ");
@@ -324,7 +330,7 @@
     }
     if (entry.pinned) addState(chip("ph:star favourite", "favourite")).title = "A favourite";
     //: **A meeting says so, and the chip is its way in** (INBOX 644): the
-    //: meeting sheet, with its action items as reminders, its decisions,
+    //: meeting page, with its action items as reminders, its decisions,
     //: Summarise and Record. The draft chip's shape: a fact you press.
     if (options.actions && !entry.is_board && noteIsMeeting(entry)) {
       const meetingChip = chip("ph:users-three meeting", "meeting", (event) => {
