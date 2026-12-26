@@ -2,6 +2,25 @@
 (() => {
   const LightboxParts = window.openLightbox.parts;
 
+  //: The file's text written back, asked about first if another window changed it: `base_hash` is the text the edit
+  //: opened on (WORLD_CLASS_PLAN 22.1 item 5). `replaced` is what Undo puts back, after "Keep mine" the other window's.
+  //: No `saved` means nothing was written; `theirs` is set when their version was taken.
+  async function writeFileText(target, draft) {
+    let [replaced, kept] = [target.text, false];
+    for (;;) {
+      try {
+        const saved = await apiJson(target.url, { method: "PUT", body: JSON.stringify({ text: draft(), base_hash: target.hash }) });
+        return { saved, replaced, kept };
+      } catch (error) {
+        if (!isEditConflict(error)) throw error;
+        const current = error.detail.current;
+        const answer = await editConflictPrompt({ noun: "file", mine: draft(), theirs: current.content || "" });
+        if (answer !== "mine") return answer === "theirs" ? { theirs: current } : {};
+        [target.hash, replaced, kept] = [current.content_hash, current.content || "", true];
+      }
+    }
+  }
+
   function lightboxRead(lb) {
   lb.setLightboxEditing = setLightboxEditing;
   lb.clearDocPreview = clearDocPreview;
@@ -105,36 +124,15 @@
       if (!lb.lightboxEditTarget) return;
       button.disabled = true;
       try {
-        //: What Undo puts back: the text this save replaces, which after "Keep mine" is the other window's.
-        let wasText = lb.lightboxEditTarget.text;
-        let kept = false;
-        //: `base_hash`: the text this edit opened on, so a save over a file another window changed meanwhile is
-        //: asked about (keep mine, take theirs), not silently written over it (WORLD_CLASS_PLAN 22.1 item 5).
-        let saved = null;
-        while (!saved) {
-          try {
-            saved = await apiJson(lb.lightboxEditTarget.url, {
-              method: "PUT",
-              body: JSON.stringify({ text: lb.docEdit.value, base_hash: lb.lightboxEditTarget.hash }),
-            });
-          } catch (error) {
-            if (!isEditConflict(error)) throw error;
-            const current = error.detail.current;
-            const answer = await editConflictPrompt({ noun: "file", mine: lb.docEdit.value, theirs: current.content || "" });
-            if (answer === "mine") [lb.lightboxEditTarget.hash, wasText, kept] = [current.content_hash, current.content || "", true];
-            else {
-              if (answer === "theirs") {
-                lb.lightboxEditTarget.text = current.content || "";
-                lb.lightboxEditTarget.hash = current.content_hash;
-                lb.docEdit.value = lb.lightboxEditTarget.text;
-                openedDraft();
-              }
-              return;
-            }
-          }
+        const { saved, replaced, kept, theirs } = await writeFileText(lb.lightboxEditTarget, () => lb.docEdit.value);
+        if (theirs) {
+          [lb.lightboxEditTarget.text, lb.lightboxEditTarget.hash] = [theirs.content || "", theirs.content_hash];
+          lb.docEdit.value = lb.lightboxEditTarget.text;
+          openedDraft();
         }
+        if (!saved) return;
         lb.lightboxEditTarget.hash = saved.content_hash || null;
-        const step = await pushRequestUndo("Edited a file's text", lb.lightboxEditTarget.url, "PUT", { text: wasText }, { text: saved.text ?? lb.docEdit.value }, () => lb.lightboxLoadExtractedText?.());
+        const step = await pushRequestUndo("Edited a file's text", lb.lightboxEditTarget.url, "PUT", { text: replaced }, { text: saved.text ?? lb.docEdit.value }, () => lb.lightboxLoadExtractedText?.());
         //: Re-rendered from what the server wrote back, not from what was
         //: typed. They are the same today; if they ever differ, a normalised
         //: line ending, a file the OS rewrote, the reader should be looking at
