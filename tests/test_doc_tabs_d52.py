@@ -24,20 +24,20 @@ from pathlib import Path
 
 import pytest
 
-from tests._app_js import index_html_text, lazy_modules_source
+from tests._app_js import index_html_text
 
 from tests._app_js import documents_text
 
 ROOT = Path(__file__).resolve().parents[1]
 JS = ROOT / "frontend" / "js"
-APP = lazy_modules_source()
 DOCS = documents_text()
 TABS = (JS / "documents-tabs.js").read_text(encoding="utf-8")
 HTML = index_html_text()
 
 
 def test_the_tabs_file_loads_in_the_library_bundle_after_documents_js() -> None:
-    assert APP.index('"/js/documents.js"') < APP.index('"/js/documents-tabs.js"')
+    table = (JS / "lazy-entries.js").read_text(encoding="utf-8")
+    assert table.index('"/js/documents.js"') < table.index('"/js/documents-tabs.js"')
     assert '/js/documents-tabs.js' not in HTML, "lazy: not a boot script"
 
 
