@@ -85,7 +85,7 @@ def spoken_counts() -> dict[str, int]:
     """Every count a length can be said in, up to "a hundred and ninety-nine" (L-general-3760)."""
     small = {w: _NW_VALUE[w] for w in _NW_UNITS + _NW_TENS}
     small |= {f"{t}{gap}{o}": _NW_VALUE[t] + _NW_VALUE[o] for t in _NW_TENS for o in _NW_ONES for gap in " -"}
-    return small | {f"{h} hundred and {w}": 100 + n for h in ("a", "one") for w, n in small.items()}
+    return small | {f"{h} hundred{f' and {w}' if w else ''}": 100 + n for h in ("a", "one") for w, n in {"": 0, **small}.items()}
 
 
 _NUMBERS = {

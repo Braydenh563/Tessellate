@@ -75,7 +75,8 @@ _SAME = ((r"[\u2018\u2019]", "'"), (r"[\u201c\u201d]", '"'), (r"\b(?:ive|i've)\b
          (r"\b(do|have) not i\b", r"i \1 not"), (r"\bcan not\b", "do not"), (r"\bun-(?=\w)", "un"), (r"\bnot yet\b", "not"), (rf"\bnot (been )?({_TOUCHED}) (?:for|in) (?:over |more than |at least |about )?(?:an?|one) (week|month|year)\b", r"not \1\2 in the last \3"),
          (rf"\bnot (been )?({_TOUCHED}) (?:for|in) (?:over |more than |at least |about )?(\w+ (?:day|week|month|year)s)\b", r"not \1\2 in the last \3"), (r"\bfrom ((?:\S+ ){1,3})on(?:wards?)?(?=\W*$)", r"since \1"), (r"\be-mail", "email"), (r"\b(?:what|which) (?:different )?(\w+) are (?:all )?(?:my |the )?(\w+) in(?=\W*$)", r"\2 by \1"), (r"\bdo i (?:open|read|look at)(?: the)? (most|least)\b", r"is \1 opened"), (r"\bgimme\b", "give me"), (r"\b(?:yep|yeah|ok|okay|so|um|hey|hi|hmm|well|then|pls|plz|please|thanks|thx)\b[, ]*", " "))
 _MONTHS = "|".join(m.lower() for m in month_name[1:])
-_NUM = r"(?:\d[\d,]*(?:\.\d+)?|" + "|".join(sorted(map(re.escape, recognise_windows.spoken_counts()), key=len, reverse=True)) + r")"
+#: The counts `recognise_windows.spoken_counts` knows, as a shape and not one by one: 500 of them, ten times a pattern, took a second and a half to compile.
+_NUM = rf"(?:\d[\d,]*(?:\.\d+)?|(?:a|one) hundred(?: and {recognise_windows.NUMBER_WORD_PATTERN})?|{recognise_windows.NUMBER_WORD_PATTERN})"
 
 #: Words that carry no condition of their own: only these may be left when a question is understood.
 _FILLER = frozenset(

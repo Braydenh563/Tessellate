@@ -240,3 +240,15 @@ def test_a_starter_that_changes_the_notebook_is_never_answered_as_a_list(book, q
     from tessellate.api import chat_extra
 
     assert chat_extra.table_events(book, question, None, nb.NOW) is None
+
+
+def test_every_count_that_can_be_said_is_a_number_to_the_reader():
+    import re
+
+    from tessellate.ai import query_read, recognise_windows
+
+    said = recognise_windows.spoken_counts()
+    assert said["a hundred"] == 100 and said["one hundred and five"] == 105
+    assert not [n for n in said if not re.fullmatch(query_read._NUM, n)]
+    #: Its length is what the first question with a number in it waits for: 500 counts one by one took 1.6 s to compile.
+    assert len(query_read._NUM) < 1000
