@@ -19,6 +19,11 @@ below). Versioning is `0.x` while the app stabilises.
 - Restoring a backup leaves its "Restored" line up for three seconds instead of one before the page reloads.
 - Settings, About: the data folder's path no longer pushes the rows under it down as it loads.
 - Fixed: "Keep mine" on a document changed in another window now keeps that window's text in the document's history.
+## [Unreleased]
+
+- **A document that holds Python is offered as Python, once**, in the bar at its foot: Treat as Python gives it colours, checks and Run, with the output docked under the code, and Undo brings the document back. Either answer is remembered for that document.
+- **Earlier notes that bear on what you are writing are shown quietly beside it**, in documents and in a note's edit form, with no model. With room beside the text up to three stand level with the paragraph; with none, as on a phone, the best one is a line at the foot. The text and the cursor never move, and with nothing to say nothing is there. One press reads the note beside the page, one cites it at the cursor, and Not this hides it there for good, with Undo; Alt+M goes to it. It is the margin reader, on by default now; the switch is where it was (L-ui-modernisation-8508).
+- The margin reader names an earlier note only when it is about the same thing: two telling words in one sentence, or the word its title is about. "Better than expected" and "before the end of the month" no longer bring up three notes each, and a private document's or note's words are never sent to a model by it.
 - Digest: says each thing once, and a job you ticked off is told as done, not as something you still need to do. Without a model it is written afresh each time the Dashboard opens.
 - A `⋯` button that opened its menu shuts it on the second press, everywhere.
 - The Guide: Atlas's small picture is its head and shoulders, without rings across the face. A notice stands beside the Guide, and its close button works whenever you can see it.
@@ -133,6 +138,21 @@ below). Versioning is `0.x` while the app stabilises.
 - Notes save as one web page that anybody can open in a browser, with no Tessellate and no connection: a list, a search, working links between the notes, a map of them and the pictures inside the file. It is in a category's, a tag's, the list's and the ticked notes' menus and in Settings, Import & export. Private notes are always left out.
 - Two notes can be read side by side with only the words that differ marked: tick two and choose More, Compare two notes, or press Compare on a pair in Tidy's Near-duplicate notes before merging it.
 - A document saved as HTML keeps the ticks in its task boxes, its links are dark enough to read, and a diagram's words for screen readers no longer show under it.
+- The command palette says each thing once: on a wide window the row is the name and key, and the pane beside it gives the sentence.
+- Sheets open at one height on a desktop instead of centring, so their tops no longer move with what they hold.
+- A sheet's head shows help and close at rest; panel position and minimise appear when the head is pointed at or focused.
+- A question that is not a delete answers with its verb or Continue, never OK; Select all and New category in Manage categories are quiet buttons.
+- Tidy says "nothing to tidy" once, on a line that opens the clear reviews; a suggestion row is its reason, one accept and a menu, with no percent bar.
+- Timeline: a plain note draws no kind icon (only what differs does), table names are set like every list name, the day strip's controls are one height, and the feed's hover is the list's own ground.
+- Settings: the first setting is much higher (General at 1440x900: 300px down to 197px). A pane no longer repeats its name beside the list, its buttons sit on the section row, a lone open first section draws no heading, Peek joins Pop out and Expand all, and on a phone the search box takes the room while you type in it.
+- Settings panes: dates and clock say "Automatic", one package notice at a time on Models, the log's notice is grey like the rest, and the chosen pane in the list reads in the accent.
+- The Midnight palette is navy and moonlight: its gold accent is now a slate blue.
+- Library Skills cards are a name, a line and Changes notes where it does; press a card for its steps and tools. A missing model is said once, the background workers follow the list, and Skill logs rests folded until there is a run.
+- Library images show their name at rest; when it was added and where it is used come on hover or focus, and in the ⋯.
+- An empty Library page starts near the top, keeps its one filled button in the bar at the top, and dims search, sort and filter until there is something to find.
+- Library, All and Contents are calmer: cards are one height a row, the filter chips are plain words until chosen, a run of the same time is said once, Contents uses two text sizes on one left edge a column, and its rail has air and whole focus rings.
+- The turning ring in a quiet button that is working is the accent colour again, like every other ring; it had gone grey with the icons.
+- The Guide without a model: "how do I search by tag", what leaves your computer, sums and what Ask can read open on the sentence that answers them again.
 - Graph: picking a layout while the map is still moving no longer breaks the minimap's lines for a moment.
 - Graph: a map of thousands of notes pauses less while it first settles, because the names are prepared a few at a time.
 - Graph: the map's top bar is the head of its card like every other page's, and its `?` follows the count of notes. On a phone it stays in the `⋯` menu.

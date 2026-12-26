@@ -31,7 +31,7 @@
   //: rule pass and asks a model for more, "needs" cannot run without one (the bench compares installed models).
   const LEARNED_SWITCH_COPY = {
     night_shift: ["Night shift", "Reads notes you have added or changed and works out what they claim.", "better"],
-    margin_reader: ["Margin reader", "Adds notes in the margin of a note as you read it.", "works"],
+    margin_reader: ["Margin reader", "Shows earlier notes beside what you are writing.", "works"],
     open_questions: ["Open questions", "Collects the questions your notes leave unanswered.", "better"],
     resurfacing: ["Resurfacing", "Brings notes you have not looked at in a while back to the dashboard.", "works"],
     evidence_checks: ["Evidence checks", "Shows each sentence of an answer beside the passage in your notes it came from.", "works"],

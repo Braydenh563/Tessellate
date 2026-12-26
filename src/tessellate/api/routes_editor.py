@@ -15,6 +15,7 @@ from sqlalchemy.orm import Session
 from tessellate.ai import facts, margin
 from tessellate.core import deps
 from tessellate.core.config import user_now
+from tessellate.core.database import Document, Entry
 from tessellate.core.deps import get_session
 
 router = APIRouter(prefix="/editor", tags=["editor"])
@@ -31,23 +32,32 @@ class ReadBody(BaseModel):
     judge: bool = False
 
 
+def _writing_private(session: Session, body: ReadBody) -> bool:
+    """Whether the words sent are a private note's or document's: read against the notebook here, never sent to a model."""
+    entry = session.get(Entry, body.entry_id) if body.entry_id else None
+    document = session.get(Document, body.document_id) if body.document_id else None
+    return bool((entry and entry.is_private) or (document and document.is_private))
+
+
 @router.post("/read")
 def read(body: ReadBody, session: Session = Depends(get_session)) -> dict:
     config = deps.get_config()
     if not facts.enabled(config, "margin_reader"):
         return {"cards": [], "judged": False, "off": True}
-    provider, model = None, ""
-    if body.judge:
+    provider, model, embeddings = None, "", None
+    private = _writing_private(session, body)
+    if body.judge and not private:
         try:
             candidate = deps.get_ollama()
             if candidate.is_running():
                 provider, model = candidate, deps.get_model_manager().utility_model()
         except Exception:  # noqa: BLE001  # no model is the fast path, not an error
             provider = None
-    try:
-        embeddings = deps.get_embeddings()
-    except Exception:  # noqa: BLE001
-        embeddings = None
+    if not private:
+        try:
+            embeddings = deps.get_embeddings()
+        except Exception:  # noqa: BLE001  # words alone answer
+            embeddings = None
     result = margin.read(
         session,
         body.paragraph,

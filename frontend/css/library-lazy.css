@@ -108,6 +108,11 @@
   margin-bottom: var(--space-3);
 }
 
+/* The chips repeat the sub-tabs above with counts, so they are plain words until one is chosen (L-ui-modernisation-6963). */
+#tab-library .library-chip:not(.active, :hover, :focus-visible) {
+  background: transparent;
+}
+
 /* Activity answers "what did I do", not "what kind of thing is this", the
    other ten chips all filter by kind, so it sat among them looking like an
    eleventh kind rather than the different question it actually is. Set
@@ -128,15 +133,6 @@
 .library-chip-activity {
   padding-left: calc(var(--space-5) + var(--space-2));
   border-left: 1px solid var(--border);
-}
-
-.library-grid {
-  /* How wide a card's spine is. One value, so the seven kind-colours below
-     cannot drift apart: see the note on the spine. */
-  /* One column top to bottom; more are dealt by script (`libraryColumnCount`,
-     `.library-columns`), which reads this gap. A CSS-columns fallback read a
-     one-column deal down two or more columns (L-world-class-958). */
-  column-gap: var(--space-6);
 }
 
 .library-card {
@@ -243,7 +239,7 @@
 .library-card-preview code {
   font-size: 0.92em;
   padding: 0 0.2em;
-  border-radius: var(--radius-sm);
+  border-radius: var(--radius-md);
   background: var(--chip-bg);
 }
 
@@ -528,8 +524,8 @@
   margin-bottom: var(--space-6);
 }
 
-/* The cards are dealt into columns once they are here: until then their placeholders stand in as many. */
-.library-grid[aria-busy="true"]:not(.library-list, .library-columns, .library-file-rows) {
+/* Placeholders stand in the grid's columns. */
+.library-grid[aria-busy="true"]:not(.library-list, .library-file-rows) {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(min(17rem, 100%), 1fr));
 }
@@ -593,25 +589,9 @@ body.scroll-top-visible .library-view-section {
   align-content: start;
 }
 
-/* With nothing in it, its empty state sits in the middle of that room. */
-:is(.library-view-section, #wb-boards-landing) > section.card:has(> .empty-state:not(.hidden), .recordings-empty, .contacts-empty) {
-  display: flex;
-  flex-direction: column;
-  align-items: stretch; /* Files starts its columns at the top: its bar stopped at 970 of 1424px here */
-
-  & > .empty-state,
-  & .recordings-empty,
-  & .contacts-empty {
-    margin-block: auto;
-  }
-
-  /* These two draw theirs as the list's one row. */
-  & > .beside-list:has(> :is(.contacts-list, .recordings-list)),
-  & > .beside-list > :is(.contacts-list, .recordings-list) {
-    display: flex;
-    flex: 1 0 auto;
-    flex-direction: column;
-  }
+/* Nothing to find, sort or filter yet (`nounCount.dock`). */
+.dock .dock-group[inert] {
+  opacity: 0.45;
 }
 
 /* AI skills overrides the rule above rather than using it: reported "the ai
@@ -737,6 +717,9 @@ body.scroll-top-visible #library-view-skills {
     flex-direction: column;
     gap: var(--space-2);
   }
+  #tab-library .library-filters {
+    margin-block: calc(var(--space-3) * -1) 0;
+  }
 }
 
 /* **The map's font** (MINDMAP_PLAN.md §13e's remainder). One face for every
@@ -806,16 +789,12 @@ body.scroll-top-visible #library-view-skills {
   box-shadow: none;
 }
 
-#library-grid.library-columns > .library-col > .library-card {
-  margin-bottom: 0;
-}
-
 .library-grid:not(.library-list) .library-card > .library-card-thumb {
   width: calc(100% + var(--space-6) * 2);
   max-width: none;
   height: 8rem;
   margin: calc(var(--space-6) * -1) calc(var(--space-6) * -1) 0;
-  border-radius: calc(var(--radius-lg) - 1px) calc(var(--radius-lg) - 1px) 0 0;
+  border-radius: var(--radius-lg) var(--radius-lg) 0 0;
   border-bottom: 1px solid var(--border);
 }
 
@@ -859,14 +838,27 @@ body.scroll-top-visible #library-view-skills {
 /* 5. The boards grid is the same reading order by the simpler means: its
       cards are one height (a picture of fixed size and a line of facts), so
       a row-major grid packs them as tightly as the masonry did. */
+#library-grid:not(.library-list),
 #library-boards-grid:not(.library-list) {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(17rem, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(17rem, 100%), 1fr));
   gap: var(--space-6);
 }
 
-#library-boards-grid:not(.library-list) > .library-card {
+#library-grid:not(.library-list) > .library-card,
+#library-grid:not(.library-list) > .skeleton,
+#library-boards-grid:not(.library-list) > .library-card,
+#library-boards-grid:not(.library-list) > .skeleton {
   margin-bottom: 0;
+}
+
+#library-grid > .list-window-sentinel {
+  grid-column: 1 / -1;
+}
+
+/* A run of one time says it once; hover and focus show the rest. */
+.library-card-when-repeat:not(:hover, :focus-within) .library-card-when {
+  opacity: 0;
 }
 
 /* **The first load holds still** (the owner, 2026-12-25: "the first load of the boards library tab is a bit funky"): what
@@ -879,7 +871,6 @@ body.scroll-top-visible #library-view-skills {
 }
 #library-boards-grid:not(.library-list) > .skeleton {
   height: 17.9rem;
-  margin-bottom: 0;
 }
 #library-boards-filter:empty {
   min-height: calc(var(--control-h) + 2 * var(--ring-room));
@@ -981,15 +972,10 @@ body.scroll-top-visible #library-view-skills {
   font-size: var(--text-md);
 }
 
-/* A note has no title and no filename, its own words are the only way to
-   recognise it, so three lines was showing a third of what the card had room
-   for. Reported as "I can't see a lot of the response in the cards". Eight,
-   with the server sending 420 characters rather than 160 to fill them. The
-   other kinds keep three: a document has a title, a file has a name, and their
-   preview is a reminder rather than the thing itself. */
+/* A note has no title and no filename, so it shows a line more than the other kinds, clipped to keep the rows even. */
 .library-note .library-card-preview {
-  -webkit-line-clamp: 8;
-  line-clamp: 8;
+  -webkit-line-clamp: 4;
+  line-clamp: 4;
 }
 
 .library-card-meta {
@@ -2613,7 +2599,7 @@ button.outline-twist:focus-visible {
   column-gap: var(--row-gap);
   padding-top: var(--space-1);
   padding-bottom: 0;
-  padding-left: calc(3 * var(--space-3) + 2em);
+  padding-left: calc(3 * var(--space-3) + 2em - 1px); /* under the heading's name, less the row's border */
   row-gap: var(--row-gap);
 }
 
@@ -2940,11 +2926,6 @@ math .math-cancel {
   display: block;
 }
 
-.skill-card .skill-card-facts > button.skill-fact-toggle:is(:hover, :focus-visible, [aria-expanded="true"]) {
-  background: var(--ghost-btn-bg);
-  color: var(--ink);
-}
-
 /* from 00-tokens-shell.css (L-ui-modernisation-51) */
 /* The caption becomes the rename field in place, so the field has to occupy
    exactly the caption's box: a full-width input that changed the tile's
@@ -3167,12 +3148,6 @@ math .math-cancel {
 
 /* --- moved from the boot sheets for L-ui-modernisation-51 (cascade-blocked rules: where a later rule of equal specificity wrote the same property,  keeps that rule winning; boot order kept) --- */
 /* from 07-whiteboard-misc.css (L-ui-modernisation-51) */
-/* The caret says which way it will go, by turning, never by colour alone. */
-.skill-card .skill-fact-toggle > .ph-trail {
-  margin-inline-start: 0;
-  transition: rotate var(--ui-base) var(--ease-out);
-}
-
 /* --- moved from the boot sheets for L-ui-modernisation-51 (cascade-blocked rules: where a later rule of equal specificity wrote the same property,  keeps that rule winning; boot order kept) --- */
 
 /* **18rem was still enough to double the row.** Reported on 2026-09-13:
@@ -4393,19 +4368,6 @@ math .math-cancel {
   padding-left: 0;
 }
 
-/* from 09-editor.css (L-ui-modernisation-51) */
-.doc-margin-cards {
-  display: grid;
-  gap: var(--space-2);
-  --doc-margin-offset: 0px;
-}
-
-@media (min-width: 1100px) {
-.doc-margin-cards {
-  margin-top: var(--doc-margin-offset);
-}
-}
-
 /* from 09-editor.css */
 .doc-prop-value {
   display: flex;
@@ -4428,19 +4390,6 @@ math .math-cancel {
   display: block;
   margin-top: var(--space-1);
   margin-left: auto;
-  font-size: var(--text-sm);
-  color: var(--muted);
-}
-
-.doc-margin-card-text {
-  margin: 0;
-  font-size: var(--text-sm);
-  color: var(--text);
-  overflow-wrap: anywhere;
-}
-
-.doc-margin-card-reason {
-  margin: 0;
   font-size: var(--text-sm);
   color: var(--muted);
 }
@@ -4520,9 +4469,6 @@ math .math-cancel {
   height: 100%;
   object-fit: cover;
   display: block;
-}
-
-@media (hover: none) {
 }
 
 /* A map's facts and its look (`wbInfoDialog`): the same head, no foot. */
@@ -4711,9 +4657,6 @@ mark.text-highlight-yellow { background: var(--warn-soft); }
   margin: var(--space-1) 0 var(--space-3) calc(var(--space-3) + var(--space-4));
   padding-left: var(--space-4);
   border-left: 1px solid var(--divider);
-}
-
-@media (hover: none) {
 }
 
 .doc-prose-empty p {
@@ -5405,6 +5348,42 @@ mark.text-highlight-yellow { background: var(--warn-soft); }
   border-radius: var(--radius-md);
   transition: transform var(--ui-slow) var(--ease-out), border-color var(--ui-fast) var(--ease-out);
 }
+/* The name opens the card and covers it (`.card-open`); what else can be pressed or read sits above the cover. */
+.skill-card {
+  position: relative;
+  isolation: isolate;
+}
+.skill-card-open {
+  display: block;
+  width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  text-align: start;
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: 0;
+  padding: 0;
+  box-shadow: none;
+}
+/* A pressed button shrinks (`scale`), which would pull the cover in from under the pointer before the click lands. */
+button.skill-card-open.card-open:active:not(:disabled),
+button.skill-card-open.card-open {
+  min-block-size: 0;
+  scale: none;
+  background: none;
+}
+.skill-card .skill-card-quick,
+.skill-card .skill-card-more,
+.skill-card .skill-fact-panel {
+  position: relative;
+  z-index: 2;
+}
+.skill-card:has(.skill-card-open:focus-visible) {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
 .skill-card-title {
   margin: 0;
   font-weight: 600;
@@ -5701,27 +5680,6 @@ textarea.has-gutter {
 
 .skill-card .skill-card-facts > :is(.chip, button).skill-fact > .ph-lead {
   margin-inline-end: 0;
-}
-
-.skill-card .skill-card-facts > button.skill-fact-toggle {
-  cursor: pointer;
-}
-
-.skill-card .skill-fact-toggle[aria-expanded="true"] > .ph-trail {
-  rotate: 180deg;
-}
-
-@media (pointer: coarse) {
-.skill-card .skill-card-facts > button.skill-fact-toggle {
-    position: relative;
-  }
-
-.skill-card .skill-card-facts > button.skill-fact-toggle::after {
-    content: "";
-    position: absolute;
-    inset: calc((var(--skill-fact-h) - var(--target-min)) / 2) 0;
-  }
-
 }
 
 .skill-fact-list-tools > li {
@@ -6056,9 +6014,6 @@ input.doc-title-input::placeholder {
 }
 
 /* From 05-sidebars-themes.css */
-@media (max-width: 819.98px) {
-}
-
 @media (pointer: coarse) {
 .cm-md-callout-kindbtn,
 .cm-md-callout-fold {
@@ -6201,6 +6156,37 @@ input.doc-title-input::placeholder {
 }
 .doc-statusbar-spacer {
   flex: 1 1 auto;
+}
+/* "Treat as Python", once, in the bar's empty room (L-documents-8501). On a phone only the file type stays beside it. */
+.doc-python-offer {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+}
+@media (hover: hover) {
+  .doc-python-offer > button {
+    min-height: 0;
+    height: var(--target-min);
+  }
+}
+@media (max-width: 599.98px) {
+  .doc-python-offer {
+    flex-shrink: 1;
+    min-width: 0;
+  }
+  .doc-python-offer > .doc-statusbar-button {
+    flex: 0 1 auto;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    padding-inline: var(--space-2);
+  }
+  .doc-statusbar.is-offering > :where(.doc-statusbar-item):is(.doc-statusbar-item, #doc-indent-slot),
+  .doc-statusbar.is-offering > :where(.doc-margin):is(.doc-margin, #doc-indent-slot),
+  .doc-statusbar.is-offering > #doc-indent-slot {
+    display: none;
+  }
 }
 
 @media (hover: none) {
@@ -6959,48 +6945,162 @@ Every other embed in this editor draws an *object* through the renderer
   border-left: var(--quote-bar);
 }
 
+/* The margin reader (margin-reader.js): earlier notes beside the words being written. The text never moves for
+   it, so it takes only room that is empty: `.is-beside` stands right of the words, level with the paragraph,
+   `.is-line` is one line in the bar at the foot. Quiet `--surface-2` groups with no border, a reading beside the
+   text and never a panel that competes with it. */
+.doc-margin.hidden {
+  display: none;
+}
+/* Out of the row before it is placed too: in it for one frame, it squeezed the text it was measured against. */
+.doc-margin:not(.is-line) {
+  position: absolute;
+}
 .doc-margin-card {
   display: grid;
-  gap: var(--space-1);
-  padding: var(--space-3);
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--space-1) var(--space-2);
+  padding: var(--space-2) var(--space-3);
   border-radius: var(--radius-md);
   background: var(--surface-2);
+  pointer-events: auto;
+}
+.doc-margin-card[hidden] {
+  display: none;
+}
+.doc-margin-open {
+  grid-column: 1 / -1;
+  display: block;
+  min-width: 0;
+  min-height: 0;
+  height: auto;
+  padding: 0;
+  border: 0;
+  background: none;
+  box-shadow: none;
+  color: var(--text);
+  font-size: var(--text-sm);
+  font-weight: 400;
+  line-height: 1.4;
+  text-align: start;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.doc-margin-open:is(:hover, :focus-visible):not(:disabled) {
+  border-radius: var(--radius-sm);
+  background: none;
+  color: var(--accent-text);
+}
+.doc-margin-open .chip {
+  margin-inline-end: var(--space-1);
+}
+.doc-margin-card-title {
+  font-weight: 600;
+}
+.doc-margin-card-text,
+.doc-margin-card-reason {
+  color: var(--muted);
+}
+.doc-margin-card-reason {
+  margin: 0;
+  font-size: var(--text-sm);
+  line-height: 1.35;
+}
+.doc-margin-card-actions {
+  align-self: end;
+  display: flex;
+  gap: var(--space-1);
+}
+.doc-margin.is-beside {
+  pointer-events: none;
+  animation: doc-margin-in var(--ui-slow) var(--ease-out) both;
+}
+@keyframes doc-margin-in {
+  from { opacity: 0; }
+}
+.doc-margin.is-beside .doc-margin-cards {
+  display: grid;
+  gap: var(--space-2);
+}
+.doc-margin.is-beside .doc-margin-open {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 5;
+  overflow: hidden;
+}
+.doc-margin-open > .doc-margin-glyph {
+  margin-inline-end: var(--space-2);
+}
+.doc-margin.is-beside .doc-margin-glyph {
+  display: none;
+}
+.doc-margin-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-inline: var(--space-3) 0;
+  color: var(--muted);
+  font-size: var(--text-sm);
+  gap: 0;
+  white-space: nowrap;
+}
+.doc-margin-head > button {
+  pointer-events: auto;
+}
+/* The one line: the bar's own empty room, so the bar stays the height it was. */
+.doc-margin.is-line {
+  flex: 1 1 0;
+  min-width: 0;
+}
+.doc-margin.is-line .doc-margin-head,
+.doc-margin.is-line .doc-margin-card-reason {
+  display: none;
+}
+.doc-margin.is-line .doc-margin-card:not([hidden]) {
+  display: flex;
+  padding: 0 0 0 var(--space-2);
+}
+.doc-margin.is-line .doc-margin-open {
+  flex: 0 1 auto;
+  align-self: stretch;
+  align-content: center;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.doc-margin.is-line .doc-margin-card-actions {
+  flex: none;
+}
+.doc-statusbar:has(> .doc-margin.is-line:not(.hidden)) > .doc-statusbar-spacer {
+  display: none;
+}
+.doc-statusbar.is-whispering > [class]:not(.doc-margin, #doc-type-slot, #doc-read-stop) {
+  display: none;
+}
+/* A note's foot with no room beside its buttons keeps a line for it: the word count at rest. */
+.note-edit-foot.is-tight > .note-edit-count,
+.note-edit-foot.is-tight > .doc-margin {
+  order: -1;
+  display: flex;
+  flex: 1 0 100%;
+  align-items: center;
+  min-height: var(--control-h);
+}
+.note-edit-foot.is-tight > .doc-margin.hidden,
+.note-edit-foot.is-tight:has(> .doc-margin.is-line:not(.hidden)) > .note-edit-count {
+  display: none;
+}
+.note-edit-foot.is-tight .doc-margin-cards {
+  flex: 1 1 auto;
+  min-width: 0;
 }
 
 /* --- the Library, second pass: cards in reading order, one anatomy ----------
-   docs/roadmap/agent-remaining/pass2.md, findings 1 to 4, measured at 1440 in
-   Quiet on a seeded notebook.
-   1. The cards are dealt into columns in order (library.js
-      `libraryColumnCount`): the grid is a row of `.library-col`s, each a
-      column of cards with the grid's own gap, and the incremental
-      renderer's sentinel takes a line of its own under them, or it would
-      sit at the top of the row and ask for the next chunk forever.
-   2. The picture on a card bleeds to the card's three top edges. Two rules
-      had disagreed: one bled it with a negative margin, a later one set its
-      width to 100%, and together they drew it 48px narrower than the card,
-      flush left, with a hole on the right.
-   3. A category is the note meta row's: a dot in the category's colour and
-      the name in ink. An unset one is left out (library.js). */
-#library-grid.library-columns {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: flex-start;
-  row-gap: 0;
-}
-
-#library-grid.library-columns > .library-col {
-  flex: 1 1 0;
-  min-width: 0;
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-6);
-}
-
-#library-grid.library-columns > .list-window-sentinel {
-  flex: 0 0 100%;
-  list-style: none;
-}
-
+   docs/roadmap/agent-remaining/pass2.md, findings 1 to 4.
+   1. Cards are a plain grid, read across, one height a row (L-ui-modernisation-6963).
+   2. The picture on a card bleeds to the card's three top edges.
+   3. A category is the note meta row's: a dot and the name; an unset one is left out (library.js). */
 /* 4. A board or map card put its kind icon on a row of its own above the
       title, a 20px line that said nothing the picture under it does not.
       The icon leads the title, as it does on every other card. */
@@ -7482,39 +7582,6 @@ Every other embed in this editor draws an *object* through the renderer
 .doc-block-bar .doc-block-kind {
   background: color-mix(in srgb, var(--callout-accent) 18%, transparent);
   color: var(--callout-accent);
-}
-
-.doc-margin-card-head {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-1);
-}
-
-.doc-margin-card-actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-1);
-}
-
-/* The margin reader in a note's edit form: the document's column, laid under
-   the text as a row of cards (two classes outrank `.doc-margin` without
-   !important). */
-.doc-margin.note-edit-margin {
-  flex: none;
-  max-height: 14rem;
-  margin-top: var(--space-2);
-  padding: var(--space-2) 0 0;
-  border-left: 0;
-  border-top: 1px solid var(--divider);
-}
-
-.doc-margin.note-edit-margin.hidden {
-  display: none;
-}
-
-.note-edit-margin .doc-margin-cards {
-  grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
-  margin-top: 0;
 }
 
 @media (max-width: 599.98px) {
@@ -8195,11 +8262,6 @@ Every other embed in this editor draws an *object* through the renderer
 
 #skills-empty {
   margin-top: var(--space-6);
-}
-
-/* Where Run would be when it cannot be pressed: the reason, quieter than an action, and the way to the fix. */
-.skill-card-quick > button.skill-card-gate.ghost {
-  color: var(--muted);
 }
 
 .log-detail {
@@ -17350,6 +17412,19 @@ button.wb-present-handle.card.glass:is(:hover, :focus-visible) {
   white-space: nowrap;
 }
 
+/* At rest a picture is its name (L-ui-modernisation-6964): the facts come with the pointer or focus, and under a finger they are in the ⋯. */
+@media (hover: hover) {
+  .library-image-tile:not(:hover, :focus-within, :has([aria-expanded="true"])) .library-image-meta {
+    opacity: 0;
+  }
+}
+
+@media (hover: none) {
+  .library-image-tile .library-image-meta {
+    display: none;
+  }
+}
+
 /* The date is whole; where it is used gives way. */
 .library-image-meta > span:last-of-type {
   min-width: 0;
@@ -17641,17 +17716,6 @@ button.library-image-text:is(:hover, :focus-visible) {
     min-block-size: var(--target-min);
   }
 
-  /* The chip stays small; what a finger can press reaches past it. */
-  .skill-card-facts > .skill-fact-toggle {
-    position: relative;
-  }
-  .skill-card-facts > .skill-fact-toggle::after {
-    content: "";
-    position: absolute;
-    inset: 50% 0 auto;
-    block-size: var(--target-min);
-    translate: 0 -50%;
-  }
 }
 
 /* On a phone the site's mark heads the facts, as a kind's mark does on All, and the name has the width. */
@@ -17993,6 +18057,19 @@ button.library-image-text:is(:hover, :focus-visible) {
 .contents-heading > .contents-dot {
   margin-inline: 0.2em;
 }
+.contents-heading > .category-mark {
+  justify-content: center;
+  width: 1rem;
+}
+/* Two sizes on the page: a title or a heading, and everything quieter under them. */
+.contents-heading-name {
+  font-size: var(--text-lg);
+}
+.contents-count,
+.contents-heading-row,
+.contents-row .library-file-meta {
+  font-size: var(--text-sm);
+}
 .contents-row .contents-label {
   font-size: var(--text-lg);
   font-weight: 500;
@@ -18018,7 +18095,7 @@ button.library-image-text:is(:hover, :focus-visible) {
 .contents-more > .contents-label {
   min-height: var(--target-min);
   padding-inline: calc(var(--space-3) + 1px) var(--space-3); /* a row's border */
-  font-size: var(--text-md);
+  font-size: var(--text-sm);
 }
 .contents-rail {
   flex: 0 0 auto;
@@ -18026,6 +18103,9 @@ button.library-image-text:is(:hover, :focus-visible) {
   top: 3.5rem;
   display: flex;
   flex-direction: column;
+  /* A ring's room inside its own scroll box, and air between the buttons (L-ui-modernisation-8251). */
+  gap: var(--space-1);
+  padding: var(--ring-room);
   width: 10.75rem;
   margin-top: var(--space-4);
   max-height: calc(100dvh - 9rem);
@@ -18033,7 +18113,7 @@ button.library-image-text:is(:hover, :focus-visible) {
   scrollbar-width: none;
 }
 .contents-rail.is-letters {
-  width: var(--target-min);
+  width: calc(var(--target-min) + 2 * var(--ring-room));
 }
 .contents-rail-jump {
   flex: none;

@@ -75,7 +75,8 @@
 #settings-modal .dock > .dock-actions ~ .settings-reset-section {
   margin-inline-start: 0;
 }
-#settings-modal :is(.select-shell > .setting-reset, .select-shell + .setting-reset) {
+#settings-modal .select-shell > .setting-reset,
+#settings-modal .select-shell + .setting-reset {
   margin-inline-start: var(--space-2);
 }
 /* A form row keeps its reset's slot from 820 up (L416): the Bin row at 820
@@ -137,8 +138,8 @@
   color: var(--ink);
 }
 
-/* The jump list says the pane's name, so the phone band hides the title
-   (`.jump-echo`). A pane whose dock held only that title was left a blank
+/* The list beside a pane, the jump list on a phone, says its name, so the
+   title is not drawn again (`.jump-echo`). A pane whose dock held only that title was left a blank
    bordered bar under the nav (Settings, Models at half width; the owner's
    22-10 screenshot). With nothing left in it the dock goes too.
    Both are clipped (the visually-hidden recipe), never `display: none`: a
@@ -153,18 +154,70 @@
   clip-path: inset(50%);
   border: 0;
 }
-@media (max-width: 819.98px) {
-  #settings-modal h3.jump-echo {
-    position: absolute;
-    inline-size: 1px;
-    block-size: 1px;
-    margin: -1px;
+#settings-modal h3.jump-echo {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+/* From 820px the head keeps no row either (L-ui-modernisation-8250): what it still holds, a '?' and the pane's
+   actions, stands over the end of the jump row, stuck with it. Below 820 the rules after this block say. */
+@media (min-width: 820px) {
+  #settings-modal .settings-section:not(.page-staying) > .dock.settings-pane-title:has(h3.jump-echo):has(
+    > .dock-actions, > .settings-reset-section, [data-help-for]) {
+    height: 0;
+    min-height: 0;
+    margin: 0;
     padding: 0;
-    overflow: hidden;
-    clip-path: inset(50%);
-    white-space: nowrap;
+    border: 0;
+    overflow: visible;
+    flex-wrap: nowrap;
+    justify-content: flex-end;
+    align-items: flex-start;
+    background: none;
+    backdrop-filter: none;
+    box-shadow: none;
+    z-index: calc(var(--layer-stuck) + 1);
+    & > [class], & > [data-help-for] { flex: none; }
+    & > .dock-identity { margin-inline-start: auto; }
+    & > .dock-actions { margin-inline-start: 0; }
+  }
+  #settings-modal .settings-section.pane-head-over > :is(.dock.settings-pane-title ~ .pane-tabs-bar, .dock.settings-pane-title + :not(.pane-tabs-bar)) {
+    padding-inline-end: var(--pane-head-w);
+  }
+  /* Peek holds the head's buttons in the clear while the pane behind them is faded. */
+  #settings-modal.peeking .dock.settings-pane-title > .dock-actions {
+    background: color-mix(in srgb, var(--card) 88%, transparent);
+    border-radius: var(--radius-md);
+  }
+  /* The row under it starts where the head did, so tabs and buttons share a middle line. */
+  #settings-modal .settings-section.pane-head-over > .dock.settings-pane-title + * {
+    margin-top: 0;
   }
 }
+/* The head of a lone open first section, clipped (`fold-echo`): the recipe, so it stays a summary and a heading. */
+#settings-modal details.fold-echo[open] {
+  position: relative;
+}
+#settings-modal details.fold-echo[open] > summary:not(:focus-visible) {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+/* The group's '?' keeps its corner, and the first row under it stops short of it. */
+#settings-modal .fold-help-wrap > .fold-echo[open] > :is(summary:not(:focus-visible) + :not(.help-body), summary:not(:focus-visible) + .help-body + *) {
+  padding-inline-end: var(--control-h-lg);
+}
+
 /* A dock left holding only its actions gives the row up: the dock shrinks
    to nothing, the actions sit at the pane's top right and the intro line
    leaves room for them (Memory at 390px: the dock was 62px tall for one 44px
@@ -212,6 +265,19 @@
     position: static;
     margin-inline-start: auto;
     padding-block: var(--ring-room);
+  }
+}
+
+/* Eleven jump tabs need the row: on the same line, Appearance's buttons keep their glyphs and give up their
+   words (each stays the button's name, and its title says it). */
+@media (min-width: 820px) {
+  #settings-appearance.pane-head-over > .dock #settings-peek,
+  #settings-appearance.pane-head-over > .dock :where([data-pop-out]):is([data-pop-out], #settings-peek),
+  #settings-appearance.pane-head-over > .dock :where(.settings-fold-all):is(.settings-fold-all, #settings-peek) {
+    min-width: var(--target-min);
+    padding-inline: 0;
+    font-size: 0;
+    & > .ph { font-size: var(--text-lg); margin: 0; }
   }
 }
 
@@ -1673,4 +1739,40 @@
 #settings-appearance .settings-group > summary + .fold-help-wrap,
 #settings-appearance .advanced-css > summary {
   margin-top: 0;
+}
+
+/* "Peek": let go of the settings panel so a colour change can be judged on the
+   page behind it (INBOX 780, the owner: improve the opacity of Peek). It was a
+   25% ground with a 6px blur and everything on it at full strength, so the app
+   behind read as frosted glass under a busy page of controls. Now the ground is
+   14% with no blur, and the body of the panel (its sections, its controls) goes
+   to 32% opacity, eased (22% and 8% read slightly too see-through, the owner
+   2026-10-11); the head keeps its full strength, because Peek, the
+   title and the way out live there and must stay findable. */
+/* Won by the id, not by `!important`: `#settings-modal > .modal-card` gives
+   the card its opaque ground at (1,1,0), and the one overlay that peeks is
+   the settings modal (`setSettingsPeek`), so these name it. */
+#settings-modal.peeking {
+  background: transparent;
+}
+#settings-modal.peeking .modal-card {
+  opacity: 1;
+  background: color-mix(in srgb, var(--card) 14%, transparent);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  border-width: 1px;
+  border-style: solid;
+  box-shadow: none;
+}
+#settings-modal .modal-card > .modal-body > .modal-nav,
+#settings-modal .modal-content > * > :not(.settings-pane-title) {
+  transition: opacity var(--ui-base) var(--ease-out);
+}
+.modal-overlay.peeking .modal-card > .modal-body > .modal-nav,
+.modal-overlay.peeking .modal-content > * > :not(.settings-pane-title) {
+  opacity: 0.32;
+}
+.modal-overlay.peeking .modal-card > .dialog-head {
+  background: color-mix(in srgb, var(--card) 88%, transparent);
+  border-radius: var(--radius-md);
 }

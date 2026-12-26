@@ -1098,7 +1098,8 @@
 }
 
 /* The kinds' palettes are one Add button and the same sheet a phone gets (diagram-touch.js `wire`): thirteen tiles do not fit a row. */
-.dgm-addlist :is(.dgm-palette, .dgm-lib-hint) {
+.dgm-addlist .dgm-palette,
+.dgm-addlist .dgm-lib-hint {
   display: none;
 }
 
@@ -1844,7 +1845,8 @@
 
 .dgm-dialog[data-view="source"] .dgm-dock,
 .dgm-dialog[data-view="source"] .dgm-split-handle,
-.dgm-dialog[data-view="source"] :is(.dgm-pane, .dgm-listcol) {
+.dgm-dialog[data-view="source"] .dgm-pane,
+.dgm-dialog[data-view="source"] .dgm-listcol {
   display: none;
 }
 
@@ -2440,7 +2442,8 @@
 }
 
 @media (min-width: 600px) {
-  .dgm-body.dgm-fold-left > :is(.dgm-listcol, .dgm-split-handle),
+  .dgm-body.dgm-fold-left > .dgm-listcol,
+.dgm-body.dgm-fold-left > .dgm-split-handle,
   .dgm-body.dgm-fold-right > .dgm-stage,
   .dgm-body.dgm-fold-right > .dgm-split-handle {
     display: none;

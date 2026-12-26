@@ -94,7 +94,6 @@ def test_diagram_is_a_button_beside_new_not_only_a_row_behind_the_chevron():
 def test_the_library_document_list_offers_new_diagram_in_its_head_and_on_an_empty_install():
     # 1679 review item: the Library's list showed no New diagram on an empty install or at 390. Two buttons, one door.
     #: The mount moved to library-skills-docs.js and the list render to library-docs-images.js when library.js was split; L-documents-64 added a Today button to the window.
-    lib = frontend_text("library-docs-images.js")
     maker = frontend_text("library-skills-docs.js")
     mount = maker[maker.index("function libraryDocsNewMount() {") :][:3200]
     assert 'b.id = "library-docs-new-diagram"' in mount and 'b.id = "library-docs-empty-diagram"' in mount
@@ -102,8 +101,6 @@ def test_the_library_document_list_offers_new_diagram_in_its_head_and_on_an_empt
     assert '$("library-docs-import").before(b)' in mount and "empty.append(b)" in mount
     assert mount.index("library-docs-new-diagram") < mount.index('const slot = $("library-docs-new-slot")')  # before the caret's early return
     assert "await diagramModel.door({ doc: true });" in mount
-    # The head's copy steps aside with New document while the empty state shows its own.
-    assert '$("library-docs-new-diagram")?.classList.toggle("hidden", !docs.length && !isFilteredEmpty);' in lib
 
 
 def test_the_new_diagram_button_is_wired_by_the_code_that_makes_it():

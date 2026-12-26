@@ -703,6 +703,8 @@ paletteCommands.captureRows = function () {
 paletteCommands.restRows = function () {
   const was = ["screensaver", "screen saver", "lock screen picture", "lock screen scene"];
   return [
+    //: The margin reader loads with the editors: before it is here there is no note to go to.
+    { label: "ph:notepad Go to the earlier note", keywords: "margin whisper reader related notes beside writing", about: "To the note beside what you are writing, and back.", chord: "marginNote", act: () => (globalThis.marginGo ? marginGo() : toast("No earlier note beside this paragraph.", "info")) },
     { label: "ph:lock Lock Tessellate", about: "Close the notebook until the password is typed again.", act: lockNow },
     { label: "ph:moon-stars Start screensaver", quick: "screensaver", was, keywords: "screen saver lock picture companion home clock idle rest night", about: "A quiet scene over the whole window; any key or touch ends it.", chord: "screensaver", act: () => screensaverDo("start") },
     { label: "ph:frame-corners View background", keywords: "animated background art wallpaper alone only without ui interface hide everything clean full screen see zen relax enjoy", about: "The background and the bottom bar, nothing else; Exit or any key brings the app back.", chord: "viewBackground", act: () => screensaverDo("view") },

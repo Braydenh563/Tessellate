@@ -518,91 +518,31 @@ function skillCard(skill, lastRun) {
   desc.className = "skill-card-desc muted";
   desc.textContent = skill.description || "No description.";
 
-  // **What running this will actually do.** The missing half of the old card:
-  // a skill is a thing you are about to let edit your notebook, and "how many
-  // steps" and "which tools" are the two facts that decide whether you want
-  // to. Only shown when there is something to say, a one-shot prompt skill
-  // has neither, and a row of zeroes is noise.
+  //: **At rest a card is its name, its line and the one fact that decides whether to press Run** (L-ui-modernisation-6966): does
+  //: it write to the notebook. `changes` comes from the server (the skill's tools against the write set). Steps, tools and inputs
+  //: are behind the opened card: the name is its opener and covers the card (`.card-open`).
   const facts = document.createElement("div");
   facts.className = "skill-card-facts";
-  const steps = (skill.steps || []).length;
-  const tools = (skill.tools || []).length;
-  const inputs = (skill.inputs || []).length;
-  //: **A toggle in the row, its list under the row** (INBOX 450). Steps and
-  //: tools were `<details>` inside the facts row, so the row mixed a 20px
-  //: chip with two 22px disclosures on two baselines, and an open one put its
-  //: list *inside* the row: "3 steps" opened and "4 tools" was pushed onto a
-  //: line of its own under it. Now every fact is one height on one line, a
-  //: toggle is a button carrying `aria-expanded`, and what it opens is a
-  //: panel after the row, the card's full width, so the row never moves.
-  //: Both may be open; they stack in the row's order.
-  const panels = [];
-  const expandableFact = (count, noun, items, ordered) => {
-    const toggle = document.createElement("button");
-    toggle.type = "button";
-    toggle.className = "ghost small skill-fact skill-fact-toggle";
-    //: The caret is its glyph: a list glyph as well made four facts too
-    //: wide for a card's one line (398px of facts in a 311px row).
-    setLabel(toggle, `${count} ${noun}${count === 1 ? "" : "s"} ph:caret-down`);
-    const panel = document.createElement("div");
-    panel.className = "skill-fact-panel";
-    panel.id = `skill-${noun}s-${skillPanelSeq++}`;
-    panel.hidden = true;
-    toggle.setAttribute("aria-controls", panel.id);
-    toggle.setAttribute("aria-expanded", "false");
-    toggle.addEventListener("click", () => {
-      const open = panel.hidden;
-      panel.hidden = !open;
-      toggle.setAttribute("aria-expanded", String(open));
+  if (skill.changes) {
+    const effect = document.createElement("span");
+    effect.className = "chip skill-fact skill-fact-writes";
+    effect.title = "Can change notes when it runs";
+    setLabel(effect, "ph:pencil-simple Changes notes");
+    facts.appendChild(effect);
+  }
+  const detail = skillCard.detail(skill);
+  if (detail) {
+    const open = document.createElement("button");
+    open.type = "button";
+    open.className = "skill-card-open card-open";
+    open.textContent = skill.name;
+    open.setAttribute("aria-controls", detail.id);
+    open.setAttribute("aria-expanded", "false");
+    open.addEventListener("click", () => {
+      detail.hidden = !detail.hidden;
+      open.setAttribute("aria-expanded", String(!detail.hidden));
     });
-    // Steps run in order, so they're numbered; tools are a set the model may
-    // reach for, in no particular order.
-    const list = document.createElement(ordered ? "ol" : "ul");
-    // A step is a sentence and reads as numbered prose; a tool is an
-    // identifier, so it is a code chip.
-    list.className = ordered
-      ? "skill-fact-list skill-fact-list-steps"
-      : "skill-fact-list skill-fact-list-tools";
-    list.setAttribute("aria-label", `${skill.name}: ${noun}s`);
-    for (const item of items) {
-      const li = document.createElement("li");
-      if (ordered) {
-        // The number is a real element, not `::marker`: an `outside` marker
-        // hangs into the padding by an amount the page does not control, and
-        // a two-column grid keeps a long step under its own text.
-        const n = document.createElement("span");
-        n.className = "skill-step-n";
-        n.textContent = `${list.childElementCount + 1}.`;
-        const body = document.createElement("span");
-        body.textContent = item;
-        li.append(n, body);
-      } else {
-        const token = document.createElement("code");
-        token.className = "skill-tool-token";
-        token.textContent = item;
-        li.appendChild(token);
-      }
-      list.appendChild(li);
-    }
-    panel.appendChild(list);
-    panels.push(panel);
-    return toggle;
-  };
-  //: The fact that decides whether to press Run, first: does it write to the
-  //: notebook, or only read it. `changes` comes from the server (it checks the
-  //: skill's tools against the write set), and Settings shows the same chip.
-  const effect = document.createElement("span");
-  effect.className = `chip skill-fact ${skill.changes ? "skill-fact-writes" : "skill-fact-reads"}`;
-  effect.title = skill.changes ? "Can change notes when it runs" : "Reads your notebook and changes nothing";
-  setLabel(effect, skill.changes ? "ph:pencil-simple Changes notes" : "ph:eye Reads only");
-  facts.appendChild(effect);
-  if (steps) facts.appendChild(expandableFact(steps, "step", skill.steps, true));
-  if (tools) facts.appendChild(expandableFact(tools, "tool", skill.tools, false));
-  if (inputs) {
-    const asks = document.createElement("span");
-    asks.className = "chip skill-fact";
-    asks.title = "Asks you for these before it runs";
-    facts.appendChild(chipWords(asks, nounCount(inputs, "input")));
+    title.replaceChildren(open);
   }
 
   //: **At rest a card is its name, its line and its facts** (DESIGN.md, "At rest"): Run and Edit come at the end of the name
@@ -621,9 +561,14 @@ function skillCard(skill, lastRun) {
   // chat itself. (startSkill(skill.name) was the earlier bug here, a name
   // string where a skill object was expected, and no `values` at all.)
   run.addEventListener("click", () => runSkill(skill));
-  const gate = skillCard.gate(skill, run);
-  quick.append(run, gate);
-  const items = [{ ...makeMenuItem("ph:play Run", "Run it in the chat", () => (run.disabled ? gate : run).click()), group: "run" }];
+  quick.append(run);
+  //: With no model a skill the composer does not run says why on the press; the page says it once, above the list.
+  const offer = () => {
+    const opener = more.querySelector(".kebab-opener");
+    Object.assign(opener.dataset, { needsModel: "This skill needs a model", modelOffer: "" });
+    openModelOffer(opener);
+  };
+  const items = [{ ...makeMenuItem("ph:play Run", "Run it in the chat", () => (run.disabled ? offer() : run.click())), group: "run" }];
 
   // Offering Edit on one that is not yours would open a form that cannot save.
   if (skillIsYours(skill)) {
@@ -653,8 +598,10 @@ function skillCard(skill, lastRun) {
   more.classList.add("skill-card-more");
   header.append(quick, more);
 
+  skillCard.gate(skill, run);
   card.append(header, desc);
-  if (facts.children.length) card.append(facts, ...panels);
+  if (facts.children.length) card.append(facts);
+  if (detail) card.append(detail);
   if (lastRun) card.append(skillCard.ran(lastRun));
   return card;
 }
@@ -675,16 +622,50 @@ skillCard.ran = (lastRun) => {
   setLabel(when, `ph:${glyph} Ran ${relativeTime(lastRun.created_at)}${outcome ? `: ${outcome}` : ""}`);
   return when;
 };
-//: The Run gate of a skill card, as a property so it is no new name in the shared scope (L-chat-294).
+//: What the opened card holds: the steps in order, the tools it may reach for, what it asks first. A one-shot prompt has none.
+skillCard.detail = function skillCardDetail(skill) {
+  const lists = [["step", skill.steps || [], "ol"], ["tool", skill.tools || [], "ul"]].filter(([, items]) => items.length);
+  const inputs = (skill.inputs || []).map((input) => input.name);
+  if (!lists.length && !inputs.length) return null;
+  const panel = document.createElement("div");
+  panel.className = "skill-fact-panel";
+  panel.id = `skill-detail-${skillPanelSeq++}`;
+  panel.hidden = true;
+  for (const [noun, items, tag] of lists) {
+    const list = document.createElement(tag);
+    // A step is a sentence and reads as numbered prose; a tool is an identifier, so it is a code chip.
+    list.className = `skill-fact-list skill-fact-list-${noun}s`;
+    list.setAttribute("aria-label", `${skill.name}: ${noun}s`);
+    for (const item of items) {
+      const li = document.createElement("li");
+      if (tag === "ol") {
+        //: The number is a real element, not `::marker`, so a long step stays under its own text.
+        const n = document.createElement("span");
+        n.className = "skill-step-n";
+        n.textContent = `${list.childElementCount + 1}.`;
+        const body = document.createElement("span");
+        body.textContent = item;
+        li.append(n, body);
+      } else {
+        const token = document.createElement("code");
+        token.className = "skill-tool-token";
+        token.textContent = item;
+        li.appendChild(token);
+      }
+      list.appendChild(li);
+    }
+    panel.appendChild(list);
+  }
+  if (inputs.length) {
+    const asks = document.createElement("p");
+    asks.className = "skill-card-asks muted text-sm";
+    asks.textContent = `Asks you for: ${inputs.join(", ")}.`;
+    panel.appendChild(asks);
+  }
+  return panel;
+};
+//: With no model a skill the composer does not run cannot run: Run is withdrawn (L-chat-294), and the page's one notice says why.
 skillCard.gate = function skillCardGate(skill, run) {
-  //: With no model, a skill the composer does not run cannot run: the chat picker greys it
-  //: (`aiIsOff() && !skill.composer`), so Run does here, with the reason beside it and not
-  //: only in a tooltip (L-chat-294). Two words that open the offer, not a sentence repeated on every card.
-  const gate = smallButton("Needs a model", "Why, and where to connect one", () => openModelOffer(gate));
-  gate.classList.add("quiet", "skill-card-gate");
-  gate.setAttribute("aria-haspopup", "dialog");
-  gate.dataset.needsModel = "This skill needs a model";
-  gate.dataset.modelOffer = "";
   //: Re-read when the model status changes (`mm-model-gate`) for as long as the card is on the page; the
   //: closure keeps this a card-local rule, not another name in the shared scope.
   const syncGate = () => {
@@ -692,7 +673,6 @@ skillCard.gate = function skillCardGate(skill, run) {
     run.disabled = off;
     run.hidden = off;
     run.title = off ? SKILL_NEEDS_MODEL : `Run “${skill.name}” in the chat`;
-    gate.hidden = !off;
   };
   syncGate();
   let onPage = false;
@@ -702,7 +682,6 @@ skillCard.gate = function skillCardGate(skill, run) {
     syncGate();
   };
   document.addEventListener("mm-model-gate", onGate);
-  return gate;
 };
 
 //: Which kind of skill the segment shows, and the order. Both are the page's

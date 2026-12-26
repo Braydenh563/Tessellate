@@ -203,34 +203,30 @@
     return made;
   }
 
-  /** The reasons under a row, each with its own percentage. */
-  function inboxWhy(signals) {
-    const why = inboxEl("p", "muted link-suggestion-why");
-    why.textContent = (signals || []).map((g) => `${g.reason} (${Math.round(g.confidence * 100)}%)`).join(" · ");
-    return why;
+  //: A row's facts are its reason, cut to the line; how sure, and each reason's own share, are in the title.
+  function inboxFacts(signals, confidence) {
+    const facts = inboxEl("p", "muted link-suggestion-facts");
+    const why = inboxEl("span", "link-suggestion-why");
+    const sure = `${Math.round((confidence || 0) * 100)}% sure`;
+    why.textContent = signals?.length ? signals.map((g) => g.reason).join(" · ") : sure;
+    why.title = signals?.length ? `${sure}. ${signals.map((g) => `${g.reason} (${Math.round(g.confidence * 100)}%)`).join(" · ")}` : sure;
+    facts.appendChild(why);
+    return facts;
   }
 
-  //: The score as a small bar with its number (item 92): how sure reads at a
-  //: glance down a column of rows, where a column of percent chips had to be
-  //: read one by one.
-  function inboxScoreBar(confidence) {
-    const pct = Math.round((confidence || 0) * 100);
-    const score = inboxEl("span", "link-suggestion-score");
-    score.title = "How sure, over every reason";
-    const bar = inboxEl("span", "link-suggestion-bar");
-    bar.setAttribute("aria-hidden", "true");
-    const fill = document.createElement("span");
-    fill.style.width = `${Math.max(0, Math.min(100, pct))}%`;
-    bar.appendChild(fill);
-    const number = document.createElement("span");
-    number.textContent = `${pct}%`;
-    score.append(bar, number);
-    return score;
+  //: **One action cell for every kind** (L-ui-modernisation-6974, 6): the accept, then the row's ⋯ with the rest
+  //: (`rowActions`, L668), its pace choices last.
+  function inboxActions(accept, rest, kind, label) {
+    const pace = adaptPace.rows(kind).map((row) => ({ ...row, group: "pace" }));
+    const wrap = rowActions([accept, ...rest, ...pace], `Actions for ${label}`, { answer: true });
+    wrap.classList.add("link-suggestion-actions");
+    //: The row's one accept keeps its edge; the ⋯ is quiet.
+    wrap.querySelector("button")?.classList.remove("quiet");
+    return wrap;
   }
 
   //: **Names and Link types wear the Links row's grid** (L596): the pair as the
-  //: subject, one line of how sure and why under it, the actions one cell
-  //: (`rowActions`, L668). `inboxGridRow` builds the shell the kinds share.
+  //: subject, its reason under it.
   function inboxPairName(words, icon) {
     const made = inboxEl("span", "link-suggestion-note");
     const glyph = inboxEl("i", `ph ph-${icon}`);
@@ -251,19 +247,9 @@
     const join = inboxEl("i", "ph ph-arrow-right link-suggestion-join");
     join.setAttribute("aria-hidden", "true");
     text.append(pair[0], join, pair[1]);
-    const facts = inboxEl("p", "muted link-suggestion-facts");
-    facts.appendChild(inboxScoreBar(confidence));
-    if (signals?.length) {
-      const why = inboxWhy(signals);
-      why.title = why.textContent;
-      why.textContent = signals.map((g) => g.reason).join(" · ");
-      facts.appendChild(why);
-    }
-    const wrap = rowActions(actions, `Actions for ${label}`, { answer: true });
-    wrap.classList.add("link-suggestion-actions");
-    //: The row's one accept keeps its edge; the rest are quiet (as in Links).
-    wrap.querySelector("button")?.classList.remove("quiet");
-    if (kind) wrap.appendChild(adaptPace.menu(kind, label));
+    const facts = inboxFacts(signals, confidence);
+    const [accept, ...rest] = actions;
+    const wrap = inboxActions(accept, rest, kind, label);
     row.append(text, facts, wrap);
     return row;
   }
@@ -293,7 +279,7 @@
       },
     };
     const dismiss = {
-      label: "ph:x",
+      label: "ph:x Dismiss",
       title: "Not the same: never suggest again", description: "Not the same: never suggest this pair again",
       run: () => {
         inboxCorrection("dismiss_merge", { a: m.keep_id, b: m.merge_id, signals }, "Dismissed a name merge");
@@ -350,7 +336,7 @@
       },
     };
     const dismiss = {
-      label: "ph:x",
+      label: "ph:x Dismiss",
       title: "Not this type: never suggest again", description: "Not this type: never suggest it for this link again",
       run: () => {
         inboxCorrection("dismiss_link_type", { link_id: t.link_id, link_type: t.link_type, signals: [t.link_type] }, "Dismissed a link type suggestion");
@@ -703,18 +689,11 @@
     //: and a field on every row was the row's widest thing. A reason Atlas
     //: fills in shows it.
     reason.classList.add("hidden");
-    const addReason = smallButton("ph:text-t Add a reason", "Say why these two belong together", () => reveal());
-    addReason.classList.add("quiet", "link-suggestion-add-reason");
-    const reveal = () => {
-      reason.classList.remove("hidden");
-      addReason.classList.add("hidden");
-      if (document.activeElement === addReason) reason.focus();
-    };
+    const reveal = () => reason.classList.remove("hidden");
     const rowState = { s, input: reason, reveal, link: null };
     rowReasons.push(rowState);
     const sigs = s.signals || [];
     const signals = sigs.map((g) => g.signal);
-    const link = smallButton("ph:link Link", "Connect these two notes", () => linkIt());
     const linkIt = async ({ quiet = false } = {}) => {
       //: Left empty, a pair found by structure keeps its reasons and their
       //: confidence (KG9); one found by wording alone lets the server deduce.
@@ -744,29 +723,32 @@
     reason.addEventListener("keydown", (event) => {
       if (event.key === "Enter") {
         event.preventDefault();
-        link.click();
+        linkIt();
       }
     });
-    const dismiss = smallButton("ph:x", "Dismiss this suggestion", () => {
+    const dismiss = () => {
       inboxCorrection("dismiss_link", { a: s.source_id, b: s.target_id, signals }, "Dismissed a link suggestion");
       inboxDone("links", row);
-    });
-    //: How sure and why, one line under the names: the bar and its number,
-    //: then the reasons, cut to the line, each with its own percentage in the
-    //: title (`inboxWhy` spells them out under the other kinds' rows).
-    const facts = inboxEl("p", "muted link-suggestion-facts");
-    facts.appendChild(inboxScoreBar(s.confidence ?? s.similarity));
-    if (sigs.length) {
-      const why = inboxWhy(sigs);
-      why.title = why.textContent;
-      why.textContent = sigs.map((g) => g.reason).join(" · ");
-      facts.appendChild(why);
-    }
-    //: The row's actions, one cell: the reason as a quiet word, Link with its
-    //: edge (the row's one accept), the dismiss a quiet cross.
-    dismiss.classList.add("quiet");
-    const actions = inboxEl("span", "link-suggestion-actions");
-    actions.append(addReason, link, dismiss, adaptPace.menu("link", "this link"));
+    };
+    //: How sure and why, one line under the names.
+    const facts = inboxFacts(sigs, s.confidence ?? s.similarity);
+    const actions = inboxActions(
+      { label: "ph:link Link", title: "Connect these two notes", run: () => linkIt() },
+      [
+        {
+          label: "ph:text-t Add a reason",
+          title: "Say why these two belong together",
+          run: () => {
+            reveal();
+            //: After the menu has put its own focus back.
+            setTimeout(() => reason.focus());
+          },
+        },
+        { label: "ph:x Dismiss", title: "Dismiss this suggestion", run: dismiss },
+      ],
+      "link",
+      `${name(s.source_preview)} and ${name(s.target_preview)}`
+    );
     row.append(text, facts, actions, reason);
     return row;
   }

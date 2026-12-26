@@ -168,7 +168,7 @@ MID_TOPICS: list[dict] = [
             "- Delete the [[name]] and its link goes with it; rename a note, picture, file or recording and a message offers to update links (not in code).\n"
             "- In a private space, only its own links change, while it is open.\n"
             "## Suggested links\n- Find links to add (Loose ends), Suggest links (the Graph's ⋯) or the palette open Suggestions.\n"
-            "- Suggestions (four kinds): Links, pairs with reasons and how sure; Link types; Tensions, notes that may disagree; Names, to Merge.\n"
+            "- Suggestions (four kinds): Links, each with a menu for a reason or dismissing; Link types; Tensions, notes that disagree; Names, to Merge.\n"
             "- Link N at 70% or more links every pair that sure, after asking. More has Suggest reasons and Explain your existing links.\n"
             "- Accepting or dismissing one teaches it which reasons to trust, and a dismissed one stays gone.\n"
             "- The sheet's list picks the kind, and each row says how many wait, as in Links (3).\n"

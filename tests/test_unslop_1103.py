@@ -109,7 +109,8 @@ def test_9_settings_peek_is_beside_the_title_not_among_the_utilities():
     head = html[html.index('<h2 class="dialog-head-title"><i class="ph ph-gear'):]
     head = head[: head.index('id="settings-close"')]
     assert head.index('id="settings-peek"') < head.index('id="settings-profile-btn"')
-    assert "margin-inline-end: auto" in _body("\n".join(_css(n) for n in ("01-forms-settings.css", "03-dashboard-widgets.css", "04-chat-dock-appearance.css", "05-sidebars-themes.css", "06-timeline-dialogs.css", "07-whiteboard-misc.css")), ".dialog-head > #settings-peek")
+    #: Since L-ui-modernisation-6973 it joins the Appearance pane's own buttons, so it takes nothing from the head at all.
+    assert "button.parentElement.prepend(peek)" in _js("settings-controls-panes.js")
 
 
 def test_11_dashboard_has_one_filled_button_and_no_tinted_edge_at_rest():
@@ -229,12 +230,20 @@ def test_17_the_empty_chat_sidebar_is_the_empty_state_recipe():
     assert '"new-chat": () => {' in frontend_text("navigation.js")
 
 
-def test_18_an_empty_state_does_not_repeat_the_dock_button_above_it():
-    """Library Create, Images Upload, Boards New, Bookmarks Add and Reminders Add each showed twice."""
-    lib = frontend_text("library.js")
-    assert 'dockCreate?.classList.toggle("hidden", offerCreate && Boolean(dockCreate))' in lib
-    assert '$("library-images-upload")?.classList.toggle("hidden", !ofKind.length)' in lib
-    assert '$("bookmark-add")?.classList.toggle("hidden", !bookmarksCache.length)' in lib
+def test_18_an_empty_state_does_not_fill_a_second_button_beside_the_docks():
+    """Each showed twice, both filled. The dock's stays put (L-ui-modernisation-6965) and the empty state's is ghost. Source text:"""
+    for name, ids in (("library.js", ["library-images-upload"]), ("library-render.js", ["dockCreate"]), ("library-selectbars.js", ["bookmark-add"]),
+                      ("contacts.js", ["contacts-new"]), ("meetings-recordings.js", ["recordings-record"]), ("library-docs-images.js", ["library-docs-new"]),
+                      ("boards-gallery.js", ["wb-boards-new"])):
+        src = frontend_text(name)
+        for ident in ids:
+            assert not re.search(rf'{ident}[^\n]*classList\.toggle\("hidden"', src), f"{name} hides {ident} on an empty page"
+    page = (ROOT / "frontend" / "surfaces" / "library.html").read_text(encoding="utf-8")
+    for action in ("new-document", "add-link", "upload"):
+        assert f'<button class="ghost small" type="button" data-empty-action="{action}">' in page
+    assert 'id="library-empty-create" class="ghost small hidden"' in page
+    assert 'make.className = "ghost small";' in frontend_text("contacts.js")
+    assert 'record.className = "ghost small";' in frontend_text("meetings-recordings.js")
     html = (ROOT / "frontend" / "index.html").read_text(encoding="utf-8")
     reminders = html[html.index('<div id="reminders-empty"') :].split("</div>", 1)[0]
     assert "<button" not in reminders and "Write the first one in the box beside this" in reminders
