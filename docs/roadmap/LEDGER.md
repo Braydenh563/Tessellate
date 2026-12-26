@@ -16,8 +16,8 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | ui-modernisation | 0 | 60 | 0 | 0 | 23 | 60 |
 | timeline | 0 | 0 | 0 | 0 | 4 | 0 |
 | world-class | 0 | 34 | 1 | 0 | 10 | 35 |
-| general | 0 | 94 | 4 | 2 | 18 | 98 |
-| all | 0 | 249 | 7 | 3 | 89 | 256 |
+| general | 0 | 93 | 4 | 2 | 18 | 97 |
+| all | 0 | 248 | 7 | 3 | 89 | 255 |
 
 ## Dispatch
 
@@ -220,7 +220,6 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-general-7500** `general` open, M: 13 tests red on the hub B base under a local run (background view, css rule buckets, graph tree line cache, chat phone skills, router own address, microbes spread, ui emoji, one reader, two security boundaries, carry-over splash, document peek date, what day is 25 december): check against main and fix at cause. From w-ci 2026-12-26.
 - [ ] **L-general-7501** `general` open, L: UI sweeps become CI's longest step after the test legs: 5 slices of 28 to 30 min, fontmatrix alone over half; shorten without dropping a check (CI run 2026-12-25). From w-ci 2026-12-26.
 - [ ] **L-general-7502** `general` open, M: Browser tests time out or crash a worker under four parallel test processes: screensaver, sidebar peek, bg art shuffle, companion rests; an unsharded local run also loses two workers to memory (3.6 GB each on 16 GB). From w-ci 2026-12-26.
-- [ ] **L-general-7503** `general` open, S: A start runs six search-index reconciles, 40 ms even on an empty notebook (database_manager._ensure_search_index). From w-ci 2026-12-26.
 - [ ] **L-general-7504** `general` open, S: Including 100 routers one by one nests their lifespan contexts (fastapi _merge_lifespan_context), about 10 ms of every full app build. From w-ci 2026-12-26.
 - [ ] **L-general-7051** `general` open, L: No release so far can open a notebook a newer version has used, so going back to one is refused instead of working. From agent updsign, 2026-12-26. Evidence: Notebooks opened by 71583f5b, then run with v0.7.0 and v0.8.0 from their tags: both stop at the start in `reconcile_boards` with `no such column: ref_id` (the search index is contentless since d4e6f8a0b2c4), the file is left whole and the newer app opens it again. With the index tables dropped by hand they start, but a note edit fails (`no such table: main.search_docs`, from the leftover triggers and view), a reminder fails on a notebook born new (`NOT NULL constraint failed: reminders.description`), and the newer app then does not start (`error in view search_rows`). So `LAST_THAT_CANNOT_OPEN` in `core/update_verify.py` refuses them, which today is every signed release. To make going back work: a backup, then the index put back to its old form (`search/index_store.py` has the step), defaults for new NOT NULL columns, and a test that runs the last release on a new notebook
 - [ ] **L-general-8150** `general` open, M: Lag: the first press on the Chat tab runs over 150 ms at 4x. From w-lagpress-1226. Evidence: 4x CPU, 250 notes, glass and background on: 197, 201, 207 ms (39 ms at 1x); about 830 elements, style 80 ms, layout 47 ms in the pointerdown/click task
