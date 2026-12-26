@@ -20,6 +20,7 @@ from dataclasses import dataclass, field
 
 from sqlalchemy import String, event, inspect, select, text, update
 from sqlalchemy.orm import Session, object_session
+from sqlalchemy.orm.attributes import flag_modified
 
 from tessellate.core import crypto, vault
 from tessellate.core.database import (
@@ -247,6 +248,9 @@ def hold(session: Session, shut: Shut) -> int:
 
 
 def _ours(session: Session, row: AskTurn | Conversation) -> None:
+    #: Sealing is no change to the chat: its date stands, or the other device's copy would read as the older one.
+    if isinstance(row, Conversation) and row not in session.new and row.updated_at is not None:
+        flag_modified(row, "updated_at")
     session.info.setdefault(_OWN, set()).add(row)
 
 
@@ -411,6 +415,25 @@ def change(session: Session, message: dict, how: Callable[[dict], None]) -> None
     how(was)
     key = vault.key()
     message[SEALED] = _seal(key, _open(key, value)[0], was)
+
+
+def brought(value: str, peer_key: bytes, translate: Callable[[Ref], Ref], words: Callable[[dict], dict]) -> str | None:
+    """A sealed value from a paired computer, sealed again under this one's key with what it quotes named by this
+    one's numbers. None while this notebook is shut; a value neither key opens stays as it came."""
+    key = vault.key()
+    if key is None:
+        return None
+    if _opened(key, value):
+        return value
+    refs, was = _open(peer_key, value)
+    return _seal(key, {translate(ref) for ref in refs}, words(was)) if was else value
+
+
+def said_in(value: str) -> str:
+    """The words inside a sealed value, or the value itself while they cannot be read: what two copies are compared by."""
+    key = vault.key()
+    was = _open(key, value)[1] if value and key is not None else {}
+    return json.dumps(was, sort_keys=True, ensure_ascii=False) if was else value
 
 
 def rekey(session: Session, swap: Callable[[str], str]) -> None:

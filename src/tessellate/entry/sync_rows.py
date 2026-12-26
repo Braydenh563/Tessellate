@@ -38,7 +38,7 @@ from sqlalchemy.orm.attributes import set_committed_value
 from tessellate.core import clock, sync_state
 from tessellate.core.database import Goal, Space, carrying_sealed, impersonate_workspace
 from tessellate.core.database_models_more import AuditLog
-from tessellate.entry import import_spaces, manager, stay_home, sync_here
+from tessellate.entry import import_spaces, manager, stay_home, sync_here, sync_keys
 from tessellate.entry.bin import including_binned
 from tessellate.entry.sync_facts import gone_here, iso, own_id, storable, utc, when
 from tessellate.entry.sync_segments import DAMAGED, SID, SegmentError, digest, mark_sealed
@@ -100,6 +100,10 @@ class Kind:
     def same(self, session: Session, line: dict) -> int | None:
         """The row here that is this very one though no sync brought it (a backup put back on both computers)."""
         return None
+
+    def incoming(self, session: Session, names: Any, line: dict, peer: str, both: sync_keys.Keys | None) -> dict | None:
+        """Their line as it may be written here; None to leave it for a later sync."""
+        return line
 
     def arrive(self, session: Session, names: Any, row: Any, line: dict) -> None:
         """Write what the row keeps in other tables."""
@@ -406,7 +410,18 @@ _LISTED = ("sid", "had", "at", "created_at", "as")
 
 
 def _hash(record: dict) -> str:
-    return str(record["hash"]) if "hash" in record else digest({k: v for k, v in record.items() if k not in _BESIDE and (k, v) != ("space", "")})
+    if "hash" in record:
+        return str(record["hash"])
+    return digest(_on_both({k: v for k, v in record.items() if k not in _BESIDE and (k, v) != ("space", "")}))
+
+
+def _on_both(record: dict) -> dict:
+    """What two computers holding one row both have. A held answer is sealed under each one's own key
+    (`entry/private_answers.py`), so the sealed value is left out; what stands beside it (when it was said) is compared."""
+    record = {k: v for k, v in record.items() if k != "sealed_title"}
+    if isinstance(record.get("messages"), list):
+        record["messages"] = [{k: v for k, v in m.items() if k != "sealed"} if isinstance(m, dict) else m for m in record["messages"]]
+    return record
 
 
 def _version(record: dict, at: datetime | None) -> str:
@@ -417,6 +432,8 @@ class _Apply:
     def __init__(self, session: Session, names: Any, peer: str, kind: Kind, landed: dict, base: dict, link: Any = None, again: bool = False) -> None:  # noqa: PLR0913
         self.session, self.names, self.peer, self.kind, self.base, self.link = session, names, peer, kind, base, link
         self.bodies: dict[str, dict] = {}
+        #: The other computer's key and this one's, when both can be had (`sync_keys.keys`).
+        self.both: sync_keys.Keys | None = None
         self.here, self.landed = _Here(session, names, kind, landed), landed
         self.marks: list[tuple[str, str, int | None, str]] = []
         #: This computer's own rows that a backup put back here lost, and its log does not say were deleted, may return.
@@ -571,7 +588,8 @@ class _Apply:
             return "same"  # gone there between the list and the asking
         if held is None and (met := self._met(line)) is not None:
             return met
-        if (values := self._values(line)) is None:
+        line = self.kind.incoming(self.session, self.names, line, self.peer, self.both)
+        if line is None or (values := self._values(line)) is None:
             return "same"
         before = self.kind.words(held.row) if held else ""
         try:
@@ -683,6 +701,7 @@ def pull(session: Session, data_dir: Path, names: Any, peer: str, answer: object
     with including_binned(session), carrying_sealed(session):
         apply = _Apply(session, names, peer, kind, _landed(data_dir, kind), dict(kept.get(kind.name) or {}), link,
                        sync_state.behind(data_dir, peer))
+        apply.both = sync_keys.keys(data_dir)
         listed = {x["sid"] for x in [*body.rows, *body.home]} | (body.unknown - {None})
         for done in _in_batches(session, data_dir, apply, body, _twins(apply.here, listed)):
             report[done] += 1
