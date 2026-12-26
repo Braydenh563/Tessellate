@@ -5,7 +5,7 @@ from __future__ import annotations
 
 import re
 
-from tessellate.ai import factgraph, composer_reference as reference
+from tessellate.ai import factgraph, composer_reference as reference, composer_reword
 from tessellate.ai.composer_request import Request, choose
 
 _PLURALS = dict(pair.split(":") for pair in (
@@ -165,3 +165,39 @@ def answer(request: Request) -> str | None:
     if found := _SENTENCE.search(re.sub(r"[\"“”?.!]", "", request.raw.lower()).strip()):  # `low` has lost its "in a sentence", which elsewhere means short
         return _in_a_sentence(request, found["w"] or found["w2"])
     return _which(low)
+
+
+# --- the other voice ---------------------------------------------------------------------------
+
+#: "The dog chased the cat": who, what they did, to whom.
+_DID = re.compile(r"^(?P<a>(?:(?:the|a|an|my|our|his|her|their|your|some) )?(?:\w+ )?\w+) (?P<v>\w+) (?P<b>(?:the|a|an|my|our|his|her|their|your|some|\d+|me|him|them|us|it)\b(?: [\w'-]+){0,3}?)(?P<end>(?: (?:in|on|at|yesterday|today|last|after|before|with|for)\b.*)?)$", re.I)
+_BY = {"i": "me", "he": "him", "she": "her", "we": "us", "they": "them", "you": "you", "it": "it"}
+_DONE_TO = re.compile(r"^(?P<b>[\w' -]+?) (?:was|were|is|are) (?P<v>\w+) by (?P<a>[\w' -]+?)$", re.I)
+
+
+def _passive(request: Request) -> str:
+    """The same event told from the other side. Only a plain sentence turns by rule; the rest gets how it is done."""
+    said = request.given.strip().rstrip(".!")
+    found = _DID.match(said)
+    forms = participle(found["v"].lower()) if found else None
+    if not found or not forms:
+        return "I can turn a short sentence like “The dog chased the cat” by rule, and that one is not shaped like it. To do it yourself: start with what the action is done to, add “was” or “is”, then the past participle, then “by” and who did it."
+    done, past = forms
+    to = {v: k for k, v in _BY.items() if k != "you"}.get(found["b"].lower(), found["b"])
+    many = to.lower() in ("we", "they") or re.match(r"(?:some|\d+)\b", to) or (to.split()[-1].endswith("s") and not to.split()[-1].endswith("ss") and " " in to)
+    be = ("were" if many else "was") if past else "am" if to == "i" else "are" if many else "is"
+    return composer_reword._cap(f"{to} {be} {done} by {_BY.get(found['a'].lower(), composer_reword._mid(found['a']))}{found['end']}.")  # noqa: SLF001
+
+
+def _active(request: Request) -> str:
+    found = _DONE_TO.match(request.given.strip().rstrip(".!"))
+    if not found:
+        return "I can turn a short sentence like “The cat was chased by the dog” by rule, and that one is not shaped like it. To do it yourself: find who is doing it, put them first, and drop “was” and “by”."
+    past = next((row[0] for row in pasts_of(found["v"].lower())), found["v"])
+    return composer_reword._cap(f"{composer_reword._mid(found['a'])} {past} {composer_reword._mid(found['b'])}.")  # noqa: SLF001
+
+
+def voiced(request: Request) -> str | None:
+    """"rewrite in passive voice: ...", and back; None when no voice is named."""
+    named = re.search(r"\b(?P<to>passive|active)(?: voice)?\b", request.low.replace(request.given.lower(), "")) if request.given else None
+    return None if not named else _passive(request) if named["to"] == "passive" else _active(request)

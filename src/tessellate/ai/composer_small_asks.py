@@ -9,10 +9,8 @@ import hashlib
 import itertools
 import json
 import operator
-import random
 import re
 import secrets
-from fractions import Fraction
 from functools import lru_cache
 from pathlib import Path
 
@@ -339,81 +337,6 @@ def _computed(request: Request) -> str | None:
     return f"`{value!r}`.{why}"
 
 
-# --- practice on a subject the notes do not hold ----------------------------------------------
-
-
-def practice(topic: str, count: int = 0, seed: str = "") -> str | None:
-    """Questions with their answers underneath, from what is built in: capitals, sums, or a written explanation with words left out."""
-    low = composer_known.plain(re.sub(r"\b(?:some|a few|my|the|basic|simple|easy)\b", "", topic.lower())).strip()
-    rng = random.Random(f"{seed}|{low}")
-    count = max(1, min(count or 5, 12))
-    asked = _capitals(low, rng, count) or _sums(low, rng, count) or _gaps(low, count)
-    if not asked:
-        return None
-    rows = "\n".join(f"{i}. {q}" for i, (q, _a) in enumerate(asked, 1))
-    held = "\n".join(f"{i}. {a}" for i, (_q, a) in enumerate(asked, 1))
-    return f"{rows}\n\n**Answers, for when you have tried:**\n\n{held}"
-
-
-def _capitals(low: str, rng: random.Random, count: int) -> list[tuple[str, str]]:
-    if not re.search(r"\bcapitals?\b|\bcountries\b|^geography$", low):
-        return []
-    held = {name: row for name, row in reference.countries().items() if len(row.get("capital", [])) == 1 and row.get("population", 0) > 4_000_000}
-    near = {name: row for name, row in held.items() if any(c.lower() in low for c in row["continent"])} or held
-    return [(f"What is the capital of {name}?", near[name]["capital"][0]) for name in rng.sample(sorted(near), min(count, len(near)))]
-
-
-def _sums(low: str, rng: random.Random, count: int) -> list[tuple[str, str]]:
-    maker = next((m for pattern, m in _MAKERS if re.search(pattern, low)), None)
-    return [maker(rng) for _ in range(count)] if maker else []
-
-
-def _fraction_sum(rng: random.Random) -> tuple[str, str]:
-    a, b = (Fraction(rng.choice((1, 2, 3, 5)), rng.choice((4, 7, 8, 9))) for _ in range(2))
-    sign = rng.choice("+×÷") if a <= b else rng.choice("+-×÷")
-    return f"{a} {sign} {b}", str({"+": a + b, "-": a - b, "×": a * b, "÷": a / b}[sign])
-
-
-def _percent_sum(rng: random.Random) -> tuple[str, str]:
-    rate, of = rng.choice((5, 10, 15, 20, 25, 30, 40, 60, 75)), rng.randint(2, 40) * 20
-    return f"What is {rate}% of {of}?", f"{rate * of / 100:g}"
-
-
-def _equation(rng: random.Random) -> tuple[str, str]:
-    x, a, b = rng.randint(2, 12), rng.randint(2, 9), rng.randint(1, 20)
-    return f"Solve {a}x + {b} = {a * x + b}", f"x = {x}"
-
-
-def _whole_sum(sign: str):  # noqa: ANN202
-    def make(rng: random.Random) -> tuple[str, str]:
-        a, b = (rng.randint(2, 12), rng.randint(2, 12)) if sign in "×÷" else (rng.randint(20, 99), rng.randint(11, 60))
-        a, b = max(a, b), min(a, b)
-        return (f"{a * b} ÷ {b}", str(a)) if sign == "÷" else (f"{a} {sign} {b}", str({"+": a + b, "-": a - b, "×": a * b}[sign]))
-    return make
-
-
-_MAKERS = (
-    (r"\bfractions?\b", _fraction_sum), (r"\bpercent", _percent_sum), (r"\bequations?\b|\balgebra\b", _equation),
-    (r"\bmultipl|\btimes? tables?\b", _whole_sum("×")), (r"\bdivi(?:sion|ding)\b", _whole_sum("÷")), (r"\bsubtract", _whole_sum("-")), (r"\badd(?:ition|ing)\b|\bmental maths?\b|^(?:arithmetic|sums|maths?)$", _whole_sum("+")),
-)
-
-
-def _gaps(low: str, count: int) -> list[tuple[str, str]]:
-    """The sentences of a written explanation, each with its most telling word left out."""
-    card = composer_known.find("explain", low) or composer_known.find("explain", f"what is {low}")
-    text = re.sub(r"```.*?```|[*_`#]", "", card["answer"], flags=re.S) if card else ""
-    asked: list[tuple[str, str]] = []
-    for line in re.split(r"(?<=[.!?])\s+|\n+", text):
-        words = [w for w in re.findall(r"[a-z]{5,}", line) if w[:5] not in low and w not in _PLAIN]
-        if 6 < len(line.split()) < 32 and line[-1] in ".!?" and words:
-            gone = max(words, key=len)
-            asked.append((re.sub(rf"\b{gone}\b", "_____", line, count=1).replace("_____", "\\_\\_\\_\\_"), gone))
-    return asked[:count]
-
-
-_PLAIN = frozenset("about after again because before being could every there these thing things those through usually which while would other their where known called together different something without between".split())
-
-
 # --- facts about a thing, a password, a game --------------------------------------------------
 
 _FACTS_OF = re.compile(r"^(?:(?:can you |could you )?(?:tell me|give me|share|list|say|what are|what is|whats|what's|i want|do you know|got|any)\s+)*(?P<n>\d{1,2}|an?|one|two|three|four|five|six|ten|some|a few|any)?\s*(?:(?:fun|cool|interesting|random|weird|amazing|quick|surprising)\s+)*facts? (?:about|on|of) (?:the |an? )?(?P<x>(?!my\b|me\b|our\b|this\b|that\b|it\b)[a-z][\w' -]{1,40})$")
@@ -424,11 +347,9 @@ def _facts_about(request: Request) -> str | None:
     found = _FACTS_OF.match(request.low.strip(" ?.!"))
     if not found:
         return None
-    from tessellate.ai import composer_reference, composer_teach
-
     count = int(found["n"]) if (found["n"] or "").isdigit() else _NUMBERS.get(found["n"] or "", 5)
-    article = composer_reference.article(found["x"])
-    told = [s for s in composer_teach.sentences(article.text) if len(s.split()) > 5][1:] or composer_teach.sentences(article.text) if article else []
+    article = reference.article(found["x"])
+    told = [s for s in reference.sentences(article.text) if len(s.split()) > 5][1:] or reference.sentences(article.text) if article else []
     rows = _asked_and_answered(composer_known.naming("facts", found["x"]), article)
     picked = [*rows[:max(1, count - len(told))], *told][:count]
     if not picked:
@@ -466,6 +387,11 @@ def _game(request: Request) -> str | None:
     if found["rps"]:
         return f"I drew mine before you say yours, so no peeking: **{secrets.choice(('rock', 'paper', 'scissors'))}**.\n\nRock beats scissors, scissors beat paper, paper beats rock. Say it again for another round."
     return "Gladly. Pick one:\n\n- “Give me a riddle”\n- “Quiz me on capitals”, or on any subject in your notes\n- “Rock paper scissors”\n- “Roll a dice” or “flip a coin” to settle something\n- “Would you rather questions” for a few people"
+
+
+def on_the_given(request: Request) -> str | None:
+    """Code to mend, or a sentence to put in the other voice: read before any general tidying of what was pasted."""
+    return debugged(request) or composer_word_forms.voiced(request)
 
 
 def answer(request: Request) -> str | None:

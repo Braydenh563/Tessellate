@@ -1,16 +1,17 @@
 """Maths worked by code, with its steps: equations, factorising, expanding, calculus and simultaneous equations.
 
 Every number here is computed (`ai/composer_algebra.py`), never recalled: each answer to an equation is put back into it before
-it is said. Figures, shapes and number facts are `composer_maths_figures`; what a method is and why, `composer_lessons`.
+it is said. Figures, shapes and number facts are `composer_maths_figures`. Practice questions are made here too, with their answers underneath.
 """
 
 from __future__ import annotations
 
 import math
+import random
 import re
 from fractions import Fraction
 
-from tessellate.ai import composer_algebra as algebra
+from tessellate.ai import composer_algebra as algebra, composer_known, composer_reference as reference
 from tessellate.ai.composer_algebra import NotAlgebra, Poly, decimal, number, polynomial, said
 from tessellate.ai.composer_request import Request
 
@@ -392,3 +393,78 @@ def _loosened(term: str) -> str:
         return algebra.plain(re.sub(rf"(\d)(?={algebra._NAMES})", r"\1*", term)).replace("e**(", "exp(")
     except NotAlgebra:
         return term
+
+
+# --- practice on a subject the notes do not hold ----------------------------------------------
+
+
+def practice(topic: str, count: int = 0, seed: str = "") -> str | None:
+    """Questions with their answers underneath, from what is built in: capitals, sums, or a written explanation with words left out."""
+    low = composer_known.plain(re.sub(r"\b(?:some|a few|my|the|basic|simple|easy)\b", "", topic.lower())).strip()
+    rng = random.Random(f"{seed}|{low}")
+    count = max(1, min(count or 5, 12))
+    asked = _capitals(low, rng, count) or _sums(low, rng, count) or _gaps(low, count)
+    if not asked:
+        return None
+    rows = "\n".join(f"{i}. {q}" for i, (q, _a) in enumerate(asked, 1))
+    held = "\n".join(f"{i}. {a}" for i, (_q, a) in enumerate(asked, 1))
+    return f"{rows}\n\n**Answers, for when you have tried:**\n\n{held}"
+
+
+def _capitals(low: str, rng: random.Random, count: int) -> list[tuple[str, str]]:
+    if not re.search(r"\bcapitals?\b|\bcountries\b|^geography$", low):
+        return []
+    held = {name: row for name, row in reference.countries().items() if len(row.get("capital", [])) == 1 and row.get("population", 0) > 4_000_000}
+    near = {name: row for name, row in held.items() if any(c.lower() in low for c in row["continent"])} or held
+    return [(f"What is the capital of {name}?", near[name]["capital"][0]) for name in rng.sample(sorted(near), min(count, len(near)))]
+
+
+def _sums(low: str, rng: random.Random, count: int) -> list[tuple[str, str]]:
+    maker = next((m for pattern, m in _MAKERS if re.search(pattern, low)), None)
+    return [maker(rng) for _ in range(count)] if maker else []
+
+
+def _fraction_sum(rng: random.Random) -> tuple[str, str]:
+    a, b = (Fraction(rng.choice((1, 2, 3, 5)), rng.choice((4, 7, 8, 9))) for _ in range(2))
+    sign = rng.choice("+×÷") if a <= b else rng.choice("+-×÷")
+    return f"{a} {sign} {b}", str({"+": a + b, "-": a - b, "×": a * b, "÷": a / b}[sign])
+
+
+def _percent_sum(rng: random.Random) -> tuple[str, str]:
+    rate, of = rng.choice((5, 10, 15, 20, 25, 30, 40, 60, 75)), rng.randint(2, 40) * 20
+    return f"What is {rate}% of {of}?", f"{rate * of / 100:g}"
+
+
+def _equation(rng: random.Random) -> tuple[str, str]:
+    x, a, b = rng.randint(2, 12), rng.randint(2, 9), rng.randint(1, 20)
+    return f"Solve {a}x + {b} = {a * x + b}", f"x = {x}"
+
+
+def _whole_sum(sign: str):  # noqa: ANN202
+    def make(rng: random.Random) -> tuple[str, str]:
+        a, b = (rng.randint(2, 12), rng.randint(2, 12)) if sign in "×÷" else (rng.randint(20, 99), rng.randint(11, 60))
+        a, b = max(a, b), min(a, b)
+        return (f"{a * b} ÷ {b}", str(a)) if sign == "÷" else (f"{a} {sign} {b}", str({"+": a + b, "-": a - b, "×": a * b}[sign]))
+    return make
+
+
+_MAKERS = (
+    (r"\bfractions?\b", _fraction_sum), (r"\bpercent", _percent_sum), (r"\bequations?\b|\balgebra\b", _equation),
+    (r"\bmultipl|\btimes? tables?\b", _whole_sum("×")), (r"\bdivi(?:sion|ding)\b", _whole_sum("÷")), (r"\bsubtract", _whole_sum("-")), (r"\badd(?:ition|ing)\b|\bmental maths?\b|^(?:arithmetic|sums|maths?)$", _whole_sum("+")),
+)
+
+
+def _gaps(low: str, count: int) -> list[tuple[str, str]]:
+    """The sentences of a written explanation, each with its most telling word left out."""
+    card = composer_known.find("explain", low) or composer_known.find("explain", f"what is {low}")
+    text = re.sub(r"```.*?```|[*_`#]", "", card["answer"], flags=re.S) if card else ""
+    asked: list[tuple[str, str]] = []
+    for line in re.split(r"(?<=[.!?])\s+|\n+", text):
+        words = [w for w in re.findall(r"[a-z]{5,}", line) if w[:5] not in low and w not in _EVERYDAY]
+        if 6 < len(line.split()) < 32 and line[-1] in ".!?" and words:
+            gone = max(words, key=len)
+            asked.append((re.sub(rf"\b{gone}\b", "_____", line, count=1).replace("_____", "\\_\\_\\_\\_"), gone))
+    return asked[:count]
+
+
+_EVERYDAY = frozenset("about after again because before being could every there these thing things those through usually which while would other their where known called together different something without between".split())

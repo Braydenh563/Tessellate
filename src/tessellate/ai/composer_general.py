@@ -193,8 +193,8 @@ _ORDER = {
 
 
 def _one(request: Request, today: datetime.date) -> General | None:
-    if request.given and (code := composer_small_asks.debugged(request)):
-        return General(code, "draft")
+    if request.given and (made := composer_small_asks.on_the_given(request)):
+        return General(made, "draft")
     if request.given and (made := _reworded(request, today)):
         return made
     for writer in (_quick, *_ORDER[request.act], _reread):

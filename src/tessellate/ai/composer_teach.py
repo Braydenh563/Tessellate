@@ -15,14 +15,9 @@ from pathlib import Path
 
 from tessellate.ai import composer_known
 from tessellate.ai import composer_reference as reference
+from tessellate.ai.composer_reference import sentences
 from tessellate.ai.composer_request import Request
 from tessellate.ai.realise import join_items
-
-_WHOLE = re.compile(r"(?<=[.?])\s+(?=[A-Z\"“(\d])")
-
-
-def sentences(text: str) -> list[str]:
-    return [s.strip() for s in _WHOLE.split(" ".join(text.split())) if s.strip()]
 
 
 def _shaped(request: Request, text: str) -> str:

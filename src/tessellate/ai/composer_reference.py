@@ -20,6 +20,13 @@ _DATA = Path(__file__).resolve().parents[1] / "data"
 _LEADING = re.compile(r"^(?:a|an|the|some|any)\s+", re.I)
 
 
+_WHOLE = re.compile(r"(?<=[.?])\s+(?=[A-Z\"“(\d])")
+
+
+def sentences(text: str) -> list[str]:
+    return [s.strip() for s in _WHOLE.split(" ".join(text.split())) if s.strip()]
+
+
 @dataclass(frozen=True)
 class Article:
     title: str

@@ -7,7 +7,7 @@ import re
 
 import pytest
 
-from tessellate.ai import capability, composer_general, composer_long, composer_small_asks
+from tessellate.ai import capability, composer_general, composer_long, composer_maths
 
 TODAY = datetime.date(2026, 12, 26)
 
@@ -110,12 +110,12 @@ def test_a_review_claims_nothing_the_asker_did_not_say():
 
 @pytest.mark.parametrize("topic", ["capitals", "european capitals", "fractions", "percentages", "times tables", "algebra", "photosynthesis"])
 def test_practice_has_an_answer_to_every_question(topic):
-    asked, answers = composer_small_asks.practice(topic, 3, "x").split("**Answers, for when you have tried:**")
+    asked, answers = composer_maths.practice(topic, 3, "x").split("**Answers, for when you have tried:**")
     assert asked.count("\n") >= 3 and len([r for r in answers.splitlines() if r[:1].isdigit()]) == 3
 
 
 def test_practice_on_what_is_not_held_is_not_made_up():
-    assert composer_small_asks.practice("my cousin's wedding") is None
+    assert composer_maths.practice("my cousin's wedding") is None
 
 
 @pytest.mark.parametrize(("question", "holds"), [
