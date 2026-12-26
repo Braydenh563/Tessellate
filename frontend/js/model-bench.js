@@ -253,15 +253,23 @@
         path.setAttribute("aria-label", "Model file");
         const row = document.createElement("div");
         row.className = "row gap";
-        card.append(status, path, row);
+        //: Which release to fetch is chosen here, from the program's own release page (no file to edit).
+        const field = (words) => Object.assign(document.createElement("input"), { type: "text", placeholder: words, ariaLabel: words });
+        const url = field("Download address of llama-server for this computer");
+        const sha = field("Its SHA-256, shown beside it");
+        const page = Object.assign(document.createElement("a"), { target: "_blank", rel: "noopener", textContent: "Open llama.cpp's releases" });
+        card.append(status, page, url, sha, path, row);
 
         const ops = { download: ["POST", "/download", "remove"], start: ["POST", "/start", "stop"], stop: ["POST", "/stop", "start"], remove: ["DELETE", "", "download"] };
         let lastModel = "";
+        let pin = {};
 
         async function engine(op, quiet = false) {
           const [method, tail, inverse] = ops[op];
           const body = op === "start" ? { model_path: op === "start" && !quiet ? path.value.trim() : lastModel } : null;
           try {
+            //: The pinned release as it stands is not written back: that would replace a hand-kept entry with guesses.
+            if (op === "download" && !quiet && (url.value !== pin.url || sha.value !== pin.sha)) await apiJson("/models/llama-server/release", { method: "PUT", body: JSON.stringify({ url: url.value, sha256: sha.value }) });
             await apiJson(`/models/llama-server${tail}`, { method, ...(body ? { body: JSON.stringify(body) } : {}) });
             if (op === "start") lastModel = body.model_path;
             if (!quiet) pushUndo(`${op} llama-server`, () => engine(inverse, true), () => engine(op, true));
@@ -279,9 +287,13 @@
             : s.downloaded ? "Downloaded, not running."
               : s.offline_lock ? "The Offline lock is on, so nothing can be downloaded."
                 : s.pinned ? `Ready to download (${s.platform}).`
-                  : `No download is named for ${s.platform} yet. Fill in ${s.manifest} (the first press of Download makes it).`;
+                  : `To download it, paste the address and SHA-256 of the ${s.platform} file from llama.cpp's releases.`;
+          page.href = s.releases;
+          page.hidden = url.hidden = sha.hidden = s.downloaded || s.offline_lock;
+          if (s.pinned) pin = { url: s.url, sha: s.sha256 };
+          if (s.pinned && !url.value && !sha.value) [url.value, sha.value] = [s.url, s.sha256];
           const buttons = [];
-          if (!s.downloaded) buttons.push(smallButton("Download", "Fetch the program the release file names, and check it arrived unchanged", () => engine("download"), false));
+          if (!s.downloaded && !s.offline_lock) buttons.push(smallButton("Download", "Fetch the program at that address, and check it arrived unchanged", () => engine("download"), false));
           if (s.downloaded && !s.running) buttons.push(smallButton("Start", "Run it on the model file above", () => engine("start"), false));
           if (s.running) buttons.push(smallButton("Stop", "Stop the program", () => engine("stop"), false));
           if (s.downloaded && !s.running) buttons.push(smallButton("Remove", "Delete the downloaded program", () => engine("remove")));

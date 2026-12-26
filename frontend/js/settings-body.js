@@ -327,11 +327,11 @@ function surfaceBuild(name, late = false) {
   tpl.replaceWith(frag);
   for (const [target, args] of entry.globals ?? []) target.addEventListener(...args);
   // The sweeps the page ran over every element at boot, now over the ones that
-  // just arrived: help popovers, closed dock-menu lists, tooltip chords.
+  // just arrived: help popovers, closed dock-menu lists, tooltip chords
+  // (a fixed one is written the Mac way by mac-chords.js, which watches the page).
   window.initHelpToggles?.(host);
   window.hideClosedDockMenuLists?.(host);
   window.markHeldBack?.(host);
-  window.localizeStaticChords?.(host);
   window.stampShortcutTitles?.(host);
   //: A dialog that is a bottom sheet on a phone (the meeting dialog) gets its classes now.
   //: After the running script, never inside it: a surface built during boot (Chat as the

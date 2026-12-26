@@ -96,6 +96,7 @@ RUNS = {
     "POST /models/llama-server/download",
     "POST /models/llama-server/start",
     "POST /models/llama-server/stop",
+    "PUT /models/llama-server/release",
     "POST /running-copies/{pid}/shutdown",
     "POST /system/console-mode",
     "POST /system/desktop-shortcut",

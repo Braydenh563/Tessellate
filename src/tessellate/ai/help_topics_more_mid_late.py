@@ -31,7 +31,7 @@ MID_LATE_TOPICS.extend(
                 "## JavaScript and TypeScript\n- It flags a duplicate key, an assignment in a condition, code after a return and a duplicate case.\n"
                 "- It flags a comparison with NaN, and a typeof compared with a word it never gives.\n"
                 "## Python\n- A .py file that compiles is checked by Ruff once you install {name:pkgLint} in Settings, Packages.\n"
-                "- It is a 3.7 MB download, 10 MB on disk. Unused imports, variables and undefined names are underlined.\n"
+                "- It is a {size:ruff} download, {disk:ruff} on disk. Unused imports, variables and undefined names are underlined.\n"
                 "- Ruff's own fix shows in the hover card where it has one.\n"
                 "- Format then lays a .py file out with Ruff's formatter; without it Format only trims line ends and offers the package.\n"
                 "## Limits\n- It runs on this computer and works offline.\n"
@@ -151,7 +151,7 @@ MID_LATE_TOPICS.extend(
                 "## Limits\n- Atlas only points at places in Tools and features; it never presses, types or changes anything.\n"
                 "- Changes still ask you first.\n"
                 "- Each place shown, not found or stopped is a row in Library, Activity.\n"
-                "- Turn it off in Settings, Tools it can use, Which ones it may use (find_on_screen)."
+                "- Turn it off in Settings, Tools it can use, Which ones it may use, Find on screen."
             ),
             "badge": {"label": "Chat", "tab": "chat"},
         },

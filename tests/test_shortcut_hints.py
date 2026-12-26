@@ -149,7 +149,7 @@ def _run_hints(platform: str, calls: str) -> list:
     source = (ROOT / "frontend" / "js" / "prefs.js").read_text(encoding="utf-8")
     block = source[source.index("const SHORTCUT_MAC") :]
     script = (
-        f"Object.defineProperty(globalThis, 'navigator', {{ value: {{ platform: {json.dumps(platform)} }}, configurable: true }});\n"
+        f"Object.defineProperty(globalThis, 'navigator', {{ value: {{ platform: {json.dumps(platform)} }}, configurable: true }});\nconst prefs = {{}};\n"
         + block
         + "\nSHORTCUT_SOURCE.table = () => ({ newNote: { keys: 'Ctrl+Shift+N' }, rel: { keys: 'Ctrl+Alt+R' },"
         " back: { keys: 'Alt+ArrowLeft' }, settings: { keys: 'Ctrl+,' }, search: { keys: '/' } });\n"

@@ -200,20 +200,20 @@ def test_the_editor_offers_the_no_model_edits_with_undo_l162():
     assert '"Advanced", "Edit", "AI"' in js
 
 
-def test_l165_rating_gold_set_and_gallery(client):
-    """B40: a rating lands in the local gold file, undo removes it, the gallery lists the week."""
-    first = client.post("/read/rate", json={"question": "When is rent due?", "answer": "On the 1st.", "good": True}).json()
-    client.post("/read/rate", json={"question": "Who is Sam?", "answer": "Unknown.", "good": False})
-    gallery = client.get("/read/gallery").json()
-    assert gallery["count"] == 2
-    assert "## Good: When is rent due?" in gallery["text"] and "## Not good: Who is Sam?" in gallery["text"]
-    client.delete("/read/rate", params={"at": first["at"]})
-    assert client.get("/read/gallery").json()["count"] == 1
+def test_an_answer_is_not_collected_by_a_rating_nothing_reads(client, tmp_path):
+    """B40, taken out (L-general-8604): a rating wrote the question and the answer, a person's notes in plain
+    words, to a file no screen or answer read. The verdicts that change an answer are Wrong fact and Pin as true."""
+    from tessellate.core.deps import get_config
 
-
-def test_l165_menu_has_rating_items():
-    text = (Path(__file__).resolve().parents[1] / "frontend/js/ask-compose.js").read_text()
-    assert "askRateAnswer(true)" in text and "askRateAnswer(false)" in text
+    said = {"question": "When is rent due?", "answer": "On the 1st.", "good": True}
+    rated = client.post("/read/rate", json=said)
+    assert rated.status_code in (404, 405)
+    gallery = client.get("/read/gallery")
+    assert gallery.status_code == 404
+    assert not (Path(get_config().data_dir) / "answer_gold.jsonl").exists()
+    menu = frontend_text("ask-compose.js")
+    assert "/read/rate" not in menu and "Good answer" not in menu
+    assert '"/learned/verdict"' in menu
 
 
 def test_l156_ghost_accept_rate_is_counted():

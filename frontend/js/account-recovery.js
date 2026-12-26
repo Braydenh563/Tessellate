@@ -120,7 +120,7 @@
   }
 
   //: "I have my recovery key". The same checks as setup before the request
-  //: (eight characters, typed twice alike), so a typo costs a moment rather
+  //: (long enough, typed twice alike), so a typo costs a moment rather
   //: than a password you did not mean; the server checks again.
   async function submitRecovery() {
     const fields = recoveryFields();
@@ -128,7 +128,8 @@
     const fresh = fields.fresh.value;
     forgotError("");
     if (!key) return forgotError("Enter your recovery key.", fields.key);
-    if (fresh.length < 8) return forgotError("Use at least 8 characters for the new password.", fields.fresh);
+    if (fresh.length < prefs.limits.password_min)
+      return forgotError(`Use at least ${prefs.limits.password_min} characters for the new password.`, fields.fresh);
     if (fresh !== fields.again.value) return forgotError("The two new passwords don't match.", fields.again);
     const button = $("lock-recovery-submit");
     setBusy(button, true, "Checking…");

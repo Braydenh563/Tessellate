@@ -69,6 +69,14 @@ below). Versioning is `0.x` while the app stabilises.
 - Undoing the answer to a guess puts the keyboard focus back on it.
 - A guess written in two notes keeps its answer when one goes, is not asked again for a changed full stop, cannot be marked before its day, and "this weekend" is asked after Sunday.
 - Names: every thing with a technical name, the packages included, now says what it is (Model server, Background model, Test my models, Compression, Rearrange), with the technical name in the tooltip and the '?' card. Technical names, in Settings, Appearance, turns it round at once; search, the palette and the Guide find a thing by either name.
+- Confirm cards name the map, board, card or topic they change instead of showing its number.
+- Without a model, Atlas no longer says "Please" or "by plain rule".
+- Good answer and Not a good answer are gone from an answer's menu, with the weekly gallery route: they wrote your words to a file nothing read. Wrong fact and Pin as true on a cited line are what change an answer.
+- Guide lines on kind:note, the Filter menu, quiet hours, screensaver scenes, Find on screen and Background jobs say what they do; Atlas's act guard says every change waits for a yes.
+- The local engine's download is chosen on its sheet (address and SHA-256), with no file to edit, beside a link to llama.cpp's releases, and only from this computer's own screen.
+- The model test's refusal names its own switch, Settings, Models, Test my models.
+- On a Mac, the keys that cannot be rebound now read ⌘, ⌥ and ⇧ in tooltips, menus, hints and help, not Ctrl. One script does it, and a chord in a note's own title stays as you wrote it, in tooltips too.
+- Words: every limit, size and count a message or the Guide names (password length, upload and merge limits, download sizes, how long the network door waits, the question limit, thinking words) is read from where the app holds it, so it cannot go stale.
 - Speed: in a big, tagged notebook (2,000 notes), saving a note takes under half the time, suggested tags for a draft come 4 to 6 times sooner, the Notes filter box answers each key in 11 ms where it took 28, and the Tidy badge is counted a quarter faster.
 - Checks: the companion's cut check times a late hand-over by the frame it is drawn in, so a busy runner no longer reads its own movement as a jump.
 - Words: every label, message, tooltip, empty state, error and Guide line was read again and put plainly: one word for one thing (the bin, the model, the cursor, a package), errors say what to do next, and counts read as words ("1 note", "2 notes", no "note(s)").

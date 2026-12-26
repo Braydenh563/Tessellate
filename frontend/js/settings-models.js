@@ -889,7 +889,7 @@
   //: open Settings draws the search-engine picker, and Settings loads this file.
   function renderEmbeddingPicker(status) {
     // Name the built-in model rather than describing it. "Works out of the box,
-    // no download" was wrong on both counts: it fetches ~130 MB from Hugging Face
+    // no download" was wrong on both counts: it fetches a model from Hugging Face
     // the first time.
     //: Its own name, and whether it is the one in use: the label carried the *active*
     //: model's name, so with Ollama in use nothing said which one was working
@@ -911,7 +911,7 @@
       ? "Turned off in Settings, Packages, so search uses keywords."
       : ready
       ? "The model is on this computer, so search matches by meaning. On, missing files are fetched again."
-      : "Off, search uses keywords. About 130 MB, once, from huggingface.co and pypi.org.";
+      : `Off, search uses keywords. A one-time download of ${prefs.limits.search_download} from huggingface.co and pypi.org.`;
     const note = $("builtin-embed-note");
     if (note) {
       let text = "";

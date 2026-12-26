@@ -156,7 +156,7 @@ MID_TOPICS.extend(
             ),
             "body": (
                 "The Chats list beside the chat shows your latest saved chats, under New chat.\n"
-                "## Find and open\n- The search box above it finds a chat by its title or by anything said in it and lists up to 32 matches.\n"
+                "## Find and open\n- The search box above it finds a chat by its title or by anything said in it and lists up to {limit:chats_found} matches.\n"
                 "- A fork, or a chat with forks, wears a branch mark.\n"
                 "- Press it, or Forks of this chat in the chat's ⋯ menu, for the tree of copies.\n"
                 "- Each shows the turn it was forked after; press one to open it.\n"
@@ -429,7 +429,7 @@ MID_TOPICS.extend(
                 "- It marks Changed, Contradicts then, No longer says or Says now. With a model on, it judges each pair.\n"
                 "- In Ask, the clock button answers from your notes on a day you pick, by date or slider.\n"
                 "- Back to now returns to today. Notes are grouped by the month each version was written.\n"
-                "## Two windows\n- A save over text changed elsewhere is refused. Keep yours, take theirs or compare.\n- A document you overwrite keeps theirs in History."
+                "## Two windows\n- With a note open in two windows, a save over newer text is refused. Keep your version, take theirs or compare.\n- A document you overwrite keeps theirs in History."
             ),
             "badge": {"label": "Notes", "tab": "notes"},
         },

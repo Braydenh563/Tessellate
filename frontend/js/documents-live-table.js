@@ -184,7 +184,7 @@
           this.el = document.createElement("div");
           this.el.className = "doc-block-handle hidden";
           this.el.title = "Drag to move this block";
-          this.el.setAttribute("aria-description", "Drag to move this block. Alt+Up and Alt+Down move it from the keyboard");
+          this.el.setAttribute("aria-description", `Drag to move this block. ${chordLabel("Alt+Up")} and ${chordLabel("Alt+Down")} move it from the keyboard`);
           this.el.setAttribute("aria-hidden", "true");
           const icon = document.createElement("i");
           icon.className = "ph ph-dots-six-vertical";

@@ -93,10 +93,10 @@
     // `handleFileUpload` already established for notes (POST /media/upload,
     // then a placed reference, a board object here instead of markdown text).
     //: The most the notebook keeps of one upload (`routes_files.MAX_FILE_BYTES`), said before the
-    //: upload starts and not after a 50 MB request fails (audit 1028 B28).
-    const wbPictureCap = 50 * 1024 * 1024;
+    //: upload starts and not after the request fails (audit 1028 B28).
+    const wbPictureCap = prefs.limits.upload_mb * 1024 * 1024;
     function wbPictureTooBig() {
-      toast("That picture is over 50 MB, the most the notebook keeps. Shrink it and try again.", "info");
+      toast(`That picture is over ${prefs.limits.upload_mb} MB, the most the notebook keeps. Shrink it and try again.`, "info");
     }
 
     //: A picture pasted as an address or as markup, not as a file (audit 1028 B28): `text/uri-list`

@@ -112,9 +112,9 @@ LLAMA_ENGINE: dict = {
     "keywords": ("llama-server", "llama.cpp", "gguf", "local engine", "download the engine", "one click engine"),
     "badge": {"label": "Models", "section": "models"},
     "body": (
-        "{keys:palette}, Local engine llama-server: Download fetches llama.cpp's server once.\n"
-        "- It comes from the address your release file names, kept only if it checks out.\n"
-        "- Nothing downloads without that file, and the Offline lock refuses it.\n"
+        "{keys:palette}, Local engine llama-server: paste the release's address and SHA-256, then Download.\n"
+        "- llama.cpp's server is fetched once from that address, and kept only if it checks out.\n"
+        "- Nothing downloads without an address and SHA-256, and the Offline lock refuses it.\n"
         "- Start runs it on this computer only, on a .gguf model file you name; Stop and Remove undo those steps, and the program stops when the app closes."
     ),
 }
@@ -189,7 +189,7 @@ EXTRA_TOPICS: list[dict] = [
         "badge": {"label": "Account & security", "section": "account"},
         "body": (
             "Settings, Account & security, Password and recovery: type your current password, the new one twice, and press Change password.\n"
-            "- It needs at least 8 characters, and an easy one gets a warning.\n"
+            "- It needs at least {limit:password_min} characters, and an easy one gets a warning.\n"
             "- Private notes move across to the new password.\n"
             "- It asks for the current one because an unlocked screen does not prove you know it."
         ),
