@@ -1,5 +1,6 @@
 // picture-name.js: what a picture is called (`pictureName`), for every surface that names one. Loaded with the first of them
 // (their bundles name it); the two places the page opens with go through `sayPictureName` (att-chip.js), which waits for it.
+// Also what a link points at (`bookmarkKind`), for the Library list, the picker and a bookmark's page.
 
 (() => {
   //: **What a picture is called, worked out here for every surface that names one** (the owner, 2026-12-22: "the name is
@@ -123,5 +124,36 @@
   }
   Object.assign(pictureName, { of: nameOnce, renamed: renamedTo, words: captionWords });
 
-  window.pictureName = pictureName;
+  //: What kind of thing a link points at, from its address alone (the app fetches nothing, so no favicon): the tile
+  //: that tells a list of links apart. Hosts match at their tail. Here, not pick-row.js: the Library list reads only this.
+  const BOOKMARK_KINDS = [
+    { key: "email", icon: "ph:envelope-simple", label: "Email address", test: (u) => u.protocol === "mailto:" },
+    { key: "phone", icon: "ph:phone", label: "Phone number", test: (u) => u.protocol === "tel:" },
+    { key: "pdf", icon: "ph:file-pdf", label: "PDF", test: (u) => /\.pdf$/i.test(u.pathname) },
+    {
+      key: "video", icon: "ph:play-circle", label: "Video",
+      test: (u) => /(^|\.)(youtube\.com|youtu\.be|vimeo\.com|twitch\.tv|dailymotion\.com)$/.test(u.hostname),
+    },
+    {
+      key: "code", icon: "ph:code", label: "Code",
+      test: (u) => /(^|\.)(github\.com|gitlab\.com|bitbucket\.org|codeberg\.org|stackoverflow\.com|developer\.mozilla\.org|docs\.python\.org)$/.test(u.hostname),
+    },
+    {
+      key: "reference", icon: "ph:book-open", label: "Reference",
+      test: (u) => /(^|\.)(wikipedia\.org|arxiv\.org|wikimedia\.org|britannica\.com)$/.test(u.hostname),
+    },
+  ];
+  const BOOKMARK_KIND_DEFAULT = { key: "link", icon: "ph:globe", label: "Web page" };
+
+  function bookmarkKind(url) {
+    const raw = String(url || "").trim();
+    try {
+      const parsed = new URL(/^[a-z][a-z0-9+.-]*:/i.test(raw) ? raw : `https://${raw}`);
+      return BOOKMARK_KINDS.find((kind) => kind.test(parsed)) || BOOKMARK_KIND_DEFAULT;
+    } catch {
+      return BOOKMARK_KIND_DEFAULT;
+    }
+  }
+
+  Object.assign(window, { pictureName, bookmarkKind });
 })();
