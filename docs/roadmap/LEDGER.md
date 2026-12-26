@@ -13,11 +13,11 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | whiteboard | 0 | 1 | 0 | 1 | 2 | 1 |
 | documents | 0 | 3 | 0 | 0 | 2 | 3 |
 | mindmap | 0 | 5 | 0 | 0 | 4 | 5 |
-| ui-modernisation | 0 | 23 | 0 | 0 | 10 | 23 |
+| ui-modernisation | 0 | 22 | 0 | 0 | 10 | 22 |
 | timeline | 0 | 3 | 0 | 1 | 1 | 3 |
 | world-class | 0 | 39 | 0 | 0 | 9 | 39 |
 | general | 0 | 80 | 1 | 5 | 17 | 81 |
-| all | 0 | 190 | 4 | 8 | 66 | 194 |
+| all | 0 | 189 | 4 | 8 | 66 | 193 |
 
 ## Dispatch
 
@@ -94,7 +94,6 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-ui-modernisation-3259** `ui-modernisation` open, S: Quiet text over the older canvas backgrounds at Intensity 85 is under 4.5:1: constellation 1.6 dark and 1.9 light, bubbles 2.0 dark, waves 3.2 light, aurora 3.8 dark, wander and mycelium 4.4 light. Evidence: measured pages at 1920 by 1080; the scenes' own tone pass already holds 4.5. From w-scenetravel, 2026-12-23.
 - [ ] **L-ui-modernisation-3261** `ui-modernisation` open, M: A page by page look for the signs of an AI-made design (gradient banners, rows of number cards, badges and pills where a word would do, glow without a reason, icons on every row), Dashboard and Statistics first; each find replaced by a choice DESIGN.md states. From owner 2026-12-24, a reel on reworking an AI-looking dashboard.
 - [ ] **L-ui-modernisation-3262** `ui-modernisation` open, L: The design as a whole: research, then general improvement, then the small places. From owner, 2026-12-26. Evidence: "the design is a lot of small places and niche things is still wrong. on a wider stance I thing the desing still needs a lot of overall general improvement so do research on that as well". "clean it up to be a proper usable app professionaly built". Research with sources, findings against docs/DESIGN.md, then surface by surface, measured in both themes and on glass
-- [ ] **L-ui-modernisation-6600** `ui-modernisation` open, L: The notebook constellation: design and use, on the dashboard, larger and as a background. From owner, 2026-12-26 (INBOX N5). Evidence: "I also still believe the constelation ui/ux and designa and usability cna be improved."
 - [ ] **L-ui-modernisation-6601** `ui-modernisation` open, L: Tab and sub-tab transitions show the layout jumping. From owner, 2026-12-26 (INBOX N11). Evidence: "transitions between tabs and subtabs need to be smoother or animated in a way to hide and not have ui layout glitches". Rule in navigation-tabs.js pageArrives; measure every shift after a page is shown
 
 ## timeline

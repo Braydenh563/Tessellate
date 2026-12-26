@@ -4,10 +4,11 @@
 // `refreshArtForTheme` stays in dashboard-widgets.js and reaches `dashArtRefresh`.
 //
 // The notebook as a night sky: a cluster for each category and a star for each of
-// its newest notes, bigger the more the note says. Point at a star for its name,
-// press it to open the note, press a category to look closer. Placed by name and by
+// its newest notes, bigger the more the note says, brighter the newer it is. Point at a star for its name,
+// press it to open the note (in the larger view, to read it there), press a category to look closer. Placed by name and by
 // note, so a notebook keeps its sky as it grows (until Regenerate).
-// dash-art-sky.js places and paints it, dash-art-touch.js is the pointer and the keys.
+// dash-art-sky.js places and paints it, dash-art-touch.js is the pointer and the keys,
+// dash-art-view.js the larger view and dash-art-read.js what a note is read and found with in it.
 
 (() => {
   //: The canvas and its loop, from dash-art-still.js (loaded before this file by the `dashArt` bundle).
@@ -319,16 +320,42 @@
       },
       { label: "ph:floppy-disk Save PNG", title: "Save this artwork as an image", run: () => artInstance?.saveSettled() },
     ];
-    controls.append(smallButton("ph:arrows-out Larger view", "The sky with room for names, and its months", artOpenView), kebabMenu(pictureRows, "This picture"));
-    foot.append(caption, controls);
+    controls.append(smallButton("ph:arrows-out Larger view", "The sky with room for names, and its months", () => artOpenView()), kebabMenu(pictureRows, "This picture"));
+    const words = document.createElement("div");
+    words.className = "art-words";
+    words.append(artNow(stats.per_day, notes), caption);
+    foot.append(words, controls);
     body.append(holder, legend, foot);
     startArt(holder);
   }
 
+  //: **What is new, in words** (L-ui-modernisation-6600: it was a few glints and nothing said so): how many notes this
+  //: week, where most of them went, and the newest star, which opens
+  //: the sky at it (a private note is counted, not a star). `perDay` ends today, as the counts have it.
+  function artNow(perDay, notes) {
+    const line = document.createElement("p");
+    line.className = "art-now";
+    const newest = notes.reduce((last, note) => (!last || new Date(note.created_at) > new Date(last.created_at) ? note : last), null);
+    line.hidden = !newest || !perDay;
+    if (line.hidden) return line;
+    const week = perDay.slice(-7).reduce((sum, count) => sum + count, 0);
+    const since = new Date().setHours(0, 0, 0, 0) - 6 * 86_400_000;
+    const fresh = notes.filter((note) => new Date(note.created_at) >= since);
+    const most = [...new Set(fresh.map((note) => note.category))].find((name) => fresh.filter((note) => note.category === name).length * 2 > week);
+    const where = most && week > 1 ? `, most in ${most}` : "";
+    const open = smallButton("", "Read the newest note in the larger view", () => artOpenView(newest.id));
+    Object.assign(open, { className: "linklike", textContent: newest.title });
+    line.append(`${week ? `${week.toLocaleString()} new this week${where}` : "Nothing new this week"}. Newest star: `, open);
+    return line;
+  }
+
   //: The larger view (dash-art-view.js), fetched the first time it is asked for: the card does not pay for it.
-  async function artOpenView() {
-    if (!artStill.view && !(await lazyScript("/js/dash-art-view.js"))) return lazyLoadFailed("The larger view");
-    artStill.view({ startArt, groups: artGroups, rest: artRest, says: ART_SAYS, holdsStill: artHoldsStill, again: () => (artNonce += 1), follow: () => artInstance?.regenerate() });
+  //: `note` is the one it opens at.
+  async function artOpenView(note) {
+    const files = ["/js/dash-art-read.js", "/js/dash-art-view.js"].map((file) => artStill.view || lazyScript(file));
+    if (!(await Promise.all(files)).every(Boolean)) return lazyLoadFailed("The larger view");
+    const parts = { startArt, groups: artGroups, rest: artRest, says: ART_SAYS.replace("opens one", "reads one"), holdsStill: artHoldsStill };
+    artStill.view({ note, ...parts, again: () => (artNonce += 1), follow: () => artInstance?.regenerate() });
   }
 
   //: **Each category is named once** (the owner, 2026-12-22): in the sky, with its count. Under it are only the names
@@ -450,6 +477,15 @@
     return { k, x: cluster ? within(cluster.x, width) : width / 2, y: cluster ? within(cluster.y + 8, height) : height / 2 };
   }
 
+  //: The same place, slid by no more than brings `cover.star` out from under what covers the sky, so nothing past the
+  //: picture's edge is ever in the open.
+  function artClear(home, width, height, cover) {
+    if (!cover) return home;
+    const { k } = home;
+    const slide = (at, middle, size, covered) => Math.min(covered, Math.max(0, (at - middle) * k + size / 2 - (size - covered - 48)));
+    return { k, x: home.x + slide(cover.star.baseX, home.x, width, cover.right) / k, y: home.y + slide(cover.star.baseY, home.y, height, cover.foot) / k };
+  }
+
   //: One frame's step from `now` to `aim`, both plain numbers by name; true once it is there.
   function artApproach(now, aim, step) {
     let there = true;
@@ -466,8 +502,10 @@
 
   //: The way into the sky: the view as it is and as it is heading, and how lit each category is. `sx` and
   //: `sy` put a point of the sky on the screen; `moving` while it is on its way, `step` a frame of that.
-  function artCamera() {
+  //: `cover()` is what lies over the sky's right or foot and the star to keep out from under it (dash-art-read.js).
+  function artCamera(cover = () => null) {
     let [width, height] = [0, 0];
+    let home = null;
     let view = null;
     let aim = null;
     let light = {};
@@ -483,10 +521,17 @@
       look(name, clusters, size, cut) {
         [width, height] = size;
         camera.focused = name;
-        aim = artView(width, height, clusters.find((c) => c.name === name));
+        home = artView(width, height, clusters.find((c) => c.name === name));
+        aim = artClear(home, width, height, cover());
         lightAim = Object.fromEntries(clusters.map((c) => [c.name, !name || c.name === name ? 1 : ART_DIM]));
         camera.moving = !cut && !artHoldsStill();
         if (!camera.moving) [view, light] = [{ ...aim }, { ...lightAim }];
+      },
+      //: What covers the sky has changed.
+      show() {
+        aim = artClear(home, width, height, cover());
+        camera.moving = !artHoldsStill();
+        if (!camera.moving) view = { ...aim };
       },
       step() {
         const there = artApproach(view, aim, 0.16);
@@ -595,8 +640,7 @@
       let particles = [];
       let clusters = [];
       let ground = null;
-      let width = 0;
-      let height = view ? view.height : ART_HEIGHT;
+      let [width, height] = [0, view ? view.height : ART_HEIGHT];
       //: The glide in hand (INBOX 686): when it began, how strong the lines
       //: were then, the ground it leaves, and the stars still fading out. `null` at rest.
       let glide = null;
@@ -613,7 +657,7 @@
       let attendUntil = performance.now() + ART_SETTLE_MS;
       //: The star under the pointer or the keys.
       let held = null;
-      const camera = artCamera();
+      const camera = view ? (view.camera = artCamera(() => view.reader.cover())) : artCamera();
       const lit = view ? (star) => camera.lit(star.cat) * view.born(star) : (star) => camera.lit(star.cat);
 
       //: One seed, so the ground painted again for a print has the same dust.
@@ -641,6 +685,7 @@
         camera.apply(ctx);
         ctx.drawImage(onto.ground, 0, 0, width, height);
         if (u < 1) artOver(ctx, glide.ground, 1 - e, width, height);
+        view?.under(ctx, clusters, dark);
         artDrawLines(ctx, particles, lines, dark);
         if (held && !settled) artDrawHeld(ctx, held, dark);
         const leaving = u < 1 ? artLeave(glide.leaving, u) : [];
@@ -824,7 +869,7 @@
         held: () => held,
         focused: () => camera.focused,
         focus: (name) => p.focus(name),
-        leave: view?.leave,
+        reader: view?.reader,
         hold(star) {
           held = star;
           paint();

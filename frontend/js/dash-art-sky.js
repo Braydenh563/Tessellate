@@ -235,6 +235,8 @@
       star.ray = Math.min(star.size * (star.fresh > 1 ? 3.2 : 2.1), Math.max(6, space * 0.8));
       const low = cluster.y + cluster.ry + 6 - star.amp - (star.fresh ? star.ray : star.size / 2);
       star.baseY = Math.min(star.baseY, Math.max(cluster.y, low));
+      //: How long a ray it has room for over the name, on a day it glints and today it does not.
+      star.clear = Math.max(star.size / 2, cluster.y + cluster.ry + 6 - star.amp - star.baseY);
     }
   }
   function artSettle(c, stars, space) {
@@ -491,12 +493,16 @@
   function artDust(ctx, c, dark, many = c.motes.length) {
     if (!(many > 0)) return;
     ctx.fillStyle = artCss(c.hue, dark ? 75 : 70, dark ? 78 : 38, dark ? 0.62 : 0.5);
-    ctx.beginPath();
-    for (const { x, y, r } of c.motes.slice(0, many)) {
-      ctx.moveTo(x + r, y);
-      ctx.arc(x, y, r, 0, Math.PI * 2);
+    //: Traced once for a number of them: the larger view lays the dust every frame.
+    if (c.dusted?.many !== many) {
+      const path = new Path2D();
+      for (const { x, y, r } of c.motes.slice(0, many)) {
+        path.moveTo(x + r, y);
+        path.arc(x, y, r, 0, Math.PI * 2);
+      }
+      c.dusted = { many, path };
     }
-    ctx.fill();
+    ctx.fill(c.dusted.path);
   }
 
   //: Everything behind the stars, painted once for an arrangement and copied each frame: the wash,
