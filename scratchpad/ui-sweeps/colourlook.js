@@ -10,7 +10,7 @@ const lib = require("./lib.js");
       applyPalette("sage", false);
       prefs.remove("lookCss");
       LOOK.text = null;
-      if (id === "own") prefs.set("palette-own", prefs.get("palette-own", "") || "#2f6b4f/monochromatic");
+      if (id === "own") prefs.set("palette-own", "#2f6b4f/monochromatic");
       const root = document.documentElement;
       const seen = [];
       const watch = new MutationObserver(() => seen.push([root.dataset.palette, prefs.get("lookCss", "").includes(`="${root.dataset.palette}"]`)]));
