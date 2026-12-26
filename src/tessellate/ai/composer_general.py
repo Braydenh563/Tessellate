@@ -456,7 +456,7 @@ _CANNOT: tuple[tuple[re.Pattern, str, tuple[str, ...]], ...] = tuple((re.compile
     (r"\bhas (?:my|the) (?:takeaway|food|order) (?:left|been sent|set off|arrived)\b|\bwhere(?:'?s| is| has)? (?:my|the) (?:parcel|package|delivery|order|takeaway)\b|\btrack (?:my|the|a) (?:parcel|package|delivery|order)\b", "I can't track parcels from here, sorry. The tracking link in your dispatch email or the courier's site will say where it is, and if it is late I can write the message asking about it.", ("Write a message about a late parcel", "Remind me to chase my parcel tomorrow")),
     (r"\b(?:call|phone|ring|order|get|book|hail)\b (?:me |us )?(?:a |an |the )?(?:taxi|cab|uber)\b", "I can't call a taxi from here, sorry. A local firm or a taxi app will get you one, and I can set a reminder for when you need to leave.", ("Remind me to leave at 8am",)),
     (r"\b(?:is there|how(?:'?s| is)(?: the)?|what(?:'?s| is)(?: the)?|check (?:the )?)\b.{0,20}\btraffic\b|\btraffic (?:on|to|near) (?:my|the)\b", "I have no live traffic or your location, so I can't say. A maps app will show the jams on your way, and I can remind you to check it before you set off.", ("Remind me to check the traffic at 5pm",)),
-    (r"\b(?:opening|closing) (?:hours|times?)\b|\bwhat time (?:does|do|is) .{3,40}\b(?:open|close|shut)\b|\bis .{3,30} (?:still )?open (?:today|tonight|now|this evening|tomorrow)\b", f"{_LIVE}, so I don't have opening hours. The shop's own page, its listing in a maps app or a quick phone call will tell you, or turn on {{web}} and I'll look.", ()),
+    (r"\b(?:opening|closing) (?:hours|times?)\b(?: (?:of|for|at) (?:the )?(?P<held>.{3,40}))?|\bwhat time (?:does|do|is) (?:the )?(?P<held2>.{3,40}?) (?:open|close|shut)\b|\bis (?:the )?(?P<held3>.{3,30}?) (?:still )?open (?:today|tonight|now|this evening|tomorrow)\b", f"{_LIVE}, so I don't have opening hours. The shop's own page, its listing in a maps app or a quick phone call will tell you, or turn on {{web}} and I'll look.", ()),
     (r"\b(?:weather|forecast|raining|will it rain|temperature (?:today|outside|now))\b", f"{_LIVE}, so I can't see the weather. Turn on {{web}} and I'll look it up when you ask, or open your phone's weather app for the next few hours.", ("How do clouds form",)),
     (r"\b(?:news|headlines?|in the news)\b", f"{_LIVE}, so I don't have today's news. Turn on {{web}} and ask again, and I'll look it up and show where each line comes from.", ()),
     (r"\bwho (?:won|is winning|scored)\b.*\b(?:last night|yesterday|today|tonight|game|match|final|football|cricket|race)\b|\b(?:score|results?) (?:of|from|for) (?:the|last)\b.*\b(?:game|match|race)\b", f"{_LIVE}, so I don't have match results. Turn on {{web}} and ask again, and I'll look it up.", ()),
@@ -494,7 +494,8 @@ def cannot(request: Request) -> General | None:
         return None
     for pattern, line, asks in _CANNOT:
         if found := pattern.search(request.low):
-            return General(line.format(web=WEB, who=_named(found, request.text)), "cannot", asks=list(asks))
+            theirs = next((place for name, place in found.groupdict().items() if place and name.startswith("held")), "")  # they may have noted when it opens
+            return General(line.format(web=WEB, who=_named(found, request.text)), "cannot", theirs, list(asks), bool(theirs))
     return None
 
 

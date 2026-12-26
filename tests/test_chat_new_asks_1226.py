@@ -5,6 +5,7 @@ import datetime
 import pytest
 
 from tessellate.ai import composer_general
+from tessellate.entry import manager
 
 DAY = datetime.date(2026, 12, 26)
 
@@ -39,3 +40,14 @@ def test_the_ask_is_answered(ask, kind, must):
 
 def test_a_hurt_asked_of_the_notes_is_left_to_them():
     assert composer_general.answer("when did tom sprain his ankle", DAY) is None
+
+
+def test_a_place_whose_hours_they_noted_is_answered_from_the_note(client, session):
+    import json
+
+    manager.create_entry(session, "Farm shop\n\nThe farm shop closes at 4 on Sundays")
+    session.commit()
+    with client.stream("POST", "/chat/stream", json={"question": "what time does the farm shop close", "use_tools": False, "history": []}) as got:
+        rows = [json.loads(line) for line in got.iter_lines() if line.strip()]
+    said = "".join(row["delta"] for row in rows if row["type"] == "answer")
+    assert "closes at 4" in said and "opening hours" not in said

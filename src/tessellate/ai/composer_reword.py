@@ -289,7 +289,7 @@ def polite(text: str) -> str:
     if (kinder := _less_blame(text)) != text:
         said = _cap(kinder[kinder.index("Could you try"):] if "Could you try" in kinder else kinder)
         return f"I've been finding this frustrating. {said}" if _FED_UP.search(text) else said
-    text = _RUN_ON.sub(". ", text) if _ORDER.match(text) and _is_verb(text.split()[0].lower()) else text
+    text = _RUN_ON.sub(". ", text) if _ORDER.match(text) and is_verb(text.split()[0].lower()) else text
     out, rushed = [], False
     for sentence in re.split(r"(?<=[.!?])\s+", _softened(text.strip())):
         plain = _RUDE.sub("", sentence.strip().rstrip(".!"))
