@@ -8,7 +8,6 @@ read through `names`, so "the harbour roadmap board" and "japn" still land.
 
 from __future__ import annotations
 
-import base64
 import re
 
 from sqlalchemy import select
@@ -115,14 +114,14 @@ def _note_named(session: Session, args: dict):  # noqa: ANN202
 
 
 def _export_note(session: Session, args: dict) -> dict:
-    from tessellate.api.routes_entries import safe_filename
-    from tessellate.api.routes_files_exports import SaveFileBody, save_generated_file
+    from tessellate.core.safe_filename import safe_filename
+    from tessellate.core.exports_folder import write_export
 
     entry = _note_named(session, args)
     content = _readable(entry)
     title = extract_title(content) or first_line.of(content)[:60] or "Untitled note"
     body = content if extract_title(content) else f"# {title}\n\n{content.strip()}"
-    saved = save_generated_file(SaveFileBody(filename=safe_filename(title, "md"), content_base64=base64.b64encode(body.encode()).decode()))
+    saved = write_export(safe_filename(title, "md"), body.encode())
     return {
         "note_id": entry.id, "title": title, "format": "markdown", "filename": saved["filename"], "path": saved["path"], "bytes": saved["bytes"],
         "download": f"/api/entries/{entry.id}/export.md",
@@ -139,9 +138,9 @@ MAX_EXPORT_NOTES = 500
 def _export_notes(session: Session, args: dict) -> dict:
     """Several notes as the Markdown zip the Notes selection's Export writes (`build_markdown_export`), saved to the exports folder.
     Private and binned notes never go in: the same `_visible` rule every reading tool starts from."""
-    from tessellate.api.routes_entries import safe_filename
-    from tessellate.api.routes_files_exports import SaveFileBody, save_generated_file
-    from tessellate.api.routes_settings_transfer import build_markdown_export
+    from tessellate.core.safe_filename import safe_filename
+    from tessellate.core.exports_folder import write_export
+    from tessellate.entry.markdown_export import build_markdown_export
     from tessellate.core.database import Entry
 
     raw = args.get("note_ids")
@@ -159,7 +158,7 @@ def _export_notes(session: Session, args: dict) -> dict:
     if len(found) > MAX_EXPORT_NOTES:
         raise ToolError(f"That is {len(found)} notes; {MAX_EXPORT_NOTES} is the most one export holds. Narrow it by tag or category.")
     zipped = build_markdown_export(session, [e.id for e in found])
-    saved = save_generated_file(SaveFileBody(filename=safe_filename(f"notes {label}"[:60], "zip"), content_base64=base64.b64encode(zipped).decode()))
+    saved = write_export(safe_filename(f"notes {label}"[:60], "zip"), zipped)
     return {
         "count": len(found), "format": "markdown zip", "filename": saved["filename"], "path": saved["path"], "bytes": saved["bytes"],
         "note_ids": [e.id for e in found][:50],
@@ -256,7 +255,7 @@ def _setting_value(session: Session, key: str, shape: str, raw) -> tuple[object,
 
 
 def _set_setting(session: Session, args: dict) -> dict:
-    from tessellate.api.settings_apply import _apply_preference
+    from tessellate.entry.settings_apply import _apply_preference
     from tessellate.core import deps
 
     wanted = " ".join(str(args.get("setting") or args.get("name") or "").lower().split())

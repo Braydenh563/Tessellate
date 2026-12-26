@@ -9,7 +9,7 @@ from fastapi import APIRouter, Depends, HTTPException, Request
 from pydantic import BaseModel, Field
 
 from tessellate.core import bundled, bundled_extras, bundled_updates, deps, egress, embedmodels, extras
-from tessellate.api import settings_apply
+from tessellate.entry import settings_apply
 from tessellate.api.this_computer import this_computer_only, without_folders
 
 router = APIRouter(tags=["settings"])

@@ -26,7 +26,7 @@ from typing import Annotated, Literal
 from tessellate.ai import slash, captioning, composer_ask, composer_digest_sentences, composer_talk, consent, composer_frame, composer_open, edit_lock, frame_refs, librarian, memory, persona_scope, toolwords, presets, question_noise, skills, study_say, tools, vocative
 from tessellate.api import bounds, chat_held, chat_items
 from tessellate.api.chat_attach import _attached_boards, _attached_documents, _attached_notes
-from tessellate.api.schemas import EntryOut, TurnFrame
+from tessellate.entry.schemas import EntryOut, TurnFrame
 from tessellate.core import activity, deps, sealed_files
 from tessellate.core.database import MediaUpload
 from tessellate.repo import categories as categories_repo

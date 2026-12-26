@@ -25,7 +25,7 @@ from pydantic import BaseModel, Field
 from sqlalchemy.orm import Session
 
 from tessellate.api import routes_entries, routes_reminders
-from tessellate.api.schemas import EntryCreate, EntryOut, EntryUpdate
+from tessellate.entry.schemas import EntryCreate, EntryOut, EntryUpdate
 from tessellate.core import activity, config, deps
 from tessellate.core.database import utcnow
 from tessellate.repo import reminders as reminder_repo

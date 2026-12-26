@@ -20,7 +20,8 @@ from tessellate.ai import (
     starter_acts,
     tool_fallback,
 )
-from tessellate.api import chat_bare_language, chat_by_name, chat_extra, chat_items, chat_service_retrieve, chat_service_scope, chat_service_walk, onebox, study_sets
+from tessellate.api import chat_bare_language, chat_by_name, chat_extra, chat_items, chat_service_retrieve, chat_service_scope, chat_service_walk, onebox
+from tessellate.entry import study_sets
 from tessellate.core import deps
 from tessellate.core.config import user_now
 from tessellate.api.chat_attach import _attached_notes

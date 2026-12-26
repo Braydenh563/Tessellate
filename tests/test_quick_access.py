@@ -25,7 +25,7 @@ from tests._things import THINGS_JS
 
 import pytest
 
-from tessellate.api.settings_apply import QUICK_ACCESS_MAX
+from tessellate.entry.settings_apply import QUICK_ACCESS_MAX
 
 ROOT = Path(__file__).resolve().parents[1]
 DASH = with_pieces("dashboard.js")

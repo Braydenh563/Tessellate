@@ -2,7 +2,7 @@
 import re
 from pathlib import Path
 
-from tessellate.api import settings_apply
+from tessellate.entry import settings_apply
 from tessellate.core.validation_copy import LABELS, PREFERENCE_LABELS, preference_label, sentence
 
 ROOT = Path(__file__).resolve().parents[1]

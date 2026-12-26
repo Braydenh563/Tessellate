@@ -13,7 +13,7 @@ from fastapi import APIRouter, Depends, File, Form, HTTPException, Query, Respon
 from tessellate.api import bounds, paging, reminder_events, typed_line
 from tessellate.api.reminder_calendar import ICS_RRULE, calendar_rule, complete_or_refuse, ics_response, ics_time, reject_if_off_the_calendar
 from tessellate.api.reminder_detail_schemas import DetailEdit, DetailIn
-from tessellate.api.schemas import not_blank
+from tessellate.entry.schemas import not_blank
 from pydantic import BaseModel, Field, field_validator, model_validator
 from sqlalchemy.orm import Session
 from typing import Annotated, Literal
@@ -644,7 +644,7 @@ def add_lines(body: LinesBody, session: Session = Depends(get_session)) -> dict:
 
 def _tick_its_task(session: Session, reminder) -> None:
     """A reminder that names a task on its note ticks or unticks it (L-general-992)."""
-    from tessellate.api.routes_note_tasks import task_of_reminder
+    from tessellate.entry.task_ticks import task_of_reminder
 
     task_of_reminder(session, reminder)
 

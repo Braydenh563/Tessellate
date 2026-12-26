@@ -43,8 +43,9 @@ from fastapi import APIRouter, Depends, HTTPException, Query, Response
 from pydantic import BaseModel, Field
 from sqlalchemy.orm import Session
 
-from tessellate.api.downloads import attachment_headers, safe_filename
-from tessellate.api.wb_model import PDF_PAGE_URL_RE
+from tessellate.api.downloads import attachment_headers
+from tessellate.core.safe_filename import safe_filename
+from tessellate.core.board_model import PDF_PAGE_URL_RE
 from tessellate.api.routes_whiteboard import (
     BOARD_BG_COLOR_RE,
     BOARD_LAYOUTS,

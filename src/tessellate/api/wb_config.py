@@ -26,7 +26,7 @@ import re
 from fastapi import HTTPException
 from pydantic import BaseModel, ConfigDict, Field, ValidationError, field_validator
 
-from tessellate.api.wb_board import BOARD_BG_COLOR_RE, BoardBackground
+from tessellate.entry.board_state import BOARD_BG_COLOR_RE, BoardBackground
 
 CONFIG_FORMAT = "tessellate-board-config"
 CONFIG_VERSION = 1
