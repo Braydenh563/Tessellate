@@ -390,28 +390,32 @@ def import_ics(
     text = textdecode.decode(raw)[0]
     if "BEGIN:VCALENDAR" not in text.upper():
         raise HTTPException(status_code=422, detail="That is not a calendar (.ics) file.")
-    reading = ics_import.read(text, tz_offset_minutes, now=utcnow())
+    theirs = reminder_repo.their_zone(tz_offset_minutes)
+    reading = ics_import.read(text, tz_offset_minutes, now=utcnow(), reader=theirs)
     added: list[int] = []
     updated: list[int] = []
     once: list[dict] = []  # in at one time only: a repeat no reminder can say
+    excepted: list[dict] = []  # in and repeating, but some cancelled or moved date will still ring
     skipped = list(reading.skipped)
     with activity.track("import", "Importing a calendar", stoppable=False):
         for event in reading.events:
             if _past_and_open(event):
                 skipped.append({"line": event.line, "text": event.text, "reason": f"line {event.line}: already past{', and its repeat cannot be kept' if event.once else ''}"})
                 continue
-            if reminder_repo.already_here(session, event):
+            if reminder_repo.already_here(session, event, theirs):
                 skipped.append({"line": event.line, "text": event.text, "reason": f"line {event.line}: already here"})
                 continue
             verb, reminder = reminder_repo.import_event(session, event)
             if event.once:
                 once.append({"line": event.line, "text": event.text})
+            if event.excepted:
+                excepted.append({"line": event.line, "text": event.text})
             (added if verb == "added" else updated).append(reminder.id)
         if added or updated:
             log_action(session, "created", "reminder", added[0] if added else updated[0], f"imported {len(added)}, updated {len(updated)}")
         #: Saved before the run is: its record is written by its own connection, which would wait out this one's lock.
         session.commit()
-    return {"added": added, "updated": updated, "skipped": sorted(skipped, key=lambda row: row["line"]), "once": once}
+    return {"added": added, "updated": updated, "skipped": sorted(skipped, key=lambda row: row["line"]), "once": once, "excepted": excepted}
 
 
 @router.get("")
