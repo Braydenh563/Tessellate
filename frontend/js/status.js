@@ -1312,9 +1312,9 @@ function toast(message, isError = false, { exempt = false, about, retry, action 
   toastStack(box, () => box.appendChild(note));
 }
 toast.refused = new Set();
-//: A request the server refused that nothing caught is still said: a press that does nothing reads as done.
+//: A change the server refused that nothing caught is still said: a press that does nothing reads as done. A read is not: nobody asked.
 window.addEventListener("unhandledrejection", ({ reason: error }) => {
-  if (error?.status && !error.isStale) toast(error.message, true);
+  if (error?.write) toast(error.message, true);
 });
 //: What a notice was `about` has worked since, or is no longer so: it goes (L-general-3232).
 toast.over = (about) => {

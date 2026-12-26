@@ -270,7 +270,7 @@ _HALF_WORD = 40
 
 def _cut_at_a_word(cut: str) -> str:
     """`cut` without the half word it ends in, when that half word is short."""
-    head = cut.rsplit(None, 1)[0]
+    head = (cut.rsplit(None, 1) or [""])[0]
     return (head if len(cut) - len(head) <= _HALF_WORD else cut).rstrip()
 
 

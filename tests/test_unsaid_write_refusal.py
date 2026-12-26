@@ -24,8 +24,24 @@ def test_only_an_uncaught_server_refusal_is_toasted():
         "const said = []; let on; const window = { addEventListener: (_n, fn) => (on = fn) };\n"
         "const toast = (m, bad) => said.push([m, bad]);\n"
         + listener
-        + 'on({ reason: { status: 409, message: "In the bin." } }); on({ reason: new Error("a bug") });\n'
-        + 'on({ reason: { status: 409, isStale: true, message: "old" } }); console.log(JSON.stringify(said));'
+        + 'on({ reason: { status: 409, write: true, message: "In the bin." } }); on({ reason: new Error("a bug") });\n'
+        + 'on({ reason: { status: 404, write: false, message: "a background read" } }); on({ reason: { isStale: true, message: "old" } }); console.log(JSON.stringify(said));'
     )
     out = subprocess.run(["node", "-e", script], capture_output=True, text=True, check=True).stdout
     assert json.loads(out) == [["In the bin.", True]]
+
+
+@pytest.mark.skipif(not shutil.which("node"), reason="needs node")
+def test_only_a_change_the_person_made_is_marked_a_write():
+    """A background read that fails, a silent save and a read sent as a POST stay out of the way."""
+    source = frontend_text("app.js")
+    start = source.index("api.refuse = async")
+    refuse = source[start : source.index("\n};\n", start) + 4]
+    script = (
+        "const api = {}, toast = { refused: new Set() }, SPACE_ALL = 0; const setActiveSpace = () => {}, recordBrowserLog = () => {}, plainHttpError = () => 'no';\n"
+        + refuse
+        + "const answer = { status: 409, json: async () => ({ detail: 'no' }) }; const ask = (o, ...more) => api.refuse(answer, '/x', o, ...more).catch((e) => e.write);\n"
+        + "Promise.all([ask({ method: 'PUT' }), ask({}), ask({ method: 'GET' }), ask({ method: 'PUT' }, true), ask({ method: 'POST' }, false, true)]).then((all) => console.log(JSON.stringify(all)));"
+    )
+    out = subprocess.run(["node", "-e", script], capture_output=True, text=True, check=True).stdout
+    assert json.loads(out) == [True, False, False, False, False]
