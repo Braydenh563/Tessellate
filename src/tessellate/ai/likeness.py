@@ -17,7 +17,7 @@ import struct
 import zlib
 from collections import Counter
 from collections.abc import Iterable
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 
 import numpy as np
 
@@ -35,7 +35,7 @@ _ASKING = frozenset("what whats how why when where which who whos can could shou
 _ALSO = {"aeroplane": "plane", "aeroplanes": "planes", "airplane": "plane", "airplanes": "planes", "houseplant": "plant", "houseplants": "plants", "nicked": "stolen", "pinched": "stolen", "journalling": "journaling",
          "quid": "pounds", "loo": "toilet", "telly": "television", "hob": "stove", "cooker": "stove", "tricep": "arm", "hubby": "husband", "grandad": "grandfather", "gran": "grandmother", "nan": "grandmother"}
 #: What a question wants to know: an asking that wants something else is not it, however alike the rest.
-_WANTS = (("when", r"\bwhen\b|\bwhat (?:year|date|day)\b"), ("who", r"\bwho(?:'?s)?\b"), ("number", r"\bhow (?:many|much|long|far|tall|old|big|high|deep|heavy|fast)\b"), ("why", r"\bwhy\b|\bhow come\b"), ("where", r"\bwhere\b"), ("how to", r"\bhow (?:do|can|should|to)(?: (?:i|you|we))?\b|\btips\b"), ("apart", r"\bdifference\b|\bvs\b|\bversus\b|\bor\b"))
+_WANTS = (("safe", r"\b(?:is|are) (?:it|they) (?:safe|dangerous)\b"), ("when", r"\bwhen\b|\bwhat (?:year|date|day)\b"), ("who", r"\bwho(?:'?s)?\b"), ("number", r"\bhow (?:many|much|long|far|tall|old|big|high|deep|heavy|fast)\b"), ("why", r"\bwhy\b|\bhow come\b"), ("where", r"\bwhere\b"), ("how to", r"\bhow (?:do|can|should|to)(?: (?:i|you|we))?\b|\btips\b"), ("apart", r"\bdifference\b|\bvs\b|\bversus\b|\bor\b"))
 #: Words used alike that mean different things: directions, and any two "-est" words.
 _FIXED = frozenset("north south east west northern southern eastern western left right before after first last more less most least more fewer hot cold high low big small male female boy girl man woman husband wife son daughter buy sell win lose lost won pass fail passed failed start stop begin end without open close".split())
 
@@ -173,6 +173,12 @@ class Askings:
             if alike < 0.3 and word not in _ASKING:
                 missing.append(word)
         return got / whole if whole else 0.0, tuple(missing)
+
+    def widened(self, question: str, fit: Fit) -> Fit:
+        """A fit read against every asking of its group together: one names the noise, another the night."""
+        together = tuple(word for at, group in enumerate(self.group) if group == self.group[fit.at] for word in self.words[at])
+        said, missing = self._held(split(question), together)
+        return replace(fit, score=fit.score + 0.35 * (said - fit.said), said=said, missing=missing)
 
     def rank(self, question: str, without: int = -1) -> list[Fit]:
         """The best asking of each group, the likest first."""

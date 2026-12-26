@@ -164,6 +164,25 @@ def _temperature(value: float, src: str, dst: str) -> float:
     return celsius if dst == "°C" else celsius * 9 / 5 + 32 if dst == "°F" else celsius + 273.15
 
 
+#: The metric cup and spoons; the unit table holds the US ones.
+_METRIC_ML = {"cups": 250, "tablespoons": 15, "teaspoons": 5}
+
+
+def _also(value: float, a: tuple, b: tuple) -> tuple[str, str]:
+    """(more of the answer, more on how it was read): stones with their pounds, the other cup, the other gigabyte."""
+    if b[2] == "stone" and a[2] not in ("stone", "pounds"):
+        stones, pounds = divmod(round(value * a[1] / _UNITS["lb"][1], 1), 14)
+        return f", or {_said(stones)} st {_said(round(pounds, 1))} lb", ""
+    if a[2] in _METRIC_ML and b[2] == "millilitres":
+        return "", f" That is the US size; metric {a[2]} of {_METRIC_ML[a[2]]} ml make {_said(value * _METRIC_ML[a[2]])} ml."
+    if b[2] in _METRIC_ML and a[2] == "millilitres":
+        many = value / _METRIC_ML[b[2]]
+        return "", f" That is the US size; it is {_said(many)} metric {_one(many, b[2])} of {_METRIC_ML[b[2]]} ml."
+    if a[0] == "data" and {a[1], b[1]} & {1e3, 1e6, 1e9, 1e12} and a[2].endswith("bytes") and b[2].endswith("bytes"):
+        return "", " Counted in 1,000s; some systems use 1,024."
+    return "", ""
+
+
 def _convert(text: str) -> list[tuple] | None:
     for index, pattern in enumerate(_patterns("convert")):
         match = pattern.match(text)
@@ -182,9 +201,10 @@ def _convert(text: str) -> list[tuple] | None:
             return [("computed", f"{a[2].capitalize()} and {b[2]} measure different things ({a[0]} and {b[0]}), so one does not convert to the other.")]
         value = _number(raw)
         result = _temperature(value, a[2], b[2]) if a[0] == "temperature" else value * a[1] / b[1]
+        also, note = _also(value, a, b)
         return [
-            ("computed", f"{_said(value)} {_one(value, a[2])} is {_said(result)} {_one(result, b[2])}."),
-            ("computed", f"\nRead as {_said(value)} {_one(value, a[2])} in {b[2]}.{recognise_units.below_zero(a[0], value)}"),
+            ("computed", f"{_said(value)} {_one(value, a[2])} is {_said(result)} {_one(result, b[2])}{also}."),
+            ("computed", f"\nRead as {_said(value)} {_one(value, a[2])} in {b[2]}.{recognise_units.below_zero(a[0], value)}{note}"),
         ]
     if halves := _pair_of(text, _patterns("convert")):
         said = [(_convert(half) or [("computed", "")])[0][1] for half in halves]

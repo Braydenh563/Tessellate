@@ -15,6 +15,7 @@ from dataclasses import dataclass, field, replace
 from tessellate.ai import (
     composer_advise,
     composer_draft,
+    composer_figures_said,
     composer_known,
     composer_maths,
     composer_maths_figures,
@@ -62,12 +63,18 @@ _BACK = re.compile(
 _SAID_TO = re.compile(r"^(?:(?:ask|tell|text|email|message) (?:my|our|the) (?:boss|manager|landlord|landlady|teacher|neighbours?|flatmate|friend|colleague|team|mum|mom|dad)|i'?m|i am|im|i feel|i have|i've|i got|i passed|i failed|i lost|i can'?t|i keep|my \w+ (?:died|passed away|left me|dumped me|broke up)|should i|how (?:do|can|should) i|help me|what (?:should|can|could|do) i (?:get|buy|give|say to|tell|do about))\b", re.I)
 
 
+#: "my phone battery dies by lunchtime", "my neighbour plays loud music": a trouble told, not a fact looked for.
+_TROUBLE_OF_ANYONES = re.compile(r"^(?:my|our) (?:[\w-]+ ){1,3}?(?:keeps?|won'?t|can'?t|doesn'?t|isn'?t|aren'?t|dies|stopped|says|plays|leaks?|smells?|hurts?|makes|has gone|has stopped|got|gets|(?:is|are) (?:going|turning|making|not|too|so|always|constantly|broken|stuck|blocked|leaking|dying|\w+ing))\b", re.I)
+
+
 def of_the_notebook(request: Request) -> bool:
     """The person's own record, or a question whose subject is in the talk before it."""
     if request.act == "write" and request.opener not in ("give me", "i need"):
         return False  # the drafter knows which writing is the notebook's
     if _IN_CODE.search(request.low) and not re.search(r"\b(?:notes?|notebook|my doc\w*)\b", request.low):
         return False  # "delete log files older than a week in bash"
+    if _TROUBLE_OF_ANYONES.match(request.low) and not _HELD.search(request.low):
+        return False
     if request.act == "write" and re.match(r"^(?:give me|i need) (?:an? |some |\d+ )?(?:\w+ )?(?:titles?|names?|captions?|slogans?|headlines?) (?:for|about) ", request.low) and not re.search(r"\b(?:notes?|notebook)\b", request.low):
         return False  # a title is wanted for "my essay", not looked for in it
     if _HELD.search(request.low) or _STANDING.match(request.low):
@@ -497,6 +504,8 @@ _OWN_RECORD = re.compile(r"\b(?:did|have|had|was|were) (?:i|we)\b|\bi'?ve\b|\b(?
 
 def answer(question: str, today: datetime.date, seed: str = "") -> General | None:
     """The finished answer to a general request, or None when it is the notebook's or nothing here can do it."""
+    if composer_figures_said.calculators(question):
+        return None
     question = composer_known.turned(question)
     first = _answer(question, today, seed)
     if _HELD.search(question) and first is None:
@@ -512,7 +521,9 @@ def answer(question: str, today: datetime.date, seed: str = "") -> General | Non
         if _settled(made) and made.kind != "vague":
             return replace(made, loose=True)
         first = first or made
-    return first or next(filter(None, (_by_its_words(read(said, seed)) for said in (question, *plainer(question)))), None)
+    if first or _theirs(read(question, seed)):
+        return first
+    return next(filter(None, (_by_its_words(read(said, seed)) for said in (question, *plainer(question)))), None)
 
 
 #: Answers made for any subject at all: a card that is plainly on this one says more.
@@ -541,7 +552,7 @@ def _carded(card: dict, whole: bool, request: Request, kind: str) -> General:
 def _theirs(request: Request) -> bool:
     """Whether only the person's own record can say it."""
     mine = _MINE_TO_KNOW.search(request.text) or _OWN_RECORD.search(request.text)
-    return bool(mine and not _ANYONES.match(request.text)) or of_the_notebook(request)
+    return bool(mine and not _ANYONES.match(request.text) and not _TROUBLE_OF_ANYONES.match(request.text)) or of_the_notebook(request)
 
 
 def _by_its_words(request: Request) -> General | None:
@@ -568,6 +579,8 @@ def _answer(question: str, today: datetime.date, seed: str = "") -> General | No
         return made
     if not request.low and not request.given:
         return None
+    if (made := composer_figures_said.answer(request, today)) is not None:  # every figure it holds has its place
+        return General(made, "maths")
     if request.given:
         return _one(request, today)
     if (made := _several(question, today, seed)) is not None:

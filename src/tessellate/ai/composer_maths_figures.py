@@ -108,7 +108,7 @@ _UNIT = re.compile(r"\d\s*(cm|mm|km|metres?|meters?|m|inches|inch|feet|foot|ft|y
 _SHORT_UNIT = {"metre": "m", "metres": "m", "meter": "m", "meters": "m", "inch": "in", "inches": "in", "foot": "ft", "feet": "ft"}
 
 
-def _shape(_r: Request, low: str) -> str | None:
+def _shape(r: Request, low: str) -> str | None:
     for said, shape in _ALSO.items():
         low = re.sub(rf"\b{said}\b", shape, low)
     what, shape = _measured(low)
@@ -117,7 +117,8 @@ def _shape(_r: Request, low: str) -> str | None:
     formula, needs, work, shown = _SHAPES[what, shape]
     sizes, halved = _sizes(low, needs)
     if len(sizes) != len(needs) or min(sizes) <= 0 or max(sizes) > 1e9:
-        return _formula(what, shape, formula, needs) if not sizes or "formula" in low else None
+        # A formula card answers the question asked, never words the person handed over to be worked on.
+        return _formula(what, shape, formula, needs) if not r.given and (not sizes or "formula" in low) else None
     lead = f"The {what} is **{decimal(work(*sizes))}{_unit_said(low, what)}**."
     half = f"The radius is half the diameter: {decimal(sizes[0])}.\n\n" if halved else ""
     return f"{lead}\n\n{half}The formula is {formula}, so here it is {shown.format(*(decimal(s) for s in sizes))}."

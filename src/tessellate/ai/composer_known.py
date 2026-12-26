@@ -241,12 +241,12 @@ _TURNS = (
     (re.compile(r"^(?:help )?there(?:'?s| is| are) (?:an? |some )?(\w+)\b.*\bhelp$", re.I), r"how to get rid of \1"),
 )
 #: What the asked thing is in or on, whom it is for, and how much of it there is: a card on the thing itself still answers.
-_WHERE_IT_IS = re.compile(r"\b(?:(?:out of|from|off) (?:a |an |the |my |our )?(?:\w+ ){1,2}|(?:in|at|on|around|under) (?:the|my|our) (?:flat|house|home|apartment|kitchen|garden|bathroom|bedroom|room|car|office|code|script|yard|loft|shed|balcony|wall)s?\b|who (?:likes|loves|enjoys|is into|hates)\b.*)\W*$", re.I)
+_WHERE_IT_IS = re.compile(r"\b(?:(?:(?<=out )of|from|off) (?:a |an |the |my |our )?(?:\w+ )?\w+|(?:in|at|on|around|under) (?:the|my|our) (?:flat|house|home|apartment|kitchen|garden|bathroom|bedroom|room|car|office|code|script|yard|loft|shed|balcony|wall)s?\b|who (?:likes|loves|enjoys|is into|hates)\b.*)\W*$", re.I)
 _HOW_MUCH_OF_IT = re.compile(r"(?<=\w) (?:for )?\d+(?:[.,]\d+)? ?(?:kg|g|lbs?|oz|ml|l|cm|mm|m)\b", re.I)
 
 
 #: When it happens: no card turns on it.
-_WHEN_IT_IS = re.compile(r"\s+(?:(?:by|at|before|after|around) (?:lunch(?:time)?|dinner(?:time)?|bedtime|midday|noon|night|midnight|\d{1,2}(?::\d\d)? ?(?:am|pm)?)|(?:every|all|each) (?:single )?(?:night|day|morning|evening|time|week)|all (?:through|over) the \w+)\b", re.I)
+_WHEN_IT_IS = re.compile(r"\s+(?:(?:by|at|before|after|around) (?:lunch(?:time)?|dinner(?:time)?|bedtime|midday|noon|night|midnight|\d{1,2}(?::\d\d)? ?(?:am|pm)?)|(?:at night|(?:every|all|each) (?:single )?(?:night|day|morning|evening|time|week))|all (?:through|over) the \w+)\b", re.I)
 
 
 def turned(question: str) -> str:
@@ -264,7 +264,9 @@ def _bare(question: str) -> str:
 def _ranked(question: str) -> list[tuple[likeness.Fit, dict]]:
     """The cards likest to a question, the best first."""
     held, askings = _askings()
-    return [(fit, held[askings.group[fit.at]]) for fit in askings.rank(question)]
+    fits = askings.rank(question)
+    fits[:4] = sorted((askings.widened(question, fit) for fit in fits[:4]), key=lambda fit: -fit.score)
+    return [(fit, held[askings.group[fit.at]]) for fit in fits]
 
 
 #: Two things weighed: a card on one of them, or on one of them and another, is not about them.
@@ -316,6 +318,8 @@ def _nearest(question: str) -> tuple[dict, bool, bool] | None:
     if (doing := _TO_DO.match(question)) and doing[1].lower() in fit.missing:
         return None
     left = _left_over(fit, card)
+    if likeness.wants(question) in ("number", "safe") and left:  # how heavy the earth is says nothing of the ocean
+        return None
     if max(telling, key=_askings()[1].weight, default="") in left:  # the word the question turns on
         return None
     return None if any(likeness.is_fixed(w) for w in left) or fit.said < _HELD else (card, False, False)

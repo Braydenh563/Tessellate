@@ -85,7 +85,7 @@ _TIP_OF = re.compile(r"(\d+(?:\.\d+)?)\s?(?:%|percent|per cent)(?: \w+)? (?:tip|
 def _split_bill(low: str) -> str | None:
     found, tip = _SPLIT_WAYS.search(low), _TIP_OF.search(low)
     ways = next((_num(g) for g in found.groups()[1:] if g), 0) if found else 0
-    if not ways or not tip and len(re.findall(r"\d[\d,.]*", low)) != 2:
+    if not ways or len(re.findall(r"\d[\d,.]*", low)) != (3 if tip else 2):  # a figure left over changes the shares
         return None
     rate = _num(next(g for g in tip.groups() if g)) if tip else 0
     bill = _num(found[1])
@@ -243,7 +243,7 @@ def _in_grams(spooned: re.Match, name: str, each: int) -> str:
 
 def _shared(low: str) -> str | None:
     found = _SHARE.search(low)
-    if not found or not _num(found[2]):
+    if not found or not _num(found[2]) or len(re.findall(r"\d[\d,.]*", low)) != 2:
         return None
     whole, parts = _num(found[1]), _num(found[2])
     said = f"**{_money(low, whole / parts)} each**. {_say(whole)} ÷ {_say(parts)} = {_say(whole / parts)}."
@@ -273,32 +273,7 @@ def _priced(low: str) -> str | None:
     return f"**{_money(low, end)}**. {_say(rate)}% of {_say(whole)} is {_say(part)}, and {_say(whole)} {'−' if off else '+'} {_say(part)} = {_say(end)}."
 
 
-# --- going somewhere ------------------------------------------------------------------------------
-
-_SPEED = re.compile(rf"{_N}\s?(km/h|kmh|kph|km per hour|kilometres per hour|kilometers per hour|km an hour|mph|miles per hour|miles an hour)", re.I)
-_FAR = re.compile(rf"{_N}\s?(km|kilometres|kilometers|miles|mi)\b(?!\s?(?:/|per|an? ))", re.I)
-_HOURS = re.compile(rf"{_N}\s?(hours?|hrs?|minutes?|mins?)\b", re.I)
-
-
-def _moved(low: str) -> str | None:
-    speed, hours = _SPEED.search(low), _HOURS.search(low)
-    far = _FAR.search(low.replace(speed[0], " ") if speed else low)
-    if speed and far and _num(speed[1]) and re.search(r"\bhow long\b|\bwhen\b|\btime\b", low):
-        taken = _num(far[1]) / _num(speed[1])
-        return f"**{_span(taken * 60)}**. {_say(_num(far[1]))} ÷ {_say(_num(speed[1]))} = {_say(taken)} hours."
-    time = _num(hours[1]) / (60 if hours[2].lower().startswith("m") else 1) if hours else 0
-    return _over(low, speed, far, time) if time else None
-
-
-def _over(low: str, speed, far, time: float) -> str | None:
-    """How far, or how fast, over a time given in hours."""
-    if speed and re.search(r"\bhow far\b|\bdistance\b", low):
-        unit = "miles" if speed[2].lower()[0] == "m" else "km"
-        return f"**{_say(_num(speed[1]) * time)} {unit}**. {_say(_num(speed[1]))} × {_say(time)} hours."
-    if far and not speed and re.search(r"\bhow fast\b|\bspeed\b", low):
-        unit = "km/h" if far[2].lower().startswith("k") else "mph"
-        return f"**{_say(_num(far[1]) / time)} {unit}** on average. {_say(_num(far[1]))} ÷ {_say(time)} hours."
-    return None
+# --- a length of time ------------------------------------------------------------------------------
 
 
 def _span(minutes: float) -> str:
@@ -489,7 +464,7 @@ def _paid(low: str) -> str | None:
 
 #: These read their own shape whole, so they need no asking word beside them ("yearly pay?").
 _CERTAIN = (_in_ratio, _split_bill, _part_left, _before, _part_of, _paid, _flour)
-_KINDS = (_ends_at, _saved_up, _by_what_percent, _at_that_rate, _saved, _worked_by, _tipped, _rounded, _priced, _moved, _clocked, _scaled, _shared, _times, _kept)
+_KINDS = (_ends_at, _saved_up, _by_what_percent, _at_that_rate, _saved, _worked_by, _tipped, _rounded, _priced, _clocked, _scaled, _shared, _times, _kept)
 
 
 def answer(request: Request) -> str | None:
