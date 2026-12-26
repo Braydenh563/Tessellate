@@ -9,7 +9,7 @@ below). Versioning is `0.x` while the app stabilises.
 
 - Phone: a favourite in the Library no longer prints its title over its preview, and a reminder's long linked note stops at the card with an ellipsis.
 - Left open past midnight, the dashboard, Timeline, Reminders and Library move on to the new day; "Tomorrow" stayed beside a reminder due today until you changed tab.
-- Documents: the "with pictures" zip can be imported again, title and pictures included; it was refused with "Can't read a .zip".
+- Documents: the "with pictures" zip can be imported again, giving back the title and text as they were (your own heading, comments and picture captions included, unless the Markdown was edited); it was refused with "Can't read a .zip". It is held to a saved document's limits, to 50 MB of pictures together, and brings in all or nothing. Captioned pictures now travel in the export too.
 - Links: renaming a note now also offers to update links written as its first few words (the way the capture box suggests linking); they went dead without a word. Such a link takes the whole new name (a `|label` is kept), private notes and board text boxes that hold one are counted, and a new name something else already has is not offered. A rename reads and writes only the renamed item's own space, from All spaces too.
 - Checks: the companion's cut check times a late hand-over by the frame it is drawn in, so a busy runner no longer reads its own movement as a jump.
 - Back while a question is on screen (delete this, name this) closes the question and stays on the page; it used to change the page behind it.

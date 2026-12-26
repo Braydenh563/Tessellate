@@ -22,7 +22,7 @@ from fastapi.responses import StreamingResponse
 from tessellate.api import document_bundle, document_files, paging
 from tessellate.api.chat_agent import stop_when_gone
 from tessellate.api.downloads import attachment_headers, safe_filename
-from pydantic import BaseModel, Field, field_validator
+from pydantic import BaseModel, Field, ValidationError, field_validator
 from sqlalchemy.orm import Session
 
 from tessellate.api.edit_conflicts import content_hash, one_save_at_a_time, refuse_if_stale
@@ -681,15 +681,24 @@ def _refuse_unwritable(items: list[ContentItem], documents: dict[int, Document])
         )
 
 
+def _check_saveable(title: str, content: str) -> None:
+    """The limits saving a document holds: its length, and no NUL (`DocumentBody`)."""
+    _within_limit("md", content)
+    try:
+        DocumentBody(title=title, content=content)
+    except ValidationError as exc:
+        raise RequestValidationError(exc.errors(include_url=False, include_input=False, include_context=False)) from exc
+
+
 def _import_bundle(session: Session, file: UploadFile, name: str) -> dict:
     """The document's own zip with its pictures, back as a document (`document_bundle`)."""
     data = file.file.read(MAX_IMPORT_BYTES + 1)
     if len(data) > MAX_IMPORT_BYTES:
         raise HTTPException(status_code=413, detail="That file is larger than 50 MB.")
-    title, content = document_bundle.read(data, name, session, MAX_IMPORT_BYTES)
-    document = document_repo.create(session, title=title, content=content, file_type="md")
-    log_action(session, "imported", "document", document.id, private_space.audit_title(session, document))
-    session.commit()
+    with document_bundle.opened(data, name, session, MAX_IMPORT_BYTES, _check_saveable) as (title, content):
+        document = document_repo.create(session, title=title, content=content, file_type="md")
+        log_action(session, "imported", "document", document.id, private_space.audit_title(session, document))
+        session.commit()
     return {**_full(document, session), "truncated": False, "encoding_note": "", "kept_chars": len(content)}
 
 
