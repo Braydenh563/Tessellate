@@ -7,6 +7,7 @@ below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
 
+- Chat: a linked note filed in the category you ask about is kept with the matching notes.
 - Chat: a question about a subject by name ("what do I need to study for accounting") finds the notes that use its
   unit code (ACC2100) and says what each assessment covers.
 - Notes: a card's checkboxes are ready as soon as the list redraws, so a press just after Undo is no longer lost, and

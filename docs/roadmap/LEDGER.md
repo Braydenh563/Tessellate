@@ -9,7 +9,7 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | Plan | Plan file open | LEDGER open | LEDGER partly | Owner calls | Needs hardware | Total for the session |
 | --- | --- | --- | --- | --- | --- | --- |
 | graph | 0 | 4 | 0 | 0 | 7 | 4 |
-| chat | 0 | 46 | 0 | 1 | 15 | 46 |
+| chat | 0 | 45 | 0 | 1 | 15 | 45 |
 | whiteboard | 0 | 1 | 0 | 0 | 3 | 1 |
 | documents | 0 | 2 | 0 | 0 | 2 | 2 |
 | mindmap | 0 | 8 | 2 | 0 | 7 | 10 |
@@ -17,7 +17,7 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | timeline | 0 | 0 | 0 | 0 | 4 | 0 |
 | world-class | 0 | 34 | 1 | 0 | 10 | 35 |
 | general | 0 | 92 | 4 | 2 | 18 | 96 |
-| all | 0 | 247 | 7 | 3 | 89 | 254 |
+| all | 0 | 246 | 7 | 3 | 89 | 253 |
 
 ## Dispatch
 
@@ -82,7 +82,6 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-chat-3671** `chat` open, M: The chat25 rows recorded as built are proved again or finished: slash guide steps (1110), scripted conversations (1107), the 200 questions (980), newest and ordinals (738, 741, 1894). From lost branch check 2026-12-26 (hub 15). Evidence: their cited tests (test_slash_steps_1110, test_chat_scripts_1107, test_ask_misses_980, test_composer_newest_1894) are not here; claude/w-chat25-1221 and 6c9516702 hold them: run those tests against today's code, bring over what fails
 - [ ] **L-chat-3672** `chat` open, M: "List" asks look past notes: documents, boards and reminders too. From lost branch check 2026-12-26 (hub 15). Evidence: row L-chat-1704 was lost with claude/w-chatB4-1220 7f1fa2f5c; intent.py:421 searches notes only. Same commit: L-chat-1700 and 1701, and 436fd931f L-chat-1443 (thanks in a persona) and 1445 (exam and date leftovers): retest each, keep what still fails
 - [ ] **L-chat-3673** `chat` open, M: A plain chat turn that uses tools has the same budget as a skill run, and Stop undoes what it half did. From lost branch check 2026-12-26 (hub 15). Evidence: row L-chat-1786 (9010f09ea) was lost; RunBudget is used only in skill_runner.py while L-chat-847 reads as built
-- [ ] **L-chat-3674** `chat` open, S: A linked note filed in the topic's own category is not called a stray. From lost branch check 2026-12-26 (hub 15). Evidence: claude/w-chat25-1221 404fe7e46 not here; composer_links.strays() takes no category: probe first
 - [ ] **L-chat-8600** `chat` open, S: Confirm cards show raw numbers for maps and notes: say the title. From w-words-1226 (L-general-4517). Evidence: ai/tools/tool_confirm.py:111,173 ("to map #3", "#12")
 - [ ] **L-chat-8601** `chat` open, S: Atlas without a model: the formal voice says Please where the app never does, and "by plain rule" is odd to a newcomer ("without a model" would do). From w-words-1226 (L-general-4517). Evidence: ai/composer_lines.py:233, composer_replies.py, composer_parts.py ("Please ..." in the formal voice); composer_mermaid.py:544, composer_write.py:618 ("by plain rule, with no model")
 - [ ] **L-chat-8400** `chat` open, L: General questions are answered freely, with a model, in Chat, Ask and Agent, said to be general knowledge, never refused because no note matches. From owner 2026-12-26 ~11:43Z (to hub B). Evidence: Word for word: "also the ai needs to be able to do things freely like answer general questions, as I tried asking it to teach me the quadratic equation but since it didnt have anythign to do with any of my notes it refused." personal.general() is False for "teach me the quadratic equation", "explain photosynthesis" and "solve x^2-5x+6=0" (True for "what is the capital of France"), and general_reply only sends the person to web search.
