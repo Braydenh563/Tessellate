@@ -125,6 +125,11 @@ _BLOCKQUOTE = re.compile(r"^[^\S\n]*>.*$", re.MULTILINE)
 _FENCED = re.compile(r"^[ \t>]*(```|~~~)[^\n]*\n.*?(?:^[ \t>]*\1[^\n]*$|\Z)", re.MULTILINE | re.DOTALL)
 
 
+def without_pictures(content: str) -> str:
+    """`content` less each picture's name and address: they say where a file is, not what the note is about."""
+    return _IMAGE.sub(" ", content or "")
+
+
 @text_memo.lru(16)
 def clean(content: str) -> str:
     """The note's own words: no image address, no link target, no OCR
@@ -133,7 +138,7 @@ def clean(content: str) -> str:
     pasted message, "From the coach's email: ...", is what the note is about.
     Code is dropped unless it is most of the note, which is then about code.
     Cached: a save cleaned its note 7 times, 5 tokenisings each (test_save_cost_flat.py)."""
-    out = _IMAGE.sub(" ", content or "")
+    out = without_pictures(content)
     prose = _FENCED.sub(" ", out)
     prose_words = len(tokens(prose))
     if prose_words >= len(tokens(out)) - prose_words:
