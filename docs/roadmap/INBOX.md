@@ -65,6 +65,8 @@ with its owner named in the entry.
     closed" (L-general-6367 and 6365: neither closes on the round begun today).
     **The owner, ~10:46Z:** "make sure that absolutely everything is optimised." (L-general-6366 widened: every part has a measured
     number, before and after, not only the screens that were reported.)
+    **The owner, ~10:48Z:** "also make sure that each sub session fo the hubs knows if it has a question it should ask its hub"
+    (a rule in `agent_common.md`; both hubs tell their running workers now and name themselves in every brief).
 1998. **The owner's order for the end of the work** (2026-12-26 ~09:48Z, then "take these words to heart"), word for word:
     "make sure nothing Ive said has been missed. after everything is closed. I want the absolute ultimate improvement and cleanup,
     and refinement, and optimisation and polish of the app that it has ever seen. I need you to go full sicko mode. Impress me. even
