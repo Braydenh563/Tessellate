@@ -135,7 +135,9 @@
   }
 
   function pageOf(bookmark, { titled = true, edit }) {
-    const note = bookmark.note ? [part("Your note", line(bookmark.note, "file-pane-text"))] : [];
+    const said = bookmark.note ? line(bookmark.note, "file-pane-text") : null;
+    if (said) drawMentions(said);
+    const note = said ? [part("Your note", said)] : [];
     //: With no words of the page or yours, its facts lead: a column of its own said one sentence and stood empty under it.
     const words = note.length || bookmark.excerpt;
     const left = words ? [...note, saysOf(bookmark)] : [factsOf(bookmark)];

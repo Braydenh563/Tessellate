@@ -1591,7 +1591,7 @@
       return text.slice(0, cut) + text.slice(cut).replace(LOOK, "$1- ");
     };
     const MENUS = {
-      ul: ["Dot point styles", [["disc", "ph:dot-outline Dots", "- item"], ["circle", "ph:circle Circles", "* item"], ["square", "ph:square Squares", "+ item"], ["dash", "ph:minus Dashes", "-  item (two spaces)"]]],
+      ul: ["{name:bulletStyles}", [["disc", "ph:dot-outline Dots", "- item"], ["circle", "ph:circle Circles", "* item"], ["square", "ph:square Squares", "+ item"], ["dash", "ph:minus Dashes", "-  item (two spaces)"]]],
       ol: ["Numbering styles", [["decimal", "1. Numbers", "1. item"], ["paren", "1) Numbers with a bracket", "1) item"], ["alpha", "a. Letters", "a. item"], ["roman", "i. Roman numerals", "i. item"]]],
     };
     //: The selected lines (or the caret's) restyled through the editor's own box, one undo step.
@@ -1616,7 +1616,8 @@
       for (const [md, [label, rows]] of Object.entries(MENUS)) {
         const button = document.querySelector(`#doc-toolbar [data-md="${md}"]`);
         if (!button || button.nextElementSibling?.classList.contains("doc-list-styles")) continue;
-        const wrap = kebabMenu(rows.map(([style, words, example]) => ({ label: words, title: example, run: () => apply(style) })), label);
+        const wrap = kebabMenu(rows.map(([style, words, example]) => ({ label: words, title: example, run: () => apply(style) })), appName.fill(label));
+        for (const el of wrap.querySelectorAll("[aria-label]")) { el.dataset.sayLabel = label; if (el.title) el.dataset.sayTitle = label; }
         wrap.classList.add("doc-list-styles"); wrap.querySelector?.(".ph-dots-three")?.classList.replace("ph-dots-three", "ph-caret-down");
         button.after(wrap);
       }
