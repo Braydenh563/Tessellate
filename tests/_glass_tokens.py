@@ -36,6 +36,8 @@ def tokens(kind: str, mode: str, opacity: float | None = None, blur: float | Non
     applies = []
     for order, (selector, block) in enumerate(_rules()):
         attrs = dict(re.findall(r'(?<!\()\[data-([a-z-]+)="([a-z]+)"\]', re.sub(r":not\([^)]*\)", "", selector)))
+        if attrs.keys() - {"mode", "glass-kind"}:  # one palette's or one scene's own; this is the kind anywhere else
+            continue
         if attrs.get("mode", mode) != mode or attrs.get("glass-kind", kind) != kind:
             continue
         specificity = selector.count("[")
