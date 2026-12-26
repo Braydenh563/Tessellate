@@ -16,8 +16,8 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | ui-modernisation | 0 | 60 | 0 | 0 | 23 | 60 |
 | timeline | 0 | 0 | 0 | 0 | 4 | 0 |
 | world-class | 0 | 34 | 1 | 0 | 10 | 35 |
-| general | 0 | 93 | 4 | 2 | 18 | 97 |
-| all | 0 | 249 | 7 | 3 | 89 | 256 |
+| general | 0 | 92 | 4 | 2 | 18 | 96 |
+| all | 0 | 248 | 7 | 3 | 89 | 255 |
 
 ## Dispatch
 
@@ -209,7 +209,6 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-general-6353** `general` open, M: Contacts linkable everywhere: attach or link a contact from documents, boards, reminders, goals and bookmarks, and list those places on its page. From owner 2026-12-24.
 - [ ] **L-general-6354** `general` open, M: A known contact's name typed without @ offers the link as you type, off by one press. From owner 2026-12-24.
 - [ ] **L-general-6355** `general` open, S: Reset with sections to untick, as Appearance has it, on any other settings page that gains a whole-page reset (today only Appearance has one). From owner, 2026-12-24.
-- [ ] **L-general-6362** `general` open, S: A note card's checkbox now and then does not take a press just after Undo. From E2E runs, 2026-12-25. Evidence: tests-e2e/specs/read-mode.spec.js:155 'a card drawn whole ticks its own line' failed 2 of about 50 runs beside other specs (once the press after Undo wrote nothing, once the box stayed disabled 10s); 12 of 12 pass alone at 6x CPU; suspect the card drawn again between the wait and the press, or drawn clamped again
 - [ ] **L-general-6500** `general` partly, M: Skeletons: Goals still first loads squashed. From owner-1226 audit. Evidence: Repeat visit fixed 2026-12-26 (goals within 4px at 1440 and 390, tests-e2e/specs/skeletons.spec.js). Left: the first ever visit has no memory, so plain 51px bars (goals 151 real) and page-outline.js TAB_SKELETONS guesses; needs a ghost of the real row per list, and boot gzip is at its cap
 - [ ] **L-general-6501** `general` partly, L: Skeletons: Library views take the wrong card size, column count and place on first visit. From owner-1226 audit. Evidence: Repeat visit fixed 2026-12-26 (Library views within 4px; Boards at 390 sits 12px high under its chips). Left: first visit bars (All 104 high against 94, docs 192 against 224, contents 51 against 1266, recordings 3 bars for none)
 - [ ] **L-general-6503** `general` partly, M: Skeletons: measure the remaining views and all of them at 390, then match. From owner-1226 audit. Evidence: Measured 2026-12-26 at 1440 and 390: Tasks, Questions, Promises show only the page outline; Settings lists, Chat, Reminders, Documents within 4px on a repeat visit. Left: Dashboard outline, Timeline calendar and table (the table has no row placeholder), dark theme, dialogs
