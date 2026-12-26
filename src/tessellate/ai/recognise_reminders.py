@@ -21,10 +21,10 @@ from tessellate.ai.recognise import (
     strip_lead,
 )
 from tessellate.ai.recognise_days import dotted_clocks, in_part, no_such_day, unread_clock, which_after_next, window_opens
-from tessellate.ai.repeat_exceptions import UNKNOWN, WHICH_COUNTRY, left_out, with_parts
+from tessellate.ai.repeat_exceptions import NO_MONTH, UNKNOWN, WHICH_COUNTRY, left_out, with_parts
 from tessellate.ai.recognise_repeats import end_said, limit_said, rule_words, says_repeat, second_question, unkept_repeat, weekly_question
-from tessellate.ai.recognise_rules import _STORED_REPEATS, _add_months, _day_fits, _rule_parts, next_occurrence, past_end
-from tessellate.ai.recognise_windows import HOLIDAY_NAMES
+from tessellate.ai.recognise_rules import _STORED_REPEATS, _add_months, _day_fits, _on_pattern, _rule_parts, next_occurrence, past_end
+from tessellate.ai.recognise_windows import _WEEKDAY_CODES, HOLIDAY_NAMES
 from tessellate.core.calendar_words import usual_clock, localised_days
 from tessellate.core.clock import on_users_zone
 from tessellate.core.lazyre import lazy_compile
@@ -93,8 +93,8 @@ def _last_day(limit: str, rule: str, first: datetime, now: datetime) -> date | N
         return first.date() + timedelta(days=said - 1)
     if kind == "months":
         return _add_months(first, said, {}, first.day).date() - timedelta(days=1)
-    if kind == "times":
-        at = first
+    if kind == "times":  # only the days that happen are counted
+        at = on_its_repeat(rule, first)
         for _ in range(said - 1):
             at = next_occurrence(rule, at, first.day)
         return at.date()
@@ -108,21 +108,71 @@ def _last_day(limit: str, rule: str, first: datetime, now: datetime) -> date | N
     return last if last >= first.date() else None
 
 
+def _limit_in(text: str, now: datetime, **how) -> str:  # noqa: ANN003
+    """The words of `text` that end its repeat or leave days out, or ""."""
+    text = window_start(text)
+    spans = recognise(text, now=now, tense="future", bare_hours=True, **how)
+    repeat = _its_repeat([s for s in spans if s.rank == 0])
+    return limit_said(text, (repeat.start, repeat.end), repeat.value) if repeat is not None else ""
+
+
+def _anchored(rule: str, due: datetime) -> dict[str, str]:
+    """The weekday or month day a plain weekly or monthly rule means, written into it: a first turn left out for a
+    holiday must not move every later one."""
+    parts = _rule_parts(rule)
+    if "BYDAY" in parts or "BYMONTHDAY" in parts:
+        return {}
+    if parts["FREQ"] == "WEEKLY":
+        return {"BYDAY": _WEEKDAY_CODES[due.weekday()]}
+    return {"BYMONTHDAY": str(due.day)} if parts["FREQ"] == "MONTHLY" else {}
+
+
+def _taken_off(text: str, limit: str, now: datetime, **how) -> tuple[str, dict[str, str], str] | None:  # noqa: ANN003
+    """`text` without the words that limit its repeat, the rule parts that leave days out, and the words that end
+    it. None for two ends."""
+    extra: dict[str, str] = {}
+    end = ""
+    while limit:
+        if (parts := left_out(limit, how.get("locale"))) is not None:
+            extra |= parts
+        elif end:
+            return None
+        else:
+            end = limit
+        text = " ".join(text.replace(limit, " ", 1).split())
+        limit = _limit_in(text, now, **how)
+    return text, extra, end
+
+
+def _not_kept(extra: dict[str, str]) -> str:
+    """What to ask when the days left out cannot be stored: whose holidays, or which months are left."""
+    if extra.get("HOLIDAYS") == UNKNOWN:
+        return WHICH_COUNTRY
+    return NO_MONTH if extra.get("BYMONTH") == "" else ""
+
+
 def _with_its_end(text: str, limit: str, now: datetime, **how) -> dict | None:  # noqa: ANN003
-    """The reading of a sentence whose repeat ends ("every friday for 4 weeks"): read without those words, then kept as
-    the rule's UNTIL. None when the end cannot be kept, and it is asked."""
-    parsed = parse_reminder_text(" ".join(text.replace(limit, " ", 1).split()), now, **how)
+    """The reading of a sentence whose repeat ends or leaves days out: read without those words, then kept as the
+    rule's parts, the days left out before an end is counted. None when the end cannot be kept, and it is asked."""
+    said = _taken_off(text, limit, now, locale=how.get("locale"), known=how.get("known"))
+    if said is None:
+        return None
+    text, extra, end = said
+    parsed = parse_reminder_text(text, now, **how)
     if not parsed or parsed.get("ask") or parsed.get("confirm") or not (rule := parsed.get("recurring")):
         return None
-    full = next((k for k, v in _STORED_REPEATS.items() if v == rule), rule)
-    if extra := left_out(limit, how.get("locale")):
-        if extra.get("HOLIDAYS") == UNKNOWN:
-            return {**parsed, "due_at": None, "recurring": "none", "ask": WHICH_COUNTRY}
-        kept = with_parts(full, extra)
-        return {**parsed, "recurring": kept, "due_at": on_its_repeat(kept, parsed["due_at"])}
-    if "UNTIL=" in full or (last := _last_day(limit, rule, parsed["due_at"], now)) is None:
-        return None
-    return {**parsed, "recurring": f"{full};UNTIL={last:%Y%m%d}"}
+    if ask := _not_kept(extra):
+        return {**parsed, "due_at": None, "recurring": "none", "ask": ask}
+    kept = next((k for k, v in _STORED_REPEATS.items() if v == rule), rule)
+    due = first = parsed["due_at"]
+    if extra:
+        kept = with_parts(kept, _anchored(kept, due) | extra)
+        first = on_its_repeat(kept, due)
+    if end:
+        if "UNTIL=" in kept or (last := _last_day(end, kept, due, now)) is None:
+            return None
+        kept = f"{kept};UNTIL={last:%Y%m%d}"
+    return {**parsed, "recurring": kept, "due_at": first}
 
 
 def first_of(rule: str, now: datetime) -> datetime | None:
@@ -144,6 +194,8 @@ def on_its_repeat(rule: str, due: datetime) -> datetime:
     parts = _rule_parts(rule)
     if _day_fits(due.date(), parts):
         return due
+    if "BYSETPOS" not in parts and _on_pattern(due.date(), parts):  # its day, but one left out: the rule's next turn
+        return next_occurrence(rule, due)
     at = f"FREQ={parts['FREQ']}" + "".join(f";{k}={parts[k]}" for k in ("BYDAY", "BYMONTHDAY", "BYMONTH", "BYSETPOS", "HOLIDAYS") if k in parts)
     return first_of(f"{at};BYHOUR={due.hour};BYMINUTE={due.minute}", due) or due
 

@@ -11,7 +11,7 @@ from datetime import datetime, timedelta, timezone
 from fastapi import APIRouter, Depends, File, Form, HTTPException, Query, Response, UploadFile
 
 from tessellate.api import bounds, paging, reminder_events, typed_line
-from tessellate.api.reminder_calendar import ICS_RRULE, calendar_rule, complete_or_refuse, ics_response, ics_time, reject_if_off_the_calendar
+from tessellate.api.reminder_calendar import calendar_repeat, complete_or_refuse, ics_response, ics_time, reject_if_off_the_calendar, repeat_zone
 from tessellate.api.reminder_detail_schemas import DetailEdit, DetailIn
 from tessellate.api.schemas import not_blank
 from pydantic import BaseModel, Field, field_validator, model_validator
@@ -336,11 +336,12 @@ def calendar_links(reminder_id: int, session: Session = Depends(get_session)) ->
         "text": reminder.text,
         "dates": f"{ics_time(reminder.due_at)}/{ics_time(end)}",
     }
-    rule = ICS_RRULE.get(reminder.recurring)
-    if rule:
-        google["recur"] = f"RRULE:FREQ={rule}"
-    elif reminder.recurring.startswith("FREQ="):
-        google["recur"] = f"RRULE:{calendar_rule(reminder.recurring)}"
+    zone = repeat_zone()
+    if rule := calendar_repeat(reminder, zone):
+        google["recur"] = f"RRULE:{rule}"
+        if zone:  # the person's clock and its zone, so the rule's days are theirs
+            first, last = (clock.aware_utc(at).astimezone(zone) for at in (reminder.due_at, end))
+            google |= {"dates": f"{first:%Y%m%dT%H%M%S}/{last:%Y%m%dT%H%M%S}", "ctz": zone.key}
     outlook = {
         "path": "/calendar/action/compose",
         "rru": "addevent",

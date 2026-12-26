@@ -17,7 +17,7 @@ def _australia(monkeypatch):
 
 
 @pytest.mark.parametrize("said, rule, words, due", [
-    ("gym on mondays not in august at 7am", "FREQ=WEEKLY;BYMONTH=1,2,3,4,5,6,7,9,10,11,12", "every week except in August", "2026-12-28"),
+    ("gym on mondays not in august at 7am", "FREQ=WEEKLY;BYDAY=MO;BYMONTH=1,2,3,4,5,6,7,9,10,11,12", "every Monday except in August", "2026-12-28"),
     ("standup every weekday except bank holidays at 9am", "FREQ=WEEKLY;BYDAY=MO,TU,WE,TH,FR;HOLIDAYS=AU",
      "every weekday except public holidays", "2026-12-22"),
     ("pay card on the last working day of every month", "FREQ=MONTHLY;BYDAY=MO,TU,WE,TH,FR;BYSETPOS=-1;HOLIDAYS=AU",
@@ -31,7 +31,7 @@ def test_kept_and_said(said, rule, words, due):
     read = reminders.parse_reminder_text(said, NOW)
     assert not read.get("ask"), read
     assert reminders.STORED_RULE.fullmatch(read["recurring"]) or read["recurring"] == "weekly"
-    assert read["recurring"] == rule or (read["recurring"].startswith("FREQ=WEEKLY") and rule.startswith("FREQ=WEEKLY;BYMONTH"))
+    assert read["recurring"] == rule
     assert rule_words(read["recurring"]).endswith(words.split(" ", 1)[1])
     assert read["due_at"].date().isoformat() == due
 

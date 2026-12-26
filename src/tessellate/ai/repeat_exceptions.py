@@ -18,6 +18,7 @@ from tessellate.core.listing import listed
 
 UNKNOWN = "?"
 WHICH_COUNTRY = "Which country's public holidays? Say it with them, as in \u201cexcept bank holidays in Australia\u201d."
+NO_MONTH = "That leaves out every month. Which months should it keep?"
 _COUNTRIES = {
     "australia": "AU", "new zealand": "NZ", "england": "GB-ENG", "wales": "GB-WLS", "scotland": "GB-SCT",
     "northern ireland": "GB-NIR", "the uk": "GB", "uk": "GB", "ireland": "IE", "the us": "US", "usa": "US",
