@@ -80,6 +80,8 @@ with its owner named in the entry.
     emptied first).
     **The owner, ~11:45Z:** "after everything is closed you know the drill, more audits, more free roam agents, more optimisation, design improvement, redesign, removing slop code and slop design, improving ux, optimising, refining, polishing until there is nothing left to polish or wrong. keep testing in windows as well."
     (the rounds of HANDOVER's "After the last open row", repeated until one finds nothing; every round also runs on Windows).
+    **The owner, ~11:50Z:** "also do the sub session workers use agents themselves to work on more things or nah?" (only for
+    look-ups until now; from now a cloud worker with several rows runs up to two of its own, `agent_common.md`).
 1998. **The owner's order for the end of the work** (2026-12-26 ~09:48Z, then "take these words to heart"), word for word:
     "make sure nothing Ive said has been missed. after everything is closed. I want the absolute ultimate improvement and cleanup,
     and refinement, and optimisation and polish of the app that it has ever seen. I need you to go full sicko mode. Impress me. even
