@@ -86,6 +86,8 @@ with its owner named in the entry.
     wasted" (the rule "No usage wasted" in `agent_common.md`).
     **The owner, ~12:00Z:** "and rememeber to archive sessions that are no longer needed and are finished to free up space" (a
     worker is archived once its report is in and nothing is unpushed, before its merge; three closed at once).
+    **The owner, ~12:02Z:** "I see a free roam sonnet agent running but not an opus one?" (Opus finished its first leg, contacts in
+    notes, now in review; both roam again once the open rows are closed).
 1998. **The owner's order for the end of the work** (2026-12-26 ~09:48Z, then "take these words to heart"), word for word:
     "make sure nothing Ive said has been missed. after everything is closed. I want the absolute ultimate improvement and cleanup,
     and refinement, and optimisation and polish of the app that it has ever seen. I need you to go full sicko mode. Impress me. even
