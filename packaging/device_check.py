@@ -14,6 +14,7 @@ import contextlib
 import ctypes
 import ctypes.wintypes
 import datetime as dt
+import functools
 import http.cookiejar
 import json
 import os
@@ -590,7 +591,8 @@ def splash_process(status: Path, *more: str) -> subprocess.Popen:
 def taskbar_ids() -> list[str]:
     """Every taskbar button's automation id and name: the id carries the program's own taskbar id."""
     script = (
-        "Add-Type -AssemblyName UIAutomationClient, UIAutomationTypes; $a = [System.Windows.Automation.AutomationElement];"
+        # A note's name is in curly quotes, which the console's own code page cannot carry.
+        "[Console]::OutputEncoding = [System.Text.Encoding]::UTF8; Add-Type -AssemblyName UIAutomationClient, UIAutomationTypes; $a = [System.Windows.Automation.AutomationElement];"
         "$bar = $a::RootElement.FindFirst('Children', (New-Object System.Windows.Automation.PropertyCondition($a::ClassNameProperty, 'Shell_TrayWnd')));"
         "$bar.FindAll('Descendants', [System.Windows.Automation.Condition]::TrueCondition) |"
         " ForEach-Object { $_.Current.AutomationId + ' ' + $_.Current.Name } | Where-Object { $_.Trim() }"
@@ -1622,7 +1624,8 @@ def toast_press(name: str, seconds: int) -> str:
         " if ($b.TryGetCurrentPattern([System.Windows.Automation.TogglePattern]::Pattern, [ref]$p)) { 'saw: ' + ($saw -join ' / '); $p.Toggle(); 'pressed'; exit } } }"
         " Start-Sleep -Milliseconds 300 }; 'saw: ' + ($saw -join ' / ') + '; windows: ' + (@(Shell | ForEach-Object { $_.Current.Name }) -join ' / ')"
     )
-    said = subprocess.run(["powershell", "-NoProfile", "-Command", script], capture_output=True, text=True, timeout=seconds + 60).stdout.strip()
+    ran = subprocess.run(["powershell", "-NoProfile", "-Command", script], capture_output=True, encoding="utf-8", errors="replace", timeout=seconds + 60)
+    said = ran.stdout.strip().lstrip("\ufeff")
     TOAST["saw"], _, pressed = said.rpartition("\n") if said.endswith("\npressed") else (said, "", said)
     return pressed
 
@@ -1649,8 +1652,10 @@ def notification_centre() -> None:
     time.sleep(3)
 
 
+@functools.cache
 def banners_on() -> str:
-    """Do not disturb off: a runner has it on, which sends every notification to the centre without a banner."""
+    """Do not disturb off: a runner has it on, which sends every notification to the centre without a banner.
+    Pressed once a run: the button turns it over, so a second check's press put it on again (run 52018750165)."""
     notification_centre()
     quiet = toast_press("Do not disturb", 10)
     if quiet != "pressed":  # the centre opens with its first button, this one, under the keyboard
