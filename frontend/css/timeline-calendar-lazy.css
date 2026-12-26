@@ -493,12 +493,7 @@
   border-radius: 0;
 }
 
-/* The calendar's loading state is the Timeline list's: five rows of the same
-   placeholder (07-whiteboard-misc.css `.timeline-feed > .skeleton`). */
-.timeline-cal-loading > .skeleton {
-  height: var(--control-h-body);
-  margin-bottom: var(--row-gap);
-}
+/* The calendar's loading state is one block where its grid comes (`skeletonGuess`, page-outline.js). */
 .timeline-cal-loading > .skeleton::before {
   top: 50%;
   translate: 0 -50%;
@@ -622,7 +617,7 @@
   flex-wrap: nowrap;
   overflow-x: auto;
 }
-.timeline-cal-year.by-month .timeline-cal-yearkey > * {
+.timeline-cal-year.by-month .timeline-cal-yearkey > button {
   flex: none;
 }
 @media (min-width: 600px) {

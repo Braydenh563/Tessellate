@@ -166,12 +166,15 @@ VOICE: dict[str, str] = {
     "v_review_notes": " notes",
     "v_review_span": " in the last seven days, from ",
     "v_review_span_week": " this week, from ",
+    "v_review_one": " in the last seven days, on ",
+    "v_review_one_week": " this week, on ",
     "v_review_most": " Most went under ",
     "v_review_then": ", then ",
     "v_review_stand": "What stands out:",
     "v_review_open": "Still open:",
     "v_review_open_in": ", in ",
     "v_review_loose": "Linked to nothing yet: ",
+    "v_review_loose_one": "It is not linked to anything yet.",
     "v_review_none": "Nothing was saved in the last 7 days.",
     "v_span_from": " from ",
     "v_span_on": " on ",
@@ -696,17 +699,18 @@ def _today_opening(v: _Voice, dated: list, today: date, k: int, counts: dict[dat
         v.t("stop")
 
 
-def week_review(notes: list[dict], *, today: date, unlinked: set[int] | None = None, since: date | None = None) -> dict:
+def week_review(notes: list[dict], *, today: date, unlinked: set[int] | None = None, since: date | None = None, told: set[int] = frozenset()) -> dict:
     """The week in review, composed: how many notes and where they went, the
     sentence each standout note leads with, what is left unticked, and which of
-    the week's notes are linked to nothing; `since` is its Monday, else the last seven days."""
+    the week's notes are linked to nothing; `since` is its Monday, else the last seven days.
+    `told` are notes the reader has just been told of, not named again."""
     views = [w for w in _views(notes) if w.written and since <= w.written <= today] if since else _this_week(_views(notes), today)
     v = _Voice({w.id: w for w in views}, today)
     if not views:
         v.t("v_review_none")
         return v.done("week_review")
     _review_span(v, views, today, "v_review_span_week" if since else "v_review_span")
-    _review_rest(v, views, unlinked)
+    _review_rest(v, views, unlinked, told)
     return v.done("week_review")
 
 
@@ -728,14 +732,16 @@ def span_review(notes: list[dict], *, start: date, end: date, today: date, unlin
     return v.done("span_review")
 
 
-def _review_rest(v: _Voice, views: list[NoteView], unlinked: set[int] | None) -> None:
+def _review_rest(v: _Voice, views: list[NoteView], unlinked: set[int] | None, told: set[int] = frozenset()) -> None:
     """Everything after the lead, shared by the week and a brushed span."""
     _review_filed(v, views)
     ordered = sorted(views, key=lambda w: (w.written, -w.rank), reverse=True)
-    _review_standouts(v, _standouts(ordered))
+    _review_standouts(v, _standouts([w for w in ordered if w.id not in told]), only=len(views) == 1)
     _review_open(v, ordered)
     loose = [w for w in ordered if unlinked and w.id in unlinked][:4]
-    if loose:
+    if len(views) == 1 and loose:
+        v.t("para", "v_review_loose_one")
+    elif loose:
         v.t("para", "v_review_loose").names(loose).t("stop")
 
 
@@ -746,6 +752,10 @@ def _review_span(v: _Voice, views: list[NoteView], today: date, span: str = "v_r
     if oldest == today:
         #: "from today to today" is just today.
         v.word(" today").t("stop")
+        return
+    if len(views) == 1:
+        #: One note has one day, not a span of them.
+        v.t(span.replace("span", "one")).m(v.day(oldest)).t("stop")
         return
     v.t(span).m(v.day(oldest)).t("to_span").m(v.day(today)).t("stop")
 
@@ -780,13 +790,20 @@ def _standouts(ordered: list[NoteView]) -> list[NoteView]:
     return picks[:REVIEW_POINTS]
 
 
-def _review_standouts(v: _Voice, picks: list[NoteView]) -> None:
+def _review_standouts(v: _Voice, picks: list[NoteView], *, only: bool = False) -> None:
     from tessellate.ai import composer_frame
 
-    if picks:
+    #: The week's only note needs no list and no "what stands out".
+    if alone := len(picks) == 1 and only:
+        v.t("para")
+    elif picks:
         v.t("para", "v_review_stand")
     for w in picks:
-        v.t("line", "bullet")
+        if not alone:
+            v.t("line", "bullet")
+        elif not w.titled:
+            v.word(composer_frame.name_of(w.note))
+            continue
         #: A title-less note is named by its first words (the owner's rule), which are its sentence: no second quote.
         v.name(w).dated(w).t("colon").quoted(lead(w)) if w.titled else v.word(composer_frame.name_of(w.note)).dated(w)
 

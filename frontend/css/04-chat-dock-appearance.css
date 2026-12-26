@@ -459,9 +459,8 @@ body.scroll-top-visible #tab-notes .layout > .tab-main {
   overflow: hidden;
 }
 
-/* New chat stands on the search field's own box: one width, one left edge, one icon column, and a face that says it is
-   pressed. As a bare accent line it read as a link floating over the field (the owner, 2026-12-22), and in the ghost
-   grey it read as a slab: the accent's own wash and words, with the grey every row takes under the pointer laid over them. */
+/* New chat stands on the search field's own box, in the accent's wash: bare it read as a link floating over the field (the
+   owner, 2026-12-22), in grey as a slab. */
 #chat-sidebar .chat-new-row {
   flex: none;
   width: 100%;
@@ -594,26 +593,6 @@ body.scroll-top-visible #tab-notes .layout > .tab-main {
      already scroll inside themselves, see `.msg > *`'s own comment in
      02-chat-graph.css, which caps them for exactly that reason. */
   overflow: hidden auto;
-}
-
-/* **The header is a bar, not a row of leftovers.**
-
-   Reported: *"the chat header still needs to be redesigned better, the whole
-   interface needs to be modern. it feels fake with features and ui elements
-   like buttons just slapped on there with no design thought."*
-
-   Three things produce that reading, and all three are here rather than in the
-   markup: the row had no ground of its own (title and buttons floated over the
-   same surface as the transcript, so nothing said where the conversation
-   began) and no separation between the header and the first message. */
-.chat-toolbar {
-  display: flex;
-  align-items: center;
-  gap: var(--space-4);
-  flex-wrap: wrap;
-  margin-bottom: var(--space-4);
-  padding-bottom: var(--space-3);
-  border-bottom: 1px solid var(--border);
 }
 
 /* The list's own New chat is on screen beside it. */
@@ -947,10 +926,11 @@ body.scroll-top-visible #tab-notes .layout > .tab-main {
   box-shadow: none;
   overflow: hidden;
 }
-/* The one edge at rest is the dashed one: this control needs a model and there is none (05's rule, which the quiet edge hid). */
+/* No model: muted words beside Skills' ink, no dashed edge (a dashed edge is an empty slot), and the notice above names
+   Plan and Agent. */
 .chat-dock-bar .chat-tool-group>button.ghost.ai-unavailable:not([aria-pressed="true"]),
 .chat-dock-controls .seg>button.ai-unavailable {
-  border: 1px dashed currentColor;
+  border-color: transparent;
   color: var(--muted);
 }
 .chat-dock-controls .seg>button {
@@ -2600,7 +2580,19 @@ i.category-mark:not([data-emoji=""])::before {
 @media (hover: none) {
   #category-list li:has(.category-actions) .category-actions {
     position: static;
+    /* The pull-up that centred it when it was absolute raised it 22px off its own row. */
+    transform: none;
+    align-self: center;
+    margin-block: calc(-1 * var(--space-2));
     opacity: 1;
+  }
+  /* One column of counts: a row with no ⋯ of its own leaves its place. */
+  #category-list li:not(:has(.category-actions, .sidebar-nest-toggle)) .count {
+    margin-inline-end: calc(var(--target-min) + var(--space-3));
+  }
+  /* A row as tall as its button: the name and count on the button's line, not the row's top. */
+  #category-list li:has(.category-actions, .sidebar-nest-toggle) {
+    align-items: center;
   }
 }
 
@@ -3131,7 +3123,7 @@ i.category-mark:not([data-emoji=""])::before {
    x. Under 820px the buttons keep their 44px target and overhang it. */
 .att-chip-pill {
   min-height: var(--control-h-lg);
-  gap: var(--space-2);
+  gap: var(--space-1);
   padding: 0 var(--space-2) 0 var(--space-3);
   border: 0;
   border-radius: var(--radius-pill);
@@ -3401,7 +3393,6 @@ i.category-mark:not([data-emoji=""])::before {
   flex-wrap: nowrap;
   overflow-x: auto;
   gap: var(--space-2);
-  margin-bottom: var(--space-3);
   /* `.library-chip` takes its height from `--control-h`, and this row sits
      outside the columns that declare one: measured, the chips drew at 22.4px
      against the Library's own 36px, from the root fallback. The `max()` keeps
@@ -3468,10 +3459,6 @@ i.category-mark:not([data-emoji=""])::before {
   gap: var(--space-1);
   max-width: 100%;
   min-width: 0;
-}
-
-.chip {
-  gap: var(--space-1);
 }
 
 .draft-source-text {
@@ -3597,7 +3584,7 @@ i.category-mark:not([data-emoji=""])::before {
       chips: the history ones the filled accent-soft generic chip, the
       suggestions this hairline (INBOX 394 a). One style for both; a past
       question is told apart by its clock icon (`loadRecentQuestions`). */
-:is(#chat-suggest, #suggested-questions, #recent-questions) > .chip-interactive {
+:is(#chat-suggest, #suggested-questions, #recent-questions, .ask-again-tail) > .chip-interactive {
   /* A question you press is an action, so it has the button's corner rather
      than a label's (DESIGN.md, "Pills are rare"). */
   border-radius: var(--radius-md);
@@ -3769,7 +3756,9 @@ i.category-mark:not([data-emoji=""])::before {
      min-height: 0 is what lets a flex child (#doc-panes) shrink to fit the
      space that's actually left, instead of overflowing it. */
   min-height: 0;
-  overflow-y: auto;
+  /* Down only: at 125% and 150% the head, which runs to the card's edges, rounds a
+     pixel past them, and that pixel drew a sideways bar on Windows (L-documents-8502). */
+  overflow: hidden auto;
 }
 
 /* The editor/preview area is the one part of this card that should give up
@@ -3855,28 +3844,9 @@ i.category-mark:not([data-emoji=""])::before {
   padding: var(--space-8) var(--doc-gutter);
 }
 
-/* --- the dock above the editor ------------------------------------------------
-   Title on the left, everything else on the right, wrapping between the two
-   rather than through the middle of a control group. See the note on
-   `.doc-toolbar` in 05-sidebars-themes.css for why these are no longer the
-   same class. */
+/* The dock above the editor is a `.row` in the markup too, whose one gap would stand over the bar's two. */
 .doc-dock {
-  /* **Declared here, not inherited.** `--control-h` is scoped to
-     `.library-toolbar` and `.library-controls`, it is not a global token , 
-     so the height rules below resolved to an invalid value and did nothing
-     at all, silently, which is why the first attempt at this measured four
-     different heights again (45 / 43 / 27 / 22 / 18px). The same shape as
-     the appearance-defaults bug in CLAUDE.md: a value that is invalid where
-     it is *used*, not where it is set, does its damage nowhere near the code
-     that caused it. Same 2.3rem the Library toolbar picks, so a control is
-     the same size in both places. */
-  /* The dense step, the dock contract in DESIGN.md (every control in a dock
-     is 28): the large step made this the one 32px dock, 46px tall with its
-     frame (L-ui-modernisation-1369). */
-  --control-h: var(--control-h-dense);
-  gap: var(--space-2);
-  flex-wrap: wrap;
-  align-items: center;
+  gap: var(--space-3) var(--space-6);
 }
 /* **The workspace head is a strip, not a box inside the box** (the border
    budget, DESIGN.md "Surface tiers"): the dock drew its own hairline, fill and
@@ -3941,9 +3911,9 @@ i.category-mark:not([data-emoji=""])::before {
   width: var(--control-h);
 }
 
-.doc-dock .doc-dock-menu-btn:hover,
-.doc-dock-menu[open] > .doc-dock-menu-btn,
-.doc-dock .doc-dock-menu-btn:is(:focus-visible, :has(:focus-visible)) {
+.doc-dock .doc-dock-menu-btn:is(.icon-only, .icon-button):hover,
+.doc-dock-menu[open] > .doc-dock-menu-btn:is(.icon-only, .icon-button),
+.doc-dock .doc-dock-menu-btn:is(.icon-only, .icon-button):is(:focus-visible, :has(:focus-visible)) {
   background: var(--chip-bg);
   border-color: var(--ghost-btn-border-hover);
 }
@@ -4862,7 +4832,8 @@ i.category-mark:not([data-emoji=""])::before {
    second border round them. */
 .chat-dock:focus-within {
   border-color: var(--accent-text);
-  box-shadow: 0 0 0 3px var(--accent-soft);
+  /* The border and the inset line make a 2px ring at 3:1, as `.note-composer`'s; the soft halo alone was not one. */
+  box-shadow: inset 0 0 0 1px var(--accent-text), 0 0 0 3px var(--accent-soft);
 }
 
 /* **Not while the focus is the app's own.** Reported as "chat panel shadow",
@@ -5446,19 +5417,6 @@ button.ghost.tour-row:is(:focus-visible, :has(:focus-visible)) {
 .tour-replay-row {
   gap: var(--space-2);
   align-items: center;
-}
-
-/* A formatting toolbar's icon buttons are flat like its text buttons (B, I,
-   List, Task): `.icon-only` carries the tonal ground everywhere else, so in
-   the note composer's toolbar Highlight, Remove highlight and Link looked
-   pressed while nothing was on (2026-09-24 polish pass, measured
-   rgba(255,255,255,0.16) on three of twelve). The hover and pressed states
-   still fill them. Scoped by the two tab ids because
-   07-whiteboard-misc.css's generic icon-only ground carries eight
-   :not()s, which outrank a class-only selector. */
-:is(#tab-notes, #tab-documents) .doc-toolbar button.icon-only:not(:hover):not(:focus-visible):not([aria-pressed="true"]):not(.active) {
-  background: transparent;
-  border-color: transparent;
 }
 
 /* A setting's words wrap before its control does (the owner, with a
@@ -6181,12 +6139,16 @@ button.manage-cat-count:is(:focus-visible, :has(:focus-visible)) {
   :is(.menu-item, .doc-dock-menu-item, .nav-history-item, .wb-menu-item) > .ph:first-child,
 :is(.action-menu, .doc-dock-menu-list, .wb-board-menu)
   .menu-item > .menu-item-words > .ph:first-child,
-:is(.action-menu, .doc-dock-menu-list) .dock-menu-check > .ph-lead {
-  /* A switch row's icon follows its input in the markup (drawn at the end),
+:is(.action-menu, .doc-dock-menu-list) .dock-menu-check > .ph-lead,
+:is(.action-menu, .select-menu, .doc-dock-menu-list, .nav-history-menu) :is(.menu-item, .doc-dock-menu-item) > i.category-mark:first-child {
+  /* A category's mark takes the same slot whether it is a dot or an icon (the dot was 13.6px wide, the
+     icon 20px, so a list of both had its names on two columns).
+     A switch row's icon follows its input in the markup (drawn at the end),
      so it is not a first child: at its own 15.6px its words began 3.9px left
      of the buttons' (menus.js at 1440, Logs and Timeline). The board's
      menus are a shell of their own: their group rows (Diagram, Shapes and
      icons) kept a 15.6px icon, words 4px left of the plain rows'. */
+  font-size: round(1.15em, 2px);
   flex: none;
   /* A group row's icon sits inline in its label span (`buildMenuGroupButton`),
      where a width means nothing until the box is a block of its own. */
@@ -6203,4 +6165,16 @@ button.manage-cat-count:is(:focus-visible, :has(:focus-visible)) {
 /* The SearXNG state chip sat at 4.28:1 on the chip fill; ink-leaning text clears 4.5. */
 #searxng-host-state.chip {
   color: var(--ink);
+}
+
+/* The last "Ask again" question and the row's ⋯, one unit that wraps together. */
+.ask-again-tail {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-4);
+  max-width: 100%;
+  min-width: 0;
+}
+.ask-again-tail > .chip {
+  min-width: 0;
 }

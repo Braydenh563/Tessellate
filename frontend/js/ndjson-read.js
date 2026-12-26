@@ -1,4 +1,4 @@
-// Loaded on first use (app.js `LAZY_MODULES.ndjson`): every caller runs
+// Loaded on first use (lazy-entries.js `LAZY_MODULES.ndjson`): every caller runs
 // `await ensureModule("ndjson")` before `api.ndjson`, because a streamed
 // answer is never on the boot path (tests/test_static_compression.py).
 // The streamed callers (Ask, the Guide, the writing desk) load it BEFORE their

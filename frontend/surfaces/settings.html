@@ -55,8 +55,8 @@
                 <ul>
                   <li><b>Easiest</b> Install Ollama from ollama.com and start it.</li>
                   <li><b>Another one</b> Pick the second choice for LM Studio, llama.cpp, Jan or vLLM.</li>
+                  <li><b>Built-in</b> No server: install the Built-in model bundle in Packages.</li>
                   <li><b>Address</b> Leave it empty unless you changed the port.</li>
-                  <li><b>No model</b> Notes and word search work without one.</li>
                 </ul>
               </div>
               <div class="setting-row" data-this-computer>
@@ -66,6 +66,7 @@
                 <select id="llm-provider-select" class="small-select setting-control">
                   <option value="ollama">Ollama</option>
                   <option value="openai">LM Studio / llama.cpp / Jan / vLLM</option>
+                  <option value="builtin">Built-in (the app runs a small model)</option>
                 </select>
               </div>
               <div class="setting-row" data-this-computer>
@@ -2066,7 +2067,7 @@
               <summary><h3 class="inline-h3">Text &amp; layout</h3></summary>
 
               <div class="setting-row">
-                <div class="setting-label"><span>Text size <span class="chip setting-scope" title="On this device only" aria-description="Kept on this device only: another browser, computer or phone has its own"><i class="ph ph-monitor" aria-hidden="true"></i><span class="visually-hidden">On this device</span></span></span></div>
+                <div class="setting-label" data-synonyms="fonts bigger smaller larger letters"><span>Text size <span class="chip setting-scope" title="On this device only" aria-description="Kept on this device only: another browser, computer or phone has its own"><i class="ph ph-monitor" aria-hidden="true"></i><span class="visually-hidden">On this device</span></span></span></div>
                 <div class="seg" id="fontsize-seg" role="group" aria-label="Text size">
                   <button data-fontsize="small">Small</button>
                   <button data-fontsize="normal">Normal</button>
@@ -4602,6 +4603,15 @@
                 </div>
                 <div class="row setting-control">
                   <button id="export-md" class="ghost small" title="Notes only, as .md files" aria-description="Notes only, as a zip of .md files you can drop into Obsidian">Export Markdown</button>
+                </div>
+              </div>
+              <div class="setting-row is-act">
+                <div class="setting-label">
+                  <span>Web page</span>
+                  <small class="muted">Notes in one page that opens in any browser.</small>
+                </div>
+                <div class="row setting-control">
+                  <button id="export-web" class="ghost small" title="One page anyone can open" aria-description="Notes only, in one page with a search and a map of their links. Private notes are left out">Save web page</button>
                 </div>
               </div>
               <div class="setting-row is-act">

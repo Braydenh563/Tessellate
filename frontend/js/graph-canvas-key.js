@@ -150,7 +150,7 @@
     const key = gcKeyFact();
     key.title = "What the lines mean";
     key.setAttribute("aria-description",
-      "Solid lines are links. A small diamond on one says it has a reason: point at the line to read it. The line is heavier too, and heavier still where the app is surer of a reason it found. Dashed accent lines join each note to its closest matches in meaning: darker is closer. " +
+      "Solid lines are links. A heavier one has a reason, marked with a dot when you point at either of its notes; point at the line to read it. It is heavier still where the app is surer of a reason it found. Dashed accent lines join each note to its closest matches in meaning: darker is closer. " +
       "A line between two categories runs from one's colour to the other's. Point at a note to see the scores.");
     const swatch = (kind, word) => {
       const line = document.createElement("span");
@@ -161,7 +161,7 @@
       key.append(pair, " "); // the space parts them for a screen reader
       return line;
     };
-    //: A link with a reason carries the diamond (`gcMarkReasons`) and is the heavier line: each is keyed when the map has it, so a map
+    //: A link with a reason is the heavier line, with a dot while its note is pointed at (`gcMarkReasons`): each is keyed when the map has it, so a map
     //: of both never leaves one weight unexplained.
     const links = edges.filter((e) => e.kind === "link");
     const reasoned = links.filter((e) => e.reason).length;

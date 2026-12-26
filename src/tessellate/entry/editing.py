@@ -102,9 +102,10 @@ def _apply_flags(session: Session, entry, body) -> None:  # noqa: ANN001
 
 def _wiki_rename(session: Session, entry, old_name: str) -> dict | None:  # noqa: ANN001
     """Set when the opening line changed and other notes link to the old name."""
-    if not old_name or manager_wiki.wiki_opening(entry.content) == old_name:
+    text = manager_text.readable_content(entry) if old_name else ""
+    if not old_name or manager_wiki.wiki_opening(text) == old_name:
         return None
-    return wiki_names.offer(session, old_name, manager_wiki.opening_name(entry.content), entry)
+    return wiki_names.offer(session, old_name, manager_wiki.opening_name(text), entry)
 
 
 EDITED_AWAY_CONFIDENCE = manager.EDITED_AWAY_CONFIDENCE
@@ -159,8 +160,9 @@ def update(session: Session, entry, body) -> dict | None:  # noqa: ANN001
     content_changed, new_content = _content_change(entry, body)
     before = entry.content or ""
     tags_changed = body.tags is not None and body.tags != manager.entry_tags(entry)
-    #: The note's [[name]] before the edit (a private note is never a target).
-    old_name = manager_wiki.wiki_opening(entry.content) if content_changed and not entry.is_private else ""
+    #: The note's [[name]] before the edit (a private note is a target only inside an open private space).
+    named = content_changed and (not entry.is_private or wiki_names.inside(session, entry))
+    old_name = manager_wiki.wiki_opening(manager_text.readable_content(entry)) if named else ""
     #: A save that carries an applied Atlas suggestion is both of theirs.
     with events.acting_as(ACTOR_USER_AND_AI) if body.ai_assisted else contextlib.nullcontext():
         # Snapshot BEFORE the change, so the newest revision is always the

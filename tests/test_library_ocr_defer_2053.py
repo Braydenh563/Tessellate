@@ -36,8 +36,9 @@ def test_bundles_hold_reads_only_and_libraryocr_holds_the_six():
         assert "library-ocr-reads.js" in lazy[bundle], bundle
         for name in DEFERRED:
             assert name not in lazy[bundle], (bundle, name)
-    #: The six come after the list: they call into library.js and library-docs-images.js.
-    assert lazy["libraryOcr"] == lazy["libraryList"] + DEFERRED
+    #: The six come after the list: they call into library.js and library-docs-images.js. The workspace's page field
+    #: is a `valueField`, which the list itself does not draw.
+    assert lazy["libraryOcr"] == [*lazy["libraryList"], "value-field.js", *DEFERRED]
 
 
 def test_every_entry_point_has_a_stand_in():

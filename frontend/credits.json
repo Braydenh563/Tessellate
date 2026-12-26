@@ -24,6 +24,16 @@
      "source": "https://github.com/vacanza/holidays"
     },
     {
+     "name": "python-dateutil",
+     "licence": "Apache-2.0 or BSD-3-Clause",
+     "source": "https://github.com/dateutil/dateutil"
+    },
+    {
+     "name": "Unicode CLDR windowsZones",
+     "licence": "Unicode License v3",
+     "source": "https://github.com/unicode-org/cldr"
+    },
+    {
      "name": "inflect",
      "licence": "MIT",
      "source": "https://github.com/jaraco/inflect"

@@ -44,8 +44,16 @@
       read.clearRect(0, 0, 1, 1);
       read.fillStyle = one;
       read.fillRect(0, 0, 1, 1);
-      return [...read.getImageData(0, 0, 1, 1).data].slice(0, 3);
+      const [r, g, b, a] = read.getImageData(0, 0, 1, 1).data;
+      return Object.assign([r, g, b], { a: a / 255 });
     });
+  }
+  //: **The page is not only `--page`**: two soft lights of the accent lie over it (00-tokens-shell.css, `html`), and the
+  //: picture stands on those too. Read without them, quiet text by a light fell under 4.5 to 1 (L-ui-modernisation-7100).
+  //: So every stop of the page counts as it is, and as it is at the middle of each light.
+  function grounds() {
+    const lights = ["--blob-a", "--blob-b"].flatMap((name) => coloursOf(name)).filter((one) => one.a > 0 && one.a < 1);
+    return coloursOf("--page").flatMap((page) => [page, ...lights.map((one) => page.map((v, i) => v + (one[i] - v) * one.a))]);
   }
 
   //: **The bright end of a picture is brought down, never the whole picture** (the owner, 2026-12-23: "you can still barely
@@ -141,7 +149,7 @@
   //: The rule as it stands now, for a canvas style, which makes its own colours: each is held to it as it is made
   //: (`bgCapRgb`, bg-art.js). `to` is where one that breaks it is taken: black on a dark page, white on a light one.
   window.BgArtKit.holds = (canvases = 1) => {
-    const passes = passer(coloursOf("--page"), deeper(), 1 - (1 - strength()) ** canvases);
+    const passes = passer(grounds(), deeper(), 1 - (1 - strength()) ** canvases);
     return Object.assign(passes, { to: passes.dark ? 0 : 255 });
   };
 
@@ -153,7 +161,7 @@
   //: The curve for what a layer shows (`pictures`, as bytes).
   function toneFor(pictures) {
     const most = strength();
-    const [words, pages] = [deeper(), coloursOf("--page")];
+    const [words, pages] = [deeper(), grounds()];
     return curve(limit(pages, words, most), rangeOf(pictures), pages[0][0] * 0.3 + pages[0][1] * 0.59 + pages[0][2] * 0.11);
   }
   //: The curve as a filter, for what is not drawn on the card: `url(...)`, in the layer it is for.

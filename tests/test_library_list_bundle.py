@@ -24,8 +24,9 @@ APP = (JS / "app.js").read_text(encoding="utf-8")
 
 
 def _table(name: str) -> str:
-    start = APP.index(f"const {name} = {{")
-    return APP[start : APP.index("\n};\n", start)]
+    source = APP if f"const {name} = {{" in APP else (JS / "lazy-entries.js").read_text(encoding="utf-8")
+    start = source.index(f"const {name} = {{")
+    return source[start : source.index("\n};\n", start)]
 
 
 def test_every_editor_call_from_the_list_is_a_stand_in():

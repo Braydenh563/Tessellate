@@ -4,7 +4,7 @@
 //
 // Every caller is a lazy file (answer-kit.js, ask-compose.js, reply-kit.js,
 // attachment-peek.js), and each bundle that carries one lists this file first
-// (LAZY_MODULES in app.js, lazy-entries.js, chat-agent.js's attachment load).
+// (LAZY_MODULES in lazy-entries.js, lazy-entries.js, chat-agent.js's attachment load).
 
 (() => {
   const citationPeekState = { panel: null, link: null, pinned: false, openTimer: 0, closeTimer: 0, restoring: false };

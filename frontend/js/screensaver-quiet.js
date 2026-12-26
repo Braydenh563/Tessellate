@@ -446,13 +446,38 @@
     view.append(pool);
     const made = (depth) => {
       const month = new Date().getMonth();
-      const el = picture(Math.round(leafSize(roll, view.clientHeight, month) * depth.size), roll, month);
+      const el = picture(Math.round(leafSize(roll, Math.min(view.clientHeight, view.clientWidth * 1.2), month) * depth.size), roll, month);
       el.style.opacity = String(depth.show);
       el.classList.toggle("is-far", depth.show < 1);
       return el;
     };
     const lies = (el, frames) => { el.style.transform = frames.at(-1).transform; };
-    const way = (el, frames) => fall(roll, view.clientWidth, view.clientHeight, parseFloat(el.style.width), frames);
+    //: The time and what falls keep out of each other's way: a bright flake over the hour hid it. Of a few throws, the one
+    //: that meets the least of the other's whole way down.
+    const up = new Map();
+    let words = [0, 0, 0, 0];
+    const meets = (frames, size, [x, y, w, h]) => frames.filter(({ transform }) => {
+      const [left, top] = transform.match(/-?\d+/g).map(Number);
+      return left < x + w && left + size > x && top < y + h && top + size > y;
+    }).length;
+    const best = (thrown, cost) => {
+      let [won, least] = [null, Infinity];
+      for (let i = 0; i < 24 && least; i += 1) { const one = thrown(); const c = cost(one); if (c < least) [won, least] = [one, c]; }
+      return won;
+    };
+    const wide = (el) => parseFloat(el.style.width);
+    const way = (el) => {
+      const won = best(() => fall(roll, view.clientWidth, view.clientHeight, wide(el)), ({ frames }) => meets(frames, wide(el), words));
+      up.set(el, won.frames);
+      return won;
+    };
+    kit.placed = (dicing, box) => {
+      for (const el of up.keys()) if (!el.isConnected) up.delete(el);
+      const [w, h] = [box.offsetWidth, box.offsetHeight];
+      words = best(() => [(view.clientWidth - w) * dicing.of(0.06, 0.94), (view.clientHeight - h) * dicing.of(0.08, 0.9), w, h],
+        (at) => [...up].reduce((sum, [el, frames]) => sum + meets(frames, wide(el), at) * Number(el.style.opacity), 0));
+      return words;
+    };
     //: `begun`: how far down the first of a start already is, so the screen is not empty while they come.
     const drop = (k, begun = 0) => work(kit, () => {
       const el = made(DEPTHS[k]);
@@ -465,16 +490,17 @@
       run.later(`lie${k}`, all * (1 - begun) + 40000, () => { el.style.opacity = "0"; el.animate([{ opacity: DEPTHS[k].show }, { opacity: 0 }], { duration: 4000 }).finished.then(() => el.remove(), () => {}); });
       run.later(`leaf${k}`, all * (1 - begun) + roll.of(46000, 70000), drop(k));
     });
-    clock(kit, { small: true });
     if (run.quiet) {
-      const wide = view.clientWidth, high = view.clientHeight;
       for (const [k, x, y] of [[0, 0.3, 0.56], [1, 0.66, 0.34], [2, 0.14, 0.2]]) {
         const el = made(DEPTHS[k]);
-        el.style.transform = `translate(${Math.round(wide * x * roll.of(0.85, 1.15))}px, ${Math.round(high * y)}px) rotate(${Math.round(roll.of(-50, 50))}deg)`;
+        el.style.transform = `translate(${Math.round(view.clientWidth * x * roll.of(0.85, 1.15))}px, ${Math.round(view.clientHeight * y)}px) rotate(${Math.round(roll.of(-50, 50))}deg)`;
         view.append(el);
+        up.set(el, [{ transform: el.style.transform }]);
       }
+      clock(kit, { small: true });
       return;
     }
+    clock(kit, { small: true });
     DEPTHS.forEach((depth, k) => drop(k, depth.begun)());
   }
 

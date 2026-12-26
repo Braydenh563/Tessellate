@@ -16,13 +16,15 @@ import subprocess
 
 import pytest
 
-from tests._app_js import frontend_text
+from tests._app_js import frontend_text, day_words_js
 
 HARNESS = r"""
 const timelineRenders = { n: 0, pagingFor: 0, total: null };
 let timelineDensity = {}, timelineNextCursor = null, timelineRows = [], timelineById = new Map(), timelineOpenKey = null, timelineFilter = null;
 const pending = [];
 const pageArrives = { over: () => null }; // the tab is on screen already
+const clockOptions = () => ({});
+__DAY_WORDS__
 const apiJson = (url) => new Promise((resolve) => pending.push({ url, resolve }));
 const loadMapBoardIndex = async () => {};
 let range = "30";
@@ -52,14 +54,21 @@ const timelineScrollToToday = () => {};  // the scroll after a paint, table or f
   process.stdout.write(JSON.stringify({ painted, rows: timelineRows.map((r) => r.key) }));
 })();
 """
+HARNESS = HARNESS.replace("__DAY_WORDS__", day_words_js())
+
+
+def _render(source: str) -> str:
+    """`renderTimeline` with the placeholder it shows while it waits."""
+    found = [re.search(rf"^(async )?function {name}\(.*?^\}}", source, re.S | re.M) for name in ("timelineViewWaiting", "renderTimeline")]
+    assert all(found), "renderTimeline or its placeholder is gone from the timeline script"
+    return "\n".join(m.group(0) for m in found)
 
 
 @pytest.mark.skipif(not shutil.which("node"), reason="needs node")
 def test_an_older_render_landing_last_is_dropped():
     source = frontend_text("timeline.js")
-    func = re.search(r"^async function renderTimeline\(\) \{.*?^\}", source, re.S | re.M)
-    assert func, "renderTimeline is gone from the timeline script"
-    done = subprocess.run(["node", "-e", HARNESS % func.group(0)], capture_output=True, text=True, check=False)
+    func = _render(source)
+    done = subprocess.run(["node", "-e", HARNESS % func], capture_output=True, text=True, check=False)
     assert done.returncode == 0, done.stderr[-800:]
     out = json.loads(done.stdout)
     assert out["painted"] == ["new"], "the superseded render painted too"
@@ -70,7 +79,7 @@ def test_an_older_render_landing_last_is_dropped():
 def test_a_failed_first_load_still_draws_the_month_and_the_week():
     """The strip was drawn only after rows landed, so a first load that failed left the month's name and its days blank."""
     source = frontend_text("timeline.js")
-    render = re.search(r"^async function renderTimeline\(\) \{.*?^\}", source, re.S | re.M).group(0)
+    render = _render(source)
     label = re.search(r"^function timelineDayLabel\(.*?^\}", source, re.S | re.M).group(0)
     stage = HARNESS[: HARNESS.index("%s")].replace("surfaceFailed = () => {}", "surfaceFailed = () => said.push('failed')")
     script = (

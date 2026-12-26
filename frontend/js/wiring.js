@@ -723,6 +723,7 @@ function setNoteSource(on) {
     pane.parentNode.classList.toggle("is-reading", reading);
     if (reading) {
       renderMarkdown(pane, $("entry-content").value);
+      wikiLinks.layer?.(pane);
       ensureModule("readTasks").then((ok) => ok && renderMarkdown.tasks.box(pane));
     }
   }
@@ -1040,7 +1041,7 @@ onSurface("notes", () => {
     $("notes-more-menu")?.removeAttribute("open");
     openTagsSheet();
   });
-  for (const [id, how] of [["notes-download-listed", "md"], ["notes-print-listed", "print"]]) {
+  for (const [id, how] of [["notes-download-listed", "md"], ["notes-print-listed", "print"], ["notes-web-listed", "web"]]) {
     $(id).addEventListener("click", () => {
       $("notes-more-menu")?.removeAttribute("open");
       ensureModule("skills").then(() => downloadBlob.rows(how, libraryVisibleRows()));

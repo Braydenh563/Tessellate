@@ -78,11 +78,11 @@
     const midnight = (d) => new Date(d.getFullYear(), d.getMonth(), d.getDate());
     if (group === "day") {
       const days = Math.round((midnight(now) - midnight(at)) / 86400000);
-      const heading = days <= 0 ? "Today" : days === 1 ? "Yesterday" : days < 7 ? at.toLocaleDateString(undefined, { weekday: "long" }) : at.toLocaleDateString(undefined, { day: "numeric", month: "short" });
+      const heading = days <= 0 ? "Today" : days === 1 ? "Yesterday" : days < 7 ? clockOptions.day(at, { weekday: "long" }) : clockOptions.day(at, { day: "numeric", month: "short" });
       return [midnight(at).getTime(), heading];
     }
     const weeks = Math.round((chatWeekStart(now) - chatWeekStart(at)) / (7 * 86400000));
-    const heading = weeks <= 0 ? "This week" : weeks === 1 ? "Last week" : `Week of ${chatWeekStart(at).toLocaleDateString(undefined, { day: "numeric", month: "short" })}`;
+    const heading = weeks <= 0 ? "This week" : weeks === 1 ? "Last week" : `Week of ${clockOptions.day(chatWeekStart(at), { day: "numeric", month: "short" })}`;
     return [chatWeekStart(at).getTime(), heading];
   }
 

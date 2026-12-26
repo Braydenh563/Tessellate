@@ -35,7 +35,8 @@ def test_library_all_documents_and_bookmarks_docks_carry_a_help_popover():
 
 def test_reminders_card_has_one_worded_add():
     """One worded Add at a time (2026-12-22). The sentence box is the form until More options opens, so its button
-    is worded and filled; open, the fold's own field holds the words and the sentence row steps out."""
+    is worded, and filled in the sheet (on the page it is ghost: New reminder in the bar
+    is the filled one); open, the fold's own field holds the words and the sentence row steps out."""
     magic = re.search(r'<button[^>]*id="reminder-magic-add"[^>]*>(.*?)</button>', HTML, re.S)
     assert magic and re.sub(r"<[^>]+>", "", magic.group(1)).strip() == "Add"
     assert "ghost" not in re.search(r'<button[^>]*id="reminder-magic-add"[^>]*>', HTML).group(0)

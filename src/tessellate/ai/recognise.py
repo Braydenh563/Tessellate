@@ -258,11 +258,16 @@ def relative_months(text: str, now: datetime) -> tuple[datetime, str] | None:
     return datetime.combine(day, now.time(), now.tzinfo), found.group(0)
 
 
+#: What asks for a reminder rather than saying what it is: "can you remind me", "don't forget to", "todo:".
+_ASKS_FOR_IT = lazy_compile(
+    r"^\s*(?:to-?do\s*:|(?:(?:can|could|would|will) you\s+)?(?:please\s+)?(?:remind me|do(?:n['’]?t| not) forget(?=\s+to\b))\b)", re.I)
+
+
 def strip_lead(text: str) -> str:
     """A reminder's words without "remind me (to|about|that)" or a leading
     "to", which the time phrase left stranded ("remind me in 20 minutes to
     check the oven" is "Check the oven")."""
-    rest = re.sub(r"^\s*(?:please\s+)?remind me\b", " ", text, flags=re.IGNORECASE).strip(" ,.;:-")
+    rest = _ASKS_FOR_IT.sub(" ", text).strip(" ,.;:-")
     head, _, tail = rest.partition(" ")
     if head.lower() in {"to", "about", "that"} and tail:
         rest = tail
