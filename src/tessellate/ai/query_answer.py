@@ -44,6 +44,17 @@ def _plain(value: object) -> object:
     return value.isoformat() if isinstance(value, datetime) else value
 
 
+#: The day a thing was made is the table's own date column.
+_KEY = {"created_at": "date"}
+
+
+def _columns(plan: Plan, kind: query_kinds.Kind, fields: dict[str, query_kinds.Field]) -> list[str]:
+    """What is shown beside each name: what was asked about, then what this kind shows by itself."""
+    asked = [plan.sort, *(c.key for c in plan.conds if c.op != "lacks"), *plan.tells]
+    keys = [*(["created_at"] if kind.key == "note" else []), *(k for k in asked if k not in ("title", "name")), *kind.shows]
+    return [k for k in dict.fromkeys(keys) if k in fields and fields[k].type != "dates"]
+
+
 def result(said: Said, book: query_kinds.Book) -> dict:
     """The answer's rows as plain JSON, in the shape the chat's layouts and the model's `read_records` read."""
     plan, found = said.plan, said.found
@@ -54,12 +65,11 @@ def result(said: Said, book: query_kinds.Book) -> dict:
         return out
     if plan.group:
         return {**out, "groups": [{"key": name or "None", "count": n} for name, n, _ in found.groups]}
-    asked = [k for k in (plan.sort, *(c.key for c in plan.conds if c.op != "lacks"), *plan.tells) if k in fields and k not in ("title", "name")]
-    keys = [k for k in dict.fromkeys([*(("created_at",) if kind.key == "note" else ()), *asked, *kind.shows]) if k in fields and fields[k].type != "dates"]
+    keys = _columns(plan, kind, fields)
     headers = {"date": "date", "number": "number", "bytes": "number", "ms": "number"}
-    out["columns"] = [{"key": "title", "header": "Name", "type": "text"}, *({"key": "date" if k == "created_at" else k, "header": fields[k].called[0].capitalize(), "type": headers.get(fields[k].type, "text")} for k in keys)]
+    out["columns"] = [{"key": "title", "header": "Name", "type": "text"}, *({"key": _KEY.get(k, k), "header": fields[k].called[0].capitalize(), "type": headers.get(fields[k].type, "text")} for k in keys)]
     listed = found.rows if not plan.agg or plan.agg == "tell" else []
-    out["rows"] = [{"title": r["_title"], **{"date" if k == "created_at" else k: _plain(r.get(k)) for k in keys}, "_note": r["id"] if kind.key == "note" else None, "_link": r["_open"]} for r in listed]
+    out["rows"] = [{"title": r["_title"], **{_KEY.get(k, k): _plain(r.get(k)) for k in keys}, "_note": r["id"] if kind.key == "note" else None, "_link": r["_open"]} for r in listed]
     return out
 
 

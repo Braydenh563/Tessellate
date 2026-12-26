@@ -64,21 +64,24 @@ def _whole(text: str, book: Book, said: list[str]) -> list[tuple[str, dict, str]
     return sorted(found, key=lambda f: said.index(f[0]) if f[0] in said else len(said))
 
 
+def _by_shape(words: _Words, fields: dict[str, Field]) -> list[str]:
+    for pattern, keys in _ASKED:
+        key = next((k for k in keys if k in fields), "")
+        if key and words.take(pattern):
+            return [key]
+    return []
+
+
 def _fields(words: _Words, kind: str, book: Book) -> list[str] | None:
     """The fields the question asks of a thing of this kind, taken out of its words; None when it asks for none."""
     fields = book.fields(kind)
     if words.take(_DETAILS):
         return []
-    if any(k in fields for k in ("due_at", "target_date")) and words.take(r"(?:is |are )?(?:overdue|late|past due)"):
+    if fields.keys() & {"due_at", "target_date"} and words.take(r"(?:is |are )?(?:overdue|late|past due)"):
         return ["late"]
-    out: list[str] = []
+    out = _by_shape(words, fields)
     called: dict[str, Field] = {name: f for f in reversed(list(fields.values())) for name in f.called}
     own = set(KINDS[kind].called)
-    for pattern, keys in _ASKED:
-        key = next((k for k in keys if k in fields), "")
-        if key and words.take(pattern):
-            out.append(key)
-            break
     named = {w for w in called if w not in own}
     while found := words.take(rf"(?P<what>{_any_of(named)})"):
         one = called[found["what"]].key
@@ -86,7 +89,7 @@ def _fields(words: _Words, kind: str, book: Book) -> list[str] | None:
         if one not in out:
             out = [one] if len(out) < 2 else [*out, one]
     #: "When is the exam" is asked of what the note says, not of the day it was written.
-    if kind == "note" and out == ["created_at"] and not re.search(r"\b(?:notes?|entry|wr[io]te|written|made?|make|create[d]?|add(?:ed)?|saved?|start(?:ed)?)\b", " ".join([words.text, *words.taken])):
+    if (kind, out) == ("note", ["created_at"]) and not re.search(r"\b(?:notes?|entry|wr[io]te|written|made?|make|create[d]?|add(?:ed)?|saved?|start(?:ed)?)\b", " ".join([words.text, *words.taken])):
         return None
     return out or None
 
@@ -110,57 +113,76 @@ def _of(text: str, kind: str, row: dict | None, title: str, book: Book, took: li
     return asked, _left(words)
 
 
+def _in_name(word: str, row: dict) -> bool:
+    short = re.escape(re.sub(r"(?:'s|s'|s)$", "", word))
+    return bool(re.search(rf"(?<!\w)(?:{re.escape(word)}|{short})", str(row["_title"]).lower()))
+
+
 def _by_words(left: list[str], kind: str, book: Book, also: Iterable[str] = ()) -> dict | None:
     """The one thing whose name holds every word left: "the dentist appointment", "priyas"."""
-    def held(word: str, name: str) -> bool:
-        stem = re.escape(word)
-        short = re.escape(re.sub(r"(?:'s|s'|s)$", "", word))
-        return bool(re.search(rf"(?<!\w)(?:{stem}|{short})", name))
-
     if not left or len(left) > 6:
         return None
-    met = [r for r in book.rows(kind) if all(held(w, str(r["_title"]).lower()) for w in left)]
-    if len(met) > 1 and also:  # "the harbor checklist": a word taken for a field is in the name of one of them
-        met = [r for r in met if any(held(w, str(r["_title"]).lower()) for w in also)] or met
-    if len(met) > 1:  # the one still open, or the only one named by just these words
-        met = [r for r in met if r.get("done") is False] or met
-        whole = [r for r in met if len(re.findall(r"\w+", r["_title"])) == len(left)]
-        met = whole or met
+    met = [r for r in book.rows(kind) if all(_in_name(w, r) for w in left)]
+    for closer in (
+        lambda r: any(_in_name(w, r) for w in also),  # "the harbor checklist": a word taken for a field is in the name of one of them
+        lambda r: r.get("done") is False,  # the one still open
+        lambda r: len(re.findall(r"\w+", r["_title"])) == len(left),  # the only one named by just these words
+    ):
+        met = met if len(met) < 2 else [r for r in met if closer(r)] or met
     return met[0] if len(met) == 1 else None
 
 
 def read(text: str, book: Book, said: list[str], before: Plan | None) -> Plan | None:
     """The question as one thing's fields, or None where it names no one thing or asks nothing of it."""
-    #: "Who wrote Thinking in Systems" asks for a person, which no field of a note holds.
-    who = bool(re.match(r"who\b", text))
     if re.search(r"\b(?:compare|or|versus|vs|than|how many (?:notes|reminders|files))\b", text) and not _DETAILS.search(text):
         return None
-    if before is not None and re.search(r"\b(?:it|that|this|its|that one|this one)\b", text):
-        row = query_run.one(before, book)
-        if row is not None and (got := _of(re.sub(r"\b(?:it|that|this|its)(?: one)?\b", " ", text), before.kind, row, "", book)) and not got[1]:
-            return _plan(before.kind, row, got[0])
+    #: "Who wrote Thinking in Systems" asks for a person, which no field of a note holds.
+    only = ("contact",) if re.match(r"who\b", text) else tuple(KINDS)
+    told = _of_the_last(text, book, before) or _by_title(text, book, said, only)
+    if told is None and not re.search(r"\b(?:not (?:in|on|under)|no|without|missing|lacking)\b", text):
+        told = _by_its_words(text, book, said, only)
+    return told
+
+
+def _of_the_last(text: str, book: Book, before: Plan | None) -> Plan | None:
+    """"When was it made": of the one thing the last answer was."""
+    if before is None or not re.search(r"\b(?:it|that|this|its|that one|this one)\b", text):
+        return None
+    row = query_run.one(before, book)
+    if row is None:
+        return None
+    got = _of(re.sub(r"\b(?:it|that|this|its)(?: one)?\b", " ", text), before.kind, row, "", book)
+    return _plan(before.kind, row, got[0]) if got and not got[1] else None
+
+
+def _in_the_plural(kind: str, text: str) -> bool:
+    return bool(_word(_any_of(w for w in KINDS[kind].called if w.endswith("s"))).search(text))
+
+
+def _by_title(text: str, book: Book, said: list[str], only: tuple[str, ...]) -> Plan | None:
     for kind, row, title in _whole(text, book, said):
-        if who and kind != "contact":
-            continue
-        plural = _word(_any_of(w for w in KINDS[kind].called if w.endswith("s"))).search(text)
-        if plural and " " not in title:
+        if kind not in only or " " not in title and _in_the_plural(kind, text):
             continue
         got = _of(text, kind, row, title, book)
         if got and not got[1]:
             return _plan(kind, row, got[0])
-    if re.search(r"\b(?:not (?:in|on|under)|no|without|missing|lacking)\b", text):
-        return None
+    return None
+
+
+def _by_its_words(text: str, book: Book, said: list[str], only: tuple[str, ...]) -> Plan | None:
     #: "What's left on the harbor checklist" is asked of a note as readily as of a goal.
     ticked = bool(re.search(r"\b(?:what is left|left to do|still to do|checklist|unticked)\b", text))
-    for kind in dict.fromkeys([*said, *(["note"] if ticked else []), "contact", "reminder", "goal", "bookmark"]):
-        if who and kind != "contact" or kind in ("tag", "category", "space") or kind == "note" and "note" not in said and not ticked:
-            continue
+    kinds = [*said, *(["note"] if ticked else []), "contact", "reminder", "goal", "bookmark"]
+    for kind in dict.fromkeys(kinds):
         #: "The notes tagged bread" is of several: one thing is not asked for in the plural.
-        if _word(_any_of(w for w in KINDS[kind].called if w.endswith("s"))).search(text):
+        if kind not in only or kind in ("tag", "category", "space") or _in_the_plural(kind, text):
             continue
         took: list[str] = []
         got = _of(text, kind, None, "", book, took)
-        if got and got[1] and not any(w in _FILLER for w in got[1]) and (row := _by_words(got[1], kind, book, took)) is not None and (kind != "note" or "note" in said or row["left"]):
+        if not got or any(w in _FILLER for w in got[1]):
+            continue
+        row = _by_words(got[1], kind, book, took)
+        if row is not None and (kind != "note" or "note" in said or row["left"]):
             return _plan(kind, row, got[0])
     return None
 

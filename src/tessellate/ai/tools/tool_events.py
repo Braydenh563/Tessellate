@@ -68,6 +68,14 @@ def _add_event(session: Session, args: dict) -> dict:
     }
 
 
+def _event_out(r: Reminder, text: str, shut: bool) -> dict:
+    """An event as the model reads it; one on a private thing says when it is and nothing else."""
+    return {
+        "id": r.id, "text": text, "start": r.due_at.isoformat(), "end": r.end_at.isoformat() if r.end_at else None,
+        "location": None if shut else r.location or None, "people": [] if shut else reminder_detail.people_out(r.people),
+    }
+
+
 def _list_events(session: Session, args: dict) -> dict:
     limit = max(1, min(int(args.get("limit") or 20), 50))
     offset = max(0, int(args.get("offset") or 0))
@@ -83,11 +91,7 @@ def _list_events(session: Session, args: dict) -> dict:
         rows = [r for r in rows if r.id not in shut and any(person in name.casefold() for name in reminder_detail.people_out(r.people))]
     total = len(rows)
     rows = rows[offset:offset + limit]
-    events = [
-        {"id": r.id, "text": texts[r.id], "start": r.due_at.isoformat(), "end": r.end_at.isoformat() if r.end_at else None,
-         "location": None if r.id in shut else r.location or None, "people": [] if r.id in shut else reminder_detail.people_out(r.people)}
-        for r in rows
-    ]
+    events = [_event_out(r, texts[r.id], r.id in shut) for r in rows]
     return {"events": events, "total": total, "offset": offset, "label": f"📅 Listed {len(events)} of {total} events"}
 
 

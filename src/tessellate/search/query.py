@@ -773,6 +773,17 @@ _OWN_THOUGHT = lazy_compile(
 _PARTICLES = frozenset({"up", "out"})
 
 
+def _without_introducers(terms: list[str]) -> list[str]:
+    """The words that are of the subject.
+
+    "what do I know about Lisbon": "about" introduces the subject and is not
+    part of it, so it matched every note that merely says "about" (audit
+    1030 Z41). Alone, it is still a word to look for.
+    "Where do I pick up the bib": "up" is the verb's, and matched every "check-up" and "set up" in the notebook.
+    """
+    return [w for at, w in enumerate(terms) if w != "about" and not (w in _PARTICLES and at)]
+
+
 def search_terms(text: str, *, numbers: bool = False) -> list[str]:
     """The words worth matching on, in the order they were typed.
 
@@ -797,9 +808,4 @@ def search_terms(text: str, *, numbers: bool = False) -> list[str]:
         if (len(w) > 1 or names_a_number(said, at, STOPWORDS, numbers))
         and (w not in STOPWORDS or (prefix and w in CONTRACTION_PIECES))
     ]
-    #: "what do I know about Lisbon": "about" introduces the subject and is not
-    #: part of it, so it matched every note that merely says "about" (audit
-    #: 1030 Z41). Alone, it is still a word to look for.
-    #: "Where do I pick up the bib": "up" is the verb's, and matched every "check-up" and "set up" in the notebook.
-    told = [w for at, w in enumerate(terms) if w != "about" and not (w in _PARTICLES and at)]
-    return told or terms
+    return _without_introducers(terms) or terms

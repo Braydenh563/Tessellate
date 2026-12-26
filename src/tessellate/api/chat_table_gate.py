@@ -1,0 +1,111 @@
+"""Which questions the tables answer in the chat, and which the composer answers better (L-chat-3660).
+
+`chat_extra.table_events` reads a question as one about the notebook's own rows. It then asks here
+whether a table is the better answer: a subject's notes are found by what they say as well as by
+their tag, and a day's plan is of the dates in the notes and not only of reminders."""
+
+from __future__ import annotations
+
+import re
+
+from tessellate.ai import query_answer, query_say
+
+_RECAP = re.compile(r"\bwhat(?:'d| did| have| had|'ve|s)? i\b|\bwhat was i\b", re.I)
+_NOTES_SAID = re.compile(r"\b(?:notes?|entry|entries|pages?)\b", re.I)
+_DUE = re.compile(r"\bdue\b|\boverdue\b", re.I)
+_OF_THOSE = re.compile(r"\b(?:of|which|only|just) (?:those|these|them)\b", re.I)
+_IN_A_PLACE = re.compile(r"\b(?:in|under|from) \w+\W*$", re.I)
+_A_FIGURE = re.compile(r"\W*(?:what(?:'s| is|s)? (?:the |my )?)?(?:average|mean|median|total|sum of|how many .+ (?:are|do|does|have|has|will) )", re.I)
+
+#: The one condition of a question on a subject: "my baking notes", "notes tagged baking".
+_SUBJECT = frozenset({"tags", "category", "space"})
+
+
+def says_what_is_missing(question: str, unread: query_answer.Unread) -> bool:
+    """A tag that is not there is said, and so is a field nothing here has where a figure was asked for: the older
+    readers count something else then ("how many characters are in my longest note": "You have 37 notes")."""
+    return unread.why == "value" or unread.why == "field" and _no_such_figure(question, unread)
+
+
+def _no_such_figure(question: str, unread: query_answer.Unread) -> bool:
+    """The word not read is the thing to be counted: "how many characters are in it", and not "how many old notes"."""
+    what = re.escape(unread.words[0]) if unread.words else ""
+    return bool(what and _A_FIGURE.match(question) and re.search(rf"\b(?:how many|average|mean|median|total|sum of) (?:number of )?{what}\b(?! (?:notes?|entries)\b)|\b(?:have|has|with|without|no) (?:an? |the |any )?{what}\b", question, re.I))
+
+
+def _told_of_one(said: query_say.Said) -> bool:
+    """A board's words and boxes, and what a note has left to do, are read by the readers that know a card from a drawing."""
+    if said.plan.kind == "board":
+        return said.plan.tells == ("cards",) and not said.found.rows[0].get("cards")
+    return said.plan.kind == "note" and said.plan.tells == ("left",)
+
+
+def _kind_is_named(kind: query_answer.query_kinds.Kind, question: str) -> bool:
+    words = (*kind.called, *(w for part in kind.parts for w in part.called))
+    return re.search("|".join(rf"\b{re.escape(w)}\b" for w in words), question, re.I) is not None
+
+
+def _whats_due(said: query_say.Said, question: str) -> bool:
+    """ "What's due tomorrow", which names no reminder: the notes hold dates too."""
+    return said.plan.kind == "reminder" and bool(_DUE.search(question)) and not _OF_THOSE.search(question) and not _kind_is_named(query_answer.query_kinds.KINDS["reminder"], question)
+
+
+def _all_that_is_open(said: query_say.Said, _question: str) -> bool:
+    """Every open reminder, which the composer leads with the late ones."""
+    plan = said.plan
+    shaped = plan.agg or plan.sort or plan.group or plan.part or plan.limit
+    return plan.kind == "reminder" and not shaped and all(c.key == "done" and c.op == "false" for c in plan.conds)
+
+
+def _none_kept_as_one(said: query_say.Said, _question: str) -> bool:
+    """No goal and no meeting is kept as one, and the notes may hold them."""
+    plan = said.plan
+    if not said.found or said.found.total or any(c.key != "done" for c in plan.conds):
+        return False
+    return plan.part is not None if plan.kind == "reminder" else plan.kind == "goal" and (plan.part is not None or not plan.group)
+
+
+def _an_empty_sum(said: query_say.Said, _question: str) -> bool:
+    """No recording is as asked, so its length is none: the notes may say how long the thing took."""
+    return said.plan.kind == "recording" and said.plan.agg == "sum" and not said.value and bool(said.plan.conds)
+
+
+def _newest_on_a_subject(said: query_say.Said, _question: str) -> bool:
+    plan = said.plan
+    return plan.kind == "note" and not (plan.group or plan.agg) and (plan.limit or 0) > 1 and plan.sort == "created_at" and all(c.op == "says" for c in plan.conds)
+
+
+def _notes_on_a_subject(said: query_say.Said, question: str) -> bool | None:
+    """ "My baking notes": by what they say too, and none of them tagged is not none. None where it is no such question."""
+    plan = said.plan
+    if plan.kind != "note" or plan.group or len(plan.conds) != 1 or plan.conds[0].key not in _SUBJECT or plan.conds[0].op != "is":
+        return None
+    if plan.agg == "count" or not said.found.total:
+        return not said.value
+    if plan.agg or plan.conds[0].key == "space":
+        return False
+    return not plan.sort or plan.sort == "created_at" and not _IN_A_PLACE.search(question)
+
+
+def _a_recap_or_a_mention(said: query_say.Said, question: str) -> bool:
+    """ "What did I write yesterday": the day's own recap, documents and all. "My notes about Lisbon": found by meaning
+    and not by one word."""
+    plan = said.plan
+    if plan.kind != "note" or plan.agg or plan.sort or plan.group or not plan.conds:
+        return False
+    if all(c.op == "within" for c in plan.conds):
+        return bool(_RECAP.search(question)) and not _NOTES_SAID.search(question)
+    return all(c.op == "says" for c in plan.conds)
+
+
+_BETTER_TOLD = (_whats_due, _all_that_is_open, _none_kept_as_one, _an_empty_sum, _newest_on_a_subject)
+
+
+def left_to_the_composer(said: query_say.Said, question: str) -> bool:
+    """The questions the composer answers better than a table does."""
+    if said.plan.agg == "tell":
+        return _told_of_one(said)
+    if any(rule(said, question) for rule in _BETTER_TOLD):
+        return True
+    on_a_subject = _notes_on_a_subject(said, question)
+    return _a_recap_or_a_mention(said, question) if on_a_subject is None else on_a_subject

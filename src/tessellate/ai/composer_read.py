@@ -314,6 +314,15 @@ def _dependent_fragment(text: str) -> bool:
     return len(words) <= 10 and bool(_FRAGMENT_OPEN.match(text)) and not _OWN_SUBJECT.search(text)
 
 
+def _cut_to_length(text: str) -> str:
+    """A sentence too long to quote, cut at a word."""
+    if len(text) <= MAX_QUOTE_CHARS:
+        return text
+    cut = text[:MAX_QUOTE_CHARS]
+    space = cut.rfind(" ")
+    return (cut[:space] if space > MAX_QUOTE_CHARS // 2 else cut).rstrip(" ,;:") + "…"
+
+
 def _unit(view: NoteView, content: str, start: int, end: int, kind: str, done: bool | None) -> Sentence | None:
     """One sentence, trimmed as the rule allows, its offsets moved to match."""
     raw = content[start:end]
@@ -330,11 +339,7 @@ def _unit(view: NoteView, content: str, start: int, end: int, kind: str, done: b
     text = _tidy_prose(text, kind)
     if not text:
         return None
-    if len(text) > MAX_QUOTE_CHARS:
-        cut = text[:MAX_QUOTE_CHARS]
-        space = cut.rfind(" ")
-        text = (cut[:space] if space > MAX_QUOTE_CHARS // 2 else cut).rstrip(" ,;:") + "…"
-    text = _raise_first(text)
+    text = _raise_first(_cut_to_length(text))
     words = _words(prose(text))
     #: A fragment of one or two words ("Booked.", "Ideas") is not a claim and
     #: reads as noise quoted on its own. A list item is read inside its list,

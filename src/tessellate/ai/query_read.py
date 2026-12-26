@@ -196,6 +196,17 @@ def _amount(said: str) -> float | None:
     return float(n) if n is not None else None
 
 
+def _unit_said(unit: str | None, one: Field, single: bool) -> str:
+    """What a compared number counts, as it is said back: "MB", "minutes", "words"."""
+    if unit:
+        return unit.upper() if one.type == "bytes" else unit
+    of = one.called[0] if one.type in ("number", "names") else ""
+    return of.removesuffix("s") if single else of
+
+
+_NTH = {"second": 1, "2nd": 1, "third": 2, "3rd": 2, "fourth": 3, "4th": 3, "fifth": 4, "5th": 4, "next": 1}
+
+
 class _Reading:
     """One question read as being about one kind."""
 
@@ -337,46 +348,65 @@ class _Reading:
                 self.words.take(re.compile(re.escape(found.group(0))))
 
     def _compares(self, found: re.Match[str], op: str, measures: dict[str, Field]) -> bool:
-        named = found["field"] or found["before"] or ""
         unit = _UNITS.get(found["unit"] or "")
-        size = self.fields.get(self.kind.size)
-        one = measures.get(named) or (next((f for f in self.fields.values() if f.type == unit[0]), None) if unit else size)
+        one = self._measure_of(found, unit, measures)
         n = _amount(found["n"])
-        if one is None or n is None or unit and one.type != unit[0]:
+        if one is None or n is None:
             return False
         if n == 0 and op == "exactly" and one.type == "names":
             self._lacks(one.key)
             return True
-        n *= unit[1] if unit else 1
-        of = one.called[0] if one.type in ("number", "names") else ""
-        of = of[:-1] if (n == 1) and op != "between" and of.endswith("s") else of
-        shown = f"{found['n']} {found['unit'].upper() if unit and unit[0] == 'bytes' else found['unit'] or of}".strip()
+        each = unit[1] if unit else 1
+        n *= each
+        of = _unit_said(found["unit"], one, n == 1 and op != "between")
+        shown = f"{found['n']} {of}".strip()
         if op == "between":
-            m = (_amount(found["m"]) or 0) * (unit[1] if unit else 1)
+            m = (_amount(found["m"]) or 0) * each
             self.add(one.key, "least", n, f"with at least {shown}")
-            self.add(one.key, "most", m, f"with at most {found['m']} {found['unit'] or of}".strip())
+            self.add(one.key, "most", m, f"with at most {found['m']} {of}".strip())
             return True
-        said = {"least": f"with at least {shown}", "most": f"with at most {shown}", "over": f"over {shown}" if one.type != "names" else f"with more than {shown}", "under": f"under {shown}" if one.type != "names" else f"with fewer than {shown}", "exactly": f"with exactly {shown}"}[op]
-        self.add(one.key, op, n, said)
+        said = {"least": "with at least", "most": "with at most", "over": "over", "under": "under", "exactly": "with exactly"}[op]
+        if one.type == "names":
+            said = {"over": "with more than", "under": "with fewer than"}.get(op, said)
+        self.add(one.key, op, n, f"{said} {shown}")
         return True
+
+    def _measure_of(self, found: re.Match[str], unit: tuple | None, measures: dict[str, Field]) -> Field | None:
+        """The field a compared number is of: the one named, the one its unit is of, or how big the thing is."""
+        one = measures.get(found["field"] or found["before"] or "")
+        if unit is None:
+            return one or self.fields.get(self.kind.size)
+        one = one or next((f for f in self.fields.values() if f.type == unit[0]), None)
+        return one if one is not None and one.type == unit[0] else None
 
     def _habits(self) -> None:
         """"On a Monday", "at weekends", "in the evening": a day of the week or a part of the day, whichever week it was."""
-        made = _VERBS["created_at"]
-        lead = rf"(?:(?:that |which )?(?:i |are |were )?(?:{made}) )?"
+        lead = rf"(?:(?:that |which )?(?:i |are |were )?(?:{_VERBS['created_at']}) )?"
+        made = "due" if self.kind.when == self._due() else _MADE.get(self.kind.key, "made")
+        self._on_a_weekday(lead, made)
+        self._at_an_hour(lead, made)
+
+    def _on_a_weekday(self, lead: str, made: str) -> None:
         typed = self.words.text
-        if found := self.words.take(rf"{lead}(?:(?:on|at|over) (?:an? |the |my )?)?(?<!\bby )(?<!\bper )(?<!\bwhich )(?<!\bwhat )(?P<day>{'|'.join(_DAYS)})(?P<many>s)?(?! (?:the )?\d)"):
-            days = _DAYS[found["day"]]
-            if found["day"].startswith("week") and not re.search(r"\b(?:this|last|next|the)\s+weekend$", typed[: found.end()]) or found["many"] or re.search(r"\ban? \w+\s*$", found.group(0)):
-                self.add(self.kind.when, "weekday", days, f"{'due' if self.kind.when == self._due() else _MADE.get(self.kind.key, 'made')} on {'weekends' if len(days) == 2 else 'weekdays' if len(days) == 5 else found['day'].capitalize() + 's'}")
-            else:
-                self.words.text = typed
-        if found := self.words.take(rf"{lead}(?:late )?(?:(?:in|during) the (?P<part>morning|afternoon|evening|night)s?|at (?P<night>night)(?:time)?|(?P<after>after|before|past) (?P<hour>\d{{1,2}}) ?(?P<half>am|pm))"):
-            part = found["part"] or found["night"]
-            hour = int(found["hour"] or 0) % 12 + (12 if found["half"] == "pm" else 0)
-            hours = _HOURS[part] if part else (0, hour) if found["after"] == "before" else (hour, 24)
-            told = "at night" if part == "night" else f"in the {part}" if part else f"{found['after']} {found['hour']}{found['half']}"
-            self.add(self.kind.when, "hours", hours, f"{'due' if self.kind.when == self._due() else _MADE.get(self.kind.key, 'made')} {told}")
+        found = self.words.take(rf"{lead}(?:(?:on|at|over) (?:an? |the |my )?)?(?<!\bby )(?<!\bper )(?<!\bwhich )(?<!\bwhat )(?P<day>{'|'.join(_DAYS)})(?P<many>s)?(?! (?:the )?\d)")
+        if not found:
+            return
+        days = _DAYS[found["day"]]
+        one_weekend = re.search(r"\b(?:this|last|next|the)\s+weekend$", typed[: found.end()])
+        if found["many"] or re.search(r"\ban? \w+\s*$", found.group(0)) or found["day"].startswith("week") and not one_weekend:
+            self.add(self.kind.when, "weekday", days, f"{made} on { {2: 'weekends', 5: 'weekdays'}.get(len(days), found['day'].capitalize() + 's')}")
+        else:
+            self.words.text = typed
+
+    def _at_an_hour(self, lead: str, made: str) -> None:
+        found = self.words.take(rf"{lead}(?:late )?(?:(?:in|during) the (?P<part>morning|afternoon|evening|night)s?|at (?P<night>night)(?:time)?|(?P<after>after|before|past) (?P<hour>\d{{1,2}}) ?(?P<half>am|pm))")
+        if not found:
+            return
+        if part := found["part"] or found["night"]:
+            self.add(self.kind.when, "hours", _HOURS[part], f"{made} {'at night' if part == 'night' else f'in the {part}'}")
+            return
+        hour = int(found["hour"]) % 12 + (12 if found["half"] == "pm" else 0)
+        self.add(self.kind.when, "hours", (0, hour) if found["after"] == "before" else (hour, 24), f"{made} {found['after']} {found['hour']}{found['half']}")
 
     def _spelt(self) -> None:
         """"Whose title starts with L", "ending in s"."""
@@ -392,14 +422,7 @@ class _Reading:
         for start, end, phrase in reversed(recognise_windows.find(self.words.text)):
             lead = self.words.text[:start]
             key = self._dated_by(lead)
-            field_ = self.fields.get(key)
-            if field_ is None or field_.type != "date" and key not in ("birthday", "used_on"):
-                continue
-            span = recognise_windows.span(phrase, self.book.now.date(), "future" if key == self._due() else "past")
-            if span is None or phrase in ("recently", "lately") and lead.endswith("most "):
-                continue
-            #: Nothing has been made on a day still to come: "how many notes will I write next month" is not a count.
-            if key in _PAST and span[0] > self.book.now.date():
+            if (span := self._span_of(key, phrase, lead)) is None:
                 continue
             if key in _IDLE and (idle := re.search(rf"\b(?:that |which )?(?:(?:i )?(?:have|did) not |have not been |not |never )(?:i |been )?(?:{_VERBS[key]})(?: for| in)? $", lead)):
                 self.words.text = f"{lead[:idle.start()]} | {self.words.text[end:]}"
@@ -413,6 +436,15 @@ class _Reading:
                 continue
             told = {"due_at": "due ", "target_date": "due ", "done_at": "finished ", "updated_at": "changed ", "last_opened_at": "last opened ", "used_on": "used "}.get(key, _MADE.get(self.kind.key, "made") + " ")
             self.add(key, "within", (span[0], span[1]), told + said)
+
+    def _span_of(self, key: str, phrase: str, lead: str) -> tuple[date, date] | None:
+        """The days a phrase is, of the date it is held against, or None where it says nothing of one."""
+        one = self.fields.get(key)
+        if one is None or one.type != "date" and key not in ("birthday", "used_on") or phrase in ("recently", "lately") and lead.endswith("most "):
+            return None
+        span = recognise_windows.span(phrase, self.book.now.date(), "future" if key == self._due() else "past")
+        #: Nothing has been made on a day still to come: "how many notes will I write next month" is not a count.
+        return None if span is None or key in _PAST and span[0] > self.book.now.date() else (span[0], span[1])
 
     def _verbs(self, key: str) -> str:
         return _VERBS.get("due" if key in ("due_at", "target_date") else key, "born|birthdays?(?: is| are)?|has a birthday")
@@ -452,27 +484,38 @@ class _Reading:
         self.add(held.key, "within", (first, last), f"{told} {run}")
 
     def _flags(self) -> None:
+        self._finished_late()
+        for pattern, need, said, first in _FLAGS:
+            name, _, want = need.partition(":")
+            key = self._flag_of(name)
+            if not key:
+                continue
+            taken = self.words.take(rf"(?:that |which )?(?:are |is )?(?:{pattern})" if name == "due" else rf"(?:that |which )?(?:i )?(?:are |is |have (?:i |been )?)?(?:{pattern})")
+            if taken and (key != "done" or not any(c.key == "done" for c in self.conds)):
+                self.add(key, {"yes": "true", "no": "false"}.get(want, want), None, said, first=first)
+        for key in ("priority", "recurring", "term"):
+            if key in self.fields and (known := self.book.values(self.kind.key, key)):
+                self._graded(key, known)
+
+    def _finished_late(self) -> None:
         if "done_at" in self.fields and self._due() and (found := self.words.take(r"(?:that |which )?(?:were |was |i )?(?:done|finished|completed|ticked off|finish|complete|achieved|reached)(?: them)? (?P<how>late|on time|in time|early)")):
             late = found["how"] == "late"
             self.add("done", "true", None, "finished", first=True)
             self.add("done_at", "after" if late else "by", self._due(), "after they were due" if late else "on time")
-        for pattern, need, said, first in _FLAGS:
-            key, _, want = need.partition(":")
-            if key == "due":
-                if self._due() and self.words.take(rf"(?:that |which )?(?:are |is )?(?:{pattern})"):
-                    self.add(self._due(), want, None, said, first=first)
-                continue
-            if key == "done" and self.kind.key not in ("reminder", "goal") or key != "done" and key not in self.fields:
-                continue
-            taken = self.words.take(rf"(?:that |which )?(?:i )?(?:are |is |have (?:i |been )?)?(?:{pattern})")
-            if taken and not (key == "done" and any(c.key == "done" for c in self.conds)):
-                self.add(key, {"yes": "true", "no": "false"}.get(want, want), None, said, first=first)
-        for key in ("priority", "recurring", "term"):
-            if key in self.fields and (known := self.book.values(self.kind.key, key)):
-                if found := self.words.take(rf"(?P<what>{_any_of({**known, 'top': 'high', 'highest': 'high', 'urgent': 'high'} if key == 'priority' else known)})(?:[- ](?:priority|term))?"):
-                    value = known.get(found["what"], "high" if key == "priority" else "")
-                    if value:
-                        self.add(key, "is", value, f"{value} priority" if key == "priority" else value, first=True)
+
+    def _flag_of(self, name: str) -> str:
+        """The field a flag is held in here, or nothing where these things have no such field."""
+        if name == "due":
+            return self._due()
+        return name if (self.kind.key in ("reminder", "goal") if name == "done" else name in self.fields) else ""
+
+    def _graded(self, key: str, known: dict[str, str]) -> None:
+        """"High priority", "urgent", "weekly", "long term"."""
+        ranked = key == "priority"
+        found = self.words.take(rf"(?P<what>{_any_of({**known, 'top': 'high', 'highest': 'high', 'urgent': 'high'} if ranked else known)})(?:[- ](?:priority|term))?")
+        value = known.get(found["what"], "high" if ranked else "") if found else ""
+        if value:
+            self.add(key, "is", value, f"{value} priority" if ranked else value, first=True)
 
     def _negated(self) -> None:
         """"not in Work", "outside the Garden category", "other than bread"."""
@@ -504,18 +547,23 @@ class _Reading:
             what = re.sub(r"^(?:the|my|a|an)\s+|\s+(?:did|do|does|have|has|had|was|were|is|are)$", "", what)
             if what in ("most", "more", "least", "the most", "more often"):
                 self.words.text += " subject"  # "what do I write about most" asks for the subject: no word is said to look for
-            elif what and not all(w in _FILLER for w in what.split()):
-                on = _ABOUT.search(found.group(0)[: found.start("what") - found.start()])
-                self.words.take(re.compile(re.escape(found.group(0)[: found.start("what") - found.start()]) + r"(?:the |my |an? )?" + re.escape(what)))
-                no = bool(found["not"]) or bool(re.search(r"\bnot\b\W*$", self.words.text[: found.start()]))
-                if on and "category" in self.fields and what in self.book.values(self.kind.key, "category"):
-                    self._valued_as("category", what, no, "in")
-                else:
-                    self.add("about" if on else "", "silent" if no else "says", what, f"not about {what}" if no and on else f"about {what}" if on else f"that {'do not ' if no else ''}mention {what}")
+            elif not all(w in _FILLER for w in what.split()):
+                self._says_word(found, what)
+
+    def _says_word(self, found: re.Match[str], what: str) -> None:
+        lead = found.group(0)[: found.start("what") - found.start()]
+        on = _ABOUT.search(lead)
+        self.words.take(re.compile(re.escape(lead) + r"(?:the |my |an? )?" + re.escape(what)))
+        no = bool(found["not"]) or bool(re.search(r"\bnot\b\W*$", self.words.text[: found.start()]))
+        if on and "category" in self.fields and what in self.book.values(self.kind.key, "category"):
+            self._valued_as("category", what, no, "in")
+        elif on:
+            self.add("about", "silent" if no else "says", what, f"{'not ' if no else ''}about {what}")
+        else:
+            self.add("", "silent" if no else "says", what, f"that {'do not ' if no else ''}mention {what}")
 
     def _group(self) -> None:
-        called = {**self._called("text", "names"), **{w: self.fields[k] for k in ("mime", "file_type") if k in self.fields for w in ("type", "types", "kind", "format", "language")}}
-        called = {w: f for w, f in called.items() if f.key != "title" or self.kind.key in ("tag",)}
+        called = self._groupable()
         kind = next((k for k in ("mime", "file_type", "link_type") if k in self.fields), "")
         if kind and self.words.take(r"(?:what|which)(?: different)? (?:kinds?|types?|sorts?|formats?) of"):
             self.plan = replace(self.plan, group=kind)
@@ -533,6 +581,10 @@ class _Reading:
         elif found := self.words.take(r"(?P<what>monthly|weekly|yearly|daily)"):
             self.plan = replace(self.plan, group=f"{_GRAINS[found['what']]}:{self.kind.when}")
 
+    def _groupable(self) -> dict[str, Field]:
+        called = {**self._called("text", "names"), **{w: self.fields[k] for k in ("mime", "file_type") if k in self.fields for w in ("type", "types", "kind", "format", "language")}}
+        return {w: f for w, f in called.items() if f.key != "title" or self.kind.key == "tag"}
+
     def _holding(self) -> None:
         """"with attachments", "saved from the web", "which have a pdf"."""
         if "source_url" in self.fields and self.words.take(r"(?:that (?:are|were) |which (?:are|were) )?(?:saved|clipped|captured|taken|copied|came|come|coming|imported|grabbed)?(?: |(?<!\w))(?:from|off) (?:the |a )?(?:web(?:site|sites| pages?)?|internet|online)"):
@@ -543,12 +595,16 @@ class _Reading:
             one = homes[found["what"]]
             self.add(one.key, "has", None, f"{'on' if one.key == 'note' else 'in'} a {one.called[0]}")
         if found := self.words.take(rf"{_HOLD} (?P<what>{_any_of(called)})(?: (?:attached|on (?:them|it)|for|set|in (?:them|it)|attached to (?:them|it)))?(?! (?:most|least)\b)"):
-            one = called[found["what"]]
-            before = self.words.text[: self.words.text.index("|")] if "|" in self.words.text else ""
-            if one.key == self.kind.size and re.search(r"\bhow (?:many|much|long)\b", before):
-                self.words.text += f" {found['what']}"
-            else:
-                self.add(one.key, "has", None, f"with {'an' if one.called[0][0] in 'aeiou' else 'a'} {one.called[0]}" if one.type != "names" or one.key in ("phone", "email", "address") else f"with {one.called[0]}")
+            self._holds(called[found["what"]], found["what"])
+
+    def _holds(self, one: Field, said: str) -> None:
+        name = one.called[0]
+        if one.key == self.kind.size and re.search(r"\bhow (?:many|much|long)\b", self.words.text.partition("|")[0]):
+            self.words.text += f" {said}"
+        elif one.type == "names" and one.key not in ("phone", "email", "address"):
+            self.add(one.key, "has", None, f"with {name}")
+        else:
+            self.add(one.key, "has", None, f"with {'an' if name[0] in 'aeiou' else 'a'} {name}")
 
     def _average(self) -> None:
         if self.words.take(r"(?:the )?(?:median|middle)"):
@@ -573,60 +629,80 @@ class _Reading:
         self.words.take(_any_of(w for w in one.called if w not in own))  # "how many times have I opened": one measure, said twice
         return one
 
+    def _sorted(self, key: str, down: bool, limit: int | None = 1, tells: tuple[str, ...] = ()) -> bool:
+        self.plan = replace(self.plan, sort=key, down=down, limit=limit or self.plan.limit, tells=tells or self.plan.tells)
+        return True
+
     def _ends(self) -> None:
         """"longest", "the 3 newest", "second oldest", "most linked", "least used", "due soonest"."""
-        if self.words.take(rf"(?:when did i last|when was the last time i|(?:the )?last time i) (?:{_VERBS['created_at']}|make|create|add|save|record|upload|attach|start)(?: an?| any)?"):
-            self.plan = replace(self.plan, sort="created_at", down=True, limit=1)
-            return
-        if self.words.take(r"(?:sort(?:ed)? |order(?:ed)? |listed )?(?:in )?(?:alphabetical(?:ly)?(?: order)?|a ?(?:to|-) ?z|by (?:name|title))(?: order)?"):
-            self.plan = replace(self.plan, sort="_title", down=False)
-            return
-        if "birthday" in self.fields and re.search(r"\bbirthdays?\b", self.words.text) and self.words.take(r"(?:is |are )?(?:the )?(?P<ends>next|soonest|coming up|upcoming|closest)(?: up)?"):
-            self.words.take(r"(?:whose |has a |have a |the )?birthdays?(?: is| are| comes?)?")
-            self.named = True
-            self.plan = replace(self.plan, sort="next_birthday", down=False, limit=1, tells=("birthday",))
-            return
-        if self.words.take(r"how old (?:is|are)|how (?:long|many days) (?:ago )?(?:(?:is|has) it (?:been )?since|since|ago)(?: was| is| did i| i)?(?: last)?"):
-            self.plan = replace(self.plan, tells=("ago",))
-            if not re.search(r"\b(?:first|oldest|last|newest|latest)\b", self.words.text) and re.search(r"\b(?:last|since)\b", self.words.taken[-1]):
-                self.plan = replace(self.plan, sort=self.kind.when if not self._due() else "created_at", down=True, limit=1)
-                self.words.take(_VERBS["created_at"])
+        for step in (self._last_time, self._next_birthday, self._ago, self._in_order, self._due_ends, self._superlative):
+            if step():
                 return
-        if self.words.take(r"(?:(?:sort(?:ed)?|order(?:ed)?|listed)(?: them)? )?by date(?: (?:made|written|created))?(?: ascending)?(?=\W*$)|in (?:date|chronological) order"):
-            self.plan = replace(self.plan, sort="created_at", down=False)
-            return
-        due = self._due()
-        #: "Which reminder did I make first" is of the day it was made, not of the day it is due.
-        if due and (found := self.words.take(rf"(?:did i |i )?(?:{_VERBS['created_at']}|make|create|add|set)(?: up)? (?P<end>first|last)")):
-            self.plan = replace(self.plan, sort="created_at", down=found["end"] == "last", limit=1)
-            return
-        if due and self.words.take(r"(?:is |are )?(?:the )?(?:closest|nearest) to (?:its |the |their |being )?(?:deadline|due(?: date)?|end(?: date)?|finish(?:ing)?|target(?: date)?)|(?:is |are )?(?:due )?(?:the )?(?:soonest|next|first due|due first|coming up next|up next|next up)(?: (?:on|in|due))?"):
-            self.plan = replace(self.plan, sort=due, down=False, limit=1)
-            if not self.conds:
-                self.add(due, "ahead", None, "still to come")
-            return
-        if due and any(c.op == "late" for c in self.conds) and self.words.take(r"(?:the )?(?:most|longest)"):
-            self.plan = replace(self.plan, sort=due, down=False, limit=1)
-            return
-        number = rf"(?:(?P<n>{_NUM}) )?"
-        for words, down, what in _ENDS:
-            found = self.words.take(rf"(?:the |my )?(?:(?P<nth>second|2nd|third|3rd|fourth|4th|fifth|5th|next) )?{number}(?:{words})(?: (?P<n2>{_NUM}))?(?! (?:week|month|year|day)\b)")
-            if not found:
-                continue
-            n = _amount(found["n"] or found["n2"] or "") if found["n"] or found["n2"] else None
-            nth = {"second": 1, "2nd": 1, "third": 2, "3rd": 2, "fourth": 3, "4th": 3, "fifth": 4, "5th": 4, "next": 1}.get(found["nth"] or "", 0)
-            by = self.words.take(rf"(?:by|in|for|of) (?P<what>{_any_of(self._called('number', 'bytes', 'ms', 'names'))})") if what != "when" else None
-            measure = self._called("number", "bytes", "ms", "names")[by["what"]] if by else self._measured() if what == "count" else None
-            key = measure.key if measure else self.kind.when if what == "when" else self.kind.size
-            if what == "" and self.plan.agg in ("average", "median") or not key:
-                key = key or self.kind.when
-            self.plan = replace(self.plan, sort=key, down=down, limit=int(n) if n else 1, skip=nth, measure="" if what == "when" else key)
-            if self.plan.group:
-                self.plan = replace(self.plan, limit=int(n) if n else 1)
-            return
         if found := self.words.take(rf"(?:sort(?:ed)?|order(?:ed)?|ranked?)(?: them)? (?:by|on) (?P<what>{_any_of(self._called())})"):
             one = self._called()[found["what"]]
-            self.plan = replace(self.plan, sort=one.key, down=one.counted or one.type == "date")
+            self._sorted(one.key, one.counted or one.type == "date", None)
+
+    def _last_time(self) -> bool:
+        found = self.words.take(rf"(?:when did i last|when was the last time i|(?:the )?last time i) (?:{_VERBS['created_at']}|make|create|add|save|record|upload|attach|start)(?: an?| any)?")
+        return bool(found) and self._sorted("created_at", True)
+
+    def _next_birthday(self) -> bool:
+        if "birthday" not in self.fields or not re.search(r"\bbirthdays?\b", self.words.text) or not self.words.take(r"(?:is |are )?(?:the )?(?P<ends>next|soonest|coming up|upcoming|closest)(?: up)?"):
+            return False
+        self.words.take(r"(?:whose |has a |have a |the )?birthdays?(?: is| are| comes?)?")
+        self.named = True
+        return self._sorted("next_birthday", False, tells=("birthday",))
+
+    def _ago(self) -> bool:
+        """"How old is", "how long since": told as time gone by, of the last one where that is what is asked."""
+        if not self.words.take(r"how old (?:is|are)|how (?:long|many days) (?:ago )?(?:(?:is|has) it (?:been )?since|since|ago)(?: was| is| did i| i)?(?: last)?"):
+            return False
+        self.plan = replace(self.plan, tells=("ago",))
+        if re.search(r"\b(?:first|oldest|last|newest|latest)\b", self.words.text) or not re.search(r"\b(?:last|since)\b", self.words.taken[-1]):
+            return False
+        self.words.take(_VERBS["created_at"])
+        return self._sorted("created_at" if self._due() else self.kind.when, True)
+
+    def _in_order(self) -> bool:
+        if self.words.take(r"(?:sort(?:ed)? |order(?:ed)? |listed )?(?:in )?(?:alphabetical(?:ly)?(?: order)?|a ?(?:to|-) ?z|by (?:name|title))(?: order)?"):
+            return self._sorted("_title", False, None)
+        if self.words.take(r"(?:(?:sort(?:ed)?|order(?:ed)?|listed)(?: them)? )?by date(?: (?:made|written|created))?(?: ascending)?(?=\W*$)|in (?:date|chronological) order"):
+            return self._sorted("created_at", False, None)
+        return False
+
+    def _due_ends(self) -> bool:
+        due = self._due()
+        if not due:
+            return False
+        #: "Which reminder did I make first" is of the day it was made, not of the day it is due.
+        if found := self.words.take(rf"(?:did i |i )?(?:{_VERBS['created_at']}|make|create|add|set)(?: up)? (?P<end>first|last)"):
+            return self._sorted("created_at", found["end"] == "last")
+        if self.words.take(r"(?:is |are )?(?:the )?(?:closest|nearest) to (?:its |the |their |being )?(?:deadline|due(?: date)?|end(?: date)?|finish(?:ing)?|target(?: date)?)|(?:is |are )?(?:due )?(?:the )?(?:soonest|next|first due|due first|coming up next|up next|next up)(?: (?:on|in|due))?"):
+            if not self.conds:
+                self.add(due, "ahead", None, "still to come")
+            return self._sorted(due, False)
+        late = any(c.op == "late" for c in self.conds)
+        return late and bool(self.words.take(r"(?:the )?(?:most|longest)")) and self._sorted(due, False)
+
+    def _superlative(self) -> bool:
+        for words, down, what in _ENDS:
+            found = self.words.take(rf"(?:the |my )?(?:(?P<nth>{'|'.join(_NTH)}) )?(?:(?P<n>{_NUM}) )?(?:{words})(?: (?P<n2>{_NUM}))?(?! (?:week|month|year|day)\b)")
+            if found:
+                n = _amount(found["n"] or found["n2"] or "")
+                key = self._ranked_by(what) or self.kind.when
+                self.plan = replace(self.plan, sort=key, down=down, limit=int(n) if n else 1, skip=_NTH.get(found["nth"] or "", 0), measure="" if what == "when" else key)
+                return True
+        return False
+
+    def _ranked_by(self, what: str) -> str:
+        """The field "longest", "newest" or "most" puts the rows in order by."""
+        if what == "when":
+            return self.kind.when
+        measures = self._called("number", "bytes", "ms", "names")
+        if by := self.words.take(rf"(?:by|in|for|of) (?P<what>{_any_of(measures)})"):
+            return measures[by["what"]].key
+        one = self._measured() if what == "count" else None
+        return one.key if one else self.kind.size
 
     def _nouns(self) -> None:
         for part in self.kind.parts:
@@ -638,22 +714,30 @@ class _Reading:
 
     def _valued(self) -> None:
         """A value standing by itself: "garden notes", "work", "python files"."""
+        held = {c.key for c in self.conds}
         for key in ("category", "tags", "group_name", "folder", "space", "file_type", "mime", "link_type", "location"):
-            if key not in self.fields or any(c.key == key for c in self.conds):
+            if key not in self.fields or key in held:
                 continue
-            known = {k: v for k, v in self.book.values(self.kind.key, key).items() if len(k) > 1 and (k not in _FILLER or key == "category")}
+            known = self._names_alone(key)
             #: "Tagged running or health" with no tag health: the second is no place to be in as well as the first.
             if known and self.conds and re.search(rf"\bor (?:the )?(?:{_any_of(known)})", self.words.text):
                 continue
             if known and (found := self._value_run("", key)):
                 self._valued_as(key, found["what"], False, {"tags": "tagged", "file_type": "of type", "mime": "of type", "location": "at"}.get(key, "in"))
-        if "file_type" in self.fields and self.kind.key == "document" and not any(c.key == "file_type" for c in self.conds):
-            from tessellate.core import filetypes
+        if self.kind.key == "document" and not any(c.key == "file_type" for c in self.conds):
+            self._in_language()
 
-            for word in self.words.left():
-                if (kind := _language(word)) and filetypes.is_code(kind):
-                    self.words.take(re.escape(word))
-                    self.add("file_type", "is", kind, f"in {word.capitalize()}")
+    def _names_alone(self, key: str) -> dict[str, str]:
+        """The values that name themselves with no word before them: not a letter, nor a tag called "the"."""
+        return {k: v for k, v in self.book.values(self.kind.key, key).items() if len(k) > 1 and (k not in _FILLER or key == "category")}
+
+    def _in_language(self) -> None:
+        from tessellate.core import filetypes
+
+        for word in self.words.left():
+            if (kind := _language(word)) and filetypes.is_code(kind):
+                self.words.take(re.escape(word))
+                self.add("file_type", "is", kind, f"in {word.capitalize()}")
 
     def _figures(self) -> None:
         """What the figure is: rows counted, a measure added up or averaged, or one kept from the noun ("how long")."""
@@ -661,38 +745,44 @@ class _Reading:
         if self.words.take(r"(?:on )?how many (?:different |separate |distinct )?days(?! (?:since|until|till|left|ago|to|between|away|is|was|of))(?: (?:did|have|do))?(?: i)?(?: have)?") and re.search(rf"\b(?:{_VERBS['created_at']})\b", self.asked):
             self.plan = replace(plan, agg="days")
             return
-        many = _COUNT.search(self.words.text)
         if plan.agg in ("average", "median"):
             one = self._measured()
             self.words.take(r"(?:length|size)")
             self.words.take(r"(?:number of|how many|how much|how long|how big)")
             self.plan = replace(plan, measure=one.key if one else self.kind.size)
-            return
-        if not plan.sort and re.search(rf"\bhow (?:long|big|large) (?:is|was) (?:the|my|that) (?:{_any_of(w for w in self.kind.called if not w.endswith('s'))})\W*$", self.asked) and self.kind.size:
-            self.words.take(r"how (?:long|big|large)")  # one of them, and which was not said: each with its own length
-            return
-        if plan.sort and self.words.take(r"how (?:long|big|large)"):
-            return
-        if re.search(r"\bhow (?:long|big|large)\b", self.words.text) and self.kind.size:
-            self.words.take(r"how (?:long|big|large)")
-            self.plan = replace(plan, agg="sum", measure=self.kind.size)
+        elif not self._how_long():
+            self._added()
+
+    def _how_long(self) -> bool:
+        if not self.kind.size or not re.search(r"\bhow (?:long|big|large)\b", self.words.text):
+            return False
+        self.words.take(r"how (?:long|big|large)")
+        #: "How long is my note": one of them, and which was not said: each with its own length.
+        one = rf"\bhow (?:long|big|large) (?:is|was) (?:the|my|that) (?:{_any_of(w for w in self.kind.called if not w.endswith('s'))})\W*$"
+        if not self.plan.sort and not re.search(one, self.asked):
+            self.plan = replace(self.plan, agg="sum", measure=self.kind.size)
             self.words.take(_SUM)
-            return
-        adds = _SUM.search(self.words.text) or many
-        if adds and (not plan.sort or plan.group) and (one := self._measured()) is not None:
+        return True
+
+    def _added(self) -> None:
+        plan, many = self.plan, _COUNT.search(self.words.text)
+        ranked = bool(plan.sort) and not plan.group
+        size = self.fields.get(self.kind.size)
+        if (many or _SUM.search(self.words.text)) and not ranked and (one := self._measured()) is not None:
             self.plan = replace(plan, agg="sum", measure=one.key)
-        elif self.kind.size and self.fields[self.kind.size].type in ("bytes", "ms") and re.search(r"\bhow much\b", self.words.text) and not plan.sort:
+        elif not plan.sort and size and size.type in ("bytes", "ms") and re.search(r"\bhow much\b", self.words.text):
             self.plan = replace(plan, agg="sum", measure=self.kind.size)  # "how much audio have I recorded"
-        elif many and not plan.sort:
-            self.plan = replace(plan, agg="count")
-        elif many and plan.group:
-            self.plan = replace(plan, agg="count", measure="")
+        elif many and not ranked:
+            self.plan = replace(plan, agg="count", measure="" if plan.sort else plan.measure)
         self.words.take(_COUNT)
-        for _ in range(2):
-            self.words.take(_SUM)
+        self.words.take(_SUM)
+        self.words.take(_SUM)
         if self.plan.group and not self.plan.agg:
-            one = self._measured()
-            self.plan = replace(self.plan, agg="sum" if one else "count", measure=one.key if one else "")
+            self._shared_out()
+
+    def _shared_out(self) -> None:
+        one = self._measured()
+        self.plan = replace(self.plan, agg="sum" if one else "count", measure=one.key if one else "")
 
     def _rest(self) -> None:
         """What is left names no condition: a field to show beside each ("and their phone numbers")."""
@@ -839,25 +929,39 @@ def _read_plain(text: str, book: Book, before: Plan | None) -> Plan | Unread | N
 def _enough(one: _Reading, text: str, said: bool) -> bool:
     """A question in which no kind was named says something only one of these kinds has: "whats overdue", "any untitled"."""
     plan = one.plan
-    #: "Who am I going with" names no contact and asks nothing of one.
-    if one.kind.key == "contact" and not one.named and (not (plan.agg or plan.sort or plan.group or plan.conds) or re.search(r"\b(?:write|wrote|written|mention\w*)\b", text) or plan.conds and all(c.op == "within" for c in plan.conds) and not re.search(rf"\b(?:{_VERBS['created_at']}|birthdays?)\b", text)):
+    if one.kind.key == "contact" and not one.named and _nobody_asked(plan, text):
         return False
     if said:
-        return bool(plan.conds or plan.agg or plan.sort or plan.group or plan.part or re.search(r"\b(?:list|show|what|which|all|my|every|see|give|who|where|how long|how big)\b", text) or len(text.split()) <= 3)
+        return plan != Plan(plan.kind) or bool(re.search(r"\b(?:list|show|what|which|all|my|every|see|give|who|where|how long|how big)\b", text)) or len(text.split()) <= 3
     return any(c.op in ("lacks", "late", "true", "false") for c in plan.conds) and len(text.split()) <= 10 or bool(plan.measure and plan.agg)
+
+
+def _nobody_asked(plan: Plan, text: str) -> bool:
+    """"Who am I going with" names no contact and asks nothing of one; "who is coming for Christmas" gives only a day."""
+    if plan.conds and all(c.op == "within" for c in plan.conds) and not re.search(rf"\b(?:{_VERBS['created_at']}|birthdays?)\b", text):
+        return True
+    return not (plan.agg or plan.sort or plan.group or plan.conds) or bool(re.search(r"\b(?:write|wrote|written|mention\w*)\b", text))
 
 
 def _settled(one: _Reading, text: str) -> Plan:
     """The plan as asked, with what goes unsaid: a list of reminders or goals is of the open ones."""
     plan = one.plan
-    if one.kind.key in ("reminder", "goal") and (not plan.agg or plan.group and not _COUNT.search(text)) and plan.sort != "created_at" and not any(c.key in ("done", "done_at") or c.op == "late" for c in plan.conds) and not re.search(r"\b(?:every|ever|all (?:of )?(?:the )?(?:reminders|goals) (?:i|there))\b", text):
-        plan = replace(plan, conds=(Cond("done", "false", None, "open", True), *plan.conds))
-    #: The reminders a person has this week are those still to do; "were due" and "did I have" are of them all.
-    if one.kind.key == "reminder" and plan.agg == "count" and not plan.group and re.search(r"\b(?:do i have|have i got|are there)\b", text) and any(c.op == "within" and c.key == "due_at" for c in plan.conds) and not any(c.key == "done" for c in plan.conds):
-        plan = replace(plan, conds=(Cond("done", "false", None, "open", True), *plan.conds))
-    if any(c.op == "ahead" for c in plan.conds):
-        plan = plan if any(c.key == "done" for c in plan.conds) else replace(plan, conds=(Cond("done", "false", None, "open", True), *plan.conds))
-    return plan
+    if any(c.key == "done" for c in plan.conds) or not _still_to_do(one.kind.key, plan, text):
+        return plan
+    return replace(plan, conds=(Cond("done", "false", None, "open", True), *plan.conds))
+
+
+def _still_to_do(kind: str, plan: Plan, text: str) -> bool:
+    said = {c.key for c in plan.conds} | {c.op for c in plan.conds}
+    if "ahead" in said:
+        return True
+    if kind not in ("reminder", "goal") or said & {"done_at", "late"}:
+        return False
+    if plan.agg and (not plan.group or _COUNT.search(text)):
+        #: The reminders a person has this week are those still to do; "were due" and "did I have" are of them all.
+        dated = kind == "reminder" and (plan.agg, plan.group) == ("count", "") and {"within", "due_at"} <= said
+        return dated and bool(re.search(r"\b(?:do i have|have i got|are there)\b", text))
+    return plan.sort != "created_at" and not re.search(r"\b(?:every|ever|all (?:of )?(?:the )?(?:reminders|goals) (?:i|there))\b", text)
 
 
 def _unread(text: str, tried: list[_Reading]) -> Unread | None:

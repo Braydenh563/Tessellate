@@ -1046,14 +1046,30 @@ _LOOSE_WHEN = lazy_compile(
     r"|(?:once|twice|daily|weekly|monthly|yearly)(?:\s+an?\s+(?:day|week|month|year))?)\b", re.I)
 
 
+def _said_loosely(out, near: list) -> bool:  # noqa: ANN001
+    """"Leave the cherry until summer", "feed it every day": the answer to when, though it names no day."""
+    loose = [n for n in near if _LOOSE_WHEN.search(n[3].text)]
+    if not loose:
+        return False
+    _score_, _rank, view, s = max(loose, key=lambda n: n[:2])
+    line = f"{s.text.strip().rstrip('.')}, from your {composer_lists._title(view)} note."  # noqa: SLF001
+    out.lines.append(line)
+    composer_lists._cite(out, view, s, line)  # noqa: SLF001
+    return True
+
+
+def _the_owned_thing(ask: Ask):  # noqa: ANN202
+    """"Jo's passport": the nearest is about the passport, not only about Jo (L-general-4666)."""
+    owned = [w for w in ask.subject if not w.endswith(("'s", "\u2019s"))]
+    return _subject_stems(owned) if len(owned) < len(ask.subject) else None
+
+
 def _say_missing(out, missing: str, ask: Ask, near: list, stems: list[str]) -> bool:  # noqa: ANN001
     """No note holds the value: say so, with the nearest note when one names the thing, and the thing never its doing ("for bake lasagne", L-chat-478 and 620)."""
     if missing == "time":
         return False  # the ordinary answer words the line, and `composer_notime` says when it has no time
     written = " ".join(s.text for *_, s in near)  # the notes' own capitals, "Jo" and not "jo"
-    #: "Jo's passport": the nearest is about the passport, not only about Jo (L-general-4666).
-    owned = [w for w in ask.subject if not w.endswith(("'s", "\u2019s"))]
-    if len(owned) < len(ask.subject) and (asked := _subject_stems(owned)):
+    if asked := _the_owned_thing(ask):
         about = [n for n in near if _score(n[2], n[3], asked)]
         near, out.held = about, bool(near) and not about  # a name the notes hold is the person's own: a miss is never "general knowledge"
     flat = " ".join(_flat(ask.subject, _AUX | _SELF))
@@ -1061,15 +1077,11 @@ def _say_missing(out, missing: str, ask: Ask, near: list, stems: list[str]) -> b
     if not near:
         out.lines.append(f"I found no note about {subject or flat or stems[0]}, so I have no {missing} to give. Do you remember roughly when you wrote it?")  # a dead end names a way on (L-chat-1644)
         return True
-    if missing == "date" and (loose := [n for n in near if _LOOSE_WHEN.search(n[3].text)]):
-        #: "Leave the cherry until summer", "feed it every day": the answer to when, though it names no day.
-        _score_, _rank, view, s = max(loose, key=lambda n: n[:2])
-        line = f"{s.text.strip().rstrip('.')}, from your {composer_lists._title(view)} note."  # noqa: SLF001
-        out.lines.append(line)
-        composer_lists._cite(out, view, s, line)  # noqa: SLF001
+    if missing == "date" and _said_loosely(out, near):
         return True
     _score_, _rank, view, s = max(near, key=lambda n: n[:2])
-    line = f"Your notes do not say a {missing}{f' for {subject}' if subject else ''}. The nearest is {composer_lists._title(view)}: {s.text.strip()}"  # noqa: SLF001
+    what = f"{missing} for {subject}" if subject else missing
+    line = f"Your notes do not say a {what}. The nearest is {composer_lists._title(view)}: {s.text.strip()}"  # noqa: SLF001
     out.lines.append(line)
     composer_lists._cite(out, view, s, line)  # noqa: SLF001
     return True

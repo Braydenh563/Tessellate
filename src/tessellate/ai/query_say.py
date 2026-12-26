@@ -5,6 +5,7 @@ from __future__ import annotations
 
 import re
 from collections import Counter
+from collections.abc import Callable
 from dataclasses import dataclass, field, replace
 from datetime import date, datetime, time
 
@@ -75,15 +76,21 @@ def _noun(one: Field, n: float) -> str:
     return many if n != 1 or not many.endswith("s") else {"things on it": "thing on it", "steps done": "step done", "tasks left": "task left", "steps left": "step left"}.get(many, many[:-1])
 
 
+#: Fields a list says in words of their own.
+_CELL: dict[str, Callable[[str], str]] = {"birthday": _birthday, "recurring": recognise_repeats.rule_words, "priority": "{} priority".format, "note": "in {}".format}
+
+
+def _listed(*said: str) -> str:
+    return ", ".join(s for s in said if s)
+
+
 def _cell(row: dict, one: Field, today: date, *, counts: bool = False) -> str:
     """The field as a list says it beside a name, "" where there is nothing to say."""
     value = row.get(one.key)
     if value in (None, "", []) or one.type == "dates" or one.key == "priority" and value == "normal":
         return ""
-    if one.key == "birthday":
-        return _birthday(str(value))
-    if one.key == "recurring":
-        return recognise_repeats.rule_words(str(value))
+    if one.key in _CELL:
+        return _CELL[one.key](str(value))
     if one.type == "date":
         lead = {"due_at": "due ", "target_date": "due ", "done_at": "finished ", "updated_at": "changed ", "last_opened_at": "last opened ", "last_used": "last used "}.get(one.key, "")
         return lead + _day(value, today, clock=one.key == "due_at")
@@ -91,9 +98,17 @@ def _cell(row: dict, one: Field, today: date, *, counts: bool = False) -> str:
         return f"{len(value)} {_noun(one, len(value))}" if counts or one.key in ("notes", "links", "steps", "cards", "files") else ", ".join(map(str, value))
     if one.type == "flag":
         return one.called[0] if value else ""
-    if one.number:
-        return measured(one, float(value))
-    return f"{value} priority" if one.key == "priority" else f"in {value}" if one.key == "note" else str(value)
+    return measured(one, float(value)) if one.number else str(value)
+
+
+#: One thing's field told in a sentence, by the field or by its type; the rest are told by `_Teller.fact`.
+_FACTS = {
+    **dict.fromkeys(("phone", "email", "address", "link"), "{name}'s {what} is {said}."), **dict.fromkeys(("category", "space", "folder", "group_name"), "{name} is in {said}."), **dict.fromkeys(("mime", "file_type"), "{name} is {a} {said} file."),
+    "target_date": "{name} is due {said}.", "updated_at": "{name} was last changed on {said}.", "done_at": "{name} was finished on {said}.", **dict.fromkeys(("last_opened_at", "opened_at"), "{name} was last opened on {said}."),
+    "ms": "{name} is {said} long.", "bytes": "{name} is {said}.", "access_count": "You have opened {name} {said} time{s}.", "note": "{name} is in the note {said}.", "location": "{name} is at {said}.", "priority": "{name} is {said} priority.", "birthday": "{name}'s birthday is {said}.",
+}
+#: The same where there is nothing there.
+_WITHOUT = {**dict.fromkeys(("phone", "email", "address", "link"), "There is no {what} for {name}."), "done_at": "No, {name} is not finished.", "priority": "{name} is normal priority."}
 
 
 class _Teller:
@@ -117,11 +132,8 @@ class _Teller:
     def cells(self, row: dict) -> list[str]:
         """What is said of a thing in a list, after its name."""
         keys = list(dict.fromkeys([*([self.plan.sort] if self.plan.sort else []), *(c.key for c in self.plan.conds if c.op in ("over", "under", "least", "most", "exactly", "within", "late", "ahead", "month", "has", "any")), *self.plan.tells, *self.kind.shows]))
-        cells = []
-        for key in keys[: 3 + len(self.plan.tells)]:
-            if key in self.fields and (said := _cell(row, self.fields[key], self.today, counts=key == self.plan.sort)):
-                cells.append(said)
-        return list(dict.fromkeys(cells))
+        cells = [_cell(row, self.fields[key], self.today, counts=key == self.plan.sort) for key in keys[: 3 + len(self.plan.tells)] if key in self.fields]
+        return [said for said in dict.fromkeys(cells) if said]
 
     def noun(self, n: float, plan: Plan | None = None) -> str:
         plan = plan or self.plan
@@ -158,23 +170,33 @@ class _Teller:
         return self.listing(), self.found.total
 
     def count(self) -> str:
-        n = int(self.found.value or 0)
-        #: A code file is kept as a document and is not what a person means by one: each is counted by its own name.
-        code = sum(bool(r.get("code")) for r in self.found.rows) if self.plan.kind == "document" and not self.plan.part else 0
-        if 0 < code < n and not any(c.key == "file_type" for c in self.plan.conds):
-            scripts = KINDS["document"].parts[0]
-            return f"You have {self.scope(n).replace(self.noun(n), f'{_number(n - code)} {self.noun(n - code)} and {_number(code)} {scripts.one if code == 1 else scripts.many}', 1)}."
+        n, plan, rows = int(self.found.value or 0), self.plan, self.found.rows
+        if plan.kind == "document" and (split := self.code_apart(n)):
+            return split
         lead = f"You have {_number(n)} {self.scope(n)}."
-        if self.plan.kind in ("reminder", "goal") and not any(c.key in ("done", "done_at") or c.op == "late" for c in self.plan.conds):
-            still = sum(not r.get("done") for r in self.found.rows)
-            lead += f" {_number(still)} {'is' if still == 1 else 'are'} open and {_number(n - still)} finished." if 0 < still < n else ""
-        elif self.plan.kind != "reminder" and self.plan.conds and n:
-            some = self.found.rows[:3]
-            named = realise.join_items([self.name(r) for r in some])
-            lead += f" {'It is' if n == 1 else 'They are' if n <= 3 else 'The newest are' if self.plan.kind == 'note' else 'Among them are'} {named}."
-        elif self.plan.kind == "board" and not self.plan.part and (maps := sum(bool(r.get("map")) for r in self.found.rows)) and maps < n:
-            lead += f" {_number(maps)} of them {'is a mind map' if maps == 1 else 'are mind maps'}."
-        return lead
+        if plan.kind in ("reminder", "goal") and (opened := self.how_many_open(n)) is not None:
+            return f"{lead}{opened}"
+        if plan.kind != "reminder" and plan.conds and n:
+            those = {1: "It is", 2: "They are", 3: "They are"}.get(n, "The newest are" if plan.kind == "note" else "Among them are")
+            return f"{lead} {those} {realise.join_items([self.name(r) for r in rows[:3]])}."
+        maps = 0 if plan.part else sum(bool(r.get("map")) for r in rows)  # only a board has one
+        return f"{lead} {_number(maps)} of them {'is a mind map' if maps == 1 else 'are mind maps'}." if 0 < maps < n else lead
+
+    def how_many_open(self, n: int) -> str | None:
+        """How many of them are done with, None where the question has already said which it wants."""
+        if any(c.key in ("done", "done_at") or c.op == "late" for c in self.plan.conds):
+            return None
+        still = sum(not r.get("done") for r in self.found.rows)
+        return f" {_number(still)} {'is' if still == 1 else 'are'} open and {_number(n - still)} finished." if 0 < still < n else ""
+
+    def code_apart(self, n: int) -> str:
+        """A code file is kept as a document and is not what a person means by one: each is counted by its own name."""
+        code = sum(bool(r.get("code")) for r in self.found.rows)
+        if self.plan.part or not 0 < code < n or any(c.key == "file_type" for c in self.plan.conds):
+            return ""
+        scripts = KINDS["document"].parts[0]
+        both = f"{_number(n - code)} {self.noun(n - code)} and {_number(code)} {scripts.one if code == 1 else scripts.many}"
+        return f"You have {self.scope(n).replace(self.noun(n), both, 1)}."
 
     def figure(self) -> str:
         one, n, value = self.fields.get(self.plan.measure), self.found.total, self.found.value or 0
@@ -212,23 +234,25 @@ class _Teller:
             return f"The next birthday is {self.name(row)}'s, on {realise.say_day(on, self.today, weekday=True)}{turns}."
         if self.plan.sort == "_title":
             return f"First by name is {self.line(row)}."
-        one = self.fields[self.plan.sort]
-        n, (most, least) = self.plan.skip, _ENDS.get(one.key, ("", ""))
-        nth = {0: "", 1: "second ", 2: "third ", 3: "fourth ", 4: "fifth "}.get(n, "")
-        due = one.key in ("due_at", "target_date")
-        said = most if self.plan.down else least
-        if due:
-            scope = f"next {self.scope(1, but=next((c for c in self.plan.conds if c.op == 'ahead'), None))}" if not any(c.op == "late" for c in self.plan.conds) else f"most {self.scope(1)}"
-        elif said:
-            scope = f"{nth}{said} {self.scope(1)}"
+        one, down = self.fields[self.plan.sort], self.plan.down
+        nth = ("", "second ", "third ", "fourth ", "fifth ")[self.plan.skip]
+        if one.key in ("due_at", "target_date"):
+            scope = self.due_first()
+        elif one.key in _ENDS:
+            scope = f"{nth}{_ENDS[one.key][0 if down else 1]} {self.scope(1)}"
         else:
-            scope = f"{self.scope(1)} with the {nth}{'most' if self.plan.down else 'fewest'} {one.called[0]}"
+            scope = f"{self.scope(1)} with the {nth}{'most' if down else 'fewest'} {one.called[0]}"
         ties = f" It is level with {_number(self.found.level)} other{'' if self.found.level == 1 else 's'}." if self.found.level else ""
         since = self.ago(row.get(one.key)) if one.key in ("created_at", "updated_at", "last_opened_at") else ""
         first, *rest = self.cells(row) or [""]
         if since and "ago" in self.plan.tells:
-            return f"It has been{since.strip(' ()').removesuffix(' ago').join((' ', ''))}. Your {scope} is {', '.join(s for s in (self.name(row), first, *rest) if s)}."
-        return f"Your {scope} is {', '.join(s for s in (self.name(row), first + since, *rest) if s)}.{ties}"
+            return f"It has been {since.strip(' ()').removesuffix(' ago')}. Your {scope} is {_listed(self.name(row), first, *rest)}."
+        return f"Your {scope} is {_listed(self.name(row), first + since, *rest)}.{ties}"
+
+    def due_first(self) -> str:
+        if any(c.op == "late" for c in self.plan.conds):
+            return f"most {self.scope(1)}"
+        return f"next {self.scope(1, but=next((c for c in self.plan.conds if c.op == 'ahead'), None))}"
 
     def listing(self) -> str:
         total, rows, plan = self.found.total, self.found.rows[:LISTED], self.plan
@@ -260,29 +284,41 @@ class _Teller:
         plan, groups = self.plan, self.found.groups
         grain, _, key = plan.group.rpartition(":")
         by = grain or ("each one" if plan.group == "each" else self.fields[key].called[0].removesuffix("s"))
-        one = self.fields.get(plan.measure)
-        what = f"{one.called[0].capitalize()} in your {self.scope()}" if one else f"Your {self.scope()}"
-        if plan.agg == "average" and one:
-            what = f"Average {one.called[0]} of your {self.scope()}"
-        none = f"No {by}"
-        if groups and not any(name for name, *_ in groups):
+        if not self.found.total:
+            return self.nothing()
+        if not any(name for name, *_ in groups):
             return f"None of your {self.scope()} {'has' if self.found.total == 1 else 'have'} a {by}."
-        shown = groups[:LISTED * 2]
-        lines = [f"- {name or none}: {measured(one, n) if one.type in ('bytes', 'ms') else _number(n)}" if one else f"- {name or none} ({_number(n)})" for name, n, _ in shown]
-        if len(groups) > len(shown):
-            lines.append(f"- and {_number(len(groups) - len(shown))} more")
-        order = "" if grain and not plan.sort else ", " + ("fewest first" if plan.sort and not plan.down else "most first")
-        lead = f"{what} by {by}{order}:" if plan.group != "each" else f"{one.called[0].capitalize() if one else 'Things'} on each of your {self.scope()}, most first:"
-        if plan.limit == 1 and groups and not grain and not one:
-            name, n, _ = groups[0]
+        one = self.fields.get(plan.measure)
+        if not one and (led := self.group_that_leads(grain)):
+            return led
+        shape = "- {}: {}" if one else "- {} ({})"
+        lines = [shape.format(name or f"No {by}", measured(one, n) if one and one.type in ("bytes", "ms") else _number(n)) for name, n, _ in groups[:LISTED * 2]]
+        if len(groups) > len(lines):
+            lines.append(f"- and {_number(len(groups) - len(lines))} more")
+        return f"{self.group_lead(grain, by, one)}\n\n" + "\n".join(lines)
+
+    def group_lead(self, grain: str, by: str, one: Field | None) -> str:
+        plan, of = self.plan, f"your {self.scope()}"
+        if plan.group == "each":
+            return f"{one.called[0].capitalize() if one else 'Things'} on each of {of}, most first:"
+        order = "" if grain and not plan.sort else ", fewest first" if plan.sort and not plan.down else ", most first"
+        if one is None:
+            return f"Your {self.scope()} by {by}{order}:"
+        return f"{f'Average {one.called[0]} of' if plan.agg == 'average' else f'{one.called[0].capitalize()} in'} {of} by {by}{order}:"
+
+    def group_that_leads(self, grain: str) -> str:
+        """"Which category has the most notes": the one, and any level with it; "" where the split itself was asked for."""
+        plan, (name, n, _) = self.plan, self.found.groups[0]
+        most = "most" if plan.down else "fewest"
+        if plan.limit == 1 and not grain:
             level = [g for g in self.level_groups() if g != name]
             same = f" So {'does' if len(level) == 1 else 'do'} {_some(level)}." if level else ""
-            return f"{name} has the {'most' if plan.down else 'fewest'} {self.noun(2)}: {_number(n)}.{same}"
+            return f"{name} has the {most} {self.noun(2)}: {_number(n)}.{same}"
         if grain == "weekday" and plan.sort:
-            return f"You make most {self.noun(2)} on a {groups[0][0]}: {_number(groups[0][1])} of {_number(self.found.total)}."
-        if grain and plan.sort and plan.limit == 1 and groups and not one:
-            return f"You made the {'most' if plan.down else 'fewest'} {self.noun(2)} {'in' if grain != 'day' else 'on'} {groups[0][0]}: {_number(groups[0][1])} of {_number(self.found.total)}."
-        return f"{lead}\n\n" + "\n".join(lines)
+            return f"You make most {self.noun(2)} on a {name}: {_number(n)} of {_number(self.found.total)}."
+        if grain and plan.sort and plan.limit == 1:
+            return f"You made the {most} {self.noun(2)} {'in' if grain != 'day' else 'on'} {name}: {_number(n)} of {_number(self.found.total)}."
+        return ""
 
     def level_groups(self) -> list[str]:
         """The groups as big as the one that leads."""
@@ -298,12 +334,17 @@ class _Teller:
             lines = [f"- {f.called[0].capitalize()}: {said}" for f in self.fields.values() if (said := self.value(row, f))]
             return f"{self.name(row)}, a {self.noun(1)}:\n\n" + "\n".join(lines)
         if self.plan.tells == ("late",):
-            due = next(k for k in ("due_at", "target_date") if k in self.fields)
-            if row.get("done"):
-                return f"No, {self.name(row)} is finished."
-            late = met(row, Cond(due, "late"), self.book.now)
-            return f"{'Yes' if late else 'No'}, {self.name(row)} {'was' if late else 'is'} due {self.value(row, self.fields[due])}." if row.get(due) else f"No, {self.name(row)} has no due date."
+            return self.whether_late(row)
         return " ".join(self.fact(row, self.fields[key]) for key in self.plan.tells)
+
+    def whether_late(self, row: dict) -> str:
+        due = next(k for k in ("due_at", "target_date") if k in self.fields)
+        if row.get("done"):
+            return f"No, {self.name(row)} is finished."
+        if not row.get(due):
+            return f"No, {self.name(row)} has no due date."
+        late = met(row, Cond(due, "late"), self.book.now)
+        return f"{'Yes' if late else 'No'}, {self.name(row)} {'was' if late else 'is'} due {self.value(row, self.fields[due])}."
 
     def value(self, row: dict, one: Field) -> str:
         value = row.get(one.key)
@@ -313,55 +354,54 @@ class _Teller:
             return ", ".join(map(str, value))
         if one.type == "flag":
             return "yes"
+        if one.key == "created_at" and self.plan.tells == ("created_at",) and isinstance(value, datetime):
+            return realise.say_day(value.date(), self.today, weekday=True)
         if one.type == "date":
-            if one.key == "created_at" and self.plan.tells == ("created_at",) and isinstance(value, datetime):
-                return realise.say_day(value.date(), self.today, weekday=True)
             return _day(value, self.today, clock=one.key in ("due_at", "end_at"))
         if one.key == "birthday":
             return _birthday(str(value))
         return measured(one, float(value)) if one.type in ("bytes", "ms") else _number(float(value)) if one.number else str(value)
 
     def fact(self, row: dict, one: Field) -> str:
-        name, value, said = self.name(row), row.get(one.key), self.value(row, one)
-        what = one.called[0]
+        name, value, said, what = self.name(row), row.get(one.key), self.value(row, one), one.called[0]
         if one.type == "flag":
             return f"{'Yes' if value else 'No'}, {name} is {'' if value else 'not '}{what}."
         if self.plan.kind == "goal" and one.key in ("steps_done", "left") and row["steps"]:
-            left = row["left"]
-            return f"{name} has {_number(row['steps_done'])} of {_number(len(row['steps']))} steps done." + (f" Left to do: {'; '.join(left)}." if left else " Nothing is left to do.")
+            return self.steps_so_far(name, row)
+        if not self.is_there(one, value):
+            return _WITHOUT.get(one.key, "{name} has no {what}.").format(name=name, what=what)
+        if self.in_words(one):
+            return self.fact_in_words(one, name, said, value)
+        if one.key == "links":
+            return f"{name} is linked to {_number(len(value))} {'note' if len(value) == 1 else 'notes'}: {said}."
         if one.type == "names":
-            if one.key in ("phone", "email", "address", "link"):
-                return f"{name}'s {what} is {said}." if value else f"There is no {what} for {name}."
-            if not value:
-                return f"{name} has no {what}."
-            verb = "is linked to" if one.key == "links" else "has"
-            return f"{name} {verb} {_number(len(value))} {'note' if one.key == 'links' and len(value) == 1 else 'notes' if one.key == 'links' else _noun(one, len(value))}: {said}."
-        if one.key == "done_at" and not value:
-            return f"No, {name} is not finished."
-        if value in (None, "") or one.key == "priority" and value == "normal":
-            return f"{name} has no {what}." if one.key != "priority" else f"{name} is normal priority."
+            return f"{name} has {_number(len(value))} {_noun(one, len(value))}: {said}."
         if one.type == "date":
-            verb = {"due_at": "is" if row.get("kind") == "event" else "is due", "target_date": "is due", "created_at": f"was {self.kind_verb()} on", "updated_at": "was last changed on", "done_at": "was finished on", "last_opened_at": "was last opened on", "opened_at": "was last opened on"}.get(one.key, f"has its {what} on")
-            return f"{name} {verb} {said}."
-        if one.type in ("ms",):
-            return f"{name} is {said} long."
-        if one.type == "bytes":
-            return f"{name} is {said}."
-        if one.key == "access_count":
-            return f"You have opened {name} {said} time{'' if value == 1 else 's'}."
-        if one.number:
-            return f"{name} has {said} {_noun(one, float(value))}."
-        if one.key == "note":
-            return f"{name} is in the note {said}."
-        if one.key in ("location", "category", "space", "folder", "group_name"):
-            return f"{name} is {'at' if one.key == 'location' else 'in'} {said}."
-        if one.key == "priority":
-            return f"{name} is {said} priority."
-        if one.key == "birthday":
-            return f"{name}'s birthday is {said}."
-        if one.key in ("mime", "file_type"):
-            return f"{name} is {'an' if said[:1].lower() in 'aeiou' else 'a'} {said} file."
-        return f"The {what} of {name} is {said.rstrip('.')}." if len(said) < 160 else f"The {what} of {name}: {said}"
+            return f"{name} {self.on_the_day(row, one)} {said}."
+        return f"{name} has {said} {_noun(one, float(value))}."
+
+    @staticmethod
+    def is_there(one: Field, value: object) -> bool:
+        return value not in (None, "", []) and (one.key, value) != ("priority", "normal")
+
+    @staticmethod
+    def in_words(one: Field) -> bool:
+        return one.key in _FACTS or one.type in _FACTS or one.type not in ("names", "date") and not one.number
+
+    def on_the_day(self, row: dict, one: Field) -> str:
+        due = "is" if row.get("kind") == "event" else "is due"
+        return {"due_at": due, "created_at": f"was {self.kind_verb()} on"}.get(one.key, f"has its {one.called[0]} on")
+
+    @staticmethod
+    def steps_so_far(name: str, row: dict) -> str:
+        left = f"Left to do: {'; '.join(row['left'])}" if row["left"] else "Nothing is left to do"
+        return f"{name} has {_number(row['steps_done'])} of {_number(len(row['steps']))} steps done. {left}."
+
+    def fact_in_words(self, one: Field, name: str, said: str, value: object) -> str:
+        shape = _FACTS.get(one.key) or _FACTS.get(one.type)
+        if shape:
+            return shape.format(name=name, what=one.called[0], said=said, a="an" if said[:1].lower() in "aeiou" else "a", s="" if value == 1 else "s")
+        return f"The {one.called[0]} of {name} is {said.rstrip('.')}." if len(said) < 160 else f"The {one.called[0]} of {name}: {said}"
 
     def kind_verb(self) -> str:
         return {"note": "written", "file": "attached", "recording": "recorded", "bookmark": "saved", "contact": "added", "chat": "started"}.get(self.plan.kind, "made")
@@ -370,51 +410,73 @@ class _Teller:
     def nothing(self) -> str:
         """No, and what there is instead: every one has it, or how many there are without the last thing asked."""
         plan = self.plan
-        shut = replace(plan, conds=tuple(c for c in plan.conds if (c.key, c.op) != ("done", "false")), agg="", sort="", limit=None)
-        if shut.conds != plan.conds and shut.conds and not any(c.op in ("late", "ahead") for c in plan.conds) and (rows := kept(shut, self.book)):
-            named = realise.join_items([self.name(r) for r in rows[:5]])
-            return f"None that {'is' if len(rows) == 1 else 'are'} open. {_number(len(rows))} finished {self.scope(len(rows), shut)}: {named}."
+        if finished := self.only_finished():
+            return finished
         lacks = [c for c in plan.conds if c.op == "lacks"]
-        rest = replace(plan, conds=tuple(c for c in plan.conds if c not in lacks))
-        if lacks and (n := len(kept(rest, self.book))):
-            one = self.fields.get(lacks[0].key)
-            thing = one.called[0] if one else "that"
-            if one and one.key in ("note", "space"):
-                return f"None. All your {self.scope(n, rest)} are {'on' if one.key == 'note' else 'in'} a {one.key}." if n > 1 else f"None. Your one {self.scope(1, rest)} is {'on' if one.key == 'note' else 'in'} a {one.key}."
-            has = {"links": "a link", "files": "a file", "tags": "a tag", "messages": "messages in them" if n > 1 else "messages in it", "words": "words in them" if n > 1 else "words in it"}.get(one.key if one else "", f"{'an' if thing[0] in 'aeiou' else 'a'} {thing.removesuffix('s') if one and one.type == 'names' else thing}")
-            return f"None. All your {self.scope(n, rest)} have {has}." if n > 1 else f"None. Your one {self.scope(1, rest)} has {has}."
+        if lacks and (all_have := self.all_have(lacks)):
+            return all_have
         nots = [c for c in plan.conds if c.op == "not"]
         rest = replace(plan, conds=tuple(c for c in plan.conds if c not in nots))
         if len(nots) == 1 and (n := len(kept(rest, self.book))) > 1:
             return f"None. All your {self.scope(n, rest)} are {nots[0].said.removeprefix('not ')}."
         return f"No, you have no {self.scope(0)}." if plan.asks_any else f"You have no {self.scope(0)}."
 
+    def only_finished(self) -> str:
+        """None that are open, and the finished ones there are."""
+        plan = self.plan
+        shut = replace(plan, conds=tuple(c for c in plan.conds if (c.key, c.op) != ("done", "false")), agg="", sort="", limit=None)
+        if shut.conds in ((), plan.conds) or any(c.op in ("late", "ahead") for c in plan.conds):
+            return ""
+        rows = kept(shut, self.book)
+        named = realise.join_items([self.name(r) for r in rows[:5]])
+        return f"None that {'is' if len(rows) == 1 else 'are'} open. {_number(len(rows))} finished {self.scope(len(rows), shut)}: {named}." if rows else ""
+
+    def all_have(self, lacks: list[Cond]) -> str:
+        """"None. All your 7 notes in Work have a tag.\""""
+        rest = replace(self.plan, conds=tuple(c for c in self.plan.conds if c not in lacks))
+        n = len(kept(rest, self.book))
+        one = self.fields.get(lacks[0].key)
+        if not n or one is None:
+            return ""
+        lead = f"None. All your {self.scope(n, rest)}" if n > 1 else f"None. Your one {self.scope(1, rest)}"
+        if one.key in ("note", "space"):
+            return f"{lead} {'are' if n > 1 else 'is'} {'on' if one.key == 'note' else 'in'} a {one.key}."
+        them, thing = "them" if n > 1 else "it", one.called[0]
+        its = {"links": "a link", "files": "a file", "tags": "a tag", "messages": f"messages in {them}", "words": f"words in {them}"}
+        what = its.get(one.key) or f"{'an' if thing[0] in 'aeiou' else 'a'} {thing.removesuffix('s') if one.type == 'names' else thing}"
+        return f"{lead} {'have' if n > 1 else 'has'} {what}."
+
 
 # --- two sides
 def _against(plan: Plan, book: Book, linked: bool) -> tuple[str, float | None]:
     tellers = [_Teller(run(side, book), book, linked) for side in plan.sides]
-    if plan.agg == "both":
-        figures = [int(t.found.value or 0) for t in tellers]
-        return f"{_number(sum(figures))} in all: " + " and ".join(f"{_number(n)} {t.scope(n)}" for n, t in zip(figures, tellers, strict=True)) + ".", sum(figures)
-    if all(side.agg == "tell" for side in plan.sides):
-        fields = [t.fields[side.tells[0]] for t, side in zip(tellers, plan.sides, strict=True)]
-        sizes = [size_of(t.found.rows[0].get(f.key)) or 0 for t, f in zip(tellers, fields, strict=True)]
-        names, said = [t.name(t.found.rows[0]) for t in tellers], [measured(f, n) for f, n in zip(fields, sizes, strict=True)]
-        most, least = _ENDS.get(fields[0].key, ("bigger", "smaller"))
-        word = {"longest": "longer", "shortest": "shorter", "biggest": "bigger", "smallest": "smaller"}.get(most if plan.down else least, "bigger")
-        if sizes[0] == sizes[1]:
-            return f"They are the same: {names[0]} and {names[1]} are both {said[0]}.", None
-        lead = 0 if (sizes[0] > sizes[1]) == plan.down else 1
-        return f"{names[lead]} is {word}: {said[lead]}, against {said[1 - lead]} in {names[1 - lead]}." if fields[0].type != "bytes" else f"{names[lead]} is {word}: {said[lead]}, against {said[1 - lead]} for {names[1 - lead]}.", None
+    if plan.sides[0].agg == "tell":
+        return _the_bigger(plan, tellers), None
     figures = [t.found.value or 0 for t in tellers]
+    if plan.agg == "both":
+        return f"{_number(sum(figures))} in all: " + " and ".join(f"{_number(n)} {t.scope(n)}" for n, t in zip(figures, tellers, strict=True)) + ".", int(sum(figures))
     one = tellers[0].fields.get(plan.sides[0].measure)
     said = [f"{measured(one, n)} in your {t.scope()}" if one else f"{_number(n)} {t.scope(n)}" for n, t in zip(figures, tellers, strict=True)]
     if figures[0] == figures[1]:
         return f"The same: {said[0]} and {said[1]}.", figures[0]
     lead = 0 if (figures[0] > figures[1]) == plan.down else 1
-    by = f" That is {_number(abs(figures[0] - figures[1]))} {'more' if plan.down else 'fewer'}." if not one else ""
-    of = f"{one.called[0]} in your " if one else ""
-    return f"{'More' if plan.down else 'Fewer'} {of}{tellers[lead].scope()}: {said[lead]}, against {said[1 - lead]}.{by}", figures[lead]
+    more, by, of = "more" if plan.down else "fewer", "", f"{one.called[0]} in your " if one else ""
+    if not one:
+        by = f" That is {_number(abs(figures[0] - figures[1]))} {more}."
+    return f"{more.capitalize()} {of}{tellers[lead].scope()}: {said[lead]}, against {said[1 - lead]}.{by}", figures[lead]
+
+
+def _the_bigger(plan: Plan, tellers: list[_Teller]) -> str:
+    """Two things by name, each with its own size."""
+    fields = [t.fields[side.tells[0]] for t, side in zip(tellers, plan.sides, strict=True)]
+    sizes = [size_of(t.found.rows[0].get(f.key)) or 0 for t, f in zip(tellers, fields, strict=True)]
+    names, said = [t.name(t.found.rows[0]) for t in tellers], [measured(f, n) for f, n in zip(fields, sizes, strict=True)]
+    if sizes[0] == sizes[1]:
+        return f"They are the same: {names[0]} and {names[1]} are both {said[0]}."
+    end = _ENDS.get(fields[0].key, ("biggest", "smallest"))[0 if plan.down else 1]
+    word = {"longest": "longer", "shortest": "shorter", "smallest": "smaller"}.get(end, "bigger")
+    lead = 0 if (sizes[0] > sizes[1]) == plan.down else 1
+    return f"{names[lead]} is {word}: {said[lead]}, against {said[1 - lead]} {'for' if fields[0].type == 'bytes' else 'in'} {names[1 - lead]}."
 
 
 # --- the question in full words, which the reader reads back
@@ -429,53 +491,71 @@ def question(plan: Plan, book: Book) -> str:
         return ("More " if plan.down else "Fewer ") + " or ".join(t.scope() for t in teller)
     teller = _Teller(Found(plan), book, False)
     if plan.agg == "tell":
-        row = run(plan, book).rows[0]
-        if plan.tells == ("late",):
-            return f"Is {row['_title']} overdue"
-        if plan.tells and book.fields(plan.kind)[plan.tells[0]].type == "flag":
-            return f"Is {row['_title']} {book.fields(plan.kind)[plan.tells[0]].called[0]}"
-        return (f"What is the {book.fields(plan.kind)[plan.tells[0]].called[0]} of the {row['_title']} {teller.noun(1)}" if plan.tells else f"Details of the {row['_title']} {teller.noun(1)}")
-    scope, fields = teller.scope(), book.fields(plan.kind)
-    measure = fields[plan.measure].called[0] if plan.measure in fields else ""
-    lead = {"count": "How many ", "days": "How many days have I made ", "sum": f"Total {measure} in ", "average": f"Average {'number of ' if plan.measure in fields and fields[plan.measure].type == 'names' else ''}{measure} of ", "median": f"Median {measure} of "}.get(plan.agg, "List ")
-    out = f"{lead}{scope}"
-    if plan.group:
-        grain = plan.group.partition(":")[0] if ":" in plan.group else ""
-        out += f" by {grain or fields[plan.group].called[0]}" if plan.group != "each" else f" for each {teller.noun(1)}"
-    if plan.sort:
-        ends = _ENDS.get(plan.sort)
-        n = f"{plan.limit} " if plan.limit and plan.limit > 1 else {1: "second ", 2: "third ", 3: "fourth ", 4: "fifth "}.get(plan.skip, "")
-        if plan.group:
-            grain = plan.group.partition(":")[0]
-            most = "most" if plan.down else "fewest"
-            return f"{out}, {'top' if plan.down else 'bottom'} {plan.limit}" if plan.limit != 1 or plan.group == "each" else f"Which {fields[grain].called[0] if grain in fields else grain} has the {most} {scope}"
-        if plan.sort in ("_title", "next_birthday"):
-            return f"{out} in alphabetical order" if plan.sort == "_title" else "Whose birthday is next"
-        if plan.sort in ("due_at", "target_date"):
-            return f"Next {scope}"
-        out = f"{n}{ends[0 if plan.down else 1]} {scope}" if ends else f"{n}{scope} with the {'most' if plan.down else 'fewest'} {fields[plan.sort].called[0]}"
+        return _asked_of_one(plan, teller)
+    out = _asked_sorted(plan, teller) if plan.sort else _asked_plain(plan, teller)
     return out[:1].upper() + out[1:]
+
+
+def _asked_of_one(plan: Plan, teller: _Teller) -> str:
+    title = run(plan, teller.book).rows[0]["_title"]
+    if not plan.tells:
+        return f"Details of the {title} {teller.noun(1)}"
+    if plan.tells == ("late",):
+        return f"Is {title} overdue"
+    one = teller.fields[plan.tells[0]]
+    return f"Is {title} {one.called[0]}" if one.type == "flag" else f"What is the {one.called[0]} of the {title} {teller.noun(1)}"
+
+
+def _asked_plain(plan: Plan, teller: _Teller) -> str:
+    one = teller.fields.get(plan.measure)
+    measure = one.called[0] if one else ""
+    number = "number of " if one and one.type == "names" else ""
+    out = {"count": "How many ", "days": "How many days have I made ", "sum": f"Total {measure} in ", "average": f"Average {number}{measure} of ", "median": f"Median {measure} of "}.get(plan.agg, "List ") + teller.scope()
+    if plan.group == "each":
+        return f"{out} for each {teller.noun(1)}"
+    return f"{out} by {plan.group.partition(':')[0] if ':' in plan.group else teller.fields[plan.group].called[0]}" if plan.group else out
+
+
+def _asked_sorted(plan: Plan, teller: _Teller) -> str:
+    scope, most = teller.scope(), "most" if plan.down else "fewest"
+    if plan.group:
+        place = plan.group.partition(":")[0]
+        if plan.limit != 1 or plan.group == "each":
+            return f"{_asked_plain(plan, teller)}, {'top' if plan.down else 'bottom'} {plan.limit}"
+        return f"Which {teller.fields[place].called[0] if place in teller.fields else place} has the {most} {scope}"
+    whole = {"_title": f"{_asked_plain(plan, teller)} in alphabetical order", "next_birthday": "Whose birthday is next", "due_at": f"Next {scope}", "target_date": f"Next {scope}"}
+    if plan.sort in whole:
+        return whole[plan.sort]
+    n = f"{plan.limit} " if plan.limit and plan.limit > 1 else ("", "second ", "third ", "fourth ", "fifth ")[plan.skip]
+    if plan.sort in _ENDS:
+        return f"{n}{_ENDS[plan.sort][0 if plan.down else 1]} {scope}"
+    return f"{n}{scope} with the {most} {teller.fields[plan.sort].called[0]}"
 
 
 def _next(plan: Plan, found: Found, book: Book) -> list[str]:
     """Up to three questions that go on from this one, each one this reader answers."""
     if plan.sides or plan.agg == "tell":
         return []
-    out = []
-    kind = KINDS[plan.kind]
     if not found.total:
-        #: Nothing met all of it: what there is with the last thing asked left out.
-        for i in range(len(plan.conds) - 1, -1, -1):
-            wider = replace(plan, conds=plan.conds[:i] + plan.conds[i + 1:], agg="", sort="", limit=None, group="", tells=())
-            if plan.conds[i].op != "false" and kept(wider, book):
-                return [question(wider, book)]
-    if plan.agg in ("count", "sum", "average", "median") and not plan.group and found.total:
-        out.append("List them")
-    if not plan.group and "category" in book.fields(plan.kind) and not any(c.key == "category" for c in plan.conds) and found.total > 2:
+        return _wider(plan, book)
+    if plan.group:
+        return []
+    out = ["List them"] if plan.agg in ("count", "sum", "average", "median") else []
+    if "category" in book.fields(plan.kind) and not any(c.key == "category" for c in plan.conds) and found.total > 2:
         out.append("By category")
-    if kind.size and not plan.sort and found.total > 1 and not plan.group and kind.size != "notes":
-        out.append("Which is the longest?" if _ENDS.get(kind.size, ("",))[0] == "longest" else "Which is the biggest?")
-    return out[:3]
+    size = KINDS[plan.kind].size
+    if size and size != "notes" and not plan.sort and found.total > 1:
+        out.append(f"Which is the {'longest' if _ENDS.get(size, ('',))[0] == 'longest' else 'biggest'}?")
+    return out
+
+
+def _wider(plan: Plan, book: Book) -> list[str]:
+    """Nothing met all of it: what there is with the last thing asked left out."""
+    for i in range(len(plan.conds) - 1, -1, -1):
+        wider = replace(plan, conds=plan.conds[:i] + plan.conds[i + 1:], agg="", sort="", limit=None, group="", tells=())
+        if plan.conds[i].op != "false" and kept(wider, book):
+            return [question(wider, book)]
+    return []
 
 
 def say(plan: Plan, book: Book) -> Said:
@@ -506,31 +586,38 @@ def _some(names: list[str], most: int = 6) -> str:
     return realise.join_items([*shown, *([f"{len(names) - most} more"] if len(names) > most else [])])
 
 
-def miss(unread: Unread, book: Book) -> str:
-    """What was not there or not understood, and the nearest thing that can be answered."""
+def _mentions(word: str, book: Book) -> str:
+    """"3 notes mention", or nothing where none does."""
+    n = len(kept(Plan("note", conds=(Cond("", "says", word, f"that mention {word}"),)), book))
+    return f"{_number(n)} note{' mentions' if n == 1 else 's mention'}" if n else ""
+
+
+def _no_such_value(said: str, kind: str, key: str, book: Book) -> str:
     from tessellate.ai import question_noise
 
+    one = book.fields(kind)[key]
+    held = Counter(v for r in book.rows(kind) for v in (r[key] if isinstance(r.get(key), list) else [r.get(key)]) if v)
+    names = [name for name, _ in held.most_common()]
+    listed = one.type == "names"
+    what = one.called[0].removesuffix("s") if listed else one.called[0]
+    lead = f"No {what} here is called \u201c{said}\u201d."
+    if near := question_noise.nearest(said, {n.lower() for n in names}, english=False):
+        return f"{lead} The nearest is \u201c{book.values(kind, key)[near]}\u201d."
+    if also := _mentions(said, book):
+        lead += f" {also} it."
+    return f"{lead} Your {one.called[0] if listed else realise.plural_of(what)} are {_some(names)}." if names else lead
+
+
+def miss(unread: Unread, book: Book) -> str:
+    """What was not there or not understood, and the nearest thing that can be answered."""
     said = " ".join(unread.words)
     if unread.why == "value" and unread.plan is not None:
-        one = book.fields(unread.plan.kind)[unread.key]
-        held = Counter(v for r in book.rows(unread.plan.kind) for v in (r[unread.key] if isinstance(r.get(unread.key), list) else [r.get(unread.key)]) if v)
-        names = [name for name, _ in held.most_common()]
-        what = one.called[0].removesuffix("s") if one.type == "names" else one.called[0]
-        near = question_noise.nearest(said, {n.lower() for n in names}, english=False)
-        mentions = replace(Plan("note"), conds=(Cond("", "says", said, f"that mention {said}"),))
-        n = len(kept(mentions, book))
-        lead = f"No {what} here is called \u201c{said}\u201d."
-        if near:
-            return f"{lead} The nearest is \u201c{book.values(unread.plan.kind, unread.key)[near]}\u201d."
-        also = f" {_number(n)} note{' mentions' if n == 1 else 's mention'} it." if n else ""
-        many = one.called[0] if one.type == "names" else realise.plural_of(what)
-        return f"{lead}{also}" + (f" Your {many} are {_some(names)}." if names else "")
+        return _no_such_value(said, unread.plan.kind, unread.key, book)
     if unread.why == "kind":
-        plan = replace(Plan("note"), conds=(Cond("", "says", said.removesuffix("s"), f"that mention {said}"),))
-        n = len(kept(plan, book))
-        also = f" {_number(n)} note{' mentions' if n == 1 else 's mention'} \u201c{said.removesuffix('s')}\u201d." if n else f" No note mentions \u201c{said.removesuffix('s')}\u201d either."
+        word = f"\u201c{said.removesuffix('s')}\u201d"
+        also = _mentions(said.removesuffix("s"), book)
         kinds = realise.join_items([k.many for k in KINDS.values()])
-        return f"\u201c{said.capitalize()}\u201d are not kept as a kind of their own here.{also} I can count and list {kinds}."
+        return f"\u201c{said.capitalize()}\u201d are not kept as a kind of their own here. {f'{also} {word}.' if also else f'No note mentions {word} either.'} I can count and list {kinds}."
     kind = KINDS[unread.plan.kind if unread.plan else "note"]
     own = [f.called[0] for f in book.fields(kind.key).values() if f.called[0] not in ("title", "name")]
     return f"Your {kind.many} have no \u201c{said}\u201d to go by. I can sort, count or filter {kind.many} by {_some(list(dict.fromkeys(own)), 9)}."

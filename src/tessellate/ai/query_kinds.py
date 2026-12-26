@@ -19,7 +19,7 @@ from datetime import datetime
 from sqlalchemy import func, inspect, select
 from sqlalchemy.orm import Session
 
-from tessellate.ai import composer_frame
+from tessellate.ai.composer_frame import note_words, short_name
 from tessellate.core import clock, filetypes
 from tessellate.core.database import (
     Attachment, Bookmark, Category, Conversation, Entry, EntryLink, EntryProperty, Goal, GoalItem, Reminder, Space,
@@ -254,30 +254,39 @@ def _heading(content: str) -> str:
     return first.lstrip("#").strip() if first.startswith("#") and first.lstrip("#").startswith((" ", "\t")) else ""
 
 
-def _notes(book: Book) -> list[dict]:
-    live = (Entry.is_private.is_(False), Entry.is_deleted.is_(False), Entry.deleted_at.is_(None), Entry.is_draft.is_(False), Entry.is_board.is_(False), Entry.archived_at.is_(None))
-    rows = [_placed(book, row) for row in book.select(Entry, *live, order=Entry.created_at) if (row["content"] or "").strip()]
-    by_id = {row["id"]: row for row in rows}
+def _joined(book: Book, by_id: dict[int, dict]) -> dict[int, list[str]]:
+    """The names of the notes each note is linked with, either way round."""
     joined: dict[int, list[str]] = defaultdict(list)
-    for row in rows:
-        content = row["content"]
-        row["title"] = _heading(content)
-        row["_title"] = composer_frame.short_name({"content": content}) or "Untitled"
-        row["words"] = composer_frame.note_words(content)
-        row["left"] = [line.strip()[5:].strip() for line in content.splitlines() if line.strip().startswith(("- [ ]", "* [ ]"))]
-        row["_open"] = f"#/notes/{row['id']}"
     for a, b in book.session.execute(select(EntryLink.source_entry_id, EntryLink.target_entry_id).order_by(EntryLink.id)):
         if a in by_id and b in by_id and a != b:
             joined[a].append(by_id[b]["_title"])
             joined[b].append(by_id[a]["_title"])
+    return joined
+
+
+def _unticked(content: str) -> list[str]:
+    return [line.strip()[5:].strip() for line in content.splitlines() if line.strip().startswith(("- [ ]", "* [ ]"))]
+
+
+def _notes(book: Book) -> list[dict]:
+    live = (Entry.is_private.is_(False), Entry.is_deleted.is_(False), Entry.deleted_at.is_(None), Entry.is_draft.is_(False), Entry.is_board.is_(False), Entry.archived_at.is_(None))
+    rows = [_placed(book, row) for row in book.select(Entry, *live, order=Entry.created_at) if (row["content"] or "").strip()]
+    by_id = {row["id"]: row for row in rows}
+    for row in rows:
+        content = row["content"]
+        row["title"] = _heading(content)
+        row["_title"] = short_name({"content": content}) or "Untitled"
+        row["words"] = note_words(content)
+        row["left"] = _unticked(content)
+        row["_open"] = f"#/notes/{row['id']}"
+    joined = _joined(book, by_id)
     held: dict[int, list[dict]] = defaultdict(list)
     for item in book.rows("file"):
         held[item["entry_id"]].append(item)
     for row in rows:
+        files = held.get(row["id"], ())
         row["links"] = list(dict.fromkeys(joined.get(row["id"], ())))
-        row["files"] = [f["_title"] for f in held.get(row["id"], ())]
-        for key, part in (("images", "image"), ("pdfs", "PDF")):
-            row[key] = [f["_title"] for f in held.get(row["id"], ()) if f["mime"] == part]
+        row.update({key: [f["_title"] for f in files if part in ("", f["mime"])] for key, part in (("files", ""), ("images", "image"), ("pdfs", "PDF"))})
     for entry, key, value, number in book.session.execute(select(EntryProperty.entry_id, EntryProperty.key, EntryProperty.value, EntryProperty.number)):
         if entry in by_id:
             by_id[entry].setdefault(f"own:{key.lower()}", number if number is not None else value)
@@ -357,7 +366,7 @@ def _file_type(mime: str, name: str) -> str:
 
 def _files(book: Book) -> list[dict]:
     """What is attached to a note, and the pictures put in without one: a private note's stay out."""
-    live = {i: composer_frame.short_name({"content": c}) for i, c in book.session.execute(
+    live = {i: short_name({"content": c}) for i, c in book.session.execute(
         select(Entry.id, Entry.content).where(Entry.id.in_(select(Attachment.entry_id)), Entry.is_private.is_(False), Entry.is_deleted.is_(False), Entry.archived_at.is_(None)))}
     rows = [row for row in book.select(Attachment) if row["entry_id"] in live]
     for row in rows:

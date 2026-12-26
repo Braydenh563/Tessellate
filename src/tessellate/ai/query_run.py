@@ -4,6 +4,7 @@ grouped by plain comparison, so a figure is of the rows and nothing else (L-chat
 from __future__ import annotations
 
 import re
+from collections.abc import Callable
 from dataclasses import dataclass, field, replace
 from datetime import date, datetime, time, timedelta
 from statistics import median
@@ -92,43 +93,65 @@ def _dated(held: object, c: Cond) -> bool:
     return any((day := _day(one)) is not None and first <= day <= last for one in (held if isinstance(held, list) else [held]))
 
 
+def _gone(held: object, now: datetime) -> bool | None:
+    if not isinstance(held, datetime):
+        return None
+    #: A goal is due on a day, which is not gone until it is over; a reminder is due at a time.
+    at = datetime.combine(held.date(), time.max) if held.time() == time.min else held
+    return at < now.replace(tzinfo=None)
+
+
+def _late(row: dict, held: object, c: Cond, now: datetime) -> bool:
+    gone = _gone(held, now)
+    if gone is None:
+        return False
+    return gone and not row.get("done") if c.op == "late" else not gone
+
+
+def _against_due(row: dict, held: object, c: Cond, now: datetime) -> bool:
+    done, due = _day(held), _day(row.get(str(c.value)))
+    return done is not None and due is not None and (done > due) == (c.op == "after")
+
+
+def _idle(row: dict, held: object, c: Cond, now: datetime) -> bool:
+    day = _day(held)
+    return day is None or day < c.value[0]  # type: ignore[index]
+
+
+def _on_day(row: dict, held: object, c: Cond, now: datetime) -> bool:
+    day = _day(held)
+    return day is not None and day.weekday() in c.value  # type: ignore[operator]
+
+
+def _at_hour(row: dict, held: object, c: Cond, now: datetime) -> bool:
+    first, last = c.value  # type: ignore[misc]
+    return isinstance(held, datetime) and first <= held.hour < last
+
+
+def _named(row: dict, held: object, c: Cond, now: datetime) -> bool:
+    name = str(held or "").lower().strip(" .?!\"\u201c\u201d\u2026")
+    return name.startswith(str(c.value)) if c.op == "starts" else name.endswith(str(c.value))
+
+
+def _in_days(row: dict, held: object, c: Cond, now: datetime) -> bool:
+    if c.key == "due_at" and row.get("recurring") and not row.get("done") and isinstance(held, datetime):
+        return _comes_due(str(row["recurring"]), held, *c.value)  # type: ignore[misc]
+    return _dated(held, c)
+
+
+#: Each way a condition holds a row against its value: (row, what the row has there, the condition, now) to yes or no.
+_OPS: dict[str, Callable[[dict, object, Cond, datetime], bool]] = {
+    "says": lambda row, held, c, now: _says(row, str(c.value), tags=c.key == "about"), "silent": lambda row, held, c, now: not _says(row, str(c.value), tags=c.key == "about"),
+    "quotes": lambda row, held, c, now: _says(row, str(c.value), whole=True), "after": _against_due, "by": _against_due, "late": _late, "ahead": _late, "idle": _idle,
+    "has": lambda row, held, c, now: bool(held), "true": lambda row, held, c, now: bool(held), "lacks": lambda row, held, c, now: not held, "false": lambda row, held, c, now: not held,
+    "weekday": _on_day, "hours": _at_hour, "starts": _named, "ends": _named, "within": _in_days, "month": lambda row, held, c, now: _dated(held, c),
+    **dict.fromkeys(("is", "any", "not"), lambda row, held, c, now: _is(held, c)),
+}
+
+
 def met(row: dict, c: Cond, now: datetime) -> bool:
     held = row.get(c.key)
-    if c.op in ("says", "silent"):
-        return _says(row, str(c.value), tags=c.key == "about") == (c.op == "says")
-    if c.op == "quotes":
-        return _says(row, str(c.value), whole=True)
-    if c.op in ("after", "by"):
-        done, due = _day(held), _day(row.get(str(c.value)))
-        return done is not None and due is not None and (done > due) == (c.op == "after")
-    if c.op in ("lacks", "has"):
-        return bool(held) == (c.op == "has")
-    if c.op in ("true", "false"):
-        return bool(held) == (c.op == "true")
-    if c.op in ("late", "ahead"):
-        if not isinstance(held, datetime):
-            return False
-        #: A goal is due on a day, which is not gone until it is over; a reminder is due at a time.
-        at = datetime.combine(held.date(), time.max) if held.time() == time.min else held
-        gone = at < now.replace(tzinfo=None)
-        return not row.get("done") and gone if c.op == "late" else not gone
-    if c.op == "idle":
-        day = _day(held)
-        return day is None or day < c.value[0]  # type: ignore[index]
-    if c.op == "weekday":
-        day = _day(held)
-        return day is not None and day.weekday() in c.value  # type: ignore[operator]
-    if c.op == "hours":
-        first, last = c.value  # type: ignore[misc]
-        return isinstance(held, datetime) and (first <= held.hour < last)
-    if c.op in ("starts", "ends"):
-        name = str(held or "").lower().strip(" .?!\"\u201c\u201d\u2026")
-        return name.startswith(str(c.value)) if c.op == "starts" else name.endswith(str(c.value))
-    if c.key == "due_at" and c.op == "within" and row.get("recurring") and not row.get("done") and isinstance(held, datetime):
-        return _comes_due(str(row["recurring"]), held, *c.value)  # type: ignore[misc]
-    if c.op in ("within", "month"):
-        return _dated(held, c)
-    return _is(held, c) if c.op in ("is", "any", "not") else _measured(held, c)
+    return _OPS[c.op](row, held, c, now) if c.op in _OPS else _measured(held, c)
 
 
 def kept(plan: Plan, book: Book) -> list[dict]:
@@ -174,24 +197,30 @@ def _grain(value: object, grain: str) -> tuple[object, str] | None:
     return day, f"{day.day} {day:%B %Y}"
 
 
-def _grouped(rows: list[dict], plan: Plan, book: Book) -> list[tuple[str, float, int]]:
-    grain, _, key = plan.group.rpartition(":")
+def _held(rows: list[dict], group: str) -> dict[object, tuple[str, list[dict]]]:
+    """The rows under each value of what they are split by: {its place in order: (its name, the rows)}."""
+    grain, _, key = group.rpartition(":")
+    if group == "each":
+        return {i: (r["_title"], [r]) for i, r in enumerate(rows)}
     held: dict[object, tuple[str, list[dict]]] = {}
-    if plan.group == "each":
-        held = {i: (r["_title"], [r]) for i, r in enumerate(rows)}
-    elif grain:
-        for r in rows:
-            if (found := _grain(r.get(key), grain)) is not None:
-                held.setdefault(found[0], (found[1], []))[1].append(r)
-    else:
-        for r in rows:
-            value = r.get(key)
-            for one in (value if isinstance(value, list) else [value]) or [""]:
-                held.setdefault(str(one or "").lower(), (str(one or ""), []))[1].append(r)
+    for r in rows:
+        value = r.get(key)
+        if grain:
+            found = _grain(value, grain)
+            places = [found] if found else []
+        else:
+            places = [(str(one or "").lower(), str(one or "")) for one in (value if isinstance(value, list) else [value]) or [""]]
+        for at, name in places:
+            held.setdefault(at, (name, []))[1].append(r)
+    return held
+
+
+def _grouped(rows: list[dict], plan: Plan) -> list[tuple[str, float, int]]:
+    held = _held(rows, plan.group)
+    if ":" in plan.group and not plan.sort:
+        held = dict(sorted(held.items()))  # type: ignore[type-var]
+        return [(name, _figure(found, plan), len(found)) for name, found in held.values()]
     out = [(name, _figure(found, plan), len(found)) for name, found in held.values()]
-    if grain and not plan.sort:
-        order = sorted(held, key=lambda k: k)  # type: ignore[type-var]
-        return [(held[k][0], _figure(held[k][1], plan), len(held[k][1])) for k in order]
     out.sort(key=lambda g: (not g[0], -g[1] if plan.down or not plan.sort else g[1], g[0].lower()))
     named = [g for g in out if g[0]]
     #: Those with nothing in the field are said last, and are none of "the top three".
@@ -217,7 +246,7 @@ def run(plan: Plan, book: Book) -> Found:
         rows = [r for r in rows if r["_open"] == plan.name] or rows
         return Found(plan, rows[:1], len(rows))
     if plan.group:
-        return Found(plan, rows, len(rows), groups=_grouped(rows, plan, book))
+        return Found(plan, rows, len(rows), groups=_grouped(rows, plan))
     if plan.agg:
         figure = _figure(rows, plan)
         if plan.agg == "sum" and plan.measure == "links" and plan.kind == "note" and not plan.conds:
@@ -225,11 +254,16 @@ def run(plan: Plan, book: Book) -> Found:
         return Found(plan, ordered(rows, usual_order(plan), True), len(rows), figure)
     if not plan.sort:
         return Found(plan, ordered(rows, usual_order(plan), plan.kind not in ("reminder", "goal") or usual_order(plan) == "done_at"), len(rows))
+    return _ranked(rows, plan, book)
+
+
+def _ranked(rows: list[dict], plan: Plan, book: Book) -> Found:
+    """The rows in the order asked, as many as were asked for, and how many are level with the one that leads."""
     if plan.sort == "next_birthday":
         rows = [{**r, "next_birthday": _comes_round(str(r["birthday"]), book.now.date())} for r in rows if r.get("birthday")]
     rows = ordered(rows, plan.sort, plan.down)
-    if plan.limit == 1 and any(r.get(plan.sort) not in (None, "") for r in rows):
-        rows = [r for r in rows if r.get(plan.sort) not in (None, "")]
+    if plan.limit == 1:
+        rows = [r for r in rows if r.get(plan.sort) not in (None, "")] or rows
     shown = rows[plan.skip : plan.skip + plan.limit] if plan.limit else rows
     level = sum(_key(r.get(plan.sort)) == _key(shown[0].get(plan.sort)) for r in rows) - 1 if shown and plan.limit == 1 else 0
     return Found(plan, shown, len(rows), level=level)
