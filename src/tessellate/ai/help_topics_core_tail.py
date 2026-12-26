@@ -1883,7 +1883,7 @@ TAIL_TOPICS.extend(
                 "reschedule",
                 "jump to today",
                 "density strip",
-                "group by",
+                "group by", "same name", "written again", "next one", "earlier ones", "how often do i write",
             ),
             "body": (
                 "The calendar, the filters and the keys on the Timeline.\n"
@@ -1898,6 +1898,7 @@ TAIL_TOPICS.extend(
                 "- Choose how far back (3 months, a year, everything or a range) and which kinds show. Jump to today returns.\n"
                 "- A note naming a date (\"2026-10-25\") sits on that day, marked with a clock. A second date shows an arrow chip.\n"
                 "## Rows and strips\n- Arrow keys walk the rows, Home and End jump to the ends, Enter opens a row and Esc closes it.\n"
+                "- Open one of three or more notes of one name (Kiln log 3): a strip steps to the others, by day, and its menu starts the next.\n"
                 "- In Select mode Space ticks a row, and the bar moves, tags or deletes them.\n"
                 "- The density strip beside the feed shows how much was written when: press or drag it.\n"
                 "- On a wide window the day in view is beside the feed. Hidden, The day beside the feed in Options shows it.\n"

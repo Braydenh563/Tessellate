@@ -8,6 +8,7 @@ references and the names, and shapes the total.
 from __future__ import annotations
 
 import logging
+from datetime import timezone
 
 from fastapi import APIRouter, Depends, HTTPException, Query
 from sqlalchemy.orm import Session
@@ -27,13 +28,15 @@ from tessellate.api.routes_entities import names_in_note
 from tessellate.api.routes_entries_refs import _reference_rows
 from tessellate.api.schemas import EntryOut
 from tessellate.core import deps
+from tessellate.core.config import on_users_clock, user_now
 from tessellate.core.deps import get_session
-from tessellate.entry import manager_links
+from tessellate.entry import again, manager_links
 from tessellate.entry import service as entry_service
 from tessellate.entry import manager_text
 from tessellate.repo import relations as relations_repo
 from tessellate.repo.content import NOTES
 from tessellate.repo import notes as notes_repo
+from tessellate.repo import visible_notes
 
 logger = logging.getLogger("tessellate.api.entries")
 
@@ -75,6 +78,35 @@ def entry_connections(
         "numbers": kept_numbers_store.in_note(session, entry_id),
         "total": total,
         "more": more,
+    }
+
+
+#: The newest notes holding the name's word that are read for it.
+AGAIN_LIMIT = 4_000
+
+
+@router.get("/{entry_id}/again")
+def written_again(entry_id: int, session: Session = Depends(get_session)) -> dict:
+    """The notes of the same name as this one ("Kiln log 5" of nine), oldest first, their rhythm and the next one's
+    start (`entry/again.py`). `count` 0 when it is a note of its own, or a private one: its name is not matched."""
+    entry = _existing_entry(session, entry_id)
+    content = "" if entry.is_private or entry.is_deleted or entry.is_draft else entry.content
+    word = again.word_to_find(again.name_of(manager_text.display_title(content)))
+    found = again.gather(content, visible_notes.named_with(session, word, limit=AGAIN_LIMIT)) if word else None
+    at = next((i for i, row in enumerate(found.rows) if row[0] == entry_id), None) if found else None
+    if at is None:
+        return {"count": 0}
+    settings = deps.get_config()
+    days = [on_users_clock(settings, when.replace(tzinfo=timezone.utc)).date() for _, _, when in found.rows]
+    first = max(0, min(at - again.SHOWN // 2, len(found.rows) - again.SHOWN))
+    return {
+        "label": found.label,
+        "count": len(found.rows),
+        "at": at + 1,
+        "first": first + 1,
+        "rhythm": again.rhythm(days),
+        "items": [{"id": i, "title": title, "created_at": when} for i, title, when in found.rows[first : first + again.SHOWN]],
+        "next": {"title": again.next_title(found, user_now(settings).date()), "body": again.headings(visible_notes.content_of(session, found.rows[-1][0]) or "")},
     }
 
 
