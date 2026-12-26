@@ -13,11 +13,11 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | whiteboard | 0 | 1 | 0 | 1 | 2 | 1 |
 | documents | 0 | 1 | 0 | 1 | 2 | 1 |
 | mindmap | 0 | 9 | 0 | 0 | 4 | 9 |
-| ui-modernisation | 0 | 58 | 0 | 0 | 10 | 58 |
+| ui-modernisation | 0 | 57 | 0 | 0 | 10 | 57 |
 | timeline | 0 | 4 | 0 | 1 | 1 | 4 |
 | world-class | 0 | 39 | 0 | 0 | 9 | 39 |
 | general | 0 | 88 | 1 | 7 | 17 | 89 |
-| all | 0 | 238 | 4 | 11 | 66 | 242 |
+| all | 0 | 237 | 4 | 11 | 66 | 241 |
 
 ## Dispatch
 
@@ -90,9 +90,7 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-mindmap-6600** `mindmap` open, L: The mind map's look and use: one clear design, measured, not a list of patches. From owner, 2026-12-26 (INBOX N6). Evidence: "there are still a lot of issues with the map is ui/ux with visuals, accessibility and look and everything. it is just messy."
 
 ## ui-modernisation
-- [ ] **L-ui-modernisation-3060** `ui-modernisation` open, L: One sheet per component: move .select-opener, .icon-only, .chip and .dock each into its last sheet, then into @layer components, a component a time with computed styles compared. From design system pass 2026-12-22. Evidence: 736 class and property pairs are set in 2 or more sheets, 211 in 3 or more; the worst are .active and .ghost background in 12, .icon-only in 10, .select-opener height in 10; 80 uses of !important
 - [ ] **L-ui-modernisation-2954** `ui-modernisation` open, L: Design passes: notes, home, library, editor, chat, settings, time, boards, overlays, phone, words (w-dsgn-*-1222). From owner 2026-12-22.
-- [ ] **L-general-3735** `ui-modernisation` open, M: 98 CSS rules carry four or more `:not()`, the longest 32: each new button kind has to be added to them. From w-codehealth-1222. Evidence: 07-whiteboard-misc.css, 03-dashboard-widgets.css, board-lazy.css; a class for what a plain button is would end the lists
 - [ ] **L-ui-modernisation-3001** `ui-modernisation` open, S: Start: a notebook's search index failed its check after a stopped run. From w-opening-1222 2026-12-22. Evidence: seeded notebook, 13 notes, after SIGTERM restarts: quick_check said malformed inverted index for entries_fts and search_index; seen once, not reproduced. 2026-12-23: 20 SIGTERM stops during note writes, edits and deletes, then 12 stops and kills during startup and writes (to 1,896 notes, SQLite 3.55, secure-delete on): quick_check ok every time. Next: the seeding script of that report, or the file itself
 - [ ] **L-ui-modernisation-3259** `ui-modernisation` open, S: Quiet text over the older canvas backgrounds at Intensity 85 is under 4.5:1: constellation 1.6 dark and 1.9 light, bubbles 2.0 dark, waves 3.2 light, aurora 3.8 dark, wander and mycelium 4.4 light. Evidence: measured pages at 1920 by 1080; the scenes' own tone pass already holds 4.5. From w-scenetravel, 2026-12-23.
 - [ ] **L-ui-modernisation-3261** `ui-modernisation` open, M: A page by page look for the signs of an AI-made design (gradient banners, rows of number cards, badges and pills where a word would do, glow without a reason, icons on every row), Dashboard and Statistics first; each find replaced by a choice DESIGN.md states. From owner 2026-12-24, a reel on reworking an AI-looking dashboard. Dashboard and Statistics done 2026-12-26 (Statistics has no cards, number tiles or trend icons; Stats says its categories in words, Streak has one flame): the other pages are open.
@@ -135,6 +133,7 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-ui-modernisation-6602** `ui-modernisation` open, S: On a phone the tag suggestions stay open over Save changes while a note is edited. From hub-a. Evidence: deepflows note @390 dark at 2x and 3x CPU: .tag-suggest card glass and .rich-picker-about cover Save changes after the tags box is emptied
 - [ ] **L-ui-modernisation-6603** `ui-modernisation` open, S: The Dashboard's Top tags scrolls 6px inside itself on a phone. From hub-a. Evidence: 62 of 68px at 390, from w-statspage
 - [ ] **L-ui-modernisation-6604** `ui-modernisation` open, S: A tap on a note row on a phone opened nothing once in CI. From hub-a. Evidence: CI 51929468492 UI sweeps 4 of 5, link @390 dark; six local runs passed; openRow now says what the page saw of the tap
+- [ ] **L-ui-modernisation-7200** `ui-modernisation` open, M: Move an icon button's box and `button.small` into @layer components (07, 01), then the looks into @layer overrides. From w-cssplain-1226. Evidence: with both in the layer 43 kinds of element change in samecss.js: side padding 4.08 to 0 on the help toggles, 3.84 to 8 on .entry-actions, 0 to 12.8 in .seg, min-height 28 to 0 in .header-cluster; delete or correct each woken line, then move the rule; .select-opener's height is still set per bar in 10 sheets
 
 ## timeline
 - [ ] **L-timeline-6600** `timeline` open, S: A document opening with a --- property block shows --- as its Timeline preview. From hub-a. Evidence: routes_timeline.py _first_line; from w-tlempty, read not reproduced
