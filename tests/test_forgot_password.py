@@ -69,12 +69,12 @@ CODE = "123456"
 def _known_code(monkeypatch):
     """The code is printed to the terminal, so tests pin the draw."""
     import secrets
-    from types import SimpleNamespace
+    import types as types
 
     from tessellate.core import reset_code
 
     monkeypatch.setattr(
-        reset_code, "secrets", SimpleNamespace(randbelow=lambda n: int(CODE), token_bytes=secrets.token_bytes)
+        reset_code, "secrets", types.SimpleNamespace(randbelow=lambda n: int(CODE), token_bytes=secrets.token_bytes)
     )
     reset_code._forget()
 
