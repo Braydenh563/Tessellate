@@ -101,6 +101,6 @@ def test_the_regenerate_with_menu_lists_models_and_the_composer():
 def test_regenerate_with_never_lists_an_embedding_model():
     """L-chat-361: the list is chat-capable models only (an embedder cannot answer)."""
     js = app_js_text()
-    assert "answeringNames(s)" in js
+    assert "featureModelNames = answeringNames(status)" in js and "featureModelNames.filter(" in js
     #: The server's `uses` decides now (audit b1): the name pattern alone let minilm and bge through.
     assert 'm.uses?.[0] !== "embeddings"' in js
