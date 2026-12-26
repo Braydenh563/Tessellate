@@ -41,7 +41,8 @@ def own_time(item_due: datetime, due: datetime, parsed: dict, now) -> datetime: 
     unless that has gone by; anything else is the time read (`due`)."""
     own = own_wall(item_due)
     if parsed.get("by") and now is not None:
-        return own + (due - now) * int(parsed["by"])
+        #: To the minute: `now` has its microseconds and `due` may not ("back a day" read 8:59am).
+        return own + timedelta(minutes=round((due - now).total_seconds() / 60)) * int(parsed["by"])
     if parsed.get("day_only") and parsed.get("said"):
         return datetime.combine(due.date(), own.time())
     if now is not None and recognise_reminders.clock_only(str(parsed.get("said") or ""), now):

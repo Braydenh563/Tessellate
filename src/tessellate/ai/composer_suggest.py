@@ -25,7 +25,7 @@ import math
 import re
 from dataclasses import dataclass
 
-from tessellate.ai import act_registry, composer_replies, meaning, realise
+from tessellate.ai import act_registry, composer_ood, composer_replies, meaning, realise
 from tessellate.ai.act_registry import SENTENCE_INTENTS
 from tessellate.ai.capability import ASK_FILLER as _FILLER, BARE_VERBS, open_ended
 
@@ -43,7 +43,12 @@ _NO_FORM = (
     "There is no answer yet to give in a shorter form. Ask me something first, then say “shorter” and I will cut it down.",
     "Nothing to shorten so far. Ask a question about your notes, and I can give you the short version of the answer.",
 )
-_ASKING = re.compile(r"^(?:what|when|where|who|whom|whose|which|why|how|is|are|was|were|do i|did i|does|have i|has|can i)\b", re.I)
+#: "Give me an overview of my finances" asks about them too: it was offered a nickname (audit 1222 C1).
+_ASKING = re.compile(
+    r"^(?:what|when|where|who|whom|whose|which|why|how|is|are|was|were|do i|did i|does|have i|has|can i)\b"
+    r"|^(?:(?:please|can you|could you) )*give me (?:a |an |the )?(?:quick |short |brief )?(?:overview|summary|rundown|recap) (?:of|on)\b",
+    re.I,
+)
 
 #: Words each act is also said with, so "get rid of" finds delete without the
 #: registry's label carrying every synonym.
@@ -405,6 +410,8 @@ def unknown_action(question: str, titles: list[str], *, embed=None, seed: str = 
     if tool:
         return {"text": tool, "asks": []}
     options = closest(q, embed=embed)
+    if not options and composer_ood.phone_only(q):
+        return None  # understood, and not this app's to do: `composer_ood` says so
     if not options:
         found = reply("do smth cool", titles, seed=seed)
         return {"text": "I am not sure how to do that one. " + found["text"], "asks": found["asks"]}

@@ -123,7 +123,7 @@
     /^FREQ=(?:DAILY|WEEKLY|MONTHLY|YEARLY)(?:;INTERVAL=\d{1,2})?/.source +
     /(?:;BYDAY=(?:-1|[1-4])?[A-Z]{2}(?:,[A-Z]{2}){0,6})?(?:;BYMONTHDAY=\d{1,2})?/.source +
     /(?:;BYMONTH=\d{1,2}(?:,\d{1,2}){0,10})?(?:;BYSETPOS=(?:-1|1))?/.source +
-    /(?:;HOLIDAYS=[A-Z]{2}(?:-[A-Z0-9]{1,6})?)?(?:;UNTIL=\d{8})?$/.source,
+    /(?:;HOLIDAYS=[A-Z]{2}(?:-[A-Z0-9]{1,6})?)?(?:;NOTON=(?:\d{4}){1,2}(?:,(?:\d{4}){1,2}){0,5})?(?:;UNTIL=\d{8})?$/.source,
   );
   function qaRecurring(value) {
     if (["daily", "weekly", "monthly"].includes(value)) return value;
@@ -294,10 +294,31 @@
         : `Read “${span.text}” as this. ${on ? "Press to leave it as words." : "Press to use it."}`;
       row.insertBefore(el, ask);
     }
+    qaHalf(state);
     quickAddAttach.edit?.draw(state, spans, qaDraw, qaSlotsOf);
     if (state.asked && !qaMissing(state)) qaSetAsk(state, "");
     row.classList.toggle("hidden", !spans.length && !state.opts.always && ask.classList.contains("hidden"));
     state.opts.onSlots?.(qaSlotsOf(state));
+  }
+
+  //: An hour said without its half is guessed by what the words are about ("party at 7" is the evening): the other
+  //: half is one press, and goes into the words, so what is saved is what is read. Not beside a time set by hand.
+  //: Pressed, it offers the way back, which is the words as they were.
+  function qaHalf(state) {
+    const { field, text, halved } = state;
+    const back = halved?.wrote === text && halved;
+    const half = back || state.reading?.slots?.half;
+    if (!half || state.off.size || state.edits?.time) return;
+    const el = chip(`ph:swap Make it ${half.words}`, "tag qa-chip qa-half", () => {
+      const wrote = back ? back.text : `${text.slice(0, half.at)} ${half.add}${text.slice(half.at)}`;
+      state.halved = !back && { wrote, text, words: half.words.replace(/.m$/, half.add === "am" ? "pm" : "am") };
+      field.value = wrote;
+      field.dispatchEvent(new Event("input", { bubbles: true }));
+      field.focus();
+      qaStart(state);
+    });
+    el.dataset.kind = "half";
+    state.row.insertBefore(el, state.ask);
   }
 
   function qaSetAsk(state, words) {
@@ -773,6 +794,15 @@
     state.timer = setTimeout(() => noteOffersFetch(state), NOTE_OFFER_WAIT_MS);
   }
 
+  //: The note left the box without an `input` (saved): its offers go with it, and one passed over is offered again.
+  function noteOffersClear(state) {
+    clearTimeout(state.timer);
+    state.seq++;
+    state.text = "";
+    state.done.clear();
+    noteOffersDraw(state, []);
+  }
+
   //: Only the words around the caret go to the server past this many characters (L-general-466): the route
   //: refuses a draft over 100,000, so a long note lost its offers.
   const NOTE_OFFER_WINDOW = 20000;
@@ -902,7 +932,8 @@
 
   onSurface("notes", () => {
     const box = $("entry-content");
-    noteOffersAttach(box, { after: box.closest(".note-composer") || box.parentElement, category: $("entry-category"), title: $("entry-title") });
+    const offers = noteOffersAttach(box, { after: box.closest(".note-composer") || box.parentElement, category: $("entry-category"), title: $("entry-title") });
+    $("capture").addEventListener("reset", () => noteOffersClear(offers));
   });
 
   //: The file's whole surface: what other files and the stand-ins call (ranked row 37a).

@@ -226,6 +226,7 @@
     const { run, pace, world, place } = kit;
     let [last, id, due, nap] = [0, 0, 0, 0];
     const draw = (dt) => {
+      if (kit.repainting) return; // the pictures are not back on the card yet
       const began = performance.now();
       kit.t += dt * kit.speed;
       world?.step(kit.t, dt * kit.speed, kit.size, place.line);
@@ -318,8 +319,12 @@
     if (rec.who !== "none" && place.spots) kit.guest = screensaverPaint.guest(kit);
     loop(kit);
     const remake = async () => {
+      const turn = (kit.repainting = (kit.repainting || 0) + 1);
       kit.pictures = {};
-      if (!kit.back.lost && !kit.front.lost && (await painted(kit))) kit.guest?.again();
+      const drew = !kit.back.lost && !kit.front.lost && (await painted(kit));
+      if (turn !== kit.repainting) return; // lost again meanwhile: the later one finishes
+      kit.repainting = 0;
+      if (drew) kit.guest?.again();
       kit.go();
     };
     kit.back.onback = kit.front.onback = remake;

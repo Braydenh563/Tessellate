@@ -642,7 +642,8 @@ HELP_TOPICS: list[dict] = [
             "## Quizzes\n- Quizzes run in Chat, model or none (Ask points there).\n"
             "- \"quiz me on lecture 5\" asks from definitions, bold terms and lists; \"quiz me\" offers notes.\n"
             "- \"yes\" quizzes a mix.\n"
-            "- Answer in your own words; \"hint\", \"skip\", \"how did I do\", \"multiple choice\" and \"stop\" work.\n"
+            "- Answer in your own words; \"hint\", \"skip\", \"how did I do\" and \"stop\" work.\n"
+            "- Ask for a \"multiple choice\" or \"true or false\" quiz, or say it mid-quiz; \"no multiple choice\" goes back.\n"
             "- After a score \"yes\" retries the misses.\n"
             "- \"Save this quiz\" keeps it in the Library (Quizzes); \"save them\" keeps flashcards (Flashcards).\n"
             "- Both open in Chat again.\n"
@@ -1117,6 +1118,7 @@ HELP_TOPICS: list[dict] = [
             "- Counts are exact with no AI; a model says the counted answer in its own words, adding no figure.\n"
             "- Private and binned notes are never counted.\n"
             "## Summaries and opening\n- Abbreviations are learned from notes: with Cloud Computing beside CC, \"what does CC stand for?\" works.\n"
+            "- A subject finds its unit code: \"when is my accounting exam\" reads notes that only say ACC2100.\n"
             "- \"Summarise this\" sums up what you have open, or the category the sidebar is filtered to.\n"
             "- \"summarise Travel\" reads every note in that category.\n"
             "- With a note open, \"what's left to do?\", \"when is the deadline?\" or \"who is involved?\" reads it alone.\n"
@@ -1140,9 +1142,15 @@ HELP_TOPICS: list[dict] = [
             "inconsistent",
             "changed my mind",
             "out of date",
+            "since then",
+            "not the same thing",
         ),
         "body": (
             "Tessellate can find two of your notes that disagree and show them side by side with dates.\n"
+            "## A later note that changes an earlier one\n- A day, a price or a choice you changed (\"launch has to be 23 February now\") is quoted under the earlier note as Since then. No model is needed.\n"
+            "- A reminder still set for the old day moves with one press, or goes to the bin when the thing is off.\n"
+            "- Not the same thing, on its ⋯ menu, stops it for those two notes.\n"
+            "- Ask Chat when it is, how much it is, what you chose, or \"what's the latest on the fence\": it answers with the newer note and quotes the earlier one.\n"
             "## Run a review\n- Open Suggestions (the Tensions widget's Review disagreements, or the command palette).\n"
             "- Choose Tensions and press Start the review.\n"
             "- It runs when you ask, since it reads the whole notebook with the local model.\n"

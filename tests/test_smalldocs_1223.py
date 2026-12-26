@@ -106,6 +106,7 @@ def test_the_open_page_keeps_a_floor_at_very_large_text():
     """L-ui-modernisation-3101: at 200% text the page under the dock was 65px, or nothing at 600 wide."""
     css = (ROOT / "frontend/css/04-chat-dock-appearance.css").read_text(encoding="utf-8")
     assert "min-height: min(9rem, 35vh);" in css.split("\n#doc-panes {")[1].split("\n}")[0]
+    #: The page scrolls down; `hidden auto` is that and no sideways (test_doc_main_no_sideways_8502).
     assert "overflow: hidden auto;" in css.split("\n.doc-main {")[1].split("\n}")[0]
 
 
@@ -129,6 +130,8 @@ def test_4200_a_chat_answer_prints_and_shares_the_notes_loader():
 def test_3106_an_evidence_passage_starts_under_its_title():
     src = (ROOT / "frontend/js/citation-peek.js").read_text(encoding="utf-8")
     cut = src[src.index("  function citationTitleEnd"):src.index("  //: When, said as which date")]
+    places = (ROOT / "frontend/js/chat-attach.js").read_text(encoding="utf-8")
+    cut += places[places.index("function textPlace("):places.index("//: A toggle that is on says so")]
     out = run_node(
         "const CITATION_PEEK_CONTEXT = 90; const plainText = (s) => s.replace(/^#+ /gm, '').replace(/\\s+/g, ' ').trim();\n"
         + cut
@@ -139,8 +142,7 @@ def test_3106_an_evidence_passage_starts_under_its_title():
 
 
 def test_3106_grounded_in_does_not_repeat_the_source_cards():
-    """DOM measured in the running app; the source pins what joins the two lists."""
-    foot = (ROOT / "frontend/js/answer-foot.js").read_text(encoding="utf-8")
-    assert "answerFootOneList(found)" in foot
-    assert "dataset.cite = " in (ROOT / "frontend/js/answer-ground.js").read_text(encoding="utf-8")
-    assert "dataset.cite = " in (ROOT / "frontend/js/answer-kit.js").read_text(encoding="utf-8")
+    """The two lists are one (L-chat-8500): a note listed with its line leaves the Sources panel."""
+    kit = (ROOT / "frontend/js/answer-kit.js").read_text(encoding="utf-8")
+    assert "all.filter((s) => s.url || !cited.has(Kit.citeKey(s.kind, s.id)))" in kit
+    assert "dataset.cite = " in (ROOT / "frontend/js/answer-sources.js").read_text(encoding="utf-8")

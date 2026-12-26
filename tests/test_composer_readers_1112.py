@@ -70,13 +70,12 @@ import tests._seed_1031c as seed_c  # noqa: E402
 
 @pytest.fixture
 def go(client, session, monkeypatch):
-    from datetime import datetime
 
     from tessellate.entry import manager
 
     seed_c.seed(session)
     entry = manager.create_entry(session, "# Shopping\n\n- [ ] milk\n- [ ] eggs", category_name="Home", tags=[])
-    entry.created_at = entry.updated_at = datetime.fromisoformat("2026-09-01T10:00:00")
+    entry.created_at = entry.updated_at = dt.datetime.fromisoformat("2026-09-01T10:00:00")
     session.commit()
     return seed_c.asker(client, monkeypatch)
 

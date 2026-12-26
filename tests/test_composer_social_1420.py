@@ -217,8 +217,9 @@ def test_what_do_i_know_about_x_leads_with_the_note_that_defines_it():
 
     text = composer_digest.answer("what do I know about cloud computing", social.uni_notes(), today=social.TODAY)["text"]
     body = text.split("\n\n")
-    lead = next(p for p in body if "cloud computing" in p and not p.startswith("You have"))
-    assert "cloud computing is the delivery" in lead, text
+    #: It may open on the definition itself, so with a capital, not on "You noted that" (L-chat-8503).
+    lead = next(p for p in body if "cloud computing" in p.lower() and not p.startswith("You have"))
+    assert "cloud computing is the delivery" in lead.lower(), text
     assert text.index("is the delivery") < text.index("three lectures"), text
 
 

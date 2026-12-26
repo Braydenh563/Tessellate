@@ -158,3 +158,16 @@ def test_a_later_unlock_does_again_only_what_is_due():
     due[0] = True
     afterunlock.fire()
     assert done.wait(2) and ran == ["reads"]
+
+
+def test_gentle_work_starts_with_the_unlock_and_the_rest_still_waits(monkeypatch):
+    """L-chat-8503: a question asked in the first seconds waited behind the read of every note's promises, which itself
+    waited about four seconds for the page to go quiet."""
+    monkeypatch.setattr(afterunlock, "_wait_for_quiet", lambda: ran.append("quiet"))
+    afterunlock.arm()
+    ran, done = [], threading.Event()
+    afterunlock.defer("search", lambda: (ran.append("search"), done.set()))
+    afterunlock.defer("reads", lambda: ran.append("reads"), gentle=True)
+    assert ran == [], "nothing is read behind the lock screen"
+    afterunlock.fire()
+    assert done.wait(3) and ran == ["reads", "quiet", "search"]

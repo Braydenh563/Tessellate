@@ -956,15 +956,22 @@
   });
 
   //: Copied topics pasted with a topic selected go under it, each with its own look and its branch's line. They
-  //: landed loose on top of the map, beside a second topic made of their words. One Undo step.
+  //: landed loose on top of the map, beside a second topic made of their words. A topic copied with its parent stays
+  //: under it. One Undo step.
   wbMapCopyBranch.paste = wbRecorded("wbMapPasteTopics",
   async function wbMapPasteTopics(items, parentId) {
     const made = [];
-    for (const { payload } of items) {
+    const copies = new Map();
+    const keys = new Set(items.map((item) => item.key));
+    const waiting = [...items];
+    while (waiting.length) {
+      const next = Math.max(0, waiting.findIndex((item) => !keys.has(item.parent) || copies.has(item.parent)));
+      const [{ key, parent, payload }] = waiting.splice(next, 1);
       const created = await wbMapCreateNode({
-        parentId, kind: payload.kind, text: wbMapLabel(payload), refId: payload.data?.ref_id ?? null,
+        parentId: copies.get(parent) ?? parentId, kind: payload.kind, text: wbMapLabel(payload), refId: payload.data?.ref_id ?? null,
       });
       if (!created) break;
+      copies.set(key, created.id);
       created.data = { ...created.data, ...wbMapCopiedLook(payload.data) };
       made.push(created);
     }

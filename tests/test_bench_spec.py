@@ -149,6 +149,49 @@ def test_a_bench_can_be_stopped_and_respects_its_budget(session):
     assert report["stopped"] == "budget"
 
 
+def _ticking(step: float):
+    now = [-step]
+
+    def clock() -> float:
+        now[0] += step
+        return now[0]
+
+    return clock
+
+
+def test_a_run_the_time_limit_ends_compares_the_models_on_the_notes_both_finished(session, monkeypatch):
+    """On a real 3B the half hour ran out inside the first model, which left no score at all (L-general-680)."""
+    monkeypatch.setattr(bench, "ROUND_ITEMS", 2)
+    _seed(session)
+    models = Models({"good": ScriptedModel(), "worse": ScriptedModel(wrong_citation=True, no_tools=True)})
+    report = bench.run(session, models, ["worse", "good"], size=8, budget_seconds=60, clock=_ticking(1.0))
+    assert report["stopped"] == "budget"
+    assert [row["model"] for row in report["models"]] == ["good", "worse"]
+    assert report["recommended"] == "good"
+    assert 2 <= report["items"] < 8 and report["items"] % 2 == 0
+    assert len({row["tasks"] for row in report["models"]}) == 1  # the same notes for both, the unfinished round dropped
+    assert all(row["score"] is not None for row in report["models"])
+    assert len(report["set"].split(",")) == report["items"]
+
+
+def test_the_time_limit_before_every_model_finished_a_round_recommends_nothing(session):
+    _seed(session)
+    models = Models({"a": ScriptedModel(), "b": ScriptedModel()})
+    report = bench.run(session, models, ["a", "b"], size=8, budget_seconds=45, clock=_ticking(1.0))
+    assert report["stopped"] == "budget" and report["recommended"] is None
+    assert [row["model"] for row in report["models"] if row["stopped"]] == ["b"]
+
+
+def test_stop_after_a_whole_round_still_recommends_nothing(session, monkeypatch):
+    monkeypatch.setattr(bench, "ROUND_ITEMS", 2)
+    _seed(session)
+    stop = threading.Event()
+    models = Models({"a": ScriptedModel()})
+    seen = lambda p: stop.set() if p["done"] >= 9 else None  # noqa: E731
+    report = bench.run(session, models, ["a"], size=8, stop=stop, on_progress=seen)
+    assert report["stopped"] == "stopped" and report["recommended"] is None
+
+
 def test_citation_scoring_is_shared_with_the_offline_harness():
     # The harness (tests/eval/scoring.py) imports this, so the two cannot drift.
     assert bench.citation_score({("note", 1), ("note", 2)}, {("note", 1)})[0] == 0.5

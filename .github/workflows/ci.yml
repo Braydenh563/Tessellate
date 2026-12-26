@@ -370,6 +370,7 @@ jobs:
     # gets on it and comes off it.
     # Over an hour of runs in all, so five jobs each run a share balanced by
     # the list's seconds (SLICE in scripts/ci_sweeps.sh).
+    # The sweeps that time nothing run two at once in each job (SHARED there).
     name: UI sweeps (stable list, ${{ matrix.slice }} of 5)
     # The heavy jobs wait for the two fast lint jobs, so a red lint costs minutes, not the run's ~480 runner-minutes
     # spread over the account's shared 20 job slots (2026-12-06).

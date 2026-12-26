@@ -22,11 +22,12 @@ def _run(changed: int, picked: str):
     assert fn, "the pane's reset is gone"
     script = f"""
 const asked = [], reset = [];
-const settingRowsIn = () => {json.dumps([f"r{i}" for i in range(changed)])};
+const settingRowsIn = () => {json.dumps([f"r{i}" for i in range(changed)])}.map((id) => ({{ id }}));
 const settingRowEl = () => ({{ classList: {{ contains: () => true }} }});
-const askSettingRows = async (rows) => (asked.push(rows), {picked});
-const resetSettingRow = (row) => reset.push([row]);
-const resetSettingRows = (rows) => reset.push(rows);
+const settingDefaultWords = () => "", settingRowName = (row) => row.id;
+const askReset = async (title, items) => (asked.push(items), ((rows) => {picked})(items.map((item) => item.key)));
+const resetSettingRow = (row) => reset.push([row.id]);
+const resetSettingRows = (rows) => reset.push(rows.map((row) => row.id));
 {fn.group(0)}
 resetSettingSection({{}}).then(() => console.log(JSON.stringify([asked.length, reset])));
 """

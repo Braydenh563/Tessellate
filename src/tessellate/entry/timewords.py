@@ -27,6 +27,7 @@ from dataclasses import dataclass
 from datetime import date, datetime, time, timedelta
 from tessellate.core.calendar_words import WEEKDAY_NUMBERS
 from tessellate.core.lazyre import lazy_compile
+from tessellate.core.bare_hours import heard_in, hour24
 
 # How exact the phrase was. A note saying "last week" did not mean a day, and
 # showing it as one would be inventing precision the writer did not use.
@@ -332,25 +333,17 @@ _CLOCK_AFTER = lazy_compile(
     rf"(?P<h>\d{{1,2}})(?::(?P<m>\d{{2}}))?\s*(?P<ap>{_MERIDIEM})?(?![\w:]))",
     re.IGNORECASE,
 )
+#: "Saturday 9 January at The Crown, 7pm": where it is, then when. Only a clock that says it is one, and none between.
+_CLOCK_PAST_PLACE = lazy_compile(
+    rf"^,? (?:at|in) [^,.;:!?\n\d]{{2,50}}(?:,\s*(?:at\s+)?|\s+at\s+)"
+    rf"(?P<h>\d{{1,2}})(?=:\d|\s*[ap]\.?m)(?::(?P<m>\d{{2}}))?\s*(?P<ap>{_MERIDIEM})?(?![\w:])",
+    re.IGNORECASE,
+)
 _CLOCK_BEFORE = lazy_compile(
     rf"(?:\b(?:at|by|around|from)\s*|@\s*)?(?:\b{_CLOCK_WORDS}|\b"
     rf"(?P<h>\d{{1,2}})(?::(?P<m>\d{{2}}))?\s*(?P<ap>{_MERIDIEM})?)\s+$",
     re.IGNORECASE,
 )
-
-
-def _hour24(hour: int, meridiem: str, evening: bool, written: bool = False) -> int:
-    """The 24-hour hour a clock hour means with its am or pm, or without one; `written` for one that is 24-hour as
-    it stands, with its zero ("05:30")."""
-    if meridiem == "am":
-        return 0 if hour == 12 else hour
-    if meridiem == "pm":
-        return hour if hour == 12 else hour + 12
-    if 1 <= hour <= 11 and (evening or (hour <= 6 and not written)):
-        # The rule `ai/when` writes down: a bare 1 to 6 is afternoon, 7 to 11
-        # morning, unless the phrase says evening or tonight.
-        return hour + 12
-    return hour
 
 
 def _clock(found: re.Match, evening: bool) -> time | None:
@@ -367,7 +360,7 @@ def _clock(found: re.Match, evening: bool) -> time | None:
         return None  # a bare number with nothing saying it is a time
     if hour > 23 or minute > 59 or (meridiem and not 1 <= hour <= 12):
         return None
-    return time(_hour24(hour, meridiem, evening, found.group("h").startswith("0")), minute)
+    return time(hour24(hour, meridiem or ("24" if found.group("h").startswith("0") else None), evening), minute)
 
 def _with_clock(text: str, span: tuple[int, int], mention: Mention) -> tuple[tuple[int, int], Mention]:
     """The mention widened to a clock said right after or right before it."""
@@ -387,7 +380,19 @@ def _with_clock(text: str, span: tuple[int, int], mention: Mention) -> tuple[tup
         if at is not None:
             start -= len(before.group(0))
             return (start, end), Mention(text[start:end].strip(), mention.at, MINUTE, at)
+    placed = _CLOCK_PAST_PLACE.match(text[end:end + 80])
+    if placed and mention.until is None and (at := _clock(placed, evening)):
+        return span, Mention(mention.phrase, mention.at, MINUTE, at)
     return span, mention
+
+
+_SENTENCE_ENDS = lazy_compile(r"\n|[.!?](?:\s|$)")
+
+
+def _line_of(text: str, start: int, end: int) -> str:
+    """The sentence a phrase is in, a line at most: what its bare hour is read by."""
+    before = _SENTENCE_ENDS.split(text[max(0, start - 150):start])[-1]
+    return before + text[start:end] + _SENTENCE_ENDS.split(text[end:end + 150])[0]
 
 
 def find(text: str, now: datetime | date) -> list[Mention]:
@@ -415,7 +420,8 @@ def find(text: str, now: datetime | date) -> list[Mention]:
             if answer is None:
                 continue
             at, precision, *last = answer
-            span, mention = _with_clock(text, span, Mention(match.group(0), at, precision, until=last[0] if last else None))
+            with heard_in(_line_of(text, *span)):
+                span, mention = _with_clock(text, span, Mention(match.group(0), at, precision, until=last[0] if last else None))
             claimed[slice(*span)] = b"\1" * (span[1] - span[0])
             found.append((span[0], mention))
     found.sort(key=lambda pair: pair[0])

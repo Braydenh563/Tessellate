@@ -103,6 +103,7 @@ def test_import_refuses_a_file_that_is_not_settings(client):
 #: PreferencesBody lands in the registry or here; the test below fails otherwise.
 NO_ROW = {
     "embedder_idle_unload_minutes": "an advanced key (decision 62), set by hand; 0 keeps the model loaded",
+    "locale_reads": "a reading, not a choice: what each automatic row comes to for this browser, named in that row's own option",
     "week_start_locale": "reported by the browser at startup; the First day of the week row overrides it",
     "season_locale": "reported by the browser at startup; the Seasons row overrides it",
     "locale_reads": "a status, not a choice: what the automatic choices come to, said in their own menus",

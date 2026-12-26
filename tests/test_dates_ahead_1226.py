@@ -144,3 +144,20 @@ def test_a_birthday_a_contact_already_holds_is_not_listed_from_the_note_too(clie
     _write(client, "Priya's birthday is 14 October")
     _write(client, "Mum's birthday is 14 October")
     assert _said(client) == [("Mum's birthday", "2026-10-14")]
+
+
+def test_a_birthday_party_is_that_day_alone_at_the_hour_it_says(client):
+    _write(client, "Priya's birthday party is Saturday 5 September at The Crown, 7pm. Bring a bottle.")
+    remind = _noted(client)[0]["remind"]
+    assert remind["recurring"] == "none"
+    assert datetime.fromisoformat(remind["due_at"]).astimezone(timezone.utc).hour == 19
+
+
+@pytest.mark.parametrize(("line", "named"), [
+    ("Remind me on 4 September to ring the dentist and confirm.", "Ring the dentist and confirm"),
+    ("Remind me tomorrow to pay the deposit to Dave.", "Pay the deposit to Dave"),
+    ("Please remind me on 4 September about the bins", "The bins"),
+])
+def test_an_asking_is_named_by_what_it_asks_for(client, line, named):
+    _write(client, line)
+    assert [d["text"] for d in _noted(client)] == [named]

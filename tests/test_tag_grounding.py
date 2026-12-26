@@ -84,3 +84,16 @@ def test_at_most_three_tags_are_offered(session) -> None:
     session.commit()
     offered = tagging.suggest(session, "Lecture on entropy, heat, work and physics", have=[])
     assert len(offered) == tagging.TAG_LIMIT == 3, offered
+
+
+def test_a_word_one_letter_longer_than_a_tag_is_not_that_tag(session) -> None:
+    """"call the bank about the card fee" was offered #car (audit 1222)."""
+    manager.create_entry(session, "Car service booked at the garage", category_name="Car", tags=["car"])
+    session.commit()
+    assert tagging.suggest(session, "Call the bank about the card fee", have=[]) == []
+
+
+def test_a_general_word_said_twice_is_not_a_new_tag(session) -> None:
+    """"false positive ... false negative" was offered #false (audit 1222)."""
+    text = "A type I error is a false positive; type II is a false negative. Plan: revise. That plan holds."
+    assert not {"false", "plan"} & set(tagging.own_words(session, text, []))

@@ -36,7 +36,7 @@
     for (const e of entries) {
       if (e.kind === "node") { cards++; continue; }
       if (e.kind === "sketch" && wbIsLinkSketch(e.item)) picked.push(e);
-      else items.push({ kind: e.kind, key: `${e.kind}:${e.id}`, payload: WB_KIND_INFO[e.kind].payload(e.item) });
+      else items.push({ kind: e.kind, key: `${e.kind}:${e.id}`, parent: e.item.parent_id ? `${e.kind}:${e.item.parent_id}` : "", payload: WB_KIND_INFO[e.kind].payload(e.item) });
       box.minX = Math.min(box.minX, e.bbox.minX);
       box.minY = Math.min(box.minY, e.bbox.minY);
       box.maxX = Math.max(box.maxX, e.bbox.maxX);

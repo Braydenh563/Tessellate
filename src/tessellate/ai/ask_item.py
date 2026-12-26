@@ -61,7 +61,7 @@ def _told_elsewhere(item: Item, notes: list) -> tuple[int, str] | None:
 def _notes(session: Session) -> list[tuple[int, str]]:
     from tessellate.repo import visible_notes
 
-    return [(row.id, row.content or "") for row in visible_notes.all_rows(session, boards=False)]
+    return [(row.id, row.content or "") for row in visible_notes.texts(session)]
 
 
 def followed(session: Session, question: str, history: list[dict] | None) -> str:

@@ -5,6 +5,7 @@ is laid out the first time it is opened (L-mindmap-6654)."""
 from __future__ import annotations
 
 from tessellate.core.board_model import DEFAULT_MAP_LAYOUT
+from tessellate.entry.board_tree import MAP_COL, MAP_ROW
 import json
 import subprocess
 from pathlib import Path
@@ -16,9 +17,15 @@ def _functions(*names: str) -> str:
     source = TIDY.read_text(encoding="utf-8")
     out = []
     for name in names:
-        start = source.index(f"function {name}(")
-        out.append(source[start : source.index("\n}\n", start) + 3])
+        start = source.rindex("\n", 0, source.index(f"function {name}(")) + 1
+        out.append(source[start : source.index("\n};\n", start) + 4])
     return "\n".join(out)
+
+
+def _ladder() -> str:
+    source = TIDY.read_text(encoding="utf-8")
+    start = source.index("wbMapTidyFresh.ladder = ")
+    return source[start : source.index("\n", start)]
 
 
 def test_the_server_default_grows_both_ways(client):
@@ -32,19 +39,24 @@ def test_the_server_default_grows_both_ways(client):
 def test_a_phone_starts_to_the_right_and_an_unopened_map_is_told_apart():
     """Behaviour of the two helpers: the width picks the side, and only a root
     with two branches and nothing on its left reads as not laid out."""
-    script = _functions("wbNewMapLayout", "wbMapUnsided") + """
+    script = "const wbMapTidyFresh = {};" + _functions("wbNewMapLayout", "wbMapUnsided") + _ladder() + """
     globalThis.window = { innerWidth: 390 };
     globalThis.WB_MAP_PHONE_MAX_WIDTH = 600;
     globalThis.WB_MAP_KINDS = new Set(["topic"]);
-    const t = (id, x, parent_id = null) => ({ id, x, parent_id, kind: "topic" });
-    const unsided = (objects) => { globalThis.wbState = { objects }; return wbMapUnsided(); };
-    const out = [wbNewMapLayout()];
+    const t = (id, x, parent_id = null, y = 0, data = {}) => ({ id, x, y, parent_id, data, kind: "topic" });
+    const unsided = (objects) => { globalThis.wbState = { objects }; return wbMapTidyFresh.unsided(); };
+    const out = [wbMapTidyFresh.layout()];
     window.innerWidth = 1440;
-    out.push(wbNewMapLayout(),
-      unsided([t(1, 0), t(2, 260, 1), t(3, 260, 1)]),
-      unsided([t(1, 0), t(2, 260, 1), t(3, -260, 1)]),
-      unsided([t(1, 0), t(2, 260, 1)]));
+    out.push(wbMapTidyFresh.layout(),
+      unsided([t(1, 0), t(2, COL, 1, ROW), t(3, COL, 1, 2 * ROW)]),
+      unsided([t(1, 0), t(2, COL, 1, ROW), t(3, -COL, 1)]),
+      unsided([t(1, 0), t(2, COL, 1, ROW)]),
+      // Laid out both ways, then its left branch binned: somebody's map, left as it is.
+      unsided([t(1, 0), t(2, 214, 1, -61), t(3, 214, 1, 61)]),
+      unsided([t(1, 0), t(2, COL, 1, ROW), t(3, COL, 1, 2 * ROW, { pinned: true })]),
+      wbMapTidyFresh.ladder.col, wbMapTidyFresh.ladder.row);
     console.log(JSON.stringify(out));
     """
+    script = f"const COL = {MAP_COL}, ROW = {MAP_ROW};" + script
     done = subprocess.run(["node", "-e", script], capture_output=True, text=True, check=True, timeout=60)
-    assert json.loads(done.stdout) == ["tree-right", "tree-both", True, False, False]
+    assert json.loads(done.stdout) == ["tree-right", "tree-both", True, False, False, False, False, MAP_COL, MAP_ROW]
