@@ -25,7 +25,7 @@ ROOT = Path(__file__).resolve().parents[1]
 FRONTEND = ROOT / "frontend"
 NAMES_JS = FRONTEND / "js" / "names.js"
 TABLE = names.table()
-TOKEN = re.compile(r"\{name:(\w+)(?:\|low)?\}")
+TOKEN = re.compile(r"\{name:(\w+)(?::[^}|]+)?(?:\|low)?\}")
 
 #: Names that are also ordinary words or the name of something else the app has, so finding one says nothing.
 EVERYDAY = {
@@ -34,6 +34,7 @@ EVERYDAY = {
     "The cursor", "The caret", "The context window", "Context window", "What it can read at once", "Without a model",
     "Read scanned PDFs", "Tool calling without Ollama", "Built-in model runner", "Utility model", "Embedding model",
     "Embedding models", "Semantic search", "Model bench", "Cursor position", "Link it here", "Search index rebuild",
+    "Browser-like web reads", "Read text in pictures", "Run Python files", "A second grammar checker", "Translate offline", "Built-in model",
     "Match by meaning", "Speaker labels, engine", "Speech detection, engine", "Model server",
 }
 
@@ -69,7 +70,7 @@ def test_the_table_holds_two_names_for_each_thing():
     for key, pair in TABLE.items():
         assert len(pair) == 2 and all(pair) and pair[0] != pair[1], key
         for name in pair:
-            assert name == name.strip() and name[0].isupper() and "\u2014" not in name and "!" not in name, (key, name)
+            assert name == name.strip() and name.lstrip("% ")[0].isupper() == (name[0] != "%") and "\u2014" not in name and "!" not in name, (key, name)
 
 
 def test_every_name_is_used_and_every_use_is_in_the_table():
@@ -122,6 +123,33 @@ def test_the_page_and_the_server_say_the_same_in_both_states():
                 assert low == names.fill(f"{{name:{key}|low}}") and filled == f"{low}."
 
 
+def test_a_name_made_for_one_of_many_and_a_word_that_is_no_name():
+    """A spelling list per language is one row of the table; a note a person called `{name:x}` keeps its own words."""
+    text = "{name:pkgSpelling:Dutch}, {name:x}, {name:toString}, {name:searchModels|low}"
+    said = _node(f"const t = {json.dumps(text)}; console.log(JSON.stringify([appName.fill(t), appName.both(t)]));")
+    assert said[0] == names.fill(text) == "Dutch spelling, {name:x}, {name:toString}, search models"
+    assert said[1].split(" ") == " ".join(names.both(text)).split(" ")
+    with names.scope(True):
+        assert names.fill("{name:pkgSpelling:Dutch}") == "Dutch spelling (Hunspell)"
+
+
+def test_the_article_before_a_name_fits_both_names():
+    """"Choose a {name:searchModel|low}" is "a embedding model" with the switch on."""
+    wrong = []
+    for path, text in {**_surfaces(), **_scripts(), **_server()}.items():
+        for article, key in re.findall(r"\b([Aa]n?) \{name:(\w+)", text):
+            wrong += [f"{path.name}: {article} {name}" for name in TABLE[key] if (name[0] in "AEIOaeio") != (len(article) == 2)]
+    assert not wrong
+
+
+def test_every_package_goes_by_a_plain_name():
+    """A library in brackets on one row and none on the next was the list half done; its row's facts line names it."""
+    for extra in extras.EXTRAS:
+        assert vars(extra)["label"].startswith("{name:pkg") and "(" not in extra.label, extra.id
+        with names.scope(True):
+            assert extra.label.endswith(")"), extra.id
+
+
 def test_the_page_itself_holds_no_name_to_fill():
     """index.html is drawn before any script has run, so a name in it would flash the wrong one at a start."""
     raw = (FRONTEND / "index.html").read_bytes().decode("utf-8")  # as it is sent: `read_text` puts the surfaces back in (conftest)
@@ -136,14 +164,14 @@ def test_the_guide_lists_and_finds_each_thing_by_either_name(client, header):
     assert "{name:" not in text
     titles = {t["id"]: t["title"] for g in page["groups"] for t in g["topics"]}
     assert titles["model-bench"] == TABLE["testModels"][bool(header)]
-    for pair in TABLE.values():
+    for pair in names.examples().values():
         for name in pair:
             found = client.get("/help/topics", params={"q": name}, headers=asked).json()["groups"]
-            assert {"technical-names", "technical-names-more"} & {t["id"] for g in found for t in g["topics"]}, name
+            assert {"technical-names", "technical-names-more", "technical-names-packages"} & {t["id"] for g in found for t in g["topics"]}, name
 
 
 def test_the_guide_answers_a_question_about_either_name():
-    for pair in TABLE.values():
+    for pair in names.examples().values():
         for name in pair:
             assert help_chat.topics_for(f"what is {name}"), name
 
@@ -174,20 +202,24 @@ def test_what_is_already_on_the_screen_follows_the_switch():
 def test_the_switch_is_a_setting_like_the_others():
     code = app_js_text()
     assert '"technical-names": { default: "off"' in code  # in the preferences schema: exported, imported and reset with the rest
-    assert '"X-Names"' in code
+    #: Every window's own way to ask: the app's, the companion's, the quick capture's and the web clipper's.
+    for name in ("prefs.js", "desk-companion.js", "capture-env.js", "clip.js"):
+        assert re.search(r'"X-Names"|\.\.\.namesHeader\(\)', (FRONTEND / "js" / name).read_text(encoding="utf-8")), name
     row = re.search(r'<label class="setting-check"[^>]*>\s*<input type="checkbox" id="technical-names-toggle">', surface := _surfaces()[FRONTEND / "surfaces" / "settings.html"])
     assert row and surface.index('id="settings-appearance"') < row.start()
 
 
 #: The same thing in other words, said by the card's own `readsAtOnce`.
 SAID_BY_ANOTHER = {"readRoom", "readsAtOnceShort"}
+#: A package's library is in the facts line of its own row and in the Guide, open to key and touch: a card with 26 of them is a wall.
+ON_ITS_ROW = {key for key in TABLE if key.startswith("pkg")}
 
 
 def test_every_name_is_in_a_help_card():
     """A tooltip needs a pointer; the '?' of the place a name shows in opens by key and by touch, and says its other name."""
     pages = "".join([*_surfaces().values(), (FRONTEND / "index.html").read_text(encoding="utf-8")])
     said = {key for found in re.findall(r'data-names="([^"]*)"', pages) for key in found.split()}
-    assert set(TABLE) - said - SAID_BY_ANOTHER == set()
+    assert set(TABLE) - said - SAID_BY_ANOTHER - ON_ITS_ROW == set()
     assert said <= set(TABLE)
 
 

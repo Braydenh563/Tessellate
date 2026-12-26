@@ -1167,10 +1167,8 @@ class OllamaClient(Provider):
             status = resp.status_code if resp is not None else None
             if status in (400, 501) or "does not support" in body.lower():
                 raise OllamaError(
-                    f"'{model}' can't create embeddings: it looks like a chat "
-                    + names.fill("model, not a {name:searchModel|low}. Download and select a "
-                    "{name:searchModel|low} such as 'nomic-embed-text' as the "
-                    "search engine.")
+                    f"'{model}' can't create embeddings: it looks like a chat model. "
+                    + names.fill("Download one of the {name:searchModels|low}, such as 'nomic-embed-text', and select it as the search engine.")
                 ) from exc
             #: **The model is chosen but not downloaded**, which is the other
             #: way this is routinely misconfigured and the one the message

@@ -299,7 +299,7 @@ _ASKED = {k for _topic in HELP_TOPICS for k in _topic["keywords"]}
 for _topic in HELP_TOPICS:
     if _topic["id"].startswith("technical-names"):  # those it lists, but for one word on its own ("drop"), which is anyone's
         _topic["keywords"] += tuple(
-            k for pair in names.table().values() if "{}: {}.".format(*pair) in _topic["body"] for n in pair if " " in (k := n.lower()) and k not in _ASKED
+            k for pair in names.examples().values() if "{}: {}.".format(*pair) in _topic["body"] for n in pair if " " in (k := n.lower()) and k not in _ASKED
         )
 
 

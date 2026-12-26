@@ -221,6 +221,9 @@ const SHORTCUT_MAC = /mac|iphone|ipad/i.test(
   (navigator.userAgentData && navigator.userAgentData.platform) || navigator.platform || "",
 );
 
+//: Which names the server's words use (names.js); the companion's and the capture window's requests send it too.
+const namesHeader = () => prefs.get("technical-names") === "on" && { "X-Names": "technical" };
+
 //: What every request says: who asks, in which space (the server scopes each read to it), and the
 //: person's own shortcuts, so an answer names the keys they set (core/shortcut_keys.py), and calls
 //: things by the names they chose (core/names.py). `api()`
@@ -231,7 +234,7 @@ function authHeaders() {
     "X-Auth-Token": authToken(),
     "X-Workspace-ID": activeSpaceId(),
     "X-Shortcuts": (SHORTCUT_MAC ? "mac " : "") + encodeURIComponent(prefs.get("keyboardShortcuts", "")),
-    ...(appName.technical() && { "X-Names": "technical" }),
+    ...namesHeader(),
   };
 }
 const SHORTCUT_SOURCE = { table: () => ({}) };

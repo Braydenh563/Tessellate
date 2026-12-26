@@ -1,7 +1,20 @@
 // status-tasks.js: a background job starting and finishing, said out loud (`noticeTaskTransitions`,
 // called by status.js's task poll). Moved out of status.js (LEDGER L698) to come out of the boot gzip
-// budget: lazy, the `statusTasks` bundle with a stand-in in lazy-entries.js. `QUIET_TASK_KINDS` stays in
-// status.js, because chat-tasks.js reads it without this file.
+// budget: lazy, the `statusTasks` bundle with a stand-in in lazy-entries.js.
+
+//: **Housekeeping is listed, not announced** (INBOX 432). Warming the filing
+//: model at launch opened the Agent activity panel over the notes and then
+//: flew "Finished: Warming up the filing model" past the corner, two signals
+//: for work nobody asked for and nothing waits on; filing a note already has
+//: its own line under the composer. They still get a row in the run list and
+//: still say so when they fail.
+//: Start-up upkeep and Settings downloads too (INBOX 653).
+const QUIET_TASK_KINDS = new Set([
+  "job-warm-filing", "job-file-entry", "filing-late",
+  "embeddings", "embedding-model", "reindex", "searxng-start", "searxng",
+  "job-caption", "caption", "page-read", "ocr-range", "pull", "extra",
+  "job-warm", "maintenance", "job-maintenance", "redate", "job-redate", "job-names", "backup",
+]);
 
 //: "Finished: X, took 4 s", "Failed: X" with the reason, "Stopped: X".
 function taskEndingWords(ended, label) {

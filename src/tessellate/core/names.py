@@ -19,7 +19,7 @@ from functools import lru_cache
 from tessellate.core.paths import bundle_root
 
 _TECHNICAL: ContextVar[bool] = ContextVar("technical_names", default=False)
-_TOKEN = re.compile(r"\{name:(\w+)(\|low)?\}")
+_TOKEN = re.compile(r"\{name:(\w+(?::[^{}|]+)?)(\|low)?\}")
 #: A name that starts with a name of its own keeps its capital inside a sentence (`low` in names.js).
 _PROPER = re.compile(r"(?:Atlas|MCP)\b")
 
@@ -30,6 +30,11 @@ def table() -> dict[str, tuple[str, str]]:
     source = (bundle_root() / "frontend" / "js" / "names.js").read_text(encoding="utf-8")
     rows = json.loads("{" + source.partition("const TABLE = {")[2].partition("\n  };")[0] + "}")
     return {key: (plain, technical) for key, (plain, technical) in rows.items()}
+
+
+def examples() -> dict[str, tuple[str, str]]:
+    """The table as a list a person reads: a row made for one of many with a word in place of its %."""
+    return {key: pair(f"{key}:Spanish") for key in table()}
 
 
 def technical() -> bool:
@@ -46,8 +51,15 @@ def scope(on: bool):
         _TECHNICAL.reset(token)
 
 
+def pair(key: str) -> tuple[str, str] | None:
+    """Both names of a key, `pkgSpelling:Dutch` standing Dutch where the row has its %; None for one not in the table."""
+    row, _, word = key.partition(":")
+    names = table().get(row)
+    return names and tuple(name.replace("%", word) if word else name for name in names)
+
+
 def say(key: str) -> str:
-    return table()[key][technical()]
+    return pair(key)[technical()]
 
 
 def _low(name: str) -> str:
@@ -58,7 +70,13 @@ def fill(text: str) -> str:
     """A text with each `{name:key}` written as the name this person reads."""
     if "{name:" not in text:
         return text
-    return _TOKEN.sub(lambda m: _low(say(m[1])) if m[2] else say(m[1]), text)
+
+    def one(m: re.Match[str]) -> str:
+        if not pair(m[1]):
+            return m[0]  # somebody's own words, a note called `{name:key}`
+        return _low(say(m[1])) if m[2] else say(m[1])
+
+    return _TOKEN.sub(one, text)
 
 
 def plain(text: str) -> str:
@@ -70,12 +88,17 @@ def plain(text: str) -> str:
 class Named:
     """A dataclass field whose text may name something: kept as it is written, read as this person reads it."""
 
+    def __init__(self, default: str | None = None) -> None:
+        self._default = default
+
     def __set_name__(self, owner: type, name: str) -> None:
         self._name = name
 
     def __get__(self, obj: object, owner: type | None = None) -> str:
-        if obj is None:
+        if obj is None and self._default is None:
             raise AttributeError(self._name)  # what tells `dataclass` the field has no default
+        if obj is None:
+            return self._default
         return fill(obj.__dict__[self._name])
 
     def __set__(self, obj: object, value: str) -> None:
@@ -84,4 +107,4 @@ class Named:
 
 def both(text: str) -> list[str]:
     """Both names of everything a text names, for a search that finds a thing by either."""
-    return [name for key in dict.fromkeys(m[1] for m in _TOKEN.finditer(text)) for name in table()[key]]
+    return [name for key in dict.fromkeys(m[1] for m in _TOKEN.finditer(text)) for name in pair(key) or ()]

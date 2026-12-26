@@ -596,7 +596,7 @@ FRONT_TOPICS: list[dict] = [
         ),
         "body": (
             "Settings, Background tasks shows what the app is doing right now.\n"
-            "## Running jobs\n- Re-indexing, downloads, installs and search setup each show a progress bar.\n"
+            "## Running jobs\n- {name:rebuildSearch}, downloads, installs and search setup each show a progress bar.\n"
             "- A bar moves when steps cannot be counted; rows say how long and who started them.\n"
             "- Stop appears on jobs that can stop safely; finished jobs keep how long they took.\n"
             "- Every run, a chat answer or an Agent turn too, has its lines in a fold: what it searched, each tool it called, done; live while it runs.\n"
@@ -672,7 +672,7 @@ FRONT_TOPICS: list[dict] = [
             "## Check this computer\n- Check this computer runs the doctor.sh and doctor.bat checks: Python, free disk, port, model server, notes folder.\n"
             "- Also last launch, search model, web search (SearXNG) and other devices.\n"
             "- Each row has a tick, warning or cross, what to do, and a repair button where there is one.\n"
-            "- Repair buttons include Start SearXNG, Open Models and Re-index.\n"
+            "- Repair buttons include Start SearXNG, Open Models and Rebuild search index.\n"
             "## Reinstall and uninstall\n- Reinstall on next start rebuilds the app's Python environment, the same as reinstall.sh.\n"
             "- Notes, settings and models are not touched, and Cancel takes it back.\n"
             "- A copy from the installer has no environment to rebuild: its Repair shortcut is the way.\n"

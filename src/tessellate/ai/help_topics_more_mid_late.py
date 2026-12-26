@@ -30,7 +30,7 @@ MID_LATE_TOPICS.extend(
                 "A .js or .ts file with no syntax errors is also checked for likely mistakes, underlined as warnings.\n"
                 "## JavaScript and TypeScript\n- It flags a duplicate key, an assignment in a condition, code after a return and a duplicate case.\n"
                 "- It flags a comparison with NaN, and a typeof compared with a word it never gives.\n"
-                "## Python\n- A .py file that compiles is checked by Ruff once you install Python lint (Ruff) in Settings, Packages.\n"
+                "## Python\n- A .py file that compiles is checked by Ruff once you install {name:pkgLint} in Settings, Packages.\n"
                 "- It is a 3.7 MB download, 10 MB on disk. Unused imports, variables and undefined names are underlined.\n"
                 "- Ruff's own fix shows in the hover card where it has one.\n"
                 "- Format then lays a .py file out with Ruff's formatter; without it Format only trims line ends and offers the package.\n"

@@ -391,7 +391,7 @@
                     : packagesBulk("uninstall", removable, bundle.id),
               },
             ],
-            `More for the ${bundle.label} bundle`)
+            `More for ${bundle.label}`)
         );
         head.appendChild(actions);
         li.appendChild(head);

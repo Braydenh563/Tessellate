@@ -5,6 +5,7 @@
 // Nothing types a name of this table a second time (tests/test_names_table.py): it is written as a token,
 //   `{name:searchModels}`       the name as it stands on a label
 //   `{name:searchModels|low}`   the same inside a sentence
+//   `{name:pkgSpelling:Dutch}`  a name made for one of many: the word stands where the row has its %
 // - in the markup, on an element of its own: `data-say="{name:searchModels}"` for its text, `data-say-title`,
 //   `data-say-label` (aria-label) and `data-say-about` (aria-description), filled when the surface is built;
 // - in script, `appName.fill(text)`, or `appName.say(element, text)` when the element outlives the switch.
@@ -57,10 +58,27 @@
     "pkgTools": ["Tool calling without Ollama", "Tool calling without Ollama (needle)"],
     "pkgRunner": ["Built-in model runner", "Built-in model runner (llama-cpp-python)"],
     "pkgSpeakers": ["Speaker labels, engine", "Speaker labels, engine (sherpa-onnx)"],
-    "pkgSpeech": ["Speech detection, engine", "Speech detection, engine (onnxruntime)"]
+    "pkgSpeech": ["Speech detection, engine", "Speech detection, engine (onnxruntime)"],
+    "pkgReads": ["Browser-like web reads", "Browser-like web reads (curl_cffi)"],
+    "pkgText": ["Read text in pictures", "Read text in pictures (RapidOCR)"],
+    "pkgTextOther": ["Read text in pictures another way", "Read text in pictures another way (Tesseract)"],
+    "pkgPython": ["Run Python files", "Run Python files (Pyodide)"],
+    "pkgLint": ["Python lint", "Python lint (Ruff)"],
+    "pkgGrammar": ["A second grammar checker", "A second grammar checker (LanguageTool)"],
+    "pkgTranslate": ["Translate offline", "Translate offline (Bergamot, English to Spanish)"],
+    "pkgLocalModel": ["Built-in model", "Built-in model (Qwen2.5 0.5B Instruct)"],
+    "pkgSpeakerModels": ["Speaker labels, models", "Speaker labels, models (pyannote and WeSpeaker)"],
+    "pkgCaptions": ["Live captions, engine", "Live captions, engine (whisper.cpp)"],
+    "pkgCaptionsModel": ["Live captions, model", "Live captions, model (tiny.en)"],
+    "pkgVoiceEngine": ["Natural voice, engine", "Natural voice, engine (Piper)"],
+    "pkgVoiceEnglish": ["Natural voice, English", "Natural voice, English (LJ Speech)"],
+    "pkgSpeechModel": ["Speech detection, model", "Speech detection, model (Silero VAD)"],
+    "pkgSpelling": ["% spelling", "% spelling (Hunspell)"],
+    "pkgTranslateTo": ["Translate offline: %", "Translate offline: % (Bergamot)"],
+    "pkgTextIn": ["Read % in pictures", "Read % in pictures (RapidOCR)"]
   };
   const KEY = "technical-names";
-  const TOKEN = /\{name:(\w+)(\|low)?\}/g;
+  const TOKEN = /\{name:(\w+(?::[^{}|]+)?)(\|low)?\}/g;
   const PARTS = { say: null, sayTitle: "title", sayLabel: "aria-label", sayAbout: "aria-description" };
   const SELECTOR = "[data-say], [data-say-title], [data-say-label], [data-say-about]";
   //: A name that starts with a name of its own keeps its capital inside a sentence.
@@ -71,17 +89,18 @@
   const read = () => prefs.get(KEY) === "on";
   const technical = () => (shown ??= read());
 
-  const appName = (key) => TABLE[key][technical() ? 1 : 0];
-  const other = (key) => TABLE[key][technical() ? 0 : 1];
-  const fill = (text, name = appName) => text.replace(TOKEN, (_, key, lower) => (lower ? low(name(key)) : name(key)));
-  const keysIn = (text) => [...new Set([...(text ?? "").matchAll(TOKEN)].map((m) => m[1]))];
+  //: Both names of a key; none for a key that is not here, so a note called `{name:key}` keeps its own words.
+  const pairOf = (key) => {
+    const [row, word] = key.split(":");
+    return Object.hasOwn(TABLE, row) ? TABLE[row].map((name) => (word ? name.replace("%", word) : name)) : null;
+  };
+  const appName = (key) => pairOf(key)[technical() ? 1 : 0];
+  const other = (key) => pairOf(key)[technical() ? 0 : 1];
+  const fill = (text, name = appName) => text.replace(TOKEN, (as, key, lower) => (!pairOf(key) ? as : lower ? low(name(key)) : name(key)));
+  const keysIn = (text) => [...new Set([...(text ?? "").matchAll(TOKEN)].map((m) => m[1]).filter(pairOf))];
   const also = (keys) => `Also called ${keys.map(other).join(", ")}`;
 
-  //: One of a card's several: a package's two names differ by the library in brackets, so that alone is said.
-  const pair = (key) => {
-    const library = TABLE[key][1].startsWith(`${TABLE[key][0]} (`) && TABLE[key][1].slice(TABLE[key][0].length + 2, -1);
-    return library ? `${TABLE[key][0]}: ${library}` : `${appName(key)}: also called ${other(key)}`;
-  };
+  const pair = (key) => `${appName(key)}: also called ${other(key)}`;
 
   //: The words a control is described by, for a screen reader: `aria-describedby` needs an element, so each stands
   //: once in a hidden list at the end of the page. A control with a description of its own keeps it, in front.
@@ -91,7 +110,7 @@
     const own = control.dataset.sayAbout;
     if (own || control.getAttribute("aria-description")) ownAbout.set(control, own ? fill(own) : control.getAttribute("aria-description"));
     const about = ownAbout.get(control);
-    const id = about ? (control.dataset.also ??= `also-own-${(described += 1)}`) : `also-${keys.join("-")}`;
+    const id = about ? (control.dataset.also ??= `also-own-${(described += 1)}`) : `also-${keys.join("-").replace(/\W+/g, "-")}`;
     let line = document.getElementById(id);
     if (!line) {
       let list = document.getElementById("also-called");
@@ -141,7 +160,7 @@
     low: (key) => low(appName(key)),
     technical,
     //: Both names of every token in a text, for a search that has to find a thing by either.
-    both: (text) => keysIn(text).flatMap((key) => TABLE[key]).join(" "),
+    both: (text) => keysIn(text).flatMap(pairOf).join(" "),
     //: The same for everything an element holds, itself included.
     bothIn: (root) => [root, ...root.querySelectorAll(SELECTOR)]
       .map((el) => appName.both(`${el.dataset?.say ?? ""} ${el.dataset?.sayLabel ?? ""}`)).join(" ").trim(),
@@ -154,7 +173,8 @@
     },
     //: Any text into an element: one that names something follows the switch, the rest is plain text.
     put(el, text) {
-      if (!keysIn(text).length) el.textContent = text;
+      //: Asked first as plain text: every icon and label of a list goes through here (setLabel).
+      if (!`${text}`.includes("{name:") || !keysIn(text).length) el.textContent = text;
       else appName.say(el, text);
       return el;
     },

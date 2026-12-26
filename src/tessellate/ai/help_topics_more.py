@@ -1301,7 +1301,7 @@ HELP_GROUPS: list[tuple[str, tuple[str, ...]]] = [
         "timer", "calculator", "currency-rates", "count-words", "insert-template",
     )),
     ("Look and feel", (
-        "appearance", "appearance-panel", "themes", "simple-mode", "accessibility", "technical-names", "technical-names-more", "movable-panels",
+        "appearance", "appearance-panel", "themes", "simple-mode", "accessibility", "technical-names", "technical-names-more", "technical-names-packages", "movable-panels",
         "performance", "background-art",
         "statusbar", "companion", "companion-travel", "companion-remarks", "companion-habits", "companion-activities", "companion-throw", "screensaver", "screensaver-savers", "atlas-look", "faces",
     )),
@@ -1905,8 +1905,9 @@ TOPIC_META["ask-runs"] = {"title": "Asking about your runs", "path": "Chat"}
 #: L-general-8600: every thing with two names, read from the one table (core/names.py), so a new pair is listed by itself.
 def _names_from(first: str, until: str | None = None) -> str:
     """The pairs from one key up to another, a line each."""
-    keys = list(names.table())
-    return "".join("- {}: {}.\n".format(*names.table()[key]) for key in keys[keys.index(first) : keys.index(until) if until else None])
+    pairs = names.examples()
+    keys = list(pairs)
+    return "".join("- {}: {}.\n".format(*pairs[key]) for key in keys[keys.index(first) : keys.index(until) if until else None])
 
 
 MORE_TOPICS.append({
@@ -1929,17 +1930,29 @@ MORE_TOPICS.append({
 })
 MORE_TOPICS.append({
     "id": "technical-names-more",
-    "keywords": ("names of packages", "names on a board", "technical names of packages"),
+    "keywords": ("names on a board", "names in documents", "technical names on a board"),
     "body": (
         "The rest of the things with two names; Plain and technical names has the switch and the names in Settings.\n"
         "## Notes, reminders and the dashboard\n" + _names_from("copyNoteLink", "putBackChange")
-        + "## Documents and boards\n" + _names_from("putBackChange", "pkgPdf")
-        + "## Packages\n" + _names_from("pkgPdf", "pkgRunner")
-        + "## Engines\n" + _names_from("pkgRunner").rstrip()
+        + "## Documents and boards\n" + _names_from("putBackChange", "pkgPdf").rstrip()
     ),
     "badge": {"label": "Technical names", "section": "appearance", "target": "technical-names-toggle"},
+})
+MORE_TOPICS.append({
+    "id": "technical-names-packages",
+    "keywords": ("names of packages", "technical names of packages", "which library", "which libraries"),
+    "body": (
+        "What each package in Settings, Packages is called, and the program or model inside it.\n"
+        "## Files, voice and search\n" + _names_from("pkgPdf", "pkgRunner")
+        + "## Engines\n" + _names_from("pkgRunner", "pkgReads")
+        + "## Pictures, code and languages\n" + _names_from("pkgReads", "pkgLocalModel")
+        + "## Models and voices\n" + _names_from("pkgLocalModel", "pkgSpelling")
+        + "## One for each language\n" + _names_from("pkgSpelling").rstrip()
+    ),
+    "badge": {"label": "Packages", "section": "extras"},
 })
 TOPIC_META["technical-names"] = {"title": "Plain and technical names", "path": "Settings, Appearance, Technical names", "target": "technical-names-toggle"}
 TOPIC_META["technical-names-more"] = {
     "title": "More plain and technical names", "path": "Settings, Appearance, Technical names", "target": "technical-names-toggle",
 }
+TOPIC_META["technical-names-packages"] = {"title": "Names of packages", "path": "Settings, Packages"}

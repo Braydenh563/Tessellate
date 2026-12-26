@@ -899,7 +899,7 @@ filterLibraryImagesGallery.steps = {
     copyRef.addEventListener("click", async (event) => {
       event.stopPropagation();
       const markdown = `![${image.original_name}](${image.url})`;
-      if (await copyToClipboard(markdown)) toast("Copied. Paste it into a note.");
+      if (await copyToClipboard(markdown)) toast(voiceLine("done", "Copied. Paste it into a note"));
     });
 
     //: The description's own placeholder used to be a permanent row of every
