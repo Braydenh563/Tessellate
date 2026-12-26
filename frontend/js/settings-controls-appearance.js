@@ -178,12 +178,6 @@
     prefs.set("glass", "on");
     renderAppearance();
   }
-  wire("looks-new-toggle").addEventListener("change", (e) => {
-    if (e.target.checked) prefs.set("looks-new", "on");
-    else prefs.remove("looks-new");
-    enhanceSelect.groups?.scenes?.before(); // the graph's Layout list
-    renderAppearance();
-  });
   wire("glass-controls-toggle").addEventListener("change", (e) => {
     prefs.set("glass-controls", e.target.checked ? "on" : "off");
     if (e.target.checked) glassWake();

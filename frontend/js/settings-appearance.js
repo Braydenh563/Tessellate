@@ -46,11 +46,8 @@
       });
       holder.appendChild(button);
     }
-    const offered = offeredThemes();
     for (const card of holder.querySelectorAll(".theme-card")) {
       const { preset } = card.dataset;
-      //: The cell round a card, its eye in it, is made after the first draw (`decorateThemeCards`).
-      for (const box of [card, card.closest(".theme-card-cell")]) box?.classList.toggle("hidden", !offered.includes(preset));
       card.setAttribute("aria-pressed", String(preset === active));
       //: A card shows the mode that is on, light or dark.
       const colours = themeSwatch(THEME_PRESETS[preset]);
@@ -245,7 +242,6 @@
     say("perf-mode-hint", perfWhy);
     $("perf-mode-hint").classList.toggle("hidden", !perfWhy);
     $("glass-toggle").checked = appearancePref("glass") === "on";
-    $("looks-new-toggle").checked = prefs.get("looks-new", null) === "on";
     $("glass-controls-toggle").checked = appearancePref("glass-controls") === "on";
     if ($("page-wash-toggle")) $("page-wash-toggle").checked = appearancePref("page-wash") === "on";
     renderGlassRows();
@@ -295,7 +291,6 @@
     for (const [i, palette] of PALETTES.entries()) {
       const swatch = dark ? palette.dark : palette.light;
       const card = grid.children[i];
-      card.classList.toggle("hidden", !LOOK.offered("palette", palette.id, current));
       card.setAttribute("aria-pressed", String(palette.id === current));
       // The preview must show *its own* palette, so these are inline.
       const { style } = card.querySelector(".theme-preview");

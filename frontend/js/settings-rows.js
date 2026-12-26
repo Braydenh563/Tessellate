@@ -147,7 +147,6 @@
     { key: "progress-motion", id: "progress-motion" },
     { key: "show-thinking-words", id: "pref-show-thinking-words", on: "on", off: "off" },
     { key: "perf", id: "perf-mode" },
-    { key: "looks-new", id: "looks-new-toggle", on: "on", base: "off" },
     { key: "glass", id: "glass-toggle", on: "on", off: "off" },
     { key: "glass-controls", id: "glass-controls-toggle", on: "on", off: "off" },
     { key: "page-wash", id: "page-wash-toggle", on: "on", off: "off" },

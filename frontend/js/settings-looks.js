@@ -165,7 +165,7 @@
         return rest[Math.floor(next() * rest.length)];
       };
       return {
-        palette: choose(PALETTES.map((p) => p.id).filter((id) => LOOK.offered("palette", id, "")), current.palette),
+        palette: choose(PALETTES.map((p) => p.id), current.palette),
         accent: choose(ACCENTS.map((a) => a.name), current.accent),
         density: choose(["comfortable", "compact", "spacious"], current.density),
       };

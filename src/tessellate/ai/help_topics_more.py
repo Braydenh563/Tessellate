@@ -259,7 +259,7 @@ MORE_TOPICS: list[dict] = [
             "## Themes\n- Settings, Appearance.\n"
             "- Each theme tile shows four dots. Press the eye in its corner to try it, then Apply or Cancel.\n"
             "- Leaving Appearance or Settings cancels a preview.\n"
-            "- Random theme picks one for you, or save and switch your own. Show new looks lists twelve more, still being tried.\n"
+            "- Press Random theme for a whole theme at random, or save and switch your own.\n"
             "- Export look and Import look move one between devices as a JSON file. Import says what it skipped, with Undo.\n"
             "## Colour\n- It has Palette, Mode (light, dark or system), Accent colour or a custom one, and Accent per tab.\n"
             "- Also Page background and Build a scheme from one colour (or a picture): your own palette, Yours.\n"
