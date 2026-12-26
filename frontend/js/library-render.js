@@ -8,7 +8,6 @@ function renderLibrary(options) {
   const quiet = options?.quiet === true;
   const grid = $("library-grid");
   if (!grid) return;
-  watchLibraryColumns(grid);
   const query = ($("library-search")?.value || "").trim().toLowerCase();
   let items = libraryItems;
   // "meeting" isn't a real kind (item.kind is still "note"), a meeting note
@@ -110,34 +109,17 @@ function renderLibrary(options) {
   const generation = ++libraryRenderGen;
   const updateDOM = () => {
     if (generation !== libraryRenderGen) return;
-    //: Measured before the grid is emptied, never after: reading its width
-    //: forces a layout, and a layout of an empty grid clamps the section's
-    //: scroll to 0, which is how the Library came back from another tab at
-    //: the top every time (traced: the offset was still 400 when the tab
-    //: showed, then 0 on the re-render's first layout).
-    const cols = libraryColumnCount(grid);
     renderLibrary.rows.begin(`${libraryKind}|${query}|${libraryCurrentPage}|${libraryView()}`, grid);
     grid.replaceChildren();
     grid.classList.toggle("library-list", libraryView() === "list" || libraryKind === "activity");
-    libraryColumnsShown = cols;
-    grid.classList.toggle("library-columns", cols > 1);
-    const columns = [];
-    for (let c = 0; c < cols && cols > 1; c++) {
-      const col = document.createElement("div");
-      col.className = "library-col";
-      columns.push(col);
-    }
-    grid.append(...columns);
     rowActions.sameOnEvery(grid, items.map((item) => libraryCard.age(item))); // `.library-card-when`
     // Same incremental renderer the Notes list uses. The Library holds notes, documents, images, chats and
     // skills together, so it is the one list that can be larger than any single collection in the app.
-    //: In columns, card i goes to column i mod n and the renderer is handed an empty fragment for it, so a
-    //: chunk that lands later still deals its cards across the same columns in the same order.
     renderIncrementally(grid, items, (item, i) => {
       const card = renderLibrary.rows.row(libraryKeyOf(item), "", () => (item.day ? libraryLog.heading(item) : libraryCard(item)));
-      if (!columns.length) return card;
-      columns[i % columns.length].appendChild(card);
-      return document.createDocumentFragment();
+      //: A run of one time says it once (`.library-card-when-repeat`); a log line is its time.
+      card.classList.toggle("library-card-when-repeat", libraryKind !== "activity" && i > 0 && libraryCard.age(items[i - 1]) === libraryCard.age(item));
+      return card;
     }, {
       //: The first chunk is one screen's cards, not sixty (audit 1029 X15): sixty cards were 3,300 nodes built in one
       //: task (170 to 240ms at 4x CPU) when a 1440px window shows about a dozen; the frame pump below carries on
@@ -218,8 +200,6 @@ renderLibrary.empty = (items, query) => {
       createBtn.replaceChildren(...[...dockCreate.childNodes].map((n) => n.cloneNode(true)));
       createBtn.title = dockCreate.title;
     }
-    //: One Create at a time (unslop 1103, 18): the empty state's is the action while there is nothing, so the dock's steps aside, as Documents' does.
-    dockCreate?.classList.toggle("hidden", offerCreate && Boolean(dockCreate));
   }
   const bin = libraryKind === "archived" && !query;
   const fresh = !items.length && !query && !madeAnything && !bin;

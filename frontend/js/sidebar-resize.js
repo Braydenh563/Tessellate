@@ -490,6 +490,13 @@
       /* storage blocked */
     }
     if (foldedBefore && !layoutIsStacked() && !aside.classList.contains("sidebar-collapsed")) collapseBtn.click();
+    //: A panel with nothing in it yet rests folded (L-ui-modernisation-6966); the reader's own press is remembered and wins.
+    aside.restFolded = (folded) => {
+      const key = `sidebarCollapsed:${aside.id}`;
+      if (layoutIsStacked() || prefs.get(key, null) !== null || aside.classList.contains("sidebar-collapsed") === folded) return;
+      collapseBtn.click();
+      prefs.remove(key);
+    };
 
     //: What a folded sidebar shows (INBOX 425, the owner: the collapsed
     //: sidebars were "white plain"). A 48px column with one button in it read

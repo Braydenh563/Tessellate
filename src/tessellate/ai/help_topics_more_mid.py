@@ -343,7 +343,7 @@ MID_TOPICS.extend(
             ),
             "body": (
                 "Tidy is the broom in the Notes dock, beside the search help. Its number is how many things reviews found.\n"
-                "## Run a review\n- The overview lists all eleven reviews, each a rule with no AI, with a count. Empty ones come last.\n"
+                "## Run a review\n- The overview lists all eleven reviews, each a rule with no AI, with a count. Clear ones fold into one line that opens them.\n"
                 "- Press a row to open one, and back to return.\n"
                 "- Tick rows (each says why and what the button does), then press it. One Undo puts the batch back.\n"
                 "- A notice, {keys:undo} or Recent runs undo it.\n"
@@ -768,7 +768,7 @@ MID_TOPICS.extend(
                 "Library, Skills lists every skill.\n"
                 "## Find a skill\n- Filter All skills, Yours or Built-in, each with its count.\n"
                 "- The sort button (arrows) orders by Yours first, Name A to Z or Recently run.\n"
-                "- Each card says whether the skill Reads only or Changes notes, and how its last run went.\n"
+                "- A card says if it Changes notes and how its last run went; press it for its steps and tools.\n"
                 "## Edit and run\n- Run shows on the card you point at and is in its ⋯; so is Edit on your own.\n"
                 "- Duplicate copies any skill, built-in too, as your own. Delete has Undo.\n"
                 "- Settings, Skills is where a skill is written and edited.\n"

@@ -494,6 +494,7 @@
       button.className = "ghost small settings-reset-section";
       button.addEventListener("click", () => resetSettingSection(pane));
       bar.appendChild(button);
+      window.watchPaneHead?.(pane);
     }
     if (!button) return;
     button.hidden = !changed.length;

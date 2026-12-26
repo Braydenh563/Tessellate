@@ -171,11 +171,6 @@ function showSettingsSection(name, settle = false) {
   document.dispatchEvent(new Event("settings-section-shown")); // the jump row marks the top again (`paneTabsFollow`)
   currentSettingsSection = name;
   if (name === "about") window.loadChangelog?.(); // the 1 MB changelog is fetched with About, not every open (L-general-161)
-  //: After the jump list has followed the nav (phone-shell.js), say the pane's name once.
-  setTimeout(() => {
-    const jump = document.getElementById("settings-jump");
-    if (jump) window.echoSettingsPaneTitle?.(jump);
-  }, 0);
   // Part of the same back/forward stack every tab and sub-tab already lives
   // in (app.js's tabHistory): asked for directly. Safe to call on every
   // section switch, restores included: recordTabVisit no-ops both when
@@ -189,6 +184,8 @@ function showSettingsSection(name, settle = false) {
   enhanceAllSelects($(`settings-${name}`));
   ensureSettingsPaneTitle($(`settings-${name}`), name);
   ensureSettingsFoldAll($(`settings-${name}`));
+  window.echoSettingsPaneTitle?.(name);
+  window.watchPaneHead?.($(`settings-${name}`));
   //: Loaded on the first open of Settings (settings-find.js).
   if (typeof settingsSectionOpened === "function") settingsSectionOpened(name);
   //: The chosen pane's row keeps a row of room in the sidebar (INBOX 1696 e).
@@ -1553,9 +1550,9 @@ const PALETTES = [
   {
     id: "midnight",
     name: "Midnight",
-    note: "Deep navy and lamplight gold.",
-    light: { page: "linear-gradient(135deg,#eef1f8,#f4f2ec 45%,#eceff6)", card: "rgba(255,255,255,0.85)", accent: "#9a6a00", border: "rgba(20,28,51,0.15)" },
-    dark: { page: "linear-gradient(135deg,#0a0f1f,#0f1630 45%,#0b1226)", card: "rgba(22,30,56,0.85)", accent: "#f2c14e", border: "rgba(200,215,255,0.16)" },
+    note: "Deep navy and moonlight.",
+    light: { page: "linear-gradient(135deg,#eef1f8,#f4f2ec 45%,#eceff6)", card: "rgba(255,255,255,0.85)", accent: "#3b5b8c", border: "rgba(20,28,51,0.15)" },
+    dark: { page: "linear-gradient(135deg,#0a0f1f,#0f1630 45%,#0b1226)", card: "rgba(22,30,56,0.85)", accent: "#a9c4ee", border: "rgba(200,215,255,0.16)" },
   },
   {
     id: "rosewood",

@@ -33,7 +33,7 @@
     actions.className = "row empty-actions";
     const make = document.createElement("button");
     make.type = "button";
-    make.className = "small";
+    make.className = "ghost small";
     make.append(contactIcon("ph-plus"), " New contact");
     make.dataset.emptyAction = "new-contact";
     actions.appendChild(make);
@@ -212,8 +212,8 @@
     const all = body.contacts || [];
     const rows = contactFilters(all);
     nounCount.dock?.("library-contacts", rows.length, "contact", undefined, body.total || all.length);
-    //: With none, the empty state's New contact is the one button (as on Documents and Images).
-    if (!q) for (const id of ["contacts-new", "contacts-web"]) $(id)?.classList.toggle("hidden", !(body.total || all.length));
+    //: No web to see until someone is in it.
+    if (!q) $("contacts-web")?.classList.toggle("hidden", !(body.total || all.length));
     const { nodes, order } = contactItems(rows);
     list.replaceChildren(...(rows.length ? nodes : [q && body.total ? contactsNoMatch(q) : contactsEmpty()]));
     renderContacts.drawn?.(order, body.total || all.length, q);

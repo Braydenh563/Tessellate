@@ -26,6 +26,45 @@
     box.prepend(head);
   }
 
+  //: **A pane does not say its name twice** (L-ui-modernisation-8250): the chosen row of the list beside it
+  //: (the jump list on a phone) already does, so the pane's first h3 is marked `.jump-echo` and clipped, still a
+  //: heading to a screen reader. An h3 in a fold's summary is that fold's only name, so it stays (audit 1030 Y3).
+  //: Below 820px a title with its '?' stays: the '?' sits right after the words it explains (DESIGN.md).
+  const narrowPane = matchMedia("(max-width: 819.98px)");
+  narrowPane.addEventListener("change", () => window.echoSettingsPaneTitle?.(currentSettingsSection));
+  function echoSettingsPaneTitle(name) {
+    //: Written only when it changes: a remove and add on every call was two class mutations a key that marked the pane
+    //: stale for the search index (L-world-class-359). Never in the pane still on screen: it went down.
+    const head = document.querySelector(`#settings-${CSS.escape(name)} h3`);
+    const label = document.querySelector(`#settings-nav [data-section="${CSS.escape(name)}"]`)?.textContent.trim().toLowerCase();
+    const want = head && !head.closest("summary") && !(narrowPane.matches && head.parentElement.querySelector(":scope > [data-help-for]"))
+      && head.textContent.trim().toLowerCase() === label && head;
+    for (const h of document.querySelectorAll("#settings-modal h3.jump-echo")) if (!pageArrives.holds(h)) h.classList.toggle("jump-echo", h === want);
+    want && want.classList.toggle("jump-echo", true);
+  }
+
+  //: The head of a pane stands over its jump row (L-ui-modernisation-8250), so what is under it keeps clear of it:
+  //: the width of what the head still shows, as `--pane-head-w`. Watched, so "Collapse all" or "Reset 2 changes"
+  //: arriving moves the room with it. Call again after adding a control to the head.
+  const headRoom = new WeakMap();
+  function watchPaneHead(box) {
+    const dock = box?.querySelector(":scope > .dock.settings-pane-title");
+    if (!dock) return;
+    let job = headRoom.get(box);
+    if (!job) {
+      job = {
+        read: () => [...dock.querySelectorAll(":scope > .dock-identity > [data-help-for], :scope > .dock-actions, :scope > .settings-reset-section")]
+          .reduce((sum, el) => sum + (el.offsetWidth ? el.offsetWidth + 8 : 0), 0),
+        write: (width) => {
+          box.classList.toggle("pane-head-over", width > 0);
+          observeSize.vars(box, { "--pane-head-w": `${width}px` });
+        },
+      };
+      headRoom.set(box, job);
+    }
+    for (const el of dock.querySelectorAll(":scope > .dock-identity > [data-help-for], :scope > .dock-actions, :scope > .settings-reset-section")) observeSize(el, job);
+  }
+
   //: The section's own scrolling ancestor. Shared with the back/forward
   //: history (navigation.js), which remembers where in a section you were.
   //: Asked on every scroll event of a section (navigation.js), so the walk, a computed style
@@ -232,6 +271,8 @@
     const help = wrap.querySelector(":scope > .fold-help");
     const slot = wrap.querySelector(":scope > details > summary .fold-help-slot");
     if (!help || !slot || !slot.checkVisibility()) return null;
+    //: A clipped head (`fold-echo`) has no slot to stand over: the '?' keeps the group's corner, from the stylesheet.
+    const clipped = slot.closest("summary").offsetWidth <= 2;
     const box = wrap.getBoundingClientRect();
     const at = slot.getBoundingClientRect();
     const layoutWidth = parseFloat(getComputedStyle(wrap).width);
@@ -241,9 +282,9 @@
     const top = `${(at.top - box.top) / scale}px`;
     const left = `${(at.left - box.left) / scale}px`;
     return () => {
-      help.style.top = top;
-      help.style.left = left;
-      help.style.right = "auto";
+      help.style.top = clipped ? "" : top;
+      help.style.left = clipped ? "" : left;
+      help.style.right = clipped ? "" : "auto";
     };
   }
 
@@ -499,5 +540,5 @@
     onSurface("settings", () => { for (const [name, entry] of SURFACES) if (entry.parent === "settings") onSurface(name, run); });
   }
 
-  Object.assign(window, { ensureSettingsPaneTitle, fillSettingsSection, renderJobOverview });
+  Object.assign(window, { echoSettingsPaneTitle, ensureSettingsPaneTitle, watchPaneHead, fillSettingsSection, renderJobOverview });
 })();
