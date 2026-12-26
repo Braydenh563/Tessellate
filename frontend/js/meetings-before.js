@@ -16,8 +16,9 @@
       method: "POST",
       body: JSON.stringify({ line: item.line, text: item.words, done }),
     });
-    const put = async (key, content) => {
-      if (saved.before !== saved.content) await apiJson(`/entries/${entryId}`, { method: "PUT", body: JSON.stringify({ content }) });
+    //: Over the text this tick left, or the server refuses it: a note edited since keeps that edit.
+    const put = async (key, content, base_hash) => {
+      if (saved.before !== saved.content) await apiJson(`/entries/${entryId}`, { method: "PUT", body: JSON.stringify({ content, base_hash }) });
       for (const r of saved.reminders) await apiJson(`/reminders/${r.id}`, { method: "PUT", body: JSON.stringify({ ...r[key], restore: true }) });
       await told();
     };
@@ -25,7 +26,8 @@
     const label = `${done ? "Ticked" : "Unticked"} “${item.text}”`;
     //: A repeating one is never finished by its tick: its reminder rolls on, and the box stays open.
     const next = saved.next_due && parseServerTime(saved.next_due).toLocaleDateString(undefined, { weekday: "short", day: "numeric", month: "short" });
-    offerUndo(label, next ? `Done, next on ${next}.` : `${label}.`, () => put("before", saved.before), () => put("after", saved.content));
+    const undo = () => put("before", saved.before, saved.content_hash);
+    offerUndo(label, next ? `Done, next on ${next}.` : `${label}.`, undo, () => put("after", saved.content, saved.before_hash));
   }
 
   //: An action item's box, for its row in the sheet.

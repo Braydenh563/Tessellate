@@ -173,3 +173,15 @@ def test_unticking_in_tasks_reopens_the_last_reminder_and_only_that(client, sess
     assert [(r["before"], r["after"]) for r in answer["reminders"]] == [({"done": True}, {"done": False})]
     states = {r["due_at"][:10]: r["done"] for r in client.get("/reminders").json()}
     assert states == {"2026-08-03": True, "2026-08-09": False}
+
+
+def test_an_undo_pressed_after_the_note_was_edited_again_is_refused(client):
+    client.post("/entries", json={"content": "# Trip\n\n- [ ] Book the ferry"})
+    saved = client.post("/note-tasks/1/tick", json={"line": 2, "text": "Book the ferry", "done": True}).json()
+    client.put("/entries/1", json={"content": saved["content"] + "\n\nThe ferry is at nine."})
+    late = client.put("/entries/1", json={"content": saved["before"], "base_hash": saved["content_hash"]})
+    assert late.status_code == 409
+    client.put("/entries/1", json={"content": saved["content"]})
+    undone = client.put("/entries/1", json={"content": saved["before"], "base_hash": saved["content_hash"]})
+    assert undone.status_code == 200
+    assert undone.json()["content_hash"] == saved["before_hash"]

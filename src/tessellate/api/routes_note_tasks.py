@@ -23,6 +23,7 @@ from tessellate.ai import promises_read
 from tessellate.core.save_lock import one_save_at_a_time
 from tessellate.entry.schemas import EntryUpdate
 from tessellate.core import clock, config, deps
+from tessellate.core.content_hash import content_hash
 from tessellate.core.database import Entry
 from tessellate.core.deps import get_session
 from tessellate.entry import editing, manager, manager_text, private_space, task_follow, task_lines
@@ -221,7 +222,10 @@ def tick(
     elif back := task_follow.reopened(reminder_repo.on_note(session, entry.id), body.text):
         moved = [_change(back, {"done": True}, {"done": False})]
         session.commit()
-    out = {**_one(session, entry), **texts, "reminders": moved}
+    #: Each body's hash goes as the other's `base_hash`: an Undo pressed after the note was edited again is refused,
+    #: not laid over that edit.
+    hashes = {"before_hash": content_hash(texts["before"]), "content_hash": content_hash(texts["content"])}
+    out = {**_one(session, entry), **texts, **hashes, "reminders": moved}
     if rolls:
         out["next_due"] = next(m["after"]["due_at"] for m in moved if "due_at" in m["after"])
     return out
