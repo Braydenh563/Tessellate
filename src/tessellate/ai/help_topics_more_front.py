@@ -254,13 +254,18 @@ FRONT_TOPICS: list[dict] = [
         "id": "faces",
         "keywords": (
             "avatar", "avatars", "generated face", "profile picture", "face looks",
+            "costume", "costumes", "describe yourself", "anime avatar", "avatar builder",
             "avatar animation", "faces follow", "follow the pointer", "persona face",
             "dashboard mark", "faces", "blinking", "my face",
         ),
         "body": (
             "Every person, persona and chat gets a generated face, drawn from its name.\n"
             "- A name with a mood (\"sleepy wizard\") or an animal gets that face. Each name keeps the same one.\n"
-            "## Your own face\n- Set it in Settings, Profile, Your look: Shuffle redraws it, Choose parts yourself sets each part.\n"
+            "## Your own face\n- Settings, Profile, Your look. The companion has the same builder when it is a face of its own.\n"
+            "- Describe yourself takes plain words: \"a fox samurai with a lantern\", \"Thor with pink hair\". No model is needed.\n"
+            "- Costumes holds heroes of myth, story and work. Naming a film, show or game picks one in its spirit, not a copy.\n"
+            "- Shuffle dresses it in things that go together and keeps what you picked. In a costume it changes only the face, hair and build.\n"
+            "- Choose parts yourself sets each part, from kind of figure to shoes, and its colour.\n"
             "## Settings\n- In Settings, Appearance, Atlas and faces, Avatar animation (Always, On hover, Off) sets blinking and moods.\n"
             "- Faces follow the pointer turns eyes and heads toward your mouse.\n"
             "- Face looks sets hair, brows and jaw: Neutral, Masculine or Feminine, never read from a name.\n"
@@ -279,8 +284,8 @@ FRONT_TOPICS: list[dict] = [
         "body": (
             "Settings, Profile is you, kept on this computer.\n"
             "- Your name shows in the greeting and on your mark.\n"
-            "- Your look is a face drawn from your name; Shuffle redraws it.\n"
-            "- Back to my name's own undoes that, and Choose parts yourself sets each part.\n"
+            "- Your look is a figure drawn from your name. Describe it, pick a costume, Shuffle it, or choose its parts yourself.\n"
+            "- Back to my name's own undoes that.\n"
             "- Atlas reads About me only while \"Let Atlas read your name and About me\" is on.\n"
             "- Delete my profile data clears it; answers just get less personal.\n"
             "- Telling Atlas \"call me Sam\" sets Your name for you."

@@ -385,6 +385,23 @@ def test_the_avatar_style_round_trips_and_refuses_anything_but_names(client):
         assert client.put("/preferences", json={"avatar_style": bad}).status_code == 422, bad
 
 
+def test_the_wider_wardrobe_is_kept_and_only_what_was_picked_comes_back(client):
+    # L-general-8500: a costume, a kind and each new part and colour.
+    from tessellate.api.routes_settings import AvatarStyle
+
+    new = [name for name in AvatarStyle.model_fields if name not in {"variant", "mood", "hair", "outfit", "hat", "eyewear", "hand", "look", "skin", "hairtone"}]
+    assert len(new) == 18
+    style = {"variant": 0, **{name: "teal" for name in new}}
+    assert client.put("/preferences", json={"avatar_style": style}).status_code == 200
+    got = client.get("/preferences").json()["avatar_style"]
+    assert {name: got[name] for name in style} == style
+    assert client.put("/preferences", json={"avatar_style": {"costume": "thor", "kind": ""}}).status_code == 200
+    got = client.get("/preferences").json()["avatar_style"]
+    assert got["costume"] == "thor"
+    assert not set(new) - {"costume"} & set(got)
+    assert client.put("/preferences", json={"avatar_style": {"costume": "Thor!"}}).status_code == 422
+
+
 def test_a_retired_avatar_part_is_dropped_on_write_and_on_read(client):
     # INBOX 426 w (90.png, 73.png): a style saved before the rude gesture
     # was taken out still carried hand "middlefinger", and Your look's

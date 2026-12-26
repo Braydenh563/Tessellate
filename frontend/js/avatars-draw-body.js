@@ -98,11 +98,10 @@
     };
     hairUnder(back, backHair);
     if (creature?.mane) {
-      const mane = creature.mane === "rainbow" ? null : creature.mane;
-      if (mane) {
+      if (creature.mane !== "rainbow") {
         for (let i = 0; i < 12; i += 1) {
           const a = (Math.PI * 2 * i) / 12;
-          make("circle", { cx: 32 + Math.cos(a) * 27, cy: 28 + Math.sin(a) * 24, r: 8, fill: mane, stroke: nmMix(mane, "#000000", 0.45), "stroke-width": LW }, back);
+          make("circle", { cx: 32 + Math.cos(a) * 27, cy: 28 + Math.sin(a) * 24, r: 8, fill: creature.mane, stroke: nmMix(creature.mane, "#000000", 0.45), "stroke-width": LW }, back);
         }
       }
     }

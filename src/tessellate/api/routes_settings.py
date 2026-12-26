@@ -107,6 +107,10 @@ class AvatarStyle(BaseModel):
 RETIRED_AVATAR_PARTS: dict[str, frozenset[str]] = {"hand": frozenset({"middlefinger"})}
 
 
+#: The parts of the wider wardrobe. A style names some twenty of them, nearly always one or two, so an empty one is not sent.
+_NEW_AVATAR_PARTS = frozenset(list(AvatarStyle.model_fields)[list(AvatarStyle.model_fields).index("kind") :])
+
+
 def _clean_avatar_style(raw: object) -> dict:
     """A saved style as it may be drawn now: only the parts, each a valid
     word and not retired. A key that is no part, or a value that fails the
@@ -121,7 +125,7 @@ def _clean_avatar_style(raw: object) -> dict:
             value = getattr(AvatarStyle(**{name: raw[name]}), name)
         except ValueError:
             continue
-        if value == "" and raw[name] != "":
+        if value == "" and (raw[name] != "" or name in _NEW_AVATAR_PARTS):
             continue
         clean[name] = value
     return clean
