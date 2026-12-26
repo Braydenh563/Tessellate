@@ -7,6 +7,7 @@ below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
 
+- Mind map: the topic's strip sits centred just over (or under) it and covers no other topic; on a phone it takes the tool bar's place while a topic is chosen.
 - Mind map: a topic with a picture is a 160 wide, 16:9 card with its title under it, so it no longer towers over its siblings.
 - Mind map on touch: the chosen topic's parent shows its fold arrow too.
 - Mind map and board stamps: the second "..." beside each stamp is gone; right-click, hold, or press Shift+F10 on a stamp for Remove one and Clear all.

@@ -933,6 +933,7 @@ TAIL_TOPICS.extend(
                 "- Hold Alt on the ring to remove instead of add.\n"
                 "- Double-click a line to label it.\n"
                 "- A selected topic's bar has colour, text size (S to XL), Text, Shape and Branch line, each with previews and a reset.\n"
+                "- The bar stands just over or under its topic; on a phone it takes the tool bar's place.\n"
                 "- Drag the square on its bottom right corner to resize it; hold Shift as you drag to scale its text with it.\n"
                 "- Pick several topics (drag round them, or Shift-click) to change colour, bold, tasks, fold or add a shared summary.\n"
                 "- A topic's menu has Summarise this branch: a few sentences about everything under it go into the topic's note, yours to change or keep.\n"

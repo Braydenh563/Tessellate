@@ -1,6 +1,7 @@
-"""A picture topic on a calm map is 16:9 and 160 wide with its title under it (L-mindmap-6402).
-Source text: the drawn box is measured in the browser sweep; these pin the pair that draws it
-and the server's thumbnail box for it."""
+"""Source text: the drawn box is only measurable in a browser.
+
+A picture topic on a calm map is 16:9 and 160 wide with its title under it (L-mindmap-6402).
+These pin the pair that draws it and the server's thumbnail box for it."""
 
 from pathlib import Path
 
