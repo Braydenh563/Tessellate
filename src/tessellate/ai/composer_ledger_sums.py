@@ -32,12 +32,16 @@ _CURRENCY = (
 )
 
 
+_NOTES = {"fivers": 5, "tenners": 10, "twenties": 20, "fifties": 50}
+
+
 def normal(question: str) -> str:
     """The words in one spelling: digits for numbers, a sign on money."""
     low = " ".join(question.lower().replace("’", "'").split())
     for pattern, to in _SPELLINGS[:8]:
         low = re.sub(pattern, to, low)
     low = said(low)
+    low = re.sub(r"\b(\d+) (fivers|tenners|twenties|fifties)\b", lambda m: f"£{int(m[1]) * _NOTES[m[2]]}", low)
     for pattern, to in _SPELLINGS[8:]:
         low = re.sub(pattern, to, low)
     for pattern, to in _CURRENCY:
@@ -53,6 +57,7 @@ _PEOPLE = (
     (rf"\b(?:me|myself) and (?:my )?(\d+) (?:other )?{_OTHERS}\b", 1),
     (r"\b(?:between )?(?:me|myself) and my (?:partner|wife|husband|brother|sister|mate|friend|flatmate)\b", 0),
     (r"\b(?:between |among )?(?:the )?(\d+) of us\b", 0),
+    (r"\b(?:me|myself) and (?!\d)[a-z]+(?= (?:split|share[ds]?|are splitting|went halves|are going halves)\b)", 0),
     (r"\b(?:between|among|amongst) (\d+)(?: people| friends)?\b", 0),
     (r"\b(?:for )?(\d+) (?:people|ways)\b", 0),
 )
@@ -122,7 +127,7 @@ class Entry:
 
 
 _CUT = re.compile(r"(?<!\d)\.|\.(?!\d)|[;?!:,]| (?:and|plus|then|but|so|if|while) ")
-_PACKS = r"(?:trays?|boxes|box|packs?|bags?|packets?|tins?|crates?|cartons?|rows?|bunches)"
+_PACKS = r"(?:trays?|boxes|box|packs?|bags?|packets?|tins?|crates?|cartons?|rows?|bunches|tables|shelves|teams|groups)"
 _PRODUCT = re.compile(rf"(?<![\d.£])(\d+) {_PACKS} of (\d+) (?P<noun>[a-z]+(?: (?!(?:for|to|and|in|on|of|at|we|i|then)\b)[a-z]+)?)")
 _PER = r"(?: (?:each(?: way)?|apiece|an? [a-z]+|per [a-z]+))"
 _LINES = (
@@ -130,7 +135,7 @@ _LINES = (
     re.compile(rf"(?<![\d.£:])(?P<n>{_N}) (?:[a-z'-]+ ){{0,5}}?(?:for|costing|cost) (?P<p>{_MONEY}){_PER}"),
     re.compile(rf"(?<![\d.£:])(?P<n>{_N}) (?:[a-z'-]+ ){{0,4}}?(?P<p>{_MONEY}) (?:each|apiece)\b"),
 )
-_HELD = re.compile(r"\b(?:got paid|paid me|gave me|sent me|earn\w*|made|won|i(?:'ve| have)? got(?! (?:a|an|the|some)\b)|(?:had|have)(?! (?:a|an|the|some|to)\b)|start\w* with|budget|in (?:the|my) (?:account|bank|wallet|purse|jar|pot)|(?:on|onto) (?:the|my) card|put|loose|more|extra|tips?)\b")
+_HELD = re.compile(r"\b(?:got paid|paid me|gave me|sent me|earn\w*|made|won|i(?:'ve| have)? got(?! (?:a|an|the|some)\b)|(?:had|have)(?! (?:a|an|the|some|to)\b)|start\w* with|budget|i get(?! (?:a|an|the|there|home|back)\b)|in (?:the|my) (?:account|bank|wallet|purse|jar|pot)|(?:on|onto) (?:the|my) card|put|loose|more|extra|tips?)\b")
 _GONE = re.compile(r"\b(?:spent|spend|gave|owed?|went|took|sold|drank|ate|used|lost|bought)\b")
 _OUT = re.compile(r"\b(?:bill|cost\w*|for|was|is|are|came|comes|quot\w*|says|rent|paid|pay|on)\b")
 #: A figure counting these is no amount of money or things.
@@ -154,10 +159,15 @@ def _line(clause: str, sign: str) -> Entry | None:
     return None
 
 
+_TAKEN_OFF = re.compile(rf"\bvoucher off\b|\bcoupon\b|£{_N} off\b|£{_N} (?:voucher|discount) off\b")
+
+
 def _single(clause: str, sign: str, before: str) -> Entry | None:
     if _NOT_AN_AMOUNT.search(clause):
         return None
     value = float(re.search(_N, clause)[0])
+    if _TAKEN_OFF.search(clause):
+        return Entry("off", -value, _cash(value, sign))
     if re.search(r"\bgave me\b|\bgot paid\b", clause) or _HELD.search(clause) and not re.search(r"\btip\b(?!s)", clause):
         part, strong = "held", not re.search(r"\b(?:tips?|loose|more|extra)\b", clause)
     elif _GONE.search(clause):
@@ -182,7 +192,7 @@ def _entry(clause: str, sign: str, before: str) -> Entry | None:
 _A_COUNT = re.compile(rf"(?<![£\d.]){_N} (?!(?:is|was|as|less|this|its|his|plus)\b)[a-z]+s\b")
 
 
-def _entries(low: str, sign: str) -> list[Entry] | None:
+def _entries(low: str, sign: str, counting: bool) -> list[Entry] | None:
     made: list[Entry] = []
     for clause in _CUT.split(low):
         if not re.search(r"\d", clause):
@@ -190,7 +200,7 @@ def _entries(low: str, sign: str) -> list[Entry] | None:
         entry = _entry(clause.strip(), sign, made[-1].part if made else "")
         if entry is None:
             return None
-        if not entry.noun and "×" not in entry.shown and _A_COUNT.search(clause) and not _PRODUCT.search(low):
+        if not entry.noun and "×" not in entry.shown and _A_COUNT.search(clause) and not (counting or _PRODUCT.search(low)):
             return None
         made.append(entry)
     return made or None
@@ -201,8 +211,8 @@ def _entries(low: str, sign: str) -> list[Entry] | None:
 _ASKS = {
     "change": r"\bchange\b|\bget(?:ting)? back\b",
     "left": r"\bleft(?: ?over)?\b|\bremain\w*|\btaking home\b",
-    "each": r"\beach\b|\bapiece\b|\bpersons? share\b|\bper (?:person|head)\b|\beveryone\b|\bmy share\b|\bdo (?:i|we) (?:owe|send|pay)\b|\b(?:i|we) (?:owe|send)\b",
-    "total": r"\btotal\b|\ball ?together\b|\bin all\b|\bcome to\b|\bcost me\b|\b(?:did|do) i (?:make|pay|spend|earn)\b|\bhow (?:much|many) (?:is (?:that|it)|altogether)\b",
+    "each": r"\beach\b|\bmy half\b|\bapiece\b|\bpersons? share\b|\bper (?:person|head)\b|\beveryone\b|\bmy share\b|\bdo (?:i|we) (?:owe|send|pay)\b|\b(?:i|we) (?:owe|send)\b",
+    "total": r"\btotal\b|\ball? ?together\b|\bin all\b|\bcome to\b|\bcost me\b|\b(?:did|do) i (?:make|pay|spend|earn)\b|\bhow (?:much|many) (?:is (?:that|it)|altogether)\b",
 }
 _ASKING = re.compile(r"\?|\b(?:what|whats|how much|how many)\b|\b(?:change|total|left|each)\W*$")
 #: Words that change a sum in a way no reader here follows.
@@ -228,13 +238,13 @@ class Story:
 
 def _sum_said(entries: list[Entry], sign: str) -> tuple[float, str]:
     total = sum(e.value for e in entries)
-    shown = " + ".join(e.shown for e in entries)
+    shown = " + ".join(e.shown for e in entries if e.part != "off") + "".join(f" − {e.shown}" for e in entries if e.part == "off")
     one = len(entries) == 1 and "×" not in shown
     return total, "" if one else f"{shown} = {_cash(total, sign)}"
 
 
 def _change(story: Story) -> str | None:
-    if not story.paid or story.heads or any(e.part == "held" for e in story.entries):
+    if not story.paid or story.heads or any(e.part != "spent" for e in story.entries):
         return None
     total, working = _sum_said(story.entries, story.sign)
     total = round(total * story.factor, 2)
@@ -248,14 +258,15 @@ def _change(story: Story) -> str | None:
 def _left(story: Story) -> str | None:
     held = [e for e in story.entries if e.part == "held"]
     spent = [e for e in story.entries if e.part == "spent"]
-    if not held or not spent or story.paid or story.heads or story.factor != 1:
+    if not held or not spent or len(held) + len(spent) != len(story.entries) or story.paid or story.heads or story.factor != 1:
         return None
     left = round(sum(e.value for e in held) - sum(e.value for e in spent), 2)
     if left < 0:
         return None
     noun = next((e.noun for e in held if e.noun), "")
     shown = " + ".join(e.shown for e in held) + " − " + " − ".join(e.shown for e in spent)
-    return f"**{_cash(left, story.sign)}{f' {noun}' if noun else ''} left**. {shown} = {_cash(left, story.sign)}."
+    lead = f"**{_cash(left, story.sign)}{f' {noun}' if noun else ''} left**" if story.sign or noun else f"**{_cash(left, story.sign)}** left"
+    return f"{lead}. {shown} = {_cash(left, story.sign)}."
 
 
 def _total(story: Story) -> str | None:
@@ -278,6 +289,8 @@ def _total(story: Story) -> str | None:
 
 def _shared(story: Story, total: float, working: str) -> str:
     each = total / story.heads
+    if not story.sign and "how many" in story.low and total % story.heads:  # things are not cut up
+        return f"**{_plain(total // story.heads)} each, with {_plain(total % story.heads)} left over**. {_cash(total, '')} ÷ {story.heads}."
     about = "about " if abs(each * 100 - round(each * 100)) > 1e-6 else ""
     lead = f"Total {_cash(total, story.sign)}, " if "total" in story.wanted else ""
     part = _cash(round(each, 2), story.sign)
@@ -286,6 +299,8 @@ def _shared(story: Story, total: float, working: str) -> str:
 
 
 def _solve(story: Story) -> str | None:
+    if not story.heads and "total" in story.wanted:  # "what do i pay" with nobody to share it with is the whole
+        story.wanted = story.wanted - {"each"}
     if "change" in story.wanted:
         return _change(story)
     if "left" in story.wanted:
@@ -370,7 +385,9 @@ def _poured(low: str, heads: int) -> str | None:
         return None
     wet, unit = held[2].startswith("l"), asked[1] or asked[2]
     into = _INTO.search(low)
-    parts = int(into[1]) if into else heads
+    guests = None if into or heads else re.search(r"\bfor (\d+) (?:kids|children|guests|friends|adults)\b", low)
+    parts = int((into or guests)[1]) if into or guests else heads
+    into = into or guests
     rest = low.replace(held[0], " ", 1).replace(into[0] if into else "", " ", 1)
     if wet != unit.startswith("m") or parts < 2 or into and heads or re.search(r"\d", rest):
         return None
@@ -379,7 +396,11 @@ def _poured(low: str, heads: int) -> str | None:
     return f"**{'about ' if each % 1 else ''}{_plain(round(each))} {small} each**. {_plain(float(held[1]) * 1000)} {small} ÷ {parts} = {_plain(each)} {small}."
 
 
+_PRICED_BY = re.compile(rf"(?P<p>£{_N}) (?:a|per) (?P<u>night|ticket|game|lesson|session)\b(?P<mid>[^\d?]*?)(?P<n>\d+) (?P=u)s\b")
+
+
 def _story(low: str) -> str | None:
+    low = _PRICED_BY.sub(r"\g<n> \g<u>s at \g<p> a \g<u> \g<mid>", low)  # the price said before the count
     wanted = _wanted(low)
     text, heads = _people(low)
     if heads < 0:
@@ -394,7 +415,7 @@ def _story(low: str) -> str | None:
     paid = 0.0
     if "change" in wanted:
         text, paid = _tender(text)
-    entries = _entries(text, sign)
+    entries = _entries(text, sign, not sign and "how many" in low)
     if not entries:
         return None
     return _solve(Story(low, sign, entries, heads, factor, rate_said, paid, wanted))

@@ -88,6 +88,33 @@ SUMS = [
     ("its 9am in london, what time is it for my friend in tokyo", [r"6(:00)? ?pm"]),
     ("meeting is half past 2 in the afternoon in new york, what time is that in london", [r"7:30 ?pm"]),
     ("if its noon in paris whats the time in sydney", [r"10(:00)? ?pm"]),
+    # a second set, written after the reader and scored before any fix (17 of 30, none answered wrongly)
+    ('ordered 3 pizzas at £9.99 each and paid with two twenties, whats my change', [r'10\.03']),
+    ('my taxi was £14.50 and i gave the driver a twenty, what change should he give me', [r'£5\.50']),
+    ('4 of us went bowling, lanes were £32 and shoes £10, how much each', [r'10\.50']),
+    ('me and dave split a £45 takeaway, whats my half', [r'22\.50']),
+    ('had £500 saved, paid 120 for the bike and 35 for a helmet, what remains', [r'£345']),
+    ('the shopping came to 43.20 and i had a £5 voucher off, what do i pay', [r'38\.20']),
+    ('2 adults at £15 and 3 kids at £8, how much altogether', [r'£54']),
+    ('i worked 7 hours at £10 an hour on saturday and 5 hours at £12 an hour on sunday, what did i earn', [r'£130']),
+    ('swimming is £4.20 a go and i go 3 times a week, what does that cost a month', [r'54\.60']),
+    ('netflix is £10.99 a month whats that over a year', [r'131\.88']),
+    ('we need 5 tables of 8 chairs, how many chairs altogether', [r'\b40\b']),
+    ('a box of 24 chocolates shared between 6 of us, how many each', [r'\b4\b']),
+    ('3 litres of squash for 12 kids how many ml each', [r'250']),
+    ("the hotel is £85 a night and we're staying 3 nights, whats the total", [r'£255']),
+    ('train is £23.40 return, i go 4 days a week, what is that a week', [r'93\.60']),
+    ('bill is £72 add 12.5% service and split 3 ways, how much each', [r'£27']),
+    ('how tall is 172 cm in feet and inches', [r"5 ?(ft|feet|foot|')\s*(7|8)"]),
+    ('she says shes 5ft 4, what is that in centimetres?', [r'162|163']),
+    ('recipe wants 8 oz of flour, what is that in grams', [r'22[67]']),
+    ('my car says 100 kmh in miles per hour please', [r'62']),
+    ('its 30 degrees celcius there, what is that in farenheit', [r'86']),
+    ('the flight is 7 hours 50 minutes and takes off at 11:15pm, when does it land', [r'7:05 ?am']),
+    ('i leave at 8:45 and the drive takes 50 minutes, what time do i get there', [r'9:35']),
+    ('its 8pm in london what time is it in los angeles', [r'12(:00)? ?pm|noon']),
+    ('3 weeks from 20th december 2026 is what date', [r'10 January 2027']),
+    ('i spent 3 hours 10 on the essay and 2 hours on the slides, how many minutes is that', [r'\b310\b']),
 ]
 
 LEFT_ALONE = [
@@ -111,6 +138,8 @@ LEFT_ALONE = [
     "remind me to pay the 40 pounds on friday",
     "the meeting is at 3 and i have 2 kids, can you help",
     "i need to lose 10 pounds before june",
+    'i bought a coat for £80 last week and its lovely',
+    'how much have i spent on the car this year',
 ]
 
 
