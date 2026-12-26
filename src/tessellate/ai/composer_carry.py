@@ -141,6 +141,8 @@ def named_act(question: str, person: str) -> str:
 _OFFSET_ACT = lazy_compile(
     r"^(?:please )?(?:(?:can|could) you )?remind me (?P<n>a|an|one|two|three|four|five|six|\d{1,2}) (?P<unit>day|week|month|year)s? (?P<way>before|after)"
     r"(?: (?:it|that|then|the day))?\W*$", re.I)
+#: "when does my passport expire" asks about "my passport expires", said as a fact to be reminded of.
+_DOES_VERB = lazy_compile(r"(?P<verb>expire|start|end|renew|open|close|begin|finish|arrive|leave|happen|run)(?P<out> out)?$", re.I)
 _ASKED_WHEN = lazy_compile(r"^when(?:['’]s| is| are| was| do| does)\s+(?P<what>.+?)\W*$", re.I)
 
 
@@ -162,7 +164,10 @@ def offset_act(question: str, day: str, ask: str) -> str:
             at = date(year, month + 1, min(at.day, monthrange(year, month + 1)[1]))
     except (ValueError, OverflowError):
         return question
-    return f"remind me on {at.day} {at:%B} {at.year} about {what['what']}"
+    about = what["what"]
+    if re.match(r"when does\b", ask.strip(), re.I):
+        about = _DOES_VERB.sub(lambda m: m["verb"] + ("es" if m["verb"].lower().endswith("sh") else "s") + (m["out"] or ""), about)
+    return f"remind me on {at.day} {at:%B} {at.year} about {about}"
 
 
 def of_person(question: str, thing: str, notes: list[tuple[int, str]]) -> tuple[str, int] | None:
