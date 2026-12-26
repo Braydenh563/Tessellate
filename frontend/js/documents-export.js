@@ -170,6 +170,8 @@ details.callout[open] > .callout-head::before { content: "\\25BE\\2002"; }
 .md-toc-depth-3 { padding-left: 3.6em; }
 .doc-caption { text-align: center; color: var(--muted); font-size: 0.9em; }
 .doc-caption-label { font-weight: 600; margin-right: 0.4em; }
+.md-footnotes.is-endnotes { border-top: 0; padding-top: 0; }
+.doc-endnotes-head { color: var(--ink); }
 .doc-xref.is-missing { font-style: italic; }
 .doc-ref-list { margin: 1.5em 0; }
 .doc-ref-head { margin: 0 0 0.4em; color: var(--muted); font-size: 0.8em; text-transform: uppercase; letter-spacing: 0.04em; }

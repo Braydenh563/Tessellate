@@ -91,10 +91,25 @@
     return box;
   };
 
+  //: Endnotes are the notes under a heading: the writer's own "Notes" or "Endnotes" with nothing under it, else one
+  //: added here.
+  function endnotes(container) {
+    const notes = container.querySelector("section.md-footnotes");
+    if (!notes) return;
+    const own = [...container.querySelectorAll("h1, h2, h3, h4, h5, h6")].find((head) => {
+      const next = head.nextElementSibling;
+      return /^(?:end)?notes$/i.test(head.textContent.trim()) && (!next || next === notes || /^H[1-6]$/.test(next.tagName));
+    });
+    notes.classList.add("is-endnotes");
+    if (own) own.after(notes);
+    else notes.prepend(el("h4", "doc-endnotes-head", "Endnotes"));
+  }
+
   //: `body` is the document without its properties, `text` the whole of it. The renderer is given `text` of the answer,
   //: and `finish` runs on what it drew. One line in, one line out, so every line number stays.
   function forPage(body, text = body) {
-    if (!Refs.ANY.test(body)) return { text: body, finish() {} };
+    const atEnd = Refs.notesAtEnd(text);
+    if (!Refs.ANY.test(body)) return { text: body, finish: atEnd ? endnotes : () => {} };
     const found = Refs.scan(body);
     const lines = body.split("\n");
     const hidden = Refs.masked(lines);
@@ -180,6 +195,7 @@
         else if (block?.caption) captioned(holder, block.caption);
       }
       container.docRefJump ||= jump(container);
+      if (atEnd) endnotes(container);
     }
 
     function captioned(holder, one) {

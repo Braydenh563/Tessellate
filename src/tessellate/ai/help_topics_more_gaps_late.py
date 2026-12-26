@@ -189,6 +189,8 @@ GAPS_LATE_TOPICS.append(
             "- End it with ^a-name to point at it. The name is hidden until you are on the line.\n"
             "## Cross-references\n- [[#^a-name]] reads Figure 2, the heading's words or the number of a list line, and jumps there.\n"
             "- [[#^a-name|your words]] keeps your words. Reference not found means the line it named is gone.\n"
+            "## Endnotes\n- The property notes: end heads the footnotes Endnotes, at the end of the document.\n"
+            "- Your own Notes or Endnotes heading, with nothing under it, takes them instead.\n"
             "## Lists and index\n- [List of figures], [List of tables] and [Index] on a line of their own draw there.\n"
             "- [Bibliography: key1, key2] lists those sources only, in the document's citation style.\n"
             "- %%index: owls%% marks a place for the index, and %%index: birds, owls%% a sub-entry. Marks never show."

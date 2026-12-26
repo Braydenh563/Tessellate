@@ -116,3 +116,9 @@ def test_a_document_with_none_of_it_is_handed_back_untouched() -> None:
 def test_the_editor_contents_read_headings_without_their_ids_or_marks() -> None:
     cm = (ROOT / "frontend" / "js" / "documents-cm.js").read_text(encoding="utf-8")
     assert "mdTocEntries(docCommentStrip(docBlockStripIds(docStr(doc))))" in cm
+
+
+@node
+def test_notes_stand_at_the_foot_unless_the_properties_say_end() -> None:
+    texts = ["---\nnotes: end\n---\nx", '---\ntags: a\nnotes: "end"\n---\n', "---\nnotes: foot\n---\n", "notes: end\n", "---\ntitle: x\n---\nnotes: end\n"]
+    assert _js("given.texts.map((t) => R.notesAtEnd(t))", texts=texts) == [True, True, False, False, False]

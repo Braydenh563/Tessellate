@@ -18345,6 +18345,13 @@ button.library-image-text:is(:hover, :focus-visible) {
   font-size: var(--text-sm);
   color: var(--muted);
 }
+.md-footnotes.is-endnotes {
+  border-top: 0;
+  padding-top: 0;
+}
+.doc-endnotes-head {
+  color: var(--ink);
+}
 .doc-ref-at {
   scroll-margin-block: var(--space-9);
 }
