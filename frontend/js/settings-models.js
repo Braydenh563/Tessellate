@@ -775,7 +775,17 @@
     openModelHardwareForm($("suggested-hardware-form").classList.contains("hidden"));
   });
   SURFACES.wire("hardware-cancel", "click", () => openModelHardwareForm(false));
-  SURFACES.wire("hardware-reset", "click", () => saveModelHardware({}));
+  //: "Use detected": each corrected figure can be kept.
+  async function resetModelHardware() {
+    const set = modelHw.data?.override || {};
+    const items = [["ram_gb", "Memory (RAM)", "detected_ram_gb"], ["vram_gb", "Graphics memory (VRAM)", "detected_vram_gb"]]
+      .filter(([key]) => set[key] !== undefined && set[key] !== null)
+      .map(([key, label, detected]) => ({ key, label, detail: `${set[key]} GB, back to the detected ${modelHw.data[detected] || 0} GB` }));
+    const picked = await askReset("Use the detected memory", items, { go: "Use detected", same: "The detected figures are already in use." });
+    if (!picked) return;
+    saveModelHardware(Object.fromEntries(Object.entries(set).filter(([key]) => !picked.includes(key))));
+  }
+  SURFACES.wire("hardware-reset", "click", resetModelHardware);
   SURFACES.wire("suggested-hardware-form", "submit", (event) => {
     event.preventDefault();
     const ram = parseFloat($("hardware-ram").value);
@@ -803,12 +813,15 @@
     if (modelCustom && !catalogued.has(modelCustom.name)) wanted.set(modelCustom.name, modelCustom.info);
     const cards = [];
     for (const [name, info] of wanted) {
+      //: Once it is here its size is known, so the card says that and not that it will be known later.
+      const here = (status.installed_models || []).find((m) => m.size && modelSame(m.name, modelInstalledName(name, status)));
       const model = {
         name,
         custom: true,
         kind: "custom",
         fit: "unknown",
-        detail: info ? `${info.title}. ${info.detail}` : "A download you started.",
+        detail: !info ? "A download you started." : here ? `${info.title}.` : `${info.title}. ${info.detail}`,
+        ...(here && { size: modelBytes(here.size), size_source: "measured" }),
         good_for: [],
       };
       cards.push(modelCardFor(model, status));

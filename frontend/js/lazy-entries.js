@@ -19,10 +19,10 @@ const LAZY_MODULES = {
   noteHistory: ["/js/note-history.js"],
   //: The chart maker (ask-chart.js).
   chartMaker: ["/css/utilities-lazy.css", "/js/sheets-selects-late.js", "/js/ask-chart.js"],
-  askHistory: ["/js/capture-ask-late.js", "/js/status-late.js", "/js/notes-list-late.js", "/js/timeline-late.js", "/js/notes-list-view-late.js", "/js/chat-attach-late.js", "/js/note-cards-late.js", "/js/citation-peek.js", "/js/shell-reminders-late.js", "/js/entry-card.js", "/js/answer-kit.js", "/js/answer-cite.js", "/js/answer-ground.js", "/js/answer-tools.js", "/js/ask-history.js", "/js/sheets-selects-late.js", "/js/ask-chart.js"],
+  askHistory: ["/js/capture-ask-late.js", "/js/status-late.js", "/js/notes-list-late.js", "/js/timeline-late.js", "/js/notes-list-view-late.js", "/js/chat-attach-late.js", "/js/note-cards-late.js", "/js/citation-peek.js", "/js/shell-reminders-late.js", "/js/entry-card.js", "/js/answer-kit.js", "/js/answer-cite.js", "/js/answer-sources.js", "/js/answer-ground.js", "/js/answer-tools.js", "/js/ask-history.js", "/js/sheets-selects-late.js", "/js/ask-chart.js"],
   //: The Ask box's Use AI switch (ask-compose.js), preloaded below.
   wikiPeek: ["/js/capture-ask-late.js", "/js/citation-peek.js", "/js/wiki-peek.js"],
-  askCompose: ["/css/ask-compose-lazy.css", "/js/capture-ask-late.js", "/js/status-late.js", "/js/chat-late.js", "/js/notes-list-late.js", "/js/timeline-late.js", "/js/notes-list-view-late.js", "/js/chat-attach-late.js", "/js/note-cards-late.js", "/js/chat-agent-late.js", "/js/citation-peek.js", "/js/shell-reminders-late.js", "/js/entry-card.js", "/js/answer-kit.js", "/js/answer-cite.js", "/js/answer-ground.js", "/js/answer-tools.js", "/js/ask-compose.js", "/js/ask-digest.js", "/js/ask-browser.js"],
+  askCompose: ["/css/ask-compose-lazy.css", "/js/capture-ask-late.js", "/js/status-late.js", "/js/chat-late.js", "/js/notes-list-late.js", "/js/timeline-late.js", "/js/notes-list-view-late.js", "/js/chat-attach-late.js", "/js/note-cards-late.js", "/js/chat-agent-late.js", "/js/citation-peek.js", "/js/shell-reminders-late.js", "/js/entry-card.js", "/js/answer-kit.js", "/js/answer-cite.js", "/js/answer-sources.js", "/js/answer-ground.js", "/js/answer-tools.js", "/js/ask-compose.js", "/js/ask-digest.js", "/js/ask-browser.js"],
   //: Notes, Questions (questions-view.js), behind two stand-ins.
   questionsView: ["/css/questions-lazy.css", "/js/capture-ask-late.js", "/js/questions-view.js"],
   //: Notes, Goals (goals-view.js).
@@ -89,7 +89,7 @@ const LAZY_MODULES = {
   //: The search box, Find anything, and its saved searches (search.js's header).
   search: ["/css/search-lazy.css", "/js/chat-attach-late.js", "/js/notes-list-view-late.js", "/js/search.js", "/js/sheets-selects-late.js", "/js/search-kinds.js"],
   //: Atlas the Guide as a chat (help-chat.js's header), on first ask.
-  helpChat: ["/css/help-chat-lazy.css", "/js/capture-ask-late.js", "/js/status-late.js", "/js/notes-list-late.js", "/js/timeline-late.js", "/js/notes-list-view-late.js", "/js/chat-attach-late.js", "/js/note-cards-late.js", "/js/citation-peek.js", "/js/shell-reminders-late.js", "/js/entry-card.js", "/js/answer-kit.js", "/js/answer-cite.js", "/js/answer-ground.js", "/js/answer-tools.js", "/js/help-chat.js", "/js/help-chat-stream.js"],
+  helpChat: ["/css/help-chat-lazy.css", "/js/capture-ask-late.js", "/js/status-late.js", "/js/notes-list-late.js", "/js/timeline-late.js", "/js/notes-list-view-late.js", "/js/chat-attach-late.js", "/js/chat-agent-late.js", "/js/note-cards-late.js", "/js/citation-peek.js", "/js/shell-reminders-late.js", "/js/entry-card.js", "/js/answer-kit.js", "/js/answer-cite.js", "/js/answer-sources.js", "/js/answer-ground.js", "/js/answer-tools.js", "/js/help-chat.js", "/js/help-chat-stream.js"],
   //: Atlas's mood cues and bold small-size brows (atlas.js `atlasSheet`).
   atlasFaces: ["/css/atlas-lazy.css"],
   undoKit: ["/js/undo-kit.js"],
@@ -139,6 +139,7 @@ const LAZY_MODULES = {
     "/js/documents-prose-grammar.js",
     "/js/documents-prose-suggest.js",
     "/js/documents-prose-fill.js",
+    "/js/cite-engine.js", "/js/documents-cite.js",
     "/js/documents-spell.js",
     "/js/documents-languagetool.js",
     "/css/print-lazy.css", "/js/print-pages.js", "/js/documents-print.js",
@@ -203,6 +204,7 @@ Object.assign(LAZY_MODULES, {
   quickNote: ["/js/notes-list-late.js", "/js/quick-note-files.js", "/js/quick-note.js", "/js/chat-keep.js", "/js/router-overlays.js", "/js/chat-ghost.js", "/js/composer-lint.js", "/js/toast-place.js"],
   //: The one way a file goes into the Library: its Upload, Create, the palette, a drop and a paste (library-add-files.js).
   libraryAdd: ["/js/library-add-files.js"],
+  resetAsk: ["/css/reset-ask.css", "/js/reset-ask.js"],
   //: Every listener inside the Settings window, awaited on first open: settings-controls.js and its siblings (L-world-class-914), listed here because app.js is at its gzip cap.
   settingsControls: ["/css/settings-controls-lazy.css", "/css/row-edit.css", "/js/row-edit.js", "/js/status-late.js", "/js/settings-panes-late.js", "/js/ai-tools-late.js", "/js/settings-late.js", "/js/chat-agent-late.js", "/js/settings-prefs.js", "/js/settings-controls.js", "/js/settings-controls-data.js", "/js/settings-templates.js", "/js/settings-drafts.js", "/js/settings-controls-lan.js", "/js/settings-looks.js", "/js/settings-appearance.js", "/js/settings-controls-maintenance.js", "/js/settings-controls-panes.js", "/js/settings-log.js", "/js/settings-pane-tools.js", "/js/settings-sections.js", "/js/settings-controls-appearance.js", "/js/settings-controls-learned.js", "/js/settings-controls-adapt.js", "/js/settings-controls-about.js"],
   //: The six flat palettes' rules, fetched as text and adopted (ai-tools.js `fetchLookCss`), and your own palette's maker.
@@ -433,7 +435,7 @@ Object.assign(LAZY_MODULES, {
   //: The model badge's spec panel, editing an answer, a note's Explain row, the extract preview's Save, dictation, the phone ⋯ sheet, Clear all (gesture-kit.js's header).
   gestureKit: ["/js/media-late.js", "/js/sheets-selects-late.js", "/js/gesture-kit.js"],
   //: One chat turn (chat-turn.js): `sendChatMessage` awaits it; the chat box's focus warms it.
-  chatTurn: ["/js/capture-ask-late.js", "/js/notes-list-late.js", "/js/status-late.js", "/js/timeline-late.js", "/js/notes-list-view-late.js", "/js/chat-attach-late.js", "/js/note-cards-late.js", "/js/chat-agent-late.js", "/js/citation-peek.js", "/js/shell-reminders-late.js", "/js/entry-card.js", "/js/answer-kit.js", "/js/answer-cite.js", "/js/answer-ground.js", "/js/answer-tools.js", "/js/chat-turn.js", "/js/chat-turn-stream.js", "/js/chat-turn-after.js", "/js/chat-turn-agent.js", "/css/page-aside-lazy.css", "/js/page-aside.js", "/js/chat-aside.js"],
+  chatTurn: ["/js/capture-ask-late.js", "/js/notes-list-late.js", "/js/status-late.js", "/js/timeline-late.js", "/js/notes-list-view-late.js", "/js/chat-attach-late.js", "/js/note-cards-late.js", "/js/chat-agent-late.js", "/js/citation-peek.js", "/js/shell-reminders-late.js", "/js/entry-card.js", "/js/answer-kit.js", "/js/answer-cite.js", "/js/answer-sources.js", "/js/answer-ground.js", "/js/answer-tools.js", "/js/chat-turn.js", "/js/chat-turn-stream.js", "/js/chat-turn-after.js", "/js/chat-turn-agent.js", "/css/page-aside-lazy.css", "/js/page-aside.js", "/js/chat-aside.js"],
   //: A note card's ... menu rows (entry-menu.js): the first press awaits it, a pointer over a card warms it.
   entryMenu: ["/js/note-cards-late.js", "/js/chat-agent-late.js", "/js/entry-menu.js"],
   //: The Boards & maps gallery on its own (boards-gallery.js; INBOX 1772): it paints before the board code has run.
@@ -509,7 +511,7 @@ Object.assign(LAZY_MODULES, {
   //: The Timeline (timeline.js, timeline-scrubber.js; L-general-153): its tab's first press brings it.
   timeline: ["/js/timeline.js", "/js/timeline-rows.js", "/js/timeline-scrubber.js", "/css/page-aside-lazy.css", "/js/page-aside.js", "/js/timeline-aside.js"],
   //: The popup agent (palette.js; L-general-153): Ctrl+K, the status bar's agent button and the drop of files come with the first gesture; what boot reads synchronously is palette-boot.js.
-  palette: ["/js/palette.js"],
+  palette: ["/js/chat-agent-late.js", "/js/palette.js"],
   //: The "/" and "[[" menu (editor.js; L-general-153): the first selection bar, inline AI or note box brings it, as does the library bundle; editor-boot.js is what boot reads.
   editor: ["/js/picture-name.js", "/js/editor.js"],
   //: Saving a note and watching it get filed (capture-save.js; L-general-153): the first Save, Ctrl+Enter or filing watch brings it.
@@ -651,6 +653,8 @@ installStandIns({
   captureUpload: ["handleFileUpload", "commitCaptureImages", "uploadStagedFiles"],
   heldFiles: ["heldFilesKeep", "keepWords"],
   libraryAdd: ["addLibraryFiles"],
+  //: The one question every reset asks (reset-ask.js).
+  resetAsk: ["askReset"],
 });
 //: On their way before the first picture is pasted, as app.js's own list of these is.
 whenScriptsLoaded().then(() => setTimeout(() => ["captureUpload", "heldFiles", "vault"].forEach(ensureModule), 3000));

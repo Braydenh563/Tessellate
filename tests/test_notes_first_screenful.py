@@ -35,7 +35,7 @@ def test_other_words_in_the_search_box_draw_a_screenful_not_every_row_built_befo
     const listedNoteIds = () => [], noteEngine = { jumpId: null }, appState = { get: () => 4 };
     const scrollEdgeLastState = { get: () => scrolled }, notesScroller = () => ({});
     const list = { querySelectorAll: () => [1, 2, 3].map((id) => ({ dataset: { id } })), replaceChildren() {} };
-    const draw = () => { const keep = resetNoteList(list); return [[...keep], keep.lead]; };
+    const draw = () => { return [...resetNoteList(list)]; };
     """
     body = """
     clearTimeout(rowEnterTimer);
@@ -49,12 +49,12 @@ def test_other_words_in_the_search_box_draw_a_screenful_not_every_row_built_befo
     return { same, typed, again, below };"""
     rows = [1, 2, 3, 4]
     assert run(function("notes-list-view.js", "resetNoteList"), stands, body) == {
-        "same": [rows, False],
-        "typed": [[4], True],  # the open note's row is still built
-        "again": [rows, False],
-        "below": [rows, False],  # scrolled down, the reader's rows stay
+        "same": rows,
+        "typed": [4],  # the open note's row is still built
+        "again": rows,
+        "below": rows,  # scrolled down, the reader's rows stay
     }
-    assert "(keep.lead && i < first) || keep.has(item[0].id)" in function("notes-list.js", "renderWindowed")
+    assert "i < first || keep.has(item[0].id)" in function("notes-list.js", "renderWindowed")
 
 
 @pytest.mark.skipif(not shutil.which("node"), reason="needs node")

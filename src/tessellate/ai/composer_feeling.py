@@ -10,10 +10,10 @@ from __future__ import annotations
 import re
 from datetime import datetime
 
+from tessellate.ai.realise import say_day
 from tessellate.ai.composer_study import Ctx, Reply, _link
 from tessellate.core.lazyre import lazy_compile
 from tessellate.core.sentence_end import SENTENCE_GAP
-from tessellate.core.calendar_words import localised_days
 
 _ASKS = lazy_compile(
     r"^(?:so\s+|and\s+)?how\s+(?:am\s+i|have\s+i\s+been|was\s+i|did\s+i\s+feel|do\s+i\s+feel)(?:\s+(?:feeling|doing))?"
@@ -31,7 +31,7 @@ def asks(question: str) -> bool:
 
 def _line(said: str, note: dict) -> str:
     made = note.get("created_at")
-    when = localised_days(f", {made.strftime('%A')} {made.day} {made.strftime('%B')}") if isinstance(made, datetime) else ""
+    when = f", {say_day(made)}" if isinstance(made, datetime) else ""
     return f"- {said}{when}, from {_link(note)}."
 
 

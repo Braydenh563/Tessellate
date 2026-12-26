@@ -113,7 +113,7 @@ def test_a_reminder_to_do_a_thing_is_still_made(talk):
 
 
 @pytest.mark.parametrize("turns, said", [
-    ("how long until the car mot expires", "The Car MOT expires in 112 days (16 weeks), on Wednesday 3 February."),
+    ("how long until the car mot expires", "The Car MOT expires in 112 days (16 weeks), on Wednesday 3 February 2027."),
     ("when does my passport expire | how long until it expires", "The passport expires in 243 days"),
     ("how long until my passport expires", "Your passport expires in 243 days"),
     ("how long until my passport runs out", "Your passport runs out in 243 days"),

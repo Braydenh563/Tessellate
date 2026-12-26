@@ -147,11 +147,11 @@ def settings_file(page, ask) -> str:  # noqa: ANN001
     settings(page, "data", "settings-file-export")
     said = "() => document.querySelector('#settings-file-status').textContent"
     if ask("/health")["desktop"]:  # the window writes it to the exports folder; a browser downloads it
-        before = {f["name"] for f in ask("/files/exports")["files"]}
+        before = {f["filename"] for f in ask("/files/exports")["files"]}
         page.click("#settings-file-export")
         until(lambda: "Exported" in page.evaluate(said), 30, "Export settings saying what it wrote")
         now = ask("/files/exports")
-        new = [f["name"] for f in now["files"] if f["name"] not in before]
+        new = [f["filename"] for f in now["files"] if f["filename"] not in before]
         need(len(new) == 1, f"the exports folder has {new} new after Export settings")
         file = Path(now["path"]) / new[0]
     else:
@@ -223,6 +223,9 @@ def speech(to: Path) -> bytes:
     with wave.open(str(wav)) as w:
         need(w.getsampwidth() == 2 and w.getnchannels() == 1, f"the voice spoke in {w.getparams()}")
         sound, rate = np.frombuffer(w.readframes(w.getnframes()), np.int16), w.getframerate()
+    loud = int(np.abs(sound.astype(np.int32)).max(initial=0))
+    print(f"the voice said {len(sound) / rate:.1f} s, its loudest sample {loud} of 32767", flush=True)
+    need(len(sound) > rate and loud > 1000, "the voice here spoke silence, so the captions have nothing to hear")
     at = np.arange(0, len(sound), rate / 16000)  # espeak speaks at 22 kHz
     return np.interp(at, np.arange(len(sound)), sound).astype(np.int16).tobytes()
 
@@ -237,7 +240,7 @@ def caption(ask, sound: bytes) -> str:  # noqa: ANN001
     ended = ask(f"/voice/captions/{run['id']}/stop", {"save": True})
     took, long = time.time() - began, len(sound) / 2 / run["sample_rate"]
     lost = [word for word in HEARD if word not in ended["text"].lower()]
-    need(not lost, f"{lost} not heard; the captions say {ended['text']!r}")
+    need(not lost, f"{lost} not heard; the captions say {ended['text']!r} ({ended.get('error') or 'no reason given'})")
     need(ended["entry_id"], "Stop kept no note")
     return f"{run['model']} wrote {ended['text']!r} for {long:.1f} s of speech in {took:.1f} s"
 

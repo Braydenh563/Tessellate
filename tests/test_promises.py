@@ -241,6 +241,15 @@ def test_a_promise_that_is_a_box_is_ticked_in_its_note(client, session, write):
     assert "- [ ] Tom to approve the second invoice" in client.get(f"/entries/{note}").json()["content"]
 
 
+def test_a_box_is_found_whichever_of_a_jobs_wordings_is_tried_first(session, write):
+    """The wordings come from a set, so their order is any: the second one was matched against nothing."""
+    from tessellate.entry import task_ticks
+
+    said = "Tom to approve the second invoice"
+    for wordings in (["Approve the second invoice", said], [said, "Approve the second invoice"]):
+        assert task_ticks.tick_task(session, write(5, f"Actions\n\n- [ ] {said}"), wordings, True, lambda a, b: False)
+
+
 def test_a_mark_goes_with_its_note_and_holds_none_of_its_words(client, session, write):
     note = write(5, "I owe Tom the figures.")
     client.post(f"/promises/{_only(client)['id']}", json={"state": "done"})

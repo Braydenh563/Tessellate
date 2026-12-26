@@ -43,6 +43,10 @@ globalThis.window = globalThis;
 globalThis.graphLayout = { scenes: ["galaxy", "brain", "islands", "city", "spiral", "ocean"] };
 const picker = new El("select");
 picker.value = "city";
+picker.options = graphLayout.scenes.map((value) => ({ value, hidden: false }));
+globalThis.newLooks = null;
+globalThis.prefs = { get: (key) => (key === "looks-new" ? newLooks : null) };
+__LOOK__
 globalThis.document = {
   documentElement: { dataset: { theme: "light" } },
   createElement: (tag) => new El(tag),
@@ -79,7 +83,9 @@ async function drain() { await tick(); while (idle.length) await moment(); }
 
 def _run(body: str) -> object:
     source = (JS_DIR / "graph-scene-menu.js").read_text(encoding="utf-8")
-    script = PAGE + source + f"\n(async () => {{ const out = {{}}; {body}\n process.stdout.write(JSON.stringify(out)); }})();"
+    boot = (JS_DIR / "theme-boot.js").read_text(encoding="utf-8")
+    look = boot[boot.index("const LOOK = {") : boot.index("\n};", boot.index("const LOOK = {")) + 3]
+    script = PAGE.replace("__LOOK__", look) + source + f"\n(async () => {{ const out = {{}}; {body}\n process.stdout.write(JSON.stringify(out)); }})();"
     return json.loads(subprocess.run(["node", "-e", script], capture_output=True, text=True, check=True, timeout=30).stdout)
 
 
@@ -153,6 +159,18 @@ const pick = (value) => { picker.value = value; picker.listeners.change(); retur
 out.back = [enhanceSelect.groups.scenes.before(), pick("ocean"), pick("tree"), pick("city"), pick("brain")];
 """)
     assert out["back"] == ["force", "force", "tree", "tree", "tree"]
+
+
+def test_the_new_scenes_are_listed_once_asked_for_and_the_one_in_use_always() -> None:
+    out = _run("""
+const listed = () => { enhanceSelect.groups.scenes.before(); return picker.options.filter((o) => !o.hidden).map((o) => o.value); };
+picker.value = "force"; out.off = listed();
+picker.value = "city"; out.worn = listed();
+newLooks = "on"; picker.value = "force"; out.on = listed();
+""")
+    assert out == {"off": ["galaxy", "brain"], "worn": ["galaxy", "brain", "city"], "on": ["galaxy", "brain", "islands", "city", "spiral", "ocean"]}
+    graph = (JS_DIR.parent / "surfaces" / "graph.html").read_text(encoding="utf-8")
+    assert re.findall(r'<option value="(\w+)" hidden>', graph) == ["islands", "city", "spiral", "ocean"], "off before the file has run"
 
 
 def test_a_layout_set_without_a_change_is_the_way_back_too() -> None:

@@ -268,7 +268,6 @@ function resetNoteList(list) {
   resetNoteList.words = noteSearch;
   const keep = new Set(other ? [] : [...list.querySelectorAll(":scope > li[data-id]:not(.row-shell)")].map((li) => Number(li.dataset.id)));
   for (const id of [noteEngine.jumpId, appState.get("note")]) if (id != null) keep.add(id);
-  keep.lead = other || !keep.size;
   clearTimeout(rowEnterTimer);
   rowEnterTimer = setTimeout(() => { rowEnterIds = null; }, 1000);
   list.replaceChildren();

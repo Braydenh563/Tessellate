@@ -236,7 +236,7 @@ const noteEngine = {
     return null;
   },
   bodyIds(query) {
-    query.asked ??= [...query.words, ...query.phrases.map((p) => `"${p}"`), ...query.exclude.map((w) => `-${w}`)].join(" ");
+    query.asked ??= [...query.words, ...query.phrases.map((p) => `"${p}"`), ...query.exclude.map((w) => `-${w}`)].join(query.any ? " OR " : " ");
     return noteEngine.literal(noteEngine.body, query.asked, noteEngine.bodyAnswered);
   },
   //: The same match for a picker's words (the `[[` and `@` menus, Attach notes): `redraw` runs when it lands. A name no
@@ -407,7 +407,9 @@ function parseNoteQuery(raw) {
     query.phrases.push(phrase.toLowerCase().trim());
     return " ";
   });
-  for (const token of remainder.split(/\s+/)) {
+  //: The shouted `NOT word` and `OR` or `|`, as Find anything reads them (`search/query_habits.py`): lowercase stays a word.
+  query.any = /(?<!\S)(?:OR|\|)(?!\S)/.test(remainder);
+  for (const token of remainder.replace(/(?<!\S)NOT\s+(?=\S)/g, "-").split(/(?<!\S)(?:OR|\|)(?!\S)|\s+/)) {
     if (!token) continue;
     const lower = token.toLowerCase();
     const tagCountMatch = TAG_COUNT_RE.exec(lower);
@@ -435,6 +437,7 @@ function parseNoteQuery(raw) {
     } else if (lower.startsWith("-") && lower.length > 1) query.exclude.push(lower.slice(1));
     else query.words.push(lower);
   }
+  query.any &&= query.words.length + query.phrases.length; //: `tag:a OR tag:b` has no words to choose between
   return query;
 }
 
@@ -537,7 +540,7 @@ function matchesSearch(entry) {
     if (!ids || !ids.has(entry.id)) return false;
   }
   // A private note's words are not searchable anywhere (/search, finder, ?q= answer none), so the filter agrees.
-  const { content, tags, category, haystack } = noteFold(entry);
+  const { tags, category, haystack } = noteFold(entry);
 
   // A tag: or cat: filter is a statement about which notes count at all.
   //: A tag matches whole, or as the parent of a nested one (`tag:home`
@@ -587,7 +590,7 @@ function matchesSearch(entry) {
   //: whole text: a note is in when either finds it, and a server still asking, or failed, leaves the rows' own
   //: answer, never every note. A `-word` can be past a clipped row's preview, so there the server decides.
   const served = noteEngine.bodyIds(query);
-  const held = !unwanted && query.phrases.every((phrase) => content.includes(phrase)) && query.words.every((word) => haystack.includes(word));
+  const held = !unwanted && [...query.phrases, ...query.words][query.any ? "some" : "every"]((word) => haystack.includes(word));
   return Boolean(served?.has(entry.id)) || (held && !(served && entry.content_truncated && query.exclude.length));
 }
 
@@ -1772,9 +1775,10 @@ function renderWindowed(list, items, buildItem, { keep, afterChunk, settled, gro
   });
   noteWindow.win = win;
   noteWindow.fill = win.fill;
-  //: A redraw builds the rows built before it, the note jumped to or edited, or the first screenful.
+  //: The first screenful is always built, so a row new at the top is not an empty shell that grows under the pointer; a
+  //: redraw also builds the rows built before it and the note jumped to or edited.
   const first = windowRows.firstScreenful(notesViewMode, innerWidth, innerHeight, NOTE_WINDOW.first);
-  win.add(list, items, (item, i) => (keep.lead && i < first) || keep.has(item[0].id));
+  win.add(list, items, (item, i) => i < first || keep.has(item[0].id));
   noteWindow.masonry?.changed();
   afterChunk?.();
 }

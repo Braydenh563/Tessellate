@@ -280,15 +280,34 @@
     }
   }
 
+  //: The offer is a row above the list, so it comes and goes only while the list is off screen (L-general-6362: a late
+  //: `/tidy` answer pushed every row down under the pointer). True when it now waits for that.
+  let offScreen = null;
+  function waitsForList(list) {
+    if (!list.offsetParent || !list.querySelector(":scope > li[data-id]")) return false;
+    offScreen ||= new IntersectionObserver(([seen]) => {
+      if (seen.isIntersecting) return;
+      offScreen.disconnect();
+      offScreen = null;
+      shelvesOffer(openTidySheet.unfiled || 0);
+    });
+    offScreen.observe(list);
+    return true;
+  }
+
   //: The Notes tab's offer, from the count `tidyBadge` already reads: shown
   //: while enough notes have no category, closed for the session by its cross.
   function shelvesOffer(unfiled) {
+    openTidySheet.unfiled = unfiled;
     const list = document.getElementById("entry-list");
     let notice = document.getElementById("shelves-offer");
     if (!list || unfiled < OFFER_AT || dismissed()) {
-      notice?.remove();
+      //: None left at all is the person's own filing: it goes at once, rather than saying "0 notes".
+      if (notice && !(unfiled && !dismissed() && waitsForList(list))) notice.remove();
+      else if (notice) notice.querySelector(":scope > span").textContent = `${notesWord(unfiled)} have no category.`;
       return;
     }
+    if (!notice && waitsForList(list)) return;
     if (!notice) {
       notice = document.createElement("div");
       notice.id = "shelves-offer";

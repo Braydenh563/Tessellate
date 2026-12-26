@@ -51,14 +51,16 @@ MORE_TOPICS: list[dict] = [
         "id": "answer-offers",
         "keywords": (
             "offer", "offers", "remind you to", "save it as a checklist", "gather them",
-            "track in a table", "typing yes", "no thanks", "story over many notes", "counting chart",
+            "track in a table", "typing yes", "no thanks", "tell chat", "update an older note", "something changed", "story over many notes", "counting chart",
         ),
         "body": (
             "An answer from your notes can end with one offer as a link.\n"
             "## The offers\n- Remind you to..., Save it as a checklist note, or Start a list of films to watch next.\n"
             "- Note the first as your pick, Gather them into one note, or Track your lifts in a table.\n"
             "- Press it and it is done, with Undo.\n"
-            "- In Chat, typing yes does the same, and the app keeps the note; no thanks drops it.\n"
+            "- In Chat, a yes in any words does the same (yeah sure, go on); no thanks drops it.\n"
+            "- Change it as you say yes: \"yes but call it Pottery\", or name the choice: \"the second one\".\n"
+            "- Tell Chat something new and it names the note it changes: update that one, or save a new one linked to it.\n"
             "## Stories, counts and finding\n- A story over many notes says how many it read (That tells five of the twelve).\n"
             "- Ask for a month or a tag to see the rest.\n"
             "- A counting question in Ask (how many notes per category this month) also gets a chart.\n"
@@ -130,7 +132,8 @@ MORE_TOPICS: list[dict] = [
         "body": (
             "Reset changed settings, and move your settings between computers.\n"
             "## Reset\n- A changed setting shows a bar at its left edge and a reset button that puts back that one.\n"
-            "- Reset N changes, in the section's title bar, puts back every changed setting in that section.\n"
+            "- Reset N changes, in the section's title bar, lists every changed setting in that section.\n"
+            "- A reset that changes more than one thing, here or anywhere, lists them first: untick what you want to keep.\n"
             "- Performance mode, Text size, Density, Zoom and the companion's size stay on each device: a small screen (On this device) marks them.\n"
             "- A phone and a computer each have their own zoom. Colours, fonts and the rest follow you to every browser.\n"
             "## Move your settings\n- They are in Settings, Import & export, Export your data.\n"
@@ -229,18 +232,13 @@ MORE_TOPICS: list[dict] = [
             "- Point at a star for its name (12 or fewer are all named), press to open the note, press a category to look closer.\n"
             "- The line under the sky says how many notes are new this week and names the newest.\n"
             "- It appears once three notes are written and one is filed in a category.\n"
-            "## Larger view\n- In Larger view a press reads the note beside the sky, sketches, pictures and files too.\n"
-            "- Its linked notes are listed under it. Follow one, and Back returns to where you were.\n"
-            "- The arrows step through its category, or what you searched for.\n"
-            "- Press the star again, or Open note, to open it. The app's Back returns to the sky at that note.\n"
-            "## Move in the larger view\n- Drag to move the sky. Scroll, pinch or the buttons zoom, and Fit (0) shows all of it.\n"
-            "- Press a category to look closer: Whole sky goes back, Show in Notes lists its notes.\n"
-            "- Key says what the stars and lines mean.\n"
-            "- Find a note (or your search key) lights the stars with that name, and Enter reads the next one. Its x or Fit ends the search.\n"
-            "- The slider shows any past day, and Watch it grow fills the sky from its first star, those to come shown faintly.\n"
+            "## Larger view\n- In Larger view a press reads the note over the sky, with its linked notes, Previous and Next.\n"
+            "- Press again, or Open note, to open it. Larger view comes back at that note.\n"
+            "- Find a note lights the stars with that name, and Enter reads the next one.\n"
+            "- The slider shows any past day, and Watch it grow fills the sky from its first star.\n"
             "- The most linked and the newest notes are named, and more as you look closer. Escape leaves a category.\n"
             "- The menu beside its title and the card's have {name:rearrange} and Save PNG.\n"
-            "- Arrows walk the stars, with Shift they move the sky, Enter opens (here, reads), Space looks closer and Escape goes back a step."
+            "- Arrows walk the stars, Enter opens (here, reads), Space looks closer and Escape goes back a step."
         ),
         "badge": {"label": "Dashboard", "tab": "dashboard"},
     },
@@ -256,7 +254,7 @@ MORE_TOPICS: list[dict] = [
             "## Themes\n- Settings, Appearance.\n"
             "- Each theme tile shows four dots. Press the eye in its corner to try it, then Apply or Cancel.\n"
             "- Leaving Appearance or Settings cancels a preview.\n"
-            "- Press Random theme for a whole theme at random, or save and switch your own.\n"
+            "- Random theme picks one for you, or save and switch your own. Show new looks lists twelve more, still being tried.\n"
             "- Export look and Import look move one between devices as a JSON file. Import says what it skipped, with Undo.\n"
             "## Colour\n- It has Palette, Mode (light, dark or system), Accent colour or a custom one, and Accent per tab.\n"
             "- Also Page background and Build a scheme from one colour (or a picture): your own palette, Yours.\n"
@@ -389,7 +387,8 @@ MORE_TOPICS: list[dict] = [
             "- Each files a sample of notes you filed, and calls a search tool five times.\n"
             "- It also answers a question about each note from three notes shown to it.\n"
             "- It needs at least six filed notes and runs entirely on this computer.\n"
-            "- Forty notes over two models takes a few minutes to half an hour.\n"
+            "- Forty notes over two models takes from a few minutes up to its half-hour limit.\n"
+            "- At the time limit it compares the models on the notes all of them finished.\n"
             "- Stop, here or in Activity, ends a run; a stopped run makes no recommendation.\n"
             "- Untick Allow the test, at the top of {name:testModels}, to turn testing off.\n"
             "## Read the result\n- Each row shows Filing, Answers and Tools percentages.\n"
@@ -1318,7 +1317,7 @@ HELP_GROUPS: list[tuple[str, tuple[str, ...]]] = [
         "tags-categories", "filing", "filing-settings", "suggested-tags", "tag-manager", "manage-categories", "note-groups", "tidy", "improve-writing",
     )),
     ("Asking Atlas", (
-        "ask-chat", "chat-typos", "answers-from-notes", "ask-answerer", "chat-controls", "chat-context", "context-window", "chat-private", "copy-save-chat", "chat-attach-cards", "pinned-chat-context", "chat-model-picker", "chat-list", "queued-messages", "wrap-lines", "slash-commands", "slash-commands-more", "slash-commands-make", "chat-acts", "chat-acts-boards", "answer-offers", "tasks", "nicknames", "follow-up-trail", "why-this-answer", "line-verdicts", "answer-menu", "answer-pictures", "answer-items", "answer-layouts", "time-and-recency", "notebook-questions", "ask-decisions", "ask-reminders", "ask-runs", "ask-money", "studyhelp",
+        "ask-chat", "chat-typos", "answers-from-notes", "ask-answerer", "chat-controls", "chat-context", "context-window", "chat-private", "copy-save-chat", "chat-attach-cards", "pinned-chat-context", "chat-model-picker", "chat-list", "queued-messages", "wrap-lines", "slash-commands", "slash-commands-more", "slash-commands-make", "chat-acts", "chat-acts-boards", "answer-offers", "tasks", "nicknames", "follow-up-trail", "why-this-answer", "line-verdicts", "answer-menu", "answer-pictures", "answer-items", "answer-layouts", "time-and-recency", "notebook-questions", "ask-decisions", "ask-reminders", "ask-runs", "ask-money", "study-review", "studyhelp",
         "contradictions", "skills", "writing-guides", "settings-row-edit", "personas", "persona-draft", "chat-asking", "answer-style", "memory", "held-directives", "learned", "adapt", "open-questions", "goals-lists", "note-tasks", "promises", "guesses", "screen-driving",
     )),
     ("Documents and code", (
@@ -1334,7 +1333,7 @@ HELP_GROUPS: list[tuple[str, tuple[str, ...]]] = [
         "files-images", "image-viewer", "ocr-workspace", "ocr-correct", "ocr-engine", "object-move", "archive", "undo-bin",
     )),
     ("Graph, Timeline, Reminders and Dashboard", (
-        "graph", "graph-controls", "graph-display", "graph-categories", "graph-select", "graph-options-help", "graph-row-layouts", "graph-3d-views", "graph-map-keys", "graph-draft-map", "entities", "kept-numbers", "properties", "timeline", "timeline-controls", "calendar-events", "reminders", "still-open",
+        "graph", "graph-controls", "graph-display", "graph-categories", "graph-select", "graph-options-help", "graph-row-layouts", "graph-3d-views", "graph-map-keys", "graph-draft-map", "entities", "kept-numbers", "properties", "timeline", "timeline-controls", "plan-day", "calendar-events", "reminders", "still-open",
         "reminders-controls", "print-lists", "dashboard", "dashboard-controls", "constellation", "quick-access", "patterns", "notifications", "spaces", "private-spaces", "private-by-default", "statistics",
     )),
     ("Small tools", (
@@ -1449,6 +1448,22 @@ MORE_TOPICS.append({
 })
 TOPIC_META["tasks"] = {"title": "Tasks in Chat", "path": "Chat tab"}
 MORE_TOPICS.append({
+    "id": "plan-day",
+    "title": "Plan a day",
+    "keywords": ("plan today", "plan my day", "plan the day", "to fit in", "time for a task", "free time", "late reminders", "overdue tasks"),
+    "badge": {"label": "Timeline", "tab": "timeline"},
+    "body": (
+        "The Timeline's Day view has the hours, and To fit in beside them: late reminders and open tasks from your notes.\n"
+        "## Open it\n- Press Plan the day under the month in Reminders, or run Plan today from the command list.\n"
+        "- On a phone, To fit in is a fold under the month.\n"
+        "## Give things a time\n- Press + to put one at the next free half hour, or drag it onto an hour.\n"
+        "- A task gets a reminder at that time; a late reminder moves there. Both have Undo.\n"
+        "- Tick one to finish it, or press its words to open its note.\n"
+        "- Someday tasks, repeating reminders and tasks due after that day are left out."
+    ),
+})
+TOPIC_META["plan-day"] = {"title": "Plan a day", "path": "Timeline tab"}
+MORE_TOPICS.append({
     "id": "chat-asking",
     "title": "Asking Chat in plain words",
     "keywords": (
@@ -1562,7 +1577,7 @@ MORE_TOPICS.append({
         "## Answer one\n- Is this right? beside the line has Confirm, which says it as a fact from then on.\n"
         "- Not right never shows it, or anything like it, again. More of this or Less of this steers the rest.\n"
         "- Your answer is said on the line with an Undo beside it, on the dashboard and in Tidy.\n"
-        "- A plan still open also has Done, which removes your Confirm and never shows that plan again.\n"
+        "- A plan still open also has Done: its promise, box and reminder are done too, and Undo opens them all.\n"
         "- A later note sharing the plan's words does the same on its own.\n"
         "## Once confirmed\n- The button then reads Change. It has Edit, Not right and Remove, each with an Undo, and a plan's Done.\n"
         "- Edit sets your own words or what it is about, and its tag still reaches it.\n"

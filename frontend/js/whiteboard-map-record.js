@@ -850,12 +850,13 @@
     return origin;
   }
 
-  //: A whole-map tidy that spilled fits the map, as it always did; only a narrow
-  //: canvas takes the 1:1 frame of `wbFrameMapOnOpen`, where a fit reads at 4px.
+  //: A whole-map tidy that spilled fits the map where the fit still reads (half size or more); a bigger map, and
+  //: any map on a narrow canvas, takes the frame it opens with (`wbFrameMapOnOpen`), on its root.
   function wbFrameSpilledMap() {
     const container = wbInstances.container();
-    if (container && container.clientWidth <= WB_MAP_PHONE_MAX_WIDTH) wbFrameMapOnOpen();
-    else wbZoomToFit({ animate: false });
+    const scales = container && wbMapFrameScales(container);
+    if (scales && !scales.phone && wbMapFitReads(wbContentBounds(), wbFreeArea(container), scales.pad, 0.5)) wbZoomToFit({ animate: false });
+    else wbFrameMapOnOpen();
   }
 
   //: Is any part of the map outside the canvas right now? Read off the rendered
@@ -900,6 +901,12 @@
     return origin;
   }
 
+  //: What a copy takes from a topic's data, or null when it has only its words.
+  function wbMapCopiedLook(data) {
+    const keys = [...WB_MAP_STYLE_KEYS, ...WB_MAP_CONTENT_KEYS].filter((key) => data?.[key] != null);
+    return keys.length ? Object.fromEntries(keys.map((key) => [key, data[key]])) : null;
+  }
+
   //: Copy a branch: this topic and everything under it, as a sibling of itself.
   //:
   //: Built from the node endpoint rather than from the board's copy/paste,
@@ -934,12 +941,9 @@
       if (!created) break;
       // The copy looks like the original: the styling lives in `data` and the
       // create endpoint only takes a label, so it is written straight after.
-      const style = {};
-      for (const key of [...WB_MAP_STYLE_KEYS, ...WB_MAP_CONTENT_KEYS]) {
-        if (node.data?.[key] != null) style[key] = node.data[key];
-      }
-      if (Object.keys(style).length) {
-        created.data = { ...created.data, ...style };
+      const look = wbMapCopiedLook(node.data);
+      if (look) {
+        created.data = { ...created.data, ...look };
         await wbSaveObject(created);
       }
       mapped.set(node.id, created.id);
@@ -949,6 +953,32 @@
     const rootCopy = mapped.get(id);
     if (rootCopy) selectWbItem("object", rootCopy);
     toast(`Copied ${nounCount(mapped.size, "topic")}.`);
+  });
+
+  //: Copied topics pasted with a topic selected go under it, each with its own look and its branch's line. They
+  //: landed loose on top of the map, beside a second topic made of their words. A topic copied with its parent stays
+  //: under it. One Undo step.
+  wbMapCopyBranch.paste = wbRecorded("wbMapPasteTopics",
+  async function wbMapPasteTopics(items, parentId) {
+    const made = [];
+    const copies = new Map();
+    const keys = new Set(items.map((item) => item.key));
+    const waiting = [...items];
+    while (waiting.length) {
+      const next = Math.max(0, waiting.findIndex((item) => !keys.has(item.parent) || copies.has(item.parent)));
+      const [{ key, parent, payload }] = waiting.splice(next, 1);
+      const created = await wbMapCreateNode({
+        parentId: copies.get(parent) ?? parentId, kind: payload.kind, text: wbMapLabel(payload), refId: payload.data?.ref_id ?? null,
+      });
+      if (!created) break;
+      copies.set(key, created.id);
+      created.data = { ...created.data, ...wbMapCopiedLook(payload.data) };
+      made.push(created);
+    }
+    await wbSaveMany(made.map((item) => ({ kind: "object", item })));
+    await wbMapTidy({ quiet: true });
+    renderWhiteboardNow();
+    if (made.length) selectWbItem("object", made.at(-1).id);
   });
 
   //: A branch big enough that copying it is a mistake rather than an intention.

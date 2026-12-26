@@ -34,10 +34,22 @@
   function wbThumbRows(id) {
     try {
       const cards = wbState.nodes?.length ? [...wbInstances.queryAll("#wb-html-layer .node-card .wb-card-content")].map((el) => el.textContent) : [];
-      return JSON.stringify([id, wbThumbLook(), wbState.nodes, wbState.sketches, wbState.objects, cards]);
+      return JSON.stringify([id, wbThumbLook(), wbMapTheme(), wbState.nodes, wbState.sketches, wbState.objects, cards]);
     } catch {
       return null;
     }
+  }
+
+  //: **What the server cannot measure** (L-mindmap-6650): each topic as wide as its words, marks and date came
+  //: out. It draws the card's picture itself until this page's is stored, and its lines crossed the words. Read
+  //: now, before the await: leaving the board hides it. A culled topic is not measured; its last size is kept.
+  function wbThumbSizes() {
+    const sizes = {};
+    if (!wbMapLevelLooks.calm()) return sizes;
+    for (const el of wbInstances.queryAll("#wb-html-layer .wb-map-node:not(.wb-culled)")) {
+      if (el.offsetHeight) sizes[el.dataset.id] = [el.offsetWidth, el.offsetHeight];
+    }
+    return sizes;
   }
 
   //: The drawing as a small picture, or null when even the lower quality is over the server's limit.
@@ -75,6 +87,11 @@
     //: cards) before the server could say its picture was current. The rows, as text, say it first.
     const rows = wbThumbRows(id);
     if (rows !== null && rows === wbThumbState.drawn) return;
+    const sizes = wbThumbSizes();
+    //: Refused (a binned board), the server keeps its estimate, as it keeps its own picture below.
+    if (Object.keys(sizes).length) {
+      apiJson(`/whiteboard/boards/${id}/thumbnail/sizes`, { method: "PUT", body: JSON.stringify({ sizes }), silent: true }).catch(() => {});
+    }
     let built;
     let state = null;
     const look = wbThumbLook();

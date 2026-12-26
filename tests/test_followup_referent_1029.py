@@ -113,3 +113,10 @@ def test_chat_with_a_model_up_is_given_the_same_named_note(ai_client, fake_ollam
     _stream(ai_client, said, _seeded(session))
     seen = " ".join(str(m.get("content")) for call in fake_ollama.chat_calls + fake_ollama.tool_rounds for m in call)
     assert "Sourdough starter notes note" in seen
+
+
+@pytest.mark.parametrize("said", ["delete that note", "delete it", "pin that note"])
+def test_a_turn_that_only_pointed_is_looked_past(said):
+    """"show me that note" then "delete that note" searched for “them that note” (audit 1222)."""
+    turns = [{"text": "show me the dentist note", "objects": []}, {"text": "show me that note", "objects": []}]
+    assert reading.follow(said, turns, NOW) == (f"{said.split()[0]} the dentist note", "pronoun")
