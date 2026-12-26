@@ -11,7 +11,7 @@ from __future__ import annotations
 
 import re
 
-from tessellate.ai import composer_ages, composer_amounts, composer_feeling, composer_limits, composer_measures, composer_calc, composer_diagrams, composer_query, composer_records, composer_sources, composer_follow, composer_free, composer_goals, composer_money_rows, composer_notes, composer_plan, composer_read_next, composer_reminders, composer_quick, composer_study, composer_switch, composer_walk, composer_web, composer_happened, composer_realise_check, composer_records_floor, composer_topics, composer_follow_rank, composer_aliases  # noqa: F401  # re-exported (tests/test_composer_boundary.py)
+from tessellate.ai import composer_ages, composer_amounts, composer_feeling, composer_limits, composer_measures, composer_worked, composer_calc, composer_diagrams, composer_query, composer_records, composer_sources, composer_follow, composer_free, composer_goals, composer_money_rows, composer_notes, composer_plan, composer_read_next, composer_reminders, composer_quick, composer_study, composer_switch, composer_walk, composer_web, composer_happened, composer_realise_check, composer_records_floor, composer_topics, composer_follow_rank, composer_aliases  # noqa: F401  # re-exported (tests/test_composer_boundary.py)
 from tessellate.ai import composer_forms
 from tessellate.ai.composer_study import Ctx, Reply
 
@@ -80,20 +80,25 @@ def answer(ctx: Ctx) -> Reply | None:
             return opened
     if composer_study.match(_plain(ctx)) is not None and not composer_plan.asks_schedule(_plain(ctx)):
         return composer_study.answer(ctx)
-    readers = (composer_ages, composer_feeling, composer_limits, composer_amounts, composer_measures, composer_follow, composer_notes, composer_reminders, composer_plan, composer_quick, composer_calc, composer_study)
+    readers = (composer_ages, composer_feeling, composer_limits, composer_worked, composer_amounts, composer_measures, composer_follow, composer_notes, composer_reminders, composer_plan, composer_quick, composer_calc, composer_study)
     return next((said for reader in readers if (said := reader.answer(ctx))), None)
 
 
 def asks_worked(question: str) -> bool:
     """Whether `worked` could answer: read before the whole pool is loaded."""
-    return composer_limits.asks(question) or composer_forms.asked(question) is not None
+    return composer_limits.asks(question) or composer_forms.asked(question) is not None or composer_worked.asks(question)
 
 
 def worked(ctx: Ctx) -> Reply | None:
     """A price against the notes' stated limit, the app's sum, for the turn a model answers too (L-chat-953): a
     1.5B model handed both figures said "you can afford it" of a car $200 over budget. A form asked for as well:
     Ask gives a model no tool to draw one with, so it described the form in words."""
-    return _form(ctx) or composer_limits.answer(ctx)
+    return _form(ctx) or composer_limits.answer(ctx) or composer_worked.answer(ctx)
+
+
+def from_notes(ctx: Ctx) -> Reply | None:
+    """A figure worked from a note's own (`composer_worked`), ahead of the readers that sum every note."""
+    return composer_worked.answer(ctx)
 
 
 def when(ctx: Ctx, text: str) -> Reply | None:

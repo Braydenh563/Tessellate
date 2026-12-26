@@ -312,6 +312,8 @@ def _early_events(session: Session, typed: str, history: list[dict], now: dateti
         return undone
     if (nothing := composer_cancel.nothing_reply(typed, history)) is not None:
         return nothing
+    if not as_of and (noted := noted_events(session, typed, now)) is not None:
+        return noted
     if not as_of and (tabled := table_events(session, typed, history, now, note_open=note_open, ask=ask)) is not None:
         return tabled
     #: An edit history, a non-note kind found or counted, advice, a note's sum (L-chat-382 to 388), before the
@@ -413,6 +415,13 @@ def _extra_events(ctx: Ctx) -> list[dict] | None:
 def worked_events(session: Session, question: str, now: datetime) -> list[dict] | None:
     """A price against a limit the notes state, worked out by the app, model or none (L-chat-953)."""
     reply = composer_extra.worked(Ctx(question=question, notes=_notes(session), now=now)) if composer_extra.asks_worked(question) else None
+    return None if reply is None else _reply_events(reply)
+
+
+def noted_events(session: Session, question: str, now: datetime) -> list[dict] | None:
+    """A figure worked from a note's own, model or none (L-chat-8402): read before the tables and the sums over every note."""
+    ctx = Ctx(question=question, notes=_notes(session), now=now) if composer_extra.asks_worked(question) else None
+    reply = composer_extra.from_notes(ctx) if ctx else None
     return None if reply is None else _reply_events(reply)
 
 

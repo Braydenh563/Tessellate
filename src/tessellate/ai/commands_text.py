@@ -42,7 +42,10 @@ _TRAILING = (" please", " pls", " plz", " for me", " thanks", " thank you so muc
 #: Said of when: it is a due hint, never part of the words an act writes ("call
 #: mum as soon as possible" is a reminder soon, not a title).
 _URGENT_TAIL = (" asap", " as soon as possible", " right now")
-ASKING = lazy_compile(r"^(?:what|who|where|when|how|why|which|whether|if|of|out)\b", re.IGNORECASE)
+ASKING = lazy_compile(r"^(?:(?:again|roughly|quickly|exactly|briefly|just|please|approximately) ){0,3}(?:what|who|where|when|how|why|which|whether|if|of|out)\b", re.IGNORECASE)
+
+#: The same asked after a preamble ("we go in May, can you remind me roughly what flights cost").
+RECALL = lazy_compile(r"\b(?:can|could) you remind me (?:(?:again|roughly|quickly|exactly|briefly|just|please|approximately) ){0,3}(?:what|how (?:much|many|long))\b", re.IGNORECASE)
 
 
 def _fold(text: str) -> tuple[str, bool, bool]:

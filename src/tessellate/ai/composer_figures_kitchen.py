@@ -151,23 +151,31 @@ def _recipe(low: str) -> str | None:
     return None
 
 
-def _scaled(items: str, by: Fraction, how: str) -> str | None:
+def scaled(items: str, by: Fraction, keep: bool = False) -> list[str] | None:
+    """Each "amount unit name" of a list times `by`. A piece with no amount ("salt") fails the list, or with
+    `keep` stays as written."""
     made = []
     for piece in re.split(r",\s*|\s+and\s+(?=\d)|\s+plus\s+(?=\d)", items.strip(" :,")):
-        item = _ITEM.match(piece.strip())
+        item = _ITEM.match(piece.strip().lower() if keep else piece.strip())
         if not item or not (item["unit"] or item["name"].strip()):
-            return None
+            if not keep:
+                return None
+            made.append(piece.strip())
+            continue
         whole, top, under, plain = item.groups()[:4]
         amount = (Fraction(plain) if plain else Fraction(int(whole or 0)) + Fraction(int(top), int(under))) * by
         unit = item["unit"] or ""
         if unit.rstrip("s") in _PLURAL:
             unit = unit.rstrip("s") + ("s" if amount > 1 else "")
-        name = re.sub(r"^ (?:of )?", "", item["name"])
+        name = re.sub(r"^ (?:of )?", "", item["name"]).strip()
         shown = say(float(amount)) if unit in ("g", "kg", "ml", "l", "grams", "gram") else mixed(amount)
         made.append(" ".join(p for p in (shown, unit, name) if p))
-    if not made:
-        return None
-    return f"**{realise.join_items(made)}**. That is {how}."
+    return made or None
+
+
+def _scaled(items: str, by: Fraction, how: str) -> str | None:
+    made = scaled(items, by)
+    return f"**{realise.join_items(made)}**. That is {how}." if made else None
 
 
 def answer(low: str, _today: datetime.date) -> str | None:

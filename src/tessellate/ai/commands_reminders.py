@@ -14,7 +14,7 @@ from tessellate.ai.recognise_repeats import rule_words
 from tessellate.ai.recognise_windows import _MONTHS
 from tessellate.core.calendar_words import WEEKDAY_ALT_LOWER
 from tessellate.core.lazyre import lazy_compile
-from tessellate.ai.commands_text import (ASKING, _ABOUT_WORDS, _THESE, _bare_target, _cap, _drop_article, _one_target, _split_last, _tags, _target)
+from tessellate.ai.commands_text import (ASKING, RECALL, _ABOUT_WORDS, _THESE, _bare_target, _cap, _drop_article, _one_target, _split_last, _tags, _target)
 
 
 _reminder_head = reminder_parser.reminder_head
@@ -199,6 +199,8 @@ def _gap_or_unread(rest: str, parsed: dict | None, now: datetime, locale: str | 
 
 
 def _reminder(text: str, now: datetime, locale: str | None = None) -> dict | None:
+    if RECALL.search(text):
+        return None
     text, head = _reminder_head(text)
     if head is None:
         return None
