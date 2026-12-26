@@ -675,6 +675,10 @@ button.captions-off {
   overflow-wrap: anywhere;
 }
 
+.meeting-page .mp-wrap:empty + .hidden + h3 {
+  margin-top: 0;
+}
+
 .meeting-page h4 {
   margin: var(--space-3) 0 var(--space-1);
   font-size: var(--text-body);
@@ -720,11 +724,6 @@ button.captions-off {
 .meeting-page .is-done .mp-words {
   text-decoration: line-through;
   color: var(--muted);
-}
-
-.meeting-page .mp-tick {
-  flex: none;
-  margin: 0;
 }
 
 /* Words are a button to edit them, and read as words. */
@@ -846,6 +845,11 @@ button.captions-off {
   flex: 1 1 auto;
   min-width: 0;
   margin: 0;
+}
+
+.meeting-page .mp-last .meeting-action button {
+  flex: none;
+  white-space: nowrap;
 }
 
 .meeting-page .mp-last .meeting-action-facts {
@@ -995,13 +999,7 @@ button.captions-off {
 
   .meeting-page .icon-only,
   .meeting-page .link-button,
-  .meeting-page button.mp-minutes,
-  .meeting-page .mp-tick {
+  .meeting-page button.mp-minutes {
     min-width: var(--target-min);
-  }
-
-  .meeting-page .mp-tick {
-    min-height: var(--target-min);
-    padding: var(--space-3);
   }
 }

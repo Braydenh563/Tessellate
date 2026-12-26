@@ -81,12 +81,19 @@
     const found = /^[ \t]*(!|\[ ?\])[ \t]+(.*\S)[ \t]*$/.exec(line);
     return found ? { part: found[1] === "!" ? "decisions" : "actions", text: found[2] } : null;
   }
-  Object.assign(kit.page, { el, editInPlace, addField, iconButton, typedMark });
+
+  //: The app's drawn check (list-kit.js), `at` naming it for the caret after a redraw.
+  function tickBox(item, at, run) {
+    const tick = listCheck(Boolean(item.done), `Done: ${item.text}`, (box) => run(box.checked));
+    tick.firstChild.dataset.at = at;
+    return tick;
+  }
+  Object.assign(kit.page, { el, editInPlace, addField, iconButton, typedMark, tickBox });
 })();
 
 (() => {
   const kit = window.MeetingsKit;
-  const { el, editInPlace, clockRead, clockWrite, clockMove, act, edit, removeItem, movePoint, tickPoint } = kit.page;
+  const { el, editInPlace, tickBox, clockRead, clockWrite, clockMove, act, edit, removeItem, movePoint, tickPoint } = kit.page;
   const renameTo = (s, { text: was }, text) => text && act(s, "Renamed a point", edit("agenda", was, { text }), edit("agenda", text, { text: was }));
 
   //: "took 12 min" once timed, else what was planned, else a place to say it.
@@ -101,12 +108,7 @@
     li.classList.toggle("is-done", Boolean(point.done));
     li.classList.toggle("is-current", clock?.at === at);
     if (s.sel === at) li.setAttribute("aria-current", "true");
-    const tick = el("input", "mp-tick");
-    tick.type = "checkbox";
-    tick.checked = Boolean(point.done);
-    tick.dataset.at = `tick-${at}`;
-    tick.setAttribute("aria-label", `Done: ${point.text}`);
-    tick.addEventListener("change", () => tickPoint(s, at, tick.checked));
+    const tick = tickBox(point, `tick-${at}`, (done) => tickPoint(s, at, done));
     const words = el("button", "mp-words", point.text);
     words.type = "button";
     words.dataset.at = `point-${at}`;
@@ -166,7 +168,7 @@
 
 (() => {
   const kit = window.MeetingsKit;
-  const { el, editInPlace, iconButton, act, edit, removeItem, flush } = kit.page;
+  const { el, editInPlace, iconButton, tickBox, act, edit, removeItem, flush } = kit.page;
   function decisionRow(s, item) {
     const li = el("li", "mp-item");
     if (item.fixed) {
@@ -190,16 +192,10 @@
   function actionRow(s, item, at) {
     const li = el("li", "mp-item mp-action");
     li.classList.toggle("is-done", Boolean(item.done));
-    const tick = el("input", "mp-tick");
-    tick.type = "checkbox";
-    tick.checked = Boolean(item.done);
-    tick.disabled = Boolean(item.fixed);
-    tick.dataset.at = `action-${at}`;
-    tick.setAttribute("aria-label", `Done: ${item.text}`);
-    tick.addEventListener("change", () => {
-      const done = tick.checked;
+    const tick = tickBox(item, `action-${at}`, (done) => {
       act(s, done ? "Ticked an action" : "Unticked an action", edit("actions", item.text, { done }), edit("actions", item.text, { done: !done }));
     });
+    tick.firstChild.disabled = Boolean(item.fixed);
     const main = el("span", "mp-action-main");
     const words = el(item.fixed ? "span" : "button", "mp-words", item.what || item.text);
     if (!item.fixed) {
@@ -288,7 +284,7 @@
     ui.other.classList.add("mp-other");
     points.append(el("h3", "", "To talk about"), ui.total, ui.list, ui.adder, ui.other);
     //: How the last one ended and what is open with who is coming (meetings-before.js), beside the points until the clock runs.
-    const before = kit.meetingBefore(s.id, on.open, (text) => addPoint(s, text));
+    const before = kit.meetingBefore(s.id, { open: on.open, add: (text) => addPoint(s, text), has: (text) => s.model.agenda.some((p) => p.text === text) });
     before.classList.add("mp-last");
     column.append(points, before);
     return column;

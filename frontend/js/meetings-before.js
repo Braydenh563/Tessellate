@@ -111,27 +111,28 @@
 
   //: A point the last meeting never reached, and one press to talk about it at this one.
   function pointLeft(text, add) {
-    const li = plain(`Not reached: ${text} `);
+    const li = Object.assign(document.createElement("li"), { className: "meeting-action" });
     const press = smallButton("ph:plus Add it here", `Talk about ${text} at this meeting`, async () => {
       press.disabled = true;
       await add(text);
       li.remove();
     });
-    li.append(press);
+    li.append(Object.assign(document.createElement("span"), { className: "meeting-action-main", textContent: `Not reached: ${text}` }), press);
     return li;
   }
 
-  function lastTime(last, redraw, open, add) {
+  function lastTime(last, redraw, { open, add, has }) {
+    const left = last.points.filter((text) => !has(text));
     const link = Object.assign(document.createElement("button"), { type: "button", className: "link-button is-name", title: "Open that meeting" });
     link.textContent = last.title || "the last meeting";
     link.addEventListener("click", () => open(last.id));
     const parts = [heading(["Last time: "], link, `, ${kit.meetingWhenText(last.at)}`)];
-    if (last.points.length) parts.push(list(last.points.map((text) => pointLeft(text, add))));
+    if (left.length) parts.push(list(left.map((text) => pointLeft(text, add))));
     if (last.decisions.length) parts.push(list(last.decisions.map((words) => plain(`Decided: ${words}`))));
     if (last.open.length) {
       parts.push(list(last.open.map((item) => meetingActionRow(last.id, item, redraw)), "meeting-actions-list"));
       if (last.open_total > last.open.length) parts.push(quiet(`And ${last.open_total - last.open.length} more still open there.`));
-    } else if (!last.decisions.length && !last.points.length) parts.push(quiet("Nothing was decided or left open."));
+    } else if (!last.decisions.length && !left.length) parts.push(quiet("Nothing was decided or left open."));
     return parts;
   }
 
@@ -182,7 +183,7 @@
   }
 
   //: **Before you meet**: a part of the sheet that fills in when its answer comes, and stays away when there is nothing in it.
-  kit.meetingBefore = (entryId, open, add) => {
+  kit.meetingBefore = (entryId, { open, add, has }) => {
     const part = document.createElement("section");
     part.className = "meeting-before hidden";
     const draw = async () => {
@@ -195,7 +196,7 @@
         return personPart(person, said.last?.id, b && bornWords(b));
       });
       for (const b of born.values()) people.push(...personPart({ name: b.name, contact: b.contact_id, promises: [] }, null, bornWords(b)));
-      const parts = [...(said.remind ? [remindLine(entryId, said.remind, draw)] : []), ...(said.last ? lastTime(said.last, draw, open, add) : []), ...people];
+      const parts = [...(said.remind ? [remindLine(entryId, said.remind, draw)] : []), ...(said.last ? lastTime(said.last, draw, { open, add, has }) : []), ...people];
       part.replaceChildren(...(parts.length ? [Object.assign(document.createElement("h3"), { textContent: "Before you meet" }), ...parts] : []));
       part.classList.toggle("hidden", !parts.length);
     };

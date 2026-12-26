@@ -179,7 +179,7 @@ def test_the_sheet_ticks_and_opens_with_what_to_know_before() -> None:
     bundle = js[js.index('meetings: ["/css/meetings-lazy.css"'):].split("]", 1)[0]
     assert "/js/list-kit.js" in bundle and bundle.index("/js/meetings.js") < bundle.index("/js/meetings-before.js")
     assert "const mark = tickBox(entryId, item, redraw);" in js
-    assert "`/entries/${entryId}/meeting/before`" in js and "const before = kit.meetingBefore(s.id, on.open," in js
+    assert "`/entries/${entryId}/meeting/before`" in js and "const before = kit.meetingBefore(s.id, { open: on.open," in js
 
 
 def _rows(client) -> list:
