@@ -6415,9 +6415,70 @@
     min-width: 11rem;
     max-width: 22rem;
   }
+}
+@media (min-width: 600px) {
   /* The place you are in is said by its tile; heavier letters only pushed the word against the tile's edge. */
   :root[data-design="blend"] #top-bar #tab-bar > button[role="tab"].active .tab-label {
     font-weight: 500;
+  }
+}
+@media (min-width: 600px) and (max-width: 1099.98px) {
+  /* The greeting and what acts on the page share one line: Customise is its picture here, its name on hover. */
+  :root[data-design="blend"] #tab-dashboard > .dash-head {
+    flex-wrap: nowrap;
+  }
+  :root[data-design="blend"] #blend-open.blend-open {
+    font-size: 1.65rem;
+  }
+  :root[data-design="blend"] #dash-greeting#dash-greeting {
+    font-size: 1rem;
+    white-space: normal;
+  }
+  :root[data-design="blend"] #tab-reminders .dock .dock-search.dock-search {
+    flex: 1 1 11rem;
+    width: auto;
+    max-width: 22rem;
+  }
+  :root[data-design="blend"] #tab-reminders#tab-reminders .dock.dock > .dock-actions {
+    margin-left: auto;
+  }
+  :root[data-design="blend"] #tab-dashboard .dash-head :is(.dash-dock, .dock-actions) {
+    flex: none;
+    flex-wrap: nowrap;
+    width: auto;
+  }
+  :root[data-design="blend"] #dash-customise .dock-word {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  :root[data-design="blend"] #dash-customise .menu-wrap > button {
+    width: var(--target-min);
+    padding: 0;
+    justify-content: center;
+  }
+}
+/* A phone held sideways: the words lead at reading size, and the composer is one line that leaves room for what is above it. */
+@media (min-width: 600px) and (max-height: 540px) {
+  :root[data-design="blend"] #blend-open.blend-open {
+    font-size: 1.5rem;
+  }
+  :root[data-design="blend"] #timeline-daystrip-days,
+  :root[data-design="blend"] #chat-messages .chat-empty > .empty-title,
+  :root[data-design="blend"] .chat-dock-controls > .chat-dock-controls-spacer {
+    display: none;
+  }
+  :root[data-design="blend"] #chat-messages#chat-messages {
+    min-height: 0;
+  }
+  :root[data-design="blend"] #chat-offline > .ai-offline-text {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
   }
 }
 /* The Dashboard's own controls end where its column ends, over the box, not in the middle of the bar. */

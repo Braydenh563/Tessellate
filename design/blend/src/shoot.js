@@ -3,7 +3,8 @@
 const { boot } = require('../../../scratchpad/ui-sweeps/lib.js');
 const { execFileSync } = require('child_process');
 const OUT = process.env.SHOTS || '/tmp';
-const [design, theme, width, ...screens] = process.argv.slice(2);
+const [design, theme, size, ...screens] = process.argv.slice(2);
+const [width, tall] = size.split('x'); // 1366, or 844x390 for a phone held sideways
 const phone = Number(width) < 600;
 process.env.THEME = theme;
 //: A real press, so a control that takes the focus shows its ring only when a person would see it; a hidden one is clicked.
@@ -52,7 +53,7 @@ docs: async (p) => { await tab('library')(p); await press(p, () => document.quer
   answer: async (p) => { await tab('chat')(p); await press(p, () => [...document.querySelectorAll('#conversation-list .conv-title')].find((e) => /Harbor launch/.test(e.textContent))); await wait(p, 1500); },
 };
 (async () => {
-  const { page, browser } = await boot({ viewport: { width: Number(width), height: phone ? 844 : { 768: 1024, 834: 1112, 1920: 1080, 2560: 1440 }[width] || 768 }, scale: Number(process.env.SCALE || (process.env.SAVE ? 2 : 1)), ...(phone ? { hasTouch: true, isMobile: true } : {}), before: design });
+  const { page, browser } = await boot({ viewport: { width: Number(width), height: Number(tall) || (phone ? 844 : { 768: 1024, 834: 1112, 1920: 1080, 2560: 1440 }[width] || 768) }, scale: Number(process.env.SCALE || (process.env.SAVE ? 2 : 1)), ...(phone ? { hasTouch: true, isMobile: true } : {}), before: design });
   await page.evaluate((d) => { localStorage.setItem('design', d === 'blend' ? 'blend' : ''); }, design);
   if (design === 'blend') { await page.reload({ waitUntil: 'domcontentloaded' }); await wait(page, 4000); } else await wait(page, 2500);
   for (const s of screens) {

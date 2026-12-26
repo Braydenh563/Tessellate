@@ -23,7 +23,8 @@ async function loadRecentQuestions() {
     //: The clock is what says "you asked this before" (INBOX 394 a): the chip
     //: is drawn like the suggestions beside it, so the icon carries the
     //: difference the fill used to.
-    const short = question.length > 48 ? question.slice(0, 47) + "…" : question;
+    const room = document.documentElement.dataset.design === "blend" ? 120 : 48; // a row of its own, not a chip
+    const short = question.length > room ? question.slice(0, room - 1) + "…" : question;
     const again = chip(`ph:clock-counter-clockwise ${short}`, "", () => {
       $("question").value = question;
       askQuestion();
