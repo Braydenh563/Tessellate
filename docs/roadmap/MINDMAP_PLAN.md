@@ -1685,6 +1685,21 @@ Once "not taken now" under INBOX 641 (linked symbols, layer effects, reactions):
     swaps them for maps and boards together (WHITEBOARD_PLAN decision 41).
     **Reversed** (the owner, 2026-10-19: "we need to revert the left click pan as it clashes with and negates the drag selection tools"): a left-drag with Select draws the selection box again; Pan, Space, the middle and right buttons and the trackpad pan; the preference is removed.
     **Amended for maps only** (the owner, 2026-10-29, INBOX 1445): a map's Select left drag on empty canvas pans and Shift-drag boxes; a board keeps the box select.
+49. **A map given no look draws calm** (2026-12-26, L-mindmap-6600). It read
+    as messy because every topic was the same outlined, shadowed box and
+    every parent showed a control at rest. The rules, on the canvas, the
+    thumbnail, present and every export: (a) size and weight say the level,
+    not a box: the centre solid at 20px, a main branch a tint of its colour
+    at 16px, deeper topics words alone; (b) a topic is as wide as its words;
+    (c) space groups: siblings 8 apart, families 24; (d) one even palette of
+    eight and lines that taper; (e) a topic says its name first, then its
+    dates, tags and marks, in one quiet size; (f) at rest nothing to press is
+    drawn but a folded topic's count, which opens it; the fold control comes
+    with the pointer, the focus or the selection; (g) a cross-link goes round
+    topics; (h) a spoken name carries the level, how many are inside and
+    folded. Classic stays a named look, and a theme that says anything but
+    names no hierarchy is read as Classic, so a map with a look its maker
+    chose keeps it. Stored positions stay until a tidy.
 
 ### 14.4 What is open
 

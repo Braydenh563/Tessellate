@@ -23,7 +23,7 @@
 
   let inboxState = null;
 
-  //: "Link N above 70%": the confidence over every reason (`confidence`, or the
+  //: "Link N at 70% or more": the confidence over every reason (`confidence`, or the
   //: similarity where a pair has no other signal) at which one click links the lot.
   const LINK_ALL_AT = 0.7;
 
@@ -259,7 +259,7 @@
       why.textContent = signals.map((g) => g.reason).join(" · ");
       facts.appendChild(why);
     }
-    const wrap = rowActions(actions, `Actions for ${label}`);
+    const wrap = rowActions(actions, `Actions for ${label}`, { answer: true });
     wrap.classList.add("link-suggestion-actions");
     //: The row's one accept keeps its edge; the rest are quiet (as in Links).
     wrap.querySelector("button")?.classList.remove("quiet");

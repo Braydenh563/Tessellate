@@ -137,8 +137,9 @@ const UPDATE_SEEN_KEY = "update-seen-version";
 // never rejects, since a failed apply is exactly the case both callers have
 // to handle gracefully (offline, GitHub unreachable, no asset), not an
 // exception to propagate.
-async function applyUpdateNow(onProgress, tag = null) {
-  const url = tag ? `/update/apply?tag=${encodeURIComponent(tag)}` : "/update/apply";
+//: `older` is only ever sent by Settings' list, for a release the person picked by its number.
+async function applyUpdateNow(onProgress, tag = null, older = false) {
+  const url = tag ? `/update/apply?tag=${encodeURIComponent(tag)}${older ? "&older=true" : ""}` : "/update/apply";
   const start = await apiJson(url, { method: "POST" }).catch((error) => {
     onProgress?.({ step: error.message, failed: true });
     return null;
@@ -197,7 +198,7 @@ async function showUpdateBar(result) {
       text.textContent = state.total_bytes
         ? `${state.step} (${Math.round((state.done_bytes / state.total_bytes) * 100)}%)`
         : state.step;
-    });
+    }, result.apply_tag);
     // A failed apply keeps the bar and re-enables the button to retry. On
     // success the app exits itself shortly after (routes_update.py).
     if (!ok) {

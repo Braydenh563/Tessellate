@@ -366,9 +366,8 @@
   border-color: transparent;
 }
 .graph-link-peek-actions > button.ghost:not(.danger, [aria-pressed="true"]) {
-  background: transparent;
+  background: var(--btn-fill);
   border-color: transparent;
-  color: var(--accent-text);
 }
 .graph-link-peek-notes > button.ghost,
 .graph-link-peek-actions > button.ghost {
@@ -1113,5 +1112,44 @@
 @media (max-height: 520px) {
   #graph-minimap {
     display: none;
+  }
+}
+
+/* --- the Galaxy and the Brain (graph-3d.js) ----------------------------------
+   The hand says the view turns; the tour's bar stands on the key's line at the
+   map's foot, as the selected notes' bar does. */
+#graph-canvas.graph-turning {
+  cursor: grabbing;
+}
+.dock.graph-tour-dock {
+  position: absolute;
+  left: var(--space-3);
+  bottom: var(--space-3);
+  z-index: var(--layer-stuck);
+  gap: var(--space-1);
+  width: max-content;
+  max-width: calc(100% - var(--space-3) * 3 - 4 * max(var(--control-h-lg), var(--target-min)) - var(--space-1) * 5 - 2px);
+  margin: 0;
+}
+.graph-touring .graph-legend-row,
+.graph-touring .graph-selection-dock {
+  visibility: hidden;
+}
+.graph-tour-name {
+  min-width: 0;
+  max-width: 28ch;
+}
+.graph-tour-name > span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+@media (max-width: 599.98px) {
+  #tab-graph:has(.dock-fab) .graph-tour-dock {
+    max-width: calc(100% - var(--space-3) * 2);
+  }
+  /* The tour's bar takes the zoom buttons' place: two fingers zoom. */
+  .graph-touring .graph-zoom {
+    visibility: hidden;
   }
 }

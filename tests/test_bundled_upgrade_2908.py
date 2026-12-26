@@ -11,7 +11,7 @@ import types
 import pytest
 
 from tessellate.ai import vad
-from tessellate.api import settings_apply
+from tessellate.entry import settings_apply
 from tessellate.core import bundled, bundled_extras, deps, embedmodels, extra_downloads, extras
 from tests import _fake_fastembed
 from tests._fake_fastembed import BGE

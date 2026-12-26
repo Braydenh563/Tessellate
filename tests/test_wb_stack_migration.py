@@ -20,7 +20,7 @@ from alembic.config import Config
 
 from sqlalchemy import create_engine
 
-from tessellate.api.routes_board_library import _builtin_index, drawings_under_cards
+from tessellate.entry.board_builtins import _builtin_index, drawings_under_cards
 from tessellate.core.database import Base
 
 ROOT = Path(__file__).resolve().parents[1]

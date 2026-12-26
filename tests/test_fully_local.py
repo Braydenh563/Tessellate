@@ -46,8 +46,8 @@ ALLOWED = {
     ("library-bookmark-page.js", "https://example.com"),
     # A typed address with no scheme, normalised before `new URL`.
     ("library-docs-images.js", "https://${raw}"),
-    # The same normalisation in `bookmarkKind`, moved to selection.js (572).
-    ("selection.js", "https://${raw}"),
+    # The same normalisation in `bookmarkKind` (pick-row.js).
+    ("pick-row.js", "https://${raw}"),
     # The same, for the duplicate finder's comparison key (library-links.js sameKey).
     ("library-links.js", "https://${raw}"),
     # The same, for a contact's link typed without a scheme (L-general-747).

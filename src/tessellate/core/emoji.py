@@ -1,6 +1,6 @@
 """What counts as one emoji, and as an icon a person picked.
 
-Shared by the map's icons (`api/wb_model.py`), a category's icon
+Shared by the map's icons (`core/board_model.py`), a category's icon
 (`api/routes_categories.py`) and the folder import, so a value one accepts the
 others accept too.
 """

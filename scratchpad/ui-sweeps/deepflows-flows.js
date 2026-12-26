@@ -124,8 +124,21 @@ async function openRow(env, id) {
     if (open && !(await env.page.locator('.sheet-overlay[data-sheet="note"] .note-page-list > li').first().getAttribute('data-id').then((v) => v === String(id), () => false))) await closeNotePage(env);
     if (await env.page.$('.sheet-overlay[data-sheet="note"] .note-page-bar')) return;
     const li = await scrollSettled(env, id);
+    //: What the page saw of the tap, for the day it opens nothing (CI 2026-12-26, link flow at 390, not seen again in six
+    //: local runs): no event, a press on something else, or one of the list's own reasons to leave a tap alone.
+    await env.js(() => {
+      window.__dfTap = [];
+      const mark = (e) => window.__dfTap.push(`${e.type} on ${e.target.tagName}.${e.target.className}`);
+      for (const type of ['touchstart', 'touchcancel', 'click']) document.addEventListener(type, mark, { capture: true, once: true });
+    });
     await li.locator('.entry-content').first().tap({ position: { x: 20, y: 8 } });
-    await env.page.waitForSelector('.sheet-overlay[data-sheet="note"] .note-page-bar', { timeout: 4000 });
+    await env.page.waitForSelector('.sheet-overlay[data-sheet="note"] .note-page-bar', { timeout: 4000 }).catch(async (error) => {
+      const seen = await env.js((s) => ({
+        events: window.__dfTap, row: document.querySelector(s)?.className ?? 'gone', selecting: selectMode, selected: String(getSelection()).slice(0, 60),
+        known: allEntries.some((e) => document.querySelector(s)?.dataset.id === String(e.id)), sheets: [...document.querySelectorAll('.sheet-overlay')].map((o) => o.className),
+      }), rowSel(id));
+      throw new Error(`the tap on the row opened no note page: ${JSON.stringify(seen)} (${error.message.split('\n')[0]})`);
+    });
     return;
   }
   const li = await scrollSettled(env, id);
