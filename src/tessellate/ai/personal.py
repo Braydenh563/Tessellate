@@ -25,7 +25,7 @@ from collections.abc import Callable, Iterable
 from dataclasses import dataclass
 from datetime import date, datetime
 
-from tessellate.ai import composer_phrases, realise
+from tessellate.ai import realise
 from tessellate.core import clock, first_line, text_memo
 from tessellate.core.calendar_words import day_said
 from tessellate.core.lazyre import lazy_compile
@@ -535,11 +535,6 @@ def unsaid_reply(question: str, web_on: bool, *, web_pref: bool = False) -> str:
     if web_pref:
         return f"{lead}. Web search is on, but it runs in Agent mode in Chat, not in Ask."
     return f"{lead}. If you meant it in general, turn on web search in [Settings](#/settings/websearch) to look it up."
-
-
-def no_forecast() -> str:
-    """The weather with web search off, in the composer's own words for it, and the way to have it looked up."""
-    return f"{composer_phrases.PHRASES['utility_weather']} Turn on web search in [Settings](#/settings/websearch) if you want that."
 
 
 def general_reply(web_on: bool, *, web_pref: bool = False, by_choice: bool = False) -> str:

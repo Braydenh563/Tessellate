@@ -85,7 +85,7 @@ def _no_forecast(req: _StreamRequest) -> list | None:
     if not onebox.of_neither(req) or _web_pref_on() or req.images_raw or not guide_outside.asks_the_weather(req.question or ""):
         return None
     req.drew.add("neither")
-    return [{"type": "answer", "delta": personal.no_forecast()}, *_web_chip(req)]
+    return [{"type": "answer", "delta": f"{composer.PHRASES['utility_weather']} Turn on web search in [Settings](#/settings/websearch) if you want that."}, *_web_chip(req)]
 
 
 def _no_model_events(req: _StreamRequest, prepared: dict, ollama_running: bool) -> list | None:
