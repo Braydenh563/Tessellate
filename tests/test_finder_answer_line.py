@@ -12,7 +12,7 @@ def test_the_answer_is_drawn_as_markdown():
 
 
 def test_the_answer_has_the_list_inset():
-    css = (ROOT / "frontend/css/07-whiteboard-misc.css").read_text(encoding="utf-8")
+    css = (ROOT / "frontend/css/search-lazy.css").read_text(encoding="utf-8")
     rule = css.split(".finder-answer {", 1)[1].split("}", 1)[0]
     assert "var(--card-pad-x)" in rule
 
