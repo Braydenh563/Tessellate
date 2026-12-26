@@ -40,3 +40,18 @@ def test_what_only_looks_like_markdown_is_quoted_as_written(text, line):
     from tessellate.search.plain_line import plain_line
 
     assert plain_line(text) == line
+
+
+@pytest.mark.parametrize("text, line", [
+    ("Run `a[0] + f(x) - y > #1` now", "Run a[0] + f(x) - y > #1 now"),
+    ("```py\n# [a](b) done\n- x + 1\n> y\n```\n", "# [a](b) done · - x + 1 · > y"),
+    ("~~~\n__init__ **kw\n~~~\n", "__init__ **kw"),
+    ("```\na\n```\n\n**bold** after\n", "a · bold after"),
+    ("~~~\n~~x~~ never closed", "~~x~~ never closed"),
+    ("a \ue000 b \ue003 `*`", "a \ue000 b \ue003 *"),
+])
+def test_code_is_quoted_as_written_and_no_real_character_is_taken(text, line):
+    from tessellate.search.plain_line import plain_line
+
+    got = plain_line(text)
+    assert got.replace(" · ", " ") == line.replace(" · ", " ")

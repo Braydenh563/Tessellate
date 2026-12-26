@@ -48,16 +48,30 @@ _MD_TABLE_PIPE = re.compile(r"\|")
 _MD_LOOSE_MARKER = re.compile(r"\*\*|(?<!\w)__|__(?!\w)|~~|(?<!\w)\*(?=\w)|(?<=\w)\*(?!\w)")
 
 
-#: What only looks like markdown: code, a fence's or a span's, and a star between spaces ("2 * 3 * 4"). Its markers are
-#: held as private-use characters while the rest is read, so `__init__` and `a ** 2` are quoted as written.
-_MD_CODE = re.compile(r"^[ \t]*```[^\n]*\n(?:(?![ \t]*```)[^\n]*\n)*|`[^`\n]+`|(?<=[^\s*] )\*{1,2}(?= [^\s*])", re.MULTILINE)
-_HOLD = str.maketrans({"*": "\ue000", "_": "\ue001", "~": "\ue002", "|": "\ue003"})
-_LET_GO = str.maketrans({"\ue000": "*", "\ue001": "_", "\ue002": "~", "\ue003": "|"})
+#: What only looks like markdown: code, a fence's (``` or ~~~, closed or not) or a span's, and a star between
+#: spaces ("2 * 3 * 4"). Its markers are held as lone surrogates while the rest is read, so `__init__` and
+#: `# a[0]` are quoted as written. No stored text can hold one (it is not UTF-8), so no real character is taken.
+#: A closed fence is read whole: its closing line, taken for an opening one, held the prose after it.
+_MD_CODE = re.compile(
+    r"(?P<open>^[ \t]*(?P<mark>```|~~~)[^\n]*\n)(?P<body>(?:(?![ \t]*(?P=mark))(?:[^\n]*\n|[^\n]+\Z))*)"
+    r"(?P<close>[ \t]*(?P=mark)[^\n]*)?|`[^`\n]+`|(?<=[^\s*] )\*{1,2}(?= [^\s*])",
+    re.MULTILINE,
+)
+_HELD = "*_~|#[]()-+>."
+_HOLD = {ord(mark): 0xDC00 + ord(mark) for mark in _HELD}
+_LET_GO = {held: mark for mark, held in _HOLD.items()}
+
+
+def _hold(match: re.Match[str]) -> str:
+    """Code's markers held; a fence's own two lines are left for `_MD_FENCE` to take."""
+    if match["mark"] is None:
+        return match[0].translate(_HOLD)
+    return match["open"] + match["body"].translate(_HOLD) + (match["close"] or "")
 
 
 def plain_line(text: str) -> str:
     """`text` with its markdown read rather than shown, on one line."""
-    text = _MD_CODE.sub(lambda m: m.group(0).translate(_HOLD), text)
+    text = _MD_CODE.sub(_hold, text)
     text = _MD_FENCE.sub("", _MD_TABLE_RULE.sub("", text))
     # Each line's own heading, quote or list marker goes as its kind is read,
     # and the blocks stay apart (`join_blocks`, INBOX 464): "oat milk · eggs",
