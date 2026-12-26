@@ -445,12 +445,17 @@ blend.floor = (host, { notes, due, byId }) => {
     t.shape.style.fill = `oklch(from ${categoryDotColour(t.note.subject)} ${lit.toFixed(3)} ${(0.055 + (lit - 0.43) * 0.2).toFixed(3)} h)`;
     at.set(t.note.id, t);
   }
+  const joins = blend.svg("path", { class: "blend-joins" }, svg);
+  const named = blend.floor.names(svg, seeds);
   for (const d of due) {
     const t = at.get(d.note);
-    if (t && !t.due) t.due = d, blend.svg("circle", { cx: t.x, cy: t.y + r * 0.52, r: Math.max(2.5, r * 0.15), class: "blend-due-dot" }, svg);
+    if (!t || t.due) continue;
+    t.due = d;
+    //: At the foot of its tile, or at the head of it where a subject's name runs across the foot.
+    const foot = t.y + r * 0.52;
+    const under = named.some((n) => Math.abs(n.x - t.x) < n.wide / 2 + 4 && foot > n.y - 18 && foot < n.y + 8);
+    blend.svg("circle", { cx: t.x, cy: under ? t.y - r * 0.52 : foot, r: Math.max(2.5, r * 0.15), class: "blend-due-dot" }, svg);
   }
-  const joins = blend.svg("path", { class: "blend-joins" }, svg);
-  blend.floor.names(svg, seeds);
   const says = blend.el("div", "blend-floor-says");
   const words = blend.el("p", "");
   says.append(words);
@@ -527,6 +532,7 @@ blend.floor.names = (svg, seeds) => {
     word.textContent = s.name;
     word.addEventListener("click", () => blend.subject(s.name));
   }
+  return named;
 };
 //: The pointer and the keys on the floor: `pick` lights a tile, `picked` says which is lit.
 blend.floor.hands = (svg, { tiles, r, pick, picked }) => {
@@ -1158,6 +1164,12 @@ blend.answer = (msg) => {
     aside.append(more);
   }
   msg.append(aside);
+  //: A chat opens on its last question, not half way down the answer: what it rests on arrives after the app has scrolled.
+  const pane = msg.parentElement;
+  const asked = msg.previousElementSibling;
+  if (pane.id !== "chat-messages" || chatStreaming || pane.dataset.stuck === "0" || msg !== pane.lastElementChild || !asked) return;
+  pane.heldQuestion = asked;
+  keepAtBottom(pane);
 };
 blend.cited = (e) => {
   const on = e.type === "pointerover" || e.type === "focusin";
@@ -1231,7 +1243,7 @@ blend.timeline = async () => {
   const colour = (i) => `var(--lane-${i})`;
   const image = subjects.map((_, i) => `linear-gradient(${blend.dark() ? `oklch(from ${colour(i)} max(l, 0.74) c h)` : colour(i)} 0 0)`);
   feed.style.setProperty("--lanes-image", image.join(","));
-  feed.style.setProperty("--lanes-place", subjects.map((_, i) => `${i * 14 + 4}px 0`).join(","));
+  feed.style.setProperty("--lanes-place", subjects.map((_, i) => `calc(${i} * var(--lane-step) + 4px) 0`).join(","));
   const mark = () => {
     const now = new Date();
     let last = null;

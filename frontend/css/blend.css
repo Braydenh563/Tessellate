@@ -1793,7 +1793,8 @@
   border-radius: var(--radius);
 }
 :root[data-design="blend"] #timeline-feed {
-  --lanes-wide: calc(var(--lanes, 0) * 14px + 6px);
+  --lane-step: 14px;
+  --lanes-wide: calc(var(--lanes, 0) * var(--lane-step) + 6px);
 }
 :root[data-design="blend"] .timeline-rows {
   gap: 0;
@@ -1845,7 +1846,7 @@
   content: "";
   position: absolute;
   top: 50%;
-  left: calc(var(--lane) * 14px + 6px);
+  left: calc(var(--lane) * var(--lane-step) + 6px);
   width: 8px;
   height: 8px;
   border: 3px solid var(--ink);
@@ -5192,5 +5193,47 @@
     flex: 1 1 5rem;
     order: -1;
     min-width: 0;
+  }
+}
+/* On a phone the lines stand closer, and a row is its name, then its day and subject on one line under it. */
+@media (max-width: 599.98px) {
+  :root[data-design="blend"] #timeline-feed {
+    --lane-step: 9px;
+  }
+  :root[data-design="blend"] #timeline-feed :is(.timeline-bucket-head, .timeline-row)::before {
+    background-size: 3px 100%;
+  }
+  :root[data-design="blend"] #timeline-feed .timeline-bucket-head.timeline-bucket-head {
+    padding: 0 0 0 calc(var(--lanes-wide) + 0.75rem);
+  }
+  :root[data-design="blend"] #timeline-feed .timeline-row.timeline-row[data-key] {
+    grid-template-columns: auto auto minmax(0, 1fr);
+    gap: 0;
+    padding: 0.35rem 0 0.5rem calc(var(--lanes-wide) + 0.75rem);
+  }
+  :root[data-design="blend"] #timeline-feed .timeline-row[data-key] > .timeline-row-main {
+    grid-area: 1 / 1 / 2 / -1;
+  }
+  :root[data-design="blend"] #timeline-feed .timeline-row[data-key] > .timeline-row-mark {
+    grid-area: 2 / 1;
+    place-content: center start;
+    width: 1.5rem;
+  }
+  :root[data-design="blend"] #timeline-feed .timeline-row[data-kind="note"][data-key] > .timeline-row-mark {
+    display: none;
+  }
+  :root[data-design="blend"] #timeline-feed .timeline-row[data-key] > .timeline-row-when {
+    grid-area: 2 / 2;
+    margin-right: 0.75rem;
+  }
+  :root[data-design="blend"] #timeline-feed .timeline-row[data-key] > .timeline-row-meta {
+    grid-area: 2 / 3;
+    flex-wrap: nowrap;
+    overflow: hidden;
+  }
+}
+@media (min-width: 600px) {
+  :root[data-design="blend"] #timeline-feed .timeline-row > :is(.timeline-row-mark, .timeline-row-when, .timeline-row-meta) {
+    align-self: center;
   }
 }
