@@ -11,13 +11,13 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | graph | 0 | 1 | 1 | 0 | 6 | 2 |
 | chat | 0 | 35 | 2 | 1 | 15 | 37 |
 | whiteboard | 0 | 1 | 0 | 1 | 2 | 1 |
-| documents | 0 | 3 | 0 | 0 | 2 | 3 |
+| documents | 0 | 2 | 0 | 0 | 2 | 2 |
 | mindmap | 0 | 5 | 0 | 0 | 4 | 5 |
 | ui-modernisation | 0 | 22 | 0 | 0 | 10 | 22 |
 | timeline | 0 | 3 | 0 | 1 | 1 | 3 |
 | world-class | 0 | 39 | 0 | 0 | 9 | 39 |
 | general | 0 | 80 | 1 | 5 | 17 | 81 |
-| all | 0 | 189 | 4 | 8 | 66 | 193 |
+| all | 0 | 188 | 4 | 8 | 66 | 192 |
 
 ## Dispatch
 
@@ -76,7 +76,6 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 
 ## documents
 - [ ] **L-documents-237** `documents` blocked-hardware, M: Typing inside an inline mark in a note box redraws the mark and CodeMirror's selection write forces a layout per key: keep the caret's mark DOM stable while typing in it. From lane LG, owner 0.8.0 log: keydown in #capture after 157ms, panel-movable oninput 71ms (forced 44). Evidence: 4x, scratchpad lg/tracetype.js: plain lines 3 forced layouts (7 ms) over two lines; lines with **bold** and a link 12 forced (65 ms), all in CodeMirror updateSelection after the live preview redraws the caret's marks; total style+layout 583 vs 285 ms Lane pf re-measure (4x, 16 keys inside a bold span, stack trace): the highlighter's inner span is replaced each key (the `cm-md-strong` wrapper and the line are kept), but only 1 Layout plus 1 style recalc came from `updateSelection` and 14 forced in all (54ms); the owner log's 12 forced / 65ms did not reproduce with this line, so the cause stays open. Lane MK, 2026-12-13 (4x CPU, LG's case rebuilt as an untracked probe: #entry-content in Capture and #entry-edit-content, line `Some **bold words here** and [a link](url) end`, 30 keys each): every forced layout is CodeMirror's `updateSelection` -> `Selection.collapse` (codemirror.min.js 8:46320), one per reveal flip as the caret crosses a mark boundary (bold 6 to 7 Layouts, link 6, both 7; plain 1); typing inside a mark forces nothing (bold inside 2 forced, 0 to 2 ms, plain 3); the live plugin already rebuilds only on a flip (documents-cm.js:1418). The forced layout is the frame's own layout pulled forward, not extra: style+layout across a marked line 247 vs 221 ms plain (Capture), 221 vs 217 (edit form); arrows only 36 vs 22, 49 vs 16 (the markers' own reflow); task 1854 vs 1620 ms, key p50 40 vs 32 ms. LG's 583 vs 285 total did not reproduce. The owner's `panel-movable oninput (forced 44)` is the same collapse, run in CodeMirror's MutationObserver microtask and billed by LoAF to the first `input` listener (panel-movable.js:1244). Needs the owner's Windows trace to find what makes the 157 ms key. Checked 2026-12-21 (w-hw-rest): not doable here; it needs a real GPU raster; Chromium here is software-rasterised (drawImage and layerize cost differ by an order), so a number measured here cannot decide the row.
-- [ ] **L-documents-3255** `documents` open, M: Long documents: CodeMirror gives up measuring. From bug hunt 2026-12-22. Evidence: scroll a long document quickly: the console says 'Measure loop restarted more than 5 times'. 2026-12-23: not reproduced (live, source and read at 1440, 1024 and 390; mixed markdown, tables, math, mermaid, images, a code file; 4x slow CPU; wheel and random jumps: 0 messages); needs the document it happened in
 - [ ] **L-documents-3257** `documents` open, M: Run, test and debug more languages, and say which work without a package (w-runmore-1222). From owner 2026-12-22.
 - [ ] **L-general-4516** `documents` open, L: Run, test and debug every supported kind of code file, not Python alone (w-runmore-1222). From owner 2026-12-22.
 

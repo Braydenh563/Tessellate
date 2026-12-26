@@ -7,6 +7,7 @@ below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
 
+- Documents: jumping through a long list of links no longer leaves part of the page empty or jumps in length. The editor counted each link's hidden address as height, and drew the caret's own line raw once it was scrolled away (addresses of 600 and 4,000 characters, eight jumps each: 6 and 3 warnings and up to 149 and 1,231 px empty before, none after). A page the editor gave up measuring is finished in the next frame, in every document.
 - Search: a damaged search index is noticed as the app opens and made again from your notes, and one line says so; no note is touched. Before, the app said the notebook itself was damaged and to restore a backup, and saving a note could fail (12 kinds of damage on copies, 0 mended before, 12 after; about 1 to 2 seconds at 5,000 notes).
 - Lag: with a notice on screen, opening Appearance in Settings no longer lays the page out about thirty times to place the notice (forced layout 900 to 1,580 ms before, 115 to 330 ms after, at four times CPU slowdown).
 - The app no longer goes back to its loading screen by itself when an updated background worker takes over.
