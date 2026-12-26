@@ -184,6 +184,7 @@ def test_cards_on_a_country_come_from_what_is_built_in():
     assert "Portugal" in composer_maths.practice("portugal", 3)
 
 
-@pytest.mark.parametrize("asked", ["what is dad's blood pressure", "what was mums blood pressure", "whats grandma's blood type", "what do I know about golf holes"])
+@pytest.mark.parametrize("asked", ["what is dad's blood pressure", "what was mums blood pressure", "whats grandma's blood type", "what do I know about golf holes",
+                                   "that thing about sleeping better", "what should I study for the stats exam and how many days do I have left"])
 def test_what_only_their_record_holds_is_the_notebooks(asked):
     assert composer_general.answer(asked, datetime.date(2026, 12, 26)) is None

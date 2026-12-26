@@ -52,7 +52,7 @@ class General:
 
 #: Things the notebook holds: a request naming one is the notebook's, whatever its shape.
 _HELD = re.compile(
-    r"^(?:undo|redo)\W*$|^how much (?:was|were) (?:the|that|those)\b|^new (?:goal|habit|task|reminder)\b|(?:\bthe|^(?:status|state|rest) of) (?:to[ -]?do|shopping|packing) list\b|^(?:(?:add|create|make|start|set)(?: up)? )?(?:an? |another )?(?:new )?(?:goal|habit|event|board|folder|category|space)\W*$|\bshortcuts? (?:for|to) (?!.*\b(?:copy|paste|cut|screenshots?|windows|mac|word|excel|chrome|browser|vs ?code|vim)\b)|\bdo (?:i|we) still (?:need|have)\b|\bdo (?:i|we) (?:already |even )?(?:know|have) (?:about|on|of)\b|\b(?:notes|notebook|reminders?|tasks?|flashcards?|quiz(?:zes)?|tags?|calendar|timeline|whiteboards?|library|the graph)\b"
+    r"^(?:undo|redo)\W*$|^how much (?:was|were) (?:the|that|those)\b|^new (?:goal|habit|task|reminder)\b|(?:\bthe|^(?:status|state|rest) of) (?:to[ -]?do|shopping|packing) list\b|^(?:(?:add|create|make|start|set)(?: up)? )?(?:an? |another )?(?:new )?(?:goal|habit|event|board|folder|category|space)\W*$|\bshortcuts? (?:for|to) (?!.*\b(?:copy|paste|cut|screenshots?|windows|mac|word|excel|chrome|browser|vs ?code|vim)\b)|\bdo (?:i|we) still (?:need|have)\b|^(?:that|the) (?:thing|bit|one|article|idea|tip|advice) (?:about|on|i (?:wrote|saved|read))\b|\bdo (?:i|we) (?:already |even )?(?:know|have) (?:about|on|of)\b|\b(?:notes|notebook|reminders?|tasks?|flashcards?|quiz(?:zes)?|tags?|calendar|timeline|whiteboards?|library|the graph)\b"
     r"|\b(?:a|the|my|this|that|new|two|last|sticky) note\b(?! (?:to|for) (?:leave |give )?(?:(?:my|the|our|your) )?(?:neighbou?rs?|teacher|school|cleaner|postman|babysitter|next door)\b)|\bmy (?:list|to-?do|documents?|boards?|maps?|plan|day|week)\b"
     r"|^(?:please )?(?:pin|unpin|tag|untag|delete|restore|tick|untick|check off|rename|open|save|remind|add|move|archive|merge|link|star|file|remember|note) |\bagain\W*$"
     r"|^(?:(?:is|was) there |have (?:i|we) got |got |do (?:i|we) have )?anything (?:about|on|to do with|regarding) (?!(?:the )?(?:tv|telly|telephone)\b)", re.I)
@@ -622,7 +622,8 @@ _OWN_RECORD = re.compile(r"\b(?:did|have|had|was|were) (?:i|we)\b|\bi'?ve\b|\b(?
 
 
 #: "plan my week" is laid out from what they have saved; "how do I plan my week" asks how it is done.
-_THEIR_DAYS = re.compile(r"^(?:(?:please|now|ok|so|can you|could you|help me|help me to) )*plan (?:out )?my (?:day|week|weekend|month|evening)\W*$", re.I)
+#: "what should I study for the exam and how many days do I have left": the day is in their notes, and so is the exam.
+_THEIR_DAYS = re.compile(r"^(?:(?:please|now|ok|so|can you|could you|help me|help me to) )*plan (?:out )?my (?:day|week|weekend|month|evening)\W*$|^.*\bhow (?:many days|long) (?:do|have) (?:i|we) (?:have |got )?(?:left|to go)\W*$", re.I)
 
 
 def answer(question: str, today: datetime.date, seed: str = "") -> General | None:
