@@ -78,6 +78,8 @@ def test_what_a_model_is_good_at_comes_from_its_group_and_its_own_entry():
     assert "agent" in model_cards.good_for("text", text["qwen3.5:4b"])
     assert "long documents" in model_cards.good_for("text", text["mistral-nemo"])
     assert "writing" in model_cards.good_for("text", text["gemma4:12b"])
+    moe = {m["name"]: m for m in SUGGESTED_MODELS["moe"]}
+    assert model_cards.good_for("moe", moe["gemma4:e4b"]) == ["chat", "writing"]
     assert model_cards.good_for("embedding", SUGGESTED_MODELS["embedding"][0]) == ["embeddings"]
     assert model_cards.good_for("ocr", SUGGESTED_MODELS["ocr"][0]) == ["ocr"]
     vision = {m["name"]: m for m in SUGGESTED_MODELS["vision"]}

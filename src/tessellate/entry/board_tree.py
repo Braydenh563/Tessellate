@@ -22,6 +22,7 @@ from tessellate.core.board_model import MAP_REFERENCE_KINDS
 import json
 
 from tessellate.core import first_line
+from tessellate.core.jsontext import json_dict
 from tessellate.repo import whiteboard as whiteboard_repo
 from sqlalchemy.orm import Session
 from tessellate.entry.board_state import _require_entry
@@ -188,11 +189,7 @@ def _reference_facets(db: Session, kind: str, ref_id: int | None) -> dict:
 def _object_data(obj: WhiteboardObject) -> dict:
     """An object's JSON blob, never raising. A row edited by hand, or written
     by an older version, must not take a whole board's tree down with it."""
-    try:
-        parsed = json.loads(obj.data or "{}")
-    except (TypeError, ValueError):
-        return {}
-    return parsed if isinstance(parsed, dict) else {}
+    return json_dict(obj.data)
 
 
 #: What the node edit strip and the two radials write on a node, beyond its

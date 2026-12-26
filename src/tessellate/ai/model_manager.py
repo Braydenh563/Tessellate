@@ -117,7 +117,7 @@ SUGGESTED_MODELS: dict[str, list[dict]] = {
     # answer for that machine.
     "moe": [
         {"name": "gemma4:e2b", "size": "~7.2 GB", "purpose": "As quick as a small model, but more capable. Try it if bigger models are too slow"},
-        {"name": "gemma4:e4b", "size": "~9.6 GB", "purpose": "Noticeably more capable than the e2b, and writes better"},
+        {"name": "gemma4:e4b", "size": "~9.6 GB", "best_at": ["writing"], "purpose": "Noticeably more capable than the e2b, and writes better"},
         # Unsloth's quantisation-aware-training GGUFs of the same two models,
         # asked for by name. QAT means the model was fine-tuned *while*
         # quantised rather than squashed afterwards, so a 4-bit copy holds up

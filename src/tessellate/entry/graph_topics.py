@@ -2,13 +2,13 @@
 
 from __future__ import annotations
 
-import json
 import re
 
 from sqlalchemy.orm import Session
 
 from tessellate.core import deps
 from tessellate.core.database import Entry
+from tessellate.core.jsontext import json_list
 from tessellate.entry import graph_cache, manager, manager_text, paths
 from tessellate.entry import topics as topic_finder
 from tessellate.repo import graph_layers
@@ -24,11 +24,7 @@ def tags_of(entry: Entry) -> list[str]:
     private note, unlocked too: the hover card and legend show them to anyone looking."""
     if entry.is_private:
         return []
-    try:
-        tags = json.loads(entry.tags or "[]")
-    except (TypeError, ValueError):
-        return []
-    return [str(t) for t in tags if isinstance(t, (str, int))]
+    return [str(t) for t in json_list(entry.tags) if isinstance(t, (str, int))]
 
 
 _TITLE_WORD = re.compile(r"[^\W\d_][\w'-]{3,}")
