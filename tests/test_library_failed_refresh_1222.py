@@ -72,4 +72,5 @@ def test_a_refused_bulk_tag_keeps_the_sheet():
     write = source.split("const write = async (body, label) => {")[1].split("\n    };\n")[0]
     assert "return false;" in write.split("catch (err) {")[1].split("}")[0]
     assert write.rstrip().endswith("return true;")
-    assert "if (saved) close();" in source
+    assert "apply: (added, removed, message) => write({ add: added, remove: removed }, message)," in source
+    assert "if (saved) close();" in (JS_DIR / "tag-manager.js").read_text(encoding="utf-8")
