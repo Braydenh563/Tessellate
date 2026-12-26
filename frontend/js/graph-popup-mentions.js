@@ -40,8 +40,42 @@ function graphMentionChip(entry, m, redraw) {
   return chipEl;
 }
 
+//: A note written again and again (note-again.js): its strip heads the body, and an arrow opens the one before or after
+//: in this card, which stays where it is so the arrow does too; the map slides when the note's dot would lie under it.
+async function renderGraphPopupAgain(entry, body) {
+  const old = body.querySelector(".note-again");
+  if (old?.again.has(entry.id)) return void old.again.show(entry.id);
+  old?.remove();
+  if (!(await lazyScript("/js/note-again.js"))) return;
+  const strip = await noteAgain(entry.id, async ({ id }) => {
+    const node = graphNodeById(id);
+    if (!node || !Number.isFinite(node.x)) {
+      toast("That note is not on the graph right now: a filter or the view may be hiding it.", "info");
+      return false;
+    }
+    const at = $("graph-popup").getBoundingClientRect();
+    await openGraphPopup({ clientX: graphPopupAnchor.x, clientY: graphPopupAnchor.y, stopPropagation() {} }, node);
+    if (graphPopupId !== id) return false;
+    focusGraphNode(node, { announceIt: false });
+    const dot = graphNodeScreenPoint(node);
+    const under = dot.clientX > at.left - 24 && dot.clientX < at.right + 24 && dot.clientY > at.top - 24 && dot.clientY < at.bottom + 24;
+    if (under && graphSvg && graphZoom) {
+      const to = at.left > window.innerWidth - at.right ? at.left - 48 : at.right + 48;
+      graphGlide(graphSvg, graphZoom, "translateBy", [(to - dot.clientX) / d3.zoomTransform(graphSvg.node()).k, 0], 250);
+    }
+    return true;
+  });
+  if (!strip || graphPopupId !== entry.id) return;
+  body.querySelector(".note-again")?.remove();
+  //: A phone's sheet opens at a peek, and the words are what it is opened for: the strip comes under them there.
+  if ($("graph-popup").classList.contains("graph-popup-sheet")) body.querySelector(".graph-popup-about").before(strip);
+  else body.prepend(strip);
+  placeGraphPopup();
+}
+
 async function renderGraphPopupMentions(entry) {
   const body = document.querySelector("#graph-popup .graph-popup-body");
+  renderGraphPopupAgain(entry, body);
   body.querySelector(".graph-popup-mentions")?.remove();
   const data = await apiJson(`/entries/${entry.id}/backlinks`, { silent: true }).catch(() => null);
   if (graphPopupId !== entry.id) return;

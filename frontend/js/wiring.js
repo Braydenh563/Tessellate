@@ -723,6 +723,7 @@ function setNoteSource(on) {
     pane.parentNode.classList.toggle("is-reading", reading);
     if (reading) {
       renderMarkdown(pane, $("entry-content").value);
+      wikiLinks.layer?.(pane);
       ensureModule("readTasks").then((ok) => ok && renderMarkdown.tasks.box(pane));
     }
   }

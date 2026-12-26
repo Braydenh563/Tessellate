@@ -24,7 +24,7 @@ from sqlalchemy.orm import Session
 from tessellate.api.routes_board_affinity import bounded_chat
 from tessellate.core import deps
 from tessellate.core.deps import get_session
-from tessellate.entry import private_space
+from tessellate.entry import private_space, written_when
 from tessellate.repo import documents as document_repo
 from tessellate.core.listing import numbered
 
@@ -176,6 +176,29 @@ def _model_account(changed: list[dict]) -> tuple[str, str]:
         )
         return "", "failed"
     return (text, "model") if text else ("", "unusable")
+
+
+@router.get("/{document_id}/written")
+def written(document_id: int, db: Session = Depends(get_session)) -> dict:
+    """When each line of the document was first written and last reworded, from the versions kept
+    (`entry/written_when.py`): `{parts: [{line, to, first, last, by, before}], made, versions}`, lines from 0."""
+    from tessellate.api.routes_documents import _existing
+
+    document = _existing(db, document_id)
+    rows = document_repo.revisions(db, document.id)[::-1]
+    whole = sum(1 for row in rows if not row.name) < document_repo.MAX_REVISIONS
+    made = document.created_at if whole or not rows else rows[0].created_at
+    found = written_when.parts(
+        ((row.content or "", row.created_at, row.source or "edit") for row in rows), document.content or "", made, whole=whole
+    )
+    return {
+        "versions": len(rows),
+        "made": made.isoformat(),
+        "parts": [
+            {"line": p.line, "to": p.to, "first": p.origin.first.isoformat(), "last": p.origin.last.isoformat(), "by": p.origin.by, "before": p.origin.before}
+            for p in found
+        ],
+    }
 
 
 @router.post("/{document_id}/revisions/summary")

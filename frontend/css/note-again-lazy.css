@@ -1,0 +1,91 @@
+/* note-again-lazy.css: the strip over a note written again and again (note-again.js, DESIGN_RECIPES.md "A run of notes").
+   Three quiet lines at most: name, place and day with the arrows; a mark for each note on its day; the first and last month. */
+.note-again {
+  padding-block-end: var(--space-3);
+  margin-block-end: var(--space-3);
+  border-block-end: 1px solid var(--divider);
+}
+.note-again-head {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+}
+.note-again-words {
+  display: flex;
+  flex: 1;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 var(--space-3);
+  min-width: 0;
+}
+.note-again-name {
+  max-width: 100%;
+  overflow: hidden;
+  font-size: var(--text-sm);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.note-again-facts {
+  min-width: 0;
+  color: var(--muted);
+  font-size: var(--text-sm);
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+.note-again-line {
+  position: relative;
+  height: var(--control-h-hit);
+  margin-inline: 0.375rem;
+  cursor: pointer;
+  touch-action: pan-y;
+}
+.note-again-line::before {
+  content: "";
+  position: absolute;
+  inset-block-start: 50%;
+  inset-inline: 0;
+  border-block-start: 1px solid var(--divider);
+}
+.note-again-mark {
+  position: absolute;
+  inset-block-start: 50%;
+  width: 0.25rem;
+  height: 33%;
+  background: var(--muted);
+  border-radius: var(--radius-pill);
+  pointer-events: none;
+  transform: translate(-50%, -50%);
+}
+[dir="rtl"] .note-again-mark {
+  transform: translate(50%, -50%);
+}
+.note-again-mark.is-near {
+  height: 58%;
+  background: var(--text);
+}
+.note-again-mark.is-here {
+  z-index: 1;
+  width: 0.375rem;
+  height: 66%;
+  background: var(--accent);
+}
+.note-again-ends {
+  display: flex;
+  justify-content: space-between;
+  color: var(--muted);
+  font-size: var(--text-sm);
+  line-height: 1;
+}
+@media (pointer: coarse) {
+  .note-again-line {
+    height: var(--target-min);
+  }
+}
+@media (forced-colors: active) {
+  .note-again-mark {
+    background: CanvasText;
+  }
+  .note-again-mark.is-here {
+    background: Highlight;
+  }
+}

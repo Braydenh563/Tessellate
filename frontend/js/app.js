@@ -1092,7 +1092,7 @@ const LAZY_MODULES = {
     "/js/documents-cm-load.js",
     "/js/documents-find-panel.js",
     "/js/documents-tablemenu.js",
-    "/js/documents-preview.js",
+    "/js/notes-list-late.js", "/js/documents-preview.js",
     "/js/documents-edit-keys.js",
     "/js/documents-richpaste.js",
     "/js/documents-block-ids.js",

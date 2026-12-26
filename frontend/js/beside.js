@@ -40,6 +40,7 @@
         const fence = "`".repeat(Math.max(3, ...(text.match(/`+/g) || []).map((run) => run.length + 1)));
         if (!text.trim()) Object.assign(words, { textContent: "Nothing written in it yet." }).classList.add("muted");
         else renderMarkdown(words, openCitationPeek.prose.includes(type) ? text : `${fence}${type === "mmd" ? "mermaid" : type}\n${text}\n${fence}`);
+        lazyScript("/js/notes-list-late.js").then((ok) => ok && wikiLinks.layer(words));
         body.append(words);
       },
       go: (id) => openDocumentFromNote(id),

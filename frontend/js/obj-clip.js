@@ -118,8 +118,8 @@
   //: `kebabMenu` calls this as a menu opens (sheets-selects.js): a menu inside a
   //: card gets Copy beneath its own rows, once.
   function objKebabRows(menu) {
-    //: Not a link's own menu inside a note card: its rows are about the link, and Copy would take the note.
-    const hit = !menu.dataset.objRows && !menu.closest(".link-connection") && objCardAt(menu);
+    //: Not a link's own menu inside a note card: its rows are about the link, and Copy would take the note. Nor a run's (note-again.js).
+    const hit = !menu.dataset.objRows && !menu.closest(".link-connection, .note-again") && objCardAt(menu);
     if (!hit) return;
     menu.dataset.objRows = "1";
     const rule = document.createElement("div");
