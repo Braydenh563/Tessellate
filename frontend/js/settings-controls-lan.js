@@ -434,16 +434,25 @@
       copy.onclick = () => copyToClipboard(url, copy);
       $("account-feed-off").classList.toggle("hidden", !url);
     };
+    //: A link is one space's, and the app is often on All spaces: the space is picked here.
+    const pick = $("account-feed-space");
     const ask = async (method) => {
       try {
-        draw(await apiJson("/reminders/feed", { method, silent: true }));
+        draw(await apiJson("/reminders/feed", { method, headers: { "X-Workspace-ID": pick.value }, silent: true }));
       } catch (error) {
         toast(error.message, true);
       }
     };
     $("account-feed-make").onclick = () => ask("POST");
     $("account-feed-off").onclick = () => ask("DELETE");
-    ask("GET");
+    pick.onchange = () => ask("GET");
+    apiJson("/spaces", { silent: true }).then((spaces) => {
+      const open = spaces.filter((space) => !space.is_private);
+      const kept = pick.value || activeSpaceId();
+      pick.replaceChildren(...open.map((space) => new Option(space.name, space.id)));
+      pick.value = open.some((space) => space.id === kept) ? kept : open[0]?.id;
+      ask("GET");
+    });
   }
 
   //: **Address names** (the owner, "customise the domain name"): the short

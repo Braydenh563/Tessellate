@@ -16,8 +16,8 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | ui-modernisation | 0 | 40 | 0 | 0 | 10 | 40 |
 | timeline | 0 | 4 | 0 | 0 | 1 | 4 |
 | world-class | 0 | 35 | 0 | 0 | 10 | 35 |
-| general | 0 | 102 | 0 | 1 | 18 | 102 |
-| all | 0 | 237 | 4 | 2 | 68 | 241 |
+| general | 0 | 102 | 0 | 0 | 18 | 102 |
+| all | 0 | 237 | 4 | 1 | 68 | 241 |
 
 ## Dispatch
 
@@ -220,7 +220,6 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 Rows only the owner can decide. A recommendation is taken per standing order 3 unless the row says it remakes a decision.
 - [ ] **L-timeline-3160** `timeline` open, S: Dashboard and Timeline, taste to settle: Quick access's fifth tile alone on a second row at 820; the first visible Timeline row undated once its day's head scrolls off; Recently added cut mid-line at its card's end; Clock and text look over the tab bar at 390; Today floating on an empty Timeline at 390. From Dashboard and Timeline review, 2026-12-22. Evidence: measured in the app at those widths, both themes; nothing overlaps a control. Owner, 2026-12-26: "Fix all five (Recommended)": the tidiest fix for each, nothing removed.
 - [ ] **L-general-3820** `general` open, M: The updater accepts an older genuine installer offered as the newest version. From the security review w-security-1222, 2026-12-22. Evidence: The signature covers the file's SHA-256 only (`core/update_verify.py`, `packaging/sign_release.py`), so someone who can edit the release listing can offer a signed 0.3 installer as 9.9 and it runs (reviewer's probe against `refusal`). Fix: sign version plus hash in the release step, accept both forms for one release, then require the new one. It touches release.yml's output, so a trial release is needed first. Owner, 2026-12-23: yes, after PR 391 merges, with one trial pre-release.
-- [ ] **L-general-7806** `general` owner-call, M: A calendar app can follow the reminders (a subscribable feed). From w-linuxdesk 2026-12-26, from L-world-class-1027. Evidence: Recommendation: a read-only, revocable per-space token URL (GET /reminders/feed/<token>.ics), off by default, only while LAN access is on; a calendar app on a phone can then follow reminders. Today only one-off .ics files.
 
 ## Needs hardware
 - [ ] **L-general-687** `general` blocked-hardware, M: Windows check of the desktop companion overlay (click-through, DPI, no focus steal) (the hotkey is decided and built as L-general-999; this row is the Windows check only). From BACKLOG audit 2026-12-19, BL-16-3, area desktop-packaging, impact 2. Evidence: Companion and overlay O1 to O4 built (HISTORY 2026-10-31, 2026-11-04); O5 is an owner check and a hotkey needs a new dependency (owner call) Owner, 2026-12-26: "do whatever you think is best. Ill leave it to your judgement": only a Windows check is left.

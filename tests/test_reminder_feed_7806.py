@@ -21,6 +21,11 @@ def _remind(client, text: str, headers: dict | None = None, **more) -> dict:
     return made.json()
 
 
+def _status(client, path: str, **more) -> int:
+    got = client.get(path, **more)
+    return got.status_code
+
+
 def _link(client, headers: dict | None = None) -> str:
     made = client.post("/reminders/feed", headers=headers or {})
     assert made.status_code == 200, made.text
@@ -29,15 +34,16 @@ def _link(client, headers: dict | None = None) -> str:
 
 def test_off_until_a_link_is_made(client):
     _lan(True)
-    assert client.get("/reminders/feed").json() == {"on": False, "path": "", "network": True}
-    assert client.get("/reminders/feed/anything.ics").status_code == 404
+    got = client.get("/reminders/feed")
+    assert got.json() == {"on": False, "path": "", "network": True}
+    assert _status(client, "/reminders/feed/anything.ics") == 404
 
 
 def test_the_link_answers_only_while_network_access_is_on(client):
     _remind(client, "Water the plants")
     path = _link(client)
     _lan(False)
-    assert client.get(path).status_code == 404
+    assert _status(client, path) == 404
     _lan(True)
     got = client.get(path)
     assert got.status_code == 200
@@ -52,7 +58,8 @@ def test_no_note_words_and_no_private_done_or_binned_reminders(client, unlocked_
     _remind(client, "About the open note", entry_id=note["id"])
     secret = client.post("/entries", json={"content": "Quokka diagnosis"}).json()
     _remind(client, "Ring the quokka clinic", entry_id=secret["id"])
-    assert client.post(f"/entries/{secret['id']}/privacy", json={"private": True}).status_code == 200
+    got = client.post(f"/entries/{secret['id']}/privacy", json={"private": True})
+    assert got.status_code == 200
     done = _remind(client, "Already finished")
     client.post(f"/reminders/{done['id']}/complete", json={})
     gone = _remind(client, "Thrown away")
@@ -71,18 +78,23 @@ def test_one_space_per_link_and_never_a_private_one(client, unlocked_vault):
     _remind(client, "Work thing", headers=work)
     home, at_work = _link(client), _link(client, headers=work)
     assert home != at_work
-    assert "Work thing" not in client.get(home).text
-    assert "Home thing" not in client.get(at_work).text
-    assert "Work thing" in client.get(at_work).text
-    assert client.post("/reminders/feed", headers={"X-Workspace-ID": "all"}).status_code == 422
+    got = client.get(home)
+    assert "Work thing" not in got.text
+    got = client.get(at_work)
+    assert "Home thing" not in got.text
+    got = client.get(at_work)
+    assert "Work thing" in got.text
+    got = client.post("/reminders/feed", headers={"X-Workspace-ID": "all"})
+    assert got.status_code == 422
 
     from tessellate.core.database import Space
 
     with deps.get_db().session() as session:
         session.get(Space, str(other["id"])).is_private = True
         session.commit()
-    assert client.get(at_work).status_code == 404
-    assert client.post("/reminders/feed", headers=work).status_code in (403, 422, 423)
+    assert _status(client, at_work) == 404
+    got = client.post("/reminders/feed", headers=work)
+    assert got.status_code in (403, 422, 423)
 
 
 def test_a_new_link_and_turning_off_stop_the_old_one_at_once(client):
@@ -90,11 +102,13 @@ def test_a_new_link_and_turning_off_stop_the_old_one_at_once(client):
     first = _link(client)
     second = _link(client)
     assert first != second
-    assert client.get(first).status_code == 404
-    assert client.get(second).status_code == 200
-    assert client.get("/reminders/feed").json() == {"on": True, "path": second, "network": True}
-    assert client.delete("/reminders/feed").status_code == 200
-    assert client.get(second).status_code == 404
+    assert _status(client, first) == 404
+    assert _status(client, second) == 200
+    got = client.get("/reminders/feed")
+    assert got.json() == {"on": True, "path": second, "network": True}
+    got = client.delete("/reminders/feed")
+    assert got.status_code == 200
+    assert _status(client, second) == 404
 
 
 def test_the_token_is_compared_in_constant_time(client, monkeypatch):
@@ -108,7 +122,7 @@ def test_the_token_is_compared_in_constant_time(client, monkeypatch):
         return real(a, b)
 
     monkeypatch.setattr(reminder_feed.hmac, "compare_digest", spy)
-    assert client.get(path).status_code == 200
+    assert _status(client, path) == 200
     assert seen
 
 
@@ -130,15 +144,18 @@ def test_a_binned_documents_reminder_stays_out(client):
     doc = client.post("/documents", json={"title": "Plan", "content": "x"}).json()
     _remind(client, "Send the wombat plan", document_id=doc["id"])
     path = _link(client)
-    assert "wombat" in client.get(path).text
-    assert client.delete(f"/documents/{doc['id']}").status_code in (200, 204)
-    assert "wombat" not in client.get(path).text
+    got = client.get(path)
+    assert "wombat" in got.text
+    got = client.delete(f"/documents/{doc['id']}")
+    assert got.status_code in (200, 204)
+    got = client.get(path)
+    assert "wombat" not in got.text
 
 
 def test_the_open_route_reads_no_space_header(client):
     _lan(True)
     path = _link(client)
-    assert client.get(path, headers={"X-Workspace-ID": "no-such-space"}).status_code == 200
+    assert _status(client, path, headers={"X-Workspace-ID": "no-such-space"}) == 200
 
 
 def test_a_deleted_spaces_link_stays_dead(client):
@@ -146,9 +163,10 @@ def test_a_deleted_spaces_link_stays_dead(client):
     made = client.post("/spaces", json={"name": "Allotment"}).json()
     space = {"X-Workspace-ID": str(made.get("id") or made.get("space", {}).get("id"))}
     path = _link(client, headers=space)
-    assert client.delete(f"/spaces/{space['X-Workspace-ID']}").status_code == 200
+    got = client.delete(f"/spaces/{space['X-Workspace-ID']}")
+    assert got.status_code == 200
     client.post("/spaces", json={"name": "Allotment"})
-    assert client.get(path).status_code == 404
+    assert _status(client, path) == 404
 
 
 def test_the_token_stays_out_of_diagnostics():
