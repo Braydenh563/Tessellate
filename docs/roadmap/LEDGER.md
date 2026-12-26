@@ -12,12 +12,12 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | chat | 0 | 47 | 6 | 1 | 15 | 53 |
 | whiteboard | 0 | 2 | 0 | 0 | 3 | 2 |
 | documents | 0 | 5 | 0 | 0 | 2 | 5 |
-| mindmap | 0 | 11 | 2 | 0 | 7 | 13 |
+| mindmap | 0 | 12 | 2 | 0 | 7 | 14 |
 | ui-modernisation | 0 | 65 | 0 | 0 | 23 | 65 |
 | timeline | 0 | 0 | 0 | 0 | 4 | 0 |
 | world-class | 0 | 17 | 18 | 0 | 10 | 35 |
 | general | 0 | 97 | 5 | 2 | 21 | 102 |
-| all | 0 | 249 | 31 | 3 | 92 | 280 |
+| all | 0 | 250 | 31 | 3 | 92 | 281 |
 
 ## Dispatch
 
@@ -125,6 +125,7 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-mindmap-8500** `mindmap` open, M: Branches taper from thick to thin again, plainly visible, on the new look too. From owner, 2026-12-26 ~16:44Z. Evidence: Owner: 'what happened to the thick to not so thick lines?? are they still there in the map? I liked them'. whiteboard-map-notes.js WB_MAP_RIBBON_CALM cut the taper from 6.5 to 2 (WIDE, THIN) down to 3.5 to 2 on main branches and 2 to 1.75 on the rest (decision 49)
 - [ ] **L-mindmap-8501** `mindmap` open, M: Line styles for the whole map and one branch, picked from small drawings: tapered, even, dotted, dashed, double, hand-drawn, curved, elbow, straight. From owner, 2026-12-26 ~16:46Z. Evidence: Owner: 'can there be line styles??'. The Branch line menu has thickness, shape (curved, elbow, straight), dashed and arrowhead, for one topic, as word lists
 - [ ] **L-mindmap-8502** `mindmap` open, S: The box round a mind map cuts across its outermost topics. From owner, 2026-12-26 ~16:44Z. Evidence: Owner: 'edge nodes get cut off by that border', picture: a heavy dark rounded box around the map with the outermost topics lying across it. Find what draws it; topics must sit wholly inside, or the box goes
+- [ ] **L-mindmap-8503** `mindmap` open, S: A map line's bend handle dragged behind a topic can no longer be pressed. From red sweeps agent, 2026-12-26. Evidence: maplinkcue run on ce1d6e960
 
 ## ui-modernisation
 - [ ] **L-ui-modernisation-3060** `ui-modernisation` open, L: One sheet per component: move .select-opener, .icon-only, .chip and .dock each into its last sheet, then into @layer components, a component a time with computed styles compared. From design system pass 2026-12-22. Evidence: 736 class and property pairs are set in 2 or more sheets, 211 in 3 or more; the worst are .active and .ghost background in 12, .icon-only in 10, .select-opener height in 10; 80 uses of !important
