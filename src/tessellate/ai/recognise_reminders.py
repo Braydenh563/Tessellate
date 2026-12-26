@@ -200,6 +200,7 @@ def _reminder_words(text: str, spans: list) -> tuple[str, str]:
     #: A holiday span is the bare name, so the "on" before it goes too, or "Call mum on please" is left.
     #: A clock takes its own "at" or "by" too, or "golf at 1am at the park" is kept as "golf at at the park".
     cuts = [(_lead_prep(text, s.start) if _HOLIDAY.match(s.text.lower()) else _start_lead(text, _clock_start(text, s)), s.end) for s in spans if _is_time_words(s, text, spans)]
+    cuts = [(_deadline_start(text, start), end) for start, end in cuts]
     priority = "normal"
     said = _PRIORITY.search(text)
     if said:
@@ -209,6 +210,7 @@ def _reminder_words(text: str, spans: list) -> tuple[str, str]:
     #: A holiday span is the bare name, so "on" before it would be left stranded ("Call mum on please").
     for start, end in sorted(cuts, reverse=True):
         rest = _without_lead(rest[:start], rest[end:]) + " " + rest[end:]
+    rest = _EMPTY_BRACKETS.sub(" ", rest)
     rest = strip_lead(re.sub(r"\s+", " ", rest).strip(" ,.;:-"))
     rest = _trim_dangling(rest)
     if not any(s.kind == "recurrence" for s in spans):
@@ -228,6 +230,22 @@ def _without_lead(before: str, after: str) -> str:
     if not _NEXT_PLACE.match(after) or _KEEPS_ON.search(before):
         return before
     return _LEFT_LEAD.sub("", before)
+
+
+#: "before friday", "until 5pm", "no later than monday": the word that made it a deadline goes with the time.
+_DEADLINE = lazy_compile(r"\b(?:before|until|till|no later than|not later than)\s+(?:the\s+)?\Z", re.I)
+#: "the day before", "the week before": there the word belongs to the thing, not the deadline.
+_COUNTED = lazy_compile(r"\b(?:day|night|week|month|year|hour)s?\s+\Z", re.I)
+#: "(friday)" cut leaves its brackets.
+_EMPTY_BRACKETS = lazy_compile(r"\([ ,.;:-]*\)|\[[ ,.;:-]*\]")
+#: A verb whose "on" is its own wherever it sits: "turn the oven on tomorrow". The day's "on friday" is inside its span.
+_PARTICLE_VERB = lazy_compile(r"\b(?:turn|switch|leave|keep|put|log|sign|plug)(?:s|ged|ed|ging|ing)?\b", re.I)
+
+
+def _deadline_start(text: str, start: int) -> int:
+    """Where a cut starts once a "before" or "until" right before it goes too."""
+    found = _DEADLINE.search(text[:start])
+    return found.start() if found and not _COUNTED.search(text[: found.start()]) else start
 
 
 def _clock_start(text: str, span) -> int:  # noqa: ANN001
@@ -666,7 +684,8 @@ def _trim_dangling(rest: str) -> str:
     in front ("To lock up") once the "at" is gone, which `strip_lead` could
     not see through it."""
     words = rest.split(" ")
-    while words and words[-1].lower() in {"on", "at", "by", "for", "every", "each"}:
+    stranded = {"on", "at", "by", "for", "every", "each"} - ({"on"} if _PARTICLE_VERB.search(rest) else set())
+    while words and words[-1].lower() in stranded:
         words.pop()
     lead = 0
     while lead < len(words) and words[lead].lower() in {"on", "at", "by"}:
