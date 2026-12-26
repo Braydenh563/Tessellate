@@ -39,14 +39,6 @@ _LINK = ("url", "title", "note", "group_name", "tags")
 _CONTACT = ("name", "description", "details", "fields", "birthday")
 
 
-def _listed(stored: str | None) -> list[dict]:
-    try:
-        rows = json.loads(stored or "[]")
-    except ValueError:
-        return []
-    return [row for row in rows if isinstance(row, dict)] if isinstance(rows, list) else []
-
-
 # --- how each one reads --------------------------------------------------------
 
 
@@ -64,12 +56,12 @@ def _reminder_words(_session, row) -> str:  # noqa: ANN001
 
 def details_of(row) -> list[dict]:  # noqa: ANN001
     """A contact's phones, addresses and links; the names a private one keeps beside them are its own."""
-    return [detail for detail in _listed(row.details) if detail.get("kind") in contacts.DETAIL_KINDS]
+    return [detail for detail in folder_rest.dict_list(row.details) if detail.get("kind") in contacts.DETAIL_KINDS]
 
 
 def _contact_words(session, row) -> str:  # noqa: ANN001
     lines = [f"- {d.get('label') or str(d.get('kind')).capitalize()}: {d.get('value')}" for d in details_of(row)]
-    lines += [f"- {f.get('label')}: {f.get('value')}" for f in _listed(row.fields)]
+    lines += [f"- {f.get('label')}: {f.get('value')}" for f in folder_rest.dict_list(row.fields)]
     lines += [f"- Birthday: {row.birthday}"] if row.birthday else []
     log = [f"- {item.at:%Y-%m-%d}: {item.text}" for item in log_of(session, row.id)]
     return "\n\n".join(part for part in (row.description, "\n".join(lines), "\n".join(log)) if part)
@@ -139,7 +131,7 @@ def _reminder_back(copy, row, live) -> dict:  # noqa: ANN001
 def _contact_back(copy, row, live) -> dict:  # noqa: ANN001
     def words(one) -> dict:  # noqa: ANN001
         return {"name": one.name, "description": one.description, "birthday": one.birthday,
-                "details": details_of(one), "fields": _listed(one.fields)}
+                "details": details_of(one), "fields": folder_rest.dict_list(one.fields)}
 
     was = words(live)
     contacts.update(copy.now, live, words(row))

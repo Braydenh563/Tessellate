@@ -136,7 +136,6 @@ def test_tidy_runs_only_from_the_background_filing_job():
     # off the request path; its one caller is the filing job (jobstore "file-entry"), a worker thread.
     import inspect
 
-    # The filing job moved from api/routes_entries.py to entry/filing_background.py on the other branch.
     from tessellate.entry import filing_background as r
 
     src = inspect.getsource(r)

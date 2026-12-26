@@ -26,6 +26,7 @@ below). Versioning is `0.x` while the app stabilises.
 - Writing desk: after more than a few seconds at the lock screen, the writing guide picker was left empty; it now fills once you unlock.
 - Live captions keep up with a slow helper and no longer lose the last words at Stop.
 - Meeting recordings made in Firefox are kept; a browser that cannot record says so.
+- Checks: the companion's cut check times a late hand-over by the frame it is drawn in, so a busy runner no longer reads its own movement as a jump.
 - Back while a question is on screen (delete this, name this) closes the question and stays on the page; it used to change the page behind it.
 - Back (browser button or a phone's gesture) now closes quick note, New goal, the templates, New space and the other dialogs like them; it used to do nothing.
 - Live captions keep up with a slow helper and no longer lose the last words at Stop.
@@ -38,6 +39,7 @@ below). Versioning is `0.x` while the app stabilises.
 - Sums and dates: "what day was 25 december" answers the one that has been, not next year's, and "days between 1 jan and 1 mar" reads its two days together (59 days; it said 306, from next January back to last March).
 - Live captions keep up with a slow helper and no longer lose the last words at Stop.
 - Meeting recordings made in Firefox are kept; a browser that cannot record says so.
+- Cleanup: tests that stood twice, history entries repeated by merges, comments that only said where code had moved and nine old measuring scripts that nothing ran are gone, and copied helpers in the tests and the app's Python now have one home each.
 - Models: "Composer, no model" is a choice of its own for Chat and Ask, in the composer's Model menu, the model sheet and Settings, and it stays until you choose again. With no model server answering, the models it last had are still listed, with Connect a model and Try again.
 - Chat: Stop keeps the words already written and nothing more is added; it used to put an answer from the notes in their place, and a message of two questions went on to the second.
 - Live captions keep up with a slow helper and no longer lose the last words at Stop.
@@ -3234,6 +3236,7 @@ below). Versioning is `0.x` while the app stabilises.
 - Reloading the page while an answer is being written keeps the words it had, with Continue, instead of losing the answer. Messages still waiting come back in the box, and a new chat gets its short name again after its first answer.
 - Live captions keep up with a slow helper and no longer lose the last words at Stop.
 - Meeting recordings made in Firefox are kept; a browser that cannot record says so.
+- Chat: your picture shows once beside a question after a reload, not twice.
 - "Rename this chat" or "pin this chat" in Ask says the chat is the one open in the Chat tab, or that none is open there (L-chat-2427).
 - Search: a day or month finds the notes that say it ("Thursday demo notes", "3 January", "March"), then the notes written then; it used to find only the second kind, so most came back empty. Words in quotes are never read as a date.
 - Live captions keep up with a slow helper and no longer lose the last words at Stop.
@@ -3647,6 +3650,8 @@ below). Versioning is `0.x` while the app stabilises.
 - Live captions keep up with a slow helper and no longer lose the last words at Stop.
 - Meeting recordings made in Firefox are kept; a browser that cannot record says so.
 - Addresses: a reminder, goal, saved link and contact each have their own app link, and Find anything opens that one item rather than its list.
+- Documents: the Suggestions panel shows more than one row on a phone.
+- Chat: a contact among an answer's sources is counted ("Sources: 1 contact") and has its own glyph.
 - Ask: a reminder's Matching records card says when it is due and has Done and Tomorrow.
 - Live captions keep up with a slow helper and no longer lose the last words at Stop.
 - Meeting recordings made in Firefox are kept; a browser that cannot record says so.
@@ -3678,6 +3683,7 @@ below). Versioning is `0.x` while the app stabilises.
 - Boards and maps: a note's files show in the sidebar list and on its card, where each opens; a double-click opens a picture, and Open in the right-click menu opens whatever the item stands for; Link, on a shape or a map topic, offers a note, document, file or picture as well as a page; Insert places a document or file from the library (owner, 2026-12-22).
 - Live captions keep up with a slow helper and no longer lose the last words at Stop.
 - Meeting recordings made in Firefox are kept; a browser that cannot record says so.
+- Focus timer: Reset is a worded button beside Start, like the Clock's.
 - Tables: wrapped cell text lines up with its first line while editing.
 - Markdown exports quote a category or tag holding a colon, comma or quote, and import reads it back.
 - Live captions keep up with a slow helper and no longer lose the last words at Stop.
@@ -3715,6 +3721,7 @@ below). Versioning is `0.x` while the app stabilises.
 - Live captions keep up with a slow helper and no longer lose the last words at Stop.
 - Meeting recordings made in Firefox are kept; a browser that cannot record says so.
 - Guide: "how do I tie a tie?" is said to be outside the app; a word one Help topic only borrows no longer claims the question.
+- Composer: "how many notes per category" gives each category's count in the words, not only on the cards.
 - Contacts: a contact with no fields offers "Add a field" in that section; it said Edit adds one, with Edit only inside the actions menu.
 - Live captions keep up with a slow helper and no longer lose the last words at Stop.
 - Meeting recordings made in Firefox are kept; a browser that cannot record says so.

@@ -6,24 +6,15 @@ The measure: the fixture's dates land on the right day."""
 
 from __future__ import annotations
 
-import io
 import json
-import zipfile
 from pathlib import Path
 
 from tessellate.core.database import Entry, EntryDate
 from tessellate.entry import app_import
+from tests.test_app_import import _zip
 
 ROOT = Path(__file__).resolve().parents[1]
 SET = json.loads((ROOT / "tests/fixtures/import/dated_1010.json").read_text(encoding="utf-8"))
-
-
-def _zip(members: dict[str, str]) -> bytes:
-    buffer = io.BytesIO()
-    with zipfile.ZipFile(buffer, "w") as archive:
-        for name, text in members.items():
-            archive.writestr(zipfile.ZipInfo(name, date_time=(2026, 10, 1, 12, 0, 0)), text)
-    return buffer.getvalue()
 
 
 def _import_all(client) -> dict:

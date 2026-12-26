@@ -12,6 +12,7 @@ import datetime as dt
 import pytest
 
 from tessellate.ai import supersede
+from tests.test_contradiction_subject_245 import _say
 
 NOW = dt.datetime(2026, 11, 10, 10, 0, 0)
 
@@ -49,14 +50,6 @@ def _add(session, content: str, day: str) -> None:
     from tessellate.core.database import Entry
 
     session.add(Entry(content=content, created_at=dt.datetime.fromisoformat(day + "T09:00:00")))
-
-
-def _say(session, question: str) -> str:
-    from tessellate.api import chat_extra
-
-    events = chat_extra.notebook_events(session, question, now=NOW)
-    assert events and events[0]["type"] == "answer", question
-    return events[0]["delta"]
 
 
 def test_the_contradiction_answer_names_the_old_and_the_new_value(session):
