@@ -7,6 +7,13 @@ below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
 
+- Fixed: on a phone the Timeline's "On this day" line ran off the edge of its card; it ends in an ellipsis now.
+- Fixed: on a touch screen the `...` of each category sat 22 px above its row and the counts stood in two columns; the name, count and `...` share one line now, and the panel's title is level with its button.
+- Fixed: Find anything quotes a note's words, not its markdown ("Ingredients · 500g flour", not "## Ingredients - 500g flour"), and finds the quote in a long document 11 times faster.
+- Follow along: a note or document with numbered steps opens one step at a time in large type, for a recipe or a repair with busy hands. Times in a step ("leave for 20 minutes") are buttons that start a timer, what you list first is a list to tick off, and "Serves 4" can be made 6 with the amounts worked out. The screen stays on, arrow keys and swipes move, and it opens where you left off. It is the "5 steps" chip on a note, and in the `...` menus.
+- Library: a note's card is called by its first line; the name ran on into the next paragraph ("Catch-up with Lena · We agreed to c"). The Meetings chip counts and lists every meeting, not only those among the newest 200 notes (22 shown of 47).
+- Library: the back-to-top arrow leaves when you open another page that is not scrolled.
+- Phones: a note's page has the page's own ground, where a grey slab ended at the edge of the words.
 - The turning ring in a quiet button that is working is the accent colour again, like every other ring; it had gone grey with the icons.
 - Timeline: the calendar has a Year. Twelve small months on one page, every day in the colour of the category most of it was about and deeper the more it holds, so a year's work, trips and cooking show at a glance. Press a category to see only its days, a day or a month to open it; it works on a phone, by keyboard and on paper.
 - Timeline: T on a calendar day goes to today and no longer opens the "t, then a key" panel over it.

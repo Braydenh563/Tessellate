@@ -742,6 +742,28 @@ MORE_TOPICS: list[dict] = [
         "badge": {"label": "Help", "section": "help"},
     },
     {
+        #: follow-along.js: a note's steps one at a time.
+        "id": "follow-along",
+        "keywords": (
+            "follow along", "step by step", "one step at a time", "cook from a note", "follow a recipe", "cooking mode",
+            "recipe steps", "scale a recipe", "change the servings", "timer in a recipe", "keep the screen on",
+        ),
+        "body": (
+            "Follow along opens a note or document's steps one at a time, in large type.\n"
+            "## Open it\n- Press the steps chip on a note with three or more numbered lines.\n"
+            "- Or open the note's ⋯ menu, Manage, or a document's ⋯ menu, and choose Follow along.\n"
+            "- Tools and features lists it too, and asks which note.\n"
+            "## While you follow\n- Next step and Back move; so do the arrow keys and a swipe. The picker at the top goes to any step.\n"
+            "- A time in a step (\"leave for 20 minutes\") is a button that starts a timer on the Clock. Several can run.\n"
+            "- What you list before the steps is What you need, to tick off.\n"
+            "- With \"Serves 4\" in the note, the plus and minus work out the amounts for more or fewer. Amounts inside the steps stay as written.\n"
+            "- The speaker reads the step aloud, and the screen stays on where the browser allows it.\n"
+            "## Good to know\n- It never changes the note. Close it and it opens where you left off, on this device.\n"
+            "- With no numbered lines, a checklist is followed instead."
+        ),
+        "badge": {"label": "Notes", "tab": "notes"},
+    },
+    {
         "id": "live-captions",
         "keywords": ("live subtitles", "while someone talks",
             "live captions", "captions", "subtitles", "live transcription", "transcribe live",
@@ -1032,6 +1054,7 @@ TOPIC_META: dict[str, dict] = {
     "calculator": {"title": "Calculator and equations", "path": "Command palette, Calculator and equations; Alt+= in a text box; /calc in Chat"},
     "manual": {"title": "The manual", "path": "Settings, Help, Open the manual"},
     "first-steps": {"title": "First steps and the sample notebook", "path": "Dashboard, First steps"},
+    "follow-along": {"title": "Follow a note step by step", "path": "Notes, a note's steps chip"},
     "live-captions": {"title": "How do I get live captions", "path": "Library, Recordings, Captions"},
     "record-thought": {"title": "How do I record a thought", "path": "Command palette, Record a thought"},
     "audio-overview": {"title": "Make an audio overview of my notes", "path": "Command palette, Make an audio overview"},
@@ -1271,7 +1294,7 @@ HELP_GROUPS: list[tuple[str, tuple[str, ...]]] = [
     )),
     ("Writing notes", (
         "capture", "quick-note", "quick-add", "editor-offers", "autocorrect", "share-note", "capture-anywhere", "note-outbox", "attachments", "quick-sketch", "quick-sketch-saving", "notes-controls",
-        "notes-list", "card-content", "note-history", "links", "favourites", "templates",
+        "notes-list", "card-content", "note-history", "links", "favourites", "templates", "follow-along",
         "write-with-atlas", "translate", "translate-offline", "extract-notes", "voice", "record-thought", "live-captions", "audio-overview", "folder-sync", "meetings",
     )),
     ("Filing, tags and categories", (

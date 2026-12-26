@@ -62,9 +62,9 @@ function featureCatalog() {
       { name: "Capture a thought", desc: "Save anything; Atlas files it into a category and suggests tags.", reveal: "notes-capture", chord: "newNote" },
       { name: "Templates", desc: "Start a note from a prefilled shape (daily plan, project, decision, trip…).", reveal: "notes-template" },
       { name: "Improve writing", desc: "Proofread a note before saving, no model needed; rewrite or condense it with AI.", reveal: "notes-improve" },
-      // The writing room is a sub-tab of Notes: it was in the palette but in no row of
-      // this list of what the app can do.
+      // A sub-tab of Notes: it was in the palette but in no row of this list of what the app can do.
       { name: "Writing room", desc: "Turn rough thoughts into a drafted note, section by section.", reveal: "writing-room" },
+      { name: "Follow along", desc: "A note's numbered steps one at a time in large type, with timers for the times in them.", act: () => ensureModule.follow() },
       { name: "Sketch pad", desc: "Draw something and save it as a note with a caption.", reveal: "sketch", chord: "quickSketch" },
       { name: "Attachments", desc: "Attach files and images to any note.", reveal: "notes-attach" },
       // Beside Attachments, which is the entry a person who has files in the

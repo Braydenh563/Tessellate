@@ -125,6 +125,7 @@
       const back = { id: String(c.id), kind: c.kind, name: String(c.name), start: c.start, end: c.end };
       if (Number.isFinite(c.paused)) back.paused = c.paused;
       if (Number.isFinite(c.len)) back.len = c.len;
+      if (typeof c.from === "string") back.from = c.from;
       const laps = Array.isArray(c.laps) ? c.laps.filter(Number.isFinite) : [];
       if (laps.length) back.laps = laps;
       utilityClocks.push(back);
@@ -704,6 +705,13 @@
     toast(voiceLine("done", `Inserted the ${template.name} template`));
   }
 
+  //: A timer with a name of its own, and what started it (Follow along's steps, follow-along.js).
+  utilityOps.named = (name, seconds, from) => {
+    askNotificationPermission();
+    const clock = Object.assign(utilityClockRun("timer", name, seconds), { from });
+    utilityOps.changed();
+    return clock;
+  };
   //: A clock taken off with nothing said: the Undo of one just started (chat's timer).
   utilityOps.drop = (clock) => {
     utilityDrop(clock);

@@ -1,0 +1,166 @@
+"""Follow along: a note's numbered steps one at a time (follow-along.js). The reading of the text runs in node, as
+shipped; the page itself was driven at 1440, 1280 touch and 390."""
+
+import json
+import shutil
+import subprocess
+
+import pytest
+
+from tests._app_js import JS_DIR
+
+node = pytest.mark.skipif(not shutil.which("node"), reason="needs node")
+
+RECIPE = """# Slow focaccia
+
+Serves 4
+
+## Ingredients
+
+- 500g strong flour
+- 1 1/2 tsp salt
+
+## Method
+
+1. Mix it. Leave for twenty minutes.
+   Wet your hands.
+
+   - fold
+   - turn
+2. Prove for 1 hour 30 minutes.
+
+```
+3. not a step
+```
+
+3. Bake for 25-30 minutes.
+
+- not needed, a remark after
+"""
+
+
+def run(expression: str):
+    script = (
+        "const window = globalThis;\nconst ensureModule = { follow: {} }, document = { addEventListener() {} };\n"
+        "const stripFrontmatter = (t) => t.replace(/^---\\n[\\s\\S]*?\\n---\\n/, '');\n"
+        + (JS_DIR / "follow-along.js").read_text(encoding="utf-8")
+        + f"\nconst F = ensureModule.follow.open; console.log(JSON.stringify({expression}));"
+    )
+    out = subprocess.run(["node", "-e", script], capture_output=True, text=True, timeout=30)
+    assert out.returncode == 0, out.stderr
+    return json.loads(out.stdout)
+
+
+@node
+def test_a_recipe_is_read_as_what_you_need_then_its_steps():
+    plan = run(f"F.read({json.dumps(RECIPE)})")
+    assert [s["text"].split("\n")[0] for s in plan["steps"]] == [
+        "Mix it. Leave for twenty minutes.",
+        "Prove for 1 hour 30 minutes.",
+        "Bake for 25-30 minutes.",
+    ]
+    assert "Wet your hands." in plan["steps"][0]["text"] and "- turn" in plan["steps"][0]["text"]
+    assert [n["text"] for n in plan["needs"]] == ["500g strong flour", "1 1/2 tsp salt"]
+    assert plan["serves"] == {"word": "Serves", "n": 4}
+    assert plan["steps"][0]["heading"] == "Method"
+
+
+@node
+def test_a_checklist_is_followed_when_nothing_is_numbered():
+    plan = run("F.read('Before\\n\\n- passport\\n\\n- [x] Pack\\n- [ ] Lock up\\n')")
+    assert [(s["text"], s["done"]) for s in plan["steps"]] == [("Pack", True), ("Lock up", False)]
+    assert [n["text"] for n in plan["needs"]] == ["passport"]
+    assert run("F.read('Just words. 1. not a list')") == {"steps": [], "needs": [], "serves": None}
+
+
+@node
+@pytest.mark.parametrize(
+    ("text", "seconds"),
+    [
+        ("Leave it for twenty minutes", [1200]),
+        ("Rest 10 to 15 minutes", [600]),
+        ("Rest 10-15 mins, then 90 seconds", [600, 90]),
+        ("Prove for 1 hour 30 minutes", [5400]),
+        ("an hour and a half", [5400]),
+        ("1½ hours or 1 1/2 hours", [5400]),
+        ("half an hour", [1800]),
+        ("a 25-minute walk", [1500]),
+        ("forty-five minutes", [2700]),
+        ("Rest 1/2 hour", [1800]),
+        ("Stir every 10 minutes", []),
+        ("Stir every 10-15 minutes", []),
+        ("Turn every 2 to 3 minutes for half an hour", [1800]),
+        ("I made it 2 hours ago", []),
+        ("Wait a second", []),
+        ("Heat to 220C for the 12 people", []),
+        ("Bake at 200 for 0 minutes", []),
+    ],
+)
+def test_the_times_in_a_step(text, seconds):
+    assert run(f"F.times({json.dumps(text)})") == seconds
+
+
+@node
+@pytest.mark.parametrize(
+    ("text", "by", "out"),
+    [
+        ("500g flour", 1.5, "750g flour"),
+        ("1 1/2 tsp salt", 2, "3 tsp salt"),
+        ("½ onion", 3, "1½ onion"),
+        ("2-3 cloves garlic", 2, "4-6 cloves garlic"),
+        ("Olive oil, 60 ml", 0.5, "Olive oil, 30 ml"),
+        ("1 egg", 0.5, "½ egg"),
+        ("1.5 to 2 kg lamb", 2, "3 to 4 kg lamb"),
+        ("00 flour, 500g", 2, "00 flour, 1000g"),
+        ("1,000 g flour", 1.5, "1500 g flour"),
+        ("1,5 kg potatoes", 2, "3 kg potatoes"),
+        ("2 x 400g tins", 2, "4 x 400g tins"),
+        ("A 10 to 12 cm piece of ginger", 2, "A 10 to 12 cm piece of ginger"),
+        ("7g yeast", 1 / 3, "2⅓g yeast"),
+        ("23cm tin", 2, "23cm tin"),
+        ("180°C oven", 2, "180°C oven"),
+        ("Salt", 2, "Salt"),
+        ("500g flour", 1, "500g flour"),
+    ],
+)
+def test_an_amount_for_more_or_fewer(text, by, out):
+    assert run(f"F.scaled({json.dumps(text)}, {by})") == out
+
+
+#: One text per way the three counts once parted: nested steps, both fences, one never closed, frontmatter.
+COUNTED = {
+    "1. Mix\n2. Prove\n\n```\n3. code\n```\n\n3) Bake\n": 3,
+    "1. a\n   1. x\n   2. y\n2. b\n3. c\n": 3,
+    "1. a\n2. b\n\n~~~\n3. code\n~~~\n": 2,
+    "1. a\n2. b\n\n```\n3. never closed\n": 2,
+    "---\ntype: recipe\n---\n\n1. a\n2. b\n": 2,
+}
+
+
+@pytest.mark.parametrize("text", COUNTED)
+def test_a_clipped_row_carries_the_count_of_its_steps(client, text):
+    made = client.post("/entries", json={"content": text.replace("1. a", "1. a " + "word " * 40).replace("Mix", "Mix " + "word " * 40), "defer_filing": True})
+    row = next(r for r in client.get("/entries?preview=60").json() if r["id"] == made.json()["id"])
+    assert row["content_truncated"] and row["step_count"] == COUNTED[text]
+    whole = next(r for r in client.get("/entries").json() if r["id"] == made.json()["id"])
+    assert whole["step_count"] is None
+
+
+@node
+def test_the_card_and_the_page_count_steps_as_the_server_does():
+    source = (JS_DIR / "note-cards-late.js").read_text(encoding="utf-8")
+    start = source.index("noteIsMeeting.steps =")
+    body = source[start : source.index("\n};\n", start) + 4]
+    counted = run(f"((noteIsMeeting) => {{ {body}\n return {json.dumps(list(COUNTED))}.map((content) => ["
+                  "noteIsMeeting.steps({ content }), F.read(content).steps.length]); })({})")
+    assert counted == [[n, n] for n in COUNTED.values()]
+    ticks = "- [ ] a\n- [x] b"
+    assert run(f"((noteIsMeeting) => {{ {body}\n const content = {json.dumps(ticks)}; return [noteIsMeeting.steps({{ content }}),"
+               "noteIsMeeting.steps({ content }, false), noteIsMeeting.steps({ content: '', step_count: 7 })]; })({})") == [2, 0, 7]
+
+
+def test_a_private_notes_words_are_never_kept_on_the_device():
+    """What is stored is a place, ticks and a number; a private note's timer is named by its step alone."""
+    source = (JS_DIR / "follow-along.js").read_text(encoding="utf-8")
+    assert "places.keep(key, { of: steps.length, at: state.at, got: [...state.got], n: state.n })" in source
+    assert "thing.is_private ? `Step ${n}`" in source

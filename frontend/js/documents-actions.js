@@ -30,6 +30,7 @@
         downloadFromApi(`/documents/${doc.id}/export.md`, diagram ? "document.mmd" : "document.md")),
       appLinkMenuItem("document", doc.id),
       makeMenuItem("ph:columns Open beside", "Read it beside the page you are on", () => openBeside("document", doc.id)),
+      makeMenuItem("ph:list-numbers Follow along", "Its steps one at a time, in large type", () => ensureModule.follow("document", doc.id)),
       //: The "act on this" rows (INBOX 393; WORLD_CLASS_PLAN 1.3, row 15).
       makeMenuItem("ph:graph Show in graph", "Open the graph centred on this document", () => showNoteInGraph(doc.id, { document: true })),
       ...(atlasMayRead(doc) ? [makeMenuItem("ph:chat-circle Ask Atlas about this", "Start a chat about this document", () => askAtlasAboutThing("document", doc.title))] : []),

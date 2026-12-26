@@ -1,0 +1,220 @@
+/* follow-lazy.css: Follow along (follow-along.js), one step of a note at a time, loaded with that bundle. The sheet
+   recipe, given room: the whole window on a phone, a wide low-chrome card above it. The step is the one
+   thing on it, in type read from across a worktop. */
+
+.follow-card.card.modal-card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  width: min(68rem, 94vw);
+  max-width: none;
+  height: min(46rem, 90dvh);
+  max-height: none;
+  padding-bottom: var(--card-pad-y);
+}
+
+.follow-top {
+  display: grid;
+  gap: var(--space-3);
+}
+
+.follow-top > select {
+  justify-self: start;
+  max-width: 100%;
+}
+
+.follow-bar {
+  display: flex;
+  gap: var(--space-1);
+}
+
+.follow-bar > i {
+  flex: 1 1 0;
+  height: var(--space-1);
+  border-radius: var(--radius-pill);
+  background: var(--surface-3);
+}
+
+.follow-bar > .is-done {
+  background: color-mix(in srgb, var(--accent) 45%, transparent);
+}
+
+.follow-bar > .is-now {
+  background: var(--accent);
+}
+
+.follow-main {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(14rem, 19rem);
+  align-content: start;
+  gap: var(--space-8);
+  padding-block: var(--space-4);
+}
+
+/* No list to stand beside it: the step has the width. */
+.follow-step:only-child,
+.is-start .follow-needs {
+  grid-column: 1 / -1;
+}
+
+.follow-step {
+  display: grid;
+  align-content: start;
+  gap: var(--space-5);
+}
+
+.follow-step p {
+  margin: 0;
+}
+
+.follow-words {
+  max-width: 36ch;
+  font-size: clamp(var(--text-h1), var(--text-body) + 2.2vw, var(--text-display));
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+
+.follow-words > * + * {
+  margin-top: var(--space-3);
+}
+
+.follow-words :is(li, p, td) {
+  font-size: inherit;
+}
+
+.follow-timers,
+.follow-others {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+}
+
+.follow-timers > button {
+  min-height: var(--target-min);
+  font-size: var(--text-body);
+  font-variant-numeric: tabular-nums;
+}
+
+.follow-timers > .is-running {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+
+.follow-others {
+  flex: 1 1 auto;
+  justify-content: center;
+  font-variant-numeric: tabular-nums;
+}
+
+.follow-needs {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.follow-needs :is(h3, h4, p) {
+  margin: 0;
+}
+
+.follow-need {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-height: var(--target-min);
+  padding-block: var(--space-2);
+  cursor: pointer;
+}
+
+/* The whole row is the target, so the box stays a box beside large words. */
+.follow-need > input {
+  flex: none;
+  font-size: inherit;
+  width: 1.4em;
+  height: 1.4em;
+  min-width: 0;
+  min-height: 0;
+  margin: 0;
+}
+
+.follow-step > :empty {
+  display: none;
+}
+
+/* The picker above already says it. */
+.is-start .follow-needs > h3 {
+  display: none;
+}
+
+.follow-need:has(:checked) > span {
+  color: var(--muted);
+  text-decoration: line-through;
+}
+
+.is-start .follow-need {
+  font-size: var(--text-h3);
+}
+
+.follow-serves {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.follow-serves > strong {
+  min-width: 2ch;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+
+.follow-foot {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.follow-foot > button {
+  min-height: var(--target-min);
+}
+
+.follow-go {
+  margin-left: auto;
+  min-width: 9rem;
+}
+
+@media (max-width: 819.98px) {
+  .follow-main {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .follow-card:not(.is-start) .follow-needs {
+    display: none;
+  }
+}
+
+@media (max-width: 599.98px) {
+  .follow-card.card.modal-card {
+    width: 100%;
+    height: 100dvh;
+    border: 0;
+    border-radius: 0;
+    padding-top: calc(var(--card-pad-y) + env(safe-area-inset-top, 0px));
+    padding-bottom: calc(var(--space-4) + env(safe-area-inset-bottom, 0px));
+  }
+
+  .follow-top > select {
+    width: 100%;
+  }
+
+  .follow-foot {
+    flex-wrap: wrap;
+  }
+
+  .follow-others:not(:empty) {
+    order: -1;
+    flex-basis: 100%;
+    justify-content: flex-start;
+  }
+}

@@ -109,6 +109,8 @@ CSS_FILES = [
     #: The Reminders tab: its add form, rows and edit form (LAZY_MODULES.reminders).
     CSS_DIR / "reminders-lazy.css",
     CSS_DIR / "file-preview-lazy.css",
+    #: A note's steps, one at a time (follow-along.js).
+    CSS_DIR / "follow-lazy.css",
     #: The faces that are only fetched when chosen (L-general-4817).
     CSS_DIR / "fonts-lazy.css",
     #: The cited items' cards under an answer (reply-items.js, the replyKit bundle).

@@ -1,0 +1,487 @@
+// follow-along.js: a note or document with numbered steps, one step at a time (Follow along).
+//
+// Lazy (`LAZY_MODULES.followAlong`, lazy-entries.js), from a note card's steps chip, the ⋯ menus of a note and a
+// document, and Tools and features. A recipe, a repair or a packing list is read at arm's length with busy hands: one
+// step in large type, what it needs beside it, the times in its words as timers on the app's own Clock
+// (utility-tools.js), the screen kept on. It reads the text and never writes it: the place, the ticks and the
+// servings are kept on this device only (`follow-along`), by id, with none of the words.
+
+(() => {
+  const PLACES_KEPT = 30;
+
+  //: --- Reading the text ----------------------------------------------------------------------------------------
+
+  const ITEM = /^([ \t]*)(?:(\d{1,3})[.)]|[-*+](?:[ \t]+\[([ xX])\])?)[ \t]+(\S.*)$/;
+  const NEEDS_HEADING = /^(ingredients|what you need|you(?:'ll| will)? need|materials|tools|equipment|parts|kit|before you start)\b/i;
+  const SERVES = /\b(serves|makes|feeds|servings|yields?)\b\s*:?\s*(?:about\s+)?(\d{1,3})\b(?!\s*(?:min|hour|h\b|g\b|kg|ml|°|%))/i;
+
+  //: Every list item of the text, in order, each with the lines under it and the heading above it.
+  function listItems(text) {
+    const items = [];
+    let heading = "";
+    let item = null;
+    let blank = false;
+    let fenced = false;
+    for (const line of stripFrontmatter(String(text || "")).replace(/\r\n?/g, "\n").split("\n")) {
+      const fence = /^\s*(?:```|~~~)/.test(line);
+      if (fenced || fence) {
+        if (fence) fenced = !fenced;
+        if (item) item.text += `\n${line.trim()}`;
+        continue;
+      }
+      if (!line.trim()) {
+        blank = true;
+        continue;
+      }
+      const inner = item && /^(?: {2,}|\t)/.test(line);
+      const found = line.match(ITEM);
+      const title = line.match(/^#{1,6}\s+(.+?)\s*#*$/);
+      if (title) {
+        heading = title[1];
+        item = null;
+      } else if (inner) {
+        item.text += `${blank ? "\n" : ""}\n${line.replace(/^(?: {1,4}|\t)/, "")}`;
+      } else if (found) {
+        item = { kind: found[2] ? "number" : found[3] ? "task" : "bullet", text: found[4], done: /x/i.test(found[3] || ""), heading };
+        items.push(item);
+      } else if (item && !blank) {
+        item.text += `\n${line.trim()}`;
+      } else {
+        item = null;
+      }
+      blank = false;
+    }
+    return items;
+  }
+
+  //: The steps are the numbered lines; with none, the checklist. What is listed before them, or under a heading that
+  //: says so ("Ingredients"), is what you need.
+  function read(text) {
+    const items = listItems(text);
+    const of = (kind) => items.filter((item) => item.kind === kind);
+    const steps = of("number").length > 1 ? of("number") : of("task").length > 1 ? of("task") : [];
+    const first = items.indexOf(steps[0]);
+    const needs = items.filter((item, i) => !steps.includes(item) && (i < first || NEEDS_HEADING.test(item.heading)));
+    const [, word = "", n = 0] = String(text || "").match(SERVES) || [];
+    return {
+      steps, needs: steps.length ? needs : [],
+      serves: Number(n) && needs.length ? { word: word[0].toUpperCase() + word.slice(1).toLowerCase(), n: Number(n) } : null,
+    };
+  }
+
+  const WORDS = {
+    a: 1, an: 1, one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9, ten: 10, twelve: 12,
+    fifteen: 15, twenty: 20, thirty: 30, forty: 40, "forty-five": 45, fifty: 50, sixty: 60, ninety: 90, "half an": 0.5, "half a": 0.5,
+  };
+  const N = `[1-3]/[2-4]|\\d+(?:\\.\\d+)?|half an?|${Object.keys(WORDS).filter((w) => !/ /.test(w)).sort((a, b) => b.length - a.length).join("|")}`;
+  const HALF = "(?:\\s*(½)|\\s+(1/2)|\\s+and\\s+a\\s+(half))?";
+  const SPAN = `(${N})${HALF}(?:\\s*(?:-|–|to|or)\\s*(?:${N}))?[\\s-]*(seconds?|secs?|minutes?|mins?|hours?|hrs?)\\b`;
+  const EVERY = new RegExp(`\\b(?:every|per|each)\\s+${SPAN}`, "gi"); // how often, not how long
+  const TIME = new RegExp(
+    `(?<![\\w./])${SPAN}`
+    + `(\\s+and\\s+a\\s+half)?(?:\\s*(?:,|and)?\\s*(${N})[\\s-]*(?:minutes?|mins?)\\b)?(?!\\s+(?:ago|earlier|a day))`, "gi");
+
+  //: The times a step names, in seconds, each once; the shorter end of a range, so it is looked at in time.
+  function times(text) {
+    const out = [];
+    const value = (word) => WORDS[word.toLowerCase()] ?? (word[1] === "/" ? word[0] / word[2] : Number(word));
+    for (const m of String(text).replace(EVERY, ";").matchAll(TIME)) {
+      const unit = /^h/i.test(m[5]) ? 3600 : /^m/i.test(m[5]) ? 60 : 1;
+      if (unit === 1 && /^(?:an?|one)$/i.test(m[1])) continue; // "wait a second"
+      const half = m[2] || m[3] || m[4] || m[6] ? 0.5 : 0;
+      const seconds = Math.round((value(m[1]) + half) * unit + (m[7] && unit === 3600 ? value(m[7]) * 60 : 0));
+      if (seconds >= 5 && seconds <= 86400 && !out.includes(seconds)) out.push(seconds);
+    }
+    return out;
+  }
+
+  function timeWords(seconds) {
+    const h = Math.floor(seconds / 3600);
+    const m = Math.floor((seconds % 3600) / 60);
+    const s = seconds % 60;
+    return [h && `${h} h`, m && `${m} min`, s && `${s} s`].filter(Boolean).join(" ");
+  }
+
+  const GLYPHS = { "¼": 1 / 4, "½": 1 / 2, "¾": 3 / 4, "⅓": 1 / 3, "⅔": 2 / 3, "⅛": 1 / 8 };
+  const AMOUNT = "(\\d+)\\s+(\\d)/(\\d)|(\\d)/(\\d)|(\\d*)\\s?([¼½¾⅓⅔⅛])|((?!0\\d)(?:\\d{1,3}(?:,\\d{3})+|\\d+(?:[.,]\\d{1,2})?))";
+  const RANGE = "(?:(\\s*[-–]\\s*|\\s+to\\s+)(\\d+(?:[.,]\\d{1,2})?))?";
+  const NOT_AN_AMOUNT = "(?!\\s*-?\\s*(?:°|[CF]\\b|cm\\b|mm\\b|inch|in\\.|\"|%|/|:))(?!\\s*(?:[-–]|to\\b)\\s*\\d)(?![\\d]|[.,]\\d)";
+  const LEADING = new RegExp(`^(\\W{0,3}?)(?:${AMOUNT})${RANGE}${NOT_AN_AMOUNT}`);
+  const MEASURED = new RegExp(
+    `((?:^|[\\s(,:]))(?:${AMOUNT})${RANGE}(?=\\s?(?:k?g|mg|[mc]?l|litres?|liters?|tbsp|tsp|cups?|oz|lbs?|pints?|cloves?|tins?|cans?)\\b)`);
+
+  //: "1,000" is a thousand and "1,5" is one and a half.
+  const amount = (words) => Number(/,\d{3}/.test(words) ? words.replaceAll(",", "") : words.replace(",", "."));
+
+  function amountWords(n) {
+    if (n >= 100) return String(Math.round(n / 5) * 5);
+    if (n >= 20) return String(Math.round(n));
+    const whole = Math.floor(n + 0.04);
+    const rest = n - whole;
+    if (Math.abs(rest) < 0.05) return String(whole);
+    const glyph = Object.keys(GLYPHS).find((g) => Math.abs(GLYPHS[g] - rest) < 0.04);
+    return glyph ? `${whole || ""}${glyph}` : String(Math.round(n * 10) / 10);
+  }
+
+  //: An ingredient for more or fewer people: its first amount, "500g", "1 ½ cups", "2-3 cloves" or "Flour, 500g". An
+  //: oven's heat or a tin's width is not one.
+  function scaled(text, by) {
+    if (by === 1) return text;
+    const swap = (whole, before, w, a, b, c, d, gw, g, plain, dash, end) => {
+      const n = b ? Number(w) + a / b : d ? c / d : g ? Number(gw || 0) + GLYPHS[g] : amount(plain);
+      return `${before}${amountWords(n * by)}${dash ? `${dash}${amountWords(amount(end) * by)}` : ""}`;
+    };
+    return LEADING.test(text) ? text.replace(LEADING, swap) : text.replace(MEASURED, swap);
+  }
+
+  //: --- The place, kept on this device ----------------------------------------------------------------------------
+
+  const places = {
+    all: () => prefs.json("follow-along", {}) || {},
+    keep(key, place) {
+      const all = places.all();
+      delete all[key]; // put back last, so the oldest go first
+      if (place) all[key] = place;
+      prefs.setJSON("follow-along", Object.fromEntries(Object.entries(all).slice(-PLACES_KEPT)));
+    },
+  };
+
+  //: --- The screen, kept on ---------------------------------------------------------------------------------------
+
+  //: Held while the steps are open and asked for again when the tab comes back: a browser lets go of it when the tab is
+  //: hidden, and one without it (or over plain http) dims as it always did.
+  function keepScreenOn() {
+    let lock = null;
+    let over = false;
+    const ask = async () => {
+      if (over || document.visibilityState !== "visible") return;
+      const got = await navigator.wakeLock?.request("screen").catch(() => null);
+      if (over || (lock && !lock.released)) got?.release();
+      else lock = got;
+    };
+    document.addEventListener("visibilitychange", ask);
+    ask();
+    return () => {
+      over = true;
+      document.removeEventListener("visibilitychange", ask);
+      lock?.release();
+    };
+  }
+
+  //: --- The sheet -------------------------------------------------------------------------------------------------
+
+  const node = (tag, className, text = "") => Object.assign(document.createElement(tag), { className, textContent: text });
+
+  //: The steps on the page, or done a moment ago with "Go back" on offer: a private space that locks takes both.
+  let live = null;
+  document.addEventListener("private-spaces-closed", () => {
+    live?.close();
+    live = null;
+  });
+
+  async function openFollowAlong(kind, id) {
+    if (!id) {
+      const without = { has: (entryId) => !noteIsMeeting.steps(allEntries.find((entry) => entry.id === entryId)) };
+      const picked = await pickEntryDialog("Follow which note?", without);
+      if (!picked) return;
+      [kind, id] = ["note", picked.id];
+    }
+    const thing = await (kind === "note" ? fullEntry(id) : apiJson(`/documents/${id}`)).catch((error) => {
+      toast(error.message || voiceLine("failed", "open those steps"), true);
+    });
+    if (!thing) return;
+    const plan = read(thing.content);
+    if (!plan.steps.length) {
+      toast("There are no steps to follow here yet. Number its lines (1. 2. 3.) or make them a checklist.", "info");
+      return;
+    }
+    const name = thing.title || noteNamePlain(thing.content, 80) || "Steps";
+    show({ ...plan, key: `${kind}:${id}`, name, timerName: (n) => (thing.is_private ? `Step ${n}` : `${clipText(name, 40)}, step ${n}`) });
+  }
+
+  //: Everything one open page of steps shares: the plan (`read`), where it is, and its parts on the page (`ui`).
+  function show(plan) {
+    const { steps, needs, serves, key } = plan;
+    const first = needs.length ? -1 : 0;
+    const was = places.all()[key];
+    const same = was?.of === steps.length;
+    //: A checklist part ticked in the text opens at the first line still open.
+    const open = Math.max(first, steps.some((step) => step.done) ? steps.findIndex((step) => !step.done) : first);
+    const state = { at: same ? Math.min(was.at, steps.length - 1) : open, got: new Set(same ? was.got : []), n: (same && was.n) || serves?.n };
+    const ui = { paints: [] };
+    const page = { ...plan, first, state, ui, voice: stepVoice(ui) };
+    page.save = () => places.keep(key, { of: steps.length, at: state.at, got: [...state.got], n: state.n });
+    page.last = () => state.at === steps.length - 1;
+    page.go = (to) => {
+      if (to >= steps.length) return finish();
+      state.at = Math.max(first, to);
+      page.voice.hush();
+      page.save();
+      drawPage(page);
+    };
+
+    function finish() {
+      places.keep(key, null);
+      ui.close();
+      toastAction(`All ${steps.length} steps done.`, "Go back", () => {
+        if (live !== ui) return;
+        state.at = steps.length - 1;
+        sheet();
+      });
+    }
+
+    function tick() {
+      ui.paints.forEach((paint) => paint());
+      drawOtherTimers(page);
+    }
+
+    function sheet() {
+      let shut = false;
+      live = ui;
+      openSheet({
+        label: plan.name, name: "follow",
+        build: (card, close) => buildPage(page, card, close),
+        onClose() {
+          shut = true;
+          page.voice.hush();
+          secondTick.remove(tick);
+          letGo();
+        },
+      });
+      const letGo = keepScreenOn();
+      ui.next.focus();
+      if (steps.some((step) => times(step.text).length)) {
+        ensureModule("utilities").then(() => {
+          if (shut) return;
+          tick();
+          secondTick.add(tick);
+        });
+      }
+    }
+    sheet();
+  }
+
+  //: A step read aloud stops with its step, in the browser's voice or the natural one (studio.js); one still being
+  //: fetched stops as it starts.
+  function stepVoice(ui) {
+    let reading = null;
+    const stop = () => {
+      if (window.speechSynthesis?.speaking) speechSynthesis.cancel();
+      if (speakNatural.playing?.()) speakNatural("");
+    };
+    return {
+      read() {
+        const mine = (reading = {});
+        const said = speakText(ui.words.innerText, ui.say);
+        if (said) said.onstart = () => setTimeout(() => reading !== mine && stop());
+      },
+      hush() {
+        if (reading) stop();
+        reading = null;
+      },
+    };
+  }
+
+  //: --- What you need ---------------------------------------------------------------------------------------------
+
+  function needRow({ state, serves, save }, need, i) {
+    const row = node("label", "follow-need");
+    const box = Object.assign(document.createElement("input"), { type: "checkbox", checked: state.got.has(i) });
+    box.addEventListener("change", () => {
+      state.got[box.checked ? "add" : "delete"](i);
+      save();
+    });
+    const words = node("span", "");
+    renderInlineMarkdown(words, scaled(need.text.replace(/\s*\n\s*/g, " "), serves ? state.n / serves.n : 1));
+    row.append(box, words);
+    return row;
+  }
+
+  //: "Serves − 4 +": the amounts below it for more or fewer.
+  function servesLine(page) {
+    const { state, serves, ui } = page;
+    const by = (step, icon, label) => {
+      const button = smallButton(icon, label, () => {
+        state.n = Math.min(99, Math.max(1, state.n + step));
+        page.save();
+        drawNeeds(page);
+        ui.needs.querySelector(`[aria-label="${label}"]`)?.focus();
+      });
+      button.classList.add("icon-only", "ghost");
+      button.setAttribute("aria-label", label);
+      button.disabled = state.n + step < 1 || state.n + step > 99;
+      return button;
+    };
+    const line = node("div", "follow-serves");
+    const count = node("strong", "", String(state.n));
+    count.setAttribute("aria-live", "polite");
+    line.append(node("span", "", serves.word), by(-1, "ph:minus", "Fewer"), count, by(1, "ph:plus", "More"));
+    return line;
+  }
+
+  function drawNeeds(page) {
+    const { needs, serves, state, ui } = page;
+    const rows = node("div", "follow-need-rows");
+    let heading = null;
+    needs.forEach((need, i) => {
+      if (need.heading !== heading && need.heading && !NEEDS_HEADING.test(need.heading)) rows.append(node("h4", "", need.heading));
+      heading = need.heading;
+      rows.append(needRow(page, need, i));
+    });
+    ui.needs.replaceChildren(node("h3", "", "What you need"));
+    if (serves) ui.needs.append(servesLine(page));
+    if (serves && state.n !== serves.n) ui.needs.append(node("p", "muted text-sm", `Written for ${serves.n}. Amounts inside the steps are as written.`));
+    ui.needs.append(rows);
+  }
+
+  //: --- Timers ----------------------------------------------------------------------------------------------------
+
+  const timersOf = (key) => (window.utilityOps?.clocks || []).filter((clock) => clock.from?.startsWith(`${key}#`));
+
+  //: A time in the step's words, as a button: it starts a timer on the Clock, then shows what is left of it.
+  function timerButton({ key, state, ui, timerName }, seconds) {
+    const label = timeWords(seconds);
+    const from = `${key}#${state.at}`;
+    const name = timerName(state.at + 1);
+    const running = () => timersOf(key).find((clock) => clock.from === from && clock.len === seconds * 1000);
+    const button = smallButton(`Start ${label}`, "", () => {
+      const clock = running();
+      if (clock) utilityOps.stop(clock);
+      else utilityOps.named(name, seconds, from);
+      paint();
+    });
+    function paint() {
+      const clock = running();
+      const left = clock && utilityOps.text(utilityOps.seconds(clock));
+      setLabel(button, clock ? `ph:stop ${left}` : `ph:timer Start ${label}`);
+      button.title = clock ? `Stop the ${label} timer` : `Start a ${label} timer for this step`;
+      button.setAttribute("aria-label", clock ? `Stop the ${label} timer, ${left} left` : button.title);
+      button.classList.toggle("is-running", Boolean(clock));
+    }
+    paint();
+    ui.paints.push(paint);
+    return button;
+  }
+
+  //: The timers of other steps, at the foot: a press goes back to the step that started it. Rewritten only when a
+  //: timer starts or ends, so the one the keyboard is on keeps it through each second.
+  function drawOtherTimers({ key, state, steps, ui, go }) {
+    const at = (clock) => Number(clock.from.slice(key.length + 1));
+    const clocks = timersOf(key).filter((clock) => at(clock) !== state.at && at(clock) < steps.length);
+    const ids = clocks.map((clock) => clock.id).join();
+    if (ui.others.of !== ids) {
+      ui.others.replaceChildren(...clocks.map((clock) => smallButton("ph:timer", `Go to step ${at(clock) + 1}`, () => go(at(clock)))));
+      ui.others.of = ids;
+    }
+    clocks.forEach((clock, i) => setLabel(ui.others.children[i], `ph:timer Step ${at(clock) + 1} · ${utilityOps.text(utilityOps.seconds(clock))}`));
+  }
+
+  //: --- The page --------------------------------------------------------------------------------------------------
+
+  function drawStep(page) {
+    const { steps, state, ui } = page;
+    const step = steps[state.at];
+    const next = steps[state.at + 1];
+    ui.part.textContent = /^(?:method|steps|instructions|directions)$/i.test(step.heading) ? "" : step.heading;
+    ui.words.replaceChildren();
+    renderMarkdown(ui.words, step.text);
+    ui.timers.replaceChildren(...times(step.text).map((seconds) => timerButton(page, seconds)));
+    ui.after.textContent = next ? `Next: ${clipText(noteNamePlain(next.text), 120)}` : "";
+  }
+
+  function drawPage(page) {
+    const { steps, state, ui, first } = page;
+    const start = state.at < 0;
+    ui.paints = [];
+    ui.card.classList.toggle("is-start", start);
+    ui.step.classList.toggle("hidden", start);
+    if (!start) drawStep(page);
+    ui.jump.value = String(state.at);
+    ui.bar.replaceChildren(...steps.map((_, i) => node("i", i < state.at ? "is-done" : i === state.at ? "is-now" : "")));
+    ui.back.disabled = state.at === first;
+    setLabel(ui.next, start ? "ph:play Start" : page.last() ? "ph:check Finish" : "ph:arrow-right Next step");
+    ui.say.classList.toggle("hidden", start);
+    ui.main.scrollTop = 0;
+    drawOtherTimers(page);
+  }
+
+  //: A key held down, or a finger drawn across, stops at the last step: only the button finishes.
+  const turn = (page, by) => (by < 0 || !page.last()) && page.go(page.state.at + by);
+
+  function onKeys(page, event) {
+    if (event.target.closest("select, input") || event.altKey || event.ctrlKey || event.metaKey) return;
+    const by = { ArrowRight: 1, PageDown: 1, ArrowLeft: -1, PageUp: -1 }[event.key];
+    if (!by) return;
+    event.preventDefault();
+    turn(page, by);
+  }
+
+  //: A finger drawn across, mostly sideways: the next step, or the one before.
+  function onSwipe(area, page) {
+    let from = null;
+    area.addEventListener("touchstart", (event) => {
+      from = event.touches.length === 1 ? event.touches[0] : null;
+    }, { passive: true });
+    area.addEventListener("touchend", (event) => {
+      const to = event.changedTouches[0];
+      const x = from ? to.clientX - from.clientX : 0;
+      if (Math.abs(x) > 60 && Math.abs(x) > 2 * Math.abs(to.clientY - from.clientY)) turn(page, x < 0 ? 1 : -1);
+      from = null;
+    }, { passive: true });
+  }
+
+  //: The way through: every step in a native select, and a line that fills.
+  function buildTop({ steps, needs, ui, go }) {
+    ui.jump = document.createElement("select");
+    ui.jump.setAttribute("aria-label", "Go to a step");
+    if (needs.length) ui.jump.add(new Option("What you need", "-1"));
+    steps.forEach((step, i) => ui.jump.add(new Option(`Step ${i + 1} of ${steps.length}: ${clipText(noteNamePlain(step.text), 60)}`, String(i))));
+    ui.jump.addEventListener("change", () => go(Number(ui.jump.value)));
+    ui.bar = node("div", "follow-bar");
+    ui.bar.setAttribute("aria-hidden", "true");
+    const top = node("div", "follow-top");
+    top.append(ui.jump, ui.bar);
+    return top;
+  }
+
+  function buildMain({ needs, ui }) {
+    ui.step = node("article", "follow-step");
+    ui.part = node("p", "muted follow-part");
+    ui.words = node("div", "follow-words");
+    ui.words.setAttribute("aria-live", "polite"); // the words alone: a timer beside them changes each second
+    ui.timers = node("div", "follow-timers");
+    ui.after = node("p", "muted follow-next");
+    ui.step.append(ui.part, ui.words, ui.timers, ui.after);
+    ui.needs = node("aside", "follow-needs");
+    ui.needs.setAttribute("aria-label", "What you need");
+    ui.main = node("div", "follow-main");
+    ui.main.append(ui.step, ...(needs.length ? [ui.needs] : []));
+    return ui.main;
+  }
+
+  function buildFoot({ state, ui, go, voice }) {
+    ui.others = node("div", "follow-others");
+    ui.back = smallButton("ph:arrow-left Back", "The step before (Left arrow)", () => go(state.at - 1));
+    ui.say = smallButton("ph:speaker-high", "Read this step aloud", voice.read);
+    ui.say.classList.add("icon-only", "ghost");
+    ui.say.setAttribute("aria-label", "Read this step aloud");
+    ui.next = Object.assign(document.createElement("button"), { type: "button", className: "follow-go", title: "The next step (Right arrow)" });
+    ui.next.addEventListener("click", () => go(state.at + 1));
+    const foot = node("div", "follow-foot");
+    foot.append(ui.back, ui.say, ui.others, ui.next);
+    return foot;
+  }
+
+  function buildPage(page, card, close) {
+    Object.assign(page.ui, { card, close });
+    card.classList.add("follow-card");
+    card.dataset.holdsNotebook = "";
+    card.append(buildTop(page), buildMain(page), buildFoot(page));
+    card.addEventListener("keydown", (event) => onKeys(page, event));
+    onSwipe(page.ui.main, page);
+    if (page.needs.length) drawNeeds(page);
+    drawPage(page);
+  }
+
+  ensureModule.follow.open = Object.assign(openFollowAlong, { read, times, scaled, timeWords });
+})();
