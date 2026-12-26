@@ -191,7 +191,8 @@
           for (let li = 0; li < LAYERS.length; li++) {
             const L = LAYERS[li];
             const from = lFrom[li], to = lTo[li];
-            const vx = driftX * 0.22 * L.z * k, vy = driftY * 0.22 * L.z * k;
+            const near = kit.parallax.reach * L.z * L.z;
+            const vx = driftX * 0.22 * L.z * k + kit.parallax.dx * near, vy = driftY * 0.22 * L.z * k + kit.parallax.dy * near * 0.6;
             for (let i = from; i < to; i++) {
               let x = sx[i] + vx + sjx[i] * k, y = sy[i] + vy + sjy[i] * k;
               if (x < -10) x += W + 20; else if (x > W + 10) x -= W + 20;

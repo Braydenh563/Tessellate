@@ -158,6 +158,7 @@
     { key: "bgArt", id: "bg-art-toggle", on: "on", base: "off" },
     { key: "bg-style", id: "bg-art-style", seg: "bgStyle" },
     { key: "bg-motion", id: "bg-motion" },
+    { key: "bg-lean", id: "bg-lean", on: "on", off: "off", base: "on" },
     { key: "bg-intensity", id: "bg-intensity" },
     { key: "bg-intensity", id: "glass-bg" },
     { key: "bg-turn", id: "bg-turn" },

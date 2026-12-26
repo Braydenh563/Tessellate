@@ -148,7 +148,7 @@ void main(){ vec2 q = vec2(uv.x * 1.5 + drift, uv.y); vec2 bend = vec2(texture(n
         //: Left of the middle on a wide screen, where the time is on the right; further off on a narrow one, to be seen whole.
         const [mx, my] = [w > 1100 ? w * 0.43 : w / 2, 575];
         const cam = {
-          yaw: S.yaw + t * 0.045, pitch: S.lean + 0.1 * Math.sin(t * 0.05) - (S.lean - 0.2) * whole,
+          yaw: S.yaw + t * 0.045 + (kit.lean?.x || 0) * 0.22, pitch: S.lean + 0.1 * Math.sin(t * 0.05) - (S.lean - 0.2) * whole,
           dist: (w < 700 ? 3.3 : 2.7) + 0.12 * Math.sin(t * 0.031), x: 0, y: -0.06 * whole, z: 0,
         };
         const eye = G.lens(cam, { w: Math.min(w, 1500), h: 1000, cx: mx, cy: my });

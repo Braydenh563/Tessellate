@@ -90,7 +90,7 @@
     dusk(p, ctx) {
       const RIDGES = 4, BIRDS = 9;
       const ridges = [];
-      let sky = null, glow = null, far = null, mist = null, W = 0, H = 0, secs = 0, k = 2, ink = "", lead = 0, height = 0, stale = 0;
+      let edge = 0, sky = null, glow = null, far = null, mist = null, W = 0, H = 0, secs = 0, k = 2, ink = "", lead = 0, height = 0, stale = 0;
       return {
         background: "keep",
         pixelDensity: 0.4,
@@ -101,6 +101,7 @@
           W = p.width; H = p.height; stale = 0;
           const bw = p.canvas.width, bh = p.canvas.height, h = ctx.baseHue, rand = bgRandom(bgArtGrain(ctx, 5, 41));
           k = W / bw;
+          edge = Math.ceil(kit.parallax.reach / k) + 1; // the near ridges are that much wider at each end, to lean
           lead = rand() * 20; height = 0.2 + rand() * 0.15;
           sky = bgSprite(bw, bh, (g) => {
             const grad = g.createLinearGradient(0, 0, 0, bh * 0.8);
@@ -121,7 +122,7 @@
           for (let i = 0; i < RIDGES; i++) {
             const near = i / (RIDGES - 1);
             const tone = (a) => bgHsla(h - 26 + near * 34, ctx.dark ? 42 : 48 - near * 6, ctx.dark ? 21 - near * 15 : 84 - near * 20, a);
-            ridges.push(bgRidge(bw, Math.round(bh * (0.34 + near * 0.06)), rand, tone, i === RIDGES - 1));
+            ridges.push(bgRidge(bw + (i ? 2 * edge : 0), Math.round(bh * (0.34 + near * 0.06)), rand, tone, i === RIDGES - 1));
           }
           far = bgSprite(bw, bh, () => {});
           mist = bgSprite(bw, Math.round(bh * 0.16), (g, w, hh) => {
@@ -178,7 +179,7 @@
             if (slide) g.drawImage(mist, bw - slide, 0, slide, mist.height, 0, y, slide, mist.height);
             g.drawImage(mist, 0, 0, bw - slide, mist.height, slide, y, bw - slide, mist.height);
             g.globalAlpha = 1;
-            g.drawImage(ridges[i], 0, Math.round(bh * (0.52 + i * 0.105)));
+            g.drawImage(ridges[i], Math.round(kit.parallax.x * kit.parallax.reach * i / (RIDGES - 1) / k) - edge, Math.round(bh * (0.52 + i * 0.105)));
           }
           g.restore();
           this.birds(g);
@@ -338,7 +339,7 @@
           g.fillStyle = inks[front];
           g.beginPath();
           for (let i = front; i < BLADES; i += 2) {
-            const x = gx[i], y = H + 4 - gh[i];
+            const x = gx[i] + kit.parallax.x * kit.parallax.reach * (front ? 1.1 : 0.45), y = H + 4 - gh[i];
             const lean = gl[i] + (bgFlow(x * 0.0022 - secs * 0.22, 3) - 0.5) * gh[i] * 0.75 + Math.sin(secs * 1.7 + i) * 1.5;
             g.moveTo(x - gw[i], H + 4);
             g.quadraticCurveTo(x - gw[i] * 0.4, H - gh[i] * 0.5, x + lean, y);
@@ -364,7 +365,7 @@
             // Its own count, pulled toward the wave crossing the field.
             const count = (secs * (0.16 + fs[i] * 0.05) + fp[i] * 0.35 + (fx[i] / W) * 0.9) % 1;
             const lit = count < 0.03 ? count / 0.03 : Math.max(0, 1 - (count - 0.03) / 0.5) ** 1.4;
-            fx[i] += Math.cos(a) * fs[i] * 0.8 * k;
+            fx[i] += Math.cos(a) * fs[i] * 0.8 * k + kit.parallax.dx * kit.parallax.reach * fs[i];
             fy[i] += (Math.sin(a) * fs[i] * 0.5 + (H * 0.68 - fy[i]) * 0.0006 - lit * 0.9) * k;
             if (fx[i] < -20) fx[i] += W + 40; else if (fx[i] > W + 20) fx[i] -= W + 40;
             const s = (20 + fs[i] * 30) * (0.6 + 0.4 * lit), c = 2.4 + fs[i] * 3;
@@ -457,9 +458,9 @@
             g.beginPath();
             for (let i = depth; i < n; i += 3) {
               dy[i] += dv[i] * step;
-              dx[i] += dv[i] * step * lean;
+              dx[i] += dv[i] * step * lean + kit.parallax.dx * kit.parallax.reach * (0.3 + depth * 0.6);
               if (dy[i] > H + 40) { dy[i] = -20; dx[i] = (dx[i] * 7.31) % W; }
-              if (dx[i] > W) dx[i] -= W;
+              if (dx[i] > W) dx[i] -= W; else if (dx[i] < 0) dx[i] += W;
               const len = dv[i] * LONG[depth];
               g.moveTo(dx[i], dy[i]);
               g.lineTo(dx[i] - len * lean, dy[i] - len);

@@ -332,7 +332,7 @@
     say("draw", { files, size: size(), ratio: window.devicePixelRatio, accent, kept, rec, how, set: { flat: plain, seed, hold: skies }, canvases: given }, given);
     window.screensaverHeld?.add(hold);
     HANDS.forEach((type) => window.addEventListener(type, hand, { capture: true, passive: true }));
-    return { ready, stop, alone: (on) => say("alone", on), wake: (on) => say("wake", on) };
+    return { ready, stop, alone: (on) => say("alone", on), lean: (to) => say("lean", to), wake: (on) => say("wake", on) };
   }
   async function here(layer, rec, how, hooks) {
     await screensaverDo("fetch", rec.scene);
@@ -349,6 +349,16 @@
       seen: (data) => (gone ? null : toneFor(layer, [data])),
       flat: (stops) => { layer.style.filter = stops ? filterOf(layer, stops) : "none"; },
     };
+    //: Where the mouse is, a dozen times a second at most: the scene eases to it by itself (`leaned`, screensaver.js).
+    const { parallax } = BgArtKit;
+    let [told, leaned] = [0, 0];
+    const aim = (event) => {
+      if (event.timeStamp - told < 80 || !awake || !scene) return;
+      told = event.timeStamp;
+      parallax.aim(event);
+      if (Math.abs(parallax.toX - leaned) > 0.01 || (!parallax.toX && leaned)) scene.lean((leaned = parallax.toX));
+    };
+    if (!quiet) window.addEventListener("pointermove", aim, { capture: true, passive: true });
     layer.style.opacity = "0";
     const { hour, pace: moves = "calm", colours = "look", sky, year } = ctx.how || {};
     const rec = { scene: id, hour: hourOf(hour, ctx.dark), colours, moves, sky, year, who: "none", time: false };
@@ -374,6 +384,7 @@
       stop() {
         gone = true;
         deaf();
+        window.removeEventListener("pointermove", aim, true);
         scene?.stop();
         delete layer.dataset.read;
         if (!document.querySelector(".bg-art-layer[data-read]")) quietText("");
