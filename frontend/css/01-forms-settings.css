@@ -2717,7 +2717,6 @@ button:not(.ghost) > .spinner {
 }
 .bookmark-group-chips {
   gap: var(--space-2);
-  margin-bottom: var(--space-3);
 }
 
 /* --- Library -> Contents: an outline (INBOX 496) ----------------------------

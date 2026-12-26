@@ -48,6 +48,24 @@ def test_lines_stand_against_each_other_and_only_what_differs_is_marked():
     ]
 
 
+def test_two_names_are_a_difference_and_a_locked_note_asks_first():
+    if not shutil.which("node"):
+        pytest.skip("node is not installed")
+    ours = _read("compare-notes.js")
+    words = ours[ours.index("  const named ="):ours.index("  /** `compareNotes(")]
+    script = "const HEADING = /^#{1,6}\\s+/;" + words + r"""
+      const note = (title) => ({ title, content: `# ${title}
+
+Buy milk` });
+      console.log(JSON.stringify([[note("Monday"), note("Tuesday")].map(wordsOf), [note("Shop"), note("Shop")].map(wordsOf)]));
+    """
+    done = subprocess.run(["node", "-e", script], capture_output=True, text=True, timeout=30, check=False)
+    assert done.returncode == 0, done.stderr
+    assert json.loads(done.stdout) == [["# Monday\nBuy milk", "# Tuesday\nBuy milk"], ["Buy milk", "Buy milk"]]
+    run = ours[ours.index("  async function compareNotes("):]
+    assert run.index("ensureVaultOpen()") < run.index("fullEntry(")
+
+
 def test_it_opens_from_two_ticked_notes_and_from_a_pair_tidy_found():
     batch = _read("batch-more.js")
     assert "run: batchCompare" in batch

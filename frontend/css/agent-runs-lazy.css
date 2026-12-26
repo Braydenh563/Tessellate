@@ -300,6 +300,7 @@
 }
 .activity-row > details > summary {
   display: grid;
+  padding: var(--space-2) var(--space-1);
   grid-template-columns: 1rem minmax(0, 1fr);
   column-gap: var(--space-3);
   align-items: center;

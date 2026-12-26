@@ -459,9 +459,8 @@ body.scroll-top-visible #tab-notes .layout > .tab-main {
   overflow: hidden;
 }
 
-/* New chat stands on the search field's own box: one width, one left edge, one icon column, and a face that says it is
-   pressed. As a bare accent line it read as a link floating over the field (the owner, 2026-12-22), and in the ghost
-   grey it read as a slab: the accent's own wash and words, with the grey every row takes under the pointer laid over them. */
+/* New chat stands on the search field's own box, in the accent's wash: bare it read as a link floating over the field (the
+   owner, 2026-12-22), in grey as a slab. */
 #chat-sidebar .chat-new-row {
   flex: none;
   width: 100%;
@@ -3382,7 +3381,6 @@ i.category-mark:not([data-emoji=""])::before {
   flex-wrap: nowrap;
   overflow-x: auto;
   gap: var(--space-2);
-  margin-bottom: var(--space-3);
   /* `.library-chip` takes its height from `--control-h`, and this row sits
      outside the columns that declare one: measured, the chips drew at 22.4px
      against the Library's own 36px, from the root fallback. The `max()` keeps

@@ -1153,3 +1153,48 @@
     visibility: hidden;
   }
 }
+
+/* A traced route's chip and its swatch (from 02-chat-graph.css: only a trace draws one). */
+.graph-trace-route-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-1) var(--space-3);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--inner);
+  color: var(--muted);
+  font-size: var(--text-sm);
+  font-weight: 600;
+  cursor: pointer;
+}
+@media (hover: hover) {
+  .graph-trace-route-chip:hover,
+  .graph-trace-route-chip:is(:focus-visible, :has(:focus-visible)) {
+    border-color: var(--edge-hover);
+    color: var(--ink);
+  }
+}
+/* The selected route. A border and the full ink colour rather than a fill:
+   the swatch is already carrying the route's colour, and filling the chip in
+   the same colour would leave the swatch invisible against it. */
+.graph-trace-route-chip.is-active {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+  color: var(--accent-text);
+}
+/* The dot that ties a chip to its line on the map. `currentColor` would make
+   every swatch the chip's own text colour, so each one names its route's
+   stroke explicitly: the same three tokens, in the same order. */
+.graph-trace-route-swatch {
+  width: 0.6rem;
+  aspect-ratio: 1;
+  border-radius: var(--radius-pill);
+  background: var(--accent);
+}
+.graph-trace-route-chip[data-route="1"] .graph-trace-route-swatch {
+  background: var(--ok);
+}
+.graph-trace-route-chip[data-route="2"] .graph-trace-route-swatch {
+  background: var(--warn);
+}

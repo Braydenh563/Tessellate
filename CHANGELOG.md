@@ -37,6 +37,10 @@ below). Versioning is `0.x` while the app stabilises.
 - Find anything: the quick answer to a question shows its bold text as bold, and lines up with the results.
 
 - Reminders keep their words: "finish slides before friday" is no longer saved as "Finish slides before", and "turn the oven on tomorrow" keeps its "on".
+- Reminders: "check the till at 5pm", "sign the form on 3/1" and "log on tomorrow" keep every word of the task, and "wake me at 7 tonight" is the evening.
+- Asking "which reminder is next" with a model on names the reminder, as it does without one.
+- A notebook saved as one web page reads each note at that moment, so notes further down a long list keep their links to each other, and a note made private a moment ago stays out.
+- Comparing two notes marks the title too when the names differ, and a private note asks for the vault first instead of failing.
 
 - The Guide without a model: "how do I search by tag", what leaves your computer, sums and what Ask can read open on the sentence that answers them again.
 - Settings, About: the data folder's path no longer pushes the rows under it down as it loads.
@@ -63,7 +67,7 @@ below). Versioning is `0.x` while the app stabilises.
 - Boards: the connector list's two names line up (an icon was squeezed narrower than the other), and on a phone the shape list opens 7px from its button.
 - Menus: a category without an icon lines its name up with the others, and an action that needs a model no longer makes its row taller and set off (Chat's Compress the earlier messages).
 - Documents: the bar's title steps down while the page's own heading is on screen; New is quiet (the page's job is writing); a markdown row in the side list says its time alone, its word count in the hover.
-- Chat: New chat is the first row of the list (no grey bar), an unsaved chat is titled "Chat", a row says its time alone (the exchange count is in its hover), and Plan and Agent with no model are muted without a dashed edge.
+- Chat: an unsaved chat is titled "Chat", a row says its time alone (the exchange count is in its hover), and Plan and Agent with no model are muted without a dashed edge.
 - Reminders: New reminder is the one filled button, last in the bar at every width; the form head shows the time alone; a row's facts are words ("High priority", "Repeats weekly", "Note: Garden"), with no flag or icons; "Notifications are blocked" is said once per device (Settings, General keeps it).
 - Styles: a chip, a page's bar, a menu's opener and an icon button are each described in one place, in layers, so a new kind of any of them needs one short rule; nothing looks different.
 - Folds: the look of every fold's heading is one light rule, so the forty rules that had to name two exceptions to get past it are plain; nothing looks different.

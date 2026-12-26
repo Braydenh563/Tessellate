@@ -83,11 +83,26 @@ def test_what_another_note_says_is_not_copied_in():
 
 
 def test_private_notes_are_refused_twice():
-    """Once from the list, so the window can count them, and once from the whole note, which is what is written."""
+    """By what the notebook says at that moment, never by a row the list still holds."""
     run = _function("saveWebCopy")
-    assert "!allEntries.find((note) => note.id === id)?.is_private" in run
-    assert "filter((note) => !note.is_private && !note.is_board)" in run
-    assert run.index("!note.is_private") < run.index("await webPage(")
+    assert "asked.filter((note) => !note.is_private && !note.is_board)" in run and "webPage(title, open)" in run
+    assert "allEntries" not in run and "fullEntry" not in SOURCE
+
+
+def test_every_note_is_read_whole_with_its_links():
+    """The list's rows past its first page carry no links, so 130 chained notes saved 46 of 129 lines (2026-12-26)."""
+    got = _node("""
+      const REFRESH_ENTRIES_MAX = 200, asked = [];
+      const api = async (path) => { asked.push(path); const last = path.includes("cursor");
+        return { ok: true, headers: new Map(last ? [] : [["X-Next-Cursor", "a b"]]), json: async () => (last ? [{ id: 3, map_topic: true }, { id: 4 }] : [{ id: 1, links: [2] }, { id: 2, is_draft: true }]) }; };
+      const apiJson = async (path) => { asked.push(path); return path.startsWith("/entries/") ? { id: 9 } : [{ id: 1 }]; };
+      """ + _function("readNow") + """
+      (async () => { const all = await readNow([]); const some = await readNow([9, 1]);
+        console.log(JSON.stringify({ all, some, asked })); })();
+    """)
+    assert got["all"] == [{"id": 1, "links": [2]}, {"id": 4}]
+    assert got["some"] == [{"id": 9}, {"id": 1}]
+    assert got["asked"] == ["/entries?limit=1000", "/entries?limit=1000&cursor=a%20b", "/entries?ids=9,1&boards=include", "/entries/9"]
 
 
 def test_every_way_out_of_the_list_has_it():

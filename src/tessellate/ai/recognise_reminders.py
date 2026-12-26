@@ -200,7 +200,8 @@ def _reminder_words(text: str, spans: list) -> tuple[str, str]:
     #: A holiday span is the bare name, so the "on" before it goes too, or "Call mum on please" is left.
     #: A clock takes its own "at" or "by" too, or "golf at 1am at the park" is kept as "golf at at the park".
     cuts = [(_lead_prep(text, s.start) if _HOLIDAY.match(s.text.lower()) else _start_lead(text, _clock_start(text, s)), s.end) for s in spans if _is_time_words(s, text, spans)]
-    cuts = [(_deadline_start(text, start), end) for start, end in cuts]
+    #: "what I did before at 5pm": the clock's own "at" went, so the "before" ahead of it is the reminder's.
+    cuts = [(start if _CLOCK_LEAD.match(text[start:end]) else _deadline_start(text, start), end) for start, end in cuts]
     priority = "normal"
     said = _PRIORITY.search(text)
     if said:
@@ -233,14 +234,21 @@ def _without_lead(before: str, after: str) -> str:
     return _LEFT_LEAD.sub("", before)
 
 
-#: "before friday", "until 5pm", "no later than monday": the word that made it a deadline goes with the time.
-_DEADLINE = lazy_compile(r"\b(?:before|until|till|no later than|not later than)\s+(?:the\s+)?\Z", re.I)
+#: "before friday", "until 5pm", "no later than monday": the word that made it a deadline goes with the time. "the till" is a thing.
+_DEADLINE = lazy_compile(r"\b(?:before|until|(?<!\bthe )(?<!\ba )(?<!\bmy )(?<!\bour )till|no later than|not later than)\s+(?:the\s+)?\Z", re.I)
 #: "the day before", "the week before": there the word belongs to the thing, not the deadline.
 _COUNTED = lazy_compile(r"\b(?:day|night|week|month|year|hour)s?\s+\Z", re.I)
 #: "(friday)" cut leaves its brackets.
 _EMPTY_BRACKETS = lazy_compile(r"\([ ,.;:-]*\)|\[[ ,.;:-]*\]")
-#: A verb whose "on" is its own wherever it sits: "turn the oven on tomorrow". The day's "on friday" is inside its span.
-_PARTICLE_VERB = lazy_compile(r"\b(?:turn|switch|leave|keep|put|log|sign|plug)(?:s|ged|ed|ging|ing)?\b", re.I)
+#: A verb whose "on" is its own: "turn the oven on tomorrow", "log on tomorrow". The date's own goes: "sign the form on 3/1", and
+#: "put the bins out on 5 january", where the verb has its particle already.
+_PARTICLE_VERB = lazy_compile(
+    r"\b(?:turn|switch|leave|keep|put|plug)(?:s|ged|ed|ging|ing)?\b(?!.*\b(?:out|up|in|away|off|down|back)\b)|\b(?:log|sign)(?:s|ged|ed|ging|ing)? on\Z", re.I
+)
+
+
+#: A cut that took its clock's own "at" or "by" with it.
+_CLOCK_LEAD = lazy_compile(r"(?:at|by|around)\s", re.I)
 
 
 def _deadline_start(text: str, start: int) -> int:
@@ -614,14 +622,21 @@ def what_to_ask(text: str, now: datetime) -> str:
 
 #: "wake me at 6", "wake me up tomorrow at 7:30": a reminder to wake up, before noon unless it says pm.
 _WAKE = lazy_compile(r"^(?:please )?wake(?: me(?: up)?| up),? (?=(?:at|on|by|every|in|tomorrow|today|this|next|\d)\b|\d)(?P<when>.+)$", re.I)
-#: "at 6" or "6:30" said with no am or pm, which in the context of waking means the morning.
-_BARE_HOUR = lazy_compile(r"\b(?:at (?:1[0-2]|[1-9])|(?:at )?(?:1[0-2]|0?[1-9]):[0-5]\d)(?=$|[ ,.!])(?! ?(?:[ap]\.?m|o'?clock))", re.I)
+#: "at 6" or "6:30" said with no am or pm, which in the context of waking means the morning. Twelve is noon, as anywhere else.
+_BARE_HOUR = lazy_compile(r"\b(?:at (?:1[01]|[1-9])|(?:at )?(?:1[01]|0?[1-9]):[0-5]\d)(?=$|[ ,.!])(?! ?(?:[ap]\.?m|o'?clock))", re.I)
+
+
+#: The sentence says it is not the morning: "wake me at 7:30 tonight".
+_NOT_MORNING = lazy_compile(r"\b(?:tonight|afternoon|evening|night|noon|midnight|[ap]\.?m)\b", re.I)
 
 
 def wake_me(text: str) -> str:
     """"wake me at 6" as the reminder it is; anything else as it stands."""
     said = _WAKE.match(" ".join(text.split()))
-    return f"remind me to wake up {_BARE_HOUR.sub(lambda m: m[0] + 'am', said['when'])}" if said else text
+    if not said:
+        return text
+    when = said["when"]
+    return f"remind me to wake up {when if _NOT_MORNING.search(when) else _BARE_HOUR.sub(lambda m: m[0] + 'am', when)}"
 
 
 #: Between two reminders said in one sentence: "and", "and then", "and to", "and remind me to", "and again".

@@ -498,13 +498,39 @@ main { max-width: none; }
     return { html: docExportHtmlRun.shell(title, `${page.innerHTML}\n${script}`, "", PAGE_CSS, POLICY), dropped: pictures.dropped };
   }
 
+  /** These notes as the notebook has them now; every note for no ids. Never the list's rows: those behind its first page have no links,
+   *  the list may still be filling, and a note made private in another window is not private there yet. */
+  async function readNow(ids) {
+    const got = [];
+    if (!ids.length) {
+      for (let cursor = "", more = true; more;) {
+        const response = await api(`/entries?limit=1000${cursor && `&cursor=${encodeURIComponent(cursor)}`}`);
+        if (!response.ok) throw new Error("Your notes could not be read.");
+        got.push(...await response.json());
+        cursor = response.headers.get("X-Next-Cursor") || "";
+        more = Boolean(cursor);
+      }
+      return got.filter((note) => !note.is_draft && !note.map_topic);
+    }
+    for (let at = 0; at < ids.length; at += REFRESH_ENTRIES_MAX) got.push(...await apiJson(`/entries?ids=${ids.slice(at, at + REFRESH_ENTRIES_MAX)}&boards=include`));
+    const by = new Map(got.map((note) => [note.id, note]));
+    //: An archived note is not in that answer.
+    return Promise.all(ids.map((id) => by.get(id) || apiJson(`/entries/${id}`)));
+  }
+
   /** `saveWebCopy(ids, name)`: asks what the page is called, then saves it. No ids is every note. */
   async function saveWebCopy(ids = [], name = "") {
     if (!(await ensureModule("library")) || !(await ensureModule("skills")) || !(await lazyScript("/js/documents-export.js"))) return toast("The web page could not be made.", true, { action: ["Try again", () => saveWebCopy(ids, name)] });
-    const asked = ids.length ? ids : allEntries.filter(noteListed).map((note) => note.id);
-    const open = asked.filter((id) => !allEntries.find((note) => note.id === id)?.is_private);
+    const again = { action: ["Try again", () => saveWebCopy(ids, name)] };
+    let asked;
+    try {
+      asked = await readNow(ids);
+    } catch (error) {
+      return toast(error.message || "Your notes could not be read.", true, again);
+    }
+    const open = asked.filter((note) => !note.is_private && !note.is_board);
     if (!open.length) return toast(asked.length ? "Those notes are private, and a web page has none of those." : "There are no notes there.", "info");
-    const left = asked.length - open.length;
+    const left = asked.filter((note) => note.is_private).length;
     const title = await promptDialog("Save as a web page", name || "My notes", {
       confirmLabel: "Save page",
       required: true,
@@ -513,13 +539,11 @@ main { max-width: none; }
     if (!title) return;
     if (open.length > AT_ONCE * 2) toast("Making the page. A notebook with many notes takes a moment.", "info");
     try {
-      //: Copies: the page's own names and marks are not the list's.
-      const whole = (await Promise.all(open.map(fullEntry))).filter((note) => !note.is_private && !note.is_board).map((note) => ({ ...note, attachments: (note.attachments || []).map((file) => ({ ...file })) }));
-      const { html, dropped } = await webPage(title, whole);
+      const { html, dropped } = await webPage(title, open);
       await saveFile(docExportName(title, "html"), new Blob([html], { type: "text/html" }));
       if (dropped) toast(`${nounCount(dropped, "picture")} would not fit or could not be read, so the page has the name instead.`, "info");
     } catch (error) {
-      toast(error.message || "The web page could not be made.", true, { action: ["Try again", () => saveWebCopy(ids, name)] });
+      toast(error.message || "The web page could not be made.", true, again);
     }
   }
 

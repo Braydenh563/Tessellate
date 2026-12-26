@@ -93,16 +93,20 @@
     }
   }
 
-  //: The blank lines between paragraphs are spacing, and nobody would call one a difference. A heading that only says the note's name
-  //: again is left to the name above it.
-  function wordsOf(note) {
+  const named = (note) => (note.title || "").trim();
+
+  //: The blank lines between paragraphs are spacing, and nobody would call one a difference. A heading that only says the name both
+  //: notes have is left to the names above them.
+  function wordsOf(note, _, notes) {
     const lines = note.content.split("\n").filter((line) => line.trim());
-    if (HEADING.test(lines[0] || "") && lines[0].replace(HEADING, "").trim() === (note.title || "").trim()) lines.shift();
+    if (HEADING.test(lines[0] || "") && lines[0].replace(HEADING, "").trim() === named(note) && notes.every((other) => named(other) === named(note))) lines.shift();
     return lines.join("\n");
   }
 
   /** `compareNotes(ids, {merge})`: the first note on the left. `merge()` puts a Merge button under them. */
   async function compareNotes([first, second], { merge = null } = {}) {
+    //: A locked note's row says only that it is locked, so two of them would read as the same.
+    if ([first, second].some((id) => allEntries.find((note) => note.id === id)?.is_private) && !(await ensureVaultOpen())) return;
     const [ready, ...notes] = await Promise.all([
       ensureModule("library").then(async (ok) => ok && (await lazyScript("/js/documents-history.js")) && lazyScript("/js/diff-words.js")),
       ...[first, second].map((id) => fullEntry(id).catch(() => null)),

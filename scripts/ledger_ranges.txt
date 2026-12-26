@@ -47,3 +47,11 @@ claude/w-backgrounds-1226 9000
 claude/w-themes-1226 9050
 claude/w-predictions2-1226 8550
 claude/w-delight-1226 9150
+claude/w-skymap-1226 9200
+claude/w-scenes-1226 9250
+claude/w-docfind-1226 9300
+claude/w-maptwo-1226 9350
+claude/w-speedthree-1226 9400
+claude/w-smallgen-1226 9450
+claude/w-whisper-1226 9500
+claude/w-loosends-1226 9550

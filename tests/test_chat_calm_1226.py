@@ -16,11 +16,12 @@ def _rule(css: str, selector: str) -> str:
     return css[start : css.index("}", start)]
 
 
-def test_new_chat_is_a_row_with_no_ground_and_no_accent():
+def test_new_chat_is_a_row_in_the_accents_wash():
+    """Bare it read as a link floating over the search field, in grey as a slab (the owner, 2026-12-22): one row, one quiet wash."""
     css = _read("css/04-chat-dock-appearance.css")
     row = _rule(css, "#chat-sidebar .chat-new-row {")
-    assert "background: transparent;" in row and "border-color: transparent;" in row
-    assert "color: var(--muted);" in _rule(css, "#chat-sidebar .chat-new-row > .ph {")
+    assert "background: var(--accent-soft);" in row and "color: var(--accent-text);" in row
+    assert "width: 100%;" in row
 
 
 def test_an_unsaved_chat_is_titled_by_the_pages_name_not_by_the_button_beside_it():

@@ -78,4 +78,4 @@ def test_a_switch_row_keeps_its_switch_at_the_end_so_its_icon_is_on_the_column()
 def test_a_switch_rows_icon_takes_the_menu_icon_width():
     # Not a first child (its input is), so it kept its own 15.6px against the
     # buttons' 19.5 and its words began 3.9px left of theirs.
-    assert re.search(r":is\(\.action-menu, \.doc-dock-menu-list\) \.dock-menu-check > \.ph-lead \{[^}]*width: 1\.25em;", CSS)
+    assert re.search(r":is\(\.action-menu, \.doc-dock-menu-list\) \.dock-menu-check > \.ph-lead(?:,[^{}]*)? \{[^}]*width: 1\.25em;", CSS)

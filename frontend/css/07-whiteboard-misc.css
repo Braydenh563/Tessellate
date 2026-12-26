@@ -2336,7 +2336,6 @@ dialog[data-panel-moved]::backdrop {
   height: auto;
   padding: var(--space-4) var(--space-4) var(--space-2);
   padding-right: calc(var(--target-min) + var(--space-3));
-  font-size: var(--text-h3);
   font-weight: 600;
 }
 /* The strip belongs to the box below it now, so it drops the card ground and
@@ -16197,7 +16196,10 @@ header#top-bar[data-scrolled="1"],
     grid-template-columns: minmax(0, 1fr) auto;
     align-items: center;
   }
-  .note-composer:has(> .note-toolbar.is-collapsed) > :is(div, input, textarea, p) {
+  .note-composer:has(> .note-toolbar.is-collapsed) > div,
+  .note-composer:has(> .note-toolbar.is-collapsed) > input,
+  .note-composer:has(> .note-toolbar.is-collapsed) > textarea,
+  .note-composer:has(> .note-toolbar.is-collapsed) > p {
     grid-column: 1 / -1;
   }
   .note-composer:has(> .note-toolbar.is-collapsed) > .note-composer-foot {
@@ -16215,7 +16217,8 @@ header#top-bar[data-scrolled="1"],
 }
 /* Ask: full width while no arrow is up. */
 @media (min-width: 600px) {
-  body:not(.scroll-top-visible) #ask > :is(.ask-query-row, .notice) {
+  body:not(.scroll-top-visible) #ask > .ask-query-row,
+  body:not(.scroll-top-visible) #ask > .notice {
     margin-right: calc(var(--card-pad-x) - var(--scroll-top-clearance) - var(--space-3));
   }
 }
