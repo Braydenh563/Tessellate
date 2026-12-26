@@ -6345,12 +6345,11 @@ select {
   gap: var(--space-1) var(--space-5);
   margin-block: var(--space-2);
 }
-/* Stacked on a phone, the two columns span the sheet like the fields under them. */
+/* On a phone the columns stack and span the sheet; a long name or word stays inside it. */
 .blind-columns > .field {
   flex: 1 1 14rem;
   min-width: 0;
 }
-/* A long model name is cut inside its own column, and a long word in an answer or a name wraps in the sheet. */
 .blind-columns select,
 .blind-columns input {
   width: 100%;
@@ -6359,7 +6358,6 @@ select {
 .blind-columns ~ * {
   overflow-wrap: anywhere;
 }
-
 .blind-reply {
   white-space: pre-wrap;
 }
