@@ -11,6 +11,7 @@ below). Versioning is `0.x` while the app stabilises.
 
 - Timeline: the calendar's placeholder is one block the size of the window (it stood seven windows tall), and a load that failed shows its words alone.
 - Loading: Tasks, Questions and Promises now show placeholders, as do the Timeline's table and calendar; on a first visit, reminders, the log, chat suggestions, tools, backups and privacy switches wait in the shape of their rows.
+- Chat: the /list step panel was covered by the "/" menu and could not be clicked; it now stands alone, lists meetings too and asks which word; /made keeps its one chip strip instead of drawing the panel as well (L-chat-3671).
 - Documents: pictures that come in with an imported zip get their words and captions, as on a saved document.
 - Renaming a note: a `[[@name]]` mention is left alone, a link is rewritten only when a click on it opened that note, a new name is never cut to a stub, and a first line ending in a #tag updates full links too.
 - Links: where several notes start with the same words, a `[[link]]` is stored for the one a click opens (pinned, then newest), not the oldest.

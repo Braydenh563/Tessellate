@@ -2985,6 +2985,23 @@ i.category-mark:not([data-emoji=""])::before {
   display: none;
 }
 
+/* L-chat-1110: the question, then its choices on a line of their own. */
+.chat-steps,
+.chat-steps-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.chat-steps-row {
+  flex: 1 1 100%;
+}
+
+.chat-steps-word {
+  flex: 1 1 12rem;
+  min-width: 0;
+}
+
 .chat-nudge-mark {
   color: var(--accent-text);
   flex: 0 0 auto;
