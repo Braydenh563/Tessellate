@@ -479,7 +479,7 @@ body.scroll-top-visible #tab-notes .layout > .tab-main {
 #chat-sidebar .chat-new-row:hover,
 #chat-sidebar .chat-new-row:focus-visible,
 #chat-sidebar .chat-new-row:active {
-  background: linear-gradient(var(--row-hover-bg), var(--row-hover-bg)), var(--accent-soft);
+  background-image: linear-gradient(var(--row-hover-bg), var(--row-hover-bg));
 }
 
 #chat-sidebar .chat-new-row:active {
