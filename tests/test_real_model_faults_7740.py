@@ -209,3 +209,9 @@ def test_a_model_gone_quiet_is_no_longer_writing(clock, monkeypatch):
 
 def test_a_hello_is_asked_for_as_a_whole_sentence():
     assert "whole sentence" in librarian.CONVERSATIONAL
+
+
+def test_a_background_calls_flag_can_be_asked_about_its_clock():
+    with deadline.background():
+        deadline.current().heard()
+        assert deadline.ran_out() is None and deadline.current().is_writing()

@@ -290,7 +290,7 @@ function renderChatContextMeter(stats) {
   pill.classList.toggle("is-danger", pct >= 85);
   const approx = stats.usage_source === "estimated" ? "about " : "";
   pill.title = `Context used: ${approx}${compactTokens(used)} of ${compactTokens(window)}`;
-  pill.setAttribute("aria-description", "Open for what fills the context window");
+  pill.setAttribute("aria-description", "Open for what fills it");
   //: The popover's rows (usage-ledger.js, lazy: the boot gzip ratchet).
   ensureModule("usageLedger").then(() => renderChatContextPop(stats, used, window, pct));
 }

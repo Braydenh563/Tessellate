@@ -17,9 +17,12 @@ import contextvars
 import logging
 import threading
 import time
+from collections.abc import Iterator
+from contextlib import contextmanager
 
 from fastapi import Request
 
+from tessellate.core import activity, model_gate
 from tessellate.core.activity import StopEvent
 
 #: Seconds, by (method, route template). A title or a tag list is short work;
@@ -90,6 +93,20 @@ def ran_out() -> float | None:
     """The seconds this route had, when they ran out; None otherwise."""
     event = _current.get()
     return event.ran_out if event is not None else None
+
+
+@contextmanager
+def background() -> Iterator[StopEvent]:
+    """Run one background model call: alone, after any interactive one, and cut
+    (its stop flag set, so `provider_http` closes the socket) when one begins."""
+    stop = current() or Deadline()  # `ran_out` and `heard` are asked of whatever flag is bound
+    job = activity.current_stop_event()
+    with model_gate.alone(stop, () if job is None else (job,)):
+        token = _current.set(stop)
+        try:
+            yield stop
+        finally:
+            _current.reset(token)
 
 
 def seconds_for(method: str, template: str) -> float | None:

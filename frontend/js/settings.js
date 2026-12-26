@@ -1309,6 +1309,7 @@ function applyZoomVar() {
 
 function applyAppearance() {
   const root = document.documentElement;
+  appName.refresh();
   root.dataset.fontsize = appearancePref("fontsize");
   root.dataset.font = appearancePref("font");
   measureLabelOptics();
@@ -1883,8 +1884,6 @@ $("settings-profile-btn")?.addEventListener("click", () => showSettingsSection("
 // once the job has had time to finish), and every two seconds while any line
 // on screen says "Running…". It stops by itself: no visible line, no timer.
 
-const JOB_STATUS_WORDS = { ok: "succeeded", failed: "failed", cancelled: "stopped" };
-
 let jobRunsList = null;
 let jobRunsTimer = 0;
 let jobRunsInFlight = false;
@@ -1922,7 +1921,7 @@ function jobRunLine(run, bare) {
   if (run.status === "failed") {
     return { text: `${head} · failed: ${run.error || "no reason was recorded"}`, title, failed: true, running: false };
   }
-  const word = JOB_STATUS_WORDS[run.status] || run.status;
+  const word = { ok: "succeeded", cancelled: "stopped" }[run.status] || run.status;
   return {
     text: `${head} · ${word}${run.result ? ` · ${run.result}` : ""}`,
     title,

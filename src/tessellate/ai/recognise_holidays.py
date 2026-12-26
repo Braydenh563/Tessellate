@@ -121,6 +121,10 @@ def configure_holiday_region(value: str | None) -> None:
     _SAVED_REGION["value"] = str(value or "")
 
 
+def saved_holiday_region() -> str:
+    return _SAVED_REGION["value"]
+
+
 def region_subdiv(country: str | None, saved: str | None = None) -> str | None:
     """The saved subdivision when it is one of `country`'s, else None: a region picked under another locale's country
     is stale, never applied (Tasmania is a state of Australia and a region of New Zealand)."""

@@ -173,9 +173,9 @@ def test_ai21_archiving_a_chat_from_its_row_repaints_the_list():
 
 
 def test_ai5_the_dock_web_button_asks_before_its_first_turn_on():
-    js = _text("wiring.js")
+    js = _text("web-results.js")
     toggle = js[js.index("async function toggleWebSearch("):]
-    toggle = toggle[: toggle.index('$("web-search-toggle")')]
+    toggle = toggle[: toggle.index("Web search off.")]
     asked = toggle.index("confirmDialog(")
     assert asked < toggle.index('"/preferences"'), "the question comes before the save"
     assert "never your notes" in toggle and "Don't ask again" in toggle

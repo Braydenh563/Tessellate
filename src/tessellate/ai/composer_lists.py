@@ -16,6 +16,7 @@ from __future__ import annotations
 import re
 from datetime import date, timedelta
 
+from tessellate.core import task_line
 from tessellate.ai import composer, composer_body, composer_done, composer_named_days, composer_opening, composer_versus, filed_name, note_recency, realise, recognise, recognise_questions, utilities
 from tessellate.ai.composer_metadata import is_metadata
 from tessellate.core.calendar_words import WEEKDAY_ALT_LOWER
@@ -906,7 +907,7 @@ def _line_of_item(view, sentence) -> str:  # noqa: ANN001
     return "numbered" if _NUMBERED.match(line) else ""
 
 
-_TICK = lazy_compile(r"^\s*[-*+]\s*\[[ xX]\]\s*")
+_TICK = task_line.LEAD
 
 
 def _holding_detail(view, got: list, kind: str, today: date) -> str:  # noqa: ANN001

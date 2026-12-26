@@ -27,6 +27,22 @@ def test_bat_only_waits_for_and_stops_its_own_copy():
     assert "if not defined MM_PORT_OURS exit /b 0" in check
 
 
+def test_bat_looks_again_when_the_holder_has_just_ended():
+    """Source text: cmd cannot run here (packaging/device_check.py desktop-restart opens the app again at once on
+    Windows). A pid that died between netstat and the question was "another program", and the port moved."""
+    bat = BAT.replace("\r\n", "\n")
+    check = bat[bat.index("\n:port_check\n"):bat.index("\n:wait_for_old_copy\n")]
+    again = check[check.index("call :port_pid_is_ours"):check.index("if not defined MM_PORT_OURS exit /b 0")]
+    assert "tasklist" in again and "MM_PORT_WAITS+=1" in again and "goto :port_check_again" in again
+
+
+def test_bat_closes_its_window_after_a_clean_end_and_waits_after_an_error():
+    """Source text, for the same reason (desktop-ways runs it): Restart left the old console at "Press any key"."""
+    bat = BAT.replace("\r\n", "\n")
+    end = bat[bat.index('set "MM_APP_EXIT=!errorlevel!"'):bat.index("\n:already_running\n")]
+    assert end.index('if "!MM_APP_EXIT!"=="0" (') < end.index("exit /b 0") < end.index("\npause\n")
+
+
 def test_bat_asks_before_stopping_and_cancels_by_default():
     bat = BAT.replace("\r\n", "\n")
     stop = bat[bat.index("\n:port_stop_stuck\n"):bat.index("\n:port_stop_wait\n")]

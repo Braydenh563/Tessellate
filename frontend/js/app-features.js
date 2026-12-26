@@ -67,11 +67,9 @@ function featureCatalog() {
       { name: "Writing room", desc: "Turn rough thoughts into a drafted note, section by section.", reveal: "writing-room" },
       { name: "Sketch pad", desc: "Draw something and save it as a note with a caption.", reveal: "sketch", chord: "quickSketch" },
       { name: "Attachments", desc: "Attach files and images to any note.", reveal: "notes-attach" },
-      // Beside Attachments, which is the entry a person who has files in the
-      // notebook is already reading. Asked for directly: "I want an easier and
-      // more accessible way to access the ocr workspace as a proper and more
-      // central feature." This browser and the command palette are the app's
-      // two answers to that, and the reader had been in neither.
+      // Beside Attachments, which is the entry a person who has files in the notebook is already reading. Asked for
+      // directly: "I want an easier and more accessible way to access the ocr workspace as a proper and more central
+      // feature." This browser and the command palette are the app's two answers to that, and the reader was in neither.
       { name: "OCR workspace", desc: "Open a PDF or picture beside the text read from it, page by page.", reveal: "page-reader" },
       //: The reader's own row in Settings, Packages (the target `extra-row`,
       //: which the OCR workspace's Manage and Install also go to).
@@ -209,6 +207,7 @@ function featureCatalog() {
       { name: "A companion on screen", desc: "A small character that keeps its own place and reacts to what you do.", reveal: "set-companion", chord: "toggleCompanion" },
       { name: "Your look", desc: "Shuffle the face drawn from your name, or choose its parts yourself.", reveal: "settings:preferences" },
       { name: "Accessibility", desc: "High-contrast mode and the Motion choice.", reveal: "set-contrast" },
+      { name: "Technical names", desc: "Each thing by its technical name, with the plain one in its tooltip.", reveal: "set-names" },
       { name: "Custom CSS", desc: "For tinkerers: your own style overrides.", reveal: "set-custom-css" },
       { name: "Zoom the whole app", desc: "Ctrl with plus or minus scales every surface, and Ctrl+0 puts it back.", act: () => nudgeZoom(1) },
       { name: "Tray", desc: "Hold a few cards (notes, documents, boards, pictures) while you change page, then paste or drag them out.", act: () => $("status-tray")?.click() },

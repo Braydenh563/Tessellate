@@ -26,7 +26,9 @@
 //: a control. The outermost match wins (a `label.setting-check` contains its
 //: own `span`); a label inside a help popover, the nav or a hidden group is not one.
 (() => {
-  const SETTING_ROW_SELECTOR = "h3, h4, label, .setting-check, .check-row, .checkbox-label, legend, .setting-label, #help-topics summary";
+  const SETTING_ROW_SELECTOR = "h3, h4, label, .setting-check, .check-row, .checkbox-label, legend, .setting-label, #help-topics summary"
+    //: A button that says a thing with two names is found by either (names.js).
+    + ", button:not([data-target])[data-say*='{name:'], button:not([data-target]) > [data-say*='{name:']";
 
   //: A row's visible words: its text without the helper copy beside it.
   function settingRowText(el) {
@@ -119,7 +121,7 @@
       //: found by what it does ("battery"), not only by its label.
       //: Then its row's small line and the choices of its list, below its own words: "24 hour" is a choice of Clock (L-general-4739).
       const beside = settingRowChoices(el);
-      const haystack = `${text} ${el.textContent || ""} ${el.getAttribute("title") || ""} ${el.querySelector("input, select, textarea")?.getAttribute("aria-label") || ""} ${el.dataset.keys || ""} ${el.dataset.find || ""} ${el.dataset.synonyms || ""} ${beside}`.toLowerCase();
+      const haystack = `${text} ${appName.bothIn(el)} ${el.textContent || ""} ${el.getAttribute("title") || ""} ${el.querySelector("input, select, textarea")?.getAttribute("aria-label") || ""} ${el.dataset.keys || ""} ${el.dataset.find || ""} ${el.dataset.synonyms || ""} ${beside}`.toLowerCase();
       rows.push({ section: name, sectionLabel, where, text, haystack, keys: el.dataset.keys || "", find: (el.dataset.find || "").toLowerCase(), synonyms: (el.dataset.synonyms || "").toLowerCase().split(/\s+/).filter(Boolean), el, isHead: el.matches("h3, h4") });
     }
     settingRowsScan.partial.delete(pane);
@@ -436,6 +438,8 @@
   // `data-find`, so the search finds "percentage" as a row. Fetched once per page load; a failed fetch is tried again.
   //: The slim listing (no text or picture, 129 KB) serves the Settings search; Help asks for the whole, 454 KB (L-general-514).
   let helpTopicsLoad = null, helpTopicsFull = false, helpTopicsAsk = 0;
+  //: The server writes these with the names the person reads (names.js).
+  document.addEventListener("names-changed", () => { helpTopicsLoad = null; });
 
   //: Leaving Help empties its topics in one `replaceChildren`, in a timer after the next pane's first frame,
   //: so the drop never shares that frame's task: 1,722 hidden nodes are 8 to 22 ms at 4x CPU.

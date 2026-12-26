@@ -376,7 +376,7 @@ def _choose_events(req: _StreamRequest, prepared: dict, t: _Turn) -> tuple:
         and (t.ollama_running or t.tools_only)
         and req.use_tools
         and intent.needs_retrieval(prepared["intent"])
-        and "app" not in req.drew  # answered from the settings (`_first_events`), which no tool reads
+        and not req.drew  # answered from the settings, or by the app itself (`_first_events`), which no tool reads
     )
     if not can_agent:
         #: The composer's own words, said another way each chat (L-chat-393); a model's are its own.
@@ -717,10 +717,12 @@ def _keep_app_turn(req: _StreamRequest, text: str, *, composed: bool) -> None:
 
 def turn_lines(body: ChatRequest, session: Session) -> Iterator[str]:
     """One turn for a box that is not Chat's (the Guide's, `api/onebox_guide.py`): the same parts and the same answer, listed
-    in Activity by the box that asked."""
+    in Activity by the box that asked. Its slips are put right first, as Chat's are."""
+    reading = typed_line.begin(body, session)
     req = _stream_request(body, session)
     with model_gate.interactive():
-        yield from chat_service_parts.run(req, body, None, _stream_request, _lines_for) or _lines_for(req)
+        lines = chat_service_parts.run(req, body, None, _stream_request, _lines_for) or _lines_for(req)
+        yield from typed_line.said(lines, reading, body.history, composer_ack.opened)
 
 
 def _answer_lines(req: _StreamRequest) -> Iterator[str]:
