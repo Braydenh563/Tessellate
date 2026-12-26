@@ -17,6 +17,10 @@ from datetime import date
 _SAY_ABOUT = re.compile(r"\bwhat (?:else )?(?:do|does|did) (?:my|the) (?:notes|entries) (?:say|tell me|have|mention|know|cover)\b", re.I)
 
 
+def asks_the_records(question: str) -> bool:
+    return bool(_SAY_ABOUT.search(question))
+
+
 def close_by_meaning(kind: str, question: str, views: list, members: list) -> list:
     """A broad "what do my notes say about X" reads every record the search
     the search kept by meaning, not only the notes that say X's word (L-chat-37:
@@ -24,7 +28,7 @@ def close_by_meaning(kind: str, question: str, views: list, members: list) -> li
     the word, and the answer quoted one note twice instead). The search's own
     floors (absolute, and relative to this query's scores) are the bar: a
     fixed one was wrong, the built-in model scored that note 0.52."""
-    if kind != "overview" or not members or not _SAY_ABOUT.search(question):
+    if kind != "overview" or not members or not asks_the_records(question):
         return members
     have = {v.id for v in members}
     close = [v for v in views if v.id not in have and _match_score(v) > 0]
