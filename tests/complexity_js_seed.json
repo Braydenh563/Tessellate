@@ -159,7 +159,7 @@
  "graph-worker.js::loop#0": 28,
  "graph-worker.js::onmessage#0": 92,
  "graph.js::graphApplySettings#0": 28,
- "help-chat.js::submitHelpChatQuestion#0": 44,
+ "help-chat.js::submitHelpChatQuestion#0": 43,
  "lag-watch.js::lagNote#0": 29,
  "library-contents-more.js::contentsTreeKeys#0": 29,
  "library-contents-more.js::renderContents#0": 38,

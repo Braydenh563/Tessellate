@@ -1422,10 +1422,10 @@ async function cmdPaletteAsk(text, { plan = null } = {}) {
         ...found,
         ...[...touched.values()].filter((item) => item.kind === "note"),
       ]);
-      kept.by = { composed: meta?.composed, model: stats?.model || meta?.answered_by, source: asked.source };
+      kept.by = cmdPaletteAsk.by(meta, stats, asked);
       cmdPaletteTurns.push({ question: text, answer: answerRaw, ...kept });
       if (panels.length) drawAnswerPanels(lastBox(), panels);
-      finishReply(answerBoxes, { ...kept.by, head: agentLabel, engine: Boolean(meta) });
+      finishReply(answerBoxes, { composed: meta?.composed, head: agentLabel, model: stats?.model || meta?.answered_by, engine: Boolean(meta), source: asked.source });
       //: The first turn is what turns "Save as chat" from a dead row into a
       //: live one, so the menu is rebuilt here rather than only on reset.
       renderCmdPaletteMenu();
@@ -1504,6 +1504,8 @@ async function cmdPaletteAsk(text, { plan = null } = {}) {
     }
   }
 }
+//: Who wrote a reply and from what, kept with the turn for Save as chat.
+cmdPaletteAsk.by = (meta, stats, asked) => ({ composed: meta?.composed, model: stats?.model || meta?.answered_by, source: asked.source });
 
 //: A browser tool opened or moved a page: the Web panel shows it, as in Chat (L-world-class-629).
 cmdPaletteAsk.showBrowserPage = (event) => {
