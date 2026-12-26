@@ -51,6 +51,7 @@ from tessellate.core import (
     diagring,
     egress,
     events,
+    gcpace,
     jobruns,
     jobs,
     logbuffer,
@@ -921,9 +922,11 @@ def _warm_routes(app) -> None:
             lazy = getattr(app.state, "lazy_routes", None)
             if lazy is not None:
                 lazy.load_all(rest=afterunlock.hold_for_calm, first=FIRST_SCREEN)
+            gcpace.settle()
             asyncio.run(app(scope, receive, send))
             warm_static(rest=afterunlock.hold_for_calm)
             _warm_words()
+            gcpace.settle()
         except Exception:  # noqa: BLE001  # a warm-up that fails changes nothing but the first request's time
             logging.getLogger("tessellate.startup").debug("route warm-up did not run", exc_info=True)
 
@@ -934,7 +937,7 @@ def _warm_words() -> None:
     """The one-time costs that read no note: the word lists, the spelling pairs, the recognisers' patterns and the
     topic words. The first dashboard paid them inside its own requests (about a second on the owner's PC), since
     the work that filled them waited for the unlock; only the notes themselves have to (L-general-8551)."""
-    from tessellate.ai import spelling, taxonomy, warm_reads
+    from tessellate.ai import promises_read, spelling, taxonomy, warm_reads
     from tessellate.core import power
 
     if not (deps.get_config().get_preference("warm_search_model_at_launch", True) and power.allowed("warmup")):
@@ -944,6 +947,8 @@ def _warm_words() -> None:
         warm_reads.warm_code()
     with afterunlock.turn():
         taxonomy.topic_hits("golf and a dentist")
+    with afterunlock.turn():
+        promises_read.make_ready(afterunlock.Turns().rest)
 
 
 def _start_autonomous_loop() -> None:

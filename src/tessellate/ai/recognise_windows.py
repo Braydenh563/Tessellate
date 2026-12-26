@@ -1397,12 +1397,31 @@ def mid_sentence(span: str) -> str:
     return span[0].lower() + span[1:] if _DEICTIC_LEAD.match(span) else span
 
 
+#: Every phrase `find` reads holds one of these words, or a day or year in figures. Most sentences hold none, and asking
+#: this costs a fortieth of the long pattern (3,000 notes: 18 ms against 700).
+_TIME_WORDS = frozenset(
+    {*_MONTHS, *WEEKDAY_NUMBERS}
+    | set("spring summer autumn fall winter day days week weeks weekend month months year years fortnight fortnights".split())
+    | set("quarter hour hours morning afternoon evening night tonight today yesterday tomorrow recently lately late eod".split())
+    | set("christmas easter thanksgiving juneteenth matariki diwali birthday".split())
+)
+_LETTERS = re.compile(r"[a-z]+")
+_DAY_FIGURE = re.compile(r"\d(?:st|nd|rd|th|\d{3})")
+
+
+def _may_hold_time(text: str) -> bool:
+    low = text.casefold()
+    return not _TIME_WORDS.isdisjoint(_LETTERS.findall(low)) or _DAY_FIGURE.search(low) is not None
+
+
 def find(text: str) -> list[tuple[int, int, str]]:
     """Every time phrase in `text`: (start, end, phrase), left to right, none
     overlapping. A bare month that is also a word ("may", "march" as a verb)
     is found only with "in" or a day beside it (`span` holds the same rule)."""
-    out = []
-    for match in _date_phrase().finditer(text or ""):
+    out: list[tuple[int, int, str]] = []
+    if not text or not _may_hold_time(text):
+        return out
+    for match in _date_phrase().finditer(text):
         phrase = match.group(0)
         if phrase.lower() in ("may", "march", "sat", "sun", "wed", "mar") and not re.search(r"\d", phrase):
             continue

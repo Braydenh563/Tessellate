@@ -19,12 +19,14 @@ nothing. What a promise means across notes (the same one again, settled, gone qu
 from __future__ import annotations
 
 import re
+from collections.abc import Callable
 from dataclasses import dataclass, field, replace
 from datetime import date, datetime
 
 from tessellate.ai import common_words, promises_deeds, promises_doubt, promises_guess, recognise, tag_stem
 from tessellate.core import text_memo
 from tessellate.core.calendar_words import WEEKDAYS_LOWER
+from tessellate.core.lazyre import LazyPattern, lazy_compile
 from tessellate.core.note_marks import FENCE
 from tessellate.core.sentence_end import NOT_ABBREVIATED
 
@@ -123,18 +125,26 @@ _GAVE = (
 
 #: The words a pattern cannot fit without, by pattern. Looking for a person anywhere in a sentence costs ten times
 #: what looking for the words after them does, and few sentences hold those.
-_CUES: dict[re.Pattern[str], str] = {}
+_CUES: dict[LazyPattern, str] = {}
 
 
-def _rx(pattern: str, *, cue: str = "") -> re.Pattern[str]:
-    made = re.compile(pattern)
+def _rx(pattern: str, *, cue: str = "") -> LazyPattern:
+    """Compiled on first use, or by `make_ready`: these fifty were 240 ms of the import the first page waits behind."""
+    made = lazy_compile(pattern)
     _CUES[made] = cue
     return made
 
 
+def make_ready(rest: Callable[[], None]) -> None:
+    """Compile every pattern now, with a pause between them for a page that asks (`api/app.py` `_warm_words`)."""
+    for pattern in _CUES:
+        pattern.compiled()
+        rest()
+
+
 #: The sentences that make a promise: (side, pattern, how the thing reads). The first that fits is the reading, so
 #: the exact ones come first. `verb` and `rest` make the thing; a rule with `say` says its own verb.
-_MAKES: tuple[tuple[str, re.Pattern[str], str], ...] = (
+_MAKES: tuple[tuple[str, LazyPattern, str], ...] = (
     (MINE, _rx(rf"^{_I_TOLD} {_SOON}{_DO}(?P<rest>.*)"), ""),
     (MINE, _rx(rf"^{_I_TOLD} {_SOON}(?P<verb>[a-z]+)\b(?P<rest>.*)"), "spoken"),
     (MINE, _rx(rf"^(?:I(?:'ve|’ve| have)? )?[Pp]romised {_OBJECT} (?P<rest>(?!to\b|that\b|I\b).+)"), "send"),

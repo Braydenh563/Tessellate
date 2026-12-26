@@ -275,6 +275,9 @@ def _run_server() -> None:
     delaying.
     """
     _ensure_std_streams()
+    from tessellate.core import gcpace
+
+    gcpace.begin()
     import uvicorn
 
     from tessellate.api.app import create_app
