@@ -11,7 +11,7 @@ from collections.abc import Iterator
 
 from sqlalchemy.orm import Session
 
-from tessellate.ai import agent, capability, cite_marks, fact_check, general_ask, intent, librarian, meaning, own_facts, presets, relevance
+from tessellate.ai import agent, capability, cite_marks, fact_check, general_ask, intent, librarian, meaning, memory, own_facts, presets, relevance
 from tessellate.api import chat_recent
 from tessellate.core import deps
 from tessellate.core.config import user_now
@@ -256,17 +256,21 @@ def _notes_read(prepared: dict) -> list[str]:
     return [str(n.get("content") or "") for n in [*prepared["notes"], *(prepared.get("model_notes") or [])]]
 
 
-def _told(req) -> list[str]:  # noqa: ANN001
-    """What the person said earlier. A question of theirs tells nothing, and nor does an answer, which may be made up."""
-    said = [str(turn.get("question") or "") for turn in req.history or []]
-    return [text for text in said if text and "?" not in text and not own_facts.asks_a_fact(text)]
+def _read_for(req, prepared: dict) -> list:  # noqa: ANN001
+    """What the turn's model was given to answer from: the notes sent, and what the person has said of themselves."""
+    told = memory.told(req.session, req.question or "", librarian.profile_from_config(deps.get_config()))
+    return own_facts.at_hand([*prepared["notes"], *(prepared.get("model_notes") or [])], req.history, told)
 
 
-def is_made_up(req, prepared: dict, answer: str) -> bool:  # noqa: ANN001
-    """Whether the answer gives a fact about the person that no note sent, and nothing said before, holds."""
+def own_verdict(req, prepared: dict, answer: str) -> own_facts.Verdict:  # noqa: ANN001
+    """What an answer about the person is worth against what was read."""
     if req.images_raw or req.image_context:
-        return False
-    return own_facts.made_up(req.question or "", answer, _notes_read(prepared) + _told(req), user_now(deps.get_config()).date())
+        return own_facts.Verdict(own_facts.STANDS)
+    return own_facts.judge(req.question or "", answer, _read_for(req, prepared), user_now(deps.get_config()))
+
+
+def says_something_read(req, prepared: dict, answer: str) -> bool:  # noqa: ANN001
+    return own_facts.says_something_read(req.question or "", answer, _read_for(req, prepared), user_now(deps.get_config()))
 
 
 _ASKS_A_PAGE = re.compile(r"\b(?:links?|urls?|web ?(?:site|page)s?|sites?|pages?|online|address(?:es)?|download|internet|docs|documentation)\b", re.IGNORECASE)

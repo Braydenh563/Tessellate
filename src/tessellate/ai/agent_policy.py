@@ -14,7 +14,7 @@ import re
 from typing import NamedTuple
 from urllib.parse import urlsplit
 
-from tessellate.ai import fence, librarian, memory, own_facts, source_check, tools
+from tessellate.ai import fence, memory, own_facts, source_check, tools
 from tessellate.ai.model_manager import SMALL_MODEL_PARAMS_B, parameter_count
 from tessellate.search.snippet import clip_words
 
@@ -180,21 +180,25 @@ TURN_ROW_WRAP_UP = "Answered from what was found"
 ROW_ICON = re.compile(r"^(?:ph:[\w-]+|\u21a9\ufe0e)\s+")
 
 
-def _check_sources(answer: str, messages: list[dict], wanted: bool, asked: str = ""):
+def _check_sources(answer: str, messages: list[dict], wanted: bool, asked: str = "", read: list | None = None):
     """H2: flag a number or a name the answer states that nothing this turn
     read contains (`source_check`). Only after a tool ran, so the answer is
     meant to be from the notebook, and only on an ordinary chat turn: a
-    skill step's prose is checked by the run's own verify block. A fact about
-    the person that nothing read holds (`asked`, `own_facts`) is taken out,
-    not warned about, whether or not a tool ran."""
-    if asked and own_facts.made_up(asked, answer, own_facts.from_messages(messages, asked), own_facts.day_of(messages)):
-        yield {"type": "answer_final", "text": librarian.NO_RESULTS_MESSAGE}
+    skill step's prose is checked by the run's own verify block. An answer
+    about the person (`asked`) is held against what was `read`, whether or
+    not a tool ran (`own_facts`): one made up is taken out, and the chat puts
+    what the notes do say in its place (`chat_degrade.agent_or_notes`)."""
+    if not answer.strip():
         return
-    if not wanted or not answer.strip():
+    verdict = own_facts.Verdict(own_facts.STANDS)
+    if asked and read is not None:
+        verdict = own_facts.judge(asked, answer, [*read, *own_facts.from_tools(messages)], own_facts.now_of(messages))
+    if verdict.word == own_facts.MADE_UP:
+        yield {"type": "answer_final", "text": own_facts.instead(verdict), "made_up": True}
         return
-    claims = source_check.unbacked_claims(answer, source_check.sources_from_messages(messages))
-    if claims:
-        yield {"type": "answer", "delta": source_check.heads_up(claims)}
+    claims = source_check.unbacked_claims(answer, source_check.sources_from_messages(messages)) if wanted else []
+    if line := own_facts.notice(verdict, claims):
+        yield {"type": "answer", "delta": line}
 
 
 #: Sent once after a reply that claims an act no tool performed (see

@@ -21,14 +21,13 @@ from sqlalchemy.orm import Session
 
 from tessellate.ai import agent_policy, verdicts, vocative, composer_ack, composer_dialogue, composer_intent
 from tessellate.ai import composer_digest  # noqa: F401  (tests patch composer_digest through this module)
-from tessellate.ai import card_amend, cite_marks, answer_brevity, composer_story, consent, memory, recognise, timetravel, why
+from tessellate.ai import card_amend, cite_marks, answer_brevity, composer_story, consent, memory, own_facts, recognise, timetravel, why
 from tessellate.ai import (
     acts,
     intent,
     librarian,
     question_noise,
     question_uncategorised,
-    source_check,
     starter_acts,
     validate,
 )
@@ -44,7 +43,7 @@ from tessellate.api.chat_request import ChatRequest, ChatResponse, _StreamReques
 from tessellate.api.chat_pool import _Found, _chat_payload, _frame_matches, _window_documents, _with_sources, mark_open_category
 from tessellate.api.chat_recent import AGENT_SURFACE, ASK_SURFACE, _feature_for
 from tessellate.api.chat_agent import HEARTBEAT_SECONDS, with_dry_run, stop_when_gone, _agent_events, consent_events, _first_agent_event
-from tessellate.api.chat_said import MODEL_STOPPED_NOTE, _app_answers, _asks_capability, _composed_lines, _in_notes, _late_panel, _newest_titles, _run_title, _save_ask_turn
+from tessellate.api.chat_said import MODEL_STOPPED_NOTE, MODEL_UNBACKED_NOTE, _app_answers, _asks_capability, _composed_lines, _in_notes, _late_panel, _newest_titles, _run_title, _save_ask_turn
 from tessellate.api import chat_service_scope, chat_service_composed, chat_turn, composer_choice, onebox, typed_line
 from tessellate.api.chat_turn import _chat_reply, _checks_grounding, _composes_offline, one_turn_models, one_turn_provider, _detect_intent, _facts_turn, _is_composing, _log_question, model_chips, unbacked, _note_with_hint, _notes_first, _relay_events, _trim_answer, _uncut, _verdicts, _why, _will_answer
 from collections.abc import AsyncIterator
@@ -399,7 +398,7 @@ def _choose_events(req: _StreamRequest, prepared: dict, t: _Turn) -> tuple:
         # carries the remedy; the caller forwards it before the plain stream.
         return events, first
     t.agentic = True
-    return chat_degrade.agent_or_notes(chain([first], agent_events), lambda: _plain_events(req, prepared, False)), None
+    return chat_degrade.agent_or_notes(chain([first], agent_events), lambda: _plain_events(req, prepared, False), prepared.get("fallback_text") or ""), None
 
 
 def _a_model_wrote(req: _StreamRequest, t: _Turn) -> bool:
@@ -408,7 +407,7 @@ def _a_model_wrote(req: _StreamRequest, t: _Turn) -> bool:
         return False  # the app's own words, about itself or saying it has no forecast, checked against no note (L-general-3110)
     #: No model and no tool fallback ran: the words are the engine's, dates read from rows (L-chat-299).
     ran = t.ollama_running or t.tools_only
-    return bool(t.answer_text and ran and MODEL_STOPPED_NOTE not in t.answer_text and t.exact_grounding is None)
+    return bool(t.answer_text and ran and not any(note in t.answer_text for note in (MODEL_STOPPED_NOTE, MODEL_UNBACKED_NOTE)) and t.exact_grounding is None)
 
 
 def _check_model_prose(req: _StreamRequest, prepared: dict, t: _Turn) -> Iterator[str]:
@@ -420,8 +419,9 @@ def _check_model_prose(req: _StreamRequest, prepared: dict, t: _Turn) -> Iterato
     words, not the model's."""
     if not _a_model_wrote(req, t) or not _checks_grounding(prepared, t.agentic, t.composing, t.conversational):
         return
-    if chat_general.is_made_up(req, prepared, t.answer_text):
-        t.answer_text = librarian.NO_RESULTS_MESSAGE
+    verdict = chat_general.own_verdict(req, prepared, t.answer_text)
+    if verdict.word == own_facts.MADE_UP:
+        t.answer_text = own_facts.instead(verdict)
         yield _event({"type": "answer_final", "text": t.answer_text})
         return
     t.model_checks = validate.check_model_answer(
@@ -442,8 +442,7 @@ def _check_model_prose(req: _StreamRequest, prepared: dict, t: _Turn) -> Iterato
         t.model_checks = None
         t.answer_text += f"\n\n{mark}"
         yield _event({"type": "answer", "delta": f"\n\n{mark}"})
-    elif t.model_checks["unbacked"]:
-        heads = source_check.heads_up(t.model_checks["unbacked"])
+    elif heads := own_facts.notice(verdict, t.model_checks["unbacked"]):
         t.answer_text += heads
         yield _event({"type": "answer", "delta": heads})
 

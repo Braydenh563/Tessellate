@@ -331,7 +331,7 @@ def _model_stream_events(req: _StreamRequest, prepared: dict, messages: list) ->
                 yield {"type": "answer", "delta": piece["content_delta"]}
         said, cut = _cap_cut(stats, said, req.body.continue_from)
         yield from cut
-        if chat_degrade.falls_back("".join(said), prepared, req.question or "", messages):
+        if chat_degrade.falls_back("".join(said), prepared, req, messages):
             yield from chat_degrade.fallback_events(prepared, stats, composition_tokens, streamed_any, "".join(said))
         elif stats is not None:
             yield {"type": "stats", **stats, "composition": composition_tokens}

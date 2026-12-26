@@ -1,23 +1,27 @@
-"""Whether an answer about the person was made up.
+"""Whether an answer about the person is theirs, made up, or in doubt.
 
 Asked for a fact of theirs that no note holds, a small model gives one anyway: with a real 1.5B model on 2026-12-26,
-"when is my passport due for renewal" came back as the day it was asked, and in Agent as "June 26, 2027". The figure
-check under an answer (`source_check`) let the first pass, since the prompt's clock holds today's date, and a warning
-under a made-up fact still leaves the fact on the page.
+"when is my passport due for renewal" came back as the day it was asked, and in Agent as "June 26, 2027". Cutting every
+answer the notes do not hold word for word was worse: "You have two." over "Mia and Leo: school run at 8", and "30k" over
+"£30,000 a year", were true and were taken away. So an answer is one of three things:
 
-It errs towards leaving an answer alone: nothing read may hold any word of the thing asked about ("passport"), and the
-answer must state a figure or a name nothing read holds, say something of that thing with no figure or name that was
-read ("your passport is due in the near future"), or share no word with what was read. A note that says it in other words
-("Rex: clinic, 5 January", asked about the vet) backs its own figures, so its answer stands. One more is caught: asked
-when, an answer with no time in it that never names the thing either ("you've noted your trip to Snowdon")."""
+- it stands when what it states is in what was read, in any form (`figure_match`): the same figure said another way, or
+  one that follows from it, or a name, or mostly the notes' own words;
+- it is made up, and the app's own answer takes its place, only when it states a day, a figure or a name of the kind the
+  question asked for and nothing read holds any of it, or tells no time when asked when;
+- it is in doubt otherwise, and stays on the page over a plain line saying what the notes do not say."""
 
 from __future__ import annotations
 
+import html
 import json
 import re
 from datetime import date, datetime, time
+from typing import NamedTuple
+from urllib.parse import unquote
 
-from tessellate.ai import fact_check, general_ask, meaning, recognise, relevance, source_check
+from tessellate.ai import fact_check, figure_match, general_ask, librarian, meaning, relevance, source_check
+from tessellate.core.config import loaded_user_now
 from tessellate.core.lazyre import lazy_compile
 from tessellate.core.sentence_end import SENTENCE_GAP
 
@@ -25,24 +29,49 @@ from tessellate.core.sentence_end import SENTENCE_GAP
 _FACT = lazy_compile(
     r"^(?:(?:so|and|ok|okay|hey|please|remind me|tell me|do you know|can you tell me),? )*"
     r"(?:when|where|who|whose|which|what)(?:'s| is| are| was| were| did| does| do| time| day| date| colou?r| size| number)\b"
-    r"|^how (?:much|many|old|long|far|often|tall|big|heavy) (?!should|can|could|would|to\b)",
+    r"|^who (?!should|can|could|would)|^how (?:much|many|old|long|far|often|tall|big|heavy) (?!should|can|could|would|to\b)",
     re.IGNORECASE,
 )
-_FIGURE_OR_NAME = lazy_compile(r"\b\d[\w:.,]*|(?<=[\w,] )[A-Z][\w'-]+")
 _WHEN = lazy_compile(r"\b(?:when|what (?:time|day|date))\b", re.IGNORECASE)
-#: A time said by what comes before or after it, which the span reader does not read.
-_TIED_TO = lazy_compile(r"\b(?:once|after|before|until|when|while|during|soon|early|late|always|every)\b", re.IGNORECASE)
-_NO_TIME = frozenset({"place", "person", "email", "url", "phone", "tag"})
+_HOW_MUCH = lazy_compile(r"\bhow (?:much|many|tall|big|heavy|(?P<timed>old|long|far|often))\b", re.IGNORECASE)
+_WHO = lazy_compile(r"\bwh(?:o|ose)\b", re.IGNORECASE)
+_PAST = lazy_compile(r"\b(?:did|was|were|had|last|have (?:i|we))\b", re.IGNORECASE)
+#: A time said by what goes with it, which the span reader does not read.
+_TIED_TO = lazy_compile(
+    r"\b(?:once|after|before|until|when|while|during|soon|early|late|always|every|each|dail?y|weekly|monthly|yearly|nightly|bedtime|(?:with|at|over) (?:breakfast|lunch|dinner|tea|meals?|food))\b",
+    re.IGNORECASE,
+)
 _SIDE_NOT = lazy_compile(r"\b(?:that|which|who)(?:'s| is| are| was| were| has| have)? (?:not|never|no)\b", re.IGNORECASE)
-#: The day a note was written, as the prompt says it (`librarian`): the day of the note, not a fact in it.
-_WRITTEN = lazy_compile(r"\(written [^)\n]*\)")
 #: What a tool's reply says of itself: the asker's own words back, and the app's labels. Not a thing it read.
-_ECHOED = frozenset({"query", "label", "what_to_do", "message", "hint", "note", "error"})
+_ECHOED = frozenset({"query", "label", "what_to_do", "message", "hint", "note", "error", "id"})
+_STAMPS = frozenset({"created_at", "updated_at", "written"})
+
+STANDS, IN_DOUBT, MADE_UP = "stands", "in doubt", "made up"
+_NAME = "name"
+_TIMES = frozenset({figure_match.DAY, figure_match.TIME, figure_match.SPAN})
+_AMOUNTS = frozenset({figure_match.NUMBER, figure_match.SPAN})
+#: A password, a plate or a flight ("hunter2", "QF9"), and a blood group: figures and letters no other reader takes.
+_A_CODE = lazy_compile(r"\b[A-Za-z][A-Za-z_-]*\d[\w-]*\b|\b(?P<group>AB|A|B|O) ?(?P<sign>[+-](?!\w)|positive\b|negative\b)")
+#: Words of an answer that say nothing of the person: what is left is what it tells them.
+_SAYS_NOTHING = frozenset(meaning.stem(w) for w in (
+    "the and you your yours have has had with for from that this there here seems seem looks look like appears note notes notebook "
+    "according based says said mentions mentioned indicates currently will would are was were been its his her their they about into also"
+).split())
+#: Under an answer that states nothing the notes hold, when it names no figure to point at.
+NOT_SAID = general_ask.NOT_SAID
+#: In place of an answer made up beside a note that is on the subject.
+NO_ANSWER_IN_THEM = "Your notes mention this, but they don't give the answer."
 
 
-#: A picture or a link by its address, and an address on its own; one in backticks is quoted, not offered.
+#: Code inside a line, held out of it while its sentences are read; what stands for it is in no answer.
+_CODE_SPAN = lazy_compile(r"(?<!`)(`+)(?!`).+?(?<!`)\1(?!`)|<code\b[^>]*>.*?</code>", re.IGNORECASE)
+_HELD_AT = lazy_compile("\ue000(\\d+)\ue001")
+_FENCE = lazy_compile(r"`{3,}(?!.*`)|~{3,}")
+_ITEM = lazy_compile(r"\s*(?:[-*+]|\d+[.)])\s")
+
+#: A picture or a link by its address, and an address on its own.
 _WEB_LINK = lazy_compile(r"(!?)\[([^\]\n]{0,200})\]\((https?://[^\s)]{1,500})\)", re.IGNORECASE)
-_WEB_PAGE = lazy_compile(r"(?<!`)<?(https?://[^\s<>()\[\]*`\"'|\u2019\u201d]{1,500})>?", re.IGNORECASE)
+_WEB_PAGE = lazy_compile(r"<?(https?://[^\s<>()\[\]*`\"'|\u2019\u201d\ue000]{1,500})>?", re.IGNORECASE)
 #: A site by its name is an address only where it is offered as one: "Socket.IO" and "Checkatrade.com" are names.
 _VISIT = lazy_compile(
     r"\b(?:visit|link|browse|click)\b[^.!?\n]{0,60}[\s*](?P<site>(?:[a-z0-9-]{1,63}\.){1,4}(?:com|org|net|info|co\.uk|org\.uk|io|app))\b", re.IGNORECASE
@@ -51,7 +80,9 @@ _LEADS_TO = lazy_compile(r"(?:[,;:]? \b(?:at|on|via|see|here|visit)\b)?:? *$", r
 
 
 def _bare_address(address: str) -> str:
-    return re.sub(r"^(?:https?://)?(?:www\.)?", "", address.lower()).rstrip("/.,;:!?_")
+    """An address as it is compared: "%20" is the space a note has, "&amp;" its "&"."""
+    plain = unquote(html.unescape(address)).lower()
+    return re.sub(r"^(?:https?://)?(?:www\.)?", "", plain).rstrip("/.,;:!?_")
 
 
 def _without_pages(sentence: str, made_up) -> str:  # noqa: ANN001
@@ -69,51 +100,70 @@ def _without_pages(sentence: str, made_up) -> str:  # noqa: ANN001
     return left if re.search(r"\w", left) else ""
 
 
+def _code_lines(lines: list[str]) -> list[bool]:
+    """Which lines are code: inside a fence of either kind (one still open runs on), or set in after a gap, outside a list."""
+    code: list[bool] = []
+    fence, gap, in_list, set_in = "", True, False, False
+    for line in lines:
+        bare = line.lstrip(" \t>")
+        if fence:
+            code.append(True)
+            if bare.startswith(fence) and not bare.strip().strip(fence[0]):
+                fence, gap = "", True
+            continue
+        opened = _FENCE.match(bare)
+        set_in = bool(bare) and line.startswith(("    ", "\t")) and (set_in or gap and not in_list) or not bare and set_in
+        code.append(bool(opened) or set_in and bool(bare))
+        fence = opened[0] if opened else ""
+        if bare:
+            in_list = bool(_ITEM.match(line)) or in_list and line[0].isspace()
+        gap = not bare
+    return code
+
+
+def _without_links(line: str, made_up) -> str:  # noqa: ANN001
+    """A line of prose without its made-up addresses, the code inside it held out of the way."""
+    kept: list[str] = []
+
+    def hold(m: re.Match) -> str:
+        kept.append(m[0])
+        return f"\ue000{len(kept) - 1}\ue001"
+
+    prose = _WEB_LINK.sub(lambda m: ("" if m[1] else m[2]) if made_up(m[3]) else m[0], _CODE_SPAN.sub(hold, line))
+    parts = SENTENCE_GAP.split(prose)
+    left = [_without_pages(part, made_up) for part in parts]
+    said = prose if left == parts else " ".join(part for part in left if part)
+    return _HELD_AT.sub(lambda m: kept[int(m[1])], said)
+
+
 def without_made_up_links(answer: str, read: list[str]) -> str:
     """The answer without the web addresses nothing read holds; its other words stay. A real 2B model ended "how much have
     I paid Sam" with a page of the plumber's that does not exist, and told them to visit it. Code is left as written."""
-    if "```" in answer:
-        return answer
     known = _bare_address(" ".join(read)).replace("//www.", "//")
 
     def made_up(address: str) -> bool:
         return _bare_address(address) not in known
 
-    linked = _WEB_LINK.sub(lambda m: ("" if m[1] else m[2]) if made_up(m[3]) else m[0], answer)
-    lines = []
-    for line in linked.split("\n"):
-        parts = SENTENCE_GAP.split(line)
-        left = [_without_pages(part, made_up) for part in parts]
-        if left == parts:
-            lines.append(line)
-        elif any(left):
-            lines.append(" ".join(part for part in left if part))
-    said = "\n".join(lines)
-    return answer if said == answer else re.sub(r"\n{3,}", "\n\n", said).strip() or answer
+    before = answer.split("\n")
+    after: list[str] = []
+    dropped = False
+    for line, is_code in zip(before, _code_lines(before)):
+        said = line if is_code else _without_links(line, made_up)
+        if line.strip() and not said.strip():
+            dropped = True
+        elif said.strip() or not (dropped and after and not after[-1].strip()):
+            after.append(said)
+            dropped = False
+    return answer if after == before else "\n".join(after).strip("\n").rstrip() or answer
 
 
 def _stems(text: str) -> set[str]:
     return {meaning.stem(w) for w in meaning.words_of(text)}
 
 
-def _states_today(text: str, today: date) -> bool:
-    low = text.lower()
-    month = today.strftime("%B").lower()
-    #: The same day of another year is not today: "in a year" goes to the model as the day it comes to.
-    said = rf"\b(?:{today.day}(?:st|nd|rd|th)? {month}|{month} {today.day}(?:st|nd|rd|th)?\b)(?!,? (?!{today.year})\d{{4}})"
-    return today.isoformat() in low or bool(re.search(said, low))
-
-
 def _denies(sentence: str) -> bool:
     """Whether the sentence itself says no, not only a "that is not" inside it."""
     return fact_check.is_negative(_SIDE_NOT.sub(" ", sentence))
-
-
-def _says_of(sentence: str, about: set[str], held: set[str]) -> bool:
-    """Whether a sentence says something of the thing asked about, with no figure or name in it that was read."""
-    if _denies(sentence) or not about & _stems(sentence):
-        return False
-    return not any(_stems(word) & held for word in _FIGURE_OR_NAME.findall(sentence))
 
 
 def asks_a_fact(text: str) -> bool:
@@ -128,58 +178,186 @@ def _asked_for(question: str) -> set[str]:
     return general_ask.the_subject(question)
 
 
-def _from_nowhere(question: str, answer: str, read: list[str], held: set[str], today: date) -> bool:
-    """Whether the answer states what was not read: today's date, a figure or a name, or nothing in common with it."""
-    if _states_today(answer, today) and not _states_today(" ".join(read), today):
-        return True
-    clock = f"the current date and time is {today}"
-    if source_check.unbacked_claims(answer, source_check.Sources([*read, question, clock], question)):
-        return True
-    return not ({s for s in _stems(answer) if len(s) > 1} - _stems(question)) & held
+class Claim(NamedTuple):
+    kind: str
+    said: str
+    backed: bool
 
 
-def _tells_no_time(question: str, answer: str, about: set[str], today: date) -> bool:
-    """Whether a question of when got neither a time nor a word of the thing asked about."""
-    if not _WHEN.search(question) or about & _stems(answer) or _TIED_TO.search(answer):
-        return False
-    read = recognise.recognise(answer, now=datetime.combine(today, time()))
-    return not any(ch.isdigit() for ch in answer) and all(span.kind in _NO_TIME for span in read)
+class Verdict(NamedTuple):
+    """`word` is STANDS, IN_DOUBT or MADE_UP; `unsaid` what the answer states and nothing read holds; `bears` whether a
+    thing read is on the subject at all."""
+
+    word: str
+    unsaid: tuple[str, ...] = ()
+    bears: bool = False
 
 
-def made_up(question: str, answer: str, read: list[str], today: date) -> bool:
-    """Whether `answer` gives a fact about the person that nothing in `read` (the notes and rows, never the question or
-    the date) could have given it."""
+def _asked_kinds(question: str) -> frozenset[str]:
+    """The kinds of claim that would answer the question; empty when any would."""
+    if _WHEN.search(question):
+        return _TIMES
+    if amount := _HOW_MUCH.search(question):
+        return _AMOUNTS | _TIMES if amount["timed"] else _AMOUNTS
+    return frozenset({_NAME}) if _WHO.search(question) else frozenset()
+
+
+def _holds_code(m: re.Match, reads: list[figure_match.Read]) -> bool:
+    if not m["group"]:
+        return any(m[0].lower() in r.text.lower() for r in reads)
+    sign = r"(?:\+|pos)" if m["sign"] in "+positive" else r"(?:-|\u2212|neg)"
+    return any(re.search(rf"\b{m['group']} ?{sign}", r.text) for r in reads)
+
+
+def _claims(answer: str, question: str, reads: list[figure_match.Read], now: datetime) -> list[Claim]:
+    """What the answer states: its days, times, figures and names, each held against what was read. What it only says
+    back from the question is no claim."""
+    text = source_check.plain(answer)
+    held, asked = figure_match.Held(reads, now), figure_match.Held([question], now)
+    words, asked_words = source_check.Sources([r.text for r in reads]), source_check.Sources([question])
+    found = []
+    stated = figure_match.figures(text, now)
+    #: "5/1/2027" is read twice, the day first and the month first: one of them held is enough.
+    held_at = {(f.kind, f.start, f.end) for f in stated if held.backs(f)}
+    for figure in stated:
+        backed = (figure.kind, figure.start, figure.end) in held_at
+        if backed or not (figure.value in (frozenset({0.0}), frozenset({1.0})) or asked.backs(figure)):
+            found.append(Claim(figure.kind, figure.said, backed))
+    unread, new = source_check.names(text, words), source_check.names(text, asked_words)
+    found += [Claim(_NAME, name, name not in unread) for name in new]
+    return [*found, *(Claim(_NAME, m[0], _holds_code(m, reads)) for m in _A_CODE.finditer(text))]
+
+
+def _mostly_read(sentence: str, about: set[str], held: set[str]) -> bool:
+    """Whether at least half of what a sentence says, the question's own words aside, is in what was read."""
+    own = {s for s in _stems(sentence) - about if len(s) > 1 and s not in _SAYS_NOTHING}
+    return bool(own) and len(own & held) * 2 >= len(own)
+
+
+def says_something_read(question: str, answer: str, reads: list[figure_match.Read], now: datetime) -> bool:
+    """Whether any figure or name of an answer is one that was read, however it is said there."""
+    return any(claim.backed for claim in _claims(answer, question, reads, now))
+
+
+def judge(question: str, answer: str, reads: list[figure_match.Read], now: datetime) -> Verdict:
+    """What an answer about the person is worth, against what was read this turn: the notes, the rows and what the person
+    said of themselves, never the question or the date."""
     about = _asked_for(question)
-    held = _stems(" ".join(read))
     sentences = [s.strip() for s in SENTENCE_GAP.split(answer) if s.strip()]
-    if not about or about & held or not sentences or _denies(sentences[0]):
-        return False
-    if _tells_no_time(question, answer, about, today):
-        return True
-    return any(_says_of(s, about, held) for s in sentences) or _from_nowhere(question, answer, read, held, today)
+    if not about or not sentences or _denies(sentences[0]):
+        return Verdict(STANDS)
+    stems = [_stems(r.text) for r in reads]
+    if _PAST.search(question):
+        #: "When did I plant the basil", over a note that says only that it was done: the day it was written.
+        reads = [r._replace(text=f"{r.text} {r.written}") if r.written and about & own else r for r, own in zip(reads, stems)]
+    bears, held = any(about & s for s in stems), set().union(*stems)
+    claims, kinds = _claims(answer, question, reads, now), _asked_kinds(question)
+    unsaid = tuple(dict.fromkeys(c.said for c in claims if not c.backed))
+    on_point = [c for c in claims if not kinds or c.kind in kinds]
+    if any(c.backed for c in on_point):
+        return Verdict(IN_DOUBT if unsaid else STANDS, unsaid, bears)
+    if on_point:
+        return Verdict(MADE_UP, unsaid, bears)
+    if bears:
+        return Verdict(IN_DOUBT if unsaid else STANDS, unsaid, True)
+    return _beside_the_point(question, sentences, about, held, claims, unsaid)
 
 
-def from_messages(messages: list[dict], question: str) -> list[str]:
-    """What an agent turn read: the rows its tools gave, and the notes handed to it with the question."""
-    read = []
-    for message in messages[1:]:
-        text = str(message.get("content") or "")
+def _beside_the_point(question: str, sentences: list[str], about: set[str], held: set[str], claims: list[Claim], unsaid: tuple[str, ...]) -> Verdict:
+    """An answer that states nothing of the kind asked for, when nothing read is on the subject."""
+    of_it = [s for s in sentences if about & _stems(s) and not _denies(s)]
+    if _WHEN.search(question):
+        tied = any(_TIED_TO.search(s) for s in sentences)
+        unread = [s for s in of_it if not _mostly_read(s, about, held)]
+        #: "Your passport is due soon", "you have a trip planned": asked when, it says nothing that was read, or no time.
+        if unread or not of_it and not tied:
+            return Verdict(MADE_UP, unsaid)
+    if unsaid and not any(c.backed for c in claims):
+        return Verdict(MADE_UP, unsaid)
+    if unsaid or not any(c.backed for c in claims) and not any(_mostly_read(s, about, held) for s in sentences):
+        return Verdict(IN_DOUBT, unsaid)
+    return Verdict(STANDS)
+
+
+def from_notes(notes: list[dict]) -> list[figure_match.Read]:
+    """The notes sent with a question, each with the day it was written and the days its time words came to."""
+    return [_a_note(str(n.get("content") or ""), n.get("dates") or [], str(n.get("written") or "")) for n in notes]
+
+
+def _a_note(text: str, dates: list, written: str) -> figure_match.Read:
+    said = " ".join(d if isinstance(d, str) else str(d.get("at") or "") for d in dates)
+    return figure_match.Read(f"{text} {said}".strip(), _the_day(written))
+
+
+def _the_day(written: str) -> date | None:
+    try:
+        return date.fromisoformat(written[:10])
+    except ValueError:
+        pass
+    try:
+        return datetime.strptime(written, "%A %d %B %Y").date()
+    except ValueError:
+        return None
+
+
+def from_tools(messages: list[dict]) -> list[figure_match.Read]:
+    """What the tools of a turn gave: each row with its day, and how many there were."""
+    read: list[figure_match.Read] = []
+    for message in messages:
         if message.get("role") == "tool":
-            read.append(_said_by(text))
-        elif message.get("role") == "user":
-            read.append(_WRITTEN.sub(" ", text.replace(question, " ")))
+            text = str(message.get("content") or "")
+            try:
+                _rows(json.loads(text), read)
+            except ValueError:
+                read.append(figure_match.Read(text))
     return read
 
 
-def _said_by(text: str) -> str:
-    try:
-        value = json.loads(text)
-    except ValueError:
-        return text
-    return json.dumps({k: v for k, v in value.items() if k not in _ECHOED}) if isinstance(value, dict) else text
+def _rows(value: object, read: list[figure_match.Read]) -> None:
+    if isinstance(value, list):
+        read.append(figure_match.Read(str(len(value))))
+        for item in value:
+            _rows(item, read)
+    elif isinstance(value, dict):
+        kept = {k: v for k, v in value.items() if k not in _ECHOED and k not in _STAMPS and v not in (None, "")}
+        flat = "\n".join(f"{k.replace('_', ' ')}: {v}" for k, v in kept.items() if not isinstance(v, (list, dict)))
+        written = _the_day(str(value.get("created_at") or value.get("written") or ""))
+        read.append(figure_match.Read(flat, written))
+        for item in kept.values():
+            if isinstance(item, (list, dict)):
+                _rows(item, read)
+    elif value is not None:
+        read.append(figure_match.Read(str(value)))
 
 
-def day_of(messages: list[dict]) -> date:
+def told_before(history: list[dict] | None) -> list[figure_match.Read]:
+    """What the person said earlier in the chat. A question of theirs tells nothing, and nor does an answer, which may
+    itself be made up."""
+    said = [str(turn.get("question") or "") for turn in history or []]
+    return [figure_match.Read(text) for text in said if text and "?" not in text and not asks_a_fact(text)]
+
+
+def at_hand(notes: list[dict] | None, history: list[dict] | None, told: list[str], picture: str | None = "") -> list[figure_match.Read]:
+    """What a turn begins with: the notes sent, what the person said before in the chat, and what they told the app."""
+    return [*from_notes(notes or []), *told_before(history), *(figure_match.Read(text) for text in [*told, picture or ""] if text)]
+
+
+def now_of(messages: list[dict]) -> datetime:
     """The day the turn was asked, as its own prompt says it."""
     clock = source_check.prompt_clock(messages)
-    return date.fromisoformat(clock[0].split()[-1]) if clock else date.min
+    return datetime.combine(date.fromisoformat(clock[0].split()[-1]), time(12)) if clock else loaded_user_now()
+
+
+def notice(verdict: Verdict, claims: list[str]) -> str:
+    """The line under an answer that stays: what in it (`claims` too, from the check of its words) was not read, or that
+    the notes do not say it; "" when there is nothing to say."""
+    #: "Tuesday at 10:15" beside a note that has the Tuesday: only the 10:15 is named.
+    named = [*(said for said in verdict.unsaid if not any(c in said for c in claims)), *claims]
+    if named:
+        return source_check.heads_up(named)
+    return f"\n\n{NOT_SAID}" if verdict.word == IN_DOUBT else ""
+
+
+def instead(verdict: Verdict) -> str:
+    """The app's line in place of a made-up answer: that nothing matched, only when nothing read is on the subject."""
+    return NO_ANSWER_IN_THEM if verdict.bears else librarian.NO_RESULTS_MESSAGE

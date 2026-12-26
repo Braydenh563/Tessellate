@@ -21,7 +21,7 @@ from typing import Any
 
 from sqlalchemy.orm import Session
 
-from tessellate.ai import act_registry, agent_outbound, consent_store, fact_check, general_ask, librarian, listed_jobs, think_limit, tool_says, tools, toolwords, turn_claims
+from tessellate.ai import act_registry, agent_outbound, consent_store, fact_check, general_ask, librarian, listed_jobs, memory, own_facts, think_limit, tool_says, tools, toolwords, turn_claims
 from tessellate.ai import budget as run_budget
 from tessellate.ai.tools.tool_dry import dry_run_result
 from tessellate.ai.tools import _common as tools_common
@@ -820,7 +820,7 @@ def _settle_answer(session: Session, plan: "_TurnPlan", state: _TurnState, loop:
         return False
     yield from claim_notice(answer, unsupported, state.did_write)
     yield from _check_sources(
-        f"{loop.said_before}{answer}", state.messages, loop.called_any and show_plan, state.asked if show_plan and not state.did_write else ""
+        f"{loop.said_before}{answer}", state.messages, loop.called_any and show_plan, state.asked, None if state.did_write else state.read
     )
     yield from card.end_round(TURN_ROW_ANSWER)
     return True
@@ -1005,6 +1005,7 @@ def run_agent(
         approved=approved,
         dry_run=dry_run,
         asked=question or "",
+        read=None if images or not show_plan else own_facts.at_hand(notes, history, memory.told(session, question or "", profile), image_context),
         earlier=tuple(str(turn.get("question") or "") for turn in history or ()),
         why=" ".join(str(why or "").split())[:160],
     )

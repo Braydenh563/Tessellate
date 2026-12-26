@@ -17,7 +17,7 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from tessellate.core import first_line
-from tessellate.ai import context, fence, followup_context, general_ask, librarian, memory, recognise, relevance, think_limit, tools, toolwords, turn_claims
+from tessellate.ai import context, fence, figure_match, followup_context, general_ask, librarian, memory, recognise, relevance, think_limit, tools, toolwords, turn_claims
 from tessellate.ai.agent_card import _TurnCard
 from tessellate.ai.agent_policy import (
     SETTLE_NUDGE,
@@ -771,6 +771,9 @@ class _TurnState:
     #: E66: the question, and the registry's card for every note an "all"
     #: delete names (worked out at the first delete; {} when there is none).
     asked: str = ""
+    #: What the turn began with, to hold an answer about the person against (`own_facts`): the notes sent and what they
+    #: have said of themselves. None for a turn whose answer is not judged: a skill's step, or one with a picture.
+    read: list[figure_match.Read] | None = None
     #: What the person typed in the chat's earlier turns: their own words too (`agent_outbound.carried`).
     earlier: tuple[str, ...] = ()
     #: The person's own typed message, trimmed: the confirm card's "Because you asked" quotes this and
@@ -1189,7 +1192,7 @@ def _wrap_up_round(
         logging.getLogger("tessellate.agent").info("wrap-up round failed: %s", exc)
     if card.drawn:
         yield from card.end_round(TURN_ROW_WRAP_UP)
-    yield from _check_sources(wrapped, state.messages, show_plan, state.asked if show_plan and not state.did_write else "")
+    yield from _check_sources(wrapped, state.messages, show_plan, state.asked, None if state.did_write else state.read)
     if waiting := turn_claims.waiting_answer(state, wrapped):
         yield {"type": "answer_final", "text": waiting}
         return waiting

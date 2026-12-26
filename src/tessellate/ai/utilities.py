@@ -410,10 +410,25 @@ def _dated(text: str, said) -> bool:  # noqa: ANN001
     return bool(_BEFORE_DAY.search(before) or _AFTER_DAY.match(text, said.end()) or (_ON_DAY.search(before) and _ENDS_THERE.match(text, said.end())))
 
 
+def word_numbers(text: str) -> list[tuple[int, int, float]]:
+    """(start, end, value) of each number `text` says in words: "two and a half" is 2.5; "no one" and "the third" are none."""
+    def blank(m: re.Match) -> str:
+        return " " * len(m.group(0))
+
+    found = []
+    for m in _WORD_NUMBER.finditer(_ORDINAL_WORD.sub(blank, _NO_ONE.sub(blank, text))):
+        half = _AND_A_HALF.match(text, m.end())
+        found.append((m.start(), half.end() if half else m.end(), float(_word_number(m.group(0))) + (0.5 if half else 0)))
+    return found
+
+
+_AND_A_HALF = lazy_compile(r" and a half\b", re.IGNORECASE)
+
+
 def numbers_in_words(text: str) -> set[str]:
     """The figures `text` says in words, as digits: "the fourteenth" is 14, "starts at eight" 8 (L-chat-7454)."""
     places = {str(ORDINALS[m.group(0).lower().replace(" ", "-")]) for m in _ORDINAL_WORD.finditer(text) if not _IN_ORDER.fullmatch(m.group(0)) or _dated(text, m)}
-    return places | {_word_number(m.group(0)) for m in _WORD_NUMBER.finditer(_ORDINAL_WORD.sub(" ", _NO_ONE.sub(" ", text)))}
+    return places | {str(int(value)) for _start, _end, value in word_numbers(text)}
 
 
 def _in_symbols(text: str) -> str:

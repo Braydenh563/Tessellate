@@ -26,6 +26,8 @@ PARTLY = "Part of this is general knowledge from the model, not from your notes.
 #: Under an answer that may be about one thing of the person's ("when is the boiler service") and no note holds: told to
 #: say so, a small model still gave a date.
 A_GUESS = "None of your notes say this. It is general knowledge from the model, and a guess about anything of your own."
+#: Under an answer about the person that states nothing any note holds (`own_facts`), and may still be right.
+NOT_SAID = "Your notes don't say this, so check it before you rely on it."
 #: Every line the app itself puts under a model's answer to say where it is from.
 MARKS = (NOT_FROM_NOTES, WRITTEN, PARTLY, A_GUESS)
 #: Ends a question the person sent on to the model after their notes had no answer: the one press From your notes
@@ -364,7 +366,7 @@ def sent_on(question: str) -> str:
 
 def without_marks(answer: str) -> str:
     """An answer without the app's line on where it is from."""
-    for mark in MARKS:
+    for mark in (*MARKS, NOT_SAID):
         answer = answer.replace(mark, "")
     return answer.strip()
 

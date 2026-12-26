@@ -22,10 +22,11 @@ from __future__ import annotations
 
 import json
 import re
-from datetime import date
+from datetime import date, datetime, time
 
-from tessellate.ai import recognise, utilities
+from tessellate.ai import figure_match, recognise, utilities
 from tessellate.ai.recognise_units import without_clock_style
+from tessellate.core.config import loaded_user_now
 from tessellate.core.calendar_words import MONTHS_LOWER, MONTHS_SHORT_LOWER, WEEKDAYS_LOWER
 
 _MONTH_ABBR = {m[:3]: i + 1 for i, m in enumerate(MONTHS_LOWER)}
@@ -91,6 +92,8 @@ class Sources:
 
     def __init__(self, texts: list[str], question: str = ""):
         self.computed = recognise.asks_computed(question or "")
+        self.texts = texts
+        self._held: figure_match.Held | None = None
         self.text = "\n".join(texts).lower()
         self.words = set(re.findall(r"[a-z][a-z'\-]*", self.text))
         self.numbers = {_number_key(w, f) for w, f in _NUMBER.findall(self.text)}
@@ -132,6 +135,19 @@ class Sources:
         for hour in _TIME24.findall(self.text):
             self.numbers.add(str(int(hour) % 12 or 12))
 
+    def names(self, word: str) -> bool:
+        """Whether they hold a name, its possessive aside ("Heatwise's")."""
+        return word in self.words or word.removesuffix("'s") in self.words
+
+    def in_another_form(self, text: str, start: int, end: int) -> bool:
+        """Whether the figure at `start` to `end` of an answer says what they hold in other words ("30k", £30,000)."""
+        if self._held is None:
+            clock = _CLOCK_DAY.search(self.text)
+            self._now = datetime.combine(date.fromisoformat(clock[1]), time(12)) if clock else loaded_user_now()
+            self._held = figure_match.Held(self.texts, self._now)
+        said = [f for f in figure_match.figures(text, self._now) if f.start < end and start < f.end]
+        return bool(said) and all(self._held.backs(f) for f in said)
+
     def _list_lengths(self, text: str) -> None:
         try:
             value = json.loads(text)
@@ -172,6 +188,8 @@ def prompt_clock(messages) -> list[str]:  # noqa: ANN001
 #: Only today's date, not the week list: its figures (10, 15 ...) would back an invented "10:15" on some days of the month.
 _PROMPT_CLOCK = re.compile(r"The current date and time is \d{4}-\d\d-\d\d")
 _APP_LINK = re.compile(r"\[[^\]\n]{1,120}\]\(#/[^)\s]*\)")
+#: An address is no figure: "My%20Manual.pdf" was read as a 20. Whether it was read is `own_facts.without_made_up_links`.
+_ADDRESS = re.compile(r"\bhttps?://[^\s<>()\[\]\"`]+", re.IGNORECASE)
 
 
 def _unbacked_numbers(text: str, sources: Sources) -> list[str]:
@@ -181,19 +199,19 @@ def _unbacked_numbers(text: str, sources: Sources) -> list[str]:
     # as written, flagged when any part is not in the sources.
     for match in _COMPOUND.finditer(text):
         parts = [_number_key(w, f) for w, f in _NUMBER.findall(match.group(0))]
-        if any(key not in ("0", "1") and key not in sources.numbers for key in parts):
+        if any(key not in ("0", "1") and key not in sources.numbers for key in parts) and not sources.in_another_form(text, match.start(), match.end()):
             found.append(match.group(0))
     return found
 
 
-def _unbacked_names(text: str, sources: Sources) -> list[str]:
+def names(text: str, sources: Sources) -> list[str]:
     """The runs of capitalised words (a name) with a word the sources lack."""
     found: list[str] = []
     run: list[str] = []
     prev_end = -1
 
     def close() -> None:
-        missing = [w for w in run if w.lower() not in sources.words]
+        missing = [w for w in run if not sources.names(w.lower())]
         if missing:
             found.append(" ".join(run))
         run.clear()
@@ -218,12 +236,16 @@ def _unbacked_names(text: str, sources: Sources) -> list[str]:
     return found
 
 
+def plain(answer: str) -> str:
+    """An answer without what is no claim: its marks, its list numbers, the clock's style, and the app's own links
+    ("[Open your notes](#/notes)": "Open" was flagged as a name, owner, 2026-10-12)."""
+    return without_clock_style(_IGNORED.sub(" ", _ADDRESS.sub(" ", _APP_LINK.sub(" ", answer)).replace("**", "").replace("__", "")))
+
+
 def unbacked_claims(answer: str, sources: Sources) -> list[str]:
     """Numbers and names in `answer` that `sources` does not contain, in order."""
-    #: An app link ("[Open your notes](#/notes)") is the app's own offer, not
-    #: a claim: "Open" was flagged as an unbacked name (owner, 2026-10-12).
-    text = without_clock_style(_IGNORED.sub(" ", _APP_LINK.sub(" ", answer).replace("**", "").replace("__", "")))
-    found = _unbacked_numbers(text, sources) + _unbacked_names(text, sources)
+    text = plain(answer)
+    found = _unbacked_numbers(text, sources) + names(text, sources)
     return _without_computed(list(dict.fromkeys(found)), sources)
 
 
