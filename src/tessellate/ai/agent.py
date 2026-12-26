@@ -21,7 +21,7 @@ from typing import Any
 
 from sqlalchemy.orm import Session
 
-from tessellate.ai import act_registry, agent_outbound, consent_store, fact_check, librarian, listed_jobs, relevance, think_limit, tool_says, tools, toolwords, turn_claims
+from tessellate.ai import act_registry, agent_outbound, consent_store, fact_check, general_ask, librarian, listed_jobs, relevance, think_limit, tool_says, tools, toolwords, turn_claims
 from tessellate.ai import budget as run_budget
 from tessellate.ai.tools.tool_dry import dry_run_result
 from tessellate.ai.tools import _common as tools_common
@@ -661,7 +661,17 @@ _FALLS_SHORT = lazy_compile(
     r"|\bbut not (?:your|the|how|when|where|what|who|why|which)\b|(?:can't|cannot|can not|couldn't|unable to) (?:\w+ )?(?:tell|find|see|say|determine|work out)\b", re.IGNORECASE)
 
 
-def _nudge_look(plan: "_TurnPlan", state: _TurnState, loop: _Loop, card: _TurnCard, answer: str):
+def _unread_note(session: Session, plan: "_TurnPlan", state: _TurnState) -> bool:
+    """Whether a search for what was asked finds a note the prompt did not hold. The app looks before the model is asked
+    to: with nothing more to read, a small model spent four rounds and 120 s saying its first answer again."""
+    words = " ".join(sorted(general_ask.subject_stems(state.asked)))
+    found = tools.execute_tool(session, "search_notes", {"query": words}, model=plan.agent_model)
+    if "notes" not in found:
+        return True  # the search failed, which says nothing of what is there
+    return any(n.get("id") not in plan.sent_ids and "why" not in n for n in found["notes"]) if found.get("found") else False
+
+
+def _nudge_look(session: Session, plan: "_TurnPlan", state: _TurnState, loop: _Loop, card: _TurnCard, answer: str):
     """**Asked for the answer from the prompt's notes, it found none there, or only part**: the tools are given and it
     looks. Once, since only round one goes without them. An answer that told nearly all the note holds has missed nothing in it,
     whatever it adds ("they don't cover every possible event" cost a 2B model three rounds and 100 s of saying it again)."""
@@ -670,6 +680,8 @@ def _nudge_look(plan: "_TurnPlan", state: _TurnState, loop: _Loop, card: _TurnCa
     if len(plan.held & relevance.words_of({"content": answer})) >= 0.8 * len(plan.held):
         return False
     if not (_FALLS_SHORT.search(answer) or fact_check.says_nothing_found(answer, state.asked)):
+        return False
+    if not _unread_note(session, plan, state):
         return False
     yield from _nudge(state, card, answer, LOOK_NUDGE)
     return True
@@ -790,7 +802,7 @@ def _settle_answer(session: Session, plan: "_TurnPlan", state: _TurnState, loop:
     answer, shown = turn_claims.own_words(state, answer)
     if shown:
         yield {"type": "answer_final", "text": shown}
-    if (yield from _nudge_look(plan, state, loop, card, answer)) or (yield from _nudge_prose(state, loop, card, answer, required)) or (
+    if (yield from _nudge_look(session, plan, state, loop, card, answer)) or (yield from _nudge_prose(state, loop, card, answer, required)) or (
         yield from _nudge_intent(state, loop, card, answer)
     ):
         return False
@@ -830,7 +842,8 @@ def _replay_message(reply: dict) -> dict:
         clipped = reasoning[:THINKING_CARRIED_CHARS]
         if len(reasoning) > THINKING_CARRIED_CHARS:
             clipped += "…"
-        replay = f"[my reasoning so far: {clipped}]{chr(10) if replay else ''}{replay}"
+        #: In the tag the provider reads as thinking, so a model that copies the note back does not show it as its answer.
+        replay = f"<think>my reasoning so far: {clipped.replace('</think>', ' ')}</think>{chr(10) if replay else ''}{replay}"
     return {"role": "assistant", "content": replay, "tool_calls": reply.get("raw_tool_calls") or []}
 
 

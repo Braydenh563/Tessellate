@@ -349,6 +349,8 @@ class _TurnPlan:
     ceiling: int
     #: The prompt already holds the whole note the question names: round one is asked for the answer (`_in_the_prompt`).
     held: frozenset[str] = frozenset()
+    #: The ids of the notes the prompt holds.
+    sent_ids: frozenset[int] = frozenset()
 
 
 def _narrow_keeps(name: str, question: str, keep_pref: bool) -> bool:
@@ -676,6 +678,7 @@ def _prepare_turn(
         granted=granted,
         ceiling=ceiling,
         held=_answers_first(question, notes, allowed_tools, clipped, tier),
+        sent_ids=frozenset(n["id"] for n in notes if n.get("id") and n.get("sent")),
     )
 
 

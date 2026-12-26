@@ -12,6 +12,7 @@ from tessellate.ai.agent_policy import LOOK_NUDGE
 from tessellate.ai.agent_turn import _in_the_prompt, _notes_section
 from tessellate.ai.source_check import Sources, unbacked_claims
 from tessellate.ai.utilities import numbers_in_words
+from tessellate.entry import manager
 
 RUNNING = {"id": 1, "title": "Running", "content": "# Running\n\nTempo run on Tuesday, long run on Sunday."}
 FERN = {"id": 2, "title": "Fern", "content": "# Fern\n\nWater it on Fridays."}
@@ -104,6 +105,23 @@ def test_an_answer_that_told_the_whole_note_is_the_answer(app_state):
     told = "They don't cover every possible event. You have a tempo run on Tuesday and a long run on Sunday."
     said, _events = _turn(ASK, told)
     assert said.offered == [set()]
+
+
+DENTIST = "# Dentist\n\nCheck-up booked for 2027-01-21. Ask about the night guard."
+NO_TIME = "The check-up is on 2027-01-21, but the note only gives the date, not a time."
+
+
+@pytest.mark.parametrize(("others", "rounds"), [((), 1), (("# Rent\n\nDue on the first.",), 1), (("# Teeth\n\nThe dentist opens at nine.",), 2)])
+def test_it_looks_only_for_a_note_it_has_not_read(session, others, rounds):
+    """The app searches first: a 2B model looked for 120 s and four rounds with the one note on the dentist in its prompt."""
+    held = [manager.create_entry(session, DENTIST)]
+    for text in others:
+        manager.create_entry(session, text)
+    session.commit()
+    said = _Said(NO_TIME, "At nine.")
+    rows = [{"id": e.id, "title": "Dentist", "content": DENTIST} for e in held]
+    list(agent.run_agent(session, "when is the dentist", rows, _Models("small-2b"), said))
+    assert len(said.offered) == rounds
 
 
 @pytest.mark.parametrize("short", [
