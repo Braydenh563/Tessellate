@@ -12,6 +12,9 @@ async function rest(browserOpts, behaviour) {
   //: Its easings run on the real clock, which the run of minutes below leaves behind: let them end first.
   await new Promise((r) => setTimeout(r, 3000));
   await page.clock.runFor(5000);
+  //: From here the page's time moves only by `runFor`: an installed clock also runs with the real one, so on a busy machine
+  //: the three minutes counted were longer than three and held a fourth look (4 where 3 is the most, 2026-12-26).
+  await page.clock.pauseAt(await page.evaluate(() => Date.now()) + 1000);
   await page.evaluate(() => {
     window.__reads = [];
     const note = () => { const at = new Error().stack || ''; if (/avatars|atlas|companion/i.test(at)) window.__reads.push([performance.now(), at.split('\n').slice(3, 14).map((l) => (l.match(/at (?:Object\.|HTML\w+\.)?([\w.]+)/) || [])[1]).join(' < ')]); };
@@ -36,6 +39,9 @@ async function rest(browserOpts, behaviour) {
 }
 (async () => {
   const kinds = (process.env.KINDS || ',off').split(',');
+  //: One unlock first: two browsers setting up a new notebook at once left one at the setup for over two minutes, and it
+  //: was then counted while its companion was still arriving.
+  await (await boot({ serviceWorkers: 'block' })).browser.close();
   const got = await Promise.all(kinds.map((k) => rest({}, k)));
   console.log(JSON.stringify(Object.fromEntries(kinds.map((k, i) => [k || 'default', got[i]]))));
 })().catch((e) => { console.error(e.stack || e); process.exit(1); });
