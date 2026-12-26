@@ -83,6 +83,9 @@ FRONT_TOPICS: list[dict] = [
             "- Conducting, sketching, kneeling to a sprout, leaning on the edge, a tail chase, a balance and a back float.\n"
             "- A shake or a pout leaves it miffed for a moment, and a shrug a smirk.\n"
             "- To take hold of a panel's edge it leaps up from its feet and grabs.\n"
+            "- A companion made from a name has a trick of its own: Thor calls lightning, a ghost fades, a cloud rains.\n"
+            "- Right-click it to ask for the trick by its name.\n"
+            "- Between acts it glances, tilts its head, lets out a breath, blinks slowly and flicks its tail, by its mood and kind.\n"
             "## When\n- The loud ones (push-ups, dumbbells) wait for a lull.\n"
             "- Tea and stretches lean to morning, bubbles, dancing and snacks to afternoon, dinner and knitting to evening.\n"
             "- The loud ones hold off at night.\n"
@@ -161,6 +164,7 @@ FRONT_TOPICS: list[dict] = [
             "companion tumbles across the screen", "companion falls from the top",
             "showy entrances", "companion entrance", "companion settles",
             "companion in the way", "companion covers my text", "companion covers the button",
+            "companion broom", "companion skateboard", "companion rides", "flying carpet", "companion rides a book", "companion walks funny",
         ),
         "body": (
             "The corner companion travels rarely and never while you type or carry it.\n"
@@ -169,6 +173,9 @@ FRONT_TOPICS: list[dict] = [
             "- Atlas keeps more room and plays less. A cat or owl keeps its distance, a dog or fox wanders more.\n"
             "## Getting about\n- It takes a calm way: a portal for a long way, also its pick after a hard throw.\n"
             "- Or it vanishes in smoke or sparkles, rides a cloud, floats in a bubble or walks round the window's edges.\n"
+            "- Or it rides: a broom for a wizard, a wave for a sea god, a board, a carpet or balloons. Atlas takes an open book or a paper plane.\n"
+            "- A rabbit hops along, a penguin waddles, a robot rolls and a turtle plods.\n"
+            "- On your desk it takes the same rides, does the same trick and keeps the same habits.\n"
             "- Never the same way twice in a row.\n"
             "- On a new page it fades in or takes a few steps, and glances at the page rather than crossing it.\n"
             "- Arriving it gives a little at the knees, waking it rises, and after a reaction it breathes out.\n"
@@ -178,6 +185,7 @@ FRONT_TOPICS: list[dict] = [
             "- Two seconds after your last move it can go still to save power, and your next move wakes it.\n"
             "- Motion at rest is still when idle (the default), alive on mains power only (still the moment you unplug), or always alive.\n"
             "- Always alive still goes quiet on a computer too slow for it.\n"
+            "- To stop the rides, turn off Ride something to get somewhere far under What it does on its own.\n"
             "- To keep it still, set Corner companion to Off in Settings, Appearance, Atlas and faces."
         ),
         "badge": {"label": "Corner companion", "section": "appearance", "target": "avatar-buddy-row"},

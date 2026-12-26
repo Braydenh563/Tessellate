@@ -286,6 +286,8 @@ Object.assign(LAZY_MODULES, {
   //: What a person does to the companion on purpose: the Settings controls, Show or
   //: hide, Call back, the Look repaint (companion-settings.js's header; audit AI23).
   companionSettings: ["/css/companion-studio-lazy.css", "/js/settings-panes-late.js", "/js/companion-words.js", "/js/companion-studio.js", "/js/companion-settings.js"],
+  //: A generated companion's small moves and the trick each figure has (avatars-micro.js's header): asked for at its first tick.
+  companionMicro: ["/js/avatars-micro.js"],
   //: What a click, a hover or a focus brings onto the screen fades in, and out where it floats (INBOX 1565): ui-reveal-lazy.css.
   uiReveal: ["/css/ui-reveal-lazy.css"],
   //: The highlight tints, a quoted passage's mark (reveal-targets.js `markNotePassage`) and the Library reader's find

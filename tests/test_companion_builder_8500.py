@@ -1,4 +1,6 @@
-"""The wider avatar builder (L-general-8500): every part picked draws, says its name and is kept; a Shuffle keeps what was picked; and a few
+"""Source text: the pictures these tests judge are drawn by script in a browser, so they read the files the app loads.
+
+The wider avatar builder (L-general-8500): every part picked draws, says its name and is kept; a Shuffle keeps what was picked; and a few
 words become the parts they name. The character files run under node (tests/_figure_harness.js), the builder's words with them."""
 
 import json

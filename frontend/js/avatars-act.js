@@ -143,6 +143,13 @@
     }
     return variant;
   }
+  //: The small show that goes with an act, or follows one that ended quietly (`ended`, null when it was cut short): a generated one's own trick when asked, and
+  //: now and then after a cheer, pleased with itself; Atlas's cast after a wave or a cheer.
+  function nameMarkBuddyFlourish(buddy, act, ended) {
+    if (act === "trick" || (ended === "cheer" && Math.random() < 0.4)) nmb.micro?.trick(buddy);
+    if (ended === "wave" || ended === "cheer") window.atlasMicroCast?.();
+    else if (ended === null) window.atlasMicroCast?.stop();
+  }
   function nameMarkBuddyAct(act, ms) {
     const buddy = document.getElementById("nm-buddy");
     if (!buddy) return;
@@ -202,8 +209,7 @@
     //: Her stars are her left arm's own (INBOX 1576, 1589): a wave or a cheer
     //: casts them as it ends, and an act that takes the arms stops a cast.
     const quiet = !act || NMB_FACELESS_ACTS.includes(act);
-    if (quiet && (was === "wave" || was === "cheer")) window.atlasMicroCast?.();
-    else if (!quiet) window.atlasMicroCast?.stop();
+    nameMarkBuddyFlourish(buddy, act, quiet ? was : null);
     //: A startle ends in a breath let out 1 to 3 s later (INBOX 1719 b; the desktop's `EXHALE_AFTER`).
     if (quiet && was === "startle") setTimeout(() => window.atlasMicroDo?.exhale?.(buddy.querySelector(".atl-figure-box")), 1000 + Math.random() * 2000);
     if (!act) {
@@ -657,7 +663,9 @@
     bold: { room: 32, wander: 1.3, loud: 1.2 },
     "": { room: 44, wander: 1, loud: 1 },
   };
-  const NMB_TRAIT_OF = { hedgehog: "shy", mouse: "shy", ghost: "shy", owl: "shy", cat: "shy", sloth: "shy", koala: "shy", monkey: "bold", bunny: "bold", frog: "bold", dog: "bold", fox: "bold" };
+  const NMB_TRAIT_OF = { hedgehog: "shy", mouse: "shy", ghost: "shy", owl: "shy", cat: "shy", sloth: "shy", koala: "shy", monkey: "bold", bunny: "bold", frog: "bold", dog: "bold", fox: "bold",
+    turtle: "shy", redpanda: "shy", mushroom: "shy", forestspirit: "shy", moonrabbit: "shy", golem: "shy", cactus: "shy", jellyfish: "shy", fennec: "shy", kitsune: "shy",
+    otter: "bold", seal: "bold", squirrel: "bold", parrot: "bold", voltling: "bold", emberling: "bold", tideling: "bold", oni: "bold", jackalope: "bold", faun: "bold", dragon: "bold", griffin: "bold", slime: "bold" };
   function nameMarkBuddyTraits() {
     if (isAtlasSeed(document.getElementById("nm-buddy")?.dataset.seed || "")) return NMB_TRAITS.atlas;
     return NMB_TRAITS[NMB_TRAIT_OF[nmb.reading?.animal] || ""];

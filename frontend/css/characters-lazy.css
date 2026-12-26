@@ -4721,3 +4721,8 @@ html[data-motion="reduced"]:not([data-buddy-motion="full"]) .nm-atlas .atl-cast-
   opacity: 0;
   pointer-events: none;
 }
+
+/* A generated companion's own trick (avatars-micro.js): its glyphs live for one trick, over the figure, and are never in the way of the pointer. */
+#nm-buddy .nmb-trick { position: absolute; overflow: visible; pointer-events: none; opacity: 0; }
+/* Its small moves turn it at the feet, not about its middle. */
+#nm-buddy .nm-buddy-char > .nm-figure:not(.atl-figure-box) { transform-origin: 50% 94%; }

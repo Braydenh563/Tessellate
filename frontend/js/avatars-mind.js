@@ -2,7 +2,7 @@
 // Carved out of avatars.js (L-world-class-914): one wrapped closure that shares `window.AvatarKit` with its siblings.
 (() => {
   const K = window.AvatarKit;
-  const { NAME_MARK_BUDDY_ACTS, NAME_MARK_BUDDY_KINDS, NAME_MARK_BUDDY_MOODS, NAME_MARK_FACES, NMB_BOARD_WANDER, NMB_CURVE, NMB_DROWSY_MS, NMB_LOUD_ACTS, NMB_LOUD_GAP_MS, NMB_QUIET_ACTS, NMB_RESTING_ACTS, NMB_SLEEP_MS, NMB_STANCES, NMB_W, NMB_YAWN_MS, characterRendererFor, isAtlasSeed, nameCharacterFigure, nameMarkBuddyAct, nameMarkBuddyActOff, nameMarkBuddyActions, nameMarkBuddyActivitiesOff, nameMarkBuddyAim, nameMarkBuddyBehindCover, nameMarkBuddyCurlUp, nameMarkBuddyEmote, nameMarkBuddyHasAtlas, nameMarkBuddyLieRoom, nameMarkBuddyMenuOpen, nameMarkBuddyMind, nameMarkBuddyNoTravel, nameMarkBuddyOnBoard, nameMarkBuddyPickVariant, nameMarkBuddyRelease, nameMarkBuddySchedule, nameMarkBuddySpellFactor, nameMarkBuddyState, nameMarkBuddyStill, nameMarkBuddyToBed, nameMarkBuddyTraits, nameMarkSay, nameMood, nmb, nmbTempo, placeNameMarkBuddy, queueNameMarkBuddyCheck } = K;
+  const { NAME_MARK_BUDDY_ACTS, NAME_MARK_BUDDY_COSTUMES, NAME_MARK_BUDDY_KINDS, NAME_MARK_BUDDY_MOODS, NAME_MARK_FACES, NMB_BOARD_WANDER, NMB_CURVE, NMB_DROWSY_MS, NMB_LOUD_ACTS, NMB_LOUD_GAP_MS, NMB_QUIET_ACTS, NMB_RESTING_ACTS, NMB_SLEEP_MS, NMB_STANCES, NMB_W, NMB_YAWN_MS, characterRendererFor, isAtlasSeed, nameCharacterFigure, nameMarkBuddyAct, nameMarkBuddyActOff, nameMarkBuddyActions, nameMarkBuddyActivitiesOff, nameMarkBuddyAim, nameMarkBuddyBehindCover, nameMarkBuddyCurlUp, nameMarkBuddyEmote, nameMarkBuddyHasAtlas, nameMarkBuddyLieRoom, nameMarkBuddyMenuOpen, nameMarkBuddyMind, nameMarkBuddyNoTravel, nameMarkBuddyOnBoard, nameMarkBuddyPickVariant, nameMarkBuddyRelease, nameMarkBuddySchedule, nameMarkBuddySpellFactor, nameMarkBuddyState, nameMarkBuddyStill, nameMarkBuddyToBed, nameMarkBuddyTraits, nameMarkSay, nameMood, nmb, nmbTempo, placeNameMarkBuddy, queueNameMarkBuddyCheck } = K;
   //: A nap's weight: wanted after 90s of quiet; at night after a quiet half minute, and none just after it was woken (it nodded off again at once).
   function nameMarkBuddyNapWeight(idle, night, now) {
     if (idle > 90 * 1000) return 3;
@@ -15,8 +15,7 @@
     const idle = now - nmb.lastInput;
     const night = hour >= 22 || hour < 6;
     const reading = nmb.reading || {};
-    const byMood = NAME_MARK_BUDDY_MOODS[reading.mood] || {};
-    const byKind = NAME_MARK_BUDDY_KINDS[reading.animal] || {};
+    const leans = [NAME_MARK_BUDDY_MOODS[reading.mood], NAME_MARK_BUDDY_KINDS[reading.animal], NAME_MARK_BUDDY_COSTUMES?.[reading.costume]].filter(Boolean);
     const actions = nameMarkBuddyActions();
     const off = nameMarkBuddyActivitiesOff();
     //: The calm budget (below): a sudden or large act at most once a minute
@@ -50,7 +49,7 @@
       if (act === "glance" && !nmb.pointer) w = 0;
       //: The wave is the pointer-idle trigger's alone (`nmb.waveRest`); the card nap needs a card under it (INBOX 1711).
       if (act === "wavepointer" || (act === "cardnap" && !nmb.cardEdge())) w = 0;
-      w *= (byMood[act] || 1) * (byKind[act] || 1);
+      w *= leans.reduce((by, lean) => by * (lean[act] ?? 1), 1);
       //: Its own slow mood: energy, curiosity and sociability (0 to 1).
       const { energy, curiosity, sociability } = nmb.mood;
       if (["hop", "kick", "dangle", "wave", "stretch", "swing", "onehand", "feet"].includes(act)) w *= 0.4 + energy;
@@ -127,6 +126,10 @@
     return false;
   }
 
+  function nameMarkBuddySmallLife(buddy) {
+    if (nmb.micro) nmb.micro.wake();
+    else if (!nameMarkBuddyHasAtlas(buddy)) ensureModule("companionMicro").then((ok) => ok && nmb.micro?.wake());
+  }
   function nameMarkBuddyTick(clean = false) {
     nmb.timer = 0;
     //: **On a page a frame has drawn** (INBOX 1667: `avatars.js TimerHandler:setTimeout 336ms (forced
@@ -229,6 +232,8 @@
     }
     //: Its mind is fetched at the first tick; once here it may lead into a big act on a beat (`NMB_MIND.lead`).
     if (!nmb.mind) ensureModule("companionMenu");
+    //: A generated one's small moves between acts, and its trick (avatars-micro.js); Atlas has its own clock.
+    nameMarkBuddySmallLife(buddy);
     const act = nameMarkBuddyDecide();
     if (!nmb.mind?.lead(buddy, act)) nameMarkBuddyAct(act);
   }

@@ -9,6 +9,7 @@
 (() => {
   lazyScript("/css/companion-travel-lazy.css");
   lazyScript("/js/companion-travel.js");
+  lazyScript("/js/companion-rides.js");
 
   //: **The large view.** A click on a face that is not part of a control
   //: opens it big, animated, with what it was read as, so the joke can be
@@ -180,7 +181,7 @@
   //: sleeping companion wakes for it first. One chip row, the interactive
   //: chip recipe (DESIGN.md), labelled for a screen reader as a group.
   const NM_VIEWER_ACTS = [
-    ["wave", "Wave"], ["cheer", "Cheer"], ["hop", "Hop"], ["stretch", "Stretch"], ["shrug", "Shrug"], ["wiggle", "Wiggle"],
+    ["wave", "Wave"], ["cheer", "Cheer"], ["hop", "Hop"], ["stretch", "Stretch"], ["shrug", "Shrug"], ["wiggle", "Wiggle"], ["trick", ""],
     ["juggle", "Juggle stars"], ["map", "Read its map"], ["meditate", "Meditate"],
   ];
   function nameMarkViewerActs(buddy) {
@@ -192,7 +193,9 @@
     for (const [act, label] of NM_VIEWER_ACTS) {
       const spec = NAME_MARK_BUDDY_ACTS[act];
       if (!spec || !spec.poses.includes(nmb.pose) || (spec.atlas && !spec.plain && !atlas) || (spec.generated && atlas)) continue;
-      row.appendChild(chip(label, "nm-viewer-act", () => {
+      //: Its own trick goes by its own name ("Call lightning"), once the file that knows it is here.
+      if (act === "trick" && !nmb.micro) continue;
+      row.appendChild(chip(label || nmb.micro.trickOf(nmb.reading).name, "nm-viewer-act", () => {
         //: Asked for an act, Atlas opens its eyes for it, in 0.6s. Its face dozes on its own mood (atlas.js), which the
         //: body's sleep does not cover, so a drowsy Atlas waved and cheered with its eyes shut (the owner, 2026-11-04).
         //: First, so the body's wake below finds it already waking and does not slow it to 2.4s. No typeof guard:

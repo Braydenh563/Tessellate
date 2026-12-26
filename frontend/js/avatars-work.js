@@ -179,6 +179,8 @@
     const now = Date.now();
     const away = now - nmb.lastInput;
     nmb.lastInput = now;
+    //: You are back: its small moves start again (avatars-micro.js; nothing when their clock already runs).
+    nmb.micro?.wake();
     nmb.tempoWake();
     const buddy = document.getElementById("nm-buddy");
     if (!buddy) return;

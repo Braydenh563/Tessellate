@@ -170,14 +170,16 @@
     groom: { ms: 3200, w: 1.5, cool: 70000, poses: ["stand", "sit"], lazy: true, generated: true },
     sniff: { ms: 2400, w: 1, cool: 60000, poses: ["stand", "float"], lazy: true, generated: true },
     sigh: { ms: 2800, w: 1.5, cool: 60000, poses: ["stand", "sit", "float", "lean"], lazy: true },
+    //: What this figure can do that no other can: Thor's lightning, a ghost fading (`nmb.micro.trick`, avatars-micro.js, which draws it).
+    trick: { ms: 2800, w: 1.2, cool: 150000, poses: ["stand", "sit", "float"], generated: true },
   };
 
   //: The sudden or large acts the calm budget holds back
   //: (`nameMarkBuddyCalmAllows`), and the acts with no face of their own
   //: (`nameMarkBuddyAct` eases a face back only after the others).
-  const NMB_LOUD_ACTS = ["glide", "climb", "hop", "wave", "cheer", "startle", "wiggle", "kick", "swing", "stretch", "facepalm", "shrug", "scratch", "peekdown", "onehand", "feet", "carry", "lantern", "pushups", "weights", "dance", "game"];
+  const NMB_LOUD_ACTS = ["glide", "climb", "hop", "wave", "cheer", "startle", "wiggle", "kick", "swing", "stretch", "facepalm", "shrug", "scratch", "peekdown", "onehand", "feet", "carry", "lantern", "pushups", "weights", "dance", "game", "trick"];
   const NMB_LOUD_GAP_MS = 75000;
-  const NMB_FACELESS_ACTS = ["blink", "look", "glance", "turn", "land", "shift", "emerge", "shake", "groom", "sniff", "sigh"];
+  const NMB_FACELESS_ACTS = ["blink", "look", "glance", "turn", "land", "shift", "emerge", "shake", "groom", "sniff", "sigh", "trick"];
 
   //: **At rest, a stance of its own** (INBOX 430, the owner: "more stances,
   //: with Atlas's masculine and feminine looks each getting their own (e.g.
@@ -350,6 +352,7 @@
     ["glide", "Glide through the air and climb while hanging", ["glide", "climb"]],
     ["atlas", "Atlas juggles stars, reads its map and meditates", [...Object.keys(NMB_ATLAS_ACTS), "toss"]],
     ["desk", "Atlas does the desk companion's routines: workouts, tea, dinner, fishing, a journal, knitting, bubbles, a paper plane, a sketch, a nap, a plant, a puzzle, small gestures and projects", Object.keys(NAME_MARK_BUDDY_ACTS).filter((act) => NAME_MARK_BUDDY_ACTS[act].desk)],
+    ["trick", "Do a trick of its own (sparks from a wand, a ghost fading, a splash)", ["trick"]],
     ["think", "Stop to think, or sigh", ["ponder", "sigh"]],
     ["lie", "Lie down for a nap", ["lie"]],
     ["read", "Read a book", ["read"]],
@@ -360,6 +363,7 @@
     ["tilt", "Lean to one side now and then", ["tilt"]],
     ["emotes", "Little emotes (a question mark, a sparkle, a sweat drop)", ["emote"]],
     ["nightcap", "A night cap when it naps", ["nightcap"]],
+    ["ride", "Ride something to get somewhere far (a broom, a board, a wave, by who it is)", ["ride"]],
     ["wander", "Wander off now and then, and come back", ["wander"]],
     ["come", "Come over to you after a few minutes apart", ["come"]],
     ["afield", "Go out for a while now and then", ["afield"]],
@@ -456,7 +460,57 @@
     hedgehog: { peek: 3 },
     mouse: { peek: 3 },
     ghost: { peek: 2 },
+    //: The wider wardrobe's kinds (L-general-8500): each leans to what its animal, or its story, is known for.
+    dog: { wave: 2, sniff: 3, hop: 1.5 },
+    fox: { peek: 2, stretch: 1.5, trick: 1.3 },
+    redpanda: { lounge: 2, scratch: 2, nap: 1.5 },
+    otter: { lounge: 2, nap: 1.5, trick: 1.5, wave: 1.5 },
+    seal: { lounge: 3, wave: 2, nap: 1.5 },
+    turtle: { look: 2, rest: 2, hop: 0.2, peek: 2 },
+    squirrel: { look: 2.5, scratch: 2, hop: 2 },
+    fennec: { look: 2.5, tilt: 2, peek: 2 },
+    snowleopard: { stretch: 3, lounge: 2, peek: 1.5 },
+    parrot: { wave: 2, tilt: 3, look: 2 },
+    robot: { ponder: 2, look: 2, yawn: 0.2, sigh: 0.3, trick: 1.6 },
+    mushroom: { rest: 2.5, sigh: 1.5, trick: 1.5 },
+    cactus: { rest: 2, hop: 0.3, stretch: 2 },
+    cloud: { drift: 3, sigh: 2, trick: 2 },
+    jellyfish: { drift: 3, sway: 2, trick: 1.6 },
+    snowman: { wave: 2, rest: 1.5, trick: 1.6 },
+    pumpkin: { peek: 2.5, trick: 2 },
+    slime: { hop: 2, lounge: 2, trick: 2 },
+    forestspirit: { look: 2, rest: 2, daydream: 2 },
+    voltling: { hop: 2, kick: 2, trick: 2.2 },
+    emberling: { hop: 1.6, wave: 1.6, trick: 2 },
+    leafling: { daydream: 2, rest: 1.6, trick: 1.6 },
+    tideling: { hop: 1.6, dangle: 2, trick: 2 },
+    dragon: { stretch: 2, nap: 1.5, trick: 2 },
+    phoenix: { stretch: 2.5, trick: 2 },
+    unicorn: { hop: 1.5, turn: 2, trick: 1.8 },
+    anubis: { turn: 2, look: 2, hop: 0.4 },
+    kitsune: { peek: 2, turn: 2, trick: 2 },
+    griffin: { stretch: 2.5, look: 2, turn: 1.5 },
+    oni: { kick: 2, facepalm: 2, trick: 2 },
+    jackalope: { hop: 3, look: 2 },
+    golem: { rest: 3, hop: 0.2, sigh: 1.5, trick: 1.5 },
+    faun: { hop: 2, dangle: 2, wave: 1.5 },
+    pegasus: { stretch: 2.5, hop: 1.5, trick: 1.6 },
+    moonrabbit: { hop: 2.5, stars: 2, trick: 1.6 },
+    kraken: { peek: 3, trick: 1.8 },
   };
-  Object.assign(K, { nameMarkBuddyAtRest, NAME_MARK_BUDDY_ACTS, NAME_MARK_BUDDY_KINDS, NAME_MARK_BUDDY_MOODS, NAME_MARK_BUDDY_NEVER_COVER, NAME_MARK_BUDDY_ORDER, NMB_DROP, NMB_DROWSY_MS, NMB_FACELESS_ACTS, NMB_FEET, NMB_GRIP, NMB_GUTTER, NMB_H, NMB_HEAD, NMB_LOUD_ACTS, NMB_LOUD_GAP_MS, NMB_QUIET_ACTS, NMB_SEAT, NMB_SLEEP_MS, NMB_SPELLS, NMB_STANCES, NMB_TIP_ACTS, NMB_W, NMB_YAWN_MS, nameMarkBuddyActOff, nameMarkBuddyActions, nameMarkBuddyActivitiesOff, nameMarkBuddyEmote, nameMarkBuddySpellFactor, nameMarkBuddySpellMs, nameMarkBuddyToggles });
+  //: What a costume brings out, on top of the kind under it: the clothes make the habits.
+  const NAME_MARK_BUDDY_COSTUMES = {
+    wizardpupil: { read: 3, trick: 2 }, oldwizard: { read: 2.5, ponder: 2.5, trick: 2 }, merlin: { ponder: 2.5, stars: 2, trick: 2 }, monstertrainer: { look: 2, hop: 1.6, trick: 1.6 },
+    villageninja: { peek: 3, trick: 2.2 }, strawhatpirate: { hop: 2, look: 2 }, moonguardian: { turn: 2, stars: 2, trick: 2 }, goldenfighter: { stretch: 3, kick: 2, trick: 2 },
+    starknight: { ponder: 2, rest: 2, trick: 2 }, starpilot: { stars: 2, look: 2 }, timetraveller: { look: 2, ponder: 2, trick: 1.8 }, wallscout: { look: 3, stretch: 1.5 },
+    detective: { look: 2.5, ponder: 3, trick: 1.8 }, maskedhero: { peek: 2, stretch: 2, trick: 1.8 }, smalltraveller: { sigh: 1.5, look: 2, rest: 1.5 }, spiritcleaner: { sigh: 1.6, look: 1.6 },
+    vampirecount: { feet: 4, turn: 2, yawn: 0.6, trick: 2 }, snowqueen: { turn: 2, trick: 2.2 }, zeus: { trick: 2.4, turn: 1.6 }, athena: { ponder: 2.5, read: 2 }, poseidon: { trick: 2.2 },
+    aphrodite: { turn: 2, wave: 2, trick: 1.8 }, thor: { stretch: 2, trick: 2.4 }, odin: { ponder: 3, look: 1.6 }, loki: { peek: 3, shrug: 2, trick: 2.4 }, valkyrie: { stretch: 2, look: 2 },
+    anubisgod: { look: 2, turn: 2 }, pharaoh: { lounge: 2.5, turn: 2 }, medusagorgon: { glance: 2.5, trick: 1.8 }, monkeyking: { hop: 2.5, onehand: 2, trick: 2 }, foxspirit: { turn: 2, peek: 2, trick: 2 },
+    samurai: { rest: 2.5, look: 1.6 }, kingarthur: { stretch: 1.8, wave: 1.6 }, robinhood: { peek: 2, look: 2, dangle: 2 }, cleopatra: { lounge: 3, turn: 2 }, genielamp: { drift: 2, wave: 2, trick: 2.4 },
+    astronaut: { drift: 3, stars: 3, trick: 1.6 }, scientist: { ponder: 3, trick: 2, scratch: 2 }, chef: { trick: 2, wave: 1.5 }, gardener: { look: 1.5, stretch: 2, trick: 2 }, painter: { ponder: 2, trick: 2 },
+    builder: { stretch: 2, trick: 1.8 }, graduate: { read: 2.5, hop: 1.6 }, rainyday: { hop: 2, trick: 2 }, footballer: { hop: 2, kick: 3, stretch: 2, trick: 2 }, rockstar: { kick: 2, turn: 2, trick: 2.4 },
+  };
+  Object.assign(K, { nameMarkBuddyAtRest, NAME_MARK_BUDDY_ACTS, NAME_MARK_BUDDY_COSTUMES, NAME_MARK_BUDDY_KINDS, NAME_MARK_BUDDY_MOODS, NAME_MARK_BUDDY_NEVER_COVER, NAME_MARK_BUDDY_ORDER, NMB_DROP, NMB_DROWSY_MS, NMB_FACELESS_ACTS, NMB_FEET, NMB_GRIP, NMB_GUTTER, NMB_H, NMB_HEAD, NMB_LOUD_ACTS, NMB_LOUD_GAP_MS, NMB_QUIET_ACTS, NMB_SEAT, NMB_SLEEP_MS, NMB_SPELLS, NMB_STANCES, NMB_TIP_ACTS, NMB_W, NMB_YAWN_MS, nameMarkBuddyActOff, nameMarkBuddyActions, nameMarkBuddyActivitiesOff, nameMarkBuddyEmote, nameMarkBuddySpellFactor, nameMarkBuddySpellMs, nameMarkBuddyToggles });
   Object.assign(window, { NAME_MARK_BUDDY_ACTS, NMB_ACTIVITIES, NMB_FACELESS_ACTS, NMB_FEET, NMB_GRIP, NMB_GUTTER, NMB_H, NMB_HEAD, NMB_LOUD_ACTS, NMB_LOUD_GAP_MS, NMB_SEAT, NMB_W, nameMarkBuddyActOff, nameMarkBuddyActions, nameMarkBuddyActivitiesOff, nameMarkBuddyToggles });
 })();

@@ -409,3 +409,73 @@
 #nm-buddy.nmb-away ~ .nmb-fx {
   display: none;
 }
+
+/* What it rides (companion-rides.js, L-general-8500): one drawing in the figure's own box, turned about its feet with it. */
+.nmb-ride,
+.nmb-ride-dot {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 64px;
+  aspect-ratio: 64 / 92;
+  pointer-events: none;
+}
+.nmb-ride > span { position: absolute; inset: 0; transform-origin: 50% 95%; }
+.nmb-ride svg { width: 100%; height: 100%; overflow: visible; display: block; }
+.nmb-ride-flicker { transform-origin: 50% 95%; animation: nmb-ride-flicker 0.12s steps(2) infinite alternate; }
+.nmb-ride-flap { transform-origin: 50% 95%; animation: nmb-ride-flap 0.42s var(--ease-in-out) infinite alternate; }
+.nmb-ride-swell { transform-origin: 50% 90%; animation: nmb-ride-swell 0.5s var(--ease-in-out) infinite alternate; }
+@keyframes nmb-ride-flicker { from { transform: scaleY(0.98); } to { transform: scaleY(1.05); } }
+@keyframes nmb-ride-flap { from { transform: scale(1.04, 0.8); } to { transform: scale(0.94, 1.2); } }
+@keyframes nmb-ride-swell { from { transform: skewY(-1.6deg); } to { transform: skewY(1.6deg); } }
+.nmb-ride-dot i {
+  position: absolute;
+  left: 50%;
+  top: 90%;
+  width: 12px;
+  aspect-ratio: 1;
+  margin: -6px;
+  border-radius: 50%;
+  background: var(--nmb-ride-trail);
+  opacity: 0;
+  animation: nmb-ride-dot 640ms var(--nmb-burst-delay) var(--ease-out) both;
+}
+@keyframes nmb-ride-dot {
+  0% { opacity: 0; transform: translateY(0) scale(0.5); }
+  20% { opacity: 0.8; }
+  100% { opacity: 0; transform: translateY(12px) scale(0.2); }
+}
+
+/* How each creature walks (`data-step`, companion-rides.js): the bob is its own, and the hop has both feet together.
+   The names keep the walk's prefix, so the stride's tempo paces them too (`NMB_STRIDE_LOOPS`). */
+:root:not([data-avatar-motion="off"]):is(:not([data-motion="reduced"]), [data-buddy-motion="full"]) #nm-buddy.nmb-walking {
+  &[data-step="hop"] .nm-buddy-char { animation: nmb-bob-hop 0.46s var(--ease-in-out) infinite; }
+  &[data-step="hop"] :is(.nmb-leg-l, .nmb-leg-r) { animation: nmb-step-hop 0.46s var(--ease-in-out) infinite; }
+  &[data-step="waddle"] .nm-buddy-char { animation: nmb-bob-waddle 0.38s ease-in-out infinite alternate; }
+  &[data-step="roll"] .nm-buddy-char { animation: nmb-bob-roll 0.9s ease-in-out infinite alternate; }
+  &[data-step="roll"] :is(.nmb-leg-l, .nmb-leg-r) { animation: none; }
+  &[data-step="plod"] .nm-buddy-char { animation: nmb-bob-plod 0.56s ease-in-out infinite alternate; }
+  &[data-step="plod"] :is(.nmb-leg-l, .nmb-leg-r) { animation-duration: 0.56s; }
+  &[data-step="plod"] .nmb-leg-r { animation-delay: -0.56s; }
+  &[data-step="scamper"] .nm-buddy-char { animation: nmb-bob-scamper 0.17s ease-in-out infinite alternate; }
+  &[data-step="scamper"] :is(.nmb-leg-l, .nmb-leg-r) { animation-duration: 0.17s; }
+  &[data-step="scamper"] .nmb-leg-r { animation-delay: -0.17s; }
+  &[data-step="prowl"] .nm-buddy-char { animation: nmb-bob-prowl 0.44s ease-in-out infinite alternate; }
+  &[data-step="prowl"] :is(.nmb-leg-l, .nmb-leg-r) { animation-duration: 0.44s; }
+  &[data-step="prowl"] .nmb-leg-r { animation-delay: -0.44s; }
+}
+@keyframes nmb-bob-hop {
+  0%, 100% { transform: translateY(0) scale(1.05, 0.94); }
+  18% { transform: translateY(-4px) scale(0.96, 1.06); }
+  48% { transform: translateY(-13px) scale(0.98, 1.03); }
+  84% { transform: translateY(0) scale(1.02, 0.98); }
+}
+@keyframes nmb-step-hop {
+  0%, 84%, 100% { transform: translateY(0); }
+  45% { transform: translateY(-3px) scaleY(0.86); }
+}
+@keyframes nmb-bob-waddle { from { transform: translateY(0) rotate(-6deg); } to { transform: translateY(-1px) rotate(6deg); } }
+@keyframes nmb-bob-roll { from { transform: rotate(calc(var(--nmb-lean, 1) * 3deg)); } to { transform: translateY(-1px) rotate(calc(var(--nmb-lean, 1) * 4.5deg)); } }
+@keyframes nmb-bob-plod { from { transform: translateY(1px) scale(1.02, 0.97) rotate(-1.5deg); } to { transform: translateY(-1.5px) scale(0.99, 1.02) rotate(1.5deg); } }
+@keyframes nmb-bob-scamper { from { transform: translateY(0) rotate(calc(var(--nmb-lean, 1) * 5deg)); } to { transform: translateY(-2.5px) rotate(calc(var(--nmb-lean, 1) * 7deg)); } }
+@keyframes nmb-bob-prowl { from { transform: translateY(1.5px) scale(1.02, 0.97) rotate(calc(var(--nmb-lean, 1) * 2deg)); } to { transform: translateY(0) rotate(calc(var(--nmb-lean, 1) * 4deg)); } }
