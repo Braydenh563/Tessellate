@@ -176,8 +176,16 @@ _TURN = _rx(rf"\b(?!(?:i|you)\b)\w+ {_BE} {_ADV}(?:(?:going) (?:under|bust|downh
 #: What comes over somebody, however much they say "I will".
 _BEFALLS = frozenset(
     "be need lose miss hear regret forget run end fail struggle come find know love hate enjoy like win pass scrape owe feel cry sleep survive wish wake still "
-    "break fall wind look laugh remember die land last beat notice crash outgrow burn never hit reach manage drown sound drop sink melt freeze choke bomb flunk ace "
-    "finish get wake outlive overrun blow squeeze barely all both only look sell earn clear settle exceed sulk fluff grow want crack loathe adore have do see take make spend stay pay".split()
+    "break fall wind look laugh remember die land last beat notice crash outgrow burn never hit reach manage drown sound drop sink melt freeze choke "
+    "bomb flunk ace "
+    "finish get wake outlive overrun blow squeeze barely all both only look sell earn clear settle exceed sulk fluff grow want crack loathe adore "
+    "have do see take make spend stay pay".split()
+)
+_WON = frozenset({"getting", "winning", "finishing", "making", "seeing"})
+_LOST = frozenset({"losing", "failing", "missing"})
+#: "He's leaving", said with doubt, is a guess; said flat, it is news.
+_TURNING = frozenset(
+    "getting losing leaving coming closing quitting moving winning going selling breaking failing slipping dying falling heading".split()
 )
 #: What somebody decides, even with a word that could befall them: "I'll be there", "we'll get the train".
 _DECIDES = _rx(r"^(?:be (?:there|home|at|in|on|back|bringing|taking|going|doing|making|having|using|asking|working|off|out(?! of)|painting|"
@@ -216,7 +224,8 @@ WORTH = re.compile(
 
 #: Said of the whole sentence.
 _NEVER = _rx(
-    r'\?|"|^(?:\W*)(?:maybe|perhaps|i (?:might|may)|do|does|did|would|(?:could|can)(?!\'t| (?:\w+ )?see\b)|should(?! (?:be|take|clear)\b)|shall|are|what|when|where|who|why|how|which|have|has|wonder(?:ing)?|thinking (?:i|we|about|of)|ask|check|let|let \'s|please|'
+    r'\?|"|^(?:\W*)(?:maybe|perhaps|i (?:might|may)|do|does|did|would|(?:could|can)(?!\'t| (?:\w+ )?see\b)|should(?! (?:be|take|clear)\b)|shall|are|'
+    r'what|when|where|who|why|how|which|have|has|wonder(?:ing)?|thinking (?:i|we|about|of)|ask|check|let|let \'s|please|'
     r"hopefully|hoping|hope|fingers crossed|wish(?:ing)?|if only|imagine if|suppose|say no|dreaming|praying|aim(?:ing)?|goal|target|plan(?:s|"
     r"ning(?! permission))?|policy|rule|tip|note to self|to do|todo|"
     r"recipe|lyrics?|song|story|novel|chapter|ch|scene|draft|script|screenplay|poem|quote|headline|(?:note )?to self|horoscope|book idea|d&d|"
@@ -246,7 +255,6 @@ _THEIRS = _rx(
     r"|\b(?!my\b)[a-z]+ 's (?:\w+ )?(?:guess|bet|prediction|estimate|view|theory|opinion)\b|\b(?:his|her|their|your) (?:guess|bet|prediction|estimate|"
     r"view|hunch|theory)\b"
 )
-_MINE = _rx(r"\b(?:i|we|who|and|to|don't|would|'d|never|not|also|still|just|do|really|fully|now|but|so|half|honestly|personally|genuinely|you|can't)$")
 #: A dare or a kindness, not a guess: "I bet you can't", "I bet you're tired".
 _YOU = _rx(r"^(?: that)? you(?!(?: 'll| will| won't) (?:see|regret|hate|love|be)\b)\b")
 #: "Guess who", "bet. See you there".
@@ -319,25 +327,29 @@ def _claims(said: str) -> tuple[str, str, str] | None:
     """`(what stands before the stance, the claim, how sure in a word)`, for a sentence that shows how sure the writer is."""
     lead = _LEAD.search(said)
     if lead is not None:
-        start = lead.start()
-        #: The longest of those that start there: "I'd be surprised if", not "I'd".
-        end = max(m.end() for each in _EACH if (m := each.match(said, start)))
-        after = said[end:].strip(" ,:;-")
-        after = _TRAILS.sub("", after).strip(" ,:;-") or after
-        if _ahead(said[: start]) and start > 20:
-            return "", said[: start] + after, ""
-        if len(after.split()) > 1:
-            #: "I'd say there's a slim chance it goes our way": the second is the stance that counts.
-            inner = _claims(after)
-            if inner is not None and not inner[0] and len(inner[1]) < len(after) and after.endswith(inner[1]):
-                return said[: start], inner[1], inner[2]
-            return said[: start], after, _sureness(said[start : end])
-        before = said[: start].strip(" ,:;-.")
-        return ("", before, "") if len(before.split()) > 1 else None
+        return _led(said, lead.start())
     trail = _TRAILS.search(said)
     if trail and len(said[: trail.start()].split()) > 1:
         return "", said[: trail.start()].strip(" ,:;-"), ""
     return None
+
+
+def _led(said: str, start: int) -> tuple[str, str, str] | None:
+    """`_claims` for a stance that starts at `start`."""
+    #: The longest of those that start there: "I'd be surprised if", not "I'd".
+    end = max(m.end() for each in _EACH if (m := each.match(said, start)))
+    before, after = said[:start], said[end:].strip(" ,:;-")
+    after = _TRAILS.sub("", after).strip(" ,:;-") or after
+    if start > 20 and _ahead(before):
+        return "", before + after, ""
+    if len(after.split()) > 1:
+        #: "I'd say there's a slim chance it goes our way": the second is the stance that counts.
+        inner = _claims(after)
+        if inner is not None and not inner[0] and len(inner[1]) < len(after) and after.endswith(inner[1]):
+            return before, inner[1], inner[2]
+        return before, after, _sureness(said[start:end])
+    before = before.strip(" ,:;-.")
+    return ("", before, "") if len(before.split()) > 1 else None
 
 
 def _decided(who: str, then: str, sure: bool, said: str) -> bool:
@@ -352,32 +364,41 @@ def _decided(who: str, then: str, sure: bool, said: str) -> bool:
     return verb.split(" ")[0] not in _BEFALLS or bool(_DECIDES.match(verb))
 
 
+def _subject(claim: str, m: re.Match[str]) -> str:
+    """Who a match of `_FUTURE` is about: "i" of "i 'm gonna", the word before a "'re"."""
+    who = m.group("who") or ""
+    if who == "'m":
+        return "i"
+    if who in ("'re", "'s"):
+        return next(iter(claim[: m.start("who")].split()[-1:]), "")
+    return who
+
+
 def _ahead(claim: str, sure: bool = True) -> bool | None:
     """Whether the claim is about what is to come. None: it is the writer's own to decide."""
-    found = None
+    found = False
     for m in _FUTURE.finditer(claim):
-        who = m.group("who") or ""
-        if who in ("'m", "'re", "'s"):
-            who = "i" if who == "'m" else claim[: m.start("who")].split()[-1:] and claim[: m.start("who")].split()[-1] or ""
+        who = _subject(claim, m)
         if who == "you":
             continue
-        if _decided(who, m.group("then"), sure, m.group(0)):
-            found = found if found else None
-            if found is None:
-                return None
-        else:
+        if not _decided(who, m.group("then"), sure, m.group(0)):
             found = True
+        elif not found:
+            return None
     if found or _TURN.search(claim) or _SHOULD.search(claim):
         return True
-    for m in _GOING.finditer(claim):
-        who, negative = m.group("who") or "", re.search(r"never|not", m.group("not") or "") or "n't" in m.group(0)
-        if who in _OWN and negative and m.group("verb") not in ("getting", "winning", "finishing", "making", "seeing"):
+    return next((said for m in _GOING.finditer(claim) if (said := _under_way(m, sure)) is not False), False)
+
+
+def _under_way(m: re.Match[str], sure: bool) -> bool | None:
+    """`_ahead` of one "is leaving": the writer's own is a plan, unless it is what befalls them."""
+    verb = m.group("verb")
+    negative = "n't" in m.group(0) or bool(re.search(r"never|not", m.group("not") or ""))
+    if m.group("who") in _OWN:
+        fated = _WON if negative else _LOST | {"getting"} if sure else _LOST
+        if verb not in fated:
             return None
-        if who in _OWN and not negative and m.group("verb") not in ("losing", "failing", "missing", *(("getting",) if sure else ())):
-            return None
-        if negative or sure and m.group("verb") in ("getting", "losing", "leaving", "coming", "closing", "quitting", "moving", "winning", "going", "selling", "breaking", "failing", "slipping", "dying", "falling", "heading"):
-            return True
-    return False
+    return negative or sure and verb in _TURNING
 
 
 def _by_stance(before: str, claim: str, how: str, timed: bool) -> bool:
@@ -387,15 +408,19 @@ def _by_stance(before: str, claim: str, how: str, timed: bool) -> bool:
     #: "I expect we'll be paying more": what the writer foresees of themselves, where "I think I'll have soup" is a plan.
     if ahead is not False:
         return ahead or how == "foreseen"
-    if _PENDING.search(claim):
-        return True
+    return bool(_PENDING.search(claim)) or _unknown(claim, how != "", timed)
+
+
+def _unknown(claim: str, sure: bool, timed: bool) -> bool:
+    """Whether a claim put in the present is of something nobody knows yet."""
     first = _CLAUSE.split(claim)[0]
     if _PAST.search(first) or not timed and _WANTING.search(first):
         return False
+    timed = timed or bool(_DEADLINE.search(claim))
     if _COPULA.search(first):
         #: "90% sure it's dead", "my gut says it's a boy": so already, but nobody knows yet.
-        return bool(timed or how != "" and _HIDDEN.search(first) or _DEADLINE.search(claim)) and not _NOW.search(first)
-    return how != "" or timed or bool(_DEADLINE.search(claim)) or claim.startswith("to be ") or bool(_IMPLIED.search(claim) or _VERBS_S.search(claim))
+        return (timed or sure and bool(_HIDDEN.search(first))) and not _NOW.search(first)
+    return sure or timed or claim.startswith("to be ") or bool(_IMPLIED.search(claim) or _VERBS_S.search(claim))
 
 
 def _flat(said: str, timed: bool) -> bool:

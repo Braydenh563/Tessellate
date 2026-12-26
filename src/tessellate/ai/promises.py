@@ -333,15 +333,31 @@ class Ledger:
             self._mark(promise, None)
 
     def _read(self, session: Session, notes: list) -> list[tuple[Said, bool]]:
+        keys = self._lines(session, notes)
+        said = []
+        for note in notes:
+            if note.id not in keys:
+                continue
+            key, written = keys[note.id]
+            lines = _READ[key]
+            if lines:
+                self._notes[note.id] = note
+            for line in lines:
+                self.people.meet(line)
+                said.append((Said(note.id, line.written or written, line), note.archived_at is not None))
+        while len(_READ) > _REMEMBER:
+            _READ.popitem(last=False)
+        return sorted(said, key=lambda one: one[0].at)
+
+    def _lines(self, session: Session, notes: list) -> dict[int, tuple[tuple, datetime]]:
+        """Fill `_READ` with the lines of each note; its key there, and when the note was written, by note."""
         known = frozenset(self.people.known)
         keys, late = {}, []
         for note in notes:
             if not note.content:
                 continue
             written = note.created_at.astimezone(self._zone)
-            edited = note.edited_at.astimezone(self._zone) if note.edited_at else written
-            #: An edit on the day the note was written changes no date.
-            edited = edited if edited.date() > written.date() else None
+            edited = self._edited(note, written)
             key = (hashlib.sha1(note.content.encode(), usedforsecurity=False).digest(), written.date(), known, edited)
             keys[note.id] = key, written
             lines = _READ.pop(key, None)
@@ -357,20 +373,12 @@ class Ledger:
             key, written = keys[entry_id]
             here = [(text, until.astimezone(self._zone)) for text, until in versions]
             _READ[key] = read.read_note(content[entry_id], written, known, here)
-        said = []
-        for note in notes:
-            if note.id not in keys:
-                continue
-            key, written = keys[note.id]
-            lines = _READ[key]
-            if lines:
-                self._notes[note.id] = note
-            for line in lines:
-                self.people.meet(line)
-                said.append((Said(note.id, line.written or written, line), note.archived_at is not None))
-        while len(_READ) > _REMEMBER:
-            _READ.popitem(last=False)
-        return sorted(said, key=lambda one: one[0].at)
+        return keys
+
+    def _edited(self, note, written: datetime) -> datetime | None:
+        """When the note was last edited. None for an edit on the day it was written, which changes no date."""
+        edited = note.edited_at and note.edited_at.astimezone(self._zone)
+        return edited if edited and edited.date() > written.date() else None
 
     def _replay(self, said: list[tuple[Said, bool]]) -> None:
         live = _Live()

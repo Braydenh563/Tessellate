@@ -410,19 +410,23 @@ class _Reader:
             sentence = self._small.sub(lambda m: m.group(0).title(), sentence)
         if not sentence.endswith("?"):
             line = self._made(sentence, listed, box, at) or self._goes_back(sentence, box, at) or self._chased(sentence, at) or self._kept(sentence, at)
-            due = promises_guess.read(said, self.written) if line is None or line.kind == "keeps" else None
-            if line is not None and due is None:
-                found = [line, *(self._and_did(line) if line.kind == "keeps" else ())]
-                self.found.extend(replace(one, quote=said) if one.quote == sentence else one for one in found)
-            #: What says something about a promise is read as that, never as a guess too: one mark would answer both. What is
-            #: still ahead has not been done, whatever "10 quid says the printer jams" looks like.
-            if due is not None:
-                self.found.append(Line("guesses", "", "", "", said, frozenset(), due, None, at))
+            self._take(line, sentence, said, at)
         if self.written != self._dated.written:
             self.found[before:] = [replace(one, written=self.written) for one in self.found[before:]]
         held = _HOLDS.match(sentence)
         self._held = (held, said) if held else None
         self._meet(sentence)
+
+    def _take(self, line: Line | None, sentence: str, said: str, at: int) -> None:
+        """Keep what a sentence says of a promise, or the guess it holds."""
+        due = promises_guess.read(said, self.written) if line is None or line.kind == "keeps" else None
+        if line is not None and due is None:
+            found = [line, *(self._and_did(line) if line.kind == "keeps" else ())]
+            self.found.extend(replace(one, quote=said) if one.quote == sentence else one for one in found)
+        #: What says something about a promise is read as that, never as a guess too: one mark would answer both. What is
+        #: still ahead has not been done, whatever "10 quid says the printer jams" looks like.
+        if due is not None:
+            self.found.append(Line("guesses", "", "", "", said, frozenset(), due, None, at))
 
     def _goes_back(self, sentence: str, box: bool | None, at: int) -> Line | None:
         """"Found Nina's umbrella. Must take it back.": the thing is in the sentence before, which is the one quoted."""
