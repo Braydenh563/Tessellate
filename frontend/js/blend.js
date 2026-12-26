@@ -584,7 +584,11 @@ blend.note = async (id, { focus = false } = {}) => {
   const title = blend.name(entry);
   const article = blend.el("article", "blend-page");
   const list = blend.el("ul", "entry-list blend-page-list");
+  //: Drawn open, as the phone's page is: a folded card runs its paragraphs together and its tick boxes are a picture.
+  const wasOpen = expandedNotes.has(id);
+  expandedNotes.add(id);
   const item = entryItem(entry, { actions: true, host: article });
+  if (!wasOpen) expandedNotes.delete(id);
   item.querySelector(".entry-content")?.classList.remove("entry-clamped");
   item.querySelector(":scope > .entry-more")?.remove();
   entryItem.dropRepeatedTitle(item, title);

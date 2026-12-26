@@ -3035,3 +3035,82 @@
     --muted: var(--ink) !important;
   }
 }
+/* An answer's foot: words, one after another, no rules between them; the next question is a link you press. */
+:root[data-design="blend"] .answer-foot-bar > * {
+  border: 0;
+}
+:root[data-design="blend"] .answer-foot-bar > .answer-foot-chip {
+  padding-inline: 0;
+  margin-right: 0.75rem;
+}
+:root[data-design="blend"] .chat-followups > .chip {
+  padding-inline: 0.25rem;
+  color: var(--accent-text, var(--accent));
+  background: none;
+  border: 0;
+}
+:root[data-design="blend"] .chat-followups > .chip:hover {
+  text-decoration: underline;
+}
+/* A tag the app suggests is one you have not taken yet: the same word, quieter, with a plus. */
+:root[data-design="blend"] .entry-meta > .chip.suggested-tag.suggested-tag {
+  border: 0;
+  background: none;
+}
+/* The bar under a phone note: what each one does, in words. */
+:root[data-design="blend"] .note-page-bar :is(button, .menu-wrap > button)::after {
+  position: static;
+  inset: auto;
+  width: auto;
+  height: auto;
+  content: "Favourite";
+  font-size: 0.875rem;
+}
+:root[data-design="blend"] .note-page-bar :is(button, .menu-wrap > button) {
+  display: grid;
+  gap: 0.125rem;
+  justify-items: center;
+  width: auto;
+  min-width: 4rem;
+  height: 3rem;
+}
+:root[data-design="blend"] .note-page-bar :is(button, .menu-wrap > button)[aria-label^="Copy"]::after {
+  content: "Copy";
+}
+:root[data-design="blend"] .note-page-bar :is(button, .menu-wrap > button)[aria-label^="Edit"]::after {
+  content: "Edit";
+}
+:root[data-design="blend"] .note-page-bar :is(button, .menu-wrap > button)[aria-label^="More"]::after {
+  content: "More";
+}
+/* Back stands where back stands: first. */
+:root[data-design="blend"] .sheet-overlay[data-sheet="note"] .sheet-close {
+  order: -1;
+  margin-inline: -0.5rem 0.25rem;
+}
+:root[data-design="blend"] .sheet-overlay[data-sheet="note"] .sheet-close:not(:focus-visible) {
+  outline: 0;
+}
+/* The caret turns, and an underline turned with it stood after the word as a stray upright line. */
+:root[data-design="blend"] :is(.answer-foot-chip, .ai-offline-split button) {
+  text-decoration: none;
+}
+:root[data-design="blend"] .answer-foot-chip > :is(.ph-text, .answer-foot-short) {
+  text-decoration: underline;
+  text-decoration-color: var(--muted);
+  text-underline-offset: 0.2em;
+}
+/* A question and its answer are one thing: closer to each other than to the next question. */
+:root[data-design="blend"] .msg.user + .msg.assistant {
+  margin-top: -1rem;
+}
+:root[data-design="blend"] .chat-composer {
+  margin-inline: 0;
+}
+/* A tick is ink wherever it is, phone or not. */
+:root[data-design="blend"] :is(.note-page-list, .blend-page-list) input[type="checkbox"] {
+  accent-color: var(--muted);
+}
+:root[data-design="blend"] #dash-submessage {
+  flex: none;
+}
