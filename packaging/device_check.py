@@ -444,7 +444,7 @@ def check_desktop_console() -> str:
     """Restart with the console hidden in Settings brings the window back and no console; shown, a console comes (the control)."""
     got = {}
     for shown in (False, True):
-        data = data_folder(close_to_tray=False, show_console_on_startup=shown)
+        data = data_folder(close_to_tray=False, show_console_on_startup=shown, console_view_intro_seen=True)
         with (OUT / f"console-{int(shown)}-stderr.log").open("w") as out:
             source_desktop(data, 8775, out)
         try:
@@ -591,18 +591,19 @@ def splash_process(status: Path) -> subprocess.Popen:
 
 
 def press(hwnd: int, name: str) -> None:
-    """The button of this name in a WinForms window, pressed: a real click where it is drawn."""
+    """The corner button of this name in a WinForms window, pressed: a real click where it is drawn."""
     import ctypes
     from ctypes import wintypes
 
     u = user32()
     held: list[int] = []
+    strip = (rect_of(hwnd)[3] - rect_of(hwnd)[1]) // 8
 
     def each(child, _):  # noqa: ANN001
         text = ctypes.create_unicode_buffer(64)
         u.GetWindowTextW(child, text, 64)
-        # A failed row's mark is a label with the Close button's own sign.
-        if text.value == name and "BUTTON" in class_of(child).upper() and u.IsWindowVisible(child):
+        # The corner buttons are labels, as a failed row's mark with the same sign is: these stand on the window's top strip.
+        if text.value == name and u.IsWindowVisible(child) and rect_of(child)[1] - rect_of(hwnd)[1] < strip:
             held.append(child)
         return True
 
@@ -1139,7 +1140,7 @@ def check_companion_card() -> str:
         spots = [(2, 2), (w - 3, 2), (2, h - 3), (w - 3, h - 3)]
         solid = [p for p in spots if max(abs(a - b) for a, b in zip(up.getpixel(p), bare.getpixel(p), strict=True)) > 12]
         need(not solid, f"the card is not see-through at {solid} of {w}x{h}: {[up.getpixel(p) for p in solid]}")
-        said = re.search(r"the overlay could not start \((.+?)\), using the card window instead", json.dumps(signed_in(port)("/logs?limit=1000")))
+        said = re.search(r"the overlay could not start \((.+?)\), using the card window instead", json.dumps(signed_in(port)("/logs?limit=500")))
         need(said, "the Logs screen does not say why the card is used")
     end_app(port)
     return f"the real app's card {w}x{h}: its four corners show the desktop, tool window without a taskbar button; the log says {said[1]!r}"
@@ -1222,7 +1223,7 @@ def open_card(page) -> None:  # noqa: ANN001
 
 def check_webview_paste() -> str:
     """Text, a picture and a file from the Windows clipboard into a note, in the app's own window; then a kill during a save (L-world-class-960)."""
-    data, port = data_folder(update_choice_made=True), 8781
+    data, port = data_folder(console_view_intro_seen=True, update_choice_made=True), 8781
     pasted, late = "pasted from Windows", "typed just before the power went"
     folder = Path(tempfile.mkdtemp())
     (folder / "minutes.txt").write_text("the attached file's words", encoding="utf-8")
@@ -1302,7 +1303,7 @@ def check_webview_touch() -> str:
     """A finger in the app's own window: a tap opens a tab, a swipe scrolls, two fingers zoom the graph (L-world-class-1018)."""
     from ctypes import wintypes
 
-    data, port = data_folder(update_choice_made=True), 8782
+    data, port = data_folder(console_view_intro_seen=True, update_choice_made=True), 8782
     with driven(data, port) as (window, page, ask):
         for i in range(40):
             ask("/entries", {"content": f"note {i} about gardens and bridges\n\n" + "a line of it\n" * 4})
@@ -1354,7 +1355,7 @@ def check_second_device() -> str:
     """Another client at the network address: the certificate checks, the password is asked for, the same notes (L-world-class-1016)."""
     import ssl
 
-    data, port = data_folder(update_choice_made=True), 8783
+    data, port = data_folder(console_view_intro_seen=True, update_choice_made=True), 8783
     with driven(data, port) as (_, page, ask):
         ask("/entries", {"content": "a note the other device reads"})
         state = ask("/auth/lan-access", {"enabled": True, "current_password": PASSWORD})
@@ -1400,7 +1401,7 @@ def check_second_device() -> str:
 
 def check_first_draws() -> str:
     """What the page's own thread is held for in the real web view: the graph's first draw, a mood change (L-chat-912, 913)."""
-    data, port = data_folder(update_choice_made=True), 8784
+    data, port = data_folder(console_view_intro_seen=True, update_choice_made=True), 8784
     with driven(data, port) as (_, page, ask):
         for i in range(60):
             ask("/entries", {"content": f"note {i}: gardens, bridges and #tag{i % 7}"})
@@ -1437,7 +1438,7 @@ def figure_up() -> bool:
 def check_companion_one() -> str:
     """Your own companion on the desk: its frames are drawn once, quickly, and it is one figure, never the card as well (900, 775)."""
     port = 8785
-    data = data_folder(update_choice_made=True, desktop_companion=True, close_to_tray=False)
+    data = data_folder(console_view_intro_seen=True, update_choice_made=True, desktop_companion=True, close_to_tray=False)
     u = user32()
     with driven(data, port) as (window, page, ask):
         page.evaluate("() => openSettingsModal()")
@@ -1446,7 +1447,7 @@ def check_companion_one() -> str:
         page.evaluate("() => { const b = document.getElementById('avatar-buddy'); b.value = 'custom'; b.dispatchEvent(new Event('change', { bubbles: true })); }")
         page.keyboard.press("Escape")
         drew = wait_for(
-            lambda: re.search(r"drew (\d+) frames for \S+ in ([\d.]+) s", json.dumps(ask("/logs?limit=1000"))), 150, "the log saying the frames were drawn"
+            lambda: re.search(r"drew (\d+) frames for \S+ in ([\d.]+) s", json.dumps(ask("/logs?limit=500"))), 150, "the log saying the frames were drawn"
         )
         time.sleep(3)
         u.ShowWindow(window[0], 6)
@@ -1464,13 +1465,13 @@ def check_companion_one() -> str:
 def check_companion_late() -> str:
     """A start slower than the 10 s wait: the figure is taken when it comes, and no card is left behind (L-general-778)."""
     port = 8786
-    data = data_folder(update_choice_made=True, desktop_companion=True, close_to_tray=False)
+    data = data_folder(console_view_intro_seen=True, update_choice_made=True, desktop_companion=True, close_to_tray=False)
     with driven(data, port, "late") as (window, _, ask):
         user32().ShowWindow(window[0], 6)
         wait_for(figure_up, 90, "the late figure")
         time.sleep(5)
         need(not windows_of(title="Tessellate companion"), "the card stayed up after the figure came")
-        said = json.dumps(ask("/logs?limit=1000"))
+        said = json.dumps(ask("/logs?limit=500"))
         need("still waiting for it" in said, "the start was not late, so this proves nothing")
         need("setup failed" not in said, "the late window failed to set up")
         shot("companion-late")
@@ -1884,7 +1885,7 @@ def check_startup_times() -> str:
     A copy of this checkout follows a local "GitHub", so the pull is real and the network's part is only pip's own.
     """
     base = Path(tempfile.mkdtemp())
-    origin, app, data = base / "origin", base / "app", data_folder(update_choice_made=True, auto_update_enabled=True)
+    origin, app, data = base / "origin", base / "app", data_folder(console_view_intro_seen=True, show_console_on_startup=False, update_choice_made=True, auto_update_enabled=True)
     git(ROOT, "clone", "-q", str(ROOT), str(origin))
     git(origin, "checkout", "-q", "-B", "main")
     git(base, "clone", "-q", str(origin), str(app))
