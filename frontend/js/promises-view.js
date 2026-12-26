@@ -43,7 +43,8 @@
   function dayWords(iso) {
     const when = iso ? new Date(iso.length === 10 ? `${iso}T00:00:00` : iso) : null;
     if (!when || Number.isNaN(when.getTime())) return "";
-    return dateWords(when, { day: "numeric", month: "short" });
+    const year = when.getFullYear() === new Date().getFullYear() ? {} : { year: "numeric" };
+    return when.toLocaleDateString(undefined, { day: "numeric", month: "short", ...year });
   }
 
   //: What puts a promise back the way it was before `next` was said about it. One that a tick had settled is ticked

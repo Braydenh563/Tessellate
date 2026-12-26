@@ -506,7 +506,7 @@
     const say = (value) => {
       if (!label) return;
       label.textContent =
-        value >= max ? "All time" : `Up to ${dateWords(value)}`;
+        value >= max ? "All time" : `Up to ${new Date(value).toLocaleDateString()}`;
       //: The slider's value is milliseconds since 1970: its spoken value is the date.
       slider.setAttribute("aria-valuetext", label.textContent);
     };

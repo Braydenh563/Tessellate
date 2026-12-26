@@ -25,13 +25,13 @@
     const away = Math.round((date - new Date(now.getFullYear(), now.getMonth(), now.getDate())) / 86400000);
     if (away === 0) return "Today";
     if (away === 1) return "Tomorrow";
-    return dateWords(date, away < 7 ? { weekday: "long" } : { day: "numeric", month: "long" });
+    return date.toLocaleDateString(undefined, away < 7 ? { weekday: "long" } : { day: "numeric", month: "long" });
   }
 
   /** "28 December", with the year when one is kept; `--MM-DD` has none. */
   function words(value) {
     const [y, m, d] = value.startsWith("--") ? [0, +value.slice(2, 4), +value.slice(5)] : value.split("-").map(Number);
-    return dateWords(new Date(y || 2000, m - 1, d), { day: "numeric", month: "long", year: y ? "numeric" : undefined });
+    return new Date(y || 2000, m - 1, d).toLocaleDateString(undefined, { day: "numeric", month: "long", ...(y ? { year: "numeric" } : {}) });
   }
 
   //: The contact editor's rows: a date field; a day with no year shows this year's, with "Year not known" ticked.

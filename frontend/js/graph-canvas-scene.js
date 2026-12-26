@@ -114,7 +114,7 @@
       .map((item) => ({ text: item.textContent.trim(), colour: item.dataset.ink || GC.s.gcTokens.muted }))
       .filter((row) => row.text);
     const noteCount = s.nodes.filter((n) => !n.isGroup).length;
-    const caption = `${nounCount(noteCount, "note")} · ${dateWords(new Date(), { month: "short", day: "numeric", year: "numeric" })}`;
+    const caption = `${nounCount(noteCount, "note")} · ${new Date().toLocaleDateString(undefined, { month: "short", day: "numeric", year: "numeric" })}`;
     const around = document.querySelector("#graph-focus-chip .graph-focus-name")?.textContent.trim();
     return { canvas: out, scale: s.dpr * scale, frame: { title: around ? `Graph around ${around}` : "Graph", note: caption, legend, ground: ground.fill } };
   }

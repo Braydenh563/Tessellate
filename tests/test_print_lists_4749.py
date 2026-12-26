@@ -16,7 +16,7 @@ from pathlib import Path
 
 import pytest
 
-from tests._app_js import frontend_text, date_words_js
+from tests._app_js import frontend_text
 
 ROOT = Path(__file__).resolve().parents[1]
 SURFACES = ROOT / "frontend" / "surfaces"
@@ -64,7 +64,6 @@ global.openReminders = async () => [
 ];
 global.loadReminders = { matches: (r, q) => r.text.toLowerCase().includes(q), group: (rows) => ({ Overdue: [], Today: [rows[0]], Upcoming: rows.slice(1), Done: [] }) };
 global.$ = () => ({ value: "" });
-global.clockOptions = () => ({});
 (async () => {
   (0, eval)(fs.readFileSync(process.argv[2], "utf8"));
   const out = {};
@@ -99,7 +98,7 @@ def drawn(tmp_path_factory: pytest.TempPathFactory) -> dict:
     if not node:
         pytest.skip("needs node")
     probe = tmp_path_factory.mktemp("print-lists") / "probe.js"
-    probe.write_text(date_words_js() + "global.dateWords = dateWords;\n" + PROBE, encoding="utf-8")
+    probe.write_text(PROBE, encoding="utf-8")
     run = subprocess.run([node, str(probe), str(ROOT / "frontend" / "js" / "print-lists.js")], capture_output=True, text=True, timeout=60)
     assert run.returncode == 0, run.stderr[-800:]
     return json.loads(run.stdout)

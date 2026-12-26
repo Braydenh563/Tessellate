@@ -390,7 +390,7 @@
       ["Password", info.configured ? "Set" : "Not set yet"],
       [
         "Created",
-        info.created_at ? dateWords(info.created_at) : "Unknown",
+        info.created_at ? new Date(info.created_at).toLocaleDateString() : "Unknown",
       ],
       [
         "Private notes",

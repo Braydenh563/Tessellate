@@ -23,7 +23,7 @@ import shutil
 import subprocess
 
 import pytest
-from tests._app_js import app_js_text, date_words_js
+from tests._app_js import app_js_text
 
 
 
@@ -57,7 +57,7 @@ def _cues(rows):
     assert match, "connectionRowCues is gone"
     script = (
         "function clockOptions() { return {}; }\n"  # the 12 or 24 hour setting at auto
-        + date_words_js() + match.group(0)
+        + match.group(0)
         + f"\nconst out = connectionRowCues({json.dumps(rows)});"
         + "\nprocess.stdout.write(JSON.stringify([...out.entries()]));"
     )

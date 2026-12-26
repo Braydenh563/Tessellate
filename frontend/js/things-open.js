@@ -78,7 +78,7 @@
     open.addEventListener("click", () => (leave?.(), openThing(kind, id)));
     const when = document.createElement("span");
     when.className = "muted entity-row-sub";
-    when.textContent = [word[0].toUpperCase() + word.slice(1), at && dateWords(at, { day: "numeric", month: "short", year: "numeric" }), done && "done"].filter(Boolean).join(", ");
+    when.textContent = [word[0].toUpperCase() + word.slice(1), at && new Date(at).toLocaleDateString(undefined, { day: "numeric", month: "short", year: "numeric" }), done && "done"].filter(Boolean).join(", ");
     box.append(open, when);
     return box;
   }

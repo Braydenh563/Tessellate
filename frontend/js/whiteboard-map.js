@@ -1315,7 +1315,7 @@ function wbMapDueWords(due, start = null, time = null) {
   const say = (text) => {
     const [y, m, d] = text.split("-").map(Number);
     const day = new Date(y, m - 1, d);
-    return { day, words: dateWords(day, { day: "numeric", month: "short" }) };
+    return { day, words: day.toLocaleDateString(undefined, { day: "numeric", month: "short", ...(y !== today.getFullYear() ? { year: "numeric" } : {}) }) };
   };
   const end = say(due || start);
   const from = due && start ? say(start).words : null;

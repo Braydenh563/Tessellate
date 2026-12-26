@@ -19,7 +19,7 @@
     try {
       const before = await apiJson(`/entries/${id}`);
       const base = (before.content || "").replace(/\s+$/, "");
-      const after = `${base}\n\nOutcome (${dateWords(new Date(), { day: "numeric", month: "short", year: "numeric" })}): ${line}`;
+      const after = `${base}\n\nOutcome (${new Date().toLocaleDateString(undefined, { day: "numeric", month: "short", year: "numeric" })}): ${line}`;
       const added = after.slice(base.length);
       const put = (content) => async () => {
         await apiJson(`/entries/${id}`, { method: "PUT", body: JSON.stringify({ content }) });

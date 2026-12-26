@@ -19,7 +19,7 @@
     const now = new Date();
     const gap = Math.round((new Date(now.getFullYear(), now.getMonth(), now.getDate()) - at) / 864e5);
     if (gap === 0 || gap === 1) return lower ? ["today", "yesterday"][gap] : ["Today", "Yesterday"][gap];
-    return dateWords(at, { weekday: "short", day: "numeric", month: "short" });
+    return at.toLocaleDateString(undefined, { weekday: "short", day: "numeric", month: "short", year: at.getFullYear() === now.getFullYear() ? undefined : "numeric" });
   }
 
   function keptText(className, text, tag = "p") {

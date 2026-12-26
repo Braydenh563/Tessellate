@@ -22,7 +22,7 @@
   }
 
   function contactWhen(iso) {
-    return iso ? dateWords(iso, { day: "numeric", month: "short", year: "numeric" }) : "";
+    return iso ? new Date(iso).toLocaleDateString(undefined, { day: "numeric", month: "short", year: "numeric" }) : "";
   }
 
   /** "In 12 days, turning 37" for a field named as a birthday whose value says a day and a month, else "". A date in

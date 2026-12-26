@@ -10,7 +10,7 @@
 (() => {
   //: Side by side at most, in a week's narrow column (three left a title 6 to 27px) and in the day's wide one; the last lane says "+n more".
   const LANES = { week: 2, day: 8 };
-  const HOUR = dateWords.kept({ hour: "numeric" });
+  const HOUR = clockOptions.formatter({ hour: "numeric" });
   const QUARTER = 15;
   const MINUTE = 60000;
   //: A row with no end, or a short one, still takes the room its one line needs.
@@ -151,7 +151,7 @@
   //: A week's day head opens that day.
   function weekHead(key, day) {
     const date = timelineCalDate(key);
-    const label = `${dateWords(date, { weekday: "short" })} ${date.getDate()}`;
+    const label = `${date.toLocaleDateString(undefined, { weekday: "short" })} ${date.getDate()}`;
     const head = smallButton(label, `${timelineCal.parts.label(key, day)}: show this day`, () => {
       timelineCal.focus = key;
       timelineCal.parts.span("day");

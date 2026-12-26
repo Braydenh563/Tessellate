@@ -146,9 +146,10 @@ const prefs = {
 //: Run each schema key's `migrate` once per version bump.
 //: **One 12 or 24 hour setting for every clock** (WORLD_CLASS_PLAN 22.2): the
 //: `time_format` preference ("auto" follows the browser's region, "12", "24").
-//: Every time formatter spreads `clockOptions()` into its options, or writes
-//: with `dateWords`, which does; `tests/test_time_format.py` fails on one that
-//: does neither. One shared name (the global-scope ratchet).
+//: Every time formatter spreads `clockOptions()` into its options, or is made
+//: with `clockOptions.formatter()` (built once and again only when the setting
+//: changes); `tests/test_time_format.py` fails on one that does neither. One
+//: shared name (the global-scope ratchet), the rest hang off it.
 //: `hourCycle`, not `hour12`: `hour12: false` prints midnight as 24:00.
 function clockOptions() {
   const choice = clockOptions.choice();
@@ -167,23 +168,20 @@ clockOptions.choice = () => {
   }
 };
 
-//: **The one way a date is written** (L-general-8501). `options` names the parts,
-//: as for `Intl.DateTimeFormat`; a date in another year gets its year without
-//: being asked (`year: undefined` says no), and a time follows the 12 or 24 hour setting. The formatters are
-//: kept, so a list of rows builds one. `tests/test_date_words.py` fails on a
-//: date written any other way.
-function dateWords(value, options = {}, locale) {
-  const date = new Date(value ?? NaN);
-  if (isNaN(date)) return "";
-  const other = options.month && !("year" in options) && date.getFullYear() !== new Date().getFullYear();
-  const all = { ...options, ...(other && { year: "numeric" }), ...((options.hour || options.timeStyle) && clockOptions()) };
-  const key = `${locale}${JSON.stringify(all)}`;
-  let made = dateWords.made.get(key);
-  if (!made) dateWords.made.set(key, (made = new Intl.DateTimeFormat(locale, all)));
-  return made.format(date);
-}
-dateWords.made = new Map();
-dateWords.kept = (options) => ({ format: (day) => dateWords(day, options) });
+clockOptions.formatter = (options) => {
+  let made;
+  let madeFor;
+  return {
+    format(date) {
+      const choice = clockOptions.choice();
+      if (madeFor !== choice) {
+        made = new Intl.DateTimeFormat(undefined, { ...options, ...clockOptions() });
+        madeFor = choice;
+      }
+      return made.format(date);
+    },
+  };
+};
 
 function prefsMigrate() {
   const done = prefs.json("prefs-versions", {});

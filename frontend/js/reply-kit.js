@@ -198,7 +198,7 @@
 
   function replyMonthName(key) {
     const [year, month] = String(key).split("-").map(Number);
-    return dateWords(new Date(year, (month || 1) - 1, 1), { month: "short" });
+    return new Date(year, (month || 1) - 1, 1).toLocaleDateString(undefined, { month: "short" });
   }
 
   //: The Statistics page's own payload, all time and this week: a figure or a chart by its key, 0 where it has none.

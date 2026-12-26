@@ -88,7 +88,7 @@
         const blob = await new Promise((resolve) => item.pic.toBlob(resolve, "image/png"));
         item.object.data.url = await wbInstances.outbox.upload(new File([blob], "sketch-picture.png", { type: "image/png" }));
       }
-      const name = noteNamePlain(sketch.caption, 100) || `Sketch: ${dateWords(new Date())}`;
+      const name = noteNamePlain(sketch.caption, 100) || `Sketch: ${new Date().toLocaleDateString()}`;
       return (await wbBoardWith(name, items)) && sketch.saved();
     } catch (error) {
       return toast(error.message || voiceLine("failed", "open the sketch on a board"), true);

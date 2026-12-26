@@ -484,7 +484,7 @@ reminderDueText.whole = (from, to) => {
 reminderDueText.span = (start, end) => {
   const [from, to] = [start, end].map((at) => (at instanceof Date ? at : parseServerTime(at)));
   if (!to) return reminderDueText(from);
-  const day = (at) => dateWords(at, { weekday: "short", day: "numeric", month: "short" });
+  const day = (at) => at.toLocaleDateString(undefined, { weekday: "short", day: "numeric", month: "short" });
   const clock = (at) => at.toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit", ...clockOptions() });
   if (reminderDueText.whole(from, to)) {
     const [first, last] = [day(from), day(new Date(to - 60000))]; // midnight ends the day before
@@ -1215,8 +1215,10 @@ const VOICE = {
 //: logs while the Timeline and the reminders printed none, and 12 or 24 hours
 //: follows the locale's own rule everywhere.
 function whenText(value = new Date()) {
-  return dateWords(value, { dateStyle: "medium", timeStyle: "short" });
+  const moment = value instanceof Date ? value : new Date(value);
+  return Number.isNaN(moment.getTime()) ? "" : whenText.format.format(moment);
 }
+whenText.format = clockOptions.formatter({ dateStyle: "medium", timeStyle: "short" });
 
 function toastName(text, fallback = "it", limit = 48) {
   const flat = wikiLinks.unpictured(String(text || "")).replace(/\s+/g, " ").trim();

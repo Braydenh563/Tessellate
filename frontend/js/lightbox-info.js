@@ -35,7 +35,7 @@
 
   const infoDate = (iso) => {
     const when = new Date(iso || "");
-    return Number.isNaN(when.valueOf()) ? "" : dateWords(when, { dateStyle: "medium" });
+    return Number.isNaN(when.valueOf()) ? "" : when.toLocaleDateString(undefined, { dateStyle: "medium" });
   };
 
   //: The places a file is used, each one press away (the Library card's own chips). The viewer closes first: it covers them.
@@ -331,7 +331,7 @@
   window.openLightbox.photoFacts = (item) => {
     const out = [];
     const day = /^(\d{4})-(\d{2})-(\d{2})/.exec(item.takenAt || "");
-    if (day) out.push(["Taken", dateWords(new Date(+day[1], +day[2] - 1, +day[3]), { dateStyle: "medium" })]);
+    if (day) out.push(["Taken", new Date(+day[1], +day[2] - 1, +day[3]).toLocaleDateString(undefined, { dateStyle: "medium" })]);
     if (Number.isFinite(item.lat) && Number.isFinite(item.lon)) out.push(["Place", `${item.lat.toFixed(4)}, ${item.lon.toFixed(4)}`]);
     return out;
   };

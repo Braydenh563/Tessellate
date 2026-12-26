@@ -61,10 +61,10 @@
     renders: 0,
   };
 
-  const TIMELINE_CAL_MONTH = dateWords.kept({ month: "long", year: "numeric" });
-  const TIMELINE_CAL_LONG = dateWords.kept({ weekday: "long", day: "numeric", month: "long", year: "numeric" });
-  const TIMELINE_CAL_SHORT = dateWords.kept({ weekday: "short", day: "numeric", month: "short" });
-  const TIMELINE_CAL_TIME = dateWords.kept({ hour: "numeric", minute: "2-digit" });
+  const TIMELINE_CAL_MONTH = new Intl.DateTimeFormat(undefined, { month: "long", year: "numeric" });
+  const TIMELINE_CAL_LONG = new Intl.DateTimeFormat(undefined, { weekday: "long", day: "numeric", month: "long", year: "numeric" });
+  const TIMELINE_CAL_SHORT = new Intl.DateTimeFormat(undefined, { weekday: "short", day: "numeric", month: "short" });
+  const TIMELINE_CAL_TIME = clockOptions.formatter({ hour: "numeric", minute: "2-digit" });
 
   //: The day keys after `fromKey` through `until` (both "YYYY-MM-DD"), capped
   //: at a year like the reader (timewords `_span`).
@@ -378,7 +378,7 @@
     title.textContent = span === "year" ? first.slice(0, 4)
       : span === "day" ? TIMELINE_CAL_LONG.format(from)
       : span === "week" && to.getMonth() !== from.getMonth()
-        ? `${dateWords(from, { month: "short" })} to ${TIMELINE_CAL_MONTH.format(to)}`
+        ? `${from.toLocaleDateString(undefined, { month: "short" })} to ${TIMELINE_CAL_MONTH.format(to)}`
         : TIMELINE_CAL_MONTH.format(from);
     const name = smallButton(`${title.textContent} ph:caret-down`, "Go to another day, month or year", () => lazyScript("/js/timeline-cal-blocks.js").then((ok) => ok && timelineBlocks.jump(name)));
     name.classList.add("timeline-cal-titlebtn");
@@ -465,7 +465,7 @@
       const name = document.createElement("span");
       name.className = "timeline-cal-dow";
       name.setAttribute("aria-hidden", "true");
-      name.textContent = dateWords(new Date(2024, 0, 1 + i), { weekday: "short" });
+      name.textContent = new Date(2024, 0, 1 + i).toLocaleDateString(undefined, { weekday: "short" });
       grid.appendChild(name);
     }
     for (let i = (timelineCalDate(first).getDay() + 6) % 7; i > 0; i -= 1) {

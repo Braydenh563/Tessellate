@@ -1570,7 +1570,7 @@
       .sort((a, b) => (a.key < b.key ? 1 : a.key > b.key ? -1 : 0))
       .map((group) => ({
         key: group.key,
-        label: dateWords(group.when, { month: "long", year: "numeric" }),
+        label: group.when.toLocaleDateString(undefined, { month: "long", year: "numeric" }),
         rows: group.rows,
       }));
   };

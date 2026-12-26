@@ -213,7 +213,7 @@
       meta.appendChild(filed);
       const when = document.createElement("span");
       when.className = "entry-date";
-      when.textContent = dateWords(note.created_at);
+      when.textContent = new Date(note.created_at).toLocaleDateString();
       meta.appendChild(when);
       body.appendChild(meta);
 

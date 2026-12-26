@@ -74,7 +74,7 @@ const NOTE_TEMPLATE_CURSOR = "{{cursor}}";
 
 //: The date a template or the "/" menu writes (audit 1031 N24): the words the
 //: app uses everywhere else ("Oct 31, 2026"), not the numeric "10/31/2026".
-const stampDate = (when) => dateWords(when, { month: "short", day: "numeric", year: "numeric" });
+const stampDate = (when) => when.toLocaleDateString(undefined, { month: "short", day: "numeric", year: "numeric" });
 
 //: The rich editor mounted over `box`, or null: `noteSurfaceFor` lives in
 //: the documents bundle, which may not have arrived, and its answer is

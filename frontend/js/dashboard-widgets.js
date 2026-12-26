@@ -726,6 +726,6 @@ function dashDueWords(iso, now = new Date(), end = null) {
   const whole = end && reminderDueText.whole(due, parseServerTime(end));
   const time = whole ? "all day" : due.toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit", ...clockOptions() });
   const named = { "-1": "Yesterday", 0: "Today", 1: "Tomorrow" }[days];
-  const day = named || (days > 1 && days < 7 ? dateWords(due, { weekday: "long" }) : "");
+  const day = named || (days > 1 && days < 7 ? due.toLocaleDateString(undefined, { weekday: "long" }) : "");
   return day ? `${day}, ${time}` : whole ? reminderDueText.span(due, parseServerTime(end)) : reminderDueText(due);
 }

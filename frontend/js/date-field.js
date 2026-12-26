@@ -76,7 +76,7 @@
     const title = document.createElement("span");
     title.className = "timeline-monthpop-title";
     title.setAttribute("role", "status");
-    title.textContent = dateWords(first, { month: "long", year: "numeric" });
+    title.textContent = first.toLocaleDateString(undefined, { month: "long", year: "numeric" });
     const step = (n) => dateFieldKey(new Date(first.getFullYear(), first.getMonth() + n, 1));
     const head = document.createElement("div");
     head.className = "timeline-monthpop-head";
@@ -93,7 +93,7 @@
       const name = document.createElement("span");
       name.className = "timeline-monthpop-dow";
       name.setAttribute("aria-hidden", "true");
-      name.textContent = dateWords(new Date(2024, 0, 1 + i), { weekday: "narrow" });
+      name.textContent = new Date(2024, 0, 1 + i).toLocaleDateString(undefined, { weekday: "narrow" });
       grid.appendChild(name);
     }
     for (let i = (first.getDay() + 6) % 7; i > 0; i -= 1) grid.appendChild(document.createElement("span"));
@@ -107,7 +107,7 @@
       day.classList.toggle("is-today", key === today);
       day.classList.toggle("is-in-strip", key === picked);
       day.setAttribute("aria-pressed", key === picked ? "true" : "false");
-      day.setAttribute("aria-label", dateWords(`${key}T00:00:00`, { weekday: "long", day: "numeric", month: "long", year: "numeric" }));
+      day.setAttribute("aria-label", new Date(`${key}T00:00:00`).toLocaleDateString(undefined, { weekday: "long", day: "numeric", month: "long", year: "numeric" }));
       day.tabIndex = key === stop ? 0 : -1;
       mark?.(day, key);
       grid.appendChild(day);

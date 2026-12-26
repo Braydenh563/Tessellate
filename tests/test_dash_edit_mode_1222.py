@@ -13,7 +13,7 @@ import subprocess
 
 import pytest
 
-from tests._app_js import frontend_text, with_pieces, date_words_js
+from tests._app_js import frontend_text, with_pieces
 from tests._css_paths import css_text
 
 DASH = with_pieces("dashboard.js")
@@ -116,7 +116,7 @@ def test_activity_says_one_thing_once():
 )
 def test_a_reminder_near_now_is_said_by_its_day(due, said):
     words = _function(WIDGETS, "dashDueWords").replace("(undefined,", '("en-US",')
-    stubs = 'const parseServerTime = (t) => (t ? new Date(t) : null), clockOptions = () => ({}), reminderDueText = () => "in full";' + date_words_js("en-US")
+    stubs = 'const parseServerTime = (t) => (t ? new Date(t) : null), clockOptions = () => ({}), reminderDueText = () => "in full";'
     got = _node(f'{stubs}{words}\nconsole.log(JSON.stringify(dashDueWords("{due}", new Date("2026-06-10T12:00:00Z"))))')
     assert got.replace("\u202f", " ") == said
 

@@ -193,7 +193,7 @@
   //: Written `into` the row, and the page's head: the facts, then the note that holds it as a way there. A private note is said, never named.
   function recordingFacts(rec, into) {
     const when = parseServerTime(rec.created_at) || new Date(rec.created_at);
-    const facts = [dateWords(when, { day: "numeric", month: "short", year: "numeric" }), meetingClockText(rec.duration_ms), recordingTranscriptState(rec)].filter(Boolean);
+    const facts = [when.toLocaleDateString(undefined, { day: "numeric", month: "short", year: "numeric" }), meetingClockText(rec.duration_ms), recordingTranscriptState(rec)].filter(Boolean);
     if (rec.derived === "enhanced") facts.push("enhanced");
     else if (rec.derived === "overview" || rec.derived === "brief") facts.push(rec.derived);
     else if (rec.source_id) facts.push("trimmed");

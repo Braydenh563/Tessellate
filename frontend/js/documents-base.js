@@ -285,7 +285,7 @@
     const next = smallButton("ph:caret-right", "Next month", () => step(1));
     prev.classList.add("icon-only");
     next.classList.add("icon-only");
-    const title = dateWords(Date.UTC(state.year, state.month, 1), { month: "long", year: "numeric", timeZone: "UTC" });
+    const title = new Date(Date.UTC(state.year, state.month, 1)).toLocaleString(undefined, { month: "long", year: "numeric", timeZone: "UTC" });
     nav.append(prev, el("strong", "db-month-name", title), next);
     const byDay = new Map();
     let dated = 0;

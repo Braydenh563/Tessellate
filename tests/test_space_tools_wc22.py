@@ -22,7 +22,7 @@ from pathlib import Path
 
 import pytest
 
-from tests._app_js import app_js_text, date_words_js
+from tests._app_js import app_js_text
 
 ROOT = Path(__file__).resolve().parents[1]
 JS = ROOT / "frontend" / "js"
@@ -143,7 +143,6 @@ def _node_fill(template: str, space_name: str) -> str:
         "const activeSpaceId = () => 'work';\n"
         #: The 24-hour setting is read in the page (prefs.js); the harness fills only the weekday and the space.
         "const clockOptions = () => ({});\n"
-        + date_words_js() +
         "const document = { getElementById: () => null };\n"
         + stamp + fn
         + f"process.stdout.write(noteTemplateText({json.dumps(template)}));\n"

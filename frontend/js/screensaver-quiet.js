@@ -216,7 +216,7 @@
       const to = age < 0.5 ? 0.5 : 0;
       name.textContent = moonName(age);
       lit.textContent = `${Math.round(50 - 50 * Math.cos(age * TAU))}% lit`;
-      next.textContent = `${to ? "Full" : "New"} on ${dateWords(moonNext(now.getTime(), to), { weekday: "long", day: "numeric", month: "long" })}`;
+      next.textContent = `${to ? "Full" : "New"} on ${new Date(moonNext(now.getTime(), to)).toLocaleDateString([], { weekday: "long", day: "numeric", month: "long" })}`;
     });
   }
 
@@ -306,7 +306,7 @@
       el.dataset.face = names[at % names.length];
       ctx.clearRect(0, 0, size, size);
       FACES[el.dataset.face](ctx, size, now, kit.tint(PALE));
-      date.textContent = dateWords(now, { weekday: "long", day: "numeric", month: "long" });
+      date.textContent = now.toLocaleDateString([], { weekday: "long", day: "numeric", month: "long" });
     }, false);
   }
 
@@ -329,7 +329,7 @@
     ctx.fillText(String(now.getDate()), n / 2, n * 0.535);
     ctx.font = `400 ${n * 0.045}px system-ui, sans-serif`;
     ctx.fillStyle = css(ink, 0.75);
-    ctx.fillText(dateWords(now, { month: "long" }), n / 2, n * 0.61);
+    ctx.fillText(now.toLocaleDateString([], { month: "long" }), n / 2, n * 0.61);
     ctx.fillStyle = css(ink, 0.5);
     const left = count - today - 1;
     ctx.fillText(left ? `${left} ${left === 1 ? "day" : "days"} to go` : "The last day", n / 2, n * 0.675);

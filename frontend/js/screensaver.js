@@ -68,7 +68,7 @@
     const paint = () => {
       const now = new Date();
       time.textContent = now.toLocaleTimeString([], { hour: "numeric", minute: "2-digit", ...clockOptions() });
-      date.textContent = dateWords(now, { weekday: "long", day: "numeric", month: "long" });
+      date.textContent = now.toLocaleDateString([], { weekday: "long", day: "numeric", month: "long" });
       //: Read inside a frame, while the picture is still there to read.
       kit.read = read;
       if (run.quiet) kit.once?.();

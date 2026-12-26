@@ -13,8 +13,6 @@ import json
 import shutil
 import subprocess
 from datetime import datetime
-
-from tests._app_js import date_words_js
 from pathlib import Path
 from tests._js_scope import unwrapped
 
@@ -88,7 +86,6 @@ def _labels(pairs: list[tuple[str, str]]) -> list[str]:
     head = source[: source.index("//: Put (or take away)")]
     script = (
         "function clockOptions() { return {}; }  // the 12 or 24 hour setting at auto\n"
-        + date_words_js() +
         "const parseServerTime = (s) => { const d = new Date(/[Zz]$|[+-]\\d{2}:?\\d{2}$/.test(s) ? s : s + 'Z'); return Number.isNaN(d.getTime()) ? null : d; };\n"
         + head
         + f"\nconst pairs = {json.dumps(pairs)};\n"

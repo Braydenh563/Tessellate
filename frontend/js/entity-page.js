@@ -21,7 +21,7 @@
   }
 
   function entityWhen(iso) {
-    return iso ? dateWords(iso, { day: "numeric", month: "short", year: "numeric" }) : "";
+    return iso ? new Date(iso).toLocaleDateString(undefined, { day: "numeric", month: "short", year: "numeric" }) : "";
   }
 
   //: B4's stamp, in the night shift's words (dash-night.js, the Tensions
@@ -227,7 +227,7 @@
     const head = document.createElement("p");
     head.className = "entity-date";
     const when = document.createElement("strong");
-    when.textContent = dateWords(new Date(year, m - 1, 1), { month: "long", year: "numeric" });
+    when.textContent = new Date(year, m - 1, 1).toLocaleDateString(undefined, { month: "long", year: "numeric" });
     const count = document.createElement("span");
     count.className = "muted";
     count.textContent = ` ${nounCount(month.count, "note")}`;

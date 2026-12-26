@@ -7,7 +7,7 @@ functions run in node under a fixed clock (12 Nov 2026, 10:00)."""
 
 from __future__ import annotations
 
-from tests._app_js import frontend_text, date_words_js
+from tests._app_js import frontend_text
 import json
 import shutil
 import subprocess
@@ -28,7 +28,7 @@ def _run(expr: str) -> object:
     if not node:
         pytest.skip("node is not installed")
     code = MAP_JS[MAP_JS.index("function wbMapMarkerParts") : MAP_JS.index("//: The row before the label.")]
-    out = subprocess.run([node, "-e", CLOCK + "const clockOptions = () => ({}); const WB_MAP_MARKERS_MAX = 6; const WB_MAP_MARKER_ICON_NAMES = new Map();\n" + date_words_js() + code + f"\nconsole.log(JSON.stringify({expr}));"], capture_output=True, text=True, timeout=30, check=True)
+    out = subprocess.run([node, "-e", CLOCK + "const clockOptions = () => ({}); const WB_MAP_MARKERS_MAX = 6; const WB_MAP_MARKER_ICON_NAMES = new Map();\n" + code + f"\nconsole.log(JSON.stringify({expr}));"], capture_output=True, text=True, timeout=30, check=True)
     return json.loads(out.stdout)
 
 

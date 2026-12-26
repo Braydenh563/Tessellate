@@ -78,7 +78,7 @@
   function dateWords(now, choice) {
     const order = prefsCache?.date_order;
     const locale = choice === "numeric" && order === "day" ? "en-GB" : choice === "numeric" && order === "month" ? "en-US" : [];
-    return dateWords(now, DATE_WORDS[choice] || DATE_WORDS.long, locale);
+    return now.toLocaleDateString(locale, DATE_WORDS[choice] || DATE_WORDS.long);
   }
 
   function paint(timeEl, dateEl, now) {

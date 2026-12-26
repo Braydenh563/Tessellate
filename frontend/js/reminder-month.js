@@ -11,7 +11,7 @@
   const state = { month: "", picked: dayKey(new Date()), today: dayKey(new Date()), drawn: "" };
   state.month = `${state.picked.slice(0, 7)}-01`;
 
-  const dayName = (key, options) => dateWords(`${key}T00:00:00`, options);
+  const dayName = (key, options) => new Date(`${key}T00:00:00`).toLocaleDateString(undefined, options);
   const openRows = () => (appState.get("reminders") || []).filter((r) => !r.done && r.due_at);
 
   function byDay(rows) {

@@ -10,7 +10,7 @@ import shutil
 import subprocess
 
 import pytest
-from tests._app_js import documents_text, date_words_js
+from tests._app_js import documents_text
 
 needs_node = pytest.mark.skipif(shutil.which("node") is None, reason="node is not installed")
 
@@ -27,7 +27,7 @@ def _run(steps: str) -> dict:
         _function(source, head)
         for head in ("function docIsUntouched(", "async function docDropIfUntouched(", "function docTemplateFill(", "async function createDocument(")
     )
-    script = date_words_js() + (
+    script = (
         """
 let currentDoc = { id: 7, title: "Weekly plan" };
 let docs = [currentDoc], text = "", titleValue = "Weekly plan", creatingDocument = null;

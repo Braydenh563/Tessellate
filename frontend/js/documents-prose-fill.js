@@ -40,13 +40,13 @@ function docIsoDay(now) {
 //: which is the point; the tests pass one so the answer is fixed.
 function docFillDate(kind, now, locale) {
   const loc = locale || undefined;
-  if (kind === "today") return dateWords(now, { year: "numeric", month: "long", day: "numeric" }, loc);
-  if (kind === "date") return dateWords(now, { year: "numeric", month: "2-digit", day: "2-digit" }, loc);
+  if (kind === "today") return now.toLocaleDateString(loc, { year: "numeric", month: "long", day: "numeric" });
+  if (kind === "date") return now.toLocaleDateString(loc, { year: "numeric", month: "2-digit", day: "2-digit" });
   if (kind === "time") return now.toLocaleTimeString(loc, { hour: "numeric", minute: "2-digit", ...clockOptions() });
   if (kind === "now") {
-    return dateWords(now, {
-      year: "numeric", month: "long", day: "numeric", hour: "numeric", minute: "2-digit",
-    }, loc);
+    return now.toLocaleString(loc, {
+      year: "numeric", month: "long", day: "numeric", hour: "numeric", minute: "2-digit", ...clockOptions(),
+    });
   }
   return docIsoDay(now);
 }

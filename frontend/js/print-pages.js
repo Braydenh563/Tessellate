@@ -508,7 +508,7 @@
   //: until it is asked for, so a long document's preview costs one sheet at a time.
   function build(live, setup, { title = "", date = new Date(), columns = 1 } = {}) {
     const box = sheetOf(setup);
-    const job = { setup, box, date: dateWords(date, { dateStyle: "long" }), count: 0 };
+    const job = { setup, box, date: date.toLocaleDateString([], { dateStyle: "long" }), count: 0 };
     Object.assign(job, compose(live, setup, { title, date: job.date, columns }));
     const { flow } = job;
     Object.assign(flow.dataset, { font: setup.font, images: setup.images });

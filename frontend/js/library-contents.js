@@ -256,7 +256,7 @@ function contentsSectionLabel(key) {
   if (contentsMode !== "date" || key === "Undated") return key;
   const [year, month] = key.split("-");
   const when = new Date(Number(year), Number(month) - 1, 1);
-  return dateWords(when, { month: "long", year: "numeric" });
+  return when.toLocaleDateString(undefined, { month: "long", year: "numeric" });
 }
 
 //: Topic id to its heading. Two topics can be found under one name (two
@@ -390,7 +390,7 @@ function contentsNoteMark(entry) {
 }
 
 //: Made once, not per row (DESIGN.md, "A long list").
-const CONTENTS_DAY = dateWords.kept({ day: "numeric", month: "short" });
+const CONTENTS_DAY = new Intl.DateTimeFormat(undefined, { day: "numeric", month: "short" });
 
 //: The facts a row says, leaving out the one its group already says: under a
 //: category the row does not repeat it, under a month it gives the day.

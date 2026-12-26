@@ -11,7 +11,7 @@ assistant panel's contracts. The UI itself is measured by
 """
 
 from __future__ import annotations
-from tests._app_js import frontend_text, date_words_js
+from tests._app_js import frontend_text
 
 import json
 import re
@@ -41,7 +41,6 @@ def _templates() -> list[dict]:
     fill_end = source.index("\n}\n", fill_start) + 3
     script = (
         "const docNextName = () => 'Untitled document 1';\nconst clockOptions = () => ({});\n"
-        + date_words_js()
         + source[start:end]
         + source[fill_start:fill_end]
         + "console.log(JSON.stringify(DOC_TEMPLATES.map((t) => ({...t, filled: docTemplateFill(t)}))));"
@@ -962,7 +961,6 @@ def test_a_template_fills_the_time_and_places_the_cursor():
     fill_end = source.index("\n}\n", fill_start) + 3
     script = (
         "const docNextName = () => 'Untitled document 1';\nconst clockOptions = () => ({});\n"
-        + date_words_js()
         + source[fill_start:fill_end]
         + "const a = docTemplateFill({id:'t', title:'T', content:'# {{title}}\\nAt {{time}}\\n\\n{{cursor}}end'});"
         + "const b = docTemplateFill({id:'t', title:'T', content:'plain'});"

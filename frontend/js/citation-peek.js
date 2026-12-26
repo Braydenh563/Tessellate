@@ -363,7 +363,7 @@
   const PEEKED = /^#\/(docs|library\/(board|image|file|recording)|(reminders|notes\/goals|library\/links|library\/contacts))\/(\d+)$/;
   const ROW_KINDS = { reminders: "reminder", "notes/goals": "goal", "library/links": "bookmark", "library/contacts": "contact" };
 
-  const dayWords = (value) => (value ? dateWords(value, { day: "numeric", month: "long", year: "numeric" }) : "");
+  const dayWords = (value) => (value ? new Date(value).toLocaleDateString(undefined, { day: "numeric", month: "long", year: "numeric" }) : "");
   const joined = (mark, ...parts) => parts.filter(Boolean).join(mark);
 
   //: A reminder, a goal, a saved link and a contact have no page: the card reads the row, and its door opens the list at it.

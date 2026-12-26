@@ -730,7 +730,7 @@
         meta.className = "muted learned-meta";
         const on = item.confirmed_on ? new Date(`${item.confirmed_on}T12:00:00`) : null;
         //: Day then month, as the line itself says it ("as you told me on 5 November").
-        meta.append(on ? `Confirmed ${on.getDate()} ${dateWords(on, { month: "long" })}` : "Confirmed by you");
+        meta.append(on ? `Confirmed ${on.getDate()} ${on.toLocaleDateString(undefined, { month: "long" })}` : "Confirmed by you");
         if (item.subject) meta.append(`, about ${item.subject}`);
         const notes = item.notes || [];
         notes.slice(0, 5).forEach((note, i) => {

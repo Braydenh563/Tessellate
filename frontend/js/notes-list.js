@@ -702,7 +702,8 @@ function attachmentFacts(meta, ext, spec) {
   const day = (iso) => {
     const date = new Date(iso);
     if (!iso || Number.isNaN(date.getTime())) return "";
-    return dateWords(date, { day: "numeric", month: "short" });
+    const year = date.getFullYear() === new Date().getFullYear() ? undefined : "numeric";
+    return date.toLocaleDateString(undefined, { day: "numeric", month: "short", year });
   };
   const write = (size, added) => {
     const parts = [ext ? ext.toUpperCase() : "File", formatFileSize(size), spec.staged ? "attaches on save" : day(added)];

@@ -30,7 +30,7 @@
       card.append(top, name);
       const share = Math.round((row.share || 0) * 100);
       card.appendChild(Kit.replyMeter(row.share || 0, `${share}% of your notes`));
-      const when = row.newest ? dateWords(`${row.newest}T00:00:00`, { month: "short", day: "numeric", year: "numeric" }) : "";
+      const when = row.newest ? new Date(`${row.newest}T00:00:00`).toLocaleDateString(undefined, { month: "short", day: "numeric", year: "numeric" }) : "";
       if (when) {
         const line = document.createElement("span");
         line.className = "muted reply-stat-line";

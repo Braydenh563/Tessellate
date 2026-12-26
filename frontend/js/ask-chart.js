@@ -98,10 +98,10 @@
   function askChartLabel(chart, label) {
     if (chart.by === "month") {
       const [y, m] = label.split("-").map(Number);
-      return dateWords(new Date(y, m - 1, 1), { month: "short", year: "2-digit" });
+      return new Date(y, m - 1, 1).toLocaleDateString(undefined, { month: "short", year: "2-digit" });
     }
     if (chart.by === "day" || chart.by === "week") {
-      return dateWords(`${label}T00:00:00`, { day: "numeric", month: "short" });
+      return new Date(`${label}T00:00:00`).toLocaleDateString(undefined, { day: "numeric", month: "short" });
     }
     if (chart.by === "weekday") return label.slice(0, 3);
     if (chart.by === "hour") return label.slice(0, 2);
@@ -115,9 +115,9 @@
     let when = row.label;
     if (chart.by === "month") {
       const [y, m] = row.label.split("-").map(Number);
-      when = dateWords(new Date(y, m - 1, 1), { month: "long", year: "numeric" });
+      when = new Date(y, m - 1, 1).toLocaleDateString(undefined, { month: "long", year: "numeric" });
     } else if (chart.by === "day" || chart.by === "week") {
-      when = dateWords(`${row.label}T00:00:00`, { day: "numeric", month: "long", year: "numeric" });
+      when = new Date(`${row.label}T00:00:00`).toLocaleDateString(undefined, { day: "numeric", month: "long", year: "numeric" });
     }
     if (row.text) return `${when}: ${row.text}`;
     const [one, many] = chart.unit || ["note", "notes"];
@@ -362,7 +362,7 @@
     const found = /^(\d{4})-(\d{2})(?:-(\d{2}))?$/.exec(String(label));
     if (!found) return label;
     const at = new Date(Date.UTC(+found[1], +found[2] - 1, +(found[3] || 1)));
-    return dateWords(at, { timeZone: "UTC", day: found[3] ? "numeric" : undefined, month: "short", year: "numeric" });
+    return at.toLocaleDateString(undefined, { timeZone: "UTC", day: found[3] ? "numeric" : undefined, month: "short", year: "numeric" });
   }
 
   //: A chart as a file: its title, axis names, key and values drawn with it (chart-picture.js, loaded on the first save).

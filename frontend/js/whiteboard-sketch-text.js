@@ -340,7 +340,7 @@
   //: drag shows it live; `%width%` and `%height%` are the item's box, rounded.
   function wbPlaceholderBuiltins(kind, item, groupEl) {
     return (name) => {
-      if (name === "date") return dateWords(new Date(), { dateStyle: "medium" });
+      if (name === "date") return new Date().toLocaleDateString(undefined, { dateStyle: "medium" });
       if (name === "length") return wbLinkLength(groupEl?.querySelector(".sketch-hitbox")?.getAttribute("d")) || "";
       const box = wbItemBBox(kind, item);
       if (!box) return "";

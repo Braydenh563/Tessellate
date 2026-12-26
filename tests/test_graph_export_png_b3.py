@@ -13,4 +13,4 @@ def test_the_page_colour_is_laid_behind_after_the_map_is_drawn() -> None:
 
 
 def test_the_caption_date_is_written_out() -> None:
-    assert 'dateWords(new Date(), { month: "short", day: "numeric", year: "numeric" })' in _function(CANVAS, "gcExportPng")
+    assert 'toLocaleDateString(undefined, { month: "short", day: "numeric", year: "numeric" })' in _function(CANVAS, "gcExportPng")

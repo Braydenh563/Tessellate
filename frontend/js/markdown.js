@@ -617,7 +617,7 @@ function mdDocumentCard(doc, name = "", plain = false) {
   if (doc && Number.isFinite(doc.words)) bits.push(nounCount(doc.words, "word"));
   if (doc && doc.updated_at) {
     const when = new Date(doc.updated_at);
-    if (!Number.isNaN(when.getTime())) bits.push(`edited ${dateWords(when)}`);
+    if (!Number.isNaN(when.getTime())) bits.push(`edited ${when.toLocaleDateString()}`);
   }
   facts.textContent = bits.join(" · ");
   text.append(title, facts);
