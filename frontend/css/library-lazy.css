@@ -5791,15 +5791,6 @@ mark.text-highlight-yellow { background: var(--warn-soft); }
   fill: var(--accent);
 }
 
-/* While placeholders are up the grid keeps the tile layout whichever kind is
-   chosen: a press on Files before the first answer flipped the six
-   placeholders from a grid to a column (a shift of 0.44). */
-.library-image-grid.library-file-rows[aria-busy="true"] {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(11rem, 1fr));
-  gap: var(--space-6);
-}
-
 .whiteboard-container.wb-space-pan > .wb-pan-shield {
   display: block;
   cursor: grab;

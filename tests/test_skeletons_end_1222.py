@@ -116,3 +116,14 @@ def test_the_shared_functions():
 """
     )
     assert out == {"shown": 3, "outlived": 0, "again": 3, "failed": 0, "knownEmpty": 0, "busy": True, "filledAgain": 1}
+
+
+#: Who may build a placeholder by hand: the one list helper, a page's outline, and the file pane's (no list of rows).
+HAND_DRAWN = {"notes-list-view.js": 1, "navigation-tabs.js": 1, "library-docs-images.js": 1}
+
+
+def test_no_list_draws_a_placeholder_of_its_own():
+    """Source read: a new list that draws its own bars has no memory of its rows (owner, 2026-12-25)."""
+    draws = re.compile(r"""(className\s*=\s*|classList\.add\(|class=)["'`]skeleton\b""")
+    found = {path.name: len(draws.findall(path.read_text(encoding="utf-8"))) for path in sorted(JS_DIR.glob("*.js"))}
+    assert {name: n for name, n in found.items() if n} == HAND_DRAWN, "draw it with `showSkeletons`"

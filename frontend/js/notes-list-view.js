@@ -762,7 +762,7 @@ function showSkeletons(container, count = 3, tag = "div", work = null) {
   container.setAttribute("aria-busy", "true");
   work?.then(end, end);
   if (seen?.[3] === activeSpaceId()) return; //: empty last time: its empty state comes with the answer
-  const boxes = Array.isArray(seen?.[1]) ? seen[1] : null;
+  const boxes = seen?.[1]?.length ? seen[1] : null;
   for (let i = 0; i < (boxes?.length || count); i++) {
     const el = document.createElement(tag);
     el.className = "skeleton";

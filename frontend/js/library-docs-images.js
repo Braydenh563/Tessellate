@@ -525,6 +525,8 @@ const LIBRARY_MEDIA_COPY = {
 
 function setLibraryMediaKind(kind) {
   libraryMediaKind = kind === "files" ? "files" : "images";
+  //: Placeholders still up are the other kind's shape: the render draws its own.
+  clearSkeletons($("library-images-grid"));
   //: The view toggle only means something on Files, so it appears and
   //: disappears with the sub-tab, see `applyLibraryMediaView`.
   applyLibraryMediaView();
