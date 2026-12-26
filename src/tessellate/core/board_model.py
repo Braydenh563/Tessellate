@@ -79,12 +79,13 @@ BOARD_LAYOUTS = {
 }
 DEFAULT_BOARD_LAYOUT = "free"
 #: **A map made from text starts laid out** (audit FEAT-05, 2026-10-05). The
-#: import and the accepted AI proposal used the board default, Free, while a
-#: map made by hand (`createNewBoard`) and the AI's `create_mindmap` start in
-#: tree-right: so the first Tab on an imported map piled new topics onto old
-#: ones, 240 overlapping pairs over 101 topics. One default for every map
-#: door.
-DEFAULT_MAP_LAYOUT = "tree-right"
+#: import and the accepted AI proposal used the board default, Free: the first
+#: Tab on an imported map piled new topics onto old ones, 240 overlapping
+#: pairs over 101 topics. One default for every map door, and it grows both
+#: ways from the centre (L-mindmap-6654): 30 topics at 1440px are all in view
+#: at 113% that way, 20 of 30 at 65% to the right only. A phone lays a new map
+#: out rightward instead (`wbNewMapLayout`), and a saved map keeps its own.
+DEFAULT_MAP_LAYOUT = "tree-both"
 
 #: **The map's own theme** (MINDMAP_PLAN.md §13e, the owner: "the
 #: customisation features are lacking severely"). §13.4 measured the gap
@@ -124,6 +125,7 @@ MAP_THEME_FIELDS: dict[str, frozenset | type] = {
     "shape": frozenset({"pill", "rect", "ellipse", "none", "circle", "hexagon", "diamond", "cloud", "chevron", "underline"}),
     "spine": frozenset({"dashed", "none", "solid"}),
     "edge_style": frozenset({"curve", "elbow", "straight"}),
+    "edge_line": frozenset({"tapered", "even", "dotted", "dashed", "double", "hand"}),
     "edge_dashed": bool,
     "edge_width": frozenset({"thin", "thick"}),
     "edge_arrow": frozenset({"on", "off"}),
@@ -854,7 +856,19 @@ class WhiteboardObjectData(BaseModel):
     #: is what an unset value means, so a map made before these existed draws
     #: exactly as it did.
     edge_style: str | None = Field(default=None, pattern="^(curve|elbow|straight)$")
+    #: **The line's style** (L-mindmap-8501), and what an older map's
+    #: `edge_dashed` is read as when this says nothing.
+    edge_line: str | None = Field(default=None, pattern="^(tapered|even|dotted|dashed|double|hand)$")
     edge_dashed: bool | None = None
+    #: **The style of every line in this topic's branch**, its own included:
+    #: the words of the four fields a line has, in any order ("elbow dotted").
+    #: One string, so it is one Undo step and rides whole in every export.
+    branch_line: str | None = Field(
+        default=None,
+        max_length=60,
+        pattern="^(curve|elbow|straight|tapered|even|dotted|dashed|double|hand|thin|normal|thick|on|off)"
+        "( (curve|elbow|straight|tapered|even|dotted|dashed|double|hand|thin|normal|thick|on|off)){0,3}$",
+    )
     #: **How heavy that line is, and whether it ends in a head**
     #: (MINDMAP_PLAN.md item 177: "connection line styles: per-branch
     #: thickness, dash and arrowhead, managed from the map strip rather than

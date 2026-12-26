@@ -512,18 +512,18 @@
   }
 
   //: A map opens at 1:1 on its root, never fitted (owner, 2026-12-21;
-  //: L-ui-modernisation-480). A phone takes 0.55 instead (owner, 2026-12-22,
-  //: L-mindmap-2191): at 1:1 it showed the root and none of its branches.
+  //: L-ui-modernisation-480). A phone takes 0.75 instead: at 1:1 it showed the root and none of its
+  //: branches (owner, 2026-12-22, L-mindmap-2191), and at 0.55 its words stood 8px tall (L-mindmap-6652).
   function wbMapFrameScales(container) {
     const phone = container.clientWidth <= WB_MAP_PHONE_MAX_WIDTH;
-    return { open: phone ? 0.55 : 1, pad: phone ? 16 : 64, phone };
+    return { open: phone ? 0.75 : 1, pad: phone ? 16 : 64, phone };
   }
 
-  //: Does this map read fitted on a phone (L-mindmap-52)? Only one whose fit
-  //: scale is 0.5 or more: a wide template takes the phone frame on its root.
-  function wbMapFitsPhone(bounds, free, pad) {
+  //: Does this map read fitted, at `floor` or more (L-mindmap-52)? A wide or a very big one takes the frame
+  //: on its root instead: fitted, a 250-topic map stood at 10% with words 1.4px (L-mindmap-6653).
+  function wbMapFitReads(bounds, free, pad, floor) {
     const k = Math.min((free.right - free.left - pad * 2) / Math.max(bounds.width, 1), (free.bottom - free.top - pad * 2) / Math.max(bounds.height, 1));
-    return k >= 0.5;
+    return k >= floor;
   }
 
   //: **Frame a map when it opens**, rather than leaving the canvas wherever the
@@ -548,7 +548,7 @@
     }
     //: Not a fit: a panel opening or a resize must not refit this view
     //: (`wbRefitIfFitted` skips it), so a view the person panned stays put.
-    if (scales.phone && wbMapFitsPhone(bounds, wbFreeArea(container), scales.pad)) {
+    if (scales.phone && wbMapFitReads(bounds, wbFreeArea(container), scales.pad, scales.open)) {
       wbZoomToFit({ animate: false, padding: scales.pad, refit: false });
       return;
     }
@@ -576,6 +576,13 @@
       else if (rLo < start || rHi > start + span) start = middle;
       return a0 - start * k;
     };
+    //: A map that fits whole is simply centred; the edge rule is for one that does not, and it left a small
+    //: both-ways map under the toolbar with the screen empty beneath it (201px high at 1100x900).
+    const mid = (lo, hi, a0, a1) => (a0 + a1 - (lo + hi) * k) / 2;
+    const fits = (lo, hi, a0, a1) => (hi - lo) * k <= a1 - a0 - 2 * pad;
+    if (!phone && fits(bounds.minX, bounds.maxX, free.left, free.right) && fits(bounds.minY, bounds.maxY, free.top, free.bottom)) {
+      return { k, x: mid(bounds.minX, bounds.maxX, free.left, free.right), y: mid(bounds.minY, bounds.maxY, free.top, free.bottom) };
+    }
     return {
       k,
       x: axis(bounds.minX, bounds.maxX, rootBox.minX, rootBox.maxX, free.left, free.right),
@@ -793,4 +800,5 @@
   wbItemBBox.framedPorts = wbItemFramedPorts;
   wbItemBBox.anchorBox = wbAnchorBox;
   Object.assign(window, { wbGroupChain, wbTopGroup, wbNewGroupId, wbCommonGroupPrefix, wbItemsWithGroupPrefix, wbGroupSelection, wbGroupButtonState, wbSyncGroupButtons, wbUngroupSelection, wbItemElement, wbItemBBox, wbContentBounds, wbFreeArea, wbSameView, wbRefitIfFitted, wbZoomToFit, wbZoomAnchor, wbZoomStep, wbBoardHasFocus, wbZoomKey, wbZoomTo100, wbZoomToSelection, wbFrameMapOnOpen, wbFrameBoardOnOpen, wbRestoreOrFrameBoard, wbFoldNativeScroll, wbCenterOn, wbQueueReveal });
+  Object.assign(window, { wbMapFitReads, wbMapFrameScales });
 })();
