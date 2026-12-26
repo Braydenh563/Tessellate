@@ -10309,6 +10309,12 @@ li:has(> .check-row) + li:has(> .check-row) > .check-row {
   min-height: 1.2em;
   margin-bottom: var(--space-2);
 }
+/* The answer to a typed question sits on the same inset as the count above it, never against the card's edge. */
+.finder-answer {
+  margin: 0;
+  padding: 0 var(--card-pad-x) var(--space-2);
+  align-items: baseline;
+}
 .finder-results {
   /* `min-height: 0`, or this flex child refuses to shrink below its content
      and the card's ceiling does nothing. `flex: 1` so the list, not the card,

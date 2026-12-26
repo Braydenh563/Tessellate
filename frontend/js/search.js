@@ -110,7 +110,7 @@ async function finderSearch(append = false) {
     const got = await apiJson(`/read/answer?q=${encodeURIComponent(query)}&tz_offset_minutes=${-new Date().getTimezoneOffset()}`, { silent: true }).catch(() => null);
     if (run !== finderState.run || !got || !got.answer) return;
     const text = document.createElement("span");
-    text.textContent = got.answer.text;
+    appendInline(text, got.answer.text);
     line.appendChild(text);
     const id = (got.answer.sources || [])[0];
     if (id) {
