@@ -1,0 +1,92 @@
+<!doctype html><meta charset=utf-8><!-- shots: home note ask library phone note.dark phone-note -->
+<link rel=stylesheet href=fonts.css><script src=data.js></script>
+<style>
+:root{--bg:#d6e2ea;--c:#fff;--ink:#16222b;--soft:#40525f;--red:#a81d17;--rule:#8ea4b2;--hl:#f8dcd8}
+[data-theme=dark]{--bg:#141c22;--c:#22303a;--ink:#e3eaee;--soft:#a3b5c1;--red:#ff9086;--rule:#4a5e6b;--hl:#5a2b2a}
+body{background:var(--bg);color:var(--ink);font:400 15.6px/1.42 Newsreader;font-optical-sizing:auto}
+.run{position:absolute;left:40px;right:40px;top:14px;height:34px;display:flex;gap:26px;font:500 14.5px/34px Schibsted;border-bottom:1px solid var(--rule);white-space:nowrap}
+.run .on{font-weight:800;box-shadow:0 3px 0 var(--red)}.run .g{flex:1}.run .s{color:var(--soft)}
+.half{position:absolute;top:62px;bottom:16px;overflow:hidden;hyphens:auto;text-align:justify}
+.half p{margin:0 0 9px}.half .b{float:right}.half .sp{width:0}
+.L{left:40px;width:636px}.R{left:690px;width:636px}
+.L .b,.L .sp{float:right;clear:right}.R .b,.R .sp{float:left;clear:left}
+.half b{font:700 14.2px/1 Schibsted;color:var(--red);margin-right:3px}
+.half i{color:var(--soft)}.half u{text-decoration:none;background:var(--hl)}
+.half h4{font:700 14px/1.3 Schibsted;margin-bottom:7px}
+.ctr{position:absolute;background:var(--c);font:500 20.5px/1.5 Schibsted;padding:32px 38px}
+.ctr h1{font:800 34px/1.12 Schibsted;letter-spacing:-.02em;margin-bottom:16px}.ctr p{margin-bottom:14px}
+.ctr sup{font:700 14px/0 Schibsted;color:var(--red);margin-left:2px}.ctr .m{font-size:14.5px;color:var(--soft);font-weight:500}
+.ix{position:absolute;top:66px;left:40px;right:40px;bottom:20px;columns:6;column-gap:22px;column-fill:auto;font-size:14.6px;line-height:1.34}
+.ix div{padding-left:14px;text-indent:-14px;break-inside:avoid}.ix .sub{padding-left:28px}.ix .L0{font:800 21px/1.2 Schibsted;color:var(--red);margin:7px 0 2px;padding:0;text-indent:0;break-after:avoid}.ix span{color:var(--soft);font-feature-settings:"onum"}
+.ix .open{background:var(--c);margin:5px -9px;padding:8px 9px 9px;text-indent:0}.ix .open p{text-indent:0;margin-top:6px}
+.ph .run{left:20px;right:20px;top:36px}.ph .half{position:static}
+.gl{position:absolute;left:20px;right:20px;font-size:16.5px;line-height:1.4}.gl p{margin-bottom:8px}.gl b{font:700 15px/1 Schibsted;color:var(--red)}.gl i{color:var(--soft)}
+</style><body lang=en><script src=base.js></script><script>
+const run=(on,r)=>`<div class=run>${(PH?['Today','Index','Coming','Atlas']:['Today','Notes','Index','Coming','Years','Links','Atlas','Settings']).map(t=>`<span class="${t==on?'on':''}">${t}</span>`).join('')}<span class=g></span><span class=s>${r}</span></div>`;
+// two halves of commentary run above, beside and below the page in the middle
+const page=(ctr,L,R,o)=>{const half=(k,h)=>`<div class="half ${k}"><div class=sp style="height:${o.t}px"></div><div class=b style="width:${o.w/2+ (k=='L'?-7:-7)+16}px;height:${o.h+14}px"></div>${h}</div>`;
+return half('L',L)+half('R',R)+`<div class=ctr style="left:${683-o.w/2}px;top:${62+o.t+4}px;width:${o.w}px;height:${o.h-4}px">${ctr}</div>`};
+const g=(l,t,s)=>`<p><b>${l}</b> ${t} <i>${s}</i></p>`;
+const S={};
+const risksC=(cut)=>`<p class=m style="margin-bottom:8px">Work, harbor, risks</p><h1>Launch risks</h1><p>1. The store review takes longer than a week.<sup>a</sup><br>2. Sync conflicts surface under real load.<sup>b</sup><br>3. The pricing page is not signed off in time.<sup>c</sup></p><p>If the review slips there is still a week of slack<sup>d</sup> in the date. The one I would lose sleep over is sync: last-writer-wins<sup>e</sup> drops edits without a word${cut?'':', and forty-one testers<sup>f</sup> is not real load'}<i class=caret></i></p>`;
+S.note=()=>run('Notes','Kept 15:20')+page(risksC(),`<h4>What you wrote before</h4>`+
+g('a. Store review.','The store review could take longer than a week, so the date has one week of slack in it. The pricing page still needs sign-off, and the launch email waits on it.','Harbor launch brief')+
+g('b. Sync conflicts.','The conflict rule is last-writer-wins today, which silently drops edits. Proposal: keep both versions and ask, the way a document merge does.','Sync rewrite, 18 November')+
+g('c. The pricing page.','One free tier and one paid. The comparison table moves above the fold; the FAQ answers the refund question in its first line.','Pricing page, 6 December')+
+g('d. A week of slack.','Ship the mobile app to the public on the 14th of next month. Three gates before then: beta feedback closed, the onboarding rewrite merged, and the pricing page signed off.','Harbor launch plan')+
+g('f. Forty-one testers.','41 testers active. The top complaint is the sign-up flow, nine fields. Second is that offline mode is hard to find. Nobody mentioned speed, which is the first time.','Beta feedback, 11 November')+
+g('On moving a date.','Three workstreams: Harbor launch, the sync rewrite and the support backlog. Harbor gets two thirds of the team until launch week, then the sync rewrite takes over.','Q4 roadmap')+
+g('On what matters after.','Day-one installs matter less than week-two retention.','Launch metrics')
+,`<h4>What you read, and what is coming</h4>`+
+g('b, e. Last-writer-wins.','Chapter 5 on replication is the one to reread before the sync rewrite. Leaderless replication and read repair.','Designing Data-Intensive Applications')+
+g('f. Is it real load?','Ask about their life, not your idea. Specifics in the past beat opinions about the future.','The Mom Test')+
+g('Delay.','Stocks and flows, and why a delay inside a feedback loop makes a system oscillate instead of settle. The bathtub example finally made it click.','Thinking in Systems')+
+g('Due.','The launch email goes to the team for review tomorrow at nine in the evening. Go or no-go is Sunday 3 January at eleven.','Coming')+
+g('Not linked yet.','Fewer open loops means less time spent switching. Do fewer things, work at a natural pace, obsess over quality.','Podcast: slow productivity')+
+g('Measured before.','It was not the database. Every row re-measured its own height on scroll. Caching the height per row took a long list from 40ms a frame to 6.','Why the list felt slow')+
+g('On losing nothing.','Three people in the beta asked for a public API. Not before launch. Write down the read-only version so the idea is not lost.','Public API, maybe'),{t:134,w:620,h:436});
+S.home=()=>run('Today','Nothing has left this computer')+page(`<p class=m style="margin-bottom:8px">Saturday 26 December, 15:20</p><h1 style="margin-bottom:22px">Today</h1><p>09:02 Launch risks.<sup>a</sup> Stopped mid-sentence.</p><p style="color:var(--soft)">Write the next thing, or ask<i class=caret style="background:var(--ink)"></i></p>`,
+`<h4>This week, in your words</h4>`+
+g('a. Launch risks.','The one I would lose sleep over is sync: last-writer-wins drops edits without a word, and forty-one testers is not real load','this morning')+
+g('Friday.','One mesh point on the landing fixed it. Speed in the study went from 4 to 180.','Wi-fi in the back room')+
+g('Friday.','Five that take under 30 minutes: miso salmon, chickpea curry, lemon orzo, egg fried rice, and the tomato soup below.','Weeknight dinners')+
+g('Thursday.','The sourdough discard makes a good thin base. 48 hour dough, hottest oven, steel on the top shelf.','Pizza night')+
+g('Wednesday.','Roast the tomatoes and garlic first, add a little smoked paprika, blend half and leave the rest chunky.','Roast tomato soup')+
+g('Wednesday.','Whetstone at 15 degrees, 1000 then 6000 grit. Every two months, or when the tomato test fails.','Knife sharpening')+
+g('Tuesday.','Subject: Harbor is out. One paragraph, one screenshot, one button. Send at 9 in each time zone, not all at once.','Launch email draft')+
+g('Tuesday.','From a poem read on the train: attention is the beginning of devotion.','A line worth keeping')+
+g('Monday.','Toast whole spices before grinding. Buy small, label with the month.','Spice drawer')
+,`<h4>What is coming, and what it touches</h4>`+
+g('Tomorrow at eight,','feed the starter. In winter it needs the oven with only the light on.','Starter feeding')+
+g('Tomorrow at noon,','the Alfa Pendular tickets. They open 60 days ahead and are half price if booked early.','Trains')+
+g('Tomorrow by six,','14 km. A gel every 40 minutes past the first hour.','Fuel on long runs')+
+g('Tomorrow at nine in the evening,','the launch email goes to the team.','Launch email draft')+
+g('Monday at ten,','portfolio review. Looking for someone who has shipped a product end to end, not only screens.','Hiring a designer')+
+g('Tuesday,','three insurance quotes. The old policy covers accidental damage, keep that.','Home insurance renewal')+
+g('Thursday,','the boiler service. The pressure keeps dropping to 0.8; mention it.','Boiler service')+
+g('Sunday 3 January,','Harbor, go or no-go. Three gates: beta feedback, the onboarding rewrite, pricing.','Harbor launch plan')+
+g('14 January,','fly to Lisbon. Seats 14A and 14B.','Flights')+
+g('Six weeks ago you wrote:','one line each: what happened, what I learned, what tomorrow needs, one word for the day.','A five-line journal'),{t:166,w:600,h:290});
+S.ask=()=>run('Atlas','Read here, on this computer')+page(`<p class=m style="margin-bottom:8px">You asked</p><h1>Could the launch date slip?</h1><p>Yes, three ways. The store review may run past a week,<sup>a</sup> though the date has a week of slack for that.<sup>b</sup></p><p>Pricing is the third gate<sup>c</sup> and is not signed off. The launch email waits on it.<sup>b</sup></p><p>Sync has no cushion: the conflict rule drops edits silently.<sup>d</sup> You decide on Sunday 3 January.<sup>e</sup></p><p class=m style="margin:22px 0 0;color:var(--ink)">Keep as a note &nbsp;&nbsp; Ask on &nbsp;&nbsp; Why these notes</p>`,
+`<h4>What the answer stands on</h4>`+
+g('a. Launch risks.','<u>The store review takes longer than a week.</u> Sync conflicts surface under real load. The pricing page is not signed off in time. If the review slips there is still a week of slack in the date.','this morning')+
+g('b. Harbor launch brief.','<u>The store review could take longer than a week, so the date has one week of slack in it. The pricing page still needs sign-off, and the launch email waits on it.</u> Two weeks of fixes only, then the sync rewrite starts. Nothing new ships in those two weeks unless it fixes something a person reported.','document')+
+g('c. Harbor launch plan.','Ship the mobile app to the public on the 14th of next month. <u>Three gates before then: beta feedback closed, the onboarding rewrite merged, and the pricing page signed off.</u> Beta invite list, done. Crash reporting, done. Store listing copy, open. Launch email, open.','4 December')
+,`<h4>&nbsp;</h4>`+
+g('d. Sync rewrite, first notes.','<u>The conflict rule is last-writer-wins today, which silently drops edits.</u> Proposal: keep both versions and ask, the way a document merge does.','18 November')+
+g('e. Coming.','<u>Harbor launch: go or no-go.</u> Sunday 3 January, eleven o’clock, high priority.','reminder')+
+g('Read, not used.','Track: notes created in the first week, and whether people come back on day 8.','Launch metrics')+
+g('Read, not used.','Send at 9 in each time zone, not all at once.','Launch email draft')+
+g('Read, not used.','Harbor gets two thirds of the team until launch week, then the sync rewrite takes over.','Q4 roadmap')+
+g('Against it.','Nobody mentioned speed, which is the first time. Two of the three gates have moved since this was written.','Beta feedback, 11 November'),{t:128,w:640,h:452});
+S.library=()=>{const no={};NT.slice().reverse().forEach((n,i)=>no[n.id]=i+1);const T=`Alfama|Alfa Pendular|API=\\bAPI\\b|Attention|Baking=bak(e|ing)|Beans|Belém|Beta testers=testers|Bike|Boiler|Books=\\bbook|Brackets|Bridge, Dom Luís|Budget=budget|Chickpeas=chickpea|Coffee|Compost|Conflicts=conflict|Conflict rule|Crash reporting|Custard|Deadlines=by the|Delay|Demo, Thursday=Thursday demo|Dentist|Discard|Douro|Drill plugs=plugs|Email, launch=launch email|Engineer=engineer|Espresso|Feedback|Feedback loop|Flights|Flour=dough|Foam roll|Francesinha|Freezing=freeze|Gates=gates|Gels=\\bgel\\b|Glass|Habits=habit|Harbor|Hills|Installs|Insurance|IT band|Kilometres=kilometre|Knee|Lavender|Light=\\blight|Lisbon|Luggage|Mesh point|Metro|Miso salmon|Monstera|Oak board|Offline|Onboarding|Oven|Pace=pace|Paprika|Pena Palace|Photographs=pictures|Phrases|Pinhão|Policy|Porto|Pressure|Pricing|Quinta|Quotes=quote|Race|Refunds=refund|Régua|Replication|Retention|Ribeira|Roadmap|Rosemary|Rossio|Running=\\brun\\b|Sardines|Screens|Scraps|Shoes|Sign-up|Sintra|Sleep|Slack=slack|Soup|Sourdough|Spices=spice|Starter|Stocks and flows=stock|Store page=store|Sync|Tests, tomato=tomato test|Tickets|Trains=\\btrain\\b|Tuesday|Valve|Walking=walk|Whetstone|Window place|Writing=writ(e|ing)|Yeast`.split('|').reduce((a,x)=>{const m=a.length&&0;a.push(x);return a},[]);
+const raw=T.join('|').split('|');const terms=[];for(let i=0;i<raw.length;i++){let x=raw[i];while((x.match(/\(/g)||[]).length>(x.match(/\)/g)||[]).length)x+='|'+raw[++i];const[a,r]=x.split('=');const re=new RegExp(r||a.replace(/,.*/,''),'i');const h=NT.filter(n=>re.test(n.t+' '+n.b)).map(n=>no[n.id]).sort((p,q)=>p-q);if(h.length)terms.push([a,h])}
+const sub={Lisbon:[['where to stay','Lisbon, where to stay'],['to Porto by train','Trains']],Harbor:[['email','Launch email draft'],['plan','Harbor launch plan'],['risks','Launch risks']],Sourdough:[['log','Sourdough log'],['pizza from','Pizza night']],Starter:[['feeding','Starter feeding']]};
+let last='',h='';terms.sort((a,b)=>a[0].localeCompare(b[0])).forEach(([t,r])=>{const l=t[0].normalize('NFD')[0];if(l!=last){h+=`<div class=L0>${l}</div>`;last=l}
+if(t=='Conflict rule'){h+=`<div class=open><strong>${t}</strong> <span>${r.join(', ')}</span><p>“The conflict rule is last-writer-wins today, which silently drops edits.”</p><p style="color:var(--soft)">${no[byT['Sync rewrite, first notes'].id]}, Sync rewrite, first notes</p></div>`;return}
+h+=`<div>${t} <span>${r.slice(0,7).join(', ')}</span></div>`;(sub[t]||[]).forEach(([a,n])=>h+=`<div class=sub>${a} <span>${no[byT[n].id]}</span></div>`)});
+return run('Index','Notes are numbered 1 to 75, oldest first. Type a letter to jump')+`<div class=ix>${h}</div>`};
+S['phone']=()=>run('Today','')+`<div class=gl style="top:88px">${g('Tomorrow at eight,','feed the starter. In winter it needs the oven with only the light on.','Starter feeding')}${g('Tomorrow at noon,','the Alfa Pendular tickets.','Trains')}<p><b>And twelve more</b></p></div><div class=ctr style="left:0;right:0;top:252px;height:246px;padding:26px 20px;font-size:19.5px"><p class=m style="margin-bottom:4px">Saturday 26 December, 15:20</p><h1 style="font-size:32px;margin-bottom:14px">Today</h1><p>09:02 Launch risks.<sup>a</sup> Stopped mid-sentence.</p><p style="color:var(--soft)">Write the next thing, or ask<i class=caret style="background:var(--ink)"></i></p></div><div class=gl style="top:516px">${g('a. Launch risks.','The one I would lose sleep over is sync: last-writer-wins drops edits without a word','this morning')}${g('Friday.','One mesh point on the landing fixed it. Speed in the study went from 4 to 180.','Wi-fi in the back room')}${g('Friday.','Five that take under 30 minutes: miso salmon, chickpea curry, lemon orzo, egg fried rice.','Weeknight dinners')}${g('Thursday.','The sourdough discard makes a good thin base. 48 hour dough, hottest oven.','Pizza night')}</div>`;
+S['phone-note']=()=>`<div class=ctr style="left:0;right:0;top:0;bottom:0;padding:52px 20px;font-size:19px"><p class=m style="margin-bottom:4px">Work, harbor, risks</p><h1 style="font-size:32px;margin-bottom:12px">Launch risks</h1><p>1. The store review takes longer than a week.<sup>a</sup><br>2. Sync conflicts surface under real load.<sup>b</sup></p><div style="background:var(--bg);margin:0 -20px 14px;padding:14px 20px 8px;font:16.5px/1.4 Newsreader"><p style="margin-bottom:10px"><b style="font:700 15px Schibsted;color:var(--red)">b. Sync conflicts.</b> The conflict rule is last-writer-wins today, which silently drops edits. Proposal: keep both versions and ask. <i style="color:var(--soft)">Sync rewrite, 18 November</i></p><p><b style="font:700 15px Schibsted;color:var(--red)">b.</b> Chapter 5 on replication is the one to reread before the sync rewrite. <i style="color:var(--soft)">Designing Data-Intensive Applications</i></p></div><p>3. The pricing page is not signed off in time.<sup>c</sup></p><p>If the review slips there is still a week of slack<sup>d</sup> in the date. The one I would lose sleep over is sync: last-writer-wins<sup>e</sup> drops edits without a word<i class=caret></i></p></div>`;
+out(S[SCREEN]());
+</script>
