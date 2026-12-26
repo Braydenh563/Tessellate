@@ -7,6 +7,7 @@ below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
 
+- Chat: "my boards", "how many boards do I have", "my newest board", "most used documents", "my tags" and "documents from June" are answered by the reader that knows each kind again: boards and mind maps are counted apart, tags bring their chart, and used documents say what they were ranked by. "Which notes haven't I touched since August" counts the ones last touched in August, and "what should I review today" goes to the notes when no quiz or deck is saved.
 - Chat: "what else do my notes say about university" reads the notes about it that never use the word again, and an answer in other words finds its source again.
 - Chat: "how many notes per week" shows its count cards again, and the table's first column is named Week.
 - Chat: "number of work notes" and "count my work notes" are answered, no longer taken as something you told it.

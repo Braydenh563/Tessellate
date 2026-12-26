@@ -47,7 +47,7 @@ from tessellate.api.chat_pool import (
     _with_neighbours,
     _with_records,
 )
-from tessellate.api import chat_pinned, chat_turn
+from tessellate.api import chat_pinned, chat_table_gate, chat_turn
 from tessellate.api.chat_turn import _meaning_loading, _social_line
 
 
@@ -154,7 +154,10 @@ def _counted(session: Session, question: str):
     said = stats_say.for_chat(question, session, user_now(config), week_first_day(config), by_name=bool(composer_lists.counted_things(question)))
     #: The ask box says a figure from the notebook's tables where it can, so the model is handed that sentence too.
     tabled = query_answer.answer(question, session, user_now(config).replace(tzinfo=None)) if said else None
-    return replace(said, text=tabled.plain) if isinstance(tabled, query_answer.Said) and tabled.plan.agg in query_answer.FIGURES and tabled.value else said
+    if not isinstance(tabled, query_answer.Said) or tabled.plan.agg not in query_answer.FIGURES or not tabled.value:
+        return said
+    #: A count its own reader says better ("2 boards and 1 mind map") is that reader's here as well.
+    return said if chat_table_gate.left_to_the_composer(tabled, question) else replace(said, text=tabled.plain)
 
 
 def _activity(session: Session, question: str):
