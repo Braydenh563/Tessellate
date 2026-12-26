@@ -259,6 +259,8 @@ def run_card_events(session, label: str, steps: list[dict], skipped: list[dict],
     """An act card's steps run, in the card's own words, with Undo: what Confirm and a
     typed yes both show. `consent_id` names the card a typed yes settles."""
     done = acts.run_said(session, label, steps, skipped, say)
+    if done["ok"]:
+        consent_store.note_latest(label, done["undo"])
     return [
         {"type": "answer", "delta": done["summary"]},
         {"type": "act", "label": label, "steps": steps, "skipped": skipped, "notice": "", "done": True, "settle": bool(consent_id), "consent_id": consent_id,

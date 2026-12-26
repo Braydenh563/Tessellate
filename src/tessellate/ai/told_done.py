@@ -4,12 +4,13 @@
 `deeds` reads what was done out of the words, `matches` finds the open jobs that would settle (`ai/open_jobs.py`: a tick
 box, a promise, a plan, a reminder), and `offer` asks "Mark it done?". Nothing is ticked before the yes, which
 `ai/composer_offers.py` reads and `plan` turns into the same steps "tick off the vet" has. A question, a denial, a wish
-and a thing still ahead are not things done."""
+and a thing still ahead are not things done; "I haven't after all" is `ai/told_undone.py`."""
 
 from __future__ import annotations
 
 import re
 from dataclasses import dataclass, field
+from datetime import date
 
 from sqlalchemy.orm import Session
 
@@ -67,7 +68,7 @@ _ASKS = re.compile(
 _BARE_ONLY = re.compile(r"^(?:paid|sent|\w+ed) \w+(?: \w+)?$", re.I)
 
 
-def _verb(word: str, *, mine: bool = True) -> str:
+def plain_verb(word: str, *, mine: bool = True) -> str:
     """The plain form of a word that says something was done, or "" for one that does not. "Set up a meeting" is an order,
     and "I set up a meeting" (`mine`) is not."""
     low = word.casefold()
@@ -85,22 +86,22 @@ def _deed(clause: str) -> Deed | None:
     clause = _ENDS_DONE.sub("", _GOES_ON.sub("", said)) if len(said.split()) > 2 else said
     ended = clause != said and bool(re.search(r"\bdone$", said, re.I))
     if found := _WITH.match(clause):
-        return _made("do", found["rest"], said)
-    if (found := _GOT.match(clause)) and _verb(found["verb"]):
-        return _made(_verb(found["verb"]), found["rest"], said)
+        return made("do", found["rest"], said)
+    if (found := _GOT.match(clause)) and plain_verb(found["verb"]):
+        return made(plain_verb(found["verb"]), found["rest"], said)
     for form in (_MINE, _BARE):
         found = form.match(clause)
-        if found and (verb := _verb(found["verb"], mine=form is _MINE)) and found["rest"].strip():
+        if found and (verb := plain_verb(found["verb"], mine=form is _MINE)) and found["rest"].strip():
             #: "Dropped off the keys", "gave back the lamp": the little word is the verb's.
             whole, rest = promises_deeds.longest(f"{found['verb'].casefold()} {found['rest'].strip()}")
-            return _made(whole if " " in whole else verb, rest, said)
+            return made(whole if " " in whole else verb, rest, said)
     found = _STATE.match(clause) or _ENDS_VERB.match(clause)
-    if found and (verb := _verb(found["verb"])):
-        return _made(verb, found["rest"], said)
-    return _made("do", clause, said) if ended else None
+    if found and (verb := plain_verb(found["verb"])):
+        return made(verb, found["rest"], said)
+    return made("do", clause, said) if ended else None
 
 
-def _made(verb: str, rest: str, said: str) -> Deed | None:
+def made(verb: str, rest: str, said: str) -> Deed | None:
     words = promises_read.words_of(rest)
     return Deed(verb, words, said) if words else None
 
@@ -115,7 +116,7 @@ def _of_sentence(sentence: str) -> tuple[Deed | None, list[Deed]]:
         deed = _deed(part)
         own += deed is not None
         if deed is None and split and len(part.split()) <= 4:
-            deed = _made(split[-1].verb, part, part)
+            deed = made(split[-1].verb, part, part)
         if deed is not None:
             split.append(deed)
     return (_deed(sentence) if own < 2 else None), split
@@ -123,9 +124,11 @@ def _of_sentence(sentence: str) -> tuple[Deed | None, list[Deed]]:
 
 def _told(text: str) -> list[str]:
     """The sentences that say something of the past, without what opens them. "Mark buy milk done" asks for the tick."""
-    from tessellate.ai import task_acts
+    from tessellate.ai import activity, task_acts
 
     if task_acts.read_complete(text or "") or task_acts.read_uncomplete(text or ""):
+        return []
+    if activity.read(text or "", date.today()):  # "stuff done today" asks what was done; the day is not read here
         return []
     kept = (_LEAD.sub("", s.strip()) for s in re.split(r"(?<=[.!?;\n])\s*", text or ""))
     return [s for s in kept if s and not _ASKS.match(s) and len(s.split()) <= 40 and not _NOT_DONE.search(_GOES_ON.sub("", s))]
@@ -151,7 +154,16 @@ def settled(deed: Deed, job: dict) -> bool:
     #: "book the car service".
     if deed.words < thing and "do" not in (deed.verb, *verbs) and promises_deeds.kind(deed.verb) not in map(promises_deeds.kind, verbs):
         return False
-    return any(not v or promises_deeds.settles(deed.verb, v) or promises_deeds.kind(deed.verb) == promises_deeds.kind(v) for v in verbs)
+    return _does(deed.verb, verbs)
+
+
+def _does(verb: str, verbs) -> bool:  # noqa: ANN001
+    return any(not v or promises_deeds.settles(verb, v) or promises_deeds.kind(verb) == promises_deeds.kind(v) for v in verbs)
+
+
+def same_doing(verb: str, job: dict) -> bool:
+    """Whether a verb said of "it" is what the job asks for: "I haven't returned it" of "return the books"."""
+    return _does(verb, job.get("deeds") or {open_jobs.verb_and_words(job["text"])[0]})
 
 
 def matches(session: Session, text: str, title, done: bool = False) -> tuple[list[dict], bool]:  # noqa: ANN001
@@ -189,7 +201,7 @@ def _theirs(session: Session, text: str, done: bool) -> list[dict]:
         for sentence in dict.fromkeys(p for s in _told(text) for p in (s, *_NEXT.split(s)) if p):
             rest = sentence[len(who):] if sentence.casefold().startswith(f"{who} ") else ""
             deed = _MINE.match(f"i{rest}") if rest else None
-            if deed and (verb := _verb(deed["verb"])) and (made := _made(*promises_deeds.longest(f"{verb} {deed['rest'].strip()}"), sentence)) and settled(made, job):
+            if deed and (verb := plain_verb(deed["verb"])) and (did := made(*promises_deeds.longest(f"{verb} {deed['rest'].strip()}"), sentence)) and settled(did, job):
                 found.append(job)
                 break
     return found
@@ -206,45 +218,15 @@ def ends_a_job(text: str) -> bool:
     return len(said) == 1 and len(text.split()) <= 12 and bool(whole) and promises_deeds.kind(said[0].verb) in _JOBS
 
 
-#: "I have not called the vet yet", "still haven't paid the plumber", "I forgot to buy stamps".
-_DENIED = re.compile(
-    r"^(?:sorry,? |no,? |oh |oops,? )*(?:(?:i|we) )?(?:still |just |also )*(?:(?:have ?n['’]?t|have not|did ?n['’]?t|did not|never|have yet to|did not manage to|did ?n['’]?t manage to|forgot to|have still to)(?: (?:yet|actually|get round to|get around to|even))*) "
-    r"(?P<rest>[^?]+?)(?:,? (?:yet|today|yesterday|either|after all|in the end|so far))*[.!]*$", re.I)
-
-
-def not_yet(session: Session, text: str, title) -> dict | None:  # noqa: ANN001
-    """The one open job a message says is not done yet, or None."""
-    found = _DENIED.match(" ".join((text or "").split()))
-    if not found:
-        return None
-    from tessellate.ai import task_acts
-
-    verb, rest = promises_deeds.longest(found["rest"].casefold())
-    deed = _made(verb.removesuffix("ing"), rest, text)
-    if deed is None:
-        return None
-    items = (*task_acts.open_items(session, title), *open_jobs.of_plans(session, deed.words, title, verb=deed.verb))
-    mine = open_jobs.joined([i for i in items if settled(deed, i)])
-    return mine[0] if len(mine) == 1 else None
-
-
-def still_open(job: dict) -> tuple[str, list[str]]:
-    """What is said to a job told as not done: that it stands, and a reminder for it unless it is one."""
-    plain = job["text"].strip().rstrip(".")
-    to = f" to {job['who']}" if job.get("who") and promises_deeds.kind(promises_deeds.longest(plain.casefold())[0]) in ("hand", "back") else ""
-    asks = [] if job["kind"] == "reminder" or len(plain) > 60 else [f"Remind me to {plain[:1].lower()}{plain[1:]}{to} tomorrow at 9am"]
-    return f"No harm done, it is still open: {_named(job)}.", asks
-
-
 NONE_OPEN = "Thanks for telling me. No open job in your notes is about that. Save it as a note?"
 
 
 def already(jobs: list[dict]) -> str:
     """What is said to a job told as done that is marked done."""
-    return f"{listed([_named(j) for j in jobs[:MOST]])} {'is' if len(jobs) == 1 else 'are'} marked done already."
+    return f"{listed([named(j) for j in jobs[:MOST]])} {'is' if len(jobs) == 1 else 'are'} marked done already."
 
 
-def _named(job: dict) -> str:
+def named(job: dict) -> str:
     """The job in its own words, linked to its note, and where it is when its note has another name."""
     text = job["text"].strip().rstrip(".")
     short = text if len(text) <= 70 else text[:69].rstrip(" ,;.") + "…"
@@ -265,17 +247,17 @@ def offer(jobs: list[dict], clear: bool, text: str) -> tuple[str, list[str]]:
     """What Chat says to a job told as done, and its buttons. The last sentence is the offer `composer_offers` reads."""
     if len(jobs) == 1:
         more = len(text.split()) > 12
-        return f"{_named(jobs[0])} is still open. Mark it done?", ["Mark it done", BOTH if more else SAVE]
+        return f"{named(jobs[0])} is still open. Mark it done?", ["Mark it done", BOTH if more else SAVE]
     shown = jobs[:MOST]
-    lines = "\n".join(f"{n}. {_named(j)}" for n, j in enumerate(shown, 1))
+    lines = "\n".join(f"{n}. {named(j)}" for n, j in enumerate(shown, 1))
     if clear and len(jobs) <= MOST:
         many = _OFFERS.get(len(jobs), "them all")
-        return f"These are still open:\n\n{lines}\n\nMark {many} done?", [f"Mark {many} done", *(f"Only the {_place(n)}" for n in range(1, len(shown) + 1))][:MOST]
+        return f"These are still open:\n\n{lines}\n\nMark {many} done?", [f"Mark {many} done", *(f"Only the {place(n)}" for n in range(1, len(shown) + 1))][:MOST]
     left = f"\n\nAnd {len(jobs) - MOST} more like it." if len(jobs) > MOST else ""
-    return f"More than one open job fits that:\n\n{lines}{left}\n\nWhich one is done?", [f"The {_place(n)}" for n in range(1, len(shown) + 1)]
+    return f"More than one open job fits that:\n\n{lines}{left}\n\nWhich one is done?", [f"The {place(n)}" for n in range(1, len(shown) + 1)]
 
 
-def _place(n: int) -> str:
+def place(n: int) -> str:
     return ("first", "second", "third", "fourth")[n - 1]
 
 

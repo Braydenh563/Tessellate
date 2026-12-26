@@ -115,8 +115,7 @@ def carried(req: _StreamRequest, follow):  # noqa: ANN001, ANN201
     carry, ask = composer_dialogue.composer_carry, str(frame.get("ask") or "")
     if follow is not None and carry.not_of(req.question, "\n".join(body for _, body in notes)):
         return None
-    person = str(frame.get("person") or "")
-    got = carry.carry(req.question, thing, notes) or (None if person and person.lower() in ask.lower() else carry.of_person(req.question, thing, notes)) or _nth_note(req, follow, frame, notes)
+    got = carry.carry(req.question, thing, notes) or _of_the_person(req, frame, thing, notes) or _nth_note(req, follow, frame, notes)
     return composer_dialogue.FollowOn(got[0], ask, "", "bound", note_ids=(got[1],) if got[1] else (), settled=True) if got else follow
 
 
@@ -128,6 +127,14 @@ def named_act(req: _StreamRequest) -> str:
     if dated and (said := carry.offset_act(req.question, str(dated["dates"][0]), str(dated.get("ask") or ""))) != req.question:
         return said
     return carry.named_act(req.question, next((str(f["person"]) for f in frames if f.get("person")), ""))
+
+
+def _of_the_person(req: _StreamRequest, frame: dict, thing: str, notes: list):  # noqa: ANN001, ANN202
+    """`carry.of_person`, unless the answer was already asked of that person by name."""
+    person = str(frame.get("person") or "").lower()
+    if person and person in str(frame.get("ask") or "").lower():
+        return None
+    return composer_dialogue.composer_carry.of_person(req.question, thing, notes)
 
 
 def _nth_note(req: _StreamRequest, follow, frame: dict, notes: list) -> tuple[str, int] | None:  # noqa: ANN001

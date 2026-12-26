@@ -89,6 +89,22 @@ def ticked_line(card: dict, frame) -> str:  # noqa: ANN001
     return f"{frame(what)} {commands.not_done(card.get('skipped') or [])}".strip()
 
 
+def opened_again(label: str) -> str:
+    """"“a” and “b” are open again." of the label of a card that opens them."""
+    return undone_line(label.replace(" not done", " done", 1))
+
+
+def undone_line(label: str, named: bool = False) -> str:
+    """What is said once a card's change is taken back, by what the card did; `named` when the words before it say what
+    that was."""
+    ticked = re.match(r"^Mark (?P<names>“.*”) (?P<not>not )?done", label)
+    if ticked is None:
+        return "It is undone." if named else f"Undone: {label[:1].lower()}{label[1:].rstrip('.')}."
+    several = "” and “" in ticked["names"]
+    what = ("They" if several else "It") if named else ticked["names"]
+    return f"{what} {'are' if several else 'is'} {'done' if ticked['not'] else 'open'} again."
+
+
 def plain_say(label: str) -> dict:
     """The wording of a card nobody worded when it was drawn (a starter's, a model's proposal):
     the neutral voice, seeded by the card, so Confirm answers in the confirmations' own frames."""
@@ -117,6 +133,8 @@ def run_said(session: Session, label: str, steps: list[dict], skipped: list[dict
     done = run(session, steps, skipped, lambda what: composer_compose.frame("act_done", mood, what=f"{what[:1].lower()}{what[1:]}"))
     if done["ok"] and say["intent"] == "reminder":
         done["summary"] = composer_compose.frame("act_card", mood, what=f"{label[:1].lower()}{label[1:]}")
+    elif done["ok"] and say["intent"] == "told_undone":
+        done["summary"] = f"No harm done: {opened_again(label)}"
     elif done["ok"] and (say["intent"] in ("complete", "uncomplete") or say["intent"] == "told_done" and not any(s["name"] == "create_note" for s in steps)):
         done["summary"] = ticked_line({"label": label, "skipped": skipped or []}, lambda what: composer_compose.frame("act_done", mood, what=what))
         #: The tick that finishes a list is remarked on (CHAT_PLAN C9).

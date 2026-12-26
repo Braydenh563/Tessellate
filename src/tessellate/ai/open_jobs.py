@@ -27,10 +27,17 @@ _PLAN_LEAD = re.compile(
 _ENDS = re.compile(r"[\s.!;]+$")
 
 
+#: A job that starts like this names a thing: "the tent", "Mum's present".
+_THING = re.compile(r"^(?:the|a|an|my|our|your|his|her|their|some|any|this|that|these|those|\d+|[^\W\d_]+(?:['’]s|s['’]))\s", re.I)
+
+
 def verb_and_words(text: str) -> tuple[str, frozenset[str]]:
     """A job's plain verb and the stems of what it is about: "Call the vet about Biscuit" is "call", {vet, biscuit}. A job
     that names no verb ("passport") gives its first word as both, so a caller holds it against either."""
-    verb, rest = promises_deeds.longest(_plain(text))
+    plain = _plain(text)
+    if _THING.match(plain):  # "my blue jacket": no doing is named
+        return "", promises_read.words_of(plain)
+    verb, rest = promises_deeds.longest(plain)
     return verb, promises_read.words_of(rest)
 
 

@@ -1426,6 +1426,8 @@ MORE_TOPICS.append({
         "- A reminder goes in the bin, and a checklist line leaves its note.\n"
         "- Snooze: \"snooze the dentist task until Friday\" or \"push buy milk to tomorrow 5pm\".\n"
         "- Only reminders can be snoozed, since a checklist line has no time.\n"
+        "## Ticked by mistake\n- Say \"oh wait, no I didn't\", \"I haven't called the vet after all\" or \"put it back\": it is open again.\n"
+        "- A plan or promise marked done is drawn ticked in its note. Untick it there to open it again.\n"
         "## Confirm and undo\n- Each waits for Confirm (or type yes or go ahead); Cancel or no drops it.\n"
         "- For a reminder, say a new time such as make it 6pm.\n"
         "- Undo on the card or {keys:undo} then reopens, restores from the bin or returns the old time.\n"

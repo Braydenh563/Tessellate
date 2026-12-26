@@ -72,6 +72,11 @@ def _undone(word: str) -> str:
     return bare[:-1] if bare[-1] == bare[-2] and bare[-1] not in "ls" else bare
 
 
+def is_known(verb: str) -> bool:
+    """Whether the plain verb is in one of the kinds: "call", "pick up", and not "tent"."""
+    return verb in _KIND
+
+
 def kind(verb: str) -> str:
     """The kind of a plain verb: its own when it is in none. "" is no verb at all."""
     if verb in _KIND:

@@ -480,7 +480,7 @@ def take_up_offer(req: _StreamRequest) -> bool:
     listed, taken = _taken(req, now)
     if taken and (taken.act or taken.line):
         req.offer_act, req.offer_line, req.offer_yes = taken.act, taken.line, bool(taken.act)
-        req.question = "make a note: " + taken.act["content"] if taken.act else req.question
+        req.question = (taken.act.get("asks") or "make a note: " + taken.act["content"]) if taken.act else req.question
         return True
     offered = listed or (taken.said if taken else None)
     req.offer_yes = taken is not None

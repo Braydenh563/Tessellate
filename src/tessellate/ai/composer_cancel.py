@@ -47,7 +47,14 @@ def undo_reply(session, question: str, history: list[dict]) -> list[dict] | None
     ran = acts.run(session, steps, []) if steps else None
     if ran is None or not ran["ok"]:
         return None
-    return [{"type": "answer", "delta": f"Undone: {label[:1].lower()}{label[1:].rstrip('.')}."}]
+    name = re.search(r"“([^”]+)”", label)
+    said = acts.undone_line(label)
+    #: Asked a turn or more later, the change may be one the person no longer has in mind, so it is said to be the last one.
+    last = " ".join(str(history[-1].get(k) or "") for k in ("question", "answer")).casefold() if history else ""
+    if name and last and name[1].casefold() not in last:
+        said = f"Your last change was to {label[:1].lower()}{label[1:].rstrip('.')}. {acts.undone_line(label, named=True)}"
+    return [{"type": "answer", "delta": said},
+            {"type": "act", "label": f"Undo {label[:1].lower()}{label[1:]}", "steps": steps, "skipped": [], "notice": "", "done": True, "settle": False, "consent_id": "", "summary": said, "undo": ran["undo"], "open": None}]
 
 
 def reply(question: str, history: list[dict]) -> list[dict] | None:

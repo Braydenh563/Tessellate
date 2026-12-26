@@ -25,9 +25,11 @@ conversation is what this catches.
 
 from __future__ import annotations
 
+import json
 import re
 from pathlib import Path
 
+from tessellate.core import names
 from tests._layers import Z_DECL, resolve_z, z_in
 
 from tests._css_paths import css_text
@@ -285,22 +287,24 @@ def test_agent_with_no_model_says_it_runs_the_apps_tools_only():
     """
     body = """
     const seen = [];
+    globalThis.appName = { fill: (text) => text.replace("{name:pkgTools}", TOOLS) };
     const look = () => seen.push({ shown: !hint.hidden, title: agentButton.title, off: agentButton.attrs["aria-disabled"] });
     for (const mode of ["agent", "chat", "agent"]) { await setChatMode(mode); look(); }
     modelStatus = { model_ready: false }; renderChatModeSeg(); look();
     return seen;
     """
-    first, left, again, gated = run(source, stands, body)
+    tools = names.fill("{name:pkgTools}")
+    first, left, again, gated = run(source, stands, body.replace("TOOLS", json.dumps(tools)))
     assert first["shown"] and not left["shown"] and not again["shown"], "the line is said once"
     assert first["title"] == "Agent: the app's own tools only" and first["off"] is False
-    assert gated["off"] is True and "Needle" in gated["title"]
+    assert gated["off"] is True and tools in gated["title"]
     #: The help panel says the buttons' own names (audit b1: it said "Librarian mode" and that Agent
     #: works with no model, where the button is greyed unless the Needle extra is installed).
     assert "Librarian mode" not in frontend_text("chat.js")
-    #: The Guide (the cards went short, 2026-12-22) and the greyed button name the same way out.
-    assert any("greyed" in line and "Needle" in line for line in guide("answers-from-notes").split("\n"))
+    #: The Guide (the cards went short, 2026-12-22) and the greyed button name the same way out, by the row's own name.
+    assert any("greyed" in line and tools in line for line in guide("answers-from-notes").split("\n"))
     html = re.sub(r"<!--.*?-->", "", index_html_text(), flags=re.S)
-    assert "Needle" in re.search(r'data-needs-model="(Agent mode[^"]*)"', html).group(1)
+    assert tools in names.fill(re.search(r'data-needs-model="(Agent mode[^"]*)"', html).group(1))
     assert 'role="status"' in re.search(r'<[^>]*id="chat-agent-hint"[^>]*>', html).group(0)
 
 

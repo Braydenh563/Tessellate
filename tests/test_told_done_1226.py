@@ -221,3 +221,94 @@ def test_a_told_fact_whose_only_subject_is_i_changes_no_note(chat, session):
 @pytest.mark.parametrize("asked", ["did the export fix ship", "did Tom pay the rent", "got any jokes", "did my parcel come"])
 def test_a_question_with_no_mark_is_not_a_thing_done(asked):
     assert not told_done.ends_a_job(asked)
+
+
+TAKEN_BACK = [
+    ("I called the vet", "I haven't called the vet after all"),
+    ("I called the vet", "actually no, I haven't called them yet, put it back"),
+    ("I called the vet", "oh wait, no I didn't"),
+    ("I bought the stamps", "I haven't done it after all"),
+    ("I bought the stamps", "sorry, the stamps aren't bought yet, open it again"),
+    ("I sent Priya the budget", "actually I never sent the budget"),
+    ("I repainted the shed", "my mistake, that's not done"),
+    ("I bought the stamps", "scratch that, I still need to buy the stamps"),
+    ("I paid the plumber", "put it back on the list please"),
+]
+
+
+@pytest.mark.parametrize(("told", "back"), TAKEN_BACK)
+def test_a_job_taken_back_in_plain_words_is_open_again(chat, session, told, back):
+    before = _open(session)
+    chat(told)
+    chat("yes")
+    assert _open(session) != before
+    said, events = chat(back)
+    assert _open(session) == before, said
+    assert "open again" in said, said
+    assert any(e["type"] == "act" and e["undo"] for e in events)
+
+
+def test_a_job_taken_back_later_with_no_cue_is_asked_about(chat, session):
+    before = _open(session)
+    chat("I called the vet")
+    chat("yes")
+    chat("what is on the house list?")
+    said, events = chat("I haven't called the vet")
+    assert "is marked done. Open it again?" in said and _chips(events)[0] == "Open it again", said
+    assert _open(session) != before
+    chat("yes")
+    assert _open(session) == before
+
+
+def test_of_two_taken_back_the_one_is_picked(chat, session):
+    chat("I bought the stamps and booked the car service")
+    chat("yes")
+    said, events = chat("I haven't done it after all")
+    assert "Which one is still to do?" in said and "All of them" in _chips(events), said
+    chat("the second")
+    note = session.query(Entry).filter(Entry.content.like("# House%")).one().content
+    assert "- [x] buy stamps" in note and "- [ ] book the car service" in note
+
+
+def test_a_no_with_nothing_told_done_before_it_opens_nothing(chat, session):
+    chat("I called the vet")
+    chat("yes")
+    done = _open(session)
+    chat("did Tom send the photos?")
+    for said in ("no I didn't", "I haven't been to the gym", "I didn't like the film after all"):
+        chat(said)
+        assert _open(session) == done, said
+
+
+def test_undo_that_takes_back_a_told_tick_and_says_which(chat, session):
+    before = _open(session)
+    chat("I called the vet")
+    chat("yes")
+    said, events = chat("undo that")
+    assert _open(session) == before
+    assert "Call the vet about Biscuit's tablets” is open again" in said and any(e["type"] == "act" for e in events), said
+    assert "nothing to undo" in chat("undo that")[0]
+
+
+def test_undo_that_after_another_turn_says_it_was_the_change_before(chat, session):
+    before = _open(session)
+    chat("I bought the stamps")
+    chat("yes")
+    chat("what did Tom promise?")
+    said, _ = chat("undo that")
+    assert _open(session) == before and said.startswith("Your last change was ") and "buy stamps" in said, said
+
+
+@pytest.mark.parametrize("words", ["stuff done today", "work done yesterday?"])
+def test_asking_what_was_done_is_not_telling_it(words):
+    assert told_done.deeds(words) == [] and told_done.deeds("laundry done today")
+
+
+def test_a_reminder_offered_for_a_job_with_no_verb_reads_as_one(chat, session):
+    manager.create_entry(session, "# Packing\n\n- [ ] tent\n- [ ] my blue jacket\n- [ ] Mum's present\n- [ ] renew passport")
+    session.commit()
+    for said, wanted in (("I haven't packed the tent yet", "Remind me about the tent tomorrow at 9am"),
+                         ("I haven't packed my blue jacket yet", "Remind me about my blue jacket tomorrow at 9am"),
+                         ("I haven't wrapped Mum's present yet", "Remind me about Mum's present tomorrow at 9am"),
+                         ("I haven't renewed my passport yet", "Remind me to renew passport tomorrow at 9am")):
+        assert _chips(chat(said)[1]) == [wanted]

@@ -302,6 +302,22 @@ def _done(sentence: str, answer: str, before: str) -> Offer | None:  # noqa: ARG
     return Offer(act=act(only="?"), amend=one, part=_WHICH)
 
 
+_REOPEN = re.compile(r"^(?:open it again|which one is still to do)\?$", re.I)
+_OPEN_AGAIN = re.compile(r"^(?:open|reopen|put|untick)(?: (?:it|that|them|both|all))*(?: (?:again|back|up|done|off))*$", re.I)
+
+
+def _undone(sentence: str, answer: str, before: str) -> Offer | None:  # noqa: ARG001
+    """The offers `told_undone.offer` makes: the jobs it named, which are marked done, open again."""
+    if not (found := _REOPEN.match(sentence)):
+        return None
+    names = _TITLE.findall(answer)
+    #: `asks` is the act in the words the app reads as one, for the readers that go by the sentence.
+    act = {"intent": "told_undone", "names": names, "asks": f"untick “{names[0]}”" if names else "untick it"}
+    if found[0].lower().startswith("open"):
+        return Offer(act=act, echo=_OPEN_AGAIN)
+    return Offer(act={**act, "only": "?"}, amend=lambda rest: Taken(act={**act, "only": rest}), part=_WHICH)
+
+
 _SAVE_THEM = re.compile(r"^(?:save|keep|do|update) (?:them|both|all|it|all of them|both of them)$", re.I)
 
 #: "Should I look in your notes, or the web?" after words the app could not place: those words, looked for.
@@ -423,7 +439,7 @@ def _remind_on(sentence: str, answer: str, before: str) -> Offer | None:  # noqa
     return Offer(f"remind me on {found['day']}", no=NOT_SET) if found else None
 
 
-_READERS = (_keep_it, _told, _done, _look, _next_step, _say, _person, _fixed, _with_note, _remind_on)
+_READERS = (_keep_it, _told, _done, _undone, _look, _next_step, _say, _person, _fixed, _with_note, _remind_on)
 
 
 # --- the two callers' doors ---------------------------------------------------------
