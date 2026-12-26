@@ -17,13 +17,14 @@ const findOrder = (() => {
   //: Every name a kept page answers to, small letters.
   const findCalled = (row) => [row.name, ...(row.aliases || [])].map((name) => name.toLowerCase());
 
-  function findBook(query, hits, { all, kind, total, names = [] }) {
+  //: `made`: the words are an act ("remind me friday"), so they are nobody's name.
+  function findBook(query, hits, { all, kind, total, made, names = [] }) {
     const shown = (all || kind ? hits : hits.slice(0, FIND_LIMITS.book)).map((hit) => ({ ...hit, section: "notebook" }));
     //: A kept page's own name, typed in full, is that page: first, so Enter opens it.
     const exact = names.some((row) => findCalled(row).includes(query.toLowerCase()));
     if (kind || (!shown.length && !exact)) return shown;
     //: Otherwise right under the first row, so Enter still opens the best match.
-    if (exact || findIsName(query)) shown.splice(exact ? 0 : 1, 0, { kind: "action", special: "room", section: "notebook", query });
+    if (exact || (!made && findIsName(query))) shown.splice(exact ? 0 : 1, 0, { kind: "action", special: "room", section: "notebook", query });
     const count = Math.max(total || 0, hits.length);
     if (!all && count > FIND_LIMITS.book) shown.push({ kind: "action", special: "all", section: "notebook", total: count });
     return shown;
@@ -35,7 +36,7 @@ const findOrder = (() => {
     const q = String(query || "").trim();
     const rows = commands.map((command) => ({ ...command, kind: "action", section: command.group || "Commands" }));
     if (!q || q.startsWith(">") || opts.kind === "action") return rows;
-    const book = findBook(q, hits, opts);
+    const book = findBook(q, hits, { ...opts, made: rows.some((row) => row.told) });
     if (opts.kind) return book;
     const first = (row) => row.picked || row.place || row.told;
     const top = rows.filter(first).sort((a, b) => (b.picked || 0) - (a.picked || 0) || Number(Boolean(b.place)) - Number(Boolean(a.place)));

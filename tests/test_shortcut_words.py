@@ -214,6 +214,7 @@ OWN_KEYS = {
         "the editor's command table",
     ),
     "js/documents-comments.js": ("Ctrl+Z", "CodeMirror's history"),
+    "js/find-box.js": ("Alt+Enter", "the Find box's own key, like its Ctrl+Enter: neither is in Settings"),
     "js/editor-inline-ai.js": ("Alt+Enter", "the documents editor's own quick-fix key"),
     "js/documents-ide.js": ("Ctrl+Shift+P Ctrl+Shift+K Ctrl+K Ctrl+S", "the handler itself"),
     "js/documents-prose-check.js": ("Ctrl+Z", "CodeMirror's history"),

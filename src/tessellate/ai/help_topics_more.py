@@ -171,7 +171,7 @@ MORE_TOPICS: list[dict] = [
             "jump to a note", "saved searches", "find a chat",
         ),
         "body": (
-            "Find anything ({keys:findAnything}, or the magnifying glass in the status bar) finds notes, everything else you keep, and actions.\n"
+            "Find anything ({keys:findAnything}, or the magnifying glass in the status bar) finds notes, everything else you keep, and actions. {keys:palette} opens this same box.\n"
             "## What it finds\n- Notes, boards, mind maps, diagrams, documents, code, files, links, reminders, goals and chats.\n"
             "- Pictures by caption or text, and recordings by what was said.\n"
             "- It also finds meetings, flashcard and quiz sets, spaces, saved searches and templates.\n"

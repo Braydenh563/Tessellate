@@ -131,3 +131,34 @@ function reopenAnswerPanel({ panel, answer } = {}) {
 function tellQuietly(path, body) {
   return apiJson(path, { method: "POST", silent: true, body: JSON.stringify(body) });
 }
+
+//: A dialog written in index.html (Connections, History) comes before every sheet `openSheet` appends, on the same
+//: layer, so from a phone's note page it was painted under the page: nothing seemed to happen. The one just opened
+//: goes to the end of the body, where it is drawn on top and Escape and Back find it first.
+function liftOpenedDialogs() {
+  for (const overlay of document.querySelectorAll(".modal-overlay:not([data-sheet])")) {
+    const open = !overlay.classList.contains("hidden");
+    if (open === "wasOpen" in overlay.dataset) continue;
+    if (!open) {
+      delete overlay.dataset.wasOpen;
+      continue;
+    }
+    overlay.dataset.wasOpen = "";
+    const under = [...document.querySelectorAll(".sheet-overlay[data-sheet]:not(.hidden)")].some(
+      (sheet) => overlay.compareDocumentPosition(sheet) & Node.DOCUMENT_POSITION_FOLLOWING
+    );
+    if (!under) continue;
+    const focused = document.activeElement;
+    document.body.append(overlay);
+    if (overlay.contains(focused)) focused.focus();
+  }
+}
+
+//: Those already open before this file came in were not opened just now: a sheet over them stays on top.
+for (const overlay of document.querySelectorAll(".modal-overlay:not([data-sheet]):not(.hidden)")) overlay.dataset.wasOpen = "";
+
+//: With no pointer a faded notice is gone, and in a sheet its button still took the tap: an Undo is read at the top of
+//: the window instead (after a tick on a name's page). A notice that stays stands aside as before.
+function toastLifts(box, area) {
+  return area?.role == "dialog" && [...box.children].some((t) => t.toastUndo) && matchMedia("(hover: none)").matches;
+}

@@ -183,17 +183,13 @@ tabFirstRead.take = (name, ask) => {
   return read || ask?.();
 };
 
-//: Only on a change of tab: a note page stands over the tab it was opened from.
-const leaveNotePage = (name) => {
-  if (name !== prefs.get("activeTab", null) && typeof notePageClose !== "undefined") notePageClose?.();
-};
-
 async function switchTab(name) {
   if (!(await confirmLeavingUnsavedWork(name))) return;
   //: Boards are a page of the Library, with no tab of their own: "Open the whiteboard" still says the old name.
   if (name === "whiteboard") return switchTab("library").then(() => document.querySelector('#library-subtabs [data-target="library-view-whiteboard"]')?.click());
   //: A phone's note page covers the window: left up, "Show in graph" from its menu opened the graph under it.
-  leaveNotePage(name);
+  //: Only on a change of tab: the page stands over the tab it was opened from.
+  if (name !== prefs.get("activeTab", null) && typeof notePageClose == "function") notePageClose();
   surfaceBuild(name);
   SURFACES.idleArm();
   infoOff(); refreshAiGreeting.closeLook(name); //: the hero's look panel previews the dashboard

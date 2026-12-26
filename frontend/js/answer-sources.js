@@ -319,7 +319,7 @@
     if (Kit.isItemRow(g) || g.kind === "board" || g.kind === "map") return void Kit.openRecordItem({ kind: g.kind, id: g.note_id, kind_source: g.kind_source, title: g.title, line: g.line });
     //: Opening a source after asking teaches the search, as it did from the chips this list replaced.
     if (state.question) {
-      apiJson("/learned/corrections", { method: "POST", silent: true, body: JSON.stringify({ kind: "open_after_ask", subject: { question: state.question, entry_id: g.note_id } }) }).catch(() => {});
+      tellQuietly("/learned/corrections", { kind: "open_after_ask", subject: { question: state.question, entry_id: g.note_id } }).catch(() => {});
     }
     const lit = li.querySelector(".answer-source-line.is-lit") || li.querySelector(".answer-source-line");
     //: The words without the quote marks, so they are found in the note.
