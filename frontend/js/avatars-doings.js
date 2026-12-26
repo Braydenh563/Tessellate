@@ -426,7 +426,9 @@
       const eyes = mark.querySelector(".nm-eyes");
       const [x, y, w, h] = eyes ? unitsOf(eyes) : [16, 20, 32, 12];
       if (spec.eyes) front = spec.eyes(Math.round(x + w / 2), Math.round(y + h / 2)) + front;
-      if (spec.paws && !mark.querySelector(".nmc-tailarm")) front = pawArms(spec.paws, tintFor(buddy.dataset.seed || ""), [+(x + w * 0.28).toFixed(1), +(x + w * 0.72).toFixed(1), +(y + h / 2).toFixed(1)]) + front;
+      const eyesAt = () => [+(x + w * 0.28).toFixed(1), +(x + w * 0.72).toFixed(1), +(y + h / 2).toFixed(1)];
+      //: A kind whose one "arm" is its tail has no paws to raise.
+      if (spec.paws && !mark.querySelector(".nmc-tailarm")) front = pawArms(spec.paws, tintFor(buddy.dataset.seed || ""), eyesAt()) + front;
     }
     if (front) layer("front", act, front, [0, 0, 64, 92], null, mark);
   }

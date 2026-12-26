@@ -14,7 +14,8 @@
     const hair = hairStyle || {};
     const headwear = worn.some((p) => K.NAME_MARK_HEAD_KINDS.includes(p));
     return {
-      pack: NM_BACK[style.back || own.pack]?.behind, tailed: (full || own.tailUp) && own.tailed, behind: own.behind, marking: own.marking, facing: own.facing, crest: !(own.capped && headwear) && own.crest,
+      pack: NM_BACK[style.back || own.pack]?.behind, tailed: (full || own.tailUp) && own.tailed, behind: own.behind, marking: own.marking,
+      facing: own.facing, crest: !(own.capped && headwear) && own.crest,
       hairBehind: [...(hair.behind || []), ...((!hatOn && hair.tops) || [])], hairFalls: hair.falls, eyemask: worn.includes("eyemask") && NM_FACEWEAR.eyemask, dark: Boolean(beast?.patches),
     };
   }
@@ -293,5 +294,7 @@
   //: A kind with something where a brim would fall (stalks, a tall mantle) wears its hat higher.
   const nmHatSeat = ({ creature, make }, top) => (creature?.hatLift ? make("g", { transform: `translate(0 ${-creature.hatLift})` }, top) : top);
 
-  Object.assign(K, { nmArm, nmEvenMouth, nmHolds, nmEyeY, nmHatSeat, nmMouthY, nmRuff, nmStood, nmTail, nmWingGrown, nmArmPath, nmHandArt, nmOwnLegs, nmBase, nmEye, nmEyeStyle, nmFaceParts, nmFacewear, nmGarment, nmHat, nmHeld, nmLegwear, nmNeckAndBack, nmPalette, nmRows, nmSleeve });
+  Object.assign(K, { nmArm, nmEvenMouth, nmHolds, nmEyeY, nmHatSeat, nmMouthY, nmRuff, nmStood, nmTail, nmWingGrown });
+  Object.assign(K, { nmArmPath, nmHandArt, nmOwnLegs, nmBase, nmEye, nmEyeStyle, nmFaceParts, nmFacewear,
+    nmGarment, nmHat, nmHeld, nmLegwear, nmNeckAndBack, nmPalette, nmRows, nmSleeve });
 })();

@@ -134,7 +134,8 @@
     },
     hamster: { headShape: "wide", torso: "plump", ears: null, behind: [...both(["o 5 36 16 14", "#f7dcc2"]), ...roundEars(16, 5, 6, "base", "#ff9da7")], tail: false },
     sheep: {
-      behind: [...puffs([[10, 10, 9], [22, 3, 9], [33, 1, 9], [44, 3, 9], [55, 10, 9], [2, 56, 11], [62, 56, 11], [3, 70, 11], [61, 70, 11], [16, 77, 10], [48, 77, 10], [32, 79, 10]], "#f5f4ef", "#a3a29e")],
+      behind: [...puffs([[10, 10, 9], [22, 3, 9], [33, 1, 9], [44, 3, 9], [55, 10, 9], 
+        [2, 56, 11], [62, 56, 11], [3, 70, 11], [61, 70, 11], [16, 77, 10], [48, 77, 10], [32, 79, 10]], "#f5f4ef", "#a3a29e")],
       marking: [...puffs([[12, 58, 8], [24, 56, 8], [40, 56, 8], [52, 58, 8], [16, 68, 9], [32, 67, 10], [48, 68, 9]], "#f5f4ef", "#c9c7c1")],
       ears: null, tail: false, crest: both(["M12 19 C0 16 -10 22 -11 31 C-2 32 8 29 13 24 Z", "base"], ["o 18 10 7", "#f5f4ef", 0], ["o 29 7 7", "#f5f4ef", 0]),
       arm: { l: "M11 58 Q6 62 6 69", w: 6 },
@@ -261,7 +262,8 @@
       tailUp: true, tailed: [["M46 76 C74 84 86 52 76 26 C74 8 88 4 80 -8 C66 -18 50 -2 56 14 C62 24 68 34 64 46 C60 56 54 62 44 64 Z", "base-"], ["M66 -4 C58 8 70 22 72 36", null, "base+", 3]],
       tall: true, torso: "slim",
     },
-    snowleopard: { behind: roundEars(10, 6, 7, "base", "#f4c4cc"), ears: null, torso: "plump", tailUp: true, tailed: [...tube("M46 72 C70 82 82 62 72 52 C66 46 72 38 76 42", "#dfe3e8", 12), ...puffs([[60, 76, 2.4], [73, 66, 2.4], [72, 49, 2.4]], null, "#5a6170")] },
+    snowleopard: { behind: roundEars(10, 6, 7, "base", "#f4c4cc"), ears: null, torso: "plump", tailUp: true,
+      tailed: [...tube("M46 72 C70 82 82 62 72 52 C66 46 72 38 76 42", "#dfe3e8", 12), ...puffs([[60, 76, 2.4], [73, 66, 2.4], [72, 49, 2.4]], null, "#5a6170")] },
     robot: { headShape: "box", torso: "slim", legs: [["M22 68 L29 68 L29 84 L31 84 L31 90 L17 90 L17 84 L22 84 Z", "#7d8a99"]] },
     jellyfish: {
       tall: true, hatLift: 4,
@@ -280,7 +282,8 @@
       behind: [[-118, "#e0665a"], [-70, "#e0665a"], [70, "#e0665a"], [118, "#e0665a"]].flatMap(([turn, tip]) => {
         const a = (turn * Math.PI) / 180;
         const p = (r, w) => `${(32 + Math.sin(a) * r + Math.cos(a) * w).toFixed(1)} ${(52 - Math.cos(a) * r + Math.sin(a) * w).toFixed(1)}`;
-        return [[`M${p(10, -5)} C${p(28, -18)} ${p(40, -10)} ${p(48, 0)} C${p(40, 10)} ${p(28, 18)} ${p(10, 5)} Z`, "base"], [`M${p(38, -7.6)} Q${p(44, -5)} ${p(48, 0)} Q${p(44, 5)} ${p(38, 7.6)} Q${p(41, 0)} ${p(38, -7.6)} Z`, tip, 0]];
+        return [[`M${p(10, -5)} C${p(28, -18)} ${p(40, -10)} ${p(48, 0)} C${p(40, 10)} ${p(28, 18)} ${p(10, 5)} Z`, "base"],
+          [`M${p(38, -7.6)} Q${p(44, -5)} ${p(48, 0)} Q${p(44, 5)} ${p(38, 7.6)} Q${p(41, 0)} ${p(38, -7.6)} Z`, tip, 0]];
       }),
       tailed: [], tall: true,
     },

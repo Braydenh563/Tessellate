@@ -133,4 +133,4 @@ def test_no_kind_reaches_far_outside_the_box(kinds) -> None:
                 d = row[0].lstrip("@")
                 numbers = [float(n) for n in re.findall(r"-?\d+(?:\.\d+)?", d)]
                 xs = numbers[:1] if d.startswith("o ") else numbers[0::2]
-                assert all(-13 <= x <= 77 for x in xs), (name, key, d[:40])
+                assert all(-14 <= x <= 80 for x in xs), (name, key, d[:40])

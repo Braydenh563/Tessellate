@@ -130,8 +130,8 @@ def test_the_crown_of_the_hair_overlaps_the_rest(tmp_path: Path):
 
 def test_a_raised_arm_turns_at_its_shoulder_in_a_plain_drawing():
     css = (ROOT / "frontend" / "css" / "characters-lazy.css").read_text(encoding="utf-8")
-    held = (ROOT / "frontend" / "js" / "avatars-draw-held.js").read_text(encoding="utf-8")
-    assert '"50.5 56"' in held
+    arms = (ROOT / "frontend" / "js" / "avatars-wear.js").read_text(encoding="utf-8")
+    assert '"50.5 56"' in arms
     assert "svg.nm-figure .nmb-arm-r { transform-box: view-box; transform-origin: 50.5px 56px; }" in css
 
 
