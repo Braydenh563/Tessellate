@@ -56,10 +56,10 @@ PAGE_TOPICS: list[dict] = [
             "## Kinds of note\n- is:favourite (is:pinned still works), is:private, is:linked, is:untagged, is:draft and is:review.\n"
             "- tags:<2 also takes <=, >, >= or a bare number for exactly that many.\n"
             "- has:link, has:file, has:image, has:task or has:reminder. space:work keeps that space.\n"
-            "- kind:note asks the search engine.\n"
+            "- kind:note keeps notes only; kind:map keeps mind maps.\n"
             "## Properties, links and views\n- type:meeting, prop:status=open, prop:effort>2, links:[[Kiln plan]], rel:supports and entity:\"Sam Lee\". A minus in front of one excludes it.\n"
             "- A bar then offers the same notes as a Table or on the graph.\n"
-            "- Filter options matches by meaning and keeps a search. Narrow only the notes list here.\n"
+            "- Filter narrows this list by category, tag, date, kind, file or favourite, matches by meaning and saves the filter.\n"
             "## On a card\n- A category chip opens its options. A tag chip shows its notes, and its menu renames or removes it.\n"
             "- The plus beside the tags adds one. The calendar chip lists dates mentioned, which are not reminders.\n"
             "- A link chip opens the other note, and the Connections column says why. Drag or Alt+Up and Alt+Down reorders cards."
@@ -308,7 +308,7 @@ PAGE_TOPICS: list[dict] = [
             "## More or less\n- More of this and Less of this are in the menu on a Rediscover card or forgotten connection.\n- A Rediscover note has Keep (rests it a month), Link and Not again.\n"
             "- Also on a pattern, a note's suggested tags and each suggestion row.\n"
             "- Less shows fewer of that kind.\n"
-            "## Quiet hours\n- Quiet hours are learned from when you turn suggestions down, or set with Edit (22, 23 or none).\n"
+            "## Quiet hours\n- Quiet hours are learned from when you turn suggestions down. Edit on their row takes hours such as 22, 23, or none.\n"
             "- Then the Dashboard, the Tidy count and nudges offer nothing; a list you open still shows."
         ),
     },

@@ -7,6 +7,11 @@ so the Guide's order is the one it always had. Data only: no imports.
 
 from __future__ import annotations
 
+from tessellate.core import jobruns
+
+#: The jobs with a time of their own, named as Background jobs names them.
+_SCHEDULED = ", ".join(jobruns.KINDS[kind].lower() for kind in ("embeddings-backfill", "backup", "night-shift", "learned-audit", "autonomous", "resurface", "maintenance"))
+
 FRONT_TOPICS: list[dict] = [
     {
         "id": "graph-categories",
@@ -603,7 +608,7 @@ FRONT_TOPICS: list[dict] = [
             "- Stop is also in Activity, opened from the status bar's job slot.\n"
             "## Background jobs\n- Background jobs lists every job, never-run ones too, with when it ran and how it went.\n"
             "- That record survives a restart.\n"
-            "- Scheduled ones (librarian, night shift, daily backup, resurfacing, embeddings, housekeeping) say when and have Run now.\n"
+            f"- The scheduled ones ({_SCHEDULED}) say when and have Run now.\n"
             "- Controls like Back up now, Rebuild search index and importers show \"Last run 2h ago, succeeded, 412 notes indexed\".\n"
             "- Hover for the exact time; a failure says why.\n"
             "- Ask \"what ran overnight\" or \"when did I last back up\" and the answer comes from these records, with times.\n"

@@ -148,7 +148,7 @@ MID_LATE_TOPICS.extend(
                 "## Limits\n- Atlas only points at places in Tools and features; it never presses, types or changes anything.\n"
                 "- Changes still ask you first.\n"
                 "- Each place shown, not found or stopped is a row in Library, Activity.\n"
-                "- Turn it off in Settings, Tools it can use, Which ones it may use (find_on_screen)."
+                "- Turn it off in Settings, Tools it can use, Which ones it may use, Find on screen."
             ),
             "badge": {"label": "Chat", "tab": "chat"},
         },

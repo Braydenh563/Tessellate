@@ -16,8 +16,8 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | ui-modernisation | 0 | 40 | 0 | 0 | 10 | 40 |
 | timeline | 0 | 4 | 0 | 0 | 1 | 4 |
 | world-class | 0 | 40 | 0 | 0 | 9 | 40 |
-| general | 0 | 102 | 1 | 0 | 18 | 103 |
-| all | 0 | 252 | 4 | 1 | 67 | 256 |
+| general | 0 | 101 | 1 | 0 | 18 | 102 |
+| all | 0 | 251 | 4 | 1 | 67 | 255 |
 
 ## Dispatch
 
@@ -217,7 +217,6 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-general-7352** `general` open, S: "Remind me" on a note writes its words, not its Markdown ("# Sourdough logLoaf 6"). From lost branch check 2026-12-26 (hub 15). Evidence: audit b1; entry-card.js:160 slices the raw text, graph-popup-more.js:546 the same
 - [ ] **L-general-7353** `general` open, M: The 1222 audits' findings are each matched to a row, a fix or a reason by reading, not by word overlap. From lost branch check 2026-12-26 (hub 15). Evidence: 548 findings on nine claude/audit-*-1222 branches; about 60 read by hand, two were lost ("Remind me" and "the Console cannot see the open file before a run", an idea)
 - [ ] **L-general-8604** `general` open, S: The weekly gallery of answers (GET /read/gallery) has no screen: give it one or take the route out. From w-words-1226 (L-general-4517). Evidence: api/routes_read.py:316 has no caller in frontend/js; ask-compose.js said a bad answer shows there until this read
-- [ ] **L-general-8606** `general` open, M: Guide lines that need the feature driven before they can be put plainly: what kind:note does, the Filter options menu, Edit (22, 23 or none), The full scenes, the background jobs list. From w-words-1226 (L-general-4517). Evidence: help_topics_pages.py:59,62,311; help_topics_more_gaps.py:664; help_topics_more_mid_late.py:151 (a tool's code name); help_topics_more_front.py:606; guide_intent.py:227 says reminders and pins happen at once, act_registry.py:137-167 says they wait for a yes
 
 ## Owner calls
 
