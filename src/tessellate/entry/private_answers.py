@@ -6,7 +6,8 @@ cards made from it. The question, the person's own words, stays; the answer, its
 go into one encrypted value beside it with the list of what it quotes, and the reply says why. That value is opened
 only by `shown` and `turn_shown`, so every other reader (search, the AI, an export, a sync) has the plain line. When
 the last thing an answer quotes is readable again, so is the answer (`release`). One pass does it for a note, a
-document or a deck as it is shut away, and once for all that were shut before this was so (`sweep`).
+document or a deck as it is shut away, one over every chat or question as it is written, for whatever is private then
+(`_on_flush`), and once for all that were shut before this was so (`sweep`).
 """
 
 from __future__ import annotations
@@ -16,7 +17,7 @@ import re
 from collections.abc import Callable
 from dataclasses import dataclass, field
 
-from sqlalchemy import select
+from sqlalchemy import event, inspect, select, text, update
 from sqlalchemy.orm import Session
 
 from tessellate.core import crypto, vault
@@ -49,6 +50,9 @@ _QUOTE_WORDS = 6
 #: How many private notes one pass of `sweep` looks for: their word runs are held in memory together.
 _AT_ONCE = 400
 
+#: `session.info` key: the rows this module itself changed, which the next flush must not look through again.
+_OWN = "private_answers_own"
+
 #: The run a chat turn belongs to: a question's or a card's head line, or the score line at the end of a quiz
 #: (`ai/composer_decks.py`, `ai/composer_study.py`).
 _RUN = re.compile(r"\*\*(?:Quiz on|Flashcards from) (.+?)\*\* ·|Quiz finished on \[?\*\*(.+?)\*\*")
@@ -68,10 +72,14 @@ class Shut:
     refs: set[Ref] = field(default_factory=set)
     words: dict[tuple[str, ...], set[Ref]] = field(default_factory=dict)
     questions: dict[str, set[Ref]] = field(default_factory=dict)
+    #: The only word runs worth keeping, when what will be looked through is known: the whole notebook's private
+    #: words would not all be held in memory for one chat.
+    wanted: set[tuple[str, ...]] | None = None
 
     def _add(self, ref: Ref, text: str) -> None:
         self.refs.add(ref)
-        for run in _word_runs(text):
+        runs = _word_runs(text)
+        for run in runs if self.wanted is None else runs & self.wanted:
             self.words.setdefault(run, set()).add(ref)
 
     def _asks(self, ref: Ref, questions: list[str]) -> None:
@@ -126,10 +134,14 @@ def hold(session: Session, shut: Shut) -> int:
     with impersonate_workspace(session, ""):
         private = select(Space.id).where(Space.is_private.is_(True))
         for turn in session.scalars(select(AskTurn).where(AskTurn.workspace_id.not_in(private))):
-            held += _hold_turn(turn, shut, key)
+            held += _hold_turn(session, turn, shut, key)
         for conversation in session.scalars(select(Conversation).where(Conversation.workspace_id.not_in(private))):
-            held += _hold_replies(conversation, shut, key)
+            held += _hold_replies(session, conversation, shut, key)
     return held
+
+
+def _ours(session: Session, row: AskTurn | Conversation) -> None:
+    session.info.setdefault(_OWN, set()).add(row)
 
 
 def release(session: Session, kind: str, ref_id: int) -> int:
@@ -140,12 +152,16 @@ def release(session: Session, kind: str, ref_id: int) -> int:
         return 0
     with impersonate_workspace(session, ""):
         for turn in session.scalars(select(AskTurn).where(AskTurn.sealed_answer != "")):
-            freed += _let_go(key, ref, turn.sealed_answer, lambda was, value, turn=turn: _put_turn(turn, was, value))
+            done = _let_go(key, ref, turn.sealed_answer, lambda was, value, turn=turn: _put_turn(turn, was, value))
+            if done:
+                _ours(session, turn)
+            freed += done
         for conversation in session.scalars(select(Conversation).where(Conversation.messages.contains(f'"{SEALED}"'))):
             messages = json_list(conversation.messages)
             done = sum(_let_go(key, ref, m[SEALED], lambda was, value, m=m: _put_reply(m, was, value)) for m in _held(messages))
             if done:
                 conversation.messages = json.dumps(messages)
+                _ours(session, conversation)
             freed += done
     return freed
 
@@ -348,7 +364,7 @@ def _refs_in(*lists: list | None) -> set[Ref]:
     return {ref for held in lists for item in held or [] if (ref := _ref_of(item)) is not None}
 
 
-def _hold_turn(turn: AskTurn, shut: Shut, key: bytes) -> int:
+def _hold_turn(session: Session, turn: AskTurn, shut: Shut, key: bytes) -> int:
     """1 when this Ask turn quotes it and is held for it now, else 0."""
     refs, was = _open(key, turn.sealed_answer) if turn.sealed_answer else (set(), {name: getattr(turn, name) for name in _TURN})
     if not was:
@@ -358,6 +374,7 @@ def _hold_turn(turn: AskTurn, shut: Shut, key: bytes) -> int:
     if quoted <= refs:
         return 0
     _put_turn(turn, was, _seal(key, refs | quoted, was))
+    _ours(session, turn)
     return 1
 
 
@@ -384,7 +401,8 @@ def _quoting_replies(messages: list, shut: Shut, key: bytes) -> list[tuple[dict,
         elif message.get("role") == "assistant" and (was := _whole(message, key)):
             text = str(was.get("content") or "")
             runs = {(quiz or finished).casefold() for quiz, finished in _RUN.findall(text)}
-            named = shut.refs & _refs_in(was.get("raw_results"), was.get("connected_ids"), was.get("sentence_grounding"))
+            earlier = [v.get("sources") for v in was.get("versions") or []]
+            named = shut.refs & _refs_in(was.get("raw_results"), was.get("connected_ids"), was.get("sentence_grounding"), *earlier)
             quoted = asked_with | named | shut.listed_in(text) | shut.quoted_in(json.dumps(was, ensure_ascii=False))
             replies.append((message, was, quoted, runs))
     return _with_their_runs(replies, shut)
@@ -397,7 +415,7 @@ def _whole(message: dict, key: bytes) -> dict:
     return {} if message.get("redacted") else dict(message)
 
 
-def _hold_replies(conversation: Conversation, shut: Shut, key: bytes) -> int:
+def _hold_replies(session: Session, conversation: Conversation, shut: Shut, key: bytes) -> int:
     """How many replies in this conversation are held for it now."""
     messages, held = json_list(conversation.messages), 0
     for message, was, quoted in _quoting_replies(messages, shut, key):
@@ -407,4 +425,82 @@ def _hold_replies(conversation: Conversation, shut: Shut, key: bytes) -> int:
             held += 1
     if held:
         conversation.messages = json.dumps(messages)
+        _ours(session, conversation)
     return held
+
+
+# What is written ----------------------------------------------------------------------------------------------------
+
+
+def carry(session: Session, replaced: list, reply: dict) -> None:
+    """`reply` takes the place of `replaced` and keeps their words as its earlier versions, so what they quoted it
+    quotes: a version too short to be found by its words is held all the same."""
+    key = vault.key()
+    if key is None or not reply.get("versions"):
+        return
+    refs = set().union(*(_open(key, m[SEALED])[0] for m in _held(replaced)))
+    if refs:
+        _put_reply(reply, dict(reply), _seal(key, refs, dict(reply)))
+
+
+def private_now(session: Session, texts: list[str]) -> Shut:
+    """What is private at this moment, as far as `texts` could quote it."""
+    key = vault.key()
+    shut = Shut(wanted=set().union(*(_word_runs(one) for one in texts)))
+    if key is None:
+        return shut
+    #: A quiz's questions are costly to draw from every note, and only a run through cards can ask one.
+    asks = any(_RUN.search(one) or "**Q:**" in one for one in texts)
+    for entry_id, content in repo.private_texts(session):
+        if asks:
+            shut.add_note(entry_id, _opened(key, content))
+        else:
+            shut._add(("note", entry_id), _opened(key, content))
+    documents = text("SELECT id, title, content, properties FROM documents WHERE is_private = 1")
+    for document_id, title, content, properties in session.connection().execute(documents):
+        study_set = bool(repo.record_of(_opened(key, properties)))
+        shut.add_document(document_id, _opened(key, title), _opened(key, content), study_set)
+    return shut
+
+
+def _written(session: Session, model: type, *names: str) -> list:
+    """The rows of this flush that are new, or whose `names` changed, less the ones this module changed."""
+    own = session.info.get(_OWN) or set()
+    rows = [row for row in (*session.new, *session.dirty) if isinstance(row, model) and row not in own]
+    return [row for row in rows if row in session.new or any(inspect(row).attrs[n].history.has_changes() for n in names)]
+
+
+@event.listens_for(Session, "before_flush")
+def _on_flush(session, flush_context, instances):  # noqa: ANN001, ANN202
+    """Whichever route writes a chat or a question (asked again, followed up, restored, synced, imported), it is
+    looked through for what is private now, before it reaches the disk."""
+    chats = _written(session, Conversation, "messages", "title")
+    turns = _written(session, AskTurn, "answer")
+    session.info.pop(_OWN, None)
+    if not (chats or turns):
+        return
+    with session.no_autoflush:
+        key = vault.key()
+        if key is None:
+            #: Nothing can be sealed now: every saved answer is looked through again at the next unlock.
+            session.connection().execute(update(Vault).values(answers_checked_at=None))
+            return
+        _hold_written(session, chats, turns, key)
+    session.info.pop(_OWN, None)
+
+
+def _hold_written(session: Session, chats: list, turns: list, key: bytes) -> None:
+    sealed_spaces = set(session.scalars(select(Space.id).where(Space.is_private.is_(True))))
+    chats = [c for c in chats if (c.workspace_id or "default") not in sealed_spaces]
+    turns = [t for t in turns if (t.workspace_id or "default") not in sealed_spaces]
+    if not (chats or turns):
+        return
+    texts = [json.dumps(json_list(c.messages), ensure_ascii=False) for c in chats] + [c.title or "" for c in chats]
+    texts += [" ".join(getattr(t, name) or "" for name in ("answer", "grounding", "match_info")) for t in turns]
+    shut = private_now(session, texts)
+    if not shut.refs:
+        return
+    for turn in turns:
+        _hold_turn(session, turn, shut, key)
+    for conversation in chats:
+        _hold_replies(session, conversation, shut, key)

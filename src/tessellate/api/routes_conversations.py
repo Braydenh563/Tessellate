@@ -930,9 +930,12 @@ def replace_last_turn(
     place, instead of appending a duplicate below it (user request)."""
     conversation = _existing(session, conversation_id)
     messages = json.loads(conversation.messages)
+    replaced = []
     if len(messages) >= 2:
-        messages = messages[:-2]  # drop the last user+assistant pair
-    messages.extend(_turn_messages(body))
+        messages, replaced = messages[:-2], messages[-2:]  # drop the last user+assistant pair
+    fresh = _turn_messages(body)
+    private_answers.carry(session, replaced, fresh[-1])
+    messages.extend(fresh)
     conversation.messages = json.dumps(messages)
     conversation.updated_at = utcnow()
     session.commit()
