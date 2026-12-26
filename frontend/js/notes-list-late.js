@@ -61,11 +61,8 @@ renderNoteText.taskItem = function noteTaskItem(task, lines, i, terms) {
   box.type = "checkbox";
   box.disabled = true;
   box.checked = task[1].toLowerCase() === "x";
-  //: axe `label` (critical, 20 boxes): the box sat beside its words with
-  //: no name of its own. The state comes first so a screen reader says it
-  //: before the sentence, and the words are the task with its markdown
-  //: marks taken off, as the card draws them.
-  box.setAttribute("aria-label", `${box.checked ? "Done" : "To do"}: ${task[2].replace(/[*_`~]|\[\[|\]\]/g, "").trim()}`);
+  //: axe `label` (critical, 20 boxes): the box sat beside its words with no name of its own.
+  box.setAttribute("aria-label", appendPlainText.taskName(box.checked, task[2]));
   //: A disabled control says why (vibecheck, "muted disabled"): a clamped card is
   //: a preview, and a note's tasks are ticked where it is drawn whole (`noteRowGlance`). The words
   //: carry it, not the box: a disabled box swallows the tap (no click, an
@@ -502,4 +499,26 @@ function mapChip(board, { onOpen = null, count = true, interactive = true } = {}
     });
   }
   return chip;
+}
+
+// "" → null (AI decides); "__new__" → ask for a name; else the value.
+// Returns undefined when the user cancels the prompt.
+async function resolveCategoryChoice(select) {
+  if (select.value === "") return null;
+  if (select.value !== "__new__") return select.value;
+  // promptDialog resolves to trimmed text, or "" for cancel: one shape for
+  // both, so there is no null to check the way window.prompt needed.
+  const name = await promptDialog("Name for the new category", "", { confirmLabel: "Create" });
+  return name || undefined;
+}
+
+//: Swap every `staged:<key>` for the url its upload produced. A pure string
+//: function on purpose: it is the step that decides what gets *saved*, so it
+//: is the step worth being able to test on its own.
+function rewriteStagedUrls(content, urlByKey) {
+  let out = content;
+  for (const [key, url] of Object.entries(urlByKey)) {
+    out = out.split(stagedImageUrl(key)).join(url);
+  }
+  return out;
 }

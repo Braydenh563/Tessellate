@@ -12,6 +12,7 @@ import subprocess
 from pathlib import Path
 
 import pytest
+from tests._app_js import lazy_modules_source
 
 ROOT = Path(__file__).resolve().parents[1]
 JS = ROOT / "frontend" / "js"
@@ -130,7 +131,7 @@ def test_video_is_an_insert_row_that_saves_a_plain_link_and_read_draws_a_player(
 
 
 def test_the_code_rides_in_a_file_the_documents_bundle_already_loads() -> None:
-    assert '"/js/documents-md-actions.js"' in (JS / "app.js").read_text(encoding="utf-8")
+    assert '"/js/documents-md-actions.js"' in lazy_modules_source()
     assert "window.docAlign = " in (JS / "documents-md-actions.js").read_text(encoding="utf-8")
 
 

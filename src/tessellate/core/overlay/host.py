@@ -222,9 +222,6 @@ class OverlayHost:
     def wake(self, ms: int) -> None:
         self._call("wake", int(ms))
 
-    def reassert(self) -> None:
-        self._call("topmost")
-
     def cursor(self, idc: int) -> None:
         """The pointer's shape over the window: a system cursor id (`IDC_SIZENWSE`, ...), 0 for the arrow."""
         self._call("cursor", int(idc))
@@ -521,8 +518,6 @@ class OverlayHost:
             self.visible = False
         elif name == "wake":
             self._set_timer(command[1])
-        elif name == "topmost":
-            self.reassert_now()
         elif name == "cursor":
             self._cursor = int(command[1])
             self.w.user32.SetCursor(self.w.user32.LoadCursorW(None, self._cursor or k.IDC_ARROW))

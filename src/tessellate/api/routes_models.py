@@ -91,14 +91,14 @@ class ProviderBody(BaseModel):
     or vLLM has chosen their own port and fills it in.
     """
 
-    provider: Literal["ollama", "openai"]
+    provider: Literal["ollama", "openai", "builtin"]
     base_url: str = ""
     api_key: str | None = None  # None = leave whatever is stored alone
 
 
 #: What to call the backend in a message the user reads. "Ollama isn't
 #: running" is confusing advice when the app was pointed at LM Studio.
-_BACKEND_LABELS = {"ollama": "Ollama", "openai": "the model server"}
+_BACKEND_LABELS = {"ollama": "Ollama", "openai": "the model server", "builtin": "the built-in model"}
 
 
 def _backend_label() -> str:
@@ -515,6 +515,10 @@ def _semantic_offer(embeddings, config) -> bool:  # noqa: ANN001
 
 def _unreachable_state(ollama, provider: str, running: bool, checking: bool) -> tuple[bool, str | None]:  # noqa: ANN001
     """`(busy, hint)` for a backend that has not answered (see `status`)."""
+    if provider == "builtin":  # no address to check, only the two Packages rows (L-chat-873)
+        from tessellate.ai import llama_process  # only the person who chose it pays the import
+
+        return False, None if running else llama_process.unready_hint()
     default_url = deps.DEFAULT_BASE_URLS.get(provider, "")
     custom = (ollama.base_url or "").rstrip("/") != default_url.rstrip("/")
     #: A runner busy with a generation or a model load answers late, not
@@ -590,7 +594,7 @@ def _status_chat_fields(  # noqa: ANN001
         # Which dialect is actually in use (§6), so the UI can say so rather
         # than claiming Ollama when the answers came from LM Studio.
         "provider": provider,
-        "base_url": ollama.base_url,
+        "base_url": "" if provider == "builtin" else ollama.base_url,  # no address to show or type
         "provider_default_base_urls": deps.DEFAULT_BASE_URLS,
         # False means notes leave this machine to be answered. Reported on
         # every poll so the warning persists rather than showing once.
@@ -1273,7 +1277,8 @@ def set_provider(body: ProviderBody, session: Session = Depends(get_session)) ->
     thirty seconds.
     """
     config = deps.get_config()
-    base_url = body.base_url.strip()
+    #: The built-in runner has no address to type: it is always this computer (L-chat-873).
+    base_url = "" if body.provider == "builtin" else body.base_url.strip()
 
     # A backend address is a new outbound surface: the server posts the user's
     # notes to whatever it names, on every turn. Private and loopback
@@ -1312,8 +1317,9 @@ def set_provider(body: ProviderBody, session: Session = Depends(get_session)) ->
     session.commit()
     return {
         "provider": body.provider,
-        "base_url": client.base_url,
+        "base_url": "" if body.provider == "builtin" else client.base_url,
         "reachable": running,
+        "unreachable_hint": _unreachable_state(client, body.provider, running, checking=False)[1],
         "supports_pull": client.supports_pull(),
         "installed_models": models,
         # False means the notes leave this machine to be answered. The app's

@@ -1,5 +1,5 @@
 (() => {
-  // Lazily loaded (LAZY_MODULES.tagManager in app.js): the tag manager and the
+  // Lazily loaded (LAZY_MODULES.tagManager in lazy-entries.js): the tag manager and the
   // bulk tag dialog run only when someone opens them, so they stay off the boot
   // scripts' gzip budget (tests/test_static_compression.py).
   //

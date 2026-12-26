@@ -292,6 +292,20 @@ def _figures_date(found: re.Match) -> tuple[int, int, int | None] | None:
     return (day, month, year) if 1 <= month <= 12 and 28 < day <= 31 else None
 
 
+_BARE_NTH = lazy_compile(r"(?:on )?(?:the )?(?P<d>\d{1,2}(?:st|nd|rd|th))")
+
+
+def monthly_day_again(words: str, now: date) -> date | None:
+    """The next such day after today for "the 31st" or "last day of the month", else None (L-general-6558): said
+    late on the day itself it is next month's, as "thursday" said on a Thursday is next week's."""
+    low = words.lower().strip()
+    found = _OF_THE_MONTH.match(low) or _BARE_NTH.match(low)
+    #: A clock may follow ("the 31st at 6pm"); a month may not ("the 31st of march" is one day).
+    if found and not re.match(r"(?: at |$)", low[found.end():]):
+        found = None
+    return _next_numbered(found["d"], now + timedelta(days=1)) if found else None
+
+
 def no_such_day(low: str, today: date) -> tuple[int, int, str] | None:
     """(start, end, the day named back) of a day no calendar has: "31 February", "31/04", "29 February" when neither
     this year nor the next has one (audit a2, 2026-12-22: the clock beside it was saved for today)."""

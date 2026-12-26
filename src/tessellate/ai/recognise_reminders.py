@@ -19,7 +19,7 @@ from tessellate.ai.recognise import (
     resolve,
     strip_lead,
 )
-from tessellate.ai.recognise_days import dotted_clocks, in_part, no_such_day, unread_clock, which_after_next, window_opens
+from tessellate.ai.recognise_days import dotted_clocks, in_part, monthly_day_again, no_such_day, unread_clock, which_after_next, window_opens
 from tessellate.ai.recognise_repeats import end_said, limit_said, rule_words, says_repeat, second_question, unkept_repeat, weekly_question
 from tessellate.ai.recognise_rules import _STORED_REPEATS, _add_months, _day_fits, _rule_parts, next_occurrence, past_end
 from tessellate.ai.recognise_windows import HOLIDAY_NAMES
@@ -42,8 +42,8 @@ _TIME_KINDS = frozenset({"date", "datetime", "time", "range", "recurrence", "ale
 #: A rule the store keeps as itself (TIMELINE_PLAN 11 row 8): every other
 #: week, weekdays, the last Friday of the month. The hour is the due time's.
 STORED_RULE = lazy_compile(
-    r"FREQ=(?:DAILY|WEEKLY|MONTHLY|YEARLY)(?:;INTERVAL=\d{1,2})?"
-    r"(?:;BYDAY=(?:-1|[1-4])?(?:MO|TU|WE|TH|FR|SA|SU)(?:,(?:MO|TU|WE|TH|FR|SA|SU)){0,6})?(?:;BYMONTHDAY=\d{1,2})?(?:;UNTIL=\d{8})?"
+    r"FREQ=(?:DAILY|WEEKLY|MONTHLY|YEARLY)(?:;INTERVAL=[1-9]\d?)?"
+    r"(?:;BYDAY=(?:-1|[1-4])?(?:MO|TU|WE|TH|FR|SA|SU)(?:,(?:MO|TU|WE|TH|FR|SA|SU)){0,6})?(?:;BYMONTHDAY=(?:[1-9]|[12]\d|3[01]))?(?:;UNTIL=\d{8})?"
 )
 
 
@@ -177,6 +177,14 @@ def _repeat_instant(spans: list, repeat: Span, now: datetime) -> datetime | None
     return first_of(rule, max(after, now))
 
 
+def _passed_today(at: datetime | None, now: datetime, spans: list) -> datetime | None:
+    """`at`, moved to next month when it is a day of the month said late on that day (L-general-6558)."""
+    if at is None or at > now or at.date() != now.date():
+        return at
+    again = next(filter(None, (monthly_day_again(x.text, now.date()) for x in spans if x.kind in ("date", "datetime"))), None)
+    return datetime.combine(again, at.timetz()) if again else at
+
+
 def _reminder_instant(text: str, now: datetime, locale: str | None, tense: str, spans: list, repeat: Span | None) -> datetime | None:
     """When the sentence says the reminder is due, or None."""
     if _only_topics(text, spans):
@@ -190,6 +198,8 @@ def _reminder_instant(text: str, now: datetime, locale: str | None, tense: str, 
     if instant is not None and (at is None or at.date() == instant.date()):
         at = instant
     at = _still_tonight(at, now, _part_alone(text)) or _known_day(spans, now)
+    if repeat is None:
+        at = _passed_today(at, now, spans)
     if repeat is not None and (at is None or "BYHOUR" in repeat.value):
         at = first_of(repeat.value, now) or at
     return at

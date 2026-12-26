@@ -8,7 +8,7 @@
 // field, so nothing is shown twice. A value set by hand is kept while the
 // words still read the same and is what the save carries.
 //
-// Lazy with quickadd.js (app.js `LAZY_MODULES.quickAdd`), after it: it hangs
+// Lazy with quickadd.js (lazy-entries.js `LAZY_MODULES.quickAdd`), after it: it hangs
 // off `quickAddAttach.edit`, a property, not a name in the shared scope.
 
 (() => {
@@ -61,7 +61,7 @@
   }
 
   function qaEditWords(field, value) {
-    if (field === "date") return new Date(`${value}T00:00:00`).toLocaleDateString(undefined, { weekday: "short", day: "numeric", month: "short" });
+    if (field === "date") return clockOptions.day(new Date(`${value}T00:00:00`), { weekday: "short", day: "numeric", month: "short" });
     if (field === "time") return new Date(`2000-01-01T${value}:00`).toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit", ...clockOptions() });
     const options = field === "recurring" ? QA_EDIT_REPEATS : QA_EDIT_PRIORITIES;
     return options.find(([key]) => key === value)?.[1] || "Custom repeat";
