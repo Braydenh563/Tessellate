@@ -19,10 +19,11 @@ nothing. What a promise means across notes (the same one again, settled, gone qu
 from __future__ import annotations
 
 import re
+from collections.abc import Sequence
 from dataclasses import dataclass, field, replace
 from datetime import date, datetime
 
-from tessellate.ai import common_words, promises_deeds, promises_doubt, promises_guess, recognise, tag_stem
+from tessellate.ai import common_words, promises_dated, promises_deeds, promises_doubt, promises_guess, recognise, tag_stem
 from tessellate.core.calendar_words import WEEKDAYS_LOWER
 from tessellate.core.note_marks import FENCE
 from tessellate.core.sentence_end import NOT_ABBREVIATED
@@ -301,6 +302,7 @@ class Line:
     deed: str = ""  # its plain verb, "" when it names none: what settles it (`ai/promises_deeds.py`)
     others: tuple[str, ...] = ()  # everyone else it is with, when the sentence names several
     guess: bool = False  # `due` is read from the kind of thing it is, not from a day somebody named
+    written: datetime | None = None  # when it was put down, when that is not when the note was (`ai/promises_dated.py`)
 
     @property
     def names(self) -> tuple[str, ...]:
@@ -368,8 +370,9 @@ def _ordinary(word: str) -> bool:
 class _Reader:
     """One note, read top to bottom, remembering who was named last so "she" is somebody."""
 
-    def __init__(self, content: str, written: datetime, known: frozenset[str]) -> None:
+    def __init__(self, content: str, written: datetime, known: frozenset[str], versions: Sequence[promises_dated.Version] = ()) -> None:
         self.content, self.written, self.known = content, written, known
+        self._dated = promises_dated.Dated(written, versions)
         self.people: list[str] = []
         self._small = _small_names(known)
         self.found: list[Line] = []
@@ -383,6 +386,7 @@ class _Reader:
                 continue
             if fenced or not raw.strip():
                 continue
+            self._dated.line(raw)
             if _NOT_SAID.match(raw):
                 if raw.lstrip().startswith("#"):
                     self._meet(raw)
@@ -399,18 +403,23 @@ class _Reader:
     # -- one sentence --------------------------------------------------------
 
     def _sentence(self, sentence: str, *, listed: bool, box: bool | None, at: int) -> None:
-        said = sentence
+        said, before = sentence, len(self.found)
+        self.written = self._dated.of(said)
         #: A known name written small is read as the name, at the same length, and quoted as it was written.
         if self._small:
             sentence = self._small.sub(lambda m: m.group(0).title(), sentence)
         if not sentence.endswith("?"):
             line = self._made(sentence, listed, box, at) or self._goes_back(sentence, box, at) or self._chased(sentence, at) or self._kept(sentence, at)
-            if line is not None:
+            due = promises_guess.read(said, self.written) if line is None or line.kind == "keeps" else None
+            if line is not None and due is None:
                 found = [line, *(self._and_did(line) if line.kind == "keeps" else ())]
                 self.found.extend(replace(one, quote=said) if one.quote == sentence else one for one in found)
-            #: What says something about a promise is read as that, never as a guess too: one mark would answer both.
-            if line is None and (due := promises_guess.read(said, self.written)):
+            #: What says something about a promise is read as that, never as a guess too: one mark would answer both. What is
+            #: still ahead has not been done, whatever "10 quid says the printer jams" looks like.
+            if due is not None:
                 self.found.append(Line("guesses", "", "", "", said, frozenset(), due, None, at))
+        if self.written != self._dated.written:
+            self.found[before:] = [replace(one, written=self.written) for one in self.found[before:]]
         held = _HOLDS.match(sentence)
         self._held = (held, said) if held else None
         self._meet(sentence)
@@ -724,9 +733,12 @@ _WORTH = re.compile(
 )
 
 
-def read_note(content: str, written: datetime, known: frozenset[str] = frozenset()) -> list[Line]:
+def read_note(
+    content: str, written: datetime, known: frozenset[str] = frozenset(), versions: Sequence[promises_dated.Version] = ()
+) -> list[Line]:
     """Every promise made or kept in one note, in the order it is written. `written` is the note's own clock, which
-    "by Friday" is read on; `known` is the people this notebook has met (`who_key` form)."""
+    "by Friday" is read on; `known` is the people this notebook has met (`who_key` form); `versions` are what the note
+    said before each edit, for the sentences added since."""
     if not content or not (_WORTH.search(content) or promises_guess.WORTH.search(content)):
         return []
-    return _Reader(content, written, known).read()
+    return _Reader(content, written, known, versions).read()

@@ -4,13 +4,15 @@
 from __future__ import annotations
 
 from datetime import datetime
+from itertools import batched
 
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from tessellate.core import clock
-from tessellate.core.database import WRITTEN_MODELS, Contact, Entity, Entry, PromiseMark, writes
-from tessellate.entry import people_names
+from tessellate.core.database import WRITTEN_MODELS, Contact, Entity, Entry, EntryRevision, PromiseMark, writes
+from tessellate.core.database_models_more import AuditLog
+from tessellate.entry import manager, people_names
 
 
 def _readable(space: str | None) -> list:
@@ -46,16 +48,41 @@ def seen(session: Session, space: str | None = None) -> tuple | None:
 
 
 def notes(session: Session, space: str | None = None) -> list:
-    """`(id, content, created_at, archived_at)` of every note a promise can be read from, oldest first: not binned,
+    """`(id, content, created_at, archived_at, edited_at)` of every note a promise can be read from, oldest first: not binned,
     private, a board or a draft. An archived note is here because it can still settle a promise. `space` keeps
     to one space's notes, for a reminder's brief in the all view."""
     return list(
         session.execute(
-            select(Entry.id, Entry.content, Entry.created_at, Entry.archived_at)
+            select(Entry.id, Entry.content, Entry.created_at, Entry.archived_at, Entry.edited_at)
             .where(*_readable(space))
             .order_by(Entry.created_at, Entry.id)
         )
     )
+
+
+def versions(session: Session, ids: list[int]) -> dict[int, list[tuple[str, datetime]]]:
+    """What each of these notes said before each edit, and when that edit was, oldest first. A note keeps its newest
+    revisions only; the log has what they said before that, so a diary's lines do not change their day as it grows."""
+    out: dict[int, list[tuple[str, datetime]]] = {}
+    for some in batched(ids, 500):
+        found = session.execute(
+            select(EntryRevision.entry_id, EntryRevision.content, EntryRevision.created_at)
+            .where(EntryRevision.entry_id.in_(some))
+            .order_by(EntryRevision.created_at, EntryRevision.id)
+        )
+        for entry_id, content, at in found:
+            out.setdefault(entry_id, []).append((content or "", clock.aware_utc(at)))
+    full = [entry_id for entry_id, kept in out.items() if len(kept) >= manager.MAX_REVISIONS]
+    logged = session.execute(
+        select(AuditLog.entity_id, AuditLog.payload, AuditLog.created_at)
+        .where(AuditLog.action == "revised", AuditLog.entity_type == "entry", AuditLog.entity_id.in_(full))
+        .order_by(AuditLog.id.desc())
+    ) if full else ()
+    for entry_id, payload, at in logged:
+        before = ((payload or {}).get("before") or {}).get("content")
+        if before and clock.aware_utc(at) < out[entry_id][0][1]:
+            out[entry_id].insert(0, (before, clock.aware_utc(at)))
+    return out
 
 
 def note(session: Session, entry_id: int) -> Entry | None:

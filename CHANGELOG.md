@@ -7,6 +7,8 @@ below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
 
+- Predictions: Promises notices a guess by its shape (how sure you are, a claim about what is to come, when it can be told) rather than by a list of words, so far more of the ways people put one are found; one with no day is asked about after three months (L-world-class-2443).
+- Promises: a promise or guess added to an old note counts from the edit that added it, or from the date written beside or above it, not from the day the note began (L-world-class-8550).
 - Predictions read six more phrasings right: a plan of your own or a dare is no longer taken for a guess; "my estimate is 3 weeks", "I'm guessing", "reckon" and "5 quid says" are.
 - Undoing the answer to a guess puts the keyboard focus back on it.
 - A guess written in two notes keeps its answer when one goes, is not asked again for a changed full stop, cannot be marked before its day, and "this weekend" is asked after Sunday.

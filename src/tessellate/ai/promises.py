@@ -328,30 +328,49 @@ class Ledger:
         #: another day are another guess.
         self.guesses: dict[tuple[str, date], list[Said]] = {}
         self.people = _People(rows.people(session), rows.same_people(session))
-        self._replay(self._read(rows.notes(session, space)))
+        self._replay(self._read(session, rows.notes(session, space)))
         for promise in self.promises:
             self._mark(promise, None)
 
-    def _read(self, notes: list) -> list[tuple[Said, bool]]:
+    def _read(self, session: Session, notes: list) -> list[tuple[Said, bool]]:
         known = frozenset(self.people.known)
-        said = []
+        keys, late = {}, []
         for note in notes:
             if not note.content:
                 continue
             written = note.created_at.astimezone(self._zone)
-            key = (hashlib.sha1(note.content.encode(), usedforsecurity=False).digest(), written.date(), known)
+            edited = note.edited_at.astimezone(self._zone) if note.edited_at else written
+            #: An edit on the day the note was written changes no date.
+            edited = edited if edited.date() > written.date() else None
+            key = (hashlib.sha1(note.content.encode(), usedforsecurity=False).digest(), written.date(), known, edited)
+            keys[note.id] = key, written
             lines = _READ.pop(key, None)
             if lines is None:
                 lines = read.read_note(note.content, written, known)
+                if lines and edited:
+                    late.append(note.id)
             _READ[key] = lines
+        #: Only a note with something in it, edited on a later day, has its history opened.
+        before = rows.versions(session, late) if late else {}
+        content = {note.id: note.content for note in notes} if late else {}
+        for entry_id, versions in before.items():
+            key, written = keys[entry_id]
+            here = [(text, until.astimezone(self._zone)) for text, until in versions]
+            _READ[key] = read.read_note(content[entry_id], written, known, here)
+        said = []
+        for note in notes:
+            if note.id not in keys:
+                continue
+            key, written = keys[note.id]
+            lines = _READ[key]
             if lines:
                 self._notes[note.id] = note
             for line in lines:
                 self.people.meet(line)
-                said.append((Said(note.id, written, line), note.archived_at is not None))
+                said.append((Said(note.id, line.written or written, line), note.archived_at is not None))
         while len(_READ) > _REMEMBER:
             _READ.popitem(last=False)
-        return said
+        return sorted(said, key=lambda one: one[0].at)
 
     def _replay(self, said: list[tuple[Said, bool]]) -> None:
         live = _Live()
