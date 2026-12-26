@@ -18,6 +18,8 @@ from pathlib import Path
 
 import pytest
 
+from tessellate.core.opening import RECIPE
+
 ROOT = Path(__file__).resolve().parents[1]
 pytestmark = pytest.mark.skipif(not shutil.which("node"), reason="needs node")
 
@@ -53,5 +55,7 @@ def test_the_carry_over_page_wears_the_splash_style(tmp_path) -> None:
         server.wait(timeout=10)
     assert out["position"] == "fixed" and out["height"] == out["vh"], out
     assert out["page"].strip() and out["ground"].startswith("oklch("), out
-    assert float(re.findall(r"[\d.]+", out["ground"])[1]) > 0.02, f"a grey or white ground: {out}"
+    # The opening's own ground, read from its recipe: neutral on purpose since 2026-12-22, with a trace of the hue.
+    lightness, chroma = (float(v) for v in re.findall(r"[\d.]+", out["ground"])[:2])
+    assert (lightness, chroma) == RECIPE["light"]["ground"], f"not the opening's ground: {out}"
     assert "system-ui" in out["font"], out
