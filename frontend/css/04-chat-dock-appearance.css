@@ -218,7 +218,7 @@ body.scroll-top-visible #tab-notes .layout > .tab-main {
   gap: var(--space-3);
 }
 
-#notes-rail[hidden] {
+#notes-rail[hidden]:not(.page-staying) {
   display: none;
 }
 

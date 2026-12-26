@@ -31,7 +31,7 @@ function recorder() {
   add('layout-shift', (e) => R.shifts.push({ t: e.startTime, v: e.value, on: e.sources.filter((s) => !(s.node?.nodeType === 1 ? s.node : s.node?.parentElement)?.closest(ASIDE)).map((s) => `${name(s.node)} ${Math.round(s.previousRect.x)},${Math.round(s.previousRect.y)},${Math.round(s.previousRect.width)}x${Math.round(s.previousRect.height)}>${Math.round(s.currentRect.x)},${Math.round(s.currentRect.y)},${Math.round(s.currentRect.width)}x${Math.round(s.currentRect.height)}`) }));
   const CHROME = '#tab-bar, #tab-bar > button, header, #status-bar, .status-bar, .dock, .tabs-line, .tabs-line > button, #settings-nav, .modal-head';
   const opacity = (el) => { let o = 1; for (let n = el; n && n !== document.body; n = n.parentElement) { const s = getComputedStyle(n); o *= +s.opacity; if (s.visibility === 'hidden' || /inset\(100%/.test(s.clipPath)) return 0; } return o; };
-  R.sample = (sel) => {
+  R.sample = (sel, tab) => {
     const run = (R.run = { frames: [], boxes: new Map(), t0: performance.now(), shown: null, before: [...document.querySelectorAll('.tab-page:not(.hidden), .library-view-section:not(.hidden), .settings-section:not(.hidden)')] });
     const chan = new MessageChannel();
     const take = () => {
@@ -39,7 +39,8 @@ function recorder() {
       const t = Math.round(performance.now() - run.t0), page = document.querySelector(sel);
       const outer = page?.closest('.tab-page') || page;
       const outlined = !!outer?.querySelector('.tab-placeholder:not(.tab-placeholder-leaving)');
-      const up = !!page && page.getClientRects().length > 0 && !page.closest('.page-arriving, .page-staying') && !outlined && opacity(page) > 0.05;
+      //: Images and Files are one section: until the press lands, what is up is the kind before.
+      const up = !!page && !!document.querySelector(tab)?.matches('.active, [aria-selected="true"], [aria-current]') && page.getClientRects().length > 0 && !page.closest('.page-arriving, .page-staying') && !outlined && opacity(page) > 0.05;
       const staying = !!document.querySelector('.page-staying') || run.before.some((el) => el !== page && el.getClientRects().length > 0 && !el.closest('.page-arriving')), leaving = !!outer?.querySelector('.tab-placeholder-leaving');
       if (up && run.shown == null) run.shown = t;
       const slide = up ? [page, page.parentElement?.closest('.page-in')].reduce((s, el) => { const v = el && getComputedStyle(el).translate; if (!v || v === 'none') return s; const [x, y = 0] = v.split(' ').map(parseFloat); return [s[0] + x, s[1] + y]; }, [0, 0]) : [0, 0];
@@ -140,7 +141,7 @@ async function traced(cdp, browser, act) {
       if (spot.seen) await page.mouse.move(spot.x, spot.y);
       await page.waitForTimeout(150);
       const act = async () => {
-        const t0 = await page.evaluate(({ s, sample }) => { if (sample) __tm.sample(s); return performance.now(); }, { s: spec.page(name), sample: MODE === 'move' });
+        const t0 = await page.evaluate(({ s, tab, sample }) => { if (sample) __tm.sample(s, tab); return performance.now(); }, { s: spec.page(name), tab: sel, sample: MODE === 'move' });
         if (spot.seen) phone ? await page.touchscreen.tap(spot.x, spot.y) : await page.mouse.click(spot.x, spot.y);
         else await page.evaluate((s) => setTimeout(() => document.querySelector(s).click()), sel);
         await page.waitForTimeout(MODE === 'move' ? most + 60 : settle + 300);

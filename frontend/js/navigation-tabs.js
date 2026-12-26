@@ -32,6 +32,11 @@ pageArrives.waiting = [];
 pageArrives.after = (run) => (pageArrives.live.size ? pageArrives.waiting.push(run) : (window.requestIdleCallback || setTimeout)(run));
 //: A line that lands while its page's outline is up is written as the page comes, not under the eyes of someone reading it.
 pageArrives.with = (el, run) => { const a = pageArrives.over(el); if (a) a.last.push(run); else run(); };
+//: Capture takes the caret as it is shown: its editor's 25 files, run then, kept the page back 100 ms and more.
+pageArrives.module = async (el, bundle) => {
+  if (pageArrives.over(el)) await new Promise((go) => pageArrives.after(go));
+  return ensureModule(bundle);
+};
 pageArrives.over = (el) => { for (const a of pageArrives.live) if (a.to.contains(el)) return a; };
 //: **What a page is whole without, but moves for** (a card's counts, a filing's offer, a dock's number): the page waits for it
 //: while the one being left is still up, and never lets it bring the outline on.
@@ -59,6 +64,8 @@ pageArrives.stay = (from) => {
   from.style.setProperty("--stay-cut", `${Math.max(0, page.top - box.top)}px -100vw ${Math.max(0, box.bottom - page.bottom)}px`);
   from.classList.add("page-staying");
 };
+//: What stands beside a section being left (the Notes column) is held with it, and goes with it.
+pageArrives.beside = (from, el) => { for (const a of pageArrives.live) if (a.held && a.from === from) pageArrives.stay((a.also = el)); };
 //: Whether `el` is in a page being left that is still on screen: it is not to change.
 pageArrives.holds = (el) => [...pageArrives.live].some((a) => a.held && a.from?.contains(el));
 //: What was drawn for another space arrives again as a first visit does (space-swap.js).
@@ -91,6 +98,7 @@ function pageArrives(to, from = null, { hold = PAGE_HOLD_MS, shown = null } = {}
     if (!a.held) return;
     a.held = false;
     a.from?.classList.replace("page-staying", "hidden");
+    a.also?.classList.remove("page-staying");
     veil.classList.remove("page-arriving");
     a.shown?.();
     a.shown = null;
@@ -470,6 +478,9 @@ revealTab.tabStop = (button) => {
 //: The sub-tabs whose code loads when they are first shown: each hears its own event, every time.
 function showLazyNotesSection(name) {
   let drawn = null;
+  //: The picker lists documents that may have been made since the page loaded: a stale list offers nothing. It and the
+  //: filing options are a row of their own at 390 (44px), so Capture arrives with them.
+  if (name === "capture") drawn = loadCaptureDocuments();
   //: Questions (row 7) re-reads its list each time it is shown.
   if (name === "questions") {
     initQuestionsView();
@@ -481,9 +492,13 @@ function showLazyNotesSection(name) {
     const show = new Event(`${name}:show`); //: its listener answers with the read it began, as `drawn`
     drawn = ensureModule(`${name}View`).then((ok) => ok && document.dispatchEvent(show) && show.drawn);
   }
-  //: A phone's strip holds four of the eight: one opened by a link or the palette comes into sight.
+  //: A phone's strip holds four of the eight: one opened by a link or the palette comes into sight. One already in
+  //: sight stays under the finger that pressed it: the strip slid up to 254px on every press.
   const tab = document.querySelector(`#notes-subtabs [data-section="${name}"]`);
-  if (tab) afterFrames(() => { tab.parentNode.scrollLeft = tab.offsetLeft - 40; });
+  if (tab) afterFrames(() => {
+    const strip = tab.parentNode, from = tab.offsetLeft - strip.scrollLeft;
+    if (from < 0 || from + tab.offsetWidth > strip.clientWidth) tab.parentNode.scrollLeft = tab.offsetLeft - 40;
+  });
   return drawn;
 }
 
@@ -509,15 +524,10 @@ function showNotesSection(name, { focus = false } = {}) {
   }
   //: Focus after every write (L-general-440): inside the loop it styled the page once per button.
   focusing?.focus();
-  // The picker lists documents that may have been created since this page
-  // loaded: a stale list is how "add to document" ends up offering nothing.
-  if (name === "capture") {
-    loadCaptureDocuments();
-    //: The strip's More, line numbers and fold buttons are mounted by the Library bundle, which
-    //: waited for the box's first focus, so they were missing until the owner clicked in
-    //: (L-ui-modernisation-305). Fetched on showing Capture, they are there at rest.
-    ensureModule("library");
-  }
+  //: The strip's More, line numbers and fold buttons are mounted by the Library bundle, which waited for the box's first
+  //: focus (L-ui-modernisation-305). Fetched on showing Capture, they are there at rest; after its page (`after`), as running
+  //: it beside the page's own pickers kept them from coming in time.
+  if (name === "capture") afterFrames(() => pageArrives.after(() => ensureModule("library")), 1);
   if (name === "writing-room") {
     draftSaveMenuInit();
     //: The split button's sheet is the Library's: without it Save and its caret stood apart until a box was clicked.

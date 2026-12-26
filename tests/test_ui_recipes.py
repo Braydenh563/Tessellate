@@ -6750,7 +6750,7 @@ def test_a_textarea_sized_from_its_text_is_capped() -> None:
 def test_the_foot_under_a_growing_field_is_pinned_to_the_scroll() -> None:
     for sheet, selector in (
         ("library-lazy.css", ".note-edit-foot"),
-        ("library-lazy.css", "#capture .capture-commit-row"),
+        ("07-whiteboard-misc.css", "#capture .capture-commit-row"),  # from first paint: it moved when the lazy sheet landed
     ):
         body = _sheet_rule(sheet, selector)
         assert "position: sticky" in body and "bottom: 0" in body, selector

@@ -702,6 +702,7 @@ function notesRailSync() {
 function scheduleNotesRail(browse) {
   const rail = browse === undefined ? null : $("notes-rail");
   if (rail && !browse && !rail.hidden) {
+    pageArrives.beside($("browse"), rail);
     rail.hidden = true;
     rail.dataset.section = "1";
   } else if (rail && browse && rail.dataset.section) {
@@ -711,11 +712,9 @@ function scheduleNotesRail(browse) {
   const handle = rail && renderNotesRail.handle;
   if (handle) handle.hidden = rail.hidden;
   clearTimeout(notesRailTimer);
-  //: 120 ms only for a walk down the list. Coming beside a list just drawn, or leaving an empty one, it moves in the list's
-  //: own write: after it, it narrowed or widened the page in view (a space switch: shift 0.101).
+  //: 120 ms only for a walk down the list: beside one just drawn it moves in the list's own write (a space switch: 0.101).
   const still = document.getElementById("notes-rail")?.hidden || !allEntries.length;
-  //: This runs at the top of the render: once it has drawn, before the frame. Under a page on its way that is the first
-  //: list `arrive` had to wait for, and the page waits for its column in turn.
+  //: Once the render it opens has drawn, before the frame; a page on its way waits for its column.
   const coming = still && notesRailId == null && pageArrives.over(document.getElementById("notes-rail"));
   if (still) queueMicrotask(coming ? () => coming.wait(renderNotesRail.arrive()) : renderNotesRail);
   else notesRailTimer = setTimeout(renderNotesRail, 120);
@@ -743,10 +742,11 @@ async function renderNotesRail() {
   const rail = $("notes-rail");
   if (!rail) return;
   syncNotesRailToggle();
-  //: **Leaving Notes leaves the column as it is** (L-general-527): hidden here, every return drew the list at full
-  //: width (4 gallery columns), then with the column (2): four layouts and three refits a show (178 to 573 ms at 4x).
+  //: **Leaving Notes leaves the column as it is** (L-general-527): hidden here, every return drew the list wide, then
+  //: beside it: four layouts and three refits a show (178 to 573 ms at 4x).
   if ((prefs.get("activeTab", null) || "dashboard") !== "notes") return;
-  if ($("browse")?.classList.contains("hidden")) return; // the same with Browse away (`scheduleNotesRail`)
+  if ($("browse")?.classList.contains("hidden")) return; // the same with Browse away
+  if (pageArrives.holds($("browse"))) return; // or being left
   //: INBOX 571: the rail follows the note in view (notes-rail-spy.js).
   if (notesRailWide.matches) ensureModule("notesRail");
   const mark = typeof notesRailMark === "function" ? notesRailMark : () => {};

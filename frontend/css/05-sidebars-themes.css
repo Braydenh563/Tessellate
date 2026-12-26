@@ -2295,6 +2295,14 @@ body.resizing-sidebar {
   color: var(--muted);
   font-size: var(--text-sm);
 }
+/* The capture strip's view switch keeps the room of the two buttons the cluster draws after it (the line numbers and the
+   fold), so it does not move 72px along (94 on a phone) under a pointer on its way to it. */
+#note-toolbar.is-collapsed:not(:has(.doc-toolbar-tools)) {
+  flex-wrap: nowrap;
+}
+#note-toolbar.is-collapsed:not(:has(.doc-toolbar-tools)) > #entry-view-seg {
+  margin-right: calc(2 * (max(2rem, var(--target-min)) + var(--space-1)));
+}
 /* Collapsed, the cluster is the whole strip, so it must sit at the left with
    the label rather than floating in from the right. */
 .doc-toolbar.is-collapsed .doc-toolbar-tools {

@@ -76,7 +76,7 @@ const later = (ms, value) => new Promise((done) => setTimeout(() => done(value),
 def _run(body: str):
     consts = "\n".join(re.findall(r"^const PAGE_\w+ = .*;$", TABS, re.M))
     rule = TABS[TABS.index("function pageArrives(") : TABS.index("\n}\n", TABS.index("function pageArrives(")) + 3]
-    hooks = "\n".join(re.findall(r"^pageArrives\.(?:live|waiting|after|over|late|veil) = .*;$", TABS, re.M))
+    hooks = "\n".join(re.findall(r"^pageArrives\.(?:live|waiting|after|over|late|veil|beside) = .*;$", TABS, re.M))
     for name in ("pageArrives.fade = ", "pageArrives.stay = ", "pageArrives.soon = "):
         hooks += "\n" + TABS[TABS.index(name) : TABS.index("\n};\n", TABS.index(name)) + 4]
     script = STAGE + consts + "\n" + hooks + "\n" + rule + "(async () => {" + body + "})();"
@@ -400,3 +400,54 @@ def test_what_a_page_only_moves_for_is_waited_for_while_the_one_left_is_up():
     for read in ("filingChoiceChips.read()", "answerFilingOffer.rest.read()"):
         assert f'pageArrives.soon($("entry-list"), {read})' in cards, read
     assert "pageArrives.soon(list, apiJson(source.path(" in frontend_text("js/notes-list-load.js")
+
+
+def test_what_stands_beside_a_section_being_left_is_held_and_goes_with_it():
+    """The Notes column: drawn again while Browse was held, it stayed 422px wide beside Questions."""
+    out = _run(PAGES + """
+        const rail = new El("rail", null, false), shown = () => rail.set.has("page-staying");
+        const a = press(notes, home, later(100)); pageArrives.beside(home, rail); pageArrives.beside(chat, chat);
+        const at = [shown()]; await tick(200); at.push(shown(), chat.set.has("page-staying"));
+        press(notes, home, later(10)); pageArrives.beside(home, rail); at.push(shown());
+        console.log(JSON.stringify(at));""")
+    assert out == [True, False, False, False], "no hold, no beside: back again it goes at once"
+    assert "pageArrives.beside($(\"browse\"), rail);" in frontend_text("notes-list-load.js")
+
+
+def test_capture_arrives_with_its_pickers_and_a_strip_in_sight_stays_put():
+    """Its document picker and filing options made a second row at 390 (44px down), and every press slid the phone's
+    strip up to 254px under the finger; the view switch moved 72px when the strip's tools mounted."""
+    lazy = TABS.split("function showLazyNotesSection(", 1)[1].split("\n}\n", 1)[0]
+    assert 'if (name === "capture") drawn = loadCaptureDocuments();' in lazy
+    assert "return options.drawn;" in frontend_text("capture-ask-more.js")
+    assert "event.drawn = render();" in frontend_text("capture-ask.js")
+    move = lazy[lazy.index("const strip = tab.parentNode") : lazy.index("  });", lazy.index("const strip"))]
+    script = """
+const at = (offsetLeft, scrollLeft) => { const parentNode = { scrollLeft, clientWidth: 366 }, tab = { parentNode, offsetLeft, offsetWidth: 90 };
+""" + move + """
+return parentNode.scrollLeft; };
+console.log(JSON.stringify([at(10, 0), at(276, 0), at(300, 0), at(100, 200)]));"""
+    done = subprocess.run(["node", "-e", script], capture_output=True, text=True, timeout=30)
+    assert json.loads(done.stdout) == [0, 0, 260, 60], done.stderr
+    css = (JS_DIR.parent / "css" / "05-sidebars-themes.css").read_text(encoding="utf-8")
+    assert "#note-toolbar.is-collapsed:not(:has(.doc-toolbar-tools)) > #entry-view-seg {" in css
+
+
+def test_files_with_nothing_filed_has_no_preview_outline():
+    """The outline pushed "No files yet" 333px down, and it went back up when the preview's code was in."""
+    css = (JS_DIR.parent / "css" / "library-lazy.css").read_text(encoding="utf-8")
+    assert ".library-file-rows ~ .file-pane-coming:not(:has(~ .empty-state:not(.hidden))) {" in css
+
+
+def test_the_tools_pane_is_filled_from_what_is_held_before_it_is_asked_for() -> None:
+    #: The markup's own values read as three changed settings: "Reset 3 changes" came and went in the title, 142px.
+    panes = (JS_DIR / "settings-controls-panes.js").read_text(encoding="utf-8")
+    body = panes[panes.index("async function renderToolSettings()") :][:1400]
+    assert body.index("if (prefsCache) renderToolChoices(prefsCache);") < body.index("await Promise.all")
+
+
+def test_the_capture_save_row_is_whole_in_the_first_sheet() -> None:
+    #: In the lazy sheet it landed after the page: the row grew 12px and on a phone jumped 83.
+    sheet = {p.name: p.read_text(encoding="utf-8") for p in (JS_DIR.parent / "css").glob("*.css")}
+    assert re.search(r"#capture \.capture-commit-row \{\s*position: sticky;", sheet["07-whiteboard-misc.css"])
+    assert "#capture .capture-commit-row {" not in sheet["library-lazy.css"]

@@ -8327,15 +8327,6 @@ Every other embed in this editor draws an *object* through the renderer
   padding-block: var(--space-2);
 }
 
-/* The chrome above the box (toolbar, fields, wrapped rows at 700) can still
-   push the commit row past the window, so it also sticks to the foot of the
-   scrolling page: Save is always reachable. */
-#capture .capture-commit-row {
-  position: sticky;
-  bottom: 0;
-  z-index: var(--layer-stuck);
-  padding-block: var(--space-2);
-}
 /* The guesses under Save (capture-guess.js). None while the note is private: it takes no guess, and they
    are back when it is not. Save sends only the ones that show (capture-save.js). */
 #capture-defaults::before {
@@ -18557,7 +18548,8 @@ button.library-image-text:is(:hover, :focus-visible) {
   .has-file-pane > :not(.library-file-rows, .file-pane, .file-pane-coming) {
     grid-column: 1 / -1;
   }
-  .library-file-rows ~ .file-pane-coming {
+  /* Nothing filed, nothing to preview: its empty state has the page, where the outline had pushed it 333px down. */
+  .library-file-rows ~ .file-pane-coming:not(:has(~ .empty-state:not(.hidden))) {
     display: block;
     height: 60vh;
     margin: 0;

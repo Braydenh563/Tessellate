@@ -4312,6 +4312,15 @@ rect.board-minimap-card,
   align-items: center;
   gap: var(--space-2);
 }
+/* The chrome above the box (toolbar, fields, wrapped rows at 700) can still
+   push the commit row past the window, so it also sticks to the foot of the
+   scrolling page: Save is always reachable. Here, not in the lazy sheet: with it the row grew 12px, and on a phone jumped 83. */
+#capture .capture-commit-row {
+  position: sticky;
+  bottom: 0;
+  z-index: var(--layer-stuck);
+  padding-block: var(--space-2);
+}
 /* A card's paragraph measure stopped the hint at 545px, which left Save 220px short of the card's edge at 1440. */
 #capture .capture-space-hint {
   max-width: none;
