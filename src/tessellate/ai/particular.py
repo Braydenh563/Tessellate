@@ -77,25 +77,37 @@ def asks_one_thing(question: str) -> bool:
     text = _WH.sub(lambda m: f"{m[1]} is ", question).rstrip("?.! ")
     if _WORLD.search(text) or _FAMOUS_DEED.search(text) or _NAMED_AFTER.search(text):
         return False
-    theirs = bool(_THEIRS.search(text))
-    if theirs and re.search(_PERSON_VERB, text, re.IGNORECASE):
+    theirs, named = bool(_THEIRS.search(text)), bool(_NAMED.search(text))
+    settled = _by_who_it_names(text, theirs, named)
+    return _by_what_it_asks(text, theirs, named) if settled is None else settled
+
+
+def _by_who_it_names(text: str, theirs: bool, named: bool) -> bool | None:
+    """What the person or name in the question settles; None when it settles nothing."""
+    does = bool(re.search(_PERSON_VERB, text, re.IGNORECASE))
+    if theirs and does:
         return True
-    if _PUBLIC_NAME.search(text) and not re.search(_PERSON_VERB, text, re.IGNORECASE):
+    if _PUBLIC_NAME.search(text) and not does:
         return False
-    named = bool(_NAMED.search(text))
     if _OF_THEIRS.search(text):
         return True
-    if _TEACHES.match(text):
-        return theirs and not _ONE_THING.search(text) or named and bool(re.search(_PERSON_VERB, text, re.IGNORECASE))
+    return (theirs and not _ONE_THING.search(text) or named and does) if _TEACHES.match(text) else None
+
+
+def _of_a_thing_kept(text: str) -> bool:
+    return any(shape.search(text) for shape in (_LOOKED_UP, _PRICED, _ITS_KEPT)) or bool(_PAST.match(text)) or bool(
+        _WHICH_ONE.match(text) and (not _OF_A_KIND.match(text) or _ANY_KEPT.search(text)))
+
+
+def _by_what_it_asks(text: str, theirs: bool, named: bool) -> bool:
+    """What the form of the question settles: a price, a choice, a yes or no, a "what"."""
     one = theirs or named or bool(_ONE_THING.search(text))
-    if _LOOKED_UP.search(text) or _PRICED.search(text) or _ITS_KEPT.search(text) or _PAST.match(text):
+    if _of_a_thing_kept(text):
         return True
     if _MAY.match(text) and not theirs:
         return named
     if _AMOUNT.match(text) or re.match(r"(?:is|are|was|were|do|does|did|has|have|can|could|should|would|will)\b", text, re.IGNORECASE):
         return one or bool(_ANY_KEPT.search(text))
-    if _WHICH_ONE.match(text):
-        return one or not _OF_A_KIND.match(text) or bool(_ANY_KEPT.search(text))
-    if re.match(r"what (?!is\b|are\b|causes?\b|makes?\b|happens?\b|happened\b)\w+", text, re.IGNORECASE):
-        return one
-    return theirs or named
+    #: "Which" and "what size" may ask of the one thing they name; "what is" and "what causes" are asked of the world.
+    which = _WHICH_ONE.match(text) or re.match(r"what (?!is\b|are\b|causes?\b|makes?\b|happens?\b|happened\b)\w+", text, re.IGNORECASE)
+    return one if which else theirs or named

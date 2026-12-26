@@ -263,6 +263,12 @@ def _exact_events(req: _StreamRequest, prepared: dict, ollama_running: bool) -> 
     return None
 
 
+def _prose_keeps(req: _StreamRequest, prose: str, facts: str, counts, needs_figure: bool, worked: bool) -> bool:  # noqa: ANN001
+    """Whether the model's prose keeps the facts, a sum never credited to the notes."""
+    asked = req.question or ""
+    return not (worked and fact_check.credits_notes(prose, asked)) and fact_check.keeps(prose, facts, asked, counts, needs_figure, user_now(deps.get_config()))
+
+
 def _fact_events(req: _StreamRequest, prepared: dict, t: _Turn) -> Iterator[dict]:
     """**The engine's facts, the model's words** (CHAT_PLAN decision 75; the
     owner, 2026-10-27: "I want the ai to be able to do what the composer can
@@ -292,8 +298,7 @@ def _fact_events(req: _StreamRequest, prepared: dict, t: _Turn) -> Iterator[dict
     held = _held_reply(req, messages)
     prose = trim_assistant_padding(held["prose"]).strip()
     needs_figure = chat_unsure.needs_figure(prepared, bool(listed), bool(notes), req.question or "")
-    credits = worked and fact_check.credits_notes(prose, req.question or "")
-    if facts and not credits and fact_check.keeps(prose, facts, req.question or "", counts, needs_figure, user_now(deps.get_config())):
+    if facts and _prose_keeps(req, prose, facts, counts, needs_figure, worked):
         yield from held["thinking"]
         yield from _model_said(prose, listed, engine, held["stats"])
         return

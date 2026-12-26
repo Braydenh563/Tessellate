@@ -507,6 +507,15 @@ def _unopened_link_events(req: _StreamRequest, link: str | None) -> list[dict] |
     return _link_events(req, link) if opens else None
 
 
+def _open_ended_events(req: _StreamRequest, question: str) -> list[dict]:
+    """"do smth cool", "open a note": what was meant is asked, with choices. "Pin my note" with one attached names its
+    note, so that act's card is drawn ("Which note?" was asked over it)."""
+    parsed = acts.parse(question, user_now(deps.get_config())) if req.body.note_ids else None
+    if parsed and parsed.get("these"):
+        return list(_act_planned_events(req, parsed))
+    return _suggest_events(composer_suggest.reply(req.question, _newest_titles(req.session), seed=_reply_seed(req)[1]))
+
+
 def _app_first_events(req: _StreamRequest, follow, ollama_running: bool) -> list[dict] | None:  # noqa: ANN001
     """What the app's own engine says before an act or a note search, when it
     answers this turn (no model, or From your notes): a study, plan or sum
@@ -532,8 +541,7 @@ def _app_first_events(req: _StreamRequest, follow, ollama_running: bool) -> list
     if (spoken := note_language.asked(question)) and not chat_bare_language.is_subject(req.session, question, spoken):
         return chat_extra.language_events(req.session, spoken, web_on=_web_pref_on())
     if composer_suggest.open_ended(question):
-        #: "do smth cool", "open a note": ask what was meant, with choices.
-        return _suggest_events(composer_suggest.reply(req.question, _newest_titles(req.session), seed=_reply_seed(req)[1]))
+        return _open_ended_events(req, question)
     return None
 
 

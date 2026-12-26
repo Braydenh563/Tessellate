@@ -159,14 +159,18 @@ def _of_the_notebook_itself(text: str) -> bool:
     return activity_new.read(text) is not None or (shown != text and notebook_stats.stats_is_subject(shown))
 
 
+def _sum_or_app(text: str) -> Choice | None:
+    if utilities.kind_of(text) in _SUMS:
+        return Choice(NOTES)  # a sum is Chat's to work out: "the square root of 144" met the board's help by its words
+    return Choice(APP) if _names_the_app(text) else None
+
+
 def _by_its_shape(text: str, lean: str) -> Choice | None:
     """The choice the question's own shape settles, before any note or help topic is looked at."""
     if lean == NOTES and (_a_line_for_chat(text) or _of_the_notebook_itself(text)):
         return Choice(NOTES)
-    if utilities.kind_of(text) in _SUMS:
-        return Choice(NOTES)  # a sum is Chat's to work out: "the square root of 144" met the board's help by its words
-    if _names_the_app(text):
-        return Choice(APP)
+    if (settled := _sum_or_app(text)) is not None:
+        return settled
     if _HOW_I.match(text):
         #: "How do I chat with my notes" asks how, whatever it is about.
         return Choice(NOTES) if guide_lead.asks_notes(text) else None

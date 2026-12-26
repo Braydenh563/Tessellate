@@ -1430,6 +1430,13 @@ def _narrow_to_range(semantic, keyword, asked, mentioned=()):  # noqa: ANN001
 _MONTH_NAMED = lazy_compile(rf"\b({MONTH_ALT})\b", re.IGNORECASE)
 
 
+def _saying_the_month(asked, entries) -> set[int]:  # noqa: ANN001
+    """"Is she around in August": the note that says August is about it, whenever it was written."""
+    month = _MONTH_NAMED.search(asked.when_phrase or "")
+    said = re.compile(rf"\b{month[1]}\b", re.IGNORECASE) if month else None
+    return {e.id for e in entries if said.search(e.content or "")} if said else set()
+
+
 def _outside_window(semantic_any_time, keyword_any_time, asked, limit: int):  # noqa: ANN001
     """A subject was named and nothing matched it *inside* the window (reported
     directly: a note about jokes, asked about as "two weeks ago", was written
@@ -1444,9 +1451,7 @@ def _outside_window(semantic_any_time, keyword_any_time, asked, limit: int):  # 
     span = asked.until - asked.since if asked.since and asked.until else None
     since_wide = asked.since - span if span is not None else asked.since
     until_wide = asked.until + span if span is not None else asked.until
-    #: "Is she around in August": the note that says August is about it, whenever it was written.
-    month = _MONTH_NAMED.search(asked.when_phrase or "")
-    says = {e.id for e in (*keyword_any_time, *(e for e, _s in semantic_any_time or ())) if month and re.search(rf"\b{month[1]}\b", e.content or "", re.IGNORECASE)}
+    says = _saying_the_month(asked, [*keyword_any_time, *(e for e, _s in semantic_any_time or ())])
     outside, _mode = _rank(
         [(e, s) for e, s in semantic_any_time if _within(e, since_wide, until_wide, says)] if semantic_any_time is not None else None,
         [e for e in keyword_any_time if _within(e, since_wide, until_wide, says)],
