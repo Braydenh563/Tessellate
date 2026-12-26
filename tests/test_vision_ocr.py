@@ -14,16 +14,7 @@ from pathlib import Path
 from tessellate.ai import vision_ocr
 from tessellate.core import deps, taskhistory
 from tessellate.core.database import MediaUpload
-
-
-def _upload(session, filename="a.png") -> int:
-    row = MediaUpload(filename=filename, original_name=filename)
-    session.add(row)
-    session.commit()
-    session.refresh(row)
-    upload_id = row.id
-    session.close()
-    return upload_id
+from tests.test_captioning import _upload
 
 
 def test_vision_ocr_text_returns_the_models_reply(tmp_path, fake_ollama):

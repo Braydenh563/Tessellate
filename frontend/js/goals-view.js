@@ -2,7 +2,7 @@
 // a card each with its progress, its items ticked off in place, an add line
 // and a menu (rename, target day, finish, delete with Undo).
 //
-// Lazy (app.js `LAZY_MODULES.goalsView`, with goals-lazy.css), like the
+// Lazy (lazy-entries.js `LAZY_MODULES.goalsView`, with goals-lazy.css), like the
 // Questions view: nothing here runs until the Goals sub-tab is shown, which
 // hears `goals:show`, which `showNotesSection` fires after `ensureModule("goalsView")`. The agent's `edit_goals` tool writes the same rows.
 
@@ -81,7 +81,7 @@
     return kebabMenu(
       [
         { label: "ph:pencil-simple Rename", run: async () => {
-          const title = await promptDialog("Rename it", goal.title, { required: true });
+          const title = await promptDialog("Rename it", goal.title, { required: true, mention: true });
           if (title && title.trim() && title !== goal.title) await change(() => send(`/${goal.id}`, "PATCH", { title }), "rename that");
         } },
         ...(goal.kind === "goal" ? [{ label: "ph:calendar-blank Target day", title: "Pick a day or type one, like next Friday", run: async () => {
@@ -217,7 +217,7 @@
   //: A step is the Tasks row (list-kit.js's drawn check, `.task-row`), its words a label for the box, its remove in the row's hover actions.
   //: **A day the words name is offered, never taken** (L-general-4705): one press makes it the target or the reminder.
   function dayOffer(iso, verb, run) {
-    const day = new Date(`${iso}T00:00:00`).toLocaleDateString(undefined, { day: "numeric", month: "short" });
+    const day = clockOptions.day(new Date(`${iso}T00:00:00`), { day: "numeric", month: "short" });
     const chip = smallButton(`ph:calendar-plus ${day}`, `${verb} on ${day}`, run);
     chip.classList.add("goal-day-offer");
     return chip;
@@ -249,7 +249,7 @@
     const id = `goal-step-${goal.id}-${item.id}`;
     const check = listCheck(item.done, `Done: ${item.text}`, (box) => change(() => send(`/${goal.id}/items/${item.id}`, "PATCH", { done: box.checked }), "tick that"), id);
     //: The words edit in place; only the box ticks (L-general-4681, -4682).
-    const text = evidenceSpan("task-title", item.text, "button");
+    const text = evidenceSpan("task-title", wikiLinks.words(item.text), "button");
     text.type = "button";
     text.title = "Edit this line";
     text.addEventListener("click", () => renameItem(goal, item, text));
@@ -271,6 +271,7 @@
     field.className = "task-title task-rename";
     field.maxLength = 300;
     field.value = item.text;
+    field.dataset.mention = "";
     field.setAttribute("aria-label", `Words of “${item.text}”`);
     let done = false;
     const finish = async (keep, refocus) => {
@@ -324,6 +325,7 @@
     }, "add those");
   }
 
+
   function addLine(goal) {
     const label = goal.kind === "goal" ? "Add a step" : "Add a line";
     return listAddLine({
@@ -358,7 +360,7 @@
     const day = goal.target_date && evidenceSpan(late ? "goal-late" : "", late ? `Was due ${targetWords(goal.target_date)}` : `By ${targetWords(goal.target_date)}`);
     const facts = [total ? `${done} of ${total} done` : "Nothing in it yet", day, goal.term && (goal.term === "someday" ? "Someday" : TERMS.find(([value]) => value === goal.term)[1]), goal.repeat && `Repeats ${goal.repeat}`, goal.done_at && "Finished"].filter(Boolean);
     const bar = total ? [100, percent, `${goal.title}: ${done} of ${total} done`] : null;
-    const head = listHead({ lead: icon, title: goal.title, facts, bar, menu: goalMenu(goal) });
+    const head = listHead({ lead: icon, title: wikiLinks.words(goal.title), facts, bar, menu: goalMenu(goal) });
     const list = document.createElement("ul");
     list.className = "goal-items task-items";
     for (const item of goal.items) list.appendChild(itemRow(goal, item));
@@ -366,24 +368,9 @@
     return li;
   }
 
+  //: No button: both creators are in the dock over it (DESIGN.md, "At rest": a thing is said once).
   function emptyState(key) {
-    const [glyph, heading, sentence] = EMPTY[key] || EMPTY[""];
-    const li = listEmpty(glyph, heading, sentence);
-    //: The action sits in the empty state itself (L-ui-modernisation-475), the `.empty-state` recipe's one action:
-    //: the same two creators as the dock, so a first goal is one press from the blank page. Quiet: the dock's is the filled one.
-    const actions = [];
-    if (key !== "done" && key !== "list") actions.push(["goal", "ph:target New goal"]);
-    if (key !== "done" && key !== "goal") actions.push(["list", "ph:list-checks New list"]);
-    for (const [kind, label] of actions) {
-      const add = document.createElement("button");
-      add.type = "button";
-      add.className = "ghost small";
-      add.dataset.emptyAction = `new-${kind}`;
-      setLabel(add, label);
-      add.addEventListener("click", () => makeOne(kind));
-      li.appendChild(add);
-    }
-    return li;
+    return listEmpty(...(EMPTY[key] || EMPTY[""]));
   }
 
   function refocus(list, spot) {
@@ -433,7 +420,7 @@
 
   async function makeOne(kind) {
     if (kind === "goal") return newGoalDialog();
-    const title = await promptDialog("Name the list", "", { confirmLabel: "Add" });
+    const title = await promptDialog("Name the list", "", { confirmLabel: "Add", mention: true });
     if (!title || !title.trim()) return;
     showKind(kind);
     await change(() => send("", "POST", { title: title.trim(), kind }), `add that ${kind}`);
@@ -449,6 +436,7 @@
     input.maxLength = 300;
     input.value = text;
     input.autocomplete = "off";
+    input.dataset.mention = "";
     input.setAttribute("aria-label", `Step ${$("goal-new-steps").children.length + 1}`);
     input.addEventListener("keydown", (event) => {
       if (event.key !== "Enter" || !input.value.trim()) return;
@@ -512,6 +500,8 @@
   function initGoalsView() {
     if (goalsView.ready || !$("goals")) return;
     goalsView.ready = true;
+    //: The page is called what its tab is called, read from the tab (L-ui-modernisation-6962).
+    $("goals-heading").textContent = document.querySelector('#notes-subtabs [data-section="goals"]').textContent;
     const show = $("goals-show");
     show.addEventListener("change", () => {
       goalsView.state = show.value === "done" ? "done" : "open";

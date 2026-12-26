@@ -62,6 +62,20 @@ renderPrefs.ring = () => {
   SURFACES.fill("pref-quiet-hours", (el) => (el.checked = Boolean(quiet)));
   SURFACES.fill("quiet-hours-row", (el) => el.classList.toggle("hidden", !quiet));
 };
+//: **An "automatic" says what it comes to** (first day, date order, clock, seasons): from `locale_reads`, the server's
+//: own reading of the browser's locale, and the browser's clock.
+renderPrefs.localeReads = () => {
+  const reads = prefsCache.locale_reads;
+  if (!reads) return;
+  const day = new Date(2024, 0, 1 + reads.week_start).toLocaleDateString("en-GB", { weekday: "long" }); // 1 January 2024 was a Monday
+  const words = [
+    ["pref-week-start", day],
+    ["pref-date-order", reads.month_first ? "month first" : "day first"],
+    ["pref-time-format", clockOptions.regionHour12() ? "12 hour" : "24 hour"],
+    ["pref-season-hemisphere", reads.south ? "southern hemisphere" : "northern hemisphere"],
+  ];
+  for (const [id, value] of words) SURFACES.fill(id, (el) => (el.querySelector('option[value="auto"]').textContent = `Automatic: ${value}`));
+};
 //: After a change, its Undo or its Redo (settings-data.js): the rows' words, what quiet hours held or let go, the next time to look.
 renderPrefs.ringChanged = () => {
   renderPrefs.ring();
@@ -89,6 +103,7 @@ async function renderPrefs() {
     });
   }
   renderPrefs.ring();
+  renderPrefs.localeReads();
   //: The saved look, and its controls (avatars.js, once it is in).
   const savedLook = prefsCache.avatar_style || {};
   afterCharacters(() => setOwnNameMarkStyle(savedLook));
@@ -117,9 +132,12 @@ async function renderPrefs() {
     if (el.options.length !== regions.length + 1 || regions.some((r, i) => el.options[i + 1].value !== r.value)) {
       el.replaceChildren(new Option("Most states (default)", ""), ...regions.map((r) => new Option(r.name, r.value)));
     }
-    el.value = regions.some((r) => r.value === prefsCache.holiday_region) ? prefsCache.holiday_region : "";
+    //: A bare country is one named for "except bank holidays" where the browser gives none: shown, so it can be cleared.
+    const named = /^[A-Z]{2}$/.test(prefsCache.holiday_region || "") && !regions.length ? prefsCache.holiday_region : "";
+    if (named) el.add(new Option(new Intl.DisplayNames([], { type: "region" }).of(named), named));
+    el.value = named || (regions.some((r) => r.value === prefsCache.holiday_region) ? prefsCache.holiday_region : "");
     el.onchange = (event) => setPreference("holiday_region", event.target.value);
-    el.closest("#pref-holiday-region-row")?.classList.toggle("hidden", !regions.length);
+    el.closest("#pref-holiday-region-row")?.classList.toggle("hidden", !regions.length && !named);
   });
   paintUserMarks();
   //: The fields now hold what the server holds, so nothing is unsaved: this
@@ -321,7 +339,7 @@ function syncEmbeddingPickerState(offline) {
   //: An empty select says nothing: with Ollama off it drew as a blank 46px
   //: box beside a pale Apply button. It names why it is empty instead.
   if (!picker.options.length || picker.options[0].dataset.placeholder) {
-    const note = down ? "Needs Ollama running" : "No embedding models installed";
+    const note = down ? "Needs Ollama running" : "No {name:searchModels|low} installed";
     let option = picker.options[0];
     if (!option) {
       option = document.createElement("option");
@@ -329,13 +347,13 @@ function syncEmbeddingPickerState(offline) {
       option.dataset.placeholder = "1";
       picker.appendChild(option);
     }
-    option.textContent = note;
+    appName.put(option, note);
   }
   picker.title = down
     ? "Ollama is not running"
     : usingOllama
-      ? "The model used for semantic search"
-      : "Only used with the Ollama backend";
+      ? "The model used for search by meaning"
+      : "Used only with Ollama";
   const apply = $("embedding-apply");
   if (!apply) return;
   //: **Enabled for the built-in choice too.** It was disabled whenever

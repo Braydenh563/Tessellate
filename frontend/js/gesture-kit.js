@@ -132,14 +132,14 @@
       //: is that Ollama is not running, and "unknown" with no reason sends
       //: people looking at the wrong thing.
       failed.textContent =
-        "The backend didn't answer. This needs the model runner to be up, everything else in this panel comes from it.";
+        "The model server didn't answer. Start it, then open this panel again.";
       panel.appendChild(failed);
       return;
     }
     const fact = (label, value, why) => {
       if (value === null || value === undefined || value === "") return;
       const dt = document.createElement("dt");
-      dt.textContent = label;
+      appName.put(dt, label);
       const dd = document.createElement("dd");
       dd.textContent = String(value);
       if (why) dd.title = why;
@@ -147,10 +147,10 @@
     };
     fact("Family", spec.family, "The architecture this model is built on");
     fact("Size", spec.parameters, "How many parameters it has");
-    fact("Quantisation", spec.quantisation, "How much its weights were compressed to fit in memory");
+    fact("{name:compression}", spec.quantisation, "How much its weights were compressed to fit in memory");
     if (spec.context_length) {
       fact(
-        "Declared window",
+        "{name:readsAtOnceShort}",
         `${compactTokens(spec.context_length)} tokens`,
         "What the model says it can hold"
       );
@@ -159,7 +159,7 @@
       fact(
         "Used here",
         `${compactTokens(spec.usable_context)} tokens`,
-        "What this app actually runs it at, often lower on purpose, to leave room for the key/value cache"
+        "What this app actually runs it at, often lower on purpose, to save memory"
       );
     }
     //: Tri-state, and rendered as three states. `null` means this backend does
@@ -275,8 +275,8 @@
     const facts = [`Written ${shortDate(full.created_at)}`];
     if (full.category && full.category !== "Uncategorised") facts.push(`in ${full.category}`);
     if (full.tags?.length) facts.push(`tagged ${all(full.tags)}`);
-    const boxes = (full.content || "").match(/^[ \t]*(?:[-*+]|\d{1,3}[.)])[ \t]+\[[ xX]\]/gm) || [];
-    const open = boxes.filter((box) => box.endsWith("[ ]")).length;
+    const boxes = (full.content || "").split("\n").map((line) => mdList.task(line)).filter(Boolean);
+    const open = boxes.filter((box) => box[1] === " ").length;
     const tasks = open ? ` ${open} of ${nounCount(boxes.length, "task")} ${open === 1 ? "is" : "are"} still open.` : "";
     const links = full.links || [];
     const name = (link) => `“${noteNamePlain(link.preview).slice(0, 80) || "a note"}”`;
@@ -456,6 +456,10 @@
       recorder.stop(); // second press = stop → transcribe
       return;
     }
+    if (typeof MediaRecorder === "undefined") {
+      toast("This browser cannot record audio.", "info");
+      return;
+    }
     if (voiceStatus === null) {
       voiceStatus = await apiJson("/voice/status").catch(() => ({ available: false }));
     }
@@ -471,7 +475,7 @@
     try {
       stream = await navigator.mediaDevices.getUserMedia({ audio: micAudioConstraints() });
     } catch {
-      toast("Microphone access was blocked, allow it in your browser.", "info");
+      toast("Microphone access was blocked. Allow it in your browser.", "info");
       return;
     }
     //: **The button's resting label, read once and kept.** Reported: the word

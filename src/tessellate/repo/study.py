@@ -1,5 +1,5 @@
 """The study documents (quizzes and flashcard decks kept in the Library, L-chat-285): the reads and the one
-add behind `api/study_sets.py`. They are `Document` rows marked in `properties`; see `repo/documents.py` for
+add behind `entry/study_sets.py`. They are `Document` rows marked in `properties`; see `repo/documents.py` for
 the rows themselves and `repo/__init__.py` for the rules every repository keeps (flush, never commit)."""
 
 from __future__ import annotations
@@ -10,6 +10,9 @@ from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from tessellate.core.database import Document
+
+#: What a study set is marked as; `entry.study_sets.KINDS` names them for people.
+SET_KINDS = ("quiz", "deck")
 
 
 def marked_rows(session: Session, *, live_only: bool = True):
@@ -39,4 +42,4 @@ def _is_set(properties: str | None) -> bool:
         found = json.loads(properties or "{}").get("study")
     except (ValueError, TypeError, AttributeError):
         return False
-    return isinstance(found, dict) and found.get("kind") in ("quiz", "deck")
+    return isinstance(found, dict) and found.get("kind") in SET_KINDS

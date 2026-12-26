@@ -16,7 +16,7 @@ from fastapi import APIRouter, Depends
 from pydantic import BaseModel, Field
 from sqlalchemy.orm import Session
 
-from tessellate.ai import code_assist
+from tessellate.ai import app_howto, code_assist
 from tessellate.api import chat_held
 from tessellate.core import deps, filetypes
 from tessellate.repo import documents as documents_repo
@@ -51,4 +51,16 @@ def code_assist_route(document_id: int, body: CodeAssistBody, session: Session =
         )
 
     #: Held directives, one hook: the prose reshaped, the code never (`api/chat_held.py`).
-    return chat_held.assist(body.question if body.action == "ask" else "", body.last, session, answered)
+    result = chat_held.assist(body.question if body.action == "ask" else "", body.last, session, answered)
+    if body.action == "ask" and (help_ := _app_help(body.question, code)):
+        result = {**result, "app": help_}
+    return result
+
+
+def _app_help(question: str, code: str) -> dict | None:
+    """The app's help for a how-to that may not be about the file (L-documents-7910): offered beside the answer,
+    never instead of it. One that points at "this", or whose words the code says, is the file's."""
+    if not app_howto.standalone(question) or app_howto.notes_say(question, [code]):
+        return None
+    #: Chat's own shape (each button's label a line of the text), so the panel draws it with Chat's `digestOffer`.
+    return app_howto.answer(question)

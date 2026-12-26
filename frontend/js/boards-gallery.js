@@ -1,6 +1,6 @@
 // boards-gallery.js: the Boards & maps sub-tab's gallery, out of whiteboard.js so it
 // paints without waiting for the 2.3 MB of board code to be fetched and run (INBOX 1772).
-// Loads with the `library` files (app.js `LAZY_MODULES`) and on its own as
+// Loads with the `library` files (lazy-entries.js `LAZY_MODULES`) and on its own as
 // `boardsGallery` the first time the sub-tab is reached or pressed (library.js).
 // Everything it calls in the board code is a stand-in (lazy-entries.js `boards`) that
 // fetches the bundle first, and only runs from a click on a card or its menu.
@@ -393,7 +393,7 @@
           //: Six rows is past the ceiling (DESIGN.md): what you do to it, its
           //: address, and the row that ends it.
           ].map((item) => ({ ...item, group: /Copy app link/.test(item.label) ? "copy" : /Delete/.test(item.label) ? "end" : "act" })),
-          `Actions for "${board.title}"`
+          `Actions for “${board.title}”`
         );
         menu.classList.add("library-card-menu");
         menu.addEventListener("click", (event) => event.stopPropagation());

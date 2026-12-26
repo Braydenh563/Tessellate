@@ -9,8 +9,10 @@ and a contradiction's excerpt still quoted the raw opening, `--- status: open
 
 from __future__ import annotations
 
+import re
 from datetime import timedelta
 
+from tessellate.ai.study import note_title
 from tessellate.core.database import utcnow
 from tessellate.entry import manager_text
 from tessellate.search import engine
@@ -121,9 +123,14 @@ def test_the_frontends_raw_content_clips_read_past_the_block():
     # only, so it shows no note content to clip (the line below still holds
     # it to that).
     #: The re-evaluate card moved from lightbox.js to entry-card.js (unslop 15, boot bytes).
-    for name in ("categories-panel", "graph", "entry-card", "notes-list"):
+    #: `noteNamePlain` reads through `stripFrontmatter` itself, so graph files may name a note through it (L-general-7352).
+    assert "stripFrontmatter(" in frontend_text("chat-attach.js").split("function noteNamePlain")[1][:200]
+    assert "noteNamePlain" in with_pieces("graph.js")
+    for name in ("categories-panel", "entry-card", "notes-list"):
         text = frontend_text(f"{name}.js")
-        assert "stripFrontmatter(" in text, name
+        # `noteNamePlain` (chat-attach.js) is the one name-of-a-note helper, and reads through `stripFrontmatter` itself.
+        assert "stripFrontmatter(" in text or "noteNamePlain(" in text, name
+    assert re.search(r"function noteNamePlain\([^)]*\) \{\n[^\n]*stripFrontmatter\(", (root / "chat-attach.js").read_text(encoding="utf-8"))
     assert "entry.content.slice(0, 60)" not in with_pieces("graph.js")
     assert "e.content.slice(0, 55)" not in _js_scope.unwrapped((root / "app-palette.js").read_text(encoding="utf-8"))
 
@@ -132,6 +139,15 @@ def test_a_contradictions_excerpt_has_no_block():
     from tessellate.ai import tensions
 
     _no_block(tensions._excerpt(UNTITLED))
+
+
+def test_the_unfinished_widgets_titles_read_past_the_block(client):
+    client.post("/entries", json={"content": "---\nstatus: open\n---\n# Kiln plan\n\n- [ ] glaze"})
+    client.post("/entries", json={"content": "---\nstatus: open\n---\n- [ ] fire the kiln"})
+    rows = client.get("/statistics/widgets").json()["all"]["unfinished"]["rows"]
+    for row in rows:
+        _no_block(row["title"])
+    assert {row["title"] for row in rows} == {"Kiln plan", "fire the kiln"}
 
 
 def test_the_dashboards_note_widgets_read_past_the_block():
@@ -147,8 +163,18 @@ def test_the_dashboards_note_widgets_read_past_the_block():
     assert "const raw = entry.is_private ? \"Private note\" : previewBlocks(wikiLinks.words(stripFrontmatter(entry.content || \"\")))" in frontend_text("dashboard-cards.js")
     #: L-ui-modernisation-67 unwraps `[[links]]` between the strip and the cut; the strip still comes first.
     assert "truncateMarkdownSafe(wikiLinks.words(stripFrontmatter(note.content))" in text
-    #: The unfinished-checklists title is a note's name, which `noteNamePlain` (INBOX 820) cuts
-    #: past the block itself; the shared helper replaced a hand-rolled `.split("\n")[0]`.
-    assert "noteNamePlain(row.entry.content)" in text
+    #: The unfinished-checklists title is now made by the server (038cb4a25: the widget reads `/statistics/widgets`),
+    #: so the next test asks the route; here, that the row shows that name and cuts no text of its own.
+    activity = frontend_text("dashboard-activity.js")
+    widget = activity.split("async function renderUnfinishedWidget(", 1)[1].split("\n}\n", 1)[0]
+    assert "(await dashFigures()).all.unfinished?.rows" in widget and "title: title.slice(0, 70)" in widget
+    assert "content" not in widget
     helper = (Path(__file__).resolve().parents[1] / "frontend" / "js" / "chat-attach.js").read_text(encoding="utf-8")
     assert "stripFrontmatter(String(content ?? \"\"))" in helper
+
+
+def test_a_picture_written_into_a_note_is_not_its_name():
+    """The Unfinished widget's rows are named by the server now, which named a picture's markup "!Fern|360|left"."""
+    assert note_title("![Fern|360|left](/media/q.jpg)\n- [ ] water it") == "water it"
+    assert note_title("![a](/files/3) Shopping\n- [ ] milk") == "Shopping"
+    assert note_title("![Fern|360|left](/media/q.jpg)") == "Fern"

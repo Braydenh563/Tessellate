@@ -10,7 +10,7 @@ from __future__ import annotations
 
 import re
 from pathlib import Path
-from tests._app_js import index_html_text
+from tests._app_js import index_html_text, lazy_modules_source
 
 ROOT = Path(__file__).resolve().parent.parent
 HTML = index_html_text()
@@ -66,7 +66,7 @@ def test_undo_never_writes_over_what_was_typed_since() -> None:
 
 def test_escape_is_not_touched_and_the_piece_is_lazy() -> None:
     assert "Escape" not in JS.replace("Escape is not touched", "")
-    assert re.search(r'fieldClear:\s*\["/js/field-clear\.js"\]', APP)
+    assert re.search(r'fieldClear:\s*\["/js/field-clear\.js"\]', lazy_modules_source())
     assert '<script src="/js/field-clear.js' not in HTML, "it loads after boot, not as a boot script"
 
 

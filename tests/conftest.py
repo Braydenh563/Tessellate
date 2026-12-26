@@ -24,12 +24,14 @@ from tests import _own_data
 from fastapi.testclient import TestClient
 
 from tessellate.ai import model_manager, spelling, wiring
-from tessellate.core import crypto, deps, extras, jobs, taskhistory, vault
-from tests import _one_copy, _test_map
+from tessellate.core import crypto, deps, extras, jobs, selfcheck, taskhistory, vault
+from tessellate.core.database_manager import DatabaseManager
+from tests import _no_model_server, _one_copy, _test_map
 from tests._surface_assets import inline_surfaces
 
 assert os.environ["TESSELLATE_DATA_DIR"] == _own_data.FOLDER, "`_own_data` comes before the app: it reads its data folder at import"
 wiring.register()
+_no_model_server.install()
 
 #: Loaded for what they register (the typed reader, the help topics), which a
 #: test that classifies a question without the chat route would otherwise miss.
@@ -126,12 +128,26 @@ def _one_scan(config) -> None:
 
 
 def pytest_ignore_collect(collection_path, config):
+    if _other_leg(collection_path, config):
+        return True
     names = config.getoption("named_files")
     if not names:
         return None
     if not hasattr(config, "_named_files"):
         config._named_files = frozenset(str(Path(__file__).parent / name) for name in names)
     return True if collection_path.suffix == ".py" and str(collection_path) not in config._named_files else None
+
+
+def _other_leg(path: Path, config) -> bool:
+    """A test file of another `--shard` leg: left unimported, not collected and deselected (tests/_shard.py)."""
+    spec = config.getoption("--shard")
+    if not spec or not (path.name.startswith("test_") and path.suffix == ".py"):
+        return False
+    if not hasattr(config, "_leg_files"):
+        from tests import _shard
+
+        config._leg_files = _shard.files_of(Path(__file__).parent, spec)
+    return path.name not in config._leg_files
 
 
 @pytest.hookimpl(wrapper=True)
@@ -141,16 +157,6 @@ def pytest_make_collect_report(collector):
     if isinstance(collector, pytest.Module) and report.passed:
         _one_copy.share(collector.obj)
     return report
-
-
-def pytest_collection_modifyitems(config, items):
-    spec = config.getoption("--shard")
-    if spec:
-        from tests import _shard
-
-        kept, dropped = _shard.split(items, spec)
-        config.hook.pytest_deselected(items=dropped)
-        items[:] = kept
 
 
 #: pytest names its failures at the end, and a runner shut down at 94% (run 51124709772) never got there: forty-three red
@@ -257,6 +263,15 @@ def _own_run_folder(tmp_path, monkeypatch):
 
 
 @pytest.fixture(autouse=True)
+def _no_quiet_window(monkeypatch):
+    """A test signs in and asks for a model at once; the two minutes the app keeps
+    after sign-in (core/model_gate.py) are tested in test_quiet_start_l6457.py."""
+    from tessellate.core import model_gate
+
+    monkeypatch.setattr(model_gate, "QUIET_SECONDS", 0.0)
+
+
+@pytest.fixture(autouse=True)
 def _parse_in_place(monkeypatch):
     """The app reads uploads in a child process (core/parse_guard.py); the
     suite's fake parsers live in `sys.modules`, which a child cannot see, so
@@ -343,8 +358,19 @@ def unlocked_vault(app_state):
     yield
 
 
+@pytest.fixture(scope="session")
+def _db_template(tmp_path_factory):
+    """One fresh notebook database, built once per process by the app's own start and copied for each test: making
+    the schema, its indexes and the search tables anew cost about 0.1 s in each of 21,000 tests. It is what a second
+    start of a new notebook opens. A test that is about creating one builds its own `DatabaseManager`."""
+    path = tmp_path_factory.mktemp("db-template") / "tessellate.db"
+    DatabaseManager(path).engine.dispose()  # the last close folds the log into the file
+    assert not Path(f"{path}-wal").exists(), "the template's write-ahead log was not folded in"
+    return path
+
+
 @pytest.fixture()
-def app_state(tmp_path, monkeypatch):
+def app_state(tmp_path, monkeypatch, _db_template):
     """Fresh singletons pointed at a temp dir. Yields the ConfigManager."""
     # Make sure a developer's real .env can't leak into tests.
     monkeypatch.setenv("TESSELLATE_DATA_DIR", str(tmp_path / "data"))
@@ -368,13 +394,22 @@ def app_state(tmp_path, monkeypatch):
     # reached the history tests' lists (test_process_ledger).
     from tessellate.ai import warm_reads
 
-    warm_reads._DONE["ran"] = True
+    warm_reads._DONE.update(ran=True, at=None)
     # The extras installer's one-at-a-time record is process-global too: an
     # install a test queued and the pool then dropped (or a removal still
     # running at teardown) stayed "running" for the next test, which saw
     # "Installing ... (needle)" in `/tasks`.
     extras.reset_for_tests()
-    deps.init_app_state(data_dir=tmp_path / "data")
+    (tmp_path / "data").mkdir(exist_ok=True)
+    database = tmp_path / "data" / _db_template.name
+    with pytest.MonkeyPatch.context() as start:
+        if not database.exists():
+            shutil.copyfile(_db_template, database)
+            selfcheck.observe_start(tmp_path / "no-database-yet")  # to the app this is still a first start
+            # A start's catch-up of the search table reads an empty notebook here and writes nothing.
+            # Held off for this one start only: a reload, or a test's own start, runs it.
+            start.setattr(DatabaseManager, "_ensure_search_index", lambda self: None)
+        deps.init_app_state(data_dir=tmp_path / "data")
     # The last confirmed card's Undo is process-global: a card a test confirmed
     # answered the next test's bare "undo" ("Undone: add the note ..."), so the
     # keys line it asserts depended on what ran before it.
@@ -753,7 +788,6 @@ def _release_fastapi_callable_caches():
     to recompute). Found by `cache_clear` rather than by name so a FastAPI
     release that renames or adds one of them is still covered."""
     yield
-    import sys
 
     models = sys.modules.get("fastapi.dependencies.models")
     if models is not None:
@@ -812,3 +846,13 @@ def _interpreter_state_guard():
     (gc.enable if before[3] else gc.disable)()
     gc.set_threshold(*before[4])
     pytest.fail("test left interpreter state changed (" + "; ".join(changed) + "); restore it in a finally", pytrace=False)
+
+
+@pytest.fixture()
+def open_vault(session):
+    """An unlocked private vault for one test, locked again afterwards."""
+    vault.close()
+    vault.create(session, "test-passphrase")
+    session.commit()
+    yield
+    vault.close()

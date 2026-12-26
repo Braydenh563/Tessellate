@@ -28,7 +28,13 @@ const window = {}, listeners = {};
 let innerWidth = 1024, innerHeight = 768;
 const addEventListener = () => {};
 const matchMedia = () => ({ matches: true });
-const afterFrames = (fn) => fn();
+//: The frame, then the task after it: both run at once here.
+const afterFrames = (fn) => {
+  const real = globalThis.setTimeout;
+  globalThis.setTimeout = (run, ms) => (ms === undefined ? run() : real(run, ms));
+  fn();
+  globalThis.setTimeout = real;
+};
 const classes = new Set();
 const card = el(717, 645, 1008, 723);
 const box = el(717, 645, 1008, 723, { dataset: {}, children: [card], childElementCount: 1, style: { removeProperty() {} },

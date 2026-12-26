@@ -347,7 +347,7 @@ def test_a_second_rebuild_while_one_runs_is_refused(ai_client, fake_embeddings, 
     )
     response = ai_client.post("/models/reindex")
     assert response.status_code == 409
-    assert "already running" in response.json()["detail"]
+    assert "already being made ready for search" in response.json()["detail"]
 
 
 def test_status_names_the_model_an_openai_server_actually_runs(client, monkeypatch):
@@ -434,7 +434,6 @@ def test_status_never_waits_on_a_capability_probe(client, monkeypatch):
     background, so a slow `/api/show` costs the poll nothing and the next
     poll has the answer."""
     import threading
-    import time
 
     from tessellate.ai.ollama_client import OllamaClient
     from tessellate.core import deps
@@ -546,7 +545,6 @@ def test_status_serves_the_last_answer_while_the_runner_is_slow(client, monkeypa
     for: with an answer already known, the poll gives the refresh a short
     budget, then serves what it last knew and lets the refresh finish."""
     import threading
-    import time
 
     from tessellate.ai.ollama_client import OllamaClient
     from tessellate.api import routes_models
@@ -704,8 +702,6 @@ def test_suggested_does_not_wait_for_a_busy_runner_even_on_the_first_call(client
 
 
 def test_the_launch_warm_up_fills_the_list_the_first_poll_reads(client, monkeypatch):
-    import time
-
     from tessellate.ai.ollama_client import OllamaClient
     from tessellate.api import routes_models
     from tessellate.core import deps
@@ -764,7 +760,6 @@ def test_the_first_poll_against_a_busy_runner_says_checking_instead_of_waiting(c
     waits the cold budget, then says `ollama_checking` (not "down"), and the
     answer that lands is served by the next one."""
     import threading
-    import time
 
     from tessellate.ai.ollama_client import OllamaClient
     from tessellate.api import routes_models

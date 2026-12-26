@@ -61,11 +61,11 @@ const ctx = {
 
 @needs_node
 def test_every_joined_star_is_a_line_but_the_strokes_are_one_per_colour_step():
-    """A line per star joined (a figure's shortest lines, not every near pair as it was), still in one path a colour."""
+    """A line per star joined (its links, not every near pair as it was), still in one path a colour."""
     out = _node(
         """
 const dots = [];
-for (let i = 0; i < 80; i++) dots.push({ x: i, y: i, vis: 1, lit: 1, hue: i % 2 ? 120 : 200, to: i > 1 ? dots[i - 2] : null });
+for (let i = 0; i < 80; i++) dots.push({ x: i, y: i, vis: 1, lit: 1, hue: i % 2 ? 120 : 200, links: i > 1 ? [dots[i - 2]] : [] });
 artDrawLines(ctx, dots, 1, false);
 process.stdout.write(JSON.stringify({ stroke: calls.stroke, segments: calls.segments }));
 """
@@ -79,7 +79,7 @@ def test_a_hidden_line_layer_draws_nothing_and_stars_are_one_fill_per_colour_ste
     out = _node(
         """
 const a = { x: 0, y: 0, vis: 1, lit: 1, hue: 10 };
-artDrawLines(ctx, [a, { x: 5, y: 5, vis: 1, lit: 1, hue: 10, to: a }], 0, true);
+artDrawLines(ctx, [a, { x: 5, y: 5, vis: 1, lit: 1, hue: 10, links: [a] }], 0, true);
 const none = calls.stroke;
 const dots = [];
 for (let i = 0; i < 100; i++) dots.push({ x: i, y: i, vis: 1, lit: 1, hue: (i % 4) * 90, phase: i * 0.1, drawSize: 3 });
@@ -90,21 +90,6 @@ process.stdout.write(JSON.stringify({ none, fills: calls.fill, arcs: calls.segme
     assert out["none"] == 0, "lines at zero strength (mid-glide) draw nothing"
     assert out["arcs"] == 100 and out["glows"] == 100, "a core and a glow for each of the 100 stars"
     assert out["fills"] <= 4 * (12 + 1), "one fill per hue and twinkle step, not 100"
-
-
-@needs_node
-def test_a_figure_joins_every_star_it_is_given_by_the_shortest_lines():
-    out = json.loads(
-        subprocess.run(
-            ["node", "-e", _top("function", "artFigure") + """
-const stars = [[0, 0], [10, 0], [20, 0], [20, 9], [100, 9]].map(([baseX, baseY], i) => ({ baseX, baseY, i }));
-artFigure(stars);
-process.stdout.write(JSON.stringify(stars.map((s) => s.to?.i ?? null)));
-"""],
-            capture_output=True, text=True, check=True,
-        ).stdout
-    )
-    assert out == [None, 0, 1, 2, 3]
 
 
 def test_the_scene_draws_through_the_batches_and_no_colour_is_built_per_shape():
@@ -134,3 +119,13 @@ def test_the_sketch_draws_only_while_attended_and_wakes_on_the_card():
     assert "holder.removeEventListener(type, attend)" in heard and "unattend();" in sketch[sketch.index("p.remove = ") :]
     assert 6000 <= int(re.search(r"^const ART_ATTEND_MS = (\d+);", SOURCE, re.M).group(1)) <= 12000
     assert int(re.search(r"^const ART_SETTLE_MS = (\d+);", SOURCE, re.M).group(1)) <= 2500, "a visit to the tab mounts a sketch; its glimpse stays short"
+
+
+def test_the_soft_clouds_are_painted_small_and_the_long_list_waits_for_the_sky():
+    """Opening the larger view was the page's longest task, 719 ms at 4x with 2,000 notes: gradients at full size, and
+    1,000 buttons for a screen reader laid out before the first star. 421 ms with the one small and the other after."""
+    js = Path(__file__).resolve().parent.parent / "frontend" / "js"
+    sky = (js / "dash-art-sky.js").read_text(encoding="utf-8")
+    assert float(re.search(r"const CLOUD_SCALE = ([0-9.]+);", sky).group(1)) <= 0.5
+    more = (js / "dash-art-view.js").read_text(encoding="utf-8").split("async function artMore(state) {")[1].split("\n  }\n")[0]
+    assert more.index("artMount(state);") < more.index("afterFrames(") < more.index("artList(")

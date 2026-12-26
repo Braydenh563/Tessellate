@@ -15,6 +15,7 @@ from __future__ import annotations
 import re
 
 from tessellate.ai import composer_frame, realise
+from tessellate.core import task_line
 from tessellate.core.lazyre import lazy_compile
 
 #: "read me the chickpea curry recipe", "show me my goals". "what is in the Sara note" keeps its own reading: it asks what
@@ -33,7 +34,7 @@ _ROOM = 1400
 def answer(out, question: str, views: list) -> bool:  # noqa: ANN001
     """Say the note, the section or the person's lines asked for; False when
     `question` asks none of these or no note matches."""
-    q = " ".join(re.sub(r"[?!.]+$", "", (question or "").strip().lower()).split())
+    q = " ".join((question or "").strip().lower().rstrip("?!.").split())
     if m := _TO_DO.match(q):
         return _actions(out, m.group(1), views)
     if m := _DECIDED.match(q):
@@ -76,8 +77,8 @@ def _blocks(content: str) -> list[list[str]]:
         if heading := re.match(r"^#{1,6}\s+(.+)$", line):
             blocks.append([f"**{heading.group(1).strip()}**"])
             continue
-        box = re.match(r"^[-*]\s+\[([ xX])\]\s+(.+)$", line)
-        line = f"- [{box.group(1).lower()}] {box.group(2)}" if box else re.sub(r"^[*]\s+", "- ", line)
+        box = task_line.read(line)
+        line = f"- [{box[2].lower()}] {box[3]}" if box and box[3] else re.sub(r"^[*]\s+", "- ", line)
         blocks[-1].append(line)
     return [b for b in blocks if b]
 

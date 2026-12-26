@@ -92,7 +92,8 @@
     const day = when ? new Date(when.replace(" ", "T")) : null;
     if (when) {
       const said = day && !Number.isNaN(day.getTime())
-        ? day.toLocaleDateString(undefined, { weekday: "short", day: "numeric", month: "short" }) + (/\d:\d/.test(when) ? `, ${day.toLocaleTimeString(undefined, { hour: "2-digit", minute: "2-digit", ...clockOptions() })}` : "")
+        ? clockOptions.day(day, { weekday: "short", day: "numeric", month: "short" })
+          + (/\d:\d/.test(when) ? `, ${day.toLocaleTimeString(undefined, { hour: "2-digit", minute: "2-digit", ...clockOptions() })}` : "")
         : when;
       rows.push({ label: "When", text: said });
     }
@@ -105,8 +106,9 @@
     const framed = rows.length;
     if (sections.agenda.length) rows.push({ label: "Agenda", text: plain(sections.agenda[0]) + (sections.agenda.length > 1 ? ` (+${sections.agenda.length - 1})` : "") });
     if (sections.decisions.length) rows.push({ label: "Decisions", text: `${sections.decisions.length}: ${plain(sections.decisions[0])}` });
-    const open = sections.actions.filter((line) => /^[ \t]*(?:[-*+]|\d{1,3}[.)])[ \t]+\[ \]/.test(line));
-    const done = sections.actions.filter((line) => /\[[xX]\]/.test(line)).length;
+    const marks = sections.actions.map((line) => mdList.task(line)?.[1]);
+    const open = sections.actions.filter((_line, at) => marks[at] === " ");
+    const done = marks.filter((mark) => mark === "x" || mark === "X").length;
     if (open.length) rows.push({ label: "Open actions", text: `${open.length}: ${plain(open[0])}` });
     else if (done) rows.push({ label: "Actions", text: `all ${done} done` });
     return rows.length > framed ? rows : [...rows, { label: "", text: "Nothing written yet." }];
@@ -156,11 +158,9 @@
     }
 
     if (inlineAction.kind === "remind") {
-      const shown = stripFrontmatter(entry.content).trim();
-      const preview = shown.length > 40 ? shown.slice(0, 39) + "…" : shown;
       const textInput = document.createElement("input");
       textInput.type = "text";
-      textInput.value = `Follow up: ${preview}`;
+      textInput.value = noteNamePlain.followUp(entry);
       const dueInput = document.createElement("input");
       dueInput.type = "datetime-local";
       dueInput.value = defaultDueValue();
@@ -262,7 +262,7 @@
     const mentioned = [];
     for (const when of entry.dates || []) {
       const day = new Date(`${when.at}T00:00:00`);
-      const dayLabel = day.toLocaleDateString(undefined, { day: "numeric", month: "short" });
+      const dayLabel = clockOptions.day(day, { day: "numeric", month: "short" });
       //: UX-02: a clock said with the day, shown as written.
       const clock = when.precision === "minute" && /^\d{2}:\d{2}$/.test(when.time || "")
         ? new Date(`${when.at}T${when.time}:00`).toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit", ...clockOptions() })
@@ -333,6 +333,14 @@
       });
       meetingChip.title = "Open the meeting";
       addState(meetingChip);
+    } else if (options.actions && !entry.is_board && noteIsMeeting.steps(entry, false) > 2) {
+      //: A recipe or a how-to: its chip opens it one step at a time (follow-along.js).
+      const stepsChip = chip(`ph:list-numbers ${noteIsMeeting.steps(entry, false)} steps`, "steps", (event) => {
+        event.stopPropagation();
+        ensureModule.follow("note", entry.id);
+      });
+      stepsChip.title = "Follow along, one step at a time";
+      addState(stepsChip);
     }
     // A draft (the selection popup's "Save as draft note", the Writing Room's
     // "Save as note"): the Drafts filter finds them, and **the chip publishes**,
@@ -343,7 +351,7 @@
         publishDraft(entry);
       });
       draftChip.title =
-        "A draft: click to publish it";
+        "A draft: press to publish it";
       addState(draftChip);
     }
   }
@@ -369,6 +377,12 @@
     categoryChip.querySelector(".ph-text").textContent = "Needs a category";
     categoryChip.title = "Nothing could file it yet";
     if (categoryChip.hasAttribute("aria-label")) categoryChip.setAttribute("aria-label", "Needs a category: move or manage");
+  }
+
+  //: What the list item is called: without it, a focused card is named by every word on it.
+  function rowName(entry) {
+    const first = stripFrontmatter(entry.content || "").split("\n").find((line) => line.trim()) || "";
+    return entry.title ? stripMarkdownPreview(entry.title) : noteLabel({ content: first.trim() }, 80);
   }
 
   function entryItem(entry, options = {}) {
@@ -415,6 +429,7 @@
       return li;
     }
 
+    li.setAttribute("aria-label", rowName(entry));
     // The row's own open/close control. Rendered always and only *shown* in
     // rows view (CSS), since the view can change without a re-render. A direct
     // child of `<li>`, pinned to the card's top-left (`.row-expand`,
@@ -1309,7 +1324,7 @@
   //: which needs the model, so it is disabled with the reason when it is off.
   //: A link's ⋯ is a stub until pressed (`kebabMenu(null)`, as the model cards): built, it was 12 listeners a link.
   function linkKebab(items, named) {
-    const stub = kebabMenu(null, named, { vertical: true });
+    const stub = kebabMenu(null, named);
     stub.rowMenu = { items, ariaLabel: named };
     //: Filled in place once (`kebabMenu.fill`), so the opener keeps its node and focus.
     let built = 0;

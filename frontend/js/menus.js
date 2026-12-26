@@ -1,7 +1,5 @@
 // menus.js: action menus and their escape, help popovers, connections, history,
-// the menu keyboard, the note's overflow menu. Moved out of app.js on
-// 2026-09-26 as one contiguous range (INBOX 426 cc,
-// docs/roadmap/agent-remaining/appjs-split.md). A classic script sharing
+// the menu keyboard, the note's overflow menu. A classic script sharing
 // app.js's globals, loaded in app.js's old order; nothing in an earlier file
 // calls into it while the page loads (scratchpad/appjs-map.js --check).
 
@@ -1059,8 +1057,9 @@
     const from = Math.max(0, Math.min(text.length, row.hit_start | 0));
     const to = Math.max(from, Math.min(text.length, row.hit_end | 0));
     const mark = document.createElement("mark");
-    mark.textContent = text.slice(from, to);
-    line.append(document.createTextNode(text.slice(0, from)), mark, document.createTextNode(text.slice(to)));
+    //: A link is said as its words, as the note itself draws it.
+    mark.textContent = wikiLinks.words(text.slice(from, to));
+    line.append(wikiLinks.words(text.slice(0, from)), mark, wikiLinks.words(text.slice(to)));
     return line;
   }
 
@@ -1446,7 +1445,7 @@
     return groupWrap;
   }
 
-  //: Moved from app.js (its gzip ratchet): called only at save time, never at
+  //: Called only at save time, never at
   //: load, so any boot piece may hold it.
   //: **Two windows, one note** (WORLD_CLASS_PLAN 22.1 item 5). A save the
   //: server refused because the text changed elsewhere since this editor

@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import re
 
+from tessellate.ai.recognise import timer_words
 from tessellate.core.lazyre import lazy_compile
 
 _LEAD = r"^(?:(?:please|pls|plz|hey|ok|okay|now|so|and|then|can you|can u|could you|would you|will you|i want you to|i want to|i'?d like (?:you )?to|let'?s|just)\s+)*"
@@ -22,15 +23,7 @@ def _c(body: str):  # noqa: ANN202
     return lazy_compile(f"{_LEAD}(?:{body}){_TAIL}", re.I)
 
 
-#: How often, as the timer's own values.
-_EVERY = {
-    "quarter": r"(?:every (?:15|fifteen) min(?:ute)?s|every quarter (?:of an )?hour)",
-    "hour": r"(?:every (?:1 |one )?hour|hourly|once an hour)",
-    "day": r"(?:every ?day|daily|once a day)",
-    "open": r"(?:(?:each|every) time (?:i open|the app opens|it opens)(?: (?:the app|it|up))?)",
-}
-_OFTEN = "|".join(f"(?P<{how}>{words})" for how, words in _EVERY.items())
-_TIMED = _c(rf"(?:shuffle|change|switch|cycle(?: through)?|rotate)\s+{_ART}\s+(?:{_OFTEN})")
+_TIMED = _c(rf"(?:shuffle|change|switch|cycle(?: through)?|rotate)\s+{_ART}\s+(?:{timer_words()})")
 _STOP = _c(
     rf"(?:stop|quit|pause|turn off|switch off|disable)\s+(?:{_CHANGING}\s+{_ART}|{_ART}\s+(?:from\s+)?(?:{_CHANGING}|shuffle|timer))"
     rf"|(?:keep|leave)\s+{_ART}\s+(?:as it is|the same|like this|still on this one)|keep this (?:background|bg|wallpaper)")

@@ -14,7 +14,7 @@ import io
 import wave
 from pathlib import Path
 
-NEEDS_ADDON = "Trimming this recording needs the voice add-on's audio reader. Install it in Settings, Packages, then try again."
+NEEDS_ADDON = "Trimming this recording needs the Voice notes package. Install it in Settings, Packages, then try again."
 
 
 class TrimError(RuntimeError):
@@ -31,7 +31,7 @@ def available() -> bool:
     return importlib.util.find_spec("av") is not None
 
 
-def _wav_bytes(rate: int, samples: bytes) -> bytes:
+def wav_bytes(rate: int, samples: bytes) -> bytes:
     out = io.BytesIO()
     with wave.open(out, "wb") as audio:
         audio.setnchannels(1)
@@ -65,7 +65,7 @@ def _cut_wav(path, start_ms: int, end_ms: int) -> bytes:  # noqa: ANN001
     samples.frombytes(data[: len(data) // 2 * 2])
     if channels > 1:
         samples = array.array("h", (sum(samples[i : i + channels]) // channels for i in range(0, len(samples) - channels + 1, channels)))
-    return _wav_bytes(rate, samples.tobytes())
+    return wav_bytes(rate, samples.tobytes())
 
 
 def _cut_av(path, start_ms: int, end_ms: int) -> bytes:  # noqa: ANN001
@@ -97,7 +97,7 @@ def _cut_av(path, start_ms: int, end_ms: int) -> bytes:  # noqa: ANN001
                     pos += len(chunk)
     except (av.error.FFmpegError, IndexError, ValueError) as exc:
         raise TrimError("That recording's audio couldn't be read.") from exc
-    return _wav_bytes(rate or 16000, b"".join(chunks))
+    return wav_bytes(rate or 16000, b"".join(chunks))
 
 
 def _is_wav(source) -> bool:  # noqa: ANN001

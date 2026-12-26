@@ -131,7 +131,7 @@
 
   async function askTranscribe(rec) {
     if (voiceStatus === null) voiceStatus = await apiJson("/voice/status").catch(() => ({ available: false }));
-    if (!voiceStatus.available) return toast(voiceStatus.hint || "Transcribing needs the Voice notes add-on, in Settings, Packages.", "info");
+    if (!voiceStatus.available) return toast(voiceStatus.hint || "Transcribing needs the Voice notes package, in Settings, Packages.", "info");
     transcribeRecording(rec);
   }
 
@@ -158,7 +158,7 @@
         try {
           voiceStatus = await apiJson("/voice/status").catch(() => voiceStatus || { available: false });
           if (!voiceStatus.speakers_by_voice) {
-            toast("Telling voices apart needs “Speaker labels” in Settings, Packages. Install the Speakers bundle, then try again.", "info");
+            toast(appName.fill("Telling voices apart needs “Speaker labels” in Settings, Packages. Install the {name:speakersPackage|low}, then try again."), "info");
             extraNoticeMount($("xn-speakers"), "speakers", { fresh: true });
             return;
           }

@@ -57,16 +57,20 @@ LIBRARY_KEYS = {
     "Lexend": "lexend",
     "Literata": "literata",
     "OpenDyslexic": "opendyslexic",
+    "Patrick Hand": "patrickhand",
     "Mammoth": "mammoth",
     "Mermaid": "mermaid",
     "MathLive": "mathlive",
     "docx": "docx",
     "perfect-freehand": "perfectfreehand",
+    "noble-ciphers": "nobleciphers",
     "draw.io stencils": "stencils",
     #: Python packages the composer imports (L-chat-64), counted by the calls made.
     "holidays": "holidays",
     "inflect": "inflect",
     "rapidfuzz": "rapidfuzz",
+    "python-dateutil": "dateutil",
+    "Unicode CLDR windowsZones": "cldrzones",
     #: A download extra (Settings, Packages), not vendored JS: the engine, its
     #: model and the parts compiled into its WASM are one capability, counted once.
     "Bergamot translator": "translate",
@@ -915,6 +919,14 @@ PYPKG_CAPABILITIES = {
         ("edit distance metrics", ("src/tessellate/ai/object_acts.py",), r"rapidfuzz\.distance"),
         ("token set ratio", ("src/tessellate/ai/object_acts.py",), r"token_set_ratio"),
     ),
+    "dateutil": (
+        ("recurrence rules walked", ("src/tessellate/core/ics_series.py",), r"rrulestr\("),
+        ("free-form date parsing", ("src/tessellate/core/ics_series.py",), r"dateutil\.parser"),
+    ),
+    "cldrzones": (
+        ("Windows zone names", ("src/tessellate/core/ics_zones.py",), r"name in WINDOWS"),
+        ("Outlook's display names", ("src/tessellate/core/ics_zones.py",), r"_BY_DISPLAY\.get\("),
+    ),
 }
 
 
@@ -970,6 +982,16 @@ def perfectfreehand_report(scripts: dict[str, str]) -> Report:
     text = scripts.get("whiteboard-ink-more.js", "")
     called = [name for name in PERFECT_FREEHAND_API if re.search(rf"\.{name}\b", text)]
     return Report("perfectfreehand", "perfect-freehand", list(PERFECT_FREEHAND_API), called, {}, ["read in whiteboard-ink-more.js, the smoothed pen"])
+
+
+#: What noble-ciphers/entry.js puts on `window.tabSeal`; held-files.js seals and opens the typed words with it.
+NOBLE_CIPHERS_API = ["seal", "open"]
+
+
+def nobleciphers_report(scripts: dict[str, str]) -> Report:
+    text = scripts.get("held-files.js", "")
+    called = [name for name in NOBLE_CIPHERS_API if re.search(rf"\btabSeal\.{name}\b", text)]
+    return Report("nobleciphers", "noble-ciphers", list(NOBLE_CIPHERS_API), called, {}, ["read in held-files.js, a tab locked over plain http"])
 
 
 #: Mermaid's public API (mermaid.esm default export), read in mermaid-frame.js.
@@ -1196,6 +1218,7 @@ def collect() -> dict[str, Report]:
         face_report("lexend", "Lexend"),
         face_report("literata", "Literata"),
         face_report("opendyslexic", "OpenDyslexic"),
+        face_report("patrickhand", "Patrick Hand"),
         d3_report(scripts),
         p5_report(scripts),
         flashtext_report(sources),
@@ -1206,6 +1229,7 @@ def collect() -> dict[str, Report]:
         mathlive_report(),
         docx_report(scripts),
         perfectfreehand_report(scripts),
+        nobleciphers_report(scripts),
         translate_report(scripts),
         *pypkg_reports(),
     ]

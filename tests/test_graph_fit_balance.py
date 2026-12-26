@@ -55,6 +55,7 @@ SCRIPT = "\n".join(
         _function(GRAPH, "gcFitFloor"),
         _function(CANVAS, "gcDotsBox"),
         _function(CANVAS, "gcOverhang"),
+        _function(CANVAS, "gcStands"),
         _function(CANVAS, "gcBalanceFit"),
         _function(CANVAS, "gcStill"),
         _const(CANVAS, "GC_GLIDE_COST_MS"),

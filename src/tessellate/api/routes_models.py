@@ -7,7 +7,6 @@ absent turns into flags in /models/status, never an error.
 from __future__ import annotations
 
 import functools
-
 import logging
 import threading
 import time
@@ -17,24 +16,24 @@ from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel, Field
 from sqlalchemy.orm import Session
 
+from tessellate.ai import cloud_models, model_cards, model_digests, ollama_client, sampling
 from tessellate.ai import embeddings as embeddings_module
-from tessellate.ai import cloud_models, model_cards, model_digests, sampling
 from tessellate.ai import model_manager as jobs
 from tessellate.ai.model_manager import (
+    COMPOSER_ONLY,
     FOLLOW_CHAT_MODEL,
     FOLLOW_SENTINELS,
     FOLLOW_UTILITY_MODEL,
     SUGGESTED_MODELS,
 )
-from tessellate.ai import ollama_client
 from tessellate.ai.ollama_client import OllamaError
-from tessellate.core import bundled, deps, hardware, ocr, security
+from tessellate.api.this_computer import this_computer_only
+from tessellate.core import bundled, deadline, deps, hardware, model_gate, names, ocr, security
 from tessellate.core import jobs as bgpool
 from tessellate.core.deps import get_session
 from tessellate.core.logbuffer import safe_value
 from tessellate.entry.manager import log_action
 from tessellate.search import search_manager
-from tessellate.api.this_computer import this_computer_only
 
 router = APIRouter(prefix="/models", tags=["models"])
 
@@ -90,14 +89,14 @@ class ProviderBody(BaseModel):
     or vLLM has chosen their own port and fills it in.
     """
 
-    provider: Literal["ollama", "openai"]
+    provider: Literal["ollama", "openai", "builtin"]
     base_url: str = ""
     api_key: str | None = None  # None = leave whatever is stored alone
 
 
 #: What to call the backend in a message the user reads. "Ollama isn't
 #: running" is confusing advice when the app was pointed at LM Studio.
-_BACKEND_LABELS = {"ollama": "Ollama", "openai": "the model server"}
+_BACKEND_LABELS = {"ollama": "Ollama", "openai": "the model server", "builtin": "the built-in model"}
 
 
 def _backend_label() -> str:
@@ -434,6 +433,32 @@ def _warm_after_pull(name: str) -> None:
 jobs.AFTER_PULL.append(_warm_after_pull)
 
 
+def _warm_quietly(model_manager, ollama) -> None:  # noqa: ANN001
+    from tessellate.ai import janitor
+
+    with deadline.background() as stop:
+        janitor.warm_filing_model(model_manager, ollama)
+    if model_gate.gave_way(stop):
+        _start_work.timer = bgpool.timer(model_gate.RETRY_SECONDS, _start_work, True)
+
+
+def _start_work(reachable: bool) -> None:
+    """The page start's model work, run once the quiet window is over."""
+    from tessellate.entry import filing_retry
+
+    _start_work.timer = None
+    if reachable:
+        bgpool.enqueue("warm-filing", _warm_quietly, deps.get_model_manager(), deps.get_ollama(), dedupe_key="warm-filing")
+    #: Only when a note is waiting: queued unconditionally, a launch with no
+    #: notes still showed "Filing a note" in Activity and in the bell (scan
+    #: 2026-10-11, one more row per page load).
+    if filing_retry.stand_ins_waiting():
+        bgpool.enqueue("file-entry", filing_retry.retry_stand_ins, dedupe_key="retry-stand-ins")
+
+
+_start_work.timer = None
+
+
 @router.post("/warm-filing")
 def warm_filing() -> dict:
     """Load the filing model and re-ask for notes left as stand-ins when the
@@ -441,10 +466,6 @@ def warm_filing() -> dict:
     construction, where it ran for every test app. Both are pool jobs: the
     warm-up on the cpu lane so a note saved meanwhile is not queued behind
     it, the retry on the model lane with the filing it belongs to."""
-    from tessellate.ai import janitor
-    from tessellate.entry import filing_retry
-    from tessellate.core import jobs
-
     #: The graphics card is read by starting a program (up to 3s, cached five
     #: minutes): read it now, so Settings' first model list does not wait on it
     #: (INBOX 1415).
@@ -457,19 +478,14 @@ def warm_filing() -> dict:
         reachable = bool(ollama.is_running())
     except Exception:  # noqa: BLE001 - a probe that fails is "not reachable"
         reachable = False
-    if reachable:
-        jobs.enqueue(
-            "warm-filing",
-            janitor.warm_filing_model,
-            deps.get_model_manager(),
-            ollama,
-            dedupe_key="warm-filing",
-        )
-    #: Only when a note is waiting: queued unconditionally, a launch with no
-    #: notes still showed "Filing a note" in Activity and in the bell (scan
-    #: 2026-10-11, one more row per page load).
-    if filing_retry.stand_ins_waiting():
-        jobs.enqueue("file-entry", filing_retry.retry_stand_ins, dedupe_key="retry-stand-ins")
+    model_gate.app_started()
+    wait = model_gate.quiet_in()
+    if wait:
+        #: One timer, not re-armed by a reload.
+        if _start_work.timer is None:
+            _start_work.timer = bgpool.timer(wait, _start_work, reachable)
+    else:
+        _start_work(reachable)
     #: Says what it did: `{"status": "ok"}` alone read as a warm model with
     #: none reachable (deep audit 1212 harness row 14).
     return {"status": "ok", "warming": reachable}
@@ -514,6 +530,10 @@ def _semantic_offer(embeddings, config) -> bool:  # noqa: ANN001
 
 def _unreachable_state(ollama, provider: str, running: bool, checking: bool) -> tuple[bool, str | None]:  # noqa: ANN001
     """`(busy, hint)` for a backend that has not answered (see `status`)."""
+    if provider == "builtin":  # no address to check, only the two Packages rows (L-chat-873)
+        from tessellate.ai import llama_process  # only the person who chose it pays the import
+
+        return False, None if running else llama_process.unready_hint()
     default_url = deps.DEFAULT_BASE_URLS.get(provider, "")
     custom = (ollama.base_url or "").rstrip("/") != default_url.rstrip("/")
     #: A runner busy with a generation or a model load answers late, not
@@ -589,7 +609,7 @@ def _status_chat_fields(  # noqa: ANN001
         # Which dialect is actually in use (§6), so the UI can say so rather
         # than claiming Ollama when the answers came from LM Studio.
         "provider": provider,
-        "base_url": ollama.base_url,
+        "base_url": "" if provider == "builtin" else ollama.base_url,  # no address to show or type
         "provider_default_base_urls": deps.DEFAULT_BASE_URLS,
         # False means notes leave this machine to be answered. Reported on
         # every poll so the warning persists rather than showing once.
@@ -668,7 +688,7 @@ def _status_search_fields(session, manager, embeddings, running, semantic_offer,
         #: model" (INBOX 430), so the frontend never hardcodes a string that
         #: only means something because it happens to match this module's
         #: own constant.
-        "feature_model_follow": {"chat": FOLLOW_CHAT_MODEL, "utility": FOLLOW_UTILITY_MODEL},
+        "feature_model_follow": {"chat": FOLLOW_CHAT_MODEL, "utility": FOLLOW_UTILITY_MODEL, "composer": COMPOSER_ONLY},
         "embedding_backend": manager.embedding_backend(),
         # The Ollama model *setting*, only meaningful on that backend.
         "embedding_model": manager.embedding_model(),
@@ -1122,12 +1142,14 @@ def _check_can_answer(name: str) -> None:
     """Refuse a model that is not installed, or one that only makes search
     numbers (audit b1: nomic-embed-text "switched instantly" as the chat model)."""
     models = _installed_models(True)
+    if not models and not deps.get_ollama().is_running():
+        return  # the server went away since it was last asked: nothing to check the name against
     if not _name_matches(name, models):
         raise HTTPException(status_code=400, detail=f"'{name}' isn't available on {_backend_label()}.")
     if _name_matches(name, [m for m in models if m["uses"] == ["embeddings"]]):
         raise HTTPException(
             status_code=400,
-            detail=f"'{name}' only makes search numbers, so it cannot answer. Choose it as the search model instead.",
+            detail=f"“{name}” only makes search numbers, so it cannot answer. Choose it as the search model instead.",
         )
 
 
@@ -1213,7 +1235,7 @@ def set_feature_model(
     #: chat model" / "Same as utility model"): checking one against what is
     #: installed would refuse the very setting that means "don't pin this to
     #: an installed name at all, track the other setting instead".
-    if name and name not in FOLLOW_SENTINELS and deps.get_ollama().is_running():
+    if name and name not in (*FOLLOW_SENTINELS, COMPOSER_ONLY) and deps.get_ollama().is_running():
         _check_can_answer(name)
     try:
         deps.get_model_manager().set_feature_model(body.feature, name)
@@ -1221,7 +1243,8 @@ def set_feature_model(
         raise HTTPException(status_code=400, detail=str(exc)) from exc
     _log_names = {
         FOLLOW_CHAT_MODEL: "(same as chat model)",
-        FOLLOW_UTILITY_MODEL: "(same as utility model)",
+        FOLLOW_UTILITY_MODEL: names.plain("(same as {name:backgroundModel|low})"),
+        COMPOSER_ONLY: names.plain("({name:withoutModel|low})"),
     }
     log_action(
         session,
@@ -1269,7 +1292,8 @@ def set_provider(body: ProviderBody, session: Session = Depends(get_session)) ->
     thirty seconds.
     """
     config = deps.get_config()
-    base_url = body.base_url.strip()
+    #: The built-in runner has no address to type: it is always this computer (L-chat-873).
+    base_url = "" if body.provider == "builtin" else body.base_url.strip()
 
     # A backend address is a new outbound surface: the server posts the user's
     # notes to whatever it names, on every turn. Private and loopback
@@ -1308,8 +1332,9 @@ def set_provider(body: ProviderBody, session: Session = Depends(get_session)) ->
     session.commit()
     return {
         "provider": body.provider,
-        "base_url": client.base_url,
+        "base_url": "" if body.provider == "builtin" else client.base_url,
         "reachable": running,
+        "unreachable_hint": _unreachable_state(client, body.provider, running, checking=False)[1],
         "supports_pull": client.supports_pull(),
         "installed_models": models,
         # False means the notes leave this machine to be answered. The app's
@@ -1329,7 +1354,7 @@ def cancel_job(kind: str, name: str = "") -> dict:
     elif kind == "pull":
         stopped = jobs.cancel_pull(name)
     else:
-        raise HTTPException(status_code=400, detail=f"'{kind}' is not a job that can be cancelled.")
+        raise HTTPException(status_code=400, detail=f"“{kind}” is not a job that can be cancelled.")
     if not stopped:
         raise HTTPException(status_code=404, detail="That job is not running.")
     return {"cancelling": True, "kind": kind, "name": name}
@@ -1347,12 +1372,12 @@ def set_embedding_backend(
     old model until it is complete, rather than falling back to keywords
     for the length of a re-index. The settings change at the swap."""
     if body.backend == "ollama" and not body.model:
-        raise HTTPException(status_code=400, detail="Pick an Ollama embedding model.")
+        raise HTTPException(status_code=400, detail="Pick an Ollama search model.")
     from tessellate.core import embedmodels, embedswitch
 
     current = jobs.reindex_status()
     if (current is not None and current["status"] == "running") or embedswitch.status()["running"]:
-        raise HTTPException(status_code=409, detail="A re-index is already running.")
+        raise HTTPException(status_code=409, detail="Your notes are already being made ready for search. Wait for that to finish.")
     manager = deps.get_model_manager()
     if body.backend == "ollama":
         model = str(body.model)
@@ -1410,7 +1435,7 @@ def rebuild_search_index() -> dict:  # noqa: D401  # see the long docstring belo
     """
     current = jobs.reindex_status()
     if current is not None and current["status"] == "running":
-        raise HTTPException(status_code=409, detail="A re-index is already running.")
+        raise HTTPException(status_code=409, detail="Your notes are already being made ready for search. Wait for that to finish.")
     embeddings = deps.get_embeddings()
     # Same reset as the backend switch: a cached failure from an earlier run
     # would otherwise make a deliberate rebuild sit behind the retry cooldown
@@ -1444,7 +1469,7 @@ def delete_model(body: PullBody, session: Session = Depends(get_session)) -> dic
     if body.name in in_use or base in {m.split(":")[0] for m in in_use}:
         raise HTTPException(
             status_code=409,
-            detail=f"'{body.name}' is in use: switch to another model first, then remove it.",
+            detail=f"“{body.name}” is in use: switch to another model first, then remove it.",
         )
     try:
         ollama.delete(body.name)

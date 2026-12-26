@@ -5,7 +5,8 @@ from __future__ import annotations
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
-from tessellate.ai.stat_answer import _plural, _tags_of, _visible
+from tessellate.ai.notebook_filters import _tags_of
+from tessellate.ai.stat_answer import _plural, _visible
 from tessellate.core.listing import listed
 from tessellate.core.database import Category, Entry
 

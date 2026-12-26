@@ -440,13 +440,13 @@ async function cmdPaletteSaveAsChat({ open = false } = {}) {
     const [first, ...rest] = cmdPaletteTurns;
     const conversation = await apiJson("/conversations", {
       method: "POST",
-      body: JSON.stringify({ question: first.question, answer: first.answer, frame: first.frame, held: first.held }),
+      body: JSON.stringify({ question: first.question, answer: first.answer, frame: first.frame, held: first.held, by: first.by }),
     });
     for (const turn of rest) {
       await apiJson(`/conversations/${conversation.id}/turns`, {
         method: "POST",
         //: The frame and held directives go with it, so the saved chat follows on as the session did.
-        body: JSON.stringify({ question: turn.question, answer: turn.answer, frame: turn.frame, held: turn.held }),
+        body: JSON.stringify({ question: turn.question, answer: turn.answer, frame: turn.frame, held: turn.held, by: turn.by }),
       });
     }
     //: **The confirmation is a toast with an action, not a link in the status
@@ -538,6 +538,9 @@ function cmdPaletteBusy(busy) {
   //: line left over from the run before.
   if (busy) setLabel($("command-palette-status"), "ph:spin Working…");
   if (!busy) cmdPaletteInput.focus();
+  //: The status bar's own button is out while this window answers, open or closed.
+  ActivityKit.answering = busy;
+  ActivityKit.statusItem();
 }
 
 //: **The palette says what it did, the way the Chat tab does.** Reported:
@@ -554,12 +557,11 @@ function cmdPaletteBusy(busy) {
 //: counts and rounds on its tooltip, and a long model id cut short with the
 //: whole name on hover. The search mode moved to the sources' own summary
 //: ("Sources: 3 notes · meaning + keywords"), where Chat says it, and the
-//: persona is the name and face at the top of this same bubble, so neither
+//: persona and the model are named at the top of this same bubble, so none
 //: is said twice. `persona` stays a parameter so the line can never name a
 //: different writer from the head.
-function cmdPaletteFacts({ stats, meta, persona, elapsedMs, toolCount }) {
+function cmdPaletteFacts({ stats, persona, elapsedMs, toolCount }) {
   const line = messageMetaLine({
-    model: stats?.model || meta?.answered_by,
     elapsedMs,
     stats,
     toolCount,
@@ -896,7 +898,7 @@ function agentUnstage(item) {
   if (item.objectUrl) URL.revokeObjectURL(item.objectUrl);
   agentStaged.splice(agentStaged.indexOf(item), 1);
   agentRenderChips();
-  announce(`Removed ${item.file.name}. ${agentStaged.length} file(s) attached.`);
+  announce(`Removed ${item.file.name}. ${nounCount(agentStaged.length, "file")} attached.`);
 }
 
 function agentStageFiles(files) {
@@ -1383,7 +1385,7 @@ async function cmdPaletteAsk(text, { plan = null } = {}) {
       onWebSources: (event) => panels.push({ web: event.sources }),
       onWhy: (event) => (trail = event.lines),
       onHint: (e) => (why = why || e?.text || ""),
-      onGrounding: cite, onGroundingLive: cite, onFrame: (f) => { if (f) kept.frame = f; }, onHeld: (h) => { if (Array.isArray(h)) kept.held = h; }, onOffer: (e) => { asked.picks = AnswerKit.askPicks(e?.offer) || asked.picks; },
+      onGrounding: cite, onGroundingLive: cite, onFrame: (f) => { if (f) kept.frame = f; }, onHeld: (h) => { if (Array.isArray(h)) kept.held = h; }, onSource: (s) => { kept.used = s.used; asked.source = s; }, onOffer: (e) => { asked.picks = AnswerKit.askPicks(e?.offer) || asked.picks; },
       //: The trimmed text replaces a one-box answer; a reply broken by steps
       //: keeps its boxes, as Chat's timeline does.
       onAnswerFinal: (e) => {
@@ -1401,8 +1403,7 @@ async function cmdPaletteAsk(text, { plan = null } = {}) {
         }
         answerRaw += !answerSeg && answerRaw ? `\n\n${delta}` : delta;
         answerSeg += delta;
-        //: Idempotent, and cheap: `classList.add` on a class already there is
-        //: a no-op, so this costs nothing per delta and saves a flag.
+        //: A no-op on a class already there, so it costs nothing per delta and saves a flag.
         answerBox.classList.add("is-streaming");
         for (const fold of thinkingBoxes) fold.open = false;
         renderMarkdown(answerBox, answerSeg);
@@ -1423,9 +1424,10 @@ async function cmdPaletteAsk(text, { plan = null } = {}) {
         ...found,
         ...[...touched.values()].filter((item) => item.kind === "note"),
       ]);
+      kept.by = { composed: meta?.composed, model: stats?.model || meta?.answered_by, source: asked.source };
       cmdPaletteTurns.push({ question: text, answer: answerRaw, ...kept });
       if (panels.length) drawAnswerPanels(lastBox(), panels);
-      finishReply(answerBoxes, { composed: meta?.composed, head: agentLabel, model: stats?.model || meta?.answered_by, engine: Boolean(meta) });
+      finishReply(answerBoxes, { ...kept.by, head: agentLabel, engine: Boolean(meta) });
       //: The first turn is what turns "Save as chat" from a dead row into a
       //: live one, so the menu is rebuilt here rather than only on reset.
       renderCmdPaletteMenu();
@@ -1444,7 +1446,6 @@ async function cmdPaletteAsk(text, { plan = null } = {}) {
       thinkingPaint(fold, fold.thinkingRaw.trim());
     }
     const metaRow = cmdPaletteFacts({
-      meta,
       stats,
       elapsedMs: Math.round(performance.now() - startedAt),
       toolCount: stepCount,

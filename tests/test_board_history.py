@@ -205,9 +205,11 @@ def test_a_compacted_moment_is_listed_but_not_shown(client):
         session.commit()
     finally:
         session.close()
-    assert client.get(f"/whiteboard/history/{first}", params={"board_id": bid}).status_code == 410
+    shown = client.get(f"/whiteboard/history/{first}", params={"board_id": bid})
+    assert shown.status_code == 410 and shown.json()["detail"].endswith("cannot be shown.")
     assert any(m["kept"] is False for m in _history(client, bid)["moments"])
-    assert client.post(f"/whiteboard/history/{first}/restore", params={"board_id": bid}, json={}).status_code == 410
+    back = client.post(f"/whiteboard/history/{first}/restore", params={"board_id": bid}, json={})
+    assert back.status_code == 410 and back.json()["detail"].endswith("cannot be put back.")
 
 
 def test_the_scratch_board_has_a_history_too(client):
@@ -228,7 +230,6 @@ def test_history_is_the_presenting_mode_with_its_own_bar() -> None:
 
     root = Path(__file__).resolve().parents[1]
     html = (root / "frontend" / "index.html").read_text(encoding="utf-8")
-    #: The whiteboard blocks moved from 07-whiteboard-misc.css to library-lazy.css (L-world-class-350).
     css = (root / "frontend" / "css" / "library-lazy.css").read_text(encoding="utf-8").replace(":is(.wb-presenting, .wb-viewing)", ".wb-presenting")
     js = (root / "frontend" / "js" / "whiteboard-history.js").read_text(encoding="utf-8")
     bar = re.search(r'<div id="wb-history-bar"[^>]*>', html).group(0)

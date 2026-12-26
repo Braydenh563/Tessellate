@@ -717,7 +717,7 @@ NO_MODEL_DETAIL = "Skipped: no model is running, so nothing was analysed or link
 def _settled_detail(outcome: str, detail: str, changes: list[dict]) -> str:
     """The line a finished pass leaves in the task history."""
     if changes:
-        return f"{detail} Changed {len(changes)} thing(s)."
+        return f"{detail} Changed {len(changes)} thing{'' if len(changes) == 1 else 's'}."
     if outcome == "completed" and detail != NO_MODEL_DETAIL:
         #: "Finished analysing and linking notes." with nothing changed read
         #: as work done (the owner, 2026-10-07: "what did it do tho??").

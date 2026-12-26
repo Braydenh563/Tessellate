@@ -399,9 +399,9 @@ def _backfill_missing(service, session_factory, limit: int, run) -> int:  # noqa
             .limit(limit)
         ).all()
         run.say(
-            f"{len(missing)} note{'' if len(missing) == 1 else 's'} without a vector."
+            f"{len(missing)} note{'' if len(missing) == 1 else 's'} not yet ready for search by meaning."
             if missing
-            else "Every note already has a vector."
+            else "Every note is already ready for search by meaning."
         )
         stopped = False
         for start in range(0, len(missing), EMBED_BATCH):
@@ -411,11 +411,11 @@ def _backfill_missing(service, session_factory, limit: int, run) -> int:  # noqa
                 stopped = True
                 break
             fixed += service.store_for_entries(session, missing[start : start + EMBED_BATCH])
-            run.step(min(start + EMBED_BATCH, len(missing)), len(missing), "Embedding notes")
-            run.say(f"Embedded {min(start + EMBED_BATCH, len(missing))} of {len(missing)} notes.")
+            run.step(min(start + EMBED_BATCH, len(missing)), len(missing), "Preparing notes for search")
+            run.say(f"Prepared {min(start + EMBED_BATCH, len(missing))} of {len(missing)} notes.")
         chunked = 0
         if not stopped:
-            run.say("Checking long notes for paragraph vectors.")
+            run.say("Preparing long notes paragraph by paragraph.")
             chunked = _backfill_chunks(service, session, limit, run)
         if fixed:
             session.commit()
@@ -430,18 +430,18 @@ def _backfill_missing(service, session_factory, limit: int, run) -> int:  # noqa
         session.rollback()
         #: A sentence, not `str(exc)` (ledger 1547); the traceback goes to the log.
         logger.warning("embedding backfill failed", exc_info=True)
-        run.fail("Couldn't finish adding the missing search vectors. The log has the reason.")
+        run.fail("Couldn't finish getting the missing notes ready for search. Settings, Logs has the reason.")
     finally:
         session.close()
     return fixed
 
 
 def _backfill_said(fixed: int, chunked: int, documents: int) -> str:
-    said = f"embedded {fixed} note{'' if fixed == 1 else 's'} that had no vector" if fixed else "every note already had a vector"
+    said = f"prepared {fixed} note{'' if fixed == 1 else 's'} for search by meaning" if fixed else "every note was already ready for search"
     if chunked:
-        said += f"; {chunked} long note{'' if chunked == 1 else 's'} got paragraph vectors"
+        said += f"; {chunked} long note{'' if chunked == 1 else 's'} prepared paragraph by paragraph"
     if documents:
-        said += f"; {documents} document{'' if documents == 1 else 's'} got section vectors"
+        said += f"; {documents} document{'' if documents == 1 else 's'} prepared section by section"
     return said
 
 
@@ -452,7 +452,7 @@ CHUNK_BACKFILL_MIN_CHARS = 400
 
 def _backfill_documents(service, session_factory, run) -> int:  # noqa: ANN001
     """The documents' sections, after the notes' (L-chat-837)."""
-    run.say("Checking documents for section vectors.")
+    run.say("Preparing documents section by section.")
     return document_rows.embed_owed(service, session_factory, run)
 
 
@@ -485,7 +485,7 @@ def _backfill_chunks(service, session: Session, limit: int, run=None) -> int:  #
         if service._store_chunks(session, entry, record):
             done += 1
         if run is not None:
-            run.step(index, len(candidates), "Paragraph vectors")
+            run.step(index, len(candidates), "Preparing paragraphs")
     if done:
         session.commit()
     return done
@@ -506,12 +506,12 @@ def stop_warmup(_name: str = "") -> tuple[bool, str]:
     the load returns the warm-up does not go on to fill missing vectors or
     build the retrieval matrix. The load call itself cannot be interrupted."""
     if not _warmup["running"]:
-        return False, "The embedding model is not loading."
+        return False, "The search model is not loading."
     _warmup["cancel"] = True
     import importlib
 
     importlib.import_module("tessellate.core.embedmodels").cancel()
-    return True, "Asked the embedding model load to stop; it ends after the step it is on."
+    return True, "Asked the search model to stop loading. It stops after the current step."
 
 
 def clean_orphaned_vectors(session_factory) -> int:  # noqa: ANN001

@@ -3,9 +3,11 @@
 from __future__ import annotations
 
 import json
+import math
 import random
 import re
 from collections.abc import Iterator
+from contextlib import nullcontext
 from concurrent.futures import Future
 from concurrent.futures import TimeoutError as FutureTimeout
 from datetime import datetime, timedelta, timezone
@@ -15,7 +17,18 @@ from fastapi.responses import StreamingResponse
 from pydantic import BaseModel, Field
 from sqlalchemy.orm import Session
 
-from tessellate.ai import adapt_feeds, address, backend_hint, composer_compose, greeting_compose, greeting_fact, greeting_reply, greeting_voice, librarian, presets
+from tessellate.ai import (
+    adapt_feeds,
+    address,
+    backend_hint,
+    composer_compose,
+    greeting_compose,
+    greeting_fact,
+    greeting_reply,
+    greeting_voice,
+    librarian,
+    presets,
+)
 from tessellate.ai.answer_trim import trim_assistant_padding
 from tessellate.ai.greeting_names import (  # noqa: F401  (re-exported: tests import the guards from here)
     _greets_a_stranger,
@@ -25,19 +38,15 @@ from tessellate.ai.greeting_names import (  # noqa: F401  (re-exported: tests im
 from tessellate.ai.ollama_client import OllamaError
 from tessellate.api import chat_turn, paging
 from tessellate.api.chat_agent import stop_when_gone
-from tessellate.core import activity, clock, companion_events, deps, first_line, jobs
+from tessellate.core import activity, clock, companion_events, deps, deadline, first_line, jobs, model_gate
 from tessellate.core.config import days_from_today, user_now
 from tessellate.core.database import Entry, utcnow
 from tessellate.core.deps import get_session
+from tessellate.entry import manager, paths
 from tessellate.repo import categories as categories_repo
 from tessellate.repo import insights as insights_repo
-from tessellate.entry import manager, paths
-from tessellate.repo import tags as tags_repo
 
 router = APIRouter(prefix="/insights", tags=["insights"])
-
-ACTIVITY_DAYS = 14  # the dashboard's little activity strip
-HEATMAP_DAYS = 371  # 53 whole weeks, the contribution-style heatmap
 
 
 @router.get("/stats")
@@ -54,27 +63,12 @@ def stats(session: Session = Depends(get_session)) -> dict:
         session, Entry.is_deleted == False, Entry.is_draft == False, Entry.is_board == False  # noqa: E712
     )
 
-    # Entries per day for the activity strip, oldest day first.
-    start = utcnow() - timedelta(days=ACTIVITY_DAYS - 1)
-    #: The day is all this reads, so it asks for the day: loading each note
-    #: whole (its text and every other column, as an object) was 204 ms on
-    #: 5,000 recent notes and is nothing as a bare column.
-    recent = insights_repo.created_since(session, start.replace(hour=0, minute=0, second=0))
-    per_day = [0] * ACTIVITY_DAYS
-    today = utcnow().date()
-    for created_at in recent:
-        offset = (today - created_at.date()).days
-        if 0 <= offset < ACTIVITY_DAYS:
-            per_day[ACTIVITY_DAYS - 1 - offset] += 1
-
     return {
         "total_entries": total or 0,
         "oldest_day": oldest.date().isoformat() if oldest else None,
         "categories": [{"name": name, "count": count} for name, count in by_category],
-        "per_day": per_day,
-        "days": ACTIVITY_DAYS,
         #: The review queue's size (WORLD_CLASS_PLAN section 17, row 1), for
-        #: the Categories widget's line; the queue itself is the Notes filter
+        #: the dashboard's glance; the queue itself is the Notes filter
         #: `is:review`.
         "to_review": manager.review_queue_count(session),
     }
@@ -210,7 +204,7 @@ def greeting(block: str = "morning", rotate: int = Query(0, ge=0, le=100_000), s
     }
 
     ollama = deps.get_ollama()
-    body = fallback if not backend_hint.running(ollama) else _greeting_within(config, ollama, block, fallback)
+    body = fallback if not backend_hint.running(ollama) else _greeting_within(config, ollama, block, fallback, pressed=rotate > 0)
     return _one_address(body, address.name_of(config))
 
 
@@ -228,32 +222,38 @@ GREETING_WAIT = 0.5
 _GREETING_FLIGHT: dict[str, Future] = {}
 
 
-def _greeting_within(config, ollama, block: str, fallback: dict) -> dict:  # noqa: ANN001
+def _greeting_within(config, ollama, block: str, fallback: dict, pressed: bool = False) -> dict:  # noqa: ANN001
     """The model's greeting if it comes within `GREETING_WAIT`, else the
     composed one now. A call that runs late is not cancelled: the next
     request takes its result, and while one is still running no second is
     started, so a hung model costs one thread and no wait."""
     #: A late line asked in another voice is not this one's: drop it.
     speaks = (config.get_preference("dashboard_persona", ""), config.get_preference("active_persona", "Atlas"))
+    soon = fallback if pressed else {**fallback, "later": math.ceil(model_gate.RETRY_SECONDS)}
     flight = _GREETING_FLIGHT.get(block)
     if flight is not None and getattr(flight, "speaks", speaks) != speaks:
         del _GREETING_FLIGHT[block]
         flight = None
     if flight is not None:
         if not flight.done():
-            return fallback
+            return soon
         _GREETING_FLIGHT.pop(block, None)
         try:
             return flight.result()
         except Exception:  # noqa: BLE001  # a failed late call is the composed greeting
             return fallback
-    flight = jobs.future("greeting", _ai_greeting, config, ollama, block, fallback)
+    #: A press never waits for the window, and is not told to ask again: the
+    #: re-ask would replace the line the person chose.
+    wait = 0 if pressed else model_gate.quiet_in()
+    if wait:
+        return {**fallback, "later": math.ceil(wait)}
+    flight = jobs.future("greeting", _ai_greeting, config, ollama, block, fallback, pressed)
     flight.speaks = speaks
     _GREETING_FLIGHT[block] = flight
     try:
         result = flight.result(timeout=GREETING_WAIT)
     except FutureTimeout:
-        return fallback
+        return soon
     except Exception:  # noqa: BLE001  # any model failure degrades to the composed greeting
         result = fallback
     _GREETING_FLIGHT.pop(block, None)
@@ -341,7 +341,7 @@ def _settle_name(phrase: str, name: str, use_name: bool) -> tuple[str, bool] | N
     return phrase, append_name
 
 
-def _ai_greeting(config, ollama, block: str, fallback: dict) -> dict:  # noqa: ANN001
+def _ai_greeting(config, ollama, block: str, fallback: dict, pressed: bool = False) -> dict:  # noqa: ANN001
     # The name is read from preferences here rather than trusted from the
     # client, so there is exactly one source of truth for it.
     name = str(config.get_preference("display_name", "") or "").strip()
@@ -353,15 +353,19 @@ def _ai_greeting(config, ollama, block: str, fallback: dict) -> dict:  # noqa: A
     except Exception:  # noqa: BLE001  # no voice is no sheet
         voice_names = ()
     system, ask = _greeting_prompts(config, block, name, use_name, fallback, voice_names)
+    stop = None
     try:
-        reply = ollama.chat(
-            deps.get_model_manager().utility_model(),
-            [
-                {"role": "system", "content": system},
-                {"role": "user", "content": ask},
-            ],
-        )
+        with nullcontext() if pressed else deadline.background() as stop:
+            reply = ollama.chat(
+                deps.get_model_manager().utility_model(),
+                [
+                    {"role": "system", "content": system},
+                    {"role": "user", "content": ask},
+                ],
+            )
     except Exception:  # noqa: BLE001  # any model failure degrades to fallback
+        if stop is not None and model_gate.gave_way(stop):
+            return {**fallback, "later": math.ceil(model_gate.RETRY_SECONDS)}
         return fallback
 
     cleaned = _clean_greeting(reply.get("content", "") if isinstance(reply, dict) else "")
@@ -384,34 +388,6 @@ def _ai_greeting(config, ollama, block: str, fallback: dict) -> dict:  # noqa: A
     }
 
 
-@router.get("/heatmap")
-def heatmap(session: Session = Depends(get_session)) -> dict:
-    """Daily note counts for the last ~year, for the activity heatmap.
-
-    Returned oldest-first with the ISO date of the first day so the frontend
-    can lay the weeks out without guessing.
-    """
-    today = utcnow().date()
-    start = today - timedelta(days=HEATMAP_DAYS - 1)
-    counts = [0] * HEATMAP_DAYS
-    #: Only the day, as a column (see `stats`): 208 ms became a few on 5,000
-    #: notes created within the year.
-    #: Notes only, the one count the rest of the app shows (boards and drafts
-    #: are Entry rows too: the heatmap said 77 beside 40).
-    rows = insights_repo.created_since(session, utcnow() - timedelta(days=HEATMAP_DAYS))
-    for created_at in rows:
-        offset = (created_at.date() - start).days
-        if 0 <= offset < HEATMAP_DAYS:
-            counts[offset] += 1
-    return {
-        "start": start.isoformat(),
-        "days": HEATMAP_DAYS,
-        "counts": counts,
-        "total": sum(counts),
-        "busiest": max(counts) if counts else 0,
-    }
-
-
 @router.get("/day")
 def day_digest_lines(now: str = "", refine: bool = False, session: Session = Depends(get_session)) -> dict:
     """The dashboard's day digest (`ai/day_digest.py`): each line a count or
@@ -431,7 +407,27 @@ def day_digest_lines(now: str = "", refine: bool = False, session: Session = Dep
         #: One short call, never on a quote; Save power and a stopped model skip it.
         provider = deps.get_ollama()
         model = deps.get_model_manager().chat_model()
-        got["lines"] = _refine_within(got["lines"], lambda prompt: (provider.chat(model, [{"role": "user", "content": prompt}], mode=presets.BACKGROUND_MODE).get("content") or ""))
+
+        cut = []
+
+        def say(prompt: str) -> str:
+            with deadline.background() as stop:
+                try:
+                    return provider.chat(model, [{"role": "user", "content": prompt}], mode=presets.BACKGROUND_MODE).get("content") or ""
+                finally:
+                    if model_gate.gave_way(stop):
+                        cut.append(True)
+
+        wait = model_gate.quiet_in()
+        if wait:
+            got["later"] = math.ceil(wait)
+        else:
+            lines = got["lines"]
+            got["lines"] = _refine_within(lines, say)
+            #: Cut, or still being written: the page asks again.
+            flight = _REFINE_FLIGHT.get(tuple(line.get("text") or "" for line in lines))
+            if cut or flight is not None:
+                got["later"] = math.ceil(model_gate.RETRY_SECONDS)
     return got
 
 
@@ -694,17 +690,6 @@ def dismiss_confirmed(fact_id: int, session: Session = Depends(get_session)) -> 
     return {"id": fact_id, "correction_ids": ids}
 
 
-@router.get("/tag-cloud")
-def tag_cloud(session: Session = Depends(get_session)) -> list[dict]:
-    """Every tag with its frequency, most-used first, for a weighted cloud.
-
-    Was its own independent full-entry scan + tag-JSON decode, duplicating
-    `tags_repo.counts`, the same computation, run twice in two places.
-    """
-    ordered = tags_repo.counts(session).items()
-    return [{"tag": tag, "count": count} for tag, count in list(ordered)[:60]]
-
-
 @router.get("/on-this-day")
 def on_this_day(session: Session = Depends(get_session)) -> list[dict]:
     """Notes captured on today's date in earlier months/years, a gentle
@@ -868,7 +853,7 @@ def composed_week(session: Session) -> str:
     """The weekly digest with no model, from the rows (`review_digest.week`)."""
     from tessellate.ai import review_digest
 
-    return review_digest.week(session, user_now(deps.get_config()))
+    return review_digest.week(session, user_now(deps.get_config()), headed=True)
 
 
 #: What a digest composed with no model is captioned (CHAT_PLAN P7).
@@ -876,11 +861,12 @@ NO_AI_LABEL = "Your notes, no AI"
 
 
 @router.post("/digest/stream")
-def weekly_digest_stream(session: Session = Depends(get_session)) -> StreamingResponse:
+def weekly_digest_stream(composed: bool = False, session: Session = Depends(get_session)) -> StreamingResponse:
     """The weekly digest, streamed token by token (NDJSON).
 
     Same content as POST /digest, this one just arrives progressively, so a
-    slow local model shows words instead of a spinner.
+    slow local model shows words instead of a spinner. `composed` asks for the
+    one no model writes, which costs nothing to bring up to date.
     """
     notes = _digest_notes(session)
     config = deps.get_config()
@@ -895,7 +881,7 @@ def weekly_digest_stream(session: Session = Depends(get_session)) -> StreamingRe
             yield event({"type": "answer", "delta": composer_compose.said_plain("none_week")})
             yield event({"type": "done", "cacheable": True})
             return
-        if not ollama.is_running():
+        if composed or not ollama.is_running():
             #: With no model the composer says the week (owner-1026b K3); not
             #: cached, so a model, once on, writes the next one.
             yield event({"type": "source", "label": NO_AI_LABEL})

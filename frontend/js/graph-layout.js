@@ -93,7 +93,7 @@ function graphLayout() {
   //: The contacts web is a web: the other shapes read notes' own filing and dates.
   if (window.graphPeople?.on) return "force";
   const saved = prefs.get("graph-layout", null);
-  return ["force", "tree", "radial", "arc", "map", "treemap", "tessellation", "matrix", "timeline", "subway"].includes(saved) ? saved : "force";
+  return ["force", "tree", "radial", "arc", "map", "treemap", "tessellation", "matrix", "timeline", "subway", "galaxy", "brain"].includes(saved) ? saved : "force";
 }
 
 //: **Tree, Radial and Arc compute every position, so nothing in them moves.**
@@ -136,7 +136,7 @@ function setGraphPhysicsEnabled(layoutKind) {
     radial: ["graph-gravity", "graph-spread"],
     arc: ["graph-spread"],
   }[layoutKind] || [];
-  const why = "Only applies to the Web layout: this layout's positions come from the filing hierarchy, not physics.";
+  const why = "Only applies to the Web layout: this layout places notes by where they are filed, so these settings do nothing here.";
   box.classList.toggle("is-disabled", !live.length);
   box.classList.toggle("is-partial", Boolean(live.length) && !applies);
   for (const id of ["graph-gravity", "graph-spread", "graph-link-force"]) {
@@ -166,6 +166,8 @@ function setGraphPhysicsEnabled(layoutKind) {
   //: The Tessellation view's Look row (Cells or Hexes) shows under that layout only.
   const tess = $("graph-tess-row");
   if (tess) tess.hidden = layoutKind !== "tessellation";
+  const orbits = $("graph-orbits-row");
+  if (orbits) orbits.hidden = layoutKind !== "galaxy";
   const lines = $("graph-lines-row");
   if (lines) lines.hidden = !applies;
   const shape = $("graph-shape");
@@ -493,7 +495,7 @@ function layoutHierarchy(nodes, kind, width, height, info, physics) {
       });
     }
   });
-  return { nodes: placed, links, radial, arc, vertical, rowNames: arc && "slant" };
+  return { nodes: placed, links, radial, arc, vertical, rowNames: arc && "slant", whole: laid.whole };
 }
 
 // Straight diagonals read as loose string: a tree's lines are graph-tree-wrap.js's, a radial's follow the rings.
@@ -688,8 +690,9 @@ function frameTree(svg, zoomBehavior, nodes, width, height, radial, arc = false,
   //: **A radial is balanced on its names too** (L-graph-93: the disc was 67% of the height at 2000x1100, a
   //: cap of 1:1 on a shape read whole): once the camera has arrived `gcBalanceFit` fits the dots and the
   //: names they drew to the map less its overlays, magnifying past 1:1 where the room allows.
+  //: The Map of meaning too: its topic plates stand outside the dots' box, and one sat under the dock (2026-12-26).
   const balance = () => {
-    if (!radial || !own) return;
+    if (!own || !(radial || gcTab.tree?.map)) return;
     gcTab.fitCheck = 2;
     gcRequestDraw(gcTab);
   };

@@ -74,7 +74,7 @@ def test_every_dash_empty_names_its_action():
 def test_every_mini_entry_list_with_a_sentence_names_its_action():
     for args in _calls(DASH, "miniEntryList"):
         if len(args) >= 3 and args[2] not in ('""', "''"):
-            assert len(args) == 4, f"miniEntryList without an action: {args}"
+            assert len(args) >= 4 and "run:" in args[3], f"miniEntryList without an action: {args}"
 
 
 def test_every_run_named_is_one_the_listener_knows():

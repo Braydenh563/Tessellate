@@ -178,7 +178,6 @@
     if (error) toast(error.message, true);
     renderActivity();
   }
-  window.stopAllActivity = stopAllActivity;
 
   // --- The panel's tabs and its ⋯, wired once when this file loads ----------
 
@@ -248,5 +247,6 @@
     stopRow: (job) => (job.kind === "ai-call" ? stopActivityModel() : stopActivityJob(job.id, job.kind)),
     openReport: openActivityReport,
   });
+  document.addEventListener("names-changed", () => { if (!$("activity-history").classList.contains("hidden")) renderActivityHistory(); });
   Object.assign(window, { setActivityTab, stopActivityModel });
 })();

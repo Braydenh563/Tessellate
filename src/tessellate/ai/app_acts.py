@@ -20,6 +20,7 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from tessellate.ai import act_registry, screensaver_asks, setting_asks
+from tessellate.core import names
 from tessellate.core.request_words import ACT_LEAD
 from tessellate.core.lazyre import lazy_compile
 
@@ -87,7 +88,7 @@ SETTINGS: dict[str, dict] = {
     "grammar": {"store": "server", "key": "grammar_check", "on": True, "off": False, "noun": "grammar check", "default": True},
     #: Inverted on purpose: the stored key is `personas_off`, so "on" (personas shown) stores False and "off" stores True.
     "personas": {"store": "server", "key": "personas_off", "on": False, "off": True, "noun": "personas", "default": False},
-    "night": {"store": "server", "key": "autonomous_tasks_enabled", "on": True, "off": False, "noun": "the night run (autonomous optimisation)", "default": False},
+    "night": {"store": "server", "key": "autonomous_tasks_enabled", "on": True, "off": False, "noun": "the night run ({name:tidyRun|low})", "default": False},
 }
 _OFF_WORDS = frozenset({"off", "of", "disable", "stop", "hide"})
 _SIZE_WORD = {
@@ -347,12 +348,12 @@ def _plan_setting(parsed: dict, c: dict) -> dict:
 
     value = meta["on"] if parsed["value"] else meta["off"]
     previous = deps.get_config().get_preference(meta["key"], meta["default"]) if meta["store"] == "server" else meta["off"] if parsed["value"] else meta["on"]
-    label = f"{'Turn on' if parsed['value'] else 'Turn off'} {meta['noun']}"
+    label = f"{'Turn on' if parsed['value'] else 'Turn off'} {names.plain(meta['noun'])}"
     return _say(c, label, [{"name": "set_setting", "arguments": {"store": meta["store"], "key": meta["key"], "value": value, "previous": previous}}])
 
 
 def _decks(session: Session, kind: str):  # noqa: ANN202
-    from tessellate.api import study_sets
+    from tessellate.entry import study_sets
     from tessellate.repo import study as repo
 
     found = [(d, study_sets.marked(d)) for d in repo.marked_rows(session)]
@@ -422,29 +423,29 @@ def plan(session: Session, parsed: dict, c: dict) -> dict:
 
 
 def _rename_board(session: Session, args: dict) -> dict:
-    from tessellate.api import wb_boards
     from tessellate.core.database import Entry
+    from tessellate.entry import boards
     from tessellate.entry.manager_text import extract_title
 
     entry = session.get(Entry, int(args.get("board_id") or 0))
     if entry is None or not entry.is_board or entry.deleted_at is not None or entry.is_private:
         return {"error": "That board could not be found."}
     before = extract_title(entry.content) or "Untitled board"
-    wb_boards.rename_board(entry.id, wb_boards.BoardRename(title=str(args["title"])), session)
+    boards.rename(session, entry.id, boards.BoardRename(title=str(args["title"])))
     return {"label": f"Renamed the board “{before}” to “{args['title']}”", "undo": {"tool": "rename_board", "arguments": {"board_id": entry.id, "title": before}}}
 
 
 def _copy_board(session: Session, args: dict) -> dict:
-    from tessellate.api import wb_boards
     from tessellate.core.database import Entry, WhiteboardNode
+    from tessellate.entry import boards
 
     entry = session.get(Entry, int(args.get("board_id") or 0))
     if entry is None or not entry.is_board or entry.deleted_at is not None or entry.is_private:
         return {"error": "That board could not be found."}
-    made = wb_boards.duplicate_board(entry.id, session)
+    made, title, _cards, _objects = boards.duplicate(session, entry.id)
     cards = [n.entry_id for n in session.scalars(select(WhiteboardNode).where(WhiteboardNode.board_id == made.id))]
     undo = {"tool": "batch", "steps": [{"tool": "delete_note", "arguments": {"note_id": note_id}} for note_id in (made.id, *cards)]}
-    return {"label": f"Made a copy of the board, “{made.title}”", "undo": undo, "id": made.id}
+    return {"label": f"Made a copy of the board, “{title} (copy)”", "undo": undo, "id": made.id}
 
 
 def _export_note(session: Session, args: dict) -> dict:
@@ -471,7 +472,7 @@ def _export_notes(session: Session, args: dict) -> dict:
 
 
 def _set_server(session: Session, key: str, value) -> dict:  # noqa: ANN001
-    from tessellate.api import settings_apply
+    from tessellate.entry import settings_apply
     from tessellate.core import deps
 
     config = deps.get_config()
@@ -520,14 +521,14 @@ def _open_study(session: Session, args: dict) -> dict:
 def _seed_examples(session: Session, args: dict) -> dict:
     from fastapi import HTTPException
 
-    from tessellate.api import sample_seed
+    from tessellate.entry import sample_notebook
 
     try:
-        made = sample_seed.add_samples(session)
+        made = sample_notebook.add_samples(session)
     except HTTPException:
         return {"error": "The example notes are already in your notebook."}
     ids = [int(i) for i in made["ids"]]
-    cats = sample_seed.config_categories()
+    cats = sample_notebook.config_categories()
     return {"label": f"Added {made['created']} example notes", "undo": {"tool": "unseed_examples", "arguments": {"ids": ids, "categories": cats}}, "ids": ids}
 
 

@@ -105,7 +105,7 @@
       //: the span is checked against the title before anything is written and
       //: the panel is redrawn rather than guessed at.
       if (slice.toLowerCase() !== title.toLowerCase()) {
-        toast("That mention has moved, the panel is refreshing.");
+        toast("That mention has moved. The panel is refreshing.");
         renderDocBacklinks();
         return;
       }
@@ -165,7 +165,7 @@
         already ? "Linked both ways" : "Link back",
         already
           ? "This document already links to it"
-          : `Insert [[${row.title}]] where the caret is`,
+          : `Insert [[${row.title}]] where the cursor is`,
         () => docLinkBack(row.title)
       );
       back.disabled = already;

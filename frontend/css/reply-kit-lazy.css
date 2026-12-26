@@ -164,7 +164,7 @@
   display: block;
   height: 100%;
   border-radius: var(--radius-pill);
-  background: var(--accent);
+  background: var(--accent-text);
   transform-origin: left center;
   transform: scaleX(0);
   transition: transform var(--ui-slow) var(--ease-out);
@@ -545,6 +545,11 @@ button.ghost.disclosure-row.calc-log-toggle {
   white-space: nowrap;
 }
 
+/* The past sum is the row itself, so its ground is the pointer's. */
+button.ghost.quiet.calc-again:not(:hover, :focus-visible) {
+  background: none;
+}
+
 .calc-history li > .icon-only {
   flex: none;
 }
@@ -635,13 +640,13 @@ button.ghost.disclosure-row.calc-log-toggle {
   border-radius: var(--radius-md);
 }
 
-.long-fold[open] > .fold-summary:not(.icon-only):not(.icon-button) {
+.long-fold[open] > .fold-summary {
   border: 0;
   border-radius: var(--radius-md) var(--radius-md) 0 0;
   padding: var(--space-2) var(--space-3);
 }
 
-.long-fold[open] > .fold-summary:not(.icon-only):not(.icon-button):not(:hover, :focus-visible) {
+.long-fold[open] > .fold-summary:not(:hover, :focus-visible) {
   background: transparent;
 }
 
@@ -676,6 +681,13 @@ button.ghost.disclosure-row.calc-log-toggle {
 .msg-role > .reply-by {
   max-width: min(16rem, 50%);
   margin-inline-start: var(--space-1);
+}
+
+/* What a model's answer drew on (L-general-3110), after its name: whole, since it is the shorter of the two. */
+:is(.msg-role, .answer-head) > .reply-from {
+  flex: none;
+  margin-inline-start: var(--space-1);
+  text-transform: none;
 }
 
 /* The badge no model wrote is a button (INBOX 1344): it keeps the chip's
@@ -779,7 +791,7 @@ button.reply-by.chip.item-label {
   overflow-wrap: anywhere;
 }
 
-.record-meta > * + *::before {
+.record-meta > :nth-child(n + 2)::before {
   content: "\00b7";
   margin-inline: var(--space-2);
 }
@@ -872,7 +884,7 @@ button.reply-by.chip.item-label {
 /* The one disclosure caret (DESIGN.md, "A disclosure marker"), drawn here
    because this fold lives in a lazy sheet; same glyph, turn and timing. */
 .grounding-fold > .fold-summary::before {
-  content: "\e136"; /* ph-caret-down */
+  content: "\e136"; content: "\e136" / ""; /* ph-caret-down */
   flex: none;
   font-family: Phosphor, sans-serif;
   font-size: 1em;
@@ -928,7 +940,7 @@ button.reply-by.chip.item-label {
 
 .answer-grounding-chip:is(:hover, :focus-visible),
 .answer-grounding-item:has(> .answer-grounding-chip:is(:hover, :focus-visible)) {
-  color: var(--accent-text);
+  text-decoration: underline;
 }
 
 .answer-grounding-chip .note-label-prefix {
@@ -975,7 +987,7 @@ button.answer-grounding-thumb {
 
 button.answer-grounding-thumb:hover,
 button.answer-grounding-thumb:is(:focus-visible, :has(:focus-visible)) {
-  border-color: var(--accent);
+  border-color: var(--edge-hover);
 }
 
 /* A finger's target, not a pointer's (DESIGN.md, "Hit targets"). */
@@ -1110,4 +1122,10 @@ button.answer-grounding-thumb:is(:focus-visible, :has(:focus-visible)) {
 
 .reply-layout-open {
   text-align: start;
+}
+/* The Guide's head holds no actions, so the label has the row: at half of it a phone read "Composer, from your no...". */
+.help-chat-msg > .msg-role > .reply-by {
+  flex-shrink: 1;
+  min-width: 0;
+  max-width: 16rem;
 }

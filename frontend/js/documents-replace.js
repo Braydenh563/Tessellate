@@ -108,7 +108,7 @@
     if (!pattern || pattern.error) {
       //: A pattern half-typed ("(" , "[a-") is not wrong yet: its error waits for a pause (INBOX 1579).
       summary.textContent = pattern?.error ? "" : "Type what to find.";
-      if (pattern?.error) docReplace.late = setTimeout(() => (summary.textContent = `That pattern does not read: ${pattern.error}`), 800);
+      if (pattern?.error) docReplace.late = setTimeout(() => (summary.textContent = `That pattern is not valid: ${pattern.error}`), 800);
       return;
     }
     setLabel(summary, "ph:spin Searching…");

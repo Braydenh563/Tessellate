@@ -11,7 +11,9 @@ async function loadCaptureDocuments() {
   //: list-paging.md`). `apiPagedList` is one request at any realistic size.
   //: A failed read keeps the list already held (null) rather than emptying the picker.
   renderCaptureDocuments(await apiPagedList("/documents", 200).catch(() => null));
-  document.dispatchEvent(new Event("filing-options"));
+  const options = new Event("filing-options"); //: its listener answers with what it draws, as `drawn`
+  document.dispatchEvent(options);
+  return options.drawn;
 }
 
 // Ask for a title and start an empty document. Shared by the capture box and

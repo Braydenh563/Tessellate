@@ -15,7 +15,7 @@ async function emailSupportReport(about) {
   const subject = encodeURIComponent(`Tessellate report${stamp ? ` (${stamp.split("-")[0]})` : ""}`);
   const body = encodeURIComponent(
     (about ? `What happened: ${about}\n\n` : "What happened: \n\n") +
-      "Please attach tessellate-support-bundle.zip, which was just saved to your downloads.\n"
+      "Attach tessellate-support-bundle.zip, which was just saved to your downloads.\n"
   );
   try {
     await navigator.clipboard?.writeText?.(SUPPORT_EMAIL);
@@ -153,7 +153,7 @@ function renderSearchEngineHealth(status) {
   const cover = status.embedding_coverage;
   const parts = [state];
   if (reindex?.status === "running" && reindex.total) {
-    parts.push(`indexing ${reindex.done} of ${nounCount(reindex.total, "note")}`);
+    parts.push(`reading ${reindex.done} of ${nounCount(reindex.total, "note")}`);
   } else if (status.embedding_ready && cover?.total) {
     parts.push(
       cover.indexed >= cover.total
@@ -176,11 +176,12 @@ function renderSearchEngineHealth(status) {
   el.className = cls ? `status ${cls}` : "status";
 }
 
-function renderBackendPicker(status) {
+//: The address field's hint for `provider`; Built-in has no address (L-chat-873), so the field is off and says why.
+function renderBackendPicker(status, picked = false) {
   const select = $("llm-provider-select");
   const url = $("llm-base-url");
   if (!select || !url) return;
-  if (backendFieldsDirty || document.activeElement === url) return;
+  if (!picked && (backendFieldsDirty || document.activeElement === url)) return;
   select.value = status.provider || "ollama";
   // Show the address actually in use, but as a placeholder when it is just the
   // default: so the field stays empty and "blank means the usual one" keeps
@@ -192,7 +193,10 @@ function renderBackendPicker(status) {
   } else {
     url.value = "";
   }
-  url.placeholder = fallback || "Default address";
+  const builtin = select.value === "builtin";
+  url.disabled = builtin;
+  $("llm-provider-note").hidden = builtin; // "Blank for the usual port" is about an address
+  url.placeholder = builtin ? "Runs inside the app" : fallback || "Default address";
 
   // Drawn from the status poll, not only from the Connect response. A warning
   // that shows once and disappears on the next reload is a warning about a
@@ -219,7 +223,7 @@ function openModelOffer(control) {
   panel.setAttribute("aria-label", "Needs a model");
   const why = document.createElement("p");
   why.textContent = `${control.dataset.needsModel}, and no model is connected. ${control.dataset.modelOffer}`.trim();
-  const setUp = smallButton("ph:plugs Connect a model", "Open Settings at Models, where a local or remote model is connected", () => {
+  const setUp = smallButton("ph:plugs Connect a model", "Open Settings, Models, where a local or remote model is connected", () => {
     entry.close();
     openSettingsModal("models");
   });

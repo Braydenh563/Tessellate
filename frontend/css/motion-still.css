@@ -41,6 +41,13 @@
   animation-iteration-count: 1 !important;
   scroll-behavior: auto !important;
 }
+/* The browser's own cross-fade between two pictures of the window (a space switch) stands on the root and no `*` reaches it:
+   it ran its 180ms with motion off, two half-drawn pages over each other (17 to 50ms with under 8% of either to be seen). */
+:root[data-motion="reduced"]::view-transition-group(*),
+:root[data-motion="reduced"]::view-transition-old(*),
+:root[data-motion="reduced"]::view-transition-new(*) {
+  animation: none;
+}
 :root[data-motion="reduced"]:where(:not([data-ui-motion="on"])) *,
 :root[data-motion="reduced"]:where(:not([data-ui-motion="on"])) *::before,
 :root[data-motion="reduced"]:where(:not([data-ui-motion="on"])) *::after,

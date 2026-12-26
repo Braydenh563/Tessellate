@@ -20,7 +20,6 @@ from tests._app_js import with_pieces
 
 ROOT = Path(__file__).resolve().parent.parent
 MAP = with_pieces("whiteboard-map.js")
-#: The note, task, icon and picture painters moved here in the L286 split.
 MAP_NOTES = (ROOT / "frontend" / "js" / "whiteboard-map-notes.js").read_text(encoding="utf-8")
 PW = "/opt/node22/lib/node_modules/playwright"
 needs_pw = pytest.mark.skipif(

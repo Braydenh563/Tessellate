@@ -29,6 +29,8 @@ LISTY_CALLS = {"list", "sorted", "all", "_to_out_bulk", "scalars"}
 
 #: Unpaged list routes, each with why its size is bounded (2026-10-05).
 BOUNDED = {
+    "/entries/{entry_id}/again": "the notes that share one note's name, at most SHOWN around it, with `first` and `count` for the rest",
+    "/documents/{document_id}/written": "one document's runs of lines, from its own versions (MAX_REVISIONS), never per note",
     "/kept-numbers": "the numbers a person writes down again and again: one per thing followed, not per note (four in a month of notes)",
     "/mcp-servers": "the outside programs the person added by hand on this computer; a handful",
     "/guides": "the writing guides: four built in plus at most MAX_GUIDES (20) of the person's own",
@@ -70,11 +72,12 @@ BOUNDED = {
     "/graph/match": "ids only, capped at 5,000 matches",
     "/graph/path": "one path between two notes",
     "/insights/on-this-day": "the first five matches, read as five",
+    "/insights/sky/between": "one row for each two categories that share a link, counted in the query: grows with categories, not notes",
     "/insights/sky": "at most 96 notes in each of 24 categories, cut in the query",
     "/insights/stats": "per category, and categories are few by design",
-    "/insights/tag-cloud": "the top sixty tags",
     "/learned/export": "an export, read whole on purpose, capped at 10,000 facts",
     "/privacy/receipt": "this app's own switches",
+    "/statistics": "one row per part of the page, eight at most, and each list in a part is cut at stats_sheet.TOP",
     "/spaces": "the person's spaces, a handful",
     "/tidy/{key}": "capped at tidy.MAX_ROWS (300) rows; `count` still says how many the review found",
     "/websearch/providers": "the search providers this app knows",

@@ -45,7 +45,7 @@ def test_an_unknown_value_is_auto():
 
 def test_the_preference_is_wired():
     routes = (ROOT / "src/tessellate/api/routes_settings.py").read_text(encoding="utf-8")
-    apply = (ROOT / "src/tessellate/api/settings_apply.py").read_text(encoding="utf-8")  # the write path moved there (import cycle)
+    apply = (ROOT / "src/tessellate/entry/settings_apply.py").read_text(encoding="utf-8")  # the write path moved there (import cycle)
     app = (ROOT / "src/tessellate/api/app.py").read_text(encoding="utf-8")
     cfg = (ROOT / "src/tessellate/core/config.py").read_text(encoding="utf-8")
     assert 'date_order: Literal["auto", "day", "month"] | None = None' in routes

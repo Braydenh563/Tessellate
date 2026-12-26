@@ -17,15 +17,7 @@ import io
 from pathlib import Path
 
 from tessellate.core import pdfpages
-
-
-def _upload_pdf(client) -> int:
-    created = client.post(
-        "/media/upload",
-        files={"file": ("deck.pdf", io.BytesIO(b"%PDF-1.4"), "application/pdf")},
-    )
-    assert created.status_code == 200, created.text
-    return created.json()["id"]
+from tests.test_files_row_summary import _upload_pdf
 
 
 def test_media_rows_say_has_pages_only_when_a_page_can_be_drawn(client, monkeypatch):

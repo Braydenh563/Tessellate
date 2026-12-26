@@ -1,5 +1,5 @@
 // extra-notice.js: "this feature needs an optional package" (INBOX 1748, Q27).
-// Lazy (app.js, LAZY_MODULES.extraNotice). The one builder of that notice; a
+// Lazy (lazy-entries.js, LAZY_MODULES.extraNotice). The one builder of that notice; a
 // surface calls `extraNoticeMount(host, id)` where the feature is used. The
 // recipe is the no-model notice's (DESIGN.md, "A notice that can be closed"):
 // icon, one sentence, an Install button, a close last. It shows while the
@@ -18,7 +18,7 @@
   //: One sentence per package in the registry (`core/extras.py`), plus SearXNG,
   //: which has its own installer. Sentence case, under 90 characters.
   const EXTRA_NOTICE_WHAT = {
-    pdfpages: "Showing this PDF's pages needs the PDF pages package.",
+    pdfpages: "Showing this PDF's pages needs the “Read scanned PDFs” package.",
     browserreads: "Reading walled sites needs the Browser-like reads package.",
     voice: "Voice notes need the voice package.",
     vad: "Skipping silence in recordings needs the speech detection package.",
@@ -50,6 +50,7 @@
     "translate-pt": "Translating Portuguese offline needs the Portuguese translation package.",
     "translate-es": "Translating Spanish into English offline needs the Spanish translation package.",
     localllm: "A built-in model needs the local model package.",
+    localmodel: "The built-in model needs its download.",
     captions: "Live captions need the captions package.",
     captionmodel: "Live captions need the captions model.",
     naturalvoice: "Read aloud in a natural voice needs the voice engine.",
@@ -97,7 +98,7 @@
       const engine = rows.find((one) => one.id === "speakers");
       const models = rows.find((one) => one.id === "speakermodels");
       if (!engine || !models) return { missing: false, row: null };
-      return { missing: !(engine.installed && models.installed), row: { ...engine, label: "Speaker labels", size: "about 40 MB", source: "pypi.org and github.com" } };
+      return { missing: !(engine.installed && models.installed), row: { ...engine, label: "Speaker labels", size: prefs.limits.speakers_size, source: "pypi.org and github.com" } };
     }
     const row = rows.find((one) => one.id === id);
     return { missing: Boolean(row && !row.installed), row: row || null };

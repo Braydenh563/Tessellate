@@ -1,5 +1,5 @@
 // meetings.js: meeting notes (INBOX 644). Loaded on first use by
-// `LAZY_MODULES.meetings` (app.js), whose stand-ins for `openNewMeeting` and
+// `LAZY_MODULES.meetings` (lazy-entries.js), whose stand-ins for `openNewMeeting` and
 // `openMeetingSheet` fetch this file and call the real one: nothing here is
 // needed until someone starts or opens a meeting.
 //
@@ -36,7 +36,7 @@
     const m = /^(\d{4})-(\d{2})-(\d{2})(?:[T ](\d{2}):(\d{2}))?$/.exec(String(value || "").trim());
     if (!m) return String(value || "");
     const d = new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3]), Number(m[4] || 0), Number(m[5] || 0));
-    const day = d.toLocaleDateString(undefined, { weekday: "short", day: "numeric", month: "short" });
+    const day = clockOptions.day(d, { weekday: "short", day: "numeric", month: "short" });
     return m[4] ? `${day}, ${d.toLocaleTimeString(undefined, { hour: "2-digit", minute: "2-digit", ...clockOptions() })}` : day;
   }
 
@@ -285,9 +285,7 @@
     const li = document.createElement("li");
     li.className = "meeting-action";
     if (item.done) li.classList.add("is-done");
-    const mark = document.createElement("i");
-    mark.className = `ph ${item.done ? "ph-check-square" : "ph-square"} meeting-action-mark`;
-    mark.setAttribute("aria-hidden", "true");
+    const mark = kit.meetingTickBox(entryId, item, redraw);
     const main = document.createElement("span");
     main.className = "meeting-action-main";
     const text = document.createElement("span");
@@ -299,7 +297,7 @@
     if (item.owner) facts.push(`Owner ${item.owner}`);
     if (item.reminder_due) {
       const due = parseServerTime(item.reminder_due) || new Date(item.reminder_due);
-      facts.push(`Reminder ${due.toLocaleString(undefined, { weekday: "short", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit", ...clockOptions() })}`);
+      facts.push(`Reminder ${clockOptions.day(due, { weekday: "short", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit", ...clockOptions() })}`);
     }
     if (facts.length) {
       const line = document.createElement("span");
@@ -330,7 +328,8 @@
       const due = parseServerTime(made.due_at) || new Date(made.due_at);
       const binned = meetingBinPair("reminder", made.id, redraw);
       pushUndo("Made a reminder from an action item", binned.undo, binned.redo);
-      toastAction(`Reminder set for ${due.toLocaleString(undefined, { weekday: "short", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit", ...clockOptions() })}.`, "Show it", () => openThing("reminder", made.id));
+      toastAction(`Reminder set for ${clockOptions.day(due, { weekday: "short", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit", ...clockOptions() })}.`, "Show it",
+        () => openThing("reminder", made.id));
       redraw();
     } catch (error) {
       button.disabled = false;
@@ -409,6 +408,8 @@
         status.setAttribute("role", "status");
         //: The wrap-up (meetings-wrap.js): each list ends in fields to type the next into, then the next date.
         const wrap = kit.meetingWrap(entryId, data, status, close);
+        const again = (id) => { close(); openMeetingSheet(id); };
+        body.append(kit.meetingBefore(entryId, again));
         body.append(decisionsHead, decisionsList, wrap.decisions, actionsHead, actionsList, wrap.actions, wrap.remind, proposal, wrap.next);
 
         const bar = document.createElement("div");
@@ -418,7 +419,7 @@
           const target = (typeof allEntries !== "undefined" ? allEntries : []).find((e) => e.id === entryId);
           if (target) openNotePropertiesSheet(target);
         });
-        const record = smallButton("ph:microphone Record into it", "Record, transcribe on this machine, and add the transcript under Notes", () => {
+        const record = smallButton("ph:microphone Record into it", "Record, transcribe on this computer, and add the transcript under Notes", () => {
           close();
           meetingRecordInto(entryId);
         });
@@ -666,6 +667,15 @@
   //: The container's own name for the sheet (decision 3: what the browser made, by its own name).
   function meetingContainerName(mime) {
     return (String(mime || "").split(";")[0].split("/")[1] || "audio").replace(/^x-/, "");
+  }
+
+  //: **The type is named before the start** (L-world-class-991): Firefox leaves
+  //: `mimeType` empty until then and writes Ogg, so the object was made as webm
+  //: and every slice was refused: the whole recording was lost.
+  const MEETING_TYPES = ["audio/webm;codecs=opus", "audio/ogg;codecs=opus", "audio/mp4"];
+  function meetingNewRecorder(stream) {
+    const mimeType = MEETING_TYPES.find((type) => MediaRecorder.isTypeSupported?.(type));
+    return new MediaRecorder(stream, mimeType ? { mimeType } : undefined);
   }
 
   async function meetingTakeBegin(recorder) {
@@ -1068,6 +1078,10 @@
       meetingRecorder.stop();
       return;
     }
+    if (typeof MediaRecorder === "undefined") {
+      meetingSay("This browser cannot record audio. Live captions still work.", true);
+      return;
+    }
     //: Asked now, used after Stop: transcription is offered only when the
     //: add-on is there, and its absence no longer stops a recording (row 1).
     if (voiceStatus === null) {
@@ -1079,7 +1093,7 @@
       meetingSay("Microphone access was blocked, allow it in your browser.", true);
       return;
     }
-    const recorder = new MediaRecorder(meetingStream);
+    const recorder = meetingNewRecorder(meetingStream);
     try {
       await meetingTakeBegin(recorder);
     } catch (error) {
@@ -1199,7 +1213,7 @@
     pushBinPairUndo(`Recorded ${length}`, `/recordings/${saved.id}`, `/recordings/${saved.id}/restore`, true, () => (typeof loadLibrary === "function" ? loadLibrary() : null));
     if (!voiceStatus?.available) {
       setMeetingState("saved");
-      meetingSay(`Saved a ${length} recording (${meetingContainerName(saved.mime)}). Transcribing it needs the Voice notes add-on, in Settings, Packages.`);
+      meetingSay(`Saved a ${length} recording (${meetingContainerName(saved.mime)}). Transcribing it needs the Voice notes package, in Settings, Packages.`);
       //: Stopped from the dock: the dialog is not on screen to say so.
       if (away) toastAction(`Saved “${saved.title || "Recording"}”, ${length}.`, "Open it", () => kit.openRecordings(saved.id));
       return;
@@ -1712,11 +1726,15 @@
   //: Three seconds through the chosen settings: the level moves while it
   //: listens, then it plays back. Names the device it used.
   async function testMicrophone(level, status, button) {
+    if (typeof MediaRecorder === "undefined") {
+      status.textContent = "This browser cannot record audio.";
+      return;
+    }
     let stream = null;
     try {
       stream = await navigator.mediaDevices.getUserMedia({ audio: micAudioConstraints() });
     } catch {
-      status.textContent = "Microphone access was blocked; allow it in your browser.";
+      status.textContent = "Microphone access was blocked. Allow it in your browser.";
       return;
     }
     button.disabled = true;
@@ -1842,6 +1860,7 @@
     host.replaceChildren(audio);
     return true;
   }
+  Object.assign(kit, { meetingActionRow, meetingWhenText });
   Object.assign(kit, { meetingBinPair, meetingClockText, meetingContainerName, meetingFormRow, noteRecoveredRecordings, openVoiceNote, syncCaptionsDoors });
   Object.assign(window, { closeMeetingRecorder, meetingRecordingLive, micControlsInto, noteRecording, noteRecoveredRecordings, openMeetingRecorder, openMeetingSheet, openNewMeeting, openVoiceNote });
 })();

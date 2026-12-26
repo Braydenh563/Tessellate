@@ -20,6 +20,7 @@ from tests._js_scope import unwrapped
 
 import pytest
 from tests._app_js import app_js_text, frontend_text
+from tests._js_run import function, run
 
 ROOT = Path(__file__).resolve().parent.parent
 ROUTER = ROOT / "frontend" / "js" / "router.js"
@@ -119,8 +120,12 @@ def test_a_pasted_manual_or_statistics_address_is_an_entry_in_either_case():
         assert _run(f'routeEntry("{hash_}")') == {"tab": tab, "section": None}
     assert _run('routeEntry("#/manual/x")') is None
     source = unwrapped(ROUTER.read_text(encoding="utf-8"))
+    #: At load and typed later alike: only the load waited for the bundle, so `#/statistics` typed in an open app threw.
+    opens = source[source.index("async function routerOpen(") : source.index("async function routerRestore(")]
+    assert re.search(r'if \(OVERLAY_TABS\.includes\(entry\.tab\)\) \{\s*await ensureModule\("quickNote"\);\s*await openHistoryEntry\(entry\);', opens)
+    assert opens.index("OVERLAY_TABS") < opens.index("routerReplacing = true"), "an overlay is a visit of its own"
     restore = source[source.index("async function routerRestore(") :]
-    assert 'ensureModule("quickNote").then(() => openHistoryEntry(entry))' in restore[: restore.index("\n}\n")]
+    assert re.search(r"if \(OVERLAY_TABS\.includes\(entry\.tab\)\) \{\s*void routerOpen\(entry\);", restore)
 
 
 def test_the_stack_is_mirrored_into_the_browsers_history():
@@ -193,21 +198,36 @@ def test_a_kind_or_id_with_no_address_gives_none(kind, ident):
 def test_an_item_with_its_own_address_opens_as_itself():
     """Owner, 2026-12-22: "there was no card or hyperlink to go to the
     reminder". A link, a record card and Find anything share one opener."""
-    router = ROUTER.read_text(encoding="utf-8")
-    #: The router's one-item door (`routerOpen`) hands all four to the peek's, which opens each at its own list.
-    assert "reminder|goal|bookmark|contact):(\\d+)$" in router
-    peek = (ROOT / "frontend" / "js" / "citation-peek.js").read_text(encoding="utf-8")
-    assert "return flashReminder.one(own[1], own[2]);" in peek
-    #: The openers are lazy (the boot gzip cap), beside `flashReminder` itself.
-    lazy = (ROOT / "frontend" / "js" / "capture-ask-more.js").read_text(encoding="utf-8")
-    opener_of_one = lazy[lazy.index("flashReminder.one = ") :][:1600]
-    #: A saved link's card is in the Links view, not the All grid `flashLibraryItem` reads.
-    for needle in ("flashReminder(id)", "data-goal=", "#bookmark-list [data-bookmark-id=", "openContact(id)"):
-        assert needle in opener_of_one, needle
-    things = (ROOT / "frontend" / "js" / "things-open.js").read_text(encoding="utf-8")
-    assert 'const inList = (kind) => (id) => ensureModule("captureAskMore").then(() => flashReminder.one(kind, id));' in things
-    for kind in ("goal", "reminder", "contact", "bookmark"):
-        assert f'{kind}: inList("{kind}")' in things, kind
+    door = "\n".join([
+        function("router.js", "routerOpen"), function("citation-peek.js", "linkPeekOpen"), function("citation-peek.js", "openOwnRow"),
+        function("capture-ask-more.js", "flashReminder.one"), function("things-open.js", "inList"), function("things-open.js", "OPENERS"),
+    ])
+    stands = """
+    const did = [], OVERLAY_TABS = ["Manual", "Statistics"]; let routerReplacing = false;
+    const document = { activeElement: null, body: { dataset: { tab: "notes" } },
+      querySelector: (s) => ({ scrollIntoView: () => did.push(s), classList: { remove() {}, add() {} } }) };
+    const ensureModule = async () => {}, setTimeout = (fn) => fn();
+    const flashReminder = (id) => did.push(`reminder ${id}`), openContact = (id) => did.push(`contact ${id}`);
+    const openHistoryEntry = async (e) => did.push(e.section), toast = () => did.push("gone");
+    const openCitationPeek = {}, uploadAt = () => null, documentAt = null, noteAt = null, boardAt = null;
+    """
+    seen = run(door, stands, """
+    openCitationPeek.openAddress = linkPeekOpen;
+    const out = {};
+    for (const kind of ["reminder", "goal", "bookmark", "contact"]) {
+      for (const [how, go] of [["address", () => routerOpen({ tab: "library", section: `${kind}:7` }, false)], ["thing", () => OPENERS[kind](7)]]) {
+        did.length = 0; await go(); out[`${kind} ${how}`] = [...did];
+      }
+    }
+    return out;
+    """)
+    at = {
+        "reminder": ["reminder 7"],
+        "goal": ["goals", '#goals-list [data-goal="7"]'],
+        "bookmark": ["library-view-links", '#bookmark-list [data-bookmark-id="7"]'],
+        "contact": ["library-view-contacts", "contact 7"],
+    }
+    assert seen == {f"{kind} {how}": did for kind, did in at.items() for how in ("address", "thing")}
 
 
 def test_the_copy_helper_writes_the_full_address_through_the_shared_clipboard_helper():

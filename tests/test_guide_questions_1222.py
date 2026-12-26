@@ -81,9 +81,9 @@ def test_a_near_question_is_left_to_its_own_topic(question):
 
 
 @pytest.mark.parametrize("question", ["what is on Friday?", "what's on tomorrow", "what do I have on today"])
-def test_a_day_s_plans_are_handed_to_chat(question):
-    reply = help_chat.offline_answer(question)
-    assert reply.get("asks_to") == "chat", reply["content"]
+def test_a_day_s_plans_are_read_as_the_notebooks(question):
+    #: Handed to Chat with a chip until L-general-3110: the Guide's box answers it itself now (`api/onebox.py`).
+    assert guide_lead.asks_notes(question)
 
 
 def test_nothing_said_claims_what_the_app_does_not_do():

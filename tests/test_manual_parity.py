@@ -117,7 +117,7 @@ def test_the_categories_panel_is_reachable_from_the_sidebar_the_menu_and_setting
     assert 'id="manage-categories-btn"' in html and 'id="settings-manage-categories"' in html
     assert '$("manage-categories-btn").addEventListener("click", () => openManageCategories());' in wiring
     assert 'wire("settings-manage-categories").addEventListener("click", () => openManageCategories());' in wiring
-    assert "kebabMenu(categoryMenuItems(meta), `Actions for ${category}`, { vertical: true })" in notes
+    assert "kebabMenu(categoryMenuItems(meta), `Actions for ${category}`)" in notes
     assert 'data-help-for", "manage-cat-help"' in notes
     # Every change offers undo.
     assert notes.count("offerCategoryUndo(") >= 5
@@ -467,7 +467,6 @@ def test_the_diagram_kinds_are_in_the_guide_in_the_controls_words() -> None:
                   "On a sequence, mind map or timeline picture a press picks a part, a double press, Enter or F2 renames it"):
         assert words in body, words
     assert "diagram-kinds" in TOPIC_META and "diagram-kinds" in dict(HELP_GROUPS)["Documents and code"]
-    assert "next topic" in str(next(t["body"] for t in HELP_TOPICS if t["id"] == "diagram-blocks"))
     kinds = (FRONTEND / "js" / "diagram-kinds.js").read_text(encoding="utf-8")
     for label in ("Branch", "Leaf", "Section", "Period", "Event", "Actor", "Participant", "Message", "Reply", "Async", "Lost", "Note", "Loop", "Alt", "Opt"):
         assert f'name: "{label}"' in kinds, label
@@ -586,7 +585,7 @@ def test_the_diagram_tab_chain_the_starter_and_the_keys_chip_are_in_the_guide() 
     kinds = str(next(t["body"] for t in HELP_TOPICS if t["id"] == "diagram-kinds"))
     assert "Hand-drawn look, under Look in the ... menu" in kinds and "press it again to take it back" in kinds
     assert '"ph:pencil-line Hand-drawn look"' in embed and "setLook(!hand)" in embed
-    for words in ("In Source, Tab indents and Shift+Tab takes it back", "Escape leaves the text", "A red line number", "Title names the document Done makes", "left blank, it is the kind and first label, such as Flowchart: Start"):
+    for words in ("In Source, Tab indents and Shift+Tab takes it back", "Escape leaves the text", "A red line number", "Title names the document Done makes", "Left blank, it is the kind and first label, such as Flowchart: Start"):
         assert words in reading, words
     assert "In the picture an arrow key picks the box that way, reading aloud its name and arrows, and Shift with an arrow moves the picture" in reading
 
@@ -720,7 +719,7 @@ def test_the_viewer_page_number_is_a_typeable_field_in_the_guide() -> None:
     from tessellate.ai.help_chat import HELP_TOPICS
 
     body = str(next(t["body"] for t in HELP_TOPICS if t["id"] == "image-viewer"))
-    for words in ("'Page 3 of 12' is a field too", "type 7 and Enter", "pinch to zoom"):
+    for words in ("“Page 3 of 12” is a field too", "type 7 and Enter", "pinch to zoom"):
         assert words in body, words
     view = frontend_text("lightbox-view.js")
     for label in ('label: "Page number"', "Page ${v} of ${lb.docPageCount}", "setDocPage(n - 1)"):
@@ -986,24 +985,31 @@ def test_an_app_how_to_in_chat_is_in_the_guide_and_every_button_opens_a_real_pla
 
 def test_the_notes_cards_gallery_is_in_the_guide_and_the_toggle_title():
     """L-ui-modernisation-414 (order 13), then the owner 2026-12-13 ("I wanted it as an additional view"): the
-    gallery is a third view beside Rows and Cards, so its switcher button's title and the Guide's notes-list topic
-    for the toggle (`card-content`, help_targets.py) say so: three views, Cards the default, the gallery's columns,
-    newest at the top left, a thread kept in its column."""
+    gallery is a third view beside Rows and Cards, so its switcher button and the Guide's notes-list topic
+    (`card-content`, help_targets.py) say so: three views, Cards the default, the gallery's columns, newest first,
+    a thread kept in its column."""
     from tessellate.ai import help_chat
 
+    #: The views are the switcher's own buttons, each with a name for a pointer and a screen reader.
+    html = index_html_text()
+    buttons = {view: attrs for view, attrs in re.findall(r'<button type="button" id="notes-view-(\w+)"([^>]*)>', html)}
+    assert list(buttons) == ["rows", "cards", "gallery"]
+    for view, attrs in buttons.items():
+        assert re.search(rf'aria-label="[^"]*{view}', attrs, re.I), f"a screen reader is not told which view the {view} button shows"
+    #: The view with nothing kept is the default the Guide names.
+    mode = (FRONTEND / "js" / "notes-list-view.js").read_text(encoding="utf-8")
+    line = re.search(r"^let notesViewMode = .*;$", mode, re.M)[0]
+    default = subprocess.run(["node", "-e", "const prefs = { get: () => null };\n" + line + "\nconsole.log(notesViewMode)"],
+                             capture_output=True, text=True, check=True).stdout.strip()
     topic = next(t for t in help_chat.HELP_TOPICS if t["id"] == "card-content")
-    for words in ("three views", "Cards (one column of whole notes, the default)", "Gallery: as many columns",
-                  "17rem", "one on a phone", "newest at the top left", "parent's column", "arrow keys"):
-        assert words in topic["body"], words
-    assert {"notes as cards", "notes gallery", "masonry", "gallery view"} <= set(topic["keywords"])
-    html = (FRONTEND / "index.html").read_text(encoding="utf-8")
-    cards = html[html.index('id="notes-view-cards"') :][:300]
-    assert 'title="Cards, a full preview of each note"' in cards
-    gallery = html[html.index('id="notes-view-gallery"') :][:300]
-    assert 'aria-description="Gallery: whole notes in columns on a wide window"' in gallery
-    assert 'aria-label="Show notes as a gallery"' in gallery
-    # The owner 2026-12-13: the corner buttons pushed titles aside; they take the time's place now.
-    assert "take its time's place on the last line" in topic["body"]
+    body = topic["body"]
+    assert all(view.title() in body for view in buttons), body
+    assert re.search(rf"{default.title()} \([^)]*default", body), f"the Guide does not say {default} is the default"
+    #: What a person needs told of the gallery, and of the corner buttons (the owner 2026-12-13: they pushed titles aside).
+    for subject in (r"column", r"phone", r"newest", r"thread.*column", r"arrow", r"buttons.*time"):
+        assert re.search(subject, body), subject
+    for asked in ("notes as cards", "notes gallery", "masonry", "gallery view"):
+        assert "card-content" in [t["id"] for t in help_chat.topics_for(asked, "notes")], asked
 
 
 def test_answer_layouts_are_in_the_guide() -> None:

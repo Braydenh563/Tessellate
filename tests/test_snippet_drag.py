@@ -10,7 +10,6 @@ is `scratchpad/ui-sweeps/snippetdrag1018.js`.
 
 from __future__ import annotations
 
-from tests._help_text import help_more_text
 import json
 import re
 import shutil
@@ -19,7 +18,8 @@ from pathlib import Path
 
 import pytest
 from tests import _js_scope
-from tests._app_js import with_pieces
+from tessellate.ai import help_chat
+from tessellate.core import runtable
 
 ROOT = Path(__file__).resolve().parents[1]
 KIT = _js_scope.unwrapped((ROOT / "frontend" / "js" / "documents-codekit.js").read_text(encoding="utf-8"))
@@ -63,8 +63,9 @@ def test_a_drag_that_ends_leaves_nothing_behind() -> None:
 
 def test_the_help_says_a_row_can_be_dragged() -> None:
     # A card is a sentence and four short rows since 2026-12-22 (docs/DESIGN.md, Words); the Guide says the rest.
-    topics = help_more_text()
-    assert "drag a row into the text" in topics
+    #: The snippet topics, whichever file holds them; a sentence of theirs that drags a row into the text or document.
+    about = "\n".join(f"{t.get('body', '')}\n{t.get('page', '')}" for t in help_chat.HELP_TOPICS if t["id"] in ("code-panel", "code-snippets"))
+    assert re.search(r"\bdrag\b[^.;\n]*\binto the (text|document)\b", about), "the snippet topics no longer say a row drags into the text"
 
 
 def _speed(values: list[list[float]]) -> list[int]:
@@ -100,9 +101,7 @@ def test_the_no_editor_toast_is_worded_per_document_kind() -> None:
 
 def test_every_snippet_language_has_a_run_path():
     """L351: a snippet set is only offered for languages Run (or its one-line reason) covers."""
-    code = with_pieces("documents-code.js")
-    kinds = re.search(r"const DOC_RUN_KINDS = \{([^}]*)\}", code).group(1)
-    runnable = set(re.findall(r"(\w+):", kinds))
+    runnable = {ext for ext, way in runtable.TABLE.items() if way.page}
     sets = set(re.findall(r"^\s{2,6}(\w+): \[$", KIT, re.M))
     assert sets >= {"py", "js", "html", "css", "sql"}
     assert sets <= runnable, sets - runnable

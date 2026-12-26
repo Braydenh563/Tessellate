@@ -21,5 +21,5 @@ def test_they_spread_out_and_no_wake_crosses_the_page() -> None:
     run = subprocess.run(script, capture_output=True, text=True, timeout=120, check=False)
     assert run.returncode == 0, run.stderr
     for page in json.loads(run.stdout):
-        assert page["middle"] < 0.28, page
+        assert page["middle"] < 0.26, page
         assert page["longest"] < 60, page

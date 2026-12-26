@@ -7,7 +7,6 @@
   const MAX_PAGES = 20;
   const PAGE_WIDTH = 320;
   const GAP = 24;
-  const CAP = 50 * 1024 * 1024;
 
   const isPdf = (file) => !!file && (file.type === "application/pdf" || /\.pdf$/i.test(file.name || ""));
   const pageUrl = (stored, index) => `/media/pdf-page/${encodeURIComponent(stored)}/${index}`;
@@ -74,7 +73,7 @@
   }
 
   async function placePdf(file, x, y) {
-    if (file.size > CAP) return toast("That PDF is over 50 MB, the most the notebook keeps.", "info");
+    if (file.size > prefs.limits.upload_mb * 1024 * 1024) return toast(`That PDF is over ${prefs.limits.upload_mb} MB, the most the notebook keeps.`, "info");
     try {
       const info = await upload(file);
       const pages = await pageCount(info.stored);
@@ -126,7 +125,7 @@
   function opener() {
     const { kind, id } = wbSelectedItem || {};
     if (!kind || wbMultiSelection.size > 1) return null;
-    if (kind === "node") return { label: "Open the note", about: "Opens it in Notes; the toast brings you back", run: () => wbMapOpenReference.card(id) };
+    if (kind === "node") return { label: "Open the note", about: "Opens it in Notes; the message that appears brings you back", run: () => wbMapOpenReference.card(id) };
     const item = wbFindItem(kind, id);
     if (WB_MAP_REFERENCE_KINDS.has(item?.kind)) {
       const word = item.kind === "link" ? "bookmark" : item.kind;

@@ -5,12 +5,12 @@
           <template data-surface="settings-models">
             <!-- Jump row (DESIGN.md, "A Settings pane's jump row"): one tab per group, the row wrapping; a press opens the group and goes to it (ensurePaneTabs). -->
             <nav class="tabs-line popup-kinds pane-tabs" id="models-tabs" aria-label="Models sections">
-              <button type="button" data-target='[data-fold-key="models-model-backend"]'><i class="ph ph-plug pop-tab-glyph ph-lead" aria-hidden="true"></i>Model backend</button>
+              <button type="button" data-target='[data-fold-key="models-model-backend"]'><i class="ph ph-plug pop-tab-glyph ph-lead" aria-hidden="true"></i><span data-say="{name:modelServer}"></span></button>
               <button type="button" data-target='[data-fold-key="models-chat-model"]'><i class="ph ph-chat-circle-text pop-tab-glyph ph-lead" aria-hidden="true"></i>Chat model</button>
               <button type="button" data-target='[data-fold-key="models-model-per-feature"]'><i class="ph ph-list-bullets pop-tab-glyph ph-lead" aria-hidden="true"></i>Model per feature</button>
               <button type="button" data-target='[data-fold-key="models-advanced-response-settings"]'><i class="ph ph-sliders pop-tab-glyph ph-lead" aria-hidden="true"></i>Advanced response settings</button>
               <button type="button" data-target='[data-fold-key="models-installed-models"]'><i class="ph ph-hard-drives pop-tab-glyph ph-lead" aria-hidden="true"></i>Installed models</button>
-              <button type="button" data-target='[data-fold-key="models-test-my-models"]'><i class="ph ph-flask pop-tab-glyph ph-lead" aria-hidden="true"></i>Test my models</button>
+              <button type="button" data-target='[data-fold-key="models-test-my-models"]'><i class="ph ph-flask pop-tab-glyph ph-lead" aria-hidden="true"></i><span data-say="{name:testModels}"></span></button>
               <button type="button" data-target='[data-fold-key="models-suggested-downloads"]'><i class="ph ph-download-simple pop-tab-glyph ph-lead" aria-hidden="true"></i>Suggested downloads</button>
             </nav>
             <p id="ollama-status" class="status is-checking">Checking the models…</p>
@@ -42,21 +42,21 @@
             <div class="fold-help-wrap">
               <button type="button" class="icon-only ghost small graph-help-toggle fold-help"
                   data-help-for="backend-help" aria-controls="backend-help" aria-expanded="false"
-                  title="About model backends" aria-label="About model backends">
+                  data-say-title="About the {name:modelServer|low}" data-say-label="About the {name:modelServer|low}">
                   <i class="ph ph-question" aria-hidden="true"></i>
                 </button>
             <details id="backend-config" class="settings-group settings-fold" data-fold-key="models-model-backend" open>
               <summary><div class="row help-head">
-                <h3 class="inline-h3">Model backend</h3>
+                <h3 class="inline-h3" data-say="{name:modelServer}"></h3>
                 <span class="fold-help-slot" aria-hidden="true"></span>
               </div></summary>
-              <div class="help-body hidden" id="backend-help" role="dialog" aria-label="About model backends" data-guide="models#Connect one">
+              <div class="help-body hidden" id="backend-help" role="dialog" data-say-label="About the {name:modelServer|low}" data-names="modelServer keepAtlas" data-guide="models#Connect one">
                 <p>Choose the program on this computer that runs your AI model.</p>
                 <ul>
                   <li><b>Easiest</b> Install Ollama from ollama.com and start it.</li>
                   <li><b>Another one</b> Pick the second choice for LM Studio, llama.cpp, Jan or vLLM.</li>
+                  <li><b>Built-in</b> No server: install the Built-in model bundle in Packages.</li>
                   <li><b>Address</b> Leave it empty unless you changed the port.</li>
-                  <li><b>No model</b> Notes and word search work without one.</li>
                 </ul>
               </div>
               <div class="setting-row" data-this-computer>
@@ -66,6 +66,7 @@
                 <select id="llm-provider-select" class="small-select setting-control">
                   <option value="ollama">Ollama</option>
                   <option value="openai">LM Studio / llama.cpp / Jan / vLLM</option>
+                  <option value="builtin">Built-in (the app runs a small model)</option>
                 </select>
               </div>
               <div class="setting-row" data-this-computer>
@@ -83,7 +84,7 @@
               <label class="setting-check" id="local-only-wrap" data-this-computer>
                 <input type="checkbox" id="local-only-ai" checked>
                 <span>
-                  Keep Atlas on this machine
+                  <span data-say="{name:keepAtlas}"></span>
                   <small class="muted">
                     Recommended. Refuses a model that isn't on this computer or your own network, so a mistyped address can't send your notes out.
                   </small>
@@ -161,20 +162,20 @@
                    model, so switching models switches the box. -->
               <div class="setting-row" id="model-context-row">
                 <div class="setting-label">
-                  <span><label for="model-context-window">Context window</label>
+                  <span><label for="model-context-window" data-say="{name:readsAtOnce}"></label>
                     <button type="button" class="icon-only ghost small graph-help-toggle"
                   data-help-for="model-context-help" aria-controls="model-context-help" aria-expanded="false"
-                  title="About the context window" aria-label="About the context window">
+                  data-say-title="About {name:readRoom|low}" data-say-label="About {name:readRoom|low}">
                   <i class="ph ph-question" aria-hidden="true"></i>
                 </button></span>
                 </div>
                 <input type="number" id="model-context-window" min="0" step="1024"
                   placeholder="Auto" inputmode="numeric"
                   aria-describedby="model-context-note"
-                  title="Context window in tokens" aria-description="Tokens this model is run at. Leave empty for the model file's own value." class="setting-control">
+                  title="Length in tokens" aria-description="How much text the model can hold, in tokens. Leave empty for the model's own value." class="setting-control">
               </div>
               <p id="model-context-note" class="muted"></p>
-              <div class="help-body hidden" id="model-context-help" role="dialog" aria-label="About the context window" data-guide="context-window#Auto or a number">
+              <div class="help-body hidden" id="model-context-help" role="dialog" data-say-label="About {name:readRoom|low}" data-names="readsAtOnce compression" data-guide="context-window#Auto or a number">
                 <p>How much of your chat and notes the model can read at once.</p>
                 <ul>
                   <li><b>Leave it empty</b> The app picks what fits this computer.</li>
@@ -183,10 +184,10 @@
                 </ul>
               </div>
               <div class="row help-head">
-                <h3>Utility model</h3>
+                <h3 data-say="{name:backgroundModel}"></h3>
                 <button type="button" class="icon-only ghost small graph-help-toggle"
                   data-help-for="utility-model-help" aria-controls="utility-model-help" aria-expanded="false"
-                  title="About the utility model" aria-label="About the utility model">
+                  data-say-title="About the {name:backgroundModel|low}" data-say-label="About the {name:backgroundModel|low}">
                   <i class="ph ph-question" aria-hidden="true"></i>
                 </button>
               </div>
@@ -201,7 +202,7 @@
               <label class="setting-check" data-synonyms="smart model routing">
                 <input type="checkbox" id="pref-smart-model-routing">
                 <span>
-                  Use the utility model for background jobs
+                  <span data-say="Use the {name:backgroundModel|low} for background jobs"></span>
                   <small class="muted">Filing, the weekly digest, tidy suggestions and writing fixes. Off, they use the chat model.</small>
                 </span>
               </label>
@@ -217,11 +218,11 @@
               <div class="help-body hidden" id="pick-model-by-task-help" role="dialog" aria-label="About picking the model by task" data-guide="models#Choose and tune">
                 <p>Use a small model for quick questions and your chat model for long ones.</p>
                 <ul>
-                  <li><b>You need</b> Two chat models, and a utility model chosen above.</li>
+                  <li><b>You need</b> <span data-say="Two chat models, and a {name:backgroundModel|low} chosen above."></span></li>
                   <li><b>Your choice wins</b> A model you pick for a feature is always used.</li>
                 </ul>
               </div>
-              <div class="help-body hidden" id="utility-model-help" role="dialog" aria-label="About the utility model" data-guide="model-jobs#Utility model">
+              <div class="help-body hidden" id="utility-model-help" role="dialog" data-say-label="About the {name:backgroundModel|low}" data-names="backgroundModel" data-guide="model-jobs#{name:backgroundModel}">
                 <p>A small, fast model for background jobs, such as filing notes.</p>
                 <ul>
                   <li><b>Why</b> Your big model stays free for your questions.</li>
@@ -276,7 +277,7 @@
                 <button id="ocr-model-apply" class="ghost small">Use this model</button>
               </div>
               <p id="ocr-model-note" class="status"></p>
-              <p class="muted">OCR for scanned PDFs and text in images. Automatic prefers a dedicated reader.</p>
+              <p class="muted">Reads the text in scanned PDFs and images. Automatic prefers a dedicated reader.</p>
               <div class="help-body hidden" id="ocr-model-help" role="dialog" aria-label="About reading text" data-guide="model-jobs#Pictures and scans">
                 <p>The model that reads words in pictures and scans.</p>
                 <ul>
@@ -317,17 +318,17 @@
                 <h3 class="inline-h3">Model per feature</h3>
                 <span class="fold-help-slot" aria-hidden="true"></span>
               </div></summary>
-              <p class="muted">Each of these runs on the model it inherits until you give it one of its own.</p>
+              <p class="muted" data-say="Each of these uses the chat model or the {name:backgroundModel|low} until you give it its own."></p>
               <div id="feature-models-list" class="feature-models"></div>
               <div class="row">
                 <button id="feature-models-reset" class="ghost small" type="button"
-                  title="Reset every feature's model" aria-description="Hand every feature back to the model it inherits"><i class="ph ph-arrow-counter-clockwise ph-lead" aria-hidden="true"></i> Reset every feature</button>
+                  title="Reset every feature's model" data-say-about="Put every feature back on the chat model or the {name:backgroundModel|low}"><i class="ph ph-arrow-counter-clockwise ph-lead" aria-hidden="true"></i> Reset every feature</button>
               </div>
               <p id="feature-models-reset-note" class="muted"></p>
               <div class="help-body hidden" id="feature-models-help" role="dialog" aria-label="About a model per feature" data-guide="model-jobs#Per feature">
                 <p>Give one part of the app its own model.</p>
                 <ul>
-                  <li><b>Inherited</b> Follows the chat or utility model above.</li>
+                  <li><b>Inherited</b> <span data-say="Follows the chat model or the {name:backgroundModel|low} above."></span></li>
                   <li><b>When to change</b> A bigger model for writing, a small one for the Guide.</li>
                   <li><b>Undo</b> Reset on a row goes back to inherited.</li>
                 </ul>
@@ -382,7 +383,7 @@
             </div>
             <details id="installed-box" class="hidden settings-group settings-fold" data-fold-key="models-installed-models">
               <summary><h3 class="inline-h3">Installed models</h3></summary>
-              <p class="muted">Each model's menu puts it to use or removes it to free up disk; one in use says for what.</p>
+              <p class="muted">Use or remove a model from its menu. A model in use says what it is used for.</p>
               <div id="installed-list" class="model-grid"></div>
             </details>
             <!-- The model bench (WORLD_CLASS_PLAN I8, H3): ai/bench.py runs the
@@ -391,16 +392,16 @@
             <div class="fold-help-wrap">
               <button type="button" class="icon-only ghost small graph-help-toggle fold-help"
                   data-help-for="bench-help" aria-controls="bench-help" aria-expanded="false"
-                  title="About the model bench" aria-label="About the model bench">
+                  title="About testing your models" aria-label="About testing your models">
                   <i class="ph ph-question" aria-hidden="true"></i>
                 </button>
             <details id="bench-box" class="hidden settings-group settings-fold" data-fold-key="models-test-my-models">
               <summary><div class="row help-head">
-                <h3 class="inline-h3">Test my models</h3>
+                <h3 class="inline-h3" data-say="{name:testModels}"></h3>
                 <span class="fold-help-slot" aria-hidden="true"></span>
               </div></summary>
               <p class="muted">Runs your installed models on your own notes and recommends one.</p>
-              <div class="help-body hidden" id="bench-help" role="dialog" aria-label="About the model bench" data-guide="model-bench#Run it">
+              <div class="help-body hidden" id="bench-help" role="dialog" aria-label="About testing your models" data-names="testModels" data-guide="model-bench#Run it">
                 <p>Test your models on your own notes to see which does best.</p>
                 <ul>
                   <li><b>What it tries</b> Filing notes, answering questions and using a tool.</li>
@@ -448,7 +449,7 @@
               <p id="suggested-offline" class="notice hidden" role="note"></p>
               <div class="row suggested-hardware-row">
                 <div id="suggested-hardware" class="muted">Models Ollama can download for you.</div>
-                <button type="button" id="suggested-hardware-edit" class="ghost small hidden"
+                <button type="button" id="suggested-hardware-edit" data-late class="ghost small hidden"
                   aria-expanded="false" aria-controls="suggested-hardware-form"
                   title="Correct the detected hardware" aria-description="Correct the memory and graphics card this page detected">Edit</button>
               </div>
@@ -461,8 +462,8 @@
                     placeholder="0 for none">
                 </label>
                 <button type="submit" class="ghost small">Save</button>
-                <button type="button" id="hardware-reset" class="ghost small">Use detected</button>
-                <button type="button" id="hardware-cancel" class="ghost small">Cancel</button>
+                <button type="button" id="hardware-reset" data-late class="ghost small">Use detected</button>
+                <button type="button" id="hardware-cancel" data-late class="ghost small">Cancel</button>
               </form>
               <div class="help-body hidden" id="suggested-help" role="dialog" aria-label="About these downloads" data-guide="model-downloads#The cards">
                 <p>Models that should run well on this computer.</p>
@@ -489,7 +490,7 @@
                     <input id="custom-model-name" type="text" spellcheck="false" autocomplete="off"
                       autocapitalize="off" aria-describedby="custom-model-note"
                       placeholder="qwen2.5:3b">
-                    <button id="custom-model-check" class="ghost small" type="button">Check name</button>
+                    <button id="custom-model-check" data-late class="ghost small" type="button">Check name</button>
                   </div>
                 </div>
                 <p id="custom-model-note" class="status" role="status" aria-live="polite"></p>
@@ -497,14 +498,14 @@
                 <div class="setting-row">
                   <div class="setting-label">
                     <span><label for="hf-token-models">Hugging Face token</label></span>
-                    <small id="hf-token-note-models" class="muted hf-token-note" role="status" aria-live="polite">For gated or private models. Kept in your system keychain, or an owner-only file, and sent only to huggingface.co.</small>
+                    <small id="hf-token-note-models" class="muted hf-token-note" role="status" aria-live="polite">For models that ask you to sign in. Kept in your system keychain or a private file, and sent only to huggingface.co.</small>
                   </div>
                   <div class="row setting-control hf-token-row">
                     <input id="hf-token-models" type="password" class="hf-token-input" autocomplete="off" spellcheck="false"
                       autocapitalize="off" aria-describedby="hf-token-note-models"
                       placeholder="hf_... (optional)">
-                    <button id="hf-token-save-models" class="ghost small" type="button">Save token</button>
-                    <button id="hf-token-clear-models" class="ghost small hidden" type="button">Remove</button>
+                    <button id="hf-token-save-models" data-late class="ghost small" type="button">Save token</button>
+                    <button id="hf-token-clear-models" data-late class="ghost small hidden" type="button">Remove</button>
                   </div>
                 </div>
               </div>
@@ -523,7 +524,7 @@
             <!-- Jump row (DESIGN.md, "A Settings pane's jump row"): one tab per group, at most eight; a press opens the group and goes to it (ensurePaneTabs). -->
             <nav class="tabs-line popup-kinds pane-tabs" id="searchindex-tabs" aria-label="Search index sections">
               <button type="button" data-target='[data-fold-key="searchindex-search-engine"]'><i class="ph ph-magnifying-glass pop-tab-glyph ph-lead" aria-hidden="true"></i>Search engine</button>
-              <button type="button" data-target='[data-fold-key="searchindex-embedding-models"]'><i class="ph ph-cube pop-tab-glyph ph-lead" aria-hidden="true"></i>Embedding models</button>
+              <button type="button" data-target='[data-fold-key="searchindex-embedding-models"]'><i class="ph ph-cube pop-tab-glyph ph-lead" aria-hidden="true"></i><span data-say="{name:searchModels}"></span></button>
               <button type="button" data-target='[data-fold-key="searchindex-search-index"]'><i class="ph ph-database pop-tab-glyph ph-lead" aria-hidden="true"></i>Search index</button>
               <button type="button" data-target='[data-fold-key="searchindex-search-relevance"]'><i class="ph ph-target pop-tab-glyph ph-lead" aria-hidden="true"></i>Search relevance</button>
               <button type="button" data-target='[data-fold-key="searchindex-search-boxes"]'><i class="ph ph-textbox pop-tab-glyph ph-lead" aria-hidden="true"></i>Search boxes</button>
@@ -564,12 +565,12 @@
                 <h3 class="inline-h3">Search engine</h3>
                 <span class="fold-help-slot" aria-hidden="true"></span>
               </div></summary>
-              <div class="help-body hidden" id="search-engine-help" role="dialog" aria-label="About the search engine" data-guide="search-index#The engine">
+              <div class="help-body hidden" id="search-engine-help" role="dialog" aria-label="About the search engine" data-names="readAgain rebuildSearch searchModel" data-guide="search-index#The engine">
                 <p>Pick the model that lets search match by meaning.</p>
                 <ul>
                   <li><b>Not sure</b> Keep the built-in one. It needs no setup.</li>
                   <li><b>Changing it</b> Every note is read again in the background.</li>
-                  <li><b>With Ollama</b> Choose an embedding model. Chat models do not work here.</li>
+                  <li><b>With Ollama</b> <span data-say="Choose one of its {name:searchModels|low}. Chat models do not work here."></span></li>
                 </ul>
               </div>
               <!-- Two answers to one question, so they are the option cards
@@ -582,7 +583,7 @@
                 </label>
                 <label class="provider-option">
                   <input type="radio" name="emb-backend" value="ollama">
-                  <span><strong>Ollama embedding model</strong><br><span id="embedding-ollama-note" class="muted provider-detail">A dedicated embedding model; chat models can't create embeddings.</span><span id="embedding-offline-note" class="muted provider-detail hidden">Needs Ollama running. The built-in engine works either way.</span></span>
+                  <span><strong data-say="Ollama {name:searchModel|low}"></strong><br><span id="embedding-ollama-note" class="muted provider-detail">A model made only for search by meaning. Chat models cannot do this.</span><span id="embedding-offline-note" class="muted provider-detail hidden">Needs Ollama running. The built-in engine works either way.</span></span>
                 </label>
               </div>
               <!-- The one-time install of fastembed, which the app
@@ -593,14 +594,14 @@
                 <div class="setting-label">
                   <span><label for="embedding-model-select">Ollama model</label></span>
                 </div>
-                <select id="embedding-model-select" class="small-select setting-control" title="Model used for semantic search"></select>
+                <select id="embedding-model-select" class="small-select setting-control" title="Model used for search by meaning"></select>
               </div>
               <div class="setting-row is-act">
                 <div class="setting-label">
                   <span>Use this engine</span>
-                  <small class="muted">Reads every note again in the background; search keeps working.</small>
+                  <small class="muted">Reads every note again in the background. Search keeps working.</small>
                 </div>
-                <button id="embedding-apply" class="small setting-control" type="button">Apply &amp; re-index</button>
+                <button id="embedding-apply" class="small setting-control" type="button" data-say="{name:readAgain}"></button>
               </div>
               <!-- The owner, 2026-10-27: nothing downloads without a yes. The
                    question is asked once, in a notice; this row turns
@@ -610,7 +611,7 @@
                 <input type="checkbox" id="pref-semantic-auto-install">
                 <span>
                   <span id="semantic-auto-install-label">Download search by meaning</span>
-                  <small class="muted" id="semantic-auto-install-hint">Off, search uses keywords. About 130 MB, once, from huggingface.co and pypi.org.</small>
+                  <small class="muted" id="semantic-auto-install-hint"></small>
                 </span>
                 <button type="button" class="icon-only ghost small graph-help-toggle"
                   data-help-for="semantic-auto-install-help" aria-controls="semantic-auto-install-help" aria-expanded="false"
@@ -622,7 +623,7 @@
                 <p>Search by meaning finds notes that say the same in other words.</p>
                 <ul>
                   <li><b>Already on</b> The installed app has it, and it works offline.</li>
-                  <li><b>Turning it on</b> A copy run from source downloads about 130 MB, once.</li>
+                  <li><b>Turning it on</b> A copy run from source downloads it once.</li>
                   <li><b>Off</b> Search still finds the exact words you type.</li>
                 </ul>
               </div>
@@ -648,15 +649,15 @@
             <div class="fold-help-wrap">
               <button type="button" class="icon-only ghost small graph-help-toggle fold-help"
                   data-help-for="embedding-models-help" aria-controls="embedding-models-help" aria-expanded="false"
-                  title="About embedding models" aria-label="About embedding models">
+                  data-say-title="About {name:searchModels|low}" data-say-label="About {name:searchModels|low}">
                   <i class="ph ph-question" aria-hidden="true"></i>
                 </button>
             <details id="embedding-models-group" class="settings-group settings-fold" data-this-computer data-fold-key="searchindex-embedding-models">
               <summary><div class="row help-head">
-                <h3 class="inline-h3">Embedding models</h3>
+                <h3 class="inline-h3" data-say="{name:searchModels}"></h3>
                 <span class="fold-help-slot" aria-hidden="true"></span>
               </div></summary>
-              <div class="help-body hidden" id="embedding-models-help" role="dialog" aria-label="About embedding models" data-guide="search-models#Get another model">
+              <div class="help-body hidden" id="embedding-models-help" role="dialog" data-say-label="About {name:searchModels|low}" data-names="searchModels" data-guide="search-models#Get another model">
                 <p>Models that match notes by meaning, one in use at a time.</p>
                 <ul>
                   <li><b>Switch</b> Use starts one. Your notes are then read again.</li>
@@ -668,14 +669,14 @@
                    (lazy) from GET /embedding-models/choices. Use switches in
                    the background (core/embedswitch.py). -->
               <p class="muted">Pick one; search keeps working on the current model while the new one reads your notes.</p>
-              <ul id="embed-choices" class="extras-list" aria-label="Embedding models"></ul>
+              <ul id="embed-choices" class="extras-list" data-say-label="{name:searchModels}"></ul>
               <p id="embed-choices-status" class="muted small" role="status"></p>
               <p id="embed-choices-cache" class="muted extras-meta"></p>
               <!-- The owner's addenda to 700: models already on this computer
                    (core/embedfind.py, a read-only scan), and pulling one by
                    name (POST /embedding-models/pull). -->
               <h4 class="setting-subhead">Found on this computer</h4>
-              <ul id="embed-found" class="extras-list" aria-label="Embedding models found on this computer"></ul>
+              <ul id="embed-found" class="extras-list" data-say-label="{name:searchModels} found on this computer"></ul>
               <p id="embed-found-empty" class="muted empty-line hidden">None found outside the list above.</p>
               <!-- The previous engine's files (embed-choices.js, lazy), listed only
                    once the new build of the model in use is here. -->
@@ -685,7 +686,7 @@
                 <ul id="embed-legacy" class="extras-list" aria-label="Old search files"></ul>
               </div>
               <h4 class="setting-subhead">Pull a model by name</h4>
-              <p class="muted">A Hugging Face repo (owner/name) or an Ollama name (name:tag); Pull checks it online, nothing is sent before.</p>
+              <p class="muted">A Hugging Face model (owner/name) or an Ollama name (name:tag). Nothing is sent until you press Pull.</p>
               <div class="row embed-pull">
                 <div class="search-field">
                   <i class="ph ph-download-simple search-field-icon" aria-hidden="true"></i>
@@ -698,14 +699,14 @@
               <div class="setting-row">
                 <div class="setting-label">
                   <span><label for="hf-token-search">Hugging Face token</label></span>
-                  <small id="hf-token-note-search" class="muted hf-token-note" role="status" aria-live="polite">For gated or private models. Kept in your system keychain, or an owner-only file, and sent only to huggingface.co.</small>
+                  <small id="hf-token-note-search" class="muted hf-token-note" role="status" aria-live="polite">For models that ask you to sign in. Kept in your system keychain or a private file, and sent only to huggingface.co.</small>
                 </div>
                 <div class="row setting-control hf-token-row">
                   <input id="hf-token-search" type="password" class="hf-token-input" autocomplete="off" spellcheck="false"
                     autocapitalize="off" aria-describedby="hf-token-note-search"
                     placeholder="hf_... (optional)">
-                  <button id="hf-token-save-search" class="ghost small" type="button">Save token</button>
-                  <button id="hf-token-clear-search" class="ghost small hidden" type="button">Remove</button>
+                  <button id="hf-token-save-search" data-late class="ghost small" type="button">Save token</button>
+                  <button id="hf-token-clear-search" data-late class="ghost small hidden" type="button">Remove</button>
                 </div>
               </div>
             </details>
@@ -744,7 +745,7 @@
               <div class="setting-row is-act">
                 <div class="setting-label">
                   <span>Rebuild the index</span>
-                  <small id="reindex-blurb" class="muted">The word index, and what semantic search matches on.</small>
+                  <small id="reindex-blurb" class="muted">What search by word and search by meaning look through.</small>
                 </div>
                 <button id="reindex-start" class="ghost small setting-control" type="button">Rebuild search index</button>
               </div>
@@ -820,6 +821,13 @@
                 <span>Suggest as you type in search, chat and note boxes
                   <small class="muted">Recent searches, then your note titles, tags and categories.</small>
                 </span>
+              </label>
+              <label class="setting-check">
+                <input type="checkbox" id="pref-name-offer">
+                <span>Offer to link a contact when you type their name
+                  <small class="muted">In notes, documents, boards and comments.</small>
+                </span>
+                <button type="button" class="ghost edged setting-keys" data-keys="takeOffer" aria-label="Shortcut, change it"></button>
               </label>
               <label class="setting-check">
                 <input type="checkbox" id="pref-before-includes-day">
@@ -1685,7 +1693,7 @@
               <div class="setting-row">
                 <div class="setting-label">
                   <span>Seconds</span>
-                  <small class="muted">Wall time for the whole run. 0, and off, unless you set one.</small>
+                  <small class="muted">Time limit for the whole run. It is off, at 0, unless you set one.</small>
                 </div>
                 <input type="number" id="run-budget-seconds" class="setting-control"
                   min="0" step="10" aria-label="Run budget in seconds">
@@ -1719,8 +1727,8 @@
             <div class="fold-help-wrap">
               <button type="button" class="icon-only ghost small graph-help-toggle fold-help"
                   data-help-for="mcp-config-help" aria-controls="mcp-config-help"
-                  aria-expanded="false" title="What is MCP"
-                  aria-label="What is MCP">
+                  aria-expanded="false" data-say-title="{name:otherApp}"
+                  data-say-label="{name:otherApp}">
                   <i class="ph ph-question" aria-hidden="true"></i>
                 </button>
             <details class="settings-group settings-fold" id="mcp-config-group" data-fold-key="tools-use-these-tools-from-another-app">
@@ -1728,8 +1736,8 @@
                 <h3 class="inline-h3">Use these tools from another app</h3>
                 <span class="fold-help-slot" aria-hidden="true"></span>
               </div></summary>
-              <p class="muted">Paste this into an MCP client's settings to let it read this notebook. The snippet carries a token the tool server checks.</p>
-              <div class="help-body hidden" id="mcp-config-help" role="dialog" aria-label="What is MCP" data-guide="mcp-links#Paste the snippet">
+              <p class="muted">Paste this into the other app's settings to let it read this notebook. It includes a secret key, so keep it private.</p>
+              <div class="help-body hidden" id="mcp-config-help" role="dialog" data-say-label="{name:otherApp}" data-names="otherApp" data-guide="mcp-links#Paste the snippet">
                 <p>Let another app, such as Claude Desktop, use your notebook.</p>
                 <ul>
                   <li><b>Set up</b> Copy the snippet into that app's settings.</li>
@@ -1832,6 +1840,7 @@
                 </ul>
               </div>
               <p id="mcp-use-lock" class="muted hidden">The Offline lock is on, so these do not run.</p>
+              <div data-this-computer="runs">
               <div class="setting-row">
                 <div class="setting-label">
                   <span><label for="mcp-use-name">Name</label></span>
@@ -1847,6 +1856,7 @@
               </div>
               <div class="row">
                 <button type="button" id="mcp-use-add" class="ghost small"><i class="ph ph-plus ph-lead" aria-hidden="true"></i> Add program</button>
+              </div>
               </div>
               <ul id="mcp-use-list" class="entry-list" aria-label="Programs whose tools Atlas may use"></ul>
             </details>
@@ -1928,7 +1938,7 @@
                   <div class="row custom-theme-save-row">
                     <input id="custom-theme-name" type="text" maxlength="30"
                       placeholder="Name this look"
-                      title="e.g. Late night"
+                      title="Such as Late night"
                       aria-label="Name for the saved theme">
                     <button id="custom-theme-save" class="ghost small">Save current look</button>
                   </div>
@@ -1996,7 +2006,7 @@
               <div class="setting-row setting-row-stack">
                 <div class="setting-label">
                   <span>Custom accent</span>
-                  <small class="muted">Pick any colour; one that a button's words cannot be read on is offered at the nearest shade that can.</small>
+                  <small class="muted">Pick any colour. If button words would be hard to read on it, you are offered the nearest shade that works.</small>
                 </div>
                 <div class="accent-custom-block">
                   <div class="row setting-control">
@@ -2066,7 +2076,7 @@
               <summary><h3 class="inline-h3">Text &amp; layout</h3></summary>
 
               <div class="setting-row">
-                <div class="setting-label"><span>Text size <span class="chip setting-scope" title="On this device only" aria-description="Kept on this device only: another browser, computer or phone has its own"><i class="ph ph-monitor" aria-hidden="true"></i><span class="visually-hidden">On this device</span></span></span></div>
+                <div class="setting-label" data-synonyms="fonts bigger smaller larger letters"><span>Text size <span class="chip setting-scope" title="On this device only" aria-description="Kept on this device only: another browser, computer or phone has its own"><i class="ph ph-monitor" aria-hidden="true"></i><span class="visually-hidden">On this device</span></span></span></div>
                 <div class="seg" id="fontsize-seg" role="group" aria-label="Text size">
                   <button data-fontsize="small">Small</button>
                   <button data-fontsize="normal">Normal</button>
@@ -2372,7 +2382,7 @@
               <div class="setting-row" id="perf-mode-row">
                 <div class="setting-label">
                   <span>Performance mode</span>
-                  <small class="muted">Flat panels, still background, slower graph physics. Auto: on for a machine with 2 cores or 4 GB or fewer.</small>
+                  <small class="muted">Flat panels, still background, slower graph physics. Auto: on for a computer with 2 processor cores or fewer, or 4 GB of memory or less.</small>
                   <small class="muted hint-inline hidden" id="perf-mode-hint"></small>
                 </div>
                 <select id="perf-mode" class="small-select setting-control" aria-label="Performance mode">
@@ -2395,6 +2405,14 @@
                 <span>
                   High-contrast mode
                   <small class="muted">Stronger text and solid panels, no blur.</small>
+                </span>
+              </label>
+
+              <label class="setting-check" data-synonyms="jargon simple plain words expert advanced terms">
+                <input type="checkbox" id="technical-names-toggle">
+                <span>
+                  Technical names
+                  <small class="muted">Each thing by its technical name, the plain one in its tooltip.</small>
                 </span>
               </label>
 
@@ -2603,7 +2621,7 @@
                 <ul>
                   <li><b>Still when idle</b> Rests after two seconds, to save power.</li>
                   <li><b>Mains power only</b> Keeps moving while plugged in.</li>
-                  <li><b>Always alive</b> Never rests. This uses the most power.</li>
+                  <li><b>Always alive</b> Never rests, and moves lighter after 30 idle seconds.</li>
                 </ul>
               </div>
               <!-- How it comes in on a new page (INBOX 1463): a short fade or
@@ -2868,8 +2886,8 @@
                 <div class="setting-label">
                   <span>Movement</span>
                   <small class="muted">
-                    Still draws one frame and stops, the same look without the
-                    motion, and no CPU spent on it.
+                    Still draws one frame and stops. It looks the same, without the
+                    motion or the processor use.
                   </small>
                   <small class="muted hint-inline hidden" id="bg-motion-hint"></small>
                 </div>
@@ -2903,7 +2921,7 @@
                   <i class="ph ph-question" aria-hidden="true"></i>
                 </button>
             <details class="settings-group settings-fold" data-fold-key="appearance-screensaver" id="screensaver-group"
-              data-synonyms="screen saver lock screen picture idle scene companion home lake aurora constellation deep water tiles dusk hills firefly meadow rain window koi pond pen strokes paper watercolour clock battery shuffle dim">
+              data-synonyms="screen saver lock screen picture idle scene companion home lake aurora constellation galaxy brain deep water tiles dusk hills firefly meadow rain window koi pond pen strokes paper watercolour clock battery shuffle dim">
               <summary><div class="row help-head">
                 <h3 class="inline-h3">Screensaver</h3>
                 <span class="fold-help-slot" aria-hidden="true"></span>
@@ -3158,6 +3176,7 @@
                 <p>Choose what shows in the strip along the bottom.</p>
                 <ul>
                   <li><b>Always shown</b> Warnings, such as being offline. Click one to read it.</li>
+                  <li><b>The ... menu</b> What you use less waits there, and comes out while it has news.</li>
                 </ul>
               </div>
               <label class="setting-check">
@@ -3236,7 +3255,7 @@
                search by meaning. The only way to turn one on used to be a
                terminal and a README, which for a local-first app is the same
                as not having the feature at all. -->
-          <section class="settings-section hidden" id="settings-extras" data-this-computer>
+          <section class="settings-section hidden" id="settings-extras" data-this-computer="runs">
           <template data-surface="settings-extras">
             <div class="dock settings-pane-title" data-dock-name="settings-extras">
               <div class="dock-identity"><h3>Packages</h3>
@@ -3247,7 +3266,7 @@
                 </button></div>
             </div>
             <p class="muted">What came with the app, and what one more package adds.</p>
-            <div class="help-body hidden" id="packages-help" role="dialog" aria-label="About packages" data-guide="packages#What it is for">
+            <div class="help-body hidden" id="packages-help" role="dialog" data-names="speakersPackage" aria-label="About packages" data-guide="packages#What it is for">
               <p>Extras that add a feature, such as voice notes, if you want it.</p>
               <ul>
                 <li><b>Add one</b> Press Install on its row, and a bar shows how far it is.</li>
@@ -3260,6 +3279,7 @@
               <button type="button" data-target='[data-fold-key="extras-bundles"]'><i class="ph ph-stack pop-tab-glyph ph-lead" aria-hidden="true"></i>Bundles</button>
               <button type="button" data-target='[data-fold-key="extras-packages"]'><i class="ph ph-package pop-tab-glyph ph-lead" aria-hidden="true"></i>Each package</button>
               <button type="button" data-target='[data-fold-key="extras-dictation"]'><i class="ph ph-microphone pop-tab-glyph ph-lead" aria-hidden="true"></i>Dictation</button>
+              <button type="button" data-target='[data-fold-key="extras-run"]'><i class="ph ph-play pop-tab-glyph ph-lead" aria-hidden="true"></i>Running code</button>
             </nav>
             <details class="settings-group settings-fold" data-fold-key="extras-bundles" open>
               <summary><h3 class="inline-h3">Bundles</h3></summary>
@@ -3345,10 +3365,14 @@
               <input type="text" id="voice-vocabulary" maxlength="200"
                 placeholder="Names, places and terms you say often, separated by commas">
             </details>
+            <details class="settings-group settings-fold" data-fold-key="extras-run" open>
+              <summary><h3 class="inline-h3">Running code</h3></summary>
+              <ul id="run-types-list" class="muted"></ul>
+            </details>
 
             <!-- Embedding models live in Search and index (INBOX 700): they
                  were a second list here that did the same and less. -->
-            <p class="muted" id="packages-embed-pointer">Embedding models, what search by meaning uses, are in
+            <p class="muted" id="packages-embed-pointer"><span data-say="{name:searchModels}, what search by meaning uses, are in"></span>
               <button type="button" class="link-button" id="packages-embed-link">Search and index</button>.</p>
           </template>
           </section>
@@ -3525,7 +3549,7 @@
                 </span>
               </label>
               <textarea id="pref-profile" aria-label="About me" rows="3" maxlength="600" aria-describedby="pref-profile-count"
-                placeholder="e.g. I'm in Leeds. I teach maths and keep bees."></textarea>
+                placeholder="I'm in Leeds. I teach maths and keep bees."></textarea>
               <p class="muted text-sm" id="pref-profile-count" aria-live="polite"></p>
               <!-- The autosave's status, under what it saves. It had a group
                    of its own, which since the Save button went (autosave)
@@ -3676,7 +3700,7 @@
               </label>
               <p class="muted hidden" id="pref-link-ignored-row">
                 <span id="pref-link-ignored-count"></span>
-                <button type="button" class="ghost small" id="pref-link-ignored-reset">Offer them again</button>
+                <button type="button" class="ghost small" id="pref-link-ignored-reset" data-late>Offer them again</button>
               </p>
               <label class="setting-check">
                 <input type="checkbox" id="pref-check-link-text">
@@ -3686,7 +3710,7 @@
               </label>
               <p class="muted hidden" id="pref-word-tune-row">
                 <span id="pref-word-tune-count"></span>
-                <button type="button" class="ghost small" id="pref-word-tune-reset">Reset word suggestions</button>
+                <button type="button" class="ghost small" id="pref-word-tune-reset" data-late>Reset word suggestions</button>
                 <button type="button" class="icon-only ghost small graph-help-toggle"
                   data-help-for="word-tune-help" aria-controls="word-tune-help" aria-expanded="false"
                   title="About learned word suggestions" aria-label="About learned word suggestions">
@@ -3763,7 +3787,7 @@
                 <button type="button" class="ghost small notif-system hidden">Open notification settings</button>
               </div>
               <div class="help-body hidden" id="settings-notif-help" role="dialog" aria-label="How to allow notifications" data-guide="notifications#Quieten it">
-                <p>Your browser is blocking notices from this app.</p>
+                <p>Your browser is blocking notifications from this app.</p>
                 <ul>
                   <li><b>Still works</b> Reminders ring and show in the app.</li>
                   <li><b>Fix it</b> Follow the steps below for your browser.</li>
@@ -3961,7 +3985,7 @@
                   <i class="ph ph-question" aria-hidden="true"></i>
                 </button></div>
             </div>
-            <p class="muted">The one part of Tessellate that goes online, and it is off by default.</p>
+            <p class="muted">Off by default. Only your search words are sent.</p>
             <nav class="tabs-line popup-kinds pane-tabs" id="websearch-tabs" aria-label="Web search sections">
               <button type="button" data-target='[data-fold-key="websearch-let-atlas-search-the-web"]'><i class="ph ph-globe pop-tab-glyph ph-lead" aria-hidden="true"></i>Let Atlas search the web</button>
               <button type="button" data-target='[data-fold-key="websearch-which-engine-answers"]'><i class="ph ph-compass pop-tab-glyph ph-lead" aria-hidden="true"></i>Which engine answers</button>
@@ -3993,7 +4017,7 @@
             <label class="setting-check">
               <input type="checkbox" id="pref-web-browser-reads">
               <span>Read walled sites like a browser (needs the Browser-like reads package)
-                <small class="muted">When a site refuses the plain reader, asks again the way a browser would. Install it in Settings, Packages.</small>
+                <small class="muted">When a site blocks the first try, asks again the way a browser would. Install it in Settings, Packages.</small>
               </span>
             </label>
             <label class="setting-check">
@@ -4030,7 +4054,7 @@
                 <h3 class="inline-h3">Your SearXNG instance</h3>
                 <span class="fold-help-slot" aria-hidden="true"></span>
               </div></summary>
-            <p class="muted">The recommended way to search: better results, and the query never leaves your own network.</p>
+            <p class="muted">The recommended way to search: better results, from many search engines at once.</p>
             <div class="help-body hidden" id="searxng-help" role="dialog" aria-label="About SearXNG" data-guide="searxng">
               <p>SearXNG is a search engine that runs on your own computer.</p>
               <ul>
@@ -4038,7 +4062,7 @@
                 <li><b>Why</b> Better results, and no company sees who searched.</li>
               </ul>
             </div>
-            <div class="searxng-host" data-this-computer>
+            <div class="searxng-host" data-this-computer="runs">
               <div class="row space-between">
                 <span class="row help-head">
                   <strong>Let Tessellate run SearXNG</strong>
@@ -4350,8 +4374,8 @@
                 <h3 class="inline-h3">Autonomous background AI</h3>
                 <span class="fold-help-slot" aria-hidden="true"></span>
               </div></summary>
-              <p class="muted">Let the agent optimize your notes on its own, in the background.</p>
-              <div class="help-body hidden" id="autonomous-ai-help" role="dialog" aria-label="About autonomous background AI" data-guide="autonomous#What it does">
+              <p class="muted">Let Atlas tidy your notes on its own, in the background.</p>
+              <div class="help-body hidden" id="autonomous-ai-help" role="dialog" aria-label="About autonomous background AI" data-guide="autonomous#What it does" data-names="tidyAuto tidyNow tidyRun">
                 <p>Lets Atlas tidy your notes while you do other things.</p>
                 <ul>
                   <li><b>What it does</b> Tags untagged notes, finds repeats and links notes that belong together.</li>
@@ -4359,7 +4383,7 @@
               </div>
               <label class="setting-check">
                 <input type="checkbox" id="pref-autonomous-tasks">
-                <span>Enable autonomous optimization</span>
+                <span data-say="{name:tidyAuto}"></span>
               </label>
               <div id="autonomous-settings-panel" class="settings-indent hidden">
                 <label class="setting-check">
@@ -4398,11 +4422,11 @@
                     <span><label for="pref-autonomous-model">Model for these passes</label></span>
                   </div>
                   <select id="pref-autonomous-model" class="small-select setting-control">
-                    <option value="">Same as utility model</option>
+                    <option value="" data-say="Same as {name:backgroundModel|low}"></option>
                   </select>
                 </div>
                 <div class="row row-top-gap">
-                  <button id="autonomous-trigger" class="small ghost"><i class="ph ph-play ph-lead" aria-hidden="true"></i> Run optimization now</button>
+                  <button id="autonomous-trigger" class="small ghost"><i class="ph ph-play ph-lead" aria-hidden="true"></i> <span data-say="{name:tidyNow}"></span></button>
                 </div>
                 <p class="status job-line" role="status" data-job-line="autonomous"></p>
 
@@ -4592,6 +4616,15 @@
               </div>
               <div class="setting-row is-act">
                 <div class="setting-label">
+                  <span>Web page</span>
+                  <small class="muted">Notes in one page that opens in any browser.</small>
+                </div>
+                <div class="row setting-control">
+                  <button id="export-web" class="ghost small" title="One page anyone can open" aria-description="Notes only, in one page with a search and a map of their links. Private notes are left out">Save web page</button>
+                </div>
+              </div>
+              <div class="setting-row is-act">
+                <div class="setting-label">
                   <span>JSON</span>
                   <small class="muted">Notes only, with every field.</small>
                 </div>
@@ -4619,10 +4652,10 @@
                   <small class="muted">Every setting in one file, for another install. No notes are in it.</small>
                 </div>
                 <div class="row setting-control">
-                  <button id="settings-file-export" class="ghost small" type="button">
+                  <button id="settings-file-export" data-late class="ghost small" type="button">
                   <i class="ph ph-download-simple ph-lead" aria-hidden="true"></i> Export settings
                 </button>
-                  <button id="settings-file-import" class="ghost small" type="button">
+                  <button id="settings-file-import" data-late class="ghost small" type="button">
                   <i class="ph ph-upload-simple ph-lead" aria-hidden="true"></i> Import settings
                 </button>
                   <input id="settings-file-input" type="file" accept=".json,application/json" class="hidden"
@@ -4784,8 +4817,25 @@
             </details>
             </div>
 
+            <div class="fold-help-wrap">
+              <button type="button" class="icon-only ghost small graph-help-toggle fold-help"
+                  data-help-for="import-notes-help" aria-controls="import-notes-help" aria-expanded="false"
+                  title="About importing notes" aria-label="About importing notes">
+                  <i class="ph ph-question" aria-hidden="true"></i>
+                </button>
             <details class="settings-group settings-fold" data-fold-key="data-import">
-              <summary><h3 class="inline-h3">Import notes</h3></summary>
+              <summary><div class="row help-head">
+                <h3 class="inline-h3">Import notes</h3>
+                <span class="fold-help-slot" aria-hidden="true"></span>
+              </div></summary>
+              <div class="help-body hidden" id="import-notes-help" role="dialog" aria-label="About importing notes" data-guide="import-export" data-names="importFolder">
+                <p>Bring in notes you already have, from files or another app.</p>
+                <ul>
+                  <li><b>A folder</b> Every Markdown file in it, with its folders kept.</li>
+                  <li><b>First a look</b> You see what was found before anything is saved.</li>
+                  <li><b>Undo</b> The message after an import takes it back out.</li>
+                </ul>
+              </div>
               <p class="muted">Each import shows what it found before anything is saved.</p>
               <!-- One step each (INBOX 464 (18)): the button opens the picker and choosing starts the import; the picker's
                    Cancel is the way out before, the toast's Undo after. `webkitdirectory` sends every file with its
@@ -4798,11 +4848,11 @@
                 <div class="row setting-control">
                   <input id="import-md-files" aria-label="Choose markdown files to import" title="Choose markdown files to import" type="file" accept=".md,.markdown,.txt,.zip" multiple class="hidden">
                   <button id="import-md" class="ghost small" type="button"><i class="ph ph-file-arrow-up ph-lead" aria-hidden="true"></i> Import files</button>
-                  <input id="import-md-folder" aria-label="Choose a vault folder to import"
-                  title="Choose a whole vault folder" aria-description="Choose a whole folder, every .md inside it, with its folders kept"
+                  <input id="import-md-folder" aria-label="Choose a whole folder to import"
+                  title="Choose a whole folder" aria-description="Choose a whole folder, every .md inside it, with its folders kept"
                   type="file" webkitdirectory directory multiple class="hidden">
                   <button id="import-md-folder-btn" class="small ghost" type="button"
-                  title="Import a whole vault folder" aria-description="A whole folder, every .md inside it, with its folders kept"><i class="ph ph-folder-simple-plus ph-lead" aria-hidden="true"></i> Import a folder</button>
+                  aria-description="Every .md inside it, with its folders kept"><i class="ph ph-folder-simple-plus ph-lead" aria-hidden="true"></i> <span data-say="{name:importFolder}"></span></button>
                 </div>
               </div>
               <p id="import-md-status" class="status" role="status"></p>
@@ -4906,6 +4956,17 @@
               </div>
               <div class="setting-row is-act">
                 <div class="setting-label">
+                  <span>Google Keep</span>
+                  <small class="muted">The zip from Google Takeout, with its pictures.</small>
+                </div>
+                <div class="row setting-control">
+                  <input id="import-keep-file" type="file" accept=".zip,.json" multiple class="hidden"
+                  aria-label="Choose a Google Takeout zip" title="Choose a Google Takeout zip">
+                  <button id="import-keep" class="ghost small" type="button"><i class="ph ph-file-arrow-up ph-lead" aria-hidden="true"></i> From Google Keep</button>
+                </div>
+              </div>
+              <div class="setting-row is-act">
+                <div class="setting-label">
                   <span>Readwise</span>
                   <small class="muted">The CSV from its export, a note per highlight.</small>
                 </div>
@@ -4959,6 +5020,7 @@
               </div>
               <p id="import-app-status" class="status" role="status" aria-live="polite"></p>
             </details>
+            </div>
 
             <div class="fold-help-wrap">
               <button type="button" class="icon-only ghost small graph-help-toggle fold-help"
@@ -5040,13 +5102,13 @@
                 </div>
                 <div class="row setting-control">
                   <input id="sync-password" type="password" autocomplete="off" maxlength="1024">
-                  <button id="sync-pair" class="ghost small" type="button">Pair</button>
+                  <button id="sync-pair" data-late class="ghost small" type="button">Pair</button>
                 </div>
               </div>
               </div>
               <div class="setting-row hidden" id="sync-paired-row">
                 <p id="sync-paired" class="muted sync-paired"></p>
-                <button id="sync-unpair" class="ghost small" type="button">Unpair</button>
+                <button id="sync-unpair" data-late class="ghost small" type="button">Unpair</button>
               </div>
               <div class="setting-row is-act">
                 <div class="setting-label">
@@ -5054,7 +5116,7 @@
                   <small class="muted">Press it on each computer.</small>
                 </div>
                 <div class="row setting-control">
-                  <button id="sync-now" class="ghost small" type="button">
+                  <button id="sync-now" data-late class="ghost small" type="button">
                   <i class="ph ph-arrows-clockwise ph-lead" aria-hidden="true"></i> Sync now
                 </button>
                 </div>
@@ -5065,8 +5127,8 @@
                   <small class="muted">Two computers started from one copied folder need an id each.</small>
                 </div>
                 <div class="row setting-control">
-                  <button id="sync-reset" class="ghost small" type="button"
-                  title="For a copied notebook folder" aria-description="For a notebook folder copied to a second computer">Make a new sync id</button>
+                  <button id="sync-reset" data-late class="ghost small" type="button"
+                  title="For a copied notebook folder" aria-description="For a notebook folder copied to a second computer">Make a new sync ID</button>
                 </div>
               </div>
               <h4 class="setting-subhead">Sync through a folder</h4>
@@ -5076,7 +5138,7 @@
                   <small class="muted">For computers that are not on the same network.</small>
                 </div>
                 <div class="row setting-control">
-                  <button id="sync-folder-open" class="ghost small" type="button">
+                  <button id="sync-folder-open" data-late class="ghost small" type="button">
                   <i class="ph ph-folder-simple ph-lead" aria-hidden="true"></i> Sync through a folder
                 </button>
                 </div>
@@ -5137,7 +5199,7 @@
                 <span class="fold-help-slot" aria-hidden="true"></span>
               </div></summary>
               <p class="muted">None of these touch your notes. What does not come back by itself can be undone.</p>
-              <div class="help-body hidden" id="clear-help" role="dialog" aria-label="About clearing" data-guide="troubleshooting#Clear and undo">
+              <div class="help-body hidden" id="clear-help" role="dialog" data-names="savedPreviews" aria-label="About clearing" data-guide="troubleshooting#Clear and undo">
                 <p>Clear small things the app remembers, never your notes.</p>
                 <ul>
                   <li><b>Recent searches</b> What the search boxes offer you again.</li>
@@ -5156,7 +5218,7 @@
               </div>
               <div class="setting-row is-act">
                 <div class="setting-label">
-                  <span>Cached previews and thumbnails</span>
+                  <span data-say="{name:savedPreviews}"></span>
                   <small class="muted" id="clear-previews-what">Pictures and map previews this window keeps.</small>
                 </div>
                 <div class="row setting-control"><button id="clear-previews" class="ghost small" type="button"><i class="ph ph-image ph-lead" aria-hidden="true"></i> Clear previews</button></div>
@@ -5194,16 +5256,16 @@
                 <div class="setting-label">
                   <span>The app's own files <button type="button" class="icon-only ghost small graph-help-toggle"
                   data-help-for="app-cache-help" aria-controls="app-cache-help" aria-expanded="false"
-                  title="About the app cache" aria-label="About the app cache">
+                  title="About the app's own files" aria-label="About the app's own files">
                   <i class="ph ph-question" aria-hidden="true"></i>
                 </button></span>
                   <small class="muted">Reloads the app with fresh files, when something looks out of date.</small>
                 </div>
                 <div class="row setting-control">
-                  <button id="clear-app-cache" class="ghost small" type="button"><i class="ph ph-broom ph-lead" aria-hidden="true"></i> Clear app cache</button>
+                  <button id="clear-app-cache" class="ghost small" type="button"><i class="ph ph-broom ph-lead" aria-hidden="true"></i> <span data-say="{name:refreshFiles}"></span></button>
                 </div>
               </div>
-              <div class="help-body hidden" id="app-cache-help" role="dialog" aria-label="About the app cache" data-guide="troubleshooting#First steps">
+              <div class="help-body hidden" id="app-cache-help" role="dialog" aria-label="About the app's own files" data-names="refreshFiles" data-guide="troubleshooting#First steps">
                 <p>Try this if the app looks wrong or out of date after an update.</p>
                 <ul>
                   <li><b>Your notes</b> Nothing is deleted.</li>
@@ -5432,7 +5494,7 @@
                 placeholder="Your current password">
               <label class="stacked-label" for="account-new">New password</label>
               <input id="account-new" class="stacked-field" type="password" autocomplete="new-password"
-                placeholder="At least 8 characters">
+                data-limit-placeholder="At least {password_min} characters">
               <label class="stacked-label" for="account-confirm">Confirm new password</label>
               <input id="account-confirm" class="stacked-field" type="password" autocomplete="new-password"
                 placeholder="Type it again">
@@ -5533,7 +5595,7 @@
                 <input type="checkbox" id="pref-new-notes-private">
                 <span>
                   New notes start private
-                  <small class="muted">Seals each new note from its first save, so nothing files, indexes or reads it. Needs the app unlocked.</small>
+                  <small class="muted">Locks each new note from its first save, so it is never filed, searched or read by Atlas. Needs the app unlocked.</small>
                 </span>
               </label>
               <!-- INBOX 1695 (d): every ordinary note sealed at once, behind a confirm. -->
@@ -5556,7 +5618,7 @@
                       title="When to re-encrypt" aria-label="When to re-encrypt">
                       <i class="ph ph-question" aria-hidden="true"></i>
                       </button></span>
-                  <small class="muted">So an old backup or copy can't open today's.</small>
+                  <small class="muted">So an old backup or copy cannot open notes you lock from now on.</small>
                 </div>
                 <div class="row setting-control">
                   <span id="account-rekey-status" class="status" role="status"></span>
@@ -5714,6 +5776,22 @@
                 </div>
               </div>
               <button id="account-lan-restart" class="ghost small hidden" type="button">Restart now</button>
+              <!-- L-general-7806: a link a calendar app follows, one per space,
+                   off until made (renderCalendarFeed, settings-controls-lan.js). -->
+              <div id="account-feed" class="hidden" data-this-computer="hide">
+                <h4 class="setting-subhead">Calendar link</h4>
+                <p class="muted">A calendar app can follow a space's open reminders. Anyone with the link can read them, also while the notebook is locked.</p>
+                <label class="setting-row" for="account-feed-space">
+                  <span>Space</span>
+                  <select id="account-feed-space"></select>
+                </label>
+                <pre id="account-feed-url" class="code-block hidden"></pre>
+                <div class="row button-row">
+                  <button type="button" id="account-feed-make" class="ghost small">Make link</button>
+                  <button type="button" id="account-feed-copy" class="ghost small hidden">Copy</button>
+                  <button type="button" id="account-feed-off" class="ghost small hidden">Turn off</button>
+                </div>
+              </div>
               <!-- The certificate LAN mode serves (core/lancert.py; SEC-08, the
                    owner's "Yes, self-signed HTTPS"): its fingerprint, to
                    compare with a phone's one-time warning, and a way to make
@@ -6159,11 +6237,11 @@
                 </div>
                 <button type="button" id="atlas-open" class="ghost small"><i class="ph ph-chat-teardrop-text ph-lead" aria-hidden="true"></i> Open Atlas</button>
               </div>
-              <p class="muted">Atlas explains the app, never your notes.</p>
+              <p class="muted">Atlas explains the app, and answers from your notes.</p>
               <div class="help-body hidden" id="atlas-row-help" role="dialog" aria-label="About Atlas" data-guide="guide">
                 <p>Atlas is the helper you ask about this app.</p>
                 <ul>
-                  <li><b>What it knows</b> The topics above. It cannot read your notes here.</li>
+                  <li><b>What it knows</b> The topics above, and your notes.</li>
                   <li><b>Private</b> Nothing you ask is kept.</li>
                 </ul>
               </div>
@@ -6225,7 +6303,7 @@
                 <button id="about-restart" class="ghost small" type="button">Restart Tessellate</button>
                 <button id="about-force-reload" data-shortcut="forceReload" class="ghost small" type="button"
                   title="Reload and clear cached files" aria-description="Reload the app and clear its cached files">Reload the app</button>
-                <span class="muted">Some changes, an installed extra, a switched model backend, only take effect after a restart.</span>
+                <span class="muted">Some changes, such as a new package or model server, take effect only after a restart.</span>
               </div>
               <!-- Install as an app (WORLD_CLASS_PLAN 25d). Shown by
                    settings-wiring.js only when the browser offered the
@@ -6300,7 +6378,7 @@
               <div class="setting-row setting-row-stack">
                 <div class="setting-label">
                   <span>Integrity</span>
-                  <small class="muted">The database, and the index beside your notes.</small>
+                  <small class="muted">Your notes' database and the search index.</small>
                 </div>
                 <span class="setting-control row">
                   <span class="muted" id="health-integrity">Not checked yet</span>
@@ -6364,14 +6442,14 @@
               <div class="setting-row">
                 <div class="setting-label">
                   <span>Background jobs</span>
-                  <small class="muted">A re-index, a download or the embedder.</small>
+                  <small class="muted">Search being rebuilt, a download or the search model.</small>
                 </div>
                 <span class="setting-control muted" id="health-jobs">, </span>
               </div>
               <div class="setting-row setting-row-stack">
                 <div class="setting-label">
-                  <span>Model latency</span>
-                  <small class="muted">How long each kind of job has been taking on this machine, the median and the slow end, from the last forty finished jobs.</small>
+                  <span data-say="{name:modelSpeed}"></span>
+                  <small class="muted">How long each kind of job takes on this computer, typically and at its slowest, over the last forty.</small>
                 </div>
                 <div class="setting-control muted stats-wide" id="health-latency">, </div>
               </div>
@@ -6403,7 +6481,7 @@
                 <span class="fold-help-slot" aria-hidden="true"></span>
               </div></summary>
               <p class="muted">The launcher's checks and repairs, run on this computer.</p>
-              <div class="help-body hidden" id="maintenance-help" role="dialog" aria-label="About maintenance" data-guide="maintenance#Check this computer">
+              <div class="help-body hidden" id="maintenance-help" role="dialog" data-names="modelSpeed" aria-label="About maintenance" data-guide="maintenance#Check this computer">
                 <p>Check, repair or remove the app.</p>
                 <ul>
                   <li><b>Check</b> Looks for problems and says what to do.</li>
@@ -6412,7 +6490,7 @@
                   <li><b>Uninstall</b> Shows the steps. Export your notes first.</li>
                 </ul>
               </div>
-              <div id="maintenance-actions">
+              <div id="maintenance-actions" data-this-computer>
                 <div class="setting-row is-act">
                   <div class="setting-label">
                     <span>Checks</span>
@@ -6422,6 +6500,7 @@
                     <button id="maintenance-doctor" class="ghost small" type="button">Check this computer</button>
                   </div>
                 </div>
+                <div data-this-computer="runs">
                 <div class="setting-row is-act">
                   <div class="setting-label">
                     <span>Python environment</span>
@@ -6462,6 +6541,7 @@
                   <div class="row setting-control">
                     <button id="maintenance-uninstall" class="ghost small" type="button">Uninstall…</button>
                   </div>
+                </div>
                 </div>
               </div>
               <div class="row hidden" id="maintenance-reinstall-row">
@@ -6575,7 +6655,7 @@
                    switch, a button, a status line, in which nothing said
                    which button acted on which switch. Reported as the About
                    tab's "elements are all squished together". -->
-              <div class="setting-row" id="update-version-row" data-this-computer>
+              <div class="setting-row" id="update-version-row" data-this-computer="runs">
                 <div class="setting-label">
                   <span>A specific version</span>
                   <small class="muted" id="update-version-status">Install a release by its number, newer or older.</small>

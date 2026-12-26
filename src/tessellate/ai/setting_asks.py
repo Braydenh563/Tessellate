@@ -140,13 +140,14 @@ _WHY = (
     _s(rf"what does\s+{_T}\s+do"),
 )
 _MODEL_NAME = r"(?:model|llm|language model|ai model|chat model)"
+_NOW = r"(?: (?:right now|now|at the moment|just now))?"
 _MODEL = (
     _s(rf"(?:which|what) (?:ai |chat |language |local )?{_MODEL_NAME}(?: are you| are you using| is (?:this|that|it|answering|running|being used|connected|loaded|on|in use)| do you (?:use|run)| am i (?:talking|speaking|chatting) (?:to|with))"),
     _s(r"(?:which|what) (?:is|'s) (?:answering|writing|replying|talking|running|behind (?:this|you|the answers))(?: (?:to )?me)?"),
     _s(rf"(?:are|do) you (?:using|running|on|a|an|got) (?:an? |any )?(?:ai |local |chat |language )?{_MODEL_NAME}"),
     _s(rf"do you have (?:a |an |any )?(?:ai |local |chat |language )?(?:{_MODEL_NAME}|brain)(?: connected| running| on| set up)?"),
-    _s(rf"(?:is|are) (?:there |there a |a |an |any )(?:an? |any )?(?:ai |chat |local |language )?(?:{_MODEL_NAME}|llm)(?: (?:connected|running|on|set up|available|loaded|installed|working))?"),
-    _s(rf"(?:is|are) (?:the |my |a )?(?:local )?(?:{_MODEL_NAME}|ollama|ai)(?: server)? (?:up|running|on|off|connected|working|loaded|installed|started|available)"),
+    _s(rf"(?:is|are) (?:there |there a |a |an |any )(?:an? |any )?(?:ai |chat |local |language )?(?:{_MODEL_NAME}|llm)(?: (?:connected|running|on|set up|available|loaded|installed|working))?{_NOW}"),
+    _s(rf"(?:is|are) (?:the |my |a )?(?:local )?(?:{_MODEL_NAME}|ollama|ai)(?: server)? (?:up|running|on|off|connected|working|loaded|installed|started|available){_NOW}"),
     _s(r"(?:is|are) ollama(?: up| running| on| connected| working| installed| started)?"),
     #: Never a bare "it", "that" or "this": "who wrote it" after a note about a book asks about the book, and identity ("am i talking to a bot") is small talk about the persona (L-chat-800).
     _s(r"who (?:wrote|made|composed|generated|said|is writing) (?:the answer|that answer|this answer|these answers)"),
@@ -213,8 +214,18 @@ def _reply(text: str, offer: dict | None = None, asks: list[str] | None = None) 
     return events
 
 
+def _chosen_events(connected: bool, name: str) -> list[dict]:
+    """The same question where the person picked the composer (L-chat-3651): what is connected, and what answers."""
+    there = f"{name} is connected and is not asked" if connected else "No model is asked"
+    return _reply(f"The composer is chosen here, so these answers are put together from your notes. {there}. Pick a model in the Model menu to have it answer.")
+
+
+def _saved_name(config) -> str:  # noqa: ANN001
+    return (str(config.get_preference("chat_model", "") or "") if config else "") or "your chat model"
+
+
 def _model_events(said: str, running: bool, name: str) -> list[dict]:
-    who = bool(re.search(r"\bwho (?:wrote|made|composed|generated|said|is writing)|\b(?:did|was|is) (?:a|an|the) ", said, re.I))
+    who = bool(re.search(r"\bwho (?:wrote|made|composed|generated|said|is writing)|\b(?:did|was|is) (?:a|an|the) (?!.*\b(?:running|connected|on|up|loaded|available|installed|started|working)\b)", said, re.I))
     ollama = bool(re.search(r"\bollama\b", said, re.I))
     if running:
         text = f"A model is connected: {name}. It writes the open-ended answers, and your notes are looked up and quoted by the app itself. Change it in Settings, Models."
@@ -237,9 +248,16 @@ def _web_on(config) -> bool:  # noqa: ANN001
     return bool(config and config.get_preference("web_search_enabled", False))
 
 
-def events(question: str, config, running: bool) -> list[dict] | None:
+def names_one(question: str) -> bool:
+    """Whether the sentence asks about the model, privacy or the web search here: the app's own to answer, whatever a note says."""
+    said = " ".join((question or "").split())
+    return len(said) <= 120 and (_hit(_PRIVACY, said) or _hit(_MODEL, said.rstrip("? ")) or _hit(_CONNECT, said) or _hit(_WEB_ON, said))
+
+
+def events(question: str, config, running: bool, *, name: str = "", chosen: bool = False, connected: bool = False) -> list[dict] | None:
     """The reply events for a settings or capability question, or None when the sentence is not one. `running` is
-    whether a model answers now; `config` holds the preferences."""
+    whether a model answers now; `config` holds the preferences; `name` is the model this surface answers with.
+    `chosen`: the composer was picked over a model, and `connected` says whether there is one to pick."""
     said = " ".join((question or "").split())
     if not said or len(said) > 120:
         return None
@@ -252,8 +270,7 @@ def events(question: str, config, running: bool) -> list[dict] | None:
         state = "Web search is on right now." if _web_on(config) else "Web search is off right now."
         return _reply(_PRIVATE + state, _open("settings:websearch", "Open Settings, Web search"))
     if _hit(_MODEL, said.rstrip("? ")) or _hit(_CONNECT, said):  # the pattern ends at a full stop: "which model are you using?" was a note search
-        name = str(config.get_preference("chat_model", "") or "your chat model") if config else "your chat model"
-        return _model_events(said.rstrip("? "), running, name)
+        return _chosen_events(connected, name) if chosen else _model_events(said.rstrip("? "), running, name or _saved_name(config))
     return _web_events(said, config)
 
 

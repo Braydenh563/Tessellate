@@ -388,6 +388,44 @@ const SCENARIOS = {
     const nearTip = await host.evaluate((div) => div.querySelector('.ask-chart-tip:not(.hidden)')?.textContent || '');
     return { live, widths: geo.widths, slot: x4 - x3, labels: geo.labels, nearTip };
   },
+
+  //: L-documents-3255: lists of links whose addresses Live hides, jumped through: CodeMirror's own complaints, and
+  //: the empty pixels under the last drawn line where the document goes on below it.
+  async longLinks(page) {
+    const warnings = [];
+    page.on('console', (m) => { if (/Measure loop|Viewport failed/.test(m.text())) warnings.push(m.text()); });
+    const errors = [];
+    page.on('pageerror', (e) => errors.push(e.message));
+    await page.evaluate(() => switchTab('documents'));
+    await page.waitForTimeout(1500);
+    const docs = [];
+    for (const [rows, long] of [[760, 600], [115, 4000]]) {
+      const content = Array.from({ length: rows }, (_, i) => `- [Source ${i}](https://example.org/a/${i}?q=${'abcdefghij'.repeat(long / 10)})`).join('\n');
+      await page.evaluate(async (c) => {
+        const d = await apiJson('/documents', { method: 'POST', body: JSON.stringify({ title: 'Sources', content: c }) });
+        await loadDocuments(d.id);
+      }, content);
+      await page.waitForFunction((n) => typeof docCmView !== 'undefined' && docCmView?.state.doc.lines === n, rows, { timeout: 30000 });
+      await page.waitForTimeout(1000);
+      warnings.length = 0;
+      const gaps = await page.evaluate(async () => {
+        const view = docCmView;
+        const box = view.scrollDOM;
+        const out = [];
+        for (const at of [0.1, 0.5, 0.9, 0.3, 0.7, 0.02, 0.6, 0.45]) {
+          box.scrollTop = box.scrollHeight * at;
+          await new Promise((r) => setTimeout(r, 250));
+          const last = [...view.contentDOM.querySelectorAll('.cm-line')].pop().getBoundingClientRect();
+          const ends = view.viewport.to >= view.state.doc.length;
+          out.push(ends ? 0 : Math.round(Math.max(0, box.getBoundingClientRect().bottom - last.bottom)));
+        }
+        return out;
+      });
+      docs.push({ rows, long, gaps, warnings: [...warnings], live: await page.evaluate(() => docCmView.contentDOM.querySelectorAll('.cm-md-link').length) });
+    }
+    return { docs, errors };
+  },
+
   //: L-documents-213 and 227: a 465,000-character, 8,500-line JavaScript file at 4x CPU. Long tasks
   //: per wheel step and per key, the slowest key event, and CodeMirror's measure loop warnings.
   async bigCodeFile(page) {

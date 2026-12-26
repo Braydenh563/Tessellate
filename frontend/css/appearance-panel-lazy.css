@@ -4,7 +4,8 @@
 #appearance-panel .settings-section .row > input:is([type="text"], [type="search"], [type="password"], [type="url"]) {
   min-width: min(100%, 15rem);
 }
-#appearance-panel .settings-section button:not([class*="card"]):not([class*="tile"], .tour-row, .doc-dock-menu-item):not([class*="swatch"]):not([class*="preview"]):not(.icon-only):not(.icon-button):not([class*="help"]):not([class*="hint"]):not(.linklike),
+#appearance-panel .settings-section button:not([class*="card"], [class*="tile"], [class*="swatch"], [class*="preview"], [class*="help"], [class*="hint"],
+  .tour-row, .doc-dock-menu-item, .icon-only, .icon-button):not(.linklike),
 #appearance-panel .settings-section select,
 #appearance-panel .settings-section .select-opener,
 #appearance-panel .settings-section summary,
@@ -18,7 +19,7 @@
   padding-block: 0;
   box-sizing: border-box;
 }
-#appearance-panel .settings-section button:not([class*="card"]):not([class*="tile"], .tour-row):not([class*="swatch"]):not([class*="preview"]):not(.linklike),
+#appearance-panel .settings-section button:not([class*="card"], [class*="tile"], [class*="swatch"], [class*="preview"], .tour-row):not(.linklike),
 #appearance-panel .settings-section summary {
   white-space: nowrap;
 }
@@ -118,7 +119,7 @@
   min-width: 0;
   white-space: normal;
 }
-#appearance-panel .settings-group > summary:not(.icon-only):not(.icon-button) {
+#appearance-panel .settings-group > summary {
   gap: var(--space-2);
   width: auto;
   margin-inline: calc(-1 * var(--space-3));
@@ -198,7 +199,7 @@
 #appearance-panel details.settings-group[data-fold-key][open] > summary {
   margin-bottom: var(--space-4);
 }
-#appearance-panel .settings-section > details.settings-fold > summary {
+#appearance-panel .settings-section > details.settings-fold:not(.settings-group) > summary {
   padding-inline-end: var(--space-6);
 }
 #appearance-panel details.settings-group[data-fold-key] {
@@ -207,7 +208,7 @@
 #appearance-panel .settings-group > p.muted {
   font-size: var(--text-md);
 }
-#appearance-panel .settings-group .row > input + span.muted {
+#appearance-panel .settings-group .row > input:where([type]) + span.muted {
   font-size: var(--text-lg);
 }
 #appearance-panel :is(.settings-group, .settings-fold)
@@ -228,9 +229,6 @@
 #appearance-panel .settings-section > h3,
 #appearance-panel .settings-section > .row > h3 {
   padding-left: calc(1rem + 1px);
-}
-#appearance-panel .settings-group > summary {
-  padding-inline-end: 0;
 }
 #appearance-panel .settings-section > h3 {
   padding-inline-start: 0;
@@ -318,7 +316,8 @@
 #appearance-panel .tool-row.setting-check > span > * {
   grid-column: 1;
 }
-#appearance-panel .setting-check:not(.tool-picker > *) > :is(.setting-hint-toggle, .graph-help-toggle) {
+#appearance-panel .setting-check:not(.tool-picker > *) > .setting-hint-toggle,
+#appearance-panel .setting-check:not(.tool-picker > *) > .graph-help-toggle {
   grid-area: 1 / 2;
 }
 #appearance-panel .setting-check:not(.tool-picker > *) > input[type="checkbox"] {
@@ -330,33 +329,28 @@
     flex-wrap: nowrap;
   }
 }
-:root:not([data-contrast="on"]) :is(#appearance-panel, #appearance-panel) :is(.settings-section, .settings-group, .settings-pane-title, .dialog-head) button.ghost:not(.icon-only, .icon-button, .danger, .linklike, .quiet, .edged, .split-button-main) {
+:root:not([data-contrast="on"]) :is(#appearance-panel, #appearance-panel)
+  :is(.settings-section, .settings-group, .settings-pane-title, .dialog-head)
+  button.ghost:not(.icon-only, .icon-button, .danger, .linklike, .quiet, .edged, .tour-row, .split-button-main) {
   border-color: transparent;
-  background: none;
-  color: var(--accent-text);
+  background: var(--btn-fill);
+  color: var(--ink);
   font-weight: 500;
   padding-inline: var(--space-3);
-  margin-inline-start: calc(-1 * var(--space-3));
 }
-:root:not([data-contrast="on"]) :is(#appearance-panel, #appearance-panel) :is(.settings-section, .settings-group, .settings-pane-title, .dialog-head) button.ghost:not(.icon-only, .icon-button, .danger, .linklike, .quiet, .edged, .split-button-main):is(:hover, :focus-visible, :has(:focus-visible)) {
+:root:not([data-contrast="on"]) :is(#appearance-panel, #appearance-panel)
+  :is(.settings-section, .settings-group, .settings-pane-title, .dialog-head)
+  button.ghost:not(.icon-only, .icon-button, .danger, .linklike, .quiet, .edged, .tour-row, .split-button-main):is(:hover,
+    :focus-visible, :has(:focus-visible)) {
   background: var(--ghost-btn-bg);
 }
-:root:not([data-contrast="on"]) :is(#appearance-panel, #appearance-panel) :is(.settings-section > .row, p, .entry-actions) > button.ghost:not(.icon-only, .icon-button, .danger, .linklike, .quiet, .edged, .split-button-main) {
-  margin-inline-start: 0;
+:root:not([data-contrast="on"]) :is(#appearance-panel, #appearance-panel)
+  :is(.settings-section, .settings-group, .settings-pane-title, .dialog-head)
+  .dock-actions > button.ghost:not(.icon-only, .icon-button, .danger, .linklike, .quiet, .edged, .tour-row, .split-button-main):not(:hover, :focus-visible) {
+  background: none;
 }
-:root:not([data-contrast="on"]) :is(#appearance-panel, #appearance-panel) :is(.settings-section, .settings-group, .settings-pane-title) .dock-actions > button.ghost.settings-fold-all:not(.icon-only, .icon-button, .danger, .linklike, .quiet, .edged, .split-button-main) {
-  margin-inline-start: 0;
-}
-:root:not([data-contrast="on"]) :is(#appearance-panel, #appearance-panel) :is(.settings-section, .settings-group) .setting-row > .setting-control > button.ghost:not(.icon-only, .icon-button, .danger, .linklike, .quiet, .edged, .split-button-main) {
-  margin-inline-start: 0;
-}
-:root:not([data-contrast="on"]) :is(#appearance-panel, #appearance-panel) :is(.settings-section, .settings-group, .settings-pane-title, .dialog-head) :not(.hidden, [hidden], script, template) ~ button.ghost:not(.icon-only, .icon-button, .danger, .linklike, .quiet, .edged, .split-button-main) {
-  margin-inline-start: 0;
-}
-:root:not([data-contrast="on"]) :is(#appearance-panel, #appearance-panel) :is(.settings-section, .settings-group, .settings-pane-title, .dialog-head) .notice button.ghost:not(.icon-only, .icon-button, .danger, .linklike, .quiet, .edged, .split-button-main) {
-  margin-inline-start: 0;
-}
-:root:not([data-contrast="on"]) :is(#appearance-panel, #appearance-panel) :is(.settings-section, .settings-group, .settings-pane-title, .dialog-head) .notice > :not(button) + button.ghost:not(.icon-only, .icon-button, .danger, .linklike, .quiet, .edged, .split-button-main) {
+:root:not([data-contrast="on"]) :is(#appearance-panel, #appearance-panel)
+  :is(.settings-section, .settings-group, .settings-pane-title, .dialog-head) .notice > :not(button) + button.ghost {
   margin-inline-start: auto;
 }
 #appearance-panel :is(.check-row, .setting-check, .checkbox-label).setting-modified::before {
@@ -394,6 +388,9 @@
 :where(:root:not([data-glass="off"]):not([data-contrast="on"])) #appearance-panel .settings-section > .pane-tabs-bar {
   background: color-mix(in srgb, var(--modal-bg-opaque) calc(max(var(--glass-opacity), 0.08) * 100%), transparent);
   backdrop-filter: var(--glass-filter-clear);
+}
+:where(:root:not([data-mode="dark"]):not([data-glass="off"]):not([data-contrast="on"])) #appearance-panel .settings-section > .pane-tabs-bar {
+  background: color-mix(in srgb, var(--modal-bg-opaque) calc(max(var(--glass-opacity), 0.72) * 100%), transparent);
 }
 :where(:root:not([data-glass="off"]):not([data-contrast="on"])) #appearance-panel .settings-section > .pane-tabs-bar {
   --glass-filter-clear: blur(max(var(--glass-blur), 16px));

@@ -150,17 +150,23 @@ process.stdout.write(JSON.stringify(out));"""
 
 
 def test_folding_a_sidebar_reads_the_text_size_once_and_before_the_fold() -> None:
-    """Read again for the fitted width, after the fold's own writes, it laid the folded page out inside the press."""
-    source = _read("sidebar-resize.js")
-    scale = re.search(r"  const textScale = \(\) => \{.*?\n  \};\n", source, re.S).group(0)
-    script = f"""let reads = 0;
-const document = {{}}, getComputedStyle = () => {{ reads += 1; return {{ fontSize: "24px" }}; }};
-{scale}
+    """Read again for the fitted width, after the fold's own writes, it laid the folded page out inside the press.
+
+    Once a task until 2026-12-26; now once for each text size and zoom, for every file that asks (`prefs.rootPx`)."""
+    source, prefs = _read("sidebar-resize.js"), _read("prefs.js")
+    scale = re.search(r"  const textScale = \(\) => .*?;\n", source).group(0)
+    root = prefs[prefs.index("prefs.rootPx = () => {") : prefs.index("\n};\n", prefs.index("prefs.rootPx = () => {")) + 4]
+    script = f"""let reads = 0, size = "24px", zoom = "1";
+const prefs = {{}};
+const document = {{ documentElement: {{ dataset: {{}}, style: {{ getPropertyValue: () => zoom }} }} }};
+const getComputedStyle = () => {{ reads += 1; return {{ fontSize: size }}; }};
+{root}{scale}
 const got = [textScale(), textScale(), textScale(), reads];
-setTimeout(() => {{ got.push(textScale(), reads); process.stdout.write(JSON.stringify(got)); }});"""
+setTimeout(() => {{ size = "32px"; zoom = "1.33"; got.push(textScale(), textScale(), reads); process.stdout.write(JSON.stringify(got)); }});"""
     done = subprocess.run(["node", "-e", script], capture_output=True, text=True, timeout=30)
-    assert json.loads(done.stdout or "null") == [1.5, 1.5, 1.5, 1, 1.5, 2], done.stderr
-    assert source.count("documentElement).fontSize") == 1, "every width asks through textScale"
+    assert json.loads(done.stdout or "null") == [1.5, 1.5, 1.5, 1, 2, 2, 2], done.stderr
+    readers = [p.name for p in JS.glob("*.js") if "documentElement).fontSize" in p.read_text(encoding="utf-8")]
+    assert readers == [], "the root's size is asked of prefs.rootPx"
     press = source[source.index('collapseBtn.addEventListener("click"') :]
     assert press.index("sidebarWidth(aside.id)") < press.index('classList.toggle("sidebar-collapsed")')
 

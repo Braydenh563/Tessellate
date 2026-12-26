@@ -26,7 +26,9 @@
     node: null,
     tick: 0,
     pending: [],
-    sending: false,
+    //: Chunks out now. The second goes while the first is being read (the server
+    //: answers it at once), so a slow helper never holds the audio in the page.
+    sending: 0,
     carry: { acc: 0, n: 0, pos: 0 },
     lines: [],
     running: "",
@@ -136,31 +138,37 @@
     if (captionTranslate.on) translated.lang = captionTranslate.pair.to;
   }
 
-  async function captionSendNext() {
-    if (captionRun.sending || !captionRun.id) return;
+  //: One chunk's worth off the front of `queue`, posted; null when it is empty.
+  function captionPost(id, queue) {
     let samples = 0;
     const take = [];
-    while (captionRun.pending.length && samples < CAPTION_MAX_SAMPLES) {
-      const block = captionRun.pending.shift();
-      take.push(block);
-      samples += block.length;
+    while (queue.length && samples < CAPTION_MAX_SAMPLES) {
+      take.push(queue.shift());
+      samples += take[take.length - 1].length;
     }
-    if (!samples) return;
+    if (!samples) return null;
     const body = new Int16Array(samples);
     let at = 0;
     for (const block of take) {
       body.set(block, at);
       at += block.length;
     }
-    captionRun.sending = true;
+    return apiJson(`/voice/captions/${id}/audio`, {
+      method: "POST",
+      body: body.buffer,
+      headers: { "Content-Type": "application/octet-stream" },
+      readOnly: true,
+      silent: true,
+    });
+  }
+
+  async function captionSendNext() {
+    if (captionRun.sending > 1 || !captionRun.id) return;
+    const post = captionPost(captionRun.id, captionRun.pending);
+    if (!post) return;
+    captionRun.sending++;
     try {
-      const reply = await apiJson(`/voice/captions/${captionRun.id}/audio`, {
-        method: "POST",
-        body: body.buffer,
-        headers: { "Content-Type": "application/octet-stream" },
-        readOnly: true,
-        silent: true,
-      });
+      const reply = await post;
       if (!captionRun.id) return;
       const replyAt = performance.now();
       captionRunMerge(reply);
@@ -181,7 +189,7 @@
       toast(error.message || "Live captions stopped.", true);
       stopLiveCaptions();
     } finally {
-      captionRun.sending = false;
+      captionRun.sending--;
     }
   }
 
@@ -213,7 +221,7 @@
       try {
         stream = await navigator.mediaDevices.getUserMedia({ audio: micAudioConstraints() });
       } catch {
-        toast("Microphone access was blocked, allow it in your browser.", "info");
+        toast("Microphone access was blocked. Allow it in your browser.", "info");
         return false;
       }
     }
@@ -245,7 +253,7 @@
       ctx.close().catch(() => {});
       if (!opts.stream) stream.getTracks().forEach((t) => t.stop());
       apiJson(`/voice/captions/${started.id}/stop`, { method: "POST", body: JSON.stringify({ save: false }), silent: true }).catch((e) => console.warn("The caption take was not stopped:", e.message));
-      const why = `Live captions couldn't start the microphone tap. ${error.message || ""}`.trim();
+      const why = `Live captions couldn't start listening to the microphone. ${error.message || ""}`.trim();
       if (opts.quiet) return why;
       toast(why, "info");
       return false;
@@ -292,8 +300,11 @@
   async function stopLiveCaptions() {
     const id = captionRun.id;
     if (!id) return;
+    const rest = captionRun.pending.splice(0);
     captionRelease();
     captionRun.id = "";
+    //: What was said in the last moment goes before the stop, which reads it.
+    while (rest.length) await captionPost(id, rest).catch((e) => console.warn("The last words were not sent:", e.message));
     if (!captionRun.save) {
       captionRun.into = null;
       captionRun.save = true;

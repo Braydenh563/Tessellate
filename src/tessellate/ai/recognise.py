@@ -258,11 +258,16 @@ def relative_months(text: str, now: datetime) -> tuple[datetime, str] | None:
     return datetime.combine(day, now.time(), now.tzinfo), found.group(0)
 
 
+#: What asks for a reminder rather than saying what it is: "can you remind me", "don't forget to", "todo:".
+_ASKS_FOR_IT = lazy_compile(
+    r"^\s*(?:to-?do\s*:|(?:(?:can|could|would|will) you\s+)?(?:please\s+)?(?:remind me|do(?:n['’]?t| not) forget(?=\s+to\b))\b)", re.I)
+
+
 def strip_lead(text: str) -> str:
     """A reminder's words without "remind me (to|about|that)" or a leading
     "to", which the time phrase left stranded ("remind me in 20 minutes to
     check the oven" is "Check the oven")."""
-    rest = re.sub(r"^\s*(?:please\s+)?remind me\b", " ", text, flags=re.IGNORECASE).strip(" ,.;:-")
+    rest = _ASKS_FOR_IT.sub(" ", text).strip(" ,.;:-")
     head, _, tail = rest.partition(" ")
     if head.lower() in {"to", "about", "that"} and tail:
         rest = tail
@@ -789,6 +794,21 @@ _NOW_SCOPE_SHORT = r"right now|now|today"
 def now_scope(short: bool = False) -> str:
     """The "now" scope words as regex source (`short`: only "right now", "now", "today")."""
     return _NOW_SCOPE_SHORT if short else _NOW_SCOPE
+#: How often something is to change, as the values of the background's own timer (background_asks).
+_TIMER_WORDS = {
+    "quarter": r"(?:every (?:15|fifteen) min(?:ute)?s|every quarter (?:of an )?hour)",
+    "hour": r"(?:every (?:1 |one )?hour|hourly|once an hour)",
+    "day": r"(?:every ?day|daily|once a day)",
+    "open": r"(?:(?:each|every) time (?:i open|the app opens|it opens)(?: (?:the app|it|up))?)",
+}
+
+
+def timer_words() -> str:
+    """Regex source naming how often, one named group per timer value, so the time words stay in this file
+    (tests/test_one_reader.py)."""
+    return "|".join(f"(?P<{how}>{words})" for how, words in _TIMER_WORDS.items())
+
+
 _EVENING_SAID = lazy_compile(r"\b(?:after work|in the evening|this evening|tonight|after dinner)\b", re.IGNORECASE)
 _MORNING_SAID = lazy_compile(r"\b(?:before work|in the morning|this morning|early morning|at dawn)\b", re.IGNORECASE)
 
@@ -1031,6 +1051,11 @@ def _reads_month_first(locale: str | None) -> bool:
     if _DATE_ORDER["setting"] != "auto":
         return _DATE_ORDER["setting"] == "month"
     return (locale or _CALL_LOCALE.get() or _HEMISPHERE["reported"] or "").lower() in _MONTH_FIRST
+
+
+def locale_reads(locale: str) -> dict:
+    """What "From my language and region" comes to for this browser, for Settings to name (`locale_reads`)."""
+    return {"month_first": locale.lower() in _MONTH_FIRST, "south": hemisphere_of(locale) == "south"}
 
 
 #: Every sentence that says a day asks here for its order (L-general-5503).

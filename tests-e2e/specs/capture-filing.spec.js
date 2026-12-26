@@ -9,7 +9,7 @@
 // findable by search, on the timeline and on the graph. No model: the seeded
 // notebook (global-setup.js) is what the no-model filing path learns from.
 const { test, expect } = require("@playwright/test");
-const { watchErrors, openApp, openTab, api, captureNote, waitFiled, noteExists, reloadApp } = require("../helpers");
+const { watchErrors, openApp, openTab, api, captureNote, clickNoteBox, waitFiled, noteExists, reloadApp } = require("../helpers");
 
 // One note per seeded category, each written the way a person writes one,
 // sharing words with that category's notes but copying none of them.
@@ -213,7 +213,7 @@ test.describe("other ways in", () => {
     await page.click('#notes-subtabs [data-section="capture"]');
     const pasted = "Shopping list\n\n- oat milk\n- rye bread\n- lemons";
     await page.evaluate((t) => navigator.clipboard.writeText(t), pasted);
-    await page.click("#entry-content");
+    await clickNoteBox(page);
     await page.keyboard.press("Control+v");
     await expect(page.locator("#entry-content")).toHaveValue(pasted);
     const status = page.locator("#save-status");

@@ -7,7 +7,8 @@
 
   // --- Subscript and superscript ---------------------------------------------------------------------------
   //: One run of up to 20 characters with no space between two like marks; a doubled `~~` (strikethrough) is not one.
-  const SCRIPT = /(?<![~^\\])([~^])(?![~^])([^\s~^]{1,20})\1(?![~^])/g;
+  const SCRIPT_MAX = 20;
+  const SCRIPT = new RegExp(`(?<![~^\\\\])([~^])(?![~^])([^\\s~^]{1,${SCRIPT_MAX}})\\1(?![~^])`, "g");
 
   //: Pure (node-tested): the text as pieces, `{ text, kind }` with kind "sub", "sup" or "" (plain).
   function splitScripts(text) {
@@ -32,7 +33,7 @@
     if (source[from - 1] === mark && source[to] === mark && source[from - 2] !== mark && source[to + 1] !== mark && !/[\s~^]/.test(picked)) {
       return { text: source.slice(0, from - 1) + picked + source.slice(to + 1), from: from - 1, to: to - 1 };
     }
-    if (/[\s~^]/.test(picked) || picked.length > 20) return null;
+    if (/[\s~^]/.test(picked) || picked.length > SCRIPT_MAX) return null;
     const out = source.slice(0, from) + mark + picked + mark + source.slice(to);
     if (!splitScripts(out).some((piece) => piece.kind && piece.text === picked)) return null;
     return { text: out, from: from + 1, to: to + 1 };
@@ -214,5 +215,6 @@
     return lineUp(words);
   }
 
-  wbFmtState.textMore = { splitScripts, wrapScript, hasScripts, paintScripts, scriptSpans, markScripts, mathPieces, hasMath, mathLabel, screenLines };
+  wbFmtState.textMore = { SCRIPT_MAX,
+    splitScripts, wrapScript, hasScripts, paintScripts, scriptSpans, markScripts, mathPieces, hasMath, mathLabel, screenLines };
 })();

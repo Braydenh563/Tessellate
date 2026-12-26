@@ -79,7 +79,7 @@ jobs:
           pip install fastapi "uvicorn[standard]" SQLAlchemy alembic python-dotenv \
             requests "certifi>=2026.11.20" numpy "fsspec[http]" bcrypt cryptography \
             python-multipart defusedxml tzdata pywebview pystray Pillow pyinstaller \
-            holidays inflect rapidfuzz
+            python-dateutil holidays inflect rapidfuzz
           pip install -e . --no-deps
           # Search by meaning, at the versions and hashes the app itself pins.
           pip install --require-hashes --no-deps -r requirements/extras/semantic.txt
@@ -145,7 +145,7 @@ jobs:
 
       # L-world-class-72: how long a person waits. Seconds from launching the
       # frozen exe to the first 200 from /health, written to the job summary.
-      # No threshold yet (numbers first); the step never fails the job.
+      # Fails over 10 s: six runs read 2.2 to 2.9 s (L-world-class-959).
       - name: Record the frozen app's startup time
         shell: bash
         env:
@@ -155,8 +155,9 @@ jobs:
           "dist/Tessellate/Tessellate.exe" > "$RUNNER_TEMP/startup-stdio.log" 2>&1 &
           pid=$!
           python packaging/startup_time.py --base http://127.0.0.1:8767 \
-            --summary "$GITHUB_STEP_SUMMARY" || true
+            --summary "$GITHUB_STEP_SUMMARY" --max 10 || failed=1
           kill $pid || true
+          exit ${failed:-0}
 
       # What the wizard's optional-packages page runs after copying the app
       # (installer.iss [Run]). The frozen exe has no pip of its own; it must
@@ -234,6 +235,14 @@ jobs:
             Get-ChildItem dist\installer | Format-Table Name
             throw "the installer is not stamped with __version__ $version (expected $want)"
           }
+          # What a person downloads and what it unpacks to (L-general-2901).
+          $mb = "Installer {0:N1} MB, installed {1:N1} MB" -f ((Get-Item $want).Length / 1MB), ((Get-ChildItem dist\Tessellate -Recurse -File | Measure-Object Length -Sum).Sum / 1MB)
+          Write-Host $mb
+          Add-Content $env:GITHUB_STEP_SUMMARY $mb
+          # What the signing step will read (packaging/sign_release.py), checked
+          # here and not first on a release that is already public.
+          $inside = (Get-Item $want).VersionInfo.ProductVersion.Trim()
+          if ($inside -ne $version) { throw "the installer says inside that it is $inside, not $version" }
 
       # **An upgrade is how most people meet a new build**: the in-app updater
       # runs this installer with /VERYSILENT over the one already there. So

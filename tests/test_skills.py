@@ -1218,7 +1218,6 @@ def test_no_built_in_step_asks_the_model_for_the_time_to_set_a_reminder():
 
 
 def _agent_intent_words() -> set[str]:
-    # The nudge's patterns load on demand from chat-nudge.js (moved out of skills.js).
     source = (Path(__file__).resolve().parent.parent / "frontend" / "js" / "chat-nudge.js").read_text(encoding="utf-8")
     block = source.split("const AGENT_INTENT_RE = new RegExp(", 1)[1].split('"i"', 1)[0]
     joined = "".join(re.findall(r'^\s*"([^"]*)"', block, re.M))

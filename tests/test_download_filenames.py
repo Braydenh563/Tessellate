@@ -7,7 +7,8 @@ its own name and never crashes the route.
 
 from urllib.parse import quote
 
-from tessellate.api.downloads import attachment_headers, safe_filename
+from tessellate.api.downloads import attachment_headers
+from tessellate.core.safe_filename import safe_filename
 
 
 def test_ascii_name_stays_a_plain_quoted_filename():

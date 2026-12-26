@@ -1,6 +1,6 @@
 """Meaning as the fallback for `question_noise` (its third stage): the kind of a question no rule read.
 
-Moved out of `question_noise.py` for its size cap; `question_noise` re-exports every
+`question_noise` re-exports every
 name here, so `question_noise.guess_kind` and its cache still read.
 """
 

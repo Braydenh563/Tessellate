@@ -14,7 +14,7 @@
     ["Shift Enter", "New line in the chat box without sending"],
     ["Ctrl Enter", "Save the note you're writing"],
     ["A to Z", "On Chat or Ask, start typing and the box takes it, unless you are in a field or something is open"],
-    ["Tab", "Move focus; cycles inside an open dialog"],
+    ["Tab", "Move focus, staying inside an open dialog"],
     ["Esc then Tab", "Leave a note or document box, where Tab indents"],
     ["Alt Up / Down", "Move the focused card one place up or down in its list"],
     ["Alt Shift Up / Down", "On the calendar, make the focused event end a quarter of an hour earlier or later"],

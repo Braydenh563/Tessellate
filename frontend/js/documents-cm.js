@@ -233,7 +233,7 @@
           if (lineTouched(node.from)) return false;
           ranges.push(
             Decoration.replace({
-              widget: new DocTaskWidget(/[xX]/.test(marker), node.from, node.to),
+              widget: new DocTaskWidget(/[xX]/.test(marker), node.from, node.to, doc.sliceString(node.to, doc.lineAt(node.to).to)),
             }).range(node.from, node.to)
           );
           //: The space after `]` goes with the dash's: a space's width is the
@@ -1260,6 +1260,15 @@
     }
     return { region, old };
   }
+  //: What Live builds from: the lines in view, and the caret's own line when it is scrolled away, because
+  //: the engine draws that one too (`viewports`) and measures it. Left raw, a link with a long address was
+  //: 45 rows there and one row in view, and the page's length changed with every pass (L-documents-3255).
+  const docLiveSeen = (view) => {
+    const away = (view.viewState?.viewports || []).filter((r) => r.to < view.viewport.from || r.from > view.viewport.to);
+    if (!away.length) return view;
+    const visibleRanges = [...view.visibleRanges, ...away].sort((a, b) => a.from - b.from);
+    return { state: view.state, hasFocus: view.hasFocus, dom: view.dom, contentDOM: view.contentDOM, visibleRanges, viewport: view.viewport };
+  };
   const docLiveVisibleOf = (view) => [...view.visibleRanges, view.viewport].flatMap((r) => [r.from, r.to]);
 
   //: A click on a wiki chip, a callout's kind button or fold, a footnote mark, or a link with the open key held.
@@ -1350,10 +1359,11 @@
           this.modHeld({ type: "blur" });
         }
         rebuild(view) {
-          this.record = { probes: [], cells: [], selFree: true };
-          this.decorations = docLiveBuild(d, view, this.record);
-          this.cells = Decoration.set(this.record.cells, true);
           this.visible = docLiveVisibleOf(view);
+          view = docLiveSeen(view);
+          this.record = { probes: [], cells: [], selFree: true };
+          this.decorations = docMeasureNextFrame.hidden.ahead(docLiveBuild(d, view, this.record), view, syntaxTree(view.state).length);
+          this.cells = Decoration.set(this.record.cells, true);
         }
         //: The paragraph's decorations built again from a view that sees only its lines, laid
         //: into the old set mapped through the edit (`docLivePatchRegion` says when that is exact).
@@ -1581,7 +1591,7 @@
       return text.slice(0, cut) + text.slice(cut).replace(LOOK, "$1- ");
     };
     const MENUS = {
-      ul: ["Dot point styles", [["disc", "ph:dot-outline Dots", "- item"], ["circle", "ph:circle Circles", "* item"], ["square", "ph:square Squares", "+ item"], ["dash", "ph:minus Dashes", "-  item (two spaces)"]]],
+      ul: ["{name:bulletStyles}", [["disc", "ph:dot-outline Dots", "- item"], ["circle", "ph:circle Circles", "* item"], ["square", "ph:square Squares", "+ item"], ["dash", "ph:minus Dashes", "-  item (two spaces)"]]],
       ol: ["Numbering styles", [["decimal", "1. Numbers", "1. item"], ["paren", "1) Numbers with a bracket", "1) item"], ["alpha", "a. Letters", "a. item"], ["roman", "i. Roman numerals", "i. item"]]],
     };
     //: The selected lines (or the caret's) restyled through the editor's own box, one undo step.
@@ -1606,7 +1616,8 @@
       for (const [md, [label, rows]] of Object.entries(MENUS)) {
         const button = document.querySelector(`#doc-toolbar [data-md="${md}"]`);
         if (!button || button.nextElementSibling?.classList.contains("doc-list-styles")) continue;
-        const wrap = kebabMenu(rows.map(([style, words, example]) => ({ label: words, title: example, run: () => apply(style) })), label);
+        const wrap = kebabMenu(rows.map(([style, words, example]) => ({ label: words, title: example, run: () => apply(style) })), appName.fill(label));
+        for (const el of wrap.querySelectorAll("[aria-label]")) { el.dataset.sayLabel = label; if (el.title) el.dataset.sayTitle = label; }
         wrap.classList.add("doc-list-styles"); wrap.querySelector?.(".ph-dots-three")?.classList.replace("ph-dots-three", "ph-caret-down");
         button.after(wrap);
       }

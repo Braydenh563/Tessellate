@@ -9,17 +9,14 @@ its dates, links, views, length, properties and tags; a click still opens the
 note's popup, whose info line carries the same dates.
 """
 
-import json
 import re
-import shutil
-import subprocess
 from pathlib import Path
 
-import pytest
 from tests._design import design_text
 from tests._js_scope import gc_frame, canvas_text
 from tests._guide import guide
 from tests._app_js import frontend_text, index_html_text, with_pieces
+from tests.test_graph_compose_1400 import _run
 
 ROOT = Path(__file__).resolve().parent.parent
 JS = ROOT / "frontend" / "js"
@@ -32,15 +29,6 @@ CSS = (ROOT / "frontend" / "css" / "graph-lazy.css").read_text(encoding="utf-8")
 def _function(text: str, name: str) -> str:
     start = re.search(rf"\nfunction {name}\(", text).start() + 1
     return text[start : text.index("\n}\n", start) + 2]
-
-
-def _run(script: str) -> object:
-    node = shutil.which("node")
-    if not node:
-        pytest.skip("node is not installed")
-    run = subprocess.run([node, "-e", script], capture_output=True, text=True, timeout=60)
-    assert run.returncode == 0, run.stderr
-    return json.loads(run.stdout)
 
 
 FACTS = (

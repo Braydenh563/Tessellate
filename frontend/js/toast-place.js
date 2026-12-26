@@ -81,9 +81,11 @@
 
   //: **Beside a floating panel, not on it.** With the panel's own switches under it a toast was ghosted there, its words
   //: lying over the panel's (the owner, 2026-12-23, the Appearance panel). No room to the left: it stays, and yields.
+  //: The Guide is such a panel in an overlay's clothes: its card is what counts (the owner, 2026-12-26: a notice lay on its
+  //: Send, and its close button could not be pressed).
   //: A minimised panel is hidden but keeps its box, so it no longer counts: the toast goes home to its corner.
   function beside(box, card) {
-    const lefts = all("[role=dialog]:not(.modal-overlay, [aria-modal=true], .hidden, [data-panel-min])").filter((r) => r && over(card, r)).map((r) => r[0]);
+    const lefts = all("[role=dialog]:not(.modal-overlay, [aria-modal=true], .hidden, [data-panel-min]), .sheet-modeless:not(.hidden, [data-panel-min]) > .sheet-card").filter((r) => r && over(card, r)).map((r) => r[0]);
     const to = Math.min(...lefts) - GAP;
     if (!lefts.length || to - (card[2] - card[0]) < GAP) return card;
     box.dataset.placed = "1";
@@ -102,7 +104,7 @@
     }
     //: A phone's sheet and the tour have their own rules (`toastYield`, `.is-above`); a native dialog has its own box (`toastHost`).
     const modal = dialog();
-    const elsewhere = modal ? innerWidth < 600 : document.querySelector("dialog:modal, [data-sheet][role=dialog]");
+    const elsewhere = innerWidth < 600 ? modal || document.querySelector("dialog:modal, [data-sheet][role=dialog]") : !modal && document.querySelector("dialog:modal");
     const cards = elsewhere ? [] : [...box.children].map(rect).filter(Boolean);
     if (cards.length) {
       const card = beside(box, [0, 1, 2, 3].map((i) => (i < 2 ? Math.min : Math.max)(...cards.map((r) => r[i]))));
@@ -120,15 +122,16 @@
     hold(box);
   }
 
-  //: Two frames on: the arriving card, or the page that just showed, is laid out.
+  //: Once the frame with the arriving card, or the page that just showed, is painted: read in a frame of its own beside what
+  //: the page was drawing, the rects laid all of it out there (75ms of a first Notes at 4x CPU).
   let due = false;
   function soon() {
     if (due) return;
     due = true;
-    afterFrames(() => {
+    afterFrames(() => setTimeout(() => {
       due = false;
       place();
-    });
+    }), 1);
   }
 
   //: Focus on the toast's own button leaves it where it is.

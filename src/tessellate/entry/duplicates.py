@@ -16,7 +16,8 @@ from __future__ import annotations
 import itertools
 import math
 import re
-from collections import Counter, defaultdict
+import threading
+from collections import Counter, OrderedDict, defaultdict
 from collections.abc import Iterator
 
 from sqlalchemy import select
@@ -38,7 +39,6 @@ MAX_SCAN = 5000
 
 
 _NON_WORD = re.compile(r"[^\w\s]")
-_SPACES = re.compile(r"\s+")
 #: A figure as it was written, whole: "0.7", "130/80", "31:20", "8". Split at its
 #: punctuation it left no word behind, so "Boiler pressure 0.7" and "Boiler
 #: pressure 0.8" scored 1.0 and were offered as one note to merge.
@@ -53,7 +53,11 @@ def _plain(text: str) -> str:
 
 def normalise(text: str) -> str:
     """Lowercase, strip punctuation and collapse whitespace."""
-    return _SPACES.sub(" ", _NON_WORD.sub(" ", _plain(text).lower())).strip()
+    return " ".join(_parts(_plain(text)))
+
+
+def _parts(plain: str) -> list[str]:
+    return _NON_WORD.sub(" ", plain.lower()).split()
 
 
 def _prepare(text: str) -> tuple[str, frozenset[str]]:
@@ -64,9 +68,11 @@ def _prepare(text: str) -> tuple[str, frozenset[str]]:
     paid them n(n-1)/2 times over for n distinct texts (60 notes: 1,770 pairs,
     about 196 ms of a request that does nothing else).
     """
-    norm = normalise(text)
-    words = {word for word in norm.split() if len(word) > 1 and not word.isdigit()}
-    return norm, frozenset(words | _figures(text))
+    plain = _plain(text)
+    parts = _parts(plain)
+    words = {word for word in parts if len(word) > 1 and not word.isdigit()}
+    words.update(_FIGURE.findall(plain))
+    return " ".join(parts), frozenset(words)
 
 
 def _figures(text: str) -> set[str]:
@@ -80,7 +86,7 @@ def another_reading(a: str, b: str) -> bool:
     return normalise(_FIGURE.sub(" ", _plain(a))) == normalise(_FIGURE.sub(" ", _plain(b)))
 
 
-def _score(left: tuple[str, frozenset[str]], right: tuple[str, frozenset[str]]) -> float:
+def _score(left: tuple[str | int, frozenset], right: tuple[str | int, frozenset]) -> float:
     if left[0] == right[0]:
         return 1.0
     a, b = left[1], right[1]
@@ -96,6 +102,11 @@ def similarity(a: str, b: str) -> float:
     eggs" and "eggs and milk" are the same shopping list.
     """
     return _score(_prepare(a), _prepare(b))
+
+
+def _rarest_first(counts: Counter) -> dict[str, int]:
+    """Each word's place in the one order, ranked once: a (count, word) key built per word per note was a third of the scan."""
+    return {word: at for at, word in enumerate(sorted(counts, key=lambda word: (counts[word], word)))}
 
 
 def _similar_pairs(
@@ -119,6 +130,7 @@ def _similar_pairs(
     index: dict[str, list[int]] = defaultdict(list)
     first_with_text: dict[str, int] = {}
     bound = 2 * threshold / (1 + threshold)
+    rank = _rarest_first(document_frequency)
     for i in sorted(range(len(prepared)), key=lambda n: (len(prepared[n][1]), n)):
         norm, words = prepared[i]
         candidates: set[int] = set()
@@ -126,7 +138,7 @@ def _similar_pairs(
             candidates.add(first_with_text[norm])  # the same text: 1.0, even with no words
         else:
             first_with_text[norm] = i
-        ordered = sorted(words, key=lambda word: (document_frequency[word], word))
+        ordered = sorted(words, key=rank.__getitem__)
         size = len(ordered)
         probe = size - math.ceil(threshold * size - 1e-9) + 1
         for word in ordered[: max(probe, 0)]:
@@ -362,17 +374,16 @@ def find_duplicates(
     Private notes are excluded: reporting one as a duplicate would reveal both
     that it exists and roughly what it says.
     """
-    entries = list(
-        session.scalars(
-            select(Entry)
-            .where(
-                Entry.is_deleted == False,  # noqa: E712
-                Entry.is_private == False,  # noqa: E712
-            )
-            .order_by(Entry.id)
-            .limit(MAX_SCAN)
+    #: The four columns a group shows, not whole notes: hydrating 2,000 of them was a tenth of the scan.
+    entries = session.execute(
+        select(Entry.id, Entry.content, Entry.created_at, Entry.tags)
+        .where(
+            Entry.is_deleted == False,  # noqa: E712
+            Entry.is_private == False,  # noqa: E712
         )
-    )
+        .order_by(Entry.id)
+        .limit(MAX_SCAN)
+    ).all()
 
     # Union-find, so three notes that each match the others become one group of
     # three rather than three overlapping pairs the user has to reconcile; the
@@ -381,7 +392,7 @@ def find_duplicates(
     prepared = [_prepare(entry.content) for entry in entries]
     roots, top = _groups(len(entries), _scan_blocks(prepared, threshold))
 
-    grouped: dict[int, list[Entry]] = {}
+    grouped: dict[int, list] = {}
     for entry, group in zip(entries, roots):
         grouped.setdefault(group, []).append(entry)
 
@@ -410,6 +421,32 @@ def find_duplicates(
 
 #: How many of the newest notes a save compares itself against (no model).
 SAVE_SCAN = 500
+#: A note longer than this is prepared again at each save, so the kept words stay a few MB.
+KEPT_TEXT_CHARS = 8_000
+
+#: The last notes compared: each save read the same 500 again and prepared them again, 43% of a
+#: save at 2,000 notes (L-general-6366). Only this process's own hashes are kept, of the text
+#: and of its words, so a note made private later has left nothing here that can be read.
+_kept: OrderedDict[int, tuple[int, frozenset[int]]] = OrderedDict()
+_kept_lock = threading.Lock()
+
+
+def _prepare_saved(text: str) -> tuple[int, frozenset[int]]:
+    """`_prepare` in hashes, which `_score` compares just as it does words."""
+    key = hash(text)
+    with _kept_lock:
+        found = _kept.get(key)
+        if found is not None:
+            _kept.move_to_end(key)
+            return found
+    norm, words = _prepare(text)
+    made = hash(norm), frozenset(map(hash, words))
+    if len(text or "") <= KEPT_TEXT_CHARS:
+        with _kept_lock:
+            _kept[key] = made
+            while len(_kept) > 2 * SAVE_SCAN:
+                _kept.popitem(last=False)
+    return made
 
 
 def closest(session: Session, entry: Entry, threshold: float = DEFAULT_THRESHOLD) -> tuple[Entry, float] | None:
@@ -418,16 +455,17 @@ def closest(session: Session, entry: Entry, threshold: float = DEFAULT_THRESHOLD
     A private note neither matches nor is matched, as in `find_duplicates`."""
     if entry.is_private:
         return None
-    mine = _prepare(entry.content)
-    best: tuple[Entry, float] | None = None
-    others = session.scalars(
-        select(Entry)
+    mine = _prepare_saved(entry.content)
+    best: tuple[int, float] | None = None
+    others = session.execute(
+        select(Entry.id, Entry.content)
         .where(Entry.id != entry.id, Entry.is_deleted == False, Entry.is_private == False)  # noqa: E712
         .order_by(Entry.id.desc())
         .limit(SAVE_SCAN)
     )
-    for other in others:
-        score = _score(mine, _prepare(other.content))
+    for other_id, content in others:
+        score = _score(mine, _prepare_saved(content))
         if score >= threshold and (best is None or score > best[1]):
-            best = (other, score)
-    return best
+            best = (other_id, score)
+    other = session.get(Entry, best[0]) if best else None
+    return (other, best[1]) if other is not None else None

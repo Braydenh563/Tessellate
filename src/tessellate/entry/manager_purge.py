@@ -621,7 +621,7 @@ def validate_attachment_filename(name: str) -> str:
     This is the *label* a person sees and renames, `stored_name` (a random
     uuid) is what the disk and every path on disk actually use, and never
     changes here. That split is what makes this a strict reject-and-explain
-    check rather than `routes_files.safe_filename`'s silent rewrite: nothing
+    check rather than `core.exports_folder.export_filename`'s silent rewrite: nothing
     here is ever written to a filesystem path, so there is no "make it safe"
     fallback to reach for, only "tell the user why their name didn't work."
 
@@ -652,7 +652,7 @@ def validate_attachment_filename(name: str) -> str:
         raise ValueError("Filenames can't start with a dot.")
     stem = cleaned.split(".", 1)[0].strip().upper()
     if stem in _RESERVED_WINDOWS_NAMES:
-        raise ValueError(f"'{cleaned}' is a reserved system name and can't be used.")
+        raise ValueError(f"“{cleaned}” is a reserved system name and can't be used.")
     return cleaned
 
 
@@ -678,7 +678,7 @@ def rename_attachment(session: Session, attachment: Attachment, new_filename: st
         Attachment.entry_id == attachment.entry_id, Attachment.id != attachment.id
     )
     if cleaned in session.scalars(names):
-        raise FileExistsError(f"'{cleaned}' is already used on this note.")
+        raise FileExistsError(f"“{cleaned}” is already used on this note.")
     if cleaned != attachment.filename:
         attachment.filename = cleaned
         log_action(session, "renamed", "entry", attachment.entry_id, f"renamed a file to {cleaned}")

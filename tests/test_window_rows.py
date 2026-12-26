@@ -188,7 +188,7 @@ document.activeElement = list.kids[59];                                         
 list.kids[58].tabIndex = 0;                                                      // far, but the one Tab stop
 io.cb([]);                                                                       // a scroll event arms the settle timer
 const before = list.kids.filter((k) => !k.classList.contains('row-shell')).length;
-timers.splice(0).forEach((fn) => fn());
+timers.splice(0).forEach((fn) => fn()); frames.splice(0).forEach((fn) => fn());  // the timer waits for a frame, then folds
 const after = list.kids.map((k, i) => (k.classList.contains('row-shell') ? -1 : i)).filter((i) => i >= 0);
 process.stdout.write(JSON.stringify({
   before, after, height: heights.get(46), shellStyle: list.kids[45].style.cssText, hidden: list.kids[45].attrs['aria-hidden'],

@@ -97,10 +97,10 @@ def test_7_chat_sidebar_search_is_the_quiet_inset():
 
 def test_8_library_sections_grow_into_their_ring_room():
     """Padding with a negative margin nets zero only if the box widens."""
-    css = _css("library-lazy.css")
-    body = _body(css, ".tab-page > .library-view-section")
-    assert "width: calc(100% + 2 * var(--ring-room))" in body
-    assert "max-width: calc(var(--content-max) + 2 * var(--ring-room))" in body
+    # On the right the room is the gutter's (L-ui-modernisation-6953, one frame for every page).
+    body = _css("00-tokens-shell.css").split(".tab-page > #library-view-whiteboard:not(.wb-fullscreen) {", 1)[1].split("}", 1)[0]
+    assert "width: calc(100% + var(--ring-room) + var(--page-gutter))" in body
+    assert "max-width: calc(var(--content-max) + var(--ring-room) + var(--page-gutter))" in body
 
 
 def test_9_settings_peek_is_beside_the_title_not_among_the_utilities():
@@ -140,7 +140,7 @@ def test_13_reminder_facts_are_one_line_of_equal_chips():
     body = js[js.index("function reminderItem(") : js.index("function reminderTarget(")]
     assert body.count("reminder-facts") == 1, "the date, repeat, alert and note share one line"
     assert 'chip(`ph:flag ${reminder.priority === "high"' not in body, "the flag before the words already says high"
-    assert '"High priority. "' in body, "the words stay for a screen reader"
+    assert '"High priority" : "Low priority"' in js, "said in words, never by the flag's colour alone"
     chips = _body(_css("reminders-lazy.css"), "#reminder-groups .reminder-facts > .chip")
     assert "border: 0" in chips and "background: none" in chips and "font-size: inherit" in chips
 
@@ -179,8 +179,9 @@ def test_15_a_dock_title_is_a_count_not_the_tab_name_again():
         for needle in needles:
             assert needle in _js(name), f"{name} no longer writes {needle}"
     html = (ROOT / "frontend" / "index.html").read_text(encoding="utf-8")
-    # The Timeline and the Graph have a count chip beside the title already: the title stays for a screen reader only.
-    assert '<h2 class="visually-hidden">Timeline</h2>' in html and '<h2 class="visually-hidden">Graph</h2>' in html
+    # The Graph has a count chip beside the title already: the title stays for a screen reader only. The Timeline's
+    # count is its title (L-ui-modernisation-6953), as in the Library.
+    assert '<h2 id="timeline-count" class="dock-chip">' in html and '<h2 class="visually-hidden">Graph</h2>' in html
 
 
 def test_boot_win_the_inline_action_form_lives_with_its_one_caller():

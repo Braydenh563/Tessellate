@@ -208,9 +208,11 @@ div.screensaver-fades { position: absolute; inset: 0; }
 .screensaver-lattice { position: absolute; z-index: -1; inset: -100%; width: 300%; height: 300%; pointer-events: none; }
 
 /* The size chosen for the time: the words alone, so the box they stand in is measured round them. */
-.screensaver[data-size="small"] :is(.screensaver-hours, .screensaver-date) { zoom: 0.75; }
+.screensaver[data-size="small"] .screensaver-hours,
+.screensaver[data-size="small"] .screensaver-date { zoom: 0.75; }
 
-.screensaver[data-size="large"] :is(.screensaver-hours, .screensaver-date) { zoom: 1.5; }
+.screensaver[data-size="large"] .screensaver-hours,
+.screensaver[data-size="large"] .screensaver-date { zoom: 1.5; }
 
 /* The app's mark over a scene or beside a saver's clock; on black it is kept low. */
 .screensaver-mark { justify-self: end; margin-bottom: var(--space-1); }

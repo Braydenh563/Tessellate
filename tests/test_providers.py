@@ -525,7 +525,6 @@ def test_an_unreachable_server_raises_the_error_the_routes_already_catch(openai_
     """`OllamaError` IS the neutral error, aliased. Every `except OllamaError`
     in the routes was written to mean "the AI backend failed", and a new parent
     class would have quietly stopped them firing for the second provider."""
-    import requests
 
     capture_post.queue.append(FakeResponse(status=500, text="boom"))
     with pytest.raises(OllamaError):
@@ -898,7 +897,7 @@ def test_http_error_names_the_memory_case():
         "big-model",
     )
     assert "more system memory" in message
-    assert "smaller quantisation" in message
+    assert "smaller version" in message
 
 
 def test_an_empty_500_body_still_says_something_useful():
@@ -937,7 +936,7 @@ def test_a_4xx_with_no_body_gets_no_invented_advice():
 def test_http_error_reads_a_non_json_body():
     message = describe_http_error(_http_error(404, text="model 'ghost' not found"), "ghost")
     assert "not found" in message
-    assert "Pull it first" in message
+    assert "Download it first" in message
 
 
 # --- a model that invents a synonym for a real tool's verb ---------------------

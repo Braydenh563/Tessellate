@@ -68,7 +68,7 @@ def _overview_in_other_words(text: str) -> bool:
 
 #: What turns a capability question into a request: an object of its own.
 _REQUEST = lazy_compile(
-    r"\b(?:for|about|abt|regarding|mentioned|wrote|written|called|named|that says|me to|this note|these|those)\b|\bthe (?:\w+ )?note\b"
+    r"\b(?:for|about|abt|regarding|mentioned|wrote|written|called|named|that says|me to|remind me (?:what|when|where|who|whose|which|why|how (?:much|many|long|far|old|often))|this note|these|those)\b|\bthe (?:\w+ )?note\b"
     r"|\bmy (?!notes?\b|history\b|files?\b|reminders\b|stuff\b|things\b)|\"|“",
     re.I,
 )

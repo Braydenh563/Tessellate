@@ -100,8 +100,8 @@
         : {
             label: entry.is_private ? "ph:lock-open Make readable" : "ph:lock Make private",
             title: entry.is_private
-              ? "Decrypt: search and Atlas can use it"
-              : "Encrypt, and keep out of search",
+              ? "Search and Atlas can use it again"
+              : "Lock it, and keep it out of search",
             run: () => toggleEntryPrivacy(entry),
           },
       {
@@ -122,6 +122,7 @@
             entry.title || noteNamePlain(entry.content, 80)
           )),
       },
+      ...fillEntryMenu.follow(entry),
       {
         label: "ph:clock-counter-clockwise History",
         title: "Earlier versions of this note", description: "See earlier versions of this note, and put one back",
@@ -214,7 +215,7 @@
       //: every act the AI does, so Similar, Add context (Atlas may refile it) and
       //: Continue thought live here, not in Connect or Add.
       { label: "ph:approximate-equals Similar notes", run: () => toggleRelated(entry) },
-      { label: "ph:plus Add context", title: "Append detail: Atlas may refile it",
+      { label: "ph:plus Add context", title: "Add detail. Atlas may refile it",
         run: () => {
           inlineAction = inlineActionIs(entry.id, "context") ? null : { id: entry.id, kind: "context" };
           renderEntries();
@@ -396,7 +397,7 @@
     //: The Connect rows that send the note somewhere else join it; the rest of Connect is links and places.
     const shareWords = ["Add to a document", "Add to a board or map", "Expand into a document", "Copy wiki link", "Copy app link"];
     //: Done to the note, not ways to send it out: a Manage group with Select (L-ui-modernisation-332).
-    const manage = topLevel.filter((item) => ["Duplicate", "Make private", "Make readable", "Private in this space", "History"].some((w) => item.label.endsWith(` ${w}`)));
+    const manage = topLevel.filter((item) => ["Follow along", "Duplicate", "Make private", "Make readable", "Private in this space", "History"].some((w) => item.label.endsWith(` ${w}`)));
     const share = topLevel.filter((item) => ![select, move, headings, connections, ...manage].includes(item));
     const shareLinks = connectItems.filter((item) => shareWords.some((word) => item.label.endsWith(` ${word}`)));
     const connect = connectItems.filter((item) => !shareLinks.includes(item));
@@ -481,6 +482,12 @@
     }
   };
 
+  //: A note with steps in it opens them one at a time (follow-along.js).
+  fillEntryMenu.follow = (entry) => {
+    const row = { label: "ph:list-numbers Follow along", title: "Its steps one at a time, in large type", run: () => ensureModule.follow("note", entry.id) };
+    return noteIsMeeting.steps(entry) ? [row] : [];
+  };
+
   fillEntryMenu.headingCount = function (entry) {
     const titled = entry.title ? 1 : 0;
     if (entry.content_truncated) return Math.max(0, (entry.heading_count ?? 0) - titled);
@@ -556,11 +563,11 @@
     if (makingPrivate) {
       const ok = (await confirmDialog(
         "Make this note private?\n\n" +
-          "It gets encrypted with a key derived from your password, so it stays " +
-          "unreadable in the database, in backups, and to anyone without that " +
+          "It is locked with your password, so it stays " +
+          "unreadable on disk, in backups, and to anyone without that " +
           "password.\n\n" +
           "It also stops appearing in search and stops being given to Atlas.\n\n" +
-          "There is no recovery: if you forget your password this note is gone."
+          "If you forget your password, only a recovery key opens this note again."
       ));
       if (!ok) return;
     }
@@ -576,7 +583,7 @@
         await refreshEntries([entry.id]);
       };
       pushUndo(makingPrivate ? "Made a note private" : "Made a note readable", setPrivacy(!makingPrivate), setPrivacy(makingPrivate));
-      toast(makingPrivate ? "Note encrypted." : "Note is readable again.");
+      toast(makingPrivate ? "Note made private." : "Note is readable again.");
       await refreshEntries([entry.id]);
       if (makingPrivate) await offerFreshBackup(entry.created_at);
     } catch (error) {

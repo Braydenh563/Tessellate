@@ -11,7 +11,6 @@ from __future__ import annotations
 
 import json
 
-import pytest
 from sqlalchemy import text
 
 from tessellate.core import crypto, vault
@@ -37,15 +36,6 @@ def _asked(client) -> list[str]:
     items = client.get("/library").json()
     items = items.get("items", items) if isinstance(items, dict) else items
     return [i["preview"] for i in items if i.get("kind") == "activity" and i["title"].startswith("Asked")]
-
-
-@pytest.fixture
-def open_vault(session):
-    vault.close()
-    vault.create(session, "test-passphrase")
-    session.commit()
-    yield
-    vault.close()
 
 
 def test_the_question_is_sealed_at_rest_and_readable_unlocked(ai_client, fake_ollama, session, open_vault):

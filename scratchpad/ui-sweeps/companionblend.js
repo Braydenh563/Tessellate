@@ -7,7 +7,7 @@
 // coming off until 300ms later, against the fastest while it ran. A cut that
 // snaps moves a part further in one frame than the act ever does.
 // Env: BASE, LOOK (feminine), ACTS (wave,hop,stretch,scratch,yawn),
-// AT (fraction of the act, 0.4). Exits 1 when the cut moves faster than
+// AT (fraction of the act, 0.4), WRITTEN=1 (the page written to just before each cut). Exits 1 when the cut moves faster than
 // 1.5 times the act's own fastest, plus 0.05px/ms.
 // The arm's `atl-arm-probe` is an empty group the rig reads the CSS pose
 // off; it is never drawn, and its box jumps the frame the act's rule goes
@@ -56,7 +56,7 @@ const { boot } = require('./lib.js');
   for (let i = 0; i < Number(process.env.CUTS ?? 0); i++) cuts.push([pool[Math.floor(rand() * pool.length)], +(0.2 + rand() * 0.75).toFixed(2)]);
   for (const [act, atPhase] of cuts) {
     await still();
-    await page.evaluate((px) => { window.__inject = px; }, Number(process.env.INJECT || 0));
+    await page.evaluate(([px, written, late]) => { window.__inject = px; window.__written = written; window.__late = late; }, [Number(process.env.INJECT || 0), process.env.WRITTEN === '1', Number(process.env.LATE || 0)]);
     const r = await page.evaluate(([act, at]) => new Promise((done) => {
       const buddy = document.getElementById('nm-buddy');
       const parts = [...buddy.querySelectorAll('.nmb-arm:not(.atl-arm-probe), .nm-buddy-char, .atl-lw-lower, .atl-layer-body')];
@@ -79,18 +79,29 @@ const { boot } = require('./lib.js');
         const now = ts || performance.now();
         if (!cut && now >= cutAt) {
           cut = now;
-          nameMarkBuddyAct('');
-          const next = read();
-          // INJECT=<px>: a one-frame snap of the right arm on the first frame after the cut, to show the check can fail.
-          const inj = Number(window.__inject || 0);
-          if (inj) { const a = buddy.querySelector('.nmb-arm-r.atl-rigged'); a.style.translate = `0 ${inj}px`; requestAnimationFrame(() => { a.style.translate = ''; }); }
-          const next2 = inj ? read() : next;
-          const j0 = jump(last, next2) / Math.max(8, now - lastAt);
-          if (j0 > after) whoMax = 'cutframe ' + who;
-          after = Math.max(after, j0);
-          last = next2;
-          lastAt = now;
-          requestAnimationFrame(step);
+          // Ended after this frame's layout, as the app ends an act (`nmb.afterClean`): called from the frame callback
+          // instead, a page write in the 100ms before it made the hand-over skip its ease (`nmb.written`) and the hop
+          // read 20px in one frame (CI, 2026-12-26). WRITTEN=1 stamps such a write before every cut.
+          if (window.__written) nmb.pageAt = performance.now();
+          // LATE=<ms>: the hand-over that many ms after the cut, to show a late one is not read as a jump.
+          const handOver = (fn) => (window.__late ? setTimeout(() => nmb.afterLayout(fn), window.__late) : nmb.afterLayout(fn));
+          handOver(() => {
+            // The boxes read here are drawn at this frame's time. When the callback lands a frame or more after the
+            // cut (a busy runner), the act has run on all the while: its own 7.5px over 44ms was read as one 16ms frame.
+            const shownAt = document.timeline.currentTime ?? now;
+            nameMarkBuddyAct('');
+            const next = read();
+            // INJECT=<px>: a one-frame snap of the right arm on the first frame after the cut, to show the check can fail.
+            const inj = Number(window.__inject || 0);
+            if (inj) { const a = buddy.querySelector('.nmb-arm-r.atl-rigged'); a.style.translate = `0 ${inj}px`; requestAnimationFrame(() => { a.style.translate = ''; }); }
+            const next2 = inj ? read() : next;
+            const j0 = jump(last, next2) / Math.max(8, shownAt - lastAt);
+            if (j0 > after) whoMax = 'cutframe ' + who;
+            after = Math.max(after, j0);
+            last = next2;
+            lastAt = shownAt;
+            requestAnimationFrame(step);
+          });
           return;
         }
         const next = read();

@@ -50,7 +50,7 @@ from tessellate.core.extras_translate_data import (
     TRANSLATE_PAIR_EXTRA,  # noqa: F401 (re-exported)
 )
 
-from tessellate.core import bundled, bundled_extras, egress, extra_downloads, jobs, ocr, ocr_packs, parse_guard
+from tessellate.core import bundled, bundled_extras, diskspace, egress, extra_downloads, jobs, ocr, ocr_packs, parse_guard
 from tessellate.core.extras_bundles import BUNDLES, BUNDLES_BY_ID
 from tessellate.core.extras_pip import _pip_reason
 from tessellate.core.subproc import NO_WINDOW
@@ -496,6 +496,7 @@ def _status_row(extra: Extra) -> dict:
     return {
         "id": extra.id,
         "label": extra.label,
+        "says": vars(extra)["label"],  # as it is written, so the page can show either name (names.js)
         "enables": extra.enables,
         "size": extra.size,
         "caveat": _caveat(extra, installed),
@@ -899,7 +900,7 @@ def _run_uninstall(extra: Extra) -> None:
         _state.step = (
             f"{extra.label} removed: restart Tessellate to free it."
             if code == 0
-            else _pip_reason(_state.log, f"pip exited with code {code}")
+            else _pip_reason(_state.log, f"Removing it stopped with error {code}")
         )
     except (OSError, subprocess.SubprocessError):
         # The exception text can carry a filesystem path or other local detail,
@@ -966,7 +967,8 @@ def _requirements_path() -> Path:
 #: an install used to take whatever PyPI's newest release was that day.
 #: The floor is the release current on 2026-11-21 (read from PyPI), the cap
 #: the next major, or the next minor for a 0.x project, as requirements.txt
-#: caps its own; fastembed's bound is requirements.txt's. A constraint, not
+#: caps its own (llama-cpp-python is one lower: see LLAMA_WHEEL_HASHES);
+#: fastembed's bound is requirements.txt's. A constraint, not
 #: a requirement, so it bounds the package wherever it is pulled in and the
 #: extra's `packages` stay names. The hashed locks (L-world-class-691,
 #: requirements/extras, scripts/lock_extras.py) are resolved against them.
@@ -981,7 +983,7 @@ EXTRA_BOUNDS = (
     "pytesseract>=0.3.13,<0.4",
     "rapidocr>=3.10,<4",
     "opencv-python-headless>=5.1,<6",
-    "llama-cpp-python>=0.3.37,<0.4",
+    "llama-cpp-python>=0.3.36,<0.4",
     "sherpa-onnx>=2.0,<3",
     "sentence-transformers>=6.3,<7",
     "torch>=2.15,<3",
@@ -1169,6 +1171,7 @@ def _run_install(extra: Extra, reinstall: bool = False) -> None:
             # 2 GB), kept after a finished install and after a stopped one.
             "--no-cache-dir",
             *_frozen_target_args(),
+            *extra.pip_args,
             # Every package, with its dependencies, comes from the lock and must match its hashes
             # (L-world-class-691): a file swapped on the index after the lock was written fails here.
             "--require-hashes",
@@ -1201,7 +1204,7 @@ def _run_install(extra: Extra, reinstall: bool = False) -> None:
         code = process.wait()
         _state.outcome = "completed" if code == 0 else "failed"
         if code != 0:
-            _state.step = _pip_reason(_state.log, f"pip exited with code {code}")
+            _state.step = _pip_reason(_state.log, f"The install stopped with error {code}")
         elif extra.id == "ocr":
             _install_ocr_binary(extra)
         else:
@@ -1242,13 +1245,17 @@ def _run_download_install(extra: Extra, reinstall: bool = False) -> None:
     except extra_downloads.DownloadFailed as exc:
         _state.outcome = "failed"
         _state.step = extra_downloads.reason(exc.code, extra.label)
-    except OSError:
+    except OSError as exc:
         # A socket or disk error: the detail can carry a path, so it goes to
         # the log and the caller gets the fact (the CodeQL shape the pip
         # workers above already follow).
         _logger.exception("Couldn't download %s", extra.label)
         _state.outcome = "failed"
-        _state.step = "Couldn't download it: check the connection, or see Settings, Logs for why."
+        _state.step = (
+            f"{extra.label}: this computer has run out of disk space, so nothing was kept. Free some space, then try again."
+            if diskspace.out_of_space(exc)
+            else "Couldn't download it: check the connection, or see Settings, Logs for why."
+        )
     finally:
         if _state.cancelled:
             _state.outcome = "cancelled"

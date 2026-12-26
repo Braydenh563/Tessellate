@@ -29,6 +29,7 @@ from __future__ import annotations
 import itertools
 import json
 import logging
+import re
 import threading
 import time
 from collections.abc import Callable, Iterator
@@ -362,6 +363,10 @@ def current_stopped() -> bool:
 STOPPED_DONE = json.dumps({"type": "done", "stopped": True}) + "\n"
 
 
+#: An event that puts words in front of the person, by its type (every stream writes `type` first).
+_WORDS_LINE = re.compile(r'\{"type": "(?:answer|answer_final|delta|error)"')
+
+
 def tracked_stream(
     kind: str,
     label: str,
@@ -389,10 +394,13 @@ def tracked_stream(
                         line = next(source)
                     except StopIteration:
                         break
-                said = narrator(line)
-                if said and job.run is not None:
-                    job.run.say(said)
-                yield line
+                #: Stop cuts the model's connection, which reads as a model that died: the words that step comes back with
+                #: are an answer written in its place (L-chat-3659), so they are not sent. What was written stays.
+                if not (job.stopped and _WORDS_LINE.match(str(line))):
+                    said = narrator(line)
+                    if said and job.run is not None:
+                        job.run.say(said)
+                    yield line
                 if job.stopped:
                     if stopped_line and not str(line).startswith('{"type": "done"'):
                         yield stopped_line

@@ -283,7 +283,8 @@ function noMatchHint(box) {
     : odd
     ? `No filter reads ${odd}. Try tag:, cat:, title:, on:, before:, after:, has:, kind: or is:.`
     : bad
-    ? `No filter named is:${bad}. Try is:favourite, is:private, is:linked, is:draft, is:untagged, is:untitled or is:review.`
+    ? `No filter named is:${bad}. Try ${new Intl.ListFormat("en-GB", { type: "disjunction" })
+        .format(NOTE_FLAGS.filter((f) => !/^(pinned|favou?rites|favorite|starred|drafts)$/.test(f)).map((f) => `is:${f}`))}.`
     : parsed?.engine.length && noteEngine.notice ? noteEngine.notice
     : hidden ? `${line.dataset.was} Private notes are not searched (${hidden}). Try is:private.` : line.dataset.was;
 }
@@ -310,8 +311,8 @@ function liveQueryBar(visible) {
   //: Up to ten pages of 50 are read; past that it says so rather than
   //: letting the count pass for the whole of a larger answer.
   count.textContent = parsed.engine.length > 0 && noteEngine.capped
-    ? `The first ${ids.length} notes that match this query, add words to narrow it`
-    : `${nounCount(ids.length, "note")} match this query`;
+    ? `The first ${ids.length} notes that match this search. Add words to narrow it.`
+    : `${nounCount(ids.length, "note")} match this search`;
   bar.replaceChildren(
     count,
     smallButton("ph:table Table", "These notes as a table, their properties as columns", () => openQueryTable(ids)),
@@ -335,7 +336,7 @@ async function loadSemanticEntries(asked, generation) {
   } catch (error) {
     if (generation !== _entriesLoadGeneration) return;
     noteEngine.semanticDown = true;
-    toast("Meaning search is not ready yet, so this list matches your words.", "info");
+    toast("Search by meaning is not ready yet, so this list matches your words.", "info");
     return _loadEntries();
   }
   //: The notebook's size before the list became the engine's answer, for "N of M".
@@ -370,7 +371,7 @@ function undoDraft() {
   } else putDraftBack(previous);
   $("draft-status").classList.remove("error");
   $("draft-status").textContent = "Went back to the previous version.";
-  announce("Restored the draft from before the last AI pass.");
+  announce("Restored the draft from before the last AI change.");
 }
 
 //: The writing room's buttons (moved from wiring.js, gzip budget): wired when the Notes pane is built, which loads this file.
@@ -420,7 +421,7 @@ onSurface("notes", () => {
   });
   $("draft-add-source").addEventListener("click", async () => {
     if (draftSources.length >= DRAFT_MAX_SOURCES) {
-      setDraftStatus(`Six notes is the most one draft can be written from.`, true);
+      setDraftStatus(`One draft can be written from up to ${DRAFT_MAX_SOURCES} notes.`, true);
       return;
     }
     const entry = await pickEntryDialog("Which note should Atlas write from?");

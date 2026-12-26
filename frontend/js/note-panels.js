@@ -3,7 +3,7 @@
 // Moved out of notes-list.js on 2026-10-05 (the boot-script gzip budget,
 // ratchet in tests/test_static_compression.py): each opens only from a menu
 // item or a chip a person presses, so none of it is needed to draw the list.
-// Loaded on first use by `LAZY_MODULES.notePanels` (app.js), whose stand-ins
+// Loaded on first use by `LAZY_MODULES.notePanels` (lazy-entries.js), whose stand-ins
 // for `toggleRelated`, `toggleReferences`, `toggleFaded` and
 // `toggleNoteReminders` fetch this file and then call the real one; all four
 // are `async` and nobody reads what they return.
@@ -71,7 +71,7 @@
     row.appendChild(label);
     //: With no meaning engine the list is empty for a reason the person can fix.
     if (answer && !related.length && meaningEngineMissing()) {
-      label.textContent = "No similar notes found: the meaning engine is not ready.";
+      label.textContent = "No similar notes found: search by meaning is not ready.";
       const setup = document.createElement("button");
       setup.type = "button";
       setup.className = "ghost small";

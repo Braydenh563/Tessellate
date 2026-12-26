@@ -3,7 +3,6 @@
 
 from __future__ import annotations
 
-import pytest
 from sqlalchemy import select
 
 from tests._app_js import app_js_text
@@ -16,15 +15,6 @@ def test_sidebar_has_private_row_over_is_private():
     assert 'queryRow("ph:lock Private", (e) => e.is_private, "is:private"' in js
     helper = js.split("const queryRow = ", 1)[1][:400]
     assert "noteSearch === query" in helper and "filterNotesBy(query)" in helper
-
-
-@pytest.fixture
-def open_vault(session):
-    vault.close()
-    vault.create(session, "test-passphrase")
-    session.commit()
-    yield
-    vault.close()
 
 
 def test_make_all_private_seals_every_ordinary_note(client, session, open_vault):

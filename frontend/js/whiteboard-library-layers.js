@@ -225,7 +225,7 @@
       { label: "ph:arrow-square-in Move the selection here", run: () => wbMoveSelectionToLayer(layer.id) },
       layer.current
         ? { label: "ph:pencil-slash Stop drawing on it", title: "New things go on no layer", run: () => wbSetCurrentLayer(null) }
-        : { label: "ph:pencil-simple-line Draw on this layer", title: "New things go on it: its name is pressed", run: () => wbSetCurrentLayer(layer.id) },
+        : { label: "ph:pencil-simple-line Draw on this layer", title: "New things go on this layer", run: () => wbSetCurrentLayer(layer.id) },
       { label: "ph:selection-all Select what is on it", run: () => {
         clearWbSelection();
         for (const [kind, item] of wbNamedLayerItems(layer.id)) wbMultiSelection.add(wbMultiKey(kind, item.id));
@@ -291,7 +291,7 @@
       name.className = "wb-layer-name wb-named-layer-current";
       name.textContent = layer.name;
       name.setAttribute("aria-pressed", String(Boolean(layer.current)));
-      name.title = layer.current ? `Drawing on ${layer.name}; press for none` : `Draw on ${layer.name}`;
+      name.title = layer.current ? `Drawing on ${layer.name}. Press to stop drawing on it` : `Draw on ${layer.name}`;
       name.addEventListener("click", () => wbSetCurrentLayer(layer.current ? null : layer.id));
       if (layer.current) li.setAttribute("aria-current", "true");
       const count = document.createElement("span");

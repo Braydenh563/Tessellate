@@ -87,6 +87,54 @@
     } },
   };
 
+  //: **A list never drawn yet takes its usual row** (L-general-6500, 6501): measured from the drawn lists at 1440 and 390
+  //: (tests-e2e/specs/skeletons.spec.js). `[wide, narrow]`: height (0: to the window's foot), the least column (none: one),
+  //: the gaps, where the first row starts (x, y), a heading over the rows, and how many where the caller's count is short.
+  const ROW_SHAPES = {
+    "goals-list": [{ h: 151, min: 480, gap: 8 }, { h: 199, gap: 8 }],
+    "library-grid": [{ h: 94, min: 272, gap: 16, y: 32, n: 12 }, { h: 62, y: 44, n: 8 }],
+    "library-docs-list": [{ h: 224, min: 272, gap: 16, x: 4, y: 4 }, { h: 77, x: 4, y: 4 }],
+    "library-boards-grid": [{ h: 287, min: 272, gap: 16 }, { h: 62, y: 12 }],
+    "contacts-list": [{ h: 62 }, { h: 62 }],
+    "bookmark-list": [{ h: 60, y: 32 }, { h: 62, y: 44 }],
+    "skills-dashboard-list": [{ head: 40, h: 126, min: 272, gap: 12, row: 13, y: 64 }, { head: 44, h: 140, gap: 12, y: 68 }],
+    "contents-outline": [{ h: 0, min: 480, gap: 12, n: 2 }, { h: 0, n: 1 }],
+    "account-facts": [{ h: 39, n: 5 }, { h: 39, n: 5 }],
+    "persona-list": [{ h: 101 }, { h: 109 }],
+    "skill-list": [{ h: 65, n: 6 }, { h: 118 }],
+    "timeline-table-loading": [{ h: 36, gap: 1 }, { h: 36, gap: 1 }],
+    "timeline-calendar-loading": [{ h: 0, n: 1 }, { h: 0, n: 1 }],
+    "timeline-cal-loading": [{ h: 0, n: 1 }, { h: 0, n: 1 }],
+    "timeline-feed": [{ h: 99, x: 6, y: 6, gap: 1 }, { h: 99, x: 6, y: 6, gap: 1 }],
+    "reminder-groups": [{ head: 18, h: 59, y: 26 }, { head: 18, h: 59, y: 26 }],
+    "tasks-list": [{ h: 137, gap: 8 }, { h: 153, gap: 8 }],
+    "questions-list": [{ h: 90, gap: 8 }, { h: 90, gap: 8 }],
+    "promises-sides": [{ h: 165, min: 450, gap: 13 }, { h: 237, gap: 13 }],
+    "log-list": [{ h: 44, x: 8, y: 8 }, { h: 98, x: 8, y: 8 }],
+    "chat-suggest": [{ h: 38, w: 584, min: 240, gap: 8, x: 4, y: 4 }, { h: 44, w: 320, gap: 6, x: 4, y: 4 }],
+    "tool-list": [{ h: 39, gap: 4 }, { h: 53, gap: 4 }],
+    "backup-list": [{ h: 96, n: 1 }, { h: 185, n: 1 }],
+    "privacy-switches": [{ head: 61, h: 39, y: 61 }, { head: 109, h: 39, y: 109 }],
+  };
+  window.skeletonGuess = (list, count) => {
+    const shape = ROW_SHAPES[list.id]?.[innerWidth < 600 ? 1 : 0];
+    //: An empty list is not displayed (`:empty`), so a stand-in child gives it its width for the reading.
+    const stand = !list.firstChild && list.appendChild(document.createElement("li"));
+    //: A list as wide as what is in it (the chat's suggestions, centred) has no width of its own yet: `w`.
+    const wide = shape?.w ? Math.min(shape.w, list.parentElement.clientWidth) : list.clientWidth;
+    if (stand) stand.remove();
+    //: A list view of the Library's cards is another shape, and a list not laid out has no width to share.
+    if (!shape || !wide || (innerWidth >= 600 && /^library-(grid|docs-list|boards-grid)$/.test(list.id) && window.libraryView?.() === "list")) return null;
+    const { min, gap = 0, row = gap, x = 0, y = 0, head = 0, n = 0 } = shape;
+    const across = min ? Math.max(1, Math.floor((wide + gap) / (min + gap))) : 1;
+    const width = Math.round((wide - 2 * x - gap * (across - 1)) / across);
+    const tall = shape.h || Math.max(innerHeight / 3, Math.round(innerHeight - list.getBoundingClientRect().top - 16));
+    const boxes = head ? [[x, 0, wide - 2 * x, head]] : [];
+    const many = shape.h ? Math.max(count, n) : n; //: one to the window's foot has no more under it (the calendar drew eight, 6,184px)
+    for (let i = 0; i < many; i++) boxes.push([x + (i % across) * (width + gap), y + Math.floor(i / across) * (tall + row), width, tall]);
+    return boxes;
+  };
+
   //: A side column, when the window has room for one, and rows beside it.
   function tabSkeletonColumns(add, wide, side, row) {
     const two = matchMedia(wide).matches;
@@ -169,7 +217,7 @@
   //: it stands as tall as its boxes, or down to the foot of the window.
   function standTall(page, tall) {
     if (page.matches(".tab-page, .settings-section")) return;
-    page.style.minBlockSize = `${Math.round(tall || Math.max(0, innerHeight - page.getBoundingClientRect().top - 2 * parseFloat(getComputedStyle(document.documentElement).fontSize)))}px`;
+    page.style.minBlockSize = `${Math.round(tall || Math.max(0, innerHeight - page.getBoundingClientRect().top - 2 * prefs.rootPx()))}px`;
   }
   function drawLive(ph, page, spec, heights) {
     spec.live.forEach((part, i) => (page.querySelector(part).style.minHeight = heights[i] ? `${heights[i]}px` : ""));

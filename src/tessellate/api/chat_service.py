@@ -32,7 +32,7 @@ from tessellate.ai import (
     validate,
 )
 from tessellate.ai.grounding import ground_answer_sentences, support as grounding_support
-from tessellate.api import chat_people, chat_attach, chat_degrade, chat_items, chat_extra, chat_held, chat_layout, chat_pool, chat_service_parts, chat_turn_kind
+from tessellate.api import chat_people, chat_attach, chat_degrade, chat_items, chat_extra, chat_general, chat_held, chat_layout, chat_pool, chat_service_parts, chat_turn_kind
 from tessellate.ai import chat_directives, writing_guides
 from tessellate.core import activity, concurrency, deps, model_gate, private_turn, question_seal
 from tessellate.core.config import user_now
@@ -44,7 +44,7 @@ from tessellate.api.chat_pool import _Found, _chat_payload, _frame_matches, _win
 from tessellate.api.chat_recent import AGENT_SURFACE, ASK_SURFACE, _feature_for
 from tessellate.api.chat_agent import HEARTBEAT_SECONDS, with_dry_run, stop_when_gone, _agent_events, consent_events, _first_agent_event
 from tessellate.api.chat_said import MODEL_STOPPED_NOTE, _app_answers, _composed_lines, _in_notes, _late_panel, _newest_titles, _run_title, _save_ask_turn
-from tessellate.api import chat_service_scope, chat_service_composed, chat_turn, typed_line
+from tessellate.api import chat_service_scope, chat_service_composed, chat_turn, composer_choice, onebox, typed_line
 from tessellate.api.chat_turn import _chat_reply, _checks_grounding, _composes_offline, one_turn_models, one_turn_provider, _detect_intent, _facts_turn, _is_composing, _log_question, model_chips, unbacked, _note_with_hint, _notes_first, _relay_events, _trim_answer, _uncut, _verdicts, _why, _will_answer
 from collections.abc import AsyncIterator
 from tessellate.api.chat_service_retrieve import _resolve_plan, _worked_out, _from_records, _activity, _computed_answer, _recall_window, _search_notes, _retrieve_for, _rewind_as_of, _placed, _context_note, _context_notes, _retrieve_ranked  # noqa: F401
@@ -71,6 +71,7 @@ def _prepare(
     skip_search: bool = False,
     composed: bool = False, widen: int = 0,  # widen: Ask again reads more notes (E62, decision 75)
     said: tuple[str, ...] = (),  # this chat's earlier questions: its own saved chat is no match (L-chat-664)
+    for_model: bool = False, may_teach: bool = False, theirs: bool = False,  # a model writes the answer; it may be general knowledge (`chat_general`)
 ) -> dict:
     """The shared first half of both chat endpoints: retrieve entries,
     bump their usage counters, log the question, gather AI settings.
@@ -88,17 +89,20 @@ def _prepare(
     detected = _detect_intent(question, force_notes_intent, attached, attached_docs, attached_files, attached_boards)
     detected = _notes_first(session, question, detected)
     detected, stats = _computed_answer(session, question, detected, as_of, attached)
-    found = _Found(detected=detected, stats=stats, said=said)
+    found = _Found(detected=detected, stats=stats, said=said, for_model=for_model, theirs=theirs, unsearched=skip_search)
     #: `skip_search`: the app's own reader has already answered this turn (a
     #: plan, a countdown, a quiz), so the search and the hydration of every
     #: hit (0.1 to 1 s on 300 notes) are not paid for an answer that ignores them.
     if not skip_search:
         _retrieve_ranked(session, question, found, attached, attached_notes_only, as_of, locale, composed, [*attached_docs, *attached_files, *attached_boards], widen)
+    held = bool(attached or attached_docs or attached_files or attached_boards)
+    chat_general.floored(session, question, found, held, as_of, widen)
     notes = _context_notes(session, found, attached, attached_docs, attached_files, attached_boards, as_of)
     #: Only the notes: a document or a file row has another table's id.
     _frame_matches(session, question, notes[: len(found.entries)], found.match_info, found.mode)
-    if not (attached or attached_docs or attached_files or attached_boards or skip_search) and found.stats is None and as_of is None:
+    if not (held or skip_search) and found.stats is None and as_of is None:
         notes = _with_sources(session, question, notes, found) + _window_documents(session, found)
+    notes = chat_general.settle(question, found, notes, held, as_of, may_teach)
     config = deps.get_config()
 
     _log_question(session, found, question, surface)
@@ -108,6 +112,7 @@ def _prepare(
 
 def blocking_turn(body: ChatRequest, session: Session) -> ChatResponse:
     _check_refs(session, body)
+    chat_turn.keep_composer_choice(body)
     reading = typed_line.begin(body, session)
     chat_service_scope.apply(session, body)
     _apply_open(session, body)
@@ -115,7 +120,7 @@ def blocking_turn(body: ChatRequest, session: Session) -> ChatResponse:
     said = chat_held.once(
         body, session, lambda: _held_turn(body, session).model_dump(),
         lambda text: ChatResponse(ai_response=text, raw_results=[], search_mode="command", ollama_running=False).model_dump(),
-        leads=(_BUSY_CAUSE, _OFF_CAUSE),
+        leads=(_BUSY_CAUSE, _OFF_CAUSE, composer_choice.CHOSEN_CAUSE),
     )
     return ChatResponse(**typed_line.said_once(said, reading, body.history, composer_ack.opened))
 
@@ -125,7 +130,7 @@ def _held_turn(body: ChatRequest, session: Session) -> ChatResponse:
         return _composed_chat(body, session)
     prepared = _prepare(
         session,
-        body.question,
+        chat_general.stands_for(body.question, body.question, chat_general.asked_before(body), chat_turn.model_may_run()),
         body.note_ids,
         attached_notes_only=body.attached_notes_only,
         document_ids=body.document_ids,
@@ -137,6 +142,7 @@ def _held_turn(body: ChatRequest, session: Session) -> ChatResponse:
         # Row 23: the same time travel the stream takes.
         as_of=body.as_of,
         locale=body.locale, widen=body.attempt, said=chat_items.said_by(body),
+        for_model=chat_turn.model_may_run(), may_teach=chat_general.may_teach(body),
     )
     #: This surface's own model, if one is set (model_manager.FEATURES).
     #: A view over the same manager, so everything downstream, the agent
@@ -150,8 +156,8 @@ def _held_turn(body: ChatRequest, session: Session) -> ChatResponse:
     if (plain := _capability_response(body, session, prepared, ollama_running, seen)) is not None:
         return plain
     conversational = not intent.needs_retrieval(prepared["intent"])
-    mode = _resolve_mode(body.mode)
     images_raw, images, image_context = seen
+    mode = chat_general.mode_for(prepared["intent"], _resolve_mode(body.mode), images_raw)
     #: A counted answer *is* an answer, and it does not need a model running to
     #: be one: which is the whole point of computing it. Without this the
     #: response would carry a correct sentence and simultaneously report that
@@ -217,6 +223,21 @@ _BUSY_CAUSE = "The AI did not answer in time, so this comes from your notes alon
 _OFF_CAUSE = "The AI is not running, so this comes from your notes alone."
 
 
+def _read_to_its_end(lines: Iterator[str]) -> tuple[dict, str]:
+    """A stream's last meta event and all it said."""
+    meta: dict = {}
+    said: list[dict] = []
+    for line in lines:
+        event = json.loads(line)
+        if event.get("type") == "meta":
+            meta = check_meta(event)  # the one shape the stream sends, read here the same way (L-chat-311)
+        elif event.get("type") == "answer":
+            said.append(event)
+    if any(event.get("tabled") for event in said):
+        meta["search_mode"] = "stats"  # read off the notebook's own tables, which needs no model
+    return meta, "".join(event.get("delta") or "" for event in said).strip()
+
+
 def _composed_chat(body: ChatRequest, session: Session) -> ChatResponse:
     """The non-streaming answer when no model runs: the stream's own turn (the
     composer, the counted answers, the slash commands), read to its end, under
@@ -228,25 +249,22 @@ def _composed_chat(body: ChatRequest, session: Session) -> ChatResponse:
     #: on the Ask surface, which is what "Ask again" reads back.
     req.use_tools = False
     lead = librarian.offline_message(req.ollama)
-    cause = _BUSY_CAUSE if lead == librarian.BUSY_MESSAGE else _OFF_CAUSE
-    meta: dict = {}
-    text: list[str] = []
+    cause = composer_choice.CHOSEN_CAUSE if body.composer_only else _BUSY_CAUSE if lead == librarian.BUSY_MESSAGE else _OFF_CAUSE
     commanded = _guarded_slash_lines(req)
-    for line in commanded if commanded is not None else _stream_lines(req):
-        event = json.loads(line)
-        if event.get("type") == "meta":
-            meta = check_meta(event)  # the one shape the stream sends, read here the same way (L-chat-311)
-        elif event.get("type") == "answer":
-            text.append(event.get("delta") or "")
+    meta, said = _read_to_its_end(commanded if commanded is not None else composer_choice.lines(body.composer_only, _stream_lines(req)))
     skip = ("ai_response", "answered_by", "ollama_running", "raw_results", "search_mode")
     fields = {k: meta[k] for k in ChatResponse.model_fields if k in meta and k not in skip}
     return ChatResponse(
-        ai_response=("" if meta.get("search_mode") == "stats" else f"{cause}\n\n") + "".join(text).strip(),
+        ai_response=("" if meta.get("search_mode") == "stats" else f"{cause}\n\n") + said,
         raw_results=[{"content": "", **row} for row in meta.get("raw_results") or []],  # a contact has no text, and a lean row leaves it out
         search_mode=meta.get("search_mode") or "keyword",
         ollama_running=False,
         **fields,
     )
+
+
+def _model_writes(req: _StreamRequest) -> bool:
+    return req.ollama.is_running() and not _app_answers(req, True)
 
 
 def _stream_prepare(req: _StreamRequest) -> dict:
@@ -267,6 +285,8 @@ def _stream_prepare(req: _StreamRequest) -> dict:
         early = None
     chat_turn_kind.person_by_kind(req, follow)
     searched, scoped, kept = chat_service_scope.read(req, follow, own)
+    by_model = _model_writes(req)
+    searched = chat_general.stands_for(req.question, searched, req.history, by_model, taken=(own, scoped))  # "show me an example" is the turn before's
     prepared = _prepare(
         req.session,
         searched,
@@ -289,6 +309,8 @@ def _stream_prepare(req: _StreamRequest) -> dict:
         skip_search=early is not None,
         composed=_app_answers(req, req.ollama.is_running()), widen=req.body.attempt,
         said=chat_items.said_by(req.body),
+        for_model=by_model, theirs=chat_general.carried(req.question, searched, req.history),
+        may_teach=chat_general.may_teach(req.body, req.skill, req.use_tools),
     )
     prepared.update(follow_on=follow, kept_frame=kept, early_events=early, charted=charted is not None, quiz_turn=_quiz_turn(early, charted))  # charted: chart_ask's reason
     return chat_pool.name_records(prepared, req.session, early)  # an app answer's notes are its records (the owner, 2026-12-13)
@@ -323,6 +345,7 @@ def _plan_turn(req: _StreamRequest, prepared: dict) -> _Turn:
     t.tools_only = t.tools_provider is not req.ollama
     t.composing = _is_composing(prepared, t.composed, t.ollama_running, t.tools_only)
     t.conversational = not intent.needs_retrieval(prepared["intent"])
+    req.mode = chat_general.mode_for(prepared["intent"], req.mode, req.images_raw)
     t.facts = _facts_turn(req, prepared, t)
     t.will_answer = t.facts or _will_answer(req, prepared, t)
     return t
@@ -355,6 +378,7 @@ def _choose_events(req: _StreamRequest, prepared: dict, t: _Turn) -> tuple:
         and (t.ollama_running or t.tools_only)
         and req.use_tools
         and intent.needs_retrieval(prepared["intent"])
+        and not req.drew  # answered from the settings, or by the app itself (`_first_events`), which no tool reads
     )
     if not can_agent:
         #: The composer's own words, said another way each chat (L-chat-393); a model's are its own.
@@ -372,6 +396,12 @@ def _choose_events(req: _StreamRequest, prepared: dict, t: _Turn) -> tuple:
     return chat_degrade.agent_or_notes(chain([first], agent_events), lambda: _plain_events(req, prepared, False)), None
 
 
+def _wrote_it(req: _StreamRequest, t: _Turn) -> bool:
+    """Whether the answer is a model's words, and not the engine's or the app's own (L-general-3110)."""
+    ours = req.drew or MODEL_STOPPED_NOTE in t.answer_text or t.exact_grounding is not None
+    return bool(not ours and t.answer_text and (t.ollama_running or t.tools_only))
+
+
 def _check_model_prose(req: _StreamRequest, prepared: dict, t: _Turn) -> Iterator[str]:
     """**The model proposes, the engine decides** (CHAT_PLAN decision 53): a
     model's plain answer passes the same validators as the engine's, so a
@@ -380,7 +410,7 @@ def _check_model_prose(req: _StreamRequest, prepared: dict, t: _Turn) -> Iterato
     stopped leaves the composed answer under MODEL_STOPPED_NOTE: the engine's
     words, not the model's."""
     #: No model and no tool fallback ran: the words are the engine's, dates read from rows (L-chat-299).
-    if MODEL_STOPPED_NOTE in t.answer_text or t.exact_grounding is not None or not t.answer_text or not (t.ollama_running or t.tools_only):
+    if not _wrote_it(req, t):
         return
     if not _checks_grounding(prepared, t.agentic, t.composing, t.conversational):
         return
@@ -437,7 +467,7 @@ def _unsaid_greeting(req: _StreamRequest, prepared: dict, t: _Turn) -> Iterator[
     A turn that already said what it is for (the Ask box's hint) asked no
     model, so nothing is unsaid."""
     if t.conversational and t.ollama_running and not t.answer_text.strip() and "hint" not in t.sent_kinds:
-        t.answer_text = _social_reply(req, prepared)
+        t.answer_text = chat_general.NOTHING_SAID if prepared["intent"] == intent.GENERAL else _social_reply(req, prepared)
         yield _event({"type": "answer", "delta": t.answer_text})
 
 
@@ -458,7 +488,7 @@ def _settle_turn(req: _StreamRequest, prepared: dict, t: _Turn) -> Iterator[str]
     if tail := why.web_failed_tail(t.web_failed, t.answer_text):
         t.answer_text += tail
         yield _event({"type": "answer", "delta": tail})
-    if t.answer_text and not (t.conversational and not grounding and (prepared["intent"] == intent.SMALLTALK or chat_extra.only_chat(req.question))):  # no Evidence chip under "hii" or "yeah" (owner 2026-12-13, 12-24)
+    if t.answer_text and not (t.conversational and not grounding and (prepared["intent"] in (intent.SMALLTALK, intent.GENERAL) or chat_extra.only_chat(req.question))):  # no Evidence chip under "hii" or "yeah" (owner 2026-12-13, 12-24), nor with nothing to show (1997)
         t.marks["done"] = time.perf_counter() - t.started
         yield _event({"type": "why", "lines": _why(req, prepared, grounding, t.composing, t.will_answer, t.tools_only, t.ollama_running, t.shape, t.marks, t.answer_text, t.web_failed)})
     yield _event({"type": "done"})
@@ -597,6 +627,7 @@ def stream_lines(body: ChatRequest, session: Session) -> AsyncIterator[str]:
     scope and open note applied, then the turn run on a worker thread and
     stopped when the browser goes."""
     _check_refs(session, body)
+    chat_turn.keep_composer_choice(body)
     if body.peek:
         body.answer_from = "notes"
     reading = typed_line.begin(body, session)
@@ -653,7 +684,25 @@ def _interactive_lines(req):  # noqa: ANN001, ANN202
 def _lines_for(req):  # noqa: ANN001, ANN202
     """A skill with no model is the composer's (O7, `_skill_lines`); every
     other turn is `_stream_lines`."""
-    return _skill_lines(req) if req.skill and not req.ollama.is_running() else _stream_lines(req)
+    return _skill_lines(req) if req.skill and not req.ollama.is_running() else composer_choice.lines(req.body.composer_only, onebox.lines(req, _stream_lines, _keep_app_turn))
+
+
+def _keep_app_turn(req: _StreamRequest, text: str, *, composed: bool) -> None:
+    """The Ask box keeps a turn the app's help answered as it keeps any other, with no note under it."""
+    if not req.body.notes_only or req.body.peek or not text.strip() or private_turn.active() or chat_service_parts.inside():
+        return
+    prepared = {"raw_results": [], "search_mode": "command", "when_phrase": "", "match_info": {}, "connected_ids": []}
+    _save_ask_turn(req.session, _in_full(req), text.strip(), prepared, [], composed=composed)
+
+
+def turn_lines(body: ChatRequest, session: Session) -> Iterator[str]:
+    """One turn for a box that is not Chat's (the Guide's, `api/onebox_guide.py`): the same parts and the same answer, listed
+    in Activity by the box that asked. Its slips are put right first, as Chat's are."""
+    reading = typed_line.begin(body, session)
+    req = _stream_request(body, session)
+    with model_gate.interactive():
+        lines = chat_service_parts.run(req, body, None, _stream_request, _lines_for) or _lines_for(req)
+        yield from typed_line.said(lines, reading, body.history, composer_ack.opened)
 
 
 def _answer_lines(req: _StreamRequest) -> Iterator[str]:

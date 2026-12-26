@@ -219,7 +219,8 @@
     if (!how) return null;
     const blocked = [...GC.gcOverlayBoxes(s, t), ...GC.gcCat.cardBoxes(s, t)];
     const scale = (b) => ({ left: b.left * k, right: b.right * k, top: b.top * k, bottom: b.bottom * k });
-    const inset = 4;
+    //: A fitted map's names keep to its clear band too (`gcFitRoom`); one panned or zoomed names up to the edge.
+    const inset = s.userZoomed ? 4 : Math.max(4, (s.fitRoom || 0) * 0.75);
     const edge = { left: -t.x + inset, top: -t.y + inset, right: s.dims.w - t.x - inset, bottom: s.dims.h - t.y - inset };
     if (Number.isFinite(s.tree.nameFloor)) edge.bottom = Math.min(edge.bottom, s.tree.nameFloor * k, s.tree.foot ? s.tree.foot(s) * k - 2 : Infinity);
     for (const [left, top, right, bottom] of s.tree.nameWalls || []) blocked.push({ left, top, right, bottom });
@@ -279,7 +280,7 @@
   //: minimap costing its corner only. Laid out again only when that room changes, so a note dragged aside stays there
   //: while it does not. Returns the camera that shows it, or null for any other layout.
   function gcFillRoom(s, width, height) {
-    if (!s.tree || !s.tree.fill) return null;
+    if (!s.tree || !s.tree.fill || s.tree.solid) return null;
     const ins = gcFitInsets(s, false);
     const room = { width: Math.max(1, width - ins.left - ins.right), height: Math.max(1, height - ins.top - ins.bottom), corner: null };
     if (ins.corner && ins.corner.left - ins.left < 40) room.corner = { right: ins.corner.right - ins.left, bottom: ins.corner.bottom - ins.top };
@@ -321,6 +322,7 @@
   }
 
   function gcFrameFilled(svg, zoomBehavior, width, height, instant) {
+    if (GC.gcFitSolid(gcTab, instant)) return;
     const framed = gcFillRoom(gcTab, width, height);
     graphZoomFloor(svg, zoomBehavior, framed.k);
     if (instant) svg.interrupt().call(zoomBehavior.transform, framed);

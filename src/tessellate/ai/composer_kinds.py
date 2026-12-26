@@ -743,5 +743,5 @@ def _events(session: Session, typed: str, now: datetime, titled: bool) -> list[d
     if (advised := composer_advice.answer(session, typed, now)) is not None:
         return [{"type": "answer", "delta": advised}]
     if (guided := composer_guide.answer(session, typed)) is not None:
-        return [{"type": "answer", "delta": guided}]
+        return [{"type": "answer", "delta": guided, "from": "app"}]
     return None

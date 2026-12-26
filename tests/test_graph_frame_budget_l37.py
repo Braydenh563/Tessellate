@@ -63,13 +63,13 @@ def test_a_big_map_is_never_repainted_whole_inside_a_camera_move():
 
 def test_the_scene_layers_are_warmed_in_bands_once_the_map_rests():
     warm = _between(JS, "function gcLayerBand(", "function gcDrawComposed(s) {")
-    assert "GC_SLICE_BANDS" in warm and "setTimeout(next, 32)" in warm
+    assert "GC_SLICE_BANDS" in warm and "setTimeout(next, s.lightHold ? 4 : 32)" in warm
     # a frame painted whole, or a camera move, drops the warm
     assert "s.scene = s.sceneWarm = null" in JS
     for guard in ("t.k === w.t.k", "t.x === w.t.x", "t.y === w.t.y", "gcTokens === w.tokens", "!s.restBuild"):
         assert guard in warm, guard
-    # started when a whole frame comes to rest, and by the composed draw when it stops moving
-    assert JS.count("gcSceneWarm(s);") == 3
+    # started when a whole frame comes to rest, by the composed draw when it stops moving, and behind a settled map's plain picture
+    assert JS.count("gcSceneWarm(s);") == 4
     assert "gcSceneWarm(s);" in _between(JS, "} else if (!moving) {", "return true;")
     # a hover that lands mid-way finishes the bands left before painting a layer whole
     # (the rest layer only where the frame needs no dimmed copy, L-graph-89)

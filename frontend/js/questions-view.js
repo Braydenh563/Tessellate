@@ -2,7 +2,7 @@
 // questions your notes ask, over `GET /questions`, with Open, Answered and
 // Dropped, the night pass's Read notes now, and "Ask about these".
 //
-// Lazy (app.js `LAZY_MODULES.questionsView`), moved out of capture-ask.js on
+// Lazy (lazy-entries.js `LAZY_MODULES.questionsView`), moved out of capture-ask.js on
 // 2026-10-06 (INBOX 688) to keep the boot scripts under their gzip total:
 // nothing here runs until the Questions sub-tab is shown, which calls
 // `initQuestionsView` and `loadQuestions` through their stand-ins
@@ -85,9 +85,9 @@
   }
 
   //: Icon, title, sentence per state: the empty state recipe (`.empty-state`,
-  //: 02-chat-graph.css), as Recordings uses it. Open also gets the one action.
+  //: 02-chat-graph.css), as Recordings uses it. Read notes now is in the dock.
   const QUESTIONS_EMPTY = {
-    open: ["ph-question", "No open questions", "Read notes now finds lines that end in a question mark. A to-do is not a question."],
+    open: ["ph-question", "No open questions", "Lines in your notes that end in a question mark show here once they are read. A to-do is not a question."],
     answered: ["ph-check-circle", "Nothing answered yet", "When a later note answers a question, it moves here."],
     dropped: ["ph-minus-circle", "Nothing dropped", "A question you drop because it no longer matters is kept here."],
   };
@@ -108,17 +108,6 @@
     const line = document.createElement("p");
     line.textContent = sentence;
     li.append(icon, title, line);
-    if (state === "open") {
-      const read = document.createElement("button");
-      read.type = "button";
-      read.className = "ghost small";
-      const spin = document.createElement("i");
-      spin.className = "ph ph-arrow-clockwise ph-lead";
-      spin.setAttribute("aria-hidden", "true");
-      read.append(spin, " Read notes now");
-      read.addEventListener("click", () => $("questions-refresh").click());
-      li.appendChild(read);
-    }
     return li;
   }
 
@@ -140,7 +129,9 @@
     let reply;
     try {
       const one = questionsView.entry ? `&entry_id=${questionsView.entry.id}` : "";
-      reply = await apiJson(`/questions?state=${questionsView.state}&limit=30&offset=${questionsView.offset}${one}`, { silent: true });
+      const asked = apiJson(`/questions?state=${questionsView.state}&limit=30&offset=${questionsView.offset}${one}`, { silent: true });
+      if (!more) showSkeletons(list, 3, "li", asked);
+      reply = await asked;
     } catch {
       surfaceFailed(list, "your questions", () => loadQuestions());
       return;
@@ -186,8 +177,6 @@
     ask.title = counts.open ? "Ask about the open questions" : "No open questions to ask about";
     const lead = $("questions-lead");
     lead.replaceChildren();
-    //: I9: the questions Atlas found live in Learned from your notes, kept to questions.
-    lead.append(openSettingsModal.learnedLink("question"));
     if (!reply.total && !questionsView.entry) list.appendChild(questionsEmpty(questionsView.state));
     //: Kept to one note (its card's count): said, with the way back to all.
     if (questionsView.entry) {
@@ -196,7 +185,7 @@
       all.className = "ghost small";
       setLabel(all, "ph:x Show every note's");
       all.addEventListener("click", () => questionsForNote(null));
-      lead.replaceChildren(`Only the questions in “${questionsView.entry.title}”. ${reply.total ? "" : "None here. "}`, all, openSettingsModal.learnedLink("question"));
+      lead.replaceChildren(`Only the questions in “${questionsView.entry.title}”. ${reply.total ? "" : "None here. "}`, all);
     }
   }
 
@@ -218,6 +207,9 @@
       questionsView.state = state.value;
       loadQuestions();
     });
+    //: I9: the questions Atlas found live in Learned from your notes, kept to questions.
+    const learned = openSettingsModal.learnedLink("question");
+    $("questions-learned").addEventListener("click", () => learned.click());
     //: INBOX 551: the night pass, now (it runs unattended only with background
     //: tasks on, which is off by default), then the list.
     $("questions-refresh").addEventListener("click", async (event) => {

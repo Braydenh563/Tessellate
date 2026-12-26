@@ -1,6 +1,6 @@
 """The session list routes of sign-in: which devices hold an open session, and ending one other than this.
 
-Moved out of `routes_auth.py` whole (L624, a pure move); the routes keep their paths (`/auth/sessions`). 
+The routes keep their paths (`/auth/sessions`). 
 """
 
 from __future__ import annotations

@@ -58,13 +58,16 @@ TABLE: tuple[tuple[str, str, str, str], ...] = (
     ('daily', '/daily', 'today\'s note, the same as /journal.', '/daily'),
     ('dictate', '/dictate', 'the chat box listening to your voice.', '/dictate'),
     ('undo', '/undo', 'the last change taken back.', '/undo'),
+    ('copy', '/copy', 'this chat, copied with its thinking and sources.', '/copy'),
+    ('save', '/save', 'this chat, saved as a Markdown or text file.', '/save'),
     ('tools', '/tools [n]', 'the assistant\'s last tool calls and what came back.', '/tools 5'),
     ('help', '/help [command]', 'these commands, or how to type one.', '/help made'),
 )
 
 #: The second wave (L-chat-851). The Guide keeps a topic under its reply budget, so these have a topic
 #: of their own (`help_topics_more`), and the first topic names them.
-MORE = ("edited", "with", "starred", "thisweek", "onthisday", "questions", "list", "time", "open", "new")
+MORE = ("edited", "with", "starred", "thisweek", "onthisday", "questions", "list", "time", "open", "new",
+        "copy", "save")
 
 
 #: The commands that make things (L-chat-856), each a sentence in disguise (`slash_make`).

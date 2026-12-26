@@ -7,13 +7,12 @@ the narrow rule that keeps its own 26vh, and the zoom maths (run under node wher
 
 from __future__ import annotations
 
-import json
 import re
 import shutil
-import subprocess
 from pathlib import Path
 
 import pytest
+from tests.test_diagram_1107b import _math
 
 ROOT = Path(__file__).resolve().parents[1]
 JS = ROOT / "frontend" / "js"
@@ -46,15 +45,6 @@ def test_the_two_panes_stretch_together_in_a_wide_container_and_the_picture_keep
 VIEW = (JS / "diagram-view.js").read_text(encoding="utf-8")
 BUILDER = (JS / "diagram-builder.js").read_text(encoding="utf-8")
 MERMAID_JS = (JS / "documents-mermaid.js").read_text(encoding="utf-8")
-
-
-def _math(expr: str):
-    script = (
-        "const vm=require('vm');const ctx={diagramModel:{}};vm.createContext(ctx);"
-        f"vm.runInContext(require('fs').readFileSync({json.dumps(str(JS / 'diagram-view.js'))},'utf8'),ctx);"
-        f"const m=ctx.diagramModel.view.math;process.stdout.write(JSON.stringify({expr}));"
-    )
-    return json.loads(subprocess.run(["node", "-e", script], capture_output=True, text=True, check=True).stdout)
 
 
 @needs_node
@@ -147,4 +137,3 @@ def test_a_drag_pan_reads_no_layout_in_its_move_handler_and_writes_the_scroll_on
         assert forbidden not in handler, forbidden
     assert "nextFrame(pay)" in handler and "!held" in handler and "!shut" in handler
     assert "room = roomy();" in text and "      pay();\n      start = null;" in text
-

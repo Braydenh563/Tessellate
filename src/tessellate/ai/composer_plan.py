@@ -18,6 +18,7 @@ import re
 from dataclasses import dataclass, replace
 from datetime import date, datetime, timedelta
 
+from tessellate.core import task_line
 from tessellate.entry import task_lines
 from tessellate.ai import clock_words, composer_done, composer_event_verdict, composer_frame, composer_plan_kinds as plan_kinds, question_noise, realise, recognise, study
 from tessellate.ai import act_registry, open_work, recognise_questions, recognise_windows
@@ -25,6 +26,8 @@ from tessellate.ai import when as when_words
 from tessellate.ai import composer_compose as compose
 from tessellate.ai import composer_day_part as day_part
 from tessellate.ai import composer_due_lines as due_lines
+from tessellate.ai import composer_casing
+from tessellate.ai import composer_meeting_days as meeting_days
 from tessellate.ai import composer_event_fit as event_fit
 from tessellate.ai import composer_plan_tense as tense
 from tessellate.ai import due_summary, note_rank, reminder_parser
@@ -35,7 +38,7 @@ from tessellate.core.lazyre import lazy_compile
 from tessellate.core.sentence_end import SENTENCE_END
 
 _SENTENCE = lazy_compile(SENTENCE_END + r"\s+(?=[A-Z0-9*\"“(\[])")
-_DONE = lazy_compile(r"^\s*[-*+]\s+\[[xX]\]")
+_DONE = lazy_compile(task_line.head(task_line.DONE))
 #: Only these verbs of a sentence make it a thing to do or attend; "Went to
 #: Lisbon on 3 June" in an old note never lands in a future window anyway.
 MAX_ITEMS = 14
@@ -146,8 +149,10 @@ class Event:
 
     def line(self, overdue: bool = False) -> str:
         tail = ""
+        if self.noun == meeting_days.NOUN and self._is_title():  # its row or its own reminder's: one name, the link
+            return f"- [{task_lines.without_marks(self.text)}](#/notes/{self.note_id}) ({', '.join(filter(None, (self.noun, self._when(overdue))))})"
         if self.kind == "reminder":
-            when = f"was {'due ' if self.noun == 'reminder' else ''}{_short(self.day)}, {self.at}" if overdue else self.at
+            when = self._when(overdue)
             note = f", [{self.shown or self.title}](#/notes/{self.note_id})" if self.note_id is not None and self.title else ""
             tail = f" ({self.noun}{', ' + when if when else ''}{', high priority' if self.priority == 'high' else ''}{note})"
         elif self.kind == "goal":
@@ -158,6 +163,9 @@ class Event:
                 return f"- [{task_lines.without_marks(self.text)}](#/notes/{self.note_id})"
             tail = f" ([{self.shown or self.title}](#/notes/{self.note_id}))"
         return f"- {task_lines.without_marks(self.text)}{tail}"
+
+    def _when(self, overdue: bool) -> str:
+        return f"was {'due ' if self.noun == 'reminder' else ''}{_short(self.day)}, {self.at}" if overdue else self.at
 
     def _is_title(self) -> bool:
         """The line is the note's own title (or the words a title-less note is
@@ -401,7 +409,7 @@ def _note_days(note: dict, now: datetime) -> tuple[tuple[date, str], ...]:
         return hit
     found: list[tuple[date, str]] = []
     title = study.title_of(content)
-    for sentence in _dated_lines(content):
+    for sentence in _dated_lines(meeting_days.body(content)):
         if _not_due(sentence, title):
             continue
         if recognise_questions.told_as_past(sentence) and not re.search(r"\d{4}", sentence):
@@ -417,9 +425,13 @@ def _note_days(note: dict, now: datetime) -> tuple[tuple[date, str], ...]:
 
 
 def _note_events_of(note: dict, now: datetime, start: date, end: date) -> list[Event]:
-    title = study.title_of(str(note.get("content") or ""))
+    content = str(note.get("content") or "")
+    title = study.title_of(content)
     shown = composer_frame.name_of(note)
-    return [Event(day, text, "note", note.get("id"), title, shown=shown) for day, text in _note_days(note, now) if start <= day <= end]
+    held = meeting_days.row(content)
+    own = [Event(held[0], held[1], "note", note.get("id"), title, held[2], minute=held[3], shown=shown, noun=meeting_days.NOUN)] if held else []
+    said = [Event(day, text, "note", note.get("id"), title, shown=shown) for day, text in _note_days(note, now)]
+    return [e for e in own + said if start <= e.day <= end]
 
 
 def note_events(ctx: Ctx, start: date, end: date) -> list[Event]:
@@ -726,12 +738,13 @@ def _until(ctx: Ctx, subject: str) -> Reply | None:
     #: the one that defines it, keep their place; reminders and the rest stay in date order.
     by_id = {n.get("id"): n for n in ctx.notes}
     found = note_rank.lead_by(found, subject, lambda e: by_id.get(e.note_id) or {"content": ""})
-    ev = event_fit.counting_down_to(found, wanted, today)
+    ev = event_fit.counting_down_to(found, wanted, today) or event_fit.ending(subject.strip(), found, today)
     if ev is None:
         return Reply(said) if (said := event_fit.no_day(subject, wanted, found, ctx.notes, today)) else None
     days = (ev.day - today).days
-    lead = pick(ctx.seed, "until", (
-        f"{compose.sentence_case(subject.strip())} is {_days_away(days)} away, on {_long(ev.day)}." if days > 1 else f"{compose.sentence_case(subject.strip())} is {_days_away(days)}, {_long(ev.day)}.",
+    named = composer_casing.own_casing(subject.strip(), [ev.shown or "", ev.title, ev.text])
+    lead = event_fit.does_it(named, days, _days_away(days), _long(ev.day), ctx.asked or ctx.question) or pick(ctx.seed, "until", (
+        f"{compose.sentence_case(named)} is {_days_away(days)} away, on {_long(ev.day)}." if days > 1 else f"{compose.sentence_case(named)} is {_days_away(days)}, {_long(ev.day)}.",
         f"{_long(ev.day)} is when it falls, which is {_days_away(days)} from today." if days > 1 else f"That falls {_days_away(days)}: {_long(ev.day)}.",
     ))
     other = event_fit.also([e for e in found if wanted <= _stems(e.text)], ev, wanted)
@@ -778,12 +791,37 @@ def _kind_stems(stems: set[str]) -> set[str]:
 def _kind_due(ctx: Ctx, kinds: set[str], today: date) -> Reply | None:
     """"Any birthdays coming up": the dated lines about that kind, nearest first, as far as a year on (R9-8)."""
     found, _overdue = events(ctx, today, today + timedelta(days=366))
-    kept = [e for e in found if kinds & _stems(e.text)]
+    kept = [e for e in found if _is_kind(e, kinds)]
     if not kept:
         return None
     noun = next(_KIND_OF[s] for s in kinds if s in _KIND_OF)
     head = f"{len(kept)} {noun}{'s' if len(kept) != 1 else ''} ahead in your notes:"
     return Reply("\n".join([head, *_grouped(kept, today)]), asks=due_lines.item_chips(kept, today, MAX_ITEMS))
+
+
+def _meetings_asked(ctx: Ctx, text: str, today: date) -> Reply | None:
+    """"What meetings do I have this week": the meetings alone, in the window named or all ahead, or that it has none and which is next."""
+    if (asked := meeting_days.asked(text)) is None:
+        return None
+    win = window(text, today)
+    if win is None and asked.group("when").strip():
+        return None
+    if win is None or win[2] == "coming up":
+        return _meetings_ahead(ctx, today)
+    stems = _kind_stems({study.stem("meeting")})
+    kept = [e for e in events(ctx, *win[:2])[0] if _is_kind(e, stems)]
+    if not kept:
+        later = next((e for e in events(ctx, win[1] + timedelta(days=1), win[1] + timedelta(days=366))[0] if _is_kind(e, stems)), None)
+        #: With no meeting at all, the day's own list says what there is instead.
+        return later and Reply(f"No meeting is written for {win[2]}. The next, {_long(later.day)}:\n\n{later.line()}", cites=due_lines.cites([later]))
+    span = re.sub(r"^To", "to", _range_words(*win, today))
+    head = f"{'Yes. ' if asked.group('yes') else ''}{realise.counted(len(kept), 'meeting').capitalize()}, {span}:"
+    text = "\n".join([head, *_grouped(kept, today, headed=win[0] != win[1])])
+    return Reply(text, asks=due_lines.item_chips(kept, today, MAX_ITEMS), cites=due_lines.cites(kept))
+
+
+def _is_kind(event: Event, stems: set[str]) -> bool:
+    return bool(stems & (_stems(event.text) | _stems(event.noun)))
 
 
 def _meetings_ahead(ctx: Ctx, today: date) -> Reply | None:
@@ -874,7 +912,7 @@ def _not_done_later(ctx: Ctx, tasks: list[tuple[str, dict]]) -> list[tuple[str, 
     done: set[tuple[object, str]] = set()
     for nid in {note.get("id") for _, note in tasks}:
         if view := by_id.get(nid):
-            done |= {(nid, study.clean(re.sub(r"^\s*[-*]?\s*\[[ xX]\]\s*", "", s.text))) for s in view.sentences if composer_done.recorded_later(views, view, s)}
+            done |= {(nid, study.clean(task_line.LEAD.sub("", s.text))) for s in view.sentences if composer_done.recorded_later(views, view, s)}
     return [(task, note) for task, note in tasks if (note.get("id"), task) not in done]
 
 
@@ -1023,6 +1061,8 @@ def answer(ctx: Ctx) -> Reply | None:
     #: "what's been happening" looks back: the activity recap's, not "nothing dated ahead".
     if question_noise.catching_up(text):
         return None
+    if (meetings := _meetings_asked(ctx, text, ctx.now.date())) is not None:
+        return meetings
     if day := composer_event_verdict.day_question(text):
         #: "are we meeting on Tuesday" asks of the day: its list, led by Yes or by what is missing.
         #: Nothing dated in the window is the answer too: never a meeting note from another day (CHAT_PLAN, placed 2026-10-30, item 3).

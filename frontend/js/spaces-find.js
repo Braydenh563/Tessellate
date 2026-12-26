@@ -1,7 +1,5 @@
 // spaces-find.js: the status bar's slots, spaces, the templates pane, Find
-// anything, then the boot kick-offs. Moved out of app.js on 2026-09-26 as one
-// contiguous range (INBOX 426 cc, docs/roadmap/agent-remaining/appjs-split.md).
-// A classic script sharing app.js's globals, loaded in app.js's old order;
+// anything, then the boot kick-offs. A classic script sharing app.js's globals, loaded in app.js's old order;
 // nothing in an earlier file calls into it while the page loads
 // (scratchpad/appjs-map.js --check).
 
@@ -591,6 +589,9 @@ $("notif-mark-all-read")?.addEventListener("click", () => {
 //: them in the old order is declarations and listeners, none of which read
 //: what they set up.
 onSurface("notes", initNotesSubtabs);
+//: The server's limits, for every message that names one (shares initAuth's own status read).
+if (SHORTCUT_MAC) lazyFiles(["/js/mac-chords.js"]);
+apiJson("/auth/status", { silent: true, cacheMs: 3e3 }).then(prefs.useLimits, () => {});
 //: A timer left running across a reload: load the module that restores it.
 if (prefs.has("utility-clocks")) ensureModule("utilities");
 initAuth();

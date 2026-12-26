@@ -11,7 +11,11 @@ from __future__ import annotations
 
 import json
 import re
+import shutil
+import subprocess
 from pathlib import Path
+
+import pytest
 
 from tessellate.ai import tools
 from tests._app_js import app_js_text, frontend_text
@@ -143,7 +147,7 @@ def test_a_note_a_reply_gives_is_previewed_on_every_surface():
         "chat-attach.js": "finishReply(answerEls, { composed: t.meta?.composed",
         #: The meta is the options (its `composed`, and `match_info` for the records, INBOX 1310).
         "capture-ask.js": "finishReply(answerBox, { composed: answerMeta?.composed, match_info: answerMeta?.match_info });",
-        "palette.js": "finishReply(answerBoxes, { composed: meta?.composed, head: agentLabel",
+        "palette.js": "finishReply(answerBoxes, { ...kept.by, head: agentLabel, engine: Boolean(meta) });",
         "help-chat.js": 'finishReply(answerRow.querySelector(".help-chat-prose")',
     }
     for name, call in calls.items():
@@ -186,7 +190,8 @@ def test_a_composed_reply_takes_one_reveal_on_every_surface(ai_client, fake_olla
     assert ".animate([{ opacity: 0, translate" not in chat
     #: The Guide says when no model wrote it, and then does not type it out.
     guide = with_pieces("help-chat.js")
-    assert "composed: !!done?.composed," in guide and "result?.composed ? content :" in guide
+    assert "composed: !!done.composed," in guide + frontend_text("help-chat-stream.js")
+    assert "result.composed ? content :" in guide
     fake_ollama.running = False
     done = ai_client.post("/help/ask", json={"question": "how do I pin a note"}).json()
     assert done.get("composed") is True
@@ -205,11 +210,12 @@ def test_who_wrote_a_reply_is_one_badge_on_every_surface():
     assert 'chip.className = "chip item-label answer-model reply-by";' in kit
     assert "if (opts.head && list.some((answer) => answer.textContent.trim())) replyByline(opts.head, opts);" in kit
     facts = kit[kit.index("function replyBylineFacts(") :].split("\n}\n", 1)[0]
-    assert '"Composer, from your notes"' in facts and "`Atlas, ${model}`" in facts and '"Composer"' in facts and '"From the help"' in facts
+    assert '"Composer, from your notes"' in facts and "`Atlas, ${shortModelName(model)}`" in facts and '"Composer"' in facts and '"From the help"' in facts
     chat = with_pieces("chat-attach.js")
     assert 'const head = bubble.querySelector(".msg-role");' in chat and "who.textContent" not in chat
     palette = (JS / "palette.js").read_text(encoding="utf-8")
-    assert "head: agentLabel, model: stats?.model || meta?.answered_by, engine: Boolean(meta)" in palette
+    assert "kept.by = { composed: meta?.composed, model: stats?.model || meta?.answered_by, source: asked.source };" in palette
+    assert "finishReply(answerBoxes, { ...kept.by, head: agentLabel, engine: Boolean(meta) });" in palette
     guide = with_pieces("help-chat.js")
     assert 'head: answerRow.querySelector(".msg-role"), help: true' in guide
     html = (ROOT / "frontend" / "index.html").read_text(encoding="utf-8")
@@ -270,3 +276,20 @@ def test_the_calculator_popup_writes_no_audit_row(ai_client):
     after = ai_client.get("/audit", params={"limit": 500}).json()
     assert len(after) == before
     assert not [row for row in after if "12*(3+4)" in str(row)]
+
+
+@pytest.mark.skipif(shutil.which("node") is None, reason="needs node")
+@pytest.mark.parametrize(
+    ("name", "short"),
+    [
+        ("/home/x/models/Qwen3-4B-Instruct-Q4_K_M.gguf", "Qwen3-4B-Instruct"),
+        ("qwen35-2b.gguf", "qwen35-2b"),
+        ("hf.co/LiquidAI/LFM2.5-VL-1.6B", "LFM2.5-VL-1.6B"),
+        ("llama3.2:3b", "llama3.2:3b"),
+    ],
+)
+def test_a_models_file_name_is_said_short(name, short):
+    source = (ROOT / "frontend/js/sheets-selects.js").read_text(encoding="utf-8")
+    body = source[source.index("function shortModelName(") :].split("\n}\n", 1)[0] + "\n}"
+    out = subprocess.run(["node", "-e", f"{body}\nprocess.stdout.write(shortModelName({json.dumps(name)}))"], capture_output=True, text=True, check=True)
+    assert out.stdout == short

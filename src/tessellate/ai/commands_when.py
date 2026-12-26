@@ -1,6 +1,6 @@
 """How a due time is said back: the clock, "in 45 minutes", the day, and whether a time is ahead.
 
-Moved out of `commands.py` for its size cap; `commands` imports every name here, so
+`commands` imports every name here, so
 `commands.reminder_when` and the rest still work."""
 
 from __future__ import annotations

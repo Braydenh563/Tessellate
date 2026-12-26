@@ -143,7 +143,7 @@
     //: and opens in Source so it can be mended there; one it draws becomes the source, and the
     //: pane of its kind opens in place of this one.
     const ok = await ensureModule("mermaid");
-    const result = ok ? await mermaidRequest(source) : { error: "The diagram renderer did not load." };
+    const result = ok ? await mermaidRequest(source) : { error: "The part that draws diagrams did not load. Try again." };
     if (result.svg) {
       diagramModel.builder.tell(said);
       S.io.set(source);
@@ -211,7 +211,7 @@
 
     const head = h.el("div", "dgm-ghost-head");
     const title = h.el("strong", "", count(spec.rows.length, "suggested block", "suggested blocks"));
-    const line = h.el("p", "muted", `${said || "Suggested by the composer."} Tab takes a block, Enter adds, Escape drops them.`);
+    const line = h.el("p", "muted", `${said || "Suggested by rule, with no model."} Tab takes a block, Enter adds, Escape drops them.`);
     head.append(title, line);
 
     const list = h.el("div", "dgm-ghost-list");
@@ -468,7 +468,7 @@
       const flow = !S.plain && paneBlank(S) ? "" : S.k ? S.k.want || "" : "flowchart";
       const res = await apiJson("/drafts/compose", { method: "POST", body: JSON.stringify({ kind: "diagram", instruction: flow, ...body }), silent: true });
       if (!res.diagram) return reason(S, h, res.diagram_error || res.message || "Nothing came back to draw.");
-      return await receive(S, h, res.diagram, res.said || (res.by === "composer" ? "Drawn by plain rule, with no model." : "Drafted by the model."));
+      return await receive(S, h, res.diagram, res.said || (res.by === "composer" ? "Drawn without a model." : "Drafted by the model."));
     } catch (err) {
       return reason(S, h, err?.message || "The diagram could not be drafted.");
     } finally {

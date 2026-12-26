@@ -51,6 +51,7 @@ onDomReady(() => onSurface("library", () => {
         const target = document.getElementById(targetId), arrival = pageArrives.part(target, sections);
         let drawing = null;
         for (const id of sections) document.getElementById(id)?.classList.toggle("hidden", id !== targetId);
+        scrollTopUpdate?.(); // the arrow answers for the section now showing, not the scrolled one just left
 
         //: **A sub-tab shown a moment ago is not fetched again** (the owner: "it can be a bit glitchy and
         //: flashy switching somewhat fast through the library subtabs"): every press re-fetched and rebuilt
@@ -691,7 +692,7 @@ renderBookmarks.file = {
   async save() {
     try {
       const response = await api("/bookmarks/export");
-      if (!response.ok) throw new Error(`The server answered ${response.status}`);
+      if (!response.ok) throw new Error(`Tessellate answered with error ${response.status}`);
       await saveFile("tessellate-bookmarks.html", await response.blob());
     } catch (e) {
       toast(voiceLine("failed", "export your bookmarks", e.message), true, { action: ["Try again", () => renderBookmarks.file.save()] });

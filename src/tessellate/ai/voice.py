@@ -38,7 +38,7 @@ def _is_cut_off(exc: BaseException) -> bool:
 
 
 INSTALL_HINT = (
-    "Voice notes need an add-on that isn't installed yet. Install “Voice "
+    "Voice notes need a package that isn't installed yet. Install “Voice "
     "notes” in Settings, Packages, then restart the app."
 )
 
@@ -151,7 +151,7 @@ def remove_model(size: str) -> tuple[bool, str]:
     if not folder.is_dir():
         return False, f"The {size} dictation model isn't on this computer."
     if not folder.resolve().is_relative_to(cache_root().resolve()):
-        return False, "Refusing to delete outside the model cache."
+        return False, "Refusing to delete outside the models folder."
     with _lock:
         #: Let go of it first: a loaded model holds its files open on Windows.
         if _loaded is not None and _loaded[0] == size:

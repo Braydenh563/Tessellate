@@ -14,8 +14,6 @@ setup screen first.
 
 from __future__ import annotations
 
-import base64
-import hashlib
 import ipaddress
 import logging
 import os
@@ -26,34 +24,57 @@ import time
 import urllib.parse
 from pathlib import Path
 
-import bcrypt
 from fastapi import APIRouter, Cookie, Depends, Header, HTTPException, Query, Request, Response
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel, Field
 from sqlalchemy.orm import Session
 
+from tessellate.api.this_computer import (
+    REFUSAL,
+    at_loopback_name,
+    came_over_loopback,
+    device_label,
+    holds_proof,
+    is_another_device,
+    is_docker_host,
+    marked_yet_here,
+    set_here_cookie,
+    this_computer_only,
+)
+from tessellate.core.passwords import hash_password, password_matches, new_password_problem, password_warning
 from tessellate.core import (
     afterunlock,
     diskspace,
     hellostore,
     lantrust,
+    lantrust_names,
+    launch_proof,
+    limits,
+    mcp_clients,
+    model_gate,
     netbind,
     pinstore,
+    reminder_feed,
+    reminder_notifier,
     reminder_token,
     security,
     sync_state,
     vault,
 )
-from tessellate.core import lantrust_names, mcp_clients
 from tessellate.core.config import ConfigManager
-from tessellate.core.deps import brief_session, get_config, get_session, register_cache_reset
 from tessellate.core.database import User
+from tessellate.core.deps import brief_session, get_config, get_session, register_cache_reset
 from tessellate.entry.manager import log_action
-from tessellate.api.this_computer import REFUSAL, device_label, is_another_device, this_computer_only
 from tessellate.repo import auth as auth_repo
 
 # The wrong-password line says the way out (audit H-6); settings-wiring.js says the same words.
 WRONG_PASSWORD_LINE = "That password is wrong. Try again, or use Forgot your password."
+#: At localhost, yet marked as passed on, and neither the launch's own page nor this computer's address (`marked_yet_here`).
+MARKED_LINE = (
+    "An ad blocker, VPN or web shield makes this page look like another device. Open Tessellate from its icon or start "
+    "file instead of this address, or turn off the blocker's option to hide your IP address and reload."
+)
+PIN_ELSEWHERE_LINE = "Use your password at this address. Your PIN works in the Tessellate window, or at localhost, on this computer."
 
 router = APIRouter(prefix="/auth", tags=["auth"])
 
@@ -255,20 +276,35 @@ def _from_this_computer(request: Request) -> bool:
     - the connection's own address is loopback (`request.client.host`, which
       is what uvicorn resolved; a LAN device is never let in without the
       password, whatever it sends);
-    - no forwarding header at all, because a tunnel or reverse proxy on this
-      machine connects from 127.0.0.1 on somebody else's behalf;
+    - no forwarding header, because a tunnel or reverse proxy on this
+      machine connects from 127.0.0.1 on somebody else's behalf (unless the
+      page is this launch's own, or it names only this computer's network
+      address: `marked_yet_here`);
     - the Host the browser named is a loopback name. A DNS-rebinding page
       (evil.example re-pointed at 127.0.0.1) reaches this server from
       loopback and is same-origin with itself, so the Origin check in
       core/security.py passes it; the Host it sends is still its own name.
+
+    In the Docker setup the host's browser is let in by `is_docker_host`,
+    which holds the last two as well.
     """
+    if is_docker_host(request):
+        return True
     client = request.client.host if request.client else ""
-    if not netbind.is_loopback(client or ""):
-        return False
-    if any(name in request.headers for name in netbind.FORWARDING_HEADERS):
-        return False
-    hostname = request.url.hostname or ""
-    return hostname in security.LOOPBACK_HOSTS or (bool(hostname) and hostname == netbind.local_name())
+    if not marked_yet_here(request):
+        if not netbind.is_loopback(client or ""):
+            return False
+        if any(name in request.headers for name in netbind.FORWARDING_HEADERS):
+            return False
+    return at_loopback_name(request)
+
+
+def _from_this_computer_unmarked(request: Request) -> bool:
+    """`_from_this_computer`, and no forwarding header unless the page is this launch's own: for what is given with
+    nothing typed. A proxy behind a tunnel, both on this machine, also names only this computer, so there a PIN or the
+    password is still asked for."""
+    marked = any(name in request.headers for name in netbind.FORWARDING_HEADERS)
+    return _from_this_computer(request) and (not marked or holds_proof(request))
 
 
 def _auto_session_allowed(request: Request, session: Session, config: ConfigManager) -> bool:
@@ -276,7 +312,7 @@ def _auto_session_allowed(request: Request, session: Session, config: ConfigMana
         return False  # setup still makes a password: the vault needs one
     if password_on_open(config):
         return False
-    return _from_this_computer(request)
+    return _from_this_computer_unmarked(request)
 
 
 def _grant_media(request: Request, response: Response, token: str) -> None:
@@ -427,10 +463,13 @@ def _client_key(request: Request | None) -> str:
     program here could name a fresh address per guess. An address it took from
     the header has port 0: without `FORWARDED_ALLOW_IPS`, the one setting that
     names a proxy, every such caller is one client, apart from this computer's
-    own page. An allowed host name is not one.
+    own page. An allowed host name is not one. The page this launch opened is
+    this computer's own, whatever a filter put in the header.
     """
     if request is None or request.client is None:
         return "unknown"
+    if marked_yet_here(request):
+        return netbind.LOOPBACK
     if (
         request.client.port == 0
         and request.headers.get(netbind.FORWARDED_FOR)
@@ -550,98 +589,6 @@ def _unlock_succeeded(client: str = "unknown") -> None:
 #: cannot make the server hash a megabyte before it has said who it is.
 MAX_PASSWORD_CHARS = 1024
 
-#: bcrypt reads at most 72 bytes, and bcrypt 5 raises past that instead of
-#: truncating: a long passphrase (or 25 emoji) was a 500 at setup, unlock
-#: and change (SEC-09). A longer password is pre-hashed to a fixed 54 bytes
-#: first. No marker is stored: which form a hash took follows from the
-#: candidate's own length, and every hash made before this change was of a
-#: password of 72 bytes or fewer (bcrypt 5 refused anything longer), so
-#: those verify exactly as before.
-_BCRYPT_MAX_BYTES = 72
-
-
-def _bcrypt_input(password: str) -> bytes:
-    raw = password.encode()
-    if len(raw) <= _BCRYPT_MAX_BYTES:
-        return raw
-    # PBKDF2 rather than a bare digest: the input is a password, and a fast
-    # hash in front of bcrypt reads to a scanner (CodeQL, py/weak-sensitive-
-    # data-hashing) as the password's only hash. A fixed salt is right here:
-    # this only fits the input to bcrypt's 72 bytes, bcrypt salts the result.
-    # The salt keeps the app's old name for good, through the rename to
-    # Tessellate: a new one would fail every stored long password.
-    return b"mm-pbkdf2:" + base64.b64encode(hashlib.pbkdf2_hmac("sha256", raw, b"memorymap-bcrypt-input", 10_000))
-
-
-def _hash_password(password: str) -> str:
-    return bcrypt.hashpw(_bcrypt_input(password), bcrypt.gensalt()).decode()
-
-
-def _password_matches(password: str, password_hash: str) -> bool:
-    try:
-        return bcrypt.checkpw(_bcrypt_input(password), password_hash.encode())
-    except ValueError:
-        return False  # a malformed stored hash opens nothing
-
-
-#: **The floor for a new password** (SEC-17, audit 2026-10-05). The bcrypt
-#: hash and the scrypt-wrapped key both live in the database file, so a
-#: stolen copy or backup is guessed offline at whatever speed the thief's
-#: machine has, and the old four-character floor (a PIN) falls in minutes.
-#: Eight for every new password, at setup and change; one set before this
-#: keeps working, so the floor never locks anyone out of their own notes.
-NEW_PASSWORD_MIN_CHARS = 8
-
-_COMMON_PASSWORDS = frozenset({
-    "password", "password1", "password123", "passw0rd", "12345678", "123456789",
-    "1234567890", "87654321", "11111111", "00000000", "qwertyuiop", "qwerty123",
-    "iloveyou", "letmein1", "welcome1", "sunshine", "princess", "football",
-    "baseball", "dragon12", "monkey12", "trustno1", "abc12345", "admin123",
-    "memorymap", "notebook", "changeme",
-})
-_RUNS = ("abcdefghijklmnopqrstuvwxyz", "01234567890", "qwertyuiop", "asdfghjkl", "zxcvbnm")
-
-
-def _new_password_problem(password: str) -> str | None:
-    """Why a new password is refused, or None."""
-    if len(password) < NEW_PASSWORD_MIN_CHARS:
-        return f"Use at least {NEW_PASSWORD_MIN_CHARS} characters for a new password."
-    if not password.strip():
-        return "A password cannot be only spaces."
-    return None
-
-
-def password_warning(password: str) -> str | None:
-    """A sentence when an allowed password is still easy to guess, else None.
-
-    Deliberately small: common choices, one character repeated, a run along
-    the alphabet, the digits or a keyboard row, and short ones made of a
-    single kind of character. Not a rule, a warning: the person decides.
-    """
-    lowered = password.lower()
-    kinds = sum(
-        (
-            any(c.islower() for c in password),
-            any(c.isupper() for c in password),
-            any(c.isdigit() for c in password),
-            any(not c.isalnum() for c in password),
-        )
-    )
-    weak = (
-        lowered in _COMMON_PASSWORDS
-        or len(set(lowered)) <= 2
-        or any(lowered in run or lowered in run[::-1] for run in _RUNS)
-        or (len(password) < 12 and kinds <= 1)
-    )
-    if not weak:
-        return None
-    return (
-        "This password is easy to guess. Someone with a copy of your notebook "
-        "file could try guesses offline, so a longer one, or three or four "
-        "unrelated words, keeps private notes much safer."
-    )
-
-
 class PasswordBody(BaseModel):
     password: str = Field(
         min_length=4,
@@ -685,7 +632,7 @@ def _password_set(session: Session) -> bool:
 def notebook_open(session: Session, config: ConfigManager) -> bool:
     """Whether a reminder's text may be put on screen without a request: no
     password yet, or a live session (the desktop notifier,
-    `core/reminder_notifier.py`). Sweeping does not touch a token's last use,
+    `core/reminder_notifier.py`, told below). Sweeping does not touch a token's last use,
     so asking never keeps a session alive."""
     if not _password_set(session):
         return True
@@ -769,6 +716,19 @@ def require_unlock_media(
         raise HTTPException(status_code=401, detail="The app is locked. Unlock it first.")
 
 
+def end_lasting_passes() -> None:
+    """End every permission that outlives a session: tool tokens and sign-ins (L-general-450), a paired computer's
+    pass (L-world-class-929) and the calendar links (L-general-7806). Each goes though a full disk stops another."""
+    config = get_config()
+    try:
+        mcp_clients.revoke_all()
+    finally:
+        try:
+            reminder_feed.revoke_all(config)
+        finally:
+            sync_state.revoke_passes(config.data_dir)
+
+
 def end_every_session() -> int:
     """Sign every session out and forget the data key; the number ended.
 
@@ -786,8 +746,7 @@ def end_every_session() -> int:
     vault.revoke_all()
     vault.close()
     reminder_token.rotate(get_config().data_dir)
-    sync_state.revoke_passes(get_config().data_dir)  # a pass is a lasting session (L-world-class-929)
-    mcp_clients.revoke_all()  # and so is a tool's token
+    end_lasting_passes()
     # The PIN is bound to the vault row being replaced (`pinstore.binding`):
     # it could open nothing now, so it goes rather than lingering as five
     # strikes' worth of guesses at a record that is already dead.
@@ -802,6 +761,7 @@ _session_meta: dict[str, dict] = {}
 
 
 def _issue_token(request: Request | None = None) -> str:
+    model_gate.app_started()
     token = secrets.token_hex(32)
     now = time.time()
     _active_tokens[token] = [now, now]
@@ -816,6 +776,18 @@ def _issue_token(request: Request | None = None) -> str:
     #: moment after the answer, never beside it.
     afterunlock.fire()
     return token
+
+
+class HereBody(BaseModel):
+    ticket: str = Field(default="", max_length=100)
+
+
+@router.post("/here", status_code=204)
+def here(body: HereBody, request: Request, response: Response) -> None:
+    """Trade the ticket in the address the app opened (`core/launch_proof.py`) for the cookie that says this page is
+    on this computer. Says nothing either way, so there is nothing here to guess against."""
+    if came_over_loopback(request) and at_loopback_name(request) and (proof := launch_proof.redeem(body.ticket)):
+        set_here_cookie(request, response, proof)
 
 
 @router.get("/status")
@@ -839,6 +811,8 @@ def status(
         "setup_required": _get_user(session) is None,
         "auto_session": _auto_session_allowed(request, session, config),
         "reset_here": _from_this_computer(request),
+        #: Why the owner's own page at localhost counts as another device, in words; "" otherwise.
+        "marked": MARKED_LINE if _marked_at_localhost(request) else "",
         # Whether this caller may type a PIN: set, and this computer. Any
         # other device is told False whether or not there is one.
         "pin_here": _from_this_computer(request) and pinstore.is_set(config.data_dir),
@@ -848,11 +822,13 @@ def status(
         # (the database deleted, damaged or its log lost) is offered that
         # backup. This computer only: another device learns nothing of them.
         "restore_offer": _restore_offer(request, session, config),
+        #: Plain numbers and sizes the page words its messages with (core/limits.py).
+        "limits": limits.values(),
     }
 
 
 def _restore_offer(request: Request, session: Session, config: ConfigManager) -> dict | None:
-    if not _from_this_computer(request):
+    if not _from_this_computer_unmarked(request):
         return None
     from tessellate.core import selfcheck
 
@@ -871,10 +847,10 @@ def setup(body: PasswordBody, request: Request, response: Response, session: Ses
         raise HTTPException(status_code=400, detail="A password is already set.")
     if is_another_device(request) and not netbind.explicit_bind():
         raise HTTPException(status_code=403, detail=NO_PASSWORD_ELSEWHERE)
-    problem = _new_password_problem(body.password)
+    problem = new_password_problem(body.password)
     if problem:
         raise HTTPException(status_code=400, detail=problem)
-    password_hash = _hash_password(body.password)
+    password_hash = hash_password(body.password)
     with _setup_lock:
         #: Asked again with the writes held: two windows set up at once both
         #: passed the check above, and the second write was a 500 (audit b2).
@@ -965,11 +941,29 @@ def _from_the_network(request: Request) -> bool:
     return not netbind.is_loopback(host)
 
 
+def _marked_at_localhost(request: Request) -> bool:
+    """Opened at a loopback name, yet not taken for this computer: a program on it added a forwarding header."""
+    return at_loopback_name(request) and not _from_this_computer(request)
+
+
+def _from_own_address(request: Request) -> bool:
+    """This computer, by its address on the network (a bookmark of it): asked to choose Allow in a window it was not let
+    into (owner, 2026-12-26). Read anew each time: an address this computer had yesterday may be a phone's today."""
+    try:
+        ip = ipaddress.ip_address((request.client.host if request.client else "").split("%", 1)[0])
+        mine = netbind.lan_addresses(include_v6=True)
+    except (ValueError, OSError):
+        return False
+    ip = getattr(ip, "ipv4_mapped", None) or ip
+    forwarded = any(name in request.headers for name in netbind.FORWARDING_HEADERS)
+    return not forwarded and str(ip) in {one.strip("[]").split("%", 1)[0] for one in mine}
+
+
 def _device_must_wait(request: Request, config: ConfigManager) -> bool:
-    """Loopback never waits, nor a container's published port (Brief 40: no
-    window there to answer), nor anyone once "Ask before a new device signs
-    in" is off."""
-    if not _from_the_network(request) or netbind.explicit_bind():
+    """This computer never waits, by loopback or by its own address, nor a
+    container's published port (Brief 40: no window there to answer), nor
+    anyone once "Ask before a new device signs in" is off."""
+    if not _from_the_network(request) or netbind.explicit_bind() or _from_own_address(request) or marked_yet_here(request):
         return False
     if not lantrust.load(config.data_dir)["ask_new_devices"]:
         return False
@@ -994,10 +988,12 @@ def _hold_new_device(request: Request, device: str, config: ConfigManager) -> JS
     if decision == "denied":
         lantrust.settle(raw)
         detail = "The computer this notebook is on said no to this device."
+    elif _marked_at_localhost(request):
+        detail = MARKED_LINE
     else:
         detail = (
             "This device is new, so the computer this notebook is on has to allow it first. "
-            "Choose Allow in the notice there, then press Unlock again."
+            "Sign in there, then choose Allow in its notice."
         )
     refused = JSONResponse(status_code=403, content={"detail": detail, "device_pending": decision is None})
     if minted:
@@ -1058,10 +1054,12 @@ def unlock(
     client = _client_key(request)
     _refuse_if_throttled(client)
     pin_dek = None
-    if not _password_matches(body.password, user.password_hash):
+    if not password_matches(body.password, user.password_hash):
         pin_dek = _unlock_with_pin(request, session, user, body.password, config)
         if pin_dek is None:
-            raise HTTPException(status_code=401, detail=WRONG_PASSWORD_LINE)
+            #: The PIN is for loopback alone (`_unlock_with_pin`): said, or the right PIN reads as a wrong one.
+            elsewhere = pinstore.valid_pin(body.password) and _from_own_address(request) and pinstore.is_set(config.data_dir)
+            raise HTTPException(status_code=401, detail=PIN_ELSEWHERE_LINE if elsewhere else WRONG_PASSWORD_LINE)
     _unlock_succeeded(client)
     device = _device_cookie(request)
     if pin_dek is None and _device_must_wait(request, config):
@@ -1162,7 +1160,7 @@ def auto_session(
 ) -> dict:
     """A session without a password, for this computer, when sign-in is off.
 
-    Refused (403) unless `_from_this_computer` holds and the switch is off.
+    Refused (403) unless `_from_this_computer_unmarked` holds and the switch is off.
     The vault is not touched: private notes stay locked until
     `/auth/unlock-vault` is given the password. A token the caller already
     holds and that is still live is kept rather than replaced, because the
@@ -1209,7 +1207,7 @@ def unlock_vault(
         raise HTTPException(status_code=400, detail="No password is set yet. Set one up first.")
     client = _client_key(request)
     _refuse_if_throttled(client)
-    if not _password_matches(body.password, user.password_hash):
+    if not password_matches(body.password, user.password_hash):
         _unlock_failed(client)
         raise HTTPException(status_code=401, detail="That password is wrong.")
     _unlock_succeeded(client)
@@ -1264,7 +1262,7 @@ def set_password_on_open(
         this_computer_only(request)
         client = _client_key(request)
         _refuse_if_throttled(client)
-        if not body.current_password or not _password_matches(
+        if not body.current_password or not password_matches(
             body.current_password, user.password_hash
         ):
             _unlock_failed(client, counted=bool(body.current_password))
@@ -1392,20 +1390,10 @@ def change_password(
     because a failure between the two would otherwise leave a notebook whose
     password no longer opens its own private notes.
     """
-    user = _get_user(session)
-    if user is None:
-        raise HTTPException(status_code=400, detail="No password is set yet. Set one up first.")
-    # SEC-04 (audit 2026-10-05): the unlock throttle, or a session that never
-    # gave the password (sign-in off) could guess it here at bcrypt speed.
-    client = _client_key(request)
-    _refuse_if_throttled(client)
-    if not _password_matches(body.current_password, user.password_hash):
-        _unlock_failed(client)
-        raise HTTPException(status_code=401, detail="That isn't your current password.")
-    _unlock_succeeded(client)
+    user = _check_current_password(request, session, body.current_password)
     if body.current_password == body.new_password:
         raise HTTPException(status_code=400, detail="That's already your password.")
-    problem = _new_password_problem(body.new_password)
+    problem = new_password_problem(body.new_password)
     if problem:
         raise HTTPException(status_code=400, detail=problem)
 
@@ -1428,7 +1416,7 @@ def change_password(
             status_code=500, detail="Couldn't move your private notes to the new password."
         )
 
-    user.password_hash = _hash_password(body.new_password)
+    user.password_hash = hash_password(body.new_password)
     log_action(session, "edited", "user", user.id, "password changed")
     session.commit()
     # The PIN record is bound to the old hash, so it could open nothing now;
@@ -1444,8 +1432,7 @@ def change_password(
     _active_tokens.clear()
     _media_tickets.clear()
     vault.revoke_all()
-    sync_state.revoke_passes(get_config().data_dir)  # a paired computer pairs again with the new password
-    mcp_clients.revoke_all()  # an app connected with the old password connects again (L-general-450)
+    end_lasting_passes()
     token = _issue_token(request)
     vault.grant(token)
     _grant_media(request, response, token)
@@ -1478,7 +1465,7 @@ def _check_current_password(request: Request, session: Session, typed: str) -> U
         raise HTTPException(status_code=400, detail="No password is set yet. Set one up first.")
     client = _client_key(request)
     _refuse_if_throttled(client)
-    if not _password_matches(typed, user.password_hash):
+    if not password_matches(typed, user.password_hash):
         _unlock_failed(client)
         raise HTTPException(status_code=401, detail="That isn't your current password.")
     _unlock_succeeded(client)
@@ -1577,10 +1564,7 @@ def lock_all(request: Request, response: Response) -> dict:
     vault.close()
     # SEC-A5: as `/auth/lock`, a notification left on screen must not act.
     reminder_token.rotate(get_config().data_dir)
-    try:
-        mcp_clients.revoke_all()
-    finally:
-        sync_state.revoke_passes(get_config().data_dir)  # the panic button ends the paired computer's pass too
+    end_lasting_passes()
     return {"locked": True, "sessions_ended": ended}
 
 
@@ -1593,3 +1577,4 @@ def _notebook_has_password_now() -> bool:
 
 # The body-size cap and the LAN gate (core/security.py) ask these two.
 security.register_auth(_active_tokens, _notebook_has_password_now)
+reminder_notifier.register_notebook_open(notebook_open)

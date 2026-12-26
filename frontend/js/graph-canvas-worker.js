@@ -15,6 +15,8 @@
 
   function gcStop(s = gcTab) {
     gcPost({ type: "stop" }, s);
+    //: Leaving the tab lets the Galaxy's or the Brain's graphics memory go (graph-3d.js); a redraw on the tab keeps it.
+    if (s.solid) Promise.resolve().then(() => document.body.dataset.tab !== "graph" && s.solid?.leave());
   }
 
   //: What the worker's forces are tuned by, read fresh from the controls'
@@ -371,10 +373,11 @@
 
   //: The settle's fit. **A costly map is framed by its balance alone** (L-graph-82): the 500 ms glide and
   //: then the balance's own move were two cameras, each a reseat, a fade and a full redraw of 320 to 420 ms
-  //: at 4x CPU on 2,000 notes; `gcBalanceFit` frames the dots and their names in one move.
+  //: at 4x CPU on 2,000 notes; `gcBalanceFit` frames the dots and their names in one move. So is a map balanced once
+  //: already: framed again from the names' last reach, it moved and was then moved back (2026-12-26).
   function gcFitAtEnd(s) {
     if (s.tree) return; // a tree-kind layout frames itself (`frameTree`); a force run that outlived the switch must not refit it (L-graph-94)
-    if (s.size === "full" && GC.gcTickSnaps(s)) {
+    if (s.size === "full" && (GC.gcTickSnaps(s) || s.fitOver?.kind === s.layoutKind)) {
       s.fitCheck = 1;
       gcRequestDraw(s);
     } else fitGraphToView(s.svg, s.zoom, s.nodes, s.dims.w, s.dims.h);

@@ -10,7 +10,7 @@ from __future__ import annotations
 import logging
 
 from tessellate.ai.tools._common import DEFAULT_LIST_LIMIT, ToolError, _clip, _limit_arg, _note_summary, _refresh_embedding, _require_note, _undo_edit, outside_agent, outside_reminder_clauses
-from tessellate.core.database import Entry, Reminder
+from tessellate.core.database import Reminder
 from sqlalchemy.orm import Session
 from tessellate.core import deps
 from sqlalchemy import func, select
@@ -18,6 +18,7 @@ from tessellate.entry import manager, private_space, tagnames
 from tessellate.entry import manager_links
 from tessellate.repo import relation_types
 from tessellate.ai import reminder_detail
+from tessellate.ai.reminder_private import PRIVATE_REMINDER, private_note_ids, reminder_texts  # noqa: F401  (read from here by the other listers)
 from tessellate.ai.recognise_repeats import rule_words
 from tessellate.ai.tools.reminder_rules import held_reminder, when_and_repeat
 from tessellate.ai.tools.tool_read import _named
@@ -67,7 +68,7 @@ def _refuse_stale(entry, args: dict, noun: str = "note") -> None:  # noqa: ANN00
     would overwrite that change, so it is refused, not merged."""
     base = args.get("base_hash")
     if base:
-        from tessellate.api.edit_conflicts import content_hash  # lazy: `ai` sits below `api`
+        from tessellate.core.content_hash import content_hash
 
         if content_hash(entry.content) != str(base):
             raise ToolError(f"That {noun} changed since this was prepared, so nothing was written. Ask again to add to the latest text.")
@@ -384,7 +385,7 @@ def _delete_note(session: Session, args: dict) -> dict:
         "deleted": entry.id,
         "recoverable": True,
         "undo": {"tool": "restore_note", "arguments": {"note_id": entry.id}},
-        "label": f"ph:trash Moved {_named(entry)} to the recycle bin",
+        "label": f"ph:trash Moved {_named(entry)} to the bin",
     }
 
 
@@ -407,7 +408,7 @@ def _restore_note(session: Session, args: dict) -> dict:
     if entry.is_deleted:
         manager.restore_entry(session, entry)
     result = _note_summary(session, entry)
-    result["label"] = f"ph:recycle Restored {_named(entry)} from the recycle bin"
+    result["label"] = f"ph:recycle Restored {_named(entry)} from the bin"
     result["undo"] = {"tool": "delete_note", "arguments": {"note_id": entry.id}}
     return result
 
@@ -451,30 +452,6 @@ def _set_reminder(session: Session, args: dict) -> dict:
         "label": f"⏰ Set a reminder for {due_at.strftime('%a %d %b %Y %H:%M')}" + (f", then {rule_words(repeat)}" if repeat != "none" else ""),
         "recurring": repeat,
     }
-
-
-#: What a reminder linked to a private note is called to a model and in chat:
-#: its words may be the note's own (a reminder made from a selection), and a
-#: private note's words never leave it (the .ics and calendar-link rule,
-#: `routes_reminders._event_details`). The Reminders tab still shows them.
-PRIVATE_REMINDER = "A reminder on a private note"
-
-
-def private_note_ids(session: Session, ids: list) -> set[int]:
-    """Which of these note ids are private (`PRIVATE_REMINDER`; the day's
-    activity reads it too, `ai/activity.py`)."""
-    wanted = {i for i in ids if i is not None}
-    if not wanted:
-        return set()
-    return set(session.scalars(select(Entry.id).where(Entry.id.in_(wanted), Entry.is_private.is_(True))).all())
-
-
-def reminder_texts(session: Session, rows: list) -> dict[int, str]:
-    """`{reminder id: the words a lister may show}`: `PRIVATE_REMINDER` for one on a private note, its
-    text otherwise. Every tool that lists reminders reads its text here (L-general-639), so a new lister
-    cannot forget the guard."""
-    private = private_note_ids(session, [r.entry_id for r in rows])
-    return {r.id: PRIVATE_REMINDER if r.entry_id in private else (r.text or "") for r in rows}
 
 
 def _list_reminders(session: Session, args: dict) -> dict:
@@ -554,7 +531,7 @@ def _complete_reminder(session: Session, args: dict) -> dict:
             session, "edited", "reminder", reminder.id, "done" if done else "reopened"
         )
         session.commit()
-        from tessellate.api.routes_note_tasks import task_of_reminder
+        from tessellate.entry.task_ticks import task_of_reminder
         task_of_reminder(session, reminder)  # the task on its note follows, as in the app
     return {
         "id": reminder.id,

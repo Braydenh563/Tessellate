@@ -794,7 +794,7 @@ def brief(
     spans = {(row["note_id"], row["start"]) for row in composed.get("grounding") or []}
     for view in candidates:
         _add_spanned(by_note, view, spans)
-        _add_matching(by_note, view, terms)
+        _add_matching(by_note, view, [*terms, *composer_brief.when_words(question)])
     out, marks, shortened, before, after = cite_marks.pack(notes, views, by_note, BRIEF_WHOLE)
     return {
         "notes": out,

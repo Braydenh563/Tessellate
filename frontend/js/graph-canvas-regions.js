@@ -400,7 +400,8 @@
     ctx.restore();
     if (tree.source === "words") {
       ctx.save();
-      ctx.setTransform(s.dpr, 0, 0, s.dpr, 0, 0);
+      const pad = s.paintPad || { x: 0, y: 0 }; // a layer painted wider than the map starts that far outside it
+      ctx.setTransform(s.dpr, 0, 0, s.dpr, s.dpr * pad.x, s.dpr * pad.y);
       ctx.font = `12px ${GC.s.gcTokens.font}`;
       ctx.fillStyle = GC.s.gcTokens.muted;
       ctx.textBaseline = "bottom"; // screen px, clear of the legend, zoom strip and corner map

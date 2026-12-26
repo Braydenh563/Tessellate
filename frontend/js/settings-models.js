@@ -1,7 +1,7 @@
 // settings-models.js: the Models screen's suggested downloads, as model cards
 // (INBOX 444).
 //
-// Loaded with the first open of Settings (`LAZY_MODULES.settingsUi`, app.js),
+// Loaded with the first open of Settings (`LAZY_MODULES.settingsUi`, lazy-entries.js),
 // so none of it is in the boot gzip budget; it replaced `renderSuggested` in
 // ai-tools.js, which was 31 rows of `name ~size purpose` with 29 identical
 // Download buttons and not a word about memory. status.js calls
@@ -23,7 +23,7 @@
   const MODEL_GROUPS = {
     text: { title: "Chat and filing", about: "Answers your questions and files your notes. Start small." },
     moe: { title: "Bigger machines", about: "Large downloads that answer at a smaller model's speed. They need the big one's memory." },
-    embedding: { title: "Search", about: "Turns notes into numbers for semantic search. Optional: the built-in engine needs no download." },
+    embedding: { title: "Search", about: "Turns notes into numbers for search by meaning. Optional: the built-in engine needs no download." },
     vision: { title: "Images", about: "Can look at a picture you attach in chat." },
     ocr: { title: "Reading text", about: "Reads scanned pages and the text in images." },
   };
@@ -232,7 +232,7 @@
     if (purpose === "embeddings") {
       const go = await confirmDialog(
         `Search will re-read every note with ${installedName}. It runs in the background, and search uses keywords until it finishes.`,
-        { confirmLabel: "Switch and re-index", danger: false }
+        { confirmLabel: appName("readAgain"), danger: false }
       );
       if (!go) return;
     }
@@ -252,7 +252,7 @@
   }
 
   async function modelRemove(installedName) {
-    if (!(await confirmDialog(`Remove “${installedName}” from Ollama? This frees its disk space, you can re-download it any time.`))) return;
+    if (!(await confirmDialog(`Remove “${installedName}” from Ollama? This frees its disk space. You can download it again any time.`))) return;
     try {
       await api("/models/delete", { method: "POST", body: JSON.stringify({ name: installedName }) });
       toast(voiceLine("done", `Removed ${installedName}`));
@@ -314,7 +314,7 @@
         disabled: busy,
         danger: true,
         group: "remove",
-        run: () => (onOtherDevice() ? toast(THIS_COMPUTER_ONLY, "info") : busy ? toast(`${state.installed} is in use for ${state.roles.join(" and ")}. Choose another model there first.`, "info") : modelRemove(state.installed)),
+        run: () => (window.whyHeldBack?.() ? toast(window.whyHeldBack?.(), "info") : busy ? toast(`${state.installed} is in use for ${state.roles.join(" and ")}. Choose another model there first.`, "info") : modelRemove(state.installed)),
       });
     }
     return items;
@@ -353,8 +353,10 @@
   const modelActs = new WeakMap(); // button -> (button) => void
   const modelMenus = new WeakMap(); // stub wrap -> { model, state }
 
-  function modelAction(label, title, run, ghost) {
+  function modelAction(label, title, run, ghost, here) {
     const button = smallButton(label, title, null, ghost);
+    if (here) button.dataset.thisComputer = "";
+    if (here && window.whyHeldBack?.()) button.dataset.heldBack = "1";
     modelActs.set(button, run);
     return button;
   }
@@ -385,6 +387,29 @@
     });
   }
   onSurface("settings", wireModelCards);
+
+  //: Badges, on a row of their own above the actions (INBOX 468: in the foot
+  //: they wrapped into a ragged stack beside the button): the fit, then what
+  //: it is doing for you now. One recipe, `chip item-label`.
+  function modelCardBadges(model, state) {
+    const badges = document.createElement("div");
+    badges.className = "model-card-badges";
+    const fit = FIT_WORDS[model.fit];
+    if (fit) {
+      const mark = chip(fit.chip, fit.tone);
+      mark.title = modelFitTitle(model);
+      badges.appendChild(mark);
+    }
+    //: Not in the Installed models list, where every card is installed.
+    if (state.installed && !model.listed) badges.appendChild(chip("ph:check Installed", "item-label"));
+    if (state.roles.length) {
+      const using = chip(`ph:lightning In use for ${state.roles.join(" and ")}`, "item-label is-yours");
+      using.title = using.textContent;
+      badges.appendChild(using);
+    }
+    if (state.pull && state.pull.status === "cancelled" && state.kind === "available") badges.appendChild(chip("Download cancelled", "item-label"));
+    return badges;
+  }
 
   function buildModelCard(model, state) {
     const card = document.createElement("article");
@@ -426,25 +451,7 @@
       card.appendChild(line);
     }
 
-    //: Badges, on a row of their own above the actions (INBOX 468: in the foot
-    //: they wrapped into a ragged stack beside the button): the fit, then what
-    //: it is doing for you now. One recipe, `chip item-label`.
-    const badges = document.createElement("div");
-    badges.className = "model-card-badges";
-    const fit = FIT_WORDS[model.fit];
-    if (fit) {
-      const mark = chip(fit.chip, fit.tone);
-      mark.title = modelFitTitle(model);
-      badges.appendChild(mark);
-    }
-    //: Not in the Installed models list, where every card is installed.
-    if (state.installed && !model.listed) badges.appendChild(chip("ph:check Installed", "item-label"));
-    if (state.roles.length) {
-      const using = chip(`ph:lightning In use for ${state.roles.join(" and ")}`, "item-label is-yours");
-      using.title = using.textContent;
-      badges.appendChild(using);
-    }
-    if (state.pull && state.pull.status === "cancelled" && state.kind === "available") badges.appendChild(chip("Download cancelled", "item-label"));
+    const badges = modelCardBadges(model, state);
     if (badges.children.length) card.appendChild(badges);
 
     if (state.kind === "downloading") {
@@ -481,8 +488,7 @@
       }
     } else {
       const label = state.kind === "failed" ? "Retry" : "Download";
-      primary = modelAction(label, `Download ${model.name} with Ollama`, (button) => modelDownload(model, button), !filled || model.fit === "too_big");
-      primary.dataset.thisComputer = "";
+      primary = modelAction(label, `Download ${model.name} with Ollama`, (button) => modelDownload(model, button), !filled || model.fit === "too_big", true);
       if (state.offline) {
         primary.disabled = true;
         primary.title = `Start Ollama first, then download ${model.name}`;
@@ -686,7 +692,7 @@
     const offline = $("suggested-offline");
     if (offline) {
       offline.classList.toggle("hidden", !!status.ollama_running);
-      if (!offline.textContent) setLabel(offline, "ph:info Ollama is not running, so nothing can download yet. Install it from ollama.com and start it first; then press Download.");
+      if (!offline.textContent) setLabel(offline, "ph:info Ollama is not running, so nothing can download yet. Install it from ollama.com, start it, then press Download.");
     }
     const note = $("suggested-hide-wrap")?.querySelector("span");
     if (note) note.textContent = hide && hidden ? `Hide models too big for this computer (${hidden} hidden)` : "Hide models too big for this computer";
@@ -713,7 +719,7 @@
     $("suggested-hardware-edit")?.classList.toggle("hidden", !hw);
     const known = Boolean(modelHardwareGb && hw);
     line.classList.toggle("muted", !known);
-    if (!known) return void (line.textContent = "Models Ollama can download for you. This computer's memory could not be read, so fit is not shown. Edit tells us what it has.");
+    if (!known) return void (line.textContent = "Models Ollama can download for you. This computer's memory could not be read, so fit is not shown. Press Edit to enter it.");
     ensureModule("statistics").then(() => {
       const say = (text) => Object.assign(document.createElement("p"), { className: "muted text-sm", textContent: text });
       line.replaceChildren(say("This computer"), statsCard.tiles(modelHardwareTiles(hw)), ...(hw.override ? [say("You corrected these numbers.")] : []));
@@ -889,7 +895,7 @@
   //: open Settings draws the search-engine picker, and Settings loads this file.
   function renderEmbeddingPicker(status) {
     // Name the built-in model rather than describing it. "Works out of the box,
-    // no download" was wrong on both counts: it fetches ~130 MB from Hugging Face
+    // no download" was wrong on both counts: it fetches a model from Hugging Face
     // the first time.
     //: Its own name, and whether it is the one in use: the label carried the *active*
     //: model's name, so with Ollama in use nothing said which one was working
@@ -911,7 +917,7 @@
       ? "Turned off in Settings, Packages, so search uses keywords."
       : ready
       ? "The model is on this computer, so search matches by meaning. On, missing files are fetched again."
-      : "Off, search uses keywords. About 130 MB, once, from huggingface.co and pypi.org.";
+      : `Off, search uses keywords. A one-time download of ${prefs.limits.search_download} from huggingface.co and pypi.org.`;
     const note = $("builtin-embed-note");
     if (note) {
       let text = "";

@@ -1,5 +1,5 @@
 /* search-lazy.css: what the search box adds to Find anything's card and the
-   Notes sidebar, fetched with search.js (app.js `LAZY_MODULES.search`; the
+   Notes sidebar, fetched with search.js (lazy-entries.js `LAZY_MODULES.search`; the
    card's own rules stay in 07-whiteboard-misc.css). Brief 47, decision 46. */
 
 /* The kind chip on every row: the display chip, at the head's end beside the
@@ -111,6 +111,12 @@
   -webkit-box-orient: vertical;
   overflow: hidden;
 }
+/* The words the search matched, in the title and the quoted line. */
+.finder-row mark {
+  background: var(--accent-soft);
+  color: var(--ink);
+  border-radius: var(--radius-sm);
+}
 /* Why this is a result, as one line of facts under it: `--text-sm`, muted,
    dot separators, one rank. DESIGN.md's `.library-file-meta` recipe, not a
    row of chips, which read as things you could press. */
@@ -149,4 +155,24 @@
   color: var(--muted);
   font-weight: 400;
   font-variant-numeric: tabular-nums;
+}
+
+/* The answer to a typed question sits on the same inset as the count above it, never against the card's edge. */
+.finder-answer {
+  margin: 0;
+  padding: 0 var(--card-pad-x) var(--space-2);
+  align-items: baseline;
+}
+
+/* The prompt before anything is typed. It is a hint, not a hero: the same
+   `.empty-state` component as everywhere else, but it sits inside a list that
+   is already the size it is going to be, so it does not need the component's
+   full 2rem block. */
+.finder-results .empty-state {
+  padding: var(--space-6) var(--space-4);
+}
+
+.finder-results .empty-state p {
+  max-width: 34rem;
+  margin-inline: auto;
 }

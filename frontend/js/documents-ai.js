@@ -304,7 +304,7 @@
     syncModelGatedControls();
     if (asking) {
       setLabel($("doc-ai-run"), "ph:chat-circle Ask");
-      $("doc-ai-instruction").placeholder = "e.g. “what is the deadline?”, “who is it for?”";
+      $("doc-ai-instruction").placeholder = "Such as “what is the deadline?”, “who is it for?”";
       $("doc-ai-scope").textContent = "Atlas answers from this document only and never changes it.";
       return;
     }
@@ -317,24 +317,24 @@
 
     $("doc-ai-instruction").placeholder =
       verb === "write"
-        ? "e.g. “add a conclusion”, “write an intro paragraph”"
+        ? "Such as “add a conclusion”, “write an intro paragraph”"
         : verb === "remove"
           ? selection
             ? "Optional: leave blank to remove the selection as-is"
-            : "e.g. “remove the paragraph about pricing”"
-          : "e.g. “tighten this”, “make it more formal”, “add a conclusion”";
+            : "Such as “remove the paragraph about pricing”"
+          : "Such as “tighten this”, “make it more formal”, “add a conclusion”";
 
     if (verb === "write") {
       $("doc-ai-scope").textContent = selection
-        ? `Inserting new text directly after the ${selectionWords} selected word(s).`
+        ? `Inserting new text directly after the ${nounCount(selectionWords, "selected word")}.`
         : "Inserting new text at the end of the document.";
     } else if (verb === "remove") {
       $("doc-ai-scope").textContent = selection
-        ? `Removing the ${selectionWords} selected word(s): or say what to remove from within them.`
+        ? `Removing the ${nounCount(selectionWords, "selected word")}. Or say what to remove from within.`
         : "Say what to remove from the whole document.";
     } else {
       $("doc-ai-scope").textContent = selection
-        ? `Rewriting the ${selectionWords} selected word(s).`
+        ? `Rewriting the ${nounCount(selectionWords, "selected word")}.`
         : "Rewriting the whole document. Select some text first to work on just that.";
     }
 

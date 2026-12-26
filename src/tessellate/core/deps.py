@@ -131,6 +131,8 @@ def refuse_multiple_workers() -> None:
 DEFAULT_BASE_URLS = {
     "ollama": "http://localhost:11434",
     "openai": "http://localhost:1234/v1",
+    #: The built-in runner's port is chosen per run (`ai/llama_process.port`); this is its host, for the address check.
+    "builtin": "http://127.0.0.1/v1",
 }
 
 
@@ -155,10 +157,30 @@ def init_app_state(data_dir: str | Path | None = None) -> None:
         _init_app_state(data_dir)
 
 
+_mending = threading.Lock()
+
+
+def check_notebook_file() -> dict:
+    """The notebook file's check at the start, with a damaged search index put right first: by the page as it
+    opens or by the housekeeping, whichever asks first (L-ui-modernisation-3001)."""
+    from tessellate.core import backup, filecheck
+
+    db_path = Path(get_config().db_path)
+    with _mending:
+        #: Also after a repair that took the tables out and then stopped (a full disk): no search until a restart, else.
+        if backup.mend_at_boot(db_path) or (not backup.check_at_boot(db_path)["index_ok"] and filecheck.tables_missing(db_path)):
+            get_db().make_search_tables()
+    return backup.check_at_boot(db_path)
+
+
 def _init_app_state(data_dir: str | Path | None = None) -> None:
     """Build the singletons once. Safe to call twice (later calls no-op),
     so tests can initialise with a temp dir before the app starts."""
     global _config, _db, _ollama, _model_manager, _embeddings
+    #: Asked first, so an early caller fails before the notebook is opened, not with half of this built.
+    for name, held in (("llm_client", _ollama), ("model_manager", _model_manager), ("embeddings", _embeddings)):
+        if held is None:
+            _factory(name)
     if _config is None:
         _config = ConfigManager(data_dir=data_dir)
     if _db is None:
@@ -173,7 +195,9 @@ def _init_app_state(data_dir: str | Path | None = None) -> None:
             # keeps its own error (WORLD_CLASS 25e).
             from tessellate.core import backup, startup_status
 
-            if backup.check_at_boot(_config.db_path)["ok"]:
+            if backup.mend_at_boot(Path(_config.db_path)):
+                _db = DatabaseManager(_config.db_path)
+            elif backup.check_at_boot(_config.db_path)["ok"]:
                 if from_newer_version(Path(_config.db_path)):
                     startup_status.fail(start_check.NEWER)
                     raise start_check.CannotOpenError(start_check.NEWER) from exc
@@ -181,7 +205,7 @@ def _init_app_state(data_dir: str | Path | None = None) -> None:
             # With a backup that holds notes, the damaged file is kept aside
             # and the lock screen offers the backup (INBOX 1573); without
             # one the app stops, naming the way back, as before.
-            if selfcheck.restore_offer(Path(_config.db_path), Path(_config.data_dir), has_user=False):
+            elif selfcheck.restore_offer(Path(_config.db_path), Path(_config.data_dir), has_user=False):
                 selfcheck.set_aside_damaged_database(Path(_config.db_path))
                 selfcheck.forget_offer()
                 backup.forget_boot_check(_config.db_path)
@@ -208,6 +232,7 @@ def reload_db() -> None:
         stream_steps.drain()
         _db.engine.dispose()
     _db = DatabaseManager(_config.db_path)
+    _db.catch_up_search_index()  # a restored backup may be from an older version
     text_memo.forget()  # read from the notebook just replaced; no write was counted
 
 
@@ -560,6 +585,17 @@ def get_session(request: Request = None) -> Iterator[Session]:
 def _counted_session(request: Request | None, *, seal: bool = True) -> Iterator[Session]:
     with _gate.request(request):
         yield from _open_session(request, seal=seal)
+
+
+def get_plain_session(request: Request) -> Iterator[Session]:
+    """A session that reads no `X-Workspace-ID`: for a route with no sign-in,
+    where the header's 422 for an unknown space would say which spaces exist."""
+    with _gate.request(request):
+        session = get_db().session()
+        try:
+            yield session
+        finally:
+            session.close()
 
 
 @contextmanager

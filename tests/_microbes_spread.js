@@ -11,7 +11,7 @@ const source = fs.readFileSync(process.argv[2], "utf8")
   .replace(/sp\.atlas = atlasOf\(sp\);/, "sp.atlas = null;").replace(/sp\.glowSprite = bgGlowSprite\([^;]*;/, "");
 vm.runInContext(`${source}\nthis.MADE = BG_ART_BUILDERS.microbes;`, box);
 const out = [];
-for (const [wide, name] of [[1440, "Ada"], [1440, "Grace"], [2300, "Linus"]]) {
+for (const [wide, name] of [[1440, "Ada"], [1440, "Grace"], [2300, "Linus"], [1440, "Marcus"]]) {
   let at = name.length * 7919;
   const roll = () => { at = (at * 1664525 + 1013904223) % 4294967296; return at / 4294967296; };
   const p = { width: wide, height: 900, random: (a, b) => (a === undefined ? roll() : b === undefined ? roll() * a : a + roll() * (b - a)) };

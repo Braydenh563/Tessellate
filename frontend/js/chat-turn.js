@@ -154,7 +154,7 @@
       ...streamChatEvents.heldBody(sentBoards),
       followup_of: followupOf,
       //: Who wrote it and why, so a reload draws the badge, note card and Why trail (INBOX 1693).
-      by: t.meta && { composed: t.meta.composed, model },
+      by: t.meta && { composed: t.meta.composed, model, source: t.source },
       why: t.whyLines,
       //: The thumbnails' words, so a reopened chat keeps them (INBOX 502).
       picture_alts: t.meta?.picture_alts && Object.keys(t.meta.picture_alts).length ? t.meta.picture_alts : null,
@@ -450,7 +450,7 @@
       }
       ({ question, opts } = Kit.withAppended(question, base, opts, typed));
       // Over the server's limit: say so, keep the draft (audit 1028 E8).
-      if (question.length > 2e4) return { done: true, value: lazyScript("/js/chat-edit.js").then(() => chatTooLong(typed, !preset)) };
+      if (question.length > prefs.limits.question_max) return { done: true, value: lazyScript("/js/chat-edit.js").then(() => chatTooLong(typed, !preset)) };
       lastChatQuestion = question;
       if (!opts.replaceLast && !opts.again) regenerateLastAnswer.retries = 0; // a new question is a first ask
 
@@ -945,7 +945,7 @@
           badge.className = "chip msg-attachment-read-badge";
           setLabel(badge, `ph:scan Read · ${words.toLocaleString()} words`);
           badge.title = "Text found in this picture";
-          badge.setAttribute("aria-description", "Text was found in this picture, click it to see the page");
+          badge.setAttribute("aria-description", "Text was found in this picture. Press it to see the page");
           //: Same lightbox call the thumbnail itself uses, so "click the
           //: picture" and "click the badge that says there is text on it" land
           //: on the same place rather than becoming two different doors.
@@ -1246,11 +1246,6 @@
   //: flow (CHAT_PLAN B2: "actions in the head"): hung under the bubble or
   //: floated over its corner, a row lay over text (B2's review); a question's
   //: row stays under its bubble.
-  assistantMessageActions.models = [];
-  apiJson("/models/status", { cacheMs: 600, silent: true })
-    .then((s) => Object.assign(assistantMessageActions.models, answeringNames(s), { current: s.chat_model }))
-    .catch(() => {});
-
   //: L165: every version of an answer is kept; the pager (answer-versions.js) shows past one.
   assistantMessageActions.versionsOf = function (bubble) {
     if (bubble?.versions?.length) return bubble.versions;
@@ -1345,15 +1340,20 @@
   //: Regenerate with (L165): this answer only, on the same model, another, or none.
   function regenerateWithItems(bubble) {
     const run = (oneModel) => () => regenerateFromBubble(bubble, { oneModel });
-    const known = assistantMessageActions.models;
-    const others = known.filter((name) => name !== known.current);
+    //: What the Chat tab is on, its own model or the composer included, read at the press: the choice can move after the row is built.
+    const now = () => featureModelRow("chat");
+    const others = featureModelNames.filter((name) => ![name, name.replace(/:latest$/, "")].includes(now()?.model));
     return {
       label: "ph:cpu",
       title: "Regenerate with…",
       items: [
-        { label: "ph:arrow-clockwise Same model", title: "Answer again with the same model", run: run(known.current || "") },
+        {
+          label: "ph:arrow-clockwise Same model",
+          title: "Answer again with the same model",
+          run: () => run(now()?.override_kind === "composer" ? "composer" : now()?.model || "")(),
+        },
         ...others.map((name) => ({ label: `ph:cpu ${name}`, title: `Answer this once with ${name}`, run: run(name) })),
-        { label: "ph:notebook Without a model", title: "Answer from your notes alone, no model", run: run("composer") },
+        { label: "ph:notebook {name:withoutModel}", title: "Answer from your notes alone, no model", run: run("composer") },
       ],
     };
   }

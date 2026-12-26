@@ -148,7 +148,7 @@ const src = fs.readFileSync(process.argv[1], 'utf8');
 const start = src.indexOf('function docMeasureNextFrame(');
 const end = src.indexOf('\nfunction docStickyScroll(');
 const notes = [];
-const ctx = vm.createContext({ performance, notes, window: {}, requestAnimationFrame: () => 1 });
+const ctx = vm.createContext({ performance, notes, window: {}, requestAnimationFrame: (go) => ctx.frames.push(go), frames: [] });
 ctx.window.lagNote = (kind, ms, cause) => notes.push({ kind, cause });
 vm.runInContext(src.slice(start, end), ctx);
 const out = vm.runInContext(`
@@ -156,40 +156,97 @@ const out = vm.runInContext(`
   const plugin = new DocStickyScroll();
   const asked = [];
   const view = {
-    measureRequests: [],
+    viewState: { stateDeco: [], measure: () => 0, computeVisibleRanges() {}, ensureLineGaps() {} },
     requestMeasure(spec) { asked.push(spec); },
-    measure() { for (let i = 0; i < Number(passes); i += 1) this.requestMeasure({ key: plugin, read() {}, write() {} }); },
+    //: CodeMirror's own loop: a pass, then what the plugins ask for, until it settles or the seventh pass.
+    measure() { for (let i = 0; i < Number(passes); i += 1) { this.viewState.measure(); this.requestMeasure({ key: plugin, read() {}, write() {} }); } },
   };
-  docMeasureNextFrame.watch(view);
-  docMeasureNextFrame.watch(view);
-  view.measure();
+  docMeasureNextFrame.watch(view, {});
+  docMeasureNextFrame.watch(view, {});
+  let loops = 0;
+  for (view.measure(); frames.length && loops < 99; loops += 1) { frames.splice(0).forEach((go) => go()); view.measure(); }
   view.requestMeasure({ key: plugin, read() {}, write() {} });
-  ({ asked: asked.length, notes })
+  ({ asked: asked.length, loops, notes })
 `, Object.assign(ctx, { passes: process.argv[2] }));
 console.log(JSON.stringify(out));
 """
 
 
 @pytest.mark.skipif(not shutil.which("node"), reason="needs node")
-@pytest.mark.parametrize(("passes", "noted"), [(6, True), (2, False)])
-def test_a_plugin_that_keeps_the_measure_loop_going_is_named_in_the_lag_log(passes, noted):
-    """L-documents-227: "Measure loop restarted more than 5 times" named nobody; the code view's
-    measure is watched, and a plugin that asks for a measure inside it five times or more is a
-    lag log row by its class name. Every request still reaches CodeMirror."""
+@pytest.mark.parametrize(("passes", "noted"), [(7, True), (6, False), (2, False)])
+def test_a_measure_loop_that_gives_up_is_named_and_finished_in_the_next_frame(passes, noted):
+    """L-documents-227: "Measure loop restarted more than 5 times" named nobody; the measure is
+    watched, and a loop that gave up (CodeMirror stops at its seventh pass) is a lag log row with
+    the class name of each plugin that asked inside it. L-documents-3255: it left the page part
+    drawn, so it is asked for again a frame later, and ten in a row is the end of it."""
     path = JS_DIR / "documents-code-tools.js"
     got = subprocess.run(["node", "-e", _WATCH_DRIVER, str(path), str(passes)], capture_output=True, text=True, timeout=60)
     assert got.returncode == 0, got.stderr[-1500:]
     out = json.loads(got.stdout)
-    assert out["asked"] == passes + 1, out
-    if noted:
-        assert len(out["notes"]) == 1 and out["notes"][0]["kind"] == "measure", out
-        assert "DocStickyScroll" in out["notes"][0]["cause"], out
-    else:
-        assert out["notes"] == [], out
+    runs = 11 if noted else 1
+    assert out["loops"] == (10 if noted else 0), out
+    # Every request still reaches CodeMirror: each run's, the test's own, and one for each frame asked again.
+    assert out["asked"] == passes * runs + 1 + out["loops"], out
+    assert len(out["notes"]) == (runs if noted else 0), out
+    for note in out["notes"]:
+        assert note["kind"] == "measure" and "DocStickyScroll" in note["cause"], out
 
 
-def test_the_code_view_mounts_the_watch_and_the_plugins_have_names():
-    code = (JS_DIR / "documents-code.js").read_text(encoding="utf-8")
-    assert "docMeasureNextFrame.plugin(CM)" in code
+_HEIGHTS_DRIVER = r"""
+const vm = require('vm'), fs = require('fs');
+const [tools, vendor] = process.argv.slice(1).map((f) => fs.readFileSync(f, 'utf8'));
+const ctx = vm.createContext({ console });
+ctx.window = ctx;
+vm.runInContext(vendor + ';globalThis.CM6 = CM6;', ctx);
+const from = tools.indexOf('function docMeasureNextFrame(');
+const to = tools.indexOf('\n};\n', tools.indexOf('docMeasureNextFrame.hidden = {')) + 4;
+vm.runInContext(tools.slice(from, to), ctx);
+console.log(JSON.stringify(vm.runInContext(`(() => {
+  const field = docMeasureNextFrame.hidden.field(CM6);
+  const far = 'https://example.org/' + 'a'.repeat(300);
+  const doc = '- [One](' + far + ')\\n- [Two](/near)\\n- [Three](' + far + ')';
+  const list = (set) => { const out = []; for (const it = set.iter(); it.value; it.next()) out.push([it.from, it.to]); return out; };
+  let state = CM6.state.EditorState.create({ doc, extensions: [field] });
+  const cut = list(state.field(field)).map(([a, b]) => state.doc.sliceString(a, b));
+  const third = state.doc.line(3);
+  const view = (over) => ({ state, hasFocus: false, visibleRanges: [{ from: 0, to: doc.length }], ...over });
+  const drawn = CM6.view.Decoration.none;
+  const ahead = (parsed, over) => list(docMeasureNextFrame.hidden.ahead(drawn, view(over), parsed)).length;
+  const caret = state.update({ selection: { anchor: third.from } }).state;
+  const got = {
+    cut: cut.map((text) => text === '](' + far + ')'),
+    within: docMeasureNextFrame.hidden.within(state, third) === far.length + 3,
+    whole: ahead(doc.length), none: ahead(0), half: ahead(third.from),
+    held: ahead(0, { state: caret, hasFocus: true }), away: ahead(0, { state: caret }),
+  };
+  let same = true;
+  for (const changes of [{ from: 0, insert: 'New\\n' }, { from: 5, to: 40 }, { from: 0, to: doc.length }, { from: 9, insert: ')' }]) {
+    const next = state.update({ changes }).state;
+    const fresh = CM6.state.EditorState.create({ doc: next.doc, extensions: [field] });
+    same = same && JSON.stringify(list(next.field(field))) === JSON.stringify(list(fresh.field(field)));
+  }
+  return { ...got, same };
+})()`, ctx)));
+"""
+
+
+@pytest.mark.skipif(not shutil.which("node"), reason="needs node")
+def test_a_hidden_address_is_not_counted_as_height():
+    """L-documents-3255: a link's long address is taken off its line's estimate (a short one is left), stays
+    right through an edit, and is hidden where the parser has not been, except on the line the caret is in."""
+    args = [str(JS_DIR / "documents-code-tools.js"), str(JS_DIR.parent / "vendor" / "codemirror" / "codemirror.min.js")]
+    got = subprocess.run(["node", "-e", _HEIGHTS_DRIVER, *args], capture_output=True, text=True, timeout=60)
+    assert got.returncode == 0, got.stderr[-1500:]
+    assert json.loads(got.stdout) == {
+        "cut": [True, True], "within": True, "whole": 0, "none": 2, "half": 1, "held": 1, "away": 2, "same": True,
+    }
+
+
+def test_every_document_mounts_the_watch_and_the_plugins_have_names():
+    """The base set, not only the code view's: a long list of links in a note gave up too (L-documents-3255)."""
+    base = (JS_DIR / "documents-view.js").read_text(encoding="utf-8")
+    assert "docMeasureNextFrame.plugin(CM)" in base
+    live = (JS_DIR / "documents-live-table.js").read_text(encoding="utf-8")
+    assert "docMeasureNextFrame.hidden.field(CM)" in live
     tools = (JS_DIR / "documents-code-tools.js").read_text(encoding="utf-8")
     assert "class DocStickyScroll {" in tools

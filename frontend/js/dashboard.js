@@ -23,10 +23,11 @@ let dragWidget = null; // widget name being dragged
 // `description` is a one-line, plain-text (no ph: marker) summary shown only
 // in the widget picker modal, the on-dashboard header just uses `title`.
 //: `whole`: it reads the notes list, so it draws again when the rest of a big notebook lands (`renderDashboard.grown`);
-//: `colours`: it paints category colours, so it draws again when one moves (`renderDashboard.recolour`).
+//: `colours`: it paints category colours, so it draws again when one moves (`renderDashboard.recolour`);
+//: `notes`: the server counts the notes for it. A note saved, edited or binned draws all three again (`renderDashboard.moved`).
 const DASH_WIDGETS = {
-  stats: { title: "ph:chart-bar Stats", description: "Note count, tags, categories and other totals at a glance.", render: (...args) => renderStatsWidget(...args) },
-  streak: { title: "ph:flame Streak", description: "How many days in a row you've added or edited a note.", render: (...args) => renderStreakWidget(...args) },
+  stats: { title: "ph:chart-bar Stats", description: "Note count, tags, categories and other totals at a glance.", notes: true, render: (...args) => renderStatsWidget(...args) },
+  streak: { title: "ph:flame Streak", description: "How many days in a row you've added or edited a note.", notes: true, render: (...args) => renderStreakWidget(...args) },
   art: { title: "ph:palette Notebook constellation", description: "Your notes as a night sky: a star for each, a cluster for each category.", colours: true, render: renderArtWidget },
   //: The key stays `pinned`, it is a stored widget id, and renaming it would
   //: silently drop the widget off every dashboard that has it turned on. Only
@@ -49,20 +50,20 @@ const DASH_WIDGETS = {
   //: and the filings waiting for a person (`GET /review-queue`).
   "most-opened": { title: "ph:eye Most opened this month", description: "The ten notes you opened most in the last thirty days.", render: (...args) => renderMostOpenedWidget(...args) },
   cards: { title: "ph:cards Cards due", description: "How many review cards are due, with the way into the review.", render: null }, // drawn by dashboard-cards.js, no new global name
-  review: { title: "ph:checks Filings to check", description: "Notes Atlas was unsure where to file, and notes left Uncategorised, to accept or move.", render: (...args) => renderReviewWidget(...args) },
+  review: { title: "ph:checks Filings to check", description: "Notes Atlas was unsure where to file, and notes left Uncategorised, to accept or move.", notes: true, render: (...args) => renderReviewWidget(...args) },
   "most-linked": { title: "ph:link Most-linked notes", description: "The notes with the most connections, the hubs of your notebook.", whole: true, render: (...args) => renderMostLinkedWidget(...args) },
-  "top-tags": { title: "ph:tag Top tags", description: "Your most-used tags, ranked by how many notes carry them.", whole: true, render: (...args) => renderTopTagsWidget(...args) },
+  "top-tags": { title: "ph:tag Top tags", description: "Your most-used tags, ranked by how many notes carry them.", notes: true, render: (...args) => renderTopTagsWidget(...args) },
   questions: { title: "ph:chat-circle Recent questions", description: "The questions you've recently asked the notebook's chat.", render: (...args) => renderQuestionsWidget(...args) },
   "on-this-day": { title: "ph:calendar-blank On this day", description: "What you wrote on this date in earlier months and years.", whole: true, render: (...args) => renderOnThisDayWidget(...args) },
-  digest: { title: "ph:newspaper Digest", description: "Your day from the notes: what is due, open questions, what changed and quiet topics; Atlas writes the week on request.", render: (...args) => renderDigestWidget(...args) },
+  digest: { title: "ph:newspaper Digest", description: "Your day from the notes: what is due, open questions, what changed and quiet topics; Atlas writes the week on request.", notes: true, render: (...args) => renderDigestWidget(...args) },
   capture: { title: "ph:pencil-simple Quick capture", description: "The Notes tab's take-a-note bar: a note, a to-do list or a drawing, without leaving the dashboard.", render: (...args) => renderQuickCaptureWidget(...args) },
   //: The owner, 2026-12-05: goals "could maybe do with a dashboard widget". Open goals with their progress.
   goals: { title: "ph:target Goals", description: "Your open goals, each with how many steps are done.", render: null }, // drawn by dashboard-cards.js, no new global name
   today: { title: "ph:check-circle Today", description: "What is overdue and due today, reminders and tasks in time order, each with its tick.", due: true, render: (body) => lazyScript("/js/dash-today.js").then(() => renderRemindersWidget.today(body)) },
-  reminders: { title: "ph:alarm Reminders", description: "Upcoming and overdue reminders, soonest first.", due: true, render: (...args) => renderRemindersWidget(...args) },
+  reminders: { title: "ph:alarm Reminders", description: "Upcoming and overdue reminders, soonest first.", due: true, notes: true, render: (...args) => renderRemindersWidget(...args) },
   focus: { title: "ph:timer Focus timer", description: "A focus timer with breaks, a chime at the end and today's minutes.", render: (...args) => renderFocusTimerWidget(...args) },
-  heatmap: { title: "ph:calendar-check Activity heatmap", description: "A calendar-style heatmap of note activity over the past months.", render: (...args) => renderHeatmapWidget(...args) },
-  "tag-cloud": { title: "ph:cloud Tag cloud", description: "All your tags sized by how often they're used.", render: (...args) => renderTagCloudWidget(...args) },
+  heatmap: { title: "ph:calendar-check Activity heatmap", description: "A calendar-style heatmap of note activity over the past months.", notes: true, render: (...args) => renderHeatmapWidget(...args) },
+  "tag-cloud": { title: "ph:cloud Tag cloud", description: "All your tags sized by how often they're used.", notes: true, render: (...args) => renderTagCloudWidget(...args) },
   categories: { title: "ph:folders Categories", description: "Every category with its note count, click to filter.", colours: true, render: (...args) => renderCategoriesWidget(...args) },
   mix: { title: "ph:chart-pie Category mix", description: "What share of your notes each category holds, as a pie; a slice opens its notes.", colours: true, render: (body) => renderCategoriesWidget(body, true) },
   //: The key stays `random`, it is a stored widget id and renaming it would
@@ -89,7 +90,7 @@ const DASH_WIDGETS = {
   //: dashboard could see recent notes, documents and boards already, but
   //: nothing about the one Library surface that isn't a note or a file.
   bookmarks: { title: "ph:bookmark-simple Bookmarks", description: "Your recently saved bookmarks, pinned ones first.", render: (...args) => renderBookmarksWidget(...args) },
-  unfinished: { title: "ph:check-square-offset Unfinished", description: "Notes with checklist items you haven't ticked off yet.", whole: true, render: (...args) => renderUnfinishedWidget(...args) },
+  unfinished: { title: "ph:check-square-offset Unfinished", description: "Notes with checklist items you haven't ticked off yet.", notes: true, render: (...args) => renderUnfinishedWidget(...args) },
   orphans: { title: "ph:link-break Loose ends", description: "How much of your notebook is connected to anything, and the oldest notes that aren't.", whole: true, render: renderOrphanNotesWidget },
   //: Deliberately a doorway rather than a live reading. Every other widget
   //: here answers from data already loaded; this one's answer costs a model
@@ -106,8 +107,8 @@ const DASH_WIDGETS = {
   //: isn't in this object.)
   //: Brief 89 (statistics row 2): Screen Time's weekly report, drawn by
   //: statistics.js, which also holds the page it opens.
-  week: { title: "ph:calendar-dots This week", description: "Notes made, words written and reminders done this week, against last week, and one feature you have not used lately.", render: (body) => renderWeekWidget(body) },
-  pace: { title: "ph:chart-line-up Writing pace", description: "How many words you have written each day this fortnight.", whole: true, render: (...args) => renderPaceWidget(...args) },
+  week: { title: "ph:calendar-dots This week", description: "Notes made, words written and reminders done this week, against last week, and one feature you have not used lately.", notes: true, render: (body) => renderWeekWidget(body) },
+  pace: { title: "ph:chart-line-up Writing pace", description: "How many words you have written each day this fortnight.", notes: true, render: (...args) => renderPaceWidget(...args) },
 };
 
 //: Widgets that are the wrong shape in one column, so they start in two.
@@ -137,7 +138,7 @@ const DASH_DEFAULT_WIDE = ["art"];
 //: has never been saved is affected; any saved choice, hidden or shown, wins.
 const DASH_DEFAULT_SHOWN = ["art", "digest", "recent-notes", "reminders"];
 //: On a phone a new dashboard puts what is due (the last) first, not two screens down (L-general-4743).
-if (window.matchMedia?.("(max-width: 599px)").matches) DASH_DEFAULT_SHOWN.unshift(DASH_DEFAULT_SHOWN.pop());
+if (window.matchMedia?.("(max-width: 599.98px)").matches) DASH_DEFAULT_SHOWN.unshift(DASH_DEFAULT_SHOWN.pop());
 
 //: Widgets added after the dashboard shipped that start switched off. The
 //: owner asked for a dashboard with less on it (INBOX 270), so a new widget is
@@ -342,9 +343,9 @@ function cachedGreetingPhrase(now = new Date(), shown = !entriesEverLoaded) {
 //: Regenerate steps along the composer's frames for the day (L-chat-291): each press asks for
 //: the next one, so with no model two presses never show the same line. Kept on the
 //: function, not as a new shared global name.
-async function refreshAiGreeting(forced = false) {
+async function refreshAiGreeting(forced = false, again = false) {
   const now = new Date();
-  if (!forced && cachedGreetingPhrase(now)) return refreshAiGreeting.paintFact(); // still fresh for this block
+  if (!forced && !again && cachedGreetingPhrase(now)) return refreshAiGreeting.paintFact(); // still fresh for this block
   const block = greetingBlock(now.getHours());
   const rotate = forced ? ++refreshAiGreeting.rotation : 0;
   const body = await apiJson(`/insights/greeting?block=${block}&rotate=${rotate}`, { silent: true }).catch(
@@ -352,6 +353,12 @@ async function refreshAiGreeting(forced = false) {
   );
   const phrase = body && body.greeting;
   if (!phrase) return false;
+  //: The server keeps the model quiet while the app loads (L-general-6457): ask once more when it says.
+  //: Five asks at most: a model that never answers must not be asked all day.
+  clearTimeout(refreshAiGreeting.later);
+  const tries = again ? refreshAiGreeting.tries + 1 : 0;
+  refreshAiGreeting.tries = tries;
+  if (body.later && tries < 5) refreshAiGreeting.later = setTimeout(() => refreshAiGreeting(false, true), body.later * 1000 + 500);
   const punctuation = (body && body.punctuation) || ".";
   const appendName = !(body && body.append_name === false);
   prefs.set(
@@ -447,21 +454,20 @@ function fetchDashStats() {
   return pending;
 }
 
-//: **One `/graph` per moment, not one per widget**, the same shape and the
-//: same reason as `fetchDashStats` above. Three widgets read the edge list
-//: (most-linked, orphan notes, tensions) and all three render in the same
-//: pass, so the `cacheMs` two of them passed could never help: a read cache
-//: is only a cache once a response has come back, and these three requests
-//: were in flight together. Measured at boot: three `/graph` builds, which is
-//: the most expensive endpoint on the dashboard's list.
+//: Every count a widget shows: the Statistics page's own figures by key, for a fortnight, a year and all time
+//: (`GET /statistics/widgets`, ai/stats_widgets.py, whose tables a new widget must join). `cacheMs`: one read a draw,
+//: and a write drops it.
+const dashFigures = () => apiJson("/statistics/widgets", { cacheMs: 4000, timeoutMs: 15000 });
+
+//: **One `/graph` per moment.** The map reads it, and so does the tab's first read ahead of it: requests in flight
+//: together, which a read cache cannot join. The most expensive endpoint there is, so never two at once.
 let dashGraphInflight = null;
 let dashGraphAt = 0;
 //: The map reads through here too, `fresh` (L-graph-58): it joins a read in flight, never one that has landed.
 function fetchDashGraph(fresh = false) {
   if (dashGraphInflight && (dashGraphInflight === fetchDashGraph.pending || (!fresh && Date.now() - dashGraphAt < 2000))) return dashGraphInflight;
   dashGraphAt = Date.now();
-  //: `slim=1`, the map's own read (GRAPH_PLAN, a slimmer node): the widgets read only each link's
-  //: two ends, and one shape means one cached build after a change serves the dashboard and the map alike.
+  //: `slim=1`, the map's own read (GRAPH_PLAN, a slimmer node): one shape, one cached build after a change.
   const read = (dashGraphInflight = fetchDashGraph.pending = apiJson("/graph?slim=1", { silent: true }));
   read.catch(() => {}).finally(() => fetchDashGraph.pending === read && (fetchDashGraph.pending = null));
   return read;
@@ -495,6 +501,12 @@ const DASH_LINE_MS = 180000;
 const dashLine = { bucket: 0 };
 const dashLineDraw = () => Math.floor(Date.now() / DASH_LINE_MS);
 
+//: Notes with no category, said once, with the way to sort them (owner, L-ui-modernisation-6551).
+function dashSortFact(bits, stats) {
+  const loose = stats?.categories?.find((c) => c.name === "Uncategorised")?.count;
+  if (loose) bits.push(["sort", `${nounCount(loose, "note")} to sort`]);
+}
+
 async function renderDashSubmessage() {
   const el = $("dash-submessage");
   if (!el) return;
@@ -517,8 +529,9 @@ async function renderDashSubmessage() {
   const spaceId = activeSpaceId();
   const spaceLine = spaceId === SPACE_ALL ? Promise.resolve(null) : dashSpaceLine(spaceId).catch(() => null);
   const born = lazyScript("/js/birthdays.js").then(async (ok) => (ok ? birthdays.soon(0) : [])); // neither half throws
-  const [stats, reminders, patterns, composed, space, goals] = await Promise.all([
+  const [stats, figures, reminders, patterns, composed, space, goals] = await Promise.all([
     fetchDashStats().catch(() => null),
+    dashFigures().catch(() => null),
     // To the end: `/reminders` is `due_at` ascending, so a first page of
     // old, ticked-off rows would hide everything upcoming from this count
     // (`archive/agent-remaining/list-paging.md`); `openReminders` (store.js)
@@ -545,8 +558,9 @@ async function renderDashSubmessage() {
   };
   dueBit(dashGlanceFacts({ reminders, goals }).find((f) => f.id === "due"));
   for (const b of await born) bits.push(["birthday", `${birthdays.who(b)} today`]);
-  if (stats && stats.per_day) {
-    const streak = dashStreak(stats.per_day);
+  const streakBit = () => {
+    if (!stats || !figures) return;
+    const streak = figures.all.run_now?.value || 0;
     if (streak > 1) bits.push(["streak", `${streak}-day capture streak`]);
     //: Atlas celebrates a streak of three days or more, once a day at most
     //: (atlas.js, `atlasStreak`), and the companion cheers once when it grows
@@ -554,7 +568,9 @@ async function renderDashSubmessage() {
     //: carry both calls off the first screen: this line reads the same figure.
     atlasStreak(streak);
     nameMarkBuddyStreak(streak, stats.total_entries);
-  }
+  };
+  streakBit();
+  dashSortFact(bits, stats);
   //: A different pattern each day, not always the first (the owner, 2026-10-26:
   //: "I keep seeing this one pattern and nothing else").
   const found = patterns?.patterns || [];
@@ -572,6 +588,7 @@ async function renderDashSubmessage() {
       if (whole) bit.title = whole;
       //: B84: its words open its notes, the words after them ask if it is right (dash-day.js).
       if (kind === "patterns") dashPatternBit(bit, pattern);
+      if (kind === "sort") dashSortBit(bit);
       if (kind === "first") refreshAiGreeting.firstNote(bit);
       return bit;
     })
@@ -1084,51 +1101,6 @@ function skillRunTimes() {
   } catch {
     return {};
   }
-}
-
-function noteSkillRun(name) {
-  // **Refuse a nameless run rather than storing it.** This guard exists
-  // because the absence of it cost the whole dashboard, and the failure is
-  // worth recording in full because nothing about it is visible at this line.
-  //
-  // §88.0 fixed a call site that read `startSkill(skill.name)` where an object
-  // was expected. While that bug was live, `skill` was a *string*, so
-  // `skill.name` was `undefined`, and this function was called with it. That
-  // alone would have been harmless, but `JSON.stringify` converts `undefined`
-  // inside an array to **`null`**, so what landed in localStorage was a real
-  // `null` element, not a missing one. Fixing the call site stopped new poison
-  // and did nothing about the `null` already written, which persists across
-  // every reload, forever, in any profile that ran a skill during that window.
-  //
-  // The damage then surfaced nowhere near here: `recentSkillLinks` below
-  // reads that array on every dashboard render, and `withoutLeadingEmoji`
-  // calls `.replace()` on the `null`. That throw propagated out of
-  // the quick links -> `renderDashboard` -> `refreshActiveTab`, i.e. it
-  // escaped *before* `grid.replaceChildren()` and the widget loop had run, so
-  // the reported symptoms were "the dashboard widgets are completely broken"
-  // and a toast reading "Couldn't load this tab: Cannot read properties of
-  // null (reading 'replace')", two reports, one cause, neither of them
-  // pointing at the skills feature that actually caused it.
-  //
-  // The shape CLAUDE.md names: a value that is invalid where it is *used*,
-  // not where it is *set*, does its damage nowhere near the code at fault.
-  if (typeof name !== "string" || !name) return;
-  let recent = [];
-  try {
-    recent = prefs.json(RECENT_SKILLS_KEY, []);
-  } catch {
-    recent = [];
-  }
-  recent = [name, ...recent.filter((n) => n !== name)].slice(0, 8);
-  prefs.set(RECENT_SKILLS_KEY, JSON.stringify(recent));
-  // The time goes in beside it, pruned to the names still on the list so the
-  // map cannot grow forever in a profile that tries a lot of skills.
-  const times = skillRunTimes();
-  times[name] = new Date().toISOString();
-  for (const key of Object.keys(times)) {
-    if (!recent.includes(key)) delete times[key];
-  }
-  prefs.set(SKILL_RUN_TIMES_KEY, JSON.stringify(times));
 }
 
 //: A skill's name usually starts with its own emoji, "stethoscope Notebook health

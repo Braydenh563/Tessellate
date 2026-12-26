@@ -14,7 +14,6 @@ from __future__ import annotations
 import json
 import logging
 
-import pytest
 from sqlalchemy import text
 
 from tessellate.core import crypto, deps, events, question_seal, read_counts, vault
@@ -61,15 +60,6 @@ def _plain_row(session, detail: str = CANARY) -> None:
         {"d": detail},
     )
     session.commit()
-
-
-@pytest.fixture
-def open_vault(session):
-    vault.close()
-    vault.create(session, PASS)
-    session.commit()
-    yield
-    vault.close()
 
 
 def test_with_no_vault_the_question_is_kept_and_offered_again(ai_client, fake_ollama, session):

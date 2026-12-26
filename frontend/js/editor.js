@@ -30,6 +30,41 @@
 //    "your notes stay portable" is the whole premise of a local-first
 //    notebook that stores plain markdown.
 
+//: tests/test_md_blocks.py runs these lines.
+// EDITOR-RANK-BEGIN
+//: Rank rows for a query, best first, stable within a tier: a label equal
+//: to it ("table" finds Table before Table of contents), a label that
+//: starts with it, a word in the label that does, a keyword that does, the
+//: label containing it, a keyword containing it, and last the letters in
+//: order anywhere in the label ("twc" finds Two columns; three letters at most). No query keeps the
+//: table's own order, which is the grouped menu.
+function editorFuzzyRank(rows, query) {
+  const needle = String(query || "").toLowerCase().trim();
+  if (!needle) return rows.slice();
+  const scored = [];
+  rows.forEach((row, index) => {
+    const label = String(row.label || "").toLowerCase();
+    const keywords = (row.keywords || []).map((k) => String(k).toLowerCase());
+    let score = -1;
+    if (label === needle) score = 0;
+    //: From three letters the closer label leads among prefixes: "/tab" took Table of contents, first in
+    //: menu order, over Table (L-documents-196, audit b2). Shorter keeps the menu order.
+    else if (label.startsWith(needle)) score = 0.5 + (needle.length >= 3 ? Math.min(label.length, 400) / 1000 : 0);
+    else if (label.split(/[\s-]+/).some((word) => word.startsWith(needle)) || ` ${label}`.includes(` ${needle}`)) score = 1;
+    else if (keywords.some((k) => k.startsWith(needle))) score = 2;
+    else if (label.includes(needle)) score = 3;
+    else if (keywords.some((k) => k.includes(needle))) score = 4;
+    //: Letters in order is for a short abbreviation ("tbc"). From four letters
+    //: a word that matched nothing else is a word, not an abbreviation: "/file"
+    //: ranked the Failure callout first and Enter inserted it (DX7, audit 1102).
+    else if (needle.length > 1 && needle.length < 4 && editorFuzzyMatch(label, needle)) score = 5;
+    if (score >= 0) scored.push({ row, score, index });
+  });
+  scored.sort((a, b) => a.score - b.score || a.index - b.index);
+  return scored.map((s) => s.row);
+}
+// EDITOR-RANK-END
+
 //: The built-in note templates, out of capture-ask.js (the boot total): the "/" menu here and note-templates.js, whose
 //: bundle has this file first, are all that read them.
 const BUILTIN_TEMPLATES = [
@@ -506,10 +541,10 @@ async function editorNoModelEdit(textarea, op) {
   const to = textarea.selectionEnd;
   const value = String(textarea.value || "");
   const source = op === "continue" ? value.slice(Math.max(0, from - 2000), from) : value.slice(from, to);
-  if (!source.trim()) return toast(op === "continue" ? "Put the caret at the end of a list first." : "Select some text first.", "info");
+  if (!source.trim()) return toast(op === "continue" ? "Put the cursor at the end of a list first." : "Select some text first.", "info");
   const got = await apiJson("/read/edit", { method: "POST", body: JSON.stringify({ op, text: source }) }).catch((e) => toast(e.message, true));
   if (!got) return;
-  const nothing = { tighten: "Nothing to tighten in that.", summarise: "There is no sentence there to summarise.", continue: "The caret is not at the end of a list." }[op];
+  const nothing = { tighten: "Nothing to tighten in that.", summarise: "There is no sentence there to summarise.", continue: "The cursor is not at the end of a list." }[op];
   if (got.same) return toast(nothing, "info");
   const text = op === "continue" ? `\n${got.text}` : got.text;
   const [label, said] = { tighten: ["Tighten", "Tightened the selection."], summarise: ["Summarise", "Summarised the selection."], continue: ["Continue the list", "Added the next line."] }[op];
@@ -658,7 +693,7 @@ function editorBlockRows(context) {
     add({ id: "remind", group: "Advanced", icon: "ph:alarm", label: "Remind me about this", about: "Opens this document when due", keys: "", keywords: ["remind", "reminder", "follow up"], run: () => (currentDoc?.id ? ensureModule("library").then((ok) => ok && remindAbout({ title: currentDoc.title || "this document", documentId: currentDoc.id })) : toast("Save the document first.", "info")) });
     add({ id: "edit-tighten", group: "Edit", icon: "ph:scissors", label: "Tighten the selection", about: "Wordy phrases and fillers out, nothing added; Undo puts it back", keywords: ["tighten", "shorten", "concise", "wordy", "edit"], run: (t) => editorNoModelEdit(t, "tighten") });
   add({ id: "edit-summarise", group: "Edit", icon: "ph:text-align-left", label: "Summarise the selection", about: "Its first and last sentence in place of the whole; Undo puts it back", keywords: ["summarise", "summarize", "summary", "shorten", "edit"], run: (t) => editorNoModelEdit(t, "summarise") });
-  add({ id: "edit-continue", group: "Edit", icon: "ph:list-plus", label: "Continue the list", about: "The next line of the list the caret ends, with days, months and counting filled in", keywords: ["continue", "list", "next", "more", "edit"], run: (t) => editorNoModelEdit(t, "continue") });
+  add({ id: "edit-continue", group: "Edit", icon: "ph:list-plus", label: "Continue the list", about: "The next line of the list the cursor is at the end of, with days, months and counting filled in", keywords: ["continue", "list", "next", "more", "edit"], run: (t) => editorNoModelEdit(t, "continue") });
   add({ id: "annotate", group: "Advanced", icon: "ph:chat-teardrop-text", label: "Comment on this", about: "A remark on these words, listed in the sidebar", keys: "==text== %%", keywords: ["comment", "annotate", "remark", "review", "feedback", "margin"], run: (t) => editorApplyNamed(t, "annotate") });
   }
   const now = new Date();
@@ -1556,7 +1591,12 @@ function editorHandleInput(textarea, typed = false) {
     if (token && (trigger !== "@" || token.start !== editorMenuState.passed)) return editorOpenMenu(textarea, trigger);
     if (trigger === "@" && !token) editorMenuState.passed = null;
   }
-  if (kind && editorHandleInput.fenceOpens(textarea, typed)) editorOpenMenu(textarea, "```");
+  if (kind && editorHandleInput.fenceOpens(textarea, typed)) return editorOpenMenu(textarea, "```");
+  //: A contact named without "@" (name-offer.js, fetched by the first typing where a link is drawn).
+  if (typed && editorSurfaceKind.drawsLinks(textarea) && prefs.get("nameOffer", "on") !== "off") {
+    if (editorHandleInput.offerName) editorHandleInput.offerName(textarea);
+    else ensureModule("nameOffer").then((ok) => ok && editorHandleInput.offerName(textarea));
+  }
 }
 
 //: A typed "```" at a line start opens the language step (L-documents-236), unless it is a block's closing fence:

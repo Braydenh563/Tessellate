@@ -9,7 +9,7 @@ from __future__ import annotations
 
 import pytest
 
-from tessellate.api.schemas import NOTE_COLOURS
+from tessellate.entry.schemas import NOTE_COLOURS
 
 
 def _make(client, **extra):

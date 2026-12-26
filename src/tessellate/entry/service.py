@@ -35,7 +35,7 @@ from tessellate.repo import relation_types
 REFERENCE_SOURCES_MAX = 400
 
 #: The entries routes' logger, kept so a log line reads the same as before.
-logger = logging.getLogger("tessellate.api.entries")
+logger = logging.getLogger(__name__)
 
 
 # --- D6: the journal's daily note (WORLD_CLASS_PLAN section 13, D6) ----------
@@ -334,7 +334,7 @@ def _wiki_link_targets_of(session: Session, entry: Entry) -> list[Entry]:
                     Entry.is_private.is_(False),
                     Entry.content.ilike(pattern, escape=LIKE_ESCAPE),
                 )
-                .order_by(Entry.id)
+                .order_by(*manager_wiki.SCREEN_ORDER)
                 .limit(REFERENCE_SOURCES_MAX)
             ):
                 if plain_label(other.content, 60).strip().casefold() == wanted:

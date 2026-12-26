@@ -373,11 +373,11 @@ function renderEntries(appendOnly = false) {
     });
     return renderEntries.waiting;
   }
-  //: A row's open menu would be drawn away under the pointer (its ⋯ is in the row), so the draw
-  //: waits for it to close: a save landing a moment after Make private took the menu that was
-  //: being read (deepflows private and link, 2 of 14 runs at 1440).
-  const heldMenu = document.querySelector('#entry-list > li [aria-haspopup="menu"][aria-expanded="true"]');
-  if (heldMenu) return renderEntries.afterMenu(heldMenu, appendOnly);
+  //: **A draw waits for what it would take from under the hand**: a row's open menu (its ⋯ is in the row: a save landing
+  //: just after Make private took the menu being read), and a box or button still pressed, whose click was lost with it
+  //: (L-general-6362: the card's box "now and then does not take a press").
+  const underHand = () => document.querySelector('#entry-list > li [aria-haspopup="menu"][aria-expanded="true"], #entry-list > li :is(input, button):active');
+  if (underHand()) return renderEntries.afterHeld(appendOnly, underHand);
   const list = $("entry-list");
   rememberNoteFilter(noteSearch);
   // Drafts stay out of All/category views entirely, user-reported: they
@@ -469,7 +469,7 @@ function renderEntries(appendOnly = false) {
     list,
     ordered,
     ([entry, depth]) => {
-      const li = typing?.row(entry) || noteWindow.reused(entry, depth, () => entryItem(entry, { actions: true, linksShown: notesViewMode !== "rows" ? 2 : 0, host: list }));
+      const li = typing?.row(entry) || noteWindow.reused(entry, depth, () => entryItem(entry, { actions: true, linksShown: notesViewMode !== "rows" ? (matchMedia("(max-width: 599.98px)").matches ? 1 : 2) : 0, host: list }));
       if (depth > 0) {
         li.classList.add("thread-child");
         li.style.marginLeft = `${Math.min(depth, 4) * 1.4}rem`;
@@ -747,9 +747,9 @@ function showEntrySkeletons() {
 //: what is already there; the list's own render replaces them, and
 //: `clearSkeletons` takes them out on a path that draws nothing (a failed
 //: request). `aria-busy` tells a screen reader the list is on its way.
-//: K1: a skeleton stands for what the last render drew in this container,
-//: as many rows as were on screen then at their mean height (kept per
-//: id), so the swap does not jump. `count` is only the first-visit guess.
+//: K1: a skeleton stands for what the last render drew in this container: a placeholder in each box a row or a card had
+//: (kept per list and way of being drawn, `skeletonRemember`), so the swap moves nothing and a new design is followed
+//: after one look at it. Before that look, `skeletonGuess` (page-outline.js) stands the list's usual row where it goes.
 //: `work`, the load itself where the caller holds it: its end takes the placeholders out, whatever that end was. A caller
 //: that awaits clears on every path (tests/test_skeletons_end_1222.py), and none outlives `showSkeletons.most`.
 showSkeletons.most = 20_000;
@@ -757,30 +757,37 @@ function showSkeletons(container, count = 3, tag = "div", work = null) {
   if (!container || container.children.length > 0) return;
   if (container.parentElement?.querySelector(":scope > .empty-state:not(.hidden)")) return; //: it says there is nothing: rows over it pushed it down and back
   pageArrives.over(container)?.lists.add(container);
-  const seen = container.id && prefs.json("skeleton-seen", {})[skeletonRemember.at(container)];
+  const seen = container.id && prefs.json("skeleton-seen", {})[skeletonPlace.at(container)];
   const end = () => container.ariaBusy && clearSkeletons(container);
   container.setAttribute("aria-busy", "true");
   work?.then(end, end);
   if (seen?.[3] === activeSpaceId()) return; //: empty last time: its empty state comes with the answer
-  for (let i = 0; i < (seen?.[0] || count); i++) {
+  const boxes = seen?.[1]?.length ? seen[1] : window.skeletonGuess?.(container, count);
+  for (let i = 0; i < (boxes?.length || count); i++) {
     const el = document.createElement(tag);
     el.className = "skeleton";
-    if (seen?.[1]) el.style.height = `${seen[1]}px`;
     el.setAttribute("aria-hidden", "true");
+    if (boxes) {
+      const [left, top, width, height] = boxes[i];
+      Object.assign(el.style, { position: "absolute", left: `${left}px`, top: `${top}px`, width: `${width}px`, height: `${height}px`, margin: "0" });
+    }
     container.appendChild(el);
   }
-  //: Real rows and skeletons have different gaps between them, so the
-  //: skeletons are then sized to cover the same span the rows did. In the next
-  //: frame's read phase, still before they are painted: read here it laid the
-  //: page out inside the press, once a list (four in a row on Settings, Account).
-  const rows = [...container.children];
-  setTimeout(() => rows[0]?.isConnected && end(), showSkeletons.most);
-  if (!seen?.[2] || !rows.length) return;
-  resizeNextFrame({
-    read: () => (rows[0].isConnected ? rows.at(-1).getBoundingClientRect().bottom - rows[0].getBoundingClientRect().top : 0),
-    write(drawn) {
-      const height = Math.max(8, seen[1] + (seen[2] - drawn) / seen[0]);
-      if (drawn > 0) for (const el of rows) el.style.height = `${height}px`;
-    },
-  });
+  //: Placed, they take no room of their own: the list holds it, so what is under it does not move either.
+  if (boxes) {
+    //: Both ways: a list centred by its parent shrinks to nothing round boxes that take no room.
+    const reach = (from, size) => Math.max(...boxes.map((box) => box[from] + box[size]));
+    Object.assign(container.style, { position: "relative", minWidth: `min(${reach(0, 2)}px, 100vw)`, minHeight: `${reach(1, 3)}px` });
+  }
+  const first = container.children[0];
+  //: Lower by what is not above the list yet (read in the next frame, not in the press).
+  if (boxes && seen?.[2]) {
+    resizeNextFrame({
+      read: () => (first.isConnected ? seen[2] - skeletonPlace.lead(container) : 0),
+      write(by) {
+        if (by > 0) for (const el of container.querySelectorAll(":scope > .skeleton")) el.style.translate = `0 ${by}px`;
+      },
+    });
+  }
+  setTimeout(() => first?.isConnected && end(), showSkeletons.most);
 }

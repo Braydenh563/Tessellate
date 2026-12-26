@@ -21,10 +21,8 @@ JSON, the streamable HTTP transport without its optional event stream, so
 
 from __future__ import annotations
 
-import ipaddress
 import json
 import logging
-import os
 
 from fastapi import APIRouter, Depends, HTTPException, Query, Request
 from fastapi.responses import JSONResponse, Response
@@ -32,7 +30,7 @@ from pydantic import BaseModel, Field
 from sqlalchemy.orm import Session
 
 from tessellate.api import routes_auth
-from tessellate.api.this_computer import this_computer_only
+from tessellate.api.this_computer import is_docker_host, this_computer_only
 from tessellate.core import deps, mcp_clients, netbind
 from tessellate.core.deps import get_session
 
@@ -47,35 +45,19 @@ PARSE_ERROR = -32700
 #: that needs more sends more requests, each counted on its token.
 BATCH_LIMIT = 20
 TOO_MANY = f"A batch holds at most {BATCH_LIMIT} messages; send the rest in another request."
-NOT_HERE = "The tool server answers only on this computer. Turn on LAN mode in Settings to use it from another device."
+NOT_HERE = "The tool server answers only on this computer. To use it from another device, turn on Other devices in Settings, Account & security."
 NO_TOKEN = "This needs a tool server token from Settings, Tools it can use, sent as Authorization: Bearer, or an OAuth sign-in approved there."
-
-
-#: Set by compose.yaml, which publishes the port on the host's loopback
-#: only: there a request from the host arrives from the bridge's private
-#: gateway address, never from loopback (docs/DOCKER.md, L-world-class-560).
-PUBLISHED_ENV = "TESSELLATE_PUBLISHED_ON_LOOPBACK"
-
-
-def _through_the_published_port(client) -> bool:  # noqa: ANN001  # an ASGI scope's `client`
-    """In a container whose port is published on the host's loopback, a private
-    (bridge) address is the host. A public one is never trusted this way."""
-    if os.environ.get(PUBLISHED_ENV) != "1" or not isinstance(client, (tuple, list)) or not client:
-        return False
-    try:
-        address = ipaddress.ip_address(str(client[0]))
-    except ValueError:
-        return False
-    return any(address in network for network in netbind.RFC1918)
 
 
 def _from_this_computer(request: Request) -> bool:
     """Both ends of the connection on loopback: the socket that accepted it
     and the address it came from (a name, as the test client sends, is read as
-    local by `arrived_on_loopback`); or, in the Docker setup, the published port."""
-    scope = request.scope
-    if _through_the_published_port(scope.get("client")):
+    local by `arrived_on_loopback`); or, in the Docker setup, the host itself."""
+    if is_docker_host(request):
         return True
+    if any(name in request.headers for name in netbind.FORWARDING_HEADERS):
+        return False  # a tunnel's end is on loopback too; whoever it speaks for is not
+    scope = request.scope
     return netbind.arrived_on_loopback(scope.get("server")) and netbind.arrived_on_loopback(scope.get("client"))
 
 

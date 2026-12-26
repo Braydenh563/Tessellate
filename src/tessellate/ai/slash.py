@@ -124,6 +124,9 @@ _RUN: dict[str, Callable[[Session, str, datetime], str]] = {
     "made": _made,
     "untagged": _untagged,
     "today": _today,
+    #: The page does these (chat-copy.js); this is what another client is told.
+    "copy": lambda session, arg, now: "Copy this chat from its ⋯ menu in Chat.",
+    "save": lambda session, arg, now: "Save this chat from its ⋯ menu in Chat.",
     "yesterday": _yesterday,
     **slash_more.RUN,
     **slash_extra.RUN,
@@ -178,6 +181,8 @@ _VAGUE_PICK = re.compile(
     re.I,
 )
 _INFERRED = (
+    ("save", re.compile(r"^save (?:this|the|our) (?:chat|conversation)\W*$", re.I)),
+    ("copy", re.compile(r"^copy (?:this|the|our) (?:chat|conversation)\W*$", re.I)),
     ("untagged", re.compile(_ASKING + r".*\b(?:untagged|no tags?|without (?:any )?tags?|(?:lack(?:s|ing)?|missing|need(?:s|ing)?) (?:an? |any |some )?(?:tags?|tagging)|not tagged|haven'?t tagged)\b", re.I)),
     ("pinned", re.compile(_ASKING + r".*\bpinn?ed\b.*\bnotes?\b|" + _ASKING + r".*\bnotes?\b.*\bpinn?ed\b", re.I)),
     #: A note's "favourite" is the pin: the one place the notebook keeps them (W10 B31). "My bookmarks"

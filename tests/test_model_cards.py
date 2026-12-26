@@ -72,12 +72,14 @@ def test_fit_is_a_share_of_this_computers_memory(need, total, verdict):
     assert model_cards.fit_for(need, total) == verdict
 
 
-def test_what_a_model_is_good_at_comes_from_its_group_and_its_purpose_line():
+def test_what_a_model_is_good_at_comes_from_its_group_and_its_own_entry():
     text = {m["name"]: m for m in SUGGESTED_MODELS["text"]}
     assert model_cards.good_for("text", text["llama3.2"]) == ["chat", "filing"]
     assert "agent" in model_cards.good_for("text", text["qwen3.5:4b"])
     assert "long documents" in model_cards.good_for("text", text["mistral-nemo"])
     assert "writing" in model_cards.good_for("text", text["gemma4:12b"])
+    moe = {m["name"]: m for m in SUGGESTED_MODELS["moe"]}
+    assert model_cards.good_for("moe", moe["gemma4:e4b"]) == ["chat", "writing"]
     assert model_cards.good_for("embedding", SUGGESTED_MODELS["embedding"][0]) == ["embeddings"]
     assert model_cards.good_for("ocr", SUGGESTED_MODELS["ocr"][0]) == ["ocr"]
     vision = {m["name"]: m for m in SUGGESTED_MODELS["vision"]}
@@ -225,7 +227,7 @@ def test_a_hugging_face_file_without_a_quantisation_in_its_name_says_so():
     info = model_cards.inspect_model_name("https://huggingface.co/a/b-GGUF/blob/main/weights.gguf")
     assert info["valid"] is True
     assert info["name"] == "hf.co/a/b-GGUF"
-    assert any("quantisation" in w for w in info["warnings"])
+    assert any("how compressed it is" in w for w in info["warnings"])
 
 
 def test_the_inspect_route_also_says_whether_it_is_already_installed(ai_client, fake_ollama):

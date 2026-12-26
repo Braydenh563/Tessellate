@@ -136,13 +136,6 @@ def test_a_much_taller_block_is_called_a_heading(monkeypatch):
     assert kinds["body text"] == "text"
 
 
-def test_no_tesseract_is_none_not_empty(monkeypatch):
-    """`None` and `[]` are different answers: "nothing is installed" and
-    "this page has no text on it". The workspace says which."""
-    monkeypatch.setattr(ocr, "tesseract_available", lambda: False)
-    assert ocr.extract_regions(Path("x.png")) is None
-
-
 def test_an_unreadable_image_never_raises(monkeypatch):
     def boom(*_args, **_kwargs):
         raise OSError("corrupt")

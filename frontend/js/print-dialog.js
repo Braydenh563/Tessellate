@@ -272,8 +272,8 @@
     const keep = smallButton("ph:floppy-disk", "Save these choices as a set", async () => {
       const name = String((await promptDialog("What should this set be called?", "", { confirmLabel: "Save the set" })) ?? "").trim().slice(0, 40);
       if (!name) return;
-      const saved = printPages.sets.all();
-      if (!(name in saved) && Object.keys(saved).length >= 20) return void toast("Twenty saved sets is the most: forget one first.", "info");
+      const saved = printPages.sets.all(), most = 20;
+      if (!(name in saved) && Object.keys(saved).length >= most) return void toast(`There is room for ${most} saved sets. Forget one first.`, "info");
       if (!printPages.sets.keep(name, d.setup)) return void toast("This browser would not keep the set.", "info");
       fill(name);
       toast(voiceLine("done", `Saved the set “${name}”`));

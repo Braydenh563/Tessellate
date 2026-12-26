@@ -55,6 +55,7 @@ ALLOWED = {
     "tasks-view.js:send": "the undo bodies are the whole before and after texts POST /note-tasks answered, read under the save lock",
     "tasks-view.js:addLines": "the undo bodies are the whole text before the first line and after the last, as POST /note-tasks answered them",
     "row-select.js:actTasks": "the undo bodies are the whole before and after texts /note-tasks answered for each picked line",
+    "meetings-before.js:put": "Undo and Redo send the whole texts POST /note-tasks answered, each over the other's hash, so a note edited since refuses them",
     #: New notes: the text is the person's, not a clipped row's.
     "tasks-view.js:ensureNote": _NEW,
     "tasks-view.js:newProject": _NEW,
@@ -230,6 +231,8 @@ def test_the_list_asks_for_the_preview_and_the_screens_read_the_flag_and_the_ser
     assert "preview=300" in files["notes-lazy.js"]  # the Semantic list
     #: The clamp: a clipped row is long whatever its 300 characters look like.
     assert "entry.content_truncated" in files["entry-card.js"]
-    #: The dashboard counts words and open tasks on the server, over the whole text.
+    #: The dashboard counts words and open tasks on the server, over the whole text (`/statistics/widgets`).
     dash = frontend_text("dashboard.js")
-    assert "entry.word_count ??" in dash and "entry.tasks_open ??" in dash and "entry.tasks_done ??" in dash
+    for name in ("renderPaceWidget", "renderUnfinishedWidget"):
+        body = dash.split(f"function {name}(", 1)[1].split("\n}\n", 1)[0]
+        assert "dashFigures()" in body and ".content" not in body, name

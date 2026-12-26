@@ -11,12 +11,10 @@ categories drew at 0.40 against 0.55 inside one; "Ice Breakers:" twice.
 
 import json
 import re
-import shutil
-import subprocess
 from pathlib import Path
 
-import pytest
 from tests._js_scope import canvas_text
+from tests.test_graph_compose_1400 import _run
 
 ROOT = Path(__file__).resolve().parent.parent
 CANVAS = canvas_text()
@@ -25,15 +23,6 @@ CANVAS = canvas_text()
 def _function(text: str, name: str) -> str:
     start = re.search(rf"\nfunction {name}\(", text).start() + 1
     return text[start : text.index("\n}\n", start) + 2]
-
-
-def _run(script: str) -> dict:
-    node = shutil.which("node")
-    if not node:
-        pytest.skip("node is not installed")
-    run = subprocess.run([node, "-e", script], capture_output=True, text=True, timeout=60)
-    assert run.returncode == 0, run.stderr
-    return json.loads(run.stdout)
 
 
 PLACE = "const GC = { gcDotGrid };\n" + _function(CANVAS, "gcDotGrid") + _function(CANVAS, "gcPlaceLabels") + _function(CANVAS, "gcClampBox") + _function(CANVAS, "gcLabelRing") + "const GC_RING_ANGLES = [90, 270, 0, 180, 45, 135, 315, 225];\n"
@@ -189,4 +178,3 @@ def test_an_ordinary_name_does_not_use_the_ring() -> None:
     discs = [{"id": 1, "x": 0, "y": 0, "r": 5}]
     out = _run(PLACE + f"console.log(JSON.stringify(gcPlaceLabels({json.dumps([plain])}, {json.dumps(discs)}, null, {json.dumps(blocked)})))")
     assert out == []
-

@@ -280,7 +280,7 @@ function filedByText(saved) {
   }
   switch (saved.filed_by) {
     case "semantic-match":
-      return `Filed under “${saved.category}”: matched by meaning, no AI call needed`;
+      return `Filed under “${saved.category}”: matched by meaning, without a model`;
     case "llm":
       //: **"Atlas, running qwen2.5:7b"**, the form the owner's own decision
       //: names (INBOX 225): the librarian's name is what the app calls
@@ -306,7 +306,7 @@ async function heldOffline(error, body, contentBox, titleBox, sent) {
   if (!(error instanceof TypeError)) return false;
   const status = $("save-status");
   if (!(await noteOutboxAdd(body, { images: captureStagedImages, files: captureStagedFiles }))) {
-    status.textContent = "The server is not answering. Your note is kept here; save again when it is back.";
+    status.textContent = "Tessellate is not answering. Your note is kept here. Save again when it is back.";
     status.classList.add("error");
     return true;
   }
@@ -386,7 +386,10 @@ async function saveEntry() {
 
   const guessed = [...$("capture-defaults").children].filter((c) => c.offsetParent).map((c) => c.value);
 
-  const payload = { content, tags, category, guessed, document_ids: [...captureDocuments], defer_filing: deferFiling, inline_tags: true, ...(view.pinned && { pinned: true }), ...createNoteSafely.lock?.ask() };
+  //: Named from the first send: a resend of a lost answer is then the same note, not a second (L-world-class-960).
+  const payload = { content, tags, client_key: `n${Math.random()}`,
+    category, guessed, document_ids: [...captureDocuments], defer_filing: deferFiling,
+    inline_tags: true, ...(view.pinned && { pinned: true }), ...createNoteSafely.lock?.ask() };
   button.disabled = true;
   status.classList.remove("error");
   //: Saving settles at once, so it stays words; the model's wait has the ring.
@@ -396,7 +399,7 @@ async function saveEntry() {
     setLabel(
       status,
       modelStatus && !modelStatus.embedding_ready
-        ? "ph:spin Filing… (the search AI is still warming up, this first one can take longer)"
+        ? "ph:spin Filing… (search by meaning is still starting, so this first one can take longer)"
         : "ph:spin Filing… (Atlas is reading and categorising your note)",
     );
   }
@@ -496,7 +499,8 @@ async function saveEntryAsDraft() {
 
   if (saveEntry.busy) return;
   saveEntry.busy = true;
-  const payload = { content, tags, document_ids: [...captureDocuments], is_draft: true, inline_tags: true, defer_filing: true, ...createNoteSafely.lock?.ask() };
+  const payload = { content, tags, client_key: `n${Math.random()}`,
+    document_ids: [...captureDocuments], is_draft: true, inline_tags: true, defer_filing: true, ...createNoteSafely.lock?.ask() };
   button.disabled = true;
   status.classList.remove("error");
   status.textContent = "Saving as draft…";

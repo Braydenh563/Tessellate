@@ -45,15 +45,14 @@ def test_the_companion_notes_foot_keeps_one_row():
     assert '[data-cc="close"]' in hand and "cardClose.click()" in hand, "the head X closes the card the card's way"
 
 
-def test_a_quiet_settings_button_outdents_only_where_there_is_room():
-    """Clip and overlap: the -8px outdent ran Reset appearance to defaults and
-    Read it again 4px past the pane's ring room, and pulled Clear kept pages'
-    tint over the word before it. A row straight under a section and a button
-    inside a sentence keep their own box, in the Settings window and the
-    generated Appearance panel alike."""
-    want = re.compile(r":is\(\.settings-section > \.row, p\b[^)]*\) > button\.ghost[^{]*\{\s*margin-inline-start: 0;")
-    assert want.search(_css("settings-controls-lazy.css"))
-    assert want.search(_css("appearance-panel-lazy.css")), "run scripts/appearance_panel_css.py"
+def test_a_quiet_settings_button_keeps_its_own_box():
+    """Clip and overlap: an -8px outdent, which set the button's bare words on the text's edge, ran Reset appearance to
+    defaults and Read it again 4px past the pane's ring room and pulled Clear kept pages' tint over the word before it.
+    The button stands on a fill since 2026-12-26 (L-ui-modernisation-6951), so nothing is outdented at all, in the
+    Settings window and the generated Appearance panel alike."""
+    hung = re.compile(r"button\.ghost[^{}]*\{[^}]*margin-inline-start:\s*calc\(-1")
+    assert not hung.search(_css("settings-controls-lazy.css"))
+    assert not hung.search(_css("appearance-panel-lazy.css")), "run scripts/appearance_panel_css.py"
 
 
 def test_a_settings_panes_lone_actions_stand_a_ring_below_the_top():

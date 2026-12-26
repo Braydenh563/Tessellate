@@ -142,7 +142,10 @@
   //: widget and the arrow keys that step into it belong to Live exactly as the
   //: markdown decorations do.
   function docLiveExtensions(CM) {
-    return [docLivePlugin(CM), docTablePipeInput(CM), docTableGripsPlugin(CM), docColumnsField(CM), docColumnsArrowKeymap(CM), docColumnsField.pageBreak(CM), docMermaidField(CM), docMathRender.graphField(CM), docMathRender.chartField(CM), docMathRender.baseField(CM), docMathRender.queryField(CM), docMathRender.sectionsField(CM), docLiveExtensions.dragHandle(CM)];
+    return [docLivePlugin(CM), docMeasureNextFrame.hidden.field(CM),
+      docTablePipeInput(CM), docTableGripsPlugin(CM), docColumnsField(CM), docColumnsArrowKeymap(CM), docColumnsField.pageBreak(CM),
+      docMermaidField(CM), docMathRender.graphField(CM), docMathRender.chartField(CM), docMathRender.baseField(CM),
+      docMathRender.queryField(CM), docMathRender.sectionsField(CM), docLiveExtensions.dragHandle(CM)];
   }
 
   //: The stretch that differs between two texts: common head length, common tail length.
@@ -181,7 +184,7 @@
           this.el = document.createElement("div");
           this.el.className = "doc-block-handle hidden";
           this.el.title = "Drag to move this block";
-          this.el.setAttribute("aria-description", "Drag to move this block. Alt+Up and Alt+Down move it from the keyboard");
+          this.el.setAttribute("aria-description", `Drag to move this block. ${chordLabel("Alt+Up")} and ${chordLabel("Alt+Down")} move it from the keyboard`);
           this.el.setAttribute("aria-hidden", "true");
           const icon = document.createElement("i");
           icon.className = "ph ph-dots-six-vertical";

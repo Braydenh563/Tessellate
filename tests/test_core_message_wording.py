@@ -61,7 +61,15 @@ class Source:
 
 
 SOURCES: tuple[Source, ...] = (
+    #: Routes' own sentences that moved down with the work they belong to (L-general-3734).
+    Source("entry/board_place.py", calls=("_fail",), keywords=("detail",)),
+    Source("entry/boards.py", keywords=("detail",)),
+    Source("entry/reminders.py", keywords=("detail",)),
+    Source("entry/reminder_events.py", keywords=("detail",)),
+    Source("entry/sample_notebook.py", keywords=("detail",)),
     Source("core/bundled_updates.py", consts=("UNREADABLE",)),
+    Source("api/document_bundle.py", consts=("NOT_ONE", "TOO_MANY", "TOO_HEAVY")),
+    Source("core/update_verify.py", consts=("UNCHECKABLE", "MISMATCH", "UNSIGNED", "UNNAMED", "WRONG_VERSION", "WRONG_FILE", "NOT_NEWER", "CANNOT_OPEN")),
     Source("ai/edit_lock.py", consts=("SAID",)),
     Source("ai/currency_update.py", consts=("SENTENCES",), returns=("locked",)),
     Source("ai/recognise_reminders.py", returns=("_what_to_ask", "second_question"), consts=("_TWO_DAYS", "_TWO_TIMES")),
@@ -77,6 +85,7 @@ SOURCES: tuple[Source, ...] = (
     Source("core/print_hook.py", raises=("PrintFailed",)),
     Source("core/webview_print.py", raises=("PrintFailed",)),
     Source("ai/forms.py", raises=("Refused",)),
+    Source("ai/promises.py", raises=("NotMarked",)),
     Source(
         "core/security.py",
         raises=("UnsafeUrl",),
@@ -102,9 +111,7 @@ SOURCES: tuple[Source, ...] = (
     Source("entry/sync_segments.py", consts=("SAME_ID",)),
     Source("ai/captions.py", raises=("CaptionsError",), consts=("NO_HELPER_HINT", "NOT_LOCAL_HINT")),
     Source("entry/importer.py", raises=("RuntimeError",), consts=("INSTALL_HINT",), returns=("too_many",)),
-    #: The category functions moved out of manager.py whole (K24/BK11): same messages, new file.
     Source("entry/manager_categories.py", raises=("ValueError",), functions=("rename_category", "delete_category")),
-    #: The attachment functions moved out of manager.py whole (K24): same messages, new file.
     Source(
         "entry/manager_purge.py",
         raises=("ValueError", "FileExistsError"),
@@ -145,6 +152,7 @@ ALLOWLIST: dict[tuple[str, str], str] = {
     ),
     ("search/searxng_install.py", "{}"): "re-raises egress.OfflineLockError, a sentence written for a person (core/egress.py refuse_if_locked)",
     ("core/webclip.py", "{}"): "UnsafeUrl is a sentence written for a person (core/security.py, checked above)",
+    ("entry/sample_notebook.py", "{}"): "a shut vault's own sentence (private_space.NeedsKey), as the capture route says it",
     ("search/websearch.py", "{}"): "UnsafeUrl is a sentence written for a person (core/security.py, checked above)",
     ("search/searxng_process.py", "{}"): (
         "re-raises `_install_state['error']`, which was itself the text of a "
@@ -319,6 +327,8 @@ def test_the_collector_finds_what_it_is_pointed_at():
 #: Each computed `detail=` in the API, and where its text is written. A row
 #: here is a promise that the source is in `SOURCES` above (or is fixed text).
 REVIEWED_COMPUTED: dict[tuple[str, str], str] = {
+    ("routes_update.py", "reason"): "update_verify.NOT_NEWER or CANNOT_OPEN, checked in SOURCES",
+    ("routes_promises.py", "str(error)"): "why picked words were not marked as a guess: NotMarked in ai/promises.py (in SOURCES)",
     ("chat_request.py", "{'detail': edit_lock.SAID[body.name], 'code': edit_lock.STALE}"): "fixed sentences keyed by tool, ai/edit_lock.py (in SOURCES)",
     ("routes_reminders.py", "UNREAD_TIME"): "a constant in routes_reminders.py, one fixed sentence (in SOURCES)",
     ("routes_reminders.py", "parsed['ask']"): "the question a sentence's times leave open, ai/recognise_reminders.py (in SOURCES)",
@@ -327,24 +337,24 @@ REVIEWED_COMPUTED: dict[tuple[str, str], str] = {
     ("routes_utilities.py", "currency_update.locked()"): "the Offline lock's sentence, ai/currency_update.py (in SOURCES)",
     ("routes_settings_extras.py", "bundled_updates.UNREADABLE"): "a fixed sentence, core/bundled_updates.py (in SOURCES)",
     ("app_guards.py", "detail"): "the handler (moved from app.py) re-serialises an HTTPException's own detail: every raise site is checked",
-    ("routes_auth.py", "problem"): "_new_password_problem in routes_auth.py, one fixed sentence",
+    ("routes_auth.py", "problem"): "new_password_problem in core/passwords.py, one fixed sentence",
     ("routes_bench.py", "short"): "bench.too_few in ai/bench.py, two fixed sentences with counts (L-general-151)",
-    ("routes_auth_recovery.py", "problem"): "_new_password_problem in routes_auth.py, one fixed sentence (route moved to routes_auth_recovery.py)",
+    ("routes_auth_recovery.py", "problem"): "new_password_problem in core/passwords.py, one fixed sentence (route moved to routes_auth_recovery.py)",
     ("routes_auth.py", "detail"): "the new-device gate in routes_auth.py picks one of two fixed sentences",
     ("this_computer.py", "REFUSAL"): "a constant in this_computer.py, one fixed sentence",
+    ("this_computer.py", "CONTAINER_REFUSAL"): "a constant in this_computer.py, one fixed sentence",
     ("routes_settings.py", "REFUSAL"): "api/this_computer.py REFUSAL, one fixed sentence",
     ("routes_auth.py", "NO_PASSWORD_ELSEWHERE"): "one fixed sentence in routes_auth.py",
     ("routes_bench.py", "BUSY"): "a constant in routes_bench.py, checked below",
     ("routes_bench.py", "NOT_RUNNING"): "a constant in routes_bench.py, checked below",
     ("routes_bench.py", "NO_MODELS"): "a constant in routes_bench.py, checked below",
-    ("routes_bench.py", "OFF"): "a constant in routes_bench.py, checked below",
+    ("routes_bench.py", "names.fill(OFF)"): "a constant in routes_bench.py, checked below",
     ("routes_entries.py", "private_space.MOVE_OUT_TO_SHARE"): "a constant in entry/private_space.py, checked in SOURCES",
     ("routes_private_spaces.py", "LOCKED_DETAIL"): "a constant in routes_private_spaces.py, checked below",
     ("routes_hello.py", "NOT_UNLOCKED"): "a constant in routes_hello.py, checked below",
     ("routes_hello.py", "NO_LOCALHOST"): "a constant in routes_hello.py, checked below",
     ("routes_hello.py", "REFUSAL"): "api/this_computer.py REFUSAL, one fixed sentence",
     ("routes_origin_handoff.py", "REFUSAL"): "api/this_computer.py REFUSAL, one fixed sentence",
-    ("routes_board_library.py", "detail"): "_fail's callers pass literals and f-strings of counts and names, which collect() checks",
     ("routes_import.py", "importer.too_many(exc.count)"): "entry/importer.py too_many, one sentence with two numbers",
     ("routes_settings_transfer.py", "importer.too_many(exc.count)"): "entry/importer.py too_many, one sentence with two numbers",
     ("routes_import.py", "str(exc)"): "TooBig from entry/app_import.py, one fixed sentence",
@@ -352,7 +362,7 @@ REVIEWED_COMPUTED: dict[tuple[str, str], str] = {
     ("wb_config.py", "_refusal(exc)"): "api/wb_config.py: its validators' own ValueError sentences or WRONG_KIND, checked in SOURCES",
     ("wb_convert.py", "detail"): "_refuse's callers pass literals and f-strings of size caps and the format's name",
     ("wb_import.py", "detail"): "one of two literal sentences, chosen by what the XMind archive holds",
-    ("routes_auth.py", "WRONG_PASSWORD_LINE"): "a constant in routes_auth.py, one fixed sentence",
+    ("routes_auth.py", "PIN_ELSEWHERE_LINE if elsewhere else WRONG_PASSWORD_LINE"): "two constants in routes_auth.py, fixed sentences",
     ("routes_blind.py", "NOT_RUNNING"): "a constant in routes_blind.py, one fixed sentence",
     ("routes_llama_server.py", "str(exc)"): "EngineError from ai/llama_server.py: literal sentences, with the download's file and platform names",
     ("routes_mcp_servers.py", "str(exc)"): "ToolError from ai/mcp_tools.py and ai/mcp_client.py: literal sentences",
@@ -366,7 +376,6 @@ REVIEWED_COMPUTED: dict[tuple[str, str], str] = {
     ("svg_upload.py", "NOT_CLEANABLE"): "a constant in svg_upload.py (an SVG the sanitiser refuses), checked below",
     ("routes_note_tasks.py", "str(exc)"): "ValueError from entry/task_lines.py add and NeedsKey from entry/editing.py, both checked in SOURCES",
     ("routes_entries_history.py", "str(exc)"): "NeedsKey from entry/editing.py stored_form, one fixed sentence (moved from routes_entries, L-world-class-632)",
-    ("routes_recordings.py", "diarize.INSTALL_HINT"): "ai/diarize.py INSTALL_HINT",
     ("routes_studio.py", "natural_voice.INSTALL_HINT"): "ai/natural_voice.py INSTALL_HINT",
     ("routes_voice.py", "natural_voice.INSTALL_HINT"): "ai/natural_voice.py INSTALL_HINT",
     ("routes_voice.py", "str(error)"): "ValueError from ai/natural_voice.py speak, one fixed sentence",
@@ -400,11 +409,15 @@ REVIEWED_COMPUTED: dict[tuple[str, str], str] = {
     ("routes_files.py", "edit_message"): "core/docview.py editability",
     ("routes_files.py", "str(exc)"): "ValueError and FileExistsError from entry/manager.py, ValueError from core/ocr.py set_language",
     ("routes_learned.py", "str(exc)"): "ValueError from ai/learning.py record and ai/facts.py set_switches",
+    **{("document_bundle.py", name): "a constant in document_bundle.py, checked in SOURCES" for name in ("NOT_ONE", "TOO_MANY", "TOO_HEAVY")},
     ("routes_mentions.py", "LINK_UNSAFE_WHY"): "a constant in routes_mentions.py, checked below",
     ("routes_models.py", "str(exc)"): "ValueError from ai/model_manager.py known_feature",
     ("routes_models.py", "reason"): "core/security.py check_backend_url",
     ("routes_models.py", "info['error']"): "ai/model_cards.py inspect_model_name",
     ("routes_settings_transfer.py", "importer.INSTALL_HINT"): "entry/importer.py INSTALL_HINT",
+    ("routes_recordings.py", "names.fill(diarize.INSTALL_HINT)"): "ai/diarize.py INSTALL_HINT",
+    ("wb_config.py", "names.fill(NOT_ONE)"): "a constant in wb_config.py, checked below",
+    ("wb_config.py", "names.fill(UNREADABLE)"): "a constant in wb_config.py, checked below",
     ("routes_tags.py", "str(exc)"): "ValueError from repo/tags.py rename",
     ("routes_tidy.py", "str(exc)"): "ValueError from entry/tidy.py set_auto and LookupError from entry/tidy.py undo",
     ("routes_voice.py", "voice.INSTALL_HINT"): "ai/voice.py INSTALL_HINT",
@@ -485,7 +498,7 @@ def test_no_route_literal_tells_the_person_to_run_a_command():
     assert not bad, f"a route detail carries developer vocabulary: {bad}"
 
 
-@pytest.mark.parametrize("module, name", [("routes_webclip.py", "WEB_OFF"), ("routes_webclip.py", "IMAGE_WEB_OFF"), ("routes_bookmarks.py", "WEB_OFF"), ("routes_bookmarks.py", "MOVED"), ("routes_webclip.py", "NOT_A_PAGE"), ("routes_mentions.py", "LINK_UNSAFE_WHY"), ("routes_bench.py", "OFF"), ("routes_bench.py", "BUSY"), ("routes_bench.py", "NO_MODELS"), ("routes_bench.py", "NOT_RUNNING"), ("routes_private_spaces.py", "LOCKED_DETAIL"), ("routes_hello.py", "NOT_UNLOCKED"), ("routes_hello.py", "NO_LOCALHOST"), ("routes_sync.py", "NO_DEVICE"), ("svg_upload.py", "NOT_CLEANABLE")])
+@pytest.mark.parametrize("module, name", [("routes_webclip.py", "WEB_OFF"), ("routes_webclip.py", "IMAGE_WEB_OFF"), ("routes_bookmarks.py", "WEB_OFF"), ("routes_bookmarks.py", "MOVED"), ("routes_webclip.py", "NOT_A_PAGE"), ("routes_mentions.py", "LINK_UNSAFE_WHY"), ("wb_config.py", "NOT_ONE"), ("wb_config.py", "UNREADABLE"), ("routes_bench.py", "OFF"), ("routes_bench.py", "BUSY"), ("routes_bench.py", "NO_MODELS"), ("routes_bench.py", "NOT_RUNNING"), ("routes_private_spaces.py", "LOCKED_DETAIL"), ("routes_hello.py", "NOT_UNLOCKED"), ("routes_hello.py", "NO_LOCALHOST"), ("routes_sync.py", "NO_DEVICE"), ("svg_upload.py", "NOT_CLEANABLE")])
 def test_a_route_constant_reads_as_a_sentence(module, name):
     tree = ast.parse((API / module).read_text(encoding="utf-8"))
     texts = []

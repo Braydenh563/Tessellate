@@ -164,7 +164,10 @@ def test_skills_stays_in_the_phones_composer_and_its_list_fits():
     movers = re.search(r"const movers = \[(.*?)\];", _read("phone-shell.js")).group(1)
     assert "chat-skills" not in movers
     css = (JS_DIR.parent / "css" / "09-editor.css").read_text(encoding="utf-8")
-    block = css[css.index("/* Skills stays in the composer on a phone") :][:900]
+    #: To the end of the phone block after the comment, whatever stands between (a count of characters broke on the next rule).
+    start = css.index("/* Skills stays in the composer on a phone")
+    phone = css.index("@media (max-width: 599.98px) {", start)
+    block = css[phone : css.index("\n}\n", phone)]
     assert ".chat-dock .chat-skills-panel {\n    inset-inline: 0;\n    width: auto;" in block
 
 

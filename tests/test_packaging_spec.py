@@ -46,7 +46,7 @@ def test_every_searxng_facade_module_is_a_hidden_import(spec):
 
 def _page_references() -> set[str]:
     """Every local file the running page fetches, as a path under frontend/:
-    the tags in index.html, the lazy bundles in app.js's LAZY_MODULES, the
+    the tags in index.html, the lazy bundles in lazy-entries.js's LAZY_MODULES, the
     URLs written as strings in any frontend script (workers, the service
     worker, vendored libraries), the manifest's icons, the module imports
     the grammar worker makes, and the fonts the icon stylesheet names."""
@@ -59,8 +59,8 @@ def _page_references() -> set[str]:
         if url.startswith("/auth/"):
             continue
         found.add(url.lstrip("/"))
-    app = (FRONTEND / "js" / "app.js").read_text(encoding="utf-8")
-    lazy = re.search(r"const LAZY_MODULES = \{(.*?)\n\};", app, re.S)
+    entries = (FRONTEND / "js" / "lazy-entries.js").read_text(encoding="utf-8")
+    lazy = re.search(r"const LAZY_MODULES = \{(.*?)\n\};", entries, re.S)
     assert lazy, "LAZY_MODULES moved; this test reads it by name"
     for url in re.findall(r'"(/js/[a-z0-9-]+\.js)"', lazy.group(1)):
         found.add(url.lstrip("/"))
@@ -152,6 +152,13 @@ def test_the_windows_build_carries_the_time_zone_database():
     text = SPEC_PATH.read_text(encoding="utf-8")
     assert "import tzdata" in text
     assert 'collect_data_files("tzdata")' in text and "*TZDATA_FILES" in text
+
+
+@pytest.mark.parametrize("spec", [SPEC_PATH, LINUX_SPEC_PATH], ids=["windows", "linux"])
+def test_the_holidays_names_are_bundled(spec):
+    """Every calendar opens its language file, so without them the installed app answered 500 for the holidays."""
+    text = spec.read_text(encoding="utf-8")
+    assert 'collect_data_files("holidays")' in text and "*HOLIDAY_FILES" in text
 
 
 # --- the build installs what the app imports ---------------------------------

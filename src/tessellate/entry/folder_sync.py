@@ -45,10 +45,19 @@ from typing import Any
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from tessellate.core import atomic_io, crypto, paths, sync_state
-from tessellate.core import events
+from tessellate.core import atomic_io, crypto, events, limits, paths, sync_state
 from tessellate.core.database import Entry, impersonate_workspace, utcnow
-from tessellate.entry import manager, sync_bytes, sync_extras, sync_facts, sync_kinds, sync_pull, sync_rows, sync_segments
+from tessellate.core.jsontext import json_file_dict
+from tessellate.entry import (
+    manager,
+    sync_bytes,
+    sync_extras,
+    sync_facts,
+    sync_kinds,
+    sync_pull,
+    sync_rows,
+    sync_segments,
+)
 from tessellate.entry.bin import including_binned
 
 FORMAT = "tessellate-sync"
@@ -58,7 +67,7 @@ FILE_SUFFIX = ".json"
 FILES_SUFFIX = "-files"
 STATE_FILE = "folder_sync_state.json"
 #: The quietest folder a person can point this at still has to hold a passphrase worth the name.
-MIN_PASSPHRASE = 8
+MIN_PASSPHRASE = limits.MIN_PASSPHRASE
 _OPEN_ERRORS = (crypto.DecryptionError, ValueError, KeyError, TypeError, OSError)
 
 
@@ -400,11 +409,7 @@ def open_peer(path: Path, file: Path, passphrase: str, me: str) -> FolderLink:
 
 
 def _raw_state(data_dir: Path) -> dict:
-    try:
-        raw = json.loads(state_path(data_dir).read_text("utf-8"))
-    except (OSError, ValueError):
-        return {}
-    return raw if isinstance(raw, dict) else {}
+    return json_file_dict(state_path(data_dir))
 
 
 def save_state(data_dir: Path, **fields: Any) -> None:

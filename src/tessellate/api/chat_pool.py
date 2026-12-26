@@ -19,7 +19,8 @@ from tessellate.ai import chat_record, composer, composer_frame, composer_intent
 from tessellate.ai import line_kind
 from tessellate.ai import composer_ask, composer_property, composer_tables
 from tessellate.api.chat_attach import _MEDIA_REF, _attached_boards, _attachment_readings, _file_pictures, _media_readings, _mostly_pictures, _named_sources, _picture_alts, _picture_sizes
-from tessellate.api import chat_items, document_sources, study_sets
+from tessellate.api import chat_items, document_sources
+from tessellate.entry import study_sets
 from tessellate.core import deps
 from tessellate.core.database import Entry, like_escape, writes
 from tessellate.repo import chat_pool as chat_pool_repo
@@ -217,6 +218,12 @@ class _Found:
     match_info: dict = field(default_factory=dict)
     #: A whole-notebook scan hit its cap, so older notes were not read (L-chat-1103).
     scan_left_out: bool = False
+    #: A model reads these, so only what bears on the question goes to it (`chat_general`).
+    for_model: bool = False
+    #: The turn carries on a question about the person (`chat_general.carried`).
+    theirs: bool = False
+    #: The app answered before any search was made.
+    unsearched: bool = False
     when_phrase: str = ""
     #: As of a date: per note, the revision its text came from.
     as_of_then: dict = field(default_factory=dict)

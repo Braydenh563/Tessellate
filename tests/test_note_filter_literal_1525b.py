@@ -18,7 +18,6 @@ from pathlib import Path
 
 import pytest
 
-from tessellate.core import vault
 from tests._app_js import with_pieces
 
 
@@ -72,15 +71,6 @@ def test_a_word_deep_in_a_long_note_and_a_tag(client):
     assert _ids(client, "zanzibar") == [deep]
     assert _ids(client, "kilimanjaro") == [tagged]
     assert _ids(client, "-zanzibar").count(deep) == 0
-
-
-@pytest.fixture
-def open_vault(session):
-    vault.close()
-    vault.create(session, "test-passphrase")
-    session.commit()
-    yield
-    vault.close()
 
 
 def test_a_private_note_is_sent_whole_to_the_list_so_the_list_can_match_it(client, open_vault):

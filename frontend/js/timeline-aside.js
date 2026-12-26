@@ -7,7 +7,7 @@
   const DAY_ITEMS_OPEN = 4;
   let scroller;
   let aside;
-  const state = { rows: [], day: null, drawn: "", pinned: null, timer: 0 };
+  const state = { rows: [], day: null, drawn: "", pinned: null, timer: 0, moved: false };
   const dayOf = (row) => timelineBucketKey(row.when, "day");
 
   //: Called by every paint with the rows on the page. The calendar is a day's page of its own.
@@ -39,7 +39,9 @@
       aside.count.hidden = false;
       aside.body.replaceChildren(...rows.map(itemOf));
       rows.slice(0, DAY_ITEMS_OPEN).forEach((row, at) => (aside.body.children[at].open = true));
-      aside.el.scrollTop = 0;
+      //: Only a panel that was scrolled: the write lays the page out, right after the feed was drawn (74 + 31 ms at 4x, L-general-6451).
+      if (state.moved) aside.el.scrollTop = 0;
+      state.moved = false;
     }
     const item = key && [...aside.body.children].find((el) => el.dataset.key === key);
     if (!item) return;
@@ -109,6 +111,7 @@
       clearTimeout(state.timer);
       if (aside.on) state.timer = setTimeout(pick, 200);
     }, { passive: true });
+    aside.el.addEventListener("scroll", () => (state.moved = aside.el.scrollTop > 0), { passive: true });
     document.getElementById("timeline-aside-toggle")?.addEventListener("click", () => {
       aside.turn();
       document.getElementById("timeline-options-menu")?.removeAttribute("open");

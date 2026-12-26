@@ -257,7 +257,7 @@
 }
 
 .dsec-node:is(:hover, :focus-visible) > .dsec-box {
-  fill: var(--accent-soft);
+  fill: var(--row-hover-bg);
 }
 
 .dsec-node:focus-visible {

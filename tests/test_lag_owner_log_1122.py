@@ -6,21 +6,11 @@ from __future__ import annotations
 from pathlib import Path
 
 from tests._app_js import frontend_text
+from tests.test_lag_forced_layout_1560 import _fn
 
 ROOT = Path(__file__).resolve().parents[1]
 JS = ROOT / "frontend" / "js"
 LIB = (JS / "whiteboard-library.js").read_text(encoding="utf-8")
-
-
-def _fn(source: str, name: str) -> str:
-    start = source.index(f"function {name}(")
-    depth = 0
-    for i in range(source.index("{", start), len(source)):
-        depth += source[i] == "{"
-        depth -= source[i] == "}"
-        if depth == 0:
-            return source[start : i + 1]
-    raise AssertionError(name)
 
 
 def test_the_board_library_keeps_its_scroll_without_reading_it_on_a_redraw() -> None:

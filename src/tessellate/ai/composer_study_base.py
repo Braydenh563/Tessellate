@@ -56,7 +56,7 @@ _WHOLE_NOTEBOOK = lazy_compile(r"^(?:all |every |each )?(?:of )?(?:my |the )?(?:
 MIX = lazy_compile(r"^(?:a\s+)?(?:mix(?:ed)?|random|anything|everything|all(?:\s+of\s+them)?|(?:all\s+(?:of\s+)?)?(?:my|your|the)\s+notes|all\s+notes|the\s+lot)"
                    r"(?:\s+(?:of|from)\s+(?:(?:all\s+(?:of\s+)?)?(?:my|your|these|them|the)(?:\s+notes)?|everything))?$", re.I)
 _ASKED_ON = lazy_compile(r"\b(?:in|using)\s+(?:\d+|one|two|three|four|five|six|seven|eight|a few|some)\s+(?:bullet points?|bullets|sentences|lines|points)\.?$", re.I)
-_FILLER = lazy_compile(r"\b(?:please|pls|thanks|thank you|for me|now)\b|[?.!]+$", re.I)
+_FILLER = lazy_compile(r"\b(?:please|pls|thanks|thank you|for me|now)\b|(?<![?.!])[?.!]+$", re.I)
 
 
 @dataclass
@@ -111,7 +111,7 @@ class Reply:
     offer: dict | None = None
     asks: list[str] = field(default_factory=list)
     #: What the Library keeps of this turn (L-chat-285): a quiz or deck with
-    #: its cards, or a finished quiz's score; `api/study_sets` writes it.
+    #: its cards, or a finished quiz's score; `entry/study_sets` writes it.
     study: dict | None = None
     #: The notes it found, `{"note_id", "sentence"}` a row, the ones behind "3 more" too: the turn's
     #: grounding, so the answer carries "Cites N notes" like every other cited answer (L-chat-372).
@@ -226,10 +226,7 @@ def _link(note: dict) -> str:
 def _link_name(note: dict) -> str:
     """A first sentence that stops before the note's end is its name, as the lists say it ("Marcus Lee,
     chair of the garden committee", w7 1110 B3); a note that is all one run is cut short (L-chat-333)."""
-    content = " ".join(str(note.get("content") or "").split())
-    title = composer_frame.note_title(note)
-    stops = bool(title) and content.startswith(title) and content[len(title):len(title) + 2] in {". ", "! ", "? "}
-    return title if stops and not title.endswith("…") else composer_frame.link_text(note)
+    return composer_frame.stopped_title(note) or composer_frame.link_text(note)
 
 
 def _newest_with_cards(ctx: Ctx, count: int = 3, need: int = 3) -> list[dict]:

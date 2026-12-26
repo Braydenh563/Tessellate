@@ -1,0 +1,196 @@
+// A list's placeholders stand where its rows come (owner, 2026-12-25: "skeleton loaders are wrong and out of date").
+// Every tab, sub-tab and Settings section is visited, then opened again with its answers held: each placeholder's box
+// is compared with what is drawn there once the answers are let go. The views are read from the page's own tabs and
+// section buttons, so a new list is checked without being named here.
+const { test, expect } = require("@playwright/test");
+const { openApp, api } = require("../helpers");
+
+test.use({ serviceWorkers: "block", bypassCSP: true, viewport: { width: 1440, height: 900 } });
+
+//: Views whose placeholders are known to differ, each with its LEDGER row.
+const OPEN = {
+  "tab:timeline": "L-general-7301: scrolls to today and narrows for its rail as the rows come",
+};
+const ASSET = /\.(js|css|svg|ico|png|jpe?g|webp|woff2?|webmanifest)(\?|$)|\/(surfaces|vendor|js|css|fonts|media)\//;
+
+async function seed(page) {
+  for (let i = 1; i <= 6; i += 1) {
+    await api(page, "/entries", { method: "POST", body: JSON.stringify({ content: `Skeleton note ${i}\nA second line. #one` }) });
+    await api(page, "/reminders", { method: "POST", body: JSON.stringify({ text: `Skeleton reminder ${i}`, due_at: `2031-01-0${i}T09:00:00` }) });
+    await api(page, "/bookmarks", { method: "POST", body: JSON.stringify({ url: `https://example.com/${i}`, title: `Bookmark ${i}` }) });
+  }
+}
+
+const views = (page) => page.evaluate(() => {
+  const out = [];
+  for (const tab of document.querySelectorAll("[id^='tab-btn-']")) {
+    const name = tab.id.slice(8);
+    out.push({ name: `tab:${name}`, press: `switchTab('${name}')` });
+    for (const sub of document.querySelectorAll(`#tab-${name} [role='tablist'] [role='tab']`)) {
+      const which = sub.id ? `#${sub.id}` : sub.dataset.section && `#tab-${name} [data-section="${sub.dataset.section}"]`;
+      if (which) out.push({ name: `${name}:${which}`, press: `switchTab('${name}').then(() => document.querySelector('${which}').click())` });
+    }
+  }
+  for (const button of document.querySelectorAll("button[data-section]")) {
+    if (button.closest(".tab-page")) continue;
+    out.push({ name: `settings:${button.dataset.section}`, press: `openSettingsModal('${button.dataset.section}')` });
+  }
+  return out;
+});
+
+//: Each visible list's placeholders, by the list's id.
+const placeholders = (page) => page.evaluate(() => {
+  const out = [];
+  for (const list of document.querySelectorAll("[id][aria-busy='true']")) {
+    for (const piece of list.querySelectorAll(":scope > .skeleton")) {
+      if (!piece.checkVisibility({ visibilityProperty: true }) || piece.closest(".tab-loading > .tab-part")) continue;
+      const r = piece.getBoundingClientRect();
+      if (r.width && r.top < innerHeight && r.bottom > 0) out.push({ list: list.id, box: [r.x, r.y, r.width, r.height] });
+    }
+  }
+  return out;
+});
+
+//: Of those, the ones further than 4px from anything the list then drew.
+const astray = (page, held) => page.evaluate((boxes) => boxes.flatMap(({ list, box }) => {
+  const el = document.getElementById(list);
+  const drawn = [...el.querySelectorAll("*")].filter((c) => !c.classList.contains("skeleton") && c.checkVisibility({ visibilityProperty: true }));
+  if (!drawn.length) return []; // it answered with nothing
+  const off = Math.min(...drawn.map((c) => {
+    const r = c.getBoundingClientRect();
+    //: A wrapper's heading is a strip of it: top and sides, not its height.
+    const strip = box[3] < r.height && Math.abs(r.y - box[1]) <= 4;
+    return Math.max(Math.abs(r.x - box[0]), Math.abs(r.y - box[1]), Math.abs(r.width - box[2]), strip ? 0 : Math.abs(r.height - box[3]));
+  }));
+  return off > 4 ? [`${list} ${box.map(Math.round)} off ${Math.round(off)}`] : [];
+}), held);
+
+test("every list's placeholders stand where its rows come", async ({ page }) => {
+  test.setTimeout(600_000);
+  await openApp(page);
+  await seed(page);
+  await openApp(page);
+  const home = page.url().split("#")[0];
+  const all = await views(page);
+  expect(all.length).toBeGreaterThan(30);
+
+  let holding = false;
+  const waiting = [];
+  await page.route("**/*", (route) => (holding && !ASSET.test(route.request().url()) && route.request().resourceType() !== "document" ? waiting.push(route) : route.fallback()));
+  const release = () => { holding = false; for (const route of waiting.splice(0)) route.fallback().catch(() => {}); };
+
+  const faults = [];
+  let compared = 0;
+  for (const view of all) {
+    if (OPEN[view.name]) continue;
+    const go = async (hold) => {
+      release();
+      await page.evaluate(() => { for (const key of ["activeTab", "notesSection"]) localStorage.removeItem(key); });
+      await page.goto("about:blank");
+      await openApp(page, home);
+      await page.waitForTimeout(800);
+      holding = hold;
+      await page.evaluate((code) => { setTimeout(() => (0, eval)(code), 0); }, view.press);
+      await page.waitForTimeout(hold ? 2000 : 1500);
+    };
+    await go(false);
+    await go(true);
+    const held = await placeholders(page);
+    release();
+    if (!held.length) continue;
+    compared += held.length;
+    await expect(page.locator("[id][aria-busy='true'] > .skeleton:visible")).toHaveCount(0);
+    await page.waitForTimeout(1200);
+    faults.push(...(await astray(page, held)).map((fault) => `${view.name}: ${fault}`));
+  }
+  expect(compared).toBeGreaterThan(20);
+  expect(faults).toEqual([]);
+});
+
+//: **A list never drawn yet** (L-general-6500, 6501): with nothing remembered, the first placeholder is the first row's box.
+//: Not the Library's All grid, whose card heights are its notes' own.
+const FIRST = [
+  ["goals-list", "switchTab('notes'); setTimeout(() => document.querySelector('#tab-notes [data-section=\"goals\"]').click(), 700)"],
+  ["library-docs-list", "switchTab('library'); setTimeout(() => document.querySelector('#library-subtab-docs').click(), 700)"],
+  ["bookmark-list", "switchTab('library'); setTimeout(() => document.querySelector('#library-subtab-links').click(), 700)"],
+  ["contacts-list", "switchTab('library'); setTimeout(() => document.querySelector('#library-subtab-contacts').click(), 700)"],
+  ["library-boards-grid", "switchTab('library'); setTimeout(() => document.querySelector('#library-subtab-boards').click(), 700)"],
+  ["persona-list", "openSettingsModal('personas')"],
+  ["reminder-groups", "switchTab('reminders')", 0, true],
+  ["tasks-list", "switchTab('notes'); setTimeout(() => document.querySelector('#tab-notes [data-section=\"tasks\"]').click(), 700)", 0, true],
+  ["log-list", "openSettingsModal('logs')", 0, true],
+  ["chat-suggest", "switchTab('chat')", 0, true],
+  ["tool-list", "openSettingsModal('tools')", 0, true],
+  ["privacy-switches", "openSettingsModal('privacy')", 0, true],
+  ["backup-list", "openSettingsModal('data')", 0, true],
+  ["timeline-feed", "switchTab('timeline')", 1440, true], //: a phone opens the Timeline on another view
+];
+
+for (const width of [1440, 390]) test.describe(`at ${width}`, () => {
+  test.use({ viewport: { width, height: 900 }, hasTouch: width < 600, isMobile: width < 600 });
+  test("a first visit's placeholder is its row's box", async ({ page }) => {
+    test.setTimeout(300_000);
+    await openApp(page);
+    for (let i = 1; i <= 3; i += 1) {
+      await api(page, "/reminders", { method: "POST", body: JSON.stringify({ text: `Due ${i}`, due_at: `2031-02-0${i}T09:00:00` }) });
+      await api(page, "/entries", { method: "POST", body: JSON.stringify({ content: `Jobs ${i}\n- [ ] one thing` }) });
+      await api(page, "/goals", { method: "POST", body: JSON.stringify({ title: `Goal ${i}`, items: [{ text: "First step" }] }) });
+      await api(page, "/documents", { method: "POST", body: JSON.stringify({ title: `Document ${i}`, content: "Some words here." }) });
+      await api(page, "/bookmarks", { method: "POST", body: JSON.stringify({ url: `https://example.org/${width}/${i}`, title: `First ${i}` }) });
+      await api(page, "/contacts", { method: "POST", body: JSON.stringify({ name: `Person ${i}` }) });
+      await api(page, "/whiteboard/boards", { method: "POST", body: JSON.stringify({ name: `Board ${width} ${i}` }) });
+    }
+    await page.addInitScript(() => ["skeleton-seen", "pageBoxes", "activeTab", "notesSection"].forEach((key) => localStorage.removeItem(key)));
+    const home = page.url().split("#")[0];
+    let holding = false;
+    const waiting = [];
+    await page.route("**/*", (route) => (holding && !ASSET.test(route.request().url()) && route.request().resourceType() !== "document" ? waiting.push(route) : route.fallback()));
+    const faults = [];
+    for (const [id, press, only, within] of FIRST) {
+      if (only && only !== width) continue;
+      holding = false;
+      await page.goto("about:blank");
+      await openApp(page, home);
+      await page.waitForTimeout(800);
+      holding = true;
+      await page.evaluate((code) => { setTimeout(() => (0, eval)(code), 0); }, press);
+      //: `within`: measured from the list's own corner, for one under other lists that come when they come.
+      const first = () => page.evaluate(([list, own]) => {
+        const el = [...(document.getElementById(list)?.children || [])].find((c) => c.getBoundingClientRect().height);
+        const r = el?.getBoundingClientRect();
+        const from = own && r ? el.parentElement.getBoundingClientRect() : { x: 0, y: 0 };
+        return r && [el.classList.contains("skeleton"), r.x - from.x, r.y - from.y, r.width, r.height].map((n) => Math.round(n));
+      }, [id, within]);
+      await expect.poll(async () => (await first())?.[0], { message: `${id}: placeholders` }).toBe(1);
+      await page.waitForTimeout(2000); //: the tab's own arrival moves what is measured
+      const held = await first();
+      holding = false;
+      for (const route of waiting.splice(0)) route.fallback().catch(() => {});
+      await expect.poll(async () => (await first())?.[0], { message: `${id}: rows` }).toBe(0);
+      await page.waitForTimeout(1200);
+      const drawn = await first();
+      if (held.slice(1).some((n, i) => Math.abs(n - drawn[i + 1]) > 4)) faults.push(`${id} ${held.slice(1)} drawn ${drawn.slice(1)}`);
+    }
+    expect(faults).toEqual([]);
+  });
+});
+
+//: Views whose rows placeholders cannot stand in (a table's `<tr>`s, a month's grid): a block waits where they come.
+test("the Timeline's table and calendar wait with placeholders of their own", async ({ page }) => {
+  await openApp(page);
+  const home = page.url().split("#")[0];
+  let holding = false;
+  const waiting = [];
+  await page.route("**/*", (route) => (holding && /\/timeline/.test(route.request().url()) && !ASSET.test(route.request().url()) ? waiting.push(route) : route.fallback()));
+  for (const [view, holder, least] of [["table", "timeline-table-loading", 36 * 8], ["calendar", "timeline-calendar-loading", 300]]) {
+    holding = false;
+    await page.goto("about:blank");
+    await openApp(page, home);
+    holding = true;
+    await page.evaluate((mode) => { prefs.set("timeline-view", mode); setTimeout(() => switchTab("timeline"), 0); }, view);
+    await expect.poll(() => page.evaluate((id) => [...document.querySelectorAll(`#${id} > .skeleton`)].reduce((sum, el) => sum + el.offsetHeight, 0), holder), { message: view }).toBeGreaterThanOrEqual(least);
+    holding = false;
+    for (const route of waiting.splice(0)) route.fallback().catch(() => {});
+    await expect(page.locator(`#${holder}`)).toHaveCount(0);
+  }
+});

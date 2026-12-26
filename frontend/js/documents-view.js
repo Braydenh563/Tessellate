@@ -416,7 +416,7 @@ function docCmExtensions(CM) {
     //: line numbers, where every code editor the owner compares this with
     //: puts it.
     docCmParts.code.of(docCodeTools(CM)),
-    docCmExtensions.keepCaret(CM),
+    docMeasureNextFrame.plugin(CM), docCmExtensions.keepCaret(CM),
     CM.view.keymap.of([docCmKeymap.home]),
     //: Live's decorations, off until `setDocView` turns them on. Findings are
     //: a separate plugin because they are drawn in *every* view: an underline
@@ -860,6 +860,7 @@ function docToggleCodeDraw(name, on) {
   return true;
 }
 
+$("doc-line-numbers")?.addEventListener("change", () => docToggleLineNumbers());
 $("doc-code-wrap")?.addEventListener("change", (event) => docToggleCodeDraw("codeWrap", event.target.checked));
 $("doc-whitespace")?.addEventListener("change", (event) => docToggleCodeDraw("whitespace", event.target.checked));
 

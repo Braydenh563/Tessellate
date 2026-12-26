@@ -134,7 +134,7 @@ def test_without_the_rasteriser_it_answers_rather_than_failing(client, monkeypat
     attachment_id = _attach(client, "scan.pdf", ONE_PAGE_PDF)
     response = client.post(f"/files/{attachment_id}/ocr-page-read?page=0")
     assert response.status_code == 200
-    assert "rasteriser" in response.json()["message"]
+    assert "Read scanned PDFs" in response.json()["message"]
     assert response.json()["text"] == ""
 
 

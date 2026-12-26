@@ -48,4 +48,4 @@ def test_the_local_lock_that_failed_goes_back_and_claims_nothing():
     failed = _press("local-only-ai", "change", fails=True)
     assert failed["said"] == ["No answer"] and failed["checked"] is False
     saved = _press("local-only-ai", "change", fails=False)
-    assert saved["checked"] is True and saved["said"] == ["Atlas is locked to this machine."]
+    assert saved["checked"] is True and saved["said"] == ["Atlas is locked to this computer."]

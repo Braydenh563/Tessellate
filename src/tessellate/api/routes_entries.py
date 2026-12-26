@@ -18,20 +18,15 @@ from tessellate.ai import extractor, librarian
 from tessellate.ai.ollama_client import OllamaError
 from tessellate.api.query_guard import refuse_unknown_params
 from tessellate.api import bounds, chat_pinned, paging
-from tessellate.api.downloads import attachment_headers, safe_filename
+from tessellate.api.downloads import attachment_headers
+from tessellate.core.safe_filename import safe_filename
 from tessellate.api.private_refusals import refuse_private_split, refuse_private_write
-from tessellate.api.edit_conflicts import (
-    content_hash,
-    entity_tag,
-    refuse_if_stale,
-    one_save_at_a_time,
-    refuse_if_tags_stale,
-    refuse_unless_match,
-)
+from tessellate.api.edit_conflicts import content_hash, entity_tag, refuse_if_stale, refuse_if_tags_stale, refuse_unless_match
+from tessellate.core.save_lock import one_save_at_a_time
 from tessellate.api import entry_out
 from tessellate.api.routes_entries_list import _list_view, _semantic_rows
 from tessellate.api.routes_entries_refs import _reference_rows_batch
-from tessellate.api.schemas import (
+from tessellate.entry.schemas import (
     ContextBody,
     EntryCreate,
     EntryOut,
@@ -47,7 +42,7 @@ from tessellate.core.validation_copy import Said
 from tessellate.entry import manager, private_space, private_words
 from tessellate.entry import assist, capture, editing, filing_background, listing, manager_wiki
 from tessellate.entry import manager_links, manager_text, note_file
-from tessellate.entry import manager_purge
+from tessellate.entry import manager_purge, task_follow
 from tessellate.entry import service as entry_service
 from tessellate.repo import content as content_repo
 from tessellate.repo.content import NOTES
@@ -711,12 +706,14 @@ def _save_entry(session: Session, entry_id: int, body: EntryUpdate, response: Re
     )
     chat_pinned.refuse_if_unpinnable(session, entry, body)
     refuse_private_write(session, entry, body)
+    before = "" if entry.is_private or body.content is None else entry.content or ""
     try:
         rename = editing.update(session, entry, body)
     except private_space.NeedsKey as exc:
         raise HTTPException(status_code=409, detail=str(exc)) from exc
     out = entry_out.to_out(session, entry)
     out.wiki_rename = rename
+    out.reminders_moved = task_follow.follow(session, entry, before)
     response.headers["ETag"] = entity_tag(out.content_hash)
     return out
 
@@ -807,7 +804,7 @@ def purge_entry(entry_id: int, session: Session = Depends(get_session)) -> dict:
     if not entry.is_deleted:
         raise HTTPException(
             status_code=400,
-            detail="Only notes in the recycle bin can be permanently deleted.",
+            detail="Only notes in the bin can be permanently deleted.",
         )
     removed = manager_purge.purge_entries(
         session, [entry], uploads_dir=deps.get_config().uploads_dir

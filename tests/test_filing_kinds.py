@@ -32,7 +32,7 @@ from pathlib import Path
 import pytest
 
 from tessellate.api import routes_captions
-from tessellate.api.schemas import EntryCreate
+from tessellate.entry.schemas import EntryCreate
 from tessellate.ai.tools import tool_write
 from tessellate.core.database import Entry, impersonate_workspace
 from tessellate.entry import capture, filing_background, manager

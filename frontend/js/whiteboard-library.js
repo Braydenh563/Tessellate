@@ -493,7 +493,7 @@
         const icons = Object.keys(wbLibState.libIcons).filter((n) => words.every((w) => forms(w).some((f) => n.replace(/-/g, " ").includes(f)))).slice(0, 60);
         found = found.concat(icons.map(wbLibIconEntry).filter(Boolean));
       }
-      wbLibGroup(list, "search", found.length ? `Results for "${query}"` : "Nothing matches", found);
+      wbLibGroup(list, "search", found.length ? `Results for “${query}”` : "Nothing matches", found);
       if (!map && !wbLibState.libIcons && !wbLibState.isOff("icons")) wbLoadIcons().then(() => wbRenderLibrary());
       if (!map) wbLoadShapeSets();
       if (wbLibWantSets(true).some((s) => !wbLibTried.has(s.key))) wbLoadLibrary({ all: true });
@@ -536,7 +536,7 @@
         } else if (!iconsOpen || !wbLibState.libIcons) {
           more = document.createElement("p");
           more.className = "muted wb-lib-note";
-          more.textContent = "1,530 icons, drawn as shapes. Search finds one by name.";
+          more.textContent = "Icons, drawn as shapes. Search finds one by name.";
         }
         if (!wbLibState.isOff("icons")) wbLibGroup(list, "set:icons", "Icons", iconEntries, { open: false, extra: more });
         for (const s of shapeSets) {
@@ -1341,7 +1341,8 @@
 
   async function wbLibImportFile(file) {
     if (!file) return;
-    if (file.size > 8 * 1024 * 1024) return toast("That file is too large to be a library (8 MB at most).", "info");
+    const mb = 8;
+    if (file.size > mb * 1024 * 1024) return toast(`That file is too large to be a library (${mb} MB at most).`, "info");
     let body;
     let note = "";
     const text = await file.text();

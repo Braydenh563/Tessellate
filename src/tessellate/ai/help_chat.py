@@ -49,7 +49,7 @@ import re
 from collections import Counter
 from collections.abc import Iterator
 
-from tessellate.core import clock
+from tessellate.core import clock, names, text_memo
 from tessellate import SUPPORT_EMAIL
 from tessellate.ai.provider import ProviderError
 from tessellate.ai import AI_NAME, act_registry, directive_scope, guide_labels, guide_lead, guide_outside, guide_table, guide_titles, guide_ways, help_page, help_title_keywords, help_words, presets, variants
@@ -110,8 +110,8 @@ SYSTEM_PROMPT = (
 #: answers with an apology when the model is off: see `offline_answer`, which
 #: hands over the help text this sentence used to point at.
 OFFLINE_MESSAGE = (
-    f"{GUIDE_NAME} isn't available right now (the local model doesn't seem "
-    "to be running): the Help topics above still work without it."
+    f"{GUIDE_NAME} isn't available right now because the local model doesn't seem "
+    "to be running. The Help topics above still work without it."
 )
 
 
@@ -281,6 +281,34 @@ for _topic in HELP_TOPICS:
         k for k in (*_KEYWORDS_ADD_GUIDE.get(_topic["id"], ()), *help_title_keywords.BY_TITLE.get(_topic["id"], ()))
         if k not in _topic["keywords"]
     )
+
+
+def _names_in(topic: dict, *, about: bool = False) -> str:
+    """A topic's text as it is written, each thing by its key; `about` leaves only what it is about: titles, headings, first line."""
+    body = dict.get(topic, "body", "")
+    meta = TOPIC_META.get(topic["id"], {})
+    if about:
+        body = "\n".join(line for i, line in enumerate(body.split("\n")) if not i or line.startswith("## "))
+    return " ".join((body, dict.get(meta, "title", ""), "" if about else dict.get(meta, "path", "") + TOPIC_LEADS.get(topic["id"], "")))
+
+
+#: A topic about a thing is asked for by either of its names, whichever one is on the screen (core/names.py).
+for _topic in HELP_TOPICS:
+    _topic["keywords"] += tuple(k for n in names.both(_names_in(_topic, about=True)) if (k := n.lower()) not in _topic["keywords"])
+
+
+def _asked_as(name: str) -> str:
+    """The words that ask for a name: "The context window" by "context window", "The cursor" as it is, for "cursor" is anyone's."""
+    bare = name.lower().removeprefix("the ")
+    return bare if " " in bare else name.lower()
+
+
+_ASKED = {k for _topic in HELP_TOPICS for k in _topic["keywords"]}
+for _topic in HELP_TOPICS:
+    if _topic["id"].startswith("technical-names"):  # those it lists, but for one word on its own ("drop"), which is anyone's
+        _topic["keywords"] += tuple(
+            k for pair in names.examples().values() if "{}: {}.".format(*pair) in _topic["body"] for n in pair if " " in n and (k := _asked_as(n)) not in _ASKED
+        )
 
 
 @functools.lru_cache(maxsize=None)
@@ -460,13 +488,20 @@ def _matching_topics(question: str) -> list[dict]:
     #: panel", "thes ebuttons"): misspellings put right, split words joined,
     #: before the keywords are read. The keyword typo rule below stays, for a
     #: word the speller does not know.
-    lowered = _WHERE_FIND.sub("where", _normalise_keys(_repaired(question).lower()))
+    return list(_matched(question, _repaired(question)))
+
+
+#: One question is matched three or four times on its way to an answer (the source, the topics, the reply), about 45 ms
+#: each: the last few are kept. A question is not kept longer than that.
+@text_memo.lru(8)
+def _matched(question: str, repaired: str) -> tuple[dict, ...]:
+    lowered = _WHERE_FIND.sub("where", _normalise_keys(repaired.lower()))
     words = [w for w in _WORD.findall(lowered) if w not in _STOP]
     lowered, words = _forgiven(lowered, words)
     if not (scores := _keyword_scores(lowered, words)):
-        return _meaning_topics(question)
+        return tuple(_meaning_topics(question))
     _apply_controls(scores, lowered)
-    return _ranked_topics(scores, words)
+    return tuple(_ranked_topics(scores, words))
 
 
 def _keyword_scores(lowered: str, words: list[str]) -> dict[str, float]:
@@ -594,9 +629,9 @@ def help_listing() -> dict:
                     "id": topic_id,
                     "title": topic_title(topic),
                     "path": TOPIC_META.get(topic_id, {}).get("path", ""),
-                    "lead": TOPIC_LEADS.get(topic_id, ""),  # never prompt text (INBOX 1612)
+                    "lead": names.fill(TOPIC_LEADS.get(topic_id, "")),  # never prompt text (INBOX 1612)
                     "body": topic["page"],  # drawn as a page (help-page.js)
-                    "find": help_words.find_words(topic["keywords"], topic_title(topic)),
+                    "find": " ".join((help_words.find_words(topic["keywords"], topic_title(topic)), *names.both(_names_in(topic)))).strip(),
                     "link": topic["badge"],
                     "image": image_for(topic_id),
                 }
@@ -1069,8 +1104,7 @@ def _aware(reply: dict, question: str, tab: str | None, actions: list[str] | Non
 
 def composed_only(question: str) -> dict | None:
     """The turns that are the same with or without a model (G5 parity): a
-    greeting or thanks, a yes or no about the app, and a question about the
-    person's own notes, handed to Chat with a chip."""
+    greeting or thanks, and a yes or no about the app."""
     social = social_reply(question)
     if social:
         return social
@@ -1079,7 +1113,7 @@ def composed_only(question: str) -> dict | None:
         by_id = {t["id"]: t for t in HELP_TOPICS}
         used = [by_id[i] for i in said[1] if i in by_id]
         return {"content": said[0], "badges": badges_for(used), "sources": source_names(used)}
-    return guide_lead.hands_over(question)
+    return None
 
 
 def _early_reply(question: str, tab: str | None) -> dict | None:
@@ -1311,6 +1345,20 @@ _HOW_TO = re.compile(
 )
 HELP_BLOCK_MAX_TOPICS = 2
 HELP_BLOCK_MAX_CHARS = 1400
+
+
+#: The frame's words; never a subject.
+_FRAME = frozenset(
+    "how do does can should would i you we one the a an my to where are is what which there way can it its in on of for "
+    "work works working use using used make get find see say says said keyboard shortcut shortcuts key keys hotkey possible "
+    "note notes do this that app tessellate from with and but than into about at by as be was were will your our "
+    "their them they me us so if then just also".split()
+)
+
+
+def content_words(question: str) -> list[str]:
+    """What a question is about, its framing words left out."""
+    return [w for w in re.findall(r"[a-z]+", question.lower()) if w not in _FRAME and len(w) > 2]
 
 
 def names_app(question: str) -> bool:

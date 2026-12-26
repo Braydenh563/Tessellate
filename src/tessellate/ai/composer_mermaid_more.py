@@ -22,6 +22,7 @@ from __future__ import annotations
 import re
 from datetime import date, datetime, timedelta
 
+from tessellate.core import task_line
 from tessellate.ai import composer_mermaid as cm
 from tessellate.ai import composer_mermaid_more_kinds as kinds
 from tessellate.core.lazyre import lazy_compile
@@ -128,12 +129,12 @@ def _count(n: int, one: str, many: str = "") -> str:
     return f"{n} {one if n == 1 else many or one + 's'}"
 
 
-_BY_RULE = "drawn by plain rule with no model"
+_BY_RULE = "drawn without a model"
 
 
 # --- kanban ------------------------------------------------------------------------------------
 
-_BOX = re.compile(r"^\s{0,12}(?:[-*+]|\d{1,3}[.)])\s+\[([ xX])\]\s+(\S.*)$")
+_BOX = re.compile(task_line.named())
 _BULLET = re.compile(r"^\s{0,12}(?:[-*+]|\d{1,3}[.)])\s+(\S.*)$")
 _DOING = re.compile(r"\s*[(\[]?\b(?:in progress|doing|started|underway|wip)\b[)\]]?\s*", re.I)
 _COLUMN = (("To do", r"to ?-?do|todo|backlog|next|open"), ("Doing", r"doing|in progress|started|underway|wip"), ("Done", r"done|finished|complete[d]?"))
@@ -373,7 +374,7 @@ def _quadrant(question: str, notes: list[dict]) -> dict:
     placed, left = _scored(on, x, y)
     if not placed:
         where = f"your notes on {said}" if said and on else "your notes"
-        return _reply(f"None of {where} gives both {x} and {y}, so there is nothing to place: write each as '{x.capitalize()}: 3/5, {y.capitalize()}: 4/5'.")
+        return _reply(f"None of {where} gives both {x} and {y}, so there is nothing to place: write each as “{x.capitalize()}: 3/5, {y.capitalize()}: 4/5”.")
     xs, ys = _scale([sx for _n, sx, _y in placed]), _scale([sy for _n, _x, sy in placed])
     points = [(name, px, py) for (name, _x, _y), px, py in zip(placed, xs, ys, strict=True)]
     said = said or "notes"
@@ -493,7 +494,7 @@ def _sequence(question: str, notes: list[dict], open_id: int | None = None) -> d
         return _reply(f"{name} has no steps or dialogue lines to draw as a sequence: number the steps, or write who says each line.")
     names, sent = read
     if len(names) < 2:
-        return _reply(f"The steps in {name} name only one actor, so there is no exchange to draw: write who does each step, as in 'The app sends the code to the server'.")
+        return _reply(f"The steps in {name} name only one person or thing, so there is no exchange to draw: write who does each step, as in “The app sends the code to the server”.")
     lead = f"Here is {name} as a sequence diagram, {_count(len(sent), 'message')} between {_count(len(names), 'participant')}, {_BY_RULE}."
     return _drawn(lead, kinds.sequence(names, sent))
 

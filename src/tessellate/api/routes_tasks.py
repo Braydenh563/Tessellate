@@ -3,7 +3,7 @@
 Settings, Background tasks used to build its own list in `app.js` out of the
 two jobs that happened to be in `/models/status`, a re-index and a model
 download. Everything else the app does on a worker thread was invisible
-there: the embedding model loading at startup (~90 MB on first use), and the
+there: the embedding model loading at startup (a download on first use), and the
 SearXNG install, which is the longest-running job in the whole app at several
 minutes and the one most likely to be what a user came to this screen to ask
 about.
@@ -34,9 +34,9 @@ from pydantic import BaseModel, Field
 
 from tessellate.ai import embeddings as embeddings_module
 from tessellate.ai import model_manager as jobs
-from tessellate.core import deps, embedmodels, extras, jobruns, jobstore, question_seal, taskhistory
+from tessellate.core import deps, embedmodels, extras, jobruns, jobstore, names, question_seal, taskhistory
 from tessellate.core import jobs as bgpool
-from tessellate.api.this_computer import is_another_device, this_computer_only
+from tessellate.api.this_computer import is_another_device, runs_on_this_computer, this_computer_only
 from tessellate.entry import import_report
 
 router = APIRouter(tags=["tasks"])
@@ -58,7 +58,7 @@ def _reindex_rows() -> list[dict]:
         {
             "kind": "reindex",
             "name": "",
-            "label": "Re-indexing your notes",
+            "label": "Getting your notes ready for search",
             "detail": f"{reindex['done']} of {reindex['total']}",
             "progress": _percent(reindex["done"], reindex["total"]),
             "log": [],
@@ -85,9 +85,15 @@ def _pull_rows() -> list[dict]:
     return rows
 
 
+def _search_size() -> str:
+    """" (~90 MB)" for the model search would load, "" for one outside the catalogue."""
+    entry = embedmodels.EMBED_MODELS_BY_REPO.get(embeddings_module.DEFAULT_ST_MODEL)
+    return f" ({entry.size})" if entry else ""
+
+
 def _warmup_rows() -> list[dict]:
     # The embedding model loads in a background thread at startup so the first
-    # search isn't slow. On a fresh install that includes a ~90 MB download,
+    # search isn't slow. On a fresh install that includes a download,
     # which is a long silence to explain with nothing on screen.
     if not embeddings_module.warmup_running():
         return []
@@ -95,9 +101,9 @@ def _warmup_rows() -> list[dict]:
         {
             "kind": "embeddings",
             "name": deps.get_model_manager().embedding_model(),
-            "label": "Loading the embedding model",
-            "detail": "The first run downloads it (~90 MB). Search falls "
-            "back to keywords until it's ready. Stop ends the "
+            "label": "Loading the search model",
+            "detail": f"The first run downloads it{_search_size()}. Search matches "
+            "words only until it's ready. Stop ends the "
             "download after its file and skips what follows the load; the "
             "load itself can't be stopped part-way.",
             "progress": None,
@@ -194,7 +200,7 @@ def _autonomous_rows() -> list[dict]:
         {
             "kind": "autonomous",
             "name": "",
-            "label": "Autonomous optimization",
+            "label": names.say("tidyRun"),
             "detail": "Analysing your notes in the background. Quitting "
             "stops it at the next safe point and keeps it from starting "
             "again for a while.",
@@ -246,7 +252,7 @@ def _searxng_start_rows() -> list[dict]:
             "detail": (
                 f"Waiting for it to answer ({waited}s of "
                 f"{searxng_manager.START_TIMEOUT}s): "
-                f"{starting.get('backend') or 'source'} backend."
+                f"Using {starting.get('backend') or 'source'}."
             ),
             "progress": min(waited / max(searxng_manager.START_TIMEOUT, 1), 1.0),
             "log": [],
@@ -272,9 +278,9 @@ def _embed_download_rows() -> list[dict]:
         {
             "kind": "embedding-model",
             "name": embed_download.model_id,
-            "label": embedmodels.repair_title(model.label if model else embed_download.label or "the embedding model")
+            "label": embedmodels.repair_title(model.label if model else embed_download.label or "the search model")
             if embed_download.repair
-            else f"Downloading {model.label if model else embed_download.label or 'an embedding model'}",
+            else f"Downloading {model.label if model else embed_download.label or 'a search model'}",
             "detail": embed_download.step or "starting…",
             # No fraction reported for the same reason pip's isn't below:
             # snapshot_download doesn't hand back one worth trusting.
@@ -588,7 +594,7 @@ def _stop_filing() -> tuple[bool, str]:
     count = stop_all_filing("fallback")
     if not count:
         return False, "Nothing is filing."
-    return True, f"Stopped filing {count} note(s): filed by meaning where one matched."
+    return True, f"Stopped filing {count} note{'' if count == 1 else 's'}: filed by meaning where one matched."
 
 
 
@@ -798,7 +804,7 @@ def cancel_task(body: CancelTaskBody) -> dict:
             stopped, detail = _stop_filing()
         except Exception:  # noqa: BLE001 - a failed stop is a message, not a 500
             logging.getLogger(__name__).warning("couldn't stop filing", exc_info=True)
-            stopped, detail = False, "Couldn't stop filing, see Settings, Logs."
+            stopped, detail = False, "Couldn't stop filing. See Settings, Logs."
         return {"status": "ok", "stopped": stopped, "detail": detail}
     stopped, detail = bgpool.cancel_kind(body.kind.strip(), body.name.strip())
     return {"status": "ok", "stopped": stopped, "detail": detail}
@@ -830,7 +836,7 @@ def trigger_autonomous() -> dict:
         return {
             "status": "ok",
             "started": False,
-            "detail": "Autonomous background workers are switched off in Settings.",
+            "detail": "Autonomous background AI is switched off. Turn it on in Settings, Background tasks.",
         }
 
     started = autonomous.trigger_now()
@@ -897,7 +903,7 @@ def desktop_fullscreen_state(request: Request) -> dict:
     return {"available": window_hook.available(), "fullscreen": window_hook.is_fullscreen()}
 
 
-@router.post("/desktop/fullscreen", dependencies=[Depends(this_computer_only)])
+@router.post("/desktop/fullscreen", dependencies=[Depends(runs_on_this_computer)])
 def desktop_fullscreen_toggle() -> dict:
     """Put the desktop window into full screen, or take it out."""
     from tessellate.core import window_hook
@@ -942,7 +948,6 @@ def stop_process_soon() -> None:
     (also what another copy's Settings asks for at `POST /instance/shutdown`)."""
     import os
     import signal
-    import time
 
     from tessellate.core import jobs, quit_hook
 
@@ -967,7 +972,7 @@ def running_copies_list() -> dict:
     return {"copies": [c.public() for c in copies]}
 
 
-@router.post("/running-copies/{pid}/shutdown", dependencies=[Depends(this_computer_only)])
+@router.post("/running-copies/{pid}/shutdown", dependencies=[Depends(runs_on_this_computer)])
 def running_copies_shutdown(pid: int) -> dict:
     """Shut another copy down. Never this one (that is Quit), never a pid that
     is not in this user's records."""

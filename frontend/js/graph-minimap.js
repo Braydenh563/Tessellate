@@ -488,6 +488,11 @@ const graphGlideKit = {
 //: Glide the view: `zoom[method](...args)` on a transition of `base` ms (on the
 //: motion token, 0 for less motion), entering at the speed of a glide it cut off.
 function graphGlide(svg, zoom, method, args, base) {
+  const solid = gcTab.svg === svg ? gcTab.tree?.solid : null;
+  if (solid) {
+    solid.glide(method, args);
+    return svg.transition().duration(0);
+  }
   const ms = graphGlideMs(base);
   const trans = svg.transition().duration(ms);
   if (ms <= 0) return trans.call(zoom[method], ...args);
@@ -603,7 +608,7 @@ function graphMinimapFrame() {
   if (box) {
     const [left, top, right, bottom] = notes;
     const covered = fx0 <= left + 1 && fy0 <= top + 1 && fx1 >= right - 1 && fy1 >= bottom - 1;
-    box.classList.toggle("graph-minimap-redundant", covered);
+    box.classList.toggle("graph-minimap-redundant", covered || Boolean(gcTab.tree?.solid));
   }
 }
 
@@ -681,7 +686,7 @@ function initGraphRailToken() {
     card._railOffset = offset;
     //: The existing token plus the rail, so no second property is declared
     //: (the stylesheet's custom-property count only falls); cleared at 0.
-    if (offset) card.style.setProperty("--graph-chrome-top", `calc(var(--space-3) * 2 + var(--graph-dock-h) + ${offset}px)`);
+    if (offset) card.style.setProperty("--graph-chrome-top", `calc(var(--space-3) + var(--graph-dock-h) + ${offset}px)`);
     else card.style.removeProperty("--graph-chrome-top");
   };
   for (const el of strips) observeSize(el, card._chromeJob);

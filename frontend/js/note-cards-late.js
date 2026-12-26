@@ -74,6 +74,22 @@ async function binNoteWithUndo(entry) {
 function noteIsMeeting(entry) {
   return entry.tags.includes("meeting") || /^meeting$/i.test(entry.properties?.type?.[0] || "");
 }
+//: The numbered lines of a note, for its steps chip and Follow along (follow-along.js); its checklist when it has none
+//: and `tasks` asks. A clipped row carries the server's counts of the whole text (`step_count`, entry_out.py).
+noteIsMeeting.steps = (entry, tasks = true) => {
+  const count = (re) => {
+    let [fenced, found] = [false, 0];
+    for (const line of stripFrontmatter(entry.content || "").split("\n")) {
+      if (/^[ \t]*(?:```|~~~)/.test(line)) fenced = !fenced;
+      else if (!fenced && re.test(line)) found++;
+    }
+    return found;
+  };
+  const steps = entry.step_count ?? count(/^ ?\d{1,3}[.)][ \t]+\S/);
+  if (steps > 1 || !tasks) return steps;
+  const ticks = entry.tasks_open == null ? count({ test: (line) => /^ ?[-*+]/.test(line) && mdList.task(line)?.[2] }) : entry.tasks_open + entry.tasks_done;
+  return ticks > 1 ? ticks : 0;
+};
 
 //: A deduced link reason's confidence as a word, not a percentage (ledger
 //: 943): a percentage claimed a precision the guess does not have. Used
@@ -109,7 +125,7 @@ async function answerFilingOffer(entry, body, undo, label, done) {
 answerFilingOffer.items = (offer) => [
   ...(offer.title ? [{
     key: "title", label: `ph:plus Title: ${offer.title}`, name: `Use the title ${offer.title}`,
-    title: `Use "${offer.title}" as the title`, take: { take_title: true },
+    title: `Use “${offer.title}” as the title`, take: { take_title: true },
     drop: { drop_title: true }, undo: { restore_title: true }, done: "Title added.", dropped: "Won't suggest this title again.",
     dismissName: "Dismiss the title", dismissTitle: "Don't suggest a title for this note",
   }] : []),
@@ -117,7 +133,7 @@ answerFilingOffer.items = (offer) => [
     const kind = (link.type_label || "Related").toLowerCase();
     return {
       key: `link-${link.id}`, label: `ph:link Link: ${link.name}`, name: `Link to ${link.name} as ${kind}`,
-      title: `Link to "${link.name}" as ${kind}. ${link.why}.`, take: { take_link: link.id },
+      title: `Link to “${link.name}” as ${kind}. ${link.why}.`, take: { take_link: link.id },
       drop: { drop_link: link.id }, undo: { restore_link: link.id }, done: `Linked to ${link.name}.`,
       dropped: `Won't suggest linking ${link.name} again.`, dismissName: `Dismiss the link to ${link.name}`,
       dismissTitle: `Don't suggest linking ${link.name}`,
@@ -235,7 +251,7 @@ function filingChoiceChips(entry, categoryChip, rowOn, options) {
   };
   if (entry.filing_choices !== undefined) return draw();
   filingChoiceChips.waiting.set(entry, draw);
-  filingChoiceChips.due ||= setTimeout(filingChoiceChips.read, 0);
+  filingChoiceChips.due ||= setTimeout(() => pageArrives.soon($("entry-list"), filingChoiceChips.read()), 0);
 }
 Object.assign(filingChoiceChips, {
   waiting: new Map(),
@@ -269,7 +285,7 @@ answerFilingOffer.rest = (entry, draw) => {
   const { waiting } = answerFilingOffer.rest;
   if (waiting.has(entry)) return waiting.get(entry).push(draw);
   waiting.set(entry, [draw]);
-  if (!answerFilingOffer.rest.due) answerFilingOffer.rest.due = setTimeout(answerFilingOffer.rest.read, 0);
+  if (!answerFilingOffer.rest.due) answerFilingOffer.rest.due = setTimeout(() => pageArrives.soon($("entry-list"), answerFilingOffer.rest.read()), 0);
 };
 Object.assign(answerFilingOffer.rest, {
   waiting: new Map(),
@@ -597,13 +613,22 @@ function fitNoteMetasDue() {
   noteMetaFitDue.clear();
   fitNoteMetas(due);
 }
+//: On a page still on its way every late reader (links, offers, counts) asked for a fit of its own: one, as it is shown.
+fitNoteMetasDue.none = (metas) => {
+  if (!metas.length) return true;
+  const arriving = pageArrives.over(metas[0]);
+  if (!arriving?.held) return false;
+  if (!noteMetaFitDue.size) arriving.last.push(fitNoteMetasDue);
+  for (const meta of metas) noteMetaFitDue.add(meta);
+  return true;
+};
 //: The icon font landing changes a chip's width but not the line's.
 document.fonts?.addEventListener("loadingdone", () => fitNoteMetas([...document.querySelectorAll(".note-meta")]));
 //: Nor does a category's icon taking its dot's place.
 document.addEventListener("categorycolours", () => fitNoteMetas([...document.querySelectorAll(".note-meta")]));
 
 function fitNoteMetas(metas) {
-  if (!metas.length) return;
+  if (fitNoteMetasDue.none(metas)) return;
   const drawn = [];
   for (const meta of metas) {
     const more = meta.querySelector(":scope > .note-meta-more");
@@ -718,3 +743,11 @@ function fitNoteMetas(metas) {
     meta.classList.remove("is-measuring");
   }
 }
+
+//: **What a reminder about a note says**, the one way: the note's words, never its
+//: Markdown ("# Sourdough logLoaf 6"), and nothing of a private note's (a
+//: reminder's text is stored unencrypted).
+noteNamePlain.followUp = (entry) => {
+  if (entry.is_private) return "Follow up: private note";
+  return `Follow up: ${noteNamePlain(entry.title || entry.content, 60) || "a note"}`;
+};

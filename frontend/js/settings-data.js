@@ -1,5 +1,5 @@
 // settings-data.js: Settings' Privacy record and its Backups and Import panes.
-// A lazy piece (app.js LAZY_MODULES), moved out of settings-panes.js (INBOX 432):
+// A lazy piece (lazy-entries.js LAZY_MODULES), moved out of settings-panes.js (INBOX 432):
 // nothing runs until one of those panes is opened. State and button wiring stay
 // at boot and reach these through LAZY_ENTRY_POINTS.
 
@@ -283,7 +283,7 @@
   function backupScheduleWords(run, newest) {
     const parts = [];
     const day = (iso) =>
-      parseServerTime(iso)?.toLocaleString(undefined, { weekday: "long", day: "numeric", month: "long", hour: "numeric", minute: "2-digit", ...clockOptions() }) || "";
+      clockOptions.day(parseServerTime(iso), { weekday: "long", day: "numeric", month: "long", hour: "numeric", minute: "2-digit", ...clockOptions() }) || "";
     if (run?.ran && run.status === "failed") {
       parts.push(`The last try failed${run.error ? `: ${run.error}` : ""}.`);
     } else if (run?.ran && run.finished_at) {
@@ -369,12 +369,12 @@
       size.className = "muted";
       size.textContent = relativeTime(item.created_at);
       const actions = rowActions([
-        onOtherDevice() ? null : {
+        window.whyHeldBack?.() ? null : {
           label: "Restore",
           title: "Roll the notebook back to this backup",
           run: () => BackupsKit.restore(item, renderBackups),
         },
-        onOtherDevice() ? null : {
+        window.whyHeldBack?.() ? null : {
           label: "ph:magnifying-glass Look inside",
           title: "See what is in it, and bring one back",
           run: () => BackupsKit.lookInside(item),
@@ -484,7 +484,7 @@
     const pathInput = $("import-dir-path").value.trim();
     const status = $("import-dir-status");
     if (!pathInput) {
-      status.textContent = "Please enter a directory path.";
+      status.textContent = "Type a folder path first.";
       return;
     }
     setLabel(status, "ph:spin Starting import…");
@@ -506,11 +506,13 @@
   //: nothing was made.
   function importSummary(result) {
     const made = result.imported ?? (result.ids || []).length;
-    //: An empty file is left out, not a failure: the status line beside this names it.
-    const empty = (result.skipped || []).filter((line) => /: empty$/.test(line)).length;
-    const failed = (result.skipped || []).length - empty;
+    //: An empty file, and a note in the other app's bin, are left out, not failures: the status line beside this names them.
+    const count = (reason) => (result.skipped || []).filter((line) => reason.test(line)).length;
+    const empty = count(/: empty$/);
+    const binned = count(/: in .+ bin$/);
+    const failed = (result.skipped || []).length - empty - binned;
     const parts = [`Imported ${nounCount(made, "note")}`, result.already && `skipped ${result.already} already here`];
-    parts.push(empty && `${empty} empty ${empty === 1 ? "file" : "files"} left out`, failed && `${failed} failed`);
+    parts.push(empty && `${empty} empty ${empty === 1 ? "file" : "files"} left out`, binned && `${binned} from the bin left out`, failed && `${failed} failed`);
     return `${parts.filter(Boolean).join(", ")}.`;
   }
 
@@ -1082,6 +1084,7 @@
   //: line; `quiet` keeps it off the toast (the caller raised its own Undo).
   function noteSettingChange(change, { quiet = false, noToast = false } = {}) {
     change.at = Date.now();
+    if (settingsLook.hush > change.at) quiet = true; //: a reset in settings-rows.js holds its own Undo
     //: A look the Appearance buttons changed raised its own toast and Undo (settings.js).
     const look = change.kind === "look" || change.changes.every((c) => c.key.startsWith("status_bar_"));
     if (look && settingsLook.quiet > change.at) {
@@ -1269,9 +1272,7 @@
         //: The path a fresh load applies the look by (the saved themes' own Apply).
         applyThemeChoice(prefs.get("theme", "system"), false);
         applyAppearance();
-        if (bgArtOn()) startBgArt();
-        else stopBgArt();
-        renderAppearance();
+        settingsLookDrawn();
         //: The Undo's own copy to the notebook, sent now and marked, so the debounced mirror has nothing left to send. A
         //: 2.5 s busy window used to cover it and swallowed the next real change too (L-world-class-49).
         clearTimeout(uiStateSaveTimer);
@@ -1317,6 +1318,14 @@
     renderSettingsHistory();
     //: The pane in front shows the value that is now true.
     if (settingsModalOpen()) showSettingsSection(currentSettingsSection);
+  }
+
+  //: What a look put back is drawn by beside its variables: the background, and the Appearance pane. The pane draws itself
+  //: when it is opened, so only while it is the one shown: before that its code may not be loaded, and the Undo still works.
+  function settingsLookDrawn() {
+    if (bgArtOn()) startBgArt();
+    else stopBgArt();
+    if (currentSettingsSection === "appearance") renderAppearance();
   }
 
   async function settingsHistoryUndo(change) {

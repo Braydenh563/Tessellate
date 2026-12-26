@@ -45,10 +45,10 @@ def test_the_dock_declares_the_control_height_it_uses():
     """`--control-h` is not a global token. Used without being declared it is
     invalid where it is *used*, and an invalid height is silently no height, 
     the same shape as the appearance-defaults bug in CLAUDE.md."""
-    block = CSS.split(".doc-dock {")[1].split("}")[0]
-    assert "--control-h:" in block, (
-        "--control-h is scoped to .library-toolbar; the dock has to declare its own"
-    )
+    #: The bar's own rule declares it, and this dock is one (its markup is read above).
+    bar = (Path(__file__).resolve().parents[1] / "frontend" / "css" / "07-whiteboard-misc.css").read_text(encoding="utf-8")
+    block = bar.split("\n.dock {")[1].split("}")[0]
+    assert "--control-h:" in block, "the dock has to declare the control height its controls use"
     heights = CSS.split(".doc-dock .ghost.small,")[1].split("}")[0]
     assert "height: var(--control-h)" in heights
 
@@ -124,12 +124,8 @@ def test_printing_still_hides_the_dock():
 def test_every_kebab_uses_the_same_icon():
     """Reported from two screenshots side by side: the gallery's kebab was
     vertical dots and every other one in the app was horizontal, which read as
-    two different controls doing one job. The dock and the gallery stay the
-    horizontal meatball. Since INBOX 706 the vertical kebab exists on purpose,
-    for the end of a row in a vertical list and a narrow column, chosen by
-    `kebabMenu(..., { vertical: true })` and pinned by
-    `tests/test_icon_conventions.py`; neither the dock's documents.js nor the
-    gallery's library.js ever names it."""
+    two different controls doing one job. The horizontal one is the only one
+    since 2026-12-26 (`tests/test_icon_conventions.py`)."""
     sources = {
         p.name: p.read_text(encoding="utf-8")
         for p in (

@@ -111,7 +111,7 @@
     const mark = spot && words(lines[spot.line] ?? "") === spot.words ? marksIn(lines[spot.line])[spot.nth] : null;
     if (!mark) {
       box.checked = !box.checked;
-      toast("That line has changed since this was drawn. Try again.", "info");
+      toast("That line has changed since this was shown. Try again.", "info");
       return;
     }
     const at = lines.slice(0, spot.line).reduce((sum, line) => sum + line.length + 1, 0) + mark.at;
@@ -187,19 +187,28 @@
   }
 
   //: **A note open for reading** (`entry` as the server gave it). Every write, its Undo included, goes onto the note's text
-  //: as it is now, with that text's hash: a word written elsewhere meanwhile stays. One at a time, so a second tick
-  //: does not meet the first one's save. `redraw(content)` draws the view again; a card has none, the list draws it.
+  //: as it is now, with that text's hash: a word written elsewhere meanwhile stays. `redraw(content)` draws the view again; a card has none, the list draws it.
   let pressed = "";
+  //: One save of a note at a time, for every card and view of it: a card drawn again while a tick was still being saved
+  //: had a queue of its own, and the two writes met as "changed in another window" (L-general-6362).
+  const saving = new Map();
   function note(host, entry, redraw = null, shift = 0) {
     let text = entry.content || "";
-    let last = Promise.resolve();
-    //: `label` is a person's own tick, which goes on the undo stack; its Undo and Redo come back through here without one.
-    const put = async (from, to, label = "") => {
+    const save = async (from, to) => {
       const now = await apiJson(`/entries/${entry.id}`);
       const content = rebase(from, to, now.content || "");
       if (content === null) throw new Error("That line has changed. Open the note to tick it.");
       await apiJson(`/entries/${entry.id}`, { method: "PUT", body: JSON.stringify({ content, base_hash: now.content_hash }) });
-      refreshEntries([entry.id]).then(() => redraw || label || window.refreshNotePage?.([entry.id])).catch(() => {});
+      return content;
+    };
+    //: `label` is a person's own tick, which goes on the undo stack; its Undo and Redo come back through here without one.
+    const put = async (from, to, label = "") => {
+      const run = (saving.get(entry.id) || Promise.resolve()).then(() => save(from, to));
+      saving.set(entry.id, run.catch(() => {}));
+      const content = await run;
+      const drawn = refreshEntries([entry.id]).then(() => redraw || label || window.refreshNotePage?.([entry.id])).catch(() => {});
+      //: An Undo or Redo is done when the card shows it, so a press just after lands on what is there.
+      if (!label) await drawn;
       const swing = (was, next) => async () => {
         const drawn = await put(was, next);
         if (redraw && host.isConnected) redraw(drawn);
@@ -220,7 +229,7 @@
       const said = saidOf(before.split("\n")[spot.line] || "");
       const label = `${box.checked ? "Ticked" : "Unticked"} ${said ? `“${said.slice(0, 80)}”` : "a task"}`;
       pressed = `${entry.id} ${spot.line} ${spot.nth}`;
-      last = last.then(async () => {
+      (async () => {
         try {
           const saved = await put(before, next, label);
           if (redraw && saved !== next && host.isConnected && text === next) redraw(saved);
@@ -233,7 +242,7 @@
           box.checked = !box.checked;
           refreshEntries([entry.id]).catch(() => {});
         }
-      });
+      })();
     };
     wire(host, { text, shift, read: () => text, write });
   }

@@ -79,14 +79,7 @@
         //: A document, recording or other item opens itself, never the note that shares its id (L-chat-666).
         if (Kit.isItemRow({ kind })) return void Kit.openRecordItem({ kind, id: noteId, kind_source: source, title, line });
         if (question) {
-          apiJson("/learned/corrections", {
-            method: "POST",
-            silent: true,
-            body: JSON.stringify({
-              kind: "open_after_ask",
-              subject: { question, entry_id: noteId },
-            }),
-          }).catch(() => {});
+          tellQuietly("/learned/corrections", { kind: "open_after_ask", subject: { question, entry_id: noteId } }).catch(() => {});
         }
         flashEntry(noteId);
       });
@@ -491,6 +484,7 @@
   //: span. Remade rather than rewired: a panel is wired once per trigger.
   function setAnsweredBy(text, full, kind = "") {
     let chip = $("answered-by");
+    chip.parentElement.querySelector(":scope > .reply-from")?.remove();
     if (kind || chip.tagName === "BUTTON") {
       document.getElementById(chip.getAttribute("aria-controls"))?.remove();
       const next = document.createElement(kind ? "button" : "span");
@@ -508,6 +502,15 @@
     else chip.removeAttribute("title");
     if (kind) ensureModule("replyKit").then(() => chip.isConnected && window.ReplyKit.replyByBadge(chip, kind, text)).catch(() => {});
   }
+
+  //: What this answer drew on, once it is known (L-general-3110): Chat's own words and chip (`replyBylineFacts`).
+  setAnsweredBy.from = async (meta, source) => {
+    await ensureModule("replyKit");
+    const { replyBylineFacts, replyFrom } = window.ReplyKit;
+    $("ai-answer").classList.toggle("answer-composed", !!meta?.composed && source.used !== "app");
+    if (meta?.answered_by) $("answered-by").after(replyFrom(source));
+    else setAnsweredBy(...replyBylineFacts({ composed: meta?.composed, engine: true, source }));
+  };
 
   //: Whether every row has its number (or is a linked row, which says Linked).
   function everyRowScored(rows, info, connected) {

@@ -35,6 +35,8 @@ class Counted(StatAnswer):
     chart: dict | None = None
     next: list[str] = field(default_factory=list)
     asked: str = ""
+    things: list[dict] = field(default_factory=list)
+    """What a list names, a row each that opens it: {"title", "side", "kind", "id"}."""
 
 
 # --- the answers ---------------------------------------------------------------------
@@ -455,19 +457,21 @@ def _next_due(ask: Ask, desk: Desk) -> Counted:
 
 def _name_of(item: Item, desk: Desk) -> str:
     if item.kind == "note":
-        return titles([item], desk.session)[0]
+        return titles([item], desk)[0]
     return "" if item.kind == "link" else item.title
 
 
-def titles(found: list[Item], session: Session) -> list[str]:
-    """Each item's name, the notes' read only for the ones shown."""
+def titles(found: list[Item], desk: Desk) -> list[str]:
+    """Each item's name, the notes' read only for the ones shown, and once for as long as the book they are in stands."""
     from sqlalchemy import select  # noqa: PLC0415
 
     from tessellate.ai.study import note_title  # noqa: PLC0415
     from tessellate.core.database import Entry  # noqa: PLC0415
 
     wanted = {item.id if item.kind == "note" else item.note for item in found if item.kind in ("note", "link")} | {int(item.title) for item in found if item.kind == "link"}
-    named = {ident: note_title(content) for ident, content in session.execute(select(Entry.id, Entry.content).where(Entry.id.in_(wanted)))} if wanted else {}
+    named = desk.book.titles
+    if unread := wanted - named.keys():
+        named.update({ident: note_title(content) for ident, content in desk.session.execute(select(Entry.id, Entry.content).where(Entry.id.in_(unread)))})
     return [
         named.get(item.id, "") if item.kind == "note" else f"{named.get(item.note, '')} and {named.get(int(item.title), '')}" if item.kind == "link" else item.title
         for item in found

@@ -516,7 +516,7 @@
     }
     const pct = Math.min(100, Math.round((words / goal) * 100));
     label.textContent = `${words.toLocaleString()} / ${goal.toLocaleString()} · ${pct}%`;
-    button.title = `Goal: ${goal.toLocaleString()} words: click to change it`;
+    button.title = `Goal: ${goal.toLocaleString()} words. Press to change it`;
     //: A custom property rather than an inline `style` attribute, which this
     //: app's CSP refuses. Same rule the Loose ends meter follows.
     button.style.setProperty("--doc-goal-pct", `${pct}%`);

@@ -126,7 +126,7 @@
   }
   const dayOf = (key) => new Date(`${key}T09:00:00`);
   async function remindOn(key, said) {
-    const answer = await promptDialog(`Remind me on ${dayOf(key).toLocaleDateString(undefined, { day: "numeric", month: "long" })}`, said.slice(0, 200), { confirmLabel: "Set reminder" });
+    const answer = await promptDialog(`Remind me on ${clockOptions.day(dayOf(key), { day: "numeric", month: "long" })}`, said.slice(0, 200), { confirmLabel: "Set reminder" });
     const text = String(typeof answer === "string" ? answer : answer?.text || "").trim();
     if (!text) return;
     await lazyScript("/js/shell-reminders-late.js");
@@ -162,7 +162,6 @@
   //: The code documents' own sandbox and languages (run-core.js, api/run_sandbox.py): another origin, no network, none of
   //: the notebook. A kind that draws a page shows it under the block until Stop; `input()` gets a line to type in the
   //: output. Ten seconds of running, as there.
-  const RUNS = new Set(["js", "ts", "sql", "py", "html", "css", "svg"]);
   const ROWS = 200;
   const SECONDS = 10;
 
@@ -261,12 +260,12 @@
     for (const block of preview.querySelectorAll(".code-block:not(.md-table-block)")) {
       const code = block.querySelector(":scope > pre > code");
       const ext = code && docPairInput.fenceExt(code.dataset.lang);
-      if (!RUNS.has(ext)) continue;
+      const way = docRunWay(ext);
+      if (!way.page || !way.block) continue;
       let run = null;
       const say = () => {
-        const shown = docRunSyncAvailability.shown[ext];
-        setLabel(button, run ? "ph:stop Stop" : `ph:play ${shown?.word || "Run"}`);
-        button.title = run ? "Stop this code" : shown?.title.replace("file", "block") || "Run in a sandbox, output below";
+        setLabel(button, run ? "ph:stop Stop" : `ph:play ${way.preview ? "Preview" : "Run"}`);
+        button.title = run ? "Stop this code" : way.preview.replace("file", "block") || "Run in a sandbox, output below";
       };
       const button = smallButton("ph:play Run", "", () => {
         if (run) return run.stop();

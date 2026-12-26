@@ -57,6 +57,7 @@ PLACES = {
 
 #: A category named with no mark, and why that is right.
 WORDS_ONLY = {
+    "graph-3d-tour.js": "a sentence read aloud, and the same words in a hidden list for a screen reader",
     "graph-trace.js": "a tooltip's sentence",
     "answer-cite.js": "a title standing in for a note with none: a heading, not a category",
     "gesture-kit.js": "a sentence read aloud",
@@ -69,6 +70,7 @@ WORDS_ONLY = {
     "note-edit-kept.js": "a kept draft's fields, not drawn",
     "graph-layout.js": "the canvas's numbers",
     "graph-tessellate.js": "the canvas's numbers",
+    "web-copy.js": "a saved page is outside the app: it draws the category's colour with its own dotOf",
 }
 
 #: A category's name on its way to the screen: a text, a label, a chip, a line of facts.

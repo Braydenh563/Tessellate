@@ -11,30 +11,31 @@ import sys
 from typing import Annotated, Literal
 from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
-from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException, Request
+from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException, Request, Response
 
 from pydantic import BaseModel, Field, field_validator
 
 from sqlalchemy.orm import Session
 
 from tessellate import __version__
+from tessellate.core import limits
 from tessellate.ai import budget as run_budget
-from tessellate.ai import librarian, persona_draft, presets, skill_composer, skills, writing_guides
+from tessellate.ai import librarian, persona_draft, presets, recognise, skill_composer, skills, writing_guides
 from tessellate.ai.writing_guides import MAX_GUIDES, GuideItem
-from tessellate.api.settings_apply import (  # the write path lives there
+from tessellate.entry.settings_apply import (  # the write path lives there
     _apply_preference,
     _heard,
     _validated_preference,
     _wake_autonomous,
     register_validator,
 )
-from tessellate.core import backup_bundle, deps, desktop_entry, hotkey, opening, ring_times
+from tessellate.core import backup_bundle, deps, desktop_entry, hotkey, launch_proof, opening, ring_times
 from tessellate.core.config import default_preferences
 from tessellate.core.database import utcnow
 from tessellate.core.deps import get_session
 from tessellate.entry import manager
 from tessellate.search import websearch
-from tessellate.api.this_computer import REFUSAL, is_another_device, this_computer_only
+from tessellate.api.this_computer import REFUSAL, holds_proof, is_another_device, runs_on_this_computer, set_here_cookie, this_computer_only
 
 router = APIRouter(tags=["settings"])
 
@@ -153,14 +154,14 @@ class PersonaItem(BaseModel):
         cleaned = [w.strip() for w in words if w.strip()]
         if not cleaned:
             return []  # "use the default list", not "a list of nothing"
-        if not (8 <= len(cleaned) <= 40):
+        if not (limits.WORDS_MIN <= len(cleaned) <= limits.WORDS_MAX):
             raise ValueError(
-                f"thinking words: 8 to 40 items, got {len(cleaned)} (or leave it empty "
+                f"thinking words: {limits.WORDS_MIN} to {limits.WORDS_MAX} items, got {len(cleaned)} (or leave it empty "
                 "to use the default list)"
             )
         for word in cleaned:
-            if len(word) > 40:
-                raise ValueError(f'thinking word "{word}" is longer than 40 characters')
+            if len(word) > limits.WORD_CHARS:
+                raise ValueError(f'thinking word "{word}" is longer than {limits.WORD_CHARS} characters')
             if "!" in word:
                 raise ValueError(f'thinking word "{word}" must not use an exclamation mark')
             if _EM_DASH in word:
@@ -374,7 +375,7 @@ class PreferencesBody(BaseModel):
     birthday: str | None = Field(default=None, max_length=10, pattern=r"^(\d{4}-\d{2}-\d{2})?$")
     season_locale: str | None = Field(default=None, max_length=35)
     #: Settings, General, State or region (L-timeline-20): "AU-QLD", or "" for most states.
-    holiday_region: str | None = Field(default=None, max_length=43, pattern=r"^([A-Z]{2}-[^<>\x00-\x1f]{1,40})?$")
+    holiday_region: str | None = Field(default=None, max_length=43, pattern=r"^([A-Z]{2}(-[^<>\x00-\x1f]{1,40})?)?$")
     #: Minutes of no use after which the search-by-meaning model is dropped from
     #: memory (decision 62; it loads again on the next search or save). 0 keeps it.
     embedder_idle_unload_minutes: int | None = Field(default=None, ge=0, le=1440)
@@ -872,6 +873,11 @@ def _prefs_notebook(config) -> dict:
         "writing_style": config.get_preference("writing_style", "notes"),
         "week_start": config.get_preference("week_start", "auto"),
         "week_start_locale": config.get_preference("week_start_locale", 0),
+        #: Read only: what each "automatic" comes to, so Settings can say it.
+        "locale_reads": {
+            "week_start": config.get_preference("week_start_locale", 0),
+            **recognise.locale_reads(str(config.get_preference("season_locale", "") or "")),
+        },
         "briefing_frequency": config.get_preference("briefing_frequency", "off"),
         "briefing_time": config.get_preference("briefing_time", "08:00"),
         "before_includes_day": config.get_preference("before_includes_day", False),
@@ -1365,7 +1371,7 @@ def import_preferences(payload: dict, request: Request, session: Session = Depen
     }
 
 
-@router.post("/system/console-mode", dependencies=[Depends(this_computer_only)])
+@router.post("/system/console-mode", dependencies=[Depends(runs_on_this_computer)])
 def set_console_mode(
     body: dict, background_tasks: BackgroundTasks, session: Session = Depends(get_session)
 ) -> dict:
@@ -1419,8 +1425,14 @@ def _desktop_entry():
     return desktop_entry.current()
 
 
+def _restart_or_stay() -> None:
+    _desktop_entry().restart_app()
+    #: Back here only when no new copy could be started: this one keeps the page's proof.
+    launch_proof.take_carried()
+
+
 @router.post("/system/restart", dependencies=[Depends(this_computer_only)])
-def restart_app(background_tasks: BackgroundTasks) -> dict:
+def restart_app(background_tasks: BackgroundTasks, request: Request, response: Response) -> dict:
     """A plain restart, on request rather than tied to any one preference
     changing: ROADMAP item C, asked for directly. Several extras only take
     effect after a restart and the app said so without ever offering one;
@@ -1437,7 +1449,9 @@ def restart_app(background_tasks: BackgroundTasks) -> dict:
     #: `uvicorn --factory` or the tests have no launcher to start a new copy.
     if os.getenv("TESSELLATE_LAUNCHED") != "1" and os.getenv("TESSELLATE_DESKTOP") != "1":
         return {"restarting": False}
-    background_tasks.add_task(_desktop_entry().restart_app)  
+    if holds_proof(request):
+        set_here_cookie(request, response, launch_proof.for_next_launch())
+    background_tasks.add_task(_restart_or_stay)
     return {"restarting": True}
 
 

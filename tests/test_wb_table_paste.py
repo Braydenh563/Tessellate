@@ -7,14 +7,13 @@ document editor's Paste special table reads it too."""
 from __future__ import annotations
 
 import json
-import shutil
-import subprocess
 from pathlib import Path
 from tests._js_scope import unwrapped
 
 from tests._app_js import frontend_text
 
 import pytest
+from tests.test_wb_paste_text import _js
 
 ROOT = Path(__file__).resolve().parents[1]
 COMMANDS = frontend_text("whiteboard-commands.js")
@@ -26,14 +25,6 @@ def _between(text: str, start: str, end: str) -> str:
 
 
 PURE = _between(PROSE, "// PASTE-CORE-START", "// PASTE-CORE-END") + _between(COMMANDS, "// WB-PASTE-PURE-START", "// WB-PASTE-PURE-END")
-
-
-def _js(expr: str):
-    node = shutil.which("node")
-    if not node:
-        pytest.skip("node is not installed")
-    out = subprocess.run([node, "-e", PURE + f"\nconsole.log(JSON.stringify({expr}));"], capture_output=True, text=True, check=True)
-    return json.loads(out.stdout.strip())
 
 
 MD = "| Name | Owner |\n| --- | :-: |\n| Plan | Ann |\n| Ship | Bo |\n"

@@ -14,6 +14,7 @@ from pathlib import Path
 
 import pytest
 
+from tessellate.core import runtable
 from tests._app_js import JS_DIR
 
 CSS_DIR = Path(__file__).resolve().parents[1] / "frontend" / "css"
@@ -216,7 +217,10 @@ def test_a_folded_section_is_kept_with_the_place_past_a_reload():
 def test_a_block_that_draws_or_asks_runs_in_read_too():
     """L-documents-3282: a page stands under its block; input() gets a line in the output."""
     acts = _js("read-acts.js")
-    assert 'new Set(["js", "ts", "sql", "py", "html", "css", "svg"])' in acts
+    #: The list of kinds is the served table's `block` now (`core/runtable.py`), the one source the editor's Run reads too.
+    assert "const way = docRunWay(ext);" in acts and "if (!way.page || !way.block) continue;" in acts
+    for ext in ("js", "ts", "sql", "py", "html", "css", "svg"):
+        assert runtable.row(ext)["page"] and runtable.row(ext)["block"], ext
     assert 'type: "reply", mmRun: 1, value: { line }' in acts and "Run it as a code document" not in acts
 
 

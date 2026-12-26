@@ -123,7 +123,7 @@ async function loadConversationList() {
   //: until the answer says so (INBOX 435 (6), skeletons.js).
   const list = $("conversation-list");
   showSkeletons(list, 4, "li");
-  if (!list.children.length || list.querySelector(".skeleton")) $("conv-empty")?.classList.add("hidden");
+  if (!list.children.length || list.querySelector(".skeleton")) $("conv-empty").classList.add("hidden");
   //: A failed read says so with Try again; "No saved chats yet" is for a list that came back empty.
   //: The search box asks the server, which reads titles and message text (E47).
   const term = $("chat-sidebar-search").value.trim();
@@ -133,9 +133,8 @@ async function loadConversationList() {
   //: Folders (chat-folders.js, L-chat-300): none while searching, where a hit is a flat list.
   const foldering = lazyScript("/js/chat-folders.js").then((ok) => ok && (term ? [] : ChatFolders.load()));
   const loaded = await loadSurface($("conv-empty"), "your chats", () => apiJson(`/conversations?q=${encodeURIComponent(term)}`));
-  clearSkeletons(list);
-  const view = await ordering;
-  const kept = await foldering;
+  const [view, kept] = await Promise.all([ordering, foldering]).catch(() => []);
+  clearSkeletons(list); //: with the rows: taken out before these waits, the list stood empty and was measured empty
   if (asked !== loadConversationList.n) return;
   if (!loaded) return list.replaceChildren();
   if (view && !$("chat-sidebar-view").firstChild) ChatOrder.mount();
@@ -147,6 +146,8 @@ async function loadConversationList() {
   const conversations = view ? ChatOrder.rows(unfiled, { ...view, group: view.group === "folder" ? "none" : view.group }, ChatOrder.limit(term)) : unfiled.slice(0, RECENT_CHATS_SHOWN);
   //: Rows keyed by id (L462): an unchanged chat is the node already drawn; one that arrives or goes after the first paint fades.
   list.dataset.group = "chats";
+  //: A deleted or archived chat takes the focused row with it: the next one gets it, not the page's body.
+  const held = reminderFocusHeld(list);
   loadConversationList.rows.begin(term, list);
   list.replaceChildren();
   const empty = $("conv-empty");
@@ -185,6 +186,7 @@ async function loadConversationList() {
     list.appendChild(rowOf(conversation));
   }
   loadConversationList.rows.end(list);
+  reminderFocusBack(list, held, "chat-sidebar-search");
 }
 
 loadConversationList.rows = windowRows.keyed();
@@ -239,9 +241,7 @@ loadConversationList.row = function (conversation) {
   if (conversation.turns) {
     bits.push(`${conversation.turns} ${conversation.turns === 1 ? "exchange" : "exchanges"}`);
   }
-  meta.textContent = bits[0];
-  //: Its own span: the narrow sidebar of a half-size window drops the count whole ("8 exchang…" at 1024).
-  if (bits[1]) meta.append(Object.assign(document.createElement("span"), { className: "conv-count", textContent: ` · ${bits[1]}` }));
+  meta.textContent = bits[0]; // the time alone (L-ui-modernisation-6970); the count is in the hover, with the date
   //: The hover holds the exact time (OPEN #593); the row reads relative.
   meta.title = [parseServerTime(conversation.last_at)?.toLocaleString(undefined, { dateStyle: "full", timeStyle: "short", ...clockOptions() }), ...bits.slice(1), conversation.tokens && `${formatTokens(conversation.tokens)} tokens`].filter(Boolean).join(" · ");
   title.append(name, meta);
@@ -264,7 +264,7 @@ loadConversationList.row = function (conversation) {
   const items = loadConversationList.menuItems(conversation);
   //: Six rows is past the ceiling (DESIGN.md): what you do to it, its address, and the two that put it away.
   const group = (item) => (/Copy app link/.test(item.label) ? "copy" : /Archive|Delete/.test(item.label) ? "end" : "act");
-  actions.appendChild(kebabMenu(items.map((item) => ({ ...item, group: group(item) })), `Actions for ${conversation.title}`, { vertical: true }));
+  actions.appendChild(kebabMenu(items.map((item) => ({ ...item, group: group(item) })), `Actions for ${conversation.title}`));
   li.append(title, actions);
   return li;
 };
@@ -307,7 +307,8 @@ function replaySavedAssistantMessage(message, lastQuestionText) {
     handles.bubble.appendChild(
       messageMetaLine({
         ...message, // stats and stopped, as saved
-        model: (message.stats || by).model,
+        //: Named once: not again under a head whose badge says it (L-chat-3657).
+        model: messageMetaLine.unnamed(handles.bubble, (message.stats || by).model),
         elapsedMs: message.elapsed_ms,
         toolCount: (message.tools || []).length,
         rounds: (message.stats || by).round || 0,
@@ -391,7 +392,7 @@ function replaySavedAssistantMessage(message, lastQuestionText) {
     onEdit: () => editChatAnswer(handles),
   });
   if (lastQuestionText !== null) {
-    chatConv.turns.push({ question: lastQuestionText, answer: message.content, objects: message.objects, frame: message.frame, held: message.held });
+    chatConv.turns.push({ question: lastQuestionText, answer: message.content, objects: message.objects, frame: message.frame, held: message.held, used: AnswerKit.sourceUsed(message) });
   }
 }
 //: A turn that ended before its first word says so (L-chat-535), with only its thinking saved too: the fold alone read as an answer still to come.

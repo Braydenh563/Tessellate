@@ -44,7 +44,7 @@ import re
 from collections.abc import Callable
 from urllib.parse import urlparse
 
-from tessellate.core import jobruns_calls
+from tessellate.core import jobruns_calls, names
 
 
 #: Returns the user's stored sampling overrides, installed by the app's own
@@ -67,6 +67,14 @@ def set_sampling_overrides_getter(getter: Callable[[], object] | None) -> None:
 
 class ProviderError(RuntimeError):
     """The backend is unreachable, or it returned something unusable."""
+
+
+class SaidError(ProviderError):
+    """A failure the app has its own sentence for (the built-in model: low memory, a crash). `line` is shown as is."""
+
+    def __init__(self, line: str) -> None:
+        super().__init__(line)
+        self.line = line
 
 
 class ToolsUnsupportedError(ProviderError):
@@ -104,7 +112,7 @@ def tools_unsupported_message(model: str, declared: bool = True) -> str:
     if not declared:
         return (
             f"'{model}' says it can call tools, but its tool requests failed "
-            "twice with this backend, so this answered as a plain question "
+            "twice with this model server, so this answered as a plain question "
             "instead of using Agent mode. Asking again often works; if it "
             "keeps happening, pick another model in Settings, Models."
         )
@@ -614,7 +622,7 @@ class Provider:
             "preference": f"{shown}, the model's window held to your ceiling in preferences.",
             "memory": f"{shown}, as much as the free memory on this computer can hold; the model allows more.",
             "model": f"{shown}, the model's full window; free memory can hold all of it.",
-        }.get(why, f"{shown}, the usual cap, because this backend does not say what a window costs.")
+        }.get(why, f"{shown}, the usual cap, because this {names.fill('{name:modelServer|low}')} does not say how much memory it needs.")
 
     def generation_budget(
         self,
@@ -757,7 +765,7 @@ class Provider:
     def unload(self, model: str) -> tuple[bool, str]:
         """Stop the model (rule 5). A server this app did not start keeps its
         own model loaded, so the honest answer is where to stop it."""
-        return False, "This server keeps its own model loaded; stop it from the program that runs it."
+        return False, "This model server keeps its own model loaded; stop it from the program that runs it."
 
     def list_models(self) -> list[dict]:
         raise NotImplementedError

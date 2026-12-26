@@ -36,7 +36,7 @@
     resurfacing: ["Resurfacing", "Brings notes you have not looked at in a while back to the dashboard.", "works"],
     evidence_checks: ["Evidence checks", "Shows each sentence of an answer beside the passage in your notes it came from.", "works"],
     corrections: ["Learning from corrections", "Remembers when you refile a note or dismiss a suggestion, and stops repeating it.", "works"],
-    model_bench: ["Model bench", "Compares your installed models on your own notes.", "needs"],
+    model_bench: ["{name:testModels}", "Compares your installed models on your own notes.", "needs"],
   };
   const LEARNED_MODEL_LINE = { works: "Works without a model.", better: "Better with a model.", needs: "Needs a model." };
 
@@ -251,7 +251,7 @@
     if (!ids.length) return;
     if (action === "delete") {
       const ok = await confirmDialog(
-        `Forget ${ids.length === 1 ? "this" : `these ${ids.length}`} and never work ${ids.length === 1 ? "it" : "them"} out again?\n\nYour notes are not touched. That is remembered, so the next run will not derive the same things.`,
+        `Forget ${ids.length === 1 ? "this" : `these ${ids.length}`} and never work ${ids.length === 1 ? "it" : "them"} out again?\n\nYour notes are not touched.`,
         { confirmLabel: "Forget" }
       );
       if (!ok) return;

@@ -434,9 +434,9 @@ function atlasBuildDefs(svg, id) {
 const ATLAS_LEVELS = {
   full: { viewBox: [-12, -10, 88, 110], body: true },
   figure: { viewBox: [0, 0, 64, 92], body: true },
-  //: Head and shoulders, square: the whole figure drawn and cropped at the
-  //: chest star, so the rings, the mane and the strand's first sweep show.
-  bust: { viewBox: [4, -8, 54, 54], body: true },
+  //: Head and shoulders, square, for a round frame: cropped at the chest star, with the rings and the ribbon left out
+  //: (characters-lazy.css, `.atl-portrait`). They crossed the face and hung over it at 40px (the owner, 2026-12-26).
+  portrait: { viewBox: [8, 1, 46, 46], body: true },
   head: { viewBox: [7, -6, 50, 50], body: false },
   //: **Under 28px, a miniature of the bust** (INBOX 650, the owner: the
   //: small heads "aren't up to date and they look like aliens"). It was a
@@ -995,7 +995,7 @@ function atlasDraw(size = 20, mood = atlasMoodNow, level = atlasLevelFor(size)) 
 //: `[data-atlas-avatar="<px>"]` host on the page with one, once the
 //: document is ready, so the markup keeps a plain icon as its fallback.
 function atlasAvatar(size = 32, mood = atlasMoodNow) {
-  return atlasDraw(size, mood, "bust");
+  return atlasDraw(size, mood, "portrait");
 }
 
 function atlasDressMarks(root = document) {
@@ -1077,16 +1077,25 @@ function atlasFigure() {
 //: out of the viewport (`atl-off`, one observer for every figure) and
 //: while the tab is hidden (`data-atlas-hidden` on the root); the CSS
 //: pauses every animation under either.
+//: **A figure seen a moment ago is given two seconds to come back** (L-general-3601): the companion's far moves
+//: shrink it to nothing for under a second, and the class restyles its whole drawing (921 parts) each way.
 let atlasFigureObserver = null;
 function atlasWatchFigure(figure) {
   if (typeof IntersectionObserver !== "function") return;
   if (!atlasFigureObserver) {
     atlasFigureObserver = new IntersectionObserver((entries) => {
-      for (const e of entries) e.target.classList.toggle("atl-off", !e.isIntersecting);
+      for (const e of entries) atlasWatchFigure.seen(e.target, e.isIntersecting);
     });
   }
   atlasFigureObserver.observe(figure);
 }
+atlasWatchFigure.seen = (figure, seen) => {
+  clearTimeout(figure.atlasOffIn);
+  const off = () => figure.classList.toggle("atl-off", !seen);
+  if (seen || !figure.atlasSeen) off();
+  else figure.atlasOffIn = setTimeout(off, 2000);
+  figure.atlasSeen = seen;
+};
 //: **Nothing of Atlas runs behind the lock or in a hidden window** (Brief 34
 //: decision 7). The lock screen covers the page but left every loop running
 //: under it; `data-atlas-hidden` now stands for either, and the CSS and the
@@ -1150,7 +1159,7 @@ function atlasRepaint() {
       continue;
     }
     const size = Number(svg.getAttribute("height")) || 20;
-    svg.replaceWith(svg.classList.contains("atl-bust") ? atlasAvatar(size) : atlasDraw(size));
+    svg.replaceWith(svg.classList.contains("atl-portrait") ? atlasAvatar(size) : atlasDraw(size));
   }
   const buddy = document.getElementById("nm-buddy");
   if (buddy && typeof syncNameMarkBuddy === "function") {

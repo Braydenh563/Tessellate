@@ -29,6 +29,7 @@ import re
 from pathlib import Path
 
 from tests._app_js import documents_text
+from tests.test_doc_prose_panel_fit import _props
 
 ROOT = Path(__file__).resolve().parent.parent
 FRONTEND = ROOT / "frontend"
@@ -40,15 +41,6 @@ def _rules():
         text = re.sub(r"/\*.*?\*/", "", path.read_text(encoding="utf-8"), flags=re.S)
         for match in re.finditer(r"(?:(?<=[{}])|\A)([^{}]+)\{([^{}]*)\}", text):
             yield path.name, match.group(1).strip(), match.group(2)
-
-
-def _props(body: str) -> dict[str, str]:
-    out = {}
-    for decl in body.split(";"):
-        if ":" in decl:
-            key, value = decl.split(":", 1)
-            out[key.strip()] = value.strip()
-    return out
 
 
 def test_no_formatting_strip_scrolls_sideways() -> None:

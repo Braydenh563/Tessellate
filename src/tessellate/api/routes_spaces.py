@@ -3,8 +3,8 @@ import re
 from fastapi import APIRouter, BackgroundTasks, Depends, Header, HTTPException
 from pydantic import BaseModel, Field
 
-from tessellate.api.schemas import SpaceResponse, SpaceCreate, SpaceUpdate
-from tessellate.core import backup_tidy, deps, file_bin, paths, spacelock, vault
+from tessellate.entry.schemas import SpaceResponse, SpaceCreate, SpaceUpdate
+from tessellate.core import backup_tidy, deps, file_bin, paths, reminder_feed, spacelock, vault
 from tessellate.core.database import Entry, Space
 from tessellate.core.database import impersonate_workspace
 from tessellate.core.deps import get_session
@@ -170,7 +170,7 @@ def _log_moved(session: Session, moved: dict[str, list[int]], target: str) -> No
 
     entries, documents = moved.get("entries") or [], moved.get("documents") or []
     count = len(entries) + len(documents)
-    moving.log_placed(session, f"{count} item(s) to the space {target}", entry=entries, document=documents)
+    moving.log_placed(session, f"{count} item{'' if count == 1 else 's'} to the space {target}", entry=entries, document=documents)
 
 
 class SpaceRestore(BaseModel):
@@ -402,6 +402,8 @@ def delete_space(
     _refuse_locked_private(bool(space.is_private), x_auth_token)
     if purge and move_to:
         raise HTTPException(400, "Choose either moving the contents or deleting them, not both.")
+    #: A space's id is its name's slug: a calendar link kept here would open the next space of that name.
+    reminder_feed.revoke(deps.get_config(), space_id)
     if purge:
         return _purge_space(session, space)
     into = space_repo.find(session, move_to) if move_to else None
@@ -436,12 +438,15 @@ class MoveThingsBody(MoveNotesBody):
 def move_things_to_space(space_id: str, body: MoveThingsBody, session: Session = Depends(get_session)) -> dict:
     """Move documents, files, recordings, links, reminders, contacts or chats into one space (L-general-4617):
     `move-notes` for everything else, on the same terms. `from` is where each thing that went was, by kind."""
-    from tessellate.entry import moving_things
+    from tessellate.entry import manager_private, moving_things
 
-    _open_target(session, space_id)
+    target = _open_target(session, space_id)
     if body.kind not in moving_things.KINDS:
         raise HTTPException(400, f"Only these move to a space: {', '.join(moving_things.KINDS)}.")
-    return moving_things.to_space(session, space_id, body.kind, body.ids, keep_private=body.keep_private)
+    moved = moving_things.to_space(session, space_id, body.kind, body.ids, keep_private=body.keep_private)
+    if target.is_private and moved.get("moved"):
+        manager_private.scrub_private_leftovers(session)  # no plain words left in the file or its log
+    return moved
 
 
 @router.post("/spaces/{space_id}/move-notes")

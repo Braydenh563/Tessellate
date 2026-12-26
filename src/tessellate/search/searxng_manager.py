@@ -616,8 +616,8 @@ def status(data_dir: Path | None = None) -> dict:
         # Defensive: source installs no longer need anything beyond Python, so
         # this is only reached if `source_available` has been overridden.
         detail = (
-            "Docker is installed but its daemon isn't running: start Docker "
-            "Desktop, or Tessellate will set SearXNG up in a virtualenv instead."
+            "Docker is installed but not running. Start Docker "
+            "Desktop, or Tessellate will set SearXNG up without it instead."
             if _self.docker_installed()
             else "SearXNG can't be set up automatically here. Point Tessellate "
             "at a SearXNG you run yourself."
@@ -635,12 +635,12 @@ def status(data_dir: Path | None = None) -> dict:
         state = _self._source_state(Path(data_dir)) if data_dir else "absent"
         if state == "absent" and not base["installing"]:
             base["detail"] = (
-                "Docker is installed but not running, so SearXNG will be set "
-                "up in a virtualenv of its own instead. The first start takes "
-                "a few minutes: or start Docker Desktop and try again."
+                "Docker is installed but not running, so Tessellate will set "
+                "up SearXNG without it. The first start takes "
+                "a few minutes. You can also start Docker Desktop and try again."
                 if _self.docker_installed()
-                else "Docker isn't installed, so SearXNG will be set up in a "
-                "virtualenv of its own. The first start takes a few minutes."
+                else "Docker isn't installed, so Tessellate will set up "
+                "SearXNG without it. The first start takes a few minutes."
             )
     return {
         **base,

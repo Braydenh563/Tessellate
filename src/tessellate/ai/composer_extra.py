@@ -56,7 +56,7 @@ _SEARCH_DOWN = re.compile(r"searxng|web search|search service", re.I)
 def start_it(ctx: Ctx) -> Reply | None:
     """"Start it" after a reply that said the search service is off: the same
     buttons a failed search shows (Start SearXNG when the app can launch it,
-    Set it up in Settings, Open the web panel, Use another provider), not a
+    Set it up in Settings, Open the web panel, another search service), not a
     command to paste. Never runs anything itself; the button does."""
     if not _START_IT.match(" ".join((ctx.asked or ctx.question or "").split())):
         return None

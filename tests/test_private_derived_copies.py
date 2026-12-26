@@ -9,16 +9,9 @@ from sqlalchemy import text
 from tessellate.core import vault
 from tessellate.core.database import Entity, Entry
 
+pytestmark = pytest.mark.usefixtures("open_vault")
+
 SECRET = "Quillfeather diagnosis 55103"
-
-
-@pytest.fixture(autouse=True)
-def open_vault(session):
-    vault.close()
-    vault.create(session, "test-passphrase")
-    session.commit()
-    yield
-    vault.close()
 
 
 def _clear(session, word="Quillfeather"):

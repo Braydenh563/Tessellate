@@ -23,6 +23,7 @@ import subprocess
 from pathlib import Path
 
 import pytest
+from tessellate.core import runtable
 from tests._app_js import app_js_text, frontend_text
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -632,9 +633,11 @@ def test_python_runs_in_its_own_runner_once_the_extra_is_installed():
     source = _source()
     #: The types that run and their page; the languages are run-core.js's rows
     #: (tests/test_run_protocol.py).
-    assert re.search(r'^const DOC_RUN_KINDS = \{[^}]*\bpy: "python"', source, re.M)
+    #: The page each type runs in moved from documents-code.js to core/runtable.py (L-general-4516).
+    assert runtable.row("py")["page"] == "python"
     assert 'const DOC_RUN_SANDBOX_PY_URL = "/documents/run-sandbox/python";' in source
     run = _function("docRunCode")
+    assert "const way = docRunWay(type.ext);\n  const page = way.page;" in run
     #: Not installed: the panel says so and offers the Settings row, rather
     #: than a frame that fails to load a runtime.
     assert "await docRunPythonReady()" in run and "docRunPythonMissing();" in run
@@ -661,7 +664,10 @@ def test_run_is_on_a_free_chord_and_in_the_dock_for_code():
     html = (ROOT / "frontend" / "index.html").read_text(encoding="utf-8")
     #: Run is the main half of a split button; the pair is what a prose document hides.
     assert re.search(r'<div class="split-button hidden" id="doc-run-split">\s*<button id="doc-code-run" class="split-button-main small" type="button"', html)
-    assert '$("doc-run-split")?.classList.toggle("hidden", !docRunnable(type));' in _function("syncDocFileType")
+    #: A type with a row in core/runtable.py shows the pair (one that cannot run says why); prose has no row (L-general-4516).
+    assert '$("doc-run-split")?.classList.toggle("hidden", !type.run);' in _function("syncDocFileType")
+    assert runtable.row("md") is None and runtable.row("txt") is None and runtable.row("py")["page"]
+    assert "return Boolean(type.run?.page);" in _function("docRunnable")
     source = _source()
     table = source[source.index("// DOC-COMMANDS-BEGIN") : source.index("// DOC-COMMANDS-END")]
     assert 'keys: "Ctrl+Shift+Enter",\n    code: true, runs: true, run: () => docRunCode() }' in table

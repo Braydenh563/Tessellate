@@ -124,7 +124,7 @@
     if (head && !head.firstChild) {
       const { wrap, opener } = docTypeMenu((ext) => startBlankDocument(ext), "Start a document of another type");
       opener.id = "doc-new-type";
-      opener.classList.remove("icon-only", "ghost");
+      opener.classList.remove("icon-only");
       opener.classList.add("split-button-caret");
       setLabel(opener, "ph:caret-down");
       opener.title = "New document of another type";
@@ -170,7 +170,13 @@
   function docRunMenuRows() {
     const { ext } = docFileType();
     const cells = /^\s*(?:#|\/\/|--)\s*%%/m.test(docCmView ? docStr(docCmView.state.doc) : "");
-    const page = Boolean(docRunSyncAvailability.shown[ext]) || ext === "html";
+    const way = docRunWay(ext);
+    const page = Boolean(way.preview) || ext === "html";
+    //: Tests and Debug are always listed: where a type has none, the row is muted and says why.
+    const offered = (id, label, cannot) => {
+      const muted = cannot && { disabled: true, description: cannot, keys: "", run: () => toast(cannot, "info") };
+      return { ...docRunMenuRow(id, label, "run"), ...muted };
+    };
     const input = { label: "ph:keyboard Input lines", title: `The lines ${docRunReads()} reads`, group: "with" };
     input.run = () => {
       if (!docRun) docPanelToggle("output");
@@ -180,10 +186,10 @@
       //: Shift+Enter with nothing selected is a new line, so that row shows no keys.
       !page && (docCmView?.state.selection.main.empty ? { ...docRunMenuRow("run-selection", "Run this statement", "run"), keys: "" } : docRunMenuRow("run-selection", "Run selected lines", "run")),
       cells && docRunMenuRow("run-cell", "Run this cell", "run"),
-      DOC_RUN_TESTS.has(ext) && docRunMenuRow("run-tests", "Run tests", "run"),
-      DOC_DEBUG_KINDS.has(ext) && docRunMenuRow("debug", "Debug", "run"),
+      offered("run-tests", "Run tests", way.no_tests),
+      offered("debug", "Debug", way.no_debug),
       docRunReads() && input,
-      DOC_DEBUG_KINDS.has(ext) && docRunMenuRow("run-data", "Notebook data", "with"),
+      way.debug && docRunMenuRow("run-data", "Notebook data", "with"),
       !page && docRunMenuRow("run-timeout", `Time limit, ${DOC_RUN_TIMEOUT_MS / 1000} seconds`, "with"),
       docRunMenuRow("panel", `${docRun ? "Hide" : "Show"} the panel`, "panel"),
     ].filter(Boolean);
@@ -263,6 +269,7 @@
     for (const id of ["doc-export-zip", "doc-map-headings"]) $(id)?.classList.toggle("hidden", docIsCodeFile());
     $("doc-export-slides")?.classList.toggle("hidden", docIsCodeFile() || ["txt", "csv"].includes(type.ext));
     $("doc-export-zip")?.classList.toggle("hidden", type.ext !== "md");
+    $("doc-export-txt")?.classList.toggle("hidden", type.ext !== "md");
   }
   function syncDocFileType({ prose = true } = {}) {
     const type = docFileType();
@@ -287,7 +294,7 @@
       //: A phone's "Edit as" row for a view this file cannot take is not drawn: it did nothing (L-documents-211).
       for (const row of document.querySelectorAll(`[data-click-proxy="#doc-view-menu [data-doc-view=${button.dataset.docView}]"]`)) row.classList.toggle("hidden", button.disabled);
       //: The sentence is the description; the title stays a short name (the comma runs the attribute first).
-      const why = type.ext === "mmd" ? "A diagram has Picture, List, Split and Source." : `A .${type.ext} file has no rendered form, this is for markdown.`;
+      const why = type.ext === "mmd" ? "A diagram has Picture, List, Split and Source." : `A .${type.ext} file has no formatted view. This is for markdown.`;
       button.title = button.disabled
         ? (button.setAttribute("aria-description", why), "Not for this file")
         : (button.setAttribute("aria-description", button.dataset.docDesc), button.dataset.docTitle || button.title);
@@ -318,7 +325,7 @@
     //: Grid is the csv and tsv document's (documents-csvgrid.js); a grid still showing another file closes.
     for (const grid of document.querySelectorAll("#doc-csv-grid, [data-click-proxy=doc-csv-grid]")) grid.classList.toggle("hidden", type.ext !== "csv");
     if (docViewState.csvGrid?.isOpen() && (type.ext !== "csv" || docViewState.csvGrid.forDoc() !== (currentDoc?.id ?? null))) docViewState.csvGrid.close();
-    $("doc-run-split")?.classList.toggle("hidden", !docRunnable(type));
+    $("doc-run-split")?.classList.toggle("hidden", !type.run);
     docRunMenuMount();
     docProblemsChip.type(type);
     docRunSyncAvailability(type);
@@ -692,7 +699,7 @@
   //: ninth row, behind the layout switches. The rows keep their markup order;
   //: the group is moved, so ids and handlers are untouched.
   const docDownloadGroup = foldDocMenuGroup("ph:download-simple Download or print", [
-    "doc-export-md", "doc-export-svg", "doc-export-picture", "doc-copy-picture", "doc-export-slides", "doc-export-zip", "doc-export-pdf",
+    "doc-export-md", "doc-export-txt", "doc-export-svg", "doc-export-picture", "doc-copy-picture", "doc-export-slides", "doc-export-zip", "doc-export-pdf",
   ]);
   docDownloadGroup?.parentElement?.prepend(docDownloadGroup);
   //: The goal's one door: the status bar shows a goal only while one is set (library-lazy.css).
@@ -702,7 +709,7 @@
   setLabel(docGoalRow, "ph:flag Word goal");
   document.getElementById("doc-delete").before(docGoalRow);
   syncDocFileType.groups = [foldDocMenuGroup("ph:layout Page and toolbar", [
-    "doc-width-menu", "doc-page-view-menu", "doc-text-size", "doc-line-spacing", "doc-serif", "doc-code-wrap-row", "doc-whitespace-row",
+    "doc-width-menu", "doc-page-view-menu", "doc-text-size", "doc-line-spacing", "doc-serif", "doc-line-numbers-row", "doc-code-wrap-row", "doc-whitespace-row",
     "doc-minimap-row", "doc-format-toggle", "doc-toolbar-mode",
   ]), foldDocMenuGroup("ph:pencil-simple While you write", [
     docGoalRow, "doc-dim-others", "doc-typewriter", "doc-margin-reader", "doc-autocorrect-row", "doc-autocorrect-here-row", "doc-complete-row",

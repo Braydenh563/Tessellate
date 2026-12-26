@@ -388,7 +388,8 @@
     const input = document.createElement("input");
     input.type = "text";
     input.className = "doc-comment-reply-input";
-    input.dataset.mention = "";
+    //: A reply is drawn as markdown, so a name in it is a link like anywhere else.
+    input.dataset.mention = "links";
     input.maxLength = 2000;
     input.placeholder = "Write a reply";
     input.setAttribute("aria-label", editing ? "Edit this reply" : "Reply to this comment");
@@ -658,7 +659,7 @@
     renderDocCounts();
     //: Says where it went rather than only that it happened: the remark is gone
     //: from the text and the undo that brings it back is the ordinary one.
-    toast(voiceLine("done", "Resolved. Ctrl+Z puts it back, or Show resolved lists it"));
+    toast(voiceLine("done", `Resolved. ${chordLabel("Ctrl+Z")} puts it back, or Show resolved lists it`));
   }
 
   //: The remark goes back into the text and the thread with it; the
@@ -673,7 +674,7 @@
     renderDocComments();
     scheduleDocPreview();
     renderDocCounts();
-    toast(voiceLine("done", "Reopened. Ctrl+Z puts it back"));
+    toast(voiceLine("done", `Reopened. ${chordLabel("Ctrl+Z")} puts it back`));
   }
 
   function docEditReply(thread, index, text) {

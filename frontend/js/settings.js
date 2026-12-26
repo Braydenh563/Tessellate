@@ -305,7 +305,7 @@ async function openSettingsModal(section = "general", scrollToId = null) {
   //: at its build for the rest (settings-controls.js; L675: reading it here built About, Data and Appearance).
   openSettingsModal.refresh();
   //: The setting search's results, each long section's index and the model
-  //: cards arrive with the first open (app.js `LAZY_MODULES.settingsUi`);
+  //: cards arrive with the first open (lazy-entries.js `LAZY_MODULES.settingsUi`);
   //: every call into them is behind a `typeof` guard.
   await ensureModule("settingsUi");
   //: The search rows are read in idle slots from here, so the first key finds them (settings-find.js).
@@ -483,7 +483,7 @@ function renderLogErrorBadge() {
     link.appendChild(badge);
   }
   badge.textContent = logErrorsSinceOpened > 99 ? "99+" : String(logErrorsSinceOpened);
-  badge.title = `${nounCount(logErrorsSinceOpened, "error")} since last look: click`;
+  badge.title = `${nounCount(logErrorsSinceOpened, "error")} since last look: press`;
 }
 
 // --- theme ----------------------------------------------------------------------
@@ -951,6 +951,8 @@ const settingsLook = {
   quiet: 0,
   quietWords: "",
   themePreview: "",
+  //: What a slider under the thumb says, before its release stores it (settings-controls-appearance.js).
+  held: {},
   logFilterFromRun: false,
 };
 function activeThemePreset() {
@@ -982,6 +984,7 @@ function appearancePref(key, fallback) {
   // means forgetting it degrades to the caller's intent rather than to
   // "undefined".
   return (
+    settingsLook.held[key] ??
     (settingsLook.themePreview ? THEME_PRESETS[settingsLook.themePreview].values[key] : undefined) ??
     prefs.get(key, null) ?? themeValue(key) ?? APPEARANCE_DEFAULTS[key] ?? fallback
   );
@@ -1137,6 +1140,10 @@ function applyCustomCss(css) {
     "adoptedStyleSheets" in Document.prototype;
   if (!supported) return applyCustomCssLegacy(css);
 
+  //: The same words again restyle nothing: swapping a sheet's rules restyles the page even when they are equal, and
+  //: `applyAppearance` comes through here on every press.
+  if (applyCustomCss.now === (css || "")) return;
+  applyCustomCss.now = css || "";
   if (!userCssSheet) {
     userCssSheet = new CSSStyleSheet();
     document.adoptedStyleSheets = [...document.adoptedStyleSheets, userCssSheet];
@@ -1302,6 +1309,7 @@ function applyZoomVar() {
 
 function applyAppearance() {
   const root = document.documentElement;
+  appName.refresh();
   root.dataset.fontsize = appearancePref("fontsize");
   root.dataset.font = appearancePref("font");
   measureLabelOptics();
@@ -1348,6 +1356,8 @@ function applyAppearance() {
   root.style.setProperty("--glass-opacity", Number(appearancePref("glass-opacity")) / 100);
   //: Glass this clear leaves words straight on the picture: they get a soft edge (00-tokens-shell.css).
   root.dataset.glassClear = root.dataset.glass === "on" && Number(appearancePref("glass-opacity")) <= 30 ? "on" : "off";
+  //: Much blur on a thinned pane is ground glass, which the dark draws paler (glass-bars-lazy.css).
+  root.dataset.glassFrost = Number(appearancePref("glass-blur")) >= 16 && Number(appearancePref("glass-opacity")) < 90 ? "on" : "off";
   applyZoomVar();
   root.style.setProperty("--border-style", appearancePref("border-style", "solid"));
   // Belt and braces over the two fixes above. A custom property will happily
@@ -1502,9 +1512,9 @@ const PALETTES = [
   {
     id: "parchment",
     name: "Parchment",
-    note: "Paper, ink and a little gold. Made for long writing.",
-    light: { page: "linear-gradient(135deg,#f6efe2,#f3e9d8 45%,#efe4d2)", card: "rgba(255,252,245,0.85)", accent: "#9a6b1f", border: "rgba(63,51,30,0.16)" },
-    dark: { page: "linear-gradient(135deg,#1b1710,#221c13 45%,#1a1611)", card: "rgba(43,36,25,0.85)", accent: "#e0b458", border: "rgba(238,224,196,0.16)" },
+    note: "Paper and walnut ink. Made for long writing.",
+    light: { page: "linear-gradient(135deg,#f6efe2,#f3e9d8 45%,#efe4d2)", card: "rgba(255,252,245,0.85)", accent: "#7d4a32", border: "rgba(63,51,30,0.16)" },
+    dark: { page: "linear-gradient(135deg,#1b1710,#221c13 45%,#1a1611)", card: "rgba(43,36,25,0.85)", accent: "#d9a58a", border: "rgba(238,224,196,0.16)" },
   },
   {
     id: "sage",
@@ -1831,7 +1841,7 @@ function noticePerfMode() {
   if (typeof toastAction !== "function") return;
   prefs.set("perf-noticed", "yes");
   toastAction(
-    "Performance mode is on for this machine: flat panels, no animations.",
+    "Performance mode is on for this computer: flat panels, no animations.",
     "Change",
     () => openSettingsModal("appearance", "perf-mode"),
     { go: { settings: "appearance", focus: "perf-mode" } }
@@ -1876,8 +1886,6 @@ $("settings-profile-btn")?.addEventListener("click", () => showSettingsSection("
 // once the job has had time to finish), and every two seconds while any line
 // on screen says "Running…". It stops by itself: no visible line, no timer.
 
-const JOB_STATUS_WORDS = { ok: "succeeded", failed: "failed", cancelled: "stopped" };
-
 let jobRunsList = null;
 let jobRunsTimer = 0;
 let jobRunsInFlight = false;
@@ -1915,7 +1923,7 @@ function jobRunLine(run, bare) {
   if (run.status === "failed") {
     return { text: `${head} · failed: ${run.error || "no reason was recorded"}`, title, failed: true, running: false };
   }
-  const word = JOB_STATUS_WORDS[run.status] || run.status;
+  const word = { ok: "succeeded", cancelled: "stopped" }[run.status] || run.status;
   return {
     text: `${head} · ${word}${run.result ? ` · ${run.result}` : ""}`,
     title,

@@ -13,13 +13,13 @@ from tessellate.api import routes_auth
 
 
 def test_the_second_of_two_set_ups_is_told_the_password_is_set(client, monkeypatch):
-    real = routes_auth._hash_password
+    real = routes_auth.hash_password
 
     def slow(password):
         time.sleep(0.3)  # hold both past the check, as bcrypt does
         return real(password)
 
-    monkeypatch.setattr(routes_auth, "_hash_password", slow)
+    monkeypatch.setattr(routes_auth, "hash_password", slow)
     answers = []
 
     def set_up():

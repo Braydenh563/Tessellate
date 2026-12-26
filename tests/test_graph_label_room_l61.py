@@ -6,13 +6,10 @@ them, and at 390x844 every name was cut at 14 characters ("Cooking note 8…"). 
 is the floor and a name with room beside it (`gcLabelRooms`) keeps the whole name where it fits.
 """
 
-import json
 import re
-import shutil
-import subprocess
 
-import pytest
 from tests._js_scope import canvas_text
+from tests.test_graph_compose_1400 import _run
 
 CANVAS = canvas_text()
 
@@ -22,15 +19,6 @@ def _function(name: str) -> str:
     assert found, f"{name} is not in the canvas renderer"
     start = found.start() + 1
     return CANVAS[start : CANVAS.index("\n}\n", start) + 2]
-
-
-def _run(script: str):
-    node = shutil.which("node")
-    if not node:
-        pytest.skip("node is not installed")
-    run = subprocess.run([node, "-e", script], capture_output=True, text=True, timeout=60)
-    assert run.returncode == 0, run.stderr
-    return json.loads(run.stdout)
 
 
 KIT = (

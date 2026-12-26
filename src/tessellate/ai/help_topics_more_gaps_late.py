@@ -63,7 +63,7 @@ GAPS_LATE_TOPICS.append(
         ),
         "body": (
             "The calendar, your tasks and your reminders print from their own menus, with the pages shown first.\n"
-            "## Print one\n- Calendar: on the Timeline's Calendar, choose Options, Print. It prints the month, week or day on screen.\n"
+            "## Print one\n- Calendar: on the Timeline's Calendar, choose Options, Print. It prints the month, week or day on screen; a year prints as a list of the days that hold something.\n"
             "- Tasks: in Notes, Tasks, open the ⋯ menu and choose Print. Open, Someday or Done, as the list shows.\n"
             "- Reminders: open the ⋯ menu on the Reminders tab and choose Print.\n"
             "- Or press {keys:palette} and type Print.\n"
@@ -91,7 +91,7 @@ GAPS_LATE_TOPICS.append(
             "## Bring it in\n- Settings, Import & export, Import notes: press From a task list and choose the CSV or the backup zip.\n"
             "- Or open the ⋯ menu in Notes, Tasks and choose Bring in a list.\n"
             "- A preview lists each project with a tick. Closing it imports nothing.\n"
-            "- Undo on the toast takes the notes and their reminders out again.\n"
+            "- Undo takes the notes and their reminders out again.\n"
             "## What you get\n- Each project becomes a note in Notes, Tasks; indented tasks become sub-tasks, sections headings.\n"
             "- Descriptions and comments become the task's notes, and labels become tags.\n"
             "- A date sets a reminder, repeats too; one that has passed or is not in English stays as words under the task.\n"
@@ -148,3 +148,29 @@ GAPS_LATE_TOPICS.append(
     }
 )
 GAPS_LATE_META["tab-order"] = {"title": "Changing the order of the tabs", "path": "Drag a tab, or right-click or hold one"}
+
+#: Notes to hand to somebody who has no Tessellate (web-copy.js), beside what each export holds (export-details).
+GAPS_LATE_TOPICS.append(
+    {
+        "id": "web-page",
+        "keywords": (
+            "save as a web page", "web page of my notes", "share notes with someone", "send notes to a friend", "website from my notes",
+            "publish my notes", "open notes without tessellate", "notes in a browser",
+        ),
+        "body": (
+            "Notes save as one web page that anybody can open in a browser, with no Tessellate and no connection.\n"
+            "## Save one\n- A category or a tag: open its ⋯ menu and choose Save as a web page.\n"
+            "- Any search or filter: the ⋯ menu above the notes, Save what is listed as a web page.\n"
+            "- Ticked notes: Select, then More, Save as a web page. All of them: Settings, Import & export.\n"
+            "- Type the name the page opens with, and send or keep the file it saves.\n"
+            "## In the page\n- A list by category, a search and a map of the links. / goes to the search.\n"
+            "- Links between the notes work, and it says which notes link to the one you read.\n"
+            "- Pictures, diagrams, tables and formulas are inside the file. Other attached files are named, not included.\n"
+            "## Private notes\n- They are always left out, and the window says how many."
+        ),
+        "badge": {"label": "Import & export", "section": "data", "target": "export-web"},
+    }
+)
+GAPS_LATE_META["web-page"] = {
+    "title": "Notes as a web page anyone can open", "path": "Settings, Import & export, Web page", "target": "export-web",
+}

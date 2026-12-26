@@ -1,5 +1,5 @@
 """INBOX 1734 (the owner, real Windows): a running SearXNG still showed its
-setup lines ("Docker isn't installed, so it runs from its own virtualenv...",
+setup lines ("Docker isn't installed, so it runs from its own Python setup...",
 "Something is using port 8888...") and Start stayed the primary button, so a
 good start read as a failed one. The card now has a running view of one calm
 line, a live badge with a dot, and the run-it-yourself disclosure inside it.
@@ -51,7 +51,7 @@ def _view(info: dict) -> dict:
 def test_a_running_instance_gets_one_calm_line_naming_where_it_runs():
     view = _view(_info())
     assert view["running"] is True
-    assert view["status"] == "Running on port 8889, from its own virtualenv."
+    assert view["status"] == "Running on port 8889, from its own Python setup."
     assert view["backend"] == "" and view["port"] == "" and view["portError"] is False
     assert "Docker isn't installed" not in json.dumps(view) and "Something is using" not in json.dumps(view)
     docker = _view(_info(backend="docker", docker_installed=True, url="http://127.0.0.1:8888"))
@@ -69,7 +69,7 @@ def test_stop_is_the_action_while_it_runs_and_start_is_not():
 def test_the_setup_lines_stay_for_the_not_running_states():
     view = _view(_info(state="stopped", responding=False))
     assert view["running"] is False
-    assert view["backend"].startswith("Docker isn't installed, so it runs from its own virtualenv")
+    assert view["backend"].startswith("Docker isn't installed, so it runs from its own Python setup")
     assert view["port"] == STALE_PORT and view["portError"] is True
     assert view["status"] == "Installed and ready: press Start SearXNG."
     # Starting (running, not answering yet) is not "running" either.

@@ -3,7 +3,7 @@
 // the boxes), sub-tasks under their task, Someday for what is parked, and a
 // task's due time from the reminder that says its words.
 //
-// Lazy (app.js `LAZY_MODULES.tasksView`, with goals-lazy.css for the card and
+// Lazy (lazy-entries.js `LAZY_MODULES.tasksView`, with goals-lazy.css for the card and
 // the nesting), like the Goals view: nothing here runs
 // until the Tasks sub-tab is shown, which fires `tasks:show` after
 // `ensureModule("tasksView")`. The note's text is the record, so every write
@@ -32,12 +32,15 @@
       renderRemindersWidget.redraw?.();
       if (key === "before") listRefocus($("tasks-list")?.querySelector(`[data-project="${project.entry_id}"] [data-line="${body.line}"] ${path.startsWith("/tick") ? ".task-check input" : ".task-title"}`));
     };
-    const notes = [{ entry_id: project.entry_id, before: saved.before, content: saved.content }, ...(saved.to ? [saved.to] : [])];
+    const notes = [{ ...saved, entry_id: project.entry_id }, ...(saved.to ? [saved.to] : [])];
     //: The Notes list holds a copy of each note written here: told now, not at its next look for changes.
     refreshEntries(notes.map((n) => n.entry_id)).catch(() => {});
     //: Awaited: until undo-kit.js has loaded the name answers a promise, and the first tick's toast Undo threw on it.
     if (saved.next_due) label = `Done, next on ${dayOf(saved.next_due)}`;
-    const action = await pushEntriesPutUndo(label, notes.map((n) => ({ id: n.entry_id, before: { content: n.before }, after: { content: n.content } })), settle);
+    //: Each body carries the other's hash, so neither Undo nor Redo writes over a later edit.
+    const bodies = (n) => ({
+      id: n.entry_id, before: { content: n.before, base_hash: n.content_hash }, after: { content: n.content, base_hash: n.before_hash } });
+    const action = await pushEntriesPutUndo(label, notes.map(bodies), settle);
     //: A tick and a delete are one press with no dialog, so each says what happened and offers its Undo; the stack's own Undo is the same act.
     if (undoable) {
       toastAction(`${label}.`, "Undo", async () => {
@@ -49,7 +52,7 @@
   }
 
   const zone = () => `?tz_offset_minutes=${-new Date().getTimezoneOffset()}`;
-  const dayOf = (at) => parseServerTime(at).toLocaleDateString(undefined, { weekday: "short", day: "numeric", month: "short" });
+  const dayOf = (at) => clockOptions.day(parseServerTime(at), { weekday: "short", day: "numeric", month: "short" });
 
   //: A tick, from a row or the sheet. A repeating task stays open: the server rolls its reminder on and says when.
   const tickTask = (project, task, done) => change(() => loadReminders.tickTask(project, task, done), "tick that");
@@ -488,24 +491,27 @@
       let before = null;
       if (await ensureNote(project, rest[0])) rest = rest.slice(1);
       let saved = null;
+      let beforeHash = null;
       for (const text of rest) {
         saved = await apiJson(`/note-tasks/${project.entry_id}/add`, { method: "POST", body: JSON.stringify({ text }) });
         before ??= saved.before;
+        beforeHash ??= saved.before_hash;
       }
       if (!saved) return;
       const said = `Added ${nounCount(lines.length, "task")}`;
-      const action = await pushEntriesPutUndo(said, [{ id: project.entry_id, before: { content: before }, after: { content: saved.content } }], loadTasks);
+      const back = { content: before, base_hash: saved.content_hash };
+      const added = { id: project.entry_id, before: back, after: { content: saved.content, base_hash: beforeHash } };
+      const action = await pushEntriesPutUndo(said, [added], loadTasks);
       offerUndo.shown(action, `${said}.`);
     }, "add those");
   }
 
-  //: The add line is the shared one (list-kit.js) with the app's quick-add chips in it: day, time and priority, read from the words or chosen, and a repeat as the words say it. The Inbox's field stands at rest.
+  //: The add line is the shared one (list-kit.js) with the app's quick-add chips in it: day, time and priority, read from the words or chosen, and a repeat as the words say it. Every card, the Inbox's too, rests as a quiet row (L-ui-modernisation-6962).
   function addLine(project) {
     return listAddLine({
       label: "Add a task",
       ariaLabel: `Add a task to ${project.title}`,
       key: `task-${project.entry_id}`,
-      always: isInbox(project),
       onLines: (lines) => addLines(project, lines),
       onSubmit: (field) => submitTask(project, field),
       decorate: (form, field) => {
@@ -551,10 +557,10 @@
       bar: total ? [total, counts.done, `${project.title}: ${counts.done} of ${total} done`] : null,
       menu: project.entry_id ? projectMenu(project) : null,
     });
-    //: The Inbox is where a task is written down: across the list, its count beside its name, and empty it says what it is for.
+    //: The Inbox is where a task is written down: its count beside its name when it has one, and empty it says what it is for.
     const inbox = isInbox(project);
     li.classList.toggle("is-inbox", inbox);
-    if (inbox) head.querySelector("h3").append(part("span", "task-inbox-count", ` ${counts.open}`));
+    if (inbox && counts.open) head.querySelector("h3").append(part("span", "task-inbox-count", ` ${counts.open}`));
     li.append(head);
     if (!folded) {
       const list = document.createElement("ul");
@@ -571,10 +577,9 @@
     const [glyph, heading, sentence] = tasksView.find ? ["ph-magnifying-glass", "No tasks match", "Clear the search, or change which tasks show."] : EMPTY[tasksView.show];
     const li = listEmpty(glyph, heading, sentence);
     if (tasksView.show === "open" && !tasksView.find) {
-      const first = smallButton("ph:plus New task", "Write your first task", () => { tasksView.compose = true; loadTasks(); });
       const bring = smallButton("ph:file-arrow-up Bring in a list", "From Todoist, or a CSV with a name, a date and a project", () => revealFeature("set-import-tasks"));
       const row = part("div", "row empty-actions");
-      row.append(first, bring);
+      row.append(bring);
       li.append(row);
     }
     return li;
@@ -651,7 +656,9 @@
     const seq = ++tasksView.seq;
     let reply;
     try {
-      reply = await apiJson("/note-tasks", { silent: true });
+      const asked = apiJson("/note-tasks", { silent: true });
+      showSkeletons(list, 3, "div", asked);
+      reply = await asked;
     } catch {
       surfaceFailed(list, "your tasks", () => loadTasks());
       return;

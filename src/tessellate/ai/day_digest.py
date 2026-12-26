@@ -6,7 +6,7 @@ in the realiser's voice.
 Every line says its kind: a `count` (a number the
 notebook's rows give, each listed in `counts`, and no other number) or a `quote` (words copied from one
 note or one reminder, with where they came from), or a `record` (a number the person keeps, gone past
-every reading before it, `ai/kept_numbers_store.records`). Nothing is summarised,
+every reading before it, `ai/kept_numbers_store.records`), or a `meeting` of today (its title, time and who is coming). Nothing is summarised,
 inferred or paraphrased, so a line can always be checked against its
 source; `tests/test_day_digest.py` checks every one.
 """
@@ -22,7 +22,8 @@ from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from tessellate.core import clock
-from tessellate.ai import due_summary, kept_numbers_store, questions, realise
+from tessellate.ai import due_summary, kept_numbers_store, meetings_today, questions, realise
+from tessellate.ai.reminder_private import reminder_texts
 from tessellate.core.database import Category, Entry, Reminder
 from tessellate.entry.manager_text import PICTURE, unpictured
 
@@ -116,8 +117,9 @@ def _due(session: Session, now: datetime) -> list[dict]:
               #: What each counted part opens: the first of them, in its list (L-general-3326).
               "opens": [first[0].id for first in (
                   [r for r in rows if due_summary.day_of(r, now) == now.date()], [r for r in rows if (due_summary.day_of(r, now) or now.date()) < now.date()]) if first]}]
-    lines.extend({"part": "due", "kind": "quote", "quote": _cut(row.text), "source": {"reminder_id": row.id},
-                  "text": f"“{_cut(row.text)}”"} for row in rows[:QUOTES])
+    texts = reminder_texts(session, rows)
+    lines.extend({"part": "due", "kind": "quote", "quote": _cut(texts[row.id]), "source": {"reminder_id": row.id},
+                  "text": f"“{_cut(texts[row.id])}”"} for row in rows[:QUOTES])
     return lines
 
 
@@ -185,8 +187,8 @@ def _quiet(session: Session, now: datetime) -> list[dict]:
         days = (due_summary.wall(now, now).date() - due_summary.wall(last, now).date()).days
         if days < QUIET_DAYS:
             continue
-        lines.append({"part": "quiet", "kind": "count", "counts": [days, count], "category": name, "links": [name, realise.count_noun(days, "day"), f"{count} notes"],
-                      "text": f"{name}: no new note in {realise.count_noun(days, 'day')} ({count} notes in all)."})
+        lines.append({"part": "quiet", "kind": "count", "counts": [days, count], "category": name, "links": [name, realise.count_noun(days, "day"), realise.count_noun(count, "note")],
+                      "text": f"{name}: no new note in {realise.count_noun(days, 'day')} ({realise.count_noun(count, 'note')} in all)."})
         if len(lines) >= QUOTES:
             break
     return lines
@@ -206,7 +208,8 @@ def _numbers(session: Session, now: datetime) -> list[dict]:
 def compose(session: Session, now: datetime) -> dict:
     """The digest's lines in the order the widget shows them, and an
     empty-day line when there is nothing to say."""
-    lines = _due(session, now) + _questions(session) + _changed(session, now) + _numbers(session, now) + _quiet(session, now)
+    lines = meetings_today.digest(session, now.date(), QUOTES) + _due(session, now)
+    lines += _questions(session) + _changed(session, now) + _numbers(session, now) + _quiet(session, now)
     return {"lines": lines, "empty": _empty(session, now) if not lines else ""}
 
 
@@ -226,7 +229,7 @@ def refine(lines: list[dict], say: Callable[[str], str]) -> list[dict]:
     """The count lines reworded by a model, each only when the reworded one keeps
     the engine's numbers exactly and every phrase the dashboard links
     (CHAT_PLAN decision 53: the model proposes, the engine decides). A quote is
-    never sent. A model that fails, or a line that does not pass, leaves the
+    never sent, nor a quiet category, which the card draws as a row of its facts. A model that fails, or a line that does not pass, leaves the
     engine's line; a taken one carries `engine_text` so the page can show both.
 
     One failure ends it: the next call failed in a millisecond on the client's
@@ -235,7 +238,7 @@ def refine(lines: list[dict], say: Callable[[str], str]) -> list[dict]:
     out = []
     failed = False
     for line in lines:
-        if failed or line.get("kind") != "count" or not line.get("text"):
+        if failed or line.get("part") == "quiet" or line.get("kind") != "count" or not line.get("text"):
             out.append(line)
             continue
         try:
@@ -259,4 +262,4 @@ def _empty(session: Session, now: datetime) -> str:
     if row is None:
         return "Nothing is due and nothing changed since yesterday."
     day = due_summary.wall(row.due_at, now)
-    return f"Nothing is due today. Next up: {_cut(row.text)}, {day:%A} {realise.day_and_month(day)}."
+    return f"Nothing is due today. Next up: {_cut(reminder_texts(session, [row])[row.id])}, {day:%A} {realise.day_and_month(day)}."

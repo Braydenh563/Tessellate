@@ -4,14 +4,10 @@
 
 (() => {
   //: **The few p5 calls the sketch makes, over a plain canvas** (INBOX 1530 d),
-  //: for the still sky. The random numbers are p5's own generator (the same
-  //: LCG and seed), so the still and the moving sky are one arrangement; the
-  //: canvas is sized and scaled as p5 sizes it (`pixelDensity` is the ceiling
+  //: for the still sky. The canvas is sized and scaled as p5 sizes it (`pixelDensity` is the ceiling
   //: of the device ratio). A loop runs only while a Regenerate cross-fades.
   window.dashArtStill = function artStill(sketch, holder) {
-    const M = 4294967296;
     const born = performance.now();
-    let seed = (Math.random() * M) >>> 0;
     let canvas = null;
     let frame = 0;
     let looping = true;
@@ -34,14 +30,6 @@
       p.draw?.();
     };
     Object.assign(p, {
-      randomSeed: (value) => { seed = value >>> 0; },
-      random(min, max) {
-        seed = (1664525 * seed + 1013904223) % M;
-        const r = seed / M;
-        if (min === undefined) return r;
-        if (max === undefined) return r * min;
-        return min > max ? r * (min - max) + max : r * (max - min) + min;
-      },
       millis: () => performance.now() - born,
       colorMode() {},
       frameRate: (n) => { fps = n; },
@@ -83,7 +71,8 @@
   //: in Settings over Notes, a restyle read at once and 100 to 200ms of drawing at 4x.
   let seen = null;
   window.dashArtStill.whenSeen = (holder, run) => {
-    seen ||= new IntersectionObserver(([entry]) => {
+    seen ||= new IntersectionObserver((told) => {
+      const entry = told.at(-1);
       if (!entry.isIntersecting || holder.closest(".tab-page.hidden")) return;
       seen.disconnect();
       seen = null;

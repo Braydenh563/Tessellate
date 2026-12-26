@@ -174,7 +174,7 @@ def _get_engine() -> _Engine:
         if _engine is None:
             folder = _folder()
             if folder is None:
-                raise ProviderError("The needle extra is not installed.")
+                raise ProviderError("The Needle package is not installed. Install it in Settings, Packages.")
             _engine = _Engine(folder)
         return _engine
 

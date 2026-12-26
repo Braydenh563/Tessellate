@@ -12,10 +12,13 @@ bar is a 40-phrase set at 40 of 40 (measured before: 34 of 40 through
 
 from __future__ import annotations
 
+from datetime import datetime, timezone
+
 import pytest
 
 import tests._seed_r9_1109 as sd
 from tests._app_js import frontend_text
+from tests._clock import pin_clock
 from tests._consent import confirmed
 
 #: Each phrase with a piece its answer must hold (dates are read on the fixed clock).
@@ -33,16 +36,48 @@ PHRASES = {
     "2 hours in minutes": "120", "1 tb in gb": "1,000", "25% off 80": "60",
 }
 
+#: A day the set holds on: Christmas still ahead, and "1 jan" and "1 mar" (each read as its nearest) in one year.
+DECEMBER = datetime(2026, 12, 10, 12, 0, tzinfo=timezone.utc)
+
 
 def test_the_set_is_forty():
     assert len(PHRASES) == 40
 
 
 @pytest.mark.parametrize("phrase", list(PHRASES))
-def test_each_phrase_is_answered_through_the_one_module(ai_client, phrase):
+def test_each_phrase_is_answered_through_the_one_module(ai_client, monkeypatch, phrase):
+    #: On the real clock "what day is 25 december" turned to next year's (a Saturday) the day after Christmas,
+    #: which is the answer the app means: it names "the next one from today".
+    pin_clock(monkeypatch, DECEMBER)
     got = ai_client.get("/utilities/work", params={"q": phrase}).json()
     assert "error" not in got, got
     assert PHRASES[phrase] in got["answer"], got
+
+
+#: Dates where each end, or the verb, was read alone (L-chat-3666): (asked on, phrase, what the answer holds).
+READ_TOGETHER = [
+    ("2026-12-26", "what day was 25 december", "25 December 2026 was a Friday"),
+    ("2026-12-26", "what day was christmas", "the last one up to today"),
+    ("2026-12-26", "what day is 25 december", "25 December 2027 is a Saturday"),
+    ("2026-12-26", "what day is 3 march 1990", "3 March 1990 was a Saturday"),
+    ("2026-08-10", "days between 1 jan and 1 mar", "1 January 2027 to Monday 1 March 2027 is 59 days"),
+    ("2026-08-10", "days between 28 dec and 3 jan", "is 6 days"),
+    ("2026-08-10", "days between today and 1 mar", "1 March 2027 is 203 days"),
+    ("2026-08-10", "days from 25 dec to today", "25 December 2025 to Monday 10 August 2026 is 228 days"),
+    ("2026-08-10", "days between 1 jan 2024 and 1 mar", "1 March 2024 is 60 days"),
+    ("2026-08-10", "days between 1 jan and 1 mar 2026", "1 January 2026 to Sunday 1 March 2026 is 59 days"),
+    ("2026-08-10", "days between monday and friday", "Friday 14 August 2026 is 4 days"),
+    ("2026-08-10", "weeks from 1 jan to 1 mar", "is 8 weeks and 3 days"),
+    ("2026-08-10", "days between 1 mar 2026 and 1 jan 2026", "is 59 days"),
+]
+
+
+@pytest.mark.parametrize(("on", "phrase", "holds"), READ_TOGETHER)
+def test_the_two_ends_and_the_verb_are_read_together(on, phrase, holds):
+    from tessellate.ai import utilities
+
+    said = "".join(text for _kind, text in utilities.answer(phrase, datetime.fromisoformat(f"{on}T12:00:00+00:00")))
+    assert holds in said, said
 
 
 @pytest.fixture

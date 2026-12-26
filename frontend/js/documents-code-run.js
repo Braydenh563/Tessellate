@@ -96,7 +96,7 @@ function docProblemsRender() {
 
 //: The console's language: Python for a .py file, JavaScript for the rest.
 function docConsoleLang() {
-  return DOC_RUN_KINDS[docFileType().ext] === "python" ? "python" : "js";
+  return docRunWay(docFileType().ext).page === "python" ? "python" : "js";
 }
 
 //: Evaluate one line (D8) in what the last run left: the worker's global for JavaScript (a fresh one when nothing has
@@ -381,7 +381,7 @@ function docRunRow(level, text, line, into = null, follow = true) {
   docRunRow.icon(row, docRunRow.icons[level]);
   const words = document.createElement("span");
   words.className = "cm-run-text";
-  words.textContent = String(text).length > 4000 ? `${String(text).slice(0, 4000)}\nOutput cut at 4,000 characters.` : String(text);
+  words.textContent = cutOutput(text);
   row.appendChild(words);
   if (Number.isInteger(line) && line > 0) {
     const link = document.createElement("button");
@@ -473,7 +473,7 @@ function docRunTestRow(name, state, ms, text, line) {
   if (text) {
     const why = document.createElement("pre");
     why.className = "cm-run-why";
-    why.textContent = String(text).length > 4000 ? `${String(text).slice(0, 4000)}\nOutput cut at 4,000 characters.` : String(text);
+    why.textContent = cutOutput(text);
     row.appendChild(why);
   }
   if (kind === "fail" && Number.isInteger(line) && line > 0) {
@@ -798,3 +798,7 @@ function docCmSyncCodeTools() {
   if (!docCmView || !CM || !docCmParts.code) return;
   docCmView.dispatch({ effects: docCmParts.code.reconfigure(docCodeTools(CM)) });
 }
+  const OUTPUT_CAP = 4000;
+  const cutOutput = (text) => String(text).length > OUTPUT_CAP
+    ? `${String(text).slice(0, OUTPUT_CAP)}\nOutput cut at ${OUTPUT_CAP.toLocaleString("en-GB")} characters.` : String(text);
+

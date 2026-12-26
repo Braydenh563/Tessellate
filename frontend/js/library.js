@@ -288,6 +288,7 @@ function filterLibraryImagesGallery() {
   const noun = libraryMediaKind === "files" ? "file" : "image";
   nounCount.dock("library-media", images.length, noun, undefined, ofKind.length);
   grid.replaceChildren();
+  rowActions.sameOnEvery(grid, images.map((image) => relativeTime(image.created_at))); // `.library-image-age`, `.library-file-when`
   filterLibraryImagesGallery.listed = images; // the preview pane (file-preview.js) reads it as it loads
   filterLibraryImagesGallery.drawn?.(images);
   if (!ofKind.length) {
@@ -898,7 +899,7 @@ filterLibraryImagesGallery.steps = {
     copyRef.addEventListener("click", async (event) => {
       event.stopPropagation();
       const markdown = `![${image.original_name}](${image.url})`;
-      if (await copyToClipboard(markdown)) toast("Markdown reference copied.");
+      if (await copyToClipboard(markdown)) toast(voiceLine("done", "Copied. Paste it into a note"));
     });
 
     //: The description's own placeholder used to be a permanent row of every
@@ -951,7 +952,7 @@ filterLibraryImagesGallery.steps = {
       },
       ...(image._isAttachment
         ? []
-        : [{ button: copyRef, label: "ph:code Copy markdown reference" }]),
+        : [{ button: copyRef, label: "ph:code {name:copyNoteLink}" }]),
       { button: rename, label: "ph:pencil-simple Rename" },
       { button: save, label: "ph:download-simple Save a copy" },
       { button: writeCaption, label: "ph:pencil-line Write a description", text: true },
@@ -1024,7 +1025,7 @@ filterLibraryImagesGallery.steps = {
     //: Into a note, not only on to the clipboard (L-general-4614). An upload's own reference: a note's file is its note's.
     if (!image._isAttachment) {
       const markdown = `${image._isImage ? "!" : ""}[${image.original_name}](${image.url})`;
-      rows.splice(rows.findIndex((row) => row.label.endsWith("Copy markdown reference")), 0,
+      rows.splice(rows.findIndex((row) => row.label.endsWith("{name:copyNoteLink}")), 0,
         { label: "ph:note Add to a note…", title: "Put this at the end of a note you choose", run: () => appendSelectionToNote(markdown, { jump: false, message: `Add “${pictureName(image)}” to which note?`, what: "this" }) },
         { label: "ph:file-plus New note with this", title: "Start a note that holds this", run: () => saveSelectionAsNote(markdown) });
     }
@@ -1237,6 +1238,7 @@ filterLibraryImagesGallery.steps = {
     frame.className = "library-image-frame";
     frame.append(img, MediaBusy.host(MediaBusy.keyOf(image)), this.corner(t));
     const facts = metaLine([image.created_at ? `Added ${relativeTime(image.created_at)}` : "", usageFact || (image.usage_incomplete ? "use unknown" : "")], "library-image-meta");
+    if (image.created_at) facts.firstChild.className = "library-image-age";
     if (links.length) facts.lastChild.title = `Used ${links.map((use) => use.label).join(", ")}. Open the menu to go there`;
     else if (image.usage_incomplete) facts.lastChild.title = "A locked note could not be checked";
     fields.replaceChildren(t.captionField);

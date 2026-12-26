@@ -6,6 +6,10 @@ possible); the original filename is kept only for downloads.
 
 from __future__ import annotations
 
+from tessellate.core.exports_folder import export_filename
+
+from tessellate.core.contained_file import _within
+
 import logging
 import mimetypes
 import os
@@ -20,15 +24,18 @@ from fastapi.responses import JSONResponse, Response
 from pydantic import BaseModel, Field
 from sqlalchemy.orm import Session
 
+from tessellate.core import limits
 from tessellate.core.picture_kinds import DRAWN, MEDIA as MEDIA_SUFFIXES
 from tessellate.ai import captioning, docreader, vision_ocr
 from tessellate.api import media_kinds, bounds, paging, svg_upload
 from tessellate.api.routes_photo_marks import PhotoFactsOut, of as photo_of, stamp as photo_stamp
 from tessellate.api.downloads import sealed_aware, unsealed
-from tessellate.api.edit_conflicts import content_hash, one_save_at_a_time, refuse_if_stale
+from tessellate.api.edit_conflicts import refuse_if_stale
+from tessellate.core.save_lock import one_save_at_a_time
+from tessellate.core.content_hash import content_hash
 from tessellate.api.entry_out import to_out
 from tessellate.api.routes_entries import _existing_entry
-from tessellate.api.schemas import EntryOut
+from tessellate.entry.schemas import EntryOut
 from tessellate.core import (
     deps,
     diskspace,
@@ -38,7 +45,6 @@ from tessellate.core import (
     media_gc,
     media_process,
     ocr,
-    paths,
     pdfpages,
     reading_bin,
     sealed_files,
@@ -64,33 +70,7 @@ router = APIRouter(tags=["files"])
 media_router = APIRouter(tags=["files"])
 
 
-def safe_filename(name: str) -> str:
-    """A filename that cannot escape the exports folder.
-
-    Not a sanitiser that tries to be clever, a whitelist. The name arrives
-    from the browser, and the browser is not the trust boundary here even
-    though the app is single-user: the AI writes some of these names.
-    """
-    cleaned = os.path.basename(str(name))  # drops any directory part, "..", drive letters
-    cleaned = re.sub(r"[^A-Za-z0-9._ -]", "_", cleaned).strip(". ")
-    if not cleaned:
-        raise HTTPException(status_code=422, detail="That filename can't be used.")
-    return cleaned[:120]
-
-
-def _within(base_dir: Path, name: str, *, typed: bool = False) -> Path:
-    """`base_dir / name` through `paths.contained`, a 422 when it reaches
-    outside. The one containment check for exports, uploads and media; the
-    CodeQL history of its shape is in `core/paths.py`. `typed`: the name is
-    one the person wrote (an export), so the sentence says filename."""
-    try:
-        return paths.contained(base_dir, name)
-    except paths.OutsideFolder:
-        if typed:
-            raise HTTPException(status_code=422, detail="That filename can't be used.") from None
-        raise HTTPException(status_code=422, detail="That file can't be used.") from None
-
-MAX_FILE_BYTES = 50 * 1024 * 1024  # a personal notebook, not a fileserver
+MAX_FILE_BYTES = limits.UPLOAD_MB * 1024 * 1024  # a personal notebook, not a fileserver
 
 #: Note attachments, unlike /media/upload above, had no allowlist at all, 
 #: any file, of any type, attached without a single refusal (asked for
@@ -143,7 +123,7 @@ def _write_upload(file: UploadFile, destination: Path, sealed: bool) -> int:
             size += len(chunk)
             if size > MAX_FILE_BYTES:
                 destination.unlink(missing_ok=True)
-                raise HTTPException(status_code=413, detail="That file is larger than 50 MB.")
+                raise HTTPException(status_code=413, detail=f"That file is larger than {limits.UPLOAD_MB} MB.")
             try:
                 sealed_files.append(destination, chunk, sealed=sealed)
             except sealed_files.LooksSealed as exc:
@@ -166,9 +146,9 @@ def upload_file(
     suffix = Path(file.filename or "file").suffix[:12].lower()
     if suffix not in ATTACHMENT_SUFFIXES:
         raise HTTPException(415, (
-            f"'{suffix or 'that file type'}' can't be attached. "
-            "Images, PDFs, office documents, text and code files are supported, "
-            "video and audio attachments aren't yet."
+            f"“{suffix or 'that file type'}” can't be attached. "
+            "Images, PDFs, office documents, text and code files can be. "
+            "Video and audio can't be attached yet."
         ))
     uploads_dir: Path = deps.get_config().uploads_dir
     # The folder is created at startup, but it only has to go missing once (a
@@ -190,11 +170,16 @@ def upload_file(
     size = _write_upload(file, destination, sealed_files.wanted_for_note(session, entry))
     file_drop.unless_committed(session, destination)
 
+    shown = bounds.display_name(file.filename, stored_name)
+    if _already_attached(manager_purge.attachments_for(session, entry), shown, size, destination):
+        destination.unlink(missing_ok=True)
+        return to_out(session, entry)
+
     with diskspace.partial_write(destination):
         attachment = manager_purge.add_attachment(
             session,
             entry,
-            filename=bounds.display_name(file.filename, stored_name),
+            filename=shown,
             stored_name=stored_name,
             mime=file.content_type or "application/octet-stream",
             size=size,
@@ -215,6 +200,22 @@ def upload_file(
     if new_id is not None:
         docreader.read_in_background(new_id)
     return to_out(session, entry)
+
+
+def _already_attached(held: list, filename: str, size: int, new: Path) -> bool:
+    """The same name and the same bytes are on this note already: dropped or picked twice is one file."""
+    uploads = deps.get_config().uploads_dir
+    alike = [a for a in held if a.filename == filename and a.size == size]
+    return any((uploads / a.stored_name).is_file() and _same_bytes(uploads / a.stored_name, new) for a in alike)
+
+
+def _same_bytes(one: Path, other: Path) -> bool:
+    """A megabyte of each at a time, stopping at the first difference: read whole, five big copies were 200 MB."""
+    with sealed_files.opened(one) as a, sealed_files.opened(other) as b:
+        while piece := a.read(1024 * 1024):
+            if piece != b.read(len(piece)):
+                return False
+        return not b.read(1)
 
 
 def _refuse_while_sealed(session: Session, attachment: Attachment) -> Attachment:
@@ -745,7 +746,7 @@ class AttachedFileTextOut(BaseModel):
     #: disabled Edit button: §R7.1 item 2 asks for the honest reason in the UI
     #: rather than a control that does nothing.
     edit_message: str = ""
-    #: The hash of `text` (`edit_conflicts.content_hash`): a save sends it back
+    #: The hash of `text` (`core.content_hash`): a save sends it back
     #: as `base_hash` so a file changed meanwhile is not overwritten unseen.
     content_hash: str = ""
 
@@ -882,7 +883,7 @@ class PdfUnlockIn(BaseModel):
     password: str = Field(min_length=1, max_length=1024)
 
 
-NEEDS_RASTERISER = "Viewing PDF pages needs a small rasteriser: install “Read scanned PDFs” in Settings, Packages."
+NEEDS_RASTERISER = "Viewing PDF pages needs one more package. Install “Read scanned PDFs” in Settings, Packages."
 PDF_UNREADABLE = "This PDF couldn't be opened. It may be corrupted, or saved in a way this app's reader doesn't support."
 PDF_LOCKED = "This PDF has a password. Enter it to see the pages."
 
@@ -1858,7 +1859,7 @@ def get_media(
     directory, or a future writer could put something here, and this is the
     endpoint that decides what the browser executes.
     """
-    name = safe_filename(filename)
+    name = export_filename(filename)
     #: Any other ending is a file the Library keeps (L-general-4610): listed, and served only as a download.
     plain = Path(name).suffix.lower() not in MEDIA_SUFFIXES
     if plain and not uploads_repo.is_listed(session, name):

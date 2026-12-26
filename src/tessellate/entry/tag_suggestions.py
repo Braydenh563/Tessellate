@@ -13,18 +13,15 @@ from sqlalchemy.orm import Session
 
 from tessellate.ai import librarian
 from tessellate.core import deps
+from tessellate.core.jsontext import json_list
 from tessellate.entry import manager, manager_text
 from tessellate.repo import tags as tags_repo
 
-logger = logging.getLogger("tessellate.api.entries")
+logger = logging.getLogger(__name__)
 
 
 def json_tags(raw: str | None) -> list[str]:
-    try:
-        value = json.loads(raw or "[]")
-    except (TypeError, ValueError):
-        return []
-    return [str(tag) for tag in value if tag] if isinstance(value, list) else []
+    return [str(tag) for tag in json_list(raw) if tag]
 
 
 def keep_suggestions(session: Session, entry, filed_by: str | None) -> None:  # noqa: ANN001

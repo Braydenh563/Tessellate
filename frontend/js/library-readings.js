@@ -240,7 +240,7 @@ async function bulkDeleteLibraryMedia() {
   if (!rows.length) return;
   const answer = await confirmDialog(
     `Delete ${rows.length} selected item${rows.length === 1 ? "" : "s"}?\n\n` +
-      `${GO_TO_BIN.promise(rows.length)} Until then, any note or board still showing one has a "deleted" placeholder instead.`,
+      `${GO_TO_BIN.promise(rows.length)} Until then, any note or board still showing one has a “deleted” placeholder instead.`,
     {
       checkbox: {
         label: "Also remove them from the notes that show them",

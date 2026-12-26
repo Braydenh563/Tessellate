@@ -13,7 +13,6 @@ decisions 47 and 53). A request that needs a model still says so.
 
 from __future__ import annotations
 
-import json
 import math
 import re
 from collections import Counter
@@ -22,10 +21,12 @@ from datetime import datetime
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
+from tessellate.core.jsontext import json_list
 from tessellate.core import first_line
 from tessellate.ai import act_steps, commands, day_digest, filing_noise, lexical_filing, realise, tagging, utilities
 from tessellate.ai import recognise_questions
 from tessellate.ai.composer_frame import note_title
+from tessellate.ai.reminder_private import reminder_texts
 from tessellate.core.database import Document, Entry, EntryLink, Reminder
 from tessellate.core.sentence_end import SENTENCE_END
 
@@ -60,6 +61,9 @@ _READS = (
         r"(?: i have open| on screen)?$")),
     ("link_related", re.compile(r"^link (?:the )?(?:related notes|notes that (?:belong|go) together)$")),
 )
+
+#: The starters that change the notebook; the rest read it.
+WRITES = frozenset({"append_today", "tag_untagged", "tag_open", "save_answer", "link_related"})
 
 #: Acts the app does even with a model up: saving the last answer copies it
 #: word for word, which the app holds and a model would have to retype
@@ -154,7 +158,8 @@ def _due(session: Session, *, now: datetime, **_: object) -> tuple[str, None]:
     ).all()
     if not upcoming:
         return "Nothing is due, and no reminder is waiting.", None
-    rows = [f"“{realise.cut_title(r.text, 90)}”, {commands.reminder_when(r.due_at, now.replace(tzinfo=None))}" for r in upcoming]
+    texts = reminder_texts(session, upcoming)
+    rows = [f"“{realise.cut_title(texts[r.id], 90)}”, {commands.reminder_when(r.due_at, now.replace(tzinfo=None))}" for r in upcoming]
     return _list_answer("Nothing is due today. Next:", rows), None
 
 
@@ -249,11 +254,7 @@ def _listed():
 
 
 def _tags_of(entry: Entry) -> list[str]:
-    try:
-        tags = json.loads(entry.tags or "[]")
-    except (TypeError, ValueError):
-        return []
-    return [str(tag) for tag in tags if tag] if isinstance(tags, list) else []
+    return [str(tag) for tag in json_list(entry.tags) if tag]
 
 
 def _tag_untagged(session: Session, **_: object) -> tuple[str, dict | None]:
@@ -415,7 +416,7 @@ def _own_journal(session: Session, slots: dict, words: str) -> tuple[str, dict |
     name = note_title(entry.content, size=48)
     if not words or words.lower() in _POINTERS:
         return f"Say what to add to your {name} note, like: add buy milk to my {own}.", None
-    from tessellate.api.edit_conflicts import content_hash  # lazy: `ai` sits below `api`
+    from tessellate.core.content_hash import content_hash
 
     label = f"Add “{commands._clip(words, 80)}” to the end of “{name}”"
     steps = [{"name": "edit_note", "arguments": {"note_id": entry.id, "content": act_steps.appended(entry.content or "", words), "base_hash": content_hash(entry.content)}}]
@@ -449,7 +450,7 @@ def _today_card(session: Session, now: datetime, words: str, carried: list[Entry
         label = f"Start today's note with {'the note ' if carried else ''}“{said}”"
         items = []
     else:
-        from tessellate.api.edit_conflicts import content_hash  # lazy: `ai` sits below `api`
+        from tessellate.core.content_hash import content_hash
 
         #: A bullet in the note's own shape (a carried note as its own block), locked to the text read here.
         text = f"{(entry.content or '').rstrip()}\n\n{words}" if carried else act_steps.appended(entry.content or "", words)

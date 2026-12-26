@@ -20,7 +20,7 @@ from typing import Any
 
 from sqlalchemy.orm import Session
 
-from tessellate.ai import act_registry, agent_outbound, consent_store, librarian, tool_says, tools, turn_claims
+from tessellate.ai import act_registry, agent_outbound, consent_store, librarian, listed_jobs, think_limit, tool_says, tools, turn_claims
 from tessellate.ai import budget as run_budget
 from tessellate.ai.tools.tool_dry import dry_run_result
 from tessellate.ai.tools import _common as tools_common
@@ -90,7 +90,7 @@ from tessellate.ai.ollama_client import (
     OllamaError,
     ToolsUnsupportedError,
 )
-from tessellate.ai.provider import tools_unsupported_message
+from tessellate.ai.provider import SaidError, tools_unsupported_message
 from tessellate.ai.steps import drive as drive_steps
 from tessellate.core import private_turn
 
@@ -280,18 +280,22 @@ def _tidied_arguments(name: str, arguments: dict, messages: list[dict]) -> dict:
     searched for nothing)."""
     if not isinstance(arguments, dict):
         return arguments
-    from tessellate.ai import question_noise
+    from tessellate.ai import question_noise, toolwords
 
     out = {
         k: question_noise.strip_strays(v) if isinstance(v, str) and "\n" not in v else v
         for k, v in arguments.items()
     }
     if name == "search_notes" and not str(out.get("query") or "").strip():
-        asked = next((m.get("content") for m in reversed(messages) if m.get("role") == "user"), "")
-        out["query"] = question_noise.topic_of(asked if isinstance(asked, str) else "") or out.get(
-            "query", ""
-        )
+        out["query"] = question_noise.topic_of(_last_request(messages)) or out.get("query", "")
+    if name == "ask_user" and toolwords.named_move(_last_request(messages)) == "ask_user":
+        out["options"] = tools.with_a_way_out(out.get("options"))
     return out
+
+
+def _last_request(messages: list[dict]) -> str:
+    asked = next((m.get("content") for m in reversed(messages) if m.get("role") == "user"), "")
+    return asked.rpartition("My request: ")[2] if isinstance(asked, str) else ""
 
 
 #: Told to the model when it asks with one choice (INBOX 808, the owner's
@@ -571,6 +575,7 @@ def _model_died_events(
         "type": "answer",
         "delta": f"{prefix}{librarian.model_error_message(agent_model, exc)}",
         "offline": True,
+        "why": exc.line if isinstance(exc, SaidError) else "",
     }
     yield from card.end_round(TURN_ROW_RUNNING, "failed", "the model stopped answering")
 
@@ -594,7 +599,7 @@ def _stream_round(
     required = False
     try:
         required, tools = _round_tools(question, plan, state, loop, session)
-        stream = _round_stream(ollama, plan.agent_model, state.messages, tools, mode, required)
+        stream = think_limit.enough(lambda how: _round_stream(ollama, plan.agent_model, state.messages, tools, how, required), mode)
         yield from _relay_stream(stream, got, cap, plan.tier.name)
     except ToolsUnsupportedError as exc:
         yield from _unsupported_events(card, plan.agent_model, exc)
@@ -704,7 +709,8 @@ def _nudge_claim(
     return True
 
 
-def _claim_notice(state: _TurnState, answer: str, unsupported: list[str]) -> list[dict]:
+def claim_notice(answer: str, unsupported: list[str], did_write: bool) -> list[dict]:
+    """The one line under a reply that says something was saved when nothing was, wherever the model spoke."""
     if unsupported:
         # Named, not vague: the answer may have claimed five things, and the
         # user needs to know which did not happen, since the rest may be true.
@@ -721,7 +727,7 @@ def _claim_notice(state: _TurnState, answer: str, unsupported: list[str]) -> lis
                 "unsupported": True,  # a plan step this is all there is of did not happen (L-chat-876)
             }
         ]
-    if not state.did_write and claims_a_write(answer):
+    if not did_write and claims_a_write(answer):
         # The looser net, for a claim with no recognisable action in it ("new
         # note titled..."). Only when nothing was written, since it can't say
         # which action it means.
@@ -767,7 +773,7 @@ def _settle_answer(session: Session, state: _TurnState, loop: _Loop, card: _Turn
     unsupported = unsupported_claims(f"{loop.said_before}{answer}", state.ran_writes | state.implied)
     if (yield from _nudge_claim(state, loop, card, answer, unsupported)):
         return False
-    yield from _claim_notice(state, answer, unsupported)
+    yield from claim_notice(answer, unsupported, state.did_write)
     yield from _check_sources(
         f"{loop.said_before}{answer}", state.messages, loop.called_any and show_plan
     )
@@ -862,7 +868,7 @@ def _exhausted_events(
         "delta": exhausted_note
         or (
             ("\n\n" if wrapped.strip() else "") + "I stopped after "
-            f"{loop.round_number + 1} rounds of tool calls, here's where things "
+            f"{loop.round_number + 1} rounds of tool calls. Here is where things "
             "stand. Continue and I'll pick up from here."
         ),
     }
@@ -1042,7 +1048,20 @@ def _step_round(turn: _Turn) -> Iterator[dict]:
     return Step.STREAM
 
 
+def _own_plan(turn: _Turn) -> dict | None:
+    """The reply of a round that needs no model: the message listed its jobs, so they are the plan (`listed_jobs`)."""
+    if turn.loop.round_number or not any(t["function"]["name"] == "make_plan" for t in turn.state.offered):
+        return None
+    steps = listed_jobs.read(turn.question)
+    if not steps:
+        return None
+    return {"content": "", "tool_calls": [{"name": "make_plan", "arguments": {"goal": turn.question, "steps": steps}}]}
+
+
 def _step_stream(turn: _Turn) -> Iterator[dict]:
+    if own := _own_plan(turn):
+        turn.reply = own
+        return Step.DISPATCH
     got = yield from _stream_round(
         turn.ollama, turn.plan, turn.state, turn.loop, turn.question, turn.mode, turn.session, turn.card
     )

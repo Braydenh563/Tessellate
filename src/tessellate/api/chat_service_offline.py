@@ -14,13 +14,13 @@ from datetime import timezone
 from sqlalchemy.orm import Session
 
 from tessellate.ai import address, ask_sentence, fact_check, composer, composer_social, composer_unplaced, composer_aware, composer_digest_sentences, composer_suggest, find_it, personal, run_query
-from tessellate.ai import ask_chips, composer_empty, composer_smalltalk, composer_talk, persona_smalltalk, private_asks, question_noise
+from tessellate.ai import ask_chips, composer_empty, composer_smalltalk, composer_talk, persona_smalltalk, private_asks, question_noise, utilities
 from tessellate.ai import (
     intent,
     librarian,
 )
 from tessellate.ai.answer_trim import trim_assistant_padding
-from tessellate.api import chat_by_name, chat_extra, chat_nearest, chat_people, chat_pinned, chat_ranking, chat_recent, chat_unsure, chat_service_walk
+from tessellate.api import chat_by_name, chat_extra, chat_general, chat_nearest, chat_people, chat_pinned, chat_ranking, chat_recent, chat_unsure, chat_service_walk
 from tessellate.core import deps
 from tessellate.core.config import user_now
 from tessellate.repo import notes as notes_repo
@@ -217,7 +217,7 @@ def _app_said(req: _StreamRequest, prepared: dict, ollama_running: bool) -> list
     if placed is not None and ask_sentence.said(req.session, req.question or "", user_now(deps.get_config()).replace(tzinfo=None), composer._words) is not None:  # noqa: SLF001
         placed = None
     if placed is not None:
-        return [{"type": "answer", "delta": placed["text"]}, {"type": "offer", "offer": placed["offer"]}]
+        return [{"type": "answer", "delta": placed["text"], "from": "app"}, {"type": "offer", "offer": placed["offer"]}]
     if _nothing_open(req.body):
         return [{"type": "answer", "delta": composer_digest_sentences.PHRASES["nothing_open"]}]
     return None
@@ -263,6 +263,12 @@ def _exact_events(req: _StreamRequest, prepared: dict, ollama_running: bool) -> 
     return None
 
 
+def _listed(prepared: dict, answers: list[dict]) -> list[dict]:
+    """The list the engine drew under its answer, or the figures' own."""
+    drawn = [{"type": "answer", "delta": e["delta"]} for e in answers if e.get("attached")]
+    return drawn or (_stats_listed(prepared["stats"]) if prepared["stats"] is not None else [])
+
+
 def _fact_events(req: _StreamRequest, prepared: dict, t: _Turn) -> Iterator[dict]:
     """**The engine's facts, the model's words** (CHAT_PLAN decision 75; the
     owner, 2026-10-27: "I want the ai to be able to do what the composer can
@@ -279,20 +285,20 @@ def _fact_events(req: _StreamRequest, prepared: dict, t: _Turn) -> Iterator[dict
     under it (a second `meta`, which every client reads as the latest)."""
     engine = list(_exact_events(req, prepared, True) or [])
     answers = [e for e in engine if e.get("type") == "answer"]
-    listed = [{"type": "answer", "delta": e["delta"]} for e in answers if e.get("attached")]
-    listed = listed or (_stats_listed(prepared["stats"]) if prepared["stats"] is not None else [])
+    listed = _listed(prepared, answers)
     facts = "".join(str(e.get("delta") or "") for e in answers)
     counts = _engine_counts(prepared, answers)
     #: A reading of the notes goes as a draft with them (L-chat-495, `chat_unsure`).
     notes = chat_unsure.notes_for(req.session, prepared, facts)
     messages = librarian.build_facts_messages(
         _in_full(req), facts, style=prepared["style"], profile=prepared["profile"], history=req.history,
-        persona_prompt=req.persona_prompt, mode=req.mode, notes=notes,
+        persona_prompt=req.persona_prompt, mode=req.mode, notes=notes, worked=(worked := not notes and utilities.kind_of(req.question or "") is not None),
     )
     held = _held_reply(req, messages)
     prose = trim_assistant_padding(held["prose"]).strip()
     needs_figure = chat_unsure.needs_figure(prepared, bool(listed), bool(notes), req.question or "")
-    if facts and fact_check.keeps(prose, facts, req.question or "", counts, needs_figure, user_now(deps.get_config())):
+    #: A sum worked out here is not something the notes said.
+    if facts and not (worked and fact_check.credits_notes(prose, req.question or "")) and fact_check.keeps(prose, facts, req.question or "", counts, needs_figure, user_now(deps.get_config())):
         yield from held["thinking"]
         yield from _model_said(prose, listed, engine, held["stats"])
         return
@@ -459,6 +465,7 @@ def _conversational_messages(req: _StreamRequest, prepared: dict, ollama_running
         context="\n".join(
             part
             for part in (
+                chat_general.example_facts(req.session, req.question, req.history),
                 _capability_answer(req, ollama_running, _composer_voice(), _speaker(req)) if _asks_capability(req, prepared) else "",
                 composer_aware.model_context(_awareness(req)) if req.body.screen else "", chat_extra.remark_facts(req.session, req.question or ""),  # remark parity, INBOX 1749
                 persona_smalltalk.MODEL_LINE if req.persona_prompt and composer_smalltalk.social_kind(req.question or "") in persona_smalltalk.KINDS else "",  # persona small talk parity (the owner 2026-12-13)

@@ -27,7 +27,7 @@ from tessellate.ai import diarize, speakers, voice
 from tessellate.api import paging
 from tessellate.api.downloads import attachment_headers, sealed_aware, sealed_http
 from tessellate.api.routes_voice import model_for
-from tessellate.core import activity, deps, event_words, jobs, recordings, sealed_files, spacelock, transcript, vault
+from tessellate.core import activity, deps, event_words, jobs, names, recordings, sealed_files, spacelock, transcript, vault
 from tessellate.core import recording_trim as trim_audio
 from tessellate.core.database import Recording, utcnow
 from tessellate.core.database_base import SealedWriteRefused
@@ -214,7 +214,7 @@ def append_chunk(
             return {"id": row.id, "size_bytes": row.size_bytes, "duration_ms": row.duration_ms}
         raise HTTPException(status_code=409, detail="That slice is out of step with the saved recording.")
     if len(data) > room:
-        raise HTTPException(status_code=413, detail="That recording is larger than 300 MB.")
+        raise HTTPException(status_code=413, detail=f"That recording is larger than {recordings.MAX_RECORDING_BYTES // (1024 * 1024)} MB.")
     if not row.size_bytes and data and not recordings.matches(row.mime, data[:16]):
         raise HTTPException(status_code=415, detail="That audio isn't the type it says it is.")
     if data:
@@ -643,7 +643,7 @@ def label_speakers_by_voice(recording_id: int, session: Session = Depends(get_se
     Speakers bundle: without it, 503 and the sentence that says where."""
     row, _segments = _segments_of(session, recording_id, write=True)
     if not diarize.available():
-        raise HTTPException(status_code=503, detail=diarize.INSTALL_HINT)
+        raise HTTPException(status_code=503, detail=names.fill(diarize.INSTALL_HINT))
     path = recordings.path_of(row)
     if not path.is_file():
         raise HTTPException(status_code=404, detail="That recording's audio is missing.")

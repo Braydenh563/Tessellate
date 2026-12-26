@@ -29,15 +29,17 @@ from tests.test_status_bar_grammar import _parsed
 ROOT = Path(__file__).resolve().parents[1]
 INDEX = ROOT / "frontend" / "index.html"
 
-#: The status bar's doorways, measured 2026-12-20. Lower it when one folds away; never raise it.
-TOOLS_ZONE_MOST = 7
+#: The status bar's drawn doorways: Find anything, the clock and the menu that ends the zone. The rest carry
+#: `data-tuck`: a row of that menu until they have news (7 stood here before they folded). Never raise it.
+TOOLS_ZONE_MOST = 3
 #: The controls index.html declares in Chat's dock row before the More menu (the skills button and the voice pill
 #: are drawn by script on top of these). Lower it when one folds away; never raise it.
 DOCK_ROW_MOST = 7
 
 
 def test_the_status_bar_takes_no_more_doorways_than_it_has() -> None:
-    tools = _parsed().zone_controls.get("tools", [])
+    tucked = re.findall(r'<button id="([\w-]+)"[^>]*\bdata-tuck="', INDEX.read_text(encoding="utf-8"))
+    tools = [ident for ident in _parsed().zone_controls.get("tools", []) if ident not in tucked]
     assert 0 < len(tools) <= TOOLS_ZONE_MOST, (
         f"the status bar's tools zone holds {len(tools)} controls ({tools}) and the most is {TOOLS_ZONE_MOST}: "
         "fold a doorway into a menu (kebabMenu) before adding another"

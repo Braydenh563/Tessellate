@@ -48,6 +48,9 @@ _PUNCT = sorted(
     key=len,
     reverse=True,
 )
+#: The same, longest first, in one match (62 million `startswith` calls over the app's scripts before). `?.` before a
+#: digit is a ternary and a number (`a ?.5 : 1`), so it is not one token there.
+_PUNCT_RE = re.compile("|".join(re.escape(p) + (r"(?!\d)" if p == "?." else "") for p in _PUNCT))
 _WORD = re.compile(r"[A-Za-z_$][\w$]*")
 _NUMBER = re.compile(r"\d[\w.]*|\.\d[\w]*")
 
@@ -119,21 +122,17 @@ def tokens(text: str) -> list[tuple[str, int]]:
             out.append(("num", line))
             i = m.end()
             continue
-        for p in _PUNCT:
-            if text.startswith(p, i):
-                # `?.` followed by a digit is a ternary and a number (`a ?.5 : 1`)
-                if p == "?." and i + 2 < n and text[i + 2].isdigit():
-                    continue
-                out.append((p, line))
-                i += len(p)
-                break
-        else:
-            if c == "{":
-                braces.append("{")
-            elif c == "}" and braces:
-                braces.pop()
-            out.append((c, line))
-            i += 1
+        m = _PUNCT_RE.match(text, i)
+        if m:
+            out.append((m.group(), line))
+            i = m.end()
+            continue
+        if c == "{":
+            braces.append("{")
+        elif c == "}" and braces:
+            braces.pop()
+        out.append((c, line))
+        i += 1
     return out
 
 

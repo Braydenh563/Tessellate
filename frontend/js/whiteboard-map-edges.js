@@ -80,18 +80,8 @@
       const right = child.x + c.w / 2 > parent.x + p.w;
       return { horizontal: false, rib: true, right, x1: right ? parent.x + p.w : parent.x, y1: parent.y + p.h / 2, x2: right ? child.x : child.x + c.w, y2: up ? child.y + c.h : child.y };
     }
-    //: A cause under a fishbone's main topic (or a cause under a cause) stands
-    //: one indent in. Its line drops from the parent's edge half an indent in,
-    //: left of every cause above it, whichever side the bones are turned to.
-    if (layout === "fishbone") {
-      const half = WB_MAP_INDENT / 2;
-      const near = (a, b) => Math.abs(a - b) < 1.5;
-      const down = child.y + c.h / 2 > parent.y + p.h / 2;
-      const y1 = down ? parent.y + p.h : parent.y;
-      const y2 = child.y + c.h / 2;
-      if (near(child.x, parent.x + WB_MAP_INDENT)) return { horizontal: true, x1: parent.x + half, y1, x2: child.x, y2 };
-      if (near(child.x + c.w, parent.x + p.w - WB_MAP_INDENT)) return { horizontal: true, x1: parent.x + p.w - half, y1, x2: child.x + c.w, y2 };
-    }
+    const row = wbMapEdgeAnchors.row(parent, p, child, c, layout, fromRoot);
+    if (row) return row;
     if (layout === "radial" || layout === "free" || layout === "fishbone") {
       horizontal = Math.abs(child.x - parent.x) >= Math.abs(child.y - parent.y);
     } else if (!horizontal && layout !== "timeline" && wbMapBesideParent(parent, p, child, c)) {
@@ -116,6 +106,26 @@
       y2: upward ? child.y + c.h : child.y,
     };
   }
+
+  //: A cause under a fishbone's main topic (or a cause under a cause) stands
+  //: one indent in. Its line drops from the parent's edge half an indent in,
+  //: left of every cause above it, whichever side the bones are turned to.
+  //: A calm timeline's list hangs the same way (`wbMapColumnPositions`).
+  //: Null when the child does not stand there.
+  wbMapEdgeAnchors.row = (parent, p, child, c, layout, fromRoot) => {
+    if (layout !== "fishbone" && (layout !== "timeline" || fromRoot || !wbMapLevelLooks.calm())) return null;
+    const half = WB_MAP_INDENT / 2;
+    const near = (a, b) => Math.abs(a - b) < 1.5;
+    const y1 = child.y + c.h / 2 > parent.y + p.h / 2 ? parent.y + p.h : parent.y;
+    const y2 = child.y + c.h / 2;
+    const atRight = near(child.x + c.w, parent.x + p.w - WB_MAP_INDENT);
+    //: Two names as long as their indent apart line up on both sides: a map's own bones hang from the right.
+    const ownBone = atRight && layout === "fishbone" && !child._bl;
+    if (near(child.x, parent.x + WB_MAP_INDENT) && !ownBone) {
+      return { horizontal: true, x1: parent.x + half, y1, x2: child.x, y2 };
+    }
+    return atRight ? { horizontal: true, x1: parent.x + p.w - half, y1, x2: child.x + c.w, y2 } : null;
+  };
 
   //: **Where the line into a topic bends** (MINDMAP_PLAN.md §12.1 item 5's
   //: third, "the control points on a curve drag to reshape it").
@@ -328,7 +338,7 @@
     const group = wbInstances.query(".wb-map-edges");
     if (group) {
       for (const el of group.querySelectorAll(
-        ".wb-map-edge, .wb-map-edge-hit, .wb-map-edge-handle, .wb-map-edge-label"
+        ".wb-map-edge, .wb-map-edge-hit, .wb-map-edge-label"
       )) {
         const key = `${el.dataset.parent}:${el.dataset.child}`;
         let slot = els.get(key);
@@ -339,7 +349,6 @@
         if (el.classList.contains("wb-map-edge")) slot.el = el;
         else if (el.classList.contains("wb-map-edge-hit")) slot.hit = el;
         else if (el.classList.contains("wb-map-edge-label")) slot.label = el;
-        else slot.grip = el;
       }
     }
     return { index: wbMapIndex(), layout: wbMapLayout(), els };
@@ -364,7 +373,6 @@
       // And the waypoint handle (§12.1 item 5's third), for the same reason the
       // hit twin is here: a handle that stays where the line used to be is a
       // control pointing at nothing the moment either end of the line moves.
-      if (slot.grip) slot.el._wbHandle = slot.grip;
       //: And the line's label (INBOX 818, the owner: "labels on mind map links
       //: dont move with the links"): it was left at the old place for the whole
       //: of a drag and only caught up at the drop's full render.
@@ -459,6 +467,7 @@
     for (const [key, held] of cache) {
       if (wanted.has(key)) continue;
       (held.wrap || held).remove();
+      held.wrap?.querySelector("path.wb-map-edge")?._wbHost?.remove();
       cache.delete(key);
     }
   }
@@ -488,6 +497,7 @@
     let group = zoomGroup.querySelector(".wb-map-edges");
     if (!wbIsMap()) {
       group?.remove();
+      for (const host of wbInstances.layer("wb-overlay-zoom-group")?.querySelectorAll(":scope > .wb-map-edge-grips") || []) host.remove();
       wbRenderMapEdgePluses([], null); //: Takes the map's `+` layer down too: its buttons stayed tabbable on a board (L-whiteboard-135).
       return;
     }
@@ -600,11 +610,16 @@
   //: or that test fails. Cheaper than the geometry by a factor of thirty, which
   //: is the whole of why it exists.
   function wbMapEdgeKey(parent, child, layout, colors) {
+    //: The calm look's ribbon is heavier on a main branch (`WB_MAP_RIBBON_CALM`).
+    const calm = wbMapLevelLooks.calm() ? wbMapLevelOf(child) === 1 : "";
     const p = wbMapNodeSize(parent);
     const c = wbMapNodeSize(child);
     const themed = wbMapThemedData(child);
     const own = child.data || WB_MAP_NO_THEME;
-    return `${layout}|${child._bl}|${child._blTop}|${parent.id}|${parent.parent_id == null}|${parent.x},${parent.y},${p.w},${p.h}|${child.x},${child.y},${c.w},${c.h}|${themed.edge_style}|${themed.edge_dashed}|${themed.edge_width}|${themed.edge_arrow}|${own.edge_from}|${own.edge_to}|${own.edge_slide}|${own.edge_bend}|${own.edge_label}|${own.edge_label_dx}|${own.edge_label_dy}|${own.edge_label_size}|${own.edge_label_bold}|${own.edge_label_color}|${own.edge_label_chip}|${colors.get(child.id)}`;
+    return `${layout}|${child._bl}|${child._blTop}|${parent.id}|${parent.parent_id == null}|${parent.x},${parent.y},${p.w},${p.h}|` +
+      `${child.x},${child.y},${c.w},${c.h}|${themed.edge_style}|${themed.edge_dashed}|${themed.edge_width}|${themed.edge_arrow}|` +
+      `${own.edge_from}|${own.edge_to}|${own.edge_slide}|${own.edge_bend}|${own.edge_label}|${own.edge_label_dx}|${own.edge_label_dy}|` +
+      `${own.edge_label_size}|${own.edge_label_bold}|${own.edge_label_color}|${own.edge_label_chip}|${colors.get(child.id)}|${calm}`;
   }
 
   //: Everything one tree edge draws, worked out from the two topics it joins,
@@ -783,7 +798,15 @@
     //: The branch colour the line already carries (`wbMapEdgeApply`).
     const colour = path.style.getPropertyValue("--wb-map-edge-colour");
     if (colour) for (const grip of [handle, ...path._wbEnds]) grip.style.setProperty("--wb-map-edge-colour", colour);
-    if (wrap.classList.contains("is-shown")) handle.classList.add("is-shown");
+    //: **The selected topic's grips are drawn over the topics**: a bent line's
+    //: grip can lie under a neighbour, and a press there chose the neighbour.
+    //: While shown they move to this group in the overlay (`wbMapEdgeShown`),
+    //: which answers the line's own gestures as the line's group does.
+    handle._wbPath = path;
+    const host = (path._wbHost = document.createElementNS(NS, "g"));
+    host.setAttribute("class", "wb-map-edge-group wb-map-edge-grips is-shown");
+    host._wbHandle = handle;
+    wbWireMapEdgeGestures(host, childId);
     return handle;
   };
 

@@ -61,3 +61,17 @@ def test_dragging_any_appearance_slider_rebuilds_the_art_zero_times(counts: dict
 def test_only_releasing_background_intensity_rebuilds_it_once_for_the_new_density(counts: dict) -> None:
     assert counts["release"]["bg-intensity"] == 1, counts["release"]
     assert all(n == 0 for key, n in counts["release"].items() if key != "bg-intensity"), counts["release"]
+
+
+def test_a_slider_stores_its_number_once_on_release(counts: dict) -> None:
+    """L-general-6459: a glass slider wrote the setting 21 times a second; now nothing until the thumb lets go."""
+    assert counts["stored"] and all(got == [0, 1, True] for got in counts["stored"].values()), counts["stored"]
+    assert counts["held"] == 0
+
+
+def test_a_drag_draws_the_sample_and_the_page_waits_for_the_thumb(counts: dict) -> None:
+    """L-general-6459: each step restyled the whole page (20 to 45 ms at best), so a drag ran at half its frames."""
+    *steps, rested, released = counts["live"]
+    assert [root for root, _ in steps] == ["4px"] * 3
+    assert ["blur(9px)" in steps[0][1], "blur(15px)" in steps[1][1], "blur(21px)" in steps[2][1]] == [True] * 3
+    assert rested[0] == "21px" and released == ["21px", ""]

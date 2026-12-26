@@ -87,7 +87,7 @@ def _shown(item: Item) -> str:
 
 
 def _cite(item: Item, note_id: int, content: str) -> str:
-    return f"{ask_compare._quoted(item[2])}, {ask_focus._cited(note_id, content)}"  # noqa: SLF001
+    return f"{ask_focus.quoted(item[2])}, {ask_focus._cited(note_id, content)}"  # noqa: SLF001
 
 
 def _most(m: re.Match, session: Session, now: datetime, words: ask_claim.Words) -> Said | None:
@@ -136,7 +136,7 @@ def _nights(m: re.Match, session: Session, now: datetime, words: ask_claim.Words
         return None
     count, sentence, note_id, content = held[0]
     unit = "night" if night else "day"
-    return f"{str(count).capitalize()} {unit}{'' if str(count).lower() in ('1', 'one', 'a') else 's'}: {ask_compare._quoted(sentence)}, {ask_focus._cited(note_id, content)}.", note_id, " ".join(about)  # noqa: SLF001
+    return f"{str(count).capitalize()} {unit}{'' if str(count).lower() in ('1', 'one', 'a') else 's'}: {ask_focus.quoted(sentence)}, {ask_focus._cited(note_id, content)}.", note_id, " ".join(about)  # noqa: SLF001
 
 
 def said(session: Session, question: str, now: datetime, words: ask_claim.Words) -> Said | None:

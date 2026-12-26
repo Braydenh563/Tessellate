@@ -4,7 +4,7 @@ the first note instead of a second one."""
 
 from __future__ import annotations
 
-from tessellate.api.schemas import EntryCreate
+from tessellate.entry.schemas import EntryCreate
 from tessellate.entry import capture, manager
 
 

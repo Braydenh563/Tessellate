@@ -5,7 +5,7 @@ from __future__ import annotations
 
 import pytest
 
-from tessellate.api import study_sets
+from tessellate.entry import study_sets
 from tessellate.entry import manager
 from tests._clock import pin_clock
 from tests.test_chat_quiz_route_l283 import NOW, _chat

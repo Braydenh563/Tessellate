@@ -300,7 +300,7 @@ def _delete_document(session: Session, args: dict) -> dict:
     document.deleted_at = utcnow()
     manager.log_action(session, "deleted", "document", document.id, title[:80])
     session.commit()
-    return {"title": title, "label": f"ph:trash Moved the document “{_clip(title, 40)}” to the recycle bin", "undo": {"tool": "restore_document", "arguments": {"document_id": document.id}}}
+    return {"title": title, "label": f"ph:trash Moved the document “{_clip(title, 40)}” to the bin", "undo": {"tool": "restore_document", "arguments": {"document_id": document.id}}}
 
 
 def _edit_document(session: Session, args: dict) -> dict:

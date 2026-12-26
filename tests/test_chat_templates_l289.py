@@ -13,6 +13,7 @@ import pytest
 
 from tessellate.ai import acts, template_acts
 from tessellate.core import deps
+from tests.test_chat_goals_l290 import _do
 
 NOW = datetime(2026, 3, 10, 9, 0)
 MAKE = "make a template called Lab report with sections Aim, Method and Results"
@@ -20,15 +21,6 @@ MAKE = "make a template called Lab report with sections Aim, Method and Results"
 
 def _saved() -> dict[str, str]:
     return {t["name"]: t["content"] for t in deps.get_config().get_preference("custom_templates", []) or []}
-
-
-def _do(session, sentence: str) -> dict:
-    planned = acts.preview(session, acts.parse(sentence, NOW))
-    if "card" not in planned:
-        return planned
-    done = acts.run(session, planned["card"]["steps"])
-    session.commit()
-    return {**planned, "done": done}
 
 
 @pytest.mark.parametrize(("said", "name", "sections"), [

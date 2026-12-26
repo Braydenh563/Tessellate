@@ -262,8 +262,7 @@ def forms(word: str) -> tuple[str, ...]:
     return (low, *_others().get(low, ()))
 
 
-#: Past forms no suffix rule folds (moved here from the composer's stemmer so the
-#: search finds "Ran" for "run", audit 1031 C15). Only forms that are rarely
+#: Past forms no suffix rule folds. Only forms that are rarely
 #: another word: not "saw", "left", "found", "felt".
 IRREGULAR_PAST = {
     "ran": "run", "wrote": "write", "written": "write", "ate": "eat", "eaten": "eat", "swam": "swim", "swum": "swim",

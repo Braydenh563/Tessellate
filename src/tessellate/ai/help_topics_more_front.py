@@ -7,6 +7,11 @@ so the Guide's order is the one it always had. Data only: no imports.
 
 from __future__ import annotations
 
+from tessellate.core import jobruns, names
+
+#: The jobs with a time of their own, named as Background jobs names them.
+_SCHEDULED = ", ".join(names.lowered(jobruns.KINDS[kind]) for kind in ("embeddings-backfill", "backup", "night-shift", "learned-audit", "autonomous", "resurface", "maintenance"))
+
 FRONT_TOPICS: list[dict] = [
     {
         "id": "graph-categories",
@@ -39,7 +44,7 @@ FRONT_TOPICS: list[dict] = [
             "## Choose and size\n- Choose who it is in Settings, Appearance, Atlas and faces, Corner companion: Off, You or The chat's persona.\n"
             "- Atlas or Your own character, with a name and parts of its own, are the other choices.\n"
             "- Companion size is Small, Medium or Large, or drag its corner handle. Double-click the handle for Medium.\n"
-            "- The size has a small screen beside it, On this device only, so a phone keeps its own.\n"
+            "- On this device only: a phone keeps its own size.\n"
             "## Where it stays\n- Switching pages does not move it; it stays with its page, out of sight while you are elsewhere.\n"
             "- After a few minutes apart it may walk over.\n"
             "- Stay here on every page in its menu keeps it in view on all of them.\n"
@@ -89,7 +94,7 @@ FRONT_TOPICS: list[dict] = [
             "- The long quiet ones keep to their hours, last a few minutes and come likelier in a mood that suits them.\n"
             "- None of it with Motion off.\n"
             "## Play with it\n- Slow dabs on its head please it, and a fast swipe across makes it twirl once.\n"
-            "- Those switches are Lean into a rub or a pat and Turn upside down when shaken, twirl at a fast swipe.\n"
+            "- Their switches are Lean into a rub or a pat and Turn upside down when shaken, twirl at a fast swipe.\n"
             "- A hard throw into the top bar bonks it. When you throw it holding something, that lies tipped beside it.\n"
             "- A long way across the page is sometimes a ride on a cloud, bubble or gust of motes.\n"
             "## Turn off\n- These are one group, \"Atlas does the desk companion's routines\", in Corner companion's What it does on its own.\n"
@@ -112,7 +117,7 @@ FRONT_TOPICS: list[dict] = [
             "- Or two notes that disagree, or a note that answers a question you asked.\n"
             "- A dated plan in the next week with no reminder comes with a Set a reminder button.\n"
             "- It uses no model, never a private note, and never repeats a thing in a week (a disagreement only once).\n"
-            "- Poking it asks it: each press says the next thing due, with its button, and a mood line only when nothing is.\n"
+            "- Poke it and each press says the next thing due, with its button, and a mood line only when nothing is.\n"
             "- After you save and it is filed, the companion says Filed under and the category.\n"
             "- Its Move button opens the category list, and the same switch silences it.\n"
             "## Quiet it\n- It stays quiet for 20 seconds after you type, with Motion off, while you carry it, or while it sleeps.\n"
@@ -164,20 +169,21 @@ FRONT_TOPICS: list[dict] = [
         ),
         "body": (
             "The corner companion travels rarely and never while you type or carry it.\n"
-            "## Where it will not go\n- It never sits on a menu, popup, your typing field or caret line, and steps aside for the pointer by a control.\n"
+            "## Where it will not go\n- It never sits on a menu, popup, your typing box or cursor line, and steps aside for the pointer by a control.\n"
             "- Drop it on a board shape or a mind map topic and it sits on its top edge, moving with the pan and zoom.\n"
             "- Atlas keeps more room and plays less. A cat or owl keeps its distance, a dog or fox wanders more.\n"
             "## Getting about\n- It takes a calm way: a portal for a long way, also its pick after a hard throw.\n"
             "- Or it vanishes in smoke or sparkles, rides a cloud, floats in a bubble or walks round the window's edges.\n"
             "- Never the same way twice in a row.\n"
             "- On a new page it fades in or takes a few steps, and glances at the page rather than crossing it.\n"
-            "- Arriving it gives a little at the knees, waking it rises, and after a reaction it breathes out, never the same way twice running.\n"
+            "- Arriving it gives a little at the knees, waking it rises, and after a reaction it breathes out.\n"
             "- To have it glide, walk on, tumble or drop in instead, turn on Showy entrances in Settings, Appearance, Atlas and faces.\n"
             "- The rest of the time it sits, looks around, stretches, yawns, grooms, sniffs, sighs or shakes itself off.\n"
             "## Stillness and power\n- With Motion off, or Interface animations off, it only fades or stays put.\n"
             "- Two seconds after your last move it can go still to save power, and your next move wakes it.\n"
             "- Motion at rest is still when idle (the default), alive on mains power only (still the moment you unplug), or always alive.\n"
             "- Always alive still goes quiet on a computer too slow for it.\n"
+            "- Always alive moves more lightly after 30 seconds without input, and fully again at once.\n"
             "- To keep it still, set Corner companion to Off in Settings, Appearance, Atlas and faces."
         ),
         "badge": {"label": "Corner companion", "section": "appearance", "target": "avatar-buddy-row"},
@@ -242,7 +248,7 @@ FRONT_TOPICS: list[dict] = [
             "## Choose the look\n- Settings, Appearance, Atlas and faces, Atlas style picks the starlight character or the classic glowing globe.\n"
             "- Atlas look picks Masculine, Feminine or Auto, everywhere Atlas appears.\n"
             "- Auto follows Face looks when that is one look, else your own face's look.\n"
-            "- Assistant avatar swaps the face on chat replies, the popup agent and guide: Atlas or the animated emblem.\n"
+            "- Assistant avatar swaps the face on chat replies, the popup agent and Guide: Atlas or the animated emblem.\n"
             "- The emblem holds still under Motion off or Interface animations off. Other personas keep their faces.\n"
             "## In use\n- Atlas's face follows the app's mood: thinking while an answer runs, happy when it lands, worried at an error, sleepy late at night.\n"
             "- Enlarge, in the companion's menu or on any face, shows the full drawing.\n"
@@ -323,8 +329,8 @@ FRONT_TOPICS: list[dict] = [
             "window too small", "bigger window", "tokens window", "n ctx",
         ),
         "body": (
-            "Settings, Models, Context window is how much the model can hold at once.\n"
-            "## Auto or a number\n- Empty means auto: the model's own window, held back only by free memory for its cache.\n"
+            "Settings, Models, {name:readsAtOnce} is how much the model can hold at once.\n"
+            "## Auto or a number\n- Empty means auto: the model's own window, held back only by free memory.\n"
             "- The line under the box says the number in use and why.\n"
             "- A number you type for a model always wins.\n"
             "- Set one when you know better than the model file, such as a larger llama.cpp window.\n"
@@ -375,7 +381,7 @@ FRONT_TOPICS: list[dict] = [
             "plan as a diagram", "map out", "visualise my notes", "visualize my notes", "kanban in chat", "quadrant chart in chat", "chart by week in chat", "sequence diagram in chat",
         ),
         "body": (
-            "With no model, two places make a diagram.\n"
+            "You can make diagrams with no model.\n"
             "## Without a model\n- Library tab, Create, New mind map opens a map you type into (Tab adds a child, Enter a sibling).\n"
             "- Its templates, Trip plan among them, start you with branches in place.\n"
             "- Insert, Diagram, Mermaid diagram on a board takes a few lines of text and draws a flowchart, sequence, state, Gantt or pie chart live.\n"
@@ -425,7 +431,7 @@ FRONT_TOPICS: list[dict] = [
             "Notes, Goals and lists holds them.\n"
             "## Make and tick\n- A goal has steps, a progress bar and an optional target day; a list holds things to cross off.\n"
             "- New goal takes a name, term, target day and steps; New list takes a name.\n"
-            "- The add line on a card adds a step, the box ticks it and the cross removes it.\n"
+            "- The add line adds a step, the box ticks it, the cross removes it.\n"
             "- A card's menu renames, dates, finishes or deletes it.\n"
             "## Across the app\n- The bar filters goals and lists.\n"
             "- Goals and lists belong to no space: every space shows them, also while a private space is locked.\n"
@@ -436,8 +442,8 @@ FRONT_TOPICS: list[dict] = [
             "- Say add grammar to the Learn Spanish goal, or tick vocab on the Learn Spanish goal.\n"
             "- Say finish the Learn Spanish goal, delete the Learn Spanish goal or delete the list \"Groceries\".\n"
             "- Say make the Learn Spanish goal long term, or repeat the Groceries list weekly.\n"
-            "- rename the goal Learn Spanish to Learn Italian, add milk to the shopping list.\n"
-            "- how far am I on my goals. Changes wait for Confirm and have Undo.\n"
+            "- Say rename the goal Learn Spanish to Learn Italian, or add milk to the shopping list.\n"
+            "- How far am I on my goals? Changes wait for Confirm and have Undo.\n"
             "- what goals do I have shows X of Y done; what's left on a goal names open steps.\n"
             "## Links, repeats and terms\n- Link to… in a card's menu, or a step's link button, points it at a note, a document or anything else.\n"
             "- Each link is a chip that opens it; its cross unlinks. Referenced by on the thing names the goal.\n"
@@ -462,22 +468,22 @@ FRONT_TOPICS: list[dict] = [
             "## Calendar and dates\n- Seasons sets summer, winter, spring and autumn by northern or southern hemisphere.\n"
             "- Automatic follows your region, so en-AU, en-NZ and en-ZA read summer as December to February.\n"
             "- State or region picks whose public holidays the Timeline calendar and Labour Day use.\n"
-            "- Most states, the default, uses the day most states keep.\n"
+            "- Most states, the default, picks the day most keep.\n"
             "- Dates like 3/4 mean day or month first; answers say a day the same way.\n"
             "- Clock is a 12 or 24 hour clock everywhere; \"on my birthday\" in a reminder uses My birthday.\n"
-            "## Search and clean-up\n- Count the day itself in before: searches is off, so before:2026-03-10 stops at the 9th.\n"
+            "## Search and clean-up\n- “Count the day itself in before: searches” is off, so before:2026-03-10 stops at the 9th.\n"
             "- Bin: auto-clear binned notes, documents, reminders and OCR readings after a number of days.\n"
             "- Chat history deletes saved chats after some days; 0 keeps every chat, and pinned ones stay.\n"
             "- Notifications: mute everything except reminders.\n"
             "## When reminders ring\n- Notifications and briefing sets the time a reminder with only a day rings (9:00) and how long Snooze waits.\n"
             "- Quiet hours hold reminders until a time you pick. Alarms still ring.\n"
-            "## Writing\n- New starts with short notes (default) or long documents, a blank one in serif.\n"
+            "## Writing\n- “New starts with” short notes (default) or long documents, a blank one in serif.\n"
             "- The Notes tab's New note button still makes a note.\n"
             "- Smart quotes and dashes apply in documents; Check link text also spell checks link words.\n"
             "- Kinds of suggestion can switch off style, punctuation, capitals or word choice.\n"
             "- Offers to link a named note or document can be turned off, or Never offer a link to this name.\n"
             "- Offer them again brings every name back.\n"
-            "- Answer style moved to Settings, Personas, and Search relevance to Settings, Search and index."
+            "- Answer style is in Settings, Personas, and Search relevance in Settings, Search and index."
         ),
         "badge": {"label": "General", "section": "general"},
     },
@@ -498,18 +504,18 @@ FRONT_TOPICS: list[dict] = [
         "body": (
             "Settings, Search and index chooses how search by meaning works.\n"
             "## The engine\n- Search engine: the built-in one (recommended) or an Ollama model such as nomic-embed-text.\n"
-            "- Built in, it uses about 300 MB of memory while open; with Ollama the app stays near 100 MB.\n"
-            "- Chat models cannot create embeddings.\n"
-            "## Download and changes\n- It comes with the installed app; a source copy fetches fastembed and a model, about 130 MB.\n"
+            "- Built in, it uses about {limit:engine_memory_mb} MB of memory while open; with Ollama the app stays near {limit:app_memory_mb} MB.\n"
+            "- Chat models cannot do this.\n"
+            "## Download and changes\n- It comes with the installed app; a source copy fetches fastembed and a model, {limit:search_download}.\n"
             "- It asks once, with Download and No thanks; search uses keywords until you say yes.\n"
-            "- Download search by meaning turns it on or off; downloaded, it reads Repair search by meaning by itself.\n"
+            "- Download search by meaning turns it on or off. Once downloaded, it reads Repair search by meaning by itself.\n"
             "- Settings, Packages keeps a manual Install.\n"
             "- Changing the engine re-reads every note in the background, with Stop in Background tasks.\n"
             "- Search uses the current model until then.\n"
-            "## Embedding models\n- Choices run from MiniLM (smallest, fastest) and BGE Small (default) to Multilingual E5, BGE M3, Qwen3.\n"
-            "## Model details\n- Each shows size, languages, context, licence and state: Comes with the app, Downloaded, Not downloaded, Files missing.\n"
-            "- Use switches in one press; other terms (EmbeddingGemma) give a link instead.\n"
-            "- Each row's ⋮ has Use, Install or Reinstall, and Uninstall, not on the one in use.\n"
+            "## {name:searchModels}\n- Choices run from MiniLM (smallest, fastest) and BGE Small (default) to Multilingual E5, BGE M3, Qwen3.\n"
+            "## Model details\n- Each shows size, languages, context, licence and state: Comes with the app, Downloaded, Not downloaded, Files missing.\n- Your search model says In use once its files are here, and Chosen until then.\n"
+            "- Use switches in one press. Other terms (EmbeddingGemma) mean a link instead.\n"
+            "- Each row's ⋯ has Use, Install or Reinstall, and Uninstall, not on the one in use.\n"
             "## Found on this computer\n- Found on this computer lists models already here (Hugging Face cache, Ollama, LM Studio).\n"
             "- Use appears where Tessellate can load one, and otherwise why not.\n"
             "## Fix weak results\n- Search index: Rebuild search index after an update or restore, or if search misses notes."
@@ -526,7 +532,7 @@ FRONT_TOPICS: list[dict] = [
         "body": (
             "After an upgrade from a version that ran search by meaning on PyTorch, the question about downloading it says the engine moved.\n"
             "## The one download\n- The old model files do not work with the new engine, so one download replaces them.\n"
-            "- It is about 130 MB for BGE Small, asked first, with keyword search working meanwhile.\n"
+            "- It is {limit:search_download} for BGE Small, asked first, with keyword search working meanwhile.\n"
             "- Notes made with BGE Small or Multilingual E5 Small keep their search data; notes made with any other model are read again in the background.\n"
             "## Old files\n- Once ready, Settings, Search and index, Old search files lists old model folders with sizes.\n"
             "- Remove deletes one; in the packaged app it also removes PyTorch and sentence-transformers.\n"
@@ -596,14 +602,14 @@ FRONT_TOPICS: list[dict] = [
         ),
         "body": (
             "Settings, Background tasks shows what the app is doing right now.\n"
-            "## Running jobs\n- Re-indexing, downloads, installs and search setup each show a progress bar.\n"
+            "## Running jobs\n- {name:rebuildSearch}, downloads, installs and search setup each show a progress bar.\n"
             "- A bar moves when steps cannot be counted; rows say how long and who started them.\n"
             "- Stop appears on jobs that can stop safely; finished jobs keep how long they took.\n"
             "- Every run, a chat answer or an Agent turn too, has its lines in a fold: what it searched, each tool it called, done; live while it runs.\n"
             "- Stop is also in Activity, opened from the status bar's job slot.\n"
             "## Background jobs\n- Background jobs lists every job, never-run ones too, with when it ran and how it went.\n"
             "- That record survives a restart.\n"
-            "- Scheduled ones (librarian, night shift, daily backup, resurfacing, embeddings, housekeeping) say when and have Run now.\n"
+            f"- The scheduled ones ({_SCHEDULED}) say when and have Run now.\n"
             "- Controls like Back up now, Rebuild search index and importers show \"Last run 2h ago, succeeded, 412 notes indexed\".\n"
             "- Hover for the exact time; a failure says why.\n"
             "- Ask \"what ran overnight\" or \"when did I last back up\" and the answer comes from these records, with times.\n"
@@ -633,7 +639,8 @@ FRONT_TOPICS: list[dict] = [
             "- It times the server's part here, this page's first paint, and sends nothing out.\n"
             "- The palette's Health goes straight there.\n"
             "## The start check\n- Each start the app quick-checks the notebook file.\n"
-            "- A failure points to the newest backup in Settings, Import & export."
+            "- A damaged search index is made again from your notes, and one line says so.\n"
+            "- Any other failure points to the newest backup in Settings, Import & export."
         ),
         "badge": {"label": "About", "section": "about"},
     },
@@ -653,7 +660,7 @@ FRONT_TOPICS: list[dict] = [
             "- A damaged file is kept aside.\n"
             "- Attached files that are gone are listed with their notes; the backups hold them, and Restore puts them back.\n"
             "- Check and repair removes recording audio no recording names, and attached files no note names.\n"
-            "- Restoring a backup within 14 days still finds them, and files older than this notebook stay."
+            "- Restoring a backup within {limit:undo_keep_days} days still finds them, and files older than this notebook stay."
         ),
         "badge": {"label": "About", "section": "about"},
     },
@@ -671,7 +678,7 @@ FRONT_TOPICS: list[dict] = [
             "## Check this computer\n- Check this computer runs the doctor.sh and doctor.bat checks: Python, free disk, port, model server, notes folder.\n"
             "- Also last launch, search model, web search (SearXNG) and other devices.\n"
             "- Each row has a tick, warning or cross, what to do, and a repair button where there is one.\n"
-            "- Repair buttons include Start SearXNG, Open Models and Re-index.\n"
+            "- Repair buttons include Start SearXNG, Open Models and Rebuild search index.\n"
             "## Reinstall and uninstall\n- Reinstall on next start rebuilds the app's Python environment, the same as reinstall.sh.\n"
             "- Notes, settings and models are not touched, and Cancel takes it back.\n"
             "- A copy from the installer has no environment to rebuild: its Repair shortcut is the way.\n"
@@ -722,21 +729,21 @@ FRONT_TOPICS: list[dict] = [
         "body": (
             "Settings, Packages lists what Tessellate can do with one more package installed.\n"
             "## What it is for\n- It also lists what comes with the app. None is needed to write, search, tag or organise.\n"
-            "- Each switches on a feature that is otherwise off, downloaded from PyPI to this machine.\n"
+            "- Each switches on a feature that is otherwise off, downloaded from PyPI to this computer.\n"
             "- Bundles (Documents, Vision, AI, Voice, Desktop, Code, Languages) group what one kind of work needs.\n"
-            "- A bundle's Install fetches what is missing; its ⋮ reinstalls or removes them all.\n"
-            "- The built-in model runner is not built yet: llama-server already works, added in Settings, Models.\n"
-            "- Dictation, embedding models and LanguageTool are under Models in Packages.\n"
+            "- A bundle's Install fetches what is missing; its ⋯ reinstalls or removes them all.\n"
+            "- The Built-in model bundle runs a small model inside the app, with no model server to set up.\n"
+            "- Dictation, {name:searchModels|low} and LanguageTool are under Models in Packages.\n"
             "## Install\n- Tick packages to install, reinstall or remove several, one after another; a failure stops no others.\n"
-            "- Known sizes show a bar with a percentage; pip installs show a moving bar.\n"
+            "- Known sizes show a bar with a percentage; others show a moving bar.\n"
             "- Install pressed while another is running waits its turn and says Waiting.\n"
             "- Closing the notice does not stop it: Activity keeps showing it.\n"
             "- A feature lacking a package shows a notice with Install, which turns to Undo once pressed.\n"
             "- Its x hides it until that package changes.\n"
             "- A notice naming Settings, Packages (a feature is not installed) has an Open packages button.\n"
-            "## A package's row\n- An installed package's ⋮ has Reinstall and Remove; the row shows version and size.\n"
+            "## A package's row\n- An installed package's ⋯ has Reinstall and Remove; the row shows version and size.\n"
             "- Reinstall is for a feature that is on but broken; the packaged Desktop window has Reinstall only.\n"
-            "- How an install went (and pip's log) is shown under the package it was about.\n"
+            "- How an install went (and its log) is shown under the package it was about.\n"
             "- A package with no build for your computer says Not for this computer and has no tick."
         ),
         "badge": {"label": "Packages", "section": "extras"},

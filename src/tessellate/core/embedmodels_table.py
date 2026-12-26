@@ -1,7 +1,6 @@
 """The search models the app offers: every built-in and Ollama choice, one table.
 
-Moved out of `embedmodels.py` whole (LEDGER 2900, a pure move, as `extras_table.py`
-was); `embedmodels` imports the names back. Data only.
+`embedmodels` imports the names back. Data only.
 """
 
 from __future__ import annotations
@@ -98,12 +97,12 @@ EMBED_MODELS: tuple[EmbedModel, ...] = (
         repo="sentence-transformers/all-MiniLM-L6-v2",
         label="MiniLM L6 (English)",
         about="Smaller and quicker, and a little blunter about what counts as "
-        "similar. The one to keep on a machine that is short of disk.",
+        "similar. The one to keep on a computer that is short of space.",
         size="~90 MB",
         params="22M",
         context="256 tokens",
         licence="Apache-2.0",
-        best_for="An old or small machine: the fastest here, a little less precise.",
+        best_for="An old or small computer: the fastest here, a little less precise.",
         onnx=OnnxBuild(
             "Qdrant/all-MiniLM-L6-v2-onnx",
             "model.onnx",
@@ -115,7 +114,7 @@ EMBED_MODELS: tuple[EmbedModel, ...] = (
         id="bge-small",
         repo="BAAI/bge-small-en-v1.5",
         label="BGE Small (English)",
-        about="The default. Fast enough to embed a note as you save it, and "
+        about="The default. Fast enough to prepare a note as you save it, and "
         "good enough that searching by meaning beats searching by keyword.",
         size="~67 MB",
         default=True,
@@ -149,7 +148,7 @@ EMBED_MODELS: tuple[EmbedModel, ...] = (
         repo="BAAI/bge-base-en-v1.5",
         label="BGE Base (English)",
         about="Noticeably better matches on long notes, at roughly three times "
-        "the size and about twice the time to embed one.",
+        "the size and about twice the time to prepare one.",
         size="~220 MB",
         params="110M",
         licence="MIT",
@@ -165,8 +164,8 @@ EMBED_MODELS: tuple[EmbedModel, ...] = (
         id="nomic-v1.5",
         repo="nomic-ai/nomic-embed-text-v1.5",
         label="Nomic Embed Text v1.5 (English)",
-        about="Reads up to 8,000 tokens at once, so a long note is one vector "
-        "of the whole rather than of its start.",
+        about="Reads very long notes in one go, so each is matched "
+        "as a whole, not only by its start.",
         size="~550 MB",
         params="137M",
         context="8,192 tokens",
@@ -214,7 +213,7 @@ EMBED_MODELS: tuple[EmbedModel, ...] = (
         languages="Over 100 languages",
         context="8,192 tokens",
         licence="MIT",
-        best_for="Long notes in many languages on a well-equipped machine.",
+        best_for="Long notes in many languages on a well-equipped computer.",
         onnx=OnnxBuild(
             "BAAI/bge-m3",
             extra_files=("onnx/model.onnx_data", "onnx/Constant_7_attr__value"),

@@ -13,8 +13,6 @@ from __future__ import annotations
 import hashlib
 import html
 import json
-import re
-import threading
 from typing import Annotated, Literal
 
 from fastapi import APIRouter, Depends, HTTPException, Query
@@ -29,10 +27,9 @@ from tessellate.ai.embeddings import bytes_to_vector, derived_pairs as derive_pa
 from tessellate.ai.embeddings_pairs import similar_pairs
 from tessellate.core import activity, cjk, companion_events
 from tessellate.core import deps
-from tessellate.core.database import Entry, writes
+from tessellate.core.database import Entry
 from tessellate.core.deps import get_session
-from tessellate.core.read_scope import scope
-from tessellate.entry import manager, paths
+from tessellate.entry import graph_cache, graph_topics, manager, paths
 from tessellate.entry import manager_wiki
 from tessellate.entry import manager_links
 from tessellate.entry import manager_text
@@ -57,17 +54,6 @@ def _age_days(created_at, now) -> int:  # noqa: ANN001  # datetime, kept off the
     return max(0, int((now - stamp).total_seconds() // 86400))
 
 
-def _tags_of(entry: Entry) -> list[str]:
-    """The note's tags as a list, whatever shape the column holds. Empty for a
-    private note, unlocked too: the hover card and legend show them to anyone looking."""
-    if entry.is_private:
-        return []
-    try:
-        tags = json.loads(entry.tags or "[]")
-    except (TypeError, ValueError):
-        return []
-    return [str(t) for t in tags if isinstance(t, (str, int))]
-
 # Below this cosine similarity two notes aren't "about the same thing"
 # enough to draw a line between them.
 SIMILARITY_EDGE_THRESHOLD = 0.55
@@ -80,87 +66,15 @@ MAX_SIMILARITY_EDGES = 200
 #: a notebook as a little alike) before the cap above threw all but 200 away.
 SIMILAR_PER_NODE = 4
 
-
-# --- caching the two expensive derivations (ROADMAP §40, items 4 and 5) ----------
-#
-# Similarity edges are an all-pairs vector comparison and PageRank is fifteen
-# passes over every node and edge. Both were recomputed from scratch on every
-# request, which made `/graph` the most expensive endpoint in the app and made
-# `/graph/local`, "focus mode", which is supposed to be the *cheap* one, pay
-# the full notebook cost to draw a neighbourhood.
-#
-# Neither can be made local. Centrality is a global property by definition, and
-# a similarity edge can join two notes at opposite ends of the notebook, so
-# restricting either to the visited set would return different, wrong numbers.
-# What they can be is computed once per version of the notebook.
-#
-# The version is a fingerprint of cheap aggregates rather than a counter
-# someone has to remember to bump, a counter is a thing to forget, and a
-# forgotten one serves a stale graph indefinitely. `updated_at` moves on any
-# note edit, and the two counts move on anything created or destroyed.
-#
-# A link removed and another added between two requests leaves the count
-# identical, so the newest link's time is in it too (GRAPH_PLAN 518 (3)): any
-# add moves it, any removal moves the count. Not the newest id: SQLite hands
-# a deleted top id to the next row, so remove-then-add kept it (measured).
-_cache_lock = threading.Lock()
-_cache: dict[str, tuple] = {}
-_building: dict[str, threading.Lock] = {}
 #: KG6: topic summaries by their members and versions, newest last, capped.
 _summaries: dict[tuple, str] = {}
 SUMMARY_CACHE_MAX = 200
 
 
-def _graph_fingerprint(session: Session) -> tuple:
-    return (
-        # Which notebook. The cache is process-global while the counts below
-        # are emphatically not unique, two notebooks holding three notes each
-        # collide trivially, and so do two tests. Without this, restoring a
-        # backup or pointing TESSELLATE_DATA_DIR somewhere else could be served
-        # the previous notebook's centrality.
-        # And which space. Every count below is already narrowed to it (the
-        # session's workspace filter), but two spaces with equal counts and
-        # an equal newest edit would otherwise share one centrality. First,
-        # because `remarks_warm` reads it back to build for the same space.
-        scope(session),
-        *graph_layers.live_count_and_newest(session),
-        # Two note writes in one clock tick share a newest edit.
-        writes(Entry),
-        relations_repo.count(session),
-        relations_repo.newest(session),
-    )
-
-
-def _cached(name: str, fingerprint: tuple, build):  # noqa: ANN001
-    """`build()`'s result for this version of the notebook, computed once.
-
-    One slot per name, not an LRU: only the current version is ever asked for,
-    and keeping the previous one alive holds a whole graph's worth of floats
-    for nobody.
-    """
-    with _cache_lock:
-        hit = _cache.get(name)
-        if hit is not None and hit[0] == fingerprint:
-            return hit[1]
-        building = _building.setdefault(name, threading.Lock())
-    #: L-world-class-626: one build per name at a time. Eight clients asking
-    #: while notes changed each ran community detection on the same version;
-    #: the ones behind the first now wait and read its result.
-    with building:
-        with _cache_lock:
-            hit = _cache.get(name)
-            if hit is not None and hit[0] == fingerprint:
-                return hit[1]
-        value = build()
-        with _cache_lock:
-            _cache[name] = (fingerprint, value)
-    return value
-
-
 def reset_graph_cache() -> None:
     """Drop everything. For the tests, and for a data restore."""
-    with _cache_lock:
-        _cache.clear()
+    graph_cache.clear()
+    with graph_cache.lock:
         _text_memo.clear()
         _summaries.clear()
 
@@ -196,7 +110,7 @@ def _note_texts(entries: list) -> dict[int, tuple[str, int, str]]:
     notebook = str(deps.get_config().data_dir)
     out: dict[int, tuple[str, int, str]] = {}
     fresh: dict[tuple[str, int], tuple] = {}
-    with _cache_lock:
+    with graph_cache.lock:
         memo = dict(_text_memo)
     for e in entries:
         key = (notebook, e.id)
@@ -216,7 +130,7 @@ def _note_texts(entries: list) -> dict[int, tuple[str, int, str]]:
                 continue
         if hit is not None:
             fresh[key] = hit
-    with _cache_lock:
+    with graph_cache.lock:
         # Only this notebook's live notes stay, so a deleted note's text goes.
         for key in [k for k in _text_memo if k[0] == notebook]:
             del _text_memo[key]
@@ -275,7 +189,7 @@ def _similarity_edges(
     # Already sorted best-first, so the cap below keeps the strongest edges.
     scored = [
         {"source": a, "target": b, "kind": "similar", "score": round(score, 2)}
-        for a, b, score in _cached("similarity", fingerprint, build)
+        for a, b, score in graph_cache.cached("similarity", fingerprint, build)
         if a in node_ids and b in node_ids and frozenset((a, b)) not in taken
     ]
     return scored[:MAX_SIMILARITY_EDGES]
@@ -285,7 +199,7 @@ def _vector_fingerprint(session: Session, backend: str) -> tuple:
     """The key of anything computed from stored vectors: the notebook's
     version, the backend, and the vectors themselves, since an embedding
     written after a note's last edit moves no `updated_at`."""
-    return (*_graph_fingerprint(session), backend, *graph_layers.embedding_fingerprint(session, backend))
+    return (*graph_cache.fingerprint(session), backend, *graph_layers.embedding_fingerprint(session, backend))
 
 
 def _note_vectors(session: Session, backend: str) -> dict:
@@ -350,7 +264,7 @@ def _layer_similarity_edges(
 
     scored = [
         {"source": a, "target": b, "kind": "similar", "score": round(score, 2), "derived": True}
-        for a, b, score in _cached(f"layer_similarity_{int(documents)}{int(entities)}", fingerprint, build)
+        for a, b, score in graph_cache.cached(f"layer_similarity_{int(documents)}{int(entities)}", fingerprint, build)
         if present is None or all(end in present for end in (a, b) if isinstance(end, str))
     ]
     return scored[:MAX_SIMILARITY_EDGES]
@@ -394,7 +308,7 @@ def _centrality(
     biggest dot whatever the notebook says about it.
     """
     use_similarity = similarity and not deps.get_config().get_preference("battery_efficient_mode")
-    fingerprint = (*_graph_fingerprint(session), use_similarity, maps, *_layer_fingerprint(session, documents, entities))
+    fingerprint = (*graph_cache.fingerprint(session), use_similarity, maps, *_layer_fingerprint(session, documents, entities))
     if use_similarity:
         backend = deps.get_embeddings().backend_id()
         fingerprint = (*fingerprint, backend, *graph_layers.embedding_fingerprint(session, backend))
@@ -411,7 +325,7 @@ def _centrality(
         return paths.pagerank(index)
 
     name = f"centrality_{int(use_similarity)}_{int(maps)}_{int(documents)}{int(entities)}"
-    return _cached(name, fingerprint, build)
+    return graph_cache.cached(name, fingerprint, build)
 
 
 @router.get("/graph/match")
@@ -758,7 +672,7 @@ def _payload_key(session: Session, similarity: bool, include_maps: bool, include
     feed(graph_layers.fingerprint_note_types(session))
     vault_key = vault.key()
     return (
-        _graph_fingerprint(session),
+        graph_cache.fingerprint(session),
         digest.hexdigest(),
         with_similarity,
         include_maps,
@@ -816,7 +730,7 @@ def graph(
         companion_events.record("graph_laid")
         return Response(content=build(), media_type="application/json")
     key = _payload_key(session, similarity, include_maps, include_tags)
-    body = _cached(f"payload:{bool(similarity)}:{include_maps}:{include_tags}:{slim}", key, build)
+    body = graph_cache.cached(f"payload:{bool(similarity)}:{include_maps}:{include_tags}:{slim}", key, build)
     companion_events.record("graph_laid")  # the graph tab drawing (a kind and a time for the desk companion, W31)
     return Response(content=body, media_type="application/json")
 
@@ -875,7 +789,7 @@ def _note_nodes(session: Session, entries: list, node_ids: set[int]) -> list[dic
             "id": e.id,
             "kind": "note",
             "note_type": type_of.get(e.id),
-            "tags": _tags_of(e),
+            "tags": graph_topics.tags_of(e),
             "space_id": e.workspace_id,
             "has_file": e.id in with_files,
             "map_ids": sorted(set(maps_of.get(e.id, []))),
@@ -1266,7 +1180,7 @@ def _local_topology(session: Session, similarity: bool, maps: bool = False) -> t
     one value can be handed to concurrent requests.
     """
     use_similarity = similarity and not deps.get_config().get_preference("battery_efficient_mode")
-    key = (*_graph_fingerprint(session), use_similarity, maps)
+    key = (*graph_cache.fingerprint(session), use_similarity, maps)
     if use_similarity:
         key = (*key, deps.get_embeddings().backend_id())
 
@@ -1290,7 +1204,7 @@ def _local_topology(session: Session, similarity: bool, maps: bool = False) -> t
                 directed.setdefault(frozenset((entry.parent_id, entry.id)), (entry.parent_id, entry.id))
         return index, directed, bool(extra_edges)
 
-    return _cached(f"local_topology_{use_similarity}_{maps}", key, build)
+    return graph_cache.cached(f"local_topology_{use_similarity}_{maps}", key, build)
 
 
 def _ring_edges(index: paths.Connections, oriented, distance: dict[int, int], taken: set) -> list[dict]:
@@ -1457,50 +1371,22 @@ def graph_structure(
     # GRAPH_PLAN Phase 5: computed once per version of the notebook. The
     # colour rule "cluster" asks for this on every render, and community
     # detection over a big notebook is the slowest thing the graph does.
-    fingerprint = _graph_fingerprint(session)
-    structure = _cached("structure", fingerprint, lambda: _build_structure(session))
+    fingerprint = graph_cache.fingerprint(session)
+    structure = graph_cache.cached("structure", fingerprint, lambda: _build_structure(session))
     if not topics:
         return structure
     #: GRAPH_PLAN KG6: named topics inside the islands, asked for separately
     #: so the colour rule "cluster" pays nothing for them.
-    found = _cached("topics", fingerprint, lambda: _build_topics(session))
+    found = graph_cache.cached("topics", fingerprint, lambda: graph_topics.build(session))
     #: INBOX 547: the names the person gave, laid over after the cache, so a
     #: rename shows at once without recomputing a single topic.
-    named, topic_of, edits = _topics_laid(found)
+    named, topic_of, edits = graph_topics.laid(found)
     return {
         **structure,
         "topics": named,
         "topic_of": topic_of,
         "topic_edits": {"merges": len(edits["merges"]), "removed": len(edits["excluded"])},
     }
-
-
-#: The preference holding merges and removals: `{"merges": [[ids]], "excluded": [ids]}`.
-TOPIC_EDITS_KEY = "graph_topic_edits"
-
-
-def _topics_laid(found: dict) -> tuple[list[dict], dict, dict]:
-    """The cached topics with the person's removals, merges and names laid
-    over, after the cache so each shows at once without recomputing a topic
-    (INBOX 547, ledger L711). Also the note -> topic map of the result."""
-    config = deps.get_config()
-    edits = topic_finder.clean_edits(config.get_preference(TOPIC_EDITS_KEY, {}))
-    edited = topic_finder.apply_edits(found["topics"], edits)
-    named = topic_finder.apply_names(edited, config.get_preference(TOPIC_NAMES_KEY, []))
-    named = topic_finder.with_categories(named, found.get("category_of", {}))
-    return named, topic_finder.topic_of(named), edits
-
-
-def topics_now(session: Session) -> list[dict]:
-    """The topics as the legend shows them, largest first: the cached found
-    topics with the renames, merges and removals laid over. Chat's topic reads
-    and acts (`chat_extra.topic_events`, `ai/topic_acts`) read this one source."""
-    found = _cached("topics", _graph_fingerprint(session), lambda: _build_topics(session))
-    return _topics_laid(found)[0]
-
-
-#: The preference holding renamed topics: `[{"ids": [...], "name": "..."}]`.
-TOPIC_NAMES_KEY = "graph_topic_names"
 
 
 #: How many notes one `/graph/topics/of` asks about: a page of cards.
@@ -1521,9 +1407,9 @@ def graph_topics_of(
     wanted = [int(part) for part in ids.split(",") if part.strip().isdigit()][:TOPICS_OF_IDS_MAX]
     if not wanted:
         return {"topics": {}}
-    fingerprint = _graph_fingerprint(session)
-    found = _cached("topics", fingerprint, lambda: _build_topics(session))
-    named, topic_of, _ = _topics_laid(found)
+    fingerprint = graph_cache.fingerprint(session)
+    found = graph_cache.cached("topics", fingerprint, lambda: graph_topics.build(session))
+    named, topic_of, _ = graph_topics.laid(found)
     by_id = {topic["id"]: topic for topic in named}
     out = {}
     for note in wanted:
@@ -1552,8 +1438,8 @@ def name_topic(body: TopicNameBody) -> dict:
     topic can be recognised by (`topics.apply_names`)."""
     name = " ".join(body.name.split())
     config = deps.get_config()
-    stored = config.get_preference(TOPIC_NAMES_KEY, [])
-    config.set_preference(TOPIC_NAMES_KEY, topic_finder.store_name(stored, body.ids, name))
+    stored = config.get_preference(graph_topics.TOPIC_NAMES_KEY, [])
+    config.set_preference(graph_topics.TOPIC_NAMES_KEY, topic_finder.store_name(stored, body.ids, name))
     return {"name": name}
 
 
@@ -1567,7 +1453,7 @@ class TopicEditsBody(BaseModel):
 
 
 def _save_edits(edits: dict, was: dict) -> dict:
-    deps.get_config().set_preference(TOPIC_EDITS_KEY, edits)
+    deps.get_config().set_preference(graph_topics.TOPIC_EDITS_KEY, edits)
     return {"edits": edits, "was": was}
 
 
@@ -1576,7 +1462,7 @@ def merge_topics(body: TopicIdsBody) -> dict:
     """Join topics: `ids` is the notes of every topic being joined. Saved as an
     override on top of the worked-out topics (ledger L711, owner 2026-11-12);
     `was` is the state before, which the same `PUT /graph/topics/edits` puts back."""
-    was = topic_finder.clean_edits(deps.get_config().get_preference(TOPIC_EDITS_KEY, {}))
+    was = topic_finder.clean_edits(deps.get_config().get_preference(graph_topics.TOPIC_EDITS_KEY, {}))
     return _save_edits(topic_finder.store_merge(was, body.ids), was)
 
 
@@ -1584,7 +1470,7 @@ def merge_topics(body: TopicIdsBody) -> dict:
 def remove_topic(body: TopicIdsBody) -> dict:
     """Take a topic's notes out of every topic (the notes stay; only the
     grouping goes). Saved like a merge, and undone like one."""
-    was = topic_finder.clean_edits(deps.get_config().get_preference(TOPIC_EDITS_KEY, {}))
+    was = topic_finder.clean_edits(deps.get_config().get_preference(graph_topics.TOPIC_EDITS_KEY, {}))
     return _save_edits(topic_finder.store_remove(was, body.ids), was)
 
 
@@ -1592,7 +1478,7 @@ def remove_topic(body: TopicIdsBody) -> dict:
 def set_topic_edits(body: TopicEditsBody) -> dict:
     """Put the merges and removals back to a given state: Undo, Redo, and the
     reset (both lists empty) that brings the automatic grouping back."""
-    was = topic_finder.clean_edits(deps.get_config().get_preference(TOPIC_EDITS_KEY, {}))
+    was = topic_finder.clean_edits(deps.get_config().get_preference(graph_topics.TOPIC_EDITS_KEY, {}))
     return _save_edits(topic_finder.clean_edits(body.model_dump()), was)
 
 
@@ -1633,7 +1519,7 @@ def topic_summary(body: TopicSummaryBody, session: Session = Depends(get_session
         raise HTTPException(status_code=404, detail="Those notes could not be found.")
     readable = sorted((e for e in rows if not e.is_private), key=lambda e: e.id)
     key = tuple((e.id, str(e.updated_at or e.created_at)) for e in readable)
-    with _cache_lock:
+    with graph_cache.lock:
         hit = _summaries.get(key)
     if hit:
         return {"summary": hit, "source": "model", "cached": True}
@@ -1662,53 +1548,11 @@ def topic_summary(body: TopicSummaryBody, session: Session = Depends(get_session
     if not summary:
         return {"summary": _extractive_summary(session, rows, readable, body.terms), "source": "terms", "cached": False}
     summary = summary[:300]
-    with _cache_lock:
+    with graph_cache.lock:
         _summaries[key] = summary
         while len(_summaries) > SUMMARY_CACHE_MAX:
             _summaries.pop(next(iter(_summaries)))
     return {"summary": summary, "source": "model", "cached": False}
-
-
-_TITLE_WORD = re.compile(r"[^\W\d_][\w'-]{3,}")
-
-
-def _build_topics(session: Session) -> dict:
-    """`entry/topics.build` over the same index as the clusters, with each
-    readable note's tags, entities and title words as the naming terms. A
-    private note is in a topic (its links are not secret) and lends no word."""
-    from tessellate.search.query import STOPWORDS
-
-    index = paths.build(session)
-    terms_of: dict[int, set[tuple[str, str]]] = {}
-    titles: dict[int, str] = {}
-    for entry in index.entries.values():
-        if entry.is_private:
-            continue
-        terms = {("tag", tag.lower()) for tag in _tags_of(entry)}
-        titles[entry.id] = manager_text.plain_label(entry.content, 80)
-        for word in _TITLE_WORD.findall(titles[entry.id].lower()):
-            if word not in STOPWORDS:
-                terms.add(("word", word))
-        terms_of[entry.id] = terms
-    for name, entry_id in graph_layers.entity_name_mentions(session):
-        if entry_id in terms_of and name and name.strip():
-            terms_of[entry_id].add(("entity", name.strip()))
-    found = topic_finder.build(index, terms_of, titles)
-    topic_of = {str(node): topic["id"] for topic in found for node in topic["ids"]}
-    category_of = _category_of(session, index)
-    return {"topics": found, "topic_of": topic_of, "category_of": category_of}
-
-
-def _category_of(session: Session, index) -> dict[str, str]:  # noqa: ANN001
-    """Which category each readable note is filed in (a private note's is not
-    said, nor is "Uncategorised"), for the topic card's "mostly in" line (L11)."""
-    readable = [e for e in index.entries.values() if not e.is_private and e.category_id is not None]
-    names = manager.bulk_category_names(session, readable)
-    return {
-        str(e.id): names[e.category_id]
-        for e in readable
-        if names.get(e.category_id) not in (None, manager.UNCATEGORISED)
-    }
 
 
 def _build_structure(session: Session) -> dict:

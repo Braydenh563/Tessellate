@@ -588,7 +588,7 @@
     } else if (!root.hidden) closeCaptureCard(focused);
     if (captureCard.root.dataset.extras) syncCaptureExtras();
     if (result.queued) {
-      toast(`Saved on this device. It goes into your notebook as soon as the server answers.${draft.due ? " Its reminder was not set: add it once the note is in." : ""}`);
+      toast(`Saved on this device. It goes into your notebook as soon as the app answers.${draft.due ? " Its reminder was not set: add it once the note is in." : ""}`);
       return;
     }
     const slots = draft.due ? { title: draft.title.trim() || captureReminderText(draft), due: new Date(draft.due), recurring: "none" } : null;
