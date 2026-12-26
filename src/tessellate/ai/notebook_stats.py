@@ -44,7 +44,7 @@ from sqlalchemy.orm import Session, aliased
 
 from tessellate.core import first_line
 from tessellate.ai import composer_frame, note_recency, plain_words, spelling, stats_ranked
-from tessellate.ai.recognise_questions import stats_is_subject
+from tessellate.ai.recognise_questions import goes_stale, stats_is_subject
 from tessellate.ai.notebook_filters import _tags_of
 from tessellate.ai.stat_answer import StatAnswer, _plural, _visible
 from tessellate.core.listing import listed
@@ -169,6 +169,11 @@ def _asks(text: str, *patterns: str) -> bool:
     return all(re.search(pattern, text) for pattern in patterns)
 
 
+def _asks_stale(text: str) -> bool:
+    """What has gone untouched; "why does bread go stale" was told that no note had."""
+    return _asks(text, r"stale|forgotten|untouched|abandoned") and not goes_stale(text)
+
+
 def looks_like_a_question_about_the_notebook(message: str) -> bool:
     """Cheap pre-filter: is this worth running the matchers over at all?"""
     text = _despell((message or "").lower())
@@ -186,7 +191,7 @@ def looks_like_a_question_about_the_notebook(message: str) -> bool:
         #: refusing the work" shape, and it was caught by the test for the new
         #: matcher rather than by reading the code.
         or re.search(r"\bwords?\b|word ?count|writ(?:ten|ing)|\bwr(?:ite|ote)\b", text)
-        or re.search(r"stale|forgotten|untouched|abandoned", text)
+        or _asks_stale(text)
         or re.search(r"\b(?:compare|versus|vs\.?)\b.*\b(?:this|last|previous)\s+(?:week|month|year)\b", text)
         or re.search(r"^what (?:are|were) (?:my |the )?(?:main |biggest |top |common |recurring )?(?:themes|topics|subjects|areas)\b", text)
         or stats_is_subject(text)
@@ -1245,6 +1250,6 @@ _LATER_RULES = (
     (lambda t: _asks(t, r"\bwords?\b|word count|wordcount", r"\bhow many|\btotal|\bwritten|\bcount") and not _names_a_thing(t), _word_count),
     (lambda t: _asks(t, r"longest|biggest|largest", r"\bnotes?\b"), _longest_notes),
     (lambda t: _asks(t, r"shortest|smallest", r"\bnotes?\b"), _shortest_notes),
-    (lambda t: _asks(t, r"stale|forgotten|untouched|abandoned|haven.?t (?:looked|touched|opened|read)"), _stale_notes),
+    (lambda t: _asks_stale(t) or _asks(t, r"haven.?t (?:looked|touched|opened|read)"), _stale_notes),
     (lambda t: _asks(t, _TAG_WORDS, r"together|alongside|\bpairs?\b|combination|co-?occur"), _tag_pairs),
 )

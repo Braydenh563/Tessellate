@@ -27,6 +27,8 @@ QUESTION_MAX = 20_000
 MIN_PASSPHRASE = 8
 #: The most notes one sentence changes at once (`ai/set_acts.py`, `ai/commands.py`): more is a clear-out, which has a page of its own.
 CHANGE_MAX = 50
+#: Days a deleted thing can still be brought back (`undo_bin.KEEP_DAYS`; held here, or the Guide's words load the database).
+UNDO_KEEP_DAYS = 14
 #: Chats the sidebar lists for a search (`chat-order.js`).
 CHATS_FOUND = 32
 #: The page's own templates (capture-ask.js `BUILTIN_TEMPLATES`); routes_settings reads this, so the set has one home and no import cycle.
@@ -45,7 +47,7 @@ def _bare(size: str) -> str:
 
 def values() -> dict[str, int | str]:
     """Every limit by name. Imported where it is read: the tables live above this module."""
-    from tessellate.core import embedmodels, embedmodels_table, lantrust, undo_bin, usage
+    from tessellate.core import embedmodels, embedmodels_table, lantrust, usage
 
     default = next(m for m in embedmodels_table.EMBED_MODELS if m.default)
     ollama = next(m for m in embedmodels_table.OLLAMA_EMBED_MODELS if m.name == "nomic-embed-text")
@@ -65,7 +67,7 @@ def values() -> dict[str, int | str]:
         "words_max": WORDS_MAX,
         "word_chars": WORD_CHARS,
         "lan_unused_days": lantrust.UNUSED_DAYS,
-        "undo_keep_days": undo_bin.KEEP_DAYS,
+        "undo_keep_days": UNDO_KEEP_DAYS,
         "unused_days": usage.UNUSED_DAYS,
         "passphrase_min": MIN_PASSPHRASE,
         "search_download": embedmodels.download_words(default),
