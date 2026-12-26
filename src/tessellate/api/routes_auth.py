@@ -37,6 +37,7 @@ from tessellate.core import (
     lantrust,
     netbind,
     pinstore,
+    reminder_notifier,
     reminder_token,
     security,
     sync_state,
@@ -591,7 +592,7 @@ def _password_set(session: Session) -> bool:
 def notebook_open(session: Session, config: ConfigManager) -> bool:
     """Whether a reminder's text may be put on screen without a request: no
     password yet, or a live session (the desktop notifier,
-    `core/reminder_notifier.py`). Sweeping does not touch a token's last use,
+    `core/reminder_notifier.py`, told below). Sweeping does not touch a token's last use,
     so asking never keeps a session alive."""
     if not _password_set(session):
         return True
@@ -1499,3 +1500,4 @@ def _notebook_has_password_now() -> bool:
 
 # The body-size cap and the LAN gate (core/security.py) ask these two.
 security.register_auth(_active_tokens, _notebook_has_password_now)
+reminder_notifier.register_notebook_open(notebook_open)

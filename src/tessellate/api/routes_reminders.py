@@ -12,7 +12,7 @@ from fastapi import APIRouter, Depends, File, Form, HTTPException, Query, Respon
 
 from tessellate.api import bounds, paging, typed_line
 from tessellate.entry import reminder_events
-from tessellate.api.reminder_calendar import ICS_RRULE, calendar_rule, complete_or_refuse, ics_response, ics_time
+from tessellate.api.reminder_calendar import ICS_RRULE, calendar_rule, ics_response, ics_time
 from tessellate.entry.reminder_detail_schemas import DetailIn
 from tessellate.entry.schemas import not_blank
 from pydantic import BaseModel, Field, model_validator
@@ -626,11 +626,7 @@ def complete_reminder(
             "reminder": _to_out(session, reminder),
         })
     was = reminder.due_at.isoformat()
-    complete_or_refuse(session, reminder, tz_offset_minutes)
-    session.commit()
-    adapt_answers_use.acted(session, reminder.entry_id, "done", tz_offset_minutes)
-    if reminder.done:
-        reminders.tick_its_task(session, reminder)
+    reminders.complete(session, reminder, tz_offset_minutes)
     return {**_to_out(session, reminder), "was_due_at": was}
 
 
@@ -667,13 +663,11 @@ def act_from_notification(
         raise HTTPException(status_code=401, detail="That notification can no longer do this.")
     reminder = reminders.writable(session, reminder_id)
     if body.action == "done":
-        complete_or_refuse(session, reminder, body.tz_offset_minutes)
+        reminders.complete(session, reminder, body.tz_offset_minutes)  # as Done in the app does
     else:
         reminder_repo.snooze(session, reminder, ring_times.snooze())
-    session.commit()
-    adapt_answers_use.acted(session, reminder.entry_id, body.action, body.tz_offset_minutes)
-    if reminder.done:
-        reminders.tick_its_task(session, reminder)  # as Done in the app does
+        session.commit()
+        adapt_answers_use.acted(session, reminder.entry_id, body.action, body.tz_offset_minutes)
     #: The note's id and none of its words: an open page draws that card again.
     return {"ok": True, "action": body.action, **({"entry_id": reminder.entry_id} if reminder.entry_id else {})}
 

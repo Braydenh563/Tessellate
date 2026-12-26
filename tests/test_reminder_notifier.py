@@ -302,3 +302,13 @@ def test_done_from_a_notification_completes_without_the_route_query_default(clie
     made = client.post("/reminders", json={"text": "ring", "due_at": "2099-01-01T09:00:00"}).json()
     rn.apply_action(made["id"], "done")
     assert client.get("/reminders").json()[0]["done"] is True
+
+
+def test_the_notifier_asks_the_sign_in_routes_and_takes_no_answer_as_locked(app_state, session, monkeypatch):
+    """Nobody registered (a process that never built the app) is a locked notebook, not an open one."""
+    from tessellate.api import routes_auth
+
+    assert rn._hooks["notebook_open"] is routes_auth.notebook_open
+    assert rn._notebook_open(session) is True  # no password yet
+    monkeypatch.delitem(rn._hooks, "notebook_open")
+    assert rn._notebook_open(session) is False
