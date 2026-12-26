@@ -565,9 +565,8 @@
   //: The built-in figure (the character interface's `figure()`): the head
   //: mark over a body in its own two colours, in the companion's 64 by 92
   //: box.
-  function nameCharacterFigure(seed, expr = "") {
-    const figure = document.createElement("span");
-    figure.className = "nm-figure nm-live";
+  //: `stage` ("draw", then "cut") readies the picture and gives nothing back (`nameMarkCompose`).
+  function nameCharacterFigure(seed, expr = "", stage = "") {
     const own = JSON.stringify(nameMarkOwnFor(seed) || {});
     const draw = () => {
       kst.nameCharacterExpression = expr;
@@ -577,7 +576,11 @@
         kst.nameCharacterExpression = "";
       }
     };
-    figure.appendChild(nameMarkCompose(`fig|${seed}|${own}|${nameMarkLookLean() || ""}|${expr}`, draw, { parts: NM_FIGURE_PARTS, pad: 24, size: NMB_W, height: NMB_H }));
+    const face = nameMarkCompose(`fig|${seed}|${own}|${nameMarkLookLean() || ""}|${expr}`, draw, { parts: NM_FIGURE_PARTS, pad: 24, size: NMB_W, height: NMB_H, stage });
+    if (!face) return null;
+    const figure = document.createElement("span");
+    figure.className = "nm-figure nm-live";
+    figure.appendChild(face);
     return figure;
   }
 
