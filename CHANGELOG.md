@@ -10,6 +10,7 @@ below). Versioning is `0.x` while the app stabilises.
 - Links: where several notes start with the same words, a `[[link]]` is stored for the one a click opens (pinned, then newest), not the oldest.
 ## [Unreleased]
 
+- Links with an icon leave a small gap before their words ("What can you change?" on a new chat); the two touched.
 - Chat: "file my note under Work", "pin my note" or "tag the note health" uses the note you attached, and asks which note you mean when none is. It looked for a note about the word "my" or "note" and said there was none.
 - Models: when the search model can't be switched, the message says why. It said only that it had failed, with the reason left in the logs.
 - Viewer: two fingers on a PDF zoom its pages. On a phone the pinch enlarged the whole app and left the PDF at 100%.

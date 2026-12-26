@@ -2358,6 +2358,10 @@ label.setting-check,
 :is(.linklike, .link-button) > .ph {
   display: inline-block;
 }
+/* No flex gap in a link, so its icon brings its own: it stood 0px from the words. */
+:is(.linklike, .link-button) > .ph-lead {
+  margin-inline-end: 0.35em;
+}
 
 /* A badge sitting *in* a sentence, rather than in a row of its own. In a row
    the parent's `gap` spaces it; in prose there is no gap, so two chips or a
