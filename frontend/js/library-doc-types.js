@@ -81,7 +81,7 @@
 //: `of` is the whole when a search or a filter has narrowed it: "3 of 20 documents". With none it is the plain name:
 //: the empty state under it says there are none (DESIGN.md, Page anatomy 5).
 nounCount.dock = function (dock, n, one, many = `${one}s`, of = n) {
-  const title = document.querySelector(`.dock[data-dock-name="${dock}"] .dock-identity h2`);
+  const title = document.querySelector(`:is(.dock[data-dock-name="${dock}"] .dock-identity, div > [data-of="${dock}"]) > h2`);
   if (!title) return;
   title.textContent = n < of ? `${n} of ${nounCount(of, one, many)}` : n ? nounCount(n, one, many) : many[0].toUpperCase() + many.slice(1);
   if (n < of) announce(title.textContent, { settle: 600, once: true });

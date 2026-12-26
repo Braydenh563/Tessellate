@@ -123,7 +123,7 @@ blend.borrow = (node) => {
   return node;
 };
 blend.giveBack = () => {
-  for (const [node, home] of blend.homes) if (node.closest(".blend-line, .blend-parts, .blend-side, .blend-foot, .blend-busy")) home.replaceWith(node); else home.remove();
+  for (const [node, home] of blend.homes) if (node.closest(".blend-line, .blend-parts, .blend-side, .blend-foot, .blend-busy, .blend-seek, .dock-menu-list, #timeline-daystrip, #graph-card .dock-find")) home.replaceWith(node); else home.remove();
   blend.homes.clear();
 };
 blend.button = (icon, word, act, cls = "") => {
@@ -131,6 +131,120 @@ blend.button = (icon, word, act, cls = "") => {
   b.type = "button";
   b.addEventListener("click", act);
   return b;
+};
+//: **The bar says where you are and the ways to see it; at its end stand one ⋯, one Find and one main button.** What
+//: looks through a page stands at the head of the page, always top left. Nothing is made here: each page's own controls
+//: are set in these places, and go home when the window is a phone.
+blend.bar = (line) => {
+  const here = blend.el("div", "blend-here");
+  const tools = blend.el("div", "blend-tools");
+  const set = (slot, key, ...nodes) => {
+    const group = blend.el("div");
+    group.dataset.of = key;
+    slot.append(group);
+    group.append(...nodes.filter(Boolean).map(blend.borrow));
+    return group;
+  };
+  const show = (key) => {
+    for (const slot of [here, tools]) for (const group of slot.children) group.classList.toggle("is-here", group.dataset.of === key);
+  };
+  //: The page's one menu: its own where it has one, else one like it.
+  const menuOf = (dock) => {
+    const own = dock.dataset.dockName === "timeline" ? $("timeline-options-menu") : dock.querySelector(".dock-actions > .dock-more");
+    if (own) return own;
+    const more = blend.el("details", "doc-dock-menu dock-menu dock-more is-made", blend.el("summary", "ghost small icon-only doc-dock-menu-btn", blend.el("i", "ph ph-dots-three")), blend.el("div", "doc-dock-menu-list dock-menu-list"));
+    more.firstChild.title = more.firstChild.ariaLabel = "More";
+    return more;
+  };
+  //: A button in words is a row of the menu, never a neighbour of pictures.
+  const row = (list, b) => {
+    const last = list.querySelector(".blend-ask-help");
+    if (last) last.before(blend.borrow(b)); else list.append(blend.borrow(b));
+    if (b.id === "library-docs-today") b.append(blend.el("span", "is-made", "'s document"));
+    b.dataset.was = b.className;
+    b.className = `doc-dock-menu-item${b.classList.contains("hidden") ? " hidden" : ""}`;
+    if (!b.textContent.trim()) b.append(blend.el("span", "is-made", ` ${b.ariaLabel || b.title}`));
+  };
+  //: In a menu a choice says what it chooses, on the line above it.
+  const said = (list) => {
+    for (const s of list.querySelectorAll("select")) {
+      if (s.closest(".dock-menu-section")) continue;
+      const word = s.id === "timeline-year" ? "Year" : (s.ariaLabel || s.title).replace(/^(Sort|Group) .*/, "$1 by").replace(/^Which (\w+) to show$/, "Show");
+      const label = blend.el("span", "is-made muted dock-menu-label", word);
+      label.ariaHidden = "true"; // the choice has its own name
+      (s.closest(".select-shell") || s).before(label);
+    }
+  };
+  const find = { library: () => blend.two.matches && document.querySelector(".blend-side"), reminders: () => [...document.querySelectorAll(".reminders-rail")].find((rail) => rail.offsetWidth), timeline: () => document.querySelector(".timeline-daystrip-head") };
+  const take = (dock, tab) => {
+    const key = (dock.dataset.bar = dock.dataset.dockName);
+    //: Whatever a narrow bar had folded away comes out first, so the same things are always in the same places.
+    Object.assign(dock.style, { position: "absolute", width: "4000px" });
+    fitDock(dock);
+    dock.removeAttribute("style");
+    const part = (name) => dock.querySelector(`:scope > .${name}`);
+    const help = dock.querySelector(".graph-help-toggle");
+    const more = menuOf(dock);
+    const list = more.querySelector(".dock-menu-list");
+    const views = part("dock-arrange");
+    set(here, key, ...[...(part("dock-identity")?.children || [])].filter((n) => n !== help), ...(tab === "library" || !views ? [] : [...views.children].filter((n) => n !== more && n.id !== "graph-people-group" && !n.querySelector?.("#graph-people-group"))));
+    const kept = ["timeline-jump-today", "graph-options-toggle"];
+    const rest = [...(part("dock-actions")?.children || [])].filter((n) => n !== more && n !== help && !kept.includes(n.id));
+    const group = set(tools, key, ...rest.filter((n) => n.tagName !== "BUTTON"), more);
+    if (views?.children.length) list.prepend(blend.borrow(views));
+    views?.classList.add("dock-arrange-folded");
+    for (const b of rest) if (b.tagName === "BUTTON") row(list, b);
+    //: "What is this page?" is the menu's last row; the button it presses stands unseen on the menu's opener.
+    if (help) {
+      list.append(blend.button("question ph-lead", "Help with this page", () => setTimeout(() => help.click()), "doc-dock-menu-item blend-ask-help"));
+      group.append(blend.borrow(help));
+      help.classList.add("is-under");
+    }
+    const to = find[tab]?.();
+    if (to && part("dock-find")) {
+      const box = blend.el("div", "blend-seek");
+      box.dataset.of = key;
+      box.append(blend.borrow(part("dock-find")));
+      to.prepend(box);
+    }
+    if (tab === "timeline") {
+      const dots = blend.el("i", "ph ph-dots-three is-made dock-more");
+      more.querySelector("summary").prepend(dots);
+      $("timeline-days-later").after(blend.borrow($("timeline-jump-today")));
+      const year = $("timeline-year").closest(".select-shell") || $("timeline-year");
+      list.prepend(blend.borrow(year));
+    }
+    if (tab === "graph") part("dock-find").append(blend.borrow($("graph-options-toggle")));
+    said(list);
+    dock.classList.toggle("is-on-bar", tab !== "graph" && Boolean(to));
+  };
+  //: A button a page adds later, beside its menu, is a row of the menu too.
+  blend.watch(tools, { childList: true, subtree: true }, () => {
+    for (const b of tools.querySelectorAll(":scope > div > button:not(.graph-help-toggle)")) row(b.parentElement.querySelector(".dock-menu-list"), b);
+  });
+  return {
+    slots: [here, tools],
+    //: Home again: the groups are empty once `blend.giveBack` has run.
+    clear() {
+      for (const group of document.querySelectorAll(".blend-here > div, .blend-tools > div, .blend-seek")) group.remove();
+      for (const extra of document.querySelectorAll(".blend-ask-help, .dock-more.is-made, .dock-menu-list .is-made")) extra.remove();
+      for (const b of document.querySelectorAll("button[data-was]")) (b.className = b.dataset.was), delete b.dataset.was;
+      for (const views of document.querySelectorAll(".dock[data-bar] > .dock-arrange-folded")) views.classList.remove("dock-arrange-folded");
+      for (const help of document.querySelectorAll(".graph-help-toggle.is-under")) help.classList.remove("is-under");
+      for (const dock of document.querySelectorAll(".dock[data-bar]")) dock.classList.remove("is-on-bar"), delete dock.dataset.bar;
+    },
+    place(tab) {
+      const kind = document.querySelector("#library-subtabs > .active")?.getAttribute("aria-controls");
+      const page = { library: `#${kind}`, reminders: "#reminder-list-card", timeline: "#tab-timeline", graph: "#graph-card" }[tab];
+      const dock = page && [...document.querySelectorAll(`${page} .dock[data-dock-name]`)].find((d) => !d.closest("#wb-canvas-view"));
+      //: A page of the Library is chosen before it is shown: measured, and set, once it is.
+      if (dock && !dock.dataset.bar && !dock.parentElement.offsetWidth) return void (line.dataset.of = "", show(""), setTimeout(() => dock.parentElement.offsetWidth && blend.shell.place(), 60));
+      if (dock && !dock.dataset.bar) take(dock, tab);
+      show(dock?.dataset.bar);
+      for (const box of document.querySelectorAll(".blend-seek")) box.classList.toggle("is-here", box.dataset.of === dock?.dataset.bar);
+      line.dataset.of = dock?.dataset.bar || "";
+    },
+  };
 };
 blend.quick = (row, rule) => {
   for (const link of document.querySelectorAll("#dash-quicklinks .quick-link")) row(link.querySelector("i")?.className || "", (link.querySelector(".quick-link-label") || link).textContent.trim(), link);
@@ -170,6 +284,7 @@ blend.shell = () => {
     if (document.body.classList.contains("settings-open") && e.target.closest('[role="tab"]')) $("settings-close").click();
   });
   const side = blend.side();
+  const bar = blend.bar(line);
   const everyKind = blend.shell.all(side, "Every kind of thing");
   const everyPart = blend.shell.all($("notes-subtabs"), "Every part of Notes");
   blend.shell.place = () => {
@@ -190,6 +305,7 @@ blend.shell = () => {
     const node = at?.closest(".menu-wrap, .split-button, .doc-dock-menu") || at;
     if (node && node.parentElement !== main) main.append(blend.borrow(node)), (node.dataset.main = here);
     for (const kid of main.children) kid.classList.toggle("is-here", kid.dataset.main === here || (kid === own && ![...main.children].some((k) => k.dataset.main === here)));
+    bar.place(tab);
     document.documentElement.style.setProperty("--line-end", `${find.offsetWidth + main.offsetWidth + everyPart.offsetWidth + 32}px`);
     if (tab === "notes") blend.shell.show(document.querySelector("#notes-subtabs > .active"), parts);
   };
@@ -201,10 +317,11 @@ blend.shell = () => {
   blend.shell.fit = () => {
     const wide = blend.wide.matches;
     blend.giveBack();
+    bar.clear();
     everyPart.remove();
     everyKind.remove();
     if (wide) {
-      line.append(title, everyPart, find, main);
+      line.append(title, bar.slots[0], everyPart, bar.slots[1], find, main);
       parts.append(blend.borrow($("notes-subtabs")));
       busy.append(...["status-task", "status-timer", "status-activity"].map($).filter(Boolean).map(blend.borrow));
       foot.prepend(blend.borrow($("notif-btn").closest(".notif-wrap")));
@@ -228,7 +345,7 @@ blend.shell = () => {
   for (const id of ["library-subtabs", "notes-subtabs"]) blend.watch($(id), { ...parted, subtree: true }, () => blend.shell.place());
   for (const part of [document.body, $("library-view-whiteboard"), $("wb-canvas-view")]) part && blend.watch(part, parted, () => blend.shell.place());
   //: A frame later, once the app's own watchers of the same width have moved what is theirs.
-  for (const query of [blend.wide, blend.two]) query.addEventListener("change", () => afterFrames(blend.shell.fit, 1));
+  for (const query of [blend.wide, blend.two, matchMedia("(min-width: 1100px)")]) query.addEventListener("change", () => afterFrames(blend.shell.fit, 1));
   blend.two.addEventListener("change", () => afterFrames(blend.note.turn, 2));
 };
 //: **A row longer than the phone has its whole list behind one press**, at the row's end, so nothing is found only by sliding.
@@ -260,7 +377,10 @@ blend.docHead = () => {
     main.classList.toggle("is-at-head", Boolean(said && head.getBoundingClientRect().bottom > $("doc-panes").getBoundingClientRect().top + 8));
   };
   main.addEventListener("scroll", () => resizeNextFrame(read), { capture: true, passive: true });
-  blend.watch(page, { childList: true, subtree: true }, () => setTimeout(read, 60)); // the name is set after the page is
+  //: The name is set after the page is, and the first line of a page being written is the editor's.
+  let soon = 0;
+  const later = () => (clearTimeout(soon), (soon = setTimeout(() => resizeNextFrame(read), 90)));
+  for (const pane of [page, $("doc-editor")]) if (pane) blend.watch(pane, { childList: true, subtree: true }, later);
   $("doc-panes") && blend.watch($("doc-panes"), { attributes: true, attributeFilter: ["class"] }, () => resizeNextFrame(read));
 };
 blend.phoneHead = () => {
@@ -311,7 +431,10 @@ blend.side = () => {
     side.classList.toggle("has-kind", libraryKind !== "all" && all.classList.contains("active"));
     blend.shell.place?.();
   });
-  for (const field of document.querySelectorAll("#tab-library .dock-search input, #tab-reminders .dock-search input")) field.placeholder = "Search";
+  //: A page's own box names what it looks through; the one in the corner looks through everything.
+  for (const [of, name] of [["library", "Search"], ["reminders", "Search reminders"], ["timeline", "Search"]]) {
+    for (const field of document.querySelectorAll(`#tab-${of} .dock-search input`)) field.placeholder = blend.wide.matches ? name : "Search";
+  }
   return side;
 };
 
@@ -331,16 +454,19 @@ blend.menu = (opener, fill, foot = "") => {
   for (const line of menu.querySelectorAll(".menu-sep")) line.replaceWith(document.createElement("hr"));
   //: The app's Escape closes its own menus, and keeps the popover from closing itself.
   menu.addEventListener("keydown", (e) => e.key === "Escape" && menu.hidePopover());
-  menu.addEventListener("toggle", (e) => e.newState === "closed" && (menu.remove(), opener.setAttribute("aria-expanded", "false"), opener.focus()));
+  menu.addEventListener("toggle", (e) => e.newState === "closed" && (menu.remove(), opener.setAttribute("aria-expanded", "false"), document.activeElement === document.body && opener.focus()));
   if (foot && matchMedia("(hover: hover)").matches) menu.append(blend.el("p", "blend-menu-foot", foot));
   document.body.append(menu);
   menu.showPopover();
   opener.setAttribute("aria-expanded", "true");
   const r = opener.getBoundingClientRect();
-  if (r.left < 200) Object.assign(menu.style, { left: `${r.right + 8}px`, bottom: `${Math.max(12, Math.min(innerHeight - r.bottom, innerHeight - 12 - menu.offsetHeight))}px`, top: "auto", right: "auto", transformOrigin: "bottom left" });
+  const low = innerHeight - r.bottom < 200 && !(blend.wide.matches && r.left < 92);
+  const left = r.left < innerWidth / 2;
+  if (low) Object.assign(menu.style, { top: "auto", bottom: `${innerHeight - r.top + 6}px`, left: left ? `${r.left}px` : "auto", right: left ? "auto" : `${Math.max(8, innerWidth - r.right)}px`, transformOrigin: left ? "bottom left" : "bottom right" });
+  else if (r.left < 200) Object.assign(menu.style, { left: `${r.right + 8}px`, bottom: `${Math.max(12, Math.min(innerHeight - r.bottom, innerHeight - 12 - menu.offsetHeight))}px`, top: "auto", right: "auto", transformOrigin: "bottom left" });
   else Object.assign(menu.style, { right: `${innerWidth - r.right}px`, top: `${r.bottom + 6}px`, left: "auto", bottom: "auto", transformOrigin: "top right" });
   //: A window as short as a phone on its side, or zoomed twice: the menu scrolls and stays whole.
-  menu.style.maxHeight = r.left < 200 ? `${innerHeight - 24}px` : `${innerHeight - r.bottom - 18}px`;
+  menu.style.maxHeight = low ? `${r.top - 18}px` : r.left < 200 ? `${innerHeight - 24}px` : `${innerHeight - r.bottom - 18}px`;
   menu.querySelector('button:not([aria-disabled="true"])')?.focus();
 };
 //: Everything the two bars held as a picture, by its name.
@@ -1478,6 +1604,36 @@ blend.cited = (e) => {
   for (const b of msg.querySelectorAll(".blend-source")) b.classList.toggle("is-cited", on && b.dataset.number === number);
   for (const c of msg.querySelectorAll(".answer-citation-link")) c.classList.toggle("is-cited", on && c.textContent.trim() === number);
 };
+//: **The box you ask in**: what goes into the message is added from the left, who answers it and Send are at the right.
+//: The app's own buttons do the work and stand unseen under the button that offers them, so what they open opens there.
+blend.asking = () => {
+  const bar = document.querySelector(".chat-dock-bar");
+  if (!bar) return;
+  const web = $("web-search-toggle");
+  const add = blend.button("plus", "Add to the message", () => blend.menu(add, (row) => {
+    row("ph ph-paperclip", "Attach a note or a file", $("attach-note"));
+    row("ph ph-lightning", "Run a skill", $("chat-skills-btn"));
+    row("ph ph-compass", "Plan it first", $("chat-plan"));
+    row("ph ph-smiley", "Emoji or symbol", $("chat-emoji"));
+    row("ph ph-globe", web.getAttribute("aria-pressed") === "true" ? "Stop searching the web" : "Search the web too", web);
+  }), "blend-ask-add");
+  const modes = [...document.querySelectorAll("#chat-mode-seg > button")];
+  const who = blend.button("caret-down", "", () => blend.menu(who, (row, rule) => {
+    for (const mode of modes) row(mode.classList.contains("active") ? "ph ph-check" : "", mode.dataset.chatMode === "agent" ? "Agent, can use tools" : "Ask, from your notes", mode);
+    rule();
+    row("ph ph-user-circle", document.querySelector("#chat-voice-pill .chat-voice-words")?.textContent.replace(" · ", ", ") || "Voice and length", $("chat-voice-pill"));
+    row("ph ph-gear", "More chat options", $("chat-dock-more-btn"));
+  }), "blend-ask-who");
+  for (const b of [add, who]) b.setAttribute("aria-haspopup", "menu");
+  add.title = "Add to the message";
+  who.title = "Who answers, and how";
+  const said = () => (who.querySelector("span").textContent = modes.find((m) => m.classList.contains("active"))?.textContent.trim() || "Ask");
+  blend.watch($("chat-mode-seg"), { attributes: true, subtree: true, attributeFilter: ["class"] }, said);
+  said();
+  bar.prepend(add);
+  $("chat-send").before(who, $("mic-chat"));
+  bar.append($("chat-emoji"));
+};
 //: **A new chat opens with a question for each subject**, asked of the note you last wrote there: it shows what can be
 //: asked and what the notebook holds, with nothing to read first. With no notes yet, the app's own starters stand.
 blend.starts = async (empty) => {
@@ -1512,6 +1668,7 @@ blend.chat = () => {
   const list = $("chat-messages");
   if (!list || blend.chat.on) return;
   blend.chat.on = true;
+  blend.asking();
   document.querySelector('.phone-sidebar-opener[aria-controls="chat-sidebar"]')?.append(blend.el("span", "blend-chats", "Your chats"));
   let soon = 0;
   const seen = new IntersectionObserver(([on]) => {

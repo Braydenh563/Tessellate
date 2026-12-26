@@ -2501,9 +2501,6 @@
     padding-left: 1.75rem;
     background: var(--ground);
   }
-  :root[data-design="blend"] .blend-title {
-    margin-right: auto;
-  }
   :root[data-design="blend"] body[data-tab="notes"] .blend-title {
     visibility: hidden;
   }
@@ -6606,15 +6603,6 @@
     width: auto;
   }
 }
-/* A page with a search of its own has that one box: Find anything keeps its glass and its keys beside it. */
-@media (min-width: 1100px) {
-  :root[data-design="blend"] body:is([data-tab="library"], [data-tab="reminders"], [data-tab="timeline"], [data-tab="graph"]) .blend-find {
-    width: auto;
-  }
-  :root[data-design="blend"] body:is([data-tab="library"], [data-tab="reminders"], [data-tab="timeline"], [data-tab="graph"]) .blend-find > :not(i, kbd) {
-    display: none;
-  }
-}
 /* The add button beside the box waits, quiet, until there is something in the box to add. */
 :root[data-design="blend"] #reminder-magic-row:has(> #reminder-magic:placeholder-shown) > #reminder-magic-add {
   background: color-mix(in srgb, var(--ink) 7%, transparent);
@@ -7245,17 +7233,22 @@
   }
 }
 /* === one box to ask in ================================================================================================ */
-/* The words and what goes with them share one edge; the tools are quiet until the pointer is on them. */
+/* The words and what goes with them share one edge: what you add at the left, who answers and Send at the right. */
 :root[data-design="blend"] .chat-dock {
   gap: 0;
 }
 :root[data-design="blend"] .chat-dock > .chat-composer,
 :root[data-design="blend"] .chat-dock > .chat-composer:focus-within {
+  padding: 0.35rem 0.5rem 0;
   border-bottom: 0;
   border-radius: var(--radius) var(--radius) 0 0;
   box-shadow: none;
 }
 :root[data-design="blend"] .chat-dock > .chat-dock-bar {
+  position: relative;
+  flex-wrap: nowrap;
+  gap: 0.25rem;
+  margin-top: 0;
   padding: 0 0.35rem 0.35rem;
   background: var(--field, transparent);
   border: 1px solid color-mix(in srgb, var(--ink) 50%, transparent);
@@ -7265,14 +7258,53 @@
 :root[data-design="blend"] .chat-dock:has(.chat-composer:focus-within) > .chat-dock-bar {
   border-color: var(--ink);
 }
-:root[data-design="blend"] .chat-dock-bar button:not(#chat-send, .active) {
+:root[data-design="blend"] .chat-dock-bar > .chat-dock-controls {
+  display: flex;
+  flex: 1 1 auto;
+  min-width: 0;
+}
+/* Each stands unseen where the button that offers it stands, so what it opens opens there. */
+:root[data-design="blend"] .chat-dock-bar :is(#attach-note, #chat-skills-btn, #chat-plan, #chat-emoji, #chat-mode-seg, #chat-voice-pill, #chat-dock-more-btn):not(#glide),
+:root[data-design="blend"] .chat-dock-bar #web-search-toggle:not([aria-pressed="true"]) {
+  position: absolute;
+  bottom: 0.35rem;
+  left: 0.35rem;
+  visibility: hidden;
+}
+:root[data-design="blend"] .chat-dock-bar :is(#chat-mode-seg, #chat-voice-pill, #chat-dock-more-btn):not(#glide) {
+  right: 8rem;
+  left: auto;
+}
+:root[data-design="blend"] .chat-dock-bar :is(.note-picker, .chat-dock-more, .chat-voice-slot, .chat-tool-group) {
+  position: static;
+}
+:root[data-design="blend"] .chat-dock-bar :is(.blend-ask-add, #mic-chat):not(#glide) {
+  flex: none;
+  width: var(--target-min);
+  min-width: 0;
+  padding: 0;
+}
+:root[data-design="blend"] .chat-dock-bar .blend-ask-add > span {
+  position: absolute;
+  width: 1px;
+  white-space: nowrap;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+:root[data-design="blend"] .chat-dock-bar :is(.blend-ask-add, #mic-chat):not(#glide) > i {
+  display: block;
+  font-size: 1.25rem;
+}
+:root[data-design="blend"] .chat-dock-bar .blend-ask-who:not(#glide) {
+  display: inline-flex;
+  flex: none;
+  flex-direction: row-reverse;
+  gap: 0.35rem;
+}
+:root[data-design="blend"] .chat-dock-bar .blend-ask-who:not(#glide) > i {
+  display: block;
   color: var(--muted);
-}
-:root[data-design="blend"] .chat-dock-bar button:not(#chat-send, .active):is(:hover, :focus-visible, [aria-pressed="true"], [aria-expanded="true"]) {
-  color: var(--ink);
-}
-:root[data-design="blend"] #chat-mode-seg#chat-mode-seg {
-  overflow: visible;
+  font-size: 0.85rem;
 }
 :root[data-design="blend"] .chat-dock > #chat-offline {
   margin-top: 0.4rem;
@@ -7282,26 +7314,234 @@
   color: var(--accent-text);
   font-style: normal;
 }
-:root[data-design="blend"] .chat-dock > .chat-dock-bar {
-  margin-top: 0;
-}
-/* The way to every chat stands under the list it finishes, at the list's own edge. */
-:root[data-design="blend"] #chat-sidebar .chat-all-link {
-  justify-content: start;
-}
 @media (max-width: 599.98px) {
-  :root[data-design="blend"] .chat-dock-bar button:not(#chat-send).ghost,
-  :root[data-design="blend"] .chat-dock-bar #chat-mode-seg > button {
-    padding-inline: 0.4rem;
-  }
-  :root[data-design="blend"] .chat-dock > .chat-dock-bar {
-    gap: 0 0.125rem;
-  }
   :root[data-design="blend"] #tab-chat .chat-toolbar.dock {
     margin: 0 -0.75rem -0.75rem;
     padding: 0;
   }
   :root[data-design="blend"] #chat-messages > .msg.user + .msg.assistant {
     margin-top: -0.5rem;
+  }
+}
+/* The way to every chat stands under the list it finishes, at the list's own edge. */
+:root[data-design="blend"] #chat-sidebar > .conv-browse-all {
+  justify-content: start;
+}
+/* A count follows the name it counts, here as in every other list. */
+:root[data-design="blend"] .timeline-bucket-head > .timeline-bucket-count.timeline-bucket-count {
+  margin-inline: 0.5rem auto;
+}
+
+/* === one bar =========================================================================================================
+   Every page is under the same line: its name and the ways to see it at the left; one ⋯, one Find, one main button at the
+   right. What looks through the page is at the top left of the page itself. */
+:root[data-design="blend"] :is(.blend-here, .blend-tools, .blend-here > div, .blend-tools > div) {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+}
+:root[data-design="blend"] .blend-here > div {
+  gap: 0.75rem;
+}
+:root[data-design="blend"] :is(.blend-here, .blend-tools, .blend-seek) > div:not(.is-here):not(.dock-find),
+:root[data-design="blend"] .blend-seek:not(.is-here),
+:root[data-design="blend"] .dock.is-on-bar.is-on-bar {
+  display: none;
+}
+:root[data-design="blend"] .blend-tools {
+  position: relative;
+  margin-left: auto;
+}
+:root[data-design="blend"] .blend-tools .is-under {
+  position: absolute;
+  right: 0;
+  visibility: hidden;
+}
+:root[data-design="blend"] .blend-here :is(h2, .dock-chip):not(#glide) {
+  margin: 0;
+  padding: 0;
+  background: none;
+  border: 0;
+  color: var(--muted);
+  font-size: var(--text-base);
+  font-weight: 400;
+  white-space: nowrap;
+}
+:root[data-design="blend"] .blend-here :is(h2, .dock-chip) strong {
+  color: inherit;
+  font-weight: inherit;
+}
+@media (min-width: 1100px) {
+  :root[data-design="blend"] body:is([data-tab="library"], [data-tab="reminders"], [data-tab="timeline"], [data-tab="graph"]) > .blend-line {
+    left: var(--rail);
+    padding-left: 1.75rem;
+    background: var(--ground);
+    border-bottom: 1px solid var(--line);
+  }
+  :root[data-design="blend"] body:is([data-tab="library"], [data-tab="reminders"], [data-tab="timeline"], [data-tab="graph"]) > .blend-line > .blend-title {
+    display: block;
+  }
+  :root[data-design="blend"] :is(#tab-library, #tab-reminders, #tab-timeline, #tab-graph):not(#glide) {
+    padding-top: var(--bar);
+  }
+  :root[data-design="blend"] .blend-side {
+    top: var(--bar);
+  }
+  :root[data-design="blend"] :is(#graph-card, #tab-timeline > .card, .reminders-rail):not(#glide) {
+    height: calc(100dvh - var(--bar));
+  }
+}
+@media (min-width: 820px) {
+  :root[data-design="blend"] .blend-side > .blend-seek,
+  :root[data-design="blend"] .reminders-rail > .blend-seek {
+    margin-bottom: 0.75rem;
+  }
+  :root[data-design="blend"] .blend-seek > .dock-find {
+    display: flex;
+    flex-wrap: nowrap;
+    align-items: center;
+    gap: 0.25rem;
+    width: auto;
+  }
+  :root[data-design="blend"] .blend-seek .dock-search {
+    flex: 1 1 5rem;
+    width: auto;
+    min-width: 0;
+  }
+  :root[data-design="blend"] .blend-side > .blend-seek .doc-dock-menu-btn :is(.dock-word, .dock-menu-caret) {
+    position: absolute;
+    width: 1px;
+    white-space: nowrap;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+}
+@media (min-width: 600px) {
+  :root[data-design="blend"] .blend-here > [data-of="reminders"] > h2,
+  :root[data-design="blend"] .timeline-daystrip-name,
+  :root[data-design="blend"] #timeline-options-menu .timeline-options-word,
+  :root[data-design="blend"] #timeline-options-menu .dock-menu-caret {
+    position: absolute;
+    width: 1px;
+    white-space: nowrap;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  :root[data-design="blend"] .blend-here .seg {
+    align-items: center;
+    margin: 0;
+  }
+  :root[data-design="blend"] .blend-here .seg > button > i {
+    display: none;
+  }
+  /* What looks through a page is quiet until it is used. */
+  :root[data-design="blend"] .blend-seek .dock-search:not(#glide) {
+    max-width: none;
+    background: color-mix(in srgb, var(--ink) 7%, transparent);
+    border-color: transparent;
+    box-shadow: none;
+  }
+  :root[data-design="blend"] .blend-seek .dock-search:not(#glide):focus-within {
+    border-color: var(--ink);
+  }
+  :root[data-design="blend"] .blend-seek .search-field-input:not(#glide) {
+    background: none;
+    border: 0;
+  }
+  :root[data-design="blend"] :is(.blend-seek, .blend-tools) .doc-dock-menu-btn:not(#glide) {
+    border-color: transparent;
+    box-shadow: none;
+  }
+  :root[data-design="blend"] #timeline-options-menu > summary > i:not(.ph-dots-three) {
+    display: none;
+  }
+  :root[data-design="blend"] :is(.blend-seek, .blend-tools) .doc-dock-menu-btn:not(#glide):not(:hover) {
+    background: none;
+  }
+  :root[data-design="blend"] .blend-here .select-opener:not(#glide) {
+    width: auto;
+    background: none;
+    border-color: transparent;
+    box-shadow: none;
+    font-weight: 500;
+  }
+  :root[data-design="blend"] .blend-here .select-opener:not(#glide):hover {
+    background: color-mix(in srgb, var(--ink) 7%, transparent);
+  }
+  :root[data-design="blend"] :is(.library-view-section, #reminder-list-card):not(#glide) {
+    padding-top: 0.75rem;
+  }
+}
+@media (min-width: 1100px) {
+  /* The map's own search and what it shows stand on it, at the corner every page looks through itself from. */
+  :root[data-design="blend"] #graph-card#graph-card .graph-overlay > .dock {
+    align-items: center;
+    min-height: 0;
+    padding: 0.75rem 0 0;
+  }
+  :root[data-design="blend"] #graph-card .graph-overlay > .dock > :not(.dock-find) {
+    display: none;
+  }
+  :root[data-design="blend"] #graph-card .dock-find {
+    gap: 0.25rem;
+  }
+}
+@media (min-width: 600px) {
+  :root[data-design="blend"] .dock-find > #graph-options-toggle > .graph-options-word {
+    position: absolute;
+    width: 1px;
+    white-space: nowrap;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+}
+@media (min-width: 600px) {
+  :root[data-design="blend"] .dock-menu-list > .dock-arrange-folded:not(#glide) {
+    display: grid;
+    gap: 0.5rem;
+    padding: 0.5rem 0.75rem;
+  }
+}
+@media (min-width: 600px) {
+  :root[data-design="blend"] .dock-menu-list > .is-made.dock-menu-label {
+    display: block;
+    padding: 0.5rem 0.75rem 0.25rem;
+  }
+  :root[data-design="blend"] .dock-menu-list > :is(select, .select-shell):not(#glide) {
+    width: calc(100% - 1.5rem);
+    max-width: none;
+    margin: 0 0.75rem 0.5rem;
+  }
+  :root[data-design="blend"] .dock-arrange-folded > .seg:not(.notes-view-toggle) > button.icon-only[aria-label] {
+    width: auto;
+    gap: 0.25rem;
+  }
+  :root[data-design="blend"] .dock-arrange-folded > .seg:not(.notes-view-toggle) > button.icon-only[aria-label]::after {
+    content: attr(aria-label);
+    font-size: var(--text-sm);
+  }
+}
+@media (min-width: 600px) and (max-width: 819.98px) {
+  :root[data-design="blend"] .blend-here > [data-of="graph"] > .dock-chip {
+    display: none;
+  }
+  :root[data-design="blend"] .blend-main > * {
+    min-width: 0;
+  }
+  /* Two short lines, each whole: what looks through it, then where you are in time. */
+  :root[data-design="blend"] .timeline-daystrip-head > .blend-seek {
+    flex: 1 0 100%;
+  }
+}
+@media (min-width: 600px) {
+  :root[data-design="blend"] #graph-card .dock-find > .dock-search:not(#glide) {
+    flex: none;
+    width: 14rem;
+    max-width: none;
+  }
+}
+@media (min-width: 600px) and (max-width: 1099.98px) {
+  :root[data-design="blend"] .dock[data-bar]:not([data-bar="graph"]):not(#glide) {
+    padding-inline: 0;
   }
 }
