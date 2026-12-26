@@ -282,16 +282,15 @@
 
   //: The offer is a row above the list, so it comes and goes only while the list is off screen (L-general-6362: a late
   //: `/tidy` answer pushed every row down under the pointer). True when it now waits for that.
-  let offScreen = null;
   function waitsForList(list) {
     if (!list.offsetParent || !list.querySelector(":scope > li[data-id]")) return false;
-    offScreen ||= new IntersectionObserver(([seen]) => {
+    waitsForList.watch ||= new IntersectionObserver(([seen]) => {
       if (seen.isIntersecting) return;
-      offScreen.disconnect();
-      offScreen = null;
+      waitsForList.watch.disconnect();
+      waitsForList.watch = null;
       shelvesOffer(openTidySheet.unfiled || 0);
     });
-    offScreen.observe(list);
+    waitsForList.watch.observe(list);
     return true;
   }
 
