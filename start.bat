@@ -1337,8 +1337,9 @@ exit /b 0
 REM  One line appended to the launcher log. Never echoes to the console:
 REM  that already said its piece in colour, and the log wants the plain text.
 :log
+REM  With the time, so a slow start says which step was slow.
 if not defined MM_LOG exit /b 0
->>"!MM_LOG!" echo(%~1
+>>"!MM_LOG!" echo(!TIME: =0! %~1
 exit /b 0
 
 REM  mm_status's twin. The redirect goes first because a value ending in a

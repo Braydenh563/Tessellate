@@ -1504,6 +1504,84 @@ def check_start_desktop() -> str:
                 subprocess.run(["taskkill", "/F", "/T", "/PID", str(w[1])], capture_output=True)
 
 
+def git(folder: Path, *args: str) -> None:
+    who = ["-c", "user.name=check", "-c", "user.email=check@localhost"]
+    done = subprocess.run(["git", "-C", str(folder), *who, *args], capture_output=True, text=True)
+    need(done.returncode == 0, f"git {args[0]}: {done.stderr.strip()[-300:]}")
+
+
+def last_change(box: tuple[int, int, int, int], began: float, seconds: float = 12) -> float:
+    """When the window's picture last changed by more than a caret or a spinner, in seconds since `began`."""
+    from PIL import ImageChops, ImageStat
+
+    before, at, end = grab(box), time.time(), time.time() + seconds
+    while time.time() < end:
+        time.sleep(0.2)
+        now = grab(box)
+        if ImageStat.Stat(ImageChops.difference(before.convert("L"), now.convert("L"))).mean[0] > 0.5:
+            before, at = now, time.time()
+    return at - began
+
+
+def timed_start(app: Path, data: Path, name: str) -> list[tuple[float, str]]:
+    """start-desktop.bat from nothing to the drawn page: every line it says and what is seen, with the seconds since the start."""
+    env = {k: v for k, v in os.environ.items() if not k.startswith("MM_")}
+    env |= {"TESSELLATE_DATA_DIR": str(data), "PYTHONUNBUFFERED": "1"}
+    began, seen = time.time(), []
+    proc = subprocess.Popen(["cmd", "/c", ".\\start-desktop.bat"], cwd=app, env=env, text=True, errors="replace",
+                            stdout=subprocess.PIPE, stderr=subprocess.STDOUT, stdin=subprocess.DEVNULL)  # fmt: skip
+
+    def read() -> None:
+        for line in proc.stdout:
+            seen.append((time.time() - began, line.strip()))
+
+    threading.Thread(target=read, daemon=True).start()
+
+    def first(what, words: str) -> object:  # noqa: ANN001
+        got = wait_for(what, 900, words)
+        seen.append((time.time() - began, f"SEEN {words}"))
+        return got
+
+    try:
+        first(splash_pids, "the splash")
+        window = first(main_window, "the app's window")[0]
+        first(lambda: health(8000), "the server's answer")
+        seen.append((last_change(window[3], began), "SEEN the drawn page"))
+        shot(f"startup-{name}")
+        return sorted(line for line in seen if line[1])
+    finally:
+        end_app(8000)
+        kill_tree(proc)
+        time.sleep(3)
+
+
+def check_startup_times() -> str:
+    """The first start after an update, step by step, beside a start with nothing to update (L-general-8502).
+
+    A copy of this checkout follows a local "GitHub", so the pull is real and the network's part is only pip's own.
+    """
+    base = Path(tempfile.mkdtemp())
+    origin, app, data = base / "origin", base / "app", data_folder(update_choice_made=True, auto_update_enabled=True)
+    git(ROOT, "clone", "-q", str(ROOT), str(origin))
+    git(origin, "checkout", "-q", "-B", "main")
+    git(base, "clone", "-q", str(origin), str(app))
+    report, totals = [], []
+    for name, touched in (("first", None), ("plain", None), ("update", "README.md"), ("update-requirements", "requirements.txt")):
+        if touched:
+            with (origin / touched).open("a", encoding="utf-8") as f:
+                f.write("\n# a line the update brings\n")
+            git(origin, "commit", "-q", "-am", "an update")
+        lines = timed_start(app, data, name)
+        report += [f"== {name}", *(f"{at:7.1f} {text}" for at, text in lines)]
+        (OUT / "startup-times.txt").write_text("\n".join(report), encoding="utf-8")
+        totals.append(f"{name} " + ", ".join(f"{text[9:]} {at:.1f} s" for at, text in lines if text.startswith("SEEN ")))
+        if touched:
+            need((app / touched).read_text(encoding="utf-8").count("the update brings"), f"the start did not pull {touched}")
+    for log in (data / "logs").glob("launcher-*.log"):
+        shutil.copy(log, OUT / f"startup-{log.name}")
+    return "; ".join(totals)
+
+
 # ---- the installer button on Linux (needs github.com, which the build box is refused) ----
 
 

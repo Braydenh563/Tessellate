@@ -280,7 +280,7 @@
           status.textContent = s.running ? `Running on port ${s.port}.`
             : s.downloaded ? "Downloaded, not running."
               : s.offline_lock ? "The Offline lock is on, so nothing can be downloaded."
-                : s.pinned ? `Ready to download: llama.cpp ${s.version}, ${fmtBytes(s.size)}.`
+                : s.pinned ? `Ready to download: llama.cpp ${s.version}, ${window.BackupsKit.humanBytes(s.size)}.`
                   : `No download is named for ${s.platform} yet. Fill in ${s.manifest} (the first press of Download makes it).`;
           const buttons = [];
           if (!s.downloaded) buttons.push(smallButton("Download", "Fetch the program once, and check it arrived unchanged", () => engine("download"), false));
