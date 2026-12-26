@@ -355,7 +355,8 @@ def _decks(session: Session, kind: str):  # noqa: ANN202
     from tessellate.api import study_sets
     from tessellate.repo import study as repo
 
-    found = [(d, study_sets.marked(d)) for d in repo.marked_rows(session)]
+    shown = repo.open_sources(session)
+    found = [(d, study_sets.marked(d)) for d in repo.marked_rows(session) if shown(d)]
     return sorted(((d, m) for d, m in found if m and m.get("kind") == kind), key=lambda pair: str(pair[0].updated_at or ""), reverse=True)
 
 

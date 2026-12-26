@@ -20,7 +20,7 @@ from tessellate.ai import (
     starter_acts,
     tool_fallback,
 )
-from tessellate.api import chat_bare_language, chat_by_name, chat_extra, chat_items, chat_service_retrieve, chat_service_scope, chat_service_walk
+from tessellate.api import chat_bare_language, chat_by_name, chat_extra, chat_items, chat_pool, chat_service_retrieve, chat_service_scope, chat_service_walk
 from tessellate.api import study_review, study_sets
 from tessellate.core import deps
 from tessellate.core.config import user_now
@@ -411,9 +411,15 @@ def _quiz_events(req: _StreamRequest, follow, ollama_running: bool) -> list[dict
     """A quiz is the app's own flow with a model up too (decision 82): its
     deck comes from the notes and its state rides in the dialogue, so a model
     never counts notes for "quiz me" (L-chat-283)."""
-    if req.skill or not composer_study.owns(req.question or "", req.history or []):
-        return None
-    found = _extra_events(req, follow)
+    typed = req.question
+    #: "Quiz me on accounting" over notes that write ACC2100 only (L-chat-3670); the words saved stay.
+    req.question = chat_pool._as_unit(req.session, typed or "")
+    try:
+        if req.skill or not composer_study.owns(req.question, req.history or []):
+            return None
+        found = _extra_events(req, follow)
+    finally:
+        req.question = typed
     return found if found is not None and (not ollama_running or _quiz_said(found)) else None
 
 

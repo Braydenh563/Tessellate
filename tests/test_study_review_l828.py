@@ -10,6 +10,7 @@ import pytest
 
 from tessellate.api import study_review, study_sets
 from tessellate.core.database import Entry
+from tests import _ask_set
 from tests._clock import pin_clock
 from tests.test_chat_quiz_route_l283 import NOW, _chat
 
@@ -131,3 +132,23 @@ def test_an_old_set_with_no_source_ids_is_withheld_once_its_note_is_private(clie
     assert "red gates" not in card()["preview"] and "private" in card()["detail"]
     found = client.get("/search", params={"q": "shrine red gates"}).json()
     assert "Kyoto" not in str(found), [h for h in found["hits"] if "Kyoto" in str(h)]
+
+
+def test_an_old_set_needs_its_question_in_the_open_note_too(client, session, monkeypatch):
+    pin_clock(monkeypatch, NOW)
+    client.post("/entries", json={"content": "We flew to Paris in spring."})
+    _save(session, "deck", "Clinic", cards=[("Where is my secret Harbourside clinic?", "Paris")])
+    session.add(Entry(content="The Harbourside clinic is in Paris.", is_private=True))
+    session.commit()
+    assert study_review.due(session, TODAY + dt.timedelta(days=1)) == []
+    assert "Harbourside" not in str(client.get("/documents").json())
+    assert "Clinic" not in str(client.get("/library", params={"q": "Harbourside"}).json()["items"])
+    assert "Harbourside" not in _ask_set._ask(client, "open my Clinic flashcards", [])["text"]
+
+
+def test_a_set_made_from_no_note_is_not_held_back(session, monkeypatch):
+    pin_clock(monkeypatch, NOW)
+    session.add(Entry(content="Something else.", is_private=True))
+    session.commit()
+    _save(session, "deck", "Cells", cards=[("What makes ATP?", "Mitochondria")], notes=[])
+    assert [r[2] for r in study_review.due(session, TODAY + dt.timedelta(days=1))] == ["Cells"]

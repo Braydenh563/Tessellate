@@ -115,6 +115,10 @@ def _text_shown(doc, studied: dict | None, code: bool, words: int, held: bool) -
 def _documents(session: Session, q: str = "") -> list[dict]:
     rows = documents_repo.listing(session, _like(q) if q else None, PER_KIND_LIMIT)
     items, shown = [], study_repo.open_sources(session)
+    if q:
+        #: A held set matches no search: its hidden words cannot be probed.
+        held = study_repo.held_ids(session, {d.id for d in rows})
+        rows = [d for d in rows if d.id not in held]
     for doc in rows:
         words = cjk.prose_word_count(doc.content)  # the count the Documents tab and the editor print
         studied = study_sets.marked(doc)

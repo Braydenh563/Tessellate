@@ -1464,8 +1464,9 @@ def _ranked_as(session: Session, q: str, ctx: dict | None, limit: int, hybrid: b
     if not rows:
         return [], candidates[1], _reads_by_limit(terms, asked)
     #: A saved quiz or deck made from a note now private shows none of it (L-chat-3668).
-    if any(row["kind"] == "document" for row in rows):
-        held = study_repo.held_ids(session)
+    documents = {row["ref_id"] for row in rows if row["kind"] == "document"}
+    if documents:
+        held = study_repo.held_ids(session, documents)
         rows = [row for row in rows if row["kind"] != "document" or row["ref_id"] not in held]
         if not rows:
             return [], candidates[1], _reads_by_limit(terms, asked)

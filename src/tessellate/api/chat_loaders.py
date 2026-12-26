@@ -80,8 +80,15 @@ def _documents_of(session: Session):  # noqa: ANN202
 
 def _documents_read(session: Session):  # noqa: ANN202
     from tessellate.repo import documents as documents_repo
+    from tessellate.repo import study as study_repo
 
-    return lambda: [{"id": d.id, "title": d.title or "Untitled", "content": d.content or ""} for d in documents_repo.live(session, limit=200, file_type="md")]
+    def read() -> list[dict]:
+        rows = documents_repo.live(session, limit=200, file_type="md")
+        #: A saved set from a note now private is never quoted (L-chat-3668).
+        held = study_repo.held_ids(session, {d.id for d in rows})
+        return [{"id": d.id, "title": d.title or "Untitled", "content": d.content or ""} for d in rows if d.id not in held]
+
+    return read
 
 
 def _tags(raw: str | None) -> list[str]:

@@ -2,6 +2,8 @@
 
 import pytest
 
+from tests import _ask_set
+
 from tessellate.ai import glossary
 from tessellate.api import chat_service
 from tessellate.api.chat_request import ChatRequest
@@ -37,3 +39,20 @@ def test_the_words_saved_and_given_to_the_model_are_the_persons(client, session,
     manager.create_entry(session, "HIST1001 final exam is on 18 June.")
     session.commit()
     assert chat_service._asked(ChatRequest(question=ask), session, None)[0] == ask
+
+
+@pytest.mark.parametrize("ask", [
+    "accounting", "summarise accounting", "how is accounting going", "what's in accounting", "give me an overview of accounting",
+    "accounting midterm", "quiz me on accounting", "test me on accounting", "make flashcards for my accounting exam",
+    "quiz me on my accounting notes", "any management tips for my accounting exam",
+])
+def test_every_way_of_asking_about_a_unit_widens(ask):
+    assert "ACC2100" in glossary.expand_units(ask, UNITS)
+
+
+def test_a_quiz_by_subject_name_uses_the_code_notes(client, session):
+    manager.create_entry(session, "ACC2100 notes\nAccruals record revenue when earned. Depreciation spreads the cost of an asset over its life. "
+                                  "A ledger is the book of accounts. Liquidity is how fast an asset turns to cash.")
+    session.commit()
+    for ask in ("quiz me on accounting", "make flashcards for my accounting exam"):
+        assert "did not find" not in _ask_set._ask(client, ask, [])["text"], ask

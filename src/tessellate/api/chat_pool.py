@@ -28,6 +28,7 @@ from tessellate.repo import notes as notes_repo
 from tessellate.repo import content as content_repo
 from tessellate.repo import documents as documents_repo
 from tessellate.repo import relations as relations_repo
+from tessellate.repo import study as study_repo
 from tessellate.repo import tags as tags_repo
 from tessellate.entry import manager
 from tessellate.entry import manager_text
@@ -493,9 +494,11 @@ def _document_row(document, session: Session | None = None) -> dict:  # noqa: AN
     # Entry's, so folding it through the Entry-shaped helper would be the wrong
     # abstraction, not a shortcut. `connected`/`match_info` are never true for a
     # hand-picked document, same as an attached note.
+    #: A saved set from a note now private shows none of its questions (L-chat-3668).
+    held = session is not None and study_repo.held_ids(session, {document.id})
     return {
         "id": document.id,
-        "content": f"{document.title}\n\n{document.content}",
+        "content": document.title if held else f"{document.title}\n\n{document.content}",
         "created_at": document.created_at.isoformat() if document.created_at else None,
         "category": "Document",
         "kind": "document",

@@ -43,32 +43,54 @@ def _plain(text: str) -> str:
     return " ".join(re.findall(r"\w+", (text or "").casefold()))
 
 
+#: Words a card's question shares with any note, so they say nothing of its source.
+_ASKING_WORDS = frozenset("what when where which does this that with from your have there their about blank".split())
+
+
+def _private_count(session: Session) -> int:
+    return session.scalar(select(func.count(Entry.id)).where(Entry.is_private.is_(True))) or 0
+
+
+def _cards(content: str) -> list[tuple[str, str]]:
+    lines = (content or "").splitlines()
+    return [(_plain(q[6:]), _plain(a[6:])) for q, a in zip(lines, lines[1:], strict=False) if q.startswith("**Q:**") and a.startswith("**A:**")]
+
+
+def _held_in(card: tuple[str, str], texts: list[str]) -> bool:
+    """Whether one open note has the card's answer and at least half of its question's telling words."""
+    question, answer = card
+    words = {w for w in question.split() if len(w) > 3 and w not in _ASKING_WORDS}
+    return any(f" {answer} " in t and 2 * sum(f" {w} " in t for w in words) >= len(words) for t in texts)
+
+
 def open_sources(session: Session) -> Callable[[Document], bool]:
     """A test of whether a saved set may still show its questions (L-chat-3668): every note it was made from is
     there and not private. A set saved before the note ids were kept has its source found by its cards' words:
-    while some note is private (its text is sealed, so it cannot be searched), every answer must be in an open note."""
-    sealed = session.scalar(select(func.count(Entry.id)).where(Entry.is_private.is_(True))) or 0
-    pool: list[str] = []
+    while some note is private (its text is sealed, so it cannot be searched), every card must be in an open note."""
+    sealed = _private_count(session)
+    texts: list[str] = []
 
     def shown(doc: Document) -> bool:
         ids = (record_of(doc.properties) or {}).get("notes")
-        if ids:
+        if ids is not None:
             return all_open(session, ids)
         if not sealed:
             return True
-        if not pool:
-            texts = session.scalars(select(Entry.content).where(Entry.is_private.is_(False), Entry.is_deleted.is_(False)))
-            pool.append("\n".join(f" {_plain(t)} " for t in texts))
-        answers = [_plain(line[6:]) for line in (doc.content or "").splitlines() if line.startswith("**A:**")]
-        return bool(answers) and all(f" {a} " in pool[0] for a in answers)
+        if not texts:
+            found = session.scalars(select(Entry.content).where(Entry.is_private.is_(False), Entry.is_deleted.is_(False)))
+            texts.extend(f" {_plain(t)} " for t in found)
+        cards = _cards(doc.content)
+        return bool(cards) and all(_held_in(c, texts) for c in cards)
 
     return shown
 
 
-def held_ids(session: Session) -> set[int]:
-    """The saved sets that may not be shown, for search to leave out."""
+def held_ids(session: Session, among: set[int]) -> set[int]:
+    """Which of these documents are saved sets that may not be shown. Nothing is held while no note is private."""
+    if not among or not _private_count(session):
+        return set()
     shown = open_sources(session)
-    return {d.id for d in marked_rows(session) if record_of(d.properties) and not shown(d)}
+    return {d.id for d in marked_rows(session) if d.id in among and record_of(d.properties) and not shown(d)}
 
 
 def add(session: Session, title: str) -> Document:

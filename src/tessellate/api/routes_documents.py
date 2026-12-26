@@ -41,6 +41,7 @@ from tessellate.repo.content import DOCUMENTS, unshelved
 from tessellate.repo import bookmarks as bookmark_repo
 from tessellate.repo import goal_links, visible_notes
 from tessellate.repo import documents as document_repo, library_meta
+from tessellate.repo import study as study_repo
 from tessellate.repo.documents import Document
 from tessellate.entry.mentions import (
     BACKLINK_ROWS_MAX,
@@ -517,8 +518,11 @@ def list_documents(
     rows, total = document_repo.page(session, term=term, since=since, until=until, limit=limit, offset=offset)
     response.headers["X-Total-Count"] = str(total)
     paging.finish(response, offset, limit, total)
+    #: A saved set from a note now private shows none of its questions, and a search cannot probe them.
+    held = study_repo.held_ids(session, {d.id for d in rows})
+    rows = [d for d in rows if not (term and d.id in held)]
     filed = library_meta.shown(session, rows)
-    return [_summary(d) | docmeta.with_filed(d.content or "", filed[d.id]) for d in rows]
+    return [_summary(d) | docmeta.with_filed(d.content or "", filed[d.id]) | ({"preview": ""} if d.id in held else {}) for d in rows]
 
 
 #: How many documents and how many headings per document the Library's

@@ -171,19 +171,30 @@ def as_unit_code(question: str, only: dict[str, str]) -> str:
 
 
 #: What follows a subject word when it names a unit ("history exam", "accounting notes").
-_UNIT_NOUN = r"(?:unit|subject|course|class(?:es)?|exams?|tests?|quiz(?:zes)?|notes?|stuff|assignments?|lectures?|tutorials?|tutes?|mid ?sems?|finals?|assessments?)\b"
+_UNIT_NOUN = r"(?:unit|subject|course|class(?:es)?|exams?|tests?|quiz(?:zes)?|notes?|stuff|assignments?|lectures?|tutorials?|tutes?|mid ?sems?|mid ?terms?|finals?|assessments?)\b"
+#: Asking words only a subject follows ("summarise accounting", "quiz me on law").
+_ASKS_OF = r"(?:summari[sz]e|(?:summary|overview) of|what(?:'s| is|s) in|how(?:'s| is)|catch me up on|(?:quiz|test) me on|(?:flash ?cards|cards|quiz) (?:for|on|from))"
+
+
+def _said_as_unit(low: str, word: str) -> bool:
+    w = re.escape(word)
+    after = rf"(?=\s*(?:$|[?.!,]|due\b|going\b|{_UNIT_NOUN}))"
+    return bool(
+        re.fullmatch(rf"{w}[?.!]*", low)
+        or re.search(rf"\b(?:my|for|about|study|revise|everything on) {w}{after}", low)
+        or re.search(rf"\b{_ASKS_OF} (?:my )?{w}{after}", low)
+        or re.search(rf"(?:^|\b(?:my|the|any|all|for|about|next|in|on|study|revise|many|show|list|this) ){w} {_UNIT_NOUN}", low)
+    )
 
 
 def _unit_meant(question: str, units: dict[str, list[str]]) -> tuple[str, list[str]]:
-    """`named_unit`, only where the word is said as a unit: "my history exam", "study for law",
+    """`named_unit`, only where a word is said as a unit: "my history exam", "study for law",
     "accounting notes"; never "chat history", "the history of Rome" or "my business plan"."""
-    word, codes = named_unit(question, units)
-    if not word:
-        return "", []
-    low, w = " ".join(question.lower().split()), re.escape(word)
-    led = rf"\b(?:my|for|about|study|revise|everything on) {w}(?=\s*(?:$|[?.!,]|due\b|{_UNIT_NOUN}))"
-    named = rf"(?:^|\b(?:my|the|any|all|for|about|next|in|on|study|revise|many|show|list|this) ){w} {_UNIT_NOUN}"
-    return (word, codes) if re.search(led, low) or re.search(named, low) else ("", [])
+    low = " ".join(str(question or "").lower().split())
+    for word in sorted(units, key=len, reverse=True):
+        if _said_as_unit(low, word):
+            return word, units[word]
+    return "", []
 
 
 def units_asked(question: str, units: dict[str, list[str]]) -> str:
