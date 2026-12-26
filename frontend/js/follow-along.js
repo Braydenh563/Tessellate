@@ -144,21 +144,35 @@
   }
 
   const GLYPHS = { "¼": 1 / 4, "½": 1 / 2, "¾": 3 / 4, "⅓": 1 / 3, "⅔": 2 / 3, "⅛": 1 / 8 };
-  const AMOUNT = "(\\d+)\\s+(\\d)/(\\d)|(\\d)/(\\d)|(\\d*)\\s?([¼½¾⅓⅔⅛])|((?!0\\d)(?:\\d{1,3}(?:,\\d{3})+|\\d+(?:[.,]\\d{1,2})?))";
-  const RANGE = "(?:(\\s*[-–]\\s*|\\s+to\\s+)(\\d+(?:[.,]\\d{1,2})?))?";
-  const NOT_AN_AMOUNT = "(?!\\s*-?\\s*(?:°|[CFWVA]\\b|(?:st|nd|rd|th|Ah|mAh|amps?|volts?|watts?|bar|psi)\\b|cm\\b|mm\\b|inch|in\\.|\"|%|/|:))(?!\\s*(?:[-–]|to\\b)\\s*\\d)(?![\\d]|[.,]\\d)";
-  const LEADING = new RegExp(`^(\\W{0,3}?)(?:${AMOUNT})${RANGE}${NOT_AN_AMOUNT}`);
+  //: One amount as written: "1 1/2", "3/4", "1½", "1,000", "1.5".
+  const AMOUNT = "(?:\\d+(?:\\s+|-)\\d/\\d|\\d/\\d|(?:\\d+\\s?)?[¼½¾⅓⅔⅛]|(?!0\\d)(?:\\d{1,3}(?:,\\d{3})+|\\d+(?:[.,]\\d{1,2})?))";
+  //: And the far end of a range, with its unit said at both ends or once: "100g-150g", "½ to ¾".
+  const RANGE = `(?:(\\s?(?:k?g|mg|[mc]?l|oz|lbs?|cups?|tbsp|tsp)\\b)?(\\s*[-–]\\s*|\\s+to\\s+)(${AMOUNT}))?`;
+  const NOT_AN_AMOUNT = "(?!\\s*-?\\s*(?:°|[CFWVA]\\b|(?:st|nd|rd|th|Ah|mAh|amps?|volts?|watts?|bar|psi)\\b|cm\\b|mm\\b|inch|in\\.|\"|%|/|:))"
+    + "(?!\\s*(?:[-–]|to\\b)\\s*[\\d¼½¾⅓⅔⅛])(?![\\d]|[.,]\\d)";
+  const LEADING = new RegExp(`^(\\W{0,3}?)(${AMOUNT})${RANGE}${NOT_AN_AMOUNT}`);
   const MEASURED = new RegExp(
-    `((?:^|[\\s(,:]))(?:${AMOUNT})${RANGE}(?=\\s?(?:k?g|mg|[mc]?l|litres?|liters?|tbsp|tsp|cups?|oz|lbs?|pints?|cloves?|tins?|cans?)\\b)`);
+    `((?:^|[\\s(,:]))(${AMOUNT})${RANGE}(?=\\s?(?:k?g|mg|[mc]?l|litres?|liters?|tbsp|tsp|cups?|oz|lbs?|pints?|cloves?|tins?|cans?)\\b)`);
+  //: "two 400g tins": how many is the word, and the size of each stays.
+  const COUNTS = ["one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve"];
+  const COUNTED = new RegExp(`^(\\W{0,3}?)(${COUNTS.join("|")})(?=\\s)`, "i");
 
   //: One amount said two ways, "225g/8oz" or "500g (1lb 2oz)": both are worked out. "1 tin (400g)" is one tin, and two are.
   const UNIT = "(?:k?g|mg|[mc]?l|fl\\.? ?oz|oz|lbs?|litres?|liters?|pints?|cups?|tbsp|tsp)\\b\\.?";
   const SAID = `(?:\\d+ )?[\\d.,/¼½¾⅓⅔⅛–-]+ ?${UNIT}`;
   const PAIRED = new RegExp(`^\\W{0,3}${SAID}(?: ?[/(,+] ?| )${SAID}(?: ${SAID})?`, "i");
-  const EACH = new RegExp(`(^|[^\\d.,/]\\/|[^\\d.,/])(?:${AMOUNT})${RANGE}(?=\\s?${UNIT})`, "gi");
+  const EACH = new RegExp(`(^|[^\\d.,/]\\/|[^\\d.,/])(${AMOUNT})${RANGE}(?=\\s?${UNIT})`, "gi");
 
   //: "1,000" is a thousand and "1,5" is one and a half.
   const amount = (words) => Number(/,\d{3}/.test(words) ? words.replaceAll(",", "") : words.replace(",", "."));
+
+  //: An `AMOUNT` as a number: the whole, then the fraction written after it.
+  function valueOf(words) {
+    const [, whole, top, bottom] = words.match(/^(?:(\d+)(?:\s+|-))?(\d)\/(\d)$/) || [];
+    if (top) return Number(whole || 0) + top / bottom;
+    const glyph = GLYPHS[words.at(-1)];
+    return glyph ? Number(words.slice(0, -1)) + glyph : amount(words);
+  }
 
   function amountWords(n) {
     if (n >= 100) return String(Math.round(n / 5) * 5);
@@ -174,10 +188,14 @@
   //: oven's heat or a tin's width is not one.
   function scaled(text, by) {
     if (by === 1) return text;
-    const swap = (whole, before, w, a, b, c, d, gw, g, plain, dash, end) => {
-      const n = b ? Number(w) + a / b : d ? c / d : g ? Number(gw || 0) + GLYPHS[g] : amount(plain);
-      return `${before}${amountWords(n * by)}${dash ? `${dash}${amountWords(amount(end) * by)}` : ""}`;
+    const times = (words) => amountWords(valueOf(words) * by);
+    const swap = (whole, before, first, unit = "", dash, end) => `${before}${times(first)}${dash ? `${unit}${dash}${times(end)}` : ""}`;
+    const counted = (whole, before, word) => {
+      const n = (COUNTS.indexOf(word.toLowerCase()) + 1) * by;
+      const said = COUNTS[n - 1] || amountWords(n);
+      return before + (word[0] === word[0].toUpperCase() ? said[0].toUpperCase() + said.slice(1) : said);
     };
+    if (COUNTED.test(text)) return text.replace(COUNTED, counted);
     const pair = text.match(PAIRED)?.[0];
     if (pair) return pair.replace(EACH, swap) + text.slice(pair.length);
     return LEADING.test(text) ? text.replace(LEADING, swap) : text.replace(MEASURED, swap);

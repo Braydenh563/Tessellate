@@ -269,3 +269,15 @@ def test_a_typed_quarter_is_part_of_its_hours(text, seconds):
 ])
 def test_short_units_need_a_lead_and_minutes_with_seconds_are_one_timer(text, seconds):
     assert run(f"F.times({json.dumps(text)})") == seconds
+
+
+@node
+@pytest.mark.parametrize("text, out", [
+    ("100g-150g sugar", "200g-300g sugar"), ("1-1½ tbsp oil", "2-3 tbsp oil"), ("1 - 1 1/2 tsp salt", "2 - 3 tsp salt"),
+    ("½-¾ tsp chilli", "1-1½ tsp chilli"), ("1/2 to 3/4 cup milk", "1 to 1½ cup milk"), ("Sugar, 100g to 150g", "Sugar, 200g to 300g"),
+    ("1-1/2 cups flour", "3 cups flour"), ("10cm to 12cm ginger", "10cm to 12cm ginger"),
+    ("two 400g tins tomatoes", "four 400g tins tomatoes"), ("Three eggs", "Six eggs"), ("eight 1 litre bottles", "16 1 litre bottles"),
+    ("Two-inch piece of ginger", "Two-inch piece of ginger"),
+])
+def test_a_range_is_scaled_at_both_ends_and_a_count_in_words_is_a_count(text, out):
+    assert run(f"F.scaled({json.dumps(text)}, 2)") == out
