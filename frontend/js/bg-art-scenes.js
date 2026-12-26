@@ -40,6 +40,7 @@
   }
   function colours(name) {
     const value = getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+    colours[name] = value;
     return (value.match(/#[0-9a-f]{3,8}\b|\b(?:rgb|hsl|oklch|color)a?\([^()]*\)/gi) || [value || "#888"]).map((one) => {
       read.clearRect(0, 0, 1, 1);
       read.fillStyle = one;
@@ -114,10 +115,12 @@
   }
 
   //: The quiet text a shade nearer the full ink, while there is a background behind it; none given puts its own back.
+  //: Settings has a ground of its own and keeps the theme's: the background's switch stands in it, and does not restyle it.
   function quietText(colour) {
-    const { style } = document.body;
-    if (!colour) style.removeProperty("--muted");
-    else if (style.getPropertyValue("--muted") !== colour) style.setProperty("--muted", colour);
+    for (const [el, shade] of [[document.body, colour], [$("settings-modal"), colour && colours["--muted"]]]) {
+      if (!shade) el?.style.removeProperty("--muted");
+      else if (el && el.style.getPropertyValue("--muted") !== shade) el.style.setProperty("--muted", shade);
+    }
   }
 
   function deeper() {
@@ -211,7 +214,8 @@
   //: land on the background already up, and the next press only stopped it). `how` is `next`, the timer's own value
   //: (`bg-turn`), or `switch`: the timer on, at the pace it last had, or off.
   const KEPT = ["bg-turn", "bg-style", "bgArt", "bg-skip"];
-  const nameOf = (id) => document.querySelector(`[data-bg-style="${id}"] .theme-name`)?.textContent || screensaverScenes.find((one) => one.id === id)?.name || id.charAt(0).toUpperCase() + id.slice(1);
+  const nameOf = (id) => document.querySelector(`[data-bg-style='${id}'] .theme-name`)?.textContent
+    || screensaverScenes.find((one) => one.id === id)?.name || id.charAt(0).toUpperCase() + id.slice(1);
   function shuffle(how) {
     const was = KEPT.map((key) => prefs.get(key, null));
     const put = (values) => {

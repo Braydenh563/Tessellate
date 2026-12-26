@@ -36,8 +36,8 @@
 //
 // A moving style also stops when the window is hidden, when it has been
 // unfocused for thirty seconds, when nothing has been touched for two
-// minutes, and when something opaque covers the whole window (checked
-// every two seconds by `bgArtCovered`).
+// minutes, and when something opaque covers the whole window (`BG_ART_COVERS`,
+// watched by an observer that asks for no layout).
 //
 // Measured by `scratchpad/ui-sweeps/bgartcost.js`: paint time per frame
 // (the draw plus the raster it causes), allocations over ten seconds, and
@@ -1089,53 +1089,59 @@
     URL.revokeObjectURL(url);
   }
 
-  // Is the whole window covered by something opaque? The topmost element at
-  // the centre, and each of its ancestors short of <body>, is checked for
-  // covering the full viewport with an opaque background and full opacity.
-  // A colour this cannot read (a wide-gamut `color()` value, say) counts as
-  // not opaque, so the art keeps drawing: a wrong "covered" would freeze art
-  // someone can see, a wrong "not covered" only spends a frame.
-  function bgArtCovered() {
-    const w = window.innerWidth, h = window.innerHeight;
-    let el = document.elementFromPoint(w / 2, h / 2);
-    while (el && el !== document.body && el !== document.documentElement) {
-      const r = el.getBoundingClientRect();
-      if (r.left <= 0 && r.top <= 0 && r.right >= w && r.bottom >= h) {
-        const cs = getComputedStyle(el);
-        const m = /^rgba?\(([^)]*)\)$/.exec(cs.backgroundColor);
-        if (m && Number(cs.opacity) >= 1) {
-          const parts = m[1].split(/[\s,/]+/).filter(Boolean);
-          const alpha = parts.length > 3 ? Number(parts[3]) : 1;
-          if (alpha >= 1) return true;
-        }
-      }
-      el = el.parentElement;
+  //: **Is the whole window covered by something opaque?** The app knows what can: these surfaces, and no other. Where each
+  //: stands is the observer's answer, given after a frame's own layout, so the question never asks for one (L-general-6455:
+  //: the element at the window's middle was asked for every two seconds, 154 to 266ms of layout at 4x in Settings).
+  //: A colour this cannot read counts as not opaque: a wrong "covered" freezes art someone can see, a wrong "not covered"
+  //: only spends a frame. A new surface that fills the window is named here (tests/test_bg_art_styles.py).
+  const BG_ART_COVERS = "#lock-overlay, #library-view-whiteboard, #tab-documents, #graph-card, .md-table-block.is-full, .dash-look, .screensaver";
+  const bgArtFull = new Set();
+  const bgArtCoverEyes = "IntersectionObserver" in window && new IntersectionObserver((entries) => {
+    for (const { target, isIntersecting, boundingClientRect: at, rootBounds: view } of entries) {
+      const full = isIntersecting && view && at.left <= view.left && at.top <= view.top && at.right >= view.right && at.bottom >= view.bottom;
+      if (full && bgArtOpaque(target)) bgArtFull.add(target);
+      else bgArtFull.delete(target);
     }
-    return false;
+    bgArtCovered();
+  });
+
+  function bgArtOpaque(el) {
+    const cs = getComputedStyle(el);
+    const parts = /^rgba?\(([^)]*)\)$/.exec(cs.backgroundColor)?.[1].split(/[\s,/]+/).filter(Boolean);
+    return !!parts && Number(cs.opacity) >= 1 && (parts.length < 4 || Number(parts[3]) >= 1);
   }
 
-  // Every two seconds while something moves: covered? idle?
+  function bgArtCovered() {
+    if (!bgArtCoverTimer || bgArtPaused.covered === bgArtFull.size > 0) return;
+    bgArtPaused.covered = bgArtFull.size > 0;
+    bgArtApplyPause();
+  }
+
+  // Every two seconds while something moves: idle? And the surfaces are looked at anew (one may have been made since,
+  // and one that grew to the window crosses no edge the observer would tell of).
   function bgArtWatch() {
     clearInterval(bgArtCoverTimer);
     bgArtLastInput = performance.now();
     bgArtPaused.hidden = document.hidden;
     bgArtPaused.covered = false;
     bgArtPaused.idle = false;
+    bgArtFull.clear();
     bgArtApplyPause();
     const look = () => {
-      const covered = bgArtCovered();
-      const idle = performance.now() - bgArtLastInput > BG_ART_IDLE_MS;
-      if (covered !== bgArtPaused.covered || idle !== bgArtPaused.idle) {
-        bgArtPaused.covered = covered;
-        bgArtPaused.idle = idle;
+      if (bgArtPaused.hidden || bgArtPaused.blurred || bgArtPaused.idle) return; // paused already: a return comes with its own look
+      if (performance.now() - bgArtLastInput > BG_ART_IDLE_MS) {
+        bgArtPaused.idle = true;
         bgArtApplyPause();
+        return;
       }
+      if (!bgArtCoverEyes) return;
+      bgArtCoverEyes.disconnect();
+      for (const el of bgArtFull) if (!el.isConnected) bgArtFull.delete(el);
+      bgArtCovered();
+      for (const el of document.querySelectorAll(BG_ART_COVERS)) bgArtCoverEyes.observe(el);
     };
-    //: After a frame, when the page is settled: read whenever the clock came round, it settled what a press had just
-    //: changed (300ms at 4x), and so did the press that chose the picture.
-    const soon = () => document.hidden || afterFrames(() => setTimeout(look), 1);
-    bgArtCoverTimer = setInterval(soon, 2000);
-    soon();
+    bgArtCoverTimer = setInterval(look, 2000);
+    look();
   }
 
   //: **One background fades into the next** (the owner, 2026-12-25: "transitions should hide lag"). The old picture stays
@@ -1171,6 +1177,7 @@
     bgArtGeneration++;
     clearInterval(bgArtCoverTimer);
     bgArtCoverTimer = 0;
+    if (bgArtCoverEyes) bgArtCoverEyes.disconnect();
     clearTimeout(BG_FREEZE.timer);
     BG_FREEZE.timer = 0;
     BG_FREEZE.pausedAt = 0;

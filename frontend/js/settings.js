@@ -951,6 +951,8 @@ const settingsLook = {
   quiet: 0,
   quietWords: "",
   themePreview: "",
+  //: What a slider under the thumb says, before its release stores it (settings-controls-appearance.js).
+  held: {},
   logFilterFromRun: false,
 };
 function activeThemePreset() {
@@ -982,6 +984,7 @@ function appearancePref(key, fallback) {
   // means forgetting it degrades to the caller's intent rather than to
   // "undefined".
   return (
+    settingsLook.held[key] ??
     (settingsLook.themePreview ? THEME_PRESETS[settingsLook.themePreview].values[key] : undefined) ??
     prefs.get(key, null) ?? themeValue(key) ?? APPEARANCE_DEFAULTS[key] ?? fallback
   );
@@ -1137,6 +1140,10 @@ function applyCustomCss(css) {
     "adoptedStyleSheets" in Document.prototype;
   if (!supported) return applyCustomCssLegacy(css);
 
+  //: The same words again restyle nothing: swapping a sheet's rules restyles the page even when they are equal, and
+  //: `applyAppearance` comes through here on every press.
+  if (applyCustomCss.now === (css || "")) return;
+  applyCustomCss.now = css || "";
   if (!userCssSheet) {
     userCssSheet = new CSSStyleSheet();
     document.adoptedStyleSheets = [...document.adoptedStyleSheets, userCssSheet];

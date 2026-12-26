@@ -1006,6 +1006,7 @@ function paintTimeline() {
   //: with nothing in it is still a month to look at and drop a reminder on.
   const nothingLoaded = timelineRows.length === 0 && !calendar;
   $("timeline-empty").classList.toggle("hidden", !nothingLoaded);
+  $("timeline-jump-today").classList.toggle("hidden", nothingLoaded); // nothing to go to (L-timeline-3160)
   timelineBodyEmpty(!calendar && rows.length === 0);
   $("timeline-no-match").classList.toggle("hidden", calendar || nothingLoaded || rows.length > 0);
   $("timeline-scroll").classList.toggle("hidden", !calendar && rows.length === 0);

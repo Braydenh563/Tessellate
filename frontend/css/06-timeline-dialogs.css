@@ -347,6 +347,10 @@
   .timeline-row:not([data-open]) > .timeline-row-when.is-repeat {
     opacity: 0;
   }
+  /* The first row in view says its day even when a row above, scrolled off, said it first (`leadDay`, timeline-rows.js). */
+  .timeline-feed .timeline-row > .timeline-row-when.is-lead {
+    opacity: 1;
+  }
 }
 .timeline-feed[data-density="compact"] .timeline-rows {
   gap: 0;
