@@ -1,10 +1,10 @@
-// node shoot.js <now|blend> <dark|light> <1366|390> screen...   pictures of the real app, to $SHOTS, webp to ../pics with SAVE=1.
+// node shoot.js <now|blend> <dark|light> <width> screen...   pictures of the real app, to $SHOTS, webp to ../pics with SAVE=1.
 // Data: seed-showcase.py on its own server (BASE). `blend` sets data-design="blend" before the page loads.
 const { boot } = require('../../../scratchpad/ui-sweeps/lib.js');
 const { execFileSync } = require('child_process');
 const OUT = process.env.SHOTS || '/tmp';
 const [design, theme, width, ...screens] = process.argv.slice(2);
-const phone = width === '390';
+const phone = Number(width) < 600;
 process.env.THEME = theme;
 const wait = (p, ms) => p.waitForTimeout(ms);
 const tab = (n) => async (p) => { await p.evaluate((t) => switchTab(t), n); await wait(p, 1200); };
@@ -15,7 +15,7 @@ const STEPS = {
   answer: async (p) => { await tab('chat')(p); await p.evaluate(() => [...document.querySelectorAll('#conversation-list .conv-title')].find((e) => /Harbor launch/.test(e.textContent))?.click()); await wait(p, 1500); },
 };
 (async () => {
-  const { page, browser } = await boot({ viewport: phone ? { width: 390, height: 844 } : { width: 1366, height: 768 }, scale: Number(process.env.SCALE || (process.env.SAVE ? 2 : 1)), ...(phone ? { hasTouch: true, isMobile: true } : {}), before: design });
+  const { page, browser } = await boot({ viewport: { width: Number(width), height: phone ? 844 : { 768: 1024, 834: 1112, 1920: 1080, 2560: 1440 }[width] || 768 }, scale: Number(process.env.SCALE || (process.env.SAVE ? 2 : 1)), ...(phone ? { hasTouch: true, isMobile: true } : {}), before: design });
   await page.evaluate((d) => { localStorage.setItem('design', d === 'blend' ? 'blend' : ''); }, design);
   if (design === 'blend') { await page.reload({ waitUntil: 'domcontentloaded' }); await wait(page, 4000); } else await wait(page, 2500);
   for (const s of screens) {

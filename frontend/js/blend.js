@@ -2,7 +2,8 @@
 // three things the app did not have: the sentence that opens the day, the picture of every subject as a line through
 // time, and a note read as a page with what is already known beside it. Everything else is the app's own code, restyled.
 const blend = {
-  wide: window.matchMedia("(min-width: 800px)"),
+  wide: window.matchMedia("(min-width: 600px)"),
+  two: window.matchMedia("(min-width: 900px)"), // room for a list and a page side by side
   data: null,
   //: One read of the notes and the reminders for the sentence, the picture and the timeline; a write empties it.
   read() {
@@ -51,7 +52,7 @@ const blend = {
     const id = item.note === undefined ? item.id : item.note;
     if (!id) return switchTab("reminders");
     flashEntry(id);
-    if (blend.wide.matches) surfaceBuild("notes"), blend.note(id);
+    if (blend.two.matches) surfaceBuild("notes"), blend.note(id);
   },
   link(item) {
     const a = blend.el("a", "blend-said", item.name.replace(/\s*\([^)]*\)$/, ""));
@@ -83,213 +84,6 @@ blend.sentence = ({ notes, due }, now = new Date()) => {
   return out;
 };
 
-//: **Lines**: one line a subject, thicker where you wrote more, a stop for every note, now, and what is coming as rings on
-//: the dotted part. Near days get more room than far ones. The pointer takes the nearest stop, so a 3px stop is a 32px
-//: target; from the keyboard the picture is one stop of the Tab walk and the arrows ride it.
-blend.lines = (host, data, { tall = false } = {}) => {
-  const now = new Date();
-  const past = Math.max(14, Math.min(120, data.notes.length ? blend.dayGap(data.notes[0].at, now) + 1 : 14));
-  const ahead = Math.max(7, Math.min(30, data.due.length ? blend.dayGap(now, data.due.at(-1).at) + 1 : 7));
-  const tally = new Map();
-  for (const n of data.notes) if (blend.dayGap(n.at, now) <= past) tally.set(n.subject, (tally.get(n.subject) || 0) + 1);
-  const subjects = [...tally].sort((a, b) => b[1] - a[1]).slice(0, tall ? 14 : 8).map(([name, count]) => ({ name, count }));
-  const box = blend.el("div", "blend-lines-draw");
-  const say = blend.el("p", "visually-hidden");
-  say.setAttribute("aria-live", "polite");
-  box.tabIndex = 0;
-  box.setAttribute("role", "application");
-  box.setAttribute("aria-label", `Your subjects as lines through time: ${subjects.map((s) => `${s.name}, ${nounCount(s.count, "note")}`).join("; ")}. Arrow keys move, Enter opens.`);
-  host.replaceChildren(box, say);
-  let stops = [];
-  let picked = null;
-
-  const draw = () => {
-    const long = box.clientWidth;
-    if (!long) return;
-    const lane = tall ? 58 : 47;
-    const head = 26;
-    const start = 118;
-    const end = long - 10;
-    const nowX = start + (end - start) * 0.66;
-    const ease = (part) => Math.pow(Math.min(1, Math.max(0, part)), 0.62);
-    const place = (at) => {
-      const days = (at - now) / 86400000;
-      return days < 0 ? nowX - ease(-days / past) * (nowX - start) : nowX + ease(days / ahead) * (end - nowX);
-    };
-    const deep = head + lane * subjects.length + 6;
-    const svg = blend.svg("svg", { width: long, height: deep, "aria-hidden": "true" });
-    const xy = (x, y) => `${x.toFixed(1)} ${y.toFixed(1)}`;
-    const text = (x, y, words, cls, anchor = "middle") => {
-      const node = blend.svg("text", { x, y, class: cls, "text-anchor": anchor }, svg);
-      node.textContent = words;
-      return node;
-    };
-    //: The days.
-    {
-      const day = (n) => new Date(blend.dayStart(now).getTime() + n * 86400000);
-      const ticks = [[-90, "three months ago"], [-60, "two months ago"], [-30, "a month ago"], [-14, "two weeks"], [-7, "a week ago"], [-3, "three days"], [-1, "yesterday"],
-        [1, "tomorrow"], [3, day(3).toLocaleDateString(undefined, { weekday: "long" })], [7, "in a week"], [14, "in two weeks"], [30, "in a month"]];
-      let edge = -99;
-      for (const [n, words] of ticks) {
-        if (n < -past || n > ahead) continue;
-        const x = place(day(n));
-        if (x - edge < 92 || Math.abs(x - nowX) < 58 || x > end - 30) continue;
-        edge = x;
-        blend.svg("path", { d: `M${x} ${head - 4}V${deep}`, class: "blend-day" }, svg);
-        text(x, 14, words, "blend-tick");
-      }
-      text(nowX, 14, "now", "blend-tick blend-now-word");
-      blend.svg("path", { d: `M${nowX} ${head - 4}V${deep}`, class: "blend-now" }, svg);
-    }
-    stops = [];
-    const arcs = blend.svg("g", { class: "blend-arcs" }, svg);
-    subjects.forEach((subject, i) => {
-      const c = head + lane * (i + 0.66);
-      const g = blend.svg("g", { class: "blend-line" }, svg);
-      g.style.setProperty("--subject", categoryDotColour(subject.name));
-      const mine = data.notes.filter((n) => n.subject === subject.name && blend.dayGap(n.at, now) <= past).map((n) => ({ ...n, t: place(n.at) }));
-      //: Thickness: how much was written near here, a bell round each note.
-      const [from, to] = [start, nowX];
-      const up = [];
-      const under = [];
-      for (let t = from; t <= to + 0.1; t += Math.max(2, (to - from) / 220)) {
-        const near = mine.reduce((sum, n) => sum + Math.exp(-((t - n.t) ** 2) / 260), 0);
-        const half = 1.5 + 5.5 * (1 - Math.exp(-near / 1.6));
-        up.push(xy(t, c - half));
-        under.unshift(xy(t, c + half));
-      }
-      blend.svg("path", { d: `M${up.join("L")}L${under.join("L")}Z`, class: "blend-rope" }, g);
-      blend.svg("path", { d: `M${xy(nowX, c)}L${xy(end, c)}`, class: "blend-ahead" }, g);
-      for (const n of mine) {
-        stops.push({ ...n, x: n.t, y: c, lane: i, node: blend.svg("circle", { cx: n.t, cy: c, r: 2.6, class: "blend-stop" }, g) });
-      }
-      for (const r of data.due.filter((d) => d.subject === subject.name && d.at >= now && blend.dayGap(now, d.at) <= ahead)) {
-        const t = place(r.at);
-        stops.push({ ...r, x: t, y: c, lane: i, due: true, node: blend.svg("circle", { cx: t, cy: c, r: 5, class: "blend-ring" }, g) });
-      }
-      const name = text(0, c + 5, subject.name, "blend-subject", "start");
-      name.addEventListener("click", () => blend.subject(subject.name));
-      //: Names above the line where there is room: what is coming first, then the newest.
-      const taken = [];
-      const mineStops = stops.filter((s) => s.lane === i).sort((a, b) => (b.due ? 1 : 0) - (a.due ? 1 : 0) || (a.due ? a.at - b.at : b.at - a.at));
-      for (const s of mineStops) {
-        const words = s.name.length > 26 ? `${s.name.slice(0, 25).trimEnd()}…` : s.name;
-        const half = words.length * 3.55 + 7;
-        //: A name stays on its own side of now, and within reach of its stop.
-        const [low, high] = s.due ? [nowX + 4, end + 8] : [start - 12, nowX - 2];
-        const x = Math.min(Math.max(s.x, low + half), high - half);
-        if (Math.abs(x - s.x) > half || taken.some(([a, b]) => x - half < b && x + half > a)) continue;
-        taken.push([x - half, x + half]);
-        text(x, c - 12, words, "blend-name");
-      }
-    });
-    draw.arcs = arcs;
-    draw.tip = blend.el("div", "blend-tip");
-    draw.tip.hidden = true;
-    box.replaceChildren(svg, draw.tip);
-  };
-
-  const pick = (stop, quiet) => {
-    if (picked === stop) return;
-    picked?.node.classList.remove("is-picked");
-    box.classList.toggle("is-picking", Boolean(stop));
-    draw.arcs?.replaceChildren();
-    picked = stop;
-    draw.tip.hidden = !stop;
-    box.style.cursor = stop ? "pointer" : "";
-    if (!stop) return;
-    stop.node.classList.add("is-picked");
-    const linked = stops.filter((s) => !s.due && s.id !== stop.id && (stop.to || []).includes(s.id));
-    for (const s of linked) {
-      const bend = Math.max(24, Math.abs(s.y - stop.y) * 0.5);
-      blend.svg("path", { d: `M${stop.x} ${stop.y}C${stop.x} ${stop.y + (s.y >= stop.y ? bend : -bend)} ${s.x} ${s.y + (s.y > stop.y ? -bend : bend)} ${s.x} ${s.y}` }, draw.arcs);
-    }
-    const when = blend.when(stop.at);
-    draw.tip.replaceChildren(blend.el("b", "", stop.name), blend.el("span", "", `${when.replace(/^on /, "")}${linked.length ? `, linked to ${linked.length === 1 ? linked[0].name : `${linked.length} others here`}` : ""}`));
-    const width = draw.tip.offsetWidth;
-    draw.tip.style.left = `${Math.min(Math.max(0, stop.x - width / 2), box.clientWidth - width)}px`;
-    draw.tip.style.top = `${stop.y + 14}px`;
-    if (!quiet) say.textContent = `${stop.name}, ${when}`;
-  };
-  const near = (e) => {
-    const r = box.getBoundingClientRect();
-    const [x, y] = [e.clientX - r.left, e.clientY - r.top];
-    let best = null;
-    let far = 26 * 26;
-    for (const s of stops) {
-      const d = (s.x - x) ** 2 + (s.y - y) ** 2;
-      if (d < far) (best = s), (far = d);
-    }
-    return best;
-  };
-  box.addEventListener("pointermove", (e) => e.pointerType === "mouse" && pick(near(e), true));
-  box.addEventListener("pointerleave", () => pick(null));
-  box.addEventListener("blur", () => pick(null));
-  box.addEventListener("click", (e) => {
-    const stop = near(e);
-    //: On touch the first press names the stop and the second opens it: a finger cannot hover.
-    if (!stop) return pick(null);
-    if (e.pointerType === "touch" && picked !== stop) return pick(stop);
-    blend.open(stop);
-  });
-  box.addEventListener("keydown", (e) => {
-    const along = { ArrowRight: 1, ArrowLeft: -1 };
-    const over = { ArrowDown: 1, ArrowUp: -1 };
-    if (e.key === "Enter" && picked) return blend.open(picked);
-    if (e.key === "Escape" && picked) return e.stopPropagation(), pick(null);
-    if (!(e.key in along) && !(e.key in over)) return;
-    e.preventDefault();
-    const from = picked || stops.filter((s) => !s.due).sort((a, b) => b.at - a.at)[0];
-    if (!picked) return pick(from);
-    const same = e.key in along;
-    const dir = same ? along[e.key] : over[e.key];
-    const pool = stops.filter((s) => (same ? s.lane === from.lane && (s.x - from.x) * dir > 0 : (s.lane - from.lane) * dir > 0));
-    if (!pool.length) return;
-    const lanes = Math.min(...pool.map((s) => Math.abs(s.lane - from.lane)));
-    pick(pool.filter((s) => Math.abs(s.lane - from.lane) === lanes).sort((a, b) => Math.abs(a.x - from.x) - Math.abs(b.x - from.x))[0]);
-  });
-  let seen = 0;
-  new ResizeObserver(() => {
-    if (box.clientWidth && box.clientWidth !== seen) (seen = box.clientWidth), pick(null), draw();
-  }).observe(box);
-};
-//: **Lanes**: the same picture where there is no width for it, on a phone. Time runs down the page, a row a note, its
-//: stop on its subject's lane at the left: what is coming above now, the soonest nearest to it, and what you wrote below.
-blend.lanes = (host, data, { most = 8 } = {}) => {
-  const now = new Date();
-  const tally = new Map();
-  for (const n of data.notes) tally.set(n.subject, (tally.get(n.subject) || 0) + 1);
-  const subjects = [...tally].sort((a, b) => b[1] - a[1]).slice(0, 8).map(([name]) => name);
-  const list = blend.el("ol", "blend-lanes");
-  list.style.setProperty("--lanes", subjects.length);
-  const short = (at) => {
-    const days = blend.dayGap(now, at);
-    if (days === 0) return blend.clock(at);
-    if (days === 1) return "tomorrow";
-    if (days === -1) return "yesterday";
-    return at.toLocaleDateString(undefined, Math.abs(days) < 7 ? { weekday: "long" } : { day: "numeric", month: "short" });
-  };
-  const row = (item, due) => {
-    const lane = subjects.indexOf(item.subject);
-    const li = blend.el("li", due ? "is-due" : "");
-    for (const [i, name] of subjects.entries()) {
-      const mark = blend.el("i", i === lane ? "is-here" : "");
-      mark.style.setProperty("--subject", categoryDotColour(name));
-      li.append(mark);
-    }
-    const a = blend.el("a", "", blend.el("b", "", item.name), blend.el("span", "", short(item.at)));
-    a.href = `#/notes/${due ? item.note || "" : item.id}`;
-    a.title = item.subject || "";
-    a.addEventListener("click", (e) => (e.preventDefault(), blend.open(item)));
-    li.append(a);
-    return li;
-  };
-  const coming = data.due.filter((r) => r.at >= now);
-  list.append(...coming.slice(0, 3).reverse().map((r) => row(r, true)));
-  list.append(blend.el("li", "blend-lanes-now", coming.length > 3 ? `now, with ${coming.length - 3} more later` : "now"));
-  list.append(...data.notes.slice(-most).reverse().map((n) => row(n, false)));
-  host.replaceChildren(list);
-};
 blend.subject = async (name) => {
   switchTab("notes");
   showNotesSection("browse");
@@ -302,57 +96,90 @@ blend.subject = async (name) => {
 //: **One rail and one line in place of three bars.** The page's own main button is moved to the one spot it always has, so
 //: its menu, its state and its words stay its own; what the bars held as pictures is in More by name, pressed through the
 //: button it always was.
+//: The same pieces stand in two frames: from 600 px a rail and a line, below it a line that names the page over the app's own
+//: bottom bar. Each borrowed node leaves a marker, so narrowing the window puts it back where its own code expects it.
+blend.homes = new Map();
+blend.borrow = (node) => {
+  if (!node || blend.homes.has(node)) return node;
+  const home = document.createComment("");
+  node.before(home);
+  blend.homes.set(node, home);
+  return node;
+};
+blend.giveBack = () => {
+  for (const [node, home] of blend.homes) if (node.closest(".blend-line, .blend-parts, .blend-side, .blend-foot, .blend-busy")) home.replaceWith(node); else home.remove();
+  blend.homes.clear();
+};
+blend.button = (icon, word, act, cls = "") => {
+  const b = blend.el("button", cls, blend.el("i", `ph ph-${icon}`), blend.el("span", "", word));
+  b.type = "button";
+  b.addEventListener("click", act);
+  return b;
+};
 blend.shell = () => {
-  if (blend.shell.on || !blend.wide.matches) return;
+  if (blend.shell.on) return;
   blend.shell.on = true;
   const line = blend.el("div", "blend-line");
-  const find = blend.el("button", "blend-find", blend.el("i", "ph ph-magnifying-glass"), blend.el("span", "", "Find or do anything"), blend.el("kbd", "", $("dash-find")?.querySelector("kbd")?.textContent || ""));
-  find.type = "button";
+  const title = blend.el("strong", "blend-title");
+  const find = blend.button("magnifying-glass", "Find or do anything", () => $("dash-find").click(), "blend-find");
   find.id = "blend-find";
-  find.addEventListener("click", () => $("dash-find").click());
+  find.title = `Find or do anything (${$("dash-find")?.querySelector("kbd")?.textContent || ""})`;
+  find.append(blend.el("kbd", "", $("dash-find")?.querySelector("kbd")?.textContent || ""));
   const main = blend.el("div", "blend-main");
-  line.append(find, main);
-  const parts = blend.el("div", "blend-parts", $("notes-subtabs"));
-  document.body.append(parts, line);
+  const parts = blend.el("div", "blend-parts");
+  const busy = blend.el("div", "blend-busy");
+  const foot = blend.el("div", "blend-foot");
   //: Dashboard's box already takes a note, so its button holds the rest: your own Quick access, by name.
-  const own = blend.el("button", "blend-new", blend.el("i", "ph ph-plus ph-lead"), "New");
-  own.type = "button";
-  own.setAttribute("aria-haspopup", "menu");
-  own.addEventListener("click", () => blend.menu(own, (row) => {
+  const own = blend.button("plus", "New", () => blend.menu(own, (row) => {
     for (const link of document.querySelectorAll("#dash-quicklinks .quick-link")) row(link.querySelector("i")?.className || "", (link.querySelector(".quick-link-label") || link).textContent.trim(), link);
-  }));
+  }), "blend-new");
+  own.setAttribute("aria-haspopup", "menu");
   main.append(own);
+  const more = blend.button("dots-three", "More", () => blend.more(more));
+  more.setAttribute("aria-haspopup", "menu");
+  foot.append(blend.button("gear-six", "Settings", () => $("settings-btn").click()), more);
+  document.body.append(parts, line);
+  $("top-bar").append(busy, foot);
+  const side = blend.side();
   blend.shell.place = () => {
     const tab = document.body.dataset.tab;
+    title.textContent = $(`tab-btn-${tab}`)?.getAttribute("aria-label") || "";
+    if (!blend.wide.matches) return;
     const at = document.querySelector(BLEND_MAIN[tab] || "none");
     const node = at?.closest(".menu-wrap, .split-button, .doc-dock-menu") || at;
-    if (node && node.parentElement !== main) main.append(node), (node.dataset.main = tab);
+    if (node && node.parentElement !== main) main.append(blend.borrow(node)), (node.dataset.main = tab);
     for (const kid of main.children) kid.classList.toggle("is-here", kid.dataset.main === tab || (kid === own && ![...main.children].some((k) => k.dataset.main === tab)));
-    document.documentElement.style.setProperty("--line-end", `${line.offsetWidth}px`);
+    document.documentElement.style.setProperty("--line-end", `${find.offsetWidth + main.offsetWidth + 32}px`);
   };
-  const busy = blend.el("div", "blend-busy", ...["status-task", "status-timer", "status-activity"].map($).filter(Boolean));
-  const foot = blend.el("div", "blend-foot");
-  const place = (icon, word, act) => {
-    const b = blend.el("button", "", blend.el("i", `ph ph-${icon}`), blend.el("span", "", word));
-    b.type = "button";
-    b.addEventListener("click", act);
-    foot.append(b);
-    return b;
+  blend.shell.fit = () => {
+    const wide = blend.wide.matches;
+    blend.giveBack();
+    if (wide) {
+      line.append(title, find, main);
+      parts.append(blend.borrow($("notes-subtabs")));
+      busy.append(...["status-task", "status-timer", "status-activity"].map($).filter(Boolean).map(blend.borrow));
+      foot.prepend(blend.borrow($("notif-btn").closest(".notif-wrap")));
+    } else {
+      document.querySelector("#top-bar .space-switcher").after(title);
+      document.querySelector("#top-bar .header-controls").prepend(find);
+    }
+    //: Library's choices are a column with room for one, a row that scrolls without.
+    side.append(blend.borrow($("library-subtabs")), blend.borrow($("library-filters")));
+    blend.two.matches ? document.body.append(side) : $("tab-library").prepend(side);
+    const floor = $("blend-floor");
+    if (floor) blend.two.matches ? document.body.append(floor) : document.querySelector(".blend-box").after(floor);
+    blend.shell.place();
   };
-  $("top-bar").append(busy, foot);
-  blend.side();
-  foot.append($("notif-btn").closest(".notif-wrap"));
-  place("gear-six", "Settings", () => $("settings-btn").click());
-  const more = place("dots-three", "More", () => blend.more(more));
-  more.setAttribute("aria-haspopup", "menu");
+  blend.shell.fit();
+  //: A frame later, once the app's own watchers of the same width have moved what is theirs.
+  for (const query of [blend.wide, blend.two]) query.addEventListener("change", () => requestAnimationFrame(blend.shell.fit));
 };
 const BLEND_MAIN = { notes: "#notes-new-note", library: "#library-new-doc", reminders: "#reminders-new", timeline: "#timeline-add", graph: "#graph-add-node", chat: "#chat-new" };
 //: Library's two rows of choices are one column: what kind of thing, with how many. A kind that only filters All is a press
 //: on All and the filter, so every row in it does the same thing.
 blend.side = () => {
-  const side = blend.el("div", "blend-side", $("library-subtabs"), $("library-filters"));
+  const side = blend.el("div", "blend-side");
   side.dataset.for = "library";
-  document.body.append(side);
   const all = $("library-subtab-all");
   side.addEventListener("click", (e) => {
     const chip = e.target.closest(".library-chip");
@@ -361,6 +188,7 @@ blend.side = () => {
     side.classList.toggle("has-kind", libraryKind !== "all" && all.classList.contains("active"));
   });
   for (const field of document.querySelectorAll("#tab-library .dock-search input, #tab-reminders .dock-search input")) field.placeholder = "Filter";
+  return side;
 };
 
 //: One menu, for whatever a button holds: each row an icon, a word and the button it presses.
@@ -672,7 +500,7 @@ blend.dashboard = async () => {
     floor.setAttribute("aria-label", "Your notebook as a floor of tiles");
     page.querySelector(".dash-head").after(open, blend.box());
     //: Wide, it stands beside the page and does not scroll with it; on a phone it is the next thing down.
-    blend.wide.matches ? document.body.append(floor) : page.querySelector(".blend-box").after(floor);
+    blend.two.matches ? document.body.append(floor) : page.querySelector(".blend-box").after(floor);
     new ResizeObserver(() => blend.dashboard.data && blend.floor(floor, blend.dashboard.data)).observe(floor);
   }
   const data = await blend.read();
@@ -801,7 +629,7 @@ blend.note.page = () => {
   const list = $("entry-list");
   list.addEventListener("click", (e) => {
     const li = e.target.closest("li[data-id]");
-    if (!li || !blend.wide.matches || (typeof selectMode !== "undefined" && selectMode) || li.querySelector("textarea")) return;
+    if (!li || !blend.two.matches || (typeof selectMode !== "undefined" && selectMode) || li.querySelector("textarea")) return;
     if (e.target.closest("button, a, input, select")) return;
     e.stopPropagation();
     blend.note(Number(li.dataset.id));
@@ -830,7 +658,7 @@ blend.note.page = () => {
   return page;
 };
 blend.notes = () => {
-  if (!blend.wide.matches || !blend.note.page() || blend.note.id) return;
+  if (!blend.two.matches || !blend.note.page() || blend.note.id) return;
   const first = $("entry-list").querySelector("li[data-id]");
   if (first) blend.note(Number(first.dataset.id));
 };
