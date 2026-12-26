@@ -12,7 +12,7 @@ from pathlib import Path
 import pytest
 
 ROOT = Path(__file__).resolve().parents[1]
-OFFER = (ROOT / "frontend" / "js" / "documents-python-offer.js").read_text(encoding="utf-8")
+OFFER = (ROOT / "frontend" / "js" / "documents-file-kind.js").read_text(encoding="utf-8").split("Offered as Python, once")[1]
 PURE = OFFER.split("// DOC-PYTHON-PURE-START")[1].split("// DOC-PYTHON-PURE-END")[0]
 
 PYTHON = {

@@ -1118,7 +1118,6 @@ const LAZY_MODULES = {
     "/js/documents-callouts.js", //: After documents.js: its top level binds through `docListen`.
     "/js/documents-tabs.js", //: After documents.js; called only once a document opens.
     "/js/margin-reader.js",
-    "/js/documents-python-offer.js",
   ],
 };
 

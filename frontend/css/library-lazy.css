@@ -7030,7 +7030,19 @@ input.doc-title-input::placeholder {
   }
 }
 @media (max-width: 599.98px) {
-  .doc-statusbar:has(> .doc-python-offer) > :not(.doc-python-offer, .doc-statusbar-spacer, #doc-type-slot) {
+  .doc-python-offer {
+    flex-shrink: 1;
+    min-width: 0;
+  }
+  .doc-python-offer > .doc-statusbar-button {
+    flex: 0 1 auto;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    padding-inline: var(--space-2);
+  }
+  .doc-statusbar:has(> .doc-python-offer) > :is(.doc-statusbar-item, .doc-margin, #doc-indent-slot) {
     display: none;
   }
 }
