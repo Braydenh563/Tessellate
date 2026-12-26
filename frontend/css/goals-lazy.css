@@ -191,7 +191,7 @@
 
 .task-line:hover,
 .task-line:focus-within {
-  background: var(--accent-soft);
+  background: var(--row-hover-bg);
 }
 
 /* The check is drawn (the picker's recipe, `.note-picker-check`): the real box stays, visually hidden, so Space ticks it. */
@@ -358,7 +358,6 @@
   padding: 0 calc((var(--target-min) - 1em) / 2);
   border: 0;
   box-shadow: none;
-  background: transparent;
 }
 
 /* One drawn field: the plus, the words, then the chips and Add. The words keep a sentence's room; on a narrow card

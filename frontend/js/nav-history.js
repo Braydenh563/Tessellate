@@ -312,7 +312,9 @@
     //: in the bar's sheet clicks a button with no box at 390, which put the menu
     //: flush on the left edge. It anchors to Back, as the header's long press
     //: does, so nav-history-lazy.css's phone shift lands it under the header.
-    if (!anchorEl?.getClientRects().length) anchorEl = $("status-back") || anchorEl;
+    //: On a computer the button is a row of the bar's ⋯ (status-bar.js), so the ⋯ opened it.
+    if (!anchorEl?.getClientRects().length) anchorEl = [$("status-more"), $("status-back")].find((button) => button?.getClientRects().length) || anchorEl;
+    menu.opener = anchorEl;
     const anchor = anchorEl.getBoundingClientRect();
     menu.style.left = "0px";
     const box = menu.getBoundingClientRect();

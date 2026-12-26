@@ -431,6 +431,7 @@
         false
       )
     );
+    saveButton.dataset.keepClear = ""; // the tag list stays off it (tag-suggest.js)
     //: Ctrl+Enter saves, as in the capture box (INBOX 432). The editor view forwards the chord here.
     textarea.addEventListener("keydown", (event) => {
       if (event.key === "Enter" && (event.ctrlKey || event.metaKey)) {

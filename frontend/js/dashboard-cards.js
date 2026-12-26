@@ -37,33 +37,52 @@ refreshAiGreeting.firstNote = function (bit) {
 };
 
 async function renderStatsWidget(body) {
-  const stats = await fetchDashStats();
+  const [stats, { fortnight, all }] = await Promise.all([fetchDashStats(), dashFigures()]);
   const total = document.createElement("p");
   total.className = "dash-big";
   total.textContent = nounCount(noteEngine.shownTotal(stats.total_entries), "note");
   body.appendChild(total);
 
-  // Last-14-days activity strip (theme colours, height = volume).
-  const strip = document.createElement("div");
-  strip.className = "activity-strip";
-  strip.title = "Notes captured per day, last 14 days";
-  const peak = Math.max(1, ...stats.per_day);
-  for (const count of stats.per_day) {
-    const bar = document.createElement("span");
-    bar.style.height = `${Math.max(8, (count / peak) * 34)}px`;
-    bar.classList.toggle("empty", count === 0);
-    bar.title = nounCount(count, "note");
-    strip.appendChild(bar);
-  }
-  body.appendChild(strip);
+  // The fortnight's activity strip (theme colours, height = volume).
+  const days = fortnight["notes-day"]?.rows || [];
+  if (days.length) body.appendChild(dashDayBars(days, "note", "Notes written each day"));
 
-  const cats = document.createElement("div");
-  cats.className = "entry-meta";
-  for (const category of stats.categories.slice(0, 5)) {
-    cats.appendChild(chip(`${category.name} · ${category.count}`, "", () => showCategoryNotes(category.name)));
+  //: The largest categories in a line of words, each pressed for its notes.
+  const cats = document.createElement("p");
+  cats.className = "dash-pace-caption";
+  for (const [i, { label, value }] of (all.categories?.rows || []).slice(0, 5).entries()) {
+    const name = document.createElement("button");
+    name.type = "button";
+    name.className = "link-button";
+    name.textContent = label;
+    name.addEventListener("click", () => showCategoryNotes(label));
+    cats.append(i ? ", " : "Most in ", name, ` ${value.toLocaleString()}`);
   }
-  strip.addEventListener("click", () => openStatistics());
-  body.append(cats, dashStatsButton("stats-statistics"));
+  if (cats.childNodes.length) body.appendChild(cats);
+  body.appendChild(dashStatsButton("stats-statistics"));
+}
+
+//: A fortnight as small columns, today's marked, each day's count in its tooltip and all of them in the chart's name.
+//: A press opens the Statistics page on that day.
+function dashDayBars(rows, one, says) {
+  const chart = document.createElement("div");
+  chart.className = "dash-day-bars";
+  chart.setAttribute("role", "img");
+  const peak = Math.max(...rows.map((row) => row.value), 1);
+  const day = (label) => new Date(`${label}T12:00:00`).toLocaleDateString(undefined, { weekday: "short", day: "numeric", month: "short" });
+  const named = rows.map(({ label, value }) => `${day(label)}, ${nounCount(value, one)}`);
+  chart.setAttribute("aria-label", `${says}: ${named.join("; ")}`);
+  rows.forEach(({ label, value }, i) => {
+    const bar = document.createElement("span");
+    //: A custom property, not a `style` attribute, which this app's CSP refuses.
+    bar.style.setProperty("--day", String(value / peak));
+    bar.classList.toggle("empty", !value);
+    bar.classList.toggle("is-today", i === rows.length - 1);
+    bar.title = named[i];
+    bar.addEventListener("click", () => openStatistics(value ? { thing: `${one}s`, from: label, to: label } : undefined));
+    chart.appendChild(bar);
+  });
+  return chart;
 }
 // Shared by the Pinned/Most-used/Recent-notes dashboard widgets, reported
 // directly for Most Used, but all three shared the same gap: `notePreviewText`
@@ -231,10 +250,11 @@ async function renderMostOpenedWidget(body) {
   miniEntryList(body, entries, "Open a few notes and the ones you return to show here.", { label: "ph:note Open Notes", run: "tab", tab: "notes" });
 }
 
-//: L-chat-2054: the spaced-repetition queue's due count (`GET /review/summary`), with the sheet one press away.
+//: L-chat-2054: the spaced-repetition queue's due count, with the sheet one press away.
 DASH_WIDGETS.cards.render = async (body) => {
-  const { due = 0, total = 0 } = await apiJson("/review/summary", { cacheMs: 5000 });
-  if (!total) {
+  const { cards, cards_due: waiting } = (await dashFigures()).all;
+  const due = waiting?.value || 0;
+  if (!cards) {
     dashEmpty(body, "No review cards yet. Use Add to review in a note's menu.", { label: "ph:note Open Notes", run: "tab", tab: "notes" });
     return;
   }
@@ -246,14 +266,14 @@ DASH_WIDGETS.cards.render = async (body) => {
 };
 
 async function renderReviewWidget(body) {
-  const queue = await apiJson("/review-queue?limit=5", { cacheMs: 30000 });
-  if (!queue.count) {
+  const waiting = (await dashFigures()).all.to_check;
+  if (!waiting) {
     dashEmpty(body, "Nothing to check: every filing is settled.", { label: "ph:note Open Notes", run: "tab", tab: "notes" });
     return;
   }
   const line = document.createElement("p");
   line.className = "dash-review-count";
-  line.textContent = `${nounCount(queue.count, "note")} to check`;
+  line.textContent = `${nounCount(waiting.value, "note")} to check`;
   const open = smallButton("ph:checks Review them", "Show them in Notes, filtered to the ones to check", async () => {
     await switchTab("notes");
     showNotesSection("browse");
@@ -271,29 +291,13 @@ async function renderMostUsedWidget(body) {
   miniEntryList(body, entries, "Ask questions and your most-used notes appear here.", { label: "ph:chat-circle Ask a question", run: "ask", tab: "chat" });
 }
 
-// The graph tab already knows how connected every note is (edges from
-// EntryLink rows plus reply threads), this just ranks by how many of those
-// edges touch each note, rather than asking the user to eyeball the graph
-// for its own densest cluster. Perplexity brainstorm doc review flagged the
-// gap: a "most-linked notes / hub" widget was one of the few ideas the app
-// didn't already have a version of.
+//: The notes with the most links, each with how many: the page's own list, drawn as the shared note row.
 async function renderMostLinkedWidget(body) {
-  const [entries, data] = await Promise.all([
-    dashEntries(),
-    fetchDashGraph().catch(() => null),
-  ]);
-  const degree = new Map();
-  for (const edge of data?.edges || []) {
-    if (typeof edge.source === "number") degree.set(edge.source, (degree.get(edge.source) || 0) + 1);
-    if (typeof edge.target === "number") degree.set(edge.target, (degree.get(edge.target) || 0) + 1);
-  }
+  const [entries, { all }] = await Promise.all([dashEntries(), dashFigures()]);
+  const links = new Map((all.most_linked?.rows || []).map(({ id, side }) => [id, side]));
   const byId = new Map(entries.map((e) => [e.id, e]));
-  const ranked = [...degree.entries()]
-    .sort((a, b) => b[1] - a[1])
-    .map(([id]) => byId.get(id))
-    .filter(Boolean)
-    .slice(0, 6);
-  miniEntryList(body, ranked, "Link notes to each other and the most-connected ones show up here.", { label: "ph:link Find links to add", run: "suggest-links" });
+  const ranked = [...links.keys()].map((id) => byId.get(id)).filter(Boolean).slice(0, 6);
+  miniEntryList(body, ranked, "Link notes to each other and the most-connected ones show up here.", { label: "ph:link Find links to add", run: "suggest-links" }, (entry) => links.get(entry.id));
 }
 
 async function renderRecentNotesWidget(body) {
@@ -308,19 +312,14 @@ async function renderRecentNotesWidget(body) {
 }
 
 async function renderTopTagsWidget(body) {
-  const entries = await dashEntries();
-  const counts = new Map();
-  for (const entry of entries) {
-    for (const tag of entry.tags || []) counts.set(tag, (counts.get(tag) || 0) + 1);
-  }
-  if (!counts.size) {
+  const tags = (await dashFigures()).all.tags?.rows || [];
+  if (!tags.length) {
     dashEmpty(body, "Tag some notes and your top tags show up here.", { label: "ph:tag Show untagged notes", run: "untagged" });
     return;
   }
-  const top = [...counts.entries()].sort((a, b) => b[1] - a[1]).slice(0, 12);
   const cloud = document.createElement("div");
   cloud.className = "entry-meta";
-  for (const [tag, count] of top) {
+  for (const { label: tag, value: count } of tags.slice(0, 12)) {
     const tagChip = chip(`${tag} · ${count}`, "tag", () => filterNotesByTag(tag));
     tagChip.title = `Show notes tagged “${tag}”`;
     cloud.appendChild(tagChip);
@@ -588,19 +587,17 @@ renderRemindersWidget.redraw = async () => {
 
 //: Open goals (kind "goal", not lists), newest first: a button each, with "X of Y done" and the Goals tab's bar.
 DASH_WIDGETS.goals.render = async function renderGoalsWidget(body) {
-  const data = await apiJson("/goals?kind=goal&state=open", { cacheMs: 4000 }).catch(() => null);
-  const goals = (data?.goals || []).slice(0, 4);
+  const goals = ((await dashFigures()).all.goals_open?.rows || []).slice(0, 4);
   if (!goals.length) {
-    dashEmpty(body, data ? "No open goals." : "Couldn't load your goals.", { label: "ph:plus Add a goal", run: "goals", tab: "notes" });
+    dashEmpty(body, "No open goals.", { label: "ph:plus Add a goal", run: "goals", tab: "notes" });
     return;
   }
   const ul = document.createElement("ul");
   ul.className = "dash-list dash-goals";
   for (const goal of goals) {
-    const { total, done, percent } = goal.progress;
     const onOpen = () => ensureModule("captureAskMore").then(() => flashReminder.one("goal", goal.id));
-    dashActionRow(ul, { title: goal.title, meta: total ? `${done} of ${total} done` : "No steps yet", hint: "Open this goal", onOpen });
-    const bar = Object.assign(document.createElement("progress"), { className: "dash-goal-bar", max: 100, value: percent, ariaHidden: "true" });
+    dashActionRow(ul, { title: goal.title, meta: goal.side, hint: "Open this goal", onOpen });
+    const bar = Object.assign(document.createElement("progress"), { className: "dash-goal-bar", max: 100, value: goal.percent, ariaHidden: "true" });
     ul.lastElementChild.querySelector(".dash-list-text").append(bar);
   }
   body.append(ul);
@@ -677,28 +674,22 @@ renderHeatmapWidget.grid = function heatGrid(counts, first, label) {
 };
 
 async function renderHeatmapWidget(body) {
-  const data = await apiJson("/insights/heatmap").catch(() => null);
-  if (!data) {
-    body.textContent = "Couldn't load your activity.";
-    body.classList.add("muted");
-    return;
-  }
-  if (!data.total) {
+  const { "notes-days": days, notes, busiest } = (await dashFigures()).year;
+  if (!days) {
     dashEmpty(body, "Save some notes and your activity shows up here.", { label: "ph:plus New note", run: "capture" });
     return;
   }
 
-  const [grid, legend] = renderHeatmapWidget.grid(data.counts, data.start, `Activity over the last year, ${nounCount(data.total, "note")}`);
+  const said = nounCount(notes.value, "note");
+  const [grid, legend] = renderHeatmapWidget.grid(days.counts, days.from, `Activity over the last year, ${said}`);
   body.append(grid, legend);
 
   const summary = document.createElement("p");
   summary.className = "muted";
   //: The busiest day is a date with its count ("10 March, 4 notes"), not a bare
   //: number that reads as a number of days (sweep 1028b W15).
-  const top = new Date(`${data.start}T12:00:00`);
-  top.setDate(top.getDate() + data.counts.indexOf(data.busiest));
-  const busiest = data.busiest ? ` · busiest day ${top.toLocaleDateString(undefined, { day: "numeric", month: "long" })} (${nounCount(data.busiest, "note")})` : "";
-  summary.textContent = `${nounCount(data.total, "note")} in the last year${busiest}`;
+  const top = busiest && new Date(`${busiest.day}T12:00:00`).toLocaleDateString(undefined, { day: "numeric", month: "long" });
+  summary.textContent = `${said} in the last year${top ? ` · busiest day ${top} (${nounCount(busiest.value, "note")})` : ""}`;
   //: Brief 89 (statistics row 1): the page is one click from here, the
   //: grid itself and the button below, where it was three (Settings,
   //: General, What you use).
@@ -718,8 +709,8 @@ async function renderHeatmapWidget(body) {
 //: second chart; each slice wears its category's dot colour and a click shows
 //: that category's notes, as a bar here does.
 async function renderCategoriesWidget(body, asPie = false) {
-  const stats = await fetchDashStats().catch(() => null);
-  const categories = ((stats && stats.categories) || []).filter((row) => !asPie || row.count > 0);
+  const { categories: held, to_check: waiting } = (await dashFigures()).all;
+  const categories = held?.rows || [];
   if (!categories.length) {
     dashEmpty(body, asPie ? "Save a few notes and the share each category holds appears here." : "Save a few notes and your categories appear here.", { label: "ph:plus New note", run: "capture" });
     return;
@@ -729,7 +720,7 @@ async function renderCategoriesWidget(body, asPie = false) {
     host.className = "ask-chart dash-mix";
     body.replaceChildren(host);
     await ensureModule("askHistory");
-    const rows = categories.map(({ name, count }) => ({ label: name, value: count, colour: categoryDotColour(name) }));
+    const rows = categories.map(({ label, value }) => ({ label, value, colour: categoryDotColour(label) }));
     drawAskChart(host, {
       kind: "pie",
       by: "category",
@@ -740,10 +731,10 @@ async function renderCategoriesWidget(body, asPie = false) {
     });
     return;
   }
-  const max = categories[0].count || 1;
+  const max = categories[0].value;
   const list = document.createElement("div");
   list.className = "cat-bars";
-  for (const { name, count } of categories.slice(0, 8)) {
+  for (const { label: name, value: count } of categories.slice(0, 8)) {
     const row = document.createElement("button");
     row.type = "button";
     row.className = "cat-row";
@@ -770,11 +761,10 @@ async function renderCategoriesWidget(body, asPie = false) {
   body.appendChild(list);
   //: The review queue's size (WORLD_CLASS_PLAN section 17, row 1): the
   //: filings Atlas was unsure of or left in Uncategorised, with the way in.
-  const waiting = (stats && stats.to_review) || 0;
   if (!waiting) return;
   const line = document.createElement("p");
   line.className = "muted night-questions";
-  line.textContent = `${nounCount(waiting, "note")} to check where ${waiting === 1 ? "it was" : "they were"} filed.`;
+  line.textContent = `${nounCount(waiting.value, "note")} to check where ${waiting.value === 1 ? "it was" : "they were"} filed.`;
   const open = smallButton("ph:check-square Review filings", "The Notes list, filtered to the filings to check", () => showNotesFilter("is:review"));
   const review = document.createElement("div");
   //: The night widget's question line is the same shape: one recipe, no new rule.

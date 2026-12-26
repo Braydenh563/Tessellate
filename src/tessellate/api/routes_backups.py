@@ -119,10 +119,10 @@ def integrity_at_start() -> dict:
     """The notebook file's check at start (WORLD_CLASS 25e): `ok`, the
     check's words and its time. The page asks at boot and shows a notice when
     `ok` is false; the newest backup is the way back. It asks again now and
-    then for `stale_backup`: the last good backup is old and the daily one fails, or
+    then for `index_mended` (the search index was damaged and has been made again) and `stale_backup`: the last good backup is old and the daily one fails, or
     an older version left notes, now in a backup of their own (`older_notebook`)."""
     config = deps.get_config()
-    result = backup.check_at_boot(Path(config.db_path))
+    result = deps.check_notebook_file()
     newest = (backup.list_backups(config.data_dir) or [None])[0]
     result["newest_backup"] = newest["name"] if newest else ""
     result["stale_backup"] = (daily_backup.stale() or older_notebook.said()) if result["ok"] else ""

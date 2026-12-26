@@ -49,7 +49,9 @@
   color: var(--muted);
   cursor: pointer;
 }
-.mm-pin:is(:hover, :focus-visible),
+.mm-pin:is(:hover, :focus-visible) {
+  color: var(--ink);
+}
 .mm-pin[aria-pressed="true"] {
   color: var(--accent-text);
 }

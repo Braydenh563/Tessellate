@@ -157,6 +157,22 @@ def init_app_state(data_dir: str | Path | None = None) -> None:
         _init_app_state(data_dir)
 
 
+_mending = threading.Lock()
+
+
+def check_notebook_file() -> dict:
+    """The notebook file's check at the start, with a damaged search index put right first: by the page as it
+    opens or by the housekeeping, whichever asks first (L-ui-modernisation-3001)."""
+    from tessellate.core import backup, filecheck
+
+    db_path = Path(get_config().db_path)
+    with _mending:
+        #: Also after a repair that took the tables out and then stopped (a full disk): no search until a restart, else.
+        if backup.mend_at_boot(db_path) or (not backup.check_at_boot(db_path)["index_ok"] and filecheck.tables_missing(db_path)):
+            get_db().make_search_tables()
+    return backup.check_at_boot(db_path)
+
+
 def _init_app_state(data_dir: str | Path | None = None) -> None:
     """Build the singletons once. Safe to call twice (later calls no-op),
     so tests can initialise with a temp dir before the app starts."""
@@ -175,7 +191,9 @@ def _init_app_state(data_dir: str | Path | None = None) -> None:
             # keeps its own error (WORLD_CLASS 25e).
             from tessellate.core import backup, startup_status
 
-            if backup.check_at_boot(_config.db_path)["ok"]:
+            if backup.mend_at_boot(Path(_config.db_path)):
+                _db = DatabaseManager(_config.db_path)
+            elif backup.check_at_boot(_config.db_path)["ok"]:
                 if from_newer_version(Path(_config.db_path)):
                     startup_status.fail(start_check.NEWER)
                     raise start_check.CannotOpenError(start_check.NEWER) from exc
@@ -183,7 +201,7 @@ def _init_app_state(data_dir: str | Path | None = None) -> None:
             # With a backup that holds notes, the damaged file is kept aside
             # and the lock screen offers the backup (INBOX 1573); without
             # one the app stops, naming the way back, as before.
-            if selfcheck.restore_offer(Path(_config.db_path), Path(_config.data_dir), has_user=False):
+            elif selfcheck.restore_offer(Path(_config.db_path), Path(_config.data_dir), has_user=False):
                 selfcheck.set_aside_damaged_database(Path(_config.db_path))
                 selfcheck.forget_offer()
                 backup.forget_boot_check(_config.db_path)

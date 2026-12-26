@@ -367,6 +367,12 @@ Nothing about updating touches the network until you say so.
   **Check for updates** button checks once even with the switch off. On a
   packaged Windows install, the bar's **Update** button runs the official
   installer for you; nothing is downloaded or installed until you press it.
+  Before it runs, the app checks that the release signed that file as that
+  version, and that it is newer than the one you have. To go back, **Choose a
+  specific version** in Settings, About lists the recent releases with the older
+  ones marked; the one you pick must be signed as that version. A release that
+  cannot open the notebook as your version keeps it (0.8.0 and before) is not
+  installed, and the app says so.
   Elsewhere it opens the release page.
 - **A launcher copy** asks once, the first time it starts, whether to check for
   updates. Answer yes and the update bar tells you when a release exists. It

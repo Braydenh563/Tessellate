@@ -60,7 +60,7 @@ def test_the_category_mix_widget_is_on_the_dashboard_and_findable():
     assert "mix: \"sorted\"" in dash
     assert "render: (body) => renderCategoriesWidget(body, true)" in dash
     body = _function(dash, "renderCategoriesWidget")
-    assert 'kind: "pie"' in body and "drawAskChart(host" in body and "categoryDotColour(name)" in body
+    assert 'kind: "pie"' in body and "drawAskChart(host" in body and "categoryDotColour(label)" in body
     assert '"widget-mix"' in frontend_text("reveal-targets.js")
     assert 'reveal: "widget-mix"' in frontend_text("app-features.js")
 

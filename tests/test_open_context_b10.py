@@ -141,3 +141,40 @@ def test_summarise_this_reads_the_open_mind_map(client, notebook):
     client.post(f"/whiteboard/boards/{board['id']}/nodes", json={"kind": "topic", "parent_id": root["id"], "text": "Press kit by Friday"})
     text = _turn(client, "Summarise this", open_board_id=board["id"])
     assert "Press kit" in text and "squats" not in text, text
+
+
+def _launch_map(client) -> int:
+    board = client.post("/whiteboard/boards", json={"name": "Launch map", "type": "map", "layout": "tree-right"}).json()
+    root = client.post(f"/whiteboard/boards/{board['id']}/nodes", json={"kind": "topic", "parent_id": None, "text": "Launch"}).json()
+    client.post(f"/whiteboard/boards/{board['id']}/nodes", json={"kind": "topic", "parent_id": root["id"], "text": "Press kit by Friday"})
+    return board["id"]
+
+
+@pytest.mark.parametrize("question", ["Summarise this map", "What is on this map?", "What does this mind map say?", "Summarise this board"])
+def test_this_map_and_this_board_mean_the_open_one(client, notebook, question):
+    """Only "this note" and "this page" were read, so a question naming the map
+    in front of the person was answered from whatever a search found."""
+    text = _turn(client, question, open_board_id=_launch_map(client))
+    assert "Press kit" in text and "squats" not in text, text
+
+
+def test_a_question_with_a_subject_about_this_map_reads_it(client, notebook):
+    text = _turn(client, "On this map, when is the press kit due?", open_board_id=_launch_map(client))
+    assert "Friday" in text and "squats" not in text, text
+
+
+@pytest.mark.parametrize(
+    "question, expected",
+    [
+        ("On this map, when do I water?", True),
+        ("Who holds the spare key on this board?", True),
+        ("When is the deadline in this document?", True),
+        ("Add a topic to this map", False),
+        ("Can you put the gym note on this board?", False),
+        ("How do I add a topic to this map?", False),
+        ("What is on the map?", False),
+    ],
+)
+def test_only_an_ask_names_the_open_surface(question, expected):
+    """A command or a how-to that mentions "this map" keeps the whole notebook."""
+    assert composer_digest_sentences.names_open_surface(question) is expected

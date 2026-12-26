@@ -19,7 +19,7 @@ from sqlalchemy.orm import Session as DbSession
 from tessellate.core import clock
 from tessellate.ai import captions
 from tessellate.api import routes_entries
-from tessellate.api.schemas import EntryCreate
+from tessellate.entry.schemas import EntryCreate
 from tessellate.core import recordings, sealed_files, transcript
 from tessellate.core.database import Recording
 from tessellate.core.deps import get_session

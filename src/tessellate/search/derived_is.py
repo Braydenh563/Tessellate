@@ -10,8 +10,8 @@ from __future__ import annotations
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from tessellate.core.database import Category, Entry, UNCATEGORISED
-from tessellate.entry.filing_check import unsure_filing
+from tessellate.core.database import Category, Entry
+from tessellate.entry.filing_check import waiting
 from tessellate.search import filed_rows, query as query_understanding
 from tessellate.search.index_store import ENTRY_KINDS
 
@@ -47,18 +47,8 @@ def _keep(rows: list, ids: set[int]) -> list:
 
 
 def review_ids(session: Session, entry_ids: list[int]) -> set[int]:
-    """Which of these notes' filings are unsure (`manager.unsure_filing`) or left in Uncategorised and nobody has
-    settled: the Notes filter's `is:review`, `entryNeedsReview` in notes-list.js."""
+    """Which of these notes wait for a look at their filing (`filing_check.waiting`): the Notes filter's `is:review`,
+    `entryNeedsReview` in notes-list.js."""
     if not entry_ids:
         return set()
-    found = session.execute(
-        select(Entry.id, unsure_filing(), Category.name, Entry.user_filed, Entry.is_draft, Entry.filing_state)
-        .outerjoin(Category, Entry.category_id == Category.id)
-        .where(Entry.id.in_(entry_ids))
-    )
-    return {
-        entry_id
-        for entry_id, unsure, category, user_filed, is_draft, state in found
-        if not (user_filed or is_draft or state == "pending")
-        and (unsure or category in (None, UNCATEGORISED))
-    }
+    return set(session.scalars(select(Entry.id).outerjoin(Category, Entry.category_id == Category.id).where(Entry.id.in_(entry_ids), waiting())))

@@ -93,7 +93,7 @@ sentence.
 </p>
 
 <p align="center">
-  <img src="docs/screenshots/statistics.png" alt="The Statistics page: this month's notes, words, days and links against last month, a box to ask about them, a year of days as a heatmap and a ring of categories" width="850">
+  <img src="docs/screenshots/statistics.png" alt="The Statistics page: a sentence saying how many notes and words this month and how that compares, the counts beside a box to ask about them, then words and notes drawn by day" width="850">
   <br><sub><b>Statistics</b>: your notebook counted, with a box to ask it</sub>
 </p>
 

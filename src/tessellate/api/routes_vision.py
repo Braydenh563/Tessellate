@@ -32,16 +32,16 @@ from datetime import date, datetime, timedelta, timezone
 from fastapi import APIRouter, Depends, Query
 from pydantic import BaseModel, Field
 from rapidfuzz import fuzz
-from sqlalchemy import and_, or_
 from sqlalchemy.orm import Session
 
 from tessellate.core import clock
 from tessellate.core import deps
-from tessellate.core.database import Category, Entry, utcnow
+from tessellate.core.config import user_now
+from tessellate.core.database import Entry, utcnow
 from tessellate.core.deps import get_session
 from tessellate.repo import categories as categories_repo
 from tessellate.repo import vision as vision_repo
-from tessellate.entry import manager
+from tessellate.entry import filing_check, manager
 
 router = APIRouter(tags=["vision"])
 
@@ -65,28 +65,12 @@ def _live_notes():
 # --- the review queue ---------------------------------------------------------------
 
 
-def review_filter():
-    """A note waits for review when nobody has settled its filing and either
-    Atlas was unsure or it is in Uncategorised. A note still being filed is
-    not in it yet."""
-    return and_(
-        *_live_notes(),
-        Entry.user_filed == False,  # noqa: E712
-        or_(Entry.filing_state.is_(None), Entry.filing_state != "pending"),
-        or_(
-            Entry.category_id.is_(None),
-            Category.name == manager.UNCATEGORISED,
-            manager.unsure_filing(),
-        ),
-    )
-
-
 @router.get("/review-queue")
 def review_queue(
     limit: int = Query(default=500, ge=1, le=2000), session: Session = Depends(get_session)
 ) -> dict:
     """The notes to check, newest first, and how many there are."""
-    total, ids = vision_repo.review_page(session, review_filter(), limit)
+    total, ids = vision_repo.review_page(session, filing_check.waiting(), limit)
     return {"count": int(total), "ids": ids, "below": manager.REVIEW_CONFIDENCE}
 
 
@@ -102,7 +86,7 @@ def most_opened(
     """The notes opened most in the last `days` days, with how often."""
     from tessellate.api.entry_out import to_out_bulk
 
-    since = (utcnow().date() - timedelta(days=days - 1)).isoformat()
+    since = (user_now(deps.get_config()).date() - timedelta(days=days - 1)).isoformat()
     counts = vision_repo.most_opened(session, since, _live_notes(), limit)
     entries = vision_repo.entries_by_ids(session, list(counts))
     ordered = [entries[i] for i in counts if i in entries]

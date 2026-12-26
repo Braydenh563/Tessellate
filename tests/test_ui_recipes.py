@@ -600,8 +600,9 @@ def test_the_quiet_button_recipe_holds() -> None:
     assert "background: var(--btn-quiet-bg)" in stepper and "outline-offset: -1px" in stepper, (
         "the stepper is one quiet pill whose hairline is drawn inward, so it is the buttons' height"
     )
-    assert "button.ghost:not(.icon-only, .icon-button) > .ph-lead" in rules, (
-        "a labelled quiet button's leading icon takes the accent: the cue that tells it from a field"
+    #: The accent until 2026-12-26 (L-ui-modernisation-6951): the fill is the cue now, and the accent means "this one".
+    assert "color: var(--muted)" in rules.get("button.ghost:not(.icon-only, .icon-button) > .ph-lead", ""), (
+        "a labelled quiet button's leading icon is muted; the accent is for the main action, the chosen thing and links"
     )
     html = (ROOT / "frontend" / "index.html").read_text(encoding="utf-8")
     groups = re.findall(r'<div class="stepper"[^>]*>(.*?)</div>', html, re.S)
@@ -878,10 +879,9 @@ def test_an_item_does_not_promise_a_drag_under_a_tool_that_does_not_drag() -> No
     while the click would have deleted, erased, drawn, filled or linked.
     """
     css = "\n".join((ROOT / "frontend" / "css" / name).read_text(encoding="utf-8") for name in ("07-whiteboard-misc.css", "library-lazy.css"))
-    guard = (
-        '#whiteboard-container:not([data-current-tool="select"])'
-        ':not([data-current-tool="pan"])'
-    )
+    #: The class is every tool but Select and Hand (`updateWbCursor`, held by test_tool_pick_1226.py): the two
+    #: attribute negations it replaced styled every item at each pick.
+    guard = "#whiteboard-container.wb-tool-makes.wb-tool-makes"
     assert guard in css
     rule = css[css.index(guard) : css.index("}", css.index(guard))]
     assert "cursor: inherit" in rule
@@ -2976,7 +2976,9 @@ def test_every_status_bar_control_has_a_way_in_on_a_phone() -> None:
     exist on a desktop and not on a phone, which Phase 11's decision forbids
     ("nothing is hidden that the desktop has"). The notes count and the
     palette hint, hidden below 720 by the bar's own band, and the clock, a
-    desktop opt-in, are the named exceptions."""
+    desktop opt-in, are the named exceptions. The bar's ⋯ holds nothing of its
+    own (L-ui-modernisation-6975): its rows are the bar's buttons, each checked
+    here by its own id."""
     html = (ROOT / "frontend" / "index.html").read_text(encoding="utf-8")
     app = app_js_text()
     footer = re.search(r'<footer[^>]*id="status-bar".*?</footer>', html, flags=re.S)
@@ -2990,6 +2992,8 @@ def test_every_status_bar_control_has_a_way_in_on_a_phone() -> None:
         assert f'$("{name}")' in docker, f"{name} is no longer moved into the phone header"
     moved = {"status-back", "status-undo", "ai-status"}
     exceptions = {"status-notes", "status-command", "status-clock"}
+    assert 'bar.querySelectorAll(`[data-tuck="${group}"]`)' in app, "the bar's ⋯ draws rows that are no button of the bar"
+    ids -= {"status-more"}
     # The transient ones bring the bar itself back while they show. The list is
     # `watchStatusBarIdle`'s (a class on the root, which replaced a root-anchored
     # `:has()` that made every DOM write re-match the page: OPEN 813).
@@ -3988,7 +3992,8 @@ def test_the_panel_tier_is_padded_by_one_token() -> None:
     rule = next(body for sel, body in _rules(consistency) if ".card.agent-monitor" in sel and ".notif-panel" in sel)
     assert "padding: var(--panel-pad)" in rule
     chat = (ROOT / "frontend" / "css" / "04-chat-dock-appearance.css").read_text(encoding="utf-8")
-    assert "--graph-popup-pad: var(--panel-pad)" in chat
+    # The popup reads the token itself since 2026-12-26; its own name for the same value went.
+    assert "padding: var(--panel-pad)" in _rules_for(chat, ".graph-popup") and "--graph-popup-pad" not in chat
     assert "note-picker-panel" in next(sel for sel, _ in _rules(consistency) if ".card.agent-monitor" in sel)
     # The shared rule pads the picker, so its own rule states no padding (it repeated the value and never won).
     assert "padding" not in re.search(r"\.note-picker-panel \{[^}]*\}", chat).group(0)
@@ -5786,10 +5791,10 @@ def _served_rules():
 
 #: The fills a button's hover may paint: the quiet tokens the recipe names (a
 #: tonal button's `--ghost-btn-bg`, a status item's `--chip-bg`, a row's veil,
-#: a surface step, the accent's low alpha for an open or chosen one, the filled
+#: a surface step, the filled
 #: button's own deeper step).
 _BUTTON_HOVER_OK = re.compile(
-    r"^(transparent|none|var\(--(ghost-btn-bg|ghost-btn-bg-hover|surface-2|chip-bg|hover-veil|row-hover-bg|accent-soft|accent-surface-hover|button-ground)\)"
+    r"^(transparent|none|var\(--(ghost-btn-bg|ghost-btn-bg-hover|surface-2|chip-bg|hover-veil|row-hover-bg|accent-surface-hover|button-ground)\)"
     r"|linear-gradient\(var\(--hover-veil\), var\(--hover-veil\)\)(?: var\(--[a-z-]+\))?)\s*(!important)?$"
 )
 
@@ -6077,10 +6082,11 @@ def test_a_ghost_in_a_card_is_quiet() -> None:
     (`:where`), with the same tint under the pointer and the keyboard."""
     css = _forms_css()
     head = ":where(.card) button.ghost:where(:not(:is(dialog, .modal-card, .modal) *))"
-    #: INBOX 1580: the card's ghost and `.quiet` are one rule, and its words are the accent.
+    #: INBOX 1580, "hard to tell that it's a button": the card's ghost and `.quiet` are one rule. Its words were the accent
+    #: until 2026-12-26 (L-ui-modernisation-6951); now they are ink and the fill at rest is what says it is a button.
     rest = re.search(re.escape(head) + r",\s*button\.ghost\.quiet \{([^}]*)\}", css)
-    assert rest and "border-color: transparent" in rest.group(1) and "background: none" in rest.group(1)
-    assert "color: var(--accent-text)" in rest.group(1)
+    assert rest and "border-color: transparent" in rest.group(1) and "background: var(--btn-fill)" in rest.group(1)
+    assert "color: var(--ink)" in rest.group(1)
     assert re.search(
         re.escape(head) + r":hover,\s*" + re.escape(head) + r":is\(:focus-visible, :has\(:focus-visible\)\),\s*button\.ghost\.quiet:hover,[^{]*\{[^}]*--ghost-btn-bg",
         css,
@@ -6108,16 +6114,19 @@ def _css_all() -> str:
     return "\n".join(p.read_text(encoding="utf-8") for p in CSS)
 
 
-def test_a_rows_repeated_action_is_quiet_and_three_fold_into_its_menu() -> None:
+def test_a_rows_repeated_action_is_quiet_and_two_fold_into_its_menu() -> None:
     """DESIGN.md, Row actions (INBOX 810): a column of thirty-one bordered
     "Change" buttons was the loudest thing in the Shortcuts pane. A repeated
-    action is a quiet text button, a destructive one is muted until aimed at,
-    and a row of three or more keeps its first and folds the rest into ⋯."""
+    action is a quiet text button and a destructive one is muted until aimed at.
+    The rule moved on 2026-12-26 (DESIGN.md, "At rest"): two or more are all in
+    the ⋯, the first also beside it on hover; before, three folded behind a
+    first that was always drawn. The quiet button stands on the soft fill since
+    L-ui-modernisation-6951, the same day."""
     body = _function_body(with_pieces("sheets-selects.js"), "rowActions")
     assert 'b.classList.add("quiet")' in body and 'b.classList.add("danger")' in body
-    assert "actions.length < 3" in body and "kebabMenu(actions.slice(1), ariaLabel)" in body
+    assert "actions.length < (answer ? 3 : 2)" in body and "kebabMenu(answer ? actions.slice(1) : actions, ariaLabel)" in body
     css = _forms_css()
-    assert re.search(r"button\.ghost\.quiet \{[^}]*border-color: transparent;[^}]*background: none", css)
+    assert re.search(r"button\.ghost\.quiet \{[^}]*border-color: transparent;[^}]*background: var\(--btn-fill\)", css)
     assert re.search(r"button\.ghost\.quiet\.danger \{[^}]*color: var\(--muted\)", css)
     assert re.search(
         r"button\.ghost\.quiet\.danger:hover,\s*button\.ghost\.quiet\.danger:is\(:focus-visible, :has\(:focus-visible\)\) \{[^}]*color: var\(--error\)",
@@ -6154,12 +6163,13 @@ def test_a_set_to_start_is_rows_with_their_descriptions_not_a_wall() -> None:
 
 def test_a_bar_has_one_select_one_filter_trigger_and_one_view_order() -> None:
     """DESIGN.md, Bar controls (INBOX 813). One bar select: the dock's
-    edgeless inset, also in the Ask composer and the chat strip. One filter
+    edgeless inset, also in the Ask composer, Ask's head, the Timeline's day strip and the chat strip. One filter
     trigger: icon and word, the word a `.dock-word` that leaves on a phone.
     One view order: list, then grid."""
     css = sheets("07-whiteboard-misc.css")
     rule = re.search(
         r"\.dock \.select-shell > \.select-opener,\s*\.ask-composer \.select-shell > \.select-opener,\s*"
+        r"\.ask-header-actions \.select-shell > \.select-opener,\s*\.timeline-daystrip-head \.select-shell > \.select-opener,\s*"
         r"\.chat-dock-controls \.select-shell > \.select-opener \{([^}]*)\}",
         css,
     )
@@ -6179,7 +6189,8 @@ def test_the_chat_strip_is_words_round_one_track() -> None:
     its controls are words with no ground at rest and one corner, round the
     Ask | Agent track, the one pill: the track carries the ground and the
     unchosen half none ("could be better"). The Ask Atlas offer rests on the
-    chip's ground and lifts to the chip's accent."""
+    chip's ground and lifts to a grey edge and ground: a hover is never the
+    accent (DESIGN.md, Colour, 2026-12-26)."""
     rules: dict[str, str] = {}
     for sel, body in _rules(_css_all()):
         key = " ".join(sel.split())
@@ -6200,7 +6211,7 @@ def test_the_chat_strip_is_words_round_one_track() -> None:
     offer = rules.get(".help-atlas > .atlas-suggest", "")
     assert "background: var(--chip-bg)" in offer and "border: 1px solid transparent" in offer
     lift = rules.get(".help-atlas > .atlas-suggest:hover, .help-atlas > .atlas-suggest:focus-visible", "")
-    assert "border-color: var(--accent)" in lift and "background: var(--accent-soft)" in lift
+    assert "border-color: var(--edge-hover)" in lift and "background: var(--row-hover-bg)" in lift
 
 
 def test_the_documents_assistant_is_one_composer_at_one_height() -> None:
@@ -6750,7 +6761,7 @@ def test_a_textarea_sized_from_its_text_is_capped() -> None:
 def test_the_foot_under_a_growing_field_is_pinned_to_the_scroll() -> None:
     for sheet, selector in (
         ("library-lazy.css", ".note-edit-foot"),
-        ("library-lazy.css", "#capture .capture-commit-row"),
+        ("07-whiteboard-misc.css", "#capture .capture-commit-row"),  # from first paint: it moved when the lazy sheet landed
     ):
         body = _sheet_rule(sheet, selector)
         assert "position: sticky" in body and "bottom: 0" in body, selector
@@ -7578,13 +7589,14 @@ def test_a_seg_alone_on_its_line_spans_the_row() -> None:
     assert "tabs-line popup-kinds" in modes and 'classList.toggle("active"' in modes
 
 
-def test_a_settings_action_is_text_not_a_boxed_ghost() -> None:
-    """INBOX 1566: Settings drew seventeen bordered ghosts on Import & export alone. A ghost in a Settings section is
-    text in the accent with no edge; only `.edged` (a lone secondary beside a filled button) and `.danger` keep one."""
+def test_a_settings_action_is_a_quiet_fill_not_a_boxed_ghost() -> None:
+    """INBOX 1566: Settings drew seventeen bordered ghosts on Import & export alone. A ghost in a Settings section
+    has no edge: accent text until 2026-12-26, ink on the soft fill since (L-ui-modernisation-6951); only `.edged` (a
+    lone secondary beside a filled button) and `.danger` keep one."""
     css = (ROOT / "frontend" / "css" / "settings-controls-lazy.css").read_text(encoding="utf-8")
     rules = {sel: body for sel, body in _rules(css) if "button.ghost" in sel and "#settings-modal" in sel}
     base = next(body for sel, body in rules.items() if ":is(:hover" not in sel and ":first-child" not in sel)
-    for want in ("border-color: transparent;", "background: none;", "color: var(--accent-text);"):
+    for want in ("border-color: transparent;", "background: var(--btn-fill);", "color: var(--ink);"):
         assert want in base, want
     sel = next(sel for sel, body in rules.items() if "border-color: transparent" in body)
     assert ':not([data-contrast="on"])' in sel and all(f".{keep}" in sel for keep in ("edged", "danger", "icon-only", "quiet"))
@@ -7703,50 +7715,62 @@ def test_a_sideways_chip_row_is_the_scroll_row_recipe() -> None:
 
 #: INBOX 1580 (the owner, of the Digest's "Generate this week's digest" and the
 #: Calculator's "Insert as equation": "it's kinda hard to tell that its a
-#: button"). A button with no face and no edge says "press me" only by its
-#: colour or its icon. The shared quiet tier (`button.ghost.quiet`, a ghost in a
-#: card) is accent-coloured, so a text action reaching it is a visible action;
-#: these are the other places a borderless `button.ghost` / `.quiet` is drawn,
-#: each led by an icon or standing in a row or bar whose frame is the cue.
-#: May only shrink: give one the accent (or an icon) and delete its row.
+#: button"). The shared quiet tier (`button.ghost.quiet`, a ghost in a card)
+#: stands on a fill that shows at rest; these are the places a `button.ghost` /
+#: `.quiet` is drawn with no ground, each led by an icon or standing in a row,
+#: a bar or a calendar whose frame is the cue. May only shrink: give one the
+#: fill and delete its row. (The bars, the calendar and the key cap were named
+#: on 2026-12-26, L-ui-modernisation-6951, when the test began to read the
+#: resting rules it had passed over: `:not(:hover)` had hidden them.)
 BORDERLESS_ICON_LED = {
     r"\.dock\b": "the dock: every control leads with its icon (DESIGN.md, the dock)",
+    r"\.dock-actions\b|\.chat-composer|\.whiteboard-floating-panel|\.wb-context|\.wb-map-strip|\.doc-prose-rowhead": "a bar of tools: the bar is the frame",
+    r"\.timeline-(daystrip-label|day|monthday|cal-item|cal-dayhead)\b|\.reminder-day-row": "a day or an entry on the calendar's own ground",
     r"\.sheet-head\b|\.monitor-header-actions": "the controls beside a panel title: icon-only buttons",
     r"\.entry-actions|\.library-image-actions|\.category-actions": "a card's or a row's actions: an icon each, or a ⋯",
     r"\.capture-tools-row|\.capture-filing-row": "the capture bar's tools: an icon each",
+    r"\.shortcut-key\b": "the key cap inside is drawn with its own face",
     r"\.disclosure-row": "a disclosure: its caret leads",
-    r"\.tour-row|\.doc-template-choice": "a whole row or tile is the target, its icon leads",
-    r"\.graph-link-peek-notes": "a list row in the peek, its note's icon leads",
+    r"\.doc-template-choice": "a whole tile is the target, its icon leads",
+    r"\.graph-link-peek-notes|\.obj-tray-use|\.calc-again": "a row of a list (a linked note, a collected thing, a past sum): the row is the target",
     r"\.chat-dock-more-panel": "a row of the composer's options panel, an icon each",
 }
 
 
-def test_a_borderless_text_button_is_accent_coloured_or_icon_led() -> None:
+def test_a_worded_button_stands_on_a_fill_or_is_a_blue_link() -> None:
+    """INBOX 1580, the owner: "it's kinda hard to tell that its a button". The first answer was accent words on no ground;
+    since 2026-12-26 (L-ui-modernisation-6951) a button's words are ink and a soft fill that shows at rest is what says it
+    is a button. So bare dark words are the fault this looks for: a rule that takes a ghost's ground away gives its words
+    the accent (a link), or is a bar, a list row or an icon tool, named above. It no longer asks that the rule also names
+    the border, which let a rule that only cleared the ground pass."""
     css_all = {path.name: path.read_text(encoding="utf-8") for path in CSS}
-    # The two routes into the quiet tier set the accent themselves.
+    # The two routes into the quiet tier: ink on the fill, and the fill is a real share of the look's own ink.
     forms = css_all["01-forms-settings.css"]
     tier = next(body for selector, body in _rules(forms) if selector.startswith(":where(.card) button.ghost:where(:not(:is(dialog") and "button.ghost.quiet" in selector)
-    assert "color: var(--accent-text)" in tier, "the quiet tier lost its accent"
+    assert "background: var(--btn-fill)" in tier and "color: var(--ink)" in tier, "the quiet tier lost its fill"
+    fills = re.findall(r"--btn-fill:\s*([^;]+);", "\n".join(css_all.values()))
+    shares = [re.fullmatch(r"color-mix\(in srgb, var\(--ink\) (\d+)%, transparent\)", fill) for fill in fills]
+    assert fills and all(shares) and all(int(share[1]) >= 8 for share in shares), f"a fill too faint to see: {fills}"
     offenders = []
     for name, css in css_all.items():
         for selector, body in _rules(css):
-            if not re.search(r"border(-color)?:\s*(transparent|none|0)\b", body):
-                continue
             if not re.search(r"(?<![-\w])background(-color)?:\s*(none|transparent)\b", body):
                 continue
-            if re.search(r"(?<![-\w])color:\s*var\(--accent", body):
-                continue
-            for part in (p.strip() for p in selector.split(",")):
-                if not re.search(r"button\.ghost|\.quiet\b", part):
+            if re.search(r"(?<![-\w])color:\s*var\(--accent|(?<![-\w])border:\s*1px solid", body):
+                continue  # a link, or a button its own drawn edge shows
+            for part in (p.strip() for p in re.split(r",(?![^()]*\))", selector)):
+                #: What a rule leaves out does not say what it covers: `:not(:hover)` is the resting state.
+                part = re.sub(r":not\((?:[^()]|\([^()]*\))*\)", "", part)
+                if not re.search(r"button\.ghost|\.ghost\.small|\.quiet\b", part):
                     continue
-                if re.search(r":(hover|focus|active|disabled|where\(:not)|::|icon-only|icon-button|menu-item|kebab|\.danger|\.edged", part):
+                if re.search(r":(hover|focus|active|disabled)|::|icon-only|icon-button|menu-item|kebab|\.danger|\.edged", part):
                     continue
                 if any(re.search(pattern, part) for pattern in BORDERLESS_ICON_LED):
                     continue
                 offenders.append(f"{name}: {part[:110]}")
     assert not offenders, (
-        "A borderless text button is the accent (`color: var(--accent-text)`) or led by an icon, so it reads as a "
-        "button (INBOX 1580; DESIGN.md, text actions):\n  " + "\n  ".join(offenders)
+        "A worded button stands on `--btn-fill`, or is a link in the accent (`.place-link`); bare dark words do not say "
+        "they can be pressed (INBOX 1580; DESIGN.md, One main action per view):\n  " + "\n  ".join(offenders)
     )
     every = "\n".join(css_all.values())
     unused = [pattern for pattern in BORDERLESS_ICON_LED if not re.search(pattern, every)]
@@ -8206,7 +8230,7 @@ def test_a_menu_that_belongs_to_a_row_is_a_kebab_menu_with_an_anchor_and_a_choic
     marks the chosen row. A surface draws neither a ⋯ nor a placement of its own."""
     js = ROOT / "frontend" / "js"
     selects = frontend_text("sheets-selects.js")
-    assert "{ vertical = false, anchor = null } = {}" in selects and "kebabMenu.beside(menu, anchor.getBoundingClientRect(), opener)" in selects
+    assert "{ anchor = null } = {}" in selects and "kebabMenu.beside(menu, anchor.getBoundingClientRect(), opener)" in selects
     #: A radio row (`radio`, the chat's persona and length pill) says it as `aria-checked` instead.
     assert 'if (item.current) button.setAttribute(item.radio ? "aria-checked" : "aria-current", "true")' in selects
     css = sheets("07-whiteboard-misc.css")
@@ -8428,14 +8452,15 @@ def test_a_sticky_commit_foot_holds_one_line_and_never_hides_the_focus() -> None
     assert foot and "scroll-margin-bottom: calc(var(--control-h) + 2 * var(--space-2))" in foot.group(1)
 
 
-def test_a_confirmations_decline_is_the_quiet_text_action_not_a_bordered_ghost() -> None:
-    """L527: Cancel beside a tool-confirm's filled Confirm was a second bordered box."""
+def test_a_confirmations_decline_is_the_quiet_action_not_a_bordered_ghost() -> None:
+    """L527: Cancel beside a tool-confirm's filled Confirm was a second bordered box.
+    Accent words on no ground until 2026-12-26; ink on the soft fill since (L-ui-modernisation-6951)."""
     css = (ROOT / "frontend" / "css" / "02-chat-graph.css").read_text(encoding="utf-8")
     m = re.search(r"\.tool-confirm \.row > button\.ghost \{([^}]*)\}", css)
     assert m, "the confirmation's decline recipe is gone"
     body = m.group(1)
-    assert re.search(r"border:\s*0", body) and "background: transparent" in body and "color: var(--accent-text)" in body
-    assert re.search(r"\.tool-confirm \.row > button\.ghost:is\(:hover, :focus-visible\):not\(:disabled\) \{\s*background: var\(--hover-veil\)", css)
+    assert re.search(r"border:\s*0", body) and "background: var(--btn-fill)" in body and "color: var(--ink)" in body
+    assert re.search(r"\.tool-confirm \.row > button\.ghost:is\(:hover, :focus-visible\):not\(:disabled\) \{\s*background: var\(--ghost-btn-bg\)", css)
 
 
 def test_a_scroll_rows_arrows_are_for_a_pointer_not_touch() -> None:
@@ -9238,9 +9263,9 @@ def test_neighbouring_controls_keep_the_space_1_floor() -> None:
     stable = (ROOT / "scratchpad" / "ui-sweeps" / "stable.txt").read_text(encoding="utf-8")
     assert re.search(r"^spacing \d+s", stable, flags=re.M), "spacing.js runs in CI"
     lazy = (ROOT / "frontend" / "css" / "settings-controls-lazy.css").read_text(encoding="utf-8")
-    #: `~`, not `+`: a hidden file input between two buttons let the second hang (Import a folder, 1.6px;
-    #: spacing.js CI 2026-12-13). The intent, only the first control on a row hangs, is unchanged.
-    assert ":not(.hidden, [hidden], script, template) ~ button.ghost" in lazy, "only the first control on a row hangs"
+    #: A button hung out of its row so its bare words met the text's edge, and a second one hung into the first
+    #: (Import a folder, 1.6px). It has a ground of its own since 2026-12-26 (L-ui-modernisation-6951), so none hangs.
+    assert not re.search(r"button\.ghost[^{}]*\{[^}]*margin-inline-start:\s*calc\(-1", lazy), "a filled button never hangs out of its row"
     css = "".join(p.read_text(encoding="utf-8") for p in CSS)
     for sel in (".wb-topbar .wb-topbar-right {\n    gap: var(--space-1);", "#top-bar .header-cluster-nav {\n    gap: var(--space-1);"):
         assert sel in css, sel
@@ -9328,13 +9353,12 @@ def test_the_no_model_banners_say_no_model_is_needed() -> None:
     assert js.count('"No model needed:') == 4
 
 
-def test_the_goals_empty_state_carries_its_own_new_goal_and_new_list_actions() -> None:
-    """L-ui-modernisation-475: the blank Goals page offered nothing to press (the creators were in the dock only);
-    measured 2026-12-20 at 1440: New goal 110x32 and New list 101x32 under the sentence, the gap the space-2 token."""
-    js = (ROOT / "frontend" / "js" / "goals-view.js").read_text(encoding="utf-8")
-    assert 'add.dataset.emptyAction = `new-${kind}`' in js and 'makeOne(kind)' in js
-    css = (ROOT / "frontend" / "css" / "07-whiteboard-misc.css").read_text(encoding="utf-8")
-    assert ".empty-state > button + button {\n  margin-inline-start: var(--space-2);" in css
+def test_the_goals_page_offers_new_goal_and_new_list_in_its_dock_alone() -> None:
+    """L-ui-modernisation-475 drew both creators in the empty state too. The rule moved on 2026-12-26 (DESIGN.md, "At rest": an empty
+    state's button never repeats the dock's), so the blank page has them once, in the head; `tests/test_said_once.py` keeps the other half."""
+    page = (ROOT / "frontend" / "surfaces" / "notes.html").read_text(encoding="utf-8")
+    dock = page.split('data-dock-name="goals"', 1)[1].split('id="goals-list"', 1)[0]
+    assert 'id="goals-new-goal"' in dock and 'id="goals-new-list"' in dock
 
 
 def test_the_ask_records_column_never_hides_for_a_message_that_searched_nothing() -> None:
@@ -9947,7 +9971,7 @@ def test_the_reminders_page_is_a_form_rail_and_a_list_of_facts():
     the list from 1100 and a sheet below; a field per part under its own word; a row's facts are one line under
     its words; every act a row shows on hover is in its menu too, for a finger and a keyboard."""
     css = (ROOT / "frontend" / "css" / "reminders-lazy.css").read_text(encoding="utf-8")
-    assert "grid-template-columns: 22rem minmax(0, 72rem);" in css
+    assert "grid-template-columns: 22rem minmax(0, calc(var(--content-max) - 22rem - var(--space-3)));" in css, "the page's own width (L-ui-modernisation-6953), was 72rem"
     assert "@media (max-width: 1099.98px) {\n  #tab-reminders > .reminders-rail {\n    display: none;" in css
     # Registered in lazy-entries.js since 2026-12-22: app.js is at its own cap.
     assert 'LAZY_MODULES.reminders = ["/css/reminders-lazy.css", ' in lazy_modules_source()

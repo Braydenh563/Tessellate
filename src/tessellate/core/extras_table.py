@@ -1,6 +1,6 @@
 """The optional installs (Settings, Extras): every `Extra` the app can install, one table.
 
-Moved out of `extras.py` whole (L-world-class-914, a pure move); `extras` imports the names back, so `extras.EXTRAS` and the rest read as before. Data only: the install machinery stays in `extras.py`.
+`extras` imports the names back, so `extras.EXTRAS` and the rest read as before. Data only: the install machinery stays in `extras.py`.
 """
 
 from __future__ import annotations
