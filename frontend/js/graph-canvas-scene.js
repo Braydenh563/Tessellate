@@ -665,6 +665,7 @@
   function gcDrawLight(s) {
     gcGlideStep(s);
     s.lightDrawn = true;
+    s.lightShown = true;
     s.scene = null;
     s.sceneStale = true;
     s.composed = false;
@@ -741,6 +742,17 @@
     ctx.globalAlpha = 1;
   }
 
-  Object.assign(GC, { gcDragBlit, gcDragStill, gcDrawComposed, gcHoverLayerHide, gcSceneWarm, gcDrawLight, gcEl, gcExportPng, gcHighlight, gcLightFrame, gcVisibleAtTime });
+  //: Whether this frame only seats the names, over a light picture left as it is (`quiet`, `gcDraw`): once, and
+  //: not for a pointer or a drag, which are drawn at once.
+  function gcSeatFirst(s) {
+    if (s.paintMode) return false;
+    const light = s.lightShown;
+    s.lightShown = false;
+    if (!light || s.layoutRunning || s.dragNode || s.hoveredId != null || !gcTickSnaps(s)) return false;
+    s.lightDrawn = true;
+    return true;
+  }
+
+  Object.assign(GC, { gcSeatFirst, gcDragBlit, gcDragStill, gcDrawComposed, gcHoverLayerHide, gcSceneWarm, gcDrawLight, gcEl, gcExportPng, gcHighlight, gcLightFrame, gcVisibleAtTime });
   Object.assign(window, { gcExportPng, gcVisibleAtTime });
 })();

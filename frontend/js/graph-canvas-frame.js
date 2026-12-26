@@ -161,7 +161,11 @@
     //: **A frame on a hidden canvas paints nothing** (L-graph-81): the first one is drawn only so the fit
     //: balances on the names it seats, then the camera moves and the reveal draws again. Its edges, sprites
     //: and raster were 200 to 240 ms at 4x CPU on 2,000 notes. Not under reduced motion, which cuts it in.
-    const unseen = !s.paintMode && s.canvas.style.opacity === "0" && !gcStill();
+    //: **Nor does the first frame after a light one** (`quiet`, L-general-3214): the light picture stays while the
+    //: names are seated, and one frame then draws the map at rest with them. It was drawn whole with the names of
+    //: the moving map, then again with its own, and a third time once the fit had moved to them.
+    const quiet = GC.gcSeatFirst(s);
+    const unseen = quiet || (!s.paintMode && s.canvas.style.opacity === "0" && !gcStill());
     if (!over) s.hairDrawn = false;
     if (!s.paintMode) s.scene = s.sceneWarm = null;
     const started = performance.now();
@@ -190,7 +194,7 @@
       ctx.clip();
     }
     if (drag) GC.gcDragBlit(s, drag);
-    else if (!over) ctx.clearRect(-pad.x, -pad.y, s.dims.w + 2 * pad.x, s.dims.h + 2 * pad.y);
+    else if (!over && !quiet) ctx.clearRect(-pad.x, -pad.y, s.dims.w + 2 * pad.x, s.dims.h + 2 * pad.y);
     ctx.save();
     ctx.translate(t.x, t.y);
     ctx.scale(k, k);
@@ -267,7 +271,7 @@
     let labelBase = null;
     if (s.paintMode !== "dim" && s.paintMode !== "still" && !unseen && GC.gcDrawLabels(ctx, s, placedLabels, fadeStep, k, keepable && !othersFading ? () => (labelBase = GC.gcDrawLabels.keep(s)) : null)) f.fading = true;
     if (!over) gcFitWhenSeated(s, placedLabels);
-    if (!over && s.revealAfterFit && !(s.fitCheck > 0)) {
+    if (!over && s.revealAfterFit && !(s.fitCheck > 0) && !s.seatJob) {
       s.revealAfterFit = false;
       GC.gcReveal(s);
     }
@@ -277,6 +281,7 @@
     f.placedLabels = placedLabels;
     if (!unseen) GC.gcDrawScorePills(f, drawn, book);
     GC.gcFrameEnd(f, drawn);
+    if (quiet && !s.seatJob) gcRequestDraw(s);
   }
 
   //: The pieces of one `gcDraw` frame, in the order it paints them. `f` is the frame's
