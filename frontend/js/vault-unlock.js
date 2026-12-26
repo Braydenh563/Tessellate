@@ -400,50 +400,51 @@
     createNoteSafely.lock?.sync($("entry-private"), true);
   }
 
+  //: One kept copy into its store again. False when the store holds other words, which are never written over.
+  function putStore(key, value) {
+    if (MAPS.includes(key)) return prefs.set(key, joinMaps(prefs.get(key, ""), value)), true;
+    if (TAB_SEALS.includes(key)) {
+      const free = !sealedTabKeys().includes(key);
+      if (free) tabStore((store) => store.setItem(key, value));
+      document.dispatchEvent(new CustomEvent("tab-words-changed"));
+      return free || tabStore((store) => store.getItem(key)) === value;
+    }
+    //: A document's copy is offered when that document opens (documents-kept.js `offerKeptDocEdit`), a note's edit
+    //: beside its note (note-edit-panels.js).
+    const back = !prefs.has(key) || heldAlready(key, value);
+    if (!prefs.has(key)) prefs.set(key, value);
+    if (key === EDIT_DRAFT && typeof offerKeptNoteEdit === "function") offerKeptNoteEdit();
+    return back;
+  }
+
+  //: What no box of its own takes: a draft the server held (a newer one there is not written over), a kept copy, and
+  //: words whose box went with the page.
+  function putKept(id, value, held) {
+    if (id.startsWith("@held:")) {
+      const key = id.slice(6);
+      if ((JSON.parse(held[key] || "{}").at || 0) > (JSON.parse(value).at || 0)) return false;
+      return holdAgain(key, value).then(() => true, () => false);
+    }
+    if (id !== "@loose") return putStore(id.slice(1), value);
+    const put = intoCapture(value);
+    if (put) toast("What you were typing when the notebook locked is in the Capture box, marked private.", false, { action: ["Where you left off", openLeftOff] });
+    return put;
+  }
+
   //: One set of words into its boxes and stores: how many boxes were filled, and what is `left` because its box or store
-  //: holds other words. `held`: the drafts the server has, of which a newer one is not written over.
+  //: holds other words.
   async function putBack(fields, held = {}) {
-    const entries = Object.entries(fields);
     const left = {};
     //: Only onto a desk still empty: what it says belongs to the words coming back, not to newer ones.
     const deskFree = !fieldsOf(["draft-thoughts", "draft-text"]).length;
     let back = 0;
     takeDeskSource(fields, deskFree);
-    for (const [id, value] of entries) {
-      if (id.startsWith("@held:")) {
-        const newer = (JSON.parse(held[id.slice(6)] || "{}").at || 0) > (JSON.parse(value).at || 0);
-        if (newer) left[id] = value;
-        else await holdAgain(id.slice(6), value).catch(() => (left[id] = value));
-        continue;
-      }
-      if (id.startsWith("@") && MAPS.includes(id.slice(1))) {
-        prefs.set(id.slice(1), joinMaps(prefs.get(id.slice(1), ""), value));
-        continue;
-      }
-      if (id === `@${EDIT_DRAFT}`) {
-        //: Back in this browser's store; the edit form offers it beside its note (note-edit-panels.js).
-        if (!prefs.has(EDIT_DRAFT)) prefs.set(EDIT_DRAFT, value);
-        else if (!heldAlready(EDIT_DRAFT, value)) left[id] = value;
-        if (typeof offerKeptNoteEdit === "function") offerKeptNoteEdit();
-        continue;
-      }
-      if (id.startsWith("@") && KEPT_TEXT_KEYS.includes(id.slice(1))) {
-        //: A document's kept copy: back in the store, offered when that document opens
-        //: (documents-kept.js `offerKeptDocEdit`); one kept since the lock is never overwritten.
-        if (!prefs.has(id.slice(1))) prefs.set(id.slice(1), value);
-        else if (!heldAlready(id.slice(1), value)) left[id] = value;
-        continue;
-      }
-      if (id.startsWith("@") && TAB_SEALS.includes(id.slice(1))) {
-        if (!sealedTabKeys().includes(id.slice(1))) tabStore((store) => store.setItem(id.slice(1), value));
-        else if (tabStore((store) => store.getItem(id.slice(1))) !== value) left[id] = value;
-        document.dispatchEvent(new CustomEvent("tab-words-changed"));
-        continue;
-      }
+    for (const [id, value] of Object.entries(fields)) {
       if (BESIDE.includes(id)) continue;
-      if (id === "@loose") {
-        if (!intoCapture(value)) left[id] = value;
-        else toast("What you were typing when the notebook locked is in the Capture box, marked private.", false, { action: ["Where you left off", openLeftOff] });
+      if (id.startsWith("@")) {
+        //: Waited for only where the server is asked: in a pause the desk, just refilled, would write its own copy first.
+        const done = putKept(id, value, held);
+        if (!(done.then ? await done : done)) left[id] = value;
         continue;
       }
       const el = TYPED_IDS.includes(id) ? $(id) : null; // `$` builds a page not opened yet

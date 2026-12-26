@@ -255,7 +255,9 @@ def test_the_lock_marks_the_editor_purged_and_unlock_reopens_the_document():
     restore = unlock[unlock.index("async function bringBack()"):]
     restore = restore[: restore.index("\n  }\n")]
     #: The kept copies are put back by `putBack`, waited for before the document opens again.
-    assert "prefs.set(id.slice(1), value)" in unlock[unlock.index("async function putBack("):]
+    assert "putKept(id, value, held)" in unlock[unlock.index("async function putBack("):]
+    assert "return putStore(id.slice(1), value);" in unlock[unlock.index("function putKept("):]
+    assert "prefs.set(key, value)" in unlock[unlock.index("function putStore("):unlock.index("function putKept(")]
     assert restore.rindex("await putBack(") < restore.index('new CustomEvent("typed-words-back")')
     assert 'document.addEventListener("typed-words-back", docReopenAfterLock);' in cm
 
