@@ -2,8 +2,24 @@
 (() => {
   const LightboxParts = window.openLightbox.parts;
 
-  function lightboxDocumentPanel(lb) {
+  //: Two fingers zoom the pages about their midpoint, as they do a picture and the OCR page: left to the browser,
+  //: a pinch enlarged the whole app and left the pages at 100%. One finger still scrolls them.
+  function lightboxPdfPinch(lb) {
+    const pinch = { from: 0, zoom: 1 };
+    const spread = ([a, b]) => Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY);
+    lb.pdfPages.addEventListener("touchstart", ({ touches }) => {
+      pinch.from = touches.length === 2 ? spread(touches) : 0;
+      pinch.zoom = lb.zoom;
+    }, { passive: true });
+    lb.pdfPages.addEventListener("touchmove", (event) => {
+      const [a, b] = event.touches;
+      if (!pinch.from || !b) return;
+      event.preventDefault();
+      lb.setZoom(pinch.zoom * (spread(event.touches) / pinch.from), [(a.clientX + b.clientX) / 2, (a.clientY + b.clientY) / 2]);
+    }, { passive: false });
+  }
 
+  function lightboxDocumentPanel(lb) {
 
     // **The document half of the viewer**: a file's text or pages, on a sheet, read and not edited (`/media/text` returns
     // *extracted* text, so there is nothing coherent to write back; `core/docview.py`).
@@ -24,20 +40,7 @@
     lb.pdfPages = document.createElement("div");
     lb.pdfPages.className = "lightbox-pdf-pages hidden";
     lb.bindPan(lb.pdfPages);
-    //: Two fingers zoom the pages about their midpoint, as they do a picture and the OCR page: left to the browser,
-    //: a pinch enlarged the whole app and left the pages at 100%. One finger still scrolls them.
-    const pinch = { from: 0, zoom: 1 };
-    const spread = ([a, b]) => Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY);
-    lb.pdfPages.addEventListener("touchstart", ({ touches }) => {
-      pinch.from = touches.length === 2 ? spread(touches) : 0;
-      pinch.zoom = lb.zoom;
-    }, { passive: true });
-    lb.pdfPages.addEventListener("touchmove", (event) => {
-      const [a, b] = event.touches;
-      if (!pinch.from || !b) return;
-      event.preventDefault();
-      lb.setZoom(pinch.zoom * (spread(event.touches) / pinch.from), [(a.clientX + b.clientX) / 2, (a.clientY + b.clientY) / 2]);
-    }, { passive: false });
+    lightboxPdfPinch(lb);
     //: Both boxes, because which one scrolls depends on the layout (see `pageScroller`); a no-op when there are no pages.
     lb.doc.addEventListener("scroll", lb.noteDocPage, { passive: true });
     lb.pdfPages.addEventListener("scroll", lb.noteDocPage, { passive: true });
