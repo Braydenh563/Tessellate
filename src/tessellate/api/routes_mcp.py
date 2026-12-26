@@ -79,6 +79,15 @@ def _from_this_computer(request: Request) -> bool:
     return netbind.arrived_on_loopback(scope.get("server")) and netbind.arrived_on_loopback(scope.get("client"))
 
 
+def _this_computer_or_published_port(request: Request) -> None:
+    """`this_computer_only`, but the Docker host's own browser, which arrives
+    from the bridge's address, may make and restore a link (L-general-7805).
+    A forwarded request is another device whatever it arrived through."""
+    forwarded = any(name in request.headers for name in netbind.FORWARDING_HEADERS)
+    if forwarded or not _through_the_published_port(request.scope.get("client")):
+        this_computer_only(request)
+
+
 def _bearer(request: Request) -> str:
     raw = request.headers.get("authorization", "")
     scheme, _, value = raw.partition(" ")
@@ -171,7 +180,7 @@ def list_clients(response: Response, limit: int = Query(default=mcp_clients.MAX_
     return {"clients": rows[:limit]}
 
 
-@router.post("/mcp-clients", dependencies=[Depends(this_computer_only)])
+@router.post("/mcp-clients", dependencies=[Depends(_this_computer_or_published_port)])
 def make_client(body: NewClient, request: Request, session: Session = Depends(get_session)) -> dict:
     name = mcp_clients.clean_name(body.name)
     if not name:
@@ -194,7 +203,7 @@ def revoke_client(client_id: str) -> dict:
     return {"revoked": client_id}
 
 
-@router.post("/mcp-clients/{client_id}/restore", dependencies=[Depends(this_computer_only)])
+@router.post("/mcp-clients/{client_id}/restore", dependencies=[Depends(_this_computer_or_published_port)])
 def restore_client(client_id: str) -> dict:
     """The Undo of Revoke (and the Redo of an undone Make a link), within the hour."""
     if not mcp_clients.restore(client_id):

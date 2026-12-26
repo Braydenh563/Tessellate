@@ -129,7 +129,10 @@ The tool server answers at `http://localhost:8000/mcp` on the same port, so an
 MCP client on the host connects with nothing else installed and nothing leaving
 the machine. `compose.yaml` sets `TESSELLATE_PUBLISHED_ON_LOOPBACK=1`: because
 the port is published on the host's loopback only, a request from the Docker
-bridge's private address is taken as this computer. A public address never is.
+bridge's private address is taken as this computer for the tool server, and for
+Make a link and its Undo. A public or forwarded address never is. Other controls
+that act on the computer, Offline lock among them, still treat the host's browser
+as another device.
 Remove that line if you change the port mapping, and the tool server then
 refuses the host unless LAN mode is on.
 
