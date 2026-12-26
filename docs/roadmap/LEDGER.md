@@ -16,8 +16,8 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | ui-modernisation | 0 | 25 | 0 | 0 | 10 | 25 |
 | timeline | 0 | 3 | 0 | 1 | 1 | 3 |
 | world-class | 0 | 39 | 0 | 0 | 9 | 39 |
-| general | 0 | 86 | 1 | 7 | 17 | 87 |
-| all | 0 | 198 | 4 | 10 | 66 | 202 |
+| general | 0 | 84 | 1 | 7 | 17 | 85 |
+| all | 0 | 196 | 4 | 10 | 66 | 200 |
 
 ## Dispatch
 
@@ -149,8 +149,6 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-general-6501** `general` open, L: Skeletons: Library views take the wrong card size, column count and place on first visit. From owner-1226 audit. Evidence: 1920x1080 placeholder vs real: All 282x104 y172 vs 282x141 y204; Documents 4 cols 192h vs 6 cols 224h; Images 239x188 vs 232h; Links y168 vs 200; Contents 4x434x51 vs 3x521x1266; Contacts 3 vs 14 rows; Recordings y168 vs 482; counts are fixed 3 to 6 so panels fill 4 to 40%
 - [ ] **L-general-6502** `general` open, M: Skeletons: Files tab outline is still the old layout. From owner-1226 audit. Evidence: Files: 6 boxes 198x64 in 5 cols vs rows 1056x57; file pane 704x648 vs 1800x46 (library-lazy.css:520-556)
 - [ ] **L-general-6503** `general` open, M: Skeletons: measure the remaining views and all of them at 390, then match. From owner-1226 audit. Evidence: not measured: Tasks, Questions, Promises, Reminders, Timeline feed and calendar, Chat, Documents, Dashboard, Settings panes (About showed 4 lines), Library All and Files as lists; nothing at 390. Probe: hold /api GETs, compare boxes
-- [ ] **L-general-6506** `general` open, S: View background: leaving it does not put focus or caret back as before (test red here). From owner-1223 audit. Evidence: tests/test_background_view_1223.py::test_everything_comes_back_as_it_was fails alone on this base: still up, focus, caret, scroll and dialog after View background reads [False, False, True], wants [False, True, True]
-- [ ] **L-general-6507** `general` open, S: Microbes: still crowd the middle in some runs (spread test red here). From owner-1225 audit. Evidence: tests/test_microbes_spread_1225.py fails alone on this base: middle share 0.287 to 0.298 over the 0.28 limit for the longest run (bg-art-scenes.js)
 - [ ] **L-general-6450** `general` open, M: Lag: Library tab press still 156 to 452ms, forced 61 to 96. From owner lag log, hub13 measure. Evidence: phone-shell.js tab onclick 156-452ms; sidebar-resize.js:25 textScale getComputedStyle 54ms (cache it, drop on a root style change); library-doc-types.js:776 libraryColumnCount 30ms; page-outline.js:207 tabPlaceholder 25ms; settings-body.js surfaceBuild parse 49ms inside navigation-tabs.js switchTab; owner 255ms (forced 152) (4x CPU, 250 notes, 1920x1080, glass and background on, 2026-12-26)
 - [ ] **L-general-6451** `general` open, M: Lag: Timeline switch lays out about 1,500 rows inside its response handler, 188 to 414ms. From owner lag log, hub13 measure. Evidence: timeline-scrubber.js:473 timelineScrollToToday forced 270ms/1480 elements (padding write then scrollTop; try content-visibility on buckets); timeline-aside.js:31 draw forced 106+75ms right after paintTimeline (timeline.js:1039, defer a frame); shell-reminders.js:543 markScrollEdge 54ms; owner view press 161-214ms (4x CPU, 250 notes, 1920x1080, glass and background on, 2026-12-26)
 - [ ] **L-general-6452** `general` open, M: Lag: Graph tab press 139 to 291ms plus about 480ms of style passes after it. From owner lag log, hub13 measure. Evidence: graph-canvas.js:1036 gcResize via gcEnsureCanvas forced 75ms (pass the rect); navigation-tabs.js:48 pageArrives.stay forced up to 59ms on each tab press; 26 style passes with no script (480ms total); owner onclick 131ms (forced 94) (4x CPU, 250 notes, 1920x1080, glass and background on, 2026-12-26)
