@@ -830,7 +830,7 @@ HELP_TOPICS: list[dict] = [
             "- A title like \"Sync with Ana friday 2pm\" fills When and Who.\n"
             "- Start and open recorder records into its Notes. In the recorder press Record ({keys:recordMeeting}).\n"
             "## Actions and the sheet\n- Write an action item as \"- [ ] Send the deck @Sam by Friday\": @Name is its owner, the plain words its due.\n"
-            "- The meeting chip (or ... menu, Meeting) opens the sheet. Remind me makes an action item a reminder.\n"
+            "- The meeting chip (or ... menu, Meeting) opens the sheet, headed by its title. Remind me makes an action item a reminder.\n"
             "- Tick it in the sheet or the note, or reword it, and its reminder follows; a new day in its words moves it.\n"
             "- Before a meeting to come, the sheet shows how the last one ended, what is open with each person and a birthday near.\n"
             "- Remind me there rings ten minutes before, and moves with the meeting.\n"
