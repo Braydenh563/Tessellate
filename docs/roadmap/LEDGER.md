@@ -16,8 +16,8 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | ui-modernisation | 0 | 43 | 0 | 0 | 10 | 43 |
 | timeline | 0 | 3 | 0 | 0 | 1 | 3 |
 | world-class | 0 | 40 | 0 | 0 | 9 | 40 |
-| general | 0 | 110 | 1 | 0 | 18 | 111 |
-| all | 0 | 261 | 4 | 1 | 67 | 265 |
+| general | 0 | 109 | 1 | 0 | 18 | 110 |
+| all | 0 | 260 | 4 | 1 | 67 | 264 |
 
 ## Dispatch
 
@@ -227,7 +227,6 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-general-8500** `general` open, L: Companions: Atlas better and richer, and far more a custom avatar can be. From owner, 2026-12-26. Evidence: Owner: "I want to see what improvements you can make to the generated companions and avatars. Can you improve on and expand atlas at all?? Can you expand and add to the possible generations of the custom avatars??" Look first: atlas*.js, avatars*.js, companion-settings.js, core/persona_* and the drafting from words. Improve the drawing, the moods and the acts of Atlas; add parts, bodies, faces, hair, clothes, held things and kinds of figure to the builder, Shuffle that makes figures that go together, and drafting that uses the new parts. Stays: calm by default, the emblem, no gold ring, star or navy, every figure already saved draws as it did. Idle cost not above today's (L-general-3500), lazy files, both themes, 24 to 200 px, reduced motion.
 - [ ] **L-general-8501** `general` open, M: A date in another year shows its year everywhere, from one formatter. From hub 15, seen in a screenshot 2026-12-26. Evidence: A reminder on 1 December 2030 reads "Sun, Dec 1, 10:00 AM, in 48 months": no year, and months where years are meant (relativeWhen, shell-reminders.js:1359, has no year unit). About a dozen places format a day by themselves (entry-card.js:95, dash-hero.js:23, dash-today.js:19, meetings.js:39, 302 and 333, meetings-wrap.js:78, quickadd.js:141 and 598, quickadd-edit.js:64); kept-numbers.js:22 already adds the year when it is another one. Build: one day-and-time formatter with that rule, used by all of them, a year unit, and a lint against a new one. With it the calendar import's message: "Imported 3, updated 0. line 13: ..." says what came in and what did not in whole sentences, without the zero.
 - [ ] **L-general-8510** `general` open, M: Importing the same document twice says it is already here and offers to open it (warn, do not block). From roam-sonnet4 2026-12-26. Evidence: routes_documents.py import_document: importing butts.md twice made documents 2 and 3, identical, nothing said
-- [ ] **L-general-8511** `general` open, M: Calendar import: read Outlook's Windows zone names, and skipped or moved occurrences of a series. From roam-sonnet4 2026-12-26. Evidence: core/ics_import.py _when: an Outlook TZID like 'Eastern Standard Time' falls back to the reader's zone; _apply_when ignores EXDATE and RECURRENCE-ID, so a cancelled or moved occurrence still rings
 
 ## Owner calls
 
