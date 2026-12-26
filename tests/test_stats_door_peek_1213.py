@@ -111,8 +111,10 @@ def test_a_document_peek_says_which_date_it_reads(client, session):
     got = client.get(f"/documents/{made.id}").json()
     assert got["created_at"].startswith("2026-12-09") and got["updated_at"].startswith("2026-12-13")
     js = frontend_text("citation-peek.js")
-    source = js[js.index("async function kindPeekSource"):js.index("function linkPeek")]
+    #: Moved: a document's read is its own function, which `kindPeekSource` hands `docs` addresses to.
+    source = js[js.index("async function documentPeekSource"):js.index("async function kindPeekSource")]
     assert "made: doc?.created_at" in source and "edited: doc?.updated_at" in source
+    assert 'if (path === "docs") return documentPeekSource(id, label);' in js
     peek = js[js.index("function citationPeekFacts"):js.index("function linkPeek")]
     assert "`made ${" in js and "`edited ${" in js and "citationPeekWhen(" in peek
 
