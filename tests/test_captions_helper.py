@@ -230,3 +230,22 @@ def test_without_the_engine_it_says_so_and_exits(tmp_path):
     assert ran.returncode != 0 and not ran.stdout.strip().isdigit()
     if "pywhispercpp is not installed" in ran.stderr:
         assert ran.returncode == 3
+
+
+def test_the_engine_starts_on_the_processor(monkeypatch, tmp_path):
+    """On a Mac the engine first built its graphics library, which outlasted the start's wait: no captions at all.
+    The small models read speech several times faster than it is said without it."""
+    import types
+
+    from tessellate.ai import captions_helper
+
+    asked = {}
+
+    class Model:
+        def __init__(self, path, **kw):
+            asked.update(kw)
+
+    monkeypatch.setitem(sys.modules, "pywhispercpp", types.ModuleType("pywhispercpp"))
+    monkeypatch.setitem(sys.modules, "pywhispercpp.model", types.SimpleNamespace(Model=Model))
+    captions_helper.engine_transcriber(str(tmp_path / "m.bin"), 2)
+    assert asked["context_params"] == {"use_gpu": False}

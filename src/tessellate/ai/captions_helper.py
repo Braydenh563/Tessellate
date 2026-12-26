@@ -141,7 +141,8 @@ def engine_transcriber(model_path: str, threads: int) -> Transcribe:
     import numpy as np
     from pywhispercpp.model import Model
 
-    model = Model(model_path, n_threads=threads, print_realtime=False, print_progress=False)
+    # On the processor: a Mac's first start built a graphics library for longer than the app waits.
+    model = Model(model_path, n_threads=threads, print_realtime=False, print_progress=False, context_params={"use_gpu": False})
 
     def run(pcm: bytes, audio_ctx: int, options: dict) -> str:
         samples = np.frombuffer(pcm, dtype=np.int16).astype(np.float32) / 32768.0
