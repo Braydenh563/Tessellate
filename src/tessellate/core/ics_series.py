@@ -1,0 +1,350 @@
+"""A calendar file's repeat, walked where it was written and kept only where a reminder rings at the same moments.
+
+`dateutil` walks the RRULE on the clock of the zone the file names (WKST, BYSETPOS, COUNT, months it skips, all as
+RFC 5545 has them). The store can hold only its own few shapes, stepped on the person's clock
+(`recognise_rules.next_occurrence`), so a shape is offered from the first real time and then stepped beside the real
+series: kept when every moment agrees, else the event comes in once, at its next real time. Never a wrong day or time.
+"""
+
+from __future__ import annotations
+
+import calendar
+import re
+from dataclasses import dataclass, field
+from datetime import date, datetime, time, timedelta, timezone
+
+from dateutil.rrule import rrulestr
+
+from tessellate.ai import recognise_reminders, recognise_rules
+
+#: The instances one file may be walked through, about four seconds of work; past it a repeat is not checked and
+#: its event comes in once.
+MAX_WORK = 400_000
+#: How far a shape is stepped beside the real series, in years: past every clock change and leap day it could miss.
+_CHECKED_YEARS = {"DAILY": 2, "WEEKLY": 2, "MONTHLY": 28, "YEARLY": 40}
+_PERIOD_DAYS = {"DAILY": 1, "WEEKLY": 7, "MONTHLY": 31, "YEARLY": 366}
+_SHORT = {"HOURLY": 3600, "MINUTELY": 60, "SECONDLY": 1}
+_CODES = recognise_rules._WEEKDAY_CODES
+_NUMBERS = {"INTERVAL": (1, 1000), "COUNT": (1, 10_000_000), "BYMONTHDAY": (-31, 31), "BYMONTH": (1, 12),
+            "BYSETPOS": (-366, 366), "BYHOUR": (0, 23), "BYMINUTE": (0, 59), "BYSECOND": (0, 59)}
+
+
+class Unreadable(ValueError):
+    """A rule whose next time cannot be worked out; the words say why."""
+
+
+@dataclass
+class Work:
+    """What is left of a file's cap, and the answers already worked out for a series like one before."""
+
+    left: int = MAX_WORK
+    seen: dict = field(default_factory=dict)
+
+
+@dataclass
+class Series:
+    due_at: datetime
+    recurring: str = "none"
+    repeat_day: int | None = None
+    once: bool = False
+
+
+def utc(wall: datetime, zone) -> datetime:  # noqa: ANN001
+    return wall.replace(tzinfo=zone).astimezone(timezone.utc).replace(tzinfo=None)
+
+
+def wall_in(moment: datetime, zone) -> datetime:  # noqa: ANN001
+    return moment.replace(tzinfo=timezone.utc).astimezone(zone).replace(tzinfo=None)
+
+
+def _parts(rule: str) -> dict[str, str]:
+    """A rule's parts, each checked: a zero step, a day no month has or a word this does not know is Unreadable."""
+    parts = dict(part.split("=", 1) for part in rule.upper().split(";") if "=" in part)
+    known = {"FREQ", "UNTIL", "BYDAY", "WKST", *_NUMBERS}
+    if set(parts) - known or parts.get("FREQ") not in {*_PERIOD_DAYS, *_SHORT}:
+        raise Unreadable("its repeat is not one this can read")
+    for key, (low, high) in _NUMBERS.items():
+        if key not in parts:
+            continue
+        numbers = [int(n) for n in parts[key].split(",")]
+        if any(not low <= n <= high or (n == 0 and key in ("BYMONTHDAY", "BYSETPOS")) for n in numbers):
+            raise Unreadable("its repeat is not one this can read")
+    if not all(re.fullmatch(r"([+-]?[1-9]\d?)?(MO|TU|WE|TH|FR|SA|SU)", day) for day in parts.get("BYDAY", "MO").split(",")):
+        raise Unreadable("its repeat is not one this can read")
+    #: A day none of the named months has would be looked for until the year 9999.
+    months = [int(m) for m in parts.get("BYMONTH", "1").split(",")]
+    longest = max(calendar.monthrange(2028, m)[1] for m in months)
+    if "BYMONTHDAY" in parts and all(abs(int(d)) > longest for d in parts["BYMONTHDAY"].split(",")):
+        raise Unreadable("its repeat names a day no month has")
+    if parts["FREQ"] == "DAILY" and "BYSETPOS" in parts:
+        raise Unreadable("its repeat is not one this can read")
+    return parts
+
+
+def _filled(parts: dict[str, str], start: datetime) -> dict[str, str]:
+    """The days a rule takes from its start, written out, so it can be walked from a later period."""
+    out = dict(parts)
+    if out["FREQ"] == "WEEKLY" and "BYDAY" not in out and "BYMONTHDAY" not in out:
+        out["BYDAY"] = _CODES[start.weekday()]
+    if out["FREQ"] in ("MONTHLY", "YEARLY") and "BYDAY" not in out and "BYMONTHDAY" not in out:
+        out["BYMONTHDAY"] = str(start.day)
+        if out["FREQ"] == "YEARLY":
+            out.setdefault("BYMONTH", str(start.month))
+    return out
+
+
+class _Walk:
+    """One rule from one start, on the clock it was written by."""
+
+    def __init__(self, rule: str, start: datetime, zone, work: Work) -> None:  # noqa: ANN001
+        self.said = _parts(rule)
+        self.start, self.zone, self.work = start, zone, work
+        self.freq = self.said["FREQ"]
+        self.interval = int(self.said.get("INTERVAL", 1))
+        self.parts = _filled(self.said, start)
+        self.until = self._until(self.parts.pop("UNTIL", None))
+        self.named_end = self.until
+        count = self.parts.pop("COUNT", None)
+        if count and self.freq not in _SHORT:
+            self.until = self._counted(int(count))
+
+    def _until(self, value: str | None) -> datetime | None:
+        if not value:
+            return None
+        if value.endswith("Z"):
+            return wall_in(datetime.strptime(value, "%Y%m%dT%H%M%SZ"), self.zone)
+        if "T" in value:
+            return datetime.strptime(value, "%Y%m%dT%H%M%S")
+        return datetime.strptime(value, "%Y%m%d").replace(hour=23, minute=59, second=59)
+
+    def _period(self, number: int) -> datetime:
+        """The first moment of the walk's `number`th period after the start's own (0 is the start)."""
+        if not number:
+            return self.start
+        step = number * self.interval
+        if self.freq == "DAILY":
+            return self.start + timedelta(days=step)
+        if self.freq == "WEEKLY":
+            first = _CODES.index(self.parts.get("WKST", "MO"))
+            return self.start + timedelta(days=7 * step - (self.start.weekday() - first) % 7)
+        if self.freq == "MONTHLY":
+            month = self.start.month - 1 + step
+            return self.start.replace(year=self.start.year + month // 12, month=month % 12 + 1, day=1)
+        return self.start.replace(year=self.start.year + step, month=1, day=1)
+
+    def _before(self, at: datetime) -> int:
+        """A period safely before `at`, by arithmetic."""
+        if self.freq == "DAILY":
+            gone = (at.date() - self.start.date()).days
+        elif self.freq == "WEEKLY":
+            gone = (at.date() - self.start.date()).days // 7
+        elif self.freq == "MONTHLY":
+            gone = (at.year - self.start.year) * 12 + at.month - self.start.month
+        else:
+            gone = at.year - self.start.year
+        return max(0, gone // self.interval - 1)
+
+    def _from(self, begin: datetime, until: datetime):  # noqa: ANN202
+        rule = ";".join(f"{key}={value}" for key, value in self.parts.items())
+        return rrulestr(rule, dtstart=begin).replace(until=until)
+
+    def between(self, first: datetime, last: datetime):  # noqa: ANN201
+        """The rule's times from `first` to `last`, without walking the years before them."""
+        last = min(last, self.until) if self.until else last
+        if last < first:
+            return
+        begin = self._period(self._before(first))
+        found = False
+        for at in self._from(begin, last):
+            self.work.left -= 1
+            if at >= first and at >= self.start:
+                found = True
+                yield at
+        if not found:
+            self.work.left -= (last - begin).days // (_PERIOD_DAYS[self.freq] * self.interval)
+
+    def _per_period(self) -> int | None:
+        """How many times every period holds, when they all hold the same; else None."""
+        parts, days, month_days = self.parts, self.parts.get("BYDAY", ""), self.parts.get("BYMONTHDAY", "")
+        if "BYSETPOS" in parts or any("," in parts.get(key, "") for key in ("BYHOUR", "BYMINUTE", "BYSECOND")):
+            return None
+        steady_day = bool(re.fullmatch(r"-1|[1-9]|1\d|2[0-8]", month_days)) and not days
+        steady_nth = bool(re.fullmatch(r"(-1|\+?[1-4])[A-Z]{2}", days)) and not month_days
+        if self.freq == "DAILY":
+            return None if {"BYDAY", "BYMONTHDAY", "BYMONTH"} & set(parts) else 1
+        if self.freq == "WEEKLY":
+            plain = not ({"BYMONTHDAY", "BYMONTH"} & set(parts)) and not re.search(r"\d", days)
+            return len(set(days.split(","))) if plain else None
+        if self.freq == "MONTHLY":
+            return 1 if "BYMONTH" not in parts and (steady_day or steady_nth) else None
+        return 1 if re.fullmatch(r"\d\d?", parts.get("BYMONTH", "")) and (steady_day or steady_nth) else None
+
+    def _counted(self, count: int) -> datetime | None:
+        """A COUNT as the time of its last one; None when it is past the calendar's end."""
+        try:
+            per = self._per_period()
+            if per:
+                head = list(self._from(self.start, self._period(1) - timedelta(seconds=1)))
+                if count <= len(head):
+                    return head[count - 1]
+                whole, rest = divmod(count - len(head) - 1, per)
+                held = self._from(self._period(whole + 1), self._period(whole + 2) - timedelta(seconds=1))
+                return list(held)[rest]
+            at = None
+            for seen, at in enumerate(self._from(self.start, datetime.max), start=1):
+                self.work.left -= 1
+                if seen == count:
+                    return at
+                if self.work.left < 0:
+                    raise Unreadable("the file has too many repeats to work out")
+            return at
+        except OverflowError:
+            return None
+
+    def moments(self, after: datetime, years: int, out: set[datetime], extra: list[datetime]):  # noqa: ANN201
+        """The series' real moments (UTC) from `after`, the excluded ones left out, the added ones and the start in."""
+        first = wall_in(after, self.zone) - timedelta(days=1)
+        last = first + timedelta(days=366 * years)
+        others = sorted({moment for moment in [utc(self.start, self.zone), *extra] if moment >= after and moment not in out})
+        for wall in self.between(first, last):
+            moment = utc(wall, self.zone)
+            while others and others[0] <= moment:
+                early = others.pop(0)
+                if early != moment:
+                    yield early
+            if moment >= after and moment not in out:
+                yield moment
+        yield from others
+
+    def last_day_before_end(self, out: set[datetime], mine, at_time: time) -> date | None:  # noqa: ANN001
+        """The person's last day of the series, or None for one with no end: the day its UNTIL names when a time of
+        `at_time` still falls inside it there, and never before the day of its last time."""
+        if self.until is None:
+            return None
+        back = timedelta(days=_PERIOD_DAYS[self.freq] * self.interval * 3 + 3)
+        while True:
+            first = max(self.start, self.until - back) if self.until - self.start > back else self.start
+            times = [utc(at, self.zone) for at in self.between(first, self.until)]
+            times = [at for at in times if at not in out]
+            if times or first == self.start:
+                break
+            back *= 4
+        last = wall_in(times[-1] if times else utc(self.start, self.zone), mine).date()
+        if self.named_end is None:
+            return last
+        end = wall_in(utc(self.named_end, self.zone), mine)
+        return max(last, end.date() if end.time() >= at_time else end.date() - timedelta(days=1))
+
+
+def _shapes(walk: _Walk, first: datetime, shift: int) -> list[tuple[str, int]]:
+    """The stored rules that could be this series, from its first time on the person's clock, each with the day of the
+    month it means; `shift` is how many days their clock is ahead of the file's."""
+    said, step = walk.said, f";INTERVAL={walk.interval}" if walk.interval > 1 else ""
+    days = said.get("BYDAY", "")
+    moved = days
+    if days and all(day in _CODES for day in days.split(",")):
+        moved = ",".join(_CODES[(_CODES.index(day) + shift) % 7] for day in days.split(","))
+    if walk.freq == "DAILY":
+        return [(f"FREQ=WEEKLY;BYDAY={moved}", first.day)] if days else [(f"FREQ=DAILY{step}", first.day)]
+    if walk.freq == "WEEKLY":
+        return [(f"FREQ=WEEKLY{step}" + (f";BYDAY={moved}" if days else ""), first.day)]
+    head = f"FREQ={walk.freq}{step}"
+    month_end = first.day == calendar.monthrange(first.year, first.month)[1]
+    anchors = [first.day, *(day for day in (31, 30, 29) if month_end and day > first.day)]
+    nth = re.match(r"([+-]?\d)", days) or (days and re.fullmatch(r"-?[1-4]", said.get("BYSETPOS", "")) and re.match(r"(-?\d)", said["BYSETPOS"]))
+    if nth:
+        which = "-1" if nth[1] == "-1" else str((first.day - 1) // 7 + 1)
+        return [(f"{head};BYDAY={which}{_CODES[first.weekday()]}", first.day)]
+    #: A yearly "last day of February" is the store's plain "every year" on the 29th.
+    if "BYMONTHDAY" in said and not (walk.freq == "YEARLY" and said["BYMONTHDAY"] == "-1"):
+        shapes = [(f"{head};BYMONTHDAY={day}", day) for day in anchors]
+    else:
+        shapes = [(head, day) for day in anchors]
+    if walk.freq == "YEARLY" and (first.month, first.day) == (2, 29):
+        shapes.append(("FREQ=YEARLY;INTERVAL=4", 29))
+    return shapes
+
+
+def _exact_as_it_stands(walk: _Walk) -> bool:
+    """A shape that is the same series by its making, when both clocks are one: nothing to step beside."""
+    said, days = walk.said, walk.said.get("BYDAY", "")
+    if {"BYSETPOS", "BYMONTH", "BYHOUR", "BYMINUTE", "BYSECOND"} & set(said) or re.search(r"\d", days):
+        return False
+    if walk.freq == "DAILY":
+        return not days and "BYMONTHDAY" not in said
+    if walk.freq == "WEEKLY":
+        return "BYMONTHDAY" not in said and (walk.interval == 1 or ("," not in days and said.get("WKST", "MO") == "MO"))
+    if days or "BYMONTHDAY" in said:
+        return False
+    return walk.freq == "MONTHLY" and walk.start.day <= 28
+
+
+def _steps_alike(rule: str, anchor: int, moments: list[datetime], mine) -> bool:  # noqa: ANN001
+    at = wall_in(moments[0], mine)
+    for moment in moments[1:]:
+        at = recognise_reminders.next_occurrence(rule, at, anchor)
+        if utc(at, mine) != moment:
+            return False
+    return True
+
+
+def _kept(walk: _Walk, after: datetime, mine, out: set[datetime], extra: list[datetime]) -> Series | None:  # noqa: ANN001
+    far = max(_CHECKED_YEARS[walk.freq], walk.interval * _PERIOD_DAYS[walk.freq] * 3 // 366 + 1, 12)
+    first = next(walk.moments(after, far, out, extra), None)
+    if first is None:
+        return None
+    local = wall_in(first, mine)
+    shift = (local.date() - wall_in(first, walk.zone).date()).days
+    ahead = any(moment >= after for moment in [*out, *extra])
+    same = str(walk.zone) == str(mine) and not ahead and _exact_as_it_stands(walk)
+    moments: list[datetime] = []
+    if not same and walk.work.left > 0:
+        years = _CHECKED_YEARS[walk.freq]
+        moments = list(walk.moments(after, years, out, extra))
+        #: An exception later than what is stepped cannot be shown to fit.
+        if not moments or moments[0] != first or any(moment > moments[-1] + timedelta(days=366) for moment in [*out, *extra] if moment >= after):
+            moments = []
+    for shape, anchor in _shapes(walk, local, shift):
+        stored = recognise_reminders.stored_repeat(shape)
+        if stored is None or not (same or (moments and _steps_alike(shape, anchor, moments, mine))):
+            continue
+        last = walk.last_day_before_end(out, mine, local.time())
+        if last:
+            full = shape if stored in ("daily", "weekly", "monthly") else stored
+            stored = f"{full};UNTIL={last:%Y%m%d}"
+        return Series(first, stored, anchor if anchor > 28 else None)
+    return Series(first, once=True)
+
+
+def _sub_daily(rule: str, start: datetime, zone, after: datetime) -> Series | None:  # noqa: ANN001
+    """An hourly or faster rule: a reminder cannot hold it; its next time is arithmetic when nothing filters it."""
+    parts = _parts(rule)
+    first = utc(start, zone)
+    if first < after:
+        if set(parts) - {"FREQ", "INTERVAL", "COUNT", "UNTIL", "WKST"}:
+            raise Unreadable("its repeat cannot be kept and its first time is past")
+        step = timedelta(seconds=_SHORT[parts["FREQ"]] * int(parts.get("INTERVAL", 1)))
+        gone = -((first - after) // step)
+        first += gone * step
+        until = parts.get("UNTIL", "")
+        if gone >= int(parts.get("COUNT", gone + 1)) or (until and f"{first:%Y%m%dT%H%M%S}" > until.rstrip("Z")):
+            return None
+    return Series(first, once=True)
+
+
+def resolve(rule: str, start: datetime, zone, mine, after: datetime, work: Work, out: set[datetime], extra: list[datetime]) -> Series | None:  # noqa: ANN001
+    """The series from `after` (naive UTC) as a reminder: kept, or once at its next time; None when it is over.
+    `start` is the first time on the clock of `zone`, `mine` the person's; `out` and `extra` are the excluded and
+    added moments, naive UTC. Unreadable (or a plain once at the start, if that is still to come) otherwise."""
+    key = (rule, start, str(zone), after, frozenset(out), tuple(extra))
+    if key not in work.seen:
+        try:
+            if re.search(r"FREQ=(HOURLY|MINUTELY|SECONDLY)", rule.upper()):
+                work.seen[key] = _sub_daily(rule, start, zone, after)
+            else:
+                work.seen[key] = _kept(_Walk(rule, start, zone, work), after, mine, out, extra)
+        except (ValueError, OverflowError, TypeError, KeyError, IndexError) as exc:
+            if utc(start, zone) < after:
+                raise Unreadable(str(exc) if isinstance(exc, Unreadable) else "its repeat is not one this can read") from exc
+            work.seen[key] = Series(utc(start, zone), once=True)
+    return work.seen[key]

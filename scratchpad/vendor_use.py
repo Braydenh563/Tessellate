@@ -68,6 +68,8 @@ LIBRARY_KEYS = {
     "holidays": "holidays",
     "inflect": "inflect",
     "rapidfuzz": "rapidfuzz",
+    "python-dateutil": "dateutil",
+    "Unicode CLDR windowsZones": "cldrzones",
     #: A download extra (Settings, Packages), not vendored JS: the engine, its
     #: model and the parts compiled into its WASM are one capability, counted once.
     "Bergamot translator": "translate",
@@ -915,6 +917,14 @@ PYPKG_CAPABILITIES = {
         ("close names by weighted ratio", ("src/tessellate/ai/object_acts.py",), r"process\.extract\(.*fuzz\.WRatio"),
         ("edit distance metrics", ("src/tessellate/ai/object_acts.py",), r"rapidfuzz\.distance"),
         ("token set ratio", ("src/tessellate/ai/object_acts.py",), r"token_set_ratio"),
+    ),
+    "dateutil": (
+        ("recurrence rules walked", ("src/tessellate/core/ics_series.py",), r"rrulestr\("),
+        ("free-form date parsing", ("src/tessellate/core/ics_series.py",), r"dateutil\.parser"),
+    ),
+    "cldrzones": (
+        ("Windows zone names", ("src/tessellate/core/ics_zones.py",), r"name in WINDOWS"),
+        ("Outlook's display names", ("src/tessellate/core/ics_zones.py",), r"_BY_DISPLAY\.get\("),
     ),
 }
 

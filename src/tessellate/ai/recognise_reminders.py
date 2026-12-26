@@ -42,8 +42,8 @@ _TIME_KINDS = frozenset({"date", "datetime", "time", "range", "recurrence", "ale
 #: A rule the store keeps as itself (TIMELINE_PLAN 11 row 8): every other
 #: week, weekdays, the last Friday of the month. The hour is the due time's.
 STORED_RULE = lazy_compile(
-    r"FREQ=(?:DAILY|WEEKLY|MONTHLY|YEARLY)(?:;INTERVAL=\d{1,2})?"
-    r"(?:;BYDAY=(?:-1|[1-4])?(?:MO|TU|WE|TH|FR|SA|SU)(?:,(?:MO|TU|WE|TH|FR|SA|SU)){0,6})?(?:;BYMONTHDAY=\d{1,2})?(?:;UNTIL=\d{8})?"
+    r"FREQ=(?:DAILY|WEEKLY|MONTHLY|YEARLY)(?:;INTERVAL=[1-9]\d?)?"
+    r"(?:;BYDAY=(?:-1|[1-4])?(?:MO|TU|WE|TH|FR|SA|SU)(?:,(?:MO|TU|WE|TH|FR|SA|SU)){0,6})?(?:;BYMONTHDAY=(?:[1-9]|[12]\d|3[01]))?(?:;UNTIL=\d{8})?"
 )
 
 

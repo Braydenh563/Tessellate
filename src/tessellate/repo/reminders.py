@@ -262,19 +262,30 @@ def create(session: Session, **fields) -> Reminder:
     return reminder
 
 
-def already_here(session: Session, event, first: datetime, zone) -> bool:  # noqa: ANN001
+def held_by_words(session: Session) -> dict[str, list[tuple]]:
+    """Every live reminder as `already_here` looks one up, read once for a whole calendar file: asked per event it
+    was a scan each, minutes for a big file."""
+    rows = session.execute(select(Reminder.text, Reminder.due_at, Reminder.recurring, Reminder.repeat_day).where(Reminder.deleted_at.is_(None)))
+    held: dict[str, list[tuple]] = {}
+    for words, due, rule, day in rows:
+        held.setdefault(words, []).append((clock.naive_utc(due), rule, day))
+    return held
+
+
+def already_here(held: dict[str, list[tuple]], event, zone) -> bool:  # noqa: ANN001
     """Whether an event of another app's calendar is a reminder already: the same words at the same time, or for a
-    series (`first` its first time) the same repeat standing on one of its times, however far it has been rolled."""
+    series the same repeat standing on one of its times, however far either has been rolled."""
     if event.own_id:
         return False
-    words = (Reminder.text == event.text, Reminder.deleted_at.is_(None))
-    same = select(Reminder.id).where(*words, Reminder.due_at == event.due_at.replace(tzinfo=timezone.utc))
-    if session.scalar(same.limit(1)) is not None:
-        return True
-    if event.recurring == "none":
-        return False
-    held = session.scalars(select(Reminder.due_at).where(*words, Reminder.recurring == event.recurring)).all()
-    return any(next_due(event.recurring, first, clock.naive_utc(due) - timedelta(seconds=1), zone) == clock.naive_utc(due) for due in held)
+    for due, rule, day in held.get(event.text, ()):
+        if due == event.due_at:
+            return True
+        if event.recurring == "none" or rule != event.recurring:
+            continue
+        first, later = sorted((due, event.due_at))
+        if next_due(rule, first, later - timedelta(seconds=1), zone, day or event.repeat_day) == later:
+            return True
+    return False
 
 
 def next_due(rule: str, due: datetime, after: datetime, zone, repeat_day: int | None = None) -> datetime | None:  # noqa: ANN001
@@ -292,7 +303,8 @@ def next_due(rule: str, due: datetime, after: datetime, zone, repeat_day: int | 
 
 def import_event(session: Session, event) -> tuple[str, Reminder]:  # noqa: ANN001
     """A calendar event as a reminder: the one this app wrote (its UID names
-    it) is updated, so importing the same file twice doubles nothing."""
+    it) is updated, so importing the same file twice doubles nothing. A new one
+    is added unflushed: the caller flushes a whole file at once."""
     reminder = session.get(Reminder, event.own_id) if event.own_id else None
     verb = "updated"
     if reminder is None or reminder.deleted_at is not None:
@@ -303,7 +315,7 @@ def import_event(session: Session, event) -> tuple[str, Reminder]:  # noqa: ANN0
     reminder.priority = event.priority
     reminder.recurring = event.recurring
     #: A series on the 31st standing on a shorter month's last day still means the 31st.
-    reminder.repeat_day = event.start_day.day if event.recurring != "none" and event.start_day and event.start_day.day > 28 else None
+    reminder.repeat_day = event.repeat_day
     reminder.alert_minutes = event.alert_minutes
     reminder.done = event.done
     end = event.event_end
@@ -316,7 +328,6 @@ def import_event(session: Session, event) -> tuple[str, Reminder]:  # noqa: ANN0
         said["description"] = event.description
     for column, value in reminder_detail.stored(said).items():
         setattr(reminder, column, value)
-    session.flush()
     if verb == "updated":
         log_action(session, "edited", "reminder", reminder.id, "from a calendar file")
     return verb, reminder

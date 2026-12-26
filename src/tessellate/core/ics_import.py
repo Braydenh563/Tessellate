@@ -8,20 +8,25 @@ the first alarm, a completed status, the place, the people and an end time
 (L-timeline-1720: a real end makes the reminder an event; this app's own
 export names its kind, and an older one's 15 minute stand-in is no end).
 
-Times: a `Z` time is UTC; a `TZID=` time is that zone where this machine
-knows it; a floating time or a date with no time is the reader's own clock
+Times: a `Z` time is UTC; a `TZID=` time is that zone, by its IANA or Outlook
+name (`ics_zones`), and an event in a zone this cannot place is said and left
+out; a floating time or a date with no time is the reader's own clock
 (`tz_offset_minutes`), a date alone at 09:00, the hour the reminders' quick
 set uses for "tomorrow". Stored naive UTC, the way every reminder is.
+
+A repeat comes in at its next real time, walked in the zone it was written in
+(`ics_series`), with its excluded, moved and cancelled times honoured; one a
+reminder cannot hold exactly comes in once and the report names it.
 """
 
 from __future__ import annotations
 
+import re
 from dataclasses import dataclass, field
-from datetime import date, datetime, timedelta, timezone
-from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
+from datetime import datetime, timedelta, timezone
 
-from tessellate.ai import recognise_reminders, recognise_rules
-from tessellate.core import ring_times
+from tessellate.ai import event_times
+from tessellate.core import ics_series, ics_zones, ring_times
 
 #: A bigger file is not a reminders export; the cap keeps a stray upload of a
 #: whole calendar archive from being read into memory line by line.
@@ -29,8 +34,6 @@ MAX_BYTES = 2_000_000
 #: The same cap the create route puts on a reminder's text.
 MAX_TEXT = 500
 MAX_ALERT_MINUTES = 43200
-#: The most repeats a COUNT is walked over to find its last day.
-MAX_COUNT = 5000
 
 
 @dataclass
@@ -60,11 +63,20 @@ class IcsReminder:
     #: "event", or "to-do" (VTODO, how Apple Reminders and task apps write one): its DUE is the time, not its start.
     what: str = "event"
     due_said: bool = False
-    #: The file's RRULE as written, the day its start fell on where it was written, and whether the
-    #: rule is one a reminder cannot repeat by (it comes in once, and the report says so).
+    #: The file's RRULE as written, the day of the month a kept repeat means when that is past the 28th, and whether
+    #: the series is one a reminder cannot hold (it comes in once, and the report says so).
     rule: str = ""
-    start_day: date | None = None
+    repeat_day: int | None = None
     once: bool = False
+    #: The time the rule counts from, on the clock it was written by: (wall time, zone, a date alone).
+    anchor: tuple | None = None
+    uid: str = ""
+    #: EXDATE and RDATE as anchors, and the RECURRENCE-ID of an event that stands for one time of a series.
+    excluded: list = field(default_factory=list)
+    added: list = field(default_factory=list)
+    instead_of: tuple | None = None
+    from_here_on: bool = False
+    cancelled: bool = False
 
     @property
     def event_end(self) -> datetime | None:
@@ -95,15 +107,30 @@ def _unfold(text: str) -> list[tuple[int, str]]:
     return out
 
 
+#: A name or a parameter, then the ":" that starts the value: a quoted parameter may hold ":" and ";" (RFC 5545 3.2).
+_PIECE = re.compile(r'((?:"[^"]*"|[^";:])*)([;:]|$)')
+
+
 def _split(line: str) -> tuple[str, dict[str, str], str]:
     """`NAME;PARAM=V:value` as the name, its params and the value."""
-    head, _, value = line.partition(":")
-    name, *params = head.split(";")
+    head: list[str] = []
+    at = 0
+    while True:
+        piece = _PIECE.match(line, at)
+        if piece is None:  # a quote that never closes: the rest is the head
+            head.append(line[at:])
+            at = len(line)
+            break
+        head.append(piece[1])
+        at = piece.end()
+        if piece[2] != ";":
+            break
+    name, *params = head
     found = {}
     for param in params:
         key, _, val = param.partition("=")
         found[key.upper()] = val.strip('"')
-    return name.upper(), found, value
+    return name.upper(), found, line[at:]
 
 
 def _unescape(value: str) -> str:
@@ -124,97 +151,33 @@ def _is_day(value: str, params: dict[str, str]) -> bool:
     return params.get("VALUE") == "DATE" or len(value.strip()) == 8
 
 
-def _day(value: str, local: timezone) -> datetime:
-    """A date's midnight, as naive UTC."""
-    return _to_utc(datetime.strptime(value.strip(), "%Y%m%d"), local)
+class _UnknownZone(ValueError):
+    pass
+
+
+def _anchor(value: str, params: dict[str, str], local) -> tuple:  # noqa: ANN001
+    """A date or time as (wall time, its zone, whether it is a date alone); ValueError for a value that is neither."""
+    if _is_day(value, params):  # a day names no time
+        return datetime.combine(datetime.strptime(value.strip()[:8], "%Y%m%d"), ring_times.default_time()), local, True
+    value = value.strip()
+    if value.endswith("Z"):
+        return datetime.strptime(value, "%Y%m%dT%H%M%SZ"), timezone.utc, False
+    zone_name = params.get("TZID")
+    zone = ics_zones.zone_named(zone_name) if zone_name else local
+    if zone is None:
+        raise _UnknownZone(zone_name)
+    return datetime.strptime(value, "%Y%m%dT%H%M%S"), zone, False
 
 
 def _when(value: str, params: dict[str, str], local: timezone) -> datetime:
-    """A DTSTART as naive UTC; ValueError for a value that is not one."""
-    if _is_day(value, params):
-        return _to_utc(datetime.combine(datetime.strptime(value.strip(), "%Y%m%d"), ring_times.default_time()), local)  # a day names no time
-    value = value.strip()
-    if value.endswith("Z"):
-        return datetime.strptime(value, "%Y%m%dT%H%M%SZ")
-    moment = datetime.strptime(value, "%Y%m%dT%H%M%S")
-    zone_name = params.get("TZID")
-    zone = local
-    if zone_name:
-        try:
-            zone = ZoneInfo(zone_name)
-        except (ZoneInfoNotFoundError, ValueError):
-            zone = local
-    return _to_utc(moment, zone)
+    """A DTSTART as naive UTC."""
+    wall, zone, _ = _anchor(value, params, local)
+    return ics_series.utc(wall, zone)
 
 
-def _to_utc(moment: datetime, zone) -> datetime:
-    return moment.replace(tzinfo=zone).astimezone(timezone.utc).replace(tzinfo=None)
-
-
-def _last_day(value: str, local) -> str:  # noqa: ANN001
-    """An UNTIL as the last day in the person's own days: a Z time is moved to their clock first."""
-    if value.endswith("Z"):
-        return datetime.strptime(value, "%Y%m%dT%H%M%SZ").replace(tzinfo=timezone.utc).astimezone(local).strftime("%Y%m%d")
-    return value[:8]
-
-
-def _plain_days(parts: dict[str, str], shift: int) -> None:
-    """BYDAY as the store's weekly step reads it, moved by the days the person's zone moves the start."""
-    codes = recognise_rules._WEEKDAY_CODES
-    #: "Every weekday" written as a daily rule: a daily step does not look at BYDAY, a weekly one does.
-    if parts.get("FREQ") == "DAILY" and "BYDAY" in parts and "INTERVAL" not in parts:
-        parts["FREQ"] = "WEEKLY"
-    days = parts.get("BYDAY", "").split(",")
-    if shift and all(day in codes for day in days):
-        parts["BYDAY"] = ",".join(codes[(codes.index(day) + shift) % 7] for day in days)
-
-
-def _month_end(parts: dict[str, str]) -> None:
-    """"The last day", or the last of 28 to 30, as the day the store keeps: it clamps to a shorter month itself."""
-    days = parts.get("BYMONTHDAY", "")
-    if days == "-1":
-        parts["BYMONTHDAY"] = "31"
-    elif parts.get("BYSETPOS") == "-1" and days in ("28,29", "28,29,30", "28,29,30,31"):
-        parts["BYMONTHDAY"] = days.rsplit(",", 1)[1]
-        del parts["BYSETPOS"]
-
-
-def _plain_parts(rule: str, start: datetime, shift: int) -> dict[str, str]:
-    """A rule's parts with another calendar's spellings written the store's way."""
-    parts = dict(part.split("=", 1) for part in rule.split(";") if "=" in part)
-    parts.pop("WKST", None)
-    if parts.get("INTERVAL") == "1":
-        del parts["INTERVAL"]
-    if parts.get("FREQ") == "YEARLY" and parts.get("BYMONTH") == str((start - timedelta(days=shift)).month):
-        del parts["BYMONTH"]
-    if "BYSETPOS" in parts and parts.get("BYDAY") in recognise_rules._WEEKDAY_CODES and parts["BYSETPOS"] in ("-1", "1", "2", "3", "4"):
-        parts["BYDAY"] = parts.pop("BYSETPOS") + parts["BYDAY"]
-    _plain_days(parts, shift)
-    _month_end(parts)
-    return parts
-
-
-def _kept_rule(rule: str, start: datetime, shift: int, local) -> str | None:  # noqa: ANN001
-    """Another calendar's RRULE as a `recurring` the store keeps, or None when it cannot say it.
-
-    Google and Outlook write parts that change nothing here (WKST, INTERVAL=1, a yearly BYMONTH that is the start's
-    own month), a BYSETPOS for "the second Tuesday", an UNTIL with a time, and a COUNT; each made the whole rule
-    unreadable, so the series came in once or not at all. `start` is the first time on the person's clock and `shift`
-    how many days their zone moved it from the day the file names."""
-    parts = _plain_parts(rule, start, shift)
-    until = parts.pop("UNTIL", None)
-    count = parts.pop("COUNT", None)
-    if set(parts) - {"FREQ", "INTERVAL", "BYDAY", "BYMONTHDAY", "BYHOUR", "BYMINUTE", "BYSECOND"}:
-        return None
-    kept = ";".join(f"{key}={parts[key]}" for key in ("FREQ", "INTERVAL", "BYDAY", "BYMONTHDAY") if key in parts)
-    if count:
-        at = start
-        for _ in range(min(int(count), MAX_COUNT) - 1):
-            at = recognise_rules.next_occurrence(kept, at, start.day)
-        until = at.strftime("%Y%m%d")
-    elif until:
-        until = _last_day(until, local)
-    return recognise_reminders.stored_repeat(f"{kept};UNTIL={until}" if until else kept)
+def _day(value: str, local: timezone) -> datetime:
+    """A date's midnight, as naive UTC."""
+    return ics_series.utc(datetime.strptime(value.strip(), "%Y%m%d"), local)
 
 
 def _priority(value: str) -> str:
@@ -262,17 +225,20 @@ def _own_id(uid: str) -> int | None:
 
 def _apply_when(event: IcsReminder, name: str, params: dict[str, str], value: str, local: timezone) -> bool:
     """The event's time, its end, its repeat and its kind; False for any other property."""
-    if name in ("DUE", "DTSTART") and value.strip()[:8].isdigit():
-        event.start_day = datetime.strptime(value.strip()[:8], "%Y%m%d").date()
-    if name == "DUE":
-        event.due_at, event.due_said = _when(value, params, local), True
-    elif name == "DTSTART" and not event.due_said:
-        event.due_at = _when(value, params, local)
-        if _is_day(value, params):
+    if name == "DUE" or (name == "DTSTART" and not event.due_said):
+        event.anchor = _anchor(value, params, local)
+        event.due_at, event.due_said = ics_series.utc(*event.anchor[:2]), name == "DUE"
+        if name == "DTSTART" and event.anchor[2]:
             event.whole_from = _day(value, local)
     elif name == "DTEND":
         # A date-only end is exclusive (RFC 5545 3.6.1): the event runs to the last minute of the day before.
         event.end_at = _day(value, local) - timedelta(minutes=1) if _is_day(value, params) else _when(value, params, local)
+    elif name in ("EXDATE", "RDATE"):
+        times = [_anchor(one.split("/")[0], params, local) for one in value.split(",") if one.strip()]
+        (event.excluded if name == "EXDATE" else event.added).extend(times)
+    elif name == "RECURRENCE-ID":
+        event.instead_of = _anchor(value, params, local)
+        event.from_here_on = params.get("RANGE", "").upper() == "THISANDFUTURE"
     elif name == "X-TESSELLATE-KIND":
         event.kind = value.strip().lower()
     elif name == "RRULE":
@@ -296,6 +262,7 @@ def _apply(event: IcsReminder, name: str, params: dict[str, str], value: str, lo
         event.priority = _priority(value)
     elif name == "STATUS":
         event.done = value.strip().upper() == "COMPLETED"
+        event.cancelled = value.strip().upper() == "CANCELLED"
     elif name == "DESCRIPTION":
         event.description = _unescape(value).strip()
     elif name == "LOCATION":
@@ -305,18 +272,21 @@ def _apply(event: IcsReminder, name: str, params: dict[str, str], value: str, lo
         who = params.get("CN") or value.strip().removeprefix("mailto:").removeprefix("MAILTO:").split("@")[0]
         event.people.append(who.strip('" '))
     elif name == "UID":
-        event.own_id = _own_id(value.strip())
+        event.uid = value.strip()
+        event.own_id = _own_id(event.uid)
 
 
 #: The parts of a calendar file that become a reminder, and what each is called.
 _WHAT = {"VEVENT": "event", "VTODO": "to-do"}
 
 
-def read(text: str, tz_offset_minutes: int = 0, zone=None) -> IcsReading:  # noqa: ANN001
-    """Every VEVENT and VTODO in `text`, each a reminder or a line in `skipped`."""
+def read(text: str, tz_offset_minutes: int = 0, zone=None, now: datetime | None = None) -> IcsReading:  # noqa: ANN001
+    """Every VEVENT and VTODO in `text`, each a reminder or a line in `skipped`. `now` (naive UTC) brings a series of
+    another calendar to its next time; without it every series stays at its first."""
     #: `zone` knows when the person's clocks change; the offset alone is only today's.
     local = zone or timezone(timedelta(minutes=tz_offset_minutes))
     reading = IcsReading()
+    found: list[IcsReminder] = []
     event: IcsReminder | None = None
     in_alarm = False
     for number, line in _unfold(text):
@@ -328,36 +298,89 @@ def read(text: str, tz_offset_minutes: int = 0, zone=None) -> IcsReading:  # noq
         elif name == "END" and value.upper() == "VALARM":
             in_alarm = False
         elif name == "END" and value.upper() in _WHAT and event is not None:
-            _close(event, reading, local)
+            found.append(event)
             event = None
         elif event is not None and not event.problem:
             try:
                 _apply(event, name, params, value, local, in_alarm)
-            except ValueError:
+            except _UnknownZone as exc:
+                event.problem = f"line {number}: the time zone {str(exc)[:60]!r} is not one this can read"
+            except (ValueError, OverflowError):
                 event.problem = f"line {number}: {name} {value.strip()[:40]!r} is not a date this can read"
+    _close(found, reading, local, now or datetime.min)
     return reading
 
 
-def _close(event: IcsReminder, reading: IcsReading, local) -> None:  # noqa: ANN001
-    problem = event.problem
-    if not problem and not event.text:
-        problem = f"line {event.line}: the {event.what} has no summary"
-    if not problem and event.due_at is None:
-        problem = f"line {event.line}: the {event.what} has no {'start' if event.what == 'event' else 'due date'}"
-    if problem:
-        reading.skipped.append({"line": event.line, "text": event.text, "reason": problem})
-    else:
-        if event.rule:
-            start = event.due_at.replace(tzinfo=timezone.utc).astimezone(local).replace(tzinfo=None)
-            shift = (start.date() - event.start_day).days if event.start_day else 0
+def _close(found: list[IcsReminder], reading: IcsReading, local, now: datetime) -> None:  # noqa: ANN001
+    """Each event checked and placed in time. A series leaves out the times other events of its UID stand for."""
+    stood_for: dict[str, list[IcsReminder]] = {}
+    for event in found:
+        if event.instead_of and event.uid:
+            stood_for.setdefault(event.uid, []).append(event)
+    work = ics_series.Work()
+    for event in found:
+        problem = event.problem or _missing(event)
+        if not problem:
             try:
-                kept = _kept_rule(event.rule, start, shift, local)
-            except (ValueError, KeyError, StopIteration, OverflowError):
-                kept = None
-            event.recurring, event.once = kept or "none", kept is None
-        if event.whole_from and event.end_at:
-            if event.kind == "event" or event.end_at - event.whole_from > timedelta(days=1):
-                event.due_at = event.whole_from
-            else:
-                event.end_at = None
-        reading.events.append(event)
+                problem = _placed(event, stood_for.get(event.uid, []), local, now, work)
+            except ics_series.Unreadable as exc:
+                problem = f"line {event.line}: {exc}"
+            except (ValueError, OverflowError, TypeError, KeyError):
+                problem = f"line {event.line}: the {event.what} has a date this cannot work with"
+        if problem is None:  # one cancelled time of a series: left out of it, nothing to say
+            continue
+        if problem:
+            reading.skipped.append({"line": event.line, "text": event.text, "reason": problem})
+        else:
+            reading.events.append(event)
+
+
+def _missing(event: IcsReminder) -> str:
+    if not event.text and not (event.instead_of and event.cancelled):
+        return f"line {event.line}: the {event.what} has no summary"
+    if event.due_at is None and not event.cancelled:
+        return f"line {event.line}: the {event.what} has no {'start' if event.what == 'event' else 'due date'}"
+    return ""
+
+
+def _moment(anchor: tuple, of: tuple) -> datetime:
+    """An exception's time as naive UTC: one given as a date alone is that day at the series' own time."""
+    wall, zone, day_only = anchor
+    if day_only and not of[2]:
+        wall, zone = datetime.combine(wall.date(), of[0].time()), of[1]
+    return ics_series.utc(wall, zone)
+
+
+def _placed(event: IcsReminder, others: list[IcsReminder], local, now: datetime, work) -> str | None:  # noqa: ANN001
+    """When this event is on: "" and `event` filled in, else why it is left out (None for nothing worth saying)."""
+    if event.cancelled:
+        return None if event.instead_of else f"line {event.line}: cancelled in the calendar"
+    anchor = event.anchor
+    if event.whole_from and event.end_at:
+        if event.kind == "event" or event.end_at - event.whole_from > timedelta(days=1):
+            event.due_at, anchor = event.whole_from, (datetime.combine(anchor[0].date(), datetime.min.time()), local, True)
+        else:
+            event.end_at = None
+    if event.instead_of:  # one time of a series, on its own
+        event.rule, event.own_id, event.once = "", None, event.from_here_on
+        return ""
+    if not (event.rule or event.added):
+        return ""
+    out = {_moment(one, anchor) for one in [*event.excluded, *(other.instead_of for other in others)]}
+    cut = min((_moment(other.instead_of, anchor) for other in others if other.from_here_on), default=None)
+    start = event.due_at
+    after = start if event.own_id or event.done else max(start, now)
+    added = [_moment(one, anchor) for one in event.added]
+    if event.rule:
+        series = ics_series.resolve(event.rule, anchor[0], anchor[1], local, after, work, out, added)
+    else:
+        ahead = sorted(moment for moment in [start, *added] if moment >= after and moment not in out)
+        series = ics_series.Series(ahead[0], once=True) if ahead else None
+    if series is None or (cut and series.due_at >= cut):
+        return f"line {event.line}: the repeat is already over"
+    if event.end_at:
+        event.end_at = event_times.moved_end(start, event.end_at, series.due_at, local)
+    event.due_at, event.recurring, event.repeat_day, event.once = series.due_at, series.recurring, series.repeat_day, series.once
+    if cut:
+        event.recurring, event.repeat_day, event.once = "none", None, True
+    return ""

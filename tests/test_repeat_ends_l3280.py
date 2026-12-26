@@ -44,4 +44,5 @@ def test_ticking_the_last_one_finishes_it(client):
     assert made.status_code in (200, 201), made.text
     done = client.put(f"/reminders/{made.json()['id']}", json={"done": True})
     assert done.status_code == 200 and done.json()["done"] is True
-    assert "T235959Z" in client.get(f"/reminders/{made.json()['id']}/export.ics").text
+    #: A repeat leaves at clock times with no zone, so its end is written the same way (RFC 5545 3.3.10).
+    assert "UNTIL=20900108T235959\r\n" in client.get(f"/reminders/{made.json()['id']}/export.ics").text

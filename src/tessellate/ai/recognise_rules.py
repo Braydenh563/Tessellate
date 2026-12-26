@@ -50,7 +50,7 @@ def next_occurrence(rule: str, after: datetime, day_of_month: int | None = None)
     is the anchor a monthly or yearly repeat returns to when the month
     allows (`Reminder.repeat_day`)."""
     parts = _rule_parts(rule)
-    interval = int(parts.get("INTERVAL", 1))
+    interval = max(1, int(parts.get("INTERVAL", 1)))  # a row stored before the store refused 0 still moves on
     freq = parts.get("FREQ", "DAILY")
     if freq == "MONTHLY":
         return _add_months(after, interval, parts, day_of_month)

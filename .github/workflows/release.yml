@@ -169,7 +169,7 @@ jobs:
           pip install fastapi "uvicorn[standard]" SQLAlchemy alembic python-dotenv \
             requests "certifi>=2026.11.20" numpy "fsspec[http]" bcrypt cryptography \
             python-multipart defusedxml tzdata pywebview pystray Pillow pyinstaller \
-            holidays inflect rapidfuzz
+            python-dateutil holidays inflect rapidfuzz
           pip install -e . --no-deps
           # Search by meaning, at the versions and hashes the app itself pins.
           pip install --require-hashes --no-deps -r requirements/extras/semantic.txt
@@ -314,7 +314,7 @@ jobs:
           pip install fastapi "uvicorn[standard]" SQLAlchemy alembic python-dotenv \
             requests "certifi>=2026.11.20" numpy "fsspec[http]" bcrypt cryptography \
             python-multipart defusedxml tzdata pywebview pyinstaller \
-            holidays inflect rapidfuzz
+            python-dateutil holidays inflect rapidfuzz
           pip install -e . --no-deps
           # Search by meaning, at the versions and hashes the app itself pins.
           pip install --require-hashes --no-deps -r requirements/extras/semantic.txt

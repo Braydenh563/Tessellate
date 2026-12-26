@@ -80,18 +80,34 @@ ICS_RRULE = {"daily": "DAILY", "weekly": "WEEKLY", "monthly": "MONTHLY"}
 
 def calendar_rule(rule: str, utc: bool = True) -> str:
     """A stored rule as a calendar takes it: its last day as a moment, the kind of value the event's start is."""
-    return re.sub(r"(UNTIL=\d{8})$", r"\1T235959Z" if utc else r"\1T235959", rule)
+    return re.sub(r"(UNTIL=\d{8})(?=;|$)", r"\1T235959Z" if utc else r"\1T235959", rule)
 
 
-def month_end_rule(rule: str, day: int) -> str:
-    """A monthly rule past the 28th, said as this app keeps it: a shorter month gets its last day, where another
-    calendar skips the month for a plain "the 31st" (RFC 5545 3.3.10)."""
+def _as_kept(rule: str, start: datetime, day: int) -> str:
+    """A rule said the way this app keeps it (RFC 5545 3.3.10 reads it otherwise): past the 28th a shorter month
+    gets its last day, where a plain "the 31st" or 29 February skips it elsewhere; and a yearly rule names its month,
+    without which "the 2nd Tuesday" is the year's and "the 5th" is every month's."""
     parts = dict(part.split("=", 1) for part in rule.split(";"))
     day = int(parts.get("BYMONTHDAY", day))
-    if parts["FREQ"] != "MONTHLY" or "BYDAY" in parts or day <= 28:
+    short = "BYDAY" not in parts and (day > 28 if parts["FREQ"] == "MONTHLY" else (start.month, day) == (2, 29))
+    if parts["FREQ"] == "YEARLY" and (short or "BYDAY" in parts or "BYMONTHDAY" in parts):
+        parts["BYMONTH"] = str(start.month)
+    elif parts["FREQ"] != "MONTHLY":
         return rule
-    parts["BYMONTHDAY"] = "-1" if day >= 31 else ",".join(map(str, range(28, day + 1))) + ";BYSETPOS=-1"
+    if short:
+        parts["BYMONTHDAY"] = "-1" if day >= 31 or parts["FREQ"] == "YEARLY" else ",".join(map(str, range(28, day + 1))) + ";BYSETPOS=-1"
     return ";".join(f"{key}={value}" for key, value in parts.items())
+
+
+def repeat_rule(reminder, utc: bool) -> str:  # noqa: ANN001
+    """A reminder's RRULE as another calendar reads it, or "" for one that does not repeat. `utc` says whether the
+    event's start is written as a moment, which its UNTIL must be too."""
+    word = ICS_RRULE.get(reminder.recurring)
+    rule = f"FREQ={word}" if word else reminder.recurring
+    if not rule.startswith("FREQ="):
+        return ""
+    start = loaded_users_clock(clock.aware_utc(reminder.due_at))
+    return calendar_rule(_as_kept(rule, start, reminder.repeat_day or start.day), utc=utc)
 
 
 def ics_text(value: str) -> str:
@@ -153,11 +169,9 @@ def ics_event(session: Session, reminder, stamp: str) -> list[str]:
         lines.append(f"DESCRIPTION:{ics_text(opening)}")
     if reminder.location:
         lines.append(f"LOCATION:{ics_text(reminder.location)}")
-    word = ICS_RRULE.get(reminder.recurring)
-    rule = f"FREQ={word}" if word else reminder.recurring
-    if rule.startswith("FREQ="):
-        day = reminder.repeat_day or loaded_users_clock(clock.aware_utc(reminder.due_at)).day
-        lines.append(f"RRULE:{calendar_rule(month_end_rule(rule, day), utc=False)}")
+    rule = repeat_rule(reminder, utc=False)
+    if rule:
+        lines.append(f"RRULE:{rule}")
     if reminder.done:
         lines.append("STATUS:COMPLETED")
     lines += [
