@@ -18,16 +18,18 @@ from tessellate.ai.recognise import (
     _still_tonight,
     recognise,
     resolve,
+    spans_to_come,
     strip_lead,
 )
 from tessellate.ai.recognise_days import dotted_clocks, in_part, monthly_day_again, no_such_day, unread_clock, which_after_next, window_opens
-from tessellate.ai.repeat_exceptions import NO_MONTH, UNKNOWN, WHICH_COUNTRY, left_out, with_parts
+from tessellate.ai.repeat_exceptions import NO_MONTH, UNKNOWN, WHICH_COUNTRY, left_out, real_parts, with_parts
 from tessellate.ai.recognise_repeats import end_said, limit_said, rule_words, says_repeat, second_question, unkept_repeat, weekly_question
 from tessellate.ai.recognise_rules import _STORED_REPEATS, _add_months, _day_fits, _on_pattern, _rule_parts, next_occurrence, past_end
 from tessellate.ai.recognise_windows import _WEEKDAY_CODES, HOLIDAY_NAMES
 from tessellate.core.calendar_words import usual_clock, localised_days
 from tessellate.core.clock import on_users_zone
 from tessellate.core.lazyre import lazy_compile
+from tessellate.core.bare_hours import heard_in
 
 # --- Magic Add: a reminder sentence with its time taken out (UX-01) ---------
 #
@@ -50,6 +52,11 @@ STORED_RULE = lazy_compile(
 )
 
 
+def keeps(rule: str) -> bool:
+    """Whether the store takes a rule: its shape, and days a calendar has."""
+    return bool(STORED_RULE.fullmatch(rule)) and real_parts(rule) == rule
+
+
 def stored_repeat(rule: str) -> str | None:
     """The reminder's `recurring` value for an RRULE: one of the three words
     when the rule is one of them (the due day carries the weekday or the
@@ -63,13 +70,13 @@ def stored_repeat(rule: str) -> str | None:
     #: February's 28th on into March (ledger row 414), so the day stays.
     if found and int(found.group(2) or 0) < 29:
         return _STORED_REPEATS["FREQ=" + found.group(1)]
-    return head if STORED_RULE.fullmatch(head) else None
+    return head if keeps(head) else None
 
 
 def kept_repeat(said: str) -> str:
     """A `recurring` handed to a tool as the store keeps it: one of the three words or a stored rule, else "none"."""
     word = said.strip()
-    return word.lower() if word.lower() in _STORED_REPEATS.values() else word if STORED_RULE.fullmatch(word) else "none"
+    return word.lower() if word.lower() in _STORED_REPEATS.values() else word if keeps(word) else "none"
 
 
 def _month_end(month: int, part: str, year: int, first: date) -> date:
@@ -202,13 +209,13 @@ def on_its_repeat(rule: str, due: datetime) -> datetime:
     return first_of(f"{at};BYHOUR={due.hour};BYMINUTE={due.minute}", due) or due
 
 
-def repeat_in(said: str) -> str | None:
-    """How often a few words alone say ("every weekday", "yearly"), as the store keeps it; None when it cannot be kept."""
-    spans = recognise(said, now=datetime(2000, 1, 1), tense="future", bare_hours=True)
-    repeat = next((s for s in spans if s.kind == "recurrence" and s.rank == 0), None)
-    if repeat is None or unkept_repeat(said) or limit_said(said, (repeat.start, repeat.end), repeat.value):
+def repeat_in(said: str, now: datetime) -> str | None:
+    """How often a few words alone say ("every weekday", "every friday until march"), as the store keeps it; None
+    when it cannot be kept."""
+    parsed = parse_reminder_text(f"{said} at 9am", now)
+    if parsed is None or parsed.get("ask") or parsed.get("recurring") in (None, "none"):
         return None
-    return stored_repeat(repeat.value)
+    return parsed["recurring"]
 
 
 def _known_day(spans: list, now: datetime) -> datetime | None:
@@ -484,22 +491,15 @@ def _answered_early(said: str, text: str, spans: list, repeat, now: datetime, te
     return _ended(said, text, repeat, now, **how) if tense == "future" else None
 
 
-def parse_reminder_text(
+def _parsed_text(
     text: str, now: datetime, *, locale: str | None = None, known: dict | None = None, tense: str = "future"
 ) -> dict | None:
-    """A reminder from a sentence `resolve` reads, with no model, or None.
-
-    {"text", "due_at", "priority", "source"}, and "recurring" ("daily",
-    "weekly", "monthly") when the sentence repeats ("water the plants every
-    tuesday"): the shape of `reminder_parser.parse_relative`. The text keeps
-    the sentence's own words minus the time; a sentence that was only a time
-    keeps itself, since an empty reminder is worse than a redundant one.
-    """
+    """`parse_reminder_text`, inside the sentence its bare hours are read by."""
     said = text  # "at 10 to 4pm" is asked as it was written, not as the window it was read as
     text = window_start(text)
     if tense == "future" and (missing := no_such_day(text.lower(), now.date())):
         return _asked_for_a_day(text, missing)
-    spans = [s for s in recognise(text, now=now, locale=locale, tense=tense, known=known, bare_hours=True) if s.rank == 0]
+    spans = _spans_of(text, now, locale=locale, tense=tense, known=known)
     read = spans
     due_text, spans = _due_words(text, spans) if tense == "future" else (text, spans)
     repeat = _its_repeat(spans)
@@ -520,6 +520,27 @@ def parse_reminder_text(
         return {**parsed, "ask": ask}
     _repeat_and_alert(parsed, repeat, spans)
     return parsed
+
+
+def parse_reminder_text(
+    text: str, now: datetime, *, locale: str | None = None, known: dict | None = None, tense: str = "future"
+) -> dict | None:
+    """A reminder from a sentence `resolve` reads, with no model, or None.
+
+    {"text", "due_at", "priority", "source"}, and "recurring" ("daily",
+    "weekly", "monthly") when the sentence repeats ("water the plants every
+    tuesday"): the shape of `reminder_parser.parse_relative`. The text keeps
+    the sentence's own words minus the time; a sentence that was only a time
+    keeps itself, since an empty reminder is worse than a redundant one.
+    """
+    with heard_in(text):
+        return _parsed_text(text, now, locale=locale, known=known, tense=tense)
+
+
+def _spans_of(text: str, now: datetime, *, locale: str | None = None, known: dict | None = None, tense: str = "future") -> list:
+    """The first readings of a reminder's own words, a bare number after a day its hour."""
+    spans = [s for s in recognise(text, now=now, locale=locale, tense=tense, known=known, bare_hours=True) if s.rank == 0]
+    return spans if tense == "past" else spans_to_come(spans, now)
 
 
 # --- a time that could be two things is asked, never saved as a guess (audits b2 and c1, 2026-12-22) ---

@@ -725,6 +725,7 @@ PAGE_TOPICS: list[dict] = [
             "- Remind me sets it: a month ahead for what runs out, yearly for a birthday. Not this one is on its ⋯ menu.\n"
             "## Other calendars\n- Add all to calendar (.ics) in the More menu saves every upcoming one, each with its due or early alert.\n"
             "- Add to Google Calendar and Add to Outlook open that service's page, only when you press them.\n"
+            "- Their page cannot take every repeat. The menu says so, and the .ics file has it all.\n"
             "- Import a calendar (.ics) reads a file as reminders or events, and names any it left out.\n"
             "- Repeats keep their skipped and moved days. One that came in only once is named."
         ),

@@ -230,7 +230,7 @@ def _word_clock(found: re.Match) -> tuple[int, int, str | None] | None:
     thirty", "at 1530", "at 15h30". The figure forms are 24-hour notation, so
     their hour is stated, never guessed: 1 to 11 is am, 12 is noon, 0 and
     13 to 23 stand as written. The word and o'clock forms keep the bare-hour
-    rule (`_hour24`) unless they say am or pm."""
+    rule (`bare_hours.hour24`) unless they say am or pm."""
     got = found.groupdict()
     if got["o"] or got["w"]:
         said = got["o"] or got["w"]
@@ -251,18 +251,6 @@ def _word_clock_ok(low: str, found: re.Match) -> bool:
         return True
     rest = low[found.end():].split()
     return got["w"] != "one" and not (rest and (rest[0].endswith("s") or rest[0] in UNITS or rest[0] in _NOT_A_CLOCK_NEXT))
-
-
-def _hour24(hour: int, meridiem: str | None, evening: bool) -> int:
-    if meridiem == "am":
-        return 0 if hour == 12 else hour
-    if meridiem == "pm":
-        return hour if hour == 12 else hour + 12
-    if hour > 12 or hour == 0:
-        return hour
-    if evening:
-        return hour if hour == 12 else hour + 12
-    return hour + 12 if 1 <= hour <= 6 and meridiem != "24" else hour
 
 
 # --- a day no calendar has ---------------------------------------------------

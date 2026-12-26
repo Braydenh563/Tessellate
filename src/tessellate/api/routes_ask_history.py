@@ -22,7 +22,7 @@ from tessellate.core.database import AskTurn
 from tessellate.core.deps import get_session
 from tessellate.repo import ask_history as ask_history_repo
 from tessellate.ai.grounding import composed_support, support as grounding_support
-from tessellate.entry import manager
+from tessellate.entry import manager, private_answers
 
 router = APIRouter(prefix="/ask-history", tags=["ask-history"])
 
@@ -31,7 +31,7 @@ router = APIRouter(prefix="/ask-history", tags=["ask-history"])
 PREVIEW_CHARS = 220
 
 
-def _summary(turn: AskTurn, hidden_now: bool) -> dict:
+def _summary(turn: AskTurn | private_answers.TurnShown, hidden_now: bool) -> dict:
     """`hidden_now` (`question_seal.hiding`): an older plain question reads as a sealed one does, locked."""
     answer = turn.answer or ""
     return {
@@ -64,7 +64,7 @@ def list_ask_history(
     paging.finish(response, offset, limit, total)
     hidden_now = question_seal.hiding(session) if rows else False
     return {
-        "turns": [_summary(t, hidden_now) for t in rows],
+        "turns": [_summary(private_answers.turn_shown(session, t), hidden_now) for t in rows],
         "total": total,
         "offset": offset,
         "limit": limit,
@@ -90,13 +90,13 @@ def get_ask_turn(turn_id: int, session: Session = Depends(get_session)) -> dict:
     """
     from tessellate.api.entry_out import to_out_bulk  # avoids a route-module cycle
 
-    turn = deps.get_or_404(session, AskTurn, turn_id, "That question is not in your history.")
+    turn = private_answers.turn_shown(session, deps.get_or_404(session, AskTurn, turn_id, "That question is not in your history."))
     ids = json.loads(turn.raw_result_ids or "[]")
     note_ids = [i for i in ids if isinstance(i, int)]
-    found = ask_history_repo.visible_notes(session, note_ids) if note_ids else {}
+    found = ask_history_repo.visible_notes(session, note_ids, private=turn.opened) if note_ids else {}
     notes = {e.id: out for e, out in zip(found.values(), to_out_bulk(session, list(found.values())), strict=True)}
     #: A document, recording or other item is saved as "kind:source:id" (`chat_items.ref`).
-    items = chat_items.rows_from_refs(session, ids)
+    items = chat_items.rows_from_refs(session, ids, private=turn.opened)
     # Preserve the order the answer originally showed them in.
     rows = [row for row in (notes.get(i) if isinstance(i, int) else items.get(str(i)) for i in ids) if row is not None]
     return {
@@ -121,7 +121,7 @@ def get_ask_turn(turn_id: int, session: Session = Depends(get_session)) -> dict:
     }
 
 
-def _saved_support(turn: AskTurn) -> dict:
+def _saved_support(turn: AskTurn | private_answers.TurnShown) -> dict:
     """The notice's numbers for a stored turn, by the counter the live answer
     used: a composed answer's (`composed_support`, never the model-draft
     warning) when no model wrote it, else the model's (chatfoot L6, W1 A5).
@@ -132,7 +132,7 @@ def _saved_support(turn: AskTurn) -> dict:
     return grounding_support(turn.answer or "", rows)
 
 
-def _live_grounding(session: Session, turn: AskTurn) -> list[dict]:
+def _live_grounding(session: Session, turn: AskTurn | private_answers.TurnShown) -> list[dict]:
     """The turn's citations, minus any whose note is gone.
 
     Same rule `get_ask_turn` applies to the results themselves: a note
@@ -151,7 +151,7 @@ def _live_grounding(session: Session, turn: AskTurn) -> list[dict]:
     wanted = {row.get("note_id") for row in rows if isinstance(row.get("note_id"), int)}
     if not wanted:
         return []
-    live = set(ask_history_repo.visible_notes(session, wanted))
+    live = set(ask_history_repo.visible_notes(session, wanted, private=turn.opened))
     return [row for row in rows if row.get("note_id") in live]
 
 
@@ -160,7 +160,7 @@ def pin_ask_turn(turn_id: int, pinned: bool, session: Session = Depends(get_sess
     turn = deps.get_or_404(session, AskTurn, turn_id, "That question is not in your history.")
     turn.pinned = pinned
     session.commit()
-    return _summary(turn, question_seal.hiding(session))
+    return _summary(private_answers.turn_shown(session, turn), question_seal.hiding(session))
 
 
 @router.delete("/{turn_id}")

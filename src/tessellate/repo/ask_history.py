@@ -51,12 +51,12 @@ def counts(session: Session) -> tuple[int, int]:
     return total, pinned
 
 
-def visible_notes(session: Session, ids: Iterable[int]) -> dict[int, Entry]:
-    """The cited notes that are neither binned nor private, by id."""
+def visible_notes(session: Session, ids: Iterable[int], private: bool = False) -> dict[int, Entry]:
+    """The cited notes that are not binned, by id; a private one only for a reader who opened the answer (`private`)."""
     return {
         e.id: e
         for e in session.scalars(select(Entry).where(Entry.id.in_(list(ids))))
-        if not e.is_deleted and not e.is_private
+        if not e.is_deleted and (private or not e.is_private)
     }
 
 

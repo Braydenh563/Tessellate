@@ -26,6 +26,7 @@ def test_an_end_is_kept(said, rule):
 @pytest.mark.parametrize("said", [
     "take pills every day for a few days",
     "take bins out every friday except school holidays",
+    "standup every weekday until 1 march except term time",
 ])
 def test_what_cannot_be_kept_is_still_asked(said):
     assert reminders.parse_reminder_text(said, NOW)["ask"]

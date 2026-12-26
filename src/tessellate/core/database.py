@@ -503,6 +503,9 @@ class Vault(Base):
     recovery_salt: Mapped[bytes | None] = mapped_column(LargeBinary(32), default=None)
     recovery_wrapped_dek: Mapped[bytes | None] = mapped_column(LargeBinary(128), default=None)
     recovery_created_at: Mapped[datetime | None] = mapped_column(DateTime, default=None)
+    #: When every saved answer was looked through for private words (`entry/private_answers.sweep`). A vault made
+    #: before that was done has none (the auto-migrator adds the column empty), and the next unlock does it.
+    answers_checked_at: Mapped[datetime | None] = mapped_column(DateTime, default=stamp)
 
 
 #: Where notes land when no AI is available or it cannot decide: the lack of a filing, kept as a category's name.
@@ -1351,6 +1354,9 @@ class AskTurn(Base, WorkspaceMixin):
     # sentences. The sources list needs nothing here, it is built from
     # `raw_result_ids`, which this table has always kept.
     grounding: Mapped[str] = mapped_column(SealedText(locked="[]"), default="[]")
+    #: The whole answer, encrypted, while something it quotes is private; the columns above say so meanwhile
+    #: (`entry/private_answers.py`, the only reader).
+    sealed_answer: Mapped[str] = mapped_column(Text, default="")
     #: No model wrote the answer (the composer did), so a reopened turn counts
     #: its support as the live one did (`grounding.composed_support`), never
     #: with the model counter and its draft warning (chatfoot L6, W1 A5).
