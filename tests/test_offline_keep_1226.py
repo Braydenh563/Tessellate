@@ -254,7 +254,7 @@ def test_a_helper_a_worker_names_without_a_stamp_is_the_kept_file_when_the_serve
       const up = await get('/js/helper-worker.js');
       const freshly = asked.at(-1);
       down = true;
-      console.log(JSON.stringify({ up, freshly, held: await get('/js/helper-worker.js'), none: await get('/js/never-kept.js') }));
+      console.log(JSON.stringify({ up, freshly, held: await get('/js/helper-worker.js'), none: await get('/js/never-kept-worker.js') }));
     """)
     assert got["freshly"] == "/js/helper-worker.js", "the server is asked while it is there"
     assert got["up"] == got["held"] == "/* /js/helper-worker.js */"
