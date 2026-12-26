@@ -82,7 +82,7 @@
       ears: null, behind: [], torso: "slim",
       crest: both(["M14 8 C0 4 -10 18 -9 38 C-9 52 0 58 5 52 C9 46 7 32 10 24 C12 18 16 14 18 12 Z", "#9c755f"]),
     },
-    frog: { headShape: "flat", tall: true, behind: both(["o 14 0 12.5", "base"], ["M14 68 C-6 62 -10 80 -2 86 L-8 91 L8 91 C6 84 10 78 18 78 Z", "base"]) },
+    frog: { headShape: "flat", tall: true, hatLift: 9, behind: both(["o 14 0 12.5", "base"], ["M14 68 C-6 62 -10 80 -2 86 L-8 91 L8 91 C6 84 10 78 18 78 Z", "base"]) },
     pig: {
       ears: null, headShape: "wide", torso: "plump",
       behind: both(["M20 8 L1 1 C0 10 2 18 10 23 Z", "base-"], ["M15 9 L4 5 C4 11 6 15 10 18 Z", "#f07a8e", 0]),
