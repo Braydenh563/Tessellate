@@ -6906,6 +6906,6 @@ select {
 /* In the widget, on the boxes' own column whatever a target's size is. */
 .dash-list li > .date-ahead-mark {
   --inset: calc((var(--target-min) - 2.75rem) / 2);
-  margin-inline: var(--inset) calc(var(--inset) + var(--space-1));
+  margin-inline: calc(var(--inset) + var(--space-2)) calc(var(--inset) + var(--space-1));
   align-self: center;
 }
