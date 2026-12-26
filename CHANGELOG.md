@@ -16,6 +16,7 @@ below). Versioning is `0.x` while the app stabilises.
 - Speed: the Graph paints a big map once when it opens, with its names in place, where a slow computer painted it two or three times and the names hopped
 - Speed: Statistics opens in about 0.3 s after a start instead of 2.3 s at 2,000 notes (what was promised in them is read ahead, and a new person's name has only the notes that could name them read again). In the seconds after an unlock a page waits at most half a second where it waited 1.6 s: the warm-up now gives way to pages, and the plural library loads in 10 ms instead of 1.1 s.
 - Privacy: a note made private, or a private space that shuts, now empties the promises and the statistics lists kept in memory with the rest.
+- The turning ring in a quiet button that is working is the accent colour again, like every other ring; it had gone grey with the icons.
 - The Guide without a model: "how do I search by tag", what leaves your computer, sums and what Ask can read open on the sentence that answers them again.
 - Search: when a damaged search index and a damaged note are found together, the repair writes nothing at all, and one that a full disk stops leaves search working (it had taken the index away first).
 - Starting up loads about 3 KB less: the "choose from your notebook" window and the memory of what a list looked like come when they are first used.
