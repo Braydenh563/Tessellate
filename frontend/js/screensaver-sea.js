@@ -109,7 +109,8 @@
   //: The turtle rowing: two flippers beside it, one behind.
   function paddle(stage, pic, t, x, y, way) {
     const beat = Math.sin(t * 1.4);
-    const fin = (dx, dy, w, up) => stage.layer(pic.flipper, [x + dx * way, y + dy + (up < 0 ? up * 34 : 0), -w * way, 40 * (0.35 + Math.abs(up))], { flip: up < 0 ? 1 : 0, rim: 0.5 });
+    const fin = (dx, dy, w, up) => stage.layer(pic.flipper, [x + dx * way, y + dy + (up < 0 ? up * 34 : 0), -w * way, 40 * (0.35 + Math.abs(up))],
+      { flip: up < 0 ? 1 : 0, rim: 0.5 });
     fin(46, 12, 96, beat);
     stage.layer(pic.turtle, [x - 96 * way, y - 60, 192 * way, 104], { rim: 0.8 });
     fin(30, 20, 90, -beat * 0.9);

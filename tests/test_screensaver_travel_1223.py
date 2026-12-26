@@ -27,12 +27,12 @@ ROOT = Path(__file__).resolve().parents[1]
 _LIST = (ROOT / "frontend" / "js" / "screensaver-list.js").read_text(encoding="utf-8")
 SCENES = {scene["id"]: scene for scene in json.loads(_LIST[_LIST.index("= [") + 2 : _LIST.rindex("]") + 1])}
 #: Drawn in browsers side by side, the slow ones apart.
-GROUPS = ("deep,sky,pond", "night,wash,relief", "home,pen,galaxy", "lake,tiles,train", "dusk,meadow", "rain,paper")
+GROUPS = ("deep,sky,pond", "night,wash,relief", "home,pen,galaxy", "lake,tiles,train", "dusk,meadow", "rain,paper", "atlantis")
 #: The battery savers of screensaver-quiet.js, twelve minutes of each (tests/_screensaver_savers_live.js).
 SAVERS = "turning,moon,faces,leaf,windows,year"
 DRAWN = tuple(name for group in GROUPS for name in group.split(","))
 #: What the light saver scenes and one's own pictures are is not drawn on the two stages.
-ENDLESS = ("deep", "night", "lake", "dusk", "meadow", "paper", "tiles")
+ENDLESS = ("deep", "night", "lake", "dusk", "meadow", "paper", "tiles", "atlantis")
 BOUNDED = ("home", "rain", "train")
 #: So far off that no walk moves them: only what is in the sky, and only behind all that stands on the ground.
 SKY = {"moon", "milky", "star", "glow", "disc", "cloud", "meteor", "tail", "streak"}

@@ -59,6 +59,10 @@ CHANGES = [
     ("don't use the battery saver as the screensaver", {"saver": False}),
     ("use the northern lights as the screensaver", {"scene": "night"}),
     ("set the screensaver to the paper hills", {"scene": "paper"}),
+    ("set the screensaver to the sunken city", {"scene": "atlantis"}),
+    ("use the underwater city as the screensaver", {"scene": "atlantis"}),
+    ("set the screensaver to the lost city of atlantis", {"scene": "atlantis"}),
+    ("set the screensaver to underwater", {"scene": "deep"}),
 ]
 NOTES = ["what did i write about the screensaver", "find my screensaver note", "start a note about the screensaver", "remind me to turn the screensaver off tomorrow",
          "wait ten minutes", "add a task to choose a screensaver"]
