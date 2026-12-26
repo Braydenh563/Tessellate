@@ -460,13 +460,20 @@ def _matching_topics(question: str) -> list[dict]:
     #: panel", "thes ebuttons"): misspellings put right, split words joined,
     #: before the keywords are read. The keyword typo rule below stays, for a
     #: word the speller does not know.
-    lowered = _WHERE_FIND.sub("where", _normalise_keys(_repaired(question).lower()))
+    return list(_matched(question, _repaired(question)))
+
+
+#: One question is matched three or four times on its way to an answer (the source, the topics, the reply), about 45 ms
+#: each: the last few are kept. A question is not kept longer than that.
+@functools.lru_cache(maxsize=8)
+def _matched(question: str, repaired: str) -> tuple[dict, ...]:
+    lowered = _WHERE_FIND.sub("where", _normalise_keys(repaired.lower()))
     words = [w for w in _WORD.findall(lowered) if w not in _STOP]
     lowered, words = _forgiven(lowered, words)
     if not (scores := _keyword_scores(lowered, words)):
-        return _meaning_topics(question)
+        return tuple(_meaning_topics(question))
     _apply_controls(scores, lowered)
-    return _ranked_topics(scores, words)
+    return tuple(_ranked_topics(scores, words))
 
 
 def _keyword_scores(lowered: str, words: list[str]) -> dict[str, float]:

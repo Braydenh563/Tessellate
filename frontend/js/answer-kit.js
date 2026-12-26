@@ -131,7 +131,7 @@
     onFrame, onHeld,
     onUnsupported, onWebSources,
     onWhy, onWaiting,
-    onOffer, onTip, onSource,
+    onOffer = () => {}, onTip, onSource = () => {},
     peek,
     attempt, continueFrom,
     isPrivate,
@@ -206,8 +206,6 @@
     //: only for a hang inside that one socket call; anything that stalls it before or between chunks
     //: has nothing to catch it. `STREAM_IDLE_TIMEOUT_MS` is longer than the backend's own 120s per
     //: chunk, so a real recovery message from it always wins; this is for when nothing ever arrives.
-    //: How it was made (B30), the "waiting" beat (L-chat-357), what it drew on (L-general-3110).
-    const told = { why: onWhy, waiting: onWaiting, source: onSource };
     await api.ndjson(response, (event) => {
         if (event.type === "meta") onMeta(event);
         //: The first byte the server flushes, before retrieval (routes_chat.py,
@@ -225,9 +223,12 @@
         else if ((event.type === "confirm" || event.type === "act") && onConfirm) onConfirm(event);
         else if (event.type === "navigate") Kit.actNavigate(event.surface, event);
         else if (event.type === "web_sources" && onWebSources) onWebSources(event);
-        else if (event.type in told) told[event.type]?.(event);
+        //: How the answer was made, as a job's lines (B30), just before `done`; and the "waiting" beat (L-chat-357).
+        else if (event.type === "why" || event.type === "waiting") (event.type === "why" ? onWhy : onWaiting)?.(event);
+        //: What the answer drew on (L-general-3110).
+        else if (event.type === "source") onSource(event);
         //: A counted answer's one acting offer ("Open Statistics ..."), decision 70.
-        else if (event.type === "offer" && onOffer) onOffer(event);
+        else if (event.type === "offer") onOffer(event);
         //: The screen-aware next step, apart from the answer's text (audit 1028 E52).
         else if (event.type === "tip" && onTip) onTip(event);
         else if (event.type === "ask" && onAsk) onAsk(event);

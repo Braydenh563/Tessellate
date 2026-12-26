@@ -485,7 +485,9 @@ def _of_what_is_held(req: _StreamRequest) -> bool:
 
 def _held_or_open_events(req: _StreamRequest, follow) -> list[dict] | None:  # noqa: ANN001
     """What stands in what is attached, in the open note, in what the talk is on, then in the notebook's own readers."""
-    found = chat_items.standing(req.session, req.body.thing_refs, req.question or "") or _this_note_events(req) or _focus_events(req)
+    found = chat_items.standing(req.session, req.body.thing_refs, req.question or "") or _this_note_events(req)
+    #: A question plainly about the app, asked first, leans on no answer: the notes are not read for one (L-general-3110).
+    found = found or (None if onebox.first_of_the_app(req) else _focus_events(req))
     return found if found or _of_what_is_held(req) else _extra_events(req, follow)
 
 

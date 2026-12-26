@@ -25,7 +25,7 @@ from dataclasses import dataclass, replace
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from tessellate.ai import app_howto, guide_lead, guide_outside, help_chat, intent, personal, question_noise, setting_asks
+from tessellate.ai import activity_new, app_howto, guide_lead, guide_outside, help_chat, intent, notebook_stats, personal, question_noise, setting_asks
 from tessellate.core.lazyre import lazy_compile
 
 NOTES, APP, BOTH, NEITHER = "notes", "app", "both", "neither"
@@ -50,6 +50,9 @@ _WHAT_ABOUT = lazy_compile(r"^\W*(?:(?:and|or|but|so|then|ok|okay) )*(?:what|how
 _IT_THE_APP = lazy_compile(r"^\W*(?:does|do|can|will) (?:it|this) (?:work|run|need|cost|sync|support|use)\b", re.I)
 #: Words for what was shown last: "why are they linked", "what does the second one say".
 _POINTS = lazy_compile(r"\b(?:it|its|they|them|their|those|these|ones?)\b|\b(?:this|that)\b(?! (?:day|week|weekend|month|year|morning|afternoon|evening)\b)", re.I)
+_SHOW_ME = lazy_compile(r"^\W*(?:can|could|may) (?:i|you) (?:see|show me|have|get)\s+", re.I)
+#: "What's related", with no thing named: to what was shown last.
+_RELATED = lazy_compile(r"^\W*what(?:'s| is| else is)? (?:related|linked|connected)\W*$", re.I)
 #: "How do I change a tyre": the thing a how-to is on.
 _ON_A_THING = lazy_compile(r"^\W*how (?:do|can|would|should) (?:i|you|we) \w+ an? (?P<thing>\w+)\W*$", re.I)
 #: What the notebook holds now, whatever part of the app its words name: "what is overdue", "what boards are there",
@@ -110,7 +113,9 @@ def _held(session: Session, words: list[str]) -> tuple[int, bool]:
         notes = session.scalars(select(Entry.content).where(Entry.is_deleted == False, Entry.is_private == False, *tests).limit(50))  # noqa: E712
         return any(all(one.search(text or "") for one in whole) for text in notes)
 
-    return sum(found(stem) for stem in stems), bool(stems) and found(*stems)
+    held = sum(found(stem) for stem in stems)
+    #: A word no note holds settles it, and one word was just looked for: no second reading of the notes.
+    return held, bool(stems) and held == len(stems) and (held == 1 or found(*stems))
 
 
 def _names_a_part(what: str) -> bool:
@@ -132,9 +137,15 @@ def _a_line_for_chat(text: str) -> bool:
     return not (ASKS.match(text) or setting_asks.names_one(text) or _APP_BY_NAME.search(text))
 
 
+def _of_the_notebook_itself(text: str) -> bool:
+    """Chat's own readers count it: "what is new" is this notebook's news there, and the app's in the Guide."""
+    shown = _SHOW_ME.sub("", text)
+    return activity_new.read(text) is not None or (shown != text and notebook_stats.stats_is_subject(shown))
+
+
 def _by_its_shape(text: str, lean: str) -> Choice | None:
     """The choice the question's own shape settles, before any note or help topic is looked at."""
-    if lean == NOTES and _a_line_for_chat(text):
+    if lean == NOTES and (_a_line_for_chat(text) or _of_the_notebook_itself(text)):
         return Choice(NOTES)
     if _of_the_app(text):
         return Choice(APP)
@@ -151,7 +162,7 @@ def _by_its_shape(text: str, lean: str) -> Choice | None:
 
 
 def _points_back(text: str) -> bool:
-    return bool(_POINTS.search(text)) and not _IT_THE_APP.match(text)
+    return bool(_POINTS.search(text) or _RELATED.match(text)) and not _IT_THE_APP.match(text)
 
 
 def _by_words(session: Session, text: str, lean: str) -> Choice:

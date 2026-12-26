@@ -849,6 +849,8 @@ class _StreamRequest:
     #: Where the question is answered from (`question_source.Choice`), and what the paths that answered say they drew on
     #: ("app", "neither"); a set, so a copy of the request made on the way adds to the same one.
     choice: object | None = None
+    #: The help topics each wording of this turn's question reaches, looked up once a turn (`api/onebox.py`).
+    app_topics: dict = field(default_factory=dict)
     drew: set[str] = field(default_factory=set)
 
     def tip_events(self) -> list[dict]:

@@ -485,7 +485,7 @@ async function submitHelpChatQuestion(question, { keepBox = false } = {}) {
     if (answerRow && !signal.aborted) {
       finishReply(answerRow.querySelector(".help-chat-prose"), { composed: result.composed, source: result.source, model: result.answered_by, engine: !!result.source, head: answerRow.querySelector(".msg-role"), help: true });
     }
-    if (answerRow && result.greeting && !signal.aborted) renderHelpChatGreeting(answerRow);
+    if (answerRow && result?.greeting && !signal.aborted) renderHelpChatGreeting(answerRow);
     //: The what-next line sits under the answer, not in it (audit 1028 E52), as in Chat.
     if (answerRow && result.tip && !signal.aborted) answerRow.querySelector(".help-chat-prose")?.after(Object.assign(document.createElement("p"), { className: "muted answer-tip", textContent: result.tip }));
     if (answerRow && result.asks?.length && !signal.aborted) renderHelpChatAsks(answerRow, result.asks, result.asks_to);

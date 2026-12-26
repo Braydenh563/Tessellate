@@ -18,7 +18,7 @@ import json
 from collections.abc import Callable, Iterator
 from dataclasses import replace
 
-from tessellate.ai import acts, app_howto, help_chat, intent, question_source, setting_asks
+from tessellate.ai import acts, app_howto, capability, help_chat, intent, question_source, setting_asks
 from tessellate.ai.question_source import APP, BOTH, NEITHER, NOTES
 from tessellate.api import chat_held
 from tessellate.api.chat_meta import meta_event
@@ -81,7 +81,8 @@ def lines(req: _StreamRequest, run: Callable[[_StreamRequest], Iterator[str]], s
 def _placed(req: _StreamRequest) -> _StreamRequest:
     last = _last(req.history)
     choice = question_source.choose(req.session, req.question, last.get("used") or (NOTES if last.get("frame") else None), str(last.get("question") or ""))
-    asked = choice.question
+    #: The same words are left as typed: a pasted list keeps its lines.
+    asked = req.question if choice.question == " ".join((req.question or "").split()) else choice.question
     if choice.used == APP and (read := question_source.read_as(asked)) != asked and setting_asks.names_one(read):
         asked = read  # "wich model r u using" is read by its words, which a slip hides (`setting_asks`)
     if asked != req.question:
@@ -95,6 +96,9 @@ def _the_guides(req: _StreamRequest) -> bool:
     answer about the app. With no model Chat's own readers say the app's help, and turn here on a miss."""
     if req.choice.used != APP or setting_asks.names_one(req.question) or not _app_topics(req):
         return False
+    #: "Can you search the web" is answered from what is switched on here, which Chat hands its model as a fact.
+    if not req.history and capability.asks(req.question):
+        return False
     #: "Notebook stats" is a listing said by its name, which Chat's own readers draw with a model up or not.
     if not req.choice.sure and not question_source.ASKS.match(req.question):
         return False
@@ -107,7 +111,10 @@ def _asked_of_the_app(req: _StreamRequest) -> str:
 
 
 def _app_topics(req: _StreamRequest) -> list[dict]:
-    return help_chat.topics_for(_asked_of_the_app(req))
+    asked = _asked_of_the_app(req)
+    if asked not in req.app_topics:
+        req.app_topics[asked] = help_chat.topics_for(asked)
+    return req.app_topics[asked]
 
 
 def _app_lines(req: _StreamRequest, save: Callable[..., None]) -> Iterator[str]:
@@ -135,6 +142,10 @@ def app_events(req: _StreamRequest) -> list[dict]:
 
 def of_neither(req: _StreamRequest) -> bool:
     return req.choice is not None and req.choice.used == NEITHER
+
+
+def first_of_the_app(req: _StreamRequest) -> bool:
+    return req.choice is not None and req.choice.used == APP and req.choice.sure and not req.history
 
 
 def instead_of_a_miss(req: _StreamRequest) -> list[dict] | None:

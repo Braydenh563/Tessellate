@@ -94,6 +94,19 @@ def test_words_for_what_was_shown_last_stay_with_the_notes(client, session, ques
     assert question_source.choose(session, question).used == "notes"
 
 
+def test_what_chats_own_readers_count_stays_theirs_and_the_guides_stays_the_apps(client, session):
+    for question, chat, guide in (("what is new", "notes", "app"), ("can I see more statistics", "notes", "app"), ("what's related", "notes", "app"),
+                                  ("what's new in the app", "app", "app"), ("what are statistics", "app", "app")):
+        used = [question_source.choose(session, question, lean=lean).used for lean in ("notes", "app")]
+        assert used == [chat, guide], question
+
+
+def test_a_pasted_list_keeps_its_lines(client, session):
+    """The choice reads the words on one line; the turn reads them as typed."""
+    said = box.chat(client, "make this a flowchart:\n1. Unplug the router\n2. Wait thirty seconds\n3. Plug it in")["text"]
+    assert "flowchart TD" in said and "Wait thirty seconds" in said, said
+
+
 def test_an_answer_from_the_settings_names_no_note_as_its_source(notebook):
     """The notebook holds a model railway, which the search behind the turn finds."""
     got = box.chat(notebook, "which model are you using?")
