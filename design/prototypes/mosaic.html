@@ -1,9 +1,11 @@
 <!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Tessellate: the wall</title>
 <style>
-:root{--grout:#d5d6d0;--ink:#171b19;--mut:#454d49;--sheet:#fff;--line:#c2c4bd;--serif:"Iowan Old Style","Palatino Linotype",Palatino,"Book Antiqua",Georgia,serif}
+@font-face{font-family:Lit;src:url(../../frontend/vendor/literata/literata-latin-wght-normal.woff2);font-weight:200 900}
+@font-face{font-family:Atk;src:url(../../frontend/vendor/atkinson/atkinson-hyperlegible-latin-400-normal.woff2)}
+:root{--grout:#d5d6d0;--ink:#171b19;--mut:#454d49;--sheet:#fff;--line:#c2c4bd;--serif:Lit,Georgia,serif}
 @media (prefers-color-scheme:dark){:root{--grout:#1a1d1c;--ink:#eceeea;--mut:#b6bdb8;--sheet:#242927;--line:#444b47}}
 *{box-sizing:border-box}[hidden]{display:none!important}
-body{margin:0;height:100dvh;overflow:hidden;background:var(--grout);color:var(--ink);font:14px/1.4 system-ui,sans-serif}
+body{margin:0;height:100dvh;overflow:hidden;background:var(--grout);color:var(--ink);font:14px/1.4 Atk,system-ui,sans-serif}
 button,input,textarea{font:inherit;color:inherit}button{cursor:pointer;background:none;border:0;border-radius:6px;padding:8px 11px}
 button:hover{background:color-mix(in srgb,var(--ink) 9%,transparent)}:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
 #view{position:fixed;inset:0;overflow:hidden;touch-action:none;cursor:grab}#view:active{cursor:grabbing}
@@ -181,6 +183,6 @@ addEventListener("keydown",e=>{if(e.key==="Escape")return close();if(e.target.ma
  const best=N.filter(n=>n.hit&&n!==a).map(n=>{const[x,y]=c(n),f=(x-ax)*v[0]+(y-ay)*v[1],s=Math.abs((x-ax)*v[1]+(y-ay)*v[0]);return{n,f,s:f+3*s}}).filter(o=>o.f>.1).sort((p,q)=>p.s-q.s)[0];
  if(best){a.el.tabIndex=-1;best.n.el.tabIndex=0;best.n.el.focus({preventScroll:true});const r=best.n.el.getBoundingClientRect();if(r.left<0||r.top<0||r.right>innerWidth||r.bottom>innerHeight-80){tx+=innerWidth/2-(r.left+r.right)/2;ty+=innerHeight/2-(r.top+r.bottom)/2;apply(true)}}});
 view.addEventListener("scroll",()=>view.scrollTo(0,0));addEventListener("resize",()=>frame(shown(),1.4,false));
-layAll();build();filter();frame(N,1.4,false);
+layAll();build();filter();frame(N,1.4,false);document.fonts.ready.then(()=>frame(shown(),1.4,false));
 $("mine").onclick=()=>$("files").click();$("files").onchange=async e=>{const items=await read(e.target.files);if(items.length)rebuild(items);else $("count").textContent="No .md or .txt files in that folder"};
 </script></html>
