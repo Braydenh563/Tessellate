@@ -26,7 +26,7 @@ from tessellate.ai import reminder_detail
 from tessellate.ai.recognise_repeats import rule_words
 from tessellate.core import activity, clock, deps, ics_import, netbind, reminder_feed, reminder_token, ring_times, textdecode
 from tessellate.core.config import on_users_clock
-from tessellate.core.database import PRIVATE_SPACES, Entry, Space, utcnow
+from tessellate.core.database import PRIVATE_SPACES, Entry, utcnow
 from tessellate.core.deps import get_session
 from tessellate.entry import private_space, reminders
 from tessellate.entry.reminders import Priority, Recurring, ReminderUpdate
@@ -35,6 +35,7 @@ from tessellate.entry.manager_text import extract_title, plain_label, readable_c
 from tessellate.entry.properties import strip as strip_properties
 from tessellate.repo import documents as documents_repo
 from tessellate.repo import reminders as reminder_repo
+from tessellate.repo import spaces as spaces_repo
 from tessellate.repo.reminders import PRIVATE_REMINDER
 
 router = APIRouter(prefix="/reminders", tags=["reminders"])
@@ -270,7 +271,7 @@ def _feed_space(session: Session) -> str:
 
 
 def _space_is_private(session: Session, space: str) -> bool:
-    row = session.get(Space, space)
+    row = spaces_repo.find(session, space)
     return bool(row is not None and row.is_private)
 
 
@@ -322,7 +323,7 @@ def followed_calendar(token: str, session: Session = Depends(deps.get_plain_sess
     it says nothing about which links or spaces exist. No note's words."""
     config = deps.get_config()
     space = reminder_feed.space_of(config, token) if netbind.lan_enabled(config) else ""
-    if not space or (space != "default" and session.get(Space, space) is None) or _space_is_private(session, space):
+    if not space or (space != "default" and spaces_repo.find(session, space) is None) or _space_is_private(session, space):
         raise HTTPException(status_code=404, detail="No calendar here.")
     session.info["workspace_id"] = space
     rows = [r for r in reminder_repo.every(session) if not _keeps_to_itself(session, r)]

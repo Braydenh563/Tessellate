@@ -10,6 +10,7 @@ from datetime import datetime, timedelta, timezone
 import pytest
 
 from tessellate.core import ics_import, ics_repeat
+from tests._clock import SUITE_NOW, pin_clock
 
 NOW = datetime(2030, 10, 9, 0, 0, tzinfo=timezone.utc)  # a Wednesday
 START = datetime(2030, 10, 8, 9, 30, tzinfo=timezone.utc)  # a Tuesday
@@ -126,13 +127,10 @@ def test_the_same_file_after_the_clocks_change_adds_nothing(client, monkeypatch,
     """A New York series read in July and again in December; then a UTC one whose reminder was rolled on in London."""
     from zoneinfo import ZoneInfo
 
-    from tessellate.api import routes_reminders
     from tessellate.core import config
-    from tessellate.repo import reminders as repo
 
     clock = [datetime(2030, 7, 1, tzinfo=timezone.utc)]
-    for module in (routes_reminders, repo):
-        monkeypatch.setattr(module, "utcnow", lambda: clock[0])
+    pin_clock(monkeypatch, lambda: clock[0])
     monkeypatch.setattr(config, "loaded_user_now", lambda: clock[0].astimezone(ZoneInfo("Europe/London")))
     stamp = "20300107T090000" + ("" if zone else "Z")
     body = _file(("SUMMARY:Stand-up", f"DTSTART{zone}:{stamp}", "RRULE:FREQ=WEEKLY;BYDAY=MO"))
@@ -205,11 +203,7 @@ def test_a_utc_series_has_its_weekdays_in_utc():
 
 
 def test_done_rolls_a_shifted_series_to_the_right_day(client, monkeypatch):
-    from tessellate.api import routes_reminders
-    from tessellate.repo import reminders as repo
-
-    for module in (routes_reminders, repo):
-        monkeypatch.setattr(module, "utcnow", lambda: datetime(2027, 1, 1, tzinfo=timezone.utc))
+    pin_clock(monkeypatch, datetime(2027, 1, 1, tzinfo=timezone.utc))
     body = _file(("SUMMARY:Call", "DTSTART;TZID=America/New_York:20270104T220000", "RRULE:FREQ=WEEKLY;BYDAY=MO,TH"))
     [made] = _send(client, body, tz=60)["added"]
     row = client.get(f"/reminders/{made}").json()
@@ -293,7 +287,8 @@ def test_two_utc_series_an_hour_apart_stay_two_for_a_reader_with_summer_time(cli
 
     from tessellate.core import config
 
-    monkeypatch.setattr(config, "loaded_user_now", lambda: datetime.now(timezone.utc).astimezone(ZoneInfo("Europe/London")))
+    pin_clock(monkeypatch, SUITE_NOW)
+    monkeypatch.setattr(config, "loaded_user_now", lambda: SUITE_NOW.astimezone(ZoneInfo("Europe/London")))
     offset = int(config.loaded_user_now().utcoffset().total_seconds() // 60)
     body = _file(*[("SUMMARY:Take pills", f"DTSTART:20990105T{hour}0000Z", "RRULE:FREQ=DAILY") for hour in ("08", "09")])
     assert len(_send(client, body, tz=offset)["added"]) == 2

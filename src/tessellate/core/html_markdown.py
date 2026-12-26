@@ -17,6 +17,8 @@ import re
 from collections.abc import Callable
 from html.parser import HTMLParser
 
+from tessellate.core import task_line
+
 logger = logging.getLogger(__name__)
 
 #: No closing tag, so nothing can be inside one.
@@ -43,7 +45,6 @@ _DEEPEST = 120
 #: Google Docs wraps everything it copies in a `<b>` that is not bold.
 _NOT_BOLD = re.compile(r"font-weight:\s*(?:normal|400)")
 _LANGUAGE = re.compile(r"\b(?:language|lang|highlight-source)-([\w+#.-]+)")
-_TASK = re.compile(r"- \[[ x]\] ")
 _SECTIONS = {"thead", "tbody", "tfoot"}
 #: HTML's optional end tags: the start tag, what it ends if left open, and where the search for that stops
 #: (so a list in a list, or a table in a cell, is left alone). `<body>` ends an open `<head>`.
@@ -202,7 +203,7 @@ class Writer:
         for piece in pieces:
             if out:
                 # Tasks one under another are one list. Only the last line is looked at: a page can hold 100,000.
-                near = _TASK.match(piece) and _TASK.match(last, last.rfind("\n") + 1)
+                near = task_line.TASK.match(piece) and task_line.TASK.match(last, last.rfind("\n") + 1)
                 out.append("\n" if near else gap)
             out.append(piece)
             last = piece
@@ -279,7 +280,7 @@ class Writer:
                 continue
             marker = f"{number}. " if node.tag == "ol" else "- "
             number += 1
-            lines.append(text if self.flat or _TASK.match(text) else _under(text, marker, " " * len(marker)))
+            lines.append(text if self.flat or task_line.TASK.match(text) else _under(text, marker, " " * len(marker)))
         return ("; " if self.flat else "\n").join(filter(None, lines))
 
     def _item(self, node: Node, task: bool) -> str:
@@ -287,10 +288,10 @@ class Writer:
         if task and pieces:
             box = f"[{'x' if '--en-checked:true' in _style(node) else ' '}] "
             box = box if self.flat else f"- {box}"
-            pieces[0] = pieces[0] if _TASK.match(pieces[0]) else box + pieces[0]
+            pieces[0] = pieces[0] if task_line.TASK.match(pieces[0]) else box + pieces[0]
         if self.flat:
             return "; ".join(pieces)
-        if pieces and _TASK.match(pieces[0]):
+        if pieces and task_line.TASK.match(pieces[0]):
             pieces[1:] = [_under(piece, "  ", "  ") for piece in pieces[1:]]
         # Its own list follows on the next line; a second paragraph needs the gap.
         out = pieces[0] if pieces else ""
