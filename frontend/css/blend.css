@@ -288,12 +288,9 @@
     font-weight: 400;
     white-space: nowrap;
   }
-  :root[data-design="blend"] .blend-foot .blend-word {
-    display: block !important;
-    position: static;
-    width: auto;
-    height: auto;
-    clip-path: none;
+  /* Its own renderer writes this button, so its word is drawn; the name read aloud is its own. */
+  :root[data-design="blend"] #notif-btn::after {
+    content: "Alerts";
     font-size: var(--text-sm);
   }
   :root[data-design="blend"] .blend-find:hover {
@@ -1439,7 +1436,10 @@
     padding: 0;
   }
   :root[data-design="blend"] #chat-main > .chat-toolbar {
-    padding: 0.75rem 2rem;
+    width: auto;
+    min-height: var(--bar);
+    margin: 0;
+    padding: 0 var(--line-end) 0 2rem;
     border: 0;
   }
   :root[data-design="blend"] .chat-transcript,
@@ -1481,14 +1481,6 @@
 }
 :root[data-design="blend"] :is(#chat-turns, .conv-count, .msg-user-mark) {
   display: none;
-}
-:root[data-design="blend"] #chat-new {
-  justify-content: flex-start;
-  background: none;
-  border: 0;
-  box-shadow: none;
-  color: var(--ink);
-  font-weight: 700;
 }
 :root[data-design="blend"] #conversation-list > li {
   margin: 0;
@@ -1738,11 +1730,6 @@
   background: none;
   border: 0;
 }
-:root[data-design="blend"] #chat-mode-seg > button.active {
-  background: var(--ink);
-  color: var(--on-ink) !important;
-  font-weight: 700;
-}
 
 /* === timeline ======================================================================================================== */
 @media (min-width: 800px) {
@@ -1924,13 +1911,10 @@
   box-shadow: none;
   color: var(--ink);
 }
-:root[data-design="blend"] .seg > button.active {
-  background: var(--ink);
-  color: var(--on-ink) !important;
-  font-weight: 700;
-}
-:root[data-design="blend"] .seg > button.active > * {
-  color: inherit;
+:root[data-design="blend"] .seg > button:is(.active, [aria-pressed="true"], [aria-selected="true"]) {
+  background: color-mix(in srgb, var(--ink) 13%, transparent) !important;
+  color: var(--ink) !important;
+  font-weight: 600;
 }
 :root[data-design="blend"] #conversation-list > li {
   border-radius: 0;
@@ -1978,4 +1962,226 @@
 }
 :root[data-design="blend"] :is(.reply-item-foot > .reply-item-open, .answer-foot-chip) > i {
   display: none;
+}
+
+/* --- a place: its name and its own controls on the line, what to choose from in the column beside the rail --------- */
+@media (min-width: 800px) {
+  :root[data-design="blend"] {
+    --side: 13.5rem;
+  }
+  :root[data-design="blend"] :is(#tab-library, #tab-reminders, #tab-timeline, #tab-graph) {
+    padding: 0;
+  }
+  :root[data-design="blend"] :is(#library-view-documents, .library-view-section, #reminder-list-card, #tab-timeline > .card) .dock:first-child,
+  :root[data-design="blend"] .library-view-section > .dock,
+  :root[data-design="blend"] #graph-card .graph-overlay > .dock {
+    position: sticky;
+    top: 0;
+    z-index: 5;
+    flex-wrap: nowrap;
+    align-items: center;
+    gap: 1rem;
+    width: auto;
+    min-height: var(--bar);
+    margin: 0;
+    padding: 0 var(--line-end) 0 0;
+    background: var(--ground);
+  }
+  :root[data-design="blend"] .blend-side {
+    position: fixed;
+    inset: 0 auto 0 var(--rail);
+    z-index: 6;
+    display: none;
+    width: var(--side);
+    padding: 0.75rem 0.5rem;
+    overflow-y: auto;
+    border-right: 1px solid var(--line);
+  }
+  :root[data-design="blend"] body[data-tab="library"] .blend-side[data-for="library"] {
+    display: block;
+  }
+  :root[data-design="blend"] .blend-side :is(#library-subtabs, #library-filters) {
+    display: flex;
+    flex-flow: column nowrap;
+    align-items: stretch;
+    gap: 1px;
+    width: auto;
+    margin: 0;
+    padding: 0;
+    overflow: visible;
+    background: none;
+    border: 0;
+    mask: none;
+  }
+  :root[data-design="blend"] .blend-side #library-filters {
+    margin-top: 0.75rem;
+    padding-top: 0.75rem;
+    border-top: 1px solid var(--line);
+  }
+  :root[data-design="blend"] .blend-side button {
+    display: flex;
+    justify-content: flex-start;
+    align-items: center;
+    gap: 0.6rem;
+    width: 100%;
+    min-height: 2.25rem;
+    margin: 0;
+    padding: 0 0.65rem;
+    background: none;
+    border: 0;
+    border-radius: var(--radius);
+    box-shadow: none;
+    color: var(--ink);
+    font-size: var(--text-base);
+    font-weight: 400;
+  }
+  :root[data-design="blend"] .blend-side button::after {
+    content: none;
+  }
+  :root[data-design="blend"] .blend-side button:hover {
+    background: color-mix(in srgb, var(--ink) 7%, transparent);
+  }
+  :root[data-design="blend"] .blend-side.has-kind #library-subtab-all {
+    background: none;
+    font-weight: 400;
+  }
+  :root[data-design="blend"] .blend-side button.active {
+    background: color-mix(in srgb, var(--ink) 13%, transparent);
+    font-weight: 600;
+  }
+  :root[data-design="blend"] .blend-side :is(.library-chip.is-empty, .library-chip[data-kind="all"], [hidden]) {
+    display: none;
+  }
+  :root[data-design="blend"] .blend-side button > span:has(> i) {
+    display: none;
+  }
+  :root[data-design="blend"] .blend-side .library-chip-count {
+    margin-left: auto;
+    color: var(--muted);
+    font-size: var(--text-sm);
+    font-weight: 400;
+    font-variant-numeric: tabular-nums;
+  }
+  :root[data-design="blend"] .library-view-section {
+    align-self: stretch;
+    width: auto;
+    max-width: none;
+    margin: 0 0 0 var(--side);
+    padding: 0 1.25rem 2rem 1.75rem;
+  }
+  :root[data-design="blend"] .library-view-section :is(.library-controls, .card) {
+    margin: 0;
+    padding: 0;
+  }
+  :root[data-design="blend"] :is(#tab-library, #tab-reminders, #tab-timeline) .dock-search {
+    width: 11rem;
+    min-width: 8rem;
+    flex: 0 1 11rem;
+  }
+  :root[data-design="blend"] :is(#tab-library, #tab-reminders, #tab-timeline, #tab-graph) .dock :is(.dock-group, .dock-actions, .seg) {
+    flex-wrap: nowrap;
+  }
+  /* The words say it; the picture beside each said it again. */
+  :root[data-design="blend"] #timeline-view-seg i,
+  :root[data-design="blend"] #tab-timeline .doc-dock-menu-btn > i:first-child,
+  :root[data-design="blend"] #graph-card .doc-dock-menu-btn > i:first-child,
+  :root[data-design="blend"] #timeline-count > span {
+    display: none;
+  }
+  :root[data-design="blend"] #timeline-view-seg > button {
+    width: auto;
+    padding-inline: 0.65rem;
+  }
+  /* The graph is the page: its controls stand on it without a plate. */
+  :root[data-design="blend"] #graph-card {
+    height: 100dvh;
+    margin: 0;
+    padding: 0;
+  }
+  :root[data-design="blend"] #graph-card .graph-overlay {
+    inset: 0 0.75rem 0.5rem 1.75rem;
+  }
+  :root[data-design="blend"] #graph-card .graph-overlay > .dock,
+  :root[data-design="blend"] #graph-card :is(.graph-legend-key, .graph-zoom) {
+    background: none;
+    border: 0;
+    box-shadow: none;
+    backdrop-filter: none;
+  }
+  :root[data-design="blend"] #graph-card #graph-box {
+    border: 0;
+    border-radius: 0;
+  }
+  :root[data-design="blend"] #graph-card .graph-overlay > .dock {
+    padding-right: calc(var(--line-end) - 0.5rem);
+  }
+  /* Reminders: the form and the month are the column; the list is the page. */
+  :root[data-design="blend"] #tab-reminders:not(.hidden) {
+    grid-template-columns: 20rem minmax(0, 1fr);
+    gap: 0;
+  }
+  :root[data-design="blend"] .reminders-rail {
+    height: 100dvh;
+    padding: 0.75rem 1rem;
+    border-right: 1px solid var(--line);
+  }
+  :root[data-design="blend"] #tab-reminders .card {
+    padding: 0;
+  }
+  :root[data-design="blend"] #tab-reminders #reminder-list-card {
+    padding: 0 1.25rem 3rem 1.75rem;
+  }
+  :root[data-design="blend"] #reminder-groups {
+    max-width: 52rem;
+  }
+  :root[data-design="blend"] .blend-main > * {
+    background: var(--accent);
+    color: var(--on-accent);
+    font-weight: 600;
+    white-space: nowrap;
+  }
+}
+/* A thing in the Library is its name and when, under its own picture where it has one. */
+:root[data-design="blend"] .library-card {
+  gap: 0.35rem;
+  padding: 0.75rem 0;
+  background: none;
+  border: 0;
+  border-top: 1px solid var(--line);
+  border-radius: 0;
+  box-shadow: none;
+}
+:root[data-design="blend"] .library-card:has(> .library-card-thumb) {
+  padding: 0 0 0.75rem;
+  border-top: 0;
+}
+:root[data-design="blend"] .library-card-thumb {
+  width: 100%;
+  margin: 0 0 0.35rem;
+  border-radius: var(--radius);
+}
+:root[data-design="blend"] .library-card-meta {
+  justify-content: flex-start;
+  gap: 0.75rem;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+}
+:root[data-design="blend"] .library-card-icon {
+  color: var(--muted);
+}
+:root[data-design="blend"] #tab-reminders .notif-blocked {
+  max-width: 52rem;
+  padding: 0;
+  background: none;
+  border: 0;
+  color: var(--muted);
+}
+:root[data-design="blend"] .library-card-when {
+  margin: 0;
+  padding: 0;
+}
+:root[data-design="blend"] #graph-card .graph-legend-row {
+  background: none;
+  border: 0;
 }

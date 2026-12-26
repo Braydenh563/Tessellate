@@ -340,13 +340,29 @@ blend.shell = () => {
     return b;
   };
   $("top-bar").append(busy, foot);
+  blend.side();
   foot.append($("notif-btn").closest(".notif-wrap"));
-  $("notif-btn").append(blend.el("span", "blend-word", "Alerts"));
   place("gear-six", "Settings", () => $("settings-btn").click());
   const more = place("dots-three", "More", () => blend.more(more));
   more.setAttribute("aria-haspopup", "menu");
 };
 const BLEND_MAIN = { notes: "#notes-new-note", library: "#library-new-doc", reminders: "#reminders-new", timeline: "#timeline-add", graph: "#graph-add-node", chat: "#chat-new" };
+//: Library's two rows of choices are one column: what kind of thing, with how many. A kind that only filters All is a press
+//: on All and the filter, so every row in it does the same thing.
+blend.side = () => {
+  const side = blend.el("div", "blend-side", $("library-subtabs"), $("library-filters"));
+  side.dataset.for = "library";
+  document.body.append(side);
+  const all = $("library-subtab-all");
+  side.addEventListener("click", (e) => {
+    const chip = e.target.closest(".library-chip");
+    if (chip && !all.classList.contains("active")) all.click();
+    if (e.target.closest("#library-subtab-all") && libraryKind !== "all") $("library-filters").querySelector('[data-kind="all"]')?.click();
+    side.classList.toggle("has-kind", libraryKind !== "all" && all.classList.contains("active"));
+  });
+  for (const field of document.querySelectorAll("#tab-library .dock-search input, #tab-reminders .dock-search input")) field.placeholder = "Filter";
+};
+
 //: One menu, for whatever a button holds: each row an icon, a word and the button it presses.
 blend.menu = (opener, fill) => {
   const was = $("blend-more-menu");
