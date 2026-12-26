@@ -533,6 +533,8 @@ function showNotesSection(name, { focus = false } = {}) {
   //: The strip's More, line numbers and fold buttons are mounted by the Library bundle, which waited for the box's first
   //: focus (L-ui-modernisation-305). Fetched on showing Capture, they are there at rest; after its page (`after`), as running
   //: it beside the page's own pickers kept them from coming in time.
+  //: A day's page nobody wrote in: its date is not the title of the next note.
+  if (name === "capture" && !$("entry-content")?.value.trim() && /^\d{4}-\d\d-\d\d$/.test($("entry-title")?.value || "")) $("entry-title").value = "";
   if (name === "capture") afterFrames(() => pageArrives.after(() => ensureModule("library")), 1);
   if (name === "writing-room") {
     draftSaveMenuInit();

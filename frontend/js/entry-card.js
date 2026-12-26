@@ -405,6 +405,7 @@
       //: (188px, then 15, then 277, with note-edit-panels.js held 3s). The
       //: real function draws at once and answers nothing, so only the
       //: stand-in's promise puts placeholders up.
+      li.anew = !entryItem.live; //: built again on purpose (a kept draft), not because the list was drawn meanwhile
       entryItem.live = li;
       const drawn = renderEditForm(li, entry);
       if (drawn instanceof Promise) {

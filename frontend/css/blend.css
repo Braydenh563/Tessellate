@@ -718,6 +718,14 @@
   color: var(--on-accent, #fff);
   font-weight: 600;
 }
+:root[data-design="blend"] .blend-box-go > kbd {
+  padding: 0;
+  background: none;
+  border: 0;
+  box-shadow: none;
+  color: inherit;
+  font: 400 var(--text-sm) var(--ui-font);
+}
 :root[data-design="blend"] .blend-box-foot > .blend-box-go:hover {
   background: color-mix(in srgb, var(--accent), white 8%);
   color: var(--on-accent, #fff);
@@ -1270,7 +1278,7 @@
 }
 /* A subject's colour as ink: the same hue, dark or light enough to read. */
 :root[data-design="blend"] :is(.chip.category, .blend-gloss, .blend-due, .blend-where, .has-subject) {
-  --subject-ink: oklch(from var(--category-dot, var(--subject, var(--muted))) min(l, 0.48) c h);
+  --subject-ink: oklch(from var(--category-dot, var(--subject, var(--muted))) min(l, 0.47) c h);
 }
 :root[data-design="blend"][data-mode="dark"] :is(.chip.category, .blend-gloss, .blend-due, .blend-where, .has-subject) {
   --subject-ink: oklch(from var(--category-dot, var(--subject, var(--muted))) max(l, 0.76) c h);
@@ -1867,7 +1875,7 @@
   height: auto;
   border: 0;
   border-radius: 0;
-  background-image: var(--lanes-image);
+  background-image: var(--lanes-here, none);
   background-position: var(--lanes-place);
   background-repeat: no-repeat;
   background-size: 3px 100%;
@@ -2233,6 +2241,9 @@
     width: auto;
     background: var(--ground);
   }
+  :root[data-design="blend"] #reminder-list-card .entry-list > li.is-picked .entry-actions {
+    background: color-mix(in srgb, var(--ink) 13%, var(--ground));
+  }
 }
 /* A view is a word at every width, never a picture to be learned. */
 :root[data-design="blend"] #timeline-view-seg i {
@@ -2552,6 +2563,9 @@
   }
 }
 @media (max-width: 819.98px) {
+  :root[data-design="blend"] .blend-note.blend-note {
+    display: none;
+  }
   :root[data-design="blend"] #tab-dashboard > .blend-floor {
     position: relative;
     flex: none;
@@ -3499,6 +3513,64 @@
   text-underline-offset: 0.2em;
 }
 
+/* What it says before you open it: the pane is as tall as the box, and the foot's line as wide. */
+:root[data-design="blend"] #palette-card #palette-input {
+  line-height: var(--control-h-touch);
+}
+:root[data-design="blend"] #palette-card #palette-preview {
+  align-self: stretch;
+  width: 18rem;
+  max-height: none;
+  padding: 0.9rem 1rem;
+}
+:root[data-design="blend"] #palette-card #palette-preview::after {
+  content: none;
+}
+:root[data-design="blend"] #palette-card .rich-picker-preview-head > .rich-picker-tile {
+  display: none;
+}
+:root[data-design="blend"] #palette-card .rich-picker-preview-about > b {
+  color: var(--subject);
+  font-weight: 500;
+}
+:root[data-design="blend"] #palette-card .blend-peek {
+  display: grid;
+  gap: 0.45rem;
+  font: 400 1rem / 1.55 var(--own-words);
+}
+:root[data-design="blend"] #palette-card .blend-peek > * {
+  margin: 0;
+}
+:root[data-design="blend"] #palette-card .blend-peek > b {
+  margin-top: 0.35rem;
+  font: 600 var(--text-sm) / 1.5 var(--ui-font);
+}
+.blend-peek-picture {
+  max-width: 100%;
+  max-height: 18rem;
+  object-fit: contain;
+  object-position: left top;
+  border-radius: var(--radius-sm);
+}
+/* Yours come as one list, each saying at its end what it is; a heading is for what the app can do. */
+:root[data-design="blend"] #palette-card .palette-group-header.is-things {
+  display: none;
+}
+:root[data-design="blend"] #palette-card .rich-picker-row[data-kind]::after {
+  content: attr(data-kind);
+  flex: none;
+  margin-left: auto;
+  padding-left: 0.75rem;
+  color: var(--muted);
+  font-size: var(--text-sm);
+}
+:root[data-design="blend"] #palette-card .palette-head .search-field {
+  min-height: var(--control-h-touch);
+}
+:root[data-design="blend"] #palette-card > .palette-hint.palette-hint {
+  max-width: none;
+}
+
 /* === Alerts =========================================================================================================== */
 :root[data-design="blend"] .notif-panel {
   background: var(--modal-bg-opaque);
@@ -4159,6 +4231,18 @@
 @media (min-width: 600px) and (max-width: 819.98px) {
   :root[data-design="blend"] :is(#sidebar, #chat-sidebar, #doc-sidebar, #skills-sidebar).sidebar-sheet-open {
     box-shadow: 1px 0 0 var(--line), var(--glass-shadow) !important;
+  }
+}
+/* A window made narrow keeps the list's name plain: there the subjects open from their own button beside it. */
+@media (max-width: 819.98px) {
+  :root[data-design="blend"] button.blend-subjects.blend-subjects {
+    min-height: 0;
+    padding: 0;
+    background: none;
+    border: 0;
+    box-shadow: none;
+    color: var(--ink);
+    pointer-events: none;
   }
 }
 /* Open is a caret that points down; chosen is ink on a fill. Neither is the accent's to say. */
@@ -5248,44 +5332,34 @@
     min-width: 0;
   }
 }
-/* On a phone the lines stand closer; there and on a tablet a row is its name, then its day and subject under it. */
-@media (max-width: 599.98px) {
-  :root[data-design="blend"] #timeline-feed {
-    --lane-step: 9px;
-  }
-  :root[data-design="blend"] #timeline-feed :is(.timeline-bucket-head, .timeline-row)::before {
-    background-size: 2px 100%;
-  }
-}
+/* On a phone and a tablet a row is its name, then its day and subject under it; under the calendar too. */
 @media (max-width: 1099.98px) {
   :root[data-design="blend"] #timeline-feed .timeline-bucket-head.timeline-bucket-head {
     padding: 0 0 0 calc(var(--lanes-wide) + 0.75rem);
   }
-  :root[data-design="blend"] #timeline-feed .timeline-row.timeline-row[data-key] {
+  :root[data-design="blend"] #tab-timeline#tab-timeline .timeline-rows > .timeline-row.timeline-row[data-key] {
     grid-template-columns: auto minmax(0, 1fr);
     gap: 0;
-    padding: 0.35rem 0 0.5rem calc(var(--lanes-wide) + 0.75rem);
+    padding: 0.35rem 0 0.5rem calc(var(--lanes-wide, 0.5rem) + 0.75rem);
   }
-  :root[data-design="blend"] #timeline-feed .timeline-row[data-key] > .timeline-row-main {
+  :root[data-design="blend"] #tab-timeline#tab-timeline .timeline-rows > .timeline-row[data-key] > .timeline-row-main {
     grid-area: 1 / 1 / 2 / -1;
   }
-  :root[data-design="blend"] #timeline-feed .timeline-row[data-key] > .timeline-row-when {
+  :root[data-design="blend"] #tab-timeline#tab-timeline .timeline-rows > .timeline-row[data-key] > .timeline-row-when {
     grid-area: 2 / 1;
     margin-right: 0.75rem;
   }
-  :root[data-design="blend"] #timeline-feed .timeline-row:not([data-open]) > .timeline-row-when.is-repeat {
+  :root[data-design="blend"] #tab-timeline#tab-timeline .timeline-rows > .timeline-row:not([data-open]) > .timeline-row-when.is-repeat {
     display: none;
   }
-  :root[data-design="blend"] #timeline-feed .timeline-row[data-key] > .timeline-row-meta {
+  :root[data-design="blend"] #tab-timeline#tab-timeline .timeline-rows > .timeline-row[data-key] > .timeline-row-meta {
     grid-area: 2 / 2;
     flex-wrap: nowrap;
     overflow: hidden;
   }
 }
-@media (min-width: 600px) {
-  :root[data-design="blend"] #timeline-feed .timeline-row > :is(.timeline-row-when, .timeline-row-meta) {
-    align-self: center;
-  }
+:root[data-design="blend"] #tab-timeline#tab-timeline .timeline-rows > .timeline-row > :is(.timeline-row-when, .timeline-row-meta) {
+  align-self: baseline;
 }
 /* What stands on a line stands on it: a row's day level with the words beside it, a note's boxes with theirs. */
 :root[data-design="blend"] #tab-notes #entry-list#entry-list > li[data-id]:not(textarea, :where(.is-editing, .is-writing)) > .entry-meta {
@@ -5525,7 +5599,7 @@
     margin: 0;
     padding: calc(0.75rem + env(safe-area-inset-top)) 1rem 0;
     overflow-y: auto;
-    background: var(--ground);
+    background: var(--ground) !important;
     border: 0;
     border-radius: 0;
   }
@@ -6210,41 +6284,172 @@
     font: 1.25rem/1 "Phosphor";
   }
 }
-/* While you are choosing, the bar that acts on what you chose is ink: the page is in another state, and says so once. */
-:root[data-design="blend"] .library-contextbar.selectbar.selectbar {
-  min-height: var(--control-h-row);
-  padding: 0.25rem 0.5rem 0.25rem 1rem;
+/* While you are choosing, the page is in another state and says so once: one ink bar at the foot of the window, over
+   whichever list it is for, so it is always in the same place and never takes a line from the list. */
+:root[data-design="blend"] .library-contextbar.selectbar:not(#glide):not(#glide) {
+  position: fixed;
+  inset: auto auto 1.25rem calc(50% + var(--rail) / 2);
+  z-index: var(--layer-bar);
+  translate: -50% 0;
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: 0.25rem;
+  width: max-content;
+  max-width: calc(100vw - var(--rail) - 1.5rem);
+  margin: 0;
+  padding: 0.4rem 0.4rem 0.4rem 1rem;
   background: var(--ink);
   border: 0;
   border-radius: var(--radius);
-  box-shadow: none;
+  box-shadow: 0 12px 32px rgb(0 0 0 / 0.35);
   color: var(--ground);
 }
-:root[data-design="blend"] .library-contextbar.selectbar.selectbar .library-selected-count {
+:root[data-design="blend"] .library-contextbar.selectbar:not(#glide):not(#glide).hidden {
+  display: none;
+}
+:root[data-design="blend"] .library-contextbar.selectbar:not(#glide):not(#glide)::after {
+  content: none;
+}
+:root[data-design="blend"] .library-contextbar.selectbar:not(#glide):not(#glide) > .library-contextbar-end {
+  display: contents;
+}
+:root[data-design="blend"] .library-contextbar.selectbar:not(#glide):not(#glide) .library-selected-count {
+  margin-right: 0.5rem;
   color: inherit;
   font-size: var(--text-base);
+  font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
-:root[data-design="blend"] .library-contextbar.selectbar.selectbar button.ghost:not(.menu-item) {
-  background: color-mix(in srgb, var(--ground) 14%, transparent);
+:root[data-design="blend"] .library-contextbar.selectbar:not(#glide):not(#glide) button.ghost:not(.menu-item) {
+  order: 0;
+  flex: none;
+  min-height: var(--target-min);
+  padding-inline: 0.75rem;
+  background: color-mix(in srgb, var(--ground) 9%, transparent);
   border: 0;
   box-shadow: none;
   color: var(--ground);
   font-size: var(--text-base);
+  white-space: nowrap;
 }
-:root[data-design="blend"] .library-contextbar.selectbar.selectbar button.ghost:not(.menu-item, :disabled):hover {
-  background: color-mix(in srgb, var(--ground) 26%, transparent);
+:root[data-design="blend"] .library-contextbar.selectbar:not(#glide):not(#glide) button.ghost:not(.menu-item, :disabled):hover {
+  background: color-mix(in srgb, var(--ground) 18%, transparent);
+}
+/* Done is the way out, so it is the one with a face, and it is last. */
+:root[data-design="blend"] .library-contextbar.selectbar:not(#glide):not(#glide) :is(#batch-cancel, #timeline-batch-done, [id$="clear-selection"], [id^="row-select-clear"]).ghost {
+  order: 3;
+  margin-left: 0.5rem;
+  background: color-mix(in srgb, var(--ground) 24%, transparent);
+}
+:root[data-design="blend"] .library-contextbar.selectbar:not(#glide):not(#glide) :is(.menu-wrap, #library-batch-more-host) {
+  order: 1;
+}
+/* Chosen is the same ink in every list. */
+:root[data-design="blend"] .row-quick.ghost {
+  color: var(--ink);
+}
+:root[data-design="blend"] .timeline-trow[aria-selected="true"] > td {
+  background: color-mix(in srgb, var(--ink) 13%, transparent);
+}
+:root[data-design="blend"] .timeline-sort.is-on {
+  background: none;
+  color: var(--ink);
+}
+:root[data-design="blend"] .timeline-col-select > .select-check.select-check {
+  width: 1.25rem;
+  min-width: 0;
+  height: 1.25rem;
+  min-height: 0;
+  margin: 0 0 0 0.375rem;
+  vertical-align: middle;
+}
+:root[data-design="blend"] .timeline-col-select > .select-check::before {
+  content: "";
+  position: absolute;
+  inset: -0.5rem;
+}
+:root[data-design="blend"] :is(#reminder-groups li.is-picked, .task-row.is-picked > .task-line):not(#glide) {
+  background: color-mix(in srgb, var(--ink) 13%, transparent);
+}
+/* A row being chosen makes room for its box. */
+:root[data-design="blend"] #tab-notes > .layout #entry-list:not(.is-gallery, #notes-view-gallery.active) > li[data-id].selectable:not(textarea, :where(.is-editing, .is-writing)) {
+  padding-left: 2.9rem;
+}
+:root[data-design="blend"] #browse.selecting #entry-list > li.selectable > input[type="checkbox"].select-check {
+  inset: 50% auto auto 0.9rem;
+  margin: 0;
+  transform: translateY(-50%);
+}
+:root[data-design="blend"] #browse.selecting #entry-list {
+  padding-bottom: 5rem;
 }
 @media (max-width: 599.98px) {
-  :root[data-design="blend"] .library-contextbar.selectbar.selectbar {
-    flex-wrap: nowrap;
-    gap: 0;
-    padding-inline: 0.75rem 0;
+  /* On a phone it stands where the tabs are: what is chosen and the way out, then what can be done, each under its sign. */
+  :root[data-design="blend"] .library-contextbar.selectbar:not(#glide):not(#glide) {
+    inset: auto 0 0;
+    translate: none;
+    flex-wrap: wrap;
+    width: auto;
+    max-width: none;
+    padding: 0.25rem 0.5rem calc(0.25rem + env(safe-area-inset-bottom)) 0.5rem;
+    border-radius: 0;
   }
-  :root[data-design="blend"] .library-contextbar.selectbar.selectbar > .library-contextbar-end {
-    flex-wrap: nowrap;
-    gap: 0;
-    margin-left: auto;
+  :root[data-design="blend"] .library-contextbar.selectbar:not(#glide):not(#glide)::after {
+    content: "";
+    order: 1;
+    flex: 0 0 100%;
+  }
+  :root[data-design="blend"] .library-contextbar.selectbar:not(#glide):not(#glide) .library-selected-count {
+    margin: 0 auto 0 0.5rem;
+  }
+  :root[data-design="blend"] .library-contextbar.selectbar:not(#glide):not(#glide) :is(#batch-cancel, #timeline-batch-done, [id$="clear-selection"], [id^="row-select-clear"]).ghost {
+    order: 0;
+  }
+  :root[data-design="blend"] .library-contextbar.selectbar:not(#glide):not(#glide) > .library-contextbar-end > *,
+  :root[data-design="blend"] .library-contextbar.selectbar:not(#glide):not(#glide) > .library-contextbar-end .menu-wrap {
+    order: 2;
+    flex: 1 1 auto;
+    display: flex;
+    justify-content: center;
+  }
+  :root[data-design="blend"] .library-contextbar.selectbar:not(#glide):not(#glide) > .library-contextbar-end :is(.menu-wrap, #library-batch-more-host) {
+    order: 3;
+  }
+  :root[data-design="blend"] .library-contextbar.selectbar:not(#glide):not(#glide) > .library-contextbar-end .hidden {
+    display: none;
+  }
+  :root[data-design="blend"] .library-contextbar.selectbar:not(#glide):not(#glide) > .library-contextbar-end button.ghost:not(.menu-item, #batch-cancel, #timeline-batch-done, [id$="clear-selection"], [id^="row-select-clear"]) {
+    order: 2;
+    flex: 1 1 auto;
+    flex-direction: column;
+    gap: 0.15rem;
+    width: auto;
+    min-height: 3.25rem;
+    padding: 0.3rem 0.25rem;
+    font-size: var(--text-sm);
+  }
+  :root[data-design="blend"] .library-contextbar.selectbar:not(#glide):not(#glide) > .library-contextbar-end button.ghost:not(.menu-item) > .ph-lead {
+    display: block;
+    margin: 0;
+    font-size: 1.25rem;
+  }
+  :root[data-design="blend"] .library-contextbar.selectbar:not(#glide):not(#glide) > .library-selected-count + button.ghost,
+  :root[data-design="blend"] .library-contextbar.selectbar:not(#glide):not(#glide) > [data-select-all-for].ghost {
+    width: auto;
+  }
+  :root[data-design="blend"] .library-contextbar.selectbar:not(#glide):not(#glide) button.ghost.ghost > .ph-text {
+    position: static;
+    display: inline;
+    inline-size: auto;
+    block-size: auto;
+    clip-path: none;
+  }
+  :root[data-design="blend"] .library-contextbar.selectbar:not(#glide):not(#glide) .menu-wrap {
+    margin: 0;
+  }
+  :root[data-design="blend"] .library-contextbar.selectbar:not(#glide):not(#glide) > .library-contextbar-end .kebab-opener.ghost::after {
+    content: "More";
   }
 }
 :root[data-design="blend"] .library-contextbar.selectbar.selectbar button.ghost:not(.menu-item) > .ph {

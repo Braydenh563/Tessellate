@@ -373,6 +373,12 @@
     on.dataset.calAct = "later";
     //: Both steps before the title: after it, the later one moved with the date's length.
     head.prepend(back, on, title);
+    //: One day on its own has its page at the head, there or not yet written: the pressed day no longer starts one by itself.
+    if (span === "day" && document.documentElement.dataset.design === "blend") {
+      const page = smallButton("ph:calendar-dot Day page", "Open this day's page, or start it", () => openDayPage(first));
+      page.dataset.calAct = "page";
+      title.after(page);
+    }
     if (seg && seg.parentNode !== head) head.appendChild(seg);
     if (timelineCal.only) {
       const only = smallButton("ph:x Show: reminders", "Show every kind again", () => {
@@ -730,8 +736,9 @@
   //: A note offer's "Show on calendar" (INBOX 904 B72): this view on that day,
   //: every kind shown, the span the reader last chose kept. The read is dropped:
   //: the reminder was made after it, and the month's cached rows lack it.
-  function timelineCalendarOn(key) {
+  function timelineCalendarOn(key, span = "") {
     timelineCal.url = "";
+    if (span) timelineCal.span = span; // for this visit: the size you chose is still the one kept
     timelineCal.only = null;
     timelineCal.focus = key;
     $("timeline-calendar").dataset.refocus = "1";

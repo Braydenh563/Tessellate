@@ -144,10 +144,13 @@ blend.shell = () => {
   const title = blend.el("strong", "blend-title");
   title.role = "heading";
   title.ariaLevel = "1";
-  const find = blend.button("magnifying-glass", "Find or do anything", () => $("dash-find").click(), "blend-find");
+  //: **One Find**: the box that has your notes first, then what the app can do; its last row is the search of everything.
+  const find = blend.button("magnifying-glass", "Find or do anything", () => openPalette(), "blend-find");
+  const chord = chordLabel(shortcuts.palette.keys);
   find.id = "blend-find";
-  find.title = `Find or do anything (${$("dash-find")?.querySelector("kbd")?.textContent || ""})`;
-  find.append(blend.el("kbd", "", $("dash-find")?.querySelector("kbd")?.textContent || ""));
+  find.title = `Find or do anything (${chord})`;
+  find.append(blend.el("kbd", "", chord));
+  $("palette-input").placeholder = "Find or do anything";
   const main = blend.el("div", "blend-main");
   const parts = blend.el("div", "blend-parts");
   const busy = blend.el("div", "blend-busy");
@@ -208,6 +211,8 @@ blend.shell = () => {
       document.querySelector("#top-bar .space-switcher").after(title);
       document.querySelector("#top-bar .header-controls").prepend(find);
       $("notes-subtabs").after(everyPart);
+      //: The app floated the page's main button before this gave it back: asked again, it takes its place at the head.
+      floatPrimaryActions(matchMedia(PHONE_FAB).matches);
     }
     //: Library's choices are a column with room for one, a row that scrolls without.
     side.append(blend.borrow($("library-subtabs")), blend.borrow($("library-filters")));
@@ -223,6 +228,7 @@ blend.shell = () => {
   for (const part of [document.body, $("library-view-whiteboard"), $("wb-canvas-view")]) part && blend.watch(part, parted, () => blend.shell.place());
   //: A frame later, once the app's own watchers of the same width have moved what is theirs.
   for (const query of [blend.wide, blend.two]) query.addEventListener("change", () => afterFrames(blend.shell.fit, 1));
+  blend.two.addEventListener("change", () => afterFrames(blend.note.turn, 2));
 };
 //: **A row longer than the phone has its whole list behind one press**, at the row's end, so nothing is found only by sliding.
 blend.shell.all = (row, name) => {
@@ -336,11 +342,35 @@ blend.more = (opener) => blend.menu(opener, (put, rule) => {
   row("power", "Quit Tessellate", "quit-btn");
 }, "Hold Alt to see every key");
 
+// --- Find ----------------------------------------------------------------------------------------------------------------
+//: **Read it before you open it**: beside the results, the row you are on says its own words, not its row again.
+blend.peek = async (pane, thing) => {
+  const mine = (blend.peek.on = {});
+  if (thing?.kind === "image" && thing.thumb) return pane.append(Object.assign(blend.el("img", "blend-peek-picture"), { src: thing.thumb, alt: "" }));
+  if (!["note", "meeting", "document"].includes(thing?.kind)) return;
+  const note = thing.kind === "document" ? null : (await blend.read()).byId.get(Number(thing.id));
+  const text = note ? note.text : (await apiJson(`/${thing.kind === "document" ? "documents" : "entries"}/${thing.id}`, { silent: true }).catch(() => null))?.content;
+  if (blend.peek.on !== mine || !text) return;
+  const about = pane.querySelector(".rich-picker-preview-about") || pane.appendChild(blend.el("p", "rich-picker-preview-about"));
+  if (note) {
+    const subject = blend.el("b", "", note.subject);
+    subject.style.setProperty("--subject", categoryDotColour(note.subject));
+    about.replaceChildren(subject, ` ${note.at.toLocaleDateString(undefined, { weekday: "long", day: "numeric", month: "long" })}`);
+  }
+  //: Its lines as lines: a heading is a heading, and what the app keeps at the top of a file is not something it says.
+  const lines = text.replace(/^---\n[\s\S]*?\n---\n/, "").split("\n").map((l) => l.trim()).filter((l) => /[\p{L}\p{N}]/u.test(l));
+  const plain = (l) => l.replace(/^([#>\-*]+|\d+[.)])\s+(\[[ xX]\]\s*)?/, "").replace(/\[\[|\]\]|[*_`]/g, "");
+  if (lines.length && plain(lines[0]) === (note?.name || thing.title)) lines.shift();
+  about.after(blend.el("div", "blend-peek", ...lines.slice(0, 14).map((l) => blend.el(/^#+\s/.test(l) ? "b" : "p", "", plain(l).slice(0, 320)))));
+};
+
 // --- Hold Alt ------------------------------------------------------------------------------------------------------------
 //: **The keyboard, learned in place.** Hold Alt and every control in view wears its letter; Alt and the letter presses it.
 //: The rail's letters never move. A quick Alt, and any combination that is not a letter on show, stay the browser's.
 blend.keys = () => {
-  const rail = { dashboard: "D", notes: "N", library: "L", reminders: "R", timeline: "T", graph: "G", chat: "C" };
+  //: Places are numbers, by where they stand; what is on the page has a letter, and never one the app already uses.
+  const rail = ["dashboard", "notes", "library", "reminders", "timeline", "graph", "chat"];
+  const taken = () => new Set(Object.values(shortcuts).map((s) => /^Alt\+([A-Z0-9])$/.exec(s.keys)?.[1]));
   let shown = null;
   let timer = 0;
   const hide = () => {
@@ -357,23 +387,26 @@ blend.keys = () => {
   const show = () => {
     hide();
     shown = new Map();
+    const theirs = taken();
     const put = (node, letter) => {
       const r = seen(node);
-      if (!r || !letter || shown.has(letter)) return;
+      if (!r || !letter || shown.has(letter) || theirs.has(letter)) return;
       const badge = blend.el("span", "blend-key", letter);
       badge.setAttribute("aria-hidden", "true");
-      badge.style.left = `${Math.max(14, r.width > 60 && r.height > 44 ? r.right - 14 : r.left + 6)}px`;
-      badge.style.top = `${Math.max(12, r.top + 6)}px`;
+      //: On a place's corner; under a word, so the word it is for can still be read.
+      const corner = r.width > 60 && r.height > 44;
+      badge.style.left = `${corner ? r.right - 14 : r.left + r.width / 2}px`;
+      badge.style.top = `${corner ? r.top + 6 : Math.min(innerHeight - 12, r.bottom + 4)}px`;
       shown.set(letter, { node, badge });
     };
-    for (const [tab, letter] of Object.entries(rail)) put($(`tab-btn-${tab}`), letter);
+    rail.forEach((tab, i) => put($(`tab-btn-${tab}`), String(i + 1)));
     put($("blend-find"), "F");
     const open = document.querySelector(".modal:not(.hidden), dialog[open]");
     const room = open || document;
     const rest = room.querySelectorAll(open ? "button, input, select, textarea" : ".blend-main button, .blend-foot button, .blend-parts button, .tab-page:not(.hidden) :is(.dock, .blend-page-bar, .blend-box, .chat-dock, .library-filters) :is(button, input, select, textarea, summary)");
     for (const node of rest) {
       const name = `${node.getAttribute("aria-label") || node.innerText || node.placeholder || ""}`.toUpperCase().replace(/[^A-Z]/g, "");
-      put(node, [...name, ..."QWZXJKVYBPUHMIOASE"].find((l) => !shown.has(l) && !Object.values(rail).includes(l)));
+      put(node, [...name, ..."QWZXJKVYBPUHMIOASE"].find((l) => !shown.has(l) && !theirs.has(l)));
     }
     document.body.append(...[...shown.values()].map((s) => s.badge));
   };
@@ -385,8 +418,11 @@ blend.keys = () => {
     }
     clearTimeout(timer);
     timer = 0;
-    const hit = shown?.get(e.code.replace("Key", ""));
+    const letter = /^(?:Key|Digit)(\w)$/.exec(e.code)?.[1];
+    //: Known by heart, it is pressed before the letters show, and does the same. Not on a Mac, where Option writes a sign.
+    if (!shown && letter && e.altKey && !e.ctrlKey && !e.shiftKey && !e.metaKey && !/Mac/.test(navigator.platform)) show();
     if (!shown) return;
+    const hit = shown.get(letter);
     hide();
     if (!hit) return;
     e.preventDefault();
@@ -427,6 +463,7 @@ blend.offerNoteUndo = (id, text) => {
   );
 };
 //: **The one box.** Enter does what the lit word says; a question lights Ask, "remind me" lights Remind, a press overrides.
+//: Under a finger there is no Shift: Return is a new line of the note, and the button, which is always there to see, keeps it.
 blend.box = () => {
   const box = blend.el("form", "blend-box");
   const field = blend.el("textarea");
@@ -442,6 +479,7 @@ blend.box = () => {
   const says = blend.el("span", "blend-box-when");
   says.setAttribute("aria-live", "polite");
   field.value = prefs.get("boxDraft", "");
+  const finger = matchMedia("(pointer: coarse)");
   let kind = "note";
   let chosen = false;
   let asked = 0;
@@ -452,7 +490,7 @@ blend.box = () => {
   const when = () => {
     clearTimeout(asked);
     const text = field.value.trim();
-    if (kind !== "remind" || !text) return void (says.textContent = "");
+    if (kind !== "remind" || !text) return void (says.textContent = text && kind === "note" && !finger.matches ? "Shift+Enter for a new line" : "");
     asked = setTimeout(async () => {
       await ensureModule("dateField");
       const read = await dateFieldWire.read(text, false, { silent: true, readOnly: true }).catch(() => null);
@@ -463,7 +501,8 @@ blend.box = () => {
   const set = (name) => {
     kind = name;
     for (const b of foot.querySelectorAll("[role=radio]")) b.setAttribute("aria-checked", String(b.dataset.kind === name));
-    go.textContent = kinds[name][1];
+    go.replaceChildren(kinds[name][1], ...(finger.matches ? [] : [blend.el("kbd", "", "Enter")]));
+    field.enterKeyHint = finger.matches && name === "note" ? "enter" : "send";
     go.hidden = !field.value.trim();
     when();
   };
@@ -489,31 +528,34 @@ blend.box = () => {
   };
   field.addEventListener("input", read);
   field.addEventListener("keydown", (e) => {
-    if (e.key === "Enter" && !e.shiftKey && !e.isComposing) e.preventDefault(), box.requestSubmit();
+    if (e.key === "Enter" && !e.shiftKey && !e.isComposing && field.enterKeyHint === "send") e.preventDefault(), box.requestSubmit();
   });
   box.addEventListener("submit", async (e) => {
     e.preventDefault();
     const text = field.value.trim();
     if (!text) return;
-    go.disabled = true;
+    const doing = kind;
+    //: Emptied as it is sent, not when the answer comes: what is typed next is the next thing, and none of it is lost.
+    field.value = "";
+    read();
     try {
-      if (kind === "ask") {
+      if (doing === "ask") {
         switchTab("chat");
         $("chat-new").click();
         await sendChatMessage(text);
-      } else if (kind === "remind") {
+      } else if (doing === "remind") {
         toast(reminderMadeUndo.says(await reminderMadeUndo.make(text)));
       } else {
         const made = await apiJson("/entries", { method: "POST", body: JSON.stringify({ content: text, defer_filing: true }) });
         blend.floor.fresh = made.id;
         blend.offerNoteUndo(made.id, text);
       }
-      field.value = "";
-      if (kind !== "ask") blend.data = null, blend.dashboard(), loadEntries().then(() => renderDashboard({ refresh: true }));
+      if (doing !== "ask") blend.data = null, blend.dashboard(), loadEntries().then(() => renderDashboard({ refresh: true }));
     } catch (error) {
-      toast(error.message, true); // the words stay in the box
-    } finally {
-      go.disabled = false;
+      toast(error.message, true);
+      field.value = [text, field.value].filter(Boolean).join("\n"); // the words come back to the box
+      chosen = true;
+      set(doing);
       read();
     }
   });
@@ -872,11 +914,13 @@ blend.note.form = () => {
   const entry = allEntries.find((e) => e.id === id);
   if (!entry || !blend.two.matches) return;
   if (blend.note.id !== id) return blend.note(id);
+  //: Its page is still being fetched and another's stands there: the page asks for the form itself once it is drawn.
+  if ($("blend-note").dataset.note !== String(id)) return;
   const held = document.activeElement;
   const keep = asked.contains(held) && held;
   asked.replaceWith(entryItem(entry, { host: $("entry-list") }));
   noteRowFor(id)?.classList.add("is-open-note");
-  if (open.querySelector(".note-edit-box")) return (entryItem.live = open), (renderEditForm.bodyKeys = blend.note.keys);
+  if (open.querySelector(".note-edit-box") && !asked.anew) return (entryItem.live = open), (renderEditForm.bodyKeys = blend.note.keys);
   blend.note.keys = renderEditForm.bodyKeys;
   open.replaceWith(asked);
   asked.closest(".blend-page").classList.add("is-writing");
@@ -1257,6 +1301,26 @@ blend.note.page = () => {
   });
   return page;
 };
+//: **A window made narrow, or wide again, keeps the note you are on.** Beside the list there is room for a page; without it
+//: the row opens as the app opens it there, and what is being written goes with it, caret, words and all.
+blend.note.turn = () => {
+  const page = $("blend-note");
+  if (!page) return;
+  const id = blend.note.id;
+  if (blend.two.matches) {
+    const open = notePageOpenId ?? id;
+    notePageClose?.();
+    blend.note.id = null;
+    if ($("entry-list").querySelector(":scope > li:has(.note-edit-box)")) return blend.note.form();
+    return open ? blend.note(open) : blend.notes();
+  }
+  const form = page.querySelector(".blend-page-list > li:has(.note-edit-box)");
+  const row = noteRowFor(id);
+  if (form && row) row.replaceWith(form), (entryItem.live = form), form.scrollIntoView({ block: "nearest" });
+  else if (row && document.body.dataset.tab === "notes" && !$("browse").classList.contains("hidden")) row.click();
+  page.replaceChildren();
+  blend.rows();
+};
 blend.notes = () => {
   blend.whisper();
   if (!blend.two.matches || !blend.note.page() || blend.note.id || blend.room.of) return;
@@ -1446,12 +1510,28 @@ blend.timeline = async () => {
   const tally = new Map();
   for (const n of data.notes) if (n.subject !== "Unfiled") tally.set(n.subject, (tally.get(n.subject) || 0) + 1);
   const subjects = [...tally].sort((a, b) => b[1] - a[1]).slice(0, 10).map(([name]) => name);
-  feed.style.setProperty("--lanes", subjects.length);
   subjects.forEach((name, i) => feed.style.setProperty(`--lane-${i}`, categoryDotColour(name)));
   const colour = (i) => `var(--lane-${i})`;
   //: `one` is the lane to leave lit while its name is pointed at.
-  const lay = (one = -1) => feed.style.setProperty("--lanes-image", subjects.map((_, i) => `linear-gradient(oklch(from ${colour(i)} ${blend.dark() ? "max(l, 0.74)" : "l"} c h / ${one < 0 || one === i ? 1 : 0.15}) 0 0)`).join(","));
-  lay();
+  let lit = -1;
+  const lay = (one = -1) => ((lit = one), mark());
+  const paint = (i, share) => `oklch(from ${colour(i)} ${blend.dark() ? "max(l, 0.74)" : "l"} c h / ${share.toFixed(2)})`;
+  //: **A line says when its subject was on your mind**: full where its notes are, faint through the weeks it was let be.
+  //: With no room for a line each (a phone) they are one, which takes the colour of what it passes.
+  const lanes = () => {
+    const all = [...feed.querySelectorAll(".timeline-bucket-head, .timeline-row")];
+    const at = all.map((el) => (el.classList.contains("has-stop") ? Number(el.dataset.lane) : -1));
+    const wide = blend.wide.matches;
+    feed.style.setProperty("--lanes", wide ? subjects.length : 1);
+    const near = (lane, y) => (lit < 0 ? Math.min(1, 0.1 + at.reduce((sum, l, j) => sum + (l === lane ? Math.exp(-Math.abs(j + 0.5 - y) / 1.6) : 0), 0)) : lane === lit ? 1 : 0.06);
+    const lane = (i, y) => [y, y + 0.5, y + 1].map((k) => paint(i, near(i, k))).join(",");
+    const own = (y) => (at[y] >= 0 ? paint(at[y], 1) : "color-mix(in srgb, var(--ink) 22%, transparent)");
+    const ribbon = (y) => [y ? `color-mix(in oklab, ${own(y - 1)}, ${own(y)})` : own(y), own(y), y + 1 < all.length ? `color-mix(in oklab, ${own(y)}, ${own(y + 1)})` : own(y)].join(",");
+    all.forEach((el, y) => {
+      const here = (wide ? subjects.map((_, i) => lane(i, y)) : [ribbon(y)]).map((stops) => `linear-gradient(${stops})`).join(",");
+      if (el.lanes !== here) el.style.setProperty("--lanes-here", (el.lanes = here));
+    });
+  };
   //: The lines are named once, over the list (which opens scrolled to now), in their order; a name opens its room.
   const key = $("blend-lanes") || blend.el("div", "blend-lanes");
   key.id = "blend-lanes";
@@ -1476,7 +1556,8 @@ blend.timeline = async () => {
       //: A reminder has no subject of its own: it stands on its note's.
       const due = row?.kind === "reminder" && data.due.find((r) => String(r.id) === String(row.id) || r.name === row.title);
       const lane = subjects.indexOf(due ? due.subject : row?.category);
-      li.style.setProperty("--lane", lane);
+      li.dataset.lane = lane;
+      li.style.setProperty("--lane", blend.wide.matches ? lane : 0);
       if (lane >= 0) li.style.setProperty("--subject", colour(lane));
       li.classList.toggle("has-stop", lane >= 0);
       //: A row that is not a note says what it is, in the word the filter uses, where a note's subject stands.
@@ -1491,6 +1572,7 @@ blend.timeline = async () => {
       const first = head.parentElement.querySelector(".timeline-row");
       head.classList.toggle("is-ahead", Boolean(first ? first.classList.contains("is-ahead") : head.parentElement.dataset.bucket > todayKeyOf(now)));
     }
+    lanes();
   };
   const todayKeyOf = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
   blend.timeline.mark = mark;
@@ -1503,6 +1585,7 @@ blend.timeline = async () => {
     $("timeline-options").prepend($("timeline-year").nextElementSibling || "", $("timeline-year"));
   }
   const marking = { write: () => blend.timeline.mark() };
+  blend.wide.addEventListener("change", () => blend.timeline.mark());
   blend.watch(feed, { childList: true, subtree: true }, () => resizeNextFrame(marking));
 };
 blend.dark = () => document.documentElement.dataset.mode === "dark";
@@ -1599,6 +1682,7 @@ const blendStart = () => {
     blend.arrive();
     blend.watch(document.body, { attributes: true, attributeFilter: ["data-tab"] }, () => blend.arrive());
     blend.keys();
+    $("palette-preview").addEventListener("palette:lit", (e) => blend.peek(e.currentTarget, e.detail));
     blend.watch($("entry-list"), { childList: true, subtree: true }, blend.rows);
     blend.watch($("entry-list"), { attributes: true, attributeFilter: ["class"], subtree: true }, blend.reached);
     $("entry-list").querySelectorAll(":scope > li[data-id]").forEach(blend.nameRow);

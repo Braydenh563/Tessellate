@@ -361,7 +361,9 @@
     const shownCommands = noteRows.length ? commands.filter((row) => row.group !== "Close in meaning") : commands;
     //: Three words or more is a note's opening (audit 1031 N13): its notes lead, as they do over rows that only mention
     //: it, unless they are the words of a command's own name: "back up now" is that command (L-general-3233).
-    const lead = [!shownCommands.some((row) => paletteName(row).toLowerCase().includes(lowered)) && typed.split(/\s+/).length > 2, shownCommands.every((row) => row.loose)].includes(true);
+    const lead = [!shownCommands.some((row) => paletteName(row).toLowerCase().includes(lowered)) && typed.split(/\s+/).length > 2, shownCommands.every((row) => row.loose),
+      //: The blended design puts the notebook above the commands, unless the words begin a command's own name or are a place.
+      noteRows.first === true && !shownCommands.some((row) => row.place || paletteName(row).toLowerCase().startsWith(lowered))].includes(true);
     return [...(act ? [act] : []), ...utilityPaletteRows(lowered), ...(lead ? noteRows : []), ...shownCommands, ...(lead ? [] : noteRows), handoff];
   }
 
@@ -821,7 +823,7 @@
       const match = matches[index];
       // A heading whenever the group changes; not an option, so the keys skip it.
       if (match.group && match.group !== paletteView.lastGroup) {
-        list.appendChild(richPickerGroup(match.group, { className: "palette-group-header" }));
+        list.appendChild(richPickerGroup(match.group, { className: match.thing ? "palette-group-header is-things" : "palette-group-header" }));
         paletteView.lastGroup = match.group;
       }
       const parts = paletteRowParts(match, abouts);
@@ -835,6 +837,7 @@
       });
       if (match.why) row.title = match.why;
       row.dataset.index = String(index);
+      if (match.thing) row.dataset.kind = (thingKind(match.thing.kind)?.one || match.group).replace(/^./, (c) => c.toUpperCase());
       list.appendChild(row);
       rows.push(row);
     }
@@ -893,6 +896,7 @@
       keysLead: "Press",
       keysTail: "to do it without the palette.",
     });
+    pane.dispatchEvent(new CustomEvent("palette:lit", { detail: match.thing || null }));
   }
 
   //: What the list shows, when it shows what is typed; matched afresh only when a

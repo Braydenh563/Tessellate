@@ -3,7 +3,8 @@
   // app-palette.js (the 800-line bar, LEDGER L624); the appPalette bundle loads it before that file, which
   // reads `paletteObjectRows` and `PALETTE_OPEN` through `PaletteKit`, and keeps the hits in `kit.noteHits`.
   const kit = window.PaletteKit;
-  const PALETTE_NOTE_ROWS = 3;
+  //: Read when it is drawn: the blended design puts the notebook first and shows more of it.
+  const paletteNoteRows = () => (document.documentElement.dataset.design === "blend" ? 7 : 3);
 
   //: The snippet without the heading the title already says.
   function paletteNoteAbout(hit) {
@@ -41,19 +42,22 @@
 
   function paletteObjectRows(typed) {
     if (kit.noteHits.query !== typed) return [];
-    return kit.noteHits.hits.slice(0, PALETTE_NOTE_ROWS).map((hit) => {
+    const rows = kit.noteHits.hits.slice(0, paletteNoteRows()).map((hit) => {
       const kind = PALETTE_OPEN[hit.kind];
       return {
         group: kind.group,
         label: `${thingIcon(hit.kind)} ${hit.title || kind.empty}`,
         about: [hit.type, paletteNoteAbout(hit)].filter(Boolean).join(" · "),
         paletteNote: true,
+        thing: hit,
         run: () => {
           closePalette();
           return openThing(hit.kind, hit.id, hit);
         },
       };
     });
+    //: The blended design puts the notebook above the commands (app-palette.js reads this off the rows).
+    return Object.assign(rows, { first: document.documentElement.dataset.design === "blend" });
   }
   Object.assign(kit, { paletteObjectRows, PALETTE_OPEN });
 })();

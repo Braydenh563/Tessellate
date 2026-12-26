@@ -1363,8 +1363,10 @@ async function renderTimelineDayStrip({ fresh = false } = {}) {
     const face = `${day.toLocaleDateString(undefined, { weekday: "short" })} ${day.getDate()}`;
     button.setAttribute("aria-label", `${face}, ${label}`);
     button.title = has === false ? `Start the page for ${long}` : `Open the page for ${long}`;
-    //: In the blend, a day gone by with things on it and no page shows them too, instead of starting an empty page.
-    const ahead = (key > today || document.documentElement.dataset.design === "blend") && !has && timelineDayAhead(button, face, long);
+    //: In the blend a day opens the day, whatever is on it: its page is the first button there, and never a blank note by surprise.
+    const blended = document.documentElement.dataset.design === "blend";
+    if (blended) button.title = `Show ${long}`;
+    const ahead = ((key > today || blended) && !has && timelineDayAhead(button, face, long)) || blended;
     const name = document.createElement("span");
     name.className = "timeline-day-name";
     //: A trailing space: the weekday and the number are read apart ("Fri 23").
@@ -1376,7 +1378,7 @@ async function renderTimelineDayStrip({ fresh = false } = {}) {
     dot.className = "timeline-day-dot";
     dot.setAttribute("aria-hidden", "true");
     button.append(name, num, dot);
-    button.addEventListener("click", () => (ahead ? timelineCalendarCall("timelineCalendarOn", key) : openDayPage(key)));
+    button.addEventListener("click", () => (ahead ? timelineCalendarCall("timelineCalendarOn", key, blended ? "day" : "") : openDayPage(key)));
     host.appendChild(button);
   }
   //: A day picked in the month popover lands here with the focus on it, so a
