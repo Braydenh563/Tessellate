@@ -4311,30 +4311,35 @@ button.answer-figure-open {
   margin: 0 0 var(--space-2);
 }
 
-.dash-pace-chart {
+/* A fortnight's days (`dashDayBars`): the Stats widget's notes and this one's words. Each day's column is the whole
+   height, so a small one is as easy to point at as a tall one; its bar is `--day` of it, the share of the fullest day,
+   set through the CSSOM. Today's is the accent whole, so the row reads as ending now. */
+.dash-day-bars {
   display: flex;
-  align-items: flex-end;
   gap: 2px;
   height: 3.5rem;
+  margin-block-end: var(--space-3);
 }
-
-.dash-pace-bar {
-  /* Set through the CSSOM by the widget, an inline `style` attribute would be
-     dropped by this app's CSP, the same rule the Loose ends meter follows.
-     Declared here so a zero-word day is a real 0% bar rather than an unstyled
-     one (and so the token is not a value with no home, see
-     `test_no_token_is_used_with_a_dead_fallback`). */
-  --dash-pace-height: 0%;
+.dash-day-bars > span {
+  --day: 0;
   flex: 1 1 0;
   min-width: 0;
-  /* A floor, so a day with a handful of words is visibly a day with a handful
-     of words rather than an absence. */
-  height: max(2px, var(--dash-pace-height));
-  border-radius: var(--radius-sm);
+  display: flex;
+  align-items: flex-end;
+  cursor: pointer;
+}
+.dash-day-bars > span::before {
+  content: "";
+  flex: 1;
+  /* A floor, so a day with a handful of words is a day, and an empty one a line to stand on. */
+  height: max(2px, calc(var(--day) * 100%));
+  border-radius: var(--radius-sm) var(--radius-sm) 0 0;
   background: color-mix(in srgb, var(--accent) 55%, transparent);
 }
-
-.dash-pace-bar.is-today {
+.dash-day-bars > .empty::before {
+  background: var(--border);
+}
+.dash-day-bars > .is-today:not(.empty)::before {
   background: var(--accent);
 }
 

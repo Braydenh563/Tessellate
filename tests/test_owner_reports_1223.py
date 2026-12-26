@@ -162,7 +162,7 @@ console.log(JSON.stringify(out));
 
 def test_a_refit_goes_straight_to_the_frame_the_last_balance_left():
     balance = _cut("graph-canvas-motion.js", "function gcBalanceFit(s, placed, passes = 0) {", "\n  }\n")
-    balance = "".join(_cut("graph-canvas-motion.js", f"function {name}(", "\n  }\n") for name in ("gcDotsBox", "gcOverhang")) + balance
+    balance = "".join(_cut("graph-canvas-motion.js", f"function {name}(", "\n  }\n") for name in ("gcDotsBox", "gcOverhang", "gcStands")) + balance
     margins = _cut("graph-render.js", "function fitOverhang(whole, instant) {", "\n  }\n")
     out = _run(
         """

@@ -5,7 +5,7 @@ private one, by the title every other list gives it.
 """
 
 from collections import Counter
-from datetime import datetime, timedelta
+from datetime import UTC, datetime, timedelta
 
 from sqlalchemy import select
 
@@ -97,3 +97,14 @@ def test_the_larger_view_asks_for_more_categories_than_the_card_draws(client):
     assert client.get("/insights/sky?categories=25").status_code == 422
     view = frontend_text("dash-art-view.js")
     assert "categories=${groups.length}" in view and "...kit.rest" in view
+
+
+def test_when_each_categorys_notes_were_written_is_counted_by_the_quarter_hour(session):
+    """The larger view's past days counted the drawn stars alone: 1,005 of 2,000 notes (L-ui-modernisation-6600)."""
+    _write(session, "Garden", 3)
+    _write(session, "Garden bin", 2, is_deleted=True)
+    garden = session.scalars(select(Category).where(Category.name == "Garden")).one()
+    session.add(Entry(content="same quarter", category_id=garden.id, created_at=START + timedelta(minutes=14)))
+    session.flush()
+    first = int(START.replace(tzinfo=UTC).timestamp()) // insights_repo.SKY_MADE_SECONDS
+    assert routes_insights_sky.sky_made(session) == {"Garden": [[first, 2], [first + 4, 1], [first + 8, 1]]}
