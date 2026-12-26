@@ -10,6 +10,7 @@ below). Versioning is `0.x` while the app stabilises.
 - Links: where several notes start with the same words, a `[[link]]` is stored for the one a click opens (pinned, then newest), not the oldest.
 ## [Unreleased]
 
+- Chat, Ask, notes and documents: Arabic and Hebrew text runs right to left, each paragraph and list by its own first letter, bullets with it. A model's answer ran left to right, and a chat's name that ended in a number had a hole in it.
 - Links with an icon leave a small gap before their words ("What can you change?" on a new chat); the two touched.
 - Chat: "file my note under Work", "pin my note" or "tag the note health" uses the note you attached, and asks which note you mean when none is. It looked for a note about the word "my" or "note" and said there was none.
 - Models: when the search model can't be switched, the message says why. It said only that it had failed, with the reason left in the logs.
