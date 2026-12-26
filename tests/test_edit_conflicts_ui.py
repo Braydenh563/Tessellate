@@ -58,6 +58,6 @@ def test_the_note_form_sends_only_the_fields_it_changed(client):
 def test_the_documents_keep_mine_save_says_it_overwrites():
     """Source text: the dialog lives in a lazy bundle with no runner here; the server half is test_document_revisions."""
     saves = documents_text()
-    assert 'currentDoc.kept_mine ? "conflict" : undefined' in saves
-    assert "kept_mine: true" in saves
+    assert "revision_source: currentDoc.kept_mine" in saves
+    assert 'kept_mine: "conflict"' in saves
     assert 'conflict: { icon:' in saves
