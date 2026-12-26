@@ -619,7 +619,7 @@ for (const type of ["pointerover", "focusin"]) {
   //: The Timeline and the selection bar's actions (L-general-153), on the same terms.
   warmOnFirst(type, "#tab-btn-timeline", "timeline");
   //: The popup agent's status-bar button.
-  warmOnFirst(type, "#status-agent", "palette");
+  warmOnFirst(type, "#status-agent, #status-more", "palette");
   warmOnFirst(type, "#select-btn, #timeline-select-btn, #chat-input", "skills");
   //: Chat's first press runs these three bundles and their sheets inside the click (L-ui-modernisation-391): the pointer's way there starts them.
   warmOnFirst(type, "#tab-btn-chat", () => (["chatList", "skills", "chatTurn"].forEach(ensureModule), ["/js/chat-order.js", "/js/chat-folders.js"].forEach((file) => lazyScript(file))));
