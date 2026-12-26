@@ -123,6 +123,15 @@ def marks(session: Session) -> dict[tuple[int, str], tuple[str, datetime]]:
     return {(entry_id, key): (state, at) for entry_id, key, state, at in rows}
 
 
+def done_keys(session: Session, ids: list[int]) -> dict[int, set[str]]:
+    """The keys of these notes' sentences that are marked done."""
+    out: dict[int, set[str]] = {}
+    for some in batched([i for i in ids if i], 500):
+        for entry_id, key in session.execute(select(PromiseMark.entry_id, PromiseMark.key).where(PromiseMark.entry_id.in_(some), PromiseMark.state == "done")):
+            out.setdefault(entry_id, set()).add(key)
+    return out
+
+
 def mark(session: Session, entry_id: int, key: str, state: str, now: datetime) -> None:
     row = session.scalar(select(PromiseMark).where(PromiseMark.entry_id == entry_id, PromiseMark.key == key))
     if row is None:

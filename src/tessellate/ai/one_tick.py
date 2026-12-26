@@ -156,12 +156,34 @@ def _plan(session: Session, entry_id: int, words: str, done: bool) -> bool:
     return True
 
 
+def done_sentences(session: Session, entries: list) -> dict[int, list[str]]:
+    """`{note id: its sentences marked done}`, for the notes that have one: what a card draws ticked. A tick box says so
+    itself, and a mark whose sentence was rewritten marks nothing. Only a marked note is read."""
+    marked = rows.done_keys(session, [e.id for e in entries])
+    found = {e.id: [s for s in dict.fromkeys(_unboxed(e)) if promises.key_of(s) in marked[e.id]] for e in entries if e.id in marked}
+    return {i: said for i, said in found.items() if said}
+
+
+def done_in(session: Session, entry, known: dict[int, list[str]] | None = None) -> list[str]:  # noqa: ANN001
+    """One note's of `done_sentences`, out of `known` when a list read them together."""
+    return (done_sentences(session, [entry]) if known is None else known).get(entry.id, [])
+
+
+def says(entry, sentence: str) -> bool:  # noqa: ANN001
+    """Whether the note still says the sentence, outside its tick boxes."""
+    return promises.key_of(sentence) in map(promises.key_of, _unboxed(entry))
+
+
 def _open_words(session: Session, entry_id: int) -> list[str]:
     """A note's sentences that are no tick box; none of a private one."""
+    entry = rows.note(session, entry_id)
+    return _unboxed(entry) if entry is not None else []
+
+
+def _unboxed(entry) -> list[str]:  # noqa: ANN001
     from tessellate.entry import task_lines
 
-    entry = rows.note(session, entry_id)
-    if entry is None or entry.is_private:
+    if entry.is_private:
         return []
     text = entry.content or ""
     boxes = {t["text"] for t in task_lines.flat(task_lines.parse(text))}

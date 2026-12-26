@@ -255,14 +255,7 @@ ensureMapChipsFor.landed = (generation) => {
 //: one-line brief ("Table, 3 columns") before it, drawn only by the row (`.entry-md-brief`, 01-forms-settings.css).
 function noteRowGlance(content, li, entry) {
   if (li) {
-    //: A note that can be changed from its card (one with a Bin swipe) and is drawn whole ticks where it stands.
-    if (li.dataset.swipeLeft && !selectMode && content.querySelector("input[type=checkbox]")) {
-      //: In this turn once the ticks are loaded: a redraw gives the keyboard back as soon as the rows are built,
-      //: and a box still unwired then is disabled and unnamed, so the press after it did nothing (L-general-6362).
-      const tick = () => renderMarkdown.tasks.card(content, entry);
-      if (ensureModule.ready.has("readTasks")) tick();
-      else ensureModule("readTasks").then((ok) => ok && tick());
-    }
+    noteRowGlance.ticks(content, entry, li.dataset.swipeLeft && !selectMode);
     li.querySelector(".entry-row-thumb")?.remove();
     const inline = content.querySelector(".thumb-wrap > img, img.entry-inline-image");
     const files = entry.attachments || [];
@@ -292,6 +285,21 @@ function noteRowGlance(content, li, entry) {
     block.before(brief);
   }
 }
+
+//: The boxes and the jobs marked done of a card. One that can be changed there (`live`: it has a Bin swipe) and is drawn
+//: whole ticks where it stands.
+noteRowGlance.ticks = (content, entry, live) => {
+  const jobs = entry.done_jobs?.length;
+  if (!jobs && !(live && content.querySelector("input[type=checkbox]"))) return;
+  //: In this turn once the ticks are loaded: a redraw gives the keyboard back as soon as the rows are built,
+  //: and a box still unwired then is disabled and unnamed, so the press after it did nothing (L-general-6362).
+  const tick = () => {
+    if (live) renderMarkdown.tasks.card(content, entry);
+    if (jobs) renderMarkdown.tasks.told(content, { id: entry.id, jobs: entry.done_jobs, live: live && !content.classList.contains("entry-clamped") });
+  };
+  if (ensureModule.ready.has("readTasks")) tick();
+  else ensureModule("readTasks").then((ok) => ok && tick());
+};
 
 //: **An edit opens or closes by swapping its row** (L-ui-modernisation-335): the form is one `<li>`, so the
 //: rows named are redrawn in place and the other few hundred are left alone (a whole redraw was 1.2 s at 221

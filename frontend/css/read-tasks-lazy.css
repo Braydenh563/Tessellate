@@ -15,7 +15,7 @@
 }
 
 /* A box in the middle of a sentence has words on both sides: its strip is its own span and no wider. */
-.cm-md-task-hit:has(> .md-task-inline)::before {
+.cm-md-task-hit:has(> .md-task-inline, > .told-box)::before {
   width: 100%;
 }
 
@@ -27,6 +27,17 @@
 .entry-task:has(> .cm-md-task-hit > input:checked) {
   color: var(--muted);
   text-decoration: line-through;
+}
+
+/* A plan or a promise marked done, drawn as a ticked line is. */
+.told-done {
+  color: var(--muted);
+  text-decoration: line-through;
+}
+
+.told-box:disabled {
+  opacity: 0.55;
+  cursor: default;
 }
 
 /* A box that cannot be ticked here (the document is read-only, or its line could not be found) does not look live. */

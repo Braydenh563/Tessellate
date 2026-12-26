@@ -1,4 +1,5 @@
-"""Answer the filing offer on a note's card (L-general-604): take or dismiss its title or one of its links, or undo either.
+"""Answer what a note's card shows beside its text: the filing offer (L-general-604), its title or one of its links taken
+or dismissed, and a plan or promise in it marked done or open again (L-chat-7963).
 
 Split out of routes_entries.py (its size cap); mounted beside that module's router. A taken title is a save through
 that module's `_save_entry`; the record itself is `entry/filing_offer`.
@@ -6,10 +7,11 @@ that module's `_save_entry`; the record itself is `entry/filing_offer`.
 
 from __future__ import annotations
 
-from fastapi import APIRouter, Depends, Response
-from pydantic import BaseModel
+from fastapi import APIRouter, Depends, HTTPException, Response
+from pydantic import BaseModel, Field
 from sqlalchemy.orm import Session
 
+from tessellate.ai import one_tick
 from tessellate.api import entry_out
 from tessellate.core.save_lock import one_save_at_a_time
 from tessellate.api.routes_entries import _save_entry
@@ -70,4 +72,21 @@ def answer_filing_offer(
         session, entry, drop_title=body.take_title or body.drop_title, restore_title=body.restore_title,
         take_link=body.take_link, drop_link=body.drop_link, restore_link=body.restore_link, unlink=body.unlink,
     )
+    return entry_out.to_out(session, entry)
+
+
+class JobBody(BaseModel):
+    """A sentence of the note that is a job, and whether it is done."""
+
+    words: str = Field(min_length=1, max_length=2000)
+    done: bool
+
+
+@router.post("/{entry_id}/job", response_model=EntryOut)
+def mark_job(entry_id: int, body: JobBody, session: Session = Depends(get_session)) -> EntryOut:
+    """A plan or promise the note says, done or open again wherever it shows (`ai/one_tick.py`)."""
+    entry = NOTES.writable(session, entry_id)
+    if not one_tick.says(entry, body.words):
+        raise HTTPException(status_code=404, detail="That is no longer in the note.")
+    one_tick.mark(session, entry_id, body.words, body.done)
     return entry_out.to_out(session, entry)

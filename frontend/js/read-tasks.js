@@ -277,5 +277,70 @@
     });
   }
 
-  renderMarkdown.tasks = { wire, note, card, box, keep, rebase, marksIn };
+  //: The letters and figures of a text, one character each, with where each one stands: the marks the renderer took out,
+  //: a line wrapped or a curly quote are no difference between a sentence and its place on the card.
+  const bare = (char) => (/[\p{L}\p{N}]/u.test(char) ? char.toLowerCase()[0] : "");
+  function lettersOf(host) {
+    const walk = document.createTreeWalker(host, NodeFilter.SHOW_TEXT);
+    const at = [];
+    let said = "";
+    while (walk.nextNode()) {
+      const node = walk.currentNode;
+      if (node.parentElement.closest(FOREIGN)) continue;
+      for (let i = 0; i < node.length; i += 1) {
+        const char = bare(node.data[i]);
+        if (char) [said, at[at.length]] = [said + char, { node, i }];
+      }
+    }
+    return { said, at };
+  }
+
+  //: **A plan or a promise marked done shows it in its note** (L-chat-7963): `jobs` are the sentences (`done_jobs`,
+  //: entry_out.py), each drawn as a ticked line is, its box first. Unticked, the job is open again wherever it shows.
+  function told(host, { id, jobs, live = true }) {
+    for (const job of jobs || []) {
+      const { said, at } = lettersOf(host);
+      const wanted = [...job].map(bare).join("");
+      const start = wanted ? said.indexOf(wanted) : -1;
+      if (start < 0) continue; // past what a clipped card holds
+      const [first, last] = [at[start], at[start + wanted.length - 1]];
+      const nodes = [...new Set(at.slice(start, start + wanted.length).map((spot) => spot.node))];
+      const spans = nodes.map((node) => {
+        const from = node === first.node ? first.i : 0;
+        const to = node === last.node ? last.i + 1 + node.data.slice(last.i + 1).match(/^[.!…"”')]*/)[0].length : node.length;
+        const span = Object.assign(document.createElement("span"), { className: "told-done" });
+        const range = document.createRange();
+        range.setStart(node, from);
+        range.setEnd(node, to);
+        range.surroundContents(span);
+        return span;
+      });
+      const box = Object.assign(document.createElement("input"), { type: "checkbox", checked: true, disabled: !live, className: "cm-md-task told-box" });
+      box.setAttribute("aria-label", job);
+      box.title = live ? "Marked done. Untick to open it again" : "Marked done";
+      const hit = Object.assign(document.createElement("span"), { className: "cm-md-task-hit" });
+      hit.append(box);
+      spans[0].before(hit);
+      if (live) hit.addEventListener("click", (event) => event.stopPropagation()); // a card opens on a press on its words
+      box.addEventListener("change", () => openAgain(id, job, box));
+    }
+  }
+
+  async function openAgain(id, words, box) {
+    const put = (done) => async () => {
+      await apiJson(`/entries/${id}/job`, { method: "POST", body: JSON.stringify({ words, done }) });
+      await refreshEntries([id]);
+      await window.refreshNotePage?.([id]);
+    };
+    try {
+      await put(false)();
+      const short = words.length > 60 ? `${words.slice(0, 57).trimEnd()}…` : words.replace(/[.!]+$/, "");
+      offerUndo(`Opened “${short}” again`, `“${short}” is open again.`, put(true), put(false));
+    } catch (error) {
+      box.checked = true;
+      toast(error.message || voiceLine("failed", "open that again"), true);
+    }
+  }
+
+  renderMarkdown.tasks = { wire, note, card, box, keep, rebase, marksIn, told };
 })();

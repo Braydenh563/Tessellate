@@ -13,7 +13,7 @@ import re
 from sqlalchemy.orm import Session
 
 from tessellate.core import task_line
-from tessellate.ai import adapt_feeds, composer_gist, filing_certainty
+from tessellate.ai import adapt_feeds, composer_gist, filing_certainty, one_tick
 from tessellate.core import cjk
 from tessellate.core.content_hash import content_hash
 from tessellate.entry.schemas import (
@@ -49,6 +49,7 @@ def to_out(
     transcribed: bool | None = None,
     member: tuple[list[str], list[str]] | None = None,
     live_offers: set[int] | None = None,
+    done: dict[int, list[str]] | None = None,
 ) -> EntryOut:
     # Decrypted here if private and the vault is open, every read of a
     # note's text goes through this one helper.
@@ -95,6 +96,7 @@ def to_out(
             entry.ai_confidence, user_filed=bool(getattr(entry, "user_filed", False))
         ),
         filing_check=manager.needs_check(entry),
+        done_jobs=one_tick.done_in(session, entry, done),
         tag_suggest_off=bool(getattr(entry, "tag_suggest_off", False)),
         suggested_tags=(offered := _paced_tags(tag_suggestions.open_suggestions(entry))),
         suggested_tag_reasons=tag_reasons.reasons(content, offered),
@@ -208,6 +210,7 @@ def to_out_bulk(session: Session, entries: list, light: bool = False) -> list[En
     heard = provenance.transcribed_ids(session, ids)
     also_in, in_groups = memberships.bulk(session, entries)
     live_offers = set() if light else filing_offer.live_ids(session, entries)
+    done = one_tick.done_sentences(session, entries)
     rows = [
         to_out(
             session,
@@ -220,6 +223,7 @@ def to_out_bulk(session: Session, entries: list, light: bool = False) -> list[En
             transcribed=e.id in heard,
             member=(also_in.get(e.id, []), in_groups.get(e.id, [])),
             live_offers=live_offers,
+            done=done,
         )
         for e in entries
     ]
