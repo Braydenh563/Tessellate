@@ -59,7 +59,9 @@ def _kind_is_named(kind: query_answer.query_kinds.Kind, question: str) -> bool:
 
 
 def _whats_due(said: query_say.Said, question: str) -> bool:
-    """ "What's due tomorrow", which names no reminder: the notes hold dates too."""
+    """ "What's due tomorrow", which names no reminder: the notes hold dates too. "Do I have anything overdue" is yes or no."""
+    if said.plan.asks_any and said.found and said.found.total:
+        return False
     return said.plan.kind == "reminder" and bool(_DUE.search(question)) and not _OF_THOSE.search(question) and not _kind_is_named(query_answer.query_kinds.KINDS["reminder"], question)
 
 
@@ -190,12 +192,17 @@ def of_the_open_note(said: query_say.Said, question: str) -> bool:
 _ONE_OF_THE_LIST = re.compile(r"\W*(?:and |ok |so |what about |how about |tell me (?:more )?about )*(?:the )?(?:first|second|third|fourth|fifth|last|1st|2nd|3rd|4th|5th)(?: one)?\W*$", re.I)
 
 
+_LEFT_OF_IT = re.compile(r"\W*(?:and |so |ok )*how many (?:are|is) (?:still )?(?:left|remaining|to go|unticked|done|ticked)\W*$", re.I)
+
+
 def picks_from_the_composer(question: str, earlier: list[str], session, now) -> bool:  # noqa: ANN001
-    """ "The last one", after a list the composer wrote in an order of its own."""
-    if not earlier or not _ONE_OF_THE_LIST.match(question):
+    """ "The last one", after a list the composer wrote in an order of its own; "how many are left",
+    after a list of the ticks in a note."""
+    left = bool(_LEFT_OF_IT.match(question))
+    if not earlier or not (left or _ONE_OF_THE_LIST.match(question)):
         return False
     before = query_answer.answer(earlier[-1], session, now, earlier[:-1])
-    return isinstance(before, query_say.Said) and left_to_the_composer(before, earlier[-1])
+    return left and before is None or isinstance(before, query_say.Said) and left_to_the_composer(before, earlier[-1])
 
 
 def the_notes_say_more(said: query_say.Said, book: query_answer.query_kinds.Book) -> bool:
@@ -213,7 +220,7 @@ _SHOWN = re.compile(r"\W*(?:show|list|give)\b", re.I)
 
 def left_to_the_composer(said: query_say.Said, question: str, *, ask: bool = False) -> bool:
     """The questions the composer answers better than a table does. In the Ask box it has no list of its own to show."""
-    if ask and _SHOWN.match(question) and not said.plan.agg:
+    if ask and _SHOWN.match(question) and not said.plan.agg and not said.plan.limit:
         return False
     if said.plan.agg == "tell":
         return _told_of_one(said) or _goals_and_their_steps(said, question)

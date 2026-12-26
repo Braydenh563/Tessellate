@@ -297,3 +297,26 @@ def test_what_a_note_is_linked_to_comes_with_the_reasons_kept(book):
     link = next(x for x in book.query(EntryLink) if x.reason and x.source_entry_id in names and x.target_entry_id in names)
     said = query_answer.answer(f"what is {names[link.source_entry_id]} linked to", book, nb.NOW).text
     assert names[link.target_entry_id] in said and link.reason.rstrip(".") in said, said
+
+
+@pytest.mark.parametrize(("asked_for", "first", "last"), [
+    ("notes before 2026", None, "2025-12-31"), ("notes prior to 2026", None, "2025-12-31"), ("notes older than 2026", None, "2025-12-31"), ("notes after 2025", "2026-01-01", None),
+    ("notes until 2025", None, "2025-12-31"), ("notes older than june", None, "2026-05-31"), ("notes newer than september", "2026-10-01", None), ("notes after christmas", "2025-12-26", None),
+    ("notes after 2026", "2027-01-01", None),
+])
+def test_a_side_of_a_day_is_that_side_and_not_the_day(book, asked_for, first, last):
+    def day(row):
+        return row["created_at"].date().isoformat()
+
+    want = {r["id"] for r in query_kinds.book(book, nb.NOW).rows("note") if (first is None or day(r) >= first) and (last is None or day(r) <= last)}
+    assert {r["id"] for r in query_answer.answer(asked_for, book, nb.NOW).found.rows} == want
+
+
+def test_an_age_is_said_as_an_age(book):
+    assert "more than 2 weeks ago" in query_answer.answer("notes older than 2 weeks", book, nb.NOW).plain
+    assert "2000 words" in query_answer.answer("notes over 2000 words", book, nb.NOW).plain
+
+
+def test_due_by_a_day_holds_every_day_up_to_it(book):
+    due = {r["id"] for r in query_answer.answer("reminders due by friday", book, nb.NOW).found.rows}
+    assert {r["id"] for r in query_kinds.book(book, nb.NOW).rows("reminder") if not r["done"] and r["due_at"].date().isoformat() <= "2026-10-16"} == due and due

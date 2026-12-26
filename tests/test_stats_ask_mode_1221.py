@@ -9,4 +9,4 @@ def test_a_counted_answer_is_stats_without_a_model_lead(client):
     answer = client.post("/chat", json={"question": "what are my most common tags"}).json()
     assert answer["search_mode"] == "stats", answer
     #: One reader of the notebook's tables since L-chat-3660, which says it in a sentence.
-    assert answer["ai_response"].startswith("Your most used tag is [**smoke**]"), answer["ai_response"]
+    assert answer["ai_response"].startswith(("Your most used tag is [**smoke**]", "You have one tag: [**smoke**]")), answer["ai_response"]

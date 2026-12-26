@@ -18,6 +18,7 @@ from functools import lru_cache
 
 from tessellate.ai import question_noise, recognise_holidays, recognise_units, recognise_windows, spelling
 from tessellate.ai.query_kinds import KINDS, Book, Field, Kind, Part
+from tessellate.core import text_memo
 from tessellate.core.calendar_words import DAY_PARTS
 
 
@@ -152,6 +153,11 @@ _SAYS = re.compile(r"\b(?P<not>(?:(?:do|does|are|is|did) )?not |never )?(?:that 
 _ABOUT = re.compile(r"\b(?:about|regarding|concerning|to do with|related to|discuss\w*|refer\w*)\b")
 _LEAD = re.compile(r"^\W*(?:and |but |also |now |ok(?:ay)? |no[, ]+|nah[, ]+|actually |sorry |wait )*(?:i (?:meant|mean) |what about |how about |and |the |only |just )*")
 _GO_ON = re.compile(r"^\W*(?:and|what about|how about|now|no\b(?! \w+s\b)|i mean|i meant|only|just|which (?:one|of|is|ones)|out of|of (?:those|them|these)|actually|sorry|but|also|same|sort|order|group|split)\b|\b(?:those|them|these|that|it|ones?|they|the rest|others?)\b")
+#: The side of a day asked for, in the words `recognise_windows` holds for it: "older than June" is before it.
+_SIDES = (("before", r"from before|before"), ("until", r"until|till|up until|by"), ("after", r"after"), ("since", r"since"))
+_AGES = (("before", r"(?:prior|previous) to|(?:earlier|older) than"), ("until", r"no later than"), ("after", r"(?:later|newer|younger|more recent) than"))
+_NAMED_DAYS = rf"(?:(?:early |late |mid |last |this |next )?(?:{_MONTHS})\b|(?:19|20)\d\d\b|(?:last|this|next) (?:week|month|year)\b|\d{{1,2}}(?:st|nd|rd|th)? (?:of )?(?:{_MONTHS})\b|yesterday\b|(?:{recognise_holidays.HOLIDAY_NAMES}))"
+_SIDE = re.compile(r"\b(?<!day )(?<!days )(?<!week )(?<!weeks )(?<!month )(?<!months )(?<!year )(?<!years )(?:" + "|".join(f"(?P<{way}>{words})" for way, words in _SIDES) + r")(?: the)? $")
 _BEFORE_THAT = re.compile(r"\b(?:the )?(?P<unit>day|week|month|year) (?P<way>before|after)(?: that| it)?\b|\b(?:the )?(?P<other>previous|following|next) (?P<unit2>day|week|month|year)\b")
 
 #: Kinds in the order one is taken when none is named.
@@ -163,7 +169,7 @@ _A_NUMBER = re.compile(rf"(?<![\w-]){_NUM}")
 _MEASURED = ("number", "bytes", "ms", "names")
 
 
-@lru_cache(maxsize=4096)  # `re` keeps 512 for the whole app: a pattern made afresh for each question cost two seconds of it
+@text_memo.lru(maxsize=4096)  # `re` keeps 512 for the whole app: a pattern made afresh for each question cost two seconds of it
 def _word(text: str) -> re.Pattern[str]:
     return re.compile(rf"(?<![\w-]){text}(?![\w-])")
 
@@ -253,6 +259,10 @@ def _run_of_days(first: date, last: date, year: int) -> str:
 def _days_said(phrase: str, first: date, today: date) -> str:
     """ "this week", "on Tuesday", "last Christmas (2025)", "in December 2025": the days as an answer says them, with
     the year where a phrase that points back is of another one."""
+    if sided := re.fullmatch(rf"(before|after|since|until|by) ({recognise_holidays.HOLIDAY_NAMES})", phrase):
+        return f"{sided[1]} {sided[2].title()}"
+    if ago := re.fullmatch(r"(before|since) (?:an? )?((?:\S+ )?\w+) ago", phrase):
+        return f"more than {phrase.split(' ', 1)[1]}" if ago[1] == "before" else f"in the last {ago[2]}"
     if first.year != today.year and re.fullmatch(rf"last (?:month|{_MONTHS})", phrase):
         return f"in {first:%B %Y}"
     if pointed := re.fullmatch(rf"(last|next|this) ({recognise_holidays.HOLIDAY_NAMES})", phrase):
@@ -286,8 +296,16 @@ class _Reading:
     def add(self, key: str, op: str, value: object = None, said: str = "", *, first: bool = False) -> None:
         self.conds.append(Cond(key, op, value, said, first))
 
+    def _ages(self) -> None:
+        """ "Older than June", "newer than two weeks": the side of a day, before "older than" is read as a size."""
+        for way, words in _AGES:
+            lead = rf"\b(?:that (?:are|is) |which (?:are|is) )?(?:{words}) (?:the )?"
+            self.words.text = re.sub(rf"{lead}(?P<many>{_NUM}|an?) (?P<unit>days?|weeks?|months?|years?)\b(?! ago)", rf"{'since' if way == 'after' else way} \g<many> \g<unit> ago", self.words.text)
+            self.words.text = re.sub(rf"{lead}(?={_NAMED_DAYS})", f"{way} ", self.words.text)
+
     # -- the phrases, in the order they are read
     def read(self) -> Plan:
+        self._ages()
         for step in (self._quoted, self._linked_to, self._tagged, self._once, self._empty, self._undone, self._missing, self._compared, self._habits, self._spelt, self._dates, self._flags, self._negated, self._placed, self._says,
                      self._group, self._holding, self._average, self._ends, self._nouns, self._valued, self._figures, self._rest):
             step()
@@ -474,6 +492,9 @@ class _Reading:
             lead = self.words.text[:start]
             key = self._dated_by(lead)
             phrase = self._ahead_of(key, typed)
+            if (side := _SIDE.search(lead)) and (side.lastgroup != "until" or side[0] != "by " or key == self._due()):
+                lead, phrase = f"{lead[:side.start()]}", f"{side.lastgroup} {phrase}"
+            said_by = bool(side) and side[0].startswith("by ")
             if (span := self._span_of(key, phrase, lead)) is None:
                 continue
             if key in _IDLE and (idle := re.search(rf"\b(?:that |which )?(?:(?:i )?(?:have|did) not |have not been |not |never )(?:i |been )?(?:{_VERBS[key]})(?: for| in)? $", lead)):
@@ -487,7 +508,7 @@ class _Reading:
                 self.add(key, "month", (span[0], span[1]), f"with a birthday {said}")
                 continue
             told = {"due_at": "due ", "target_date": "due ", "done_at": "finished ", "updated_at": "changed ", "last_opened_at": "last opened ", "used_on": "used "}.get(key, _MADE.get(self.kind.key, "made") + " ")
-            self.add(key, "within", (span[0], span[1]), told + said)
+            self.add(key, "within", (span[0], span[1]), told + (said.replace("until ", "by ", 1) if said_by else said))
 
     def _ahead_of(self, key: str, phrase: str) -> str:
         """ "Due this week" asked at its end is the seven days ahead, and said as such (L-chat-484)."""
@@ -498,7 +519,10 @@ class _Reading:
         one = self.fields.get(key)
         if one is None or one.type != "date" and key not in ("birthday", "used_on") or phrase in ("recently", "lately") and lead.endswith("most "):
             return None
-        span = recognise_windows.span(phrase, self.book.now.date(), "future" if key == self._due() else "past")
+        ahead = key == self._due()
+        span = recognise_windows.span(phrase, self.book.now.date(), "future" if ahead else "past")
+        if span is None and phrase.startswith("after "):  # nothing is, and that is the answer
+            return next(((s[0], s[1]) for s in [recognise_windows.span(phrase, self.book.now.date(), "future")] if s), None)
         #: Nothing has been made on a day still to come: "how many notes will I write next month" is not a count.
         return None if span is None or key in _PAST and span[0] > self.book.now.date() else (span[0], span[1])
 
