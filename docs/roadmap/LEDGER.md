@@ -9,7 +9,7 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | Plan | Plan file open | LEDGER open | LEDGER partly | Owner calls | Needs hardware | Total for the session |
 | --- | --- | --- | --- | --- | --- | --- |
 | graph | 0 | 3 | 1 | 0 | 6 | 4 |
-| chat | 0 | 45 | 0 | 1 | 15 | 45 |
+| chat | 0 | 46 | 0 | 1 | 15 | 46 |
 | whiteboard | 0 | 3 | 0 | 0 | 2 | 3 |
 | documents | 0 | 4 | 0 | 0 | 2 | 4 |
 | mindmap | 0 | 8 | 0 | 0 | 4 | 8 |
@@ -17,7 +17,7 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | timeline | 0 | 4 | 0 | 0 | 1 | 4 |
 | world-class | 0 | 39 | 0 | 0 | 9 | 39 |
 | general | 0 | 99 | 1 | 0 | 18 | 100 |
-| all | 0 | 245 | 2 | 1 | 67 | 247 |
+| all | 0 | 246 | 2 | 1 | 67 | 248 |
 
 ## Dispatch
 
@@ -82,6 +82,7 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-chat-7735** `chat` open, M: Asked to ask the person first, a 7B answers for them instead of drawing the question. From w-realmodel-1226, Qwen2.5-7B Q4_K_M run of tests/test_chat_model_evals.py 2026-12-26. Evidence: 'Ask me whether to continue. The only option is Yes.' answered 'I'll go ahead and confirm that you want to continue': it consents for the person. 'I want to file my note under Work. Ask me which category' is answered in 0.1 s by the app with no question. ask_user called 0 of 2
 - [ ] **L-chat-7736** `chat` open, S: A sum answered by a model says the notes state it. From w-realmodel-1226, Qwen2.5-7B Q4_K_M run of tests/test_chat_model_evals.py 2026-12-26. Evidence: 'What is 15% of 240?' with a model: '36 ... Both the notes and the data directly state this', though no note says it. Check: a worked-out answer is said with no claim about notes
 - [ ] **L-chat-7737** `chat` open, S: Guide: What is a board? is answered from the PDF drop topic. From w-realmodel-1226, Qwen2.5-7B Q4_K_M run of tests/test_chat_model_evals.py 2026-12-26. Evidence: 'What is a board?' in the Guide with a model answers 'Board asks once. Where: A board, drop a PDF, or the Image button', the topic on dropping a PDF, not what a board is. Look at which help topic is picked
+- [ ] **L-chat-7738** `chat` open, S: With a model on, a question about your own notes that counts or prices something loses the note. From w-realmodel-1226, running app on Qwen2.5-7B Q4_K_M, keyword search, 2026-12-26. Evidence: ai/relevance.py _said wants over half the question's words in the note, and day, until, week, since and cost count as words: 'how much did the plumber cost' (note: 85 pounds) and 'how many days until the dentist' (note: 2027-01-21) kept 0 notes and were answered as general knowledge. tests/test_engine_routing_1114.py (dentist case) fails on it. Meaning search not checked.
 
 ## whiteboard
 - [ ] **L-whiteboard-180** `whiteboard` open, M: [low] Pan and zoom on a 250-topic map: one 68 ms task on a zoom's first step and 51 ms pan tasks remain at 4x CPU; a 300-item board's open is unmeasured since. From L-whiteboard-144 remainder, 2026-12-20. Evidence: mapperf.js traces at 4x, 250 topics, after 144: the first wheel step is one 68 ms task (a 15 ms style pass over 33 elements when the inverse zoom is published, plus hit test 6, paint 8, layerize 7); a pan's pointerdown dispatch is 27 ms and its frames carry a 15 to 17 ms style pass over 6 to 8 elements (worst task 51 ms). The 300-item board's 465 ms opening task and its pan were not measured again. Fix (the class): find what makes a style pass over a handful of elements cost 15 ms at 4x (selector or custom-property invalidation in the board's sheets), and split the board's open. Worker visual2 2026-12-21 (mapperf and wb300open at 4x, Perf 250 and 300 text items): the body MutationObserver's overlay, select and model-gate scans ran over every card an open adds, 94 ms of the open (CDP profile); they now skip `.wb-html-layer` and `.wb-svg-layer` records, and the open's longest task went from 534 to 803 ms (4 runs) to 458 to 587 ms (3 runs), tests/test_body_watch_skips_board_180.py. The zoom's first-step style pass is the cull uncovering about 20 items: a probe flipping `wb-culled` off 7 topics and 13 lines costs 22.7 ms at 4x (median of 12), of which 7.6 ms is the class flip alone (selector matching over the app's sheets, about 0.4 ms an element) and 15 ms the subtree styling `content-visibility: hidden` skipped. `visibility: hidden` for culled topics measured zoom median 101/89 to 86/84 ms at 250 but a tool switch at 500 topics (496 culled) 340 to 515-589 ms, so it was not taken. With the companion off the zoom trace has no other style pass over 9 ms. Left, an owner call: the open is still one task that builds all 300 cards (`renderWbObjects`, 164 ms) then lays them out in its frame (150 ms); splitting it means drawing a board progressively over several frames, which changes what an open shows first. Owner, 2026-12-26: "do whatever you think is best. Ill leave it to your judgement": no longer waits for them: hub A finds the cause of the 15 ms style pass, splits the board's open, and measures the 300-item board.
