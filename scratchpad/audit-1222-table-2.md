@@ -58,7 +58,7 @@ Id is the file and the finding's order in it. "fixed" means already fixed on thi
 | a3-27 | fixed | test_sketch_pad |
 | a3-28 | fixed | test_translate_sheet_once_1222 |
 | a3-29 | fixed | upload picture (CHANGELOG) |
-| a3-30 | larger | idea, part built: meetings-wrap.js; no empty-agenda, no-owner/date flags or "carry to next" |
+| a3-30 | larger | idea, part built: meetings-wrap.js wrap-up carries tasks to the next meeting; no empty-agenda or no-owner flags |
 | a3-31 | fixed | lockNow reloads the page (app.js) |
 | a3-32 | fixed | 07-whiteboard-misc.css; test_fab_keeps_off |
 | a3-33 | fixed | test_ux_1031_targets |
@@ -165,7 +165,7 @@ Id is the file and the finding's order in it. "fixed" means already fixed on thi
 | b3-42 | fixed | test_files_upload_copy_1222 |
 | b3-43 | fixed | test_task_lines |
 | b3-44 | fixed | test_lock_setup_note_short_ui4 |
-| b3-45 | larger | idea, not built: meetings.js template lists nothing still open with the attendees |
+| b3-45 | larger | idea, not built: New meeting lists nothing still open with those people (meetings.js) |
 | b3-46 | fixed | status-hide.css gives the hidden bar its own height |
 | b3-47 | fixed | test_timeline_table_today |
 | b3-48 | fixed | forced-colors-lazy.css; test_forced_colors_s15 |
