@@ -52,14 +52,17 @@ def _shifted(low: str, _today: datetime.date) -> str | None:
     read = _minutes(clocks[0].groups())
     if not read or re.search(r"\b(?:remind|meeting|appointment|alarm)\b", low):
         return None
-    start, style = read
-    back = (way["way"] or way["way2"]) in ("minus", "less", "before", "take away")
-    end = round(start - took[0] if back else start + took[0])
+    return _moved_on(*read, took[0], (way["way"] or way["way2"]) in ("minus", "less", "before", "take away"))
+
+
+def _moved_on(start: int, style: str, by: float, back: bool) -> str | None:
+    """The clock time so many minutes on, or back."""
+    end = round(start - by if back else start + by)
     day = ", the next day" if end >= 1440 else ", the day before" if end < 0 else ""
     if not style and not 0 <= end < 1440:
         return None
     shown = _clock_said(end, style or "24")
-    return f"**{shown}**{day}. {_clock_said(start, style or '24')} {'−' if back else '+'} {lasting(took[0])}."
+    return f"**{shown}**{day}. {_clock_said(start, style or '24')} {'−' if back else '+'} {lasting(by)}."
 
 
 # --- ages ----------------------------------------------------------------------------------

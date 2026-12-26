@@ -19,7 +19,7 @@ from itertools import pairwise
 from typing import TYPE_CHECKING
 from urllib.parse import unquote, urlsplit
 
-from tessellate.ai import common_words, common_words_more, note_rank, tools, toolwords
+from tessellate.ai import common_words, note_rank, tools, toolwords
 from tessellate.ai.agent_policy import _ADDRESS, _OUTBOUND_TOOLS, _bare_host, _page_key
 from tessellate.core import cjk
 from tessellate.search.query import STOPWORDS
@@ -37,7 +37,7 @@ _STRETCH = re.compile(r"[^\W_]+(?:[^\w\s]|_|[^\W_])*[^\W_]")
 _YEAR = re.compile(r"(?:19|20)\d\d")
 #: One unbroken run this long in an address nobody typed is not a word on a page: it is where text goes encoded.
 _OPAQUE = re.compile(r"[^\W_]{16,}")
-_ORDINARY = common_words.WORDS | common_words_more.MORE | STOPWORDS
+_ORDINARY = common_words.ordinary() | STOPWORDS
 
 
 def _fold(text: str) -> str:

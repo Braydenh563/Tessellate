@@ -23,6 +23,12 @@ _WHATEVER = frozenset({"urgent", "reword", "feeling"})
 _LATER = frozenset({"article", "near", "sides", "vague", "cannot"})
 
 
+def _answered_by(rows: list, words: list[str], sides: list[list[str]], general: composer_general.General) -> bool:
+    """A pair is theirs when one note weighs both: a note called "Coffee" does not settle tea or coffee."""
+    both = {w for side in sides for w in side} if general.kind == "sides" else set(words)
+    return any(_settles(row.content or "", words, both, general) or len(sides) > 1 and _weighs(row.content or "", both) for row in rows)
+
+
 def _own_notes(session, general: composer_general.General) -> tuple[bool, list]:  # noqa: ANN001
     """(whether the notes answer this better, the notes that only mention it)."""
     if general.kind not in _NOTES_COULD:
@@ -34,9 +40,7 @@ def _own_notes(session, general: composer_general.General) -> tuple[bool, list]:
         rows = _holding(session, words)
         named.append(bool(rows))
         held += rows
-        #: A pair is theirs when one note weighs both: a note called "Coffee" does not settle tea or coffee.
-        both = {w for side in sides for w in side} if general.kind == "sides" else set(words)
-        if any(_settles(row.content or "", words, both, general) or len(sides) > 1 and _weighs(row.content or "", both) for row in rows):
+        if _answered_by(rows, words, sides, general):
             return True, held[:2]
     return general.loose and any(named) or _each_a_note(sides, held), held[:2]
 

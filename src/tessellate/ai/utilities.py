@@ -48,9 +48,9 @@ from tessellate.core.calendar_words import MONTHS, MONTHS_SHORT_LOWER, WEEKDAYS,
 #: name -> (dimension, size in the dimension's base unit, the name said): the
 #: recogniser's table (CHAT_PLAN decision 46), so a unit the chips read is a
 #: unit this converts.
-_UNITS = recognise_units.UNITS
+UNITS = recognise_units.UNITS
 
-_UNIT_NAMES = "|".join(sorted((re.escape(n) for n in _UNITS), key=len, reverse=True))
+_UNIT_NAMES = "|".join(sorted((re.escape(n) for n in UNITS), key=len, reverse=True))
 NUMBER = r"(-?\d+(?:[.,]\d+)?)"
 #: What a person puts before a conversion: "what is 7000 km in miles" was a web
 #: search while "7000 km in miles" was worked out (INBOX 1550).
@@ -171,7 +171,7 @@ _METRIC_ML = {"cups": 250, "tablespoons": 15, "teaspoons": 5}
 def _also(value: float, a: tuple, b: tuple) -> tuple[str, str]:
     """(more of the answer, more on how it was read): stones with their pounds, the other cup, the other gigabyte."""
     if b[2] == "stone" and a[2] not in ("stone", "pounds"):
-        stones, pounds = divmod(round(value * a[1] / _UNITS["lb"][1], 1), 14)
+        stones, pounds = divmod(round(value * a[1] / UNITS["lb"][1], 1), 14)
         return f", or {_said(stones)} st {_said(round(pounds, 1))} lb", ""
     if a[2] in _METRIC_ML and b[2] == "millilitres":
         return "", f" That is the US size; metric {a[2]} of {_METRIC_ML[a[2]]} ml make {_said(value * _METRIC_ML[a[2]])} ml."
@@ -194,7 +194,7 @@ def _convert(text: str) -> list[tuple] | None:
             dst, raw, src = match.group(1), match.group(2) or "1", match.group(3)
         else:
             raw, src, dst = match.group(1), match.group(2), match.group(3)
-        a, b = _UNITS[src.lower()] if src.lower() in _UNITS else _UNITS[src], _UNITS[dst.lower()] if dst.lower() in _UNITS else _UNITS[dst]
+        a, b = UNITS[src.lower()] if src.lower() in UNITS else UNITS[src], UNITS[dst.lower()] if dst.lower() in UNITS else UNITS[dst]
         if "tons" in (a[2], b[2]):
             return [("computed", "A ton is three different weights: metric tonnes (1,000 kg), US short tons (907 kg) or UK long tons (1,016 kg). Which one do you mean?")]
         if a[0] != b[0]:
@@ -531,7 +531,7 @@ def _utility_words() -> frozenset[str]:
             "flip toss coin heads tails pick choose random number between percent calculate "
             "translate until days".split()
         )
-        words.update(n.lower() for n in [*_UNITS, *_CURRENCY_NAMES] if n.isalpha() and len(n) >= 3)
+        words.update(n.lower() for n in [*UNITS, *_CURRENCY_NAMES] if n.isalpha() and len(n) >= 3)
         _UTILITY_WORDS.append(frozenset(words))
     return _UTILITY_WORDS[0]
 

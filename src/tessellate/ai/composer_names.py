@@ -8,7 +8,7 @@ from __future__ import annotations
 
 
 from tessellate.core import first_line
-from tessellate.ai import common_words, common_words_more, question_noise, typo_context
+from tessellate.ai import common_words, question_noise, typo_context
 from tessellate.core.lazyre import lazy_compile
 
 #: A word after one of these (or the last word) can be the subject asked about.
@@ -19,7 +19,7 @@ _LOWER = lazy_compile(r"\b[a-z]{3,}\b")
 
 
 #: Everyday English: a capital on one of these, at the start of a sentence, is only its place.
-_ORDINARY = common_words.WORDS | common_words_more.MORE
+_ORDINARY = common_words.ordinary()
 
 
 def _opens_a_sentence(text: str, at: int) -> bool:

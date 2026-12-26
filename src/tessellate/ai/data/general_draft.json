@@ -3778,7 +3778,7 @@
     ]
    ],
    "use": "Change the address and file name.",
-   "code": "from urllib.request import urlretrieve\n\nurlretrieve(\"https://example.com/photo.jpg\", \"photo.jpg\")"
+   "code": "from pathlib import Path\nfrom urllib.request import urlopen\n\nwith urlopen(\"https://example.com/photo.jpg\", timeout=30) as page:\n    Path(\"photo.jpg\").write_bytes(page.read())"
   },
   {
    "lang": "python",
@@ -3818,7 +3818,7 @@
     ]
    ],
    "use": "Change the two names.",
-   "code": "import shutil\n\nshutil.copy(\"source.txt\", \"copy.txt\")"
+   "code": "import shutil\n\nshutil.copy(\"notes.txt\", \"copy.txt\")"
   },
   {
    "lang": "python",

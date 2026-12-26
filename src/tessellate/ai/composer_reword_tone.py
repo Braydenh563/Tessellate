@@ -5,8 +5,10 @@ from __future__ import annotations
 import re
 
 from tessellate.ai import composer_reword as base
+from tessellate.core.calendar_words import MONTHS_LOWER, WEEKDAY_ALT_LOWER
 
-_CALENDAR = r"monday|tuesday|wednesday|thursday|friday|saturday|sunday|january|february|april|june|july|august|september|october|november|december|christmas|easter"
+#: "may" and "march" are words of their own.
+_CALENDAR = "|".join((WEEKDAY_ALT_LOWER, *(m for m in MONTHS_LOWER if m not in ("march", "may")), "christmas", "easter"))
 
 
 def _dated(text: str) -> str:

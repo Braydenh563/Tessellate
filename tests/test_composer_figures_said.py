@@ -203,7 +203,7 @@ def test_figure_question_is_answered(ask: str, bold: str, also: list[str]) -> No
     assert found and bold in found[1], made.text
     for said in also:
         assert said in made.text, made.text
-    assert "—" not in made.text and "!" not in made.text
+    assert "\u2014" not in made.text and "!" not in made.text
 
 
 @pytest.mark.parametrize("ask", NOT_OURS)

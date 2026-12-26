@@ -13,6 +13,8 @@ speller starts, so a name or a term of the person's is never "corrected".
 
 from __future__ import annotations
 
+import functools
+
 WORDS: frozenset[str] = frozenset(
     """
 a able about insane above accept access account across act action active actual add address admin after afternoon again
@@ -302,3 +304,11 @@ NAME_TOO = frozenset(
     "amber ruby daisy ivy holly iris violet summer autumn carol victor ray dean earl max sandy penny ginger jade pearl "
     "heather robin martin jean gene tony guy christian mason tyler hunter cooper carter parker taylor baker".split()
 )
+
+
+@functools.lru_cache(maxsize=1)
+def ordinary() -> frozenset[str]:
+    """Every word of the language the app knows, this list and the longer one: what a name is told apart from."""
+    from tessellate.ai.common_words_more import MORE
+
+    return WORDS | MORE

@@ -7,9 +7,8 @@ import functools
 import re
 from fractions import Fraction
 
-from tessellate.ai import composer_known, units_said, utilities
+from tessellate.ai import composer_known, realise, utilities
 from tessellate.ai.composer_figures_words import N, figures, mixed, only, say
-from tessellate.ai.recognise_units import UNITS
 
 # --- gas marks -------------------------------------------------------------------------
 
@@ -47,7 +46,7 @@ def _gas(low: str) -> str | None:
 
 # --- units -----------------------------------------------------------------------------
 
-_NAMES = "|".join(sorted((re.escape(n) for n in UNITS), key=len, reverse=True))
+_NAMES = "|".join(sorted((re.escape(n) for n in utilities.UNITS), key=len, reverse=True))
 _FILLER = re.compile(r"^(?:(?:so|ok|okay|hey|and|then|also|can you|could you|tell me|convert|change|what(?:'s| is| are)?|whats|how much is|how (?:tall|long|heavy|far|big) is|i(?:'m| am)?|i weigh|i'm) )+")
 _TO = re.compile(rf"^{N} ?({_NAMES}) (?:to|into|in|as|is how many|equals how many|is what in) (?:a |an )?(.+)$")
 _HOW_MANY = re.compile(rf"^how many ({_NAMES}) (?:are |is |make |makes )?(?:there )?(?:in|is|are|make|makes|equals?) (?:a |an )?(?:{N} ?)?({_NAMES})$")
@@ -66,26 +65,26 @@ def _units(low: str) -> str | None:
     if found := _TO.match(asked):
         return _one_way(float(found[1]), found[2], found[3])
     if (found := _PAIR.match(asked)) and found[4]:
-        a, c, b = UNITS[found[2]], UNITS[found[4]], UNITS.get(found[5])
+        a, c, b = utilities.UNITS[found[2]], utilities.UNITS[found[4]], utilities.UNITS.get(found[5])
         if not b or not a[0] == c[0] == b[0] or a[0] == "temperature":
             return None
         metric = float(found[1]) * a[1] + float(found[3]) * c[1]
         result = metric / b[1]
-        return f"**{say(result)} {units_said._one(result, b[2])}**. {found[1]} {found[2]} {found[3]} {found[4]} added together, then converted."
+        return f"**{say(result)} {utilities._one(result, b[2])}**. {found[1]} {found[2]} {found[3]} {found[4]} added together, then converted."
     return None
 
 
 def _one_way(value: float, source: str, target: str) -> str | None:
-    a = UNITS.get(source)
+    a = utilities.UNITS.get(source)
     if compound := re.match(rf"^({_NAMES}) (?:and|&) ({_NAMES})$", target):
-        return _two_parts(value, a, UNITS[compound[1]], UNITS[compound[2]])
-    b = UNITS.get(target)
+        return _two_parts(value, a, utilities.UNITS[compound[1]], utilities.UNITS[compound[2]])
+    b = utilities.UNITS.get(target)
     if b and b[2] == "stone" and a and a[0] == "mass" and a[2] not in ("stone", "pounds"):
-        return _two_parts(value, a, b, UNITS["lb"])
+        return _two_parts(value, a, b, utilities.UNITS["lb"])
     if not a or not b or a[0] != b[0] or "tons" in (a[2], b[2]) or a == b:
         return None
     result = _converted(value, a, b)
-    given, got = f"{say(value)} {units_said._one(value, a[2])}", f"{units_said._said(result)} {units_said._one(result, b[2])}"
+    given, got = f"{say(value)} {utilities._one(value, a[2])}", f"{utilities._said(result)} {utilities._one(result, b[2])}"
     return f"**{got}**. {_working(value, a, b, given)}"
 
 
@@ -94,7 +93,7 @@ def _working(value: float, a: tuple, b: tuple, given: str) -> str:
         steps = {("°F", "°C"): f"({say(value)} − 32) × 5 ÷ 9", ("°C", "°F"): f"{say(value)} × 9 ÷ 5 + 32", ("°C", "K"): f"{say(value)} + 273.15", ("K", "°C"): f"{say(value)} − 273.15"}
         return f"{steps.get((a[2], b[2]), given)}."
     factor = a[1] / b[1]
-    said = f"1 {units_said._one(1, a[2])} is {factor:,.6g} {units_said._one(factor, b[2])}" if factor >= 1 else f"1 {units_said._one(1, b[2])} is {1 / factor:,.6g} {units_said._one(1 / factor, a[2])}"
+    said = f"1 {utilities._one(1, a[2])} is {factor:,.6g} {utilities._one(factor, b[2])}" if factor >= 1 else f"1 {utilities._one(1, b[2])} is {1 / factor:,.6g} {utilities._one(1 / factor, a[2])}"
     if a[0] == "data" and (a[1] >= 1000 or b[1] >= 1000) and "bytes" in a[2] + b[2] and factor not in (1, 8):
         said += " (some systems count 1,024)"
     return f"{said}."
@@ -108,8 +107,8 @@ def _two_parts(value: float, a: tuple | None, big: tuple, small: tuple) -> str |
     short_big, short_small, per = split
     total = round(value * a[1] / small[1], 1)
     whole, rest = divmod(total, per)
-    given = f"{say(value)} {units_said._one(value, a[2])}"
-    return f"**{say(whole)} {short_big} {say(round(rest, 1))} {short_small}**. {given} is {total:,.1f} {small[2]}, and {per} make one {units_said._one(1, big[2])}."
+    given = f"{say(value)} {utilities._one(value, a[2])}"
+    return f"**{say(whole)} {short_big} {say(round(rest, 1))} {short_small}**. {given} is {total:,.1f} {small[2]}, and {per} make one {utilities._one(1, big[2])}."
 
 
 # --- a recipe for more or fewer --------------------------------------------------------
@@ -162,8 +161,7 @@ def _scaled(items: str, by: Fraction, how: str) -> str | None:
         made.append(" ".join(p for p in (shown, unit, name) if p))
     if not made:
         return None
-    listed = made[0] if len(made) == 1 else ", ".join(made[:-1]) + " and " + made[-1]
-    return f"**{listed}**. That is {how}."
+    return f"**{realise.join_items(made)}**. That is {how}."
 
 
 def answer(low: str, _today: datetime.date) -> str | None:

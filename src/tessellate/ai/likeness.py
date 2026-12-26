@@ -40,6 +40,15 @@ _WANTS = (("safe", r"\b(?:is|are) (?:it|they) (?:safe|dangerous)\b"), ("name", r
 _FIXED = frozenset("north south east west northern southern eastern western left right before after first last more less most least more fewer hot cold high low big small male female boy girl man woman husband wife son daughter buy sell win lose lost won pass fail passed failed start stop begin end without open close".split())
 
 
+#: What is made once from the table and takes a moment: made after the unlock (`warm_reads`), so no first question waits for it.
+WARMED: list = []
+
+
+def warm() -> None:
+    for make in WARMED:
+        make()
+
+
 @functools.lru_cache(maxsize=1)
 def _table() -> tuple[dict[str, int], np.ndarray]:
     """The words and their rows; none when the file is missing or damaged, and then nothing is alike."""

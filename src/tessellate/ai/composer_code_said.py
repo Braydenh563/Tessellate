@@ -10,6 +10,7 @@ from __future__ import annotations
 import re
 
 from tessellate.ai.composer_draft_letters import Ask
+from tessellate.core.calendar_words import DAYS_IN
 
 _SHEET = re.compile(r"\b(?:excel|spreadsheets?|google sheets?|sheets|formula|numbers app|libreoffice|calc)\b")
 _NEVER = re.compile(r"\b(?:python|pandas|sql|javascript|my notes?|notebook)\b")
@@ -90,7 +91,11 @@ def _summed(low: str) -> str | None:
         return None
     if made := _with_worth(low, does) or _with_condition(low, does):
         return made
-    letters = _letters(low)
+    return _over_a_block(low, does, _letters(low))
+
+
+def _over_a_block(low: str, does: tuple[str, str, str], letters: list[str]) -> str | None:
+    """The sum over a whole column, or over the cells named by their corners."""
     if not letters and re.search(r"\b(?:a|the|my|whole|entire) (?:\w+ )?column\b", low) and not re.search(r"\b(?:if|where|only|that|which|when)\b", low):
         made = _summed(f"{low} column b")
         return made and made.replace("\n\nIt works", " Change B to the letter of your column.\n\nIt works")
@@ -99,15 +104,20 @@ def _summed(low: str) -> str | None:
     if not area:
         return None
     if does[1] == "COUNT":
-        if re.search(r"\b(?:unique|different|distinct)\b", low):
-            return _fenced(f"=COUNTA(UNIQUE({area}))", f"It counts each different value in {area} once. A blank cell counts as one more, so give it the exact rows if there are gaps.")
-        if re.search(r"\b(?:not|n'?t|non)[ -]?(?:empty|blank)\b|\bfilled\b|\bhave (?:something|anything|text|a value)\b", low):
-            return _fenced(f"=COUNTA({area})", f"It counts every cell in {area} that has anything in it. `COUNT` would count numbers only, and `COUNTBLANK` the empty ones.")
-        if re.search(r"\b(?:empty|blank)\b", low):
-            return _fenced(f"=COUNTBLANK({area})", f"It counts the empty cells in {area}. Give it exact rows, such as {area[0]}2:{area[0]}100, or it counts to the end of the sheet.")
-        return _fenced(f"=COUNTA({area})", f"It counts every cell in {area} that isn't empty; use `COUNT` for numbers only.")
+        return _counted(low, area)
     verb = {"SUM": "adds up", "AVERAGE": "averages", "MAX": "finds the largest number in", "MIN": "finds the smallest number in"}[does[1]]
     return _fenced(f"={does[1]}({area})", f"It {verb} {area}. Put it in a cell outside that column, or it would count itself.")
+
+
+def _counted(low: str, area: str) -> str:
+    """Which cells are to be counted: every one that is filled, the blank ones, or each value once."""
+    if re.search(r"\b(?:unique|different|distinct)\b", low):
+        return _fenced(f"=COUNTA(UNIQUE({area}))", f"It counts each different value in {area} once. A blank cell counts as one more, so give it the exact rows if there are gaps.")
+    if re.search(r"\b(?:not|n'?t|non)[ -]?(?:empty|blank)\b|\bfilled\b|\bhave (?:something|anything|text|a value)\b", low):
+        return _fenced(f"=COUNTA({area})", f"It counts every cell in {area} that has anything in it. `COUNT` would count numbers only, and `COUNTBLANK` the empty ones.")
+    if re.search(r"\b(?:empty|blank)\b", low):
+        return _fenced(f"=COUNTBLANK({area})", f"It counts the empty cells in {area}. Give it exact rows, such as {area[0]}2:{area[0]}100, or it counts to the end of the sheet.")
+    return _fenced(f"=COUNTA({area})", f"It counts every cell in {area} that isn't empty; use `COUNT` for numbers only.")
 
 
 def _joined(low: str, cells: list[str]) -> str | None:
@@ -168,14 +178,13 @@ _SIZE = re.compile(r"\b(?P<way>bigger|larger|over|more|above|smaller|under|less|
 _ENDING = re.compile(r"(?<!\w)(?:\*?\.)([a-z0-9]{1,5})\b|\b(pdf|jpe?g|png|txt|csv|log|mp[34]|zip|py|js|html|json|md) files?\b")
 _FOLDER = re.compile(r"(?<!\w)(~?/[\w./-]+|~)(?!\w)|\bin (?:my |the )?(downloads|documents|desktop|pictures|home) folder\b")
 _NUMBERS = {"a": 1, "an": 1, "one": 1, "two": 2, "three": 3, "six": 6}
-_DAYS = {"day": 1, "week": 7, "month": 30, "year": 365}
 
 
 def _aged(found: re.Match) -> tuple[str, str]:
     n = int(found["n"]) if (found["n"] or "").isdigit() else _NUMBERS.get(found["n"] or "one", 1)
     old = re.match(r"older|not|over|more", found["way"])
     sign, unit = "+" if old else "-", found["unit"]
-    test = f"-mmin {sign}{n * (60 if unit == 'hour' else 1)}" if unit in ("minute", "hour") else f"-mtime {sign}{n * _DAYS[unit]}"
+    test = f"-mmin {sign}{n * (60 if unit == 'hour' else 1)}" if unit in ("minute", "hour") else f"-mtime {sign}{n * DAYS_IN[unit]}"
     return test, f"`{test}` is last changed {'more' if old else 'less'} than {n} {unit}{'s' * (n != 1)} ago"
 
 
@@ -183,6 +192,27 @@ def files(low: str) -> str | None:
     """A `find` command for the ending, age, size and folder that were named."""
     if not _SHELL.search(low) or not _FIND.search(low) or re.search(r"\b(?:powershell|windows|cmd)\b", low):
         return None
+    tests, told = _tests(low)
+    if not tests:
+        return None
+    where = _FOLDER.search(low)
+    folder = "." if not where else where[1] or ("~" if where[2] == "home" else f"~/{where[2].capitalize()}")
+    line = f"find {folder} -type f {' '.join(tests)}"
+    here = "`.` is the folder you are in, and everything below it" if folder == "." else f"It looks in {folder} and everything below it"
+    return _run(low, line, f"{here}; {', '.join(told)}.")
+
+
+def _run(low: str, line: str, told: str) -> str:
+    """The command on its own, or with what is to be done to the files it finds."""
+    if re.search(r"\b(?:delete|remove)\b", low):
+        return f"```bash\n{line}          # look first\n{line} -delete  # then remove them\n```\n\n{told} Run the first line and read the list, because a deleted file doesn't go to the bin."
+    if re.search(r"\b(?:count|how many)\b", low):
+        return f"```bash\n{line} | wc -l\n```\n\n{told} `wc -l` counts the lines, one a file."
+    return f"```bash\n{line}\n```\n\n{told} Add `-ls` to see sizes and dates, or `-delete` once the list is right."
+
+
+def _tests(low: str) -> tuple[list[str], list[str]]:
+    """What the files must be, as `find` writes it, and each in words."""
     tests, told = [], []
     if ending := _ENDING.search(low):
         tests.append(f'-name "*.{ending[1] or ending[2]}"')
@@ -198,17 +228,7 @@ def files(low: str) -> str | None:
     if re.search(r"\bempty\b", low):
         tests.append("-empty")
         told.append("`-empty` is nothing inside")
-    if not tests:
-        return None
-    where = _FOLDER.search(low)
-    folder = "." if not where else where[1] or ("~" if where[2] == "home" else f"~/{where[2].capitalize()}")
-    line = f"find {folder} -type f {' '.join(tests)}"
-    here = "`.` is the folder you are in, and everything below it" if folder == "." else f"It looks in {folder} and everything below it"
-    if re.search(r"\b(?:delete|remove)\b", low):
-        return f"```bash\n{line}          # look first\n{line} -delete  # then remove them\n```\n\n{here}; {', '.join(told)}. Run the first line and read the list, because a deleted file doesn't go to the bin."
-    if re.search(r"\b(?:count|how many)\b", low):
-        return f"```bash\n{line} | wc -l\n```\n\n{here}; {', '.join(told)}. `wc -l` counts the lines, one a file."
-    return f"```bash\n{line}\n```\n\n{here}; {', '.join(told)}. Add `-ls` to see sizes and dates, or `-delete` once the list is right."
+    return tests, told
 
 
 # --- styles ----------------------------------------------------------------------------
@@ -234,26 +254,37 @@ _STATES = ((r"\b(?:hover(?:ed|ing|s)?|mouse (?:is )?over|mouseover|point(?:ing|e
 _THINGS = ((r"\bbuttons?\b", "button"), (r"\blinks?\b", "a"), (r"\b(?:images?|pictures?|photos?)\b", "img"), (r"\b(?:headings?|titles?)\b", "h1"), (r"\bparagraphs?\b", "p"), (r"\brows?\b", "tr"), (r"\b(?:inputs?|text box(?:es)?)\b", "input"), (r"\b(?:list )?items?\b", "li"), (r"\b(?:card|box|div)s?\b", ".box"))
 
 
-def style(low: str) -> str | None:
-    """A CSS rule for the look, the thing and the state that were named."""
-    if not re.search(r"\bcss\b|\bstylesheet\b", low) or re.search(r"\b(?:what is|what does|what are|explain|difference|vs)\b", low):
-        return None
+def _looks(low: str) -> list[str]:
+    """A line of CSS for each look that was said."""
     lines = [rule for words, rule in _STYLES if re.search(words, low)]
     if any(rule == "text-decoration: none;" for rule in lines):
         lines = [rule for rule in lines if rule != "text-decoration: underline;"]
     if colour := re.search(rf"\b(?P<behind>(?:background|bg)(?: colou?r)?\b.*?)?\b(?P<name>(?:(?:light|dark) ?)?(?:{_COLOURS}))\b(?P<after> background)?", low):
         on_all = colour["behind"] or colour["after"] or re.search(r"\b(?:rows?|lines?)\b", low) and not re.search(r"\btext\b", low)
         lines.append(f"{'background-color' if on_all else 'color'}: {colour['name'].replace(' ', '')};")
+    return lines
+
+
+def _where_it_goes(thing: str, state: str, bold: bool) -> str:
+    told = f"Put `class=\"{thing[1:]}\"` on the element, or change `{thing}` to the one you mean." if thing.startswith(".") else f"This is for every `{thing}` on the page; use a class of your own for just one."
+    if bold and state == ":hover":
+        told += " Bold letters are wider, so the text beside it may shift a little."
+    if state == ":hover":
+        told += f"\n\nTo ease into it, put `transition: all 0.2s;` on `{thing}` itself."
+    return told
+
+
+def style(low: str) -> str | None:
+    """A CSS rule for the look, the thing and the state that were named."""
+    if not re.search(r"\bcss\b|\bstylesheet\b", low) or re.search(r"\b(?:what is|what does|what are|explain|difference|vs)\b", low):
+        return None
+    lines = _looks(low)
     state = next((s for words, s in _STATES if re.search(words, low)), "")
     if not lines or not state and len(low.split()) > 14:
         return None
     thing = next((t for words, t in _THINGS if re.search(words, low)), ".text")
     body = "\n".join(f"  {line}" for line in lines)
-    told = f"Put `class=\"{thing[1:]}\"` on the element, or change `{thing}` to the one you mean." if thing.startswith(".") else f"This is for every `{thing}` on the page; use a class of your own for just one."
-    if "font-weight: bold;" in lines and state == ":hover":
-        told += " Bold letters are wider, so the text beside it may shift a little."
-    if state == ":hover":
-        told += f"\n\nTo ease into it, put `transition: all 0.2s;` on `{thing}` itself."
+    told = _where_it_goes(thing, state, "font-weight: bold;" in lines)
     return f"```css\n{thing}{state} {{\n{body}\n}}\n```\n\n{told}"
 
 

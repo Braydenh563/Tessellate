@@ -10,7 +10,7 @@ _GOING = r"(?:going|coming|doing|being|getting|making|taking|leaving|trying|look
 _BASE = r"(?:go|be|see|get|do|make|take|come|have|say|know|find|give|buy|use|leave|try|help|ask|tell|keep|meet|eat|play|read|write)"
 _THINGS = r"(?:keys?|phone|bag|car|house|money|bill|meal|wallet|coat|shoes|work|own|mind|job|seat|ticket|turn|food|room|dog|cat|kids|name|email|order|way|time|friends?|family|flat|team)"
 
-#: (pattern, the word to put, ) — the group "w" is the word that is wrong.
+#: (pattern, the word to put): the group "w" is the word that is wrong.
 _RULES: tuple[tuple[re.Pattern, str], ...] = tuple((re.compile(p, re.I), right) for p, right in (
     (rf"\b(?P<w>your)\b(?= {_GOING}\b(?! \w+ (?:is|was|are)\b))", "you're"),
     (rf"\b(?:loose|lose|lost|leave|bring|take|need|forget|find|have|get|for|with|of|in|on) (?P<w>you)\b(?= {_THINGS}\b)", "your"),

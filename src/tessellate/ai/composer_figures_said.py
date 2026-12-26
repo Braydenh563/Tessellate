@@ -135,8 +135,8 @@ def _per_gallon(distance: float, unit: str, used: float, litres: bool) -> str | 
         return None
     if not litres:
         return f"**{distance / used:.1f} mpg**. {say(distance)} miles ÷ {say(used)} gallons."
-    uk, us = (distance / (used / kitchen.UNITS[name][1]) for name in ("uk gallon", "us gallon"))
-    return f"**{uk:.1f} mpg** in UK gallons, {us:.1f} with US ones. {say(used)} litres is {used / kitchen.UNITS['uk gallon'][1]:.2f} UK gallons."
+    uk, us = (distance / (used / utilities.UNITS[name][1]) for name in ("uk gallon", "us gallon"))
+    return f"**{uk:.1f} mpg** in UK gallons, {us:.1f} with US ones. {say(used)} litres is {used / utilities.UNITS['uk gallon'][1]:.2f} UK gallons."
 
 
 _PERIODS = {"hour": 0, "day": 0, "week": 52, "fortnight": 26, "month": 12, "year": 1}
@@ -182,7 +182,7 @@ _PER = re.compile(rf"\b(?:per|a|an|each|for each|for every) (?:(\d+) ?)?{_MEASUR
 
 def _size(amount: float, unit: str) -> tuple[str, float]:
     """(mass or volume, the amount in grams or millilitres), from the app's own unit table."""
-    dimension, size, _name = kitchen.UNITS[unit]
+    dimension, size, _name = utilities.UNITS[unit]
     return dimension, amount * size * 1000
 
 
@@ -374,16 +374,26 @@ def _two_numbers(low: str) -> str | None:
 _TERM = re.compile(r"(?<![\w.])(\d+(?:\.\d+)?)?x(?![a-z])|(?<![\w.])(\d+(?:\.\d+)?)(?![\w.])")
 
 
+def _terms(said: str) -> list[tuple[float, float]]:
+    """How many x, or how many degrees, each angle is."""
+    return [(float(k or 1), 0.0) if not n else (0.0, float(n)) for k, n in (m.groups() for m in _TERM.finditer(said))]
+
+
+def _third_angle(low: str, two: list[float]) -> str | None:
+    if len(two) != 2 or sum(two) >= 180 or not re.search(r"\b(?:third|3rd|other|last|missing)\b", low):
+        return None
+    return f"**{say(180 - sum(two))} degrees**. The angles of a triangle come to 180, less {' and '.join(map(say, two))}."
+
+
 def _triangle(low: str) -> str | None:
     """"angles of a triangle are x, 2x and 3x": they come to 180."""
     if "angle" not in low or "triangle" not in low or re.search(r"\b(?:right|isosceles|exterior|equilateral|area|side)\b", low):
         return None
     asked = re.sub(r"\b(?:what is|whats|what's|find|solve for|work out|value of) x\b|\b(?:two|three|2|3) angles\b|\b(?:third|3rd)\b", " ", low)
-    terms = [(float(k or 1), 0.0) if not n else (0.0, float(n)) for k, n in (m.groups() for m in _TERM.finditer(asked))]
+    terms = _terms(asked)
     xs, known = sum(t[0] for t in terms), sum(t[1] for t in terms)
     if not xs:
-        third = len(terms) == 2 and re.search(r"\b(?:third|3rd|other|last|missing)\b", low) and known < 180
-        return f"**{say(180 - known)} degrees**. The angles of a triangle come to 180, less {' and '.join(say(t[1]) for t in terms)}." if third else None
+        return _third_angle(low, [t[1] for t in terms])
     if len(terms) != 3 or known >= 180:
         return None
     x = (180 - known) / xs

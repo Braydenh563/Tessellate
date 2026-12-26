@@ -232,9 +232,7 @@ def _askings() -> tuple[list[dict], likeness.Askings]:
     return held, likeness.Askings([ask for card in held for ask in card["ask"]], [at for at, card in enumerate(held) for _ in card["ask"]])
 
 
-def warm() -> None:
-    """The askings made ready before the first question."""
-    _askings()
+likeness.WARMED.append(_askings)
 
 
 #: One asking said another way round, whatever it is about.
@@ -315,10 +313,14 @@ def nearest(question: str) -> tuple[dict, bool, bool] | None:
 _TO_DO = re.compile(r"^(?:how (?:to|do i|do you|can i|can you|should i)|can (?:i|you)) (\w+)", re.I)
 
 
+def _too_little(question: str, telling: list[str]) -> bool:
+    """"I love you", "thanks", "the leak": one word that tells is no question, unless a card is written for it (`written`)."""
+    return len(telling) < 2 and (all(w in common_words.WORDS for w in telling) or bool(re.search(rf"\b(?:the|that|this) {re.escape(telling[0])}\b", question)))
+
+
 def _nearest(question: str) -> tuple[dict, bool, bool] | None:
     telling = [w for w in likeness.split(question) if not likeness.is_small(w)]
-    #: "I love you", "thanks", "the leak": one word that tells is no question, unless a card is written for it (`written`).
-    if len(telling) < 2 and (all(w in common_words.WORDS for w in telling) or re.search(rf"\b(?:the|that|this) {re.escape(telling[0])}\b", question)):
+    if _too_little(question, telling):
         return None
     fits = _ranked(question)
     if not fits or fits[0][0].score < _NEAR:
@@ -326,15 +328,18 @@ def _nearest(question: str) -> tuple[dict, bool, bool] | None:
     if found := next(((card, True, not fit.missing) for fit, card in fits[:3] if _the_same(question, fit, card)), None):
         return found
     fit, card = fits[0]
+    left = _left_over(fit, card)
+    return None if fit.said < _HELD or any(map(likeness.is_fixed, left)) or _turns_on(question, telling, fit, left) else (card, False, False)
+
+
+def _turns_on(question: str, telling: list[str], fit: likeness.Fit, left) -> bool:  # noqa: ANN001
+    """Whether what the card lacks is the very thing the question is about."""
     #: What is to be done is the question: roasting a chicken in an air fryer is not cleaning one.
     if (doing := _TO_DO.match(question)) and doing[1].lower() in fit.missing:
-        return None
-    left = _left_over(fit, card)
+        return True
     if likeness.wants(question) in ("number", "safe", "name", "normal") and left:  # how heavy the earth is says nothing of the ocean
-        return None
-    if not (fit.score >= _VERY_NEAR and _A_TROUBLE.match(question)) and max(telling, key=_askings()[1].weight, default="") in left:  # the word the question turns on
-        return None
-    return None if any(likeness.is_fixed(w) for w in left) or fit.said < _HELD else (card, False, False)
+        return True
+    return not (fit.score >= _VERY_NEAR and _A_TROUBLE.match(question)) and max(telling, key=_askings()[1].weight, default="") in left
 
 
 def clearly(question: str) -> tuple[dict, bool, bool] | None:

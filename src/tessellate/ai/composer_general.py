@@ -75,16 +75,19 @@ def _written_fresh(request: Request) -> bool:
     return composer_pieces.answer(request, datetime.date.min) is not None or request.act == "write" and request.opener not in ("give me", "i need")
 
 
+def _a_title_for(low: str) -> bool:
+    """A title is wanted for "my essay", not looked for in it."""
+    return bool(re.match(r"^(?:give me|i need) (?:an? |some |\d+ )?(?:\w+ )?(?:titles?|names?|captions?|slogans?|headlines?) (?:for|about) ", low)) and not re.search(r"\b(?:notes?|notebook)\b", low)
+
+
 def of_the_notebook(request: Request) -> bool:
     """The person's own record, or a question whose subject is in the talk before it."""
-    if _written_fresh(request):
+    if _written_fresh(request) or _a_title_for(request.low) and request.act == "write":
         return False
     if _IN_CODE.search(request.low) and not re.search(r"\b(?:notes?|notebook|my doc\w*)\b", request.low):
         return False  # "delete log files older than a week in bash"
     if _TROUBLE_OF_ANYONES.match(request.low) and not _HELD.search(request.low):
         return False
-    if request.act == "write" and re.match(r"^(?:give me|i need) (?:an? |some |\d+ )?(?:\w+ )?(?:titles?|names?|captions?|slogans?|headlines?) (?:for|about) ", request.low) and not re.search(r"\b(?:notes?|notebook)\b", request.low):
-        return False  # a title is wanted for "my essay", not looked for in it
     if _HELD.search(request.low) or _STANDING.match(request.low):
         return True
     if _RECORD.search(request.low) and not _SAID_TO.match(request.low) and not re.search(r"\bfor my \w+$|\bto my \w+", request.low):
@@ -284,14 +287,25 @@ def _carried(part: str, before: list[str], done: list[General]) -> str:
         for pattern, sum_ in ((r"^square\b.*", f"{value}^2"), (r"^double\b.*", f"{value} * 2"), (r"^triple\b.*", f"{value} * 3"), (r"^halve\b.*", f"{value} / 2")):
             part = re.sub(pattern, sum_, part, flags=re.I)
         return re.sub(r"\b(?:the (?:answer|result)|it|that)\b", value, part)
-    if done and (much := re.search(r"\b\d[\d.,]* ?(?:km|kilomet(?:re|er)s?|miles?)\b", before[-1], re.I)) and re.search(r"\bhow long (?:it takes|does it take|would it take|will it take)\b", part, re.I):
-        return re.sub(r"^.*?how long (?:it takes|does it take|would it take|will it take)", f"how long does it take to run {much[0]}", part, flags=re.I)
-    subject = read(before[-1]).object if before else ""
-    if (place := re.search(r"\bof ([a-z]+(?: [a-z]+)?)$", subject, re.I)) and re.search(r"\b(?:do|does|did) they\b", part):  # "the capital of Peru and what currency do they use"
-        return re.sub(r"\b(do|does|did) they\b", rf"\1 {place[1]}", part)
-    if subject and re.search(r"\bhave one$", part) and (thing := re.search(r"\b(an? [a-z]+(?: [a-z]+)?|[a-z]+ years?)$", before[-1], re.I)):
+    return _with_its_subject(part, before[-1]) if before else part
+
+
+#: "convert 10 km to miles and tell me how long it takes at 6 min per km".
+_IT_TAKES = re.compile(r"^.*?how long (?:it takes|does it take|would it take|will it take)\b", re.I)
+_A_DISTANCE = re.compile(r"\b\d[\d.,]* ?(?:km|kilomet(?:re|er)s?|miles?)\b", re.I)
+_THEY_DO = re.compile(r"\b(do|does|did) they\b", re.I)
+
+
+def _with_its_subject(part: str, before: str) -> str:
+    """`part` with what the part before it was on in place of "it", "they" or "one"."""
+    if (much := _A_DISTANCE.search(before)) and _IT_TAKES.search(part):
+        return _IT_TAKES.sub(f"how long does it take to run {much[0]}", part)
+    subject = read(before).object
+    if (place := re.search(r"\bof ([a-z]+(?: [a-z]+)?)$", subject, re.I)) and _THEY_DO.search(part):  # "the capital of Peru and what currency do they use"
+        return _THEY_DO.sub(rf"\1 {place[1]}", part)
+    if subject and re.search(r"\bhave one$", part) and (thing := re.search(r"\b(an? [a-z]+(?: [a-z]+)?|[a-z]+ years?)$", before, re.I)):
         return re.sub(r"\bone$", re.sub(r"^(?!an? )(.+?)s$", r"a \1", thing[1]), part)
-    if subject and re.search(r"\bone$", part) and (thing := re.search(r"\b(?:buy|get|make|cook|find) (?:some |an? )?([a-z]+)\b", before[-1])):
+    if subject and re.search(r"\bone$", part) and (thing := re.search(r"\b(?:buy|get|make|cook|find) (?:some |an? )?([a-z]+)\b", before)):
         return re.sub(r"\bone$", thing[1], part)
     return re.sub(r"\b(?:it|that|them|this)$", subject, part) if subject else part
 
@@ -320,13 +334,18 @@ def _several(question: str, today: datetime.date, seed: str) -> General | None:
             asks.append(said[:1].upper() + said[1:])
         else:
             done.append(made)
+    return General(_side_by_side(done, len(asks)), done[0].kind, done[0].subject, [*asks, *done[0].asks][:3])
+
+
+def _side_by_side(done: list[General], left: int) -> str:
+    """The answers to each part, with where they are from said once, and that some are a press away."""
     texts = [d.text.replace(f"\n\n{CREDIT}", "") for d in done]
     #: Two parts from one place name it once, at the end.
     texts = [_uncredited(text) if any(_last_line(text) == _last_line(later) for later in texts[at + 1 :]) else text for at, text in enumerate(texts)]
-    if asks:
-        texts.append("Press below for the other part." if len(asks) == 1 else "Press below for the other parts.")
+    if left:
+        texts.append("Press below for the other part." if left == 1 else "Press below for the other parts.")
     general = any(CREDIT in d.text for d in done)
-    return General("\n\n".join(texts) + (f"\n\n{CREDIT}" if general else ""), done[0].kind, done[0].subject, [*asks, *done[0].asks][:3])
+    return "\n\n".join(texts) + (f"\n\n{CREDIT}" if general else "")
 
 
 def _summed(part: str) -> General | None:
@@ -556,12 +575,21 @@ def _found(question: str, today: datetime.date, seed: str) -> General | None:
     first = _answer(question, today, seed)
     if _HELD.search(question) and first is None:
         return None
-    if (card := _named_card(read(question, seed), first)) is not None:
+    if (card := _named_card(read(question, seed), first) or _plainly_named(question, seed, first)) is not None:
         return card
-    if (first is None or first.loose) and (card := next(filter(None, (composer_known.written("advice", said) for said in plainer(question))), None)):
-        return General(_credited(card["answer"]), "advice", read(question, seed).object, loose=True)
-    if _settled(first):
-        return first
+    return first if _settled(first) else _put_plainly(question, today, seed, first)
+
+
+def _plainly_named(question: str, seed: str, first: General | None) -> General | None:
+    """The card written for the question with the talk round it taken off, when there is no firm answer yet."""
+    if first is not None and not first.loose:
+        return None
+    card = next(filter(None, (composer_known.written("advice", said) for said in plainer(question))), None)
+    return General(_credited(card["answer"]), "advice", read(question, seed).object, loose=True) if card else None
+
+
+def _put_plainly(question: str, today: datetime.date, seed: str, first: General | None) -> General | None:
+    """The question read again in plainer words, then the card nearest to any wording of it."""
     for said in plainer(question):
         made = _answer(said, today, seed)
         if _settled(made) and made.kind != "vague":

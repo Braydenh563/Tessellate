@@ -46,9 +46,9 @@ def warm(session_factory=None) -> None:  # noqa: ANN001
         return
     _DONE.update(ran=True, at=text_memo.times_forgotten())
     try:
-        from tessellate.ai import composer_known, insights, reading, realise
+        from tessellate.ai import insights, likeness, reading, realise
 
-        composer_known.warm()  # a fifth of a second, once: what Chat's general answers are found by
+        likeness.warm()  # a fifth of a second, once: what Chat's general answers are found by
         realise.count_noun(2, "note")
         realise.count_noun(2, "box")
         insights.notebook(_NOTES, date(2026, 2, 20))

@@ -9,7 +9,7 @@ import re
 from collections import Counter
 from datetime import date
 
-from tessellate.ai import common_words, common_words_more, realise
+from tessellate.ai import common_words, realise
 from tessellate.core import note_marks
 from tessellate.core.calendar_words import MONTHS, WEEKDAYS, day_said
 
@@ -25,7 +25,7 @@ def _beside(notes: dict, own: set[str]) -> list[str]:
     beside = Counter({n: c for n, c in beside.items() if n.removesuffix("s") not in _NOT_NAMES})
     #: A person, not a word of the language ("Clear", "Fast") nor a part of a title or of the subject's own name (L-chat-344).
     titled = {w for v in notes.values() for w in re.findall(r"[a-z]+", str(getattr(v, "title", "") or "").lower())}
-    ordinary = common_words.WORDS | common_words_more.MORE
+    ordinary = common_words.ordinary()
     return [n for n, c in sorted(beside.items(), key=lambda kv: (-kv[1], kv[0]))
             if c >= 2 and (low := n.lower()) not in own and low not in ordinary and low not in titled][:3]
 
