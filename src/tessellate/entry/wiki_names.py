@@ -11,11 +11,11 @@ import hashlib
 import json
 import re
 from collections.abc import Callable, Iterator
-from contextlib import AbstractContextManager, nullcontext
+from contextlib import contextmanager
 
 from sqlalchemy.orm import Session
 
-from tessellate.core import events, vault
+from tessellate.core import crypto, events, vault
 from tessellate.core.database import Document, impersonate_workspace, utcnow
 from tessellate.entry import manager, manager_wiki, private_space
 from tessellate.entry.manager_text import plain_label, readable_content
@@ -57,17 +57,49 @@ def _sealed(session: Session, item) -> bool:  # noqa: ANN001
     return bool(item.is_private) or private_space.is_private_space(session, item.workspace_id)
 
 
+#: `session.info` key: the rename being worked is inside an open private space (`_in_its_space`).
+_INSIDE = "wiki_rename_inside_private"
+
+
+def inside(session: Session, item) -> bool:  # noqa: ANN001
+    """Whether `item` is in a private space this request has open: that space's pages are rewritten, sealed as they were,
+    and nothing outside it is read or written (roam 1226)."""
+    space = item.workspace_id
+    return private_space.is_private_space(session, space) and vault.key() is not None and space not in session.info.get("sealed_workspaces", ())
+
+
+def _notes(session: Session, like: str) -> list:
+    """The live notes and boards a rename reads: the public ones matching `like`, or inside a private space its sealed
+    ones (all of them: `like` cannot see into ciphertext, so the caller's own test decides)."""
+    return references_repo.sealed_entries(session) if session.info.get(_INSIDE) else references_repo.entries_holding(session, like)
+
+
+def _documents(session: Session, like: str) -> list[Document]:
+    return documents_repo.sealed(session) if session.info.get(_INSIDE) else documents_repo.writing(session, like)
+
+
+def _text(holder) -> str:  # noqa: ANN001  # an Entry or a Document
+    return (holder.content if isinstance(holder, Document) else readable_content(holder)) or ""
+
+
 def _answering(session: Session, name: str) -> set[tuple[str, int]]:
     """(kind, id) of every readable item a `[[name]]` can be read as."""
     wanted = name.strip().lower()
-    found = {("vault", row.id) for row in manager_wiki.vault_matches(session, wanted)}
-    for row in references_repo.entries_holding(session, f"%{like_part(wanted)}%"):
-        opening = manager_wiki.wiki_opening(row.content)
+    sealed = session.info.get(_INSIDE)
+    rows = _notes(session, f"%{like_part(wanted)}%")
+    if sealed:
+        imported = [row for row in rows if re.sub(r"\.(md|markdown)$", "", (row.source_path or "").lower()).rsplit("/", 1)[-1] == wanted]
+        titled = [row for row in documents_repo.sealed(session) if (row.title or "").strip().lower() == wanted]
+    else:
+        imported, titled = manager_wiki.vault_matches(session, wanted), documents_repo.titled(session, wanted)
+    found = {("vault", row.id) for row in imported}
+    for row in rows:
+        opening = manager_wiki.wiki_opening(_text(row))
         if opening == wanted:
             found.add((_kind(row), row.id))
         elif opening.startswith(wanted) and not row.is_board:
             found.add(("prefix", row.id))
-    return found | {("document", row.id) for row in documents_repo.titled(session, wanted)}
+    return found | {("document", row.id) for row in titled}
 
 
 def _others(found: set[tuple[str, int]], item) -> list[str]:  # noqa: ANN001
@@ -101,12 +133,10 @@ _LINK_TARGET = re.compile(r"\[\[\s*([^\[\]|#\n]+?)\s*(?=[#|\]])")
 
 def _writing(session: Session, like: str) -> list[str]:
     """The text of everything that could hold a link: notes, documents, board text boxes, and private ones once unlocked."""
-    holders = [*references_repo.entries_holding(session, like), *documents_repo.writing(session, like)]
-    texts = [row.content for row in holders]
-    if vault.key() is not None:
-        texts += [readable_content(row) for row in references_repo.sealed_entries(session)]
-        texts += [row.content for row in documents_repo.sealed(session)]
-    return texts + [text for box in _board_texts(session) for text in box]
+    holders = [*_notes(session, like), *_documents(session, like)]
+    if vault.key() is not None and not session.info.get(_INSIDE):
+        holders += [*references_repo.sealed_entries(session), *documents_repo.sealed(session)]
+    return [_text(row) for row in holders] + [text for box in _board_texts(session) for text in box]
 
 
 def _short_links(session: Session, old: str, new: str, item) -> dict[str, str]:  # noqa: ANN001
@@ -116,7 +146,7 @@ def _short_links(session: Session, old: str, new: str, item) -> dict[str, str]: 
     as well. Only where the words no longer start the new name and no other note answered them
     first. Private pages (unlocked) and board text boxes are read too: they are counted."""
     words = old.split()
-    if isinstance(item, Document) or item.is_board or item.is_private or not words:
+    if isinstance(item, Document) or item.is_board or (item.is_private and not session.info.get(_INSIDE)) or not words:
         return {}
     texts = _writing(session, f"%[[%{like_part(words[0])}%")
     broken = {name for text in texts for name in _LINK_TARGET.findall(text or "") if _broken(old, new, name)}
@@ -157,6 +187,8 @@ def _later_prefix(other: tuple[str, int], item) -> bool:  # noqa: ANN001
 
 def _private_holders(session: Session, links: Callable[[str], bool], item) -> int | None:  # noqa: ANN001
     """How many private notes and documents write the name, or None while they are locked."""
+    if session.info.get(_INSIDE):
+        return 0  # they are the holders themselves
     if vault.key() is None:
         return None if references_repo.has_private(session) or documents_repo.has_private(session) else 0
     mine = isinstance(item, Document)
@@ -182,16 +214,16 @@ def _holding(session: Session, links: Callable[[str], bool], old: str, item, sho
         where: all(order.index(other) > order.index(_kind(item)) for other in others)
         for where, order in _ORDER.items()
     }
-    rows = references_repo.entries_holding(session, like) if ours["note"] else []
-    notes = [row for row in rows if (mine or row.id != item.id) and links(row.content)]
-    rows = documents_repo.writing(session, like) if ours["document"] else []
+    rows = _notes(session, like) if ours["note"] else []
+    notes = [row for row in rows if (mine or row.id != item.id) and links(_text(row))]
+    rows = _documents(session, like) if ours["document"] else []
     documents = [row for row in rows if (not mine or row.id != item.id) and links(row.content)]
     return notes, documents, ours["note"]
 
 
 def _board_texts(session: Session) -> Iterator[list[str]]:
     """The words of each board text box that could hold a link."""
-    for data in references_repo.board_objects(session):
+    for data in references_repo.board_objects(session, private=bool(session.info.get(_INSIDE))):
         if "[[" in (data or ""):
             yield list(_strings(json.loads(data)))
 
@@ -203,7 +235,7 @@ def _boxes(session: Session, links: Callable[[str], bool]) -> int:
 
 def _blocked(session: Session, new: str, item) -> str | None:  # noqa: ANN001
     """Why nothing may be rewritten to `new`, or None."""
-    if _sealed(session, item):
+    if _sealed(session, item) and not session.info.get(_INSIDE):
         return "private"
     if not writable_name(new):
         return "unwritable"
@@ -261,10 +293,21 @@ def _left(plan: dict) -> dict:
     return left
 
 
-def _in_its_space(session: Session, item) -> AbstractContextManager:  # noqa: ANN001
-    """A link belongs to the space its page is in, so a rename reads and writes the renamed item's space
-    only, from whichever view it is asked. A sealed item is refused anyway, and keeps the asking view's counts."""
-    return nullcontext() if _sealed(session, item) else impersonate_workspace(session, item.workspace_id)
+@contextmanager
+def _in_its_space(session: Session, item) -> Iterator[None]:  # noqa: ANN001
+    """A link belongs to the space its page is in, so a rename reads and writes the renamed item's space only, from
+    whichever view it is asked. A sealed item outside an open private space is refused anyway, and keeps the asking view's
+    counts."""
+    opened = inside(session, item)
+    if _sealed(session, item) and not opened:
+        yield
+        return
+    with impersonate_workspace(session, item.workspace_id):
+        session.info[_INSIDE] = opened
+        try:
+            yield
+        finally:
+            session.info.pop(_INSIDE, None)
 
 
 def offer(session: Session, old: str, new: str, item) -> dict | None:  # noqa: ANN001
@@ -280,7 +323,7 @@ def offer(session: Session, old: str, new: str, item) -> dict | None:  # noqa: A
             return None
         #: Spelt as a holder wrote it (a note save knows the old name only in lower case).
         for holder in [*plan["notes"], *plan["documents"]][:1]:
-            spelt = re.search(r"\[\[\s*(" + re.escape(old) + r")", holder.content, re.IGNORECASE)
+            spelt = re.search(r"\[\[\s*(" + re.escape(old) + r")", _text(holder), re.IGNORECASE)
             old = spelt.group(1) if spelt else old
         return _offered(session, old, new, item, plan)
 
@@ -291,7 +334,7 @@ def _offered(session: Session, old: str, new: str, item, plan: dict) -> dict:  #
     if plan["short"]:
         #: What the offer says: the longest way it was written, not the whole line; a public page's way
         #: before one only a private note uses.
-        said = [*(row.content for row in [*plan["notes"], *plan["documents"]]), *(text for box in _board_texts(session) for text in box)]
+        said = [*map(_text, [*plan["notes"], *plan["documents"]]), *(text for box in _board_texts(session) for text in box)]
         public = {name for text in said for name in _LINK_TARGET.findall(text or "")} & set(plan["short"])
         found["old_link"] = max(public or plan["short"], key=len)
         found["new_link"] = plan["short"][found["old_link"]]
@@ -308,9 +351,9 @@ def _already(session: Session, new: str, item) -> int:  # noqa: ANN001
     """How many other places write `[[new]]` before anything was called that."""
     swap, like = _swapper(session, new, ""), f"%[[%{like_part(new)}%"
     mine = isinstance(item, Document)
-    rows = [row for row in references_repo.entries_holding(session, like) if mine or row.id != item.id]
-    rows += [row for row in documents_repo.writing(session, like) if not mine or row.id != item.id]
-    return sum(swap(row.content) != row.content for row in rows)
+    rows = [row for row in _notes(session, like) if mine or row.id != item.id]
+    rows += [row for row in _documents(session, like) if not mine or row.id != item.id]
+    return sum(swap(_text(row)) != _text(row) for row in rows)
 
 
 def _fingerprint(text: str | None) -> str:
@@ -354,7 +397,9 @@ def apply(session: Session, plan: dict, entity: str, item_id: int, said: str) ->
     """Write a plan's `swap` over its notes and documents, in one commit."""
     notes, documents = [], []
     for holder in plan["notes"]:
-        text, kept = plan["swap"](holder.content), manager.record_revision(session, holder).id
+        text, kept = plan["swap"](_text(holder)), manager.record_revision(session, holder).id
+        if holder.is_private:
+            text = crypto.encrypt(vault.key(), text)  # sealed as it was; the fingerprint is of what is stored
         notes.append({"id": holder.id, "revision_id": kept, "wrote": _fingerprint(text)})
         _write_note(session, holder, text, holder.tags)
     for holder in plan["documents"]:
@@ -364,6 +409,8 @@ def apply(session: Session, plan: dict, entity: str, item_id: int, said: str) ->
         _write_document(session, holder, text)
     total = len(notes) + len(documents)
     if total:
+        #: The log is read with the space locked, so a private one's line holds no name.
+        said = "renamed a link" if session.info.get(_INSIDE) else said
         manager.log_action(session, "edited", entity, item_id, f"{said} in {total} places")
     session.commit()
     return {"rewritten": total, "notes": notes, "documents": documents, **_left(plan)}
@@ -374,7 +421,10 @@ def _undo_notes(session: Session, rows: list[tuple[int, int, str]]) -> int:
     restored = 0
     for item_id, revision_id, wrote in rows:
         entry, version = live.get(item_id), notes_repo.revision(session, revision_id)
-        if entry is None or entry.is_private or version is None or version.entry_id != item_id:
+        if entry is None or version is None or version.entry_id != item_id:
+            continue
+        #: A private note only in an open private space, and only back to words that were sealed too.
+        if entry.is_private and not (inside(session, entry) and crypto.is_encrypted(version.content)):
             continue
         if _fingerprint(entry.content) != wrote:
             continue
@@ -387,6 +437,7 @@ def _undo_notes(session: Session, rows: list[tuple[int, int, str]]) -> int:
 
 def _undo_documents(session: Session, rows: list[tuple[int, int, str]]) -> int:
     editable = {row.id: row for row in documents_repo.writing(session, "%")}
+    editable |= {row.id: row for row in documents_repo.sealed(session) if inside(session, row)}
     restored = 0
     for item_id, revision_id, wrote in rows:
         document = editable.get(item_id)
