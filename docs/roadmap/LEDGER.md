@@ -16,8 +16,8 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | ui-modernisation | 0 | 38 | 0 | 0 | 10 | 38 |
 | timeline | 0 | 4 | 0 | 0 | 1 | 4 |
 | world-class | 0 | 40 | 0 | 0 | 9 | 40 |
-| general | 0 | 93 | 1 | 6 | 17 | 94 |
-| all | 0 | 227 | 4 | 8 | 66 | 231 |
+| general | 0 | 93 | 1 | 5 | 17 | 94 |
+| all | 0 | 227 | 4 | 7 | 66 | 231 |
 
 ## Dispatch
 
@@ -202,7 +202,6 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 Rows only the owner can decide. A recommendation is taken per standing order 3 unless the row says it remakes a decision.
 - [ ] **L-general-687** `general` owner-call, M: Windows check of the desktop companion overlay (click-through, DPI, no focus steal) (the hotkey is decided and built as L-general-999; this row is the Windows check only). From BACKLOG audit 2026-12-19, BL-16-3, area desktop-packaging, impact 2. Evidence: Companion and overlay O1 to O4 built (HISTORY 2026-10-31, 2026-11-04); O5 is an owner check and a hotkey needs a new dependency (owner call)
 - [ ] **L-general-692** `general` owner-call, M: Owner input list of 19 items (stutter report, examples, calls, Windows checks). From BACKLOG audit 2026-12-19, BL-22-14, area shell-settings, impact 2. Evidence: Every item names owner input or a Windows check; none is an LEDGER row (grep sample empty)
-- [ ] **L-general-2034** `general` owner-call, M: Vector index: sqlite-vec when the notebook outgrows brute force (parked, measure search p95 first; no separate vector database). From BACKLOG vector index section, triage 2026-12-21. Evidence: docs/roadmap/BACKLOG.md:505, search/chunks.py; owner: not now, measure search p95 first at hundreds of thousands of chunks
 - [ ] **L-general-3210** `general` open, L: Keep the notes list on the device between starts: every start reads every note's first 300 characters again, because audit 1028 K12 bars note text from a browser cache; a copy encrypted with a key the server gives only after unlock would keep that rule. From hub 13 speed worker, 2026-12-22. Evidence: frontend/js/notes-list-load.js:225, src/tessellate/core/security.py:637; 345 KB of 390 KB at a start on 2,000 notes, every start Owner, 2026-12-22: go with the recommendation (yes, a copy encrypted with a key the server gives only after unlock; security review before merge).
 - [ ] **L-timeline-3160** `timeline` open, S: Dashboard and Timeline, taste to settle: Quick access's fifth tile alone on a second row at 820; the first visible Timeline row undated once its day's head scrolls off; Recently added cut mid-line at its card's end; Clock and text look over the tab bar at 390; Today floating on an empty Timeline at 390. From Dashboard and Timeline review, 2026-12-22. Evidence: measured in the app at those widths, both themes; nothing overlaps a control. Owner, 2026-12-26: "Fix all five (Recommended)": the tidiest fix for each, nothing removed.
 - [ ] **L-general-3820** `general` open, M: The updater accepts an older genuine installer offered as the newest version. From the security review w-security-1222, 2026-12-22. Evidence: The signature covers the file's SHA-256 only (`core/update_verify.py`, `packaging/sign_release.py`), so someone who can edit the release listing can offer a signed 0.3 installer as 9.9 and it runs (reviewer's probe against `refusal`). Fix: sign version plus hash in the release step, accept both forms for one release, then require the new one. It touches release.yml's output, so a trial release is needed first. Owner, 2026-12-23: yes, after PR 391 merges, with one trial pre-release.
