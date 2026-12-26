@@ -9,13 +9,10 @@ hands over its `work`, clears in a `finally`, or awaits nothing that can throw a
 
 from __future__ import annotations
 
-import json
 import re
-import shutil
-import subprocess
 
-import pytest
 
+from tests._skeleton_dom import needs_node, run
 from tests._app_js import JS_DIR, frontend_text
 
 CALL = re.compile(r"(?<!function )(?<![\w.])showSkeletons\(")
@@ -96,50 +93,26 @@ def test_a_failed_load_takes_its_placeholders_with_it():
     assert body.index("clearSkeletons(list)") < body.index("_surfaceFailedContents.has(el)")
 
 
-@pytest.mark.skipif(not shutil.which("node"), reason="node runs the shared functions")
+@needs_node
 def test_the_shared_functions():
-    show = "function showSkeletons" + frontend_text("js/notes-list-view.js").split("function showSkeletons", 1)[1].split("\n}\n", 1)[0] + "\n}\n"
-    load = frontend_text("js/notes-list-load.js")
-    clear = "function skeletonRemember" + load.split("function skeletonRemember", 1)[1].split("/* ---", 1)[0].split("\nfunction clearSkeletons", 1)[0]
-    clear += "\nfunction clearSkeletons" + load.split("\nfunction clearSkeletons", 1)[1].split("\n}\n", 1)[0] + "\n}\n"
-    script = (
+    out = run(
         """
-let store = {}, idle = [], timers = [], empty = false;
-const prefs = { get: () => "", json: () => store, setJSON: (k, v) => { store = JSON.parse(JSON.stringify(v)); } };
-const activeSpaceId = () => "all", innerHeight = 900, pageArrives = { over: () => null }, resizeNextFrame = () => {};
-const requestIdleCallback = (f) => idle.push(f), setTimeout = (f, ms) => timers.push([f, ms]);
-const window = { requestIdleCallback };
-const kid = (cls, list) => ({ className: cls, style: {}, setAttribute() {}, isConnected: true, offsetHeight: 40,
-  matches: (s) => s.includes("." + el_(cls)), getBoundingClientRect: () => ({ top: 0, bottom: 40 }), remove() { list.children = list.children.filter((c) => c !== this); this.isConnected = false; } });
-const el_ = (c) => c;
-const list = { id: "x", children: [], ariaBusy: null, classList: { add() {}, remove() {}, contains: () => false },
-  setAttribute() { this.ariaBusy = "true"; }, removeAttribute() { this.ariaBusy = null; },
-  appendChild(e) { this.children.push(e); }, querySelectorAll() { return this.children.filter((c) => c.className === "skeleton"); },
-  parentElement: { querySelector: (s) => (empty && !s.includes(":scope") ? {} : null) } };
-const document = { createElement: () => kid("skeleton", list) };
-const afterFrames = () => {};
-const held = () => list.children.length;
-"""
-        + show
-        + clear
-        + """
-showSkeletons.most = 20000;
 (async () => {
-  const out = {};
+  const list = onPage([]), out = {}, held = () => drawn(list).length;
   showSkeletons(list, 3); out.shown = held();
   timers.find(([, ms]) => ms === 20000)[0](); out.outlived = held();
   showSkeletons(list, 3, "li", Promise.reject(new Error("no"))); out.again = held();
   await new Promise((r) => setImmediate(r)); out.failed = held();
-  empty = true; showSkeletons(list, 3); clearSkeletons(list); idle.splice(0).forEach((f) => f());
+  idle.splice(0);
+  showSkeletons(list, 3); arrive(list, []);
+  list.appendChild(node([100, 200, 600, 0])); //: nothing drawn: the list is empty
+  page.appendChild(node([0, 0, 0, 0], { cls: "empty-state" })); skeletonRemember(list);
+  page.children.pop(); list.children = [];
   showSkeletons(list, 3); out.knownEmpty = held(); out.busy = !!list.ariaBusy;
-  empty = false; clearSkeletons(list); list.children = [kid("row", list)]; idle.splice(0).forEach((f) => f());
+  arrive(list, [node([100, 200, 600, 40])]);
   list.children = []; showSkeletons(list, 3); out.filledAgain = held();
   console.log(JSON.stringify(out));
 })();
 """
     )
-    ran = subprocess.run(["node", "-e", script], capture_output=True, text=True, timeout=30)
-    assert ran.returncode == 0, ran.stderr
-    assert json.loads(ran.stdout) == {
-        "shown": 3, "outlived": 0, "again": 3, "failed": 0, "knownEmpty": 0, "busy": True, "filledAgain": 1,
-    }
+    assert out == {"shown": 3, "outlived": 0, "again": 3, "failed": 0, "knownEmpty": 0, "busy": True, "filledAgain": 1}

@@ -527,7 +527,7 @@
 }
 
 /* The cards are dealt into columns once they are here: until then their placeholders stand in as many. */
-.library-grid[aria-busy="true"]:not(.library-list, .library-columns) {
+.library-grid[aria-busy="true"]:not(.library-list, .library-columns, .library-file-rows) {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(min(17rem, 100%), 1fr));
 }

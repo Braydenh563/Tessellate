@@ -747,9 +747,9 @@ function showEntrySkeletons() {
 //: what is already there; the list's own render replaces them, and
 //: `clearSkeletons` takes them out on a path that draws nothing (a failed
 //: request). `aria-busy` tells a screen reader the list is on its way.
-//: K1: a skeleton stands for what the last render drew in this container,
-//: as many rows as were on screen then at their mean height (kept per
-//: id), so the swap does not jump. `count` is only the first-visit guess.
+//: K1: a skeleton stands for what the last render drew in this container: a placeholder in each box a row or a card had
+//: (kept per list and way of being drawn, `skeletonRemember`), so the swap moves nothing and a new design is followed
+//: after one look at it. `count` is only the first-visit guess.
 //: `work`, the load itself where the caller holds it: its end takes the placeholders out, whatever that end was. A caller
 //: that awaits clears on every path (tests/test_skeletons_end_1222.py), and none outlives `showSkeletons.most`.
 showSkeletons.most = 20_000;
@@ -762,25 +762,32 @@ function showSkeletons(container, count = 3, tag = "div", work = null) {
   container.setAttribute("aria-busy", "true");
   work?.then(end, end);
   if (seen?.[3] === activeSpaceId()) return; //: empty last time: its empty state comes with the answer
-  for (let i = 0; i < (seen?.[0] || count); i++) {
+  const boxes = Array.isArray(seen?.[1]) ? seen[1] : null;
+  for (let i = 0; i < (boxes?.length || count); i++) {
     const el = document.createElement(tag);
     el.className = "skeleton";
-    if (seen?.[1]) el.style.height = `${seen[1]}px`;
     el.setAttribute("aria-hidden", "true");
+    if (boxes) {
+      const [left, top, width, height] = boxes[i];
+      Object.assign(el.style, { position: "absolute", left: `${left}px`, top: `${top}px`, width: `${width}px`, height: `${height}px`, margin: "0" });
+    }
     container.appendChild(el);
   }
-  //: Real rows and skeletons have different gaps between them, so the
-  //: skeletons are then sized to cover the same span the rows did. In the next
-  //: frame's read phase, still before they are painted: read here it laid the
-  //: page out inside the press, once a list (four in a row on Settings, Account).
-  const rows = [...container.children];
-  setTimeout(() => rows[0]?.isConnected && end(), showSkeletons.most);
-  if (!seen?.[2] || !rows.length) return;
-  resizeNextFrame({
-    read: () => (rows[0].isConnected ? rows.at(-1).getBoundingClientRect().bottom - rows[0].getBoundingClientRect().top : 0),
-    write(drawn) {
-      const height = Math.max(8, seen[1] + (seen[2] - drawn) / seen[0]);
-      if (drawn > 0) for (const el of rows) el.style.height = `${height}px`;
-    },
-  });
+  //: Placed, they take no room of their own: the list holds it, so what is under it does not move either.
+  if (boxes) {
+    //: Both ways: a list centred by its parent shrinks to nothing round boxes that take no room.
+    const reach = (from, size) => Math.max(...boxes.map((box) => box[from] + box[size]));
+    Object.assign(container.style, { position: "relative", minWidth: `min(${reach(0, 2)}px, 100vw)`, minHeight: `${reach(1, 3)}px` });
+  }
+  const first = container.children[0];
+  //: Lower by what is not above the list yet (read in the next frame, not in the press).
+  if (boxes && seen[2]) {
+    resizeNextFrame({
+      read: () => (first.isConnected ? seen[2] - skeletonRemember.lead(container) : 0),
+      write(by) {
+        if (by > 0) for (const el of container.querySelectorAll(":scope > .skeleton")) el.style.translate = `0 ${by}px`;
+      },
+    });
+  }
+  setTimeout(() => first?.isConnected && end(), showSkeletons.most);
 }

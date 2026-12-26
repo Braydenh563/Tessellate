@@ -983,7 +983,6 @@ test_shortcut_hints.py
 test_shortcuts_focus_s58.py
 test_sidebar_head_1311.py
 test_silent_mutations.py
-test_skeleton_memory_k1.py
 test_sketch_media.py
 test_sketch_pad.py
 test_sketch_recent_remove.py
