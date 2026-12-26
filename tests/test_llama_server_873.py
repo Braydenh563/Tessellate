@@ -15,6 +15,7 @@ import pytest
 from tessellate.ai import llama_server
 from tessellate.core import egress
 from tessellate.core.extra_downloads import platform_key
+from tests._app_js import with_pieces
 
 FAKE = f"""#!{sys.executable}
 import sys
@@ -78,6 +79,13 @@ def test_a_release_named_on_the_sheet_downloads_without_a_size(ai_client, served
     named = ai_client.put("/models/llama-server/release", json={"url": url, "sha256": "sha256:" + sha.upper()})
     assert named.status_code == 200 and named.json()["pinned"] and named.json()["sha256"] == sha
     assert llama_server.download()["downloaded"]
+
+
+def test_the_sheet_links_the_page_a_release_is_found_on():
+    """The address and SHA-256 it asks for are on a page nothing on the sheet named: the server says where, the sheet links it."""
+    assert llama_server.status()["releases"].endswith("/llama.cpp/releases")
+    sheet = with_pieces("model-bench.js")
+    assert "page.href = s.releases;" in sheet and "page.hidden = url.hidden" in sheet
 
 
 def test_a_release_that_is_not_safe_is_refused(ai_client, served):
