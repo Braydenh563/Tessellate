@@ -10,6 +10,10 @@ below). Versioning is `0.x` while the app stabilises.
 - Links: where several notes start with the same words, a `[[link]]` is stored for the one a click opens (pinned, then newest), not the oldest.
 ## [Unreleased]
 
+- Chat with a model: a question about your own things ("how much did the plumber cost", "is Farah coming on Sunday") reads your notes and is never answered as general knowledge; a short follow-on ("and how much was that") keeps to the note before it.
+- Chat: a question that names a month finds the note that says it, whenever you wrote it; "can you remind me how much..." answers instead of explaining reminders; "what happened in 1066" no longer lists your notes.
+- Chat with a model: a sum is said as worked out, not as something your notes state, and "Lecture note 5" in an answer keeps its number.
+- Guide: "what is a board", "what is a tag" and "what is a map" open on what the thing is.
 - Chat: "file my note under Work", "pin my note" or "tag the note health" uses the note you attached, and asks which note you mean when none is. It looked for a note about the word "my" or "note" and said there was none.
 - Models: when the search model can't be switched, the message says why. It said only that it had failed, with the reason left in the logs.
 - Viewer: two fingers on a PDF zoom its pages. On a phone the pinch enlarged the whole app and left the PDF at 100%.

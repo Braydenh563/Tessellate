@@ -463,7 +463,7 @@ GAPS_TOPICS.extend([
     },
     {
         "id": "what-is-board",
-        "keywords": ("what is a board", "what are boards", "what's a board", "whats a board", "explain boards", "what is a mind map", "what is a whiteboard"),
+        "keywords": ("what is a board", "what are boards", "what's a board", "whats a board", "explain boards", "what is a mind map", "what is a map", "what's a map", "whats a map", "what is a whiteboard"),
         "body": (
             "A board is a pannable canvas in Library, Boards & maps, for sticky notes, sketches, shapes and note cards, joined by connectors.\n"
             "## Start one\n- Press New board to start a blank one or pick a template.\n"

@@ -518,6 +518,11 @@ FACTS_BRIEF = (
     "plain sentences. Never change, add or drop a number, a date or a name. "
     "Any list in it is shown under your reply, so do not repeat it row by row."
 )
+#: A sum, a conversion or a clock time: no note says it, and a reply that said one did was a wrong claim (L-chat-7736).
+FACTS_WORKED_BRIEF = (
+    "The app has worked this out itself; the result is in the <<<data>>> block below. Say it in one plain sentence. "
+    "Never change, add or drop a number, a date or a name, and never mention notes, records or data: none was read."
+)
 #: A list the composer read out of the notes is its reading, not a fact
 #: (L-chat-495): the model gets it as a draft beside the notes it came from.
 FACTS_DRAFT_BRIEF = (
@@ -544,11 +549,13 @@ def build_facts_messages(
     persona_prompt: str | None = None,
     mode: str | None = None,
     notes: list[tuple[str, str]] | None = None,
+    worked: bool = False,
 ) -> list[dict]:
     """The prompt for a turn the app's engine has the exact answer to (a
     count, the due list, a worked sum): the persona, `FACTS_BRIEF`, and the
     facts fenced as quoted data, cut to `FACTS_MAX_CHARS`. With `notes`, the
-    engine's answer is a reading of them: a draft, under `FACTS_DRAFT_BRIEF`."""
+    engine's answer is a reading of them: a draft, under `FACTS_DRAFT_BRIEF`.
+    `worked`: a sum, which no note says."""
     from tessellate.ai.fence import fence
 
     persona = (persona_prompt or DEFAULT_PERSONA).strip()
@@ -557,7 +564,7 @@ def build_facts_messages(
     said = facts.strip()
     if len(said) > FACTS_MAX_CHARS:
         said = said[:FACTS_MAX_CHARS].rsplit("\n", 1)[0].rstrip() + "\n…"
-    brief, block = (FACTS_DRAFT_BRIEF, fence("app draft", said)) if notes else (FACTS_BRIEF, fence("app facts", said))
+    brief, block = (FACTS_DRAFT_BRIEF, fence("app draft", said)) if notes else (FACTS_WORKED_BRIEF if worked else FACTS_BRIEF, fence("app facts", said))
     left = NOTES_MAX_CHARS
     for title, text in notes or []:
         if left <= 0:
@@ -565,7 +572,7 @@ def build_facts_messages(
         body = text.strip()[: min(NOTE_MAX_CHARS, left)]
         left -= len(body)
         block += "\n\n" + fence("note", f"{title}\n\n{body}" if not body.startswith(title) else body)
-    messages = [{"role": "system", "content": f"{persona} {brief} {style_hint}{profile_hint}{length_hint(mode)}{clock_hint()}"}]
+    messages = [{"role": "system", "content": f"{persona} {brief} {style_hint}{profile_hint}{'' if worked else length_hint(mode)}{clock_hint()}"}]
     messages.extend(history_messages(history))
     messages.append({"role": "user", "content": f"{block}\n\nMy question: {question}"})
     return messages

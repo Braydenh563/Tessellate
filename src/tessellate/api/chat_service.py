@@ -71,7 +71,7 @@ def _prepare(
     skip_search: bool = False,
     composed: bool = False, widen: int = 0,  # widen: Ask again reads more notes (E62, decision 75)
     said: tuple[str, ...] = (),  # this chat's earlier questions: its own saved chat is no match (L-chat-664)
-    for_model: bool = False, may_teach: bool = False,  # a model writes the answer; it may be general knowledge (`chat_general`)
+    for_model: bool = False, may_teach: bool = False, theirs: bool = False,  # a model writes the answer; it may be general knowledge (`chat_general`)
 ) -> dict:
     """The shared first half of both chat endpoints: retrieve entries,
     bump their usage counters, log the question, gather AI settings.
@@ -89,7 +89,7 @@ def _prepare(
     detected = _detect_intent(question, force_notes_intent, attached, attached_docs, attached_files, attached_boards)
     detected = _notes_first(session, question, detected)
     detected, stats = _computed_answer(session, question, detected, as_of, attached)
-    found = _Found(detected=detected, stats=stats, said=said, for_model=for_model, unsearched=skip_search)
+    found = _Found(detected=detected, stats=stats, said=said, for_model=for_model, theirs=theirs, unsearched=skip_search)
     #: `skip_search`: the app's own reader has already answered this turn (a
     #: plan, a countdown, a quiz), so the search and the hydration of every
     #: hit (0.1 to 1 s on 300 notes) are not paid for an answer that ignores them.
@@ -301,7 +301,7 @@ def _stream_prepare(req: _StreamRequest) -> dict:
         skip_search=early is not None,
         composed=_app_answers(req, req.ollama.is_running()), widen=req.body.attempt,
         said=chat_items.said_by(req.body),
-        for_model=by_model,
+        for_model=by_model, theirs=chat_general.carried(req.question, searched, req.history),
         may_teach=chat_general.may_teach(req.body, req.skill, req.use_tools),
     )
     prepared.update(follow_on=follow, kept_frame=kept, early_events=early, charted=charted is not None, quiz_turn=_quiz_turn(early, charted))  # charted: chart_ask's reason

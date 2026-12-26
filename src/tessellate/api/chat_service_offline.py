@@ -14,7 +14,7 @@ from datetime import timezone
 from sqlalchemy.orm import Session
 
 from tessellate.ai import address, ask_sentence, fact_check, composer, composer_social, composer_unplaced, composer_aware, composer_digest_sentences, composer_suggest, find_it, personal, run_query
-from tessellate.ai import ask_chips, composer_empty, composer_smalltalk, composer_talk, persona_smalltalk, private_asks, question_noise
+from tessellate.ai import ask_chips, composer_empty, composer_smalltalk, composer_talk, persona_smalltalk, private_asks, question_noise, utilities
 from tessellate.ai import (
     intent,
     librarian,
@@ -287,12 +287,13 @@ def _fact_events(req: _StreamRequest, prepared: dict, t: _Turn) -> Iterator[dict
     notes = chat_unsure.notes_for(req.session, prepared, facts)
     messages = librarian.build_facts_messages(
         _in_full(req), facts, style=prepared["style"], profile=prepared["profile"], history=req.history,
-        persona_prompt=req.persona_prompt, mode=req.mode, notes=notes,
+        persona_prompt=req.persona_prompt, mode=req.mode, notes=notes, worked=(worked := not notes and utilities.kind_of(req.question or "") is not None),
     )
     held = _held_reply(req, messages)
     prose = trim_assistant_padding(held["prose"]).strip()
     needs_figure = chat_unsure.needs_figure(prepared, bool(listed), bool(notes), req.question or "")
-    if facts and fact_check.keeps(prose, facts, req.question or "", counts, needs_figure, user_now(deps.get_config())):
+    credits = worked and fact_check.credits_notes(prose, req.question or "")
+    if facts and not credits and fact_check.keeps(prose, facts, req.question or "", counts, needs_figure, user_now(deps.get_config())):
         yield from held["thinking"]
         yield from _model_said(prose, listed, engine, held["stats"])
         return
