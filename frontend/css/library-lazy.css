@@ -18536,6 +18536,11 @@ button.library-image-text:is(:hover, :focus-visible) {
 .file-pane-coming {
   display: none;
 }
+/* As tall as the window leaves it, so the hairline runs the page and not the words: the pane and its placeholder. */
+.file-pane:not(.hidden),
+.library-file-rows ~ .file-pane-coming {
+  height: max(24rem, calc(100dvh - 17rem));
+}
 /* The Files list beside its preview pane (file-preview.js), in a wide window with a pointer: a row was 1,900px from its name
    to its actions. The pane's column is kept from the first paint, so nothing moves when it arrives. */
 @media (min-width: 1100px) and (hover: hover) {
@@ -18550,7 +18555,6 @@ button.library-image-text:is(:hover, :focus-visible) {
   }
   .library-file-rows ~ .file-pane-coming {
     display: block;
-    height: 60vh;
     margin: 0;
   }
 }
