@@ -111,16 +111,18 @@ def run_said(session: Session, label: str, steps: list[dict], skipped: list[dict
     drawn with): "Done: I saved that to Shopping.", "I will remind you on Friday at 9:
     call the dentist.", "ticked off “Sunscreen”". `say` is `{mood, intent}`, None for plain."""
     from tessellate.ai import composer_checklist, composer_compose
+    from tessellate.core.database import Entry
 
     say = say or plain_say(label)
     mood = say["mood"]
     done = run(session, steps, skipped, lambda what: composer_compose.frame("act_done", mood, what=f"{what[:1].lower()}{what[1:]}"))
     if done["ok"] and say["intent"] == "reminder":
         done["summary"] = composer_compose.frame("act_card", mood, what=f"{label[:1].lower()}{label[1:]}")
-    elif done["ok"] and say["intent"] in ("complete", "uncomplete"):
+    elif done["ok"] and (say["intent"] in ("complete", "uncomplete") or say["intent"] == "told_done" and not any(s["name"] == "create_note" for s in steps)):
         done["summary"] = ticked_line({"label": label, "skipped": skipped or []}, lambda what: composer_compose.frame("act_done", mood, what=what))
         #: The tick that finishes a list is remarked on (CHAT_PLAN C9).
-        finished = [composer_checklist.remark(str(s.get("arguments", {}).get("content") or "")) for s in steps if s.get("name") == "edit_note"] if say["intent"] == "complete" else []
+        ids = dict.fromkeys(s["arguments"]["note_id"] for s in steps if s.get("name") == "mark_job") if say["intent"] != "uncomplete" else ()
+        finished = [composer_checklist.remark(note.content or "") for i in ids if (note := session.get(Entry, i)) is not None]
         done["summary"] = " ".join([done["summary"], *(r for r in finished if r)])
     return done
 

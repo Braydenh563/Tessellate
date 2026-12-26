@@ -17,7 +17,7 @@ from collections.abc import Callable
 from dataclasses import dataclass, field
 from datetime import datetime
 
-from tessellate.ai import composer_long, composer_shift, consent_store, follow_items, recognise, yes_no
+from tessellate.ai import composer_long, composer_shift, consent_store, follow_items, recognise, task_acts, yes_no
 from tessellate.core import task_line
 
 NOT_SAVED, NOT_SET, LEFT = "Not saved.", "No reminder set.", "Left as it is."
@@ -229,6 +229,7 @@ _KEEP = re.compile(r"^(?:save it as a note|want it kept as a note|shall i save (
 def _keep_it(sentence: str, answer: str, before: str) -> Offer | None:  # noqa: ARG001
     if not (_KEEP.match(sentence) and before):
         return None
+    before = task_acts.done_note(before)
     return Offer(act={"intent": "new_note", "content": before}, no=NOT_SAVED, echo=_SAVE_IT, amend=lambda rest: _changed_note(before, rest))
 
 
@@ -274,6 +275,31 @@ def _told(sentence: str, answer: str, before: str) -> Offer | None:  # noqa: ARG
     choices = ((_AS_ONE, act("one")),) if several else ((_THE_OLD_ONE, act("update")),)
     return Offer(act=act(first), choices=(*choices, (_NEW_ONE, act("new"))), no=NOT_SAVED if found["many"] else LEFT, echo=_SAVE_THEM,
                  amend=(lambda rest: Taken(act=act(first, rest))) if several else None, part=_PART if several else None)
+
+
+#: The offers `told_done.offer` makes: the jobs a message says are done, marked done.
+_DONE = re.compile(r"^(?:mark (?P<all>it|both|them all) done|which one is done)\?$", re.I)
+_MARK_IT = re.compile(r"^(?:mark|tick|check|cross)(?: (?:it|them|that|both|all|off))*(?: (?:as )?(?:done|off))?$", re.I)
+_AS_NOTE = re.compile(r"^(?!.*\b(?:both|and|mark|tick)\b).*\b(?:save|keep|note)\b", re.I)
+_AND_NOTE = re.compile(r"\b(?:and|both)\b.*\bnote\b|^(?:do )?both$", re.I)
+_WHICH = re.compile(r"^(?:.*\b(?:first|second|third|fourth|last|both|all|every ?one|each|\d)\b.*|(?:but )?(?:only|just|not|except|the)\b.*|\S+(?: \S+){0,3})$", re.I)
+
+
+def _done(sentence: str, answer: str, before: str) -> Offer | None:  # noqa: ARG001
+    found = _DONE.match(sentence)
+    if not (found and before):
+        return None
+
+    def act(**more) -> dict:  # noqa: ANN003
+        return {"intent": "told_done", "content": before, **more}
+
+    keep = {"intent": "new_note", "content": before}
+    if found["all"] == "it":
+        return Offer(act=act(), choices=((_AND_NOTE, act(note=True)), (_AS_NOTE, keep)), echo=_MARK_IT)
+    one = lambda rest: Taken(act=keep if _AS_NOTE.search(rest) else act(only=rest))  # noqa: E731
+    if found["all"]:
+        return Offer(act=act(), echo=_MARK_IT, amend=one, part=_WHICH)
+    return Offer(act=act(only="?"), amend=one, part=_WHICH)
 
 
 _SAVE_THEM = re.compile(r"^(?:save|keep|do|update) (?:them|both|all|it|all of them|both of them)$", re.I)
@@ -397,7 +423,7 @@ def _remind_on(sentence: str, answer: str, before: str) -> Offer | None:  # noqa
     return Offer(f"remind me on {found['day']}", no=NOT_SET) if found else None
 
 
-_READERS = (_keep_it, _told, _look, _next_step, _say, _person, _fixed, _with_note, _remind_on)
+_READERS = (_keep_it, _told, _done, _look, _next_step, _say, _person, _fixed, _with_note, _remind_on)
 
 
 # --- the two callers' doors ---------------------------------------------------------
