@@ -7,6 +7,7 @@ below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
 
+- Mind map on a phone: the map no longer stays slid off the top once the keyboard goes after adding topics.
 - Mind map: a topic's right-click menu opens beside the topic instead of over it.
 - Mind map: a topic no longer stands apart from its siblings once named (left of the centre a new width moved nothing, and the gap stayed after a reload); names typed in the outline make room the same way.
 - Mind map: an arrow key goes to the topic drawn that way, on every layout (from the centre Left, Up and Down did nothing, and on a left-hand branch Left and Right were swapped).

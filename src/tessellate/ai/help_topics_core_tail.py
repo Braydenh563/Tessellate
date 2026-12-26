@@ -918,13 +918,14 @@ TAIL_TOPICS.extend(
                 "alphabetical branches",
             ),
             "body": (
-                "Build a map by keyboard with a topic selected.\n"
+                "With a topic selected, build by keyboard.\n"
                 "## Add and move\n- Tab adds a child, Enter adds a topic right after it and Shift+Enter right before it. Typing names it.\n"
                 "- Ctrl+D copies it as the next sibling. Ctrl+Shift and arrows move it among siblings; Shift+Tab outdents.\n"
                 "- Ctrl+Enter gives it a new parent, M (Move under…) moves it under another topic, and an arrow goes to the topic drawn that way.\n"
                 "- Delete removes the topic and everything under it.\n"
                 "## Rename and view\n- F2 or double-click renames; while typing, Enter or Esc keeps the name, Shift+Enter breaks the line.\n"
                 "- While typing, Tab adds a child, Alt+Enter the next, and / and [[ add links.\n"
+                "- A phone's map settles back once its keyboard closes.\n"
                 "- C folds or unfolds a branch. Alt+1 to Alt+9 show that many levels, and Alt+= and Alt+- show one more or one less level.\n"
                 "- F shows only this branch and its neighbours (again: all), and Shift+F10 opens every action.\n"
                 "- A cross-link comes from the topic's menu, and a letter names it.\n"
@@ -934,7 +935,7 @@ TAIL_TOPICS.extend(
                 "- Hold Alt on the ring to remove instead of add. Double-click a line to label it.\n"
                 "## A topic's bar and its lines\n- A selected topic's bar (by it, or along the foot on a phone) has colour, size, Text, Shape and Branch line, with resets.\n"
                 "- Branch line (Alt+Shift+L) sets this line, its branch or the whole map: tapered, even, dotted, dashed, double or hand-drawn; curved, elbow or straight.\n"
-                "- Drag the square on its bottom right corner to resize it; hold Shift as you drag to scale its text with it.\n"
+                "- Drag its bottom right square to resize it; hold Shift to scale the text too.\n"
                 "- Pick several topics (drag round them, or Shift-click) to change colour, bold, tasks, fold or add a shared summary.\n"
                 "- A topic's menu has Summarise this branch: a few sentences about everything under it go into the topic's note, yours to change or keep.\n"
                 "- {keys:palette} finds Sort branches."
