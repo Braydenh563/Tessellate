@@ -863,6 +863,8 @@ def test_the_panel_does_not_promise_a_model_it_may_not_use():
 
     The Guide's own topic carries the whole rule, in place of the promise (the '?' card holds only what a new person
     needs, owner, 2026-12-22, and links to it).
+
+    Source text: which model answers is measured in test_feature_models.py; this keeps the copy to that.
     """
     index = (
         Path(__file__).resolve().parents[1] / "frontend" / "index.html"
@@ -873,7 +875,7 @@ def test_the_panel_does_not_promise_a_model_it_may_not_use():
     #: The owner's decision of 2026-09-24 (WORLD_CLASS_PLAN section 20) keeps
     #: the guide on the utility model whatever the routing switch says
     #: (`utility_resolution`).
-    assert "smart model routing is on or off" in body
+    assert "whether or not background jobs use it too" in body
     assert "on the chat model while it is off" not in body
 
 

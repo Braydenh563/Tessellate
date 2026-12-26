@@ -287,7 +287,7 @@
     }, {
       idleMs: STREAM_IDLE_TIMEOUT_MS,
       label: "Chat stream",
-      idleMessage: "The model stopped responding. It may still be loading a large model, or Ollama may have stalled, try again, or check Settings, Models.",
+      idleMessage: "The model stopped responding. It may still be loading a large model, or the model server may have stalled. Try again, or check Settings, Models.",
     });
   }
   //: The held list as the server takes it: a map by its number, any other thing as "goal:3" (`chat_items.THINGS`).
@@ -560,10 +560,10 @@ streamChatEvents.skillBody = (body, { skill, skillInputs, skillFromStep, skillOn
       const c = stats.composition;
       const compositionLines = c
         ? "\n\n" +
-          `System prompt: ~${compactTokens(c.system)} tok\n` +
-          `Tool schemas: ~${compactTokens(c.tool_schemas)} tok\n` +
-          `History: ~${compactTokens(c.history)} tok\n` +
-          `Notes + question: ~${compactTokens(c.notes)} tok`
+          `System prompt: ~${compactTokens(c.system)} tokens\n` +
+          `Tool descriptions: ~${compactTokens(c.tool_schemas)} tokens\n` +
+          `History: ~${compactTokens(c.history)} tokens\n` +
+          `Notes + question: ~${compactTokens(c.notes)} tokens`
         : "";
       const meter = metaItem(`${fill}%`, {
         title: `${approx}${fill}% of the context window`,
@@ -572,7 +572,7 @@ streamChatEvents.skillBody = (body, { skill, skillInputs, skillFromStep, skillOn
           "context window was used by this turn." +
           (fill >= 80
             ? "\n\nPast about 80%, the next turn is the one that starts dropping " +
-              "the oldest part of its own prompt, Compress in the header " +
+              "the oldest part of its own prompt. Compress in the header " +
               "summarises the conversation so far instead."
             : "") +
           compositionLines,
@@ -664,7 +664,7 @@ streamChatEvents.skillBody = (body, { skill, skillInputs, skillFromStep, skillOn
     }
     if (rounds > 1) detail.push(`${rounds} rounds`);
     if (stats?.usage_source === "estimated") {
-      detail.push("~ means the server didn't report counts, so these are estimated");
+      detail.push("~ means the model server didn't report counts, so these are estimated");
     }
     if (detail.length) row.title = detail.join("\n");
 
@@ -1697,8 +1697,8 @@ streamChatEvents.skillBody = (body, { skill, skillInputs, skillFromStep, skillOn
       text: info.reason ? `ph:link Linked (${info.reason})` : "ph:link Linked to a match",
       title: "Linked to a match",
       detail: info.reason
-        ? `This note didn't match your question, it's here because it's linked to one that did: ${info.reason}.`
-        : "This note didn't match your question, it's here because it is linked to one that did.",
+        ? `This note didn't match your question. It's here because it's linked to one that did: ${info.reason}.`
+        : "This note didn't match your question. It's here because it is linked to one that did.",
     }),
     // ROADMAP.md item 33: an opt-in second hop, linked to something linked
     // to a match, not to the match itself. Real evidence, weaker evidence;
@@ -1709,21 +1709,21 @@ streamChatEvents.skillBody = (body, { skill, skillInputs, skillFromStep, skillOn
       title: "Two steps from a match",
       detail: info.reason
         ? `This note is linked to a note that's linked to a match, not to the match itself: ${info.reason}.`
-        : "This note is linked to a note that's linked to a match, not to the match itself, weaker evidence than a direct connection.",
+        : "This note is linked to a note that's linked to a match, not to the match itself. That is weaker evidence than a direct link.",
     }),
     semantic: (info) => ({
       text: `ph:target ${Math.round(info.score * 100)}% similar`,
       title: `Matched by meaning, ${Math.round(info.score * 100)}%`,
-      detail: `Matched by meaning, not exact words, ${Math.round(info.score * 100)}% cosine similarity to your question.`,
+      detail: `Matched by meaning, not exact words, ${Math.round(info.score * 100)}% similar to your question.`,
     }),
     keyword: (info) => ({
       text: `ph:magnifying-glass Matched “${info.terms.join("”, “")}”`,
-      title: `Matched the word(s) “${info.terms.join(", ")}” in your question.`,
+      title: `Matched the ${info.terms.length === 1 ? "word" : "words"} “${info.terms.join(", ")}” in your question.`,
     }),
     hybrid: (info) => ({
       text: `ph:target ${Math.round(info.score * 100)}% similar · “${info.terms.join("”, “")}”`,
       title: `Matched by meaning and words`,
-      detail: `Matched both by meaning (${Math.round(info.score * 100)}% similarity) and by the word(s) “${info.terms.join(", ")}”.`,
+      detail: `Matched both by meaning (${Math.round(info.score * 100)}% similarity) and by the ${info.terms.length === 1 ? "word" : "words"} “${info.terms.join(", ")}”.`,
     }),
   };
   //: The answer's foot row (CHAT_PLAN B2) is its own lazy file: a self-contained observer, fetched with the first answer.

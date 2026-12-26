@@ -37,7 +37,7 @@ def ask(client, session, monkeypatch):
 
 
 OFF_AGENT = "Agent mode is off, so I can only read your notes. Turn it on beside the chat box."
-OFF_DICT = "Dictation is not set up yet: the Voice notes add-on is not installed."
+OFF_DICT = "Dictation is not set up yet: the Voice notes package is not installed."
 OFF_WEB = "I tried to search the web, but the search service is not answering. Start it or pick another provider in Settings, Web search."
 
 
@@ -52,7 +52,7 @@ OFF_WEB = "I tried to search the web, but the search service is not answering. S
 def test_turn_it_on_offers_the_switch_and_never_flips_it(client, ask, last, said, must, surface):
     out = _ask(client, said, notes_only=True, answer_from="notes", history=[{"question": "x", "answer": last}])
     text = out["text"]
-    assert re.search(must, text) and any(w in text for w in ("can not switch", "your call", "yours to flip"))
+    assert re.search(must, text) and any(w in text for w in ("cannot switch", "your call", "yours to flip"))
     offers = [e["offer"] for e in out.get("offer", [])]
     assert offers and offers[0]["kind"] == "open" and offers[0]["surface"] == surface
 
@@ -64,7 +64,7 @@ def test_turn_it_on_after_the_search_service_is_down_gives_the_buttons(ask):
 
 
 def test_turn_it_on_with_nothing_off_is_left_alone(ask):
-    assert "can not switch" not in ask("turn it on", [{"question": "hi", "answer": "Hello there."}])
+    assert "cannot switch" not in ask("turn it on", [{"question": "hi", "answer": "Hello there."}])
 
 
 def test_turn_on_dark_mode_is_not_a_tool_here(ask):

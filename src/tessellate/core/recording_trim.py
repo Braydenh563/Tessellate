@@ -14,7 +14,7 @@ import io
 import wave
 from pathlib import Path
 
-NEEDS_ADDON = "Trimming this recording needs the voice add-on's audio reader. Install it in Settings, Packages, then try again."
+NEEDS_ADDON = "Trimming this recording needs the Voice notes package. Install it in Settings, Packages, then try again."
 
 
 class TrimError(RuntimeError):

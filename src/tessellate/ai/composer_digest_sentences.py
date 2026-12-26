@@ -56,7 +56,7 @@ _BASE = {
     "this_line": "Your note of {day}{where}{pause} says: {fact}.",
     "this_many": "You have {count} in {topic}‹, {span}›.",
     "this_many_any": "You have {count}‹, {span}›.",  # a tie of categories, none named: no place (L-chat-654)
-    "nothing_open": "Nothing is open to sum up. Open a note, or pick a category in the sidebar, and ask again; or name it: “summarise Travel”.",
+    "nothing_open": "Nothing is open to sum up. Open a note, or pick a category in the sidebar, and ask again. Or name it, for example “summarise Travel”.",
     "nothing_yet": "Nothing yet on {facets}.",
     "remind": "Remind you to {action}?",
     "checklist": "Save it as a checklist note?",

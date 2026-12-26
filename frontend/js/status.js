@@ -1167,7 +1167,7 @@ function plainHttpError(status, detail, fallback = "") {
   if (status === 404) return "That could not be found. It may have been deleted.";
   if (status === 400 || status === 405 || status === 422) return "That was not accepted. Try again.";
   if (status === 403) return "That is not allowed.";
-  if (status >= 500) return "Something went wrong inside Tessellate. Try again; if it keeps happening, Settings, Logs has the details.";
+  if (status >= 500) return "Tessellate hit an error of its own. Try again. If it keeps happening, Settings, Logs has the details.";
   return "That did not work. Try again.";
 }
 

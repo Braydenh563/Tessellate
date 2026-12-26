@@ -67,7 +67,7 @@
     if (!language) return;
     docLastTranslateLanguage = language;
     const box = $("chat-input");
-    if (!box) return toast("The chat isn't available right now.", "info");
+    if (!box) return toast("The chat isn't available right now. Reload the page and try again.", "info");
     await switchTab("chat");
     box.value = `Translate this into ${language}, and keep the formatting:\n\n${text}`;
     box.focus();
@@ -128,7 +128,7 @@
     const text = (box?.text || "").trim();
     if (!text) return toast("Nothing to discuss yet.", "info");
     const input = $("chat-input");
-    if (!input) return toast("The chat isn't available right now.", "info");
+    if (!input) return toast("The chat isn't available right now. Reload the page and try again.", "info");
     const range = box ? box.selection() : null;
     const selection = range ? box.text.slice(range.from, range.to).trim() : "";
     switchTab("chat");
@@ -318,7 +318,7 @@
       //: A rule with no fix still opens this menu, because "ignore it" and "this
       //: is fine" are answers too: and because a row you cannot press at all
       //: reads as a broken row.
-      none.textContent = "No single answer for this one, it is a place to look, not a correction.";
+      none.textContent = "No single answer for this one. It is a place to look, not a correction.";
       list.appendChild(none);
     }
     frag.appendChild(list);

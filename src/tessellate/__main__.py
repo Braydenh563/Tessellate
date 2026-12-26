@@ -689,7 +689,7 @@ def _boot_and_swap(window) -> None:
 
 def _say_start_failed(window) -> None:  # noqa: ANN001
     """Why the server never came up, in the loading window: its own words when it left some."""
-    words = startup_status.get_failure() or "The server did not start. Check the logs and try restarting."
+    words = startup_status.get_failure() or "Tessellate did not start. Check the logs, then restart it."
     try:
         window.evaluate_js(f"window.__mmSetError && window.__mmSetError({json.dumps(words)})")
     except Exception as exc:

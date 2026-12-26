@@ -30,7 +30,7 @@ function appendMissingLinkChip(element, name) {
 //: A target in the bin is restored rather than made twice (audit 1222 c1). True when the person was answered here.
 async function offerBinnedWikiTarget(found) {
   const { kind, id, title } = found;
-  const choice = await editorChoiceDialog(`“${title}” is in the bin.\n\nRestore it, and this link will resolve to it.`, [
+  const choice = await editorChoiceDialog(`“${title}” is in the bin.\n\nRestore it, and this link will open it.`, [
     { value: "restore", label: "Restore", title: "Take it out of the bin" },
     { value: "new", label: "Create a new one", title: "Leave that one in the bin" },
   ]);
@@ -55,10 +55,10 @@ async function offerBinnedWikiTarget(found) {
 //: What a dead link offers. `unchecked`: private notes are locked, so the name may be one of theirs.
 offerToCreateWikiTarget.ask = (wanted, unchecked) => {
   const make = [
-    { value: "note", label: "Create note", title: `Start a note beginning "${wanted}"` },
-    { value: "document", label: "Create document", title: `Start a document titled "${wanted}"` },
+    { value: "note", label: "Create note", title: `Start a note beginning “${wanted}”` },
+    { value: "document", label: "Create document", title: `Start a document titled “${wanted}”` },
   ];
-  if (!unchecked) return editorChoiceDialog(`Nothing called “${wanted}” exists yet.\n\nCreate it, and this link will resolve to it.`, make);
+  if (!unchecked) return editorChoiceDialog(`Nothing called “${wanted}” exists yet.\n\nCreate it, and this link will open it.`, make);
   return editorChoiceDialog(`No open note or document is called “${wanted}”.\n\nPrivate notes are locked, so they were not looked through.`, [
     { value: "unlock", label: "Unlock private notes", title: "Enter your password and follow the link" },
     ...make,
@@ -398,7 +398,7 @@ function inlineAiSyncModel() {
   const off = aiIsOff();
   run.dataset.needsModel = "Rewriting with Atlas needs a model";
   run.dataset.modelOffer = inlineAiIsCode()
-    ? "Quick fix (Alt+Enter), Format (Shift+Alt+F) and Find uses work without one."
+    ? `Quick fix (${chordLabel("Alt+Enter")}), Format (${chordLabel("Shift+Alt+F")}) and Find uses work without one.`
     : "The spelling and grammar fixes, find and the outline work without one.";
   input.readOnly = off;
   input.setAttribute("aria-disabled", String(off));

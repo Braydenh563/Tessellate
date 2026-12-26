@@ -734,7 +734,7 @@
     if (!wbIsMap()) return 0;
     const layout = wbMapLayout();
     if (!wbMapLaysOut()) {
-      if (!quiet) toast("This map's layout is Free, pick a layout to tidy it.");
+      if (!quiet) toast("This map's layout is Free. Pick another layout to tidy it.");
       return 0;
     }
     const origin = wbMapTidyOrigin(onlyBranch, layout);
@@ -1152,7 +1152,7 @@
       renderWhiteboardNow();
       if (quiet) return;
       toast(layout === "free"
-        ? "Layout set to Free, nodes stay where you put them."
+        ? "Layout set to Free. Topics stay where you put them."
         : `Laid out ${nounCount(moved, "topic")}.`);
     } catch (err) {
       toast(err.message || voiceLine("failed", "change the layout"), true);

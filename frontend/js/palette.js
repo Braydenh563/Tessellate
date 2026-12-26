@@ -896,7 +896,7 @@ function agentUnstage(item) {
   if (item.objectUrl) URL.revokeObjectURL(item.objectUrl);
   agentStaged.splice(agentStaged.indexOf(item), 1);
   agentRenderChips();
-  announce(`Removed ${item.file.name}. ${agentStaged.length} file(s) attached.`);
+  announce(`Removed ${item.file.name}. ${nounCount(agentStaged.length, "file")} attached.`);
 }
 
 function agentStageFiles(files) {

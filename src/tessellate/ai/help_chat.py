@@ -110,8 +110,8 @@ SYSTEM_PROMPT = (
 #: answers with an apology when the model is off: see `offline_answer`, which
 #: hands over the help text this sentence used to point at.
 OFFLINE_MESSAGE = (
-    f"{GUIDE_NAME} isn't available right now (the local model doesn't seem "
-    "to be running): the Help topics above still work without it."
+    f"{GUIDE_NAME} isn't available right now because the local model doesn't seem "
+    "to be running. The Help topics above still work without it."
 )
 
 

@@ -10,8 +10,8 @@ from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from tessellate.ai import composer_frame
-from tessellate.ai.notebook_stats import _tags_of, _visible
-from tessellate.ai.stat_answer import Measure, StatAnswer
+from tessellate.ai.notebook_filters import _tags_of
+from tessellate.ai.stat_answer import Measure, StatAnswer, _visible
 from tessellate.core.database import Category, Entry, EntryLink
 from tessellate.repo import study as study_repo
 

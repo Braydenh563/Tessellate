@@ -43,8 +43,8 @@
     if (s.chat_model_chosen === false && s.ollama_running === false) return "No model is set up, so Ask answers from your notes alone.";
     //: Settings, Models' own words (routes_models.py), so the cause reads the same in both places (L-ui-modernisation-492).
     if (s.ollama_running === false) return s.base_url ? `Nothing answered at ${s.base_url}.` : `${server} is not answering.`;
-    if (!(s.installed_models || []).length) return `${server} is answering but has no models pulled.`;
-    return `The chat model "${s.chat_model || "none chosen"}" is not installed.`;
+    if (!(s.installed_models || []).length) return `${server} is answering but has no models installed.`;
+    return `The chat model “${s.chat_model || "none chosen"}” is not installed.`;
   }
 
   function askAnswerFrom() {
@@ -721,7 +721,7 @@
           },
           {
             label: "ph:thumbs-down Not a good answer",
-            title: "Mark this answer as not good", description: "Mark this answer as not good; it shows in the weekly gallery",
+            title: "Mark this answer as not good", description: "Add this answer to your local set of bad answers",
             run: () => askRateAnswer(false),
           },
         ],
@@ -1403,8 +1403,8 @@
       const li = document.createElement("li");
       li.className = "muted";
       li.textContent = meta.when_phrase
-        ? `Nothing about this in “${meta.when_phrase}”: here's what matched from another time:`
-        : "Nothing in that time range, here's what matched from another time:";
+        ? `Nothing about this in “${meta.when_phrase}”. Here's what matched from another time:`
+        : "Nothing in that time range. Here's what matched from another time:";
       rawList.appendChild(li);
     }
     if (meta.raw_results.length === 0) {

@@ -128,7 +128,7 @@ def _export_note(session: Session, args: dict) -> dict:
         "download": f"/api/entries/{entry.id}/export.md",
         #: What the page does with this result: start the same download in the browser (L-chat-404).
         "client": {"download": f"/api/entries/{entry.id}/export.md"},
-        "label": f"ph:export Exported “{title}” as markdown",
+        "label": f"ph:export Exported “{title}” as Markdown",
     }
 
 
@@ -163,7 +163,7 @@ def _export_notes(session: Session, args: dict) -> dict:
     return {
         "count": len(found), "format": "markdown zip", "filename": saved["filename"], "path": saved["path"], "bytes": saved["bytes"],
         "note_ids": [e.id for e in found][:50],
-        "label": f"ph:export Exported {len(found)} notes ({label}) as a markdown zip",
+        "label": f"ph:export Exported {len(found)} notes ({label}) as a zip of Markdown files",
     }
 
 
