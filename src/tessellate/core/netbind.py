@@ -55,7 +55,8 @@ NEARBY = (*RFC1918, *(ipaddress.ip_network(n) for n in ("100.64.0.0/10", "169.25
 #: person asking is somewhere else, whatever address they claim. They are only
 #: ever *looked for*, never believed.
 FORWARDED_FOR = "x-forwarded-for"
-FORWARDING_HEADERS = ("forwarded", FORWARDED_FOR, "x-forwarded-host", "x-forwarded-proto", "x-real-ip")
+REAL_IP = "x-real-ip"
+FORWARDING_HEADERS = ("forwarded", FORWARDED_FOR, "x-forwarded-host", "x-forwarded-proto", REAL_IP)
 
 _current: str | None = None
 _current_lan_port: int | None = None

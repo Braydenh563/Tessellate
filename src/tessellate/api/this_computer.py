@@ -43,11 +43,15 @@ def marked_by_a_filter(request: Request) -> bool:
     said. With `FORWARDED_ALLOW_IPS` a real proxy is set up, and its word stands.
     """
     said = [name for name in netbind.FORWARDING_HEADERS if name in request.headers]
-    if not said or not set(said) <= {netbind.FORWARDED_FOR, "x-real-ip"} or os.environ.get("FORWARDED_ALLOW_IPS"):
+    if not said or not set(said) <= {netbind.FORWARDED_FOR, netbind.REAL_IP} or os.environ.get("FORWARDED_ALLOW_IPS"):
         return False
     if request.client is None or not (netbind.is_loopback(request.client.host) or request.client.port == 0):
         return False
-    named = [one.strip() for name in said for line in request.headers.getlist(name) for one in line.split(",")]
+    return _all_this_computers([one.strip() for name in said for line in request.headers.getlist(name) for one in line.split(",")])
+
+
+def _all_this_computers(named: list[str]) -> bool:
+    """Every address in `named` is loopback or one this computer has now; a word that is no address is not."""
     try:
         mine = {ipaddress.ip_address(one.strip("[]").split("%", 1)[0]) for one in netbind.lan_addresses(include_v6=True)}
         return all(netbind.is_loopback(one) or ipaddress.ip_address(one) in mine for one in named)
