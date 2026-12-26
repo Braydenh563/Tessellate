@@ -67,9 +67,16 @@ function pushRequestUndo(label, path, method, before, after, refresh) {
 //: **Several notes written at once** (a bulk tag, a bulk move, a bulk flag):
 //: one step on the stack that puts each note's own fields back. `changes` is
 //: `[{ id, before, after }]` with the PUT bodies; `after(key)` is told which way it went.
+//: A body with a `base_hash` over a note edited since is refused and said so, and the step leaves the stack
+//: (`refused`, status.js). Redone last first: a task moved to another note is put there before it leaves this one.
 function pushEntriesPutUndo(label, changes, after) {
   const putEach = async (key) => {
-    for (const change of changes) await api(`/entries/${change.id}`, { method: "PUT", body: JSON.stringify(change[key]) });
+    try {
+      for (const change of key === "after" ? [...changes].reverse() : changes) await api(`/entries/${change.id}`, { method: "PUT", body: JSON.stringify(change[key]) });
+    } catch (error) {
+      if (error.detail?.code !== "edit_conflict") throw error;
+      throw Object.assign(new Error(`Not ${key === "before" ? "undone" : "redone"}: the note was edited since.`), { refused: true });
+    }
     await refreshEntries(changes.map((change) => change.id)).catch(() => {});
     await after?.(key);
   };

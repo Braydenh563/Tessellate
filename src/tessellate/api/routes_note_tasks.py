@@ -104,8 +104,10 @@ def list_tasks(limit: int = Query(LIST_NOTES, ge=1, le=LIST_NOTES), session: Ses
 def _rewrite(session: Session, entry_id: int, change) -> tuple[Entry, dict]:  # noqa: ANN001
     """One line of one note changed and saved as an edit, under its save lock.
     Answers the note and its text before and after, which is the Undo's two
-    bodies (`pushEntriesPutUndo`). A private note is not in the list, so it
-    is not written from it either."""
+    bodies (`pushEntriesPutUndo`), each with its hash: one goes as the other's
+    `base_hash`, so an Undo pressed after the note was edited again is refused,
+    not laid over that edit. A private note is not in the list, so it is not
+    written from it either."""
     with one_save_at_a_time("entry", entry_id):
         entry = NOTES.writable(session, entry_id)
         if entry.is_private or entry.is_board:
@@ -117,13 +119,14 @@ def _rewrite(session: Session, entry_id: int, change) -> tuple[Entry, dict]:  # 
             raise HTTPException(status_code=409, detail="That task is no longer in the note. Reload to see it.") from exc
         except ValueError as exc:
             raise HTTPException(status_code=422, detail=str(exc)) from exc
+        texts = {"before": before, "content": new, "before_hash": content_hash(before), "content_hash": content_hash(new)}
         if new == before:
-            return entry, {"before": before, "content": new}
+            return entry, texts
         try:
             editing.update(session, entry, EntryUpdate(content=new))
         except private_space.NeedsKey as exc:
             raise HTTPException(status_code=409, detail=str(exc)) from exc
-        return entry, {"before": before, "content": new}
+        return entry, texts
 
 
 class _Line(BaseModel):
@@ -222,10 +225,7 @@ def tick(
     elif back := task_follow.reopened(reminder_repo.on_note(session, entry.id), body.text):
         moved = [_change(back, {"done": True}, {"done": False})]
         session.commit()
-    #: Each body's hash goes as the other's `base_hash`: an Undo pressed after the note was edited again is refused,
-    #: not laid over that edit.
-    hashes = {"before_hash": content_hash(texts["before"]), "content_hash": content_hash(texts["content"])}
-    out = {**_one(session, entry), **texts, **hashes, "reminders": moved}
+    out = {**_one(session, entry), **texts, "reminders": moved}
     if rolls:
         out["next_due"] = next(m["after"]["due_at"] for m in moved if "due_at" in m["after"])
     return out
