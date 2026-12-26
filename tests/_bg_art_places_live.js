@@ -211,7 +211,10 @@ async function quiet(page) {
         const ms = performance.now() - t1;
         it.wake(false); asleep = go(ahead + 10 * 60000);
         it.wake(true); it.stop();
-        out[id] = { runs, frames, first: +first.toFixed(1), perSecond: +(ms / 600).toFixed(4), asleep, left: due.size };
+        //: Where the last of them lie at the foot: how near two of them come, 1 being edge to edge.
+        const lie = id === 'leaf' ? [...layer.querySelectorAll('.screensaver-view > *')].slice(-9).map((el) => [Number(el.style.transform.match(/translate\((-?[\d.]+)px/)[1]) + el.offsetWidth / 2, el.offsetWidth]).sort((a, b) => a[0] - b[0]) : [];
+        const beside = lie.length ? [Math.min(...lie.slice(1).map(([x, wide], i) => (x - lie[i][0]) / ((wide + lie[i][1]) / 2))), lie.length] : null;
+        out[id] = { beside, runs, frames, first: +first.toFixed(1), perSecond: +(ms / 600).toFixed(4), asleep, left: due.size };
       } finally { window.setTimeout = RealSet; window.clearTimeout = realClear; window.requestAnimationFrame = realFrame; window.Date = RealDate; layer.remove(); }
     }
     return out;
@@ -255,13 +258,40 @@ async function apart(page) {
   return out;
 }
 
+//: The nebula's steepest step from one of its own dots to the next, and how light Marbled paper is as a screensaver.
+async function looks(page) {
+  const out = {};
+  for (const mode of ['dark', 'light']) {
+    await page.evaluate((mode) => { prefs.set('theme', mode); prefs.set('bgArt', 'on'); prefs.set('bg-style', 'constellation'); applyAppearance(); startBgArt.drawn = null; startBgArt(); }, mode);
+    await page.waitForFunction((mode) => document.documentElement.dataset.mode === mode && document.querySelector('#bg-art-canvas:not(.is-leaving)')?.style.backgroundImage, mode);
+    const river = await page.evaluate(async () => {
+      const image = new Image(); image.src = document.querySelector('#bg-art-canvas').style.backgroundImage.slice(5, -2); await image.decode();
+      const { width: w, height: h } = image; const g = Object.assign(document.createElement('canvas'), { width: w, height: h }).getContext('2d'); g.drawImage(image, 0, 0);
+      const dots = g.getImageData(0, 0, w, h).data; const steps = [];
+      for (let y = 0; y < h; y += 1) for (let x = 1; x < w; x += 1) steps.push(Math.abs(dots[(y * w + x) * 4 + 3] - dots[(y * w + x) * 4 - 1]));
+      return steps.sort((a, b) => a - b)[Math.floor(steps.length * 0.99)];
+    });
+    await page.evaluate(async () => { await screensaverDo('set', { scene: 'marble' }); await screensaverDo('start'); });
+    await page.waitForSelector('body > .screensaver [data-ready], body > .screensaver[data-ready]', { state: 'attached' }); await page.waitForTimeout(2500);
+    const shot = (await page.screenshot()).toString('base64');
+    const paper = await page.evaluate(async (shot) => {
+      const image = new Image(); image.src = `data:image/png;base64,${shot}`; await image.decode();
+      const g = Object.assign(document.createElement('canvas'), { width: 32, height: 20 }).getContext('2d'); g.drawImage(image, 0, 0, 32, 20);
+      return g.getImageData(0, 0, 32, 20).data.reduce((sum, v, i) => sum + (i % 4 < 3 ? v : 0), 0) / (32 * 20 * 3);
+    }, shot);
+    out[mode] = { river, paper: Math.round(paper), ink: await page.evaluate(() => document.querySelector('body > .screensaver [data-ink]')?.dataset.ink) };
+    await page.evaluate(() => screensaverDo('end')); await page.waitForFunction(() => !document.querySelector('body > .screensaver'));
+  }
+  return out;
+}
+
 (async () => {
   const { browser, page } = await boot({ viewport: { width: 1440, height: 900 }, serviceWorkers: 'block' });
   const errors = []; page.on('pageerror', (e) => errors.push(e.message));
   page.setDefaultTimeout(15000);
   const [ids, mode] = PART.split(':');
   await page.evaluate(() => ensureModule('bgArt')); await page.waitForFunction(() => window.BgArtKit?.quiet && window.screensaverDo);
-  const out = PART === 'choices' ? await choices(page) : PART === 'quiet' ? await quiet(page) : PART === 'apart' ? await apart(page) : await styles(page, ids.split(','), mode);
+  const out = PART === 'choices' ? await choices(page) : PART === 'quiet' ? await quiet(page) : PART === 'apart' ? await apart(page) : PART === 'looks' ? await looks(page) : await styles(page, ids.split(','), mode);
   await browser.close();
   console.log(JSON.stringify({ [PART]: out, errors }));
 })().catch((err) => { console.error(err); process.exit(1); });

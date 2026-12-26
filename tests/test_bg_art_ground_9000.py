@@ -231,9 +231,3 @@ console.log(JSON.stringify({ wrong, quiet, drawn, same: first === again, differs
     )
     assert out["wrong"] == 0 and out["same"] and out["differs"], out
     assert out["drawn"] > 800 and out["quiet"] > 60, out
-
-
-def test_the_leaves_at_the_foot_lie_apart():
-    """By chance alone, nine flakes were one heap: each has a place of its own along the foot."""
-    quiet = (FRONTEND / "js" / "bg-art-quiet.js").read_text(encoding="utf-8")
-    assert "place(w) - size / 2" in quiet

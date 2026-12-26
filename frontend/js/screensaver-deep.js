@@ -187,7 +187,7 @@ void main(){ float d = 0.35 + uv.y; vec2 q = vec2((at.x + shift - 800.0) / (300.
   function bottom(kit) {
     const T = P.travel(kit, { kinds: KINDS, long: [1500, 2500], first: kit.run.small ? kit.roll.pick(["reef", "ruin", "wreck", "kelp"]) : "" });
     const low = Object.fromEntries(["sand0", "sand1", "ledge"].map((kind) => [kind, P.wave(T.rolls(`floor ${kind}`), 0.0011, 3)]));
-    const rise = (kind, u) => P.inner(u, PIECE) * (kind === "ledge" ? 62 + 18 * low.ledge(u) : 24 * low[kind](u));
+    const rise = (kind, u) => P.inner(u, PIECE) * (kind === "ledge" ? 28 + 9 * low.ledge(u) : 24 * low[kind](u));
     const floor = T.land("sand", { wide: PIECE, rise, kinds: ["sand0", "sand1"], pick: (roll, at) => (at.kind === "drop" ? "ledge" : "") });
     const floorAt = (x) => FLOOR + floor.at(x);
     const pictured = (roll, name) => (TWO.has(name) ? name + (roll() < 0.5 ? 0 : 1) : name);

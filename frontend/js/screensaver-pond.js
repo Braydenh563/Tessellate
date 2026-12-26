@@ -256,19 +256,19 @@
   };
 
   // --- marbled paper ------------------------------------------------------------------------------------------------
-  const TRAYS = [214, 28, 166, 338, 262, 44]; // indigo, ochre, verdigris, madder, violet, saffron
   const TRAY_S = 280;
   //: By the app's theme, as the background of the same name is: white paper in a dark room was a lamp left on.
+  //: The inks are indigo, ochre, verdigris, madder, violet and saffron; ochre and saffron go to mud in the dark.
   const TRAY = {
-    light: { paper: [249, 244, 232], ink: "dark", window: 1, glow: [0.985, 0.965, 0.915, 0.82] },
-    dark: { paper: [30, 32, 40], ink: "light", window: 0.35, glow: [0.05, 0.055, 0.08, 0.7] },
+    light: { inks: [214, 28, 166, 338, 262, 44], paper: [249, 244, 232], ink: "dark", window: 1, glow: [0.985, 0.965, 0.915, 0.82] },
+    dark: { inks: [214, 190, 166, 322, 262, 236], paper: [30, 32, 40], ink: "light", window: 0.35, glow: [0.05, 0.055, 0.08, 0.7] },
   };
   screensaverPlaces.marble = (kit) => {
     const { roll } = kit;
-    const S = { from: 0, ink: Math.floor(roll() * TRAYS.length), turn: 0 };
     const dark = document.documentElement.dataset.mode === "dark";
     const look = TRAY[dark ? "dark" : "light"];
-    const lay = () => art(kit, "marble", { hue: kit.rec.colours === "theme" ? hueOf(kit.tint([60, 80, 130])) + S.ink * 7 : TRAYS[S.ink], dark, density: 1, fine: 0.8, turn: S.turn });
+    const S = { from: 0, ink: Math.floor(roll() * look.inks.length), turn: 0 };
+    const lay = () => art(kit, "marble", { hue: kit.rec.colours === "theme" ? hueOf(kit.tint([60, 80, 130])) + S.ink * 7 : look.inks[S.ink], dark, density: 1, fine: 0.8, turn: S.turn });
     let sheet = lay();
     return flat(kit, {
       S, ink: look.ink,
@@ -281,7 +281,7 @@
         const [wide, w] = [k.size[0], Math.max(k.size[0], 1200)];
         const age = t - S.from;
         if (age > TRAY_S) {
-          S.ink = (S.ink + 1 + Math.floor(roll() * (TRAYS.length - 1))) % TRAYS.length;
+          S.ink = (S.ink + 1 + Math.floor(roll() * (look.inks.length - 1))) % look.inks.length;
           S.from = t;
           S.turn += 1;
           sheet = lay();

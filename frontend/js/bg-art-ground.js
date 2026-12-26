@@ -203,14 +203,14 @@
       },
       //: The next thing done: a drop, a stylus drawn through, a stirring, or a comb, which goes up, down or across.
       plan(kind) {
-        if (kind === "drop") { T.drop(pools[Math.floor(rand() * pools.length)], size * share(0.02, 0.065)); return; }
+        if (kind === "drop") { T.drop(pools[Math.floor(rand() * pools.length)], size * share(0.014, 0.04)); return; }
         T.finer(LINE_FAR / 2); // these draw two points far apart
         const comb = kind === "comb", a = comb ? Math.floor(rand() * 4) * 1.5708 + share(-0.06, 0.06) : rand() * 6.2832;
         T.fresh = -1;
         m.kind = comb ? "draw" : kind;
         m.x = W * share(0.1, 0.9); m.y = H * share(0.1, 0.9);
         m.cos = Math.cos(a); m.sin = Math.sin(a);
-        m.teeth = comb ? 6.2832 / (size * share(0.1, 0.22)) : 0;
+        m.teeth = comb ? 6.2832 / (size * share(0.1, 0.2)) : 0;
         m.both = rand() < 0.4;
         m.turn = (rand() < 0.5 ? -1 : 1) * share(1.2, 3);
         m.wide = (size * (kind === "stir" ? share(0.2, 0.36) : share(0.05, 0.1))) ** 2;
@@ -232,21 +232,22 @@
       },
       //: How this sheet was made, before anybody looks. One ring in another at every place until the inks together cover about
       //: as much as the water (a drop keeps its area, whatever is done to it); then worked, a little at a time, the points
-      //: between found again after each; then a few drops more, on top.
+      //: between found again after each. The small drops go on before the last comb: left whole on top of a finished sheet,
+      //: they were stickers on it, and a sheet with no comb through it was cut paper.
       begin() {
         const one = size * Math.sqrt(1.15 / (3.1416 * (DROPS - 10)));
         for (let i = 0; i < DROPS - 10; i++) { T.drop(pools[i % pools.length], one * share(0.6, 1.35)); T.keep(); }
         for (const kind of MARBLED[Math.floor(rand() * MARBLED.length)]) {
+          if (kind === "drops") { for (let i = 0; i < 6; i++) { T.plan("drop"); T.keep(); } continue; }
           T.plan(kind);
           m.r /= 6; m.turn /= 6;
           for (let i = 0; i < 6; i++) T.keep();
         }
-        for (let i = 0; i < 6; i++) { T.plan("drop"); T.keep(); }
       },
     };
     return T;
   }
-  const MARBLED = [["stir", "stir"], ["comb", "draw"], ["comb", "comb"], ["stir", "draw", "comb"], ["draw", "draw", "draw"]];
+  const MARBLED = [["stir", "comb", "drops", "comb"], ["comb", "comb", "drops", "stir"], ["comb", "drops", "comb", "comb"], ["stir", "draw", "drops", "comb"], ["draw", "comb", "drops", "comb"]];
   //: One ink's outline, through the middles of its points. In quarter pixels, whole ones: a fraction handed to the canvas
   //: is a thing on the heap each time, and there are thousands of them here.
   function bgInk(g, line, at, end) {
@@ -452,7 +453,7 @@
     // between two of them nothing is drawn at all. A whole sheet is drawn a few outlines a frame on the one that is not
     // showing (the runtime's `twin`), five sheets a second. How it was made (stirred, combed, combed twice) is the start's own.
     marble(p, ctx) {
-      const REST = 1.6, FRAMES = 4, FPS = 20;
+      const REST = 12, FRAMES = 4, FPS = 20;
       let W = 0, H = 0, rand = Math.random, tray = null, done = 0, turn = 0, part = 0, inks = [], sheets = [];
       //: Some of the outlines, from the oldest to the newest: `from` and `to` are shares of them.
       const show = (g, from, to) => {
@@ -503,8 +504,8 @@
           rand = bgRandom(bgArtGrain(ctx, 31, 59));
           const wide = 16 + rand() * 34, side = rand() < 0.5 ? -1 : 1;
           inks = (ctx.dark
-            ? [[0, 40, 27], [wide * side, 40, 21], [-wide * side, 34, 34], [wide * 0.5, 22, 12], [150, 26, 36], [0, 30, 16]]
-            : [[0, 46, 80], [wide * side, 48, 72], [-wide * side, 42, 87], [wide * 0.5, 20, 95], [160, 38, 70], [0, 30, 91]]
+            ? [[0, 40, 27], [wide * side, 40, 21], [-wide * side, 34, 34], [wide * 0.5, 22, 12], [-72 * side, 30, 36], [0, 30, 16]]
+            : [[0, 46, 80], [wide * side, 48, 72], [-wide * side, 42, 87], [wide * 0.5, 20, 95], [-72 * side, 40, 72], [0, 30, 91]]
           ).map(([h, s, l]) => bgHsla(ctx.baseHue + h, s, l, 1));
           tray = bgTray(W, H, rand);
           tray.begin();

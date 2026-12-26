@@ -150,14 +150,15 @@
     const shade = shadeFor(ctx.dark);
     const all = [];
     //: Each lies in a place of its own along the foot, no wider than that place, and the next to fall takes the place of
-    //: the one that goes: by chance alone nine were one heap, and on a phone they still were.
+    //: the one that goes: by chance alone nine were one heap. A small one lies further off, so higher up.
     const room = Math.min(LIE, Math.max(3, Math.round((view.clientWidth || 1) / (view.clientHeight || 1) * 6)));
     const many = Math.max(2, Math.round(room * Math.min(1, ctx.density || 1)));
     const places = Array.from({ length: many }, (_, i) => [i, roll()]).sort((a, b) => a[1] - b[1]).map(([i]) => i);
     const one = () => {
       const [w, h, month] = [view.clientWidth || 1, view.clientHeight || 1, new Date().getMonth()];
       const wide = w * 0.92 / many;
-      const size = Math.min(art().leafSize(roll, h, month) * roll.of(0.8, 1.9), wide * 0.85);
+      const big = roll.of(0.45, 1);
+      const size = Math.min(art().leafSize(roll, h, month) * 1.9, wide * 0.92) * big;
       const at = places.shift();
       places.push(at);
       const seed = Math.floor(roll() * 1e9);
@@ -175,7 +176,7 @@
         on.globalCompositeOperation = "source-over";
         tone([el]);
       };
-      return { el, ...art().fall(roll, w, h, size, w * 0.04 + wide * (at + roll.of(0.42, 0.58)) - size / 2) };
+      return { el, ...art().fall(roll, w, h * (1 - 0.2 * (1 - big)), size, w * 0.04 + wide * at + roll() * (wide - size)) };
     };
     //: Where some of them are when the page opens: here and there in the air for a still picture, else at the foot.
     const scatter = cost(() => {
