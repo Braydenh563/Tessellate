@@ -44,6 +44,8 @@ with its owner named in the entry.
     dark words: 1580's complaint was that a borderless action does not look like a button, and the fill answers it; its lint moves
     with it, and contrast is measured in both themes. (b) Yes, the less used controls behind one menu, none removed, each still
     named in the Guide. (c) "Goals and lists" for both. Built by hub A.
+    **The owner, 10:15Z, on the slop list (L-general-6364):** "Remove the safe ones". Section 1 of the report only, in tested batches
+    by hub B; looks (section 2), `.pop-card`, `reassert` and the text export route are not covered.
 1998. **The owner's order for the end of the work** (2026-12-26 ~09:48Z, then "take these words to heart"), word for word:
     "make sure nothing Ive said has been missed. after everything is closed. I want the absolute ultimate improvement and cleanup,
     and refinement, and optimisation and polish of the app that it has ever seen. I need you to go full sicko mode. Impress me. even
