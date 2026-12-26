@@ -7,6 +7,8 @@ the point this block used to sit. Data only: no behaviour
 from __future__ import annotations
 
 from tessellate.ai import screensaver_asks
+from tessellate.core.citations import NAMES as CITE_STYLES
+from tessellate.core.listing import listed
 
 from tessellate.ai.help_topics_more_gaps_late import GAPS_LATE_META, GAPS_LATE_TOPICS
 
@@ -380,7 +382,7 @@ GAPS_META["document-ai-ask"] = {"title": "Ask a question about a document", "pat
 #: L-documents-251: footnotes, citations, References, the signature block and the print setup's page options.
 GAPS_TOPICS.append({
     "id": "document-notes",
-    "keywords": ("footnote", "footnotes", "renumber footnotes", "references list", "bibliography", "citation by key", "signature block", "citation style", "apa", "harvard", "mla", "chicago", "cite a page", "reference list"),
+    "keywords": ("footnote", "footnotes", "renumber footnotes", "references list", "bibliography", "citation by key", "signature block", "citation style", "apa", "apa 6", "apa 7", "harvard", "mla", "chicago", "cite a page", "reference list"),
     "body": (
         "In a document, Insert (the / menu) has Footnote, Renumber footnotes, Citation, Citation by key, References and Signature block, and the command palette has the same.\n"
         "## Footnotes\n- Footnote (Ctrl+Alt+E) puts a numbered mark after the selection and its empty text at the end.\n"
@@ -394,7 +396,7 @@ GAPS_TOPICS.append({
         "- Write [@key, p. 12] to name a page, and [-@key] when the sentence already names the author.\n"
         "- References adds or refreshes a numbered ## References list at the end, in the order keys are first cited.\n"
         "- A cited key with no source reads key (no source yet).\n"
-        "## Citation styles\n- Insert, Citation style (also the citations row in Properties) has Numbered notes, APA, Harvard, MLA or Chicago.\n"
+        f"## Citation styles\n- Insert, Citation style (also the citations row in Properties) has {listed(list(CITE_STYLES.values()), 'or')}.\n"
         "- The style writes each citation in the sentence and the list at the end, in Read, print, Word and Markdown files.\n"
         "- Choosing another style rewrites them all; what you typed stays as it is.\n"
         "- A source is one line: [@lee-2020]: Lee, Kim; Ito, Ren (2020). \"Short naps\". In Sleep, 12(3), 44-59. <https://address>.\n"

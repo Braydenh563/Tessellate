@@ -25,7 +25,7 @@
   //: notebook holds of it: on the page, never on paper.
   function forPage(raw, style, { kept = false } = {}) {
     const planned = Engine.plan(raw, style);
-    if (!planned) return { text: raw, finish() {} };
+    if (!planned || planned.pending) return { text: raw, finish() {} };
     if (planned.style === "numbers") return { text: Engine.asNotes(raw, planned, kept ? keptBy : undefined), finish: apart };
     const text = Engine.spliced(raw, [
       ...planned.marks.map((mark, index) => [mark.from, mark.to, `${OPEN}${index}${CLOSE}`]),
@@ -202,7 +202,7 @@
   //: hand under numbered notes keeps its own words after its key.
   function live(c, d, visible) {
     const plan = planOf(c.doc);
-    if (!plan) return;
+    if (!plan || plan.pending) return;
     const seen = (from) => from >= visible.from && from < visible.to;
     const draw = (from, to, said, set) => {
       if (!c.widgetRevealed(from, to)) c.ranges.push(d.Decoration.replace({ widget: new d.DocCiteWidget(said, set) }).range(from, to));

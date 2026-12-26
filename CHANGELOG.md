@@ -7,6 +7,7 @@ below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
 
+- Citation styles are named with their edition (APA 7, Harvard (Cite Them Right 12), MLA 9, Chicago 18 author-date), and APA 6 is new. Checked against published examples: Harvard writes J.A. and italic et al., MLA keeps a DOI's https://, APA orders sources inside one pair of brackets alphabetically, writes "Article e0123" and says when an undated page was retrieved.
 - Plan a day: a day left open past midnight offers a time still to come, a time offered for tomorrow keeps clear of tomorrow's meetings, and a late reminder says when it was due, today's by its hour.
 - Mind map: opening a map you laid out never moves it (one with nothing left on its left side was laid out again), and topics copied together with their parent paste as the same branch.
 - A background job (Housekeeping, an import) no longer opens the Activity panel over the page you are on: the status bar names it while it runs, and a press there opens the panel.

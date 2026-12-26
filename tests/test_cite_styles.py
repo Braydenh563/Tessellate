@@ -51,7 +51,7 @@ def test_the_file_that_leaves_says_what_the_page_says(name: str, style: str) -> 
 @node
 def test_the_page_writes_the_wording_on_file() -> None:
     got = _js(
-        "given.cases.map((c) => Object.fromEntries(C.STYLES.map(({id}) => { const p = C.plan(c.text, id);"
+        "given.cases.map((c) => Object.fromEntries(Object.keys(c.styles).map((id) => { const p = C.plan(c.text, id);"
         " return [id, {marks: p.marks.map((m) => m.words), entries: p.entries.map((e) => e.text)}]; })))",
         cases=CASES,
     )
@@ -66,8 +66,36 @@ def test_a_source_line_reads_back_as_what_was_written() -> None:
 
 @node
 def test_both_find_the_style_the_document_names() -> None:
-    texts = ["---\ncitations: MLA\n---\nx", "---\ntags: [a]\n---\nx", "citations: mla", "---\ncitations: nonsense\n---\nx"]
-    assert _js("given.texts.map((t) => C.styleOf(t).id)", texts=texts) == [citations.style_of(text) for text in texts] == ["mla", "numbers", "numbers", "numbers"]
+    texts = ["---\ncitations: MLA\n---\nx", "---\ntags: [a]\n---\nx", "citations: mla", "---\ncitations: ieee-2\n---\nx", "---\ncitations: apa6\n---\nx"]
+    assert _js("given.texts.map((t) => C.styleOf(t).id)", texts=texts) == [citations.style_of(text) for text in texts] == ["mla", "numbers", "numbers", "ieee-2", "apa6"]
+
+
+@node
+def test_every_style_is_named_once_and_with_its_edition() -> None:
+    got = _js("C.STYLES.map((s) => [s.id, s.name, s.heading])")
+    assert got == [[key, citations.NAMES[key], heading] for key, heading in citations.STYLES.items()]
+    assert [name for _, name, _ in got] == ["Numbered notes", "APA 7", "APA 6", "Harvard (Cite Them Right 12)", "MLA 9", "Chicago 18 (author-date)"]
+
+
+def test_a_style_the_app_does_not_write_leaves_the_file_as_it_was() -> None:
+    """Design 3: a download with no page behind it never takes another style's wording."""
+    text = f"---\ncitations: nature\n---\nTiles [@smith].\n\n{JOURNAL}\n"
+    assert citations.for_export(text) == text
+
+
+@pytest.mark.parametrize("count", [8, 9])
+def test_apa_6_lists_seven_and_cuts_after_six_beyond(count: int) -> None:
+    names = "; ".join(f"Name{i}, A." for i in range(1, count + 1))
+    entry = citations.plan(f'x [@a]\n\n[@a]: {names} (2000). "T".', "apa6").entries[0][1]
+    assert entry.startswith(f"Name1, A., Name2, A., Name3, A., Name4, A., Name5, A., Name6, A., . . . Name{count}, A. (2000).")
+    seven = citations.plan(f'x [@a]\n\n[@a]: {"; ".join(f"N{i}, A." for i in range(1, 8))} (2000). "T".', "apa6").entries[0][1]
+    assert seven.startswith("N1, A., N2, A., N3, A., N4, A., N5, A., N6, A., & N7, A. (2000).")
+
+
+def test_apa_orders_sources_in_one_pair_of_brackets_as_the_list_does() -> None:
+    text = 'x [@z][@a]\n\n[@z]: Zed, A. (2001). "T".\n[@a]: Abe, B. (2002). "U".'
+    assert citations.plan(text, "apa").marks[0][2] == "(Abe, 2002; Zed, 2001)"
+    assert citations.plan(text, "mla").marks[0][2] == "(Zed; Abe)"
 
 
 def test_an_exported_document_carries_a_list_where_its_heading_stands() -> None:

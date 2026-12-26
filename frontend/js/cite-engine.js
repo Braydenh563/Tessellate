@@ -13,17 +13,28 @@
   // CITE-ENGINE-BEGIN
   const STYLES = [
     { id: "numbers", name: "Numbered notes", heading: "" },
-    { id: "apa", name: "APA", heading: "References" },
-    { id: "harvard", name: "Harvard", heading: "Reference list" },
-    { id: "mla", name: "MLA", heading: "Works cited" },
-    { id: "chicago", name: "Chicago", heading: "References" },
+    { id: "apa", name: "APA 7", heading: "References" },
+    { id: "apa6", name: "APA 6", heading: "References" },
+    { id: "harvard", name: "Harvard (Cite Them Right 12)", heading: "Reference list" },
+    { id: "mla", name: "MLA 9", heading: "Works cited" },
+    { id: "chicago", name: "Chicago 18 (author-date)", heading: "References" },
   ];
+  //: Headings a change of style may rewrite: the built-ins', and "Bibliography", an added footnote style's.
+  const HEADINGS = [...STYLES.map((one) => one.heading).filter(Boolean), "Bibliography"];
+  const APA = (id) => id === "apa" || id === "apa6";
   const HEADING = /^#{1,6}\s+(?:references?|reference list|works cited|bibliography)\s*#*\s*$/i;
   const DEFINITION = /^\[@([^\]\s]{1,40})\]:[ \t]*(.*)$/;
   const MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
   const MLA_MONTHS = ["Jan.", "Feb.", "Mar.", "Apr.", "May", "June", "July", "Aug.", "Sept.", "Oct.", "Nov.", "Dec."];
 
-  const style = (id) => STYLES.find((one) => one.id === String(id || "").trim().toLowerCase()) || STYLES[0];
+  //: A built-in, else an added style by its slug: what it is called and heads its list with is `custom`'s to say.
+  const style = (id) => {
+    const said = String(id || "").trim().toLowerCase();
+    const own = STYLES.find((one) => one.id === said);
+    if (own || !said) return own || STYLES[0];
+    const added = window.CiteEngine?.customName?.(said);
+    return { id: said, name: added?.name || said, heading: added?.heading || "", added: true };
+  };
 
   //: The style a document asks for: `citations: apa` in its properties, read here so a render needs no panel.
   function styleOf(text) {
@@ -31,7 +42,7 @@
     if (!/^---[ \t]*\n/.test(source)) return STYLES[0];
     for (const line of source.split("\n").slice(1, 200)) {
       if (/^---[ \t]*$/.test(line)) break;
-      const said = /^citations[ \t]*:[ \t]*["']?([a-z]+)/i.exec(line);
+      const said = /^citations[ \t]*:[ \t]*["']?([a-z0-9-]+)/i.exec(line);
       if (said) return style(said[1]);
     }
     return STYLES[0];
@@ -95,10 +106,11 @@
     ].filter(Boolean).join(" ");
   }
 
-  const initials = (given) =>
+  const initials = (given, gap) =>
     given.split(/[\s.]+/).filter(Boolean)
-      .map((word) => word.split("-").filter(Boolean).map((bit) => `${[...bit][0].toUpperCase()}.`).join("-")).join(" ");
-  const inverted = (one, short) => (one.given ? `${one.family}, ${short ? initials(one.given) : one.given}` : one.family);
+      .map((word) => word.split("-").filter(Boolean).map((bit) => `${[...bit][0].toUpperCase()}.`).join("-")).join(gap);
+  //: `short` writes initials, "J. A."; `gap` is what stands between them (Cite Them Right writes "J.A.").
+  const inverted = (one, short, gap = " ") => (one.given ? `${one.family}, ${short ? initials(one.given, gap) : one.given}` : one.family);
   const natural = (one) => [one.given, one.family].filter(Boolean).join(" ");
   const stop = (text) => (/[.?!]["”']?\*?$/.test(text) ? text : `${text}.`);
   const italic = (text) => (text ? `*${text.replace(/\*/g, "")}*` : "");
@@ -124,15 +136,19 @@
   }
   const pp = (pages) => (pages ? `${/[–,]/.test(pages) ? "pp." : "p."} ${pages}` : "");
 
+  //: APA lists up to `most` names; past that the first `most - 1` (APA 7) or six (APA 6), ". . ." and the last.
+  const apaNames = (people, most, kept) => {
+    const names = people.map((one) => inverted(one, true));
+    if (names.length > most) return `${names.slice(0, kept).join(", ")}, . . . ${names[names.length - 1]}`;
+    if (names.length < 2) return names.join("");
+    return `${names.slice(0, -1).join(", ")}, & ${names[names.length - 1]}`;
+  };
+
   const NAMES = {
-    apa(people) {
-      const names = people.map((one) => inverted(one, true));
-      if (names.length > 20) return `${names.slice(0, 19).join(", ")}, . . . ${names[names.length - 1]}`;
-      if (names.length < 2) return names.join("");
-      return `${names.slice(0, -1).join(", ")}, & ${names[names.length - 1]}`;
-    },
+    apa: (people) => apaNames(people, 20, 19),
+    apa6: (people) => apaNames(people, 7, 6),
     harvard(people) {
-      const names = people.map((one) => inverted(one, true));
+      const names = people.map((one) => inverted(one, true, ""));
       if (names.length > 3) return `${names[0]} *et al.*`;
       return names.length < 2 ? names.join("") : `${names.slice(0, -1).join(", ")} and ${names[names.length - 1]}`;
     },
@@ -150,22 +166,46 @@
   //: A web page is a source with an address and no journal round it; a DOI marks a book or a paper kept online.
   const isPage = (facts) => Boolean(facts.url) && !facts.part && !/\/\/(?:dx\.)?doi\.org\//i.test(facts.url);
 
+  const isDoi = (url) => /\/\/(?:dx\.)?doi\.org\//i.test(url);
+
+  //: The address as APA ends an entry. An undated page with a day of reading says when it was retrieved (both
+  //: editions); APA 6 says "Retrieved from" before any other address, and writes a DOI bare.
+  function apaAddress(facts, six) {
+    if (!facts.url || isDoi(facts.url)) return shown(facts.url);
+    if (!facts.date && facts.read) return `Retrieved ${day(facts.read, MONTHS)}, ${facts.read.slice(0, 4)}, from ${shown(facts.url)}`;
+    return six ? `Retrieved from ${shown(facts.url)}` : shown(facts.url);
+  }
+
+  //: "(2020a, March 4)." A numbered volume says which issue it was, so a journal's day is left out.
+  function apaWhen(facts, letter) {
+    const said = facts.part && facts.detail && numbered(facts.detail)?.volume ? "" : day(facts.date, MONTHS);
+    return `(${(year(facts) || "n.d.") + (letter && (year(facts) ? letter : `-${letter}`))}${said && `, ${said}`}).`;
+  }
+
+  //: Where it stands: a journal with its volume and pages, a chapter's book, or a publisher or site.
+  function apaWhere(facts, names, six) {
+    const n = facts.detail && numbered(facts.detail);
+    const volume = n?.volume ? `${italic(n.volume)}${n.issue && `(${n.issue})`}` : "";
+    const at = n?.volume && !six && /^e\d+$/i.test(n.pages) ? `Article ${n.pages}` : n?.pages;
+    const tail = n ? [volume, n.volume ? at : pp(n.pages)].filter(Boolean).join(", ") : facts.detail;
+    const site = facts.where === names ? "" : facts.where;
+    //: Pages with no volume are a chapter's: "In *The book* (pp. 4-9)".
+    if (facts.part && n && !n.volume) return `In ${italic(site)} (${tail})`;
+    return [facts.part ? italic(site) : site, tail].filter(Boolean).join(", ");
+  }
+
+  //: APA 6 and 7 differ in who is named, in the address, and in "Article e0209899" (7).
+  function apa(facts, people, letter, six) {
+    const names = NAMES[six ? "apa6" : "apa"](people);
+    const when = apaWhen(facts, letter);
+    const title = stop(facts.part ? facts.title : italic(facts.title));
+    const where = apaWhere(facts, names, six);
+    return [...(names ? [stop(names), when, title] : [title, when]), where && stop(where), apaAddress(facts, six)];
+  }
+
   const ENTRY = {
-    apa(facts, people, letter) {
-      const names = NAMES.apa(people);
-      //: A numbered volume says which issue it was, so a journal's day is left out.
-      const said = facts.part && facts.detail && numbered(facts.detail)?.volume ? "" : day(facts.date, MONTHS);
-      const when = `(${(year(facts) || "n.d.") + (letter && (year(facts) ? letter : `-${letter}`))}${said && `, ${said}`}).`;
-      const title = stop(facts.part ? facts.title : italic(facts.title));
-      const n = facts.detail && numbered(facts.detail);
-      const volume = n?.volume ? `${italic(n.volume)}${n.issue && `(${n.issue})`}` : "";
-      const tail = n ? [volume, n.volume ? n.pages : pp(n.pages)].filter(Boolean).join(", ") : facts.detail;
-      const site = facts.where === names ? "" : facts.where;
-      //: Pages with no volume are a chapter's: "In *The book* (pp. 4-9)".
-      const chapter = facts.part && n && !n.volume;
-      const where = chapter ? `In ${italic(site)} (${tail})` : [facts.part ? italic(site) : site, tail].filter(Boolean).join(", ");
-      return [...(names ? [stop(names), when, title] : [title, when]), where && stop(where), shown(facts.url)];
-    },
+    apa: (facts, people, letter) => apa(facts, people, letter, false),
+    apa6: (facts, people, letter) => apa(facts, people, letter, true),
     harvard(facts, people, letter) {
       const names = NAMES.harvard(people);
       const when = `(${(year(facts) || "no date") + letter})`;
@@ -192,7 +232,8 @@
         ...(n ? [n.volume && `vol. ${n.volume}`, n.issue && `no. ${n.issue}`] : [facts.detail]),
         [said, year(facts)].filter(Boolean).join(" "),
         n && pp(n.pages),
-        link(facts.url),
+        //: MLA 9 keeps a DOI's https://; other addresses are written without it.
+        isDoi(facts.url || "") ? `[${facts.url}](${facts.url})` : link(facts.url),
       ].filter(Boolean).join(", ");
       const read = facts.read && !facts.date ? `Accessed ${day(facts.read, MLA_MONTHS, true)} ${facts.read.slice(0, 4)}.` : "";
       return [names && stop(names), quoted ? `"${stop(facts.title)}"` : stop(italic(facts.title)), rest && stop(rest), read];
@@ -216,16 +257,18 @@
     return words.length > 5 ? words.slice(0, 4).join(" ") : words.join(" ");
   };
 
-  //: What stands for the author in the sentence: the family names, or a short title when nobody is named.
-  function called(facts, people, id) {
+  //: What stands for the author in the sentence: the family names, or a short title when nobody is named. APA 6 names
+  //: three to five authors in full the `first` time a source is cited.
+  function called(facts, people, id, first = false) {
     if (!people.length) {
       const title = shorten(facts.title);
-      return facts.part || (id !== "apa" && id !== "harvard" && isPage(facts)) ? `"${title}"` : italic(title);
+      return facts.part || (!APA(id) && id !== "harvard" && isPage(facts)) ? `"${title}"` : italic(title);
     }
-    const most = id === "harvard" ? 3 : 2;
-    if (people.length > most) return `${people[0].family} et al.`;
+    const most = id === "harvard" ? 3 : id === "apa6" && first ? 5 : 2;
+    if (people.length > most) return `${people[0].family} ${id === "harvard" ? "*et al.*" : "et al."}`;
     const names = people.map((one) => one.family);
-    return names.length < 2 ? names[0] : `${names.slice(0, -1).join(", ")} ${id === "apa" ? "&" : "and"} ${names[names.length - 1]}`;
+    const last = `${APA(id) ? "&" : "and"} ${names[names.length - 1]}`;
+    return names.length < 2 ? names[0] : `${names.slice(0, -1).join(", ")}${APA(id) && names.length > 2 ? "," : ""} ${last}`;
   }
 
   //: The place in the source: a bare number is a page. MLA and Chicago write the number alone.
@@ -301,15 +344,15 @@
 
   //: One source as its entry in the list, in Markdown.
   function entry(facts, id, letter = "") {
-    if (facts.typed) return facts.typed;
+    if (facts.typed || (id !== "numbers" && !ENTRY[id])) return facts.typed || entry(facts, "numbers");
     return join(ENTRY[id === "numbers" ? "apa" : id](facts, facts.authors.map(person), letter));
   }
 
   //: What a cited source says in the sentence, without its brackets.
-  function mention(source, mark, id) {
+  function mention(source, mark, id, first) {
     const { facts, people, letter } = source;
     const at = mark.locator ? place(mark.locator, id) : "";
-    const name = mark.quiet ? "" : called(facts, people, id);
+    const name = mark.quiet ? "" : called(facts, people, id, first);
     if (id === "mla") return join([name, at]);
     const none = id === "harvard" ? "no date" : "n.d.";
     const when = year(facts) ? year(facts) + letter : letter ? `${none}-${letter}` : none;
@@ -334,7 +377,15 @@
     if (!body.includes("[@")) return null;
     const { defs, marks, lines } = scan(body);
     if (!defs.size) return null;
-    const id = (wanted ? style(wanted) : styleOf(body)).id;
+    let id = (wanted ? style(wanted) : styleOf(body)).id;
+    //: An added style is written by `custom` (documents-cite-styles.js): an object that writes it, undefined while it
+    //: is on its way (the marks then stand as typed), null when the notebook holds no style of that name.
+    let own = null;
+    let missing = "";
+    if (!STYLES.some((one) => one.id === id)) {
+      own = window.CiteEngine?.custom?.(id);
+      if (own === null) [missing, id] = [id, "numbers"];
+    }
     const cited = [...new Set(marks.map((mark) => mark.key))];
     const listed = cited.length ? cited : [...defs.keys()];
     const sources = new Map();
@@ -345,21 +396,36 @@
       sources.set(key, { key, facts, people, letter: "", sort: [plain(named), year(facts), plain(facts.title)] });
     }
     const inList = listed.map((key) => sources.get(key));
-    if (id !== "numbers") inList.sort((a, b) => before(a.sort[0], b.sort[0]) || before(a.sort[1], b.sort[1]) || before(a.sort[2], b.sort[2]) || before(a.key, b.key));
-    lettered(inList, id);
+    if (id !== "numbers" && STYLES.some((one) => one.id === id)) inList.sort((a, b) => before(a.sort[0], b.sort[0]) || before(a.sort[1], b.sort[1]) || before(a.sort[2], b.sort[2]) || before(a.key, b.key));
     const groups = [];
     for (const mark of marks) {
       const last = groups[groups.length - 1];
       if (last && last.to === mark.from) Object.assign(last, { to: mark.to, marks: [...last.marks, mark] });
       else groups.push({ from: mark.from, to: mark.to, marks: [mark] });
     }
+    const uncited = [...defs.keys()].filter((key) => cited.length && !cited.includes(key));
+    const base = { style: id, missing, marks: groups, defs, lines, uncited };
+    if (own === undefined) {
+      for (const group of groups) Object.assign(group, { said: [], words: body.slice(group.from, group.to) });
+      return { ...base, pending: true, heading: "", entries: [] };
+    }
+    if (own) return { ...base, ...own.write({ groups, sources, listed }) };
+    lettered(inList, id);
+    const cited_ = new Set();
+    const order = inList.map((one) => one.key);
     for (const group of groups) {
-      const said = group.marks.map((mark) => ({ key: mark.key, text: mention(sources.get(mark.key), mark, id) })).filter((one) => one.text);
+      const said = group.marks.map((mark) => {
+        const first = !cited_.has(mark.key);
+        cited_.add(mark.key);
+        return { key: mark.key, text: mention(sources.get(mark.key), mark, id, first) };
+      }).filter((one) => one.text);
+      //: APA lists what shares a pair of brackets in the order of the reference list.
+      if (APA(id)) said.sort((a, b) => order.indexOf(a.key) - order.indexOf(b.key));
       group.said = said;
       group.words = said.length ? `(${said.map((one) => one.text).join("; ")})` : "";
     }
     return {
-      style: id, heading: style(id).heading, marks: groups, defs, lines, uncited: [...defs.keys()].filter((key) => cited.length && !cited.includes(key)),
+      ...base, heading: style(id).heading,
       entries: inList.map((one) => ({ key: one.key, text: entry(one.facts, id, one.letter), kept: one.facts.kept || "" })),
     };
   }
@@ -387,6 +453,9 @@
       }),
     ]);
   }
+
+  //: An added footnote style's notes, as the footnotes its marks now point at.
+  const noteLines = (planned) => (planned.notes || []).map((text, index) => `\n[^csl-${index + 1}]: ${text}\n`).join("");
 
   //: The last heading a reference list goes under, and the first line after the list that stands there now.
   function listAt(lines) {
@@ -418,7 +487,7 @@
     const start = (row) => lines.slice(0, row).join("\n").length + (row ? 1 : 0);
     if (found) {
       const [, marks, words] = /^(#+\s+)(.*)$/.exec(lines[found.head]);
-      if (words === heading || !STYLES.some((one) => one.heading === words)) return [];
+      if (words === heading || !HEADINGS.includes(words)) return [];
       const from = start(found.head) + marks.length;
       return [{ from, to: from + words.length, insert: heading }];
     }
@@ -434,17 +503,20 @@
   function written(text) {
     const body = unnamed(String(text || ""));
     const planned = plan(body, styleOf(text).id);
-    if (!planned) return String(text || "");
+    if (!planned || planned.pending) return String(text || "");
     if (planned.style === "numbers") return asNotes(body, planned);
     const edits = [...planned.marks.map((mark) => [mark.from, mark.to, mark.words]), ...planned.lines.map((line) => [line.from, line.to, "\0"])];
     const lines = spliced(body, edits).split("\n").filter((line) => !line.includes("\0"));
     const listed = planned.entries.map((one) => one.text).join("\n\n");
+    const notes = noteLines(planned);
+    //: A footnote style with no bibliography has notes and no list.
+    if (!listed) return `${lines.join("\n").trimEnd()}\n${notes}`;
     const found = listAt(lines);
-    if (!found) return `${lines.join("\n").trimEnd()}\n\n## ${planned.heading}\n\n${listed}\n`;
+    if (!found) return `${lines.join("\n").trimEnd()}\n\n## ${planned.heading}\n\n${listed}\n${notes}`;
     const rest = lines.slice(found.end).join("\n").trimEnd();
-    return `${lines.slice(0, found.head + 1).join("\n")}\n\n${listed}\n${rest ? `\n${rest}\n` : ""}`;
+    return `${lines.slice(0, found.head + 1).join("\n")}\n\n${listed}\n${rest ? `\n${rest}\n` : ""}${notes}`;
   }
   // CITE-ENGINE-END
 
-  window.CiteEngine = { STYLES, HEADING, entry, headingEdits, listAt, loose, mask, asNotes, numbers, parse, person, place, plan, spliced, style, styleOf, write, written };
+  window.CiteEngine = { STYLES, HEADING, entry, headingEdits, listAt, loose, mask, asNotes, noteLines, numbered, numbers, parse, person, place, plan, spliced, style, styleOf, write, written };
 })();
