@@ -64,7 +64,8 @@ class Said:
 
     @property
     def key(self) -> str:
-        return key_of(self.line.quote)
+        #: A guess is one guess however its sentence is ended: "." made "!" does not ask it again.
+        return key_of(self.line.quote.rstrip(".!… ") if self.line.kind == "guesses" else self.line.quote)
 
 
 @dataclass
@@ -323,8 +324,9 @@ class Ledger:
         self._hand = {entry_id for entry_id, _ in self._marks}
         self._notes = {}
         self.promises: list[Promise] = []
-        #: Each guess the notes hold, once however often it is written (`ai/promises_guess.py`).
-        self.guesses: dict[str, Said] = {}
+        #: Each guess the notes hold, with every note that says it (`ai/promises_guess.py`). The same words due on
+        #: another day are another guess.
+        self.guesses: dict[tuple[str, date], list[Said]] = {}
         self.people = _People(rows.people(session), rows.same_people(session))
         self._replay(self._read(rows.notes(session, space)))
         for promise in self.promises:
@@ -358,7 +360,7 @@ class Ledger:
             if one.line.kind == "guesses":
                 #: An archived note asks for nothing; an outcome already given there is still counted.
                 if not archived or (one.entry_id, one.key) in self._marks:
-                    self.guesses.setdefault(one.key, one)
+                    self.guesses.setdefault((one.key, one.line.due), []).append(one)
             elif one.line.kind == "keeps":
                 self._settle(live, one)
             elif not archived:  # an archived note asks for nothing, and what it says was done was done
@@ -508,16 +510,17 @@ class Ledger:
             "at": said.at.isoformat(),
         }
 
-    def guess_of(self, guess_id: str) -> Said | None:
-        said = self.guesses.get(guess_id.partition("-")[2])
-        return said if said and f"{said.entry_id}-{said.key}" == guess_id else None
+    def guess_of(self, guess_id: str) -> list[Said]:
+        """Every place the guess with this id is written, or nothing."""
+        return next((all_ for all_ in self.guesses.values() if f"{all_[0].entry_id}-{all_[0].key}" == guess_id), [])
 
     def guesses_json(self) -> dict:
         """`{due, score}`: the guesses whose day has gone and have no answer, and how the answered ones turned out.
         One left unanswered as long as a promise takes to go quiet is let go."""
         due, outcomes = [], Counter()
-        for said in self.guesses.values():
-            state, _at = self._marks.get((said.entry_id, said.key), (None, None))
+        for copies in self.guesses.values():
+            said = copies[0]
+            state = next((self._marks[s.entry_id, s.key][0] for s in copies if (s.entry_id, s.key) in self._marks), None)
             if state is not None:
                 outcomes[state] += 1
             elif 0 < (self.today - said.line.due).days <= QUIET_DAYS:
@@ -569,12 +572,15 @@ def listing(session: Session, state: str = "open", person: str = "", *, limit: i
     }
 
 
-def mark_guess(session: Session, said: Said, state: str) -> None:
-    """How a guess turned out: an outcome, "dropped" (not worth asking), or "clear", which takes the word back."""
-    if state == "clear":
-        rows.unmark(session, said.entry_id, said.key)
-    else:
-        rows.mark(session, said.entry_id, said.key, state, clock.utc())
+def mark_guess(session: Session, copies: list[Said], state: str) -> None:
+    """How a guess turned out: an outcome, "dropped" (not worth asking), or "clear", which takes the word back. Every
+    note that says it is marked, so binning the first does not ask it again."""
+    now = clock.utc()
+    for said in {(s.entry_id, s.key): s for s in copies}.values():
+        if state == "clear":
+            rows.unmark(session, said.entry_id, said.key)
+        else:
+            rows.mark(session, said.entry_id, said.key, state, now)
 
 
 def set_state(session: Session, promise: Promise, state: str) -> None:

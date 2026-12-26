@@ -9,7 +9,7 @@ from datetime import date, datetime, timedelta
 
 import pytest
 
-from tessellate.ai import promises_guess, promises_read
+from tessellate.ai import promises, promises_guess, promises_read
 from tessellate.core.database import Entry
 from tessellate.repo import promises as promise_rows
 from tests._clock import SUITE_NOW, pin_clock
@@ -33,7 +33,7 @@ GUESSES = [
     ("Prediction: we'll have 200 users by the end of the month.", date(2026, 3, 31)),
     ("I'll bet the train is going to be late tomorrow.", date(2026, 3, 5)),
     ("I bet Sam wins the match on Saturday.", date(2026, 3, 7)),
-    ("It will probably snow this weekend.", date(2026, 3, 7)),
+    ("It will probably snow this weekend.", date(2026, 3, 8)),
     ("The migration will probably take 3 days.", date(2026, 3, 7)),
     ("This should take about a fortnight.", date(2026, 3, 18)),
     ("The thesis should be finished by June.", date(2026, 6, 1)),
@@ -62,6 +62,8 @@ GUESSES = [
     ("A tenner says we lose on Sunday.", date(2026, 3, 8)),
     ("£5 says Marcus gets the job by Friday.", date(2026, 3, 6)),
     ("I'm probably going to finish by Friday.", date(2026, 3, 6)),
+    ("It will probably take 2 weeks to hear back after Friday.", date(2026, 3, 20)),
+    ("I reckon it'll take 2 weeks, starting in June.", date(2026, 6, 15)),
 ]
 
 NOT_GUESSES = [
@@ -234,3 +236,27 @@ def test_an_outcome_is_carried_in_an_export(client, session, write):
     promise_rows.unmark(session, note, carried[0]["key"])
     promise_rows.take_in(session, note, carried)
     assert promise_rows.marks(session)[note, carried[0]["key"]][0] == "partly"
+
+
+def test_a_guess_written_twice_keeps_its_answer_when_one_note_goes(client, session, write):
+    first = write(20, "I bet the fence takes 2 weeks.")
+    write(20, "I bet the fence takes 2 weeks!")
+    (one,) = client.get("/promises").json()["guesses"]["due"]
+    sent = client.post(f"/promises/guesses/{one['id']}", json={"state": "right"})
+    assert sent.status_code == 200
+    gone = client.delete(f"/entries/{first}")
+    assert gone.status_code < 300
+    assert _due(client) == []
+
+
+def test_the_same_words_due_on_another_day_are_asked_again(client, write):
+    write(200, "I bet the fence takes 2 weeks.")
+    write(20, "I bet the fence takes 2 weeks.")
+    assert _due(client) == ["I bet the fence takes 2 weeks."]
+
+
+def test_a_guess_cannot_be_marked_before_its_day(client, write):
+    note = write(1, "I bet the fence takes 2 weeks.")
+    key = promises_read.read_note("I bet the fence takes 2 weeks.", SUITE_NOW)[0].quote.rstrip(".")
+    sent = client.post(f"/promises/guesses/{note}-{promises.key_of(key)}", json={"state": "right"})
+    assert sent.status_code == 409

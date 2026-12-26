@@ -104,8 +104,35 @@ def _later(start: date, n: int, unit: str) -> date:
     return date(year, month, min(start.day, calendar.monthrange(year, month)[1]))
 
 
+#: "2 weeks after Friday", "a month, starting in June": the length runs from the day named, not from the writing.
+_FROM = _rx(r"\b(?:after|from|starting(?: on| in)?)\b(?P<rest>[^,.;]+)")
+
+
+#: "2 weeks after Friday", "a month, starting in June": the length runs from the day named, not from the writing.
+_FROM = _rx(r"\b(?:after|from|starting)\b(?P<rest>[^,.;]+)")
+
+
 def when(sentence: str, written: datetime) -> date | None:
     """The day a guess can be marked: the day it names, else the end of the span it gives from when it was written."""
+    span = _SPAN.search(sentence)
+    if span and (anchor := _FROM.search(sentence)):
+        month = next((i for i, word in enumerate(MONTHS_LOWER, 1) if re.search(rf"\bin {word}\b", anchor.group("rest"), _I)), None)
+        begins = date(written.year + (month < written.month), month, 1) if month else _named(anchor.group("rest"), written)
+        if begins is not None:
+            return _spanned(span, begins)
+    named = _named(sentence, written)
+    if named is not None or not span:
+        return named
+    return _spanned(span, written.date())
+
+
+def _spanned(m: re.Match[str], start: date) -> date:
+    n = (m.group("n") or m.group("n2")).lower()
+    return _later(start, int(n) if n.isdigit() else _WORDS[n], (m.group("unit") or m.group("unit2")).lower())
+
+
+def _named(sentence: str, written: datetime) -> date | None:
+    """The day or period the words name, on or after the writing."""
     start = written.date()
     if m := _MONTH.search(sentence):
         month = MONTHS_LOWER.index(m.group("month").lower()) + 1
@@ -126,10 +153,8 @@ def when(sentence: str, written: datetime) -> date | None:
     for _from, _to, phrase in recognise.find(sentence):
         said = recognise.resolve(phrase, written)
         if said is not None and said.date() >= start:
-            return said.date()
-    if m := _SPAN.search(sentence):
-        n = (m.group("n") or m.group("n2")).lower()
-        return _later(start, int(n) if n.isdigit() else _WORDS[n], (m.group("unit") or m.group("unit2")).lower())
+            #: A weekend is asked about after its Sunday, not on it.
+            return said.date() + timedelta(days=said.weekday() == 5 and "weekend" in phrase.lower())
     return None
 
 

@@ -52,10 +52,13 @@ class Outcome(BaseModel):
 @router.post("/guesses/{guess_id}")
 def mark_guess(guess_id: str, body: Outcome, session: Session = Depends(get_session)) -> dict:
     """The guesses as they now stand."""
-    said = promises.ledger(session).guess_of(guess_id)
-    if said is None:
+    book = promises.ledger(session)
+    copies = book.guess_of(guess_id)
+    if not copies:
         raise HTTPException(status_code=404, detail="That guess is no longer in your notes. Reload to see the list.")
-    promises.mark_guess(session, said, body.state)
+    if body.state != "clear" and copies[0].line.due >= book.today:
+        raise HTTPException(status_code=409, detail="That guess is not due yet.")
+    promises.mark_guess(session, copies, body.state)
     session.commit()
     return promises.ledger(session).guesses_json()
 
