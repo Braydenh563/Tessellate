@@ -7,6 +7,7 @@ below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
 
+- Mind map on a phone: the topic's bar stays on the tool bar's line after Make them branches, instead of over a new branch.
 - Mind map: two topics' add and link buttons no longer lie over each other (a two-sided map's centre has its pair under it; several picked topics show none).
 - Mind map on a phone: the map no longer stays slid off the top once the keyboard goes after adding topics.
 - Mind map: a topic's right-click menu opens beside the topic instead of over it.

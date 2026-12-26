@@ -187,8 +187,8 @@
     //: the topic instead of on its left over the sibling (L360). A two-sided
     //: map's centre hangs its pair under too: beside it they lay over the
     //: left-hand branches' own (L-whiteboard-9600).
-    const layout = wbMapLayout();
-    const downward = layout === "tree-down" || layout === "org" || (layout === "tree-both" && d.parent_id == null);
+    const under = d.parent_id == null ? ["tree-down", "org", "tree-both"] : ["tree-down", "org"];
+    const downward = under.includes(wbMapLayout());
     if (downward) node.dataset.flow = "down";
     else delete node.dataset.flow;
     const align = wbMapDrawn(data, "align");

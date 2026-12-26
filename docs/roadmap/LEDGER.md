@@ -10,14 +10,14 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | --- | --- | --- | --- | --- | --- | --- |
 | graph | 0 | 1 | 0 | 0 | 7 | 1 |
 | chat | 0 | 41 | 0 | 1 | 21 | 41 |
-| whiteboard | 0 | 2 | 0 | 0 | 3 | 2 |
+| whiteboard | 0 | 1 | 0 | 0 | 3 | 1 |
 | documents | 0 | 2 | 0 | 0 | 2 | 2 |
 | mindmap | 0 | 2 | 0 | 0 | 7 | 2 |
 | ui-modernisation | 0 | 15 | 4 | 0 | 23 | 19 |
 | timeline | 0 | 1 | 0 | 0 | 4 | 1 |
 | world-class | 0 | 9 | 5 | 0 | 18 | 14 |
 | general | 0 | 57 | 6 | 0 | 21 | 63 |
-| all | 0 | 130 | 15 | 1 | 106 | 145 |
+| all | 0 | 129 | 15 | 1 | 106 | 144 |
 
 ## Dispatch
 
@@ -491,4 +491,3 @@ Start with the orient skill and CLAUDE.md. Read "## Plan session briefs" at the 
 - [ ] **L-general-8556** `general` open, S: Screensaver: with two runs of its browsers at once, each start leaves about 960 nodes behind. From w-lagrest-1226, 2026-12-26. Evidence: tests/test_screensaver_1222.py::test_a_start_leaves_nothing_behind with -n 2 (two whole runs of the file's browsers at once on four cores) read 959 nodes and 29 listeners a start on c9440ff7 and 963 and 32 on this branch, in all three such runs; run once by itself it passes. Its rest part alone does not show it at 4x CPU beside ten busy loops, nor at 5x: 0 nodes a start and no waker left in atlasTailCalm.rest.wake, so it is not the waker named in the test. Next: a heap snapshot taken inside the failing run
 - [ ] **L-ui-modernisation-9500** `ui-modernisation` open, S: Notes hidden with Not this can be seen and brought back after the toast has gone. From worker w-whisper, first-time tester 2026-12-26. Evidence: frontend/js/margin-reader.js marginSavePlace: kept in the browser's prefs, forty places, no list
 - [ ] **L-whiteboard-9602** `whiteboard` open, S: A new map's notice keeps its old name, and Placed offers no Undo. From blind tester, w-stillopen 2026-12-26. Evidence: The created notice still says Untitled map 1 after the map is renamed; Placed (a note put on a map) has no Undo button, though Ctrl+Z works
-- [ ] **L-whiteboard-9601** `whiteboard` open, S: On a phone the topic toolbar hides a branch. From blind tester, w-stillopen 2026-12-26. Evidence: 390 wide, after Make them branches: the selected topic's floating toolbar stands over one new branch until the map is tapped. Placement should ask for free space as board-floats.js stand() does
