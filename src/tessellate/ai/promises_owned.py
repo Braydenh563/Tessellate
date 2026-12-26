@@ -20,6 +20,15 @@ _FIRST = re.compile(rf"^{_NAME}\s*(?:[:,]\s*)?(?:to\s+|will\s+|should\s+)?")
 _LAST = re.compile(rf"\s*[(,:]?\s*{_NAME}\)?$")
 #: Words a name after them belongs to: "Send it to @Priya".
 _LEADS_ON = re.compile(r"(?:^|\s)(?:to|with|for|from|about|of|by|at|and|or|on|ask|tell|remind|call|ring|phone|text|email|message|meet|thank|invite|chase|brief)$", re.IGNORECASE)
+#: A verb done to a person, when it is all there is before the name ("Pay @Priya", "book a room and interview @Priya"):
+#: the name is its object. After any other words it is a noun of the task ("Send the update @Priya").
+_DONE_TO = re.compile(
+    r"(?:^|(?:\band|\bthen|[,;])\s)\s*(?:(?:please|also|then)\s+)*(?:pay|visit|update|interview|see|contact|help|welcome|train|coach|onboard|support|"
+    r"nudge|ping|congratulate|reimburse|greet|introduce|include|copy|inform|notify|consult|join|shadow|hire)$",
+    re.IGNORECASE,
+)
+#: Who is copied in is part of the task, not who owes it.
+_COPIED = re.compile(r"(?:^|[\s(])cc:?$", re.IGNORECASE)
 _DEED = re.compile(rf"(?:{_GIVE})\b", re.IGNORECASE)
 
 
@@ -29,7 +38,7 @@ def _owned(text: str) -> tuple[str, str] | None:
         rest = text[found.end() :]
     elif found := _LAST.search(text):
         rest = text[: found.start()]
-        if _LEADS_ON.search(rest):
+        if any(part.search(rest) for part in (_LEADS_ON, _DONE_TO, _COPIED)):
             return None
     else:
         return None

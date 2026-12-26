@@ -55,6 +55,31 @@ def test_an_item_that_only_names_somebody_is_not_owed_by_them(session, write, li
     assert [row for row in _read(session) if row[0] == "theirs"] == []
 
 
+@pytest.mark.parametrize(
+    "line",
+    ["Pay @Priya", "Visit @Priya by Friday", "Update @Priya", "Interview @Priya", "Please pay @Priya", "Book a room and interview @Priya",
+     "Send form to Sam, cc @Priya", "Send the form, cc: @Priya"],
+)
+def test_a_name_that_is_the_object_of_the_task_is_part_of_it(session, write, line):
+    write(2, f"{HEAD}- [ ] {line}\n")
+    assert [row for row in _read(session) if row[0] == "theirs"] == []
+
+
+@pytest.mark.parametrize(
+    ("line", "what"),
+    [
+        ("Priya to send the form", "Send the form"),
+        ("Send the form @Priya", "Send the form"),
+        ("Priya: send the form", "Send the form"),
+        ("Send the update @Priya", "Send the update"),
+        ("Prepare the pay review @Priya", "Prepare the pay review"),
+    ],
+)
+def test_a_task_with_its_object_before_the_name_stays_owed_by_them(session, write, line, what):
+    write(2, f"{HEAD}- [ ] {line}\n")
+    assert [row[1:3] for row in _read(session) if row[0] == "theirs"] == [("Priya", what)]
+
+
 def test_outside_a_meeting_a_box_with_a_name_is_the_writers_own(session, write):
     write(2, "# Errands\n\n- [ ] Send the deposit form @Priya\n")
     assert [row for row in _read(session) if row[0] == "theirs"] == []
