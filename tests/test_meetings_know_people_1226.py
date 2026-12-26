@@ -7,7 +7,7 @@ from datetime import datetime
 
 import pytest
 
-from tessellate.core.database import Contact
+from tessellate.core import vault
 from tests._clock import pin_clock
 
 NOW = datetime(2026, 12, 24, 10, 30)
@@ -69,15 +69,33 @@ def test_a_day_with_no_time_is_still_to_come_all_that_day(client) -> None:
     assert _met(client, priya) == [("Away day", "2026-12-24", True), ("Stand-up", "2026-12-24 09:00", False)]
 
 
-def test_a_private_contact_is_told_nothing_about_meetings(client, session) -> None:
+def test_a_private_contact_is_told_nothing_about_meetings(client, unlocked_vault) -> None:
     priya = _contact(client, "Priya Shah")
     coming = _meeting(client, "Sync", "2026-12-28 14:00", ["Priya Shah"])
     _meeting(client, "Sync", "2026-12-10 14:00", ["Priya Shah"])
     assert len(_met(client, priya)) == 2
-    session.get(Contact, priya).is_private = True
-    session.commit()
+    made = client.post(f"/contacts/{priya}/privacy", json={"private": True})
+    assert made.status_code == 200, made.text
     assert _met(client, priya) == []
     assert _before(client, coming)["people"] == []
+
+
+def test_a_locked_private_contact_reads_like_anyone_with_no_contact(client, unlocked_vault) -> None:
+    """Silence about one name would say whose contact is private, so while it is locked both are answered alike."""
+    priya = _contact(client, "Priya Shah")
+    sheets = {}
+    for name in ("Priya Shah", "Tomas Reyes"):
+        sheets[name] = _meeting(client, f"With {name}", "2026-12-28 14:00", [name])
+        _meeting(client, f"With {name}", "2026-12-10 14:00", [name])
+    assert client.post(f"/contacts/{priya}/privacy", json={"private": True}).status_code == 200
+    vault.close()
+
+    def said(name: str) -> list[dict]:
+        rows = _before(client, sheets[name])["people"]
+        return [{**row, "name": "", "last_met": {**(row["last_met"] or {}), "id": 0, "title": ""}} for row in rows]
+
+    assert said("Priya Shah") == said("Tomas Reyes")
+    assert all(row["contact"] is None for row in said("Priya Shah"))
 
 
 def test_the_next_one_says_how_the_last_one_ended(client) -> None:
