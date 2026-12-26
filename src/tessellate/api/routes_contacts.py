@@ -21,7 +21,7 @@ from tessellate.core.deps import get_session
 from tessellate.entry import manager_private, people
 from tessellate.entry.people_names import NAME_MAX
 from tessellate.entry import kept_bin
-from tessellate.repo import address_book, contact_join, contacts, other_names
+from tessellate.repo import address_book, contact_join, contact_relations, contacts, other_names
 
 #: One page of the contacts list; the app's own list reads further pages until `X-Total-Count` is met.
 CONTACTS_PAGE_SIZE = 500
@@ -78,6 +78,11 @@ class NamedIn(BaseModel):
 
 class JoinIn(BaseModel):
     other_id: int
+
+
+class RelationIn(BaseModel):
+    other_id: int
+    kind: str = Field(max_length=12)
 
 
 class InteractionIn(BaseModel):
@@ -229,6 +234,23 @@ def part_contact(contact_id: int, body: contact_join.Joined, session: Session = 
     contact_join.part(session, keep, body)
     session.commit()
     return people.page(session, keep)
+
+
+@router.post("/{contact_id}/relations", status_code=201)
+def add_relation(contact_id: int, body: RelationIn, session: Session = Depends(get_session)) -> dict:
+    """Link two contacts: `other_id` is this one's `kind` (`repo/contact_relations.py`)."""
+    contact = contacts.get(session, contact_id)
+    made = contact_relations.link(session, contact, contacts.get(session, body.other_id), body.kind)
+    session.commit()
+    return {**contact_between.between(session, people.page(session, contact)), "relation_id": made.id}
+
+
+@router.delete("/{contact_id}/relations/{relation_id}")
+def remove_relation(contact_id: int, relation_id: int, session: Session = Depends(get_session)) -> dict:
+    contact = contacts.get(session, contact_id)
+    contact_relations.unlink(session, contact, relation_id)
+    session.commit()
+    return contact_between.between(session, people.page(session, contact))
 
 
 @router.get("/{contact_id}")

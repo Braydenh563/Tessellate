@@ -23,11 +23,12 @@ import re
 from collections.abc import Callable, Iterable
 from datetime import datetime
 
-from sqlalchemy import delete as sa_delete
+from sqlalchemy import delete as sa_delete, or_
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from tessellate.core.database import (
+    ContactRelation,
     Contact,
     ContactInteraction,
     ContactNote,
@@ -599,6 +600,7 @@ def remove(session: Session, contact: Contact, action: str = "deleted", unmade: 
     if ids:
         session.execute(sa_delete(ContactNote).where(ContactNote.interaction_id.in_(ids)))
         session.execute(sa_delete(ContactInteraction).where(ContactInteraction.id.in_(ids)))
+    session.execute(sa_delete(ContactRelation).where(or_(ContactRelation.contact_id == contact.id, ContactRelation.other_id == contact.id)))
     _log(session, action, contact)
     entity = session.get(Entity, contact.entity_id) if contact.entity_id is not None else None
     session.delete(contact)

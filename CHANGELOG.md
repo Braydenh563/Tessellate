@@ -7,6 +7,7 @@ below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
 
+- Contacts: two contacts can be linked by hand (partner, parent, child, sibling, friend, colleague, manager and more), shown on both pages, on the Graph and in the exported contacts file.
 - Contacts: goals, lists and saved links that name a contact are listed on their page, and @ works in a goal's steps and a saved link's note.
 - Models: "Composer, no model" is a choice of its own for Chat and Ask, in the composer's Model menu, the model sheet and Settings, and it stays until you choose again. With no model server answering, the models it last had are still listed, with Connect a model and Try again.
 - Chat: Stop keeps the words already written and nothing more is added; it used to put an answer from the notes in their place, and a message of two questions went on to the second.

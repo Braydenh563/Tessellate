@@ -11,7 +11,7 @@ from __future__ import annotations
 
 from datetime import datetime
 
-from sqlalchemy import Boolean, ForeignKey, Integer
+from sqlalchemy import Boolean, ForeignKey, Integer, String
 from sqlalchemy.orm import Mapped, mapped_column
 
 from tessellate.core.database_models_more import Document, DocumentAiEdit, DocumentAskTurn, DocumentRevision, MediaUpload
@@ -66,6 +66,20 @@ class ContactNote(Base):
     id: Mapped[int] = mapped_column(primary_key=True)
     interaction_id: Mapped[int] = mapped_column(ForeignKey("contact_interactions.id", ondelete="CASCADE"), index=True)
     entry_id: Mapped[int] = mapped_column(ForeignKey("entries.id", ondelete="CASCADE"), index=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime, default=stamp)
+
+
+class ContactRelation(Base):
+    """A link between two contacts, set by hand (L-general-6352): `other_id` is `contact_id`'s `kind`, read the other
+    way round on the other's page (`repo/contact_relations.py`). Ids and a fixed word, so there is nothing to seal; a
+    private or binned contact is left out where it is read. A new table: `create_all` puts it on an old database."""
+
+    __tablename__ = "contact_relations"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    contact_id: Mapped[int] = mapped_column(ForeignKey("contacts.id", ondelete="CASCADE"), index=True)
+    other_id: Mapped[int] = mapped_column(ForeignKey("contacts.id", ondelete="CASCADE"), index=True)
+    kind: Mapped[str] = mapped_column(String(12))
     created_at: Mapped[datetime] = mapped_column(DateTime, default=stamp)
 
 

@@ -604,3 +604,8 @@
 .other-names > .other-name-add {
   margin-block: 0;
 }
+
+/* A link between two contacts (L-general-6352): who, what they are, the cross. */
+.contact-section > .contact-relation-row { flex-direction: row; align-items: center; gap: var(--space-2); }
+.contact-section > .contact-relation-row > button.linklike { margin-inline-end: auto; }
+.contact-relation-add { display: inline-flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); }

@@ -207,12 +207,13 @@ MID_LATE_TOPICS.extend(
                 "- An import only adds what is missing and has Undo. Export contacts (.vcf) saves all but private ones.\n"
                 "- Each detail (phone, email, address, link) has a label. A phone or email opens your app, and Edit changes them.\n"
                 "## Log and links\n- Interactions is the log. Log adds what happened, with its day, and Link a note joins notes.\n"
+                "- Linked contacts: pick a kind, then Link a contact.\n"
                 "- Events, Promises and Named in list what names them, goals and saved links too.\n- Under a short list are people your notes name often, with Add and Not now.\n"
                 "## Privacy and search\n- Make private seals it with your password. A private or binned note is never listed on a contact.\n"
-                "- Search in Contacts and Find anything read a contact's words, never a private one.\n"
-                "- Delete removes the contact and its log (with Undo); the notes stay.\n"
+                "- Search reads a contact's words, never a private one.\n"
+                "- Delete keeps the notes, and has Undo.\n"
                 "## In Chat\n- Say add a contact called Sarah Lee, phone 0412 555 019, or log a call with Sarah Lee: asked about the lease.\n"
-                "- The card waits for Confirm, with or without a model, and Undo takes it back. Private contacts are left alone."
+                "- The card waits for Confirm, and Undo takes it back."
             ),
             "badge": {"label": "Library", "tab": "library"},
         },

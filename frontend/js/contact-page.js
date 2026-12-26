@@ -307,6 +307,37 @@
     return facts.join(" · ");
   }
 
+  //: A link set by hand (L-general-6352): who, what they are to this one, and the cross that takes it off.
+  function contactRelationRow(page, relation) {
+    const row = document.createElement("div");
+    row.className = "inbox-row contact-relation-row";
+    const open = document.createElement("button");
+    open.type = "button";
+    open.className = "linklike";
+    open.append(contactIcon("ph-user"), relation.name);
+    open.title = `Open ${relation.name}`;
+    open.addEventListener("click", () => openContact(relation.id));
+    const kind = Object.assign(document.createElement("span"), { className: "muted", textContent: relation.label });
+    const x = smallButton("ph:x", `Take off the link with ${relation.name}`, () => on.unlink(page, relation));
+    x.classList.add("icon-only", "quiet");
+    row.append(open, kind, x);
+    return row;
+  }
+
+  //: The kind first, then who: the server's own list of kinds.
+  function contactRelationAdd(page) {
+    const wrap = document.createElement("span");
+    wrap.className = "contact-relation-add";
+    const kind = document.createElement("select");
+    kind.id = "contact-relation-kind";
+    kind.setAttribute("aria-label", "Kind of link");
+    kind.append(...page.relation_kinds.map((k) => new Option(k.label, k.kind)));
+    const add = smallButton("ph:plus Link a contact", "Choose who they are to this contact", () => on.relate(page, kind.value));
+    add.id = "contact-relation-add";
+    wrap.append(kind, add);
+    return wrap;
+  }
+
   function contactPageBody(page) {
     const body = document.createElement("div");
     body.className = "contact-page-body";
@@ -357,6 +388,7 @@
         contactSection("Fields", page.fields.map(contactFieldRow), "No fields yet: a company, or where you met.", field),
       ),
       side(
+        contactSection("Linked contacts", page.relations.map((r) => contactRelationRow(page, r)), "Nobody yet: a partner, a parent, a colleague.", contactRelationAdd(page)),
         known("Promises", page.promises.map(contactPromiseRow)),
         known("Events", events),
         contactSection("Interactions", page.log.map((item) => contactLogRow(page, item)), "Nothing logged yet.", log),
