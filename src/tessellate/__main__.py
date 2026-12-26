@@ -17,10 +17,7 @@ import warnings
 from pathlib import Path
 
 from tessellate.core import desktop_entry, startup_status
-from tessellate.launcher_loading import (
-    _STARTUP_PHASE_PERCENT,
-    _loading_html,
-)
+from tessellate.launcher_loading import _loading_html
 
 #: Names other modules read from here; they live in `launcher_loading` now.
 from tessellate.launcher_loading import (
@@ -202,6 +199,17 @@ def _window_url(port: int) -> str:
     return f"http://{HOST}:{port}/origin-bridge.html?to={host}"
 
 
+def _entry_url(url: str, lock=None, capture: bool = False) -> str:  # noqa: ANN001
+    """`url` with what shows the app that its page is on this computer (core/launch_proof.py): tickets of this
+    process's own server, or of the running copy whose `instance.lock` is `lock`."""
+    from tessellate.core import instance_lock, launch_proof
+
+    if lock is None:
+        return launch_proof.entry(url, launch_proof.ticket, capture)
+    asked = iter(instance_lock.request_tickets(lock))
+    return launch_proof.entry(url, lambda: next(asked, ""), capture)
+
+
 def _handoff_url(url: str) -> str:
     """Marked `from=loading`: no second splash in other colours (theme-boot.js, 2026-12-13)."""
     return url + ("&" if "?" in url else "?") + "from=loading"
@@ -275,11 +283,13 @@ def _run_server() -> None:
     delaying.
     """
     _ensure_std_streams()
+    startup_status.set_phase(startup_status.LOADING)
     import uvicorn
 
     from tessellate.api.app import create_app
-    from tessellate.core import deps, first_password, netbind
+    from tessellate.core import deps, first_password, launch_proof, netbind
 
+    launch_proof.take_carried()
     app = create_app()
     # LAN mode (core/netbind.py): a second, HTTPS listener on every interface
     # only when "Allow other devices on this network" was turned on with the
@@ -484,9 +494,9 @@ def _push_status_to_window(window, text: str) -> None:
     to crash the launcher before it gets to actually starting the app.
     """
 
-    pct = _STARTUP_PHASE_PERCENT.get(text, _STARTUP_PHASE_PERCENT["Starting the server…"])
+    behind = json.dumps(startup_status.finished(text))
     try:
-        window.evaluate_js(f"window.__mmSetStatus && window.__mmSetStatus({json.dumps(text)}, {pct})")
+        window.evaluate_js(f"window.__mmSetStatus && window.__mmSetStatus({json.dumps(text)}, {behind})")
     except Exception as exc:
         logger.debug("couldn't update the loading window: %s", exc, exc_info=True)
 
@@ -591,16 +601,14 @@ def _desktop_port() -> int:
     return PORT
 
 
-def _wait_for_server_with_progress(window, timeout: float = 45.0) -> bool:
+def _wait_for_server_with_progress(window, timeout: float = 180.0) -> bool:
     """Same poll `_wait_for_server` does, plus pushing `startup_status`'s
     current phase to the loading window whenever it changes, see that
     module's own docstring for why this can read it directly rather than
-    over HTTP. A longer default timeout than `_wait_for_server`'s own: that
-    function times out fast because its caller has no better option than to
-    open a window pointed at a server that may never come up; this one's
-    caller has a loading window already open and a real "still working, here
-    is what on" status to show while it waits, so there is more reason to be
-    patient before calling it a failure.
+    over HTTP. The clock starts again with every phase, so the first start
+    after an update may take as long as its changes to a big notebook do: it
+    used to be called a failure at 45 seconds while it was still working. A
+    start that really stops says so itself (`_serve_for_window`), at once.
     """
     import socket
 
@@ -611,6 +619,7 @@ def _wait_for_server_with_progress(window, timeout: float = 45.0) -> bool:
         if phase != last_shown:
             _push_status_to_window(window, phase)
             last_shown = phase
+            deadline = time.monotonic() + timeout
         if startup_status.get_failure():
             return False
         try:
@@ -668,7 +677,7 @@ def _boot_and_swap(window) -> None:
     instance_lock.set_focus_handler(lambda: _bring_forward(window))
     from tessellate.core import jobs
 
-    jobs.thread("desktop-server", _run_server)
+    jobs.thread("desktop-server", _serve_for_window)
     if _wait_for_server_with_progress(window):
         # Tick the step this process owns *before* the swap: after it this page
         # no longer exists. The socket answered, so the step is genuinely over;
@@ -680,11 +689,38 @@ def _boot_and_swap(window) -> None:
         # is the launcher's (`scripts/splash.ps1`) or the bootloader's
         # (`_close_bootloader_splash`), never this page.
         _mark_start_step_done(window)
-        window.load_url(_handoff_url(_window_url(PORT)))
+        window.load_url(_entry_url(_handoff_url(_window_url(PORT))))
         if launcher_background.window_shown(window):
             _focus_window(window)
     else:
         _say_start_failed(window)
+
+
+#: Said when a package or a file of the app is missing; the next start looks again (scripts/ready.py).
+APP_BROKEN = "Part of Tessellate could not be loaded. Close it and start it again: it puts missing parts back by itself."
+
+
+def _app_broken(exc: ImportError) -> str:
+    """The start scripts no longer load the whole app to see if it loads, so a copy that cannot is noted here."""
+    logger.error("the app could not be loaded", exc_info=exc)
+    if sys.prefix != sys.base_prefix:
+        try:
+            (Path(sys.prefix) / ".mm_failed").touch()
+        except OSError:
+            logger.warning("could not leave the note that asks the next start for a repair", exc_info=True)
+    return APP_BROKEN
+
+
+def _serve_for_window() -> None:
+    """`_run_server` on the window's thread: a start that ends in an error is said in the window at once."""
+    try:
+        _run_server()
+    except ImportError as exc:
+        startup_status.fail(_app_broken(exc))
+    except Exception:
+        logger.exception("the app did not start")
+        if not startup_status.get_failure():
+            startup_status.fail("Tessellate did not start. Check the logs, then restart it.")
 
 
 def _say_start_failed(window) -> None:  # noqa: ANN001
@@ -842,21 +878,21 @@ def _hand_off_to_running(lock, action: str) -> None:
         if instance_lock.request_focus(lock):
             print(f"Tessellate is already running (port {lock.port}); brought its window forward.")
             return
-    _open_window_onto(lock.port)
+    _open_window_onto(lock)
 
 
-def _open_window_onto(port: int) -> None:
+def _open_window_onto(lock) -> None:  # noqa: ANN001
     """A window onto a server another process runs: no server thread, no
     tray, no loading page (the server is already up). Shares the running
     window's storage, since the saved sign-in and theme belong to the one
     address both windows open. Closing it ends this process only."""
-    url = _window_url(port)
+    url = _entry_url(_window_url(lock.port), lock)
     try:
         import webview
     except ImportError:
         import webbrowser
 
-        print(f"Tessellate is already running; opening {url}")
+        print("Tessellate is already running; opening it in your browser.")
         webbrowser.open(url)
         return
     from tessellate.core.config import resolved_data_dir
@@ -1707,7 +1743,29 @@ def _capture() -> int:
     if state != "live":
         print("Tessellate is not running on this notebook. Start it, then capture again.")
         return 1
-    webbrowser.open(f"http://{window_host(running.port)}:{running.port}/capture.html", new=1)
+    page = f"http://{window_host(running.port)}:{running.port}/capture.html"
+    webbrowser.open(_entry_url(page, running, capture=True), new=1)
+    return 0
+
+
+#: How long `--open-tab` waits for the server beside it: a first start after an update can run long migrations.
+TAB_WAIT_SECONDS = 600.0
+
+
+def _open_tab(url: str) -> int:
+    """`--open-tab URL`, run by start.bat and start.sh: the person's own browser at `url` as soon as the app answers
+    there, with what shows the page is on this computer when the copy there is this notebook's."""
+    import webbrowser
+    from urllib.parse import urlsplit
+
+    from tessellate.core import instance_lock
+    from tessellate.core.config import resolved_data_dir
+
+    port = urlsplit(url).port or PORT
+    if not instance_lock.wait_until_answering(port, TAB_WAIT_SECONDS):
+        return 1
+    lock = instance_lock.read_lock(instance_lock.lock_path(resolved_data_dir()))
+    webbrowser.open(_entry_url(url, lock) if lock is not None and lock.port == port else url)
     return 0
 
 
@@ -1774,6 +1832,8 @@ def main() -> None:
         help="open a one-line capture window on the running Tessellate and exit "
         "(bind it to a key in your system's keyboard settings)",
     )
+    # Internal: the start files' own browser tab (`_open_tab`).
+    parser.add_argument("--open-tab", metavar="URL", help=argparse.SUPPRESS)
     # Internal: set by _maybe_relaunch_hidden's own pythonw.exe relaunch to
     # mark "this already is the console-less process," so it doesn't try to
     # relaunch itself again. Not something a person should ever type, hence
@@ -1798,25 +1858,7 @@ def main() -> None:
     from tessellate.core import extras
 
     extras.activate_frozen_extras()
-    if args.install_extras:
-        _close_bootloader_splash()
-        ids = [part.strip() for part in args.install_extras.split(",") if part.strip()]
-        raise SystemExit(1 if extras.install_blocking(ids) else 0)
-    # Only the desktop window takes the bootloader splash down when it shows;
-    # every other mode of a packaged build closes it here, or it would stay on
-    # screen for as long as the process runs.
-    if args.capture:
-        _close_bootloader_splash()
-        raise SystemExit(_capture())
-    if args.mcp:
-        _close_bootloader_splash()
-        raise SystemExit(_run_mcp(print_config=args.print_config))
-    if args.export:
-        _close_bootloader_splash()
-        raise SystemExit(_export_markdown(args.export, args.leave_private))
-    if args.reset_password:
-        _close_bootloader_splash()
-        raise SystemExit(_reset_password())
+    _one_job(args)
     if args.reinstall:
         _repair_unless_open()
     if args.in_background:
@@ -1833,6 +1875,26 @@ def main() -> None:
             print(f"Tessellate is already running on this notebook: http://{window_host(running.port)}:{running.port}")
             return
         _run_server_holding_lock()
+
+
+def _one_job(args: argparse.Namespace) -> None:
+    """The flags that do one thing and end, with its exit code: no server and no window. Returns when none was given."""
+    from tessellate.core import extras
+
+    jobs_by_flag = (
+        (args.install_extras, lambda: int(bool(extras.install_blocking([p.strip() for p in args.install_extras.split(",") if p.strip()])))),
+        (args.open_tab, lambda: _open_tab(args.open_tab)),
+        (args.capture, _capture),
+        (args.mcp, lambda: _run_mcp(print_config=args.print_config)),
+        (args.export, lambda: _export_markdown(args.export, args.leave_private)),
+        (args.reset_password, _reset_password),
+    )
+    for given, run in jobs_by_flag:
+        if given:
+            # Only the desktop window takes the bootloader splash down when it shows; every other mode of a
+            # packaged build closes it, or it would stay on screen for as long as the process runs.
+            _close_bootloader_splash()
+            raise SystemExit(run())
 
 
 def _repair_unless_open() -> None:
@@ -1861,7 +1923,7 @@ def _run_in_background() -> None:
         return
     _claim_notebook()
     try:
-        launcher_background.serve_and_announce(_run_server, _window_url(PORT), _app_icon_path())
+        launcher_background.serve_and_announce(_run_server, lambda: _entry_url(_window_url(PORT)), _app_icon_path())
     finally:
         instance_lock.release()
 
@@ -1880,6 +1942,8 @@ def _run_server_holding_lock() -> None:
         _run_server()
     except start_check.CannotOpenError as refused:
         _cannot_start(str(refused))
+    except ImportError as exc:
+        _cannot_start(_app_broken(exc))
     finally:
         instance_lock.release()
 

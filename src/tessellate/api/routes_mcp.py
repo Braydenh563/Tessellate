@@ -77,6 +77,8 @@ def _from_this_computer(request: Request) -> bool:
     scope = request.scope
     if _through_the_published_port(scope.get("client")):
         return True
+    if any(name in request.headers for name in netbind.FORWARDING_HEADERS):
+        return False  # a tunnel's end is on loopback too; whoever it speaks for is not
     return netbind.arrived_on_loopback(scope.get("server")) and netbind.arrived_on_loopback(scope.get("client"))
 
 

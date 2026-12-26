@@ -21,9 +21,9 @@ import sys
 from pathlib import Path
 from typing import TypeVar
 
-from fastapi import HTTPException, Request
+from fastapi import HTTPException, Request, Response
 
-from tessellate.core import deps, netbind
+from tessellate.core import deps, launch_proof, netbind
 
 Said = TypeVar("Said")
 
@@ -39,8 +39,9 @@ def marked_by_a_filter(request: Request) -> bool:
 
     Such a program connects from loopback and names this computer's own address in `X-Forwarded-For`; uvicorn then
     gives that address, with port 0, as the caller, so the owner's own PC waited for itself (2026-12-26). A tunnel or
-    proxy adds the address of whoever is asking, so every address named must be this computer's, and nothing else be
-    said. With `FORWARDED_ALLOW_IPS` a real proxy is set up, and its word stands.
+    proxy adds the address of whoever is asking, so every address named must be this computer's on its network, and
+    nothing else be said. 127.0.0.1 is no such address: a proxy here behind a tunnel names it for whoever is asking.
+    With `FORWARDED_ALLOW_IPS` a real proxy is set up, and its word stands.
     """
     said = [name for name in netbind.FORWARDING_HEADERS if name in request.headers]
     if not said or not set(said) <= {netbind.FORWARDED_FOR, netbind.REAL_IP} or os.environ.get("FORWARDED_ALLOW_IPS"):
@@ -50,11 +51,55 @@ def marked_by_a_filter(request: Request) -> bool:
     return _all_this_computers([one.strip() for name in said for line in request.headers.getlist(name) for one in line.split(",")])
 
 
+def here_cookie(request: Request) -> str:
+    """The proof's cookie. A browser sends one host's cookies to every port, so each running copy names its own."""
+    server = request.scope.get("server") or ("", 0)
+    return f"memorymap_here_{server[1] or 0}"
+
+
+def set_here_cookie(request: Request, response: Response, proof: str) -> None:
+    #: No `max_age`: it ends with the browser, as the proof ends with the launch. `Secure` only over https: the
+    #: address is loopback, which Safari and WebKitGTK do not take a `Secure` cookie from over http.
+    response.set_cookie(
+        here_cookie(request), proof, path="/", httponly=True, secure=request.url.scheme == "https", samesite="strict"
+    )
+    response.headers["Cache-Control"] = "no-store"
+
+
+def at_loopback_name(request: Request) -> bool:
+    """The page was opened at `localhost` or this computer's own short name: what a DNS-rebinding page never sends."""
+    name = request.url.hostname or ""
+    return name in netbind.LOOPBACK_NAMES or (bool(name) and name == netbind.local_name())
+
+
+def came_over_loopback(request: Request) -> bool:
+    """The connection itself, whatever address a header claims: uvicorn puts a claimed one in with port 0, and only
+    for a loopback caller."""
+    client = request.client
+    return client is not None and (netbind.is_loopback(client.host) or client.port == 0) and netbind.arrived_on_loopback(request.scope.get("server"))
+
+
+def holds_proof(request: Request) -> bool:
+    """The page this launch opened (`core/launch_proof.py`), over loopback and at a loopback name. With
+    `FORWARDED_ALLOW_IPS` a real proxy is set up, and its word stands."""
+    given = request.cookies.get(here_cookie(request), "")
+    if not given or os.environ.get("FORWARDED_ALLOW_IPS"):
+        return False
+    return came_over_loopback(request) and at_loopback_name(request) and launch_proof.proves(given)
+
+
+def marked_yet_here(request: Request) -> bool:
+    """A forwarding header is on it, and it is this computer's own page all the same."""
+    if not any(name in request.headers for name in netbind.FORWARDING_HEADERS):
+        return False
+    return holds_proof(request) or marked_by_a_filter(request)
+
+
 def _all_this_computers(named: list[str]) -> bool:
-    """Every address in `named` is loopback or one this computer has now; a word that is no address is not."""
+    """Every address in `named` is one this computer has on its network now; loopback and a word that is no address are not."""
     try:
         mine = {ipaddress.ip_address(one.strip("[]").split("%", 1)[0]) for one in netbind.lan_addresses(include_v6=True)}
-        return all(netbind.is_loopback(one) or ipaddress.ip_address(one) in mine for one in named)
+        return all(not netbind.is_loopback(one) and ipaddress.ip_address(one) in mine for one in named)
     except (ValueError, OSError):
         return False
 
@@ -62,7 +107,7 @@ def _all_this_computers(named: list[str]) -> bool:
 def is_another_device(request: Request) -> bool:
     """A connection from anywhere but this machine. A real socket always has
     an IP; a test transport's placeholder name ("testclient") is local."""
-    if marked_by_a_filter(request):
+    if marked_yet_here(request):
         return False
     host = ((request.client.host if request.client else "") or "").split("%", 1)[0]
     if any(name in request.headers for name in netbind.FORWARDING_HEADERS):

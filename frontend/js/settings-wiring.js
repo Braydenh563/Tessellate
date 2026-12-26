@@ -295,7 +295,7 @@ lockNow.gone = async function () {
   if (!lockedByHand) return; // unlocked meanwhile
   purgeLockedContent();
   lockNow.waits = !sealed;
-  lockFieldForPin(pinHere);
+  lockFieldForPin();
   if (sealed && !recordingLive()) return typedWords("afresh");
   //: The page stays, so what its surfaces hold in memory is let go one by one (space-swap.js has the list).
   if ((await ensureModule("spaceSwap")) && lockedByHand) swapSpace.forget();

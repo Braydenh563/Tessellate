@@ -965,7 +965,7 @@ def _start_services() -> Path:
     # (core/startup_status.py): the only reader, and a no-op for every
     # other way this app runs (the web build, tests, `python -m tessellate`
     # without `--desktop`), since nothing else ever calls get_phase().
-    startup_status.set_phase("Setting up your notebook…")
+    startup_status.set_phase(startup_status.OPENING)
     init_app_state()
     _finish_restore()
     # A job record still saying "running" belongs to the process that just
@@ -1004,11 +1004,11 @@ def _start_services() -> Path:
     # The terminal's answer to "check for updates automatically?" (start.sh
     # asks before there is a Python to write it down; routes_update).
     routes_update.apply_launcher_choice(deps.get_config())
-    startup_status.set_phase("Starting local services…")
+    startup_status.set_phase(startup_status.SERVICES)
     _start_searxng_if_asked()
     _start_autonomous_loop()
     briefing.configure(deps.get_config())  # the scheduled briefing's check, only when it is on (L-general-749)
-    startup_status.set_phase("Warming up search…")
+    startup_status.set_phase(startup_status.SEARCH)
     # The session factory is handed in so embeddings never has to import the
     # dependency container that imports it.
     # INBOX 509: off loads it on first use instead (a lighter start; the
@@ -1040,7 +1040,7 @@ def _start_services() -> Path:
     # here: `create_app` runs for every test app too, and a model call at
     # construction was an extra round on every fake model in the suite. The
     # page asks for both once it is unlocked (`POST /models/warm-filing`).
-    startup_status.set_phase("Starting the server…")
+    startup_status.set_phase(startup_status.SERVING)
     return ledger_path
 
 
@@ -1352,6 +1352,15 @@ def _include_routers(app: FastAPI, locked: list, *, eager: bool) -> None:
     routes_diag.BUILD["hash"] = lambda: asset_hash(FRONTEND_DIR / "js" / "app.js")
 
 
+def _own_token_only(given: str | None) -> None:
+    """403 unless `given` is the token in this copy's `instance.lock`, compared in constant time."""
+    from tessellate.core import instance_lock
+
+    expected = instance_lock.current_token()
+    if not expected or not given or not hmac.compare_digest(expected.encode(), given.encode()):
+        raise HTTPException(status_code=403, detail="Not this instance's token.")
+
+
 def _add_instance_routes(app: FastAPI) -> None:
     """Which notebook this server is, and the token-guarded focus and shutdown a second launch uses."""
 
@@ -1382,12 +1391,18 @@ def _add_instance_routes(app: FastAPI) -> None:
         """
         from tessellate.core import instance_lock
 
-        expected = instance_lock.current_token()
-        if not expected or not x_instance_token or not hmac.compare_digest(
-            expected.encode(), x_instance_token.encode()
-        ):
-            raise HTTPException(status_code=403, detail="Not this instance's token.")
+        _own_token_only(x_instance_token)
         return {"focused": instance_lock.focus()}
+
+    @app.post("/instance/tickets", include_in_schema=False)
+    def instance_tickets(x_instance_token: str | None = Header(default=None)) -> dict[str, list[str]]:
+        """A second launch about to open a page of this copy: the tickets that show the page is on this computer
+        (`core/launch_proof.py`). Guarded like `/instance/focus`. Two, for the carry-over page's two addresses. No header is asked about: the
+        filter this is for may mark the second launch's request too, and whoever reads the token reads the notebook."""
+        from tessellate.core import launch_proof
+
+        _own_token_only(x_instance_token)
+        return {"tickets": [launch_proof.ticket(), launch_proof.ticket()]}
 
     @app.post("/instance/shutdown", include_in_schema=False)
     def instance_shutdown(
@@ -1401,16 +1416,8 @@ def _add_instance_routes(app: FastAPI) -> None:
         but it can never read the token."""
         from tessellate.api import routes_tasks
         from tessellate.api.this_computer import is_another_device
-        from tessellate.core import instance_lock
 
-        expected = instance_lock.current_token()
-        if (
-            is_another_device(request)
-            or not expected
-            or not x_instance_token
-            or not hmac.compare_digest(expected.encode(), x_instance_token.encode())
-        ):
-            raise HTTPException(status_code=403, detail="Not this instance's token.")
+        _own_token_only(None if is_another_device(request) else x_instance_token)
         routes_tasks.stop_process_soon()
         return {"stopping": True}
 
