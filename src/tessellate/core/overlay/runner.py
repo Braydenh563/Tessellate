@@ -314,19 +314,19 @@ class OverlayRunner:
         if self.host:
             self.host.wake(1)
 
-    def _speak(self, out: eng.Output, now: float) -> int | None:
+    def _speak(self, out: eng.Output, now: float, wake: int | None) -> int | None:
         """The bubble's part of a tick (the overlay's thread): drawn, moved with the figure, hidden with it, gone after
-        its time. Milliseconds until it goes, or None when nothing is said."""
+        its time. `wake`, or sooner when the bubble goes first."""
         said = self._words
         if said is None:
-            return None
+            return wake
         text, until = said
         engine = self.engine
         assert engine is not None
         if now >= until or not self.visible or self.busy:
             self._words = None
             self._shush()
-            return None
+            return wake
         if self._bubble is None:
             load = self.bubble_load or self.k.load
             made = getattr(self.k, "Host", host_mod.OverlayHost)(load(), through=True)
@@ -334,7 +334,7 @@ class OverlayRunner:
                 made.stop()
                 self._words = None
                 logger.warning("overlay: the bubble's window could not be made, the line is not shown")
-                return None
+                return wake
             self._bubble = made
         monitor = engine.current_monitor()
         if monitor.dpi != self._said_dpi:
@@ -347,7 +347,8 @@ class OverlayRunner:
         elif where != self._bubble_at:
             self._bubble_at = where
             self._bubble.move(*where)
-        return max(1, int((until - now) * 1000) + 1)
+        left = max(1, int((until - now) * 1000) + 1)
+        return left if wake is None else min(wake, left)
 
     def _shush(self) -> None:
         if self._bubble is not None:
@@ -903,9 +904,7 @@ class OverlayRunner:
         self._warm_spins(spr)  # after the picture is shown: a new size draws first, its turns are built behind it
         wake = self._cap_wake(self._scan_wake(out.wake_ms))
         wake = self._handle_wake(wake, handle, now)
-        left = self._speak(out, now)
-        if left is not None:
-            wake = left if wake is None else min(wake, left)
+        wake = self._speak(out, now, wake)
         return self._paced(wake, blending, eased, now)
 
     def _paced(self, wake: int | None, blending: bool, eased: bool, now: float) -> int | None:

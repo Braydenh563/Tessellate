@@ -221,7 +221,8 @@ def test_a_private_reminder_is_not_quoted_beside_an_open_one(client, open_vault)
     _due(client, "Ring the dentist")
     hidden = _note(client, "Zanzibar is the safe word")
     _due(client, "Use the word Zanzibar", entry_id=hidden)
-    assert client.post(f"/entries/{hidden}/privacy", json={"private": True}).status_code == 200
+    done = client.post(f"/entries/{hidden}/privacy", json={"private": True})
+    assert done.status_code == 200, done.text
     later = NOW + dt.timedelta(days=3)
     with deps.get_db().session() as session:
         line = desk_remark.pick(session, deps.get_config(), later)
