@@ -13,6 +13,8 @@ import subprocess
 
 import pytest
 
+from tests.test_palette_guide_after_action_1449 import _function
+
 from tests._app_js import frontend_text
 
 PALETTE = frontend_text("app-palette.js")
@@ -29,6 +31,7 @@ const handoff = {{ label: "Search everything" }};
 const paletteObjectRows = () => [{{ label: "the note" }}];
 const utilityPaletteRows = () => {json.dumps(worked or [])};
 const paletteName = (row) => row.label;
+{_function("paletteNoGuesses")}
 console.log(JSON.stringify((() => {{ {body} }})().map((row) => row.label)));
 """
     out = subprocess.run(["node", "-e", script], capture_output=True, text=True, timeout=30)

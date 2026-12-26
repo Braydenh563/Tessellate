@@ -358,15 +358,20 @@
     //: A note that matches the words is the answer: the "Close in meaning"
     //: commands (guesses by the search model) would only sit above it.
     const noteRows = paletteObjectRows(typed);
-    //: And words that already made an act or a worked answer are not a slip for
-    //: a command: no "nearest is" beside "Remind you".
     const worked = utilityPaletteRows(lowered);
-    const guesses = new Set([noteRows.length && "Close in meaning", (act || worked.length) && "Nearest"]);
-    const shownCommands = commands.filter((row) => !guesses.has(row.group));
+    const shownCommands = paletteNoGuesses(commands, noteRows.length, act || worked.length);
     //: Three words or more is a note's opening (audit 1031 N13): its notes lead, as they do over rows that only mention
     //: it, unless they are the words of a command's own name: "back up now" is that command (L-general-3233).
     const lead = [!shownCommands.some((row) => paletteName(row).toLowerCase().includes(lowered)) && typed.split(/\s+/).length > 2, shownCommands.every((row) => row.loose)].includes(true);
     return [...(act ? [act] : []), ...worked, ...(lead ? noteRows : []), ...shownCommands, ...(lead ? [] : noteRows), handoff];
+  }
+
+  //: A guess is dropped beside a real answer: a matching note makes "Close in
+  //: meaning" noise, and words that made an act or a worked answer are not a
+  //: slip for a command ("nearest is" beside "Remind you").
+  function paletteNoGuesses(commands, noted, answered) {
+    const guesses = new Set([noted && "Close in meaning", answered && "Nearest"]);
+    return commands.filter((row) => !guesses.has(row.group));
   }
 
   // ---- generated rows (UI_MODERNISATION "the command palette", rows 1, 3 and 5; Brief 90) ----
