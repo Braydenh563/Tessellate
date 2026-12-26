@@ -19,6 +19,15 @@ below). Versioning is `0.x` while the app stabilises.
 - Chat: Stop keeps the words already written and nothing more is added; it used to put an answer from the notes in their place, and a message of two questions went on to the second.
 - Models: Connect a model is no longer drawn as a chosen model in the Model menu, and "Regenerate with, Same model" follows the Chat tab's own choice.
 - Chat: Copy chat and Save chat (⋯ menu, palette, /copy, /save) take the whole stored chat as Markdown or plain text, with thinking and sources as remembered choices; a private chat says the copy leaves the private space.
+- Screensaver: the Real moon paints its face once and keeps it, about a tenth of the drawing time it took, the picture unchanged.
+- Chat: "What can you change?" under the starter cards moved from a chip to a text link.
+- Proofreading without a model: "buyed", "goed", "teached" and the like are put right, and "I has went yesterday" is "I went yesterday".
+- Promises: "call the plumber" is a job to do, not a promise to a person called The plumber. A call back, or anything you said you would send, is still owed.
+- Settings, Models: a search model is no longer shown as "In use" and "Not downloaded" at once; without its files it says "Chosen".
+- Chat: the welcome shows four starter cards, never three with one alone in its row, after one of them has been pressed.
+- Models: "Composer, no model" is a choice of its own for Chat and Ask, in the composer's Model menu, the model sheet and Settings, and it stays until you choose again. With no model server answering, the models it last had are still listed, with Connect a model and Try again.
+- Chat: Stop keeps the words already written and nothing more is added; it used to put an answer from the notes in their place, and a message of two questions went on to the second.
+- Models: Connect a model is no longer drawn as a chosen model in the Model menu, and "Regenerate with, Same model" follows the Chat tab's own choice.
 - Goals: a goal's preview card marks its steps with the app's own tick boxes, one to a line.
 - A change the server refuses says why; some buttons did nothing when it failed.
 - Notes: saving a note that was moved to the bin (or refused for any other reason) now says why; Save changes used to do nothing at all.

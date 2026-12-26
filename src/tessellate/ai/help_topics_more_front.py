@@ -507,7 +507,7 @@ FRONT_TOPICS: list[dict] = [
             "- Changing the engine re-reads every note in the background, with Stop in Background tasks.\n"
             "- Search uses the current model until then.\n"
             "## Embedding models\n- Choices run from MiniLM (smallest, fastest) and BGE Small (default) to Multilingual E5, BGE M3, Qwen3.\n"
-            "## Model details\n- Each shows size, languages, context, licence and state: Comes with the app, Downloaded, Not downloaded, Files missing.\n"
+            "## Model details\n- Each shows size, languages, context, licence and state: Comes with the app, Downloaded, Not downloaded, Files missing.\n- Your search model says In use once its files are here, and Chosen until then.\n"
             "- Use switches in one press; other terms (EmbeddingGemma) give a link instead.\n"
             "- Each row's ⋮ has Use, Install or Reinstall, and Uninstall, not on the one in use.\n"
             "## Found on this computer\n- Found on this computer lists models already here (Hugging Face cache, Ollama, LM Studio).\n"
