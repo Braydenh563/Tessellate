@@ -29,7 +29,7 @@ from tessellate.search import engine, filed_rows, literal
 from tessellate.search import code_literal
 from tessellate.search import extras as search_extras
 from tessellate.search import index as search_index
-from tessellate.search import nearest_title
+from tessellate.search import matched, nearest_title
 from tessellate.search import query as search_query
 
 router = APIRouter(prefix="/search", tags=["search"])
@@ -204,8 +204,18 @@ def _dated_out(session: Session, q: str, ctx: dict, kinds: list[str], answered: 
     if asked is None or (asked.since is None and asked.until is None):
         return None
     bare = search_query.undated(q, asked)
-    found = bool(bare) and bool(engine.search(session, bare, ctx=ctx or None, limit=1, kinds=kinds or None))
+    found = bool(bare) and _in_here(bare, engine.search(session, bare, ctx=ctx or None, limit=5, kinds=kinds or None))
     return {"when": asked.when_phrase, "query": bare if found else "", "only": not bare}
+
+
+def _in_here(q: str, hits: list) -> bool:
+    """Whether the hits hold the words as typed: the offer says they are in here, which a word near in meaning
+    ("budget" for "insurance") or a corrected spelling does not make true. As in the search, some of the words
+    are enough. A search by tag or kind alone has none."""
+    terms = search_query.search_terms(search_query.understand(q).subject, numbers=True)
+    if not terms or not hits:
+        return bool(hits)
+    return any(matched.Finder(terms).first(f"{hit.title}\n{hit.snippet}") >= 0 for hit in hits)
 
 
 def _page_total(page: int, more: bool, shown: int, extra: int, deep) -> int | None:  # noqa: ANN001

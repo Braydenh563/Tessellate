@@ -93,3 +93,24 @@ def test_the_preview_reads_as_words_and_does_not_say_the_title_twice(client):
     note = _note(title="Market", textContent="**Early**, by 8.", listContent=[{"text": "Milk", "isChecked": True}, {"text": "Eggs"}])
     [row] = _send(client, {"Keep/m.json": note}, dry_run=True)["notes"]
     assert (row["title"], row["snippet"]) == ("Market", "Early, by 8. Milk · Eggs")
+
+
+def test_two_photographs_without_a_time_are_two_notes(client):
+    def bare(picture):
+        return _note(createdTimestampUsec=None, attachments=[{"filePath": picture}])
+
+    members = {"Keep/a.json": bare("a.png"), "Keep/a.png": PNG + b"a", "Keep/b.json": bare("b.png"), "Keep/b.png": PNG + b"b"}
+    assert len(_send(client, members)["ids"]) == 2
+    assert _send(client, members)["already"] == 2
+
+
+def test_two_notes_of_one_moment_are_both_kept(client):
+    """A bulk import into Keep can stamp many notes with one time."""
+    members = {"Keep/a.json": _note(title="Bread"), "Keep/b.json": _note(title="Soup")}
+    assert len(_send(client, members)["ids"]) == 2
+    assert _send(client, members)["already"] == 2
+
+
+def test_a_note_that_is_only_a_title_comes_in(client):
+    said = json.dumps({"title": "Wifi on the fridge", "isTrashed": False, "createdTimestampUsec": MADE})
+    assert len(_send(client, {"Keep/a.json": said})["ids"]) == 1

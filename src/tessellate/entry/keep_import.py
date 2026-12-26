@@ -41,7 +41,7 @@ def _when(usec: object) -> datetime | None:
 
 def _is_note(value: object) -> bool:
     """A note of Keep's: a Takeout holds other products' files too."""
-    return isinstance(value, dict) and "isTrashed" in value and ("textContent" in value or "listContent" in value or "attachments" in value)
+    return isinstance(value, dict) and "isTrashed" in value and bool({"title", "textContent", "listContent", "attachments"} & set(value))
 
 
 def _links(note: dict, text: str) -> list[str]:
@@ -75,6 +75,14 @@ def _pictures(note: dict, folder: str, by_path: dict, by_stem: dict) -> list[tup
     return out
 
 
+def _fingerprint(title: str, body: str, pictures: list[tuple[str, object]]) -> str:
+    """A note Takeout gave no time: known by all that is in it, so two photographs without a word are two notes."""
+    said = hashlib.sha1(f"{title}\n{body}".encode())
+    for name, picture in pictures:
+        said.update(f"\n{name}".encode() + (picture if isinstance(picture, bytes) else b""))
+    return said.hexdigest()[:20]
+
+
 def _imported(name: str, note: dict, beside: dict, by_stem: dict) -> Imported | None:
     """One of Keep's notes with its pictures attached, or None when there is nothing in it."""
     title, body = " ".join(_words(note.get("title")).split()), _body(note)
@@ -84,7 +92,7 @@ def _imported(name: str, note: dict, beside: dict, by_stem: dict) -> Imported | 
     called = title or _title_from_body(body) or posixpath.splitext(posixpath.basename(name))[0]
     made = _when(note.get("createdTimestampUsec"))
     kept = Imported(
-        key=str(note["createdTimestampUsec"]) if made else hashlib.sha1(f"{title}\n{body}".encode()).hexdigest()[:20],
+        key=str(note["createdTimestampUsec"]) if made else _fingerprint(title, body, pictures),
         title=called,
         body=_with_title(title, body) or f"# {called}",
         tags=list(filter(None, (_words(row.get("name")) for row in _rows(note, "labels")))),
@@ -99,7 +107,7 @@ def _imported(name: str, note: dict, beside: dict, by_stem: dict) -> Imported | 
 
 
 def read_keep(files: list[tuple[str, bytes]]) -> ReadResult:
-    result = ReadResult()
+    result, taken = ReadResult(), set()
     beside = {name: data for name, data in files if not name.lower().endswith((".json", ".html", ".txt"))}
     by_stem = {posixpath.splitext(name)[0]: name for name in beside}
     for name, data in files:
@@ -116,6 +124,9 @@ def read_keep(files: list[tuple[str, bytes]]) -> ReadResult:
             called = _words(note.get("title")) or posixpath.splitext(posixpath.basename(name))[0]
             result.skipped.append(f"{called}: in Google Keep’s bin")
         elif kept := _imported(name, note, beside, by_stem):
+            if kept.key in taken:  # two notes stamped with one moment are still two
+                kept.key += f"-{_fingerprint(kept.title, kept.body, list(kept.files.items()))[:8]}"
+            taken.add(kept.key)
             result.notes.append(kept)
         else:
             result.skipped.append(f"{name}: empty")

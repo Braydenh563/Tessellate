@@ -52,6 +52,15 @@ def test_a_date_alone_says_the_date_and_words_held_nowhere_offer_nothing(client)
     assert _undated(client, "before:2020-01-01 zebrawood") == {"when": "", "query": "", "only": False}
 
 
+def test_only_the_words_as_typed_are_said_to_be_here(client):
+    """A related word or a mended spelling finds a note, but "insurance" is still not in it."""
+    _note(client, "Budget for the larkspur wall", tags=["garden"])
+    assert _undated(client, "before:2020-01-01 insurance")["query"] == ""
+    assert _undated(client, "before:2020-01-01 larkspor")["query"] == ""
+    assert _undated(client, "before:2020-01-01 budgets")["query"] == "budgets", "another form of a word is the word"
+    assert _undated(client, "before:2020-01-01 tag:garden")["query"] == "tag:garden"
+
+
 def test_a_private_note_and_another_space_are_never_hinted_at(client):
     """The offer is itself an answer ("it is in here"), so it keeps to what the search may show."""
     token = client.post("/auth/setup", json={"password": "correct-horse"}).json()["token"]
