@@ -15,6 +15,7 @@ Every download goes to a local fake file server; no test reaches the network.
 from __future__ import annotations
 
 import dataclasses
+import errno
 import hashlib
 import http.server
 import io
@@ -600,3 +601,18 @@ def test_a_language_pack_with_the_offline_lock_on_says_so_and_fetches_nothing(cl
     finally:
         egress.set_offline_lock(False)
     assert "Offline lock is on" in answer.text and extras.current().running is False
+
+
+def test_a_full_disk_is_said_and_nothing_is_kept(client, monkeypatch, server):
+    _point_at(monkeypatch, "pyodide", server, {"core.tar.bz2": _tar_bz2(PYODIDE_FILES)})
+
+    def full(*_args, **_kwargs):
+        raise OSError(errno.ENOSPC, "No space left on device")
+
+    monkeypatch.setattr(extra_downloads, "_unpack", full)
+    extras.start("pyodide")
+    _wait()
+    assert extras.current().outcome == "failed"
+    assert "disk space" in extras.current().step and "connection" not in extras.current().step
+    assert not extra_downloads.folder(extras.EXTRAS_BY_ID["pyodide"]).exists()
+    assert not list(extra_downloads.root_dir().glob(".pyodide.*"))

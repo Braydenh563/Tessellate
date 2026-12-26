@@ -13,6 +13,8 @@ from __future__ import annotations
 
 from collections.abc import Iterator
 
+import requests
+
 from tessellate.ai import llama_process
 from tessellate.ai.ollama_client import OllamaError
 from tessellate.ai.provider import SaidError
@@ -46,6 +48,15 @@ class BuiltinLlamaClient(OpenAICompatClient):
         except llama_process.HelperError as exc:
             raise SaidError(str(exc)) from exc
         return super()._post(payload, stream)
+
+    def _send_to(self, base: str, payload: dict, stream: bool, headers: dict):  # noqa: ANN202
+        """Straight to the child: no proxy the system names, and no redirect, may carry the notes elsewhere."""
+        session = requests.Session()
+        session.trust_env = False
+        return session.post(
+            f"{base}/chat/completions", json=payload, headers=headers, stream=stream,
+            timeout=self._request_timeout(), allow_redirects=False,
+        )
 
     def _sse_payloads(self, response) -> Iterator[dict]:  # noqa: ANN001
         """A stream that ends with no finish reason and no child is a crash, not

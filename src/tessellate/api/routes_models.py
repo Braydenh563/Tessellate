@@ -1319,6 +1319,7 @@ def set_provider(body: ProviderBody, session: Session = Depends(get_session)) ->
         "provider": body.provider,
         "base_url": "" if body.provider == "builtin" else client.base_url,
         "reachable": running,
+        "unreachable_hint": _unreachable_state(client, body.provider, running, checking=False)[1],
         "supports_pull": client.supports_pull(),
         "installed_models": models,
         # False means the notes leave this machine to be answered. The app's

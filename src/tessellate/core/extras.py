@@ -50,7 +50,7 @@ from tessellate.core.extras_translate_data import (
     TRANSLATE_PAIR_EXTRA,  # noqa: F401 (re-exported)
 )
 
-from tessellate.core import bundled, bundled_extras, egress, extra_downloads, jobs, ocr, ocr_packs, parse_guard
+from tessellate.core import bundled, bundled_extras, diskspace, egress, extra_downloads, jobs, ocr, ocr_packs, parse_guard
 from tessellate.core.extras_bundles import BUNDLES, BUNDLES_BY_ID
 from tessellate.core.extras_pip import _pip_reason
 from tessellate.core.subproc import NO_WINDOW
@@ -1245,13 +1245,17 @@ def _run_download_install(extra: Extra, reinstall: bool = False) -> None:
     except extra_downloads.DownloadFailed as exc:
         _state.outcome = "failed"
         _state.step = extra_downloads.reason(exc.code, extra.label)
-    except OSError:
+    except OSError as exc:
         # A socket or disk error: the detail can carry a path, so it goes to
         # the log and the caller gets the fact (the CodeQL shape the pip
         # workers above already follow).
         _logger.exception("Couldn't download %s", extra.label)
         _state.outcome = "failed"
-        _state.step = "Couldn't download it: check the connection, or see Settings, Logs for why."
+        _state.step = (
+            f"{extra.label}: this computer has run out of disk space, so nothing was kept. Free some space, then try again."
+            if diskspace.out_of_space(exc)
+            else "Couldn't download it: check the connection, or see Settings, Logs for why."
+        )
     finally:
         if _state.cancelled:
             _state.outcome = "cancelled"

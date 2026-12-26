@@ -3,7 +3,7 @@
 Run by the app as a child process (`ai/llama_process.py`), never imported by
 it, the same way `ai/captions_helper.py` is:
 
-    python -m tessellate.ai.llama_helper --model PATH --port N --threads T
+    python -m tessellate.ai.llama_helper --model PATH --threads T
 
 It speaks the part of the OpenAI dialect `ai/openai_client.py` uses, so the
 app talks to it exactly as it talks to llama-server or LM Studio:
@@ -167,12 +167,17 @@ class _Handler(BaseHTTPRequestHandler):
         self.end_headers()
         self.wfile.write(body)
 
+    def _length(self) -> int:
+        """The body's length, 0 for one that is not a plain number (a negative one would read until the caller hangs up)."""
+        said = self.headers.get("Content-Length") or ""
+        return int(said) if said.isascii() and said.isdigit() else 0
+
     def _allowed(self) -> bool:
         if not self.key or hmac.compare_digest(self.headers.get("Authorization", "").encode(), f"Bearer {self.key}".encode()):
             return True
         self.close_connection = True
         #: Read what was sent first: closing on an unread body resets the connection and the 401 is lost.
-        self.rfile.read(min(int(self.headers.get("Content-Length") or 0), MAX_BODY))
+        self.rfile.read(min(self._length(), MAX_BODY))
         self._json(401, {"error": {"message": "not allowed"}})
         return False
 
@@ -187,7 +192,7 @@ class _Handler(BaseHTTPRequestHandler):
             self._json(404, {"error": {"message": "not found"}})
 
     def _body(self) -> dict | None:
-        length = int(self.headers.get("Content-Length") or 0)
+        length = self._length()
         if length <= 0 or length > MAX_BODY:
             return None
         try:
@@ -289,15 +294,18 @@ def _exit_when_stdin_closes() -> None:  # pragma: no cover - process plumbing
         os._exit(0)
 
 
-def main(argv: list[str] | None = None) -> int:  # pragma: no cover - process plumbing
+def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--model", required=True)
     parser.add_argument("--port", type=int, default=0)
-    key = os.environ.pop(KEY_ENV, "")
     parser.add_argument("--threads", type=int, default=2)
     parser.add_argument("--context", type=int, default=4096)
     parser.add_argument("--exit-on-stdin-close", action="store_true")
     args = parser.parse_args(argv)
+    key = os.environ.pop(KEY_ENV, "")
+    if not key:  # started by hand: without the secret any program here could use the model
+        sys.stderr.write(f"{KEY_ENV} is not set\n")
+        return 2
     model = Path(args.model)
     if not model.is_absolute() or not model.is_file():
         sys.stderr.write(f"model file not found: {model}\n")

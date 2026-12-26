@@ -195,6 +195,7 @@ function renderBackendPicker(status, picked = false) {
   }
   const builtin = select.value === "builtin";
   url.disabled = builtin;
+  $("llm-provider-note").hidden = builtin; // "Blank for the usual port" is about an address
   url.placeholder = builtin ? "Runs inside the app" : fallback || "Default address";
 
   // Drawn from the status poll, not only from the Connect response. A warning

@@ -10,15 +10,19 @@ from __future__ import annotations
 
 import io
 import json
+import os
+import socket
 import sys
 import threading
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
 import pytest
 import requests
 
 from tessellate.ai import llama_client, llama_helper, llama_process
-from tessellate.core import extras, extras_model
+from tessellate.core import egress, extras, extras_model
+from tests import _js_run
 
 ROOT = Path(__file__).resolve().parents[1]
 FAKE = str(ROOT / "tests" / "_fake_llama_helper.py")
@@ -114,6 +118,7 @@ def test_wiring_and_provider_route(ai_client, monkeypatch):
     monkeypatch.setattr(llama_process, "installed", lambda: False)
     made = ai_client.post("/models/provider", json={"provider": "builtin", "base_url": "http://example.com/v1"})
     assert made.status_code == 200, made.text
+    assert made.json()["unreachable_hint"] == llama_process.NOT_INSTALLED_HINT
     status = ai_client.get("/models/status").json()
     assert status["provider"] == "builtin"
     from tessellate.core import deps
@@ -139,6 +144,24 @@ def test_settings_offers_built_in():
     assert '<option value="builtin">' in html
     js = (ROOT / "frontend" / "js" / "status-panels.js").read_text(encoding="utf-8")
     assert 'select.value === "builtin"' in js  # the address is off for Built-in (merged into renderBackendPicker)
+
+
+def test_connect_says_a_whole_sentence_for_built_in():
+    """Built-in has no address: Connect said "Connected to : 1 model available." and the undo line "now builtin"."""
+    source = "\n".join(_js_run.function("settings-controls.js", name) for name in ("backendAnswer", "backendChanged"))
+    stands = """const nounCount = (n, w) => `${n} ${w}s`;
+    const $ = () => ({querySelector: (q) => ({textContent: /builtin/.test(q) ? "Built-in" : "Ollama"})});"""
+    assert _js_run.run(source, stands, """return [
+        backendAnswer({provider: "builtin", base_url: "", reachable: true, installed_models: [1]}),
+        backendAnswer({provider: "builtin", base_url: "", reachable: false, unreachable_hint: "Install it."}),
+        backendAnswer({provider: "ollama", base_url: "http://x", reachable: true, installed_models: [1, 2]}),
+        backendChanged("builtin", ""), backendChanged("ollama", "")];""") == [
+        "ph:plugs-connected Connected to the built-in model.",
+        "ph:plugs Saved. Install it.",
+        "ph:plugs-connected Connected to http://x: 2 models available.",
+        "The model server is now Built-in.",
+        "The model server is now Ollama at its default address.",
+    ]
 
 
 def test_a_call_written_as_text_is_lifted():
@@ -323,3 +346,85 @@ def test_the_health_check_and_the_privacy_receipt_name_no_address():
         get_preference = staticmethod(lambda key, default=None: "builtin" if key == "llm_provider" else default)
 
     assert _model_server(Config())["port"] is None  # not Ollama's 11434
+
+
+@pytest.fixture()
+def proxy(monkeypatch):
+    """An environment that names a proxy and exempts nothing; yields what the proxy was asked for."""
+    asked: list[str] = []
+
+    class Proxy(BaseHTTPRequestHandler):
+        def do_POST(self):  # noqa: N802
+            asked.append(self.path)
+            self.send_response(502)
+            self.send_header("Content-Length", "0")
+            self.end_headers()
+
+        do_GET = do_POST  # noqa: N815
+
+        def log_message(self, *args):
+            pass
+
+    server = ThreadingHTTPServer(("127.0.0.1", 0), Proxy)
+    threading.Thread(target=server.serve_forever, daemon=True).start()
+    for name in ("http_proxy", "HTTP_PROXY"):
+        monkeypatch.setenv(name, f"http://127.0.0.1:{server.server_port}")
+    for name in ("no_proxy", "NO_PROXY"):
+        monkeypatch.delenv(name, raising=False)
+    yield asked
+    server.shutdown()
+    server.server_close()
+
+
+def test_a_proxy_in_the_environment_never_carries_the_notes(runner, proxy):
+    reply = llama_client.BuiltinLlamaClient().chat("fake-model", [{"role": "user", "content": "ping"}])
+    assert "echo: ping" in json.dumps(reply)
+    #: By the child's address: another test's client may still be asking for its own server.
+    assert not [url for url in proxy if url.startswith(llama_process.base_url())]
+
+
+def test_other_model_servers_on_this_computer_are_asked_straight_too(served, proxy, monkeypatch):
+    monkeypatch.setenv("no_proxy", "corp.example")
+    egress.loopback_direct()
+    assert requests.get(served + "/v1/models", timeout=5).status_code == 200
+    assert not [url for url in proxy if url.startswith(served)]
+    assert os.environ["no_proxy"].startswith("corp.example,")
+    #: The app's own start does it, before anything opens a connection.
+    monkeypatch.delenv("no_proxy")
+    monkeypatch.delenv("NO_PROXY")
+    egress.install()
+    assert "127.0.0.1" in os.environ["no_proxy"]
+
+
+def test_no_proxy_is_left_alone_when_no_proxy_is_named(monkeypatch):
+    for name in ("http_proxy", "HTTP_PROXY", "all_proxy", "ALL_PROXY", "no_proxy", "NO_PROXY"):
+        monkeypatch.delenv(name, raising=False)
+    egress.loopback_direct()
+    assert "no_proxy" not in os.environ and "NO_PROXY" not in os.environ
+
+
+def test_the_helper_will_not_start_without_the_secret(monkeypatch, tmp_path, capsys):
+    monkeypatch.delenv(llama_helper.KEY_ENV, raising=False)
+    monkeypatch.setattr(llama_helper, "engine", lambda *a: pytest.fail("the model was loaded"))
+    model = tmp_path / "m.gguf"
+    model.write_bytes(b"x")
+    assert llama_helper.main(["--model", str(model)]) == 2
+    assert llama_helper.KEY_ENV in capsys.readouterr().err
+
+
+@pytest.mark.parametrize("length", ["-1", "abc", "\u00b2"])
+def test_a_length_that_is_not_a_number_is_answered_not_waited_on(length):
+    key = "s3cret"
+    server = llama_helper.serve(_echo, "tiny", 0, io.StringIO(), key=key)
+    threading.Thread(target=server.serve_forever, daemon=True).start()
+    try:
+        for secret, status in (("wrong", b"401"), (key, b"400")):
+            with socket.create_connection(server.server_address, timeout=3) as sock:
+                sock.sendall(
+                    f"POST /v1/chat/completions HTTP/1.1\r\nHost: x\r\nAuthorization: Bearer {secret}\r\n"
+                    f"Content-Length: {length}\r\n\r\n".encode("latin-1")
+                )
+                assert status in sock.recv(64)
+    finally:
+        server.shutdown()
+        server.server_close()
