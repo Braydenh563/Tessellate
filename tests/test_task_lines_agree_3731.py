@@ -61,6 +61,9 @@ SPELLED = {
     "documents-cm-widgets.js": 1, "documents-cm.js": 2, "documents-instruments.js": 1, "documents-md-actions.js": 1, "documents-prose-fill.js": 2,
     "documents-prose-suggest.js": 1, "documents-prose.js": 3, "documents-view.js": 1, "editor-boot.js": 1, "entry-card.js": 2, "list-kit.js": 1,
     "markdown.js": 3, "meetings-wrap.js": 1, "notes-list.js": 1, "read-tasks.js": 4, "shell-reminders.js": 1,
+    #: Both take every opening mark (heading, quote, bullet, box, "[]" too) off words already in hand, to quote or
+    #: to judge a name by; neither asks whether the line is a task.
+    "matched.py": 1, "mention.js": 1,
 }
 
 

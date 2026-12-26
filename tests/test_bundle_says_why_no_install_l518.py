@@ -36,5 +36,8 @@ def test_a_package_that_cannot_be_installed_has_no_install_button_and_a_short_re
     js = JS.read_text(encoding="utf-8")
     at = js.index("} else if (extra.unavailable) {")
     assert "smallButton" not in js[at : js.index("} else {", at)]
-    reason = extras.EXTRAS_BY_ID["localllm"].unavailable
-    assert len(reason) < 120 and "llama-server" in reason and "GGUF" not in reason
+    #: The model runner was the one such package until L-chat-3667 made it install: no row claims it cannot now, and
+    #: a reason any package gives is still short and free of file formats.
+    assert not extras.EXTRAS_BY_ID["localllm"].unavailable
+    for extra in extras.EXTRAS_BY_ID.values():
+        assert len(extra.unavailable) < 120 and "GGUF" not in extra.unavailable, extra.id

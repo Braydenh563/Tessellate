@@ -314,7 +314,7 @@
         disabled: busy,
         danger: true,
         group: "remove",
-        run: () => (onOtherDevice() ? toast(THIS_COMPUTER_ONLY, "info") : busy ? toast(`${state.installed} is in use for ${state.roles.join(" and ")}. Choose another model there first.`, "info") : modelRemove(state.installed)),
+        run: () => (window.whyHeldBack?.() ? toast(window.whyHeldBack?.(), "info") : busy ? toast(`${state.installed} is in use for ${state.roles.join(" and ")}. Choose another model there first.`, "info") : modelRemove(state.installed)),
       });
     }
     return items;
@@ -483,6 +483,7 @@
       const label = state.kind === "failed" ? "Retry" : "Download";
       primary = modelAction(label, `Download ${model.name} with Ollama`, (button) => modelDownload(model, button), !filled || model.fit === "too_big");
       primary.dataset.thisComputer = "";
+      if (window.whyHeldBack?.()) primary.dataset.heldBack = "1";
       if (state.offline) {
         primary.disabled = true;
         primary.title = `Start Ollama first, then download ${model.name}`;
@@ -889,7 +890,7 @@
   //: open Settings draws the search-engine picker, and Settings loads this file.
   function renderEmbeddingPicker(status) {
     // Name the built-in model rather than describing it. "Works out of the box,
-    // no download" was wrong on both counts: it fetches ~130 MB from Hugging Face
+    // no download" was wrong on both counts: it fetches a model from Hugging Face
     // the first time.
     //: Its own name, and whether it is the one in use: the label carried the *active*
     //: model's name, so with Ollama in use nothing said which one was working
@@ -911,7 +912,7 @@
       ? "Turned off in Settings, Packages, so search uses keywords."
       : ready
       ? "The model is on this computer, so search matches by meaning. On, missing files are fetched again."
-      : "Off, search uses keywords. About 130 MB, once, from huggingface.co and pypi.org.";
+      : `Off, search uses keywords. A one-time download of ${prefs.limits.search_download} from huggingface.co and pypi.org.`;
     const note = $("builtin-embed-note");
     if (note) {
       let text = "";

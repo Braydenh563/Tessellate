@@ -292,7 +292,8 @@ def _repeat_lines(reminder, zone: tzinfo | None, whole_day: bool, excluded: list
     return lines
 
 
-def ics_event(session: Session, reminder, stamp: str, zone: tzinfo | None, excluded: list, stands_for: tuple | None) -> list[str]:
+def ics_event(session: Session, reminder, stamp: str, zone: tzinfo | None, excluded: list, stands_for: tuple | None,
+              *, notes: bool = True) -> list[str]:
     span = ics_span(reminder, zone)
     lines = [
         "BEGIN:VEVENT",
@@ -306,7 +307,7 @@ def ics_event(session: Session, reminder, stamp: str, zone: tzinfo | None, exclu
         f"X-TESSELLATE-KIND:{(reminder.kind or 'reminder').upper()}",
         f"PRIORITY:{_ICS_PRIORITY.get(reminder.priority, 5)}",
     ]
-    opening = " ".join(filter(None, (reminder.description, _event_details(session, reminder))))
+    opening = " ".join(filter(None, (reminder.description, _event_details(session, reminder) if notes else "")))
     if opening:
         lines.append(f"DESCRIPTION:{ics_text(opening)}")
     if reminder.location:
@@ -325,14 +326,15 @@ def ics_event(session: Session, reminder, stamp: str, zone: tzinfo | None, exclu
     return lines
 
 
-def ics_response(session: Session, reminders: list, filename: str) -> Response:
+def ics_response(session: Session, reminders: list, filename: str, *, notes: bool = True) -> Response:
     stamp = ics_time(utcnow())
     lines = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Tessellate//Reminders//EN", "CALSCALE:GREGORIAN"]
     excluded, stands_for = _left_out(reminders)
     zone = repeat_zone()
     events: list[str] = []
     for reminder in reminders:
-        events += ics_event(session, reminder, stamp, zone, excluded.get(reminder.id, []), stands_for.get(reminder.id))
+        events += ics_event(session, reminder, stamp, zone, excluded.get(reminder.id, []), stands_for.get(reminder.id),
+                            notes=notes)
     if isinstance(zone, ZoneInfo) and (starts := [int(line.rpartition(":")[2][:4]) for line in events if line.startswith("DTSTART;TZID=")]):
         lines += zone_lines(zone, min(starts) - 1, max(*starts, utcnow().year) + _ZONE_YEARS)
     lines += events

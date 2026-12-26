@@ -24,6 +24,7 @@ ALLOWED = {
     "core/lanserve.py": "the LAN socket server's executor hand-offs (its pool comes from jobs.executor)",
     "core/lanlive.py": "the LAN live view's blocking calls",
     "ai/captions_helper.py": "a separate helper process watching its stdin",
+    "ai/llama_helper.py": "a separate helper process watching its stdin",
 }
 _SPAWN = {
     "Thread",

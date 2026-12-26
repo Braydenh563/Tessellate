@@ -58,6 +58,21 @@ def _write(path: Path, key: bytes) -> None:
     os.replace(scratch, path)
 
 
+def key_in(path: Path) -> bytes:
+    """The key kept at `path`, made the first time (the calendar link's too)."""
+    try:
+        key = bytes.fromhex(path.read_text(encoding="ascii").strip())
+    except (OSError, ValueError):
+        key = b""
+    if len(key) != 32:
+        key = secrets.token_bytes(32)
+        try:
+            _write(path, key)
+        except OSError:
+            pass  # a key that cannot be saved still works for this run
+    return key
+
+
 def _use(data_dir: str | os.PathLike[str] | None) -> None:
     """Point `_key` at the key kept in `data_dir`, making one the first time.
     A file that is missing, short or unreadable is replaced: the worst case
@@ -69,17 +84,7 @@ def _use(data_dir: str | os.PathLike[str] | None) -> None:
     folder = Path(data_dir)
     if _loaded["from"] == folder:
         return
-    path = folder / KEY_FILE
-    try:
-        key = bytes.fromhex(path.read_text(encoding="ascii").strip())
-    except (OSError, ValueError):
-        key = b""
-    if len(key) != 32:
-        key = secrets.token_bytes(32)
-        try:
-            _write(path, key)
-        except OSError:
-            pass  # a key that cannot be saved still works for this run
+    key = key_in(folder / KEY_FILE)
     _key = key
     _loaded["from"] = folder
 

@@ -42,7 +42,8 @@ def _function(source: str, head: str) -> str:
 def _prose() -> str:
     """`appendPlainText` and the name it gives a task box, which sits just under it."""
     name = re.search(r"^appendPlainText\.taskName = .*$", NOTES, re.M).group(0)
-    return _function(NOTES, "function appendPlainText(element, text) {") + "\n" + name
+    box = re.search(r"^const INLINE_BOX_RE = .*$", NOTES, re.M).group(0)
+    return box + "\n" + _function(NOTES, "function appendPlainText(element, text) {") + "\n" + name
 
 
 def _hook() -> str:

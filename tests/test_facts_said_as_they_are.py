@@ -1,6 +1,7 @@
 """Source text: a number the help and the screens repeat is the one the code uses (the owner, 2026-12-22: nothing hard coded).
 
-A sentence cannot read a constant, so this reads both: each row names the constant and the words that repeat it. Change
+A page that can read a constant does (`core/limits.py`, `tests/test_typed_limits.py`); where a sentence still
+cannot, this reads both: each row names the constant and the words that repeat it. Change
 the constant and the row fails with the sentence to change. What can differ from one computer to the next (the port, the
 capture keys) is not here: the screens read those.
 """
@@ -12,7 +13,6 @@ from pathlib import Path
 
 import pytest
 
-from tessellate.core import passwords
 from tessellate.ai import help_chat
 from tessellate.ai.help_topics_more import TOPIC_META
 from tessellate.api import chat_request, routes_settings
@@ -57,19 +57,13 @@ SETTINGS = "surfaces/settings.html"
 ROWS = [
     ("a recording saves", lambda: _js("meetings.js", r"MEETING_CHUNK_MS = (\d+)") // 1000, "every {} seconds", ["guide:voice"]),
     ("the network door closes unused", lambda: lantrust.UNUSED_DAYS, "unused for {} days", ["guide:lan-networks"]),
-    ("the network door closes unused", lambda: lantrust.UNUSED_DAYS, "unused for {} days", ["js/lan-watch.js"]),
-    ("a password's least length", lambda: passwords.NEW_PASSWORD_MIN_CHARS, "at least {} characters", ["index.html"]),
-    ("a password's least length", lambda: passwords.NEW_PASSWORD_MIN_CHARS, "At least {} characters", [SETTINGS]),
     ("the sync passphrase", lambda: folder_sync.MIN_PASSPHRASE, "at least {} characters", ["guide:folder-sync"]),
     ("web pages are kept", lambda: webstore.KEEP_DAYS, "Keep pages I read for {} days", [SETTINGS]),
     ("the board and map undo", lambda: _js("whiteboard-undo.js", r"WB_UNDO_MAX = (\d+)"), "({} steps", ["guide:mind-map-controls"]),
     ("a PDF as pictures", lambda: _js("whiteboard-pdf.js", r"MAX_PAGES = (\d+)"), "first {} pages", ["guide:board-pdf"]),
     ("a question's length", lambda: f"{_limit(chat_request.ChatRequest, 'question', 'max_length'):,}", "{} characters", ["guide:chat-controls"]),
-    ("a question's length", lambda: _limit(chat_request.ChatRequest, "question", "max_length") // 10_000, "chatTooLong.most = {}e4;", ["js/chat-edit.js"]),
-    ("a question's length", lambda: _limit(chat_request.ChatRequest, "question", "max_length") // 10_000, "question.length > {}e4)", ["js/chat-turn.js"]),
     ("the run limit", lambda: _js("documents-code-tools.js", r'"docRunTimeoutMs", (\d+)') // 1000, "({} seconds unless", ["guide:code-run"]),
     ("the search model", lambda: next(m.size for m in embedmodels_table.EMBED_MODELS if m.default).strip("~"), "({})", ["guide:app-packages"]),
-    ("the search model", lambda: next(m.size for m in embedmodels_table.EMBED_MODELS if m.default).strip("~"), "{}, from huggingface.co", ["js/settings-packages.js"]),
     ("the second grammar checker", lambda: _extra("252 MB"), "({})", ["guide:package-models"]),
     ("Python lint", lambda: _extra("3.7 MB"), "a {} download", ["guide:code-lint"]),
     ("tool calling", lambda: _extra("36 MB"), "about {}", ["guide:needle"]),
@@ -77,7 +71,7 @@ ROWS = [
     ("captions", lambda: _extra("32 MB"), "a {} English model", ["guide:live-captions"]),
     ("the natural voice", lambda: _extra("64 MB"), "a {} voice", ["guide:audio-overview"]),
     ("the capture key's default", lambda: hotkey.DEFAULT, "{} until you type another", ["guide:capture-anywhere"]),
-    ("a light machine", lambda: _js("settings.js", r"hardwareConcurrency <= (\d+)"), "{} processor cores or fewer", [SETTINGS]),
+    ("a light machine", lambda: _js("settings.js", r"hardwareConcurrency <= (\d+)"), "{} processor cores or", [SETTINGS]),
     ("a light machine", lambda: _js("settings.js", r"deviceMemory <= (\d+)"), "or {} GB of memory or less", [SETTINGS]),
     ("a light machine", lambda: _js("settings.js", r"deviceMemory <= (\d+)"), "or {} GB or fewer", ["guide:appearance"]),
 ]

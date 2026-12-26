@@ -11,6 +11,8 @@ import hashlib
 
 import bcrypt
 
+from tessellate.core import limits
+
 #: bcrypt reads at most 72 bytes, and bcrypt 5 raises past that instead of
 #: truncating: a long passphrase (or 25 emoji) was a 500 at setup, unlock
 #: and change (SEC-09). A longer password is pre-hashed to a fixed 54 bytes
@@ -51,7 +53,7 @@ def password_matches(password: str, password_hash: str) -> bool:
 #: machine has, and the old four-character floor (a PIN) falls in minutes.
 #: Eight for every new password, at setup and change; one set before this
 #: keeps working, so the floor never locks anyone out of their own notes.
-NEW_PASSWORD_MIN_CHARS = 8
+NEW_PASSWORD_MIN_CHARS = limits.PASSWORD_MIN
 
 _COMMON_PASSWORDS = frozenset({
     "password", "password1", "password123", "passw0rd", "12345678", "123456789",

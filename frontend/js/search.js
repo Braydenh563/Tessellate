@@ -66,7 +66,6 @@ finderState.terms = () => {
   const query = parseNoteQuery(finderQuery);
   return [...query.phrases, ...query.words].filter((t) => t.length > 1);
 };
-
 function finderOverlay() { return document.getElementById("finder-overlay"); }
 
 //: The app's own actions, matched here rather than sent to the server: they
@@ -530,9 +529,7 @@ function finderRender() {
     row.appendChild(head);
     if (hit.thumb) row.appendChild(finderState.kinds.thumb(hit));
     const snippet = finderState.kinds.snippetLine(hit);
-    if (snippet) {
-      row.appendChild(snippet);
-    }
+    if (snippet) row.appendChild(snippet);
     //: One line of facts, not a row of chips: this is what the row *is*,
     //: which is DESIGN.md's `.library-file-meta` recipe ("short statements,
     //: dot separators, `--text-sm`, `--muted`, one rank"). Chips here read as
