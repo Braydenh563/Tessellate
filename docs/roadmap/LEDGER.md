@@ -16,8 +16,8 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | ui-modernisation | 0 | 59 | 0 | 0 | 10 | 59 |
 | timeline | 0 | 4 | 0 | 1 | 1 | 4 |
 | world-class | 0 | 39 | 0 | 0 | 9 | 39 |
-| general | 0 | 80 | 1 | 7 | 17 | 81 |
-| all | 0 | 231 | 4 | 11 | 66 | 235 |
+| general | 0 | 81 | 1 | 7 | 17 | 82 |
+| all | 0 | 232 | 4 | 11 | 66 | 236 |
 
 ## Dispatch
 
@@ -202,6 +202,7 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-general-8552** `general` open, S: Graph at 2,000 notes: the first fit names none of the ten best-connected notes, and three layouts draw under the minimap. From w-lagrest-1226, 2026-12-26. Evidence: scratchpad/ui-sweeps/graphlabels.js on 1,888 notes: 0 of the 10 best-connected notes named at the fit; graphfitlayouts.js: force, arc and tessellation draw under the minimap at 1280x800, arc also at 2560x1440. The same numbers on c9440ff7, before this branch
 - [ ] **L-general-8553** `general` open, M: The first dashboard frame took 2.5 s in the owner's log. From owner lag log 2026-12-24, split from L-general-6460 by w-lagrest-1226. Evidence: Longest block of a page start at 4x CPU, 1,888 notes, 1920x1080: 61 to 86 ms with a drawn companion, 425 ms first ever with 250 notes. A 2.5 s first dashboard frame is not reproduced here; no real GPU or Windows in the container
 - [ ] **L-general-8555** `general` open, M: Lag: a text size press is 400 to 445 ms at 4x. From split from L-general-6850 by w-lagrest-1226, 2026-12-26. Evidence: 4x CPU, 1,888 notes, 1920x1080, Settings on Appearance with its folds open: press to painted frame 402 to 445 ms (about 100 at 1x), of it 130 ms one style pass of 1,745 elements, 45 to 76 ms layout, 70 ms the folds near the view (content-visibility puts them in a pass of their own), the rest paint. Every size on the page is in rem, so one whole pass is the least; what is left to try is fewer elements drawn behind the Settings window
+- [ ] **L-general-8556** `general` open, S: Screensaver: with two runs of its browsers at once, each start leaves about 960 nodes behind. From w-lagrest-1226, 2026-12-26. Evidence: tests/test_screensaver_1222.py::test_a_start_leaves_nothing_behind with -n 2 (two whole runs of the file's browsers at once on four cores) read 959 nodes and 29 listeners a start on c9440ff7 and 963 and 32 on this branch, in all three such runs; run once by itself it passes. Its rest part alone does not show it at 4x CPU beside ten busy loops, nor at 5x: 0 nodes a start and no waker left in atlasTailCalm.rest.wake, so it is not the waker named in the test. Next: a heap snapshot taken inside the failing run
 
 ## Owner calls
 
