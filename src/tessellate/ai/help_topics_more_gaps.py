@@ -185,7 +185,7 @@ GAPS_TOPICS.append({
         "- Untrusted networks, seen but kept closed, have Trust (asks your password) and Forget.\n"
         "## The switch\n- Off closes the port and signs other devices out, with no restart.\n"
         "- Losing Wi-Fi or joining an untrusted network closes the port by itself.\n"
-        "- Left on and unused for 14 days, it turns itself off and says so in the bell.\n"
+        "- Left on and unused for {limit:lan_unused_days} days, it turns itself off and says so in the bell.\n"
         "- Each time a phone opens the app, the privacy receipt lists it as a connection coming in, with its address only.\n"
         "- A phone can never turn it on, trust a network or loosen a setting: those say Not available on this device.\n"
         "- A device outside your own network is never let in.\n"
@@ -501,7 +501,7 @@ GAPS_TOPICS.extend([
         "id": "needle",
         "keywords": ("needle",),
         "body": (
-            "Needle is the package Tool calling without Ollama (about 36 MB, in Settings, Packages).\n"
+            "Needle is the package Tool calling without Ollama (about {size:needle}, in Settings, Packages).\n"
             "- It is a small model that picks and fills the app's tools, with no model server.\n"
             "- It runs tools; it does not write replies."
         ),
@@ -602,7 +602,7 @@ GAPS_TOPICS.append(
             "- Check for a newer version asks GitHub only when pressed, never under the Offline lock.\n"
             "- It also has Choose another model for search, Download again for speech, and Remove your own copy.\n"
             "## Missing or updated\n- Files missing means the search files are gone or damaged.\n"
-            "- Download the missing files fetches them (67 MB).\n"
+            "- Download the missing files fetches them ({limit:search_model_size}).\n"
             "- If you said no to that download before the app carried it, search by meaning starts turned off.\n"
             "- A newer model is checked before use, and the app's own stays; notes are not read again.\n"
             "- ONNX Runtime itself arrives with an app update.\n"

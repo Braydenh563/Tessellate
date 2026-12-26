@@ -309,10 +309,10 @@ async function submitLockForm() {
     const errorLine = $("lock-error");
     errorLine.textContent = "";
     const mode = $("lock-overlay").dataset.mode;
-    //: A new password needs 8 (SEC-17); one set before that still unlocks, so
+    //: A new password has a floor (SEC-17); one set before that still unlocks, so
     //: a shorter one cannot be right. The length rule is setup's words only: an
     //: unlock with nothing typed asks for the password (L529).
-    if (mode === "setup" && password.length < 8) return void lockFail("Use at least 8 characters.");
+    if (mode === "setup" && password.length < prefs.limits.password_min) return void lockFail(`Use at least ${prefs.limits.password_min} characters.`);
     if (mode === "setup" && $("lock-password-confirm").value !== password) return void lockFail("The two passwords don't match.", $("lock-password-confirm"));
     if (!password) return void lockFail("Type your password.");
     if (password.length < 4) return void lockFail("That password is wrong.");

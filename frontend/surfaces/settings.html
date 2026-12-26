@@ -610,7 +610,7 @@
                 <input type="checkbox" id="pref-semantic-auto-install">
                 <span>
                   <span id="semantic-auto-install-label">Download search by meaning</span>
-                  <small class="muted" id="semantic-auto-install-hint">Off, search uses keywords. About 130 MB, once, from huggingface.co and pypi.org.</small>
+                  <small class="muted" id="semantic-auto-install-hint"></small>
                 </span>
                 <button type="button" class="icon-only ghost small graph-help-toggle"
                   data-help-for="semantic-auto-install-help" aria-controls="semantic-auto-install-help" aria-expanded="false"
@@ -622,7 +622,7 @@
                 <p>Search by meaning finds notes that say the same in other words.</p>
                 <ul>
                   <li><b>Already on</b> The installed app has it, and it works offline.</li>
-                  <li><b>Turning it on</b> A copy run from source downloads about 130 MB, once.</li>
+                  <li><b>Turning it on</b> A copy run from source downloads it once.</li>
                   <li><b>Off</b> Search still finds the exact words you type.</li>
                 </ul>
               </div>
@@ -5432,7 +5432,7 @@
                 placeholder="Your current password">
               <label class="stacked-label" for="account-new">New password</label>
               <input id="account-new" class="stacked-field" type="password" autocomplete="new-password"
-                placeholder="At least 8 characters">
+                data-limit-placeholder="At least {password_min} characters">
               <label class="stacked-label" for="account-confirm">Confirm new password</label>
               <input id="account-confirm" class="stacked-field" type="password" autocomplete="new-password"
                 placeholder="Type it again">

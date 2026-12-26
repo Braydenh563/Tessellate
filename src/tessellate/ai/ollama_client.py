@@ -21,6 +21,7 @@ import time
 from collections.abc import Iterator
 
 # `requests` with redirects held to the configured address (§12, S6).
+from tessellate.core import limits
 from tessellate.ai import provider_http as requests
 
 from tessellate.ai import cloud_models, ollama_pull, sampling
@@ -1188,7 +1189,7 @@ class OllamaClient(Provider):
                     "downloaded. Settings, Models has a download button for "
                     f"it, or run 'ollama pull {model}'. If you are not sure "
                     "which to use, 'nomic-embed-text' is the recommended one "
-                    "and is about 274 MB."
+                    f"and is about {limits.values()['ollama_embed_size']}."
                 ) from exc
             raise OllamaError(
                 f"Search by meaning with “{model}” failed: {exc}. You can change or "

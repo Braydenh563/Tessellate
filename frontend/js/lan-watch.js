@@ -148,7 +148,8 @@
     recordNotification({
       kind: "info",
       title,
-      detail: "No other device opened the app for 14 days, so it closed itself. Turn it on again from the wifi icon in the status bar.",
+      detail: `No other device opened the app for ${nounCount(prefs.limits.lan_unused_days, "day")}, so it closed itself.`
+        + " Turn it on again from the wifi icon in the status bar.",
       key: `lan-off:${date}`,
       action: { settings: "account", focus: "account-allow-lan", label: "Review" },
     });
@@ -178,7 +179,7 @@
       return {
         name: "off",
         glyph: "wifi-slash",
-        words: switchedOff ? `Off since ${switchedOff}: unused for 14 days.` : "Off. Only this computer can open the app.",
+        words: switchedOff ? `Off since ${switchedOff}: unused for ${nounCount(prefs.limits.lan_unused_days, "day")}.` : "Off. Only this computer can open the app.",
       };
     }
     if (!listening) {
@@ -332,7 +333,8 @@
       });
       const notice = document.createElement("div");
       notice.className = "notice lan-panel-notice";
-      notice.append(lanPanelLine(`ph:clock-countdown No other device opened the app for ${state.unused_days || 14} days, so it turned itself off.`), dismiss);
+      const idle = nounCount(state.unused_days || prefs.limits.lan_unused_days, "day");
+      notice.append(lanPanelLine(`ph:clock-countdown No other device opened the app for ${idle}, so it turned itself off.`), dismiss);
       parts.push(notice);
     }
 

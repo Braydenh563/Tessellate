@@ -225,9 +225,9 @@
       status.textContent = "The two new passwords don't match.";
       return;
     }
-    if (next.length < 8) {
+    if (next.length < prefs.limits.password_min) {
       status.classList.add("error");
-      status.textContent = "A new password needs at least 8 characters.";
+      status.textContent = `A new password needs at least ${prefs.limits.password_min} characters.`;
       return;
     }
 

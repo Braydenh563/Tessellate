@@ -97,7 +97,7 @@
       const engine = rows.find((one) => one.id === "speakers");
       const models = rows.find((one) => one.id === "speakermodels");
       if (!engine || !models) return { missing: false, row: null };
-      return { missing: !(engine.installed && models.installed), row: { ...engine, label: "Speaker labels", size: "about 40 MB", source: "pypi.org and github.com" } };
+      return { missing: !(engine.installed && models.installed), row: { ...engine, label: "Speaker labels", size: prefs.limits.speakers_size, source: "pypi.org and github.com" } };
     }
     const row = rows.find((one) => one.id === id);
     return { missing: Boolean(row && !row.installed), row: row || null };

@@ -643,7 +643,7 @@
   }
 
   async function packagesFetchMissing() {
-    const text = "Download the missing search files?\n\n67 MB, from huggingface.co. It needs the internet.";
+    const text = `Download the missing search files?\n\n${prefs.limits.search_model_size}, from huggingface.co. It needs the internet.`;
     if (await confirmDialog(text, { confirmLabel: "Download" })) await packagesPost("/embedding-models/bge-small/download");
   }
 

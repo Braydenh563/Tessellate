@@ -23,6 +23,7 @@ from pydantic import BaseModel, Field, model_validator
 from sqlalchemy.orm import Session
 from typing import Annotated, Literal
 
+from tessellate.core import limits
 from tessellate.ai import slash, captioning, composer_ask, composer_digest_sentences, composer_talk, consent, composer_frame, composer_open, edit_lock, frame_refs, librarian, memory, persona_scope, toolwords, presets, question_noise, skills, study_say, tools, vocative
 from tessellate.api import bounds, chat_held, chat_items
 from tessellate.api.chat_attach import _attached_boards, _attached_documents, _attached_notes
@@ -129,7 +130,7 @@ class ScreenBody(BaseModel):
 
 
 class ChatRequest(BaseModel):
-    question: str = Field(min_length=1, max_length=20000)
+    question: str = Field(min_length=1, max_length=limits.QUESTION_MAX)
     #: What was typed, when `question` (the copy every reader scans) had a run
     #: of blanks squeezed out of it: the model and the saved turn read this, so
     #: pasted code keeps its indent. Never taken from the client. Capped like

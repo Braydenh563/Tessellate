@@ -10,6 +10,8 @@ from __future__ import annotations
 
 import pytest
 
+from tessellate.core import limits
+
 
 def _setup(client, password="first-pass"):
     token = client.post("/auth/setup", json={"password": password}).json()["token"]
@@ -361,12 +363,12 @@ def test_full_auth_flow(client):
     # Fresh app: setup required, API open (nothing to protect yet).
     # `auto_session` is False: sign-in is on by default (INBOX 426 aa).
     # `reset_here` is False: the test client is not a loopback address (INBOX 663).
-    assert client.get("/auth/status").json() == {"setup_required": True, "auto_session": False, "reset_here": False, "pin_here": False, "hello_here": False, "restore_offer": None}
+    assert client.get("/auth/status").json() == {"setup_required": True, "auto_session": False, "reset_here": False, "pin_here": False, "hello_here": False, "restore_offer": None, "limits": limits.values()}
     response = client.post("/entries", json={"content": "pre-password note"})
     assert response.status_code == 201
 
     token = client.post("/auth/setup", json={"password": "hunter22"}).json()["token"]
-    assert client.get("/auth/status").json() == {"setup_required": False, "auto_session": False, "reset_here": False, "pin_here": False, "hello_here": False, "restore_offer": None}
+    assert client.get("/auth/status").json() == {"setup_required": False, "auto_session": False, "reset_here": False, "pin_here": False, "hello_here": False, "restore_offer": None, "limits": limits.values()}
 
     # Once a password exists the data routes lock without a token…
     assert client.get("/entries").status_code == 401

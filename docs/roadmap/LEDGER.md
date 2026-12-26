@@ -16,8 +16,8 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | ui-modernisation | 0 | 40 | 0 | 0 | 10 | 40 |
 | timeline | 0 | 4 | 0 | 0 | 1 | 4 |
 | world-class | 0 | 40 | 0 | 0 | 9 | 40 |
-| general | 0 | 106 | 1 | 0 | 18 | 107 |
-| all | 0 | 256 | 4 | 1 | 67 | 260 |
+| general | 0 | 105 | 1 | 0 | 18 | 106 |
+| all | 0 | 255 | 4 | 1 | 67 | 259 |
 
 ## Dispatch
 
@@ -216,7 +216,6 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-general-7351** `general` open, S: Northern lights screensaver: leaning curtains, and no frame until both lost drawing contexts are back. From lost branch check 2026-12-26 (hub 15). Evidence: claude/w-screensavertwo-1222 0d96c7c02 not here though L-general-4650 is closed; screensaver.js:273 waits for one context only
 - [ ] **L-general-7352** `general` open, S: "Remind me" on a note writes its words, not its Markdown ("# Sourdough logLoaf 6"). From lost branch check 2026-12-26 (hub 15). Evidence: audit b1; entry-card.js:160 slices the raw text, graph-popup-more.js:546 the same
 - [ ] **L-general-7353** `general` open, M: The 1222 audits' findings are each matched to a row, a fix or a reason by reading, not by word overlap. From lost branch check 2026-12-26 (hub 15). Evidence: 548 findings on nine claude/audit-*-1222 branches; about 60 read by hand, two were lost ("Remind me" and "the Console cannot see the open file before a run", an idea)
-- [ ] **L-general-8601** `general` open, M: Limits, sizes and counts still typed by hand in messages and the Guide: read each from the constant or table the app already holds. From w-words-1226 (L-general-4517). Evidence: lan-watch.js:151,181 (14 days; :335 reads it); semantic-notice.js:24 and settings-models.js:914 (130 MB); settings-packages.js:646 (67 MB); routes_tasks.py:99 (90 MB, not the default model); ollama_client.py:1191 (274 MB); batch-more.js:36 (2 to 20); personas-pane.js:32,35,83 (8, 40); the 8 letters of a password in settings.html:5435, index.html:340, settings-wiring.js:315, account-recovery.js:131 against NEW_PASSWORD_MIN_CHARS; 50 MB in whiteboard-effects.js:220, whiteboard-format.js:1117, whiteboard-pdf.js:10, whiteboard-pointer-more.js:97; notes-lazy.js:286 (the is: filters); guide_advice.py:165,190,200; Guide counts of templates, icons and skills in help_topics_core_tail.py:262,322 and help_topics_more.py:854
 - [ ] **L-general-8602** `general` open, S: Shortcuts still typed by hand in tooltips and hints: a Mac reads Ctrl, and a rebound key is wrong; use keysOr or chordLabel. From w-words-1226 (L-general-4517). Evidence: capture-card.js:133, editor-selection-bar.js:149, lightbox-read.js:245, translate.js:168, diagram-bar.js:108, diagram-kindbar.js:161, palette.js:912, settings.html:4208,4227
 - [ ] **L-general-8603** `general` open, S: The model test asks a person to edit a manifest file by hand: offer the choice on the screen, or hide the button until it is ready. From w-words-1226 (L-general-4517). Evidence: model-bench.js:282: "Fill in {manifest}", made by the first press of Download
 - [ ] **L-general-8604** `general` open, S: The weekly gallery of answers (GET /read/gallery) has no screen: give it one or take the route out. From w-words-1226 (L-general-4517). Evidence: api/routes_read.py:316 has no caller in frontend/js; ask-compose.js said a bad answer shows there until this read

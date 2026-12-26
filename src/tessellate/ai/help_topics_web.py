@@ -188,7 +188,7 @@ EXTRA_TOPICS: list[dict] = [
         "badge": {"label": "Account & security", "section": "account"},
         "body": (
             "Settings, Account & security, Password and recovery: type your current password, the new one twice, and press Change password.\n"
-            "- It needs at least 8 characters, and an easy one gets a warning.\n"
+            "- It needs at least {limit:password_min} characters, and an easy one gets a warning.\n"
             "- Private notes move across to the new password.\n"
             "- It asks for the current one because an unlocked screen does not prove you know it."
         ),

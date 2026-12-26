@@ -18,6 +18,7 @@ from contextvars import ContextVar
 from functools import lru_cache
 from urllib.parse import unquote
 
+from tessellate.core import limits
 from tessellate.core.paths import bundle_root
 
 #: (on a Mac, the keys the person changed): the default is a page that changed nothing.
@@ -115,6 +116,7 @@ def brackets(action: str) -> str:
 def fill(text: str) -> str:
     """`{keys:palette}` written as the keys: "the palette ({keys:palette})" loses its brackets when
     there are none, and a bare one says the thing instead (`_UNSET`, or its own: `{keys:palette|Commands}`)."""
+    text = limits.fill(text)
     if "{keys:" not in text:
         return text
 

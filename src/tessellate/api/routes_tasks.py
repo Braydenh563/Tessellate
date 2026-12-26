@@ -3,7 +3,7 @@
 Settings, Background tasks used to build its own list in `app.js` out of the
 two jobs that happened to be in `/models/status`, a re-index and a model
 download. Everything else the app does on a worker thread was invisible
-there: the embedding model loading at startup (~90 MB on first use), and the
+there: the embedding model loading at startup (a download on first use), and the
 SearXNG install, which is the longest-running job in the whole app at several
 minutes and the one most likely to be what a user came to this screen to ask
 about.
@@ -85,9 +85,15 @@ def _pull_rows() -> list[dict]:
     return rows
 
 
+def _search_size() -> str:
+    """" (~90 MB)" for the model search would load, "" for one outside the catalogue."""
+    entry = embedmodels.EMBED_MODELS_BY_REPO.get(embeddings_module.DEFAULT_ST_MODEL)
+    return f" ({entry.size})" if entry else ""
+
+
 def _warmup_rows() -> list[dict]:
     # The embedding model loads in a background thread at startup so the first
-    # search isn't slow. On a fresh install that includes a ~90 MB download,
+    # search isn't slow. On a fresh install that includes a download,
     # which is a long silence to explain with nothing on screen.
     if not embeddings_module.warmup_running():
         return []
@@ -96,7 +102,7 @@ def _warmup_rows() -> list[dict]:
             "kind": "embeddings",
             "name": deps.get_model_manager().embedding_model(),
             "label": "Loading the search model",
-            "detail": "The first run downloads it (~90 MB). Search matches "
+            "detail": f"The first run downloads it{_search_size()}. Search matches "
             "words only until it's ready. Stop ends the "
             "download after its file and skips what follows the load; the "
             "load itself can't be stopped part-way.",

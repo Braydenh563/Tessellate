@@ -15,6 +15,7 @@ import json
 
 from fastapi import APIRouter, Depends, HTTPException, Query, Response
 
+from tessellate.core import limits
 from tessellate.api import paging
 from pydantic import BaseModel, Field
 from sqlalchemy.orm import Session
@@ -37,13 +38,13 @@ MERGE_PROMPT = (
 
 
 class MergeBody(BaseModel):
-    ids: list[int] = Field(min_length=2, max_length=20)
+    ids: list[int] = Field(min_length=2, max_length=limits.MERGE_MAX)
     # When false, or when the AI isn't running, the notes are joined verbatim.
     use_ai: bool = True
 
 
 class PreviewBody(BaseModel):
-    ids: list[int] = Field(min_length=2, max_length=20)
+    ids: list[int] = Field(min_length=2, max_length=limits.MERGE_MAX)
     use_ai: bool = True
 
 

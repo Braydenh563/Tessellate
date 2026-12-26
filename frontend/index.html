@@ -337,7 +337,7 @@
            would be furniture. Two lines since L-ui-modernisation-4 (it was 58
            words, five lines at 1440): the rule and what the password locks;
            what a reset costs is on the Forgot your password card. -->
-      <p id="lock-setup-note" class="muted lock-setup-note hidden">Use at least 8 characters. Forgotten without a recovery key (offered next), it locks any Private notes for good.</p>
+      <p id="lock-setup-note" class="muted lock-setup-note hidden" data-limit-text="Use at least {password_min} characters. Forgotten without a recovery key (offered next), it locks any Private notes for good.">Use at least {password_min} characters. Forgotten without a recovery key (offered next), it locks any Private notes for good.</p>
       <p id="lock-weak" class="notice notice-warn hidden" role="status"></p>
       <!-- Between the field and the button (2026-12-22): under the button it was read last, below the thing it stops. -->
       <p id="lock-error" class="status error" role="alert"></p>
@@ -429,7 +429,7 @@
             autocapitalize="characters" maxlength="200" placeholder="XXXX-XXXX-XXXX">
           <label class="stacked-label" for="lock-recovery-new">New password</label>
           <input id="lock-recovery-new" type="password" autocomplete="new-password"
-            placeholder="At least 8 characters">
+            data-limit-placeholder="At least {password_min} characters">
           <label class="stacked-label" for="lock-recovery-confirm">Confirm new password</label>
           <input id="lock-recovery-confirm" type="password" autocomplete="new-password"
             placeholder="Type it again">

@@ -32,6 +32,7 @@ from fastapi.responses import JSONResponse
 from pydantic import BaseModel, Field
 from sqlalchemy.orm import Session
 
+from tessellate.core import limits
 from tessellate.core import (
     afterunlock,
     diskspace,
@@ -590,7 +591,7 @@ def _password_matches(password: str, password_hash: str) -> bool:
 #: machine has, and the old four-character floor (a PIN) falls in minutes.
 #: Eight for every new password, at setup and change; one set before this
 #: keeps working, so the floor never locks anyone out of their own notes.
-NEW_PASSWORD_MIN_CHARS = 8
+NEW_PASSWORD_MIN_CHARS = limits.PASSWORD_MIN
 
 _COMMON_PASSWORDS = frozenset({
     "password", "password1", "password123", "passw0rd", "12345678", "123456789",
@@ -848,6 +849,8 @@ def status(
         # (the database deleted, damaged or its log lost) is offered that
         # backup. This computer only: another device learns nothing of them.
         "restore_offer": _restore_offer(request, session, config),
+        #: Plain numbers and sizes the page words its messages with (core/limits.py).
+        "limits": limits.values(),
     }
 
 

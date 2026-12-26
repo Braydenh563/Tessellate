@@ -33,7 +33,7 @@ async function batchPublish() {
 async function batchMerge() {
   const ids = batchSelection();
   if (!ids.length) return;
-  if (ids.length < 2 || ids.length > 20) return toast("Tick between 2 and 20 notes to merge.", "info");
+  if (ids.length < 2 || ids.length > prefs.limits.merge_max) return toast(`Tick between 2 and ${prefs.limits.merge_max} notes to merge.`, "info");
   if (!(await confirmDialog(`Merge ${batchNoun(ids)} into one?\n\nThe first one ticked keeps its place and takes the others' words and tags. The others go to the bin, and Undo brings them back.`))) return;
   try {
     await batchEach.merge(ids);

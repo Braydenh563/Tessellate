@@ -223,7 +223,7 @@
       surface.el.focus({ preventScroll: true });
       const before = surface.text;
       const out = wbFmtState.textMore?.wrapScript(before, state.from, state.to, mark);
-      if (!out) return toast("Pick up to 20 characters with no spaces to lower or raise them.");
+      if (!out) return toast(`Pick up to ${wbFmtState.textMore?.SCRIPT_MAX} characters with no spaces to lower or raise them.`);
       surface.el.dataset.wbFormatted = "1";
       wbSpliceEditable(surface, before, out.text);
       surface.setSelectionRange(out.from, out.to);

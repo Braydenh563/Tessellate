@@ -449,7 +449,10 @@ async function docSetRunTimeout() {
   const said = await promptDialog("Run time limit in seconds", String(DOC_RUN_TIMEOUT_MS / 1000), {
     confirmLabel: "Set",
     required: true,
-    check: (text) => (Number(text) >= 2 && Number(text) <= 120 ? "" : "The limit is between 2 and 120 seconds."),
+    check: (text) => {
+        const [low, high] = [2, 120];
+        return Number(text) >= low && Number(text) <= high ? "" : `The limit is between ${low} and ${high} seconds.`;
+      },
   });
   if (!said) return false;
   const seconds = Number(said);

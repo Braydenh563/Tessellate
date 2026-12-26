@@ -20,6 +20,7 @@ from fastapi.responses import JSONResponse, Response
 from pydantic import BaseModel, Field
 from sqlalchemy.orm import Session
 
+from tessellate.core import limits
 from tessellate.core.picture_kinds import DRAWN, MEDIA as MEDIA_SUFFIXES
 from tessellate.ai import captioning, docreader, vision_ocr
 from tessellate.api import media_kinds, bounds, paging, svg_upload
@@ -90,7 +91,7 @@ def _within(base_dir: Path, name: str, *, typed: bool = False) -> Path:
             raise HTTPException(status_code=422, detail="That filename can't be used.") from None
         raise HTTPException(status_code=422, detail="That file can't be used.") from None
 
-MAX_FILE_BYTES = 50 * 1024 * 1024  # a personal notebook, not a fileserver
+MAX_FILE_BYTES = limits.UPLOAD_MB * 1024 * 1024  # a personal notebook, not a fileserver
 
 #: Note attachments, unlike /media/upload above, had no allowlist at all, 
 #: any file, of any type, attached without a single refusal (asked for
@@ -143,7 +144,7 @@ def _write_upload(file: UploadFile, destination: Path, sealed: bool) -> int:
             size += len(chunk)
             if size > MAX_FILE_BYTES:
                 destination.unlink(missing_ok=True)
-                raise HTTPException(status_code=413, detail="That file is larger than 50 MB.")
+                raise HTTPException(status_code=413, detail=f"That file is larger than {limits.UPLOAD_MB} MB.")
             try:
                 sealed_files.append(destination, chunk, sealed=sealed)
             except sealed_files.LooksSealed as exc:
