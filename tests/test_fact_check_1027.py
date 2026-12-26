@@ -53,28 +53,36 @@ SURFACES = pytest.mark.parametrize("use_tools", [False, True], ids=["chat", "pop
 @pytest.mark.parametrize(
     ("question", "prose", "ok"),
     [
-        ("what reminders do I have this week", "You have 3 reminders this week.", False),
-        ("what reminders do I have this week", "You have 2 reminders this week.", True),
-        ("what reminders do I have today", "You have 3 reminders today.", False),
-        ("what reminders do I have today", "You have no reminders today.", True),
+        ("do I have any reminders this week", "You have 3 reminders this week.", False),
+        ("do I have any reminders this week", "You have 2 reminders this week.", True),
         # The third review: "tomorrow" and "next week" were no windows, so the
         # whole list's 3 stood. Only call mum is due tomorrow; none next week.
-        ("what reminders do I have tomorrow", "You have 3 reminders tomorrow.", False),
-        ("what reminders do I have tomorrow", "You have 1 reminder tomorrow.", True),
-        ("what reminders do I have next week", "You have 3 reminders next week.", False),
-        ("what reminders do I have next week", "You have no reminders next week.", True),
-        ("what reminders do I have on thursday", "You have 3 reminders on Thursday.", False),
-        ("what reminders do I have on thursday", "You have 1 reminder on Thursday.", True),
+        ("do I have any reminders tomorrow", "You have 3 reminders tomorrow.", False),
+        ("do I have any reminders tomorrow", "You have 1 reminder tomorrow.", True),
+        ("do I have any reminders next week", "You have 3 reminders next week.", False),
+        ("do I have any reminders next week", "You have no reminders next week.", True),
+        ("do I have any reminders on thursday", "You have 3 reminders on Thursday.", False),
+        ("do I have any reminders on thursday", "You have 1 reminder on Thursday.", True),
         ("what reminders do I have in the next 3 days", "You have 3 reminders in the next 3 days.", False),
         ("what reminders do I have in the next 3 days", "You have 2 reminders in the next 3 days.", True),
-        ("what reminders do I have next month", "You have 3 reminders next month.", False),
-        ("what reminders do I have next month", "You have 1 reminder next month.", True),
+        ("do I have any reminders next month", "You have 3 reminders next month.", False),
+        ("do I have any reminders next month", "You have 1 reminder next month.", True),
     ],
 )
 def test_a_windowed_list_is_checked_against_the_window(ai_client, fake_ollama, session, question, prose, ok, use_tools):
-    """The counts were the whole list's (3) while the engine said the week's (2)."""
+    """The counts were the whole list's (3) while the engine said the week's (2). Asked as yes or no, which the model
+    still words; "what reminders do I have" is read off the rows with no model since L-chat-3660."""
     _seed(session)
     assert _kept(ai_client, fake_ollama, question, prose, use_tools) is ok
+
+
+@SURFACES
+def test_what_is_on_today_is_read_off_the_rows_and_no_model_miscounts_it(ai_client, fake_ollama, session, use_tools):
+    """The third review's case, asked as it was: the rows answer it now, whatever a model would say (L-chat-3660)."""
+    _seed(session)
+    fake_ollama.librarian_reply = "You have 3 reminders today."
+    said = ai_client.post("/chat/stream", json={"question": "what reminders do I have today", "use_tools": use_tools}).text
+    assert not fake_ollama.chat_calls and "3 reminders today" not in said and "no" in said
 
 
 @pytest.mark.parametrize(

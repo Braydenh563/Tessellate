@@ -7,6 +7,8 @@ from __future__ import annotations
 import json
 from datetime import datetime
 
+import re
+
 import pytest
 
 from tessellate.entry import manager
@@ -18,6 +20,11 @@ NOTES = [
     "# Lisbon trip\n\nFlying out on 14 November, back on the 21st. Staying in Alfama, near the castle. "
     + "Day trip to Sintra on the 17th, and a fado night.",
 ]
+
+
+def _unlinked(said):
+    """Each note is named with its link since the one table reader says this (L-chat-3660); the words are as they were."""
+    return re.sub(r"\[(\*\*[^\]]+)\]\([^)]*\)", r"\1", said)
 
 
 @pytest.fixture
@@ -43,12 +50,12 @@ def ask(client, session, monkeypatch):
 
 def test_which_is_longer_says_both_lengths(ask):
     said = ask("which is longer, the budget or the Lisbon trip")
-    assert said.startswith("**Lisbon trip** is the longer note: 26 words against 11 in **Budget**."), said
+    assert _unlinked(said).startswith("**Lisbon trip** is the longer note: 26 words against 11 in **Budget**."), said
 
 
 def test_which_is_shorter_names_the_shorter(ask):
     said = ask("which is shorter, the budget or the Lisbon trip")
-    assert said.startswith("**Budget** is the shorter note: 11 words against 26 in **Lisbon trip**."), said
+    assert _unlinked(said).startswith("**Budget** is the shorter note: 11 words against 26 in **Lisbon trip**."), said
 
 
 def test_a_plain_comparison_keeps_its_count_lead(ask):
@@ -63,7 +70,7 @@ def test_a_plain_comparison_keeps_its_count_lead(ask):
 def test_which_note_is_longer_is_the_same_ask(ask, question):
     """A noun after "which" ("which note", "which one") is still the
     comparison (composer-ranker-1029.md item 5)."""
-    assert ask(question).startswith("**Lisbon trip** is the longer note: 26 words against 11 in **Budget**."), question
+    assert _unlinked(ask(question)).startswith("**Lisbon trip** is the longer note: 26 words against 11 in **Budget**."), question
 
 
 def test_a_side_named_in_full_is_that_note_alone(client, session, monkeypatch):
@@ -81,5 +88,5 @@ def test_a_side_named_in_full_is_that_note_alone(client, session, monkeypatch):
         for line in response.iter_lines():
             if line.strip() and (event := json.loads(line))["type"] == "answer":
                 said += event["delta"]
-    assert said.startswith("**Running log** is the longer note"), said
+    assert _unlinked(said).startswith("**Running log** is the longer note"), said
     assert "Running plan" not in said, said

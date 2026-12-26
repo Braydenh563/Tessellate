@@ -159,6 +159,7 @@ def test_every_broad_answer_over_several_notes_opens_with_the_topic_and_the_coun
         return "measure" in before and "asked" in before
 
     broad = [row for row, _ in eval_rows if row["result"].get("broad") and len({g["note_id"] for g in row["result"]["grounding"]}) >= 2]
-    assert len(broad) >= 10
+    #: Nine since "catch me up on the half marathon" quotes its one plan, and no longer the soup and the dentist (L-chat-3660).
+    assert len(broad) >= 9
     assert [row["question"] for row in broad if not opens_with_summary(row["result"])] == []
     assert "What do my notes say about running?" in {row["question"] for row in broad}

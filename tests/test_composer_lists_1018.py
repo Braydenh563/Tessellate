@@ -202,9 +202,9 @@ def notebook(session):
 
 def test_through_the_route_the_list_is_every_note_not_the_five_a_search_returns(client, notebook):
     text, _ = _ask(client, "list my work notes")
-    #: The category search already says this one (its own listing shape); Ask
-    #: used to answer "something to do (find a note)" instead of listing.
-    assert "eight Work notes" in text and text.count("\n- [") == 8, text
+    #: The tables say this one, each note named (L-chat-3660); Ask used to
+    #: answer "something to do (find a note)" instead of listing.
+    assert "8 notes in Work" in text and text.count("\n- [") == 8, text
     assert "something to do" not in text
 
 

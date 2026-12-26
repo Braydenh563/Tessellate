@@ -191,7 +191,8 @@ def test_one_latest_note_on_a_subject(ask):
 def test_the_oldest_notes_of_the_notebook(ask):
     said = ask("my 3 oldest notes")
     assert said.startswith("Your three oldest notes:"), said
-    assert "Apartment, 31 August" in said, said
+    #: Each note is a link now (L-chat-3660); its name and its day are still said together.
+    assert "Apartment, 31 August" in re.sub(r"\[\*\*(.+?)\*\*\]\(#/notes/\d+\)", r"\1", said), said
 
 
 @pytest.mark.parametrize("question", ["what is the latest note about baking", "which is the oldest baking note", "notes from last week", "what are my notes"])

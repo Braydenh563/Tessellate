@@ -38,7 +38,7 @@ from sqlalchemy.orm import Session
 
 from tessellate.ai import address, anchor_acts, app_acts, board_acts, chat_acts, contact_acts, doc_acts, fact_acts, goal_acts, library_acts, object_acts, open_acts, parity_acts, rename_acts, set_acts, surface_acts, task_acts, task_times, template_acts, topic_acts, when
 from tessellate.ai import act_registry, act_steps, act_synonyms, background_asks, commands_targets, consent_store, every_bare, place_acts, recognise, screensaver_asks
-from tessellate.ai import capture_said, composer_calendar, reminder_detail
+from tessellate.ai import intent as intents, capture_said, composer_calendar, query_answer, reminder_detail
 from tessellate.ai.composer_frame import note_title
 from tessellate.ai.act_registry import CONFIRM_INTENTS
 from tessellate.ai.commands_when import _ahead, _clock, _how_soon, _when_words, reminder_when  # noqa: F401
@@ -448,7 +448,7 @@ def read(text: str, now: datetime, locale: str | None = None) -> dict | None:
     if act := screensaver_asks.at_once(text):  # its "now" and "please" go with the chatter below
         return act
     command, question, polite, urgent = _fold_urgent(_without_chatter(text))
-    if not command or composer_calendar.bulk(command):
+    if not command or composer_calendar.bulk(command) or intents.asks_of_a_kind(command):
         return None
     command = composer_calendar.restate(command)
     #: "move the lentil soup note to the bin" says delete in other words.
@@ -648,6 +648,9 @@ def _which(parsed: dict, session: Session, note_ids: list[int] | None) -> tuple[
     if parsed.get("note_id") is not None:
         return _attached(session, [parsed["note_id"]]), f"numbered {parsed['note_id']}"
     about = parsed.get("about") or ""
+    if not parsed.get("single") and (of := query_answer.these(f"{about} notes", session, _now_for_plan())) is not None:
+        #: "All the untagged notes", "my notes from last week": the notes a question by the same words lists.
+        return _attached(session, of[0]), of[1]
     return _notes_about(session, about, bool(parsed.get("single"))), f"about “{about}”"
 
 

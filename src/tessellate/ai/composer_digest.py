@@ -36,7 +36,7 @@ from datetime import date, datetime, timedelta
 
 from tessellate.ai.composer_small import MY_LIST, list_title
 from tessellate.core.lazyre import lazy_compile
-from tessellate.ai import composer, composer_casing, composer_doings, composer_done, composer_frame, composer_lists, composer_money, composer_slots, composer_sum, glossary, question_noise, realise
+from tessellate.ai import composer, composer_casing, composer_doings, composer_done, composer_frame, composer_lists, composer_shown, composer_money, composer_slots, composer_sum, glossary, question_noise, realise
 from tessellate.ai import composer_ages, composer_answer, composer_firstline, composer_nth, composer_most_named, composer_oneword, composer_property, composer_small
 from tessellate.ai import composer_ahead, composer_ask, composer_digest_members, composer_notime, composer_event_verdict, composer_when_lead, factgraph
 from tessellate.ai import composer_aliases, composer_assign, composer_tabular, composer_overview, composer_close, composer_entity, composer_jokes, composer_select
@@ -1008,6 +1008,8 @@ def _looked_up(out: _Out, asked: str, question: str, views: list, today: date) -
     abbr = glossary.asked(question)
     if abbr and _stands_for(out, abbr, views, today):
         return True
+    if composer_shown.ASKS_WHAT_IS_IN.match(question):
+        return composer_slots.answer(out, asked, views, today)  # its ticks, and never one price of several
     return composer_money_kind.answer(out, question, views, today) or _exact_lookup(out, asked, question, views, today)
 
 
@@ -1020,7 +1022,7 @@ def _exact_lookup(out: _Out, asked: str, question: str, views: list, today: date
     #: The question's slot (a tick, an open task, a dated line) is what answers it, or the answer says no note holds it (audit 1029 rank 19).
     if composer_money.sums_a_measure(question) and composer_money.answer(out, question, views, today):
         return True
-    if composer_sum.most(out, question, views, today):
+    if composer_sum.most(out, question, views, today) or composer_sum.answer(out, question, views, today, whole=True):
         return True
     if composer_reading.answer(out, question, views) or composer_nth.answer(out, asked, views) or composer_span.answer(out, question, views) or composer_slots.answer(out, asked, views, today) or composer_money.answer(out, question, views, today):
         return True

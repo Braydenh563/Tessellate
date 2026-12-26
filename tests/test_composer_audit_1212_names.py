@@ -59,7 +59,7 @@ def test_a_first_line_title_is_a_title(client, session, monkeypatch):
     said = _chat(client, "which notes have no title")["text"]
     assert "Standup notes" not in said and "Todo" not in said, said
     #: 36 notes; the headed ones, "Standup notes", "To-do" and the "Ice Breakers:" list have titles.
-    assert said.startswith("24 notes out of 36 have no title."), said
+    assert said.startswith("You have 24 notes with no title"), said
 
 
 def test_a_title_keeps_no_trailing_colon(client, session, monkeypatch):
