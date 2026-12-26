@@ -268,5 +268,5 @@ def test_the_palette_says_each_thing_once():
     """Source text: the pane carries the sentence and the row the key (L-ui-modernisation-6974, 9); measured."""
     front = Path(__file__).resolve().parent.parent / "frontend"
     css = (front / "css" / "02-chat-graph.css").read_text()
-    assert "#palette-list .rich-picker-about:not(:has(*)) {\n    display: none;" in css
+    assert "#palette-list .rich-picker-about:not(:has(*)) {\n  display: none;" in css
     assert 'richPickerPreview(pane, { ...parts, keys: "" });' in _read("app-palette.js")

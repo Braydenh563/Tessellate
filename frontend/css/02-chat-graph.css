@@ -1408,15 +1408,16 @@ body.graph-fullscreen-on .sidebar-panel {
   width: 16rem;
   max-height: 46vh;
 }
+/* Beside the pane the sentence is said once, there: the row is its name and key (a note's category line stays). */
+#palette-list .rich-picker-about:not(:has(*)) {
+  display: none;
+}
 @media (max-width: 43.99rem) {
   #palette-preview {
     display: none;
   }
-}
-/* Beside the pane the sentence is said once, there: the row is its name and key (a note's category line stays). */
-@media (min-width: 44rem) {
-  #palette-list .rich-picker-about:not(:has(*)) {
-    display: none;
+  #palette-list .rich-picker-about {
+    display: block;
   }
 }
 #palette-list li.palette-empty {
