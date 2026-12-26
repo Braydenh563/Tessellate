@@ -41,6 +41,7 @@ HOLDERS: tuple[tuple[str, str], ...] = (
     ("tessellate.api.onebox", "user_now"),
     ("tessellate.api.routes_kept_numbers", "user_now"),
     ("tessellate.api.routes_review", "utcnow"),
+    ("tessellate.api.study_review", "utcnow"),
     ("tessellate.entry.revision_sitting", "utcnow"),
     ("tests.test_adapt_reasons", "utcnow"),
     ("tests.test_agent_tools_827", "utcnow"),
