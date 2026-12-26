@@ -81,7 +81,8 @@
   gap: var(--space-1);
   white-space: normal;
 }
-.cm-md-link-card > :is(.link-card, .link-card-row) {
+.cm-md-link-card > .link-card,
+.cm-md-link-card > .link-card-row {
   flex: 1;
   margin: 0;
   min-inline-size: 0;

@@ -545,7 +545,8 @@
     --header-pad-x: min(var(--space-4), calc(var(--target-min) / 4));
     column-gap: min(var(--space-2), calc(var(--target-min) / 6));
   }
-  #top-bar :is(.header-controls, .header-cluster) {
+  #top-bar .header-controls,
+  #top-bar .header-cluster {
     column-gap: min(var(--space-1), calc(var(--target-min) / 11));
   }
   #top-bar .space-switcher {
