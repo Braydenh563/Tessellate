@@ -1561,17 +1561,7 @@ function settleUndoFromToast(action) {
 // removed from the body, a tag/category change from the edit form), since
 // all of them are just this one request with a different body.
 function pushEntryPutUndo(entryId, label, beforeBody, afterBody) {
-  pushUndo(
-    label,
-    async () => {
-      await api(`/entries/${entryId}`, { method: "PUT", body: JSON.stringify(beforeBody) });
-      await refreshEntries([entryId]);
-    },
-    async () => {
-      await api(`/entries/${entryId}`, { method: "PUT", body: JSON.stringify(afterBody) });
-      await refreshEntries([entryId]);
-    }
-  );
+  return pushEntriesPutUndo(label, [{ id: entryId, before: beforeBody, after: afterBody }]);
 }
 
 //: **Whose stack a press belongs to.** The board keeps its own history

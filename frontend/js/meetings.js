@@ -554,17 +554,7 @@
     const before = await apiJson(`/entries/${target}`);
     const append = () => apiJson(`/entries/${target}/meeting/append`, { method: "POST", body: JSON.stringify({ section: "Notes", lines: [content], transcript: true }) });
     const saved = await append();
-    pushUndo(
-      "Added a transcript to the meeting",
-      async () => {
-        await apiJson(`/entries/${target}`, { method: "PUT", body: JSON.stringify({ content: before.content }) });
-        await refreshEntries([target]).catch(() => {});
-      },
-      async () => {
-        await append();
-        await refreshEntries([target]).catch(() => {});
-      }
-    );
+    pushEntriesPutUndo("Added a transcript to the meeting", [{ id: target, before: { content: before.content }, after: { content: saved.content } }]);
     return saved;
   }
 

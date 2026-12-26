@@ -80,15 +80,15 @@
   }
 
   //: One Undo for all of it: the note's words back as they were, the reminders and the next meeting to the bin.
-  function meetingWrapUndo(entryId, made, said) {
+  async function meetingWrapUndo(entryId, made, said) {
     const things = [...made.reminder_ids.map((id) => `/reminders/${id}`), ...(made.next_id ? [`/entries/${made.next_id}`] : [])];
-    const turn = async (content, path, method) => {
-      if (made.before !== made.content) await apiJson(`/entries/${entryId}`, { method: "PUT", body: JSON.stringify({ content }) });
-      for (const thing of things) await apiJson(`${thing}${path}`, { method });
+    const text = made.before === made.content ? [] : [{ id: entryId, before: { content: made.before }, after: { content: made.content } }];
+    const action = await pushEntriesPutUndo("Wrapped up a meeting", text, async (key) => {
+      for (const thing of things) await apiJson(`${thing}${key === "before" ? "" : "/restore"}`, { method: key === "before" ? "DELETE" : "POST" });
       await refreshEntries([entryId, made.next_id].filter(Boolean)).catch(() => {});
       if (made.reminder_ids.length) loadReminders();
-    };
-    offerUndo("Wrapped up a meeting", said, () => turn(made.before, "", "DELETE"), () => turn(made.content, "/restore", "POST"));
+    });
+    offerUndo.shown(action, said);
   }
 
   //: **The note's own form, open behind the sheet, is saved and closed first** (starting a meeting opens it): it held the
