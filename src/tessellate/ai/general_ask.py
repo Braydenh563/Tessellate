@@ -214,7 +214,7 @@ _ADVICE = re.compile(
 
 
 #: Asked of oneself, not for advice: only the person, or their notes, could say.
-_OF_ONESELF = re.compile(r"^how (?:do|am|are) (?:i|we) (?:feel|look|usually|normally|typically|spend|rate|rank|compare|sound|doing)\b|^what do (?:i|we) (?:like|have|own|owe|think|want|love|hate|prefer|usually|believe)\b", re.IGNORECASE)
+_OF_ONESELF = re.compile(r"^how (?:do|am|are) (?:i|we) (?:feel|look|usually|normally|typically|spend|rate|rank|compare|sound|doing)\b|^what do (?:i|we) (?:like|have|own|owe|know|remember|think|want|love|hate|prefer|usually|believe)\b", re.IGNORECASE)
 
 
 def is_on_notes(question: str) -> bool:
@@ -234,7 +234,7 @@ def is_general(question: str) -> bool:
     """Whether a model may answer this from what it knows when no note does. A turn that names no subject ("do the
     thing", "what's this?") is not one."""
     text = _LEAD.sub("", _tidy(question))
-    if not subject_stems(text) or _KEPT.search(_asked_of(text)) or _THE_WHOLE.match(text) or _OF_ONESELF.match(text):
+    if not subject_stems(text) or _KEPT.search(_asked_of(text)) or _THE_WHOLE.match(text) or _OF_ONESELF.match(_asked_of(text)):
         return False
     if (_SUM.match(text) and not _LONG_WORD.search(text)) or is_advice(text):
         return True

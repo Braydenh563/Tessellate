@@ -164,3 +164,12 @@ def test_when_a_thing_was_last_seen_to_is_about_the_thing(question, note):
 
     held = {relevance.meaning.stem(w) for w in relevance.meaning.words_of(note)}
     assert relevance._said(question, held, False)
+
+
+@pytest.mark.parametrize(("question", "general"), [
+    ("what do I know about zanzibar", False), ("so, what do I know about zanzibar?", False), ("what do we remember about the trip", False),
+    ("what do I say to a friend about grief", True), ("what do I need to know about mortgages", True), ("what should I know about Zanzibar", True),
+])
+def test_what_one_knows_already_is_only_in_the_notes(question, general):
+    """Read as advice, a miss on "what do I know about zanzibar" was answered from the model's own knowledge."""
+    assert general_ask.is_general(question) is general
