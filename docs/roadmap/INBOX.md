@@ -35,10 +35,19 @@ with its owner named in the entry.
 
 ## Open items
 
+1998. **The owner's order for the end of the work** (2026-12-26 ~09:48Z, then "take these words to heart"), word for word:
+    "make sure nothing Ive said has been missed. after everything is closed. I want the absolute ultimate improvement and cleanup,
+    and refinement, and optimisation and polish of the app that it has ever seen. I need you to go full sicko mode. Impress me. even
+    do things I hadnt even said or thought of. you opus and sonnet often catch issues and things that werent explored before. do your
+    magic. on every aspect of the app."
+    Order: (1) hub 13 checks each of the owner's own messages since 2026-12-22 against the app, a miss becomes a row; (2) every open row;
+    (3) rounds, repeated until one finds nothing: the slop list (L-general-6364), speed by flame graph (6366), both models' audits (6365),
+    free roam (6367), and L-ui-modernisation-6550, L-general-6550, L-general-6551, L-general-6552.
+
 1997. **The owner's list of 2026-12-26** (hub 13; each line is fixed and moved to HISTORY, or becomes a row).
     **Rows:** N1 L-chat-3651, N2 3652, C-A 3653, C-B 3654, C-C to C-E 3655, C-F 3656, C-G 3657, C-H 3658, C-I 3659, N14 3660,
     the composer rebuilt 3661; N13 L-general-6363, N9 6364, audits 6365, flame graphs 6366, free roam 6367; design
-    L-ui-modernisation-3262. N4 is fixed. N3 L-general-6450 to 6461, N5 L-ui-modernisation-6600, N6 L-mindmap-6600, N11 L-ui-modernisation-6601. N3, N5 to N8, N10, N11 and S: hub 13's last agents, their rows from 6400.
+    L-ui-modernisation-3262. N4 is fixed. N3 L-general-6450 to 6461, N5 L-ui-modernisation-6600, N6 L-mindmap-6600, N11 L-ui-modernisation-6601. N7 is L-ui-modernisation-3262 (w-designlook-1226 writes its small faults as rows). N8, N10 and S wait for hub 13's last two agents: check each has a row or a fix before this item closes. The slop hunt is L-general-6364 (hub B lists; hub A deletes in its own files once the owner has seen the list). N3, N5 to N8, N10, N11 and S: hub 13's last agents, their rows from 6400.
     N1 "cant change between models and composer now" (the sheet is empty with no server; no lasting "Composer, no model").
     N2 "these look selected?" (the Model select draws "Model: off" and "Connect a model" both as chosen).
     N3 "there is still a lot of lag" (tab switches 190 to 450 ms, an Appearance press 984 ms, the backdrop switch 678 ms,

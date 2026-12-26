@@ -14,3 +14,7 @@ claude/w-lagtime-1226 7000
 claude/w-a1-1226 7050
 claude/w-a2-1226 7100
 claude/w-a3-1226 7150
+hub13-w-skel 6500
+hub13-34 6550
+hub13-w-look 6400
+claude/w-smallui-1226 8350

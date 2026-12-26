@@ -9321,6 +9321,41 @@ aside[data-resizable].sidebar-collapsed > :not(.sidebar-collapse-toggle):not(.si
   }
 }
 
+/* A tablet's are the same tiles with the hint under the name: beside its icon a
+   tile needs 11rem, and at 820 four fitted and New meeting stood alone under
+   them (L-timeline-3160). Compact keeps its one line of buttons. */
+@media (min-width: 600px) and (max-width: 1099.98px) {
+  #tab-dashboard:not([data-density="compact"]) .launch-row-start:not(.quick-edit-row) {
+    grid-template-columns: repeat(auto-fit, minmax(6rem, 1fr));
+    gap: var(--space-2);
+  }
+  #tab-dashboard:not([data-density="compact"]) .launch-row-start:not(.quick-edit-row):has(> :nth-child(6)) {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+  #tab-dashboard:not([data-density="compact"]) .launch-row-start > .quick-action {
+    flex-direction: column;
+    justify-content: flex-start;
+    gap: var(--space-2);
+    padding: var(--space-3) var(--space-2);
+    text-align: center;
+  }
+}
+
+/* Six to eight on a wide window: one row where each has its 11rem, else four
+   to a row, so none is left alone (6 at 1100, 7 at 1280 and 8 at 1440 were).
+   Short of the room, the difference times 999 passes a quarter of the row. */
+@media (min-width: 1100px) {
+  #dash-quicklinks .launch-row-start:not(.quick-edit-row):has(> :nth-child(6)) {
+    grid-template-columns: repeat(auto-fit, minmax(min((100% - 3 * var(--space-6)) / 4, max(11rem, (6 * 11rem + 5 * var(--space-6) - 100%) * 999)), 1fr));
+  }
+  #dash-quicklinks .launch-row-start:not(.quick-edit-row):has(> :nth-child(7)) {
+    grid-template-columns: repeat(auto-fit, minmax(min((100% - 3 * var(--space-6)) / 4, max(11rem, (7 * 11rem + 6 * var(--space-6) - 100%) * 999)), 1fr));
+  }
+  #dash-quicklinks .launch-row-start:not(.quick-edit-row):has(> :nth-child(8)) {
+    grid-template-columns: repeat(auto-fit, minmax(min((100% - 3 * var(--space-6)) / 4, max(11rem, (8 * 11rem + 7 * var(--space-6) - 100%) * 999)), 1fr));
+  }
+}
+
 .sheet-list {
   display: flex;
   flex-direction: column;
@@ -14613,12 +14648,14 @@ input[type="file"]:active::file-selector-button {
 .dash-body {
   padding: var(--ring-room) var(--panel-pad);
   margin: calc(-1 * var(--ring-room)) calc(-1 * var(--panel-pad));
-  /* 28rem holds every list the widgets draw whole; at 320px Recently added, Recent activity, Most linked and the
-     Focus timer were each cut through a line (52 to 76px over). What is longer still scrolls. */
+  /* 28rem holds what most widgets draw; at 320px Recent activity and the Focus timer were cut through a line. What is
+     longer still scrolls, but for the lists below, which are a fixed few rows. */
   max-height: calc(28rem + 2 * var(--ring-room));
 }
 
-.dash-widget:is([data-widget="boards"], [data-widget="art"], [data-widget="capture"], [data-widget="stats"], [data-widget="tag-cloud"], [data-widget="night"]) .dash-body {
+.dash-widget:is([data-widget="boards"], [data-widget="art"], [data-widget="capture"], [data-widget="stats"]) .dash-body,
+.dash-widget:is([data-widget="tag-cloud"], [data-widget="night"]) .dash-body,
+.dash-widget:is([data-widget="recent-notes"], [data-widget="most-opened"], [data-widget="most-linked"]) .dash-body {
   max-height: none;
 }
 

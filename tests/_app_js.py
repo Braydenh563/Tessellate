@@ -148,7 +148,7 @@ MOVED_OUT = {
     "whiteboard-library.js": ("whiteboard-library-layers.js",),
     "whiteboard-interchange.js": ("whiteboard-interchange-drawio.js",),
     "bg-art.js": ("bg-art-microbes.js", "bg-art-webs.js", "bg-art-nature.js"),
-    "dash-art.js": ("dash-art-still.js", "dash-art-sky.js", "dash-art-touch.js", "dash-art-view.js"),
+    "dash-art.js": ("dash-art-still.js", "dash-art-sky.js", "dash-art-touch.js", "dash-art-read.js", "dash-art-view.js"),
     "meetings.js": ("meetings-wrap.js", "meetings-recordings.js", "meetings-recordings-more.js", "meetings-recordings-page.js"),
     "whiteboard-format.js": ("whiteboard-format-table.js", "whiteboard-format-colour.js", "whiteboard-format-colour-menu.js", "whiteboard-format-panels.js"),
     "whiteboard-pan.js": ("whiteboard-pan-more.js",),

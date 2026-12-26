@@ -8,7 +8,7 @@ from __future__ import annotations
 
 from datetime import datetime, timedelta
 
-from sqlalchemy import func, select
+from sqlalchemy import Integer, cast, func, select
 from sqlalchemy.orm import Session
 
 from tessellate.core.database import Category, Entry, EntryLink
@@ -22,11 +22,6 @@ def _notes():  # noqa: ANN202
 def total_and_oldest(session: Session):  # noqa: ANN201
     """(the note count, the oldest note's day) in one statement (L-world-class-352)."""
     return session.execute(select(func.count(Entry.id), func.min(Entry.created_at)).where(*_notes())).one()
-
-
-def created_since(session: Session, since: datetime) -> list[datetime]:
-    """Only the day is read, so only the column is (a note loaded whole was 204 ms on 5,000)."""
-    return list(session.scalars(select(Entry.created_at).where(*_notes(), Entry.created_at >= since)))
 
 
 #: How much of a note is read to name it: its heading or first line, never the whole text.
@@ -67,6 +62,28 @@ def sky(session: Session, categories: int, each: int) -> list:
             .order_by(ranked.c.place)
         )
     )
+
+
+#: `sky_made` counts notes by this much time, in seconds: every time zone is a whole number of them from UTC, so a day
+#: is that day wherever the notebook is read.
+SKY_MADE_SECONDS = 900
+
+
+def sky_made(session: Session) -> dict[str, list[list[int]]]:
+    """When each category's notes were written: `[quarter of an hour since 1970, how many]`, the oldest first.
+    The constellation draws the newest of a big category, so its past days are counted from this."""
+    quarter = (cast(func.strftime("%s", Entry.created_at), Integer) // SKY_MADE_SECONDS).label("quarter")
+    rows = session.execute(
+        select(Category.name, quarter, func.count(Entry.id))
+        .join(Category, Category.id == Entry.category_id)
+        .where(*_notes())
+        .group_by(Category.name, quarter)
+        .order_by(Category.name, quarter)
+    )
+    said: dict[str, list[list[int]]] = {}
+    for name, at, count in rows:
+        said.setdefault(name, []).append([at, count])
+    return said
 
 
 def sky_links(session: Session, ids: list[int]) -> dict[int, list[int]]:

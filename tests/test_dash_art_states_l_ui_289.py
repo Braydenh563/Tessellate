@@ -62,5 +62,5 @@ def test_no_step_can_leave_the_card_waiting():
 def test_help_says_when_it_appears():
     from tessellate.ai import help_topics_more
 
-    art = next(t for t in help_topics_more.MORE_TOPICS if t["id"] == "background-art")
+    art = next(t for t in help_topics_more.MORE_TOPICS if t["id"] == "constellation")
     assert "once three notes are written" in art["body"]

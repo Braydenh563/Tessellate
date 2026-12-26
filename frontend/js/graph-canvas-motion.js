@@ -49,6 +49,16 @@
     return past;
   }
 
+  //: **The last look leaves a map that still stands clear alone** (the owner, 2026-12-23: opening "zooms out a little and
+  //: goes back"): 75 notes at 1366x768 opened 0.743, 0.765, then 0.709 when the layout came to rest, two of the three for
+  //: a name a few pixels into the band. Half the band is slack; past it the map is framed again.
+  function gcStands(box, over, insets, { transform: t, dims, fitRoom = 0 }, passes, k) {
+    if (passes || !insets || k >= t.k * 1.04) return false;
+    const slack = fitRoom / 2;
+    return t.applyX(box.minX) - over.left >= insets.left - slack && dims.w - t.applyX(box.maxX) - over.right >= insets.right - slack
+      && t.applyY(box.minY) - over.top >= insets.top - slack && dims.h - t.applyY(box.maxY) - over.bottom >= insets.bottom - slack;
+  }
+
   //: **A fit is balanced on what was drawn** (the owner, 2026-10-10, two
   //: screenshots: "this is my graph's fitted view and it is a bit off",
   //: "thats more fitted"). `fitGraphToView` pads every dot by the same 34
@@ -90,6 +100,7 @@
     //: Within a pixel and a percent is already balanced: no motion for nothing.
     if (Math.abs(k / t.k - 1) < 0.01 && Math.abs(x - t.x) < 1.5 && Math.abs(y - t.y) < 1.5) return;
     if (settled && k >= t.k && k < t.k * 1.04) return;
+    if (gcStands(box, over, insets, s, passes, k)) return;
     const framed = d3.zoomIdentity.translate(x, y).scale(k);
     const still = gcStill();
     //: **A costly map balances in one step** (L-graph-82): each pass and each 220 ms glide frame was a
@@ -137,6 +148,17 @@
   const GC_FIT_MENUS = "#graph-card > .graph-overlay > .dock, #graph-selection-dock"; // the selected notes' bar stands on the key's line
 
   const GC_FIT_GAP = 4;
+
+  //: **The clear band a fit leaves inside the map's edge** (the owner, 2026-12-26: "the graph goes too close to the
+  //: edges"; 25 px on the left, 35 on the right, one dot under the edge at 2000 wide, while the dock gave the top 60).
+  //: A share of the map's short side, so a phone keeps its room: it holds a dot's glow and its grow under the pointer.
+  //: A side an overlay stands on takes half, for the overlay's own box already parts it from the edge. A layout of
+  //: tiles is a filled shape with its own border and takes half everywhere.
+  const GC_FIT_ROOM = 0.045;
+  function gcFitRoom(s, c) {
+    const room = Math.max(16, Math.min(56, Math.min(c.width, c.height) * GC_FIT_ROOM));
+    return s.layoutKind === "treemap" || s.layoutKind === "tessellation" ? room / 2 : room;
+  }
 
   //: **The overlays a name is kept out from under**, in world units for this
   //: frame (INBOX 1300 C41: at 1.8x on the 57-note seed, 6 names were drawn
@@ -196,6 +218,8 @@
       const side = ["top", "bottom", "left", "right"].reduce((best, next) => (cost(next) < cost(best) ? next : best));
       insets[side] = Math.max(insets[side], depth[side] + GC_FIT_GAP);
     }
+    const room = (s.fitRoom = gcFitRoom(s, c)); // kept for the names, which ask on every frame (`gcRowNames`)
+    for (const side of ["top", "right", "bottom", "left"]) insets[side] += insets[side] ? room / 2 : room;
     return insets;
   }
 
