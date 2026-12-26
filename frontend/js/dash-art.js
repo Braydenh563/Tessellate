@@ -470,7 +470,14 @@
   //: Whether the drift rests: nothing is moving to finish (`calm`) and the attention window ran out, a modal is open
   //: over it or a switch that asks for stillness is on (read each frame: it can be turned on while the sky drifts).
   function artShouldRest(calm, attendUntil, holder) {
-    return calm && (performance.now() > attendUntil || artHoldsStill() || document.querySelector(".modal-overlay:not(.hidden)")?.contains(holder) === false);
+    return calm && (performance.now() > attendUntil || artHoldsStill() || artCovered(holder));
+  }
+
+  //: The live list, not a search of the page: that search was a fifth of the script of every frame.
+  const artModals = document.getElementsByClassName("modal-overlay");
+  function artCovered(holder) {
+    for (const modal of artModals) if (!modal.classList.contains("hidden")) return !modal.contains(holder);
+    return false;
   }
 
   //: **Every switch that means "stop moving things", not only the OS hint**: the app's own Motion
@@ -877,7 +884,9 @@
       //: Dashboard this scene was 185 ms of every 3 s at 1x with the card off
       //: screen). The clock moves on by the time away, as after the idle rest,
       //: so the drift picks up where it was last drawn.
-      const sight = new IntersectionObserver(([entry]) => {
+      const sight = new IntersectionObserver((told) => {
+        //: The last of them is now: a busy page hears "gone" and "back" at once, and the first left the sky stopped.
+        const entry = told.at(-1);
         if (!entry.isIntersecting) {
           hiddenSince ||= performance.now();
           return;

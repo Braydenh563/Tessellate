@@ -244,7 +244,11 @@
   //: core, whose colour is as strong whatever its age (3:1 on the sky, ledger 934).
   const artBright = (note, now) => Math.min(1, Math.max(0.08, 1.15 / (1 + Math.max(0, now - new Date(note.created_at)) / (45 * 86_400_000))));
 
-  const artFar = (a, b) => Math.hypot(a.baseX - b.baseX, a.baseY - b.baseY);
+  //: Written out: `Math.hypot` guards against numbers no sky has, and was a third of laying out 1,000 stars.
+  const artFar = (a, b) => {
+    const [dx, dy] = [a.baseX - b.baseX, a.baseY - b.baseY];
+    return Math.sqrt(dx * dx + dy * dy);
+  };
 
   //: Where a cluster's stars stand: the most linked first, each in the emptiest of a few places, nearer the stars it
   //: is linked to; then eased apart where two are too close and together where a link is long.
@@ -590,26 +594,32 @@
   //: it was a well of the accent's hue, navy in the dark, with a sprinkle of far stars that read as dust). (The arcs of a star
   //: chart it had were drawn as a link across categories is, so a curve was a link or was nothing: L-general-4816.)
   //: The larger view lays the dust itself (`many`): there it is as much as there was on the day shown.
+  //: The clouds are nothing but soft, so they are painted at a quarter of the size and drawn up once: the larger view's
+  //: opened with the longest task of the page.
+  const CLOUD_SCALE = 0.25;
   function artGround(clusters, { width, height, dark, scale, dusty }) {
-    const canvas = document.createElement("canvas");
-    canvas.width = Math.floor(width * scale);
-    canvas.height = Math.floor(height * scale);
-    const ctx = canvas.getContext("2d");
-    ctx.scale(scale, scale);
+    const [canvas, clouds] = [document.createElement("canvas"), document.createElement("canvas")];
+    [canvas.width, canvas.height] = [Math.floor(width * scale), Math.floor(height * scale)];
+    [clouds.width, clouds.height] = [Math.ceil(width * CLOUD_SCALE), Math.ceil(height * CLOUD_SCALE)];
+    const soft = clouds.getContext("2d");
+    soft.scale(clouds.width / width, clouds.height / height);
     for (const c of clusters) {
       const reach = c.rx * 1.7;
-      ctx.save();
-      ctx.translate(c.x, c.y);
-      ctx.scale(1, Math.min(1, (c.ry * 1.9) / reach));
-      const cloud = ctx.createRadialGradient(0, 0, 0, 0, 0, reach);
+      soft.save();
+      soft.translate(c.x, c.y);
+      soft.scale(1, Math.min(1, (c.ry * 1.9) / reach));
+      const cloud = soft.createRadialGradient(0, 0, 0, 0, 0, reach);
       for (const [stop, part] of [[0, 1], [0.35, 0.62], [0.7, 0.18], [1, 0]]) {
         cloud.addColorStop(stop, artCss(c.hue, dark ? 70 : 75, dark ? 58 : 68, ((dark ? 0.26 : 0.24) * part).toFixed(3)));
       }
-      ctx.fillStyle = cloud;
-      ctx.fillRect(-reach, -reach, reach * 2, reach * 2);
-      ctx.restore();
+      soft.fillStyle = cloud;
+      soft.fillRect(-reach, -reach, reach * 2, reach * 2);
+      soft.restore();
     }
-    artFadeEdges(ctx, width, height);
+    artFadeEdges(soft, width, height);
+    const ctx = canvas.getContext("2d");
+    ctx.scale(scale, scale);
+    ctx.drawImage(clouds, 0, 0, width, height);
     if (dusty) for (const c of clusters) artDust(ctx, c, dark);
     return canvas;
   }
