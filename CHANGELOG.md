@@ -26,7 +26,25 @@ below). Versioning is `0.x` while the app stabilises.
 - Chat with a model: notes that do not bear on the question are no longer sent to the model or listed as its sources, and the numbers the app gives notes in the prompt ("(Note 6, 15)") never reach the answer.
 - Chat with a model: small talk and questions about the app are answered without a thinking pass, and on Normal a model that has thought for 20 seconds with no answer begun is asked again without thinking.
 - Chat: a greeting is no longer cut down to a bare name, no empty Evidence chip shows where no notes were read, and the model's name is short and shown once.
+- Back while a question is on screen (delete this, name this) closes the question and stays on the page; it used to change the page behind it.
+- Back (browser button or a phone's gesture) now closes quick note, New goal, the templates, New space and the other dialogs like them; it used to do nothing.
+- Keyboard: after deleting several selected notes, focus is on the next note rather than lost.
+- Keyboard: deleting or archiving a chat moves focus to the next chat.
+- Keyboard: moving a reminder to the bin keeps your place in the list (the next row, or the add box when it was the last); focus used to fall to the top of the page.
+- Sums and dates: "what day was 25 december" answers the one that has been, not next year's, and "days between 1 jan and 1 mar" reads its two days together (59 days; it said 306, from next January back to last March).
+- Models: "Composer, no model" is a choice of its own for Chat and Ask, in the composer's Model menu, the model sheet and Settings, and it stays until you choose again. With no model server answering, the models it last had are still listed, with Connect a model and Try again.
+- Chat: Stop keeps the words already written and nothing more is added; it used to put an answer from the notes in their place, and a message of two questions went on to the second.
+- Models: Connect a model is no longer drawn as a chosen model in the Model menu, and "Regenerate with, Same model" follows the Chat tab's own choice.
+- Chat: Copy chat and Save chat (⋯ menu, palette, /copy, /save) take the whole stored chat as Markdown or plain text, with thinking and sources as remembered choices; a private chat says the copy leaves the private space.
+- Goals: a goal's preview card marks its steps with the app's own tick boxes, one to a line.
+- A change the server refuses says why; some buttons did nothing when it failed.
+- Notes: saving a note that was moved to the bin (or refused for any other reason) now says why; Save changes used to do nothing at all.
+- Notes: a note with a long link or code line near its start no longer previews as one word or an empty code block; the card shows the start of it.
+- Security: with the newest FastAPI, a request wrongly labelled as a file got the large upload limit on every route; ordinary routes keep their small one again.
 - Lag: with a notice on screen, opening Appearance in Settings no longer lays the page out about thirty times to place the notice (forced layout 900 to 1,580 ms before, 115 to 330 ms after, at four times CPU slowdown).
+- Speed: saving a note is about a third faster in a big notebook (54 to 37 ms at 2,000 notes): the check for a note that repeats another reads each saved note's words once, not at every save.
+- Graph: every layout keeps an even, clear band inside the map's edge, for its dots, their glow and their names; the Tree fits whole at 1366 by 768, the Map of meaning's topics no longer sit under the bar, and an opening map moves once, not twice.
+- Graph: with glass on, the top bar is the head of the map's card, one pane with one line under it, instead of a dark box inside it; the key at the foot matches the zoom buttons, and the map blurs under both with a background scene on.
 - The app no longer goes back to its loading screen by itself when an updated background worker takes over.
 - Companions: the desktop companion wears the look you chose (your name's own, a saved one or a persona's) instead of always falling back to Atlas; Atlas's feet show when it stands on the bottom bar.
 - Settings: a press in the quick links goes to its section on the first press and stays there.

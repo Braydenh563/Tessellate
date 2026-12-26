@@ -484,7 +484,7 @@ function mountChatActionsMenu() {
         { ...featureModelMenuItem("chat"), group: "chat" },
         //: The way into Activity when nothing runs: its status slot appears only while something does (HR6).
         { label: "ph:activity Activity and past runs", group: "chat", run: () => openActivity("runs") },
-        { label: "ph:download-simple Export as Markdown", group: "keep", run: () => exportChatMarkdown() },
+        { label: "ph:download-simple Export as Markdown", group: "keep", run: () => chatCopyDoor("save") },
         {
           //: Odysseus's "Save to Documents", which lands better here than it
           //: does there: this app *has* a Documents tab, and a conversation
@@ -502,11 +502,7 @@ function mountChatActionsMenu() {
         {
           label: "ph:copy Copy the whole transcript",
           group: "keep",
-          run: async () => {
-            const text = chatTranscriptText();
-            if (!text) return toast("There is nothing to copy yet.");
-            copyToClipboard(text);
-          },
+          run: () => chatCopyDoor("copy"),
         },
         { ...appLinkMenuItem("chat", () => chatConv.id), group: "keep" },
         { label: "ph:trash Delete this chat", group: "end", danger: true, run: () => chatWriteRecord("deleteCurrentChat") },
@@ -514,6 +510,11 @@ function mountChatActionsMenu() {
       "More actions for this conversation"
     )
   );
+}
+
+//: Copy chat and Save chat (chat-copy.js): one dialog for the menu, the palette and /copy, /save.
+function chatCopyDoor(verb) {
+  ensureModule("chatCopy").then((ok) => (ok ? chatCopyDoor.open(verb) : lazyLoadFailed()));
 }
 
 //: The transcript as text, the thing a person actually wants when they say

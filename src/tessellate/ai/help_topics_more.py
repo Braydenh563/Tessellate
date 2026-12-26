@@ -585,7 +585,23 @@ MORE_TOPICS: list[dict] = [
             "- It still answers from your notes, and Agent mode still works on them.\n"
             "## End or keep it\n- New chat, opening another chat, Delete this chat or closing the page asks once before discarding messages.\n"
             "- The switch or New chat ends an empty private chat.\n"
-            "- Save this chat as a document, in the chat's ⋯ menu, keeps a copy if you want one."
+            "- Save this chat as a document, in the chat's ⋯ menu, keeps a copy if you want one.\n"
+            "- /copy and /save take it out of the private space, and the box says so first."
+        ),
+        "badge": {"label": "Chat", "tab": "chat"},
+    },
+    {
+        "id": "copy-save-chat",
+        "keywords": ("copy or save a chat", "copy chat", "save chat", "export chat", "transcript", "chat thinking", "chat sources"),
+        "title": "Copy or save a chat",
+        "body": (
+            "Take a whole chat with you, with the thinking and sources if you like.\n"
+            "## Start\n- The chat's ⋯ menu: Copy the whole transcript, or Export as Markdown.\n"
+            "- Or the command palette ({keys:palette}, Copy chat or Save chat), or type /copy or /save in Chat.\n"
+            "## Choose\n- Include thinking and Include sources are ticked until you untick them, and the choice is kept.\n"
+            "- Markdown or plain text, then Copy or Save.\n"
+            "## What is in it\n- Every turn: who, when, the model, attachments, tool steps, the answer, and stopped if it was.\n"
+            "- Older chats may have no thinking or sources kept, and the file says so."
         ),
         "badge": {"label": "Chat", "tab": "chat"},
     },
@@ -991,6 +1007,7 @@ TOPIC_META: dict[str, dict] = {
     "usage-ledger": {"title": "What you use", "path": "Settings, General, What you use", "target": "usage-box"},
     "statistics": {"title": "Statistics", "path": "Dashboard, Activity heatmap, Statistics"},
     "chat-private": {"title": "Private chat", "path": "Chat, the gear under the message box, Private chat"},
+    "copy-save-chat": {"title": "Copy or save a chat", "path": "Chat, the ⋯ menu"},
     "private-spaces": {"title": "Private spaces", "path": "The space picker, the pencil beside a space, Private"},
     "timer": {"title": "Clock: timer, stopwatch and alarm", "path": "Command palette, Start a timer; the status bar's timer"},
     "calculator": {"title": "Calculator and equations", "path": "Command palette, Calculator and equations; Alt+= in a text box; /calc in Chat"},
@@ -1240,7 +1257,7 @@ HELP_GROUPS: list[tuple[str, tuple[str, ...]]] = [
         "tags-categories", "filing", "filing-settings", "suggested-tags", "tag-manager", "manage-categories", "note-groups", "tidy", "improve-writing",
     )),
     ("Asking Atlas", (
-        "ask-chat", "chat-typos", "answers-from-notes", "ask-answerer", "chat-controls", "chat-context", "context-window", "chat-private", "chat-attach-cards", "pinned-chat-context", "chat-model-picker", "chat-list", "queued-messages", "wrap-lines", "slash-commands", "slash-commands-more", "slash-commands-make", "chat-acts", "chat-acts-boards", "answer-offers", "tasks", "nicknames", "follow-up-trail", "why-this-answer", "line-verdicts", "answer-menu", "answer-pictures", "answer-items", "answer-layouts", "time-and-recency", "notebook-questions", "ask-decisions", "ask-reminders", "ask-runs", "ask-money", "studyhelp",
+        "ask-chat", "chat-typos", "answers-from-notes", "ask-answerer", "chat-controls", "chat-context", "context-window", "chat-private", "copy-save-chat", "chat-attach-cards", "pinned-chat-context", "chat-model-picker", "chat-list", "queued-messages", "wrap-lines", "slash-commands", "slash-commands-more", "slash-commands-make", "chat-acts", "chat-acts-boards", "answer-offers", "tasks", "nicknames", "follow-up-trail", "why-this-answer", "line-verdicts", "answer-menu", "answer-pictures", "answer-items", "answer-layouts", "time-and-recency", "notebook-questions", "ask-decisions", "ask-reminders", "ask-runs", "ask-money", "studyhelp",
         "contradictions", "skills", "writing-guides", "settings-row-edit", "personas", "persona-draft", "chat-asking", "answer-style", "memory", "held-directives", "learned", "adapt", "open-questions", "goals-lists", "note-tasks", "promises", "screen-driving",
     )),
     ("Documents and code", (

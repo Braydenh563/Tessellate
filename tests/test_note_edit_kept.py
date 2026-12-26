@@ -204,3 +204,24 @@ def test_the_document_the_page_was_opened_on_puts_its_own_back():
     # put back and no Undo to offer.
     assert _send(KEPT, opening=7)["sent"] == []
     assert len(_send(KEPT, opening=8)["sent"]) == 1
+
+
+@pytest.mark.skipif(not shutil.which("node"), reason="needs node")
+def test_a_refused_save_says_why_and_keeps_the_form():
+    """A note binned (or a server error) under an open form: Save changes did nothing and said nothing."""
+    source = frontend_text("note-edit-panels.js")
+    start = source.index("renderEditForm.once = (run) => {")
+    once = source[start : source.index("\n};\n", start) + 4]
+    script = (
+        "const said = []; const renderEditForm = {};\n"
+        "const toast = (m, err) => said.push([m, err]); const voiceLine = () => 'fallback';\n"
+        + once
+        + """
+let ran = 0;
+const save = renderEditForm.once(async () => { ran++; throw new Error("This note is in the bin. Restore it first."); });
+save().then(() => save()).then(() => console.log(JSON.stringify({ ran, said })));
+"""
+    )
+    done = json.loads(subprocess.run(["node", "-e", script], capture_output=True, text=True, check=True).stdout)
+    assert done["ran"] == 2, "a refused save must leave the button usable"
+    assert done["said"][0] == ["This note is in the bin. Restore it first.", True]
