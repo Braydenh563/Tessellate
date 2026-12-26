@@ -60,6 +60,10 @@ below). Versioning is `0.x` while the app stabilises.
 - Mind map: the centre topic's words change with the theme at once; after a switch to dark they stayed white on pale blue.
 - Mind map: a menu of a topic's bar is shorter on a phone, and the Branch line menu keeps its size when a line is changed.
 - A map made from a note leaves the note's hashtags out of its title.
+- **Plan a day.** The calendar's Day view has "To fit in" beside its hours: reminders that went by and open tasks from your notes, late ones first. Press + to put one at the next free half hour, or drag it onto an hour; both can be undone. On a phone it is a fold under the month. "Plan the day" in Reminders and "Plan today" in the command list open it.
+- Calendar: a line marks the time now in the week and the day, and the hours open there rather than at eight. A reminder moved by dragging has an Undo in its notice.
+- Timeline: a reminder or a meeting in the list shows its time of day.
+- Fixed: on a phone the calendar opened scrolled past its own month (375 px at 390 wide).
 - Timeline: the calendar's placeholder is one block the size of the window (it stood seven windows tall), and a load that failed shows its words alone.
 - Loading: Tasks, Questions and Promises now show placeholders, as do the Timeline's table and calendar; on a first visit, reminders, the log, chat suggestions, tools, backups and privacy switches wait in the shape of their rows.
 - **Fixed in the installed app: public holidays, live captions, and a second package.** The calendar showed no public holidays and logged an error, because the library's language files were left out of the build. Live captions ran on a Python found on the computer, which has none of the app's code; the app runs them itself now, and a package installed after them no longer fails on a file they held open.
