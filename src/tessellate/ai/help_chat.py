@@ -295,11 +295,19 @@ def _names_in(topic: dict, *, about: bool = False) -> str:
 #: A topic about a thing is asked for by either of its names, whichever one is on the screen (core/names.py).
 for _topic in HELP_TOPICS:
     _topic["keywords"] += tuple(k for n in names.both(_names_in(_topic, about=True)) if (k := n.lower()) not in _topic["keywords"])
+
+
+def _asked_as(name: str) -> str:
+    """The words that ask for a name: "The context window" by "context window", "The cursor" as it is, for "cursor" is anyone's."""
+    bare = name.lower().removeprefix("the ")
+    return bare if " " in bare else name.lower()
+
+
 _ASKED = {k for _topic in HELP_TOPICS for k in _topic["keywords"]}
 for _topic in HELP_TOPICS:
     if _topic["id"].startswith("technical-names"):  # those it lists, but for one word on its own ("drop"), which is anyone's
         _topic["keywords"] += tuple(
-            k for pair in names.examples().values() if "{}: {}.".format(*pair) in _topic["body"] for n in pair if " " in (k := n.lower().removeprefix("the ")) and k not in _ASKED
+            k for pair in names.examples().values() if "{}: {}.".format(*pair) in _topic["body"] for n in pair if " " in n and (k := _asked_as(n)) not in _ASKED
         )
 
 

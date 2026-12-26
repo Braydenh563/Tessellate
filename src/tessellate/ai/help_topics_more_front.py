@@ -7,10 +7,10 @@ so the Guide's order is the one it always had. Data only: no imports.
 
 from __future__ import annotations
 
-from tessellate.core import jobruns
+from tessellate.core import jobruns, names
 
 #: The jobs with a time of their own, named as Background jobs names them.
-_SCHEDULED = ", ".join(jobruns.KINDS[kind].lower() for kind in ("embeddings-backfill", "backup", "night-shift", "learned-audit", "autonomous", "resurface", "maintenance"))
+_SCHEDULED = ", ".join(names.lowered(jobruns.KINDS[kind]) for kind in ("embeddings-backfill", "backup", "night-shift", "learned-audit", "autonomous", "resurface", "maintenance"))
 
 FRONT_TOPICS: list[dict] = [
     {

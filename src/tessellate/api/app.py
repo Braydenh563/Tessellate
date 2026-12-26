@@ -45,6 +45,7 @@ from tessellate.core import (
     model_gate,
     afterunlock,
     clock_sight,
+    desk_remark,
     concurrency,
     daily_backup,
     deadline,
@@ -641,6 +642,16 @@ def _compact_step() -> None:
 
 passes.register_housekeeping("purge-bin", _purge_step)
 passes.register_housekeeping("compact-history", _compact_step)
+
+
+def _desk_remarks(session, now) -> list:  # noqa: ANN001
+    """The desk companion's remarks are the dashboard's (`remarks_warm`), brought in when it first asks."""
+    from tessellate.api import remarks_warm
+
+    return remarks_warm.found_for(session, now)
+
+
+desk_remark.register_remarks(_desk_remarks)
 
 
 #: A function, not an alias, so the start-up table's name resolves to a def here

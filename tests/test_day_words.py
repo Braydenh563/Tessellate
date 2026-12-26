@@ -145,7 +145,7 @@ def test_a_weekday_alone_never_gains_a_year():
         {days}
         const last = new Date(new Date().getFullYear() - 1, 11, 31);
         console.log(JSON.stringify([clockOptions.day(last, {{ weekday: "long" }}), clockOptions.days({{ weekday: "short" }}).format(last),
-          clockOptions.day(last, {{ dateStyle: "medium" }}), clockOptions.day(last, {{ month: "short" }})]));
+          clockOptions.day(last, {{ dateStyle: "medium" }}), clockOptions.day(last, {{ month: "short" }}), String(last.getFullYear())]));
     """)
-    year = str(__import__("datetime").date.today().year - 1)
+    *got, year = got
     assert year not in got[0] + got[1] and year in got[2] and year in got[3], got
