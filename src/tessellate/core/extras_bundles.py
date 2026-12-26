@@ -64,6 +64,12 @@ BUNDLES: tuple[Bundle, ...] = (
         extras=("semantic", "needle", "localllm"),
     ),
     Bundle(
+        id="builtinmodel",
+        label="Built-in model",
+        about="A small chat model the app runs itself, for computers without Ollama.",
+        extras=("localllm", "localmodel"),
+    ),
+    Bundle(
         id="voice",
         label="Voice",
         about="Dictate notes and questions, transcribed on this computer.",

@@ -286,6 +286,8 @@ NO_PYTHON_FOUND_MESSAGE = (
 #: The two rows the captions helper reads; changing either stops the helper
 #: first (`_release_captions_helper`).
 CAPTIONS_IDS = ("captions", "captionmodel")
+#: The two rows the built-in model runner reads (`ai/llama_process.py`, L-chat-873).
+LOCALLLM_IDS = ("localllm", "localmodel")
 _CAPTIONS_NO_BUILD = (
     "No whisper.cpp build for this computer yet. Captions use the Voice notes "
     "engine when it is installed."
