@@ -32,7 +32,8 @@ jobs:
       - name: Install the app
         shell: bash
         run: |
-          pip install -e . pywebview Pillow
+          pip install -r requirements.txt pywebview Pillow
+          pip install -e . --no-deps
       - name: Checks
         shell: bash
         run: python packaging/device_check.py --out out splash hotkey parse-memory overlay fullscreen launchers

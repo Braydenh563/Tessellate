@@ -137,3 +137,10 @@ def test_the_workflow_records_startup_with_no_failing_threshold():
     block = FLOW[FLOW.index("- name: Record the frozen app's startup time") :].split("- name:", 2)[1]
     assert "packaging/startup_time.py" in block and "GITHUB_STEP_SUMMARY" in block
     assert "|| true" in block
+
+
+def test_startup_time_fails_past_the_threshold(monkeypatch):
+    st = _startup_time()
+    monkeypatch.setattr(st, "seconds_to_health", lambda *a, **k: 11.0)
+    assert st.main(["--base", "http://x", "--max", "10"]) == 1
+    assert st.main(["--base", "http://x"]) == 0

@@ -206,8 +206,13 @@ def check_packaged_mcp() -> str:
 
     data = tempfile.mkdtemp()
 
+    env = dict(os.environ, TESSELLATE_DATA_DIR=data)
+    printed = subprocess.run([str(exe()), "--mcp", "--print-config"], env=env, capture_output=True, text=True, timeout=120).stdout
+    config = json.loads(printed[printed.index("{") :])
+    config = next(iter(config.get("mcpServers", {"": config}).values()))
+
     async def run() -> list[str]:
-        params = StdioServerParameters(command=str(exe()), args=["--mcp"], env=dict(os.environ, TESSELLATE_DATA_DIR=data))
+        params = StdioServerParameters(command=config["command"], args=config["args"], env=dict(os.environ, **config["env"]))
         async with stdio_client(params) as (read, write):
             async with ClientSession(read, write) as session:
                 await asyncio.wait_for(session.initialize(), 90)
@@ -223,17 +228,21 @@ def check_packaged_mcp() -> str:
 # ---- Windows, from source ----------------------------------------------------
 
 
+def splash_process(status: Path) -> subprocess.Popen:
+    script = str(ROOT / "scripts" / "splash.ps1")
+    return subprocess.Popen(["powershell", "-NoProfile", "-ExecutionPolicy", "Bypass", "-File", script, "-StatusFile", str(status)])
+
+
 def check_splash() -> str:
-    """scripts/splash.ps1: it draws, keeps one size, shows a failure and leaves on __done__."""
+    """scripts/splash.ps1: it draws, keeps one size, shows a failure, minimises, and leaves on __done__."""
     status = Path(tempfile.mkdtemp()) / "status.txt"
     status.write_text("1|5|Checking Python|3.13|active\n", encoding="utf-8")
-    proc = subprocess.Popen(
-        ["powershell", "-NoProfile", "-ExecutionPolicy", "Bypass", "-File", str(ROOT / "scripts" / "splash.ps1"), "-StatusFile", str(status)]
-    )
-    try:
-        def splash():  # noqa: ANN202
-            return [w for w in windows_of(pid=proc.pid) if w[3][2] - w[3][0] > 200]
+    proc = splash_process(status)
 
+    def splash():  # noqa: ANN202
+        return [w for w in windows_of(pid=proc.pid) if w[3][2] - w[3][0] > 200]
+
+    try:
         first = wait_for(splash, 30, "the splash window")[0]
         time.sleep(2)
         shot("splash-working", first[3])
@@ -241,8 +250,11 @@ def check_splash() -> str:
             f.write("1|5|Checking Python|3.13|done\n2|5|Installing|packages|active\n")
         time.sleep(2)
         second = splash()[0]
-        with status.open("a", encoding="utf-8") as f:
-            f.write("2|5|Installing|no network|failed\n")
+        status.write_text("__done__\n", encoding="utf-8")
+        wait_for(lambda: proc.poll() is not None, 20, "the splash leaving on __done__")
+        status.write_text("2|5|Installing|no network|failed\n", encoding="utf-8")
+        proc = splash_process(status)
+        failed = wait_for(splash, 30, "the failure card")[0]
         time.sleep(2)
         failed = splash()[0]
         shot("splash-failed", failed[3])
@@ -250,12 +262,9 @@ def check_splash() -> str:
         u.ShowWindow(failed[0], 6)
         time.sleep(1)
         need(u.IsIconic(failed[0]), "the splash did not minimise")
-        u.ShowWindow(failed[0], 9)
-        status.write_text("5|5|Ready||done\n__done__\n", encoding="utf-8")
-        wait_for(lambda: proc.poll() is not None, 20, "the splash leaving on __done__")
         sizes = {(w[3][2] - w[3][0], w[3][3] - w[3][1]) for w in (first, second, failed)}
         need(len(sizes) == 1, f"the splash changed size: {sizes}")
-        return f"drew at {sizes.pop()}, kept that size through a step and a failure, minimised, closed on __done__"
+        return f"drew at {sizes.pop()}, one size through a step and a failure, minimised, closed on __done__"
     finally:
         if proc.poll() is None:
             kill_tree(proc)
