@@ -658,7 +658,8 @@
       }
       loadReminders();
       const skipped = result.skipped.length ? ` Skipped ${result.skipped.length}: ${result.skipped[0].reason}${result.skipped.length > 1 ? " and more" : ""}.` : "";
-      const message = `Imported ${result.added.length}, updated ${result.updated.length}.${skipped}`;
+      const once = result.once.length ? ` ${result.once[0].reason}${result.once.length > 1 ? `, and ${result.once.length - 1} more like it` : ""}.` : "";
+      const message = `Imported ${result.added.length}, updated ${result.updated.length}.${once}${skipped}`;
       const each = (path, method) => async () => {
         for (const id of result.added) await apiJson(path(id), { method });
         loadReminders();

@@ -17,10 +17,10 @@ set uses for "tomorrow". Stored naive UTC, the way every reminder is.
 from __future__ import annotations
 
 from dataclasses import dataclass, field
-from datetime import datetime, timedelta, timezone
+from datetime import date, datetime, timedelta, timezone
 from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
-from tessellate.ai import recognise_reminders
+from tessellate.ai import recognise_reminders, recognise_rules
 from tessellate.core import ring_times
 
 #: A bigger file is not a reminders export; the cap keeps a stray upload of a
@@ -29,6 +29,8 @@ MAX_BYTES = 2_000_000
 #: The same cap the create route puts on a reminder's text.
 MAX_TEXT = 500
 MAX_ALERT_MINUTES = 43200
+#: The most repeats a COUNT is walked over to find its last day.
+MAX_COUNT = 5000
 
 
 @dataclass
@@ -58,6 +60,11 @@ class IcsReminder:
     #: "event", or "to-do" (VTODO, how Apple Reminders and task apps write one): its DUE is the time, not its start.
     what: str = "event"
     due_said: bool = False
+    #: The file's RRULE as written, the day its start fell on where it was written, and whether the
+    #: rule is one a reminder cannot repeat by (it comes in once, and the report says so).
+    rule: str = ""
+    start_day: date | None = None
+    once: bool = False
 
     @property
     def event_end(self) -> datetime | None:
@@ -144,6 +151,61 @@ def _to_utc(moment: datetime, zone) -> datetime:
     return moment.replace(tzinfo=zone).astimezone(timezone.utc).replace(tzinfo=None)
 
 
+def _last_day(value: str, local) -> str:  # noqa: ANN001
+    """An UNTIL as the last day in the person's own days: a Z time is moved to their clock first."""
+    if value.endswith("Z"):
+        return datetime.strptime(value, "%Y%m%dT%H%M%SZ").replace(tzinfo=timezone.utc).astimezone(local).strftime("%Y%m%d")
+    return value[:8]
+
+
+def _plain_days(parts: dict[str, str], shift: int) -> None:
+    """BYDAY as the store's weekly step reads it, moved by the days the person's zone moves the start."""
+    codes = recognise_rules._WEEKDAY_CODES
+    #: "Every weekday" written as a daily rule: a daily step does not look at BYDAY, a weekly one does.
+    if parts.get("FREQ") == "DAILY" and "BYDAY" in parts and "INTERVAL" not in parts:
+        parts["FREQ"] = "WEEKLY"
+    days = parts.get("BYDAY", "").split(",")
+    if shift and all(day in codes for day in days):
+        parts["BYDAY"] = ",".join(codes[(codes.index(day) + shift) % 7] for day in days)
+
+
+def _plain_parts(rule: str, start: datetime, shift: int) -> dict[str, str]:
+    """A rule's parts with another calendar's spellings written the store's way."""
+    parts = dict(part.split("=", 1) for part in rule.split(";") if "=" in part)
+    parts.pop("WKST", None)
+    if parts.get("INTERVAL") == "1":
+        del parts["INTERVAL"]
+    if parts.get("FREQ") == "YEARLY" and parts.get("BYMONTH") == str((start - timedelta(days=shift)).month):
+        del parts["BYMONTH"]
+    if "BYSETPOS" in parts and parts.get("BYDAY") in recognise_rules._WEEKDAY_CODES and parts["BYSETPOS"] in ("-1", "1", "2", "3", "4"):
+        parts["BYDAY"] = parts.pop("BYSETPOS") + parts["BYDAY"]
+    _plain_days(parts, shift)
+    return parts
+
+
+def _kept_rule(rule: str, start: datetime, shift: int, local) -> str | None:  # noqa: ANN001
+    """Another calendar's RRULE as a `recurring` the store keeps, or None when it cannot say it.
+
+    Google and Outlook write parts that change nothing here (WKST, INTERVAL=1, a yearly BYMONTH that is the start's
+    own month), a BYSETPOS for "the second Tuesday", an UNTIL with a time, and a COUNT; each made the whole rule
+    unreadable, so the series came in once or not at all. `start` is the first time on the person's clock and `shift`
+    how many days their zone moved it from the day the file names."""
+    parts = _plain_parts(rule, start, shift)
+    until = parts.pop("UNTIL", None)
+    count = parts.pop("COUNT", None)
+    if set(parts) - {"FREQ", "INTERVAL", "BYDAY", "BYMONTHDAY", "BYHOUR", "BYMINUTE", "BYSECOND"}:
+        return None
+    kept = ";".join(f"{key}={parts[key]}" for key in ("FREQ", "INTERVAL", "BYDAY", "BYMONTHDAY") if key in parts)
+    if count:
+        at = start
+        for _ in range(min(int(count), MAX_COUNT) - 1):
+            at = recognise_rules.next_occurrence(kept, at, start.day)
+        until = at.strftime("%Y%m%d")
+    elif until:
+        until = _last_day(until, local)
+    return recognise_reminders.stored_repeat(f"{kept};UNTIL={until}" if until else kept)
+
+
 def _priority(value: str) -> str:
     """RFC 5545's 1 to 9, read back the way the export writes it (1, 5, 9)."""
     try:
@@ -189,6 +251,8 @@ def _own_id(uid: str) -> int | None:
 
 def _apply_when(event: IcsReminder, name: str, params: dict[str, str], value: str, local: timezone) -> bool:
     """The event's time, its end, its repeat and its kind; False for any other property."""
+    if name in ("DUE", "DTSTART") and value.strip()[:8].isdigit():
+        event.start_day = datetime.strptime(value.strip()[:8], "%Y%m%d").date()
     if name == "DUE":
         event.due_at, event.due_said = _when(value, params, local), True
     elif name == "DTSTART" and not event.due_said:
@@ -201,7 +265,7 @@ def _apply_when(event: IcsReminder, name: str, params: dict[str, str], value: st
     elif name == "X-TESSELLATE-KIND":
         event.kind = value.strip().lower()
     elif name == "RRULE":
-        event.recurring = recognise_reminders.stored_repeat(value.strip().upper()) or "none"
+        event.rule = value.strip().upper()
     else:
         return False
     return True
@@ -237,9 +301,10 @@ def _apply(event: IcsReminder, name: str, params: dict[str, str], value: str, lo
 _WHAT = {"VEVENT": "event", "VTODO": "to-do"}
 
 
-def read(text: str, tz_offset_minutes: int = 0) -> IcsReading:
+def read(text: str, tz_offset_minutes: int = 0, zone=None) -> IcsReading:  # noqa: ANN001
     """Every VEVENT and VTODO in `text`, each a reminder or a line in `skipped`."""
-    local = timezone(timedelta(minutes=tz_offset_minutes))
+    #: `zone` knows when the person's clocks change; the offset alone is only today's.
+    local = zone or timezone(timedelta(minutes=tz_offset_minutes))
     reading = IcsReading()
     event: IcsReminder | None = None
     in_alarm = False
@@ -252,7 +317,7 @@ def read(text: str, tz_offset_minutes: int = 0) -> IcsReading:
         elif name == "END" and value.upper() == "VALARM":
             in_alarm = False
         elif name == "END" and value.upper() in _WHAT and event is not None:
-            _close(event, reading)
+            _close(event, reading, local)
             event = None
         elif event is not None and not event.problem:
             try:
@@ -262,7 +327,7 @@ def read(text: str, tz_offset_minutes: int = 0) -> IcsReading:
     return reading
 
 
-def _close(event: IcsReminder, reading: IcsReading) -> None:
+def _close(event: IcsReminder, reading: IcsReading, local) -> None:  # noqa: ANN001
     problem = event.problem
     if not problem and not event.text:
         problem = f"line {event.line}: the {event.what} has no summary"
@@ -271,6 +336,14 @@ def _close(event: IcsReminder, reading: IcsReading) -> None:
     if problem:
         reading.skipped.append({"line": event.line, "text": event.text, "reason": problem})
     else:
+        if event.rule:
+            start = event.due_at.replace(tzinfo=timezone.utc).astimezone(local).replace(tzinfo=None)
+            shift = (start.date() - event.start_day).days if event.start_day else 0
+            try:
+                kept = _kept_rule(event.rule, start, shift, local)
+            except (ValueError, KeyError, StopIteration, OverflowError):
+                kept = None
+            event.recurring, event.once = kept or "none", kept is None
         if event.whole_from and event.end_at:
             if event.kind == "event" or event.end_at - event.whole_from > timedelta(days=1):
                 event.due_at = event.whole_from

@@ -374,6 +374,33 @@ def _past_and_open(event: ics_import.IcsReminder) -> bool:
     return not event.done and event.recurring == "none" and (event.event_end or event.due_at).replace(tzinfo=timezone.utc) < utcnow() - timedelta(minutes=1)
 
 
+def _to_its_next_time(event: ics_import.IcsReminder, now: datetime, zone) -> bool:  # noqa: ANN001
+    """Another calendar's series starts at its first time ever: it comes in at its next, not as years overdue (this
+    app's own rows keep their time, a missed one included). False for a series that is over."""
+    if event.recurring == "none" or event.done or event.own_id or event.due_at >= now:
+        return True
+    due = reminder_repo.next_due(event.recurring, event.due_at, now, zone)
+    if due is None:
+        return False
+    if event.end_at:
+        event.end_at += due - event.due_at
+    event.due_at = due
+    return True
+
+
+def _bring_in(session: Session, event: ics_import.IcsReminder, now: datetime, zone) -> tuple[str, int] | tuple[None, str]:  # noqa: ANN001
+    """One event of the file as a reminder: ("added" or "updated", its id), or (None, why it was left out)."""
+    first = event.due_at
+    if not _to_its_next_time(event, now, zone):
+        return None, "the repeat is already over"
+    if _past_and_open(event):
+        return None, "its repeat cannot be kept and its first time is past" if event.once else "already past"
+    if reminder_repo.already_here(session, event, first, zone):
+        return None, "already here"
+    verb, reminder = reminder_repo.import_event(session, event)
+    return verb, reminder.id
+
+
 #: A plain `def`, run in the threadpool: the parse and one row per event ran
 #: on the event loop and froze every request and stream for the length of a
 #: big calendar (audit 1028 K17).
@@ -390,25 +417,28 @@ def import_ics(
     text = textdecode.decode(raw)[0]
     if "BEGIN:VCALENDAR" not in text.upper():
         raise HTTPException(status_code=422, detail="That is not a calendar (.ics) file.")
-    reading = ics_import.read(text, tz_offset_minutes)
+    zone = reminder_repo.their_zone(tz_offset_minutes)
+    reading = ics_import.read(text, tz_offset_minutes, zone)
     added: list[int] = []
     updated: list[int] = []
     skipped = list(reading.skipped)
+    now = utcnow().replace(tzinfo=None)
     with activity.track("import", "Importing a calendar", stoppable=False):
         for event in reading.events:
-            if _past_and_open(event):
-                skipped.append({"line": event.line, "text": event.text, "reason": f"line {event.line}: already past"})
-                continue
-            if reminder_repo.already_here(session, event):
-                skipped.append({"line": event.line, "text": event.text, "reason": f"line {event.line}: already here"})
-                continue
-            verb, reminder = reminder_repo.import_event(session, event)
-            (added if verb == "added" else updated).append(reminder.id)
+            verb, got = _bring_in(session, event, now, zone)
+            if verb:
+                (added if verb == "added" else updated).append(got)
+            else:
+                skipped.append({"line": event.line, "text": event.text, "reason": f"line {event.line}: {got}"})
+        once = [
+            {"line": e.line, "text": e.text, "reason": f"\"{e.text[:60]}\" comes in once, its repeat cannot be kept"}
+            for e in reading.events if e.once and all(row["line"] != e.line for row in skipped)
+        ]
         if added or updated:
             log_action(session, "created", "reminder", added[0] if added else updated[0], f"imported {len(added)}, updated {len(updated)}")
         #: Saved before the run is: its record is written by its own connection, which would wait out this one's lock.
         session.commit()
-    return {"added": added, "updated": updated, "skipped": sorted(skipped, key=lambda row: row["line"])}
+    return {"added": added, "updated": updated, "skipped": sorted(skipped, key=lambda row: row["line"]), "once": once}
 
 
 @router.get("")

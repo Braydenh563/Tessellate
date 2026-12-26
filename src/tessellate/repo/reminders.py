@@ -30,6 +30,8 @@ NEWEST_DONE = (Reminder.done_at.is_(None), Reminder.done_at.desc(), Reminder.due
 
 #: What a reminder from a private space says, when it fires and in a list (INBOX 1727).
 PRIVATE_REMINDER = "A private reminder"
+#: The most steps a repeat is walked to reach a time: fifty years of a daily one.
+ROLL_STEPS = 20000
 
 
 def find(session: Session, reminder_id: int) -> Reminder | None:
@@ -260,14 +262,32 @@ def create(session: Session, **fields) -> Reminder:
     return reminder
 
 
-def already_here(session: Session, event) -> bool:  # noqa: ANN001
-    """Whether an event of another app's calendar is a reminder already: the same words at the same time."""
+def already_here(session: Session, event, first: datetime, zone) -> bool:  # noqa: ANN001
+    """Whether an event of another app's calendar is a reminder already: the same words at the same time, or for a
+    series (`first` its first time) the same repeat standing on one of its times, however far it has been rolled."""
     if event.own_id:
         return False
-    same = select(Reminder.id).where(
-        Reminder.text == event.text, Reminder.due_at == event.due_at.replace(tzinfo=timezone.utc), Reminder.deleted_at.is_(None)
-    )
-    return session.scalar(same.limit(1)) is not None
+    words = (Reminder.text == event.text, Reminder.deleted_at.is_(None))
+    same = select(Reminder.id).where(*words, Reminder.due_at == event.due_at.replace(tzinfo=timezone.utc))
+    if session.scalar(same.limit(1)) is not None:
+        return True
+    if event.recurring == "none":
+        return False
+    held = session.scalars(select(Reminder.due_at).where(*words, Reminder.recurring == event.recurring)).all()
+    return any(next_due(event.recurring, first, clock.naive_utc(due) - timedelta(seconds=1), zone) == clock.naive_utc(due) for due in held)
+
+
+def next_due(rule: str, due: datetime, after: datetime, zone, repeat_day: int | None = None) -> datetime | None:  # noqa: ANN001
+    """The first time of a series starting at `due` that is past `after` (both naive UTC), walked in the person's days
+    (`zone`); None when the rule has ended by then."""
+    at = due.replace(tzinfo=timezone.utc).astimezone(zone).replace(tzinfo=None)
+    limit = after.replace(tzinfo=timezone.utc).astimezone(zone).replace(tzinfo=None)
+    anchor = repeat_day or at.day
+    for _ in range(ROLL_STEPS):
+        if at > limit:
+            break
+        at = recognise_reminders.next_occurrence(rule, at, anchor)
+    return None if recognise_reminders.past_end(rule, at.date()) else clock.naive_utc(event_times.stored(at, zone))
 
 
 def import_event(session: Session, event) -> tuple[str, Reminder]:  # noqa: ANN001
@@ -282,6 +302,8 @@ def import_event(session: Session, event) -> tuple[str, Reminder]:  # noqa: ANN0
     reminder.due_at = event.due_at.replace(tzinfo=timezone.utc)
     reminder.priority = event.priority
     reminder.recurring = event.recurring
+    #: A series on the 31st standing on a shorter month's last day still means the 31st.
+    reminder.repeat_day = event.start_day.day if event.recurring != "none" and event.start_day and event.start_day.day > 28 else None
     reminder.alert_minutes = event.alert_minutes
     reminder.done = event.done
     end = event.event_end
@@ -330,7 +352,7 @@ def complete(session: Session, reminder: Reminder, tz_offset_minutes: int) -> No
         now = utcnow().replace(tzinfo=timezone.utc).astimezone(zone).replace(tzinfo=None)
         # A 31st clamped to the 28th remembers it was a 31st (Brief 101b).
         anchor = reminder.repeat_day or due.day
-        for _ in range(1000):
+        for _ in range(ROLL_STEPS):
             due = recognise_reminders.next_occurrence(reminder.recurring, due, anchor)
             if due > now:
                 break

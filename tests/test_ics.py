@@ -243,3 +243,63 @@ def test_an_import_is_in_the_activity_record_it_does_not_lock_out(client):
     start = (SUITE_NOW + timedelta(days=2)).strftime("%Y%m%dT%H%M%SZ")
     _upload(client, _event_ics("SUMMARY:Lunch", f"DTSTART:{start}"))
     assert any("Importing a calendar" in str(run) for run in jobruns.history())
+
+
+def _series(rule: str, start: str = "20260105T090000Z", summary: str = "Team standup") -> str:
+    return _event_ics(f"SUMMARY:{summary}", f"DTSTART:{start}", f"RRULE:{rule}")
+
+
+@pytest.mark.parametrize(
+    "rule,kept",
+    [
+        ("FREQ=WEEKLY;WKST=SU;BYDAY=MO", "weekly"),
+        ("FREQ=WEEKLY;INTERVAL=2;BYDAY=MO;WKST=SU", "FREQ=WEEKLY;INTERVAL=2;BYDAY=MO"),
+        ("FREQ=DAILY;INTERVAL=1;WKST=MO", "daily"),
+        ("FREQ=WEEKLY;UNTIL=20301231T235959Z;BYDAY=MO", "FREQ=WEEKLY;BYDAY=MO;UNTIL=20301231"),
+        ("FREQ=WEEKLY;COUNT=500;BYDAY=MO", "FREQ=WEEKLY;BYDAY=MO;UNTIL=20350730"),
+        ("FREQ=MONTHLY;BYDAY=MO;BYSETPOS=1", "FREQ=MONTHLY;BYDAY=1MO"),
+        ("FREQ=YEARLY;BYMONTH=1;BYMONTHDAY=5", "FREQ=YEARLY;BYMONTHDAY=5"),
+    ],
+)
+def test_the_repeats_other_calendars_write_are_kept(client, rule, kept):
+    report = _upload(client, _series(rule)).json()
+    assert report["skipped"] == [] and len(report["added"]) == 1, report
+    assert _by_text(client, "Team standup")["recurring"] == kept
+
+
+def test_a_series_that_began_long_ago_comes_in_at_its_next_time(client):
+    """Not as one overdue reminder that rings the moment it is imported."""
+    _upload(client, _series("FREQ=WEEKLY;WKST=SU;BYDAY=MO"))
+    due = datetime.fromisoformat(_by_text(client, "Team standup")["due_at"].replace("Z", "+00:00")).replace(tzinfo=None)
+    now = SUITE_NOW.replace(tzinfo=None)
+    assert now < due <= now + timedelta(days=7) and due.weekday() == 0 and due.hour == 9, due
+
+
+def test_a_series_that_is_over_is_said_not_brought_in(client):
+    report = _upload(client, _series("FREQ=WEEKLY;COUNT=3")).json()
+    assert report["added"] == [] and "already over" in report["skipped"][0]["reason"], report
+
+
+def test_a_repeat_that_cannot_be_kept_is_said(client):
+    report = _upload(client, _series("FREQ=HOURLY", start="20300105T090000Z")).json()
+    assert len(report["added"]) == 1
+    assert "comes in once" in report["once"][0]["reason"], report
+
+
+def test_a_series_already_here_stays_single_after_it_is_ticked_off(client):
+    body = _series("FREQ=WEEKLY;WKST=SU;BYDAY=MO")
+    first = _upload(client, body).json()
+    client.post(f"/reminders/{first['added'][0]}/complete?tz_offset_minutes=0")
+    again = _upload(client, body).json()
+    assert again["added"] == [] and "already here" in again["skipped"][0]["reason"], again
+
+
+def test_a_floating_time_keeps_its_clock_time_across_a_clock_change(client, monkeypatch):
+    """Imported in summer, a January nine o'clock is still nine o'clock."""
+    from zoneinfo import ZoneInfo
+
+    from tessellate.core import config
+
+    monkeypatch.setattr(config, "loaded_user_now", lambda: SUITE_NOW.astimezone(ZoneInfo("Europe/London")))
+    _upload(client, _event_ics("SUMMARY:New year walk", "DTSTART:20310106T090000"), tz=60)
+    assert _by_text(client, "New year walk")["due_at"].startswith("2031-01-06T09:00")
