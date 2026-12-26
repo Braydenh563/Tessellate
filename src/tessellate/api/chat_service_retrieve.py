@@ -12,7 +12,7 @@ from fastapi import HTTPException
 from sqlalchemy.orm import Session
 
 from tessellate.ai import attached_ask, composer, composer_ask, composer_digest_sentences, glossary, list_pool, note_rank, note_recency
-from tessellate.ai import composer_intent, composer_links, unit_codes
+from tessellate.ai import composer_intent, composer_links
 from tessellate.ai import (
     intent,
     notebook_stats,
@@ -188,7 +188,7 @@ def _search_notes(session: Session, question: str, found: _Found, attached: list
     question = composer_intent.without_event_window(_slips_put_right(composer.focus(question)))
     hit = search_manager.retrieve_detailed(
         #: A subject word reaches the notes that name it by unit code only ("accounting", ACC2100; L-chat-3670).
-        session, unit_codes.expand(glossary.expand(question, _glossary(session)), _units()), deps.get_embeddings(), limit=search_manager.widened_limit(widen),
+        session, glossary.expand_units(glossary.expand(question, _glossary(session)), _units()), deps.get_embeddings(), limit=search_manager.widened_limit(widen),
         locale=locale, unscoped=widen > 0,
     )
     #: "The latest notes about running", "my last 2 notes": the notes the

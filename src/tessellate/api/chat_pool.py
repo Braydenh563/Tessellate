@@ -16,7 +16,7 @@ from datetime import date
 from sqlalchemy.orm import Session
 
 from tessellate.ai import chat_record, composer, composer_frame, composer_intent, composer_lists, composer_money, composer_slots, composer_sum, composer_versus, glossary, intent, librarian, neighbours, question_noise
-from tessellate.ai import line_kind, unit_codes
+from tessellate.ai import line_kind
 from tessellate.ai import composer_ask, composer_property, composer_tables
 from tessellate.api.chat_attach import _MEDIA_REF, _attached_boards, _attachment_readings, _file_pictures, _media_readings, _mostly_pictures, _named_sources, _picture_alts, _picture_sizes
 from tessellate.api import chat_items, document_sources
@@ -62,12 +62,12 @@ def _glossary(session: Session) -> dict[str, str]:
     key = (writes(Entry), *chat_pool_repo.glossary_key(session))
     if _GLOSSARY["key"] != key:
         texts = chat_pool_repo.live_texts(session)
-        _GLOSSARY.update(key=key, terms=glossary.learn(texts), units=unit_codes.learn(texts))
+        _GLOSSARY.update(key=key, terms=glossary.learn(texts), units=glossary.learn_units(texts))
     return _GLOSSARY["terms"]  # type: ignore[return-value]
 
 
 def _units() -> dict[str, list[str]]:
-    """The unit codes by subject word (`ai/unit_codes`, L-chat-3670) the last `_glossary` call learned: one pass serves both."""
+    """The unit codes by subject word (`glossary.learn_units`, L-chat-3670) the last `_glossary` call learned: one pass serves both."""
     return _GLOSSARY.get("units") or {}  # type: ignore[return-value]
 
 
@@ -401,7 +401,7 @@ def _with_holders(session: Session, question: str, entries: list, locale: str | 
     denial is made over everything the notebook says of them (round 3, R3-2)."""
     whose = composer_property.subject(question) if composer_property.asked(question) == "phone" else ""
     #: "study for accounting": the notes that say ACC2100, fetched on the code alone (L-chat-3670).
-    whose = whose or " ".join(unit_codes.named(question, _units())[1])
+    whose = whose or " ".join(glossary.named_unit(question, _units())[1])
     if not whose:
         return entries
     have = {e.id for e in entries}

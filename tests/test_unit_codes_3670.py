@@ -3,11 +3,11 @@
 from tests import _owner_asks
 from tests._clock import pin_clock
 
-from tessellate.ai import unit_codes
+from tessellate.ai import glossary
 
 
 def test_codes_are_learned_only_from_the_notes():
-    units = unit_codes.learn(["ACC2100 mid sem is on 14 April.", "STAT1070 tutorial", "XYZ1234 is unknown"])
+    units = glossary.learn_units(["ACC2100 mid sem is on 14 April.", "STAT1070 tutorial", "XYZ1234 is unknown"])
     assert units["accounting"] == ["ACC2100"]
     assert units["stats"] == ["STAT1070"]
     assert not any("XYZ1234" in codes for codes in units.values())
@@ -15,9 +15,9 @@ def test_codes_are_learned_only_from_the_notes():
 
 def test_expand_adds_the_code_once():
     units = {"accounting": ["ACC2100"]}
-    assert unit_codes.expand("what do I need to study for accounting", units).endswith("accounting ACC2100")
-    assert unit_codes.expand("study for accounting ACC2100", units) == "study for accounting ACC2100"
-    assert unit_codes.expand("what is due", units) == "what is due"
+    assert glossary.expand_units("what do I need to study for accounting", units).endswith("accounting ACC2100")
+    assert glossary.expand_units("study for accounting ACC2100", units) == "study for accounting ACC2100"
+    assert glossary.expand_units("what is due", units) == "what is due"
 
 
 def test_study_for_a_subject_says_what_its_assessments_cover(client, session, monkeypatch):

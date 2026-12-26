@@ -145,6 +145,13 @@
     ensureModule("askCompose").then(() => askQuestion.menu()).catch(() => {});
   }
 
+  //: When, and from where (L-chat-7910): the app's own help marks its turns "app"; a turn with notes under it read them.
+  function sayAskedWhen(turn) {
+    const from = turn.search_mode === "app" ? "From the app, " : turn.raw_results?.length ? "From your notes, " : "";
+    const when = relativeTime(turn.created_at);
+    setAnsweredBy(`${from}asked ${when}`, from ? `${from}asked ${when}` : `Asked ${when}`);
+  }
+
   // Reopen a past turn exactly where a live answer renders, no re-asking the
   // model, which is the whole point of this being a browser and not a search
   // box that happens to remember your last five questions.
@@ -257,10 +264,7 @@
     //: A remembered turn says *when* rather than *what by*: the model that
     //: answered it may not even be installed any more. The tooltip carries the
     //: same fact spelled out, since the chip is ellipsised.
-    //: And from where (L-chat-7910): the app's own help marks its turns "app"; a turn with notes under it read them.
-    const from = turn.search_mode === "app" ? "From the app, " : turn.raw_results?.length ? "From your notes, " : "";
-    const when = relativeTime(turn.created_at);
-    setAnsweredBy(`${from}asked ${when}`, from ? `${from}asked ${when}` : `Asked ${when}`);
+    sayAskedWhen(turn);
     $("search-mode").textContent = SEARCH_MODE_LABELS[turn.search_mode] || turn.search_mode;
     document.querySelector(".chat-half:last-child")?.classList.remove("hidden");
     $("chat-results").classList.remove("hidden");

@@ -3,13 +3,13 @@
 Read before the open-items reader, which answered "No checklist in your notes
 about accounting has anything left to tick" though the Mid sem note says it
 covers weeks 1 to 6. The subject is matched by name or by the unit codes the
-notes use for it (`unit_codes`)."""
+notes use for it (`glossary.learn_units`)."""
 
 from __future__ import annotations
 
 import re
 
-from tessellate.ai import composer_lists, unit_codes
+from tessellate.ai import composer_lists, glossary
 
 _ASK = re.compile(
     r"^(?:so |and |ok |okay )?(?:what (?:do|should|will|must) i (?:still )?(?:need to |have to |got to )?"
@@ -24,8 +24,8 @@ _TRAILING = re.compile(r"\s+(?:exam|exams|test|tests|unit|subject|course|class)$
 
 def _names(subject: str, views: list) -> tuple[str, list[str]]:
     """The subject's own word and every name it goes by in these notes."""
-    units = unit_codes.learn(str(v.note.get("content") or "") for v in views)
-    word, codes = unit_codes.named(subject, units)
+    units = glossary.learn_units(str(v.note.get("content") or "") for v in views)
+    word, codes = glossary.named_unit(subject, units)
     return (word or subject), [subject, *codes]
 
 
