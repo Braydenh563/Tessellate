@@ -1768,7 +1768,8 @@ def check_upgrade_last_release() -> str:
             now = ask("/health")["version"]
             need(now == frozen_smoke.source_version(), f"{exe} is still {now}")
             said = device_upgrade.compare(ask, kept, data)
-            page.get_by_role("button", name="User view").click()  # the first start's question, still unanswered
+            asked = device_day.first_questions(page)
+            need(any("console window" in q for q in asked), f"the first start asked only {asked}")
             device_day.search(page, "boiler", "Idris Vale")
             shot("upgrade-after")
             man = next(e["id"] for e in device_upgrade.rows(ask, "/entries?limit=100") if e["content"].startswith("Idris Vale"))
