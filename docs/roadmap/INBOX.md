@@ -140,6 +140,7 @@ with its owner named in the entry.
    16:15Z: "but I do like the new designs though Im just uncertain when it comes to really large changes thats all ahha" (hub 15: the blend goes in as small steps, each shown first and able to be turned back alone.)
    16:16Z: "thats to say I dont mind big changes" (hub 15: large changes stay in the blend, seen before they land.)
    16:18Z: "just make sure its done right, the opus designs were quite impressive and they has a lot of the good modern design the app currently struggles with" (hub 15: sets A and C are the bar for finish; a fresh reviewer compares every screen before the owner sees it.)
+   16:18Z: "just do your best. impress me. give me something golden. properly designed and not ai slop, a I did say yes and maybe to a lot of them but just dont discount some deisgns or decisions from tessellate either if there are any notable ones." (hub 15: passed to the blend's designer; golden is excellent, not the colour; today's notable designs weigh as much as a yes.)
 1998. **The owner's order for the end of the work** (2026-12-26 ~09:48Z, then "take these words to heart"), word for word:
     "make sure nothing Ive said has been missed. after everything is closed. I want the absolute ultimate improvement and cleanup,
     and refinement, and optimisation and polish of the app that it has ever seen. I need you to go full sicko mode. Impress me. even
