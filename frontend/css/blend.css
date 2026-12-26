@@ -3837,7 +3837,7 @@
 /* === the phone: one bar says where you are, one row holds what acts on it ============================================ */
 @media (max-width: 599.98px) {
   /* A part of Library is named by its tab; its name stays for whoever listens to the page. */
-  :root[data-design="blend"] #tab-library .library-view-section > section.card > .dock h2 {
+  :root[data-design="blend"] #tab-library .library-view-section :is(section, .card, .tab-main) > .dock h2 {
     position: absolute;
     width: 1px;
     height: 1px;
@@ -3945,14 +3945,15 @@
   background: none;
   border: 0;
 }
-@media (hover: hover) and (min-width: 600px) {
-  /* Run is there before the pointer is; "Needs a model" twenty-eight times over is not worth saying at rest. */
-  :root[data-design="blend"] #library-skills-section .skill-card .skill-card-quick:not(:has(> .skill-card-gate)) {
-    width: auto;
-    margin-left: 0;
-    overflow: visible;
-    opacity: 1;
-  }
+/* Run is there before the pointer is; "Needs a model" twenty-eight times over is not worth saying at rest. */
+:root[data-design="blend"] #library-skills-section .skill-card .skill-card-quick:not(:has(> .skill-card-gate:not([hidden]))) {
+  position: static;
+  display: inline-flex;
+  width: auto;
+  margin-left: auto;
+  overflow: visible;
+  opacity: 1;
+  pointer-events: auto;
 }
 /* The clock is the time of day in words, the way to its page. */
 :root[data-design="blend"] #reminder-clock {
@@ -5162,5 +5163,34 @@
   :root[data-design="blend"] #library-grid.library-list > .library-card > :is(.library-card-preview, .library-card-meta).library-card-preview,
   :root[data-design="blend"] #library-grid.library-list > .library-card > .library-card-meta {
     margin-left: 0;
+  }
+}
+/* One rule parts the Library's two lists, not two. */
+:root[data-design="blend"] #library-subtabs.library-subtabs.tabs-line {
+  box-shadow: none;
+}
+/* In one column, the skill log waits below the skills until there is something in it. */
+@media (max-width: 1099.98px) {
+  :root[data-design="blend"] .skills-split > #skills-sidebar:not(:has(#skills-logs-list > :not(p.muted))) {
+    order: 2;
+  }
+}
+@media (min-width: 600px) and (max-width: 899.98px) {
+  :root[data-design="blend"] #tab-library .dock :is(button, .dock-title) {
+    white-space: nowrap;
+  }
+  :root[data-design="blend"] #contacts-web > .ph {
+    display: none;
+  }
+}
+/* On a phone the count keeps its words and the search takes what is left. */
+@media (max-width: 599.98px) {
+  :root[data-design="blend"] #tab-library .dock > .dock-identity {
+    flex: none;
+  }
+  :root[data-design="blend"] #tab-library .dock > .dock-find.dock-find {
+    flex: 1 1 5rem;
+    order: -1;
+    min-width: 0;
   }
 }
