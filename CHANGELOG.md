@@ -10,11 +10,20 @@ below). Versioning is `0.x` while the app stabilises.
 - Docker: Make a link for another app (and its Undo) now works from the host's own browser.
 - Capture: line numbers now sit on their lines' baselines.
 - Lock screen over the network: "Install the certificate" now sits level with its '?' button.
+- Back while a question is on screen (delete this, name this) closes the question and stays on the page; it used to change the page behind it.
+- Back (browser button or a phone's gesture) now closes quick note, New goal, the templates, New space and the other dialogs like them; it used to do nothing.
+- Keyboard: after deleting several selected notes, focus is on the next note rather than lost.
+- Keyboard: deleting or archiving a chat moves focus to the next chat.
+- Keyboard: moving a reminder to the bin keeps your place in the list (the next row, or the add box when it was the last); focus used to fall to the top of the page.
+- Sums and dates: "what day was 25 december" answers the one that has been, not next year's, and "days between 1 jan and 1 mar" reads its two days together (59 days; it said 306, from next January back to last March).
 - Models: "Composer, no model" is a choice of its own for Chat and Ask, in the composer's Model menu, the model sheet and Settings, and it stays until you choose again. With no model server answering, the models it last had are still listed, with Connect a model and Try again.
 - Chat: Stop keeps the words already written and nothing more is added; it used to put an answer from the notes in their place, and a message of two questions went on to the second.
 - Models: Connect a model is no longer drawn as a chosen model in the Model menu, and "Regenerate with, Same model" follows the Chat tab's own choice.
 - Chat: Copy chat and Save chat (⋯ menu, palette, /copy, /save) take the whole stored chat as Markdown or plain text, with thinking and sources as remembered choices; a private chat says the copy leaves the private space.
 - Goals: a goal's preview card marks its steps with the app's own tick boxes, one to a line.
+- A change the server refuses says why; some buttons did nothing when it failed.
+- Notes: saving a note that was moved to the bin (or refused for any other reason) now says why; Save changes used to do nothing at all.
+- Notes: a note with a long link or code line near its start no longer previews as one word or an empty code block; the card shows the start of it.
 - Security: with the newest FastAPI, a request wrongly labelled as a file got the large upload limit on every route; ordinary routes keep their small one again.
 - Lag: with a notice on screen, opening Appearance in Settings no longer lays the page out about thirty times to place the notice (forced layout 900 to 1,580 ms before, 115 to 330 ms after, at four times CPU slowdown).
 - Speed: saving a note is about a third faster in a big notebook (54 to 37 ms at 2,000 notes): the check for a note that repeats another reads each saved note's words once, not at every save.
