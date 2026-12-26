@@ -633,7 +633,7 @@
   grid-column: 1 / -1;
 }
 /* On a phone their words sit under the name, so a path has the row's whole width. */
-@media (max-width: 599px) {
+@media (max-width: 599.98px) {
   .about-fact:nth-last-child(-n + 3) {
     grid-template-columns: minmax(0, 1fr);
   }
