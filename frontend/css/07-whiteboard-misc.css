@@ -8313,8 +8313,15 @@ header#top-bar {
 .doc-dock-menu-list .dock-menu-section,
 .dock-menu-list > .dock-arrange-folded,
 .dock-menu-list > .dock-arrange-label,
+.dock-menu-list > .dock-menu-label,
 .select-menu .select-group-label {
   padding-inline: var(--space-5);
+}
+/* A command row inside a section has its own `--space-5`, so it gives back the
+   section's: one inset, one column, and a hover fill as wide as any other row. */
+.doc-dock-menu-list .dock-menu-section > .doc-dock-menu-item {
+  margin-inline: calc(-1 * var(--space-5));
+  width: auto;
 }
 /* A single control folded into a menu (the Timeline's view segment) takes the
    same full-width row a folded zone's children take. */

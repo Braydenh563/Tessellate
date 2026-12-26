@@ -705,7 +705,7 @@ PAGE_TOPICS: list[dict] = [
             "## Display\n- Labels name the best-connected notes and favourites, more as you zoom, and never cover a dot. Off, only the pointed-at note is named.\n"
             "- Text fade sets how far out names stay visible, and Link thickness how thick the lines are.\n"
             "- Cluster glow washes colour behind each cluster, and Label backgrounds puts a plate behind each name.\n"
-            "- The minimap shows the whole map. Pick its corner or Off, drag on it to move, or fold it.\n"
+            "- The minimap shows the whole map. Pick its corner or Off, drag on it to move, or fold it. The Tree folds it when that shows the whole tree.\n"
             "- Skin is Plain, Night sky (notes as stars) or Sea chart (ink on parchment).\n"
             "## Physics\n- Gravity pulls notes to the middle, Spread sets how far apart linked notes sit and Link force how hard they pull.\n"
             "- Length by similarity sits closer matches nearer, and Group by category gathers each category.\n"

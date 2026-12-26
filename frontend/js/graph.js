@@ -561,7 +561,19 @@ function wireMinimapFold() {
     button.firstElementChild.className = folded ? "ph ph-arrows-out-simple" : "ph ph-arrows-in-simple";
   };
   apply(prefs.get(GRAPH_MINIMAP_FOLD_KEY, null) === "1");
+  //: **Folded for a view's room, never over a choice** (L-graph-6400): with no choice made, the canvas folds the
+  //: minimap and opens it again, saving nothing (on the box: one more name in the shared scope is over the ratchet).
+  //: True when this call changed it.
+  box._autoFold = (fold) => {
+    if (prefs.get(GRAPH_MINIMAP_FOLD_KEY, null) !== null) return false;
+    if (fold ? box.classList.contains("graph-minimap-folded") : !box.dataset.autoFold) return false;
+    if (fold) box.dataset.autoFold = "1";
+    else delete box.dataset.autoFold;
+    apply(fold);
+    return true;
+  };
   button.addEventListener("click", () => {
+    delete box.dataset.autoFold;
     const folded = !box.classList.contains("graph-minimap-folded");
     prefs.set(GRAPH_MINIMAP_FOLD_KEY, folded ? "1" : "0");
     apply(folded);

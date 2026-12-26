@@ -60,6 +60,9 @@ below). Versioning is `0.x` while the app stabilises.
 - Notes: saving a note that was moved to the bin (or refused for any other reason) now says why; Save changes used to do nothing at all.
 - Notes: a note with a long link or code line near its start no longer previews as one word or an empty code block; the card shows the start of it.
 - Security: with the newest FastAPI, a request wrongly labelled as a file got the large upload limit on every route; ordinary routes keep their small one again.
+- Dock menus keep one text column: a command row under a section heading, the Logs live note and the Library totals line up with the rows around them.
+- Parchment: its ink is a walnut brown in place of gold, in light and dark, and its note says paper and walnut ink; the palette keeps its name and every text on it stays at 4.5:1 or better.
+- Graph: the Tree folds the minimap to its button when that alone lets it be seen whole (75 notes at 1280 by 800: 25 off the map before, none after); a minimap you folded or opened yourself is left as it is.
 - Lag: with a notice on screen, opening Appearance in Settings no longer lays the page out about thirty times to place the notice (forced layout 900 to 1,580 ms before, 115 to 330 ms after, at four times CPU slowdown).
 - Speed: saving a note is about a third faster in a big notebook (54 to 37 ms at 2,000 notes): the check for a note that repeats another reads each saved note's words once, not at every save.
 - Graph: every layout keeps an even, clear band inside the map's edge, for its dots, their glow and their names; the Tree fits whole at 1366 by 768, the Map of meaning's topics no longer sit under the bar, and an opening map moves once, not twice.

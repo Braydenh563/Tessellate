@@ -1509,9 +1509,9 @@ const PALETTES = [
   {
     id: "parchment",
     name: "Parchment",
-    note: "Paper, ink and a little gold. Made for long writing.",
-    light: { page: "linear-gradient(135deg,#f6efe2,#f3e9d8 45%,#efe4d2)", card: "rgba(255,252,245,0.85)", accent: "#9a6b1f", border: "rgba(63,51,30,0.16)" },
-    dark: { page: "linear-gradient(135deg,#1b1710,#221c13 45%,#1a1611)", card: "rgba(43,36,25,0.85)", accent: "#e0b458", border: "rgba(238,224,196,0.16)" },
+    note: "Paper and walnut ink. Made for long writing.",
+    light: { page: "linear-gradient(135deg,#f6efe2,#f3e9d8 45%,#efe4d2)", card: "rgba(255,252,245,0.85)", accent: "#7d4a32", border: "rgba(63,51,30,0.16)" },
+    dark: { page: "linear-gradient(135deg,#1b1710,#221c13 45%,#1a1611)", card: "rgba(43,36,25,0.85)", accent: "#d9a58a", border: "rgba(238,224,196,0.16)" },
   },
   {
     id: "sage",
