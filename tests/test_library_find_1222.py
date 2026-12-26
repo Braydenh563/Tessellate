@@ -36,7 +36,7 @@ def test_the_heading_says_how_much_of_the_whole_is_showing():
       console.log(JSON.stringify({{ out, said }}));
     """
     got = json.loads(subprocess.run(["node", "-e", script], capture_output=True, text=True, check=True).stdout)
-    assert got["out"] == ["7 documents", "No documents", "3 of 20 documents", "0 of 12 files", "20 files"]
+    assert got["out"] == ["7 documents", "Documents", "3 of 20 documents", "0 of 12 files", "20 files"]
     assert got["said"] == ["3 of 20 documents", "0 of 12 files"], "only a narrowed list is read out"
 
 

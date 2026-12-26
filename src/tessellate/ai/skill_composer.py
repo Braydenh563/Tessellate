@@ -27,13 +27,13 @@ model. Nothing here imitates a model: a skill it cannot do is not half done.
 
 from __future__ import annotations
 
-import json
 import re
 from collections import Counter
 
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
+from tessellate.ai import notebook_filters
 from tessellate.ai import realise
 
 #: Shipped skill name to how the composer runs it: (kind, what).
@@ -87,11 +87,7 @@ def needs_a_model(skill: dict) -> str:
 
 
 def _tags_of(raw: str) -> list[str]:
-    try:
-        parsed = json.loads(raw or "[]")
-    except (TypeError, ValueError):
-        return []
-    return [str(t).strip().lower() for t in parsed if str(t).strip()] if isinstance(parsed, list) else []
+    return [t.lower() for t in notebook_filters._tags_of(raw)]
 
 
 def _kin(tag: str) -> str:

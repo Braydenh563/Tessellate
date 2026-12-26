@@ -143,7 +143,7 @@ def test_a_note_a_reply_gives_is_previewed_on_every_surface():
         "chat-attach.js": "finishReply(answerEls, { composed: t.meta?.composed",
         #: The meta is the options (its `composed`, and `match_info` for the records, INBOX 1310).
         "capture-ask.js": "finishReply(answerBox, { composed: answerMeta?.composed, match_info: answerMeta?.match_info });",
-        "palette.js": "finishReply(answerBoxes, { composed: meta?.composed, head: agentLabel",
+        "palette.js": "finishReply(answerBoxes, { ...kept.by, head: agentLabel, engine: Boolean(meta) });",
         "help-chat.js": 'finishReply(answerRow.querySelector(".help-chat-prose")',
     }
     for name, call in calls.items():
@@ -186,7 +186,8 @@ def test_a_composed_reply_takes_one_reveal_on_every_surface(ai_client, fake_olla
     assert ".animate([{ opacity: 0, translate" not in chat
     #: The Guide says when no model wrote it, and then does not type it out.
     guide = with_pieces("help-chat.js")
-    assert "composed: !!done?.composed," in guide and "result?.composed ? content :" in guide
+    assert "composed: !!done.composed," in guide + frontend_text("help-chat-stream.js")
+    assert "result.composed ? content :" in guide
     fake_ollama.running = False
     done = ai_client.post("/help/ask", json={"question": "how do I pin a note"}).json()
     assert done.get("composed") is True
@@ -209,7 +210,8 @@ def test_who_wrote_a_reply_is_one_badge_on_every_surface():
     chat = with_pieces("chat-attach.js")
     assert 'const head = bubble.querySelector(".msg-role");' in chat and "who.textContent" not in chat
     palette = (JS / "palette.js").read_text(encoding="utf-8")
-    assert "head: agentLabel, model: stats?.model || meta?.answered_by, engine: Boolean(meta)" in palette
+    assert "kept.by = { composed: meta?.composed, model: stats?.model || meta?.answered_by, source: asked.source };" in palette
+    assert "finishReply(answerBoxes, { ...kept.by, head: agentLabel, engine: Boolean(meta) });" in palette
     guide = with_pieces("help-chat.js")
     assert 'head: answerRow.querySelector(".msg-role"), help: true' in guide
     html = (ROOT / "frontend" / "index.html").read_text(encoding="utf-8")

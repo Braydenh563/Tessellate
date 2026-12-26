@@ -95,8 +95,8 @@ button.dash-pattern-ask {
   background: var(--surface-2);
 }
 .dash-next:is(:hover, :focus-visible) {
-  background: var(--accent-soft);
-  border-color: var(--accent);
+  background: var(--row-hover-bg);
+  border-color: var(--edge-hover);
 }
 .dash-next > .quick-link-icon {
   color: var(--accent-text);

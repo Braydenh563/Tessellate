@@ -76,8 +76,8 @@ const later = (ms, value) => new Promise((done) => setTimeout(() => done(value),
 def _run(body: str):
     consts = "\n".join(re.findall(r"^const PAGE_\w+ = .*;$", TABS, re.M))
     rule = TABS[TABS.index("function pageArrives(") : TABS.index("\n}\n", TABS.index("function pageArrives(")) + 3]
-    hooks = "\n".join(re.findall(r"^pageArrives\.(?:live|waiting|after|over|late|veil) = .*;$", TABS, re.M))
-    for name in ("pageArrives.fade = ", "pageArrives.stay = "):
+    hooks = "\n".join(re.findall(r"^pageArrives\.(?:live|waiting|after|over|late|veil|beside) = .*;$", TABS, re.M))
+    for name in ("pageArrives.fade = ", "pageArrives.stay = ", "pageArrives.soon = "):
         hooks += "\n" + TABS[TABS.index(name) : TABS.index("\n};\n", TABS.index(name)) + 4]
     script = STAGE + consts + "\n" + hooks + "\n" + rule + "(async () => {" + body + "})();"
     done = subprocess.run(["node", "-e", script], capture_output=True, text=True, timeout=30)
@@ -151,7 +151,7 @@ def test_a_section_of_a_window_arrives_alone_and_the_window_stays_up():
 def test_a_page_held_while_it_is_left_stays_where_it_was():
     """A Settings section has a margin: taken out of the flow it went down 9.6px, and out past the window's edge."""
     css = (JS_DIR.parent / "css/07-whiteboard-misc.css").read_text(encoding="utf-8")
-    assert "margin: 0;" in css.split("\n.page-staying {", 1)[1].split("}", 1)[0]
+    assert "margin: 0;" in css.split("\n.page-staying:not(#_#_) {", 1)[1].split("}", 1)[0]
     phone = (JS_DIR.parent / "css/settings-controls-lazy.css").read_text(encoding="utf-8")
     assert "#settings-modal .settings-section:not(.page-staying):has(> .dock > .dock-identity > h3.jump-echo:only-child)" in phone
     assert "if (!pageArrives.holds(h))" in frontend_text("js/phone-settings-jump.js")
@@ -337,7 +337,7 @@ def test_a_page_drawn_before_comes_back_with_the_same_fade():
 
 def test_a_space_switch_draws_the_page_on_screen_and_makes_the_others_arrive_again():
     """The Timeline on screen kept the old space's 94 rows, and the Dashboard filled itself a widget at a time on return."""
-    active = frontend_text("js/app.js").split("async function refreshActiveTab(", 1)[1].split("\n}\n", 1)[0]
+    active = frontend_text("js/settings-wiring.js").split("async function refreshActiveTab(", 1)[1].split("\n}\n", 1)[0]
     assert 'if (name === "timeline") return openTimelineTab();' in active
     swap = frontend_text("js/space-swap.js").split("async function spaceFlip(id, from, heard, seen) {", 1)[1].split("\n}\n", 1)[0]
     assert "return spaceHeld((seen) => spaceFlip(id, from, heard, seen));" in frontend_text("js/space-swap.js"), "the old page until the new"
@@ -360,3 +360,128 @@ def test_no_page_outranks_the_rule_that_takes_it_out_of_the_flow_as_it_is_left()
                 if re.match(r"(#tab-(?!bar\b)[a-z]+|#[a-z-]+-section)\b", last) and ".page-staying" not in last:
                     loud.append(f"{path.name}: {one.strip()}")
     assert loud == []
+
+
+def test_the_page_arriving_is_laid_out_as_it_will_be_seen():
+    """Clipped, a `content-visibility` card stayed at its guessed size until the page was up, then went to its own
+    (Skills 88 to 225px); a page placed by its own id stayed in the flow and halved the one arriving."""
+    css = frontend_text("css/07-whiteboard-misc.css")
+    arriving = css.split("\n.page-arriving:not(#_#_) {", 1)[1].split("}", 1)[0]
+    assert "opacity: 0;" in arriving and "transition: none;" in arriving and "clip-path" not in arriving
+    assert "position: fixed;" in css.split("\n.page-staying:not(#_#_) {", 1)[1].split("}", 1)[0]
+    assert "transition: none;" in css.split("\n.tab-page:is(.page-in, .tab-loading) {", 1)[1].split("}", 1)[0]
+
+
+def test_the_notes_column_folds_and_count_come_with_the_page():
+    """The list was drawn 1,518px wide, then 1,088 at 461 ms: the column was asked for before there was a note to open it on."""
+    load = frontend_text("js/notes-list-load.js")
+    schedule = load.split("function scheduleNotesRail(", 1)[1].split("\n}\n", 1)[0]
+    assert "coming.wait(renderNotesRail.arrive())" in schedule and "notesRailId == null && pageArrives.over(" in schedule
+    arrive = load.split("renderNotesRail.arrive = ", 1)[1].split("\n};", 1)[0]
+    assert arrive.index('dataset.stale === "") await') < arrive.index("notesRailId == null")
+    warm = load.split("renderNotesRail.warm = ", 1)[1].split("\n", 1)[0]
+    assert '["notesRail", "connections", "categories"] : ["categories"]' in warm
+    assert "renderNotesRail.warm()" in arrive
+    assert 'prefs.set("tidyCount", count.textContent)' in frontend_text("js/tidy.js")
+    assert 'prefs.get("tidyCount", null)' in frontend_text("js/wiring.js")
+
+
+def test_what_a_page_only_moves_for_is_waited_for_while_the_one_left_is_up():
+    """A card's counts and offers landed 200 ms after the page and wrapped a phone's facts to a second line."""
+    out = _run(PAGES + """
+        const a = press(notes, home, later(10)), b = [];
+        pageArrives.soon(notes, later(120)); await tick(80); b.push(seen(home, notes));
+        await tick(100); b.push(seen(home, notes));
+        press(chat, notes, later(10)); pageArrives.soon(chat, later(5_000));
+        await tick(100); b.push(seen(notes, chat)); await tick(200); b.push(seen(notes, chat));
+        console.log(JSON.stringify(b));""")
+    assert out == ["home", "notes", "notes", "chat"]
+    cards = frontend_text("js/note-cards-late.js")
+    for read in ("filingChoiceChips.read()", "answerFilingOffer.rest.read()"):
+        assert f'pageArrives.soon($("entry-list"), {read})' in cards, read
+    assert "pageArrives.soon(list, apiJson(source.path(" in frontend_text("js/notes-list-load.js")
+
+
+def test_what_stands_beside_a_section_being_left_is_held_and_goes_with_it():
+    """The Notes column: drawn again while Browse was held, it stayed 422px wide beside Questions."""
+    out = _run(PAGES + """
+        const rail = new El("rail", null, false), shown = () => rail.set.has("page-staying");
+        const a = press(notes, home, later(100)); pageArrives.beside(home, rail); pageArrives.beside(chat, chat);
+        const at = [shown()]; await tick(200); at.push(shown(), chat.set.has("page-staying"));
+        press(notes, home, later(10)); pageArrives.beside(home, rail); at.push(shown());
+        console.log(JSON.stringify(at));""")
+    assert out == [True, False, False, False], "no hold, no beside: back again it goes at once"
+    assert "pageArrives.beside($(\"browse\"), rail);" in frontend_text("notes-list-load.js")
+
+
+def test_capture_arrives_with_its_pickers_and_a_strip_in_sight_stays_put():
+    """Its document picker and filing options made a second row at 390 (44px down), and every press slid the phone's
+    strip up to 254px under the finger; the view switch moved 72px when the strip's tools mounted."""
+    lazy = TABS.split("function showLazyNotesSection(", 1)[1].split("\n}\n", 1)[0]
+    assert 'if (name === "capture") drawn = loadCaptureDocuments();' in lazy
+    assert "return options.drawn;" in frontend_text("capture-ask-more.js")
+    assert "event.drawn = render();" in frontend_text("capture-ask.js")
+    move = lazy[lazy.index("const strip = tab.parentNode") : lazy.index("  });", lazy.index("const strip"))]
+    script = """
+const at = (offsetLeft, scrollLeft) => { const parentNode = { scrollLeft, clientWidth: 366 }, tab = { parentNode, offsetLeft, offsetWidth: 90 };
+""" + move + """
+return parentNode.scrollLeft; };
+console.log(JSON.stringify([at(10, 0), at(276, 0), at(300, 0), at(100, 200)]));"""
+    done = subprocess.run(["node", "-e", script], capture_output=True, text=True, timeout=30)
+    assert json.loads(done.stdout) == [0, 0, 260, 60], done.stderr
+    css = (JS_DIR.parent / "css" / "05-sidebars-themes.css").read_text(encoding="utf-8")
+    assert "#note-toolbar.is-collapsed:not(:has(.doc-toolbar-tools)) > #entry-view-seg {" in css
+
+
+def test_files_with_nothing_filed_has_no_preview_outline():
+    """The outline pushed "No files yet" 333px down, and it went back up when the preview's code was in."""
+    css = (JS_DIR.parent / "css" / "library-lazy.css").read_text(encoding="utf-8")
+    assert ".library-file-rows ~ .file-pane-coming:not(:has(~ .empty-state:not(.hidden))) {" in css
+
+
+def test_the_tools_pane_is_filled_from_what_is_held_before_it_is_asked_for() -> None:
+    #: The markup's own values read as three changed settings: "Reset 3 changes" came and went in the title, 142px.
+    panes = (JS_DIR / "settings-controls-panes.js").read_text(encoding="utf-8")
+    body = panes[panes.index("async function renderToolSettings()") :][:1400]
+    assert body.index("if (prefsCache) renderToolChoices(prefsCache);") < body.index("await Promise.all")
+
+
+def test_the_capture_save_row_is_whole_in_the_first_sheet() -> None:
+    #: In the lazy sheet it landed after the page: the row grew 12px and on a phone jumped 83.
+    sheet = {p.name: p.read_text(encoding="utf-8") for p in (JS_DIR.parent / "css").glob("*.css")}
+    assert re.search(r"#capture \.capture-commit-row \{\s*position: sticky;", sheet["07-whiteboard-misc.css"])
+    assert "#capture .capture-commit-row {" not in sheet["library-lazy.css"]
+
+
+def test_an_empty_list_beside_its_page_is_never_drawn_at_a_guessed_height() -> None:
+    """`content-visibility` gave Contacts' empty state a row's height until it was seen: 120px, then 223, its icon 52px up
+    (tabmotion.js, Library sub-tabs, 1920, a return visit)."""
+    css = frontend_text("css/library-lazy.css")
+    rule = css.split(".beside-list > ul > li:not(", 1)[1].split("}", 1)[0]
+    assert ".empty-state" in rule.split(")", 1)[0] and "content-visibility: auto" in rule
+
+
+def test_a_phones_open_capture_strip_is_one_row_from_its_first_frame() -> None:
+    """Saved open, the strip wrapped to 196px until its tools came (350 ms on, measured at 390), then was 52: the tools
+    row and all under the note went up 144px."""
+    css = frontend_text("css/05-sidebars-themes.css")
+    rule = css.split("#note-toolbar:not(.is-collapsed, :has(> .doc-toolbar-tools)) {", 1)
+    assert "flex-wrap: nowrap" in rule[1].split("}", 1)[0]
+    assert rule[0].rindex("max-width") > rule[0].rindex("\n}\n"), "a phone's rule: a wide strip wraps to what it keeps"
+
+
+def test_a_space_switch_with_motion_off_has_no_fade_of_its_own() -> None:
+    """The browser's cross-fade stands on the root, where the blanket's `*` never reached: 180 ms of two half-drawn pages, up
+    to 50 ms of them nearly blank (pagearrive.js REDUCED=1, L-general-4761)."""
+    still = re.sub(r"/\*.*?\*/", "", frontend_text("css/motion-still.css"), flags=re.S)
+    rule = re.search(r'((?::root\[data-motion="reduced"\]::view-transition-(?:group|old|new)\(\*\),?\s*){3})\{([^}]*)\}', still)
+    assert rule and "animation: none;" in rule[2]
+
+
+def test_a_space_switch_fades_the_new_page_in_over_the_old_one() -> None:
+    """Both pictures fading at once were each at half for a moment: 17 to 50 ms with under 8% of a thin page's detail to be
+    seen in four runs of five (pagearrive.js, Library, back to the first space), none in five since."""
+    css = re.sub(r"/\*.*?\*/", "", frontend_text("css/07-whiteboard-misc.css"), flags=re.S)
+    old = css.split("::view-transition-old(root) {", 1)[1].split("}", 1)[0]
+    new = css.split("::view-transition-new(root) {", 1)[1].split("}", 1)[0]
+    assert "animation: none;" in old and "animation: section-in var(--ui-base) var(--ease-out);" in new

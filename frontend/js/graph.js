@@ -561,7 +561,19 @@ function wireMinimapFold() {
     button.firstElementChild.className = folded ? "ph ph-arrows-out-simple" : "ph ph-arrows-in-simple";
   };
   apply(prefs.get(GRAPH_MINIMAP_FOLD_KEY, null) === "1");
+  //: **Folded for a view's room, never over a choice** (L-graph-6400): with no choice made, the canvas folds the
+  //: minimap and opens it again, saving nothing (on the box: one more name in the shared scope is over the ratchet).
+  //: True when this call changed it.
+  box._autoFold = (fold) => {
+    if (prefs.get(GRAPH_MINIMAP_FOLD_KEY, null) !== null) return false;
+    if (fold ? box.classList.contains("graph-minimap-folded") : !box.dataset.autoFold) return false;
+    if (fold) box.dataset.autoFold = "1";
+    else delete box.dataset.autoFold;
+    apply(fold);
+    return true;
+  };
   button.addEventListener("click", () => {
+    delete box.dataset.autoFold;
     const folded = !box.classList.contains("graph-minimap-folded");
     prefs.set(GRAPH_MINIMAP_FOLD_KEY, folded ? "1" : "0");
     apply(folded);
@@ -969,6 +981,17 @@ $("graph-fullscreen")?.addEventListener("click", () => appFullscreen.morph(toggl
   });
 })();
 
+//: What puts a note on its orbit in the Galaxy (graph-3d.js): its links, or its age.
+onSurface("graph", () => {
+  const orbits = $("graph-orbits");
+  if (!orbits) return;
+  orbits.value = prefs.get("graph-orbits", null) === "age" ? "age" : "links";
+  orbits.addEventListener("change", () => {
+    prefs.set("graph-orbits", orbits.value);
+    renderGraph();
+  });
+});
+
 $("graph-curved")?.addEventListener("change", (event) => {
   prefs.set("graph-curved", event.target.checked ? "1" : "0");
   //: The layout keeps dots clear of the lines as drawn (the worker's
@@ -1073,6 +1096,7 @@ function graphSyncSimilarityRow() {
 const GRAPH_DEFAULTS = {
   layout: "force",
   "graph-tess-look": "cells",
+  "graph-orbits": "links",
   "graph-colour": "category",
   "graph-size": "connections",
   //: The Force layout's Shape (L-graph-57: Reset left it where it was and said the map was on its defaults).

@@ -66,6 +66,14 @@ jobs:
           else
             VERSION="${GITHUB_REF_NAME#v}"
           fi
+          # A version the app cannot read is skipped by every install
+          # (`VERSION_RE` in core/update_verify.py, this same pattern), and the
+          # signing step below refuses it, but only once the release is public.
+          SHAPE='^[0-9]{1,9}\.[0-9]{1,9}\.[0-9]{1,9}(-[0-9A-Za-z]{1,20}(\.[0-9A-Za-z]{1,20})*)?$'
+          if [[ ! "$VERSION" =~ $SHAPE ]]; then
+            echo "::error::release version $VERSION is not one the updater reads, such as 0.9.0 or 0.9.0-beta.1"
+            exit 1
+          fi
           # The tag must say what the code says: the app reports
           # src/tessellate/__init__.py's __version__ (About, /health, the
           # updater's comparison), and installer.iss stamps the installer
@@ -227,13 +235,19 @@ jobs:
       # has it. A release with no `UPDATE_SIGNING_KEY` secret stops here
       # rather than shipping an update those installs cannot take (INBOX 1500).
       # The secret reaches the script as an environment variable, never as an
-      # argument, so it is not in a process list or this log.
+      # argument, so it is not in a process list or this log. It writes two files
+      # beside the installer: `.manifest`, which signs the version, the file name
+      # and the hash (L-general-3820), and `.sig`, the hash alone, which is all
+      # that 0.7.0 and 0.8.0 know to ask for. The second line then checks both the
+      # way the app does, against the key it pins, before anything is uploaded.
       - name: Sign the installer for the updater
         shell: bash
         env:
           UPDATE_SIGNING_KEY: ${{ secrets.UPDATE_SIGNING_KEY }}
+          VERSION: ${{ needs.resolve-version.outputs.version }}
         run: |
-          python packaging/sign_release.py dist/installer/Tessellate-Setup-*.exe
+          python packaging/sign_release.py --version "$VERSION" dist/installer/Tessellate-Setup-*.exe
+          python packaging/sign_release.py --check --version "$VERSION" dist/installer/Tessellate-Setup-*.exe
 
       # The MSI ships alongside the .exe, not instead of it (the owner's
       # explicit call): the .exe stays the simplest no-terminal path, the
@@ -276,7 +290,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
           TAG: ${{ needs.resolve-version.outputs.tag }}
-        run: gh release upload "$TAG" dist/installer/Tessellate-Setup-*.exe dist/installer/Tessellate-Setup-*.exe.sig --clobber
+        run: gh release upload "$TAG" dist/installer/Tessellate-Setup-*.exe dist/installer/Tessellate-Setup-*.exe.sig dist/installer/Tessellate-Setup-*.exe.manifest --clobber
 
   build-linux-package:
     name: Build Linux package

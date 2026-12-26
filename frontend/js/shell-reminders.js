@@ -1213,6 +1213,7 @@ function reminderItem(reminder, label) {
   const quick = (label, title, run) => {
     const button = smallButton(label, title, run);
     button.tabIndex = -1;
+    button.classList.add("row-quick");
     button.setAttribute("aria-label", `${button.textContent.trim()} “${reminder.text}”`);
     actions.append(button);
   };
@@ -1269,7 +1270,7 @@ function reminderItem(reminder, label) {
     },
     { label: "ph:trash Move to bin", run: deleteReminder, group: "remove", danger: true }
   );
-  actions.appendChild(kebabMenu(menuItems, `Actions for the reminder “${reminder.text}”`, { vertical: true }));
+  actions.appendChild(kebabMenu(menuItems, `Actions for the reminder “${reminder.text}”`));
   row.appendChild(actions);
   li.appendChild(row);
   return li;

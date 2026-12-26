@@ -320,6 +320,14 @@ const secondTick = {
   },
 };
 
+//: **The root text size in px**, read once for each text size and zoom: a read settles the style of the whole page, up
+//: to 54ms of a tab press at 4x CPU, for a number that changes only in Settings, Appearance.
+prefs.rootPx = () => {
+  const root = document.documentElement, at = `${root.dataset.fontsize}|${root.style.getPropertyValue("--zoom")}`, was = prefs.rootPx;
+  if (was.at !== at) [was.at, was.px] = [at, parseFloat(getComputedStyle(root).fontSize) || 16];
+  return was.px;
+};
+
 //: `fn` once `count` animation frames have passed: the first has painted what was just changed. The one frame loop for
 //: "after it has drawn" (tests/test_frontend_wake_sources.py counts them). **Here, with the first file both pages load**
 //: (ledger L744): the desk companion's page loads avatars.js and atlas.js, which call it after every mood change, but

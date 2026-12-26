@@ -119,7 +119,7 @@ PAGE_TOPICS: list[dict] = [
         "badge": {"label": "Library", "tab": "library"},
         "body": (
             "Hold cards across pages, and reach a card menu's submenus.\n"
-            "## The tray\n- The tray in the status bar holds cards while you change page.\n"
+            "## The tray\n- The tray, in the status bar's ⋯, holds cards while you change page. It stands in the bar while you drag and while it holds something.\n"
             "- Drop a card on it (held over, it opens) or choose Add to tray.\n"
             "- Drag cards out, or press one to paste it where you typed, attach it to the chat or open it.\n"
             "- Chat sources and diagrams carry too.\n"
@@ -146,7 +146,7 @@ PAGE_TOPICS: list[dict] = [
         "badge": {"label": "Chat", "tab": "chat"},
         "body": (
             "The popup agent asks or acts from any tab, without leaving it.\n"
-            "## Open and type\n- {keys:askAgent} opens and closes it, as does Agent in the status bar. On a phone it is a sheet from More.\n"
+            "## Open and type\n- {keys:askAgent} opens and closes it, as does Agent in the status bar's ⋯. On a phone it is a sheet from More.\n"
             "- {keys:editorMenu} where you are not writing opens it with the command list.\n"
             "- Enter sends, Shift+Enter starts a line, Down moves into the starters and Escape closes.\n"
             "- The ... menu's Open in chat carries the conversation on in the Chat tab.\n"
@@ -269,11 +269,12 @@ PAGE_TOPICS: list[dict] = [
         "body": (
             "The badge by the name says who wrote an answer: Composer, or Atlas with the model's name. Hover or click the badge for what that means.\n"
             "## Without a model\n- Composer, from your notes, means no AI: the app picked sentences from your notes and joined them.\n"
-            "- From the help means the app's own help text, and Composer alone a greeting, count, time or sum.\n"
+            "- From the app means the app's own help text; a question about both says both. Composer alone is a greeting, time or sum.\n"
+            "- Chat, Ask and the Guide each answer either kind. End a question with in my notes, or in the app, to choose.\n"
             "- Every sentence in a notes answer is quoted from a note and cited.\n"
             "- The only words the app adds are joining words and the counts and dates it measured.\n"
             "- It does not guess, so it can miss what a model would work out.\n"
-            "## With a model\n- A model's answer shows the model's name, and its sentences are new wording.\n"
+            "## With a model\n- A model's answer shows the model's name and what it drew on, and its sentences are new wording.\n"
             "- To use a model, turn on the AI switch in Ask when a model is running.\n"
             "- Or connect one in Settings, Models."
         ),
@@ -679,7 +680,7 @@ PAGE_TOPICS: list[dict] = [
             "- Treemap boxes notes by category, sized by their links. Tessellation gives each note its own tile.\n"
             "- Matrix lists notes down and across, a filled square where two link. Past 300 notes it groups by category.\n"
             "- Timeline runs left to right by when notes were made, with links as arcs above.\n"
-            "- Subway draws each category as a line and each note as a station. It is under More.\n"
+            "- Subway draws each category as a line and each note as a station. Galaxy and Brain are in 3D.\n"
             "## Shape, colour and size\n- Organic follows the links, Clusters gathers each category and Galaxy puts the best-connected in the middle.\n"
             "- Colour paints dots by category, topic, note type, age, tag or another rule.\n"
             "- Size grows a dot for more connections, a longer note or a more recent one.\n"
@@ -704,7 +705,7 @@ PAGE_TOPICS: list[dict] = [
             "## Display\n- Labels name the best-connected notes and favourites, more as you zoom, and never cover a dot. Off, only the pointed-at note is named.\n"
             "- Text fade sets how far out names stay visible, and Link thickness how thick the lines are.\n"
             "- Cluster glow washes colour behind each cluster, and Label backgrounds puts a plate behind each name.\n"
-            "- The minimap shows the whole map. Pick its corner or Off, drag on it to move, or fold it.\n"
+            "- The minimap shows the whole map. Pick its corner or Off, drag on it to move, or fold it. The Tree folds it when that shows the whole tree.\n"
             "- Skin is Plain, Night sky (notes as stars) or Sea chart (ink on parchment).\n"
             "## Physics\n- Gravity pulls notes to the middle, Spread sets how far apart linked notes sit and Link force how hard they pull.\n"
             "- Length by similarity sits closer matches nearer, and Group by category gathers each category.\n"

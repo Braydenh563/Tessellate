@@ -461,9 +461,9 @@ def test_the_cache_is_scoped_to_the_notebook_it_was_built_from(app_state, sessio
     """The cache is process-global and the counts in its key are not unique, 
     two notebooks with three notes each collide trivially. Restoring a backup
     must not be served the previous notebook's centrality."""
-    from tessellate.api import routes_graph
+    from tessellate.entry import graph_cache
 
-    first = routes_graph._graph_fingerprint(session)
+    first = graph_cache.fingerprint(session)
     assert str(app_state.data_dir) in first[0][0]  # `read_scope.scope` leads the key
 
 

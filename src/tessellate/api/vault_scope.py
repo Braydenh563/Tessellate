@@ -1,7 +1,7 @@
 """Who is asking: the ASGI layer that serves each request as the session its token names.
 
 Its own module, not a route module: app.py installs it at import, and app import pays for
-three route modules only (`tests/test_lazy_routes.py`). Moved out of `routes_auth_sessions.py`.
+three route modules only (`tests/test_lazy_routes.py`).
 """
 
 from __future__ import annotations

@@ -126,12 +126,15 @@ async function choices(page) {
   for (let i = 0; i < 2; i += 1) out.shuffle.push(await turn('switch'));
   //: And another one now, with the timer off and on: never the one already up, and the timer keeps its pace.
   out.another_now = [];
+  //: The picks are given: five by chance left one of the three out in one run of sixteen.
+  await page.evaluate(() => { window.realChance = Math.random; });
   for (const timer of ['never', 'quarter']) {
     await page.evaluate((timer) => { prefs.set('bg-turn', timer); prefs.set('bg-mix', 'moon year faces'); startBgArt(); }, timer); await wait(300);
     const shown = [await page.evaluate(() => startBgArt.style)];
-    for (let i = 0; i < 5; i += 1) shown.push((await turn('next'))[2]);
+    for (let i = 0; i < 5; i += 1) { await page.evaluate((v) => { Math.random = () => v; }, [0.1, 0.1, 0.9, 0.1, 0.9][i]); shown.push((await turn('next'))[2]); }
     out.another_now.push([await pref('bg-turn'), shown]);
   }
+  await page.evaluate(() => { Math.random = window.realChance; });
   //: One fades into the next: both are up for the while it takes, and only one afterwards.
   await page.evaluate(() => { prefs.set('bg-turn', 'never'); prefs.set('bg-style', 'waves'); startBgArt(); }); await wait(1500);
   out.fade = await page.evaluate(async () => {
@@ -204,13 +207,50 @@ async function quiet(page) {
   });
 }
 
+//: A place is drawn in a thread of its own (L-general-5704, 5705): the page is free while it is built and while it moves.
+async function apart(page) {
+  const out = {};
+  const threads = () => page.workers().filter((one) => /screensaver-worker/.test(one.url())).length;
+  const up = (id) => page.waitForFunction((id) => { const all = [...document.querySelectorAll('.bg-art-layer')]; return all.length === 1 && all[0].dataset.kind === id && all[0].dataset.read && !all[0].getAnimations().length; }, id, { timeout: 40000 }).then(() => true, () => false);
+  const show = (id) => page.evaluate((id) => { prefs.set('bg-style', id); startBgArt.drawn = null; startBgArt(); }, id);
+  const shot = async () => (await page.screenshot({ clip: { x: 0, y: 0, width: 1440, height: 900 } })).toString('base64');
+  await page.evaluate(() => { for (const key of ['bg-turn', 'bg-mix', 'bg-colours']) prefs.remove(key); for (const [key, value] of Object.entries({ theme: 'dark', 'bg-intensity': '100', bgArt: 'on', 'bg-motion': 'moving', 'bg-pace': 'lively' })) prefs.set(key, value); applyAppearance(); });
+  const alone = (on) => page.evaluate((on) => { for (const el of document.body.children) if (!el.matches('.bg-art-layer')) on ? el.style.setProperty('display', 'none', 'important') : el.style.removeProperty('display'); }, on);
+  const cdp = await page.context().newCDPSession(page); await cdp.send('Performance.enable');
+  const busy = async () => (await cdp.send('Performance.getMetrics')).metrics.find((one) => one.name === 'TaskDuration').value;
+  for (const id of ['lake', 'pond']) {
+    await show(id);
+    const seen = await up(id); await page.waitForTimeout(600);
+    const from = await busy(); const at = Date.now(); await page.waitForTimeout(3000); const load = ((await busy()) - from) / (Date.now() - at) * 1000;
+    //: Only the background on the page, so that what differs between two pictures is it.
+    await alone(true);
+    const first = await shot(); await page.waitForTimeout(700);
+    out[id] = { seen, threads: threads(), load: +load.toFixed(3), moves: first !== await shot(), drawn: await page.evaluate(() => document.querySelector('.bg-art-layer').dataset.drawn) };
+    if (id === 'pond') { // the window left for another: it rests, and goes on when it is back
+      await page.evaluate(() => window.dispatchEvent(new Event('blur'))); await page.waitForTimeout(6000);
+      const still = await shot(); await page.waitForTimeout(700); const rests = still === await shot();
+      await page.evaluate(() => window.dispatchEvent(new Event('focus'))); await page.waitForTimeout(1500);
+      out.blur = [rests, still !== await shot()];
+    }
+    await alone(false);
+  }
+  //: The window made smaller is told to the thread, once.
+  await page.evaluate(() => { const real = Worker.prototype.postMessage; window.toldSizes = []; Worker.prototype.postMessage = function (data, ...rest) { if (data?.act === 'size') window.toldSizes.push(data.value); return real.call(this, data, ...rest); }; });
+  await page.setViewportSize({ width: 1200, height: 800 }); await page.waitForFunction(() => window.toldSizes.length, null, { timeout: 20000 }).catch(() => {}); await page.waitForTimeout(600); out.sizes = await page.evaluate(() => window.toldSizes); await page.setViewportSize({ width: 1440, height: 900 });
+  await page.evaluate(() => stopBgArt()); await page.waitForTimeout(800); out.stopped = threads();
+  //: A browser that cannot hand a canvas to a thread has it drawn on the page, as before.
+  await page.evaluate(() => { delete HTMLCanvasElement.prototype.transferControlToOffscreen; }); await show('meadow');
+  out.without = [await up('meadow'), threads()];
+  return out;
+}
+
 (async () => {
   const { browser, page } = await boot({ viewport: { width: 1440, height: 900 }, serviceWorkers: 'block' });
   const errors = []; page.on('pageerror', (e) => errors.push(e.message));
   page.setDefaultTimeout(15000);
   const [ids, mode] = PART.split(':');
   await page.evaluate(() => ensureModule('bgArt')); await page.waitForFunction(() => window.BgArtKit?.quiet && window.screensaverDo);
-  const out = PART === 'choices' ? await choices(page) : PART === 'quiet' ? await quiet(page) : await styles(page, ids.split(','), mode);
+  const out = PART === 'choices' ? await choices(page) : PART === 'quiet' ? await quiet(page) : PART === 'apart' ? await apart(page) : await styles(page, ids.split(','), mode);
   await browser.close();
   console.log(JSON.stringify({ [PART]: out, errors }));
 })().catch((err) => { console.error(err); process.exit(1); });

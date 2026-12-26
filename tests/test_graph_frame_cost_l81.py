@@ -11,12 +11,13 @@ from __future__ import annotations
 
 import re
 
-from tests.test_graph_label_budget_l65 import _function
+from tests.test_graph_label_budget_l65 import CANVAS, _function
 
 
 def test_a_frame_on_a_hidden_canvas_seats_the_names_and_paints_nothing() -> None:
     draw = _function("gcDraw")
-    unseen = re.search(r"const unseen = ([^;]+);", draw)
+    assert "const unseen = gcUnseen(s);" in draw
+    unseen = re.search(r"const gcUnseen = ([^;]+);", CANVAS)
     assert unseen, "the frame knows when nobody can see it"
     assert 's.canvas.style.opacity === "0"' in unseen.group(1) and "!s.paintMode" in unseen.group(1)
     # Reduced motion cuts the canvas in at once, so a hidden frame there may be seen for a frame.

@@ -5,7 +5,7 @@ from __future__ import annotations
 from fastapi import HTTPException
 from sqlalchemy.orm import Session
 
-from tessellate.api.schemas import EntryUpdate
+from tessellate.entry.schemas import EntryUpdate
 from tessellate.core.database import Entry
 from tessellate.entry import private_space, private_words
 

@@ -493,7 +493,7 @@
           ? `${state.step} (${Math.round((state.done_bytes / state.total_bytes) * 100)}%)`
           : state.step;
       }
-    });
+    }, checkForUpdate.last?.apply_tag);
     if (!ok) {
       // Failed (offline, GitHub unreachable, no asset), never leave the
       // button stuck disabled over a real network error someone can just
@@ -544,12 +544,15 @@
       return;
     }
     select.innerHTML = "";
+    select.dataset.current = result.current;
     for (const release of result.releases) {
       const option = document.createElement("option");
       option.value = release.tag;
-      option.textContent = release.tag === `v${result.current}` || release.version === result.current
-        ? `${release.name} (current)`
-        : release.name;
+      option.dataset.older = release.older ? "1" : "";
+      option.dataset.cannotOpen = release.cannot_open;
+      const mark = release.older ? (release.cannot_open ? " (older, cannot open this notebook)" : " (older)") : release.version === result.current ? " (current)" : "";
+      //: The tag first: it is what installs, and a release's name can say anything.
+      option.textContent = `${release.tag}${release.name === release.tag ? "" : `, ${release.name}`}${mark}`;
       select.appendChild(option);
     }
     select.classList.toggle("hidden", result.releases.length === 0);
@@ -563,10 +566,21 @@
     const status = $("update-version-status");
     const tag = select.value;
     if (!tag) return;
+    const { cannotOpen } = select.selectedOptions[0].dataset;
+    const older = Boolean(select.selectedOptions[0].dataset.older);
+    //: Not newer, the running version again included: only this press may ask for it.
+    const notNewer = older || tag === `v${select.dataset.current}`;
+    if (notNewer && cannotOpen) {
+      status.textContent = cannotOpen;
+      return;
+    }
     if (
       !(await confirmDialog(
-        `Download and install ${tag} now? Tessellate will close once the installer starts.`,
-        { confirmLabel: "Install" }
+        older
+          ? `Install the older ${tag}?\n\nYou have ${select.dataset.current}. Your notes stay, and features added since then will be missing. ` +
+              "Tessellate will close once the installer starts."
+          : `Download and install ${tag} now? Tessellate will close once the installer starts.`,
+        { confirmLabel: older ? "Install older version" : "Install" }
       ))
     ) {
       return;
@@ -577,7 +591,7 @@
       status.textContent = state.total_bytes
         ? `${state.step} (${Math.round((state.done_bytes / state.total_bytes) * 100)}%)`
         : state.step;
-    }, tag);
+    }, tag, notNewer);
     if (!ok) {
       button.disabled = false;
       select.disabled = false;

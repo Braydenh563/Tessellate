@@ -48,7 +48,7 @@
 /* What is not a count (disk used, words written) sits at the foot of the All dock's more menu: it was a line of its own
    between the dock and the chips, read once a month and in the way every day. */
 .library-overview:not(:empty) {
-  padding: var(--space-3);
+  padding: var(--space-3) var(--space-5); /* the rows' text column */
 }
 
 #library-empty-text {
@@ -158,8 +158,8 @@
 
 .library-card:hover,
 .library-card:focus-visible {
-  border-color: var(--accent);
-  background: var(--accent-soft);
+  border-color: var(--edge-hover);
+  background: var(--row-hover-bg);
 }
 
 .library-card {
@@ -527,7 +527,7 @@
 }
 
 /* The cards are dealt into columns once they are here: until then their placeholders stand in as many. */
-.library-grid[aria-busy="true"]:not(.library-list, .library-columns) {
+.library-grid[aria-busy="true"]:not(.library-list, .library-columns, .library-file-rows) {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(min(17rem, 100%), 1fr));
 }
@@ -610,18 +610,6 @@ body.scroll-top-visible .library-view-section {
     flex: 1 0 auto;
     flex-direction: column;
   }
-}
-
-/* The ring room (08-consistency.css) is padding with the same negative
-   margin, which only cancels when the box grows into the margin. A page's
-   children are `width: 100%` and centred (`.tab-page > *`), so the margin
-   never widened the section and every card in it sat `--ring-room` in from
-   the sub-tabs above (unslop 1103, 8: L20 / R1420 against L16 / R1424). The
-   width takes the room back; the ceiling grows with it. */
-.tab-page > .library-view-section,
-.tab-page > #library-view-whiteboard:not(.wb-fullscreen) {
-  width: calc(100% + 2 * var(--ring-room));
-  max-width: calc(var(--content-max) + 2 * var(--ring-room));
 }
 
 /* AI skills overrides the rule above rather than using it: reported "the ai
@@ -4892,10 +4880,10 @@ math .math-cancel:where(:not(.code-block pre, :is( .action-menu, .select-menu, .
 }
 
 .skill-card .skill-card-facts > :is(.chip, button).skill-fact:where(:not(.library-image-tile .chip:not(.chip.tag))) {
-  padding: 0 var(--space-2);
+  padding: 0 var(--space-1);
   border: none;
   border-radius: var(--radius-sm);
-  background: var(--chip-bg);
+  background: none;
   color: var(--muted);
   font-size: var(--text-sm);
   font-weight: 500;
@@ -5791,15 +5779,6 @@ mark.text-highlight-yellow { background: var(--warn-soft); }
   fill: var(--accent);
 }
 
-/* While placeholders are up the grid keeps the tile layout whichever kind is
-   chosen: a press on Files before the first answer flipped the six
-   placeholders from a grid to a column (a shift of 0.44). */
-.library-image-grid.library-file-rows[aria-busy="true"] {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(11rem, 1fr));
-  gap: var(--space-6);
-}
-
 .whiteboard-container.wb-space-pan > .wb-pan-shield {
   display: block;
   cursor: grab;
@@ -5824,8 +5803,8 @@ mark.text-highlight-yellow { background: var(--warn-soft); }
    is the group's own focus: a `:has()` here put every link's path in the `:has`
    invalidation set, so the drag's delete target showing restyled all of them
    (L-mindmap-31). Nothing inside a link's group takes focus. */
-#whiteboard-container[data-current-tool^="link-"] .sketch-group:hover .sketch-path,
-#whiteboard-container[data-current-tool^="link-"] .sketch-group:focus-visible .sketch-path {
+#whiteboard-container.wb-tool-links .sketch-group:hover .sketch-path,
+#whiteboard-container.wb-tool-links .sketch-group:focus-visible .sketch-path {
   stroke: var(--accent);
   cursor: crosshair;
 }
@@ -6275,23 +6254,10 @@ mark.text-highlight-yellow { background: var(--warn-soft); }
   font-weight: 600;
 }
 
-/* 11. A skill card (findings 15 to 17). The title was `--text-md`, the same
-       size as the description under it and smaller than the card titles
-       everywhere else in the Library; it is a card title now. "Built-in"
-       was a pill on every card, the same weight as the title beside it, for
-       a fact that is true of most of them: it is a small label in muted ink,
-       and "Yours" keeps the accent, since that is the one worth seeing. */
-.skill-card-title {
-  font-size: var(--text-body);
-}
-
-/* 13. A skill card's title is an `h3` inside a `.card`, so the eyebrow
-       recipe (`.card h3`) set it at 12px muted: measured 12px where the
-       title of every other Library card is 16px. (The Contents jump chips
-       this item also styled went with INBOX 496.) */
+/* An `h3` inside a `.card` is a small muted label (`.card h3`); a skill's is its name, at the one size a name has. */
 .skill-card .skill-card-title {
   color: var(--ink);
-  font-size: var(--text-body);
+  font-size: var(--text-lg);
   font-weight: 600;
   text-transform: none;
   letter-spacing: 0;
@@ -6309,6 +6275,7 @@ mark.text-highlight-yellow { background: var(--warn-soft); }
   flex-wrap: wrap;
   align-items: center;
   gap: var(--space-2);
+  margin-inline: calc(-1 * var(--space-1)); /* a fact's own padding, so its words start under the name */
 }
 /* Both margins were for a search box that sat on its own between two cards.
    It is in the Skills dock now, where `.dock`'s own gaps place it and
@@ -6516,12 +6483,12 @@ textarea.has-gutter {
    ring and a dashed preview line when it will be a cross-link. As specific as
    the link tool's own hover ring (above, the same shape of selector), and
    after it, so the cue is what the hovered topic shows. */
-#whiteboard-container[data-current-tool] .wb-object.wb-map-link-cue-branch {
+#whiteboard-container[data-current-tool] .wb-map-link-cue-branch.wb-object {
   outline: 2px solid var(--accent);
   outline-offset: 3px;
 }
 
-#whiteboard-container[data-current-tool] .wb-object.wb-map-link-cue-cross {
+#whiteboard-container[data-current-tool] .wb-map-link-cue-cross.wb-object {
   outline: 2px dashed var(--muted);
   outline-offset: 3px;
 }
@@ -6605,12 +6572,6 @@ textarea.has-gutter {
   display: flex;
 }
 
-/* Its menu beside Run is Run's height, not the 28px of a lone icon; never
-   under the touch floor, which is the larger of the two on a phone. */
-.skill-card-footer .skill-card-more > button {
-  min-width: max(var(--control-h-lg), var(--target-min));
-  min-height: max(var(--control-h-lg), var(--target-min));
-}
 
 /* **The fold on a picture card is a chip, not a bar** (INBOX 118: the
    full-width tinted disclosure "is the heaviest element on the card").
@@ -6736,6 +6697,10 @@ textarea.has-gutter {
 
 .doc-item.active .doc-item-button {
   background: var(--accent-soft);
+}
+
+.doc-item.active .doc-item-title {
+  color: var(--accent-text);
 }
 
 .doc-item-meta {
@@ -7005,7 +6970,7 @@ input.doc-title-input::placeholder {
 }
 #doc-bookmarks-wrap:has(> .doc-outline:empty) #doc-attach-bookmark:hover,
 #doc-bookmarks-wrap:has(> .doc-outline:empty) #doc-attach-bookmark:focus-visible {
-  color: var(--accent-text);
+  color: var(--ink);
   text-decoration: underline;
 }
 .doc-statusbar-fact {
@@ -7091,7 +7056,7 @@ input.doc-title-input::placeholder {
      sideways rather than growing the row and shifting the writing down. */
   white-space: nowrap;
 }
-.doc-crumbs-list li + li::before {
+.doc-crumbs-list li:nth-child(n + 2)::before {
   content: "\203A";
   color: var(--muted);
   opacity: 0.7;
@@ -7215,7 +7180,7 @@ input.doc-title-input::placeholder {
   white-space: nowrap;
   font-variant-numeric: tabular-nums;
 }
-.doc-focus-facts > span + span:not(:empty)::before {
+.doc-focus-facts > span:nth-child(n + 2):not(:empty)::before {
   content: "\00B7";
   margin-inline-end: var(--space-2);
 }
@@ -7616,7 +7581,7 @@ input.doc-title-input::placeholder {
 
 .doc-suggest-item:hover,
 .doc-suggest-item:focus-visible {
-  border-color: var(--accent);
+  border-color: var(--edge-hover);
   background: var(--chip-bg);
 }
 
@@ -7673,7 +7638,7 @@ input.doc-title-input::placeholder {
 @media (hover: hover) {
   .skill-card:hover,
   .skill-card:is(:focus-visible, :has(:focus-visible)) {
-    border-color: var(--accent);
+    border-color: var(--edge-hover);
   }
 }
 
@@ -8200,7 +8165,7 @@ Every other embed in this editor draws an *object* through the renderer
 .doc-diff-flow del.diff-removed {
   text-decoration: line-through;
 }
-.doc-diff-change > del + ins {
+.doc-diff-change > ins:nth-child(n + 2) {
   margin-inline-start: 0.2em;
 }
 .doc-diff-flow .doc-diff-flow-toggle {
@@ -8327,15 +8292,6 @@ Every other embed in this editor draws an *object* through the renderer
   padding-block: var(--space-2);
 }
 
-/* The chrome above the box (toolbar, fields, wrapped rows at 700) can still
-   push the commit row past the window, so it also sticks to the foot of the
-   scrolling page: Save is always reachable. */
-#capture .capture-commit-row {
-  position: sticky;
-  bottom: 0;
-  z-index: var(--layer-stuck);
-  padding-block: var(--space-2);
-}
 /* The guesses under Save (capture-guess.js). None while the note is private: it takes no guess, and they
    are back when it is not. Save sends only the ones that show (capture-save.js). */
 #capture-defaults::before {
@@ -9041,9 +8997,33 @@ Every other embed in this editor draws an *object* through the renderer
   color: var(--warn);
 }
 
-/* The card's ⋯ sits at the footer's far end, after Run and Edit. */
+/* The card's ⋯ ends the name's line and hangs into the card's own corner; Run and Edit come in before it, and the name shortens
+   for them on its one line, so nothing moves (DESIGN.md, "At rest"). */
 .skill-card-more {
-  margin-inline-start: auto;
+  margin-block: calc(-1 * var(--space-2));
+  margin-inline-end: calc(-1 * var(--space-2));
+}
+/* A finger's 44px ⋯ hangs half as far, so it stays a step clear of the description (gaps.js at 390: 2.6px). */
+@media (max-width: 599.98px) {
+  .skill-card-more {
+    margin-block: calc(-1 * var(--space-1));
+  }
+}
+.skill-card-quick {
+  flex: 0 0 auto;
+  margin-block: calc(-1 * var(--space-2));
+  white-space: nowrap;
+}
+.skill-card:not(:hover, :focus-within) .skill-card-quick {
+  inline-size: 0;
+  overflow: clip;
+}
+.skill-card-header > .skill-card-title {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .skills-workers-state {
@@ -9054,23 +9034,9 @@ Every other embed in this editor draws an *object* through the renderer
   margin-top: var(--space-6);
 }
 
-/* Beside a Run that cannot be pressed: the reason, quieter than the actions, and the way to the fix. */
-.skill-card-footer > .skill-card-gate:not(:hover, :focus-visible) {
+/* Where Run would be when it cannot be pressed: the reason, quieter than an action, and the way to the fix. */
+.skill-card-quick > button.skill-card-gate.ghost {
   color: var(--muted);
-}
-
-.skill-card-footer {
-  display: flex;
-  /* Run first and on the left. It is the reason the card exists, and a
-     primary action hiding in the bottom-right corner behind a secondary one
-     is the layout that made "Schedule" look like the main button. */
-  justify-content: flex-start;
-  gap: var(--space-3);
-  /* The card's own gap above the hairline, nothing added (INBOX 450:
-     "Never run" stood 16px over the line and 24px over Run). */
-  margin-top: 0;
-  padding-top: var(--space-3);
-  border-top: 1px solid var(--glass-border);
 }
 
 .log-detail {
@@ -9446,6 +9412,7 @@ Every other embed in this editor draws an *object* through the renderer
    enter selection and the update selection cannot each build one their own
    way. The link marker is a real button: it opens the page. */
 .wb-map-link {
+  position: relative;
   flex: 0 0 auto;
   display: inline-flex;
   align-items: center;
@@ -9459,7 +9426,7 @@ Every other embed in this editor draws an *object* through the renderer
 
 .wb-map-link:hover,
 .wb-map-link:focus-visible {
-  color: var(--accent-text);
+  color: var(--ink);
 }
 
 /* The mark of a note behind a topic (MINDMAP_PLAN.md decision 18): the link
@@ -9483,7 +9450,8 @@ Every other embed in this editor draws an *object* through the renderer
 .wb-map-note:focus-visible,
 .wb-map-audio:hover,
 .wb-map-audio:focus-visible {
-  color: var(--accent-text);
+  background: var(--ghost-btn-bg);
+  border-radius: var(--radius-sm);
 }
 
 .wb-map-note-peek .wb-map-note-text {
@@ -9517,7 +9485,8 @@ Every other embed in this editor draws an *object* through the renderer
 
 .wb-map-task:hover,
 .wb-map-task:focus-visible {
-  color: var(--accent-text);
+  background: var(--ghost-btn-bg);
+  border-radius: var(--radius-sm);
 }
 
 /* **A 24px target on a 16px mark** (L-world-class-899: the task box measured
@@ -9525,6 +9494,7 @@ Every other embed in this editor draws an *object* through the renderer
    the target is 25px and 24px (the reach cap is 6) and stops short of the
    topic's text, 8px (`--space-3`) away: a press on the words still edits them. */
 .wb-map-task::after,
+.wb-map-link::after,
 .wb-map-note::after {
   content: "";
   position: absolute;
@@ -9541,12 +9511,14 @@ Every other embed in this editor draws an *object* through the renderer
    area would lie over that mark's own glyph, the later topic painting on top.
    Under the cap neighbouring areas meet between the rows, each keeping a pitch. */
 .wb-map-task::after,
+.wb-map-link::after,
 .wb-map-note::after {
   inset: min(-4px, calc(50% - min(24px * var(--wb-inv-zoom), 96px) / 2));
 }
 
 @media (pointer: coarse) {
   .wb-map-task::after,
+  .wb-map-link::after,
   .wb-map-note::after {
     inset: min(-4px, calc(50% - min(44px * var(--wb-inv-zoom), 96px) / 2));
   }
@@ -10439,8 +10411,9 @@ Every other embed in this editor draws an *object* through the renderer
   flex-basis: 7em;
 }
 
+/* Part ink: the error ink alone was 4.18:1 on the dark board, 3.5:1 on a tint. */
 .wb-map-mark-due.is-past {
-  color: var(--error);
+  color: color-mix(in oklab, var(--error) 65%, var(--ink));
 }
 
 .wb-map-mark-progress {
@@ -10912,7 +10885,6 @@ button.ghost.doc-template-choice.wb-template-choice {
   padding: var(--space-2);
   border: 1px solid transparent;
   border-radius: var(--radius-md);
-  background: none;
   box-shadow: none;
 }
 
@@ -11064,7 +11036,7 @@ button.ghost.doc-template-choice.wb-template-choice {
 
   .library-card-tick:not(:checked):hover::after,
   .library-card-tick:not(:checked):is(:focus-visible, :has(:focus-visible))::after {
-    border-color: var(--accent);
+    border-color: var(--ghost-btn-border-hover);
     opacity: 1;
   }
 
@@ -12262,7 +12234,7 @@ sheet-host.doc-history-dialog {
   gap: var(--space-2);
 }
 
-.wb-board-menu .wb-menu-row > :first-child > .ph-lead {
+.wb-board-menu .wb-menu-row > :nth-child(1) > .ph-lead {
   flex: none;
   width: 1.25em;
   margin: 0;
@@ -12283,7 +12255,7 @@ sheet-host.doc-history-dialog {
 
 .wb-board-menu label.wb-menu-row:hover,
 .wb-board-menu label.wb-menu-row:is(:focus-visible, :has(:focus-visible)) {
-  background: var(--accent-soft);
+  background: var(--row-hover-bg);
 }
 
 .wb-board-menu .wb-menu-item > kbd,
@@ -13248,7 +13220,10 @@ sheet-host.doc-history-dialog {
 }
 
 .wb-selected .wb-table-grip:hover,
-.wb-selected .wb-table-grip:focus-visible,
+.wb-selected .wb-table-grip:focus-visible {
+  background: var(--ghost-btn-bg-hover);
+  border-radius: var(--radius-sm);
+}
 .wb-table-grip.is-dragging {
   background: color-mix(in srgb, var(--accent) 45%, transparent);
   border-radius: var(--radius-sm);
@@ -13537,7 +13512,9 @@ input[type="color"].wb-mixed {
 }
 
 .doc-table-grip:hover::before,
-.doc-table-grip:is(:focus-visible, :has(:focus-visible))::before,
+.doc-table-grip:is(:focus-visible, :has(:focus-visible))::before {
+  background: var(--ghost-btn-border-hover);
+}
 .doc-table-grip.is-source::before {
   background: var(--accent);
 }
@@ -13592,8 +13569,8 @@ input[type="color"].wb-mixed {
 
 .doc-table-add:hover,
 .doc-table-add:is(:focus-visible, :has(:focus-visible)) {
-  border-color: var(--accent);
-  color: var(--accent-text);
+  border-color: var(--ghost-btn-border-hover);
+  color: var(--ink);
 }
 
 .doc-table-grip-line {
@@ -13633,7 +13610,10 @@ input[type="color"].wb-mixed {
 }
 
 .doc-block-handle:hover,
-.doc-block-handle:is(:focus-visible, :has(:focus-visible)),
+.doc-block-handle:is(:focus-visible, :has(:focus-visible)) {
+  background: var(--ghost-btn-bg);
+  color: var(--ink);
+}
 .doc-block-handle.is-dragging {
   background: color-mix(in srgb, var(--accent) 14%, transparent);
   color: var(--accent-text);
@@ -15200,7 +15180,10 @@ textarea.field-lines,
    the board less the panel and the rail (it wraps, its own recipe), and the
    panel's foot clears the cluster. */
 @media (min-width: 600px) {
-  #wb-canvas-view:has(> #wb-format:not(.hidden)) > #wb-context {
+  /* `:has()` asked of the bar, never of `#wb-canvas-view`: the browser keeps one
+     list of what any `:has()` can change, so asked of the board, a tool's button
+     lighting up styled all 1,300 things on a 250-topic map again. */
+  #wb-canvas-view > #wb-context:has(~ #wb-format:not(.hidden)) {
     max-width: max(12rem, calc(100% - 18.5rem - 5rem));
   }
 }
@@ -15793,7 +15776,7 @@ textarea.field-lines,
   background: color-mix(in srgb, var(--accent) 8%, var(--modal-bg));
 }
 .wb-map-collapse:is(:hover, :focus-visible)::before {
-  background: color-mix(in srgb, var(--accent) 18%, var(--modal-bg));
+  background: color-mix(in srgb, var(--ink) 14%, var(--modal-bg));
 }
 .wb-map-down .wb-map-collapse {
   right: auto;
@@ -15807,6 +15790,136 @@ textarea.field-lines,
   right: auto;
   left: calc(100% + var(--space-1));
   transform-origin: 0 100%;
+}
+
+/* **The calm look** (MINDMAP_PLAN decision 49; the owner, 2026-12-26: "it is just messy"): a map given no look. Every
+   topic was the same outlined, shadowed 200px box with a control on its edge, so nothing led and nothing rested. Here
+   size, weight and one fill carry the rank: the centre solid, a main branch tinted, everything deeper words on a line,
+   as wide as those words (`wbMapNodeSize.css`). No outline and no shadow unless somebody chose one. */
+.wb-map-node[data-look="calm"] {
+  min-height: 0;
+  padding: var(--space-2) var(--space-3);
+  box-shadow: none;
+}
+.wb-map-node[data-look="calm"][data-level="1"] {
+  padding: var(--space-4);
+}
+.wb-map-node[data-look="calm"][data-level="0"] {
+  padding: var(--space-6);
+}
+/* Transparent, not gone: the box keeps its size, and forced colours still draw it. */
+.wb-map-node[data-look="calm"]:is(.wb-map-filled, .wb-map-solid):not([data-spine], .wb-map-core) {
+  border-color: transparent;
+}
+.wb-map-node[data-look="calm"][data-shape="none"]:is(:hover, :focus-visible, :has(:focus-visible)) {
+  background: color-mix(in srgb, var(--ink) 6%, transparent);
+}
+/* A pin says so when its topic is in hand; dashes on every topic ever dragged were most of a worked map's outlines. */
+.wb-map-node[data-look="calm"].wb-map-pinned:is(:hover, :focus-visible, :has(:focus-visible), .wb-selected) {
+  border-color: var(--wb-branch-edge);
+}
+.wb-map-node[data-look="calm"].wb-map-bold .wb-map-text {
+  font-weight: 600;
+}
+/* What a topic carries comes after its name, one size, in the quiet ink: the name is what is read down a branch. */
+.wb-map-node[data-look="calm"] .wb-map-node-body {
+  flex-wrap: nowrap;
+  gap: var(--space-2);
+}
+/* The widest is the words' own, so a date beside a name does not break the name. A sized topic is its box. */
+.wb-map-node[data-look="calm"] .wb-map-node-body .wb-map-text {
+  flex: 0 1 auto;
+  max-width: 15rem;
+}
+.wb-map-node[data-look="calm"][data-level="0"] .wb-map-node-body .wb-map-text {
+  max-width: 18rem;
+}
+.wb-map-node[data-look="calm"][data-sized] .wb-map-node-body .wb-map-text {
+  flex: 1 1 auto;
+  max-width: none;
+}
+.wb-map-node[data-look="calm"] .wb-map-progress,
+.wb-map-node[data-look="calm"] .wb-map-markers,
+.wb-map-node[data-look="calm"] .wb-map-note,
+.wb-map-node[data-look="calm"] .wb-map-link {
+  order: 1;
+  font-size: var(--text-sm);
+}
+.wb-map-node[data-look="calm"] .wb-map-markers,
+.wb-map-node[data-look="calm"] .wb-map-mark-due {
+  color: inherit;
+}
+.wb-map-node[data-look="calm"] .wb-map-mark-due,
+.wb-map-node[data-look="calm"] .wb-map-mark-priority {
+  font-size: 1em;
+  font-weight: 400;
+  white-space: nowrap;
+}
+.wb-map-node[data-look="calm"][data-shape="none"] .wb-map-mark-due:not(.is-past) {
+  color: var(--muted);
+}
+.wb-map-node[data-look="calm"][data-shape="none"] .wb-map-mark-due.is-past {
+  color: color-mix(in oklab, var(--error) 65%, var(--ink));
+}
+/* **One fold control, and only when it says something**: the chevron waits for the pointer, the keyboard or the
+   selection; a folded branch shows its count at the end of its line, and that is the button that opens it. A slide
+   keeps its dots (above). */
+.wb-map-node[data-look="calm"]:where(:not(.wb-presenting *)) > .wb-map-collapse {
+  visibility: hidden;
+}
+.wb-map-node[data-look="calm"]:is(:hover, .wb-selected, :focus-within) > .wb-map-collapse {
+  visibility: visible;
+}
+/* The 4px between the topic and its chevron belongs to both, or the pointer loses the chevron on the way to it. */
+@media (pointer: fine) {
+  .wb-map-node[data-look="calm"] > .wb-map-collapse::after {
+    content: "";
+    position: absolute;
+    inset: calc(var(--space-2) * -1);
+    z-index: -2;
+  }
+}
+.wb-map-node[data-look="calm"].wb-map-collapsed > .wb-map-collapse {
+  display: none;
+}
+.wb-map-node[data-look=calm] > .wb-map-count {
+  top: 50%;
+  translate: 0 -50%;
+  /* 24px on screen down to 60%, where two folded neighbours (a 40px pitch) would meet. */
+  transform: scale(clamp(1, var(--wb-inv-zoom), 1.66));
+  transform-origin: 0 50%;
+  border: 1px solid var(--wb-branch-edge);
+  background: var(--modal-bg-opaque);
+  color: var(--ink);
+}
+/* A finger's reach: 44px across, and up and down no further than 40 board pixels, where the next folded row's begins. */
+@media (pointer: coarse) {
+  .wb-map-node[data-look=calm] > .wb-map-count::after {
+    content: "";
+    position: absolute;
+    inset: calc(max(0px, min(var(--target-min) * var(--wb-inv-zoom), 40px) / clamp(1, var(--wb-inv-zoom), 1.66) - 24px) / -2)
+      calc(max(0px, var(--target-min) * var(--wb-inv-zoom) / clamp(1, var(--wb-inv-zoom), 1.66) - 24px) * -1)
+      calc(max(0px, min(var(--target-min) * var(--wb-inv-zoom), 40px) / clamp(1, var(--wb-inv-zoom), 1.66) - 24px) / -2) 0;
+  }
+}
+.wb-map-down .wb-map-node[data-look=calm] > .wb-map-count {
+  top: calc(100% + var(--space-1));
+  left: 50%;
+  translate: -50% 0;
+  transform-origin: 50% 0;
+}
+/* A topic drawn leftward from its parent keeps its fold on its far side and its adds on the near one: both had the
+   right, where its own line comes in. */
+.wb-map-node-mirrored:is(.wb-map-node) > .wb-map-collapse,
+.wb-map-node-mirrored:is(.wb-map-node) > .wb-map-count {
+  left: auto;
+  right: calc(100% + var(--space-1));
+  transform-origin: 100% 50%;
+}
+:is(#whiteboard-container, .wb-embed) .wb-map-node-mirrored > .wb-map-actions {
+  right: auto;
+  left: calc(100% + var(--space-1) + var(--space-1) * var(--wb-inv-zoom));
+  transform-origin: 0 50%;
 }
 
 /* **The tools sheet names its tiles** (U21): the icon over its word, the word
@@ -15939,7 +16052,7 @@ textarea.field-lines,
 .doc-comment-item:hover .doc-comment-action,
 .doc-comment-action:focus-visible,
 .doc-comment-item:is(:focus-visible, :has(:focus-visible)) .doc-comment-action {
-  color: var(--accent-text);
+  color: var(--ink);
 }
 /* A section of remarks is taller than a row of them, and it is the one in this
    stack whose content is prose, so it is the one that has to be allowed to
@@ -17097,8 +17210,7 @@ textarea.field-lines,
    cannot tint it. */
 @media (hover: hover) {
   .wb-map-radial .wb-map-radial-slot:hover {
-    background: color-mix(in srgb, var(--accent) 16%, var(--modal-bg-opaque));
-    color: var(--accent-text);
+    background: color-mix(in srgb, var(--ink) 10%, var(--modal-bg-opaque));
   }
 }
 .wb-map-radial .wb-map-radial-slot:focus-visible {
@@ -17437,7 +17549,7 @@ textarea.field-lines,
   /* The stuck band stands off the scroller's top: flush with it, the dock's own top border was cut and the bar read
      as sliced rather than floating (the owner, 2026-12-22). The selection bars take the same inset, so they still cover it. */
   .library-view-section {
-    --selectbar-top: var(--space-3);
+    --selectbar-top: var(--ring-room);
   }
   .library-view-section .dock[data-dock-name^="library"] {
     position: sticky;
@@ -17784,8 +17896,8 @@ textarea.field-lines,
 
 #library-docs-list.library-docs-cards .doc-list-item:hover,
 #library-docs-list.library-docs-cards .doc-list-item:is(:focus-visible, :has(:focus-visible)) {
-  border-color: var(--accent);
-  background: var(--accent-soft);
+  border-color: var(--edge-hover);
+  background: var(--row-hover-bg);
 }
 
 #library-docs-list.library-docs-cards .doc-list-top {
@@ -18102,7 +18214,7 @@ button.library-image-text {
 
 button.library-image-text:is(:hover, :focus-visible) {
   background: var(--modal-bg-opaque);
-  color: var(--accent-text);
+  color: var(--ink);
 }
 
 /* Drawn small so it covers little of the picture; the finger's target is the full size. */
@@ -18496,8 +18608,16 @@ button.library-image-text:is(:hover, :focus-visible) {
   #tab-library .dock[data-dock-name^="library"] > .dock-find {
     flex-basis: 100%;
   }
-  .library-view-section:has(> .dock-fab) {
+  /* Inside the card, so a short page's card still reaches the foot (it stood 49px up; DESIGN.md, "Page anatomy" 3). */
+  .library-view-section > section.card,
+  #wb-boards-landing > section.card {
     padding-bottom: calc(var(--target-min) + 2 * var(--space-5));
+  }
+  /* That room clears the back-to-top button too, so its own (above) is not added to it. */
+  body.scroll-top-visible .library-view-section {
+    padding-bottom: var(--ring-room);
+  }
+  .library-view-section:has(> .dock-fab) {
     scroll-padding-bottom: calc(var(--target-min) + var(--space-5) + var(--space-3));
   }
   /* An open board shares the section with its list, so the list's New would
@@ -18545,6 +18665,11 @@ button.library-image-text:is(:hover, :focus-visible) {
 .file-pane-coming {
   display: none;
 }
+/* As tall as the window leaves it, so the hairline runs the page and not the words: the pane and its placeholder. */
+.file-pane:not(.hidden),
+.library-file-rows ~ .file-pane-coming {
+  height: max(24rem, calc(100dvh - 17rem));
+}
 /* The Files list beside its preview pane (file-preview.js), in a wide window with a pointer: a row was 1,900px from its name
    to its actions. The pane's column is kept from the first paint, so nothing moves when it arrives. */
 @media (min-width: 1100px) and (hover: hover) {
@@ -18557,9 +18682,9 @@ button.library-image-text:is(:hover, :focus-visible) {
   .has-file-pane > :not(.library-file-rows, .file-pane, .file-pane-coming) {
     grid-column: 1 / -1;
   }
-  .library-file-rows ~ .file-pane-coming {
+  /* Nothing filed, nothing to preview: its empty state has the page, where the outline had pushed it 333px down. */
+  .library-file-rows ~ .file-pane-coming:not(:has(~ .empty-state:not(.hidden))) {
     display: block;
-    height: 60vh;
     margin: 0;
   }
 }
@@ -18687,6 +18812,8 @@ button.library-image-text:is(:hover, :focus-visible) {
   margin-inline: 0.2em;
 }
 .contents-row .contents-label {
+  font-size: var(--text-lg);
+  font-weight: 500;
   display: -webkit-box;
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 2;
@@ -18762,8 +18889,9 @@ button.library-image-text:is(:hover, :focus-visible) {
 }
 
 /* The cards' recipe above for a row of a long list beside its page: two thousand bookmarks laid out at once held the
-   page for 1.5 s. A row's own height is kept once drawn; the one holding focus or an open menu is never contained. */
-.beside-list > ul > li:not(:focus-within) {
+   page for 1.5 s. A row's own height is kept once drawn; the one holding focus or an open menu is never contained, nor is
+   the empty state that stands alone there: guessed at a row's height, it came back 120px tall and grew to 223. */
+.beside-list > ul > li:not(:focus-within, .empty-state) {
   content-visibility: auto;
   contain-intrinsic-size: auto 3.5rem;
 }
@@ -18811,4 +18939,13 @@ button.library-image-text:is(:hover, :focus-visible) {
   margin: var(--space-3) var(--space-2) var(--space-1);
   font-size: var(--text-sm);
   color: var(--muted);
+}
+
+/* A fact the same on every row is not drawn (`rowActions.sameOnEvery`, sheets-selects.js; DESIGN.md, "At rest"). */
+[data-same-fact] .library-card-when,
+[data-same-fact] .doc-list-when,
+[data-same-fact] .library-file-when,
+[data-same-fact] .library-image-age,
+[data-same-fact] .library-image-age + .library-file-meta-sep {
+  display: none;
 }

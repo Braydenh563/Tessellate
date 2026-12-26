@@ -153,10 +153,12 @@
 }
 
 .csv-grid-grip:hover,
-.csv-grid-grip:focus-visible,
+.csv-grid-grip:focus-visible {
+  background: var(--ghost-btn-border-hover);
+  outline: none;
+}
 .csv-grid-grip.dragging {
   background: var(--accent);
-  outline: none;
 }
 
 /* A phone: the buttons are icons (their titles name them), so the bar stays one row, and a cell is a touch target. */

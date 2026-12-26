@@ -21,7 +21,9 @@ ROOT = Path(__file__).resolve().parents[1]
 QUIET = ("turning", "moon", "faces", "leaf", "windows", "year")
 PLACES = ("home", "sky", "meadow", "pond")
 LOOKS = [f"{','.join(ids)}:{mode}" for ids in (QUIET, PLACES) for mode in ("dark", "light")]
-PARTS = ("choices", "quiet", *LOOKS)
+#: These read a clock, so each has the machine to itself: beside three other browsers the moon took twice as long.
+TIMED = ("quiet", "apart")
+TOGETHER = ("choices", *LOOKS)
 
 pytestmark = pytest.mark.skipif(not shutil.which("node"), reason="needs node")
 
@@ -52,7 +54,8 @@ def live(tmp_path_factory: pytest.TempPathFactory) -> dict:
 
         found: dict = {"errors": []}
         with ThreadPoolExecutor(3) as pool:
-            for part, done in zip(PARTS, pool.map(run, PARTS), strict=True):
+            parts = [*((part, run(part)) for part in TIMED), *zip(TOGETHER, pool.map(run, TOGETHER), strict=True)]
+            for part, done in parts:
                 if "Executable doesn't exist" in done.stderr or "Cannot find module" in done.stderr:
                     pytest.skip("needs playwright and its browser")
                 assert done.returncode == 0, f"{part}: {done.stderr[-2000:]}"
@@ -109,6 +112,20 @@ def test_a_battery_saver_behind_the_page_costs_next_to_nothing(live: dict) -> No
     assert {k: v for k, v in seen.items() if v["frames"] or v["perSecond"] > 2 or v["runs"] > {"windows": 240, "leaf": 60}.get(k, 11)} == {}
     #: Not looked at, only the minute goes on; stopped, nothing is left waiting.
     assert {k: v for k, v in seen.items() if v["asleep"] > 11 or v["left"]} == {}
+
+
+def test_a_place_is_drawn_in_a_thread_of_its_own(live: dict) -> None:
+    """L-general-5704, 5705: built on the page it froze it for up to 3.5 s, and moving behind it Lake took 904 ms of
+    every second of the page's own thread at 1440x900 without a graphics card."""
+    seen = live["apart"]
+    for name in ("lake", "pond"):
+        one = seen[name]
+        assert one["seen"] and one["moves"] and one["threads"] == 1 and one["drawn"], (name, one)
+        assert one["load"] < 0.3, (name, one)
+    assert seen["blur"] == [True, True]  # it rests while the window is not looked at, and goes on after
+    assert seen["sizes"] == [[1200, 800]]
+    assert seen["stopped"] == 0
+    assert seen["without"] == [True, 0]
 
 
 def test_a_change_shows_each_once_before_any_again(live: dict) -> None:

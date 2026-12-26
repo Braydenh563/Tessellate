@@ -289,47 +289,17 @@ async function renderBookmarksWidget(body) {
   body.appendChild(ul);
 }
 
-//: A markdown task line: `- [ ]` / `* [x]` / `1. [ ]`, with the loose leading
-//: whitespace real notes actually contain. Deliberately anchored per line
-//: with `m` rather than scanning the whole body, so an indented sub-task
-//: counts and a literal "[ ]" mid-sentence does not.
-const DASH_OPEN_TASK = /^[ \t]*(?:[-*+]|\d+[.)])[ \t]+\[[ \t]\]/gm;
-const DASH_DONE_TASK = /^[ \t]*(?:[-*+]|\d+[.)])[ \t]+\[[xX]\]/gm;
-
+//: Closest to finished first: a list with one box left is the one worth showing, not the one barely started.
 async function renderUnfinishedWidget(body) {
-  const entries = await dashEntries();
-  const withTasks = [];
-  for (const entry of entries) {
-    //: A list row holds a note's first 300 characters (INBOX 1525), so the server's counts of the whole text come first.
-    const content = entry.content || "";
-    if (entry.tasks_open == null && !content.includes("[")) continue; // cheap reject before two regexes
-    // `lastIndex` is shared state on a `g` regex, so these must be reset per
-    // note or every second note silently scores zero, the classic one.
-    DASH_OPEN_TASK.lastIndex = 0;
-    DASH_DONE_TASK.lastIndex = 0;
-    const open = entry.tasks_open ?? (content.match(DASH_OPEN_TASK) || []).length;
-    if (!open) continue;
-    const done = entry.tasks_done ?? (content.match(DASH_DONE_TASK) || []).length;
-    withTasks.push({ entry, open, done });
-  }
-  if (!withTasks.length) {
+  const rows = (await dashFigures()).all.unfinished?.rows || [];
+  if (!rows.length) {
     dashEmpty(body, "Nothing outstanding. Checklists you write as “- [ ] something” appear here until they are ticked.", { label: "ph:plus New note", run: "capture" });
     return;
   }
-  // Closest to finished first: a list with one box left is the one worth
-  // showing, not the one someone has barely started.
-  withTasks.sort((a, b) => a.open - b.open || b.done - a.done);
   const ul = document.createElement("ul");
   ul.className = "dash-list";
-  for (const row of withTasks.slice(0, 6)) {
-    const first = noteNamePlain(row.entry.content) || "Untitled note";
-    const total = row.open + row.done;
-    dashActionRow(ul, {
-      title: first.replace(/^#{1,6}\s+/, "").slice(0, 70),
-      meta: `${row.open} left of ${total}`,
-      hint: "Open this note",
-      onOpen: () => flashEntry(row.entry.id),
-    });
+  for (const { id, title, side } of rows.slice(0, 6)) {
+    dashActionRow(ul, { title: title.slice(0, 70), meta: side, hint: "Open this note", onOpen: () => flashEntry(id) });
   }
   body.appendChild(ul);
 }
@@ -517,65 +487,20 @@ function renderOnThisDayWidget(body) {
 //:
 //: A fortnight rather than a week: seven bars cannot show a trend, and a month
 //: of bars in a widget column is a picket fence.
-const DASH_PACE_DAYS = 14;
-
-function renderPaceWidget(body) {
-  const entries = typeof allEntries !== "undefined" ? allEntries : [];
-  const days = [];
-  const now = new Date();
-  for (let back = DASH_PACE_DAYS - 1; back >= 0; back -= 1) {
-    const at = new Date(now);
-    at.setDate(now.getDate() - back);
-    at.setHours(0, 0, 0, 0);
-    days.push({ at, words: 0 });
-  }
-  const first = days[0].at.getTime();
-  for (const entry of entries) {
-    const at = new Date(entry.created_at);
-    if (Number.isNaN(at.getTime()) || at.getTime() < first) continue;
-    const index = Math.floor((at.setHours(0, 0, 0, 0) - first) / 86400000);
-    if (index < 0 || index >= days.length) continue;
-    days[index].words += entry.word_count ?? wordCount(entry.content);
-  }
-  const total = days.reduce((sum, day) => sum + day.words, 0);
-  if (!total) {
+async function renderPaceWidget(body) {
+  const { words, words_day: daily, best_day: best, "words-day": days } = (await dashFigures()).fortnight;
+  if (!words) {
     return dashEmpty(body, "No words yet this fortnight. Anything you write today shows up here.", { label: "ph:plus New note", run: "capture" });
   }
-  const peak = Math.max(...days.map((day) => day.words), 1);
-
   const headline = document.createElement("p");
   headline.className = "dash-pace-total";
   const strong = document.createElement("strong");
-  strong.textContent = total.toLocaleString();
-  headline.append(strong, ` words in ${DASH_PACE_DAYS} days · ${Math.round(total / DASH_PACE_DAYS).toLocaleString()} a day`);
-  body.appendChild(headline);
-
-  const chart = document.createElement("div");
-  chart.className = "dash-pace-chart";
-  chart.setAttribute("role", "img");
-  chart.setAttribute(
-    "aria-label",
-    `Words written each day: ${days.map((d) => `${d.at.toLocaleDateString(undefined, { weekday: "short" })} ${d.words}`).join(", ")}`
-  );
-  for (const day of days) {
-    const column = document.createElement("div");
-    column.className = "dash-pace-bar";
-    //: A custom property rather than an inline `style` attribute, which this
-    //: app's CSP refuses: the same rule the Loose ends meter follows.
-    column.style.setProperty("--dash-pace-height", `${Math.round((day.words / peak) * 100)}%`);
-    column.title = `${clockOptions.day(day.at, { weekday: "long", day: "numeric", month: "short" })}: ${day.words.toLocaleString()} word${day.words === 1 ? "" : "s"}`;
-    //: Today is marked, so the row reads as ending *now* rather than as an
-    //: undated fortnight.
-    if (day.at.toDateString() === new Date().toDateString()) column.classList.add("is-today");
-    chart.appendChild(column);
-  }
-  body.appendChild(chart);
-
+  strong.textContent = words.value.toLocaleString();
+  headline.append(strong, ` ${words.value === 1 ? "word" : "words"} in ${nounCount(days.rows.length, "day")} · ${daily.value.toLocaleString()} a day`);
   const caption = document.createElement("p");
   caption.className = "muted dash-pace-caption";
-  const best = days.reduce((a, b) => (b.words > a.words ? b : a));
-  caption.textContent = `Best day: ${best.at.toLocaleDateString(undefined, { weekday: "long" })}, ${best.words.toLocaleString()} words`;
-  body.appendChild(caption);
+  caption.textContent = `Best day: ${new Date(`${best.day}T12:00:00`).toLocaleDateString(undefined, { weekday: "long" })}, ${nounCount(best.value, "word")}`;
+  body.append(headline, dashDayBars(days.rows, "word", "Words written each day"), caption, dashStatsButton("pace-statistics"));
 }
 
 //: After the app has painted: the agent log stream, then the wheel-scroll wiring

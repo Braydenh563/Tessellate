@@ -7,8 +7,8 @@
 //           active tab no bolder than the rest; the logo tile at most 28px;
 //           Quit (power) quieter than the other header icons
 //   bottom  the counts quiet (muted, no edge, no fill); Agent, Guide and
-//           Find icon-only with a title and an aria-label; Commands the one
-//           worded doorway; the AI mark explained (a title); back, forward,
+//           Find icon-only with a title and an aria-label (all but Find in the ⋯: statusmore.js);
+//           the AI mark explained (a title); back, forward,
 //           history, undo and redo one group, no divider inside it, a step of
 //           at most 16px between the pairs
 //

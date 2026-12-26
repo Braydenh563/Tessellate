@@ -63,7 +63,7 @@ def test_cut_without_pyav_refuses_other_containers(tmp_path, monkeypatch):
     monkeypatch.setattr(recording_trim, "available", lambda: False)
     path = tmp_path / "a.webm"
     path.write_bytes(b"\x1a\x45\xdf\xa3" + b"\x00" * 40)
-    with pytest.raises(recording_trim.TrimError, match="voice"):
+    with pytest.raises(recording_trim.TrimError, match="Voice notes package"):
         recording_trim.cut(path, 0, 1000)
 
 

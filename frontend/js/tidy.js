@@ -51,6 +51,7 @@
     if (!count || !button) return;
     count.textContent = body.total > 99 ? "99+" : body.total ? String(body.total) : "";
     count.hidden = !body.total;
+    prefs.set("tidyCount", count.textContent); //: on the button from the next first frame (wiring.js)
     const words = body.total ? `Tidy, ${count.textContent} ${body.total === 1 ? "thing" : "things"} to look at` : "Tidy";
     button.setAttribute("aria-label", words);
     button.title = body.total
@@ -742,7 +743,7 @@
   }
 
   //: The count is on the Notes dock, so it is read when Notes is first shown (L-general-516).
-  onSurface("notes", () => { tidyWatchList(); revealTab.onFirst("notes", () => tidyBadge(true)); });
+  onSurface("notes", () => { tidyWatchList(); revealTab.onFirst("notes", () => pageArrives.soon($("notes-tidy"), tidyBadge(true))); });
 
   //: The file's whole surface: what other files and the stand-ins call (ranked row 37a).
   Object.assign(window, { openTidySheet });

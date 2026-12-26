@@ -545,6 +545,11 @@ button.ghost.disclosure-row.calc-log-toggle {
   white-space: nowrap;
 }
 
+/* The past sum is the row itself, so its ground is the pointer's. */
+button.ghost.quiet.calc-again:not(:hover, :focus-visible) {
+  background: none;
+}
+
 .calc-history li > .icon-only {
   flex: none;
 }
@@ -678,6 +683,13 @@ button.ghost.disclosure-row.calc-log-toggle {
   margin-inline-start: var(--space-1);
 }
 
+/* What a model's answer drew on (L-general-3110), after its name: whole, since it is the shorter of the two. */
+:is(.msg-role, .answer-head) > .reply-from {
+  flex: none;
+  margin-inline-start: var(--space-1);
+  text-transform: none;
+}
+
 /* The badge no model wrote is a button (INBOX 1344): it keeps the chip's
    look and opens its `data-help-for` popover. */
 button.reply-by {
@@ -779,7 +791,7 @@ button.reply-by.chip.item-label {
   overflow-wrap: anywhere;
 }
 
-.record-meta > * + *::before {
+.record-meta > :nth-child(n + 2)::before {
   content: "\00b7";
   margin-inline: var(--space-2);
 }
@@ -928,7 +940,7 @@ button.reply-by.chip.item-label {
 
 .answer-grounding-chip:is(:hover, :focus-visible),
 .answer-grounding-item:has(> .answer-grounding-chip:is(:hover, :focus-visible)) {
-  color: var(--accent-text);
+  text-decoration: underline;
 }
 
 .answer-grounding-chip .note-label-prefix {
@@ -975,7 +987,7 @@ button.answer-grounding-thumb {
 
 button.answer-grounding-thumb:hover,
 button.answer-grounding-thumb:is(:focus-visible, :has(:focus-visible)) {
-  border-color: var(--accent);
+  border-color: var(--edge-hover);
 }
 
 /* A finger's target, not a pointer's (DESIGN.md, "Hit targets"). */

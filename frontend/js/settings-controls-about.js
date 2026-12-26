@@ -282,7 +282,7 @@
       const facts = aboutFacts(aboutHealth);
       aboutFactsNow = facts;
       for (const [name, value] of facts) $(ABOUT_FACT_IDS[name]).textContent = value;
-      if (folder) $("about-data").textContent = `${folder}. ${$("about-data").textContent}`;
+      if (folder) $("about-data").textContent = `${folder}\n${$("about-data").textContent}`;
       //: One Try again for every "Not available right now" the one read left; inside `fill`, which rewrites the tiles.
       if (!aboutHealth) $("about-version").append(" ", smallButton("ph:arrow-clockwise Try again", "Read this copy's details again", () => refreshAboutPane()));
     };

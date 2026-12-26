@@ -144,6 +144,11 @@
      "source": "https://github.com/steveruizok/perfect-freehand"
     },
     {
+     "name": "noble-ciphers",
+     "licence": "MIT",
+     "source": "https://github.com/paulmillr/noble-ciphers"
+    },
+    {
      "name": "Mammoth",
      "licence": "BSD-2-Clause",
      "source": "https://github.com/mwilliamson/mammoth.js"

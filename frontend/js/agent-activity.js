@@ -388,6 +388,17 @@
     nudgeAgentMonitorIdle();
   }
 
+  //: The agent's own button comes out of the bar's ⋯ while a run is going or a question in its window waits. palette.js calls
+  //: it (`ActivityKit.statusItem`) as an answer starts and ends there and as a question is settled.
+  function syncAgentDoor() {
+    const { dataset } = $("status-agent");
+    const live = document.querySelector("#command-palette-overlay .tool-confirm[data-pending-act]") ? "waiting" : ActivityKit.answering || agentRuns.some((run) => run.state === "running" && !run.quiet) ? "running" : "";
+    if ((dataset.live || "") === live) return;
+    dataset.live = live;
+    if (!live) delete dataset.live;
+    renderStatusBar();
+  }
+
   //: The way back in. See index.html for why it exists: log lines no longer open
   //: this panel, so without a control naming it, a finished run would be
   //: unreachable the moment the panel timed out.
@@ -395,6 +406,7 @@
     //: Every start and end of a run passes here: the app's mark lifts its
     //: cells while one is running (phone-shell.js).
     syncEmblemBusy();
+    syncAgentDoor();
     const button = $("status-activity");
     if (!button) return;
     const asked = agentRuns.filter((run) => !run.quiet);
