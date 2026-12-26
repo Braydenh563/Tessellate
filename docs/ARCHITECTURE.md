@@ -1638,6 +1638,15 @@ focused element's `offsetParent`) catches far more than a screenshot.
    never hides; miss the third and it is unreachable.
 12. **The desk frames' canvas is wider than before** (masculine 289x304, feminine 275x298, was 263x302 and 263x299), so the centred crop and the wave swing's reach changed, and the window size at 100 percent follows it. Not verified on a real Windows desktop: PNG crops and targeted pytest only. (git history: deskframes-1108.md)
 
+**A lazy file as a real ES module** (L-general-3708; `edit-conflict.js` is the first). No build step. To do the next one:
+1. Pick a leaf: alone in its `LAZY_MODULES` bundle (`import()` is not ordered with classic tags), reached only through
+   its `LAZY_ENTRY_POINTS` stand-ins or after `ensureModule`, and no other file uses a name of its it does not export.
+2. Take the closure wrapper off, `export` what the closure's foot put on `window`, and add the file to
+   `lazyScript.modules` (lazy-entries.js). Classic globals are still readable from it; it runs in strict mode.
+3. No static `import`: the specifier would carry no stamp, so a cached old file could meet a new one. Use
+   `await import("/js/x.js" + lazyAssetStamp("/js/x.js"))`, and put its exports to use from the value returned.
+4. `tests/test_es_modules_3708.py` holds these; `tests/_js_scope.py` reads a module's exports as its globals.
+
 ## 11. Configuration
 
 A few knobs, all optional, via the environment or `.env` (copy from
