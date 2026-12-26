@@ -20,7 +20,7 @@ from tessellate.ai.query_say import Said
 FIGURES = frozenset({"count", "days", "sum", "average", "median"})
 
 
-_NOT_ROWS = re.compile(r"^what (?:i )?(?:have|do|did) (?:i )?(?:not|never) (?:been )?us(?:ed?|ing)\b|^how (?:do|can|could|would|should) (?:i|you)\b|^how to\b|^how long(?: is (?:it|that))? (?:altogether|in (?:total|all))$|\bhow many (?:new|old|recent|latest|total) notes\b|\bpages (?:did|have) i read\b|^how much (?:is|was|are|were|does|do|did|will) (?!.*\b(?:space|storage|room|audio|time)\b)|\bhow many times (?:have|did|do) i (?:ever )?(?:mention|write|wr[io]te|say|talk)\w*\b|\b(?:in a row|consecutive(?:ly)?|streaks?)\b|^(?:open|show|read|close)(?: me)? (?:it|this|that|them)$")
+_NOT_ROWS = re.compile(r"\b(?:how many|number of) (?:check ?lists\b|notes (?:are|have) (?:a )?check ?lists?\b)|^what (?:i )?(?:have|do|did) (?:i )?(?:not|never) (?:been )?us(?:ed?|ing)\b|^how (?:do|can|could|would|should) (?:i|you)\b|^how to\b|^how long(?: is (?:it|that))? (?:altogether|in (?:total|all))$|\bhow many (?:new|old|recent|latest|total) notes\b|\bpages (?:did|have) i read\b|^how much (?:is|was|are|were|does|do|did|will) (?!.*\b(?:space|storage|room|audio|time)\b)|\bhow many times (?:have|did|do) i (?:ever )?(?:mention|write|wr[io]te|say|talk)\w*\b|\b(?:in a row|consecutive(?:ly)?|streaks?)\b|^(?:open|show|read|close)(?: me)? (?:it|this|that|them)$")
 
 
 #: The thing on the screen, which the caller knows and this reader does not.

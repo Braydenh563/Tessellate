@@ -74,15 +74,24 @@ def _measured(held: object, c: Cond) -> bool:
     return {"over": got > want, "under": got < want, "least": got >= want, "most": got <= want, "exactly": got == want}[c.op]
 
 
-def _comes_due(rule: str, at: datetime, first: date, last: date) -> bool:
-    """Whether a repeating reminder falls in the days asked, now or on a later turn: a daily one is due tomorrow too."""
+def _comes_due(rule: str, at: datetime, first: date, last: date) -> datetime | None:
+    """When a repeating reminder falls in the days asked, now or on a later turn (a daily one is due tomorrow too), or None."""
     for _ in range(4000):
         if at.date() > last or recognise_rules.past_end(rule, at.date()):
-            return False
+            return None
         if at.date() >= first:
-            return True
+            return at
         at = recognise_rules.next_occurrence(rule, at, at.day)
-    return False
+    return None
+
+
+def _on_its_day(row: dict, conds: list[Cond]) -> dict:
+    """A repeating reminder met by a later turn is told on that day, not on the one it was first due."""
+    for c in conds:
+        if c.key == "due_at" and c.op == "within" and row.get("recurring") and not row.get("done") and isinstance(row.get("due_at"), datetime):
+            if at := _comes_due(str(row["recurring"]), row["due_at"], *c.value):  # type: ignore[misc]
+                return {**row, "due_at": at}
+    return row
 
 
 def _dated(held: object, c: Cond) -> bool:
@@ -135,7 +144,7 @@ def _named(row: dict, held: object, c: Cond, now: datetime) -> bool:
 
 def _in_days(row: dict, held: object, c: Cond, now: datetime) -> bool:
     if c.key == "due_at" and row.get("recurring") and not row.get("done") and isinstance(held, datetime):
-        return _comes_due(str(row["recurring"]), held, *c.value)  # type: ignore[misc]
+        return _comes_due(str(row["recurring"]), held, *c.value) is not None  # type: ignore[misc]
     return _dated(held, c)
 
 
@@ -161,7 +170,7 @@ def kept(plan: Plan, book: Book) -> list[dict]:
     if any(c.key == "updated_at" and c.op in ("within", "after") for c in plan.conds):
         #: "What did I edit lately" is what was changed after it was made: writing a note is no edit of it.
         rows = [r for r in rows if not r.get("created_at") or not r.get("updated_at") or r["updated_at"] - r["created_at"] > timedelta(minutes=1)]
-    return [r for r in rows if all(met(r, c, book.now) for c in plan.conds)]
+    return [_on_its_day(r, plan.conds) for r in rows if all(met(r, c, book.now) for c in plan.conds)]
 
 
 def _key(value: object) -> object:
