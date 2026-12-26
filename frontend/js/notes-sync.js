@@ -73,3 +73,16 @@ if (window.BroadcastChannel) {
     noteChanges.busy ? (noteChanges.again = true) : followNoteChanges();
   };
 }
+
+//: **Left open overnight**, "today" and "tomorrow" move: the tab on screen that says them is drawn again the
+//: first minute of a new day, or when the window comes back. Not under a hand that is typing.
+const dayShown = { day: new Date().toDateString(), tabs: ["dashboard", "library", "reminders", "timeline"] };
+function followDayChange() {
+  const day = new Date().toDateString();
+  if (day === dayShown.day || document.hidden || !authToken() || document.activeElement?.matches("input, textarea, [contenteditable='true']")) return;
+  dayShown.day = day;
+  clearApiCache();
+  if (dayShown.tabs.includes(document.body.dataset.tab || "dashboard")) refreshActiveTab();
+}
+setInterval(followDayChange, 60_000);
+document.addEventListener("visibilitychange", followDayChange);
