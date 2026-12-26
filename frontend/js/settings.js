@@ -269,6 +269,7 @@ async function openSettingsModal(section = "general", scrollToId = null) {
     const holder = $(scrollToId)?.closest(".settings-section");
     if (holder?.id.startsWith("settings-")) section = holder.id.slice("settings-".length);
   }
+  if (!SETTINGS_SECTIONS.includes(section)) section = "general"; // a name no pane has opened an empty window
   //: **Popped out, Appearance answers its own links** (L-ui-modernisation-19): a help
   //: badge or the companion's menu landed on the window's "open in its own panel" note,
   //: not on the control. The panel holds the control, so the panel is where it lands.

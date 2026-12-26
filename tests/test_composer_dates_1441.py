@@ -167,14 +167,13 @@ def test_a_dropped_date_never_leaves_its_clause_behind():
 
 
 def test_a_glossary_answer_names_its_note_and_ends_whole():
-    from datetime import date
 
     from tessellate.ai import composer_digest
     from tessellate.ai import composer_digest_sentences
 
     notes = [{"id": i, "content": c, "created_at": f"2026-09-0{i}T10:00:00", "tags": [], "category": "Uni"}
              for i, c in ((1, "# HCI lecture\n\nHuman Computer Interaction (HCI) lecture 2."), (2, "HCI quiz Friday."))]
-    text = composer_digest.answer("what does HCI stand for?", notes, today=date(2026, 10, 11))["text"]
+    text = composer_digest.answer("what does HCI stand for?", notes, today=dt.date(2026, 10, 11))["text"]
     assert text.startswith("HCI is short for Human Computer Interaction, from your HCI lecture note."), text
     assert "You use HCI in two notes." in text and "September" not in text, text
     #: Asked about time, the clause comes back whole.
@@ -183,7 +182,7 @@ def test_a_glossary_answer_names_its_note_and_ends_whole():
     composer_digest_sentences._set_timing("when did I write down what HCI is?")
     out = composer_digest_sentences._Out()
     views = [composer.read_note(n, i) for i, n in enumerate(notes)]
-    assert composer_digest._stands_for(out, "HCI", views, date(2026, 10, 11))
+    assert composer_digest._stands_for(out, "HCI", views, dt.date(2026, 10, 11))
     timed = " ".join(out.lines + out.closing)
     assert "written on 1 September" in timed and "the last on 2 September" in timed and "note of" not in timed, timed
 
