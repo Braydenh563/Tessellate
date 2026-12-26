@@ -13,11 +13,11 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | whiteboard | 0 | 1 | 0 | 1 | 2 | 1 |
 | documents | 0 | 3 | 0 | 0 | 2 | 3 |
 | mindmap | 0 | 8 | 0 | 0 | 4 | 8 |
-| ui-modernisation | 0 | 36 | 0 | 0 | 10 | 36 |
+| ui-modernisation | 0 | 35 | 0 | 0 | 10 | 35 |
 | timeline | 0 | 3 | 0 | 1 | 1 | 3 |
 | world-class | 0 | 39 | 0 | 0 | 9 | 39 |
 | general | 0 | 87 | 1 | 7 | 17 | 88 |
-| all | 0 | 214 | 4 | 10 | 66 | 218 |
+| all | 0 | 213 | 4 | 10 | 66 | 217 |
 
 ## Dispatch
 
@@ -101,7 +101,6 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-ui-modernisation-6401** `ui-modernisation` open, M: Constellation 2, the larger view is worth opening. Build: the names of the most linked and the newest notes at rest, placed by the seating the zoomed card uses, more as it zooms; the select goes, a press on a category is the way in and Escape the way out, as on the card; Regenerate and Save PNG go in the title's menu, so the sky gains the bar's 46px. The keyboard already works as one stop with a hidden list (dash-art-view.js:117-122, 231): keep it. Check: names at rest 15 or more with no overlap at 1366, sky height 534 or more. From w-look-1226. Evidence: Larger view at 1366x768: sky 1284x488 with 7 category names and 0 note names at rest, though the card zoomed to one category names 5 of its 10 (artSkyNames, dash-art-sky.js:603, dash-art.js:652); four rows of chrome (title, a bar with a select, Regenerate and Save PNG, the sky, the time slider) take 188 of 676px
 - [ ] **L-ui-modernisation-6402** `ui-modernisation` open, S: Constellation 3, the card on a phone. Build: the caption and Larger view share one row at 390, the caption cut to what a tap does. The keyboard and the label are there already (dash-art.js:288-290, one stop, role application). Check: the card 40px shorter at 390x844. From w-look-1226. Evidence: dashboard card at 390x844: 364x443 for a 337x280 sky, 'Tap a category to look closer' and Larger view on two rows under it
 - [ ] **L-ui-modernisation-6500** `ui-modernisation` open, M: Tab and sub-tab switches: one shared fade that hides late layout. From owner-1226 audit. Evidence: navigation-tabs.js:59-141 pageArrives (hold 300 ms, late 1500 ms) covers main tabs; sub-tabs and settings sections swap with no shared transition; no layout-shift numbers taken
-- [ ] **L-ui-modernisation-6501** `ui-modernisation` open, M: Subtle UI sweep: spacing, alignment and states page by page at 1440 and 390, dark and light. From INBOX 1926 N7. Evidence: no sweep run on this branch; scratchpad/ui-sweeps has the sweeps to start from
 - [ ] **L-ui-modernisation-3262** `ui-modernisation` open, L: The design as a whole: research, then general improvement, then the small places. From owner, 2026-12-26. Evidence: "the design is a lot of small places and niche things is still wrong. on a wider stance I thing the desing still needs a lot of overall general improvement so do research on that as well". "clean it up to be a proper usable app professionaly built". Research with sources, findings against docs/DESIGN.md, then surface by surface, measured in both themes and on glass
 - [ ] **L-ui-modernisation-6550** `ui-modernisation` open, L: One way of moving: every open, close, switch, load and drag uses the same few motions. From owner, 2026-12-26. Evidence: Owner, 2026-12-22 to 26: transitions, skeletons and page loads 'professionally and mordernly handled', 'transitions should hide lag'. After L-general-6500 to 6503 and the tab rows: list every motion in the app with its length and curve, reduce to the few tokens in docs/DESIGN.md, and measure that nothing jumps (layout shift 0) and a press answers inside 100 ms at 4x slowdown.
 - [ ] **L-ui-modernisation-8350** `ui-modernisation` open, M: Midnight palette says 'lamplight gold' over a gold accent: check against the no-gold taste, as Parchment was (6503). From w-smallui-1226. Evidence: frontend/js/settings.js:1547, accent #9a6a00 light #f2c14e dark
