@@ -22,7 +22,8 @@ from sqlalchemy.orm import Session
 
 from tessellate.ai import study, supersede
 from tessellate.core import config, text_memo
-from tessellate.core.sentence_end import SENTENCE_GAP
+from tessellate.core.calendar_words import day_said
+from tessellate.core.sentence_end import LINE_MARK, SENTENCE_GAP
 from tessellate.repo import promises as rows
 
 DATE, AMOUNT, PICK, STATE, OFF = "date", "amount", "pick", "state", "off"
@@ -40,7 +41,6 @@ _MONEY = re.compile(r"(?P<c>[£$€])\s?(?P<n>\d[\d,]*(?:\.\d{1,2})?)(?P<k>k\b)?
 #: Money that has changed hands is a record, not a figure that can be out of date.
 _SPENT = re.compile(r"\b(?:paid|spent|bought|sent|received|transferred|charged|refunded)\b", re.I)
 _CLAUSE = re.compile(r"[,;]\s+|\s+[-\u2013\u2014]\s+|\s+(?:because|since|but|so|as|while|and)\s+", re.I)
-_LEAD = re.compile(r"^\s*(?:>\s*)*(?:#{1,6}\s+|(?:[-*+]|\d{1,3}[.)])\s+(?:\[(?P<box>.)\]\s*)?)?")
 #: One value at a time: a second one takes the first one's place. A kitchen can be blue and painted.
 _SINGLE = re.compile(r"\b(?:address|password|passcode|pin|code|number|phone|email|hours|days|room|gate|seat|desk|bay|username|landlord|manager|doctor|gp|deadline)\b", re.I)
 _USE = r"(?i:decided (?:to use|on)|cho(?:se|osing|ose)|pick(?:ed)?|go(?:ing)? with|went with|settled on|us(?:e|ing))"
@@ -113,10 +113,15 @@ class Fact:
     #: Values it says it is moving away from.
     away: frozenset = frozenset()
 
-
     @property
     def at(self) -> datetime:
         return self.note.wrote(self.said)
+
+    @property
+    def quoted(self) -> str:
+        """The part of the sentence that says it, or the whole of it when that part does not name what it is about."""
+        says = self.phrase in self.clause if self.phrase else self.kind == OFF and _OFF.search(self.clause)
+        return self.clause.strip(" .,;:") if says and self.clause in self.said else self.said
 
 
 @dataclass(frozen=True)
@@ -186,7 +191,7 @@ def _sentences(content: str, *, ticked: bool = False) -> list[tuple[int, str]]:
     out = []
     start = 0
     for line in content.split("\n"):
-        lead = _LEAD.match(line)
+        lead = LINE_MARK.match(line)
         if ticked or (lead.group("box") or " ") == " ":
             out += [(start, s.strip()) for s in SENTENCE_GAP.split(line[lead.end():]) if s.strip()]
         start += len(line) + 1
@@ -213,26 +218,32 @@ def _named(clause: str, before: str, *phrases: str) -> tuple[frozenset[str], str
     return (_about(nearest, *phrases), nearest) if _about(nearest, *phrases) else (_about(before, *phrases), before)
 
 
+def _landed(phrase: str, at: datetime, clause: str, here: list) -> tuple[datetime, bool]:
+    """The day a phrase means. "Pushed from 2 March to 9 March" is read as a range; said of a move, it lands on its last day."""
+    until = next((last for words, _, last in here if words == phrase), None)
+    if until and phrase.lower().startswith("from ") and _MOVED.search(clause.replace(phrase, " ")):
+        return until, True
+    return at, False
+
+
+def _date(note: Note, place: int, sentence: str, clause: str, before: str, here: list) -> Fact | None:
+    held = [(phrase, at) for phrase, at, _ in here if phrase in clause]
+    away = [at for phrase, at in held if _AWAY.search(clause[: clause.find(phrase)])]
+    stays = [(phrase, at) for phrase, at in held if at not in away]
+    if not stays:
+        return None
+    phrase, first = stays[-1]
+    at, ranged = _landed(phrase, first, clause, here)
+    about, words = _named(clause, before, *(p for p, _ in held))
+    moved = bool(_MOVED.search(clause) or (words != clause and _MOVED.search(words)))
+    return Fact(note, DATE, about, words, sentence, place, at, phrase, moved, frozenset([*away, first] if ranged else away))
+
+
 def _dates(note: Note, place: int, sentence: str) -> list[Fact]:
     here = [(phrase.strip(" .,;"), at, until) for phrase, at, until in note.dates if phrase.strip(" .,;") in sentence]
-    out = []
-    for clause, before in _clauses(sentence):
-        held = [(phrase, at) for phrase, at, _ in here if phrase in clause]
-        if not held:
-            continue
-        away = [at for phrase, at in held if _AWAY.search(clause[: clause.find(phrase)])]
-        stays = [(phrase, at) for phrase, at in held if at not in away]
-        if not stays:
-            continue
-        phrase, at = stays[-1]
-        #: "Pushed from 2 March to 9 March" is read as a range; said of a move, it is where it was and where it is.
-        until = next((last for words, _, last in here if words == phrase), None)
-        if until and phrase.lower().startswith("from ") and _MOVED.search(clause.replace(phrase, " ")):
-            at, away = until, [*away, at]
-        about, words = _named(clause, before, *(p for p, _ in held))
-        moved = bool(_MOVED.search(clause) or (words != clause and _MOVED.search(words)))
-        out.append(Fact(note, DATE, about, words, sentence, place, at, phrase, moved, frozenset(away)))
-    return out
+    if not here:
+        return []
+    return [fact for clause, before in _clauses(sentence) if (fact := _date(note, place, sentence, clause, before, here))]
 
 
 def _money(found: re.Match) -> tuple[str, float, str]:
@@ -309,57 +320,85 @@ def _follows(words: str, one: str, about: frozenset[str]) -> str:
     return after if after in about else ""
 
 
+def _apart(was: Fact, now: Fact, names: list[set[str]]) -> bool:
+    """Whether a number, an owner or a name says these are two things ("invoice 102", "Sam's call", "the Kiln site")."""
+    numbers = [{w for w in f.about if w.isdigit()} for f in (was, now)]
+    if all(numbers) and not numbers[0] & numbers[1]:
+        return True
+    owners = [supersede._owners(f.clause) for f in (was, now)]
+    if all(owners) and owners[0] != owners[1]:
+        return True
+    return all(names) and not names[0] & names[1] and was.note.id != now.note.id
+
+
+def _more_said(f: Fact, other: Fact, shared: frozenset[str], called: frozenset[str]) -> bool:
+    """"Launch party" is not the launch, and a "soft launch" is one only where both notes speak of it."""
+    extra = f.about - other.about - called - _SAYS_NO_MORE
+    if not extra:
+        return False
+    if any(_follows(f.clause, one, extra) for one in shared):
+        return True
+    told = set(study.content_stems(other.note.content))
+    return any(_follows(f.clause, one, shared) and one not in told for one in extra)
+
+
 def _one_thing(was: Fact, now: Fact, book: _Book) -> bool:
     """Whether both name the same thing in the same words."""
     if not was.about or not now.about:
         return False
-    numbers = [{w for w in f.about if w.isdigit()} for f in (was, now)]
-    if all(numbers) and not numbers[0] & numbers[1]:
-        return False
-    owners = [supersede._owners(f.clause) for f in (was, now)]
-    if all(owners) and owners[0] != owners[1]:
-        return False
     names = [book.names(f.note) - set(re.findall(r"\w+", f.phrase.lower())) for f in (was, now)]
-    if all(names) and not names[0] & names[1] and was.note.id != now.note.id:
+    if _apart(was, now, names):
         return False
     called = frozenset(study.content_stems(" ".join(names[0] | names[1])))
     shared = (was.about & now.about) - called
-    plain = [f.about - called for f in (was, now)]
-    if not shared or len(shared) / min(map(len, plain)) < 0.6:
+    if not shared or len(shared) / min(len(f.about - called) for f in (was, now)) < 0.6:
         return False
-    #: "Launch party" is not the launch, and a "soft launch" is one only where both notes speak of it.
-    for f, other in ((was, now), (now, was)):
-        extra = f.about - other.about - called - _SAYS_NO_MORE
-        if any(_follows(f.clause, one, extra) for one in shared):
-            return False
-        told = set(study.content_stems(other.note.content)) if extra else set()
-        if any(_follows(f.clause, one, shared) and one not in told for one in extra):
-            return False
-    if shared <= _COMMON:
-        return bool(names[0] & names[1]) or was.note.id == now.note.id
-    return True
+    if _more_said(was, now, shared, called) or _more_said(now, was, shared, called):
+        return False
+    return not shared <= _COMMON or bool(names[0] & names[1]) or was.note.id == now.note.id
 
 
-def _replaces(was: Fact, now: Fact, book: _Book) -> bool:
-    if now.kind == OFF:
-        gone = isinstance(was.value, datetime) and was.value.date() >= now.at.date() and now.value in (None, was.value)
-        return was.kind == DATE and gone and _one_thing(was, now, book)
-    if was.kind != now.kind or was.value == now.value:
+def _repriced(was: Fact, now: Fact, book: _Book) -> bool:
+    (sign, amount, per), (new_sign, new_amount, new_per) = was.value, now.value
+    return sign == new_sign and amount != new_amount and (per == new_per or not per or not new_per) and _one_thing(was, now, book)
+
+
+def _repicked(was: Fact, now: Fact, book: _Book) -> bool:
+    if was.about and now.about and not was.about & now.about:
         return False
-    if now.kind == PICK:
-        apart = was.about and now.about and not was.about & now.about
-        return was.value in now.away and not apart and not (was.away and now.value in was.away and was.changes)
-    if now.kind == DATE:
-        return (was.value in now.away or was.value.date() >= now.at.date()) and _one_thing(was, now, book)
-    if now.kind == AMOUNT:
-        money = was.value[0] == now.value[0] and was.value[1] != now.value[1] and (was.value[2] == now.value[2] or not was.value[2] or not now.value[2])
-        return money and _one_thing(was, now, book)
+    return was.value in now.away and not (was.changes and now.value in was.away)
+
+
+def _moved_day(was: Fact, now: Fact, book: _Book) -> bool:
+    return (was.value in now.away or was.value.date() >= now.at.date()) and _one_thing(was, now, book)
+
+
+def _restated(was: Fact, now: Fact, book: _Book) -> bool:
     alike = supersede._same(was.about, now.about) and supersede._kind(was.phrase) == supersede._kind(now.phrase)
     return alike and _one_thing(was, now, book)
 
 
+def _called_off(was: Fact, now: Fact, book: _Book) -> bool:
+    return was.value.date() >= now.at.date() and now.value in (None, was.value) and _one_thing(was, now, book)
+
+
+_REPLACES = {DATE: _moved_day, AMOUNT: _repriced, PICK: _repicked, STATE: _restated}
+
+
+def _replaces(was: Fact, now: Fact, book: _Book) -> bool:
+    if now.kind == OFF:
+        return was.kind == DATE and _called_off(was, now, book)
+    return was.kind == now.kind and was.value != now.value and _REPLACES[now.kind](was, now, book)
+
+
 def _later(now: Fact, was: Fact) -> bool:
     return (now.at, now.note.id, now.place) > (was.at, was.note.id, was.place)
+
+
+def _could_name(now: Fact, lowered: list[tuple[Note, str]]) -> list[Note]:
+    """The notes that hold a word of what the change is about; the rest are not read for it."""
+    words = [w for w in now.about if len(w) > 2] or [str(x) for x in now.away if isinstance(x, str)]
+    return [note for note, text in lowered if any(w in text for w in words)]
 
 
 def changes(notes: list[Note]) -> list[Change]:
@@ -369,36 +408,45 @@ def changes(notes: list[Note]) -> list[Change]:
     lowered = [(n, n.content.lower()) for n in notes]
     found: dict[tuple, Change] = {}
     for now in turning:
-        words = [w for w in now.about if len(w) > 2] or [str(x) for x in now.away if isinstance(x, str)]
-        for note, text in lowered:
-            if not any(w in text for w in words):
-                continue
-            for was in book.of(note):
-                if was is not now and was.kind != OFF and _later(now, was) and _replaces(was, now, book):
-                    key = (note.id, was.place, was.kind, was.phrase)
-                    if key not in found or _later(now, found[key].now):
-                        found[key] = Change(now.kind, was, now)
+        for was in (f for note in _could_name(now, lowered) for f in book.of(note)):
+            key = (was.note.id, was.place, was.kind, was.phrase)
+            newest = key not in found or _later(now, found[key].now)
+            if newest and was.kind != OFF and _later(now, was) and _replaces(was, now, book):
+                found[key] = Change(now.kind, was, now)
     return sorted(found.values(), key=lambda c: (c.now.at, c.now.note.id, c.was.at))
+
+
+def spoken(change: Change, today: date) -> str:
+    """The change as a sentence for chat, both sides in the person's own words."""
+    was, now = change.was, change.now
+    if was.note.id == now.note.id:
+        return f"One note, of {day_said(was.note.at.date(), today)}, says “{was.quoted}” and then “{now.quoted}”."
+    return f"Your note of {day_said(now.at.date(), today)} says “{now.quoted}”; the one of {day_said(was.at.date(), today)} said “{was.quoted}”."
 
 
 def _wall(moment: datetime) -> datetime:
     return config.loaded_users_clock(moment).replace(tzinfo=None)
 
 
+def _notes(session: Session) -> list[Note]:
+    """The notes a session may read, each with its dates and what it said before an edit; a saved web page is none of theirs."""
+    dates: dict[int, list[tuple]] = {}
+    for entry_id, phrase, at, until in rows.named_days(session):
+        dates.setdefault(entry_id, []).append((phrase, at.replace(tzinfo=None), until and until.replace(tzinfo=None)))
+    pages = rows.saved_pages(session)
+    held = [row for row in rows.notes(session) if row.content and row.id not in pages]
+    before = rows.versions(session, [row.id for row in held if row.edited_at])
+    return [
+        Note(row.id, row.content, _wall(row.created_at), tuple(dates.get(row.id, ())), tuple((said, _wall(at)) for said, at in before.get(row.id, ())))
+        for row in held
+    ]
+
+
 class Ledger:
     """Every change between the notes a session may read, looked up by either note."""
 
     def __init__(self, session: Session) -> None:
-        dates: dict[int, list[tuple]] = {}
-        for entry_id, phrase, at, until in rows.named_days(session):
-            dates.setdefault(entry_id, []).append((phrase, at.replace(tzinfo=None), until and until.replace(tzinfo=None)))
-        pages = rows.saved_pages(session)
-        held = [row for row in rows.notes(session) if row.content and row.id not in pages]
-        before = rows.versions(session, [row.id for row in held if row.edited_at])
-        self.changes = changes([
-            Note(row.id, row.content, _wall(row.created_at), tuple(dates.get(row.id, ())), tuple((said, _wall(at)) for said, at in before.get(row.id, ())))
-            for row in held
-        ])
+        self.changes = changes(_notes(session))
         self.of: dict[int, list[Change]] = {}
         for change in self.changes:
             for note_id in {change.was.note.id, change.now.note.id}:

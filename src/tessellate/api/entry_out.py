@@ -137,7 +137,7 @@ def to_out(
         filing_state=getattr(entry, "filing_state", "done") or "done",
         similar=similar,
         filing_offer=_offer(session, entry, made_links, live_offers),
-        moved=moved_out.for_notes(session, [entry.id]).get(entry.id, []) if moved is None else moved,
+        moved=moved_out.of_note(session, entry.id, moved),
     )
 
 

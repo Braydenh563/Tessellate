@@ -18,7 +18,7 @@ from sqlalchemy.orm import Session
 
 from tessellate.ai import moved_on, promises, reminder_parser, study
 from tessellate.core import clock, config, ring_times
-from tessellate.core.sentence_end import SENTENCE_END
+from tessellate.core.sentence_end import LINE_MARK, SENTENCE_END
 from tessellate.repo import address_book
 from tessellate.repo import reminders as reminder_repo
 from tessellate.repo import timeline as timeline_repo
@@ -33,7 +33,6 @@ _LEADS = (30, 7, 1)
 _LEAD_MOST = _LEADS[0]
 #: A day with a clock is an appointment: its reminder rings this many minutes before as well.
 _ALERT_MINUTES = 60
-_BULLET = re.compile(r"^\s*(?:>\s*)*(?:#{1,6}\s+|(?:[-*+]|\d{1,3}[.)])\s+(?:\[(?P<box>.)\]\s*)?)?")
 #: What a day leaves hanging on the words before it: "Mum's birthday is", "The deposit is due on".
 _HANGING = re.compile(r"(?:^|(?<![\s,;:(-])[\s,;:(-]+)(?:is|are|on|at|by|the|of|from|for|due|until|till|before|in|this|next)$|(?<![\s,;:(-])[\s,;:(-]+$", re.IGNORECASE)
 #: The day is what the clause is about, not when something happens: "what tomorrow needs", "how Friday went".
@@ -57,7 +56,7 @@ def _in_front_matter(content: str, at: int) -> bool:
 
 
 def _plain(line: str) -> str:
-    return re.sub(r"[*_`]{1,3}|\[\[|\]\]", "", _BULLET.sub("", line, count=1)).strip()
+    return re.sub(r"[*_`]{1,3}|\[\[|\]\]", "", LINE_MARK.sub("", line, count=1)).strip()
 
 
 def _sentence(line: str, phrase: str) -> str:
@@ -105,7 +104,7 @@ def _words(content: str, phrase: str, line: str, at: int, title: str) -> tuple[s
         key = line.split(":", 1)[0].strip()
         named = title if key.lower() == "date" else f"{key.capitalize()}: {title}"
         return named, named
-    if (_BULLET.match(line).group("box") or " ") != " ":
+    if (LINE_MARK.match(line).group("box") or " ") != " ":
         return None
     sentence = _sentence(_plain(line), phrase)
     if _ASKED.search(sentence.partition(phrase)[0]):

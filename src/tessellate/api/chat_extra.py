@@ -72,6 +72,16 @@ _FORGETTING = re.compile(
 )
 
 
+def _moved_since(session: Session, now: datetime, subject: str, told: str) -> list[str]:
+    """The days, prices and choices a later note changed, as the notes' own cards say them, less what `told` already says."""
+    from tessellate.ai import moved_on, supersede
+    from tessellate.api import library_offers
+
+    no = set(library_offers.kept_back())
+    held = [c for c in moved_on.ledger(session).changes if c.key not in no and supersede.about(subject, c.was.said, c.now.said)]
+    return [moved_on.spoken(c, now.date()) for c in held if not (c.was.phrase and c.was.phrase.lower() in told)][-6:]
+
+
 def _changes_of_mind(session: Session, now: datetime, question: str = "") -> str:
     """The insights reader's dated changes of mind (a plan left open is none: audit 1222 b1), then each subject a newer
     note replaced (`supersede.changes`, the pairing answers are read through), L-chat-8."""
@@ -81,6 +91,7 @@ def _changes_of_mind(session: Session, now: datetime, question: str = "") -> str
     #: A named subject keeps only its own changes (L-chat-245): the words in the line or in either note.
     lines = [i.text for i in insights.from_session(session, now.date(), limit=12) if i.rule == "contrast" and supersede.about(subject, i.text)][:4]
     lines += [supersede.changes_line(r, now.date()) for r in supersede.changes(_notes(session)) if supersede.about(subject, str(r.older.get("content")), str(r.newer.get("content")))][-4:]
+    lines += _moved_since(session, now, subject, " ".join(lines).lower())
     if not lines and subject:
         return f"I found no change of mind about {subject} in your dated notes."
     if not lines:

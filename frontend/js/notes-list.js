@@ -316,6 +316,8 @@ function linkNeighbours(wanted, rows) {
     const was = allEntries.find((entry) => entry.id === id);
     if (was?.content === now.get(id)?.content) continue;
     for (const link of [...(was?.links || []), ...(now.get(id)?.links || [])]) near.add(link.entry_id);
+    //: `moved`: a note that changes an earlier one is quoted on it (moved-lines.js).
+    for (const change of [...(was?.moved || []), ...(now.get(id)?.moved || [])]) near.add(change.entry_id);
     for (const entry of allEntries) if (entry.links?.some((link) => link.entry_id === id)) near.add(entry.id);
   }
   return [...near].filter((id) => !wanted.includes(id));

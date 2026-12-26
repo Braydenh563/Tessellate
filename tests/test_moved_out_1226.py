@@ -32,7 +32,7 @@ def _days(client) -> list[tuple[int, str]]:
 def test_both_notes_quote_each_other(client):
     old, new = _write(client, OLD), _write(client, NEW)
     (since,), (changes,) = _moved(client, old), _moved(client, new)
-    assert (since["way"], since["entry_id"], since["said"]) == ("since", new, NEW)
+    assert (since["way"], since["entry_id"], since["said"]) == ("since", new, "launch has to be 23 September now")
     assert (changes["way"], changes["entry_id"], changes["said"]) == ("changes", old, "Launch is 2 October")
     #: The one-line note is its own name; the meeting is named.
     assert (since["title"], changes["title"]) == ("", "Meeting with Priya, booking flow")
@@ -49,7 +49,8 @@ def test_the_old_day_is_no_longer_offered(client):
     old, new = _write(client, OLD), _write(client, NEW)
     assert _days(client) == [(new, "2026-09-23")]
     key = _moved(client, old)[0]["key"]
-    assert client.post("/entries/moved/not-now", json={"key": key}).status_code == 200
+    said = client.post("/entries/moved/not-now", json={"key": key})
+    assert said.status_code == 200
     assert _moved(client, old) == [] == _moved(client, new)
     assert _days(client) == [(new, "2026-09-23"), (old, "2026-10-02")]
     client.post("/entries/moved/not-now", json={"key": key, "undo": True})
@@ -69,7 +70,10 @@ def test_the_reminder_is_offered_the_new_day_at_its_own_time(client):
     new = _write(client, NEW)
     (row,) = client.get("/reminders").json()
     assert (row["moved"]["entry_id"], row["moved"]["to"][:16], row["moved"]["off"]) == (new, "2026-09-23T09:00", False)
+    (changes,) = _moved(client, new)
+    assert (changes["reminder"]["id"], changes["reminder"]["to"]) == (made["id"], row["moved"]["to"])
     client.put(f"/reminders/{made['id']}", json={"due_at": row["moved"]["to"]})
+    assert "reminder" not in _moved(client, new)[0]
     assert client.get("/reminders").json()[0]["moved"] is None
 
 
@@ -85,7 +89,8 @@ def test_a_thing_called_off_offers_no_day(client):
 def test_a_private_note_is_never_quoted(client, unlocked_vault):
     old, new = _write(client, OLD), _write(client, NEW)
     assert _moved(client, old)
-    assert client.post(f"/entries/{new}/privacy", json={"private": True}).status_code == 200
+    hidden = client.post(f"/entries/{new}/privacy", json={"private": True})
+    assert hidden.status_code == 200
     assert _moved(client, old) == [] == _moved(client, new)
 
 
@@ -93,3 +98,20 @@ def test_a_deleted_note_is_not_quoted(client):
     old, new = _write(client, OLD), _write(client, NEW)
     client.delete(f"/entries/{new}")
     assert _moved(client, old) == []
+
+
+def test_chat_lists_it_among_the_changes_of_mind(client):
+    _write(client, OLD)
+    _write(client, NEW)
+    said = client.post("/chat", json={"question": "do my notes contradict each other"}).text
+    assert "launch has to be 23 September now" in said and "Launch is 2 October" in said
+
+
+def test_every_surface_that_opens_a_note_draws_the_line():
+    from tests._app_js import JS_DIR as js
+
+    for name, call in (("entry-card.js", "movedLines.card("), ("timeline-detail.js", "movedLines("), ("graph-popup-mentions.js", "movedLines.under(")):
+        assert call in (js / name).read_text(encoding="utf-8"), name
+    assert "movedLines.reminder(" in (js / "shell-reminders.js").read_text(encoding="utf-8")
+    #: Saving the note that changes another reads the other again, so its line is there without a reload.
+    assert "?.moved || []" in (js / "notes-list.js").read_text(encoding="utf-8")

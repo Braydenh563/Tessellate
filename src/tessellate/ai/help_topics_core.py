@@ -1138,9 +1138,14 @@ HELP_TOPICS: list[dict] = [
             "inconsistent",
             "changed my mind",
             "out of date",
+            "since then",
+            "not the same thing",
         ),
         "body": (
             "Tessellate can find two of your notes that disagree and show them side by side with dates.\n"
+            "## A later note that changes an earlier one\n- A day, a price or a choice you changed (\"launch has to be 23 February now\") is quoted under the earlier note as Since then. No model is needed.\n"
+            "- A reminder still set for the old day moves with one press, or goes to the bin when the thing is off.\n"
+            "- Not the same thing, on its ⋯ menu, stops it for those two notes.\n"
             "## Run a review\n- Open Suggestions (the Tensions widget's Review disagreements, or the command palette).\n"
             "- Choose Tensions and press Start the review.\n"
             "- It runs when you ask, since it reads the whole notebook with the local model.\n"

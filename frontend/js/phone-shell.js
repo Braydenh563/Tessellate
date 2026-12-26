@@ -699,13 +699,14 @@ function dockTabBar(toBottom) {
   syncTabOverflowFade();
 }
 
-function initBottomTabBar() {
-  const query = window.matchMedia(PHONE_TABS);
-  dockTabBar(query.matches);
-  query.addEventListener("change", (event) => dockTabBar(event.matches));
+/** Docks a piece of the shell for this width, and again each time the width crosses `media`. */
+function dockAt(media, dock) {
+  const query = window.matchMedia(media);
+  dock(query.matches);
+  query.addEventListener("change", (event) => dock(event.matches));
 }
 
-initBottomTabBar();
+dockAt(PHONE_TABS, dockTabBar);
 
 // --- the phone top bar: one menu where the desktop has four squares ----------
 // UI_MODERNISATION_PLAN Phase 11 item 1. At 320 the bar held six 44px squares
@@ -867,13 +868,7 @@ function dockPhoneStatus(phone) {
   if (!phone) nav?.remove();
 }
 
-function initPhoneStatus() {
-  const query = window.matchMedia(PHONE_STATUS);
-  dockPhoneStatus(query.matches);
-  query.addEventListener("change", (event) => dockPhoneStatus(event.matches));
-}
-
-initPhoneStatus();
+dockAt(PHONE_STATUS, dockPhoneStatus);
 
 // --- the phone's sidebar opener: a button in the head, not a rail ------------
 // UI_MODERNISATION_PLAN Phase 11 item 2 ("the list as full-width rows") and

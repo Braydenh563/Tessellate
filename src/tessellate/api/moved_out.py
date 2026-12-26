@@ -1,6 +1,6 @@
 """What a later note changed, as a note's card and a reminder's row are given it (`ai/moved_on.py` finds it).
 
-Each side is the person's own sentence with the day it was written. "Not the same thing" is remembered with the other
+Each side is the person's own words with the day it was written. "Not the same thing" is remembered with the other
 offers' noes (`library_offers`), and one said no to is as if it had never been found.
 """
 
@@ -14,6 +14,7 @@ from tessellate.ai import moved_on, study
 from tessellate.api import library_offers
 from tessellate.core import config
 from tessellate.entry.manager_text import plain_label
+from tessellate.repo import reminders as reminder_repo
 
 #: Lines on one card: a note that is changed line by line says its newest few.
 _MOST = 3
@@ -27,7 +28,7 @@ def _standing(session: Session) -> tuple[moved_on.Ledger, set[str]]:
 def _line(change: moved_on.Change, note_id: int) -> dict:
     since = change.was.note.id == note_id
     other = change.now if since else change.was
-    said, title = plain_label(other.said, _SAID_MOST), study.note_title(other.note.content)
+    said, title = plain_label(other.quoted, _SAID_MOST), study.note_title(other.note.content)
     return {
         "key": change.key,
         #: "since": a later note changed this one. "changes": this one changed an earlier note.
@@ -51,7 +52,27 @@ def for_notes(session: Session, ids: list[int]) -> dict[int, list[dict]]:
                 lines.setdefault(change.key, _line(change, note_id))
         if lines:
             out[note_id] = list(lines.values())[:_MOST]
+    _with_reminders(session, out)
     return out
+
+
+def _with_reminders(session: Session, lines: dict[int, list[dict]]) -> None:
+    """Each "changes" line of a note with the open reminder still set for the old day, so the note that moved the day
+    can move it too."""
+    asked = {line["entry_id"] for of in lines.values() for line in of if line["way"] == "changes"}
+    if not asked:
+        return
+    waiting = reminder_repo.open_on_notes(session, sorted(asked))
+    said = for_reminders(session, waiting)
+    by_key = {said[r.id]["key"]: (r, said[r.id]["to"]) for r in reversed(waiting) if r.id in said}
+    for line in (line for of in lines.values() for line in of if line["way"] == "changes" and line["key"] in by_key):
+        reminder, to = by_key[line["key"]]
+        line["reminder"] = {"id": reminder.id, "text": reminder.text, "due_at": reminder.due_at.replace(tzinfo=timezone.utc).isoformat(), "to": to}
+
+
+def of_note(session: Session, note_id: int, read: list[dict] | None) -> list[dict]:
+    """One note's lines; `read` when a list already has them."""
+    return for_notes(session, [note_id]).get(note_id, []) if read is None else read
 
 
 def for_reminders(session: Session, reminders: list) -> dict[int, dict]:
