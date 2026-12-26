@@ -72,6 +72,10 @@ class Kind:
     #: What the list sends those under and where the last sync's are kept: one each per kind, or one kind's would be
     #: taken for the other's (both are keyed by sid).
     told_under, kept_under = "on", "attached"
+
+    def speaks_of(self, on: str, listed: dict) -> bool:
+        """Whether the other computer's list, saying nothing of `on`, means it was taken off there."""
+        return True
     #: Where under the data folder its files are, for a kind whose rows have one (`filename`).
     folder = ""
     #: The parts of a line that `owners` gives.
@@ -532,6 +536,8 @@ class _Apply:
                 continue
             mine, was = set(have.get(local, [])), set(base.get(sid, []))
             for x in (mine & was) - set(theirs):  # first: a link whose kind changed is one off and one on
+                if not self.kind.speaks_of(x, on):
+                    continue
                 self.kind.attach(self.session, self.names, local, x, False)
             put = {x for x in set(theirs) - mine - was if self.kind.attach(self.session, self.names, local, x, True)}
             out[sid] = sorted(set(theirs) & (mine | put | was))

@@ -82,6 +82,10 @@ class Contacts(Kind):
                     out[end].append(f"{kind}|{sid}")
         return out
 
+    def speaks_of(self, on: str, listed: dict) -> bool:
+        #: One made private there is not held there, and its links went with it: that is not an unlinking.
+        return on.partition("|")[2] in listed
+
     def attach(self, session: Session, names: Any, row_id: int, on: str, put: bool) -> bool:
         kind, _, sid = on.partition("|")
         other = sync_named.local(session, names, "contact", sid)

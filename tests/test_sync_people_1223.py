@@ -218,6 +218,26 @@ def test_the_contacts_list_keeps_the_key_an_older_version_reads(pair):  # noqa: 
     assert more["on"] == {} and "links" in more
 
 
+def test_a_link_to_one_made_private_and_back_is_still_here(keyed):  # noqa: F811
+    """The other computer no longer holds the contact, so its list saying nothing of the link is not an unlinking."""
+    a, b, pull, _ = keyed
+    person(a, "Sam Lee")
+    person(a, "Ann Poe", 2)
+    linked(a, "Sam Lee", "Ann Poe", "friend")
+    pull(b)
+    pull(a)
+    contacts.set_private(a.session, next(c for c in every(a, Contact) if c.name == "Ann Poe" or c.is_private), True)
+    a.session.commit()
+    pull(b)
+    contacts.set_private(a.session, next(c for c in every(a, Contact) if c.name == "Ann Poe" or c.is_private), False)
+    a.session.commit()
+    pull(a)  # before the other has it back
+    assert len(a.session.scalars(select(ContactRelation)).all()) == 1
+    pull(b)
+    pull(a)
+    assert len(a.session.scalars(select(ContactRelation)).all()) == 1 and len(b.session.scalars(select(ContactRelation)).all()) == 1
+
+
 def test_contact_links_leave_what_saved_links_are_put_on_alone(pair):  # noqa: F811
     """Two kinds are attached three ways, each against its own last time: a note taken off a saved link stays off."""
     a, b, pull, _ = pair
