@@ -324,6 +324,7 @@
       }
       return true;
     };
+    const inView = (box, root) => atlasMotionOK(box) && !box.classList.contains("atl-off") && !document.hidden && !root.hasAttribute("data-atlas-hidden") && !box.closest("#nm-buddy.nm-buddy-dragging") && !atlasTailFrame.covered(box);
     const step = () => {
       clearTimeout(m.timer);
       const box = rig.box;
@@ -337,7 +338,7 @@
         return;
       }
       const root = document.documentElement;
-      const shown = atlasMotionOK(box) && !box.classList.contains("atl-off") && !document.hidden && !root.hasAttribute("data-atlas-hidden") && !box.closest("#nm-buddy.nm-buddy-dragging") && !atlasTailFrame.covered(box);
+      const shown = inView(box, root);
       const lite = root.hasAttribute("data-atlas-lite");
       const live = shown && !lite;
       if (shown && waits(step)) return;

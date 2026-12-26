@@ -267,7 +267,7 @@
     let done;
     const ready = new Promise((go) => { done = go; });
     const size = () => [view.clientWidth || 1, view.clientHeight || 1];
-    const sized = new ResizeObserver(() => say("size", size()));
+    const unsized = onViewportResize({ read: size, write: (box) => say("size", box) });
     const hold = () => say("held");
     let told = 0;
     const hand = ({ timeStamp }) => {
@@ -277,7 +277,7 @@
     };
     const stop = () => {
       worker.terminate();
-      sized.disconnect();
+      unsized();
       window.screensaverHeld?.delete(hold);
       HANDS.forEach((type) => window.removeEventListener(type, hand, true));
       done(true);
@@ -302,7 +302,6 @@
     const given = canvases.map((canvas) => canvas.transferControlToOffscreen());
     const kept = { "screensaver-sky": prefs.json("screensaver-sky", {}) };
     say("draw", { files, size: size(), ratio: window.devicePixelRatio, accent, kept, rec, how, set: { flat: plain, seed, hold: skies }, canvases: given }, given);
-    sized.observe(view);
     window.screensaverHeld?.add(hold);
     HANDS.forEach((type) => window.addEventListener(type, hand, { capture: true, passive: true }));
     return { ready, stop, alone: (on) => say("alone", on), wake: (on) => say("wake", on) };

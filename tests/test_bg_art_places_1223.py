@@ -120,6 +120,7 @@ def test_a_place_is_drawn_in_a_thread_of_its_own(live: dict) -> None:
         assert one["seen"] and one["moves"] and one["threads"] == 1 and one["drawn"], (name, one)
         assert one["load"] < 0.3, (name, one)
     assert seen["blur"] == [True, True]  # it rests while the window is not looked at, and goes on after
+    assert seen["sizes"] == [[1200, 800]]
     assert seen["stopped"] == 0
     assert seen["without"] == [True, 0]
 

@@ -231,6 +231,9 @@ async function apart(page) {
     }
     await alone(false);
   }
+  //: The window made smaller is told to the thread, once.
+  await page.evaluate(() => { const real = Worker.prototype.postMessage; window.toldSizes = []; Worker.prototype.postMessage = function (data, ...rest) { if (data?.act === 'size') window.toldSizes.push(data.value); return real.call(this, data, ...rest); }; });
+  await page.setViewportSize({ width: 1200, height: 800 }); await page.waitForTimeout(600); out.sizes = await page.evaluate(() => window.toldSizes); await page.setViewportSize({ width: 1440, height: 900 });
   await page.evaluate(() => stopBgArt()); await page.waitForTimeout(800); out.stopped = threads();
   //: A browser that cannot hand a canvas to a thread has it drawn on the page, as before.
   await page.evaluate(() => { delete HTMLCanvasElement.prototype.transferControlToOffscreen; }); await show('meadow');
