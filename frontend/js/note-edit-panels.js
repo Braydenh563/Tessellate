@@ -569,10 +569,13 @@ ${textarea.value}`));
       busy = true;
       let known;
       renderEditForm.saving = new Promise((done) => (known = done));
-      await Promise.resolve(run(known)).finally(() => {
-        busy = false;
-        known();
-      });
+      //: A save the server refuses (the note binned meanwhile, too long, a 500) says why; the form stays as typed.
+      await Promise.resolve(run(known))
+        .catch((error) => toast(error.message || voiceLine("failed", "save that note"), true))
+        .finally(() => {
+          busy = false;
+          known();
+        });
     };
   };
   //: **A saved form goes as its answer comes.** It stayed until the list had been read again (197 ms at 5,000 notes)
