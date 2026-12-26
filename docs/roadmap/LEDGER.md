@@ -16,8 +16,8 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | ui-modernisation | 0 | 27 | 0 | 0 | 23 | 27 |
 | timeline | 0 | 0 | 0 | 0 | 4 | 0 |
 | world-class | 0 | 7 | 4 | 0 | 19 | 11 |
-| general | 0 | 55 | 6 | 0 | 21 | 61 |
-| all | 0 | 136 | 16 | 1 | 107 | 152 |
+| general | 0 | 54 | 6 | 0 | 21 | 60 |
+| all | 0 | 135 | 16 | 1 | 107 | 151 |
 
 ## Dispatch
 
@@ -203,7 +203,6 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-general-8508** `general` open, M: A person, not a form, and one page on them before you meet. From owner 2026-12-26, design page, yes. Evidence: INBOX 1999 16:14Z; set A contact; set B C14
 - [ ] **L-general-8509** `general` open, M: A meeting is a page: timed agenda, notes, decisions and actions. From owner 2026-12-26, design page, yes. Evidence: INBOX 1999 16:14Z; set B P22
 - [ ] **L-general-8510** `general` partly, S: The companion never rests over a message, its picture or a button, and its head is never cut by the window's edge. From owner 2026-12-26, two pictures of Chat. Evidence: seen in the owner's picture; companions worker Built (w-speed, tests/test_companion_off_messages_8510.py): every message seen is kept clear; on a phone the peek sinks to 20px behind the bar, off Send; large size clamped inside the window; no cover or cut at 390, 768, 1024, 1280 and 1920 wide. Left: at 700x500, with no clear perch, the First steps card perch still covers a reply (measured).
-- [ ] **L-general-9101** `general` open, S: Duplicating a repeating reminder keeps its skipped days; two series under one calendar id both keep theirs. From agent 2026-12-26, calendar import. Evidence: Duplicate on a repeating reminder leaves out reminders.skip_dates; a second series under one UID gets no exceptions (core/ics_series.py)
 - [ ] **L-general-8513** `general` open, S: A note's Connections says 'Nothing is joined' though another note is about the same person. From Opus free roam 2026-12-26. Evidence: Seen in the running app by the roam agent; not reproduced again
 - [ ] **L-general-8514** `general` open, S: Filing proposes a new category 'Relationships' for a shopping list. From Opus free roam 2026-12-26. Evidence: Seen in the running app by the roam agent; not reproduced again
 - [ ] **L-general-8440** `general` open, M: A goal may belong to a space, and a private space's goals are sealed with it. From hub 15's decision for the owner, 2026-12-26 (their standing "do whatever you think is best"). Evidence: Goals belong to no space today (L-general-3833 said so, and the Guide does), so a private space's goals show while it is locked. Every goal there now stays in no space and shows as today; a new goal made inside a space starts in it, with the choice visible; one in a private space is sealed with it on every reader: Dashboard, chat, search, exports, briefs, link cards, timeline, statistics, sync, backup, bin. After the contacts branch; one reader at a time from a written list; an independent review; the Guide changes with it.
