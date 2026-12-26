@@ -681,7 +681,8 @@ const near = (a, b, tol = 1.5) => a != null && b != null && Math.abs(a - b) <= t
     // Double-click the bend grip straightens the line
     await page.evaluate(async (id) => {
       const n = wbState.objects.find((o) => o.id === id);
-      await wbMapSetNodeStyle(n, { edge_bend: 0.6 });
+      //: Bent upward, onto clear canvas: the calm look's sibling below is narrow and close, and +0.6 put the grip behind it.
+      await wbMapSetNodeStyle(n, { edge_bend: -0.6 });
       renderWhiteboardNow();
     }, branch1);
     await select("object", branch1);
@@ -689,12 +690,14 @@ const near = (a, b, tol = 1.5) => a != null && b != null && Math.abs(a - b) <= t
     const bendAt = await page.evaluate((child) => {
       const h = document.querySelector(`.wb-map-edge-handle[data-child="${child}"]`);
       const b = h?.getBoundingClientRect();
-      return b && b.width ? { x: b.left + b.width / 2, y: b.top + b.height / 2 } : null;
+      if (!b || !b.width) return null;
+      const x = b.left + b.width / 2, y = b.top + b.height / 2;
+      return { x, y, clear: document.elementFromPoint(x, y) === h };
     }, branch1);
     if (bendAt) await page.mouse.dblclick(bendAt.x, bendAt.y);
     await wait(900);
     const bend = await page.evaluate((id) => wbState.objects.find((o) => o.id === id)?.data?.edge_bend ?? null, branch1);
-    check("double-click a branch line's bend grip straightens it", bendAt && !bend, `bend ${bend}, grip ${bendAt ? "found" : "missing"}`);
+    check("double-click a branch line's bend grip straightens it", bendAt?.clear && !bend, `bend ${bend}, grip ${bendAt ? (bendAt.clear ? "on top" : "covered") : "missing"}`);
 
     // Escape during a topic drag puts the branch back
     await page.evaluate(() => clearWbSelection());
