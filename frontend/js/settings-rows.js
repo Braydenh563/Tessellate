@@ -499,7 +499,7 @@
     button.hidden = !changed.length;
     button.textContent = changed.length === 1 ? "Reset 1 change" : `Reset ${changed.length} changes`;
     button.title = "Put changed settings back to default";
-    button.setAttribute("aria-description", "Every changed setting in this section goes back to its default.");
+    button.setAttribute("aria-description", "Puts changed settings in this section back to default. You choose which.");
   }
 
   // --- resetting ------------------------------------------------------------------
@@ -547,8 +547,44 @@
     resetSettingRows([row], `Reset ${name}`, `Back to default: ${name}.`);
   }
 
-  function resetSettingSection(pane) {
-    const rows = settingRowsIn(pane).filter((row) => settingRowEl(row)?.classList.contains("setting-modified"));
+  //: **A pane's reset names what it will put back, each one to untick** (L-general-6355; Appearance's `askResetSections`).
+  function askSettingRows(rows) {
+    return new Promise((resolve) => {
+      const make = (tag, className, text = "") => Object.assign(document.createElement(tag), { className, textContent: text });
+      const overlay = make("div", "modal-overlay confirm-overlay");
+      overlay.setAttribute("role", "dialog");
+      overlay.setAttribute("aria-modal", "true");
+      overlay.setAttribute("aria-labelledby", "reset-rows-name");
+      const title = make("h3", "confirm-title", "Reset settings");
+      title.id = "reset-rows-name";
+      const list = make("div", "reset-sections");
+      const { close, open } = dialogLife(overlay, (answer) => resolve(answer || null));
+      const boxes = rows.map((row) => {
+        const label = make("label", "checkbox-label");
+        const box = Object.assign(make("input", ""), { type: "checkbox", checked: true });
+        label.append(box, make("span", "", settingRowName(row, settingRowEl(row))));
+        list.append(label);
+        return box;
+      });
+      const ticked = () => rows.filter((_, at) => boxes[at].checked);
+      const go = smallButton("Reset", "Reset the ticked settings", () => close(ticked()), false);
+      go.classList.add("danger");
+      list.addEventListener("change", () => { go.disabled = !ticked().length; });
+      const cancel = smallButton("Cancel", "Cancel", () => close(null));
+      const actions = make("div", "row confirm-actions");
+      actions.append(cancel, go);
+      const card = make("div", "card modal-card confirm-card");
+      card.append(title, make("p", "muted", "Untick anything you want to keep."), list, actions);
+      overlay.append(card);
+      open(confirmDialog.host());
+      cancel.focus();
+    });
+  }
+
+  async function resetSettingSection(pane) {
+    let rows = settingRowsIn(pane).filter((row) => settingRowEl(row)?.classList.contains("setting-modified"));
+    if (rows.length > 1) rows = await askSettingRows(rows);
+    if (!rows?.length) return;
     if (rows.length === 1) return resetSettingRow(rows[0]);
     resetSettingRows(rows, `Reset ${rows.length} settings`, `${rows.length} settings are back to their defaults.`);
   }
