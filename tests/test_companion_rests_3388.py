@@ -61,7 +61,11 @@ def rested(tmp_path_factory: pytest.TempPathFactory) -> dict:
 def test_a_resting_companion_looks_at_an_untouched_page_once_a_minute_at_most(rested: dict, behaviour: str) -> None:
     got = rested[behaviour]
     assert got["shown"], "the companion was there to be measured"
-    assert 1 <= got["looks"] <= MINUTES, got
+    #: By the gaps between looks, not their number: the page's clock runs on in real time between the steps, so a busy
+    #: machine stretches the three minutes and fits a fourth look, still one a minute (L-general-8548). Reads that
+    #: never pause count as a look each twelve seconds, which the gaps catch.
+    at = [int(one.split("s ")[0]) for one in got["first"]]
+    assert at and all(later - sooner >= 45 for sooner, later in zip(at, at[1:])), got
 
 
 def test_calm_is_the_default_and_a_saved_choice_is_read_as_it_was_saved() -> None:

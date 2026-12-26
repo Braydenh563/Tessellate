@@ -16,8 +16,8 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | ui-modernisation | 0 | 27 | 0 | 0 | 23 | 27 |
 | timeline | 0 | 0 | 0 | 0 | 4 | 0 |
 | world-class | 0 | 7 | 4 | 0 | 19 | 11 |
-| general | 0 | 53 | 6 | 0 | 21 | 59 |
-| all | 0 | 134 | 16 | 1 | 107 | 150 |
+| general | 0 | 52 | 6 | 0 | 21 | 58 |
+| all | 0 | 133 | 16 | 1 | 107 | 149 |
 
 ## Dispatch
 
@@ -206,7 +206,6 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-general-8514** `general` open, S: Filing proposes a new category 'Relationships' for a shopping list. From Opus free roam 2026-12-26. Evidence: Seen in the running app by the roam agent; not reproduced again
 - [ ] **L-general-8440** `general` open, M: A goal may belong to a space, and a private space's goals are sealed with it. From hub 15's decision for the owner, 2026-12-26 (their standing "do whatever you think is best"). Evidence: Goals belong to no space today (L-general-3833 said so, and the Guide does), so a private space's goals show while it is locked. Every goal there now stays in no space and shows as today; a new goal made inside a space starts in it, with the choice visible; one in a private space is sealed with it on every reader: Dashboard, chat, search, exports, briefs, link cards, timeline, statistics, sync, backup, bin. After the contacts branch; one reader at a time from a written list; an independent review; the Guide changes with it.
 - [ ] **L-general-8502** `general` partly, S: The first start after an update takes about 40 seconds. From owner, 2026-12-26. Evidence: The first start after pulling an update took about 40 s on the owner's Windows PC: measure each step of start.bat and the launcher after an update (dependency check, codemap, compile, migrations, index), do what can be done beside or after the window, and say what is happening. Built 2026-12-26 (scripts/ready.py, both start scripts, core/startup_status.py, tests/test_ready.py, tests/test_start_phases.py): on Linux the window after an update shows at 5.9 s (was 11.3) and on any other start at 1.0 s (was 2.2). Windows before this work (device checks run 51971468410, a commit without it), window at: first ever 37.2 s, requirements changed 9.9 s, code-only update 5.4 s, nothing new 5.4 s. Windows with this work in (device checks run 51994180773): the splash shows at 0.5 s on every start but the first ever (4.3 s); window at: first ever 46.4 s, requirements changed 6.5 s, code-only update 6.5 s, nothing new 6.0 s; page drawn at 59.7, 11.7, 11.7 and 11.3 s. So a changed list of requirements is 3.4 s quicker; the rest did not get quicker there (two runner machines, about a second apart on the same start). Missing: a cut of a first ever start (unpacking the packages is 24.6 s of it) and of the 5 s from the window to the page.
-- [ ] **L-general-8548** `general` open, S: tests/test_companion_rests_3388.py::test_a_resting_companion_looks_at_an_untouched_page_once_a_minute_at_most is intermittently red. From w-linuxdesk2 2026-12-26. Evidence: Fails on base 2eaa9e0a5 too, intermittently, [default] and [off]: assert 4 <= 3, line 64.
 
 ## Owner calls
 
