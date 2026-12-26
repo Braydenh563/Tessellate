@@ -133,7 +133,7 @@ MID_TOPICS.extend(
             "id": "chat-model-picker",
             "keywords": (
                 "model picker", "choose a model", "pick a model", "pin a model", "pinned model", "recent models",
-                "search models", "model for the chat tab", "switch the model", "which model",
+                "search models", "model for the chat tab", "switch the model", "which model", "composer, no model", "answer without a model",
             ),
             "body": (
                 "Open the model picker from the gear under the Chat box, or the model's name in the header. In Ask and Writing it is beside the box.\n"
@@ -141,6 +141,8 @@ MID_TOPICS.extend(
                 "- Each source row shows its count (On this computer, 4 models); press it to fold or open it.\n"
                 "## Pin and choose\n- Every model has a pin that lifts it to the top.\n"
                 "- The arrows move, Enter chooses (in the search, the first match) and Escape closes it.\n"
+                "- Composer, no model answers from your notes with no model running, for Chat and Ask, until you choose again.\n"
+                "- With no server answering, the models it last had stay listed; Connect a model is under them.\n"
                 "- It is the same choice as Settings, Models."
             ),
             "badge": {"label": "Chat", "tab": "chat"},

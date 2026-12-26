@@ -169,6 +169,17 @@ def model_may_run() -> bool:
     return not save_power() and deps.get_ollama().is_running()
 
 
+def keep_composer_choice(body: ChatRequest) -> None:
+    """**The lasting "Composer, no model"** (L-chat-3651), put on the turn as it
+    arrives, so everything after it reads one flag. A model named for this answer
+    (Regenerate with) wins, and a skill or plan the person started runs on the
+    model it says it needs."""
+    if body.model or body.skill or body.plan:
+        return
+    if deps.get_model_manager().composes(chat_recent._feature_for(body)):
+        body.composer_only = True
+
+
 def one_turn_provider(body: ChatRequest):  # noqa: ANN201
     """The provider this turn talks to: the real one, or none for `composer_only` or Save power."""
     real = deps.get_ollama()

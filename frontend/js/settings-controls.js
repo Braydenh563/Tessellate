@@ -1584,7 +1584,7 @@
   async function resetAllFeatureModels() {
     try {
       //: Undo sets each overridden row's choice back (L-ui-modernisation-320).
-      const was = featureModelRows.filter((row) => row.override_kind).map((row) => [row.key, row.override_kind === "model" ? row.override_value : featureModelFollow[row.override_kind]]);
+      const was = featureModelRows.filter((row) => row.override_kind).map((row) => [row.key, featureModels.chosen(row)]);
       const reset = async () => {
         const body = await apiJson("/models/feature-models/reset", { method: "POST" });
         refreshModelStatus();

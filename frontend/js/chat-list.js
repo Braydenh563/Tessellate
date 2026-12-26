@@ -147,6 +147,8 @@ async function loadConversationList() {
   const conversations = view ? ChatOrder.rows(unfiled, { ...view, group: view.group === "folder" ? "none" : view.group }, ChatOrder.limit(term)) : unfiled.slice(0, RECENT_CHATS_SHOWN);
   //: Rows keyed by id (L462): an unchanged chat is the node already drawn; one that arrives or goes after the first paint fades.
   list.dataset.group = "chats";
+  //: A deleted or archived chat takes the focused row with it: the next one gets it, not the page's body.
+  const held = reminderFocusHeld(list);
   loadConversationList.rows.begin(term, list);
   list.replaceChildren();
   const empty = $("conv-empty");
@@ -185,6 +187,7 @@ async function loadConversationList() {
     list.appendChild(rowOf(conversation));
   }
   loadConversationList.rows.end(list);
+  reminderFocusBack(list, held, "chat-sidebar-search");
 }
 
 loadConversationList.rows = windowRows.keyed();

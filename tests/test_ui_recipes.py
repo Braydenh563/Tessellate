@@ -6831,6 +6831,7 @@ PANEL_FIXED_JS = {
     "settings-appearance.js": "Reset appearance's section picker: a confirm with tick boxes, small, centred, answered at once",
     "chat-edit.js": "an inline edit overlay",
     "citation-peek.js": "an anchored panel",
+    "chat-copy.js": "Copy or save chat: a confirm with tick boxes, small, centred, answered at once",
     "edit-conflict.js": "a blocking choice",
     "editor-inline-ai.js": "an anchored overlay",
     "editor-selection-bar.js": "the formatting bar",

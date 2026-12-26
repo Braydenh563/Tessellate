@@ -22,6 +22,7 @@ from tessellate.ai import cloud_models, model_cards, model_digests, sampling
 from tessellate.ai import model_manager as jobs
 from tessellate.ai.model_manager import (
     FOLLOW_CHAT_MODEL,
+    COMPOSER_ONLY,
     FOLLOW_SENTINELS,
     FOLLOW_UTILITY_MODEL,
     SUGGESTED_MODELS,
@@ -668,7 +669,7 @@ def _status_search_fields(session, manager, embeddings, running, semantic_offer,
         #: model" (INBOX 430), so the frontend never hardcodes a string that
         #: only means something because it happens to match this module's
         #: own constant.
-        "feature_model_follow": {"chat": FOLLOW_CHAT_MODEL, "utility": FOLLOW_UTILITY_MODEL},
+        "feature_model_follow": {"chat": FOLLOW_CHAT_MODEL, "utility": FOLLOW_UTILITY_MODEL, "composer": COMPOSER_ONLY},
         "embedding_backend": manager.embedding_backend(),
         # The Ollama model *setting*, only meaningful on that backend.
         "embedding_model": manager.embedding_model(),
@@ -1122,6 +1123,8 @@ def _check_can_answer(name: str) -> None:
     """Refuse a model that is not installed, or one that only makes search
     numbers (audit b1: nomic-embed-text "switched instantly" as the chat model)."""
     models = _installed_models(True)
+    if not models and not deps.get_ollama().is_running():
+        return  # the server went away since it was last asked: nothing to check the name against
     if not _name_matches(name, models):
         raise HTTPException(status_code=400, detail=f"'{name}' isn't available on {_backend_label()}.")
     if _name_matches(name, [m for m in models if m["uses"] == ["embeddings"]]):
@@ -1213,7 +1216,7 @@ def set_feature_model(
     #: chat model" / "Same as utility model"): checking one against what is
     #: installed would refuse the very setting that means "don't pin this to
     #: an installed name at all, track the other setting instead".
-    if name and name not in FOLLOW_SENTINELS and deps.get_ollama().is_running():
+    if name and name not in (*FOLLOW_SENTINELS, COMPOSER_ONLY) and deps.get_ollama().is_running():
         _check_can_answer(name)
     try:
         deps.get_model_manager().set_feature_model(body.feature, name)
@@ -1222,6 +1225,7 @@ def set_feature_model(
     _log_names = {
         FOLLOW_CHAT_MODEL: "(same as chat model)",
         FOLLOW_UTILITY_MODEL: "(same as utility model)",
+        COMPOSER_ONLY: "(composer, no model)",
     }
     log_action(
         session,

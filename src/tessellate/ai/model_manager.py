@@ -344,6 +344,9 @@ class Feature:
     #: One line for the Settings row, the rest of the explanation belongs in
     #: the section's own '?' popover (DESIGN.md's help recipe).
     note: str
+    #: Whether "Composer, no model" may be this feature's lasting choice: only a
+    #: surface the app can answer itself, in its own words, with no model.
+    composer: bool = False
 
 
 #: The first pass. Three surfaces were named in the ask; the Guide is here
@@ -365,6 +368,7 @@ FEATURES: tuple[Feature, ...] = (
         label="Chat tab",
         role="chat",
         note="Answers in the Chat tab, including agent mode.",
+        composer=True,
     ),
     #: The Notes tab's Ask box. It shares `/chat/stream` with the Chat tab
     #: and ran on the row above without saying so; a model picker on the Ask
@@ -421,6 +425,13 @@ FEATURE_PREF_PREFIX = "feature_model_"
 FOLLOW_CHAT_MODEL = "__follow_chat_model__"
 FOLLOW_UTILITY_MODEL = "__follow_utility_model__"
 FOLLOW_SENTINELS = (FOLLOW_CHAT_MODEL, FOLLOW_UTILITY_MODEL)
+
+#: **"Composer, no model", kept until it is changed** (L-chat-3651; the owner:
+#: "cant change between models and composer now"). A third sentinel, and not a
+#: model either: the surface answers in the app's own words and wakes nothing.
+#: Taken only by a feature whose row says `composer`; the Ask box keeps its own
+#: switch for the same thing (`ask-answer-from`), so its row does not.
+COMPOSER_ONLY = "__composer_only__"
 
 
 def feature_pref_key(feature: str) -> str:
@@ -502,6 +513,8 @@ class ModelManager:
             return ModelManager(self._config).chat_model()
         if raw == FOLLOW_UTILITY_MODEL:
             return ModelManager(self._config).utility_model()
+        if raw == COMPOSER_ONLY:
+            return ""  # no model of its own: what does need one (a skill run) uses the role's
         return raw
 
     # --- feature overrides, read and written through the app's own manager ---
@@ -511,6 +524,10 @@ class ModelManager:
         known_feature(feature)
         return str(self._config.get_preference(feature_pref_key(feature), "") or "")
 
+    def composes(self, feature: str) -> bool:
+        """Whether this feature's lasting choice is the composer, not a model."""
+        return self.feature_override(feature) == COMPOSER_ONLY
+
     def feature_model(self, feature: str) -> str:
         """The model this feature would actually run on right now."""
         row = known_feature(feature)
@@ -519,8 +536,11 @@ class ModelManager:
 
     def set_feature_model(self, feature: str, name: str) -> None:
         """Point one feature at a model. An empty name clears the override."""
-        known_feature(feature)
-        self._config.set_preference(feature_pref_key(feature), (name or "").strip())
+        row = known_feature(feature)
+        name = (name or "").strip()
+        if name == COMPOSER_ONLY and not row.composer:
+            raise ValueError(f"{row.label} can't answer without a model.")
+        self._config.set_preference(feature_pref_key(feature), name)
 
     def clear_feature_model(self, feature: str) -> None:
         self.set_feature_model(feature, "")
@@ -567,6 +587,8 @@ class ModelManager:
                 kind = "chat"
             elif override == FOLLOW_UTILITY_MODEL:
                 kind = "utility"
+            elif override == COMPOSER_ONLY:
+                kind = "composer"
             else:
                 kind = "model"
             rows.append(
@@ -575,6 +597,7 @@ class ModelManager:
                     "label": feature.label,
                     "note": feature.note,
                     "role": feature.role,
+                    "composer": feature.composer,
                     "model": self._resolve_override(override) or inherits,
                     "inherits": inherits,
                     "overridden": bool(override),
