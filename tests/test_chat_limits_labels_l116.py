@@ -21,7 +21,7 @@ def ask(client, session, monkeypatch):
         ("search the web for kettles", "Web search is off"),
         ("write me a poem", "needs a model: connect one in Settings, Models"),
         ("translate hello to french", "Translating needs a model"),
-        ("what is the weather", "nothing leaves this computer"),
+        ("what is the weather", "Turn on web search in [Settings]"),
     ],
 )
 def test_each_limit_is_named_with_its_step(ask, question, line):
