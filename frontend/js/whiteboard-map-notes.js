@@ -192,7 +192,7 @@
       if (task) {
         box.setAttribute("aria-checked", task === "done" ? "true" : "false");
         box.title = task === "done" ? "Done: press to mark it not done" : "Press to mark it done";
-        box.setAttribute("aria-label", task === "done" ? "Done" : "Not done");
+        box.setAttribute("aria-label", appendPlainText.taskName(task === "done", wbMapLabel(d)));
         const glyph = box.querySelector("i");
         if (glyph) glyph.className = task === "done" ? "ph ph-check-square" : "ph ph-square";
       }

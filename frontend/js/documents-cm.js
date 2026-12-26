@@ -233,7 +233,7 @@
           if (lineTouched(node.from)) return false;
           ranges.push(
             Decoration.replace({
-              widget: new DocTaskWidget(/[xX]/.test(marker), node.from, node.to),
+              widget: new DocTaskWidget(/[xX]/.test(marker), node.from, node.to, doc.sliceString(node.to, doc.lineAt(node.to).to)),
             }).range(node.from, node.to)
           );
           //: The space after `]` goes with the dash's: a space's width is the

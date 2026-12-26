@@ -1584,13 +1584,16 @@ function appendPlainText(element, text) {
       box.className = "md-task-inline";
       box.disabled = true;
       box.checked = match[1] !== " ";
-      box.ariaLabel = box.checked ? "Done" : "Not done";
+      box.ariaLabel = appendPlainText.taskName(box.checked, text.slice(match.index + 3).split(/\n|\[[ xX]\]/)[0]);
       element.append(box);
     }
     cursor = match.index + match[0].length;
   }
   element.append(text.slice(cursor));
 }
+
+//: A task box is named by its task, so two in one note are told apart (L-world-class-963).
+appendPlainText.taskName = (done, words) => `${done ? "Done" : "To do"}: ${words.replace(/[*_`~]|\[\[|\]\]/g, "").trim()}`;
 
 function highlightIconsInto(element, text, terms) {
   if (!text.includes(":ph-")) {
