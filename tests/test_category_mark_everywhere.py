@@ -59,7 +59,6 @@ PLACES = {
 WORDS_ONLY = {
     "graph-3d-tour.js": "a sentence read aloud, and the same words in a hidden list for a screen reader",
     "graph-trace.js": "a tooltip's sentence",
-    "graph-3d-tour.js": "a sentence read aloud, and the unseen list a screen reader walks",
     "answer-cite.js": "a title standing in for a note with none: a heading, not a category",
     "gesture-kit.js": "a sentence read aloud",
     "graph-canvas-regions.js": "a sentence about a group of notes",

@@ -7,8 +7,6 @@ from __future__ import annotations
 import re
 from pathlib import Path
 
-from tests._app_js import lazy_modules_source
-
 ROOT = Path(__file__).resolve().parents[1]
 
 
