@@ -18,7 +18,7 @@ from sqlalchemy.orm import Session
 
 from tessellate.api import routes_entries
 from tessellate.core import clock, config, sentence_end
-from tessellate.core.database import Contact, Entry
+from tessellate.core.database import Entry
 from tessellate.entry import editing, meeting_people, meetings, people, people_names, properties
 from tessellate.entry.manager_text import bare_line, join_blocks
 from tessellate.entry.schemas import EntryCreate, EntryUpdate
@@ -43,7 +43,6 @@ _LIST_FOR = re.compile(r"^(?:questions?|points?|things|topics|ideas|notes?|agend
 _TASK = re.compile(r"^[ \t]*[-*+][ \t]+\[([ xX])\][ \t]+(.*)$")
 _ITEM = re.compile(r"^[ \t]*(?:[-*+]|\d{1,3}[.)])[ \t]+(.*)$")
 #: What the agenda keeps in brackets after a point's words (`entry/meeting_page.py`), not part of the point.
-_POINT_TAIL = re.compile(r" \((?:\d{1,4} ?min|done|took \d{1,4}|, ){1,5}\)$")
 
 
 @dataclass
@@ -207,7 +206,7 @@ def _note_points(entry: Entry, who: _Who, sentences_too: bool) -> list[str]:
 
 def _raise(notes: list[Entry], met: list[_Met], owe: list[dict], who: _Who, now: datetime) -> list[dict]:
     """What to bring up: lines of your notes that say so, but for those that have been on an agenda with them already."""
-    seen = {_folded(_POINT_TAIL.sub("", row)) for m in met for row in meetings.section_items(m.content, meetings.AGENDA)}
+    seen = {_folded(meetings.read_point(row)["text"]) for m in met for row in meetings.section_items(m.content, meetings.AGENDA)}
     seen |= {_folded(row["text"]) for row in owe}
     past = [m for m in met if not _ahead(m.at, now)]
     since = max([now.replace(tzinfo=None) - STALE, *([datetime.fromisoformat(past[0].at)] if past else [])])
@@ -244,12 +243,12 @@ def brief(session: Session, page: dict) -> dict:
 # ---- a point of your own ---------------------------------------------------------------------------------------
 
 
-def _own_note(session: Session, contact: Contact) -> Entry | None:
+def _own_note(session: Session, contact: contacts.Contact) -> Entry | None:
     title = OWN_TITLE + contact.name
     return next((n for n in people.notes_naming(session, contact) if contacts.title_of(n) == title), None)
 
 
-def add_point(session: Session, contact: Contact, text: str) -> dict:
+def add_point(session: Session, contact: contacts.Contact, text: str) -> dict:
     """One more line of the note kept for them, made with its first."""
     if contact.is_private:
         raise HTTPException(status_code=422, detail="A private contact's name is never written into a note, so nothing was added.")
@@ -262,7 +261,7 @@ def add_point(session: Session, contact: Contact, text: str) -> dict:
     return {"entry_id": note.id, "text": line[2:], "created": False}
 
 
-def drop_point(session: Session, contact: Contact, entry_id: int, text: str) -> dict:
+def drop_point(session: Session, contact: contacts.Contact, entry_id: int, text: str) -> dict:
     """That line taken out again, and the note with its last. Only the note kept for them is touched."""
     note = _own_note(session, contact)
     lines = (note.content or "").splitlines() if note is not None and note.id == entry_id else []

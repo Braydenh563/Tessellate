@@ -45,4 +45,4 @@ def test_a_contact_with_no_fields_offers_the_button_that_adds_one():
     """Read from the script: the sheet is built in the browser only."""
     js = all_js_text()
     assert "Edit adds one" not in js
-    assert "contact-field-add" in js
+    assert "contact-detail-add" in js
