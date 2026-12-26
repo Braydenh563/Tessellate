@@ -820,7 +820,8 @@ timelineCountLine.show = (loaded, tail, rows) => {
   //: Only a page of the range is in: a phone's bar has room for the range's own count and cut this to "299 of ...", so
   //: how far it has read is its own piece, left off there (06-timeline-dialogs.css). A filter's "12 of 299" stays whole.
   const strong = $("timeline-count").firstChild;
-  const read = timelineNextCursor && rows.length === loaded && strong.textContent.match(/^\d+ of /)?.[0];
+  const all = rows.length === loaded && !timelineFilter && !$("timeline-search").value.trim();
+  const read = timelineNextCursor && all && strong.textContent.match(/^\d+ of /)?.[0];
   if (read) strong.replaceChildren(Object.assign(document.createElement("span"), { className: "timeline-read", textContent: read }), strong.textContent.slice(read.length));
   $("timeline-count").dataset.kinds = timelineKindsText(rows);
 };

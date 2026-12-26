@@ -61,7 +61,8 @@ def test_a_phones_timeline_title_is_the_ranges_count_and_never_cut():
     text = frontend_text("timeline.js")
     show = text[text.index("timelineCountLine.show =") :]
     show = show[: show.index("\n};")]
-    assert 'className: "timeline-read"' in show and "rows.length === loaded" in show, "a filter's count is never shortened"
+    assert 'const all = rows.length === loaded && !timelineFilter && !$("timeline-search").value.trim();' in show
+    assert 'className: "timeline-read"' in show and "timelineNextCursor && all &&" in show, "a filter's count is never shortened"
     css = (ROOT / "frontend" / "css" / "06-timeline-dialogs.css").read_text(encoding="utf-8")
     assert '.dock[data-dock-name="timeline"] #timeline-count span {\n    display: none;' in css
 
