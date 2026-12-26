@@ -42,6 +42,19 @@ below). Versioning is `0.x` while the app stabilises.
 
 - Scrolling a long list: the back to top button looks for a clear spot once, after the scroll, with a fraction of the work it did (612 ms to 134 ms of checks in one scroll of 2,000 notes at 4x CPU).
 
+- Notes: no "0" beside an empty sidebar row, one tool row under Capture, a quieter title field, and a phone's note card is two lines shorter (one link and one suggested category show; the rest are a press away).
+- Ask: the questions to try sit in the middle of the empty page, the box reaches the card's edge, and History opens above them with a usable search on a phone.
+- Writing room: Save is quiet until there is a draft. Questions: "Learned" is in the bar. Tasks: one column of project cards, and Add a task is a quiet row in each, the Inbox too.
+- Phones: Goals and Promises keep a one-row bar (the button says "New" on a narrow screen), and a bar that changed just after folding is looked at again.
+- Development: the error sweep no longer reports a shut phone sidebar as clipped.
+- Keyboard: Chat's box shows a two-pixel ring when you type in it, like the note box.
+- Keyboard: the focus ring is no longer cut off on Writing's starting points, Bookmarks' group chips, the Contents jump rail and the Documents storage line.
+- Phones: the Dashboard's focus lengths and "Most in" categories are a full 44px wide to the finger.
+- Boards: the connector list's two names line up (an icon was squeezed narrower than the other), and on a phone the shape list opens 7px from its button.
+- Menus: a category without an icon lines its name up with the others, and an action that needs a model no longer makes its row taller and set off (Chat's Compress the earlier messages).
+- Documents: the bar's title steps down while the page's own heading is on screen; New is quiet (the page's job is writing); a markdown row in the side list says its time alone, its word count in the hover.
+- Chat: New chat is the first row of the list (no grey bar), an unsaved chat is titled "Chat", a row says its time alone (the exchange count is in its hover), and Plan and Agent with no model are muted without a dashed edge.
+- Reminders: New reminder is the one filled button, last in the bar at every width; the form head shows the time alone; a row's facts are words ("High priority", "Repeats weekly", "Note: Garden"), with no flag or icons; "Notifications are blocked" is said once per device (Settings, General keeps it).
 - Search: when a damaged search index and a damaged note are found together, the repair writes nothing at all, and one that a full disk stops leaves search working (it had taken the index away first).
 - Starting up loads about 3 KB less: the "choose from your notebook" window and the memory of what a list looked like come when they are first used.
 - Lists that were drawn over their placeholders (Documents, Contacts) no longer keep the placeholders' height, and what is remembered for them no longer grows with every window width.

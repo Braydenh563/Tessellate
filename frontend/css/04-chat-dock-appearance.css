@@ -947,10 +947,11 @@ body.scroll-top-visible #tab-notes .layout > .tab-main {
   box-shadow: none;
   overflow: hidden;
 }
-/* The one edge at rest is the dashed one: this control needs a model and there is none (05's rule, which the quiet edge hid). */
+/* No model: muted words beside Skills' ink, no dashed edge (a dashed edge is an empty slot), and the notice above names
+   Plan and Agent. */
 .chat-dock-bar .chat-tool-group>button.ghost.ai-unavailable:not([aria-pressed="true"]),
 .chat-dock-controls .seg>button.ai-unavailable {
-  border: 1px dashed currentColor;
+  border-color: transparent;
   color: var(--muted);
 }
 .chat-dock-controls .seg>button {
@@ -4862,7 +4863,8 @@ i.category-mark:not([data-emoji=""])::before {
    second border round them. */
 .chat-dock:focus-within {
   border-color: var(--accent-text);
-  box-shadow: 0 0 0 3px var(--accent-soft);
+  /* The border and the inset line make a 2px ring at 3:1, as `.note-composer`'s; the soft halo alone was not one. */
+  box-shadow: inset 0 0 0 1px var(--accent-text), 0 0 0 3px var(--accent-soft);
 }
 
 /* **Not while the focus is the app's own.** Reported as "chat panel shadow",
@@ -6181,12 +6183,16 @@ button.manage-cat-count:is(:focus-visible, :has(:focus-visible)) {
   :is(.menu-item, .doc-dock-menu-item, .nav-history-item, .wb-menu-item) > .ph:first-child,
 :is(.action-menu, .doc-dock-menu-list, .wb-board-menu)
   .menu-item > .menu-item-words > .ph:first-child,
-:is(.action-menu, .doc-dock-menu-list) .dock-menu-check > .ph-lead {
-  /* A switch row's icon follows its input in the markup (drawn at the end),
+:is(.action-menu, .doc-dock-menu-list) .dock-menu-check > .ph-lead,
+:is(.action-menu, .select-menu, .doc-dock-menu-list, .nav-history-menu) :is(.menu-item, .doc-dock-menu-item) > i.category-mark:first-child {
+  /* A category's mark takes the same slot whether it is a dot or an icon (the dot was 13.6px wide, the
+     icon 20px, so a list of both had its names on two columns).
+     A switch row's icon follows its input in the markup (drawn at the end),
      so it is not a first child: at its own 15.6px its words began 3.9px left
      of the buttons' (menus.js at 1440, Logs and Timeline). The board's
      menus are a shell of their own: their group rows (Diagram, Shapes and
      icons) kept a 15.6px icon, words 4px left of the plain rows'. */
+  font-size: round(1.15em, 2px);
   flex: none;
   /* A group row's icon sits inline in its label span (`buildMenuGroupButton`),
      where a width means nothing until the box is a block of its own. */

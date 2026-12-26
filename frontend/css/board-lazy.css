@@ -1198,6 +1198,9 @@ button.icon-button:not(.ghost):not(.active):not(.status-item):not(.wb-tool):not(
   color: var(--ink);
   font-weight: 500;
 }
+.wb-tool-list > .wb-menu-item > svg {
+  flex: none;
+}
 .wb-tool-list .wb-tool-word {
   font-size: var(--text-md);
   text-align: start;
@@ -1265,6 +1268,10 @@ button.icon-button:not(.ghost):not(.active):not(.status-item):not(.wb-tool):not(
 }
 /* A phone's bar, upright or on its side: the tools a board is made with, 44px each, and More. */
 @media (max-width: 599.98px), (min-width: 600px) and (max-height: 520px) and (pointer: coarse) {
+  /* The list opens from the bar, which has 4px of its own above the button: 8px from the button it came from. */
+  .wb-rail .wb-shape-menu {
+    bottom: calc(100% + var(--space-1));
+  }
   #wb-tools-panel {
     display: flex;
     align-items: center;

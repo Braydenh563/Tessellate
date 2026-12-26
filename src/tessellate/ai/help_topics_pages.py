@@ -510,7 +510,7 @@ PAGE_TOPICS: list[dict] = [
         "badge": {"label": "Library", "tab": "library"},
         "body": (
             "The sidebar beside a document lists your recent documents and what is in the open one.\n"
-            "## Recent and new documents\n- Recent lists the latest eight documents you changed. Press one to open it; its ⋯ menu renames, archives or deletes it.\n"
+            "## Recent and new documents\n- Recent lists the latest eight documents you changed. Press one to open it; its ⋯ menu renames, archives or deletes it. A row says when it changed.\n"
             "- New starts an empty document. Its arrow starts an empty file of another type: Documents, Data or Code.\n"
             "- The layout button beside New starts from a template: a meeting, plan, lecture and more, or a code file.\n"
             "- The flow arrow beside that opens the Diagram builder on an empty diagram.\n"

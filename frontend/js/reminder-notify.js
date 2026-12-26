@@ -176,6 +176,7 @@
   // --- the lines about the permission ----------------------------------------
 
   const notice = { last: null, watching: false };
+  let saidHere = false;
 
   //: This browser's own steps, naming what to press.
   const STEPS = {
@@ -268,9 +269,17 @@
       else if (event.target.closest(".notif-system")) openSystemSettings();
       else if (event.target.closest("#notif-x")) {
         prefs.set("notifOff", 1);
+        saidHere = false;
         syncNotice();
       }
     });
+  }
+
+  //: Once: seen on screen, it is not said again after a reload. Settings, General keeps its line.
+  function markSaid(line) {
+    if (!line.checkVisibility()) return;
+    saidHere = true;
+    prefs.set("notifOff", 1);
   }
 
   async function syncNotice() {
@@ -290,8 +299,9 @@
       const off = state === "denied" || state === "default";
       const show = posted
         ? !mine && Boolean(health.notification_settings)
-        : off && !(mine && (prefs.get("notifOff") || (state === "default" && !reminderCounts.open)));
+        : off && !(mine && (prefs.get("notifOff") && !saidHere || (state === "default" && !reminderCounts.open)));
       line.classList.toggle("hidden", !show);
+      if (mine && show) markSaid(line);
       line.querySelector(".notif-say").textContent = posted
         ? "This computer posts reminder notifications itself."
         : state === "denied" ? "Notifications are blocked." : "Notifications are off.";

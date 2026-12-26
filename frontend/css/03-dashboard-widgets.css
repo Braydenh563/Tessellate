@@ -4351,6 +4351,13 @@ button.answer-figure-open {
   margin: var(--space-2) 0 0;
   font-size: var(--text-sm);
 }
+@media (pointer: coarse) {
+  /* A short word or number is a narrow target: "5" was 34px wide and "Work" 30px. */
+  .focus-presets-seg button,
+  .dash-pace-caption > .link-button {
+    min-width: var(--target-min);
+  }
+}
 
 /* ============ "Tools it can use": the row, measured against a normal one ===
    Reported three times, most recently as "the tools it can use switches in

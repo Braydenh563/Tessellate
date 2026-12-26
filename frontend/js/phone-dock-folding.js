@@ -166,7 +166,7 @@
       const list = document.createElement("div");
       list.className = "doc-dock-menu-list dock-menu-list";
       more.append(summary, list);
-      actions.lastElementChild.before(more);
+      actions.insertBefore(more, actions.lastElementChild); //: an empty actions zone takes it too
     }
     const menu = dock.querySelector(":scope > .dock-actions > .dock-more > .dock-menu-list");
     if (menu) {
@@ -369,6 +369,9 @@
     const widths = new WeakMap();
     const fits = new WeakMap();
     const settling = new WeakSet();
+    //: A zone's resize dropped as an echo of this dock's own fold may have been real content (a font, a count):
+    //: kept here and looked at once the settle is over (L-ui-modernisation-8253).
+    const missed = new WeakMap();
     const contentKey = (owner) => [...owner.querySelectorAll(":scope > .dock-identity, :scope > .dock-actions")].map((z) => widths.get(z)).join();
     const fitJob = (owner) => {
       if (!fits.has(owner)) fits.set(owner, {
@@ -391,7 +394,10 @@
           //: Only a zone moved, the dock's own width the same: the content changed, so what was learnt is dropped,
           //: unless it is the echo of this dock's own fold a moment ago (a fold moves its zones).
           if (moved && !own) {
-            if (settling.has(owner)) return false;
+            if (settling.has(owner)) {
+              missed.set(owner, missed.get(owner) ?? from);
+              return false;
+            }
             dockFits.swap(owner, from, contentKey(owner));
           }
           return due && dockFits.plan(owner, owner.clientWidth);
@@ -400,7 +406,16 @@
           if (!plan || plan === "none") return;
           dockFits.apply(owner, plan);
           settling.add(owner);
-          afterFrames(() => settling.delete(owner), 2);
+          afterFrames(() => {
+            settling.delete(owner);
+            if (!missed.has(owner)) return;
+            const from = missed.get(owner);
+            missed.delete(owner);
+            if (!owner.offsetParent || !dockTight(owner)) return;
+            dockFits.swap(owner, from, contentKey(owner));
+            const again = dockFits.plan(owner, owner.clientWidth);
+            if (again && again !== "none") dockFits.apply(owner, again);
+          }, 2);
         },
       });
       return fits.get(owner);

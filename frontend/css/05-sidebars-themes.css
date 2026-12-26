@@ -353,6 +353,12 @@ select.ai-unavailable,
   border-style: dashed;
   cursor: not-allowed;
 }
+/* A menu row has no border of its own, so a dashed style drew a 3px one: 40.5px beside 34.5px and its
+   words 3px off their column. It reads unavailable by its muted ink. */
+.action-menu .menu-item.ai-unavailable,
+:is(.menu-item, .doc-dock-menu-item, .wb-menu-item, .editor-menu-item, .select-option).ai-unavailable {
+  border-style: none;
+}
 /* The "/" menu's "No command matches" row: words, not a choice. */
 .editor-menu-empty {
   color: var(--muted);
@@ -2625,12 +2631,6 @@ body.resizing-sidebar {
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
-}
-/* The 192px sidebar of a half-size window has room for the time alone; the count is in the row's title. */
-@media (min-width: 600px) and (max-width: 1099.98px) {
-  .conv-count {
-    display: none;
-  }
 }
 #conversation-list .entry-actions {
   flex: 0 0 auto;

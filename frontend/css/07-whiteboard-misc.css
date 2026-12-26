@@ -14727,7 +14727,9 @@ input[type="file"]:active::file-selector-button {
   .doc-statusbar-button,
   .dgm-panehead button,
   .dgm-listcol :is(.dgm-join, .dgm-menu > button, .dgm-swatch),
-  .feature-row
+  .feature-row,
+  .contents-rail-jump,
+  .doc-storage-toggle
 ):focus-visible {
   outline-offset: -2px;
 }
@@ -14798,6 +14800,14 @@ input[type="file"]:active::file-selector-button {
 :where(.wb-side-section):is(.wb-side-section, .doc-sidebar .doc-outline-wrap) {
   padding-inline: var(--ring-room);
   margin-inline: calc(-1 * var(--ring-room));
+}
+
+/* A row of chips that scrolls across: Writing's starting points, Bookmarks' groups. */
+.draft-quickstarts,
+.bookmark-group-chips {
+  padding: var(--ring-room);
+  margin: calc(-1 * var(--ring-room));
+  margin-bottom: calc(var(--space-3) - var(--ring-room));
 }
 
 /* The Format panel's body, on a board and a map: its fields fill it to both edges, and its last one its foot. */
@@ -16236,4 +16246,65 @@ header#top-bar[data-scrolled="1"],
    accordion's look, not the fold's bold and margin. */
 #help-topics > .help-group-fold .help-accordion summary {
   margin: 0;
+}
+
+/* **The Notes pages' small faults** (L-ui-modernisation-6958 to 6961). */
+/* Phone card: the offered category shrinks. */
+@media (max-width: 599.98px) {
+  #entry-list .entry-links:has(> .entry-links-more) .link-connection {
+    max-width: calc(100% - 7rem);
+    min-width: 0;
+  }
+  #entry-list .note-meta > .chip.filing-offer {
+    flex: 1 1 7rem;
+    min-width: 0;
+  }
+}
+/* Capture: the shut format strip ends the tools row. */
+@media (min-width: 1100px) {
+  .note-composer:has(> .note-toolbar.is-collapsed) {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+  }
+  .note-composer:has(> .note-toolbar.is-collapsed) > :is(div, input, textarea, p) {
+    grid-column: 1 / -1;
+  }
+  .note-composer:has(> .note-toolbar.is-collapsed) > .note-composer-foot {
+    grid-column: 1;
+  }
+  .note-composer:has(> .note-toolbar.is-collapsed) > #note-toolbar {
+    grid-column: 2;
+    order: 1;
+    margin: 0;
+    border: 0;
+  }
+}
+.note-composer > #entry-title {
+  font-size: var(--text-body);
+}
+/* Ask: full width while no arrow is up. */
+@media (min-width: 600px) {
+  body:not(.scroll-top-visible) #ask > :is(.ask-query-row, .notice) {
+    margin-right: calc(var(--card-pad-x) - var(--scroll-top-clearance) - var(--space-3));
+  }
+}
+#ask > #suggested-questions:not(.hidden) {
+  display: flex;
+  flex-flow: row wrap;
+  justify-content: center;
+}
+#ask > #suggested-questions > span {
+  flex-basis: 100%;
+  text-align: center;
+}
+#ask > #suggested-questions > .chip-interactive {
+  flex: 0 0 auto;
+}
+
+/* A phone's bar keeps one row: the filled action says "+ New", its name says what (L-ui-modernisation-8254). */
+@media (max-width: 599.98px) {
+  .dock .dock-actions .dock-noun {
+    display: none;
+  }
 }
