@@ -633,7 +633,8 @@ FRONT_TOPICS: list[dict] = [
             "- It times the server's part here, this page's first paint, and sends nothing out.\n"
             "- The palette's Health goes straight there.\n"
             "## The start check\n- Each start the app quick-checks the notebook file.\n"
-            "- A failure points to the newest backup in Settings, Import & export."
+            "- A damaged search index is made again from your notes, and one line says so.\n"
+            "- Any other failure points to the newest backup in Settings, Import & export."
         ),
         "badge": {"label": "About", "section": "about"},
     },

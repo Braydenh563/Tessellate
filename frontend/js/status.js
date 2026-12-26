@@ -1443,6 +1443,11 @@ function watchBackups(wait = 120000) {
 }
 
 watchBackups.say = (check) => {
+  //: Once for each start that mended it, not once a page: `at` names the start.
+  if (check?.index_mended && prefs.get("indexMendedAt") !== check.at) {
+    prefs.set("indexMendedAt", check.at);
+    toast(check.index_mended);
+  }
   //: `stale_backup`: the daily backup keeps failing and the last good one is old (core/daily_backup.py).
   const words = check?.ok === false ? integrityWords() : check?.stale_backup;
   if (!words || words === watchBackups.said) return; // said once a page, then only when the days move on
