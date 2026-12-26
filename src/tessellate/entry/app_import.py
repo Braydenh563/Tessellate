@@ -398,8 +398,8 @@ def _enml(content: str) -> str:
     carries as base64 elsewhere) and the to-do tag become words, the rest is
     XHTML."""
     content = re.sub(r"<\?xml[^<>]*\?>|<!DOCTYPE[^<>]*>", "", content or "")
-    content = re.sub(r"<en-todo\s+checked=\"true\"\s*/>", "[x] ", content)
-    content = re.sub(r"<en-todo[^<>]*/>", "[ ] ", content)
+    content = re.sub(r"<en-todo\s+checked=\"true\"\s*/>", '<input type="checkbox" checked>', content)
+    content = re.sub(r"<en-todo[^<>]*/>", '<input type="checkbox">', content)
     #: An `en-media` element is empty in ENML, so its opening tag is the
     #: attachment and a closing tag is dropped; matching open-to-close with a
     #: lazy `.*?` scanned to the end of the file once per unclosed tag.

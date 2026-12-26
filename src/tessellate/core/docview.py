@@ -55,12 +55,11 @@ import logging
 import re
 import zipfile
 from dataclasses import dataclass
-from html.parser import HTMLParser
 from pathlib import Path
 from xml.etree.ElementTree import ParseError
 
 from tessellate.core.atomic_io import atomic_write_text
-from tessellate.core import filetypes, parse_guard, pdfpages, textdecode, zipread
+from tessellate.core import filetypes, html_markdown, parse_guard, pdfpages, textdecode, zipread
 
 #: Files that are already text. Read straight off disk and decoded, no
 #: converter, no optional package, so these work on a bare install.
@@ -183,133 +182,14 @@ class ViewedFile:
 #: do not; what these guarantee is that the file opens *at all*.
 
 
-class _HtmlToMarkdown(HTMLParser):
-    """A saved web page as markdown, in the shapes a person actually reads.
+#: Only an address a markdown reader can follow. `javascript:` and `data:` in a link are exactly what
+#: this app's own `test_markdown_link_schemes.py` exists to keep out of its text.
+_PAGE_LINK = re.compile(r"^(https?:|mailto:|#)", re.IGNORECASE)
 
-    Headings, paragraphs, lists, quotes, links, emphasis and code. Everything
-    else becomes the text inside it, and `<script>`, `<style>`, `<head>` and
-    friends become nothing at all: their content is not prose and carrying it
-    through would put a page of minified JavaScript in somebody's notebook.
 
-    A parser rather than regular expressions, and the stdlib's rather than a
-    dependency: the input is somebody's downloaded web page, so it is
-    malformed as often as not, and `html.parser` is built to keep going.
-    Nothing here executes or fetches anything; the output is text.
-    """
-
-    #: Tags whose *contents* are not prose. Only ones that have a closing tag:
-    #: a void element like `<meta>` raises the counter and never lowers it, so
-    #: everything after a page's own `<meta charset>` would be dropped and the
-    #: page would come back as its own HTML. Measured exactly that way. They
-    #: carry no text in any case.
-    _DROP = {"script", "style", "head", "noscript", "svg", "iframe"}
-    _BLOCK = {"p", "div", "section", "article", "header", "footer", "main", "br", "tr"}
-    _MARKS = {"strong": "**", "b": "**", "em": "*", "i": "*", "code": "`"}
-    _HEADINGS = {"h1": 1, "h2": 2, "h3": 3, "h4": 4, "h5": 5, "h6": 6}
-
-    def __init__(self) -> None:
-        super().__init__(convert_charrefs=True)
-        self.out: list[str] = []
-        self._drop = 0
-        self._list: list[str] = []
-        self._href = ""
-        self._link_start = 0
-
-    def handle_starttag(self, tag: str, attrs) -> None:
-        if tag in self._DROP:
-            self._drop += 1
-            return
-        if self._drop:
-            return
-        if tag in self._HEADINGS:
-            self._break(2)
-            self.out.append("#" * self._HEADINGS[tag] + " ")
-        elif tag in {"ul", "ol"}:
-            self._break(2)
-            self._list.append("-" if tag == "ul" else "1.")
-        elif tag == "li":
-            self._break(1)
-            self.out.append(f"{self._list[-1] if self._list else '-'} ")
-        elif tag == "blockquote":
-            self._break(2)
-            self.out.append("> ")
-        elif tag in self._MARKS:
-            self.out.append(self._MARKS[tag])
-        elif tag == "a":
-            self._open_link(attrs)
-        elif tag == "img":
-            self._image(attrs)
-        elif tag in self._BLOCK:
-            self._break(2 if tag != "br" else 1)
-
-    def _image(self, attrs) -> None:
-        values = dict(attrs)
-        src = values.get("src") or ""
-        if src and not src.startswith("data:"):
-            self.out.append(f"![{values.get('alt') or 'image'}]({src})")
-
-    def _open_link(self, attrs) -> None:
-        href = dict(attrs).get("href") or ""
-        #: Only an address a markdown reader can follow. `javascript:` and
-        #: `data:` in a link are exactly what this app's own
-        #: `test_markdown_link_schemes.py` exists to keep out of its text.
-        self._href = href if href[:5] in {"http:", "https", "mailt", "/"} or href.startswith("#") else ""
-        if self._href:
-            self.out.append("[")
-            self._link_start = len(self.out)
-
-    def handle_endtag(self, tag: str) -> None:
-        if tag in self._DROP:
-            self._drop = max(0, self._drop - 1)
-            return
-        if self._drop:
-            return
-        if tag in self._HEADINGS or tag in self._BLOCK or tag == "blockquote":
-            self._break(2)
-        elif tag in {"ul", "ol"}:
-            if self._list:
-                self._list.pop()
-            self._break(2)
-        elif tag == "li":
-            self._break(1)
-        elif tag in self._MARKS:
-            self.out.append(self._MARKS[tag])
-        elif tag == "a" and self._href:
-            #: An empty link text would render as `[](url)`, which is a
-            #: markdown reader showing nothing you can click.
-            if len(self.out) == self._link_start:
-                self.out.append(self._href)
-            self.out.append(f"]({self._href})")
-            self._href = ""
-
-    def handle_data(self, data: str) -> None:
-        if self._drop:
-            return
-        text = re.sub(r"\s+", " ", data)
-        if not text.strip():
-            #: One space between words that were separated by a line break in
-            #: the source, and nothing at the start of a block.
-            if self.out and not self.out[-1].endswith((" ", "\n")):
-                self.out.append(" ")
-            return
-        self.out.append(text)
-
-    def _break(self, lines: int) -> None:
-        if not self.out:
-            return
-        tail = "".join(self.out[-3:])
-        have = len(tail) - len(tail.rstrip("\n"))
-        if have >= lines:
-            return
-        while self.out and self.out[-1].strip() == "" and not self.out[-1].startswith("\n"):
-            self.out.pop()
-        self.out.append("\n" * (lines - have))
-
-    def markdown(self) -> str:
-        text = "".join(self.out)
-        text = re.sub(r"[ \t]+\n", "\n", text)
-        text = re.sub(r"\n{3,}", "\n\n", text)
-        return text.strip() + "\n" if text.strip() else ""
+def _page_picture(attrs: dict) -> str:
+    src = attrs.get("src", "")
+    return f"![{attrs.get('alt') or 'image'}]({src})" if src and not src.lower().startswith("data:") else ""
 
 
 def html_to_markdown(html: str) -> str:
@@ -318,14 +198,9 @@ def html_to_markdown(html: str) -> str:
     a viewer and an import, and both would rather show something."""
     if not html:
         return ""
-    parser = _HtmlToMarkdown()
-    try:
-        parser.feed(html)
-        parser.close()
-    except Exception:  # noqa: BLE001
-        return html
-    out = parser.markdown()
-    return out or html.strip()
+    writer = html_markdown.Writer(lambda href: href if _PAGE_LINK.match(href) else "", _page_picture)
+    out = writer.write(html_markdown.tree(html))
+    return f"{out}\n" if out else html.strip()
 
 
 #: Word's own namespace. One constant because every tag below needs it.
