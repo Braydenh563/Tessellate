@@ -3,7 +3,7 @@
 import pytest
 from sqlalchemy import text
 
-from tessellate.api import study_sets
+from tessellate.entry import study_sets
 from tessellate.core import crypto, vault
 from tessellate.core.database import Document, Entry
 from tessellate.entry import manager_private

@@ -15,7 +15,7 @@ import re
 from sqlalchemy import delete, or_, select, text, update
 from sqlalchemy.orm import Session
 
-from tessellate.entry import provenance
+from tessellate.core import events, vault
 from tessellate.core.database import (
     Attachment,
     ChunkVector,
@@ -28,10 +28,18 @@ from tessellate.core.database import (
     EntryLink,
     EntryRevision,
 )
-from tessellate.core import events, vault
+from tessellate.core.jsontext import json_list
+from tessellate.entry import (
+    names_let_go,
+    private_board,
+    private_files,
+    private_log,
+    private_sets,
+    private_tags,
+    provenance,
+)
 from tessellate.entry.manager import log_action, record_dates, reindex_properties
 from tessellate.entry.manager_links import _redact_link_audit, _set_stored_props, _set_stored_reason
-from tessellate.entry import names_let_go, private_board, private_files, private_log, private_sets, private_tags
 from tessellate.entry.private_files import scrub_private_leftovers
 
 
@@ -257,11 +265,7 @@ def _ids_in(value) -> set[int]:  # noqa: ANN001
 
 
 def _json_list(text: str | None) -> list:
-    try:
-        value = json.loads(text or "[]")
-    except (TypeError, ValueError):
-        return []
-    return value if isinstance(value, list) else []
+    return json_list(text)
 
 
 def scrub_excerpts(session: Session, entry_id: int) -> int:

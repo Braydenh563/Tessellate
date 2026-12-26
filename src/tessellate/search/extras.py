@@ -114,7 +114,7 @@ def _templates(config, terms: list[str]) -> list[dict]:  # noqa: ANN001
 
 
 def _study(session: Session, terms: list[str], space: str) -> list[dict]:
-    from tessellate.api import study_sets
+    from tessellate.entry import study_sets
     from tessellate.repo import study as study_repo
 
     out, shown = [], study_repo.open_sources(session)

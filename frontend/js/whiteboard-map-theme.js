@@ -47,7 +47,13 @@ const WB_MAP_ICONS = {
 //: `MAP_ROW`/`MAP_COL` from routes_whiteboard.py: those are where the server
 //: drops a node when nobody said, which only has to be "not on top of its
 //: parent"; a tidy layout measures real node sizes and needs only the gap.
-const WB_MAP_GAP_BASE = Object.freeze({ breadth: 26, depth: 76 });
+//: The calm look's (decision 49): siblings close enough to read as one list,
+//: and `apart` more between two families, so the space says what belongs
+//: together where a box used to.
+const WB_MAP_GAPS = Object.freeze({
+  boxed: Object.freeze({ breadth: 26, depth: 76, apart: 0 }),
+  calm: Object.freeze({ breadth: 8, depth: 56, apart: 16 }),
+});
 
 //: **The map's spacing** (theme `spacing`; the owner, 2026-10-10: "the
 //: spacing is really close to the other things and bunched up"): Compact,
@@ -59,13 +65,23 @@ function wbMapSpacing() {
   return (wbIsMap() && WB_MAP_SPACING[wbMapTheme().spacing]) || 1;
 }
 
+wbMapSpacing.gap = (which) => Math.round(WB_MAP_GAPS[wbMapLevelLooks.calm() ? "calm" : "boxed"][which] * wbMapSpacing());
+
 function wbMapGapBreadth() {
-  return Math.round(WB_MAP_GAP_BASE.breadth * wbMapSpacing());
+  return wbMapSpacing.gap("breadth");
 }
 
 function wbMapGapDepth() {
-  return Math.round(WB_MAP_GAP_BASE.depth * wbMapSpacing());
+  return wbMapSpacing.gap("depth");
 }
+
+//: The gap between two topics side by side in a tidy (`wbTidyDistance`): more
+//: between main branches, and between topics of two parents.
+wbMapSpacing.between = () => {
+  const near = wbMapSpacing.gap("breadth");
+  const far = near + wbMapSpacing.gap("apart");
+  return (a, b) => (a.parent !== b.parent || a.depth <= 1 ? far : near);
+};
 
 //: A node's size when it is not in the DOM, collapsed away, or being laid
 //: out before its first paint. Matches `wbMapCreateNode`'s own defaults, so a
@@ -160,11 +176,46 @@ function wbMapThemeDefault(field, node = wbSelectedMapNode()) {
 //: and the per-level overrides. Never merged onto a topic's data.
 const WB_MAP_THEME_META = new Set(["hierarchy", "levels", "spacing", "rainbow", "legend"]);
 
-//: **The four presets** (decision 39), one look per level: 0 the centre, 1 a
-//: main branch, 2 everything deeper and a floating topic. Classic is the
-//: default and is stored as no value. Sizes in px for the reason `font_size`
-//: already is one: they compose with the strip's own S, L and XL.
+//: **Which hierarchy and palette a theme draws** (decision 49): calm for a map
+//: given no look; a theme that says anything and names neither was made while
+//: Classic was what silence meant, so it keeps Classic. `map_look_names`
+//: (wb_model.py) is the server's copy.
+wbMapLevelLooks.names = (theme) => {
+  let said = false;
+  for (const _ in theme) {
+    said = true;
+    break;
+  }
+  const hierarchy = theme.hierarchy || (said ? "classic" : "calm");
+  return { hierarchy, palette: theme.palette || (hierarchy === "calm" ? "calm" : "classic") };
+};
+
+//: A theme patch with the two names said outright, so a first change to a calm
+//: map ("Pill" for its boxes) does not read as an older look and turn it
+//: Classic. A patch that names one itself, or that leaves no theme, is as sent.
+wbMapLevelLooks.patch = (theme, patch) => {
+  const next = { ...theme, ...patch };
+  if (!Object.values(next).some((value) => value !== null && value !== false && value !== "")) return patch;
+  const names = wbMapLevelLooks.names(theme);
+  const out = { ...patch };
+  for (const key of ["hierarchy", "palette"]) {
+    if (!(key in patch) && !theme[key]) out[key] = names[key];
+  }
+  return out;
+};
+
+//: **The presets** (decisions 39 and 49), one look per level: 0 the centre, 1 a
+//: main branch, 2 everything deeper and a floating topic. Sizes in px for the
+//: reason `font_size` already is one: they compose with the strip's own S, L
+//: and XL.
 const WB_MAP_HIERARCHIES = Object.freeze({
+  //: What a map draws until it is given a look: one filled topic, its main
+  //: branches tinted, and words on a line below them (`[data-look="calm"]`).
+  calm: Object.freeze([
+    Object.freeze({ font_size: 20, bold: true, shape: "rounded", fill: "solid", spine: "none" }),
+    Object.freeze({ font_size: 16, bold: true, fill: "tint" }),
+    Object.freeze({ shape: "none" }),
+  ]),
   classic: Object.freeze([
     Object.freeze({ font_size: 22, bold: true, shape: "pill", fill: "solid", spine: "none" }),
     Object.freeze({ font_size: 17, bold: true, fill: "tint", edge_width: "thick" }),
@@ -197,7 +248,7 @@ const WB_MAP_HIERARCHIES = Object.freeze({
 //: editor, the study bar's focus), kept so a board switch cancels what the old map left in
 //: flight (`wbCancelBoardTimers`, audit 1028 B32). `frames` 0 is a timer, n a frame n deep.
 const wbMapCache = {
-  levelById: new Map(), looksFor: null, looks: null, accentInk: null, accentFor: null,
+  levelById: new Map(), looksFor: null, looks: null, calm: false, boxed: null, accentInk: null, accentFor: null,
   pending: new Set(),
   defer(fn, frames = 0) {
     let id = 0;
@@ -380,12 +431,18 @@ function wbMapLevelOf(node) {
 function wbMapLevelLooks() {
   const theme = wbMapTheme();
   if (wbMapCache.looksFor === theme && wbMapCache.looks) return wbMapCache.looks;
-  const preset = WB_MAP_HIERARCHIES[theme.hierarchy] || WB_MAP_HIERARCHIES.classic;
+  const name = wbMapLevelLooks.names(theme).hierarchy;
+  const preset = WB_MAP_HIERARCHIES[name];
   const own = theme.levels || {};
+  wbMapCache.calm = name === "calm";
   wbMapCache.looks = preset.map((look, level) => {
     const mine = own[String(level)];
+    //: "Pill" for the whole map is a box for the plain topics too.
+    if (wbMapCache.calm && level === 2 && theme.shape) look = WB_MAP_NO_THEME;
     return mine && Object.keys(mine).length ? Object.freeze({ ...look, ...mine }) : look;
   });
+  const { shape: _plain, ...boxed } = wbMapCache.looks[2];
+  wbMapCache.boxed = Object.freeze(boxed);
   wbMapCache.looksFor = theme;
   return wbMapCache.looks;
 }
@@ -394,8 +451,21 @@ function wbMapLevelLooks() {
 function wbMapLevelLook(node) {
   if (!node || !wbIsMap() || !WB_MAP_KINDS.has(node.kind)) return WB_MAP_NO_THEME;
   const level = wbMapLevelOf(node);
-  return level === undefined ? WB_MAP_NO_THEME : wbMapLevelLooks()[level] || WB_MAP_NO_THEME;
+  if (level === undefined) return WB_MAP_NO_THEME;
+  const look = wbMapLevelLooks()[level] || WB_MAP_NO_THEME;
+  //: A plain topic given a fill, a bar, an effect or the core mark has a box to show it on.
+  const own = node.data;
+  const boxed = wbMapCache.calm && look.shape === "none" && own
+    && (own.core || own.effect || (own.fill && own.fill !== "none") || (own.spine && own.spine !== "none"));
+  return boxed ? wbMapCache.boxed : look;
 }
+
+//: Whether the open map draws the calm look (`data-look`, the ribbons, the gaps).
+wbMapLevelLooks.calm = () => {
+  if (!wbIsMap()) return false;
+  wbMapLevelLooks();
+  return wbMapCache.calm;
+};
 
 //: How far focus reaches by default. One step shows the node, its parent and
 //: its children, which is the smallest view that still says where you are.
@@ -587,10 +657,10 @@ const WB_MAP_THEME_GROUPS = [
     icon: "palette",
     fields: [
       { key: "hierarchy", label: "Hierarchy", kind: "select", options: [
-        ["", "Classic"], ["outline", "Outline"], ["boxed", "Boxed"], ["flat", "Flat"],
+        ["calm", "Calm"], ["classic", "Classic"], ["outline", "Outline"], ["boxed", "Boxed"], ["flat", "Flat"],
       ] },
       { key: "palette", label: "Branch colours", kind: "select", options: [
-        ["", "Classic"], ["deep", "Deep"], ["soft", "Soft"], ["vivid", "Vivid"],
+        ["calm", "Calm"], ["classic", "Classic"], ["deep", "Deep"], ["soft", "Soft"], ["vivid", "Vivid"],
         ["bold", "Bold"], ["paired", "Paired"], ["bright", "Bright"], ["earth", "Earth"],
       ] },
       { key: "font", label: "Font", kind: "select", options: [

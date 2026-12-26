@@ -8,7 +8,8 @@ import datetime as dt
 
 import pytest
 
-from tessellate.api import study_review, study_sets
+from tessellate.api import study_review
+from tessellate.entry import study_sets
 from tessellate.core.database import Entry
 from tests import _ask_set
 from tests._clock import pin_clock

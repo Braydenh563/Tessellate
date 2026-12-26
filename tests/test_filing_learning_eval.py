@@ -70,7 +70,8 @@ def test_twenty_corrections_are_measured_on_notes_they_did_not_teach(session):
     #: Accuracy rose, none of the 43 right before fell: the baseline moved up, not down.
     #: L-general-599: Relationships left the sensitive topics (a birthday no longer waits), so four notes the hold
     #: kept out of the 20 missed now file: 15 are taught, 52 are held out and 49 are right (94%, as before).
-    assert (held, before) == (52, 49), "the baseline moved: re-measure before trusting the gate below"
+    #: 2026-12-26: the verb "shares" is no longer Investing, so the app idea that waited files, rightly: 14 taught, 50 of 53 (94%).
+    assert (held, before) == (53, 50), "the baseline moved: re-measure before trusting the gate below"
     assert after >= before, "corrections must never lower accuracy"
 
 

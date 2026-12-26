@@ -224,7 +224,7 @@
     toggle.addEventListener("dblclick", () => renameInline(folder.name));
     const actions = document.createElement("span");
     actions.className = "entry-actions";
-    actions.appendChild(kebabMenu(folderMenuItems(folder), `Actions for the folder ${folder.name}`, { vertical: true }));
+    actions.appendChild(kebabMenu(folderMenuItems(folder), `Actions for the folder ${folder.name}`));
     li.append(toggle, actions);
     dropTarget(li, (chat) => (chat.folder || "") !== folder.name, (chat) => fileChat(chat, folder.name));
     return li;
@@ -269,6 +269,7 @@
 
   //: Manage folders: every folder with Rename and Delete, and a way to make one.
   async function manage() {
+    if (!(await lazyScript("/js/pick-row.js"))) return lazyLoadFailed("Folders");
     const shell = pickerDialog({ title: "Manage folders", about: "Rename or delete a folder, or make a new one.", placeholder: "Find a folder", searchLabel: "Find a folder" });
     let folders = (await foldersLoad()) || [];
     const paint = () => {

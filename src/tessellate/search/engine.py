@@ -1758,7 +1758,7 @@ def vectors_by_id(session: Session, only: set[int] | None = None) -> dict[int, "
 
 
 #: `{threshold: ((matrix key, matrix version), pairs)}`. One slot per
-#: threshold, not an LRU, for the reason `routes_graph._cached` gives: only the
+#: threshold, not an LRU, for the reason `entry.graph_cache.cached` gives: only the
 #: current vector set is ever asked for. Two thresholds are in use (link
 #: suggestions at 0.55, tensions at 0.45), so this holds two lists.
 _pairs_cache: dict[float, tuple[tuple[str, int], list[tuple[int, int, float]]]] = {}

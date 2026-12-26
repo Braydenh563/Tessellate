@@ -621,7 +621,7 @@ def validate_attachment_filename(name: str) -> str:
     This is the *label* a person sees and renames, `stored_name` (a random
     uuid) is what the disk and every path on disk actually use, and never
     changes here. That split is what makes this a strict reject-and-explain
-    check rather than `routes_files.safe_filename`'s silent rewrite: nothing
+    check rather than `core.exports_folder.export_filename`'s silent rewrite: nothing
     here is ever written to a filesystem path, so there is no "make it safe"
     fallback to reach for, only "tell the user why their name didn't work."
 

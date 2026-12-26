@@ -20,8 +20,9 @@ from tessellate.ai import (
     starter_acts,
     tool_fallback,
 )
-from tessellate.api import chat_bare_language, chat_by_name, chat_extra, chat_items, chat_pool, chat_service_retrieve, chat_service_scope, chat_service_walk
-from tessellate.api import study_review, study_sets
+from tessellate.api import chat_bare_language, chat_by_name, chat_extra, chat_items, chat_pool, chat_service_retrieve, chat_service_scope, chat_service_walk, onebox
+from tessellate.api import study_review
+from tessellate.entry import study_sets
 from tessellate.core import deps
 from tessellate.core.config import user_now
 from tessellate.api.chat_attach import _attached_notes
@@ -33,7 +34,7 @@ from tessellate.api.chat_turn import _find_act_facts, _asks_change, _engine_answ
 
 from tessellate.api.chat_service_assist import _composer_voice, _tool_read_events
 from tessellate.api.chat_service_offline import _persona, _app_said, _conversational_messages, _exact_events, _no_notes_events, _small_talk_events, _unplaced_events
-from tessellate.api.chat_service_composed import _to_do_events, _composed_events, _composed_grounding_event, _web_events_or_down
+from tessellate.api.chat_service_composed import _to_do_events, _composed_events, _composed_grounding_event, _web_chip, _web_events_or_down, _world_reply
 
 
 def _cs():  # noqa: ANN202
@@ -69,13 +70,22 @@ def _early_events(req: _StreamRequest, prepared: dict, ollama_running: bool) -> 
     return _torn_events(req, prepared) if bare else None
 
 
+def _not_a_miss(req: _StreamRequest) -> list | None:
+    """With no note found and no model: the app's help, a to-do list, or a question about the world said as one. A year
+    in it ("who won the world cup in 1998") had it searched as a day of the notes and missed."""
+    if (events := onebox.instead_of_a_miss(req) or _to_do_events(req)) is not None:
+        return events
+    said = _world_reply(req, {}, missed=True, follow=None) if onebox.of_neither(req) else ""
+    return [{"type": "answer", "delta": said}, *_web_chip(req)] if said else None
+
+
 def _no_model_events(req: _StreamRequest, prepared: dict, ollama_running: bool) -> list | None:
     """The events for a notes question the app answers itself (web, nothing
     found, or composed), or None when a model streams the answer."""
     if (early := _early_events(req, prepared, ollama_running)) is not None:
         return early
     if not prepared["notes"] and not req.images_raw:
-        return (None if ollama_running else _to_do_events(req)) or _no_notes_events(req, ollama_running, prepared)
+        return (None if ollama_running else _not_a_miss(req)) or _no_notes_events(req, ollama_running, prepared)
     if _composed(req, ollama_running) or not ollama_running:
         return _composed_events(req, prepared, ollama_running)
     return None
@@ -485,7 +495,9 @@ def _of_what_is_held(req: _StreamRequest) -> bool:
 
 def _held_or_open_events(req: _StreamRequest, follow) -> list[dict] | None:  # noqa: ANN001
     """What stands in what is attached, in the open note, in what the talk is on, then in the notebook's own readers."""
-    found = chat_items.standing(req.session, req.body.thing_refs, req.question or "") or _this_note_events(req) or _focus_events(req)
+    found = chat_items.standing(req.session, req.body.thing_refs, req.question or "") or _this_note_events(req)
+    #: A question plainly about the app, asked first, leans on no answer: the notes are not read for one (L-general-3110).
+    found = found or (None if onebox.first_of_the_app(req) else _focus_events(req))
     return found if found or _of_what_is_held(req) else _extra_events(req, follow)
 
 
@@ -530,6 +542,7 @@ def _first_events(req: _StreamRequest, prepared: dict, ollama_running: bool, too
         )}])
     model = {"name": req.model_manager.chat_model(), "chosen": req.body.composer_only, "connected": req.body.composer_only and deps.get_ollama().is_running()}
     if (asked := setting_asks.events(req.question, deps.get_config(), ollama_running, **model)) is not None:
+        req.drew.add("app")
         return iter(asked)  # a settings or capability question is the app's own (L-chat-797 to 799), never a note search
     if (place := said_where.events(req.session, req.question or "")) is not None:
         return iter(place)

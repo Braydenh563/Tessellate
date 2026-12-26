@@ -104,6 +104,11 @@
      "source": "https://github.com/antijingoist/opendyslexic"
     },
     {
+     "name": "Patrick Hand",
+     "licence": "SIL OFL 1.1",
+     "source": "https://fonts.google.com/specimen/Patrick+Hand"
+    },
+    {
      "name": "Emoji data",
      "licence": "MIT",
      "source": "https://github.com/milesj/emojibase"
@@ -127,6 +132,11 @@
      "name": "perfect-freehand",
      "licence": "MIT",
      "source": "https://github.com/steveruizok/perfect-freehand"
+    },
+    {
+     "name": "noble-ciphers",
+     "licence": "MIT",
+     "source": "https://github.com/paulmillr/noble-ciphers"
     },
     {
      "name": "Mammoth",

@@ -123,6 +123,29 @@ what the bundle is made of. It publishes nothing.
 The release also needs the `UPDATE_SIGNING_KEY` repository secret. The installer
 is signed with it (`packaging/sign_release.py`), the app pins the public key
 (`core/update_verify.py`), and a release without the secret stops at that step.
+The step writes two files beside the installer:
+
+- `.manifest` signs the version, the file name and the SHA-256 together. The app
+  installs an update only when the signed version is the one offered and is newer
+  than its own. An older release installs only when the person picks its number in
+  Settings, About, and is signed as that number.
+- `.sig` signs the SHA-256 alone. 0.7.0 and 0.8.0 ask only for this one, so it
+  stays for as long as they should be able to update from inside the app.
+
+Before the release is made, the first job also refuses a version the updater
+cannot read (`VERSION_RE`): `0.9.0` and `0.9.0-beta.1` are fine, `0.9` is not.
+
+An older release is offered only when it can open the notebook this version keeps.
+Before each release, open a copy of a notebook this version has used with the
+previous release (`git worktree add <folder> v0.8.0`, then its server with
+`TESSELLATE_DATA_DIR` on the copy), add a note and a reminder, and edit a note. If it
+does not start or a save fails, set `LAST_THAT_CANNOT_OPEN` in
+`core/update_verify.py` to that release.
+
+It then checks both the way the app does (`--check`), before the upload. Up to
+`OLD_FORM_ENDS` in `core/update_verify.py` the app still takes a release with only
+a `.sig`, if the version inside the installer is the one offered; when
+`__version__` reaches it, a test asks for that branch to be deleted.
 
 ### 4. The week and the bad days still pass
 
@@ -185,8 +208,9 @@ after the release exists:
 - Runs Inno Setup against `packaging/windows/installer.iss` with
   `/DMyAppVersion=` the version in `src/tessellate/__init__.py`; it refuses a
   `TESSELLATE_VERSION` (the tag) that differs.
-- Signs the installer for the in-app updater, then uploads
-  `Tessellate-Setup-<version>-windows-x86_64.exe` and its `.sig` to the release.
+- Signs the installer for the in-app updater and checks the result, then uploads
+  `Tessellate-Setup-<version>-windows-x86_64.exe`, its `.manifest` and its `.sig`
+  to the release.
   The WiX `.msi` steps are present but run only when the repository variable
   `TESSELLATE_MSI` is `on`: its toolkit's licence terms stopped the release build.
 
@@ -215,7 +239,7 @@ not as something you `pip install`; the reason is in the comment at the top of
    and confirm:
    - the description matches what you wrote in `CHANGELOG.md`, not GitHub's
      generic notes (a sign the header rename was missed);
-   - `Tessellate-Setup-<version>-windows-x86_64.exe`, its `.sig`, the Linux
+   - `Tessellate-Setup-<version>-windows-x86_64.exe`, its `.manifest` and `.sig`, the Linux
      `.tar.gz` and the Linux `.zip` are all attached.
 3. **If you can reach a Windows machine, run the installer once.** The pipeline
    proves the build starts and serves its page, and the Package check proves a

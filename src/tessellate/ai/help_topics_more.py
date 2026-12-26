@@ -18,6 +18,7 @@ id, which `openSettingsModal(section, target)` scrolls to and lights).
 
 from __future__ import annotations
 
+from tessellate.core import runtable
 from tessellate.ai.help_topics_more_canvas import CANVAS_META, CANVAS_TOPICS
 from tessellate.ai.help_topics_more_front import FRONT_TOPICS
 from tessellate.ai.help_topics_more_gaps import GAPS_META, GAPS_TOPICS
@@ -194,7 +195,7 @@ MORE_TOPICS: list[dict] = [
     {
         "id": "background-art",
         "keywords": (
-            "animated background", "background animation", "moving background", "wallpaper", "background style", "constellation", "watch it grow", "fireflies",
+            "animated background", "background animation", "moving background", "wallpaper", "background style", "fireflies",
             "rain background", "lightest background", "background cost", "wander", "drift", "pen strokes", "paused background", "screensaver as a background", "lake background", "shuffle backgrounds", "rotate backgrounds",
         ),
         "body": (
@@ -207,17 +208,33 @@ MORE_TOPICS: list[dict] = [
             "## Tune\n- A place also has its hour, weather, season, colours and pace, and Clock faces has the face.\n"
             "- Movement sets how much it moves, Intensity how strong it is, and Page background in Colour the colour under it.\n"
             "- Paused for 20 seconds (hidden window, idle, covered), it becomes a picture of itself until you come back.\n"
-            "- Performance mode, Battery-efficient mode and Motion off all stop it.\n"
-            "## Constellation\n- The dashboard's constellation is separate: a star is a note, sized by length, a line is a link, and this week's notes shine.\n"
-            "- Faint threads cross categories, and a dotted figure holds a category with few links.\n"
-            "- Dust in a category is its older notes, past the 24 the card draws as stars.\n"
-            "- Point at a star for its name (12 or fewer are all named), press to open the note, press a category to look closer.\n"
-            "- Larger view names stars near the pointer, lists categories and has a slider for any past day.\n"
-            "- It also has Watch it grow and a Save PNG large enough to print. The card's menu has Regenerate and Save PNG.\n"
-            "- Arrows walk the stars, Enter opens, Space looks closer and Escape goes out.\n"
-            "- It appears once three notes are written and one is filed in a category."
+            "- Performance mode, Battery-efficient mode and Motion off all stop it."
         ),
         "badge": {"label": "Animated background", "section": "appearance", "target": "bg-style-row"},
+    },
+    {
+        "id": "constellation",
+        "keywords": (
+            "constellation", "notebook constellation", "larger constellation", "star map of my notes", "watch it grow", "night sky", "sky of my notes",
+        ),
+        "body": (
+            "The dashboard's Notebook constellation draws your notes as a night sky.\n"
+            "## Read the sky\n- A star is a note, bigger the longer, brighter the newer, and this week's has a ring.\n"
+            "- A line is a link, and a faint thread one between categories.\n"
+            "- Categories that share more links stand nearer, and one with more notes is larger.\n"
+            "- Dust in a category is its older notes, past the 24 the card draws as stars.\n"
+            "- Point at a star for its name (12 or fewer are all named), press to open the note, press a category to look closer.\n"
+            "- The line under the sky says how many notes are new this week and names the newest.\n"
+            "- It appears once three notes are written and one is filed in a category.\n"
+            "## Larger view\n- In Larger view a press reads the note over the sky, with its linked notes, Previous and Next.\n"
+            "- Press again, or Open note, to open it. Larger view comes back at that note.\n"
+            "- Find a note lights the stars with that name, and Enter reads the next one.\n"
+            "- The slider shows any past day, and Watch it grow fills the sky from its first star.\n"
+            "- The most linked and the newest notes are named, and more as you look closer. Escape leaves a category.\n"
+            "- The menu beside its title and the card's have Regenerate and Save PNG.\n"
+            "- Arrows walk the stars, Enter opens (here, reads), Space looks closer and Escape goes back a step."
+        ),
+        "badge": {"label": "Dashboard", "tab": "dashboard"},
     },
     {
         "id": "themes",
@@ -287,6 +304,7 @@ MORE_TOPICS: list[dict] = [
             "## The More sheet\n- More opens a sheet with the other tabs first.\n"
             "- Then come Ask the agent, Commands, Guide, Agent activity while the agent runs, and Settings.\n"
             "- More is lit while one of its pages is showing, and carries the count of reminders due.\n"
+            "## The top of a page\n- A page's filters, sort and extra buttons are in the ... beside its title.\n"
             "## Moving around\n- Press the tab you are on again to go back to the top of its page.\n"
             "- The bar shrinks to icons while you scroll down and gets its words back on the way up.\n"
             "- The app menu (the three dots at the top right) holds Forward, Recent places, Redo and Find.\n"
@@ -498,10 +516,11 @@ MORE_TOPICS: list[dict] = [
             "- Ask \"notebook stats\" or type /stats in Chat, Ask or the popup agent for cards with small charts.\n"
             "- Open Statistics is at the top of each card. A chart of your notes in Chat has a Statistics button too.\n"
             "## What it shows\n- The period at the top is for the whole page: this week, month or year, all time or your own dates.\n"
+            "- It says how much you wrote in a sentence first. An underlined count opens what is behind it.\n"
             "- Each number says what it was over the same days before.\n"
-            "- At a glance has every day of the year as a square, and each category's share.\n"
-            "- Sections: writing, what it is about, how it is connected, reminders, tasks and goals, files, storage and use of the app.\n"
-            "- The dashboard's This week card is the page's first row, and offers one feature you have not used lately.\n"
+            "- Then: how much you write, when, what about, what is growing or left alone, how it is connected and what you finished.\n"
+            "- Your files, storage and use of the app come last.\n"
+            "- The dashboard's cards show the same counts. This week also offers one feature you have not used lately.\n"
             "- Private, archived, draft and binned notes are not counted.\n"
             "## Look closer\n- Press a number, bar or day to list what it counted, and a row to open it.\n"
             "- Arrow keys move along a chart.\n"
@@ -1029,7 +1048,7 @@ TOPIC_META: dict[str, dict] = {
     "privacy": {"title": "Privacy", "path": "Settings, Privacy"},
     "undo-bin": {"title": "Undo and the bin", "path": "the bin: the Library's Include the bin, or {keys:undo} right after (the app's Undo lasts for the session)"},
     "autonomous": {"title": "Autonomous background AI", "path": "Settings, Background tasks"},
-    "guide": {"title": "Atlas, the guide", "path": "Status bar, the compass ({keys:askAtlas})"},
+    "guide": {"title": "Atlas, the guide", "path": "The status bar's ⋯, Guide ({keys:askAtlas})"},
     "command-palette": {"title": "The command palette", "path": "{keys:palette}"},
     "security": {"title": "Account and security", "path": "Settings, Account & security"},
     "troubleshooting": {"title": "When something does not work", "path": "Settings, Models, then Settings, Logs", "steps": (
@@ -1075,6 +1094,7 @@ TOPIC_META: dict[str, dict] = {
         "Open Settings, Logs.", "Open the three dots and press Copy diagnostics, then paste it into your message.", "For a bug that is not about speed, press Email it under the support bundle and attach the bundle.")},
     "find-anything": {"title": "Find anything", "path": "{keys:findAnything}, or the magnifying glass in the status bar"},
     "background-art": {"title": "The animated background", "path": "Settings, Appearance, Animated background"},
+    "constellation": {"title": "The notebook constellation", "path": "Dashboard, Notebook constellation"},
     "themes": {"title": "Themes, colour and type", "path": "Settings, Appearance"},
     "appearance-panel": {"title": "The Appearance panel", "path": "{keys:palette}, Appearance, or right-click the light and dark button"},
     "tabs-overview": {"title": "The app at a glance", "path": "The tabs along the top"},
@@ -1121,13 +1141,13 @@ TOPIC_META: dict[str, dict] = {
     "code-tabs": {"title": "Tabs for open documents", "path": "A document, the strip above the editor"},
     "vim-keys": {"title": "Vim keys in the editor", "path": "A document, the ... menu, Vim keys"},
     "code-run": {"title": "Running, previewing and testing code", "path": "A code document, Run", "steps": (
-        "Open a code document (.js, .ts, .sql, .py, .html, .css, .svg).",
+        f"Open a code document ({', '.join('.' + ext for ext, way in runtable.TABLE.items() if way.page)}).",
         "Press Run, or Ctrl+Shift+Enter. The arrow beside it runs the selected lines or the tests, debugs, and sets input lines and the time limit.",
         "Read the Output panel under the editor; Line N goes to the line.",
         "Ctrl+Shift+Y opens the Console tab: type a line and press Enter. It runs on its own, apart from any page the file shows. A line still running after the run time limit (10 seconds unless the palette sets another) is stopped, and the console says so; the output above stays. A script with top-level await runs as one async body, so the console sees only what it put on self.", "On a CSV document, Query as SQL opens a new SQL document that selects its first 50 rows as a table, and runs it.")},
     "code-panel": {"title": "The code panel: assistant, snippets and text sections", "path": "A code document, Assistant (beside Run) or ⋯, Snippets (on a phone, rows of the ⋯ menu); a text document, Sections"},
     "debugger": {"title": "Debugging code", "path": "A code document, the gutter beside a line number, F5", "steps": (
-        "Open a JavaScript, TypeScript or Python document.",
+        f"Open a {runtable.debugged('or')} document.",
         "Press beside a line number, or press F9 on it, for a breakpoint.",
         "Press F5; at the stop, F10, F11 and Shift+F11 step, F5 continues.",
         "Read Variables, Watch and the Call stack in the panel's Debug tab.")},
@@ -1179,6 +1199,7 @@ TOPIC_META: dict[str, dict] = {
     "graph-select": {"title": "Selecting several notes on the graph", "path": "Graph tab"},
     "graph-options-help": {"title": "What the Options sections do", "path": "Graph tab, Options"},
     "graph-row-layouts": {"title": "Timeline, Arc and Subway layouts", "path": "Graph tab, Layout"},
+    "graph-3d-views": {"title": "Galaxy and Brain, the graph in 3D", "path": "Graph tab, Layout"},
     "graph-map-keys": {"title": "Saving on the map, Reset and saved views", "path": "Graph tab, Options"},
     "graph-draft-map": {"title": "Draft from notes and the map of meaning", "path": "Graph tab, Options, View"},
     "properties": {"title": "Note properties and types", "path": "a note's ⋯, Manage, Properties; or the command palette, Note types"},
@@ -1229,7 +1250,7 @@ TOPIC_META: dict[str, dict] = {
     "answer-menu": {"title": "Regenerate, This answer is wrong and Edit", "path": "Chat, the three dots under an answer"},
     "answer-pictures": {"title": "Pictures in answers", "path": "Chat tab, or Ask in the Notes tab, Cites under the answer"},
     "library-skills": {"title": "Skills in the Library", "path": "Library tab, Skills"},
-    "object-move": {"title": "Moving, copying and carrying cards", "path": "Notes tab, or Library tab, drag a card or press Ctrl+C; the tray in the status bar"},
+    "object-move": {"title": "Moving, copying and carrying cards", "path": "Notes tab, or Library tab, drag a card or press Ctrl+C; the status bar's ⋯, Tray"},
     "ocr-engine": {"title": "Reading text in pictures, and its languages", "path": "The OCR workspace, the reader button"},
     "time-and-recency": {"title": "Dates and recent notes in answers", "path": "Chat tab, or Ask on the Notes tab"},
     "model-downloads": {"title": "Downloading a model", "path": "Settings, Models, Suggested downloads"},
@@ -1273,8 +1294,8 @@ HELP_GROUPS: list[tuple[str, tuple[str, ...]]] = [
         "files-images", "image-viewer", "ocr-workspace", "ocr-correct", "ocr-engine", "object-move", "archive", "undo-bin",
     )),
     ("Graph, Timeline, Reminders and Dashboard", (
-        "graph", "graph-controls", "graph-display", "graph-categories", "graph-select", "graph-options-help", "graph-row-layouts", "graph-map-keys", "graph-draft-map", "entities", "kept-numbers", "properties", "timeline", "timeline-controls", "calendar-events", "reminders",
-        "reminders-controls", "print-lists", "dashboard", "dashboard-controls", "quick-access", "patterns", "notifications", "spaces", "private-spaces", "private-by-default", "statistics",
+        "graph", "graph-controls", "graph-display", "graph-categories", "graph-select", "graph-options-help", "graph-row-layouts", "graph-3d-views", "graph-map-keys", "graph-draft-map", "entities", "kept-numbers", "properties", "timeline", "timeline-controls", "calendar-events", "reminders",
+        "reminders-controls", "print-lists", "dashboard", "dashboard-controls", "constellation", "quick-access", "patterns", "notifications", "spaces", "private-spaces", "private-by-default", "statistics",
     )),
     ("Small tools", (
         "timer", "calculator", "currency-rates", "count-words", "insert-template",

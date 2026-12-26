@@ -36,6 +36,12 @@
 .art-holder > .art-veil.is-leaving {
   opacity: 0;
 }
+.art-holder > canvas:not(.art-veil) {
+  transition: opacity var(--ui-slow) var(--ease-out);
+}
+.art-holder.is-veiled > canvas:not(.art-veil) {
+  opacity: 0;
+}
 /* The note a star is, beside it. */
 .art-tip {
   position: absolute;
@@ -100,9 +106,16 @@
   flex-wrap: wrap;
   align-items: center;
   gap: var(--space-1) var(--space-3);
-  min-height: var(--control-h);
   font-size: var(--text-md);
+}
+/* The card's news and how to read it, one under the other. */
+.art-words {
   flex: 1 1 24ch;
+  min-width: 0;
+}
+.art-now {
+  margin: 0;
+  font-size: var(--text-md);
 }
 .art-controls {
   flex: none;
@@ -121,11 +134,177 @@
 .art-view > * {
   flex-shrink: 0;
 }
-.art-view > .art-holder {
+.art-stage {
+  position: relative;
+  display: flex;
   flex: 1 1 280px;
+  min-height: 0;
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+}
+.art-stage > .art-holder {
+  flex: 1 1 0;
+  min-width: 0;
+}
+/* The way out to a category's notes. Solid: names pass under it. */
+.art-stage > .art-show {
+  position: absolute;
+  inset: var(--space-3) auto auto var(--space-3);
+  background: var(--modal-bg-opaque);
+}
+/* The note read over the sky (dash-art-read.js): beside it on a desk, under it on a phone. Solid in every look: the
+   sky's edge is behind it while a star is slid out from under. */
+.art-read {
+  position: absolute;
+  inset: 0 0 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  width: min(23rem, 45%);
+  padding: var(--space-4) var(--space-5);
+  border-inline-start: 1px solid var(--border);
+  background: var(--modal-bg-opaque);
+  color: var(--ink);
+  line-height: 1.5;
+}
+.art-read[hidden],
+.art-read-links[hidden] {
+  display: none;
+}
+.art-read-head,
+.art-read-foot {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+.art-read-about {
+  display: flex;
+  flex: 1 1 auto;
+  align-items: center;
+  gap: var(--space-2);
+  min-width: 0;
+  margin: 0;
+  font-size: var(--text-sm);
+}
+.art-view .art-read-title {
+  margin: 0;
+  font-size: var(--text-lg);
+  overflow-wrap: anywhere;
+}
+.art-read-words {
+  flex: 1 1 auto;
+  min-height: 3lh;
+  overflow: auto;
+  overflow-wrap: anywhere;
+}
+.art-read-words > :first-child {
+  margin-block-start: 0;
+}
+.art-read-links {
+  display: flex;
+  flex: none;
+  flex-wrap: wrap;
+  gap: var(--space-1) var(--space-2);
+  max-height: 30%;
+  padding-block-start: var(--space-3);
+  border-block-start: 1px solid var(--border);
+  overflow: auto;
+}
+.art-read-link {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.art-read-foot > :last-child {
+  margin-inline-start: auto;
+}
+/* A star looked for by name, and none found. */
+.art-none {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: var(--space-3);
+  color: var(--ink);
+  line-height: 1.5;
+  pointer-events: none;
+}
+.art-none[hidden] {
+  display: none;
+}
+.art-none > * {
+  margin: 0;
+  background: var(--modal-bg-opaque);
+  pointer-events: auto;
+}
+.art-none > p {
+  padding: var(--space-2) var(--space-4);
+  border-radius: var(--radius-md);
+}
+.art-find {
+  flex: 0 1 18rem;
+  min-width: 0;
+}
+.art-found {
+  flex: none;
+  font-size: var(--text-sm);
+  font-variant-numeric: tabular-nums;
+}
+/* What a star's size, light and lines say. */
+.art-key {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1) var(--space-5);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: var(--text-sm);
+}
+.art-key > li {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+.art-key-mark {
+  flex: none;
+  width: 0.7rem;
+  aspect-ratio: 1;
+  border-radius: var(--radius-pill);
+  background: currentColor;
+}
+.art-key-mark.is-new {
+  scale: 0.6;
+  box-shadow: 0 0 0 0.3rem color-mix(in srgb, currentColor 30%, transparent);
+}
+.art-key-mark.is-week {
+  background: radial-gradient(circle, currentColor 30%, transparent 34%);
+  border: 1px solid currentColor;
+}
+.art-key-mark.is-link {
+  width: 1.1rem;
+  height: 0;
+  border-block-start: 1px solid currentColor;
+}
+.art-key-mark.is-dust {
+  background: radial-gradient(circle, currentColor 45%, transparent 50%) 0 0 / 0.35rem 0.35rem;
+  border-radius: 0;
+}
+/* Last whichever side of the find field it was put (a window made wide again). */
+.art-view > .sheet-head > .dialog-head-actions {
+  order: 1;
+}
+/* One line under the sky: the key, then the days, which take what is left. */
+.art-under {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-5);
 }
 .art-time {
   display: flex;
+  flex: 1 1 26rem;
   flex-wrap: wrap;
   align-items: center;
   gap: var(--space-2) var(--space-4);
@@ -134,12 +313,12 @@
   display: none;
 }
 .art-time > input[type="range"] {
-  flex: 1 1 12rem;
+  flex: 1 1 6rem;
   min-width: 0;
 }
 /* Wide enough for the longest day, so the slider keeps its width while it is moved. */
 .art-time-said {
-  min-width: 18rem;
+  min-width: 17rem;
   font-size: var(--text-md);
   font-variant-numeric: tabular-nums;
 }
@@ -148,14 +327,46 @@
   .art-caption > button {
     margin-inline-start: calc(-1 * var(--space-5));
   }
-  .art-bar > .dock-group {
+  /* The field takes a row of its own under the title. */
+  .art-view > .sheet-head {
+    flex-wrap: wrap;
+  }
+  .art-view > .sheet-head > .art-find {
+    order: 2;
     flex: 1 1 100%;
   }
-  .art-bar > .dock-group > .select-shell {
-    flex: 1 1 0;
-    min-width: 0;
+  .art-time {
+    flex-basis: 100%;
   }
-  .art-bar button {
-    white-space: nowrap;
+  /* The words beside the controls, one row for the two. */
+  .art-foot {
+    flex-wrap: nowrap;
+    align-items: center;
+    margin-block-start: calc(-1 * var(--space-1));
+    column-gap: var(--space-2);
+  }
+  /* The link keeps its 44px to a finger, over a line of its own height: the two lines are no taller than the button beside them. */
+  .art-now {
+    display: flex;
+    align-items: center;
+    block-size: 1.4em;
+  }
+  .art-read {
+    inset: auto 0 0;
+    width: auto;
+    height: 72%;
+    gap: var(--space-2);
+    border-inline-start: 0;
+    border-block-start: 1px solid var(--border);
+    padding: var(--space-3) var(--space-4);
+  }
+  .art-read-links {
+    flex-wrap: nowrap;
+    padding-block-start: 0;
+    border-block-start: 0;
+  }
+  .art-read-link {
+    flex: none;
+    max-width: 70%;
   }
 }

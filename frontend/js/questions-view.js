@@ -85,9 +85,9 @@
   }
 
   //: Icon, title, sentence per state: the empty state recipe (`.empty-state`,
-  //: 02-chat-graph.css), as Recordings uses it. Open also gets the one action.
+  //: 02-chat-graph.css), as Recordings uses it. Read notes now is in the dock.
   const QUESTIONS_EMPTY = {
-    open: ["ph-question", "No open questions", "Read notes now finds lines that end in a question mark. A to-do is not a question."],
+    open: ["ph-question", "No open questions", "Lines in your notes that end in a question mark show here once they are read. A to-do is not a question."],
     answered: ["ph-check-circle", "Nothing answered yet", "When a later note answers a question, it moves here."],
     dropped: ["ph-minus-circle", "Nothing dropped", "A question you drop because it no longer matters is kept here."],
   };
@@ -108,17 +108,6 @@
     const line = document.createElement("p");
     line.textContent = sentence;
     li.append(icon, title, line);
-    if (state === "open") {
-      const read = document.createElement("button");
-      read.type = "button";
-      read.className = "ghost small";
-      const spin = document.createElement("i");
-      spin.className = "ph ph-arrow-clockwise ph-lead";
-      spin.setAttribute("aria-hidden", "true");
-      read.append(spin, " Read notes now");
-      read.addEventListener("click", () => $("questions-refresh").click());
-      li.appendChild(read);
-    }
     return li;
   }
 

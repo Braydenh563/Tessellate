@@ -10,7 +10,7 @@ are data as well.
 from __future__ import annotations
 
 from tessellate.ai.help_topics_more_mid_late import MID_LATE_TOPICS
-from tessellate.core import ocr_packs
+from tessellate.core import ocr_packs, runtable
 
 #: **Every feature since 0.3.0, large and small** (INBOX 448 (1), the owner:
 #: "the help settings as well as the help info available to the agents needs
@@ -429,7 +429,7 @@ MID_TOPICS.extend(
                 "- It marks Changed, Contradicts then, No longer says or Says now. With a model on, it judges each pair.\n"
                 "- In Ask, the clock button answers from your notes on a day you pick, by date or slider.\n"
                 "- Back to now returns to today. Notes are grouped by the month each version was written.\n"
-                "## Two windows\n- In two windows, a save over text changed elsewhere is refused. Keep your version, take the other or compare first."
+                "## Two windows\n- A save over text changed elsewhere is refused. Keep yours, take theirs or compare.\n- A document you overwrite keeps theirs in History."
             ),
             "badge": {"label": "Notes", "tab": "notes"},
         },
@@ -691,7 +691,7 @@ MID_TOPICS.extend(
                 "transparent", "process lines", "chips under the answer", "answer foot",
             ),
             "body": (
-                "Under an answer in Ask, Chat and the popup agent is one row of two text buttons with carets.\n"
+                "Under an answer in Ask, Chat and the popup agent is one row of two text buttons with arrows.\n"
                 "## The two buttons\n- One is the sources (Sources or Cites); the other is Evidence, counting sentences your notes back.\n"
                 "- Evidence shows each sentence beside its passage, with patterns to check and elsewhere in your notebook.\n"
                 "- The filled chips after Next: are questions to ask.\n"
@@ -769,7 +769,8 @@ MID_TOPICS.extend(
                 "## Find a skill\n- Filter All skills, Yours or Built-in, each with its count.\n"
                 "- The sort button (arrows) orders by Yours first, Name A to Z or Recently run.\n"
                 "- Each card says whether the skill Reads only or Changes notes, and how its last run went.\n"
-                "## Edit and run\n- Duplicate copies any skill, built-in too, as your own. Delete has Undo.\n"
+                "## Edit and run\n- Run shows on the card you point at and is in its ⋯; so is Edit on your own.\n"
+                "- Duplicate copies any skill, built-in too, as your own. Delete has Undo.\n"
                 "- Settings, Skills is where a skill is written and edited.\n"
                 "- A run's What changed list in Chat has Undo on each change. Undo the run restores every note.\n"
                 "- It shows what will go back first. A board item cannot be undone, and the list says so.\n"
@@ -1065,12 +1066,13 @@ MID_TOPICS.extend(
                 "solid fill", "topic style", "topic icon", "emoji on a topic", "icon picker",
             ),
             "body": (
-                "A map draws as a hierarchy: the centre large, bold and filled, each main branch bold on a tinted card with a thick line, deeper topics plain.\n"
+                "A map draws calm until you pick a look: the centre large and solid, each main branch on a tint of its colour, deeper topics plain words.\n"
                 "## Levels and themes\n- Enter on the centre adds a main branch.\n"
-                "- Format, in the top bar, picks the hierarchy: Classic, Outline with plain text on the lines, Boxed or Flat.\n"
+                "- Format, in the top bar, picks the hierarchy: Calm, Classic with a box round every topic, Outline with plain text on the lines, Boxed or Flat.\n"
                 "- Under Topics, with For on The centre, Main branches or Sub-topics, set that level's size, weight, box, edge bar, fill, line and effect.\n"
                 "- Colour every level gives each depth its own colour, and Legend draws the colours and markers in use.\n"
                 "- Save look there names a map's whole look to apply to another map.\n"
+                "- The arrow that folds a branch shows when you point at or select a topic; a folded one shows how many are inside, and pressing that opens it.\n"
                 "## One topic\n- A topic's own size, shape or fill always beats its level's: the Text and Shape menus over a selected topic set them, and Fill offers Solid colour.\n"
                 "- A topic's Effect, in its Shape group: a soft shadow, or a glow in its branch colour (No effect keeps one plain on a level that has one).\n"
                 "- A topic's menu, Look, has Copy this topic's style and Paste style (Ctrl+Alt+C and V, onto every selected topic).\n"
@@ -1094,20 +1096,20 @@ MID_TOPICS.extend(
             ),
             "body": (
                 "Run (Ctrl+Shift+Enter, beside Format) runs a code document in a sandbox with no network and none of your notes but those you pick.\n"
+                "## Which files run\n" + "".join(f"- {line}\n" for line in runtable.summary()) +
                 "## Run code\n- The Output panel under the editor shows what it prints, and its errors and their lines. Line N goes to the line.\n"
                 "- JavaScript runs as it is (JSX becomes React.createElement calls). TypeScript runs with types removed, not checked.\n"
                 "- SQL runs on a SQLite database made for the run, and each statement's result is a table.\n"
                 "- A CSV the query names is a table (Sales 2026.csv is sales_2026). Its panel's Query as SQL selects its first 50 rows.\n"
-                "- Python runs once installed in Settings, Packages. input() and prompt() read lines from the panel's Input box.\n"
+                "- input() and prompt() read lines from the panel's Input box.\n"
                 "- The arrow beside Run runs the selected lines and the cell at the cursor (between # %% markers).\n"
                 "- Stop ends a run; one still going after two seconds is listed in Activity, whose Stop ends it too.\n"
                 "## Notebook data\n- Notebook data is behind the arrow beside Run. The next run can read a CSV file (notebook.csv) or a tag's notes (notebook.notes).\n- It is read-only and leaves private notes out. Add an example writes the lines that read it.\n"
                 "## Preview and tests\n- HTML, CSS (over a sample page), SVG and p5.js sketches show as a page; Live refreshes it as you type.\n"
                 "- A CSV or TSV shows as a read-only table (first 500 rows). Grid edits a CSV or TSV as cells.\n"
-                "- Add and Delete row and column, and Ctrl+Z undoes (see the CSV grid topic).\n"
                 "- A file of only tests runs them: describe, it and expect, or unittest and test_ functions in Python.\n"
                 "- Each test shows its time and failures are underlined. Beside a program, only Run tests runs them.\n"
-                "- Debug (F5) steps JavaScript, TypeScript and Python; see the debugger."
+                "- F5 debugs; see the debugger."
             ),
             "badge": {"label": "Library", "tab": "library"},
         },
@@ -1143,7 +1145,7 @@ MID_TOPICS.extend(
                 "variables", "conditional breakpoint", "f5", "f9", "f10", "f11", "bdb",
             ),
             "body": (
-                "Debug runs a JavaScript, TypeScript or Python document to its first breakpoint and stops there.\n"
+                f"Debug runs a {runtable.debugged('or')} document to its first breakpoint and stops there.\n"
                 "## Breakpoints\n- Click beside a line number (or press F9 on the line) for a breakpoint; right-click it to add a condition, and it stops only when that is true.\n"
                 "- A document keeps its breakpoints on this device after a reload.\n"
                 "## Start and step\n- Press F5, Debug under the arrow beside Run, or Start debugging in the panel's Debug tab. The stopped line is lit.\n"
@@ -1175,7 +1177,7 @@ MID_TOPICS.extend(
             "body": (
                 "Assistant (beside Run, on a code document) and Snippets (in the ⋯ menu) open the code panel beside the editor, a sheet on a phone.\n"
                 "## Assistant\n- The Assistant tab works on the selected lines, or the whole file: Explain, Fix (the problem at the cursor), Write tests, Refactor.\n"
-                "- Or type a question below them. Sent empty, it flags the field.\n"
+                "- Or type a question below them. Sent empty, it flags the field. A how-to about the app also offers How to do that in the app.\n"
                 "- A change comes back as a diff: Apply puts it in the editor, where one Ctrl+Z takes it out, and Reject leaves the file alone.\n"
                 "- With no model, Fix applies the quick fix. Find uses and Rename act on the name at the cursor and never need one.\n"
                 "- A question those tools answer runs the tool: format, run tests, where a name is used, symbols.\n"
