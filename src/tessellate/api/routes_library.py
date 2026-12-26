@@ -99,6 +99,19 @@ def _code_detail(doc) -> str:
     return f"{lines:,} line{'' if lines == 1 else 's'} · {filetypes.get(doc.file_type).label}"
 
 
+def _text_shown(doc, studied: dict | None, code: bool, words: int, held: bool) -> dict:  # noqa: ANN001
+    """A document card's preview, second line and retake words. A quiz's card shows its questions, never the
+    answers; a set whose note is now private shows none of it (L-chat-3668)."""
+    if held:
+        return {"preview": "", "detail": "Made from a note that is now private", "retake": None}
+    if studied:
+        #: The retake words take the quiz or deck again in Chat.
+        return {"preview": _clip(study_sets.questions(doc.content)), "detail": study_sets.detail(studied), "retake": studied.get("retake", "")}
+    if code:
+        return {"preview": filetypes.code_preview(doc.content, PREVIEW_CHARS), "detail": _code_detail(doc), "retake": None}
+    return {"preview": _clip(docexport.without_comments(doc.content)), "detail": f"{words:,} word{'' if words == 1 else 's'}", "retake": None}
+
+
 def _documents(session: Session, q: str = "") -> list[dict]:
     rows = documents_repo.listing(session, _like(q) if q else None, PER_KIND_LIMIT)
     items, shown = [], study_repo.open_sources(session)
@@ -107,8 +120,6 @@ def _documents(session: Session, q: str = "") -> list[dict]:
         studied = study_sets.marked(doc)
         #: A code file is its lines and its type, as its Documents row says (L-documents-165).
         code = not studied and filetypes.is_code(doc.file_type)
-        #: A set whose note is now private shows none of it (L-chat-3668).
-        held = bool(studied) and not shown(doc)
         items.append(
             {
                 #: A diagram is a document of the `mmd` type (1546 D5), and a quiz or deck one Chat
@@ -117,12 +128,9 @@ def _documents(session: Session, q: str = "") -> list[dict]:
                 "id": doc.id,
                 "title": doc.title or "Untitled",
                 #: A quiz's card shows its questions, never the answers.
-                "preview": filetypes.code_preview(doc.content, PREVIEW_CHARS) if code else _clip(("" if held else study_sets.questions(doc.content)) if studied else docexport.without_comments(doc.content)),
+                **_text_shown(doc, studied, code, words, bool(studied) and not shown(doc)),
                 "updated_at": doc.updated_at.isoformat(),
-                "detail": "Made from a note that is now private" if held else study_sets.detail(studied) if studied else _code_detail(doc) if code else f"{words:,} word{'' if words == 1 else 's'}",
                 "file_type": filetypes.normalise(doc.file_type),
-                #: The words that take the quiz or deck again in Chat.
-                "retake": None if held else studied.get("retake", "") if studied else None,
                 # What "biggest" means for this kind. Deliberately not
                 # normalised across kinds: comparing a document's words with
                 # an image's bytes would be a number that sorts and means

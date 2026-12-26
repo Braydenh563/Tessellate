@@ -7,6 +7,7 @@ below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
 
+- Chat: a unit code no longer rewrites your words ("chat history" stays history); "list my X stuff" keeps every note; a saved set from a now-private note is held back.
 - Chat: multiple choice and true or false quizzes from your notes, also by saying "make it multiple choice" mid-quiz or after it.
 - Chat: per week, per tag and per category tables get count cards under them.
 - Chat: saved quizzes and flashcard decks come back for review on a spaced schedule; ask "what is due for review" for the due sets, each with a chip that starts it.
