@@ -12,7 +12,7 @@ from tessellate.core.calendar_words import MONTH_ALT_LOWER, WEEKDAY_ALT_LOWER
 
 _NUMBER = r"(?:\d+|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|fifteen|twenty|thirty|forty|fifty)"
 _DAY = rf"(?:(?:next |this |on )?(?:{WEEKDAY_ALT_LOWER})(?: (?:the )?\d{{1,2}}(?:st|nd|rd|th)?\b(?! ?(?:am|pm|:)))?(?: (?:of )?(?:{MONTH_ALT_LOWER}))?|\d{{1,2}}(?:st|nd|rd|th)? (?:of )?(?:{MONTH_ALT_LOWER})|tomorrow|tonight|next (?:week|month|weekend)|this weekend|the following (?:week|day|month)|the week after)"
-_KIN = (r"grandad|granddad|grandpa|grandfather|grandma|granny|grandmother|nan|nana|gran|mum|mom|dad|mother|father|sister|brother|auntie|aunt|uncle|cousin|niece|nephew|son|daughter|wife|husband|partner|"
+KIN = (r"grandad|granddad|grandpa|grandfather|grandma|granny|grandmother|nan|nana|gran|mum|mom|dad|mother|father|sister|brother|auntie|aunt|uncle|cousin|niece|nephew|son|daughter|wife|husband|partner|"
         r"best friend|friend|mate|boss|manager|coworker|co-worker|colleague|teacher|neighbour|neighbor|flatmate|lodger|tenant|babysitter|cleaner|nanny|employee|intern|volunteer|gardener|dog walker")
 _NOT_A_NAME = frozenset("who whos whose that the a an and or for to is at on in of with her his their from after birthday wedding card".split())
 
@@ -46,17 +46,17 @@ def _first(pattern: str, text: str, group: int = 0) -> str:
 
 def _name(text: str, kin: str) -> str:
     """A name said after the relation ("my sister Priya"), or before an owned thing ("Sam's invite")."""
-    for pattern in (rf"\b(?:{_KIN}),? (?:called |named )?((?-i:[A-Z])[a-z]+)\b", r"\b(?:for|to|called|named) ((?-i:[A-Z])[a-z]+)(?=\b)", r"\b((?-i:[A-Z])[a-z]+)'s (?:wedding|birthday|dinner|party|bbq|leaving|retirement|invite|invitation|funeral)\b"):
+    for pattern in (rf"\b(?:{KIN}),? (?:called |named )?((?-i:[A-Z])[a-z]+)\b", r"\b(?:for|to|called|named) ((?-i:[A-Z])[a-z]+)(?=\b)", r"\b((?-i:[A-Z])[a-z]+)'s (?:wedding|birthday|dinner|party|bbq|leaving|retirement|invite|invitation|funeral)\b"):
         for found in re.finditer(pattern, text, re.I):
             word = found[1]
-            if word[0].isupper() and word.lower() not in _NOT_A_NAME and not re.fullmatch(rf"(?i){WEEKDAY_ALT_LOWER}|{MONTH_ALT_LOWER}|{_KIN}", word):
+            if word[0].isupper() and word.lower() not in _NOT_A_NAME and not re.fullmatch(rf"(?i){WEEKDAY_ALT_LOWER}|{MONTH_ALT_LOWER}|{KIN}", word):
                 return word
     return ""
 
 
 def read(raw: str) -> Details:
     text = " ".join(str(raw).replace("’", "'").split())
-    kin = _first(rf"\b({_KIN})(?:'s)?\b", text, 1).lower()
+    kin = _first(rf"\b({KIN})(?:'s)?\b", text, 1).lower()
     day = _cap_days(_first(rf"\b{_DAY}\b", text))
     day = re.sub(r"^(?:On|on) ", "", day)
     price = _first(r"[$£€]\s?\d[\d,]*(?:\.\d\d)?", text)

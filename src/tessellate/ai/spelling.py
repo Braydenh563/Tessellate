@@ -790,8 +790,13 @@ def _joined_or_cut(a: str, b: str, known) -> tuple[list[str], tuple[str, str]] |
 _ONE_LETTER = lazy_compile(r"\d*[a-z]", re.I)
 
 
+_SHORT_UNITS = frozenset("ml cl dl kg mg km cm mm oz lb lbs ft yd mi gb mb kb tb".split())
+
+
 def _letter_pair(before: str, a: str, b: str) -> bool:
     if len(a) == 1 and before[-1:].isdigit():  # "250 g in ounces": a unit after its figure, not half of "gin"
+        return True
+    if a in ("to", "in", "into") and b in _SHORT_UNITS:  # "3/4 cup to ml" was read "toml"
         return True
     return len(b) == 1 and a in ("to", "in", "into", "or", "and", "vs") and bool(_ONE_LETTER.fullmatch(before))
 

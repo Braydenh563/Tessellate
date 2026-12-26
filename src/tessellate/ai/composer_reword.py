@@ -6,13 +6,13 @@ line, with what it did do; tidy, plain, formal, shorter and bullets are the writ
 
 from __future__ import annotations
 
-import calendar
 import functools
 import re
 
 from tessellate.ai.composer_request import Request
+from tessellate.ai.composer_verb_forms import NOT_VERBS, PRONOUN, base_of, irregular, is_verb, past_of, verb_first
 from tessellate.ai.realise import join_items
-from tessellate.core.calendar_words import WEEKDAY_ALT, WEEKDAY_ALT_LOWER
+from tessellate.core.calendar_words import MONTHS_LOWER, WEEKDAY_ALT, WEEKDAY_ALT_LOWER, WEEKDAYS_LOWER
 
 _S = r"(?:^|(?<=[.!?\n]\s)|(?<=[.!?\n]))"
 
@@ -32,57 +32,7 @@ def _stop(text: str) -> str:
 _PAST_BE = {"am": "was", "is": "was", "are": "were", "'m": "was", "has": "had", "have": "had", "do": "did", "does": "did", "can": "could", "will": "would", "may": "might", "must": "had to",
             "don't": "didn't", "doesn't": "didn't", "isn't": "wasn't", "aren't": "weren't", "can't": "couldn't", "won't": "wouldn't", "cannot": "could not", "haven't": "hadn't", "hasn't": "hadn't", "dont": "didn't", "doesnt": "didn't"}
 _JOINED_BE = {"i'm": "I was", "he's": "he was", "she's": "she was", "it's": "it was", "we're": "we were", "they're": "they were", "you're": "you were", "there's": "there was", "that's": "that was"}
-_PRONOUN = frozenset("i you we they he she it who".split())
 _SKIP = frozenset("not never always often usually also just really still already then only sometimes quickly slowly".split())
-_NOT_VERBS = frozenset("the a an and or but so to of in on at for with from by my your his her our their this that these those it's as if when while because than there here very too home today every each some any no all both".split())
-
-
-@functools.lru_cache(maxsize=1)
-def _irregular() -> dict[str, str]:
-    from tessellate.ai import factgraph
-
-    out = {lemma: pasts.split()[0] for lemma, pasts, _p in factgraph._IRREGULAR if lemma != "be"}  # noqa: SLF001
-    return {**out, "read": "read", "put": "put", "let": "let", "set": "set", "cost": "cost", "hurt": "hurt", "hit": "hit", "shut": "shut", "sleep": "slept", "swim": "swam", "sing": "sang", "sit": "sat", "stand": "stood", "teach": "taught", "wake": "woke",
-            "wear": "wore", "win": "won", "sell": "sold", "ride": "rode", "ring": "rang", "steal": "stole", "throw": "threw", "hide": "hid", "lend": "lent", "keep": "kept", "hear": "heard", "hold": "held", "understand": "understood", "leave": "left", "lie": "lay", "shine": "shone", "spend": "spent"}
-
-
-def past_of(verb: str) -> str:
-    low = verb.lower()
-    if low in _irregular():
-        return _irregular()[low]
-    if low.endswith("e"):
-        return f"{low}d"
-    if re.search(r"[^aeiou]y$", low):
-        return f"{low[:-1]}ied"
-    if re.fullmatch(r"[^aeiou]*[aeiou][bdglmnprt]", low):
-        return f"{low}{low[-1]}ed"
-    return f"{low}ed"
-
-
-def _base(word: str) -> str:
-    """"walks" as "walk", "goes" as "go", when the word is a verb that way."""
-    low = word.lower()
-    tried = [low, low[:-1] if low.endswith("s") and not low.endswith("ss") else "", low[:-2] if low.endswith("es") else "", f"{low[:-3]}y" if low.endswith("ies") else ""]
-    return next((t for t in tried if t and _is_verb(t)), "")
-
-
-@functools.lru_cache(maxsize=2048)
-def _is_verb(word: str) -> bool:
-    from tessellate.ai import composer_reference as reference
-
-    if word in _NOT_VERBS or word in _PRONOUN:
-        return False
-    if word in _irregular():
-        return True
-    rows = reference.senses(word)[1] if reference._words().get(word) else []  # noqa: SLF001
-    return any(row[0].startswith("v") for row in rows)
-
-
-def _verb_first(word: str) -> bool:
-    from tessellate.ai import composer_reference as reference
-
-    rows = reference._words().get(word) or []  # noqa: SLF001
-    return word in _irregular() or bool(rows) and rows[0][0].startswith("v")
 
 
 class _Past:
@@ -112,7 +62,7 @@ class _Past:
         if low in _JOINED_BE:
             self.ready, self.held = False, True
             return _JOINED_BE[low]
-        if low in _PRONOUN:
+        if low in PRONOUN:
             self.subject, self.ready, self.held = low, True, False
         elif low in ("and", "or", "but", "then"):
             self.ready = not self.held
@@ -130,7 +80,7 @@ class _Past:
         return made
 
     def _verb(self, low: str) -> str:
-        base = _base(low) if self.ready and not self.held else ""
+        base = base_of(low) if self.ready and not self.held else ""
         moves = bool(base) and bool(self.subject or _takes_verb(self.out, low, base))
         self.ready, self.subject = self.ready and not moves, ""
         return past_of(base) if moves else ""
@@ -148,10 +98,10 @@ def _takes_verb(before: list[str], word: str, base: str) -> bool:
     """A verb with no pronoun before it: "and eat", or "the dog runs"."""
     last = next((w.lower() for w in reversed(before) if re.match(r"\w", w)), "")
     if last in ("and", "or", "but", "then"):
-        return _verb_first(base)
+        return verb_first(base)
     said = [w.lower() for w in before if re.match(r"\w", w)]
     named = len(said) > 1 and said[-2] in ("the", "my", "our", "his", "her", "their", "your", "a", "an")
-    return bool(last) and word != base and last not in _NOT_VERBS and (named or _verb_first(base))
+    return bool(last) and word != base and last not in NOT_VERBS and (named or verb_first(base))
 
 
 # --- grammar -----------------------------------------------------------------------
@@ -183,7 +133,7 @@ _LAST_TIME = re.compile(rf"\b(?:yesterday|last (?:night|week|month|year|{WEEKDAY
 
 
 def _lemma(past: str) -> str:
-    return next((k for k, v in _irregular().items() if v == past.lower()), {"did": "do", "had": "have"}.get(past.lower(), past))
+    return next((k for k, v in irregular().items() if v == past.lower()), {"did": "do", "had": "have"}.get(past.lower(), past))
 
 
 def _subjects(found: re.Match) -> str:
@@ -227,7 +177,7 @@ def mend(text: str) -> tuple[str, list[str]]:
     if found := _WITH_ME.search(text):
         head, tail = text[:found.start()] + _subjects(found), text[found.end():]
         verb = found[5]
-        base = {"is": "are", "was": "were", "has": "have"}.get(verb.lower()) or (_base(verb) if verb.lower().endswith("s") else "")
+        base = {"is": "are", "was": "were", "has": "have"}.get(verb.lower()) or (base_of(verb) if verb.lower().endswith("s") else "")
         text = head + (base + tail[len(verb):] if base else tail)
         why.append(f"“{_subjects(found).strip()}” is who did it, so it takes the subject form")
     if _LAST_TIME.search(text) and (moved := _one_past(text)) != text:
@@ -244,7 +194,7 @@ def _overdone() -> dict[str, str]:
     from tessellate.ai.variants import is_english
 
     made = {}
-    for base, past in _irregular().items():
+    for base, past in irregular().items():
         for wrong in {f"{base}ed", f"{base}d" if base.endswith("e") else f"{base}ed", f"{base}{base[-1]}ed"}:
             if wrong != past and not is_english(wrong):
                 made[wrong] = past
@@ -266,7 +216,7 @@ def _day_meant(word: str) -> str:
 
     from tessellate.ai.variants import is_english
 
-    names = [n.lower() for n in (*calendar.day_name, *calendar.month_name) if n]
+    names = [*WEEKDAYS_LOWER, *MONTHS_LOWER]
     if word.lower() in names or is_english(word.lower()):
         return ""
     return next(iter(difflib.get_close_matches(word.lower(), names, 1, 0.75)), "").capitalize()
@@ -306,7 +256,7 @@ def _one_past(text: str) -> str:
 
 def _joined_past(sentence: str) -> str:
     pair = re.match(r"((?:\w+ )?\w+ and (?:I|he|she|they|we|\w+) )(\w+)\b", sentence)
-    if pair and (base := _base(pair[2])):
+    if pair and (base := base_of(pair[2])):
         return pair[1] + past_of(base) + sentence[pair.end():]
     return to_past(sentence)
 
@@ -371,7 +321,7 @@ def _asked(text: str, hurry: bool) -> str:
     if re.match(r"(?:don't|do not|stop|never)\b", text, re.I):
         rest = re.sub(r"^(?:don't|do not|never) ", "not ", text, flags=re.I)
         return f"Could you please {rest[0].lower()}{rest[1:]}{when}?"
-    if found and _is_verb(found["do"].lower()) and _verb_first(found["do"].lower()) or found and found["do"].lower() in ("send", "call", "email", "answer", "reply", "help", "turn", "clean", "close", "open", "move", "check", "pay", "finish", "redo", "rewrite", "remake", "stop", "try", "do", "fix"):
+    if found and is_verb(found["do"].lower()) and verb_first(found["do"].lower()) or found and found["do"].lower() in ("send", "call", "email", "answer", "reply", "help", "turn", "clean", "close", "open", "move", "check", "pay", "finish", "redo", "rewrite", "remake", "stop", "try", "do", "fix"):
         return f"Could you please {found['do'].lower()}{found['rest']}{when}?"
     return _stop(text)
 
@@ -728,8 +678,8 @@ def _done(said: str) -> str | None:
     found = re.match(r"((?:i|you|we|they|he|she|it|(?:the|my|your|our) \w+)) (\w+)(.*)$", said, re.I)
     if not found:
         return None
-    base = _base(found[2])
-    past = next((k for k, v in _irregular().items() if v == found[2].lower() and k != v), "")
+    base = base_of(found[2])
+    past = next((k for k, v in irregular().items() if v == found[2].lower() and k != v), "")
     if not (base or past):
         return None
     lead = "Did" if past else "Does" if found[2].lower() != base else "Do"

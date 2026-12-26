@@ -15,6 +15,7 @@ from dataclasses import dataclass, field, replace
 from tessellate.ai import (
     composer_advise,
     composer_code_table,
+    composer_details,
     composer_draft,
     composer_figures_said,
     composer_known,
@@ -51,7 +52,7 @@ class General:
 
 #: Things the notebook holds: a request naming one is the notebook's, whatever its shape.
 _HELD = re.compile(
-    r"^(?:undo|redo)\W*$|^how much (?:was|were) (?:the|that|those)\b|^new (?:goal|habit|task|reminder)\b|(?:\bthe|^(?:status|state|rest) of) (?:to[ -]?do|shopping|packing) list\b|^(?:(?:add|create|make|start|set)(?: up)? )?(?:an? |another )?(?:new )?(?:goal|habit|event|board|folder|category|space)\W*$|\bshortcuts? (?:for|to) (?!.*\b(?:copy|paste|cut|screenshots?|windows|mac|word|excel|chrome|browser|vs ?code|vim)\b)|\bdo (?:i|we) still (?:need|have)\b|\b(?:notes|notebook|reminders?|tasks?|flashcards?|quiz(?:zes)?|tags?|calendar|timeline|whiteboards?|library|the graph)\b"
+    r"^(?:undo|redo)\W*$|^how much (?:was|were) (?:the|that|those)\b|^new (?:goal|habit|task|reminder)\b|(?:\bthe|^(?:status|state|rest) of) (?:to[ -]?do|shopping|packing) list\b|^(?:(?:add|create|make|start|set)(?: up)? )?(?:an? |another )?(?:new )?(?:goal|habit|event|board|folder|category|space)\W*$|\bshortcuts? (?:for|to) (?!.*\b(?:copy|paste|cut|screenshots?|windows|mac|word|excel|chrome|browser|vs ?code|vim)\b)|\bdo (?:i|we) still (?:need|have)\b|\bdo (?:i|we) (?:already |even )?(?:know|have) (?:about|on|of)\b|\b(?:notes|notebook|reminders?|tasks?|flashcards?|quiz(?:zes)?|tags?|calendar|timeline|whiteboards?|library|the graph)\b"
     r"|\b(?:a|the|my|this|that|new|two|last|sticky) note\b(?! (?:to|for) (?:leave |give )?(?:(?:my|the|our|your) )?(?:neighbou?rs?|teacher|school|cleaner|postman|babysitter|next door)\b)|\bmy (?:list|to-?do|documents?|boards?|maps?|plan|day|week)\b"
     r"|^(?:please )?(?:pin|unpin|tag|untag|delete|restore|tick|untick|check off|rename|open|save|remind|add|move|archive|merge|link|star|file|remember|note) |\bagain\W*$"
     r"|^(?:(?:is|was) there |have (?:i|we) got |got |do (?:i|we) have )?anything (?:about|on|to do with|regarding) (?!(?:the )?(?:tv|telly|telephone)\b)", re.I)
@@ -63,7 +64,8 @@ _STANDING = re.compile(
     r"|^how (?:many|long)\b.*\b(?:until|till|since)\b", re.I)
 #: The person's own record, asked for as a fact.
 _RECORD = re.compile(
-    r"\b(?:my|our|mine|ours)\b|\b(?:did|have|had|was|were|am) (?:i|we)\b|(?<!why )\b(?:do|when do|where do) (?:i|we) (?:have|owe|own|weigh|earn|spend|pay|know|need|leave|keep|work|live|meet|start|go|fly)\b"
+    rf"^(?:what|when|where|which|who|how (?:much|old|tall|high|big|heavy))(?:'?s|'?re| is| was| are| were) (?:{composer_details.KIN})'?s \w"
+    r"|\b(?:my|our|mine|ours)\b|\b(?:did|have|had|was|were|am) (?:i|we)\b|(?<!why )\b(?:do|when do|where do) (?:i|we) (?:have|owe|own|weigh|earn|spend|pay|know|need|leave|keep|work|live|meet|start|go|fly)\b"
     r"|\b(?:i|we)(?:'m|m| am| are) (?:reading|visiting|going|seeing|meeting|working)\b"
     r"|\b(?:i|we) (?:wrote|saved|recorded|logged|noted|said|told you|mentioned|booked|bought|owe)\b", re.I)
 _BACK = re.compile(

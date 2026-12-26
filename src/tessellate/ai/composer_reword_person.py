@@ -8,6 +8,7 @@ from __future__ import annotations
 import re
 
 from tessellate.ai import composer_reword as base
+from tessellate.ai.composer_verb_forms import base_of, irregular, is_verb, past_of
 
 #: person -> (subject, object, possessive, its own, self)
 _FORMS = {
@@ -42,7 +43,7 @@ def _agreed(verb: str, to: str) -> str:
     if low.endswith("n't") and low not in _UNMOVED:
         stem = low[:-3]
         return "am not" if to == "first" and stem in ("is", "are") else f"{_agreed(stem, to)}n't"
-    stem = "" if low in _UNMOVED else base._base(low)  # noqa: SLF001
+    stem = "" if low in _UNMOVED else base_of(low)
     if not stem:
         return verb
     if to in _SINGULAR:
@@ -92,7 +93,7 @@ def person(request) -> str:  # noqa: ANN001
 def future(request) -> str:  # noqa: ANN001
     def one(found: re.Match) -> str:
         verb = found["verb"].lower()
-        stem = "be" if verb in ("am", "is", "are", "was", "were") else "have" if verb in ("has", "had") else base._base(verb) or _present_of(verb)  # noqa: SLF001
+        stem = "be" if verb in ("am", "is", "are", "was", "were") else "have" if verb in ("has", "had") else base_of(verb) or _present_of(verb)
         if not stem or verb in ("will", "would", "can", "could", "should", "may", "might", "must"):
             return found[0]
         return f"{found['who']} {found['between'] or ''}will {stem}"
@@ -103,11 +104,11 @@ def future(request) -> str:  # noqa: ANN001
 
 def _present_of(word: str) -> str:
     low = word.lower()
-    found = next((lemma for lemma, past in base._irregular().items() if past == low and lemma != low), "")  # noqa: SLF001
+    found = next((lemma for lemma, past in irregular().items() if past == low and lemma != low), "")
     if found or not low.endswith("ed"):
         return found
     for stem in (low[:-1], low[:-2], low[:-3] if len(low) > 4 and low[-3] == low[-4] else "", f"{low[:-3]}y" if low.endswith("ied") else ""):
-        if stem and base.past_of(stem) == low and base._is_verb(stem):  # noqa: SLF001
+        if stem and past_of(stem) == low and is_verb(stem):
             return stem
     return ""
 
@@ -155,7 +156,7 @@ def _turned_round(sentence: str) -> str:
         return sentence
     verb = found["verb"].lower()
     past = _present_of(verb)
-    stem = past or base._base(verb)  # noqa: SLF001
+    stem = past or base_of(verb)
     if not stem:
         return sentence
     what, who = found["what"], found["who"]
@@ -163,7 +164,7 @@ def _turned_round(sentence: str) -> str:
     many = last.endswith("s") and not last.endswith("ss")
     be = ("were" if many else "was") if past else ("are" if many else "is")
     who = _SWAP.get(who.lower(), who if who[:1].isupper() and " " not in who and who.lower() not in ("the", "a") else base._mid(who))  # noqa: SLF001
-    return f"{what[0].upper()}{what[1:]} {be} {_participle(base.past_of(stem), stem)} by {who}{found['rest']}."
+    return f"{what[0].upper()}{what[1:]} {be} {_participle(past_of(stem), stem)} by {who}{found['rest']}."
 
 
 def passive(request) -> str:  # noqa: ANN001
