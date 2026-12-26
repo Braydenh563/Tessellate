@@ -30,7 +30,8 @@ _FACT = lazy_compile(
 )
 _NEW_NOTE = lazy_compile(r"^(?:new|quick|another) note (?!(?:about|on|for|called|named|titled|taking|app|book|please|from|template|in|with)\b)(?=\S)", re.I)
 _AS_A_NOTE = lazy_compile(rf"^(?:save|keep|store|add|file) (?!{_IT}\b|(?:the|your|last|my) (?:last |latest )?(?:answer|reply|response|chat|message|summary|recap)\b)(?P<x>.+?) as an? (?:new |quick )?note$", re.I | re.S)
-_IN_MY_NOTES = lazy_compile(rf"^(?:add|put|save|write|stick|pop|jot|log|record) (?!{_IT}\b|(?:the|a|an|my) (?:link|tag|photo|picture|image|file|board|map|document|answer|reply)\b)(?P<x>.+?)(?: down)? {_HERE}$", re.I | re.S)
+#: "add up the words in my notes" is a sum, never a note to make.
+_IN_MY_NOTES = lazy_compile(rf"^(?:add(?! (?:up|together)\b)|put|save|write|stick|pop|jot|log|record) (?!{_IT}\b|(?:the|a|an|my) (?:link|tag|photo|picture|image|file|board|map|document|answer|reply)\b)(?P<x>.+?)(?: down)? {_HERE}$", re.I | re.S)
 
 _FOR_ME = lazy_compile(r"^(?:(?:to (?:my)?self|to me|for me|for myself|for later|please)\b[\s:,–-]*)+", re.I)
 _FOR_THE = lazy_compile(r"^for (?:the|my|our) (?=\S+(?: \S+){0,5}$)", re.I)

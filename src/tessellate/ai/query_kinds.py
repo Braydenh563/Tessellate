@@ -21,7 +21,7 @@ from sqlalchemy import func, inspect, select
 from sqlalchemy.orm import Session
 
 from tessellate.ai.composer_frame import note_words, short_name, stopped_title
-from tessellate.core import clock, filetypes, task_line
+from tessellate.core import cjk, clock, filetypes, task_line
 from tessellate.core.database import (
     Attachment, Bookmark, Category, Conversation, Entry, EntryLink, EntryProperty, Goal, GoalItem, Reminder, Space, UNCATEGORISED,
 )
@@ -372,7 +372,7 @@ def _documents(book: Book) -> list[dict]:
     rows = book.select(Document, Document.is_private.is_(False), Document.archived_at.is_(None), Document.deleted_at.is_(None), order=Document.created_at)
     for row in rows:
         _placed(book, row)
-        row.update(_title=row["title"] or "Untitled", _open=f"#/docs/{row['id']}", words=len((row["content"] or "").split()), code=filetypes.is_code(row["file_type"]), left=_unticked(row["content"] or ""))
+        row.update(_title=row["title"] or "Untitled", _open=f"#/docs/{row['id']}", words=cjk.prose_word_count(row["content"]), code=filetypes.is_code(row["file_type"]), left=_unticked(row["content"] or ""))
     return [row for row in rows if row["id"] not in sets]
 
 

@@ -14,7 +14,7 @@ from sqlalchemy.orm import Session
 
 from tessellate.core import task_line
 from tessellate.ai import adapt_feeds, composer_gist, filing_certainty
-from tessellate.core import cjk
+from tessellate.core import note_words
 from tessellate.core.content_hash import content_hash
 from tessellate.entry.schemas import (
     AttachmentOut,
@@ -292,7 +292,7 @@ def previewed(rows: list[EntryOut], preview: int) -> list[EntryOut]:
         return rows
     for row in rows:
         #: The numbers a list draws from the whole text (the dashboard's words and open tasks), counted before the cut.
-        row.word_count = cjk.word_count(row.content)
+        row.word_count = note_words.count(row.content)
         boxed = "]" in row.content  # most notes have no box, and the search for one is not free
         row.tasks_open = len(_TASK_OPEN.findall(row.content)) if boxed else 0
         row.tasks_done = len(_TASK_DONE.findall(row.content)) if boxed else 0

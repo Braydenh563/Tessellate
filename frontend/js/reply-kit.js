@@ -1251,7 +1251,7 @@
     const [head, ...rest] = content.trim().split("\n");
     const title = content ? noteLabel({ content: head }, 60) : name || "A note";
     //: The server's count is over the whole note; a clipped list row holds its first 300 characters.
-    const words = entry?.word_count ?? (content ? wordCount(plainText(content)) : 0);
+    const words = entry?.word_count ?? wordCount(content, true);
     //: A one-line note cut short in the title is read in full under it.
     const opening = (rest.length ? plainText(rest.join("\n")) : title.endsWith("…") ? plainText(content) : "").trim();
     return replyCard({

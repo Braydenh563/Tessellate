@@ -23,12 +23,12 @@ from __future__ import annotations
 
 import re
 
-from tessellate.core import first_line
+from tessellate.core import first_line, note_words as counted_words
 from tessellate.core.lazyre import lazy_compile
 from collections import Counter
 from dataclasses import dataclass, field
 
-from tessellate.ai import composer_casing, composer_note_words_cache, composer_threads, realise
+from tessellate.ai import composer_casing, composer_threads, realise
 from tessellate.entry import manager_text
 
 #: A group leads as "the closest" only when its notes score this far above
@@ -219,7 +219,7 @@ def note_words(content: str | None) -> int:
     a list dash is not one, and not its title line, which names the note
     rather than says anything in it. The one counter for "how long is this
     note", "which is longer" and "your longest note" (audit 1030 Z10)."""
-    return composer_note_words_cache.count(str(content or ""))
+    return counted_words.count(str(content or ""))
 
 
 _SAID_IN_A_FRAME = []

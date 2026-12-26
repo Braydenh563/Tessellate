@@ -10,7 +10,7 @@ import logging
 from sqlalchemy.orm import Session
 
 from tessellate.ai.tools._common import _visible
-from tessellate.core import deps, text_memo
+from tessellate.core import cjk, deps, text_memo
 from tessellate.core.config import loaded_users_clock
 from tessellate.core.database import Category, Entry, writes
 from tessellate.core.read_scope import scope
@@ -128,7 +128,7 @@ def _documents(session: Session) -> list[dict]:
     from tessellate.repo import documents as documents_repo
 
     return [{"id": d.id, "title": d.title, "file_type": d.file_type, "created_at": _wall(d.created_at), "updated_at": _wall(getattr(d, "updated_at", None)),
-             "words": len((d.content or "").split())} for d in documents_repo.live(session, limit=200)]
+             "words": cjk.prose_word_count(d.content)} for d in documents_repo.live(session, limit=200)]
 
 
 def _boards(session: Session) -> list[dict]:
