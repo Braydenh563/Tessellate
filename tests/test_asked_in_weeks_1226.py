@@ -6,7 +6,7 @@ from datetime import date, datetime
 
 import pytest
 
-from tessellate.ai import composer, composer_added, composer_digest, recognise, utilities
+from tessellate.ai import arithmetic, composer, composer_digest, recognise, utilities
 from tessellate.ai.recognise_questions import gap_words, unit_asked
 from tessellate.ai.recognise_units import worded_money
 
@@ -87,8 +87,8 @@ def test_what_was_charged_is_what_was_paid(question):
     "Sold the bike for £80, bought a helmet £30", "Quote from Sam £300. Quote from Ana £450.", "Paid 100 pounds deposit, paid 500 pounds balance",
 ])
 def test_amounts_that_are_no_plain_list_are_not_added_up(note):
-    assert composer_added.hint("how much is that in total?", note) == ""
-    assert "200 pounds" in composer_added.hint("how much is that in total?", "Trip: 120 pounds for petrol, 80 pounds for food")
+    assert arithmetic.total_hint("how much is that in total?", note) == ""
+    assert "200 pounds" in arithmetic.total_hint("how much is that in total?", "Trip: 120 pounds for petrol, 80 pounds for food")
 
 
 def _paid(question: str, *notes: str) -> str:

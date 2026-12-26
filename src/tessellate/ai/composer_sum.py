@@ -15,7 +15,7 @@ from __future__ import annotations
 import re
 from datetime import date
 
-from tessellate.ai import composer, composer_added, composer_lists, composer_money, composer_money_kind, realise, recognise
+from tessellate.ai import arithmetic, composer, composer_lists, composer_money, composer_money_kind, realise, recognise
 
 #: "what's the", "what does my": what is named after it, never a person's doing ("what did I spend").
 _SUBJECT = r"what(?:'s|s| is| are| was| were| do| does| did)? (?!(?:i|we|you|he|she|they)\b)(?:my |the |our )?"
@@ -161,8 +161,8 @@ def listed(out, question: str, views: list) -> bool:  # noqa: ANN001
             if not colon or len(head.split()) > 6 or not stems <= set(composer._words(head)):  # noqa: SLF001
                 continue
             #: "Add up my trip budget" and "total trip budget" ask the same.
-            if found := composer_added.of_list(q, rest):
-                line = f"Your {composer_lists._title(view) if view.titled else ' '.join(name)} adds up to {composer_added.worded(*found)}: {rest.strip().rstrip('.')}."  # noqa: SLF001
+            if found := arithmetic.of_list(q, rest):
+                line = f"Your {composer_lists._title(view) if view.titled else ' '.join(name)} adds up to {arithmetic.in_its_unit(*found)}: {rest.strip().rstrip('.')}."  # noqa: SLF001
                 out.lines.append(line)
                 composer_lists._cite(out, view, sentence, line)  # noqa: SLF001
                 return True
