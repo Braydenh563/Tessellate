@@ -28,5 +28,4 @@ def test_the_number_stays_in_the_hover_text():
     """)
     for badge in seen:
         assert "42%" not in badge["label"] and "Similar" in badge["label"], badge
-        assert "42%" in badge["aria-description"], badge
-    assert "42%" in seen[0]["title"], "the meaning chip's hover"
+        assert "42%" in badge["aria-description"] and "42%" in badge["title"], badge

@@ -1720,7 +1720,7 @@ streamChatEvents.skillBody = (body, { skill, skillInputs, skillFromStep, skillOn
     }),
     hybrid: (info) => ({
       text: `ph:target ${Math.round(info.score * 100)}% similar · “${info.terms.join("”, “")}”`,
-      title: `Matched by meaning and words`,
+      title: `Matched by meaning and words, ${Math.round(info.score * 100)}% similar`,
       detail: `Matched both by meaning (${Math.round(info.score * 100)}% similarity) and by the ${info.terms.length === 1 ? "word" : "words"} “${info.terms.join(", ")}”.`,
     }),
   };
