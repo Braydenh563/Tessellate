@@ -1240,6 +1240,14 @@ def _first_segment(path: str) -> str:
     return "/" + path.lstrip("/").split("/", 1)[0]
 
 
+def _runs_nothing(lifespan) -> bool:  # noqa: ANN001  # a FastAPI lifespan context
+    """Whether it is FastAPI's own empty one, or several of them merged (a router that includes others)."""
+    if type(lifespan).__name__ == "_DefaultLifespan":
+        return True
+    merged = getattr(lifespan, "__wrapped__", None)
+    return getattr(merged, "__name__", "") == "merged_lifespan" and all(_runs_nothing(cell.cell_contents) for cell in merged.__closure__ or ())
+
+
 class _LazyRouters(BaseRoute):
     """Includes each router of `ROUTER_ROWS` at the first request that could reach it
     (L-world-class-230). It sits in `app.routes` where the table's routers used to start
@@ -1304,11 +1312,16 @@ class _LazyRouters(BaseRoute):
                 if self.settled[index]:
                     continue
                 routes = self.app.router.routes
+                own = self.app.router.lifespan_context
                 try:
                     self.app.include_router(router, dependencies=self.gates[row.gate])
                 except Exception:  # noqa: BLE001
                     self._log_failure(index, row)
                     continue
+                #: FastAPI wraps the app's lifespan once per include, 146 deep at a start; a router with
+                #: nothing of its own to run adds only the depth (L-general-7504).
+                if _runs_nothing(router.lifespan_context) and not (router.on_startup or router.on_shutdown):
+                    self.app.router.lifespan_context = own
                 included = routes.pop()
                 # In place, not a new list: the request that called `matches` is
                 # iterating this very list and must see the router it just included.
