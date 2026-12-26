@@ -21,9 +21,9 @@ import re
 from urllib.parse import urlparse
 
 from tessellate.ai import page_analysis
-from tessellate.ai.toolwords import OPENS_ADDRESS
+from tessellate.ai.toolwords import OPENS_ADDRESS, WEB_ADDRESS
 
-_URL = re.compile(r"(?:https?://|www\.)[^\s<>\"“”]+", re.I)
+_URL = re.compile(WEB_ADDRESS, re.I)
 _TRAIL = ".,;:!?)]}>'\"”’"
 _KEEP = re.compile(r"\b(?:save|add|bookmark|clip|remember|store|file|append|link|attach|tag|put|pin)\b", re.I)
 _READ = re.compile(

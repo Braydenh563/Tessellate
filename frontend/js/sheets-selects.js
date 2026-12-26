@@ -1043,19 +1043,11 @@ document.addEventListener(
 function shortModelName(name) {
   const raw = String(name || "").trim();
   if (!raw) return "";
-  //: llama.cpp names a model by its file ("/models/Qwen3-4B-Instruct-Q4_K_M.gguf"): the folder, the ending and
-  //: the quantisation are how it was packed, not which model it is (INBOX 1997).
-  if (/\.gguf$/i.test(raw)) {
-    return raw.split(/[\\/]/).at(-1).replace(/\.gguf$/i, "").replace(/[-_.](?:i?q\d\w*|b?f16|f32)$/i, "");
-  }
-  const withoutHost = raw.replace(/^(https?:\/\/)?(hf\.co|huggingface\.co)\//i, "");
-  //: Only when a registry host was actually stripped is the remaining
-  //: `org/model` split safe: a bare `library/llama3` from a private registry
-  //: keeps its shape, because there the org may be the only thing telling two
-  //: models apart.
-  if (withoutHost === raw) return raw;
-  const parts = withoutHost.split("/").filter(Boolean);
-  return parts.at(-1) || withoutHost;
+  //: llama.cpp names a model by its file; the folder and the packing are not its name (INBOX 1997).
+  if (/\.gguf$/i.test(raw)) return raw.replace(/^.*[\\/]|([-_.](i?q\d\w*|b?f16|f32))?\.gguf$/gi, "");
+  //: Only when a registry host is stripped is the `org/` before the model dropped: a bare `library/llama3` from a
+  //: private registry keeps its shape, because there the org may be the only thing telling two models apart.
+  return raw.replace(/^(https?:\/\/)?(hf|huggingface)\.co\/(.*\/(?=.))?/i, "");
 }
 window.shortModelName = shortModelName;
 

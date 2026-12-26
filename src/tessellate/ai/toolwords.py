@@ -322,8 +322,10 @@ _SEVERAL_JOBS = lazy_compile(
 )
 
 
+#: A web address as it is typed, its trailing stop included.
+WEB_ADDRESS = r"(?:https?://|www\.)[^\s<>\"“”]+"
 #: "Open https://..." and "on the page you have open, find ...": a 7B said there was no page (L-general-720).
-OPENS_ADDRESS = lazy_compile(r"^\s*(?:please\s+|can you\s+|could you\s+)?(?:open(?: up)?|go to|visit|load|pull up|bring up)\s+(?:https?://|www\.)\S", re.IGNORECASE)
+OPENS_ADDRESS = lazy_compile(r"^\s*(?:please\s+|can you\s+|could you\s+)?(?:open(?: up)?|go to|visit|load|pull up|bring up)\s+" + WEB_ADDRESS, re.IGNORECASE)
 _ON_OPEN_PAGE = lazy_compile(
     r"\b(?:on|in|within)\s+(?:the|this|that|my)\s+(?:open\s+(?:web ?)?page|(?:web ?)?page\s+(?:(?:that|which)(?:'s| is)\s+|(?:you|i)(?: have|'ve(?: got)?)\s+)?(?:open\b|in the (?:browser|web panel)))",
     re.IGNORECASE,

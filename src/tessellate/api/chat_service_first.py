@@ -492,6 +492,12 @@ def _held_or_open_events(req: _StreamRequest, follow) -> list[dict] | None:  # n
     return found if found or _of_what_is_held(req) else _extra_events(req, follow)
 
 
+def _unopened_link_events(req: _StreamRequest, link: str | None) -> list[dict] | None:
+    """A link to open with a model up and no tool that could: the model was asked about the notes instead (L-general-720)."""
+    opens = link and composer_web.opens_link(req.question or "") and not (req.use_tools and _web_allowed(req))
+    return _link_events(req, link) if opens else None
+
+
 def _app_first_events(req: _StreamRequest, follow, ollama_running: bool) -> list[dict] | None:  # noqa: ANN001
     """What the app's own engine says before an act or a note search, when it
     answers this turn (no model, or From your notes): a study, plan or sum
@@ -505,10 +511,7 @@ def _app_first_events(req: _StreamRequest, follow, ollama_running: bool) -> list
         return exact
     link = composer_web.url_in(question)
     if not _app_answers(req, ollama_running):
-        #: A link to open, with no tool that could: a model was asked about notes instead (L-general-720).
-        if link and composer_web.opens_link(question) and not (req.use_tools and _web_allowed(req)):
-            return _link_events(req, link)
-        return _model_on_events(req, question)
+        return _unopened_link_events(req, link) or _model_on_events(req, question)
     if not req.skill:
         found = _held_or_open_events(req, follow)
         if found is not None:
