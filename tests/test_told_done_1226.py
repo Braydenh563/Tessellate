@@ -203,3 +203,8 @@ def test_a_told_fact_whose_only_subject_is_i_changes_no_note(chat, session):
     session.commit()
     text, _ = chat("I finished the report")
     assert "plumber" not in text, text
+
+
+@pytest.mark.parametrize("asked", ["did the export fix ship", "did Tom pay the rent", "got any jokes", "did my parcel come"])
+def test_a_question_with_no_mark_is_not_a_thing_done(asked):
+    assert not told_done.ends_a_job(asked)

@@ -59,7 +59,10 @@ class Deed:
     said: str = field(default="", compare=False)
 
 
-_ASKS = re.compile(r"^(?:what|which|who|whom|whose|where|when|why|how|are|is|was|were|do|does|did you|has|have you|can|show|list|find|tell|search|any|anything|all|everything)\b", re.I)
+_ASKS = re.compile(
+    r"^(?:what|which|who|whom|whose|where|when|why|how|are|is|was|were|do|does|has|have you|can|show|list|find|tell|search|any|got any|anything|all|everything|"
+    #: "Did the washing" is a thing done and "did Tom pay" is asked.
+    r"did (?!the|my|our|some|all|a|an|both|that|this)\w+)\b", re.I)
 #: A past verb and a thing with no "I" and no article: as likely words to look for.
 _BARE_ONLY = re.compile(r"^(?:paid|sent|\w+ed) \w+(?: \w+)?$", re.I)
 
@@ -196,6 +199,9 @@ def ends_a_job(text: str) -> bool:
     """Whether the message is only a thing done of the kind a to-do list holds ("I called my sister"); "fixed costs" and
     "paid invoices" are looked for."""
     said = deeds(text)
+    #: "Did the export fix ship" and "did the washing" read alike: one no open job settles is taken as asked.
+    if re.match(r"did\b", _LEAD.sub("", text.strip()), re.I):
+        return False
     whole = re.match(r"^\S+ (?:the|my|our|a|an|that)\b", _LEAD.sub("", text.strip()), re.I) or not _BARE_ONLY.match(_LEAD.sub("", text.strip()))
     return len(said) == 1 and len(text.split()) <= 12 and bool(whole) and promises_deeds.kind(said[0].verb) in _JOBS
 
