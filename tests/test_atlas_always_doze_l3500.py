@@ -93,3 +93,9 @@ def test_css_pauses_the_lite_loops_for_a_dozing_figure_only():
         assert f"[data-atlas-idle] .atl-figure-box .atl-{part}" in CSS
     for kept in ("lw-breathe", "lid"):
         assert f"[data-atlas-idle] .atl-figure-box .atl-{kept}" not in CSS
+
+
+def test_a_figure_replaced_while_dozing_does_not_break_input():
+    """avatars-sync.js swaps the figure's box: the old one has no host left."""
+    out = _run("at(31000); box.closest = () => null; input('keydown'); input('pointermove'); box.closest = () => host; at(62000);")
+    assert out == [LIGHT, FULL, FULL, LIGHT]

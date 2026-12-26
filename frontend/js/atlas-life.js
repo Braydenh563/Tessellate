@@ -719,8 +719,9 @@
   atlasTailCalm.rest = { at: performance.now(), wake: new Set(), after: 2000, wakeMs: 300 };
   const ATLAS_REST_MOVE_MS = 100;
   //: **"Always alive" dozes** (L-general-3500: 760 to 889 ms/s of main thread on the Graph at 4x, 87 still): 30 s with no
-  //: input at all (`rest.input`: a far mouse and any key count here) and the figure falls to the lite set's loops and no
-  //: morph, keeping its sway, breath, blink and looks. Paused, never reset, so it comes back without a jump.
+  //: input at all (`rest.input`: a far mouse and any key count here) and the morph is held and the planets, rings,
+  //: nebula, hair and hem stop, as on a slow machine; the CSS sway and breath, the blink and the looks go on.
+  //: Paused, never reset, so it comes back without a jump.
   atlasTailCalm.rest.input = atlasTailCalm.rest.at;
   atlasTailCalm.rest.dozeAfter = 30000;
   atlasTailCalm.rest.dozed = new Set();
@@ -887,14 +888,16 @@
   }
   //: A dozing figure's ring loops are set aside, so the tail's beat cannot play them back.
   atlasTailCalm.doze = (box, host, on) => {
-    if (!on === !host.hasAttribute?.("data-atlas-idle")) return;
+    if (!on === !box.atlasDozing) return;
+    //: The host is kept: a box swapped out while dozing has no `closest` left to find it by.
     if (on) {
+      box.atlasHost = host;
       host.setAttribute("data-atlas-idle", "");
       box.atlasSetAside = box.atlasLoops || [];
       box.atlasLoops = [];
       for (const a of box.atlasSetAside) a.pause();
     } else {
-      host.removeAttribute("data-atlas-idle");
+      box.atlasHost?.removeAttribute("data-atlas-idle");
       for (const a of box.atlasSetAside || []) a.play();
       box.atlasLoops = [...(box.atlasSetAside || []), ...(box.atlasLoops || [])];
       box.atlasSetAside = null;
