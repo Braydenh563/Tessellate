@@ -11,7 +11,7 @@ import logging
 import re
 
 from tessellate.ai import AI_NAME, clock_words, context, drafting, fence, model_errors, presets, tone
-from tessellate.ai import added_up, general_ask, quoted_words, whole_answer
+from tessellate.ai import composer_added, general_ask, quoted_words, whole_answer
 from tessellate.ai.model_manager import ModelManager
 from tessellate.ai.ollama_client import OllamaClient, OllamaError
 from tessellate.core import deadline
@@ -880,7 +880,7 @@ def asked_hint(question: str, note: dict) -> str:
     """What the app can read in a note for this question and a small model misses: another spelling of a quoted phrase,
     the sum of its amounts."""
     content = str(note.get("content") or "")
-    return f"{quoted_words.hint(question, content)}{added_up.hint(question, content)}"
+    return f"{quoted_words.hint(question, content)}{composer_added.hint(question, content)}"
 
 
 def _note_line(i: int, note: dict, notes: list[dict], question: str, render=lambda note: note_for_prompt(note, UNTOOLED_NOTE_CHARS, can_fetch=False)) -> str:

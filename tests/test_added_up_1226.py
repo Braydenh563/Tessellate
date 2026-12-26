@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import pytest
 
-from tessellate.ai import added_up, agent_turn, librarian
+from tessellate.ai import agent_turn, composer_added, librarian
 
 BUDGET = "Trip budget: 120 pounds for petrol, 80 pounds for food"
 ASKED = "How much is my trip budget in total?"
@@ -16,7 +16,7 @@ ASKED = "How much is my trip budget in total?"
     ("Flights $1,200 and a hotel $300", "$1,500"),
 ])
 def test_a_plain_list_of_amounts_is_added(content, said):
-    assert added_up.hint(ASKED, content) == f" (its amounts add up to {said})"
+    assert composer_added.hint(ASKED, content) == f" (its amounts add up to {said})"
 
 
 @pytest.mark.parametrize(("asked", "content"), [
@@ -29,7 +29,7 @@ def test_a_plain_list_of_amounts_is_added(content, said):
     (ASKED, "Start at 7am, 12 km, 3 friends"),
 ])
 def test_anything_else_is_left_to_the_note(asked, content):
-    assert added_up.hint(asked, content) == ""
+    assert composer_added.hint(asked, content) == ""
 
 
 def test_both_prompts_carry_it():

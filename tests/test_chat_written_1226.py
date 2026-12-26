@@ -21,7 +21,8 @@ NOTES = [
 @pytest.fixture
 def notebook(ai_client):
     for note in NOTES:
-        assert ai_client.post("/entries", json={"content": note}).status_code < 300
+        kept = ai_client.post("/entries", json={"content": note})
+        assert kept.status_code < 300
     return ai_client
 
 
