@@ -382,7 +382,7 @@ async function finderFeatureOffer(query) {
   if (!row) return null;
   const { icon, text } = richPickerSplitLabel(row.label);
   return {
-    label: `${icon || "ph:compass"} Open ${text}`,
+    label: `ph:${icon || "compass"} Open ${text}`,
     run: () => {
       closeFinder();
       row.run();

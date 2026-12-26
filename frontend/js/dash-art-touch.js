@@ -9,8 +9,23 @@
   const REACH_TOUCH = 26;
   const day = new Intl.DateTimeFormat(undefined, { day: "numeric", month: "long", year: "numeric" });
 
-  //: The name card beside the star in hand. Kept inside the sky: above the star, or under it near the top.
-  function artTip(holder) {
+  //: Where the name card stands: above its star, or on the side that hides fewer of the other stars. Kept inside the sky;
+  //: always above, it lay over the star's own constellation on a phone.
+  const TIP_OFF = 14;
+  const TIP_EDGE = 6;
+  function artTipAt(at, w, h, others) {
+    const inside = (v, size, whole) => Math.max(TIP_EDGE, Math.min(v, whole - size - TIP_EDGE));
+    const [across, down] = [inside(at.x - w / 2, w, at.width), inside(at.y - h / 2, h, at.height)];
+    const spots = [[across, at.y - h - TIP_OFF], [across, at.y + TIP_OFF], [at.x + TIP_OFF, down], [at.x - w - TIP_OFF, down]]
+      .filter(([x, y]) => x === inside(x, w, at.width) && y === inside(y, h, at.height));
+    const hides = ([x, y]) => others.filter((o) => o.x > x - 4 && o.x < x + w + 4 && o.y > y - 4 && o.y < y + h + 4).length;
+    let best = spots[0] ?? [across, inside(at.y - h - TIP_OFF, h, at.height)];
+    for (const spot of spots) if (hides(spot) < hides(best)) best = spot;
+    return best;
+  }
+
+  //: The name card beside the star in hand.
+  function artTip(holder, sky) {
     const tip = document.createElement("div");
     tip.className = "art-tip";
     tip.setAttribute("role", "status");
@@ -25,8 +40,7 @@
       const links = star.near.length ? `, ${nounCount(star.near.length, "link")}` : "";
       about.textContent = `${star.cat}, ${day.format(new Date(star.note.created_at))}${links}`;
       const { offsetWidth: w, offsetHeight: h } = tip;
-      const x = Math.min(Math.max(at.x - w / 2, 6), at.width - w - 6);
-      const y = at.y - h - 14 < 6 ? at.y + 14 : at.y - h - 14;
+      const [x, y] = artTipAt(at, w, h, sky.stars().filter((other) => other !== star).map((other) => sky.place(other)));
       tip.style.translate = `${Math.round(x)}px ${Math.round(y)}px`;
     };
     return { show, remove: () => tip.remove() };
@@ -35,14 +49,16 @@
   //: `sky` is the sketch's own: `stars()` and `clusters()` as drawn, `place(point)` on screen, `hold(star)`
   //: to stop the drift with a ring on it, `focus(name)` to look closer, `held()` and `focused()` to read back,
   //: `reader` the larger view's panel, where a pressed star is read before it is opened (dash-art-read.js).
+  window.dashArtStill.tipAt = artTipAt;
   window.dashArtStill.touch = function artTouch(holder, sky) {
     const { reader } = sky;
-    const tip = artTip(holder);
+    const tip = artTip(holder, sky);
     const named = () => sky.stars().filter((star) => star.note && (!sky.focused() || star.cat === sky.focused()));
     const hold = (star) => {
       if (star === sky.held()) return;
       sky.hold(star);
-      tip.show(star, star && sky.place(star));
+      //: The note that is read is named by its panel, and the card lay over its links.
+      tip.show(star === reader?.star ? null : star, star && sky.place(star));
       holder.classList.toggle("is-on-star", Boolean(star));
     };
     const nearest = (event, among, reach) => {

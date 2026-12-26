@@ -50,6 +50,7 @@
     card.facts.push(["Links", links ? String(links) : "None"]);
     card.facts.push(["Views", node.access_count ? String(node.access_count) : "Not opened yet"]);
     if (node.words) card.facts.push(["Words", String(node.words)]);
+    if (entry?.holds) card.facts.push(["Holds", entry.holds]);
     for (const [key, values] of Object.entries((entry && entry.properties) || {}).slice(0, 5)) {
       const shown = (values || []).filter(Boolean).map(wikiLinks.name);
       if (shown.length) card.props.push([key, shown.join(", ")]);

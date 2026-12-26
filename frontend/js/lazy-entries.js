@@ -198,7 +198,7 @@ Object.assign(LAZY_MODULES, {
   //: Groups of notes gathered by hand, and a note's further categories: see note-groups.js.
   noteGroups: ["/js/phone-shell-late.js", "/js/note-groups.js"],
   //: Quick note and the note outbox (INBOX 434): see quick-note.js. router-overlays.js rides with the quick note: Back closes an open overlay first, and Settings' close settles the address. Both preloaded by app.js.
-  quickNote: ["/js/notes-list-late.js", "/js/quick-note-files.js", "/js/quick-note.js", "/js/chat-keep.js", "/js/router-overlays.js", "/js/chat-ghost.js", "/js/composer-lint.js"],
+  quickNote: ["/js/notes-list-late.js", "/js/quick-note-files.js", "/js/quick-note.js", "/js/chat-keep.js", "/js/router-overlays.js", "/js/chat-ghost.js", "/js/composer-lint.js", "/js/toast-place.js"],
   //: The one way a file goes into the Library: its Upload, Create, the palette, a drop and a paste (library-add-files.js).
   libraryAdd: ["/js/library-add-files.js"],
   //: Every listener inside the Settings window, awaited on first open: settings-controls.js and its siblings (L-world-class-914), listed here because app.js is at its gzip cap.

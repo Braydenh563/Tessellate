@@ -8560,6 +8560,13 @@ def test_every_canvas_has_one_zoom_order():
     assert "event.ctrlKey || event.metaKey" in keys
     assert all(code in keys for code in ("Equal:", "Minus:", "Digit0:"))
     assert 'strip.setAttribute("aria-orientation", "horizontal")' in graph_js
+    #: The larger constellation, a map of the same notebook (L-ui-modernisation-8505): it had no zoom, fit or way back.
+    sky = (ROOT / "frontend" / "js" / "dash-art-move.js").read_text(encoding="utf-8")
+    assert re.findall(r'button\("ph:([\w-]+)", "[^"]*\((Ctrl\+[^)]*)\)"', sky) == [
+        ("minus", "Ctrl+-"), ("plus", "Ctrl+Plus or Ctrl+="), ("frame-corners", "Ctrl+0"),
+    ]
+    assert "bar.append(out, nearer, fit);" in sky and 'className: "graph-zoom art-zoom"' in sky
+    assert all(code in sky for code in ("Equal:", "Minus:", "Digit0:"))
 
 
 # --- the Help accordion is one named family (LEDGER L-world-class-114) ---------------

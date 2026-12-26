@@ -385,6 +385,28 @@
     return entry.title ? stripMarkdownPreview(entry.title) : noteLabel({ content: first.trim() }, 80);
   }
 
+  //: A note's words as its card draws them, sketches, pictures and embeds among them. `files` are what it has attached.
+  function noteCardText(host, text, files, terms = []) {
+    renderNoteInline.files = files;
+    //: Heading hashes are source, not words (dogfood item 18). Run on the
+    //: prose only, not the whole note: a code fence keeps its own `#` and `-`.
+    renderNoteText(host, text, terms, (prose) => footnoteMarks(prose).replace(/^#{1,6}[ \t]+/gm, "").replace(/^( *)-(?= \w)/gm, "$1•"));
+    renderNoteInline.files = null;
+  }
+
+  //: Everything a note holds, drawn in `host` under a `title` said already, for a preview outside the list: false when
+  //: it holds nothing else (L-ui-modernisation-8504: a preview of its own said "Only a title" of a note with a sketch).
+  function noteCardBody(host, entry, title) {
+    const lines = stripFrontmatter(entry.content).trimStart().split("\n");
+    if (plainText(lines[0]) === title) lines.shift();
+    const text = lines.join("\n").trim();
+    host.classList.add("entry-content");
+    noteCardText(host, text, entry.attachments);
+    const files = entry.attachments?.length > 0;
+    if (files) host.append(renderAttachmentCards(entry, false));
+    return Boolean(text || files);
+  }
+
   function entryItem(entry, options = {}) {
     if (entryItem.live?.dataset.id == entry.id) {
       if (appState.get("note") !== entry.id) entryItem.live = null;
@@ -572,14 +594,7 @@
     //: `body` is set again when a clipped row's card is filled with the whole note (INBOX 1525).
     const bodyOf = (note) => (note.title ? bodyWithoutTitleLine(note.content) : stripFrontmatter(note.content));
     let body = bodyOf(entry); const foldBlankLines = (text) => text.replace(/\n[ \t\r]*(?:\n[ \t\r]*)+/g, "\n");
-    const fillContent = () => { renderNoteInline.files = entry.attachments; renderNoteText(
-      content,
-      content.classList.contains("entry-clamped") ? foldBlankLines(body) : body,
-      searchHighlightTerms(entry.id),
-      //: Heading hashes are source, not words (dogfood item 18). Run on the
-      //: prose only, not the whole note: a code fence keeps its own `#` and `-`.
-      (prose) => footnoteMarks(prose).replace(/^#{1,6}[ \t]+/gm, "").replace(/^( *)-(?= \w)/gm, "$1•")
-    ); renderNoteInline.files = null; noteRowGlance(content, li, entry); };
+    const fillContent = () => { noteCardText(content, content.classList.contains("entry-clamped") ? foldBlankLines(body) : body, entry.attachments, searchHighlightTerms(entry.id)); noteRowGlance(content, li, entry); };
     fillContent();
     //: **A card drawn open fills itself with the whole note** (INBOX 1525 review). A clipped row's card read the rest only
     //: on a "Show more" press, so an opened-out card, row or phone note page drawn again showed 300 characters with no
@@ -1537,5 +1552,5 @@
   }
   entryItem.dropRepeatedTitle = dropRepeatedTitle;
 
-  Object.assign(window, { entryItem });
+  Object.assign(window, { entryItem, noteCardBody });
 })();

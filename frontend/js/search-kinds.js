@@ -97,9 +97,13 @@
   function snippetLine(hit) {
     let own = hit.snippet || "";
     //: A one-line note is its own title: nothing is quoted again, nor the few letters a long title was cut at ("r).").
-    if (hit.title && own.startsWith(hit.title)) own = own.slice(hit.title.length).replace(/^[\s.:\-\u2013\u2014]+/, "");
-    if (own.length < 12 && own !== hit.snippet) return null;
-    if (!own || hit.snippet === hit.title) return null;
+    while (hit.title && own.startsWith(hit.title)) own = own.slice(hit.title.length).replace(/^[\s.:\-\u2013\u2014]+/, "");
+    //: A note with no words of its own says what it holds (`holds`, on the list's row).
+    const held = ["note", "meeting"].includes(hit.kind) && !noteSays(own, hit.title || "") && allEntries.find((e) => e.id === hit.id)?.holds;
+    if (held) own = held;
+    else if (!own || hit.snippet === hit.title || (own.length < 12 && own !== hit.snippet)) return null;
+    //: A table is on one line by now, which `previewBlocks` reads by the row: its cells, as every other preview has them.
+    if (/\|\s*:?-{2,}:?\s*\|/.test(own)) own = own.replace(/\|\s*:?-{2,}:?\s*(?=\|)/g, "").split("|").map((cell) => cell.trim()).filter(Boolean).join(" · ");
     const snippet = document.createElement("span");
     snippet.className = "finder-row-snippet muted";
     //: **Rendered, not printed** (reported: "in the universal search, inline md isnt rendered or handled"): `textContent`

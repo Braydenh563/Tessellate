@@ -13,11 +13,11 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | whiteboard | 0 | 4 | 0 | 0 | 3 | 4 |
 | documents | 0 | 2 | 0 | 0 | 2 | 2 |
 | mindmap | 0 | 12 | 2 | 0 | 7 | 14 |
-| ui-modernisation | 0 | 15 | 4 | 0 | 23 | 19 |
-| timeline | 0 | 0 | 0 | 0 | 4 | 0 |
+| ui-modernisation | 0 | 17 | 4 | 0 | 23 | 21 |
+| timeline | 0 | 1 | 0 | 0 | 4 | 1 |
 | world-class | 0 | 13 | 8 | 0 | 20 | 21 |
 | general | 0 | 64 | 5 | 0 | 21 | 69 |
-| all | 0 | 154 | 20 | 1 | 108 | 174 |
+| all | 0 | 157 | 20 | 1 | 108 | 177 |
 
 ## Dispatch
 
@@ -132,12 +132,15 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-ui-modernisation-6604** `ui-modernisation` open, S: A tap on a note row on a phone opened nothing once in CI. From hub-a. Evidence: CI 51929468492 UI sweeps 4 of 5, link @390 dark; six local runs passed; openRow now says what the page saw of the tap Looked 2026-12-26 (w-spots-1226): not reproduced here, left until CI says what the page saw.
 - [ ] **L-ui-modernisation-7200** `ui-modernisation` open, M: Move an icon button's box and `button.small` into @layer components (07, 01), then the looks into @layer overrides. From w-cssplain-1226. Evidence: with both in the layer 43 kinds of element change in samecss.js: side padding 4.08 to 0 on the help toggles, 3.84 to 8 on .entry-actions, 0 to 12.8 in .seg, min-height 28 to 0 in .header-cluster; delete or correct each woken line, then move the rule; .select-opener's height is still set per bar in 10 sheets
 - [ ] **L-ui-modernisation-6800** `ui-modernisation` partly, M: Settings sections take 170 to 300 ms to come on a first visit. From w-tabmotion-1226. Evidence: scratchpad/ui-sweeps/tabmotion.js GROUPS=settings, 1920: 168 to 303 ms from press to section at 1x on a first visit (nothing moves; the one before stays up), Appearance one task of 205 ms at 4x with 115 of script in the press (settings.js) Partly 2026-12-26 (w-speedthree-1226): the pointer on a row builds the section and asks for its lists (`sectionAhead`); eight sections that write only to themselves come in 98 to 203 ms from 220 to 513 (1x, 2,000 notes, busy machine). Left: Profile, General, Personas, Account and Search index (about 240 to 320) wait for `renderPrefs`, which writes to every open field, so a passing pointer must not run it; next: read `/preferences` ahead without the writes. Then (same day): the gear under the pointer builds the window and brings its files: longest task 193 to 73 ms, total 1,335 to 630 at 4x; with its first section made ready too, 40 to 33 and 424 to 227 at 1x.
+- [ ] **L-ui-modernisation-9200** `ui-modernisation` open, S: A note that is only an embed is titled by its raw mark, ![[x]], in lists: name it by what it embeds. From worker skymap, 2026-12-26. Evidence: seen in the finder and rail
+- [ ] **L-ui-modernisation-9201** `ui-modernisation` open, S: Constellation: on a past day the categories lose their counts, and nothing says why; counts.upTo has them once the times are in. From blind test of L-ui-modernisation-8505, 2026-12-26. Evidence: dash-art-view.js artThere, artLabels
 - [ ] **L-ui-modernisation-8504** `ui-modernisation` open, S: The constellation's note panel shows everything a note holds: sketches, pictures, files, recordings, embeds; never "Only a title so far" over one. From owner 2026-12-26. Evidence: INBOX 1999, 15:50Z
 - [ ] **L-ui-modernisation-8505** `ui-modernisation` open, M: The Notebook constellation is easy to use: the picked note stays centred in the free space, no tooltip over the picked note, moving and zooming obvious, one bar. From owner 2026-12-26. Evidence: INBOX 1999, 15:50Z
 - [ ] **L-ui-modernisation-8506** `ui-modernisation` open, L: One rail and one line instead of three bars, and hold Alt to see every key. From owner 2026-12-26, design page, yes. Evidence: INBOX 1999 16:14Z; set A shell, keys; w-design-blend
 - [ ] **L-ui-modernisation-8507** `ui-modernisation` open, L: Today on the Dashboard: one sentence, one box, one floor of tiles. From owner 2026-12-26, design page, yes. Evidence: INBOX 1999 16:14Z; set A today; w-design-blend
 
 ## timeline
+- [ ] **L-timeline-9200** `timeline` open, S: A document of only a picture or a table reads as empty in the timeline: a note's row says what it holds (entry/holds.py), a document's does not. From worker skymap, 2026-12-26. Evidence: routes_timeline.py _place_documents sends no holds
 
 ## world-class
 - [ ] **L-world-class-953** `world-class` blocked-hardware, S: Calculator widget pointerout lag not reproduced as script or style; check the hover repaint of the dashboard layer on Windows. From L-general-435. Evidence: owner log: 1800 ms pointerout on div.calc-head, 504 ms on button.calc-key; here style 0.5 to 1 ms, hover repaints the dashboard tab layer 69 to 278 ms Paint at load 26 to 58. From owner lag log 12-12 (agents). Lane E, 2026-12-12 (4x CPU, Calculator first on the dashboard, head then 8 keys hovered, invalidation trace): each key hover restyles 1 to 7 elements (worst 33 ms at 4x); the rest is frame work over 49 paints of the root layers (1440x900 and 1440x1660, 14 to 21 ms each), 78 commits (314 ms) and 40 ms of raster, about 115 ms a hover at 4x; 372 of the 422 animation restyles are the always-running .emblem-float and .emblem-shadow-breathe, 50 are the key's own transition. Nothing here comes near 1800 ms; it needs the owner's Windows GPU and raster to attribute. Checked 2026-12-21 (w-hw-world): Needs the Windows repaint timing on real hardware; Chromium here has no Windows compositor. No Windows host or Windows browser in this Linux sandbox (Chromium, Firefox, WebKit only), so it cannot be run here.

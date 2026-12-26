@@ -229,13 +229,18 @@ MORE_TOPICS: list[dict] = [
             "- Point at a star for its name (12 or fewer are all named), press to open the note, press a category to look closer.\n"
             "- The line under the sky says how many notes are new this week and names the newest.\n"
             "- It appears once three notes are written and one is filed in a category.\n"
-            "## Larger view\n- In Larger view a press reads the note over the sky, with its linked notes, Previous and Next.\n"
-            "- Press again, or Open note, to open it. Larger view comes back at that note.\n"
-            "- Find a note lights the stars with that name, and Enter reads the next one.\n"
-            "- The slider shows any past day, and Watch it grow fills the sky from its first star.\n"
+            "## Larger view\n- In Larger view a press reads the note beside the sky, sketches, pictures and files too.\n"
+            "- Its linked notes are listed under it. Follow one, and Back returns to where you were.\n"
+            "- The arrows step through its category, or what you searched for.\n"
+            "- Press the star again, or Open note, to open it. The app's Back returns to the sky at that note.\n"
+            "## Move in the larger view\n- Drag to move the sky. Scroll, pinch or the buttons zoom, and Fit (0) shows all of it.\n"
+            "- Press a category to look closer: Whole sky goes back, Show in Notes lists its notes.\n"
+            "- Key says what the stars and lines mean.\n"
+            "- Find a note (or your search key) lights the stars with that name, and Enter reads the next one. Its x or Fit ends the search.\n"
+            "- The slider shows any past day, and Watch it grow fills the sky from its first star, those to come shown faintly.\n"
             "- The most linked and the newest notes are named, and more as you look closer. Escape leaves a category.\n"
             "- The menu beside its title and the card's have {name:rearrange} and Save PNG.\n"
-            "- Arrows walk the stars, Enter opens (here, reads), Space looks closer and Escape goes back a step."
+            "- Arrows walk the stars, with Shift they move the sky, Enter opens (here, reads), Space looks closer and Escape goes back a step."
         ),
         "badge": {"label": "Dashboard", "tab": "dashboard"},
     },

@@ -37,7 +37,7 @@ function routerCloseTopOverlay() {
   }
   const shown = (id) => {
     const el = document.getElementById(id);
-    return Boolean(el) && !el.classList.contains("hidden");
+    return Boolean(el) && !el.matches(".hidden, [data-panel-min]");
   };
   const call = (name) => {
     if (typeof window[name] === "function") window[name]();
@@ -55,9 +55,9 @@ function routerCloseTopOverlay() {
     "doc-ai-panel": "doc-ai-close",
     "features-overlay": "features-close",
   };
-  //: The top sheet closed by its own X, if one is up.
+  //: The top sheet closed by its own X, if one is up. One minimised to its pill is not in the way: Back is the page's.
   const sheetClosed = () => {
-    const sheets = document.querySelectorAll(".sheet-overlay:not(.sheet-leaving):not(.hidden)");
+    const sheets = document.querySelectorAll(".sheet-overlay:not(.sheet-leaving):not(.hidden):not([data-panel-min])");
     if (!sheets.length) return false;
     //: A dialog the phone shows as a sheet (PHONE_SHEET_DIALOGS, the OCR reader) keeps its own X and has no `.sheet-close`: Back pressed nothing and kept the step (W12 at 390, 8 of 9).
     const top = sheets[sheets.length - 1];
@@ -70,7 +70,7 @@ function routerCloseTopOverlay() {
     return true;
   };
   if (sheetClosed()) return true;
-  const dialog = document.querySelector("dialog[open]");
+  const dialog = document.querySelector("dialog[open]:not([data-panel-min])");
   if (dialog) {
     if (typeof dialog.requestClose === "function") dialog.requestClose();
     else dialog.close();
