@@ -1063,12 +1063,13 @@ MID_TOPICS.extend(
                 "solid fill", "topic style", "topic icon", "emoji on a topic", "icon picker",
             ),
             "body": (
-                "A map draws as a hierarchy: the centre large, bold and filled, each main branch bold on a tinted card with a thick line, deeper topics plain.\n"
+                "A map draws calm until you pick a look: the centre large and solid, each main branch on a tint of its colour, deeper topics plain words.\n"
                 "## Levels and themes\n- Enter on the centre adds a main branch.\n"
-                "- Format, in the top bar, picks the hierarchy: Classic, Outline with plain text on the lines, Boxed or Flat.\n"
+                "- Format, in the top bar, picks the hierarchy: Calm, Classic with a box round every topic, Outline with plain text on the lines, Boxed or Flat.\n"
                 "- Under Topics, with For on The centre, Main branches or Sub-topics, set that level's size, weight, box, edge bar, fill, line and effect.\n"
                 "- Colour every level gives each depth its own colour, and Legend draws the colours and markers in use.\n"
                 "- Save look there names a map's whole look to apply to another map.\n"
+                "- The arrow that folds a branch shows when you point at or select a topic; a folded one shows how many are inside, and pressing that opens it.\n"
                 "## One topic\n- A topic's own size, shape or fill always beats its level's: the Text and Shape menus over a selected topic set them, and Fill offers Solid colour.\n"
                 "- A topic's Effect, in its Shape group: a soft shadow, or a glow in its branch colour (No effect keeps one plain on a level that has one).\n"
                 "- A topic's menu, Look, has Copy this topic's style and Paste style (Ctrl+Alt+C and V, onto every selected topic).\n"

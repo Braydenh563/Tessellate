@@ -600,11 +600,16 @@
   //: or that test fails. Cheaper than the geometry by a factor of thirty, which
   //: is the whole of why it exists.
   function wbMapEdgeKey(parent, child, layout, colors) {
+    //: The calm look's ribbon is heavier on a main branch (`WB_MAP_RIBBON_CALM`).
+    const calm = wbMapLevelLooks.calm() ? wbMapLevelOf(child) === 1 : "";
     const p = wbMapNodeSize(parent);
     const c = wbMapNodeSize(child);
     const themed = wbMapThemedData(child);
     const own = child.data || WB_MAP_NO_THEME;
-    return `${layout}|${child._bl}|${child._blTop}|${parent.id}|${parent.parent_id == null}|${parent.x},${parent.y},${p.w},${p.h}|${child.x},${child.y},${c.w},${c.h}|${themed.edge_style}|${themed.edge_dashed}|${themed.edge_width}|${themed.edge_arrow}|${own.edge_from}|${own.edge_to}|${own.edge_slide}|${own.edge_bend}|${own.edge_label}|${own.edge_label_dx}|${own.edge_label_dy}|${own.edge_label_size}|${own.edge_label_bold}|${own.edge_label_color}|${own.edge_label_chip}|${colors.get(child.id)}`;
+    return `${layout}|${child._bl}|${child._blTop}|${parent.id}|${parent.parent_id == null}|${parent.x},${parent.y},${p.w},${p.h}|` +
+      `${child.x},${child.y},${c.w},${c.h}|${themed.edge_style}|${themed.edge_dashed}|${themed.edge_width}|${themed.edge_arrow}|` +
+      `${own.edge_from}|${own.edge_to}|${own.edge_slide}|${own.edge_bend}|${own.edge_label}|${own.edge_label_dx}|${own.edge_label_dy}|` +
+      `${own.edge_label_size}|${own.edge_label_bold}|${own.edge_label_color}|${own.edge_label_chip}|${colors.get(child.id)}|${calm}`;
   }
 
   //: Everything one tree edge draws, worked out from the two topics it joins,

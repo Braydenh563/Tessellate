@@ -139,9 +139,9 @@ function wbTidyFirstWalk(v, breadthOf, gap) {
 //: breadth plus the gap. The constant this replaces is the whole difference
 //: between a tidy tree of identical boxes and one of real, differently-sized
 //: nodes: with a constant, a tall node overlaps its neighbours and a short
-//: one leaves a hole.
+//: one leaves a hole. `gap` is asked of the two (`wbMapSpacing.between`).
 function wbTidyDistance(a, b, breadthOf, gap) {
-  return (breadthOf(a) + breadthOf(b)) / 2 + gap;
+  return (breadthOf(a) + breadthOf(b)) / 2 + gap(a, b);
 }
 
 function wbTidyNextLeft(v) {
@@ -597,7 +597,7 @@ function wbMapLayoutPositions(index, layout) {
     if (radial) return (wbMapRadialSpan(w.obj, s) + wbMapGapBreadth()) / Math.max(1, w.depth);
     return vertical ? s.w : s.h;
   };
-  const gap = radial ? 0 : wbMapGapBreadth();
+  const gap = radial ? () => 0 : wbMapSpacing.between();
 
   // One virtual root over the real ones, so a map with two top-level topics
   // is laid out as one tree rather than two overlapping ones. It is dropped

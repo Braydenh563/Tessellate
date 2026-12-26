@@ -9446,6 +9446,7 @@ Every other embed in this editor draws an *object* through the renderer
    enter selection and the update selection cannot each build one their own
    way. The link marker is a real button: it opens the page. */
 .wb-map-link {
+  position: relative;
   flex: 0 0 auto;
   display: inline-flex;
   align-items: center;
@@ -9525,6 +9526,7 @@ Every other embed in this editor draws an *object* through the renderer
    the target is 25px and 24px (the reach cap is 6) and stops short of the
    topic's text, 8px (`--space-3`) away: a press on the words still edits them. */
 .wb-map-task::after,
+.wb-map-link::after,
 .wb-map-note::after {
   content: "";
   position: absolute;
@@ -9541,12 +9543,14 @@ Every other embed in this editor draws an *object* through the renderer
    area would lie over that mark's own glyph, the later topic painting on top.
    Under the cap neighbouring areas meet between the rows, each keeping a pitch. */
 .wb-map-task::after,
+.wb-map-link::after,
 .wb-map-note::after {
   inset: min(-4px, calc(50% - min(24px * var(--wb-inv-zoom), 96px) / 2));
 }
 
 @media (pointer: coarse) {
   .wb-map-task::after,
+  .wb-map-link::after,
   .wb-map-note::after {
     inset: min(-4px, calc(50% - min(44px * var(--wb-inv-zoom), 96px) / 2));
   }
@@ -10439,8 +10443,9 @@ Every other embed in this editor draws an *object* through the renderer
   flex-basis: 7em;
 }
 
+/* Part ink: the error ink alone was 4.18:1 on the dark board, 3.5:1 on a tint. */
 .wb-map-mark-due.is-past {
-  color: var(--error);
+  color: color-mix(in oklab, var(--error) 65%, var(--ink));
 }
 
 .wb-map-mark-progress {
@@ -15807,6 +15812,120 @@ textarea.field-lines,
   right: auto;
   left: calc(100% + var(--space-1));
   transform-origin: 0 100%;
+}
+
+/* **The calm look** (MINDMAP_PLAN decision 49; the owner, 2026-12-26: "it is just messy"): a map given no look. Every
+   topic was the same outlined, shadowed 200px box with a control on its edge, so nothing led and nothing rested. Here
+   size, weight and one fill carry the rank: the centre solid, a main branch tinted, everything deeper words on a line,
+   as wide as those words (`wbMapNodeSize.css`). No outline and no shadow unless somebody chose one. */
+.wb-map-node[data-look="calm"] {
+  min-height: 0;
+  padding: var(--space-2) var(--space-3);
+  box-shadow: none;
+}
+.wb-map-node[data-look="calm"][data-level="1"] {
+  padding: var(--space-4);
+}
+.wb-map-node[data-look="calm"][data-level="0"] {
+  padding: var(--space-6);
+}
+/* Transparent, not gone: the box keeps its size, and forced colours still draw it. */
+.wb-map-node[data-look="calm"]:is(.wb-map-filled, .wb-map-solid):not([data-spine], .wb-map-core) {
+  border-color: transparent;
+}
+.wb-map-node[data-look="calm"][data-shape="none"]:is(:hover, :focus-visible, :has(:focus-visible)) {
+  background: color-mix(in srgb, var(--ink) 6%, transparent);
+}
+/* A pin says so when its topic is in hand; dashes on every topic ever dragged were most of a worked map's outlines. */
+.wb-map-node[data-look="calm"].wb-map-pinned:is(:hover, :focus-visible, :has(:focus-visible), .wb-selected) {
+  border-color: var(--wb-branch-edge);
+}
+.wb-map-node[data-look="calm"].wb-map-bold .wb-map-text {
+  font-weight: 600;
+}
+/* What a topic carries comes after its name, one size, in the quiet ink: the name is what is read down a branch. */
+.wb-map-node[data-look="calm"] .wb-map-node-body {
+  flex-wrap: nowrap;
+  gap: var(--space-2);
+}
+/* The widest is the words' own, so a date beside a name does not break the name. A sized topic is its box. */
+.wb-map-node[data-look="calm"] .wb-map-node-body .wb-map-text {
+  flex: 0 1 auto;
+  max-width: 15rem;
+}
+.wb-map-node[data-look="calm"][data-level="0"] .wb-map-node-body .wb-map-text {
+  max-width: 18rem;
+}
+.wb-map-node[data-look="calm"][data-sized] .wb-map-node-body .wb-map-text {
+  flex: 1 1 auto;
+  max-width: none;
+}
+.wb-map-node[data-look="calm"] :is(.wb-map-progress, .wb-map-markers, .wb-map-note, .wb-map-link) {
+  order: 1;
+  font-size: var(--text-sm);
+}
+.wb-map-node[data-look="calm"] :is(.wb-map-markers, .wb-map-mark-due) {
+  color: inherit;
+}
+.wb-map-node[data-look="calm"] :is(.wb-map-mark-due, .wb-map-mark-priority) {
+  font-size: 1em;
+  font-weight: 400;
+  white-space: nowrap;
+}
+.wb-map-node[data-look="calm"][data-shape="none"] .wb-map-mark-due:not(.is-past) {
+  color: var(--muted);
+}
+.wb-map-node[data-look="calm"][data-shape="none"] .wb-map-mark-due.is-past {
+  color: color-mix(in oklab, var(--error) 65%, var(--ink));
+}
+/* **One fold control, and only when it says something**: the chevron waits for the pointer, the keyboard or the
+   selection; a folded branch shows its count at the end of its line, and that is the button that opens it. A slide
+   keeps its dots (above). */
+.wb-map-node[data-look="calm"]:where(:not(.wb-presenting *)) > .wb-map-collapse {
+  visibility: hidden;
+}
+.wb-map-node[data-look="calm"]:is(:hover, .wb-selected, :focus-within) > .wb-map-collapse {
+  visibility: visible;
+}
+/* The 4px between the topic and its chevron belongs to both, or the pointer loses the chevron on the way to it. */
+@media (pointer: fine) {
+  .wb-map-node[data-look="calm"] > .wb-map-collapse::after {
+    content: "";
+    position: absolute;
+    inset: calc(var(--space-2) * -1);
+    z-index: -2;
+  }
+}
+.wb-map-node[data-look="calm"].wb-map-collapsed > .wb-map-collapse {
+  display: none;
+}
+.wb-map-node[data-look="calm"] > .wb-map-count {
+  top: 50%;
+  translate: 0 -50%;
+  /* 24px on screen down to 60%, where two folded neighbours (a 40px pitch) would meet. */
+  transform: scale(clamp(1, var(--wb-inv-zoom), 1.66));
+  transform-origin: 0 50%;
+  border: 1px solid var(--wb-branch-edge);
+  background: var(--modal-bg-opaque);
+  color: var(--ink);
+}
+.wb-map-down .wb-map-node[data-look="calm"] > .wb-map-count {
+  top: calc(100% + var(--space-1));
+  left: 50%;
+  translate: -50% 0;
+  transform-origin: 50% 0;
+}
+/* A topic drawn leftward from its parent keeps its fold on its far side and its adds on the near one: both had the
+   right, where its own line comes in. */
+.wb-map-node-mirrored:is(.wb-map-node) > :is(.wb-map-collapse, .wb-map-count) {
+  left: auto;
+  right: calc(100% + var(--space-1));
+  transform-origin: 100% 50%;
+}
+:is(#whiteboard-container, .wb-embed) .wb-map-node-mirrored > .wb-map-actions {
+  right: auto;
+  left: calc(100% + var(--space-1) + var(--space-1) * var(--wb-inv-zoom));
+  transform-origin: 0 50%;
 }
 
 /* **The tools sheet names its tiles** (U21): the icon over its word, the word

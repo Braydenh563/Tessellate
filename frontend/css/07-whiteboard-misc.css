@@ -4221,6 +4221,15 @@ rect.board-minimap-card,
 .board-minimap-branch {
   opacity: 0.9;
 }
+/* The calm look's main branches (a tint of their colour under the app's ink) and its deeper topics, which are
+   words with no box: a quiet line where the words are too small to draw. */
+.board-minimap-tint {
+  fill-opacity: 0.28;
+}
+.board-minimap-words {
+  fill: var(--ink);
+  opacity: 0.32;
+}
 /* A map's parent→child edges, drawn under the blocks so the card reads as a
    tree rather than a scatter (MINDMAP_PLAN.md §5 item 10). Thinner and fainter
    than a sketch stroke on purpose: at this scale the edges are the *shape* of
@@ -4253,6 +4262,9 @@ rect.board-minimap-card,
   stroke-linecap: round;
   stroke-linejoin: round;
   opacity: 0.75;
+}
+.board-minimap-sketch.board-minimap-link {
+  opacity: 0.45;
 }
 .board-minimap-sketch-accent {
   stroke: var(--accent);

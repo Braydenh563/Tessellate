@@ -380,6 +380,12 @@ below). Versioning is `0.x` while the app stabilises.
 - Mind maps: the messages and menus say topic everywhere, never node.
 - Mind maps: the Guide names the right places for Study the map (the arrow beside Present) and Write map as a document, which a phone's Board menu now has too.
 - Boards and maps: the keyboard focus ring on the Format panel's fields is no longer cut at the panel's edges.
+- Mind maps: a new calm look, and what a map with no look of its own now draws. The centre is large and solid, main branches are tinted, and deeper topics are plain words, where every topic was the same outlined box. Classic is still there under Format, and a map whose look you chose keeps it.
+- Mind maps: a topic is as wide as its words and families stand apart, so a tidied map of 30 topics fits the window at 67% where it needed 42%.
+- Mind maps: links between topics go round the topics in their way; on a map of 250, 98 of them ran through words.
+- Mind maps: the arrow that folds a branch shows with the pointer, the keyboard focus or the selection; a folded topic shows one count, and pressing it opens the branch.
+- Mind maps: a screen reader hears a topic's level, how many topics are inside it and whether it is folded, and each arrow and mark says which topic it belongs to.
+- Mind maps: thumbnails, Present and every export draw the same look as the map.
 - Documents: Suggestions opens beside the text where there is room, and the same finding in many places is one row with its count that one press changes everywhere. (DOCUMENTS_PLAN 29)
 - Documents: the ⋯ menu is 10 rows for 17, in the order of the work; Find is in the header, and Sections and an unset word goal moved into the menu.
 - Documents: the selection bar starts with Turn into and has Comment; the / menu lists the lists and Quote before the three small headings.

@@ -23,6 +23,7 @@
   async function wbMapSetThemeNow(patch) {
     const boardId = window.currentBoardId;
     if (!boardId || !wbIsMap()) return false;
+    patch = wbMapLevelLooks.patch(wbMapTheme(), patch);
     try {
       await apiJson(`/whiteboard/boards/${boardId}`, {
         method: "PUT",

@@ -7,7 +7,7 @@ scratch on every visit. This file gates the three things that changed:
 - **aspect**, so the miniature is letterboxed at the board's own ratio
   instead of stretched (`preview_aspect`, drawn by `mapPreview` in app.js);
 - **colour**, so a map's thumbnail is the same picture as its canvas, branch
-  by branch (`MAP_BRANCH_PALETTE`, Coggle's rule, which `wbMapColors`
+  by branch (`MAP_BRANCH_PALETTES`, Coggle's rule, which `wbMapColors`
   implements client-side);
 - **the cache**, which is invisible in the response by construction: an
   identical answer is exactly what a cache is for, so the only way to assert
@@ -21,7 +21,7 @@ looking at is the one they just changed.
 from __future__ import annotations
 
 from tessellate.api.routes_whiteboard import (
-    MAP_BRANCH_PALETTE,
+    MAP_BRANCH_PALETTES,
     PREVIEW_ASPECT_RANGE,
     PREVIEW_CACHE_STATS,
     _preview_fields,
@@ -35,6 +35,14 @@ def _map(client, name="Shape map"):
     )
     assert board.status_code == 201, board.text
     return board.json()
+
+
+def _classic_map(client):
+    """The classic look, whose topics are all 200x56 (`tests/test_map_calm_1226.py` has the calm boxes)."""
+    board = _map(client)
+    saved = client.put(f"/whiteboard/boards/{board['id']}", json={"theme": {"hierarchy": "classic"}})
+    assert saved.status_code == 200, saved.text
+    return board
 
 
 def _node(client, board_id, *, parent_id=None, text="", x=None, y=None, color=None):
@@ -60,14 +68,14 @@ def test_a_wide_board_reports_a_wide_thumbnail(client):
     """The number the client letterboxes with: the board's own shape, each
     topic's 200x56 included, which is the one fact normalising into 0..1
     destroys."""
-    board = _map(client)
+    board = _classic_map(client)
     _node(client, board["id"], text="left", x=0, y=0)
     _node(client, board["id"], text="right", x=1000, y=544)
     assert _row(client, board["id"])["preview_aspect"] == 2.0
 
 
 def test_a_tall_board_reports_a_tall_thumbnail(client):
-    board = _map(client)
+    board = _classic_map(client)
     _node(client, board["id"], text="top", x=0, y=0)
     _node(client, board["id"], text="bottom", x=700, y=1144)
     assert _row(client, board["id"])["preview_aspect"] == round(900 / 1200, 3)
@@ -86,7 +94,7 @@ def test_an_extreme_board_is_clamped_rather_than_drawn_as_a_sliver(client):
 def test_a_single_node_stands_on_a_boards_worth_of_paper(client):
     """One node drawn edge to edge would be a rectangle filling the card, so
     the frame has a least size and the node keeps its own in the middle."""
-    board = _map(client)
+    board = _classic_map(client)
     _node(client, board["id"], text="only", x=10, y=10)
     row = _row(client, board["id"])
     assert row["preview_aspect"] == round(PREVIEW_MIN_EXTENT[0] / PREVIEW_MIN_EXTENT[1], 3)
@@ -106,8 +114,8 @@ def test_each_first_level_branch_takes_the_next_palette_colour(client):
 
     items = {i["label"]: i for i in _row(client, board["id"])["preview_items"]}
     assert "color" not in items["Root"]
-    assert items["One"]["color"] == MAP_BRANCH_PALETTE[0]
-    assert items["Two"]["color"] == MAP_BRANCH_PALETTE[1]
+    assert items["One"]["color"] == MAP_BRANCH_PALETTES["calm"][0]
+    assert items["Two"]["color"] == MAP_BRANCH_PALETTES["calm"][1]
 
 
 def test_a_descendant_inherits_its_branch(client):
@@ -117,7 +125,7 @@ def test_a_descendant_inherits_its_branch(client):
     _node(client, board["id"], parent_id=branch["id"], text="Leaf")
 
     items = {i["label"]: i for i in _row(client, board["id"])["preview_items"]}
-    assert items["Leaf"]["color"] == items["Branch"]["color"] == MAP_BRANCH_PALETTE[0]
+    assert items["Leaf"]["color"] == items["Branch"]["color"] == MAP_BRANCH_PALETTES["calm"][0]
 
 
 def test_a_nodes_own_colour_wins_and_carries_down(client):

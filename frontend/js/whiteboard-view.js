@@ -564,6 +564,7 @@ const WB_INV_ZOOM_GRIPS = [
   ".wb-map-down .wb-map-collapse::after",
   //: A task box's and a note mark's reach (L-ui-modernisation-442).
   ".wb-map-task::after",
+  ".wb-map-link::after",
   ".wb-map-note::after",
   ".wb-sketch-rotate-handle",
   ".wb-rotate-handle-stem",

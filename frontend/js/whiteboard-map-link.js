@@ -316,6 +316,18 @@ function wbMapNodeSize(d) {
 wbMapNodeSize.narrow = (d) =>
   d._leaf && d.parent_id != null && !d.data?.sized && !d.data?.collapsed && wbMapLayout() === "radial" ? 120 : 0;
 
+//: The width the render writes on an object: a topic on a calm map is as wide
+//: as its words, up to the sheet's own limit (`[data-look="calm"]`), unless
+//: somebody sized it; every other object is its stored width.
+wbMapNodeSize.css = (d) => {
+  if (!WB_MAP_KINDS.has(d.kind)) return `${d.width}px`;
+  const narrow = wbMapNodeSize.narrow(d);
+  if (narrow) return `${narrow}px`;
+  return wbMapNodeSize.hugs(d) ? "max-content" : `${d.width}px`;
+};
+
+wbMapNodeSize.hugs = (d) => WB_MAP_KINDS.has(d.kind) && !d.data?.sized && !d.data?.image && wbMapLevelLooks.calm();
+
 wbMapNodeSize.measured = (d) => {
   //: A branch with its own structure, standing in for its whole box while
   //: the map around it is laid out (`wbMapStructuredPositions`).
@@ -657,6 +669,9 @@ function wbMapEdgePlusButton(parentId, childId) {
   button.dataset.child = String(childId);
   button.title = "Put a topic between these two";
   button.setAttribute("aria-label", "Put a topic between these two");
+  //: Out of the tab order (decision 49): one stop per line, 30 on a map of 30, before anything after the map. From the
+  //: keyboard it is Ctrl+Enter on the lower topic.
+  button.tabIndex = -1;
   // Placed by `wbRenderMapEdgePluses`: half the button's own 1.5rem off
   // the *line's* middle, not the anchors' (a bent line, §12.1 item 5's
   // third, no longer passes through the halfway point between its ends),

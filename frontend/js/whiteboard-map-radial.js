@@ -134,6 +134,10 @@ wbMapCrossLinkLook.built = function (parsed, source, target, index, colors, layo
     data: { edge_style: style, edge_from: sideOf(parsed.sourceAnchor), edge_to: sideOf(parsed.targetAnchor) },
   };
   const line = wbMapEdgePathD(source, ghost, layout);
+  const round = wbMapLevelLooks.calm() && !ghost.data.edge_from && !ghost.data.edge_to
+    ? wbMapCrossLinkLook.round(source, target, index, layout, line)
+    : null;
+  if (round) return { line: round, d: round, ribbon: false, colour, width: 2 * wbMapEdgeWeight(ghost) };
   const ribbon = wbMapEdgeIsRibbon(ghost);
   return {
     line,
@@ -142,6 +146,92 @@ wbMapCrossLinkLook.built = function (parsed, source, target, index, colors, layo
     colour,
     width: 3 * wbMapEdgeWeight(ghost),
   };
+};
+
+//: **A cross-link goes round the topics between its ends** (decision 49; 98 of them ran through a topic's words on a
+//: map of 250). The line it would draw is kept when it is clear. Otherwise it leaves one topic sideways, runs down a
+//: gap between two columns and comes back in, by the shortest gap that touches nothing. Null when no gap is clear,
+//: or none is better than the plain line. A tree that grows down is the same walk with the axes swapped.
+wbMapCrossLinkLook.round = function (source, target, index, layout, line) {
+  const down = layout === "tree-down" || layout === "org";
+  const memo = wbMapCrossLinkMemo;
+  if (!memo.boxes) {
+    const hidden = wbMapConcealed(index);
+    memo.boxes = index.nodes.filter((o) => !hidden.has(o.id)).map((o) => {
+      const { w, h } = wbMapNodeSize(o);
+      return down ? { id: o.id, l: o.y, r: o.y + h, t: o.x, b: o.x + w } : { id: o.id, l: o.x, r: o.x + w, t: o.y, b: o.y + h };
+    });
+    const half = Math.max(12, wbMapGapDepth() / 2);
+    const seen = new Set();
+    memo.lanes = [];
+    for (const lane of memo.boxes.flatMap((b) => [b.l - half, b.r + half])) {
+      const slot = Math.round(lane / 12);
+      if (!seen.has(slot)) memo.lanes.push(lane);
+      seen.add(slot);
+    }
+  }
+  const from = memo.boxes.find((b) => b.id === source.id);
+  const to = memo.boxes.find((b) => b.id === target.id);
+  if (!from || !to) return null;
+  const others = memo.boxes.filter((b) => b !== from && b !== to);
+  const hits = (x1, y1, x2, y2, most) => {
+    const l = Math.min(x1, x2) - 2, r = Math.max(x1, x2) + 2, t = Math.min(y1, y2) - 2, b = Math.max(y1, y2) + 2;
+    let n = 0;
+    for (const o of others) if (o.l < r && o.r > l && o.t < b && o.b > t && ++n >= most) break;
+    return n;
+  };
+  const plain = wbMapCrossLinkLook.through(line, others, down);
+  if (!plain) return null;
+  const sy = (from.t + from.b) / 2;
+  const ty = (to.t + to.b) / 2;
+  //: Two links down one gap are two lines, not one.
+  const beside = (((source.id * 7 + target.id * 3) % 5) - 2) * 4;
+  let best = null;
+  const side = (box, x) => (x > box.r ? box.r : x < box.l ? box.l : null);
+  //: In on a side no branch uses where one is as good: on the side its own line comes in, the link reads as a branch.
+  const busy = (box, end) => {
+    const up = memo.boxes.find((b) => b.id === index.byId.get(box.id)?.parent_id);
+    return up && (end === box.l) === (up.l < box.l) ? 240 : 0;
+  };
+  const ways = memo.lanes
+    .map((lane) => ({ x: lane + beside, sx: side(from, lane + beside), tx: side(to, lane + beside) }))
+    .filter((way) => way.sx != null && way.tx != null)
+    .map((way) => ({ ...way, cost: Math.abs(way.x - way.sx) + Math.abs(way.x - way.tx) + busy(from, way.sx) + busy(to, way.tx) }))
+    .sort((a, b) => a.cost - b.cost);
+  let least = plain;
+  for (const way of ways) {
+    const n = hits(way.sx, sy, way.x, sy, least) + hits(way.x, sy, way.x, ty, least) + hits(way.x, ty, way.tx, ty, least);
+    if (n >= least) continue;
+    least = n;
+    best = way;
+    if (!n) break;
+  }
+  if (!best) return null;
+  const { x, sx, tx } = best;
+  const turn = Math.sign(ty - sy) || 1;
+  const bend = Math.min(20, Math.abs(ty - sy) / 2, Math.abs(x - sx), Math.abs(x - tx));
+  const tenth = (v) => Math.round(v * 10) / 10;
+  const at = (a, b) => (down ? `${tenth(b)} ${tenth(a)}` : `${tenth(a)} ${tenth(b)}`);
+  return `M${at(sx, sy)}L${at(x - Math.sign(x - sx) * bend, sy)}Q${at(x, sy)} ${at(x, sy + turn * bend)}`
+    + `L${at(x, ty - turn * bend)}Q${at(x, ty)} ${at(x - Math.sign(x - tx) * bend, ty)}L${at(tx, ty)}`;
+};
+
+//: How many of these boxes a drawn line passes through, read at 24 points of its own path (one cubic, or a run of
+//: straight pieces).
+wbMapCrossLinkLook.through = function (line, boxes, down) {
+  const nums = String(line).match(/-?\d*\.?\d+(?:e-?\d+)?/gi)?.map(Number) || [];
+  const pts = [];
+  for (let i = 0; i + 1 < nums.length; i += 2) pts.push(down ? { x: nums[i + 1], y: nums[i] } : { x: nums[i], y: nums[i + 1] });
+  const cubic = /C/i.test(line) && pts.length === 4;
+  const on = [];
+  for (let i = 0; i <= 24; i++) {
+    if (cubic) on.push(wbMapCubicAt(i / 24, ...pts));
+    else {
+      const along = (i / 24) * (pts.length - 1), k = Math.min(pts.length - 2, Math.floor(along)), f = along - k;
+      on.push({ x: pts[k].x + (pts[k + 1].x - pts[k].x) * f, y: pts[k].y + (pts[k + 1].y - pts[k].y) * f });
+    }
+  }
+  return boxes.filter((b) => on.some((q) => q.x > b.l && q.x < b.r && q.y > b.t && q.y < b.b)).length;
 };
 
 //: Where a drawn line starts and ends, read off its own path: the first
