@@ -10146,9 +10146,11 @@ def test_every_dialog_head_has_room_under_it() -> None:
 
 def test_an_offer_about_typed_words_keeps_the_box() -> None:
     """DESIGN_RECIPES, "An offer about words just typed": read after a pause, pressed without moving the caret,
-    Tab to reach it and Escape to put it away (name-offer.js, L-general-6354)."""
+    its own shortcut to reach it (never Tab, which is the box's) and Escape to put it away (name-offer.js,
+    L-general-6354)."""
     js = frontend_text("name-offer.js")
     assert "SETTLE_MS = 300" in js and 'addEventListener("mousedown", (event) => event.preventDefault())' in js
-    assert 'event.key === "Escape"' in js and 'event.key === "Tab"' in js
-    rule = _rule_exact(sheets("library-lazy.css"), ".name-offer")
-    assert "border-radius: var(--radius-lg)" in rule and "position: fixed" in rule
+    assert 'event.key === "Escape"' in js and "matchesShortcut(event, shortcuts.takeOffer.keys)" in js and 'shortcutHint("takeOffer")' in js
+    assert 'inside && event.key === "Tab"' in js
+    #: A touch screen has no key to press, so none is named there.
+    assert re.search(r"@media \(pointer: coarse\)\s*\{\s*\.name-offer > kbd\s*\{\s*display: none", sheets("library-lazy.css"))

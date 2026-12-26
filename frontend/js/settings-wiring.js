@@ -608,6 +608,8 @@ document.addEventListener("keydown", (e) => {
     for (const [id, def] of Object.entries(shortcuts)) {
       if ((id === "undo" || id === "redo" || id === "pasteNote") && inTextField) continue;
       if (typingBurst.skips(id, e)) continue;
+      //: An offer answers its own key (name-offer.js); with none up, the key belongs to whoever else reads it.
+      if (id === "takeOffer") continue;
       if (matchesShortcut(e, def.keys)) {
         if ((id === "undo" || id === "redo") && behindModal()) continue;
         e.preventDefault();
@@ -973,6 +975,8 @@ const DEFAULT_SHORTCUTS = {
   lanPanel: { keys: "Alt+L", label: "Other devices on this network: open the switch and the trusted networks" },
   //: Tab types a tab in an editor, so Undo on a notice could not be reached from one (L-general-3300).
   toast: { keys: "Alt+T", label: "Go to the newest notice's buttons, and back" },
+  //: The offer under the words just typed. Alt+Enter is the app's "at the caret" key (the editor's quick fixes).
+  takeOffer: { keys: "Alt+Enter", label: "Go to the offer under the caret, and back" },
   navigateBack: { keys: "Alt+ArrowLeft", label: "Go back to the previous page or view" },
   navigateForward: { keys: "Alt+ArrowRight", label: "Go forward again" },
   renameRow: { keys: "F2", label: "Rename the list item you are on" },

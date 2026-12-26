@@ -1,6 +1,7 @@
 // name-offer.js: a known contact's name typed without "@" offers the link (L-general-6354). Fetched by the first
 // typing in a box that draws links (editor.js); who is meant is mention.js's reading (`mentionNamed`). Nothing
-// moves the caret or changes a word until the offer is taken: Tab reaches it, Escape puts it away.
+// moves the caret or changes a word until the offer is taken: its own shortcut reaches it (Tab is the box's, for
+// indenting), Escape puts it away.
 (() => {
   //: A pause, so nothing is read while words are still coming.
   const SETTLE_MS = 300;
@@ -97,11 +98,17 @@
     bar.setAttribute("role", "group");
     bar.setAttribute("aria-label", `Link ${found.name}?`);
     bar.append(button(`Link ${found.name}`, take), button("Stop offering", stop));
+    const keys = shortcutHint("takeOffer");
+    if (keys) {
+      const key = document.createElement("kbd");
+      key.textContent = keys;
+      bar.append(key);
+    }
     //: In the open dialog the box sits in, or a modal would cover it.
     (boxOf(surface).closest?.("dialog[open]") || document.body).appendChild(bar);
     offer = { bar, surface, found, caret };
     if (!place(bar, surface)) return close();
-    announce(`Link ${found.name}? Press Tab to choose.`, { once: true });
+    announce(`Link ${found.name}?${keys ? ` Press ${keys} to choose.` : ""}`, { once: true });
   }
 
   async function read(surface) {
@@ -134,10 +141,10 @@
     if (event.key === "Escape") return claim(), dismiss();
     //: Pressed here, or a map reads Enter as "new topic" and the button never hears it.
     if (inside && (event.key === "Enter" || event.key === " ")) return claim(), event.target.click();
-    if (event.key === "Tab") {
-      const buttons = [...offer.bar.children];
-      const next = inside ? buttons.indexOf(event.target) + (event.shiftKey ? -1 : 1) : event.shiftKey ? -1 : 0;
-      if (!inside && event.shiftKey) return close();
+    const reached = matchesShortcut(event, shortcuts.takeOffer.keys);
+    if (reached || (inside && event.key === "Tab")) {
+      const buttons = [...offer.bar.querySelectorAll("button")];
+      const next = inside ? (reached ? -1 : buttons.indexOf(event.target) + (event.shiftKey ? -1 : 1)) : 0;
       claim();
       return buttons[next] ? buttons[next].focus() : offer.surface.focus();
     }

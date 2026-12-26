@@ -30,7 +30,7 @@ needs_node = pytest.mark.skipif(not shutil.which("node"), reason="needs node")
 
 #: Every action, as the setting it changes ("chip"), or why none carries its keys. A new action must be placed here.
 SETTING_OF = {
-    "toggleTheme": "chip", "toggleCompanion": "chip", "lanPanel": "chip", "screensaver": "chip",
+    "toggleTheme": "chip", "takeOffer": "chip", "toggleCompanion": "chip", "lanPanel": "chip", "screensaver": "chip",
 }  # fmt: skip
 NO_SETTING = {
     "goes to a place or opens a tool": (
@@ -210,10 +210,11 @@ OWN_KEYS = {
     "js/documents-code-run.js": ("Ctrl+J", "the handler itself"),
     "js/documents-codekit.js": ("Ctrl+Z", "CodeMirror's history"),
     "js/documents-commands.js": (
-        "Ctrl+S Ctrl+F Ctrl+/ Ctrl+K Ctrl+Shift+K Ctrl+D Ctrl+J Ctrl+Shift+Y Ctrl+Shift+D Ctrl+Shift+P",
+        "Ctrl+S Ctrl+F Ctrl+/ Ctrl+K Ctrl+Shift+K Ctrl+D Ctrl+J Ctrl+Shift+Y Ctrl+Shift+D Ctrl+Shift+P Alt+Enter",
         "the editor's command table",
     ),
     "js/documents-comments.js": ("Ctrl+Z", "CodeMirror's history"),
+    "js/editor-inline-ai.js": ("Alt+Enter", "the documents editor's own quick-fix key"),
     "js/documents-ide.js": ("Ctrl+Shift+P Ctrl+Shift+K Ctrl+K Ctrl+S", "the handler itself"),
     "js/documents-prose-check.js": ("Ctrl+Z", "CodeMirror's history"),
     "js/documents-prose-suggest.js": ("Ctrl+Z", "CodeMirror's history"),

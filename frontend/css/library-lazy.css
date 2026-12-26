@@ -18827,3 +18827,12 @@ button.library-image-text:is(:hover, :focus-visible) {
   border-radius: var(--radius-lg);
   box-shadow: var(--shadow-md);
 }
+.name-offer > kbd {
+  align-self: center;
+}
+
+@media (pointer: coarse) {
+  .name-offer > kbd {
+    display: none;
+  }
+}
