@@ -200,12 +200,18 @@
     return form;
   }
 
-  function noted(n, names) {
+  /** A meeting they were at opens its page, with what its note says of them; any other note opens at their name. */
+  function noted(n, names, meeting = null) {
     const { parts, place } = namedParts(n.passage || "", names);
     const says = n.passage ? el("p", "contact-passage muted", ...parts.map((p) => (p.hit ? el("mark", "", p.text) : p.text))) : null;
-    const what = goes("note", noteNamePlain(n.title) || "Untitled note", "Open this note", () => (place ? openNoteAtPassage(n.id, place) : flashEntry(n.id)));
-    return storyRow({ at: n.held ? moment({ kind: "meeting", at: n.held }) : parseServerTime(n.at), kind: "note", what, says });
+    const what = meeting
+      ? goes("meeting", noteNamePlain(meeting.title) || "Meeting", "Open this meeting", () => openMeetingSheet(meeting.id))
+      : goes("note", noteNamePlain(n.title) || "Untitled note", "Open this note", () => (place ? openNoteAtPassage(n.id, place) : flashEntry(n.id)));
+    return storyRow({ at: noteDay(n, meeting), kind: meeting ? "meeting" : "note", what, says });
   }
+
+  //: A meeting stands on the day it is held, any other note on the day it was written.
+  const noteDay = (n, meeting) => (meeting || n.held ? moment({ kind: "meeting", at: meeting?.at || n.held }) : parseServerTime(n.at));
 
   function dated(event) {
     const at = parseServerTime(event.due_at);
@@ -223,15 +229,19 @@
   function timeline(page) {
     const names = [page.name, ...(page.also_called || [])];
     const listed = new Set(page.events.map((event) => event.id));
+    const naming = new Map(page.named_in.map((n) => [n.id, n]));
+    const met = new Set(page.meetings.map((meeting) => meeting.id));
     const rows = [
       ...page.events.filter((event) => event.due_at).map((event) => [parseServerTime(event.due_at), () => dated(event)]),
-      ...page.named_in.map((n) => [n.held ? moment({ kind: "meeting", at: n.held }) : parseServerTime(n.at), () => noted(n, names)]),
+      ...page.meetings.map((meeting) => [noteDay({}, meeting), () => noted(naming.get(meeting.id) || {}, names, meeting), meeting.coming]),
+      ...page.named_in.filter((n) => !met.has(n.id)).map((n) => [noteDay(n), () => noted(n, names)]),
       ...page.log.map((item) => [new Date(item.at), () => logged(page, item)]),
       ...page.mentioned_in.filter((row) => row.at && !(row.kind === "reminder" && listed.has(row.id))).map((row) => [moment({ kind: "meeting", at: row.at }), () => elsewhere(row)]),
     ].sort((a, b) => b[0] - a[0]);
     const now = new Date();
     const undated = [...page.events.filter((event) => !event.due_at).map((event) => ({ kind: event.kind, id: event.id, title: event.text })), ...page.mentioned_in.filter((row) => !row.at)];
-    return { coming: rows.filter(([at]) => at > now).reverse(), been: rows.filter(([at]) => !(at > now)), undated };
+    const ahead = ([at, , coming]) => coming ?? at > now; // a meeting with only a day is ahead until that day ends
+    return { coming: rows.filter(ahead).reverse(), been: rows.filter((row) => !ahead(row)), undated };
   }
 
   /** The first dozen, and one press for the next: a page of a hundred notes opens as fast as one of ten. */

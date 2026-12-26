@@ -210,8 +210,8 @@ def import_vcf(file: UploadFile = File(...), skip: str = Form(default="", max_le
             continue
         card = {k: v for k, v in row["card"].items() if k != "related"}
         if row["status"] == "new":
+            #: No `people.adopt` each: the one match this commit starts reads the notes' `@` mentions for all of them.
             contact = contacts.create(session, **card)
-            people.adopt(session, contact)
             made.append(contact.id)
             taken.append((contact.id, row))
             continue

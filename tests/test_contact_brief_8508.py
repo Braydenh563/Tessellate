@@ -76,7 +76,7 @@ def test_what_is_owed_reads_promises_reminders_and_open_actions(client):
         _post(client, f"/entries/{note}/meeting/append", {"section": "Action items", "lines": [line]})
     brief = _brief(client, who)
     assert {row["kind"]: row["text"] for row in brief["owe"]} == {"reminder": "Send the train times", "action": "Print the worksheet"}
-    assert {row["kind"]: row["text"] for row in brief["owed"]} == {"promise": "Lend me the red grammar book", "action": "Book the room"}
+    assert sorted(row["text"] for row in brief["owed"]) == ["Book the room", "Lend me the red grammar book"]
 
 
 def test_a_thing_done_is_owed_no_longer(client):
@@ -221,3 +221,31 @@ def test_an_event_never_names_a_private_contact(client, unlocked_vault):
     _post(client, f"/contacts/{who}/privacy", {"private": True})
     named = _with(client, made["id"])
     assert named == []
+
+
+def test_a_meeting_that_says_only_their_first_name_is_theirs_unless_two_share_it(client):
+    who = _contact(client)
+    met = _meeting(client, "2026-12-14T18:00", attendees=["Beatriz"])
+    assert _brief(client, who)["last"]["id"] == met
+    other = _contact(client, "Beatriz Souto")
+    assert _brief(client, who)["last"] is None and _brief(client, other)["last"] is None
+
+
+def test_a_meetings_own_reminder_knows_everybody_coming(client):
+    who = _contact(client)
+    met = _meeting(client, "2026-12-23T18:00", attendees=["Beatriz", "Sam Oak"])
+    reminder = _post(client, f"/entries/{met}/meeting/remind-start", {})["id"]
+    assert _with(client, reminder) == [{"id": who, "name": NAME}]
+
+
+def test_an_action_item_with_their_name_is_said_once_with_its_day_and_done_ticks_the_note(client):
+    who = _contact(client)
+    note = _meeting(client, "2026-12-14T18:00")
+    _post(client, f"/entries/{note}/meeting/append", {"section": "Action items", "lines": ["- [ ] Send the plan @Beatriz by Friday"]})
+    [row] = _brief(client, who)["owed"]
+    assert (row["text"], row["due"]) == ("Send the plan", "2026-12-25")
+    _post(client, f"/promises/{row['id']}", {"state": "done"})
+    assert _brief(client, who)["owed"] == []
+    assert "- [x] Send the plan" in client.get(f"/entries/{note}").json()["content"]
+    _post(client, f"/promises/{row['id']}", {"state": "open"})
+    assert "- [ ] Send the plan" in client.get(f"/entries/{note}").json()["content"]

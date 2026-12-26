@@ -1147,7 +1147,7 @@ TAIL_TOPICS.extend(
                 "- When more than one document would change, the first press of Replace all asks and the second does it.\n"
                 "- The toast's Undo takes every document back at once.\n"
                 "- A regular expression with a mistake says so before anything runs.\n"
-                "## Find in one document\n- The find panel (Ctrl+F) floats at the editor's top right. The arrow opens Replace.\n"
+                "## Find in one document\n- The find panel (Ctrl+F) floats at the editor's top right and moves no text. The arrow opens Replace.\n"
                 "- The magnifier opens it too, as does Find and replace in the ⋯ menu on a phone.\n"
                 "- Every match is marked. Enter, F3 or Ctrl+G goes to the next, and Shift+Enter or Ctrl+Shift+G to the previous.\n"
                 "- Paste several lines to find them together. In either box Ctrl+Enter starts a new line.\n"
@@ -1884,7 +1884,7 @@ TAIL_TOPICS.extend(
                 "reschedule",
                 "jump to today",
                 "density strip",
-                "group by",
+                "group by", "same name", "written again", "next one", "earlier ones", "how often do i write",
             ),
             "body": (
                 "The calendar, the filters and the keys on the Timeline.\n"
@@ -1898,12 +1898,13 @@ TAIL_TOPICS.extend(
                 "## Filter and group\n- Pick the grouping: Auto, Day, Week, Month or Year. Auto keeps the headers few and filled.\n"
                 "- Group rows by Category, Tag, Thread, None or Everything, and show only one group.\n"
                 "- Choose how far back (3 months, a year, everything or a range) and which kinds show. Jump to today returns.\n"
-                "- A note naming a date (\"2026-10-25\") sits on that day, marked with a clock. A second date shows an arrow chip.\n"
-                "## Rows and strips\n- Arrow keys walk the rows, Home and End jump to the ends, Enter opens a row and Esc closes it.\n"
+                "- A note naming a date (\"2026-10-25\") sits on that day, marked with a clock. A second date has an arrow chip.\n"
+                "## Rows and strips\n- Arrow keys, Home and End walk the rows, Enter opens a row and Esc closes it.\n"
+                "- Three or more notes of one name (Kiln log 3) get a strip that steps between them.\n"
                 "- In Select mode Space ticks a row, and the bar moves, tags or deletes them.\n"
-                "- The density strip beside the feed shows how much was written when: press or drag it.\n"
-                "- On a wide window the day in view is beside the feed. Hidden, The day beside the feed in Options shows it.\n"
-                "- Above the feed, the calendar strip shows the last seven days with a dot under each day that has a page. It runs on while something is ahead.\n"
+                "- The density strip beside the feed shows how much you wrote: press or drag.\n"
+                "- On a wide window the day in view is beside the feed; Options can hide it.\n"
+                "- Above the feed, the calendar strip shows the last seven days and any ahead, with a dot under each day that has a page.\n"
                 "- Press a day to open or start its page, or a day ahead to see what is on it. Arrows move a week, and the month opens a calendar."
             ),
             "badge": {"label": "Timeline", "tab": "timeline"},

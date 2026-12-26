@@ -113,7 +113,9 @@ const ok = (name, got, want = true) => { const pass = JSON.stringify(got) === JS
   ok("Options brings it back, the feed's row closed", [await seen("#timeline-aside"), (await day()).inFeed], [true, 0]);
   // --- notes
   await page.evaluate(() => { switchTab("notes"); showNotesSection("browse"); });
-  await wait(2500);
+  //: The note itself, not a fixed time: on a busy machine the list came after it.
+  await page.waitForFunction(() => document.getElementById("entry-list").textContent.includes("Panel long"));
+  await wait(600);
   await page.evaluate(() => { const li = [...document.querySelectorAll("#entry-list > li")].find((el) => el.textContent.includes("Panel long")); li.setAttribute("tabindex", "-1"); li.focus(); });
   await wait(1200);
   const text = () => page.evaluate(() => { const el = document.getElementById("notes-rail-text"); return Boolean(el?.checkVisibility() && el.textContent.includes("Line 39")); });

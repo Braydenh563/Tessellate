@@ -19,7 +19,7 @@ from sqlalchemy.orm import Session
 from tessellate.api import routes_entries
 from tessellate.core import clock, config, sentence_end
 from tessellate.core.database import Contact, Entry
-from tessellate.entry import editing, meetings, people, people_names, properties
+from tessellate.entry import editing, meeting_people, meetings, people, people_names, properties
 from tessellate.entry.manager_text import bare_line, join_blocks
 from tessellate.entry.schemas import EntryCreate, EntryUpdate
 from tessellate.repo import contacts
@@ -50,7 +50,8 @@ _POINT_TAIL = re.compile(r" \((?:\d{1,4} ?min|done|took \d{1,4}|, ){1,5}\)$")
 class _Met:
     """One meeting note they were at."""
 
-    entry: Entry
+    id: int
+    title: str
     content: str
     at: str
     alone: bool
@@ -90,17 +91,12 @@ def _local(moment: datetime, now: datetime) -> datetime:
     return clock.aware_utc(moment).astimezone(now.tzinfo).replace(tzinfo=None)
 
 
-def _meetings(notes: list[Entry], who: _Who) -> list[_Met]:
-    found = []
-    for entry in notes:
-        content = entry.content or ""
-        if not meetings.is_meeting(content):
-            continue
-        there = meetings.attendees(content)
-        at = contacts.held_at(entry)
-        if any(who.is_one(name) for name in there) and at:
-            found.append(_Met(entry, content, at, len(there) == 1))
-    return sorted(found, key=lambda met: datetime.fromisoformat(met.at), reverse=True)
+def _meetings(session: Session, page: dict) -> list[_Met]:
+    """The meetings they were at, newest first: the ones their page lists, by the same reading of who was there."""
+    return [
+        _Met(m.id, m.title, m.content, m.starts.isoformat(timespec="minutes") if ":" in m.at else m.at[:10], len(m.attendees) == 1)
+        for m in meeting_people.met(session, page["id"])
+    ]
 
 
 def _ahead(at: str, now: datetime) -> bool:
@@ -109,7 +105,7 @@ def _ahead(at: str, now: datetime) -> bool:
 
 
 def _next(events: list, met: list[_Met], now: datetime) -> dict | None:
-    rows = [(datetime.fromisoformat(m.at), {"kind": "meeting", "id": m.entry.id, "at": m.at, "text": contacts.title_of(m.entry), "location": ""}) for m in met if _ahead(m.at, now)]
+    rows = [(datetime.fromisoformat(m.at), {"kind": "meeting", "id": m.id, "at": m.at, "text": m.title, "location": ""}) for m in met if _ahead(m.at, now)]
     rows += [
         (_local(r.due_at, now), {"kind": "event", "id": r.id, "at": r.due_at.isoformat(), "text": r.text, "location": r.location or ""})
         for r in events
@@ -120,7 +116,7 @@ def _next(events: list, met: list[_Met], now: datetime) -> dict | None:
 
 def _meeting_row(met: _Met) -> dict:
     return {
-        "kind": "meeting", "id": met.entry.id, "at": met.at, "title": contacts.title_of(met.entry), "said": _cut(meetings.section_text(met.content, meetings.NOTES)),
+        "kind": "meeting", "id": met.id, "at": met.at, "title": met.title, "said": _cut(meetings.section_text(met.content, meetings.NOTES)),
         "decided": [_cut(row) for row in meetings.section_items(met.content, meetings.DECISIONS)],
         "left": [_cut(item["text"]) for item in meetings.action_items(met.content) if not item["done"]],
     }
@@ -159,7 +155,7 @@ def _actions(met: _Met, who: _Who) -> Iterator[tuple[bool, dict]]:
         if item["done"] or not between:
             continue
         text = who.without_owner(item["text"]) if item["owner"] else item["text"]
-        row = {"kind": "action", "entry_id": met.entry.id, "line": item["line"], "raw": item["text"], "title": contacts.title_of(met.entry), "at": met.at}
+        row = {"kind": "action", "entry_id": met.id, "line": item["line"], "raw": item["text"], "title": met.title, "at": met.at}
         yield bool(item["owner"]), {**row, "text": _cut(text)}
 
 
@@ -175,8 +171,11 @@ def _owed(page: dict, events: list, met: list[_Met], who: _Who) -> tuple[list[di
         {"kind": "reminder", "id": r.id, "text": r.text, "due": r.due_at.isoformat()}
         for r in reversed(events) if r.kind != "event" and not r.done
     ]
+    #: An action item with a name on it is a promise too, which has its day, and whose Done ticks the box in the note.
+    said = {(row["entry_id"], _folded(row["quote"])) for row in page["promises"]}
     for theirs, row in (found for m in met for found in _actions(m, who)):
-        (owed if theirs else owe).append(row)
+        if (row["entry_id"], _folded(row["raw"])) not in said:
+            (owed if theirs else owe).append(row)
     return _once(owe)[:MOST_OWED], _once(owed)[:MOST_OWED]
 
 
@@ -231,10 +230,10 @@ def brief(session: Session, page: dict) -> dict:
     contact = contacts.get(session, page["id"])
     now, who = config.loaded_user_now(), _Who(page)
     notes = people.notes_naming(session, contact)[:NOTES_READ]
-    events, met = contacts.events_with(session, contact), _meetings(notes, who)
+    events, met = contacts.events_with(session, contact), _meetings(session, page)
     last, meeting = _last(page, events, met, now)
     owe, owed = _owed(page, events, met, who)
-    told = {m.entry.id for m in met}
+    told = {m.id for m in met}
     return {**page, "brief": {
         "next": _next(events, met, now), "last": last, "meeting": meeting, "owe": owe, "owed": owed,
         "raise": _raise(notes, met, owe, who, now),
