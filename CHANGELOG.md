@@ -7,6 +7,7 @@ below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
 
+- Sign-in: Tessellate opened on its own computer at its network address no longer waits for that same computer to allow it, and a PIN typed there is told where it works.
 - A question with a very long run of tabs, spaces or full stops in it no longer holds the answer up (7.6 s for 40,000 of them, now 1 ms).
 - The Guide without a model: "how do I search by tag", what leaves your computer, sums and what Ask can read open on the sentence that answers them again.
 - Search: when a damaged search index and a damaged note are found together, the repair writes nothing at all, and one that a full disk stops leaves search working (it had taken the index away first).

@@ -54,6 +54,7 @@ from tessellate.repo import auth as auth_repo
 
 # The wrong-password line says the way out (audit H-6); settings-wiring.js says the same words.
 WRONG_PASSWORD_LINE = "That password is wrong. Try again, or use Forgot your password."
+PIN_ELSEWHERE_LINE = "Use your password at this address. Your PIN works in the Tessellate window, or at localhost, on this computer."
 
 router = APIRouter(prefix="/auth", tags=["auth"])
 
@@ -965,11 +966,24 @@ def _from_the_network(request: Request) -> bool:
     return not netbind.is_loopback(host)
 
 
+def _from_own_address(request: Request) -> bool:
+    """This computer, by its address on the network (a bookmark of it): asked to choose Allow in a window it was not let
+    into (owner, 2026-12-26). Read anew each time: an address this computer had yesterday may be a phone's today."""
+    try:
+        ip = ipaddress.ip_address((request.client.host if request.client else "").split("%", 1)[0])
+        mine = netbind.lan_addresses(include_v6=True)
+    except (ValueError, OSError):
+        return False
+    ip = getattr(ip, "ipv4_mapped", None) or ip
+    forwarded = any(name in request.headers for name in netbind.FORWARDING_HEADERS)
+    return not forwarded and str(ip) in {one.strip("[]").split("%", 1)[0] for one in mine}
+
+
 def _device_must_wait(request: Request, config: ConfigManager) -> bool:
-    """Loopback never waits, nor a container's published port (Brief 40: no
-    window there to answer), nor anyone once "Ask before a new device signs
-    in" is off."""
-    if not _from_the_network(request) or netbind.explicit_bind():
+    """This computer never waits, by loopback or by its own address, nor a
+    container's published port (Brief 40: no window there to answer), nor
+    anyone once "Ask before a new device signs in" is off."""
+    if not _from_the_network(request) or netbind.explicit_bind() or _from_own_address(request):
         return False
     if not lantrust.load(config.data_dir)["ask_new_devices"]:
         return False
@@ -997,7 +1011,7 @@ def _hold_new_device(request: Request, device: str, config: ConfigManager) -> JS
     else:
         detail = (
             "This device is new, so the computer this notebook is on has to allow it first. "
-            "Choose Allow in the notice there, then press Unlock again."
+            "Sign in there, choose Allow in its notice, then press Unlock again."
         )
     refused = JSONResponse(status_code=403, content={"detail": detail, "device_pending": decision is None})
     if minted:
@@ -1061,7 +1075,9 @@ def unlock(
     if not _password_matches(body.password, user.password_hash):
         pin_dek = _unlock_with_pin(request, session, user, body.password, config)
         if pin_dek is None:
-            raise HTTPException(status_code=401, detail=WRONG_PASSWORD_LINE)
+            #: The PIN is for loopback alone (`_unlock_with_pin`): said, or the right PIN reads as a wrong one.
+            elsewhere = pinstore.valid_pin(body.password) and _from_own_address(request) and pinstore.is_set(config.data_dir)
+            raise HTTPException(status_code=401, detail=PIN_ELSEWHERE_LINE if elsewhere else WRONG_PASSWORD_LINE)
     _unlock_succeeded(client)
     device = _device_cookie(request)
     if pin_dek is None and _device_must_wait(request, config):
