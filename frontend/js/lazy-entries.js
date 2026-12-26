@@ -193,6 +193,8 @@ const LAZY_MODULES = {
   ],
 };
 Object.assign(LAZY_MODULES, {
+  //: The one way to choose a colour (colour-picker.js); the listener at the foot of this file opens it.
+  colourPicker: ["/css/colour-picker-lazy.css", "/js/colour-picker.js"],
   //: Groups of notes gathered by hand, and a note's further categories: see note-groups.js.
   noteGroups: ["/js/phone-shell-late.js", "/js/note-groups.js"],
   //: Quick note and the note outbox (INBOX 434): see quick-note.js. router-overlays.js rides with the quick note: Back closes an open overlay first, and Settings' close settles the address. Both preloaded by app.js.
@@ -201,6 +203,9 @@ Object.assign(LAZY_MODULES, {
   libraryAdd: ["/js/library-add-files.js"],
   //: Every listener inside the Settings window, awaited on first open: settings-controls.js and its siblings (L-world-class-914), listed here because app.js is at its gzip cap.
   settingsControls: ["/css/settings-controls-lazy.css", "/css/row-edit.css", "/js/row-edit.js", "/js/status-late.js", "/js/settings-panes-late.js", "/js/ai-tools-late.js", "/js/settings-late.js", "/js/chat-agent-late.js", "/js/settings-prefs.js", "/js/settings-controls.js", "/js/settings-controls-data.js", "/js/settings-templates.js", "/js/settings-drafts.js", "/js/settings-controls-lan.js", "/js/settings-looks.js", "/js/settings-appearance.js", "/js/settings-controls-maintenance.js", "/js/settings-controls-panes.js", "/js/settings-log.js", "/js/settings-pane-tools.js", "/js/settings-sections.js", "/js/settings-controls-appearance.js", "/js/settings-controls-learned.js", "/js/settings-controls-adapt.js", "/js/settings-controls-about.js"],
+  //: The six flat palettes' rules, fetched as text and adopted (ai-tools.js `fetchLookCss`), and your own palette's maker.
+  paletteSheet: ["/css/palettes-lazy.css"],
+  ownPalette: ["/js/own-palette.js"],
   //: d3 (90 KB gzipped) comes with the two surfaces that use it, not at boot (audit FE-07); `ensureModule` fetches a file once whichever bundle names it first. Listed here, not in app.js (its gzip cap), with graph.js's split-out pieces (L-world-class-914).
   //: graph-tessellate.js before graph.js: it only defines `gcTess` at load, and the bundle's files run one by one with
   //: frames between them, so a draw graph-canvas.js scheduled could run first (undo.js: "gcTess is not defined" in gcDraw, 30 times).
@@ -424,7 +429,7 @@ Object.assign(LAZY_MODULES, {
   //: The guided equation editor (math-editor.js's header; DOCUMENTS_PLAN 16), on the same field.
   mathEditor: ["/js/picture-name.js", "/js/editor.js", "/css/key-grid-lazy.css", "/css/math-field-lazy.css", "/vendor/mathlive/mathlive.min.js", "/js/math-field.js", "/css/math-editor-lazy.css", "/js/math-editor.js"],
   //: The model badge's spec panel, editing an answer, a note's Explain row, the extract preview's Save, dictation, the phone ⋯ sheet, Clear all (gesture-kit.js's header).
-  gestureKit: ["/js/media-late.js", "/js/gesture-kit.js"],
+  gestureKit: ["/js/media-late.js", "/js/sheets-selects-late.js", "/js/gesture-kit.js"],
   //: One chat turn (chat-turn.js): `sendChatMessage` awaits it; the chat box's focus warms it.
   chatTurn: ["/js/capture-ask-late.js", "/js/notes-list-late.js", "/js/status-late.js", "/js/timeline-late.js", "/js/notes-list-view-late.js", "/js/chat-attach-late.js", "/js/note-cards-late.js", "/js/chat-agent-late.js", "/js/citation-peek.js", "/js/shell-reminders-late.js", "/js/entry-card.js", "/js/answer-kit.js", "/js/answer-cite.js", "/js/answer-ground.js", "/js/answer-tools.js", "/js/chat-turn.js", "/js/chat-turn-stream.js", "/js/chat-turn-after.js", "/js/chat-turn-agent.js", "/css/page-aside-lazy.css", "/js/page-aside.js", "/js/chat-aside.js"],
   //: A note card's ... menu rows (entry-menu.js): the first press awaits it, a pointer over a card warms it.
@@ -869,7 +874,7 @@ warmOnFirst("focusin", "#entry-content, .note-surface, #doc-editor", "captureUpl
 installStandIns({ chatDocs: ["importChatDocuments", "keepUnreadableChatFile", "commitStagedDocuments"] });
 //: The chat list and opening a chat (chat-list.js, 2026-11-21, the gzip budget).
 //: chat-forks-lazy.css rides along: the rows draw the fork mark it styles (L-chat-1654).
-LAZY_MODULES.chatList = ["/css/chat-forks-lazy.css", "/js/chat-list.js"];
+LAZY_MODULES.chatList = ["/css/chat-forks-lazy.css", "/js/sheets-selects-late.js", "/js/chat-list.js"];
 installStandIns({ chatList: ["loadConversationList", "openConversation"] });
 //: Forking a chat and the tree of its forks (chat-forks.js, L-chat-1654): fetched on the first press.
 LAZY_MODULES.chatForks = ["/css/chat-forks-lazy.css", "/js/chat-forks.js"];
@@ -1016,3 +1021,12 @@ function lazyFiles(files) {
 //: A low-priority warm fetch, kept on `lazyFiles.warm` while in flight so `lazyFiles` can wait for it.
 lazyFiles.warm = new Map();
 lazyFiles.fetchWarm = (file) => lazyFiles.warm.set(file, fetch(file, { priority: "low" }).catch(() => 0).finally(() => lazyFiles.warm.delete(file))).get(file);
+
+//: **Every colour field opens the app's own picker** (L-ui-modernisation-8501): one listener, so a field added later has
+//: it too. The browser's dialog is only for a bundle that will not load, and the next press tries it again.
+document.addEventListener?.("click", (e) => {
+  const field = e.target;
+  if (!field.matches?.('input[type="color"]') || field.disabled) return;
+  e.preventDefault();
+  ensureModule("colourPicker").then((ok) => (ok ? ColourPicker.forField(field) : field.showPicker()));
+}, true);

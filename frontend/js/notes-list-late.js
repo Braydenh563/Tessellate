@@ -522,3 +522,11 @@ function rewriteStagedUrls(content, urlByKey) {
   }
   return out;
 }
+
+//: The chip beside a link that found nothing. While private notes are locked every such link says the same, whatever
+//: its name, so the screen never says whether a private note has it (audit 1222 b1).
+function appendMissingLinkChip(element, name) {
+  if (!String(wikiLinkTarget(name)).trim() || wikiPrivateTarget(name)) return;
+  const locked = offerToCreateWikiTarget.unread();
+  element.appendChild(chip(locked ? "Unlock to check" : "Create", "", (event) => { event.stopPropagation(); offerToCreateWikiTarget(name); }));
+}

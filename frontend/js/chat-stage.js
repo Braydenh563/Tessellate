@@ -1,4 +1,4 @@
-// chat-stage.js: a document, a map or a thing staged on the message being written, from anywhere but the box itself. Out of
+// chat-stage.js: a file, a document, a map or a thing staged on the message being written, from anywhere but the box itself. Out of
 // chat-attach.js (the start-up budget), which keeps the lists and draws the chips; asked for by the three files that stage
 // one as they load: chat-picker.js, obj-ref.js and documents-suggest.js.
 
@@ -44,5 +44,14 @@ function attachDocumentToChat(id, name, kind) {
   attachedDocuments.push({ id, name: name || "Document", kind });
   renderDocumentAttachments();
   announce(`Attached “${name || "document"}”. ${nounCount(attachedDocuments.length, "document")} attached.`);
+  return true;
+}
+
+function attachLibraryFile(id, name) {
+  if (attachedFiles.some((f) => f.id === id)) return true;
+  if (attachedFiles.length >= MAX_CHAT_FILES) return false;
+  attachedFiles.push({ id, name: name || "File" });
+  renderFileAttachments();
+  announce(`Attached “${name || "file"}”. ${nounCount(attachedFiles.length, "file")} attached.`);
   return true;
 }

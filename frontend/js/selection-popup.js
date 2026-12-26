@@ -31,12 +31,23 @@ function selectionMenuItems() {
         wrapFieldSelection(field, "==", "==")
       ),
       //: UX-19: the colours are a menu to pick from, not a name to type.
-      makeMenuItem("ph:palette Highlight in a colour…", "Green, blue, pink, purple or orange", () => {
-        const at = document.querySelector(".selection-popup")?.getBoundingClientRect() || { left: 80, bottom: 80 };
-        openMenuAtPoint(["green", "blue", "pink", "purple", "orange"].map((c) => ({
-          label: `ph:highlighter ${c[0].toUpperCase()}${c.slice(1)}`,
-          run: () => wrapFieldSelection(field, `==${c}|`, "=="),
-        })), "Highlight colour", at.left, at.bottom);
+      makeMenuItem("ph:palette Highlight in a colour…", "Green, blue, pink, purple or orange", async () => {
+        //: Hidden by now, but its inline corner still says where the selection was.
+        const corner = document.querySelector(".selection-popup")?.style;
+        if (!(await ensureModule("colourPicker"))) return;
+        //: The tints are the marks' own (05-sidebars-themes.css), so each swatch is what it will paint.
+        ColourPicker.open(field.el || document.activeElement, {
+          title: "Highlight colour",
+          keepAt: { left: parseFloat(corner?.left) || 80, top: parseFloat(corner?.top) || 80 },
+          palette: {
+            green: "var(--ok-soft)",
+            blue: "var(--accent-soft)",
+            pink: "rgba(236, 72, 153, 0.22)",
+            purple: "rgba(168, 85, 247, 0.22)",
+            orange: "rgba(249, 115, 22, 0.22)",
+          },
+          only: (c) => wrapFieldSelection(field, `==${c}|`, "=="),
+        });
       }),
       makeMenuItem("ph:text-b Bold", "Wrap this in **bold**", () =>
         wrapFieldSelection(field, "**", "**")

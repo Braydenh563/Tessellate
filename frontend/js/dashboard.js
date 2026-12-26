@@ -1090,7 +1090,7 @@ const RECENT_SKILLS_KEY = "recentSkills";
 //: already has an array of plain strings on disk. Changing that shape in
 //: place means a migration, and the last time this list changed shape without
 //: one it left a `null` in every affected profile that broke the whole
-//: dashboard on load (see `noteSkillRun`). A separate map has no old shape to
+//: dashboard on load (see `noteSkillRun`, skills.js). A separate map has no old shape to
 //: be wrong about: a name that is missing from it simply has no time to show.
 const SKILL_RUN_TIMES_KEY = "recentSkillTimes";
 
@@ -1659,7 +1659,6 @@ function renderFirstStepsLazy() {
 //: 513): a render that never settled left its body loading for good. Promise.resolve() so a
 //: synchronous renderer cannot break the dashboard loop.
 const WIDGET_STALL_MS = 20000;
-
 
 function mountWidgetBody(widget, body) {
   const failed = (message) => {

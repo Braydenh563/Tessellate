@@ -608,6 +608,7 @@ LAZY_REACHED_AFTER_LOAD: dict[str, str] = {
     "note-properties.js:graphColourMode": "behind `typeof renderGraph`/`typeof applyGraphHighlight` guards, both graph.js's: with the graph never loaded there is no map to colour",
     "obj-ref.js:attachBoardToChat": "run by a paste, a drop or a press, long after the chain this file starts as it loads: chat-stage.js is its first entry",
     "obj-ref.js:attachDocumentToChat": "run by a paste, a drop or a press, long after the chain this file starts as it loads: chat-stage.js is its first entry",
+    "obj-ref.js:attachLibraryFile": "run by a paste, a drop or a press, long after the chain this file starts as it loads: chat-stage.js is its first entry",
     "obj-carry.js:wbIsMap": "behind `window.wbCommandsLive?.()`, true only once the board's files (whiteboard-commands.js, whiteboard-map.js, whiteboard.js, one bundle) are in",
     "obj-clip.js:wbAnnounce": "behind `window.wbCommandsLive?.()` in the board renderer, true only once the board's files (one bundle) are in",
     "obj-clip.js:wbClientToBoard": "behind `window.wbCommandsLive?.()` in the board renderer, true only once the board's files (one bundle) are in",

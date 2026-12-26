@@ -48,7 +48,7 @@ function emblemHsl(colour) {
 //: **The mark wears the page's accent.** Within 12 degrees of indigo (both
 //: Quiet defaults, Classic's) it keeps favicon.svg's colours exactly; other
 //: accents turn every colour by the hue difference, and a grey accent
-//: (saturation under a half) greys them as far.
+//: (saturation under a half) greys them as far. The flat looks' own: theme-boot.js `LOOK.emblem`.
 function emblemPalette(accentHex) {
   const [baseHue] = emblemHsl("#4664f0");
   const [hue, sat] = emblemHsl(accentHex);
@@ -88,7 +88,7 @@ function emblemArt(size, { arrive = false, still = false, head = false, brand = 
     : getComputedStyle(document.documentElement).getPropertyValue("--accent").trim() ||
       prefs.get("accent-custom", null) ||
       "#4664f0";
-  const colours = emblemPalette(accentHex);
+  const colours = (!brand && LOOK.emblem?.(accentHex)) || emblemPalette(accentHex);
   const art = $("emblem-template").content.firstElementChild.cloneNode(true);
   const [shadow, top] = art.querySelectorAll(".emblem-shadow polygon, .emblem-lift polygon");
   for (const name of ["fill", "stroke"]) shadow.setAttribute(name, colours.shadow);

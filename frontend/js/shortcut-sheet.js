@@ -6,6 +6,7 @@
   // from drifting apart; two copies of this logic is how one of them goes stale.
   const SHORTCUT_LIST_IDS = ["shortcut-list", "shortcut-list-settings"];
 
+  //: Here rather than in start-up code (L-ui-modernisation-8501): only a change made in this sheet saves.
   function saveShortcutOverrides() {
     // Only store what differs from the defaults, so improving a default later
     // reaches everyone who never changed it.

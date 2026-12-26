@@ -108,7 +108,7 @@
   background: var(--ghost-btn-bg);
   color: var(--ink);
 }
-.sp-root :is(.sp-btn, .sp-viewport, .sp-well, .sp-word-btn, .sp-choice, .sp-area):focus-visible,
+.sp-root :is(.sp-btn, .sp-viewport, .sp-well, .sp-word-btn, .sp-choice):focus-visible,
 .sp-root .sp-any:focus-within {
   outline: 2px solid var(--accent);
   outline-offset: 1px;
@@ -384,9 +384,7 @@
    wells were all one colour and the ring was gone. The colour is the content
    here, so it is kept, and the one that is on is outlined. */
 @media (forced-colors: active) {
-  .sp-dot,
-  .sp-area,
-  .sp-hue {
+  .sp-dot {
     forced-color-adjust: none;
     border: 1px solid CanvasText;
   }
@@ -542,86 +540,6 @@
 .sp-dot-clear {
   background-size: 8px 8px;
 }
-.sp-any input[type="color"] {
-  width: 1.75rem;
-  height: calc(var(--control-h) * 0.6875);
-  min-height: 0;
-  margin: 0;
-  padding: 0;
-  border: 1px solid var(--control-edge);
-  border-radius: var(--radius-sm);
-  background: none;
-  cursor: pointer;
-}
-/* The picker: how strong and how bright, the hue, the code, the dropper for
-   a colour already on the page, and one button that keeps what is shown. */
-.sp-picker {
-  width: 17rem;
-}
-.sp-area {
-  position: relative;
-  aspect-ratio: 16 / 9;
-  border-radius: var(--radius-md);
-  background: linear-gradient(to top, black, transparent), linear-gradient(to right, white, transparent);
-  cursor: crosshair;
-  touch-action: none;
-}
-.sp-area-thumb {
-  position: absolute;
-  width: 1rem;
-  aspect-ratio: 1;
-  transform: translate(-50%, -50%);
-  border: 2px solid white;
-  border-radius: var(--radius-pill);
-  box-shadow: 0 0 0 1px black;
-  pointer-events: none;
-}
-.sp-root .sp-hue {
-  appearance: none;
-  width: 100%;
-  height: var(--control-h);
-  min-height: 0;
-  margin: 0;
-  padding: 0;
-  border: 0;
-  background: linear-gradient(to right, red, yellow, lime, cyan, blue, magenta, red) center / 100% 0.75rem no-repeat;
-  box-shadow: none;
-  cursor: pointer;
-}
-.sp-hue::-webkit-slider-runnable-track {
-  background: none;
-}
-.sp-hue::-webkit-slider-thumb {
-  appearance: none;
-  width: 1.25rem;
-  aspect-ratio: 1;
-  margin: 0;
-  border: 2px solid white;
-  border-radius: var(--radius-pill);
-  background: transparent;
-  box-shadow: 0 0 0 1px black, inset 0 0 0 1px black;
-}
-.sp-hue::-moz-range-thumb {
-  width: 1rem;
-  aspect-ratio: 1;
-  border: 2px solid white;
-  border-radius: var(--radius-pill);
-  background: transparent;
-  box-shadow: 0 0 0 1px black, inset 0 0 0 1px black;
-}
-.sp-root .sp-hex {
-  flex: 1 1 5rem;
-  width: 5rem;
-  min-width: 0;
-  height: var(--control-h);
-  min-height: 0;
-  margin: 0;
-  font-variant-numeric: tabular-nums;
-}
-.sp-hex[aria-invalid="true"] {
-  border-color: var(--error);
-}
-
 /* The menu the pad draws when the page has none (standalone only; in the
    app the More button is a `kebabMenu`). */
 .sp-menu-wrap {
