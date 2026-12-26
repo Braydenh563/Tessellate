@@ -39,6 +39,7 @@ the laptop is when the timeline is opened.
 from __future__ import annotations
 
 import re
+from datetime import datetime
 
 from pydantic import BaseModel, Field
 
@@ -372,6 +373,14 @@ def meeting_date(content: str) -> str:
 
 
 _ATTENDEE_LABELS = ("attendees", "present", "in attendance", "who was there")
+
+
+def starts(at: str) -> datetime | None:
+    """A meeting's date as written, as a time."""
+    try:
+        return datetime.fromisoformat(at.strip().replace(" ", "T")).replace(tzinfo=None)
+    except ValueError:
+        return None
 
 
 def attendees(content: str) -> list[str]:

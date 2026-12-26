@@ -25,14 +25,6 @@ MOST = 8
 _DATED = re.compile(r"\d{4}-\d{2}-\d{2}(?:[T ]\d{2}:\d{2})?")
 
 
-def starts(at: str) -> datetime | None:
-    """A meeting's date as written, as a time."""
-    try:
-        return datetime.fromisoformat(at.strip().replace(" ", "T")).replace(tzinfo=None)
-    except ValueError:
-        return None
-
-
 def title_of(content: str) -> str:
     return extract_title(content) or plain_label(content, 60)
 
@@ -48,7 +40,7 @@ class Meeting:
 
     @property
     def starts(self) -> datetime | None:
-        return starts(self.at)
+        return shape.starts(self.at)
 
     @property
     def ends(self) -> datetime | None:

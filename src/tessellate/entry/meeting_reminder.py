@@ -22,7 +22,7 @@ def _named(content: str) -> tuple[str, datetime] | None:
     """What a meeting's own reminder is called and when it is due (UTC, no zone); None with no time to be due at."""
     if not shape.is_meeting(content) or ":" not in shape.meeting_date(content):
         return None
-    title, starts = meeting_people.title_of(content), meeting_people.starts(shape.meeting_date(content))
+    title, starts = meeting_people.title_of(content), shape.starts(shape.meeting_date(content))
     if not title or starts is None:
         return None
     zone = config.user_now(deps.get_config()).tzinfo
@@ -39,6 +39,11 @@ def _of(rows: list, named: tuple[str, datetime] | None):  # noqa: ANN202
 def of(session: Session, entry):  # noqa: ANN001, ANN201
     """The meeting's reminder of itself, or None."""
     return _of(reminder_repo.on_note(session, entry.id), _named(entry.content or ""))
+
+
+def is_of(reminder, content: str) -> bool:  # noqa: ANN001
+    """Whether a reminder on a meeting's note is the meeting's own."""
+    return _of([reminder], _named(content)) is not None
 
 
 def make(session: Session, entry):  # noqa: ANN001, ANN201
@@ -69,6 +74,6 @@ def follow(rows: list, before: str, after: str) -> set[int]:
 def about(session: Session, reminder) -> str:  # noqa: ANN001
     """The words a reminder's brief looks for people in: its own, and for a meeting's, those of everybody coming."""
     entry = reminder.entry_id and reminder_repo.its_note(session, reminder)
-    if not entry or entry.is_private or _of([reminder], _named(entry.content or "")) is None:
+    if not entry or entry.is_private or not is_of(reminder, entry.content or ""):
         return reminder.text
     return ", ".join([reminder.text, *shape.attendees(entry.content or "")])
