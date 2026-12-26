@@ -12,19 +12,19 @@ button:hover{background:color-mix(in srgb,var(--ink) 9%,transparent)}:focus-visi
 #wall{position:absolute;left:0;top:0;transform-origin:0 0}#wall.fly{transition:transform .55s cubic-bezier(.2,.7,.2,1)}
 .t{position:absolute;display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-start;gap:6px;padding:11px 12px;text-align:left;border-radius:3px;overflow:hidden;color:#fff;background:var(--g);box-shadow:inset 0 1px 0 #ffffff38,inset 0 -2px 0 #00000040}
 .t:hover{background:var(--g);filter:brightness(1.12)}.t:focus-visible{outline:4px solid var(--ink);z-index:2}
-.t b{font:600 16px/1.18 var(--serif)}.t i{font-style:normal;font-size:11.5px;line-height:1.42;white-space:pre-line}
+.t b{font:600 16px/1.18 var(--serif);font-size:min(16px,var(--max))}.t i{font-style:normal;font-size:11.5px;line-height:1.42;white-space:pre-line}
 .big b{font-size:21px}.big i{font-size:12.5px}
 .t i.q{font:italic 15px/1.35 var(--serif)}
 #wall.tiny .t b{display:none}
 #wall.far .t{padding:calc(6px/var(--k))}#wall.far .t i,#wall.mid .t:not(.big) i{display:none}
-#wall.far .t b{font-size:min(30px,calc(11.5px/var(--k)));overflow-wrap:anywhere;hyphens:auto}#wall.far .big b{font-size:min(36px,calc(15px/var(--k)))}
+#wall.far .t b{font-size:min(30px,calc(11.5px/var(--k)),var(--max));}#wall.far .big b{font-size:min(36px,calc(15px/var(--k)),var(--max))}
 .t.off{background:color-mix(in srgb,var(--g) 14%,var(--grout));color:transparent;box-shadow:none}
 .t.on{outline:4px solid var(--ink);z-index:2}
 .name,.bare{position:absolute;border-radius:3px}.bare{background:color-mix(in srgb,var(--ink) 4%,transparent)}
 .name{display:flex;align-items:center;padding:0 14px;background:var(--sheet);border-bottom:8px solid;font:600 min(96px,calc(15px/var(--k)))/1.05 var(--serif)}
 svg{position:absolute;overflow:visible;pointer-events:none;z-index:2;left:0;top:0}svg path{fill:none;stroke:#fff;stroke-width:5;filter:drop-shadow(0 0 2px #000)}
 nav{position:fixed;left:50%;bottom:14px;transform:translateX(-50%);display:flex;align-items:center;gap:2px;padding:6px;background:var(--sheet);border-radius:11px;box-shadow:0 8px 30px #0005;width:max-content;max-width:calc(100% - 20px);z-index:4}
-nav input[type=search]{background:none;border:0;padding:8px 10px;width:230px;min-width:60px}nav input[type=range]{width:120px}
+nav input[type=search]{background:none;border:0;padding:8px 10px;width:230px;min-width:60px}nav input[type=range]{width:120px;accent-color:var(--ink)}
 #count{padding:0 8px;color:var(--mut);white-space:nowrap}
 #sheet{position:fixed;right:0;top:0;bottom:0;width:min(440px,100%);background:var(--sheet);padding:22px 28px 90px;overflow:auto;z-index:5;box-shadow:-16px 0 40px #0004}
 #sheet h1{font:600 30px/1.15 var(--serif);margin:26px 0 6px}#where{color:var(--mut)}
@@ -139,7 +139,7 @@ const $=id=>document.getElementById(id),wall=$("wall"),view=$("view");
 let k=1,tx=0,ty=0,open=null,cur=0,timer;
 const STOP=new Set("the and for with from that this have before about into then them they what when will just your more than not one two out off its has was are take small month back room like put good make can how too all over under after until only also very does".split(" "));
 const words=n=>new Set((n.t+" "+n.b).toLowerCase().match(/\p{L}{3,}/gu)?.filter(w=>!STOP.has(w)).map(w=>w.length>3?w.replace(/s$/,""):w)||[]);
-function paint(n){const e=n.el,b=document.createElement("b"),i=document.createElement("i");b.textContent=n.t;const q=n.b.startsWith("> ");i.className=q?"q":"";i.textContent=q?n.b.slice(2):n.b.replace(/^- /gm,"\u25a1 ");if(i.textContent.length>260)i.textContent=i.textContent.slice(0,260)+"\u2026";e.replaceChildren(b,i);e.setAttribute("aria-label",n.t+", "+n.d.n);n.words=words(n)}
+function paint(n){const e=n.el,b=document.createElement("b"),i=document.createElement("i");b.textContent=n.t;const q=n.b.startsWith("> ");i.className=q?"q":"";i.textContent=q?n.b.slice(2):n.b.replace(/^- /gm,"\u25a1 ");if(i.textContent.length>260)i.textContent=i.textContent.slice(0,260)+"\u2026";e.replaceChildren(b,i);e.setAttribute("aria-label",n.t+", "+n.d.n);e.style.setProperty("--max",(n.w*C-G-26)/(Math.max(...n.t.split(/\s+/).map(x=>x.length))*.64)+"px");n.words=words(n)}
 function make(n){const e=n.el=document.createElement("button");e.className="t"+(n.w*n.h>3?" big":"");e.tabIndex=-1;e.style.cssText=`--g:${n.d.g};left:${n.x*C}px;top:${n.y*C}px;width:${n.w*C-G}px;height:${n.h*C-G}px`;e.onclick=()=>{if(!moved)show(n)};e.onfocus=()=>cur=n.k;paint(n);wall.append(e)}
 function build(){N.forEach(make);cur=0;N[0].el.tabIndex=0;
 const box=(c,x,y,w,h)=>{const e=document.createElement("div");e.className=c;e.style.cssText=`left:${x*C}px;top:${y*C}px;width:${w*C-G}px;height:${h*C-G}px`;wall.append(e);return e};
