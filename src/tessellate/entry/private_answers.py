@@ -1,13 +1,14 @@
 """A stored answer that quotes what is now private is sealed with it, never deleted (SEC-14, L-general-8440).
 
-An Ask turn or a saved chat reply is held when it named a private note or document (its results, its marks, what was
-attached), repeats one of its sentences word for word, however it got there, or is a turn of a quiz or a run through
-cards made from it. The question, the person's own words, stays; the answer, its thinking, its steps and its sources
+An Ask turn or a saved chat reply is held when it named or linked a private note, document, goal, reminder or contact
+(its results, its marks, what was attached), repeats one of its sentences word for word or a goal's, step's, reminder's
+or contact's name, however it got there, or is a turn of a quiz or a run through cards made from a note. The question, the person's own words, stays; the answer, its thinking, its steps and its sources
 go into one encrypted value beside it with the list of what it quotes, and the reply says why. That value is opened
 only by `shown` and `turn_shown`, so every other reader (search, the AI, an export, a sync) has the plain line. When
 the last thing an answer quotes is readable again, so is the answer (`release`). One pass does it for a note, a
-document or a deck as it is shut away, one over every chat or question as it is written, for whatever is private then
-(`_on_flush`), and once for all that were shut before this was so (`sweep`).
+document or a deck as it is shut away (a goal, reminder or contact as its row is sealed or opened), one over every chat
+or question as it is written, for whatever is private then (both `_on_flush`), and once for all that were shut before
+this was so (`sweep`).
 """
 
 from __future__ import annotations
@@ -17,12 +18,25 @@ import re
 from collections.abc import Callable
 from dataclasses import dataclass, field
 
-from sqlalchemy import event, inspect, select, text, update
+from sqlalchemy import String, event, inspect, select, text, update
 from sqlalchemy.orm import Session
 
 from tessellate.core import crypto, vault
-from tessellate.core.database import AskTurn, Conversation, Document, Entry, Space, Vault, impersonate_workspace
-from tessellate.core.database_base import stamp
+from tessellate.core.database import (
+    AskTurn,
+    Contact,
+    ContactInteraction,
+    Conversation,
+    Document,
+    Entry,
+    Goal,
+    GoalItem,
+    Reminder,
+    Space,
+    Vault,
+    impersonate_workspace,
+)
+from tessellate.core.database_base import SealMe, stamp
 from tessellate.core.jsontext import json_list
 from tessellate.repo import study as repo
 
@@ -61,8 +75,36 @@ _RUN = re.compile(r"\*\*(?:Quiz on|Flashcards from) (.+?)\*\* ·|Quiz finished o
 _LISTED = re.compile(r"^\*\*Q:\*\* (.+)$", re.M)
 
 
-#: A note or a document: ("note", 5). A board is a note.
+#: What an answer can quote: ("note", 5), ("goal", 2). A board is a note.
 Ref = tuple[str, int]
+
+
+@dataclass(frozen=True)
+class Kept:
+    """A sealed row an answer can quote: whose ref it is, which columns name it and which are its words."""
+
+    kind: str
+    owner: str
+    names: tuple[str, ...]
+    words: tuple[str, ...]
+
+
+#: A step goes with its goal and a log line with its contact.
+_KEPT_ROWS = {
+    Goal: Kept("goal", "id", ("title",), ("title", "history")),
+    GoalItem: Kept("goal", "goal_id", ("text",), ("text",)),
+    Reminder: Kept("reminder", "id", ("text",), ("text",)),
+    Contact: Kept("contact", "id", ("name",), ("name", "description", "details", "fields")),
+    ContactInteraction: Kept("contact", "contact_id", (), ("text",)),
+}
+
+#: A name this long, of two words or more, is found wherever an answer says it; a shorter or one-word one would be
+#: found in ordinary talk, and is caught by its link or its row in the answer's sources.
+_NAME_CHARS = 6
+
+#: The links an answer makes to what it quotes.
+_LINKED = re.compile(r"#/(notes/goals|notes|docs|reminders|library/contacts)/(\d+)")
+_LINK_KIND = {"notes/goals": "goal", "notes": "note", "docs": "document", "reminders": "reminder", "library/contacts": "contact"}
 
 
 @dataclass
@@ -75,6 +117,8 @@ class Shut:
     #: The only word runs worth keeping, when what will be looked through is known: the whole notebook's private
     #: words would not all be held in memory for one chat.
     wanted: set[tuple[str, ...]] | None = None
+    #: Names found whole, however short: " narwhal errand ".
+    names: dict[str, set[Ref]] = field(default_factory=dict)
 
     def _add(self, ref: Ref, text: str) -> None:
         self.refs.add(ref)
@@ -102,14 +146,35 @@ class Shut:
         else:
             self._add(ref, f"{title}\n{text}")
 
+    def add_row(self, model: type, owner: int, values: dict[str, str]) -> None:
+        """A goal, step, reminder, contact or log line, by its plain columns."""
+        kept = _KEPT_ROWS[model]
+        ref = (kept.kind, owner)
+        self._add(ref, "\n".join(values.get(name) or "" for name in kept.words))
+        for name in [values.get(n) or "" for n in kept.names] + _detail_values(values.get("details")):
+            said = " ".join(_words(name))
+            if " " in said and len(said) >= _NAME_CHARS:
+                self.names.setdefault(f" {said} ", set()).add(ref)
+
     def quoted_in(self, text: str) -> set[Ref]:
-        return set().union(*(self.words[run] for run in _word_runs(text) if run in self.words)) if self.words else set()
+        found = {(_LINK_KIND[at], int(number)) for at, number in _LINKED.findall(text)} & self.refs
+        for run in _word_runs(text) if self.words else ():
+            found |= self.words.get(run, set())
+        if self.names:
+            said = f" {' '.join(_words(text))} "
+            found.update(*(refs for name, refs in self.names.items() if name in said))
+        return found
 
     def asked_in(self, text: str) -> set[Ref]:
         return set().union(*(refs for question, refs in self.questions.items() if question in text))
 
     def listed_in(self, text: str) -> set[Ref]:
         return set().union(*(self.questions.get(question, set()) for question in _LISTED.findall(text)))
+
+
+def _detail_values(details: str | None) -> list[str]:
+    """A contact's phone numbers, addresses and the rest, each found as a name is."""
+    return [str(item.get("value") or "") for item in json_list(details or "[]") if isinstance(item, dict)]
 
 
 def of_note(entry_id: int, text: str) -> Shut:
@@ -187,6 +252,9 @@ def sweep(session: Session) -> int:
         for entry_id, content in notes[at : at + _AT_ONCE]:
             shut.add_note(entry_id, _opened(key, content))
         held += hold(session, shut)
+    owned = Shut()
+    _add_kept(session, key, owned)
+    held += hold(session, owned)
     with impersonate_workspace(session, ""):
         documents = list(session.scalars(select(Document).where(Document.is_private.is_(True))))
     for at in range(0, len(documents), _AT_ONCE):
@@ -245,7 +313,7 @@ def _shut_here(session: Session, refs: set[Ref]) -> bool:
     if not shut:
         return False
     conn, homes = session.connection(), []
-    for kind, model in (("note", Entry), ("document", Document)):
+    for kind, model in _MODELS.items():
         ids, table = {i for k, i in refs if k == kind}, model.__table__
         found = conn.execute(select(table.c.id, table.c.workspace_id).where(table.c.id.in_(ids))).all() if ids else []
         homes += [home for _, home in found]
@@ -337,19 +405,25 @@ def _put_reply(message: dict, was: dict, value: str) -> None:
 # Finding what quotes it ---------------------------------------------------------------------------------------------
 
 
+def _words(text: str) -> list[str]:
+    return re.findall(r"\w+", (text or "").lower())
+
+
 def _word_runs(text: str) -> set[tuple[str, ...]]:
-    words = re.findall(r"\w+", (text or "").lower())
+    words = _words(text)
     return {tuple(words[i : i + _QUOTE_WORDS]) for i in range(len(words) - _QUOTE_WORDS + 1)}
 
 
 #: The kinds of row that are a document, in an answer's sources and refs.
 _DOCUMENTS = frozenset({"document", "diagram", "code"})
 _NOTES = frozenset({"", "note", "board", "map"})
+_ROWS = frozenset({"goal", "reminder", "contact"})
+_MODELS = {"note": Entry, "document": Document, "goal": Goal, "reminder": Reminder, "contact": Contact}
 
 
 def _ref_of(item: object) -> Ref | None:
-    """The note or document one item of a stored answer's bookkeeping names: a plain id, "document:documents:7", or a
-    row by its kind and its `id`, `note_id` or `entry_id`."""
+    """What one item of a stored answer's bookkeeping names: a plain id (a note), "document:documents:7", or a row by
+    its kind and its `id`, `note_id` or `entry_id`."""
     if isinstance(item, int) and not isinstance(item, bool):
         return "note", item
     if isinstance(item, str):
@@ -360,8 +434,10 @@ def _ref_of(item: object) -> Ref | None:
         return None
     kind = str(item.get("kind") or "")
     named = next((item[k] for k in ("id", "note_id", "entry_id") if isinstance(item.get(k), int)), None)
-    if named is None or kind not in _DOCUMENTS | _NOTES:
+    if named is None or kind not in _DOCUMENTS | _NOTES | _ROWS:
         return None
+    if kind in _ROWS:
+        return kind, named
     return ("document" if kind in _DOCUMENTS else "note"), named
 
 
@@ -402,7 +478,7 @@ def _quoting_replies(messages: list, shut: Shut, key: bytes) -> list[tuple[dict,
     for message in (m for m in messages if isinstance(m, dict)):
         if message.get("role") == "user":
             documents = [f"document::{i}" for i in message.get("document_ids") or []]
-            asked_with = shut.refs & _refs_in(message.get("note_ids"), message.get("board_ids"), documents)
+            asked_with = shut.refs & _refs_in(message.get("note_ids"), message.get("board_ids"), documents, message.get("thing_refs"))
         elif message.get("role") == "assistant" and (was := _whole(message, key)):
             text = str(was.get("content") or "")
             runs = {(quiz or finished).casefold() for quiz, finished in _RUN.findall(text)}
@@ -465,7 +541,37 @@ def private_now(session: Session, texts: list[str]) -> Shut:
     for document_id, title, content, properties in session.connection().execute(documents):
         study_set = bool(repo.record_of(_opened(key, properties)))
         shut.add_document(document_id, _opened(key, title), _opened(key, content), study_set)
+    _add_kept(session, key, shut)
     return shut
+
+
+def _add_kept(session: Session, key: bytes, shut: Shut) -> None:
+    """Every goal, step, reminder, contact and log line sealed on disk: what is private is what is sealed."""
+    for model, kept in _KEPT_ROWS.items():
+        table = model.__table__.name
+        columns = (kept.owner, *dict.fromkeys((*kept.names, *kept.words)))
+        sealed = f"SELECT {', '.join(columns)} FROM {table} WHERE {columns[1]} LIKE '{crypto.PREFIX}%'"
+        for owner, *values in session.connection().execute(text(sealed)):
+            shut.add_row(model, owner, {name: _opened(key, value) for name, value in zip(columns[1:], values, strict=True)})
+
+
+def _turned(session: Session) -> tuple[Shut, set[Ref]]:
+    """The goals, reminders and contacts this flush seals that were plain, and those it writes plain that were sealed:
+    a space joined, a switch of their own, a note's reminder, by whichever route."""
+    shut, opened = Shut(), set()
+    for row in session.dirty:
+        kept = _KEPT_ROWS.get(type(row))
+        if kept is None or not inspect(row).attrs[kept.words[0]].history.has_changes():
+            continue
+        table = row.__table__.c
+        stored = session.connection().execute(select(table[kept.words[0]].cast(String)).where(table.id == row.id)).scalar()
+        sealing = isinstance(getattr(row, kept.words[0]), SealMe)
+        if sealing and not crypto.is_encrypted(stored or ""):
+            columns = dict.fromkeys((*kept.names, *kept.words))
+            shut.add_row(type(row), getattr(row, kept.owner), {name: str(getattr(row, name) or "") for name in columns})
+        elif not sealing and crypto.is_encrypted(stored or ""):
+            opened.add((kept.kind, getattr(row, kept.owner)))
+    return shut, opened
 
 
 def _written(session: Session, model: type, *names: str) -> list:
@@ -482,9 +588,14 @@ def _on_flush(session, flush_context, instances):  # noqa: ANN001, ANN202
     chats = _written(session, Conversation, "messages", "title")
     turns = _written(session, AskTurn, "answer")
     session.info.pop(_OWN, None)
-    if not (chats or turns):
-        return
     with session.no_autoflush:
+        shut, opened = _turned(session)
+        if shut.refs:
+            hold(session, shut)
+        for ref in opened:
+            release(session, *ref)
+        if not (chats or turns):
+            return
         key = vault.key()
         if key is None:
             #: Nothing can be sealed now: every saved answer is looked through again at the next unlock.
