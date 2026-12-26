@@ -156,14 +156,28 @@
         repaintOwnFace();
         markPrefsDirty();
       });
-      document.getElementById("profile-look-reset")?.addEventListener("click", () => {
-        setOwnNameMarkStyle({});
-        syncProfileLook();
-        repaintOwnFace();
-        markPrefsDirty();
-      });
+      document.getElementById("profile-look-reset")?.addEventListener("click", resetProfileLook);
     }
     syncProfileLook();
+  }
+
+  //: "Back to my name's own": each part that was picked can be kept.
+  async function resetProfileLook() {
+    const was = ownNameMarkStyle();
+    const items = PROFILE_LOOK_PARTS.filter(([key]) => was[key]).map(([key, label]) => ({
+      key, label, detail: document.getElementById(`profile-look-${key}`)?.selectedOptions[0]?.textContent || "",
+    }));
+    if (was.variant) items.push({ key: "variant", label: "Shuffled face", detail: "The face your name gives comes back" });
+    const picked = await askReset("Back to my name's own", items, { same: "This is already your name's own face." });
+    if (!picked) return;
+    const put = (style) => {
+      setOwnNameMarkStyle(style);
+      syncProfileLook();
+      repaintOwnFace();
+      markPrefsDirty();
+    };
+    put(Object.fromEntries(Object.entries(was).filter(([key]) => !picked.includes(key))));
+    toast("Your face is reset.", false, { action: ["Undo", () => put(was)] });
   }
 
   function syncProfileLook() {

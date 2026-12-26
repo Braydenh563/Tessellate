@@ -265,6 +265,7 @@ const shown = () => {
   out.dialog.again = (await pageOf()).size;
   await page.click('#doc-print-more');
   await page.click('#doc-print-reset');
+  await page.click('.reset-card button.danger');
   await page.waitForTimeout(250);
   out.dialog.reset = (await pageOf()).size;
   await page.keyboard.press('Escape');

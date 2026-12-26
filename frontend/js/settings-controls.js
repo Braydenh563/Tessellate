@@ -1069,11 +1069,22 @@
 
   wire("prefs-save").addEventListener("click", () => savePrefs());
 
-  wire("pref-search-reset").addEventListener("click", () => {
-    $("pref-search-min-sim").value = 0.25;
-    $("pref-search-z-margin").value = 0.5;
-    savePrefs();
-  });
+  async function resetSearchRelevance() {
+    const rows = [["pref-search-min-sim", "Minimum similarity", "0.25"], ["pref-search-z-margin", "Above-average margin", "0.5"]];
+    const items = rows
+      .filter(([id, , usual]) => Number($(id).value) !== Number(usual))
+      .map(([id, label, usual]) => ({ key: id, label, detail: `${$(id).value || "Empty"}, back to ${usual}` }));
+    const picked = await askReset("Reset the search settings", items, { same: "Both are already on their defaults." });
+    if (!picked) return;
+    const was = picked.map((id) => [id, $(id).value]);
+    const put = (values) => {
+      for (const [id, value] of values) $(id).value = value;
+      savePrefs();
+    };
+    put(rows.filter(([id]) => picked.includes(id)).map(([id, , usual]) => [id, usual]));
+    toast("Search settings reset.", false, { action: ["Undo", () => put(was)] });
+  }
+  wire("pref-search-reset").addEventListener("click", resetSearchRelevance);
 
   wire("searxng-reinstall").addEventListener("click", async () => {
     if (
@@ -1584,21 +1595,25 @@
   }
 
   async function resetAllFeatureModels() {
+    const overridden = featureModelRows.filter((row) => row.override_kind);
+    const items = overridden.map((row) => ({ key: row.key, label: row.label, detail: `Now ${featureModelChoiceLabel(featureModels.chosen(row))}` }));
+    const picked = await askReset("Reset the feature models", items, { same: "Every feature is already on its default model." });
+    if (!picked) return;
     try {
-      //: Undo sets each overridden row's choice back (L-ui-modernisation-320).
-      const was = featureModelRows.filter((row) => row.override_kind).map((row) => [row.key, featureModels.chosen(row)]);
+      //: Undo sets each reset row's choice back (L-ui-modernisation-320).
+      const was = overridden.filter((row) => picked.includes(row.key)).map((row) => [row.key, featureModels.chosen(row)]);
+      //: All of them at once by the route made for it; a part of them one row at a time.
       const reset = async () => {
-        const body = await apiJson("/models/feature-models/reset", { method: "POST" });
+        if (picked.length === items.length) await apiJson("/models/feature-models/reset", { method: "POST" });
+        else for (const feature of picked) await api("/models/feature-model", { method: "POST", body: JSON.stringify({ feature, name: "" }) });
         refreshModelStatus();
-        return Number(body.cleared || 0);
       };
-      const cleared = await reset();
-      const line = cleared === 0 ? "Nothing to reset: every feature was already on its default model." : cleared === 1 ? "One feature is back on its default model." : `${cleared} features are back on their default models.`;
-      if (!cleared || !was.length) return toast(line);
       const back = async () => {
         for (const [feature, name] of was) await api("/models/feature-model", { method: "POST", body: JSON.stringify({ feature, name }) });
         refreshModelStatus();
       };
+      await reset();
+      const line = was.length === 1 ? "One feature is back on its default model." : `${was.length} features are back on their default models.`;
       offerUndo("Reset the feature models", line, back, reset);
     } catch (error) {
       toast(error.message || voiceLine("failed", "reset those models"), true);

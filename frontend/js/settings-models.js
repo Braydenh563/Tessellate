@@ -769,7 +769,17 @@
     openModelHardwareForm($("suggested-hardware-form").classList.contains("hidden"));
   });
   SURFACES.wire("hardware-cancel", "click", () => openModelHardwareForm(false));
-  SURFACES.wire("hardware-reset", "click", () => saveModelHardware({}));
+  //: "Use detected": each corrected figure can be kept.
+  async function resetModelHardware() {
+    const set = modelHw.data?.override || {};
+    const items = [["ram_gb", "Memory (RAM)", "detected_ram_gb"], ["vram_gb", "Graphics memory (VRAM)", "detected_vram_gb"]]
+      .filter(([key]) => set[key] !== undefined && set[key] !== null)
+      .map(([key, label, detected]) => ({ key, label, detail: `${set[key]} GB, back to the detected ${modelHw.data[detected] || 0} GB` }));
+    const picked = await askReset("Use the detected memory", items, { go: "Use detected", same: "The detected figures are already in use." });
+    if (!picked) return;
+    saveModelHardware(Object.fromEntries(Object.entries(set).filter(([key]) => !picked.includes(key))));
+  }
+  SURFACES.wire("hardware-reset", "click", resetModelHardware);
   SURFACES.wire("suggested-hardware-form", "submit", (event) => {
     event.preventDefault();
     const ram = parseFloat($("hardware-ram").value);

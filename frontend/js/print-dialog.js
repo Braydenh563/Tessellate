@@ -297,8 +297,36 @@
     return row(d, "sets", "Saved sets", both);
   }
 
+  //: The options by the words the question asks them in.
+  const RESET_GROUPS = [
+    ["Paper size", ["size", "width", "height"]],
+    ["Orientation", ["orientation"]],
+    ["Margins", ["margin", "margins"]],
+    ["Style and text", ["style", "textSize", "font", "spacing"]],
+    ["Columns", ["columns"]],
+    ["Header and footer", ["numbers", "head", "foot", "words", "numberFormat", "firstPage", "mirror"]],
+    ["Title, cover and contents", ["showTitle", "cover", "contents"]],
+    ["Headings", ["h1Page", "numberHeadings"]],
+    ["Links, comments and changes", ["links", "comments", "suggestions"]],
+    ["Pictures and tasks", ["images", "tasks"]],
+    ["Black and white", ["mono"]],
+  ];
+
+  async function resetChoices(d) {
+    const first = printPages.clean(d.source.start || {});
+    const changed = (key) => !d.source.without?.includes(key) && JSON.stringify(d.setup[key]) !== JSON.stringify(first[key]);
+    const items = RESET_GROUPS.filter(([, keys]) => keys.some(changed)).map(([label]) => ({ key: label, label }));
+    const picked = await askReset("Reset the print options", items, { same: "Every option is already as it started." });
+    if (!picked) return;
+    const keys = RESET_GROUPS.filter(([label]) => picked.includes(label)).flatMap(([, own]) => own);
+    const take = (from) => Object.fromEntries(keys.map((key) => [key, from[key]]));
+    const was = take(d.setup);
+    wear(d, { ...d.setup, ...take(first) });
+    toast("Print options reset.", false, { action: ["Undo", () => wear(d, { ...d.setup, ...was })] });
+  }
+
   function resetRow(d) {
-    const reset = smallButton("ph:arrow-counter-clockwise Reset", "Put every option back to how it started", () => wear(d, {}));
+    const reset = smallButton("ph:arrow-counter-clockwise Reset", "Put the options back to how they started", () => resetChoices(d));
     reset.id = "doc-print-reset";
     reset.classList.add("doc-print-reset");
     d.rows.push({ node: reset, key: "sets" });

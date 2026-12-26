@@ -639,20 +639,34 @@
     $("log-terminal-hint").classList.toggle("hidden", logView !== "terminal");
   });
 
-  wire("sampling-reset").addEventListener("click", async () => {
-    const was = { ...(samplingState?.overrides || {}) };
+  async function resetSampling() {
+    const was = { ...samplingState?.overrides };
+    const items = (samplingState?.knobs || [])
+      .filter((knob) => knob.name in was)
+      .map((knob) => ({ key: knob.name, label: knob.label, detail: `You set ${was[knob.name]}` }));
+    const picked = await askReset("Reset the sampling settings", items, { same: "These are already what each model recommends." });
+    if (!picked) return;
+    const next = Object.fromEntries(Object.entries(was).filter(([name]) => !picked.includes(name)));
     try {
-      await apiJson("/models/sampling", {
-        method: "PUT",
-        body: JSON.stringify({ overrides: {} }),
-      });
-      if (Object.keys(was).length) pushRequestUndo("Reset the sampling settings", "/models/sampling", "PUT", { overrides: was }, { overrides: {} }, loadSamplingSettings);
-      toast("Back to what each model recommends.");
+      await apiJson("/models/sampling", { method: "PUT", body: JSON.stringify({ overrides: next }) });
+      offerUndo(
+        "Reset the sampling settings",
+        "Back to what each model recommends.",
+        async () => {
+          await apiJson("/models/sampling", { method: "PUT", body: JSON.stringify({ overrides: was }) });
+          await loadSamplingSettings();
+        },
+        async () => {
+          await apiJson("/models/sampling", { method: "PUT", body: JSON.stringify({ overrides: next }) });
+          await loadSamplingSettings();
+        },
+      );
     } catch {
       toast(voiceLine("failed", "reset those settings"), true, { action: ["Reload them", loadSamplingSettings] });
     }
     await loadSamplingSettings();
-  });
+  }
+  wire("sampling-reset").addEventListener("click", resetSampling);
 
   //: The persona hint's "(Atlas)" follows the name too.
   onSurface("settings-personas", () => {

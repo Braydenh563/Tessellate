@@ -408,7 +408,7 @@
         $("currency-rates-save").addEventListener("click", () => saveCurrencyRates());
         $("currency-rates-update").addEventListener("click", () => updateCurrencyRates());
         $("currency-rates-bank").addEventListener("click", () => saveCurrencyRates({ bank: true }));
-        $("currency-rates-reset").addEventListener("click", () => saveCurrencyRates({ reset: true }));
+        $("currency-rates-reset").addEventListener("click", () => resetCurrencyRates());
       }
       try {
         currencyRatesPaint(await apiJson("/utilities/rates", { silent: true }));
@@ -461,10 +461,38 @@
       }
     }
 
-    //: Save rates; `reset` is Back to built-in rates, `bank` drops the person's own where the bank has one.
-    async function saveCurrencyRates({ reset = false, bank = false } = {}) {
+    //: Back to built-in rates: each rate of the person's own, and the bank's as one, can be kept.
+    async function resetCurrencyRates() {
+      try {
+        const before = await apiJson("/utilities/rates", { silent: true });
+        const items = Object.keys(before.own).map((code) => ({
+          key: code, label: `${code}, your rate`, detail: `${before.rates[code]} from ${saidDay(before.own[code])}`,
+        }));
+        if (before.bank) items.push({ key: "bank", label: "The European Central Bank's rates", detail: `From ${saidDay(before.bank.date)}` });
+        const picked = await askReset("Back to built-in rates", items, { same: "These are already the built-in rates." });
+        if (!picked) return;
+        currencyRatesWrong("");
+        let after;
+        if (picked.length === items.length) after = await writeCurrencyRates("", "DELETE");
+        else {
+          const table = structuredClone(before.table);
+          for (const code of picked) {
+            delete table.rates?.[code];
+            delete table.dates?.[code];
+          }
+          if (picked.includes("bank")) delete table.bank;
+          after = await writeCurrencyRates("/table", "PUT", { table });
+        }
+        currencyRatesUndo("Back to built-in rates", "Currency rates reset.", before, after);
+      } catch (error) {
+        currencyRatesWrong(error.message);
+      }
+    }
+
+    //: Save rates; `bank` drops the person's own where the bank has one.
+    async function saveCurrencyRates({ bank = false } = {}) {
       const status = $("currency-rates-status");
-      const typed = !reset && !bank;
+      const typed = !bank;
       const parsed = typed ? currencyRatesParse($("currency-rates-text").value) : {};
       if (parsed.error) return currencyRatesWrong(parsed.error, "currency-rates-text");
       if (typed && !$("currency-rates-date").value) return currencyRatesWrong("Say the date your rates are from.", "currency-rates-date");
@@ -477,12 +505,10 @@
         const before = await apiJson("/utilities/rates", { silent: true });
         const over = currencyRatesOver(before);
         const rates = bank ? Object.fromEntries(Object.keys(before.own).filter((code) => !over.includes(code)).map((code) => [code, before.rates[code]])) : parsed.rates;
-        const after = reset
-          ? await writeCurrencyRates("", "DELETE")
-          : await writeCurrencyRates("", "PUT", { date: typed ? $("currency-rates-date").value : today(), rates });
-        const [label, message] = reset
-          ? ["Back to built-in rates", "Currency rates are the built-in ones."]
-          : bank ? ["Use the bank's rates", `${over.join(", ")} now ${over.length === 1 ? "uses" : "use"} the European Central Bank's rates.`] : ["Save currency rates", "Saved the currency rates."];
+        const after = await writeCurrencyRates("", "PUT", { date: typed ? $("currency-rates-date").value : today(), rates });
+        const [label, message] = bank
+          ? ["Use the bank's rates", `${over.join(", ")} now ${over.length === 1 ? "uses" : "use"} the European Central Bank's rates.`]
+          : ["Save currency rates", "Saved the currency rates."];
         currencyRatesUndo(label, message, before, after);
       } catch (error) {
         currencyRatesWrong(error.message);

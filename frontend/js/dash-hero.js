@@ -482,9 +482,17 @@
     const foot = document.createElement("div");
     foot.className = "dash-look-foot";
     //: Reset turns itself off, which would drop focus to the page and take Escape with it.
-    const reset = smallButton("ph:arrow-counter-clockwise Reset", "Back to the look the dashboard came with", () => {
+    const reset = smallButton("ph:arrow-counter-clockwise Reset", "Back to the look the dashboard came with", async () => {
+      const was = lookNow() || {};
+      const items = LOOK.filter(({ key }) => was[key]).map(({ key, label, options }) => {
+        const first = options.find(([value]) => !value)?.[1];
+        return { key, label, detail: first ? `Back to ${first}` : "" };
+      });
+      const picked = await askReset("Reset the clock and text look", items, { same: "The look is already as it came." });
+      if (!picked) return;
+      const next = Object.fromEntries(Object.entries(was).filter(([key]) => !picked.includes(key)));
       done.focus();
-      save({});
+      save(next);
     });
     reset.dataset.action = "reset";
     const done = smallButton("Done", "Close this panel", () => closeLook(), false);
