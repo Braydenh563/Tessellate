@@ -559,7 +559,7 @@ def _named_count(text: str, session: Session) -> StatAnswer | None:
 
 #: "how many work notes", "number of zebra notes": the word before "notes".
 #: The text is read with single spaces, so nothing here runs over a run of them.
-_WORD_NOTES = re.compile(r"\b(?:how many|number of|count|total)(?: of)?(?: (?:my|the|all|our|your))? ([a-z][a-z'-]{1,29}) notes?\b")
+_WORD_NOTES = re.compile(r"\b(?:how many|number of|count|total)(?: of)?(?: (?:my|the|all|our|your))? ([a-z][a-z0-9'-]{1,29}) notes?\b")
 #: Words before "notes" that say which kind or how many, not what they say.
 _KIND_WORDS = frozenset(
     """new newest old oldest recent latest last first total all my the your our any every some few many more most other another

@@ -52,7 +52,7 @@ PICTURE_MATCHES = 3
 
 #: The person's abbreviations, learned once per state of the notebook (the
 #: count and the newest edit), not once per question.
-_GLOSSARY: dict[str, object] = {"key": None, "terms": {}}
+_GLOSSARY: dict[str, object] = {"key": None, "terms": {}, "units": {}, "stand_ins": {}}
 
 
 def _glossary(session: Session) -> dict[str, str]:
@@ -61,8 +61,20 @@ def _glossary(session: Session) -> dict[str, str]:
     key = (writes(Entry), *chat_pool_repo.glossary_key(session))
     if _GLOSSARY["key"] != key:
         texts = chat_pool_repo.live_texts(session)
-        _GLOSSARY.update(key=key, terms=glossary.learn(texts))
+        units = glossary.learn_units(texts)
+        _GLOSSARY.update(key=key, terms=glossary.learn(texts), units=units, stand_ins=glossary.unit_stand_ins(texts, units))
     return _GLOSSARY["terms"]  # type: ignore[return-value]
+
+
+def _units() -> dict[str, list[str]]:
+    """The unit codes by subject word (`glossary`, L-chat-741) the last `_glossary` call learned: one pass serves both."""
+    return _GLOSSARY.get("units") or {}  # type: ignore[return-value]
+
+
+def _as_unit(session: Session, question: str) -> str:
+    """"Accounting" read as ACC2100 where only the code is written (L-chat-3670)."""
+    _glossary(session)
+    return glossary.as_unit_code(question, _GLOSSARY["stand_ins"])  # type: ignore[arg-type]
 
 
 def _widened(session: Session, question: str, entries: list, scope: str = "") -> list:
@@ -394,6 +406,8 @@ def _with_holders(session: Session, question: str, entries: list, locale: str | 
     fills the five places with other notes that say number: the person's notes are fetched as well, on the name alone, so a
     denial is made over everything the notebook says of them (round 3, R3-2)."""
     whose = composer_property.subject(question) if composer_property.asked(question) == "phone" else ""
+    #: "study for accounting": every note that says ACC2100, not only the likest (L-chat-741).
+    whose = whose or glossary.units_asked(question, _units())
     if not whose:
         return entries
     have = {e.id for e in entries}
@@ -407,8 +421,6 @@ def _records_beside(session: Session, question: str, attached: list, locale: str
     items ride beside it, never in its place (second eye F15)."""
     have = {e.id for e in attached}
     return [e for e in _with_records(session, question, list(attached), locale) if e.id not in have]
-
-
 
 
 def _whole_pool(session: Session, question: str, found: _Found) -> None:
@@ -433,8 +445,6 @@ def _whole_pool(session: Session, question: str, found: _Found) -> None:
     if recorded := composer_money.recorded_notes(lambda **page: manager.list_entries(session, **page), holds):
         found.entries, found.scan_left_out = recorded, recorded.left_out
         found.mode, found.connected_ids, found.match_info = mode, set(), {}
-
-
 
 
 def _composer_reads(question: str) -> bool:

@@ -1105,6 +1105,7 @@ HELP_TOPICS: list[dict] = [
             "- Counts are exact with no AI; a model says the counted answer in its own words, adding no figure.\n"
             "- Private and binned notes are never counted.\n"
             "## Summaries and opening\n- Abbreviations are learned from notes: with Cloud Computing beside CC, \"what does CC stand for?\" works.\n"
+            "- A subject finds its unit code: \"when is my accounting exam\" reads notes that only say ACC2100.\n"
             "- \"Summarise this\" sums up what you have open, or the category the sidebar is filtered to.\n"
             "- \"summarise Travel\" reads every note in that category.\n"
             "- With a note open, \"what's left to do?\", \"when is the deadline?\" or \"who is involved?\" reads it alone.\n"

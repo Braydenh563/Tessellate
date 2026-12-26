@@ -130,3 +130,63 @@ def asked(question: str) -> str | None:
     """The abbreviation "what does CC stand for?" asks about, or None."""
     m = _ASKS.match(" ".join((question or "").split()))
     return (m.group("a") or m.group("b") or m.group("c")) if m else None
+
+
+#: A subject word and the unit codes the notes use for it (L-chat-741): a code's letters name its
+#: subject the same way at most universities; only codes the notes hold are used.
+_SUBJECTS: dict[str, tuple[str, ...]] = {
+    "ACC": ("accounting", "accountancy"), "ACCT": ("accounting", "accountancy"),
+    "STAT": ("statistics", "stats"), "COMP": ("computing", "computer science", "programming", "coding"),
+    "INFO": ("information technology", "info tech"), "ECON": ("economics", "econ"), "FINC": ("finance",),
+    "FIN": ("finance",), "MKTG": ("marketing",), "MATH": ("maths", "math", "mathematics"), "LAW": ("law",),
+    "LAWS": ("law",), "BIOL": ("biology", "bio"), "CHEM": ("chemistry", "chem"), "PHYS": ("physics",),
+    "PSYC": ("psychology", "psych"), "MGMT": ("management",), "BUSS": ("business",), "ENGL": ("english",),
+    "HIST": ("history",), "ENGG": ("engineering",), "DATA": ("data science",),
+}
+_UNIT_CODE = re.compile(r"\b([A-Z]{3,4})(\d{4})\b")
+
+
+def learn_units(texts: Iterable[str]) -> dict[str, list[str]]:
+    """{subject word: [unit codes the notes hold for it]}."""
+    out: dict[str, set[str]] = {}
+    for text in texts:
+        for letters, digits in _UNIT_CODE.findall(text or ""):
+            for word in _SUBJECTS.get(letters, ()):
+                out.setdefault(word, set()).add(letters + digits)
+    return {word: sorted(codes) for word, codes in out.items()}
+
+
+def unit_stand_ins(texts: list[str], units: dict[str, list[str]]) -> dict[str, str]:
+    """{subject word: its code} where the notes hold exactly one code for it and never say the word,
+    so a question that names the subject can be read as naming the code."""
+    said = "\n".join(texts).lower()
+    return {w: codes[0] for w, codes in units.items() if len(codes) == 1 and not re.search(rf"\b{re.escape(w)}\b", said)}
+
+
+def as_unit_code(question: str, only: dict[str, str]) -> str:
+    """`question` with a subject word swapped for the unit code the notes use for it:
+    every reader downstream then matches the note's own word."""
+    word, codes = named_unit(question, {w: [c] for w, c in only.items()})
+    return re.sub(rf"\b{re.escape(word)}\b", codes[0], question, flags=re.I) if word else question
+
+
+def units_asked(question: str, units: dict[str, list[str]]) -> str:
+    """The unit codes a question names, by code or by subject word, space-joined."""
+    return " ".join(dict.fromkeys([*("".join(c) for c in _UNIT_CODE.findall(question.upper())), *named_unit(question, units)[1]]))
+
+
+def named_unit(text: str, units: dict[str, list[str]]) -> tuple[str, list[str]]:
+    """The subject word `text` names and its codes, the longest word first; ("", []) when none."""
+    low = " ".join(str(text or "").lower().split())
+    for word in sorted(units, key=len, reverse=True):
+        if re.search(rf"\b{re.escape(word)}\b", low):
+            return word, units[word]
+    return "", []
+
+
+def expand_units(question: str, units: dict[str, list[str]]) -> str:
+    """`question` with the codes of the subject it names added, for search:
+    "study for accounting" -> "study for accounting ACC2100"."""
+    _, codes = named_unit(question, units)
+    extra = [c for c in codes if c.lower() not in question.lower()]
+    return f"{question} {' '.join(extra)}" if extra else question
