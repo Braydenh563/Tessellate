@@ -37,6 +37,9 @@ from tessellate.repo import promises as rows
 STATES = ("open", "quiet", "settled", "dropped")
 #: A promise nobody has mentioned for this long, with no day still ahead of it, has gone quiet.
 QUIET_DAYS = 60
+#: What a guess can be marked, and how many marked make a count worth saying: from two or three nothing is told.
+OUTCOMES = ("right", "wrong", "partly")
+SCORE_FROM = 5
 #: A day this close puts a promise near the top.
 SOON_DAYS = 7
 #: Notes whose reading is remembered: past it the oldest is read again when it is wanted.
@@ -320,6 +323,8 @@ class Ledger:
         self._hand = {entry_id for entry_id, _ in self._marks}
         self._notes = {}
         self.promises: list[Promise] = []
+        #: Each guess the notes hold, once however often it is written (`ai/promises_guess.py`).
+        self.guesses: dict[str, Said] = {}
         self.people = _People(rows.people(session), rows.same_people(session))
         self._replay(self._read(rows.notes(session, space)))
         for promise in self.promises:
@@ -350,7 +355,11 @@ class Ledger:
         live = _Live()
         marked: dict[tuple[str, str], dict[int, Promise]] = {}
         for one, archived in said:
-            if one.line.kind == "keeps":
+            if one.line.kind == "guesses":
+                #: An archived note asks for nothing; an outcome already given there is still counted.
+                if not archived or (one.entry_id, one.key) in self._marks:
+                    self.guesses.setdefault(one.key, one)
+            elif one.line.kind == "keeps":
                 self._settle(live, one)
             elif not archived:  # an archived note asks for nothing, and what it says was done was done
                 self._say(live, marked, one)
@@ -499,6 +508,29 @@ class Ledger:
             "at": said.at.isoformat(),
         }
 
+    def guess_of(self, guess_id: str) -> Said | None:
+        said = self.guesses.get(guess_id.partition("-")[2])
+        return said if said and f"{said.entry_id}-{said.key}" == guess_id else None
+
+    def guesses_json(self) -> dict:
+        """`{due, score}`: the guesses whose day has gone and have no answer, and how the answered ones turned out.
+        One left unanswered as long as a promise takes to go quiet is let go."""
+        due, outcomes = [], Counter()
+        for said in self.guesses.values():
+            state, _at = self._marks.get((said.entry_id, said.key), (None, None))
+            if state is not None:
+                outcomes[state] += 1
+            elif 0 < (self.today - said.line.due).days <= QUIET_DAYS:
+                due.append(said)
+        score = {one: outcomes[one] for one in OUTCOMES}
+        return {
+            "due": [
+                {"id": f"{s.entry_id}-{s.key}", "due": s.line.due.isoformat(), **self._quoted(s)}
+                for s in sorted(due, key=lambda s: (s.line.due, s.at))
+            ],
+            "score": score if sum(score.values()) >= SCORE_FROM else None,
+        }
+
     def counts(self) -> dict[str, int]:
         found = Counter(p.state(self.today) for p in self.promises)
         return {state: found.get(state, 0) for state in STATES}
@@ -532,8 +564,17 @@ def listing(session: Session, state: str = "open", person: str = "", *, limit: i
         **{side: [book.as_json(p) for p in found[offset : offset + limit]] for side, found in kept.items()},
         "totals": {side: len(found) for side, found in kept.items()},
         "counts": book.counts(),
+        "guesses": book.guesses_json(),
         "people": sorted(people, key=lambda one: one["name"].casefold()),
     }
+
+
+def mark_guess(session: Session, said: Said, state: str) -> None:
+    """How a guess turned out: an outcome, "dropped" (not worth asking), or "clear", which takes the word back."""
+    if state == "clear":
+        rows.unmark(session, said.entry_id, said.key)
+    else:
+        rows.mark(session, said.entry_id, said.key, state, clock.utc())
 
 
 def set_state(session: Session, promise: Promise, state: str) -> None:
