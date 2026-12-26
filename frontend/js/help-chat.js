@@ -470,17 +470,19 @@ async function submitHelpChatQuestion(question, { keepBox = false } = {}) {
     //: on the fallback path, whatever the timed reveal had reached.
     //: A composed answer (no model) is not typed out word by word: it lands
     //: whole and takes the one reveal every surface shares (`finishReply`).
-    const shown = result.shown ?? (result.composed ? content : await helpChatReveal(pending, content, signal));
+    const shown = result.shown ?? (result?.composed ? content : await helpChatReveal(pending, content, signal));
     const place = helpChatPlace($("help-chat-messages"));
     pending.remove();
+    //: A stopped answer keeps its words and none of its buttons.
+    const told = signal.aborted ? {} : result;
     //: Stopped mid-reveal: what was shown stays, marked, and the history
     //: keeps the whole answer so a next question still makes sense to the model.
     answerRow = renderHelpChatMessage(
       "assistant",
       signal.aborted ? `${shown.trimEnd()} (stopped)` : content,
-      signal.aborted ? [] : result.badges || [],
-      signal.aborted ? [] : result.sources || [],
-      signal.aborted ? null : result.system || null
+      told.badges || [],
+      told.sources || [],
+      told.system || null
     );
     if (answerRow && !signal.aborted) {
       finishReply(answerRow.querySelector(".help-chat-prose"), { composed: result.composed, source: result.source, model: result.answered_by, engine: !!result.source, head: answerRow.querySelector(".msg-role"), help: true });
