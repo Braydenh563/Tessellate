@@ -76,14 +76,16 @@
 }
 
 /* Frosted: sandblasted. The widest blur, a still grain (one tile, rasterised once), a matt rim and no sheen. */
-:root[data-glass-kind="frosted"]:not([data-glass="off"]):not([data-contrast="on"]) {
+:root[data-glass-kind="frosted"]:not([data-glass="off"]):not([data-contrast="on"]),
+.glass-demo[data-glass-kind="frosted"] {
   --pane-fill: color-mix(in srgb, rgb(255, 255, 255) calc(30% * var(--glass-opacity)), var(--card));
   --glass-filter: blur(calc(var(--glass-blur) * 1.6)) saturate(112%);
   --glass-filter-float: blur(calc(var(--glass-blur) * 1.6)) saturate(120%) brightness(1.04);
   --glass-border: color-mix(in srgb, var(--ink) 11%, transparent);
   --glass-rim: inset 0 0 0 1px rgba(255, 255, 255, 0.34);
 }
-:root[data-glass-kind="frosted"][data-mode="dark"]:not([data-glass="off"]):not([data-contrast="on"]) {
+:root[data-glass-kind="frosted"][data-mode="dark"]:not([data-glass="off"]):not([data-contrast="on"]),
+:root[data-mode="dark"] .glass-demo[data-glass-kind="frosted"] {
   --pane-fill: color-mix(in srgb, rgb(150, 160, 184) calc(15% * var(--glass-opacity)), var(--card));
   --glass-filter: blur(calc(var(--glass-blur) * 1.6)) saturate(105%);
   --glass-border: rgba(255, 255, 255, 0.07);
@@ -91,7 +93,8 @@
 }
 
 /* Light: a thin sheet. Little tint, one crisp bright hairline, and the colour behind it a touch richer. */
-:root[data-glass-kind="light"]:not([data-glass="off"]):not([data-contrast="on"]) {
+:root[data-glass-kind="light"]:not([data-glass="off"]):not([data-contrast="on"]),
+.glass-demo[data-glass-kind="light"] {
   --pane-fill: color-mix(in srgb, var(--card) 70%, transparent);
   --glass-filter: blur(var(--glass-blur)) saturate(190%) brightness(1.04);
   --glass-filter-float: blur(var(--glass-blur)) saturate(200%) brightness(1.07);
@@ -99,7 +102,8 @@
   --glass-rim: inset 0 0 0 0.5px rgba(255, 255, 255, 0.9);
   --glass-shadow: 0 1px 2px rgba(31, 36, 48, 0.08), 0 6px 18px rgba(31, 36, 48, 0.07);
 }
-:root[data-glass-kind="light"][data-mode="dark"]:not([data-glass="off"]):not([data-contrast="on"]) {
+:root[data-glass-kind="light"][data-mode="dark"]:not([data-glass="off"]):not([data-contrast="on"]),
+:root[data-mode="dark"] .glass-demo[data-glass-kind="light"] {
   --glass-filter: blur(var(--glass-blur)) saturate(185%);
   --glass-border: rgba(255, 255, 255, 0.34);
   --glass-rim: inset 0 0 0 0.5px rgba(255, 255, 255, 0.16);
@@ -108,7 +112,8 @@
 
 /* Clear: no frost at all. A lens rim, lit from the upper left and shaded to the lower right; the words stand on a
    thin plate and the halo the clear dial already gives them (`data-glass-clear`, 00-tokens-shell.css). */
-:root[data-glass-kind="clear"]:not([data-glass="off"]):not([data-contrast="on"]) {
+:root[data-glass-kind="clear"]:not([data-glass="off"]):not([data-contrast="on"]),
+.glass-demo[data-glass-kind="clear"] {
   --pane-fill: color-mix(in srgb, var(--modal-bg-opaque) 16%, var(--card));
   --glass-filter: none;
   --glass-filter-float: blur(6px) saturate(150%);
@@ -118,7 +123,8 @@
     inset -2px -2px 0 color-mix(in srgb, var(--ink) 34%, transparent),
     inset 8px 8px 16px -10px rgba(255, 255, 255, 0.95);
 }
-:root[data-glass-kind="clear"][data-mode="dark"]:not([data-glass="off"]):not([data-contrast="on"]) {
+:root[data-glass-kind="clear"][data-mode="dark"]:not([data-glass="off"]):not([data-contrast="on"]),
+:root[data-mode="dark"] .glass-demo[data-glass-kind="clear"] {
   --pane-fill: color-mix(in srgb, var(--modal-bg-opaque) 22%, var(--card));
   --glass-filter: none;
   --glass-border: rgba(255, 255, 255, 0.2);
@@ -154,4 +160,27 @@
     inset 1px 1px 0 light-dark(#5cc8ee, #4f9dc0),
     inset -1px -1px 0 light-dark(#ee8fc9, #b4689a),
     inset 0 1px 0 var(--glass-highlight);
+}
+
+/* Settings' four cards wear each kind themselves, whatever the app is wearing: the kind blocks above name them too, and
+   Thick, the base material, is stated here. */
+.glass-demo {
+  --card: var(--modal-bg-opaque);
+}
+.glass-demo[data-glass-kind="thick"] {
+  --pane-fill: color-mix(in srgb, color-mix(in srgb, var(--accent) 24%, white) calc(44% * var(--glass-opacity)), var(--card));
+  --glass-rim:
+    inset 0 1px 0 var(--glass-highlight, rgb(255, 255, 255)),
+    inset 0 30px 34px -30px light-dark(rgba(255, 255, 255, 0.95), rgba(216, 224, 255, 0.2)),
+    inset 0 -2px 0 light-dark(color-mix(in srgb, var(--ink) 16%, transparent), rgba(0, 0, 0, 0.5));
+}
+:root[data-mode="dark"] .glass-demo[data-glass-kind="thick"] {
+  --pane-fill: color-mix(in srgb, color-mix(in srgb, var(--accent) 45%, #b4bede) calc(20% * var(--glass-opacity)), var(--card));
+}
+
+/* A flat look under glass keeps its tinted chosen state, on a solid plate: on the clearest dial the tint alone left the
+   chosen tab's words at 3.6:1 in Mono and 4.0 in Paper (painted sweep over every palette). */
+:root[data-flat]:not([data-glass="off"]):not([data-contrast="on"]) #top-bar #tab-bar button.active,
+:root[data-flat]:not([data-glass="off"]):not([data-contrast="on"]) .seg button:is(.active, [aria-pressed="true"]) {
+  background: linear-gradient(var(--accent-soft), var(--accent-soft)), var(--modal-bg-opaque);
 }

@@ -125,8 +125,8 @@
       const { glassLook: name } = button.dataset;
       button.setAttribute("aria-pressed", String(name === look));
       //: Each preview is drawn from the numbers its press sets.
-      button.style.setProperty("--look-pane", `${GLASS_LOOKS[name]["glass-opacity"]}%`);
-      button.style.setProperty("--look-blur", `${GLASS_LOOKS[name]["glass-blur"]}px`);
+      button.style.setProperty("--glass-opacity", String(GLASS_LOOKS[name]["glass-opacity"] / 100));
+      button.style.setProperty("--glass-blur", `${GLASS_LOOKS[name]["glass-blur"]}px`);
     }
     //: No shine is the strength at 0, one dial where there were a switch and a dial.
     const shown = {

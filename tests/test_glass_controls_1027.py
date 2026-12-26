@@ -117,3 +117,9 @@ def test_the_chosen_lens_is_the_accent_its_words_were_made_for():
     assert "var(--accent-surface) 94%" in lens
     assert "#settings-nav" not in css, "its words are dark: it keeps its soft ground"
     assert "&:not([data-flat]) #tab-bar" in css
+
+
+def test_a_search_box_is_one_piece_of_glass_not_a_box_in_a_box() -> None:
+    """`.search-field` draws the box; glass on its input drew a second, smaller one inside it."""
+    css = (Path(__file__).resolve().parent.parent / "frontend/css/glass-controls-lazy.css").read_text(encoding="utf-8")
+    assert ".search-field-input" not in css and ".search-field)" in css

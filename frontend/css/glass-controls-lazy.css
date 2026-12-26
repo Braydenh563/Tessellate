@@ -7,7 +7,7 @@
    inside the one guard, so with glass off, Performance mode or high contrast nothing here matches. */
 :root:not([data-glass="off"])[data-glass-controls="on"]:not([data-contrast="on"]) {
   /* The neutral controls: a ghost button with words or a glyph, a drop-down, a search box. */
-  & :where(button.ghost:not(.quiet, .place-link, .disclosure-row, .status-item, .dialog-head button, [aria-haspopup="menu"]), .select-opener, .chip-interactive, button.chip, .search-field-input) {
+  & :where(button.ghost:not(.quiet, .place-link, .disclosure-row, .status-item, .dialog-head button, [aria-haspopup="menu"]), .select-opener, .chip-interactive, button.chip, .search-field) {
     border: 1px solid var(--divider);
     background: color-mix(in srgb, var(--card) 80%, transparent);
     box-shadow:

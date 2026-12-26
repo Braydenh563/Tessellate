@@ -747,28 +747,73 @@
    sharp where it is bare and softened by the blur behind the pane, which covers it as much as its opacity says. Two
    gradients, no `backdrop-filter`: the preview costs nothing on a machine that has the glass off. */
 #glass-looks {
-  grid-template-columns: repeat(auto-fit, minmax(7rem, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr));
   width: 100%;
   margin: 0;
 }
-.glass-preview {
-  background: radial-gradient(circle at 60% 50%, var(--accent) 1rem, transparent calc(1rem + 1px)),
-    color-mix(in srgb, var(--accent) 30%, var(--modal-bg-opaque));
+/* Each card is the material itself over one colourful scrap: the pane's own fill, rim and blur, the scrap behind it
+   smeared as far as that kind blurs. A `filter` on a copy of the scrap, not `backdrop-filter`: four more live blur layers
+   would be spent on a picture (settings-appearance.js gives each card its two dials). */
+.theme-preview.glass-preview {
+  position: relative;
+  height: auto;
+  aspect-ratio: 4 / 3;
 }
-.glass-preview::before {
+/* The scrap, on the card and again behind each pane. */
+.theme-preview.glass-preview,
+.glass-demo::before {
+  background: repeating-linear-gradient(115deg, transparent 0 9px, var(--ink) 9px 12px),
+    conic-gradient(from 40deg at 45% 55%, var(--error), var(--warn), var(--ok), var(--accent), var(--error));
+}
+.glass-preview::before,
+.glass-preview::after {
   display: none;
 }
-.glass-preview::after {
-  inset: 0 40% 0 0;
-  width: auto;
-  height: auto;
-  border: 0;
-  border-inline-end: 1px solid var(--border);
-  border-radius: 0;
-  background:
-    linear-gradient(color-mix(in srgb, var(--modal-bg-opaque) calc(var(--look-pane) * 0.8), transparent)),
-    radial-gradient(circle at 100% 50%, var(--accent) calc(1rem - var(--look-blur) / 2), transparent calc(1rem + var(--look-blur) / 2)),
-    color-mix(in srgb, var(--accent) 30%, var(--modal-bg-opaque));
+.glass-demo {
+  position: absolute;
+  inset: var(--space-3);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: flex-start;
+  gap: var(--space-2);
+  padding-inline: var(--space-3);
+  overflow: hidden;
+  isolation: isolate;
+  border-radius: var(--radius-sm);
+  color: var(--ink);
+}
+.glass-demo::before,
+.glass-demo::after {
+  content: "";
+  position: absolute;
+  z-index: -2;
+  inset: calc(-1 * var(--space-3));
+  filter: blur(calc(var(--glass-blur) * 0.45));
+}
+.glass-demo[data-glass-kind="frosted"]::before {
+  filter: blur(calc(var(--glass-blur) * 0.6)) saturate(112%);
+}
+/* The pane's fill over its plate, as the app lays them; the plate keeps the words readable on the clearest. */
+.glass-demo::after {
+  z-index: -1;
+  inset: 0;
+  border-radius: inherit;
+  background: color-mix(in srgb, var(--pane-fill) calc(30% + 62% * var(--glass-opacity)), transparent);
+  box-shadow: var(--glass-rim);
+  filter: none;
+}
+.glass-demo-line {
+  font-size: var(--text-sm);
+  font-weight: 600;
+  text-shadow: 0 0 0.4em var(--modal-bg-opaque);
+}
+.glass-demo-btn {
+  padding: var(--space-1) var(--space-3);
+  border-radius: var(--radius-sm);
+  background: var(--accent-surface);
+  color: var(--on-accent);
+  font-size: var(--text-sm);
 }
 .disabled-row {
   pointer-events: none;
@@ -877,10 +922,19 @@
     radial-gradient(9rem 7rem at 22% 30%, var(--accent), transparent 70%),
     radial-gradient(10rem 8rem at 80% 75%, var(--ok), transparent 70%);
 }
+.glass-sample-controls {
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin-block-start: var(--space-2);
+}
+.glass-fine > summary {
+  list-style: none;
+  margin-block: var(--space-2);
+}
 .glass-sample > .card.glass-sample-card {
   display: grid;
   gap: var(--space-1);
-  inline-size: min(18rem, 80%);
+  inline-size: min(26rem, 92%);
   margin: 0;
   padding: var(--space-4);
 }
@@ -1647,7 +1701,7 @@
 }
 #settings-appearance .settings-group > p:nth-child(2),
 #settings-appearance .settings-group > summary + .setting-label,
-#settings-appearance .settings-group > summary + .help-body.hidden + .glass-sample,
+#settings-appearance .settings-group > summary + .help-body.hidden + #glass-perf-hint,
 #settings-appearance .settings-group > summary + .help-body.hidden + .screensaver-room,
 #settings-appearance .settings-group > summary + .fold-help-wrap,
 #settings-appearance .advanced-css > summary {

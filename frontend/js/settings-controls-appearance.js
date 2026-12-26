@@ -227,6 +227,15 @@
       const name = event.target.closest("button")?.dataset.glassLook;
       if (name) glassLookSet(name);
     });
+    //: The sample's two tabs only shows how a chosen one looks.
+    $("glass-sample-tabs").addEventListener("click", (event) => {
+      const pressed = event.target.closest("button");
+      if (!pressed) return;
+      for (const button of event.currentTarget.children) {
+        button.classList.toggle("active", button === pressed);
+        button.setAttribute("aria-selected", String(button === pressed));
+      }
+    });
     $("glass-perf-off").addEventListener("click", () => {
       $("perf-mode").value = "off";
       $("perf-mode").dispatchEvent(new Event("change", { bubbles: true }));

@@ -2272,13 +2272,6 @@
                 </ul>
               </div>
 
-              <div class="glass-sample" id="glass-sample" aria-hidden="true">
-                <div class="card glass-sample-card">
-                  <strong>How panels look</strong>
-                  <small class="muted">Quiet words, like dates and hints.</small>
-                </div>
-              </div>
-
               <p class="muted hint-inline hidden" id="glass-perf-hint">Performance mode is on, so panels are solid.
                 <button type="button" class="linklike" id="glass-perf-off">Turn it off</button></p>
 
@@ -2296,58 +2289,26 @@
                   <small class="muted">Sets opacity and blur. Change either for your own.</small>
                 </div>
                 <div class="theme-grid" id="glass-looks" role="group" aria-label="Kind of glass">
-                  <button type="button" class="theme-card" data-glass-look="thick"><span class="theme-preview glass-preview" aria-hidden="true"></span><span class="theme-card-name">Thick</span></button>
-                  <button type="button" class="theme-card" data-glass-look="frosted"><span class="theme-preview glass-preview" aria-hidden="true"></span><span class="theme-card-name">Frosted</span></button>
-                  <button type="button" class="theme-card" data-glass-look="light"><span class="theme-preview glass-preview" aria-hidden="true"></span><span class="theme-card-name">Light</span></button>
-                  <button type="button" class="theme-card" data-glass-look="clear"><span class="theme-preview glass-preview" aria-hidden="true"></span><span class="theme-card-name">Clear</span></button>
+                  <button type="button" class="theme-card" data-glass-look="thick"><span class="theme-preview glass-preview" aria-hidden="true"><span class="glass-demo" data-glass-kind="thick"><span class="glass-demo-line">Aa notes</span><span class="glass-demo-btn">Save</span></span></span><span class="theme-card-name">Thick</span></button>
+                  <button type="button" class="theme-card" data-glass-look="frosted"><span class="theme-preview glass-preview" aria-hidden="true"><span class="glass-demo" data-glass-kind="frosted"><span class="glass-demo-line">Aa notes</span><span class="glass-demo-btn">Save</span></span></span><span class="theme-card-name">Frosted</span></button>
+                  <button type="button" class="theme-card" data-glass-look="light"><span class="theme-preview glass-preview" aria-hidden="true"><span class="glass-demo" data-glass-kind="light"><span class="glass-demo-line">Aa notes</span><span class="glass-demo-btn">Save</span></span></span><span class="theme-card-name">Light</span></button>
+                  <button type="button" class="theme-card" data-glass-look="clear"><span class="theme-preview glass-preview" aria-hidden="true"><span class="glass-demo" data-glass-kind="clear"><span class="glass-demo-line">Aa notes</span><span class="glass-demo-btn">Save</span></span></span><span class="theme-card-name">Clear</span></button>
                 </div>
               </div>
 
-              <div class="setting-row" id="glass-opacity-row">
-                <div class="setting-label">
-                  <span>Opacity</span>
-                  <small class="muted">Lower lets more of the background through.</small>
-                </div>
-                <div class="row setting-control">
-                  <input id="glass-opacity" type="range" min="0" max="100" value="100"
-                    aria-label="Glass opacity">
-                  <span class="slider-value" id="glass-opacity-value">100%</span>
-                </div>
-              </div>
-
-              <div class="setting-row" id="glass-blur-row">
-                <div class="setting-label">
-                  <span>Blur</span>
-                  <small class="muted">Higher is more frosted.</small>
-                </div>
-                <div class="row setting-control">
-                  <input id="glass-blur" type="range" min="0" max="30" value="14"
-                    aria-label="Glass blur">
-                  <span class="slider-value" id="glass-blur-value">14px</span>
-                </div>
-              </div>
-
-              <div class="setting-row" id="glass-sheen-strength-row">
-                <div class="setting-label">
-                  <span>Shine</span>
-                  <small class="muted">The light along the top edge. 0% is none.</small>
-                </div>
-                <div class="row setting-control">
-                  <input id="glass-sheen-strength" type="range" min="0" max="100" value="0"
-                    aria-label="Glass shine">
-                  <span class="slider-value" id="glass-sheen-strength-value">0%</span>
-                </div>
-              </div>
-
-              <div class="setting-row" id="glass-bg-row">
-                <div class="setting-label">
-                  <span>Background intensity</span>
-                  <small class="muted">How bright the animated background is.</small>
-                </div>
-                <div class="row setting-control">
-                  <input id="glass-bg" type="range" min="20" max="100" value="45"
-                    aria-label="Background intensity behind the glass">
-                  <span class="slider-value" id="glass-bg-value">45%</span>
+              <div class="glass-sample" id="glass-sample" role="group" aria-label="A sample of this glass">
+                <div class="card glass-sample-card">
+                  <strong>How panels look</strong>
+                  <small class="muted">Quiet words, like dates and hints.</small>
+                  <div class="row glass-sample-controls">
+                    <button type="button">Button</button>
+                    <button type="button" class="ghost">Quiet one</button>
+                    <div class="tabs-line popup-kinds" id="glass-sample-tabs" role="tablist" aria-label="Sample choice">
+                      <button type="button" role="tab" class="active" aria-selected="true">One</button>
+                      <button type="button" role="tab" aria-selected="false">Two</button>
+                    </div>
+                    <input type="checkbox" role="switch" aria-label="Sample tick box" checked>
+                  </div>
                 </div>
               </div>
 
@@ -2355,9 +2316,60 @@
                 <input type="checkbox" id="glass-controls-toggle">
                 <span>
                   Glass controls
-                  <small class="muted">Icon buttons in the same glass.</small>
+                  <small class="muted">Buttons, switches, search boxes and tabs in the same glass.</small>
                 </span>
               </label>
+
+              <details class="glass-fine" id="glass-fine">
+                <summary class="disclosure-row">Fine tune</summary>
+                <div class="setting-row" id="glass-opacity-row">
+                  <div class="setting-label">
+                    <span>Opacity</span>
+                    <small class="muted">Lower lets more of the background through.</small>
+                  </div>
+                  <div class="row setting-control">
+                    <input id="glass-opacity" type="range" min="0" max="100" value="100"
+                      aria-label="Glass opacity">
+                    <span class="slider-value" id="glass-opacity-value">100%</span>
+                  </div>
+                </div>
+
+                <div class="setting-row" id="glass-blur-row">
+                  <div class="setting-label">
+                    <span>Blur</span>
+                    <small class="muted">Higher is more frosted.</small>
+                  </div>
+                  <div class="row setting-control">
+                    <input id="glass-blur" type="range" min="0" max="30" value="14"
+                      aria-label="Glass blur">
+                    <span class="slider-value" id="glass-blur-value">14px</span>
+                  </div>
+                </div>
+
+                <div class="setting-row" id="glass-sheen-strength-row">
+                  <div class="setting-label">
+                    <span>Shine</span>
+                    <small class="muted">The light along the top edge. 0% is none.</small>
+                  </div>
+                  <div class="row setting-control">
+                    <input id="glass-sheen-strength" type="range" min="0" max="100" value="0"
+                      aria-label="Glass shine">
+                    <span class="slider-value" id="glass-sheen-strength-value">0%</span>
+                  </div>
+                </div>
+
+                <div class="setting-row" id="glass-bg-row">
+                  <div class="setting-label">
+                    <span>Background intensity</span>
+                    <small class="muted">How bright the animated background is.</small>
+                  </div>
+                  <div class="row setting-control">
+                    <input id="glass-bg" type="range" min="20" max="100" value="45"
+                      aria-label="Background intensity behind the glass">
+                    <span class="slider-value" id="glass-bg-value">45%</span>
+                  </div>
+                </div>
+              </details>
             </details>
             </div>
 

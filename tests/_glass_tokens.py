@@ -27,7 +27,7 @@ def _rules():
         for block in re.findall(r"(?m)^" + re.escape(selector) + r" \{\n(.*?)^\}", shell, re.S):
             out.append((selector, block))
     material = _strip((CSS / "glass-material-lazy.css").read_text(encoding="utf-8"))
-    out += re.findall(r'(?m)^(:root(?:\[data-[a-z-]+="[a-z]+"\])*(?::not\([^)]*\))*) \{\n(.*?)^\}', material, re.S)
+    out += re.findall(r'(?m)^(:root(?:\[data-[a-z-]+="[a-z]+"\])*(?::not\([^)]*\))*)(?:,\n\.[^{}]*?|,\n:root[^{}]*?\.glass-demo[^{}]*?)? \{\n(.*?)^\}', material, re.S)
     return out
 
 
