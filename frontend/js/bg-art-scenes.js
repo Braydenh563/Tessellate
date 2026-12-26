@@ -143,12 +143,15 @@
     return Object.assign(passes, { to: passes.dark ? 0 : 255 });
   };
 
-  //: The layer at the strength asked for, and the curve for what it shows (`pictures`, as bytes).
-  function toneFor(layer, pictures) {
+  //: The layer at the strength asked for: only once what it shows has been through its curve.
+  function reveal(layer) {
+    layer.style.removeProperty("opacity"); // the sheet's own
+    layer.dataset.read = "1";
+  }
+  //: The curve for what a layer shows (`pictures`, as bytes).
+  function toneFor(pictures) {
     const most = strength();
     const [words, pages] = [deeper(), coloursOf("--page")];
-    layer.style.removeProperty("opacity"); // the sheet's own: the strength asked for
-    layer.dataset.read = "1";
     return curve(limit(pages, words, most), rangeOf(pictures), pages[0][0] * 0.3 + pages[0][1] * 0.59 + pages[0][2] * 0.11);
   }
   //: The curve as a filter, for what is not drawn on the card: `url(...)`, in the layer it is for.
@@ -346,7 +349,7 @@
       scene?.alone(on);
     });
     const hooks = {
-      seen: (data) => (gone ? null : toneFor(layer, [data])),
+      seen: (data) => (gone ? null : toneFor([data])),
       flat: (stops) => { layer.style.filter = stops ? filterOf(layer, stops) : "none"; },
     };
     layer.style.opacity = "0";
@@ -358,7 +361,9 @@
       if (gone) made?.stop();
       if (gone || !made) return gone;
       scene = made;
-      return (await made.ready) !== false;
+      if ((await made.ready) === false) return false;
+      if (!gone) reveal(layer);
+      return true;
     };
     const ready = (async () => {
       if (!(await up(apart))) await up(here);
@@ -386,7 +391,8 @@
     let [it, gone, awake, alone] = [null, false, true, false];
     //: What it has just painted, put through the curve once, there and then: nothing is left to do when it is shown.
     const tone = (canvases) => {
-      const stops = toneFor(layer, canvases.map(bytesOf));
+      const stops = toneFor(canvases.map(bytesOf));
+      reveal(layer); // painted through it below, before the next frame
       if (alone) return "none";
       const filter = filterOf(layer, stops, true);
       for (const el of canvases) {

@@ -578,6 +578,7 @@ HELP_TOPICS: list[dict] = [
             "- Longer ones stay with the chat model. This needs two or more chat models and a utility model.\n"
             "- A model you pick for a feature, or with Regenerate with, always wins.\n"
             "## The No model connected banner\n- It sits above Ask, Chat and the writing desk, and Atlas still answers from your notes.\n"
+            "- Its close button hides it until a new session.\n"
             "- Under Model backend, Hide the \"No model connected\" notices hides it for good, saved on this device.\n"
             "- Or use the arrow beside Connect a model: Hide these popups, then Show them again in the toast."
         ),

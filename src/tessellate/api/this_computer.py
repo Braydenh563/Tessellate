@@ -15,6 +15,7 @@ a backup. Those wait for someone at this computer.
 from __future__ import annotations
 
 import ipaddress
+import os
 import re
 import sys
 from pathlib import Path
@@ -33,9 +34,32 @@ Said = TypeVar("Said")
 REFUSAL = "Not available on this device. Do it on the computer Tessellate runs on."
 
 
+def marked_by_a_filter(request: Request) -> bool:
+    """A page of this computer that a program on it (a VPN, a web shield, an extension) marked as passed on.
+
+    Such a program connects from loopback and names this computer's own address in `X-Forwarded-For`; uvicorn then
+    gives that address, with port 0, as the caller, so the owner's own PC waited for itself (2026-12-26). A tunnel or
+    proxy adds the address of whoever is asking, so every address named must be this computer's, and nothing else be
+    said. With `FORWARDED_ALLOW_IPS` a real proxy is set up, and its word stands.
+    """
+    said = [name for name in netbind.FORWARDING_HEADERS if name in request.headers]
+    if not said or not set(said) <= {netbind.FORWARDED_FOR, "x-real-ip"} or os.environ.get("FORWARDED_ALLOW_IPS"):
+        return False
+    if request.client is None or not (netbind.is_loopback(request.client.host) or request.client.port == 0):
+        return False
+    named = [one.strip() for name in said for line in request.headers.getlist(name) for one in line.split(",")]
+    try:
+        mine = {ipaddress.ip_address(one.strip("[]").split("%", 1)[0]) for one in netbind.lan_addresses(include_v6=True)}
+        return all(netbind.is_loopback(one) or ipaddress.ip_address(one) in mine for one in named)
+    except (ValueError, OSError):
+        return False
+
+
 def is_another_device(request: Request) -> bool:
     """A connection from anywhere but this machine. A real socket always has
     an IP; a test transport's placeholder name ("testclient") is local."""
+    if marked_by_a_filter(request):
+        return False
     host = ((request.client.host if request.client else "") or "").split("%", 1)[0]
     if any(name in request.headers for name in netbind.FORWARDING_HEADERS):
         return True

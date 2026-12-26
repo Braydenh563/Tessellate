@@ -126,12 +126,15 @@ async function choices(page) {
   for (let i = 0; i < 2; i += 1) out.shuffle.push(await turn('switch'));
   //: And another one now, with the timer off and on: never the one already up, and the timer keeps its pace.
   out.another_now = [];
+  //: The picks are given: five by chance left one of the three out in one run of sixteen.
+  await page.evaluate(() => { window.realChance = Math.random; });
   for (const timer of ['never', 'quarter']) {
     await page.evaluate((timer) => { prefs.set('bg-turn', timer); prefs.set('bg-mix', 'moon year faces'); startBgArt(); }, timer); await wait(300);
     const shown = [await page.evaluate(() => startBgArt.style)];
-    for (let i = 0; i < 5; i += 1) shown.push((await turn('next'))[2]);
+    for (let i = 0; i < 5; i += 1) { await page.evaluate((v) => { Math.random = () => v; }, [0.1, 0.1, 0.9, 0.1, 0.9][i]); shown.push((await turn('next'))[2]); }
     out.another_now.push([await pref('bg-turn'), shown]);
   }
+  await page.evaluate(() => { Math.random = window.realChance; });
   //: One fades into the next: both are up for the while it takes, and only one afterwards.
   await page.evaluate(() => { prefs.set('bg-turn', 'never'); prefs.set('bg-style', 'waves'); startBgArt(); }); await wait(1500);
   out.fade = await page.evaluate(async () => {
