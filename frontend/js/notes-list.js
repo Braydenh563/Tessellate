@@ -1758,6 +1758,8 @@ function renderWindowed(list, items, buildItem, { keep, afterChunk, settled, gro
     },
     stays: (li) => li.contains(document.activeElement) || Number(li.dataset.id) === appState.get("note")
       || li.matches(':has(textarea, details[open], [contenteditable="true"], .action-menu:not(.hidden))'),
+    //: Scrolled down, or in the gallery's columns, it keeps what it had.
+    lead: () => (notesViewMode === "gallery" || scrollEdgeLastState.get(notesScroller(list)) ? Infinity : windowRows.firstScreenful(notesViewMode, innerWidth, innerHeight, NOTE_WINDOW.first)),
     //: Every row the window builds or folds back is placed again in the Cards gallery (notes-list-view-late.js).
     onFill: (li) => {
       entryCardControls(li, li.tabIndex === 0);
@@ -1772,7 +1774,7 @@ function renderWindowed(list, items, buildItem, { keep, afterChunk, settled, gro
   noteWindow.fill = win.fill;
   //: A redraw builds the rows built before it, the note jumped to or edited, or the first screenful.
   const first = windowRows.firstScreenful(notesViewMode, innerWidth, innerHeight, NOTE_WINDOW.first);
-  win.add(list, items, (item, i) => (keep.size ? keep.has(item[0].id) : i < first));
+  win.add(list, items, (item, i) => (keep.lead && i < first) || keep.has(item[0].id));
   noteWindow.masonry?.changed();
   afterChunk?.();
 }

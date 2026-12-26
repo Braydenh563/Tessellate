@@ -322,6 +322,7 @@
       return shells;
     }
     function rowFor(key) {
+      ahead?.show(Infinity); //: a row to go to is there to go to
       const el = els.get(key);
       if (el?.isConnected) return el;
       const run = rowWindowRunHolding(o, runs, info, key);
@@ -343,6 +344,7 @@
       o.onFill?.(li);
       return li;
     }
+    let ahead = null; //: the rows held back while the list is hidden (`windowRows.lead`, notes-list-view-late.js)
     const queue = rowWindowQueue(runs, fill, () => off, o.batch);
     const queued = queue.shells;
     function settle() {
@@ -366,6 +368,8 @@
       : owned.delete(list));
     const observer = new IntersectionObserver((seen) => {
       if (off) return;
+      if (o.lead && root && !seen.at(-1).boundingClientRect.width && !root.checkVisibility()) return (ahead ||= windowRows.lead?.(info, o.stays))?.hide(live, o.lead());
+      ahead?.wake();
       for (const entry of seen) {
         const { target, isIntersecting } = entry;
         const at = info.get(target);

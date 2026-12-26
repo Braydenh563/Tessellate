@@ -90,6 +90,26 @@ function propQuery(key, value) {
   return `prop:${key}=${/[\s=<>!]/.test(v) ? `"${v}"` : v}`;
 }
 
+//: **A list left at its top comes back as a first draw** (`o.lead()`: how many rows to show): hidden with every row the
+//: window had built, 15 cards where 8 fit, its next arrival styled and laid out all of them in the frame of the press.
+//: The others wait, built and in their places, and are let back two a frame once the list is seen.
+windowRows.lead = (info, stays) => {
+  const waiting = new Set();
+  function hide(live, rows) {
+    for (const li of live) {
+      if (info.get(li).i < rows || li.tabIndex === 0 || stays(li)) continue;
+      li.style.display = "none";
+      waiting.add(li);
+    }
+  }
+  function show(most) {
+    for (const li of [...waiting].slice(0, most)) (waiting.delete(li), li.style.removeProperty("display"));
+    wake();
+  }
+  const wake = () => waiting.size && afterFrames(() => show(2), 1);
+  return { hide, show, wake };
+};
+
 //: **Cards is a gallery** (L-ui-modernisation-414, the owner 2026-12-12: "like the library view or smth ... a
 //: more gallery view instead of stacked vertically"). Where the list holds two `CARD_MIN_REM` cards it becomes a
 //: grid of 1px rows and script places every child (the dashboard's spans, dashboard.js `sizeDashWidgets`): a
