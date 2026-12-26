@@ -1489,17 +1489,23 @@ def figure_up() -> bool:
     return bool(mine and user32().IsWindowVisible(mine))
 
 
+def cards() -> list:
+    """The companion's windows on show but the figure's own, which has the same title."""
+    figure = overlay_hwnd()
+    return [w for w in windows_of(title="Tessellate companion") if w[0] != figure]
+
+
 def card_away() -> None:
-    """No window of the companion's but the figure: the quick panel (the same title) is made hidden, and may be seen for a moment as it is."""
+    """No window of the companion's but the figure: the quick panel is made hidden, and may be seen for a moment as it is."""
 
     def gone() -> bool:
-        return not windows_of(title="Tessellate companion")
+        return not cards()
 
     try:
         wait_for(gone, 15, "the card or panel hidden")
     except AssertionError as error:
         shot("companion-card-left")
-        raise AssertionError(f"{error}; {windows_of(title='Tessellate companion')}") from None
+        raise AssertionError(f"{error}; {cards()}") from None
 
 
 def check_companion_one() -> str:
@@ -1523,17 +1529,23 @@ def check_companion_one() -> str:
         for _ in range(6):
             time.sleep(2)
             need(figure_up(), "the figure went away")
-            need(not windows_of(title="Tessellate companion"), "the card is up beside the figure")
+            need(not cards(), "the card is up beside the figure")
         box = rect_of(overlay_hwnd())
         shot("companion-one", (box[0] - 60, box[1] - 60, box[2] + 60, box[3] + 60))
         need(float(drew[2]) <= 15, f"the frames took {drew[2]} s")
+    OWN_LOOK.append(data)
     return f"{drew[1]} frames of your own look drawn in {drew[2]} s; one figure for 12 s, no card"
 
 
+#: The data folder in which `check_companion_one` drew a companion of your own.
+OWN_LOOK: list[Path] = []
+
+
 def check_companion_late() -> str:
-    """A start slower than the 10 s wait: the figure is taken when it comes, and no card is left behind (L-general-778)."""
+    """A start slower than the 10 s wait: the figure is taken when it comes, in your own look, and no card is left behind (L-general-778)."""
     port = 8786
-    data = data_folder(console_view_intro_seen=True, update_choice_made=True, desktop_companion=True, close_to_tray=False)
+    need(OWN_LOOK, "run companion-one first: this starts from the look it drew")
+    data = OWN_LOOK[-1]
     with driven(data, port, "late") as (window, _, ask):
         user32().ShowWindow(window[0], 6)
         wait_for(figure_up, 90, "the late figure")
@@ -1542,8 +1554,9 @@ def check_companion_late() -> str:
         said = json.dumps(ask("/logs?limit=500"))
         need("still waiting for it" in said, "the start was not late, so this proves nothing")
         need("setup failed" not in said, "the late window failed to set up")
+        need(re.search(r"overlay: ready, look=c-", said), "the late figure is not your own companion")
         shot("companion-late")
-    return "a start 12 s late: the figure came, one window, no card left"
+    return "a start 12 s late: the figure came in your own companion's look, one window, no card left"
 
 
 def toast_press(name: str, seconds: int) -> str:
@@ -1557,9 +1570,24 @@ def toast_press(name: str, seconds: int) -> str:
         f" foreach ($b in $in) {{ if ($b.Current.Name -ne '{name}') {{ continue }}; $p = $null;"
         " if ($b.TryGetCurrentPattern([System.Windows.Automation.InvokePattern]::Pattern, [ref]$p)) { $p.Invoke(); 'pressed'; exit }"
         " if ($b.TryGetCurrentPattern([System.Windows.Automation.TogglePattern]::Pattern, [ref]$p)) { $p.Toggle(); 'pressed'; exit } } }"
-        " Start-Sleep -Milliseconds 300 }; 'saw: ' + ($saw -join ' / ')"
+        " Start-Sleep -Milliseconds 300 }; 'saw: ' + ($saw -join ' / ') + '; windows: ' + (@($a::RootElement.FindAll('Children', $all) | ForEach-Object { $_.Current.Name }) -join ' / ')"
     )
     return subprocess.run(["powershell", "-NoProfile", "-Command", script], capture_output=True, text=True, timeout=seconds + 60).stdout.strip()
+
+
+def toast_by_hand() -> str:
+    """The app's own notification command, run here: what it answers or says is wrong within 10 s."""
+    from tessellate.core import reminder_notifier as rn
+
+    argv, extra, _ = rn.build_command("powershell", "Reminder", "By hand", with_actions=True)
+    proc = subprocess.Popen(argv, env={**os.environ, **extra}, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)
+    try:
+        out, wrong = proc.communicate(timeout=10)
+    except subprocess.TimeoutExpired:
+        shot("toast-by-hand")
+        proc.kill()
+        return "still listening after 10 s, so it was posted"
+    return f"ended with {proc.returncode}: {out.strip()} {' '.join(wrong.split())[:500]}"
 
 
 def notification_centre() -> None:
@@ -1592,6 +1620,8 @@ def check_reminder_toast() -> str:
         notification_centre()
         shot("toast-centre")
         got = toast_press("Done", 20)
+        if got != "pressed":
+            got += "; announced " + "".join(p.read_text(encoding="utf-8") for p in data.glob("*notif*"))[:300] + "; posted by hand: " + toast_by_hand()
         need(got == "pressed", f"no Done in the notification centre (Do not disturb: {quiet}); {got}")
         wait_for(lambda: done(later), 20, "Done in the notification centre marking the reminder done")
         notification_centre()

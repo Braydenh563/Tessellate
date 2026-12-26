@@ -337,3 +337,15 @@ def test_a_faded_banner_is_still_listened_to():
     assert loop.index("Wait-Event -Timeout $left") < loop.index("Remove-Event") < loop.index("mmAct")
     assert "-in 'UserCanceled', 'ApplicationHidden') { break }" in loop
     assert loop.count("{") == loop.count("}") and str(rn.ACTION_WAIT_S) in script
+
+
+def test_a_notification_that_could_not_be_shown_is_in_the_log(tmp_path, caplog):
+    """The command's error went to DEVNULL: a reminder that never showed left no word anywhere."""
+    import sys
+
+    notifier = rn.ReminderNotifier(rn.FiredStore(tmp_path / rn.STORE_NAME), "powershell")
+    notifier._listen([sys.executable, "-c", "import sys; print('no such app', file=sys.stderr); sys.exit(1)"], {}, 1)
+    notifier.listening[0][0].wait(timeout=30)
+    with caplog.at_level("WARNING"):
+        notifier.collect()
+    assert "the reminder notification did not show: no such app" in caplog.text and notifier.listening == []

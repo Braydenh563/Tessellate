@@ -466,7 +466,7 @@ class ReminderNotifier:
     def _listen(self, argv: list[str], extra: dict[str, str], reminder_id: int | None) -> None:
         try:
             proc = subprocess.Popen(  # noqa: S603  # argv is built by build_command, never from a shell string
-                argv, env={**os.environ, **extra}, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL,
+                argv, env={**os.environ, **extra}, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
                 text=True, creationflags=NO_WINDOW,
             )
         except (OSError, subprocess.SubprocessError) as exc:
@@ -482,16 +482,16 @@ class ReminderNotifier:
             if proc.poll() is None and time.monotonic() < give_up:
                 waiting.append((proc, give_up, reminder_id))
                 continue
-            if proc.poll() is None:
+            gave_up = proc.poll() is None
+            if gave_up:
                 proc.kill()
             try:
-                answer = (proc.stdout.read() if proc.stdout else "").strip().splitlines()
-            except (OSError, ValueError):
-                answer = []
-            finally:
-                if proc.stdout:
-                    proc.stdout.close()
-                proc.wait()
+                out, wrong = proc.communicate(timeout=5)
+            except (OSError, ValueError, subprocess.SubprocessError):
+                out, wrong = "", ""
+            if proc.returncode and not gave_up:  # it showed nothing, and nobody would know
+                logger.warning("the reminder notification did not show: %s", " ".join((wrong or "").split())[:300] or f"exit {proc.returncode}")
+            answer = (out or "").strip().splitlines()
             self.answer(answer[-1] if answer else "", reminder_id)
         self.listening = waiting
 

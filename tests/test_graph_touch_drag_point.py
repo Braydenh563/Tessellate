@@ -56,3 +56,15 @@ def test_a_drag_event_over_a_touch_gives_the_finger_point():
 @pytest.mark.skipif(NODE is None, reason="node is not installed")
 def test_a_mouse_event_is_unchanged():
     assert _run("{ type: 'mousedown', clientX: 15, clientY: 25 }") == [5, 5]
+
+
+def test_fingers_work_on_a_touch_screen_connected_after_the_app_opened():
+    """d3's default `touchable` asks the element it binds to: with no touch screen at load it never listened for a finger, so the
+    graph would not pinch (L-world-class-1018; measured by scratchpad/ui-sweeps/latetouch.js: 0.49 to 0.49, now 0.49 to 1.91)."""
+    from pathlib import Path
+
+    root = Path(__file__).resolve().parents[1] / "frontend"
+    assert '"ontouchstart"in this' in (root / "vendor" / "d3.v7.min.js").read_text(encoding="utf-8")
+    entries = (root / "js" / "lazy-entries.js").read_text(encoding="utf-8")
+    line = 'if (!("ontouchstart" in Element.prototype)) Element.prototype.ontouchstart = null;'
+    assert entries.index(line) < entries.index("/vendor/d3.v7.min.js"), "said before d3 is fetched"

@@ -2,6 +2,9 @@
 // 2026-10-12 (the gzip budget), registered here because app.js is at its own
 // cap. Loads straight after app.js: later scripts name these functions at
 // load (a widget table's `render`, a listener), so the stand-ins must exist.
+//: d3 listens for fingers only where an element has `ontouchstart` or the browser counted a touch screen as it binds: one
+//: plugged in later, or a remote session, tapped and scrolled but could not pinch the graph or drag on a board (L-world-class-1018).
+if (!("ontouchstart" in Element.prototype)) Element.prototype.ontouchstart = null;
 Object.assign(LAZY_MODULES, {
   //: Groups of notes gathered by hand, and a note's further categories: see note-groups.js.
   noteGroups: ["/js/phone-shell-late.js", "/js/note-groups.js"],
