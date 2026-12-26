@@ -12,15 +12,15 @@ from __future__ import annotations
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from tessellate.core import media_gc
+from tessellate.core import backup_tidy, media_gc
 from tessellate.core.database import (
-    Attachment, Bookmark, Category, Contact, Conversation, Document, MediaUpload, Recording, Reminder, Space, impersonate_workspace,
+    Attachment, Bookmark, Category, Contact, Conversation, Document, Goal, GoalItem, MediaUpload, Recording, Reminder, Space, impersonate_workspace,
 )
-from tessellate.entry import manager, moving, private_space
+from tessellate.entry import manager, manager_private, moving, private_space
 
 KINDS = {
     "document": Document, "media": MediaUpload, "attachment": Attachment, "recording": Recording,
-    "bookmark": Bookmark, "reminder": Reminder, "contact": Contact, "chat": Conversation,
+    "bookmark": Bookmark, "reminder": Reminder, "contact": Contact, "chat": Conversation, "goal": Goal,
 }
 
 
@@ -54,6 +54,10 @@ def _pictures_of(session: Session, documents: list[Document]) -> list[MediaUploa
 
 def _with_it(session: Session, kind: str, rows: list) -> list:
     """The rows and what goes with them: a document's pages, its own pictures and its reminders."""
+    if kind == "goal" and rows:  # a step's reminder is the step's words: it goes where its goal goes
+        steps = select(GoalItem.reminder_id).where(GoalItem.goal_id.in_([g.id for g in rows]))
+        with impersonate_workspace(session, "all"):
+            return [*rows, *session.scalars(select(Reminder).where(Reminder.id.in_(steps)))]
     if kind != "document" or not rows:
         return rows
     with impersonate_workspace(session, "all"):
@@ -70,15 +74,16 @@ def _names(session: Session, rows: list) -> dict[int, str]:
         return dict(session.execute(select(Category.id, Category.name).where(Category.id.in_(ids))).all())
 
 
-def _put(session: Session, rows: list, space_id: str) -> None:
+def _put(session: Session, rows: list, space_id: str | None) -> None:
     """The rows in the space; a category goes by its name, made there when the space has none of it."""
     names = _names(session, rows)
-    with impersonate_workspace(session, space_id):
+    with impersonate_workspace(session, space_id or ""):
         for row in rows:
             name = names.get(getattr(row, "category_id", None))
             if name:
                 row.category_id = manager.get_or_create_category(session, name, space_id).id
-            row.workspace_id = space_id
+            #: Only a goal can be in no space: what goes with it goes to the default one.
+            row.workspace_id = space_id or (None if isinstance(row, Goal) else "default")
         session.flush()
 
 
@@ -93,14 +98,14 @@ def _through_the_door(session: Session, rows: list, left_private: set[int], into
     for row in leaving:
         if isinstance(row, Document):
             private_space.leave_private_space(session, row, keep_private=keep_private)
-        elif isinstance(row, Contact) and keep_private:
+        elif isinstance(row, (Contact, Goal)) and keep_private:
             row.is_private = True
     session.flush()
     private_space.unseal_rows(session, [row for row in leaving if not isinstance(row, Document)])
 
 
 def _home(row) -> str:  # noqa: ANN001
-    return row.workspace_id or "default"
+    return row.workspace_id or ("" if isinstance(row, Goal) else "default")  # a goal may be in no space
 
 
 def _where_they_were(rows: list) -> dict[str, dict[str, str]]:
@@ -112,23 +117,34 @@ def _where_they_were(rows: list) -> dict[str, dict[str, str]]:
     return before
 
 
-def to_space(session: Session, space_id: str, kind: str, ids: list[int], *, keep_private: bool = True) -> dict:
-    """Move these into one space. Answers `{"moved": n, "from": {kind: {id: old space}}, "held": n}`: `from` names
+def to_space(session: Session, space_id: str | None, kind: str, ids: list[int], *, keep_private: bool = True) -> dict:
+    """Move these into one space, or (goals only, `space_id` None) out of every space. Answers `{"moved": n, "from": {kind: {id: old space}}, "held": n}`: `from` names
     everything that went, which is what Undo sends back, and `held` how many stayed because a note or a document holds them."""
-    if session.get(Space, space_id) is None:
+    if space_id is not None and session.get(Space, space_id) is None:
         raise LookupError("That space could not be found.")
     seen = _seen(session, kind, ids)
-    asked = [row for row in seen if _home(row) != space_id]
+    asked = [row for row in seen if _home(row) != (space_id or "")]
     held = len(set(ids)) - len(seen)
     if not asked:
         return {"moved": 0, "from": {}, "held": held}
-    rows = [row for row in _with_it(session, kind, asked) if _home(row) != space_id]
+    rows = [row for row in _with_it(session, kind, asked) if _home(row) != (space_id or "")]
+    before = _where_they_were(rows)
+    said = f"{len(asked)} {kind}(s) to " + (f"the space {space_id}" if space_id else "no space")
+    _move(session, rows, space_id, said, keep_private)
+    return {"moved": len(asked), "from": before, "held": held}
+
+
+def _move(session: Session, rows: list, space_id: str | None, said: str, keep_private: bool) -> None:
+    """The rows into the space, through its door: sealed or opened as it asks."""
     private = private_space.private_space_ids(session)
     left_private = {id(row) for row in rows if row.workspace_id in private}
-    before = _where_they_were(rows)
+    into = space_id in private
     _put(session, rows, space_id)
+    if into:
+        backup_tidy.owe_scrub(session.connection())
     with impersonate_workspace(session, ""):
-        _through_the_door(session, rows, left_private, space_id in private, keep_private)
-        moving.log_placed(session, f"{len(asked)} {kind}(s) to the space {space_id}", document=[r.id for r in rows if isinstance(r, Document)])
+        _through_the_door(session, rows, left_private, into, keep_private)
+        moving.log_placed(session, said, document=[r.id for r in rows if isinstance(r, Document)])
         session.commit()
-    return {"moved": len(asked), "from": before, "held": held}
+    if into:  # what was readable a moment ago leaves no copy in the file's free pages or its log
+        manager_private.scrub_private_leftovers(session)

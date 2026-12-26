@@ -91,6 +91,12 @@ def items_of(session: Session, goal_id: int) -> list[GoalItem]:
     return list(session.scalars(select(GoalItem).where(GoalItem.goal_id == goal_id).order_by(GoalItem.id)))
 
 
+def where(session: Session, goal_id: int) -> dict:
+    """What a step's reminder is made with, so it is in the goal's space and sealed with it. Empty for a goal in none."""
+    space = get(session, goal_id).workspace_id
+    return {"workspace_id": space} if space else {}
+
+
 def get_item(session: Session, goal_id: int, item_id: int) -> GoalItem:
     item = session.get(GoalItem, item_id)
     if item is None or item.goal_id != goal_id:
@@ -109,6 +115,8 @@ def shape(goal: Goal, items: list[GoalItem]) -> dict:
     return {
         "id": goal.id,
         "title": goal.title,
+        "space": goal.workspace_id,
+        "is_private": bool(goal.is_private),
         "kind": goal.kind,
         "target_date": goal.target_date,
         "done_at": goal.done_at.isoformat() if goal.done_at else None,
@@ -171,8 +179,19 @@ def page(session: Session, kind: str | None = None, state: str = "open", limit: 
     return {"goals": [{**shape(row, by_goal[row.id]), "notes": noted.get(row.id, []), "linked": linked.get(row.id, [])} for row in rows], "counts": counts}
 
 
+#: `create`'s space when the caller names none: the one the request is in.
+HERE = object()
+
+
+def _space(session: Session, space: object) -> str | None:
+    if space is HERE:
+        current = session.info.get("workspace_id")
+        return current if current and current != "all" else None
+    return space or None
+
+
 def create(session: Session, title: str, kind: str = "goal", target_date: str = "", items: list[dict] | None = None, term: str = "", repeat: str = "",
-           period_start: str = "", history: list | None = None, restore: dict | None = None) -> Goal:
+           period_start: str = "", history: list | None = None, restore: dict | None = None, space: object = HERE) -> Goal:
     """A goal or list with its items. `items` is `[{text, done}]`. An Undo of a delete passes `delete`'s answer back (the period and
     history, the items' own ids, and `restore`: `{id, done_at, created_at, links}`), so it returns as it was, in its old place."""
     if (session.scalar(select(func.count(Goal.id))) or 0) >= MAX_GOALS:
@@ -191,7 +210,8 @@ def create(session: Session, title: str, kind: str = "goal", target_date: str = 
         return _fill(session, goal, items, repeat, period_start, history, back)
     #: Goal ids are never handed out twice (`PermanentIds`), so the old one is free unless this Undo already ran.
     old = back.get("id") if back.get("id") and find(session, back["id"]) is None else None
-    goal = Goal(id=old, title=_title(title), kind=_kind(kind), target_date=_target(target_date), term=goal_repeat.check_term(term),
+    goal = Goal(id=old, title=_title(title), kind=_kind(kind), target_date=_target(target_date), term=goal_repeat.check_term(term), 
+                workspace_id=_space(session, space), is_private=bool(back.get("is_private")),
                 done_at=_when(back.get("done_at")), created_at=_when(back.get("created_at")))
     session.add(goal)
     session.flush()

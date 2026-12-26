@@ -36,7 +36,7 @@ from sqlalchemy.orm import Session
 from sqlalchemy.orm.attributes import set_committed_value
 
 from tessellate.core import clock, sync_state
-from tessellate.core.database import Space, impersonate_workspace
+from tessellate.core.database import Goal, Space, impersonate_workspace
 from tessellate.core.database_models_more import AuditLog
 from tessellate.entry import import_spaces, manager, stay_home, sync_here
 from tessellate.entry.bin import including_binned
@@ -216,8 +216,10 @@ class _Here:
 
 
 def _space_of(row: Any) -> dict[str, str]:
-    """A goal is in no space."""
-    return {"space": row.workspace_id or import_spaces.HOME} if hasattr(row, "workspace_id") else {}
+    """"" is a goal in no space: said, so taking one out of its space travels (an older version says nothing)."""
+    if not hasattr(row, "workspace_id"):
+        return {}
+    return {"space": row.workspace_id or ("" if isinstance(row, Goal) else import_spaces.HOME)}
 
 
 def _landed(data_dir: Path, kind: Kind) -> dict[str, list]:
@@ -241,7 +243,7 @@ def _peers(data_dir: Path, kind: Kind) -> _Peers:
 def _line(session: Session, here: _Here, peers: "_Peers", i: int) -> dict[str, Any]:
     held, sid = here.held[i], here.named(i)
     came = peers.took.get(sid, {}).get(_version(held.record, held.at))
-    space = import_spaces.sent(session, held.row.workspace_id) if "space" in held.record else {}
+    space = import_spaces.sent(session, held.row.workspace_id) if held.record.get("space") else {}
     return {**held.record, **space, "sid": sid, "had": peers.had.get(sid, []), "at": iso(held.at),
             "created_at": iso(held.row.created_at), **({"as": came} if came else {})}
 
@@ -402,7 +404,7 @@ _LISTED = ("sid", "had", "at", "created_at", "as")
 
 
 def _hash(record: dict) -> str:
-    return str(record["hash"]) if "hash" in record else digest({k: v for k, v in record.items() if k not in _BESIDE})
+    return str(record["hash"]) if "hash" in record else digest({k: v for k, v in record.items() if k not in _BESIDE and (k, v) != ("space", "")})
 
 
 def _version(record: dict, at: datetime | None) -> str:
@@ -606,7 +608,10 @@ class _Apply:
     def _put(self, line: dict, values: dict[str, Any], row: Any, old: bool) -> Any:
         """The row with these values, made when there is none, and what it keeps in other tables."""
         row = row if old else self.kind.model(created_at=clock.naive_utc(when(line["created_at"])))
-        if "space" in line:
+        if self.kind.model is Goal and line.get("space", "") == "":
+            if "space" in line or not old:  # an older version says nothing: what is here stays
+                values["workspace_id"] = None
+        elif "space" in line:
             values["workspace_id"] = import_spaces.land(self.session, line)
         values.update(self.kind.placed(self.session, line, values.get("workspace_id", "")))
         values.update(self.kind.changing(row, values) if old else {})

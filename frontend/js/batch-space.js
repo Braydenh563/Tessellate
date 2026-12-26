@@ -114,7 +114,7 @@
 
   //: **Anything but a note into another space** (L-general-4617), one or a selection of one kind (`moving_things.KINDS`).
   //: The answer names everything that went, a document's pages and pictures too, so Undo sends each back where it was.
-  const THING_WORDS = { document: "document", media: "file", attachment: "file", recording: "recording", bookmark: "link", reminder: "reminder", contact: "contact", chat: "chat" };
+  const THING_WORDS = { document: "document", media: "file", attachment: "file", recording: "recording", bookmark: "link", reminder: "reminder", contact: "contact", chat: "chat", goal: "goal" };
   async function moveThingsToSpace(kind, ids, after) {
     const noun = THING_WORDS[kind];
     const space = await askSpace(ids.length === 1 ? `this ${noun}` : nounCount(ids.length, noun));
@@ -125,8 +125,8 @@
       body: JSON.stringify({ kind: what, ids: which, keep_private: keep }),
     });
     const fromPrivate = spacesCache.find((s) => s.id === activeSpaceId())?.is_private && !space.is_private;
-    //: Only a document and a contact can be private outside a private space.
-    const asks = fromPrivate && (kind === "document" || kind === "contact");
+    //: Only a document, a contact and a goal can be private outside a private space.
+    const asks = fromPrivate && ["document", "contact", "goal"].includes(kind);
     const keep = asks ? await privateSpaces("askKeep", ids.length === 1 ? `this ${noun}` : `these ${noun}s`) : true;
     if (keep === null) return null;
     let moved;
@@ -147,7 +147,11 @@
     const back = () => each(async (what, rows) => {
       const groups = new Map();
       for (const [id, from] of Object.entries(rows)) groups.set(from, [...(groups.get(from) || []), Number(id)]);
-      for (const [from, group] of groups) await send(from, what, group, space.id);
+      for (const [from, group] of groups) {
+        //: "" is no space, which only a goal can be in: there is no space to move it into.
+        if (from) await send(from, what, group, space.id);
+        else for (const id of group) await apiJson(`/goals/${id}`, { method: "PATCH", headers: { "X-Workspace-ID": space.id }, body: JSON.stringify({ space: "" }) });
+      }
     });
     const again = () => each((what, rows) => send(space.id, what, Object.keys(rows).map(Number), SPACE_ALL, keep));
     await after?.();

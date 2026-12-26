@@ -53,6 +53,15 @@
     };
   }
 
+  //: A goal may be in a space or in none (L-general-8440): one in none shows in every space.
+  function spaceLines(goal) {
+    return [
+      { label: "ph:stack Move to space…", title: `Move this ${goal.kind} to one space`, run: () => moveThingsToSpace("goal", [goal.id], loadGoals) },
+      ...(goal.space ? [{ label: "ph:circle-dashed Take out of its space", title: "It then shows in every space", run: () => change(() => send(`/${goal.id}`, "PATCH", { space: "" }), "take it out") }] : []),
+      ...(goal.is_private ? [{ label: "ph:lock-open Make ordinary", title: "No longer private of its own", run: () => change(() => send(`/${goal.id}`, "PATCH", { private: false }), "make it ordinary") }] : []),
+    ];
+  }
+
   //: A repeating list's past periods (`/goals/<id>/history`), shown under its card and hidden by the same menu line.
   async function toggleHistory(goal) {
     if (goalsView.history.has(goal.id)) goalsView.history.delete(goal.id);
@@ -94,6 +103,7 @@
         goal.done_at
           ? { label: "ph:arrow-counter-clockwise Reopen", run: () => setDone(goal, false) }
           : { label: "ph:flag-checkered Finish", title: pct.total && pct.done < pct.total ? `${pct.total - pct.done} left` : "", run: () => setDone(goal, true) },
+        ...spaceLines(goal),
         { label: "ph:link Link to…", title: "A note, a document or anything you keep", run: () => linkThing(goal) },
         { label: "ph:arrow-u-up-left Referenced by", title: `What points at this ${goal.kind}`, run: () => referencedBy("goal", goal.id, goal.title) },
         { label: "ph:copy Use again", title: "A new copy with every step unticked", run: () => useAgain(goal) },
@@ -122,7 +132,7 @@
   //: template"): a new open copy with the same steps, term and repeat, every step unticked and no target day
   //: (an old day would be past). Undo deletes the copy.
   async function useAgain(goal) {
-    const make = () => send("", "POST", { title: `${goal.title} (again)`.slice(0, 200), kind: goal.kind, items: (goal.items || []).map((item) => ({ text: item.text })), term: goal.term || "", repeat: goal.repeat || "" });
+    const make = () => send("", "POST", { title: `${goal.title} (again)`.slice(0, 200), kind: goal.kind, items: (goal.items || []).map((item) => ({ text: item.text })), term: goal.term || "", repeat: goal.repeat || "", space: goal.space, is_private: goal.is_private });
     const copy = await make().catch((error) => {
       toast(error.message || voiceLine("failed", "copy that"), true);
       return null;
@@ -347,6 +357,19 @@
     });
   }
 
+  //: Said under All spaces only, as a note's card says it: inside one space it is that one, or none.
+  function spaceName(goal) {
+    return goal.space && activeSpaceId() === SPACE_ALL && spacesCache.find((space) => space.id === goal.space)?.name;
+  }
+
+  //: The space a new goal starts in: the one you are in, or none under All spaces.
+  function fillSpaces() {
+    const select = $("goal-new-space");
+    const inside = activeSpaceId() === SPACE_ALL ? "" : activeSpaceId();
+    select.replaceChildren(new Option("No space", ""), ...spacesCache.map((space) => new Option(space.name, space.id)));
+    select.value = inside;
+  }
+
   function goalCard(goal) {
     const li = document.createElement("li");
     li.className = "goal-card";
@@ -358,7 +381,7 @@
     //: A day already gone on an open goal is said, not just shown as a date.
     const late = goal.target_date && !goal.done_at && goal.target_date < new Date().toLocaleDateString("sv");
     const day = goal.target_date && evidenceSpan(late ? "goal-late" : "", late ? `Was due ${targetWords(goal.target_date)}` : `By ${targetWords(goal.target_date)}`);
-    const facts = [total ? `${done} of ${total} done` : "Nothing in it yet", day, goal.term && (goal.term === "someday" ? "Someday" : TERMS.find(([value]) => value === goal.term)[1]), goal.repeat && `Repeats ${goal.repeat}`, goal.done_at && "Finished"].filter(Boolean);
+    const facts = [total ? `${done} of ${total} done` : "Nothing in it yet", day, goal.term && (goal.term === "someday" ? "Someday" : TERMS.find(([value]) => value === goal.term)[1]), goal.repeat && `Repeats ${goal.repeat}`, goal.done_at && "Finished", spaceName(goal)].filter(Boolean);
     const bar = total ? [100, percent, `${goal.title}: ${done} of ${total} done`] : null;
     const head = listHead({ lead: icon, title: wikiLinks.words(goal.title), facts, bar, menu: goalMenu(goal) });
     const list = document.createElement("ul");
@@ -479,7 +502,7 @@
         //: Closed only once it is kept: a save that failed threw the name and its steps away with the dialog.
         if (form.dataset.saving) return;
         form.dataset.saving = "1";
-        const made = await send("", "POST", { title, kind: "goal", term: $("goal-new-term").value, target_date: $("goal-new-date").value, items }).catch((error) => {
+        const made = await send("", "POST", { title, kind: "goal", term: $("goal-new-term").value, target_date: $("goal-new-date").value, space: $("goal-new-space").value, items }).catch((error) => {
           $("goal-new-error").textContent = error.message || voiceLine("failed", "add that goal");
         });
         delete form.dataset.saving;
@@ -491,6 +514,7 @@
       });
     }
     form.reset();
+    fillSpaces();
     $("goal-new-steps").replaceChildren();
     $("goal-new-error").textContent = "";
     dialog.showModal();
