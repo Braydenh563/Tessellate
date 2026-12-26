@@ -275,7 +275,8 @@ def lazy_modules_source() -> str:
     return (
         _block(extra, "const LAZY_MODULES = {", "\n};\n")
         + "\n"
-        + _block(extra, "Object.assign(LAZY_MODULES, {", "\n});\n")
+        #: Every added block, not the first alone: a sheet named in the second was "loaded by nothing".
+        + "\n".join(re.findall(r"^Object\.assign\(LAZY_MODULES, \{.*?\n\}\);\n", extra, re.M | re.S))
         + "\n"
         + _block(builder, "Object.assign(LAZY_MODULES, {", "});\n")
         #: And lazy-entries.js's one-line rows (`LAZY_MODULES.name = [...];`) outside that block.

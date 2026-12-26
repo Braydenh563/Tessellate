@@ -156,7 +156,7 @@
   --glass-border: rgba(255, 255, 255, 0.95);
   --glass-rim: inset 0 0 0 0.5px rgba(255, 255, 255, 0.9);
   --glass-face: none;
-  --glass-shadow: 0 1px 2px rgba(31, 36, 48, 0.08), 0 6px 18px rgba(31, 36, 48, 0.07);
+  --glass-shadow: 0 1px 2px rgba(31, 36, 48, calc(0.08 * var(--shadow-low) + 0.4 * var(--shadow-t))), 0 6px 18px rgba(31, 36, 48, calc(0.07 * var(--shadow-low) + 0.4 * var(--shadow-t)));
 }
 :root[data-glass-kind="light"][data-mode="dark"]:not([data-glass="off"]):not([data-contrast="on"]),
 :root[data-mode="dark"] .glass-demo[data-glass-kind="light"] {
@@ -165,7 +165,7 @@
   --glass-filter: blur(var(--glass-blur)) saturate(185%);
   --glass-border: rgba(255, 255, 255, 0.34);
   --glass-rim: inset 0 0 0 0.5px rgba(255, 255, 255, 0.16);
-  --glass-shadow: 0 1px 2px rgba(0, 0, 0, 0.4), 0 6px 18px rgba(0, 0, 0, 0.3);
+  --glass-shadow: 0 1px 2px rgba(0, 0, 0, calc(0.4 * var(--shadow-low) + 0.4 * var(--shadow-t))), 0 6px 18px rgba(0, 0, 0, calc(0.3 * var(--shadow-low) + 0.5 * var(--shadow-t)));
 }
 
 /* Clear: no frost at all. A lens rim, lit from the upper left and shaded to the lower right; the words stand on a
@@ -245,7 +245,7 @@
   --pane-fill: color-mix(in srgb, color-mix(in srgb, var(--accent) 24%, white) calc(44% * var(--glass-opacity)), var(--card));
   --glass-face: linear-gradient(light-dark(rgba(255, 255, 255, 0.48), rgba(216, 224, 255, 0.1)), light-dark(rgba(255, 255, 255, 0.2), rgba(216, 224, 255, 0.042)) 6px, light-dark(rgba(255, 255, 255, 0.05), rgba(216, 224, 255, 0.01)) 12px, transparent 17px);
   --glass-rim:
-    inset 0 1px 0 var(--glass-highlight, rgb(255, 255, 255)),
+    inset 0 1px 0 var(--glass-highlight),
     inset 0 -2px 0 light-dark(color-mix(in srgb, var(--ink) 16%, transparent), rgba(0, 0, 0, 0.5));
 }
 :root[data-mode="dark"] .glass-demo[data-glass-kind="thick"] {

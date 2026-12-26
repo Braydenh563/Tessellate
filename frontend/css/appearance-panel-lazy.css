@@ -324,7 +324,7 @@
   clip-path: inset(50%);
   white-space: nowrap;
 }
-#appearance-panel .fold-help-wrap > .fold-echo[open] > :is(summary:not(:focus-visible) + :not(.help-body), summary:not(:focus-visible) + .help-body + *) {
+#appearance-panel .fold-help-wrap > .fold-echo[open]:not(:has(> summary:focus-visible)) > :nth-child(2 of :not(.help-body)) {
   padding-inline-end: var(--control-h-lg);
 }
 #appearance-panel .setting-check:not(.tool-picker > *) {

@@ -1934,7 +1934,7 @@ TAIL_TOPICS.extend(
                 "- They show as chips before Enter. Press one to leave it as words. With no day or time it asks.\n"
                 "- More options has a priority, a repeat (once, daily, weekly or monthly) and Quick set.\n"
                 "- Quick set: in 30 min, in 1 hour, in 3 hours, tonight 7pm, tomorrow at your usual time or 2pm, this weekend, next week.\n"
-                "- More options also has details, place, people, importance. Make it an event adds an end, and may be past. Editing one keeps its length when the start moves.\n"
+                "- More options also has details, place, people and importance. Make it an event adds an end, and may be past. Editing one keeps its length when the start moves.\n"
                 "- Events are spans on the Timeline; people link to their pages. Chat adds one too.\n"
                 "- In a wide window, the month under the form marks days with a reminder. Press a day to add, or Plan the day to fit tasks in.\n"
                 "- With five or fewer open, the last five done are listed under them.\n"

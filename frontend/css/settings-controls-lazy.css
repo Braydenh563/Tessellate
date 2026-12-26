@@ -205,7 +205,7 @@
   white-space: nowrap;
 }
 /* The group's '?' keeps its corner, and the first row under it stops short of it. */
-#settings-modal .fold-help-wrap > .fold-echo[open] > :is(summary:not(:focus-visible) + :not(.help-body), summary:not(:focus-visible) + .help-body + *) {
+#settings-modal .fold-help-wrap > .fold-echo[open]:not(:has(> summary:focus-visible)) > :nth-child(2 of :not(.help-body)) {
   padding-inline-end: var(--control-h-lg);
 }
 
