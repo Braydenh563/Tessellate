@@ -28,7 +28,7 @@ SAID = {
     "a fact confirmed": lambda: insights.confirmed_line("Golf is a hobby of yours", DAY),
     "the notes' span": lambda: notebook_stats._span_words([AT, AT + timedelta(days=9)]),
     "a repeat": lambda: recognise_repeats.rule_words("daily;UNTIL=20260521"),
-    "two reminders": lambda: recognise_reminders.two_said([{"text": "a", "due_at": AT}, {"text": "b", "due_at": AT}]),
+    "two reminders": lambda: recognise_reminders.two_said([{"text": "a", "due_at": AT}, {"text": "b", "due_at": AT}], TODAY),
     "a template": lambda: template_fill.fill("{date}", AT),
     "a calculation": lambda: utilities._day_words(DAY),
     "a reading": lambda: recognise._day_words(DAY),

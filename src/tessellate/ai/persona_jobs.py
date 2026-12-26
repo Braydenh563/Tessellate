@@ -17,10 +17,10 @@ from datetime import datetime
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
+from tessellate.ai.realise import say_day
 from tessellate.ai.reminder_private import PRIVATE_REMINDER, reminder_texts
 from tessellate.core.database import Reminder
 from tessellate.core.sentence_end import SENTENCE_END
-from tessellate.core.calendar_words import localised_days
 
 _WORD = re.compile(r"[a-z]{4,}")
 _DIGIT = re.compile(r"\d")
@@ -43,7 +43,7 @@ def next_step(session: Session, text: str, titles: Iterable[str], now: datetime)
     for row in rows:
         said = texts[row.id]
         if said != PRIVATE_REMINDER and _words(said) & mine:
-            return f"Next step: {said.strip().rstrip('.')}, due {localised_days(f'{row.due_at:%a} {row.due_at.day} {row.due_at:%b}')}."
+            return f"Next step: {said.strip().rstrip('.')}, due {say_day(row.due_at, now.date(), short=True)}."
     return None
 
 

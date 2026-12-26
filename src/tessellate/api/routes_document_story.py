@@ -21,6 +21,7 @@ import re
 from fastapi import APIRouter, Depends
 from sqlalchemy.orm import Session
 
+from tessellate.ai.realise import say_day
 from tessellate.api.routes_board_affinity import bounded_chat
 from tessellate.core import deps
 from tessellate.core.deps import get_session
@@ -157,7 +158,7 @@ def _steps(db: Session, document) -> list[dict]:
     newer = document.content or ""
     for row in document_repo.revisions(db, document.id)[:STEPS]:
         step = _step(row.content or "", newer)
-        step["when"] = row.created_at.strftime("%d %b %H:%M").lstrip("0")
+        step["when"] = f"{say_day(row.created_at, weekday=False, short=True)} {row.created_at:%H:%M}"
         steps.append(step)
         newer = row.content or ""
     steps.reverse()

@@ -11,6 +11,12 @@ below). Versioning is `0.x` while the app stabilises.
 - Chat and Ask: "When does my passport expire", "when does the warranty expire" and "when does Jo's passport expire", with nothing in the notes, say your notes do not say; one was answered from the help on reminders, one as general knowledge.
 - A very long run of the same word or mark in a question or a note is read in one pass; a few of the reading rules could take minutes over one.
 
+- A companion redrawn while it rests (the screensaver ending, on a busy machine) is let go: it no longer stays in memory, and the new figure's loops rest with it.
+- Companions: never resting over a chat message or, on a phone, over Send (it sinks behind the bar instead), and at the largest size their head is no longer cut by the window's edge.
+- A date in another year shows its year everywhere (cards, reminders, timeline, chat answers), a reminder years away says "in 4 years", and the calendar import says what came in and what was left out in whole sentences.
+- Documents: pictures that come in with an imported zip get their words and captions, as on a saved document.
+- Renaming a note: a `[[@name]]` mention is left alone, a link is rewritten only when a click on it opened that note, a new name is never cut to a stub, and a first line ending in a #tag updates full links too.
+- Links: where several notes start with the same words, a `[[link]]` is stored for the one a click opens (pinned, then newest), not the oldest.
 - The dashboard follows what you write while it is open: a note saved with Alt+N or Quick capture shows in its counts, first steps and widgets at once, where it used to wait for the next visit.
 - A reminder made from a quick note keeps who and where: "Dinner with Sam on Friday at 7pm at Nonna's" was a reminder reading only "Dinner". The Reminders list now shows the people of any reminder too.
 - **New: the Reminders page lists the days your notes name that nothing will remind you of** ("Passport expires 3 March 2027", "Mum's birthday is 14 January"), with one press to set one: a month ahead for what runs out, every year for a birthday, an hour before for an appointment. "Not this one" is remembered. In its last week such a day is on the Dashboard's Reminders widget too.
@@ -276,7 +282,7 @@ below). Versioning is `0.x` while the app stabilises.
 
 - Starting up: the first start after an update shows its window in about half the time, and so does every other start. Packages are installed only when one is really missing or too old, git tidies up beside the start, and the window says the step that is running ("Updating your notebook, change 2 of 5") on a bar that is counted, not guessed. A start that cannot load says so at once and the next one repairs it. The line about a first run installing 300 MB shows only on a first run.
 - A "monthly" reminder on the 29th to the 31st comes back "monthly" from this app's own calendar file, a whole-day repeat with an end is written as other calendars expect, a big file of same-named series imports in under a second, and a heading that is only a weekday no longer carries a year.
-- A date in another year says its year everywhere, not only the day and month; a reminder years away reads "in 4 years", not "in 48 months"; and importing a calendar file says what came in and what did not in whole sentences, with no zero counts.
+- Answers written without the model say the year of a day in another year too.
 - A month-end reminder (the 29th to the 31st) or a 29 February birthday sent to another calendar (.ics or Google) stays there; shorter months are no longer skipped, a month-end repeat with an end exports a valid file, and a repeat of 0 or of the 0th is refused.
 - A repeating reminder sent to another calendar (.ics or Google) keeps its clock time through daylight saving, instead of moving by an hour twice a year.
 - "Remind me" on a meeting action for a day across a daylight saving change keeps the clock time said (it came an hour out).

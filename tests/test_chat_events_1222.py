@@ -31,7 +31,7 @@ def _say(question: str, *rows, now=NOW) -> str:
 
 @pytest.mark.parametrize(("row", "words"), [
     (CONF, "Conference is on Tuesday 29 December, 9am to 12pm, at Town hall."),
-    (TRIP, "Trip is from Wednesday 30 December to Saturday 2 January."),
+    (TRIP, "Trip is from Wednesday 30 December to Saturday 2 January 2027."),
 ])
 def test_when_is_an_event(row, words):
     assert words in _say(f"when is the {row['text'].lower()}", row)
@@ -45,7 +45,7 @@ def test_a_reminder_is_still_told_as_one():
 def test_next_week_says_the_event_its_end_and_every_repeat():
     said = _say("what is on my calendar next week?", CONF, TRIP, PLANTS, BINS)
     assert "Conference (event, 9am to 12pm, at Town hall)" in said
-    assert "Trip (event, until Saturday 2 January)" in said
+    assert "Trip (event, until Saturday 2 January 2027)" in said
     assert said.count("Water plants (reminder, 6pm, every day)") == 1
     assert said.count("Bins out (reminder, 7pm)") == 1
 
