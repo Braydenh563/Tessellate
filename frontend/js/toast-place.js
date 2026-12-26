@@ -88,20 +88,59 @@
     const lefts = all("[role=dialog]:not(.modal-overlay, [aria-modal=true], .hidden, [data-panel-min]), .sheet-modeless:not(.hidden, [data-panel-min]) > .sheet-card").filter((r) => r && over(card, r)).map((r) => r[0]);
     const to = Math.min(...lefts) - GAP;
     if (!lefts.length || to - (card[2] - card[0]) < GAP) return card;
-    box.dataset.placed = "1";
+    box.dataset.placed = "side";
     box.style.right = `${innerWidth - to}px`;
     return card.map((v, i) => (i % 2 ? v : v - card[2] + to));
+  }
+
+  //: **The box is held by the edge its newest card is at**, so a stack opening behind it grows the other way and that card,
+  //: with the button being aimed at, stays put. Held by its top, a card appended below was pushed down (d-04).
+  function anchor(box, at) {
+    const born = (el) => el?.toastBorn || 0;
+    //: One card has no stack to open: it is held by its top, and a later one is placed again.
+  const low = box.children.length > 1 && born(box.lastElementChild) >= Math.max(...[...box.children].map(born));
+    box.dataset.placed = low ? "foot" : "head";
+    box.style.top = low ? "auto" : `${at}px`;
+    box.style.bottom = low ? `${innerHeight - at - box.getBoundingClientRect().height}px` : "auto";
+  }
+
+  function release(box) {
+    const was = box.dataset.placed;
+    if (!was) return;
+    delete box.dataset.placed;
+    for (const side of ["top", "right"]) box.style.removeProperty(side);
+    //: A foot set by someone else (a surface's own lift) stays.
+    if (was === "foot" || box.style.bottom === "auto") box.style.removeProperty("bottom");
+  }
+
+  //: **On a phone a sheet's Undo stands clear of its title, its close button and the row just changed** (m-04, m-21): at the
+  //: foot of the window, or above the row where the row is there.
+  function overSheet(box) {
+    const sheet = [...document.querySelectorAll("[data-sheet]:not(.hidden) > .sheet-card")].pop();
+    const cards = [...box.children];
+    if (innerWidth >= 600 || !sheet || !cards.some((c) => c.toastUndo) || !matchMedia("(hover: none)").matches) return false;
+    const head = rect(sheet.querySelector(".sheet-head"));
+    const row = rect(sheet.querySelector(".is-just")) || focused();
+    const { left, height } = box.getBoundingClientRect();
+    const foot = innerHeight - GAP;
+    const spot = [left, foot - height, innerWidth - left, foot];
+    const at = top(spot, [head, row].filter(Boolean), [head ? head[3] : GAP, foot]) ?? spot[1];
+    const low = at + height / 2 > innerHeight / 2;
+    //: The newest nearest the edge the box is held by.
+    const newest = cards.reduce((a, b) => ((b.toastBorn || 0) > (a.toastBorn || 0) ? b : a));
+    if (!box.contains(document.activeElement) && newest !== (low ? box.lastElementChild : box.firstElementChild)) box[low ? "append" : "prepend"](newest);
+    box.dataset.placed = low ? "foot" : "head";
+    box.style.top = low ? "auto" : `${at}px`;
+    box.style.bottom = low ? `${innerHeight - at - height}px` : "auto";
+    return true;
   }
 
   function place() {
     const box = document.getElementById("toast-box");
     //: A mouse resting on a toast is about to press it: it is not moved from under the pointer.
     if (!box || (box.matches?.(":hover") && matchMedia("(hover: hover)").matches)) return;
-    if (box.dataset.placed) {
-      delete box.dataset.placed;
-      for (const side of ["top", "right"]) box.style.removeProperty(side);
-      if (box.style.bottom === "auto") box.style.removeProperty("bottom");
-    }
+    release(box);
+    if (box.childElementCount && overSheet(box)) return settle(box);
     //: A phone's sheet and the tour have their own rules (`toastYield`, `.is-above`); a native dialog has its own box (`toastHost`).
     const modal = dialog();
     const elsewhere = innerWidth < 600 ? modal || document.querySelector("dialog:modal, [data-sheet][role=dialog]") : !modal && document.querySelector("dialog:modal");
@@ -112,12 +151,12 @@
       const head = modal ? null : rect(document.querySelector("header"));
       const band = [head ? head[3] : GAP, Math.min(innerHeight - (modal ? GAP : 0), ...foot.map((r) => r[1]))];
       const at = inSettings(modal, card, band, top(card, keepClear(modal).filter(Boolean), band));
-      if (at !== null) {
-        box.dataset.placed = "1";
-        box.style.top = `${at - (card[1] - box.getBoundingClientRect().top)}px`;
-        box.style.bottom = "auto";
-      }
+      if (at !== null) anchor(box, at - (card[1] - box.getBoundingClientRect().top));
     }
+    settle(box);
+  }
+
+  function settle(box) {
     window.toastYield?.();
     hold(box);
   }
