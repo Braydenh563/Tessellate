@@ -5,7 +5,7 @@
 //: `md` rendered rather than printed (INBOX 35/40). The chip's CSS width does
 //: the cutting, between whole rendered characters; only a pathological length
 //: (over `length * 4`) falls back to a plain character cut.
-function setNoteLabel(el, label, md, length = 40) {
+function setNoteLabel(el, label, md, length = 40, terms = null) {
   const text = String(label ?? "");
   const match = PH_LABEL.exec(text);
   const prefix = (match ? text.slice(match[0].length) : text).trim();
@@ -19,7 +19,7 @@ function setNoteLabel(el, label, md, length = 40) {
     // `compact`, so an image becomes its alt text rather than a thumbnail
     // inside a chip; `dismissible: false` for the same reason, there is no
     // room for a remove affordance on a badge.
-    renderInlineMarkdown(holder, flat, null, true, { dismissible: false });
+    renderInlineMarkdown(holder, flat, terms, true, { dismissible: false });
   }
   el.replaceChildren();
   if (match) {

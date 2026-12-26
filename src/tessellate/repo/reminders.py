@@ -14,7 +14,7 @@ from sqlalchemy import and_, func, or_, select, text
 from sqlalchemy.orm import Session
 
 from tessellate.ai import event_times, recognise_reminders, reminder_detail
-from tessellate.core import clock, config
+from tessellate.core import clock, config, ics_repeat
 from tessellate.core.database import Entry, Reminder, utcnow
 from tessellate.entry import people_names
 from tessellate.entry.manager import log_action
@@ -261,9 +261,15 @@ def create(session: Session, **fields) -> Reminder:
 
 
 def already_here(session: Session, event) -> bool:  # noqa: ANN001
-    """Whether an event of another app's calendar is a reminder already: the same words at the same time."""
+    """Whether an event of another app's calendar is a reminder already: the same words at the same time, or for a
+    series the same words and repeat, whichever of its times the reminder has reached."""
     if event.own_id:
         return False
+    if event.recurring != "none":
+        dues = session.scalars(
+            select(Reminder.due_at).where(Reminder.text == event.text, Reminder.recurring == event.recurring, Reminder.deleted_at.is_(None))
+        )
+        return any(ics_repeat.same_series(event.recurring, due.replace(tzinfo=None), event.due_at) for due in dues)
     same = select(Reminder.id).where(
         Reminder.text == event.text, Reminder.due_at == event.due_at.replace(tzinfo=timezone.utc), Reminder.deleted_at.is_(None)
     )

@@ -390,25 +390,28 @@ def import_ics(
     text = textdecode.decode(raw)[0]
     if "BEGIN:VCALENDAR" not in text.upper():
         raise HTTPException(status_code=422, detail="That is not a calendar (.ics) file.")
-    reading = ics_import.read(text, tz_offset_minutes)
+    reading = ics_import.read(text, tz_offset_minutes, now=utcnow())
     added: list[int] = []
     updated: list[int] = []
+    once: list[dict] = []  # in at one time only: a repeat no reminder can say
     skipped = list(reading.skipped)
     with activity.track("import", "Importing a calendar", stoppable=False):
         for event in reading.events:
             if _past_and_open(event):
-                skipped.append({"line": event.line, "text": event.text, "reason": f"line {event.line}: already past"})
+                skipped.append({"line": event.line, "text": event.text, "reason": f"line {event.line}: already past{', and its repeat cannot be kept' if event.once else ''}"})
                 continue
             if reminder_repo.already_here(session, event):
                 skipped.append({"line": event.line, "text": event.text, "reason": f"line {event.line}: already here"})
                 continue
             verb, reminder = reminder_repo.import_event(session, event)
+            if event.once:
+                once.append({"line": event.line, "text": event.text})
             (added if verb == "added" else updated).append(reminder.id)
         if added or updated:
             log_action(session, "created", "reminder", added[0] if added else updated[0], f"imported {len(added)}, updated {len(updated)}")
         #: Saved before the run is: its record is written by its own connection, which would wait out this one's lock.
         session.commit()
-    return {"added": added, "updated": updated, "skipped": sorted(skipped, key=lambda row: row["line"])}
+    return {"added": added, "updated": updated, "skipped": sorted(skipped, key=lambda row: row["line"]), "once": once}
 
 
 @router.get("")

@@ -63,7 +63,7 @@ from tessellate.entry.manager_text import strip_bidi
 from tessellate.entry.properties import strip as strip_properties
 from tessellate.search import chunks as search_chunks, date_words, derived_is, document_rows, document_vectors, filed_rows
 from tessellate.search import matrix_hooks, name_terms
-from tessellate.search import index as search_index
+from tessellate.search import index as search_index, matched
 from tessellate.search.explain_words import explain_words as _explain_words
 from tessellate.search import query as query_understanding
 from tessellate.search import query_habits
@@ -121,6 +121,8 @@ class Hit:
     flags: str = ""
     #: A code file's matched line, counted from 1 (L-documents-2126); 0 for every other hit.
     line: int = 0
+    #: The words of the title and the quoted line that matched, as written, for the page to mark.
+    matched: list[str] = field(default_factory=list)
 
     def as_dict(self) -> dict:
         return {
@@ -132,6 +134,7 @@ class Hit:
             "scores": {name: round(value, 4) for name, value in self.scores.items()},
             "score": round(self.score, 4),
             "explain": self.explain,
+            "matched": self.matched,
             "space": self.space,
             "written": self.written,
             "flags": self.flags.split() if self.flags else [],
@@ -1082,12 +1085,7 @@ def _snippet(body: str, terms: list[str], width: int = 160) -> str:
     flat = " ".join(stripped.split())
     if not flat:
         return ""
-    lowered = flat.lower()
-    at = -1
-    for term in terms:
-        at = lowered.find(term)
-        if at >= 0:
-            break
+    at = matched.Finder(terms).first(flat)
     if at < 0:
         return clip_words(flat, width)
     return window_words(flat, max(0, at - width // 3), width)
@@ -1362,17 +1360,8 @@ def _without(rows: list, asked) -> list:  # noqa: ANN001
 
 
 def _own_snippet(row, terms: list[str]) -> str:  # noqa: ANN001
-    """The row's quoted line; never the title again (L-general-179): a board whose words matched
-    only through a card, or a file read by its caption, quoted its own heading and nothing of why."""
-    snippet = _snippet(row["body"], terms)
-    title = " ".join((row.get("title") or "").lstrip("# ").split()).lower()
-    if snippet and " ".join(snippet.lstrip("# ").split()).lower() != title:
-        return snippet
-    for line in strip_properties(row["body"] or "").splitlines():  # not the properties block: data, never what a result quotes
-        flat = " ".join(line.lstrip("# ").split())
-        if flat and flat.lower() != title:
-            return _snippet(flat, terms)
-    return snippet
+    """The row's quoted line, never the title again (L-general-179): the words after it, or the title when it is all there is."""
+    return _snippet(matched.prose(strip_properties(row["body"] or ""), row.get("title") or ""), terms)
 
 
 def _section_line(row: dict, terms: list) -> tuple[int, str] | None:
@@ -1391,21 +1380,29 @@ def _hit_for(scored: Scored, terms: list) -> Hit:
     explanation are the dear half of ranking, and writing them for all 200
     candidates to hand back 21 was over a third of a search."""
     row = scored.row
+    explain = _explain(scored.scores, row, terms, scored.hop)
+    if row.get("related") and (close := matched.near(f"{row['title'] or ''}\n{row['body'] or ''}", terms)):
+        #: Quoted at the word that brought it, and that word named: nothing typed is on this row.
+        explain = [related_pass.naming(close) if said == row["related"] else said for said in explain]
+        terms = [close.lower()]
     #: A code file quotes the line it matched, with its own spacing, and says which line that is.
     found = code_line(row["body"], terms) if row["source"] == "code_files" else _section_line(row, terms)
+    title = row["title"] or _snippet(row["body"], terms, 60)
+    snippet = found[1] if found and found[1] else _own_snippet(row, terms)
     return Hit(
         kind=row["kind"],
         ref_id=row["ref_id"],
         source=row["source"],
-        title=row["title"] or _snippet(row["body"], terms, 60),
-        snippet=found[1] if found and found[1] else _own_snippet(row, terms),
+        title=title,
+        snippet=snippet,
         line=found[0] if found else 0,
         scores=scored.scores,
         score=scored.score,
-        explain=_explain(scored.scores, row, terms, scored.hop),
+        explain=explain,
         space=row["space"],
         written=row["written"],
         flags=row["flags"],
+        matched=matched.Finder(terms).words(f"{title}\n{snippet}"),
     )
 
 

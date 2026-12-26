@@ -17,11 +17,10 @@ set uses for "tomorrow". Stored naive UTC, the way every reminder is.
 from __future__ import annotations
 
 from dataclasses import dataclass, field
-from datetime import datetime, timedelta, timezone
+from datetime import datetime, timedelta, timezone, tzinfo
 from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
-from tessellate.ai import recognise_reminders
-from tessellate.core import ring_times
+from tessellate.core import ics_repeat, ring_times
 
 #: A bigger file is not a reminders export; the cap keeps a stray upload of a
 #: whole calendar archive from being read into memory line by line.
@@ -40,6 +39,11 @@ class IcsReminder:
     due_at: datetime | None = None
     priority: str = "normal"
     recurring: str = "none"
+    #: The calendar's own RRULE and the zone its start is in, read together at the event's end: either may come first.
+    rule: str = ""
+    zone: tzinfo = timezone.utc
+    #: It repeats in a way the store cannot say, so only this one time comes in: told, not dropped.
+    once: bool = False
     alert_minutes: int | None = None
     done: bool = False
     #: `reminder-<id>@memorymap.local`: an event this app exported, which an
@@ -75,6 +79,8 @@ class IcsReminder:
 class IcsReading:
     events: list[IcsReminder] = field(default_factory=list)
     skipped: list[dict] = field(default_factory=list)
+    #: The moment a repeating series is brought up to, or None to leave each at its first time.
+    now: datetime | None = None
 
 
 def _unfold(text: str) -> list[tuple[int, str]]:
@@ -130,14 +136,17 @@ def _when(value: str, params: dict[str, str], local: timezone) -> datetime:
     if value.endswith("Z"):
         return datetime.strptime(value, "%Y%m%dT%H%M%SZ")
     moment = datetime.strptime(value, "%Y%m%dT%H%M%S")
-    zone_name = params.get("TZID")
-    zone = local
-    if zone_name:
-        try:
-            zone = ZoneInfo(zone_name)
-        except (ZoneInfoNotFoundError, ValueError):
-            zone = local
-    return _to_utc(moment, zone)
+    return _to_utc(moment, _zone(params, local))
+
+
+def _zone(params: dict[str, str], local: tzinfo) -> tzinfo:
+    """The zone a property names, where this machine knows it, else the reader's own."""
+    if not params.get("TZID"):
+        return local
+    try:
+        return ZoneInfo(params["TZID"])
+    except (ZoneInfoNotFoundError, ValueError):
+        return local
 
 
 def _to_utc(moment: datetime, zone) -> datetime:
@@ -190,9 +199,9 @@ def _own_id(uid: str) -> int | None:
 def _apply_when(event: IcsReminder, name: str, params: dict[str, str], value: str, local: timezone) -> bool:
     """The event's time, its end, its repeat and its kind; False for any other property."""
     if name == "DUE":
-        event.due_at, event.due_said = _when(value, params, local), True
+        event.due_at, event.due_said, event.zone = _when(value, params, local), True, _zone(params, local)
     elif name == "DTSTART" and not event.due_said:
-        event.due_at = _when(value, params, local)
+        event.due_at, event.zone = _when(value, params, local), _zone(params, local)
         if _is_day(value, params):
             event.whole_from = _day(value, local)
     elif name == "DTEND":
@@ -201,7 +210,7 @@ def _apply_when(event: IcsReminder, name: str, params: dict[str, str], value: st
     elif name == "X-TESSELLATE-KIND":
         event.kind = value.strip().lower()
     elif name == "RRULE":
-        event.recurring = recognise_reminders.stored_repeat(value.strip().upper()) or "none"
+        event.rule = value.strip()
     else:
         return False
     return True
@@ -237,10 +246,11 @@ def _apply(event: IcsReminder, name: str, params: dict[str, str], value: str, lo
 _WHAT = {"VEVENT": "event", "VTODO": "to-do"}
 
 
-def read(text: str, tz_offset_minutes: int = 0) -> IcsReading:
-    """Every VEVENT and VTODO in `text`, each a reminder or a line in `skipped`."""
+def read(text: str, tz_offset_minutes: int = 0, now: datetime | None = None) -> IcsReading:
+    """Every VEVENT and VTODO in `text`, each a reminder or a line in `skipped`. With `now`, a series already
+    running comes in at its next time."""
     local = timezone(timedelta(minutes=tz_offset_minutes))
-    reading = IcsReading()
+    reading = IcsReading(now=now)
     event: IcsReminder | None = None
     in_alarm = False
     for number, line in _unfold(text):
@@ -276,4 +286,29 @@ def _close(event: IcsReminder, reading: IcsReading) -> None:
                 event.due_at = event.whole_from
             else:
                 event.end_at = None
+        if event.rule:
+            _repeat(event, reading)
         reading.events.append(event)
+
+
+def _repeat(event: IcsReminder, reading: IcsReading) -> None:
+    """The event's repeat, and the series brought to its next time; one the store cannot say is told, not dropped."""
+    start = event.due_at.replace(tzinfo=timezone.utc).astimezone(event.zone)
+    try:
+        rule = ics_repeat.stored(event.rule, start, own=event.own_id is not None)
+    except ValueError:  # an UNTIL or a COUNT that is not one
+        rule = None
+    if rule is None:
+        event.once = True
+        return
+    event.recurring = rule
+    #: This app's own export is the row as it stands, overdue or not.
+    if rule == "none" or event.done or event.own_id is not None or reading.now is None:
+        return
+    ahead = ics_repeat.next_time(rule, start, reading.now)
+    if ahead is None:
+        event.recurring = "none"  # the series has ended: judged as the single past event it now is
+        return
+    moved = ahead.astimezone(timezone.utc).replace(tzinfo=None) - event.due_at
+    event.due_at += moved
+    event.end_at = event.end_at + moved if event.end_at else None

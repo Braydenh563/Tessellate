@@ -173,6 +173,8 @@ def search(
         "corrected": corrected,
         #: The title nearest a query that found nothing, for "Maybe you mean" (`search/nearest_title`).
         "nearest": nearest,
+        #: Nothing in the dates asked for: the date's own words, and the query without them when that finds something.
+        "undated": _dated_out(session, q, ctx, kinds, any((page > 1, index_off, hits, extras))),
         "hits": _merged(_with_categories(session, hits[(page - 1) * limit : page * limit]), extras if page == 1 else []),
         "page": page,
         "limit": limit,
@@ -193,6 +195,17 @@ def _first_page_said(session: Session, q: str, hits: list, page: int, kinds: lis
         return None
     companion_events.searched(bool(hits))  # a kind and a time for the desk companion: not the query, not a hit (W31)
     return nearest_title.nearest(session, q, kinds, space) if not hits and '"' not in q else None
+
+
+def _dated_out(session: Session, q: str, ctx: dict, kinds: list[str], answered: bool) -> dict | None:
+    """What an empty search was held to a date for: the words as typed ("last week") and the same query without them,
+    when that finds something. Asked of the same engine with the same scope, so it never hints at what a search hides."""
+    asked = None if answered else search_query.understand(filed_rows.take_properties(session, q, search_query.RESERVED)[0])
+    if asked is None or (asked.since is None and asked.until is None):
+        return None
+    bare = search_query.undated(q, asked)
+    found = bool(bare) and bool(engine.search(session, bare, ctx=ctx or None, limit=1, kinds=kinds or None))
+    return {"when": asked.when_phrase, "query": bare if found else "", "only": not bare}
 
 
 def _page_total(page: int, more: bool, shown: int, extra: int, deep) -> int | None:  # noqa: ANN001

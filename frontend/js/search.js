@@ -52,7 +52,7 @@ let finderCounts = {};
 let finderIndexTotals = {};
 //: The corrected query the hits are for, if the route fixed a typo.
 //: `page` and `more`: the route's paging, for "Show more".
-const finderState = { total: null, corrected: "", nearest: "", notices: [], page: 1, more: false, timer: null, run: 0, active: -1, opener: null };
+const finderState = { total: null, corrected: "", nearest: "", undated: null, notices: [], page: 1, more: false, timer: null, run: 0, active: -1, opener: null };
 //: The box's private counters live on `finderState` rather than as four more
 //: top-level lets (tests/test_global_scope_ratchet.py): `timer` the typing
 //: pause, `run` so a slow answer cannot paint over a newer one, `active` the
@@ -72,10 +72,12 @@ function finderOverlay() { return document.getElementById("finder-overlay"); }
 //: The app's own actions, matched here rather than sent to the server: they
 //: are not in the index, they change with the tab you are on, and matching a
 //: dozen labels in the browser is cheaper than a round trip.
-function finderActions(query) {
+function finderActions(query, found = false) {
   //: The palette's rows and its ranking (app-palette.js `paletteFind`, Brief
   //: 90): every feature, act and setting, not only the hand-written commands.
-  return paletteFind(query).slice(0, 6).map((command) => {
+  //: Beside things that hold the words, a row that only half answers them is noise: "french drain" listed
+  //: Translate this and two screensavers under the note about it. With nothing else found they stay.
+  return paletteFind(query).filter((command) => !(command.loose && found)).slice(0, 6).map((command) => {
     const label = richPickerSplitLabel(command.label).text;
     return {
       kind: "action",
@@ -96,6 +98,14 @@ function finderActions(query) {
     };
   });
 }
+
+//: What the route says beside its hits: the reading it corrected to, the nearest title, a date that held it back.
+finderState.said = (body) => {
+  finderState.corrected = body.corrected || "";
+  finderState.nearest = body.nearest?.title || "";
+  finderState.undated = body.undated || null;
+  finderState.notices = body.notices || [];
+};
 
 async function finderSearch(append = false) {
   //: The composed one-line answer above the results when the query is a
@@ -172,9 +182,7 @@ async function finderSearch(append = false) {
   }
   surfaceRecovered(results);
   finderIndexTotals = body.counts || {};
-  finderState.corrected = body.corrected || "";
-  finderState.nearest = body.nearest?.title || "";
-  finderState.notices = body.notices || [];
+  finderState.said(body);
   finderState.more = Boolean(body.more);
   if (body.total != null) finderState.total = body.total; // page 1 only: later pages keep it
   if (append) {
@@ -185,8 +193,8 @@ async function finderSearch(append = false) {
   //: The palette's file is lazy; in by now on any second search.
   if (whole || !kindParam) await ensureModule("appPalette");
   if (run !== finderState.run) return;
-  const actions = finderKind && finderKind !== "action" ? [] : finderActions(query);
   const hits = finderKind === "action" ? [] : body.hits || [];
+  const actions = finderKind && finderKind !== "action" ? [] : finderActions(query, hits.length > 0);
   //: Atlas's face answers a search (INBOX 742: it barely changed): glad at
   //: something found, puzzled at nothing; the last of a burst only (atlas.js).
   if (finderKind !== "action") atlasOn(hits.length ? "found" : "nothing");
@@ -272,9 +280,19 @@ function finderRenderNothing(results) {
   if (query) finderState.kinds.makeOffer(box, query);
 }
 
+//: Whether every row that is somewhere is in one space: the app's own actions have no place, so they are not asked.
+finderState.oneSpace = (rows) => {
+  const places = rows.filter((row) => row.kind !== "action").map((row) => row.where || "");
+  return places.length > 1 && places[0].startsWith("In ") && places.every((where) => where === places[0]);
+};
+
 function finderWhyNothing(query) {
   const kind = FINDER_KINDS.find((k) => k.key === finderKind);
   const sealed = finderSealed() && ` ${finderSealed()}`;
+  //: Held to a date: say the date is what found nothing, not the words.
+  const { when, query: free, only } = finderState.undated || {};
+  if (free) return `“${free}” is in here, but not ${when ? `from ${when}` : "in the dates asked for"}.${sealed}`;
+  if (only) return `Nothing here is ${when ? `from ${when}` : "in the dates asked for"}.${sealed}`;
   if (kind) return `No ${kind.many} hold “${query}”.${sealed}`;
   return `No note, document, board, file, bookmark, reminder or chat holds “${query}”, and no part of the app is called that.${sealed}`;
 }
@@ -285,7 +303,9 @@ const finderSealed = () => ((finderKind || "note") === "note" && allEntries.some
 
 async function finderOffer(button, query) {
   const run = finderState.run;
-  const offer = finderState.kinds.kindOffer() || (finderState.nearest && { label: `ph:lightbulb Maybe you mean “${finderState.nearest}”`, run: () => finderUse(finderState.nearest) }) || (await finderSpellingOffer(query)) || (await finderFeatureOffer(query));
+  const free = finderState.undated?.query;
+  const anyDate = free && { label: `ph:calendar-blank Search “${free}” at any date`, run: () => finderUse(free) };
+  const offer = anyDate || finderState.kinds.kindOffer() || (finderState.nearest && { label: `ph:lightbulb Maybe you mean “${finderState.nearest}”`, run: () => finderUse(finderState.nearest) }) || (await finderSpellingOffer(query)) || (await finderFeatureOffer(query));
   if (!offer || run !== finderState.run || !button.isConnected) return;
   setLabel(button, offer.label);
   button.addEventListener("click", offer.run);
@@ -375,7 +395,7 @@ function finderRender() {
   finderResultsRole(results, rows.length > 0);
   if (!rows.length) {
     finderRenderNothing(results);
-    if (summary) summary.textContent = ["Nothing matched.", ...finderState.notices].join(" ") + (finderState.nearest ? ` Maybe you mean “${finderState.nearest}”.` : "");
+    if (summary) summary.textContent = ["Nothing matched.", ...finderState.notices].join(" ") + (finderState.nearest && !finderState.undated?.query ? ` Maybe you mean “${finderState.nearest}”.` : "");
     return;
   }
   if (summary) {
@@ -418,7 +438,7 @@ function finderRender() {
   }
   let lastKind = null;
   //: "In Default space" under every row says nothing when every row says it (L-chat-959).
-  const oneSpace = rows.length > 1 && /^In /.test(rows[0].where || "") && rows.every((row) => row.where === rows[0].where);
+  const oneSpace = finderState.oneSpace(rows);
   const groupHead = (hit) => {
     const head = document.createElement("p");
     head.className = "finder-group muted";
@@ -464,7 +484,7 @@ function finderRender() {
     //: `setNoteLabel`, not `setLabel`: a hit's title is the thing's own text
     //: and can begin with anything, a `#` or a `1.` included, so it must not
     //: go through the markdown renderer joined to an app-written icon token.
-    setNoteLabel(title, icons[hit.kind] || "ph:dot", hit.title || "(untitled)", 70);
+    setNoteLabel(title, icons[hit.kind] || "ph:dot", hit.title || "(untitled)", 70, hit.matched);
     head.appendChild(title);
     //: **A kind chip on every row** (decision 46): the group heading names a
     //: kind only while the list is grouped, and a date sort or a filtered

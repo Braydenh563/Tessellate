@@ -7,6 +7,11 @@ below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
 
+- Reminders: a calendar file from Google, Outlook or Apple keeps its repeats, their last day or number of times, and a series begun long ago comes in at its next time. They came in once with nothing said, or were dropped as already past. A repeat a reminder cannot keep is named.
+- Import: a file with a title or a date at its top, imported again, is seen as already here; it made a second note each time.
+- Find anything shows why each result is there: the words found are marked in the title and the quote, a result found by a related word names it, and the quote no longer repeats the title.
+- Find anything lists fewer doubtful results: once your words find something, related words only fill up to three, and app actions that half fit are left out ("insurance" gave 8 results and now gives 3).
+- Find anything: a search held to a date that finds nothing says it is the date, and offers the same words at any date.
 - Back while a question is on screen (delete this, name this) closes the question and stays on the page; it used to change the page behind it.
 - Back (browser button or a phone's gesture) now closes quick note, New goal, the templates, New space and the other dialogs like them; it used to do nothing.
 - Keyboard: after deleting several selected notes, focus is on the next note rather than lost.
