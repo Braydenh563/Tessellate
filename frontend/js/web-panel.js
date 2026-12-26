@@ -338,7 +338,7 @@ async function askAboutPage(url, title) {
   toggleWebPanel(false);
   input.focus();
   //: The mode follows the request: Agent goes on, or the question stays in the box (L-chat-178).
-  if (!agentModeAvailable()) return toast("Agent mode needs a model, or the Needle package, so the question stays in the box.", "info");
+  if (!agentModeAvailable()) return toast(appName.fill("Agent mode needs a model, or “{name:pkgTools}” from Settings, Packages, so the question stays in the box."), "info");
   if (!$("tools-toggle").checked) setChatMode("agent");
   // Sent with tools forced on, whatever the toggle says: the request is
   // meaningless without the one tool that can fetch the page.

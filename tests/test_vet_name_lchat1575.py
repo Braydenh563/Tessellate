@@ -33,3 +33,8 @@ def test_a_named_thing_still_answers_for_its_own_name(client, session):
     _note(session, "# Wifi\n\nThe wifi name is HomeNet and the password is kettle42.", datetime(2026, 5, 5))
     _note(session, "# Vet\n\nDr Patel, Elm Street.", datetime(2026, 6, 5))
     assert "HomeNet" in _ask(client, "what is the wifi name")
+
+
+def test_a_title_asked_for_is_said_and_never_left_empty(client, session):
+    _note(session, "# Wifi\n\nThe network is HomeNet.", datetime(2026, 5, 5))
+    assert "Wifi" in (said := _ask(client, "what is the title of my newest note")) and " is ." not in said, said
