@@ -293,8 +293,24 @@ def _boards(session: Session, directory: Directory, person: Person) -> list[dict
     return list(found.values())[:PAGE_ELSEWHERE]
 
 
+def _goals_and_links(session: Session, person: Person, names: Callable[[str | None], bool]) -> list[dict]:
+    """The goals, lists and saved links that mention a person."""
+    goals = _holding(person, lambda like: references_repo.goals_writing(session, like))
+    rows = [
+        {"kind": "goal", "id": g.id, "title": strip_inline_markdown(wiki_plain(g.title))}
+        for g in sorted(goals, key=lambda g: -g.id)
+        if names(g.title) or any(names(step) for step in references_repo.step_texts(session, g.id))
+    ][:PAGE_ELSEWHERE]
+    marks = _holding(person, lambda like: references_repo.bookmarks_writing(session, like))
+    rows += [
+        {"kind": "bookmark", "id": b.id, "title": strip_inline_markdown(wiki_plain(b.title or b.url))}
+        for b in sorted(marks, key=lambda b: -b.id) if names(b.title) or names(b.note)
+    ][:PAGE_ELSEWHERE]
+    return rows
+
+
 def elsewhere(session: Session, person: Person | None, directory: Directory) -> list[dict]:
-    """The documents, boards and reminders that mention a person, newest first of each: `{kind, id, title}`."""
+    """The documents, boards, reminders, goals and saved links that mention a person, newest first of each: `{kind, id, title}`."""
     if person is None:
         return []
     names = _naming(directory, person)
@@ -310,6 +326,7 @@ def elsewhere(session: Session, person: Person | None, directory: Directory) -> 
         for r in sorted(reminders, key=lambda r: r.due_at, reverse=True)
         if names(r.text) or names(r.description)
     ][:PAGE_ELSEWHERE]
+    rows += _goals_and_links(session, person, names)
     return rows
 
 
@@ -341,6 +358,9 @@ def adopt(session: Session, contact: Contact) -> None:
         if person.entity not in entities_repo.entity_ids_in_note(session, note.id):
             entities_repo.add_mention(session, person.entity, note.id)
     session.flush()
+
+
+contacts_repo.ADOPT = adopt
 
 
 # ---- a renamed contact -----------------------------------------------------------------------------------------

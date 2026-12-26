@@ -21,6 +21,7 @@ from datetime import date, datetime, time, timedelta, timezone
 from sqlalchemy import func, or_, select
 from sqlalchemy.orm import Session
 
+from tessellate.core import task_line
 from tessellate.ai.realise import NUMBERS
 from tessellate.core import clock
 from tessellate.ai import question_noise, realise
@@ -42,6 +43,8 @@ _OWN = re.compile(r"\b(?:i|i've|i'd|me|my|we|our)\b", re.I)
 _PAST = re.compile(r"\b(?:did|was|were|been)\b|\b\w+ed\b|\b(?:made|done|built|threw|thrown|got|activity|history)\b", re.I)
 #: "what happened last week" has no "I" and asks the same: what the notebook saw happen (audit 1031 C27).
 _HAPPENED = re.compile(r"^(?:so |ok |okay )?(?:what|whatever) (?:has |had )?(?:happened|went on|got done)\b", re.I)
+#: "What happened in 1066" is history, not a day of the notebook's: no year before 1900 is one it saw.
+_BEFORE_LIVING = re.compile(r"\b(?:in|of|during|around|since) (?:1[0-8]\d\d|[1-9]\d\d)\b(?! ?(?:words|notes|days))", re.I)
 _DONE_BARE = re.compile(r"^(?:so\s+)?what (?:have|did) (?:i|we) (?:finish(?:ed)?|complete[d]?|get done|got done)(?: lately| recently| so far)?\s*\??$", re.I)
 _LISTED = re.compile(r"\b(?:notes?|entries|entry)\b", re.I)
 #: "stuff done today", "things I did yesterday", "what I got done this week": the
@@ -90,6 +93,11 @@ class Asked:
     phrase: str
     verb: str
     kinds: frozenset[str]
+
+
+def before_living(text: str) -> bool:
+    """Whether the question names a year no one keeping this notebook has lived in."""
+    return bool(_BEFORE_LIVING.search(text))
 
 
 def _window(text: str, today: date) -> tuple[str, tuple] | None:
@@ -177,7 +185,7 @@ def _read_windowed(question: str, today: date) -> Asked | None:
     if not (back or _OWN.search(text) or _HAPPENED.match(text) or generic) or _is_dated_listing(text, back):
         return None
     window = _window(text, today)
-    if window is None or not (back or _PAST.search(text)):
+    if window is None or before_living(text) or not (back or _PAST.search(text)):
         return None
     phrase, span = window
     verb = _doing_of(text, phrase, back)
@@ -551,7 +559,7 @@ def _first_sentence(text: str) -> str:
     return realise.cut_title(re.split(SENTENCE_END + r"\s", " ".join(text.split()), maxsplit=1)[0], 140)
 
 
-_CHECK_ITEM = re.compile(r"^\s*[-*+]\s+\[(?P<box>[ xX])\]\s+(?P<item>.+?)\s*$")
+_CHECK_ITEM = re.compile(task_line.named())
 
 
 def _checklist_gist(body: str) -> str:
@@ -561,7 +569,7 @@ def _checklist_gist(body: str) -> str:
     found = [_CHECK_ITEM.match(ln) for ln in lines]
     if not lines or not all(found):
         return ""
-    open_ = [m.group("item") for m in found if m.group("box") == " "]
+    open_ = [m.group(2) for m in found if m.group(1) == " "]
     if not open_:
         return f"all {_n(len(found))} done"
     return f"{realise.join_items(open_)} still open"

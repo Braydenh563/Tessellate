@@ -16,11 +16,12 @@ from tessellate.ai import composer_chat, composer_dialogue, composer_study, comp
 from tessellate.ai import briefing, private_asks
 from tessellate.ai import (
     acts,
+    guide_outside,
     intent,
     starter_acts,
     tool_fallback,
 )
-from tessellate.api import chat_bare_language, chat_by_name, chat_extra, chat_items, chat_service_retrieve, chat_service_scope, chat_service_walk, onebox
+from tessellate.api import chat_bare_language, chat_by_name, chat_extra, chat_general, chat_items, chat_service_retrieve, chat_service_scope, chat_service_walk, onebox
 from tessellate.entry import study_sets
 from tessellate.core import deps
 from tessellate.core.config import user_now
@@ -78,6 +79,14 @@ def _not_a_miss(req: _StreamRequest) -> list | None:
     return [{"type": "answer", "delta": said}, *_web_chip(req)] if said else None
 
 
+def _no_forecast(req: _StreamRequest) -> list | None:
+    """The weather, with web search off: no note and no model knows it, and a small model makes a forecast up."""
+    if not onebox.of_neither(req) or _web_pref_on() or req.images_raw or not guide_outside.asks_the_weather(req.question or ""):
+        return None
+    req.drew.add("neither")
+    return [{"type": "answer", "delta": personal.general_reply(False)}, *_web_chip(req)]
+
+
 def _no_model_events(req: _StreamRequest, prepared: dict, ollama_running: bool) -> list | None:
     """The events for a notes question the app answers itself (web, nothing
     found, or composed), or None when a model streams the answer."""
@@ -115,7 +124,7 @@ def _plain_events(req: _StreamRequest, prepared: dict, ollama_running: bool) -> 
         yield from own
         return
     yield from _pre_answer_events(req, prepared)
-    yield from _model_stream_events(req, prepared, messages)
+    yield from chat_general.taught(prepared["intent"], _model_stream_events(req, prepared, messages))
 
 
 def _pre_answer_events(req: _StreamRequest, prepared: dict) -> list[dict]:
@@ -492,6 +501,12 @@ def _held_or_open_events(req: _StreamRequest, follow) -> list[dict] | None:  # n
     return found if found or _of_what_is_held(req) else _extra_events(req, follow)
 
 
+def _unopened_link_events(req: _StreamRequest, link: str | None) -> list[dict] | None:
+    """A link to open with a model up and no tool that could: the model was asked about the notes instead (L-general-720)."""
+    opens = link and composer_web.opens_link(req.question or "") and not (req.use_tools and _web_allowed(req))
+    return _link_events(req, link) if opens else None
+
+
 def _app_first_events(req: _StreamRequest, follow, ollama_running: bool) -> list[dict] | None:  # noqa: ANN001
     """What the app's own engine says before an act or a note search, when it
     answers this turn (no model, or From your notes): a study, plan or sum
@@ -503,13 +518,13 @@ def _app_first_events(req: _StreamRequest, follow, ollama_running: bool) -> list
         return walked
     if (exact := _quiz_or_topic_events(req, follow, ollama_running)) is not None:
         return exact
+    link = composer_web.url_in(question)
     if not _app_answers(req, ollama_running):
-        return _model_on_events(req, question)
+        return _unopened_link_events(req, link) or _model_on_events(req, question)
     if not req.skill:
         found = _held_or_open_events(req, follow)
         if found is not None:
             return found
-    link = composer_web.url_in(question)
     if link and composer_web.reads_link(question):
         return _link_events(req, link)
     #: "japanese note", "notes written in French" (INBOX 1490): notes found by
@@ -535,7 +550,7 @@ def _first_events(req: _StreamRequest, prepared: dict, ollama_running: bool, too
     if (asked := setting_asks.events(req.question, deps.get_config(), ollama_running, **model)) is not None:
         req.drew.add("app")
         return iter(asked)  # a settings or capability question is the app's own (L-chat-797 to 799), never a note search
-    if (place := said_where.events(req.session, req.question or "")) is not None:
+    if (place := said_where.events(req.session, req.question or "") or _no_forecast(req)) is not None:
         return iter(place)
     own = prepared.get("early_events")
     if own is not None:
@@ -673,6 +688,9 @@ def _follow_up(req: _StreamRequest):
         return None  # "tick the first one" is the act on the task the list showed (R9-9), not a follow-on to rewrite
     req.question = chat_service_scope.named_act(req)
     composed = _reads_follow_ons(req)
+    if composed and (meant := chat_general.example_ask(req.session, req.question, req.history)):
+        req.question = req.body.question = meant  # "show me an example" searched the notes for "example" (L-chat-3654)
+        return None
     more = composer.follow_on(req.question, req.history) if composed else None
     if _cuts_last_reply(req, more):
         return None

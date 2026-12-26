@@ -13,7 +13,7 @@ services:
       args:
         WITH_EMBEDDER: "1"
     ports:
-      - "127.0.0.1:8000:8000"
+      - "127.0.0.1:8000:8000"   # loopback only; publishing wider means taking TESSELLATE_PUBLISHED_ON_LOOPBACK out
     volumes:
       - memorymap-data:/data      # notebook: database, files, certificate
       - memorymap-models:/models  # embedding model, whisper, OCR, Pyodide
@@ -25,9 +25,10 @@ services:
       # Behind a reverse proxy, the public name it forwards (comma-separated);
       # without it the app answers 421 to a Host that is not this container.
       TESSELLATE_ALLOWED_HOSTS: ${TESSELLATE_ALLOWED_HOSTS:-}
-      # The port is published on the host's loopback only (above), so the tool
-      # server at /mcp and its OAuth sign-in take the bridge address as this
-      # computer. Remove it if you change the mapping (docs/DOCKER.md).
+      # The port is published on the host's loopback only (above), so the host's
+      # browser, which arrives from the container's gateway, is taken as this
+      # computer. Take this line out before publishing the port any wider or
+      # putting a proxy in front, or others can get those controls (docs/DOCKER.md).
       TESSELLATE_PUBLISHED_ON_LOOPBACK: "1"
     extra_hosts:
       - "host.docker.internal:host-gateway"   # Linux needs this line

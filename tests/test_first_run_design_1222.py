@@ -7,6 +7,7 @@ import re
 from pathlib import Path
 
 from tests._app_js import frontend_text
+from tests._js_run import function, run
 
 ROOT = Path(__file__).resolve().parents[1]
 HTML = (ROOT / "frontend/index.html").read_text(encoding="utf-8")
@@ -70,7 +71,14 @@ def test_the_steps_are_rows_of_one_card_not_cards_in_it():
 
 
 def test_the_welcome_does_not_repeat_the_setup_screen():
-    """Setup's line says where the notes stay and what goes online; the card keeps it under its question."""
-    text = re.search(r'text: "([^"]+)"', WELCOME).group(1)
-    assert len(text.split()) <= 15 and "internet" not in text
-    assert 'kept: "Your notes stay on this computer. It goes online only when you ask' in WELCOME
+    """Setup's line says where the notes stay and what goes online; the card keeps that under its question."""
+    source = "\n".join(function("onboarding.js", name) for name in ("WELCOME", "whereKept"))
+    stands = """
+    const make = () => ({ attrs: {}, setAttribute() {}, addEventListener() {},
+      set className(value) { this.hidden = value.split(" ").includes("hidden"); } });
+    const document = { createElement: make }, setLabel = () => {};
+    """
+    body = "const [, path] = whereKept(); return { card: WELCOME.title + ' ' + WELCOME.text, under: path.textContent, hidden: path.hidden };"
+    got = run(source, stands, body)
+    assert len(got["card"].split()) <= 20 and "online" not in got["card"] and "internet" not in got["card"]
+    assert got["hidden"] is True and "on this computer" in got["under"] and "online" in got["under"]

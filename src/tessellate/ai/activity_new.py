@@ -117,7 +117,7 @@ def read(question: str) -> Asked | None:
     """The shape `question` asks for, or None when it is not one (a subject
     is named, or nothing asks for new, changed or a streak)."""
     text = question_noise.CATCH_LEAD.sub("", (question or "").strip())  # "hey what's new" is "what's new"
-    if not text or len(text) > 160:
+    if not text or len(text) > 160 or activity.before_living(text):
         return None
     #: A window phrase is not a subject: it is removed before the words are read.
     for _, _, phrase in when_words.find(text)[:1]:

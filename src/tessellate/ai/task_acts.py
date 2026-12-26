@@ -20,6 +20,7 @@ from datetime import datetime
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
+from tessellate.core import task_line
 from tessellate.core import first_line
 from tessellate.ai import meaning, recognise_reminders, task_times
 from tessellate.ai.task_twins import told_apart as _told_apart, twins as _twins, utc_iso as _utc_iso
@@ -28,7 +29,7 @@ from tessellate.core.listing import listed
 from tessellate.core.lazyre import lazy_compile
 
 #: The item ends on a non-space so the trailing `[ \t]*` has one place to start (CodeQL: `\S.*?[ \t]*$` was polynomial on tabs).
-_BOX = re.compile(r"^(?P<lead>[ \t]*(?:[-*+]|\d+[.)])[ \t]+)\[ \][ \t]+(?P<item>\S(?:[^\n]*[^ \t\n])?)[ \t]*$", re.MULTILINE)
+_BOX = re.compile(rf"^(?P<lead>[ \t]*{task_line.BULLET}[ \t]+)\[ \][ \t]+(?P<item>\S(?:[^\n]*[^ \t\n])?)[ \t]*$", re.MULTILINE)
 _LISTS = r"(?:to-?do|todo|to do|tasks?)"
 #: "to my to-do list", "on the task list", "onto my tasks"
 _ON_LIST = lazy_compile(rf"\s(?:to|on|onto|in|into)\s+(?:my |the |our )?{_LISTS}(?: list)?\b[ :,]*", re.IGNORECASE)
@@ -537,7 +538,7 @@ def _on_note(items: list[dict], about: str, item: str, note: str) -> tuple[dict 
     return _match(on_note, item) if on_note else (None, "")
 
 
-_TICKED = re.compile(r"^[ \t]*(?:[-*+]|\d+[.)])[ \t]+\[[xX]\][ \t]+(?P<item>\S(?:[^\n]*[^ \t\n])?)[ \t]*$", re.MULTILINE)
+_TICKED = re.compile(rf"^[ \t]*{task_line.BULLET}[ \t]+\[[xX]\][ \t]+(?P<item>\S(?:[^\n]*[^ \t\n])?)[ \t]*$", re.MULTILINE)
 
 
 def _already_ticked(session: Session, about: str, on_note: str, title) -> str:  # noqa: ANN001
@@ -812,7 +813,7 @@ def plan_task_line(session: Session, parsed: dict, card, title, confirm) -> dict
         return {"line": f"“{item}” is already open on your {name} note."}
     body = (note.content or "").rstrip()
     last = next((x for x in reversed(body.split("\n")) if x.strip()), "")
-    content = act_steps.appended(body, item) if re.match(r"\s*[-*+]\s+\[[ xX]\]", last) else f"{body}\n\n- [ ] {item}"
+    content = act_steps.appended(body, item) if task_line.TASK.match(last) else f"{body}\n\n- [ ] {item}"
     label = f"Add “{item}” to your {name} note"
     return {"line": f"{label}.", "card": card(label, [act_steps.locked_edit(note.id, note.content, content)], items=[name])}
 

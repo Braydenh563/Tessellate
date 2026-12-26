@@ -9,11 +9,11 @@ from typing import Any
 
 from sqlalchemy.orm import Session
 
-from tessellate.core.database import Attachment, Conversation, Document, Entry, MediaUpload, Reminder
+from tessellate.core.database import Attachment, Contact, Conversation, Document, Entry, MediaUpload, Reminder
 from tessellate.entry.sync_segments import _find, note_sid
 
 _MODELS: dict[str, type] = {"document": Document, "board": Entry, "file": Attachment, "media": MediaUpload,
-                            "conversation": Conversation, "reminder": Reminder, "note": Entry}
+                            "conversation": Conversation, "reminder": Reminder, "note": Entry, "contact": Contact}
 #: A board is a note with a canvas, and has a note's sid.
 _ENTRIES = ("note", "board")
 

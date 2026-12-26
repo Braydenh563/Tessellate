@@ -13,7 +13,7 @@ import zipfile
 
 import pytest
 
-from tessellate.api.routes_settings_transfer import _parse_frontmatter
+from tessellate.entry.dir_import import parse_frontmatter
 from tessellate.core import activity, deps
 from tessellate.core.database import Entry
 from tessellate.entry import app_import, export_folder
@@ -98,7 +98,7 @@ def _vault(count: int) -> list[tuple[str, bytes]]:
 
 def test_5000_files_list_report_per_100_and_stop_within_2_seconds(app_state, session):
     files = _vault(5000)
-    read = app_import.read("obsidian", files, parse_frontmatter=_parse_frontmatter)
+    read = app_import.read("obsidian", files, parse_frontmatter=parse_frontmatter)
     assert len(read.notes) == 5000 and read.skipped == []
     steps: list[int] = []
     asked = threading.Event()
