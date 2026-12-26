@@ -1,5 +1,5 @@
 // web-results.js: the web panel's search, its result rows and its recent
-// searches. Lazy, with web-clip.js (app.js `LAZY_MODULES.webClip`, which also
+// searches. Lazy, with web-clip.js (lazy-entries.js `LAZY_MODULES.webClip`, which also
 // holds the stand-ins for `runWebSearch` and `renderWebSearchHistory`; the
 // reader's buttons only exist once `openWebReader` has loaded it): the panel
 // is opened by a gesture and none of this is drawn before it (the gzip

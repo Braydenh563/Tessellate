@@ -136,7 +136,7 @@ CANVAS_TOPICS: list[dict] = [
             "- The map makes room for all three when it is laid out, and the exports keep them.\n"
             "## Stamps\n- Stamps, in the topic's menu, adds a vote, heart, star, agree, question or hot, with a count after the labels.\n"
             "- Press a stamp on the topic to add yours, or again to take it back.\n"
-            "- Each stamp's three-dot menu has Remove one and Clear all, and Undo brings either back.\n"
+            "- Right-click a stamp (or hold it, or press Shift+F10 on it) for Remove one and Clear all; Undo brings either back.\n"
             "- Clear the stamps, in the topic's menu, takes them all off."
         ),
         "badge": {"label": "Library", "tab": "library"},

@@ -87,4 +87,4 @@ def test_an_error_toast_is_an_alert():
     polite region (L440)."""
     status = _js("status.js")
     body = status[status.index("function toast(message") :]
-    assert 'if (isError) note.setAttribute("role", "alert");' in body[:3000]
+    assert 'if (isError) text.setAttribute("role", "alert");' in body[:3000], "on the words: the card's buttons stay outside it"

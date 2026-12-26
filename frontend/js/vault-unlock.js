@@ -3,7 +3,7 @@
 // only after a person's click on a private note's chip or a private-note menu
 // item, and `askPasswordPrompt` (lock-prompt.js), `settleLockPrompt` and the
 // `lockPrompt` state they borrow load at boot, where the lock screen needs
-// them. `LAZY_MODULES.vault` (app.js) stands in for both until this loads;
+// them. `LAZY_MODULES.vault` (lazy-entries.js) stands in for both until this loads;
 // `ensureVaultOpen`'s answer reaches its caller through the stand-in.
 
 //: "Unlock private notes": the vault's key, for a session that started

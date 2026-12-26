@@ -543,7 +543,7 @@ function graphPopupActionList(entry) {
       run: async () => {
         if (!(await closeGraphPopup())) return;
         await switchTab("reminders"); revealReminderMore();
-        $("reminder-text").value = `Follow up: ${stripFrontmatter(entry.content).trim().slice(0, 60)}`;
+        $("reminder-text").value = noteNamePlain.followUp(entry);
         setDue(defaultDueValue()); // keeps the visible date/time fields in step
         $("reminder-text").focus();
       },

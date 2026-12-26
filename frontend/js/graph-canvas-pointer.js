@@ -248,7 +248,16 @@
       // this filter d3-zoom claims the gesture first and a node can never be
       // picked up.
       .filter((event) => {
-        if (s.tree?.solid) return false; //: The Galaxy and the Brain turn under the pointer (graph-3d.js).
+        //: The Galaxy and the Brain turn under the pointer (graph-3d.js). Their wheel is taken here, by the zoom's own
+        //: listener: a second non-passive one on the canvas held up every scroll (L-general-523).
+        if (s.tree?.solid) {
+          if (event.type === "wheel") {
+            event.preventDefault();
+            const box = s.canvas.getBoundingClientRect();
+            s.tree.solid.zoomBy(2 ** zoomWheelDelta(event), [event.clientX - box.left, event.clientY - box.top], false);
+          }
+          return false;
+        }
         if (event.type === "wheel") {
           if (!s.panning) GC.gcZoomFloor(s);
           return true;

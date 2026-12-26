@@ -33,7 +33,7 @@ _ROOM = 1400
 def answer(out, question: str, views: list) -> bool:  # noqa: ANN001
     """Say the note, the section or the person's lines asked for; False when
     `question` asks none of these or no note matches."""
-    q = " ".join(re.sub(r"[?!.]+$", "", (question or "").strip().lower()).split())
+    q = " ".join((question or "").strip().lower().rstrip("?!.").split())
     if m := _TO_DO.match(q):
         return _actions(out, m.group(1), views)
     if m := _DECIDED.match(q):

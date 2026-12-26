@@ -907,6 +907,23 @@ function linkCard(url, text) {
 //: ratchet that keeps the next one from being hand-built.
 let pointerMenuHost = null;
 
+//: **The button that opened a menu shuts it** (owner, 2026-12-26: "clicking this meatball button again doesnt close the
+//: menu"). A menu opened at a point has no opener of its own to toggle: the press shut it and the same click opened it
+//: again, on every button that opens one this way. So the button clicked last is remembered as the menu's, and a click
+//: that began on it while the menu was open is spent on shutting it.
+const pointerMenu = {};
+document.addEventListener("pointerdown", ({ target }) => {
+  pointerMenu.spent = pointerMenu.menu?.checkVisibility() && pointerMenu.by?.contains(target);
+  pointerMenu.pressed = null; // a right-click or a hold opens a menu no button owns
+}, true);
+document.addEventListener("click", (event) => {
+  if (pointerMenu.spent && event.detail) {
+    event.stopImmediatePropagation();
+    closeActionMenus();
+  } else pointerMenu.pressed = event.target.closest("button, summary");
+  pointerMenu.spent = false;
+}, true);
+
 function openMenuAtPoint(items, ariaLabel, x, y, returnFocus = null, align = null) {
   closeActionMenus();
   if (!pointerMenuHost) {
@@ -935,6 +952,8 @@ function openMenuAtPoint(items, ariaLabel, x, y, returnFocus = null, align = nul
   pointerMenuHost.appendChild(wrap);
   const menu = wrap.querySelector(".action-menu");
   openActionMenu(menu, opener);
+  pointerMenu.menu = menu;
+  pointerMenu.by = pointerMenu.pressed;
   //: **A pointer click needs a press that began on the menu** (L-general-83: companionmenu, a touch long-press at
   //: 1280x800@1.5). A hold opens this menu under the finger, and the lift then arrived as a click on the row beneath
   //: it, which ran it and closed the menu 200ms after it opened. A click with `detail` 0 (Enter, Space, a script) is

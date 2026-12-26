@@ -44,7 +44,7 @@
     try {
       const [now] = await apiJson(`/reminders/now?ids=${id}`);
       if (!now || now.gone || now.done) return void (await loadReminders());
-      if (!now.recurring || now.recurring === "none") return void (await reminderPutUndoably(id, "Completed a reminder", { done: false }, { done: true }, "Reminder done."));
+      if (!now.recurring || now.recurring === "none") return void (await ensureModule("reminders"), await reminderPutUndoably(id, "Completed a reminder", { done: false }, { done: true }, "Reminder done."));
       await lazyScript("/js/reminder-edit.js");
       await loadReminders.roll(now, { due_at: now.due_at, done: false });
     } catch {

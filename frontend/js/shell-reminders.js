@@ -1535,20 +1535,6 @@ function refreshReminderDefaults() {
   }
 }
 
-//: **Every reminder act undoes** (TIMELINE_PLAN 11 row 1): create, complete
-//: and edit join delete, snooze and clear on the app's one stack. A PUT's
-//: inverse is the PUT of the fields it changed, as they were.
-async function reminderPutUndoably(id, label, before, after, message = "") {
-  const put = (body) => async () => {
-    await apiJson(`/reminders/${id}`, { method: "PUT", body: JSON.stringify(body) });
-    await loadReminders();
-  };
-  await put(after)();
-  //: `restore`: the time it goes back to may be past (an overdue one edited); `message` adds a toast with Undo (L-general-659).
-  if (message) { const [undo, redo] = [put({ ...before, restore: true }), put({ ...after, restore: true })]; return offerUndo(label, message, undo, redo); }
-  return pushUndo(label, put({ ...before, restore: true }), put({ ...after, restore: true }));
-}
-
 //: Create's inverse is the bin, and its redo the bin's restore, so the
 //: reminder that comes back is the same one, its id and target kept.
 //: Two said in one sentence (`also`, from /reminders/parse) are one act, undone together.

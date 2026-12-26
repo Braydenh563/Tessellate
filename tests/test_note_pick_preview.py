@@ -19,7 +19,7 @@ import subprocess
 
 import pytest
 from tests import _js_scope
-from tests._app_js import JS_DIR
+from tests._app_js import JS_DIR, lazy_modules_source
 from tests._app_js import frontend_text
 
 pytestmark = pytest.mark.skipif(not shutil.which("node"), reason="needs node")
@@ -108,7 +108,7 @@ def test_a_note_that_opens_on_a_picture_keeps_its_first_words_as_the_title():
 
 def test_the_preview_file_rides_the_note_panels_bundle():
     app = (JS_DIR / "app.js").read_text(encoding="utf-8")
-    assert '"/js/note-edit-panels.js", "/js/note-pick-preview.js"]' in app
+    assert '"/js/note-edit-panels.js", "/js/note-pick-preview.js"]' in lazy_modules_source()
     assert '"renderEditForm", "richPickerNote", "holdDraft", "heldDraft"]' in app
 
 

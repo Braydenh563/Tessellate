@@ -11,7 +11,7 @@ Python, so it is exercised here under CPython rather than only read.
 
 from __future__ import annotations
 from tests import _js_scope
-from tests._app_js import frontend_text, MOVED_OUT
+from tests._app_js import frontend_text, MOVED_OUT, lazy_modules_source
 
 import re
 import time
@@ -75,8 +75,7 @@ def test_every_language_the_toolbar_offers_has_a_row_in_the_protocol():
 
 
 def test_the_protocol_is_a_lazy_bundle_not_boot_code():
-    app = _js("app.js")
-    assert 'run: ["/js/run-core.js"' in app
+    assert 'run: ["/js/run-core.js"' in lazy_modules_source()
     index = (ROOT / "frontend" / "index.html").read_text(encoding="utf-8")
     assert 'src="/js/run-core.js' not in index
     assert 'ensureModule("run")' in _js("documents-code.js")
@@ -371,8 +370,7 @@ def test_debug_is_a_mode_of_the_protocol_for_three_languages():
     debuggable = {rows[i] for i in range(1, len(rows), 2) if "debug:" in rows[i + 1]}
     assert debuggable == {"js", "ts", "py"}
     assert 'mode === "debug" ? lang.debug' in source
-    app = _js("app.js")
-    assert '"/js/run-debug.js"]' in app
+    assert '"/js/run-debug.js"]' in lazy_modules_source()
 
 
 def test_a_run_stopped_by_the_timeout_is_recorded_as_stopped_not_completed(client):

@@ -29,6 +29,8 @@ row keeps the note's own words (`original`), so a shifted sentence is checked ag
 from __future__ import annotations
 
 import re
+from collections.abc import Iterator
+from contextlib import contextmanager
 
 from tessellate.core.listing import listed, numbered
 from tessellate.core.lazyre import lazy_compile
@@ -311,12 +313,30 @@ _INFLECT: list = []
 
 
 def _engine():  # noqa: ANN202
-    """`inflect`'s engine, built on first use: the import costs over a second, and most turns count no noun."""
+    """`inflect`'s engine, built on first use: most turns count no noun."""
     if not _INFLECT:
-        import inflect
+        with _unchecked():
+            import inflect
 
         _INFLECT.append(inflect.engine())
     return _INFLECT[0]
+
+
+@contextmanager
+def _unchecked() -> Iterator[None]:
+    """`inflect` has `typeguard` rewrite each of its methods to check its arguments' types as it is imported: 1.1 s in
+    which no page is answered, and every call five times slower after. What it is handed here is always a plain word."""
+    try:
+        import typeguard
+    except ImportError:  # a release of `inflect` that checks nothing
+        yield
+        return
+    checked = typeguard.typechecked
+    typeguard.typechecked = lambda target: target
+    try:
+        yield
+    finally:
+        typeguard.typechecked = checked
 
 
 def _plain_words(text: str) -> bool:

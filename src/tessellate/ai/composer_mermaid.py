@@ -581,7 +581,7 @@ def _given_text(question: str, previous: str, opened: str) -> str:
 
 def _subject(question: str) -> tuple[str, list[str]]:
     """(the subject as said, its words) of "a diagram of my notes on X"."""
-    bare = re.sub(r"[?.!]+$", "", question.strip())
+    bare = question.strip().rstrip("?.!")
     found = _SUBJECT_AFTER.search(bare)
     said = found.group(1).strip() if found else ""
     words = [w for w in re.findall(r"[a-z0-9']+", (said or bare).lower()) if w not in _NOT_SUBJECT and len(w) > 2]
