@@ -488,7 +488,7 @@ button.recording-play:is(:hover, :focus-visible) {
   display: block;
   width: 0;
   height: 100%;
-  background: var(--accent);
+  background: var(--accent-text);
 }
 
 .mic-test-status {
@@ -572,29 +572,7 @@ button.captions-off {
   display: none;
 }
 
-/* The meeting sheet's wrap-up (meetings-wrap.js): each list ends in the fields its next lines are typed into, one under
-   another, and the next date is a property row whose two offers sit beside the field. */
-.meeting-wrap-lines {
-  display: grid;
-  gap: var(--space-1);
-  margin-bottom: var(--space-4);
-}
-
-.meeting-wrap-lines > input {
-  width: 100%;
-  min-height: var(--target-min);
-  margin: 0;
-}
-
-.meeting-view .meeting-decisions:empty,
-.meeting-view .meeting-actions-list:empty {
-  display: none;
-}
-
-.meeting-view .meeting-wrap-remind {
-  margin: calc(-1 * var(--space-2)) 0 var(--space-4);
-}
-
+/* The next meeting's date (meetings-wrap.js): a property row whose two offers sit beside the field. */
 .meeting-wrap-next {
   flex-wrap: wrap;
   margin-bottom: var(--space-3);
@@ -664,7 +642,6 @@ button.captions-off {
 .meeting-page .mp-status:empty,
 .meeting-page .mp-total.hidden,
 .meeting-page .mp-extra:empty,
-.meeting-page .mp-last:empty,
 .meeting-page .mp-wrap:empty {
   display: none;
 }
@@ -836,14 +813,44 @@ button.captions-off {
   overflow-wrap: anywhere;
 }
 
+/* What to know before it (meetings-before.js). */
 .meeting-page .mp-last {
   margin-top: var(--space-5);
   overflow-wrap: anywhere;
 }
 
+.meeting-page .mp-last h4 {
+  margin: var(--space-3) 0 0;
+  font-size: var(--text-lg);
+  font-weight: 600;
+}
+
+.meeting-page .mp-last ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
 .meeting-page .mp-last li {
   border-bottom: 1px solid var(--divider);
   padding: var(--space-2) 0;
+}
+
+.meeting-page .mp-last .meeting-action {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.meeting-page .mp-last .meeting-action-main {
+  flex: 1 1 auto;
+  min-width: 0;
+  margin: 0;
+}
+
+.meeting-page .mp-last .meeting-action-facts {
+  display: block;
+  font-size: var(--text-lg);
 }
 
 .meeting-page button,
@@ -955,7 +962,13 @@ button.captions-off {
     order: 3;
   }
 
-  .meeting-page .mp-last-host {
+  .meeting-page .mp-last {
+    order: 1;
+    margin-top: 0;
+  }
+
+  /* Once it is running the notes come first. */
+  .meeting-page.is-on .mp-last {
     order: 4;
   }
 

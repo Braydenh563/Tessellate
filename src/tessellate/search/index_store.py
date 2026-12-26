@@ -255,4 +255,6 @@ def insert(connection, rowid: int, *, title: str, body: str, tags: str, kind: st
         f"SELECT ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?{unless}",
         (rowid, title or "", tags or "", kind, int(ref_id), source, space or "default", flags or "", written or "", extra or "", from_entry, *asked),
     )
-    _run(connection, f"INSERT INTO search_index (rowid, title, body, tags) SELECT ?, ?, ?, ?{unless}", (rowid, title, body, tags, *asked))  # noqa: S608
+    #: The words are read back from the row, never taken from `body`: a writer holding an older copy of a note would index
+    #: other words than the 'delete' reads later, and FTS5 answers that with "database disk image is malformed".
+    _run(connection, "INSERT INTO search_index (rowid, title, body, tags) SELECT rowid, title, body, tags FROM search_rows WHERE rowid = ?", (rowid,))

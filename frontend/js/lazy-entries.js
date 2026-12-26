@@ -125,7 +125,7 @@ const LAZY_MODULES = {
     "/css/image-edit-lazy.css",
     "/js/image-layout.js",
     //: Before the editors: it holds the file-type table they read.
-    "/js/library-doc-types.js", "/js/library-log.js", "/js/library-render.js", "/js/library-cards.js", "/js/library-create-skills.js", "/js/library-skills-docs.js", "/js/filed.js", "/js/documents-actions.js", "/js/media-acts.js", "/js/library-docs-images.js", "/js/library-ocr-reads.js", "/js/library-readings.js", "/js/library.js", "/js/library-link-groups.js", "/js/library-contents.js", "/js/library-contents-more.js", "/js/library-selectbars.js",
+    "/js/notes-list-late.js", "/js/library-doc-types.js", "/js/library-log.js", "/js/library-render.js", "/js/library-cards.js", "/js/library-create-skills.js", "/js/library-skills-docs.js", "/js/filed.js", "/js/documents-actions.js", "/js/media-acts.js", "/js/library-docs-images.js", "/js/library-ocr-reads.js", "/js/library-readings.js", "/js/library.js", "/js/library-link-groups.js", "/js/library-contents.js", "/js/library-contents-more.js", "/js/library-selectbars.js",
     "/js/documents-code.js",
     "/js/documents-code-check.js",
     "/js/documents-code-css.js",
@@ -208,7 +208,7 @@ Object.assign(LAZY_MODULES, {
   //: The OCR workspace's own files and its sheet, out of the Library list and the documents bundle (L-ui-modernisation-2053): fetched on the first read or reader open through the `libraryOcr` stand-ins below, after the Library list's own files (they call into library.js and library-docs-images.js; a file loads once). `library-ocr-reads.js` and the tile steps stay in `libraryList` and `library`. The order is the order they had.
   libraryOcr: [...LAZY_MODULES.libraryList, "/js/value-field.js", "/js/library-ocr-live.js", "/js/library-ocr-regions.js", "/js/library-ocr-text.js", "/js/library-ocr-link.js", "/js/library-ocr-correct.js", "/js/library-ocr-actions.js", "/js/library-ocr-pages.js", "/js/library-ocr-workspace.js", "/js/library-ocr-readers.js", "/js/library-ocr-tools.js", "/js/library-ocr-edit.js", "/js/library-ocr-wire.js", "/css/ocr-lazy.css"],
   //: The contact book (contacts.js's header, L-general-747): its sheet wears the entity page's rows, "Also called" (other-names.js) among them.
-  contacts: ["/css/inbox-lazy.css", "/css/file-preview-lazy.css", "/js/mention.js", "/js/other-names.js", "/js/side-pane.js", "/js/library-offers.js", "/js/contact-page.js", "/js/pick-row.js", "/js/contact-join.js", "/js/person-menu.js", "/js/contacts.js"],
+  contacts: ["/css/inbox-lazy.css", "/css/file-preview-lazy.css", "/js/mention.js", "/js/other-names.js", "/js/side-pane.js", "/js/library-offers.js", "/js/contact-lines.js", "/js/contact-brief.js", "/js/contact-page.js", "/js/pick-row.js", "/js/contact-join.js", "/js/person-menu.js", "/js/contacts.js"],
   //: The .vcf preview (contacts-vcf.js), fetched when a file is chosen.
   contactsVcf: ["/css/inbox-lazy.css", "/js/contacts-vcf.js"],
   //: Typing on Chat or Ask goes to the message box (type-focus.js), fetched when either page is first built.
@@ -232,6 +232,7 @@ Object.assign(LAZY_MODULES, {
   //: Tags, category and a property for the documents and files a Library selection holds (library-bulk.js).
   libraryBulk: ["/js/phone-shell-late.js", "/js/library-bulk.js"],
   filed: ["/js/filed.js"],
+  followAlong: ["/css/follow-lazy.css", "/js/follow-along.js"],
   //: A selection's Move to space (batch-space.js's header).
   batchSpace: ["/js/pick-row.js", "/js/batch-space.js"],
   //: Boards and maps (audit D22): the `library` files, then d3 and the nine whiteboard files (820 KB gzipped) a first
@@ -403,8 +404,8 @@ Object.assign(LAZY_MODULES, {
   //: The hero's menu and its clock's look (dash-hero.js), after the dashboard's first draw.
   dashHero: ["/css/dash-hero-lazy.css", "/js/dash-hero.js"],
   //: Its Boards & maps widget (INBOX 553(d)): see dash-boards.js.
-  meetings: ["/css/meetings-lazy.css", "/js/media-late.js", "/js/filed.js", "/js/meetings.js", "/js/meetings-wrap.js", "/js/meetings-page-model.js", "/js/meetings-page.js", "/js/meetings-recordings.js", "/js/meetings-recordings-more.js", "/css/file-preview-lazy.css", "/js/side-pane.js", "/js/meetings-recordings-page.js"],
-  dashBoards: ["/js/notes-list-late.js", "/js/picture-name.js", "/js/chat-picker.js", "/js/dash-boards.js"],
+  meetings: ["/css/meetings-lazy.css", "/css/goals-lazy.css", "/js/list-kit.js", "/js/media-late.js", "/js/filed.js", "/js/meetings.js", "/js/meetings-wrap.js", "/js/meetings-before.js", "/js/meetings-page-model.js", "/js/meetings-page.js", "/js/meetings-recordings.js", "/js/meetings-recordings-more.js", "/css/file-preview-lazy.css", "/js/side-pane.js", "/js/meetings-recordings-page.js"],
+  dashBoards: ["/js/notes-list-late.js", "/js/picture-name.js", "/js/pick-row.js", "/js/chat-picker.js", "/js/dash-boards.js"],
   dashArt: ["/css/dash-art-lazy.css", "/js/dash-art-still.js", "/js/dash-art-sky.js", "/js/dash-art-touch.js", "/js/dash-art.js"],
   //: The Appearance quick panel (appearance-panel.js, INBOX 1435).
   appearancePanel: ["/css/appearance-panel-lazy.css", "/css/appearance-panel-own-lazy.css", "/js/appearance-panel.js"],
@@ -566,6 +567,8 @@ setTimeout(() => ["loadFailed", "modelMenu", "entryCard", "uiReveal"].forEach(en
 installStandIns({
   libraryOcr: ["openOcrWorkspace", "openPageReader", "ocrLoadPage", "ocrOfferBinUndo", "ocrBinField", "ocrCleanLoops", "analyseMediaRow"],
 });
+//: Follow along's door (follow-along.js): a property, so the shared scope gains no name.
+ensureModule.follow = (kind, id) => ensureModule("followAlong").then(() => ensureModule.follow.open?.(kind, id));
 //: Saving or appending a selection (selection-popup.js): async, nobody reads the result.
 installStandIns({
   selectionPopup: ["saveSelectionAsNote", "appendSelectionToNote", "mayAskAbout", "askAtlasAboutThing"],
@@ -578,7 +581,7 @@ installStandIns({
   noteHistory: ["undoActorFrom"],
   mention: ["openMention", "mentionLayer", "mentionSays"],
   //: Opened or drawn for their effect (the Library tab, the entity page, the palette).
-  contacts: ["openContact", "openContactEditor", "renderContacts", "personMenu"],
+  contacts: ["openContact", "openContactEditor", "renderContacts", "personMenu", "openBeforeYouMeet"],
   contactsVcf: ["importContactsFile"],
   //: saveEntry and saveEntryAsDraft are bound as click handlers, watchFiling is fire and forget: nobody reads a return value.
   captureSave: ["saveEntry", "saveEntryAsDraft", "watchFiling"],
@@ -623,7 +626,7 @@ installStandIns({
   libraryPick: ["pickEntryDialog", "pickLibraryItemDialog", "pickMediaDialog"],
   statusPanels: ["renderSearchEngineHealth", "emailSupportReport", "renderBackendPicker", "openUndoHistoryMenu", "openModelOffer"],
   featureModelSheet: ["openFeatureModelSheet"],
-  dashLazy: ["renderOrphanNotesWidget", "renderNightWidget", "renderDigestWidget", "dashPatternBit", "dashTodayLine", "renderBackupsWidget"],
+  dashLazy: ["renderOrphanNotesWidget", "renderNightWidget", "renderDigestWidget", "dashPatternBit", "dashSortBit", "dashTodayLine", "renderBackupsWidget"],
   dashArt: ["renderArtWidget"],
   phoneMore: ["openPhoneMoreSheet"],
   screenContext: ["screenContext"],
@@ -876,6 +879,12 @@ installStandIns({
 //: The calendar, the tasks and the reminders on paper (print-lists.js, L-general-4749): a press, and nobody reads a value.
 LAZY_MODULES.printLists = ["/js/print-lists.js"];
 installStandIns({ printLists: ["printList"] });
+//: Two notes side by side, what differs marked (compare-notes.js).
+LAZY_MODULES.compareNotes = ["/css/compare-lazy.css", "/js/compare-notes.js"];
+installStandIns({ compareNotes: ["compareNotes"] });
+//: Notes as one web page anybody can open (web-copy.js).
+LAZY_MODULES.webCopy = ["/js/web-copy.js"];
+installStandIns({ webCopy: ["saveWebCopy"] });
 //: Notes, Tasks (tasks-view.js), the card and the nesting in the Goals view's sheet.
 LAZY_MODULES.tasksView = ["/css/goals-lazy.css", "/js/capture-ask-late.js", "/js/pick-row.js", "/js/tasks-acts.js", "/js/row-select.js", "/js/list-kit.js", "/js/tasks-view.js"];
 //: Notes, Promises (promises-view.js): the drawn check and the chips are the Tasks view's.

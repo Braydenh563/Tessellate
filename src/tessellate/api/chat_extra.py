@@ -494,9 +494,10 @@ def read_events(session: Session, question: str, *, model: bool = False) -> list
     """The bin, earlier chats or the export hand-off, said once for the
     composer and, with a model up, handed over as facts (`ai/parity_reads`)."""
     from tessellate.ai import parity_reads
+    from tessellate.api import meeting_brief
 
     try:
-        found = parity_reads.answer(session, question, model=model)
+        found = meeting_brief.answer(session, question) or parity_reads.answer(session, question, model=model)
     except Exception:  # noqa: BLE001  # the older readers answer
         log.exception("chat: a parity read failed")
         return None

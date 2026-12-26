@@ -24,16 +24,15 @@ from fastapi import APIRouter, Depends, HTTPException, Response
 from pydantic import BaseModel, Field
 from sqlalchemy.orm import Session
 
-from tessellate.api import routes_entries, routes_reminders
+from tessellate.api import meeting_before, routes_entries, routes_reminders
 from tessellate.entry.schemas import EntryOut, EntryUpdate
 from tessellate.core import activity, deps
 from tessellate.core.content_hash import content_hash
 from tessellate.core.database import utcnow
-from tessellate.repo import meetings as meeting_repo
 from tessellate.repo import reminders as reminder_repo
 from tessellate.core.deps import get_session
 from tessellate.entry import manager
-from tessellate.entry import manager_text, meeting_page, private_space, reminders
+from tessellate.entry import manager_text, meeting_page, meeting_reminder, reminders, task_lines
 from tessellate.entry import meetings as shape
 from tessellate.entry.meetings import MeetingCreate
 
@@ -54,73 +53,25 @@ def _meeting_entry(session: Session, entry_id: int):  # noqa: ANN202
     return entry
 
 
-def _reminders_for(session: Session, entry_id: int) -> dict:
-    """The note's reminders by their text, so an item already turned into
-    one says so instead of offering to make a second."""
-    rows = reminder_repo.on_note(session, entry_id)
-    return {(r.text or "").strip().lower(): r for r in rows}
-
-
-def _last_time(session: Session, entry, content: str) -> dict | None:  # noqa: ANN001
-    """The meeting before this one with the same title, or else one sharing its people: its date, and what it left
-    open. A private or binned note is never read from, unless this one is private in the same way."""
-    title = (manager_text.extract_title(content) or "").casefold()
-    people = {name.casefold() for name in shape.attendees(content)}
-    by_title, by_people = [], []
-    for date, other_id, text in _earlier(session, entry, content):
-        if title and (manager_text.extract_title(text) or "").casefold() == title:
-            by_title.append((date, other_id, text))
-        elif people & {name.casefold() for name in shape.attendees(text)}:
-            by_people.append((date, other_id, text))
-    found = by_title or by_people
-    if not found:
-        return None
-    date, other_id, text = max(found, key=lambda row: row[:2])
-    return {
-        "id": other_id,
-        "title": manager_text.extract_title(text) or shape.MEETING_TYPE,
-        "date": date,
-        "actions": [item["text"] for item in shape.action_items(text) if not item["done"]][:5],
-        "decisions": shape.section_items(text, shape.DECISIONS)[:5],
-    }
-
-
-def _earlier(session: Session, entry, content: str):  # noqa: ANN001, ANN202
-    """`(date, id, text)` of every meeting before this one that may be read from here."""
-    held = shape.meeting_date(content) or f"{entry.created_at:%Y-%m-%d %H:%M}"
-    hidden = private_space.is_private_space(session, entry.workspace_id)
-    for other in meeting_repo.recent(session, private=bool(entry.is_private)):
-        if other.id == entry.id or private_space.is_private_space(session, other.workspace_id) != hidden:
-            continue
-        text = manager_text.readable_content(other)
-        if not shape.is_meeting(text, manager.entry_tags(other)):
-            continue
-        date = shape.meeting_date(text) or f"{other.created_at:%Y-%m-%d %H:%M}"
-        if date < held or (date == held and other.id < entry.id):
-            yield date, other.id, text
-
-
 def _page_of(session: Session, entry) -> dict:  # noqa: ANN001
     """What the meeting page draws. A private note with the vault locked is only said to be locked."""
     if manager.note_is_sealed(entry.is_private):
         return {"id": entry.id, "is_meeting": True, "locked": True}
     content = manager_text.readable_content(entry)
     parts = meeting_page.read_page(content)
-    made = _reminders_for(session, entry.id)
     held = _held_at(content) or routes_reminders._their_clock(0).replace(tzinfo=None)
-    actions = []
-    for item in shape.action_items(content):
-        reminder = made.get(shape.reminder_text(item).lower())
-        actions.append(
-            {
-                **item,
-                **meeting_page.as_read(item["text"], held),
-                #: An item read from an "Actions: ..." line has no box to tick and is edited as text.
-                "fixed": shape._task_words(content.split("\n")[item["line"]]) is None,
-                "reminder_id": reminder.id if reminder else None,
-                "reminder_due": reminder.due_at.isoformat() if reminder else None,
-            }
-        )
+    lines = content.split("\n")
+    actions = [
+        {
+            **row,
+            #: Its own words are what an edit is written over; `what` is them as said.
+            "text": row["words"],
+            **meeting_page.as_read(row["words"], held),
+            #: An item read from an "Actions: ..." line has no box to tick and is edited as text.
+            "fixed": shape._task_words(lines[row["line"]]) is None,
+        }
+        for row in meeting_before.action_rows(session, entry.id, content)
+    ]
     return {
         "id": entry.id,
         "locked": False,
@@ -138,7 +89,6 @@ def _page_of(session: Session, entry) -> dict:  # noqa: ANN001
         "decision_rows": parts["decisions"],
         "actions": actions,
         "has_notes": bool(shape.section_text(content, shape.NOTES)),
-        "last": _last_time(session, entry, content),
     }
 
 
@@ -213,6 +163,22 @@ def write_meeting(entry_id: int, body: PageBody, response: Response, session: Se
     return _page_of(session, _meeting_entry(session, entry_id))
 
 
+@router.get("/entries/{entry_id}/meeting/before")
+def before_meeting(entry_id: int, session: Session = Depends(get_session)) -> dict:
+    """What to know going into it (`meeting_before`): asked beside the sheet, so the sheet never waits for it."""
+    return meeting_before.before(session, _meeting_entry(session, entry_id))
+
+
+@router.post("/entries/{entry_id}/meeting/remind-start", status_code=201)
+def remind_start(entry_id: int, session: Session = Depends(get_session)) -> dict:
+    """A reminder of the meeting itself, a little before it starts. Pressed twice, the same reminder."""
+    reminder = meeting_reminder.make(session, _meeting_entry(session, entry_id))
+    if reminder is None:
+        raise HTTPException(status_code=422, detail="Give the meeting a time still to come first, with Date and people.")
+    session.commit()
+    return routes_reminders._to_out(session, reminder)
+
+
 class RemindBody(BaseModel):
     line: int = Field(ge=0)
     #: Minutes east of UTC, the browser's, so "by Friday" is the reader's
@@ -224,10 +190,9 @@ class RemindBody(BaseModel):
 
 
 def _read_due(text: str, local_now: datetime) -> datetime | None:
-    from tessellate.ai import reminder_parser, when
+    from tessellate.ai import reminder_parser
 
-    text = reminder_parser.heard(text)
-    parsed = reminder_parser.parse_relative(text, local_now) or when.parse_reminder_text(text, local_now)
+    parsed = reminder_parser.due_said(text, local_now)
     if parsed and parsed.get("ask"):
         #: Two days or two times in one line: asked, never the first of them.
         raise HTTPException(status_code=422, detail=parsed["ask"])
@@ -244,7 +209,7 @@ def remind_action(entry_id: int, body: RemindBody, session: Session = Depends(ge
     if item is None:
         raise HTTPException(status_code=409, detail="That action item has changed. Open the meeting again.")
     text = shape.reminder_text(item)
-    existing = _reminders_for(session, entry.id).get(text.lower())
+    existing = meeting_before.reminders_by_task(session, entry.id).get(task_lines.key(text))
     if existing is not None:
         return routes_reminders._to_out(session, existing)
     #: Their zone, not only today's offset: "6 January at 9" said in summer is nine in January.
@@ -358,12 +323,12 @@ def _next_meeting(before: str, content: str, items: list[dict], when: str, sessi
 
 def _wants_reminder(session: Session, entry_id: int, items: list[dict], new: list[str], body: WrapBody) -> list[dict]:
     """The items this press reminds about: the ones it added, and on Finish every open one without a reminder."""
-    made = _reminders_for(session, entry_id)
+    made = meeting_before.reminders_by_task(session, entry_id)
     return [
         i
         for i in items
         if (body.remind and i["text"] in new)
-        or (body.remind_open and not i["done"] and shape.reminder_text(i).lower() not in made)
+        or (body.remind_open and not i["done"] and task_lines.key(i["text"]) not in made)
     ]
 
 

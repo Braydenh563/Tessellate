@@ -1664,7 +1664,8 @@ async function performUndoNow() {
   } catch (error) {
     // Nothing changed: put it back rather than silently dropping it off
     // the stack, so a transient network error doesn't cost the undo itself.
-    undoStack.push(action);
+    // One refused for good (the text has moved on) would block the steps under it.
+    if (!error.refused) undoStack.push(action);
     toast(error.message || voiceLine("failed", `undo “${action.label}”`), true);
   }
   renderUndoBar();
@@ -1685,7 +1686,7 @@ async function performRedoNow() {
     undoStack.push(action);
     toast(`Redone: ${action.label}`);
   } catch (error) {
-    redoStack.push(action);
+    if (!error.refused) redoStack.push(action);
     toast(error.message || voiceLine("failed", "redo that"), true);
   }
   renderUndoBar();

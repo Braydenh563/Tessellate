@@ -11,6 +11,7 @@ so both paths say the same thing.
 - earlier chats ("what did we talk about last time", the `search_chat_history` tool);
 - how two notes are related ("how are japan trip and kyoto ideas related", `path_between`);
 - what is owed and promised, both ways ("what do I owe people", `promises_ask`);
+- when a meeting is, who was in it and what the last one left open ("when am I next meeting Priya", `meetings_ask`);
 - where the notebook is exported (no tool: a hand-off to Settings).
 
 Two more are said only when no model runs (`answer(..., model=False)`), because
@@ -177,6 +178,6 @@ def answer(session: Session, question: str, *, model: bool = False) -> str | Non
     for pattern, reader, bare in _READERS:
         if (found := pattern.match(text)) and not (bare and model):
             return reader(session, found)
-    from tessellate.ai import promises_ask
+    from tessellate.ai import meetings_about, meetings_ask, promises_ask
 
-    return promises_ask.answer(session, text)
+    return promises_ask.answer(session, text) or meetings_ask.answer(session, text) or meetings_about.answer(session, text)

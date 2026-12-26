@@ -166,3 +166,13 @@ def test_a_stopped_stopwatch_resumes_from_what_it_had_counted():
         "out({shown: run('utilityClockSeconds(utilityClocks[0])')});"
     )
     assert got["shown"] == 35
+
+
+def test_twelve_finished_timers_wait_to_be_pressed():
+    """Four were kept: the fifth to run out took the oldest off, and it stopped ringing unanswered."""
+    got = _run(
+        "for (let i = 1; i <= 13; i++) run(`startUtilityTimer(${i})`);"
+        "for (let i = 1; i <= 13; i++) { now = 1_000_000 + i * 60_000 + 1; run('paintUtilityChip()'); }"
+        "out({done: run('utilityOps.done.map((d) => d.name)')});"
+    )
+    assert got["done"] == [f"{i} minute" for i in range(13, 1, -1)]

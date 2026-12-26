@@ -272,17 +272,21 @@ def test_finish_tidies_and_only_a_meeting_is_written(client) -> None:
     assert refused.status_code == 422
 
 
-def test_last_time_is_the_earlier_one_of_the_same_name_or_people(client) -> None:
-    first = _meeting(client, when="2026-09-01 09:00")
+def _last(client, entry_id: int) -> dict | None:
+    return client.get(f"/entries/{entry_id}/meeting/before").json()["last"]
+
+
+def test_last_time_brings_the_points_never_reached(client) -> None:
+    first = _meeting(client, when="2026-09-01 09:00", agenda=["Cabinet", "News", "Paint"])
+    today = _meeting(client, when="2027-02-01 14:00")
+    assert _last(client, today["id"])["points"] == [], "nothing was ticked, so it was never run from the page"
     read = _read(client, first["id"])
-    client.put(f"/entries/{first['id']}/meeting", json={"base_hash": read["content_hash"], "actions": [{"text": "Count plates"}]})
-    other = _meeting(client, title="Coffee", when="2026-09-20 09:00")
-    today = _meeting(client)
-    last = _read(client, today["id"])["last"]
-    assert (last["id"], last["actions"]) == (first["id"], ["Count plates"])
-    assert _read(client, first["id"])["last"] is None
+    read["agenda"][0]["done"] = True
+    client.put(f"/entries/{first['id']}/meeting", json={"base_hash": read["content_hash"], "agenda": read["agenda"], "actions": [{"text": "Count plates"}]})
+    last = _last(client, today["id"])
+    assert (last["id"], last["points"], [item["text"] for item in last["open"]]) == (first["id"], ["News", "Paint"], ["Count plates"])
     client.delete(f"/entries/{first['id']}")
-    assert _read(client, today["id"])["last"]["id"] == other["id"], "a binned one is not read; the same people still count"
+    assert _last(client, today["id"]) is None, "a binned one is not read"
 
 
 def test_last_time_never_reads_a_private_note_into_a_public_one(client) -> None:
@@ -291,11 +295,11 @@ def test_last_time_never_reads_a_private_note_into_a_public_one(client) -> None:
     first = _meeting(client, when="2026-09-01 09:00")
     answer = client.post(f"/entries/{first['id']}/privacy", json={"private": True})
     assert answer.status_code == 200
-    today = _meeting(client)
-    assert _read(client, today["id"])["last"] is None
+    today = _meeting(client, when="2027-02-01 14:00")
+    assert _last(client, today["id"]) is None
     #: A private one looks back only at private ones.
     client.post(f"/entries/{today['id']}/privacy", json={"private": True})
-    assert _read(client, today["id"])["last"]["id"] == first["id"]
+    assert _last(client, today["id"])["id"] == first["id"]
     client.post("/auth/lock")
     answer = client.put(f"/entries/{today['id']}/meeting", json={"base_hash": "x", "notes": "y"})
     assert answer.status_code in (401, 409)

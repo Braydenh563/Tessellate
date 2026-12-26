@@ -9,9 +9,12 @@ from tests.test_hunt_daily_contacts_1222 import JS
 
 
 def test_details_and_fields_can_be_added_from_the_sheet():
-    assert 'adding("contact-detail-add", "ph:plus Add a phone or email"' in JS
-    assert "if (!page.fields.length) {" not in JS
-    assert 'adding("contact-field-add", "ph:plus Add a field"' in JS
+    """L-general-8508: the two buttons under two empty parts are one, "Add a detail", with every kind in its menu."""
+    page = frontend_text("contact-page.js")
+    assert 'add.id = "contact-detail-add"' in page and '"ph:plus Add a detail"' in page
+    assert "Object.entries(CONTACT_DETAIL_KINDS)" in page and '"ph:plus Something else"' in page
+    for kind in ("phone:", "email:", "address:", "link:"):
+        assert kind in page
 
 
 def test_the_editor_keeps_a_birthday_as_a_date():

@@ -237,18 +237,7 @@
     await kit.meetingRemind(s.id, now, button, () => s.draw?.reload());
   }
 
-  function lastTime(last, open) {
-    const box = el("section", "mp-last");
-    if (!last) return box;
-    const list = el("ul", "mp-plain");
-    for (const text of last.actions) list.append(el("li", "", `Still open: ${text}`));
-    for (const text of last.decisions) list.append(el("li", "", `Decided: ${text}`));
-    const go = smallButton(`ph:arrow-right ${kit.meetingWhenText(last.date)}`, `Open ${last.title}`, () => open(last.id));
-    go.classList.add("mp-open-last");
-    box.append(el("h3", "", "Last time"), go, list);
-    return box;
-  }
-  Object.assign(kit.page, { decisionRow, actionRow, lastTime });
+  Object.assign(kit.page, { decisionRow, actionRow });
 })();
 
 (() => {
@@ -289,7 +278,7 @@
     tools.append(record, ui.main, more);
   }
 
-  function left(s, ui) {
+  function left(s, ui, on) {
     const column = el("div", "mp-left");
     const points = el("section", "mp-points");
     ui.total = el("p", "mp-total muted");
@@ -298,8 +287,10 @@
     ui.other = smallButton("Other notes", "Notes that belong to no point", () => choose(s, -1));
     ui.other.classList.add("mp-other");
     points.append(el("h3", "", "To talk about"), ui.total, ui.list, ui.adder, ui.other);
-    ui.last = el("div", "mp-last-host");
-    column.append(points, ui.last);
+    //: How the last one ended and what is open with who is coming (meetings-before.js), beside the points until the clock runs.
+    const before = kit.meetingBefore(s.id, on.open, (text) => addPoint(s, text));
+    before.classList.add("mp-last");
+    column.append(points, before);
     return column;
   }
 
@@ -335,7 +326,7 @@
     const tools = head(s, ui, on);
     actions(s, ui, on, tools);
     const grid = el("div", "mp-grid");
-    grid.append(left(s, ui), middle(ui), side(s, ui));
+    grid.append(left(s, ui, on), middle(ui), side(s, ui));
     card.append(grid);
     return ui;
   }
@@ -371,10 +362,11 @@
 
 (() => {
   const kit = window.MeetingsKit;
-  const { el, clockRead, usedMs, timeSaid, pointRow, decisionRow, actionRow, lastTime } = kit.page;
+  const { el, clockRead, usedMs, timeSaid, pointRow, decisionRow, actionRow } = kit.page;
 
   function drawClock(s, ui) {
     const clock = clockRead(s.id);
+    ui.card.classList.toggle("is-on", Boolean(clock));
     setLabel(ui.main, clock ? "ph:check Finish" : "ph:play Start meeting");
     ui.main.title = clock ? "End the meeting and tidy the note" : "Start the clock on the first point";
     const point = s.model.agenda[s.sel];
@@ -442,7 +434,6 @@
         drawMiddle(s, ui);
         drawClock(s, ui);
         drawTotal(s, ui);
-        ui.last.replaceChildren(lastTime(s.data.last, on.open));
       },
       saved() {
         ui.status.textContent = "";

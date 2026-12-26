@@ -15,6 +15,9 @@
 // the quick note, meeting and palette fields when they open.
 
 (() => {
+  //: Written here, read by the Reminders list (`loadReminders.assumed`): which times were assumed, and at what.
+  const markAssumed = (made, slots) => slots?.assumed && made?.id && prefs.set("assumedTimes", JSON.stringify({ ...JSON.parse(prefs.get("assumedTimes") || "{}"), [made.id]: made.due_at }));
+
   const QA_ICONS = {
     date: "ph:calendar-blank",
     time: "ph:clock",
@@ -477,7 +480,7 @@
       quickAddClear(input);
       reminderFormClear(); // the form's own error is about words no longer there (L-ui-modernisation-447)
       reminderMadeUndo(reminder);
-      loadReminders.assumed.mark(reminder, slots);
+      markAssumed(reminder, slots);
       status.textContent = `Added ${reminderMadeUndo.says(reminder)}. ${slots?.assumed ? "The time was assumed: change it on the row." : `Edit ${reminder.also ? "them" : "it"} below if needed.`}`;
       if (reminder.duplicate) toast(`You already had “${reminder.text}” at that time, so there are now two.`, "info");
       askNotificationPermission();
@@ -547,7 +550,7 @@
     try {
       await lazyScript("/js/reminder-edit.js");
       const made = await addReminder(text, due, null, { priority: $("reminder-priority").value, recurring, detail: snoozeReminderTo.event.detail(), event: $("reminder-is-event").checked ? snoozeReminderTo.event.fields(due) : null });
-      loadReminders.assumed.mark(made, slots);
+      markAssumed(made, slots);
     } catch (error) {
       return reminderFormError(error.message, "reminder-date");
     }
@@ -660,7 +663,7 @@
         body: JSON.stringify({ text: slots.title || text, due_at: slots.due.toISOString(), priority: slots.priority || "normal", recurring: slots.recurring || "none", alert_minutes: slots.alert }),
       });
       askNotificationPermission();
-      loadReminders.assumed.mark(reminder, slots);
+      markAssumed(reminder, slots);
       loadReminders();
       reminderMadeUndo(reminder);
       toastAction(`Reminder set: ${relativeWhen(reminder.due_at)}.`, "Open it", () => flashReminder(reminder.id), { go: { open: "reminder", id: reminder.id } });

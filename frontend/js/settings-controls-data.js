@@ -156,6 +156,17 @@
     }
   }
 
+//: **A restore ends every session, this one included, and says what it did before its own reload.** A 401 meanwhile
+//: (a poll here, or another tab's) is that restore, not a lock: `gone` took the page from under "Restored". Every
+//: caller reloads once `send` has answered. `lockNow.gone` (settings-wiring.js) reads the flag.
+lockNow.restore = (send) => {
+  lockNow.restoring = true;
+  return send().catch((error) => {
+    lockNow.restoring = false;
+    throw error;
+  });
+};
+
   // Moved from settings-panes.js (boot gzip): every caller is in this file.
   //: Restoring replaces the notebook and ends every session, so the page is
   //: reloaded afterwards: the lock screen is the honest next thing to see.
@@ -182,8 +193,7 @@
     form.append("password", password);
     setLabel(status, "ph:spin Restoring…");
     try {
-      const response = await api.upload("/backups/bundle/restore", form);
-      const result = await response.json();
+      const result = await lockNow.restore(() => api.upload("/backups/bundle/restore", form).then((r) => r.json()));
       $("restore-bundle-password").value = "";
       const held = result.held ? `${result.held} ` : "";
       status.textContent = `Restored, with ${result.files} attached file${result.files === 1 ? "" : "s"}. ${held}Reloading to unlock it.`;
