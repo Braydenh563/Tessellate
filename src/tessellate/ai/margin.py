@@ -12,12 +12,17 @@ three cards, each typed and each pinned to a sentence in another note:
   (`DerivedFact` kind ``question``);
 - ``date``: a time phrase in the paragraph, read by the same date reader
   that fills a note's dates, offered as a reminder;
-- ``related``: the closest note by words and meaning, when nothing sharper
-  holds.
+- ``related``: a note about the same thing, when nothing sharper holds: two
+  telling words in one of its sentences or its title (`_bearing`), or a
+  meaning as close as a link asks for.
 
 **Computed, never stored.** Nothing here writes: the cards are a reading,
 and a link or a reminder is made only when the person presses its button,
 through the routes that already make them.
+
+**Quiet.** It is on by itself (L-ui-modernisation-8508), so a card has to earn
+its place: "better than expected" in two notes is no subject in common, and a
+note the paragraph already links is not news.
 
 **Fast without a model.** The candidates come from the keyword index and,
 when the embedding backend is up, the meaning matrix with each long note's
@@ -30,15 +35,15 @@ fast one has drawn, so a slow model never holds the margin empty.
 from __future__ import annotations
 
 import logging
+import math
 import re
 from datetime import datetime
 
-from sqlalchemy import select
+from sqlalchemy import func, select, text as sql_text
 from sqlalchemy.orm import Session
 
 from tessellate.core import clock, first_line, text_memo
-from tessellate.ai import facts
-from tessellate.ai import presets
+from tessellate.ai import facts, filing_noise, lexical_filing, presets
 from tessellate.ai.fence import FENCE_RULE, fence
 from tessellate.core.database import DerivedFact, Entry
 from tessellate.core.logbuffer import safe_value
@@ -53,8 +58,15 @@ MIN_CHARS = 12
 MAX_CHARS = 4000
 #: Word overlap at or above which a sentence is the same sentence again.
 REPEAT_AT = 0.7
-#: Below this a candidate is not related enough to show at all.
-RELATED_AT = 0.2
+#: How close in meaning a note must be to be shown for its meaning alone: the bar a deduced link has.
+MEANING_AT = 0.55
+#: Telling words of a paragraph looked up in the index, and the share of the notebook (or the count, in a small
+#: one) past which a word finds everything and so says nothing.
+MAX_WORDS = 32
+COMMON_SHARE, COMMON_FLOOR = 0.15, 40
+
+#: A note the paragraph names: `[[Soil test results]]`, `[[Soil test results|the test]]`.
+_LINKED = re.compile(r"\[\[([^\[\]|#]+)")
 
 #: The paragraph's vector, by text: the editor asks again for the same
 #: paragraph whenever the caret comes back to it.
@@ -66,6 +78,23 @@ JUDGE_SYSTEM = (
     "unrelated, then a dash and one short line saying why."
 )
 _JUDGED = {"contradicts", "repeats", "answers", "unrelated"}
+
+
+#: Words for how a thing went or what somebody means to do: two notes can share any number of them and be about
+#: nothing in common ("went better than expected").
+_SAYING = frozenset(
+    """
+    able accept actually agree agreed almost already amount another anyone anything away bad best better bit bother certain certainly chance come
+    coming decide decided different difficult easy enough expect expected everyone everybody everything far find found get getting
+    glad gone great guess half happen happened hard hope hoped hoping instead know known leave left likely little lot maybe mostly
+    move need needed needs never nice nobody nothing often people perhaps place plan possible possibly pretty probably quick quickly quite
+    rather ready right seem seems set several since slow slowly somebody someone something soon stop stopped sure talk talked
+    talking tell think thinking thought together told tried try trying usual usually wait waiting walk weather well went without
+    won work worked working worse worst worth wrong
+    """.split()
+)
+#: A first line of this many words or fewer names its note; a longer one is a remark.
+NAME_WORDS = 7
 
 
 def _vector(embeddings, text: str):  # noqa: ANN001, ANN202
@@ -94,7 +123,57 @@ def _best_sentence(content: str, paragraph: str, span: tuple[int, int] | None = 
     return best
 
 
-def _candidates(session: Session, paragraph: str, exclude: set[int], embeddings) -> dict[int, dict]:  # noqa: ANN001
+def _telling(text: str) -> list[str]:
+    words = [word for word in lexical_filing.tokens(text) if word not in _SAYING]
+    return filing_noise.telling_shared(words, set(words))
+
+
+def _names(content: str) -> set[str]:
+    """The words a note is named by: its heading, or the first sentence of a first line that is the note itself, when
+    that is short enough to be a name ("Tomato blight came in August."), not a remark in the middle of one."""
+    head = first_line.of(content)
+    said = next(iter(facts.sentences(head)), (head, 0, 0))[0]
+    return set(lexical_filing.tokens(said)) if head.startswith("#") or len(said.split()) <= NAME_WORDS else set()
+
+
+def _by_words(session: Session, words: list[str]) -> list[int]:
+    """The notes that share the most, and the rarest, of `words`, best first. `keyword_search` ranks a whole
+    paragraph by any word of it, so the note about its subject sat under ten that only shared "month"."""
+    total = session.scalar(select(func.count(Entry.id))) or 0
+    cap = max(COMMON_FLOOR, int(total * COMMON_SHARE))
+    held: dict[int, float] = {}
+    for word in words[:MAX_WORDS]:
+        rows = session.execute(
+            sql_text("SELECT rowid FROM entries_fts WHERE entries_fts MATCH :word LIMIT :n"), {"word": f'"{word}"', "n": cap + 1}
+        ).scalars().all()
+        if len(rows) <= cap:
+            weight = 1 + math.log((total + 1) / (len(rows) + 1))
+            for rowid in rows:
+                held[rowid] = held.get(rowid, 0.0) + weight
+    return sorted(held, key=lambda rowid: (-held[rowid], -rowid))[: CANDIDATES * 3]
+
+
+def _bearing(words: list[str], content: str) -> tuple[list[str], tuple[str, int, int]] | None:
+    """The words a note shares with the paragraph's, and the sentence that shows it, or None when it is not about the
+    same thing: two telling words in one sentence (or in it and the title), or one that the title is about."""
+    title = _names(content)
+    named = filing_noise.telling_shared(words, title)
+    best: tuple[int, int, str, int, int] | None = None
+    for said, start, end in facts.sentences(content):
+        heading = not content[:start].strip(" #\n")
+        shared = filing_noise.telling_shared(words, set(lexical_filing.tokens(said)))
+        #: The title is on the card already, so of two that say as much the one under it is quoted.
+        if best is None or (len(shared), not heading) > best[:2]:
+            best = (len(shared), not heading, said, start, end)
+    if best is None:
+        return None
+    shared = filing_noise.telling_shared(words, title | set(lexical_filing.tokens(best[2])))
+    if len(shared) < filing_noise.PAIR_WORDS and not named:
+        return None
+    return shared, best[2:]
+
+
+def _candidates(session: Session, paragraph: str, words: list[str], exclude: set[int], embeddings) -> dict[int, dict]:  # noqa: ANN001
     """`{entry_id: {"score", "span"}}` from words and, when it is up, meaning."""
     from tessellate.search import search_manager
 
@@ -106,6 +185,13 @@ def _candidates(session: Session, paragraph: str, exclude: set[int], embeddings)
             found.setdefault(entry.id, {"score": 0.0, "span": None, "entry": entry})
     except Exception:  # noqa: BLE001  # a broken index must not break the editor
         logger.debug("margin: keyword search failed", exc_info=True)
+    try:
+        near = [rowid for rowid in _by_words(session, words) if rowid not in found and rowid not in exclude]
+        live = (Entry.is_deleted.is_(False), Entry.is_private.is_(False), Entry.is_board.is_(False))
+        for entry in session.scalars(select(Entry).where(*live, Entry.id.in_(near))):
+            found[entry.id] = {"score": 0.0, "span": None, "entry": entry}
+    except Exception:  # noqa: BLE001
+        logger.debug("margin: word index failed", exc_info=True)
     if embeddings is not None and getattr(embeddings, "is_ready", lambda: False)():
         try:
             from tessellate.search import chunks, engine
@@ -173,14 +259,14 @@ def _judge(provider, model: str, paragraph: str, source: str) -> tuple[str, str]
     return word, reason[:200]
 
 
-def _candidate_card(entry_id_: int, row: dict, paragraph: str) -> dict | None:
+def _candidate_card(entry_id_: int, row: dict, paragraph: str, telling: list[str]) -> dict | None:
     """The card one earlier note earns against the paragraph, or None."""
     entry: Entry = row["entry"]
     content = entry.content or ""
     sentence, start, end, words = _best_sentence(content, paragraph, row["span"])
     if not sentence:
         return None
-    title = (entry.title if getattr(entry, "title", None) else first_line.of(content))[:80]
+    title = first_line.unmarked(content)[:80]
     base = {
         "source_entry_id": entry_id_,
         "source_title": title,
@@ -198,12 +284,22 @@ def _candidate_card(entry_id_: int, row: dict, paragraph: str) -> dict | None:
     if words >= REPEAT_AT or _alike(paragraph, content) >= REPEAT_AT:
         return {**base, "kind": "repeats", "confidence": round(max(words, 0.7), 2),
                 "reason": "Most of the same words.", "text": f"This repeats your note “{title}”"}
-    closeness = max(row["score"], words)
-    if closeness < RELATED_AT:
+    bearing = _bearing(telling, content)
+    if bearing is None and row["score"] < MEANING_AT:
         return None
-    return {**base, "kind": "related", "confidence": round(min(0.55, closeness), 2),
-            "reason": "Close in words and meaning." if row["score"] else "Shares words with this paragraph.",
-            "text": f"Related: “{sentence[:160]}”"}
+    reason = "Close in meaning."
+    if bearing:
+        shared, (sentence, start, end) = bearing
+        reason = f"Both mention {_and([filing_noise.said_as(word, paragraph) for word in shared])}."
+    return {**base, "source_span": [start, end], "source_text": sentence[:300], "kind": "related",
+            "confidence": round(min(0.55, max(row["score"], 0.1 * len(bearing[0]) if bearing else 0)), 2),
+            "reason": reason, "text": f"Related: “{sentence[:160]}”"}
+
+
+def _and(words: list[str]) -> str:
+    """The first three, read out."""
+    words = words[:3]
+    return words[0] if len(words) == 1 else f"{', '.join(words[:-1])} and {words[-1]}"
 
 
 def _answer_cards(session: Session, skip: set[int], paragraph: str) -> list[dict]:
@@ -284,10 +380,12 @@ def read(
     skip = set(exclude or ())
     if entry_id:
         skip.add(int(entry_id))
+    telling = _telling(paragraph)
+    linked = {name.strip().lower() for name in _LINKED.findall(paragraph)}
     cards = [
         card
-        for entry_id_, row in _candidates(session, paragraph, skip, embeddings).items()
-        if (card := _candidate_card(entry_id_, row, paragraph))
+        for entry_id_, row in _candidates(session, paragraph, telling, skip, embeddings).items()
+        if first_line.unmarked(row["entry"].content).lower() not in linked and (card := _candidate_card(entry_id_, row, paragraph, telling))
     ]
     cards.extend(_answer_cards(session, skip, paragraph))
     dated = _date_card(paragraph, now or clock.wall())
