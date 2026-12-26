@@ -23,6 +23,8 @@ below). Versioning is `0.x` while the app stabilises.
 - The Library page reads its counts of notes, documents and study sets in one go, so it opens with one read less; the Guide names "The day beside the feed" as Options does.
 - Settings, General, Calendar and dates: the default of first day, date order, clock and seasons now says what it comes to ("Automatic: Monday", "Automatic: day first"), where it said "From my language and region".
 - Library on a phone: a row no longer ends in a lone "·" when every item has the same age and the age is hidden.
+- Chat: "what day are the piano lessons" answers from "on Thursdays" or "every Wednesday"; it said the notes give no date.
+- A date said of something already done ("charged on 3 March", "renewed on 3 March") is the last one, not next year's. Saved notes are read again once.
 - Chat: a general answer that says it made or changed a note says underneath that nothing was; "how do I look after the fern" finds the plant note; "find a note" asks which one again, and the reply opens it.
 - Chat: "pin my note" with a note attached acts on that note at once; it asked which note. A question on an attached note is never called general knowledge, "who is coming in August" finds "visiting in August", "did I buy a bike from anyone" finds the bike, and "why does bread go stale" is not answered with your old notes.
 - Guide with no model: "what is a board", "what is a tag", "what are properties" and "what is the bin" say what the thing is. The first line came from whichever page used the word.
