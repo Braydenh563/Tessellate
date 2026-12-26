@@ -49,6 +49,20 @@ with its owner named in the entry.
     **The owner, 10:16Z:** "ask me all questions that need my decisions". Answers (10:27Z): Quiet, Paper and Mono "Keep them
     different"; predictions "Yes, quietly"; "Line on the Dashboard, Readable label on phones" for notes without a category; the
     second video link "I'll describe it"; the emblem "Keep it" moving; the five layout oddities (L-timeline-3160) "Fix all five".
+    **Hub 13's check of the owner's 385 messages is done:** none missing outright, the weak ones are rows. Message 116, find bar
+    "should it be centred?": decided, it stays on the right, where browsers and editors have it and it covers the least text.
+    **The owner, ~10:32Z:** "what was that second video I sent?? can you retireve it for me?" (L-general-6505): asked of hub 13,
+    whose session holds the link; the link itself is given in chat only, not in this public repository.
+    **The owner, ~10:35Z:** "are you doing the graph major improvement as well?" (yes: hub A, asked for the state of each graph row);
+    "is everything merging into pr399 once finished?" (yes, and 399 alone into `main`); "that's the one Im testing in" (they run
+    `claude/hub-1219-ledger`: it must stay runnable, and they are told when a hub's work has landed there).
+    **Decided by hub 15 (L-general-3500):** "Always alive" keeps its full motion while you use the app; after 30 seconds without a
+    press Atlas moves in a lighter way until you come back, and the setting's help says so. The owner may change it.
+    **The owner, ~10:37Z:** "do you have the free roam opus and sonnet agents running?" (they were set for after the open rows; both
+    started now in hub 15's own free places, one Opus, one Sonnet, own branches, reviewed before a merge, L-general-6367).
+    **The owner, ~10:39Z:** "Ill want them to run again after all the open rows are closed too. make sure to do the extensive deep
+    audits of absolutely every aspect and deep part of the app down to the lowest level for everything once the open rows are all
+    closed" (L-general-6367 and 6365: neither closes on the round begun today).
 1998. **The owner's order for the end of the work** (2026-12-26 ~09:48Z, then "take these words to heart"), word for word:
     "make sure nothing Ive said has been missed. after everything is closed. I want the absolute ultimate improvement and cleanup,
     and refinement, and optimisation and polish of the app that it has ever seen. I need you to go full sicko mode. Impress me. even

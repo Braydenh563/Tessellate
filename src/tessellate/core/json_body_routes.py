@@ -26,7 +26,9 @@ def parses_json(app, method: str, path: str) -> bool:  # noqa: ANN001  # the ASG
 def _route_table(app) -> list:  # noqa: ANN001
     """Every route, lazy ones included (`app.state.lazy_routes`), walked
     through FastAPI's included-router wrappers; a route with a body and no
-    form or file field reads JSON."""
+    form or file field reads JSON. Contexts, not `effective_candidates`: from
+    0.168 a candidate no longer carries its body, so the table came out nearly
+    empty and any route took the upload cap again."""
     from fastapi import params  # here: the middleware module loads before routing is needed
 
     lazy = getattr(getattr(app, "state", None), "lazy_routes", None)
@@ -35,8 +37,8 @@ def _route_table(app) -> list:  # noqa: ANN001
 
     def walk(routes):  # noqa: ANN001, ANN202
         for route in routes:
-            if hasattr(route, "effective_candidates"):
-                yield from walk(route.effective_candidates())
+            if hasattr(route, "effective_route_contexts"):
+                yield from route.effective_route_contexts()
             else:
                 yield route
 
