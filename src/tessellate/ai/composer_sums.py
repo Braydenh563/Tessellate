@@ -149,7 +149,7 @@ def _prime(n: int) -> Reply:
     """Trial division by the odd numbers up to the square root: exact, and quick at nine digits."""
     divisor = next((d for d in [2, *range(3, math.isqrt(n) + 1, 2)] if n % d == 0 and d < n), None) if n > 1 else 1
     said = f"{n:,} is a prime number." if divisor is None else (f"{n:,} is not a prime number: it is {divisor:,} times {n // divisor:,}." if n > 1 else f"{n} is not a prime number.")
-    return computed(said, f"trial division of {n:,} by every number up to its square root")
+    return computed(said, f"dividing {n:,} by every number up to its square root")
 
 
 def answer(ctx: Ctx) -> Reply | None:
