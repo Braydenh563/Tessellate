@@ -13,16 +13,18 @@
 
   const ITEM = /^([ \t]*)(?:(\d{1,3})[.)]|[-*+](?:[ \t]+\[([ xX])\])?)[ \t]+(\S.*)$/;
   const NEEDS_HEADING = /^(ingredients|what you need|you(?:'ll| will)? need|materials|tools|equipment|parts|kit|before you start)\b/i;
+  const METHOD = /^(?:method|steps|instructions|directions|what to do|how to)\b/i;
   const SERVES = /\b(serves|makes|feeds|servings|yields?)\b\s*:?\s*(?:about\s+)?(\d{1,3})\b(?!\s*(?:min|hour|h\b|g\b|kg|ml|°|%))/i;
 
   //: A heading typed as a plain or bold line, often straight under the last ingredient: "Method", "For the sauce:",
   //: "**Steps**". Read as part of the item above it, it was "1 egg Method".
   const PLAIN_HEADING = /^(?:ingredients|method|steps|instructions|directions|what you need|materials|tools|equipment|notes?)\s*:?$/i;
-  function headingOf(line) {
+  function headingOf(line, inStep) {
     const marked = line.match(/^#{1,6}\s+(.+?)\s*#*$/) || line.match(/^(?:\*\*|__)([^*_]{2,60}?):?(?:\*\*|__):?\s*$/);
     if (marked) return marked[1];
     const plain = line.trimEnd();
-    const named = PLAIN_HEADING.test(plain) || (/^\p{Lu}[^.:]{1,40}:$/u.test(plain) && plain.split(/\s+/).length < 6);
+    //: "When thick:" under a numbered step is part of the step.
+    const named = PLAIN_HEADING.test(plain) || (!inStep && /^\p{Lu}[^.:]{1,40}:$/u.test(plain) && plain.split(/\s+/).length < 6);
     return named ? plain.replace(/\s*:$/, "") : "";
   }
 
@@ -46,7 +48,7 @@
       }
       const inner = item && /^(?: {2,}|\t)/.test(line);
       const found = line.match(ITEM);
-      const title = headingOf(line);
+      const title = headingOf(line, item?.kind === "number" && !blank);
       if (title) {
         heading = title;
         item = null;
@@ -70,7 +72,10 @@
   function read(text) {
     const items = listItems(text);
     const of = (kind) => items.filter((item) => item.kind === kind);
-    const steps = of("number").length > 1 ? of("number") : of("task").length > 1 ? of("task") : [];
+    //: Ingredients numbered too: the steps are the numbers from "Method" on.
+    const from = of("number").findIndex((item) => METHOD.test(item.heading));
+    const numbers = from > 0 && of("number").length - from > 1 ? of("number").slice(from) : of("number");
+    const steps = numbers.length > 1 ? numbers : of("task").length > 1 ? of("task") : [];
     const first = items.indexOf(steps[0]);
     const needs = items.filter((item, i) => !steps.includes(item) && (i < first || NEEDS_HEADING.test(item.heading)));
     const [, word = "", n = 0] = String(text || "").match(SERVES) || [];
@@ -92,11 +97,19 @@
     `(?<![\\w./])${SPAN}`
     + `(\\s+and\\s+a\\s+half)?(?:\\s*(?:,|and)?\\s*(${N})[\\s-]*(?:minutes?|mins?)\\b)?(?!\\s+(?:ago|earlier|a day))`, "gi");
 
+  //: Quarters of an hour and "2h 30m", as hours and minutes.
+  const plainTimes = (text) => text
+    .replace(/\b(?:three[\s-]quarters of an|¾ of an)\s+hour\b|(?<![\d ])\s?¾\s*hours?\b/gi, " 45 minutes")
+    .replace(/\b(\d{1,2}|an?|one|two|three) hours? and (a|three) quarters?\b/gi, (_, n, q) => `${n} hour ${q === "a" ? 15 : 45} minutes`)
+    .replace(/\b(?:a )?quarter (?:of an )?hour\b/gi, "15 minutes")
+    .replace(/\b(\d{1,2})\s?([¼¾])\s?(?:hours?|hrs?)\b/gi, (_, n, q) => `${n} hour ${q === "¼" ? 15 : 45} minutes`)
+    .replace(/\b(\d{1,2})\s?h(?:rs?|ours?)?\s?(\d{1,2})(?:\s?(?:m|mins?|minutes?))?\b/gi, "$1 hours $2 minutes");
+
   //: The times a step names, in seconds, each once; the shorter end of a range, so it is looked at in time.
   function times(text) {
     const out = [];
     const value = (word) => WORDS[word.toLowerCase()] ?? (word[1] === "/" ? word[0] / word[2] : Number(word));
-    for (const m of String(text).replace(EVERY, ";").matchAll(TIME)) {
+    for (const m of plainTimes(String(text)).replace(EVERY, ";").matchAll(TIME)) {
       const unit = /^h/i.test(m[5]) ? 3600 : /^m/i.test(m[5]) ? 60 : 1;
       if (unit === 1 && /^(?:an?|one)$/i.test(m[1])) continue; // "wait a second"
       const half = m[2] || m[3] || m[4] || m[6] ? 0.5 : 0;
@@ -116,10 +129,16 @@
   const GLYPHS = { "¼": 1 / 4, "½": 1 / 2, "¾": 3 / 4, "⅓": 1 / 3, "⅔": 2 / 3, "⅛": 1 / 8 };
   const AMOUNT = "(\\d+)\\s+(\\d)/(\\d)|(\\d)/(\\d)|(\\d*)\\s?([¼½¾⅓⅔⅛])|((?!0\\d)(?:\\d{1,3}(?:,\\d{3})+|\\d+(?:[.,]\\d{1,2})?))";
   const RANGE = "(?:(\\s*[-–]\\s*|\\s+to\\s+)(\\d+(?:[.,]\\d{1,2})?))?";
-  const NOT_AN_AMOUNT = "(?!\\s*-?\\s*(?:°|[CF]\\b|cm\\b|mm\\b|inch|in\\.|\"|%|/|:))(?!\\s*(?:[-–]|to\\b)\\s*\\d)(?![\\d]|[.,]\\d)";
+  const NOT_AN_AMOUNT = "(?!\\s*-?\\s*(?:°|[CFWVA]\\b|(?:st|nd|rd|th|Ah|mAh|amps?|volts?|watts?|bar|psi)\\b|cm\\b|mm\\b|inch|in\\.|\"|%|/|:))(?!\\s*(?:[-–]|to\\b)\\s*\\d)(?![\\d]|[.,]\\d)";
   const LEADING = new RegExp(`^(\\W{0,3}?)(?:${AMOUNT})${RANGE}${NOT_AN_AMOUNT}`);
   const MEASURED = new RegExp(
     `((?:^|[\\s(,:]))(?:${AMOUNT})${RANGE}(?=\\s?(?:k?g|mg|[mc]?l|litres?|liters?|tbsp|tsp|cups?|oz|lbs?|pints?|cloves?|tins?|cans?)\\b)`);
+
+  //: One amount said two ways, "225g/8oz" or "500g (1lb 2oz)": both are worked out. "1 tin (400g)" is one tin, and two are.
+  const UNIT = "(?:k?g|mg|[mc]?l|fl\\.? ?oz|oz|lbs?|litres?|liters?|pints?|cups?|tbsp|tsp)\\b\\.?";
+  const SAID = `(?:\\d+ )?[\\d.,/¼½¾⅓⅔⅛–-]+ ?${UNIT}`;
+  const PAIRED = new RegExp(`^\\W{0,3}${SAID}(?: ?[/(,+] ?| )${SAID}(?: ${SAID})?`, "i");
+  const EACH = new RegExp(`(^|[^\\d.,/]\\/|[^\\d.,/])(?:${AMOUNT})${RANGE}(?=\\s?${UNIT})`, "gi");
 
   //: "1,000" is a thousand and "1,5" is one and a half.
   const amount = (words) => Number(/,\d{3}/.test(words) ? words.replaceAll(",", "") : words.replace(",", "."));
@@ -142,19 +161,23 @@
       const n = b ? Number(w) + a / b : d ? c / d : g ? Number(gw || 0) + GLYPHS[g] : amount(plain);
       return `${before}${amountWords(n * by)}${dash ? `${dash}${amountWords(amount(end) * by)}` : ""}`;
     };
+    const pair = text.match(PAIRED)?.[0];
+    if (pair) return pair.replace(EACH, swap) + text.slice(pair.length);
     return LEADING.test(text) ? text.replace(LEADING, swap) : text.replace(MEASURED, swap);
   }
 
   //: The things listed as needed that a step names, by the last word of each: "200g strong flour" in "Mix the flour".
   //: Of two that share it, icing sugar and caster sugar, the one the step names in full.
-  const NOT_A_THING = /^(?:.*\p{L}{3}ed|large|small|medium|fresh|fine|finely|roughly|warm|cold|hot|optional|each|more|extra|taste|serve|tbsp|tsp|cups?|grams?|pinch|handful|packs?|packets?)$/u;
+  const NOT_A_THING = new RegExp("^(?:.*\\p{L}{3}ed|large|small|medium|fresh|fine|finely|roughly|warm|cold|hot|optional|each|more|extra"
+    + "|taste|serve|tbsp|tsp|cups?|grams?|pinch|handful|packs?|packets?)$", "u");
+  const lineOf = (text) => text.match(/^.*/)[0];
   const stem = (word) => word.replace(/ies$/, "y").replace(/oes$/, "o").replace(/s$/, "");
   const wordsIn = (text) => (text.toLowerCase().match(/\p{L}{3,}/gu) || []);
 
   function uses(needs, text) {
     const said = new Set(wordsIn(text).map(stem));
     const found = needs.flatMap((need) => {
-      const name = need.text.split("\n")[0].replace(/\([^)]*\)/g, " ").split(/[,;:]| (?:-|–|for|to) /i)[0];
+      const name = lineOf(need.text).replace(/\([^)]*\)/g, " ").split(/[,;:]| (?:-|–|for|to) /i)[0];
       const things = name.split(/\band\b|\bor\b|&/i).map((part) => wordsIn(part).filter((w) => !NOT_A_THING.test(w)).map(stem));
       const thing = things.find((words) => words.length && said.has(words.at(-1)));
       return thing ? [{ need, last: thing.at(-1), full: thing.every((word) => said.has(word)) }] : [];
@@ -402,7 +425,7 @@
       const left = clock && utilityOps.text(utilityOps.seconds(clock));
       const over = rung().length > 0;
       setLabel(button, over ? `ph:bell-ringing ${label} is up` : clock ? `ph:stop ${left}` : `ph:timer Start ${label}`);
-      button.title = over ? `The ${label} timer has finished: press to put it away` : clock ? `Stop the ${label} timer` : `Start a ${label} timer for this step`;
+      button.title = over ? `${label} is up: put it away` : clock ? `Stop the ${label} timer` : `Start a ${label} timer for this step`;
       button.setAttribute("aria-label", clock && !over ? `Stop the ${label} timer, ${left} left` : button.title);
       button.classList.toggle("is-running", Boolean(clock) && !over);
       button.classList.toggle("is-over", over);
@@ -426,7 +449,8 @@
     clocks.forEach((clock, i) => {
       const over = rung.includes(clock);
       ui.others.children[i].classList.toggle("is-over", over);
-      setLabel(ui.others.children[i], over ? `ph:bell-ringing Step ${at(clock) + 1} · time is up` : `ph:timer Step ${at(clock) + 1} · ${utilityOps.text(utilityOps.seconds(clock))}`);
+      const says = over ? "time is up" : utilityOps.text(utilityOps.seconds(clock));
+      setLabel(ui.others.children[i], `ph:${over ? "bell-ringing" : "timer"} Step ${at(clock) + 1} · ${says}`);
     });
   }
 
@@ -437,7 +461,7 @@
   function drawUses({ needs, serves, state, ui }, step) {
     const used = uses(needs, step.text);
     const other = serves && state.n !== serves.n;
-    const amounts = used.map((need) => noteNamePlain(scaled(need.text.split("\n")[0], other ? state.n / serves.n : 1), 60));
+    const amounts = used.map((need) => noteNamePlain(scaled(lineOf(need.text), other ? state.n / serves.n : 1), 60));
     ui.uses.textContent = used.length ? `${other ? `For ${state.n}` : "You need"}: ${amounts.join(" · ")}` : "";
     ui.written.textContent = other && MEASURED.test(step.text) ? `The amounts written in this step are for ${serves.n}.` : "";
     for (const row of ui.needs.querySelectorAll(".follow-need")) row.classList.toggle("is-used", used.includes(row.need));
@@ -544,6 +568,12 @@
     Object.assign(page.ui, { card, close });
     card.classList.add("follow-card");
     card.dataset.holdsNotebook = "";
+    //: A lock empties the card (`purgeLockedContent`): the sheet closes with it, and its chime and its lit screen.
+    new MutationObserver((_, watch) => {
+      if (page.ui.main.isConnected) return;
+      watch.disconnect();
+      close();
+    }).observe(card, { childList: true });
     card.append(buildTop(page), buildMain(page), buildFoot(page));
     card.addEventListener("keydown", (event) => onKeys(page, event));
     onSwipe(page.ui.main, page);

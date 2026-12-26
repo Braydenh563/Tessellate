@@ -33,4 +33,4 @@ process.stdout.write(JSON.stringify(asked.map((q) => settingVocab.joined(q, voca
 def test_text_size_is_found_by_the_words_people_use_for_it():
     page = (FRONTEND / "surfaces/settings.html").read_text(encoding="utf-8")
     words = re.search(r'data-synonyms="([^"]*)"><span>Text size', page)
-    assert words and {"font", "bigger", "smaller"} <= set(words.group(1).split())
+    assert words and {"fonts", "bigger", "smaller"} <= set(words.group(1).split())

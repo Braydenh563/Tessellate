@@ -201,7 +201,7 @@ def test_a_finished_timer_waits_on_its_step_until_it_is_pressed():
     clocks = (JS_DIR / "utility-tools.js").read_text(encoding="utf-8")
     kept = clocks[clocks.index("utilityOps.done.unshift("):]
     assert "from: clock.from" in kept[:kept.index("\n")], "a finished timer keeps what started it"
-    assert "ph:bell-ringing ${label} is up" in page and "· time is up" in page
+    assert "ph:bell-ringing ${label} is up" in page and "time is up" in page
     ring = page[page.index("function ringAgain"):page.index("const timersOf")]
     assert "clock.rang <= RING_FOR" in ring and "utilityOps.soundOn()" in ring
 
@@ -210,3 +210,32 @@ def test_follow_along_is_found_by_what_it_is_for():
     rows = (JS_DIR / "app-features.js").read_text(encoding="utf-8").split("paletteCommands.everyday")[1]
     row = next(line for line in rows.splitlines() if "Follow along" in line)
     assert all(word in row for word in ("cook", "recipe", "step", "repair")) and "ensureModule.follow()" in row
+
+
+@node
+@pytest.mark.parametrize("text, seconds", [
+    ("Rest for a quarter of an hour.", [900]), ("Bake three quarters of an hour.", [2700]), ("1 hour and a quarter", [4500]),
+    ("A quarter hour", [900]), ("Roast 1¼ hours", [4500]), ("Slow cook 2h 30m", [9000]), ("1hr30 in all", [5400]), ("¾ hour", [2700]),
+])
+def test_quarters_and_short_hours_are_whole_times(text, seconds):
+    assert run(f"F.times({json.dumps(text)})") == seconds
+
+
+@node
+@pytest.mark.parametrize("text, out", [
+    ("8 oz/225g flour", "16 oz/450g flour"), ("225g/8oz flour", "450g/16oz flour"), ("500g (1lb 2oz) mince", "1000g (2lb 4oz) mince"),
+    ("150ml/5fl oz milk", "300ml/10fl oz milk"), ("1 tin (400g) tomatoes", "2 tin (400g) tomatoes"),
+    ("200g chicken, in 30g pieces", "400g chicken, in 30g pieces"), ("1 1/2 cups (350 ml) milk", "3 cups (700 ml) milk"),
+    ("5W-30 oil, 4 bottles", "5W-30 oil, 4 bottles"), ("12V battery", "12V battery"), ("2nd batch", "2nd batch"),
+])
+def test_both_ways_of_saying_an_amount_are_worked_out_and_a_rating_is_not(text, out):
+    assert run(f"F.scaled({json.dumps(text)}, 2)") == out
+
+
+@node
+def test_a_colon_line_stays_in_its_step_and_numbered_ingredients_are_needs():
+    kept = run(r"F.read('1. Make the sauce:\nStir.\nWhen thick:\n2. Serve.')")
+    assert kept["steps"][0]["text"].endswith("When thick:") and kept["steps"][1]["heading"] == ""
+    plan = run(r"F.read('1. 225g flour\n2. 2 eggs\n\nMethod\n1. Mix.\n2. Bake.')")
+    assert [need["text"] for need in plan["needs"]] == ["225g flour", "2 eggs"]
+    assert [step["text"] for step in plan["steps"]] == ["Mix.", "Bake."]

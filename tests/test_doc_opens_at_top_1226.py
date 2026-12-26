@@ -1,4 +1,6 @@
-"""Source text run in node: a document with no saved place opens at its very top, not at the last document's scroll."""
+"""Source text: the scroll is the editor's own, in a browser, and was measured there.
+
+The function runs in node: a document with no saved place opens at its very top, not at the last document's scroll."""
 
 import json
 import shutil

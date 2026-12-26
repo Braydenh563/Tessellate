@@ -40,16 +40,24 @@ _MD_TABLE_RULE = re.compile(
     r"^(?:[ \t]*\|)?(?:[ \t]*:?-{2,}:?[ \t]*\|)+[ \t]*(?::?-+:?[ \t]*)?\r?$", re.MULTILINE
 )
 #: With a task's box when it has one: "Passport", not "[ ] Passport".
-_MD_LIST_MARKER = re.compile(r"^[ \t]*(?:[-*+]|\d+[.)])[ \t]+(?:\[[ xX]\][ \t]+)?", re.MULTILINE)
+_MD_LIST_MARKER = re.compile(r"^[ \t]*(?:[-*+]|\d{1,3}[.)])[ \t]+(?:\[[ xX]\][ \t]+)?", re.MULTILINE)
 _MD_WIKI_LINK = re.compile(r"\[\[#?\s*([^\]\n|]{1,300})(?:\|([^\]\n]{1,300}))?\]\]")
 #: A bare pipe: the whitespace round it is folded by the `split()` below, and
 #: `\s*\|\s*` was quadratic in a long run of whitespace.
 _MD_TABLE_PIPE = re.compile(r"\|")
-_MD_LOOSE_MARKER = re.compile(r"\*\*|__|~~|(?<!\w)\*(?=\w)|(?<=\w)\*(?!\w)")
+_MD_LOOSE_MARKER = re.compile(r"\*\*|(?<!\w)__|__(?!\w)|~~|(?<!\w)\*(?=\w)|(?<=\w)\*(?!\w)")
+
+
+#: What only looks like markdown: code, a fence's or a span's, and a star between spaces ("2 * 3 * 4"). Its markers are
+#: held as private-use characters while the rest is read, so `__init__` and `a ** 2` are quoted as written.
+_MD_CODE = re.compile(r"^[ \t]*```[^\n]*\n(?:(?![ \t]*```)[^\n]*\n)*|`[^`\n]+`|(?<=[^\s*] )\*{1,2}(?= [^\s*])", re.MULTILINE)
+_HOLD = str.maketrans({"*": "\ue000", "_": "\ue001", "~": "\ue002", "|": "\ue003"})
+_LET_GO = str.maketrans({"\ue000": "*", "\ue001": "_", "\ue002": "~", "\ue003": "|"})
 
 
 def plain_line(text: str) -> str:
     """`text` with its markdown read rather than shown, on one line."""
+    text = _MD_CODE.sub(lambda m: m.group(0).translate(_HOLD), text)
     text = _MD_FENCE.sub("", _MD_TABLE_RULE.sub("", text))
     # Each line's own heading, quote or list marker goes as its kind is read,
     # and the blocks stay apart (`join_blocks`, INBOX 464): "oat milk · eggs",
@@ -63,4 +71,4 @@ def plain_line(text: str) -> str:
     text = strip_inline_markdown(text)
     text = _MD_TABLE_PIPE.sub(" ", text)
     text = _MD_LOOSE_MARKER.sub("", text)
-    return " ".join(text.split())
+    return " ".join(text.translate(_LET_GO).split())

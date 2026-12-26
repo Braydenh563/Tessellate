@@ -104,7 +104,7 @@
 }
 
 /* Ran out, and nobody has pressed it yet. */
-:is(.follow-timers, .follow-others) > button.is-over:is(*, :hover) {
+:is(.follow-timers, .follow-others) > button.is-over.is-over {
   border-color: var(--warn);
   background: color-mix(in srgb, var(--warn) 18%, transparent);
   font-weight: 600;
