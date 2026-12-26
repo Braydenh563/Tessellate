@@ -376,6 +376,7 @@ def _choose_events(req: _StreamRequest, prepared: dict, t: _Turn) -> tuple:
         and (t.ollama_running or t.tools_only)
         and req.use_tools
         and intent.needs_retrieval(prepared["intent"])
+        and (bool(req.skill) or not chat_general.is_only_written(req.question or ""))
         and not req.drew  # answered from the settings, or by the app itself (`_first_events`), which no tool reads
     )
     if not can_agent:

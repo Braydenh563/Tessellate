@@ -18,7 +18,7 @@ from sqlalchemy.orm import Session
 
 from tessellate.core import clock
 from tessellate.ai import composer_digest, composer_lists, composer_slots, composer_talk, context, fence, intent, librarian, memory, question_noise, verdicts, why
-from tessellate.ai import cite_marks, composer_digest_sentences, drafting, fact_check
+from tessellate.ai import cite_marks, composer_digest_sentences, fact_check
 from tessellate.ai import composer_dialogue, persona_vary, realise, task_routing
 from tessellate.ai.answer_trim import fix_weekdays, to_last_sentence, trim_assistant_padding
 from tessellate.ai.grounding import SentenceGrounder, composed_support, support as grounding_support
@@ -269,8 +269,7 @@ def _cap_cut(stats: dict | None, said: list[str], cut: str | None = None) -> tup
 def _notes_prompt(req: _StreamRequest, prepared: dict) -> list:
     return librarian.build_messages(
         f"{_in_full(req)}\n\n{req.image_context}" if req.image_context else _in_full(req),
-        #: A draft reads only the notes that name whom it is to (L-chat-953).
-        drafting.draft_notes(req.question or "", prepared.get("model_notes", prepared["notes"])),
+        prepared.get("model_notes", prepared["notes"]),
         style=prepared["style"],
         profile=prepared["profile"],
         history=req.history,

@@ -21,13 +21,15 @@ NOT_FROM_NOTES = "This is general knowledge from the model, not from your notes.
 
 #: Under something the model made or reworked (a poem, a translation), which is no knowledge at all.
 WRITTEN = "Written by the model, not from your notes."
+#: Under something it wrote with a note in hand (a letter with the council's reference in it).
+WRITTEN_WITH = "Written by the model with your notes to hand. Check what it says before you use it."
 #: Under an answer that used a note and added to it.
 PARTLY = "Part of this is general knowledge from the model, not from your notes."
 #: Under an answer that may be about one thing of the person's ("when is the boiler service") and no note holds: told to
 #: say so, a small model still gave a date.
 A_GUESS = "None of your notes say this. It is general knowledge from the model, and a guess about anything of your own."
 #: Every line the app itself puts under a model's answer to say where it is from.
-MARKS = (NOT_FROM_NOTES, WRITTEN, PARTLY, A_GUESS)
+MARKS = (NOT_FROM_NOTES, WRITTEN, WRITTEN_WITH, PARTLY, A_GUESS)
 #: Ends a question the person sent on to the model after their notes had no answer: the one press From your notes
 #: offers (`offered`), read back here (`sent_on`), and typed by hand just as well.
 FROM_KNOWLEDGE = "from general knowledge"
@@ -248,6 +250,11 @@ def brings_its_work(question: str) -> bool:
     return bool(_HANDS_OVER.match(_LEAD.sub("", _tidy(question)))) and is_general(question)
 
 
+def is_kept(question: str) -> bool:
+    """Whether what is made is to be put somewhere ("... and save it"), which is a tool's work."""
+    return bool(_KEPT.search(_tidy(question)))
+
+
 def is_topic(question: str) -> bool:
     """A subject and nothing else ("photosynthesis", "Pythagoras theorem"): looked for in the notes first."""
     text = _tidy(question).rstrip("?.! ")
@@ -376,7 +383,7 @@ def is_made(question: str) -> bool:
 
 
 _MADE = re.compile(
-    r"^(?:write|compose|draft|invent|translate|proofread|rewrite|rephrase|reword|paraphrase|correct|fix|improve|make|create|plan|brainstorm|act as|pretend|suggest|tell (?:me|us) an? (?:\w+ )?(?:joke|story|riddle|poem)|give (?:me|us) an? (?:\w+ )?(?:haiku|poem|joke|story|riddle|limerick))\b",
+    r"^(?:help (?:me|us) (?:to )?)?(?:write|compose|draft|invent|translate|proofread|rewrite|rephrase|reword|paraphrase|correct|fix|improve|make|create|plan|brainstorm|act as|pretend|suggest|tell (?:me|us) an? (?:\w+ )?(?:joke|story|riddle|poem)|give (?:me|us) an? (?:\w+ )?(?:haiku|poem|joke|story|riddle|limerick))\b",
     re.IGNORECASE,
 )
 

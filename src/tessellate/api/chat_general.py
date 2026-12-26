@@ -11,34 +11,39 @@ from collections.abc import Iterator
 
 from sqlalchemy.orm import Session
 
-from tessellate.ai import agent, capability, cite_marks, fact_check, general_ask, intent, librarian, meaning, own_facts, presets, relevance
+from tessellate.ai import agent, capability, cite_marks, drafting, fact_check, general_ask, intent, librarian, meaning, own_facts, presets, relevance
 from tessellate.api import chat_recent
 from tessellate.core import deps
 from tessellate.core.config import user_now
 from tessellate.core.sentence_end import SENTENCE_GAP
+from tessellate.entry import manager_text
 
 #: A general question whose model said nothing.
 NOTHING_SAID = "The model gave no answer to that. Ask again, or pick another model."
 
 
-def _asks_draft(question: str) -> bool:
-    from tessellate.ai import drafting
-
-    return drafting.asks_draft(question)
+#: Read by the chat route through this module, the one door to the writing readers.
+is_only_written = drafting.is_only_written
 
 
 def _searched(found, question: str, held: bool, as_of, widen: int) -> bool:  # noqa: ANN001
     """Whether the notes came from a search of this question's words, and not from the person, a day or Ask again."""
     return (
         found.for_model and not found.unsearched and found.detected == intent.NOTES and found.stats is None and as_of is None
-        and not (held or widen or found.window or _asks_draft(question))
+        and not (held or widen or found.window)
     )
+
+
+def _for_draft(question: str, entries: list) -> list:
+    """The notes a draft to somebody reads (L-chat-953)."""
+    kept = {n["id"] for n in drafting.draft_notes(question, [{"id": e.id, "content": manager_text.readable_content(e)} for e in entries])}
+    return [e for e in entries if e.id in kept]
 
 
 def floored(session: Session, question: str, found, held: bool, as_of, widen: int, more: bool = False) -> None:  # noqa: ANN001
     """Leaves on `found` only the notes that bear on the question."""
     if _searched(found, question, held, as_of, widen):
-        found.entries = relevance.keep(session, question, found, deps.get_embeddings(), more)
+        found.entries = _for_draft(question, found.entries) if drafting.names_whom(question) else relevance.keep(session, question, found, deps.get_embeddings(), more)
         found.connected_ids = found.connected_ids & {e.id for e in found.entries}
 
 
@@ -63,6 +68,8 @@ def _without_rows(found) -> list[dict]:  # noqa: ANN001
 
 def _on_it(question: str, found, notes: list[dict]) -> list[dict]:  # noqa: ANN001
     """`notes` less the records an open question does not name."""
+    if drafting.names_whom(question):
+        return drafting.draft_notes(question, notes)
     if not relevance.is_open(question):
         return notes
     mine = {e.id for e in found.entries}
@@ -142,9 +149,14 @@ def is_one_lesson(req, parts: list[str], by_model: bool) -> bool:  # noqa: ANN00
 
 def no_count(question: str, teaches: str, detected: str, stats) -> tuple:  # noqa: ANN001
     """What the app worked out for the turn, without a reading of the person's own rows where a lesson was asked ("plan a
-    three day trip to Rome" was answered with today's reminders)."""
+    three day trip to Rome" was answered with today's reminders). Something to write looks in the notes first ("an email to Mr
+    Osei about the boiler" spoke of "our office" with his note unread) and is the model's own when none bears on it (`settle`)."""
+    from tessellate.ai import utilities
+
     if teaches and stats is not None and detected != intent.UTILITY and general_ask.is_lesson(question):
         return detected, None
+    if teaches and detected == intent.GENERAL and utilities.kind_of(question) == "generate":
+        return intent.NOTES, stats
     return detected, stats
 
 
@@ -250,6 +262,8 @@ def _went_past(text: str, question: str, notes: list[dict]) -> str:
     past = [stems for stems in own if len(stems) >= 3 and len(stems & held) * 2 < len(stems)]
     if not past:
         return ""
+    if general_ask.is_made(question) and set().union(*own) & held - general_ask.subject_stems(question):
+        return general_ask.WRITTEN_WITH
     return general_ask.PARTLY if notes and len(past) < len(own) else general_ask.mark_for(question)
 
 
