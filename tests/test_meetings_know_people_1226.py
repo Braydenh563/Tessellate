@@ -175,7 +175,8 @@ def test_a_snoozed_meeting_reminder_is_still_its_own_and_follows_it(client) -> N
     client.put(f"/reminders/{made['id']}", json={"due_at": "2026-12-28T14:30:00Z", "snoozed": True})
     client.put(f"/reminders/{made['id']}", json={"kind": made["kind"], "priority": "high"})
     assert _before(client, meeting)["remind"]["id"] == made["id"]
-    assert client.post(f"/entries/{meeting}/meeting/remind-start").json()["id"] == made["id"]
+    answer = client.post(f"/entries/{meeting}/meeting/remind-start")
+    assert answer.json()["id"] == made["id"]
     assert [(r["id"], r["kind"]) for r in _rows(client)] == [(made["id"], "reminder")]
     text = client.get(f"/entries/{meeting}").json()["content"]
     client.put(f"/entries/{meeting}", json={"content": text.replace("# Harbour sync", "# Harbour and boats")})

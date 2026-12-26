@@ -70,7 +70,8 @@ def test_a_meetings_reminder_reads_on_the_users_clock(client, session):
     """Pacific/Auckland: a 10:00 meeting's reminder is stored at 21:00 the day before."""
     client.put("/preferences", json={"timezone": "Pacific/Auckland"})
     client.post("/meetings", json={"title": "Harbour sync", "when": "2026-12-29 10:00", "attendees": []})
-    assert client.post("/entries/1/meeting/remind-start").status_code == 201
+    answer = client.post("/entries/1/meeting/remind-start")
+    assert answer.status_code == 201
     said = _said(session)
     assert "Overdue" not in said and "Due today" not in said and "Meetings today" not in said
     #: Its day come and gone, it is the meeting's still, not a thing overdue.

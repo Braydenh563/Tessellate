@@ -25,7 +25,7 @@
     await told();
     const label = `${done ? "Ticked" : "Unticked"} “${item.text}”`;
     //: A repeating one is never finished by its tick: its reminder rolls on, and the box stays open.
-    const next = saved.next_due && parseServerTime(saved.next_due).toLocaleDateString(undefined, { weekday: "short", day: "numeric", month: "short" });
+    const next = saved.next_due && clockOptions.day(parseServerTime(saved.next_due), { weekday: "short", day: "numeric", month: "short" });
     const undo = () => put("before", saved.before, saved.content_hash);
     offerUndo(label, next ? `Done, next on ${next}.` : `${label}.`, undo, () => put("after", saved.content, saved.before_hash));
   }
@@ -43,7 +43,7 @@
       box.disabled = false;
     });
 
-  const day = (iso) => new Date(`${iso.slice(0, 10)}T00:00`).toLocaleDateString(undefined, { weekday: "short", day: "numeric", month: "short" });
+  const day = (iso) => clockOptions.day(new Date(`${iso.slice(0, 10)}T00:00`), { weekday: "short", day: "numeric", month: "short" });
 
   function heading(words, ...more) {
     const h = document.createElement("h4");
