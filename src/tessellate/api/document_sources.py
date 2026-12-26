@@ -10,7 +10,7 @@ import logging
 
 from sqlalchemy.orm import Session
 
-from tessellate.api import study_sets
+from tessellate.entry import study_sets
 from tessellate.core import deps
 from tessellate.entry import manager
 from tessellate.repo import documents as documents_repo

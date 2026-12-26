@@ -35,7 +35,12 @@ def test_an_ordinary_request_names_none(app_state, question):
     assert toolwords.named_move(question) is None
 
 
-@pytest.mark.parametrize("question,tool", MOVES)
+#: Plan mode names the tool and lists no jobs, so the model still writes that plan. The two listed sentences above are
+#: their own plan now and ask no model (`listed_jobs`, tests/test_listed_jobs_plan_1904.py).
+ASKED = [("Tidy my notes. Plan this before you do any of it. Call make_plan with the goal and the steps, then carry the plan out.", "make_plan"), *MOVES[2:]]
+
+
+@pytest.mark.parametrize("question,tool", ASKED)
 def test_a_7b_is_offered_only_that_tool_and_made_to_call_it(monkeypatch, app_state, question, tool):
     from tessellate.ai import agent
 

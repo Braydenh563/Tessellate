@@ -7,7 +7,7 @@ from datetime import datetime, timedelta, timezone
 import pytest
 
 from tessellate.ai import promises
-from tessellate.core.database import Entry, PromiseMark
+from tessellate.core.database import Entity, Entry, PromiseMark
 from tests._clock import SUITE_NOW, pin_clock
 
 
@@ -257,14 +257,14 @@ def test_a_promise_that_left_the_notes_is_not_found(client):
     assert answer.status_code == 404
 
 
-def test_a_large_notebook_is_read_quickly_the_second_time(session):
+def test_a_large_notebook_is_read_quickly_the_second_time(session, monkeypatch):
     for n in range(400):
         session.add(Entry(content=f"Note {n}. I promised Tom the figures for week {n}.", created_at=SUITE_NOW - timedelta(days=1)))
     session.commit()
     promises.Ledger(session)
-    held = dict(promises._READ)
+    heard = _notes_read(monkeypatch)
     promises.Ledger(session)
-    assert all(promises._READ[key] is lines for key, lines in held.items())
+    assert heard == []
 
 
 # -- a big notebook ------------------------------------------------------------
@@ -325,3 +325,44 @@ def test_the_list_comes_a_page_at_a_time_with_everybody_in_the_menu(client, writ
     hers = client.get("/promises?person=priya&limit=2").json()
     assert {p["person"]["name"] for p in hers["mine"]} == {"Priya"} and hers["totals"]["mine"] == 3
     assert len(hers["people"]) == 2 and hers["counts"]["open"] == 7
+
+
+def _notes_read(monkeypatch) -> list[str]:
+    """The notes `read_note` is asked for from here on."""
+    heard: list[str] = []
+    real = promises.read.read_note
+    monkeypatch.setattr(promises.read, "read_note", lambda content, *rest: heard.append(content) or real(content, *rest))
+    return heard
+
+
+def test_somebody_new_has_only_the_notes_that_could_name_them_read_again(session, write, monkeypatch):
+    """L-general-6751: one new name read a whole notebook again, over two seconds at 2,000 notes."""
+    write(9, "I told Lena I'd send her the scope.")
+    write(8, "I told zeph I'd send him the map.")
+    write(7, "Walked by the river.")
+    write(6, "**Zep**h and the hall.")
+    promises.Ledger(session)
+    heard = _notes_read(monkeypatch)
+    session.add(Entity(name="Zeph", kind="person"))
+    session.commit()
+    ledger = promises.Ledger(session)
+    assert heard == ["I told zeph I'd send him the map.", "**Zep**h and the hall."]
+    assert [(p.side, p.person) for p in ledger.promises] == [("mine", "lena"), ("mine", "zeph")]
+    promises.Ledger(session)
+    assert len(heard) == 2, "a third look reads nothing"
+
+
+@pytest.mark.parametrize(("name", "text"), [("Mum", "buy mom a present"), ("O’Neil", "I told O'Neil I'd send him the plan."), ("Anne-Marie Roe", "i owe anne-marie 20"), ("the landlord", "Ring My Landlord")])
+def test_a_known_name_is_found_however_it_is_written(name, text):
+    known, first = promises._by_first_word(frozenset({promises.who_key(name)}))
+    assert promises._named_here(text, first) == known
+
+
+def test_a_note_made_private_leaves_no_promise_in_memory(session, write):
+    """The ledger and the reading behind it are the note's own words: `core/text_memo.py` empties them with the rest."""
+    promises.ledger(session)
+    kept = write(3, "I told Lena I'd send her the scope.")
+    assert promises.ledger(session).promises and len(promises._READ) and len(promises._LEDGERS)
+    session.get(Entry, kept).is_private = True
+    session.commit()
+    assert (len(promises._READ), len(promises._LEDGERS)) == (0, 0)

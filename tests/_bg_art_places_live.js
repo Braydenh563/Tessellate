@@ -100,7 +100,18 @@ async function choices(page) {
     return { first, second, inPress, made, up: startBgArt.style };
   });
   //: The quiet text over one drawn on a plain canvas, and once there is none.
-  const words = () => page.evaluate(() => document.body.style.getPropertyValue('--muted'));
+  //: As it is drawn, and as the theme has it: how far each one's light is from the full ink's, and what the body wears.
+  const words = () => page.evaluate(() => {
+    const g = Object.assign(document.createElement('canvas'), { width: 1, height: 1 }).getContext('2d', { willReadFrequently: true });
+    const light = (host, name) => {
+      const at = document.createElement('i'); at.style.color = `var(${name})`; host.append(at);
+      g.fillStyle = getComputedStyle(at).color; at.remove(); g.fillRect(0, 0, 1, 1);
+      const [r, b, c] = [...g.getImageData(0, 0, 1, 1).data].map((v) => { const s = v / 255; return s <= 0.04045 ? s / 12.92 : ((s + 0.055) / 1.055) ** 2.4; });
+      return 0.2126 * r + 0.7152 * b + 0.0722 * c;
+    };
+    const short = (host) => Math.abs(light(host, '--muted') - light(host, '--ink'));
+    return { over: short(document.body), theme: short(document.documentElement), worn: document.body.style.getPropertyValue('--muted') };
+  });
   await card('rain');
   await page.waitForFunction(() => document.body.style.getPropertyValue('--muted'), null, { timeout: 8000 }).catch(() => null); // the shade comes with the new picture, once it is built
   out.words = [await words()];
@@ -126,12 +137,15 @@ async function choices(page) {
   for (let i = 0; i < 2; i += 1) out.shuffle.push(await turn('switch'));
   //: And another one now, with the timer off and on: never the one already up, and the timer keeps its pace.
   out.another_now = [];
+  //: The picks are given: five by chance left one of the three out in one run of sixteen.
+  await page.evaluate(() => { window.realChance = Math.random; });
   for (const timer of ['never', 'quarter']) {
     await page.evaluate((timer) => { prefs.set('bg-turn', timer); prefs.set('bg-mix', 'moon year faces'); startBgArt(); }, timer); await wait(300);
     const shown = [await page.evaluate(() => startBgArt.style)];
-    for (let i = 0; i < 5; i += 1) shown.push((await turn('next'))[2]);
+    for (let i = 0; i < 5; i += 1) { await page.evaluate((v) => { Math.random = () => v; }, [0.1, 0.1, 0.9, 0.1, 0.9][i]); shown.push((await turn('next'))[2]); }
     out.another_now.push([await pref('bg-turn'), shown]);
   }
+  await page.evaluate(() => { Math.random = window.realChance; });
   //: One fades into the next: both are up for the while it takes, and only one afterwards.
   await page.evaluate(() => { prefs.set('bg-turn', 'never'); prefs.set('bg-style', 'waves'); startBgArt(); }); await wait(1500);
   out.fade = await page.evaluate(async () => {

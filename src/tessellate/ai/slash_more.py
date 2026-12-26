@@ -12,7 +12,6 @@ neither module imports the other.
 
 from __future__ import annotations
 
-import json
 import re
 from collections import Counter
 from datetime import date, datetime, time, timedelta
@@ -20,6 +19,7 @@ from datetime import date, datetime, time, timedelta
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
+from tessellate.ai import notebook_filters
 from tessellate.ai import arithmetic, realise
 from tessellate.core import cjk
 from tessellate.ai.composer_frame import note_title
@@ -55,11 +55,7 @@ def _more(total: int) -> str:
 
 
 def _tags_of(raw: str) -> list[str]:
-    try:
-        parsed = json.loads(raw or "[]")
-    except (TypeError, ValueError):
-        return []
-    return [str(t).strip().lower() for t in parsed if str(t).strip()] if isinstance(parsed, list) else []
+    return [t.lower() for t in notebook_filters._tags_of(raw)]
 
 
 def count_arg(arg: str, default: int = 5, most: int = 20) -> int:

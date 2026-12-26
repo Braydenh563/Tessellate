@@ -26,7 +26,7 @@ from tessellate.api.entry_out import to_out
 from tessellate.ai import kept_numbers_store
 from tessellate.api.routes_entities import names_in_note
 from tessellate.api.routes_entries_refs import _reference_rows
-from tessellate.api.schemas import EntryOut
+from tessellate.entry.schemas import EntryOut
 from tessellate.core import deps
 from tessellate.core.config import on_users_clock, user_now
 from tessellate.core.deps import get_session

@@ -63,7 +63,7 @@ GAPS_LATE_TOPICS.append(
         ),
         "body": (
             "The calendar, your tasks and your reminders print from their own menus, with the pages shown first.\n"
-            "## Print one\n- Calendar: on the Timeline's Calendar, choose Options, Print. It prints the month, week or day on screen.\n"
+            "## Print one\n- Calendar: on the Timeline's Calendar, choose Options, Print. It prints the month, week or day on screen; a year prints as a list of the days that hold something.\n"
             "- Tasks: in Notes, Tasks, open the ⋯ menu and choose Print. Open, Someday or Done, as the list shows.\n"
             "- Reminders: open the ⋯ menu on the Reminders tab and choose Print.\n"
             "- Or press {keys:palette} and type Print.\n"

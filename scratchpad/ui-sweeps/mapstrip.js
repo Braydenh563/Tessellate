@@ -116,7 +116,8 @@ async function newBoard(page, name, type) {
     // than the room beside the node it belongs to has to do. Measured at 1440:
     // the strip is 959px and the node sits right of centre, so centring it
     // would put its right edge past the canvas and it stops 8px inside instead.
-    ((placed.above > 20 && placed.above < 90) || (placed.below >= 10 && placed.below < 40))
+    // The gap is one --space-3, 8px, since L-mindmap-6401.
+    ((placed.above >= 6 && placed.above < 90) || (placed.below >= 6 && placed.below < 40))
       && (Math.abs(placed.dx) <= 2 || placed.w >= placed.hostW - 16
         || placed.hostRight - placed.right <= 10 || placed.left - placed.hostLeft <= 10),
     JSON.stringify(placed));

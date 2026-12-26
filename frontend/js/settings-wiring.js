@@ -237,6 +237,32 @@ new MutationObserver(() => {
 }).observe($("lock-overlay"), { attributes: true, attributeFilter: ["class", "data-mode"] });
 paintTitle();
 
+// The per-tab data loads switchTab performs, without the tab-switching itself.
+// Beside the settings that ask for it; `startApp`, space-swap.js and settings-panes.js call it.
+async function refreshActiveTab() {
+  //: The tab on screen, not the stored name. Every load opens on the Dashboard (`revealTab("dashboard")`, phone-shell.js) and `looksReady` has just restored the notebook's mirrored `activeTab` over it, so the stored name could say "notes" under a Dashboard that nothing drew (blind test 1031: blank after unlock, no /statistics). The stored name is set back to what is shown, so the readers of `activeTab` agree with the screen.
+  const name = document.body.dataset.tab || "dashboard";
+  prefs.set("activeTab", name);
+  //: The tab on screen may be one whose code arrives on demand (A1), and this
+  //: is the boot-time call that loads its data: `renderGraph`, `loadDocuments`
+  //: and `loadLibrary` below are all defined in a file that is fetched here.
+  if (TAB_MODULES[name]) await ensureModule(TAB_MODULES[name]);
+
+  // Relocate the back-to-top button so it aligns with the chat area bounds
+  document.querySelector(name === "chat" ? ".chat-dock" : "body")?.append(...document.querySelectorAll(".scroll-top"));
+
+  if (name === "dashboard") return whenScriptsLoaded().then(() => renderDashboard());
+  if (name === "graph") return renderGraph();
+  if (name === "documents") return loadDocuments();
+  if (name === "library") return loadLibrary();
+  if (name === "timeline") return openTimelineTab();
+  if (name === "reminders") {
+    refreshReminderDefaults();
+    return loadReminders();
+  }
+  if (name === "chat") return loadChatSuggestions(); // the notes tab is covered by loadEntries above
+}
+
 // **Locking has to reach every open tab, not just the one you clicked in.**
 // Locking in tab A cleared tab A and dropped the shared token, so the API
 // refused tab B, but tab B kept showing every note with no lock screen
@@ -249,12 +275,37 @@ window.addEventListener("storage", (event) => {
   if (event.storageArea !== localStorage) return;
   if (event.key !== null && event.key !== "token") return;
   if (prefs.get("token", null)) return; // a sign-in elsewhere, not a lock
-  // Already locked, unless the overlay is only asking for a password.
-  if (!$("lock-overlay").classList.contains("hidden") && $("lock-overlay").dataset.mode !== "prompt") return;
-  lockedByHand = true; // a lock elsewhere is a lock here: no quiet new session
-  purgeLockedContent();
-  showLockScreen(false);
+  lockNow.gone(); // nothing to do where the lock screen is up already
 });
+//: The lock this tab did not press: made in another tab, or a session the server no longer knows (L-general-3171).
+//: The words typed are sealed in this browser, the cover is up in the same turn, everything readable goes, and the page
+//: is loaded afresh. What could not be sealed stays in this window's memory and the lock screen says so (`waits`).
+//: What is kept and what is not: vault-unlock.js, `leaveTyped`.
+lockNow.gone = async function () {
+  //: Up already: locked, or this very call made twice (a burst of 401s), for nothing waits before the cover is up.
+  const cover = $("lock-overlay");
+  if (!cover.classList.contains("hidden") && cover.dataset.mode !== "prompt") return;
+  prefs.remove("token"); // dead for every tab of this browser: they hear it and do the same
+  lockedByHand = true; // no loader starts again, no quiet new session
+  vaultOpen = false;
+  const sealing = typedWords("leave").catch(() => false); // reads the boxes before the cover empties them
+  showLockScreen(false);
+  //: A script or a seal that never answers does not hold the page readable.
+  const sealed = await Promise.race([sealing, new Promise((done) => setTimeout(done, 4000))]);
+  if (!lockedByHand) return; // unlocked meanwhile
+  purgeLockedContent();
+  lockNow.waits = !sealed;
+  lockFieldForPin(pinHere);
+  if (sealed && !recordingLive()) return typedWords("afresh");
+  //: The page stays, so what its surfaces hold in memory is let go one by one (space-swap.js has the list).
+  if ((await ensureModule("spaceSwap")) && lockedByHand) swapSpace.forget();
+};
+//: The lock screen's word on what was being typed (app.js, `showLockScreen`'s line).
+lockNow.kept = () => {
+  if (lockNow.waits) return " What you typed is only in this window: unlock here first.";
+  if (sessionStorage.getItem("sealed-typed")) return " What you typed is sealed, and comes back when you unlock.";
+};
+
 //: The lock form's submit (moved from app.js, whose only caller is here).
 //: The one failure helper (sweep 1028b W9, audit 1029 X23): the message is said under the field, the field is marked and described by it, and focus goes back to it selected. The recovery card uses it with its own field and line.
 //: The wrong-password line names the way out (audit H-6); the server says the same words.
@@ -418,7 +469,9 @@ async function lockRequest(mode, password, errorLine) {
         setBusy($("lock-submit"), false);
         throw error;
       }
-      errorLine.textContent = "Waiting for the computer to allow this device. Choose Allow in the notice there.";
+      //: At localhost there is no other computer to wait for: the server's line names what marked this page.
+      errorLine.textContent = /localhost$|^127\.|^\[::1\]$/.test(location.hostname) ? error.message
+        : "Waiting for the computer Tessellate runs on. Sign in there, then choose Allow in its notice.";
       setBusy($("lock-submit"), true, "Waiting…");
       //: A full wait queue answers at once; a pause keeps that from spinning.
       await new Promise((resolve) => setTimeout(resolve, 3000));
@@ -787,7 +840,7 @@ document.addEventListener("keydown", (e) => {
       // Not a recognised second key, fall through and let this keypress do
       // whatever it would have done anyway.
     } else if (
-      singleKeys && (e.key === "m" || e.key === "t") && !e.ctrlKey && !e.metaKey && !e.altKey
+      singleKeys && (e.key === "m" || e.key === "t") && !e.ctrlKey && chordKeyFree(e)
       //: An open board's M is its highlighter and its T the text tool
       //: (`wbOwnsChord`, whiteboard.js).
       && !boardOwns
@@ -1169,17 +1222,6 @@ function hideChordGuide() {
   const guide = document.getElementById("chord-guide");
   if (!guide) return;
   guide.classList.add("hidden");
-}
-
-function saveShortcutOverrides() {
-  // Only store what differs from the defaults, so improving a default later
-  // reaches everyone who never changed it.
-  const overrides = {};
-  for (const [id, def] of Object.entries(DEFAULT_SHORTCUTS)) {
-    if (shortcuts[id].keys !== def.keys) overrides[id] = shortcuts[id].keys;
-  }
-  prefs.set(SHORTCUT_STORE, JSON.stringify(overrides));
-  restampShortcutHints();
 }
 
 // A keyboard event -> the canonical string we compare against, e.g. "Ctrl+K".
@@ -1788,6 +1830,10 @@ onSurface("notes", () => {
     textarea.dispatchEvent(new Event("input", { bubbles: true }));
   });
 });
+
+//: Not held with another key, and not answered already by what has the focus: T on a calendar day is "today", and it
+//: opened the chord's guide over the calendar as well.
+const chordKeyFree = (e) => !e.metaKey && !e.altKey && !e.defaultPrevented;
 
 //: Off when the reader turned single-key shortcuts off (stored in this
 //: browser, like the other keyboard preferences); on by default.

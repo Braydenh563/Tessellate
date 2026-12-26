@@ -76,8 +76,10 @@ MID_TOPICS: list[dict] = [
             "- Sessions lists each open one with an End button.\n"
             "- After a few wrong passwords the lock screen counts down the wait.\n"
             "- While it is locked, an open dialog or popover is put away and comes back after you unlock.\n"
-            "- Unsaved words are sealed with your password on lock, and put back after you unlock.\n"
+            "- Every open tab locks together. Unsaved words are sealed with your password on lock, and put back after you unlock.\n"
+            "- If the lock screen says they are only in this window, unlock there before you close it.\n"
             "- Where you left off, in the toast and the {keys:palette} palette, lists those boxes and jumps there.\n"
+            "- Waiting marks sealed words whose box holds others: press to add them.\n"
             "## Private notes\n- To make a note private, open its ... menu and press Make private; Make readable undoes it.\n"
             "- Private notes are never sent to the AI, so their menu has no Tag and file, Improve writing or Ask Atlas.\n"
             "- Private documents too; a chat inside an open private space reads it.\n"
@@ -91,7 +93,7 @@ MID_TOPICS: list[dict] = [
             "- Unlock with Windows Hello, under the PIN, takes face, finger or Windows PIN on this computer only.\n"
             "- A password change, re-encrypting or a restore turns it off; your password always works.\n"
             "- Windows keeps its key, so nothing in your notebook or backups gets easier to open.\n"
-            "- It needs a browser that supports this, opened at a localhost address. Otherwise the switch is hidden."
+            "- The switch shows only in a browser that supports it, at a localhost address."
         ),
         "badge": {"label": "Account & security", "section": "account"},
     },
@@ -165,7 +167,7 @@ MID_TOPICS: list[dict] = [
             "- Delete the [[name]] and its link goes with it; rename a note, picture, file or recording and a toast offers to update links (not in code).\n"
             "## Suggested links\n- Find links to add (Loose ends), Suggest links (the Graph's ⋯) or the palette open Suggestions.\n"
             "- Suggestions (four kinds): Links, pairs with reasons and how sure; Link types; Tensions, notes that may disagree; Names, to Merge.\n"
-            "- Link N above 70% links every pair that sure, after asking. More has Suggest reasons and Explain your existing links.\n"
+            "- Link N at 70% or more links every pair that sure, after asking. More has Suggest reasons and Explain your existing links.\n"
             "- Accepting or dismissing one teaches it which reasons to trust, and a dismissed one stays gone.\n"
             "- The sheet's list picks the kind, and each row says how many wait, as in Links (3).\n"
             "- Tensions reads likely pairs with your local model only after Start the review, showing both sides with dates.\n"

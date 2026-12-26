@@ -80,29 +80,13 @@ def ram_needed_gb(entry: dict) -> float | None:
     return max(1.0, math.ceil((weights * 1.15 + 0.7) * 2) / 2)
 
 
+#: What every model of a kind is good at; an entry's own `best_at` adds to it.
+_GOOD_AT_KIND = {"text": ["chat", "filing"], "moe": ["chat"], "embedding": ["embeddings"], "vision": ["vision"]}
+
+
 def good_for(kind: str, entry: dict) -> list[str]:
     """What the model is good at, as short tokens the page words itself."""
-    purpose = (entry.get("purpose") or "").lower()
-    if kind == "text":
-        tags = ["chat", "filing"]
-    elif kind == "moe":
-        tags = ["chat"]
-    elif kind == "embedding":
-        return ["embeddings"]
-    elif kind == "vision":
-        tags = ["vision"]
-        if re.search(r"reading text|text reading|text in images", purpose):
-            tags.append("ocr")
-        return tags
-    else:  # ocr
-        return ["ocr"]
-    if re.search(r"agent|tool", purpose):
-        tags.append("agent")
-    if re.search(r"writing|summaris", purpose):
-        tags.append("writing")
-    if re.search(r"long-document|context window", purpose):
-        tags.append("long documents")
-    return tags
+    return [*_GOOD_AT_KIND.get(kind, ["ocr"]), *entry.get("best_at", ())]
 
 
 _FIT_ORDER = ("fits", "tight", "too_big")

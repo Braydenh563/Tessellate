@@ -148,7 +148,7 @@ function noticeTaskTransitions(running, history) {
   noticeTaskTransitions.recordEndings(history);
 }
 
-// --- a finished job's row in the notifications centre (moved out of chat-tasks.js, L-world-class-844) ---
+// --- a finished job's row in the notifications centre ---
 //: Recording is the poll's work and drawing the Tasks pane is not: while both lived in `renderTaskHistory`
 //: (the settingsPanes bundle, 33 KB) every boot fetched that bundle only to write the bell's rows.
 

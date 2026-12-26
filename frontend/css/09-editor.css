@@ -816,6 +816,12 @@ sheet-host[hidden] {
   padding: var(--space-2) var(--space-3) var(--space-3);
 }
 
+/* The numbers are 0.8em of the column: Capture's words are the body size, so
+   the column is too, or the numbers sit 1.6px off their lines' baselines. */
+#capture .note-surface .cm-editor .cm-gutters {
+  font-size: var(--text-body);
+}
+
 .chat-dock-more-model > .select-shell > .select-opener {
   max-width: 100%;
 }
@@ -894,6 +900,16 @@ sheet-host[hidden] {
     right: clamp(0px, calc(2 * (var(--wb-w-zoom) + 1.5rem) + 53rem - 100%), calc(var(--wb-w-zoom) + 1.5rem));
     max-width: calc(
       100% + clamp(0px, calc(2 * (var(--wb-w-zoom) + 1.5rem) + 53rem - 100%), calc(var(--wb-w-zoom) + 1.5rem)) -
+        2 * (var(--wb-w-zoom) + 1.5rem)
+    );
+  }
+}
+/* A finger's row is wider: at 1366 (a touch laptop) it was 16px short and dropped its last button to a second row. */
+@media (min-width: 820px) and (pointer: coarse) {
+  .whiteboard-floating-panel.bottom-center:not([data-dock="side"]) {
+    right: clamp(0px, calc(2 * (var(--wb-w-zoom) + 1.5rem) + 56rem - 100%), calc(var(--wb-w-zoom) + 1.5rem));
+    max-width: calc(
+      100% + clamp(0px, calc(2 * (var(--wb-w-zoom) + 1.5rem) + 56rem - 100%), calc(var(--wb-w-zoom) + 1.5rem)) -
         2 * (var(--wb-w-zoom) + 1.5rem)
     );
   }

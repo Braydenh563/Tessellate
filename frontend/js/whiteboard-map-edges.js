@@ -338,7 +338,7 @@
     const group = wbInstances.query(".wb-map-edges");
     if (group) {
       for (const el of group.querySelectorAll(
-        ".wb-map-edge, .wb-map-edge-hit, .wb-map-edge-handle, .wb-map-edge-label"
+        ".wb-map-edge, .wb-map-edge-hit, .wb-map-edge-label"
       )) {
         const key = `${el.dataset.parent}:${el.dataset.child}`;
         let slot = els.get(key);
@@ -349,7 +349,6 @@
         if (el.classList.contains("wb-map-edge")) slot.el = el;
         else if (el.classList.contains("wb-map-edge-hit")) slot.hit = el;
         else if (el.classList.contains("wb-map-edge-label")) slot.label = el;
-        else slot.grip = el;
       }
     }
     return { index: wbMapIndex(), layout: wbMapLayout(), els };
@@ -374,7 +373,6 @@
       // And the waypoint handle (§12.1 item 5's third), for the same reason the
       // hit twin is here: a handle that stays where the line used to be is a
       // control pointing at nothing the moment either end of the line moves.
-      if (slot.grip) slot.el._wbHandle = slot.grip;
       //: And the line's label (INBOX 818, the owner: "labels on mind map links
       //: dont move with the links"): it was left at the old place for the whole
       //: of a drag and only caught up at the drop's full render.
@@ -469,6 +467,7 @@
     for (const [key, held] of cache) {
       if (wanted.has(key)) continue;
       (held.wrap || held).remove();
+      held.wrap?.querySelector("path.wb-map-edge")?._wbHost?.remove();
       cache.delete(key);
     }
   }
@@ -498,6 +497,7 @@
     let group = zoomGroup.querySelector(".wb-map-edges");
     if (!wbIsMap()) {
       group?.remove();
+      for (const host of wbInstances.layer("wb-overlay-zoom-group")?.querySelectorAll(":scope > .wb-map-edge-grips") || []) host.remove();
       wbRenderMapEdgePluses([], null); //: Takes the map's `+` layer down too: its buttons stayed tabbable on a board (L-whiteboard-135).
       return;
     }
@@ -798,7 +798,15 @@
     //: The branch colour the line already carries (`wbMapEdgeApply`).
     const colour = path.style.getPropertyValue("--wb-map-edge-colour");
     if (colour) for (const grip of [handle, ...path._wbEnds]) grip.style.setProperty("--wb-map-edge-colour", colour);
-    if (wrap.classList.contains("is-shown")) handle.classList.add("is-shown");
+    //: **The selected topic's grips are drawn over the topics**: a bent line's
+    //: grip can lie under a neighbour, and a press there chose the neighbour.
+    //: While shown they move to this group in the overlay (`wbMapEdgeShown`),
+    //: which answers the line's own gestures as the line's group does.
+    handle._wbPath = path;
+    const host = (path._wbHost = document.createElementNS(NS, "g"));
+    host.setAttribute("class", "wb-map-edge-group wb-map-edge-grips is-shown");
+    host._wbHandle = handle;
+    wbWireMapEdgeGestures(host, childId);
     return handle;
   };
 
