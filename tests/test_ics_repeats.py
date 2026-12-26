@@ -5,7 +5,11 @@ nothing said, and a class begun two years ago was dropped as "already past"."""
 
 from __future__ import annotations
 
+import json
+import shutil
+import subprocess
 from datetime import datetime, timedelta, timezone
+from pathlib import Path
 
 import pytest
 
@@ -304,3 +308,22 @@ def test_a_month_end_goes_back_to_the_31st_after_a_short_month():
     body = "\r\n".join(["BEGIN:VCALENDAR", "BEGIN:VEVENT", "SUMMARY:Rent", "DTSTART:20301231T093000Z", "RRULE:FREQ=MONTHLY", "END:VEVENT", "END:VCALENDAR", ""])
     [event] = ics_import.read(body, 0, now=now).events
     assert (event.due_at, event.repeat_day) == (datetime(2031, 2, 28, 9, 30), 31)
+
+
+@pytest.mark.parametrize(
+    ("rows", "said"),
+    [
+        ([], ""),
+        ([{"text": "Rent day", "reason": "line 9: already past"}], " Skipped 1: “Rent day” (already past)."),
+        ([{"text": "", "reason": "line 3: no title"}, {"text": "Gym", "reason": "line 9: already here"}], " Skipped 2: line 3: no title and more."),
+    ],
+)
+def test_an_event_left_out_is_named_not_its_line(rows, said):
+    """"Skipped 1: line 9: already past" sent the reader to the file to learn which event it was."""
+    node = shutil.which("node")
+    if not node:
+        pytest.skip("node is not installed")
+    source = (Path(__file__).resolve().parents[1] / "frontend/js/reminder-edit.js").read_text(encoding="utf-8")
+    start = source.index("  function skippedEvents(")
+    script = source[start : source.index("\n  }\n", start) + 5] + f"\nprocess.stdout.write(skippedEvents({json.dumps(rows)}));"
+    assert subprocess.run([node, "-"], input=script, capture_output=True, text=True, check=True).stdout == said
