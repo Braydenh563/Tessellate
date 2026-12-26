@@ -80,4 +80,4 @@ def test_a_card_in_the_queue_offers_accept_refile_and_split():
 def test_the_dashboard_says_how_many_wait():
     dash = frontend_text("dashboard.js")
     widget = dash.split("async function renderCategoriesWidget", 1)[1].split("\n}\n", 1)[0]
-    assert "to_review" in widget and 'showNotesFilter("is:review")' in widget
+    assert "to_check: waiting" in widget and "dashFigures()" in widget and 'showNotesFilter("is:review")' in widget

@@ -100,9 +100,16 @@
   flex-wrap: wrap;
   align-items: center;
   gap: var(--space-1) var(--space-3);
-  min-height: var(--control-h);
   font-size: var(--text-md);
+}
+/* The card's news and how to read it, one under the other. */
+.art-words {
   flex: 1 1 24ch;
+  min-width: 0;
+}
+.art-now {
+  margin: 0;
+  font-size: var(--text-md);
 }
 .art-controls {
   flex: none;
@@ -121,8 +128,156 @@
 .art-view > * {
   flex-shrink: 0;
 }
-.art-view > .art-holder {
+.art-stage {
+  position: relative;
+  display: flex;
   flex: 1 1 280px;
+  min-height: 0;
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+}
+.art-stage > .art-holder {
+  flex: 1 1 0;
+  min-width: 0;
+}
+/* The note read over the sky (dash-art-read.js): beside it on a desk, under it on a phone. Solid in every look: the
+   sky's edge is behind it while a star is slid out from under. */
+.art-read {
+  position: absolute;
+  inset: 0 0 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  width: min(23rem, 45%);
+  padding: var(--space-4) var(--space-5);
+  border-inline-start: 1px solid var(--border);
+  background: var(--modal-bg-opaque);
+  color: var(--ink);
+  line-height: 1.5;
+}
+.art-read[hidden],
+.art-read-links[hidden] {
+  display: none;
+}
+.art-read-head,
+.art-read-foot {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+.art-read-about {
+  display: flex;
+  flex: 1 1 auto;
+  align-items: center;
+  gap: var(--space-2);
+  min-width: 0;
+  margin: 0;
+  font-size: var(--text-sm);
+}
+.art-view .art-read-title {
+  margin: 0;
+  font-size: var(--text-lg);
+  overflow-wrap: anywhere;
+}
+.art-read-words {
+  flex: 1 1 auto;
+  min-height: 3lh;
+  overflow: auto;
+  overflow-wrap: anywhere;
+}
+.art-read-words > :first-child {
+  margin-block-start: 0;
+}
+.art-read-links {
+  display: flex;
+  flex: none;
+  flex-wrap: wrap;
+  gap: var(--space-1) var(--space-2);
+  max-height: 30%;
+  padding-block-start: var(--space-3);
+  border-block-start: 1px solid var(--border);
+  overflow: auto;
+}
+.art-read-link {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.art-read-foot > :last-child {
+  margin-inline-start: auto;
+}
+/* A star looked for by name, and none found. */
+.art-none {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: var(--space-3);
+  color: var(--ink);
+  line-height: 1.5;
+  pointer-events: none;
+}
+.art-none[hidden] {
+  display: none;
+}
+.art-none > * {
+  margin: 0;
+  background: var(--modal-bg-opaque);
+  pointer-events: auto;
+}
+.art-none > p {
+  padding: var(--space-2) var(--space-4);
+  border-radius: var(--radius-md);
+}
+.art-find {
+  flex: 0 1 18rem;
+  min-width: 0;
+}
+.art-found {
+  flex: none;
+  font-size: var(--text-sm);
+  font-variant-numeric: tabular-nums;
+}
+/* What a star's size, light and lines say. */
+.art-key {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1) var(--space-5);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: var(--text-sm);
+}
+.art-key > li {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+.art-key-mark {
+  flex: none;
+  width: 0.7rem;
+  aspect-ratio: 1;
+  border-radius: var(--radius-pill);
+  background: currentColor;
+}
+.art-key-mark.is-new {
+  scale: 0.6;
+  box-shadow: 0 0 0 0.3rem color-mix(in srgb, currentColor 30%, transparent);
+}
+.art-key-mark.is-week {
+  border-radius: 0;
+  clip-path: polygon(50% 0, 58% 42%, 100% 50%, 58% 58%, 50% 100%, 42% 58%, 0 50%, 42% 42%);
+}
+.art-key-mark.is-link {
+  width: 1.1rem;
+  height: 0;
+  border-block-start: 1px solid currentColor;
+}
+.art-key-mark.is-dust {
+  background: radial-gradient(circle, currentColor 45%, transparent 50%) 0 0 / 0.35rem 0.35rem;
+  border-radius: 0;
 }
 .art-time {
   display: flex;
@@ -149,7 +304,23 @@
     margin-inline-start: calc(-1 * var(--space-5));
   }
   .art-bar > .dock-group {
+    flex: 1 1 60%;
+  }
+  .art-bar > .dock-actions {
+    order: 1;
+  }
+  .art-bar > .art-find {
+    order: 2;
     flex: 1 1 100%;
+  }
+  .art-read {
+    inset: auto 0 0;
+    width: auto;
+    height: 72%;
+    gap: var(--space-2);
+    border-inline-start: 0;
+    border-block-start: 1px solid var(--border);
+    padding: var(--space-3) var(--space-4);
   }
   .art-bar > .dock-group > .select-shell {
     flex: 1 1 0;
@@ -157,5 +328,14 @@
   }
   .art-bar button {
     white-space: nowrap;
+  }
+  .art-read-links {
+    flex-wrap: nowrap;
+    padding-block-start: 0;
+    border-block-start: 0;
+  }
+  .art-read-link {
+    flex: none;
+    max-width: 70%;
   }
 }

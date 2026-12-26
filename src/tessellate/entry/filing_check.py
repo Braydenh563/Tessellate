@@ -3,9 +3,9 @@ the line and the verdict on, `service` the reason."""
 
 from __future__ import annotations
 
-from sqlalchemy import and_
+from sqlalchemy import and_, or_
 
-from tessellate.core.database import Entry
+from tessellate.core.database import Category, Entry, UNCATEGORISED
 
 #: `Entry.filing_state`: filed by the notebook's own words with no model (`ai/lexical_filing.py`,
 #: INBOX 434): not the AI's decision, and said so, but like one in that a
@@ -35,6 +35,23 @@ def needs_check(entry) -> bool:  # noqa: ANN001
 def unsure_filing():  # noqa: ANN201
     """`needs_check`'s number, as a query's clause."""
     return and_(Entry.ai_confidence > 0, Entry.ai_confidence < REVIEW_CONFIDENCE)
+
+
+def waiting():  # noqa: ANN201
+    """The notes waiting for a person to look at their filing, over `Entry` outer-joined to `Category`: the app was
+    unsure or left them in Uncategorised, and nobody has settled it since. The one clause behind the queue, its count
+    and the Statistics page's "notes to check". Not an archived note, which is out of the lists, nor a private one,
+    which nothing files; nor one still being filed."""
+    return and_(
+        Entry.is_deleted.is_(False),
+        Entry.is_draft.is_(False),
+        Entry.is_board.is_(False),
+        Entry.archived_at.is_(None),
+        Entry.is_private.is_(False),
+        Entry.user_filed.is_(False),
+        or_(Entry.filing_state.is_(None), Entry.filing_state != "pending"),
+        or_(Entry.category_id.is_(None), Category.name == UNCATEGORISED, unsure_filing()),
+    )
 
 
 #: Why an unsure filing is worth a look when no other category stands out.

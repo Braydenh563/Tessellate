@@ -10,7 +10,7 @@ are data as well.
 from __future__ import annotations
 
 from tessellate.ai.help_topics_more_mid_late import MID_LATE_TOPICS
-from tessellate.core import ocr_packs
+from tessellate.core import ocr_packs, runtable
 
 #: **Every feature since 0.3.0, large and small** (INBOX 448 (1), the owner:
 #: "the help settings as well as the help info available to the agents needs
@@ -1093,20 +1093,20 @@ MID_TOPICS.extend(
             ),
             "body": (
                 "Run (Ctrl+Shift+Enter, beside Format) runs a code document in a sandbox with no network and none of your notes but those you pick.\n"
+                "## Which files run\n" + "".join(f"- {line}\n" for line in runtable.summary()) +
                 "## Run code\n- The Output panel under the editor shows what it prints, and its errors and their lines. Line N goes to the line.\n"
                 "- JavaScript runs as it is (JSX becomes React.createElement calls). TypeScript runs with types removed, not checked.\n"
                 "- SQL runs on a SQLite database made for the run, and each statement's result is a table.\n"
                 "- A CSV the query names is a table (Sales 2026.csv is sales_2026). Its panel's Query as SQL selects its first 50 rows.\n"
-                "- Python runs once installed in Settings, Packages. input() and prompt() read lines from the panel's Input box.\n"
+                "- input() and prompt() read lines from the panel's Input box.\n"
                 "- The arrow beside Run runs the selected lines and the cell at the caret (between # %% markers).\n"
                 "- Stop ends a run; one still going after two seconds is listed in Activity, whose Stop ends it too.\n"
                 "## Notebook data\n- Notebook data is behind the arrow beside Run. The next run can read a CSV file (notebook.csv) or a tag's notes (notebook.notes).\n- It is read-only and leaves private notes out. Add an example writes the lines that read it.\n"
                 "## Preview and tests\n- HTML, CSS (over a sample page), SVG and p5.js sketches show as a page; Live refreshes it as you type.\n"
                 "- A CSV or TSV shows as a read-only table (first 500 rows). Grid edits a CSV or TSV as cells.\n"
-                "- Add and Delete row and column, and Ctrl+Z undoes (see the CSV grid topic).\n"
                 "- A file of only tests runs them: describe, it and expect, or unittest and test_ functions in Python.\n"
                 "- Each test shows its time and failures are underlined. Beside a program, only Run tests runs them.\n"
-                "- Debug (F5) steps JavaScript, TypeScript and Python; see the debugger."
+                "- F5 debugs; see the debugger."
             ),
             "badge": {"label": "Library", "tab": "library"},
         },
@@ -1142,7 +1142,7 @@ MID_TOPICS.extend(
                 "variables", "conditional breakpoint", "f5", "f9", "f10", "f11", "bdb",
             ),
             "body": (
-                "Debug runs a JavaScript, TypeScript or Python document to its first breakpoint and stops there.\n"
+                f"Debug runs a {runtable.debugged('or')} document to its first breakpoint and stops there.\n"
                 "## Breakpoints\n- Click beside a line number (or press F9 on the line) for a breakpoint; right-click it to add a condition, and it stops only when that is true.\n"
                 "- A document keeps its breakpoints on this device after a reload.\n"
                 "## Start and step\n- Press F5, Debug under the arrow beside Run, or Start debugging in the panel's Debug tab. The stopped line is lit.\n"
