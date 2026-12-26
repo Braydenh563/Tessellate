@@ -4904,3 +4904,70 @@
 :root[data-design="blend"] :is(#tab-notes, #tab-timeline, #tab-library, #tab-dashboard) :is(.capture-commit-row, .note-edit-foot, .timeline-bucket-head, .contents-heading, .sidebar-head, .dash-editbar, .timeline-table th) {
   --modal-bg-opaque: var(--ground);
 }
+/* A phone on its side: the seven places stand in the rail whole, and the rest is a flick below them. */
+@media (min-width: 600px) and (max-height: 540px) {
+  :root[data-design="blend"] #top-bar {
+    padding-top: 0.25rem;
+    overflow-y: auto;
+    scrollbar-width: none;
+  }
+  :root[data-design="blend"] #top-bar .blend-foot {
+    display: contents;
+  }
+  :root[data-design="blend"] #top-bar > :is(.space-switcher, .header-controls, .blend-busy),
+  :root[data-design="blend"] #top-bar .blend-foot > * {
+    order: 3;
+  }
+  :root[data-design="blend"] #top-bar .blend-foot > button:last-child {
+    order: 1;
+  }
+  :root[data-design="blend"] #top-bar #brand-logo {
+    display: none;
+  }
+  :root[data-design="blend"] #top-bar .space-switcher-btn.ghost,
+  :root[data-design="blend"] #top-bar #tab-bar > button,
+  :root[data-design="blend"] #top-bar .blend-foot > button,
+  :root[data-design="blend"] #top-bar .blend-foot #notif-btn {
+    flex: none;
+    justify-content: center;
+    height: var(--control-h-row);
+    min-height: 0;
+    padding-block: 0;
+  }
+}
+@media (max-width: 599.98px) {
+  /* A month and one day under it: that day's rows need no lines to say whose they are, their subject says it. */
+  :root[data-design="blend"] #tab-timeline.is-calendar #timeline-feed {
+    --lanes-wide: 0px;
+  }
+  :root[data-design="blend"] #tab-timeline.is-calendar #timeline-feed :is(.timeline-bucket-head, .timeline-row)::before,
+  :root[data-design="blend"] #tab-timeline.is-calendar #timeline-feed .timeline-row.has-stop::after {
+    display: none;
+  }
+  :root[data-design="blend"] #tab-timeline.is-calendar #timeline-feed :is(.timeline-bucket-head, .timeline-row) {
+    padding-left: 0.25rem;
+  }
+  :root[data-design="blend"] #tab-timeline.is-calendar #timeline-feed .timeline-row {
+    grid-template-columns: 0 auto minmax(0, 1fr);
+    column-gap: 0;
+  }
+  :root[data-design="blend"] #tab-timeline.is-calendar #timeline-feed .timeline-row-meta {
+    margin-left: 0.6rem;
+  }
+  :root[data-design="blend"] .timeline-today-action {
+    white-space: nowrap;
+  }
+  :root[data-design="blend"] .timeline-monthday.timeline-monthday.is-written::after {
+    background: var(--muted);
+  }
+  :root[data-design="blend"] #tab-timeline .timeline-monthday.ghost.small[aria-pressed="true"] {
+    background: var(--ink);
+    color: var(--ground);
+  }
+  :root[data-design="blend"] #tab-timeline .timeline-monthday.ghost.small[aria-pressed="true"]::after {
+    background: var(--ground);
+  }
+  :root[data-design="blend"] #phone-tab-dock .tab-label {
+    overflow: visible;
+  }
+}
