@@ -290,3 +290,19 @@ def test_a_stand_in_retry_comes_back_by_itself_and_never_waits(monkeypatch, why)
     filing_retry.retry_stand_ins()
     assert bool(asked) == (why == "cut")
     assert timers == [(model_gate.RETRY_SECONDS, filing_retry.queue)]
+
+
+def test_a_streamed_call_stays_in_flight_until_its_body_is_closed(monkeypatch):
+    from tessellate.ai import provider_http
+
+    def unread(*a):
+        response = provider_http.Response()
+        response._content_consumed = True  # no socket behind this one
+        return response
+
+    monkeypatch.setattr(provider_http, "_send", unread)
+    with provider_http.post("http://127.0.0.1:1/api/chat", stream=True):
+        assert model_gate.busy(), "the headers arriving must not end the call"
+    assert not model_gate.busy()
+    provider_http.post("http://127.0.0.1:1/api/chat", stream=True)  # dropped unread
+    assert not model_gate.busy()

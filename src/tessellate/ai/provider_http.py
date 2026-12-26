@@ -26,6 +26,7 @@ from __future__ import annotations
 
 import socket
 import threading
+import weakref
 from urllib.parse import urljoin, urlsplit
 
 import requests
@@ -220,8 +221,34 @@ def post(url: str, **kwargs) -> Response:  # noqa: ANN003
     their work waits for: the background one in flight is cut as it starts."""
     if not urlsplit(url).path.endswith(_MODEL_PATHS) or model_gate.in_background():
         return _send("POST", url, kwargs)
-    with model_gate.interactive():
-        return _send("POST", url, kwargs)
+    turn = model_gate.interactive()
+    turn.__enter__()
+    try:
+        response = _send("POST", url, kwargs)
+    except BaseException:
+        turn.__exit__(None, None, None)
+        raise
+    if not kwargs.get("stream"):
+        turn.__exit__(None, None, None)
+        return response
+    return _held(response, turn)
+
+
+def _held(response: Response, turn) -> Response:  # noqa: ANN001
+    """A streamed call is in flight until its body is closed (every caller's
+    `with`), not until its headers arrive; a dropped response ends it too."""
+    end = weakref.finalize(response, turn.__exit__, None, None, None)
+    ref, close = weakref.ref(response), type(response).close
+
+    def closed() -> None:
+        try:
+            if ref() is not None:
+                close(ref())
+        finally:
+            end()
+
+    response.close = closed
+    return response
 
 
 def delete(url: str, **kwargs) -> Response:  # noqa: ANN003
