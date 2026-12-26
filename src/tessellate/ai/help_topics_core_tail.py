@@ -1464,7 +1464,7 @@ TAIL_TOPICS.extend(
                 "connection",
             ),
             "body": (
-                "Keys, dragging, selecting and the gear's Options on the graph.\n"
+                "Keys, dragging, selecting and Options on the graph.\n"
                 "## Keys\n- Press the map. Arrow keys move between notes, N steps to the next connected note, Enter opens one, Shift+F10 its menu.\n"
                 "- Plus and minus zoom, 0 fits the whole map (Ctrl too), Shift and the arrows pan, and Esc leaves.\n"
                 "## Mouse\n- Drag a note to move it; double-click pins it, again frees.\n"

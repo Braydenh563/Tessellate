@@ -223,6 +223,10 @@
   display: grid;
   gap: var(--space-6);
   align-content: start;
+  padding-top: var(--space-2);
+}
+.room .entity-section + .entity-section {
+  margin-top: var(--space-6);
 }
 .room-main,
 .room-side {

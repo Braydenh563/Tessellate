@@ -170,14 +170,16 @@ def test_making_a_page_can_be_taken_back_until_it_is_worked_on(client, session):
     made = client.post("/entities", json={"name": "seed library"}).json()
     again = client.post("/entities", json={"name": "Seed library"}).json()
     assert made["made"] and not again["made"]
-    client.get(f"/entities/{made['id']}?look=true")
-    gone = client.post(f"/entities/{made['id']}/unmake")
+    first = made["id"]
+    client.get(f"/entities/{first}?look=true")
+    gone = client.post(f"/entities/{first}/unmake")
     listed = client.get("/entities").json()
     assert gone.status_code == 204 and listed == []
     #: The next page has the number again, and none of the first one's looks.
     back = client.post("/entities", json={"name": "seed library"}).json()
     page = client.get(f"/entities/{back['id']}").json()
     assert page["since"] is None and page["notes"] == 1
-    client.patch(f"/entities/{back['id']}", json={"kind": "project"})
-    kept = client.post(f"/entities/{back['id']}/unmake")
+    second = back["id"]
+    client.patch(f"/entities/{second}", json={"kind": "project"})
+    kept = client.post(f"/entities/{second}/unmake")
     assert kept.status_code == 409
