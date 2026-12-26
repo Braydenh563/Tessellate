@@ -63,7 +63,6 @@ claude/w-stillopen-1226 9600
 claude/w-speedfour-1226 9700
 claude/w-roamthree-1226 9750
 worktree-agent-a8f5fbd081310b08f 9500
-claude/w-roam-opus5-1226 9600
 claude/w-landa-1226 9800
 claude/w-roamfour-1226 9850
 claude/w-smallrows-1226 9900
