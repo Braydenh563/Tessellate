@@ -12,12 +12,12 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | chat | 0 | 41 | 0 | 1 | 21 | 41 |
 | whiteboard | 0 | 3 | 0 | 0 | 3 | 3 |
 | documents | 0 | 2 | 0 | 0 | 2 | 2 |
-| mindmap | 0 | 2 | 0 | 3 | 7 | 2 |
+| mindmap | 0 | 2 | 0 | 2 | 7 | 2 |
 | ui-modernisation | 0 | 14 | 4 | 0 | 23 | 18 |
 | timeline | 0 | 1 | 0 | 0 | 4 | 1 |
 | world-class | 0 | 9 | 5 | 0 | 18 | 14 |
 | general | 0 | 54 | 6 | 0 | 21 | 60 |
-| all | 0 | 127 | 15 | 4 | 106 | 142 |
+| all | 0 | 127 | 15 | 3 | 106 | 142 |
 
 ## Dispatch
 

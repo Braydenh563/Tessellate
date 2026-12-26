@@ -55,7 +55,7 @@ below). Versioning is `0.x` while the app stabilises.
 - Colours: a custom accent and page background save again (a broken kept value is dropped), "More colours" previews and saves once when you close it, a phone's picker is a sheet with Cancel and Done that Back closes by itself, and your own palette no longer flashes the default look on a new device.
 - Looks: "Build a scheme from one colour" now makes a whole palette, light and dark, that always reads, shown before you apply it and kept as Yours. It can take the colour from a picture (read on this computer only). A look can be copied as one line of text and pasted back, with Undo.
 - Looks: the pop-out Appearance panel opens with the theme in use in view.
-- Looks: twelve new flat palettes and themes, Fjord, Moss Garden, Pine Forest, Dusk, Cocoa, Onyx (true black at night), Blossom, Heather, Clay, Newsprint, Seaglass and Aurora; Midnight's gold is now a pale moonlight. Their colours load only when worn, and start-up does not grow.
+- Looks, listed once Show new looks is on in Settings, Appearance: twelve new flat palettes and themes, Fjord, Moss Garden, Pine Forest, Dusk, Cocoa, Onyx (true black at night), Blossom, Heather, Clay, Newsprint, Seaglass and Aurora; Midnight's gold is now a pale moonlight. Their colours load only when worn, and start-up does not grow.
 - Looks: on the twelve flat looks and your own, the mark keeps the accent's own strength, so the greens no longer glow.
 - Mind map: no box is drawn across the outer topics any more (it was the browser's focus ring round the lines), and a boundary leaves more room round its topics.
 - Mind map: Enter on a toolbar button presses it instead of adding a topic; a copied topic is pasted once, under the selected topic, with its look and line.
@@ -262,7 +262,7 @@ below). Versioning is `0.x` while the app stabilises.
 - Graph: when the map cannot be loaded, the message stands on a plate of its own over the last map, where it could not be read.
 - The Galaxy and brain screensaver no longer burns out to a white patch with a few hundred notes or on a phone.
 - Graph: in the Layout list the Scenes stand apart as a grid, each a small picture of your own notes drawn in that scene, with its name under it.
-- Four more 3D views of your notes stand with Galaxy and Brain in a group of their own, Scenes, in the graph's Layout: Islands (the better linked a note, the higher it stands), City (each note a building as tall as it is long, its windows lit when it was changed lately), Spiral (time as a stair) and Ocean (notes left alone sink).
+- Four more 3D views of your notes join Galaxy and Brain under Scenes in the graph's Layout, once Show new looks is on: Islands (the better linked a note, the higher it stands), City (each note a building as tall as it is long, its windows lit when it was changed lately), Spiral (time as a stair) and Ocean (notes left alone sink).
 - Galaxy and Brain name each category where its notes are, the Galaxy has a haze in the categories' colours, a note changed in the last week glows wider, the Brain's links bow through it, and lights run along the links of the note you point at.
 - A note that holds only a quick sketch, a picture, a file, a recording, a table or an embed no longer reads as empty in small previews: the timeline, the graph hover card, link and citation previews (with the first picture), the link picker, Find anything and the Dashboard rows say what it holds.
 - Find anything: the feature offered when nothing matches has its icon, not the icon's name in letters.
