@@ -14,6 +14,7 @@ import re
 from pathlib import Path
 from tests._css_paths import css08_text
 from tests._app_js import frontend_text
+from tests._css_unwrap import split_top
 
 ROOT = Path(__file__).resolve().parents[1]
 CSS = ROOT / "frontend" / "css"
@@ -37,9 +38,18 @@ def test_a_switch_row_in_a_dock_menu_is_a_menu_row() -> None:
 
 
 def test_a_board_submenu_row_has_the_command_rows_icon_box() -> None:
-    css = css08_text()
-    #: Its words box by class: by place (`span:first-child`) the rule restyled every map topic's plus (2026-12-24).
-    assert ":is(.action-menu, .doc-dock-menu-list, .wb-board-menu)\n  .menu-item > .menu-item-words > .ph:first-child" in css
+    #: A group row's icon sits inside its words box (by class: by place, `span:first-child`, the rule restyled every map
+    #: topic's plus, 2026-12-24). It must draw the box a command row's icon draws: same width, a box of its own.
+    boxes: dict[str, dict[str, str]] = {"command": {}, "submenu": {}}
+    for selectors, body in re.findall(r"([^{}]+)\{([^{}]*)\}", re.sub(r"/\*.*?\*/", "", css08_text(), flags=re.S)):
+        for selector in split_top(selectors.strip()):
+            if ".wb-board-menu" not in selector or not selector.endswith("> .ph:first-child"):
+                continue
+            kind = "submenu" if ".menu-item > .menu-item-words >" in selector else "command"
+            boxes[kind].update(re.findall(r"([\w-]+):\s*([^;]+);", body))
+    assert boxes["command"].get("width"), "the command rows' icon box is gone"
+    assert boxes["submenu"].get("width") == boxes["command"]["width"]
+    assert boxes["submenu"].get("display") == "inline-block", "a width means nothing on an inline icon"
 
 
 def test_escape_leaves_a_selects_open_list_to_close_first() -> None:

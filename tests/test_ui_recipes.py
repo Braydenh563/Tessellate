@@ -34,6 +34,8 @@ from tests._css_paths import FORMER_08, FORMER_10, sheets
 from tests._css_unwrap import unwrap as _unwrap
 from tests._css_unwrap import unwrap_all
 from tests._app_js import index_html_text
+from tests._js_run import function as js_function, run
+from tessellate.ai import help_chat
 
 ROOT = Path(__file__).resolve().parent.parent
 CSS = sorted((ROOT / "frontend" / "css").glob("*.css"))
@@ -6993,22 +6995,23 @@ def test_a_live_view_mark_reveals_per_span() -> None:
 
     One rule (`docLiveSpanTouched`), named in DESIGN.md's recipe index; the
     line-wide reveal survives only as the code fence's block rule, and the
-    Guide says what the editor does.
-
-    Source text: a recipe index lint; the behaviour is driven by scratchpad/ui-sweeps/cm-reveal.js.
+    Guide has a topic for it. The browser half is scratchpad/ui-sweeps/cm-reveal.js.
     """
-    design = design_text()
-    assert "| A markdown mark in Live view" in design and "`docLiveSpanTouched(ranges, from, to)`" in design
+    index_rows = [line for line in design_text().splitlines() if line.startswith("|") and "`docLiveSpanTouched(" in line]
+    assert index_rows, "the span rule is not in the recipe index"
     js = ROOT / "frontend" / "js"
     defined = [p.name for p in js.glob("*.js") if "function docLiveSpanTouched(" in p.read_text(encoding="utf-8")]
     assert defined == ["documents-live-table.js"], f"the span rule is defined in {defined}; one recipe, one place"
-    documents = documents_text()
-    assert documents.count("touched(doc.lineAt(from).from, doc.lineAt(to).to)") == 1, (
-        "an inline span reveals by its line again; the line-wide rule is only `blockRevealed`"
-    )
-    topics = help_chat_text()
-    assert '"id": "live-view-marks"' in topics
-    assert "shows its markdown only while the cursor" in topics
+    #: The build's own two rules, run on "alpha **one** beta" with the caret in "beta": a span stays rendered, a block reveals.
+    build = (js / "documents-cm.js").read_text(encoding="utf-8")
+    rules = "\n".join(re.search(rf"^ *const {name} = \([^)]*\) =>[^;]*;", build, re.M)[0] for name in ("rangeRevealed", "blockRevealed"))
+    stands = """
+    const probe = (from, to) => docLiveSpanTouched([{ from: 16, to: 16 }], from, to);
+    const touched = probe, doc = { lineAt: () => ({ from: 0, to: 18 }) };
+    """
+    seen = run(js_function("documents-live-table.js", "docLiveSpanTouched"), stands, rules + " return [rangeRevealed(6, 13), blockRevealed(6, 13)];")
+    assert seen == [False, True]
+    assert any(t["id"] == "live-view-marks" for t in help_chat.HELP_TOPICS)
 
 
 def test_an_equation_field_has_one_door() -> None:
