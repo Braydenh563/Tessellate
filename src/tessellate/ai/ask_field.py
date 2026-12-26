@@ -129,7 +129,7 @@ def _shown(asked: Asked, value: str) -> str:
 def _facts(session: Session, words: ask_claim.Words, asked: Asked) -> Iterator[Fact]:
     from tessellate.repo import visible_notes
 
-    for row in visible_notes.all_rows(session, boards=False):
+    for row in visible_notes.texts(session):
         content = row.content or ""
         heading = first_line.of(content)
         title = set(words(heading)) | set(words(row.tags or ""))

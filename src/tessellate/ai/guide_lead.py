@@ -203,6 +203,19 @@ def _bare(words: str) -> str:
     return " ".join(w for w in words.lower().split() if w not in ("a", "an", "the"))
 
 
+def _own_word_lead(subject: str, topic: dict) -> str:
+    """What the best topic says of X, when X is one of that topic's own words: "what is a board" was led by "the board
+    asks once" from the topic on dropping a PDF, and "what is a tag" by a line on reading a document."""
+    words = {_bare(k) for k in topic.get("keywords") or ()}
+    if not words & {_bare(subject), f"what is {_bare(subject)}"}:
+        return ""
+    if found := _subject_sentence(subject, [topic]):
+        return found[1]
+    wanted = set(_stems(subject))
+    said = _sentences(topic)
+    return _first_clause(next((s for s in said if wanted <= set(_stems(s))), said[0])) if said else ""
+
+
 def _subject_lead(subject: str, topics: list[dict], by_id: dict[str, dict], title_of) -> Led | None:  # noqa: ANN001
     """"what is X": the topic titled X, else the sentence about X, else a
     miss when the ranked topics do not name X at all."""
@@ -211,6 +224,9 @@ def _subject_lead(subject: str, topics: list[dict], by_id: dict[str, dict], titl
     if topic is not None:
         first = _sentences(topic)
         return Led(_fronted(topic, topics), _first_clause(first[0]) if first else "")
+    own = _own_word_lead(subject, topics[0])
+    if own:
+        return Led(topics, own)
     found = _subject_sentence(subject, everything)
     if found is not None:
         return Led(_fronted(found[0], topics), found[1])

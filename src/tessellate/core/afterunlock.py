@@ -43,9 +43,9 @@ QUIET_POLL_SECONDS = 0.1
 
 _lock = threading.Lock()
 _state = {"armed": False, "fired": False}
-_pending: list[tuple[str, Callable[[], None]]] = []
+_pending: list[tuple[str, Callable[[], None], bool]] = []
 #: What any later unlock may have to do again: a name, whether it is due now, and the work.
-_again: list[tuple[str, Callable[[], bool], Callable[[], None]]] = []
+_again: list[tuple[str, Callable[[], bool], Callable[[], None], bool]] = []
 
 
 def arm(held: bool = True) -> None:
@@ -76,21 +76,22 @@ def armed() -> bool:
         return _state["armed"] and not _state["fired"]
 
 
-def defer(name: str, run: Callable[[], None]) -> None:
-    """Run `run` after the first unlock; at once when nothing is held."""
+def defer(name: str, run: Callable[[], None], *, gentle: bool = False) -> None:
+    """Run `run` after the first unlock; at once when nothing is held. `gentle` work rests between its pieces (`Turns`),
+    so it starts with the unlock and has no quiet to wait for: a question asked in the first seconds needs it."""
     with _lock:
         held = _state["armed"] and not _state["fired"]
         if held:
-            _pending.append((name, run))
+            _pending.append((name, run, gentle))
     if not held:
         run()
 
 
-def again(name: str, due: Callable[[], bool], run: Callable[[], None]) -> None:
+def again(name: str, due: Callable[[], bool], run: Callable[[], None], *, gentle: bool = False) -> None:
     """Run `run` after each unlock past the first for which `due()` is true: a lock empties what the launch's own
     work had filled (`core/text_memo.py`), and a second device's unlock empties nothing."""
     with _lock:
-        _again.append((name, due, run))
+        _again.append((name, due, run, gentle))
 
 
 def fire() -> None:
@@ -102,7 +103,7 @@ def fire() -> None:
         work = list(_pending)
         _pending.clear()
         if not first:
-            work = [(name, run) for name, due, run in _again if due()]
+            work = [(name, run, gentle) for name, due, run, gentle in _again if due()]
     if work:
         jobs.thread("after-unlock", lambda: _run_all(work))
 
@@ -152,9 +153,15 @@ def _wait_for_quiet() -> None:
         time.sleep(QUIET_POLL_SECONDS)
 
 
-def _run_all(work: list[tuple[str, Callable[[], None]]]) -> None:
-    time.sleep(SETTLE_SECONDS)
-    _wait_for_quiet()
+def _run_all(work: list[tuple[str, Callable[[], None], bool]]) -> None:
+    _run([(name, run) for name, run, gentle in work if gentle])
+    if rest := [(name, run) for name, run, gentle in work if not gentle]:
+        time.sleep(SETTLE_SECONDS)
+        _wait_for_quiet()
+        _run(rest)
+
+
+def _run(work: list[tuple[str, Callable[[], None]]]) -> None:
     for name, run in work:
         try:
             run()

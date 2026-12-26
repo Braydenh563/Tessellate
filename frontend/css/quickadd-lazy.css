@@ -51,6 +51,8 @@
    is the chip's second half: it sits against the chip it changes, the row's
    gap taken back, so the two read as one chip with one edge between them. */
 .qa-chip:has(+ .qa-chip-edit) {
+  /* A long repeat wraps inside the chip, so its pencil stays beside it. */
+  max-width: calc(100% - 2.25rem);
   border-start-end-radius: 0;
   border-end-end-radius: 0;
 }

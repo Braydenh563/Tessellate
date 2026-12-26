@@ -1785,7 +1785,7 @@ def _open_tab(url: str) -> int:
 
 
 def _run_subcommand() -> None:
-    """`tool` and `llama-helper`, which run and exit here; anything else returns."""
+    """`tool` and the two helpers, which run and exit here; anything else returns."""
     #: `tessellate tool NAME --json ARGS` (L-general-8): a subcommand ahead of
     #: the flags, so it is read before argparse sees an unknown positional.
     if sys.argv[1:2] == ["tool"]:
@@ -1796,14 +1796,15 @@ def _run_subcommand() -> None:
         #: `sys.stdout` at a log file, and the caller reads the pipe.
         with open(1, "w", encoding="utf-8", newline="\n", closefd=False) as out:  # noqa: SIM115
             raise SystemExit(mcp_server.run_tool_command(sys.argv[2:], stdout=out))
-    #: The built-in model's child in a packaged build, which has no `python -m` (`ai/llama_process.py`).
-    if sys.argv[1:2] == ["llama-helper"]:
+    #: The children of a packaged build, which has no `python -m` (`ai/llama_process.py`, `ai/captions_process.py`).
+    if sys.argv[1:2] in (["llama-helper"], ["captions-helper"]):
         _close_bootloader_splash()
-        from tessellate.ai import llama_helper
+        from tessellate.ai import captions_helper, llama_helper
         from tessellate.core import extras
 
         extras.activate_frozen_extras()
-        raise SystemExit(llama_helper.main(sys.argv[2:]))
+        helper = llama_helper if sys.argv[1] == "llama-helper" else captions_helper
+        raise SystemExit(helper.main(sys.argv[2:]))
 
 
 def main() -> None:

@@ -20,11 +20,12 @@ from datetime import datetime
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
+from tessellate.ai.realise import say_day
 from tessellate.core import task_line
 from tessellate.core import first_line
 from tessellate.ai import meaning, recognise_reminders, task_times
 from tessellate.ai.task_twins import told_apart as _told_apart, twins as _twins, utc_iso as _utc_iso
-from tessellate.core.calendar_words import PLACES_IN_LIST, localised_days
+from tessellate.core.calendar_words import PLACES_IN_LIST
 from tessellate.core.listing import listed
 from tessellate.core.lazyre import lazy_compile
 
@@ -472,7 +473,7 @@ def _reminders(session: Session, done: bool) -> list[dict]:
     rows = session.scalars(wanted).all()
     return [
         {"kind": "reminder", "id": row.id, "text": row.text, "due": row.due_at,
-         "where": localised_days(f"reminder due {due.strftime('%a')} {due.day} {due.strftime('%b')}")}
+         "where": f"reminder due {say_day(due, short=True)}"}
         for row in reminder_private.nameable(session, rows) for due in (task_times.own_wall(row.due_at),)
     ]
 

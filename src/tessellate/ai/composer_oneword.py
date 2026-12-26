@@ -25,9 +25,15 @@ def named(question: str, notes: list[dict]) -> dict | None:
     bare = [n for n in notes if " ".join(str(n.get("content") or "").split()).lower() == name]
     #: "what is hi" is not the note unless the word note is said; the other
     #: openings already name a topic.
-    if len(bare) != 1 or (not m.group("note") and re.match(r"^what(?:'s|\s+is)\s+\S+$", question.strip(), re.I)):
+    if len(bare) != 1 or (not m.group("note") and not re.match(r"what(?:'s|\s+is)?\s+in\b", question.strip(), re.I) and _said_elsewhere(name, notes)) or (not m.group("note") and re.match(r"^what(?:'s|\s+is)\s+\S+$", question.strip(), re.I)):
         return None
     return bare[0]
+
+
+def _said_elsewhere(name: str, notes: list[dict]) -> bool:
+    """Whether another note says the name: then that is what is known of it (L-chat-8503)."""
+    says = re.compile(rf"(?<!\w){re.escape(name)}(?!\w)", re.I)
+    return any(len(str(n.get("content") or "").split()) > 1 and says.search(str(n["content"])) for n in notes)
 
 
 def say(note: dict) -> str:
