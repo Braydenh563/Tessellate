@@ -1823,26 +1823,66 @@ def packages(app: Path | None, port: int) -> str:
     return "; ".join(said)
 
 
-def check_served_packages() -> str:
-    """The same two packages on any computer, its app served from source with no window."""
+@contextlib.contextmanager
+def served(data: Path, port: int, name: str):  # noqa: ANN201
+    """The app served from source with no window, on any computer: a caller for it, signed in."""
     venv = ROOT / ".venv" / "bin" / "python"
-    env = dict(os.environ, TESSELLATE_DATA_DIR=str(fresh()), PYTHONPATH=str(ROOT / "src"))
-    cmd = [str(venv if venv.exists() else sys.executable), "-m", "uvicorn", "tessellate.api.app:create_app", "--factory", "--port", "8789"]
-    said = []
-    with (OUT / "served-packages.log").open("w") as log:
+    env = dict(os.environ, TESSELLATE_DATA_DIR=str(data), PYTHONPATH=str(ROOT / "src"))
+    cmd = [str(venv if venv.exists() else sys.executable), "-m", "uvicorn", "tessellate.api.app:create_app", "--factory", "--port", str(port)]
+    with (OUT / f"{name}.log").open("a") as log:
         proc = subprocess.Popen(cmd, env=env, cwd=ROOT, stdout=log, stderr=log)
         try:
-            wait_for(lambda: health(8789), 90, "the server answering /health")
-            ask = signed_in(8789)
-            sound = device_day.speech(Path(tempfile.mkdtemp()))
-            for bundle, use in (("captions", lambda: device_day.caption(ask, sound)), ("builtinmodel", lambda: device_day.builtin_chat(ask))):
-                got = device_day.installed(ask, bundle, lambda ids: ask("/extras/bulk", {"action": "install", "ids": ids}))
-                said += [got, use()]
+            wait_for(lambda: health(port), 90, "the server answering /health")
+            yield signed_in(port)
         finally:
             kill_tree(proc)
+            wait_for(lambda: not health(port), 30, "the server stopping")
+
+
+def check_served_packages() -> str:
+    """The same two packages on any computer, its app served from source with no window."""
+    said = []
+    with served(fresh(), 8789, "served-packages") as ask:
+        sound = device_day.speech(Path(tempfile.mkdtemp()))
+        for bundle, use in (("captions", lambda: device_day.caption(ask, sound)), ("builtinmodel", lambda: device_day.builtin_chat(ask))):
+            got = device_day.installed(ask, bundle, lambda ids: ask("/extras/bulk", {"action": "install", "ids": ids}))
+            said += [got, use()]
+    return f"{this_computer()}: " + "; ".join(said)
+
+
+def check_served_day() -> str:
+    """The settings file, and the PIN across a restart where this computer has a store for one, in the engine its own
+    window draws with (WebKit on a Mac, else Chromium): L-world-class-975 and 986 where the window cannot be driven."""
+    from playwright.sync_api import sync_playwright
+
+    data, engine, pin = fresh(), "webkit" if sys.platform == "darwin" else "chromium", "482915"
+
+    @contextlib.contextmanager
+    def opened(secret: str):  # noqa: ANN202
+        with served(data, 8788, "served-day") as ask, sync_playwright() as play:
+            page = getattr(play, engine).launch().new_page(viewport={"width": 1280, "height": 860})
+            page.goto("http://127.0.0.1:8788", wait_until="domcontentloaded")
+            sign_in(page, secret)
+            yield page, ask
+            need(not device_day.wrong(ask), f"errors in Logs: {device_day.wrong(ask)}")
+
+    with opened(PASSWORD) as (page, ask):
+        file = device_day.settings_file(page, ask)
+        store = ask("/auth/account")["pin"]["available"]
+        if store:
+            device_day.pin_set(page, ask, pin)
+    if store:
+        with opened(pin) as (page, ask):
+            device_day.pin_forget(page, ask)
+    need(store or sys.platform.startswith("linux"), "no protected store for a PIN on this computer")
+    kept = "a PIN set, the app stopped and started, unlocked with it, forgotten" if store else "no protected store here, so no PIN"
+    return f"{this_computer()}, {engine}: {kept}; {file}"
+
+
+def this_computer() -> str:
     import platform
 
-    return f"{platform.system()} {platform.machine()}: " + "; ".join(said)
+    return f"{platform.system()} {platform.machine()}"
 
 
 def exe_in_setup() -> Path:
