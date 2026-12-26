@@ -15,7 +15,6 @@ AI = Path(__file__).resolve().parents[1] / "src" / "tessellate" / "ai"
 
 STILL_UP: dict[str, set[str]] = {
     "tools/board_edit.py": {"routes_board_library"},
-    "topic_acts.py": {"routes_graph"},
 }
 
 

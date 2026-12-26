@@ -8,7 +8,7 @@ from sqlalchemy.orm import Session
 from tessellate.api import bounds
 from tessellate.core import deps
 from tessellate.core.deps import get_session
-from tessellate.entry import manager, paths
+from tessellate.entry import graph_topics, manager, paths
 from tessellate.entry import manager_text
 from tessellate.repo import documents as documents_repo
 from tessellate.repo import graph_layers
@@ -17,7 +17,6 @@ from tessellate.api import routes_graph as _base  # tests patch `routes_graph._s
 from tessellate.api.routes_graph import (
     _layer_similarity_edges,
     _path_node,
-    _tags_of,
 )
 
 router = APIRouter(tags=["graph"])
@@ -225,7 +224,7 @@ def _hop_reasons(session: Session, index: paths.Connections, pairs: list[tuple[i
     notes = {
         node: relations.NoteFacts(
             label=manager_text.display_title(entry.content, 40),
-            tags=frozenset(tag.lower() for tag in _tags_of(entry)),
+            tags=frozenset(tag.lower() for tag in graph_topics.tags_of(entry)),
         )
         for node, entry in readable.items()
     }
