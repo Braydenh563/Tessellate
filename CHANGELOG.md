@@ -41,7 +41,6 @@ below). Versioning is `0.x` while the app stabilises.
 - A day counted from a holiday is read ("2 days before Christmas", "a week after Easter"), and Halloween and Valentine's Day are dated.
 - Days written in a month are counted as days however they are asked ("how many days in September have notes"), where most wordings counted notes.
 - A length bound is read in more wordings ("after 20 words", "20 words or more", "within 10 words"): several of them counted every note.
-- "The oldest tasks", "which task has been open the longest" and "newest checklist items" are answered, in Chat, Ask and Statistics.
 - One note has one word count everywhere (its words, not its title line, list marks or ticked boxes): cards, the graph, the timeline, the editor, Statistics and answers used to disagree.
 - With no model, a summary asked of one tag or category ("summarise everything tagged running", "catch me up on Health") is every note in it, counted, not the first few; binned and archived notes stay out.
 - Chat: "what is the vet's name" reads the name in the note, a title asked for is said ("It is called Wifi."), and a subject with no note last month names the last note there was.
@@ -116,7 +115,6 @@ below). Versioning is `0.x` while the app stabilises.
 - A day counted from a holiday is read ("2 days before Christmas", "a week after Easter"), and Halloween and Valentine's Day are dated.
 - Days written in a month are counted as days however they are asked ("how many days in September have notes"), where most wordings counted notes.
 - A length bound is read in more wordings ("after 20 words", "20 words or more", "within 10 words"): several of them counted every note.
-- "The oldest tasks", "which task has been open the longest" and "newest checklist items" are answered, in Chat, Ask and Statistics.
 - One note has one word count everywhere (its words, not its title line, list marks or ticked boxes): cards, the graph, the timeline, the editor, Statistics and answers used to disagree.
 - With no model, a summary asked of one tag or category ("summarise everything tagged running", "catch me up on Health") is every note in it, counted, not the first few; binned and archived notes stay out.
 - The dashboard follows what you write while it is open: a note saved with Alt+N or Quick capture shows in its counts, first steps and widgets at once, where it used to wait for the next visit.
