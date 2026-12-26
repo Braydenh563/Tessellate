@@ -491,9 +491,10 @@
       run.later(`leaf${k}`, all * (1 - begun) + roll.of(46000, 70000), drop(k));
     });
     if (run.quiet) {
+      const [across, high] = [view.clientWidth, view.clientHeight];
       for (const [k, x, y] of [[0, 0.3, 0.56], [1, 0.66, 0.34], [2, 0.14, 0.2]]) {
         const el = made(DEPTHS[k]);
-        el.style.transform = `translate(${Math.round(view.clientWidth * x * roll.of(0.85, 1.15))}px, ${Math.round(view.clientHeight * y)}px) rotate(${Math.round(roll.of(-50, 50))}deg)`;
+        el.style.transform = `translate(${Math.round(across * x * roll.of(0.85, 1.15))}px, ${Math.round(high * y)}px) rotate(${Math.round(roll.of(-50, 50))}deg)`;
         view.append(el);
         up.set(el, [{ transform: el.style.transform }]);
       }
