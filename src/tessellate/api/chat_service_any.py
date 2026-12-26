@@ -307,7 +307,7 @@ def _unless_theirs(req, general: composer_general.General, question: str, held: 
     if general.kind == "advice" and (due := said_where.to_do(question, now, False)):  # "I need to renew my passport" is to be done, and here is how
         return _said(f"{general.text}\n\n{due[0]['delta']}", general.asks)
     asks = general.kind == "feeling" and chat_extra.felt_about(req.session, question) or general.asks
-    whose = ask_for_whom.known(req.session, question, now.date()) if general.kind in ("advice", "draft", "list") else ""
+    whose = ask_for_whom.known(req.session, question, now.date(), composer_general.day_named) if general.kind in ("advice", "draft", "list") else ""
     return _said(whose + general.text + held + _mentions(mentioned), asks)
 
 

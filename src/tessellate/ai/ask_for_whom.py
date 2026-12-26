@@ -10,11 +10,11 @@ from datetime import date
 
 from sqlalchemy.orm import Session
 
-from tessellate.ai import ask_focus, composer_draft_plans
+from tessellate.ai import ask_focus
 from tessellate.repo import chat_pool as chat_pool_repo
 
 _PLANNED = re.compile(
-    r"\b(?:ideas?|gifts?|presents?|get|buy|do|plan)\b.*?\bfor (?:my |our )?(?P<who>[a-z]+?)(?:'?s)?(?: \d+(?:st|nd|rd|th))?(?: (?:birthday|bday|christmas|xmas|present|gift))?(?: (?:this|next) \w+)?[ .?!]*$"
+    r"\b(?:ideas?|gifts?|presents?|get|buy|do|plan)\b.*?\bfor (?:my |our )?(?P<who>(?!(?:her|his|their|the|a|an)\b)[a-z]+?)(?:'?s)?(?: \d+(?:st|nd|rd|th))?(?: (?:birthday|bday|christmas|xmas|present|gift))?(?: (?:this|next) \w+)?[ .?!]*$"
     r"|\b(?:get|buy) (?:my |our )?(?P<them>[a-z]+) for (?:her|his|their|the|\w+)? ?(?:birthday|bday|christmas|xmas)\b", re.I)
 #: "..., and how long have I got": answered by the day itself, which the note gives.
 _TAIL = re.compile(r"[,;]? (?:and|plus|also) (?:how long|when|what day|how many)\b.*$", re.I)
@@ -28,8 +28,9 @@ def planned_for(question: str) -> str:
     return (found["who"] or found["them"] or "").lower() if found else ""
 
 
-def known(session: Session, question: str, today: date) -> str:
-    """The lines that go before the ideas: what they like and how far off the day is, each from the note that says so."""
+def known(session: Session, question: str, today: date, day_named) -> str:  # noqa: ANN001
+    """The lines that go before the ideas: what they like and how far off the day is, each from the note that says so.
+    `day_named`: the composer's reader of a day written out, handed in by the chat route (tests/test_composer_boundary.py)."""
     who = planned_for(question)
     if len(who) < 3:
         return ""
@@ -41,7 +42,7 @@ def known(session: Session, question: str, today: date) -> str:
             continue
         liked = [s for i, s in enumerate(told) if _LIKES.search(s) and (named.search(s) or re.match(r"(?:she|he|they)\b", s, re.I) and any(named.search(b) for b in (*told[:i], text.split("\n")[0])))]
         born = next((s for s in told if named.search(s) and _BIRTHDAY.search(s)), "")
-        day = composer_draft_plans.day_named(born, today) if born else None
+        day = day_named(born, today) if born else None
         if not (liked or day):
             continue
         away = (day - today).days if day else 0

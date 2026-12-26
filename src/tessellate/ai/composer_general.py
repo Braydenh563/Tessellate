@@ -27,6 +27,7 @@ from tessellate.ai import (
     composer_teach,
     composer_told,
 )
+from tessellate.ai.composer_draft_plans import day_named
 from tessellate.ai.composer_request import OPENERS, Request, choose, plainer, read
 
 CREDIT = "*General knowledge, not from your notes.*"
@@ -851,9 +852,7 @@ def study_subject(question: str) -> str:
 
 
 def study_day(text: str, today: datetime.date) -> str:
-    from tessellate.ai import composer_draft_plans
-
-    day = composer_draft_plans.day_named(text, today)
+    day = day_named(text, today)
     return f"{day.day} {day:%B %Y}" if day else ""
 
 
