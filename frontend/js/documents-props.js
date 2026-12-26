@@ -839,6 +839,7 @@
     if (field) field.focus();
   }
   //: One property written from elsewhere (the Citation style row), "" taking it out; `also` are edits of the same text.
+  docInsertProperties.apply = (edits) => docPropsDispatch(edits);
   docInsertProperties.write = (key, value, also = []) => {
     const text = docText();
     const fm = docFrontmatterParse(text);

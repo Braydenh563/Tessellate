@@ -1,4 +1,4 @@
-"""One citation, two engines: cite-engine.js draws it, core/citations.py exports it.
+"""Source text: the drawing engine is run in node, whole, beside its Python twin. One citation, two engines: cite-engine.js draws it, core/citations.py exports it.
 
 `tests/fixtures/citations.json` holds the wording of every style, and both must
 write exactly it, so a file that leaves the app says what the page said.
@@ -87,6 +87,14 @@ def test_word_and_the_other_files_carry_the_same_text() -> None:
         for tail in ("", "\n\n## Works cited\n\n1. old\n\n## After\n\nEnd.\n")
     ]
     assert _js("given.texts.map(C.written)", texts=texts) == [citations.for_export(text) for text in texts]
+
+
+def test_a_line_typed_without_the_marks_of_a_kept_one_still_reads_right() -> None:
+    """A blind tester's own lines: a journal with no "In", and an address with no brackets that took in the full stop."""
+    text = '---\ncitations: apa\n---\nx [@a][@b]\n\n[@a]: Lee, Kim (2019). "Naps". Sleep, 4, 16.\n[@b]: CDC (2024). "Sleep". CDC. https://cdc.gov/a.html.\n'
+    out = citations.for_export(text)
+    assert "Naps. *Sleep*, *4*, 16." in out and "<https://cdc.gov/a.html>" in out
+    assert _js("given.texts.map(C.written)", texts=[text]) == [out]
 
 
 def test_the_file_does_not_print_the_name_of_the_style() -> None:

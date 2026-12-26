@@ -101,13 +101,8 @@
     references(text) {
       const style = CiteEngine.styleOf(text);
       if (style.id !== "numbers") {
-        const body = String(text);
-        if (!CiteEngine.plan(body) || CiteEngine.listAt(body.split("\n"))) return body;
-        const lines = body.trimEnd().split("\n");
-        let top = lines.length;
-        while (top > 0 && (!lines[top - 1].trim() || /^\[@[^\]\s]+\]:/.test(lines[top - 1]))) top -= 1;
-        const sources = lines.slice(top).join("\n").trim();
-        return `${[lines.slice(0, top).join("\n"), `## ${style.heading}`, sources].filter(Boolean).join("\n\n")}\n`;
+        const [edit] = CiteEngine.headingEdits(String(text), style.id);
+        return edit ? text.slice(0, edit.from) + edit.insert + text.slice(edit.to) : String(text);
       }
       const lines = String(text).split("\n");
       const masked = notesMask(text).split("\n");

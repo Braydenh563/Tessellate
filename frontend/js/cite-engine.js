@@ -57,18 +57,22 @@
     };
     const kept = take(/ Kept as ([^\n]{1,400})\.$/);
     const read = take(/ Accessed (\d{4}-\d{2}-\d{2})\.$/);
-    const url = take(/ <([^<>\s]{1,2000})>\.?$/);
+    const url = take(/ <([^<>\s]{1,2000})>\.?$/) || take(/ (https?:\/\/[^<>\s]{1,2000}?)\.?$/);
     const where = rest.trim().replace(/\.$/, "");
-    const part = where.startsWith("In ");
-    const place = part ? where.slice(3) : where;
+    const inside = where.startsWith("In ");
+    const place = inside ? where.slice(3) : where;
     const cut = /, (?=(?:vol|no|pp?|ch|issue)\b|\d)/i.exec(place);
+    const detail = cut ? place.slice(cut.index + 2) : "";
+    const n = numbered(detail);
+    //: `Sleep, 12(3), 44-59`: a volume and its pages are a journal's, with or without the "In".
+    const part = inside || Boolean(n?.volume && n.pages);
     return {
       authors: text.slice(0, head.index).split(";").map((name) => name.trim()).filter(Boolean),
       date: head[1] === "n.d." ? "" : head[1],
       title: head[2].trim(),
       part,
       where: cut ? place.slice(0, cut.index) : place,
-      detail: cut ? place.slice(cut.index + 2) : "",
+      detail,
       url, read, kept,
     };
   }
@@ -149,7 +153,8 @@
   const ENTRY = {
     apa(facts, people, letter) {
       const names = NAMES.apa(people);
-      const said = day(facts.date, MONTHS);
+      //: A numbered volume says which issue it was, so a journal's day is left out.
+      const said = facts.part && facts.detail && numbered(facts.detail)?.volume ? "" : day(facts.date, MONTHS);
       const when = `(${(year(facts) || "n.d.") + (letter && (year(facts) ? letter : `-${letter}`))}${said && `, ${said}`}).`;
       const title = stop(facts.part ? facts.title : italic(facts.title));
       const n = facts.detail && numbered(facts.detail);
@@ -403,6 +408,28 @@
     return kept.trim() ? `---\n${kept}---\n${rest}` : rest.replace(/^\n+/, "");
   }
 
+  //: The heading a style's list goes under, as edits: another style's changed to its own, or a new one over the source
+  //: lines that end the text (at its end when none do). None for numbered notes, which need no heading.
+  function headingEdits(text, wanted) {
+    const { heading } = style(wanted);
+    if (!heading || !plan(text)) return [];
+    const lines = text.split("\n");
+    const found = listAt(lines);
+    const start = (row) => lines.slice(0, row).join("\n").length + (row ? 1 : 0);
+    if (found) {
+      const [, marks, words] = /^(#+\s+)(.*)$/.exec(lines[found.head]);
+      if (words === heading || !STYLES.some((one) => one.heading === words)) return [];
+      const from = start(found.head) + marks.length;
+      return [{ from, to: from + words.length, insert: heading }];
+    }
+    let row = lines.length;
+    while (row > 0 && (!lines[row - 1].trim() || /^\[@[^\]\s]+\]:/.test(lines[row - 1]))) row -= 1;
+    while (row < lines.length && !lines[row].trim()) row += 1;
+    if (row < lines.length) return [{ from: start(row), to: start(row), insert: `## ${heading}\n\n` }];
+    const end = text.trimEnd().length;
+    return [{ from: end, to: text.length, insert: `\n\n## ${heading}\n` }];
+  }
+
   //: The document with its citations written out, for a file no other program needs a key for (`for_export` in the twin).
   function written(text) {
     const body = unnamed(String(text || ""));
@@ -419,5 +446,5 @@
   }
   // CITE-ENGINE-END
 
-  window.CiteEngine = { STYLES, HEADING, entry, listAt, loose, mask, asNotes, numbers, parse, person, place, plan, spliced, style, styleOf, write, written };
+  window.CiteEngine = { STYLES, HEADING, entry, headingEdits, listAt, loose, mask, asNotes, numbers, parse, person, place, plan, spliced, style, styleOf, write, written };
 })();

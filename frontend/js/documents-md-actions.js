@@ -446,15 +446,7 @@
       return;
     }
     if (action.custom === "cite") {
-      //: A citation: the reference at the caret and the source at the foot (`docPairInput.citeInsert`).
-      //: A note is picked and written as `[[title]]`; an address or words typed in the same box stay as typed.
-      docPairInput.citePick().then((source) => {
-        if (!source || !source.trim()) return;
-        const done = docPairInput.citeInsert(box.value, end, end, source);
-        box.value = done.value;
-        box.setSelectionRange(done.caret, done.caret);
-        finishMarkdownEdit(box, boxId);
-      });
+      docCite.form((form) => form.cite(box, end, () => finishMarkdownEdit(box, boxId)));
       return;
     }
     if (action.custom === "columns") {

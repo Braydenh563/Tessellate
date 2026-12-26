@@ -8,6 +8,7 @@ below). Versioning is `0.x` while the app stabilises.
 ## [Unreleased]
 
 - **New: citation styles.** Insert, Citation style in a document has APA, Harvard, MLA, Chicago and numbered notes, each shown on your own first citation: it writes every citation and the list at the end, the same in Edit, Read, print, Word and Markdown files. `[@key, p. 12]` names a page.
+- **New: citing opens a form** (title, authors, date, journal, page) that shows how the source will read in your style. Names are read as people write them ("Kim Lee, Ren Ito"), a clipped page fills in its own author and day, sources cited before are offered first, and pressing a citation opens it to change.
 - Fixed: a Word file made from a document with citations carried their raw `[@key]` marks.
 - Fixed: a half-typed link with no words, `[](address)`, stopped the document editor drawing anything until it was changed.
 - The Library page reads its counts of notes, documents and study sets in one go, so it opens with one read less; the Guide names "The day beside the feed" as Options does.

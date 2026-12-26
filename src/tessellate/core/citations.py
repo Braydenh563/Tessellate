@@ -11,6 +11,9 @@ import re
 import unicodedata
 from dataclasses import dataclass, field
 
+from tessellate.core.calendar_words import MONTHS
+from tessellate.core.listing import listed as said_as_list
+
 #: Each style and what it calls its list; "numbers" is the numbered notes a document has when it names no style.
 STYLES = {"numbers": "", "apa": "References", "harvard": "Reference list", "mla": "Works cited", "chicago": "References"}
 
@@ -23,12 +26,12 @@ _CODE = re.compile(r"`[^`\n]*`")
 _KEPT = re.compile(r" Kept as ([^\n]{1,400})\.$")
 _READ = re.compile(r" Accessed (\d{4}-\d{2}-\d{2})\.$")
 _URL = re.compile(r" <([^<>\s]{1,2000})>\.?$")
+_BARE = re.compile(r" (https?://[^<>\s]{1,2000}?)\.?$")
 _DETAIL = re.compile(r", (?=(?:vol|no|pp?|ch|issue)\b|\d)", re.I)
 _VOLUME = re.compile(r"^(\d+)(?:\(([^()]{1,12})\))?(?:, ?(?:pp?\. ?)?([a-z]?\d[\w.]*(?: ?[-–] ?[a-z]?\d+)?))?$", re.I)
 _PAGES = re.compile(r"^pp?\. ?(\d+(?: ?[-–] ?\d+)?)$", re.I)
 _LOCATOR = re.compile(r"^(?:pp?\.? ?)?(\d+(?: ?[-–] ?\d+)?(?:, ?\d+(?: ?[-–] ?\d+)?)*)$", re.I)
 _DOI = re.compile(r"//(?:dx\.)?doi\.org/", re.I)
-_MONTHS = ("January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December")
 _MLA_MONTHS = ("Jan.", "Feb.", "Mar.", "Apr.", "May", "June", "July", "Aug.", "Sept.", "Oct.", "Nov.", "Dec.")
 
 
@@ -101,18 +104,22 @@ def parse(line: str) -> Facts | None:
         rest = rest[: found.start()]
         return found.group(1).strip()
 
-    kept, read, url = take(_KEPT), take(_READ), take(_URL)
+    kept, read, url = take(_KEPT), take(_READ), take(_URL) or take(_BARE)
     where = re.sub(r"\.$", "", rest.strip())
     part = where.startswith("In ")
     place = where[3:] if part else where
     cut = _DETAIL.search(place)
+    detail = place[cut.start() + 2 :] if cut else ""
+    volume = _VOLUME.match(detail)
+    #: `Sleep, 12(3), 44-59`: a volume and its pages are a journal's, with or without the "In".
+    part = part or bool(volume and volume.group(3))
     return Facts(
         title=head.group(2).strip(),
         authors=[name.strip() for name in text[: head.start()].split(";") if name.strip()],
         date="" if head.group(1) == "n.d." else head.group(1),
         part=part,
         where=place[: cut.start()] if cut else place,
-        detail=place[cut.start() + 2 :] if cut else "",
+        detail=detail,
         url=url,
         read=read,
         kept=kept,
@@ -193,31 +200,32 @@ def _numbered(detail: str) -> tuple[str, str, str] | None:
     return ("", "", _ranged(pages.group(1))) if pages else None
 
 
-def _listed(names: list[str], last: str) -> str:
-    return "".join(names) if len(names) < 2 else ", ".join(names[:-1]) + last + names[-1]
+def _oxford(names: list[str], word: str) -> str:
+    """"A, B, & C", and "A, & B": the comma stands before the last name even for two."""
+    return ", ".join([*names[:-1], f"{word} {names[-1]}"] if len(names) > 1 else names)
 
 
 def _apa_names(people: list[tuple[str, str]]) -> str:
     names = [_inverted(one, short=True) for one in people]
     if len(names) > 20:
         return f"{', '.join(names[:19])}, . . . {names[-1]}"
-    return _listed(names, ", & ")
+    return _oxford(names, "&")
 
 
 def _harvard_names(people: list[tuple[str, str]]) -> str:
     names = [_inverted(one, short=True) for one in people]
-    return f"{names[0]} *et al.*" if len(names) > 3 else _listed(names, " and ")
+    return f"{names[0]} *et al.*" if len(names) > 3 else said_as_list(names)
 
 
 def _mla_names(people: list[tuple[str, str]]) -> str:
     if len(people) > 2:
         return f"{_inverted(people[0])}, et al."
-    return _listed([_inverted(one) if i == 0 else _natural(one) for i, one in enumerate(people)], ", and ")
+    return _oxford([_inverted(one) if i == 0 else _natural(one) for i, one in enumerate(people)], "and")
 
 
 def _chicago_names(people: list[tuple[str, str]]) -> str:
     names = [_inverted(one) if i == 0 else _natural(one) for i, one in enumerate(people)]
-    return f"{', '.join(names[:3])}, et al." if len(names) > 6 else _listed(names, ", and ")
+    return f"{', '.join(names[:3])}, et al." if len(names) > 6 else _oxford(names, "and")
 
 
 def _some(*parts: str) -> list[str]:
@@ -244,7 +252,8 @@ def _apa_where(facts: Facts, names: str) -> str:
 
 def _apa(facts: Facts, people: list[tuple[str, str]], letter: str) -> list[str]:
     names = _apa_names(people)
-    said = _day(facts.date, _MONTHS)
+    #: A numbered volume says which issue it was, so a journal's day is left out.
+    said = "" if facts.part and _VOLUME.match(facts.detail) else _day(facts.date, MONTHS)
     when = f"({_dated(facts, letter, 'n.d.')}{f', {said}' if said else ''})."
     title = _stop(facts.title if facts.part else _italic(facts.title))
     where = _apa_where(facts, names)
@@ -266,7 +275,7 @@ def _harvard(facts: Facts, people: list[tuple[str, str]], letter: str) -> list[s
     when = f"({(facts.year or 'no date') + letter})"
     title = f"'{facts.title}'" if facts.part else _italic(facts.title)
     where = _harvard_where(facts)
-    read = f" (Accessed: {_day(facts.read, _MONTHS, True)} {facts.read[:4]})" if facts.read else ""
+    read = f" (Accessed: {_day(facts.read, MONTHS, True)} {facts.read[:4]})" if facts.read else ""
     opening = f"{names} {when} {title}" if names else f"{title} {when}"
     joined = facts.part and where
     return [
@@ -309,8 +318,8 @@ def _chicago(facts: Facts, people: list[tuple[str, str]], letter: str) -> list[s
     when = _dated(facts, letter, "n.d") + "."
     where = _chicago_where(facts)
     title = f'"{_stop(facts.title)}"' if facts.part or facts.is_page else _stop(_italic(facts.title))
-    said = "" if facts.part else _day(facts.date, _MONTHS)
-    read = f"Accessed {_day(facts.read, _MONTHS)}, {facts.read[:4]}." if facts.read and not facts.date else ""
+    said = "" if facts.part else _day(facts.date, MONTHS)
+    read = f"Accessed {_day(facts.read, MONTHS)}, {facts.read[:4]}." if facts.read and not facts.date else ""
     opening = [_stop(names), when, title] if names else [title, when]
     return [*opening, where and _stop(where), said and _stop(said), read, facts.url and f"<{facts.url}>."]
 
@@ -332,7 +341,7 @@ def _called(one: _Source, style: str) -> str:
     names = [family for family, _ in one.people]
     if len(names) > (3 if style == "harvard" else 2):
         return f"{names[0]} et al."
-    return _listed(names, " & " if style == "apa" else " and ")
+    return said_as_list(names, "&" if style == "apa" else "and")
 
 
 def _place(locator: str, style: str) -> str:

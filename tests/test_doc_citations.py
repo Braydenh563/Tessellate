@@ -81,12 +81,13 @@ def test_a_note_cited_by_title_is_written_as_a_wikilink_and_keeps_its_key() -> N
 def test_the_cite_row_opens_the_picker_not_a_bare_prompt() -> None:
     docs = _read("documents.js")
     cite = docs[docs.index('action.custom === "cite"') :][:900]
-    assert "docPairInput.citePick(" in cite and "promptDialog" not in cite
+    assert "docCite.form((form) => form.cite(" in cite and "promptDialog" not in cite
 
 
 def test_the_wiring_is_in_place() -> None:
     docs = _read("documents.js")
-    assert 'cite: { custom: "cite" }' in docs and "docPairInput.citeInsert(" in docs
+    assert 'cite: { custom: "cite" }' in docs
+    assert "docPairInput.citeInsert(" in _read("documents-cite-form.js")
     assert "docCite.forPage(String(raw" in docs
     assert "docCite.live(c, d, visible)" in frontend_text("documents-cm.js")
     assert 'id: "cite"' in frontend_text("editor.js")

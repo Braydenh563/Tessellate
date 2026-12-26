@@ -18184,3 +18184,36 @@ button.library-image-text:is(:hover, :focus-visible) {
   color: var(--accent-text);
   text-decoration-style: solid;
 }
+
+/* The source form (documents-cite-form.js): its fields two by two, the long ones across, and how it will read under them. */
+.cite-fields {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 8.5rem), 1fr));
+  gap: var(--space-3) var(--space-4);
+}
+.cite-field {
+  min-width: 0;
+}
+.cite-field.is-wide {
+  grid-column: 1 / -1;
+}
+.cite-field input {
+  width: 100%;
+  margin: 0;
+}
+.cite-preview {
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-sm);
+  background: var(--surface-2);
+}
+.cite-preview-head {
+  justify-content: space-between;
+  align-items: center;
+}
+.cite-preview-head .capture-field-label {
+  margin: 0;
+}
+.cite-preview p {
+  margin: var(--space-2) 0 0;
+  overflow-wrap: anywhere;
+}

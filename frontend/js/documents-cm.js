@@ -1311,7 +1311,7 @@
     if (cited) {
       event.preventDefault();
       event.stopPropagation();
-      docCite.edit(cited.dataset.docCite, view || docCmView);
+      docCite.edit(cited.dataset.docCite);
       return true;
     }
     const link = target.closest("[data-doc-href]");

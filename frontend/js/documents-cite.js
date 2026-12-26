@@ -153,7 +153,7 @@
   }
 
   //: The editor's two pieces: a citation in its sentence, and its source at the foot set as the list sets it. A press on
-  //: a press on either puts the caret at the end of the source's line, which shows it as written.
+  //: a press on either opens the source's form; the caret walking into one shows it as written.
   const AROUND = { words: ["(", "; ", ")"], numbers: ["", ", ", ""], entry: ["", "", ""] };
   function widgets(CM) {
     class DocCiteWidget extends CM.view.WidgetType {
@@ -178,7 +178,7 @@
           const source = document.createElement("span");
           source.className = "cm-md-cite-source";
           source.dataset.docCite = one.key;
-          source.title = this.set === "entry" ? "Edit this source" : "Go to this source";
+          source.title = "Edit this source";
           appendInline(source, one.text);
           fullAddresses(source);
           box.append(source, one.page || "");
@@ -189,7 +189,7 @@
           event.preventDefault();
           event.stopPropagation();
           const source = event.target.closest("[data-doc-cite]") || box.querySelector("[data-doc-cite]");
-          edit(source.dataset.docCite, view);
+          edit(source.dataset.docCite, this.set === "entry" ? -1 : view.posAtDOM(box));
         });
         box.addEventListener("click", (event) => event.preventDefault());
         return box;
@@ -228,32 +228,22 @@
     return listed || Engine.entry(facts || Engine.loose(line.text), plan.style);
   }
 
-  //: The heading a style gives its list, where the document has another style's: `[{from, to, insert}]`.
-  function headingEdits(text, style) {
-    const wanted = Engine.style(style).heading;
-    const lines = text.split("\n");
-    const found = wanted && Engine.plan(text) && Engine.listAt(lines);
-    if (!found) return [];
-    const [, marks, words] = /^(#+\s+)(.*)$/.exec(lines[found.head]);
-    if (words === wanted || !Engine.STYLES.some((one) => one.heading === words)) return [];
-    const from = lines.slice(0, found.head).join("\n").length + (found.head ? 1 : 0) + marks.length;
-    return [{ from, to: from + words.length, insert: wanted }];
+  //: The form for a source (documents-cite-form.js), fetched the first time one is opened.
+  async function form(then) {
+    if (!(await lazyScript("/js/documents-cite-form.js"))) return toast("The form could not be loaded.", true, { action: ["Try again", () => form(then)] });
+    return then(window.docCiteForm);
   }
 
-  //: The caret to the end of the source's own line, where its words are typed.
-  function edit(key, view) {
-    const line = planOf(view.state.doc)?.lines.find((one) => one.key === key);
-    if (!line) return;
-    view.dispatch({ selection: { anchor: line.to }, scrollIntoView: true });
-    view.focus();
-  }
+  const edit = (key, from = -1) => form((it) => it.edit(key, from));
+  const write = (edits) => docInsertProperties.apply(edits);
+  const setStyle = (style) => docInsertProperties.write(KEY, style === "numbers" ? "" : style, Engine.headingEdits(docText(), style));
 
   //: The style in the document's properties, a choice like its columns.
   function propsRow(host, fm, props) {
     docColumnsField.selectRow(host, fm, props, {
       name: KEY, title: "How sources are cited and listed", label: "Citation style", unset: "numbers",
       options: Engine.STYLES.map((one) => [one.id, one.name]), value: (text) => Engine.style(text).id,
-      also: (style) => headingEdits(docText(), style),
+      also: (style) => Engine.headingEdits(docText(), style),
     });
   }
 
@@ -276,8 +266,8 @@
       paint();
       shell.open(resolve);
     });
-    if (picked && picked !== now) docInsertProperties.write(KEY, picked === "numbers" ? "" : picked, headingEdits(docText(), picked));
+    if (picked && picked !== now) setStyle(picked);
   }
 
-  window.docCite = { KEY, choose, edit, forPage, fullAddresses, headingEdits, live, planOf, propsRow, widgets };
+  window.docCite = { KEY, choose, edit, forPage, form, fullAddresses, live, planOf, propsRow, setStyle, widgets, write };
 })();
