@@ -349,23 +349,29 @@
   const DOC_EDIT_ADD = 2; // one letter was missed
   const DOC_EDIT_SWAP_LETTER = 3; // the wrong letter was typed
 
-  function docEditsOnce(word) {
-    const out = new Map();
-    const note = (candidate, rank) => {
-      if (candidate === word) return;
-      const seen = out.get(candidate);
-      if (seen === undefined || rank < seen) out.set(candidate, rank);
-    };
+  //: Every string one edit from `word`, in order, to `note` (which answers true to stop). Without `letters`, only the
+  //: dropped and the swapped letter: a dozen strings, not five hundred.
+  function docEditsTo(word, note, letters = true) {
     for (let i = 0; i <= word.length; i += 1) {
       const head = word.slice(0, i);
       const tail = word.slice(i);
-      if (tail) note(head + tail.slice(1), DOC_EDIT_DROP);
-      if (tail.length > 1) note(head + tail[1] + tail[0] + tail.slice(2), DOC_EDIT_SWAP);
+      const rest = tail.slice(1);
+      if (tail && note(head + rest, DOC_EDIT_DROP)) return;
+      if (rest && note(head + tail[1] + tail[0] + tail.slice(2), DOC_EDIT_SWAP)) return;
+      if (!letters) continue;
       for (const letter of DOC_ALPHABET) {
-        if (tail) note(head + letter + tail.slice(1), DOC_EDIT_SWAP_LETTER);
-        note(head + letter + tail, DOC_EDIT_ADD);
+        const begun = head + letter;
+        if (tail && note(begun + rest, DOC_EDIT_SWAP_LETTER)) return;
+        if (note(begun + tail, DOC_EDIT_ADD)) return;
       }
     }
+  }
+
+  function docEditsOnce(word, letters = true) {
+    const out = new Map();
+    docEditsTo(word, (candidate, rank) => {
+      if (candidate !== word && !(out.get(candidate) <= rank)) out.set(candidate, rank);
+    }, letters);
     return out;
   }
 
@@ -394,14 +400,15 @@
       const seen = new Set(near.map(([candidate]) => candidate));
       //: Two edits out, everything is equally weak evidence, so they all share
       //: one rank below every one-edit answer.
-      outer: for (const middle of once.keys()) {
-        for (const candidate of docEditsOnce(middle).keys()) {
-          if (candidate === lower || seen.has(candidate)) continue;
-          if (!docWordlist.has(candidate)) continue;
-          seen.add(candidate);
-          near.push([candidate, DOC_EDIT_SWAP_LETTER + 1]);
-          if (near.length >= limit * 3) break outer;
-        }
+      //: Asked of the list as each is made: a table per middle word was three quarters of the menu's wait.
+      const note = (candidate) => {
+        if (!docWordlist.has(candidate) || candidate === lower || seen.has(candidate)) return false;
+        seen.add(candidate);
+        return near.push([candidate, DOC_EDIT_SWAP_LETTER + 1]) >= limit * 3;
+      };
+      for (const middle of once.keys()) {
+        docEditsTo(middle, note);
+        if (near.length >= limit * 3) break;
       }
     }
     near.sort((a, b) => {
