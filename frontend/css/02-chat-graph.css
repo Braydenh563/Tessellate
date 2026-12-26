@@ -3497,7 +3497,7 @@ html {
   display: block;
   height: 100%;
   border-radius: inherit;
-  background: var(--accent);
+  background: var(--accent-text);
 }
 /* The evidence view (I6's side by side): a sentence on the left, the
    passages it came from on the right; one column on a phone. */

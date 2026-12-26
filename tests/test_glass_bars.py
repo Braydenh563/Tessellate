@@ -45,19 +45,33 @@ def _rule(selector):
     return RULES.split(selector)[1].split("{", 1)[1].split("}")[0]
 
 
-def test_a_strip_with_nothing_behind_it_draws_no_slab():
-    """The owner, 2026-12-25: the top rows "lose the rounded edges and change in background" as the page scrolls, and
-    the "documents tab formatting bars don't have glass look". Neither has words passing behind it: the Library's strip
-    is over its page's own card and the formatting strip is above the box that scrolls (bar bottom 164, text from 169)."""
-    for strip in ('#tab-library .library-subtabs[data-scrolled="1"]', "#tab-documents:not(.doc-focus) #doc-toolbar"):
-        rule = _rule(strip)
-        assert "background: transparent" in rule and "backdrop-filter: var" not in rule, strip
+def test_a_bar_with_nothing_behind_it_draws_no_slab():
+    """The owner, 2026-12-25: the "documents tab formatting bars don't have glass look". The strip is above the box that
+    scrolls (bar bottom 164, text from 169), so it is bare on its card's own glass."""
+    rule = _rule("#tab-documents:not(.doc-focus) #doc-toolbar")
+    assert "background: transparent" in rule and "backdrop-filter: var" not in rule
+
+
+def test_the_librarys_strip_is_a_pane_that_looks_the_same_scrolled():
+    """The owner, 2026-12-26: "The Library's tabs have no glass"; 2026-12-25: the top rows "lose the rounded edges and
+    change in background" as the page scrolls. So one rule for both states: the card's glass, rounded."""
+    rule = _rule("#tab-library .library-subtabs,\n  #tab-library .library-subtabs[data-scrolled=\"1\"]")
+    for part in ("background: var(--card)", "backdrop-filter: var(--glass-filter)", "border-radius: var(--radius-strip)", "box-shadow: none"):
+        assert part in rule, part
+
+
+def test_nothing_clips_the_librarys_section_so_its_dock_can_blur():
+    """A `clip-path` on the section is a backdrop root: the pane's blur drew nothing, titles under it sharp at 18px
+    (measured in Chromium: largest step between pixels under the dock 109 with it, 1 without)."""
+    assert "clip-path" not in RULES
+    pane = RULES.split('.dock[data-dock-name^="library"][data-scrolled="1"]::before {')[2].split("}")[0]
+    assert "inset-block-start: calc(-1 * var(--ring-room))" in pane
 
 
 def test_dialogs_are_glass_with_more_ground_than_a_bar():
     """The owner, 2026-12-25: "should other popup panels have a bit of a glass aesthetic like the settings". At a bar's
     45% a light window was mid grey under grey words; 82% in the light and 55% in the dark read (Statistics, both themes)."""
-    floors = re.findall(r":where\(\.card\.modal-card, \.card\.space-dialog\)[^{]*\{\s*background:[^;]*max\(var\(--glass-opacity\), ([\d.]+)\)", RULES)
+    floors = re.findall(r":where\(\.card\.space-dialog\):not\(\.appearance-panel\)\s*\{\s*background:[^;]*max\(var\(--glass-opacity\), ([\d.]+)\)", RULES)
     assert floors == ["0.82", "0.55"]
 
 
@@ -93,3 +107,12 @@ def test_no_other_sheet_uses_the_bars_blur():
 
 def test_glass_on_loads_the_sheet():
     assert 'ensureModule("glassBars")' in frontend_text("settings.js")
+
+
+def test_frosted_is_paler_than_thick_in_the_dark():
+    """The owner, 2026-12-26: "Frosted and thick glass look nearly the same in the dark". Measured on the Notes card in
+    every glass look's palette: a step darker by 3 before, paler by 10 to 13 now, its quiet words at 5.8:1 or more."""
+    veil = "color-mix(in srgb, white 6%, var(--card))"
+    assert f"background-color: {veil}" in _rule(':where(&[data-mode="dark"][data-glass-frost="on"]) .card:not(:where(.modal-card, .space-dialog))')
+    assert f"background: {veil}" in _rule('&[data-mode="dark"][data-glass-frost="on"] :is(#tab-notes #browse')
+    assert "root.dataset.glassFrost =" in frontend_text("settings.js")

@@ -488,7 +488,7 @@ button.recording-play:is(:hover, :focus-visible) {
   display: block;
   width: 0;
   height: 100%;
-  background: var(--accent);
+  background: var(--accent-text);
 }
 
 .mic-test-status {
