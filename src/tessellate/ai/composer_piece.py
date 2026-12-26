@@ -22,7 +22,7 @@ _READ_OUT = lazy_compile(r"\b(?:you (?:wrote|said|mentioned|noted(?: down)?)(?: 
 RUN = 2
 #: The words a piece holds before the rest is a press away, the facts one theme does, the notes one is told from, the
 #: sentences told of a note named for the subject, and the items of a list named for it.
-WORDS, TOGETHER, NOTES, OPENS, ITEMS = 80, 4, 7, 3, 6
+WORDS, TOGETHER, NOTES, OPENS, ITEMS = 80, 4, 24, 3, 6
 #: Two facts are joined into one sentence only while it stays easy to read.
 _JOINED_WORDS = 26
 #: What a name does or is, so "The kiln takes nine hours" and "The kiln shelf holds twelve mugs" are never one sentence.
@@ -35,7 +35,7 @@ _DOES = frozenset(
 _PRONOUN = lazy_compile(r"(?:he|she|they|it|his|her|their|its)\b", re.I)
 _LEANS = lazy_compile(r"\b(?:it|them|this|that|those|these)\b", re.I)
 #: A theme is a thing the notes share: a word this common says nothing of what they are about.
-_NO_THEME = frozenset("need want like said say get got take took make made new old good year month week day time today".split())
+_NO_THEME = frozenset("need want like said say get got take took make made new old good year month week day time today her his him she they them their you your with from about".split())
 
 
 @dataclass
@@ -86,6 +86,8 @@ def _is_order(text: str) -> bool:
 
 
 def _part(view, source, name: str, say: Callable[[object, object], str]) -> _Part:  # noqa: ANN001
+    if view.kind == "reminder":
+        return _Part(view, source, say(view, source).rstrip("."), "act")
     quote = composer_tidy.unlinked(source.text).strip().rstrip(".")
     if _is_order(source.text):
         return _Part(view, source, f"“{quote}”", "todo")
@@ -188,6 +190,9 @@ def _grouped(notes: list[list[_Part]]) -> list[list[_Part]]:
             if len(group) < TOGETHER and frozenset().union(*(p.themes for p in group)) & frozenset().union(*(p.themes for p in other)):
                 group = [*group, *other]
                 left.remove(other)
+        #: What is to do about a thing comes after what is known of it.
+        first = {id(p.view): p.kind for p in reversed(group)}
+        group.sort(key=lambda p: first[id(p.view)] == "todo")
         (groups if any(p.view is not group[0].view for p in group) else alone).append(group)
     about = notes[0][0].view
     alone.sort(key=lambda g: (g[0].view is not about, ("fact", "act", "kept", "todo").index(g[0].kind)))
@@ -262,9 +267,11 @@ def _paragraph(group: list[_Part], name: str, repeats: dict[int, list[_Part]]) -
 def _told_of(members: list, name: str, subject: set[str], say) -> list[list[_Part]]:  # noqa: ANN001
     """What each note says of the subject. None when a document or a map is among them: those are told by name and by
     what they are (tests/test_records_followups_1213.py)."""
-    if any(getattr(v, "kind", "note") != "note" for v in members):
+    kinds = {getattr(v, "kind", "note") for v in members}
+    if kinds - {"note", "reminder"} or "note" not in kinds:
         return []
-    return [found for v in members if not _bare(v) and (found := _parts(v, name, subject, say))]
+    #: A reminder is one more thing to know, said after what the notes say.
+    return [found for v in sorted(members, key=lambda v: v.kind == "reminder") if not _bare(v) and (found := _parts(v, name, subject, say))]
 
 
 def piece(members: list, name: str, say) -> tuple[list[str], list[str], list[dict]] | None:  # noqa: ANN001

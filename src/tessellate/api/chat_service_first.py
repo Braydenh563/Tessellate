@@ -544,6 +544,15 @@ def _open_ended_events(req: _StreamRequest, question: str) -> list[dict]:
     return _suggest_events(composer_suggest.reply(req.question, _newest_titles(req.session), seed=_reply_seed(req)[1]))
 
 
+def _app_owned_events(req: _StreamRequest, follow, ollama_running: bool) -> list[dict] | None:  # noqa: ANN001
+    """What is the app's to answer with a model or none: a step of a walk, a quiz, a job told as done."""
+    for found in (lambda: _kept_or_walked(req, ollama_running), lambda: _quiz_or_topic_events(req, follow, ollama_running),
+                  lambda: None if req.skill else chat_service_told.done_events(req)):
+        if (events := found()) is not None:
+            return events
+    return None
+
+
 def _app_first_events(req: _StreamRequest, follow, ollama_running: bool) -> list[dict] | None:  # noqa: ANN001
     """What the app's own engine says before an act or a note search, when it
     answers this turn (no model, or From your notes): a study, plan or sum
@@ -551,12 +560,8 @@ def _app_first_events(req: _StreamRequest, follow, ollama_running: bool) -> list
     if req.images_raw or req.offer_act:
         return None  # the act a yes took up needs no reader of its words
     question = req.question or ""
-    if (walked := _kept_or_walked(req, ollama_running)) is not None:
-        return walked
-    if (exact := _quiz_or_topic_events(req, follow, ollama_running)) is not None:
+    if (exact := _app_owned_events(req, follow, ollama_running)) is not None:
         return exact
-    if not req.skill and (told := chat_service_told.done_events(req)) is not None:
-        return told
     link = composer_web.url_in(question)
     if not _app_answers(req, ollama_running):
         return _unopened_link_events(req, link) or _model_on_events(req, question)

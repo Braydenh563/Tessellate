@@ -17,7 +17,7 @@ from collections.abc import Callable
 from dataclasses import dataclass, field
 from datetime import datetime
 
-from tessellate.ai import composer_long, composer_shift, consent_store, follow_items, recognise, task_acts, yes_no
+from tessellate.ai import composer_long, composer_shift, consent_store, follow_items, recognise, yes_no
 from tessellate.core import task_line
 
 NOT_SAVED, NOT_SET, LEFT = "Not saved.", "No reminder set.", "Left as it is."
@@ -51,11 +51,12 @@ class Taken:
     line: str = ""
 
 
-def read(question: str, history: list[dict] | None, now: datetime | None = None) -> Taken | None:
-    """What `question` asks of the offer the answer before ended with, or None when it is no reply to one."""
+def read(question: str, history: list[dict] | None, now: datetime | None = None, as_note: Callable[[str], str] = str) -> Taken | None:
+    """What `question` asks of the offer the answer before ended with, or None when it is no reply to one. `as_note` puts
+    the words an offer keeps the way a note says them (`task_acts.done_note`, given by the caller)."""
     if not history or len(question or "") > 300:
         return None
-    offer = standing(history)
+    offer = standing(history, as_note)
     if offer is None:
         return None
     verdict, rest = yes_no.reply(question)
@@ -116,7 +117,7 @@ def _lines(answer: str) -> list[str]:
     return [ln.strip(" *_") for ln in _LINK.sub(r"“\1”", answer).splitlines() if ln.strip()]
 
 
-def standing(history: list[dict]) -> Offer | None:
+def standing(history: list[dict], as_note: Callable[[str], str] = str) -> Offer | None:
     """The offer the last answer ended with, or None."""
     turn = history[-1] or {}
     lines = _lines(str(turn.get("answer") or ""))
@@ -128,7 +129,7 @@ def standing(history: list[dict]) -> Offer | None:
     sentences = [s.strip() for ln in lines[-2:] if not ln.startswith(("- ", "|", ">")) for s in composer_long.units(ln)]
     for sentence in reversed(sentences[-_LAST_SENTENCES:]):
         for reader in _READERS:
-            if (offer := reader(sentence, " ".join(lines), before)) is not None:
+            if (offer := reader(sentence, " ".join(lines), as_note(before) if reader is _keep_it else before)) is not None:
                 return offer
     return None
 
@@ -229,7 +230,6 @@ _KEEP = re.compile(r"^(?:save it as a note|want it kept as a note|shall i save (
 def _keep_it(sentence: str, answer: str, before: str) -> Offer | None:  # noqa: ARG001
     if not (_KEEP.match(sentence) and before):
         return None
-    before = task_acts.done_note(before)
     return Offer(act={"intent": "new_note", "content": before}, no=NOT_SAVED, echo=_SAVE_IT, amend=lambda rest: _changed_note(before, rest))
 
 

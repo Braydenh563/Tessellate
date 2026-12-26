@@ -40,7 +40,7 @@ _WITH = re.compile(r"^(?:(?:i|we)(?:['’]m|['’]re| am| are)? )?(?:all |now |f
 _IS_DONE = re.compile(rf"^(?:{_DONE_WORDS})$", re.I)
 _ENDS_DONE = re.compile(r"[\s,:-]+(?:(?:and |it's |that's )*(?:all )?done|at last|finally|already|too|as well|just now|today|this morning|this afternoon|tonight|yesterday|last night|earlier)$", re.I)
 #: What a sentence goes on to say about the deed is no part of what it was.
-_GOES_ON = re.compile(r"(?:,| -| –)? (?:and|but|so|because|since|which|who|where|while|then) (?:(?:it|she|he|they|the|that|there|we|i|is|was|will|now|my|his|her)\b).*$", re.I)
+_GOES_ON = re.compile(r"(?:,| -| –)? (?:and|but|so|because|since|which|who|where|while|then) (?:(?:it|she|he|they|there|we|i|is|was|will|now)\b|(?:the|that|my|his|her) [^,.;]*?\b(?:is|was|are|were|has|had|said|will|went|came|looks?|looked|seems?|works?)\b).*$", re.I)
 _NEXT = re.compile(r"\s*(?:[.;!\n]+|,(?: and)?|\band\b|&|\bthen\b)\s*", re.I)
 #: Past forms `promises_deeds` has no kind for, in the plain form a job is put in.
 _WENT = {"went": "go", "been": "go", "saw": "see", "seen": "see", "had": "have", "met": "meet", "ran": "run", "ate": "eat", "swam": "swim", "began": "begin", "chose": "choose", "sold": "sell", "caught": "catch",
@@ -59,7 +59,10 @@ class Deed:
     said: str = field(default="", compare=False)
 
 
-_ASKS = re.compile(r"^(?:what|which|who|whom|whose|where|when|why|how|are|is|was|were|do|does|did you|has|have you|can|show|list|find|tell|search|any|anything|all|everything)\b", re.I)
+_ASKS = re.compile(
+    r"^(?:what|which|who|whom|whose|where|when|why|how|are|is|was|were|do|does|has|have you|can|show|list|find|tell|remind|search|any|got any|anything|all|everything|"
+    #: "Did the washing" is a thing done and "did Tom pay" is asked.
+    r"did (?!the|my|our|some|all|a|an|both|that|this)\w+)\b", re.I)
 #: A past verb and a thing with no "I" and no article: as likely words to look for.
 _BARE_ONLY = re.compile(r"^(?:paid|sent|\w+ed) \w+(?: \w+)?$", re.I)
 
@@ -133,7 +136,7 @@ def deeds(text: str) -> list[Deed]:
     return [d for s in _told(text) for d in (lambda whole, split: split or [d for d in (whole,) if d])(*_of_sentence(s))]
 
 
-def _settles(deed: Deed, job: dict) -> bool:
+def settled(deed: Deed, job: dict) -> bool:
     """Whether the deed is the job: the same kind of doing, to the same thing."""
     verb, words = open_jobs.verb_and_words(job["text"])
     named = promises_read.words_of(job.get("full") or job["text"])
@@ -162,7 +165,7 @@ def matches(session: Session, text: str, title, done: bool = False) -> tuple[lis
     items = task_acts.open_items(session, title, done)
 
     def of(deed: Deed) -> tuple[list[dict], bool]:
-        mine = open_jobs.joined([i for i in (*items, *open_jobs.of_plans(session, deed.words, title, done, verb=deed.verb)) if _settles(deed, i)])
+        mine = open_jobs.joined([i for i in (*items, *open_jobs.of_plans(session, deed.words, title, done, verb=deed.verb)) if settled(deed, i)])
         #: "Call the vet about Biscuit" over "call the vet" when that is what was said.
         close = [i for i in mine if open_jobs.verb_and_words(i["text"])[1] == deed.words]
         return (close, True) if len(close) == 1 else (mine, False)
@@ -186,7 +189,7 @@ def _theirs(session: Session, text: str, done: bool) -> list[dict]:
         for sentence in dict.fromkeys(p for s in _told(text) for p in (s, *_NEXT.split(s)) if p):
             rest = sentence[len(who):] if sentence.casefold().startswith(f"{who} ") else ""
             deed = _MINE.match(f"i{rest}") if rest else None
-            if deed and (verb := _verb(deed["verb"])) and (made := _made(*promises_deeds.longest(f"{verb} {deed['rest'].strip()}"), sentence)) and _settles(made, job):
+            if deed and (verb := _verb(deed["verb"])) and (made := _made(*promises_deeds.longest(f"{verb} {deed['rest'].strip()}"), sentence)) and settled(made, job):
                 found.append(job)
                 break
     return found
@@ -196,6 +199,9 @@ def ends_a_job(text: str) -> bool:
     """Whether the message is only a thing done of the kind a to-do list holds ("I called my sister"); "fixed costs" and
     "paid invoices" are looked for."""
     said = deeds(text)
+    #: "Did the export fix ship" and "did the washing" read alike: one no open job settles is taken as asked.
+    if re.match(r"did\b", _LEAD.sub("", text.strip()), re.I):
+        return False
     whole = re.match(r"^\S+ (?:the|my|our|a|an|that)\b", _LEAD.sub("", text.strip()), re.I) or not _BARE_ONLY.match(_LEAD.sub("", text.strip()))
     return len(said) == 1 and len(text.split()) <= 12 and bool(whole) and promises_deeds.kind(said[0].verb) in _JOBS
 
@@ -218,7 +224,7 @@ def not_yet(session: Session, text: str, title) -> dict | None:  # noqa: ANN001
     if deed is None:
         return None
     items = (*task_acts.open_items(session, title), *open_jobs.of_plans(session, deed.words, title, verb=deed.verb))
-    mine = open_jobs.joined([i for i in items if _settles(deed, i)])
+    mine = open_jobs.joined([i for i in items if settled(deed, i)])
     return mine[0] if len(mine) == 1 else None
 
 
@@ -245,9 +251,12 @@ def _named(job: dict) -> str:
     if job["kind"] == "reminder":
         return f"“{short}” ({job['where']})"
     inside = short.casefold().rstrip("…") in job["where"].casefold() or job["where"].removeprefix("in ").casefold() in text.casefold() or job["kind"] == "plan" and "…" in job["where"]
-    return f"[“{short}”](#/notes/{job['id']})" + ("" if inside and job["kind"] != "promise" else f" ({job['where']})")
+    #: A title that only says the job again places nothing: "“return the ladder” (in I promised Lena I'd return the ladder)".
+    again = len(words := promises_read.words_of(job["where"]) - {"promised", "promise"}) > 1 and words <= promises_read.words_of(text)
+    return f"[“{short}”](#/notes/{job['id']})" + ("" if again or inside and job["kind"] != "promise" else f" ({job['where']})")
 
 
+#: The button under "Save it as a note?": pressed, it is the sentence a typed yes stands for.
 SAVE = "Save it as a note"
 BOTH = "Mark it done and save the note"
 
@@ -278,12 +287,17 @@ def picked(jobs: list[dict], only: str) -> list[dict]:
     """"The second", "just the vet one", "all but the first": the jobs those words pick of the ones that were listed."""
     low = re.sub(r"^(?:but )?(?P<x>(?:only|just) .+?),? (?:and )?not\b.*$", r"\g<x>", only.casefold())
     words = promises_read.words_of(low)
-    at = {n - 1 if n > 0 else len(jobs) - 1 for w, n in PLACES_IN_LIST.items() if re.search(rf"\b{re.escape(w)}\b", low)}
-    at |= {int(n) - 1 for n in re.findall(r"\b([1-9])\b", low)}
-    at = {i for i in at if 0 <= i < len(jobs)} or {i for i, j in enumerate(jobs) if words and words & promises_read.words_of(f"{j['text']} {j['where']}")}
+    at = _places(jobs, low) or {i for i, j in enumerate(jobs) if words and words & promises_read.words_of(f"{j['text']} {j['where']}")}
     if _BUT.search(low):
         return [j for i, j in enumerate(jobs) if i not in at] if at else []
     return jobs if not at and _ALL.search(low) else [j for i, j in enumerate(jobs) if i in at]
+
+
+def _places(jobs: list[dict], low: str) -> set[int]:
+    """The places in the list that "the first", "the last" and "2" name."""
+    at = {n - 1 if n > 0 else len(jobs) - 1 for w, n in PLACES_IN_LIST.items() if re.search(rf"\b{re.escape(w)}\b", low)}
+    at |= {int(n) - 1 for n in re.findall(r"\b([1-9])\b", low)}
+    return {i for i in at if 0 <= i < len(jobs)}
 
 
 def plan(session: Session, parsed: dict, c: dict) -> dict:

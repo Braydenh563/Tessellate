@@ -7,6 +7,15 @@ below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
 
+- Chat: tell it a thing is done ("I called the vet", "bought stamps and paid the plumber", "Tom sent me the photos") and it finds the open job, whether a tick box, a promise, a plan or a reminder, and asks "Mark it done?". Yes marks it everywhere it shows, and Undo opens all of it again. "I haven't called the vet yet" offers a reminder.
+- Chat: "can Marcus eat the pasta?" leads with the allergy or diet your notes give, then says what the recipe holds of it; "what should I cook tonight?" lists your recipes.
+- Chat: "anything outstanding with Priya?" and "what do I still have to do for Priya?" list what is open with that person, as "what do I owe Priya?" does.
+- Chat: "how much have I spent?" counts a bill whose note also plans the next one, and leaves out rent and prices of things only viewed. Two notes compared say which is the cheaper when both give a price. "When did I last run?" tells the later of two on one day.
+- Chat: "tick off X" finds promises and plans too, says so when a job is already done, and offers to keep what is on no list as a note.
+- Chat: a person or a subject in many notes is told as one short piece by theme, as one in a few notes was, with the rest behind Show more; it was "Priya comes up in twelve notes" and a line for each. A reminder is told as a reminder and no longer counted as a note.
+- Chat: "what do I need to do?" and "what's still open?" name your promises and what your notes say you need to do, each job once, beside the reminders and tick boxes. The buttons under a list of jobs do one of them, where they offered a chart of notes per week.
+- Chat: a list of one item that is ticked is said to be ticked, not "All 1 items".
+- Chat: "I finished the report" is no longer offered as an addition to an unrelated note that also starts with "I".
 - Chat: "what is the vet's name" reads the name in the note, a title asked for is said ("It is called Wifi."), and a subject with no note last month names the last note there was.
 - Fixed: a minimised window's pill covered buttons (Add for today on Reminders, the graph's legend, the chat list's Browse all). It sits in the bottom bar now.
 - Fixed: the Guide's own picture opens the large view when pressed; the window's head used to take the press.

@@ -63,6 +63,10 @@ class Prev:
     shown: set = field(default_factory=set)
     window: tuple[date, date] | None = None
     empty: bool = False
+    #: The first job of a list of what is to do.
+    job: str = ""
+    #: The name of the first note the answer links, when it has a short one.
+    note: str = ""
 
 
 def _clean(text: str) -> str:
@@ -87,14 +91,23 @@ _BY_ANSWER = (
     (re.compile(r"Your notes sit in |The categories with the most notes|Notes per category:|\b(?:leads?) with \d+ of \d+ notes"), "categories", {"category"}),
     (re.compile(r"Your \d+ documents?, newest first|You have no documents"), "documents", set()),
     (re.compile(r"^.{0,40} was your busiest month, with "), "month", set()),
+    (re.compile(r"\*\*(?:Open checklist items|Promises|From your notes)\*\*|\*\*Reminders\*\*\n- |^You owe |^Not yet, from what your notes say"), "jobs", set()),
+    (re.compile(r"^You are waiting on "), "owed", set()),
 )
+#: "- **Priya**: send the budget, by 1 January ([..](..))" and "- order cable ties ([Harbour jobs](..))": the job itself.
+_JOB_LINE = re.compile(r"^- (?:\*\*[^*\n]{1,60}\*\*: )?\[?(?P<job>[^\n(\[\]]{3,60}?)(?:\]\([^)\n]*\))?(?:, (?:likely by|by|from|was due) [^\n(]{1,60})? \(", re.M)
+
+
+#: A note linked by its name, not by a sentence of it.
+_NOTE_NAMED = re.compile(r"\[\**(?!your note\])(?P<name>[^\]\[*“”…]{2,32}?)\**\]\(#/notes/\d+\)")
 
 
 def _kind_of_answer(answer: str) -> Prev | None:
     for pattern, kind, drew in _BY_ANSWER:
         found = pattern.search(answer)
         if found:
-            return Prev(kind, {_BY_WORD[found.group(1)]} if drew is None else set(drew))
+            job = _JOB_LINE.search(answer) if kind == "jobs" else None
+            return Prev(kind, {_BY_WORD[found.group(1)]} if drew is None else set(drew), job=job["job"].strip() if job else "")
     return None
 
 
@@ -112,7 +125,8 @@ def previous(question: str, answer: str, today: date) -> Prev:
     window = _window(question, today)
     if window and (name in ("today", "yesterday", "made") or not listed):
         return Prev("window", {"time"}, window, not listed)
-    return Prev("notes") if listed else Prev()
+    named = _NOTE_NAMED.search(answer)
+    return Prev("notes", note=named["name"] if named else "") if listed else Prev()
 
 
 # --- the charts ---------------------------------------------------------------
@@ -414,15 +428,30 @@ def _generic_acts(session: Session) -> list[str]:
     return ["What did I write this week?", "Notebook statistics", "What can you do?"] if kept else ["What can you do?"]
 
 
+def _plain_acts(prev: Prev) -> list[str] | None:
+    """The chips of a subject no chart belongs under, or None for the others."""
+    if prev.kind == "overview":
+        return ["Which tags do I use most?", "List my categories", "What documents do I have?", "Which was my busiest month?"]
+    if prev.kind == "jobs":
+        #: A chart of notes per week was offered under a to-do list; what comes next there is doing one.
+        return [*([f"Tick off {prev.job[:1].lower()}{prev.job[1:]}"] if prev.job else []), "What is due this week?", "What do people owe me?"]
+    if prev.kind == "owed":
+        return ["What do I need to do?", "What is due this week?"]
+    if prev.kind == "notes":
+        #: What a note says is no reason to chart the notebook ("Can Marcus eat the pasta" offered notes per week).
+        return [*([f"Open the {prev.note} note"] if prev.note else []), "What did I write this week?"]
+    return None
+
+
 def acts_for(session: Session, prev: Prev, today: date, *, generic: bool = True) -> list[str]:
     """What can be done with the subject of an answer: the chips under it."""
     others = [k for k in CHARTS if k not in prev.shown and drawing(session, k, today)]
     if prev.kind == "window" and prev.empty:
         return _empty_day_acts(session, prev, today)
+    if (plain := _plain_acts(prev)) is not None:
+        return plain
     if prev.kind in ("documents", "month"):
         return ["Notebook statistics", "List my categories", "Which tags do I use most?", *map(_chart_chip, others[:1])]
-    if prev.kind == "overview":
-        return ["Which tags do I use most?", "List my categories", "What documents do I have?", "Which was my busiest month?"]
     if prev.kind == "tags":
         return ["List my categories", *map(_chart_chip, others[:2])]
     if prev.kind == "categories":
@@ -430,7 +459,7 @@ def acts_for(session: Session, prev: Prev, today: date, *, generic: bool = True)
     if prev.kind == "window" and prev.window and prev.window[0] == prev.window[1]:
         #: A day's answer offers its week, made or changed (L-chat-310); "that week" reads as that day's week (`composer_shift`).
         return [*map(_chart_chip, others[:1]), "What did I make or change that week?", "What did I write this week?"]
-    if prev.kind in ("window", "notes", "chart"):
+    if prev.kind in ("window", "chart"):
         return [*map(_chart_chip, others[:2]), "What did I write this week?"]
     #: The generic trio is for a first turn or a stumped one, never while an answer has a subject (F5).
     return _generic_acts(session) if generic else []

@@ -66,6 +66,17 @@ def _open_more(session: Session):  # noqa: ANN202
     return lambda: open_work.beyond_notes(session, _goals(session))
 
 
+def _open_said(session: Session):  # noqa: ANN202
+    from tessellate.ai import composer_frame, open_needs, promises, promises_ask  # noqa: PLC0415
+
+    def said(listed: list[dict]) -> tuple[list[str], list[str]]:
+        owed, needed = open_needs.beside(session, listed, lambda note: composer_frame.note_title(note.content or ""))
+        book = promises.ledger(session)
+        return [promises_ask.row(book, p) for p in owed], [f"- {n['text']} ([{n['where']}](#/notes/{n['id']}))" for n in needed]
+
+    return said
+
+
 def _documents_made(session: Session):  # noqa: ANN202
     """The documents made on some days, as note-shaped rows: a list by date names them beside the notes (L-chat-315)."""
     from tessellate.repo import documents as documents_repo

@@ -10,9 +10,6 @@ from tessellate.ai import acts, composer, composer_frame, composer_smalltalk, to
 from tessellate.core import deps
 from tessellate.core.config import user_now
 
-#: The button under "Save it as a note?": pressed, it is the sentence a typed yes stands for.
-SAVE_CHIP = "Save it as a note"
-
 
 def unlisted_events(req) -> list[dict] | None:  # noqa: ANN001
     """A thing done that no open job is about, said before the notes are searched for its words; one that changes what a
@@ -20,7 +17,7 @@ def unlisted_events(req) -> list[dict] | None:  # noqa: ANN001
     said = req.question or ""
     if not told_done.ends_a_job(said) or any(c.note_id for c in told_facts.changes(req.session, said, user_now(deps.get_config()).replace(tzinfo=None))):
         return None
-    return _offered(told_done.NONE_OPEN, [SAVE_CHIP])
+    return _offered(told_done.NONE_OPEN, [told_done.SAVE])
 
 
 def events(req, voice: str, seed: str) -> list[dict] | None:  # noqa: ANN001
@@ -35,7 +32,7 @@ def events(req, voice: str, seed: str) -> list[dict] | None:  # noqa: ANN001
     if changed or len(found) > 1:
         return _offered(*told_facts.offer(found))
     text = composer.statement(said, voice=voice, seed=seed)["text"]
-    return _offered(text, [SAVE_CHIP])
+    return _offered(text, [told_done.SAVE])
 
 
 def done_events(req) -> list[dict] | None:  # noqa: ANN001

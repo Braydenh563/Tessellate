@@ -16,7 +16,7 @@ from tessellate.ai.done_jobs import job_words, same_job
 from tessellate.core import clock
 
 #: How many notes with tick boxes, or that name a plan, are looked through: as the acts on tasks read them.
-_NOTES = 500
+NOTES = 500
 #: "I need to call the vet", "Don't forget to call the vet", "To do: call the vet": what opens a plan, before its words.
 _PLAN_LEAD = re.compile(
     r"^(?:(?:still|so|and|also|ok|right|really|to-?do|reminder)[:,]? )*(?:(?:i|we)(?:['’](?:m|re|ve|d|ll))? )?(?:(?:am|are|will|have|had|still|really|also|just|definitely|gonna) )*"
@@ -66,11 +66,18 @@ def of_promises(session: Session, done: bool = False, *, side: str = promises.MI
     ]
 
 
+def readable() -> tuple:
+    """What a note must be for its words to name a job: in use, not private, and no board."""
+    from tessellate.core.database import Entry
+
+    return (Entry.is_deleted.is_(False), Entry.deleted_at.is_(None), Entry.is_private.is_(False), Entry.is_board.is_(False), Entry.archived_at.is_(None))
+
+
 def of_plans(session: Session, about: frozenset[str], title, done: bool = False, *, verb: str = "") -> list[dict]:  # noqa: ANN001
     """The plans whose sentence holds every word of `about`, in the notes; a sentence that only orders it ("Renew the
     passport before June") is one when `verb` is its own and an errand's. A notebook of thousands is asked for the notes
     that hold the longest of them, not read whole."""
-    from tessellate.core.database import Entry
+    from tessellate.core.database import LIKE_ESCAPE, Entry, like_escape
     from tessellate.entry import task_lines
 
     if not about:
@@ -78,8 +85,8 @@ def of_plans(session: Session, about: frozenset[str], title, done: bool = False,
     likely = max(about, key=len).rstrip("y")  # "puppy" is the stem of "puppies"
     notes = session.scalars(
         select(Entry)
-        .where(Entry.content.ilike(f"%{likely}%"), Entry.is_deleted.is_(False), Entry.deleted_at.is_(None), Entry.is_private.is_(False), Entry.is_board.is_(False), Entry.archived_at.is_(None))
-        .order_by(Entry.id.desc()).limit(_NOTES)
+        .where(Entry.content.ilike(f"%{like_escape(likely)}%", escape=LIKE_ESCAPE), *readable())
+        .order_by(Entry.id.desc()).limit(NOTES)
     ).all()
     marks = promises.rows.marks(session)
     found = []
@@ -102,7 +109,7 @@ def joined(items: list[dict]) -> list[dict]:
     """`items` with one row a job: the places a tick on one of them takes along are left out."""
     kept: list[dict] = []
     for item in sorted(items, key=lambda i: _FIRST.index(i["kind"])):
-        if not any(_one(k, item) for k in kept):
+        if not any(same_place(k, item) for k in kept):
             kept.append(item)
     return [i for i in items if any(i is k for k in kept)]
 
@@ -111,7 +118,7 @@ def _said(item: dict) -> list[tuple[int | None, str]]:
     return item.get("said") or [(item.get("entry_id") if item["kind"] == "reminder" else item["id"], item["text"])]
 
 
-def _one(a: dict, b: dict) -> bool:
+def same_place(a: dict, b: dict) -> bool:
     """Whether a tick on one of two places marks the other (`one_tick.mark`)."""
     if a["kind"] == b["kind"] or a.get("repeats") or b.get("repeats"):
         return a["kind"] == b["kind"] == "plan" and a["id"] == b["id"] and job_words(a["text"]) == job_words(b["text"])

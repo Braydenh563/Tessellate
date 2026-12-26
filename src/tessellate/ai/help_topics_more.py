@@ -1412,7 +1412,7 @@ MORE_TOPICS.append({
     "id": "tasks",
     "title": "Tasks in Chat",
     "keywords": (
-        "add a task", "tick off", "complete a task", "cancel a task", "delete a task", "remove a task",
+        "add a task", "say it is done", "tick off", "complete a task", "cancel a task", "delete a task", "remove a task",
         "snooze a task", "push back a task", "postpone a task", "undo a task", "untick", "tasks in chat", "plan my week form", "done or snooze", "form in an answer",
     ),
     "badge": {"label": "Chat", "tab": "chat"},
@@ -1420,6 +1420,7 @@ MORE_TOPICS.append({
         "A task is a reminder or an open checklist line (- [ ]) in a note. Chat handles both from one sentence, with no model.\n"
         "## What to say\n- Add: \"add a task to read chapter 5 tomorrow\" sets a reminder and asks once for a missing time.\n"
         "- Complete: \"tick off buy milk\" or \"mark the dentist task as done\".\n"
+        "- Or just say \"I called the vet\": Chat asks \"Mark it done?\", and yes ticks it in its note, your promises and your reminders.\n"
         "- Untick: \"untick buy milk\" or \"mark buy milk not done\"; \"undo that\" right after a tick works too.\n"
         "- Cancel: \"cancel the dentist task\" or \"remove buy milk from my tasks\".\n"
         "- A reminder goes in the bin, and a checklist line leaves its note.\n"

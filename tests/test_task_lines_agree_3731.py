@@ -54,7 +54,7 @@ SPELLED = {
     "composer_edit.py": 1, "composer_frame.py": 2, "composer_graph.py": 1, "composer_judge.py": 1, "composer_lists.py": 1, "composer_mermaid.py": 2,
     "composer_notes.py": 2, "composer_plan.py": 1, "composer_read.py": 2, "composer_read_next.py": 2, "composer_reading.py": 1, "composer_slots.py": 1,
     "composer_study.py": 1, "composer_tidy.py": 1, "composer_turn_frame.py": 1, "composer_write.py": 1, "day_digest.py": 1, "factgraph.py": 1,
-    "insights.py": 1, "kept_numbers.py": 2, "no_model_text.py": 1, "parity_acts.py": 1, "promises_read.py": 2, "study.py": 2, "task_acts.py": 4,
+    "insights.py": 1, "kept_numbers.py": 2, "no_model_text.py": 1, "parity_acts.py": 1, "promises_read.py": 2, "study.py": 2, "task_acts.py": 3,
     "tool_say_links.py": 1, "chat_service_walk.py": 1, "routes_documents.py": 1,
     "wb_import.py": 1, "cjk.py": 1, "note_marks.py": 1, "link_wording.py": 1, "manager_text.py": 1, "meetings.py": 1, "private_words.py": 1,
     "task_import.py": 1, "answer-cite.js": 1, "capture-card.js": 1, "chat-attach.js": 1, "dashboard-cards.js": 1, "documents-cm-load.js": 1,
