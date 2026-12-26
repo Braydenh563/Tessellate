@@ -6,6 +6,7 @@ question a turn like "show me an example" leans on (`stands_for`). The composer'
 
 from __future__ import annotations
 
+import re
 from collections.abc import Iterator
 
 from sqlalchemy.orm import Session
@@ -124,15 +125,25 @@ def noted(req, prepared: dict) -> frozenset[int]:  # noqa: ANN001
     return prepared["noted"]
 
 
-def taught(kind: str, events) -> Iterator[dict]:  # noqa: ANN001
-    """The model's events, then the app's one line saying a general answer is not from the notes."""
+#: What the notebook holds. "I've added two worked examples" and "I saved the day" change nothing in it.
+_HELD = re.compile(r"\b(?:notes?|notebook|reminders?|to-?dos?|tasks?|tags?|categor(?:y|ies)|boards?|mind ?maps?|documents?)\b", re.IGNORECASE)
+
+
+def _claims(said: str) -> list[dict]:
+    """The heads-up when a sentence of a taught answer says something of the notebook's was made or changed."""
     from tessellate.ai import agent
 
+    text = " ".join(s for s in re.split(r"(?<=[.!?])\s+|\n+", said) if _HELD.search(s))
+    return agent.claim_notice(text, agent.unsupported_claims(text, set()), False)
+
+
+def taught(kind: str, events) -> Iterator[dict]:  # noqa: ANN001
+    """The model's events, then the app's one line saying a general answer is not from the notes."""
     said = ""
     for event in events:
         said += str(event.get("delta") or "") if event.get("type") == "answer" else ""
         yield event
     if kind == intent.GENERAL and said.strip():
         #: No tool is given on this path, so a reply that says it saved something is wrong, and says so.
-        yield from agent.claim_notice(said, agent.unsupported_claims(said, set()), False)
+        yield from _claims(said)
         yield {"type": "answer", "delta": f"\n\n{general_ask.NOT_FROM_NOTES}"}

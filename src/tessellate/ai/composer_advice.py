@@ -18,7 +18,7 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from tessellate.core import clock, task_line
-from tessellate.ai import activity, realise
+from tessellate.ai import activity, realise, recognise_questions
 from tessellate.core.calendar_words import MONTHS_LOWER, MONTH_ALT_LOWER
 
 _STALE = re.compile(
@@ -26,8 +26,6 @@ _STALE = re.compile(
     r"not (?:touched|looked at|opened)|untouched|gone stale|stale|abandon\w*|forgotten about|left alone|gathering dust)\b",
     re.I,
 )
-#: "Why does bread go stale", "what makes crisps stale": the food, not the notes.
-_GOES_STALE = re.compile(r"\b(?:go(?:es)?|going|get(?:s|ting)?|turns?|makes?|become?s?) (?:\w+ )?stale\b", re.I)
 _STUDY = re.compile(
     r"\b(?:what|which)\b.*\b(?:study|revise|review|prepare|prep|read up)\b.*\b(?:before|for|ahead of)\b.*\b(?:exam|test|quiz|midterm|final)s?\b"
     r"|\bwhat should i (?:review|revise|study)(?: today| now| next| first| this week)?$",
@@ -224,6 +222,6 @@ def answer(session: Session, typed: str, now: datetime) -> str | None:
         if re.search(r"\breview\b", text, re.I):
             return stale(session, now, text).replace("gone untouched", "gone untouched, so they are the ones to review", 1)
         return None
-    if _STALE.search(text) and (not _GOES_STALE.search(text) or re.search(r"\bnotes?\b", text, re.I)) and re.search(r"\b(?:what|which|show|list|any)\b", text, re.I) and not re.search(r"\b(?:boards?|maps?|documents?|files?)\b", text, re.I):
+    if _STALE.search(text) and not recognise_questions.goes_stale(text) and re.search(r"\b(?:what|which|show|list|any)\b", text, re.I) and not re.search(r"\b(?:boards?|maps?|documents?|files?)\b", text, re.I):
         return stale(session, now, text)
     return None

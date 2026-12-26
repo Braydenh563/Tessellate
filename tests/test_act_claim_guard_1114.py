@@ -60,6 +60,16 @@ def test_a_claim_with_no_matching_act_keeps_the_heads_up(ai_client, fake_ollama)
     assert "Heads up" in "".join(e.get("delta", "") for e in events)
 
 
+@pytest.mark.parametrize("reply", [
+    "I've added two worked examples below. First, 2 + 2 is 4.", "Once upon a time I made a kite and saved the day.", "I created a list of exercises: squats, lunges.",
+])
+def test_a_taught_answer_that_makes_something_in_words_has_no_heads_up(ai_client, fake_ollama, reply):
+    """A general answer runs no tool, and "I've added an example" says nothing of the notebook's changed."""
+    fake_ollama.librarian_reply = reply
+    said = "".join(e.get("delta", "") for e in _events(ai_client, "write me something funny about cats"))
+    assert "Heads up" not in said and "general knowledge" in said
+
+
 def test_a_plain_answer_to_an_act_sentence_is_left_alone(ai_client, fake_ollama):
     fake_ollama.librarian_reply = "Sure, tell me which board you mean."
     events = _events(ai_client, "Make a board called Launch")
