@@ -471,19 +471,24 @@ const noteMetaFit = new ResizeObserver((seen) => {
 //: **A line is born measuring** (L-general-508): built in the state the fit measures in (`is-measuring`, every tag
 //: shown, the "+N" counting them all but not seen), so its first fit reads the frame's own layout and writes once.
 //: Reset first, as a refit is, every fit in a 30-step wheel forced a layout of the rows the window had just built
-//: (28 to 38 fits, 726 to 1,228 ms at 4x CPU). A line with no "+N" is never fitted, so it is born as it is drawn,
-//: and so is a phone's: it wraps rather than folds (L-ui-modernisation-439), so it is never over as drawn.
+//: (28 to 38 fits, 726 to 1,228 ms at 4x CPU). A line with no "+N" is never fitted, so it is born as it is drawn.
+//: **A phone's is born folded** (L-general-6362): it wraps, so born open each long suggestion took a row of the card
+//: until the fit, and 212px of it went under the pointer a frame later.
 //: What may fold into the "+N". A closed row shows no suggestions, so it counts tags
 //: alone: a suggested tag, not drawn, measured -1088px, and every tag folded for it.
 noteMetaFit.folds = (meta) => [...meta.querySelectorAll(meta.closest(".is-rows > li:not(.row-expanded)") ? ":scope > [data-tag]:not(.suggested-tag)" : ":scope > :is([data-tag], [data-offer])")];
 noteMetaFit.observe = (meta) => {
   const more = meta.querySelector(":scope > .note-meta-more");
-  if (more && !noteMetaFitWidth.has(meta) && !matchMedia("(max-width: 599.98px)").matches) {
-    const folds = meta.querySelectorAll(":scope > :is([data-tag], [data-offer])").length;
-    more.hidden = !folds;
-    more.firstChild.textContent = `+${folds}`;
-    more.style.visibility = "hidden";
-    meta.classList.add("is-measuring");
+  if (more && !noteMetaFitWidth.has(meta)) {
+    const phone = matchMedia("(max-width: 599.98px)").matches;
+    const folds = phone ? noteMetaFit.folds(meta) : meta.querySelectorAll(":scope > :is([data-tag], [data-offer])");
+    more.hidden = !folds.length;
+    more.firstChild.textContent = `+${folds.length}`;
+    if (phone) for (const el of folds) el.hidden = true;
+    else {
+      more.style.visibility = "hidden";
+      meta.classList.add("is-measuring");
+    }
   }
   ResizeObserver.prototype.observe.call(noteMetaFit, meta);
 };
