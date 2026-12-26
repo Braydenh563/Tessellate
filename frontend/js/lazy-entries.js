@@ -586,7 +586,7 @@ installStandIns({
   palette: ["toggleAgentPalette", "openCommandBar", "agentStageFiles", "cmdPaletteAsk"],
   timeline: ["openTimelineTab", "renderTimeline", "paintTimeline", "syncTimelineViewSeg", "syncTimelineSelectUi", "timelineCalendarCall", "timelineJumpToDay", "openDayPage", "startTodaysNote", "startDayNote"],
   //: Every caller ignores the value or awaits it; the synchronous readers are in skills-boot.js.
-  skills: ["loadSkills", "skillEditor", "runSkill", "startSkill", "loadChatSkills", "renderChatNudge", "resetChatNudge", "saveSkillList", "downloadJson", "blobToBase64", "downloadFromApi", "downloadBlob", "saveFile", "downloadExport", "askPrivateExport", "offerFreshBackup", "updateBatchCount", "enterSelectMode", "exitSelectMode", "batchMove", "batchTag", "batchEach", "batchDelete"],
+  skills: ["saveFromApi", "loadSkills", "skillEditor", "runSkill", "startSkill", "loadChatSkills", "renderChatNudge", "resetChatNudge", "saveSkillList", "downloadJson", "blobToBase64", "downloadFromApi", "downloadBlob", "saveFile", "downloadExport", "askPrivateExport", "offerFreshBackup", "updateBatchCount", "enterSelectMode", "exitSelectMode", "batchMove", "batchTag", "batchEach", "batchDelete"],
   libraryBulk: ["libraryMeta"],
   filed: ["filedLine"],
   batchSpace: ["batchMoveToSpace", "rmSpace", "moveNotesToSpace", "moveThingsToSpace"],

@@ -24,9 +24,7 @@
     //: the app*: it navigates away instead of downloading.
     try {
       // `api()` (F5) throws the server's own sentence on a refusal.
-      const response = await api(`/documents/${currentDoc.id}/${path}`);
-      const disposition = response.headers.get("content-disposition") || "";
-      await saveFile(dispositionName(disposition) || fallbackName, await response.blob());
+      const response = await saveFromApi(`/documents/${currentDoc.id}/${path}`, fallbackName);
       const assets = Number(response.headers.get("X-Assets") || 0);
       const note = response.headers.get("X-Reimport"); // why this zip would be turned away here (`document_bundle`)
       if (note) toast(`Saved. ${note}`);

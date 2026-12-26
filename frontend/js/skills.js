@@ -475,6 +475,28 @@ function blobToBase64(blob) {
   });
 }
 
+//: The name a response gives its file: the UTF-8 `filename*` when there is one (the ASCII `filename=`
+//: has lost every accented or non-Latin letter), else `filename=`, else "".
+function dispositionName(disposition) {
+  const star = /filename\*\s*=\s*UTF-8''([^;]+)/i.exec(disposition || "");
+  if (star) {
+    try {
+      return decodeURIComponent(star[1].trim());
+    } catch {
+      /* a broken escape: fall back to the plain name */
+    }
+  }
+  return /filename="([^"]+)"/i.exec(disposition || "")?.[1] || "";
+}
+
+//: The three steps of every download: ask, read the name off the header, save the blob. Refusals are thrown to the caller,
+//: which says them where it stands; the response goes back for its other headers.
+async function saveFromApi(path, fallbackName) {
+  const response = await api(path);
+  await saveFile(dispositionName(response.headers.get("Content-Disposition")) || fallbackName, await response.blob());
+  return response;
+}
+
 //: A download from a locked route. `window.open(path)` is a navigation and
 //: sends no `X-Auth-Token` (only `fetch` can), so on any notebook with a
 //: password it opened a tab reading "Locked: unlock first" instead of the
@@ -483,9 +505,7 @@ function blobToBase64(blob) {
 //: real extension; `fallbackName` covers a route that does not.
 async function downloadFromApi(path, fallbackName, unlocked = false) {
   try {
-    const response = await api(path);
-    const disposition = response.headers.get("Content-Disposition") || "";
-    await saveFile(dispositionName(disposition) || fallbackName, await response.blob());
+    await saveFromApi(path, fallbackName);
   } catch (error) {
     //: A locked private note answers 409 "Unlock first." (INBOX 1437): ask for
     //: the password through the usual prompt, then download once.

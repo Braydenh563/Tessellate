@@ -443,18 +443,6 @@ function calloutKindOf(raw) {
   return null;
 }
 
-//: A callout's first line with its kind and fold flag changed and nothing
-//: else: the quote marker, the title and anything after them stay exactly as
-//: written. `fold` is "" (always open), "-" (folded) or "+" (foldable, open).
-//: A line with no `[!kind]` marker comes back unchanged.
-function calloutRewriteHead(line, kind, fold = "") {
-  const next = String(line).replace(/\[![\w-]+\][-+]?/, `[!${kind}]${fold}`);
-  //: The "/" menu titles a callout with its kind's own name: that title goes with the kind, one that was typed stays.
-  const [, was, title] = /\[!([\w-]+)\][-+]?\s*(.*?)\s*$/.exec(String(line)) || [];
-  const own = was && CALLOUT_KINDS[calloutKindOf(was)]?.label;
-  return own && title === own && CALLOUT_KINDS[kind] ? next.replace(/\S.*$/, (rest) => rest.slice(0, rest.lastIndexOf(own)) + CALLOUT_KINDS[kind].label) : next;
-}
-
 //: **Letters in order, anywhere** (the "/" menu's search). Returns the
 //: indexes of the label's characters that matched, for the highlight, or null.
 //: Greedy from the left, which is what a reader scanning the label expects to
@@ -472,13 +460,6 @@ function editorFuzzyMatch(label, query) {
     from = at + 1;
   }
   return hits;
-}
-
-//: What an empty callout body says until something is written in it.
-function calloutHint(kind) {
-  const own = { "todo": "Write the task", toggle: "Write what folds away", success: "Write what worked", failure: "Write what failed" };
-  const meta = CALLOUT_KINDS[kind];
-  return own[kind] || `Write the ${meta ? meta.label.toLowerCase() : "note"}`;
 }
 
 //: A fold written as HTML, the way GitHub and most exports write one, as the lines of the toggle it is (L-documents-3280):

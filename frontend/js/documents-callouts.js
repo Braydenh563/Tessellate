@@ -105,9 +105,21 @@
     return docSurface();
   }
 
+  //: A callout's first line with its kind and fold flag changed and nothing
+  //: else: the quote marker, the title and anything after them stay exactly as
+  //: written. `fold` is "" (always open), "-" (folded) or "+" (foldable, open).
+  //: A line with no `[!kind]` marker comes back unchanged.
+  function calloutRewriteHead(line, kind, fold = "") {
+    const next = String(line).replace(/\[![\w-]+\][-+]?/, `[!${kind}]${fold}`);
+    //: The "/" menu titles a callout with its kind's own name: that title goes with the kind, one that was typed stays.
+    const [, was, title] = /\[!([\w-]+)\][-+]?\s*(.*?)\s*$/.exec(String(line)) || [];
+    const own = was && CALLOUT_KINDS[calloutKindOf(was)]?.label;
+    return own && title === own && CALLOUT_KINDS[kind] ? next.replace(/\S.*$/, (rest) => rest.slice(0, rest.lastIndexOf(own)) + CALLOUT_KINDS[kind].label) : next;
+  }
+
   function docSetCalloutHead(at, kind, fold, view = null) {
     const box = docCalloutSurface(view);
-    if (!box || typeof calloutRewriteHead !== "function") return;
+    if (!box) return;
     const line = box.lineAt(Math.max(0, at));
     const next = calloutRewriteHead(line.text, kind, fold);
     if (next === line.text) return;
