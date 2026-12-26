@@ -28,28 +28,24 @@ def _third_s(verb: str) -> str:
     return f"{verb[:-1]}ies" if re.search(r"[^aeiou]y$", verb) else f"{verb}s"
 
 
+#: every form of a helper -> the word it is a form of; the past of "be" apart
+_HELPER = {"am": "be", "is": "be", "are": "be", "was": "was", "were": "was", "have": "have", "has": "have", "do": "do", "does": "do"}
+_UNMOVED = frozenset("can could will would should may might must did had can't won't didn't couldn't wouldn't".split())
+
+
 def _agreed(verb: str, to: str) -> str:
     """`verb` as it goes with the new subject `to`."""
     low = verb.lower()
-    kind = "first" if to == "first" else "one" if to in _SINGULAR else "other"
-    be, was, has, does = _BE[kind]
-    if low in ("am", "is", "are"):
-        return be
-    if low in ("was", "were"):
-        return was
-    if low in ("have", "has"):
-        return has
-    if low in ("do", "does"):
-        return does
-    if low in ("don't", "doesn't", "haven't", "hasn't", "aren't", "isn't", "wasn't", "weren't"):
+    forms = dict(zip(("be", "was", "have", "do"), _BE["first" if to == "first" else "one" if to in _SINGULAR else "other"]))
+    if low in _HELPER:
+        return forms[_HELPER[low]]
+    if low.endswith("n't") and low not in _UNMOVED:
         stem = low[:-3]
-        return f"{_agreed(stem, to)}n't" if not (to == "first" and stem in ("is", "are")) else "am not"
-    if low in ("can", "could", "will", "would", "should", "may", "might", "must", "did", "had", "can't", "won't", "didn't", "couldn't", "wouldn't"):
-        return verb
-    stem = base._base(low)  # noqa: SLF001
+        return "am not" if to == "first" and stem in ("is", "are") else f"{_agreed(stem, to)}n't"
+    stem = "" if low in _UNMOVED else base._base(low)  # noqa: SLF001
     if not stem:
         return verb
-    if kind == "one":
+    if to in _SINGULAR:
         return _third_s(stem) if low == stem else verb
     return stem if low != stem and low == _third_s(stem) else verb
 
@@ -149,24 +145,29 @@ def _participle(past: str, stem: str) -> str:
     return next((p for lemma, _pasts, p in factgraph._IRREGULAR if lemma == stem), past)  # noqa: SLF001
 
 
+_DOES = rf"(?P<who>{_NP}) (?P<verb>[a-z]+) (?P<what>(?:the|a|an|my|our|his|her|their|your|this|that) (?:[\w-]+ )??[\w-]+)(?P<rest>[^.!?]*)[.!?]?$"
+
+
+def _turned_round(sentence: str) -> str:
+    """"The dog chased the cat" as "The cat was chased by the dog"; a sentence of another shape as it was."""
+    found = re.match(_DOES, sentence, re.I)
+    if not found:
+        return sentence
+    verb = found["verb"].lower()
+    past = _present_of(verb)
+    stem = past or base._base(verb)  # noqa: SLF001
+    if not stem:
+        return sentence
+    what, who = found["what"], found["who"]
+    last = what.split()[-1]
+    many = last.endswith("s") and not last.endswith("ss")
+    be = ("were" if many else "was") if past else ("are" if many else "is")
+    who = _SWAP.get(who.lower(), who if who[:1].isupper() and " " not in who and who.lower() not in ("the", "a") else base._mid(who))  # noqa: SLF001
+    return f"{what[0].upper()}{what[1:]} {be} {_participle(base.past_of(stem), stem)} by {who}{found['rest']}."
+
+
 def passive(request) -> str:  # noqa: ANN001
-    out = []
-    for sentence in re.split(r"(?<=[.!?])\s+", request.given.strip()):
-        found = re.match(rf"(?P<who>{_NP}) (?P<verb>[a-z]+) (?P<what>(?:the|a|an|my|our|his|her|their|your|this|that) (?:[\w-]+ )??[\w-]+)(?P<rest>[^.!?]*)[.!?]?$", sentence, re.I)
-        verb = found["verb"].lower() if found else ""
-        past_stem = _present_of(verb) if found else ""
-        now_stem = base._base(verb) if found and not past_stem else ""  # noqa: SLF001
-        stem = past_stem or now_stem
-        if not stem:
-            out.append(sentence)
-            continue
-        what = found["what"]
-        many = what.split()[-1].endswith("s") and not what.split()[-1].endswith("ss")
-        be = ("were" if many else "was") if past_stem else ("are" if many else "is")
-        who = found["who"]
-        who = _SWAP.get(who.lower(), who if who[:1].isupper() and " " not in who and who.lower() not in ("the", "a") else base._mid(who))  # noqa: SLF001
-        out.append(f"{what[0].upper()}{what[1:]} {be} {_participle(base.past_of(stem), stem)} by {who}{found['rest']}.")
-    made = " ".join(out)
+    made = " ".join(_turned_round(s) for s in re.split(r"(?<=[.!?])\s+", request.given.strip()))
     return made if made != request.given.strip() else "I can turn a plain “someone did something” sentence round, and this one is not that shape, so I left it:\n\n" + request.given
 
 

@@ -394,42 +394,7 @@ def _appointment(ask: Ask) -> Letter:
     return Letter("Appointment request", body, "Kind regards", "Hello")
 
 
-def _wedding_toast(ask: Ask) -> Letter | None:
-    """A toast to a couple by name; about 100 words, under a minute aloud."""
-    if not ask.has(r"\bwedding\b|\bmarry"):
-        return None
-    one, other = ask.find(r"\b(?:called|named) ([a-z]\w+)"), ask.find(r"\b(?:marrying|and) ((?-i:[A-Z])\w+)|\bmarrying \w+") or ask.find(r"\bmarrying (\w+)")
-    if not one or not other:
-        return None
-    one, other, kin = upper_first(one), upper_first(other), relation(ask)
-    best = f", and {one} is the best {kin} I could have asked for" if kin in ("sister", "brother", "friend", "best friend") else ""
-    body = [
-        f"For anyone I haven't met, I'm [your name]. I've known {one} for [how long]{best}.",
-        f"What I'd like you to know about {one} is [one quality], and I knew {other} was the right one when [a short true moment].",
-        f"{other}, welcome. {one}, I've never seen you happier, and nobody deserves it more.",
-        f"Please raise your glasses to a long life, a loud kitchen and plenty of laughing. To {one} and {other}.",
-    ]
-    return Letter("", body, "", "Good evening, everyone", "That is about 100 words, so under a minute aloud. Give me the moment and I'll fit it in.")
-
-
-def _eulogy(ask: Ask) -> Letter:
-    """Words for a funeral: who they were, what they loved, one story, thanks. The story is only ever theirs to give."""
-    kin = relation(ask)
-    who = f"my {kin}" if kin else name_of(ask) or "[name]"
-    loved = ask.find(r"\b(?:she|he|they|who) (?:really |always )?(?:loved?|liked|enjoyed|adored) ([\w' ,-]{3,60}?)(?=$|[.])")
-    body = [
-        f"Thank you all for coming today. I'm [your name], and I'm here to say a few words about {who}.",
-        (f"If you knew {who}, you knew about {loved}. " if loved else f"If you knew {who}, you knew about [what they loved]. ") + "It wasn't only something to do; it was how they looked after people.",
-        "The day I keep going back to is [one small, true story: where you were, what they said, what made you laugh].",
-        "What they leave us is [something they taught you, or a saying of theirs]. I'll hear it for the rest of my life.",
-        f"We'll miss you every ordinary day. Thank you for all of it, {kin.capitalize() if kin else who}.",
-    ]
-    return Letter("", body, "", "Good morning, everyone", "That is about two minutes read slowly. Tell me the story in a line or two and I'll fit it in. Print it large, and ask someone to stand by who can finish it for you.")
-
-
 def _speech(ask: Ask) -> Letter:
-    if (toast := _wedding_toast(ask)) is not None:
-        return toast
     who = re.sub(r"(?i)^(?:an? |the )?(?:retirement|wedding|birthday|farewell|party|leaving do)$", "", ask.find(r"\bfor (?:my |an? |the )?([\w' ]{2,30}?)(?= at\b| on\b|$|[,.])")) or "[name]"
     who = re.sub(r"(?i)'?s? (?:\d+(?:st|nd|rd|th)(?: birthday)?|birthday|wedding|retirement|farewell)$", "", who)
     who = f"[{who.lower()}'s name]" if who.lower().split()[-1] in _RELATIONS else upper_first(who)
@@ -871,7 +836,6 @@ _KINDS = (
     (r"\bout[- ]of[- ]office\b|\baway message\b|\bauto[- ]?reply\b", _away),
     (r"\bcancel", _cancel),
     (r"\bappointment\b", _appointment),
-    (r"\beulogy\b|\bfuneral\b", _eulogy),
     (r"\bspeech\b|\btoast\b", _speech),
     (r"\bnotice\b.*\b(?:mov(?:ing|e) out|leaving|vacat)|\bmoving out\b|\bend (?:my|the|our) (?:lease|tenancy)\b", _moving_out),
     (r"\bthank[- ]?you (?:card|note|message|email|letter)\b", _thanks),

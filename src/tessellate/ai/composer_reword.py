@@ -351,6 +351,24 @@ def _asked(text: str, hurry: bool) -> str:
     return _stop(text)
 
 
+_HEDGES = re.compile(
+    r"\b(?:sorry(?: to (?:bother|ask)(?: you)?)?,? but|i'?m no expert,? but|i was (?:just )?wondering (?:if|whether)|i (?:just )?(?:think|feel like|feel that|guess|suppose|believe|reckon)(?: that)?(?=\s)|"
+    r"in my opinion|if that makes sense|if you (?:want|like|don'?t mind|think so)|if that(?:'s| is) ok(?:ay)?|if possible|maybe|perhaps|possibly|probably|kind of|sort of|just|a (?:little )?bit|hopefully|somewhat)\b,?\s*", re.I)
+
+
+def confident(text: str) -> str:
+    made = _HEDGES.sub("", text.replace("’", "'"))
+    made = re.sub(r"(?i)^\s*(?:you (?:could|can|would|might) )(send|share|call|check|help|reply|let|tell|give|review|confirm)\b([^.?!]*)\?", r"please \1\2.", made)
+    if made != text:
+        made = re.sub(r"\b(I|we|you|they|he|she|it) (?:could|might|may)(?= (?:be|have)\b)", r"\1 would", made, flags=re.I)
+        made = re.sub(r"\b(we|i|you|they|it) (?:could|might|may)\b", r"\1 can", made, flags=re.I)
+        made = re.sub(r"\bmight want to\b", "should", made, flags=re.I)
+    made = re.sub(r"\bi would like to\b", "I want to", made, flags=re.I)
+    made = re.sub(r"\s+([,.;:!?])", r"\1", " ".join(made.split()))
+    made = re.sub(r",(?=[.!?]|$)", "", made).strip(" ,")
+    return _stop(_cap(re.sub(r"\bi\b", "I", made)))
+
+
 _FRIENDLY = (("I am", "I'm"), ("it is", "it's"), ("cannot", "can't"), ("do not", "don't"), ("does not", "doesn't"), ("we are", "we're"), ("you are", "you're"), ("will not", "won't"), ("I will", "I'll"), ("we will", "we'll"), ("I have", "I've"), ("is not", "isn't"),
              ("Dear", "Hi"), ("regarding", "about"), ("assist", "help"), ("inform", "tell"), ("require", "need"), ("purchase", "buy"), ("Kind regards", "Thanks"), ("Yours sincerely", "Thanks"), ("therefore", "so"), ("however", "but"))
 
@@ -537,20 +555,8 @@ def simply(text: str) -> str:
 
 
 def _passes() -> tuple:
-    from tessellate.ai import composer_reword_person as person
-    from tessellate.ai import composer_reword_tone as tone
 
     return (
-        (r"\b(?:british|american|uk|us|australian)(?: english)? spell\w*|\b(?:british|american|uk|australian) english\b", person.spelling),
-        (r"\b(?:first|second|third)[- ]person\b", person.person),
-        (r"\bfuture tense\b|\bin(?:to)? the future\b", person.future),
-        (r"\bpresent tense\b|\bin(?:to)? the present\b", person.present),
-        (r"\bactive voice\b|\b(?:make|turn|change)\b.{0,20}\bactive\b", person.active),
-        (r"\bpassive\b", person.passive),
-        (r"\btweet\b|\b(?:under|within|fewer than|less than|max(?:imum)?(?: of)?) \d{2,4} (?:characters|chars)\b", tone.tweet),
-        (r"\bparagraph\b|\binto prose\b", tone.paragraph),
-        (r"\bchild(?:ren)?\b|\bkids?\b|\b\d{1,2}[- ]year[- ]olds?\b", tone.for_a_child),
-        (r"\bexcit(?:ed|ement)\b|\benthusias\w+|\bthrilled\b|\bupbeat\b", tone.excited),
         (r"\bcapitali[sz]|\bcapital letters? (?:where|properly|right)|\bsentence case\b", lambda r: _capitalised(r.given)),
         (r"\bpolite|\bnicer?\b|\bkinder\b|\bless (?:rude|harsh|blunt|angry|aggressive)\b|\bsoft(?:er|en)\b|\bgentl(?:er|y)\b", lambda r: polite(_tidied(r.given))),
         (r"\b(?:into|as|to) a question\b", _asked_as),
@@ -559,7 +565,7 @@ def _passes() -> tuple:
         (r"\bfunn(?:y|ier)\b|\bhumou?rous\b|\bwitt(?:y|ier)\b", _funnier),
         (r"\b(?:persuasive|convincing|compelling)\b", lambda r: _persuasive(_tidied(r.given))),
         (r"\b(?:exciting|lively|livelier|punchier|punchy|catchy|catchier|funnier|funny|engaging|interesting|vivid|creative)\b", _livelier),
-        (r"\bconfident|\bassertive|\bstronger\b|\bless (?:hesitant|unsure)\b", lambda r: tone.confident(_tidied(r.given))),
+        (r"\bconfident|\bassertive|\bstronger\b|\bless (?:hesitant|unsure)\b", lambda r: confident(_tidied(r.given))),
         (r"\b(?:friendl(?:y|ier)|warmer)\b", lambda r: casual(_eased(_tidied(r.given)))),
         (r"\bpast tense\b|\bin the past\b", lambda r: _stop(_cap(re.sub(r"\bi\b", "I", to_past(r.given))))),
         (r"\b(?:casual|friendl(?:y|ier)|informal|relaxed|warmer|less formal)\b", lambda r: casual(_tidied(r.given))),
@@ -738,13 +744,9 @@ _CLAIM = re.compile(r"^(?P<who>we|you|i|they|\w+(?: \w+){0,3}) (?P<verb>should|n
 
 def _persuasive(text: str) -> str:
     """A claim and its reason in the order that wins people: the trouble, the ask, what it costs to wait. No figure is made up."""
-    from tessellate.ai.composer_reword_tone import confident
-
     found = _CLAIM.match(text.strip())
     if not found:
-        from tessellate.ai.composer_reword_tone import confident
-
-    return f"{_stop(_cap(confident(text)))}\n\nTo win people over, open with the problem they already feel, give one reason with a number you can back up, and end on one small thing to say yes to. Give me the reason in the form “we should … because …” and I'll build it."
+        return f"{_stop(_cap(confident(text)))}\n\nTo win people over, open with the problem they already feel, give one reason with a number you can back up, and end on one small thing to say yes to. Give me the reason in the form “we should … because …” and I'll build it."
     why, deed, who = found["why"].strip(), found["deed"].strip(), found["who"]
     return (f"Right now, {why[:1].lower() if not why.startswith('I ') else 'I'}{why[1:]}, and that costs us a little every day. {_cap(who)} should {deed} so that stops. Every week we wait, we pay for the problem again, so let's decide now.\n\n"
             "If you have a figure, such as the hours or money lost, put it straight after the first sentence: it will do more than any wording.")
@@ -793,6 +795,11 @@ def _given_after(request: Request) -> str:
     return found[1].strip() if found else ""
 
 
+def asked_of(request: Request) -> str:
+    """The asking without the text it brought: the reader takes "for a child of 8" off `low`, so the typed words are read."""
+    return " ".join(request.raw.lower().replace(request.given.lower(), " ").split())
+
+
 def answer(request: Request) -> str | None:
     from dataclasses import replace
 
@@ -804,7 +811,7 @@ def answer(request: Request) -> str | None:
     if len(given) < 3 or len(given) > 20000:
         return None
     request = replace(request, given=given)
-    asked = " ".join(request.raw.lower().replace(request.given.lower(), " ").split())
+    asked = asked_of(request)
     for pattern, change in _passes():
         if re.search(pattern, asked, re.I):
             made = change(request).strip()
