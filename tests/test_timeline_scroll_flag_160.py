@@ -35,11 +35,11 @@ def test_a_row_passed_by_a_scroll_finishes_its_ease_at_once():
 def test_no_rule_asks_a_has_before_a_sibling():
     # One `a:has(...) ~ b` anywhere makes a change inside any element that has a `:has()` rule restyle every sibling
     # after it: a note card hovered during a scroll restyled the whole list below it (Notes, 12 wheel ticks at 4x CPU:
-    # 1,010 ms of style, 640 with this rule's class and no scroll flag). Say it with a class.
+    # 1,160 ms of style, 553 with this rule's class and no scroll flag, medians of three runs in turn). Say it with a class.
     # `+` reaches one sibling, and is left alone.
     for path in sorted((ROOT / "frontend/css").glob("*.css")):
         css = re.sub(r"/\*.*?\*/", "", path.read_text(encoding="utf-8"), flags=re.S)
-        for rule in re.findall(r"([^{}]*:has\([^{}]*)\{", css):
+        for rule in re.findall(r"(?:(?<=[{}])|\A)([^{}]*:has\([^{}]*)\{", css):
             assert not re.search(r":has\((?:[^()]|\([^()]*\))*\)\S*\s*~", rule), f"{path.name}: {rule.strip()[:120]}"
 
 

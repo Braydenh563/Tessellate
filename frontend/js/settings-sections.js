@@ -76,6 +76,14 @@
     if (name) sectionAhead.rests = setTimeout(sectionAhead, 40, name);
   });
 
+  //: The sections that are one draw and nothing else.
+  const SECTION_DRAWS = {
+    general: () => renderPrefs.regions(),
+    websearch: () => renderWebSearch(),
+    skills: () => renderSkillSettings(),
+    templates: () => renderTemplateSettings(),
+  };
+
   //: What each section draws when it is shown: split out of showSettingsSection (L-world-class-914), with the
   //: Settings window's other lazy code, so a section opened from a boot file is drawn after settingsControls is in.
   //: `filling`: for a section `renderPrefs` fills, that work, or only the answer it will need when the section is read ahead.
@@ -96,12 +104,9 @@
     if (name === "logs") renderLogs();
     const read = filling && filling.catch(() => {});
     if (read) comes(read);
-    if (name === "general") comes(renderPrefs.regions());
-    if (name === "websearch") comes(renderWebSearch());
+    if (SECTION_DRAWS[name]) comes(SECTION_DRAWS[name]());
     //: Personas draws from the read above, not a second GET of the same document (INBOX 1696 f).
     if (name === "personas") comes(renderPersonas(read));
-    if (name === "skills") comes(renderSkillSettings());
-    if (name === "templates") comes(renderTemplateSettings());
     if (name === "tools") {
       comes(renderToolSettings());
       //: `#pref-mcp-writes` sits in Tools and was filled only by
