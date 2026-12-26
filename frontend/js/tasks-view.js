@@ -649,7 +649,9 @@
     const seq = ++tasksView.seq;
     let reply;
     try {
-      reply = await apiJson("/note-tasks", { silent: true });
+      const asked = apiJson("/note-tasks", { silent: true });
+      showSkeletons(list, 3, "div", asked);
+      reply = await asked;
     } catch {
       surfaceFailed(list, "your tasks", () => loadTasks());
       return;

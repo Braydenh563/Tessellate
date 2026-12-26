@@ -102,12 +102,26 @@
     "account-facts": [{ h: 39, n: 5 }, { h: 39, n: 5 }],
     "persona-list": [{ h: 101 }, { h: 109 }],
     "skill-list": [{ h: 65, n: 6 }, { h: 118 }],
+    "timeline-table-loading": [{ h: 36, gap: 1 }, { h: 36, gap: 1 }],
+    "timeline-calendar-loading": [{ h: 0, n: 1 }, { h: 0, n: 1 }],
+    "timeline-cal-loading": [{ h: 0, n: 1 }, { h: 0, n: 1 }],
+    "timeline-feed": [{ h: 99, x: 6, y: 6, gap: 1 }, { h: 99, x: 6, y: 6, gap: 1 }],
+    "reminder-groups": [{ head: 18, h: 59, y: 26 }, { head: 18, h: 59, y: 26 }],
+    "tasks-list": [{ h: 137, gap: 8 }, { h: 153, gap: 8 }],
+    "questions-list": [{ h: 90, gap: 8 }, { h: 90, gap: 8 }],
+    "promises-sides": [{ h: 165, min: 450, gap: 13 }, { h: 237, gap: 13 }],
+    "log-list": [{ h: 44, x: 8, y: 8 }, { h: 98, x: 8, y: 8 }],
+    "chat-suggest": [{ h: 38, w: 584, min: 240, gap: 8, x: 4, y: 4 }, { h: 44, w: 320, gap: 6, x: 4, y: 4 }],
+    "tool-list": [{ h: 39, gap: 4 }, { h: 53, gap: 4 }],
+    "backup-list": [{ h: 96, n: 1 }, { h: 185, n: 1 }],
+    "privacy-switches": [{ head: 61, h: 39, y: 61 }, { head: 109, h: 39, y: 109 }],
   };
   window.skeletonGuess = (list, count) => {
     const shape = ROW_SHAPES[list.id]?.[innerWidth < 600 ? 1 : 0];
     //: An empty list is not displayed (`:empty`), so a stand-in child gives it its width for the reading.
     const stand = !list.firstChild && list.appendChild(document.createElement("li"));
-    const wide = list.clientWidth;
+    //: A list as wide as what is in it (the chat's suggestions, centred) has no width of its own yet: `w`.
+    const wide = shape?.w ? Math.min(shape.w, list.parentElement.clientWidth) : list.clientWidth;
     if (stand) stand.remove();
     //: A list view of the Library's cards is another shape, and a list not laid out has no width to share.
     if (!shape || !wide || (innerWidth >= 600 && /^library-(grid|docs-list|boards-grid)$/.test(list.id) && window.libraryView?.() === "list")) return null;

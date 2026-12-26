@@ -116,6 +116,14 @@ const FIRST = [
   ["contacts-list", "switchTab('library'); setTimeout(() => document.querySelector('#library-subtab-contacts').click(), 700)"],
   ["library-boards-grid", "switchTab('library'); setTimeout(() => document.querySelector('#library-subtab-boards').click(), 700)"],
   ["persona-list", "openSettingsModal('personas')"],
+  ["reminder-groups", "switchTab('reminders')", 0, true],
+  ["tasks-list", "switchTab('notes'); setTimeout(() => document.querySelector('#tab-notes [data-section=\"tasks\"]').click(), 700)", 0, true],
+  ["log-list", "openSettingsModal('logs')", 0, true],
+  ["chat-suggest", "switchTab('chat')", 0, true],
+  ["tool-list", "openSettingsModal('tools')", 0, true],
+  ["privacy-switches", "openSettingsModal('privacy')", 0, true],
+  ["backup-list", "openSettingsModal('data')", 0, true],
+  ["timeline-feed", "switchTab('timeline')", 1440, true], //: a phone opens the Timeline on another view
 ];
 
 for (const width of [1440, 390]) test.describe(`at ${width}`, () => {
@@ -124,6 +132,8 @@ for (const width of [1440, 390]) test.describe(`at ${width}`, () => {
     test.setTimeout(300_000);
     await openApp(page);
     for (let i = 1; i <= 3; i += 1) {
+      await api(page, "/reminders", { method: "POST", body: JSON.stringify({ text: `Due ${i}`, due_at: `2031-02-0${i}T09:00:00` }) });
+      await api(page, "/entries", { method: "POST", body: JSON.stringify({ content: `Jobs ${i}\n- [ ] one thing` }) });
       await api(page, "/goals", { method: "POST", body: JSON.stringify({ title: `Goal ${i}`, items: [{ text: "First step" }] }) });
       await api(page, "/documents", { method: "POST", body: JSON.stringify({ title: `Document ${i}`, content: "Some words here." }) });
       await api(page, "/bookmarks", { method: "POST", body: JSON.stringify({ url: `https://example.org/${width}/${i}`, title: `First ${i}` }) });
@@ -136,18 +146,21 @@ for (const width of [1440, 390]) test.describe(`at ${width}`, () => {
     const waiting = [];
     await page.route("**/*", (route) => (holding && !ASSET.test(route.request().url()) && route.request().resourceType() !== "document" ? waiting.push(route) : route.fallback()));
     const faults = [];
-    for (const [id, press] of FIRST) {
+    for (const [id, press, only, within] of FIRST) {
+      if (only && only !== width) continue;
       holding = false;
       await page.goto("about:blank");
       await openApp(page, home);
       await page.waitForTimeout(800);
       holding = true;
       await page.evaluate((code) => { setTimeout(() => (0, eval)(code), 0); }, press);
-      const first = () => page.evaluate((list) => {
+      //: `within`: measured from the list's own corner, for one under other lists that come when they come.
+      const first = () => page.evaluate(([list, own]) => {
         const el = [...(document.getElementById(list)?.children || [])].find((c) => c.getBoundingClientRect().height);
         const r = el?.getBoundingClientRect();
-        return r && [el.classList.contains("skeleton"), r.x, r.y, r.width, r.height].map((n) => Math.round(n));
-      }, id);
+        const from = own && r ? el.parentElement.getBoundingClientRect() : { x: 0, y: 0 };
+        return r && [el.classList.contains("skeleton"), r.x - from.x, r.y - from.y, r.width, r.height].map((n) => Math.round(n));
+      }, [id, within]);
       await expect.poll(async () => (await first())?.[0], { message: `${id}: placeholders` }).toBe(1);
       await page.waitForTimeout(2000); //: the tab's own arrival moves what is measured
       const held = await first();
@@ -160,4 +173,24 @@ for (const width of [1440, 390]) test.describe(`at ${width}`, () => {
     }
     expect(faults).toEqual([]);
   });
+});
+
+//: Views whose rows placeholders cannot stand in (a table's `<tr>`s, a month's grid): a block waits where they come.
+test("the Timeline's table and calendar wait with placeholders of their own", async ({ page }) => {
+  await openApp(page);
+  const home = page.url().split("#")[0];
+  let holding = false;
+  const waiting = [];
+  await page.route("**/*", (route) => (holding && /\/timeline/.test(route.request().url()) && !ASSET.test(route.request().url()) ? waiting.push(route) : route.fallback()));
+  for (const [view, holder, least] of [["table", "timeline-table-loading", 36 * 8], ["calendar", "timeline-calendar-loading", 300]]) {
+    holding = false;
+    await page.goto("about:blank");
+    await openApp(page, home);
+    holding = true;
+    await page.evaluate((mode) => { prefs.set("timeline-view", mode); setTimeout(() => switchTab("timeline"), 0); }, view);
+    await expect.poll(() => page.evaluate((id) => [...document.querySelectorAll(`#${id} > .skeleton`)].reduce((sum, el) => sum + el.offsetHeight, 0), holder), { message: view }).toBeGreaterThanOrEqual(least);
+    holding = false;
+    for (const route of waiting.splice(0)) route.fallback().catch(() => {});
+    await expect(page.locator(`#${holder}`)).toHaveCount(0);
+  }
 });
