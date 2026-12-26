@@ -279,7 +279,7 @@ def test_python_input_past_the_box_is_asked_mid_run_and_falls_back_without_the_b
     assert gone[-1][0] == "error" and "Input box" in gone[-1][1]
     none = _run_py("input('Name? ')\n")
     assert none[-1][0] == "error" and "Input box" in none[-1][1]
-    assert "shared ? ask : null" in run_sandbox._PY_WORKER
+    assert "shared ? ask : undefined" in run_sandbox._PY_WORKER  # not null: Pyodide makes that jsnull
     code = _js("documents-code.js")
     #: d4a426d35: the run listener is a handler table now, `input(data) {`, not an `if (data.t ...)` chain.
     assert "  input(data) {" in code and "docRunAsk(String(data.prompt" in code

@@ -7,6 +7,7 @@ below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
 
+- Python: Debug stops on an uncaught error again, with its traceback and variables; every debug run was being taken for a file of tests.
 - Code files: one list now says what runs, what has tests and what can be debugged, and Run, its messages, the Guide and Settings, Packages all read it; a file that cannot run here says what it needs.
 - Lag: with a notice on screen, opening Appearance in Settings no longer lays the page out about thirty times to place the notice (forced layout 900 to 1,580 ms before, 115 to 330 ms after, at four times CPU slowdown).
 - The app no longer goes back to its loading screen by itself when an updated background worker takes over.
