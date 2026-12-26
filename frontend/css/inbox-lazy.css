@@ -181,12 +181,6 @@
 .entity-section-title {
   margin: 0 0 var(--space-2);
 }
-/* "Done lately": one folded line until it is pressed, with a whole row to press. */
-.room-done > summary {
-  cursor: pointer;
-  min-height: var(--target-min);
-  align-content: center;
-}
 .entity-section .inbox-row-title {
   align-self: flex-start;
   min-block-size: var(--target-min);
@@ -297,6 +291,11 @@
 .room .inbox-row-title:hover,
 .room .inbox-row-title:focus-visible {
   text-decoration-color: currentcolor;
+}
+/* Ticked where it stands: struck until the page is next opened. */
+.room .room-tick.is-done .inbox-row-title {
+  color: var(--muted);
+  text-decoration: line-through;
 }
 .room:focus {
   outline: none;
