@@ -6766,6 +6766,14 @@ select {
   padding-inline: var(--space-2) var(--space-1);
 }
 
+/* One line, cut short: a long category's name wrapped to two inside the 24px chip at 390 wide. */
+.entry-meta > .chip.suggested-tag > .suggested-tag-take > .ph-text {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
 .entry-meta > .chip.suggested-tag > .suggested-tag-dismiss {
   position: relative;
   width: 1.5rem;

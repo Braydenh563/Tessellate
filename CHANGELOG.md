@@ -7,6 +7,8 @@ below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
 
+- Capture on a wide window: the button that clears the title stands at the field's end again; a long title ran under it, and the writing box is as wide as the field (it stopped 260px short, or opened in the narrow column at the right).
+- Notes on a phone: a long category offered on a note is cut short on one line; it wrapped to two inside its chip.
 - Companion: your own character follows you to your other browsers (it was never sent), its menu edits it, the builder keeps the figure and Undo in view and leaves out parts the figure cannot wear, and a hat or an umbrella no longer hangs off the screen's edge or counts as empty space.
 - Settings: a search now lands on the exact row and opens the fold it is in, for every section ("companion" opened Themes; some rows were never landed on at all).
 - Settings kept with the app are sent whole or not at all: a value over 400 characters, such as a long custom CSS, was cut short.

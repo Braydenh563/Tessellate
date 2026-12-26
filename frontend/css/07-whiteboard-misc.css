@@ -2314,6 +2314,7 @@ dialog::backdrop {
   height: auto;
   padding: var(--space-4) var(--space-4) var(--space-2);
   padding-right: calc(var(--target-min) + var(--space-3));
+  font-size: var(--text-body);
   font-weight: 600;
 }
 /* The strip belongs to the box below it now, so it drops the card ground and
@@ -16097,6 +16098,8 @@ header#top-bar[data-scrolled="1"],
     grid-template-columns: minmax(0, 1fr) auto;
     align-items: center;
   }
+  .note-composer > .field-clear-anchor,
+  .note-composer > .gutter-wrap,
   #entry-title,
   #entry-content,
   #entry-read {
@@ -16111,9 +16114,6 @@ header#top-bar[data-scrolled="1"],
     margin: 0;
     border: 0;
   }
-}
-.note-composer > #entry-title {
-  font-size: var(--text-body);
 }
 /* Ask: full width while no arrow is up. */
 @media (min-width: 600px) {

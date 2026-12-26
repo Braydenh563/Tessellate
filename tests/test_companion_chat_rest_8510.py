@@ -1,8 +1,8 @@
 """L-general-8510: at rest on Chat the companion covers no message, picture or button, and no edge cuts it.
 
 The owner's picture: Atlas hanging at the top right of the chat, over the end of a sent message, its small picture and the
-"..." menu, its hands and head cut by the top bar's edge. Measured with real boxes by
-Measured (the sweep is in git history, companionchatrest.js) at 1366, 1740 and 390 wide; these hold the parts of it that need no browser.
+"..." menu, its hands and head cut by the top bar's edge. Measured with real boxes
+(the sweep is in git history, companionchatrest.js) at 1366, 1740 and 390 wide; these hold the parts of it that need no browser.
 """
 
 import json
