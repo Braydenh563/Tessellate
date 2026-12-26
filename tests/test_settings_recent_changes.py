@@ -13,12 +13,10 @@ from tests._help_text import help_chat_text
 
 import json
 import re
-import shutil
-import subprocess
 from pathlib import Path
 
-import pytest
 from tests._app_js import index_html_text, frontend_text
+from tests.test_device_sizes import _node
 
 ROOT = Path(__file__).resolve().parents[1]
 JS = ROOT / "frontend" / "js"
@@ -35,14 +33,6 @@ EAGER = _slice(STATUS, "let settingsPrefsLast = null;", "function jobsRunning() 
 #: The noting half (settings-data.js): the diff, the words, the coalescing, the toast.
 NOTING = _slice(DATA, "const SETTINGS_HISTORY_SKIP", "//: Every box's remembered searches")
 LISTED = DATA[DATA.index('// --- Settings, Data: "Recent changes"') :]
-
-
-def _node(script: str) -> str:
-    if shutil.which("node") is None:
-        pytest.skip("node is not installed")
-    result = subprocess.run(["node", "-e", script], capture_output=True, text=True, timeout=30)
-    assert result.returncode == 0, result.stderr
-    return result.stdout.strip()
 
 
 HARNESS = f"""

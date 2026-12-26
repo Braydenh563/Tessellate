@@ -292,7 +292,7 @@
     const early = Number(reminder.alert_minutes) > 0 ? reminder.alert_words || `${nounCount(reminder.alert_minutes, "minute")} before` : "";
     const facts = [
       row.event ? reminderDueText.span(row.from || row.when, row.end) : reminderDueText(row.when),
-      row.repeat ? "A coming time of a repeat. What you change here is its next one and every one after." : "",
+      row.repeat ? "A later repeat. What you change here is its next one and every one after." : "",
       reminder.recurring !== "none" && `Repeats ${reminder.repeat_words || reminder.recurring}`,
       early && `Alert ${early}`,
       reminder.location && `At ${reminder.location}`,

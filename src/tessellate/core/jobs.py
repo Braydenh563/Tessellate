@@ -213,7 +213,7 @@ LABELS: dict[str, str] = {
     #: "Warm: warm the spelling lists" said the kind twice (audit 1030 Y7).
     "warm": "Warming up",
     #: INBOX 696: a "Background job" row says nothing a person can read.
-    "embed-entry": "Updating a note's search vector",
+    "embed-entry": "Getting a note ready for search",
     "bench": "Timing a model",
     "pass": "Running a scheduled pass",
     "tidy-link-reasons": "Naming link reasons",
@@ -1006,7 +1006,7 @@ def cancel_kind(kind: str, name: str = "") -> tuple[bool, str]:
         # log Settings shows; a kind never legitimately holds one.
         safe_kind = kind.replace("\r", "").replace("\n", "")
         logger.warning("couldn't stop the %s job: %s", safe_kind, exc, exc_info=True)
-        return False, "Couldn't stop that job, see Settings, Logs."
+        return False, "Couldn't stop that job. See Settings, Logs."
 
 
 def stop_all() -> list[str]:

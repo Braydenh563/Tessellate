@@ -137,7 +137,8 @@ function renderStatusBar() {
       //: The first task's name is already the label, and the label is part
       //: of the accessible name, so the title carries only what it adds
       //: (HR10: "running: X: X"): its detail, then the ones behind it.
-      title: [[task.detail, ...backgroundTasks.slice(1).map((t) => `${t.label}${t.detail ? `, ${t.detail}` : ""}`)].filter(Boolean).join("\n"), "Click to open Activity"].filter(Boolean).join("\n\n"),
+      title: [[task.detail, ...backgroundTasks.slice(1).map((t) => `${t.label}${t.detail ? `, ${t.detail}` : ""}`)].filter(Boolean).join("\n"),
+        "Press to open Activity"].filter(Boolean).join("\n\n"),
     });
   }
 
@@ -223,7 +224,7 @@ function renderChatModeSeg() {
     agentButton.setAttribute("aria-disabled", gated);
     agentButton.classList.toggle("ai-unavailable", gated);
     agentButton.title = gated
-      ? "Needs a model or the Needle extra"
+      ? "Needs a model or the Needle package"
       : engine
         ? "Agent: the app's own tools only"
         : agentButton.dataset.enabledTitle;
@@ -412,8 +413,7 @@ async function refreshModelStatus() {
   //: the ⋯ sheet said "Models aren't available yet" and a picker in a
   //: surface had nothing to show. The poll already carries them.
   if (modelStatus && Array.isArray(modelStatus.feature_models)) {
-    featureModelRows = modelStatus.feature_models;
-    featureModelNames = answeringNames(modelStatus);
+    featureModels.take();
   }
   syncFeatureModelSelects();
   renderAiPill();

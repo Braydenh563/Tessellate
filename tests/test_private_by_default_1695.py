@@ -13,16 +13,9 @@ from sqlalchemy import select
 from tessellate.core import vault
 from tessellate.core.database import EmbeddingRecord, Entry
 
+pytestmark = pytest.mark.usefixtures("open_vault")
+
 SECRET = "the boathouse code is 4715"
-
-
-@pytest.fixture(autouse=True)
-def open_vault(session):
-    vault.close()
-    vault.create(session, "test-passphrase")
-    session.commit()
-    yield
-    vault.close()
 
 
 def _row(session, entry_id):

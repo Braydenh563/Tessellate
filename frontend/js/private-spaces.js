@@ -25,8 +25,8 @@
     const asked = askPasswordPrompt({
       title: "Unlock private spaces",
       message: known?.pin
-        ? "Your vault password or your PIN opens every private space."
-        : "Your vault password opens every private space.",
+        ? "Your password or your PIN opens every private space."
+        : "Your password opens every private space.",
       submitLabel: "Unlock",
       submit: (secret) =>
         apiJson("/private-spaces/unlock", { method: "POST", body: JSON.stringify({ secret }), ownsAuthErrors: true }),
@@ -125,7 +125,7 @@
       const n = (counts?.notes || 0) + (counts?.documents || 0);
       const what = !counts ? "Everything in it is" : n === 1 ? "The 1 item in it is" : `The ${n} items in it are`;
       const ok = await confirmDialog(
-        `Make ${space.name} private?\n\n${what} sealed with your vault password, and stay out of search, the graph, Atlas and exports while it is locked.`,
+        `Make ${space.name} private?\n\n${what} sealed with your password, and stay out of search, the graph, Atlas and exports while it is locked.`,
         { confirmLabel: "Make it private", danger: false }
       );
       if (!ok) return false;
@@ -185,7 +185,7 @@
       const words = document.createElement("span");
       const hint = document.createElement("small");
       hint.className = "muted";
-      hint.textContent = "Sealed with your vault password, hidden until you unlock it.";
+      hint.textContent = "Sealed with your password, hidden until you unlock it.";
       words.append("Private ", hint);
       row.append(input, words);
       $(`${prefix}-error`).before(row);

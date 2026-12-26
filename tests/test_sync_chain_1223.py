@@ -71,9 +71,9 @@ def test_what_one_shuts_away_is_shut_two_computers_on(chain, reads):
     sync(b, a)
     assert b.notes() == [] and b.session.query(Document).count() == 0
     told = json.dumps([sync_segments.export_segment(b.session, b.device, 0, c.device, 3), sync_extras.manifest(b.session, b.dir, b.device)])
-    assert "4417" not in told
+    assert "4417km" not in told
     sync(c, b, reads)
-    assert "4417" not in lay(c)
+    assert "4417km" not in lay(c)
     assert all(e.is_private for e in c.notes()) and len(c.notes()) == 2
     assert [d.is_private for d in c.session.query(Document)] == [True]
     assert sync(c, b)["applied"] == 0

@@ -615,7 +615,7 @@ const DOC_DEBUG_KINDS = new Set(["js", "ts", "py"]);
 //: Why Debug does not start where Run can, in one line.
 const DOC_DEBUG_CANNOT = {
   kind: "Debug steps JavaScript, TypeScript and Python files; this one runs with Run.",
-  isolation: "Debug needs SharedArrayBuffer, and this window is not cross-origin isolated (a webview without the two headers): Run still works.",
+  isolation: "Debug does not work in this window. Run still works.",
 };
 
 //: A stop from the sandbox (D2, D3): the stopped line, its variables, the

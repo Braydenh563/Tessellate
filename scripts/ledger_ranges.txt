@@ -2,8 +2,13 @@
 # A branch adds its rows inside its own range, so two branches never give a new row one id (L-general-3705).
 claude/w-syncprocess-1223 5750
 hub13-w-past 6450
+claude/hub-b-1226 8400
 hub13-w-skel 6500
 hub13-34 6550
 hub13-w-look 6400
 worktree-agent-a8f5fbd081310b08f 6700
+claude/w-deslop-1226 8450
+claude/w-words-1226 8100
+claude/w-words-1226 8600
 agent/roam-sonnet2-1226 7350
+claude/hub-1219-ledger 8500

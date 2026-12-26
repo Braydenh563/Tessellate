@@ -691,7 +691,7 @@ def test_rate_limiting_says_so(client, app_state, monkeypatch):
     monkeypatch.setattr(routes_update.requests, "get", lambda *a, **k: _Answer(403))
     body = client.get("/update/check").json()
     assert body["reason"] == "rate_limited"
-    assert "rate-limiting" in body["message"]
+    assert "limiting how often" in body["message"]
 
 
 def test_check_finds_an_update_and_reports_the_windows_asset(client, app_state, monkeypatch):

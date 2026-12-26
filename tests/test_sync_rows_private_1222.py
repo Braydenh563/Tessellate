@@ -21,8 +21,8 @@ from tessellate.repo import bookmarks, reminders as repo
 def test_a_reminder_and_a_link_shut_away_leave_the_other_computer_and_come_back(keyed):  # noqa: F811
     a, b, sync, keys = keyed
     about = note(a, "the note", 1)
-    remind(a, "locker 4417", entry_id=about.id), remind(a, "alone 4417")
-    link = save(a, "https://example.org/4417", title="4417")
+    remind(a, "locker 4417km", entry_id=about.id), remind(a, "alone 4417km")
+    link = save(a, "https://example.org/4417km", title="4417km")
     sync(b)
     assert len(reminders(b)) == 2 and len(titles(b)) == 1
     keys.at(a)
@@ -32,7 +32,7 @@ def test_a_reminder_and_a_link_shut_away_leave_the_other_computer_and_come_back(
     moving_things.to_space(a.session, "vault", "reminder", [alone.id])
     a.session.commit()
     done = sync(b)
-    assert done["error"] == "" and "4417" not in lay(b)
+    assert done["error"] == "" and "4417km" not in lay(b)
     sync(a), sync(b)
     assert len(reminders(a)) == 2 and len(titles(a)) == 1, "given up there, it is not deleted here"
     keys.at(a)
@@ -42,12 +42,12 @@ def test_a_reminder_and_a_link_shut_away_leave_the_other_computer_and_come_back(
     moving_things.to_space(a.session, "default", "bookmark", [link.id])
     a.session.commit()
     sync(b), sync(b)
-    assert [r.text for r in reminders(b)] == ["locker 4417"] and titles(b) == ["4417"]
+    assert [r.text for r in reminders(b)] == ["locker 4417km"] and titles(b) == ["4417km"]
 
 
 def test_the_other_computers_own_reminder_goes_too_and_returns(keyed):  # noqa: F811
     a, b, sync, keys = keyed
-    remind(b, "locker 4417")
+    remind(b, "locker 4417km")
     sync(a), sync(b)
     keys.at(a)
     space(a, "Vault", is_private=True)
@@ -55,14 +55,14 @@ def test_the_other_computers_own_reminder_goes_too_and_returns(keyed):  # noqa: 
     moving_things.to_space(a.session, "vault", "reminder", [row.id])
     a.session.commit()
     sync(b)
-    assert reminders(b) == [] and "4417" not in lay(b)
+    assert reminders(b) == [] and "4417km" not in lay(b)
     sync(a)
     keys.at(a)
     moving_things.to_space(a.session, "default", "reminder", [row.id])
     a.session.commit()
     for _ in range(2):
         sync(b), sync(a)
-    assert [r.text for r in reminders(b)] == [r.text for r in reminders(a)] == ["locker 4417"]
+    assert [r.text for r in reminders(b)] == [r.text for r in reminders(a)] == ["locker 4417km"]
 
 
 def test_a_link_changed_there_since_stays_and_says_so_once(keyed):  # noqa: F811
@@ -80,16 +80,16 @@ def test_a_link_changed_there_since_stays_and_says_so_once(keyed):  # noqa: F811
 
 def test_through_a_folder_too(two):  # noqa: F811
     a, b, folder = two
-    link = save(a, "https://example.org/4417", title="4417")
+    link = save(a, "https://example.org/4417km", title="4417km")
     settle(a, b, folder)
-    assert titles(b) == ["4417"]
+    assert titles(b) == ["4417km"]
     vault.set_key(crypto.new_dek())
     space(a, "Vault", is_private=True)
     moving_things.to_space(a.session, "vault", "bookmark", [link.id])
     a.session.commit()
     vault.close()
     settle(a, b, folder)
-    assert titles(b) == [] and "4417" not in lay(b)
+    assert titles(b) == [] and "4417km" not in lay(b)
 
 
 def test_a_reminder_deleted_for_good_before_a_sync_goes_there_too(pair):  # noqa: F811

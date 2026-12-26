@@ -134,7 +134,7 @@ def _refusal(exc: ValidationError) -> str:
 def check_config(text: str) -> dict:
     """The file's text as a clean configuration, or a 422 that says which part is wrong."""
     if len(text) > MAX_CONFIG_CHARS:
-        raise HTTPException(status_code=413, detail="That configuration file is larger than 100 KB, which is more than a configuration needs.")
+        raise HTTPException(status_code=413, detail=f"That configuration file is larger than {MAX_CONFIG_CHARS // 1000} KB, which is more than a configuration needs.")
     try:
         raw = json.loads(text)
     except ValueError as exc:

@@ -677,7 +677,7 @@ def _refuse_unwritable(items: list[ContentItem], documents: dict[int, Document])
     if stale:
         raise HTTPException(
             status_code=409,
-            detail=f"{len(stale)} of these documents changed since; nothing was written.",
+            detail=f"{len(stale)} of these documents changed since, so nothing was written.",
         )
 
 
@@ -717,7 +717,7 @@ def import_document(
                 size += len(chunk)
                 if size > MAX_IMPORT_BYTES:
                     raise HTTPException(
-                        status_code=413, detail="That file is larger than 50 MB."
+                        status_code=413, detail=f"That file is larger than {MAX_IMPORT_BYTES // (1024 * 1024)} MB."
                     )
                 out.write(chunk)
         # The scanned-PDF fallback, same as the file viewer's. Importing a

@@ -107,7 +107,7 @@
     else failed("links", "the links to suggest");
     if (!rest) return failed("names", "the names to merge"), failed("types", "the links to type");
     inboxRows("names", rest.merges || [], inboxMergeRow, "No names to merge. Two names for one person or thing show up here.");
-    inboxRows("types", rest.types || [], inboxTypeRow, "No links to type. A link whose sentence says \"for example\" or \"continues\" shows up here.");
+    inboxRows("types", rest.types || [], inboxTypeRow, "No links to type. A link whose sentence says “for example” or “continues” shows up here.");
   }
 
   /** The head: the title, its '?', then the close, as every dialog head. */
@@ -383,7 +383,7 @@
 
   const TENSION_STATUS_TEXT = {
     no_model: "Pairs of notes were not compared this time. Dated changes show under Patterns; a local model also reads pairs, set up in Settings, Models.",
-    no_embeddings: "Semantic search is off, so there is no shortlist of notes to compare. Turn it on in Settings, Models.",
+    no_embeddings: "Search by meaning is off, so there is no shortlist of notes to compare. Turn it on in Settings, Models.",
     too_few_notes: "Not enough notes yet, there is nothing to compare.",
     no_candidates: "No pairs were close enough in subject to be worth reading. Contradictions only show up between notes about the same thing.",
     none_found: "Nothing contradicted itself, as far as this pass could tell.",
@@ -404,7 +404,7 @@
     run.addEventListener("click", async () => {
       run.disabled = true;
       results.replaceChildren();
-      setLabel(status, "ph:spin Reading your notes… this runs on your machine and can take a minute.");
+      setLabel(status, "ph:spin Reading your notes… this runs on your computer and can take a minute.");
       const body = await apiJson("/entries/tensions", { silent: true }).catch(() => null);
       run.disabled = false;
       if (!body) {
@@ -578,7 +578,7 @@
         if (result.updated) parts.push(`marked ${result.updated}`);
         if (result.rewritten) parts.push(`wrote a real reason for ${result.rewritten}`);
         if (parts.length) toast(`Links: ${parts.join(", ")}.`);
-        else if (result.ai_unavailable) toast("Marked what I could, Atlas isn't running, so none could be put into words yet.", "info");
+        else if (result.ai_unavailable) toast("Marked what I could. Atlas isn't running, so no reasons could be written yet.", "info");
         else toast("Every link already has a reason.");
       },
     };
@@ -631,11 +631,11 @@
     //: typed reason and the learning go with each as they would one by one.
     const sureCount = suggestions.filter((s) => (s.confidence ?? s.similarity ?? 0) >= LINK_ALL_AT).length;
     const linkSure = smallButton(
-      `ph:link Link ${sureCount} above 70%`,
-      "Link every suggestion below that is at least 70% sure, each with its reason; a link can be removed from either note.",
+      `ph:link Link ${sureCount} at ${Math.round(LINK_ALL_AT * 100)}% or more`,
+      `Link every suggestion below that is at least ${Math.round(LINK_ALL_AT * 100)}% sure, each with its reason. A link can be removed from either note.`,
       async () => {
         const sure = rowReasons.filter((r) => r.input.isConnected && (r.s.confidence ?? r.s.similarity ?? 0) >= LINK_ALL_AT);
-        if (!sure.length) return toast("None of these is 70% sure or more.");
+        if (!sure.length) return toast(`None of these is ${Math.round(LINK_ALL_AT * 100)}% sure or more.`);
         const many = nounCount(sure.length, "pair");
         if (!(await confirmDialog(`Link ${many} of notes? Each is linked with its reason; a link can be removed from either note.`, { confirmLabel: "Link them" }))) return;
         setBusy(linkSure, true, "Linking…");

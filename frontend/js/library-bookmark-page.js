@@ -165,7 +165,7 @@
     const title = field("Title", bookmark.title, "Title");
     const url = field("Address", bookmark.url, "https://example.com");
     //: Blank is an answer here: no folder.
-    const folder = field("Folder", bookmark.group_name, "e.g. Work/Reading");
+    const folder = field("Folder", bookmark.group_name, "Such as Work/Reading");
     folder.setAttribute("list", "bookmark-group-options");
     const tags = field("Tags", (bookmark.tags || []).join(", "), "Separate with commas");
     const note = field("Note", bookmark.note, "Why you saved it", "textarea");

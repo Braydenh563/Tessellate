@@ -35,7 +35,7 @@ def test_the_guide_lists_each_property():
         "ordinary browser",
         "No cookies are kept between searches",
         "not in the web address",
-        "Tracking parameters are stripped",
+        "Tracking codes are stripped",
         "your own SearXNG",
         "docs/PRIVACY.md",
     ):

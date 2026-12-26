@@ -167,7 +167,7 @@ def export_vcf(session: Session = Depends(get_session)) -> Response:
 def _cards(file: UploadFile) -> tuple[list[dict], int]:
     raw = file.file.read(vcard.MAX_BYTES + 1)
     if len(raw) > vcard.MAX_BYTES:
-        raise HTTPException(status_code=413, detail="That contacts file is over 5 MB. Export it without photos and try again.")
+        raise HTTPException(status_code=413, detail=f"That contacts file is over {vcard.MAX_BYTES // (1024 * 1024)} MB. Export it without photos and try again.")
     text = textdecode.decode(raw)[0]
     if "BEGIN:VCARD" not in text.upper():
         raise HTTPException(status_code=422, detail="That is not a contacts (.vcf) file.")
