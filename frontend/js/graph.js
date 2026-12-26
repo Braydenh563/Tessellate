@@ -1217,28 +1217,47 @@ function graphApplySettings(settings) {
   return renderGraph();
 }
 
-//: Reset also lets go of every pinned note (K9, the owner: "resetting the
-//: graph to defaults doesnt unstick stuck nodes, should it?"): a pin is a
-//: layout the person made, and the Undo in the toast puts them back.
+//: The panel's own sections and what each holds; a reset lists the ones that are changed.
+const GRAPH_RESET_SECTIONS = [
+  ["View", ["layout", "graph-tess-look", "graph-orbits", "graph-shape", "graph-lines", "graph-colour", "graph-size", "graph-similarity-min"]],
+  ["Focus", ["graph-focus-depth", "graph-focus-in", "graph-focus-out", "graph-focus-neighbours"]],
+  ["Show", [
+    "graph-similarity", "graph-entities", "graph-documents", "graph-maps", "graph-tags", "graph-attachments",
+    "graph-goals", "graph-reminders", "graph-bookmarks", "graph-recordings", "graph-unresolved", "graph-hide-orphans",
+  ]],
+  ["Filter", ["graph-time-slider", "hiddenLinkKinds"]],
+  ["Hidden from the key", ["hiddenCategories", "hiddenKeys"]],
+  ["Display", [
+    "graph-skin", "graph-labels", "graph-card-on", "graph-curved", "graph-nebula", "graph-bubbles", "graph-label-plates",
+    "graph-arrows", "graph-autofit", "graph-label-fade", "graph-link-width", "graph-minimap-corner", "graph-minimap-size",
+  ]],
+  ["Physics", ["graph-gravity", "graph-spread", "graph-link-force", "graph-length-score", "graph-group", "graph-tidy"]],
+];
+
+//: Reset also lets go of pinned notes (K9, the owner: "resetting the graph to defaults doesnt unstick stuck nodes,
+//: should it?"): a pin is a layout the person made, so it is a line of its own in the question, and Undo pins again.
 async function graphResetToDefaults() {
   const before = graphCaptureSettings();
   const pins = graphPinnedRows();
-  const same = Object.keys(GRAPH_DEFAULTS).every((key) => JSON.stringify(before[key]) === JSON.stringify(GRAPH_DEFAULTS[key]));
-  if (same && !pins.length) {
-    toast("The map is already on its default settings.");
-    return;
-  }
-  let released = pins;
+  const changed = (key) => JSON.stringify(before[key]) !== JSON.stringify(GRAPH_DEFAULTS[key]);
+  const items = GRAPH_RESET_SECTIONS.filter(([, keys]) => keys.some(changed)).map(([label]) => ({ key: label, label }));
+  if (pins.length) items.push({ key: "pins", label: `Pinned notes (${pins.length})`, detail: "Let go, so the layout places them" });
+  const picked = await askReset("Reset the map", items, { same: "The map is already on its default settings." });
+  if (!picked) return;
+  const keys = GRAPH_RESET_SECTIONS.filter(([label]) => picked.includes(label)).flatMap(([, own]) => own.filter(changed));
+  const pick = (from) => Object.fromEntries(keys.map((key) => [key, from[key]]));
+  const unpin = picked.includes("pins");
+  let released = [];
   const reset = async () => {
-    if (pins.length) released = (await graphUnpinAllNow().catch(() => null))?.rows || pins;
-    graphApplySettings(GRAPH_DEFAULTS);
+    if (unpin) released = (await graphUnpinAllNow().catch(() => null))?.rows || pins;
+    graphApplySettings(pick(GRAPH_DEFAULTS));
   };
   await reset();
   offerUndo(
     "Reset the map's settings",
-    pins.length ? `Map settings reset, ${pins.length} pinned note${pins.length === 1 ? "" : "s"} released.` : "Map settings reset to defaults.",
+    unpin ? `Map reset, ${pins.length} pinned note${pins.length === 1 ? "" : "s"} released.` : "Map settings reset.",
     async () => {
-      graphApplySettings(before);
+      graphApplySettings(pick(before));
       await graphRestorePins(released);
       toast("Map settings restored.");
     },

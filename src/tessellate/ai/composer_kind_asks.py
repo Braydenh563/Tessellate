@@ -46,7 +46,7 @@ _LISTED_ALONE = ("contact", "bookmark")
 
 _LEAD = r"(?:(?:hey|ok|so|and|please|pls|can you|could you|would you)[, ]+)*"
 _FRAME = (
-    r"(?:(?:what|which)(?: (?:are|is))?|(?:do|have) (?:i|we)(?: (?:have|got|saved|added|made|set(?: up)?))?|(?:is|are) there|"
+    r"(?:what(?:['’]?s| is) in|(?:what|which)(?: (?:are|is))?|(?:do|have) (?:i|we)(?: (?:have|got|saved|added|made|set(?: up)?))?|(?:is|are) there|"
     r"(?:show|list|find|give|get|fetch|see|display|pull up|bring up)(?: me)?)"
 )
 _DET = r"(?:(?:all|any|a|an|some|of|my|the|our|every)\b ?)*"
