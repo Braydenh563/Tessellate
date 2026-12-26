@@ -39,7 +39,7 @@ FRONT_TOPICS: list[dict] = [
             "## Choose and size\n- Choose who it is in Settings, Appearance, Atlas and faces, Corner companion: Off, You or The chat's persona.\n"
             "- Atlas or Your own character, with a name and parts of its own, are the other choices.\n"
             "- Companion size is Small, Medium or Large, or drag its corner handle. Double-click the handle for Medium.\n"
-            "- The size is kept on this device only, so a phone keeps its own.\n"
+            "- On this device only: a phone keeps its own size.\n"
             "## Where it stays\n- Switching pages does not move it; it stays with its page, out of sight while you are elsewhere.\n"
             "- After a few minutes apart it may walk over.\n"
             "- Stay here on every page in its menu keeps it in view on all of them.\n"
