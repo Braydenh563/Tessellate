@@ -260,14 +260,8 @@
   //: An answer is said where it was given, with its Undo, and the line stays: the next pattern used to take its place
   //: at once, asking again with nothing said. Undo is also the app's own (Ctrl+Z), and puts the question back.
   function dashPatternSettled(bit, pattern, verdict, result) {
-    const said = { confirm: "Confirmed.", dismiss: "Not right, so it won't be shown again.", done: "Done, so it won't be shown again." }[verdict];
-    const ids = result?.correction_ids || [];
-    const back =
-      verdict === "confirm" && result?.id != null
-        ? () => apiJson(`/insights/confirmed/${result.id}`, { method: "DELETE" })
-        : verdict === "dismiss" && ids.length
-          ? () => Promise.all(ids.map((id) => apiJson(`/learned/corrections/${id}`, { method: "DELETE" })))
-          : null;
+    const said = { confirm: "Confirmed.", dismiss: "Not right, so it won't be shown again.", done: "Marked done everywhere it shows." }[verdict];
+    const back = insightBack(pattern, verdict, result);
     const words = bit.querySelector(".dash-pattern-words");
     const note = document.createElement("span");
     note.className = "dash-pattern-said";

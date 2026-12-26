@@ -73,9 +73,11 @@ def test_a_dated_answer_offers_the_day_not_a_repeat(client, session):
 
 def test_a_person_answer_offers_what_the_notes_hold_of_them(client, session):
     seed.seed(session)
-    chips = _ask(client, "who is anna")["chips"]
-    assert "What does Anna like?" in chips, chips
-    assert "When is Anna's birthday?" not in chips  # the answer already says it
+    out = _ask(client, "who is anna")
+    chips = out["chips"]
+    assert "What is the latest on Anna?" in chips and "Open “Anna”" in chips, chips
+    #: The answer already says all three (what she likes and her number since L-chat-8503).
+    assert not {"When is Anna's birthday?", "What does Anna like?", "What is Anna's number?"} & set(chips), chips
 
 
 def test_a_list_answer_offers_a_row_beyond_the_first(client, session):

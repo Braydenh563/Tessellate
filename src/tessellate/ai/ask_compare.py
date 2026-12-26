@@ -214,7 +214,7 @@ def _dated(sentence: str, now: datetime, tense: str | None = None) -> list[tuple
 def _written(session: Session) -> dict[int, date]:
     from tessellate.repo import visible_notes
 
-    return {row.id: row.created_at.date() for row in visible_notes.all_rows(session, boards=False) if row.created_at}
+    return {row.id: row.created_at.date() for row in visible_notes.texts(session) if row.created_at}
 
 
 def _readings(rows: list, about: list[str], written: dict[int, date], now: datetime, words: ask_claim.Words) -> list[tuple]:

@@ -51,7 +51,7 @@ def test_out_of_domain_questions_are_answered_plainly_and_never_invented():
     assert got["rows"] == 30
     assert got["grounded"] == 1.0
     #: The plan's floors (step 11, L-chat-40): every one says plainly there is no answer, says what the
-    #: app can do, and calls a note it shows the closest.
+    #: app can do under an act it has no tool for and only there (L-chat-8503), and calls a note it shows the closest.
     assert got["plain_no_answer"] == 1.0, got["missed"]
     assert got["capability_line"] == 1.0, got["missed"]
     assert got["closest_labelled"] == 1.0, got["missed"]

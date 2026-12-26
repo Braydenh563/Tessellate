@@ -21,7 +21,7 @@ from tessellate.ai import (
     starter_acts,
     tool_fallback,
 )
-from tessellate.api import chat_bare_language, chat_by_name, chat_extra, chat_general, chat_items, chat_service_retrieve, chat_service_scope, chat_service_walk, onebox
+from tessellate.api import chat_bare_language, chat_by_name, chat_extra, chat_general, chat_items, chat_service_retrieve, chat_service_scope, chat_service_walk, chat_service_told, onebox
 from tessellate.entry import study_sets
 from tessellate.core import deps
 from tessellate.core.config import user_now
@@ -157,7 +157,7 @@ def _two_acts_events(req: _StreamRequest, prepared: dict) -> Iterator[dict] | No
 
     from tessellate.ai import two_acts
 
-    two = None if req.offer_note or req.offer_yes else two_acts.split(req.question)
+    two = None if req.offer_yes else two_acts.split(req.question)
     now = user_now(deps.get_config())
     if not (two and acts.parse(two[0], now, req.history) and acts.parse(two[1], now, req.history)):
         return None
@@ -181,7 +181,7 @@ def _act_events(req: _StreamRequest, prepared: dict) -> Iterator[dict]:
     if (both := _two_acts_events(req, prepared)) is not None:
         yield from both
         return
-    parsed = {"intent": "new_note", "content": req.offer_note} if req.offer_note else acts.parse(req.question, user_now(deps.get_config()), req.history)
+    parsed = req.offer_act or acts.parse(req.question, user_now(deps.get_config()), req.history)
     app_verb = act_registry.app_verb(req.question) if parsed is None else None
     if app_verb:
         yield {"type": "answer", "delta": act_registry.app_verb_line(app_verb)}
@@ -490,8 +490,10 @@ def _quiz_or_topic_events(req: _StreamRequest, follow, ollama_running: bool) -> 
     return chat_extra.topic_events(req.session, req.question or "")
 
 
-def _kept_or_walked(req: _StreamRequest) -> list[dict] | None:
-    """What is said of private notes, else the next step of a walk."""
+def _kept_or_walked(req: _StreamRequest, ollama_running: bool) -> list[dict] | None:
+    """The line a no to an offer is answered with, what is said of private notes, else the next step of a walk."""
+    if req.offer_line and _app_answers(req, ollama_running):
+        return [{"type": "answer", "delta": req.offer_line}]
     question = req.question or ""
     return private_asks.events(req.session, question, req.body, composer_digest_sentences.about_this(question)) or chat_service_walk.events(req)
 
@@ -519,24 +521,28 @@ def _unopened_link_events(req: _StreamRequest, link: str | None) -> list[dict] |
     return _link_events(req, link) if opens else None
 
 
+def _held_or_told_events(req: _StreamRequest, follow) -> list[dict] | None:  # noqa: ANN001
+    """What stands in what is held, else what is said to a message that only tells something."""
+    found = _held_or_open_events(req, follow)
+    return chat_service_told.events(req, _composer_voice(), _reply_seed(req)[1]) if found is None else found
+
+
 def _app_first_events(req: _StreamRequest, follow, ollama_running: bool) -> list[dict] | None:  # noqa: ANN001
     """What the app's own engine says before an act or a note search, when it
     answers this turn (no model, or From your notes): a study, plan or sum
     reader, a pasted link, an open-ended ask. None leaves the turn to the rest."""
-    if req.images_raw:
-        return None
+    if req.images_raw or req.offer_act:
+        return None  # the act a yes took up needs no reader of its words
     question = req.question or ""
-    if (walked := _kept_or_walked(req)) is not None:
+    if (walked := _kept_or_walked(req, ollama_running)) is not None:
         return walked
     if (exact := _quiz_or_topic_events(req, follow, ollama_running)) is not None:
         return exact
     link = composer_web.url_in(question)
     if not _app_answers(req, ollama_running):
         return _unopened_link_events(req, link) or _model_on_events(req, question)
-    if not req.skill:
-        found = _held_or_open_events(req, follow)
-        if found is not None:
-            return found
+    if not req.skill and (found := _held_or_told_events(req, follow)) is not None:
+        return found
     if link and composer_web.reads_link(question):
         return _link_events(req, link)
     #: "japanese note", "notes written in French" (INBOX 1490): notes found by
@@ -706,8 +712,8 @@ def _follow_up(req: _StreamRequest):
     more = composer.follow_on(req.question, req.history) if composed else None
     if _cuts_last_reply(req, more):
         return None
-    #: "go on" after "Say yes to start a mixed quiz" takes the offer (L-chat-301), not more of the pick.
-    if more is not None and more.kind == "more" and not composer_talk.study_yes(req.question, req.history):
+    #: "go on" after an offer takes the offer (L-chat-301), not more of the answer above it.
+    if more is not None and more.kind == "more" and not composer_talk.offers.read(req.question, req.history):
         #: A composed "tell me more" is the turn before again at more length,
         #: not a search for the note it cited: since every answer's links
         #: name its objects (audit 1030 Z53), "more" after a summary was

@@ -9,7 +9,7 @@ from datetime import datetime
 import pytest
 from sqlalchemy import select
 
-from tessellate.ai import composer_talk, consent_store
+from tessellate.ai import consent_store, composer_offers
 from tessellate.core.database import Entry
 from tessellate.entry import manager
 from tests import _gold
@@ -88,8 +88,8 @@ def test_the_yes_is_the_consent_only_for_a_yes(chat, session):
 def test_the_held_sentence_is_unit_readable_without_a_route():
     key = consent_store.park({"offer": {"line": "Gather them into one note?", "text": "Jokes\n\nOne.\n\nTwo."}})
     turn = [{"question": "q", "answer": "Two jokes.\n\nGather them into one note?", "offer_id": key}]
-    assert composer_talk.held_offer("sure", turn) == "Jokes\n\nOne.\n\nTwo."
-    assert composer_talk.held_offer("sure", turn) is None
+    assert composer_offers.held("sure", turn) == "Jokes\n\nOne.\n\nTwo."
+    assert composer_offers.held("sure", turn) is None
 
 
 def test_the_page_sends_the_held_id_back_until_the_button_is_pressed():

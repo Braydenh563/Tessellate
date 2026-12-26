@@ -112,7 +112,7 @@ def _said(sentence: str) -> str:
     if composer_subject.subjectless(text):
         #: "slept 5 hours, felt awful" is two things the reader did (`composer_subject`).
         return "you" + composer_subject.give_subject(text)[3:]
-    first = text.split(" ", 1)[0]
+    first = re.sub(r"['\u2019]s$", "", text.split(" ", 1)[0])
     return text if _CAPITAL.fullmatch(first) and _name(first) else text[:1].lower() + text[1:]
 
 

@@ -14,9 +14,10 @@ from datetime import datetime
 
 import pytest
 
-from tessellate.ai import commands, composer_replies, composer_talk, find_topic
+from tessellate.ai import commands, composer_replies, find_topic
 from tessellate.ai import composer_digest_chips
 from tessellate.entry import manager
+from tests._offer_reply import taken
 import tests._seed_1031c as seed_c
 from tests._clock import pin_clock
 
@@ -56,12 +57,12 @@ OFFER_TURN = [{"question": "what do I know about the boiler", "answer": "Email t
 
 @pytest.mark.parametrize("yes", ["yes", "Yes please", "yeah", "sure", "ok do it", "go ahead", "yep!"])
 def test_a_yes_takes_up_the_offer(yes):
-    assert composer_talk.accepted_offer(yes, OFFER_TURN) == "remind me to call the plumber by Friday about the boiler"
+    assert taken(yes, OFFER_TURN) == "remind me to call the plumber by Friday about the boiler"
 
 
 @pytest.mark.parametrize("answer", ["Remind you to call the plumber?", "Set a reminder to call the plumber?", "Want a nudge to call the plumber?"])
 def test_the_button_wordings_are_taken_up_too(answer):
-    assert composer_talk.accepted_offer("yes", [{"question": "q", "answer": f"Some answer.\n\n{answer}"}]) == "remind me to call the plumber"
+    assert taken("yes", [{"question": "q", "answer": f"Some answer.\n\n{answer}"}]) == "remind me to call the plumber"
 
 
 @pytest.mark.parametrize("question, history", [
@@ -69,7 +70,7 @@ def test_the_button_wordings_are_taken_up_too(answer):
     ("yes", [{"question": "q", "answer": "Save it as a checklist note?"}]), ("no", OFFER_TURN), ("yes and what about the dentist", OFFER_TURN),
 ])
 def test_a_yes_with_no_offer_behind_it_is_left_alone(question, history):
-    assert composer_talk.accepted_offer(question, history) is None
+    assert taken(question, history) is None
 
 
 def test_yes_after_the_offer_sets_the_reminder(client):

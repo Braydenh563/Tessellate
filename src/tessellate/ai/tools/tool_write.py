@@ -531,8 +531,8 @@ def _complete_reminder(session: Session, args: dict) -> dict:
             session, "edited", "reminder", reminder.id, "done" if done else "reopened"
         )
         session.commit()
-        from tessellate.entry.task_ticks import task_of_reminder
-        task_of_reminder(session, reminder)  # the task on its note follows, as in the app
+        from tessellate.ai import one_tick
+        one_tick.of_reminder(session, reminder)  # the job on its note follows, as in the app
     return {
         "id": reminder.id,
         "done": done,

@@ -5,6 +5,7 @@ read back through `_cs()` at call time so the patch still takes effect.
 """
 from __future__ import annotations
 
+import re
 import sys
 import logging
 
@@ -304,14 +305,26 @@ def _composed_events(req: _StreamRequest, prepared: dict, ollama_running: bool) 
         related = _linked_unless_walk(req, result)
         if related:
             events.append({"type": "related", "items": related})
-    elif chips := _next_asks(req, missed, asks, suggested):
+    elif chips := _next_asks(req, result, missed, asks, suggested):
         events.append({"type": "offer", "offer": {"kind": "ask", "label": "", "asks": chips}})
     return feature_link.offer_events(events, link)
 
 
-def _next_asks(req: _StreamRequest, missed: bool, asks: list, suggested: list) -> list:
-    """The chips a composed answer ends with: its own, or after a miss the notebook's own subjects, never the generic trio (L-chat-951)."""
-    return [*asks, *suggested][:4] or (chat_recent.own_asks(req.session)[:3] if missed else [])
+def _next_asks(req: _StreamRequest, result: dict, missed: bool, asks: list, suggested: list) -> list:
+    """The chips a composed answer ends with: its own, or after a miss the note that is not there yet, then the notebook's
+    own subjects, never the generic trio (L-chat-951, L-chat-8503)."""
+    if (said := [*asks, *suggested][:4]) or not missed:
+        return said
+    #: How the app works is no note that is missing ("undo"), nor is the rest of an answer that was whole ("tell me more").
+    about = "" if result.get("shape") == "help" or composer_dialogue.asks_more(req.question or "") else _missing(req.question or "", result)
+    return [*([f"Make a note about {about}"] if about else []), *chat_recent.own_asks(req.session)[:2]]
+
+
+def _missing(question: str, result: dict) -> str:
+    """What a miss was about, as the question said it: the words no note holds, or its subject; "" when it is no name."""
+    named = [str(part[1]) for part in result.get("parts") or [] if part[0] == "asked"][:1] or [" ".join(composer.subject_terms(question))]
+    found = re.search(rf"\b{re.escape(named[0])}\b", question, re.I) if named[0] else None
+    return found.group() if found and len(found.group()) <= 40 else ""
 
 
 def _cited_records(prepared: dict, result: dict) -> list[dict]:

@@ -84,10 +84,11 @@ def writable(session: Session, reminder_id: int):  # noqa: ANN202
 
 
 def tick_its_task(session: Session, reminder) -> None:
-    """A reminder that names a task on its note ticks or unticks it (L-general-992)."""
-    from tessellate.entry.task_ticks import task_of_reminder
+    """A reminder done or opened again takes the job it is for with it: its task, its promise, its plan
+    (L-general-992, L-general-8403)."""
+    from tessellate.ai import one_tick
 
-    task_of_reminder(session, reminder)
+    one_tick.of_reminder(session, reminder)
 
 
 def complete(session: Session, reminder, tz_offset_minutes: int) -> None:

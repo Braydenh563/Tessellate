@@ -242,7 +242,7 @@ def _followed_up(notes: list[dict], note: dict, written: date, words: list[str])
 def drift(notes: list[dict], today: date) -> list[Insight]:
     """Plans at least `DRIFT_DAYS` old that no later note follows up: the
     plan's own words, quoted, and the day it was written."""
-    from tessellate.ai import factgraph
+    from tessellate.ai import done_jobs, factgraph
 
     out: list[Insight] = []
     for note in notes:
@@ -256,6 +256,8 @@ def drift(notes: list[dict], today: date) -> list[Insight]:
             if not words:
                 continue
             if _followed_up(notes, note, written, words):
+                continue
+            if done_jobs.is_done(note, fact.text):
                 continue
             slots = {"plan": fact.text, "since": day_said(written, today)}
             out.append(Insight("drift", _fill("drift", slots), [note["id"]], slots))
@@ -366,6 +368,7 @@ def recent_notes(session) -> list[dict]:  # noqa: ANN001
     the same list at launch so the fact cache is warm for `/insights/patterns`."""
     from sqlalchemy import select
 
+    from tessellate.ai import done_jobs
     from tessellate.core.database import Entry
     from tessellate.entry import manager
 
@@ -375,8 +378,9 @@ def recent_notes(session) -> list[dict]:  # noqa: ANN001
         .order_by(Entry.created_at.desc())
         .limit(NOTEBOOK_NOTES)
     ).all()
+    marked = done_jobs.Marked(session)
     return [
-        {"id": e.id, "content": e.content or "", "created_at": e.created_at.date().isoformat() if e.created_at else "", "tags": manager.entry_tags(e)}
+        {"id": e.id, "content": e.content or "", "finished": marked.quotes(e.id, e.content or ""), "created_at": e.created_at.date().isoformat() if e.created_at else "", "tags": manager.entry_tags(e)}
         for e in rows
     ]
 
@@ -594,21 +598,6 @@ def _retire(session, keys: set[str]) -> int:  # noqa: ANN001
             row.deleted_at = utcnow()
             gone += 1
     return gone
-
-
-def done(session, body: dict) -> dict:  # noqa: ANN001
-    """Done: the plan is finished. The confirmed fact (if any) is removed and
-    the plan, with its variants, is never shown again."""
-    from tessellate.ai import learning
-
-    insight = _from_payload(body)
-    if insight.rule != "drift":
-        raise ValueError("Only a plan can be marked done.")
-    the_key = key(insight)
-    _retire(session, {the_key})
-    learning.record(session, kind="dismiss_insight", subject={"key": the_key, "reason": "done"}, from_value=insight.text, excerpt=insight.text)
-    session.flush()
-    return {"key": the_key, "said": "Marked done"}
 
 
 def retire_followed(session, notes: list[dict], today: date) -> int:  # noqa: ANN001

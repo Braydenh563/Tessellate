@@ -13,9 +13,10 @@ from datetime import datetime
 import pytest
 from sqlalchemy import select
 
-from tessellate.ai import composer_talk, follow_items
+from tessellate.ai import follow_items
 from tessellate.core.database import Entry, Reminder
 from tessellate.entry import manager
+from tests._offer_reply import taken
 from tests.test_composer_route_688 import _ask
 from tests._clock import pin_clock
 
@@ -178,7 +179,7 @@ def test_a_note_named_as_a_note_is_still_binned(client, session):
     ("add socks to it", MADE, "add socks to the Packing list note"),
 ])
 def test_the_reading(question, answer, expect):
-    assert composer_talk.accepted_offer(question, [{"question": "q", "answer": answer}]) == expect
+    assert taken(question, [{"question": "q", "answer": answer}]) == expect
 
 
 NOTHING = "Nothing in your notes about that."

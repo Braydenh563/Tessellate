@@ -50,14 +50,19 @@ _CALENDAR = frozenset(
 )
 
 
+#: A word that stands for the thing before it ("Her birthday is 4 June") is no thing of its own.
+_STANDS_FOR = frozenset("he she they it his her hers their theirs its him them this that these those".split())
+
+
 def items_said(answer: str) -> list[str]:
     """The names an answer that linked no note said, one per sentence, in its order: "the second one"
     after "You applied to PwC ... Also: You applied to Deloitte ..." is Deloitte (L-chat-738)."""
     text = re.sub(r"\*\*[^*\n]+:\*\*", " ", answer or "")
     names = []
     for sentence in re.split(r"(?<=[.?!])\s+", text):
-        found = [n for n in _NAME.findall(" " + sentence.strip()) if n.removesuffix("s") not in _CALENDAR and n.lower() not in WORDS]
-        if found and found[0] not in names and not sentence.strip().lower().startswith(("from ", "your ")):
+        found = [n for n in _NAME.findall(" " + sentence.strip()) if n.removesuffix("s") not in _CALENDAR and n.lower() not in WORDS and n.lower() not in _STANDS_FOR]
+        #: "Priya" after "Priya Shah" is her again, not a second thing (L-chat-8503).
+        if found and not any(set(found[0].split()) <= set(n.split()) for n in names) and not sentence.strip().lower().startswith(("from ", "your ")):
             names.append(found[0])
     return names if len(names) >= 2 else []
 

@@ -12,7 +12,7 @@ from fastapi import HTTPException
 from sqlalchemy.orm import Session
 
 from tessellate.ai import attached_ask, composer, composer_ask, composer_digest_sentences, glossary, list_pool, note_rank, note_recency
-from tessellate.ai import composer_intent, composer_links
+from tessellate.ai import composer_intent, composer_links, done_jobs
 from tessellate.ai import (
     intent,
     notebook_stats,
@@ -276,13 +276,16 @@ def _local_day(when, zone) -> str:  # noqa: ANN001
 
 def _context_note(ctx: _NoteCtx, entry) -> dict:  # noqa: ANN001
     found, as_of = ctx.found, ctx.as_of
-    content = _note_content(ctx, entry)
+    #: A job in it that is done says so, to the composer and the model alike (L-general-8403).
+    finished = ctx.marked.quotes(entry.id, entry.content or "") if ctx.marked and as_of is None else []
+    content = done_jobs.said(_note_content(ctx, entry), finished)
     return {
         # id lets agent-mode tool calls target these notes; the plain librarian
         # prompt simply ignores it.
         "id": entry.id,
         "content": content,
         "draft": bool(entry.is_draft),
+        "finished": finished,
         #: How many pictures the note holds: the prompt says so, because the
         #: answer shows them beside this note's citation (INBOX 502).
         "pictures": len(set(_MEDIA_REF.findall(entry.content or ""))),
@@ -356,6 +359,7 @@ def _context_notes(session: Session, found: _Found, attached: list, attached_doc
         manager.bulk_category_names(session, found.entries),
         memberships.also_in_bulk(session, found.entries),
         pinned_ids=pinned_ids,
+        marked=done_jobs.Marked(session),
     )
     notes = [_context_note(ctx, entry) for entry in found.entries]
     #: Listed newest first for "my last note": said on the first, which a small

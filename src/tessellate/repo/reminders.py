@@ -484,3 +484,23 @@ def open_on_notes(session: Session, entry_ids: list[int]) -> list[Reminder]:
             .order_by(*ORDER)
         )
     )
+
+
+def one_offs(session: Session, entry_ids: list[int], *, done: bool) -> list[Reminder]:
+    """The reminders that fire once, on these notes or on none, that are done (or are not)."""
+    return list(
+        session.scalars(
+            select(Reminder)
+            .where(
+                or_(Reminder.entry_id.in_(entry_ids), and_(Reminder.entry_id.is_(None), Reminder.document_id.is_(None))),
+                Reminder.done.is_(done), Reminder.deleted_at.is_(None), or_(Reminder.recurring.is_(None), Reminder.recurring.in_(("", "none"))),
+            )
+            .order_by(*ORDER)
+        )
+    )
+
+
+def set_done(session: Session, reminder: Reminder, done: bool) -> None:
+    """A reminder that fires once marked done, or open again."""
+    reminder.done = done
+    log_action(session, "edited", "reminder", reminder.id, "done" if done else "reopened")

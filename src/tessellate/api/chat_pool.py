@@ -16,7 +16,7 @@ from datetime import date
 from sqlalchemy.orm import Session
 
 from tessellate.ai import chat_record, composer, composer_frame, composer_intent, composer_lists, composer_money, composer_slots, composer_sum, composer_versus, glossary, intent, librarian, neighbours, question_noise
-from tessellate.ai import line_kind
+from tessellate.ai import line_kind, done_jobs
 from tessellate.ai import composer_ask, composer_property, composer_tables
 from tessellate.api.chat_attach import _MEDIA_REF, _attached_boards, _attachment_readings, _file_pictures, _media_readings, _mostly_pictures, _named_sources, _picture_alts, _picture_sizes
 from tessellate.api import chat_items, document_sources
@@ -74,7 +74,7 @@ def _widened(session: Session, question: str, entries: list, scope: str = "") ->
     from tessellate.ai import composer_overview
 
     extra = _picture_notes(session, composer.subject_terms(question)) + _decision_notes(session, question)
-    subject = composer_overview.topic(question)
+    subject = composer_overview.topic(question) or composer_overview.named_alone(question)
     if subject:
         #: The notes filed under the subject (its category, its tag) come first:
         #: a keyword rank by how often a word repeats put a note that says
@@ -255,6 +255,8 @@ class _NoteCtx:
     also_in: dict = field(default_factory=dict)
     #: Pinned as AI context (L-chat-846): the prompt marks and clips these.
     pinned_ids: set = field(default_factory=set)
+    #: What is done in the notebook (not said of a past day, when it was not yet).
+    marked: done_jobs.Marked | None = None
 
 
 def _mark_cut(session: Session, pool: list, window: tuple, archived: bool, changed: bool = False) -> None:

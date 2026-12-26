@@ -147,7 +147,8 @@ def test_a_note_naming_both_sides_does_not_hide_a_side(ask_bt, question):
 @pytest.mark.parametrize("question", ["who is Marcus", "what do I know about Marcus", "tell me about Marcus"])
 def test_who_is_a_first_name_counts_the_bare_full_name_note(ask_bt, question):
     text = ask_bt(question)
-    assert "four notes" in text and "Marcus Lee, chair of the garden committee" in text, text
+    #: Intent unchanged (the bare note is one of the four told); the count went with the stock lines (L-chat-8503).
+    assert text.count("Marcus") == 4 and "Marcus Lee, chair of the garden committee" in text, text
 
 
 @pytest.mark.parametrize("question", ["show me notes about Marcus", "open Marcus Lee", "list my notes"])
