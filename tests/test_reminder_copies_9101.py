@@ -4,7 +4,11 @@ keep their own (L-general-9101)."""
 from __future__ import annotations
 
 from tests._app_js import frontend_text
-from tests.test_ics_skips import CHOIR, MOVED, SKIPS, _cal, _rows, _suite_clock, _tick, _up, book  # noqa: F401
+from tests import test_ics_skips as series_file
+from tests.test_ics_skips import CHOIR, MOVED, SKIPS, _cal, _rows, _tick, _up
+
+#: Its notebook and pinned clock.
+book, _suite_clock = series_file.book, series_file._suite_clock
 
 
 def _copy(client, row: dict, due: str | None = None) -> dict:
