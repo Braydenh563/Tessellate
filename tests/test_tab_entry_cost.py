@@ -84,7 +84,7 @@ def test_the_dashboard_sky_does_not_parse_a_p5_colour_per_shape():
     for call in ("p.fill(", "p.stroke(", "p.rect(", "p.circle(", "p.line(", "p.color("):
         assert call not in scene, call
     #: The wash is painted once per arrangement and copied each frame, so no gradient is made in one.
-    assert "createLinearGradient" not in scene and "ctx.drawImage(onto.ground, 0, 0, width, height)" in scene
+    assert "createLinearGradient" not in scene and "artBehind(ctx, onto.ground, " in scene
     assert "currentAccentHex()" not in scene
 
 

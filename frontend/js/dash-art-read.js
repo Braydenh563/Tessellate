@@ -181,13 +181,17 @@
   }
 
   //: The names said while nobody points at anything, so a phone's sky and a first look have some: this week's notes,
-  //: then the longest of each category, one each. The rest are named near the pointer.
+  //: the most linked of each category (its longest, where none is linked), then the most linked of all while there is
+  //: room. The rest are named near the pointer.
   const REST_FRESH = 8;
+  const REST_MOST = 32;
   function artResting(stars) {
     const fresh = stars.filter((star) => star.fresh).sort((a, b) => b.note.created_at.localeCompare(a.note.created_at)).slice(0, REST_FRESH);
+    const linked = [...stars].sort((a, b) => b.near.length - a.near.length || b.size - a.size);
     const lead = new Map();
-    for (const star of stars) if (star.size > (lead.get(star.cat)?.size ?? 0)) lead.set(star.cat, star);
-    return [...new Set([...fresh, ...lead.values()])].map((star) => ({ star, part: 0.8 }));
+    for (const star of linked) if (!lead.has(star.cat)) lead.set(star.cat, star);
+    const first = new Set([...fresh, ...lead.values()]);
+    return [...new Set([...first, ...linked])].slice(0, REST_MOST).map((star) => ({ star, part: 0.8, over: first.has(star) }));
   }
 
   //: The key: what a star's size, light and lines say, and only of what is in the sky that is up.

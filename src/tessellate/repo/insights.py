@@ -9,7 +9,7 @@ from __future__ import annotations
 from datetime import datetime, timedelta
 
 from sqlalchemy import Integer, cast, func, select
-from sqlalchemy.orm import Session
+from sqlalchemy.orm import Session, aliased
 
 from tessellate.core.database import Category, Entry, EntryLink
 
@@ -89,6 +89,33 @@ def sky_made(session: Session) -> dict[str, list[list[int]]]:
     for name, at, count in rows:
         said.setdefault(name, []).append([at, count])
     return said
+
+
+def sky_between(session: Session) -> list[tuple[str, str, int]]:
+    """`(category, category, how many links join their notes)` for each two that share any, by name. Every link counts,
+    not only those of the notes drawn, so the card and its larger view place the categories alike. As the stars do, it
+    leaves out private notes."""
+    one, other = aliased(Entry), aliased(Entry)
+    near, far = aliased(Category), aliased(Category)
+    kept = [
+        rule
+        for note in (one, other)
+        for rule in (note.is_deleted == False, note.is_draft == False, note.is_board == False, note.is_private == False)  # noqa: E712
+    ]
+    rows = session.execute(
+        select(near.name, far.name, func.count(EntryLink.id))
+        .join(one, one.id == EntryLink.source_entry_id)
+        .join(other, other.id == EntryLink.target_entry_id)
+        .join(near, near.id == one.category_id)
+        .join(far, far.id == other.category_id)
+        .where(near.id != far.id, *kept)
+        .group_by(near.name, far.name)
+    )
+    shared: dict[tuple[str, str], int] = {}
+    for a, b, count in rows:
+        pair = (min(a, b), max(a, b))
+        shared[pair] = shared.get(pair, 0) + count
+    return [(a, b, count) for (a, b), count in sorted(shared.items())]
 
 
 def sky_links(session: Session, ids: list[int]) -> dict[int, list[int]]:
