@@ -1,0 +1,165 @@
+/* Reminders, Still open (still-open.js loads it with goals-lazy.css, whose drawn check a row uses). Three columns from
+   1100, where each is wide enough to read; one under the other below that. */
+
+.open-groups {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: start;
+  gap: var(--space-6) var(--space-5);
+  margin-top: var(--space-3);
+}
+
+@media (min-width: 1100px) {
+  .open-groups:not(.is-one) {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .open-groups > :is(.open-later, .open-more) {
+    grid-column: 1 / -1;
+  }
+}
+
+.open-late,
+.open-facts .is-late {
+  color: var(--warn);
+}
+
+.open-late {
+  font-size: var(--text-sm);
+}
+
+.open-head {
+  display: flex;
+  align-items: center;
+  margin: 0;
+  padding: 0 var(--space-2) var(--space-2);
+  border-bottom: 1px solid var(--border);
+  font-size: var(--text-md);
+}
+
+.open-count {
+  margin-inline-start: var(--space-2);
+  font-size: var(--text-sm);
+  font-weight: 400;
+  font-variant-numeric: tabular-nums;
+}
+
+.open-list,
+.open-none {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.open-nothing {
+  margin: 0;
+  padding: var(--space-3) var(--space-2);
+}
+
+.open-row {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-2);
+  padding: var(--space-2);
+  border-bottom: 1px solid var(--border);
+}
+
+.open-row:last-child {
+  border-bottom: 0;
+}
+
+/* Ticked: struck at once, before the server has answered and the row leaves. */
+.open-row.is-going {
+  opacity: 0.55;
+  pointer-events: none;
+}
+
+.open-row.is-going .open-what {
+  text-decoration: line-through;
+}
+
+.open-body {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+/* The words are the way to the note: a button that reads as the row's own text, its first line level with the check. The
+   clamp is on the words inside it: on the button, its own padding showed a sliver of the fourth line. */
+.open-what {
+  display: block;
+  width: 100%;
+  height: auto;
+  min-height: var(--target-min);
+  padding: calc((var(--target-min) - 1.4em) / 2) 0;
+  border: 0;
+  background: none;
+  box-shadow: none;
+  color: var(--ink);
+  font-size: var(--text-base);
+  font-weight: 500;
+  line-height: 1.4;
+  text-align: start;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+.open-what > span {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+}
+
+.open-what:hover {
+  background: none;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+/* Close under the words, over the room a finger needs below them: a press there is still the words'. */
+.open-facts {
+  display: flex;
+  flex-wrap: wrap;
+  margin: calc((1.4em - var(--target-min)) / 2 + var(--space-1)) 0 0;
+  pointer-events: none;
+  font-size: var(--text-sm);
+}
+
+/* One dot between two facts, at the end of the first, so a line that wraps never starts with one. */
+.open-facts > :not(:last-child)::after {
+  content: "·";
+  margin-inline: var(--space-2);
+  color: var(--muted);
+}
+
+.open-note {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.open-look,
+.open-more {
+  justify-self: start;
+  margin-top: var(--space-2);
+}
+
+.open-later > .open-list {
+  margin-top: var(--space-2);
+}
+
+.open-row > .row-quick {
+  align-self: flex-start;
+}
+
+/* Nothing at all: the one thing to press stands under the words that say so. */
+.open-groups > .open-none ~ :not(.open-later) {
+  justify-self: center;
+}
+
+/* A finger has the swipe and the ⋯, and a phone no room: `.row-quick`'s rule, over the square button's own display. */
+@media (hover: none), (max-width: 599.98px) {
+  .open-row > .row-quick {
+    display: none;
+  }
+}

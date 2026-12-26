@@ -10,6 +10,9 @@ below). Versioning is `0.x` while the app stabilises.
 - Links: where several notes start with the same words, a `[[link]]` is stored for the one a click opens (pinned, then newest), not the oldest.
 ## [Unreleased]
 
+- Reminders: Still open is one list of everything your notes leave open: tasks, promises, what other people owe you, questions and late reminders, late first. Tick a row, put it off, or let it go, each with Undo; its words open the note. It has a Dashboard widget and a row in Find.
+- Questions: one can be marked answered without naming a note.
+- Tasks: `#someday` on one tick box parks that box only. It tagged the whole note, so every task in it was parked.
 - Digest: says each thing once, and a job you ticked off is told as done, not as something you still need to do. Without a model it is written afresh each time the Dashboard opens.
 - A `⋯` button that opened its menu shuts it on the second press, everywhere.
 - The Guide: Atlas's small picture is its head and shoulders, without rings across the face. A notice stands beside the Guide, and its close button works whenever you can see it.

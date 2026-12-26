@@ -415,6 +415,7 @@ function openNoteAtPassage(id, from) {
 
 async function flashReminder(id, keepFilter = false) {
   switchTab("reminders");
+  loadReminders.view?.("list");
   // The change that brought us here (setting or completing a reminder) may
   // not match whatever filter was last active, "open" is the default, and
   // completing one is exactly the case where it would just have vanished.

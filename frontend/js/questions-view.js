@@ -39,7 +39,9 @@
     //: is the group's heading above, so the line under says only when.
     text.append(evidenceSpan("dash-list-title night-fact-text", item.display || item.text), evidenceSpan("dash-list-preview", ["Asked", questionWhen(item.asked_at)].filter(Boolean).join(" ")));
     const by = item.answered_by;
-    if (item.state === "answered" && by) {
+    if (item.state === "answered" && by && !by.entry_id) {
+      text.append(evidenceSpan("dash-list-preview", ["You marked it answered", questionWhen(by.at)].filter(Boolean).join(" ")));
+    } else if (item.state === "answered" && by) {
       //: The answered-by link (I3, decided 2026-10-04): the answering sentence,
       //: opening its note; a title that starts the quote is not said twice.
       const stem = String(by.note_title || "").replace(/…$/, "");

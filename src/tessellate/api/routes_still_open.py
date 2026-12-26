@@ -19,10 +19,10 @@ from typing import Literal
 from fastapi import APIRouter, Depends, Query
 from sqlalchemy.orm import Session
 
-from tessellate.ai import promises, questions
+from tessellate.ai import promises, questions, warm_reads
 from tessellate.ai.study import note_title
 from tessellate.api import routes_note_tasks
-from tessellate.core import clock, config, text_memo
+from tessellate.core import afterunlock, clock, config, text_memo
 from tessellate.core.database import Entry, Reminder
 from tessellate.core.deps import get_session
 from tessellate.entry import task_lines
@@ -46,10 +46,10 @@ def _row(kind: str, group: str, entry_id: int | None, what: str, at: datetime | 
     return {"kind": kind, "group": group, "entry_id": entry_id, "what": what, "remind_as": what[:REMINDER_TEXT_MAX], "at": at, "due": None, **more}
 
 
-def _promises(session: Session) -> tuple[list[dict], set[tuple[int, int]]]:
-    """The open promises, and the tick boxes some of them are: a promise written as a task is one loose end."""
+def _promises(session: Session) -> tuple[list[dict], dict[tuple[int, int], dict]]:
+    """The open promises, and the row of each tick box one of them is: a promise written as a task is one loose end."""
     book = promises.ledger(session)
-    rows, boxes = [], set()
+    rows, boxes = [], {}
     for promise in book.of("open"):
         said, name = promise.said[-1], book.names(promise.owing)
         mine = promise.side == promises.MINE
@@ -58,8 +58,9 @@ def _promises(session: Session) -> tuple[list[dict], set[tuple[int, int]]]:
         rows.append(_row(
             "promise", "mine" if mine else "theirs", said.entry_id, what, promise.said[0].at,
             id=promise.id, person=name, quote=said.line.quote, note_title=book.title(said.entry_id), due=promise.due,
+            side="mine" if mine else "theirs", box=None,
         ) | {"remind_as": remind_as[:REMINDER_TEXT_MAX]})
-        boxes |= {(s.entry_id, s.line.at) for s in promise.said if s.line.box is not None}
+        boxes |= {(s.entry_id, s.line.at): rows[-1] for s in promise.said if s.line.box is not None}
     return rows, boxes
 
 
@@ -82,9 +83,30 @@ def _open_in(entry: Entry, zone: tzinfo | None) -> tuple[dict, ...]:
     ))
 
 
-def _tasks(session: Session, boxes: set[tuple[int, int]], zone: tzinfo | None) -> list[dict]:
-    noted = (task for entry in notes_repo.with_task_boxes(session, MOST) for task in _open_in(entry, zone))
-    return [dict(task) for task in noted if (task["entry_id"], task["line"]) not in boxes]
+def read_ahead(session: Session, turns: afterunlock.Turns) -> None:
+    """The tasks and the questions read once after an unlock (`warm_reads`): the first look waited for both."""
+    zone = config.loaded_user_now().tzinfo
+    for entry in notes_repo.with_task_boxes(session, MOST):
+        _open_in(entry, zone)
+        turns.rest()
+    questions.listing(session, state="open", limit=MOST)
+
+
+warm_reads.READERS.append(read_ahead)
+
+
+def _tasks(session: Session, boxes: dict[tuple[int, int], dict], zone: tzinfo | None) -> list[dict]:
+    """The tasks that are no promise's box. One that is gives its promise the line it stands on (`box`), so the promise
+    set aside parks the task too and does not come back as one."""
+    rows = []
+    for entry in notes_repo.with_task_boxes(session, MOST):
+        for task in _open_in(entry, zone):
+            promise = boxes.get((task["entry_id"], task["line"]))
+            if promise is None:
+                rows.append(dict(task))
+            else:
+                promise["box"] = {"entry_id": task["entry_id"], "line": task["line"], "what": task["what"]}
+    return rows
 
 
 def _questions(session: Session) -> list[dict]:
@@ -133,7 +155,10 @@ def collect(session: Session) -> list[dict]:
     for reminder in waiting:
         named.setdefault((reminder.entry_id, (reminder.text or "").strip().casefold()), reminder)
     rows, boxes = _promises(session)
-    rows += _tasks(session, boxes, now.tzinfo)
+    tasks = _tasks(session, boxes, now.tzinfo)
+    #: A promise whose box is no open task was parked for someday in Tasks: it waits there, not here.
+    parked = {id(row) for row in boxes.values() if row["box"] is None}
+    rows = [row for row in rows if id(row) not in parked] + tasks
     rows += _questions(session)
     taken = set()
     for row in rows:

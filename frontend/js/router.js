@@ -65,6 +65,8 @@
       }
       case "graph":
         return "#/graph";
+      case "reminders":
+        return section === "still-open" ? "#/reminders/still-open" : "#/reminders";
       case "settings":
         return section ? `#/settings/${section}` : "#/settings";
       default:
@@ -144,6 +146,7 @@
     if (row && at) return row === ROUTE_OBJECTS.board ? { tab: row.tab, section: row.prefix + id, at } : null;
     if (row) return { tab: row.tab, section: row.prefix + id };
     //: What is left names a list's section, not one object.
+    if (tab === "reminders") return rest === "still-open" ? { tab, section: rest } : null;
     const section = tab === "notes" ? ROUTE_NOTES_SECTIONS.includes(rest) && rest : tab === "library" ? ROUTE_LIBRARY[rest] : tab === "settings" && /^[a-z-]+$/.test(rest) && rest;
     return section ? { tab, section } : null;
   }

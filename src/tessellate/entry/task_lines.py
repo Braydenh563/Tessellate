@@ -33,7 +33,11 @@ def _indent(lead: str) -> int:
 
 def shown(words: str) -> str:
     """A task's words without the someday and priority marks."""
-    return _PRIORITY.sub("", _SOMEDAY.sub("", words)).strip()
+    return _PRIORITY.sub("", without_someday(words)).strip()
+
+
+def without_someday(words: str) -> str:
+    return _SOMEDAY.sub("", words)
 
 
 def without_marks(text: str) -> str:

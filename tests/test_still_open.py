@@ -80,6 +80,16 @@ def test_a_promise_written_as_a_box_is_one_row(client, write):
     assert sum(reply["totals"].values()) == 1
 
 
+def test_a_boxed_promise_set_aside_and_parked_does_not_come_back_as_a_task(client, write):
+    write("- [ ] Send Lena the photos, I told Lena I'd send her the photos")
+    row = _read(client)["groups"]["mine"][0]
+    box = row["box"]
+    client.post(f"/promises/{row['id']}", json={"state": "dropped"})
+    assert sum(_read(client)["totals"].values()) == 1, "set aside alone, it is still a task"
+    client.post(f"/note-tasks/{box['entry_id']}/someday", json={"line": box["line"], "text": box["what"], "someday": True})
+    assert sum(_read(client)["totals"].values()) == 0
+
+
 def test_put_off_waits_in_later_and_comes_back_late_as_one_row(client, session, write, remind):
     note = write("# Shed\n\n- [ ] Buy screws")
     made = remind("Buy screws", 3, note)

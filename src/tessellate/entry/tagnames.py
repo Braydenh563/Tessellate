@@ -79,13 +79,19 @@ _CODE_SPAN = re.compile(r"`[^`\n]*`")
 _HEX_COLOUR = re.compile(r"^(?=[0-9a-fA-F]*\d)(?:[0-9a-fA-F]{3,4}|[0-9a-fA-F]{6}|[0-9a-fA-F]{8})$")
 
 
+#: `#someday` on a tick box parks that one task (`entry/task_lines.py`). As the note's own tag it parks every task in it.
+_PARKED_BOX = re.compile(r"^([ \t]*(?:[-*+]|\d{1,3}[.)])[ \t]+\[[ xX]\][^\n]*?)(?<=\s)#someday\b", re.MULTILINE | re.IGNORECASE)
+
+
 def inline_tags(text: str | None) -> list[str]:
     """The `#tags` written in `text`, in the order they appear, each once.
 
     The marks stay in the text (as in Bear): the note reads as it was
     written, and the tag list is where the label is kept and searched."""
-    if not text:
-        return []
+    return _written(_PARKED_BOX.sub(r"\1", text)) if text else []
+
+
+def _written(text: str) -> list[str]:
     body = _CODE_SPAN.sub(" ", _FENCED.sub(" ", text))
     found = []
     for match in _INLINE_TAG.finditer(body):
@@ -99,8 +105,10 @@ def follow_words(tags: Iterable[object], before: str | None, after: str | None) 
     """`tags` as an edit from `before` to `after` leaves them (L-general-4616): a `#tag` newly written is put on, one
     whose words went is taken off. One already in the text is left as the person has it, so a chip taken off by hand
     stays off, and a half-typed `#swi` that was saved goes when `#swimming` replaces it."""
-    was, now = inline_tags(before), inline_tags(after)
-    had, has = {t.casefold() for t in was}, {t.casefold() for t in now}
+    now = inline_tags(after)
+    #: Every mark counts as having been there, a parked task's too: a note tagged by one before `_PARKED_BOX` loses the
+    #: tag when its last parked task comes back.
+    had, has = ({t.casefold() for t in _written(text or "")} for text in (before, after))
     return retagged([str(t) for t in tags], [t for t in now if t.casefold() not in had], had - has)
 
 

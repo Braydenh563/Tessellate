@@ -517,6 +517,7 @@
     //: Print is the calendar's own, so the calendar is what opens.
     "timeline-print": { tab: "timeline", open: () => { $("timeline-view-calendar").click(); revealDetails("timeline-options-menu"); }, el: "timeline-print" },
     "tasks-print": { tab: "notes", open: async () => { await showNotesSection("tasks"); revealDetails("tasks-more-menu"); }, el: "tasks-print" },
+    "still-open": { tab: "reminders", open: () => loadReminders.view("open"), el: "still-open", flash: false },
     "reminders-import-ics": { tab: "reminders", open: () => revealDetails("reminders-more-menu"), el: "reminders-import-ics" },
     "reminders-export-ics": { tab: "reminders", open: () => revealDetails("reminders-more-menu"), el: "reminders-export-ics" },
     "restore-bundle": { settings: "data", el: "restore-bundle" },

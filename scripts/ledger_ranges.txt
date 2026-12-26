@@ -48,3 +48,4 @@ claude/w-themes-1226 9050
 claude/w-predictions2-1226 8550
 claude/w-delight-1226 9150
 claude/w-loosends-1226 9550
+claude/w-stillopen-1226 9600

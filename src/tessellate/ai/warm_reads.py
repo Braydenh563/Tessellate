@@ -14,6 +14,7 @@ empties what was read of the notes, so the unlock after it reads them again
 from __future__ import annotations
 
 import logging
+from collections.abc import Callable
 from datetime import date, datetime, timedelta
 
 from tessellate.core import text_memo
@@ -35,6 +36,10 @@ _NOTES = [
 def emptied() -> bool:
     """Whether what `warm` read of the notes has been let go since: a lock does that."""
     return _DONE["at"] is not None and _DONE["at"] != text_memo.times_forgotten()
+
+
+#: The routes' own first readings, `(session, turns)` each: this module is below them, so they put themselves here.
+READERS: list[Callable] = []
 
 
 def warm(session_factory=None) -> None:  # noqa: ANN001
@@ -65,6 +70,8 @@ def warm(session_factory=None) -> None:  # noqa: ANN001
                 read_scope.rescope(session, read_scope.every_open_space(session))
                 kept_numbers_store.read_ahead(session, turns)
                 promises.read_ahead(session, turns)
+                for reader in READERS:
+                    reader(session, turns)
     except Exception:  # noqa: BLE001  # a warm-up that fails changes nothing but the first request's time
         logger.debug("reads warm-up did not run; the first request builds them", exc_info=True)
 

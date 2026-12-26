@@ -1303,6 +1303,7 @@ openHistoryEntry.section = async (entry) => {
   } else if (restoreTimelineView(entry)) {
     // the timeline's view was a stop in the history
   } else if (entry.tab === "graph") await openHistoryEntry.graph(entry.section || "");
+  else if (entry.tab === "reminders") await loadReminders.view?.(entry.section === "still-open" ? "open" : "list");
 };
 //: A sub-tab not seen yet brings its page with it, as one arrival: the page came first, on the sub-tab it was left on.
 //: Another board than the one last open is not seen yet either.

@@ -388,6 +388,7 @@
   function reminderComposeOpen() {
     const form = $("reminder-compose");
     if (!form) return;
+    loadReminders.view("list");
     // The sentence box (its times need no model, UX-01), or the Reminder field while More options is open.
     const field = () => ($("reminder-more").open ? $("reminder-text") : $("reminder-magic"));
     if (!window.matchMedia(REMINDER_SHEET).matches) {
@@ -600,7 +601,31 @@
     void readout.offsetWidth;
     readout.classList.add("stepper-fresh");
   }
+  //: **The page's two views** (L-general-8507): "list", the reminders and their add form, or "open", every loose end in
+  //: the notebook (still-open.js). The tab itself always opens on the reminders; the other view has its own address, so
+  //: Back from a note opened there returns to it.
+  loadReminders.view = (name) => {
+    const open = name === "open";
+    const was = !$("still-open").classList.contains("hidden");
+    for (const tab of $("reminders-views").children) {
+      const on = tab.dataset.view === (open ? "open" : "list");
+      tab.setAttribute("aria-selected", on);
+      tab.tabIndex = on ? 0 : -1;
+    }
+    $("tab-reminders").classList.toggle("is-still-open", open);
+    $("still-open").classList.toggle("hidden", !open);
+    $("reminder-list-card").classList.toggle("hidden", open);
+    if (open !== was) recordTabVisit("reminders", open ? "still-open" : "list"); // two sections, so one is never taken for a closer look at the other
+    if (open) return ensureModule("stillOpen").then((ok) => (ok && window.stillOpen ? stillOpen.show() : lazyLoadFailed("Still open")));
+    setTimeout(() => ensureModule("stillOpen").then((ok) => ok && stillOpen.count()).catch(() => {}), 600);
+    return undefined;
+  };
+
   onSurface("reminders", () => {
+    $("reminders-views").addEventListener("click", (event) => {
+      const tab = event.target.closest("[data-view]");
+      if (tab) loadReminders.view(tab.dataset.view);
+    });
     dueNudgeReset.addEventListener("click", () => {
       if (dueNudgeNet) nudgeDue(-dueNudgeNet);
       dueNudgeNet = 0;
