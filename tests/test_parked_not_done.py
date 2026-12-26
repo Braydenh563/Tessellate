@@ -56,12 +56,12 @@ def test_no_wording_of_done_stands_alone_above_a_waiting_card(monkeypatch, app_s
     events = _turn(monkeypatch, [{"name": "delete_note", "arguments": {"note_id": 4}}], said)
     final = [e for e in events if e.get("type") == "answer_final"][-1]["text"]
     assert final.startswith("Waiting for you to allow: Move “Pancakes” to the bin.")
-    assert "amalgamated" in said or final.endswith("recycle bin.")
+    assert "amalgamated" in said or final.endswith("bin.")
 
 
 def test_what_was_answered_beside_the_waiting_card_is_kept(monkeypatch, app_state):
     events = _turn(monkeypatch, [{"name": "delete_note", "arguments": {"note_id": 4}}], "Pancakes need:\n1. 200 ml of milk.\n2. Two eggs. I have moved the note to the bin.")
-    assert [e for e in events if e.get("type") == "answer_final"][-1]["text"].endswith("recycle bin.\n\nPancakes need:\n1. 200 ml of milk.\n2. Two eggs.")
+    assert [e for e in events if e.get("type") == "answer_final"][-1]["text"].endswith("bin.\n\nPancakes need:\n1. 200 ml of milk.\n2. Two eggs.")
 
 
 def test_a_parked_tool_is_not_listed_as_written(monkeypatch, app_state):

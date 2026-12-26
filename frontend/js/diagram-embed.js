@@ -378,14 +378,14 @@
     //: A look that cannot be written (a front matter `config` this menu cannot edit) says so and changes nothing.
     const setLook = (hand) => {
       const next = withLook(history[at], hand);
-      if (next === null) return toast("The front matter has a config line the menu cannot edit. Change it in Source.", "info");
+      if (next === null) return toast("The settings at the top of this diagram were written by hand, and the menu cannot edit them. Change them in Source.", "info");
       io.set(next);
       apply();
     };
     //: Normal spacing takes the engine line out, which would stop a set line shape drawing: the shape is written again after it.
     const setCurve = (shape) => {
       const next = withCurve(history[at], shape);
-      if (next === null) return toast("The front matter has a config line the menu cannot edit. Change it in Source.", "info");
+      if (next === null) return toast("The settings at the top of this diagram were written by hand, and the menu cannot edit them. Change them in Source.", "info");
       io.set(next);
       apply();
     };
@@ -399,7 +399,7 @@
       const shape = curveOf(history[at]);
       let next = withSpacing(history[at], level);
       if (next !== null && shape !== "usual") next = withCurve(next, shape);
-      if (next === null) return toast("The front matter has a config line the menu cannot edit. Change it in Source.", "info");
+      if (next === null) return toast("The settings at the top of this diagram were written by hand, and the menu cannot edit them. Change them in Source.", "info");
       io.set(next);
       apply();
     };
