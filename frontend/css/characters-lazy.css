@@ -1790,7 +1790,11 @@ html[data-motion="reduced"]:not([data-buddy-motion="full"]) .nm-atlas .atl-cast-
    handle follows the pointer. */
 #nm-buddy.nmb-fitting .nm-buddy-face { transition: scale calc(var(--motion-slow) * 3) var(--ease-in-out); }
 
-#nm-buddy[data-pose="hang"] .nm-buddy-face { transform-origin: 50% 5px; }
+#nm-buddy[data-pose="hang"] .nm-buddy-face { transform-origin: 50% 0; }
+
+/* Peeking over the bottom bar it is a strip of head: the ribbon reached 3 to 8px over Send on a phone and the tail's tip
+   11px past the window's edge (L-general-8510). */
+#nm-buddy[data-legs="peek"] :is(.atl-band, .nmp-coil, .atl-lw-tail) { display: none; }
 
 #nm-buddy[data-pose="float"] .nm-buddy-face { transform-origin: 50% 50%; }
 
