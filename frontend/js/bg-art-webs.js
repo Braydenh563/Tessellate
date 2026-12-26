@@ -63,6 +63,21 @@
     g.putImageData(img, 0, 0);
   }
 
+  //: How much thread lies in each small square of the page. A thread that comes to a full one ends there, as a real one
+  //: does where the ground is used up: branches that all turned the same way wound themselves into a ball.
+  function bgGround(W, H) {
+    const PLOT = 20, FULL = 62;
+    const across = Math.ceil((W + 20) / PLOT) + 1;
+    const laid = new Float32Array(across * (Math.ceil((H + 20) / PLOT) + 1));
+    return {
+      //: What a thread has left to grow after a step to x, y.
+      left(life, x, y, step) {
+        const at = (((y + 10) / PLOT) | 0) * across + (((x + 10) / PLOT) | 0);
+        return (laid[at] += step) > FULL ? 0 : life - 1;
+      },
+    };
+  }
+
   Object.assign(BG_ART_BUILDERS, {
 
     // Stars at three depths drifting past at speeds to match, so the field
@@ -76,8 +91,8 @@
     constellation(p, ctx) {
       const LAYERS = [
         { z: 0.35, link: 95, width: 0.6, alpha: ctx.dark ? 0.2 : 0.24, light: ctx.dark ? 72 : 55, size: 1.3, share: 0.45 },
-        { z: 0.65, link: 130, width: 0.8, alpha: ctx.dark ? 0.32 : 0.36, light: ctx.dark ? 78 : 46, size: 2.2, share: 0.35 },
-        { z: 1, link: 165, width: 1, alpha: ctx.dark ? 0.48 : 0.5, light: ctx.dark ? 86 : 38, size: 3.6, share: 0.2 },
+        { z: 0.65, link: 130, width: 0.8, alpha: ctx.dark ? 0.32 : 0.36, light: ctx.dark ? 78 : 46, size: ctx.dark ? 2.7 : 2.2, base: ctx.dark ? 0.9 : 0.825, share: 0.35 },
+        { z: 1, link: 165, width: 1, alpha: ctx.dark ? 0.48 : 0.5, light: ctx.dark ? 86 : 38, size: ctx.dark ? 4.5 : 3.6, base: 1, share: 0.2 },
       ];
       const BUCKETS = 4;
       const HUES = [-24, -10, 0, 12, 26];
@@ -86,7 +101,7 @@
       // the middle of each quarter of the swing, times the layer's base
       // strength (0.5 + 0.5z), times 0.8 because a hard square of a given
       // alpha reads brighter than a soft dot of the same.
-      const FAR_ALPHA = [0.335, 0.525, 0.715, 0.905].map((a) => a * 0.675 * 0.8);
+      const FAR_ALPHA = [0.335, 0.525, 0.715, 0.905].map((a) => a * 0.675 * (ctx.dark ? 1.1 : 0.8));
       let farFill = "", farStep = null;
       let W = 0, H = 0, n = 0;
       let sx, sy, sjx, sjy, ssize, sph, stw, shue;
@@ -139,7 +154,8 @@
             const row = [];
             for (let k = 0; k < BUCKETS; k++) row.push(bgHsla(ctx.baseHue, 55, L.light, L.alpha * ((k + 1) / BUCKETS)));
             strokes.push(row);
-            if (cap) kit.state.bgLumCap = 0.4;
+            //: The stars themselves: as bright as the words over them allow (`bgHolds`). At 0.4 they were grey specks on the dust.
+            if (cap) kit.state.bgLumCap = 0.9;
             // Two sizes per hue, each painted at the size it is drawn (three
             // star radii), so a frame copies it unscaled: 216 scaled copies a
             // frame were a third of this style's cost.
@@ -243,7 +259,7 @@
           }
           for (let li = 1; li < LAYERS.length; li++) {
             const L = LAYERS[li];
-            const base = 0.5 + 0.5 * L.z;
+            const base = L.base;
             const sprites = dots[li];
             const hh = halo.width / 2;
             for (let i = lFrom[li]; i < lTo[li]; i++) {
@@ -321,7 +337,7 @@
       const FADE_OUT = 56; // frames over which the old generation's canvas fades
       let W = 0, H = 0, maxTips = 0, n = 0;
       let TX, TY, TA, TW, TL, TG, TC, TD;
-      let SEG, SEGN, NODE, NODEC, nNodes = 0;
+      let SEG, SEGN, NODE, NODEC, nNodes = 0, ground = null;
       const colonies = [];
       let phase = "grow", phaseFrame = 0, growFrame = 0, owe = 0;
       let tipFill = "";
@@ -339,8 +355,8 @@
       let spores = null;
 
       const germinate = () => {
-        n = 0;
-        growFrame = 0;
+        n = growFrame = 0;
+        ground = bgGround(W, H);
         let ns = 0;
         const gap = Math.min(W, H) * 0.2;
         for (let ci = 0; ci < colonies.length; ci++) {
@@ -402,7 +418,7 @@
           SEG[o] = TX[i]; SEG[o + 1] = TY[i]; SEG[o + 2] = nx; SEG[o + 3] = ny;
           SEGN[b]++;
           TX[i] = nx; TY[i] = ny;
-          TL[i]--;
+          TL[i] = ground.left(TL[i], nx, ny, col.step);
           TW[i] *= 0.9985;
           const out = nx < -10 || nx > W + 10 || ny < -10 || ny > H + 10;
           if (TL[i] <= 0 || out) {

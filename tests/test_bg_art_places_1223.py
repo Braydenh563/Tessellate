@@ -128,6 +128,14 @@ def test_the_nebula_has_no_cracks_and_marble_follows_the_theme(live: dict) -> No
     assert seen["dark"]["paper"] < 100 < 150 < seen["light"]["paper"], seen
 
 
+def test_the_stars_are_bright_and_mycelium_is_no_ball(live: dict) -> None:
+    """In the dark the stars were dimmer than the dust behind them (23 to 41 bright dots in 100,000), and threads that all
+    turned one way filled a patch of the page to the last dot (98 in 100)."""
+    seen = live["looks"]
+    assert seen["dark"]["bright"] > 60, seen
+    assert max(one["full"] for one in seen.values()) < 0.5, seen
+
+
 def test_a_place_is_drawn_in_a_thread_of_its_own(live: dict) -> None:
     """L-general-5704, 5705: built on the page it froze it for up to 3.5 s, and moving behind it Lake took 904 ms of
     every second of the page's own thread at 1440x900 without a graphics card."""

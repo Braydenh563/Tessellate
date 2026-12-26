@@ -271,6 +271,27 @@ async function looks(page) {
       for (let y = 0; y < h; y += 1) for (let x = 1; x < w; x += 1) steps.push(Math.abs(dots[(y * w + x) * 4 + 3] - dots[(y * w + x) * 4 - 1]));
       return steps.sort((a, b) => a - b)[Math.floor(steps.length * 0.99)];
     });
+    //: How much of the sky is bright star, and how much of its fullest 40 pixels square mycelium covers, the worst of six.
+    const bright = await page.evaluate(() => {
+      const el = document.querySelector('#bg-art-canvas:not(.is-leaving)'); const d = el.getContext('2d').getImageData(0, 0, el.width, el.height).data; let n = 0;
+      for (let i = 0; i < d.length; i += 4) n += (d[i] + d[i + 1] + d[i + 2]) * d[i + 3] > 150 * 255 ? 1 : 0;
+      return n / (el.width * el.height) * 1e5;
+    });
+    const full = await page.evaluate(async () => {
+      let most = 0;
+      for (let turn = 0; turn < 6; turn += 1) {
+        const el = document.createElement('canvas'); [el.width, el.height] = [1440, 900]; const g = el.getContext('2d');
+        const p = { width: 1440, height: 900, drawingContext: g, canvas: el, random: (a, b) => (a === undefined ? Math.random() : b === undefined ? Math.random() * a : a + Math.random() * (b - a)), clear: () => g.clearRect(0, 0, 1440, 900) };
+        const style = BgArtKit.BG_ART_BUILDERS.mycelium(p, { dark: true, baseHue: 220, density: 1, seedText: `grown ${turn}`, start: turn * 999, still: true });
+        style.init(); style.settle();
+        const d = g.getImageData(0, 0, 1440, 900).data;
+        for (let y = 0; y + 40 <= 900; y += 20) for (let x = 0; x + 40 <= 1440; x += 20) {
+          let n = 0; for (let b = 0; b < 40; b += 1) for (let a = 0; a < 40; a += 1) n += d[((y + b) * 1440 + x + a) * 4 + 3] > 40 ? 1 : 0;
+          most = Math.max(most, n / 1600);
+        }
+      }
+      return most;
+    });
     await page.evaluate(async () => { await screensaverDo('set', { scene: 'marble' }); await screensaverDo('start'); });
     await page.waitForSelector('body > .screensaver [data-ready], body > .screensaver[data-ready]', { state: 'attached' }); await page.waitForTimeout(2500);
     const shot = (await page.screenshot()).toString('base64');
@@ -279,7 +300,7 @@ async function looks(page) {
       const g = Object.assign(document.createElement('canvas'), { width: 32, height: 20 }).getContext('2d'); g.drawImage(image, 0, 0, 32, 20);
       return g.getImageData(0, 0, 32, 20).data.reduce((sum, v, i) => sum + (i % 4 < 3 ? v : 0), 0) / (32 * 20 * 3);
     }, shot);
-    out[mode] = { river, paper: Math.round(paper), ink: await page.evaluate(() => document.querySelector('body > .screensaver [data-ink]')?.dataset.ink) };
+    out[mode] = { river, bright, full, paper: Math.round(paper), ink: await page.evaluate(() => document.querySelector('body > .screensaver [data-ink]')?.dataset.ink) };
     await page.evaluate(() => screensaverDo('end')); await page.waitForFunction(() => !document.querySelector('body > .screensaver'));
   }
   return out;
