@@ -63,3 +63,25 @@ def test_the_dashboards_day_opens_with_them(client, session):
         ("Budget at 09:30, with Priya.", ["Budget"], {"entry_id": 1}),
         ("Harbour sync at 14:00, with Priya, and one more meeting today.", ["Harbour sync"], {"entry_id": 2}),
     ]
+
+
+def test_a_meetings_reminder_reads_on_the_users_clock(client, session):
+    """Pacific/Auckland: a 10:00 meeting's reminder is stored at 21:00 the day before."""
+    client.put("/preferences", json={"timezone": "Pacific/Auckland"})
+    client.post("/meetings", json={"title": "Harbour sync", "when": "2026-12-29 10:00", "attendees": []})
+    assert client.post("/entries/1/meeting/remind-start").status_code == 201
+    said = _said(session)
+    assert "Overdue" not in said and "Due today" not in said and "Meetings today" not in said
+    #: Its day come and gone, it is the meeting's still, not a thing overdue.
+    later = briefing.compose(session, NOW.replace(day=31), NOW)[1]
+    assert "Harbour sync" not in later.split("**Notes changed")[0]
+
+
+def test_another_reminder_is_said_on_the_day_and_time_the_user_set_it(client, session):
+    client.put("/preferences", json={"timezone": "Pacific/Auckland"})
+    #: 09:00 on the 29th in Auckland, 20:00 on the 28th as stored.
+    made = client.post("/reminders", json={"text": "Bring the maps", "due_at": "2026-12-28T20:00:00Z"})
+    assert made.status_code == 201, made.text
+    assert "Bring the maps" not in _said(session)
+    said = briefing.compose(session, NOW.replace(day=29), NOW)[1]
+    assert "**Due today**\n- Bring the maps (09:00)" in said and "Overdue" not in said

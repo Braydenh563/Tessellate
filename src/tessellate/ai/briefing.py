@@ -23,8 +23,10 @@ from datetime import date, datetime, time, timedelta
 from sqlalchemy import select
 
 from tessellate.core import deps
+from tessellate.core.config import loaded_users_clock
 from tessellate.core.database import Conversation, Entry, Reminder, utcnow
 from tessellate.core.calendar_words import localised_days
+from tessellate.entry import meeting_people
 
 logger = logging.getLogger("tessellate.briefing")
 
@@ -81,15 +83,14 @@ def due_slot(now: datetime, frequency: str, at: time, last: str) -> datetime | N
 def _lines(session, slot: datetime, since: datetime, changed_label: str = "since the last briefing") -> list[str]:  # noqa: ANN001
     """The briefing's own lines: the day's meetings, what is due, what is overdue, what changed."""
     day_start = datetime.combine(slot.date(), time.min)
-    #: A reminder's time is the wall clock it was set on, read without its zone (as `composer_plan` reads it).
-    due = [(r, r.due_at.replace(tzinfo=None)) for r in session.scalars(select(Reminder).where(Reminder.done.is_(False), Reminder.due_at.is_not(None)).order_by(Reminder.due_at))]
     from tessellate.ai import meetings_today
 
-    meetings = meetings_today.on(session, slot.date())
-    today = [
-        (r, at) for r, at in due
-        if day_start <= at < day_start + timedelta(days=1) and not meetings_today.is_its_own(session, r, meetings)
-    ]
+    every = meeting_people.every(session)
+    meetings = meetings_today.among(every, slot.date())
+    #: Stored as UTC, said on the user's clock. A meeting's own reminder is the meeting, today's row or a day gone by.
+    open_ones = session.scalars(select(Reminder).where(Reminder.done.is_(False), Reminder.due_at.is_not(None)).order_by(Reminder.due_at))
+    due = [(r, loaded_users_clock(r.due_at).replace(tzinfo=None)) for r in open_ones if not meetings_today.is_its_own(session, r, every)]
+    today = [(r, at) for r, at in due if day_start <= at < day_start + timedelta(days=1)]
     overdue = [(r, at) for r, at in due if at < day_start]
     changed = session.scalars(
         #: Never a private note's name in a plain chat, nor a draft, a board or a map topic (as `activity_recent._touches`).

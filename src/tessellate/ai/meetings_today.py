@@ -16,9 +16,13 @@ from tessellate.entry.meeting_people import Meeting
 OPEN_SHOWN = 2
 
 
+def among(meetings: list[Meeting], day: date) -> list[Meeting]:
+    """A day's meetings, by their time; one with no time comes first."""
+    return sorted((m for m in meetings if m.starts.date() == day), key=lambda m: m.starts)
+
+
 def on(session: Session, day: date) -> list[Meeting]:
-    """The meetings of a day, by their time; one with no time comes first."""
-    return sorted((m for m in meeting_people.every(session) if m.starts.date() == day), key=lambda m: m.starts)
+    return among(meeting_people.every(session), day)
 
 
 def is_its_own(session: Session, reminder, meetings: list[Meeting]) -> bool:  # noqa: ANN001
