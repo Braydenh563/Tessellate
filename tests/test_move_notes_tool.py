@@ -116,7 +116,6 @@ def _session(client):  # noqa: ANN001
 def test_the_agent_loop_parks_a_move_for_the_users_yes_and_never_runs_it(monkeypatch, app_state):
     """Asked first, in the loop itself: the model's call becomes a confirm card
     saying what will move, and the handler is never reached until the click."""
-    import pytest
 
     from tessellate.ai import agent
     from tests.test_agent_recovery import _FakeModels, _FakeOllama, _Session

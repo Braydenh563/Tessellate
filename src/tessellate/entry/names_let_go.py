@@ -10,7 +10,7 @@ from __future__ import annotations
 
 from collections.abc import Iterable
 
-from sqlalchemy import delete, select, update
+from sqlalchemy import delete, or_, select, update
 from sqlalchemy.orm import Session, aliased
 
 from tessellate.core import database
@@ -26,6 +26,23 @@ _CHUNK = 500
 def named_in(session: Session, entry_ids: Iterable[int]) -> set[int]:
     """The names these notes say, to be asked for before their mentions go."""
     return set(session.scalars(select(EntityMention.entity_id).where(EntityMention.entry_id.in_(list(entry_ids)))))
+
+
+def unmake(session: Session, entity: Entity) -> bool:
+    """Take back a name typed by hand while it is still only that (one row in the log, its making): false once a model
+    has found it, or it was given a kind, another name, a contact or a merge. Its log row goes with it: the next name
+    made may have its number."""
+    log = (AuditLog.entity_type == "entity", AuditLog.entity_id == entity.id)
+    with database.impersonate_workspace(session, ""):  # a contact in any space
+        held = session.scalar(select(Contact.id).where(or_(Contact.entity_id == entity.id, Contact.made_entity_id == entity.id)).limit(1))
+    merged = session.scalar(select(Entity.id).where(Entity.merged_into == entity.id).limit(1))
+    actions = list(session.scalars(select(AuditLog.action).where(*log)))
+    if entity.model or entity.aliases or held or merged or actions != [EDITED]:
+        return False
+    session.execute(delete(AuditLog).where(*log))
+    session.execute(delete(EntityMention).where(EntityMention.entity_id == entity.id))
+    session.delete(entity)
+    return True
 
 
 def unlink(session: Session, contact_id: int, person: int) -> None:

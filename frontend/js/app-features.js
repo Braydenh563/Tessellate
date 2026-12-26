@@ -168,7 +168,7 @@ function featureCatalog() {
       { name: "Map layouts", desc: "Web, Tree, Radial, Matrix, Timeline, Subway, or Galaxy and Brain in 3D, in the map's bar.", reveal: "graph-layout" }, { name: "Lines on the map", desc: "Main lines or all lines, and a bubble per category when zoomed out.", reveal: "graph-lines" }, { name: "Physics controls", desc: "Gravity, Spread and Link force sliders reshape the layout; Reshuffle layout deals a new one.", reveal: "graph-physics" },
       { name: "Suggestions", desc: "Links to add, disagreements, names to merge and link types, decided one by one.", reveal: "suggestions" },
       { name: "Suggested links", desc: "Atlas proposes connections between related notes.", reveal: "graph-suggest" },
-      { name: "People and things", desc: "Everyone and everything your notes name, each with its own page.", reveal: "entities" }, { name: "Numbers you keep", desc: "A number you write down again and again, like a weight or a 5k time, as a line over time.", reveal: "kept-numbers" },
+      { name: "People and things", desc: "One page about any person, project or place: its notes, open items, documents, boards and what is new. Type any name.", reveal: "entities" }, { name: "Numbers you keep", desc: "A number you write down again and again, like a weight or a 5k time, as a line over time.", reveal: "kept-numbers" },
       { name: "Kinds of link", desc: "Say what a link is (Part of, Cites, your own), with its name from the other end.", reveal: "relation-types" },
       { name: "Note types", desc: "Meeting, Book, your own: a kind of note with its fields, kept at the top of each note.", reveal: "note-types" },
       { name: "Timeline", desc: "Everything you have made, in order, as a grid or a branching line.", tab: "timeline" },
@@ -648,7 +648,7 @@ function paletteCommands() {
     { label: "ph:globe Save notes as a web page", keywords: "export html website share publish browser", about: "Every note in one page that opens in any browser.", act: () => saveWebCopy() },
     { label: "ph:palette Appearance panel", keywords: "pop out theme colour text font layout background art motion peek look panel", about: "Every look setting in a panel beside the app.", act: () => openAppearancePanel() },
     { label: "ph:arrows-out Toggle full screen", keywords: "fullscreen maximise window f11", about: "The whole window fills the screen, and back (F11 outside the editor).", act: () => appFullscreen.toggle() },
-    { label: "ph:circle-half Toggle light/dark", keywords: "theme dark mode light mode night", chord: "toggleTheme", act: toggleTheme },
+    { label: "ph:circle-half Toggle light/dark", keywords: "theme dark mode light mode night", names: ["dark", "dark mode", "light", "light mode"], chord: "toggleTheme", act: toggleTheme },
     //: INBOX 430: also in Find anything; the row says which it will do, since this list is built per query.
     { label: nameMarkBuddyShowing() ? "ph:eye-slash Hide companion" : "ph:person-simple Show companion", chord: "toggleCompanion", act: () => nameMarkBuddyToggle() },
     ...(nameMarkBuddyShowing() ? [{ label: "ph:crosshair Focus companion", keywords: "companion atlas keyboard tab reach arrow keys menu", about: "Put the keyboard on it: arrow keys move it, Enter says hello, Shift+F10 opens its menu.", act: () => setTimeout(() => document.querySelector("#nm-buddy .nm-buddy-face")?.focus(), 150) }] : []),

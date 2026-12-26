@@ -612,7 +612,8 @@ button.captions-off {
   background: var(--surface-2);
 }
 
-.meeting-before > :last-child {
+.meeting-before > ul:last-child,
+.meeting-before > div:last-child {
   margin-bottom: 0;
 }
 

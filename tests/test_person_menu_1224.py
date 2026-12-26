@@ -61,7 +61,7 @@ def test_a_private_contact_is_in_nobodys_list(client, unlocked_vault):
     ("words", "kind"),
     [
         ("Rowan", "name"),
-        (" Gene's ", "name"),
+        (" Nell's ", "name"),
         ("“Ludwig van B.”", "name"),
         ("gene@example.org,", "email"),
         ("+61 400 000 000", "phone"),

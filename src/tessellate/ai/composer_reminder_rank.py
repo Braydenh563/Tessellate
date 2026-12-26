@@ -23,10 +23,20 @@ def _held(note: dict, asked: set) -> int:
     return len(asked & set(_words(f"{note.get('title') or ''} {note.get('content') or ''}")))
 
 
+def _unfinished(note: dict) -> bool:
+    """A draft: "Half a thought about bread" answered "how do I make the bread" over the recipe."""
+    return bool(note.get("draft"))
+
+
+def _passing(note: dict) -> bool:
+    return note.get("kind") == "reminder" or _unfinished(note)
+
+
 def notes_first(question: str, notes: list[dict]) -> list[dict]:
-    """`notes` without the reminders that say no more of the question than a note does."""
-    if not any(n.get("kind") == "reminder" for n in notes or ()) or not _FACT.match(question or "") or _REMINDERS_TOO.search(question):
+    """`notes` without the reminders and the drafts that say no more of the question than a finished note does."""
+    if not _FACT.match(question or "") or not any(map(_passing, notes or ())):
         return notes
+    less = _unfinished if _REMINDERS_TOO.search(question) else _passing
     asked = set(_words(question))
-    most = max((_held(n, asked) for n in notes if n.get("kind") != "reminder"), default=0)
-    return [n for n in notes if n.get("kind") != "reminder" or _held(n, asked) > most]
+    most = max((_held(n, asked) for n in notes if not less(n)), default=0)
+    return [n for n in notes if not less(n) or _held(n, asked) > most] or notes

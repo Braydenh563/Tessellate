@@ -71,6 +71,35 @@ def counting_down_to(found: list, wanted: set, today: date):  # noqa: ANN201
     return titled or best(named, wanted) or best([e for e in found if wanted <= _stems(e.text + " " + e.title) and e not in named], wanted)
 
 
+#: One end, said several ways: "until the passport runs out" of a note that says it expires.
+_ENDS = lazy_compile(r"\b(?:expir(?:es?|y|ing)|runs? out|ends?|due|renew(?:s|al)?|valid until)\b", re.I)
+
+
+def ending(subject: str, found: list, today: date):  # noqa: ANN201
+    """The event a countdown to the end of a thing is to, where the note says that end in other words; None for another verb."""
+    said = _DOES.match(subject)
+    if not said or not _ENDS.search(said["does"]):
+        return None
+    return counting_down_to([e for e in found if _ENDS.search(e.text)], _stems(said["what"]), today)
+
+
+#: "How long until my passport expires": the subject holds what will be done, which "is 39 days away" cannot follow.
+_DOES = lazy_compile(
+    r"^(?P<what>.+?) (?P<does>expires?|runs? out|starts?|begins?|ends?|finish(?:es)?|closes?|opens?|renews?|arrives?|leaves?|lands?|comes? back|gets? back|goes back|is due|are due|is over|is on)$", re.I)
+
+
+def does_it(subject: str, days: int, away: str, day: str, asked: str) -> str:
+    """"Your passport expires in 243 days (34 weeks and 5 days), on Monday 14 June.", or "" for a subject that is a thing alone."""
+    found = _DOES.match(subject)
+    if not found:
+        return ""
+    whose = next((w for w in ("my", "our", "the", "this") if re.search(rf"\b{w} {re.escape(found['what'])}", asked, re.I)), "the")
+    whose = "your" if whose in ("my", "our") else whose
+    #: "Harbor launch starts", "Sam arrives": a name takes no "the" it was not given.
+    lead = f"{whose} {found['what']}" if whose != "the" or found["what"].islower() or re.search(rf"\bthe {re.escape(found['what'])}", asked, re.I) else found["what"]
+    return f"{lead[:1].upper()}{lead[1:]} {found['does'].lower()} {'in ' + away if days > 1 else away}, on {day}."
+
+
 def source(ev) -> str:  # noqa: ANN001
     """Where a countdown's day came from."""
     if ev.kind == "reminder":

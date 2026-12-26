@@ -290,7 +290,9 @@ const settingsHistoryFind = () => null, settingsHistoryLoad = () => [], settings
 const renderSettingsHistory = () => {}, settingsModalOpen = () => false;
 const store = {};
 const prefs = { set: (k, v) => { store[k] = v; }, remove: (k) => { delete store[k]; }, get: (k, d) => store[k] ?? d };
-const applyThemeChoice = () => {}, applyAppearance = () => {}, bgArtOn = () => false, stopBgArt = () => {}, renderAppearance = () => {};
+const applyThemeChoice = () => {}, applyAppearance = () => {}, bgArtOn = () => false, stopBgArt = () => {};
+// No `renderAppearance`: Settings has not been opened, so its pane's code is not there.
+const currentSettingsSection = "general";
 const setTimeout = (fn, ms) => timers.push(ms), clearTimeout = (id) => { if (id === uiStateSaveTimer) uiStateSaveTimer = null; };
 const uiStatePayload = () => ({ font: store.font });
 const uiStateRememberSynced = (s) => { synced = s; };

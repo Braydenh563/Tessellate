@@ -33,3 +33,12 @@ def test_the_lightbox_zooms_a_pdf_page_column_on_a_pinch_though_it_owns_plain_sc
     assert "!lb.doc.classList.contains(\"hidden\") && !e.ctrlKey) return" in wheel
     assert "{ passive: false }" in wheel
     assert "lb.zoomTarget = () => (!lb.pdfPages.classList.contains(\"hidden\") ? lb.pdfPages : lb.img);" in src
+
+
+def test_two_fingers_on_a_lightbox_pdf_zoom_its_pages_not_the_app():
+    """Measured at 390 with touch: the picture took a pinch, but over a PDF the browser zoomed the whole app (the
+    visual viewport to 4.3) and the pages stayed at 100% (`scratchpad/ui-sweeps/pdfpinch.js`)."""
+    src = frontend_text("lightbox-doc.js")
+    move = src[src.index('lb.pdfPages.addEventListener("touchmove"') :][:420]
+    assert "event.preventDefault()" in move and "lb.setZoom(" in move and "{ passive: false }" in move
+    assert 'lb.pdfPages.addEventListener("touchstart"' in src

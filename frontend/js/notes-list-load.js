@@ -100,23 +100,24 @@ function paintEntriesProgress(list = true) {
 //: The repaint a background change asks for (a page arriving, the spaces or
 //: the map index answering): drawn now if the tab is up, once on reveal if not.
 //: The debt is `data-stale` on the list itself, so it is no module state.
-//: One draw owed after a row's menu closes (or its row goes), whichever draws were asked meanwhile.
-//: A menu closes on a press or a key, so those are when it is looked at again (no observer: the
-//: wake-source ratchet, tests/test_frontend_wake_sources.py).
-renderEntries.afterMenu = function (opener, appendOnly) {
-  const owed = renderEntries.afterMenu.owed;
+//: One draw owed while a row holds it off (`underHand`, from `renderEntries`), whichever draws were asked meanwhile. A menu
+//: closes, and a press ends, on a release, a key or a press elsewhere, so those are when it is looked at again (no
+//: observer: the wake-source ratchet, tests/test_frontend_wake_sources.py).
+renderEntries.afterHeld = function (appendOnly, held) {
+  const owed = renderEntries.afterHeld.owed;
   if (owed) { owed.appendOnly &&= appendOnly; return owed.done; }
   const state = { appendOnly };
   state.done = new Promise((resolve) => {
+    const kinds = ["pointerup", "pointercancel", "keyup", "click"];
     const look = () => setTimeout(() => {
-      if (opener.isConnected && opener.getAttribute("aria-expanded") === "true") return;
-      for (const kind of ["pointerup", "keyup", "click"]) document.removeEventListener(kind, look, true);
-      renderEntries.afterMenu.owed = null;
+      if (held()) return;
+      for (const kind of kinds) document.removeEventListener(kind, look, true);
+      renderEntries.afterHeld.owed = null;
       resolve(renderEntries(state.appendOnly));
     }, 0);
-    for (const kind of ["pointerup", "keyup", "click"]) document.addEventListener(kind, look, true);
+    for (const kind of kinds) document.addEventListener(kind, look, true);
   });
-  renderEntries.afterMenu.owed = state;
+  renderEntries.afterHeld.owed = state;
   return state.done;
 };
 

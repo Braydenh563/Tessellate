@@ -89,8 +89,8 @@ ANSWERS = [
     ("how long does the soup simmer?", ["Simmer 25 minutes"], ["November"]),
     ("is the pricing page done?", ["Yes", "Pricing page"], []),
     # words, names and lists as the note writes them
-    ("how many notes mention harbor", ["4 notes mention harbor"], []),
-    ("how many notes mention the oak board", ["1 note mentions oak board"], []),
+    ("how many notes mention harbor", ["4 notes that mention harbor"], []),
+    ("how many notes mention the oak board", ["1 note that mentions oak board"], []),
     ("What do I need to pack", ["for Lisbon", "sun cream"], ["lisbon", "gates"]),
     ("what's on my reading list?", ["- A Pattern Language\n- Ways of Seeing\n- Thinking in Systems"], ["Also"]),
     ("tell me about harbor", ["$31,200 of $84,000"], ["gap of $53"]),
