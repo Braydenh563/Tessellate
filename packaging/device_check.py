@@ -11,6 +11,8 @@ from __future__ import annotations
 
 import argparse
 import contextlib
+import ctypes
+import ctypes.wintypes
 import http.cookiejar
 import json
 import os
@@ -55,7 +57,6 @@ def shot(name: str, box: tuple[int, int, int, int] | None = None) -> None:
 
 
 def user32():
-    import ctypes
 
     u = ctypes.WinDLL("user32", use_last_error=True)
     u.SetProcessDPIAware()
@@ -63,7 +64,6 @@ def user32():
 
 
 def class_of(hwnd: int) -> str:
-    import ctypes
 
     name = ctypes.create_unicode_buffer(64)
     user32().GetClassNameW(hwnd, name, 64)
@@ -72,21 +72,19 @@ def class_of(hwnd: int) -> str:
 
 def windows_of(pid: int | None = None, title: str | None = None, hidden: bool = False) -> list[tuple[int, int, str, tuple[int, int, int, int]]]:
     """Visible (or, with `hidden`, all) top-level windows as (hwnd, pid, title, rect), topmost first."""
-    import ctypes
-    from ctypes import wintypes
 
     u = user32()
     found: list = []
-    proto = ctypes.WINFUNCTYPE(wintypes.BOOL, wintypes.HWND, wintypes.LPARAM)
+    proto = ctypes.WINFUNCTYPE(ctypes.wintypes.BOOL, ctypes.wintypes.HWND, ctypes.wintypes.LPARAM)
 
     def each(hwnd, _):  # noqa: ANN001
         if not hidden and not u.IsWindowVisible(hwnd):
             return True
-        owner = wintypes.DWORD()
+        owner = ctypes.wintypes.DWORD()
         u.GetWindowThreadProcessId(hwnd, ctypes.byref(owner))
         text = ctypes.create_unicode_buffer(256)
         u.GetWindowTextW(hwnd, text, 256)
-        r = wintypes.RECT()
+        r = ctypes.wintypes.RECT()
         u.GetWindowRect(hwnd, ctypes.byref(r))
         if (pid is None or owner.value == pid) and (title is None or text.value == title):
             found.append((hwnd, owner.value, text.value, (r.left, r.top, r.right, r.bottom)))
@@ -97,10 +95,8 @@ def windows_of(pid: int | None = None, title: str | None = None, hidden: bool = 
 
 
 def rect_of(hwnd: int) -> tuple[int, int, int, int]:
-    import ctypes
-    from ctypes import wintypes
 
-    r = wintypes.RECT()
+    r = ctypes.wintypes.RECT()
     user32().GetWindowRect(hwnd, ctypes.byref(r))
     return r.left, r.top, r.right, r.bottom
 
@@ -230,7 +226,6 @@ def app_window(data: Path, port: int, stderr=None):  # noqa: ANN001, ANN201
 
 
 def check_packaged_start_drag() -> str:
-    from ctypes import wintypes
 
     data = data_folder()
     proc, hwnd, splashed = app_window(data, 8771)
@@ -245,7 +240,7 @@ def check_packaged_start_drag() -> str:
         u.ShowWindow(hwnd, 1)
         u.SetForegroundWindow(hwnd)
         # The runner's own console can be on top, and SetForegroundWindow is refused to a background process.
-        u.SetWindowPos(wintypes.HWND(hwnd), wintypes.HWND(-1), 0, 0, 0, 0, 0x0003)  # topmost, same place and size
+        u.SetWindowPos(ctypes.wintypes.HWND(hwnd), ctypes.wintypes.HWND(-1), 0, 0, 0, 0, 0x0003)  # topmost, same place and size
         time.sleep(1)
         before = rect_of(hwnd)
         shot("start-before-drag")
@@ -604,8 +599,6 @@ def taskbar_ids() -> list[str]:
 
 def children(hwnd: int) -> list[tuple[int, str]]:
     """The visible controls inside a window, with what each says."""
-    import ctypes
-    from ctypes import wintypes
 
     u = user32()
     found: list[tuple[int, str]] = []
@@ -617,7 +610,7 @@ def children(hwnd: int) -> list[tuple[int, str]]:
             found.append((child, text.value))
         return True
 
-    u.EnumChildWindows(hwnd, ctypes.WINFUNCTYPE(wintypes.BOOL, wintypes.HWND, wintypes.LPARAM)(each), 0)
+    u.EnumChildWindows(hwnd, ctypes.WINFUNCTYPE(ctypes.wintypes.BOOL, ctypes.wintypes.HWND, ctypes.wintypes.LPARAM)(each), 0)
     return found
 
 
@@ -808,7 +801,6 @@ def perch_on(runner, mine: int, pad: int) -> None:  # noqa: ANN001
 
 def check_overlay_looks() -> str:
     """Both figures open a whole window on the screen, at the smallest, the usual and the largest companion size."""
-    import ctypes
 
     from tessellate.core.overlay import host, sizing, sprites, win32
     from tessellate.core.overlay.runner import OverlayRunner
@@ -848,7 +840,6 @@ SCALE_DPI = 96  # what set_scale last left the virtual display at
 
 def set_scale(percent: int, width: int, height: int) -> str:
     """Change the virtual display's scale live, then ask a new process what it gets."""
-    import ctypes
 
     subprocess.run(["powershell", "-NoProfile", "-Command", f"Set-DisplayResolution -Width {width} -Height {height} -Force"], capture_output=True)
     time.sleep(3)
@@ -971,7 +962,6 @@ def drawn_on_screen(hwnd: int, hide, show) -> tuple[int, int, int, int]:  # noqa
 
 
 def overlay_hwnd() -> int:
-    import ctypes
 
     from tessellate.core.overlay import host
 
@@ -1316,20 +1306,18 @@ def check_webview_paste() -> str:
 
 def finger(moves: list[list[tuple[int, int]]], pause: float = 0.02) -> None:
     """Real touch, injected as a digitizer sends it: each list is one finger's path, all of one length, then every finger lifts."""
-    import ctypes
-    from ctypes import wintypes
 
     class PointerInfo(ctypes.Structure):
         _fields_ = [
-            ("type", ctypes.c_uint32), ("id", ctypes.c_uint32), ("frame", ctypes.c_uint32), ("flags", ctypes.c_uint32), ("device", wintypes.HANDLE),
-            ("target", wintypes.HWND), ("at", wintypes.POINT), ("himetric", wintypes.POINT), ("raw", wintypes.POINT), ("raw_himetric", wintypes.POINT),
-            ("time", wintypes.DWORD), ("history", ctypes.c_uint32), ("input", ctypes.c_int32), ("keys", wintypes.DWORD), ("counter", ctypes.c_uint64),
+            ("type", ctypes.c_uint32), ("id", ctypes.c_uint32), ("frame", ctypes.c_uint32), ("flags", ctypes.c_uint32), ("device", ctypes.wintypes.HANDLE),
+            ("target", ctypes.wintypes.HWND), ("at", ctypes.wintypes.POINT), ("himetric", ctypes.wintypes.POINT), ("raw", ctypes.wintypes.POINT), ("raw_himetric", ctypes.wintypes.POINT),
+            ("time", ctypes.wintypes.DWORD), ("history", ctypes.c_uint32), ("input", ctypes.c_int32), ("keys", ctypes.wintypes.DWORD), ("counter", ctypes.c_uint64),
             ("button", ctypes.c_uint32),
         ]  # fmt: skip
 
     class Touch(ctypes.Structure):
         _fields_ = [
-            ("pointer", PointerInfo), ("flags", ctypes.c_uint32), ("mask", ctypes.c_uint32), ("contact", wintypes.RECT), ("contact_raw", wintypes.RECT),
+            ("pointer", PointerInfo), ("flags", ctypes.c_uint32), ("mask", ctypes.c_uint32), ("contact", ctypes.wintypes.RECT), ("contact_raw", ctypes.wintypes.RECT),
             ("orientation", ctypes.c_uint32), ("pressure", ctypes.c_uint32),
         ]  # fmt: skip
 
@@ -1344,23 +1332,22 @@ def finger(moves: list[list[tuple[int, int]]], pause: float = 0.02) -> None:
         for n, path in enumerate(moves):
             x, y = path[min(i, steps - 1)]
             one = batch[n]
-            one.pointer.type, one.pointer.id, one.pointer.at = 2, n, wintypes.POINT(x, y)
+            one.pointer.type, one.pointer.id, one.pointer.at = 2, n, ctypes.wintypes.POINT(x, y)
             one.pointer.flags = down if i == 0 else up if i == steps else update
             one.flags, one.mask, one.pressure = 0, 0x5, 512
-            one.contact = wintypes.RECT(x - 4, y - 4, x + 4, y + 4)
+            one.contact = ctypes.wintypes.RECT(x - 4, y - 4, x + 4, y + 4)
         need(u.InjectTouchInput(len(moves), batch), f"touch step {i} refused (error {ctypes.get_last_error()})")
         time.sleep(pause)
 
 
 def check_webview_touch() -> str:
     """A finger in the app's own window: a tap opens a tab, a swipe scrolls, two fingers zoom the graph (L-world-class-1018)."""
-    from ctypes import wintypes
 
     data, port = data_folder(console_view_intro_seen=True, update_choice_made=True), 8782
     with driven(data, port) as (window, page, ask):
         for i in range(40):
             ask("/entries", {"content": f"note {i} about gardens and bridges\n\n" + "a line of it\n" * 4})
-        user32().SetWindowPos(wintypes.HWND(window[0]), wintypes.HWND(-1), 0, 0, 0, 0, 0x0003)
+        user32().SetWindowPos(ctypes.wintypes.HWND(window[0]), ctypes.wintypes.HWND(-1), 0, 0, 0, 0, 0x0003)
         page.reload()
         page.wait_for_selector("#tab-btn-notes", state="visible", timeout=60_000)
         time.sleep(5)
@@ -1756,7 +1743,6 @@ def check_overlay() -> str:
         need(runner.start(30), "the overlay did not start")
         runner.show()
         time.sleep(4)
-        import ctypes
 
         u.FindWindowW.restype = ctypes.c_void_p
         mine = u.FindWindowW(host.CLASS_NAME, None)
@@ -1801,8 +1787,6 @@ def check_overlay() -> str:
 
 def check_overlay_bubble() -> str:
     """The companion's remark bubble (L-chat-1382): inside the work area, two lines, clicks pass it, gone after its time."""
-    import ctypes
-    from ctypes import wintypes
 
     from tessellate.core.overlay import bubble, host, win32
     from tessellate.core.overlay.runner import OverlayRunner
@@ -1811,7 +1795,7 @@ def check_overlay_bubble() -> str:
     u = user32()
     u.FindWindowW.restype = ctypes.c_void_p
     u.WindowFromPoint.restype = ctypes.c_void_p
-    u.WindowFromPoint.argtypes = [wintypes.POINT]
+    u.WindowFromPoint.argtypes = [ctypes.wintypes.POINT]
     line = "Ring the dentist about the crown before the insurance year ends and ask what it costs, due today."
     runner = OverlayRunner(w=w, on_died=lambda: None, reduced=True)
     try:
@@ -1827,7 +1811,7 @@ def check_overlay_bubble() -> str:
         left, top, right, bottom = rect_of(mine)
         areas = [m[0] for m in win32.monitors(w)]
         need(any(a[0] <= left and a[1] <= top and right <= a[2] and bottom <= a[3] for a in areas), f"outside the work area {areas}: {(left, top, right, bottom)}")
-        under = u.WindowFromPoint(wintypes.POINT((left + right) // 2, (top + bottom) // 2))
+        under = u.WindowFromPoint(ctypes.wintypes.POINT((left + right) // 2, (top + bottom) // 2))
         need(under != mine, "a click at its middle would hit the bubble")
         shot(f"overlay-bubble-{SCALE_DPI}")
         time.sleep(bubble.seconds(line) + 1)
