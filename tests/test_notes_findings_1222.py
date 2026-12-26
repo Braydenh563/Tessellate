@@ -9,7 +9,7 @@ import subprocess
 
 import pytest
 
-from tests._app_js import frontend_text
+from tests._app_js import frontend_text, md_lists_js
 
 needs_node = pytest.mark.skipif(not shutil.which("node"), reason="needs node")
 
@@ -184,7 +184,7 @@ def test_a_purged_notes_tag_leaves_the_learned_defaults(client):
 
 @needs_node
 def test_explaining_a_note_says_what_it_is_and_only_the_reasons_there_are():
-    got = _node(f"""
+    got = _node(md_lists_js() + f"""
 const nounCount = (n, word) => `${{n}} ${{word}}${{n === 1 ? "" : "s"}}`;
 const shortDate = () => "3 Jun 2026", noteNamePlain = (text) => text;
 {_function("gesture-kit.js", "noteAccount")}

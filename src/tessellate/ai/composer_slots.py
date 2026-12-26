@@ -17,6 +17,7 @@ from collections.abc import Callable
 from datetime import date
 from typing import NamedTuple
 
+from tessellate.core import task_line
 from tessellate.core.lazyre import lazy_compile
 from tessellate.ai import composer, composer_digest_words, composer_doings, composer_lists, composer_notime, composer_subject, realise, recognise
 from tessellate.ai import composer_ask, composer_how_often, composer_table_rows, recognise_reminders
@@ -183,7 +184,7 @@ def _counted(out, q: str, views: list) -> bool:  # noqa: ANN001
         return False
     picked = finished if asked[1] else open_
     view = (open_ or finished)[0][0]
-    names = [re.sub(r"^\s*[-*]?\s*\[[ xX]\]\s*", "", t.text).strip().rstrip(".") for _v, t in picked]
+    names = [task_line.LEAD.sub("", t.text).strip().rstrip(".") for _v, t in picked]
     state = "ticked off" if asked[1] else "still open"
     total = len(open_) + len(finished)
     line = f"{realise.count_word(len(picked)).capitalize()} of {realise.count_word(total)} {'is' if len(picked) == 1 else 'are'} {state} on {composer_lists._title(view)}"  # noqa: SLF001
@@ -212,7 +213,7 @@ _EVERYTHING = frozenset({"everything", "all", "it all", "all of it", "everything
 
 
 def _task_name(task) -> str:  # noqa: ANN001
-    return re.sub(r"^\s*[-*]?\s*\[[ xX]\]\s*", "", task.text).strip().rstrip(".")
+    return task_line.LEAD.sub("", task.text).strip().rstrip(".")
 
 
 def _all_of(out, open_: list, done: list) -> None:  # noqa: ANN001
@@ -378,13 +379,13 @@ def _first_did(views: list, verb: frozenset[str], obj):  # noqa: ANN001
     return next(filter(None, (said, task, _titled_sentence(views, verb, obj))), None)
 
 
-_OPEN_BOX = lazy_compile(r"^[^\S\n]*[-*]\s*\[ \]\s*(.+)$", re.M)
+_OPEN_BOX = lazy_compile(task_line.named(task_line.OPEN), re.M)
 
 
 def open_doings(content: str) -> list[str]:
     """What each unticked checkbox line asks ("Renew library membership"),
     so the route can fetch the notes that may record it done."""
-    found = [_DOING_END.split(m.group(1).strip(), 1)[0].strip() for m in _OPEN_BOX.finditer(content or "")]
+    found = [_DOING_END.split(m.group(2).strip(), 1)[0].strip() for m in _OPEN_BOX.finditer(content or "")]
     return [d for d in found if len(d.split()) >= 2]
 
 
@@ -601,7 +602,7 @@ def _need_to(out, rest: str, views: list, today: date) -> bool:  # noqa: ANN001
     found = _first_did(views, frozenset(), obj)
     if found is not None and found[1].kind == "task":
         view, task = found
-        text = re.sub(r"^\s*[-*]?\s*\[[ xX]\]\s*", "", task.text).strip()
+        text = task_line.LEAD.sub("", task.text).strip()
         line = (f"No, {realise.in_quotes(text)} is ticked off in {composer_lists._title(view)}." if task.done  # noqa: SLF001
                 else f"Yes, {realise.in_quotes(text)} is still open in {composer_lists._title(view)}.")
         out.lines.append(line)
@@ -638,7 +639,7 @@ def _is_still(out, rest: str, views: list, today: date, *, asks_done: bool = Fal
     if best is None or best[1].kind != "task":
         return False
     view, task = best
-    text = re.sub(r"^\s*[-*]?\s*\[[ xX]\]\s*", "", task.text).strip()
+    text = task_line.LEAD.sub("", task.text).strip()
     title = composer_lists._title(view)  # noqa: SLF001
     if not task.done and (got := recorded_later(views, view, task)):
         _later_line(out, got, view, today, asks_done=asks_done)

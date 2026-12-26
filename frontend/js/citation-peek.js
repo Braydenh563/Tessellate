@@ -369,7 +369,7 @@
       const row = (await apiJson("/goals?state=all")).goals.find((one) => one.id === id);
       const steps = row.progress?.total ? `${row.progress.done} of ${row.progress.total} done` : "";
       const end = row.done_at ? `Finished ${dayWords(row.done_at)}` : row.target_date ? `By ${dayWords(row.target_date)}` : "";
-      const items = (row.items || []).slice(0, 4).map((item) => `${item.done ? "☑" : "☐"} ${item.text}`);
+      const items = (row.items || []).slice(0, 4).map((item) => `- [${item.done ? "x" : " "}] ${item.text}`);
       return { title: row.title, content: joined("\n", joined(" · ", steps, end), ...items) || "No steps yet", made: row.created_at };
     },
     async bookmark(id) {

@@ -19,7 +19,9 @@ from __future__ import annotations
 
 import re
 
-_BOX = re.compile(r"^([ \t]*)((?:[-*+]|\d{1,3}[.)])[ \t]+)\[([ xX])\][ \t]*(.*)$")
+from tessellate.core import task_line
+
+_BOX = task_line.PARTS
 _FENCE = re.compile(r"^[ \t]*(```|~~~)")
 _SOMEDAY = re.compile(r"(?:^|(?<=\s))#someday\b[ \t]*", re.I)
 _PRIORITY = re.compile(r"(?:^|(?<=\s))!(high|low)\b[ \t]*", re.I)

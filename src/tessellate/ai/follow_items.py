@@ -22,6 +22,7 @@ from datetime import datetime
 
 from sqlalchemy.orm import Session
 
+from tessellate.core import task_line
 from tessellate.core.listing import listed
 from tessellate.ai import follow_dates, task_acts
 
@@ -40,7 +41,7 @@ class Shown:
 
 
 _BOLD = re.compile(r"\*\*([^*\n]+)\*\*")
-_BOX_LINE = re.compile(r"^[^\S\n]*[-*+]\s+\[[ xX]\]\s+\S", re.MULTILINE)
+_BOX_LINE = re.compile(task_line.named(), re.M)
 _CREATED = re.compile(r"\bcreated [“\"]([^”\"]+)[”\"]", re.I)
 _SET = re.compile(r"\bremind you (?P<when>[^:\n]+?): (?P<what>[^\n]+?)\.?\s*$", re.I | re.MULTILINE)
 

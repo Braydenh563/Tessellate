@@ -275,8 +275,8 @@
     const facts = [`Written ${shortDate(full.created_at)}`];
     if (full.category && full.category !== "Uncategorised") facts.push(`in ${full.category}`);
     if (full.tags?.length) facts.push(`tagged ${all(full.tags)}`);
-    const boxes = (full.content || "").match(/^[ \t]*(?:[-*+]|\d{1,3}[.)])[ \t]+\[[ xX]\]/gm) || [];
-    const open = boxes.filter((box) => box.endsWith("[ ]")).length;
+    const boxes = (full.content || "").split("\n").map((line) => mdList.task(line)).filter(Boolean);
+    const open = boxes.filter((box) => box[1] === " ").length;
     const tasks = open ? ` ${open} of ${nounCount(boxes.length, "task")} ${open === 1 ? "is" : "are"} still open.` : "";
     const links = full.links || [];
     const name = (link) => `“${noteNamePlain(link.preview).slice(0, 80) || "a note"}”`;

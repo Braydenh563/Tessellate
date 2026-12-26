@@ -12,6 +12,7 @@ import re
 
 from sqlalchemy.orm import Session
 
+from tessellate.core import task_line
 from tessellate.ai import adapt_feeds, composer_gist, filing_certainty
 from tessellate.core import cjk
 from tessellate.api.edit_conflicts import content_hash
@@ -239,7 +240,7 @@ def _lighten(row: EntryOut, links: int, offer: bool) -> None:
 _TASK_OPEN = re.compile(r"^[ \t]*(?:[-*+]|\d+[.)])[ \t]+\[[ \t]\]", re.M)
 
 
-_TASK_DONE = re.compile(r"^[ \t]*(?:[-*+]|\d+[.)])[ \t]+\[[xX]\]", re.M)
+_TASK_DONE = task_line.DONE_TASK
 
 
 #: The list's own `[[wiki link]]` test (`matchesSearch`, `is:linked`), for the part of a note past the preview.

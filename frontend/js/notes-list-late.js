@@ -200,7 +200,7 @@ function renderNoteText(element, text, terms, prose = (s) => s) {
     //: Inline, so the card stays one paragraph and its clamp and highlighting
     //: work as before; the line breaks either side stay in the text, and the
     //: empty buffer entry is the break after it (`flush` joins with "\n"). A numbered one keeps its number.
-    const task = line.match(/^\s*[-*+]\s+\[([ xX])\]\s+(.*)$/) || line.match(/^\s*\d+[.)]\s+\[([ xX])\]\s+(.*)$/);
+    const task = mdList.task(line);
     if (task) {
       flush();
       if (element.childNodes.length) element.append("\n");

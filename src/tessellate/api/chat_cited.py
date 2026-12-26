@@ -7,10 +7,10 @@ way: `chat_said` and the service read from here, never back.
 
 from __future__ import annotations
 
-import re
 
 from sqlalchemy.orm import Session
 
+from tessellate.core import task_line
 from tessellate.ai import composer_frame, composer_read, realise
 from tessellate.api import chat_related
 from tessellate.repo import documents as documents_repo
@@ -105,7 +105,7 @@ def linked_to(session: Session, cited: set[int]) -> list[dict]:
     return chat_related.items(session, cited, name, _RELATED_LIMIT) if cited else []
 
 
-_CHECKLIST = re.compile(r"^[^\S\n]*[-*+] \[[ xX]\]", re.M)
+_CHECKLIST = task_line.TASK
 
 
 def _first_cited_has_list(session: Session, result: dict) -> bool:

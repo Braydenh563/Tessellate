@@ -40,6 +40,7 @@ from __future__ import annotations
 
 import re
 
+from tessellate.core import task_line
 from tessellate.core import clock
 from tessellate.entry import meetings_cues
 from tessellate.entry import properties as note_properties
@@ -80,7 +81,7 @@ _HEADING = re.compile(r"^(#{1,6})[ \t]+(.+?(?<![ \t])|[ \t])[ \t]*(?:#{1,60}[ \t
 #: Only the marker is a regex; the words after it are read by hand
 #: (`_rest`), so no pattern ends in a space run that a long line of
 #: tabs and no-break spaces can backtrack through (CodeQL polynomial regex).
-_TASK_HEAD = re.compile(r"(?:[-*+]|\d{1,3}[.)])[ \t]+\[([ xX])\]")
+_TASK_HEAD = re.compile(rf"{task_line.BULLET}[ \t]+\[([ xX])\](?=[ \t]|$)")
 _BULLET_HEAD = re.compile(r"(?:[-*+]|\d{1,3}[.)])[ \t]+")
 
 

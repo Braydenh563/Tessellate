@@ -666,7 +666,7 @@
     //: under it hold every task in the document would be a count that is
     //: accurate and useless. Fenced code is skipped, for the same reason the
     //: headings above skip it.
-    const DOC_TASK_LINE = /^\s*(?:[-*+]|\d+[.)])\s+\[([ xX])\]/;
+    const DOC_TASK_LINE = /^\s*(?:[-*+]|\d+[.)])\s+\[([ xX])\](?=\s|$)/;
     headings.forEach((heading, index) => {
       let end = lines.length;
       for (let next = index + 1; next < headings.length; next += 1) {

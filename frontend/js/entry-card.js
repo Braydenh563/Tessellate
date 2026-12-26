@@ -105,7 +105,7 @@
     const framed = rows.length;
     if (sections.agenda.length) rows.push({ label: "Agenda", text: plain(sections.agenda[0]) + (sections.agenda.length > 1 ? ` (+${sections.agenda.length - 1})` : "") });
     if (sections.decisions.length) rows.push({ label: "Decisions", text: `${sections.decisions.length}: ${plain(sections.decisions[0])}` });
-    const open = sections.actions.filter((line) => /^[ \t]*(?:[-*+]|\d{1,3}[.)])[ \t]+\[ \]/.test(line));
+    const open = sections.actions.filter((line) => mdList.task(line)?.[1] === " ");
     const done = sections.actions.filter((line) => /\[[xX]\]/.test(line)).length;
     if (open.length) rows.push({ label: "Open actions", text: `${open.length}: ${plain(open[0])}` });
     else if (done) rows.push({ label: "Actions", text: `all ${done} done` });
