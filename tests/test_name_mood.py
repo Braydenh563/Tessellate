@@ -25,7 +25,7 @@ from pathlib import Path
 
 import pytest
 from tests._app_js import app_js_text, with_pieces
-from tests._app_js import frontend_text
+from tests._app_js import frontend_text, shared_js
 
 ROOT = Path(__file__).resolve().parents[1]
 APP = frontend_text("avatars.js")  # with its pieces: nameMood moved to avatars-mood.js (L-world-class-1029)
@@ -37,7 +37,7 @@ def _mood_source() -> str:
     own_end = OWN.index("\n}\n", OWN.index("function nameMarkLookLean(")) + 3
     start = APP.index("const NAME_MOOD_LEXICON")
     end = APP.index("\n}\n", APP.index("function nameMood(")) + 3
-    return OWN[own_start:own_end] + "\n" + APP[start:end]
+    return shared_js() + OWN[own_start:own_end] + "\n" + APP[start:end]
 
 
 def _moods(names: list[str], tmp_path: Path) -> list[dict]:

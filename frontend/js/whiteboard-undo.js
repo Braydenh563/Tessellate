@@ -344,7 +344,8 @@
   //: written into a box nobody saved. The edit waits: the dialog hands the focus back and the typing goes on. Focus
   //: that lands anywhere else first ends it, by the blur the box would have had.
   function wbHoldEdit(el, event) {
-    if (!event.relatedTarget?.closest?.(".modal-overlay")) return false;
+    const held = ".modal-overlay, .colour-picker, #wb-run-menu, #selection-bar";
+    if (!event.relatedTarget?.closest?.(held)) return false;
     wbHoldEdit.finish?.();
     const release = () => {
       document.removeEventListener("focusin", landed, true);
@@ -352,7 +353,7 @@
     };
     const landed = (next) => {
       if (next.target === el) return release();
-      if (!next.target.closest?.(".modal-overlay")) wbHoldEdit.finish?.();
+      if (!next.target.closest?.(held)) wbHoldEdit.finish?.();
     };
     wbHoldEdit.finish = () => {
       release();

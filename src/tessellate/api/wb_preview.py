@@ -11,6 +11,7 @@ import math
 import re
 
 from fastapi import APIRouter, Depends, HTTPException, Query, Request, Response
+from tessellate.core.branch_scheme import scheme_from
 from tessellate.repo import whiteboard as whiteboard_repo
 from tessellate.repo.content import BOARDS
 from tessellate.core.database import Entry, WhiteboardNode, WhiteboardObject, WhiteboardSketch
@@ -203,9 +204,16 @@ MAP_BRANCH_PALETTES: dict[str, list[str]] = {
 }
 
 
+def _branch_colours(palette: str) -> list[str]:
+    """A named palette's colours, or the scheme made from a colour of the person's own."""
+    if palette.startswith("#"):
+        return scheme_from(palette)
+    return MAP_BRANCH_PALETTES.get(palette, MAP_BRANCH_PALETTE)
+
+
 def _board_palette(theme: dict) -> list[str]:
     """The branch colours a map with this theme draws."""
-    return MAP_BRANCH_PALETTES.get(map_look_names(theme)[1], MAP_BRANCH_PALETTE)
+    return _branch_colours(map_look_names(theme)[1])
 
 
 def _preview_look(entry: Entry | None) -> tuple[str, list[str], bool, bool]:
@@ -221,7 +229,7 @@ def _preview_look(entry: Entry | None) -> tuple[str, list[str], bool, bool]:
         hierarchy = palette = "classic"
     calm = hierarchy == "calm"
     name = f"calm-{palette}" if calm else palette
-    return name, MAP_BRANCH_PALETTES.get(palette, MAP_BRANCH_PALETTE), bool(theme.get("rainbow")), calm
+    return name, _branch_colours(palette), bool(theme.get("rainbow")), calm
 
 
 #: A topic's box in the calm look, per level (the centre, a main branch, the

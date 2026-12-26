@@ -288,7 +288,7 @@
         //: The ring's pulse, a switch like the trail (the owner, 2026-11-04, INBOX 1628).
         pulse: saved.pulse !== false,
         look: Object.hasOwn(wbLaser.looks, saved.look) ? saved.look : "trail",
-        colour: Object.hasOwn(WB_RUN_SWATCHES, saved.colour) ? saved.colour : "red",
+        colour: Object.hasOwn(WB_RUN_SWATCHES, saved.colour) || hexRgb.six(saved.colour) ? saved.colour : "red",
       };
     },
     set(change) {
@@ -304,7 +304,22 @@
       const { look, colour, pulse } = wbLaser.prefs();
       layer.dataset.look = look;
       layer.dataset.pulse = pulse ? "on" : "off";
-      layer.style.setProperty("--wb-laser", colour === "red" ? "var(--error)" : WB_RUN_SWATCHES[colour]);
+      layer.style.setProperty("--wb-laser", colour === "red" ? "var(--error)" : WB_RUN_SWATCHES[colour] || readableTone.both(colour));
+    },
+    //: A colour of one's own, tried on the pointer while choosing and kept once when the picker shuts.
+    async own() {
+      if (!(await ensureModule("colourPicker"))) return;
+      const was = wbLaser.prefs().colour;
+      const opening = WB_RUN_SWATCHES[was] || was;
+      let picked = opening;
+      ColourPicker.open(document.getElementById("wb-present-laser-opener"), {
+        title: "Laser colour",
+        value: opening,
+        judge: { kind: "mark", mode: "both" },
+        onInput: (hex) => document.getElementById("wb-laser-layer")?.style.setProperty("--wb-laser", readableTone.both(hex)),
+        onChange: (hex) => (picked = hex),
+        onClose: () => (picked !== opening ? wbLaser.set({ colour: picked }) : wbLaser.apply()),
+      });
     },
     //: Rows are rebuilt on each change so the chosen ones carry a check, the way
     //: the page picker marks its current page.
@@ -322,10 +337,10 @@
         {
           label: "Colour",
           group: "colour",
-          items: Object.keys(WB_RUN_SWATCHES).map((key) => ({
+          items: [...Object.keys(WB_RUN_SWATCHES).map((key) => ({
             label: key[0].toUpperCase() + key.slice(1),
             run: () => wbLaser.set({ colour: key }),
-          })),
+          })), { label: "More colours", run: () => wbLaser.own() }],
         },
       ];
       const fresh = kebabMenu(items, "Presentation options");
@@ -341,7 +356,7 @@
       } else {
         wrap.laserMenu.replaceChildren(...fresh.querySelector(".action-menu").children);
       }
-      const chosen = new Set([wbLaser.looks[now.look], now.colour[0].toUpperCase() + now.colour.slice(1)]);
+      const chosen = new Set([wbLaser.looks[now.look], WB_RUN_SWATCHES[now.colour] ? now.colour[0].toUpperCase() + now.colour.slice(1) : "More colours"]);
       for (const row of wrap.laserMenu.querySelectorAll(".menu-item")) {
         if (!chosen.has(row.textContent.trim())) continue;
         row.setAttribute("aria-current", "true");
@@ -586,8 +601,9 @@
       return;
     }
     if (event.ctrlKey || event.metaKey || event.altKey) return;
-    //: A number being typed in the bar's page field keeps its own keys (value-field.js).
-    if (event.target.closest?.(".value-field")) return;
+    //: A number being typed in the bar's page field keeps its own keys (value-field.js), and an open menu or colour
+    //: picker keeps its own (Tab, arrows, Enter, Escape).
+    if (event.target.closest?.(".value-field, .action-menu")) return;
     if (event.target.id === "wb-present-notes-text") return wbStartPresenting.notes.key(event);
     const step = {
       ArrowRight: 1, ArrowDown: 1, PageDown: 1, " ": 1, Enter: 1,

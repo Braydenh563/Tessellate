@@ -2,7 +2,8 @@
 
 Before this only a category had a colour (Manage categories). A note's colour is
 one of the swatch keys the category picker already uses (`schemas.NOTE_COLOURS`),
-stored as the key so the theme decides the shade, never a stored hex.
+stored as the key so the theme decides the shade, or (since L-ui-modernisation-8501, one way to choose a colour
+everywhere) a `#rrggbb` of the person's own.
 """
 
 from __future__ import annotations
@@ -31,8 +32,8 @@ def test_a_colour_given_at_creation_is_kept_and_listed(client):
     assert fetched["colour"] == "teal"
 
 
-@pytest.mark.parametrize("bad", ["chartreuse", "#ff0000", "TEAL", "javascript:1"])
-def test_only_a_swatch_key_is_accepted(client, bad):
+@pytest.mark.parametrize("bad", ["chartreuse", "#ff00", "TEAL", "javascript:1"])
+def test_only_a_swatch_key_or_a_hex_is_accepted(client, bad):
     response = client.post("/entries", json={"content": "x", "category": "Ideas", "colour": bad})
     assert response.status_code == 422
 

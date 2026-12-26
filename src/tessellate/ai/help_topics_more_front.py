@@ -260,7 +260,7 @@ FRONT_TOPICS: list[dict] = [
         "body": (
             "Every person, persona and chat gets a generated face, drawn from its name.\n"
             "- A name with a mood (\"sleepy wizard\") or an animal gets that face. Each name keeps the same one.\n"
-            "## Your own face\n- Set it in Settings, Profile, Your look: Shuffle redraws it, Choose parts yourself sets each part.\n"
+            "## Your own face\n- Set it in Settings, Profile, Your look: Shuffle redraws it, Choose parts yourself sets each part; skin and hair take any colour (More colours).\n"
             "## Settings\n- In Settings, Appearance, Atlas and faces, Avatar animation (Always, On hover, Off) sets blinking and moods.\n"
             "- Faces follow the pointer turns eyes and heads toward your mouse.\n"
             "- Face looks sets hair, brows and jaw: Neutral, Masculine or Feminine, never read from a name.\n"

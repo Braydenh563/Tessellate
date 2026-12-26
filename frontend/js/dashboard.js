@@ -1377,7 +1377,7 @@ function wireDashDensity() {
 function quickTintKey(id, index, tints) {
   const chosen = tints && typeof tints === "object" ? tints[id] : undefined;
   if (chosen === "none") return "";
-  if (chosen === "accent" || Object.hasOwn(CATEGORY_PALETTE, chosen ?? "")) return chosen;
+  if (chosen === "accent" || Object.hasOwn(CATEGORY_PALETTE, chosen ?? "") || hexRgb.six(chosen)) return chosen;
   return index === 0 ? "accent" : "";
 }
 
@@ -1388,7 +1388,9 @@ function quickTintKey(id, index, tints) {
 function quickTintColours(key) {
   if (key === "accent") return ["var(--accent)", "var(--accent-text)"];
   const hex = CATEGORY_PALETTE[key];
-  return [hex, hex];
+  if (hex) return [hex, hex];
+  //: A colour of the person's own: the tile's wash is it, and the icon the shade of it that reads in the mode.
+  return [key, window.readableTone?.both(key) || key];
 }
 
 function quickLinkButton(link, tint = "") {

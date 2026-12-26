@@ -64,8 +64,9 @@ class AvatarStyle(BaseModel):
     eyewear: str = Field(default="", max_length=20, pattern=r"^[a-z]*$")
     hand: str = Field(default="", max_length=20, pattern=r"^[a-z]*$")
     # The skin tone and the hair colour, by name ("fair", "chestnut").
-    skin: str = Field(default="", max_length=20, pattern=r"^[a-z]*$")
-    hairtone: str = Field(default="", max_length=20, pattern=r"^[a-z]*$")
+    # Either may be a colour of the person's own instead, `#rrggbb` and nothing looser.
+    skin: str = Field(default="", max_length=20, pattern=r"^([a-z]*|#[0-9a-f]{6})$")
+    hairtone: str = Field(default="", max_length=20, pattern=r"^([a-z]*|#[0-9a-f]{6})$")
     # "feminine" or "masculine" chooses the look your face is drawn with;
     # empty leaves it to the name and to Appearance, Face looks.
     look: str = Field(default="", max_length=20, pattern=r"^[a-z]*$")

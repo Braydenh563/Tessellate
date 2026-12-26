@@ -89,7 +89,7 @@ TAIL_LATE_TOPICS.extend(
                 "- The tiles are what is due today, today's meetings, notes to file and the note you were last in.\n"
                 "## Quick access\n- The ... beside Quick access arranges its tiles.\n"
                 "- A tile's menu has Move left, Move right, Highlight and Remove.\n"
-                "- The first tile is highlighted. Highlight gives any tile the accent, one of twelve colours or No highlight.\n"
+                "- The first tile is highlighted. Highlight gives any tile the accent, one of twelve colours, any colour (More colours) or No highlight.\n"
                 "- Reset highlights clears the colours, and Reset quick access goes back to the defaults.\n"
                 "- Quick access starts as New note, Ask your notes, Sketch, Remind me and New meeting.\n"
                 "- All of it is remembered per user.\n"
@@ -114,7 +114,7 @@ TAIL_LATE_TOPICS.extend(
                 "- Add or arrange lists every command, with the ones on your dashboard checked and first.\n"
                 "- Check as many as you like, drag a row or press Alt with Up or Down to reorder, or search to narrow it. Done saves them all at once.\n"
                 "## Colours\n- The first tile is highlighted in the accent.\n"
-                "- Highlight gives any tile the accent, one of twelve colours or No highlight.\n"
+                "- Highlight gives any tile the accent, one of twelve colours, any colour (More colours) or No highlight.\n"
                 "## Start again\n- Reset highlights clears the colours, and the first tile is highlighted again.\n"
                 "- Reset quick access goes back to New note, Ask your notes, Sketch, Remind me and New meeting."
             ),
