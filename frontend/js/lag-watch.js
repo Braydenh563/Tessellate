@@ -49,7 +49,8 @@
   const LAG_RAF_SECONDS = 3;
   const LAG_RECENT_MS = 5 * 60 * 1000;
   //: A frame callback this slow is kept (owner, start, ms) so a long-frame row can name it (`LAG_RAF.at`).
-  const LAG_RAF = { on: true, slowMs: 4, slow: [], fns: new WeakMap(), src: new Map(), srcN: 0, bucket: new Map(), hot: new Map(), owners: new Map(), asked: new Map(), second: 0 };
+  const LAG_RAF = { on: true, slowMs: 4, slow: [], fns: new WeakMap(), src: new Map(), srcN: 0,
+    bucket: new Map(), hot: new Map(), owners: new Map(), asked: new Map(), second: 0 };
   //: The reporter's floors are the lag budget's (scratchpad/ui-sweeps/lagbudget.js: a press answers in
   //: 100 ms, no frame blocks over 50 ms), so a budget miss is a log row, not silence (L-general-517;
   //: they were 300 and a 200 ms frame, `tests/test_lag_thresholds_517.py` pins the pair).

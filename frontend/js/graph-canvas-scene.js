@@ -753,6 +753,7 @@
     return true;
   }
 
-  Object.assign(GC, { gcSeatFirst, gcDragBlit, gcDragStill, gcDrawComposed, gcHoverLayerHide, gcSceneWarm, gcDrawLight, gcEl, gcExportPng, gcHighlight, gcLightFrame, gcVisibleAtTime });
+  Object.assign(GC, { gcSeatFirst, gcDragBlit, gcDragStill, gcDrawComposed, gcHoverLayerHide, gcSceneWarm, gcDrawLight,
+    gcEl, gcExportPng, gcHighlight, gcLightFrame, gcVisibleAtTime });
   Object.assign(window, { gcExportPng, gcVisibleAtTime });
 })();

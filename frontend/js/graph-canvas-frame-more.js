@@ -505,7 +505,8 @@
       //: made from older inputs, is dropped.
       if (!over && !s.paintMode && s.size === "full") {
         s.seatJob = null;
-        s.seatKept = { sig: gcSeatSig(job), nodes: s.nodes, k, t, walls: blocked, frame, at: job.at, placed: placedLabels, wanted: book.labelsWanted, priority: book.labelsPriority };
+        const { labelsWanted: wanted, labelsPriority: priority } = book;
+        s.seatKept = { sig: gcSeatSig(job), nodes: s.nodes, k, t, walls: blocked, frame, at: job.at, placed: placedLabels, wanted, priority };
       }
     }
     return { book, placedLabels };
@@ -649,7 +650,8 @@
         return;
       }
       s.seatJob = null;
-      s.seatKept = { sig, nodes: job.nodes, k: job.f.k, t: job.f.t, walls: job.blocked, frame: job.frame, at: job.at, placed: job.placed, wanted: job.book.labelsWanted, priority: job.book.labelsPriority };
+      const { nodes, f: { k, t }, blocked: walls, frame, at, placed, book: { labelsWanted: wanted, labelsPriority: priority } } = job;
+      s.seatKept = { sig, nodes, k, t, walls, frame, at, placed, wanted, priority };
       //: A fit waiting on these names moves first, so one frame draws both (L-graph-2601).
       GC.gcFitWhenSeated(s, job.placed);
       gcRequestDraw(s);

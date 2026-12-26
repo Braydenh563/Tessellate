@@ -1,4 +1,6 @@
-"""Source text: a paint needs a canvas, so the two decisions are lifted out and run under node (L-general-3214). The Graph's first visit painted 2,000 notes whole two or three times on a slow computer.
+"""Source text: a paint needs a canvas, so the two decisions are lifted out and run under node (L-general-3214).
+
+The Graph's first visit painted 2,000 notes whole two or three times on a slow computer.
 
 A camera nudged a few pixels to balance the fit read every panel as moved (a panel's box is kept in the map's
 units), so every name was seated again and the map painted again for it. The kept names now stay while nothing is
@@ -40,7 +42,9 @@ const panel = (t, l, top, r, b) => box((l - t.x) / t.k, (top - t.y) / t.k, (r - 
 const frame = (t) => panel(t, 0, 0, 1000, 600);
 const plate = box(900, 900, 1000, 940);
 const was = cam(0, 0);
-const kept = (walls, name = box(160, 210, 240, 230)) => ({ k: was.k, t: was, walls, frame: frame(was), placed: [{ id: 1, x: 200, y: 220, ...name }], at: new Map([[1, [200, 200]]]) });
+const kept = (walls, name = box(160, 210, 240, 230)) => ({
+  k: was.k, t: was, walls, frame: frame(was), placed: [{ id: 1, x: 200, y: 220, ...name }], at: new Map([[1, [200, 200]]]),
+});
 const job = (t, blocked) => ({ s, f: { k: t.k, t }, frame: frame(t), blocked });
 const bar = (t) => panel(t, 0, 560, 1000, 600);
 """
@@ -60,12 +64,15 @@ const bar = (t) => panel(t, 0, 560, 1000, 600);
     ],
 )
 def test_kept_names_stay_under_a_nudged_camera_while_nothing_is_in_their_way(case: str, stays: bool) -> None:
+    """Source text, run: the decision is lifted out of the frame, which needs a live canvas."""
     more = "graph-canvas-frame-more.js"
-    assert _node(f"{_fn(more, 'gcSeatMoved')}\n{_fn(more, 'gcSeatClear')}\n{SCENE}\nconsole.log(JSON.stringify(gcSeatClear({case})));") is stays
+    seat = "\n".join(_fn(more, name) for name in ("gcSeatMoved", "gcSeatClear"))
+    assert _node(f"{seat}\n{SCENE}\nconsole.log(JSON.stringify(gcSeatClear({case})));") is stays
 
 
 @needs_node
 def test_only_the_first_frame_after_a_light_one_is_given_to_the_names() -> None:
+    """Source text, run: the decision is lifted out of the frame, which needs a live canvas."""
     script = f"""
     const gcTickSnaps = (s) => s.drawCost > 8;
     {_fn("graph-canvas-scene.js", "gcSeatFirst")}
@@ -73,7 +80,8 @@ def test_only_the_first_frame_after_a_light_one_is_given_to_the_names() -> None:
     const s = at();
     console.log(JSON.stringify([
       [gcSeatFirst(s), gcSeatFirst(s)],
-      [{{ layoutRunning: true }}, {{ dragNode: {{}} }}, {{ hoveredId: 3 }}, {{ drawCost: 3 }}, {{ lightShown: false }}, {{ paintMode: "rest" }}].map((more) => gcSeatFirst(at(more))),
+      [{{ layoutRunning: true }}, {{ dragNode: {{}} }}, {{ hoveredId: 3 }}, {{ drawCost: 3 }}, {{ lightShown: false }}, {{ paintMode: "rest" }}]
+        .map((more) => gcSeatFirst(at(more))),
     ]));"""
     assert _node(script) == [[True, False], [False] * 6]
 

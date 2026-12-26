@@ -576,7 +576,8 @@
         kst.nameCharacterExpression = "";
       }
     };
-    const face = nameMarkCompose(`fig|${seed}|${own}|${nameMarkLookLean() || ""}|${expr}`, draw, { parts: NM_FIGURE_PARTS, pad: 24, size: NMB_W, height: NMB_H, stage });
+    const key = `fig|${seed}|${own}|${nameMarkLookLean() || ""}|${expr}`;
+    const face = nameMarkCompose(key, draw, { parts: NM_FIGURE_PARTS, pad: 24, size: NMB_W, height: NMB_H, stage });
     if (!face) return null;
     const figure = document.createElement("span");
     figure.className = "nm-figure nm-live";

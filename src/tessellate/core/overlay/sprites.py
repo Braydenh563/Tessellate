@@ -255,6 +255,59 @@ def graded(image: Any, look: str) -> Any:
     return out
 
 
+class _FlowGrid(NamedTuple):
+    """Where a flow warp's pieces lie and what each is drawn from: one column per strand, a row per strip."""
+
+    left: int
+    top: int
+    right: int
+    feet: int
+    mid: float
+    edges: list[float]
+    rows: list[int]
+    #: How many rows from the top are one piece: nothing changes down them but the lean, a straight line.
+    upper: int
+    field: list[list[tuple[float, float]]]
+    shifts: list[float]
+    scale: tuple[float, float]
+
+    def source(self, b: int, i0: int, i1: int) -> tuple[float, ...]:
+        """Where the corners of column `b` from row `i0` to `i1` come from: top left, bottom left, bottom right, top right."""
+        _l, _t, _r, feet, mid, edges, rows, upper, field, shifts, (sx, sy) = self
+        src: tuple[float, ...] = ()
+        for side, i in ((0, i0), (0, i1), (1, i1), (1, i0)):
+            fdx, fdy = field[max(0, i - upper)][b + side]
+            src += (mid + (edges[b + side] - mid - shifts[i]) / sx - fdx, feet + (rows[i] - feet) / sy - fdy)
+        return src
+
+    def cell(self, b: int, i0: int, i1: int) -> tuple[int, int, int, int]:
+        return (int(self.edges[b]), self.rows[i0], int(self.edges[b + 1]), self.rows[i1])
+
+    def moves(self, b: int) -> bool:
+        """Whether a strand moves column `b` above the waist."""
+        return any(self.field[0][b]) or any(self.field[0][b + 1])
+
+
+def _flow_grid(
+    size: tuple[int, int], drawn: tuple[int, int, int, int], pose: tuple[float, float, float, float], flow: tuple[int, ...], scale: float
+) -> _FlowGrid:
+    w, h = size
+    sx, sy, lean, drag = pose
+    left, top, right, bottom = drawn if drawn[2] else (0, 0, w, h)
+    feet = bottom or h
+    bands = len(flow) // FLOW_FIELDS
+    edges = [0.0] + [float(round(left + (right - left) * j / bands)) for j in range(1, bands)] + [float(w)]  # whole px: the cut and the map agree
+    rows = [round(i * h / POSE_STRIPS) for i in range(POSE_STRIPS)] + [h]
+    # Above the waist nothing changes down a strand's column but the lean, a straight line: those rows are one quad a
+    # column (L-general-3604). A lag curves with the height, so a dragged body keeps every row.
+    waist = top + (feet - top) * FLOW_WAIST
+    upper = 0 if drag else max(0, sum(y <= waist for y in rows) - 1)
+    room = (max(0.0, left - 1.0), max(0.0, w - right - 1.0), max(0.0, h - feet - 1.0))
+    field = flow_offsets(flow, edges, rows[upper:], (left, top, right, feet), scale, room)
+    shifts = [lean * (feet - y) * 0.9 - drag * scale * (y / h) ** 2 for y in rows]  # at the rows' edges, so a lean is a slope with no steps
+    return _FlowGrid(left, top, right, feet, (left + right) / 2, edges, rows, upper, field, shifts, (sx, sy))
+
+
 def _flow_cells(bands: int, upper: int, lit: Callable[[int, int, int], bool]) -> tuple[list[tuple[int, int, int]], list[tuple[int, int, int]]]:
     """What a flow warp draws, as (column, first row, row after the last): per column the rows above the waist as one piece,
     trimmed to those `lit`, and below it every strip that is."""
@@ -269,6 +322,12 @@ def _flow_cells(bands: int, upper: int, lit: Callable[[int, int, int], bool]) ->
             whole.append((b, first, last))
         strips += [(b, i, i + 1) for i in range(upper, POSE_STRIPS) if lit(b, i, i + 1)]
     return whole, strips
+
+
+def _around(boxes: list[tuple[int, int, int, int]]) -> tuple[int, int, int, int]:
+    """The smallest box that holds them all."""
+    lefts, tops, rights, bottoms = zip(*boxes)
+    return min(lefts), min(tops), max(rights), max(bottoms)
 
 
 class SpriteSet:
@@ -530,52 +589,27 @@ class SpriteSet:
         from PIL import Image
 
         w, h = image.size
-        scale = self.flow_scale(w)
-        left, top, right, bottom = base.box if base.box[2] else (0, 0, w, h)
-        feet = bottom or h
-        mid = (left + right) / 2
-        bands = len(flow) // FLOW_FIELDS
-        edges = [0.0] + [float(round(left + (right - left) * j / bands)) for j in range(1, bands)] + [float(w)]  # whole px: the cut and the map agree
-        rows = [round(i * h / POSE_STRIPS) for i in range(POSE_STRIPS)] + [h]
-        # Above the waist nothing changes down a strand's column but the lean, a straight line: those rows are one quad a
-        # column (L-general-3604). A lag curves with the height, so a dragged body keeps every row.
-        waist = top + (feet - top) * FLOW_WAIST
-        upper = 0 if drag else max(0, sum(y <= waist for y in rows) - 1)
-        room = (max(0.0, left - 1.0), max(0.0, w - right - 1.0), max(0.0, h - feet - 1.0))
-        field = flow_offsets(flow, edges, rows[upper:], (left, top, right, feet), scale, room)
-        shifts = [lean * (feet - y) * 0.9 - drag * scale * (y / h) ** 2 for y in rows]  # at the rows' edges, so a lean is a slope with no steps
+        grid = _flow_grid((w, h), base.box, (sx, sy, lean, drag), flow, self.flow_scale(w))
         occupied, soft = self._occupancy(image), self._soft(image)
 
-        def quad(b: int, i0: int, i1: int) -> tuple[float, ...]:
-            """Where the corners of column `b` from row `i0` to `i1` come from: top left, bottom left, bottom right, top right."""
-            src: tuple[float, ...] = ()
-            for side, i in ((0, i0), (0, i1), (1, i1), (1, i0)):
-                fdx, fdy = field[max(0, i - upper)][b + side]
-                src += (mid + (edges[b + side] - mid - shifts[i]) / sx - fdx, feet + (rows[i] - feet) / sy - fdy)
-            return src
-
-        def lit(q: tuple[float, ...]) -> bool:
-            """False when the quad samples only clear pixels: it draws nothing, so it is not transformed."""
+        def lit(b: int, i0: int, i1: int) -> bool:
+            """False when the piece samples only clear pixels: it draws nothing, so it is not transformed."""
+            q = grid.source(b, i0, i1)
             return bool(occupied(min(q[0::2]), min(q[1::2]), max(q[0::2]), max(q[1::2])))
 
-        def cell(b: int, i0: int, i1: int) -> tuple[int, int, int, int]:
-            return (int(edges[b]), rows[i0], int(edges[b + 1]), rows[i1])
-
-        moved = [any(field[0][b]) or any(field[0][b + 1]) for b in range(bands)]
-        whole, strips = _flow_cells(bands, upper, lambda *at: lit(quad(*at)))
-        still = [cell(*at) for at in whole if not moved[at[0]]]
-        mesh = [(cell(*at), quad(*at)) for at in [at for at in whole if moved[at[0]]] + strips]
+        whole, strips = _flow_cells(len(grid.edges) - 1, grid.upper, lit)
+        still = [grid.cell(*at) for at in whole if not grid.moves(at[0])]
+        mesh = [(grid.cell(*at), grid.source(*at)) for at in [at for at in whole if grid.moves(at[0])] + strips]
         boxes = still + [box for box, _q in mesh]
         if not boxes:
             return Frame(w, h, bytes(w * h * 4), box=(0, 0, w, h))
         # Only the kept quads' box is warped, lit and cleared (all pixelwise); the rest of the picture is clear.
-        cx0, cy0 = min(q[0] for q in boxes), min(q[1] for q in boxes)
-        cx1, cy1 = max(q[2] for q in boxes), max(q[3] for q in boxes)
+        cx0, cy0, cx1, cy1 = _around(boxes)
         mesh = [((a - cx0, b - cy0, c - cx0, d - cy0), q) for (a, b, c, d), q in mesh]
         warped = soft.transform((cx1 - cx0, cy1 - cy0), Image.Transform.MESH, mesh, Image.Resampling.BILINEAR)
         for box in still:
-            warped.paste(self._leaned(soft, sx, sy, lean, mid, feet, box), (box[0] - cx0, box[1] - cy0))
-        warped = _glint(warped.convert("RGBA"), flow, (left - cx0, top - cy0, right - cx0, feet - cy0))
+            warped.paste(self._leaned(soft, sx, sy, lean, grid.mid, grid.feet, box), (box[0] - cx0, box[1] - cy0))
+        warped = _glint(warped.convert("RGBA"), flow, (grid.left - cx0, grid.top - cy0, grid.right - cx0, grid.feet - cy0))
         alpha = warped.getchannel("A").point(_FAINT_LUT)  # the halo guard; the colour of a cleared pixel dies in the premultiply
         warped.putalpha(alpha)
         canvas = Image.new("RGBA", (w, h), (0, 0, 0, 0))
