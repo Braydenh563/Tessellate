@@ -14,8 +14,6 @@ setup screen first.
 
 from __future__ import annotations
 
-import base64
-import hashlib
 import ipaddress
 import logging
 import os
@@ -26,7 +24,6 @@ import time
 import urllib.parse
 from pathlib import Path
 
-import bcrypt
 from fastapi import APIRouter, Cookie, Depends, Header, HTTPException, Query, Request, Response
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel, Field
@@ -39,6 +36,7 @@ from tessellate.api.this_computer import (
     marked_by_a_filter,
     this_computer_only,
 )
+from tessellate.core.passwords import hash_password, password_matches, new_password_problem, password_warning
 from tessellate.core import (
     afterunlock,
     diskspace,
@@ -49,6 +47,7 @@ from tessellate.core import (
     model_gate,
     netbind,
     pinstore,
+    reminder_notifier,
     reminder_token,
     security,
     sync_state,
@@ -566,98 +565,6 @@ def _unlock_succeeded(client: str = "unknown") -> None:
 #: cannot make the server hash a megabyte before it has said who it is.
 MAX_PASSWORD_CHARS = 1024
 
-#: bcrypt reads at most 72 bytes, and bcrypt 5 raises past that instead of
-#: truncating: a long passphrase (or 25 emoji) was a 500 at setup, unlock
-#: and change (SEC-09). A longer password is pre-hashed to a fixed 54 bytes
-#: first. No marker is stored: which form a hash took follows from the
-#: candidate's own length, and every hash made before this change was of a
-#: password of 72 bytes or fewer (bcrypt 5 refused anything longer), so
-#: those verify exactly as before.
-_BCRYPT_MAX_BYTES = 72
-
-
-def _bcrypt_input(password: str) -> bytes:
-    raw = password.encode()
-    if len(raw) <= _BCRYPT_MAX_BYTES:
-        return raw
-    # PBKDF2 rather than a bare digest: the input is a password, and a fast
-    # hash in front of bcrypt reads to a scanner (CodeQL, py/weak-sensitive-
-    # data-hashing) as the password's only hash. A fixed salt is right here:
-    # this only fits the input to bcrypt's 72 bytes, bcrypt salts the result.
-    # The salt keeps the app's old name for good, through the rename to
-    # Tessellate: a new one would fail every stored long password.
-    return b"mm-pbkdf2:" + base64.b64encode(hashlib.pbkdf2_hmac("sha256", raw, b"memorymap-bcrypt-input", 10_000))
-
-
-def _hash_password(password: str) -> str:
-    return bcrypt.hashpw(_bcrypt_input(password), bcrypt.gensalt()).decode()
-
-
-def _password_matches(password: str, password_hash: str) -> bool:
-    try:
-        return bcrypt.checkpw(_bcrypt_input(password), password_hash.encode())
-    except ValueError:
-        return False  # a malformed stored hash opens nothing
-
-
-#: **The floor for a new password** (SEC-17, audit 2026-10-05). The bcrypt
-#: hash and the scrypt-wrapped key both live in the database file, so a
-#: stolen copy or backup is guessed offline at whatever speed the thief's
-#: machine has, and the old four-character floor (a PIN) falls in minutes.
-#: Eight for every new password, at setup and change; one set before this
-#: keeps working, so the floor never locks anyone out of their own notes.
-NEW_PASSWORD_MIN_CHARS = 8
-
-_COMMON_PASSWORDS = frozenset({
-    "password", "password1", "password123", "passw0rd", "12345678", "123456789",
-    "1234567890", "87654321", "11111111", "00000000", "qwertyuiop", "qwerty123",
-    "iloveyou", "letmein1", "welcome1", "sunshine", "princess", "football",
-    "baseball", "dragon12", "monkey12", "trustno1", "abc12345", "admin123",
-    "memorymap", "notebook", "changeme",
-})
-_RUNS = ("abcdefghijklmnopqrstuvwxyz", "01234567890", "qwertyuiop", "asdfghjkl", "zxcvbnm")
-
-
-def _new_password_problem(password: str) -> str | None:
-    """Why a new password is refused, or None."""
-    if len(password) < NEW_PASSWORD_MIN_CHARS:
-        return f"Use at least {NEW_PASSWORD_MIN_CHARS} characters for a new password."
-    if not password.strip():
-        return "A password cannot be only spaces."
-    return None
-
-
-def password_warning(password: str) -> str | None:
-    """A sentence when an allowed password is still easy to guess, else None.
-
-    Deliberately small: common choices, one character repeated, a run along
-    the alphabet, the digits or a keyboard row, and short ones made of a
-    single kind of character. Not a rule, a warning: the person decides.
-    """
-    lowered = password.lower()
-    kinds = sum(
-        (
-            any(c.islower() for c in password),
-            any(c.isupper() for c in password),
-            any(c.isdigit() for c in password),
-            any(not c.isalnum() for c in password),
-        )
-    )
-    weak = (
-        lowered in _COMMON_PASSWORDS
-        or len(set(lowered)) <= 2
-        or any(lowered in run or lowered in run[::-1] for run in _RUNS)
-        or (len(password) < 12 and kinds <= 1)
-    )
-    if not weak:
-        return None
-    return (
-        "This password is easy to guess. Someone with a copy of your notebook "
-        "file could try guesses offline, so a longer one, or three or four "
-        "unrelated words, keeps private notes much safer."
-    )
-
-
 class PasswordBody(BaseModel):
     password: str = Field(
         min_length=4,
@@ -701,7 +608,7 @@ def _password_set(session: Session) -> bool:
 def notebook_open(session: Session, config: ConfigManager) -> bool:
     """Whether a reminder's text may be put on screen without a request: no
     password yet, or a live session (the desktop notifier,
-    `core/reminder_notifier.py`). Sweeping does not touch a token's last use,
+    `core/reminder_notifier.py`, told below). Sweeping does not touch a token's last use,
     so asking never keeps a session alive."""
     if not _password_set(session):
         return True
@@ -890,10 +797,10 @@ def setup(body: PasswordBody, request: Request, response: Response, session: Ses
         raise HTTPException(status_code=400, detail="A password is already set.")
     if is_another_device(request) and not netbind.explicit_bind():
         raise HTTPException(status_code=403, detail=NO_PASSWORD_ELSEWHERE)
-    problem = _new_password_problem(body.password)
+    problem = new_password_problem(body.password)
     if problem:
         raise HTTPException(status_code=400, detail=problem)
-    password_hash = _hash_password(body.password)
+    password_hash = hash_password(body.password)
     with _setup_lock:
         #: Asked again with the writes held: two windows set up at once both
         #: passed the check above, and the second write was a 500 (audit b2).
@@ -1098,7 +1005,7 @@ def unlock(
     client = _client_key(request)
     _refuse_if_throttled(client)
     pin_dek = None
-    if not _password_matches(body.password, user.password_hash):
+    if not password_matches(body.password, user.password_hash):
         pin_dek = _unlock_with_pin(request, session, user, body.password, config)
         if pin_dek is None:
             #: The PIN is for loopback alone (`_unlock_with_pin`): said, or the right PIN reads as a wrong one.
@@ -1251,7 +1158,7 @@ def unlock_vault(
         raise HTTPException(status_code=400, detail="No password is set yet. Set one up first.")
     client = _client_key(request)
     _refuse_if_throttled(client)
-    if not _password_matches(body.password, user.password_hash):
+    if not password_matches(body.password, user.password_hash):
         _unlock_failed(client)
         raise HTTPException(status_code=401, detail="That password is wrong.")
     _unlock_succeeded(client)
@@ -1306,7 +1213,7 @@ def set_password_on_open(
         this_computer_only(request)
         client = _client_key(request)
         _refuse_if_throttled(client)
-        if not body.current_password or not _password_matches(
+        if not body.current_password or not password_matches(
             body.current_password, user.password_hash
         ):
             _unlock_failed(client, counted=bool(body.current_password))
@@ -1441,13 +1348,13 @@ def change_password(
     # gave the password (sign-in off) could guess it here at bcrypt speed.
     client = _client_key(request)
     _refuse_if_throttled(client)
-    if not _password_matches(body.current_password, user.password_hash):
+    if not password_matches(body.current_password, user.password_hash):
         _unlock_failed(client)
         raise HTTPException(status_code=401, detail="That isn't your current password.")
     _unlock_succeeded(client)
     if body.current_password == body.new_password:
         raise HTTPException(status_code=400, detail="That's already your password.")
-    problem = _new_password_problem(body.new_password)
+    problem = new_password_problem(body.new_password)
     if problem:
         raise HTTPException(status_code=400, detail=problem)
 
@@ -1470,7 +1377,7 @@ def change_password(
             status_code=500, detail="Couldn't move your private notes to the new password."
         )
 
-    user.password_hash = _hash_password(body.new_password)
+    user.password_hash = hash_password(body.new_password)
     log_action(session, "edited", "user", user.id, "password changed")
     session.commit()
     # The PIN record is bound to the old hash, so it could open nothing now;
@@ -1520,7 +1427,7 @@ def _check_current_password(request: Request, session: Session, typed: str) -> U
         raise HTTPException(status_code=400, detail="No password is set yet. Set one up first.")
     client = _client_key(request)
     _refuse_if_throttled(client)
-    if not _password_matches(typed, user.password_hash):
+    if not password_matches(typed, user.password_hash):
         _unlock_failed(client)
         raise HTTPException(status_code=401, detail="That isn't your current password.")
     _unlock_succeeded(client)
@@ -1635,3 +1542,4 @@ def _notebook_has_password_now() -> bool:
 
 # The body-size cap and the LAN gate (core/security.py) ask these two.
 security.register_auth(_active_tokens, _notebook_has_password_now)
+reminder_notifier.register_notebook_open(notebook_open)

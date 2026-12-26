@@ -14,19 +14,14 @@ they part company entirely.
 
 from __future__ import annotations
 
-import logging
-
 from fastapi import APIRouter, Depends, HTTPException, Query, Response
 
 from tessellate.api import paging
 from pydantic import BaseModel, Field
 from sqlalchemy.orm import Session
 
-from tessellate.ai import facts
-from tessellate.core import deps, jobruns
+from tessellate.ai import facts, night_run
 from tessellate.core.deps import get_session
-
-logger = logging.getLogger("tessellate.api.night")
 
 router = APIRouter(prefix="/night", tags=["night"])
 
@@ -56,29 +51,7 @@ def run_now(body: RunBody, session: Session = Depends(get_session)) -> dict:
     runner is switched off, which is a state the person chose and the UI has
     to be able to show.
     """
-    config = deps.get_config()
-    budget = body.budget or int(config.get_preference("night_shift_budget_tokens", 20_000) or 20_000)
-    provider = deps.get_ollama()
-    model = ""
-    try:
-        if provider is not None and provider.is_running():
-            model = deps.get_model_manager().utility_model()
-        else:
-            provider = None
-    except Exception as exc:  # noqa: BLE001  # a provider that cannot say is a provider that is not there
-        # Logged rather than swallowed: the pass still runs and still derives,
-        # so the only trace that the model was not consulted would otherwise
-        # be every row saying `local` and nobody knowing why.
-        logger.info("night pass: no model to narrow with (%s)", exc)
-        provider = None
-    with jobruns.job_run("night-shift", origin="you") as run:
-        result = facts.run(
-            session, budget=budget, force=body.force, provider=provider, model=model, config=config,
-            embeddings=deps.get_embeddings(),
-        )
-        session.commit()
-        jobruns.describe_night_pass(run, result)
-    return result
+    return night_run.run_now(session, budget=body.budget, force=body.force)
 
 
 @router.get("/latest")

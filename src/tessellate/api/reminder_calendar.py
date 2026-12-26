@@ -14,7 +14,7 @@ from datetime import datetime, timedelta, timezone
 from functools import lru_cache
 from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
-from fastapi import HTTPException, Response
+from fastapi import Response
 from sqlalchemy.orm import Session
 
 from tessellate.ai import event_times, recognise_reminders
@@ -25,17 +25,6 @@ from tessellate.core.config import loaded_users_clock
 from tessellate.core.database import utcnow
 from tessellate.entry.manager_text import readable_content
 from tessellate.repo import reminders as reminder_repo
-
-
-def complete_or_refuse(session: Session, reminder, tz_offset_minutes: int) -> None:
-    """`reminder_repo.complete`, with a next time in year 10000 refused and the reminder left as it was."""
-    try:
-        reminder_repo.complete(session, reminder, tz_offset_minutes)
-    except (ValueError, OverflowError) as exc:
-        session.rollback()
-        raise HTTPException(
-            status_code=422, detail="The next time is past the end of the calendar. Pick an earlier one."
-        ) from exc
 
 
 def ics_fold(line: str) -> str:

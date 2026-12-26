@@ -108,7 +108,7 @@ def test_the_route_streams_the_zip_and_records_the_run(notebook, client):
 
 def test_an_archive_from_before_sha256_still_restores_its_attachments(client, tmp_path):
     # Archives made before 2026-11-22 name each file's hash `sha1`; restore skips it as it skips `sha256`.
-    from tessellate.api.routes_settings_transfer import _parse_frontmatter
+    from tessellate.entry.dir_import import parse_frontmatter
     from tessellate.core.database import Attachment
     from tessellate.entry import app_import, manager
 
@@ -132,7 +132,7 @@ def test_an_archive_from_before_sha256_still_restores_its_attachments(client, tm
     deps.reset_app_state()
     deps.init_app_state(data_dir=tmp_path / "fresh")
     session = deps.get_db().session()
-    result = app_import.read("memorymap", [("tessellate-notebook.zip", old.getvalue())], parse_frontmatter=_parse_frontmatter)
+    result = app_import.read("memorymap", [("tessellate-notebook.zip", old.getvalue())], parse_frontmatter=parse_frontmatter)
     written = export_folder.write(session, result, deps.get_config().uploads_dir)
     restored = session.query(Attachment).filter(Attachment.entry_id == written["ids"][0]).one()
     assert (deps.get_config().uploads_dir / restored.stored_name).read_bytes() == b"picture bytes"

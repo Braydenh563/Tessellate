@@ -99,12 +99,12 @@ def test_vision_read_stopped_during_the_model_call_stores_nothing(app_state, fak
 
 
 def test_the_folder_walk_ends_between_files_once_stop_is_pressed():
-    from tessellate.api import routes_settings_transfer as transfer
+    from tessellate.entry import dir_import
 
     seen = []
 
     def work():
-        for name in transfer._until_stopped(iter(["a", "b", "c", "d"])):
+        for name in dir_import._until_stopped(iter(["a", "b", "c", "d"])):
             seen.append(name)
             if name == "b":
                 _press_stop()

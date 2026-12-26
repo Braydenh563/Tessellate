@@ -12,7 +12,7 @@ import io
 import zipfile
 from datetime import timedelta
 
-from tessellate.api.routes_settings_transfer import _parse_frontmatter
+from tessellate.entry.dir_import import parse_frontmatter
 from tessellate.core import deps
 from tessellate.core.database import Entry, utcnow
 from tessellate.entry import app_import, export_folder, manager
@@ -46,7 +46,7 @@ def test_a_binned_note_imported_with_an_old_stamp_survives_the_sweep(client, tmp
     deps.init_app_state(data_dir=tmp_path / "fresh")
 
     session = deps.get_db().session()
-    result = app_import.read("memorymap", [("tessellate-notebook.zip", data)], parse_frontmatter=_parse_frontmatter)
+    result = app_import.read("memorymap", [("tessellate-notebook.zip", data)], parse_frontmatter=parse_frontmatter)
     written = export_folder.write(session, result, deps.get_config().uploads_dir)
     assert written["imported"] == 1
     imported = session.get(Entry, written["ids"][0])
@@ -74,7 +74,7 @@ def test_a_binned_note_inside_its_days_stays_binned_and_its_clock_restarts(clien
     deps.init_app_state(data_dir=tmp_path / "fresh2")
 
     session = deps.get_db().session()
-    result = app_import.read("memorymap", [("tessellate-notebook.zip", data)], parse_frontmatter=_parse_frontmatter)
+    result = app_import.read("memorymap", [("tessellate-notebook.zip", data)], parse_frontmatter=parse_frontmatter)
     written = export_folder.write(session, result, deps.get_config().uploads_dir)
     imported = session.get(Entry, written["ids"][0])
     assert imported.is_deleted is True

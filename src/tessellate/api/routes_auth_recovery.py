@@ -11,6 +11,7 @@ from pathlib import Path
 from fastapi import APIRouter, Depends, Header, HTTPException, Request, Response
 from pydantic import BaseModel, Field
 from sqlalchemy.orm import Session
+from tessellate.core.passwords import hash_password, password_matches, new_password_problem, password_warning
 from tessellate.core import (
     mcp_clients,
     crypto,
@@ -37,19 +38,15 @@ from tessellate.api.routes_auth import (
     _from_this_computer,
     _get_user,
     _grant_media,
-    _hash_password,
     _iso,
     _issue_token,
     _media_tickets,
-    _new_password_problem,
     _owner_seen,
-    _password_matches,
     _refuse_if_throttled,
     _revoke_media,
     _unlock_failed,
     _unlock_succeeded,
     end_every_session,
-    password_warning,
     require_unlock,
 )
 
@@ -123,7 +120,7 @@ def rotate_vault_key(
     # gave the password (sign-in off) could guess it here at bcrypt speed.
     client = _client_key(request)
     _refuse_if_throttled(client)
-    if not _password_matches(body.current_password, user.password_hash):
+    if not password_matches(body.current_password, user.password_hash):
         _unlock_failed(client)
         raise HTTPException(status_code=401, detail="That isn't your current password.")
     _unlock_succeeded(client)
@@ -289,7 +286,7 @@ def make_recovery_key(
         raise HTTPException(status_code=400, detail="No password is set yet. Set one up first.")
     client = _client_key(request)
     _refuse_if_throttled(client)
-    if not _password_matches(body.current_password, user.password_hash):
+    if not password_matches(body.current_password, user.password_hash):
         _unlock_failed(client)
         raise HTTPException(status_code=401, detail="That isn't your current password.")
     _unlock_succeeded(client)
@@ -371,7 +368,7 @@ def recover(
     user = _get_user(session)
     if user is None:
         raise HTTPException(status_code=400, detail="No password is set yet. Set one up first.")
-    problem = _new_password_problem(body.new_password)
+    problem = new_password_problem(body.new_password)
     if problem:
         raise HTTPException(status_code=400, detail=problem)
     if crypto.normalise_recovery_key(body.recovery_key) is None:
@@ -385,7 +382,7 @@ def recover(
         raise HTTPException(status_code=401, detail="That recovery key is wrong.")
     _unlock_succeeded(client)
     vault.rewrap_with(session, dek, body.new_password)
-    user.password_hash = _hash_password(body.new_password)
+    user.password_hash = hash_password(body.new_password)
     # Spent: its wrap is overwritten by the successor's in this commit.
     new_key = vault.issue_recovery(session, dek)
     _base.log_action(session, "edited", "user", user.id, "password reset with the recovery key")
@@ -494,4 +491,4 @@ def password_check(body: PasswordBody) -> dict:
     """What setup will say about this password, before it is chosen
     (L-ui-modernisation-417: the weak-password warning came after the write,
     in a toast). Stateless: it rates a string and keeps nothing."""
-    return {"problem": _new_password_problem(body.password), "warning": password_warning(body.password)}
+    return {"problem": new_password_problem(body.password), "warning": password_warning(body.password)}

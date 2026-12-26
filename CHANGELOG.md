@@ -28,6 +28,7 @@ below). Versioning is `0.x` while the app stabilises.
 - Contacts: links between two contacts travel between paired computers and come back from a contacts (.vcf) file and from a backup's Look inside.
 - Contacts: making, joining and parting leave no private name in the activity log, and when the first of two contacts with one name is made private or binned, the other takes the notes that name them.
 - The Guide: "how do I search by tag" and "what leaves my computer" open on the sentence that answers them again.
+- Settings, Logs: lines about saving and filing notes name the part of the app that wrote them, instead of all saying `api.entries`.
 - Settings, About: the data folder's path no longer pushes the rows under it down as it loads.
 - Fixed: "Keep mine" on a document changed in another window now keeps that window's text in the document's history.
 - Digest: says each thing once, and a job you ticked off is told as done, not as something you still need to do. Without a model it is written afresh each time the Dashboard opens.

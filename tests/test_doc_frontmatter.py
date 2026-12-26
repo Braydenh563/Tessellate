@@ -71,7 +71,7 @@ def model_source() -> str:
 #: value is dropped, and a key whose name has a space in it stops parsing.
 #:
 #: `vault_import` is the exact shape this app's own Obsidian import writes
-#: (routes_settings.py `_parse_frontmatter`), which is the frontmatter most
+#: (routes_settings.py `parse_frontmatter`), which is the frontmatter most
 #: likely to be in a real document here.
 SHAPES = {
     "vault_import": "---\ncategory: Work\ntags: [one, two]\n---",

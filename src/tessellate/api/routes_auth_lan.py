@@ -8,6 +8,7 @@ from __future__ import annotations
 from fastapi import APIRouter, Depends, HTTPException, Request, Response
 from pydantic import BaseModel, Field
 from sqlalchemy.orm import Session
+from tessellate.core.passwords import NEW_PASSWORD_MIN_CHARS, password_matches
 from tessellate.core import (
     lanlive,
     lanserve,
@@ -22,14 +23,12 @@ from tessellate.api.this_computer import this_computer_only
 from tessellate.api import routes_auth as _base  # patched on the original by tests: read late
 from tessellate.api.routes_auth import (
     MAX_PASSWORD_CHARS,
-    NEW_PASSWORD_MIN_CHARS,
     _client_key,
     _device_tokens,
     _end_network_sessions,
     _forget_dead_tickets,
     _from_this_computer,
     _get_user,
-    _password_matches,
     _refuse_if_throttled,
     _unlock_failed,
     _unlock_succeeded,
@@ -157,7 +156,7 @@ def _check_password_for_lan(request: Request, session: Session, password: str | 
         raise HTTPException(status_code=400, detail="Set a password first.")
     client = _client_key(request)
     _refuse_if_throttled(client)
-    if not password or not _password_matches(password, user.password_hash):
+    if not password or not password_matches(password, user.password_hash):
         if password:
             _unlock_failed(client)
         raise HTTPException(status_code=401, detail="That isn't your current password.")
@@ -405,7 +404,7 @@ def set_lan_access(
         this_computer_only(request)  # opening the network is this computer's call
         client = _client_key(request)
         _refuse_if_throttled(client)
-        if not body.current_password or not _password_matches(
+        if not body.current_password or not password_matches(
             body.current_password, user.password_hash
         ):
             if body.current_password:

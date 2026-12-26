@@ -34,7 +34,7 @@ from starlette.formparsers import MultiPartException
 from tessellate.api import library_clip
 from tessellate.core import activity, deps, jobruns
 from tessellate.core.deps import get_session
-from tessellate.entry import app_import, export_folder, filing_background, import_report, importer, manager, provenance
+from tessellate.entry import app_import, dir_import, export_folder, filing_background, import_report, importer, manager, provenance
 from tessellate.entry.cleantext import import_path
 
 #: Files in one request: a vault picked as a folder is many files.
@@ -188,19 +188,17 @@ def _excluded(text: str) -> set[str]:
 @router.post("/import/markdown/preview")
 def preview_markdown_zip(files: list[UploadFile], session: Session = Depends(get_session)) -> dict:
     """The notes in the picked zips, for the preview: the browser reads a loose .md itself, a zip it cannot."""
-    from tessellate.api import routes_settings_transfer as transfer
-
     rows, more, skipped = [], 0, []
-    known, kept_in = transfer._already_imported(session), importer.folders(files)
+    known, kept_in = dir_import.already_imported(session), importer.folders(files)
     try:
-        for name, text, refusal, key in importer.markdown_files(files, transfer.MAX_IMPORT_BYTES):
-            meta, body = ({}, "") if refusal else transfer._parse_frontmatter(text)
+        for name, text, refusal, key in importer.markdown_files(files, dir_import.MAX_IMPORT_BYTES):
+            meta, body = ({}, "") if refusal else dir_import.parse_frontmatter(text)
             if not body.strip():
                 skipped.append(f"{name}: {refusal or 'empty'}")
             elif len(rows) >= importer.PREVIEW_ROWS:
                 more += 1
             else:
-                already = transfer._already_in(session, known, meta, body, import_path(name, "imported.md"))
+                already = dir_import.already_in(session, known, meta, body, import_path(name, "imported.md"))
                 rows.append(importer.preview_row(key, name, body, already, "" if meta.get("category") else kept_in.get(name, "")))
     except importer.TooManyNotes as exc:
         raise HTTPException(status_code=422, detail=importer.too_many(exc.count)) from None
@@ -288,12 +286,10 @@ def _staged_files(folder: Path, names: list[str]) -> Iterator[tuple[str, BinaryI
 
 def _import(raw: Iterable[tuple[str, BinaryIO]], response: Response, source: str, dry_run: bool, left_out: set[str],
             session: Session, count: int, label: str | None = None, folders: bool = True) -> dict:
-    from tessellate.api.routes_settings_transfer import _parse_frontmatter
-
     label = label or provenance.APP_LABELS[source]
     t0 = time.perf_counter()
     try:
-        read = app_import.read(source, raw, parse_frontmatter=_parse_frontmatter)
+        read = app_import.read(source, raw, parse_frontmatter=dir_import.parse_frontmatter)
     except app_import.TooBig as exc:
         raise HTTPException(status_code=413, detail=str(exc)) from exc
     if dry_run:

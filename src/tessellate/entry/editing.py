@@ -20,7 +20,7 @@ from tessellate.core.database import EmbeddingRecord
 from tessellate.core.events import ACTOR_USER_AND_AI
 from tessellate.entry import capture, filing_background, manager, manager_text, manager_wiki, people, private_files, private_space, revision_sitting, wiki_names
 
-logger = logging.getLogger("tessellate.api.entries")
+logger = logging.getLogger(__name__)
 
 
 def stored_form(entry, text: str, session: Session | None = None) -> str:  # noqa: ANN001

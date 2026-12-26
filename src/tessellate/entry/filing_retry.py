@@ -23,7 +23,7 @@ from tessellate.core.database import Entry, impersonate_workspace
 from tessellate.entry import manager, manager_text
 from tessellate.entry.filing_late import LateFiling
 
-logger = logging.getLogger("tessellate.api.entries")
+logger = logging.getLogger(__name__)
 
 #: Times the model is asked about one stand-in before its words answer stands.
 RETRY_ATTEMPTS = 3
