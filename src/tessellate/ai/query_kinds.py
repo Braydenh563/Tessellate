@@ -368,7 +368,7 @@ def _reminders(book: Book) -> list[dict]:
 def _documents(book: Book) -> list[dict]:
     from tessellate.repo import study as study_repo
 
-    sets = {d.id for d in study_repo.marked_rows(book.session, live_only=False) if study_repo._is_set(d.properties)}  # noqa: SLF001
+    sets = {d.id for d in study_repo.marked_rows(book.session, live_only=False) if study_repo.record_of(d.properties)}
     rows = book.select(Document, Document.is_private.is_(False), Document.archived_at.is_(None), Document.deleted_at.is_(None), order=Document.created_at)
     for row in rows:
         _placed(book, row)

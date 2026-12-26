@@ -261,7 +261,7 @@
   //: at once, asking again with nothing said. Undo is also the app's own (Ctrl+Z), and puts the question back.
   function dashPatternSettled(bit, pattern, verdict, result) {
     const said = { confirm: "Confirmed.", dismiss: "Not right, so it won't be shown again.", done: "Marked done everywhere it shows." }[verdict];
-    const back = insightBack(pattern, verdict, result);
+    const back = insightDone.back(pattern, verdict, result);
     const words = bit.querySelector(".dash-pattern-words");
     const note = document.createElement("span");
     note.className = "dash-pattern-said";

@@ -482,11 +482,15 @@ def _about_the_world(question: str) -> bool:
 
 def _world_reply(req: _StreamRequest, result: dict, *, missed: bool, follow) -> str:  # noqa: ANN001
     """"what's the capital of France" found nothing: the world, said so, not "nothing about capital". "What is this" is the open note (audit 1031 C11); a help answer is the app's own (L-chat-182)."""
-    #: "which came first" under three words after a framed answer leans on it, never the world (L-chat-479).
-    framed = len((req.question or "").split()) < 4 and any(isinstance((t or {}).get("frame"), dict) for t in (req.history or [])[-2:])
-    asked = _about_the_world(req.question or "") or bool(personal.the_thing(req.question or ""))
-    world = missed and not follow and not framed and result.get("shape") != "help" and asked and not composer_digest_sentences.about_this(req.question or "")
-    return _of_the_world(req) if world else ""
+    question = req.question or ""
+    if not missed or follow or result.get("shape") == "help" or _leans_on_a_frame(question, req.history or []) or composer_digest_sentences.about_this(question):
+        return ""
+    return _of_the_world(req) if _about_the_world(question) or personal.the_thing(question) else ""
+
+
+def _leans_on_a_frame(question: str, history: list) -> bool:
+    """"which came first" under three words after a framed answer leans on it, never the world (L-chat-479)."""
+    return len(question.split()) < 4 and any(isinstance((t or {}).get("frame"), dict) for t in history[-2:])
 
 
 def _of_the_world(req: _StreamRequest) -> str:

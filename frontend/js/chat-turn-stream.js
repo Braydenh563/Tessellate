@@ -106,7 +106,7 @@
           //: (CHAT_PLAN decision 60), under the answer, one row each.
           for (const insight of event.insights || []) {
             if (insight.confirmed && insight.rule !== "drift") continue;
-            const line = insightLine(insight, insight.in_answer ? (insight.rule === "drift" ? "Is that open plan right?" : "Is that pattern right?") : `Pattern: ${insight.short}.`, (row, verdict, result) => insightAnswered(row, insight, verdict, result), "muted");
+            const line = insightLine(insight, insight.in_answer ? (insight.rule === "drift" ? "Is that open plan right?" : "Is that pattern right?") : `Pattern: ${insight.short}.`, (row, verdict, result) => insightDone.answered(row, insight, verdict, result), "muted");
             groundingHolder.appendChild(line);
             //: A digest answer hides this holder (its marks are inline), and the
             //: rows are not citations: show it for them.

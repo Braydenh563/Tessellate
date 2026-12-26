@@ -48,7 +48,7 @@ def test_an_answer_is_said_in_place_and_can_be_undone():
     day = (JS / "dash-day.js").read_text(encoding="utf-8")
     settled = day[day.index("function dashPatternSettled(") : day.index("async function dashTodayLine")]
     assert "announce(said)" in settled and "pushUndo(" in settled and "settleUndoFromToast(action)" in settled
-    assert "insightBack(pattern, verdict, result)" in settled, "what takes it back is shared with Tidy, Chat and Ask"
+    assert "insightDone.back(pattern, verdict, result)" in settled, "what takes it back is shared with Tidy, Chat and Ask"
     assert "dashPatternSettled(bit, pattern, verdict, result)" in day
 
 

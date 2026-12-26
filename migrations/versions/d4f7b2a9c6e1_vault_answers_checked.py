@@ -3,7 +3,7 @@
 Additive only. Null for a vault made before this, so its next unlock does it once (`entry/private_answers.sweep`).
 
 Revision ID: d4f7b2a9c6e1
-Revises: c9e4a7b2f5d8
+Revises: c6f1a9d3e7b4
 Create Date: 2026-12-26
 
 """
@@ -17,7 +17,7 @@ import sqlalchemy as sa
 # baseline migration's comment says why __all__ names them).
 __all__ = ["revision", "down_revision", "branch_labels", "depends_on"]
 revision: str = "d4f7b2a9c6e1"
-down_revision: Union[str, Sequence[str], None] = "c9e4a7b2f5d8"
+down_revision: Union[str, Sequence[str], None] = "c6f1a9d3e7b4"
 branch_labels: Union[str, Sequence[str], None] = None
 depends_on: Union[str, Sequence[str], None] = None
 

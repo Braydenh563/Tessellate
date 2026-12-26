@@ -27,6 +27,8 @@ NOTES = {
     ("btw my landlord is called Bea", ["my landlord is called Bea"]),
     ("Fish and chips is on the menu tonight", ["Fish and chips is on the menu tonight"]),
     ("I've switched to oat milk", ["I've switched to oat milk"]),
+    ("The cost of works is now £40", ["The cost of works is now £40"]),
+    ("the work is finished", ["the work is finished"]),
 ])
 def test_a_message_is_read_as_the_facts_it_tells(said, want):
     assert told_facts.facts(said) == want
@@ -36,6 +38,7 @@ def test_a_message_is_read_as_the_facts_it_tells(said, want):
     "when is the dentist?", "when is the dentist", "what do I know about Priya", "remind me to call Sam on Friday", "I'm so tired", "you are great", "that is wrong",
     "it is lovely", "wait are you an AI", "today's date is what", "longest run of days with a note", "wen is mums brithday", "waht is the rent", "the van service is when exactly", "so is he coming", "pottery class", "priya", "open the van note", "the van note is wrong", "thanks", "what's on today", "the second one is better", "do the thing", "I miss Priya",
     "is the dentist at 3", "show me what is due", "your answer is too long", "find notes that are about Priya", "the notes about Priya are missing",
+    "number of work notes", "count my work notes", "total of my paint costs note",
 ])
 def test_a_question_an_order_or_small_talk_tells_nothing(said):
     assert told_facts.facts(said) == []

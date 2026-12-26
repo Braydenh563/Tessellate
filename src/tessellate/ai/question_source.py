@@ -184,10 +184,13 @@ def _by_its_shape(text: str, lean: str) -> Choice | None:
         return Choice(NOTES) if guide_lead.asks_notes(text) else None
     if guide_outside.asks_the_weather(text):
         return Choice(NEITHER)
+    return _by_whose_it_is(text, lean)
+
+
+def _by_whose_it_is(text: str, lean: str) -> Choice | None:
+    """The notes, where the question is of what the notebook holds or of what somebody owns."""
     #: "Which tag is biggest" is a figure of the notebook, not how tags work.
-    if _of_their_state(text, lean):
-        return Choice(NOTES)
-    if _of_someones(text):
+    if _of_their_state(text, lean) or _of_someones(text):
         return Choice(NOTES)
     if (where := _WHERE_THE.match(text)) and not _names_a_part(where["what"]):
         return Choice(NOTES, sure=False)

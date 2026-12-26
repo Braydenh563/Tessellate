@@ -10,18 +10,13 @@ from __future__ import annotations
 import re
 from datetime import date, datetime, timedelta
 
+from tessellate.ai import recognise_units
 from tessellate.ai import recognise_windows as windows
 from tessellate.core import calendar_words
 
 _I = re.IGNORECASE
 _SEASON = r"spring|summer|autumn|fall|winter"
 _MONTH = calendar_words.MONTH_ALT_LOWER
-_COUNT = r"\d{1,3}|an?|(?:a )?couple(?: of)?|(?:a )?few|half a|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|fifteen|eighteen|twenty"
-_UNIT = r"minute|min|hour|hr|day|week|wk|weekend|fortnight|month|year|yr|decade"
-_LONG = {"min": "minute", "hr": "hour", "wk": "week", "weekend": "week", "yr": "year"}
-_WORDS = {"a": 1, "an": 1, "half a": 1, "couple": 2, "few": 3, "fifteen": 15, "eighteen": 18, "twenty": 20} | {
-    word: n for n, word in enumerate("one two three four five six seven eight nine ten eleven twelve".split(), 1)
-}
 _DAYS_IN = {"minute": 0, "hour": 0, "day": 1, "week": 7, "fortnight": 14}
 
 #: Ways of putting a time that the shared reader does not take, as ones it does.
@@ -49,12 +44,6 @@ _SAME = [
 ]
 #: "by June", "before the weekend": the day it starts is the day it can be marked.
 _BY = re.compile(r"\b(?:by|before|until|till|come)(?: the)?(?: start of)? $", _I)
-#: A length of time, in any words around it, but not one that has gone, is somebody's age or is a rate.
-_SPAN = re.compile(
-    rf"(?<![\w.,/:$£€])(?:(?:{_COUNT}) ?(?:to|or|-|–) ?)?(?P<n>{_COUNT})(?: more| another| good| full| solid| whole)?[- ]?(?P<unit>{_UNIT})s?\b"
-    r"(?!'?s? (?:ago|old|late|early|ahead|notice|earlier|later than|in a row|running|since)\b|[- ]old\b| (?:a|per|every|each) )",
-    _I,
-)
 _FROM = re.compile(r"\b(?:after|from|starting(?: on)?)\b(?P<rest>[^,.;]+)", _I)
 
 
@@ -95,14 +84,6 @@ def _named(said: str, start: date) -> date | None:
     return max(found, default=None)
 
 
-def _length(said: str) -> tuple[int, str] | None:
-    spans = [m for m in _SPAN.finditer(said) if not re.search(r"\b(?:last|past|previous|for the) $", said[: m.start()], _I)]
-    if not spans:
-        return None
-    n, unit = re.sub(r"^a (?=few|couple)| of$", "", spans[-1].group("n").lower()), spans[-1].group("unit").lower()
-    return (int(n) if n.isdigit() else _WORDS[n]), _LONG.get(unit, unit)
-
-
 #: How long ago a day may be and still be the one meant by words marked now.
 _JUST_GONE = timedelta(days=31)
 _NEXT_YEARS = timedelta(days=300)
@@ -126,7 +107,7 @@ def when(sentence: str, written: datetime) -> date | None:
     for pattern, put in _SAME:
         said = pattern.sub(put, said)
     start = written.date()
-    length = _length(said)
+    length = recognise_units.length_said(said)
     if length and (anchor := _FROM.search(said)):
         begins = _named(re.sub(r"^ (?:in|on) ", " in ", anchor.group("rest")), start)
         if begins is not None:

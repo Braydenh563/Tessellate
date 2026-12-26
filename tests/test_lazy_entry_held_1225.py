@@ -79,5 +79,7 @@ process.stdout.write(JSON.stringify({ said, log }));
 
 def test_every_script_that_lands_is_followed_by_the_hold():
     app = (JS_DIR / "app.js").read_text(encoding="utf-8")
-    assert "el.onload = () => (ensureModule.hold?.(), resolve(true));" in app
+    #: The hold comes before the load is told done, whatever else a landed script is asked first.
+    landed = app[app.index("el.onload = () => {"):app.index("el.onerror = ")]
+    assert "return" not in landed and 0 < landed.index("ensureModule.hold?.();") < landed.index("resolve(true);")
     assert "ensureModule.ready.add(name), ensureModule.hold?.()" in app

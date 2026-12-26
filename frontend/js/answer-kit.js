@@ -1578,7 +1578,7 @@ streamChatEvents.skillBody = (body, { skill, skillInputs, skillFromStep, skillOn
   }
 
   function noticeUnwatchedAnswer(panel, question, answerId, { failed = false } = {}) {
-    const who = ANSWER_PANEL_NAMES[panel];
+    const who = reopenAnswerPanel.names[panel];
     if (!who) return;
     const action = { panel, answer: answerId || "" };
     agentActivityNotice(

@@ -24,8 +24,10 @@ MOST = 4
 _LEAD = re.compile(r"^(?:(?:btw|by the way|oh|ok|okay|so|well|also|and|but|actually|update|fyi|for info|heads up|just so you know|just to say|wait|hang on|hold on|note that|turns out|good news|bad news)\b[\s,:]*)+", re.I)
 _VERB = (r"is|are|was|were|isn't|aren't|has|have|had|will|won't|costs|cost(?= [£$€\d])|starts?|started|ends?|ended|opens?|opened|closes?|closed|moved|moves|changed|changes|switched|swapped|"
          r"got|gets|became|left|joined|lives?|works?|needs?|wants?|likes?|loves|hates?|prefers?|goes|takes?|runs?|quit|stopped|sold|bought|booked|cancelled|canceled|broke|finished|passed|said")
+#: "Number of work notes", "my paint": a word after one of these is still naming the thing, whatever verb it looks like.
+_NOT_YET = "".join(rf"(?<!\b{w})" for w in ("of", "my", "our", "the", "a", "an", "your", "for", "about"))
 #: What a fact is about: up to seven words that name a thing, never a pronoun the message leaves open, a question word or an order.
-_FACT = re.compile(rf"^(?P<subject>(?:[\w'’&.+-]+ ){{0,6}}?[\w'’&+-]+?)(?:(?P<short>['’]s) (?=now |moving |moved |not |no longer |cancelled |off |on )| (?P<verb>{_VERB})\b)\s*(?P<rest>\S.*)?$", re.I)
+_FACT = re.compile(rf"^(?P<subject>(?:[\w'’&.+-]+ ){{0,6}}?[\w'’&+-]+?)(?:(?P<short>['’]s) (?=now |moving |moved |not |no longer |cancelled |off |on )|{_NOT_YET} (?P<verb>{_VERB})\b)\s*(?P<rest>\S.*)?$", re.I)
 _MINE = re.compile(r"^i(?:['’]ve| have|['’]m| am)?(?: just| now| finally)? (?P<verb>switched|swapped|changed|moved|quit|stopped|started|joined|bought|sold|booked|cancelled|gave up|moving|changing|starting|leaving)\b", re.I)
 _NOT_A_THING = frozenset(
     "i you it this that these those there here he she they we who whom whose what which when where why how whether if can could would should do does did is are was were am has have had will "
@@ -59,6 +61,9 @@ def _is_fact(text: str) -> bool:
         return True
     found = _FACT.match(text)
     if not found or not (found["rest"] or (found["verb"] or "").lower() in _WHOLE_VERBS):
+        return False
+    #: "My paint costs note": a note by its name, and nothing said of it.
+    if (found["rest"] or "").lower().strip(" .!") in _OWN_THINGS:
         return False
     #: "The longest run of days", "the start of the lease": the word names a thing there, and does nothing.
     return _names_a_thing(found["subject"]) and not _TURNED.match(found["rest"] or "") and not re.match(r"of\b", found["rest"] or "", re.I)

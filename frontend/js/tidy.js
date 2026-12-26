@@ -172,7 +172,7 @@
   //: `key` is the pattern's: after the redraw, focus goes to that row's
   //: first button, never to the page (the ux-auditor found it on BODY).
   function tidyPatternUndo(run, redraw, host, key) {
-    return insightUndoButton(() =>
+    return insightDone.undoButton(() =>
       run()
         .then(redraw)
         .then(() => [...host.querySelectorAll(".insight-line")].find((line) => line.dataset.key === key)?.querySelector("button")?.focus())
@@ -189,7 +189,7 @@
     const said = line.appendChild(document.createElement("span"));
     said.className = "muted text-sm";
     said.textContent = verdict === "done" ? "Marked done everywhere it shows." : "Marked not right.";
-    const back = insightBack(pattern, verdict, result);
+    const back = insightDone.back(pattern, verdict, result);
     if (back) line.append(undoButton(back, pattern.key));
     return line;
   }

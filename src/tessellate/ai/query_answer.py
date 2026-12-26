@@ -189,7 +189,7 @@ def result(said: Said, book: query_kinds.Book) -> dict:
     if found is None:
         return out
     if plan.group:
-        return {**out, "groups": [{"key": name or "None", "count": n} for name, n, _ in found.groups]}
+        return {**out, "groups": [{"key": name or "None", "count": int(n) if plan.agg == "count" else n} for name, n, _ in found.groups]}
     keys = _columns(plan, kind, fields)
     headers = {"date": "date", "number": "number", "bytes": "number", "ms": "number"}
     out["columns"] = [{"key": "title", "header": "Name", "type": "text"}, *({"key": _KEY.get(k, k), "header": fields[k].called[0].capitalize(), "type": headers.get(fields[k].type, "text")} for k in keys)]

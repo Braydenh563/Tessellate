@@ -181,7 +181,8 @@ def test_placing_the_markers_twice_draws_them_once(app_js):
 
 def test_the_chips_are_numbered_to_match_the_markers(app_js):
     #: The chips became the listed sources (L-chat-8500), numbered from the same map as the marks.
-    assert "sourceRow(state, key, g, numberFor.get(key) || 0)" in app_js, "the list is the key to the markers"
+    rows = app_js.split("function addRows(")[1].split("function soften(")[0]
+    assert "state.numberFor.get(" in rows and "sourceRow(state, key, g, next)" in rows, "the list is the key to the markers"
 
 
 #: **Every live renderer is stopped before its box is written to again.**

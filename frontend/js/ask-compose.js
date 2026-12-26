@@ -766,7 +766,7 @@
       holder.appendChild(
         //: Said in the answer already (the owner, 2026-10-11: say it once):
         //: the row only asks whether it is right.
-        insightLine(insight, insight.in_answer ? (insight.rule === "drift" ? "Is that open plan right?" : "Is that pattern right?") : `Pattern: ${insight.short}.`, (row, verdict, result) => insightAnswered(row, insight, verdict, result), "muted")
+        insightLine(insight, insight.in_answer ? (insight.rule === "drift" ? "Is that open plan right?" : "Is that pattern right?") : `Pattern: ${insight.short}.`, (row, verdict, result) => insightDone.answered(row, insight, verdict, result), "muted")
       );
     }
     if (open.length) $("ask-answer-foot")?.classList.remove("hidden");

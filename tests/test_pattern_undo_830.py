@@ -55,7 +55,7 @@ def test_a_pattern_answered_in_tidy_keeps_an_undo_on_its_row():
     assert "tidyPatternSettled(pattern, verdict, result" in body
     settled = frontend_text("tidy.js")
     settled = settled[settled.index("function tidyPatternSettled(") :][:1100]
-    assert "insightBack(pattern, verdict, result)" in settled and "undoButton(back" in settled
+    assert "insightDone.back(pattern, verdict, result)" in settled and "undoButton(back" in settled
     #: What takes an answer back is one function, for Tidy, the dashboard, Chat and Ask alike (L-general-8403).
     late = frontend_text("status-late.js")
     back = late[late.index("function insightBack(") :][:900]
