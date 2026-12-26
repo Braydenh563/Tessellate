@@ -401,6 +401,17 @@ def _is_placeholder(line: str) -> bool:
     return bool(_EMPTY_BULLET.fullmatch(line))
 
 
+_NUMBERED = re.compile(r"^(\d{1,3})([.)])[ \t]+\S")
+
+
+def _numbered_on(kept: list[str], additions: list[str]) -> list[str]:
+    """Plain bullets as the next numbers of the numbered list they are added to; anything else as it is."""
+    last = next((found for line in reversed(kept) if (found := _NUMBERED.match(line))), None)
+    if not last or not all(line.startswith("- ") and not task_line.TASK.match(line) for line in additions):
+        return additions
+    return [f"{int(last[1]) + at}{last[2]} {line[2:]}" for at, line in enumerate(additions, 1)]
+
+
 def append_to_section(content: str, section: str, new_lines: list[str]) -> str:
     """The text with `new_lines` added at the end of `section`'s list (an
     empty placeholder row taken out), or the section added at the end when
@@ -424,6 +435,8 @@ def append_to_section(content: str, section: str, new_lines: list[str]) -> str:
     if not kept:
         #: The blank line under the heading, as the shape writes it.
         kept = [""]
+    if section == AGENDA:
+        additions = _numbered_on(kept, additions)
     #: A blank line after, for the next heading's gap or the text's last
     #: newline.
     return "\n".join([*lines[:first], *kept, *additions, "", *lines[stop:]])

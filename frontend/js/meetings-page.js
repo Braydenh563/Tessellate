@@ -99,7 +99,7 @@
   //: "took 12 min" once timed, else what was planned, else a place to say it.
   function minutesSaid(point) {
     if (point.took !== null && point.took !== undefined) return `took ${point.took} min`;
-    return point.minutes !== null && point.minutes !== undefined ? `${point.minutes} min` : "time";
+    return point.minutes !== null && point.minutes !== undefined ? `${point.minutes} min` : "add time";
   }
 
   function pointRow(s, point, at, clock) {
@@ -186,8 +186,8 @@
     return li;
   }
 
-  //: "You, by Monday": the name in the line, else it is the writer's own.
-  const whoSaid = (item) => [item.owner || "You", item.due].filter(Boolean).join(", ");
+  //: "You, by Monday": the name in the line, else it is the writer's own; nobody while the server has not read it yet.
+  const whoSaid = (item) => [item.owner === undefined ? "" : item.owner || "You", item.due].filter(Boolean).join(", ");
 
   function actionRow(s, item, at) {
     const li = el("li", "mp-item mp-action");
@@ -212,7 +212,7 @@
       const shape = { weekday: "short", day: "numeric", month: "short", hour: "numeric", minute: "2-digit", ...clockOptions() };
       facts.push(`reminder ${clockOptions.day(due, shape)}`);
     }
-    main.append(words, el("span", "mp-facts muted", facts.join(" · ")));
+    main.append(words, el("span", "mp-facts muted", facts.filter(Boolean).join(" · ")));
     const tools = el("span", "mp-action-act");
     if (item.reminder_id) tools.append(iconButton("ph:alarm", `Show the reminder for ${item.text}`, () => flashReminder(item.reminder_id)));
     else if (!item.done && item.line !== null && item.line !== undefined) {
@@ -493,8 +493,8 @@
 
   function showWrap(s, ui, said) {
     ui.wrap.replaceChildren(kit.meetingFinishPanel(s.id, s.data, said, ui.status, () => s.draw?.reload()));
-    ui.wrap.scrollIntoView({ block: "nearest" });
-    ui.wrap.querySelector("input")?.focus();
+    ui.wrap.firstElementChild.scrollIntoView({ block: "nearest" });
+    ui.wrap.querySelector("input")?.focus({ preventScroll: true });
   }
 
   async function finish(s, ui, clockRun) {
@@ -554,12 +554,15 @@
   const kit = window.MeetingsKit;
   const { el, load, flush, clockRead, shell, wireNotes, makeDraw, ticker, start, showWrap, finish, listen } = kit.page;
   let current = null;
+  //: True while the page closes for somewhere else: its step in the history stays, for Back.
+  let onward = false;
 
   function build(s, card, close, fresh) {
     const clockRun = ticker(s);
     //: Saved, the page closed, then on to wherever the press leads.
     const leave = async (then) => {
       await flush(s);
+      onward = true;
       close();
       then();
     };
@@ -607,6 +610,7 @@
       //: The note's own form, open behind, is saved and closed first: it would save older words over these.
       if (!(await kit.meetingNoteFormDone(entryId))) throw new Error("This note is open with changes that could not be saved. Save or cancel them first.");
       s = await load(entryId);
+      await ensureModule("quickNote"); // overlayClosed
     } catch (error) {
       toast(error.message || voiceLine("failed", "open that meeting"), true, { retry: () => openMeetingSheet(entryId) });
       return;
@@ -617,8 +621,13 @@
       toast("That note isn't a meeting, so it has no meeting page.", false);
       return;
     }
-    if (current?.id === entryId) return;
+    //: Under what was just closed, and read again: something may have been added to it from there.
+    if (current?.id === entryId) return s.draw?.all();
+    onward = Boolean(current);
     current?.close();
+    //: A place of its own, over the tab it was opened from (router-overlays.js): a reload and Forward come back to it.
+    recordTabVisit("Meeting", `meeting:${entryId}`, noteNamePlain(data.title || "") || "Meeting");
+    onward = false;
     let closed = () => {};
     openSheet({
       label: data.title || "Meeting",
@@ -628,6 +637,8 @@
       onClose: () => {
         current = null;
         closed();
+        overlayClosed("Meeting", { stay: onward });
+        onward = false;
       },
       build: (card, close) => {
         current = { id: entryId, close };
@@ -636,6 +647,6 @@
     });
   }
 
-  Object.assign(kit, { openMeetingSheet });
+  Object.assign(kit, { openMeetingSheet, closeMeeting: () => current?.close() });
   Object.assign(window, { openMeetingSheet });
 })();

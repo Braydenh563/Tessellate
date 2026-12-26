@@ -9,7 +9,7 @@ from __future__ import annotations
 
 import re
 
-from tessellate.ai import repair_turn, when as when_words
+from tessellate.ai import repair_turn, when as when_words, yes_no
 from tessellate.ai.composer_ask import _stem, _words, subject_terms
 from tessellate.ai.composer_body import _asked_span
 from tessellate.core.lazyre import lazy_compile
@@ -26,7 +26,7 @@ def read(text: str, previous: str) -> tuple[str, str] | None:
     """`(question, prefer)` for a correction, else None."""
     correction = _CORRECTION.match(text)
     #: "no, that's wrong" complains; it names no note to prefer (INBOX 1668 b).
-    if not correction or repair_turn.is_repair(text):
+    if not correction or repair_turn.is_repair(text) or yes_no.says(text):  # "no thanks" turns something down
         return None
     #: The second alternative ("I meant the dentist note") fills x2, not x.
     said = (correction.group("x") or correction.group("x2") or "").rstrip(" \t.?!")

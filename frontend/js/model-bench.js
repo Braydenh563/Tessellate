@@ -87,6 +87,10 @@
     for (const row of report.models) host.append(benchRow(row, report.recommended, chatModel));
   }
 
+  function benchMinutes(seconds) {
+    return seconds < 90 ? `${Math.round(seconds)} s` : `${Math.round(seconds / 60)} minutes`;
+  }
+
   function benchStatusLine(state) {
     if (state.running) {
       const p = state.progress;
@@ -95,9 +99,12 @@
     const report = state.report;
     //: No report yet (a fresh notebook): the next step, so the box is not blank (L-chat-1466).
     if (!report) return state.short || "Not tested yet. A test runs the ticked models on your filed notes, then suggests one.";
-    if (report.stopped === "budget") return `Stopped at the time limit after ${report.seconds} s, so no recommendation.`;
-    if (report.stopped) return "Stopped, so no recommendation.";
-    const tested = `Tested on ${report.items} of your notes in ${Math.round(report.seconds)} s.`;
+    const minutes = benchMinutes(report.seconds);
+    //: A run the time limit ended is still a comparison once every model has finished the same notes (ai/bench.py, rounds).
+    const compared = report.stopped === "budget" && report.models?.length && report.models.every((row) => !row.stopped);
+    if (report.stopped === "budget" && !compared) return `Stopped at the time limit after ${minutes}, so no recommendation.`;
+    if (report.stopped && !compared) return "Stopped, so no recommendation.";
+    const tested = `Tested on ${report.items} of your notes in ${minutes}${compared ? ", the time limit" : ""}.`;
     return report.recommended || !report.models?.length ? tested : `${tested} None of these passed.`;
   }
 

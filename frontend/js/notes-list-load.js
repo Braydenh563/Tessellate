@@ -216,7 +216,7 @@ async function _loadEntries() {
     if (!first) await notesListIdle();
     if (generation !== _entriesLoadGeneration) return; // superseded while it waited
     //: The rows behind the first page leave their links and offers out (`light`, half the answer): a card reads its own (`answerFilingOffer.rest`).
-    const response = await api(`/entries?limit=${want}${after}&preview=300${light}`);
+    const response = await api(`/entries?limit=${want}${after}&preview=300${light}${NOTE_CARD_WHOLE}`);
     const page = await response.json();
     if (generation !== _entriesLoadGeneration) return; // superseded mid-load
 
@@ -288,6 +288,9 @@ async function _loadEntries() {
 //: this cannot patch: a load still paging in, a semantic search's result
 //: list, more ids than one read takes. `loadEntries()` stays for unlock, the
 //: refresh button, a space switch and every change whose notes are unknown.
+//: A card draws a note of up to this many characters whole: four or five lines of a wide column hold it, and a card that
+//: read the rest a second later dropped its "Show more" and shrank under the pointer. A longer note's preview overflows.
+const NOTE_CARD_WHOLE = "&whole_upto=1200";
 const REFRESH_ENTRIES_MAX = 200; // `ENTRIES_BY_IDS_MAX` in routes_entries.py
 let entriesComplete = false;
 
@@ -318,7 +321,7 @@ async function refreshEntriesNow(ids) {
   let total;
   const touched = new Set(wanted);
   //: A note being edited is read whole, the rest as a preview (a row with `content_truncated` holds a part: `fullEntry`).
-  const read = (some) => api(`/entries?ids=${some.join(",")}${some.includes(appState.get("note")) ? "" : "&preview=300"}`);
+  const read = (some) => api(`/entries?ids=${some.join(",")}${some.includes(appState.get("note")) ? "" : `&preview=300${NOTE_CARD_WHOLE}`}`);
   try {
     const response = await read(wanted);
     rows = await response.json();

@@ -714,7 +714,7 @@ PAGE_TOPICS: list[dict] = [
     },
     {
         "id": "reminder-after",
-        "keywords": ("triage", "overdue", "outlook", "google calendar", "ics", "dates in my notes", "expires", "no reminder yet"),
+        "keywords": ("triage", "overdue", "outlook", "google calendar", "ics", "dates in my notes", "no reminder yet"),
         "badge": {"label": "Reminders", "tab": "reminders"},
         "body": (
             "What happens after a reminder falls due, and how to use other calendars.\n"

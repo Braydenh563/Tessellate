@@ -21,8 +21,22 @@ import re
 from collections import Counter
 from collections.abc import Callable, Iterable
 from contextvars import ContextVar
+
+from tessellate.ai import composer_close
 from tessellate.core.lazyre import lazy_compile
 
+#: "summarise what I know about Priya", "tell me everything about the allotment", "catch me up on Priya" ask what
+#: "tell me about Priya" asks, and were told from the five notes a search ranked first (L-chat-8503).
+_WHOLE = (
+    lazy_compile(
+        r"^\s*(?:(?:can|could|would)\s+you\s+|please\s+)?(?:(?:summari[sz]e|sum\s+up|recap|tell\s+me|(?:(?:give|write)\s+me\s+)?an?\s+(?:summary|recap|overview)\s+of|summary\s+of)\s+"
+        r"(?:everything|all|what)(?:\s+(?:that\s+)?i(?:\s+have|'ve)?\s+(?:know|got|have|wrote|written|saved|noted))?\s+(?:about|on)|"
+        r"what\s+else\s+(?:have\s+i\s+(?:saved|got|noted|written|written\s+down)|do\s+i\s+(?:know|have)|is\s+there|do\s+my\s+notes\s+say|did\s+i\s+write)\s+(?:about|on)|"
+        r"(?:catch|fill)\s+me\s+(?:up|in)\s+(?:about|on)|(?:(?:give|write)\s+me\s+)?an?\s+(?:summary|recap|overview)\s+of)\s+(?:my\s+)?(?P<t>.+?)\s*\??$",
+        re.I,
+    ),
+    lazy_compile(r"^\s*(?:[Ss]ummari[sz]e|[Ss]um\s+up|[Rr]ecap|[Ww]hat(?:'s|’s|\s+is)\s+up\s+with)\s+(?P<t>[A-Z][a-z][\w'-]+)\s*\??$"),
+)
 #: The frames that ask about a subject as a whole. "games notes", "ideas for
 #: projects", "what did I write about uni", "summarise my uni notes", "what do
 #: I know about X", "tell me about my X", "who is Jake".
@@ -68,12 +82,15 @@ _ASKS = (
         re.I,
     ),
     lazy_compile(r"^\s*what\s+are\s+my\s+(?P<t>[\w' -]{2,40}?)\s*\??$", re.I),
+    *_WHOLE,
 )
 #: "What am I working on": the notes that say so, newest last.
 DOING = "working on"
 _DOING = lazy_compile(r"^\s*what\s+am\s+i\s+(?:working\s+on|doing|up\s+to|busy\s+with)(?:\s+(?:at\s+the\s+moment|now|right\s+now|these\s+days|lately))?\s*\??$", re.I)
 #: A subject that is itself an asking frame is no subject ("my notes").
-_NOT_TOPIC = lazy_compile(r"^(?:my|all|the|recent|latest|new|old|last|these|those|other|some|any|what|which)$", re.I)
+_NOT_TOPIC = lazy_compile(r"^(?:my|all|the|recent|latest|new|old|last|(?:this|that)(?: (?:note|document|page|board|map|one))?|it|these|those|other|some|any|what|which)$", re.I)
+#: "Give me a summary of my week" asks for a time, not for the notes on "week".
+_A_TIME = lazy_compile(r"^(?:(?:this|last|the|past|next)\s+)*(?:today|yesterday|tomorrow|day|week|weekend|month|year)$", re.I)
 #: A subject that starts as a question is a frame read as a subject.
 _ASKING = lazy_compile(r"^(?:what|which|where|when|why|how|who|whose|are|is|do|does|did|can|could)\b", re.I)
 _TRAILING_NOTES = lazy_compile(r"\s+notes?$", re.I)
@@ -118,9 +135,25 @@ def topic(question: str) -> str | None:
         if found:
             subject = _LEADING_NOTES.sub("", _TRAILING_NOTES.sub("", found.group("t"))).strip(" ?.,")
             subject = re.sub(r"^(?:the|a|an)\s+", "", subject, flags=re.I)
-            if subject and not _NOT_TOPIC.match(subject) and not _ASKING.match(subject):
+            if subject and not _A_TIME.match(subject) and not _NOT_TOPIC.match(subject) and not _ASKING.match(subject):
                 return subject
     return None
+
+
+def told_whole(question: str) -> str:
+    """"Catch me up on Priya" as the question it is, "what do I know about Priya"; any other question as it was. "What do my
+    notes say about uni" stays its own: it reads the records found by meaning too (`composer_close`)."""
+    text = " ".join((question or "").split())
+    if composer_close.asks_the_records(text):
+        return question
+    said = next((m.group("t") for p in _WHOLE if (m := p.match(text))), "") if topic(text) else ""
+    return f"what do I know about {said}?" if said else question
+
+
+def named_alone(question: str) -> str | None:
+    """A name typed by itself ("Priya", "the allotment") asks for all there is on it."""
+    text = " ".join((question or "").split()).strip(" ?.!")
+    return text if len(text.split()) < 4 and re.fullmatch(r"(?:the |my )?[\w'’-]+(?: [\w'’-]+)?", text, re.I) and not _ASKING.match(text) else None
 
 
 def _holding(views: list, stems: set[str], holds: Callable, field: str, every: bool) -> list:

@@ -93,6 +93,19 @@
     return card.map((v, i) => (i % 2 ? v : v - card[2] + to));
   }
 
+  //: A phone's notice held at the top is under the open sheet's title and Close, not on them, unless what is in use is
+  //: there: for its whole life the sheet could not be closed by its own button.
+  function underHead(box, modal) {
+    const card = rect([...box.children].find((el) => el.getClientRects().length));
+    const shut = rect(modal?.querySelector(".sheet-close") || modal?.querySelector("button")); // a headless page starts with its Back
+    if (!card || !shut || !over(card, shut)) return;
+    const to = shut[3] + GAP, used = focused();
+    if (used && over([card[0], to, card[2], to + card[3] - card[1]], used)) return;
+    box.dataset.placed = "1";
+    box.style.top = `${to}px`;
+    box.style.bottom = "auto";
+  }
+
   function place() {
     const box = document.getElementById("toast-box");
     //: A mouse resting on a toast is about to press it: it is not moved from under the pointer.
@@ -119,6 +132,7 @@
       }
     }
     window.toastYield?.();
+    if (elsewhere) underHead(box, modal);
     hold(box);
   }
 

@@ -163,7 +163,7 @@ def test_no_network_and_no_app_imports():
     assert imported("src/tessellate/core/text_memo.py") <= {"__future__", "collections", "collections.abc", "functools", "threading", "typing"}
     windows = imported("src/tessellate/ai/recognise_windows.py")
     assert windows <= {"__future__", "re", "datetime", "typing", "contextlib", "contextvars", "tessellate.core.lazyre", "tessellate.ai.recognise_around", "tessellate.ai.recognise_holidays", "tessellate.ai.recognise_years"}, windows
-    assert imported("src/tessellate/core/lazyre.py") <= {"__future__", "re", "threading"}
+    assert imported("src/tessellate/core/lazyre.py") <= {"__future__", "re", "threading", "collections.abc", "collections"}
 
 
 def test_the_unit_table_has_150_units():

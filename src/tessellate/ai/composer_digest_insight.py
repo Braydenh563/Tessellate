@@ -134,6 +134,8 @@ def _volunteer(out: _Out, asked: str, members, notes: list[dict], today: date, l
     own = [{**v.note, "id": v.note.get("source_id", v.id), "created_at": v.written.isoformat()} if v.written else v.note for v in members]
     topic = _topic(asked, members)
     found = [*insights.for_subject(topic, own, today, asked), *insights.drift(own, today), *insights.contrast(own, today)]
+    if out.piece:
+        found = [i for i in found if i.rule != "recurrence" or insights.after_lead(i)]
     said = " ".join([*out.lines, *out.more]).lower()
     for _, item in _scored_insights(found, ids, members, said, learned)[: 1 if level == "one" else 3]:
         row = insights.as_row(item, learned)

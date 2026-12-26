@@ -87,7 +87,8 @@ def test_a_locked_private_contact_reads_like_anyone_with_no_contact(client, unlo
     for name in ("Priya Shah", "Tomas Reyes"):
         sheets[name] = _meeting(client, f"With {name}", "2026-12-28 14:00", [name])
         _meeting(client, f"With {name}", "2026-12-10 14:00", [name])
-    assert client.post(f"/contacts/{priya}/privacy", json={"private": True}).status_code == 200
+    hidden = client.post(f"/contacts/{priya}/privacy", json={"private": True})
+    assert hidden.status_code == 200
     vault.close()
 
     def said(name: str) -> list[dict]:

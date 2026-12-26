@@ -18,7 +18,7 @@ from tessellate.api.downloads import attachment_headers
 from tessellate.entry.schemas import WikiRenameIn
 from tessellate.core import textdecode, vcard
 from tessellate.core.deps import get_session
-from tessellate.entry import manager_private, people
+from tessellate.entry import manager_private, people, points_kept
 from tessellate.entry.people_names import NAME_MAX
 from tessellate.entry import kept_bin
 from tessellate.repo import address_book, contact_join, contact_relations, contacts, other_names
@@ -62,10 +62,14 @@ class ContactUpdate(BaseModel):
 
 
 class PointIn(BaseModel):
-    text: str = Field(min_length=1, max_length=500, pattern=r"\S")
+    text: str = Field(min_length=1, max_length=20_000, pattern=r"\S")
+    #: The line of the note it stood on, for one put back.
+    line: int | None = Field(default=None, ge=0)
 
 
-class PointGoneIn(PointIn):
+class PointGoneIn(BaseModel):
+    #: As the page shows it: a line written in the note itself can be longer than one typed here.
+    text: str = Field(min_length=1, max_length=20_000)
     entry_id: int
 
 
@@ -277,7 +281,7 @@ def get_contact(contact_id: int, session: Session = Depends(get_session)) -> dic
 @router.post("/{contact_id}/raise", status_code=201)
 def add_point(contact_id: int, body: PointIn, session: Session = Depends(get_session)) -> dict:
     """A point of your own to bring up with them, a line of the note "To raise with <name>"."""
-    return contact_brief.add_point(session, contacts.get(session, contact_id), body.text)
+    return contact_brief.add_point(session, contacts.get(session, contact_id), body.text, body.line)
 
 
 @router.delete("/{contact_id}/raise")
@@ -294,6 +298,7 @@ def update_contact(contact_id: int, body: ContactUpdate, session: Session = Depe
     contact = contacts.get(session, contact_id)
     old = contact.name
     contacts.update(session, contact, changes)
+    points_kept.renamed(session, contact, old)
     renamed = people.renamed(session, contact, old)
     session.commit()
     return {**people.page(session, contact), "renamed_from": renamed}

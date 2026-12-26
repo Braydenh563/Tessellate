@@ -4,7 +4,7 @@ Additive only. Empty for a turn that quotes nothing private (`entry/private_answ
 through the saved answers for private notes and decks only, so the vault is asked to look once more, for documents.
 
 Revision ID: f3c6a9e2b7d4
-Revises: d4f7b2a9c6e1
+Revises: e5b1f7c3a9d2
 Create Date: 2026-12-26
 
 """
@@ -18,7 +18,7 @@ import sqlalchemy as sa
 # baseline migration's comment says why __all__ names them).
 __all__ = ["revision", "down_revision", "branch_labels", "depends_on"]
 revision: str = "f3c6a9e2b7d4"
-down_revision: Union[str, Sequence[str], None] = "d4f7b2a9c6e1"
+down_revision: Union[str, Sequence[str], None] = "e5b1f7c3a9d2"
 branch_labels: Union[str, Sequence[str], None] = None
 depends_on: Union[str, Sequence[str], None] = None
 

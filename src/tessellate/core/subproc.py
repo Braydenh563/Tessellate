@@ -35,7 +35,9 @@ person who introduces it.
 
 from __future__ import annotations
 
+import subprocess
 import sys
+from pathlib import Path
 
 #: Windows' ``CREATE_NO_WINDOW``. Deliberately spelled out rather than
 #: taken from ``subprocess.CREATE_NO_WINDOW``, which does not exist as an
@@ -45,3 +47,18 @@ CREATE_NO_WINDOW = 0x08000000
 
 #: What to pass as ``creationflags``. Zero off Windows.
 NO_WINDOW = CREATE_NO_WINDOW if sys.platform == "win32" else 0
+
+
+def last_words(proc: subprocess.Popen, log: Path, lines: int = 6) -> str:
+    """How a child that never came up ended, and the end of what it wrote, for the app's own Logs: a person sees those,
+    and never the child's file. A crash inside Windows (an instruction the processor lacks) is a code and no words."""
+    try:
+        code = proc.wait(timeout=1)  # its pipe closes a moment before the process is gone
+    except subprocess.TimeoutExpired:
+        code = None
+    ended = "it was still starting" if code is None else f"it ended with code {code:#x}" if abs(code) > 255 else f"it ended with code {code}"
+    try:
+        said = " | ".join(log.read_text(encoding="utf-8", errors="replace").split("\n")[-lines - 1 :]).strip(" |")
+    except OSError:
+        said = ""
+    return f"{ended}{': ' + said[-600:] if said else ''}"

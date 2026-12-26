@@ -114,7 +114,7 @@ console.log(JSON.stringify(out));
 
 def test_a_phone_chip_says_its_count_instead_of_cutting_its_words():
     """Measured at 390: the Sources chip showed 150 of its 172px ("Source…") and Evidence 43 of 53
-    ("E…"). The chip carries a short form that the phone rules show in place of the long one."""
+    ("E…"; its count moved to the list of sources, L-chat-8500). The chip carries a short form that the phone rules show in place of the long one."""
     kit = with_pieces("answer-foot.js")
     start = kit.index("function footShortLabel")
     code = kit[start : kit.index("let answerFootCount", start)]
@@ -123,12 +123,12 @@ def test_a_phone_chip_says_its_count_instead_of_cutting_its_words():
         + """
 console.log(JSON.stringify([
   footShortLabel("ph:books Sources: 6 notes · 1 document · 1 mind map"),
-  footShortLabel("ph:list-checks Evidence: 1 of 2 from your notes"),
+  footShortLabel("ph:books Also read: 2 reminders"),
   footShortLabel("ph:list-checks Evidence"),
 ]));
 """
     )
-    assert out == ["Sources 8", "Evidence 1 of 2", ""]
+    assert out == ["Sources 8", "Also read 2", ""]
     css = (ROOT / "frontend" / "css" / "answer-foot-lazy.css").read_text(encoding="utf-8")
     phone = css[css.index("On a phone the foot is one line") :]
     assert ".answer-foot-chip > .answer-foot-short {\n    display: inline;" in phone

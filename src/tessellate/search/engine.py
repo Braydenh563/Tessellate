@@ -72,8 +72,8 @@ from tessellate.search.index_store import ENTRY_KINDS
 from tessellate.search.query import HAS_VALUES
 from tessellate.search.scored import WEIGHTS, Scored, score_for
 from tessellate.repo import memberships
-from tessellate.search.plain_line import plain_line
 from tessellate.repo import study as study_repo
+from tessellate.search.plain_line import plain_line
 from tessellate.search.snippet import clip_words, code_line, window_words
 
 if TYPE_CHECKING:

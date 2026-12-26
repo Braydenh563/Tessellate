@@ -835,11 +835,11 @@ def _totals(session: Session) -> dict[str, int]:
     """The real size of the kinds that grow past a page: live notes,
     documents and chats. Everything else stays well under PER_KIND_LIMIT in
     any notebook this app has seen, and is counted from the page as before."""
-    notes, chats, by_type = library_repo.totals(session)
+    notes, chats, by_type, sets = library_repo.totals(session)
     diagrams = by_type.get(DIAGRAM_FILE_TYPE, 0)
     return {
         "note": notes,
-        "document": sum(by_type.values()) - diagrams - study_sets.count(session),
+        "document": sum(by_type.values()) - diagrams - sets,
         "diagram": diagrams,
         "chat": chats,
     }

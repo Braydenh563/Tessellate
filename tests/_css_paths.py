@@ -89,6 +89,8 @@ CSS_FILES = [
     #: An answer's foot row (answer-kit.js `answerFootGather`, CHAT_PLAN B2),
     #: loaded by answer-kit.js itself, after ask-compose-lazy.css's bundle.
     CSS_DIR / "answer-foot-lazy.css",
+    #: An answer's sources beside it (answer-sources.js loads it).
+    CSS_DIR / "answer-sources-lazy.css",
     #: The chat context pill's popover (usage-ledger.js loads it).
     CSS_DIR / "usage-lazy.css",
     #: The overdue triage sheet (reminder-triage.js loads it).

@@ -40,6 +40,14 @@
     return m[4] ? `${day}, ${d.toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit", ...clockOptions() })}` : day;
   }
 
+  //: Who can be picked: the contacts, then the people the notes name, by their whole names.
+  const WHO = {
+    named: "People you know",
+    glyph: "ph:user",
+    about: (what) => what,
+    load: () => apiJson("/contacts/people", { silent: true }).then(({ people }) => Object.fromEntries(people.map((p) => [p.name, p.contact ? "Contact" : "In your notes"]))),
+  };
+
   //: The people field: one chip per name and the field to type the next in,
   //: Enter or a comma making a chip, Backspace in an empty field taking the
   //: last. The note edit form's tag field (note-edit-panels.js), for names.
@@ -87,6 +95,8 @@
       if (input.value.includes(",")) commit();
     });
     input.addEventListener("blur", commit);
+    input.heldTags = () => people;
+    for (const type of ["focusin", "input"]) input.addEventListener(type, () => openTagSuggest(input, WHO));
     field.appendChild(input);
     draw();
     return { field, input, read: () => (commit(), [...people]) };

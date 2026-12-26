@@ -179,7 +179,7 @@ def test_meetings_today_name_the_next_one(glance):
     meetings = _tile(glance["busy"], "meetings")
     assert meetings["count"] == 2 and meetings["label"] == "2 meetings today"
     assert meetings["hint"].startswith("Design review at ")
-    assert meetings["go"] == {"entry": len("Design review")}
+    assert meetings["go"] == {"meeting": len("Design review")}
     none = _tile(glance["calm"], "meetings")
     assert none["label"] == "No meetings today" and none["go"] == "meetings"
 

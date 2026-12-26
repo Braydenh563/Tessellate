@@ -64,9 +64,7 @@ def _page_of(session: Session, entry) -> dict:  # noqa: ANN001
     actions = [
         {
             **row,
-            #: Its own words are what an edit is written over; `what` is them as said.
-            "text": row["words"],
-            **meeting_page.as_read(row["words"], held),
+            **meeting_page.as_read(row["text"], held),
             #: An item read from an "Actions: ..." line has no box to tick and is edited as text.
             "fixed": shape._task_words(lines[row["line"]]) is None,
         }
