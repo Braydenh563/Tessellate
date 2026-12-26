@@ -41,14 +41,21 @@ CANVAS_TOPICS: list[dict] = [
         "keywords": (
             "3d graph", "3d view of my notes", "3d map", "galaxy layout", "brain layout", "notes as a galaxy", "notes on a brain", "brain view",
             "turn the graph round", "orbits on the graph", "tour of the graph", "take a tour of my notes", "galaxy view",
+            "scenes", "islands view", "city view", "spiral view", "ocean view", "notes as a city", "forgotten notes", "which notes have i left alone",
         ),
         "body": (
-            "Galaxy and Brain show your notes in 3D, under Layout on the Graph tab.\n"
+            "The scenes show your notes in 3D: Galaxy, Brain, Islands, City, Spiral and Ocean, under Scenes in Layout on the Graph tab, each a small picture of your own notes.\n"
             "## Galaxy\n- The best-connected notes are near the centre and the rest go round them on orbits.\n"
             "- Orbits, in Options, puts the newest notes in the middle instead.\n"
             "## Brain\n- Each category has its own part of the brain, as big as its share of your notes.\n"
+            "## Islands\n- Each category is an island. The better linked a note, the higher it stands. One with no links is adrift.\n"
+            "## City\n- Each category is a district and each note a building, as tall as the note is long. More lit windows, more lately changed.\n"
+            "## Spiral\n- Time as a stair, oldest at the foot. One turn is a week, a month or a year, by how long you have kept notes.\n"
+            "- Notes from the same time of the month or year stand in line, and a busy stretch bulges.\n"
+            "## Ocean\n- Notes you changed lately float, and those left alone sink.\n"
             "## Move about\n- Drag to turn it, and use the wheel or two fingers to zoom. The arrow keys go from note to note.\n"
             "- Point at a note to light its links and see its card. Press it to read it.\n"
+            "- A wider glow is a note changed in the last week.\n"
             "- Search, the legend, filters and colours work as on the other layouts.\n"
             "## Tour\n- Take a tour, in the graph's ⋯ menu, visits the best-linked notes one by one.\n"
             "## Good to know\n- With reduced motion or Performance mode nothing glides or turns by itself.\n"

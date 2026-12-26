@@ -218,11 +218,11 @@ def test_the_views_are_chosen_beside_the_others_and_load_only_then():
     lazy = _source("lazy-entries.js")
     bundle = re.search(r"^  graph3d: \[(.*?)\]", lazy, re.M).group(1)
     files = re.findall(r"/js/(graph-3d[\w-]*\.js)", bundle)
-    assert files == ["graph-3d-shape.js", "graph-3d-paint.js", "graph-3d.js", "graph-3d-tour.js"]
+    assert files == ["graph-3d-shape.js", "graph-3d-places.js", "graph-3d-paint.js", "graph-3d.js", "graph-3d-tour.js"]
     #: No other bundle and no script tag fetches them, so a person who never opens one never pays for it.
     assert lazy.count("graph-3d") == len(files)
     assert "graph-3d" not in page
-    assert 'if (["galaxy", "brain"].includes(graphLayout())) await ensureModule("graph3d");' in _source("graph-render.js")
+    assert 'if (GRAPH_SCENES.includes(graphLayout())) await ensureModule("graph3d");' in _source("graph-render.js")
 
 
 def test_the_graphics_memory_goes_with_the_layout_and_the_tab():

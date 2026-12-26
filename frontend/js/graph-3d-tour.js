@@ -30,6 +30,10 @@
   };
   const linksOf = (node) => s.adj.get(node.id)?.size || 0;
   const about = (node) => `${node.preview || "Untitled"}, ${node.category || "Unfiled"}, ${nounCount(linksOf(node), "link")}`;
+  const day = (ms) => new Date(ms).toLocaleDateString(undefined, { day: "numeric", month: "short", year: "numeric" });
+  //: What the scene shows of a note besides its links, in words.
+  const FACT = { city: (n) => `, ${nounCount(n.words, "word")}, changed ${day(n.at2)}`, spiral: (n) => `, written ${day(n.at)}`, ocean: (n) => `, changed ${day(n.at2)}` };
+  const row3d = (node) => about(node) + (FACT[solid.kind]?.(solid.told[node._i3]) || "");
   const seen = (node) => node && GC.gcVisibleAtTime(node, s);
 
   // --- the view in words ---------------------------------------------------------
@@ -42,9 +46,9 @@
     }
     const best = solid.best.map((i) => s.nodes[i]).filter(seen);
     const kinds = new Set(best.map((node) => node.category));
-    const shape = solid.kind === "brain" ? "Notes on a brain, a part for each category" : `Notes on orbits, the ${solid.by === "age" ? "newest" : "best linked"} at the centre`;
-    const head = make("p", { textContent: `${shape}: ${nounCount(best.length, "note")} in ${nounCount(kinds.size, "category", "categories")}.` });
-    const rows = make("ol", {}, ...best.slice(0, LISTED).map((node) => make("li", { textContent: about(node) })));
+    const line = window.Graph3d.said[solid.kind]({ tree: { solid } });
+    const head = make("p", { textContent: `${line[0].toUpperCase()}${line.slice(1)} ${nounCount(best.length, "note")} in ${nounCount(kinds.size, "category", "categories")}.` });
+    const rows = make("ol", {}, ...best.slice(0, LISTED).map((node) => make("li", { textContent: row3d(node) })));
     const rest = best.length - LISTED;
     words.replaceChildren(head, rows, ...(rest > 0 ? [make("p", { textContent: `And ${nounCount(rest, "note")} more. Search finds any of them.` })] : []));
   }
