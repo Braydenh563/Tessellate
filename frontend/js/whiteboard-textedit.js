@@ -223,7 +223,7 @@
       surface.el.focus({ preventScroll: true });
       const before = surface.text;
       const out = wbFmtState.textMore?.wrapScript(before, state.from, state.to, mark);
-      if (!out) return toast("Pick up to 20 characters with no spaces to lower or raise them.");
+      if (!out) return toast(`Pick up to ${wbFmtState.textMore?.SCRIPT_MAX} characters with no spaces to lower or raise them.`);
       surface.el.dataset.wbFormatted = "1";
       wbSpliceEditable(surface, before, out.text);
       surface.setSelectionRange(out.from, out.to);
@@ -234,8 +234,17 @@
     const fonts = Object.entries({ serif: "Serif", mono: "Mono", wide: "Wide", hand: "Hand" }).map(([key, words]) =>
       choice(words, `${words} for the selected words`, { font: key }, key));
     fonts.push(choice("Default", "The box's own font for the selected words", { font: null }));
-    const colours = (label, field, none) =>
-      keepFocus(swatchPicker({ label, value: undefined, palette: WB_RUN_SWATCHES, none, onChoose: (key) => apply({ [field]: key }) }));
+    //: An own colour is written as its six digits (`mdRunParse`). More colours takes the focus from the box: the
+    //: edit is held (`wbHoldEdit`), and leaving without a pick (`hex` is empty) puts the typing and selection back.
+    const back = (hex) => {
+      if (hex) return;
+      surface.el.focus({ preventScroll: true });
+      surface.setSelectionRange(state.from, state.to);
+    };
+    const colours = (label, field, none) => keepFocus(swatchPicker({
+      label, value: undefined, palette: WB_RUN_SWATCHES, none, custom: true, judge: { kind: "words", mode: "both" },
+      onChange: back, onChoose: (key) => apply({ [field]: key && key.replace("#", "") }),
+    }));
     const whole = keepFocus(document.createElement("button"));
     whole.type = "button";
     whole.className = "ghost small";
@@ -1040,6 +1049,8 @@
     const step = wbStacks.undo.at(-1)?.label;
     try {
       if (!(await wbApplyHistoryEntry(wbStacks.undo, wbStacks.redo))) return;
+      //: The notice that offered it has nothing left to offer; pressed now, it would take back the step before.
+      for (const note of document.querySelectorAll(".toast")) if (note.toastUndo) dismissToast(note);
       wbUpdateUndoRedoButtons();
       wbInstances.changed();
       //: C32: no labels on a board's history, so the notice names the place. A live-region line, not a toast: the canvas change is the feedback (L-whiteboard-116).

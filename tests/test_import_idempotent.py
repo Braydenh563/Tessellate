@@ -106,3 +106,13 @@ def test_one_failing_file_does_not_take_the_rest_with_it(client, vault, monkeypa
     contents = _contents(client)
     assert "note number 2" not in contents
     assert len(contents) == 5
+
+
+def test_a_file_with_a_title_and_a_date_is_not_doubled(client):
+    """Its `title:` is the note's heading once saved, so read word for word the file was new every time."""
+    text = b"---\ntitle: Sauces\ntags: [food]\ncreated: 2024-03-05\naisle: 4\n---\n\nPesto needs pine nuts.\n"
+    for expected in ((1, 0), (0, 1)):
+        sent = client.post("/import/markdown", files=[("files", ("Sauces.md", text))]).json()
+        assert (sent["imported"], sent["already"]) == expected
+    windows = [("files", ("Win.md", b"---\r\ntitle: Win\r\n---\r\n\r\nLine one\r\nLine two\r\n"))]
+    assert [client.post("/import/markdown", files=windows).json()["imported"] for _ in range(2)] == [1, 0]

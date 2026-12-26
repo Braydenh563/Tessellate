@@ -16,7 +16,7 @@ import re
 from pathlib import Path
 from tests._js_scope import unwrapped
 
-from tests._app_js import JS_DIR, LAZY_PIECES, app_js_text
+from tests._app_js import JS_DIR, LAZY_PIECES, app_js_text, lazy_modules_source
 from tests._app_js import frontend_text
 
 LAYOUT = unwrapped((JS_DIR / "image-layout.js").read_text(encoding="utf-8"))
@@ -24,13 +24,12 @@ LAYOUT = unwrapped((JS_DIR / "image-layout.js").read_text(encoding="utf-8"))
 DOCUMENTS = (JS_DIR / "documents.js").read_text(encoding="utf-8") + "\n" + (JS_DIR / "documents-embeds.js").read_text(encoding="utf-8")
 NOTES_LIST = frontend_text("notes-list.js")
 TIMELINE_DETAIL = (JS_DIR / "timeline-detail.js").read_text(encoding="utf-8")
-APP = (JS_DIR / "app.js").read_text(encoding="utf-8")
 ROOT = Path(__file__).resolve().parents[1]
 
 
 def test_the_module_is_lazy_and_loads_before_the_document_editor():
     assert "image-layout.js" in LAZY_PIECES
-    bundle = re.search(r"library: \[(.*?)\n  \],", APP, re.S).group(1)
+    bundle = re.search(r"library: \[(.*?)\n  \],", lazy_modules_source(), re.S).group(1)
     assert bundle.index("/js/image-layout.js") < bundle.index("/js/documents.js")
 
 
@@ -84,8 +83,8 @@ def test_the_live_editor_hands_the_shared_control_its_own_write():
 
 def test_the_center_and_right_rules_exist_for_a_picture_read_in_a_card():
     css = (ROOT / "frontend" / "css" / "image-edit-lazy.css").read_text(encoding="utf-8")
-    assert ".cm-md-figure.cm-md-figure-center > :is(.md-picture, .thumb-wrap)" in css
-    assert ".cm-md-figure.cm-md-figure-right > :is(.md-picture, .thumb-wrap)" in css
+    assert ".cm-md-figure.cm-md-figure-center > .md-picture,\n.cm-md-figure.cm-md-figure-center > .thumb-wrap {" in css
+    assert ".cm-md-figure.cm-md-figure-right > .md-picture,\n.cm-md-figure.cm-md-figure-right > .thumb-wrap {" in css
 
 
 def test_the_control_exists_before_the_pointer_does():

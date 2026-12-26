@@ -139,7 +139,10 @@ class _Walk:
         if not value:
             return None
         if value.endswith("Z"):
-            return wall_in(datetime.strptime(value, "%Y%m%dT%H%M%SZ"), self.zone)
+            try:
+                return wall_in(datetime.strptime(value, "%Y%m%dT%H%M%SZ"), self.zone)
+            except OverflowError:  # the calendar's last day, a day later where the event is: no end
+                return None
         if "T" in value:
             return datetime.strptime(value, "%Y%m%dT%H%M%S")
         return datetime.strptime(value, "%Y%m%d").replace(hour=23, minute=59, second=59)
@@ -330,14 +333,22 @@ def _month_shapes(walk: _Walk, first: datetime) -> list[tuple[str, int]]:
 def _shapes(walk: _Walk, first: datetime, shift: int) -> list[tuple[str, int]]:
     """The stored rules that could be this series, from its first time on the person's clock, each with the day of the
     month it means; `shift` is how many days their clock is ahead of the file's."""
-    if walk.freq in ("MONTHLY", "YEARLY"):
+    every_week = walk.freq == "MONTHLY" and _each_of_every_month(walk)
+    if walk.freq in ("MONTHLY", "YEARLY") and not every_week:
         return _month_shapes(walk, first)
     step = f";INTERVAL={walk.interval}" if walk.interval > 1 else ""
     days = walk.said.get("BYDAY", "")
     by_day = f";BYDAY={_moved(days, shift)}" if days else ""
     if walk.freq == "DAILY":
         return [(f"FREQ=WEEKLY{by_day}" if days else f"FREQ=DAILY{step}", first.day)]
-    return [(f"FREQ=WEEKLY{step}{by_day}", first.day)]
+    return [(f"FREQ=WEEKLY{'' if every_week else step}{by_day}", first.day)]
+
+
+def _each_of_every_month(walk: _Walk) -> bool:
+    """Plain weekdays of every month ("monthly on Tuesday", naming none of them): the same days as every week."""
+    days = walk.said.get("BYDAY", "")
+    plain = bool(days) and all(day in _CODES for day in days.split(","))
+    return plain and walk.interval == 1 and not {"BYSETPOS", "BYMONTHDAY", "BYMONTH"} & set(walk.said)
 
 
 def _exact_as_it_stands(walk: _Walk) -> bool:

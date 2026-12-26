@@ -105,3 +105,17 @@ def test_an_unlock_after_a_lock_reads_the_notes_again_and_another_device_does_no
     assert len(promises._READ) == 3
     afterunlock.fire()
     assert ran == ["warm"]
+
+
+def test_the_first_look_at_still_open_reads_no_task_after_the_warm_up(client, monkeypatch):
+    """L-general-9550: the first read of the list after a start read every note's boxes, 1.8 s at 2,000 notes."""
+    from tessellate.api import routes_note_tasks
+
+    client.post("/entries", json={"content": "# Shed\n\n- [ ] Buy screws", "defer_filing": True})
+    warm_reads._DONE["ran"] = False
+    warm_reads.warm(deps.get_db().session)
+    read: list[int] = []
+    real = routes_note_tasks._project
+    monkeypatch.setattr(routes_note_tasks, "_project", lambda entry, *rest: read.append(entry.id) or real(entry, *rest))
+    assert client.get("/still-open").json()["totals"]["mine"] == 1
+    assert read == []

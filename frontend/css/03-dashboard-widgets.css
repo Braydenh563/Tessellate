@@ -42,13 +42,6 @@
   }
 }
 
-/* Settings' Peek (unslop 1103, 9): after the title, taking the free space
-   after it so the utilities stay at the head's right edge whether or not the
-   section shows it. */
-.dialog-head > #settings-peek {
-  margin-inline-end: auto;
-}
-
 .inbox-body {
   flex: 1 1 auto;
   min-height: 0;
@@ -2298,7 +2291,7 @@ header#top-bar select,
   max-width: 100%;
 }
 
-.chat-trail-list > li:nth-child(n + 2)::before {
+.chat-trail-list > li:not(:first-child)::before {
   content: "\e13a"; content: "\e13a" / ""; /* ph-caret-right */
   flex: none;
   font-family: Phosphor, sans-serif;

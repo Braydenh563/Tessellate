@@ -143,12 +143,18 @@ const INSTALL = ([joinedList, rowList]) => {
     const range = document.createRange();
     range.selectNodeContents(node);
     let out = null;
+    const lines = [];
     for (const r of range.getClientRects()) {
       if (r.width < 1 || r.height < 1) continue;
+      lines.push(r);
       out = out ? { left: Math.min(out.left, r.left), top: Math.min(out.top, r.top), right: Math.max(out.right, r.right), bottom: Math.max(out.bottom, r.bottom) } : { left: r.left, top: r.top, right: r.right, bottom: r.bottom };
     }
+    if (lines.length > 1) out.lines = lines;
     return out;
   };
+  //: **A wrapped run is its lines**, not the rectangle round them: that rectangle overlaps the words the run shares a
+  //: line with (a sentence with links in it read as text on text). Two things are near only if some pair of lines is.
+  const linesNear = (a, b) => (a.lines || [a]).some((p) => (b.lines || [b]).some((q) => Math.max(q.left - p.right, p.left - q.right, q.top - p.bottom, p.top - q.bottom) < S1 - EPS));
   //: A tick with a bare frame is drawn by its `::before`, centred in a larger target: the mark is what is seen.
   const faceOf = (el) => {
     const r = el.getBoundingClientRect();
@@ -161,7 +167,7 @@ const INSTALL = ([joinedList, rowList]) => {
   const atom = (el, kind, rect) => {
     if (!rect || rect.right - rect.left < 2 || rect.bottom - rect.top < 2) return [];
     const c = cut(rect, el, kind === 'text');
-    return c ? [{ el, kind, ...c }] : [];
+    return c ? [{ el, kind, ...c, lines: rect.lines }] : [];
   };
   //: A quiet control draws nothing at rest and is still a box: its hover fill is its border box.
   const memo = new Map();
@@ -229,6 +235,7 @@ const INSTALL = ([joinedList, rowList]) => {
         if (box) for (let i = 0; i < seen.length; i++) for (let j = i + 1; j < Math.min(seen.length, i + 9); j++) for (const a of seen[i]) for (const b of seen[j]) {
           const dx = Math.max(b.left - a.right, a.left - b.right), dy = Math.max(b.top - a.bottom, a.top - b.bottom);
           if (Math.max(dx, dy) >= S1 - EPS) continue;
+          if (!linesNear(a, b)) continue;
           const tall = Math.min(a.bottom - a.top, b.bottom - b.top), wide = Math.min(a.right - a.left, b.right - b.left);
           if (dy > -0.3 * tall && dx < 0) {
             if (-dx < Math.min(2, 0.3 * wide)) continue;

@@ -68,7 +68,7 @@ def test_a_count_of_a_name_no_note_holds_carries_no_source_rows(client, r5):
     """The count is answered before the search, so no rows are ever sent (audit 1222)."""
     events = _stream(client, "how many notes mention Marcus")
     assert all(e["raw_results"] == [] for e in events if e["type"] == "meta"), events
-    assert "".join(e["delta"] for e in events if e["type"] == "answer") == "None of your notes mention Marcus."
+    assert "".join(e["delta"] for e in events if e["type"] == "answer") == "You have no notes that mention Marcus."  # the one table reader's words since 2026-12-26 (L-chat-3660)
 
 
 @pytest.mark.parametrize("question", ["do I have an appointment", "what is the capital of France"])

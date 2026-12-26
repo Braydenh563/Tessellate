@@ -4,6 +4,7 @@ word after "did I write with", or in quotes, is the word to count."""
 
 from __future__ import annotations
 
+import re
 from datetime import datetime, timezone
 
 import pytest
@@ -21,9 +22,12 @@ def test_a_word_after_the_count_is_counted_not_the_total(question, client, sessi
     for content in NOTES:
         manager.create_entry(session, content)
     session.commit()
-    for got in (notebook_stats.answer(question, session), stats_ask.ask(question, session, NOW, {})):
-        assert got is not None and got.kind == "mention-count", (question, got)
-        assert "2 notes mention test" in got.text, (question, got.text)
+    got = notebook_stats.answer(question, session)
+    assert got is not None and got.kind == "mention-count", (question, got)
+    assert "2 notes mention test" in got.text, (question, got.text)
+    #: The ask box reads the notebook's own tables (L-chat-3660) where it can: the same count, the word in quotes.
+    got = stats_ask.ask(question, session, NOW, {})
+    assert got.value == 2 and re.search("2 notes (?:that )?mention “?test”?[.]", got.text), (question, got)
 
 
 @pytest.mark.parametrize("question", ["how many notes did I write?", "how many notes do I have", "how many notes did I write this week"])

@@ -276,13 +276,17 @@ def _without_trailer(text: str) -> str:
     return _TRAILERS.sub(r"\1", text)
 
 
+#: "Catch me up on the marathon" asks what the notes say of it; its words are not the marathon's.
+_CAUGHT_UP = lazy_compile(r"\b(?:(?:catch|update|brief) me(?: up)?|fill me in|(?:bring|get) me up to (?:speed|date)|(?:where am i|where are we) (?:up to|at)) (?:on|about|with) (?=\w)", re.I)
+
+
 def rephrase(question: str) -> str:
     """The question with its casual wrapper off: "hey, can you remind me
     when the dentist is please?" reads as "when the dentist is?". Text-speak
     is spelled out and a misspelt question word put right first ("whn is
     the launch" reads "when is the launch"). Never adds a word of the
     subject the person did not write."""
-    text = _respell(" ".join((question or "").split())).lstrip(".,;:!?-*~ ")
+    text = _CAUGHT_UP.sub("tell me about ", _respell(" ".join((question or "").split())).lstrip(".,;:!?-*~ "))
     for _ in range(4):
         before = text
         for pattern in _WRAPPERS:

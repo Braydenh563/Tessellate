@@ -483,7 +483,7 @@ const DASH_WIDGET_GROUPS = {
   documents: "notes", bookmarks: "notes",
   categories: "sorted", mix: "sorted", "top-tags": "sorted", "tag-cloud": "sorted",
   capture: "doing", reminders: "doing", goals: "doing", questions: "doing", review: "doing", cards: "doing", today: "doing",
-  "most-used": "doing",
+  "still-open": "doing", "most-used": "doing",
   focus: "tools", clock: "tools", stopwatch: "tools", alarm: "tools", convert: "tools", calculator: "tools",
 };
 

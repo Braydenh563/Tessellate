@@ -10,16 +10,19 @@
 // returns `undefined`, which `if (!confirm(...)) return;` reads as "no", so
 // the button silently did nothing ("the recycle bin empty now button doesn't
 // work either"). This dialog is styled like the app and can mark danger.
-//: `checkbox` (`{label, title, checked}`) adds one optional second decision ("also take this picture out of the notes that show it") and resolves to `{ok, checked}`; without it callers still get a plain boolean. **The button says what it does**, never "OK" where a verb fits: with no label, the question's first word is used when it is one of these actions.
+//: `checkbox` (`{label, title, checked}`) adds one optional second decision ("also take this picture out of the
+//: notes that show it") and resolves to `{ok, checked}`; without it callers still get a plain boolean.
+//: **The button says what it does**, never "OK": with no label, the question's verb, else "Continue".
 //: A property, not a global (the scope ratchet).
 confirmDialog.verb = (message) => {
   const verbs = new Set(
-    "delete remove clear discard reset replace archive leave disconnect overwrite restore empty forget unlink stop merge move rename revert undo lock".split(" ")
+    "delete remove clear discard reset replace archive leave disconnect overwrite restore empty forget unlink stop merge move rename revert undo lock end restart revoke make reinstall switch".split(" ")
   );
-  const first = String(message || "").trim().split(/\s+/)[0]?.replace(/[^A-Za-z]/g, "") || "";
-  return verbs.has(first.toLowerCase())
-    ? first[0].toUpperCase() + first.slice(1).toLowerCase()
-    : "OK";
+  const words = String(message || "").trim().split(/\s+/).map((w) => w.replace(/[^A-Za-z]/g, "").toLowerCase());
+  //: "Permanently delete 3 items?" is a delete.
+  const word = words[0] === "permanently" ? words[1] : words[0];
+  //: No verb to take from the question ("Add them anyway?"): "Continue" says it goes ahead, "OK" says nothing.
+  return verbs.has(word) ? word[0].toUpperCase() + word.slice(1) : "Continue";
 };
 
 // One confirm at a time (HR20): a second ask waits for the first to close, so
@@ -120,7 +123,7 @@ function confirmDialog(message, options = {}) {
 //: `required: true` (L-general-135): a rename or a name is never blank. Save and Enter then keep the dialog open
 //: with "Type a name first" on the field (spaces count as blank), and Cancel and Escape still answer "".
 //: `leave`: the answer of Cancel, Escape and the backdrop. null where an emptied field means something (Cancel unfiled a bookmark).
-function promptDialog(message, initial = "", { confirmLabel = "Save", segment = null, cancelLabel = "Cancel", type = "text", required = false, check = null, leave = "", note = "" } = {}) {
+function promptDialog(message, initial = "", { confirmLabel = "Save", segment = null, cancelLabel = "Cancel", type = "text", required = false, check = null, leave = "", note = "", mention = false } = {}) {
   return new Promise((resolve) => {
     const overlay = document.createElement("div");
     overlay.className = "modal-overlay confirm-overlay";
@@ -144,6 +147,8 @@ function promptDialog(message, initial = "", { confirmLabel = "Save", segment = 
     input.type = type;
     input.value = initial;
     input.setAttribute("aria-label", message);
+    //: "@" names a contact in it (mention.js), for a name that is drawn where mentions are read.
+    if (mention) input.dataset.mention = "";
 
     //: The optional segmented control. `.seg`, the app's own recipe: the same one the Library's Cards/Rows switch and the dashboard's range pickers use: so this is a control the user has already met.
     let chosen = segment?.value ?? segment?.options?.[0]?.value ?? null;
@@ -171,6 +176,8 @@ function promptDialog(message, initial = "", { confirmLabel = "Save", segment = 
         //: unchanged day before ai/when answered, took the Enter that picks a day or opens the calendar, and an Escape
         //: that only meant to shut the calendar cancelled the whole dialog.
         const inPanel = !!event.target.closest?.(".timeline-monthpop");
+        //: Already taken (the "@" list's Enter and Escape, editor-selection-bar.js, which answers first).
+        if (event.defaultPrevented) return true;
         if (event.key !== "Enter") return inPanel;
         if (inPanel || event.target.closest?.("button")) return true;
         // preventDefault, not just stopPropagation: close() hands focus back to

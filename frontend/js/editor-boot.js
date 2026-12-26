@@ -201,6 +201,10 @@ function editorSurfaceFor(box) {
 const drawMentions = (root, text = root.textContent) => /(?:^|[^\w.@/+%\\-])@\w/m.test(text) && mentionLayer(root);
 
 let editorSurfaceModulePending = null;
+//: The boxes whose text is drawn with its links: a surface by its kind, a plain field by `data-mention="links"`.
+//: Only these have "[[@Name]]" written into them and are offered a link; every other box keeps the name as words.
+editorSurfaceKind.drawsLinks = (surface) => /^(?:note|document|board|topic|comment)$/.test(editorSurfaceKind(surface)) || surface?.el?.dataset?.mention === "links";
+
 //: An "@" just typed in any box brings the menu's files; they say whether the box takes a mention (`asSurface.mentions`).
 function editorEnsureSurfaceModule(box) {
   const el = box && box.nodeType === 1 ? box : null;
@@ -574,5 +578,7 @@ document.addEventListener("input", (event) => {
     if (surface) editorEnsureSurfaceModule(event.target);
     return;
   }
-  editorHandleInput(surface, event.inputType === "insertText");
+  //: Typed, not pasted or deleted. A phone's keyboard composes its words and swaps in its suggestions, so neither of
+  //: those is "insertText".
+  editorHandleInput(surface, /^insert(?:Text|CompositionText|ReplacementText)$/.test(event.inputType));
 });

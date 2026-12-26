@@ -30,7 +30,9 @@ def _existing_columns() -> set:
 
 def upgrade() -> None:
     """Upgrade schema."""
-    if "skip_dates" not in _existing_columns():
+    columns = _existing_columns()
+    # No columns, no table: a file from before reminders gets it whole, later, from the models.
+    if columns and "skip_dates" not in columns:
         with op.batch_alter_table("reminders", schema=None) as batch_op:
             batch_op.add_column(sa.Column("skip_dates", sa.Text(), nullable=True))
 

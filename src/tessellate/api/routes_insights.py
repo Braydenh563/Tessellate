@@ -3,9 +3,11 @@
 from __future__ import annotations
 
 import json
+import math
 import random
 import re
 from collections.abc import Iterator
+from contextlib import nullcontext
 from concurrent.futures import Future
 from concurrent.futures import TimeoutError as FutureTimeout
 from datetime import datetime, timedelta, timezone
@@ -15,7 +17,18 @@ from fastapi.responses import StreamingResponse
 from pydantic import BaseModel, Field
 from sqlalchemy.orm import Session
 
-from tessellate.ai import adapt_feeds, address, backend_hint, composer_compose, greeting_compose, greeting_fact, greeting_reply, greeting_voice, librarian, presets
+from tessellate.ai import (
+    adapt_feeds,
+    address,
+    backend_hint,
+    composer_compose,
+    greeting_compose,
+    greeting_fact,
+    greeting_reply,
+    greeting_voice,
+    librarian,
+    presets,
+)
 from tessellate.ai.answer_trim import trim_assistant_padding
 from tessellate.ai.greeting_names import (  # noqa: F401  (re-exported: tests import the guards from here)
     _greets_a_stranger,
@@ -25,13 +38,13 @@ from tessellate.ai.greeting_names import (  # noqa: F401  (re-exported: tests im
 from tessellate.ai.ollama_client import OllamaError
 from tessellate.api import chat_turn, paging
 from tessellate.api.chat_agent import stop_when_gone
-from tessellate.core import activity, clock, companion_events, deps, first_line, jobs
+from tessellate.core import activity, clock, companion_events, deps, deadline, first_line, jobs, model_gate
 from tessellate.core.config import days_from_today, user_now
 from tessellate.core.database import Entry, utcnow
 from tessellate.core.deps import get_session
+from tessellate.entry import manager, paths
 from tessellate.repo import categories as categories_repo
 from tessellate.repo import insights as insights_repo
-from tessellate.entry import manager, paths
 
 router = APIRouter(prefix="/insights", tags=["insights"])
 
@@ -191,7 +204,7 @@ def greeting(block: str = "morning", rotate: int = Query(0, ge=0, le=100_000), s
     }
 
     ollama = deps.get_ollama()
-    body = fallback if not backend_hint.running(ollama) else _greeting_within(config, ollama, block, fallback)
+    body = fallback if not backend_hint.running(ollama) else _greeting_within(config, ollama, block, fallback, pressed=rotate > 0)
     return _one_address(body, address.name_of(config))
 
 
@@ -209,32 +222,38 @@ GREETING_WAIT = 0.5
 _GREETING_FLIGHT: dict[str, Future] = {}
 
 
-def _greeting_within(config, ollama, block: str, fallback: dict) -> dict:  # noqa: ANN001
+def _greeting_within(config, ollama, block: str, fallback: dict, pressed: bool = False) -> dict:  # noqa: ANN001
     """The model's greeting if it comes within `GREETING_WAIT`, else the
     composed one now. A call that runs late is not cancelled: the next
     request takes its result, and while one is still running no second is
     started, so a hung model costs one thread and no wait."""
     #: A late line asked in another voice is not this one's: drop it.
     speaks = (config.get_preference("dashboard_persona", ""), config.get_preference("active_persona", "Atlas"))
+    soon = fallback if pressed else {**fallback, "later": math.ceil(model_gate.RETRY_SECONDS)}
     flight = _GREETING_FLIGHT.get(block)
     if flight is not None and getattr(flight, "speaks", speaks) != speaks:
         del _GREETING_FLIGHT[block]
         flight = None
     if flight is not None:
         if not flight.done():
-            return fallback
+            return soon
         _GREETING_FLIGHT.pop(block, None)
         try:
             return flight.result()
         except Exception:  # noqa: BLE001  # a failed late call is the composed greeting
             return fallback
-    flight = jobs.future("greeting", _ai_greeting, config, ollama, block, fallback)
+    #: A press never waits for the window, and is not told to ask again: the
+    #: re-ask would replace the line the person chose.
+    wait = 0 if pressed else model_gate.quiet_in()
+    if wait:
+        return {**fallback, "later": math.ceil(wait)}
+    flight = jobs.future("greeting", _ai_greeting, config, ollama, block, fallback, pressed)
     flight.speaks = speaks
     _GREETING_FLIGHT[block] = flight
     try:
         result = flight.result(timeout=GREETING_WAIT)
     except FutureTimeout:
-        return fallback
+        return soon
     except Exception:  # noqa: BLE001  # any model failure degrades to the composed greeting
         result = fallback
     _GREETING_FLIGHT.pop(block, None)
@@ -322,7 +341,7 @@ def _settle_name(phrase: str, name: str, use_name: bool) -> tuple[str, bool] | N
     return phrase, append_name
 
 
-def _ai_greeting(config, ollama, block: str, fallback: dict) -> dict:  # noqa: ANN001
+def _ai_greeting(config, ollama, block: str, fallback: dict, pressed: bool = False) -> dict:  # noqa: ANN001
     # The name is read from preferences here rather than trusted from the
     # client, so there is exactly one source of truth for it.
     name = str(config.get_preference("display_name", "") or "").strip()
@@ -334,15 +353,19 @@ def _ai_greeting(config, ollama, block: str, fallback: dict) -> dict:  # noqa: A
     except Exception:  # noqa: BLE001  # no voice is no sheet
         voice_names = ()
     system, ask = _greeting_prompts(config, block, name, use_name, fallback, voice_names)
+    stop = None
     try:
-        reply = ollama.chat(
-            deps.get_model_manager().utility_model(),
-            [
-                {"role": "system", "content": system},
-                {"role": "user", "content": ask},
-            ],
-        )
+        with nullcontext() if pressed else deadline.background() as stop:
+            reply = ollama.chat(
+                deps.get_model_manager().utility_model(),
+                [
+                    {"role": "system", "content": system},
+                    {"role": "user", "content": ask},
+                ],
+            )
     except Exception:  # noqa: BLE001  # any model failure degrades to fallback
+        if stop is not None and model_gate.gave_way(stop):
+            return {**fallback, "later": math.ceil(model_gate.RETRY_SECONDS)}
         return fallback
 
     cleaned = _clean_greeting(reply.get("content", "") if isinstance(reply, dict) else "")
@@ -384,7 +407,27 @@ def day_digest_lines(now: str = "", refine: bool = False, session: Session = Dep
         #: One short call, never on a quote; Save power and a stopped model skip it.
         provider = deps.get_ollama()
         model = deps.get_model_manager().chat_model()
-        got["lines"] = _refine_within(got["lines"], lambda prompt: (provider.chat(model, [{"role": "user", "content": prompt}], mode=presets.BACKGROUND_MODE).get("content") or ""))
+
+        cut = []
+
+        def say(prompt: str) -> str:
+            with deadline.background() as stop:
+                try:
+                    return provider.chat(model, [{"role": "user", "content": prompt}], mode=presets.BACKGROUND_MODE).get("content") or ""
+                finally:
+                    if model_gate.gave_way(stop):
+                        cut.append(True)
+
+        wait = model_gate.quiet_in()
+        if wait:
+            got["later"] = math.ceil(wait)
+        else:
+            lines = got["lines"]
+            got["lines"] = _refine_within(lines, say)
+            #: Cut, or still being written: the page asks again.
+            flight = _REFINE_FLIGHT.get(tuple(line.get("text") or "" for line in lines))
+            if cut or flight is not None:
+                got["later"] = math.ceil(model_gate.RETRY_SECONDS)
     return got
 
 

@@ -36,6 +36,9 @@ from tessellate.repo import audit as audit_repo
 router = APIRouter(prefix="/learned", tags=["learned"])
 
 
+SIGNALS_MAX, SIGNAL_CHARS, SUBJECT_CHARS = 16, 40, 8000
+
+
 class CorrectionBody(BaseModel):
     #: One of `learning.KINDS`. Validated in the route rather than as an enum
     #: here so the error names the kinds that do exist, which is the thing a
@@ -60,10 +63,10 @@ class CorrectionBody(BaseModel):
     @classmethod
     def _bounded(cls, subject: dict) -> dict:
         signals = subject.get("signals", [])
-        if not isinstance(signals, list) or len(signals) > 16 or any(not isinstance(g, str) or len(g) > 40 for g in signals):
-            raise ValueError("signals are at most 16 names of at most 40 characters")
-        if len(json.dumps(subject, default=str)) > 8000:
-            raise ValueError("subject is over 8,000 characters")
+        if not isinstance(signals, list) or len(signals) > SIGNALS_MAX or any(not isinstance(g, str) or len(g) > SIGNAL_CHARS for g in signals):
+            raise ValueError(f"signals are at most {SIGNALS_MAX} names of at most {SIGNAL_CHARS} characters")
+        if len(json.dumps(subject, default=str)) > SUBJECT_CHARS:
+            raise ValueError(f"subject is over {SUBJECT_CHARS:,} characters")
         return subject
 
 

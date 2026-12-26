@@ -38,11 +38,12 @@ from sqlalchemy.orm import Session
 
 from tessellate.ai import address, anchor_acts, app_acts, board_acts, chat_acts, contact_acts, doc_acts, fact_acts, goal_acts, library_acts, object_acts, open_acts, parity_acts, rename_acts, set_acts, surface_acts, task_acts, task_times, template_acts, topic_acts, when
 from tessellate.ai import act_registry, act_steps, act_synonyms, background_asks, commands_targets, consent_store, every_bare, place_acts, recognise, screensaver_asks
-from tessellate.ai import capture_said, composer_calendar, reminder_detail
+from tessellate.ai import intent as intents, capture_said, composer_calendar, query_answer, reminder_detail
 from tessellate.ai.composer_frame import note_title
 from tessellate.ai.act_registry import CONFIRM_INTENTS
 from tessellate.ai.commands_when import _ahead, _clock, _how_soon, _when_words, reminder_when  # noqa: F401
 from tessellate.core.lazyre import lazy_compile
+from tessellate.core.limits import CHANGE_MAX
 from tessellate.ai.commands_text import (_put_back, _untagged, _respellings, casual_lead, _bare_target, _cap, _content_words, _drop_article, _fold_urgent, _one_target, _without_chatter, _names_a_tag, _append_or_tag, _split_last, _tags, _target, _a_thing)
 from tessellate.ai.commands_reminders import (_move_or_reschedule, _note_then_tags, _reminder, _tag, both_planned, set_step)
 from tessellate.ai.commands_notes import (_clock_ask, _delete, _existing_category, _find, _meeting, _navigate, _new_note, _note_arguments, _pin,
@@ -86,8 +87,6 @@ RUNNABLE = frozenset(
      "delete_document", "restore_document", "create_document", "edit_document", "edit_chats", "edit_contacts", "edit_goals", "delete_skill", "save_skill", "add_whiteboard_card", "delete_board_item", "restore_board_item", "map_from_note", "create_mindmap", "set_theme", "save_user_preference", "drop_preference",
      "add_board_shape", "place_library_item", "add_whiteboard_link", "move_board_item", "edit_board_item", "add_map_node", "link_map_nodes", "generate_diagram", "check_learned", "drop_board_link", "drop_map_node", "undo_learned_check", "rename_board", "copy_board", "export_note", "export_notes", "set_setting", "open_study", "seed_examples", "unseed_examples", "update_rates", "restore_rates", "restore_link_reasons", "save_template", "drop_template", "rename_topic", "set_topic_edits", "rename_reminder", "rename_document"}
 )
-
-_MAX_NOTES = 50
 
 #: Verbs that take a tag off a note; all but "untag" need the word tag or label said.
 _UNTAG_VERBS = ("untag", "remove", "take", "delete", "strip", "drop", "clear", "unlabel")
@@ -449,7 +448,7 @@ def read(text: str, now: datetime, locale: str | None = None) -> dict | None:
     if act := screensaver_asks.at_once(text):  # its "now" and "please" go with the chatter below
         return act
     command, question, polite, urgent = _fold_urgent(_without_chatter(text))
-    if not command or composer_calendar.bulk(command):
+    if not command or composer_calendar.bulk(command) or intents.asks_of_a_kind(command):
         return None
     command = composer_calendar.restate(command)
     #: "move the lentil soup note to the bin" says delete in other words.
@@ -607,7 +606,7 @@ def _notes_about(session: Session, about: str, single: bool) -> list:
     words = _content_words(about)
     if not words:
         return []
-    found = search_manager.retrieve_detailed(session, about, deps.get_embeddings(), limit=_MAX_NOTES)
+    found = search_manager.retrieve_detailed(session, about, deps.get_embeddings(), limit=CHANGE_MAX)
     picked = []
     for entry in found.entries:
         if entry.id in found.connected_ids or entry.is_deleted:
@@ -632,7 +631,7 @@ def _attached(session: Session, note_ids: list[int] | None) -> list:
 def _split_allowed(entries: list) -> tuple[list, list[dict]]:
     """(the notes a write may touch, the ones it may not, with the reason)."""
     ok, skipped = [], []
-    for entry in entries[:_MAX_NOTES]:
+    for entry in entries[:CHANGE_MAX]:
         if entry.is_deleted:
             skipped.append({"id": entry.id, "reason": "binned"})
         elif entry.is_private:
@@ -649,6 +648,9 @@ def _which(parsed: dict, session: Session, note_ids: list[int] | None) -> tuple[
     if parsed.get("note_id") is not None:
         return _attached(session, [parsed["note_id"]]), f"numbered {parsed['note_id']}"
     about = parsed.get("about") or ""
+    if not parsed.get("single") and (of := query_answer.these(f"{about} notes", session, _now_for_plan())) is not None:
+        #: "All the untagged notes", "my notes from last week": the notes a question by the same words lists.
+        return _attached(session, of[0]), of[1]
     return _notes_about(session, about, bool(parsed.get("single"))), f"about “{about}”"
 
 
@@ -858,8 +860,13 @@ def _has_open_reminder(session: Session, text: str) -> bool:
     return any(" ".join((t or "").split()).casefold() == wanted for t in rows)
 
 
+_WHICH_NOTE = "Which note do you mean? Attach it with the paperclip, or name it, like: "
+
+
 def _no_notes_to_tag_or_move(parsed: dict, which: str, intent: str) -> str:
     """What to say when no note was found to tag or move."""
+    if parsed.get("these") and parsed.get("single"):
+        return _WHICH_NOTE + ("tag the trip note with travel." if intent == "tag" else "move the plumber note to Home.")
     if parsed.get("these"):
         return (
             "Attach the notes first with the paperclip, or say which, like: "
@@ -1140,7 +1147,7 @@ def _resolve_one(session: Session, about: str | None, note_ids: list[int] | None
         attached = _attached(session, note_ids)
         if len(attached) == 1:
             return attached[0], ""
-        return None, "Which note do you mean? Attach it with the paperclip, or name it, like: delete the boiler note."
+        return None, _WHICH_NOTE + "delete the boiler note."
     found = _notes_about(session, about or "", single=False)
     if not found:
         return None, _which_note(about or "")

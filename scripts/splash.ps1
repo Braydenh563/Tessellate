@@ -392,9 +392,12 @@ public static extern int DwmSetWindowAttribute(System.IntPtr window, int attribu
   $tips = @(
     "Your notes never leave this computer.",
     "The command palette runs any command by name.",
-    "The capture box files a thought for you, in the right place.",
-    "The first run installs about 300 MB once. Later starts take seconds."
+    "The capture box files a thought for you, in the right place."
   )
+  # Only while there is no .venv yet: an update is no first run.
+  if (-not (Test-Path (Join-Path (Split-Path $PSScriptRoot) ".venv"))) {
+    $tips = @("The first run installs about 300 MB once. Later starts take seconds.") + $tips
+  }
   if ($DataDir) {
     $tips += "Your notes live in $DataDir, as plain files you can copy."
   } else {

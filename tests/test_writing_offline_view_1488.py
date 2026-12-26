@@ -50,7 +50,7 @@ def test_one_line_under_the_controls_and_the_refine_field_say_what_works_with_no
     refine = HTML[HTML.index('<input id="draft-instruction"') :][:500]
     assert 'data-offline-placeholder="Refine: “shorter”, “add a summary”, “as bullets”, “formal”, “tidy it up”"' in refine
     badge = HTML[HTML.index('id="draft-by"') :][:400]
-    assert "by plain rule with no model" in badge and ">From your words<" in badge
+    assert "without a model" in badge and ">From your words<" in badge
 
 
 def test_the_gate_runs_at_load_and_on_every_change_of_model():

@@ -85,12 +85,12 @@
   //: `.dependent-off` stays usable, and using it turns its parent on
   //: (`glassWake`, settings-controls.js). Only Performance mode, which says
   //: why, still holds the glass rows down (`.disabled-row`).
-  //: The ready-made glasses are `GLASS_LOOKS` (glass-material.js): the pressed one is whichever the two dials match, so
+  //: The ready-made glasses are `appearancePref.glasses` (glass-material.js): the pressed one is whichever the two dials match, so
   //: moving a dial leaves none pressed. No key of their own, so there is nothing else to store, export or reset.
 
   //: The look the dials make, or "" for a mix of the person's own.
   function glassLookNow() {
-    return Object.keys(GLASS_LOOKS).find((name) => ["glass-opacity", "glass-blur"].every((key) => Number(GLASS_LOOKS[name][key]) === Number(appearancePref(key)))) || "";
+    return Object.keys(appearancePref.glasses).find((name) => ["glass-opacity", "glass-blur"].every((key) => Number(appearancePref.glasses[name][key]) === Number(appearancePref(key)))) || "";
   }
 
   function renderGlassRows() {
@@ -107,8 +107,8 @@
       const { glassLook: name } = button.dataset;
       button.setAttribute("aria-pressed", String(name === look));
       //: Each preview is drawn from the numbers its press sets.
-      button.style.setProperty("--glass-opacity", String(GLASS_LOOKS[name]["glass-opacity"] / 100));
-      button.style.setProperty("--glass-blur", `${GLASS_LOOKS[name]["glass-blur"]}px`);
+      button.style.setProperty("--glass-opacity", String(appearancePref.glasses[name]["glass-opacity"] / 100));
+      button.style.setProperty("--glass-blur", `${appearancePref.glasses[name]["glass-blur"]}px`);
     }
     //: No shine is the strength at 0, one dial where there were a switch and a dial.
     const shown = {
@@ -124,7 +124,7 @@
     }
     for (const id of ["glass-bg-row", "bg-intensity-row"]) $(id).classList.toggle("dependent-off", !bgArtOn());
   }
-  renderGlassRows.looks = GLASS_LOOKS;
+  renderGlassRows.looks = appearancePref.glasses;
   renderGlassRows.look = glassLookNow;
 
   // --- cards that show the app ---------------------------------------------------
@@ -507,6 +507,7 @@
       if (hexRgb.six(showing)) $("harmony-base").value = showing;
     }), 1);
     $("contrast-toggle").checked = prefs.get("contrast", null) === "on";
+    $("technical-names-toggle").checked = appName.technical();
     _segActive("motion-seg", "motionChoice", MOTION.choice(appearancePref("motion")));
     for (const b of document.querySelectorAll("#motion-seg button")) b.setAttribute("aria-pressed", String(b.classList.contains("active")));
     $("ui-motion-toggle").checked = appearancePref("ui-motion") !== "off";

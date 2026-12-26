@@ -171,3 +171,13 @@ def test_a_pull_of_the_filing_model_queues_the_warm_up_and_another_does_not(monk
     routes_models._warm_after_pull("qwen3:4b")
     assert queued == [("warm-filing", {"dedupe_key": "warm-filing"})]
     assert routes_models._warm_after_pull in model_manager.AFTER_PULL
+
+
+def test_every_package_setup_offers_is_one_the_app_can_install_and_none_is_ticked():
+    """Setup writes ids for the app to install at its first start; an id the app does not know is dropped in silence."""
+    script = (Path(__file__).resolve().parents[1] / "packaging" / "windows" / "installer.iss").read_text(encoding="utf-8")
+    offered = [i for part in re.findall(r"Packages := Packages \+ '([^']+)';", script) for i in part.split(",") if i]
+    assert offered == ["voice", "documents", "pdfpages", "needle"]
+    assert set(offered) <= set(extras.EXTRAS_BY_ID)
+    boxes = re.findall(r"^  (Chk\w+): TNewCheckBox;", script, re.M)
+    assert boxes == re.findall(r"(Chk\w+)\.Checked := False;", script)

@@ -81,10 +81,17 @@ NOTE_COLOURS = (
 )
 
 
+#: Exactly `#rrggbb`: the one shape a colour of a person's own is stored in, so nothing else can reach a stylesheet.
+HEX_COLOUR = re.compile(r"#[0-9a-fA-F]{6}")
+
+
 def known_note_colour(value: str | None) -> str | None:
-    if value is not None and value not in NOTE_COLOURS:
-        raise ValueError("Pick one of the colour swatches")
-    return value
+    """A swatch key as sent, or a `#rrggbb` in lower case. The same rule for a note's, a category's and a tile's colour."""
+    if value is None or value in NOTE_COLOURS:
+        return value
+    if HEX_COLOUR.fullmatch(value):
+        return value.lower()
+    raise ValueError("Pick one of the swatches, or a #rrggbb colour")
 
 
 class FromDesk(BaseModel):
@@ -464,6 +471,9 @@ class EntryOut(BaseModel):
     links_total: int | None = None
     #: A list row that left its links and its filing offer out (`GET /entries?light=1`): `?ids=` has them.
     trimmed: bool = False
+    #: What the note holds besides words ("A sketch", "2 pictures, 1 file"), from the whole text (`entry/holds.py`).
+    #: "" for words only and for a private note; left out of the reply when "".
+    holds: str = ""
     attachments: list[AttachmentOut] = Field(default_factory=list)
     # Documents this note is attached to: [{"id": 3, "title": "Trip plan"}].
     documents: list["DocumentRefOut"] = Field(default_factory=list)
@@ -486,11 +496,13 @@ class EntryOut(BaseModel):
     # still write `[[old]]`: {"old", "new", "notes"}, for the offer to
     # rewrite them (`POST /entries/{id}/wiki-rename`).
     wiki_rename: dict | None = None
+    #: On an edit: how many reminders of its task lines were finished, reopened or reworded with it.
+    reminders_moved: int = 0
 
     @model_serializer(mode="wrap")
     def _drop_empty_memberships(self, handler):  # noqa: ANN001, ANN202
         out = handler(self)
-        for key in ("also_in", "groups", "trimmed", "filing_offer", "filing_check", "private_unchecked"):
+        for key in ("also_in", "groups", "trimmed", "holds", "filing_offer", "filing_check", "private_unchecked", "reminders_moved"):
             if key in out and not out[key]:
                 del out[key]
         #: Null on every list row (only `GET /entries/{id}` sets it); 21 bytes a row against the byte budget.

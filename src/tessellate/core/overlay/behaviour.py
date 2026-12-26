@@ -282,7 +282,7 @@ ACTIVITIES.update({
     "sloth": Activity("hang_sloth", (9.0, 20.0), _k((0, 1, 1, 0), (1, 1, 1, 0)), (("rest", -0.1),), likes="sleepy", where="hang"),
     "hang_by_feet": Activity("hang_feet", (7.0, 12.0), _k((0, 1, 1, 0), (1, 1, 1, 0)), (("play", -0.15),), likes="happy", where="hang"),
 })
-YIELD_TO_SIT = frozenset({"meditate", "lounge", "rest_head"})
+YIELD_TO_SIT = {"meditate", "lounge", "rest_head"}  # and the props' long acts (`props.register`)
 #: How much likelier a perch-only act is on a window's top than its catalogue weight says (it is the only place it can happen).
 PERCH_ACT_BOOST = 5.0
 #: L177: on a window top, peering down over its edge and corner is what a visitor does first: `peek_down` is this much likelier there.
@@ -336,6 +336,9 @@ def _from_catalogue() -> None:
 #: picks (a smaller share put the wake budget over: tests/test_overlay_engine.py). Meditate is 9 of 12 hours now and 4.0 starts in four hours (20 seeds; 8 before); props.py's
 #: lift_weights went from weight 2 to the table's 0.8.
 RARITY = 2.0
+#: L-general-2540: acts that also arrive another way, weighed down before `_rarer` so their hours match the table's.
+#: `stretch` ends a nap and follows other acts' chains: at full weight it showed in 12 of 12 seeded hours against the table's 7.
+OWN_WEIGHT = {"stretch": 0.12}
 
 
 def _rarer(table: list[tuple[str, float]]) -> list[tuple[str, float]]:
@@ -454,10 +457,10 @@ CHAINS = (
     Chain(("sneeze", "groom"), ()),
     Chain(("foot_tap", "look_around", "ponder"), ("bored", "curious")),
     Chain(("self_hug", "yawn", "sit_down"), ()),
-    # INBOX 1710, 1711: a firefly leads to counting the stars, a wave to a look round, a rest to a stretch, a lounge to a nap on a card, a pace to a sigh, a sparkle to a toss of stars.
+    # INBOX 1710, 1711: a firefly leads to counting the stars, a wave to a look round, a rest to a yawn, a lounge to a nap on a card, a pace to a sigh, a sparkle to a toss of stars.
     Chain(("star_catch", "count_stars"), ("curious", "happy")),
     Chain(("wave_pointer", "look_around"), ()),
-    Chain(("rest_head", "stretch", "yawn"), ()),
+    Chain(("rest_head", "yawn"), ()),
     Chain(("lounge", "card_nap"), ("sleepy",)),
     Chain(("dangle", "kick_legs"), ("happy",)),
     Chain(("pace", "sigh"), ()),
@@ -590,7 +593,7 @@ class Mind:
         ago = now - self.done.get(name, -1e9)
         fresh = 0.5 + 0.5 * curve(ago / 30.0) if name in MICRO else 0.3 + 0.7 * curve(ago / (NO_REPEAT * 2.0))
         w = float(BASE_WEIGHT.get(name, 2)) * 4.0 * utility([want, fits, self._when(name, hour), self._seen(name, act), fresh])
-        w *= tier_factor(name, self.idle) * catalogue_factor(name, mood, hour)
+        w *= tier_factor(name, self.idle) * catalogue_factor(name, mood, hour) * OWN_WEIGHT.get(name, 1.0)
         if name in FIDGETS and (mood in ("proud", "bored") or self.needs["play"] < 0.15):
             w *= 0.4  # content, it has less to burn off
         return w

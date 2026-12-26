@@ -696,6 +696,14 @@ def _plain_negative(sentence: str) -> bool:
     return not _PIVOT.search(low) and (sentence.endswith("?") or bool(_NEGATION.search(low)))
 
 
+_CREDITS_NOTES = re.compile(r"\b(?:notes?|notebook|records?|data)\b", re.I)
+
+
+def credits_notes(prose: str, question: str) -> bool:
+    """Whether a reply to a sum says where it was read, when nothing was read ("Both the notes and the data state this")."""
+    return bool(_CREDITS_NOTES.search(prose)) and not _CREDITS_NOTES.search(question)
+
+
 def says_nothing_found(prose: str, question: str) -> bool:
     """Whether a model's reply to a question no note answered says only that: a short reply (at most three sentences) in
     which each sentence is a negative ("couldn't find", "nothing in your notes", "no notes on"), or a question back

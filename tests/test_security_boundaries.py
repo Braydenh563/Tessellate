@@ -19,6 +19,7 @@ import pytest
 from fastapi.testclient import TestClient
 from starlette.datastructures import Headers
 
+from tessellate.core import passwords
 from tessellate.api import bounds, routes_auth
 from tessellate.core import security, vault
 from tests._app_js import FRONTEND_DIR, frontend_text
@@ -680,10 +681,10 @@ def test_a_password_of_up_to_72_bytes_keeps_the_plain_bcrypt_hash():
     import bcrypt
 
     old = bcrypt.hashpw(PASSWORD.encode(), bcrypt.gensalt()).decode()
-    assert routes_auth._password_matches(PASSWORD, old)
-    assert not routes_auth._password_matches("not it", old)
-    assert routes_auth._password_matches("x" * 72, routes_auth._hash_password("x" * 72))
-    assert not routes_auth._password_matches("x" * 73, routes_auth._hash_password("x" * 72))
+    assert passwords.password_matches(PASSWORD, old)
+    assert not passwords.password_matches("not it", old)
+    assert passwords.password_matches("x" * 72, passwords.hash_password("x" * 72))
+    assert not passwords.password_matches("x" * 73, passwords.hash_password("x" * 72))
 
 
 @pytest.mark.usefixtures("_auth_hardening_clean")

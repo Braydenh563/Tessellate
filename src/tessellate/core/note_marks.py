@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import re
 
+from tessellate.core import task_line
 from tessellate.core.lazyre import lazy_compile
 
 #: The properties block at the very top.
@@ -22,7 +23,7 @@ LIST_MARK = lazy_compile(r"^\s*(?:[-*+]|\d{1,3}[.)])\s+")
 #: A stripped line that is a list item, or a box with no bullet.
 LIST_LINE = lazy_compile(r"(?:[-*+]|\d{1,3}[.)])\s|\[[ xX]\]")
 #: A checkbox line, ticked or not: a bullet, then `[ ]` or `[x]`.
-TASK_LINE = lazy_compile(r"^[ \t]*[-*+][ \t]*\[[ xX]\]", re.M)
+TASK_LINE = task_line.TASK
 #: A link to a note, "](#/notes/12)", and its target alone.
 NOTE_LINK = lazy_compile(r"\]\(#/notes/(\d+)\)")
 NOTE_TARGET = lazy_compile(r"\(#/notes/(\d+)\)")

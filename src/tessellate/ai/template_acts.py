@@ -14,16 +14,13 @@ from __future__ import annotations
 
 import re
 
+from tessellate.core.limits import BUILTIN_TEMPLATE_NAMES
 from tessellate.core.request_words import ACT_LEAD
 from tessellate.core.lazyre import lazy_compile
 
 INTENTS = frozenset({"make_template", "template_section", "delete_template", "show_template"})
 OWN_STEPS = frozenset({"save_template", "drop_template"})
 LIMIT = 20  # routes_settings: custom_templates max_length
-#: The page's own templates (capture-ask.js `BUILTIN_TEMPLATES`); routes_settings reads this, so the set has one home and no import cycle.
-BUILTIN_TEMPLATE_NAMES = frozenset({
-    "Journal", "Daily plan", "Weekly review", "Meeting", "Project", "Decision", "Idea", "Book notes", "Class notes", "Trip", "Recipe", "Contact",
-})
 
 _NAME = r"(?:the\s+|my\s+|a\s+)?(?:template\s+(?:called\s+|named\s+)?[“\"]?(?P<n1>.+?)[”\"]?|[“\"]?(?P<n2>.+?)[”\"]?\s+template)"
 _MAKE = lazy_compile(

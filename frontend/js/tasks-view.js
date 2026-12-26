@@ -32,12 +32,15 @@
       renderRemindersWidget.redraw?.();
       if (key === "before") listRefocus($("tasks-list")?.querySelector(`[data-project="${project.entry_id}"] [data-line="${body.line}"] ${path.startsWith("/tick") ? ".task-check input" : ".task-title"}`));
     };
-    const notes = [{ entry_id: project.entry_id, before: saved.before, content: saved.content }, ...(saved.to ? [saved.to] : [])];
+    const notes = [{ ...saved, entry_id: project.entry_id }, ...(saved.to ? [saved.to] : [])];
     //: The Notes list holds a copy of each note written here: told now, not at its next look for changes.
     refreshEntries(notes.map((n) => n.entry_id)).catch(() => {});
     //: Awaited: until undo-kit.js has loaded the name answers a promise, and the first tick's toast Undo threw on it.
     if (saved.next_due) label = `Done, next on ${dayOf(saved.next_due)}`;
-    const action = await pushEntriesPutUndo(label, notes.map((n) => ({ id: n.entry_id, before: { content: n.before }, after: { content: n.content } })), settle);
+    //: Each body carries the other's hash, so neither Undo nor Redo writes over a later edit.
+    const bodies = (n) => ({
+      id: n.entry_id, before: { content: n.before, base_hash: n.content_hash }, after: { content: n.content, base_hash: n.before_hash } });
+    const action = await pushEntriesPutUndo(label, notes.map(bodies), settle);
     //: A tick and a delete are one press with no dialog, so each says what happened and offers its Undo; the stack's own Undo is the same act.
     if (undoable) {
       toastAction(`${label}.`, "Undo", async () => {
@@ -488,13 +491,17 @@
       let before = null;
       if (await ensureNote(project, rest[0])) rest = rest.slice(1);
       let saved = null;
+      let beforeHash = null;
       for (const text of rest) {
         saved = await apiJson(`/note-tasks/${project.entry_id}/add`, { method: "POST", body: JSON.stringify({ text }) });
         before ??= saved.before;
+        beforeHash ??= saved.before_hash;
       }
       if (!saved) return;
       const said = `Added ${nounCount(lines.length, "task")}`;
-      const action = await pushEntriesPutUndo(said, [{ id: project.entry_id, before: { content: before }, after: { content: saved.content } }], loadTasks);
+      const back = { content: before, base_hash: saved.content_hash };
+      const added = { id: project.entry_id, before: back, after: { content: saved.content, base_hash: beforeHash } };
+      const action = await pushEntriesPutUndo(said, [added], loadTasks);
       offerUndo.shown(action, `${said}.`);
     }, "add those");
   }

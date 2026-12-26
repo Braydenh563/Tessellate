@@ -61,3 +61,13 @@ def test_an_age_every_card_shares_is_not_drawn() -> None:
     assert rule
     for name, what in (("library-render.js", ".library-card-when"), ("library-docs-images.js", ".doc-list-when"), ("library.js", ".library-image-age")):
         assert "rowActions.sameOnEvery(" in _js(name) and f"[data-same-fact] {what}" in rule.group(1), name
+
+
+def test_no_separator_dot_is_left_when_the_age_is_hidden() -> None:
+    """On a phone "6 words ·" ended in a dot with nothing after it: the dot is drawn before the age, and a list
+    that hides the age (`data-same-fact`) has to drop the dot with it."""
+    dots = re.findall(r"(?:(?<=[{}])|\A)([^{}]*(?:library-card-when|doc-list-when)[^{}]*::after[^{}]*)\{\s*content: \"\\00b7\"", _css_all())
+    assert dots
+    for rule in dots:
+        for selector in (part.strip() for part in rule.split(",\n") if "::after" in part):
+            assert ":not([data-same-fact])" in selector, selector

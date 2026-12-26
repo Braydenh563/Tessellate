@@ -98,7 +98,8 @@ def answer(question: str, run, today: date) -> dict | None:  # noqa: ANN001
 
 def lead(question: str, text: str) -> str:
     """"Yes." when the day's list holds a meeting, else "No <the word asked> is written for <window>."."""
-    if _MEETING.search(text):
+    #: Its rows, not its prose: "Nothing is planned. Coming up after that: Harbour sync" holds no meeting that day.
+    if any(_MEETING.search(row) for row in text.split("\n") if row.startswith("- ")):
         return "Yes."
     asked = _MEETING.search(question)
     # Name the word asked ("No call is written"), with "meetings" and "interviews" said once.

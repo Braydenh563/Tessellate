@@ -60,6 +60,8 @@
       value: read()[key] || null,
       palette: tones,
       none: autoLabel,
+      custom: true,
+      judge: { kind: "mark", mode: "both" },
       onChoose: (value) => write({ ...read(), [key]: value || "" }),
     });
     group.id = id;
@@ -68,6 +70,12 @@
     Object.defineProperty(group, "value", {
       get: () => read()[key] || "",
       set: (value) => {
+        //: A colour of one's own with no swatch yet (a look kept elsewhere): the row is built again around it.
+        if (hexRgb.six(value) && ![...group.children].some((radio) => radio.getAttribute("aria-label") === value)) {
+          group.remove();
+          nameMarkToneRow(row, key, label, tones, autoLabel, read, write, id);
+          return;
+        }
         const want = swatchPicker.colourName(value || null, autoLabel);
         for (const radio of group.children) {
           const on = radio.getAttribute("aria-label") === want;

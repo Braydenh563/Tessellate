@@ -55,6 +55,7 @@ ALLOWED = {
     "tasks-view.js:send": "the undo bodies are the whole before and after texts POST /note-tasks answered, read under the save lock",
     "tasks-view.js:addLines": "the undo bodies are the whole text before the first line and after the last, as POST /note-tasks answered them",
     "row-select.js:actTasks": "the undo bodies are the whole before and after texts /note-tasks answered for each picked line",
+    "meetings-before.js:put": "Undo and Redo send the whole texts POST /note-tasks answered, each over the other's hash, so a note edited since refuses them",
     #: New notes: the text is the person's, not a clipped row's.
     "tasks-view.js:ensureNote": _NEW,
     "tasks-view.js:newProject": _NEW,

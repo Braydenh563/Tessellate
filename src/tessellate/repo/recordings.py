@@ -8,6 +8,7 @@ transaction. The files, the transcription runs and the bin's purge stay in
 from __future__ import annotations
 
 import json
+from collections.abc import Iterable
 
 from sqlalchemy import func, or_, select, text
 from sqlalchemy.orm import Session
@@ -66,6 +67,31 @@ def notes_of(session: Session, rows: list[Recording]) -> dict[int, Entry]:
         return {}
     found = session.scalars(select(Entry).where(Entry.id.in_(wanted)))
     return {entry.id: entry for entry in found}
+
+
+def about(session: Session, names: Iterable[str], note_ids: set[int]) -> list[Recording]:
+    """Saved recordings in these notes, or whose name or transcript holds one of `names`, newest first; none in a
+    private or binned note. The caller reads the words: a transcript's JSON holds more than what was said."""
+    holds = [Recording.entry_id.in_(note_ids)]
+    for name in names:
+        stored = like_escape(json.dumps(name, ensure_ascii=False)[1:-1])
+        holds += [Recording.title.ilike(f"%{like_escape(name)}%", escape=LIKE_ESCAPE), Recording.segments.ilike(f"%{stored}%", escape=LIKE_ESCAPE)]
+    query = (
+        select(Recording)
+        .outerjoin(Entry, Entry.id == Recording.entry_id)
+        .where(Recording.state == "saved", Recording.deleted_at.is_(None), or_(*holds))
+        .where(or_(Entry.id.is_(None), Entry.is_deleted.is_(False) & Entry.is_private.is_(False)))
+        .order_by(Recording.created_at.desc(), Recording.id.desc())
+    )
+    return list(session.scalars(query))
+
+
+def spoken(row: Recording) -> str:
+    """The words of its transcript, without who said each and when."""
+    try:
+        return " ".join(str(part.get("text") or "") for part in json.loads(row.segments or "[]"))
+    except (ValueError, AttributeError):
+        return ""
 
 
 def add(session: Session, row: Recording) -> Recording:

@@ -569,10 +569,10 @@ streamChatEvents.skillBody = (body, { skill, skillInputs, skillFromStep, skillOn
           `Notes + question: ~${compactTokens(c.notes)} tokens`
         : "";
       const meter = metaItem(`${fill}%`, {
-        title: `${approx}${fill}% of the context window`,
+        title: `${approx}${fill}% of ${appName.low("readRoom")}`,
         detail:
-          `${approx}${compactTokens(inTok)} of this model's ${compactTokens(stats.context_tokens)} ` +
-          "context window was used by this turn." +
+          `${approx}${compactTokens(inTok)} of the ${compactTokens(stats.context_tokens)} tokens this model can read at once ` +
+          "went on this turn." +
           (fill >= 80
             ? "\n\nPast about 80%, the next turn is the one that starts dropping " +
               "the oldest part of its own prompt. Compress in the header " +
@@ -1725,7 +1725,7 @@ streamChatEvents.skillBody = (body, { skill, skillInputs, skillFromStep, skillOn
     }),
     hybrid: (info) => ({
       text: `ph:target ${Math.round(info.score * 100)}% similar · “${info.terms.join("”, “")}”`,
-      title: `Matched by meaning and words`,
+      title: `Matched by meaning and words, ${Math.round(info.score * 100)}% similar`,
       detail: `Matched both by meaning (${Math.round(info.score * 100)}% similarity) and by the ${info.terms.length === 1 ? "word" : "words"} “${info.terms.join(", ")}”.`,
     }),
   };

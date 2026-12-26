@@ -182,7 +182,9 @@
     for (const [key, , options] of parts) {
       const value = style[key];
       if (typeof value !== "string" || !value) continue;
-      const allowed = (value === "none" && key !== "skin" && key !== "hairtone") || options().includes(value) || (key === "hair" && NAME_MARK_HAIR_ALIASES[value]);
+      //: Skin and hair colour may also be a colour of the person's own (`#rrggbb`).
+      const tonal = key === "skin" || key === "hairtone";
+      const allowed = (value === "none" && !tonal) || options().includes(value) || (tonal && hexRgb.six(value)) || (key === "hair" && NAME_MARK_HAIR_ALIASES[value]);
       if (allowed) out[key] = value;
     }
     return out;

@@ -214,6 +214,28 @@ function wbMapSetLevelField(level, field, value) {
   return wbMapSetTheme({ levels: Object.keys(levels).length ? levels : null });
 }
 
+//: The row's "More colours": one colour chosen, written once when the picker shuts (so one Undo step).
+wbMapThemeDialog.ownScheme = function (own) {
+  const button = document.createElement("button");
+  button.type = "button";
+  button.className = "ghost small wb-map-own-scheme";
+  button.textContent = "More colours";
+  button.title = "Branch colours from one colour";
+  button.addEventListener("click", async () => {
+    if (!(await ensureModule("colourPicker"))) return;
+    const opening = own || "#387fe3";
+    let picked = opening;
+    ColourPicker.open(button, {
+      title: "Branch colours from one colour",
+      value: opening,
+      judge: { kind: "mark", mode: "both" },
+      onChange: (hex) => (picked = hex),
+      onClose: () => picked !== opening && wbMapSetTheme({ palette: picked }),
+    });
+  });
+  return button;
+};
+
 //: One field of the whole map's look: a list of values, or its switches side by side.
 function wbMapThemeRow(field) {
   const theme = wbMapTheme();
@@ -224,9 +246,13 @@ function wbMapThemeRow(field) {
     if (drawn) options = options.map(([value, words]) => [value === "" ? "curve" : value === drawn ? "" : value, words]);
     //: `null`, not `""`: the empty option is "this map says nothing", and the
     //: endpoint reads a null as the field being dropped from the theme.
-    return wbMapThemeDialog.row(field.label, wbMapThemeDialog.select(`${field.label}, for every topic on this map`, options,
-      String(wbMapLevelLooks.names(theme)[field.key] ?? theme[field.key] ?? ""),
-      (raw) => wbMapSetTheme({ [field.key]: raw === "" ? null : field.number ? Number(raw) : raw })));
+    const value = String(wbMapLevelLooks.names(theme)[field.key] ?? theme[field.key] ?? "");
+    //: A scheme of one's own is one colour, kept as its hex; the server makes the branches' colours from it.
+    const own = field.key === "palette" && hexRgb.six(value) ? value : null;
+    if (own) options = [...options, [own, "Your own"]];
+    const select = wbMapThemeDialog.select(`${field.label}, for every topic on this map`, options, value,
+      (raw) => wbMapSetTheme({ [field.key]: raw === "" ? null : field.number ? Number(raw) : raw }));
+    return wbMapThemeDialog.row(field.label, select, ...(field.key === "palette" ? [wbMapThemeDialog.ownScheme(own)] : []));
   }
   const checks = document.createElement("span");
   checks.className = "wb-fmt-buttons";
@@ -351,7 +377,8 @@ function wbSyncMapEmpty(passed = null) {
   const panel = document.getElementById("wb-map-empty");
   if (!panel) return;
   const index = wbIsMap() ? passed || wbMapIndex() : null;
-  panel.hidden = !index || index.nodes.length > 0;
+  //: Centred, so only over nothing: with a note's card, a line or a picture there, `board-floats.js`'s bar says it.
+  panel.hidden = !index || index.nodes.length > 0 || Boolean(wbState.nodes?.length || wbState.sketches?.length || wbState.objects?.length);
 }
 
 function wbMapTemplatesDismissedKey(boardId) {
@@ -373,8 +400,8 @@ function wbSyncMapTemplates(passed = null) {
   const index = wbIsMap() ? passed || wbMapIndex() : null;
   // Not while focus is on: they share the strip under the top bar, and a map
   // being read one branch at a time is not a map anyone wants a starting shape
-  // for.
-  panel.hidden = !index || dismissed || Boolean(wbMapFocusState) || index.nodes.length !== 1;
+  // for. Nor on one that holds note cards: it has begun, and board-floats.js offers to join them.
+  panel.hidden = !index || dismissed || Boolean(wbMapFocusState) || index.nodes.length !== 1 || wbState.nodes?.length > 0;
   //: Drawn only while offered: its tiles come from the library, which this fetches (L-whiteboard-2500).
   if (!panel.hidden) wbRenderMapTemplates();
   wbSyncMapFirstHint(index);

@@ -17,7 +17,7 @@ from pathlib import Path
 from fastapi import HTTPException
 from sqlalchemy.orm import Session
 
-from tessellate.entry.schemas import NOTE_COLOURS
+from tessellate.entry.schemas import HEX_COLOUR, NOTE_COLOURS
 from tessellate.core import backup, deps
 from tessellate.core.validation_copy import preference_label, preference_value
 from tessellate.entry import manager
@@ -62,11 +62,11 @@ QUICK_TINT_KEYS = frozenset(("accent", "none")) | frozenset(NOTE_COLOURS)
 
 
 def _validated_quick_tints(value: object) -> dict[str, str]:
-    """Known keys only, short ids, and a bounded map.
+    """Known keys or `#rrggbb` only, short ids, and a bounded map.
 
     The value ends up in a CSS custom property (`--quick-tint`, through a
-    lookup in the frontend), so nothing but a palette key is ever stored. The
-    frontend prunes ids that left the row; the cap only keeps a stale map from
+    lookup in the frontend), so nothing but a palette key or six hex digits is
+    ever stored. The frontend prunes ids that left the row; the cap only keeps a stale map from
     growing without end.
     """
     if not isinstance(value, dict):
@@ -74,8 +74,11 @@ def _validated_quick_tints(value: object) -> dict[str, str]:
     cleaned: dict[str, str] = {}
     for raw_id, tint in value.items():
         tile = raw_id.strip() if isinstance(raw_id, str) else ""
-        if tile and len(tile) <= 80 and isinstance(tint, str) and tint in QUICK_TINT_KEYS:
-            cleaned[tile] = tint
+        if tile and len(tile) <= 80 and isinstance(tint, str):
+            if tint in QUICK_TINT_KEYS:
+                cleaned[tile] = tint
+            elif HEX_COLOUR.fullmatch(tint):
+                cleaned[tile] = tint.lower()
         if len(cleaned) >= 32:
             break
     return cleaned

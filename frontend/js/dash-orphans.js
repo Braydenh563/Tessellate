@@ -1,4 +1,5 @@
 // dash-orphans.js: the dashboard's Loose ends widget, moved out of dashboard.js on 2026-10-12 for the boot gzip budget. `LAZY_ENTRY_POINTS.dashOrphans` (app.js) stands in for its render.
+// The Bookmarks widget came the same way on 2026-12-26.
 
 (() => {
   async function renderOrphanNotesWidget(body) {
@@ -91,6 +92,36 @@
     miniEntryList(body, (oldest?.rows || []).slice(0, 3).map(({ id }) => byId.get(id)).filter(Boolean), "");
   }
 
+  //: `GET /bookmarks` is already "pinned first, then newest first"
+  //: (routes_bookmarks.py), the same order the Library tab itself opens with,
+  //: so this widget and that tab can never disagree about which bookmarks
+  //: count as "recent". Opens the site directly, in a new tab, the same as
+  //: clicking a bookmark's own title in the Library does: a bookmark's one
+  //: job is the page behind it, not a detour through the tab that lists it.
+  //: `bookmarkAddress` (library.js) is not called here on purpose: this
+  //: widget can render before Library's own script has ever loaded (the
+  //: dashboard is usually the first tab open), and `bookmark.title ||
+  //: bookmark.url` is the same fallback the bookmark-attach pickers already
+  //: use (app.js, documents.js) for exactly that reason.
+  async function renderBookmarksWidget(body) {
+    const bookmarks = await apiJson("/bookmarks", { cacheMs: 4000, silent: true }).catch(() => null);
+    if (!bookmarks || !bookmarks.length) {
+      dashEmpty(body, "Save a link to a website you visit often and it will show up here.", { label: "ph:bookmark-simple Add a bookmark", run: "add-link", tab: "library", sub: "library-view-links" });
+      return;
+    }
+    const ul = document.createElement("ul");
+    ul.className = "dash-list";
+    for (const bookmark of bookmarks.slice(0, 6)) {
+      dashActionRow(ul, {
+        title: bookmark.title || bookmark.url,
+        meta: relativeTime(bookmark.created_at),
+        hint: `Open ${bookmark.url}`,
+        onOpen: () => window.open(safeHref(bookmark.url), "_blank", "noopener,noreferrer"),
+      });
+    }
+    body.appendChild(ul);
+  }
+
   //: The file's whole surface: what other files and the stand-ins call (ranked row 37a).
-  Object.assign(window, { renderOrphanNotesWidget });
+  Object.assign(window, { renderOrphanNotesWidget, renderBookmarksWidget });
 })();

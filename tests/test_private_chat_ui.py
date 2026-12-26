@@ -15,6 +15,7 @@ from tests._app_js import INDEX_HTML, JS_DIR, app_js_text, lazy_modules_source, 
 from tests._app_js import with_pieces
 from tests._app_js import frontend_text
 from tests._css_paths import CSS_DIR
+from tests._js_run import function, run
 
 PRIVATE_JS = (JS_DIR / "chat-private.js").read_text(encoding="utf-8")
 
@@ -59,20 +60,70 @@ def PRIVATE_EMPTY_COPY() -> str:
     return re.search(r'PRIVATE_EMPTY_LINE = "([^"]+)"', PRIVATE_JS).group(1)
 
 
+def _stage(file: str, *names: str) -> str:
+    """These methods of one chat turn file's `stage` object, as `STAGE`."""
+    js = (JS_DIR / file).read_text(encoding="utf-8")
+    found = [re.search(rf"^( +)(?:async )?{name}\([^\n]*\) \{{\n.*?^\1\}},$", js, re.M | re.S) for name in names]
+    assert all(found), names
+    return "const STAGE = {\n" + "\n".join(m[0] for m in found) + "\n};"
+
+
 def test_a_private_turn_writes_nothing_and_says_so_to_the_server():
-    js = app_js_text()
-    send = js[js.index("async function chatSendTurn") :]
-    # the send-time row, the long turn's checkpoints and the finished turn's save
-    assert "if (convRef.id === null && !convRef.private) chatSendTurn.stage.checkpointTurn(t);" in send
-    assert "if (t.checkpointInFlight || t.convRef.private) return t.checkpointRun;" in send
-    # a private turn is kept in the page's memory alone, for Copy chat: no request and no browser store
-    kept = re.search(r"^( *)keepInMemory\(t, turnRecord, payload\) \{\n(.*?)\n\1\},$", js, re.M | re.S)[2]
-    assert "kept: { ...payload" in kept
-    assert not re.search(r"api|fetch|[sS]torage|indexedDB|caches", kept)
-    assert re.search(r"if \(convRef\.private\) \{\s*Kit\.chatSendTurn\.stage\.keepInMemory\(t, turnRecord, payload\);\s*\} else if \(convRef\.id === null\) \{\s*const created = await apiJson\(\"/conversations\"", send)
-    # and the flag goes on the wire
-    assert "isPrivate: convRef.private," in send
-    assert "if (isPrivate) body.private = true;" in js
+    #: Every door out of the page records itself: the server and the browser's stores.
+    traps = """
+    const out = [];
+    const trap = (name) => new Proxy(function () {}, { get: (_, k) => (k === "then" ? undefined : trap(`${name}.${String(k)}`)), apply: () => { out.push(name); } });
+    const apiJson = trap("apiJson"), api = trap("api"), fetch = trap("fetch"), localStorage = trap("localStorage");
+    const sessionStorage = trap("sessionStorage"), indexedDB = trap("indexedDB"), caches = trap("caches");
+    const chatHistoryToSend = () => [], savedElsewhere = () => false, loadConversationList = () => {}, followupsInHand = () => [];
+    chatHistoryToSend.saved = () => {};
+    const savedPersona = () => null, streamChatEvents = { heldBody: () => ({}) };
+    """
+    #: A long turn's checkpoints and the finished turn's save: kept in the page's memory alone, for Copy chat.
+    kit = traps + """
+    const Kit = { assistantMessageActions: () => {}, chatTurnPayload: () => ({ answer: "kept words" }), chatSendTurn: {} };
+    """
+    seen = run(_stage("chat-turn-after.js", "keepInMemory", "persist", "checkpointTurn", "writeCheckpoint"), kit, """
+    Kit.chatSendTurn.stage = STAGE;
+    STAGE.record = () => ({ question: "q" });
+    STAGE.saveFailed = () => out.push("saveFailed");
+    const convRef = { id: null, private: true, turns: [] };
+    const t = { opts: {}, question: "q", bubble: {}, convRef, viewing: () => false, answerRaw: "", toolEvents: [], sentImages: [],
+      sentDocuments: [], sentFiles: [], sentMediaFiles: [], sentAttachments: [], sentBoards: [],
+      timeline: { text: () => "so far", thinkingText: () => "", serialise: () => [] } };
+    await STAGE.checkpointTurn(t);
+    await STAGE.persist(t);
+    return [out, convRef.id, convRef.turns[0].kept.answer];
+    """)
+    assert seen == [[], None, "kept words"]
+
+    #: And the flag goes on the wire: the turn hands it to the stream, the stream puts it in the request's body.
+    sent = run(_stage("chat-turn-stream.js", "stream"), """
+    const $ = () => ({ value: "" }), chatHistoryToSend = () => [], setTimeout = () => 0;
+    const chatGuides = { attached: [] };
+    const Kit = { chatSendTurn: { stage: { onStreamStart: () => ({}), onStreamTools: () => ({}), onStreamExtras: () => ({}) } } };
+    let options; const streamChat = async (o) => { options = o; throw new Error("sent"); };
+    """, """
+    const flags = [];
+    for (const priv of [true, false]) {
+      try { await STAGE.stream({ opts: {}, convRef: { private: priv }, controller: {}, sentAttachments: [], sentBoards: [] }); } catch (e) { if (e.message !== "sent") throw e; }
+      flags.push(options.isPrivate);
+    }
+    return flags;
+    """)
+    assert sent == [True, False]
+    bodies = run(function("answer-kit.js", "streamChatEvents"), """
+    const bodies = [], ensureModule = () => Promise.resolve(), chatConv = {}, screenContext = async () => null;
+    const Kit = { askOpenContext: () => ({}) };
+    const api = { stream: async (url, init) => { bodies.push(JSON.parse(init.body)); throw new Error("sent"); } };
+    streamChatEvents.attachmentsBody = () => {}; streamChatEvents.skillBody = () => {};
+    """, """
+    for (const isPrivate of [true, false]) {
+      try { await streamChatEvents({ question: "q", isPrivate }); } catch (e) { if (e.message !== "sent") throw e; }
+    }
+    return bodies.map((b) => b.private ?? false);
+    """)
+    assert bodies == [True, False]
 
 
 def test_leaving_a_private_chat_with_messages_asks_once_then_discards():
