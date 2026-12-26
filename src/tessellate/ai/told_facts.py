@@ -28,7 +28,9 @@ _VERB = (r"is|are|was|were|isn't|aren't|has|have|had|will|won't|costs|cost(?= [�
 _NOT_YET = "".join(rf"(?<!\b{w})" for w in ("of", "my", "our", "the", "a", "an", "your", "for", "about"))
 #: What a fact is about: up to seven words that name a thing, never a pronoun the message leaves open, a question word or an order.
 _FACT = re.compile(rf"^(?P<subject>(?:[\w'’&.+-]+ ){{0,6}}?[\w'’&+-]+?)(?:(?P<short>['’]s) (?=now |moving |moved |not |no longer |cancelled |off |on )|{_NOT_YET} (?P<verb>{_VERB})\b)\s*(?P<rest>\S.*)?$", re.I)
-_MINE = re.compile(r"^i(?:['’]ve| have|['’]m| am)?(?: just| now| finally)? (?P<verb>switched|swapped|changed|moved|quit|stopped|started|joined|bought|sold|booked|cancelled|gave up|moving|changing|starting|leaving)\b", re.I)
+_MINE = re.compile(r"^i(?:['’]ve| have|['’]m| am)?(?: just| now| finally)? (?P<verb>switched|swapped|changed|moved|quit|stopped|started|joined|bought|sold|booked|cancelled|gave up|sent|paid|promised|owe|lent|gave|called|phoned|emailed|posted|returned|finished|fixed|repaired|mended|picked up|dropped off|handed in|signed|moving|changing|starting|leaving)\b", re.I)
+#: "I finished everything on my list" is held against the list (`composer_checklist`).
+_A_LIST = re.compile(r"\b(?:(?:to-?do|check)?lists?|to-?dos)\b", re.I)
 _NOT_A_THING = frozenset(
     "i you it this that these those there here he she they we who whom whose what which when where why how whether if can could would should do does did is are was were am has have had will "
     "please let lets remind tell show give list find search open make create add save note write set delete remove move change rename tag pin check compare draw sort help read start stop quiz "
@@ -58,15 +60,17 @@ def _is_fact(text: str) -> bool:
     if text.endswith("?") or _ASKED_LAST.search(text) or len(text.split()) < 3:
         return False
     if _MINE.match(text):
-        return True
+        return not _A_LIST.search(text)
     found = _FACT.match(text)
     if not found or not (found["rest"] or (found["verb"] or "").lower() in _WHOLE_VERBS):
         return False
-    #: "My paint costs note": a note by its name, and nothing said of it.
-    if (found["rest"] or "").lower().strip(" .!") in _OWN_THINGS:
-        return False
-    #: "The longest run of days", "the start of the lease": the word names a thing there, and does nothing.
-    return _names_a_thing(found["subject"]) and not _TURNED.match(found["rest"] or "") and not re.match(r"of\b", found["rest"] or "", re.I)
+    return _names_a_thing(found["subject"]) and not _names_what_is_held(found["rest"] or "")
+
+
+def _names_what_is_held(rest: str) -> bool:
+    """"The longest run of days" and "my work notes" name a thing with the word that looked like a verb; "is it on" asks."""
+    held = bool(rest) and set(rest.lower().rstrip(".!").split()) <= _OWN_THINGS
+    return held or bool(_TURNED.match(rest) or re.match(r"of\b", rest, re.I))
 
 
 def _names_a_thing(subject: str) -> bool:

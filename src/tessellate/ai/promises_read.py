@@ -540,7 +540,8 @@ class _Reader:
         if not what:
             return None
         #: "Chase up the invoice from the plumber, he has not sent it": what "it" is was said before.
-        told = sentence[: m.start("who")] if _IT.fullmatch(rest.strip(" .,!")) else _bare(rest, verb)
+        #: "I said I would water them" has nobody named before the thing, so what stands before the promise is read.
+        told = sentence[: m.start("who" if groups.get("who") else 0)] if _IT.fullmatch(rest.strip(" .,!")) else _bare(rest, verb)
         first, *others = names_in(who)
         words = words_of(_WHERE.sub("", told) if how == "give back" else told, besides=_said_names(who))
         return Line("makes", side, first, what, sentence, words, due, box, at, tuple(self.people), deed=_deed(how, verb), others=tuple(others), guess=guess)

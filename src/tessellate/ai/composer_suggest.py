@@ -25,7 +25,7 @@ import math
 import re
 from dataclasses import dataclass
 
-from tessellate.ai import act_registry, composer_replies, meaning, realise
+from tessellate.ai import act_registry, composer_ood, composer_replies, meaning, realise
 from tessellate.ai.act_registry import SENTENCE_INTENTS
 from tessellate.ai.capability import ASK_FILLER as _FILLER, BARE_VERBS, open_ended
 
@@ -405,6 +405,8 @@ def unknown_action(question: str, titles: list[str], *, embed=None, seed: str = 
     if tool:
         return {"text": tool, "asks": []}
     options = closest(q, embed=embed)
+    if not options and composer_ood.phone_only(q):
+        return None  # understood, and not this app's to do: `composer_ood` says so
     if not options:
         found = reply("do smth cool", titles, seed=seed)
         return {"text": "I am not sure how to do that one. " + found["text"], "asks": found["asks"]}

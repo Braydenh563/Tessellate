@@ -220,5 +220,6 @@ def test_a_note_that_opens_on_the_subject_and_a_colon_is_told_past_its_first_sen
 def test_a_count_of_things_is_no_fact_told():
     from tessellate.ai import told_facts
 
-    assert told_facts.facts("my two runs side by side") == []
+    for asked in ("my two runs side by side", "number of work notes", "count my work notes", "my work notes"):
+        assert told_facts.facts(asked) == [], asked
     assert told_facts.facts("Priya runs the Harbour team now")

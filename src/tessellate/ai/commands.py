@@ -1374,6 +1374,7 @@ def _plan_read(session: Session, parsed: dict) -> dict:
             if parsed["intent"] == "open"
             else f"{said['lead']}\n\n{said['body']}"
         )
+    result = tool_say.as_told(result, args)
     event = {
         "type": "tool",
         "name": name,

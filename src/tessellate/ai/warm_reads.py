@@ -49,6 +49,8 @@ def words() -> None:
 
     turns = afterunlock.Turns()
     for module in pkgutil.iter_modules(ai.__path__):
+        if module.name.endswith("_provider"):
+            continue  # an engine loads when it is the one chosen, and an extra may not be installed
         importlib.import_module(f"{ai.__name__}.{module.name}")
         turns.rest()
     lazyre.compile_ahead(turns.rest)
