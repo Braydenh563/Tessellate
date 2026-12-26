@@ -263,17 +263,6 @@ print(f"{1234567:,}")  # 1,234,567
 `f"{value:,.2f}"` adds two decimal places as well.
 %%%
 assert f"{1234567:,}" == "1,234,567"
-@@ python py-reverse
-? reverse|backwards
-? string|word|text|list
-text = "hello"
-print(text[::-1])          # olleh
-items = [1, 2, 3]
-items.reverse()            # [3, 2, 1]
-===
-`[::-1]` works on strings and lists and makes a new one; `.reverse()` turns a list round in place.
-%%%
-assert items == [3, 2, 1] and text[::-1] == "olleh"
 @@ python py-split-join
 ? split|join
 ? string|text|list|words|comma
@@ -598,15 +587,14 @@ const timer = setInterval(() => console.log("tick"), <<seconds:ms|1000>>);
 %%%
 clearInterval(timer);
 @@ javascript js-sum
-? sum|total|add (?:up|all)|average
+? sum|total|add (?:up|all)
 ? array|numbers|list
 const numbers = [4, 8, 15];
 const total = numbers.reduce((sum, n) => sum + n, 0);
-const average = numbers.length ? total / numbers.length : 0;
 ===
 The `0` is the starting total, and keeps an empty array from raising an error.
 %%%
-if (total !== 27 || average !== 9) throw 1;
+if (total !== 27) throw 1;
 @@ javascript js-fetch
 ? fetch|api|request|get (?:some )?(?:data|json)|call
 ? json|api|url|data
@@ -1159,16 +1147,6 @@ crontab -e
 30 2 * * * /home/me/backup.sh >> /home/me/backup.log 2>&1
 ===
 The five fields are minute, hour, day of month, month and weekday. Use full paths: cron runs with very little set up.
-@@ regex re-email
-? email
-! python|javascript|\bjs\b|excel
-[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}
-===
-A name, `@`, a domain, a dot and at least two letters. No regex can tell that an address exists; send a message to check that.
-%%%
-+ ana.b+x@example.co.uk
-- ana@example
-- @x.com
 @@ regex re-postcode
 ? postcode|post code
 [A-Z]{1,2}\d[A-Z\d]? ?\d[A-Z]{2}
@@ -1697,6 +1675,7 @@ This gives B2 as a share of the total in B10. Format the cell as a percentage ra
 The first is today's date, the second the days left until the date in B2, and the third whole years since the date in A2. Format the result as a number.
 @@ any err-float
 ? 0\.1 ?\+ ?0\.2|0\.3000000|floating point|decimals? (?:are )?(?:wrong|not equal|inaccurate)
+! \bpython\b
 Math.abs(0.1 + 0.2 - 0.3) < Number.EPSILON
 ===
 Nothing is broken. Numbers are held in binary floating point (IEEE 754), where 0.1 and 0.2 have no exact form, so their sum is 0.30000000000000004. Compare with a small tolerance, as above (`math.isclose` in Python), round for display, and keep money in whole pennies.

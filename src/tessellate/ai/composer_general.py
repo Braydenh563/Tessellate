@@ -572,9 +572,9 @@ def answer(question: str, today: datetime.date, seed: str = "") -> General | Non
     if composer_figures_said.calculators(question):
         return None
     question = composer_known.turned(composer_told.recast(question))
-    made = _asked_piece(question, today, seed) or _spelled_out(read(question, seed)) or _found(question, today, seed)
+    made = _asked_piece(question, today, seed) or _spelled_out(read(question, seed)) or _from_code_table(question, seed) or _found(question, today, seed)
     if made is None or made.kind == "near":
-        made = _from_code_table(question, seed) or _cued_card(question, seed) or _told_card(question, seed) or made
+        made = _cued_card(question, seed) or _told_card(question, seed) or made
     return None if made is not None and made.kind == "advice" and _DO_IT.match(question) else made
 
 
