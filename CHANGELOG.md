@@ -7,9 +7,10 @@ below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
 
+- Chat with a model: a message that lists its jobs ("do three things: ...", "first ..., then ...") is planned as you listed them, at once. A model was asked to write the plan, took up to a minute, and could drop a job or make one up.
 - Filing with a model: the filed notes shown to it as examples come from the whole notebook; only the newest 200 were looked at.
 - Filing with no model: a note about as close to two categories as to one now waits, unless the words of your notes settle it, and so does one where a single word points to a category its meaning is far from. With the search model that comes with the app, 2 of 38 new notes went to a wrong category instead of 11, and the same 22 went to the right one.
-- Filing with a model: it is told only about the moves you made to notes like the one it is filing. It used to see your last five moves whatever they were about, and filed other notes there too (39 of 47 right after twenty moves, now 45).
+- Filing with a model: it is told only about the moves you made to notes like the one it is filing. It used to see your last five moves whatever they were about. Over the test notes as a whole the two file equally well.
 - Chat: what you say after an act may lean on it: "and the wifi one too", "same for the rent note", "delete it" after you turned a card down, "move the rent note there" after making a category, "add a node Exams to it" after making a mind map, "what's on it now" after adding a line, and "remind me the day before" after a note of a coming day. Each still waits on its own Confirm card.
 - Chat with no model: a one or two word line added to the end of a note ("Bread") is read back with the rest of the note; it was left out.
 - Chat: a mind map, category or board you call "Uni" is found by that name, and no longer looked for as "university".

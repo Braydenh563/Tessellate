@@ -20,7 +20,7 @@ from typing import Any
 
 from sqlalchemy.orm import Session
 
-from tessellate.ai import act_registry, agent_outbound, consent_store, librarian, think_limit, tool_says, tools, turn_claims
+from tessellate.ai import act_registry, agent_outbound, consent_store, librarian, listed_jobs, think_limit, tool_says, tools, turn_claims
 from tessellate.ai import budget as run_budget
 from tessellate.ai.tools.tool_dry import dry_run_result
 from tessellate.ai.tools import _common as tools_common
@@ -1042,7 +1042,20 @@ def _step_round(turn: _Turn) -> Iterator[dict]:
     return Step.STREAM
 
 
+def _own_plan(turn: _Turn) -> dict | None:
+    """The reply of a round that needs no model: the message listed its jobs, so they are the plan (`listed_jobs`)."""
+    if turn.loop.round_number or not any(t["function"]["name"] == "make_plan" for t in turn.state.offered):
+        return None
+    steps = listed_jobs.read(turn.question)
+    if not steps:
+        return None
+    return {"content": "", "tool_calls": [{"name": "make_plan", "arguments": {"goal": turn.question, "steps": steps}}]}
+
+
 def _step_stream(turn: _Turn) -> Iterator[dict]:
+    if own := _own_plan(turn):
+        turn.reply = own
+        return Step.DISPATCH
     got = yield from _stream_round(
         turn.ollama, turn.plan, turn.state, turn.loop, turn.question, turn.mode, turn.session, turn.card
     )
