@@ -15,7 +15,7 @@ from pathlib import Path
 
 from tessellate.repo import bookmarks
 from tests._js_scope import exported, is_wrapped
-from tests._app_js import frontend_text
+from tests._app_js import frontend_text, lazy_modules_source
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -35,8 +35,7 @@ def test_the_file_is_wrapped_and_exports_one_name():
 
 
 def test_it_loads_with_library_js_and_after_it():
-    table = _read("frontend", "js", "lazy-entries.js")
-    line = re.search(r"libraryList: \[([^\]]*)\]", table).group(1)
+    line = re.search(r"libraryList: \[([^\]]*)\]", lazy_modules_source()).group(1)
     assert line.index("/js/library.js") < line.index("/js/library-links.js")
 
 

@@ -494,3 +494,25 @@ function mapChip(board, { onOpen = null, count = true, interactive = true } = {}
   }
   return chip;
 }
+
+// "" → null (AI decides); "__new__" → ask for a name; else the value.
+// Returns undefined when the user cancels the prompt.
+async function resolveCategoryChoice(select) {
+  if (select.value === "") return null;
+  if (select.value !== "__new__") return select.value;
+  // promptDialog resolves to trimmed text, or "" for cancel: one shape for
+  // both, so there is no null to check the way window.prompt needed.
+  const name = await promptDialog("Name for the new category", "", { confirmLabel: "Create" });
+  return name || undefined;
+}
+
+//: Swap every `staged:<key>` for the url its upload produced. A pure string
+//: function on purpose: it is the step that decides what gets *saved*, so it
+//: is the step worth being able to test on its own.
+function rewriteStagedUrls(content, urlByKey) {
+  let out = content;
+  for (const [key, url] of Object.entries(urlByKey)) {
+    out = out.split(stagedImageUrl(key)).join(url);
+  }
+  return out;
+}

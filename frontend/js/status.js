@@ -484,7 +484,7 @@ reminderDueText.whole = (from, to) => {
 reminderDueText.span = (start, end) => {
   const [from, to] = [start, end].map((at) => (at instanceof Date ? at : parseServerTime(at)));
   if (!to) return reminderDueText(from);
-  const day = (at) => at.toLocaleDateString(undefined, { weekday: "short", day: "numeric", month: "short" });
+  const day = (at) => clockOptions.day(at, { weekday: "short", day: "numeric", month: "short" });
   const clock = (at) => at.toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit", ...clockOptions() });
   if (reminderDueText.whole(from, to)) {
     const [first, last] = [day(from), day(new Date(to - 60000))]; // midnight ends the day before

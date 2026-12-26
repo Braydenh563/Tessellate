@@ -25,6 +25,7 @@ const fs = require("fs");
       return { goals: [shape()], counts: { goal: 0, list: 1 } };
     };
     window.toast = () => {};
+    window.wikiLinks = { words: (text) => text };
     window.nounCount = (n, one, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
     window.voiceLine = (k, w) => w;
     window.kebabMenu = () => document.createElement("button");

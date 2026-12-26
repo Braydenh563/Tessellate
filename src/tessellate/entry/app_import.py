@@ -52,12 +52,13 @@ from datetime import datetime, time
 from typing import BinaryIO, Callable
 from urllib.parse import unquote
 from tessellate.core import deps, zipread
-from tessellate.entry.import_types import Imported, ReadResult, _text  # noqa: F401  (the readers and the importers name them here)
+from tessellate.entry.import_types import Imported, ReadResult, _attach, _text, _title_from_body, _with_title  # noqa: F401  (named here too)
+from tessellate.entry.keep_import import read_keep
 from tessellate.entry.tagnames import inline_tags, normalise_tags
 from tessellate.entry.importer import NOTE_SUFFIXES
 from tessellate.entry.provenance import APP_LABELS
 
-SOURCES = ("notion", "obsidian", "evernote", "apple", "memorymap", "readwise", "kindle", "tasks")
+SOURCES = ("notion", "obsidian", "evernote", "apple", "keep", "memorymap", "readwise", "kindle", "tasks")
 
 #: Per file, and over a whole archive once unpacked: a zip bomb stops here.
 MAX_FILE_BYTES = 5 * 1024 * 1024
@@ -203,25 +204,6 @@ def expand(files: list[tuple[str, "bytes | BinaryIO"]], skipped: list[str] | Non
     return out
 
 
-def _title_from_body(body: str) -> str:
-    for line in body.splitlines():
-        line = line.strip().lstrip("#").strip()
-        if line:
-            return line[:120]
-    return ""
-
-
-def _with_title(title: str, body: str) -> str:
-    """The note's text with its title as the first heading, once."""
-    body = body.strip()
-    if not title:
-        return body
-    first = body.split("\n", 1)[0].strip().lstrip("#").strip()
-    if first.casefold() == title.casefold():
-        return body
-    return f"# {title}\n\n{body}" if body else f"# {title}"
-
-
 def _html_body(html: str) -> str:
     from tessellate.core.docview import html_to_markdown
 
@@ -334,21 +316,6 @@ def read_obsidian(files: list[tuple[str, bytes]], parse_frontmatter) -> ReadResu
 _REF = re.compile(r"!?\[\[([^\[\]|#]+)(?:[|#][^\[\]]*)?\]\]|!?\[[^\[\]]*\]\(<?([^()<>\s]+)>?(?:\s+\"[^\"]*\")?\)|\bsrc=\"([^\"]+)\"")
 
 
-def _attach(note: Imported, name: str, data: bytes) -> None:
-    """Keep `data` as one of the note's attachments (once), under `name` or, when another file has it, "name (2)"."""
-    record = note.record = note.record or {}
-    held = record.setdefault("attachments", [])
-    if any(there is data for there in note.files.values()):
-        return
-    taken, (stem, suffix), number = {a["filename"] for a in held}, posixpath.splitext(name), 1
-    while name in taken:
-        number += 1
-        name = f"{stem} ({number}){suffix}"
-    stored = f"a{len(held)}{posixpath.splitext(name)[1][:12]}"
-    held.append({"file": stored, "filename": name})
-    note.files[stored] = data
-
-
 def _targets(text: str) -> list[str]:
     """The file paths a note's text points at: links, images, embeds and `src`, not web or text pages."""
     out = []
@@ -398,8 +365,8 @@ def _enml(content: str) -> str:
     carries as base64 elsewhere) and the to-do tag become words, the rest is
     XHTML."""
     content = re.sub(r"<\?xml[^<>]*\?>|<!DOCTYPE[^<>]*>", "", content or "")
-    content = re.sub(r"<en-todo\s+checked=\"true\"\s*/>", "[x] ", content)
-    content = re.sub(r"<en-todo[^<>]*/>", "[ ] ", content)
+    content = re.sub(r"<en-todo\s+checked=\"true\"\s*/>", '<input type="checkbox" checked>', content)
+    content = re.sub(r"<en-todo[^<>]*/>", '<input type="checkbox">', content)
     #: An `en-media` element is empty in ENML, so its opening tag is the
     #: attachment and a closing tag is dropped; matching open-to-close with a
     #: lazy `.*?` scanned to the end of the file once per unclosed tag.
@@ -517,12 +484,14 @@ def read(source: str, files: list[tuple[str, "bytes | BinaryIO"]], parse_frontma
 #: Read whole by the readers of a vault or a folder of notes; every other file there is one a note keeps.
 _READ_WHOLE = NOTE_SUFFIXES + _HTML_SUFFIXES + (".csv", ".zip")
 #: The exports whose files wait on disk: the rest are one file read whole.
-WAIT_ON_DISK = ("memorymap", "notion", "obsidian", "apple")
+WAIT_ON_DISK = ("memorymap", "notion", "obsidian", "apple", "keep")
 
 
 def _waits(source: str) -> "Callable[[str], bool] | None":
     if source == "memorymap":
         return folder_files.lazy
+    if source == "keep":
+        return lambda name: not name.lower().endswith((".json", ".zip"))
     return (lambda name: not name.lower().endswith(_READ_WHOLE)) if source in WAIT_ON_DISK else None
 
 
@@ -548,6 +517,8 @@ def _read_expanded(source: str, expanded: list[tuple[str, bytes]], parse_frontma
         highlight_import = importlib.import_module("tessellate.entry.highlight_import")  # it imports this module
 
         result = (highlight_import.read_readwise if source == "readwise" else highlight_import.read_kindle)(expanded)
+    elif source == "keep":
+        result = read_keep(expanded)
     elif source == "tasks":
         from tessellate.core.config import user_now
 
@@ -712,7 +683,11 @@ def _make(session, note: Imported, key: str, names: dict | None = None):  # noqa
     #: "Tomorrow" in a note from 2024 meant a day in 2024: the dated mentions
     #: are read once, on the day the note was written (`dates=False` above).
     manager.record_dates(session, entry)
-    if (note.record or {}).get("is_private"):
+    record = note.record or {}
+    entry.pinned, entry.colour = bool(record.get("pinned")), record.get("colour")
+    if record.get("archived"):
+        entry.archived_at = clock.naive_utc(clock.utc())
+    if record.get("is_private"):
         manager_private.set_private(session, entry, True)  # sealed before the first commit
     return entry
 
@@ -732,13 +707,12 @@ def preview(session, source: str, notes: list[Imported], limit: int = PREVIEW_LI
     rows = []
     for note in shown:
         here = existing.get(source_key(source, note.key))
-        body = " ".join(note.body.split())
-        if body.startswith(note.title):
-            body = body[len(note.title):].strip()
+        first, _, rest = note.body.partition("\n")
+        words = rest if first.strip().lstrip("#").strip().casefold() == note.title.casefold() else note.body
         rows.append({
             "key": note.key,
             "title": note.title or "Untitled",
-            "snippet": (note.snippet or body)[:140],
+            "snippet": note.snippet or words.strip(),  # whole: the route clips it
             "path": note.path,
             "tags": normalise_tags([*note.tags, *inline_tags(note.body)])[:5],
             "folder": "" if note.category else kept_under(note),

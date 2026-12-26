@@ -11186,6 +11186,7 @@ summary,
   top: 0;
   z-index: calc(var(--layer-stuck) - 1);
   margin: var(--space-2) 0 0;
+  max-width: none;
   background: var(--modal-bg);
   font-weight: 600;
   letter-spacing: var(--label-track);
@@ -15510,18 +15511,18 @@ input[type="file"]:active::file-selector-button {
 }
 
 /* DESIGN.md, "A control that acts on the computer Tessellate runs on": on
-   another device (skills.js `markOtherDevice`), dimmed like `button:disabled`
+   another device (held-back.js marks each block), dimmed like `button:disabled`
    beside its one note line, or gone where it is `="hide"`. Help toggles stay. */
-html[data-other-device] [data-this-computer] button:not([data-help-for]),
-html[data-other-device] [data-this-computer] input:not([data-help-for]),
-html[data-other-device] [data-this-computer] select:not([data-help-for]),
-html[data-other-device] [data-this-computer] textarea:not([data-help-for]),
-html[data-other-device] button[data-this-computer] {
+[data-held-back] button:not([data-help-for]),
+[data-held-back] input:not([data-help-for]),
+[data-held-back] select:not([data-help-for]),
+[data-held-back] textarea:not([data-help-for]),
+button[data-held-back] {
   opacity: 0.5;
   cursor: default;
 }
 
-html[data-other-device] [data-this-computer="hide"] {
+[data-other-device="1"] [data-this-computer="hide"] {
   display: none;
 }
 

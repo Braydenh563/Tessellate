@@ -289,11 +289,8 @@
     line.className = "searxng-down-line";
     const settings = smallButton("ph:gear Web search settings", "Open Web search settings", () => openSettingsModal("websearch"));
     const info = await apiJson("/websearch/searxng/status", { silent: true }).catch(() => null);
-    const why = onOtherDevice()
-      ? THIS_COMPUTER_ONLY
-      : info && !info.backend
-        ? info.detail || "SearXNG can't be set up automatically on this computer."
-        : "";
+    const why = window.whyHeldBack?.(true)
+      || (info && !info.backend ? info.detail || "SearXNG can't be set up automatically on this computer." : "");
     if (why) {
       line.textContent = why;
       row.append(line, settings);

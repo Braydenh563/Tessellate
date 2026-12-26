@@ -324,7 +324,7 @@ function syncEmbeddingPickerState(offline) {
   //: An empty select says nothing: with Ollama off it drew as a blank 46px
   //: box beside a pale Apply button. It names why it is empty instead.
   if (!picker.options.length || picker.options[0].dataset.placeholder) {
-    const note = down ? "Needs Ollama running" : "No embedding models installed";
+    const note = down ? "Needs Ollama running" : "No {name:searchModels|low} installed";
     let option = picker.options[0];
     if (!option) {
       option = document.createElement("option");
@@ -332,7 +332,7 @@ function syncEmbeddingPickerState(offline) {
       option.dataset.placeholder = "1";
       picker.appendChild(option);
     }
-    option.textContent = note;
+    appName.put(option, note);
   }
   picker.title = down
     ? "Ollama is not running"

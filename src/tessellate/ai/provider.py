@@ -44,7 +44,7 @@ import re
 from collections.abc import Callable
 from urllib.parse import urlparse
 
-from tessellate.core import jobruns_calls
+from tessellate.core import jobruns_calls, names
 
 
 #: Returns the user's stored sampling overrides, installed by the app's own
@@ -622,7 +622,7 @@ class Provider:
             "preference": f"{shown}, the model's window held to your ceiling in preferences.",
             "memory": f"{shown}, as much as the free memory on this computer can hold; the model allows more.",
             "model": f"{shown}, the model's full window; free memory can hold all of it.",
-        }.get(why, f"{shown}, the usual cap, because this model server does not say how much memory it needs.")
+        }.get(why, f"{shown}, the usual cap, because this {names.fill('{name:modelServer|low}')} does not say how much memory it needs.")
 
     def generation_budget(
         self,

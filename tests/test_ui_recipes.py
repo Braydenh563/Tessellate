@@ -5313,7 +5313,7 @@ def test_the_autonomous_override_names_what_it_falls_back_to():
     (INBOX 430): "Same as utility model (currently llama3.2)" (op4-1005)."""
     js = with_pieces("status-settings.js")  # moved off boot with the other Settings pickers (2026-12-06)
     body = _function_body(js, "renderAutonomousModelPicker")
-    assert "Same as utility model (currently ${fallback})" in body
+    assert "Same as {name:backgroundModel|low}${fallback ? ` (currently ${fallback})`" in body
     assert "status.utility_model || status.chat_model" in body
 
 
@@ -6346,14 +6346,16 @@ class _ThisComputerScan(HTMLParser):
 
 
 def test_a_control_that_acts_on_this_computer_says_so_elsewhere() -> None:
-    from tessellate.api.this_computer import REFUSAL
+    from tessellate.api.this_computer import CONTAINER_REFUSAL, REFUSAL
 
     scan = _ThisComputerScan()
     scan.feed((ROOT / "frontend" / "index.html").read_text(encoding="utf-8"))
     assert not THIS_COMPUTER_CONTROLS - scan.marked, sorted(THIS_COMPUTER_CONTROLS - scan.marked)
+    held = (ROOT / "frontend" / "js" / "held-back.js").read_text(encoding="utf-8")
+    assert f'const THIS_COMPUTER_ONLY = "{REFUSAL}";' in held
+    assert f'? "{CONTAINER_REFUSAL}"' in held
     #: skills-boot.js since L-general-153: the other-device answer is asked at load, so it stayed eager.
     skills = (ROOT / "frontend" / "js" / "skills-boot.js").read_text(encoding="utf-8")
-    assert f'const THIS_COMPUTER_ONLY = "{REFUSAL}";' in skills
     assert "markOtherDevice().catch" in skills
 
 
@@ -6845,6 +6847,7 @@ PANEL_FIXED_JS = {
     "library-contents-more.js": "the Activity card's read-only detail dialog: small, centred, closed at once (it was masked while library.js held a head elsewhere)",
     "library-link-groups.js": "the bookmark folder manager: a small centred list dialog, re-rendered in place (same note)",
     "settings-appearance.js": "Reset appearance's section picker: a confirm with tick boxes, small, centred, answered at once",
+    "settings-rows.js": "a settings pane's reset picker: the same confirm with tick boxes",
     "chat-edit.js": "an inline edit overlay",
     "citation-peek.js": "an anchored panel",
     "chat-copy.js": "Copy or save chat: a confirm with tick boxes, small, centred, answered at once",
@@ -10176,3 +10179,15 @@ def test_every_dialog_head_has_room_under_it() -> None:
     for card in (name.strip() for name in listed.split(",")):
         own = " ".join(body for selector, body in rules if re.search(re.escape(card) + r"(?![\w-])", selector.replace("#improve-card", ".improve-card")))
         assert re.search(r"(?<![\w-])(?:row-)?gap:", own), f"{card} gives up the head's space and has no gap of its own"
+
+
+def test_an_offer_about_typed_words_keeps_the_box() -> None:
+    """DESIGN_RECIPES, "An offer about words just typed": read after a pause, pressed without moving the caret,
+    its own shortcut to reach it (never Tab, which is the box's) and Escape to put it away (name-offer.js,
+    L-general-6354)."""
+    js = frontend_text("name-offer.js")
+    assert "SETTLE_MS = 300" in js and 'addEventListener("mousedown", (event) => event.preventDefault())' in js
+    assert 'event.key === "Escape"' in js and "matchesShortcut(event, shortcuts.takeOffer.keys)" in js and 'shortcutHint("takeOffer")' in js
+    assert 'inside && event.key === "Tab"' in js
+    #: A touch screen has no key to press, so none is named there.
+    assert re.search(r"@media \(pointer: coarse\)\s*\{\s*\.name-offer > kbd\s*\{\s*display: none", sheets("library-lazy.css"))
