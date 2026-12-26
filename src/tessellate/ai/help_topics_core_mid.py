@@ -59,6 +59,7 @@ MID_TOPICS: list[dict] = [
             "private note", "note private",
             "encrypt",
             "forgot password",
+            "ad blocker",
             "recovery key",
             "idle",
             "pin code",
@@ -84,6 +85,8 @@ MID_TOPICS: list[dict] = [
             "## Forgot the password\n- Press Forgot your password? on the lock screen, on this computer.\n"
             "- With a recovery key you set a new one and keep private notes.\n"
             "- Without it, a reset keeps everything else and leaves private notes sealed.\n"
+            "## Taken for another device\n- An ad blocker or VPN can make this computer look like another one: "
+            "open Tessellate from its icon or start file.\n"
             "## PIN and Windows Hello\n- Set up a PIN for this computer takes your password, then 4 to 12 digits twice.\n"
             "- The lock screen then takes the PIN or password, on this computer only; phones need the password.\n"
             "- The computer's own protected store keeps it, never the notebook or a backup.\n"

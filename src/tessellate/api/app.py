@@ -1335,6 +1335,15 @@ def _include_routers(app: FastAPI, locked: list, *, eager: bool) -> None:
     routes_diag.BUILD["hash"] = lambda: asset_hash(FRONTEND_DIR / "js" / "app.js")
 
 
+def _own_token_only(given: str | None) -> None:
+    """403 unless `given` is the token in this copy's `instance.lock`, compared in constant time."""
+    from tessellate.core import instance_lock
+
+    expected = instance_lock.current_token()
+    if not expected or not given or not hmac.compare_digest(expected.encode(), given.encode()):
+        raise HTTPException(status_code=403, detail="Not this instance's token.")
+
+
 def _add_instance_routes(app: FastAPI) -> None:
     """Which notebook this server is, and the token-guarded focus and shutdown a second launch uses."""
 
@@ -1365,12 +1374,17 @@ def _add_instance_routes(app: FastAPI) -> None:
         """
         from tessellate.core import instance_lock
 
-        expected = instance_lock.current_token()
-        if not expected or not x_instance_token or not hmac.compare_digest(
-            expected.encode(), x_instance_token.encode()
-        ):
-            raise HTTPException(status_code=403, detail="Not this instance's token.")
+        _own_token_only(x_instance_token)
         return {"focused": instance_lock.focus()}
+
+    @app.post("/instance/tickets", include_in_schema=False)
+    def instance_tickets(x_instance_token: str | None = Header(default=None)) -> dict[str, list[str]]:
+        """A second launch about to open a page of this copy: the tickets that show the page is on this computer
+        (`core/launch_proof.py`). Guarded like `/instance/focus`. Two, for the carry-over page's two addresses."""
+        from tessellate.core import launch_proof
+
+        _own_token_only(x_instance_token)
+        return {"tickets": [launch_proof.ticket(), launch_proof.ticket()]}
 
     @app.post("/instance/shutdown", include_in_schema=False)
     def instance_shutdown(
@@ -1384,16 +1398,8 @@ def _add_instance_routes(app: FastAPI) -> None:
         but it can never read the token."""
         from tessellate.api import routes_tasks
         from tessellate.api.this_computer import is_another_device
-        from tessellate.core import instance_lock
 
-        expected = instance_lock.current_token()
-        if (
-            is_another_device(request)
-            or not expected
-            or not x_instance_token
-            or not hmac.compare_digest(expected.encode(), x_instance_token.encode())
-        ):
-            raise HTTPException(status_code=403, detail="Not this instance's token.")
+        _own_token_only(None if is_another_device(request) else x_instance_token)
         routes_tasks.stop_process_soon()
         return {"stopping": True}
 

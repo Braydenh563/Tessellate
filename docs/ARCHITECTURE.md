@@ -710,6 +710,28 @@ is why the embedding warm-up and the multi-minute SearXNG install ran with
 nothing on that screen to say so. Only *running* work is listed: a finished
 job is not a task, and a screen that accumulates them is the Logs screen.
 
+### Which page is on this computer (threat note, L-general-8503)
+
+A forwarding header (`X-Forwarded-For` and the like) means "another device" and asks more of whoever sign-in does not
+trust (`api/this_computer.py`). An ad blocker can add one to the app's own window, so that window proves where it is
+(`core/launch_proof.py`): a one-time ticket, traded at `POST /auth/here` for a cookie. What was weighed:
+
+1. The proof signs nobody in. It answers "is this page on this computer", and the password or PIN is still asked for.
+2. The ticket is random (256 bits), works once, for two minutes, and rides in the address's fragment: no server, log or
+   Referer sees it, and the page takes it out of its history before it does anything else.
+3. The cookie is HttpOnly, SameSite=Strict, for one host name, for the browser's session, and named by port. The app
+   keeps SHA-256 hashes in memory only and compares them in constant time; the service worker never caches either page.
+4. A proof counts only on a loopback connection, to a loopback socket, under a loopback name, and never when the app was
+   told to trust a proxy's headers. So a tunnel, the network and DNS rebinding are judged as before, cookie or not.
+5. A stolen link is spent, or late. A cross-site page cannot read a ticket, send the cookie or learn if a ticket was good.
+6. One launch only: a restart ends every proof. A restart asked for by a proven page hands the next copy one new hash.
+7. A second launch, `start.bat` and `start.sh` get tickets with the token in `instance.lock`, a file only its owner reads.
+8. Another program of the same user can read that file, or a command line in the ticket's first moments. It gains
+   nothing: any local program without a forwarding header already counts as this computer.
+9. Left open: cookies are not split by port, so another server on plain `localhost` opened in the same browser is sent the
+   cookie. It is of use only through a tunnel that also rewrites the host name; `tessellate.localhost`, the default, avoids it.
+10. An extension allowed to read cookies can take the proof, and one allowed to change pages can already read the notes.
+
 ## 7. The agent's tools (Wave G)
 
 `ai/tools/` (a package now: `__init__.py` plus `categories.py`,

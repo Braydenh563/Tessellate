@@ -11,7 +11,7 @@ import sys
 from typing import Annotated, Literal
 from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
-from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException, Request
+from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException, Request, Response
 
 from pydantic import BaseModel, Field, field_validator
 
@@ -28,13 +28,13 @@ from tessellate.api.settings_apply import (  # the write path lives there
     _wake_autonomous,
     register_validator,
 )
-from tessellate.core import backup_bundle, deps, desktop_entry, hotkey, opening, ring_times
+from tessellate.core import backup_bundle, deps, desktop_entry, hotkey, launch_proof, opening, ring_times
 from tessellate.core.config import default_preferences
 from tessellate.core.database import utcnow
 from tessellate.core.deps import get_session
 from tessellate.entry import manager
 from tessellate.search import websearch
-from tessellate.api.this_computer import REFUSAL, is_another_device, this_computer_only
+from tessellate.api.this_computer import REFUSAL, holds_proof, is_another_device, set_here_cookie, this_computer_only
 
 router = APIRouter(tags=["settings"])
 
@@ -1419,8 +1419,14 @@ def _desktop_entry():
     return desktop_entry.current()
 
 
+def _restart_or_stay() -> None:
+    _desktop_entry().restart_app()
+    #: Back here only when no new copy could be started: this one keeps the page's proof.
+    launch_proof.take_carried()
+
+
 @router.post("/system/restart", dependencies=[Depends(this_computer_only)])
-def restart_app(background_tasks: BackgroundTasks) -> dict:
+def restart_app(background_tasks: BackgroundTasks, request: Request, response: Response) -> dict:
     """A plain restart, on request rather than tied to any one preference
     changing: ROADMAP item C, asked for directly. Several extras only take
     effect after a restart and the app said so without ever offering one;
@@ -1437,7 +1443,9 @@ def restart_app(background_tasks: BackgroundTasks) -> dict:
     #: `uvicorn --factory` or the tests have no launcher to start a new copy.
     if os.getenv("TESSELLATE_LAUNCHED") != "1" and os.getenv("TESSELLATE_DESKTOP") != "1":
         return {"restarting": False}
-    background_tasks.add_task(_desktop_entry().restart_app)  
+    if holds_proof(request):
+        set_here_cookie(request, response, launch_proof.for_next_launch())
+    background_tasks.add_task(_restart_or_stay)
     return {"restarting": True}
 
 

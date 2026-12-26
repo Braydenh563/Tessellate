@@ -44,20 +44,29 @@ from tessellate.core import (
     sync_state,
     vault,
 )
-from tessellate.core import lantrust_names, mcp_clients
+from tessellate.core import lantrust_names, launch_proof, mcp_clients
 from tessellate.core.config import ConfigManager
 from tessellate.core.deps import brief_session, get_config, get_session, register_cache_reset
 from tessellate.core.database import User
 from tessellate.entry.manager import log_action
-from tessellate.api.this_computer import REFUSAL, device_label, is_another_device, marked_by_a_filter, this_computer_only
+from tessellate.api.this_computer import (
+    REFUSAL,
+    at_loopback_name,
+    came_over_loopback,
+    device_label,
+    is_another_device,
+    marked_yet_here,
+    set_here_cookie,
+    this_computer_only,
+)
 from tessellate.repo import auth as auth_repo
 
 # The wrong-password line says the way out (audit H-6); settings-wiring.js says the same words.
 WRONG_PASSWORD_LINE = "That password is wrong. Try again, or use Forgot your password."
-#: At localhost, yet marked as passed on for an address that is not this computer's (`marked_by_a_filter`).
+#: At localhost, yet marked as passed on for an address that is not this computer's (`marked_yet_here`).
 MARKED_LINE = (
-    "An ad blocker, VPN or web shield makes this page look like another device. Turn off its option to hide your IP "
-    "address, or exclude localhost in it, then reload."
+    "An ad blocker, VPN or web shield makes this page look like another device. Open Tessellate from its icon or start "
+    "file instead of this address, or turn off the blocker's option to hide your IP address and reload."
 )
 PIN_ELSEWHERE_LINE = "Use your password at this address. Your PIN works in the Tessellate window, or at localhost, on this computer."
 
@@ -262,21 +271,21 @@ def _from_this_computer(request: Request) -> bool:
       is what uvicorn resolved; a LAN device is never let in without the
       password, whatever it sends);
     - no forwarding header, because a tunnel or reverse proxy on this
-      machine connects from 127.0.0.1 on somebody else's behalf (one that
-      names only this computer is let be: `marked_by_a_filter`);
+      machine connects from 127.0.0.1 on somebody else's behalf (unless the
+      page is this launch's own, or it names only this computer:
+      `marked_yet_here`);
     - the Host the browser named is a loopback name. A DNS-rebinding page
       (evil.example re-pointed at 127.0.0.1) reaches this server from
       loopback and is same-origin with itself, so the Origin check in
       core/security.py passes it; the Host it sends is still its own name.
     """
     client = request.client.host if request.client else ""
-    if not marked_by_a_filter(request):
+    if not marked_yet_here(request):
         if not netbind.is_loopback(client or ""):
             return False
         if any(name in request.headers for name in netbind.FORWARDING_HEADERS):
             return False
-    hostname = request.url.hostname or ""
-    return hostname in security.LOOPBACK_HOSTS or (bool(hostname) and hostname == netbind.local_name())
+    return at_loopback_name(request)
 
 
 def _auto_session_allowed(request: Request, session: Session, config: ConfigManager) -> bool:
@@ -435,10 +444,13 @@ def _client_key(request: Request | None) -> str:
     program here could name a fresh address per guess. An address it took from
     the header has port 0: without `FORWARDED_ALLOW_IPS`, the one setting that
     names a proxy, every such caller is one client, apart from this computer's
-    own page. An allowed host name is not one.
+    own page. An allowed host name is not one. The page this launch opened is
+    this computer's own, whatever a filter put in the header.
     """
     if request is None or request.client is None:
         return "unknown"
+    if marked_yet_here(request):
+        return netbind.LOOPBACK
     if (
         request.client.port == 0
         and request.headers.get(netbind.FORWARDED_FOR)
@@ -826,6 +838,18 @@ def _issue_token(request: Request | None = None) -> str:
     return token
 
 
+class HereBody(BaseModel):
+    ticket: str = Field(default="", max_length=100)
+
+
+@router.post("/here", status_code=204)
+def here(body: HereBody, request: Request, response: Response) -> None:
+    """Trade the ticket in the address the app opened (`core/launch_proof.py`) for the cookie that says this page is
+    on this computer. Says nothing either way, so there is nothing here to guess against."""
+    if came_over_loopback(request) and at_loopback_name(request) and (proof := launch_proof.redeem(body.ticket)):
+        set_here_cookie(request, response, proof)
+
+
 @router.get("/status")
 def status(
     request: Request,
@@ -977,8 +1001,7 @@ def _from_the_network(request: Request) -> bool:
 
 def _marked_at_localhost(request: Request) -> bool:
     """Opened at a loopback name, yet not taken for this computer: a program on it added a forwarding header."""
-    at_home = request.url.hostname in security.LOOPBACK_HOSTS or request.url.hostname == netbind.local_name()
-    return at_home and not _from_this_computer(request)
+    return at_loopback_name(request) and not _from_this_computer(request)
 
 
 def _from_own_address(request: Request) -> bool:
@@ -998,7 +1021,7 @@ def _device_must_wait(request: Request, config: ConfigManager) -> bool:
     """This computer never waits, by loopback or by its own address, nor a
     container's published port (Brief 40: no window there to answer), nor
     anyone once "Ask before a new device signs in" is off."""
-    if not _from_the_network(request) or netbind.explicit_bind() or _from_own_address(request) or marked_by_a_filter(request):
+    if not _from_the_network(request) or netbind.explicit_bind() or _from_own_address(request) or marked_yet_here(request):
         return False
     if not lantrust.load(config.data_dir)["ask_new_devices"]:
         return False

@@ -205,9 +205,18 @@ def test_every_opener_uses_the_window_host(monkeypatch):
     import webbrowser
 
     monkeypatch.setattr(webbrowser, "open", lambda u, **k: opened.append(u))
-    monkeypatch.setattr(launcher, "_existing_instance", lambda: ("live", type("R", (), {"port": 8799})()))
-    assert launcher._capture() == 0
-    assert opened == ["http://tessellate.localhost:8799/capture.html"]
+    monkeypatch.setattr(launcher, "_existing_instance", lambda: ("live", type("R", (), {"port": 8799, "token": "t"})()))
+    # The running copy hands the page a ticket through the door since 2026-12-26 (tests/test_launch_proof.py);
+    # a copy too old to have any still gets the plain address, at the same host.
+    from tessellate.core import instance_lock
+
+    for tickets in (["T"], []):
+        monkeypatch.setattr(instance_lock, "request_tickets", lambda running, t=tickets: t)
+        assert launcher._capture() == 0
+    assert opened == [
+        "http://tessellate.localhost:8799/origin-bridge.html#here=T&capture",
+        "http://tessellate.localhost:8799/capture.html",
+    ]
 
 
 def test_an_empty_second_put_keeps_the_held_set(client, _clock):

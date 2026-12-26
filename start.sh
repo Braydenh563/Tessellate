@@ -965,7 +965,9 @@ fi
 if mm_port_open "$MM_PORT"; then
   if mm_port_is_memorymap "$MM_PORT"; then
     echo " ${TEAL}[ok]${RESET} Tessellate is already running on port $MM_PORT - opening it."
-    [ "$MM_NO_BROWSER" = "1" ] || mm_open_url "$MM_URL"
+    if [ "$MM_NO_BROWSER" != "1" ]; then
+      .venv/bin/python -m tessellate --open-tab "$MM_URL" 2>/dev/null || mm_open_url "$MM_URL"
+    fi
     mm_splash_done
     exit 0
   fi
@@ -1379,12 +1381,9 @@ echo " ${TEAL}Next time:${RESET}    open a terminal there and run ./start.sh aga
 echo
 
 if [ "$MM_NO_BROWSER" = "0" ]; then
-  (
-    sleep 3
-    if command -v open >/dev/null 2>&1; then open "$MM_URL"
-    elif command -v xdg-open >/dev/null 2>&1; then xdg-open "$MM_URL"
-    fi
-  ) >/dev/null 2>&1 &
+  # The tab opens as soon as the server answers, and its address shows the app
+  # that it is on this computer, whatever an ad blocker adds (core/launch_proof.py).
+  "$VENV_PY" -m tessellate --open-tab "$MM_URL" >/dev/null 2>&1 &
 fi
 
 # The last step, ticked. In desktop mode this line is deliberately absent:

@@ -45,6 +45,10 @@ OPEN = {
     # everyone else; `test_sign_in_off_opens_no_route_by_itself` below and
     # tests/test_optional_sign_in.py hold that.
     "/auth/auto-session",
+    # The app's own page trading its launch ticket for the proof that it is on this computer. The page
+    # has no session yet, the answer is an empty 204 for a good ticket and a bad one alike, and the
+    # proof signs nobody in (tests/test_launch_proof.py).
+    "/auth/here",
     # The lock screen's "Forgot your password?" card (INBOX 663): whoever
     # calls them has no password by definition. Each answers 403 to anything
     # but this computer (`_from_this_computer`), `/auth/recover` needs the
@@ -72,6 +76,9 @@ OPEN = {
     # Another copy's Settings, Running copies asking this one to quit
     # (INBOX 1641): the same token and loopback guard, a 403 without it.
     "/instance/shutdown",
+    # A second launch asking the running copy for the one-time tickets its page needs: the same
+    # token and loopback guard, a 403 without it (tests/test_launch_proof.py).
+    "/instance/tickets",
     # The browser's own crash reports, which have to reach the log *before*
     # unlock, because that is when the failure they describe happens
     # (`routes_settings.open_router`).

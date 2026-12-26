@@ -884,20 +884,13 @@ if defined MM_DESKTOP (
   echo  !ESC![1;38;5;73mYour notes:!ESC![0m   !MM_DATA_DIR!
   echo  !ESC![1;38;5;73mNext time:!ESC![0m    open a terminal there and run start.bat again
   echo.
-  REM  Wait a moment, then open the browser - done with the venv Python
-  REM  rather than `timeout` and `start`.
-  REM
-  REM  `timeout` is an EXTERNAL program (System32\timeout.exe), not a cmd
-  REM  builtin, so it fails with "'timeout' is not recognized as an internal
-  REM  or external command" on any machine whose PATH has lost System32 -
-  REM  which a badly-behaved installer or a hand-edited PATH does more often
-  REM  than you would think. It also refuses to run at all when its input is
-  REM  redirected. Reported in use.
-  REM
-  REM  `%VENV_PY%` is an absolute path this script has already created and
-  REM  checked, so it needs nothing on PATH at all, and `webbrowser` picks the
-  REM  default browser the same way `start` does.
-  if "!MM_NO_BROWSER!"=="0" start "" /b "%VENV_PY%" -c "import time, webbrowser; time.sleep(3); webbrowser.open('!MM_URL!')"
+  REM  The app's own Python opens the tab as soon as the server beside it
+  REM  answers. An absolute path this script has already created and checked, so
+  REM  it needs nothing on PATH (`timeout` is an external program and has been
+  REM  missing in use), and the address it opens shows the app that the tab is
+  REM  on this computer, whatever an ad blocker adds (core/launch_proof.py).
+  REM  Not on a restart: the tab that asked for it comes back by itself.
+  if "!MM_NO_BROWSER!"=="0" if not defined MM_RESTART_ARG start "" /b "%VENV_PY%" -m tessellate --open-tab "!MM_URL!"
   REM  The last step, ticked. In desktop mode this line is deliberately
   REM  absent: __main__.py's loading window inherits the same file and owns
   REM  the Start step until the server answers, so ticking it here would put
@@ -946,7 +939,13 @@ if defined MM_DESKTOP if exist ".venv\Scripts\python.exe" (
   endlocal
   exit /b 0
 )
-if "!MM_NO_BROWSER!"=="0" start "" "!MM_URL!"
+if "!MM_NO_BROWSER!"=="0" (
+  if exist ".venv\Scripts\python.exe" (
+    ".venv\Scripts\python.exe" -m tessellate --open-tab "!MM_URL!"
+  ) else (
+    start "" "!MM_URL!"
+  )
+)
 endlocal
 exit /b 0
 
