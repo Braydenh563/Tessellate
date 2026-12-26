@@ -193,6 +193,45 @@ def relink_own_entity(session: Session, contact: Contact) -> None:
 private_space.RELINK_CONTACT = relink_own_entity
 
 
+#: `entry/people.adopt`, set by that module (it reads this one): the notes that write a contact's name come to name it.
+ADOPT: Callable[[Session, Contact], None] | None = None
+
+
+def _hand_on(session: Session, contact: Contact, name: str) -> None:
+    """`contact` has left view with a person its name shares: the oldest other contact of that name that is shown and
+    has none takes it, so the notes writing the name still reach somebody."""
+    want = said.folded(name)
+    rows = session.scalars(select(Contact).where(Contact.id != contact.id, Contact.entity_id.is_(None), Contact.deleted_at.is_(None),
+                                                 Contact.is_private.is_(False), Contact.workspace_id == contact.workspace_id).order_by(Contact.id))
+    heir = next((row for row in rows if said.folded(row.name) == want), None)
+    if heir is None:
+        return
+    held = session.get(Entity, contact.entity_id) if contact.entity_id is not None else None
+    if held is not None and said.folded(held.name) == want:
+        heir.entity_id = held.id
+        if contact.deleted_at is None:  # one in the bin keeps it, to come back to
+            contact.entity_id = contact.made_entity_id = None
+    elif contact.entity_id is None:
+        link_by_name(session, heir)
+    session.flush()
+    if ADOPT is not None:
+        ADOPT(session, heir)
+
+
+def _take_back(session: Session, contact: Contact, since: datetime | None = None) -> None:
+    """`contact` is shown again: a younger one of its name gives its person back (`since`: one made after this is
+    somebody new and keeps what it has)."""
+    held = session.get(Entity, contact.entity_id) if contact.entity_id is not None else said.holder(session, contact.name)
+    if held is None or said.folded(held.name) != said.folded(contact.name):
+        return
+    query = select(Contact).where(Contact.entity_id == held.id, Contact.id > contact.id)
+    for other in session.scalars(query if since is None else query.where(Contact.created_at < since)):
+        if said.folded(other.name) == said.folded(contact.name):
+            other.entity_id = other.made_entity_id = None
+            contact.entity_id = held.id
+    session.flush()
+
+
 def for_entity_ids(session: Session, entity_ids: list[int]) -> dict[int, int]:
     """`{entity id: contact id}` for each entity a contact records, through merges (a contact made for
     "Sam" still opens from "Sam Lee" after the two were merged)."""
@@ -574,6 +613,7 @@ def set_private(session: Session, contact: Contact, private: bool) -> Contact:
         return contact
     if private:
         backup_tidy.owe_scrub(session.connection())
+    name, had_person = contact.name, contact.entity_id is not None
     if private and not _space_private(session, contact.workspace_id):
         other_names.seal(session, contact)
     contact.is_private = bool(private)
@@ -585,9 +625,12 @@ def set_private(session: Session, contact: Contact, private: bool) -> Contact:
             unseal_row(item)
     if not private:
         other_names.unseal(session, contact)
+        _take_back(session, contact)
         relink_own_entity(session, contact)
     contact.updated_at = _now()
     session.flush()
+    if private and had_person:
+        _hand_on(session, contact, name)
     _log(session, "edited", contact, "private" if private else "ordinary")
     return contact
 
@@ -600,10 +643,14 @@ def delete(session: Session, contact: Contact, unmade: bool = False) -> None:
     contact.deleted_at = _now()
     _log(session, "deleted", contact)
     session.flush()
+    if contact.entity_id is not None and not contact.is_private:
+        _hand_on(session, contact, contact.name)
 
 
 def restore(session: Session, contact: Contact) -> None:
     """Out of the bin, on the person it was the record of, unless another contact has been made for them since."""
+    if not contact.is_private:
+        _take_back(session, contact, contact.deleted_at)
     if contact.entity_id is not None:
         entity = said.survivor(session, session.get(Entity, contact.entity_id))
         if entity is None or for_entity_ids(session, [entity.id]).get(entity.id) not in (None, contact.id):

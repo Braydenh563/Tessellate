@@ -360,6 +360,9 @@ def adopt(session: Session, contact: Contact) -> None:
     session.flush()
 
 
+contacts_repo.ADOPT = adopt
+
+
 # ---- a renamed contact -----------------------------------------------------------------------------------------
 
 

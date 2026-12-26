@@ -144,6 +144,7 @@ def part(session: Session, keep: Contact, joined: Joined) -> Contact:
             undo_merge(session, joined.merge_undo_id)
         except MergeUndoError as exc:
             raise Conflict(CHANGED) from exc
+        other_names.forget_merge(session, joined.merge_undo_id)
     _write(keep, joined.before)
     other = Contact(id=joined.id, name=joined.name, created_at=joined.created_at, workspace_id=keep.workspace_id, updated_at=contacts._now())  # noqa: SLF001
     _write(other, joined.other)
