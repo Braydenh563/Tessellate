@@ -1,0 +1,66 @@
+"""A fact about the person that nothing read holds is never made up. Found with a real 1.5B model on 2026-12-26: "when is
+my passport due for renewal", with no such note, was answered "Saturday 26 December 2026" (the day it was asked) in Chat
+and "June 26, 2027" in Agent, with no warning under either."""
+
+from __future__ import annotations
+
+from datetime import date
+
+import pytest
+
+from tessellate.ai import own_facts
+from tests.test_chat_general_1226 import SURFACES, _events, _said, notebook  # noqa: F401  # the fixture
+
+TODAY = date(2026, 12, 26)
+BOOTS = "Snowdon trip: carry the new boots, start at Pen-y-Pass at 7am"
+VET = "Rex: clinic on King Street, Tuesday 5 January at 3pm"
+
+MADE_UP = [
+    ("when is my passport due for renewal", "The notes indicate that the passport is due for renewal on Saturday 26 December 2026."),
+    ("when is my passport due for renewal", "Your passport is due for renewal in 6 months. It's set to expire on June 26, 2027."),
+    ("when is my passport due for renewal", "Your passport is due for renewal on the next available date that is not already taken by a holiday."),
+    ("when is my passport due for renewal", "It seems your passport is due soon, with a trip planned. The travel note mentions Snowdon."),
+    ("what is my blood type", "Your blood type is O positive."),
+    ("how much did I pay for the car", "You paid 4,500 pounds for the car."),
+    ("what's my passport number", "Your passport number is 533401372."),
+    ("where did I park", "You parked on level three."),
+    ("who is my dentist", "Your dentist is Dr Patel."),
+]
+STANDS = [
+    ("when is my passport due for renewal", "Nothing in your notes mentions a passport.", [BOOTS]),
+    ("when is my passport due for renewal", "I could not find your passport's date. Do you want to add a note about it?", [BOOTS]),
+    ("when does the vet see my dog", "Rex is at the clinic on Tuesday 5 January at 3pm.", [VET]),
+    ("where do I start my walk", "You start at Pen-y-Pass at 7am.", [BOOTS]),
+    ("when is my passport due for renewal", "Your passport runs out on 3 May 2027.", ["Passport: runs out 3 May 2027"]),
+    ("how can I improve my sleep", "Keep one bedtime, and leave screens alone for 60 minutes before it.", [BOOTS]),
+    ("what should I cook for my sister", "Try a lasagne for 4.", [BOOTS]),
+    ("teach me the quadratic equation", "The formula has 2 roots.", [BOOTS]),
+    ("when is my passport due for renewal", "Your passport is due on 3 May 2027.", ["ID book: runs out 3 May 2027"]),
+    ("how many notes do I have", "You have 96 notes.", ['{"count": 96}']),
+]
+
+
+@pytest.mark.parametrize("question, answer", MADE_UP)
+def test_a_fact_nothing_read_holds_is_made_up(question, answer):
+    assert own_facts.made_up(question, answer, [BOOTS], TODAY)
+    assert own_facts.made_up(question, answer, [], TODAY)
+
+
+@pytest.mark.parametrize("question, answer, read", STANDS)
+def test_an_honest_or_a_read_answer_stands(question, answer, read):
+    assert not own_facts.made_up(question, answer, read, TODAY)
+
+
+@pytest.mark.parametrize("surface", ["chat", "agent"])
+def test_the_app_puts_its_own_line_in_place_of_it(notebook, fake_ollama, surface):  # noqa: F811
+    fake_ollama.librarian_reply = f"Your passport is due for renewal on {date.today():%-d %B %Y}."
+    said = _said(_events(notebook, "when is my passport due for renewal", **SURFACES[surface]))
+    assert "is due for renewal" not in said
+    assert "couldn't find any" in said
+
+
+@pytest.mark.parametrize("surface", ["chat", "agent"])
+def test_a_true_answer_is_left_as_written(notebook, fake_ollama, surface):  # noqa: F811
+    notebook.post("/entries", json={"content": "Passport: runs out on 3 May 2027"})
+    fake_ollama.librarian_reply = "Your passport runs out on 3 May 2027."
+    assert "3 May 2027" in _said(_events(notebook, "when is my passport due for renewal", **SURFACES[surface]))

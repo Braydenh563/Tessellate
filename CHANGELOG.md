@@ -7,6 +7,10 @@ below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
 
+- Chat, Ask and Agent with a model: a question that has nothing to do with your notes is answered: a lesson, a poem, code, a sum, advice, a translation. One line under it says where it came from; a note that bears on it is still used and cited, and a fact about you that no note holds is never guessed.
+- Chat, Ask and Agent with a model: a fact about you that nothing read holds ("when is my passport due") is taken out and said to be missing; a small model gave the day it was asked, with no warning.
+- From your notes: a question the notes cannot answer now offers one press that asks it again from general knowledge.
+- Chat: "what is recursion and how does it work" is one lesson, no longer answered as two questions, and "plan a three day trip to Rome" is no longer answered with your reminders.
 - Sums and dates: "what day was 25 december" answers the one that has been, not next year's, and "days between 1 jan and 1 mar" reads its two days together (59 days; it said 306, from next January back to last March).
 - Models: "Composer, no model" is a choice of its own for Chat and Ask, in the composer's Model menu, the model sheet and Settings, and it stays until you choose again. With no model server answering, the models it last had are still listed, with Connect a model and Try again.
 - Chat: Stop keeps the words already written and nothing more is added; it used to put an answer from the notes in their place, and a message of two questions went on to the second.

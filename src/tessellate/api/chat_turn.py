@@ -96,7 +96,7 @@ def _chat_reply(  # noqa: ANN001
         #: with the model stopped depend on the model. So it is returned as it
         #: stands, instantly, whether or not anything is running.
         ai_response, ai_thinking = prepared["stats"]["text"], None
-    elif conversational and body.notes_only:
+    elif conversational and body.notes_only and prepared["intent"] != intent.GENERAL:
         # Same rule as the streaming route: this box interrogates the
         # notebook and does not chat (§35A).
         ai_response, ai_thinking = librarian.ASK_IS_FOR_NOTES, None
@@ -363,6 +363,7 @@ def _model_stream_events(req: _StreamRequest, prepared: dict, messages: list) ->
         yield {
             "type": "answer",
             "delta": f"{prefix}{librarian.model_error_message(req.model_manager.chat_model(), exc)}",
+            "offline": True,  # the app's failure line, as the agent's is marked: no answer to put a source line under
         }
 
 

@@ -71,7 +71,7 @@ def _prepare(
     skip_search: bool = False,
     composed: bool = False, widen: int = 0,  # widen: Ask again reads more notes (E62, decision 75)
     said: tuple[str, ...] = (),  # this chat's earlier questions: its own saved chat is no match (L-chat-664)
-    for_model: bool = False, may_teach: bool = False,  # a model writes the answer; it may be general knowledge (`chat_general`)
+    for_model: bool = False, may_teach: str = "",  # a model writes the answer; it may be general knowledge (`chat_general`)
 ) -> dict:
     """The shared first half of both chat endpoints: retrieve entries,
     bump their usage counters, log the question, gather AI settings.
@@ -88,7 +88,7 @@ def _prepare(
     attached_boards = _attached_boards(session, board_ids or [])
     detected = _detect_intent(question, force_notes_intent, attached, attached_docs, attached_files, attached_boards)
     detected = _notes_first(session, question, detected)
-    detected, stats = _computed_answer(session, question, detected, as_of, attached)
+    detected, stats = chat_general.no_count(question, may_teach, *_computed_answer(session, question, detected, as_of, attached))
     found = _Found(detected=detected, stats=stats, said=said, for_model=for_model, unsearched=skip_search)
     #: `skip_search`: the app's own reader has already answered this turn (a
     #: plan, a countdown, a quiz), so the search and the hydration of every
@@ -111,6 +111,7 @@ def _prepare(
 
 
 def blocking_turn(body: ChatRequest, session: Session) -> ChatResponse:
+    body = chat_general.sent_on(body)
     _check_refs(session, body)
     chat_turn.keep_composer_choice(body)
     reading = typed_line.begin(body, session)
@@ -399,6 +400,10 @@ def _check_model_prose(req: _StreamRequest, prepared: dict, t: _Turn) -> Iterato
         return
     if not _checks_grounding(prepared, t.agentic, t.composing, t.conversational):
         return
+    if chat_general.is_made_up(req, prepared, t.answer_text):
+        t.answer_text = librarian.NO_RESULTS_MESSAGE
+        yield _event({"type": "answer_final", "text": t.answer_text})
+        return
     t.model_checks = validate.check_model_answer(
         t.answer_text,
         [
@@ -410,7 +415,14 @@ def _check_model_prose(req: _StreamRequest, prepared: dict, t: _Turn) -> Iterato
         ],
         question=req.question or "",
     )
-    if t.model_checks["unbacked"]:
+    #: A question anyone could answer is answered past the notes too, which one line says; the warning stays for a claim
+    #: about the notes themselves.
+    mark = chat_general.own_mark(req, prepared, t)
+    if mark and not chat_general.claims_a_note(t.answer_text, t.model_checks["unbacked"]):
+        t.model_checks = None
+        t.answer_text += f"\n\n{mark}"
+        yield _event({"type": "answer", "delta": f"\n\n{mark}"})
+    elif t.model_checks["unbacked"]:
         heads = source_check.heads_up(t.model_checks["unbacked"])
         t.answer_text += heads
         yield _event({"type": "answer", "delta": heads})
@@ -611,6 +623,7 @@ def stream_lines(body: ChatRequest, session: Session) -> AsyncIterator[str]:
     """The streamed turn's NDJSON lines for `POST /chat/stream`: refs checked,
     scope and open note applied, then the turn run on a worker thread and
     stopped when the browser goes."""
+    body = chat_general.sent_on(body)
     _check_refs(session, body)
     chat_turn.keep_composer_choice(body)
     if body.peek:

@@ -41,17 +41,43 @@ def _holds(entry) -> set[str]:  # noqa: ANN001
 
 
 def _said(question: str, held: set[str], personal: bool) -> bool:
-    """Whether the note's own words answer to the question's: any of them for a question about the person, most of
-    those of one thing it asks about for a general one ("the quadratic equation" is not a note on a chemical equation)."""
+    """Whether the note's own words answer to the question's: any of them for a question about the person, most of those
+    of one thing it asks about for a general one ("the quadratic equation" is not a note on a chemical equation). A
+    question that is no lesson is the note's too when the note holds the thing or the name it points at ("the basil")."""
     if personal:
         return bool(general_ask.subject_stems(question) & held)
-    return any(len(asked & held) * 2 > len(asked) for asked in general_ask.subjects(question))
+    return _close(question, held) or (not general_ask.is_lesson(question) and bool(general_ask.names(question) & held))
+
+
+def _close(question: str, held: set[str]) -> bool:
+    if any(len(asked & held) * 2 > len(asked) for asked in general_ask.subjects(question)):
+        return True
+    if general_ask.is_lesson(question):
+        return False
+    things = [*general_ask.the_things(question), *([about] if general_ask.may_be_own(question) and (about := general_ask.the_subject(question)) else [])]
+    return any(len(thing & held) * 2 >= len(thing) for thing in things)
+
+
+def goes_past(question: str, notes: list[dict]) -> bool:
+    """Whether an answer may say what no note does: a lesson, or a question anyone could answer that no note sent with
+    it is on. "When is rent paid" beside the rent note may not."""
+    if general_ask.is_lesson(question):
+        return True
+    return is_open(question) and not any(_close(question, _words(row)) for row in notes)
+
+
+def _words(row: dict) -> set[str]:
+    return {meaning.stem(w) for w in meaning.words_of(f"{row.get('title') or ''} {row.get('content') or ''}")}
+
+
+def is_open(question: str) -> bool:
+    """Whether anyone could answer it, so a note must bear on it to be sent: a general question, or a bare topic."""
+    return general_ask.is_general(question) or general_ask.is_topic(question)
 
 
 def names_it(question: str, row: dict) -> bool:
     """Whether a document, file or board a general question found holds most of its words."""
-    held = {meaning.stem(w) for w in meaning.words_of(f"{row.get('title') or ''} {row.get('content') or ''}")}
-    return _said(question, held, False)
+    return _said(question, _words(row), False)
 
 
 def _left_alone(question: str, found, personal: bool) -> bool:  # noqa: ANN001
@@ -86,13 +112,13 @@ def _bearing(question: str, direct: list, personal: bool, leads: dict, few: bool
 def keep(session, question: str, found, embeddings) -> list:  # noqa: ANN001
     """`found.entries` without the notes that do not bear on the question, in the same order."""
     entries = list(found.entries)
-    personal = not general_ask.is_general(question)
+    personal = not is_open(question)
     if not entries or _left_alone(question, found, personal):
         return entries
     if found.mode == NEWEST:
         return []
     leads, few = search_manager.meaning_leads(session, question, embeddings)
-    if personal and leads is None:
+    if leads is None and not general_ask.is_general(question):
         return entries  # no search by meaning: the words found them
     kept = _bearing(question, [e for e in entries if e.id not in found.connected_ids], personal, leads or {}, few)
     #: A note the person linked to a match is context for it; with no match left it is context for nothing.

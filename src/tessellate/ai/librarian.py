@@ -11,7 +11,7 @@ import logging
 import re
 
 from tessellate.ai import AI_NAME, clock_words, context, drafting, fence, model_errors, tone
-from tessellate.ai.general_ask import NOT_FROM_NOTES
+from tessellate.ai import general_ask
 from tessellate.ai.model_manager import ModelManager
 from tessellate.ai.ollama_client import OllamaClient, OllamaError
 
@@ -110,7 +110,9 @@ ASK_OVERVIEW = (
     "You are writing a research overview of the user's own notes, not having "
     "a conversation. Summarise and synthesise what the notes below actually "
     "say about the question: lead with the answer, group related points, and "
-    "name what the notes cover and what they leave out. Use ONLY these notes. "
+    "name what the notes cover and what they leave out. What is about the user "
+    "comes from ONLY these notes; general knowledge the question needs you may "
+    "add, said as not from the notes. "
     "Write two to four short paragraphs, not a line per note: a lead saying "
     "what the notes add up to and the span they cover, then paragraphs grouped "
     "by theme or time, naming the arc (a semester, a project) and ending with "
@@ -165,6 +167,14 @@ GENERAL_BRIEF = (
     "worked example when it helps. No jokes, no small talk, no question back "
     "and no emoji. If you are not sure of a fact, say so. Do not mention the "
     "notes or the notebook."
+)
+
+#: Added when a general-looking question may be about one thing of the person's ("how is the basil"): no note holds
+#: it, and a guess at the person's own life is worse than a miss.
+MAYBE_OWN_BRIEF = (
+    " If it asks about something only the user could know, like their own "
+    "appointment, plant, password or friend, say only that their notes do not "
+    "say, and guess nothing."
 )
 
 # Built-in personas. Users add their own in Settings, Personas.
@@ -367,7 +377,8 @@ def history_messages(history: list[dict] | None) -> list[dict]:
         limit = LAST_ANSWER_CHARS if whole else MAX_HISTORY_ANSWER_CHARS
         messages.append({"role": "user", "content": str(turn["question"]).strip()})
         messages.append(
-            {"role": "assistant", "content": str(turn["answer"]).strip()[:limit]}
+            #: The app's own line under an answer is not the model's, and a small one copies what it is shown.
+            {"role": "assistant", "content": general_ask.without_marks(str(turn["answer"]))[:limit]}
         )
     return messages
 
@@ -489,7 +500,7 @@ def build_conversational_messages(
     if intent == "about_app":
         brief = f"{ABOUT_APP_BRIEF}\n\nWhat you can do: {CAPABILITIES}"
     elif intent == "general":
-        brief = GENERAL_BRIEF
+        brief = GENERAL_BRIEF + (MAYBE_OWN_BRIEF if general_ask.may_be_own(question) else "")
     else:
         brief = CONVERSATIONAL
     if context.strip():
@@ -799,7 +810,7 @@ def _app_help(question: str) -> str:
 def app_help_fits(question: str) -> bool:
     """Whether the app's own help is about this question: "how do I solve a quadratic equation" found the equation
     editor's, which holds one word of the three."""
-    from tessellate.ai import general_ask, meaning
+    from tessellate.ai import meaning
 
     asked = general_ask.subject_stems(question)
     return bool(asked) and asked <= {meaning.stem(w) for w in meaning.words_of(_app_help(question))}
@@ -1016,6 +1027,8 @@ OFFLINE_SMALLTALK = "Hello. The AI model isn't running, but your notes are all s
 #:
 #: Written as a prompt rather than a scolding: the useful thing here is an
 #: example of the kind of question that works.
+#: From your notes was chosen for something no note could hold ("write me a poem"); the press to ask the model follows it.
+NOTES_ONLY_CHOSEN = "You chose to answer from your notes only, and this needs the model."
 ASK_IS_FOR_NOTES = (
     "This box searches your notes and answers from them. Try one of these, or "
     "ask about anything you've written. For a general chat, use the Chat tab."
@@ -1081,7 +1094,7 @@ def converse(
             mode=mode,
         )
         text = reply["content"].strip()
-        return (f"{text}\n\n{NOT_FROM_NOTES}" if text and intent == "general" else text), reply["thinking"]
+        return (f"{text}\n\n{general_ask.mark_for(question)}" if text and intent == "general" else text), reply["thinking"]
     except OllamaError:
         return (OFFLINE_ABOUT_APP if intent == "about_app" else OFFLINE_SMALLTALK), None
 

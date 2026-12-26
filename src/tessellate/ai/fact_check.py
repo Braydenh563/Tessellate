@@ -690,6 +690,11 @@ def _invents(sentences: list[str], text: str, asked: str) -> bool:
     return any(w not in asked and w not in _APP_WORDS for w in names)
 
 
+def is_negative(sentence: str) -> bool:
+    """Whether a sentence says no, not or nothing of something, or asks something back."""
+    return sentence.endswith("?") or bool(_NEGATION.search(sentence.lower()))
+
+
 def _plain_negative(sentence: str) -> bool:
     """A sentence that is a negative, or a question back, and turns to nothing else."""
     low = sentence.lower()

@@ -6,15 +6,18 @@ question a turn like "show me an example" leans on (`stands_for`). The composer'
 
 from __future__ import annotations
 
+import re
 from collections.abc import Iterator
 
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from tessellate.ai import cite_marks, general_ask, intent, librarian, presets, relevance
+from tessellate.ai import agent, cite_marks, fact_check, general_ask, intent, librarian, meaning, own_facts, presets, relevance
 from tessellate.api import chat_recent
 from tessellate.core import deps
 from tessellate.core.database import Entry
+from tessellate.core.config import user_now
+from tessellate.core.sentence_end import SENTENCE_GAP
 
 #: A general question whose model said nothing.
 NOTHING_SAID = "The model gave no answer to that. Ask again, or pick another model."
@@ -41,22 +44,58 @@ def floored(session: Session, question: str, found, held: bool, as_of, widen: in
         found.connected_ids = found.connected_ids & {e.id for e in found.entries}
 
 
-def settle(question: str, found, notes: list[dict], held: bool, as_of, teaches: bool) -> list[dict]:  # noqa: ANN001
-    """The notes and records the model reads; sets `found.detected` when none of them answers the question and it is
-    about the app or something anyone could teach. `teaches` is false where the answer is the notes' alone."""
+def _taught(question: str, topics: bool) -> bool:
+    """Whether a question no note bears on goes to the model as general. `topics`: a bare topic does too (Chat with no
+    tools: in the Ask box it is a search, and an agent may have a tool for it). One on a place in the app ("what can I use
+    the graph for") is the app's own."""
+    from tessellate.ai import help_chat
+
+    places = {meaning.stem(tab) for tab in help_chat.TAB_TOPICS}
+    if (about := general_ask.the_subject(question)) and about <= places and not general_ask.is_topic(question):
+        return False
+    return general_ask.is_general(question) or (topics and general_ask.is_topic(question))
+
+
+def _without_rows(found) -> list[dict]:  # noqa: ANN001
+    """The turn set to read nothing: no notes, no records, no reason for a match."""
+    found.entries, found.connected_ids = [], set()
+    found.mode, found.match_info, found.items = "none", {}, []
+    return []
+
+
+def _on_it(question: str, found, notes: list[dict]) -> list[dict]:  # noqa: ANN001
+    """`notes` less the records an open question does not name."""
+    if not relevance.is_open(question):
+        return notes
+    mine = {e.id for e in found.entries}
+    return [n for n in notes if (n.get("kind") in (None, "note") and n.get("id") in mine) or relevance.names_it(question, n)]
+
+
+def _own_kind(question: str, teaches: str) -> str:
+    """What a question no note bears on is: about the app, anyone's to answer, or still the notes'."""
+    if librarian.app_help_fits(question):
+        return intent.ABOUT_APP
+    return intent.GENERAL if _taught(question, teaches == TOPICS) else intent.NOTES
+
+
+def settle(question: str, found, notes: list[dict], held: bool, as_of, teaches: str) -> list[dict]:  # noqa: ANN001
+    """The notes and records the model reads (none for a question sent on to its own knowledge); sets `found.detected` when
+    none of them answers the question and it is about the app or something anyone could teach. `teaches` is `may_teach`'s:
+    "" where the answer is the notes' alone."""
+    if teaches and found.detected == intent.SMALLTALK and general_ask.asks_more_than_chat(question):
+        found.detected = intent.GENERAL
+    if teaches == ASKED and not held and found.stats is None and found.detected == intent.NOTES:
+        found.detected = intent.GENERAL
+        return _without_rows(found)
     if not _searched(found, question, held, as_of, 0):
         return notes
-    if general_ask.is_general(question):
-        mine = {e.id for e in found.entries}
-        notes = [n for n in notes if (n.get("kind") in (None, "note") and n.get("id") in mine) or relevance.names_it(question, n)]
+    notes = _on_it(question, found, notes)
     if notes or not teaches:
         return notes
-    if librarian.app_help_fits(question):
-        found.detected = intent.ABOUT_APP
-    elif general_ask.is_general(question):
-        found.detected = intent.GENERAL
-    if found.detected != intent.NOTES:
-        found.mode, found.match_info, found.items = "none", {}, []
+    kind = _own_kind(question, teaches)
+    if kind != intent.NOTES:
+        found.detected = kind
+        return _without_rows(found)
     return notes
 
 
@@ -70,12 +109,73 @@ def mode_for(kind: str, mode: str | None, images) -> str | None:  # noqa: ANN001
     return presets.CHAT_MODE if kind in (intent.SMALLTALK, intent.ABOUT_APP) else mode
 
 
-def may_teach(body, skill=None, use_tools: bool = False) -> bool:  # noqa: ANN001
-    """Whether a model may answer from what it knows. Not where the notes alone were asked; a picture is what its own
-    question is about; and with the web on, Agent mode looks a general question up instead."""
+#: What `may_teach` says: general questions, bare topics as well, or this very turn (`sent_on`).
+QUESTIONS, TOPICS, ASKED = "questions", "topics", "asked"
+
+
+def may_teach(body, skill=None, use_tools: bool = False) -> str:  # noqa: ANN001
+    """What a model may answer from what it knows, "" for nothing: From your notes was chosen, a picture is what its own
+    question is about, or Agent mode has the web for a question that turns on today."""
     from tessellate.ai import utilities
 
-    return not (body.notes_only or body.image_media_ids or skill or (use_tools and utilities.web_on()))
+    if body.answer_from == SENT_ON:
+        return ASKED
+    if body.answer_from == "notes" or body.image_media_ids or skill:
+        return ""
+    if use_tools and utilities.web_on() and general_ask.needs_today(body.question):
+        return ""
+    return QUESTIONS if use_tools or body.notes_only else TOPICS
+
+
+def is_taught(req, by_model: bool) -> bool:  # noqa: ANN001
+    """Whether a model answers this turn as a lesson, so no reader over the person's own rows takes it first."""
+    return by_model and bool(may_teach(req.body, req.skill, getattr(req, "use_tools", False))) and general_ask.is_lesson(req.question or "")
+
+
+def is_one_lesson(req, parts: list[str], by_model: bool) -> bool:  # noqa: ANN001
+    """Whether asks joined by "and" are one thing to teach. A part the app works out itself (a sum) stays its own."""
+    from tessellate.ai import utilities
+
+    return (
+        by_model and bool(may_teach(req.body, req.skill, getattr(req, "use_tools", False)))
+        and general_ask.is_general(req.question or "") and not any(utilities.kind_of(part) for part in parts)
+    )
+
+
+def no_count(question: str, teaches: str, detected: str, stats) -> tuple:  # noqa: ANN001
+    """What the app worked out for the turn, without a reading of the person's own rows where a lesson was asked ("plan a
+    three day trip to Rome" was answered with today's reminders)."""
+    if teaches and stats is not None and detected != intent.UTILITY and general_ask.is_lesson(question):
+        return detected, None
+    return detected, stats
+
+
+def made_by_model(question: str, detected: str, stats) -> tuple:  # noqa: ANN001
+    """The kind of turn "write me a poem" or "translate this" is with a model to make it: the model's own, unless it is
+    about the person."""
+    from tessellate.ai import utilities
+    from tessellate.api import chat_turn
+
+    if detected != intent.SMALLTALK or utilities.kind_of(question) not in ("translate", "generate") or not chat_turn.model_may_run():
+        return detected, stats
+    return (intent.NOTES if general_ask.is_personal(question) else intent.GENERAL), stats
+
+
+def sent_on(body):  # noqa: ANN001, ANN201
+    """The turn with "..., from general knowledge" read as the choice it is: asked of the model, whatever answers by default."""
+    asked = general_ask.sent_on(body.question)
+    return body.model_copy(update={"question": asked, "answer_from": SENT_ON}) if asked else body
+
+
+#: `answer_from` of such a turn. Not "notes", so a model answers it.
+SENT_ON = "knowledge"
+
+
+def offer(req) -> list[dict]:  # noqa: ANN001
+    """The one press under a miss in From your notes: the same question, asked of the model."""
+    if req.body.answer_from != "notes" or req.body.peek or not req.ollama.is_running() or not relevance.is_open(req.question or ""):
+        return []
+    return [{"type": "offer", "offer": {"kind": "ask", "label": "", "asks": [general_ask.offered(req.question)]}}]
 
 
 def asked_before(body) -> list[dict]:  # noqa: ANN001
@@ -117,11 +217,60 @@ def noted(req, prepared: dict) -> frozenset[int]:  # noqa: ANN001
     return prepared["noted"]
 
 
-def taught(kind: str, events) -> Iterator[dict]:  # noqa: ANN001
-    """The model's events, then the app's one line saying a general answer is not from the notes."""
-    said = False
+def taught(kind: str, events, question: str = "") -> Iterator[dict]:  # noqa: ANN001
+    """The model's events, then the app's one line saying a general answer is not from the notes. None under an answer
+    that only says nothing was found, which claims no knowledge, nor under the app's own line for a model that failed. A
+    claim to have saved something gets the agent's heads-up in its place."""
+    said: list[str] = []
+    failed = False
     for event in events:
-        said = said or bool(event.get("type") == "answer" and str(event.get("delta") or "").strip())
+        failed = failed or bool(event.get("offline"))
+        if event.get("type") == "answer":
+            said.append(str(event.get("delta") or ""))
         yield event
-    if kind == intent.GENERAL and said:
-        yield {"type": "answer", "delta": f"\n\n{general_ask.NOT_FROM_NOTES}"}
+    text = "".join(said).strip()
+    if kind != intent.GENERAL or not text or failed:
+        return
+    if notice := agent.claim_notice(text, agent.unsupported_claims(text, set())):
+        yield from notice  # "I created a note titled Jokes", from a turn that has no tools
+    elif not fact_check.says_nothing_found(text, question):
+        yield {"type": "answer", "delta": f"\n\n{general_ask.mark_for(question)}"}
+
+
+_OF_A_NOTE = re.compile(r"\b(?:your|the) (?:\w+ )?notes?\b|\byou (?:wrote|noted|said|saved)\b", re.IGNORECASE)
+
+
+def claims_a_note(text: str, unbacked: list[str]) -> bool:
+    """Whether a sentence that speaks for the notes holds something none of them does."""
+    return any(_OF_A_NOTE.search(s) and any(claim in s for claim in unbacked) for s in SENTENCE_GAP.split(text))
+
+
+def is_made_up(req, prepared: dict, answer: str) -> bool:  # noqa: ANN001
+    """Whether the answer gives a fact about the person that no note sent, and nothing said before, holds."""
+    if req.images_raw or req.image_context:
+        return False
+    read = [str(n.get("content") or "") for n in [*prepared["notes"], *(prepared.get("model_notes") or [])]]
+    said = [str(m.get("content") or "") for m in req.history or []]
+    return own_facts.made_up(req.question or "", answer, read + said, user_now(deps.get_config()).date())
+
+
+def _went_past(text: str, question: str, notes: list[dict]) -> str:
+    """The mark for an answer said beside `notes`: "" when each of its sentences is mostly the notes' or the question's words."""
+    held = general_ask.subject_stems(" ".join([question, *(str(n.get("content") or "") for n in notes)]))
+    own = [stems for s in SENTENCE_GAP.split(text) if s.strip() and (stems := general_ask.subject_stems(s))]
+    past = [stems for stems in own if len(stems) >= 3 and len(stems & held) * 2 < len(stems)]
+    if not past:
+        return ""
+    return general_ask.PARTLY if notes and len(past) < len(own) else general_ask.mark_for(question)
+
+
+def own_mark(req, prepared: dict, t) -> str:  # noqa: ANN001
+    """The line under a model's answer to a question anyone could answer, when notes or tools were at hand and it went
+    past them; "" when they hold it all, when a note is made to say what it does not (the check's own line says that),
+    and for any other turn."""
+    if t.conversational or not relevance.goes_past(req.question or "", prepared["notes"]) or prepared["stats"] is not None or "tool" in t.sent_kinds:
+        return ""
+    text = t.answer_text.strip()
+    if not text or fact_check.says_nothing_found(text, req.question or ""):
+        return ""
+    return _went_past(text, req.question or "", prepared["notes"])

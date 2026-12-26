@@ -400,6 +400,8 @@ def _small_talk_events(req: _StreamRequest, prepared: dict, ollama_running: bool
     helped = _help_events(req, prepared, ollama_running)
     if helped is not None:
         return helped
+    if _composed(req, ollama_running) and prepared["intent"] == intent.GENERAL:
+        return [{"type": "answer", "delta": librarian.NOTES_ONLY_CHOSEN}, *chat_general.offer(req)]
     if _composed(req, ollama_running):
         #: The app answers small talk itself when the answer is composed (the
         #: Ask box's From your notes, or no model): "what can you do" or
@@ -407,7 +409,7 @@ def _small_talk_events(req: _StreamRequest, prepared: dict, ollama_running: bool
         return [{"type": "answer", "delta": _social_reply(req, prepared)}, *_ping_offer(req, prepared), *_persona_asks(req, prepared), *chat_service_walk.greeting_events(req)]
     #: A question about what Atlas can do is not small talk: with a model
     #: up it goes to the model with the app's own line (decision 75).
-    if req.body.notes_only and not _asks_capability(req, prepared):
+    if req.body.notes_only and prepared["intent"] != intent.GENERAL and not _asks_capability(req, prepared):
         # The Notes tab's Ask box has one job (§35A). A greeting is the one
         # input it has nothing to do with, so it says what it is for rather
         # than spending a model round chatting back.
@@ -519,7 +521,7 @@ def _no_notes_events(req: _StreamRequest, ollama_running: bool, prepared: dict) 
         return nearest
     if not ollama_running and not req.images_raw and composer_unplaced.unplaced(req.question or ""):
         return _unplaced_events(req)
-    return _no_notes_answer(req, ollama_running, prepared) + _web_chip(req)
+    return _no_notes_answer(req, ollama_running, prepared) + (chat_general.offer(req) or _web_chip(req))
 
 
 def _no_notes_answer(req: _StreamRequest, ollama_running: bool, prepared: dict) -> list:

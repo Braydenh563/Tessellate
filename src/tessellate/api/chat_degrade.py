@@ -15,7 +15,7 @@ from __future__ import annotations
 import re
 from collections.abc import Iterator
 
-from tessellate.ai import librarian, source_check, validate
+from tessellate.ai import librarian, own_facts, relevance, source_check, validate
 from tessellate.api.chat_said import MODEL_STOPPED_NOTE, MODEL_UNBACKED_NOTE
 
 _SENTENCE = re.compile(r"(?<=[.?!])\s+")
@@ -37,6 +37,13 @@ def falls_back(text: str, prepared: dict, question: str, messages: list[dict]) -
     the notes back. `messages` is the prompt the model read, for its clock."""
     if not prepared.get("fallback_text"):
         return False
+    #: A question anyone could answer is not answered worse for going past the notes; `chat_general.own_mark` says it did.
+    if text.strip() and relevance.goes_past(question, prepared.get("notes") or []):
+        return False
+    #: A fact of the person's that no note gives is made up even where its figures are backed (today's date is in the prompt).
+    read = [str(m.get("content") or "") for m in [*(prepared.get("notes") or []), *messages[1:-1]]]
+    if own_facts.made_up(question, text, read, own_facts.day_of(messages)):
+        return True
     return not text.strip() or _unbacked_throughout(text, prepared, question, source_check.prompt_clock(messages))
 
 

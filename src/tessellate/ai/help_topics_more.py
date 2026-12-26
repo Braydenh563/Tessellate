@@ -1395,8 +1395,8 @@ MORE_TOPICS.append({
     "badge": {"label": "Chat", "tab": "chat"},
     "body": (
         "Say what you want the way you would to a person.\n"
-        "## With a model\n- \"teach me the quadratic equation\" is taught from what the model knows, and a line under it says so.\n"
-        "- What is about you or your notes comes from your notes.\n- \"show me an example\" is an example of the answer before it.\n"
+        "## With a model\n- Ask anything: a lesson, a poem, code, advice. What the model knows answers it, in Chat, Ask and Agent, and a line under it says so.\n"
+        "- What is about you or your notes comes from your notes.\n- With From your notes chosen, a miss offers the same question from general knowledge.\n- \"show me an example\" is an example of the answer before it.\n"
         "## Save and plan\n- \"jot this down: ...\", \"note to self: ...\" or \"save this as a note: ...\" makes a note.\n"
         "- Line breaks are kept; \"remember that I am allergic to nuts\" goes to What it remembers.\n"
         "- \"schedule lunch with Priya on Thursday at 1pm\" adds an event.\n"

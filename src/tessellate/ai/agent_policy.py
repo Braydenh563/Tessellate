@@ -14,7 +14,7 @@ import re
 from typing import NamedTuple
 from urllib.parse import urlsplit
 
-from tessellate.ai import fence, memory, source_check, tools
+from tessellate.ai import fence, librarian, memory, own_facts, source_check, tools
 from tessellate.ai.model_manager import SMALL_MODEL_PARAMS_B, parameter_count
 from tessellate.search.snippet import clip_words
 
@@ -156,11 +156,16 @@ TURN_ROW_WRAP_UP = "Answered from what was found"
 ROW_ICON = re.compile(r"^(?:ph:[\w-]+|\u21a9\ufe0e)\s+")
 
 
-def _check_sources(answer: str, messages: list[dict], wanted: bool):
+def _check_sources(answer: str, messages: list[dict], wanted: bool, asked: str = ""):
     """H2: flag a number or a name the answer states that nothing this turn
     read contains (`source_check`). Only after a tool ran, so the answer is
     meant to be from the notebook, and only on an ordinary chat turn: a
-    skill step's prose is checked by the run's own verify block."""
+    skill step's prose is checked by the run's own verify block. A fact about
+    the person that nothing read holds (`asked`, `own_facts`) is taken out,
+    not warned about, whether or not a tool ran."""
+    if asked and own_facts.made_up(asked, answer, own_facts.from_messages(messages, asked), own_facts.day_of(messages)):
+        yield {"type": "answer_final", "text": librarian.NO_RESULTS_MESSAGE}
+        return
     if not wanted or not answer.strip():
         return
     claims = source_check.unbacked_claims(answer, source_check.sources_from_messages(messages))

@@ -27,7 +27,7 @@ from tessellate.repo import memberships
 from tessellate.api.chat_attach import _MEDIA_REF, _files_on, _note_dates, _time_words
 from tessellate.api.chat_request import ChatRequest
 from tessellate.api.chat_pool import _Found, _NoteCtx, _composer_reads, _document_row, _glossary, _holds_read_text, _in_window, _keep_window, _note_content, _records_beside, _slips_put_right, _whole_pool, _widened, _with_each_side, _with_holders, _with_neighbours, _with_records
-from tessellate.api import chat_pinned, chat_turn
+from tessellate.api import chat_general, chat_pinned, chat_turn
 from tessellate.api.chat_turn import _meaning_loading, _social_line
 
 
@@ -161,7 +161,7 @@ def _computed_answer(session: Session, question: str, detected: str, as_of, atta
         return intent.NOTES, stats
     stats = notebook_stats.answer_chat(question, session, as_of, user_now(deps.get_config())) if detected == intent.NOTES else None
     if detected == intent.UTILITY:
-        detected, stats = _cs()._worked_out(question)
+        detected, stats = chat_general.made_by_model(question, *_cs()._worked_out(question))
     if stats is None and as_of is None and not attached:
         stats = _from_records(question, session)
     return detected, stats

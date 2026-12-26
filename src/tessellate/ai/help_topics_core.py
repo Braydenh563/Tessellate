@@ -680,7 +680,7 @@ HELP_TOPICS: list[dict] = [
             "- A search with a note's words, or a page you did not name, asks first and shows it.\n"
             "## Where it works\n- In Agent mode the assistant looks things up when asked.\n"
             "- A Chat question your notes miss is answered from pages found, each line cited by address.\n"
-            "- Ask, and Chat's Ask mode, answer from your notes only; the Web panel still searches by hand.\n"
+            "- Ask, and Chat's Ask mode, never search the web; the Web panel still searches by hand.\n"
             "- Pages sit in the Web results fold: a title reads one as text, the arrow opens it outside.\n"
             "- Paste a link and ask to read it: with no model you get main points, terms and sections.\n"
             "- With web search off you are told and given the setting.\n"

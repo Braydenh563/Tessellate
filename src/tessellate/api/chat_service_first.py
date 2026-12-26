@@ -105,7 +105,7 @@ def _plain_events(req: _StreamRequest, prepared: dict, ollama_running: bool) -> 
         yield from own
         return
     yield from _pre_answer_events(req, prepared)
-    yield from chat_general.taught(prepared["intent"], _model_stream_events(req, prepared, messages))
+    yield from chat_general.taught(prepared["intent"], _model_stream_events(req, prepared, messages), req.question or "")
 
 
 def _pre_answer_events(req: _StreamRequest, prepared: dict) -> list[dict]:
@@ -580,20 +580,26 @@ def _exact_note_events(req: _StreamRequest, notes: list) -> list[dict]:
     return [{"type": "answer", "delta": result["text"]}, _composed_grounding_event(req, result)]
 
 
+def _reads_rows(req: _StreamRequest, prepared: dict, by_model: bool) -> bool:
+    """Whether the turn may be answered from a read tool's rows. An act is the act's own (`_first_events`), except a
+    read said as one ("list my work notes") with a model up to say it: that is facts too. A lesson or a thing to make is
+    not: "plan a three day trip to Rome" is not the days ahead."""
+    if prepared["stats"] is not None or req.skill or chat_general.is_taught(req, by_model):
+        return False
+    return prepared["intent"] != intent.ACT or (by_model and not _asks_change(req.question or ""))
+
+
 def _note_tool_read(req: _StreamRequest, prepared: dict, t: _Turn) -> None:
     """A read tool's answer (decision 59) is the whole notebook's, so the
     notes retrieval found are not its sources. Read with a model up too: a
     list is exact data, like a count, and the model is handed it as facts to
     say (`_fact_events`, decision 75) rather than reading the notes and
     miscounting (a 1.5B model said "two reminders" when there were three,
-    2026-10-12). Not for a skill, whose steps read their own way.
-
-    An act is the act's own (`_first_events`), except a read said as one
-    ("list my work notes") with a model up to say it: that is facts too."""
-    reads = prepared["intent"] != intent.ACT or (t.ollama_running and not t.composed and not _asks_change(req.question or ""))
-    if prepared["stats"] is None and reads and not req.skill:
+    2026-10-12). Not for a skill, whose steps read their own way."""
+    by_model = t.ollama_running and not t.composed
+    if _reads_rows(req, prepared, by_model):
         prepared["tool_read"] = _tool_read_events(req, prepared["notes"]) or _find_act_facts(req, prepared, _act_planned_events)
-        if not prepared["tool_read"] and t.ollama_running and not t.composed and prepared["intent"] != intent.ACT:
+        if not prepared["tool_read"] and by_model and prepared["intent"] != intent.ACT:
             #: A figure or a tick the notes settle (a sum, a day, "did I"):
             #: the engine's own, handed to the model as facts too, so the
             #: answer is the same with a model on and off (second eye F6).

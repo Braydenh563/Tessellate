@@ -1200,7 +1200,7 @@ def _wrap_up_round(
         logging.getLogger("tessellate.agent").info("wrap-up round failed: %s", exc)
     if card.drawn:
         yield from card.end_round(TURN_ROW_WRAP_UP)
-    yield from _check_sources(wrapped, state.messages, show_plan)
+    yield from _check_sources(wrapped, state.messages, show_plan, state.asked if show_plan and not state.did_write else "")
     if waiting := turn_claims.waiting_answer(state, wrapped):
         yield {"type": "answer_final", "text": waiting}
         return waiting
