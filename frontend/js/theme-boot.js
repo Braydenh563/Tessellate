@@ -99,8 +99,8 @@ const LOOK = {
   //: "Show new looks" is on in Settings, and always while it is the one in use.
   fresh: {
     palette: (id) => LOOK.lazy.test(id) && id !== "own",
-    theme: (id) => ["ice", "smoke", "dew", "opal"].includes(id),
-    scene: (id) => ["islands", "city", "spiral", "ocean"].includes(id),
+    theme: (id) => /^(ice|smoke|dew|opal)$/.test(id),
+    scene: (id) => /^(islands|city|spiral|ocean)$/.test(id),
   },
   offered: (kind, id, worn) => id === worn || !LOOK.fresh[kind](id) || prefs.get("looks-new", null) === "on",
   wear(palette, css) {

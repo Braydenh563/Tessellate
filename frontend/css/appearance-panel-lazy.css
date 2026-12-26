@@ -324,9 +324,6 @@
   clip-path: inset(50%);
   white-space: nowrap;
 }
-#appearance-panel .fold-help-wrap > .fold-echo[open]:not(:has(> summary:focus-visible)) > :nth-child(2 of :not(.help-body)) {
-  padding-inline-end: var(--control-h-lg);
-}
 #appearance-panel .setting-check:not(.tool-picker > *) {
   grid-template-columns: minmax(0, max-content) auto minmax(min-content, 1fr) auto;
   column-gap: var(--space-2);

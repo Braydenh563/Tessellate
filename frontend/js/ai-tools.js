@@ -762,8 +762,7 @@ function applyRestoredLook() {
   renderBrandLogo();
   if (bgArtOn()) startBgArt();
   //: The companion too, your own character's parts with it (L-general-8500).
-  const buddy = document.getElementById("nm-buddy");
-  if (buddy) delete buddy.dataset.seed;
+  delete document.getElementById("nm-buddy")?.dataset.seed;
   window.nameMarkBuddyCustomReset?.();
   window.syncNameMarkBuddy?.();
 }

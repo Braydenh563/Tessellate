@@ -1002,10 +1002,9 @@ function activeThemePreset() {
 
 //: The themes to choose from: one is new when its palette is, or by its own name.
 function offeredThemes() {
-  const palette = (name) => THEME_PRESETS[name].values.palette || "default";
-  return Object.keys(THEME_PRESETS).filter(
-    (name) => LOOK.offered("palette", palette(name), themeValue("palette")) && LOOK.offered("theme", name, activeThemePreset()),
-  );
+  const { offered } = LOOK;
+  return Object.keys(THEME_PRESETS).filter((name) =>
+    offered("theme", name, activeThemePreset()) && offered("palette", THEME_PRESETS[name].values.palette || "default", themeValue("palette")));
 }
 
 // What the selected theme says about one setting, or undefined.
