@@ -8,7 +8,7 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 
 | Plan | Plan file open | LEDGER open | LEDGER partly | Owner calls | Needs hardware | Total for the session |
 | --- | --- | --- | --- | --- | --- | --- |
-| graph | 0 | 3 | 1 | 0 | 6 | 4 |
+| graph | 0 | 4 | 1 | 0 | 6 | 5 |
 | chat | 0 | 33 | 2 | 1 | 15 | 35 |
 | whiteboard | 0 | 2 | 0 | 1 | 2 | 2 |
 | documents | 0 | 4 | 0 | 0 | 2 | 4 |
@@ -17,7 +17,7 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | timeline | 0 | 4 | 0 | 0 | 1 | 4 |
 | world-class | 0 | 40 | 0 | 0 | 9 | 40 |
 | general | 0 | 89 | 1 | 6 | 17 | 90 |
-| all | 0 | 221 | 4 | 8 | 66 | 225 |
+| all | 0 | 222 | 4 | 8 | 66 | 226 |
 
 ## Dispatch
 
@@ -57,6 +57,7 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-graph-2803** `graph` open, L: A 3D notes view: Galaxy (hubs near the centre, notes on orbits by links or age, dust rings, a night sky) and Brain (notes on a point-cloud brain), drag to orbit, wheel to zoom, click to read, search, hovering a note lights all its links with a small card, a tour; WebGL without a library, offline, still under reduced motion and Lite, a fallback without WebGL; the same scene as a screensaver. From owner 2026-12-24, four pictures of a reel.
 - [ ] **L-graph-6400** `graph` open, S: The Tree still pans at 1280x800 with 75 notes: fold the minimap to its button when the tree would fit whole without its column, then fit. From w-look-1226. Evidence: 75 notes in 7 categories at 1280x800: k 0.5, 25 notes off the map, top -136; the minimap's column costs 186 of 1262px (gcFitInsets, graph-canvas-motion.js; plan, graph-tree-wrap.js:25). At 1366x768 it fits whole since 2026-12-26
 - [ ] **L-graph-6500** `graph` open, S: Graph: the glass on the top dock looks wrong. From owner-1226 audit. Evidence: Graph top dock glass reported wrong 2026-12-26; not measured; INBOX 1926 N8 covers the edges only (02-chat-graph.css)
+- [ ] **L-graph-8550** `graph` open, M: Graph at 1920 stutters while its dots settle with a large notebook. From w-ownerspots-1226, L-general-6556 run, 2026-12-26; for hub A. Evidence: Headless Chromium 1920x1080, about 3,000 notes, 4 s settle after opening Graph: 13 to 14 long tasks, worst 124 to 141 ms, p95 frame 50 to 83 ms (3 of 4 runs, both themes; the fourth: 1, 72 ms). 1366x768 and 390x844 settle: 0 long tasks, max 17 to 33 ms. Drag: at most 1 long task, worst 89 ms. No GPU: confirm on real hardware
 
 ## chat
 - [ ] **L-general-3110** `chat` open, L: Chat and the Guide look alike and each refuses the other's question (what is on Friday, which model): one box that says which it used, the Guide sheet kept as a list of topics. From audit-b1-1222. Owner, 2026-12-22: go with the recommendation (yes, one box that says which it used).
@@ -189,7 +190,7 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-general-6551** `general` open, L: Things nobody asked for: ideas from the free-roam agents, each built whole or not at all. From owner, 2026-12-26. Evidence: Owner: 'even do things I hadnt even said or thought of. you opus and sonnet often catch issues and things that werent explored before'. Goes with L-general-6367. An idea counts when it makes something the app already does quicker, clearer or joined to the rest; it is built with its Guide topic, test and phone layout, and it adds no button to a busy bar. Nothing is removed or renamed without the owner. The owner gets a short list with pictures and can say no to any.
 - [ ] **L-general-6552** `general` open, L: Reliability round: the app is trusted with a professional's notes. From owner, 2026-12-26. Evidence: Owner, 2026-12-22: 'sooo reliable that I have no issues or qualms using it properly and professionally'. Kill it in the middle of a write, fill the disk, pull the network, run it for a day, open it twice, restore every backup, move an old notebook forward, 20,000 notes; every failure says what happened and loses no words. Each case leaves a test.
 - [ ] **L-general-6554** `general` open, M: Contacts and bookmarks: the side panel is mostly blank. From owner's messages of 2026-12-22 to 26, checked by hub 13's agent 2026-12-26. Evidence: messages 33, 47, 119: 1440x900, two contacts, the detail ends near y 560 in a panel that runs to y 840; frontend/css/inbox-lazy.css:505; fill it (mentions, timeline) or size it to its content
-- [ ] **L-general-6556** `general` open, M: Fifteen or so of the owner's reports rest on notes, not on a run: drive each. From owner's messages of 2026-12-22 to 26, checked by hub 13's agent 2026-12-26. Evidence: messages 114 (foot of the graph note popup), 115 (board View menu over an open sidebar), 153 (skeletons in About), 131, 132, 167 (screensaver motion), 161, 162, 171 to 174, 176 (dot lag): drive each in the running app; a fault becomes a row
+- [ ] **L-general-6556** `general` open, M: Fifteen or so of the owner's reports rest on notes, not on a run: drive each. From owner's messages of 2026-12-22 to 26, checked by hub 13's agent 2026-12-26. Evidence: messages 114 (foot of the graph note popup), 115 (board View menu over an open sidebar), 153 (skeletons in About), 131, 132, 167 (screensaver motion), 161, 162, 171 to 174, 176 (dot lag): drive each in the running app; a fault becomes a row Driven 2026-12-26, headless: 114 graph popup foot passes (dock ends 1 px inside the popup; 1366, 1440, 1920, 390, light and dark); 115 board View menu over an open sidebar passes (0 of 435 points covered; 1366, 1440, 1920, 900; not at 390); 153 About at 1366 to 1920 and 390 has no skeleton left, facts show dashes until read, data folder tile grows 22 to 45 px; lag (161, 162, 171 to 174, 176) measured, one fault, its own row for hub A. Still open: 131, 132, 167, whose words are not in the repo (the travel test, 72 pass, is the only check).
 
 ## Owner calls
 
