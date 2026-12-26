@@ -33,7 +33,7 @@ from tessellate.core.database import (
 from tessellate.entry import folder_files, folder_rest
 from tessellate.entry.import_spaces import place_in
 from tessellate.entry.rows import _restore, _row, day_of
-from tessellate.repo import bookmarks, contacts, goals
+from tessellate.repo import bookmarks, contact_relations, contacts, goals
 
 _LINK = ("url", "title", "note", "group_name", "tags")
 _CONTACT = ("name", "description", "details", "fields", "birthday")
@@ -63,12 +63,44 @@ def _contact_words(session, row) -> str:  # noqa: ANN001
     lines = [f"- {d.get('label') or str(d.get('kind')).capitalize()}: {d.get('value')}" for d in details_of(row)]
     lines += [f"- {f.get('label')}: {f.get('value')}" for f in folder_rest.dict_list(row.fields)]
     lines += [f"- Birthday: {row.birthday}"] if row.birthday else []
+    lines += [f"- {contact_relations.KINDS[kind][0]}: {other.name}" for other, kind in _links_of(session, row.id)]
     log = [f"- {item.at:%Y-%m-%d}: {item.text}" for item in log_of(session, row.id)]
     return "\n\n".join(part for part in (row.description, "\n".join(lines), "\n".join(log)) if part)
 
 
 def _goal_words(session, row) -> str:  # noqa: ANN001
     return "\n".join(f"- [{'x' if item.done_at else ' '}] {item.text}" for item in goals.items_of(session, row.id))
+
+
+def _links_of(session, contact_id: int) -> list[tuple[Contact, str]]:  # noqa: ANN001
+    """(the other contact, what it is to this one) for each link; a private one's name is never read out."""
+    out = []
+    for row in contact_relations.of(session, contact_id):
+        other_id, kind = contact_relations.read_from(row, contact_id)
+        other = session.get(Contact, other_id)
+        if other is not None and not other.is_private and kind in contact_relations.KINDS:
+            out.append((other, kind))
+    return out
+
+
+def _links_lost(copy, row, here: int) -> list[tuple[Contact, str]]:  # noqa: ANN001
+    """The backup's links these two no longer have; one said otherwise since is the newer word and stands."""
+    lost = []
+    for other, kind in _links_of(copy.then, row.id):
+        there = copy.contact_here(other)
+        if there is None or contact_relations.between(copy.now, here, there) is None:
+            lost.append((other, kind))
+    return lost
+
+
+def link_again(copy, items: list) -> None:  # noqa: ANN001
+    """The links of the contacts brought back, once all of them are here; each notes what it made, for the undo."""
+    for item in items:
+        made = item.more.setdefault("relations", [])
+        for other, kind in _links_lost(copy, item.row, item.here):
+            one, two = copy.now.get(Contact, item.here), copy.now.get(Contact, copy.contact_here(other) or 0)
+            if two is not None and not (one.is_private or two.is_private):
+                made.append(contact_relations.link(copy.now, one, two, kind).id)
 
 
 def log_of(session, contact_id: int) -> list[ContactInteraction]:  # noqa: ANN001
@@ -90,7 +122,8 @@ def _reminder_differs(copy, row, live) -> bool:  # noqa: ANN001
 
 def _contact_differs(copy, row, live) -> bool:  # noqa: ANN001
     plain = [name for name in _CONTACT if name != "details"]
-    return any(getattr(row, name) != getattr(live, name) for name in plain) or details_of(row) != details_of(live) or bool(_log_lost(copy, row, live.id))
+    same = not (any(getattr(row, name) != getattr(live, name) for name in plain) or details_of(row) != details_of(live))
+    return not same or bool(_log_lost(copy, row, live.id) or _links_lost(copy, row, live.id))
 
 
 def _log_lost(copy, row, here: int) -> list[ContactInteraction]:  # noqa: ANN001

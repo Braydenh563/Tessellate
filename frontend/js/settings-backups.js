@@ -113,6 +113,8 @@
   async function takeOut(one) {
     const { kind, id, why, version, files: came } = one;
     const at = ROUTE[kind];
+    //: The links it brought first: one may be to a contact an earlier take-out has already removed, with them.
+    for (const link of one.relations || []) await everywhere(`/${at}/${id}/relations/${link}`, "DELETE").catch(() => {});
     if (why !== "changed") return everywhere(`/${at}/${id}${kind === "contact" ? "?unmade=true" : ""}`, "DELETE");
     if (one.was) return oldWords(one, at);
     for (const file of came) await everywhere(`/files/${file}`, "DELETE");
