@@ -486,6 +486,16 @@ def _labelled_vectors(
     return _Labelled(names=names, rows=rows, private=private)
 
 
+def _labelled_and_vector(session: Session, content: str, embeddings: EmbeddingService, exclude_entry_id: int | None, labelled: _Labelled | None):
+    """The labelled vectors and the note's own, or None when either is missing."""
+    if labelled is None:
+        labelled = _labelled_vectors(session, embeddings, exclude_entry_id)
+    if labelled is None or not labelled.names:
+        return None
+    note_vector = embeddings.embed_text(content)
+    return None if note_vector is None else (labelled, note_vector)
+
+
 def _best_centroid_match(
     session: Session,
     content: str,
@@ -500,13 +510,10 @@ def _best_centroid_match(
     `excluded` are the categories the person has corrected notes like this
     one away from (`learning.excluded_categories`, WORLD_CLASS_PLAN I7):
     never the answer, however close."""
-    if labelled is None:
-        labelled = _labelled_vectors(session, embeddings, exclude_entry_id)
-    if labelled is None or not labelled.names:
+    ready = _labelled_and_vector(session, content, embeddings, exclude_entry_id, labelled)
+    if ready is None:
         return None
-    note_vector = embeddings.embed_text(content)
-    if note_vector is None:
-        return None
+    labelled, note_vector = ready
 
     import numpy as np
 
@@ -569,13 +576,10 @@ def _knn_match(
     a split vote is the case where asking the model is worth its cost.
     `excluded` categories have no vote (see `_best_centroid_match`).
     """
-    if labelled is None:
-        labelled = _labelled_vectors(session, embeddings, exclude_entry_id)
-    if labelled is None or not labelled.names:
+    ready = _labelled_and_vector(session, content, embeddings, exclude_entry_id, labelled)
+    if ready is None:
         return None
-    note_vector = embeddings.embed_text(content)
-    if note_vector is None:
-        return None
+    labelled, note_vector = ready
     scored = _knn_scored(note_vector, labelled, excluded)
     if not scored or scored[0][0] < KNN_MIN_SIMILARITY:
         return None

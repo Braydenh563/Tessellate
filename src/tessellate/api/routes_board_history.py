@@ -466,19 +466,25 @@ def delete_snapshot(snapshot_id: int, board_id: int, db: Session = Depends(get_s
     db.commit()
 
 
-@router.get("/history/{event_id}")
-def board_at(event_id: int, board_id: int | None = None, db: Session = Depends(get_session)) -> dict:
-    """Every item on the board as it was straight after `event_id`."""
+def _board_at_event(db: Session, board_id: int | None, event_id: int, undone: str) -> tuple:
+    """The board, its rows now and its states just after `event_id`; 410, saying
+    what cannot be done, past what the history keeps in full."""
     board_id = _board_param(board_id)
     _require_board(db, board_id)
     current = _current_rows(db, board_id)
-    logs = _board_events(db, board_id, current)
-    states, known = _states_at(board_id, current, logs, event_id)
+    states, known = _states_at(board_id, current, _board_events(db, board_id, current), event_id)
     if not known:
         raise HTTPException(
             status_code=410,
-            detail="That moment is older than the board's history keeps in full, so it cannot be shown.",
+            detail=f"That moment is older than the board's history keeps in full, so it cannot be {undone}.",
         )
+    return board_id, current, states
+
+
+@router.get("/history/{event_id}")
+def board_at(event_id: int, board_id: int | None = None, db: Session = Depends(get_session)) -> dict:
+    """Every item on the board as it was straight after `event_id`."""
+    board_id, current, states = _board_at_event(db, board_id, event_id, "shown")
     out = {"nodes": [], "sketches": [], "objects": [], "event_id": event_id}
     for key, state in sorted(states.items()):
         kind = key.split(":")[0]
@@ -653,16 +659,7 @@ def restore_board(
     at the new ones), rows that changed are written back; each with its own
     event, in one transaction. A card whose note is gone is left out, and so
     is a connector with an end that is."""
-    board_id = _board_param(board_id)
-    _require_board(db, board_id)
-    current = _current_rows(db, board_id)
-    logs = _board_events(db, board_id, current)
-    states, known = _states_at(board_id, current, logs, event_id)
-    if not known:
-        raise HTTPException(
-            status_code=410,
-            detail="That moment is older than the board's history keeps in full, so it cannot be put back.",
-        )
+    board_id, current, states = _board_at_event(db, board_id, event_id, "put back")
     scope = set(body.keys) if body.keys is not None else set(states) | set(current)
     counts = _put_to(db, board_id, scope, current, states, f"board put back to event {event_id}", {"event_id": event_id})
     db.commit()

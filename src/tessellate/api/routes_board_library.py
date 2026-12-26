@@ -627,10 +627,8 @@ def _item_or_404(db: Session, item_id: int) -> BoardLibraryItem:
     return row
 
 
-@router.put("/board-library/{item_id}")
-@events.writes("library_item", "edited")
-def update_library_item(item_id: int, body: LibraryItemUpdate, db: Session = Depends(get_session)) -> dict:
-    row = _item_or_404(db, item_id)
+def _set_item_fields(row, body) -> dict:
+    """Set the name, tags and favourite `body` carries; what they were before."""
     before = {"name": row.name, "tags": row.tags, "favourite": row.favourite, "version": row.version}
     if body.name is not None:
         row.name = body.name.strip()[:MAX_NAME]
@@ -638,6 +636,14 @@ def update_library_item(item_id: int, body: LibraryItemUpdate, db: Session = Dep
         row.tags = _clean_tags(body.tags)
     if body.favourite is not None:
         row.favourite = body.favourite
+    return before
+
+
+@router.put("/board-library/{item_id}")
+@events.writes("library_item", "edited")
+def update_library_item(item_id: int, body: LibraryItemUpdate, db: Session = Depends(get_session)) -> dict:
+    row = _item_or_404(db, item_id)
+    before = _set_item_fields(row, body)
     if body.library_id is not None:
         row.library_id = _library_or_404(db, body.library_id).id
     if body.payload is not None:
