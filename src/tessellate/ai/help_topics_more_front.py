@@ -509,7 +509,7 @@ FRONT_TOPICS: list[dict] = [
             "## Embedding models\n- Choices run from MiniLM (smallest, fastest) and BGE Small (default) to Multilingual E5, BGE M3, Qwen3.\n"
             "## Model details\n- Each shows size, languages, context, licence and state: Comes with the app, Downloaded, Not downloaded, Files missing.\n- Your search model says In use once its files are here, and Chosen until then.\n"
             "- Use switches in one press. Other terms (EmbeddingGemma) mean a link instead.\n"
-            "- Each row's ⋮ has Use, Install or Reinstall, and Uninstall, not on the one in use.\n"
+            "- Each row's ⋯ has Use, Install or Reinstall, and Uninstall, not on the one in use.\n"
             "## Found on this computer\n- Found on this computer lists models already here (Hugging Face cache, Ollama, LM Studio).\n"
             "- Use appears where Tessellate can load one, and otherwise why not.\n"
             "## Fix weak results\n- Search index: Rebuild search index after an update or restore, or if search misses notes."
@@ -633,7 +633,8 @@ FRONT_TOPICS: list[dict] = [
             "- It times the server's part here, this page's first paint, and sends nothing out.\n"
             "- The palette's Health goes straight there.\n"
             "## The start check\n- Each start the app quick-checks the notebook file.\n"
-            "- A failure points to the newest backup in Settings, Import & export."
+            "- A damaged search index is made again from your notes, and one line says so.\n"
+            "- Any other failure points to the newest backup in Settings, Import & export."
         ),
         "badge": {"label": "About", "section": "about"},
     },
@@ -724,7 +725,7 @@ FRONT_TOPICS: list[dict] = [
             "## What it is for\n- It also lists what comes with the app. None is needed to write, search, tag or organise.\n"
             "- Each switches on a feature that is otherwise off, downloaded from PyPI to this computer.\n"
             "- Bundles (Documents, Vision, AI, Voice, Desktop, Code, Languages) group what one kind of work needs.\n"
-            "- A bundle's Install fetches what is missing; its ⋮ reinstalls or removes them all.\n"
+            "- A bundle's Install fetches what is missing; its ⋯ reinstalls or removes them all.\n"
             "- The built-in model runner is not built yet: llama-server already works, added in Settings, Models.\n"
             "- Dictation, embedding models and LanguageTool are under Models in Packages.\n"
             "## Install\n- Tick packages to install, reinstall or remove several, one after another; a failure stops no others.\n"
@@ -734,7 +735,7 @@ FRONT_TOPICS: list[dict] = [
             "- A feature lacking a package shows a notice with Install, which turns to Undo once pressed.\n"
             "- Its x hides it until that package changes.\n"
             "- A notice naming Settings, Packages (a feature is not installed) has an Open packages button.\n"
-            "## A package's row\n- An installed package's ⋮ has Reinstall and Remove; the row shows version and size.\n"
+            "## A package's row\n- An installed package's ⋯ has Reinstall and Remove; the row shows version and size.\n"
             "- Reinstall is for a feature that is on but broken; the packaged Desktop window has Reinstall only.\n"
             "- How an install went (and its log) is shown under the package it was about.\n"
             "- A package with no build for your computer says Not for this computer and has no tick."

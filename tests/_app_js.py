@@ -105,7 +105,7 @@ MOVED_OUT = {
     "answer-kit.js": ("answer-cite.js", "answer-ground.js", "answer-tools.js", "answer-foot.js",),
     "ai-tools.js": ("task-steps.js", "chat-tasks.js", "improve-panel.js", "diff-words.js", "feature-model-sheet.js", "gesture-kit.js", "answer-kit.js", "ai-tools-late.js",),
     "menus.js": ("gesture-kit.js", "entry-menu.js", "menus-help.js",),
-    "notes-list.js": ("notes-lazy.js", "notes-wire.js", "notes-sync.js", "notes-sidebar.js", "row-window.js", "notes-list-load.js", "notes-list-view.js", "notes-list-late.js", "notes-list-view-late.js",),
+    "notes-list.js": ("skeleton-memory.js", "notes-lazy.js", "notes-wire.js", "notes-sync.js", "notes-sidebar.js", "row-window.js", "notes-list-load.js", "notes-list-view.js", "notes-list-late.js", "notes-list-view-late.js",),
     "note-cards.js": ("map-preview.js", "entry-card.js", "note-cards-late.js",),
     "markdown.js": ("table-block.js", "board-embed.js"),
     "sheets-selects.js": ("sheets-selects-late.js", "personas-pane.js", "gesture-kit.js", "sidebar-resize.js", "chat-list.js"),
@@ -114,7 +114,7 @@ MOVED_OUT = {
     "library.js": ("library-contents-more.js", "library-contents.js", "library-link-groups.js", "library-selectbars.js", "library-doc-types.js", "library-log.js", "library-render.js", "library-cards.js", "library-create-skills.js", "library-skills-docs.js", "filed.js", "media-acts.js", "library-docs-images.js", "library-ocr-reads.js", "library-ocr-live.js", "library-ocr-regions.js", "library-ocr-text.js", "library-ocr-link.js", "library-ocr-correct.js", "library-ocr-actions.js", "library-ocr-pages.js", "library-ocr-workspace.js", "library-ocr-readers.js", "library-ocr-tools.js", "library-ocr-edit.js", "library-ocr-wire.js", "library-readings.js", "library-media-select.js", "documents-actions.js",),
     "editor.js": ("editor-inline-ai.js", "editor-selection-bar.js", "editor-boot.js", "pick-things.js"),
     "timeline.js": ("timeline-boot.js", "timeline-rows.js", "timeline-scrubber.js", "timeline-late.js",),
-    "selection.js": ("library-pick.js", "selection-popup.js"),
+    "selection.js": ("pick-row.js", "library-pick.js", "selection-popup.js"),
     "dashboard.js": ("dash-day.js", "dash-night.js", "dash-orphans.js", "app-features.js", "features-sheet.js", "dash-art.js", "dashboard-activity.js", "dashboard-focus.js", "dashboard-cards.js", "dashboard-widgets.js"),
     "navigation.js": ("load-failed.js", "navigation-scroll.js", "navigation-tabs.js", "page-outline.js", "page-ahead.js", "navigation-late.js",),
     "settings-panes.js": ("app-features.js", "settings-panes-late.js",),
@@ -140,7 +140,7 @@ MOVED_OUT = {
     "documents.js": ("documents-prose-check.js", "documents-complete.js", "documents-suggest-panel.js", "documents-commands.js", "documents-templates.js", "documents-cm-load.js", "documents-find-panel.js", "documents-tablemenu.js", "documents-preview.js", "documents-edit-keys.js", "documents-richpaste.js", "documents-block-ids.js", "documents-links-panels.js", "documents-save.js", "documents-scroll-status.js", "documents-toolbar.js", "documents-live-table.js", "documents-ai-edit.js", "documents-check-ai.js", "documents-file-kind.js", "documents-undo.js", "documents-surface.js", "documents-kept.js", "documents-md-actions.js", "documents-export-ops.js", "documents-wiring.js", "documents-focus.js", "documents-instruments.js", "documents-findings.js",),
     "documents-code.js": ("documents-code-check.js", "documents-code-css.js", "documents-code-emmet.js", "documents-code-tools.js", "documents-code-debug.js", "documents-code-run.js"),
     "documents-prose.js": ("documents-prose-grammar.js", "documents-prose-suggest.js", "documents-prose-fill.js"),
-    "graph.js": ("graph-layout.js", "graph-trace.js", "graph-render.js", "graph-search.js", "graph-popup.js", "graph-popup-more.js", "graph-popup-mentions.js", "graph-minimap.js", "graph-matrix.js", "graph-timeline.js", "graph-subway.js", "graph-tree-wrap.js"),
+    "graph.js": ("graph-layout.js", "graph-trace.js", "graph-render.js", "graph-search.js", "graph-popup.js", "graph-popup-more.js", "graph-popup-mentions.js", "graph-minimap.js", "graph-matrix.js", "graph-timeline.js", "graph-subway.js", "graph-tree-wrap.js", "graph-3d-shape.js", "graph-3d-paint.js", "graph-3d.js", "graph-3d-tour.js"),
     "graph-canvas.js": GRAPH_CANVAS_FILES[1:],
     "avatars.js": ("avatars-mood.js", "avatars-mark.js", "avatars-draw.js", "avatars-draw-body.js", "avatars-draw-face.js", "avatars-draw-held.js", "avatars-lines.js", "avatars-acts.js", "avatars-state.js", "avatars-world.js", "avatars-shape.js", "avatars-spots.js", "avatars-ride.js", "avatars-follow.js", "avatars-travel.js", "avatars-go.js", "avatars-place.js", "avatars-views.js", "avatars-act.js", "avatars-mind.js", "avatars-work.js", "avatars-notice.js", "avatars-build.js", "avatars-sync.js"),
     "atlas.js": ("atlas-geo.js", "atlas-looks.js", "atlas-parts.js", "atlas-body.js", "atlas-classic.js",),
@@ -149,7 +149,7 @@ MOVED_OUT = {
     "whiteboard-library.js": ("whiteboard-library-layers.js",),
     "whiteboard-interchange.js": ("whiteboard-interchange-drawio.js",),
     "bg-art.js": ("bg-art-microbes.js", "bg-art-webs.js", "bg-art-nature.js"),
-    "dash-art.js": ("dash-art-still.js", "dash-art-sky.js", "dash-art-touch.js", "dash-art-view.js"),
+    "dash-art.js": ("dash-art-still.js", "dash-art-sky.js", "dash-art-touch.js", "dash-art-read.js", "dash-art-view.js"),
     "meetings.js": ("meetings-wrap.js", "meetings-recordings.js", "meetings-recordings-more.js", "meetings-recordings-page.js"),
     "whiteboard-format.js": ("whiteboard-format-table.js", "whiteboard-format-colour.js", "whiteboard-format-colour-menu.js", "whiteboard-format-panels.js"),
     "whiteboard-pan.js": ("whiteboard-pan-more.js",),
@@ -168,6 +168,7 @@ LOADS_BEFORE = {"whiteboard-interchange.js": ("whiteboard-interchange-drawio.js"
 _KIT_HEAD = re.compile(r"^ *window\.\w+Kit = window\.\w+Kit \|\| \{ state: \{\} \};\n| *const kit = window\.\w+Kit;\n| *const \{[^}\n]*\} = kit;\n| *Object\.assign\(kit, \{[^}\n]*\}\);\n", re.M)
 
 
+@lru_cache(maxsize=None)  # the same hundred pieces, 14,000 times over at collection
 def _flat(text: str) -> str:
     """One piece of a carved file read as part of one scope: a kit's header, its destructuring and its
     registration are how the pieces share names as separate scripts, so they go, and `kit.name` is `name`
@@ -178,6 +179,7 @@ def _flat(text: str) -> str:
     return re.sub(r"\bkit\.(?!state\b)([A-Za-z_$][\w$]*)", r"\1", flat)
 
 
+@lru_cache(maxsize=None)
 def with_pieces(name: str) -> str:
     """A boot script's text plus the lazy files its code moved into (the kits that share names between
     them flattened back into one scope, see `_flat`)."""

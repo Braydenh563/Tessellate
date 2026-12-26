@@ -1260,6 +1260,15 @@
     }
     return { region, old };
   }
+  //: What Live builds from: the lines in view, and the caret's own line when it is scrolled away, because
+  //: the engine draws that one too (`viewports`) and measures it. Left raw, a link with a long address was
+  //: 45 rows there and one row in view, and the page's length changed with every pass (L-documents-3255).
+  const docLiveSeen = (view) => {
+    const away = (view.viewState?.viewports || []).filter((r) => r.to < view.viewport.from || r.from > view.viewport.to);
+    if (!away.length) return view;
+    const visibleRanges = [...view.visibleRanges, ...away].sort((a, b) => a.from - b.from);
+    return { state: view.state, hasFocus: view.hasFocus, dom: view.dom, contentDOM: view.contentDOM, visibleRanges, viewport: view.viewport };
+  };
   const docLiveVisibleOf = (view) => [...view.visibleRanges, view.viewport].flatMap((r) => [r.from, r.to]);
 
   //: A click on a wiki chip, a callout's kind button or fold, a footnote mark, or a link with the open key held.
@@ -1350,10 +1359,11 @@
           this.modHeld({ type: "blur" });
         }
         rebuild(view) {
-          this.record = { probes: [], cells: [], selFree: true };
-          this.decorations = docLiveBuild(d, view, this.record);
-          this.cells = Decoration.set(this.record.cells, true);
           this.visible = docLiveVisibleOf(view);
+          view = docLiveSeen(view);
+          this.record = { probes: [], cells: [], selFree: true };
+          this.decorations = docMeasureNextFrame.hidden.ahead(docLiveBuild(d, view, this.record), view, syntaxTree(view.state).length);
+          this.cells = Decoration.set(this.record.cells, true);
         }
         //: The paragraph's decorations built again from a view that sees only its lines, laid
         //: into the old set mapped through the edit (`docLivePatchRegion` says when that is exact).

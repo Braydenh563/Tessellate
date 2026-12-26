@@ -82,7 +82,7 @@
   const COMPANION_TRAVEL_PACE = 3.4;
 
   function companionTravelFx(buddy, cls, dx, dy, delay, parts, life) {
-    const host = buddy.parentElement;
+    const host = nmb.fxHost(buddy);
     if (!host) return;
     const fx = document.createElement("span");
     fx.className = cls;

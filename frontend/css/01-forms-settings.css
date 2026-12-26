@@ -589,10 +589,10 @@ button.ghost:is(:focus-visible, :has(:focus-visible)) {
   background: var(--ghost-btn-bg);
   border-color: var(--ghost-btn-border-hover);
 }
-/* A labelled quiet button's leading icon takes the accent: the third cue,
-   with the tint and the weight, that tells a button from a field. */
+/* A labelled quiet button's leading icon waits in the muted ink: the accent says "this one" (DESIGN.md, Colour), and
+   the fill is what says "press me". */
 button.ghost:not(.icon-only, .icon-button) > .ph-lead {
-  color: var(--accent-text);
+  color: var(--muted);
 }
 /* Unless the button is on: then its fill is the accent (or an accent tint)
    and an accent icon on it all but vanished (INBOX 464, the whiteboard's
@@ -639,21 +639,22 @@ button.ghost:active:not(:disabled) {
    iffy about the design use of these buttons styles in some places", on a
    dashboard card's "Find links to add", the code editor's toolbar and its
    assistant's tool grid). The tonal face and edge are for a button that
-   stands on its own, in a dialog or a Settings group; in a card, a panel or
-   a toolbar inside one, a secondary action is the quiet tier the dock
-   already uses: no face, no edge, the leading icon's accent as the cue and
-   the tint under the pointer or the keyboard. One rule for the family, so
+   stands on its own, in a dialog; in a card or a panel a secondary action is
+   the quiet tier: no edge, ink words on a soft grey fill that shows at rest,
+   a step darker under the pointer or the keyboard. A bar frames its own
+   (`.dock`), so there the fill goes. One rule for the family, so
    every card changes at once; `:where()` keeps it at the tonal rule's own
    weight, so a chosen or pressed state written anywhere still wins, and
    `[data-contrast="on"]` still draws the edge. The tier is also given by
    name (`.quiet`: a second action beside a section's one filled button, INBOX
-   804; a row's repeated action). **Its words are the accent** (INBOX 1580, "hard
-   to tell that it's a button"), the hover and focus ground already there. */
+   804; a row's repeated action). **The fill is what says it is a button** (INBOX
+   1580, "hard to tell that it's a button"): words alone never do, so a place
+   that takes the fill away gives the words the accent. */
 :where(.card) button.ghost:where(:not(:is(dialog, .modal-card, .modal) *)),
 button.ghost.quiet {
   border-color: transparent;
-  background: none;
-  color: var(--accent-text);
+  background: var(--btn-fill);
+  color: var(--ink);
   font-weight: 500;
 }
 :where(.card) button.ghost:where(:not(:is(dialog, .modal-card, .modal) *)):hover,
@@ -667,12 +668,25 @@ button.ghost.quiet:is(:focus-visible, :has(:focus-visible)) {
    the error colour only when it is aimed at (DESIGN.md, Row actions). */
 button.ghost.quiet.danger {
   color: var(--muted);
-  background: none;
 }
 button.ghost.quiet.danger:hover,
 button.ghost.quiet.danger:is(:focus-visible, :has(:focus-visible)) {
   color: var(--error);
   background: var(--error-soft);
+}
+/* **A way to another place is a link** (All in Library under the chats, "One reminder is due today"): the accent's
+   words on no ground, as every link is (DESIGN.md, Colour). */
+button.ghost.place-link {
+  border-color: transparent;
+  background: none;
+  color: var(--accent-text);
+}
+button.ghost.place-link > .ph-lead {
+  color: inherit;
+}
+button.ghost.place-link:hover,
+button.ghost.place-link:is(:focus-visible, :has(:focus-visible)) {
+  background: var(--ghost-btn-bg);
 }
 /* **A disclosure is a row, not a boxed button** (INBOX 803: "> 36 claims"
    drawn as a bordered button). The full width, the words from the leading
@@ -2432,7 +2446,7 @@ button:not(.ghost) > .spinner {
   text-underline-offset: 3px;
 }
 .lock-card .lock-forgot:is(:hover, :focus-visible) {
-  color: var(--accent-text);
+  color: var(--ink);
   text-decoration: underline;
 }
 @media (pointer: coarse) {
@@ -2454,6 +2468,9 @@ button:not(.ghost) > .spinner {
   justify-content: center;
 }
 .lock-lan-cert .lock-forgot {
+  /* A link, not a button: it centres its own words, level with the '?'. */
+  display: inline-flex;
+  align-items: center;
   margin: 0;
 }
 :root:not([data-lan]) .lock-lan-cert,
@@ -2490,6 +2507,20 @@ button:not(.ghost) > .spinner {
 .entry-actions button {
   padding: var(--space-1) var(--space-3);
   font-size: var(--text-base);
+}
+/* A row's quick way to what its ⋯ also holds (DESIGN.md, "At rest"): it comes with the pointer or the keyboard, in room kept
+   for it, so nothing moves. A finger has no hover and a phone no room: the ⋯ alone, which lists all of them. */
+.row-quick {
+  opacity: 0;
+  transition: opacity var(--ui-fast) var(--ease-out);
+}
+:is(li, .inbox-row, .memory-row, .skill-card):is(:hover, :focus-within) .row-quick {
+  opacity: 1;
+}
+@media (hover: none), (max-width: 599.98px) {
+  .row-quick {
+    display: none;
+  }
 }
 .entry-links {
   margin-top: var(--space-2);
@@ -2627,7 +2658,6 @@ button:not(.ghost) > .spinner {
 }
 .bookmark-title:hover,
 .bookmark-title:focus-visible {
-  color: var(--accent-text);
   text-decoration: underline;
 }
 
@@ -2925,24 +2955,6 @@ li.link-source {
 /* --- Ask history: the personal-notes-browser panel (§ROADMAP item 6) ------
    Every notes-only question the Ask box has answered, searchable and
    reopenable in place of the model re-answering it. */
-.ask-header-actions {
-  gap: var(--space-3);
-  align-items: center;
-  flex: 1 1 auto;
-  flex-wrap: wrap;
-  justify-content: flex-end;
-  min-width: 0;
-}
-#ask > .row.space-between {
-  flex-wrap: wrap;
-}
-/* `.card > .row.space-between > .row` pins a header's group to its content
-   width (0 0 auto), which let Ask's five controls run 26px past the card at
-   700. This group may shrink and wrap instead. */
-#ask > .row.space-between > .ask-header-actions {
-  flex: 1 1 auto;
-  min-width: 0;
-}
 #ask-history-toggle {
   position: relative;
 }
@@ -3006,9 +3018,8 @@ li.link-source {
 }
 .ask-history-item:hover,
 .ask-history-item:focus-visible {
-  background: var(--accent-soft);
-  border-color: var(--accent);
-  outline: none;
+  background: var(--row-hover-bg);
+  border-color: var(--edge-hover);
 }
 .ask-history-item-head {
   display: flex;
@@ -3093,7 +3104,7 @@ li.link-source {
 @media (hover: hover) {
   #most-used li:hover,
   #most-used li:is(:focus-visible, :has(:focus-visible)) {
-    background: var(--accent-soft);
+    background: var(--row-hover-bg);
   }
 }
 #most-used .count {
@@ -4266,14 +4277,6 @@ html.modal-open body {
 .dash-body>button {
   align-self: flex-start;
 }
-/* A quiet button's icon starts on the words' edge, not a padding in from it:
-   the face it shows under the pointer takes the card's own margin. */
-.dash-body > button.ghost,
-.dash-body > :is(.empty-state, .stats-more, .dash-loose-actions) > button.ghost,
-.dash-widget[data-widget="digest"] .dash-body > div > button.ghost {
-  padding-inline: var(--space-3);
-  margin-inline-start: calc(-1 * var(--space-3));
-}
 /* Keep one very tall widget (e.g. the weekly digest) from ballooning the row
    and leaving big gaps under its neighbours, cap the body and scroll inside.
    Widgets that need their natural height opt out below. */
@@ -4286,12 +4289,17 @@ html.modal-open body {
    grid re-measures the card's span when it grows (`watchDashWidgets`). */
 /* Boards & maps too (INBOX 553(d)): its height is the large map's, which
    `dashMapFeature` already bounds (320px at most), plus four rows; scrolling
-   inside a 320px body hid every row under a tall map. */
+   inside a 320px body hid every row under a tall map.
+   And the lists of a fixed few notes (L-timeline-3160): the cap cut a row through its words, and a card that
+   scrolls inside a page that scrolls hid that there was more. */
 .dash-widget[data-widget="boards"] .dash-body,
 .dash-widget[data-widget="art"] .dash-body,
 .dash-widget[data-widget="capture"] .dash-body,
 .dash-widget[data-widget="stats"] .dash-body,
 .dash-widget[data-widget="tag-cloud"] .dash-body,
+.dash-widget[data-widget="recent-notes"] .dash-body,
+.dash-widget[data-widget="most-opened"] .dash-body,
+.dash-widget[data-widget="most-linked"] .dash-body,
 .dash-widget[data-widget="night"] .dash-body {
   max-height: none;
   overflow: visible;
@@ -4349,27 +4357,11 @@ html.modal-open body {
 @media (hover: hover) {
   .dash-list li:not(.digest-day-said):not(.empty-state):hover,
   .dash-list li:not(.digest-day-said):not(.empty-state):is(:focus-visible, :has(:focus-visible)) {
-    background: var(--accent-soft);
+    background: var(--row-hover-bg);
   }
 }
 .dash-list li.overdue {
   color: var(--warn);
-}
-.activity-strip {
-  display: flex;
-  gap: var(--space-1);
-  align-items: flex-end;
-  height: 38px;
-  margin-bottom: var(--space-4);
-}
-.activity-strip span {
-  flex: 1;
-  border-radius: var(--radius-sm) var(--radius-sm) 0 0;
-  background: var(--accent);
-  opacity: 0.85;
-}
-.activity-strip span.empty {
-  background: var(--chip-bg);
 }
 /* Focus timer widget (V8): a ring that empties as the time runs, the time
    large inside it, then the lengths, the one filled Start, and today. */
@@ -6807,7 +6799,7 @@ select {
 }
 
 .autocorrect-mark:is(:hover, :focus-visible) {
-  background: color-mix(in srgb, var(--accent) 14%, transparent);
+  background: var(--row-hover-bg);
 }
 
 /* **A reminder's row: the tick beside its words.** The row was a plain list item,
@@ -6839,7 +6831,7 @@ select {
   background: var(--modal-bg-opaque);
 }
 .dash-list li > .dash-check:is(:hover, :focus-visible)::before {
-  border-color: var(--accent);
+  border-color: var(--ghost-btn-border-hover);
 }
 .dash-list li > .dash-check:checked::before {
   background: var(--accent);

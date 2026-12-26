@@ -95,8 +95,8 @@ button.dash-pattern-ask {
   background: var(--surface-2);
 }
 .dash-next:is(:hover, :focus-visible) {
-  background: var(--accent-soft);
-  border-color: var(--accent);
+  background: var(--row-hover-bg);
+  border-color: var(--edge-hover);
 }
 .dash-next > .quick-link-icon {
   color: var(--accent-text);
@@ -388,7 +388,8 @@ button.dash-pattern-ask {
   }
   .dash-look {
     right: 0;
-    bottom: 0;
+    /* Above the tab bar, which stays in reach while the look is being chosen (L-timeline-3160). */
+    bottom: calc(var(--status-bar-h) + var(--bottom-tabs-h) + env(safe-area-inset-bottom, 0px));
     left: 0;
     width: auto;
     max-height: 56dvh;

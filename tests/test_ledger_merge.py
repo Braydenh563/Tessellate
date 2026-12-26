@@ -82,3 +82,11 @@ def test_what_only_a_person_can_settle_stays_a_conflict(merge, ours, theirs):
     code, text = merge(_text({1: "one"}), _text(ours), _text(theirs))
     assert code == 1
     assert "<<<<<<< " in text and ">>>>>>> " in text
+
+
+def test_a_moved_row_finds_its_place_after_a_row_ours_gave_a_new_status(merge):
+    base = _text({1: "one", 2: "two"})
+    ours = _text({1: "one", 2: "two"}).replace("`general` open, S: one", "`general` partly, S: one")
+    code, text = merge(base, ours, _text({1: "one", 2: "two, reworded"}))
+    assert code == 0
+    assert text.index("L-general-1") < text.index("L-general-2") and "two, reworded" in text and "partly, S: one" in text

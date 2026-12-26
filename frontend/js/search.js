@@ -741,8 +741,7 @@ function renderSavedFinds() {
         { label: "ph:pencil-simple Rename…", title: `Rename ${item.name}`, run: () => renameSavedFind(item) },
         { label: "ph:trash Forget", title: `Take ${item.name} out of the sidebar`, danger: true, run: () => forgetSavedFind(item) },
       ],
-      `Actions for ${item.name}`,
-      { vertical: true }
+      `Actions for ${item.name}`
     );
     menu.addEventListener("click", (event) => event.stopPropagation());
     actions.appendChild(menu);

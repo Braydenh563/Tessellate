@@ -1316,7 +1316,7 @@
   //: which needs the model, so it is disabled with the reason when it is off.
   //: A link's ⋯ is a stub until pressed (`kebabMenu(null)`, as the model cards): built, it was 12 listeners a link.
   function linkKebab(items, named) {
-    const stub = kebabMenu(null, named, { vertical: true });
+    const stub = kebabMenu(null, named);
     stub.rowMenu = { items, ariaLabel: named };
     //: Filled in place once (`kebabMenu.fill`), so the opener keeps its node and focus.
     let built = 0;

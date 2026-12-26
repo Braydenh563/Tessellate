@@ -48,7 +48,9 @@ def test_no_step_can_leave_the_card_waiting():
     is the error state with Retry; there is no library to wait for and no empty holder to shimmer."""
     art = frontend_text("dash-art.js")
     _, head = _render()
-    assert re.search(r'apiJson\("/insights/sky", \{ timeoutMs: ART_NAMES_MS \}\)\.catch\(\(\) => null\)', head), "slow names cost the names only"
+    assert re.search(r"const ask = \(path\) => apiJson\(path, \{ timeoutMs: ART_NAMES_MS \}\)\.catch\(\(\) => null\)", head)
+    for asked in ("/insights/sky", "/insights/sky/between"):
+        assert f'ask("{asked}")' in head, "slow names cost the names only"
     assert "notes ||= [];" in head and "The notes behind the stars didn't load" in art, "and the caption owns up to it"
     assert int(re.search(r"const ART_NAMES_MS = (\d+);", art).group(1)) <= 8000
     stats = frontend_text("dashboard-widgets.js") + frontend_text("dashboard.js") + frontend_text("dashboard-cards.js")
@@ -62,5 +64,5 @@ def test_no_step_can_leave_the_card_waiting():
 def test_help_says_when_it_appears():
     from tessellate.ai import help_topics_more
 
-    art = next(t for t in help_topics_more.MORE_TOPICS if t["id"] == "background-art")
+    art = next(t for t in help_topics_more.MORE_TOPICS if t["id"] == "constellation")
     assert "once three notes are written" in art["body"]

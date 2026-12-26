@@ -1601,8 +1601,8 @@ header#top-bar select,
 
 .quick-link:hover,
 .quick-link:is(:focus-visible, :has(:focus-visible)) {
-  background: var(--accent-soft);
-  border-color: var(--accent);
+  background: var(--row-hover-bg);
+  border-color: var(--edge-hover);
 }
 
 .quick-link-icon {
@@ -1666,7 +1666,7 @@ header#top-bar select,
 .quick-link-tinted:hover,
 .quick-link-tinted:is(:focus-visible, :has(:focus-visible)) {
   background: color-mix(in oklab, var(--quick-tint) 22%, var(--card));
-  border-color: var(--quick-tint);
+  border-color: var(--edge-hover);
 }
 
 /* Thirteen swatches (the accent and the twelve hues): seven to a row on a
@@ -1961,7 +1961,7 @@ header#top-bar select,
 @media (hover: hover) {
   .cat-row:hover,
   .cat-row:is(:focus-visible, :has(:focus-visible)) {
-    background: var(--accent-soft);
+    background: var(--row-hover-bg);
   }
 }
 
@@ -2034,7 +2034,7 @@ header#top-bar select,
 @media (hover: hover) {
   #entry-list li:where(:not(.row-shell, .is-editing)):hover,
   #entry-list li:where(:not(.row-shell, .is-editing)):is(:focus-visible, :has(:focus-visible)) {
-    border-color: var(--accent);
+    border-color: var(--edge-hover);
     box-shadow: var(--shadow-sm);
   }
 }
@@ -2296,7 +2296,7 @@ header#top-bar select,
   max-width: 100%;
 }
 
-.chat-trail-list > li + li::before {
+.chat-trail-list > li:nth-child(n + 2)::before {
   content: "\e13a"; content: "\e13a" / ""; /* ph-caret-right */
   flex: none;
   font-family: Phosphor, sans-serif;
@@ -2373,10 +2373,9 @@ button.chat-trail-link {
 #dash-grid .ai-offline-note > .ghost:not(.icon-only) {
   grid-area: 2 / 2 / 3 / 3;
   justify-self: start;
-  margin-inline-start: calc(-1 * (var(--space-5) + 1px));
+  margin-inline-start: 0;
   font-size: var(--text-sm);
   font-weight: 600;
-  color: var(--accent-text);
 }
 
 #dash-grid .ai-offline-note > .icon-only {
@@ -2405,12 +2404,9 @@ button.chat-trail-link {
   .ai-offline-note > .ghost:not(.icon-only) {
     grid-area: 2 / 2 / 3 / 3;
     justify-self: start;
-    /* The label lines up with the words above it: pull the button left by its
-       own padding, so the tint on press still has room around the text. */
-    margin-inline-start: calc(-1 * (var(--space-5) + 1px));
+    margin-inline-start: 0;
     font-size: var(--text-sm);
     font-weight: 600;
-    color: var(--accent-text);
   }
 
   /* Folded to its button once an answer is on screen (L-general-3102). */
@@ -2428,7 +2424,6 @@ button.chat-trail-link {
   .ai-offline-note > .icon-only {
     grid-area: 1 / 3 / 3 / 4;
     align-self: start;
-    margin-block: calc(-1 * var(--space-1));
   }
 
   /* With the keyboard up the composer is what matters: the line steps aside
@@ -3507,7 +3502,7 @@ button.answer-figure-open {
 @media (hover: hover) {
   .legend-item:hover,
   .legend-item:is(:focus-visible, :has(:focus-visible)) {
-    border-color: var(--accent);
+    border-color: var(--edge-hover);
   }
 }
 
@@ -3649,7 +3644,7 @@ button.answer-figure-open {
 .segmented-control.seg-fill > label > .ph {
   color: var(--muted);
 }
-.segmented-control.seg-fill > label > input:checked + .ph {
+.segmented-control.seg-fill > label > [type="radio"]:checked + .ph {
   color: inherit;
 }
 
@@ -3938,7 +3933,7 @@ button.answer-figure-open {
 
 #graph-options .doc-dock-menu-item:hover,
 #graph-options .doc-dock-menu-item:is(:focus-visible, :has(:focus-visible)) {
-  color: var(--accent-text);
+  background: var(--row-hover-bg);
 }
 
 #graph-options .doc-dock-menu-item.is-on {
@@ -3999,7 +3994,7 @@ button.answer-figure-open {
   margin-bottom: var(--space-1);
 }
 
-.graph-options .graph-options-fold > :not(summary) + :not(summary) {
+.graph-options .graph-options-fold > :nth-child(n + 3) {
   margin-top: var(--space-1);
 }
 
@@ -4316,30 +4311,35 @@ button.answer-figure-open {
   margin: 0 0 var(--space-2);
 }
 
-.dash-pace-chart {
+/* A fortnight's days (`dashDayBars`): the Stats widget's notes and this one's words. Each day's column is the whole
+   height, so a small one is as easy to point at as a tall one; its bar is `--day` of it, the share of the fullest day,
+   set through the CSSOM. Today's is the accent whole, so the row reads as ending now. */
+.dash-day-bars {
   display: flex;
-  align-items: flex-end;
   gap: 2px;
   height: 3.5rem;
+  margin-block-end: var(--space-3);
 }
-
-.dash-pace-bar {
-  /* Set through the CSSOM by the widget, an inline `style` attribute would be
-     dropped by this app's CSP, the same rule the Loose ends meter follows.
-     Declared here so a zero-word day is a real 0% bar rather than an unstyled
-     one (and so the token is not a value with no home, see
-     `test_no_token_is_used_with_a_dead_fallback`). */
-  --dash-pace-height: 0%;
+.dash-day-bars > span {
+  --day: 0;
   flex: 1 1 0;
   min-width: 0;
-  /* A floor, so a day with a handful of words is visibly a day with a handful
-     of words rather than an absence. */
-  height: max(2px, var(--dash-pace-height));
-  border-radius: var(--radius-sm);
+  display: flex;
+  align-items: flex-end;
+  cursor: pointer;
+}
+.dash-day-bars > span::before {
+  content: "";
+  flex: 1;
+  /* A floor, so a day with a handful of words is a day, and an empty one a line to stand on. */
+  height: max(2px, calc(var(--day) * 100%));
+  border-radius: var(--radius-sm) var(--radius-sm) 0 0;
   background: color-mix(in srgb, var(--accent) 55%, transparent);
 }
-
-.dash-pace-bar.is-today {
+.dash-day-bars > .empty::before {
+  background: var(--border);
+}
+.dash-day-bars > .is-today:not(.empty)::before {
   background: var(--accent);
 }
 
@@ -4805,7 +4805,7 @@ button.answer-figure-open {
 
 .ask-chart-pt:hover .ask-chart-hit,
 .ask-chart-pt:focus .ask-chart-hit {
-  fill: var(--accent-soft);
+  fill: var(--row-hover-bg);
 }
 
 .ask-chart-pt:focus-visible .ask-chart-hit {
@@ -4854,7 +4854,7 @@ button.answer-figure-open {
 }
 
 /* Statistics and Save as PNG sit together at the end, not split by the free room. */
-.ask-chart-head > button + button {
+.ask-chart-head > button:nth-child(n + 2 of button) {
   margin-left: 0;
 }
 
