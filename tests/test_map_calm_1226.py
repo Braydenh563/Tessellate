@@ -212,3 +212,49 @@ def test_a_calm_timeline_lists_beside_its_lines_and_a_radial_leaf_keeps_its_word
 def test_the_resize_grip_starts_from_the_height_the_topic_has():
     """A calm topic is one line, 33px, under the grip's 40px floor: the first pixel of a drag made it jump by 7."""
     assert "Math.max(Math.min(WB_MAP_NODE_MIN_H, startH), startH +" in _file("whiteboard-map-notes.js")
+
+
+def test_a_thumbnail_takes_a_topics_drawn_size_until_its_words_change(client):
+    """L-mindmap-6650: marks and a date make a topic wider than its words, so the lines of a fishbone thumbnail
+    crossed them (19 of 29 on a 30-topic map). The page sends what it drew; an edit since makes it an estimate again."""
+    from tessellate.core import board_thumbs, deps
+
+    board = _map(client)
+    root = _node(client, board, "Summer fair")
+    marked = _node(client, board, "Budget", root["id"])
+    guess = _preview(client, board)["Budget"]["w"]
+    sent = client.put(f"/whiteboard/boards/{board}/thumbnail/sizes", json={"sizes": {str(marked["id"]): [310, 30], "999999": [50, 50]}})
+    assert sent.status_code == 200, sent.text
+    assert sent.json() == {"kept": 1}
+    drawn = _preview(client, board)
+    assert drawn["Budget"]["w"] > guess * 2
+    #: The picture's own file does not take the sizes with it.
+    state = client.get(f"/whiteboard/boards/{board}/thumbnail/state").json()
+    webp = b"RIFF\x00\x00\x00\x00WEBPVP8 "
+    stored = client.put(f"/whiteboard/boards/{board}/thumbnail?fp={state['fp']}", content=webp)
+    assert stored.status_code == 200, stored.text
+    assert board_thumbs.load_sizes(deps.get_config().data_dir, board)
+    held = next(o for o in client.get(f"/whiteboard/?board_id={board}").json()["objects"] if o["id"] == marked["id"])
+    changed = client.put(f"/whiteboard/objects/{marked['id']}", json={**held, "data": {**held["data"], "content": "Costs"}})
+    assert changed.status_code == 200, changed.text
+    assert _preview(client, board)["Costs"]["w"] < drawn["Budget"]["w"] / 2
+    board_thumbs.forget(deps.get_config().data_dir, [board])
+    assert not board_thumbs.load_sizes(deps.get_config().data_dir, board)
+
+
+def test_a_fishbones_line_from_the_head_runs_along_the_spine(client):
+    """A straight line from the head to a far topic ran through the causes between (L-mindmap-6650)."""
+    made = client.post("/whiteboard/boards", json={"name": "Fish", "type": "map", "layout": "fishbone"}).json()
+    nodes = f"/whiteboard/boards/{made['id']}/nodes"
+    head = client.post(nodes, json={"kind": "topic", "text": "head", "x": 0, "y": 0}).json()
+    for text, x in (("near", -200), ("far", -700)):
+        client.post(nodes, json={"kind": "topic", "parent_id": head["id"], "text": text, "x": x, "y": -200})
+    row = next(b for b in client.get("/whiteboard/boards").json() if b["id"] == made["id"])
+    items = {i["label"]: i for i in row["preview_items"]}
+    spine = items["head"]["y"] + items["head"]["h"] / 2
+    along = [e for e in row["preview_edges"] if abs(e["y1"] - spine) < 0.001 and abs(e["y2"] - spine) < 0.001]
+    assert len(along) == 2 and len(row["preview_edges"]) == 4
+    #: And each leaves the spine under its own topic's right-hand edge.
+    for name in ("near", "far"):
+        right = items[name]["x"] + items[name]["w"]
+        assert any(abs(e["x2"] - right) < 0.001 and 0 <= e["x1"] - right < 0.02 for e in row["preview_edges"])

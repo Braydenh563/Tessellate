@@ -184,6 +184,7 @@ let builds = 0, cardText = "Plan";
 const WB_THUMB = { width: 480, maxHeight: 960, quality: 0.6, delayMs: 3000, maxBytes: 60 * 1024 };
 const wbThumbState = { timer: null, pending: null, busy: false, drawn: null };
 const wbState = { nodes: [{ id: 1, x: 0 }], sketches: [], objects: [{ id: 2, x: 0, data: { content: "a" } }] };
+const wbMapTheme = () => ({}), wbMapLevelLooks = { calm: () => false };
 const wbInstances = { container: () => ({ offsetParent: {} }), queryAll: () => [{ textContent: cardText }] };
 const wbBuildExportSvg = () => { builds++; return { svg: "<svg/>", width: 100, height: 50 }; };
 const apiJson = async () => ({ stored: "fp", fp: "fp" });
