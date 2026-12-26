@@ -18,6 +18,7 @@ below). Versioning is `0.x` while the app stabilises.
 - Desktop app: a reminder due as the app starts is announced at once. The first check always failed, and the next came half a minute later; the notebook is also no longer opened on the window's own thread.
 - Settings can now download the llama.cpp engine on Windows, macOS and Linux: each file's address, size and hash is pinned, and the Windows one was fetched, started and asked on a real runner.
 - A touch screen connected after the app opened, or a remote session's, now pinches the graph and drags on boards; only taps and scrolling worked.
+- Windows: a reminder's own notification with Done and Snooze now appears; Windows refused how its buttons were listened to, and nothing was shown.
 - A reminder notification the system refused to show is now named in the logs with the reason; it failed silently.
 - Windows: Done and Snooze on a reminder's notification still work from the notification centre after its banner has faded, for ten minutes; they did nothing once it had gone.
 - Desktop companion: once a day it says one line from your notes in a bubble beside it, never from a private or binned note; clicks pass through it.

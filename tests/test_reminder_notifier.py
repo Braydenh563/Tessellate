@@ -334,9 +334,18 @@ def test_a_faded_banner_is_still_listened_to():
     `device_check.py reminder-toast`."""
     script = rn._TOAST_SCRIPT
     loop = script[script.index("while (") :]
-    assert loop.index("Wait-Event -Timeout $left") < loop.index("Remove-Event") < loop.index("mmAct")
-    assert "-in 'UserCanceled', 'ApplicationHidden') { break }" in loop
+    assert loop.index("TryTake([ref]$said, $left * 1000)") < loop.index("ToastDismissedEventArgs") < loop.index(".Arguments")
+    assert "-in 'UserCanceled', 'ApplicationHidden') { break }; continue }" in loop
     assert loop.count("{") == loop.count("}") and str(rn.ACTION_WAIT_S) in script
+
+
+def test_the_notification_shows_whether_or_not_its_buttons_can_be_heard():
+    """Windows PowerShell refuses Register-ObjectEvent for these events, and the script ended there: no reminder with buttons
+    was ever shown on Windows (device-checks run 51981643526). Listening is tried, showing always happens."""
+    script = rn._TOAST_SCRIPT
+    assert "Register-ObjectEvent" not in script
+    assert script.index("try { Add-Type") < script.index("catch { $deaf") < script.index(".Show($toast)") < script.index("exit 3")
+    assert '"' not in script and "'" not in rn._TOAST_EARS and script.count("{") == script.count("}")
 
 
 def test_a_notification_that_could_not_be_shown_is_in_the_log(tmp_path, caplog):
@@ -348,4 +357,4 @@ def test_a_notification_that_could_not_be_shown_is_in_the_log(tmp_path, caplog):
     notifier.listening[0][0].wait(timeout=30)
     with caplog.at_level("WARNING"):
         notifier.collect()
-    assert "the reminder notification did not show: no such app" in caplog.text and notifier.listening == []
+    assert "the reminder notification went wrong: no such app" in caplog.text and notifier.listening == []

@@ -1564,13 +1564,17 @@ def toast_press(name: str, seconds: int) -> str:
     script = (
         "Add-Type -AssemblyName UIAutomationClient, UIAutomationTypes; $a = [System.Windows.Automation.AutomationElement];"
         f"$end = (Get-Date).AddSeconds({seconds}); $all = [System.Windows.Automation.Condition]::TrueCondition; $saw = @();"
-        "while ((Get-Date) -lt $end) { foreach ($w in $a::RootElement.FindAll('Children', $all)) {"
+        # The centre and the banner are the shell's own windows, which the root's children leave out: found by their class.
+        "Add-Type -Namespace Mm -Name Win -MemberDefinition '[DllImport(\"user32.dll\", CharSet = CharSet.Unicode)] public static extern IntPtr FindWindowEx(IntPtr p, IntPtr c, string k, string n);';"
+        "function Shell { $h = [IntPtr]::Zero; while (($h = [Mm.Win]::FindWindowEx([IntPtr]::Zero, $h, 'Windows.UI.Core.CoreWindow', [NullString]::Value)) -ne [IntPtr]::Zero) {"
+        " try { $a::FromHandle($h) } catch {} } };"
+        "while ((Get-Date) -lt $end) { foreach ($w in @(Shell)) {"
         " if ($w.Current.Name -notmatch 'otification') { continue }; $in = @($w.FindAll('Descendants', $all));"
         " $saw = @($in | ForEach-Object { $_.Current.Name } | Where-Object { $_ });"
         f" foreach ($b in $in) {{ if ($b.Current.Name -ne '{name}') {{ continue }}; $p = $null;"
         " if ($b.TryGetCurrentPattern([System.Windows.Automation.InvokePattern]::Pattern, [ref]$p)) { $p.Invoke(); 'pressed'; exit }"
         " if ($b.TryGetCurrentPattern([System.Windows.Automation.TogglePattern]::Pattern, [ref]$p)) { $p.Toggle(); 'pressed'; exit } } }"
-        " Start-Sleep -Milliseconds 300 }; 'saw: ' + ($saw -join ' / ') + '; windows: ' + (@($a::RootElement.FindAll('Children', $all) | ForEach-Object { $_.Current.Name }) -join ' / ')"
+        " Start-Sleep -Milliseconds 300 }; 'saw: ' + ($saw -join ' / ') + '; windows: ' + (@(Shell | ForEach-Object { $_.Current.Name }) -join ' / ')"
     )
     return subprocess.run(["powershell", "-NoProfile", "-Command", script], capture_output=True, text=True, timeout=seconds + 60).stdout.strip()
 
@@ -1605,6 +1609,10 @@ def check_reminder_toast() -> str:
         # A runner has Do not disturb on, which sends every notification to the centre without a banner.
         notification_centre()
         quiet = toast_press("Do not disturb", 10)
+        if quiet != "pressed":  # the centre opens with its first button, this one, under the keyboard
+            for up in (0, 2):
+                user32().keybd_event(0x20, 0, up, 0)
+            time.sleep(1)
         shot("toast-quiet")
         notification_centre()
 
