@@ -43,7 +43,8 @@ from sqlalchemy import func, select, text as sql_text
 from sqlalchemy.orm import Session
 
 from tessellate.core import clock, first_line, text_memo
-from tessellate.ai import facts, filing_noise, lexical_filing, presets
+from tessellate.ai import facts, filing_noise, lexical_filing
+from tessellate.ai import presets
 from tessellate.ai.fence import FENCE_RULE, fence
 from tessellate.core.listing import listed
 from tessellate.core.database import DerivedFact, Entry

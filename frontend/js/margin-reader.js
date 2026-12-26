@@ -171,7 +171,7 @@
     const first = !marginHiddenSaid.said;
     marginHiddenSaid.said = true;
     if (!first) return "Hidden here from now on.";
-    return `Hidden here from now on. ${marginNote() ? "The notepad button below the note" : "Margin reader, in the document's ⋯ menu,"} turns them all off.`;
+    return `Hidden here from now on. ${marginNote() ? "The notepad button below the note" : "Margin reader, in the document's More menu,"} turns them all off.`;
   }
 
   function marginCard(card) {
@@ -208,7 +208,7 @@
       text.textContent = more;
       open.append(text);
     }
-    open.title = isDate ? "Make a reminder" : "Read it beside this page";
+    open.title = shortcutTitle(isDate ? "Make a reminder" : "Read it beside this page", "marginNote");
     if (card.reason) open.setAttribute("aria-description", card.reason);
     open.addEventListener("click", () => (isDate ? marginRemind(card, open) : openBeside("note", card.source_entry_id)));
     const actions = document.createElement("div");
