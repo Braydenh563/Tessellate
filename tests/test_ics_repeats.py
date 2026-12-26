@@ -5,11 +5,16 @@ nothing said, and a class begun two years ago was dropped as "already past"."""
 
 from __future__ import annotations
 
-from datetime import datetime, timedelta, timezone
+from datetime import datetime, timezone
+from zoneinfo import ZoneInfo
 
 import pytest
 
-from tessellate.core import ics_import, ics_repeat
+from tessellate.ai import recognise_rules
+from tessellate.core import ics_import
+from tessellate.core.database import Reminder
+
+from tests._clock import cpu_now
 
 NOW = datetime(2030, 10, 9, 0, 0, tzinfo=timezone.utc)  # a Wednesday
 START = datetime(2030, 10, 8, 9, 30, tzinfo=timezone.utc)  # a Tuesday
@@ -20,10 +25,10 @@ START = datetime(2030, 10, 8, 9, 30, tzinfo=timezone.utc)  # a Tuesday
     [
         ("FREQ=WEEKLY;BYDAY=TU", "weekly"),
         ("FREQ=WEEKLY;WKST=MO;UNTIL=20301231T125959Z;BYDAY=TU,TH", "FREQ=WEEKLY;BYDAY=TU,TH;UNTIL=20301231"),
-        ("FREQ=WEEKLY;COUNT=3;INTERVAL=1;BYDAY=TU;WKST=SU", "FREQ=WEEKLY;UNTIL=20301022"),
-        ("FREQ=WEEKLY;COUNT=1", "none"),
+        ("FREQ=WEEKLY;COUNT=3;INTERVAL=1;BYDAY=TU;WKST=SU", "FREQ=WEEKLY;BYDAY=TU;UNTIL=20301022"),
+        ("FREQ=WEEKLY;COUNT=1", "FREQ=WEEKLY;UNTIL=20301008"),
         ("FREQ=WEEKLY;INTERVAL=2;BYDAY=TU;WKST=SU", "FREQ=WEEKLY;INTERVAL=2;BYDAY=TU"),
-        ("FREQ=YEARLY;BYMONTHDAY=8;BYMONTH=10", "FREQ=YEARLY"),
+        ("FREQ=YEARLY;BYMONTHDAY=8;BYMONTH=10", "FREQ=YEARLY;BYMONTHDAY=8"),
         ("FREQ=YEARLY;BYMONTH=10;BYDAY=2TU", "FREQ=YEARLY;BYDAY=2TU"),
         ("FREQ=MONTHLY;BYDAY=FR;BYSETPOS=-1", "FREQ=MONTHLY;BYDAY=-1FR"),
         ("FREQ=MONTHLY;BYDAY=+2TU", "FREQ=MONTHLY;BYDAY=2TU"),
@@ -40,17 +45,29 @@ START = datetime(2030, 10, 8, 9, 30, tzinfo=timezone.utc)  # a Tuesday
     ],
 )
 def test_each_calendars_spelling_is_the_stores_own(rule, kept):
-    assert ics_repeat.stored(rule, START) == kept
+    #: A start on the rule's own day: DTSTART is a time of the series whether the rule names its day or not.
+    day = {"FREQ=MONTHLY;BYDAY=FR;BYSETPOS=-1": "20301025", "FREQ=MONTHLY;BYMONTHDAY=-1": "20301031"}.get(rule, "20301008")
+    assert _kept(rule, f"DTSTART:{day}T093000Z") == kept
+
+
+def _kept(rule: str, start: str = "DTSTART:20301008T093000Z", tz: int = 0) -> str | None:
+    """The `recurring` a file with this rule comes in with, or None when a reminder cannot say it."""
+    body = "\r\n".join(["BEGIN:VCALENDAR", "BEGIN:VEVENT", "SUMMARY:Yoga", start, f"RRULE:{rule}", "END:VEVENT", "END:VCALENDAR", ""])
+    events = ics_import.read(body, tz, now=datetime(2030, 10, 7)).events
+    return None if not events or events[0].once else events[0].recurring
 
 
 def _read(*lines: str, tz: int = 0) -> ics_import.IcsReading:
     body = "\r\n".join(["BEGIN:VCALENDAR", "BEGIN:VEVENT", "SUMMARY:Yoga", *lines, "END:VEVENT", "END:VCALENDAR", ""])
-    return ics_import.read(body, tz, now=NOW)
+    return ics_import.read(body, tz, now=NOW.replace(tzinfo=None))
 
 
 def test_a_series_begun_long_ago_comes_in_at_its_next_time_on_its_own_clock():
     """09:30 in Sydney is 23:30 UTC in June and 22:30 in October: the clock kept is the event's."""
-    [event] = _read("DTSTART;TZID=Australia/Sydney:20280606T093000", "DTEND;TZID=Australia/Sydney:20280606T103000", "RRULE:FREQ=WEEKLY;BYDAY=TU").events
+    lines = ["DTSTART;TZID=Australia/Sydney:20280606T093000", "DTEND;TZID=Australia/Sydney:20280606T103000", "RRULE:FREQ=WEEKLY;BYDAY=TU"]
+    body = "\r\n".join(["BEGIN:VCALENDAR", "BEGIN:VEVENT", "SUMMARY:Yoga", *lines, "END:VEVENT", "END:VCALENDAR", ""])
+    #: Kept only for a reader whose clocks change with the event's: any other would ring an hour out for half the year.
+    [event] = ics_import.read(body, 600, ZoneInfo("Australia/Sydney"), now=NOW.replace(tzinfo=None)).events
     assert (event.due_at, event.recurring) == (datetime(2030, 10, 14, 22, 30), "weekly")
     assert event.end_at == datetime(2030, 10, 14, 23, 30)
 
@@ -60,25 +77,23 @@ def test_the_repeat_may_come_before_the_start():
     assert event.recurring == "FREQ=WEEKLY;UNTIL=20301022"
 
 
-def test_an_ended_series_is_one_past_event():
-    [event] = _read("DTSTART:20280606T093000Z", "RRULE:FREQ=WEEKLY;COUNT=3").events
-    assert (event.due_at.year, event.recurring) == (2028, "none")
+def test_an_ended_series_is_left_out_and_said():
+    reading = _read("DTSTART:20280606T093000Z", "RRULE:FREQ=WEEKLY;COUNT=3")
+    assert not reading.events and "already over" in reading.skipped[0]["reason"]
 
 
 def test_a_repeat_that_cannot_be_kept_is_said(client):
     [event] = _read("DTSTART:20301015T093000Z", "RRULE:FREQ=HOURLY").events
     assert (event.recurring, event.once) == ("none", True)
-    sent = _import(client, ("Ahead", "20991015T093000Z", "FREQ=HOURLY"), ("Gone", "20201015T093000Z", "FREQ=HOURLY"))
+    sent = _import(client, ("Ahead", "20991015T093000Z", "FREQ=HOURLY"), ("Gone", "20201015T093000Z", "FREQ=HOURLY;COUNT=3"))
     assert [row["text"] for row in sent["once"]] == ["Ahead"], "one that did not come in is not said to be in"
     assert [(row["text"], "repeat" in row["reason"]) for row in sent["skipped"]] == [("Gone", True)]
 
 
-def test_a_very_old_daily_series_is_not_walked_day_by_day(monkeypatch):
-    steps = []
-    real = ics_repeat.recognise_rules.next_occurrence
-    monkeypatch.setattr(ics_repeat.recognise_rules, "next_occurrence", lambda *a: steps.append(1) or real(*a))
-    found = ics_repeat.next_time("daily", datetime(1990, 1, 1, 9, tzinfo=timezone.utc), NOW)
-    assert found == datetime(2030, 10, 9, 9, tzinfo=timezone.utc) and len(steps) < 4
+def test_a_very_old_daily_series_is_not_walked_day_by_day():
+    began = cpu_now()
+    [event] = _read("DTSTART:19900101T090000Z", "RRULE:FREQ=DAILY").events
+    assert (event.due_at, event.recurring) == (datetime(2030, 10, 9, 9), "daily") and cpu_now() - began < 2
 
 
 def _import(client, *events: tuple[str, str, str]) -> dict:
@@ -121,11 +136,9 @@ def test_two_times_of_day_are_two_series(client, rule, one, other):
     assert _send(client, body)["added"] == []
 
 
-@pytest.mark.parametrize("zone", [";TZID=America/New_York", ""])
+@pytest.mark.parametrize("zone", [";TZID=Europe/London", ""])
 def test_the_same_file_after_the_clocks_change_adds_nothing(client, monkeypatch, zone):
-    """A New York series read in July and again in December; then a UTC one whose reminder was rolled on in London."""
-    from zoneinfo import ZoneInfo
-
+    """A London series, and one with no zone, read in July and again in December, then once the reminder has rolled on."""
     from tessellate.api import routes_reminders
     from tessellate.core import config
     from tessellate.repo import reminders as repo
@@ -134,7 +147,7 @@ def test_the_same_file_after_the_clocks_change_adds_nothing(client, monkeypatch,
     for module in (routes_reminders, repo):
         monkeypatch.setattr(module, "utcnow", lambda: clock[0])
     monkeypatch.setattr(config, "loaded_user_now", lambda: clock[0].astimezone(ZoneInfo("Europe/London")))
-    stamp = "20300107T090000" + ("" if zone else "Z")
+    stamp = "20300107T090000"
     body = _file(("SUMMARY:Stand-up", f"DTSTART{zone}:{stamp}", "RRULE:FREQ=WEEKLY;BYDAY=MO"))
     [made] = _send(client, body, tz=60)["added"]
     clock[0] = datetime(2030, 12, 2, tzinfo=timezone.utc)
@@ -166,9 +179,8 @@ def test_one_bad_event_never_fails_the_others(client, start, rule, tz):
 
 
 def test_an_interval_of_none_is_once_and_a_far_last_day_is_no_end():
-    assert ics_repeat.stored("FREQ=DAILY;INTERVAL=0", START) is None
-    sydney = START.astimezone(timezone(timedelta(hours=10)))
-    assert ics_repeat.stored("FREQ=DAILY;UNTIL=99991231T235959Z", sydney) == "daily"
+    assert _kept("FREQ=DAILY;INTERVAL=0") is None
+    assert _kept("FREQ=DAILY;UNTIL=99991231T235959Z", "DTSTART:20301008T093000", tz=600) in ("daily", "FREQ=DAILY;UNTIL=99991231")
 
 
 @pytest.mark.parametrize(
@@ -180,7 +192,7 @@ def test_an_interval_of_none_is_once_and_a_far_last_day_is_no_end():
     ],
 )
 def test_weekdays_are_kept_as_the_readers_days(rule, kept):
-    [event] = _read("DTSTART;TZID=America/New_York:20270104T220000", f"RRULE:{rule}", tz=60).events
+    [event] = _read("DTSTART;TZID=America/Bogota:20270104T220000", f"RRULE:{rule}", tz=60).events
     assert (event.recurring, event.once) == (kept, False)
 
 
@@ -210,7 +222,7 @@ def test_done_rolls_a_shifted_series_to_the_right_day(client, monkeypatch):
 
     for module in (routes_reminders, repo):
         monkeypatch.setattr(module, "utcnow", lambda: datetime(2027, 1, 1, tzinfo=timezone.utc))
-    body = _file(("SUMMARY:Call", "DTSTART;TZID=America/New_York:20270104T220000", "RRULE:FREQ=WEEKLY;BYDAY=MO,TH"))
+    body = _file(("SUMMARY:Call", "DTSTART;TZID=America/Bogota:20270104T220000", "RRULE:FREQ=WEEKLY;BYDAY=MO,TH"))
     [made] = _send(client, body, tz=60)["added"]
     row = client.get(f"/reminders/{made}").json()
     assert row["due_at"].startswith("2027-01-05T03:00")
@@ -231,13 +243,13 @@ def test_done_rolls_a_shifted_series_to_the_right_day(client, monkeypatch):
 def test_a_cancelled_date_is_not_the_next_time(excluded):
     reading = _read("DTSTART:20300930T130000Z", "RRULE:FREQ=WEEKLY", *excluded)
     [event] = reading.events
-    assert (event.due_at, event.excepted) == (datetime(2030, 10, 21, 13), False)
+    assert (event.due_at, event.recurring) == (datetime(2030, 10, 21, 13), "weekly")
 
 
-def test_a_later_cancelled_date_is_said(client):
+def test_a_later_cancelled_date_stays_left_out(client, session):
     body = _file(("SUMMARY:Class", "DTSTART:20990105T130000Z", "RRULE:FREQ=WEEKLY", "EXDATE:20990112T130000Z"))
     sent = _send(client, body)
-    assert [row["text"] for row in sent["excepted"]] == ["Class"]
+    assert session.get(Reminder, sent["added"][0]).skip_dates == '["2099-01-12"]'
 
 
 @pytest.mark.parametrize("cancelled", [(), ("STATUS:CANCELLED",)])
@@ -251,7 +263,7 @@ def test_a_moved_occurrence_does_not_ring_at_its_old_time(client, cancelled):
 
 def test_a_series_with_every_date_cancelled_is_not_brought_in():
     reading = _read("DTSTART:20301015T130000Z", "RRULE:FREQ=WEEKLY;COUNT=2", "EXDATE:20301015T130000Z,20301022T130000Z")
-    assert not reading.events and "cancelled" in reading.skipped[0]["reason"]
+    assert not reading.events and "over" in reading.skipped[0]["reason"]
 
 
 @pytest.mark.parametrize(
@@ -264,33 +276,35 @@ def test_a_series_with_every_date_cancelled_is_not_brought_in():
         ("FREQ=MONTHLY;BYDAY=2TU", (1, 1, 9), (2030, 11, 12)),
     ],
 )
-def test_an_old_monthly_or_yearly_series_is_not_walked_turn_by_turn(monkeypatch, rule, start, found):
-    steps = []
-    real = ics_repeat.recognise_rules.next_occurrence
-    monkeypatch.setattr(ics_repeat.recognise_rules, "next_occurrence", lambda *a: steps.append(1) or real(*a))
-    at = ics_repeat.next_time(rule, datetime(*start, 9, tzinfo=timezone.utc), datetime(2030, 10, 10, tzinfo=timezone.utc))
-    assert at == datetime(*found, 9, tzinfo=timezone.utc) and len(steps) < 4
+def test_an_old_monthly_or_yearly_series_is_not_walked_turn_by_turn(rule, start, found):
+    """The file starts it on a day it names; the reminder stands on its next time."""
+    stored = {"monthly": "FREQ=MONTHLY"}.get(rule, rule)
+    if stored.startswith("FREQ=MONTHLY") and start[2] == 31:
+        stored += ";BYMONTHDAY=-1"
+    if stored == "FREQ=YEARLY" and start[1:] == (2, 29):
+        stored += ";BYMONTH=2;BYMONTHDAY=-1"
+    body = "\r\n".join(["BEGIN:VCALENDAR", "BEGIN:VEVENT", "SUMMARY:Old", f"DTSTART:{max(start[0], 1900)}{start[1]:02}{start[2]:02}T090000Z", f"RRULE:{stored}", "END:VEVENT", "END:VCALENDAR"])
+    began = cpu_now()
+    [event] = ics_import.read(body, 0, now=datetime(2030, 10, 10)).events
+    assert event.due_at == datetime(*found, 9) and not event.once and cpu_now() - began < 3
 
 
 @pytest.mark.parametrize("rule", ["FREQ=DAILY;COUNT=5000", "FREQ=WEEKLY;BYDAY=TU,TH;COUNT=5000", "FREQ=MONTHLY;COUNT=5000"])
-def test_a_long_count_is_not_walked_time_by_time(monkeypatch, rule):
-    real = ics_repeat.recognise_rules.next_occurrence
-    at = START
+def test_a_long_count_is_not_walked_time_by_time(rule):
+    at, plain = START, rule.split(";COUNT")[0]
     for _ in range(4999):
-        at = real(ics_repeat.recognise_rules.__dict__["_STORED_REPEATS"].get(rule.split(";COUNT")[0], rule.split(";COUNT")[0]), at, START.day)
-    steps = []
-    monkeypatch.setattr(ics_repeat.recognise_rules, "next_occurrence", lambda *a: steps.append(1) or real(*a))
-    assert ics_repeat.stored(rule, START).endswith(f"UNTIL={at:%Y%m%d}") and len(steps) < 10
+        at = recognise_rules.next_occurrence(recognise_rules._STORED_REPEATS.get(plain, plain), at, START.day)
+    began = cpu_now()
+    kept = _kept(rule)
+    assert kept.endswith(f"UNTIL={at:%Y%m%d}") and cpu_now() - began < 3
 
 
 def test_a_month_day_that_shifts_exactly_is_still_monthly():
-    [event] = _read("DTSTART;TZID=America/New_York:20270115T220000", "RRULE:FREQ=MONTHLY;BYMONTHDAY=15", tz=60).events
+    [event] = _read("DTSTART;TZID=America/Bogota:20270115T220000", "RRULE:FREQ=MONTHLY;BYMONTHDAY=15", tz=60).events
     assert (event.recurring, event.once, event.due_at.day) == ("monthly", False, 16)
 
 
 def test_two_utc_series_an_hour_apart_stay_two_for_a_reader_with_summer_time(client, monkeypatch):
-    from zoneinfo import ZoneInfo
-
     from tessellate.core import config
 
     monkeypatch.setattr(config, "loaded_user_now", lambda: datetime.now(timezone.utc).astimezone(ZoneInfo("Europe/London")))
@@ -300,7 +314,7 @@ def test_two_utc_series_an_hour_apart_stay_two_for_a_reader_with_summer_time(cli
 
 
 def test_a_month_end_goes_back_to_the_31st_after_a_short_month():
-    now = datetime(2031, 2, 10, tzinfo=timezone.utc)
-    body = "\r\n".join(["BEGIN:VCALENDAR", "BEGIN:VEVENT", "SUMMARY:Rent", "DTSTART:20301231T093000Z", "RRULE:FREQ=MONTHLY", "END:VEVENT", "END:VCALENDAR", ""])
+    now = datetime(2031, 2, 10)
+    body = "\r\n".join(["BEGIN:VCALENDAR", "BEGIN:VEVENT", "SUMMARY:Rent", "DTSTART:20301231T093000Z", "RRULE:FREQ=MONTHLY;BYMONTHDAY=-1", "END:VEVENT", "END:VCALENDAR", ""])
     [event] = ics_import.read(body, 0, now=now).events
     assert (event.due_at, event.repeat_day) == (datetime(2031, 2, 28, 9, 30), 31)

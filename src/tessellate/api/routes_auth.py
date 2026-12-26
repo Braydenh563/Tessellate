@@ -34,6 +34,7 @@ from tessellate.api.this_computer import (
     at_loopback_name,
     came_over_loopback,
     device_label,
+    holds_proof,
     is_another_device,
     marked_yet_here,
     set_here_cookie,
@@ -290,12 +291,20 @@ def _from_this_computer(request: Request) -> bool:
     return at_loopback_name(request)
 
 
+def _from_this_computer_unmarked(request: Request) -> bool:
+    """`_from_this_computer`, and no forwarding header unless the page is this launch's own: for what is given with
+    nothing typed. A proxy behind a tunnel, both on this machine, also names only this computer, so there a PIN or the
+    password is still asked for."""
+    marked = any(name in request.headers for name in netbind.FORWARDING_HEADERS)
+    return _from_this_computer(request) and (not marked or holds_proof(request))
+
+
 def _auto_session_allowed(request: Request, session: Session, config: ConfigManager) -> bool:
     if _get_user(session) is None:
         return False  # setup still makes a password: the vault needs one
     if password_on_open(config):
         return False
-    return _from_this_computer(request)
+    return _from_this_computer_unmarked(request)
 
 
 def _grant_media(request: Request, response: Response, token: str) -> None:
@@ -797,7 +806,7 @@ def status(
 
 
 def _restore_offer(request: Request, session: Session, config: ConfigManager) -> dict | None:
-    if not _from_this_computer(request):
+    if not _from_this_computer_unmarked(request):
         return None
     from tessellate.core import selfcheck
 
@@ -1129,7 +1138,7 @@ def auto_session(
 ) -> dict:
     """A session without a password, for this computer, when sign-in is off.
 
-    Refused (403) unless `_from_this_computer` holds and the switch is off.
+    Refused (403) unless `_from_this_computer_unmarked` holds and the switch is off.
     The vault is not touched: private notes stay locked until
     `/auth/unlock-vault` is given the password. A token the caller already
     holds and that is still live is kept rather than replaced, because the

@@ -13,9 +13,9 @@ from typing import Callable
 from sqlalchemy import and_, func, or_, select, text
 from sqlalchemy.orm import Session
 
-from tessellate.ai import event_times, recognise_holidays, recognise_reminders, recognise_windows, reminder_detail
-from tessellate.core import clock, config, deps, ics_repeat
-from tessellate.core.database import AuditLog, Entry, Reminder, utcnow
+from tessellate.ai import event_times, recognise_holidays, recognise_reminders, recognise_rules, recognise_windows, reminder_detail
+from tessellate.core import clock, config, deps
+from tessellate.core.database import Entry, Reminder, utcnow
 from tessellate.entry import people_names
 from tessellate.entry.manager import log_action
 from tessellate.repo import Conflict, NotFound
@@ -30,6 +30,8 @@ NEWEST_DONE = (Reminder.done_at.is_(None), Reminder.done_at.desc(), Reminder.due
 
 #: What a reminder from a private space says, when it fires and in a list (INBOX 1727).
 PRIVATE_REMINDER = "A private reminder"
+#: The most steps a repeat is walked to reach a time: fifty years of a daily one.
+ROLL_STEPS = 20000
 
 
 def find(session: Session, reminder_id: int) -> Reminder | None:
@@ -270,43 +272,77 @@ def create(session: Session, **fields) -> Reminder:
     return reminder
 
 
-def already_here(session: Session, event, theirs=timezone.utc) -> bool:  # noqa: ANN001
-    """Whether an event of another app's calendar is a reminder already: the same words at the same time, or for a
-    series the same words, repeat and time of day, whichever of its times the reminder has reached.
+def hold(held: dict, words: str, due: datetime, rule: str, day: int | None, ref, zone) -> None:  # noqa: ANN001
+    """One reminder put where `already_here` looks: by its time, and for a series by what all its times share."""
+    held.setdefault((words, due), []).append((due, rule, day, ref))
+    if rule != "none":
+        held.setdefault((words, rule, recognise_rules.phase(rule, event_times.wall(due, zone))), []).append((due, rule, day, ref))
 
-    The time of day is compared on a clock, not in UTC, which moves an hour with summer time: the event's own zone,
-    or `theirs`, whose clock a ticked-off reminder was rolled on by (`_same_clock`)."""
+
+def held_by_words(session: Session, zone) -> dict[tuple, list[tuple]]:  # noqa: ANN001
+    """Every live reminder as `already_here` looks one up, read once for a whole calendar file: asked per event it
+    was a scan each, minutes for a big file."""
+    rows = session.execute(select(Reminder.id, Reminder.text, Reminder.due_at, Reminder.recurring, Reminder.repeat_day).where(Reminder.deleted_at.is_(None)))
+    held: dict[tuple, list[tuple]] = {}
+    for row_id, words, due, rule, day in rows:
+        hold(held, words, clock.naive_utc(due), rule, day, row_id, zone)
+    return held
+
+
+def already_here(held: dict[tuple, list[tuple]], event, zone):  # noqa: ANN001, ANN202
+    """The reminder (its id, or itself when this file made it) that an event of another app's calendar is already: the
+    same words at the same time, or for a series the same repeat standing on one of its times, however far either has
+    been rolled. None for one not here."""
     if event.own_id:
-        return False
-    if event.recurring != "none":
-        rows = session.execute(
-            select(Reminder.id, Reminder.due_at).where(Reminder.text == event.text, Reminder.recurring == event.recurring, Reminder.deleted_at.is_(None))
-        )
-        return any(_same_clock(session, event, reminder_id, due.replace(tzinfo=timezone.utc), theirs) for reminder_id, due in rows)
-    same = select(Reminder.id).where(
-        Reminder.text == event.text, Reminder.due_at == event.due_at.replace(tzinfo=timezone.utc), Reminder.deleted_at.is_(None)
-    )
-    return session.scalar(same.limit(1)) is not None
+        return None
+    for _, _, _, ref in held.get((event.text, event.due_at), ()):
+        return ref
+    if event.recurring == "none":
+        return None
+    shared = recognise_rules.phase(event.recurring, event_times.wall(event.due_at, zone))
+    for due, rule, day, ref in held.get((event.text, event.recurring, shared), ()):
+        first, later = sorted((due, event.due_at))
+        if next_due(rule, first, later - timedelta(seconds=1), zone, day or event.repeat_day, event_times.skipped(event.skips)) == later:
+            return ref
+    return None
 
 
-def _same_clock(session: Session, event, reminder_id: int, due: datetime, theirs) -> bool:  # noqa: ANN001
-    """Whether the reminder due at `due` is on the series `event` is one time of, on either clock that could have set it."""
-    mine = event.due_at.replace(tzinfo=timezone.utc)
-    if any(ics_repeat.same_series(event.recurring, due.astimezone(zone), mine.astimezone(zone)) for zone in (event.zone, theirs)):
-        return True
-    #: A ticked-off reminder keeps the reader's clock from whichever half of the year it was first read in, so the
-    #: series' time half a year off counts too. Only for one that was rolled on: else two an hour apart would merge.
-    rolled = select(AuditLog.id).where(AuditLog.entity_type == "reminder", AuditLog.entity_id == reminder_id, AuditLog.detail == "rolled on")
-    if session.scalar(rolled.limit(1)) is None:
-        return False
-    here = mine.astimezone(theirs)
-    other = (mine.astimezone(event.zone) + timedelta(days=182)).astimezone(theirs)
-    return ics_repeat.same_series(event.recurring, due.astimezone(theirs), here.replace(hour=other.hour, minute=other.minute))
+def take_skips(session: Session, ref, event, zone) -> Reminder | None:  # noqa: ANN001
+    """The days a newer file of the same series leaves out, added to the reminder it already is; one standing on such
+    a day moves to the next. The reminder, or None when the file says nothing new."""
+    reminder = ref if isinstance(ref, Reminder) else session.get(Reminder, ref)
+    if reminder is None or event.recurring == "none" or reminder.recurring != event.recurring:
+        return None
+    had = event_times.skipped(reminder.skip_dates)
+    merged = {**had, **event_times.skipped(event.skips)}
+    if merged == had:
+        return None
+    reminder.skip_dates = event_times.kept_skips(merged)
+    due = event_times.wall(reminder.due_at, zone)
+    if due.date() in merged:
+        due = event_times.following(reminder.recurring, due, reminder.repeat_day or due.day, merged)
+        move(reminder, event_times.stored(due, zone), zone)
+    log_action(session, "edited", "reminder", reminder.id, "from a calendar file")
+    return reminder
+
+
+def next_due(rule: str, due: datetime, after: datetime, zone, repeat_day: int | None = None, skips=()) -> datetime | None:  # noqa: ANN001
+    """The first time of a series starting at `due` that is past `after` (both naive UTC), walked in the person's days
+    (`zone`); None when the rule has ended by then."""
+    at = due.replace(tzinfo=timezone.utc).astimezone(zone).replace(tzinfo=None)
+    limit = after.replace(tzinfo=timezone.utc).astimezone(zone).replace(tzinfo=None)
+    anchor = repeat_day or at.day
+    for _ in range(ROLL_STEPS):
+        if at > limit:
+            break
+        at = event_times.following(rule, at, anchor, skips)
+    return None if recognise_reminders.past_end(rule, at.date()) else clock.naive_utc(event_times.stored(at, zone))
 
 
 def import_event(session: Session, event) -> tuple[str, Reminder]:  # noqa: ANN001
     """A calendar event as a reminder: the one this app wrote (its UID names
-    it) is updated, so importing the same file twice doubles nothing."""
+    it) is updated, so importing the same file twice doubles nothing. A new one
+    is added unflushed: the caller flushes a whole file at once."""
     reminder = session.get(Reminder, event.own_id) if event.own_id else None
     verb = "updated"
     if reminder is None or reminder.deleted_at is not None:
@@ -316,6 +352,9 @@ def import_event(session: Session, event) -> tuple[str, Reminder]:  # noqa: ANN0
     reminder.due_at = event.due_at.replace(tzinfo=timezone.utc)
     reminder.priority = event.priority
     reminder.recurring = event.recurring
+    #: A series on the 31st standing on a shorter month's last day still means the 31st.
+    reminder.repeat_day = event.repeat_day
+    reminder.skip_dates = event.skips
     reminder.alert_minutes = event.alert_minutes
     reminder.done = event.done
     end = event.event_end
@@ -325,11 +364,9 @@ def import_event(session: Session, event) -> tuple[str, Reminder]:  # noqa: ANN0
     #: update leaves the stored description alone (it would double on every round trip).
     said = {"location": event.location, "people": event.people}
     if verb == "added":
-        reminder.repeat_day = event.repeat_day  # an update keeps the row's own
         said["description"] = event.description
     for column, value in reminder_detail.stored(said).items():
         setattr(reminder, column, value)
-    session.flush()
     if verb == "updated":
         log_action(session, "edited", "reminder", reminder.id, "from a calendar file")
     return verb, reminder
@@ -365,8 +402,9 @@ def complete(session: Session, reminder: Reminder, tz_offset_minutes: int) -> No
         now = utcnow().replace(tzinfo=timezone.utc).astimezone(zone).replace(tzinfo=None)
         # A 31st clamped to the 28th remembers it was a 31st (Brief 101b).
         anchor = reminder.repeat_day or due.day
-        for _ in range(1000):
-            due = recognise_reminders.next_occurrence(reminder.recurring, due, anchor)
+        skips = event_times.skipped(reminder.skip_dates)
+        for _ in range(ROLL_STEPS):
+            due = event_times.following(reminder.recurring, due, anchor, skips)
             if due > now:
                 break
         if recognise_reminders.past_end(reminder.recurring, due.date()):

@@ -105,6 +105,19 @@ def test_the_apps_own_page_signs_in_behind_an_ad_blocker(locked):
     assert page.post("/system/restart", headers={"X-Auth-Token": token}).json() == {"restarting": False}
 
 
+def test_with_sign_in_off_only_the_proven_page_gets_in_with_nothing_typed(locked):
+    from tessellate.core import netbind
+
+    deps.get_config().set_preference("ask_password_on_open", False)
+    assert _opened(locked).get("/auth/status").json()["auto_session"] is True
+    #: Marked with this computer's own address, as a proxy behind a tunnel here also is: a PIN or the password still.
+    own = next(iter(netbind.lan_addresses()), None)
+    for headers in (BLOCKER, *([{"X-Forwarded-For": own}] if own else [])):
+        page = _page(locked, headers=headers)
+        assert page.get("/auth/status").json()["auto_session"] is False
+        assert page.post("/auth/auto-session").status_code == 403
+
+
 def test_a_stranger_guessing_through_a_tunnel_does_not_lock_the_proven_page_out(locked):
     stranger, page = _page(locked), _opened(locked)
     for _ in range(12):

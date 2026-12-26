@@ -14,9 +14,10 @@ import pytest
 @pytest.mark.parametrize(
     ("rows", "said"),
     [
-        ([], ""),
-        ([{"text": "Rent day", "reason": "line 9: already past"}], " Skipped 1: “Rent day” (already past)."),
-        ([{"text": "", "reason": "line 3: no title"}, {"text": "Gym", "reason": "line 9: already here"}], " Skipped 2: line 3: no title and more."),
+        ([], "That file has no reminders in it."),
+        ([{"line": 9, "text": "Rent day", "reason": "line 9: already past"}], '"Rent day" was left out: already past.'),
+        ([{"line": 3, "text": "", "reason": "line 3: no title"}, {"line": 9, "text": "Gym", "reason": "line 9: already here"}],
+         "Line 3 was left out: no title. 1 more was left out."),
     ],
 )
 def test_an_event_left_out_is_named_not_its_line(rows, said):
@@ -25,6 +26,7 @@ def test_an_event_left_out_is_named_not_its_line(rows, said):
     if not node:
         pytest.skip("node is not installed")
     source = (Path(__file__).resolve().parents[1] / "frontend/js/reminder-edit.js").read_text(encoding="utf-8")
-    start = source.index("  function skippedEvents(")
-    script = source[start : source.index("\n  }\n", start) + 5] + f"\nprocess.stdout.write(skippedEvents({json.dumps(rows)}));"
+    start = source.index("    const icsImportSaid = ")
+    given = json.dumps({"added": [], "updated": [], "once": [], "skipped": rows})
+    script = source[start : source.index("\n    };", start) + 7] + f"\nprocess.stdout.write(icsImportSaid({given}));"
     assert subprocess.run([node, "-"], input=script, capture_output=True, text=True, check=True).stdout == said

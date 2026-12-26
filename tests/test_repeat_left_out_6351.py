@@ -62,8 +62,9 @@ def test_stored_ticked_and_exported(client):
     assert made.status_code in (200, 201), made.text
     assert made.json()["repeat_words"] == "every weekday except public holidays"
     text = client.get(f"/reminders/{made.json()['id']}/export.ics").text.replace("\r\n ", "")
-    assert "RRULE:FREQ=WEEKLY;BYDAY=MO,TU,WE,TH,FR\r\n" in text and "HOLIDAYS" not in text
-    assert "EXDATE:" in text and "20901225T090000Z" in text
+    theirs = "\n".join(line for line in text.split("\r\n") if not line.startswith("X-TESSELLATE"))  # what another calendar reads
+    assert "RRULE:FREQ=WEEKLY;BYDAY=MO,TU,WE,TH,FR\r\n" in text and "HOLIDAYS" not in theirs
+    assert "EXDATE:" in text and "20901225T090000" in text
 
 
 def test_the_chip_says_the_days_left_out():
