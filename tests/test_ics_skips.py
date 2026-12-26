@@ -181,3 +181,17 @@ def test_many_series_of_one_name_are_looked_up_not_walked(book, monkeypatch):
     assert len(_up(book, _cal(*events))["added"]) == 200
     assert len(_up(book, _cal(*events))["added"]) == 0
     assert len(walked) < 400, len(walked)
+
+
+@pytest.mark.parametrize("due,rule", [("2027-01-31T09:00:00", "monthly"), ("2027-01-30T09:00:00", "monthly"), ("2026-09-29T09:00:00", "monthly"),
+                                      ("2027-01-31T09:00:00", "FREQ=MONTHLY;BYMONTHDAY=31"), ("2027-01-15T09:00:00", "monthly")])
+def test_a_monthly_repeat_comes_back_as_it_was_written(book, due, rule):
+    made = book.post("/reminders", json={"text": "Rent", "due_at": due, "recurring": rule})
+    assert made.status_code in (200, 201), made.text
+    body = book.get("/reminders/export.ics").text
+    _up(book, body)
+    assert [row["recurring"] for row in _rows(book)] == [rule]
+    _wipe(book)
+    _up(book, body)
+    (row,) = _rows(book)
+    assert (row["recurring"], row["due_at"][:10]) == (rule, due[:10])

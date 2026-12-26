@@ -198,6 +198,9 @@ def ics_event(session: Session, reminder, stamp: str, excluded: list | None = No
         rule = re.sub(r"(UNTIL=\d{8})T\d{6}", r"\1", rule)  # a day, as its DTSTART is
     if rule:
         lines.append(f"RRULE:{rule}")
+        #: Past the 28th "monthly" and the rule for that day are written alike; this says which to read back.
+        if reminder.recurring == "monthly":
+            lines.append("X-TESSELLATE-REPEAT:monthly")
     if excluded:
         lines.append(_at("EXDATE", reminder, excluded))
     if reminder.done:

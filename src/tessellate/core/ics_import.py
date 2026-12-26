@@ -71,6 +71,8 @@ class IcsReminder:
     #: A kept repeat's left-out days (`event_times.skipped`), and which reminder a moved time of one is (our export says).
     skips: str | None = None
     override_id: int | None = None
+    #: This app's own export says the repeat was the word "monthly".
+    was_monthly: bool = False
     #: The zones the file describes itself, by TZID (one dict for the whole file).
     zones: dict = field(default_factory=dict)
     #: The time the rule counts from, on the clock it was written by: (wall time, zone, a date alone).
@@ -255,6 +257,8 @@ def _apply_when(event: IcsReminder, name: str, params: dict[str, str], value: st
         event.from_here_on = params.get("RANGE", "").upper() == "THISANDFUTURE"
     elif name == "X-TESSELLATE-ID":
         event.override_id = _own_id(value.strip())
+    elif name == "X-TESSELLATE-REPEAT":
+        event.was_monthly = value.strip().lower() == "monthly"
     elif name == "X-TESSELLATE-KIND":
         event.kind = value.strip().lower()
     elif name == "RRULE":
@@ -403,6 +407,8 @@ def _placed(event: IcsReminder, others: list[IcsReminder], local, now: datetime,
     if event.end_at:
         event.end_at = event_times.moved_end(start, event.end_at, series.due_at, local)
     event.due_at, event.recurring, event.repeat_day, event.once = series.due_at, series.recurring, series.repeat_day, series.once
+    if event.was_monthly:  # only the day's own rule is put back: a calendar may have changed the repeat since
+        event.recurring = re.sub(r"^FREQ=MONTHLY;BYMONTHDAY=(29|30|31)$", "monthly", event.recurring)
     if cut:
         event.recurring, event.repeat_day, event.once = "none", None, True
     if event.recurring != "none":
