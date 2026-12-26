@@ -9,7 +9,7 @@ import json
 import re
 import subprocess
 
-from tests._app_js import JS_DIR
+from tests._app_js import JS_DIR, frontend_text
 
 SRC = (JS_DIR / "settings-sections.js").read_text(encoding="utf-8")
 
@@ -64,3 +64,31 @@ def test_a_section_that_fills_every_field_is_built_but_never_read_by_a_passing_p
     ahead = set(re.findall(r'"(\w+)"', SRC.split("const SECTIONS_READ_AHEAD = ", 1)[1].split(";", 1)[0]))
     fills_all = set(re.findall(r'"(\w+)"', re.search(r"const read = \[([^\]]*)\]", SRC)[1]))
     assert ahead and not ahead & fills_all
+
+
+def test_the_gear_under_the_pointer_brings_the_whole_window_a_step_at_a_time():
+    """Only its body was fetched, so the press still built it, wired it and ran its files: longest task 193 ms at 4x, 73 with
+    each done on the way there (L-ui-modernisation-6800). One long task before the press would hold the press itself up."""
+    js = frontend_text("settings.js")
+    start = js.index("openSettingsModal.ahead = async () => {")
+    code = js[start : js.index("\n", js.index("for (const type of", start))]
+    script = (
+        """
+const log = [], openSettingsModal = () => {}, on = [];
+const $ = (id) => ({ addEventListener: (type, run, how) => on.push([id, type, how.once, how.passive, run]) });
+const SURFACES = { load: async (name) => log.push(`load ${name}`) };
+const surfaceBuild = (name) => log.push(`build ${name}`), ensureModule = async (name) => log.push(name);
+"""
+        + code
+        + """
+on[0][4](); const beat = setInterval(() => log.push("-"), 0);
+setTimeout(() => { clearInterval(beat); console.log(JSON.stringify([on.map((o) => o.slice(0, 4)), log.join(" ").replace(/(- ?)+/g, "- ")])); }, 80);
+"""
+    )
+    done = subprocess.run(["node", "-e", script], capture_output=True, text=True, timeout=30)
+    assert done.returncode == 0, done.stderr
+    heard, order = json.loads(done.stdout)
+    assert heard == [["settings-btn", kind, True, True] for kind in ("pointerover", "focusin", "touchstart")]
+    steps = [word for word in order.split() if word != "-"]
+    assert steps == ["load", "settings", "build", "settings", "settingsControls", "settingsUi"]
+    assert "setTimeout(next)" in code, "a task each"
