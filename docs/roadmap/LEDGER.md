@@ -9,15 +9,15 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | Plan | Plan file open | LEDGER open | LEDGER partly | Owner calls | Needs hardware | Total for the session |
 | --- | --- | --- | --- | --- | --- | --- |
 | graph | 0 | 2 | 0 | 0 | 7 | 2 |
-| chat | 0 | 28 | 4 | 1 | 21 | 32 |
+| chat | 0 | 28 | 3 | 1 | 21 | 31 |
 | whiteboard | 0 | 2 | 0 | 0 | 3 | 2 |
 | documents | 0 | 3 | 0 | 0 | 2 | 3 |
 | mindmap | 0 | 12 | 2 | 0 | 7 | 14 |
 | ui-modernisation | 0 | 27 | 0 | 0 | 23 | 27 |
 | timeline | 0 | 0 | 0 | 0 | 4 | 0 |
 | world-class | 0 | 7 | 4 | 0 | 19 | 11 |
-| general | 0 | 55 | 6 | 0 | 21 | 61 |
-| all | 0 | 136 | 16 | 1 | 107 | 152 |
+| general | 0 | 55 | 5 | 0 | 21 | 60 |
+| all | 0 | 136 | 14 | 1 | 107 | 150 |
 
 ## Dispatch
 
@@ -86,7 +86,6 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-chat-7410** `chat` open, S: Read a day counted from a holiday. From composer worker, 2026-12-26. Evidence: '2 days before christmas what is due' is read as before Christmas; src/tessellate/ai/recognise_windows.py
 - [ ] **L-chat-7411** `chat` open, S: Count the days written in a month. From composer worker, 2026-12-26. Evidence: 'how many days did I write in september' answers 'You wrote 4 notes'; stats_ask.py
 - [ ] **L-chat-7412** `chat` open, S: Answer the oldest tasks and the oldest checklist items. From composer worker, 2026-12-26. Evidence: 'the oldest tasks' is not read by Statistics, and Chat finds nothing in the notes; query_read.py, the open tasks Part
-- [ ] **L-chat-8500** `chat` partly, L: Ask: an answer that can be checked, with its sources beside it. From owner 2026-12-26, design page, yes. Evidence: INBOX 1999 16:14Z; set A ask Built 2026-12-26 (answer-sources.js): the sources beside the answer with the quoted line, press a sentence to see it, a count at the foot. Left: a sentence with no citation is not matched or counted yet, and a blind tester's try.
 - [ ] **L-chat-7741** `chat` open, S: The newest notes asked of a model come as prose, not as the app's cards: list_notes draws no layout, read_records does (tool_read.py _list_notes). From w-realmodel 2026-12-26, records7 on Qwen2.5-7B. Evidence: tests/test_records_tool_evals.py: 3 of 3 whole turns called list_notes (limit 12, offset 0), none read_records; the answer had no cards
 
 ## whiteboard
@@ -197,7 +196,6 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-general-6701** `general` open, M: The suggested category of a note about a person is read from what they like, not from the person. From free roam 2026-12-26. Evidence: 'Priya's birthday is 3 February. Likes ceramics and anything with ginger.' is offered 'New: Art & Cooking' with no model
 - [ ] **L-general-8512** `general` open, M: Importing the same document twice says it is already here and offers to open it (warn, do not block). From roam-sonnet4 2026-12-26. Evidence: routes_documents.py import_document: importing butts.md twice made documents 2 and 3, identical, nothing said
 - [ ] **L-general-8504** `general` open, M: A calendar series from a zone whose clocks change on other days than yours comes in once; a reminder that keeps its zone would repeat it. From roam review 2026-12-26. Evidence: core/ics_series.py
-- [ ] **L-general-8505** `general` partly, L: Rooms: a page that gathers everything about one thing, built on the entity page. Built 2026-12-26: the page, what is new, tick off with Undo, any name can have one, private notes left out, about 100 ms on 5,000 notes. Left: a blind tester's try, and the way in from Find (L-general-8506). From owner 2026-12-26, design page, yes. Evidence: INBOX 1999 16:14Z; set B C05
 - [ ] **L-general-8507** `general` open, M: Still open: every loose end in one list. From owner 2026-12-26, design page, yes. Evidence: INBOX 1999 16:14Z; set A loops
 - [ ] **L-general-8508** `general` open, M: A person, not a form, and one page on them before you meet. From owner 2026-12-26, design page, yes. Evidence: INBOX 1999 16:14Z; set A contact; set B C14
 - [ ] **L-general-8509** `general` open, M: A meeting is a page: timed agenda, notes, decisions and actions. From owner 2026-12-26, design page, yes. Evidence: INBOX 1999 16:14Z; set B P22

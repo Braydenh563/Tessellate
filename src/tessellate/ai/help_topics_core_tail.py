@@ -1716,11 +1716,11 @@ TAIL_TOPICS.extend(
             ),
             "body": (
                 "One page gathers everything about a person, project, place or thing. It needs no model.\n"
-                "## Open a page\n- Open People and things from the command palette and pick a name, or type any name your notes use.\n"
+                "## Open a page\n- Open Find and type any name your notes use: Everything about it opens its page. People and things lists them all.\n"
                 "- Or select a name in a note, then its ⋯, Everything about this.\n"
                 "- Show, People and places on the Graph draws them: press one. A name under a note's Connections opens its page too.\n"
                 "## On the page\n- New since lists what was added or changed since you last opened it.\n"
-                "- Open items holds unticked tasks and reminders, soonest first; a person's page keeps those naming them. Tick one; Done lately unticks it.\n"
+                "- Open items holds unticked tasks and reminders, soonest first; a person's page keeps those naming them. Tick one; Done lately unticks it. Ask, What do I still need for it, lists the same ones.\n"
                 "- Promises and Questions are the open ones that say it. Mentioned in is every note that does.\n"
                 "- A person's one-word name counts written with its capital. When somebody else kept here has that word too, only @ mentions and full names count.\n"
                 "- Beside them: its people, documents, boards, recordings, goals, bookmarks, what it is named with, linked notes and dates.\n"

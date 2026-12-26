@@ -7,9 +7,11 @@ below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
 
+- Ask and Chat: "What do I still need for the seed library?" lists the open tasks and reminders its page shows, each with the note it came from, with no model.
+- A name's page: a ticked row stays where it stands until the page is next opened, and on a phone Undo no longer covers the title.
+- Ask again offers a question once, however its capitals were typed.
 - One Find box: the command palette and Find anything are one. Typing a word shows your own things first, then commands, a new note and a question for Atlas.
 - Find: a command shows beside your notes only when it holds the words typed; a dated row says Was due or Due from the record; a page you keep, typed by its full name, is the first row.
-- Chat and Ask: the notes an answer used stand beside it with the quoted line each sentence came from; press a sentence to light its line, and the foot says which sentences have none.
 - Chat: "what else do my notes say about university" reads the notes about it that never use the word again, and an answer in other words finds its source again.
 - Chat: "how many notes per week" shows its count cards again, and the table's first column is named Week.
 - Chat: "number of work notes" and "count my work notes" are answered, no longer taken as something you told it.
