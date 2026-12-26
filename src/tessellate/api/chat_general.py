@@ -27,7 +27,7 @@ def _asks_draft(question: str) -> bool:
 def _searched(found, question: str, held: bool, as_of, widen: int) -> bool:  # noqa: ANN001
     """Whether the notes came from a search of this question's words, and not from the person, a day or Ask again."""
     return (
-        found.detected == intent.NOTES and found.stats is None and as_of is None
+        found.for_model and not found.unsearched and found.detected == intent.NOTES and found.stats is None and as_of is None
         and not (held or widen or found.window or _asks_draft(question))
     )
 
@@ -39,15 +39,15 @@ def floored(session: Session, question: str, found, held: bool, as_of, widen: in
         found.connected_ids = found.connected_ids & {e.id for e in found.entries}
 
 
-def settle(question: str, found, notes: list[dict], held: bool, as_of, may_teach: bool) -> list[dict]:  # noqa: ANN001
+def settle(question: str, found, notes: list[dict], held: bool, as_of, teaches: bool) -> list[dict]:  # noqa: ANN001
     """The notes and records the model reads; sets `found.detected` when none of them answers the question and it is
-    about the app or something anyone could teach. `may_teach` is false where the answer is the notes' alone."""
+    about the app or something anyone could teach. `teaches` is false where the answer is the notes' alone."""
     if not _searched(found, question, held, as_of, 0):
         return notes
     if general_ask.is_general(question):
         mine = {e.id for e in found.entries}
         notes = [n for n in notes if (n.get("kind") in (None, "note") and n.get("id") in mine) or relevance.names_it(question, n)]
-    if notes or not may_teach:
+    if notes or not teaches:
         return notes
     if librarian.app_help_fits(question):
         found.detected = intent.ABOUT_APP
@@ -63,9 +63,22 @@ def mode_for(kind: str, mode: str | None, images) -> str | None:  # noqa: ANN001
     return presets.CHAT_MODE if kind in (intent.SMALLTALK, intent.ABOUT_APP) and not images else mode
 
 
-def stands_for(question: str, searched: str, history: list[dict] | None) -> str:
-    """What the turn is routed and searched by: the question an "example" or a bare "why" leans on, else `searched`."""
-    return (general_ask.leans_on(question, history) if searched == question else "") or searched
+def may_teach(body, skill=None, use_tools: bool = False) -> bool:  # noqa: ANN001
+    """Whether a model may answer from what it knows. Not where the notes alone were asked; a picture is what its own
+    question is about; and with the web on, Agent mode looks a general question up instead."""
+    from tessellate.ai import utilities
+
+    return not (body.notes_only or body.image_media_ids or skill or (use_tools and utilities.web_on()))
+
+
+def asked_before(body) -> list[dict]:  # noqa: ANN001
+    return [turn.model_dump() for turn in body.history]
+
+
+def stands_for(question: str, searched: str, history: list[dict] | None, by_model: bool, taken: tuple = ()) -> str:
+    """What the turn is routed and searched by: the question an "example" or a bare "why" leans on, else `searched`.
+    `taken`: what already decided it (a window of the person's own, a scope)."""
+    return (general_ask.leans_on(question, history) if by_model and searched == question and not any(taken) else "") or searched
 
 
 def example_ask(session: Session, question: str, history: list[dict] | None) -> str:

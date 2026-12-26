@@ -4,8 +4,6 @@ never reaches its prose. The model is a fake transport; the real one's checks ar
 from __future__ import annotations
 
 import json
-import shutil
-import subprocess
 from pathlib import Path
 
 import pytest
@@ -155,7 +153,8 @@ def _text(events):
 @pytest.fixture()
 def notebook(ai_client):
     for text in NOTES:
-        assert ai_client.post("/entries", json={"content": text}).status_code in (200, 201)
+        made = ai_client.post("/entries", json={"content": text})
+        assert made.status_code in (200, 201)
     return ai_client
 
 
@@ -249,20 +248,3 @@ def test_a_greeting_goes_with_the_name_in_it(said, kept):
 def test_a_model_that_says_hello_back_keeps_its_hello(notebook, fake_ollama, monkeypatch):
     monkeypatch.setattr(fake_ollama, "_reply_text", lambda messages: "Hello, Sam. What is on your mind?")
     assert _text(_stream(notebook, "how are you doing today?", use_tools=False)) == "Hello, Sam. What is on your mind?"
-
-
-@pytest.mark.skipif(shutil.which("node") is None, reason="needs node")
-@pytest.mark.parametrize(
-    ("name", "short"),
-    [
-        ("/home/x/models/Qwen3-4B-Instruct-Q4_K_M.gguf", "Qwen3-4B-Instruct"),
-        ("qwen35-2b.gguf", "qwen35-2b"),
-        ("hf.co/LiquidAI/LFM2.5-VL-1.6B", "LFM2.5-VL-1.6B"),
-        ("llama3.2:3b", "llama3.2:3b"),
-    ],
-)
-def test_a_models_file_name_is_said_short(name, short):
-    source = (ROOT / "frontend/js/sheets-selects.js").read_text(encoding="utf-8")
-    body = source[source.index("function shortModelName(") :].split("\n}\n", 1)[0] + "\n}"
-    out = subprocess.run(["node", "-e", f"{body}\nprocess.stdout.write(shortModelName({json.dumps(name)}))"], capture_output=True, text=True, check=True)
-    assert out.stdout == short

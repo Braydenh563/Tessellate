@@ -282,7 +282,7 @@
       if (answerRaw || toolEvents.length) {
         bubble.appendChild(
           messageMetaLine({
-            model: answerRaw ? "" : model, //: the badge at the top names it (INBOX 1997)
+            model: unlessBadged(model, answerRaw),
             elapsedMs,
             stats: t.stats,
             toolCount: toolEvents.length,

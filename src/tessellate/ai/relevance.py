@@ -52,29 +52,42 @@ def names_it(question: str, row: dict) -> bool:
     return _said(question, held, False)
 
 
+def _left_alone(question: str, found, personal: bool) -> bool:  # noqa: ANN001
+    """Whether the search's own list stands: an order and not a likeness, or a question over the whole notebook."""
+    return found.mode not in RANKED or (personal and general_ask.subject_stems(question) <= _OVERALL)
+
+
+def _over(entries: list, score, least: float, most: int | None = None) -> set[int]:  # noqa: ANN001
+    """The ids of the entries scoring `least` or more, only the `most` highest of them."""
+    return {e.id for e in sorted((e for e in entries if score(e) >= least), key=score, reverse=True)[:most]}
+
+
+def _nearest(direct: list, lead, cosine, few: bool) -> set[int]:  # noqa: ANN001
+    """For a question about the person that no note clearly answers: the close ones, or the nearest two."""
+    return (_over(direct, cosine, FEW_NOTES_COSINE) if few else set()) or _over(direct, lead, NEAREST_LEAD, NEAREST)
+
+
+def _bearing(question: str, direct: list, personal: bool, leads: dict, few: bool) -> set[int]:
+    """The ids of the found notes that bear on the question, by meaning or by its words."""
+    def lead(entry) -> float:  # noqa: ANN001
+        return leads.get(entry.id, (0.0, 0.0))[0]
+
+    def cosine(entry) -> float:  # noqa: ANN001
+        return leads.get(entry.id, (0.0, 0.0))[1]
+
+    kept = _over(direct, lead, MEANING_LEAD) | {e.id for e in direct if _said(question, _holds(e), personal)}
+    return _nearest(direct, lead, cosine, few) if personal and not kept else kept
+
+
 def keep(session, question: str, found, embeddings) -> list:  # noqa: ANN001
     """`found.entries` without the notes that do not bear on the question, in the same order."""
     entries = list(found.entries)
-    asked = general_ask.subject_stems(question)
-    if not entries or found.mode not in RANKED:
-        return entries
     personal = not general_ask.is_general(question)
-    if personal and asked <= _OVERALL:
+    if not entries or _left_alone(question, found, personal):
         return entries
     leads, few = search_manager.meaning_leads(session, question, embeddings)
     if personal and leads is None:
         return entries  # no search by meaning: the words found them
-    leads = leads or {}
-
-    def lead(entry) -> float:  # noqa: ANN001
-        return leads.get(entry.id, (0.0, 0.0))[0]
-
-    direct = [e for e in entries if e.id not in found.connected_ids]
-    kept = {e.id for e in direct if lead(e) >= MEANING_LEAD or _said(question, _holds(e), personal)}
-    if personal and few and not kept:
-        kept = {e.id for e in direct if leads.get(e.id, (0.0, 0.0))[1] >= FEW_NOTES_COSINE}
-    if personal and not kept:
-        nearest = sorted((e for e in direct if lead(e) >= NEAREST_LEAD), key=lead, reverse=True)
-        kept = {e.id for e in nearest[:NEAREST]}
+    kept = _bearing(question, [e for e in entries if e.id not in found.connected_ids], personal, leads or {}, few)
     #: A note the person linked to a match is context for it; with no match left it is context for nothing.
-    return [e for e in entries if e.id in kept or (kept and e.id in found.connected_ids)]
+    return [e for e in entries if kept and e.id in kept | found.connected_ids]

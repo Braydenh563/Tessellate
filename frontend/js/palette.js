@@ -554,12 +554,11 @@ function cmdPaletteBusy(busy) {
 //: counts and rounds on its tooltip, and a long model id cut short with the
 //: whole name on hover. The search mode moved to the sources' own summary
 //: ("Sources: 3 notes · meaning + keywords"), where Chat says it, and the
-//: persona is the name and face at the top of this same bubble, so neither
+//: persona and the model are named at the top of this same bubble, so none
 //: is said twice. `persona` stays a parameter so the line can never name a
 //: different writer from the head.
-function cmdPaletteFacts({ stats, meta, persona, elapsedMs, toolCount }) {
+function cmdPaletteFacts({ stats, persona, elapsedMs, toolCount }) {
   const line = messageMetaLine({
-    model: stats?.model || meta?.answered_by,
     elapsedMs,
     stats,
     toolCount,
@@ -1444,7 +1443,6 @@ async function cmdPaletteAsk(text, { plan = null } = {}) {
       thinkingPaint(fold, fold.thinkingRaw.trim());
     }
     const metaRow = cmdPaletteFacts({
-      meta,
       stats,
       elapsedMs: Math.round(performance.now() - startedAt),
       toolCount: stepCount,

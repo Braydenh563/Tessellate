@@ -217,6 +217,10 @@ class _Found:
     match_info: dict = field(default_factory=dict)
     #: A whole-notebook scan hit its cap, so older notes were not read (L-chat-1103).
     scan_left_out: bool = False
+    #: A model reads these, so only what bears on the question goes to it (`chat_general`).
+    for_model: bool = False
+    #: The app answered before any search was made.
+    unsearched: bool = False
     when_phrase: str = ""
     #: As of a date: per note, the revision its text came from.
     as_of_then: dict = field(default_factory=dict)

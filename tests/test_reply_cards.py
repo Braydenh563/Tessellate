@@ -11,7 +11,11 @@ from __future__ import annotations
 
 import json
 import re
+import shutil
+import subprocess
 from pathlib import Path
+
+import pytest
 
 from tessellate.ai import tools
 from tests._app_js import app_js_text, frontend_text
@@ -270,3 +274,20 @@ def test_the_calculator_popup_writes_no_audit_row(ai_client):
     after = ai_client.get("/audit", params={"limit": 500}).json()
     assert len(after) == before
     assert not [row for row in after if "12*(3+4)" in str(row)]
+
+
+@pytest.mark.skipif(shutil.which("node") is None, reason="needs node")
+@pytest.mark.parametrize(
+    ("name", "short"),
+    [
+        ("/home/x/models/Qwen3-4B-Instruct-Q4_K_M.gguf", "Qwen3-4B-Instruct"),
+        ("qwen35-2b.gguf", "qwen35-2b"),
+        ("hf.co/LiquidAI/LFM2.5-VL-1.6B", "LFM2.5-VL-1.6B"),
+        ("llama3.2:3b", "llama3.2:3b"),
+    ],
+)
+def test_a_models_file_name_is_said_short(name, short):
+    source = (ROOT / "frontend/js/sheets-selects.js").read_text(encoding="utf-8")
+    body = source[source.index("function shortModelName(") :].split("\n}\n", 1)[0] + "\n}"
+    out = subprocess.run(["node", "-e", f"{body}\nprocess.stdout.write(shortModelName({json.dumps(name)}))"], capture_output=True, text=True, check=True)
+    assert out.stdout == short
