@@ -262,7 +262,7 @@
   function docSyncExportRows(type) {
     for (const id of ["doc-export-zip", "doc-map-headings"]) $(id)?.classList.toggle("hidden", docIsCodeFile());
     $("doc-export-slides")?.classList.toggle("hidden", docIsCodeFile() || ["txt", "csv"].includes(type.ext));
-    $("doc-export-zip")?.classList.toggle("hidden", type.ext !== "md");
+    for (const id of ["doc-export-zip", "doc-export-txt"]) $(id)?.classList.toggle("hidden", type.ext !== "md");
   }
   function syncDocFileType({ prose = true } = {}) {
     const type = docFileType();
@@ -639,6 +639,12 @@
       b.append(i);
       add($("doc-new-template"), "after", b);
     }
+    //: Plain text beside the source (L-general-8401): a prose page's words alone (`export.txt`).
+    if (!$("doc-export-txt")) {
+      const row = Object.assign(document.createElement("button"), { id: "doc-export-txt", type: "button", className: "menu-item doc-dock-menu-item", title: "Download the words, with no Markdown" });
+      setLabel(row, "ph:text-t Download as .txt");
+      add($("doc-export-md"), "after", row);
+    }
     if (!$("doc-export-svg")) {
       const row = document.createElement("button");
       row.id = "doc-export-svg";
@@ -692,7 +698,7 @@
   //: ninth row, behind the layout switches. The rows keep their markup order;
   //: the group is moved, so ids and handlers are untouched.
   const docDownloadGroup = foldDocMenuGroup("ph:download-simple Download or print", [
-    "doc-export-md", "doc-export-svg", "doc-export-picture", "doc-copy-picture", "doc-export-slides", "doc-export-zip", "doc-export-pdf",
+    "doc-export-md", "doc-export-txt", "doc-export-svg", "doc-export-picture", "doc-copy-picture", "doc-export-slides", "doc-export-zip", "doc-export-pdf",
   ]);
   docDownloadGroup?.parentElement?.prepend(docDownloadGroup);
   //: The goal's one door: the status bar shows a goal only while one is set (library-lazy.css).
