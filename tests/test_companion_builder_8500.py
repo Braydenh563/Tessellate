@@ -270,7 +270,7 @@ def test_the_menu_edits_your_own_character():
     row = menu[menu.index("function nameMarkBuddyMakerRow(") :]
     assert 'if (who !== "custom" && who !== "me") return null;' in row
     assert "`ph:pencil-simple ${label}`, run: () => nameMarkBuddyMakeIt(who)" in row
-    assert "const maker = nameMarkBuddyMakerRow(who);" in menu
+    assert "nameMarkBuddyMakerRow(who)];" in menu
 
 
 def test_a_search_lands_on_a_row_with_no_box_of_its_own():
