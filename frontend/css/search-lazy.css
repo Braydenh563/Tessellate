@@ -2,6 +2,28 @@
    Notes sidebar, fetched with search.js (lazy-entries.js `LAZY_MODULES.search`; the
    card's own rules stay in 07-whiteboard-misc.css). Brief 47, decision 46. */
 
+/* The gutter the drag grip stands in (obj-drag.js), so it never covers a row's glyph. */
+.finder-row {
+  padding-inline-start: var(--space-8);
+}
+
+/* The count and what orders it share a line, Sort at its end. */
+.finder-countline {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding: 0 var(--card-pad-x);
+  margin-bottom: var(--space-2);
+}
+.finder-countline > .finder-summary {
+  margin: 0;
+  padding: 0;
+}
+.finder-countline > .finder-sort {
+  margin-inline-start: auto;
+}
+
 /* The kind chip on every row: the display chip, at the head's end beside the
    date, never shrinking; the title is still the one part that gives. */
 .finder-row-head .finder-kind {
@@ -37,10 +59,6 @@
 @media (max-width: 599.98px) {
   .finder-overlay {
     padding-top: var(--space-3);
-  }
-  /* The kinds take the row and Sort the next: beside it only All, More and Commands fitted. */
-  .finder-filters {
-    flex-basis: 100%;
   }
 }
 

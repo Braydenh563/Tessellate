@@ -24,7 +24,9 @@
   function special(row) {
     const q = row.query;
     if (row.special === "room") {
-      return { label: `ph:door-open Everything about “${q}”`, about: "Its own page: notes, tasks and what is new.", run: () => openRoom(q) };
+      //: A page already kept under these words is offered before one that would be made by looking.
+      const name = findOrder.kept(q, finderState.names || []) || q;
+      return { label: `ph:door-open Everything about ${name === q ? `“${q}”` : name}`, about: "Its own page: notes, tasks and what is new.", run: () => openRoom(name) };
     }
     if (row.special === "all") return { label: `ph:list-magnifying-glass Show all ${row.total.toLocaleString()}`, stay: true, run: showAll };
     if (row.special === "new") {
@@ -100,16 +102,21 @@
     if (hit.written) head.appendChild(when(hit.written));
     row.appendChild(head);
     if (hit.thumb) row.appendChild(finderState.kinds.thumb(hit));
-    const snippet = finderState.kinds.snippetLine(hit);
-    if (snippet) {
-      row.appendChild(snippet);
-    }
-    //: One line of facts, not a row of chips (DESIGN.md's `.library-file-meta`): where it lives first (L-general-179).
-    //: A row has one line of context (L-general-8506): beside a quoted line, the facts are its tooltip.
-    const reasons = [oneSpace ? "" : hit.where, ...(hit.explain || [])].filter(Boolean).join(" · ");
-    if (reasons && snippet) row.title = reasons;
-    else if (reasons) row.appendChild(make("span", "finder-why muted", reasons));
+    contextLine(row, hit);
+    //: Where it lives (L-general-179) and every reason, for whoever asks with a hover.
+    row.title = [oneSpace ? "" : hit.where, ...(hit.explain || [])].filter(Boolean).join(" · ");
     return row;
+  }
+
+  //: The second line, one line of context (L-general-8506): the words around the match or after the title, else the
+  //: note's category, else nothing. A reason is said only where the match would surprise (find-order.js `why`).
+  function contextLine(row, hit) {
+    const why = findOrder.why(hit.explain);
+    const category = hit.category && hit.category !== "Uncategorised" ? hit.category : "";
+    const line = finderState.kinds.snippetLine(hit) || (category ? make("span", "finder-row-snippet muted", category) : null);
+    if (why && line) line.prepend(`${why} · `);
+    if (line) row.appendChild(line);
+    else if (why) row.appendChild(make("span", "finder-why muted", why));
   }
 
   //: A day the way the rest of the app writes one ("23 Sept"), not the ISO date the API sends.
@@ -205,6 +212,16 @@
     results.after(button);
   }
 
+  //: The kept names, asked for once an opening (search.js clears them), when a row first needs them.
+  function wantNames(rows) {
+    if (finderState.names !== undefined || !rows.some((row) => row.special === "room")) return;
+    finderState.names = [];
+    apiJson("/entities", { silent: true }).then((names) => {
+      finderState.names = names;
+      finderState.refresh();
+    }, () => {});
+  }
+
   function render() {
     const results = document.getElementById("finder-results");
     const summary = document.getElementById("finder-summary");
@@ -218,6 +235,8 @@
     //: Nothing of theirs and no command: the box says why, with one way on, over the two rows that start something.
     const nothing = Boolean(query) && !commandsOnly && !hits && !rows.some((row) => !row.special && row.group !== "Nearest");
     if (nothing) rows = rows.filter((row) => row.group !== "Nearest");
+    wantNames(rows);
+    finderState.pointer = null;
     results.replaceChildren();
     results.parentNode.querySelectorAll(":scope > .finder-more, :scope > .finder-nothing").forEach((el) => el.remove());
     finderState.view = {
@@ -336,6 +355,9 @@
       if (index !== undefined && !event.target.closest("a[href]")) run(finderState.view.rows[Number(index)]);
     });
     results.addEventListener("mousemove", (event) => {
+      const stirred = findOrder.stirred(finderState.pointer, event);
+      finderState.pointer = { clientX: event.clientX, clientY: event.clientY };
+      if (!stirred) return;
       const index = Number(event.target.closest?.(".finder-row")?.dataset.index);
       if (!Number.isInteger(index) || finderState.active === index) return;
       finderState.moved = true;

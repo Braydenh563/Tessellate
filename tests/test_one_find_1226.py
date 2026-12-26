@@ -43,7 +43,7 @@ def titles(rows: list[dict]) -> list[str]:
 
 
 def test_the_notebook_is_above_every_command_that_only_mentions_the_word():
-    commands = [cmd("See the contacts web", 1, loose=True), cmd("View background", 1, loose=True), cmd("Seed the graph", 3)]
+    commands = [cmd("See the contacts web", 2), cmd("View background", 1), cmd("Seed the graph", 3, held=True)]
     rows = order("seed", commands, [note(1), note(2)])
     assert [r["section"] for r in rows][:2] == ["notebook", "notebook"]
     do = [r for r in rows if r["section"] == "do"]
@@ -63,7 +63,7 @@ def test_a_learned_pick_goes_first():
 
 
 def test_six_notebook_rows_then_show_all_and_five_commands():
-    commands = [cmd(f"Seed command {i}") for i in range(9)]
+    commands = [cmd(f"Seed command {i}", held=True) for i in range(9)]
     rows = order("seed", commands, [note(i) for i in range(1, 11)], total=22)
     book = [r for r in rows if r["section"] == "notebook"]
     assert [r.get("special") for r in book].count("room") == 1
@@ -124,3 +124,63 @@ def test_a_commands_only_line_is_learned_without_its_mark_and_is_not_a_past_sear
     js = app_js_text()
     assert '$("finder-input").value.replace(/^\\s*>/, "").trim().toLowerCase()' in js
     assert '!text.startsWith(">")) prefs.setJSON(searchRecent.key(scope)' in js
+
+
+def call(expression: str, *args):
+    """One of find-order.js's pure helpers, on `args`."""
+    script = (JS / "find-order.js").read_text(encoding="utf-8") + f"\nconsole.log(JSON.stringify({expression}(...JSON.parse(process.argv[1]))) ?? 'null');"
+    out = subprocess.run(["node", "-e", script, json.dumps(args)], capture_output=True, text=True, check=True, timeout=30)
+    return json.loads(out.stdout)
+
+
+def test_a_command_holds_the_words_only_from_the_first_letter_of_a_word():
+    """"seed" listed See the contacts web (a slip), and a mid-word match is no better."""
+    js = (JS / "app-palette.js").read_text(encoding="utf-8")
+    at = js.index("  function paletteStarts(")
+    cut = js[at : js.index("\n  }\n", at) + 4]
+    typed = ["seed", "graph", "dark", "print", "shelf", "priya", "plan", "note"]
+    cases = [(f"open the {w}s page", [w]) for w in typed] + [(f"x{w} see the contacts web", [w]) for w in typed]
+    cases += [("toggle light/dark", ["dark"]), ("view background", ["ground"])]
+    script = f"{cut}console.log(JSON.stringify({json.dumps(cases)}.map(([t, w]) => paletteStarts(t, w))))"
+    out = subprocess.run(["node", "-e", script], capture_output=True, text=True, check=True, timeout=30)
+    assert json.loads(out.stdout) == [True] * 8 + [False] * 8 + [True, False]
+    assert "held: paletteStarts(paletteNamed(row), words)" in js
+
+
+def test_the_second_line_says_why_only_where_it_surprises():
+    for plain in ("matched the title", "matched your words", "matched the first line", "matched the text", "matched a tag", "matched your filters"):
+        assert call("findOrder.why", [plain]) == "", plain
+    assert call("findOrder.why", ["matched your words", "similar meaning"]) == "", "the words are on the row"
+    assert call("findOrder.why", ["similar meaning"]) == "similar meaning"
+    assert call("findOrder.why", ["matched its caption or text"]) == "matched its caption or text"
+    assert call("findOrder.why", ["in the bin", "matched the title"]) == "in the bin"
+
+
+def test_a_page_that_is_kept_is_offered_before_one_that_is_not_yet_made():
+    names = [{"name": "Seedlings"}, {"name": "Seed library"}, {"name": "Priya", "aliases": ["Pri Nair"]}]
+    assert call("findOrder.kept", "seed", names) == "Seed library", "a whole word first"
+    assert call("findOrder.kept", "Seed Library", names) == "Seed library"
+    assert call("findOrder.kept", "pri nair", names) == "Priya"
+    assert call("findOrder.kept", "seedl", names) == "Seedlings"
+    assert call("findOrder.kept", "hinge", names) == ""
+    assert call("findOrder.kept", "seed", [*names, {"name": "seed"}]) == "seed", "a page of exactly these words wins"
+
+
+def test_a_pointer_at_rest_lights_nothing():
+    """The first event after a draw only says where the pointer is."""
+    assert call("findOrder.stirred", None, {"clientX": 5, "clientY": 5}) is False
+    assert call("findOrder.stirred", {"clientX": 5, "clientY": 5}, {"clientX": 5, "clientY": 5}) is False
+    assert call("findOrder.stirred", {"clientX": 5, "clientY": 5}, {"clientX": 6, "clientY": 5}) is True
+    css = (ROOT / "frontend" / "css" / "07-whiteboard-misc.css").read_text(encoding="utf-8")
+    assert "button.finder-row:hover,\n.finder-row.is-active" not in css, "one lit row: the hover does not light a second"
+
+
+def test_the_drag_grip_has_its_own_gutter_and_sort_shares_the_counts_line():
+    drag = (JS / "obj-drag.js").read_text(encoding="utf-8")
+    assert 'next.matches(".finder-row")' in drag and 'classList.toggle("is-inside", inside)' in drag
+    css = ROOT / "frontend" / "css"
+    assert ".obj-grip.is-inside {\n  inline-size: var(--space-7);" in (css / "objmove-lazy.css").read_text(encoding="utf-8")
+    assert "padding-inline-start: var(--space-8);" in (css / "search-lazy.css").read_text(encoding="utf-8")
+    html = (ROOT / "frontend" / "index.html").read_text(encoding="utf-8")
+    line = html[html.index('class="finder-countline"') :][:900]
+    assert 'id="finder-summary"' in line and 'id="finder-sort"' in line

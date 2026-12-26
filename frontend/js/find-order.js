@@ -26,7 +26,7 @@ const findOrder = (() => {
 
   //: `commands`: the command rows, best first (app-palette.js `paletteFind`: `score`, `place`, `picked`, `told`, `ask`).
   //: `hits`: the notebook's, best first. `opts`: `all` (Show all pressed), `kind` (a chip), `total` (the route's).
-  return function findOrder(query, commands, hits, opts = {}) {
+  function findOrder(query, commands, hits, opts = {}) {
     const q = String(query || "").trim();
     const rows = commands.map((command) => ({ ...command, kind: "action", section: command.group || "Commands" }));
     if (!q || q.startsWith(">") || opts.kind === "action") return rows;
@@ -35,10 +35,33 @@ const findOrder = (() => {
     const first = (row) => row.picked || row.place || row.told;
     const top = rows.filter(first).sort((a, b) => (b.picked || 0) - (a.picked || 0) || Number(Boolean(b.place)) - Number(Boolean(a.place)));
     //: Beside notes that hold the words, only a command whose name or other words hold them too.
-    let rest = rows.filter((row) => !first(row) && (!hits.length || row.score >= 2 || row.ask));
+    let rest = rows.filter((row) => !first(row) && (!hits.length || row.held || row.ask));
     if (!opts.all) rest = rest.slice(0, FIND_LIMITS.do);
     const offers = [{ kind: "action", special: "new", query: q }];
     if (!rest.some((row) => row.ask)) offers.push({ kind: "action", special: "ask", query: q });
     return [...top.map((row) => ({ ...row, section: "top" })), ...book, ...[...rest, ...offers].map((row) => ({ ...row, section: "do" }))];
+  }
+
+  //: The route's reasons worth a line: found by meaning or a near word, inside a picture, file or recording, or in the
+  //: bin. That the title or the text holds the words is what the row already shows.
+  const FIND_PLAIN = /^matched (the (title|first line|text|name|words on it|code|conversation)|your (words|filters)|a (tag|topic)|an item)$/;
+  findOrder.why = (explain = []) => {
+    const worded = explain.some((said) => said.startsWith("matched "));
+    return explain.filter((said) => !FIND_PLAIN.test(said) && !(worded && said === "similar meaning")).join(" · ");
   };
+
+  //: The kept name "Everything about" offers for these words, or "": a page of exactly them, then one that starts
+  //: with them as whole words, then any that starts with them (the list is most named first).
+  findOrder.kept = (query, names = []) => {
+    const q = query.toLowerCase();
+    const called = (row) => [row.name, ...(row.aliases || [])].map((name) => name.toLowerCase());
+    const found = [(name) => name === q, (name) => name.startsWith(`${q} `), (name) => name.startsWith(q)]
+      .map((test) => names.find((row) => called(row).some(test))).find(Boolean);
+    return found ? found.name : "";
+  };
+
+  //: A pointer resting where the list was drawn has not chosen anything.
+  findOrder.stirred = (last, event) => Boolean(last) && (last.clientX !== event.clientX || last.clientY !== event.clientY);
+
+  return findOrder;
 })();

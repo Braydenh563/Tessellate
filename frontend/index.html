@@ -816,6 +816,12 @@
       <div class="finder-controls">
         <div class="finder-filters library-filters" id="finder-filters"
           role="group" aria-label="Filter by kind"></div>
+      </div>
+      <!-- The count sits above the list it counts, not in the control row:
+  it is a fact about the results, and it is the line a reader's eye
+  lands on before the first row. -->
+      <div class="finder-countline">
+        <p id="finder-summary" class="finder-summary muted text-sm" role="status"></p>
         <label class="finder-sort hidden" for="finder-sort">
           <span class="muted text-sm">Sort</span>
           <select id="finder-sort" class="ghost small" aria-label="Sort results">
@@ -826,10 +832,6 @@
           </select>
         </label>
       </div>
-      <!-- The count sits above the list it counts, not in the control row:
-  it is a fact about the results, and it is the line a reader's eye
-  lands on before the first row. -->
-      <p id="finder-summary" class="finder-summary muted text-sm" role="status"></p>
       <p id="finder-answer" class="row finder-answer hidden" role="status"></p>
       <div id="finder-results" class="finder-results" role="group"
         aria-label="Results"></div>

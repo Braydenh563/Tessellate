@@ -10319,10 +10319,12 @@ li:has(> .check-row) + li:has(> .check-row) > .check-row {
 button.finder-row {
   cursor: pointer;
 }
-/* The row recipe's own hover, `--surface-2` over `--divider`: the ground
-   arrives with the pointer rather than an edge being drawn around every row
-   (DESIGN.md, "A row in a list"). */
-button.finder-row:hover,
+/* One lit row (DESIGN.md, "A row in a list"): the pointer moves `.is-active` (find-box.js), so hover paints
+   nothing of its own; with both, a resting pointer showed a second chosen row. */
+button.finder-row:hover:not(.is-active) {
+  border-color: transparent;
+  background: none;
+}
 .finder-row.is-active,
 button.finder-row:is(:focus-visible, :has(:focus-visible)) {
   background: var(--surface-2);

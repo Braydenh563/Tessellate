@@ -342,6 +342,7 @@ function openFinder(prefill = "", opts = {}) {
   //: Opened early by settings-wiring.js while this file loaded: what was typed meanwhile stays.
   const early = window.findEarly;
   window.findEarly = null;
+  finderState.names = undefined; // a page made since the last opening is offered too
   if (early?.cancelled) return;
   const open = !early && !overlay.classList.contains("hidden");
   if (open && opts.toggle) return closeFinder();

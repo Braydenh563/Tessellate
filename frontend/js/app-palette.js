@@ -473,6 +473,17 @@
     return /^[a-z]{1,3}$/.test(word) ? new RegExp(`(^|[^\\p{L}\\p{N}])${word}`, "u").test(text) : text.includes(word);
   }
 
+  //: Whether every typed word starts a word of `text`. Beside notes this is the only match a command may have
+  //: (find-order.js `held`): a slip, a near meaning or a mid-word hit put See the contacts web under "seed".
+  function paletteStarts(text, words) {
+    return words.every((word) => new RegExp(`(^|[^\\p{L}\\p{N}])${word.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}`, "u").test(text));
+  }
+
+  //: A row's name and its other words: what "holds the words" is read against.
+  function paletteNamed(row) {
+    return `${paletteName(row)} ${paletteText(row.keywords)} ${PALETTE_ALIASES[paletteTarget(row)] || ""}`;
+  }
+
   function paletteScore(row, phrase, words, things = null) {
     const label = paletteName(row);
     //: 5: the place these words name in full, one or many ("reminder" is Go to
@@ -486,7 +497,7 @@
     if (label === phrase || [place].concat(row.was || []).some((name) => name && (name === phrase || name === `${phrase}s` || `${name}s` === phrase))) return 5;
     if (label.startsWith(phrase) || label.includes(` ${phrase}`)) return 4;
     if (paletteHolds(label, phrase)) return 3;
-    const named = `${label} ${paletteText(row.keywords)} ${PALETTE_ALIASES[paletteTarget(row)] || ""}`;
+    const named = paletteNamed(row);
     if (paletteHolds(named, phrase) || words.every((w) => paletteHolds(named, w))) return 2;
     if (things && meaningHolds(things, named)) return 2;
     const about = `${named} ${paletteText(row.about).replace(/ for example: .*/, "")} ${paletteText(row.body)}`;
@@ -545,7 +556,7 @@
     if (wordStart) scored.splice(0, scored.length, ...scored.filter((s) => s.score !== 3));
     scored.sort((a, b) => b.picked - a.picked || a.tier - b.tier || b.score - a.score || b.near - a.near || b.used - a.used || a.index - b.index);
     const groups = [...new Set(scored.map((s) => s.row.group))];
-    return groups.flatMap((g) => scored.filter((s) => s.row.group === g).map((s) => ({ ...s.row, why: paletteWhy(s, lowered), score: s.score, picked: s.picked, place: s.score === 5 })));
+    return groups.flatMap((g) => scored.filter((s) => s.row.group === g).map(({ row, ...s }) => ({ ...row, why: paletteWhy(s, lowered), score: s.score, picked: s.picked, place: s.score === 5, held: paletteStarts(paletteNamed(row), words) })));
   }
 
   //: **Learned ranking** (row 5): the row a person ran for these exact words
