@@ -113,7 +113,7 @@ def test_the_notice_uses_the_server_s_words():
     js = (ROOT / "frontend" / "js" / "semantic-notice.js").read_text(encoding="utf-8")
     assert "function semanticQuestionText(moved)" in js
     assert "The search engine moved." in js
-    assert "nothing is embedded again" in js
+    assert "nothing needs reading again" in js
     assert "function semanticOffer(offered, moved)" in js
     status_js = (ROOT / "frontend" / "js" / "status-settings.js").read_text(encoding="utf-8")
     assert "semanticOffer(Boolean(status.semantic_offer), status.semantic_engine_moved)" in status_js

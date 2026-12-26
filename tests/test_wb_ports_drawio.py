@@ -16,7 +16,7 @@ from pathlib import Path
 
 import pytest
 
-from tessellate.api.wb_model import Said, check_sketch_data
+from tessellate.core.board_model import Said, check_sketch_data
 from tests import _js_scope
 from tests._app_js import frontend_text, script_file_text, shared_js
 from tests._guide import guide

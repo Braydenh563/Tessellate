@@ -1,6 +1,6 @@
 """The desktop launcher's relaunch, restart and desktop-start helpers: the hidden relaunch, restart in place, the console-mode restart, the WebView2 check and the app icon.
 
-Moved out of `__main__.py` whole (L-world-class-914, a pure move); `__main__` imports every name back, so `launcher._spawn_desktop` and the rest read as before. Imports nothing from `__main__`: it must not (`python -m tessellate` runs that file as `__main__`).
+`__main__` imports every name back, so `launcher._spawn_desktop` and the rest read as before. Imports nothing from `__main__`: it must not (`python -m tessellate` runs that file as `__main__`).
 """
 
 from __future__ import annotations

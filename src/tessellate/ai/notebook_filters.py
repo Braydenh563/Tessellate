@@ -17,6 +17,7 @@ from datetime import datetime
 from sqlalchemy import literal, select
 from sqlalchemy.orm import Session
 
+from tessellate.core.jsontext import json_list
 from tessellate.ai import close_names
 from tessellate.core.listing import listed
 from tessellate.core.database import Category, Entry, EntryLink
@@ -60,11 +61,7 @@ class Narrowed:
 
 
 def _tags_of(raw: str) -> list[str]:
-    try:
-        parsed = json.loads(raw or "[]")
-    except (ValueError, TypeError):
-        return []
-    return [str(t).strip() for t in parsed if str(t).strip()] if isinstance(parsed, list) else []
+    return [str(t).strip() for t in json_list(raw) if str(t).strip()]
 
 
 def _category_in(text: str, raw: str, names: list[str], is_date) -> str:  # noqa: ANN001

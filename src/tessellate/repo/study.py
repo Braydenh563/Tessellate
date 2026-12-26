@@ -1,5 +1,5 @@
 """The study documents (quizzes and flashcard decks kept in the Library, L-chat-285): the reads and the one
-add behind `api/study_sets.py`. They are `Document` rows marked in `properties`; see `repo/documents.py` for
+add behind `entry/study_sets.py`. They are `Document` rows marked in `properties`; see `repo/documents.py` for
 the rows themselves and `repo/__init__.py` for the rules every repository keeps (flush, never commit)."""
 
 from __future__ import annotations
