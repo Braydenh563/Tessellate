@@ -1469,7 +1469,7 @@ TAIL_TOPICS.extend(
                 "- Plus and minus zoom, 0 fits the whole map (Ctrl too), Shift and the arrows pan, and Esc leaves.\n"
                 "## Mouse\n- Drag a note to move it; double-click pins it, again frees.\n"
                 "- Hold Alt and drop one note onto another to link them. Double-click empty space to add a note.\n"
-                "- Private on that form seals the note.\n"
+                "- Private on that form seals the note; its ? says more.\n"
                 "- Hover a note for its dates, links and properties. Move onto the card to use it; Esc hides it.\n"
                 "## Lines and legend\n- Press a line for what it is, its reason, how sure and its two notes.\n"
                 "- Point at a note and a dot marks each of its links that has a reason. A link also has Edit reason, Two-way and Remove.\n"
@@ -1706,23 +1706,28 @@ TAIL_TOPICS.extend(
                 "named together",
                 "person page",
                 "project page",
+                "everything about",
+                "room",
+                "gather everything",
                 "open items",
                 "claims",
                 "what changed about",
                 "found by",
             ),
             "body": (
-                "Atlas notes the people, places, projects, organisations and things your notes name, each with a kind.\n"
-                "## Open a page\n- Show, People and places on the Graph draws them, and two named together in two notes or more are joined.\n"
-                "- Press one there, or open People and things from the command palette.\n"
-                "- A name under a note's Connections, People and projects it names, opens its page too.\n"
-                "## On the page\n- Also called lists the other names it goes by: Add a name, or its × to remove one.\n"
-                "- Open items lists a project's unticked tasks and reminders, or the tasks that name a person.\n"
-                "- Claims lists each sentence naming it, with its note and who found it. Press one to open the note there.\n"
-                "- What changed lists claims an edit added, changed or dropped, with the day.\n"
-                "- There is a Timeline of its notes by month, every note naming it with the sentence, and the dates they mention.\n"
-                "- Linked notes lists notes that link to its notes without naming it. The page also shows what it is named with.\n"
-                "- The line under its name says which model found it, and when.\n"
+                "One page gathers everything about a person, project, place or thing. It needs no model.\n"
+                "## Open a page\n- Open People and things from the command palette and pick a name, or type any name your notes use.\n"
+                "- Or select a name in a note, then its ⋯, Everything about this.\n"
+                "- Show, People and places on the Graph draws them: press one. A name under a note's Connections opens its page too.\n"
+                "## On the page\n- New since lists what was added or changed since you last opened it.\n"
+                "- Open items holds unticked tasks and reminders, soonest first; on a person's page, the ones that name them. Tick one there.\n"
+                "- Promises and Questions are the open ones that say it. Mentioned in is every note that does.\n"
+                "- Beside them: its people, documents, boards, recordings, what it is named with, linked notes and dates.\n"
+                "- Claims, What changed and Timeline are folded: press Show.\n"
+                "- When a model found the name, the line under it says which, and when.\n"
+                "- Private notes are never on it. A part with nothing in it is left out.\n"
+                "## Work on it\n- Add a note about it in the line at the top, or press Ask about this.\n"
+                "- Also called lists its other names: Add a name, or its × to remove one.\n"
                 "## Rename, merge, mention\n- The ⋯ sets the Kind, Renames it or Merges it into another, moving every mention.\n"
                 "- Undo in the toast, or {keys:undo}, splits the two back as they were.\n"
                 "- Suggestions, Names offers the merges that look right (\"Sam\" and \"Sam Lee\").\n"

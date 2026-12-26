@@ -21,6 +21,14 @@ def find(session: Session, entity_id: int) -> Entity | None:
     return session.get(Entity, entity_id)
 
 
+def make(session: Session, name: str, kind: str | None) -> Entity:
+    """A new name, with its id."""
+    entity = Entity(name=name, kind=kind)
+    session.add(entity)
+    session.flush()
+    return entity
+
+
 def named_with_counts(session: Session) -> list[tuple[Entity, int]]:
     """Every unmerged entity some visible note names, with how many notes
     name it, counted in SQL (audit 1028 K31)."""

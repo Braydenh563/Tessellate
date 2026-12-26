@@ -217,6 +217,110 @@
   flex: 0 0 auto;
   margin: 0;
 }
+/* A name's page as one room (L-general-8505): what to act on and read in a wide column, what it is made of beside it.
+   Plain rows under quiet headings with one hairline between, so what is new and what is late are the only colour. */
+.room {
+  display: grid;
+  gap: var(--space-6);
+  align-content: start;
+}
+.room-main,
+.room-side {
+  min-width: 0;
+}
+.room .entity-section > .inbox-row {
+  margin: 0;
+  padding: var(--space-2) 0;
+  border: 0;
+  border-radius: 0;
+  gap: var(--space-1);
+}
+.room .entity-section > .inbox-row + .inbox-row:not([hidden]) {
+  border-top: 1px solid var(--divider);
+}
+.room .inbox-row[hidden] {
+  display: none;
+}
+.room .entity-section > .room-tick {
+  flex-direction: row;
+  gap: var(--space-2);
+}
+.room-words {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.room .is-late {
+  color: var(--error);
+}
+.room-count {
+  font-weight: 400;
+}
+.room-more {
+  margin-top: var(--space-1);
+}
+/* One line each: a name, and its day or what happened to it at the far end; under it where the two do not fit. */
+.room-new > .inbox-row,
+.room-side .entity-section > .inbox-row {
+  flex-flow: row wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0 var(--space-3);
+}
+.room-folded {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+
+  & > .entity-section-title,
+  & > .room-more {
+    margin: 0;
+  }
+}
+/* What is written reads as writing: the whole page is a way in, so a row is underlined when it is pointed at. */
+.room .inbox-row-title {
+  color: var(--ink);
+  font-size: var(--text-md);
+  font-weight: 500;
+  text-decoration-color: transparent;
+
+  &:hover,
+  &:focus-visible {
+    text-decoration-color: currentcolor;
+  }
+}
+.room:focus {
+  outline: none;
+}
+.room-add {
+  flex: 0 0 auto;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin: 0;
+
+  & > input {
+    flex: 1 1 14rem;
+    min-width: 0;
+    margin: 0;
+  }
+}
+/* A page, not a choice: on a phone it has the height of one. */
+@media (max-width: 599.98px) {
+  .sheet-card.entity-card {
+    block-size: 92dvh;
+    max-block-size: 92dvh;
+  }
+}
+@media (min-width: 820px) {
+  .sheet-card.entity-card:not(.sheet-card-corner) {
+    max-width: 68rem;
+  }
+  .room {
+    grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr);
+    gap: var(--space-8);
+  }
+}
+
 .relation-type-row {
   align-items: center;
   gap: var(--space-2);

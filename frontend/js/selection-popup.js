@@ -96,6 +96,8 @@ function selectionMenuItems() {
         renderEntries();
       });
     }),
+    //: A name, not a passage: its page gathers whatever says it (entity-page.js `openRoom`).
+    ...selectionMenuItems.room(text),
     makeMenuItem("ph:address-book Contact…", "Open, make or add to a contact with these words", () =>
       personMenu(text, document.querySelector(".selection-popup")?.getBoundingClientRect() || { left: 80, bottom: 80 })
     ),
@@ -120,6 +122,11 @@ function selectionMenuItems() {
   );
   return items;
 }
+
+selectionMenuItems.room = (text) =>
+  text.length > 60 || text.includes("\n")
+    ? []
+    : [makeMenuItem("ph:stack Everything about this", "One page of every note, document, board and reminder that says it", () => openRoom(text))];
 
 function showSelectionPopupAt(rect, text, source, point) {
   const box = selectionPopup();
@@ -343,13 +350,13 @@ async function mayAskAbout(from) {
 
 //: One door into the chat for any object: a note, a document, a board, a
 //: file. Named, so the agent's own tools find it.
-async function askAtlasAboutThing(kind, name, from = null) {
+async function askAtlasAboutThing(kind, name, from = null, question = "") {
   if (from && !(await mayAskAbout(from))) return;
   const label = String(name || "").trim().slice(0, 80) || `this ${kind}`;
   await switchTab("chat");
   const input = $("chat-input");
   if (!input) return;
-  input.value = `Tell me about my ${kind} "${label}" and what it connects to.`;
+  input.value = question || `Tell me about my ${kind} "${label}" and what it connects to.`;
   input.dispatchEvent(new Event("input", { bubbles: true }));
   input.focus();
 }
