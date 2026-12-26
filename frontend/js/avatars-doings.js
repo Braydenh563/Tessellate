@@ -44,6 +44,7 @@
   //: where a stubby arm cannot (rubbing eyes, hugging itself). `nmd-floor` things stand on the ground.
   const DOINGS = {
     tea: {
+      mug: true,
       arms: [10, -112],
       face: "happy",
       back: g("nmd-floor", box(-4, 80, 13, 10, 4, "#7fb3d5", "#3f6e8e") + stroke("M9 82 q6 -1 6 -6", "#3f6e8e", 2) + path("M-4 82 q-5 0 -5 4 q0 3 5 3", "none", "#3f6e8e") + oval(2.5, 80, 5, 1.8, "#a9d2ea", "#3f6e8e") + circle(2.5, 77.4, 1.6, "#f5c518", "#8a6d00")),
@@ -63,7 +64,7 @@
       front: g("nmd-floor", g("nmd-pond", oval(82, 90, 17, 4.6, "#8fc9f2", "#4f7fa8") + stroke("M72 90 q4 -1.6 8 0 M86 92 q3 -1.2 6 0", "#ffffff", 1)) + g("nmd-float", stroke("M84 80 v4", "#8a2f26", 1) + circle(84, 85.6, 2.8, "#e2574c", "#8a2f26") + path("M81.4 85.4 h5.2 a2.6 2.6 0 0 1 -5.2 0 Z", "#ffffff", "#8a2f26")) + g("nmd-catch", path("M74 78 q6 -6 12 0 q-6 6 -12 0 Z", "#f39b4a", "#9a5214") + path("M86 78 l6 -4 v8 Z", "#f39b4a", "#9a5214") + circle(77, 77, 0.9, "#2b2a33", "#2b2a33")) + g("nmd-splash", stroke("M78 87 l-3 -5 M84 86 v-6 M90 87 l3 -5", "#4f7fa8", 1.5))),
     },
     stars: {
-      arms: [8, -140],
+      arms: [8, -112],
       face: "starstruck",
       front: g("nmd-shoot", stroke("M-14 -8 l13 6", "#ffd84a", 2) + star(1, -0.5, 3.6, "#ffe27a", "#a8801a")) + g("nmd-twink", star(62, 4, 3, "#ffe27a", "#a8801a") + star(-2, 14, 2.4, "#ffe27a", "#a8801a") + star(68, 24, 2, "#ffe27a", "#a8801a")),
     },
@@ -77,7 +78,6 @@
       arms: [-60, 60],
       face: "calm",
       under: g("nmd-scarf", path("M26.5 74 h11 v17 h-11 Z", "#e9a23b", "#a86a14") + stroke("M27 79 h10 M27 83 h10 M27 87 h10", "#a86a14", 0.8) + stroke("M28 91 v3 M32 91 v3 M36 91 v3", "#a86a14", 1.4)),
-      front: g("nmd-floor", g("nmd-ball", circle(58, 87, 5, "#e2574c", "#9b2f26") + stroke("M54 85 q4 -2 8 1 M54.5 89 q4 -2 7.5 1 M53 88 q-7 1 -14 -8", "#9b2f26", 0.9))),
     },
     plant: {
       arms: [6, -45],
@@ -117,17 +117,18 @@
     dance: {
       arms: [100, -100],
       legs: true,
-      face: "laughing",
+      face: "excited",
       front: g("nmd-n1", note(-6, 30)) + g("nmd-n2", note(66, 22, "#e8636f")) + g("nmd-n3", star(68, 52, 3.4, "#ffe27a", "#a8801a")),
     },
     sneeze: {
       arms: [24, -24],
+      face: "calm",
       front: g("nmd-achoo", puff(30, 48, 3.4) + puff(20, 52, 4.4) + puff(42, 52, 4) + puff(31, 56, 2.6)) + g("nmd-bang", stroke("M8 36 l-7 2 M9 44 l-6 5 M56 36 l7 2 M55 44 l6 5", "#8c93a8", 1.6)),
     },
     hiccup: {
       arms: [-20, 20],
       face: "confused",
-      front: g("nmd-hic nmd-h1", puff(56, 26, 3) + puff(62, 20, 1.8)) + g("nmd-hic nmd-h2", puff(8, 24, 2.6) + puff(3, 18, 1.5)) + g("nmd-hic nmd-h3", puff(58, 14, 2.2)),
+      front: g("nmd-hic nmd-h1", puff(68, 36, 3.4) + puff(75, 29, 2)) + g("nmd-hic nmd-h2", puff(-4, 34, 3) + puff(-10, 27, 1.8)) + g("nmd-hic nmd-h3", puff(70, 16, 2.6)),
     },
     tiptoe: {
       arms: [42, 0],
@@ -137,7 +138,7 @@
       front: g("nmd-shh", stroke("M54 14 q4 -3 8 0 M56 21 q4 -3 8 0", "#8c93a8", 1.6)),
     },
     wavepointer: {
-      arms: [8, -140],
+      arms: [8, -112],
       face: "happy",
       front: g("nmd-hi", star(68, 26, 4, "#ffe27a", "#a8801a") + star(72, 40, 2.6, "#ffe27a", "#a8801a") + heart(-4, 26, 3, "#f7a1b5", "#b0456a")),
     },
@@ -180,12 +181,12 @@
     proud: {
       arms: [-48, 48],
       face: "cool",
-      under: g("nmd-medal", path("M28 54 l4 9 l4 -9", "none", "#4f7fd9", 'stroke-width="3"') + circle(32, 66, 5, "#ffd84a", "#a8801a") + star(32, 66, 2.8, "#fff6c8", "#a8801a")),
+      under: g("nmd-medal", stroke("M28 54 l4 9 l4 -9", "#4f7fd9", 3) + circle(32, 66, 5, "#ffd84a", "#a8801a") + star(32, 66, 2.8, "#fff6c8", "#a8801a")),
       front: g("nmd-shine", star(60, 14, 4.4, "#ffe27a", "#a8801a") + star(3, 22, 3, "#ffe27a", "#a8801a") + star(68, 34, 2.4, "#ffe27a", "#a8801a")),
     },
     lookdown: {
       arms: [-6, 6],
-      face: "confused",
+      face: "curious",
       front: g("nmd-floor", g("nmd-pebble", oval(40, 89, 4.4, 3, "#b8bcc4", "#5b616e") + oval(39, 88, 1.4, 0.8, "#e4e6ea", "#e4e6ea"))) + g("nmd-wonder", stroke("M56 12 q0 -5 4.5 -5 q4.5 0 4.5 4 q0 3 -4 4 v3", "#7c8db5", 2) + circle(61, 22, 1.2, "#7c8db5", "#7c8db5")),
     },
     agree: {
@@ -323,6 +324,15 @@
     host.style.transform = `rotate(${-degrees}deg)`;
   }
 
+  //: A figure that carries something of its own (a wand, a mug) puts it down for an act that fills that hand: a plain
+  //: arm, drawn as the figure's is at rest (avatars-draw-held.js), stands in for the one that holds it.
+  function emptyHand(buddy, act, mark, limb) {
+    const { coat, line } = tintFor(buddy.dataset.seed || "");
+    const d = "M50.5 56 Q55 61 56.5 67";
+    limb.classList.add(`nmd-bare-${act}`);
+    layer("bare", act, stroke(d, line, 9.2) + stroke(d, coat, 6), unitsOf(limb), limb.querySelector(".nmd"), limb);
+  }
+
   //: Puts one act's props on the figure that is out, once; a face that is swapped in gets them again.
   function build(buddy, act) {
     const spec = DOINGS[act];
@@ -335,6 +345,7 @@
     const body = mark.querySelector(":scope > .nm-body");
     if (spec.back) layer("back", act, spec.back, unitsOf(body), body.firstChild, body);
     if (spec.under) layer("under", act, spec.under, unitsOf(body), arms[0], body);
+    if ((spec.armR || spec.mug) && mark.dataset.nmHeld && arms[1]) emptyHand(buddy, act, mark, arms[1]);
     if (spec.armL) held("armL", act, spec, arms[0], turns[0]);
     if (spec.armR) held("armR", act, spec, arms[1], turns[1]);
     let front = spec.front || "";
@@ -369,7 +380,7 @@
   const dress = (buddy) => DOINGS[nmb.act] && build(buddy, nmb.act);
   //: `has`: the act brings props, so getting up from it is the slow way (`nmb-unwind`).
   const has = (act) => Object.hasOwn(DOINGS, act);
-  nmb.doings = { has, show, dress, suit };
+  nmb.doings = { acts: DOINGS, has, show, dress, suit };
   const buddy = document.getElementById("nm-buddy");
   if (buddy) suit(buddy);
   Object.assign(window, { NMB_DOINGS: DOINGS });
