@@ -1,7 +1,7 @@
 // drag-edge.js: a drag-selection near the edge of a list scrolls it, moved out
 // of selection.js on 2026-10-05 for the boot-script gzip budget
 // (tests/test_boot_budget.py). Only a held mouse drag reaches it, so the boot
-// carries nothing but its `LAZY_MODULES.dragEdge` row (app.js), fetched a few
+// carries nothing but its `LAZY_MODULES.dragEdge` row (lazy-entries.js), fetched a few
 // seconds after boot with the other late bundles; this file's top level wires
 // the three listeners itself (phone-shell.js used to call
 // `initDragSelectEdgeScroll`).

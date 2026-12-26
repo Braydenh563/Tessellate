@@ -57,15 +57,14 @@ def _boot_scripts() -> list[str]:
 
 
 def _lazy_files() -> dict[str, list[str]]:
-    """`LAZY_MODULES` as written in app.js, plus the bundles lazy-entries.js
+    """`LAZY_MODULES` as written in lazy-entries.js, plus the bundles it
     adds with `Object.assign(LAZY_MODULES, {...})`: bundle name to its files.
     lazy-entries.js went unread until 2026-11-01, when a bundle there lost a
     file and Ask threw `progressLine is not defined` on every question."""
-    source = (FRONTEND / "js" / "app.js").read_text(encoding="utf-8")
-    block = re.search(r"const LAZY_MODULES = \{(.*?)\n\};", source, re.S)
-    assert block, "LAZY_MODULES not found in app.js; has the loader moved?"
-    blocks = [block.group(1)]
     extra = (FRONTEND / "js" / "lazy-entries.js").read_text(encoding="utf-8")
+    block = re.search(r"const LAZY_MODULES = \{(.*?)\n\};", extra, re.S)
+    assert block, "LAZY_MODULES not found in lazy-entries.js; has the loader moved?"
+    blocks = [block.group(1)]
     blocks += re.findall(r"Object\.assign\(LAZY_MODULES, \{(.*?)\n\}\);", extra, re.S)
     out: dict[str, list[str]] = {}
     for text in blocks:

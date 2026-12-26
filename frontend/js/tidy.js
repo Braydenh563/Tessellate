@@ -1,6 +1,6 @@
 // tidy.js: Tidy, the notebook's housekeeping as rules (INBOX 691).
 //
-// Lazy (app.js `LAZY_MODULES.tidy`), fetched a few seconds after boot so the
+// Lazy (lazy-entries.js `LAZY_MODULES.tidy`), fetched a few seconds after boot so the
 // Notes dock's count is there without the boot scripts carrying it, and
 // entered through `openTidySheet`, a `LAZY_ENTRY_POINTS` stand-in. The owner:
 // "a way to better sort through links and tags without the ai ... needs to

@@ -8,7 +8,7 @@ import re
 from pathlib import Path
 
 from tests import _composer_eval
-from tests._app_js import with_pieces
+from tests._app_js import lazy_modules_source, with_pieces
 
 FRONTEND = Path(__file__).resolve().parents[1] / "frontend"
 SHEET = (FRONTEND / "css" / "ask-compose-lazy.css").read_text(encoding="utf-8")
@@ -33,8 +33,8 @@ def test_the_quote_style_is_tokens_only():
 
 def test_the_page_marks_the_rows_the_composer_marks():
     assert "function markSaidSentences(targets, sentences)" in ASK_COMPOSE
-    #: The sheet rides the lazy bundle (app.js LAZY_MODULES), not a lazyScript call.
-    assert 'askCompose: ["/css/ask-compose-lazy.css"' in APP_JS
+    #: The sheet rides the lazy bundle (lazy-entries.js LAZY_MODULES), not a lazyScript call.
+    assert 'askCompose: ["/css/ask-compose-lazy.css"' in lazy_modules_source()
     assert "markSaidSentences(targets, sentences)" in CAPTURE_ASK
 
 

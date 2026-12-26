@@ -6,7 +6,7 @@
   // Moved out of settings-wiring.js on 2026-10-05 (the boot-script gzip budget, ratchet in
   // tests/test_static_compression.py): the card opens once per notebook, or when someone presses "Replay the
   // welcome", so nothing here is needed to draw the first screen. Loaded on first use by
-  // `LAZY_MODULES.onboarding` (app.js), whose stand-in for `openOnboarding` fetches this file and then calls the
+  // `LAZY_MODULES.onboarding` (lazy-entries.js), whose stand-in for `openOnboarding` fetches this file and then calls the
   // real one. `maybeShowOnboarding` stays in onboarding-gate.js, because it decides whether to open the card.
 
   //: **True with no model** (L-general-71 measured the old once-a-model-is-on filing claim false): notes are

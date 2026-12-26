@@ -1,5 +1,5 @@
 // app-features.js: the rows "Tools and features" lists, the palette's registry and the Quick access row that reads it,
-// as data the first screen never needs. Lazy (app.js `LAZY_MODULES.appPalette`, `quickAccess`), so `paletteFeatureRows`,
+// as data the first screen never needs. Lazy (lazy-entries.js `LAZY_MODULES.appPalette`, `quickAccess`), so `paletteFeatureRows`,
 // `openFeatures` and `paletteAbouts` (below) wait for it. Not a `LAZY_ENTRY_POINTS` stand-in: callers read the array at once.
 //: What the palette caught from the field it was opened over (`paletteCaught`,
 //: app-palette.js, lazy): nothing yet when that file is not in, so a caller

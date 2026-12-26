@@ -3,7 +3,7 @@
 // (`ai/promises.py`), so a row here is a sentence there: nothing is stored but
 // the person's own word on one (done, set aside, open again).
 //
-// Lazy (app.js `LAZY_MODULES.promisesView`), like Goals and Tasks: nothing here
+// Lazy (lazy-entries.js `LAZY_MODULES.promisesView`), like Goals and Tasks: nothing here
 // runs until the Promises sub-tab is shown, which fires `promises:show`.
 
 (() => {

@@ -2,7 +2,7 @@
 // the owner: "make the note filing and how the user can make notes the
 // fastest, most reliable and easiest thing to use the user has ever seen").
 //
-// A lazy piece (app.js `LAZY_MODULES.quickNote`), fetched a few seconds after
+// A lazy piece (lazy-entries.js `LAZY_MODULES.quickNote`), fetched a few seconds after
 // boot rather than on first use, and that timing is load-bearing: the outbox
 // is for the moment the server has gone away, which is exactly when a script
 // can no longer be fetched. Boot code reaches it through

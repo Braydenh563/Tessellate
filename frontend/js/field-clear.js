@@ -2,7 +2,7 @@
 // the owner: "a clear button on the note capture tab and in other main text
 // areas where the user might want to quick clear their work").
 //
-// A lazy piece (app.js `LAZY_MODULES.fieldClear`, loaded a few seconds after
+// A lazy piece (lazy-entries.js `LAZY_MODULES.fieldClear`, loaded a few seconds after
 // boot, like quick-note.js: the boot scripts are at their gzip cap). The
 // buttons are in index.html, `hidden`; this file shows each only while its box
 // holds something, and wires the click: the words go, the toast offers Undo

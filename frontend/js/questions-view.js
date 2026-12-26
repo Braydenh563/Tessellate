@@ -2,7 +2,7 @@
 // questions your notes ask, over `GET /questions`, with Open, Answered and
 // Dropped, the night pass's Read notes now, and "Ask about these".
 //
-// Lazy (app.js `LAZY_MODULES.questionsView`), moved out of capture-ask.js on
+// Lazy (lazy-entries.js `LAZY_MODULES.questionsView`), moved out of capture-ask.js on
 // 2026-10-06 (INBOX 688) to keep the boot scripts under their gzip total:
 // nothing here runs until the Questions sub-tab is shown, which calls
 // `initQuestionsView` and `loadQuestions` through their stand-ins

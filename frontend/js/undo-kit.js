@@ -1,5 +1,5 @@
 // The undo kit (INBOX 898, undo everywhere), loaded on the first act that
-// needs it (`LAZY_MODULES.undoKit`, app.js) so the boot scripts stay inside
+// needs it (`LAZY_MODULES.undoKit`, lazy-entries.js) so the boot scripts stay inside
 // their gzip budget. Each helper puts one step on the stack through
 // `pushUndo` (status.js), the one contract (tests/test_undo_contract.py); the
 // writes it covers are held to it by tests/test_undo_coverage.py. A caller

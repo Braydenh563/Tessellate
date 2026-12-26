@@ -1,4 +1,4 @@
-// Lazily loaded (LAZY_MODULES.categories in app.js): the Manage categories
+// Lazily loaded (LAZY_MODULES.categories in lazy-entries.js): the Manage categories
 // panel and its merge, split, delete and new-category flows run only when
 // the panel or a category's menu is used, so they stay off the boot
 // scripts' gzip budget (tests/test_static_compression.py).

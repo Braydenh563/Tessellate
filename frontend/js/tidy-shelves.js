@@ -1,6 +1,6 @@
 // tidy-shelves.js: "Sort into categories", the unfiled pile proposed as groups.
 //
-// Lazy, in the tidy bundle (app.js `LAZY_MODULES.tidy`), entered through
+// Lazy, in the tidy bundle (lazy-entries.js `LAZY_MODULES.tidy`), entered through
 // `openTidySheet("shelves")`. With no model and no categories yet, nothing can file a
 // note, so a new notebook stayed wholly Uncategorised. The server groups the
 // pile by rule (`entry/shelves.py`, `/tidy/shelves`); this file shows the

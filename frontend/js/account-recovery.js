@@ -1,7 +1,7 @@
 // account-recovery.js: "Forgot your password?" and the recovery key (INBOX 663).
 //
 // The owner: "there is no forgot password option in the lock screen", then
-// "it needs to be robust and secure." Lazy (app.js `LAZY_MODULES.accountRecovery`,
+// "it needs to be robust and secure." Lazy (lazy-entries.js `LAZY_MODULES.accountRecovery`,
 // with recovery-lazy.css): nothing here is needed until the link is pressed,
 // setup has just finished, or Settings asks for a key, and the boot budget
 // (tests/test_boot_budget.py) is not the place for it.

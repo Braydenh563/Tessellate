@@ -85,7 +85,9 @@ def test_a_stamped_asset_is_immutable_and_gzipped(client):
 #: The confirm and prompt dialogs and `wireBackdropClose` (237 lines, nothing
 #: run at load) moved to dialogs.js, loaded after store.js: app.js 12,670,
 #: dialogs.js 1,966, total 249,345. The cap is the measure plus 2%, the rule above.
-APP_JS_CAP = 12_950
+#: L-general-7881: `LAZY_MODULES` moved to lazy-entries.js (the next boot script; the
+#: bytes are still loaded at boot), app.js 12,947 to 10,940.
+APP_JS_CAP = 11_100
 PIECE_CAP = 32_000
 #: After claude/notes-flow-rebuild 143b240 merged: total 321,331 (the
 #: embedding models list into settings-packages.js), app.js unchanged.

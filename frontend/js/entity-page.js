@@ -1,7 +1,7 @@
 // entity-page.js: a person, place, project, organisation or thing, as a page
 // (GRAPH_PLAN KG5, INBOX 528).
 //
-// Lazy, in the suggestions inbox's bundle (app.js, `LAZY_MODULES.inbox`):
+// Lazy, in the suggestions inbox's bundle (lazy-entries.js, `LAZY_MODULES.inbox`):
 // `openEntityPage(id)` from a graph's entity node and the inbox's Names rows,
 // `openEntitiesSheet()` from the command palette. The page is a sheet: where
 // the name is said (each note's sentence, the name marked), what it is named
