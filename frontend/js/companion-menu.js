@@ -789,6 +789,24 @@
   })();
 
 
+  //: **The generated companions' own doings** (L-general-8500): their props, sheet and table come a while after one is out
+  //: (avatars-doings.js), not from a pick, which Calm stops making once you are away; each pick after asks which of them
+  //: this figure can do.
+  function companionDoingsWake() {
+    const buddy = document.getElementById("nm-buddy");
+    if (!buddy || buddy.hasAttribute("data-atlas-figure")) return;
+    if (nmb.doings) return nmb.doings.suit(buddy);
+    nmb.doingsWait ||= setTimeout(() => {
+      nmb.doingsWait = 0;
+      if (!document.querySelector("#nm-buddy:not([data-atlas-figure])")) return;
+      lazyScript("/css/companion-doings-lazy.css");
+      lazyScript("/js/avatars-doings.js");
+    }, NMB_DOINGS_IDLE_MS);
+  }
+  const NMB_DOINGS_IDLE_MS = 12000;
+  nmb.doingsWake = companionDoingsWake;
+  companionDoingsWake();
+
   //: **The companion's mind** (B87c and B88c, the owner, 2026-10-17: "the
   //: companion needs a lot of improvements in behaviour, actions and lifelike
   //: ncp decision making"; "more movement, more transition and actions").
@@ -832,26 +850,9 @@
     notes: { read: 1.4, ponder: 1.2 }, documents: { read: 1.4, ponder: 1.2 }, library: { read: 1.5 },
     graph: { map: 1.8, look: 1.3, ponder: 1.2 }, chat: { ponder: 1.6, tilt: 1.2 }, timeline: { look: 1.2, map: 1.2 },
   };
-  //: **The generated companions' own doings** (L-general-8500): their props, sheet and table come a while after one is out
-  //: (avatars-doings.js), not from a pick, which Calm stops making once you are away; each pick after asks which of them
-  //: this figure can do.
-  function companionDoingsWake() {
-    const buddy = document.getElementById("nm-buddy");
-    if (!buddy || buddy.hasAttribute("data-atlas-figure")) return;
-    if (nmb.doings) return nmb.doings.suit(buddy);
-    nmb.doingsWait ||= setTimeout(() => {
-      nmb.doingsWait = 0;
-      if (!document.querySelector("#nm-buddy:not([data-atlas-figure])")) return;
-      lazyScript("/css/companion-doings-lazy.css");
-      lazyScript("/js/avatars-doings.js");
-    }, NMB_DOINGS_IDLE_MS);
-  }
-  const NMB_DOINGS_IDLE_MS = 12000;
-
   const NMB_MIND = {
     //: Multipliers on the pick's weights for what you are doing right now.
     drive(now = Date.now(), idle = now - nmb.lastInput, scrollAgo = nameMarkBuddyScrollAgo(), tab = nameMarkBuddyTab()) {
-      companionDoingsWake();
       const out = {};
       const mul = (table) => {
         for (const [act, k] of Object.entries(table)) out[act] = (out[act] ?? 1) * k;
@@ -1061,7 +1062,6 @@
     sigh: { arm: [[0.3, -10], [0.5, -10], [0.8, 4]] },
   });
   nmb.mind = NMB_MIND;
-  companionDoingsWake();
 
   //: Moved from avatars.js on 2026-10-18 for the boot budget: only the large
   //: view above calls it.

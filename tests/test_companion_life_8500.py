@@ -102,3 +102,32 @@ def test_every_leaning_names_an_act_that_exists():
         assert len(leans) > 8
         missing = {n for n in leans if not re.search(rf"\b{n}: \{{ ms:", every)}
         assert not missing, (table, missing)
+
+
+def test_a_ride_asked_for_goes_somewhere_and_comes_home_and_is_not_offered_while_it_may_not():
+    got = run(["companion-rides.js"], """
+      document.getElementById = () => ({ dataset: {} }); globalThis.innerWidth = 1440; const K = (globalThis.AvatarKit = window.AvatarKit); const went = []; let stay = false; let room = true;
+      Object.assign(K, { nameMarkBuddyNoTravel: () => stay, nameMarkBuddyActOff: () => false, nameMarkBuddyTab: () => "library", nameMarkBuddyIndexReset() {},
+        nameMarkBuddyChoose: (_t, _o, at) => (room ? { x: at[0], y: at[1] } : null), nameMarkBuddyMoveTo: (_b, spot) => went.push([spot.x, nmb.travelForce]) });
+      Object.assign(nmb, { x: 1300, y: 700, pose: "stand", measure: { obstacles: () => [] } });
+      const out = { asked: nmb.rides.go(), went: [...went], after: nmb.travelForce, home: nmb.home.x, row: nmb.rides.menu().map((m) => m.label) };
+      room = false; out.full = nmb.rides.go(); nmb.pinned = true; out.pinned = nmb.rides.menu().length; nmb.pinned = false; stay = true; out.still = [nmb.rides.go(), nmb.rides.menu().length];
+      return { ...out, count: went.length };""")
+    assert got["asked"] is True
+    assert got["went"][0][1] == "ride"
+    assert 1300 - got["went"][0][0] > 190
+    assert (got["after"], got["home"], got["row"]) == ("", 1300, ["ph:rocket-launch Go for a ride"])
+    assert (got["full"], got["pinned"], got["still"], got["count"]) == (False, 0, [False, 0], 1)
+
+
+def test_a_new_face_takes_up_the_move_where_the_old_one_was():
+    text = (JS / "avatars-mind.js").read_text(encoding="utf-8")
+    start = text.index("  function nameMarkBuddyGoesOn(old, next) {")
+    fn = text[start : text.index("\n  }\n", start) + 4]
+    got = run([], fn + """
+      const anim = (animationName, currentTime, playbackRate = 1) => ({ animationName, currentTime, playbackRate, effect: {} });
+      const figure = (...list) => ({ getAnimations: () => list });
+      const next = figure(anim("beat", 0), anim("beat", 0), anim("new", 0), anim(undefined, 5));
+      nameMarkBuddyGoesOn(figure(anim("beat", 900, 1.1), anim("beat", 400), anim(undefined, 77)), next);
+      return next.getAnimations().map((a) => [a.currentTime, a.playbackRate]);""")
+    assert got == [[900, 1.1], [400, 1], [0, 1], [5, 1]]

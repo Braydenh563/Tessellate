@@ -1,4 +1,6 @@
-"""The generated companions' own doings (L-general-8500, avatars-doings.js).
+"""Source text: a doing is drawn and moved by CSS in a browser (sweep doings.js), so its table and its rules are read from the files.
+
+The generated companions' own doings (L-general-8500, avatars-doings.js).
 
 The desk's charming acts (tea, a journal, fishing, a blanket) were drawn in Atlas's rig only, so a companion of your own
 never did any of them. Each has its props here now, drawn for that figure and loaded only once one has been out and idle.
@@ -127,7 +129,23 @@ def test_loaded_a_while_after_a_generated_companion_is_out_and_never_for_atlas()
     wake = menu[menu.index("function companionDoingsWake") :]
     wake = wake[: wake.index("const NMB_MIND")]
     assert 'hasAttribute("data-atlas-figure")' in wake and "NMB_DOINGS_IDLE_MS" in wake
-    assert "companionDoingsWake();" in menu[menu.index("nmb.mind = NMB_MIND;") :], "not left to a pick, which rest stops"
+    assert "\n  companionDoingsWake();" in wake, "not left to a pick, which rest stops"
     assert 'lazyScript("/js/avatars-doings.js")' in wake
     for page in ("index.html", "desktop-companion.html"):
         assert "avatars-doings" not in (ROOT / "frontend" / page).read_text(encoding="utf-8")
+
+
+def test_a_second_animation_does_not_hold_the_first_ones_property_before_it_starts():
+    """Conducting stood still and twitched at each beat: the finale, filling backwards through its delay, held the arm the beats turn."""
+    held = []
+    for path in sorted((ROOT / "frontend" / "css").glob("*.css")):
+        css = path.read_text(encoding="utf-8")
+        frames = {m[1]: set(re.findall(r"[{;]\s*(rotate|translate|scale|transform|opacity)\s*:", m[2])) for m in re.finditer(r"@keyframes ([\w-]+) \{(.*?)\n\}", css, re.S)}
+        for m in re.finditer(r"animation:\s*([^;]+);", css):
+            before: set[str] = set()
+            for part in re.split(r",(?![^(]*\))", m[1]):
+                moves = next((frames[w] for w in part.split() if w in frames), set())
+                if before & moves and re.search(r"\b(both|backwards)\b", part):
+                    held.append(f"{path.name}: {part.strip()}")
+                before |= moves
+    assert held == []

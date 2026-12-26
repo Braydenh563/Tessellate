@@ -8,6 +8,11 @@
     if (idle > 90 * 1000) return 3;
     return night && idle > 30 * 1000 && now >= (nmb.awakeUntil || 0) ? 1 : 0;
   }
+  //: What you are doing, as the mind's multipliers; each pick also asks which of its own doings the figure that is out can do.
+  function nameMarkBuddyDrive(now, idle) {
+    nmb.doingsWake?.();
+    return nmb.mind?.drive(now, idle) || {};
+  }
   //: The weighted pick: every behaviour that suits where it is and is off
   //: its cooldown, weighted by the moment. No layout is read here: the pose,
   //: the perch and the times are all kept in `nmb`.
@@ -26,7 +31,7 @@
     //: Which Atlas it is, for its stances (none for any other companion).
     nmb.atlasLook = document.querySelector("#nm-buddy svg.atl-layer")?.dataset.atlasLook || "";
     //: What you are doing (`NMB_MIND.drive`, companion-menu.js), once loaded.
-    const drive = nmb.mind?.drive(now, idle) || {};
+    const drive = nameMarkBuddyDrive(now, idle);
     const { loud } = nameMarkBuddyTraits();
     const pool = [];
     let total = 0;
@@ -265,9 +270,32 @@
   };
   const NMB_ATLAS_NEAR = ["curious", "happy", "proud", "shy"];
   //: The face it now wears; a running doing's props go onto the new figure with it.
-  function nameMarkBuddyWears(buddy, face) {
+  function nameMarkBuddyWears(buddy, face, old, next) {
     buddy.dataset.expr = face;
     nmb.doings?.dress(buddy);
+    if (old) nameMarkBuddyGoesOn(old, next);
+  }
+  //: **A new face does not start the move over** (L-general-8500): the figure is drawn again for each face, so a wave, a
+  //: beat or a step the sheet was playing began again from its first frame whenever the face changed under it (an arm
+  //: 20px in one frame). Each of the new figure's moves takes up the time and the rate of the same one on the old.
+  function nameMarkBuddyGoesOn(old, next) {
+    const moves = (figure) => {
+      const nth = {};
+      return figure.getAnimations({ subtree: true }).filter((anim) => anim.animationName).map((anim) => {
+        const key = `${anim.animationName} ${anim.effect.pseudoElement || ""}`;
+        nth[key] = (nth[key] || 0) + 1;
+        return [`${key} ${nth[key]}`, anim];
+      });
+    };
+    if (typeof old.getAnimations !== "function") return;
+    const was = new Map(moves(old));
+    if (!was.size) return;
+    for (const [key, anim] of moves(next)) {
+      const from = was.get(key);
+      if (!from) continue;
+      anim.playbackRate = from.playbackRate;
+      anim.currentTime = from.currentTime;
+    }
   }
 
   function nameMarkBuddyExpress(expr, ms = 0, { drift = false } = {}) {
@@ -311,7 +339,7 @@
       next.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 280, easing: NMB_CURVE.inOut }).finished.then(() => old.remove(), () => old.remove());
     } else if (old) old.replaceWith(next);
     else char.prepend(next);
-    nameMarkBuddyWears(buddy, want);
+    nameMarkBuddyWears(buddy, want, old, next);
     //: The mood its arms take (the CSS's `data-feel`): this face, or its own.
     buddy.dataset.feel = want || nmb.reading?.mood || "";
     nmbTempo.seen = 0;

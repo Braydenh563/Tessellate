@@ -390,9 +390,9 @@
 
     &.nmb-act-plane .nm-buddy-char { animation: nmd-follow-through var(--nmd-ms) ease-in-out both; }
 
-    &.nmb-act-conduct .nm-figure .nmb-arm-r { animation: nmd-beat-r 2s ease-in-out 0.6s 2, nmd-finale-r 1.4s var(--ease-out) 4.6s both; }
+    &.nmb-act-conduct .nm-figure .nmb-arm-r { animation: nmd-beat-r 2s ease-in-out 0.6s 2, nmd-finale-r 1.4s var(--ease-out) 4.6s; }
 
-    &.nmb-act-conduct .nm-figure .nmb-arm-l { animation: nmd-beat-l 2s ease-in-out 0.6s 2, nmd-finale-l 1.4s var(--ease-out) 4.6s both; }
+    &.nmb-act-conduct .nm-figure .nmb-arm-l { animation: nmd-beat-l 2s ease-in-out 0.6s 2, nmd-finale-l 1.4s var(--ease-out) 4.6s; }
 
     &.nmb-act-conduct .nm-figure .nm-buddy-head { animation: nmd-sway-head 2s ease-in-out 0.6s infinite; }
 

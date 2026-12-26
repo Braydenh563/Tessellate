@@ -6,7 +6,7 @@
 // any part moved (px per ms, so a slow frame is not a jump) from the act
 // coming off until 300ms later, against the fastest while it ran. A cut that
 // snaps moves a part further in one frame than the act ever does.
-// Env: BASE, LOOK (feminine), ACTS (wave,hop,stretch,scratch,yawn),
+// Env: BASE, LOOK (feminine), OWN (a kind, "human": a generated companion in Atlas's place), ACTS (wave,hop,stretch,scratch,yawn),
 // AT (fraction of the act, 0.4), WRITTEN=1 (the page written to just before each cut). Exits 1 when the cut moves faster than
 // 1.5 times the act's own fastest, plus 0.05px/ms.
 // The arm's `atl-arm-probe` is an empty group the rig reads the CSS pose
@@ -22,10 +22,12 @@
 const { boot } = require('./lib.js');
 (async () => {
   const { browser, page } = await boot({ viewport: { width: 1440, height: 900 } });
-  await page.evaluate(async (look) => {
+  await page.evaluate(async ([look, own]) => {
     localStorage.setItem('atlas-look', look);
-    const b = $('avatar-buddy'); b.value = 'atlas'; b.dispatchEvent(new Event('change', { bubbles: true }));
-  }, process.env.LOOK || 'feminine');
+    if (own) { await ensureModule('characters'); setOwnNameMarkStyle({ kind: own }); }
+    const b = $('avatar-buddy'); b.value = own ? 'me' : 'atlas'; b.dispatchEvent(new Event('change', { bubbles: true }));
+    if (own) syncNameMarkBuddy();
+  }, [process.env.LOOK || 'feminine', process.env.OWN || '']);
   await page.waitForTimeout(3000);
   await page.evaluate(() => {
     clearTimeout(nmb.timer);
@@ -59,10 +61,12 @@ const { boot } = require('./lib.js');
     await page.evaluate(([px, written, late]) => { window.__inject = px; window.__written = written; window.__late = late; }, [Number(process.env.INJECT || 0), process.env.WRITTEN === '1', Number(process.env.LATE || 0)]);
     const r = await page.evaluate(([act, at]) => new Promise((done) => {
       const buddy = document.getElementById('nm-buddy');
-      const parts = [...buddy.querySelectorAll('.nmb-arm:not(.atl-arm-probe), .nm-buddy-char, .atl-lw-lower, .atl-layer-body')];
-      const read = () => parts.map((el) => { const b = el.getBoundingClientRect(); return [b.left, b.top, b.width, b.height]; });
-      let who = ''; let whoMax = 0;
-      const jump = (a, b) => { let m = 0; a.forEach((x, i) => x.forEach((v, k) => { const d = Math.abs(v - b[i][k]); if (d > m) { m = d; who = `${parts[i].getAttribute('class')} ${['x', 'y', 'w', 'h'][k]} ${v.toFixed(1)}>${b[i][k].toFixed(1)}`; } })); return m; };
+      const list = () => [...buddy.querySelectorAll('.nmb-arm:not(.atl-arm-probe), .nm-buddy-char, .atl-lw-lower, .atl-layer-body, .nmb-leg')];
+      let parts = list();
+      //: A generated figure's arms and legs are swapped for others as an act starts: the parts are found again then, and that frame is no move.
+      const read = () => { if (parts.some((el) => !el.isConnected)) parts = list(); return parts.map((el) => { const b = el.getBoundingClientRect(); return [b.left, b.top, b.width, b.height, el]; }); };
+      let who = ''; let whoMax = 0; let whoRun = ''; const startAt = performance.now();
+      const jump = (a, b) => { let m = 0; a.forEach((x, i) => x[4] === b[i]?.[4] && x[2] && b[i][2] && x.slice(0, 4).forEach((v, k) => { const d = Math.abs(v - b[i][k]); if (d > m) { m = d; who = `${parts[i].getAttribute('class')} ${['x', 'y', 'w', 'h'][k]} ${v.toFixed(1)}>${b[i][k].toFixed(1)}`; } })); return m; };
       nameMarkBuddyAct(act);
       const ms = (NAME_MARK_BUDDY_ACTS[act] || { ms: 1500 }).ms;
       const cutAt = performance.now() + ms * at;
@@ -106,11 +110,11 @@ const { boot } = require('./lib.js');
         }
         const next = read();
         const d = jump(last, next) / Math.max(8, now - lastAt);
-        if (cut) { if (d > after) whoMax = who; after = Math.max(after, d); } else run = Math.max(run, d);
+        if (cut) { if (d > after) whoMax = who; after = Math.max(after, d); } else if (d > run) { run = d; whoRun = `${who} at ${Math.round(now - startAt)}ms`; }
         last = next;
         lastAt = now;
         frames += 1;
-        if (cut && now - cut > 300) { done({ act, run: +run.toFixed(3), cut: +after.toFixed(3), frames, who: whoMax }); return; }
+        if (cut && now - cut > 300) { done({ act, run: +run.toFixed(3), cut: +after.toFixed(3), frames, who: whoMax, whoRun }); return; }
         requestAnimationFrame(step);
       };
       requestAnimationFrame(step);
