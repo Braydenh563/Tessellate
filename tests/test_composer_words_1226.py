@@ -196,3 +196,47 @@ def test_code_is_answered_over_a_notes_reader(client, session, ask):
 def test_ingredients_named_give_a_dish_using_all_of_them(client, session, ask):
     said = _ask(client, ask)["text"]
     assert "uses all of it" in said, said
+
+
+DAYS = [
+    "Family\nPriya swims on Mondays and Fridays.\nBen has piano on Wednesdays at 4pm.",
+    "Holiday money\nHoliday budget: 1,200",
+    "Gran\nGran can't stand coriander and is allergic to nuts.",
+    "Passport\nPassport expires 3 February 2028.",
+    "Peru\nPeru trip is in early April 2028 for two weeks.",
+    "Passport forms\nCheck renewal: it costs about 90 by post.",
+    "Lisbon\nLisbon weekend is 12-14 May 2027.",
+    "Oslo\nOslo visit in December 2027.",
+]
+
+
+@pytest.mark.parametrize(
+    "ask, has",
+    [
+        ("when does Priya swim", "Mondays and Fridays"),
+        ("what days does Priya swim", "Mondays and Fridays"),
+        ("what day does Priya swim", "Mondays"),
+        ("when is Ben's piano", "Wednesdays"),
+        ("whats my holiday budget", "1,200"),
+        ("how much is the holiday budget", "1,200"),
+        ("what should I avoid giving Gran", "allergic to nuts"),
+        ("anything I shouldn't cook for Gran", "coriander"),
+        ("is there anything I should not buy for Gran", "coriander"),
+        ("is my passport ok for Peru", "before the Peru trip (early April 2028)"),
+        ("will my passport still be valid for the Peru trip", "No."),
+        ("is my passport in date for Lisbon", "Yes on the dates"),
+        ("is my passport good for Oslo", "Only just"),
+    ],
+)
+def test_days_and_limits_are_said_from_the_note(client, session, ask, has):
+    _notes(client, DAYS)
+    said = _ask(client, ask)["text"]
+    assert has in said, said
+    assert not any(sign in said for sign in "£$€") or "90 by post" in said, said
+
+
+@pytest.mark.parametrize("ask", ["is my passport ok for Chile", "is my visa ok for Peru", "what should I avoid giving Ben"])
+def test_what_no_note_holds_gets_no_verdict(client, session, ask):
+    _notes(client, DAYS)
+    said = _ask(client, ask)["text"]
+    assert not said.startswith(("No.", "Yes", "Only just")) and "allergic" not in said, said

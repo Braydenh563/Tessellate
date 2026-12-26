@@ -21,7 +21,7 @@ from tessellate.core import task_line
 from tessellate.core.lazyre import lazy_compile
 from tessellate.ai import composer, composer_digest_words, composer_doings, composer_lists, composer_notime, composer_subject, realise, recognise
 from tessellate.ai import composer_ask, composer_how_often, composer_table_rows, recognise_reminders
-from tessellate.ai import composer_body, composer_side_by_side
+from tessellate.ai import composer_body, composer_digest_cues, composer_fit_asks, composer_side_by_side
 from tessellate.ai import composer_named_days, composer_covers, composer_slot_words
 from tessellate.ai.composer_span import pair_subject as _pair_subject
 from tessellate.ai import when as when_words
@@ -1138,6 +1138,9 @@ def _say_missing(out, missing: str, ask: Ask, near: list, stems: list[str]) -> b
     if not near:
         out.lines.append(f"I found no note about {re.sub(r'^my ', 'your ', subject or flat or stems[0])}, so I have no {missing} to give. Do you remember roughly when you wrote it?")  # a dead end names a way on (L-chat-1644)
         return True
+    #: "When does Priya swim" of "Priya swims on Mondays": the days are the when.
+    if missing == "date" and composer_digest_cues.WhenCue._DAYS.search(max(near, key=lambda n: n[:2])[3].text):  # noqa: SLF001
+        return False
     if missing == "date" and _said_loosely(out, near):
         return True
     _score_, _rank, view, s = max(near, key=lambda n: n[:2])
@@ -1327,7 +1330,7 @@ def answer(out, asked: str, views: list, today: date) -> bool:  # noqa: ANN001
     if _pair_subject(q) is not None and _pair(out, q, views, today):
         return True
     flat = " ".join(q.lower().split()).rstrip("?.!")
-    if _counted(out, q, views) or _named_left(out, flat, views, today) or _state(out, flat, views, today):
+    if composer_fit_asks.answer(out, flat, views) or _counted(out, q, views) or _named_left(out, flat, views, today) or _state(out, flat, views, today):
         return True
     if composer_covers.answer(out, q, views):
         return True
