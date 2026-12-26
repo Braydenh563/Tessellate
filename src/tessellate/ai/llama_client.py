@@ -19,6 +19,7 @@ from tessellate.ai import llama_process
 from tessellate.ai.ollama_client import OllamaError
 from tessellate.ai.provider import SaidError
 from tessellate.ai.openai_client import OpenAICompatClient
+from tessellate.core import egress
 
 
 class BuiltinLlamaClient(OpenAICompatClient):
@@ -49,6 +50,7 @@ class BuiltinLlamaClient(OpenAICompatClient):
             raise SaidError(str(exc)) from exc
         return super()._post(payload, stream)
 
+    @egress.labelled("Asking the built-in model on this computer")
     def _send_to(self, base: str, payload: dict, stream: bool, headers: dict):  # noqa: ANN202
         """Straight to the child: no proxy the system names, and no redirect, may carry the notes elsewhere."""
         session = requests.Session()

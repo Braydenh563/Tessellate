@@ -274,6 +274,24 @@ out.locked = readable(); out.sealed = sealedNow();
     assert "kestrel" not in got["locked"] and got["sealed"] == [["vault", {"question": "kestrel?"}]]
 
 
+def test_a_lock_while_a_private_edit_is_handed_to_the_server_keeps_the_seal():
+    got = _tab("""
+document.dispatchEvent = () => api.heldAway && (api.heldAway["note:5"] = JSON.stringify({ at: 9, content: "kestrel edit" }));
+page["question"] = box("question", "kestrel?");
+await typedWords("leave");
+document.dispatchEvent = () => {};
+let answer; const send = api; api = (path, options) => new Promise((done) => (answer = () => done(send(path, options))));
+const back = typedWords("restore");
+while (!answer) await new Promise((r) => setTimeout(r));
+const locking = typedWords("leave"); api = send; answer(); await locking; await back;
+out.locked = readable(); out.sealed = sealedNow();
+await typedWords("restore");
+""")
+    assert "kestrel" not in got["locked"]
+    assert "kestrel?" in json.dumps(got["sealed"]) and "kestrel edit" in json.dumps(got["sealed"])
+    assert got["page"]["question"] == "kestrel?" and got["tab"] == []
+
+
 def test_after_that_lock_the_next_unlock_brings_them_back_without_a_new_page():
     got = _tab(f"""
 {HELD_ANSWER}

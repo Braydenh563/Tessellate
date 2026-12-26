@@ -9,7 +9,7 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | Plan | Plan file open | LEDGER open | LEDGER partly | Owner calls | Needs hardware | Total for the session |
 | --- | --- | --- | --- | --- | --- | --- |
 | graph | 0 | 3 | 1 | 0 | 6 | 4 |
-| chat | 0 | 48 | 0 | 1 | 15 | 48 |
+| chat | 0 | 49 | 0 | 1 | 15 | 49 |
 | whiteboard | 0 | 3 | 0 | 0 | 2 | 3 |
 | documents | 0 | 4 | 0 | 0 | 2 | 4 |
 | mindmap | 0 | 8 | 0 | 0 | 4 | 8 |
@@ -17,7 +17,7 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | timeline | 0 | 4 | 0 | 0 | 1 | 4 |
 | world-class | 0 | 34 | 0 | 0 | 10 | 34 |
 | general | 0 | 104 | 1 | 2 | 18 | 105 |
-| all | 0 | 248 | 2 | 3 | 68 | 250 |
+| all | 0 | 249 | 2 | 3 | 68 | 251 |
 
 ## Dispatch
 
@@ -84,6 +84,7 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-chat-3673** `chat` open, M: A plain chat turn that uses tools has the same budget as a skill run, and Stop undoes what it half did. From lost branch check 2026-12-26 (hub 15). Evidence: row L-chat-1786 (9010f09ea) was lost; RunBudget is used only in skill_runner.py while L-chat-847 reads as built
 - [ ] **L-chat-3674** `chat` open, S: A linked note filed in the topic's own category is not called a stray. From lost branch check 2026-12-26 (hub 15). Evidence: claude/w-chat25-1221 404fe7e46 not here; composer_links.strays() takes no category: probe first
 - [ ] **L-chat-8450** `chat` open, S: Built-in model: check the Packages install (prebuilt wheel) and a chat on Windows, macOS and the packaged build (Linux x86_64 is done). From w-builtin-model 2026-12-26. Evidence: 2026-12-26 on Linux the bundle installed from Packages (the pinned wheel from its own index, the model from a local copy of the pinned commit, both hashes checked), answered in chat at 1366 and 390 px, and came back after its helper was killed; no Windows, macOS or frozen build was tried
+- [ ] **L-chat-8440** `chat` open, M: The built-in model and any model too small for tools answers without them; a question the notes cannot answer goes to the model. From hub B 2026-12-26. Evidence: Qwen2.5 0.5B, CPU only, notebook with no notes, one run each: with tools "What is the capital of France?" took 31.7 s and 21.1 s and said no notes match "France", then counted notes in a "capital" category; asked directly without tools, Paris in 6.6 s; "Say hello in three words" 7.3 s, "how are you today?". With the chat's tools switched off the composer answered instead ("You have no notes yet"). Check on a notebook with notes and an empty one
 - [ ] **L-chat-8600** `chat` open, S: Confirm cards show raw numbers for maps and notes: say the title. From w-words-1226 (L-general-4517). Evidence: ai/tools/tool_confirm.py:111,173 ("to map #3", "#12")
 - [ ] **L-chat-8601** `chat` open, S: Atlas without a model: the formal voice says Please where the app never does, and "by plain rule" is odd to a newcomer ("without a model" would do). From w-words-1226 (L-general-4517). Evidence: ai/composer_lines.py:233, composer_replies.py, composer_parts.py ("Please ..." in the formal voice); composer_mermaid.py:544, composer_write.py:618 ("by plain rule, with no model")
 - [ ] **L-chat-8400** `chat` open, L: General questions are answered freely, with a model, in Chat, Ask and Agent, said to be general knowledge, never refused because no note matches. From owner 2026-12-26 ~11:43Z (to hub B). Evidence: Word for word: "also the ai needs to be able to do things freely like answer general questions, as I tried asking it to teach me the quadratic equation but since it didnt have anythign to do with any of my notes it refused." personal.general() is False for "teach me the quadratic equation", "explain photosynthesis" and "solve x^2-5x+6=0" (True for "what is the capital of France"), and general_reply only sends the person to web search.

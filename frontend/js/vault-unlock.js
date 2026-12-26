@@ -365,13 +365,14 @@
     });
     if (turn !== locks) return; // locked again meanwhile: every seal is where it was
     const one = async (words) => {
-      const done = await putBack(words, kept?.held).catch(() => ({ back: 0, left: words }));
+      const done = await putBack(words, kept?.held, turn).catch(() => ({ back: 0, left: words }));
       back += done.back;
       return done.left;
     };
     for (const set of sets) {
+      const rest = await one(set.words);
       if (turn !== locks) return;
-      await settle(set, await one(set.words));
+      await settle(set, rest);
     }
     const theirs = [kept?.fields, ...(kept?.more || [])].filter((words) => words && Object.keys(words).length);
     const left = [];
@@ -476,7 +477,7 @@
 
   //: One set of words into its boxes and stores: how many boxes were filled, and what is `left` because its box or store
   //: holds other words.
-  async function putBack(fields, held = {}) {
+  async function putBack(fields, held = {}, turn = locks) {
     const left = {};
     //: Only onto a desk still empty: what it says belongs to the words coming back, not to newer ones.
     const deskFree = !fieldsOf(["draft-thoughts", "draft-text"]).length;
@@ -488,6 +489,7 @@
         //: Waited for only where the server is asked: in a pause the desk, just refilled, would write its own copy first.
         const done = putKept(id, value, held);
         if (!(done.then ? await done : done)) left[id] = value;
+        if (turn !== locks) break; // locked meanwhile: no box behind the lock screen is filled
         continue;
       }
       const el = TYPED_IDS.includes(id) ? $(id) : null; // `$` builds a page not opened yet
