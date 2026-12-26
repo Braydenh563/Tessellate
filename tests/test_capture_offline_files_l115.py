@@ -21,6 +21,7 @@ def _src(name):
 
 
 def test_the_staged_bytes_are_held_with_the_note_not_refused():
+    """Source text: holding a file needs a browser offline mid-save; scratchpad/ui-sweeps drives that, this keeps the order."""
     text = _src("capture-save.js")
     block = text[text.index("async function heldOffline"):]
     block = block[: block.index("\nasync function saveEntry")]

@@ -263,7 +263,10 @@ def test_agent_with_no_model_says_it_runs_the_apps_tools_only():
     """"I can still select agent when the ai isnt running, is that
     intentional??" (INBOX 840). It is (CHAT_PLAN 22a), so the fix is
     learnability: the segment's title opens "Agent, app tools only", and the
-    first choice of Agent with no model shows one line under the composer."""
+    first choice of Agent with no model shows one line under the composer.
+
+    Source text: the hint shows once, in a browser with no model; this keeps its words and the Guide's the same.
+    """
     
     js = frontend_text("status.js")
     assert '"Agent: the app\'s own tools only"' in js

@@ -486,6 +486,7 @@ def test_scala_proto_and_graphql_are_reindented_by_their_braces_l_documents_2127
 
 
 def test_format_says_what_it_did_for_a_language_without_a_formatter_l_documents_2127():
+    """Source text: the three outcomes are notices inside the editor's format action, which needs a loaded page."""
     text = (Path(__file__).resolve().parents[1] / "frontend/js/documents-code-format.js").read_text(encoding="utf-8")
     assert "Trimmed line ends" in text and "Line ends are tidy and the indentation is left as written" in text
     assert "The app cannot format ." in text

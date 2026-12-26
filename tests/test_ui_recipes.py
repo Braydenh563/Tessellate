@@ -6994,6 +6994,8 @@ def test_a_live_view_mark_reveals_per_span() -> None:
     One rule (`docLiveSpanTouched`), named in DESIGN.md's recipe index; the
     line-wide reveal survives only as the code fence's block rule, and the
     Guide says what the editor does.
+
+    Source text: a recipe index lint; the behaviour is driven by scratchpad/ui-sweeps/cm-reveal.js.
     """
     design = design_text()
     assert "| A markdown mark in Live view" in design and "`docLiveSpanTouched(ranges, from, to)`" in design

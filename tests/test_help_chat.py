@@ -859,6 +859,8 @@ def test_the_panel_does_not_promise_a_model_it_may_not_use():
 
     The Guide's own topic carries the whole rule, in place of the promise (the '?' card holds only what a new person
     needs, owner, 2026-12-22, and links to it).
+
+    Source text: which model answers is measured in test_feature_models.py; this keeps the copy to that.
     """
     index = (
         Path(__file__).resolve().parents[1] / "frontend" / "index.html"

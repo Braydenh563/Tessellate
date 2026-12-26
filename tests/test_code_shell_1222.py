@@ -105,6 +105,7 @@ def test_whole_lines_selected_leave_out_the_line_the_selection_ends_on():
 
 
 def test_no_name_at_the_caret_is_said_before_the_phone_sheet_closes():
+    """Source text: the order of a notice and a closing phone sheet inside one handler, which needs a loaded page."""
     kit = _js("documents-codekit.js")
     said = kit.index('return docAssistSay("Put the cursor on a name first.")')
     assert kit.index("docKit.sheetClose()", said) - said < 120
