@@ -1195,6 +1195,45 @@ def check_setup_packages() -> str:
     return f"Setup's two picks installed at the first start; the bell showed {sorted(bell)[0]!r} through {len(steps)} steps; no pick left waiting"
 
 
+TINY_MODEL = "https://huggingface.co/ggml-org/models/resolve/main/tinyllamas/stories260K.gguf"
+
+
+def check_pin_llama_server() -> str:
+    """Not a check of the app: the newest llama.cpp release hashed on this machine, for the pins file (by hand, before new pins)."""
+    done = subprocess.run([sys.executable, str(ROOT / "scripts" / "pin_llama_server.py"), "--out", str(OUT / "llama_server.json")],
+                          capture_output=True, text=True, timeout=900)
+    need(done.returncode == 0, done.stderr[-1500:])
+    os.environ["LLAMA_PINS"] = str(OUT / "llama_server.json")
+    say(done.stdout)
+    return "every platform's file fetched, and hashed the same as GitHub says"
+
+
+def check_llama_server() -> str:
+    """The pinned release as Settings fetches it: downloaded, hashed, unpacked, started on a real model file, asked, stopped (L-chat-2055)."""
+    os.environ["TESSELLATE_DATA_DIR"] = str(data_folder())
+    from tessellate.ai import llama_server
+
+    llama_server.SHIPPED = Path(os.environ.get("LLAMA_PINS") or llama_server.SHIPPED)
+    model = Path(tempfile.mkdtemp()) / "stories260K.gguf"
+    urllib.request.urlretrieve(TINY_MODEL, model)
+    began = time.time()
+    got = llama_server.download()
+    need(got["downloaded"], f"not downloaded: {got}")
+    fetched, began = time.time() - began, time.time()
+    up = llama_server.start(str(model))
+    started = time.time() - began
+    try:
+        body = json.dumps({"messages": [{"role": "user", "content": "Once upon a time"}], "max_tokens": 16}).encode()
+        asked = urllib.request.Request(f"http://127.0.0.1:{up['port']}/v1/chat/completions", data=body, headers={"Content-Type": "application/json"})
+        with urllib.request.urlopen(asked, timeout=60) as r:
+            said = json.load(r)["choices"][0]["message"]["content"]
+        need(said.strip(), "it answered with nothing")
+    finally:
+        llama_server.stop()
+    need(not llama_server.running(), "it was still running after Stop")
+    return f"llama.cpp {got['version']} for {got['platform']}: {got['size'] / 1e6:.0f} MB in {fetched:.0f} s, answering {started:.1f} s after Start, said {said[:40]!r}, gone after Stop"
+
+
 def check_overlay() -> str:
     """The desk companion's real window: it starts, finds windows to stand on, and survives twenty toggles."""
     import logging

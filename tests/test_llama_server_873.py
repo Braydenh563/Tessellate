@@ -28,19 +28,28 @@ HTTPServer(("127.0.0.1", port), H).serve_forever()
 """
 
 
-def _archive() -> bytes:
+def _archive(libraries: bool = False) -> bytes:
     raw = io.BytesIO()
     with tarfile.open(fileobj=raw, mode="w:gz") as tar:
         data = FAKE.encode()
         info = tarfile.TarInfo("build/bin/llama-server")
         info.size = len(data)
         tar.addfile(info, io.BytesIO(data))
+        if libraries:
+            for name in ("build/bin/libllama.so.0.1", "build/bin/llama-cli", "elsewhere/libother.so"):
+                info = tarfile.TarInfo(name)
+                info.size = 3
+                tar.addfile(info, io.BytesIO(b"lib"))
+            link = tarfile.TarInfo("build/bin/libllama.so")
+            link.type, link.linkname = tarfile.SYMTYPE, "libllama.so.0.1"
+            tar.addfile(link)
     return raw.getvalue()
 
 
 @pytest.fixture()
 def served(tmp_path, monkeypatch):
     monkeypatch.setattr(llama_server, "folder", lambda: tmp_path / "ls")
+    monkeypatch.setattr(llama_server, "SHIPPED", tmp_path / "no-pins.json")
     blob = _archive()
 
     class H(BaseHTTPRequestHandler):
@@ -124,6 +133,45 @@ def test_a_pinned_download_installs_starts_answers_and_stops(served, tmp_path):
     assert stopped["running"] is False
     removed = llama_server.remove()
     assert removed["downloaded"] is False
+
+
+def test_the_libraries_beside_the_program_come_with_it(tmp_path):
+    """Current llama.cpp releases load their code from libraries: the program alone never started."""
+    fetched = tmp_path / "llama.tar.gz"
+    fetched.write_bytes(_archive(libraries=True))
+    llama_server._unpack("tar", fetched, "llama-server", tmp_path / "bin")
+    assert sorted(p.name for p in (tmp_path / "bin").iterdir()) == ["libllama.so", "libllama.so.0.1", "llama-server"]
+    assert (tmp_path / "bin" / "libllama.so").read_bytes() == b"lib" and not (tmp_path / "bin" / "libllama.so").is_symlink()
+
+
+def test_a_link_out_of_the_archive_brings_nothing(tmp_path):
+    fetched = tmp_path / "llama.tar.gz"
+    with tarfile.open(fetched, "w:gz") as tar:
+        tar.addfile(tarfile.TarInfo("bin/llama-server"), io.BytesIO(b""))
+        link = tarfile.TarInfo("bin/libllama.so")
+        link.type, link.linkname = tarfile.SYMTYPE, "../../../../etc/hostname"
+        tar.addfile(link)
+    with pytest.raises(KeyError):
+        llama_server._unpack("tar", fetched, "llama-server", tmp_path / "bin")
+    assert not (tmp_path / "bin").exists()
+
+
+def test_a_graphics_driver_it_falls_over_on_is_done_without(served, tmp_path, monkeypatch):
+    blob, url, _ = served
+    _pin(url, blob)
+    llama_server.download()
+    program = llama_server.binary_path()
+    program.write_text(FAKE.replace("port = ", "assert sys.argv[-2:] == ['--device', 'none']\nport = ", 1), encoding="utf-8")
+    model = tmp_path / "m.gguf"
+    model.write_bytes(b"GGUF")
+    assert llama_server.start(str(model), wait_seconds=20)["running"] is True
+
+
+def test_every_computer_the_app_runs_on_has_a_pinned_release(monkeypatch):
+    for name in ("windows-x86_64", "windows-arm64", "macos-arm64", "macos-x86_64", "linux-x86_64", "linux-aarch64"):
+        monkeypatch.setattr(llama_server, "platform_key", lambda name=name: name)
+        entry = llama_server._entry(llama_server.SHIPPED)
+        assert entry and entry["version"] in entry["url"] and entry["url"].startswith("https://github.com/ggml-org/llama.cpp/")
 
 
 def test_the_health_probe_never_leaves_this_computer(monkeypatch):

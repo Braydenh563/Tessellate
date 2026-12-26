@@ -112,8 +112,9 @@ LLAMA_ENGINE: dict = {
     "badge": {"label": "Models", "section": "models"},
     "body": (
         "{keys:palette}, Local engine llama-server: Download fetches llama.cpp's server once.\n"
-        "- It comes from the address your release file names, kept only if it checks out.\n"
-        "- Nothing downloads without that file, and the Offline lock refuses it.\n"
+        "- It is one fixed llama.cpp release, kept only if it arrives unchanged; the Offline lock refuses it.\n"
+        "- It uses the graphics card when it can, and the processor when it cannot.\n"
+        "- For another release, fill in release.json in the data folder's llama-server folder.\n"
         "- Start runs it on this computer only, on a .gguf model file you name; Stop and Remove undo those steps, and the program stops when the app closes."
     ),
 }

@@ -237,7 +237,7 @@
     });
   }
 
-  //: The one-click llama-server sheet (L-chat-873, routes_llama_server.py): download the program a release file names,
+  //: The one-click llama-server sheet (L-chat-873, routes_llama_server.py): download the pinned program,
   //: then start it on a model file and stop it. Each step has its inverse as the Undo.
   function openLlamaEngine() {
     openSheet({
@@ -260,6 +260,8 @@
 
         async function engine(op, quiet = false) {
           const [method, tail, inverse] = ops[op];
+          const waiting = { download: "Downloading.", start: "Starting. A large model can take a minute." }[op];
+          if (waiting) status.textContent = waiting;
           const body = op === "start" ? { model_path: op === "start" && !quiet ? path.value.trim() : lastModel } : null;
           try {
             await apiJson(`/models/llama-server${tail}`, { method, ...(body ? { body: JSON.stringify(body) } : {}) });
@@ -278,10 +280,10 @@
           status.textContent = s.running ? `Running on port ${s.port}.`
             : s.downloaded ? "Downloaded, not running."
               : s.offline_lock ? "The Offline lock is on, so nothing can be downloaded."
-                : s.pinned ? `Ready to download (${s.platform}).`
+                : s.pinned ? `Ready to download: llama.cpp ${s.version}, ${fmtBytes(s.size)}.`
                   : `No download is named for ${s.platform} yet. Fill in ${s.manifest} (the first press of Download makes it).`;
           const buttons = [];
-          if (!s.downloaded) buttons.push(smallButton("Download", "Fetch the program the release file names, and check it arrived unchanged", () => engine("download"), false));
+          if (!s.downloaded) buttons.push(smallButton("Download", "Fetch the program once, and check it arrived unchanged", () => engine("download"), false));
           if (s.downloaded && !s.running) buttons.push(smallButton("Start", "Run it on the model file above", () => engine("start"), false));
           if (s.running) buttons.push(smallButton("Stop", "Stop the program", () => engine("stop"), false));
           if (s.downloaded && !s.running) buttons.push(smallButton("Remove", "Delete the downloaded program", () => engine("remove")));
