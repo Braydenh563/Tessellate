@@ -46,10 +46,12 @@ _WHOLE_VERBS = frozenset({"moved", "cancelled", "canceled", "closed", "changed"}
 
 #: "so are you an AI": the verb before its subject asks.
 _TURNED = re.compile(r"\s*(?:you|i|we|they|he|she|it|there)\b", re.I)
+#: A question with its question word left to the end: "today's date is what exactly".
+_ASKED_LAST = re.compile(r"\b(?:what|who|whom|where|when|why|how|which(?: one)?|how (?:much|many|long|far|old))(?: (?:exactly|again|now|then|though|please))*[.!\s]*$", re.I)
 
 
 def _is_fact(text: str) -> bool:
-    if text.endswith("?") or len(text.split()) < 3:
+    if text.endswith("?") or _ASKED_LAST.search(text) or len(text.split()) < 3:
         return False
     if _MINE.match(text):
         return True

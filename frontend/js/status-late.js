@@ -26,6 +26,52 @@ function insightSend(insight, verdict) {
   return apiJson(`/insights/${verdict}`, { method: "POST", body: JSON.stringify(insight) });
 }
 
+//: What takes an answer to an insight back, or null for one that cannot be. Done goes back everywhere it was marked:
+//: the promise, the box in its note and the reminder (`ai/one_tick.py`).
+function insightBack(insight, verdict, result) {
+  const ids = result?.correction_ids || [];
+  if (verdict === "confirm" && result?.id != null) return () => apiJson(`/insights/confirmed/${result.id}`, { method: "DELETE" });
+  if (verdict === "dismiss" && ids.length) return () => Promise.all(ids.map((id) => apiJson(`/learned/corrections/${id}`, { method: "DELETE" })));
+  if (verdict === "done") return () => insightSend({ ...insight, note_ids: result?.note_ids || insight.note_ids, undo: true }, "done");
+  return null;
+}
+
+//: Its button, in the verdict pair's own compact recipe, so a row keeps its height.
+function insightUndoButton(run) {
+  const button = document.createElement("button");
+  button.type = "button";
+  button.className = "insight-verdict";
+  button.title = "Take that answer back";
+  setLabel(button, "ph:arrow-counter-clockwise Undo");
+  button.addEventListener("click", () => {
+    button.disabled = true;
+    run().catch((error) => {
+      button.disabled = false;
+      toast(error.message, true);
+    });
+  });
+  return button;
+}
+
+//: A row under an answer (Chat, Ask) once it is answered: what was said of it and its Undo, which puts the question back.
+function insightAnswered(row, insight, verdict, result) {
+  const asked = [...row.childNodes];
+  const words = document.createElement("span");
+  words.className = "insight-text";
+  words.textContent = verdict === "confirm" ? `Confirmed: ${result.line}` : verdict === "done" ? "Marked done everywhere it shows." : "Not right: it will not be shown again.";
+  row.replaceChildren(words);
+  const back = insightBack(insight, verdict, result);
+  if (!back) return;
+  const undo = row.appendChild(
+    insightUndoButton(async () => {
+      await back();
+      row.replaceChildren(...asked);
+      row.querySelector("button")?.focus();
+    })
+  );
+  undo.focus();
+}
+
 //: One insight sentence with its pair on the same row: the words take the
 //: room, the pair sits at the end and wraps under them on a narrow screen.
 function insightLine(insight, text, onDone, extraClass = "", send = insightSend) {
@@ -40,7 +86,7 @@ function insightLine(insight, text, onDone, extraClass = "", send = insightSend)
     line.append(
       insightVerdicts(about, (verdict, result) => {
         onDone?.(line, verdict, result);
-        if (verdict === "confirmed" && about.rule === "drift") attach({ ...about, confirmed: true });
+        if (verdict === "confirm" && about.rule === "drift") attach({ ...about, confirmed: true, confirmed_id: result.id });
       }, send)
     );
   line.append(words);
@@ -83,7 +129,7 @@ function insightVerdicts(insight, onDone, send = insightSend) {
     setLabel(button, item.label);
     button.addEventListener("click", () =>
       send(insight, item.verdict)
-        .then((result) => onDone?.(item.verdict === "confirm" ? "confirmed" : item.verdict === "done" ? "done" : "dismissed", result))
+        .then((result) => onDone?.(item.verdict, result))
         .catch((error) => toast(error.message, true))
     );
     group.appendChild(button);

@@ -9,15 +9,15 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | Plan | Plan file open | LEDGER open | LEDGER partly | Owner calls | Needs hardware | Total for the session |
 | --- | --- | --- | --- | --- | --- | --- |
 | graph | 0 | 5 | 0 | 0 | 7 | 5 |
-| chat | 0 | 46 | 6 | 1 | 15 | 52 |
+| chat | 0 | 44 | 6 | 1 | 15 | 50 |
 | whiteboard | 0 | 2 | 0 | 0 | 3 | 2 |
 | documents | 0 | 5 | 0 | 0 | 2 | 5 |
 | mindmap | 0 | 8 | 2 | 0 | 7 | 10 |
 | ui-modernisation | 0 | 65 | 0 | 0 | 23 | 65 |
 | timeline | 0 | 0 | 0 | 0 | 4 | 0 |
 | world-class | 0 | 17 | 18 | 0 | 10 | 35 |
-| general | 0 | 95 | 5 | 2 | 21 | 100 |
-| all | 0 | 243 | 31 | 3 | 92 | 274 |
+| general | 0 | 94 | 5 | 2 | 21 | 99 |
+| all | 0 | 240 | 31 | 3 | 92 | 271 |
 
 ## Dispatch
 
@@ -92,8 +92,6 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-chat-8401** `chat` open, L: The agent harness: researched against current practice for small local models, measured on fixed tasks, and rebuilt where it loses. From owner 2026-12-26 ~11:43Z (to hub B). Evidence: Word for word: "the ai also needs to be a lot better as a harness. research agentic harnesses too". Start: ai/agent.py, agent_turn.py, agent_policy.py, agent_guards.py, tool_fallback.py, toolrank.py, context.py. Reading: arXiv 2611.21407 and 2610.02001 (harnesses for small local models), the harness and context engineering posts at anthropic.com/engineering.
 - [ ] **L-chat-8402** `chat` open, L: The composer answers any request well, properly and accurately with no model running. From owner 2026-12-26 ~11:46Z (to hub B). Evidence: Word for word: "the composer needs to be soooo much better and better as an ai that isnt an ai. it should be able to respond well and properly and right to everythign and anythign and comply to absolutely any request approprieately and accurately".
 - [ ] **L-chat-8500** `chat` open, L: Ask: an answer that can be checked, with its sources beside it. From owner 2026-12-26, design page, yes. Evidence: INBOX 1999 16:14Z; set A ask
-- [ ] **L-chat-8501** `chat` open, M: A yes in any words (yeah sure, ok, go on) to something Atlas offered does it, here Save it as a note, and says what was done with Undo. From owner 2026-12-26, two pictures of Chat. Evidence: seen in the owner's picture, Agent mode, no model
-- [ ] **L-chat-8502** `chat` open, M: Told a fact that changes an older note, Chat names that note and offers to update it or save a new one linked to it; two facts are offered as two notes. From owner 2026-12-26, two pictures of Chat. Evidence: seen in the owner's picture
 - [ ] **L-chat-8503** `chat` open, M: An answer about a subject reads as one short piece grouped by theme, with no stock lines, no empty one-word note, no sources under a reply that searched nothing and no next question that fits nothing. From owner 2026-12-26, two pictures of Chat. Evidence: seen in the owner's picture
 
 ## whiteboard
@@ -275,7 +273,6 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-general-8509** `general` open, M: A meeting is a page: timed agenda, notes, decisions and actions. From owner 2026-12-26, design page, yes. Evidence: INBOX 1999 16:14Z; set B P22
 - [ ] **L-general-8510** `general` open, S: The companion never rests over a message, its picture or a button, and its head is never cut by the window's edge. From owner 2026-12-26, two pictures of Chat. Evidence: seen in the owner's picture; companions worker
 - [ ] **L-general-8440** `general` open, M: A goal may belong to a space, and a private space's goals are sealed with it. From hub 15's decision for the owner, 2026-12-26 (their standing "do whatever you think is best"). Evidence: Goals belong to no space today (L-general-3833 said so, and the Guide does), so a private space's goals show while it is locked. Every goal there now stays in no space and shows as today; a new goal made inside a space starts in it, with the choice visible; one in a private space is sealed with it on every reader: Dashboard, chat, search, exports, briefs, link cards, timeline, statistics, sync, backup, bin. After the contacts branch; one reader at a time from a written list; an independent review; the Guide changes with it.
-- [ ] **L-general-8403** `general` open, M: One tick counts everywhere. From owner by way of hub 15, 2026-12-26. Evidence: The owner, of the Digest: "I already ticked buying gene and jayden a present". The Digest reads kept promises (hub 15: review_digest.py _promises_kept, composer_happened.py _finished). Left: an insight plan's Done (insights.done, learning kind dismiss_insight, reason done, rule drift) does not mark the promise itself, so Chat, Insights, the Dashboard and the Digest can disagree about one job. One tick anywhere (promise list, insight, the reminder made from it) marks the job done once; every answer, with and without a model, then says it is done and never that it is still to do; undo unticks everywhere. Tests first.
 
 ## Owner calls
 

@@ -52,11 +52,15 @@ def test_a_pattern_answered_in_tidy_keeps_an_undo_on_its_row():
     body = _tidy_patterns()
     #: Not right replaces the row with a settled one carrying Undo, never removes it.
     assert "row.remove()" not in body
-    assert "tidyPatternSettled(pattern, result" in body
+    assert "tidyPatternSettled(pattern, verdict, result" in body
     settled = frontend_text("tidy.js")
-    settled = settled[settled.index("function tidyPatternSettled(") :][:900]
-    assert "/learned/corrections/" in settled and "correction_ids" in settled
-    assert "ph:arrow-counter-clockwise Undo" in frontend_text("tidy.js")
+    settled = settled[settled.index("function tidyPatternSettled(") :][:1100]
+    assert "insightBack(pattern, verdict, result)" in settled and "undoButton(back" in settled
+    #: What takes an answer back is one function, for Tidy, the dashboard, Chat and Ask alike (L-general-8403).
+    late = frontend_text("status-late.js")
+    back = late[late.index("function insightBack(") :][:900]
+    assert "/learned/corrections/" in back and "correction_ids" in back and "undo: true" in back
+    assert "ph:arrow-counter-clockwise Undo" in late
     #: A pattern confirmed here keeps an Undo on its confirmed row too.
     assert "state.answered" in body and 'method: "DELETE"' in body
 

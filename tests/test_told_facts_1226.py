@@ -34,7 +34,7 @@ def test_a_message_is_read_as_the_facts_it_tells(said, want):
 
 @pytest.mark.parametrize("said", [
     "when is the dentist?", "when is the dentist", "what do I know about Priya", "remind me to call Sam on Friday", "I'm so tired", "you are great", "that is wrong",
-    "it is lovely", "wait are you an AI", "so is he coming", "pottery class", "priya", "open the van note", "the van note is wrong", "thanks", "what's on today", "the second one is better", "do the thing", "I miss Priya",
+    "it is lovely", "wait are you an AI", "today's date is what", "the van service is when exactly", "so is he coming", "pottery class", "priya", "open the van note", "the van note is wrong", "thanks", "what's on today", "the second one is better", "do the thing", "I miss Priya",
     "is the dentist at 3", "show me what is due", "your answer is too long", "find notes that are about Priya", "the notes about Priya are missing",
 ])
 def test_a_question_an_order_or_small_talk_tells_nothing(said):

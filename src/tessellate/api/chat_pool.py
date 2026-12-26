@@ -16,7 +16,7 @@ from datetime import date
 from sqlalchemy.orm import Session
 
 from tessellate.ai import chat_record, composer, composer_frame, composer_intent, composer_lists, composer_money, composer_slots, composer_sum, composer_versus, glossary, intent, librarian, neighbours, question_noise
-from tessellate.ai import line_kind
+from tessellate.ai import line_kind, done_jobs
 from tessellate.ai import composer_ask, composer_property, composer_tables
 from tessellate.api.chat_attach import _MEDIA_REF, _attached_boards, _attachment_readings, _file_pictures, _media_readings, _mostly_pictures, _named_sources, _picture_alts, _picture_sizes
 from tessellate.api import chat_items, document_sources
@@ -249,6 +249,8 @@ class _NoteCtx:
     also_in: dict = field(default_factory=dict)
     #: Pinned as AI context (L-chat-846): the prompt marks and clips these.
     pinned_ids: set = field(default_factory=set)
+    #: What is done in the notebook (not said of a past day, when it was not yet).
+    marked: done_jobs.Marked | None = None
 
 
 def _mark_cut(session: Session, pool: list, window: tuple, archived: bool, changed: bool = False) -> None:

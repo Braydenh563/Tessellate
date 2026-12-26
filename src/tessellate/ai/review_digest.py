@@ -108,19 +108,13 @@ def _job(quote: str) -> str:
 def _promises_kept(session: Session, notes: list[dict], start: date, zone) -> list[str]:  # noqa: ANN001
     """What was said would be done and since has been: marks each note's sentence as `finished`, and answers
     what was finished since `start`, in its own words."""
-    from tessellate.ai import promises
+    from tessellate.ai import done_jobs, promises
 
-    by_id = {note["id"]: note for note in notes}
-    kept = []
-    for promise in promises.ledger(session).promises:
-        if not promise.closed:
-            continue
-        for said in promise.said:
-            if note := by_id.get(said.entry_id):
-                note.setdefault("finished", []).append(said.line.quote)
-        if promise.side == promises.MINE and promise.settled_at and (d := activity._local(promise.settled_at, zone)) and d.date() >= start:
-            kept.append(_job(promise.said[0].line.quote))
-    return kept
+    marked = done_jobs.Marked(session)
+    for note in notes:
+        note["finished"] = marked.quotes(note["id"], note["content"])
+    mine = [p for p in promises.ledger(session).promises if p.closed and p.side == promises.MINE]
+    return [_job(p.said[0].line.quote) for p in mine if p.settled_at and (d := activity._local(p.settled_at, zone)) and d.date() >= start]
 
 
 def _counts(rows: list, start: date, today: date, zone, *, ticked: bool = False) -> str:  # noqa: ANN001

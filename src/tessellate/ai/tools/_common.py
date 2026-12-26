@@ -23,6 +23,7 @@ from typing import Callable
 from sqlalchemy import and_, func, or_, select
 from sqlalchemy.orm import Session
 
+from tessellate.ai import done_jobs
 from tessellate.ai.provider import DEFAULT_CONTEXT_TOKENS
 from tessellate.core.calendar_words import day_said
 from tessellate.core import clock, deps, events, mcp_scope
@@ -365,6 +366,9 @@ def _note_summary(
         "pinned": entry.pinned,
         "created_at": entry.created_at.isoformat() if entry.created_at else None,
     }
+    #: Its jobs that are done, beside its words and not in them, so an edit never writes the mark into the note.
+    if finished := done_jobs.Marked(session).quotes(entry.id, text):
+        summary["done_since"] = finished
     #: Where else it is filed (L-world-class-695); the key is left out when there is none, so no note pays for it.
     if also_in is None:
         also_in = memberships.also_in_bulk(session, [entry]).get(entry.id, [])

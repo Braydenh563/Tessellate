@@ -1,8 +1,9 @@
-"""A reminder done or reopened ticks the task it names on its note.
-"""
+"""The box of a job marked done elsewhere, ticked in its note (`ai/one_tick.py`)."""
 
 from __future__ import annotations
 from fastapi import HTTPException
+from collections.abc import Callable
+
 from sqlalchemy.orm import Session
 from tessellate.core.save_lock import one_save_at_a_time
 from tessellate.entry.schemas import EntryUpdate
@@ -10,23 +11,22 @@ from tessellate.entry import editing, manager_text, private_space, task_lines
 from tessellate.repo.content import NOTES
 
 
-def task_of_reminder(session: Session, reminder) -> None:  # noqa: ANN001
-    """A one-off reminder completed or reopened ticks or unticks the task it
-    names on its note, when the note has exactly that one task the other way.
-    Quiet when there is none: most reminders are not tasks."""
-    if not reminder.entry_id or reminder.recurring not in (None, "none"):
-        return
-    done = bool(reminder.done)
+def tick_task(session: Session, entry_id: int, wordings: list[str], done: bool, same: Callable[[str, str], bool]) -> bool:
+    """The note's one task that is one of `wordings`, the first that is one (or, by `same`, says so another way), ticked or unticked. False when
+    there is none, two, it already is, or the note is private or gone: most jobs have no box."""
     try:
-        with one_save_at_a_time("entry", reminder.entry_id):
-            entry = NOTES.writable(session, reminder.entry_id)
+        with one_save_at_a_time("entry", entry_id):
+            entry = NOTES.writable(session, entry_id)
             if entry.is_private:
-                return
+                return False
             text = manager_text.readable_content(entry)
-            wanted = (reminder.text or "").strip().casefold()
-            same = [t for t in task_lines.flat(task_lines.parse(text)) if t["done"] != done and t["text"].casefold() == wanted]
-            if len(same) != 1:
-                return
-            editing.update(session, entry, EntryUpdate(content=task_lines.tick(text, same[0]["line"], wanted, done)))
+            tasks = task_lines.flat(task_lines.parse(text))
+            exact = ([t for t in tasks if t["text"].casefold() == w.strip().casefold()] for w in wordings)
+            found = next(filter(None, exact), None) or [t for t in tasks if any(same(t["text"], w) for w in wordings)]
+            #: One already as asked is the job's own box: another in like words is not ticked in its place.
+            if len(found) != 1 or found[0]["done"] == done:
+                return False
+            editing.update(session, entry, EntryUpdate(content=task_lines.tick(text, found[0]["line"], found[0]["text"], done)))
+            return True
     except (HTTPException, LookupError, private_space.NeedsKey):
-        return
+        return False
