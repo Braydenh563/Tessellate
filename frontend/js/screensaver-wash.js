@@ -51,9 +51,13 @@ ${NAMES.map((i) => `  lay(b${i}, c${i}, w${i}, col);`).join("\n")}
     },
     still(roll, box, w) {
       const at = w * roll.of(0.36, 0.6);
-      return [wash(at, 560, w * 0.42, 420, box.sky, 0.36, 1, 44), wash(w * 0.5, 940, w * 0.66, 160, box.far, 0.5, 0.5, 36), wash(at, 660, 128, 170, box.near, 0.78, 0.05, 28), wash(at, 500, 62, 60, box.near, 0.8, 0.05, 20),
-        ...Array.from({ length: 4 }, (_, i) => wash(at + (i - 1.5) * 120 + roll.near(30), 260 + Math.abs(i - 1.5) * 60 + roll.near(30), roll.of(56, 92), roll.of(50, 84), i % 2 ? box.warm : box.far, 0.85, roll.of(0.05, 0.4), 22)),
-        wash(at + 300, 830, 84, 76, box.warm, 0.92, 0.04, 22), wash(at + 440, 850, 70, 64, box.warm, 0.7, 0.05, 22), wash(at + 340, 905, 230, 34, box.deep, 0.5, 0.6, 22), wash(at, 836, 180, 26, box.deep, 0.5, 0.5, 20)];
+      //: A bunch in a jar: the stalks go down into it, and the heads lean out over its mouth. Heads with no stalks were blots.
+      const head = (i) => at + (i - 1.5) * 104 + roll.near(18);
+      return [wash(at, 520, w * 0.42, 420, box.sky, 0.36, 1, 44), wash(w * 0.5, 940, w * 0.66, 160, box.far, 0.5, 0.5, 36),
+        ...[0, 1, 2, 3].map((i) => wash(at + (i - 1.5) * 50, 470 + Math.abs(i - 1.5) * 14, 6 + (i % 2) * 15, 128 - (i % 2) * 40, box.near, 0.85, 0.03, 16)),
+        wash(at, 836, 210, 24, box.deep, 0.5, 0.5, 20), wash(at, 700, 118, 138, box.far, 0.85, 0.04, 28), wash(at, 580, 92, 24, box.deep, 0.62, 0.05, 18),
+        ...[0, 1, 2, 3].map((i) => wash(head(i), 270 + Math.abs(i - 1.5) * 62 + roll.near(24), roll.of(62, 88), roll.of(54, 76), i % 2 ? box.warm : P.mix(box.warm, box.far, 0.5), 0.9, roll.of(0.05, 0.3), 22)),
+        wash(at + roll.pick([-300, 300]), 836, 72, 66, box.warm, 0.92, 0.04, 22)];
     },
   };
 

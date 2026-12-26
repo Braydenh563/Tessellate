@@ -423,8 +423,8 @@
     return el;
   }
   //: Down in a slow swing, tipping into each side as it goes, to lie at the foot.
-  function fall(roll, w, h, size) {
-    const [x, swing, turn, way] = [w * roll.of(0.16, 0.8), w * roll.of(0.05, 0.1), roll.of(-60, 60), roll() < 0.5 ? 1 : -1];
+  function fall(roll, w, h, size, x = w * roll.of(0.16, 0.8)) {
+    const [swing, turn, way] = [w * roll.of(0.05, 0.1), roll.of(-60, 60), roll() < 0.5 ? 1 : -1];
     const [beats, drift] = [5 + Math.floor(roll() * 3), w * roll.near(0.1)];
     const frames = Array.from({ length: beats * 8 + 1 }, (_, i) => {
       const u = i / (beats * 8);

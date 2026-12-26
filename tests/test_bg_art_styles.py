@@ -48,10 +48,10 @@ def _styles_const() -> list[str]:
 
 def _builders_body() -> str:
     text = BG_ART.read_text(encoding="utf-8")
-    #: The styles carved into bg-art-microbes.js, bg-art-webs.js and bg-art-nature.js are `Object.assign(BG_ART_BUILDERS, {...})` after the object.
+    #: The styles carved into bg-art-microbes.js, bg-art-webs.js, bg-art-nature.js and bg-art-ground.js are `Object.assign(BG_ART_BUILDERS, {...})` after the object.
     #: Each sibling's block ends at its own close (`joined_file` takes the wrapper and its indent off): the next file's sprite makers belong to no style.
     siblings = re.findall(r"Object\.assign\(BG_ART_BUILDERS, \{.*?\n\}\);", text, flags=re.S)
-    assert len(siblings) == 3, "bg-art-microbes.js, bg-art-webs.js and bg-art-nature.js each add their styles once"
+    assert len(siblings) == 4, "bg-art-microbes.js, bg-art-webs.js, bg-art-nature.js and bg-art-ground.js each add their styles once"
     return text[text.index("const BG_ART_BUILDERS = {") : text.index("// --- the runtime")] + "\n".join(siblings)
 
 
@@ -240,7 +240,7 @@ def test_bg_art_is_a_lazy_bundle_settings_fetches():
     html = INDEX.read_text(encoding="utf-8")
     assert 'src="/js/bg-art.js' not in html
     entries = (FRONTEND / "js" / "lazy-entries.js").read_text(encoding="utf-8")
-    assert 'bgArt: ["/js/bg-art.js", "/js/bg-art-microbes.js", "/js/bg-art-webs.js", "/js/bg-art-nature.js", "/js/screensaver-list.js", "/js/bg-art-quiet.js", "/js/bg-art-scenes.js"]' in entries
+    assert 'bgArt: ["/js/bg-art.js", "/js/bg-art-microbes.js", "/js/bg-art-webs.js", "/js/bg-art-nature.js", "/js/bg-art-ground.js", "/js/screensaver-list.js", "/js/bg-art-quiet.js", "/js/bg-art-scenes.js"]' in entries
     settings = SETTINGS.read_text(encoding="utf-8") + (FRONTEND / "js" / "settings-appearance.js").read_text(encoding="utf-8")
     assert 'typeof bgArtRun !== "function"' in settings and 'ensureModule("bgArt")' in settings
     assert 'typeof BG_ART_COST === "undefined"' in settings
@@ -533,6 +533,8 @@ const g = {};
 for (const k of ["beginPath", "stroke", "fill", "drawImage", "save", "restore", "translate", "rotate", "rect", "fillRect", "clearRect", "setTransform"]) g[k] = noop;
 g.createRadialGradient = () => ({ addColorStop: noop });
 g.createLinearGradient = g.createRadialGradient;
+g.createImageData = (w, h) => ({ data: new Uint8ClampedArray(w * h * 4) });
+g.putImageData = noop;
 let ends = 0, alphas = 0;
 let q = 1;
 const end = (x, y) => { ends++; x *= q; y *= q; if (!(x >= -10 && x <= 1450 && y >= -10 && y <= 910)) bad.push(["end", x, y]); };

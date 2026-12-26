@@ -11,7 +11,7 @@
     const at = { shown: null };
     const open = () => {
       const p = { width: wide || kit.size[0], height: 1000, frameCount: 0 };
-      const style = BG_ART_BUILDERS[name](p, { dark, baseHue: hue, density, seedText: "", start: kit.seed % 1e6, still: kit.run.quiet });
+      const style = BG_ART_BUILDERS[name](p, { dark, baseHue: hue, density, seedText: "", start: kit.seed % 1e6, still: kit.run.quiet, bare: true });
       const share = Math.min(fine || style.pixelDensity, Math.max(0.2, kit.unit * 1.5));
       p.canvas = P.cloth(1, 1).canvas;
       [p.canvas.width, p.canvas.height] = [Math.round(p.width * share), Math.round(1000 * share)];

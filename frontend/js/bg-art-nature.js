@@ -5,7 +5,7 @@
 
 (() => {
   const kit = window.BgArtKit;
-  const { BG_ART_BUILDERS, bgArtFrameRate, bgArtGrain, bgFbmRow, bgFlow, bgGlowSprite, bgHslToRgb, bgHsla, bgLattice, bgRandom, bgSprite, bgTurnBack } = kit;
+  const { BG_ART_BUILDERS, bgArtFrameRate, bgArtGrain, bgClamp, bgFbmRow, bgFlow, bgGlowSprite, bgHslToRgb, bgHsla, bgLattice, bgRandom, bgSprite, bgTurnBack } = kit;
 
   //: A colour from `bgHslToRgb` as one pixel of an ImageData's 32-bit view.
   const bgPixel = (c, a) => ((a << 24) | (c[2] << 16) | (c[1] << 8) | c[0]) >>> 0;
@@ -36,6 +36,30 @@
           g.lineTo(x - wide, top + tall * 0.34);
         }
         g.fill();
+      }
+    });
+  }
+
+  //: Lit windows and lamps a long way off through wet glass: discs, larger and paler the nearer they are, in the accent and
+  //: a warm light, over the glow of the street.
+  function bgTown(w, h, rand, { baseHue, dark }) {
+    return bgSprite(w, h, (g) => {
+      const street = g.createLinearGradient(0, h * 0.1, 0, h);
+      street.addColorStop(0, bgHsla(baseHue + 14, 50, dark ? 22 : 80, 0));
+      street.addColorStop(1, bgHsla(baseHue + 14, 50, dark ? 22 : 80, 0.42));
+      g.fillStyle = street;
+      g.fillRect(0, 0, w, h);
+      const many = Math.round(12 + w / 24);
+      for (let i = 0; i < many; i++) {
+        const near = i / many, r = Math.min(h, w * 0.8) * (0.022 + near * near * 0.075) * (0.8 + rand() * 0.5);
+        const x = rand() * w, y = h * (0.66 + (rand() - 0.5) * (0.3 + near * 0.5));
+        const hue = rand() < 0.4 ? 34 + rand() * 14 : baseHue + (rand() - 0.5) * 70;
+        const disc = g.createRadialGradient(x, y, 0, x, y, r), a = 0.62 - near * 0.36;
+        disc.addColorStop(0, bgHsla(hue, 72, dark ? 58 : 66, a * 0.75));
+        disc.addColorStop(0.78, bgHsla(hue, 72, dark ? 58 : 66, a));
+        disc.addColorStop(1, bgHsla(hue, 72, dark ? 58 : 66, 0));
+        g.fillStyle = disc;
+        g.fillRect(x - r, y - r, r * 2, r * 2);
       }
     });
   }
@@ -164,11 +188,12 @@
 
     // Ripples: still water with a real surface. The height of the water is a grid a fifth of the window a side, moved by
     // the wave equation, so rings widen, cross, and pass through each other; a frame shades each cell by its slope, as light
-    // from one side does. Rain falls on it now and then, and a strider darts across and leaves its wake.
+    // from one side does. Rain falls on it now and then, and a strider darts across and leaves its wake. Under it the light
+    // lies on the bottom in slow threads (`bed`), painted once as a slope that is always there.
     ripples(p, ctx) {
       const SLOPES = new Uint32Array(512);
       const FPS = 20;
-      let img = null, px = null, now = null, was = null, bw = 0, bh = 0, rand = Math.random;
+      let img = null, px = null, now = null, was = null, bed = null, bw = 0, bh = 0, rand = Math.random;
       let next = 0, tick = 0, sx = 0, sy = 0, dx = 0, dy = 0, dart = 0, gap = 30;
       return {
         background: "keep",
@@ -176,6 +201,7 @@
         fps: FPS,
         darkCap: 0.13,
         lightFloor: 0.42,
+        warm: true,
         init() {
           const g = p.drawingContext;
           bw = p.canvas.width; bh = p.canvas.height;
@@ -184,6 +210,7 @@
           now = new Float32Array(bw * bh); was = new Float32Array(bw * bh);
           rand = bgRandom(bgArtGrain(ctx, 7, 11));
           sx = bw * 0.3; sy = bh * 0.6;
+          bed = this.threads();
           gap = Math.round(34 - 20 * ctx.density);
           const h = ctx.baseHue;
           const still = bgHslToRgb(h, ctx.dark ? 45 : 50, ctx.dark ? 11 : 92);
@@ -195,7 +222,20 @@
           }
         },
         settle() {
-          for (let i = 0; i < 110; i++) this.step();
+          for (let i = 0; i < 70; i++) this.step();
+        },
+        // Where the noise crosses its middle is a thread of light; between them it is a little darker.
+        threads() {
+          const lat = bgLattice(bgArtGrain(ctx, 13, 5)), row = new Uint8Array(bw), bend = new Uint8Array(bw), out = new Int16Array(bw * bh);
+          for (let y = 0; y < bh; y++) {
+            bgFbmRow(lat, row, bw, 0, 0.034, y * 0.05);
+            bgFbmRow(lat, bend, bw, 90, 0.011, y * 0.016);
+            for (let x = 0; x < bw; x++) {
+              const off = Math.abs(row[x] - 128) / 26;
+              out[y * bw + x] = 256 - 10 + 62 * Math.exp(-off * off) * bgClamp((bend[x] - 80) / 90, 0, 1);
+            }
+          }
+          return out;
         },
         // A dent with a soft edge: a hard one sets the grid itself ringing.
         press(x, y, r, deep) {
@@ -209,7 +249,7 @@
           if (--next < 0) {
             next = gap * (0.3 + rand() * 1.7);
             const big = rand();
-            this.press(rand() * bw, rand() * bh, 3 + big * 3.5, 1.1 + big);
+            this.press(rand() * bw, rand() * bh, 3.6 + big * 3.6, 0.8 + big * 0.6);
           }
           tick++;
           if (tick % 90 === 0) {
@@ -221,12 +261,12 @@
             const ease = dart / 26;
             dx = bgTurnBack(sx, dx, 8, bw - 8); dy = bgTurnBack(sy, dy, 8, bh - 8);
             sx += dx * ease; sy += dy * ease;
-            this.press(sx, sy, 2.6, 0.34 * ease);
+            this.press(sx, sy, 2.8, 0.22 * ease);
           }
           for (let y = 1; y < bh - 1; y++) {
             for (let i = y * bw + 1, end = i + bw - 2; i < end; i++) {
               const c = now[i];
-              was[i] = (c + c - was[i] + 0.3 * (now[i - 1] + now[i + 1] + now[i - bw] + now[i + bw] - 4 * c)) * 0.988;
+              was[i] = (c + c - was[i] + 0.3 * (now[i - 1] + now[i + 1] + now[i - bw] + now[i + bw] - 4 * c)) * 0.991;
             }
             // The edge takes what its neighbour was, so a ring leaves the window and does not bounce off it.
             was[y * bw] = now[y * bw + 1]; was[y * bw + bw - 1] = now[y * bw + bw - 2];
@@ -238,7 +278,7 @@
           this.step();
           for (let y = 0; y < bh - 1; y++) {
             for (let i = y * bw, end = i + bw - 1; i < end; i++) {
-              const s = (256 + (now[i + 1] - now[i] + now[i + bw] - now[i]) * 900) | 0;
+              const s = (bed[i] + (now[i + 1] - now[i] + now[i + bw] - now[i]) * 900) | 0;
               px[i] = SLOPES[s < 0 ? 0 : s > 511 ? 511 : s];
             }
             px[y * bw + bw - 1] = px[y * bw + bw - 2];
@@ -343,14 +383,15 @@
 
     // Rain, seen through a window: streaks at three depths leaning with a gust that comes and goes, and on the pane beads
     // that sit until one is heavy enough to run, taking the beads in its way and leaving small ones behind it.
-    // The streaks of a depth are one path; a bead is a copy of one sprite.
+    // Beyond it a town at night, out of focus: painted once, small, as the canvas's own CSS background (the nebula of the
+    // constellation is the same), so it costs a frame nothing. The streaks of a depth are one path; a bead is a copy of one sprite.
     rain(p, ctx) {
       const MAX = 220, BEADS = 90, RUNS = 5;
       const dx = new Float32Array(MAX), dy = new Float32Array(MAX), dv = new Float32Array(MAX);
       const bx = new Float32Array(BEADS), by = new Float32Array(BEADS), br = new Float32Array(BEADS);
       const rx = new Float32Array(RUNS), ry = new Float32Array(RUNS), rr = new Float32Array(RUNS), rv = new Float32Array(RUNS), rw = new Float32Array(RUNS);
-      const inks = [], WIDE = [1.5, 2, 3], LONG = [1.8, 2.4, 3.4];
-      let W = 0, H = 0, n = 0, beads = 0, spare = 0, secs = 0, bead = null, rand = Math.random;
+      const inks = [], WIDE = [1.2, 1.6, 2.2], LONG = [2.6, 3.8, 5.4];
+      let W = 0, H = 0, n = 0, beads = 0, spare = 0, secs = 0, bead = null, town = null, rand = Math.random;
       const start = (i, y) => { rx[i] = rand() * W; ry[i] = y; rr[i] = 5.5 + rand() * 3.5; rv[i] = 0; rw[i] = rand() * 9; };
       const settleBead = (i, x, y, r) => { bx[i] = x; by[i] = y; br[i] = r; };
       return {
@@ -368,11 +409,17 @@
             dx[i] = rand() * W; dy[i] = rand() * H; dv[i] = 5 + depth * 4 + rand() * 3;
           }
           beads = Math.round(BEADS * (0.5 + 0.5 * ctx.density));
-          for (let i = 0; i < beads; i++) settleBead(i, rand() * W, rand() * H, 2 + rand() * rand() * 8);
+          for (let i = 0; i < beads; i++) settleBead(i, rand() * W, rand() * H, 1.6 + rand() ** 3 * 8);
           for (let i = 0; i < RUNS; i++) start(i, rand() * H * 0.8);
           inks.length = 0;
-          for (const [light, dark, a] of [[56, 48, 0.6], [48, 60, 0.74], [44, 70, 0.7]]) inks.push(bgHsla(ctx.baseHue, 42, ctx.dark ? dark : light, a));
+          for (const [light, dark, a] of [[60, 46, 0.42], [52, 58, 0.55], [46, 70, 0.62]]) inks.push(bgHsla(ctx.baseHue, 42, ctx.dark ? dark : light, a));
           bead = bgBead(ctx.baseHue, ctx.dark);
+          //: A scene has its own view through its own window.
+          town = ctx.bare ? null : bgTown(W / 3, H / 3, rand, ctx);
+          if (town && !ctx.still) {
+            p.canvas.style.backgroundImage = `url("${town.toDataURL()}")`;
+            p.canvas.style.backgroundSize = "100% 100%";
+          }
         },
         // The runners: a stick and a slip, a wander to the side, and whatever stands in the way drunk up.
         run(g, step) {
@@ -400,6 +447,7 @@
         },
         frame() {
           const g = p.drawingContext;
+          if (ctx.still && town) g.drawImage(town, 0, 0, W, H);
           const step = 30 / Math.min(30, bgArtFrameRate());
           secs += step / 30;
           const lean = 0.08 + bgFlow(secs * 0.13, 9) * 0.34;

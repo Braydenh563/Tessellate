@@ -25,7 +25,7 @@ from tests._app_js import shared_js
 from tests.test_bg_art_styles import FRONTEND, SETTINGS, _styles_const
 
 JS = FRONTEND / "js"
-CANVAS = "aurora constellation waves bubbles mesh microbes mycelium dusk ripples fireflies rain wander drift".split()
+CANVAS = "aurora constellation waves bubbles mesh microbes mycelium dusk ripples fireflies rain wander drift contours sand".split()
 
 _SCRIPT = r"""
 const fs = require("fs");
@@ -130,7 +130,7 @@ def test_every_colour_a_canvas_style_uses_leaves_quiet_text_readable(tmp_path):
     script = tmp_path / "quiet.js"
     head = f"const shared = {json.dumps(shared_js())}; const CANVAS = {json.dumps(CANVAS)}; const FRAMES = 1200;"
     script.write_text(head + _SCRIPT, encoding="utf-8")
-    files = [JS / "bg-art.js", SETTINGS, *[JS / f"bg-art-{one}.js" for one in ("microbes", "webs", "nature", "scenes")]]
+    files = [JS / "bg-art.js", SETTINGS, *[JS / f"bg-art-{one}.js" for one in ("microbes", "webs", "nature", "ground", "scenes")]]
     run = subprocess.run([node, str(script), *map(str, files)], capture_output=True, text=True, timeout=90, check=False)
     assert run.returncode == 0, run.stderr
     out = json.loads(run.stdout)

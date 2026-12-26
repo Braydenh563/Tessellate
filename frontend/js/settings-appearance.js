@@ -517,6 +517,8 @@
     rain: ["Rain", "Drops running down a window"],
     wander: ["Wander", "A broad pen, writing nothing"],
     drift: ["Drift", "Silk in slow air"],
+    contours: ["Contour lines", "A map of hills that wander"],
+    sand: ["Raked sand", "Grooves drawn around stones"],
   };
 
   //: The groups the cards stand in: what a style is made of says what it costs and what can be chosen in it.

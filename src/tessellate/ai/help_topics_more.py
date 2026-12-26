@@ -196,12 +196,12 @@ MORE_TOPICS: list[dict] = [
         "id": "background-art",
         "keywords": (
             "animated background", "background animation", "moving background", "wallpaper", "background style", "fireflies",
-            "rain background", "lightest background", "background cost", "wander", "drift", "pen strokes", "paused background", "screensaver as a background", "lake background", "shuffle backgrounds", "rotate backgrounds",
+            "rain background", "lightest background", "background cost", "wander", "drift", "contour lines", "raked sand", "pen strokes", "paused background", "screensaver as a background", "lake background", "shuffle backgrounds", "rotate backgrounds",
         ),
         "body": (
             "Settings, Appearance, Animated background: Style has three groups of cards, lightest first in each.\n"
             "## Choose\n- Each card has a preview and its cost, Light, Medium or Heavy. Picking one turns the background on.\n"
-            "- Wander draws pen strokes that walk and fade; Drift is slow colour noise.\n- Nearly still ones, such as Clock faces, are drawn once a minute or less. Places, such as the lake, use the most power.\n"
+            "- Wander draws pen strokes that walk and fade; Drift is slow colour noise. Contour lines is a map whose hills move, Raked sand a stone garden being raked.\n- Nearly still ones, such as Clock faces, are drawn once a minute or less. Places, such as the lake, use the most power.\n"
             "- Shuffle backgrounds shows another each time the app opens, every 15 minutes, each hour or each day, from the ones you tick. Next background moves on now.\n"
             "- View background, or {keys:viewBackground}, hides all but the bottom bar. Exit, any key or a press brings the app back.\n"
             "- Draw another gives a new picture, Use as screensaver takes it there, and Reset to default undoes it all.\n"

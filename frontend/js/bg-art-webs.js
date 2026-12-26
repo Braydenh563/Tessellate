@@ -3,7 +3,7 @@
 
 (() => {
   const kit = window.BgArtKit;
-  const { BG_ART_BUILDERS, bgAlpha, bgArtFrameRate, bgArtGenome, bgArtSeedOf, bgArtStrainCount, bgArtStrains, bgClamp, bgFlow, bgGlowSprite, bgGrid, bgHsla, bgMyceliumColony, bgSprite } = kit;
+  const { BG_ART_BUILDERS, bgAlpha, bgArtFrameRate, bgArtGenome, bgArtSeedOf, bgArtStrainCount, bgArtStrains, bgClamp, bgFbmRow, bgFlow, bgGlowSprite, bgGrid, bgHslToRgb, bgHsla, bgLattice, bgMyceliumColony, bgSprite } = kit;
 
   //: **Constellation links** (the star web): every pair of points `from..to` within `link` pixels, found through
   //: the grid `build` filled, each written once (j > i) into `seg` (quarter-pixel ends) with its strength bucket in
@@ -45,15 +45,15 @@
     // reads as space with distance in it rather than a flat sheet of dots.
     // Stars link to neighbours in their own layer only, which keeps the near
     // layer's web bold and the far layer's a faint lace. They twinkle, the
-    // brightest carry a halo, a faint nebula sits behind them, and now and
+    // brightest carry a halo, a river of dust with clouds in it lies behind them, and now and
     // then a meteor crosses. The old version searched every pair (3,486 pairs
     // at 84 stars) and built a colour string per line and per star each
     // frame: 140MB of allocations in ten seconds, measured.
     constellation(p, ctx) {
       const LAYERS = [
         { z: 0.35, link: 95, width: 0.6, alpha: ctx.dark ? 0.2 : 0.24, light: ctx.dark ? 72 : 55, size: 1.3, share: 0.45 },
-        { z: 0.65, link: 130, width: 0.8, alpha: ctx.dark ? 0.32 : 0.36, light: ctx.dark ? 78 : 46, size: 1.9, share: 0.35 },
-        { z: 1, link: 165, width: 1, alpha: ctx.dark ? 0.48 : 0.5, light: ctx.dark ? 86 : 38, size: 2.8, share: 0.2 },
+        { z: 0.65, link: 130, width: 0.8, alpha: ctx.dark ? 0.32 : 0.36, light: ctx.dark ? 78 : 46, size: 2.2, share: 0.35 },
+        { z: 1, link: 165, width: 1, alpha: ctx.dark ? 0.48 : 0.5, light: ctx.dark ? 86 : 38, size: 3.6, share: 0.2 },
       ];
       const BUCKETS = 4;
       const HUES = [-24, -10, 0, 12, 26];
@@ -82,7 +82,7 @@
           W = p.width; H = p.height;
           // One star per 8000 square pixels (162 at 1440x900): at 6000 the dark
           // frame measured 2.02ms of CPU, over the 2ms every style keeps under.
-          n = bgClamp(Math.round((W * H) / 8000 * ctx.density), 40, 260);
+          n = bgClamp(Math.round((W * H) / 8000 * ctx.density), 64, 260);
           sx = new Float32Array(n); sy = new Float32Array(n);
           sjx = new Float32Array(n); sjy = new Float32Array(n);
           ssize = new Uint8Array(n); sph = new Float32Array(n);
@@ -138,23 +138,12 @@
           halo = bgGlowSprite(ctx.baseHue, 70, ctx.dark ? 80 : 55, ctx.dark ? 0.5 : 0.28,
             Math.round(LAYERS[2].size * STAR_SIZES[1] * 9));
           if (kit.state.bgLumCap) kit.state.bgLumCap = 0.12;
-          // The nebula: three soft clouds painted once, small, and set as the
+          // The nebula: painted once, small, and set as the
           // canvas element's own CSS background, so the compositor scales it
           // and the frame never draws it. Copied into the canvas every frame
           // it cost 0.7ms at one to one and 5ms scaled; a still frame, which
           // is captured from the canvas alone, draws it once.
-          nebula = bgSprite(W / 8, H / 8, (g, w, h) => {
-            for (let k = 0; k < 3; k++) {
-              const cx = w * p.random(0.15, 0.85), cy = h * p.random(0.15, 0.85);
-              const rad = w * p.random(0.22, 0.4);
-              const grad = g.createRadialGradient(cx, cy, 0, cx, cy, rad);
-              const hue = ctx.baseHue + [-40, 0, 45][k];
-              grad.addColorStop(0, bgHsla(hue, 60, ctx.dark ? 45 : 68, ctx.dark ? 0.32 : 0.34));
-              grad.addColorStop(1, bgHsla(hue, 60, ctx.dark ? 45 : 70, 0));
-              g.fillStyle = grad;
-              g.fillRect(0, 0, w, h);
-            }
-          });
+          nebula = bgSprite(W / 6, H / 6, (g, w, h) => this.river(g, w, h));
           if (!ctx.still) {
             p.canvas.style.backgroundImage = `url("${nebula.toDataURL()}")`;
             p.canvas.style.backgroundSize = "100% 100%";
@@ -170,6 +159,27 @@
             g.fillRect(0, h / 2 - 1, w, 2);
           });
           nextMeteor = 240 + Math.floor(p.random(360));
+        },
+        // A river of dust across the window on a slant: noise, thickest along the middle, with dark lanes in it, cooler at one
+        // end than at the other. Three round glows were here, and read as three lamps behind a sheet.
+        river(g, w, h) {
+          const img = g.createImageData(w, h), out = new Uint32Array(img.data.buffer);
+          const lat = bgLattice(Math.floor(p.random(1e6))), dust = new Uint8Array(w), lane = new Uint8Array(w);
+          const slant = p.random(0.35, 0.8) * (p.random() < 0.5 ? -1 : 1), across = Math.cos(slant), along = Math.sin(slant), span = Math.min(w, h);
+          const inks = Array.from({ length: 65 }, (_, i) => bgHslToRgb(ctx.baseHue - 46 + i * 1.6, ctx.dark ? 58 : 62, ctx.dark ? 46 : 64));
+          for (let y = 0; y < h; y++) {
+            bgFbmRow(lat, dust, w, 0, 0.032, y * 0.032);
+            bgFbmRow(lat, lane, w, 70, 0.05, y * 0.05 + 40);
+            for (let x = 0; x < w; x++) {
+              const off = ((x - w / 2) * -along + (y - h / 2) * across) / span, run = ((x - w / 2) * across + (y - h / 2) * along) / w;
+              const thick = Math.exp(-((off + (dust[x] - 128) / 700) ** 2) * 16);
+              const cloud = bgClamp((dust[x] - 62) / 130, 0, 1), dark = 1 - 0.75 * Math.exp(-(((lane[x] - 128) / 16) ** 2)) * thick;
+              const [r, b, c] = inks[bgClamp(Math.round(32 + run * 44 + (lane[x] - 128) / 5), 0, 64)];
+              const a = (0.1 + 0.9 * thick) * cloud * dark * (ctx.dark ? 0.6 : 0.5);
+              out[y * w + x] = ((a * 255) << 24 | c << 16 | b << 8 | r) >>> 0;
+            }
+          }
+          g.putImageData(img, 0, 0);
         },
         frame(t) {
           const g = p.drawingContext;

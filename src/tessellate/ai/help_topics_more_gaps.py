@@ -663,6 +663,7 @@ GAPS_TOPICS.append(
             f"{_scenes_said(full='Full scenes', light='Light scenes, for a bright room')}"
             "- The companion you chose lives in the full scenes and has a day of its own there.\n"
             "- The full scenes go on: a wood, a road or a sea floor is another each time it starts, and goes back the way it came.\n"
+            "- In Train window you stay and the land goes by: hills, farms and wires, a tunnel now and then, another train.\n"
             "## Make it yours\n- Each scene has its own choices: its hour, who is in it, its colours and how much moves.\n"
             "- Show or hide the time and the app's logo, or shuffle through the scenes you tick.\n- Shuffle goes to another scene every 5 minutes until it dims. Change scene sets how often, or only at each start.\n"
             "- Battery savers are a group of their own. With reduced motion every scene is still, and once it dims nothing moves.\n"

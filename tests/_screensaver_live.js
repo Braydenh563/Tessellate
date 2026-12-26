@@ -421,6 +421,8 @@ async function chat(out) {
 //: A scene that runs all night: nothing is drawn while the window is hidden, a lost context comes back, and it draws without one.
 async function rest(out) {
   const { browser, page } = await boot({ viewport: { width: 960, height: 600 }, serviceWorkers: 'block' });
+  out.errors = [];
+  page.on('pageerror', (error) => out.errors.push(error.message));
   const frames = () => page.evaluate(() => screensaverScene.now.pace.frames);
   const goes = async (ms) => { const from = await frames(); await wait(page, ms); return (await frames()) - from; };
   const hide = (is) => page.evaluate((v) => { Object.defineProperty(document, 'hidden', { configurable: true, get: () => v }); document.dispatchEvent(new Event('visibilitychange')); }, is);

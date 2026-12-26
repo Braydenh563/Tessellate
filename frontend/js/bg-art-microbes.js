@@ -425,7 +425,7 @@
               trail: gene.pick(TRAILS, 13, 53),
               hue,
               speed: gene.span(19, 101, 0.3, 0.85),
-              size: gene.span(29, 97, 6, 12),
+              size: gene.span(29, 97, 8, 14),
               sides: gene.int(23, 4, 5),
               divideAfter: gene.span(31, 83, 600, 1500),
               lisA, lisB, lisPhase: gene.span(43, 50, 0, Math.PI * 2),
