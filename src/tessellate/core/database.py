@@ -1327,6 +1327,8 @@ class Conversation(Base, WorkspaceMixin, PermanentIds):
     #: Sealed in a private space (INBOX 1727): a chat opened inside one reads its notes.
     title: Mapped[str] = mapped_column(SealedTitle(120, locked="Private chat"))
     messages: Mapped[str] = mapped_column(SealedText(locked="[]"), default="[]")
+    #: The title, sealed, while it quotes something private and `title` holds a stand-in (`entry/private_answers.py`).
+    sealed_title: Mapped[str] = mapped_column(Text, default="", server_default="")
     # Pinned chats sort above the rest. The list is flat and grows forever,
     # so the thread you keep coming back to sinks under a week of one-offs.
     # (Added by the auto-migrator on existing databases, defaulting to false.)

@@ -518,7 +518,7 @@ def _summary(conversation: Conversation) -> dict:
     )
     return {
         "id": conversation.id,
-        "title": conversation.title,
+        "title": private_answers.title_of(conversation),
         "updated_at": conversation.updated_at.isoformat(),
         "turns": len(messages) // 2,
         "pinned": bool(conversation.pinned),
@@ -1313,6 +1313,7 @@ def _restore_row(conversation: Conversation) -> dict:
     return {
         "id": conversation.id,
         "title": conversation.title,
+        "sealed_title": conversation.sealed_title,
         "messages": conversation.messages,
         "pinned": bool(conversation.pinned),
         "folder": conversation.folder or "",
@@ -1340,6 +1341,7 @@ def delete_conversation(
 class RestoreBody(BaseModel):
     id: int
     title: str = Field(max_length=120)
+    sealed_title: str = Field(default="", max_length=2000)
     messages: str
     pinned: bool = False
     folder: str = Field(default="", max_length=60)
@@ -1368,7 +1370,7 @@ def restore_conversation(body: RestoreBody, session: Session = Depends(get_sessi
         return when.replace(tzinfo=None) if when else None
 
     conversation = Conversation(
-        id=body.id, title=body.title, messages=body.messages, pinned=body.pinned, folder=body.folder,
+        id=body.id, title=body.title, sealed_title=body.sealed_title, messages=body.messages, pinned=body.pinned, folder=body.folder,
         archived_at=plain(body.archived_at),
         created_at=plain(body.created_at) or utcnow(),
         updated_at=plain(body.updated_at) or utcnow(),

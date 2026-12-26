@@ -65,6 +65,7 @@ below). Versioning is `0.x` while the app stabilises.
 - Chat with a model: small talk and questions about the app are answered without a thinking pass, and on Normal a model that has thought for 20 seconds with no answer begun is asked again without thinking.
 - Chat: a greeting is no longer cut down to a bare name, no empty Evidence chip shows where no notes were read, and the model's name is short and shown once.
 - Private notes and spaces: a chat or Ask answer that quotes a note or document you make private is hidden with it and
+- Private things stay out of saved chats: an answer asked again, a follow-up, a chat's title, and answers quoting a private goal, reminder or contact are hidden while locked, and asking again or editing a question no longer destroys a hidden answer.
   comes back whole, sources included, once you unlock. Before, a note's answers lost their words for good and an
   ordinary document's stayed readable. Moving things into a private space also clears their plain words off the disk at once.
 - Ask history: a reopened answer says whether it came from your notes or from the app.

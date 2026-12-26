@@ -17,6 +17,7 @@ from tessellate.api import bounds
 from tessellate.api.routes_conversations import _existing, _summary
 from tessellate.core.database import Conversation
 from tessellate.core.deps import get_session
+from tessellate.entry import private_answers
 from tessellate.entry.manager import log_action
 from tessellate.repo import conversations as conversations_repo
 
@@ -75,6 +76,7 @@ def fork_conversation(
     title = (body.title or "").strip() or f"{conversation.title} ({(body.suffix or '').strip() or 'fork'})"
     fork = Conversation(
         title=title[:120],
+        sealed_title="" if (body.title or "").strip() else conversation.sealed_title,
         messages=json.dumps(messages),
         workspace_id=conversation.workspace_id,
         #: The parent and the last turn kept, for the fork mark and the tree (L-chat-1654);
@@ -115,7 +117,7 @@ def fork_tree(conversation_id: int, session: Session = Depends(get_session)) -> 
     def node(conversation: Conversation) -> dict:
         return {
             "id": conversation.id,
-            "title": conversation.title,
+            "title": private_answers.title_of(conversation),
             "turns": len(json.loads(conversation.messages)) // 2,
             "forked_at_turn": conversation.forked_at_turn,
             "archived": conversation.archived_at is not None,

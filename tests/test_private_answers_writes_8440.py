@@ -265,3 +265,63 @@ def test_the_look_through_at_unlock_finds_answers_quoting_a_goal_shut_before(cli
         session.commit()
     session.expire_all()
     assert json.loads(session.get(Conversation, chat).messages)[1]["content"] == private_answers.HELD
+
+
+# Titles ---------------------------------------------------------------------------------------------------------------
+
+
+def _listed(client, chat):
+    """The chat's name in every place that lists it."""
+    rows = {"list": client.get("/conversations").json(), "library": client.get("/library?kind=chat").json()["items"]}
+    named = [row["title"] for rows_ in rows.values() for row in rows_ if row["id"] == chat and row.get("kind", "chat") == "chat"]
+    return [*named, client.get(f"/conversations/{chat}").json()["title"]]
+
+
+TITLE = "Blue gate at Quokkatown station key"
+
+
+@pytest.mark.parametrize("renamed_first", [True, False])
+def test_a_title_that_quotes_is_held_with_its_replies_and_comes_back(client, session, space, renamed_first):
+    note = client.post("/entries", json={"content": WORDS}).json()["id"]
+    chat = client.post("/conversations", json=_turn("where is it", ANSWER, note)).json()["id"]
+
+    def rename():
+        assert client.put(f"/conversations/{chat}", json={"title": TITLE}).status_code == 200
+
+    def move():
+        assert client.post(f"/spaces/{space}/move-notes", json={"ids": [note]}).status_code == 200
+
+    for step in (rename, move) if renamed_first else (move, rename):
+        step()
+    assert _listed(client, chat) == [TITLE] * 3
+    _lock(client)
+    assert _listed(client, chat) == [private_answers.TITLE_HELD] * 3
+    assert "Quokkatown" not in client.get("/conversations?q=Quokkatown").text.replace("q=Quokkatown", "")
+    assert b"quokkatown" not in _raw()
+    #: Deleted and undone while shut, it is still there to come back.
+    gone = client.delete(f"/conversations/{chat}").json()["restore"]
+    assert client.post("/conversations/restore", json=gone).status_code == 201
+    _unlock(client)
+    assert _listed(client, chat) == [TITLE] * 3
+    assert client.post("/spaces/default/move-notes", json={"ids": [note], "keep_private": False}).status_code == 200
+    session.expire_all()
+    row = session.get(Conversation, chat)
+    assert (row.title, row.sealed_title) == (TITLE, "")
+
+
+def test_a_title_that_is_the_question_or_an_ordinary_name_stays(client, moved):
+    _note, chat = moved
+    other = client.post("/conversations", json=_turn("bread", "A long proof.")).json()["id"]
+    for conversation, title in ((chat, "where is it"), (other, "Weekend baking")):
+        assert client.put(f"/conversations/{conversation}", json={"title": title}).status_code == 200
+        _lock(client)
+        assert client.get(f"/conversations/{conversation}").json()["title"] == title
+        _unlock(client)
+
+
+def test_a_new_title_of_the_persons_own_replaces_a_held_one(client, session, moved):
+    _note, chat = moved
+    assert client.put(f"/conversations/{chat}", json={"title": TITLE}).status_code == 200
+    assert client.put(f"/conversations/{chat}", json={"title": "The key"}).status_code == 200
+    _lock(client)
+    assert client.get(f"/conversations/{chat}").json()["title"] == "The key"

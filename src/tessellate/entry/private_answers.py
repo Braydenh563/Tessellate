@@ -8,7 +8,7 @@ only by `shown` and `turn_shown`, so every other reader (search, the AI, an expo
 the last thing an answer quotes is readable again, so is the answer (`release`). One pass does it for a note, a
 document or a deck as it is shut away (a goal, reminder or contact as its row is sealed or opened), one over every chat
 or question as it is written, for whatever is private then (both `_on_flush`), and once for all that were shut before
-this was so (`sweep`).
+this was so (`sweep`). A chat's title that quotes is kept the same way, a stand-in in its place (`title_of`).
 """
 
 from __future__ import annotations
@@ -19,7 +19,7 @@ from collections.abc import Callable
 from dataclasses import dataclass, field
 
 from sqlalchemy import String, event, inspect, select, text, update
-from sqlalchemy.orm import Session
+from sqlalchemy.orm import Session, object_session
 
 from tessellate.core import crypto, vault
 from tessellate.core.database import (
@@ -48,6 +48,9 @@ PRIVATE_ANSWER_REDACTED = (
     "This answer quoted a note that is now private, so its words were removed. "
     "Ask again to get an answer from what is still readable."
 )
+
+#: What a chat is called while its own title quotes something shut.
+TITLE_HELD = "Chat with a private answer"
 
 #: Where a chat reply keeps its sealed whole, and an Ask turn (`AskTurn.sealed_answer`).
 SEALED = "sealed"
@@ -102,6 +105,13 @@ _KEPT_ROWS = {
 #: found in ordinary talk, and is caught by its link or its row in the answer's sources.
 _NAME_CHARS = 6
 
+#: A title this long, of three words or more, found word for word in what is private, quotes it.
+_TITLE_CHARS = 12
+
+#: Words a title shares with any answer, which say nothing of what it drew on.
+_ANY_TITLE = frozenset("about after again also been chat does from have just like more much need notes some than that "
+                       "them then there they this today what when where which will with your".split())
+
 #: The links an answer makes to what it quotes.
 _LINKED = re.compile(r"#/(notes/goals|notes|docs|reminders|library/contacts)/(\d+)")
 _LINK_KIND = {"notes/goals": "goal", "notes": "note", "docs": "document", "reminders": "reminder", "library/contacts": "contact"}
@@ -119,9 +129,12 @@ class Shut:
     wanted: set[tuple[str, ...]] | None = None
     #: Names found whole, however short: " narwhal errand ".
     names: dict[str, set[Ref]] = field(default_factory=dict)
+    #: Each text as its words in a row, for a title shorter than a quoted run.
+    said: list[tuple[str, Ref]] = field(default_factory=list)
 
     def _add(self, ref: Ref, text: str) -> None:
         self.refs.add(ref)
+        self.said.append((f" {' '.join(_words(text))} ", ref))
         runs = _word_runs(text)
         for run in runs if self.wanted is None else runs & self.wanted:
             self.words.setdefault(run, set()).add(ref)
@@ -163,6 +176,14 @@ class Shut:
         if self.names:
             said = f" {' '.join(_words(text))} "
             found.update(*(refs for name, refs in self.names.items() if name in said))
+        return found
+
+    def titled_in(self, title: str) -> set[Ref]:
+        words = _words(title)
+        phrase = " ".join(words)
+        found = self.quoted_in(title)
+        if len(words) >= 3 and len(phrase) >= _TITLE_CHARS:
+            found |= {ref for said, ref in self.said if f" {phrase} " in said}
         return found
 
     def asked_in(self, text: str) -> set[Ref]:
@@ -221,8 +242,13 @@ def release(session: Session, kind: str, ref_id: int) -> int:
             if done:
                 _ours(session, turn)
             freed += done
-        for conversation in session.scalars(select(Conversation).where(Conversation.messages.contains(f'"{SEALED}"'))):
+        held_here = Conversation.messages.contains(f'"{SEALED}"') | (Conversation.sealed_title != "")
+        for conversation in session.scalars(select(Conversation).where(held_here)):
             messages = json_list(conversation.messages)
+            named = _let_go(key, ref, conversation.sealed_title, lambda was, value, c=conversation: _put_title(c, was, value))
+            if named:
+                _ours(session, conversation)
+            freed += named
             done = sum(_let_go(key, ref, m[SEALED], lambda was, value, m=m: _put_reply(m, was, value)) for m in _held(messages))
             if done:
                 conversation.messages = json.dumps(messages)
@@ -327,6 +353,14 @@ def unreadable(session: Session, messages: list) -> bool:
     return any(_readable(session, m[SEALED]) is None for m in _held(messages))
 
 
+def title_of(conversation: Conversation) -> str:
+    """A chat's title as this request may read it: what the lists of chats show, in place of the row's."""
+    if not conversation.sealed_title:
+        return conversation.title
+    was = _readable(object_session(conversation), conversation.sealed_title)
+    return was["title"] if was else conversation.title
+
+
 class StillHeld(RuntimeError):
     """A change to a reply whose words this request may not read."""
 
@@ -351,6 +385,8 @@ def rekey(session: Session, swap: Callable[[str], str]) -> None:
         for turn in session.scalars(select(AskTurn).where(AskTurn.sealed_answer != "")):
             turn.sealed_answer = swap(turn.sealed_answer)
         for conversation in session.scalars(select(Conversation)):
+            if conversation.sealed_title:
+                conversation.sealed_title = swap(conversation.sealed_title)
             messages = json_list(conversation.messages)
             held = _held(messages)
             for message in held:
@@ -400,6 +436,11 @@ def _put_reply(message: dict, was: dict, value: str) -> None:
     kept = {k: message[k] for k in _KEPT if k in message}
     message.clear()
     message.update({**kept, "content": HELD, "redacted": True, SEALED: value} if value else {**kept, **was})
+
+
+def _put_title(conversation: Conversation, was: dict, value: str) -> None:
+    conversation.sealed_title = value
+    conversation.title = TITLE_HELD if value else was["title"]
 
 
 # Finding what quotes it ---------------------------------------------------------------------------------------------
@@ -496,8 +537,37 @@ def _whole(message: dict, key: bytes) -> dict:
     return {} if message.get("redacted") else dict(message)
 
 
+def _title_quotes(title: str, messages: list, shut: Shut, key: bytes) -> set[Ref]:
+    """What a chat's title quotes. The person's own question is theirs to read; any other title of a chat with a held
+    reply that takes a word from that reply is a short paraphrase of it, which no run of words would find."""
+    asked = [m for m in messages if isinstance(m, dict) and m.get("role") == "user"]
+    asked = f" {' '.join(word for m in asked for word in _words(str(m.get('content'))))} "
+    words = _words(title)
+    if f" {' '.join(words)} " in asked:
+        return set()
+    own = {w for w in words if len(w) > 3 and w not in _ANY_TITLE and f" {w} " not in asked}
+    quoted = shut.titled_in(title)
+    for message in _held(messages):
+        refs, was = _open(key, message[SEALED])
+        if own.intersection(_words(str(was.get("content")))):
+            quoted |= refs
+    return quoted
+
+
+def _hold_title(conversation: Conversation, messages: list, shut: Shut, key: bytes) -> int:
+    """1 when the title quotes it and is held for it now, else 0."""
+    refs, was = _open(key, conversation.sealed_title) if conversation.sealed_title else (set(), {"title": conversation.title})
+    if not was:
+        return 0
+    quoted = _title_quotes(was["title"] or "", messages, shut, key)
+    if quoted <= refs:
+        return 0
+    _put_title(conversation, was, _seal(key, refs | quoted, was))
+    return 1
+
+
 def _hold_replies(session: Session, conversation: Conversation, shut: Shut, key: bytes) -> int:
-    """How many replies in this conversation are held for it now."""
+    """How many replies (and the title) in this conversation are held for it now."""
     messages, held = json_list(conversation.messages), 0
     for message, was, quoted in _quoting_replies(messages, shut, key):
         refs = _open(key, message[SEALED])[0] if message.get(SEALED) else set()
@@ -506,6 +576,8 @@ def _hold_replies(session: Session, conversation: Conversation, shut: Shut, key:
             held += 1
     if held:
         conversation.messages = json.dumps(messages)
+    held += _hold_title(conversation, messages, shut, key)
+    if held:
         _ours(session, conversation)
     return held
 
@@ -581,6 +653,14 @@ def _written(session: Session, model: type, *names: str) -> list:
     return [row for row in rows if row in session.new or any(inspect(row).attrs[n].history.has_changes() for n in names)]
 
 
+def _renamed(chat: Conversation) -> None:
+    """A title written over a held one is the chat's title now: what was sealed for the old one goes with it. A sync
+    or an Undo writes both at once, and both stand."""
+    attrs = inspect(chat).attrs
+    if chat.sealed_title and chat.title != TITLE_HELD and not attrs["sealed_title"].history.has_changes():
+        chat.sealed_title = ""
+
+
 @event.listens_for(Session, "before_flush")
 def _on_flush(session, flush_context, instances):  # noqa: ANN001, ANN202
     """Whichever route writes a chat or a question (asked again, followed up, restored, synced, imported), it is
@@ -588,6 +668,8 @@ def _on_flush(session, flush_context, instances):  # noqa: ANN001, ANN202
     chats = _written(session, Conversation, "messages", "title")
     turns = _written(session, AskTurn, "answer")
     session.info.pop(_OWN, None)
+    for chat in chats:
+        _renamed(chat)
     with session.no_autoflush:
         shut, opened = _turned(session)
         if shut.refs:

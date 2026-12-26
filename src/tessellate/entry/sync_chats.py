@@ -89,7 +89,7 @@ class Chats(Kind):
 
     def record(self, row: Conversation) -> dict[str, Any]:
         return {"title": row.title, "pinned": bool(row.pinned), "folder": row.folder or "", "archived_at": iso(row.archived_at),
-                "forked_at": row.forked_at_turn}
+                "forked_at": row.forked_at_turn, **({"sealed_title": row.sealed_title} if row.sealed_title else {})}
 
     def whole(self, session: Session, names: Any, row: Conversation) -> dict[str, Any]:
         def turn(kind: str, number: Any) -> str | None:
@@ -106,7 +106,7 @@ class Chats(Kind):
         _turns(line.get("messages"))
         return {"title": str(line.get("title") or "Chat").strip()[:120] or "Chat", "pinned": line.get("pinned") is True,
                 "folder": str(line.get("folder") or "").strip()[:60], "archived_at": clock.naive_utc(when(line.get("archived_at"))),
-                "forked_at_turn": at if type(at) is int and at >= 0 else None}
+                "forked_at_turn": at if type(at) is int and at >= 0 else None, "sealed_title": str(line.get("sealed_title") or "")}
 
     def owned_by(self, session: Session, names: Any, line: dict) -> dict[str, int]:
         return {"forked_from_id": sync_named.local(session, names, "conversation", line.get("forked_from"))}
