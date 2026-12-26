@@ -270,6 +270,8 @@ A bar that sticks over a list, a toolbar and an unfolded sidebar use `--bar-grou
 such a bar keeps its own glass on a `::before` layer, since a blur inside a blurred box smears nothing. A dock at the
 top of a card is that card's head, never a box in it: the card's corners, its tint (`--card`) and one hairline, on the
 Graph as in the Library.
+Over a background in the light theme glass is bright: white with the picture's colour in it, a lit edge all round, fields
+and buttons (`--field-inset`, `--btn-fill`) lighter than the pane, never a grey patch, and accent words a step deeper.
 
 ## Focus and hover
 

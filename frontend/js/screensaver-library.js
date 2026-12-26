@@ -174,7 +174,7 @@ void main(){
     quad([[w * 0.2, h], [w * 0.8, h], [mix(a[0], b[0], 0.72), b[1]], [mix(a[0], b[0], 0.28), b[1]]], byte(values.rugC));
     const shelf = k.pictures.shelf;
     for (const side of [-1, 1]) for (let i = 0; i < 48; i += 1) {
-      const [near, far] = [seen(k, side * wide, SPRING, END * 0.05 + (back - END * 0.05) * (i / 48) ** 2), seen(k, side * wide, SPRING, END * 0.05 + (back - END * 0.05) * ((i + 1) / 48) ** 2)];
+      const [near, far] = [seen(k, side * wide, SPRING, END * 0.022 + (back - END * 0.022) * (i / 48) ** 2), seen(k, side * wide, SPRING, END * 0.022 + (back - END * 0.022) * ((i + 1) / 48) ** 2)];
       const x = Math.min(near[0], far[0]);
       const u = (((i / 48) ** 2) * 1.5) % 0.98;
       ctx.drawImage(shelf.source, u * shelf.width, 0, shelf.width * 0.015, shelf.height, x, far[1], Math.abs(near[0] - far[0]) + 1, far[2] * (SPRING - FLOOR));

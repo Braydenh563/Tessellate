@@ -146,6 +146,9 @@
   }
   window.BgArtKit.words = (up) => void (up ? deeper() : quietText(false));
   const strength = () => Number(getComputedStyle(document.documentElement).getPropertyValue("--bg-art-opacity")) || 0.45;
+  //: A place, or a battery saver, in the light theme covers more of the page than the Intensity says (the sheet has the same
+  //: sum: screensaver-lazy.css): the pale page through a picture is a mist over it, where the dark one is only dusk.
+  const covers = () => (document.documentElement.dataset.mode === "dark" ? strength() : 1 - (1 - strength()) ** 2);
   //: The rule as it stands now, for a canvas style, which makes its own colours: each is held to it as it is made
   //: (`bgCapRgb`, bg-art.js). `to` is where one that breaks it is taken: black on a dark page, white on a light one.
   window.BgArtKit.holds = (canvases = 1) => {
@@ -160,7 +163,7 @@
   }
   //: The curve for what a layer shows (`pictures`, as bytes).
   function toneFor(pictures) {
-    const most = strength();
+    const most = covers();
     const [words, pages] = [deeper(), grounds()];
     return curve(limit(pages, words, most), rangeOf(pictures), pages[0][0] * 0.3 + pages[0][1] * 0.59 + pages[0][2] * 0.11);
   }

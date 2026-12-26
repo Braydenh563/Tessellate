@@ -88,6 +88,9 @@ body > .screensaver > .screensaver-view { transition-duration: calc(var(--ui-slo
 /* As a background (bg-art-scenes.js) it comes up, and grows fainter or stronger, by the strength read for the words. */
 .bg-art-layer { transition: opacity var(--ui-slow) var(--ease-out); }
 
+/* A light page through a picture is a mist over it, so there the picture covers more (`covers`, bg-art-scenes.js). */
+:root:not([data-mode="dark"]) .bg-art-layer { opacity: calc(1 - (1 - var(--bg-art-opacity, 0.9)) * (1 - var(--bg-art-opacity, 0.9))); }
+
 .screensaver-front { pointer-events: none; }
 
 .screensaver-light { position: absolute; width: 0; height: 0; }

@@ -291,7 +291,7 @@
         const upTo = (z) => { while (flying.length && flying[0].z < z) flown(stage, k, flying.shift(), t); };
         S.rows.forEach((row, i) => {
           if (i === 2) river(stage, k);
-          row.land.each((one, sx) => stage.layer(k.pictures[one.kind], P.box(one.flip, sx, row.y, row.wide, row.tall), { fog: [row.fog, 0.36, 1.5], rim: 1 }));
+          row.land.each((one, sx) => stage.layer(k.pictures[one.kind], P.box(one.flip, sx, row.y, row.wide, row.tall), { fog: [row.fog, 0.36, 1.5], rim: 1, season: land.shape !== "hills" }));
           S.mist[i](stage, 0.62 - 0.12 * i);
           upTo([0.14, 0.34, 0.6][i]);
           if (i === 1) S.flock(stage);
