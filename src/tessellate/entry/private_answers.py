@@ -101,9 +101,15 @@ _KEPT_ROWS = {
     ContactInteraction: Kept("contact", "contact_id", (), ("text",)),
 }
 
-#: A name this long, of two words or more, is found wherever an answer says it; a shorter or one-word one would be
-#: found in ordinary talk, and is caught by its link or its row in the answer's sources.
+#: A name this long, of two words or more, is found wherever an answer says it. A shorter or one-word one would be
+#: found in ordinary talk: it counts when the answer names it as an item (`_ITEM`), links it or its tool read it.
 _NAME_CHARS = 6
+
+#: Where an answer names something as an item: bold, in quotes, a link's words, or the head of a list line.
+_ITEM = re.compile(r'\*\*([^*\n]+)\*\*|__([^_\n]+)__|“([^”\n]+)”|"([^"\n]+)"|\[([^\]\n]+)\]\('
+                   r"|^[ \t]*(?:[-*+•]|\d+[.)])[ \t]+(?:\[[ xX]?\][ \t]*)?([^\n]+)", re.M)
+#: Where a list line's item ends and what is said about it begins.
+_AFTER_ITEM = re.compile(r"\s*(?:[(:,;]|\.\s|\s[-–—]\s)")
 
 #: A title this long, of three words or more, found word for word in what is private, quotes it.
 _TITLE_CHARS = 12
@@ -129,6 +135,8 @@ class Shut:
     wanted: set[tuple[str, ...]] | None = None
     #: Names found whole, however short: " narwhal errand ".
     names: dict[str, set[Ref]] = field(default_factory=dict)
+    #: Every name, found only where an answer names it as an item: "chemotherapy".
+    items: dict[str, set[Ref]] = field(default_factory=dict)
     #: Each text as its words in a row, for a title shorter than a quoted run.
     said: list[tuple[str, Ref]] = field(default_factory=list)
 
@@ -166,6 +174,8 @@ class Shut:
         self._add(ref, "\n".join(values.get(name) or "" for name in kept.words))
         for name in [values.get(n) or "" for n in kept.names] + _detail_values(values.get("details")):
             said = " ".join(_words(name))
+            if said:
+                self.items.setdefault(said, set()).add(ref)
             if " " in said and len(said) >= _NAME_CHARS:
                 self.names.setdefault(f" {said} ", set()).add(ref)
 
@@ -178,10 +188,20 @@ class Shut:
             found.update(*(refs for name, refs in self.names.items() if name in said))
         return found
 
+    def itemised_in(self, text: str) -> set[Ref]:
+        """What `text` (as written, not as JSON) names as an item."""
+        found: set[Ref] = set()
+        for marked in _ITEM.finditer(text) if self.items else ():
+            head = marked[marked.lastindex]
+            if marked.lastindex == _ITEM.groups:
+                head = _AFTER_ITEM.split(head, maxsplit=1)[0]
+            found |= self.items.get(" ".join(_words(head)), set())
+        return found
+
     def titled_in(self, title: str) -> set[Ref]:
         words = _words(title)
         phrase = " ".join(words)
-        found = self.quoted_in(title)
+        found = self.quoted_in(title) | self.items.get(phrase, set())
         if len(words) >= 3 and len(phrase) >= _TITLE_CHARS:
             found |= {ref for said, ref in self.said if f" {phrase} " in said}
         return found
@@ -507,6 +527,7 @@ def _hold_turn(session: Session, turn: AskTurn, shut: Shut, key: bytes) -> int:
         return 0
     quoted = shut.refs & _refs_in(*(json_list(was[name]) for name in ("raw_result_ids", "connected_ids", "grounding")))
     quoted |= shut.quoted_in(" ".join(was[name] or "" for name in ("answer", "grounding", "match_info")))
+    quoted |= shut.itemised_in(was["answer"] or "")
     if quoted <= refs:
         return 0
     _put_turn(turn, was, _seal(key, refs | quoted, was))
@@ -537,11 +558,19 @@ def _quoting_replies(messages: list, shut: Shut, key: bytes) -> list[tuple[dict,
         elif message.get("role") == "assistant" and (was := _whole(message, key)):
             text = str(was.get("content") or "")
             runs = {(quiz or finished).casefold() for quiz, finished in _RUN.findall(text)}
-            earlier = [v.get("sources") for v in was.get("versions") or []]
-            named = shut.refs & _refs_in(was.get("raw_results"), was.get("connected_ids"), was.get("sentence_grounding"), *earlier)
-            quoted = asked_with | named | shut.listed_in(text) | shut.quoted_in(json.dumps(was, ensure_ascii=False))
+            quoted = asked_with | shut.listed_in(text) | _said_quotes(was, shut)
             replies.append((message, was, quoted, runs))
     return _with_their_runs(replies, shut)
+
+
+def _said_quotes(was: dict, shut: Shut) -> set[Ref]:
+    """What one reply names or quotes: its sources, what its tools read, its words and its earlier versions'."""
+    versions = was.get("versions") or []
+    read = [tool.get("read") for tool in was.get("tools") or [] if isinstance(tool, dict)]
+    sources = [was.get(name) for name in ("raw_results", "connected_ids", "sentence_grounding")]
+    named = shut.refs & _refs_in(*sources, *(v.get("sources") for v in versions), *read)
+    said = (was.get("content"), *(v.get("text") for v in versions))
+    return named.union(shut.quoted_in(json.dumps(was, ensure_ascii=False)), *(shut.itemised_in(str(one)) for one in said))
 
 
 def _whole(message: dict, key: bytes) -> dict:
