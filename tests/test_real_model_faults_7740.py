@@ -6,10 +6,11 @@ from __future__ import annotations
 
 import json
 import time
+from types import SimpleNamespace
 
 import pytest
 
-from tessellate.ai import general_ask, librarian, whole_answer
+from tessellate.ai import composer_money, fact_check, general_ask, librarian, whole_answer
 from tessellate.ai.recognise_questions import asked_gap
 from tessellate.ai.ollama_client import OllamaError
 from tessellate.core import deadline, jobs
@@ -42,7 +43,7 @@ def handed(ai_client, fake_ollama, monkeypatch):
 def test_what_a_named_person_was_paid_is_read_from_the_note_on_them(handed, ask):
     sent = handed(ask)
     #: The app reads "charged 85 pounds" as money paid and hands over the sum with its note.
-    assert "You paid £85, going by Plumber" in sent, sent[-600:]
+    assert "You paid Sam £85" in sent and "going by Plumber" in sent, sent[-600:]
     assert "210 cm" not in sent and "1150 pounds" not in sent, "a sofa and the rent say nothing of Sam"
 
 
@@ -215,3 +216,42 @@ def test_a_background_calls_flag_can_be_asked_about_its_clock():
     with deadline.background():
         deadline.current().heard()
         assert deadline.ran_out() is None and deadline.current().is_writing()
+
+
+PAID = "You paid £85, going by Plumber."
+UNTOLD = "Your notes hold amounts, but I could not tell which were spent on the new tyres."
+
+
+@pytest.mark.parametrize(("facts", "said", "kept"), [
+    (PAID, "You paid Sam £85, going by your Plumber note.", True),
+    (PAID, "Based on the app's logic, you paid £85.", False),
+    (PAID, "You paid £85. The notes don't mention Sam directly, but the link is clear.", False),
+    (PAID, "You paid £85 for a service, but there is no mention of Sam at all.", False),
+    (PAID, "You paid the plumber £85, so I can't tell you what went to Sam.", False),
+    (PAID, "You paid £85; the note doesn't say what day.", True),
+    ("The app launch is on 3 March.", "The app has its launch on 3 March.", True),
+    ("Nothing is due this week.", "You're all clear this week.", True),
+    (UNTOLD, "I can't tell from your notes which amounts were for the new tyres.", True),
+    (UNTOLD, "The app has already worked out exactly how much you paid for the new tyres.", False),
+    (UNTOLD, "It is in the data block.", False),
+    (UNTOLD, "Your notes say how much the new tyres were.", False),
+    ("You have 2 reminders due.\n- Update the app\n- Block the calendar", "You have 2 reminders due, the first to update the app.", True),
+])
+def test_the_apps_line_stands_when_the_model_talks_round_it(facts, said, kept):
+    """A 2B model's replies to "how much did I pay for the new tyres" and "... Sam", with every figure in them right."""
+    assert fact_check.keeps(said, facts, "how much did I pay Sam for the new tyres", {}, False) is kept
+
+
+@pytest.mark.parametrize(("note", "ask", "payee"), [
+    ("Sam fixed the tap and charged £85.", "how much did I pay Sam", "Sam "), ("Paid Sam £85.", "how much did I pay Sam", "Sam "),
+    ("Took Sam to the vet, they charged £85.", "how much did I pay for Sam", ""), ("Kennel for Rex charged £60.", "how much did I spend on Rex", ""),
+    ("Sam and I were charged £40 for dinner.", "how much did I pay for Sam", ""), ("Sam's dentist charged me £85.", "how much did I spend on Sam's dentist", ""),
+])
+def test_only_the_one_who_was_paid_is_named_as_paid(note, ask, payee):
+    assert composer_money._payee(ask, SimpleNamespace(sentence=SimpleNamespace(text=note))) == payee
+
+
+def test_the_apps_line_that_it_has_no_forecast_stands(ai_client, fake_ollama):
+    ai_client.post("/entries", json={"content": "Water the fern."})
+    said = [json.loads(line) for line in ai_client.post("/chat/stream", json={"question": "what's the weather this week"}).text.splitlines() if line.strip()]
+    assert not [e for e in said if e["type"] == "answer_final"], "the app's own line is no model's prose to check"
