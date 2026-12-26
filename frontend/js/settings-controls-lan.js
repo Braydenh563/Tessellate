@@ -35,6 +35,7 @@
     if (words) setLabel(line, `${icon} ${words}`);
     renderLanTrust(state);
     renderAddressNames(state);
+    renderCalendarFeed(state);
     $("account-lan-restart")?.classList.toggle("hidden", !state.restart_required);
     //: The certificate the network is served with (core/lancert.py), shown
     //: while the switch is on so a phone's one-time warning can be checked.
@@ -411,6 +412,38 @@
       paint(reply);
       toast("Other devices can open the app on this network now.");
     }
+  }
+
+  //: **The calendar link** (L-general-7806): this space's reminders at an address a calendar app
+  //: follows. Shown while network access is on; the server answers it only then.
+  function renderCalendarFeed(state) {
+    const box = $("account-feed");
+    if (!box) return;
+    box.classList.toggle("hidden", !state.allow_lan);
+    if (!state.allow_lan) return;
+    const draw = (now) => {
+      const base = (state.addresses || []).filter(Boolean)[0] || location.origin;
+      const url = now.on ? base + now.path : "";
+      const value = $("account-feed-url");
+      value.textContent = url;
+      value.classList.toggle("hidden", !url);
+      $("account-feed-make").textContent = url ? "New link" : "Make link";
+      $("account-feed-make").title = url ? "Stops the link in use" : "";
+      const copy = $("account-feed-copy");
+      copy.classList.toggle("hidden", !url);
+      copy.onclick = () => copyToClipboard(url, copy);
+      $("account-feed-off").classList.toggle("hidden", !url);
+    };
+    const ask = async (method) => {
+      try {
+        draw(await apiJson("/reminders/feed", { method, silent: true }));
+      } catch (error) {
+        toast(error.message, true);
+      }
+    };
+    $("account-feed-make").onclick = () => ask("POST");
+    $("account-feed-off").onclick = () => ask("DELETE");
+    ask("GET");
   }
 
   //: **Address names** (the owner, "customise the domain name"): the short

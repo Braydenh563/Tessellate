@@ -14,6 +14,7 @@ from tessellate.api import bounds, paging, reminder_events, typed_line
 from tessellate.api.reminder_calendar import ICS_RRULE, calendar_rule, complete_or_refuse, ics_response, ics_time, reject_if_off_the_calendar
 from tessellate.api.reminder_detail_schemas import DetailEdit, DetailIn
 from tessellate.api.schemas import not_blank
+from tessellate.api.this_computer import this_computer_only
 from pydantic import BaseModel, Field, field_validator, model_validator
 from sqlalchemy.orm import Session
 from typing import Annotated, Literal
@@ -22,9 +23,9 @@ from urllib.parse import quote, urlencode
 from tessellate.ai import adapt_answers_use, recognise as rec
 from tessellate.ai import recognise_reminders, reminder_detail
 from tessellate.ai.recognise_repeats import rule_words
-from tessellate.core import activity, clock, deps, ics_import, reminder_token, ring_times, textdecode
+from tessellate.core import activity, clock, deps, ics_import, netbind, reminder_feed, reminder_token, ring_times, textdecode
 from tessellate.core.config import on_users_clock
-from tessellate.core.database import PRIVATE_SPACES, Entry, utcnow
+from tessellate.core.database import PRIVATE_SPACES, Entry, Space, utcnow
 from tessellate.core.deps import get_session
 from tessellate.entry import private_space
 from tessellate.entry.manager import log_action
@@ -306,6 +307,78 @@ def export_ics(include_done: bool = False, session: Session = Depends(get_sessio
     only when asked, since a calendar is for what is coming."""
     rows = reminder_repo.every(session, include_done=include_done)
     return ics_response(session, rows, "tessellate-reminders.ics")
+
+
+def _feed_space(session: Session) -> str:
+    """The one space a calendar link is for: never "all", never a private one."""
+    space = session.info.get("workspace_id") or "default"
+    if space == "all":
+        raise HTTPException(status_code=422, detail="Pick one space to make its calendar link.")
+    if _space_is_private(session, space):
+        raise HTTPException(status_code=422, detail="A private space has no calendar link.")
+    return space
+
+
+def _space_is_private(session: Session, space: str) -> bool:
+    row = session.get(Space, space)
+    return bool(row is not None and row.is_private)
+
+
+def _feed_state(session: Session) -> dict:
+    config = deps.get_config()
+    space = session.info.get("workspace_id") or "default"
+    token = "" if space == "all" else reminder_feed.token_for(config, space)
+    path = f"/reminders/feed/{token}.ics" if token else ""
+    return {"on": bool(token), "path": path, "network": netbind.lan_enabled(config)}
+
+
+@router.get("/feed", dependencies=[Depends(this_computer_only)])
+def feed_link(session: Session = Depends(get_session)) -> dict:
+    """This space's calendar link, if it has one (Settings, Other devices)."""
+    return _feed_state(session)
+
+
+@router.post("/feed", dependencies=[Depends(this_computer_only)])
+def make_feed_link(session: Session = Depends(get_session)) -> dict:
+    """A new calendar link for this space; the one before stops."""
+    reminder_feed.renew(deps.get_config(), _feed_space(session))
+    return _feed_state(session)
+
+
+@router.delete("/feed")
+def end_feed_link(session: Session = Depends(get_session)) -> dict:
+    reminder_feed.revoke(deps.get_config(), session.info.get("workspace_id") or "default")
+    return _feed_state(session)
+
+
+def _keeps_to_itself(session: Session, reminder) -> bool:  # noqa: ANN001
+    """A reminder about a private or binned note or document stays out of a followed link whole: its own words are about it."""
+    if reminder.document_id is not None:
+        document = documents_repo.find(session, reminder.document_id)
+        if document is None or document.deleted_at is not None:
+            return True
+    if reminder.entry_id is None:
+        return False
+    entry = reminder_repo.its_note(session, reminder)
+    return entry is None or entry.is_deleted or entry.is_private
+
+
+@open_router.get("/feed/{token}.ics")
+def followed_calendar(token: str, session: Session = Depends(deps.get_plain_session)) -> Response:
+    """What a calendar app follows: the space's open reminders, without a session.
+
+    Outside the unlock gate because a calendar app cannot sign in: the address
+    is the permission (`core/reminder_feed.py`). One 404 for every refusal, so
+    it says nothing about which links or spaces exist. No note's words."""
+    config = deps.get_config()
+    space = reminder_feed.space_of(config, token) if netbind.lan_enabled(config) else ""
+    if not space or (space != "default" and session.get(Space, space) is None) or _space_is_private(session, space):
+        raise HTTPException(status_code=404, detail="No calendar here.")
+    session.info["workspace_id"] = space
+    rows = [r for r in reminder_repo.every(session) if not _keeps_to_itself(session, r)]
+    response = ics_response(session, rows, "tessellate-reminders.ics", notes=False)
+    response.headers["Cache-Control"] = "no-store"
+    return response
 
 
 @router.get("/{reminder_id}")

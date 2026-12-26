@@ -5714,6 +5714,18 @@
                 </div>
               </div>
               <button id="account-lan-restart" class="ghost small hidden" type="button">Restart now</button>
+              <!-- L-general-7806: a link a calendar app follows, one per space,
+                   off until made (renderCalendarFeed, settings-controls-lan.js). -->
+              <div id="account-feed" class="hidden" data-this-computer="hide">
+                <h4 class="setting-subhead">Calendar link</h4>
+                <p class="muted">A calendar app can follow this space's open reminders. Anyone with the link can read them.</p>
+                <code id="account-feed-url" class="lan-address hidden"></code>
+                <div class="row button-row">
+                  <button type="button" id="account-feed-make" class="ghost small">Make link</button>
+                  <button type="button" id="account-feed-copy" class="ghost small hidden">Copy</button>
+                  <button type="button" id="account-feed-off" class="ghost small hidden">Turn off</button>
+                </div>
+              </div>
               <!-- The certificate LAN mode serves (core/lancert.py; SEC-08, the
                    owner's "Yes, self-signed HTTPS"): its fingerprint, to
                    compare with a phone's one-time warning, and a way to make

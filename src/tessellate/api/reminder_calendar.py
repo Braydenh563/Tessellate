@@ -121,7 +121,7 @@ def ics_span(reminder) -> list[str]:
     return [f"DTSTART:{ics_time(reminder.due_at)}", f"DTEND:{ics_time(end or reminder.due_at + timedelta(minutes=15))}"]
 
 
-def ics_event(session: Session, reminder, stamp: str) -> list[str]:
+def ics_event(session: Session, reminder, stamp: str, *, notes: bool = True) -> list[str]:
     lines = [
         "BEGIN:VEVENT",
         f"UID:reminder-{reminder.id}@memorymap.local",
@@ -132,7 +132,7 @@ def ics_event(session: Session, reminder, stamp: str) -> list[str]:
         f"X-TESSELLATE-KIND:{(reminder.kind or 'reminder').upper()}",
         f"PRIORITY:{_ICS_PRIORITY.get(reminder.priority, 5)}",
     ]
-    opening = " ".join(filter(None, (reminder.description, _event_details(session, reminder))))
+    opening = " ".join(filter(None, (reminder.description, _event_details(session, reminder) if notes else "")))
     if opening:
         lines.append(f"DESCRIPTION:{ics_text(opening)}")
     if reminder.location:
@@ -155,11 +155,11 @@ def ics_event(session: Session, reminder, stamp: str) -> list[str]:
     return lines
 
 
-def ics_response(session: Session, reminders: list, filename: str) -> Response:
+def ics_response(session: Session, reminders: list, filename: str, *, notes: bool = True) -> Response:
     stamp = ics_time(utcnow())
     lines = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Tessellate//Reminders//EN", "CALSCALE:GREGORIAN"]
     for reminder in reminders:
-        lines += ics_event(session, reminder, stamp)
+        lines += ics_event(session, reminder, stamp, notes=notes)
     lines.append("END:VCALENDAR")
     body = "".join(ics_fold(line) for line in lines)
     return Response(

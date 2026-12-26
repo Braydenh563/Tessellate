@@ -7,6 +7,7 @@ below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
 
+- Reminders: a calendar app can follow a space's open reminders by a link (Settings, Other devices). Off until made, answered only while network access is on, no words of private notes, and stopped at once by New link or Turn off.
 - Desktop companion: once a day it says one line from your notes in a bubble beside it, never from a private or binned note; clicks pass through it.
 - Desktop companion: it stretches in about as many hours of a day as the table says (7 to 9 in 12, not all 12).
 - Docker: the host's own browser now gets every control kept for the computer the app runs on (offline lock, web search, installs, restores, a PIN), only through the loopback-published port; publishing wider means removing `TESSELLATE_PUBLISHED_ON_LOOPBACK` (docs/DOCKER.md).
