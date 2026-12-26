@@ -7,7 +7,7 @@ through `/chat/stream` with a fake model and a fixed clock.
 from __future__ import annotations
 
 import json
-from datetime import datetime
+from datetime import datetime, timedelta
 
 import pytest
 
@@ -357,3 +357,23 @@ def test_a_tool_stamp_with_a_clock_still_names_its_date():
 
     assert recognise.date_mentions("due 2026-10-30T17:00:00") == [(2026, 10, 30, None)]
     assert recognise.date_mentions("ref 2026-10-301") == []
+
+
+@SURFACES
+@pytest.mark.parametrize(
+    ("due", "prose", "ok"),
+    [
+        ((-3, -2, -1), "You have 3 reminders today.", False),
+        ((-3, -2, -1), "You have 3 reminders due today.", False),
+        ((-3, -2, -1), "You have 3 reminders for today.", False),
+        ((-3, -2, -1), "You have 3 overdue reminders.", True),
+        ((-2, -1, 0), "You have 3 reminders today.", False),
+        ((-2, -1, 0), "You have 1 reminder today.", True),
+    ],
+)
+def test_overdue_reminders_are_not_counted_as_todays(ai_client, fake_ollama, session, due, prose, ok, use_tools):
+    """L-chat-7408: three overdue and none today, and the model's "3 reminders today" stood."""
+    for i, days in enumerate(due):
+        session.add(Reminder(text=f"thing {i}", due_at=NOW.replace(hour=23) + timedelta(days=days)))
+    session.commit()
+    assert _kept(ai_client, fake_ollama, "do I have any reminders", prose, use_tools) is ok

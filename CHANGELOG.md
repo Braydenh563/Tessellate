@@ -7,6 +7,7 @@ below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
 
+- A model that says overdue reminders are due today is no longer believed.
 - A day counted from a holiday is read ("2 days before Christmas", "a week after Easter"), and Halloween and Valentine's Day are dated.
 - Days written in a month are counted as days however they are asked ("how many days in September have notes"), where most wordings counted notes.
 - A length bound is read in more wordings ("after 20 words", "20 words or more", "within 10 words"): several of them counted every note.
