@@ -333,6 +333,7 @@
       setAlpha: wbFmtSetAlpha, opacity: wbColourOpacity, palettes: wbColourPalettes,
     };
   })();
-  Object.assign(kit, { wbColour, wbColourButton, wbColourHeading, wbColourMenu, wbColourName, wbColourPairOf, wbColourState, wbHexOf, wbSetColourField, wbWellExpanded, wbWriteColourPair });
+  Object.assign(kit, { wbColour, wbColourButton, wbColourHeading, wbColourMenu,
+    wbColourName, wbColourPairOf, wbColourState, wbHexOf, wbSetColourField, wbWellExpanded, wbWriteColourPair });
   Object.assign(window, { wbColourState, wbColourMenu, wbColourHeading, wbColour });
 })();

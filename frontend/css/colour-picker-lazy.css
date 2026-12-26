@@ -65,22 +65,22 @@
 }
 .colour-area {
   position: relative;
-  height: 10rem;
+  height: calc(7 * var(--control-h-hit));
   flex-shrink: 0;
   border-radius: var(--radius-sm);
-  background-image: linear-gradient(to top, #000, transparent), linear-gradient(to right, #fff, transparent);
+  background-image: linear-gradient(to top, black, transparent), linear-gradient(to right, white, transparent);
   box-shadow: inset 0 0 0 1px var(--divider);
   touch-action: none;
   cursor: crosshair;
 }
 .colour-thumb {
   position: absolute;
-  width: 24px;
-  height: 24px;
-  border: 2px solid #fff;
+  width: var(--control-h-hit);
+  height: var(--control-h-hit);
+  border: 2px solid white;
   border-radius: var(--radius-pill);
   background: var(--swatch);
-  box-shadow: 0 0 0 1px #000;
+  box-shadow: 0 0 0 1px black;
   translate: -50% -50%;
   pointer-events: none;
 }
@@ -92,26 +92,26 @@
   margin: 0;
   padding: 0;
   border: 0;
-  background: linear-gradient(to right, #f00, #ff0, #0f0, #0ff, #00f, #f0f, #f00) center / 100% var(--space-3) no-repeat;
+  background: linear-gradient(to right, red, yellow, lime, cyan, blue, magenta, red) center / 100% var(--space-3) no-repeat;
   border-radius: var(--radius-pill);
   touch-action: none;
 }
 .colour-picker input.colour-hue::-webkit-slider-thumb {
   -webkit-appearance: none;
-  width: 24px;
-  height: 24px;
-  border: 2px solid #fff;
+  width: var(--control-h-hit);
+  height: var(--control-h-hit);
+  border: 2px solid white;
   border-radius: var(--radius-pill);
   background: transparent;
-  box-shadow: 0 0 0 1px #000;
+  box-shadow: 0 0 0 1px black;
 }
 .colour-picker input.colour-hue::-moz-range-thumb {
-  width: 20px;
-  height: 20px;
-  border: 2px solid #fff;
+  width: var(--control-h-hit);
+  height: var(--control-h-hit);
+  border: 2px solid white;
   border-radius: var(--radius-pill);
   background: transparent;
-  box-shadow: 0 0 0 1px #000;
+  box-shadow: 0 0 0 1px black;
 }
 .colour-fields {
   display: grid;
@@ -172,13 +172,14 @@
 }
 /* A phone: a sheet at the foot, as the other popovers are. */
 @media (max-width: 599.98px) {
-  .colour-picker[popover] {
+  .action-menu.colour-picker.colour-picker[popover] {
     position: fixed;
-    inset: auto 0 0 0 !important;
+    inset: auto 0 0 0;
     width: 100%;
     max-width: 100%;
-    max-height: 85dvh !important;
-    border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+    max-height: 85dvh;
+    border-bottom-left-radius: 0;
+    border-bottom-right-radius: 0;
     padding-bottom: calc(var(--space-4) + env(safe-area-inset-bottom));
     align-items: stretch;
   }

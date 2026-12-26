@@ -791,13 +791,9 @@ lazyFiles.fetchWarm = (file) => lazyFiles.warm.set(file, fetch(file, { priority:
 
 //: **Every colour field opens the app's own picker** (L-ui-modernisation-8501): one listener, so a field added later has
 //: it too. The browser's dialog is only for a bundle that will not load (`data-native` lets that press through).
-document.addEventListener("click", (e) => {
+document.addEventListener?.("click", (e) => {
   const field = e.target;
   if (!field.matches?.('input[type="color"]:not([data-native])') || field.disabled) return;
   e.preventDefault();
-  ensureModule("colourPicker").then((ok) => {
-    if (ok) return ColourPicker.forField(field);
-    field.dataset.native = "1";
-    field.showPicker();
-  });
+  ensureModule("colourPicker").then((ok) => (ok ? ColourPicker.forField(field) : ((field.dataset.native = "1"), field.showPicker())));
 }, true);

@@ -1,4 +1,5 @@
-// whiteboard-format-colour-menu.js: the board's rows of the colour popover, the paper menu, the eyedropper and the colour wiring, out of whiteboard-format.js (L-world-class-914 size cap).
+// whiteboard-format-colour-menu.js: the board's rows of the colour popover, the paper menu,
+// the eyedropper and the colour wiring, out of whiteboard-format.js (L-world-class-914 size cap).
 // Classic script, wrapped; loads right after whiteboard-format-colour.js, sharing the `window.WbFormatKit` kit.
 
 (() => {

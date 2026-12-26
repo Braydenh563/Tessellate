@@ -40,18 +40,20 @@ def test_every_board_colour_field_opens_the_well() -> None:
     assert "input[type=\"color\"].wb-color-picker" in FORMAT
 
 
-def test_the_recent_row_is_eight_per_device_and_sits_over_the_palette() -> None:
-    assert re.search(r"WB_RECENT_COLOURS_MAX\s*=\s*8\b", FORMAT)
-    for name in ("wbRecentColours", "wbRememberColour"):
-        body = _body(FORMAT, name)
+def test_the_recent_row_is_eight_per_device_under_the_palette() -> None:
+    #: Colours then Recent since L-ui-modernisation-8501: the row is hidden when empty, so it sits below.
+    picker = frontend_text("colour-picker.js")
+    assert re.search(r"RECENT_MAX\s*=\s*8\b", picker)
+    for name in ("recent", "remember"):
+        start = picker.index(f"function {name}(")
+        body = picker[start : picker.index("\n}\n", start)]
         assert "prefs." in body and "try" in body and "catch" in body, name
-    menu = _body(FORMAT, "wbOpenColourMenu")
-    assert menu.index('wbColourHeading("Recent")') < menu.index('wbColourHeading("Colours")')
+    assert picker.index('section("Colours")') < picker.index('section("Recent")')
 
 
 def test_swatches_come_from_the_one_swatch_recipe() -> None:
-    menu = _body(FORMAT, "wbOpenColourMenu")
-    assert menu.count("swatchPicker(") == 2
+    picker = frontend_text("colour-picker.js")
+    assert "swatchPicker({" in picker and "swatch-option" not in picker
     assert "swatch-option" not in FORMAT.replace(".swatch-option", "")
 
 

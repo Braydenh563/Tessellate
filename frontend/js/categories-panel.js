@@ -944,6 +944,9 @@
       more.setAttribute("aria-checked", "false");
       more.setAttribute("aria-haspopup", "dialog");
       more.setAttribute("aria-label", "More colours");
+      //: Set here, not in a stylesheet: the rows are drawn by a lazy file and start-up CSS must not grow for them.
+      Object.assign(more.style, { display: "grid", placeItems: "center", color: "var(--text)" });
+      more.style.setProperty("--swatch", "var(--input-bg)");
       more.title = "More colours";
       more.tabIndex = -1;
       more.innerHTML = '<i class="ph ph-plus" aria-hidden="true"></i>';

@@ -6832,6 +6832,7 @@ PANEL_FIXED_HTML = {
     "onboarding-overlay": "the first-run tour, full window",
 }
 PANEL_FIXED_JS = {
+    "colour-picker.js": "a popover anchored to the colour it sets (a foot sheet on a phone), never a movable panel",
     "dialogs.js": "confirm and prompt dialogs: small, centred, answered at once",
     "library-contents-more.js": "the Activity card's read-only detail dialog: small, centred, closed at once (it was masked while library.js held a head elsewhere)",
     "library-link-groups.js": "the bookmark folder manager: a small centred list dialog, re-rendered in place (same note)",
@@ -8192,7 +8193,8 @@ def test_every_slider_with_a_readout_is_a_value_field():
         p.name for p in JS if re.search(r'type = "range"|type: "range"', p.read_text(encoding="utf-8"))
     )
     # dash-art-view.js reads a date ("5 November 2026"), as graph-time-slider does: no number there to type.
-    assert built == ["dash-art-view.js", "meetings-recordings-more.js", "settings-health.js", "sketch-colour.js", "whiteboard-format-colour.js"], built
+    # colour-picker.js's hue slider has no readout: its number is the hex box beside it.
+    assert built == ["colour-picker.js", "dash-art-view.js", "meetings-recordings-more.js", "settings-health.js", "sketch-colour.js", "whiteboard-format-colour.js"], built
 
 
 def test_a_picked_sidebar_row_keeps_a_row_of_room():

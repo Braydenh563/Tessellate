@@ -28,7 +28,7 @@
   //: Any CSS colour as `#rrggbb`, or null: the canvas reads it the way the browser paints it, names included.
   function hexOf(colour) {
     const text = String(colour || "").trim().toLowerCase();
-    if (/^#[0-9a-f]{6}$/.test(text)) return text;
+    if (hexRgb.six(text)) return text;
     if (/^#[0-9a-f]{3}$/.test(text)) return `#${[...text.slice(1)].map((c) => c + c).join("")}`;
     if (!text || text === "transparent" || text === "none") return null;
     const m = /^rgba?\(\s*(\d+)[\s,]+(\d+)[\s,]+(\d+)(?:[\s,/]+([\d.]+%?))?\s*\)$/.exec(text);
@@ -119,7 +119,7 @@
   function recent() {
     try {
       const list = prefs.json(RECENT_KEY, null) || prefs.json("wb-recent-colours", []);
-      return Array.isArray(list) ? list.filter((c) => /^#[0-9a-f]{6}$/.test(c)).slice(0, RECENT_MAX) : [];
+      return Array.isArray(list) ? list.filter(hexRgb.six).slice(0, RECENT_MAX) : [];
     } catch {
       return [];
     }
@@ -363,7 +363,7 @@
       if (!from || !from.matches?.(".colour-num input")) {
         value.slice(1).match(/../g).forEach((pair, i) => (channels[i].field.value = String(parseInt(pair, 16))));
       }
-      for (const radio of menu.querySelectorAll(".swatch-option[role='radio']")) {
+      for (const radio of menu.querySelectorAll('button[role="radio"]')) {
         radio.setAttribute("aria-checked", String(radio.style.getPropertyValue("--swatch") === value));
       }
       if (warn) {

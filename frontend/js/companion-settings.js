@@ -64,6 +64,7 @@
     });
     group.id = id;
     group.dataset.part = key;
+    Object.assign(group.style, { display: "flex", flexWrap: "wrap" });
     Object.defineProperty(group, "value", {
       get: () => read()[key] || "",
       set: (value) => {
@@ -90,6 +91,8 @@
       text.textContent = label;
       if (tones) {
         row.classList.add("profile-look-tones");
+        //: The tones take a row of their own; set here so start-up CSS does not grow for a settings page.
+        row.style.gridColumn = "1 / -1";
         row.append(text);
         host.appendChild(row);
         nameMarkToneRow(row, key, label, tones(), autoLabel, read, write, `${prefix}${key}`);

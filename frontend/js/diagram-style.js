@@ -47,7 +47,8 @@
       name: "diagram-colour",
       build: (card, close) => {
         card.classList.add("swatch-card");
-        card.append(swatchPicker({ label: "Colour", value: keyOf(nodes[0].fill) || nodes[0].fill, custom: true, onChange: () => {}, onChoose: (key) => (close(), apply(key)), none: "Automatic" }));
+        card.append(swatchPicker({ label: "Colour", value: keyOf(nodes[0].fill) || nodes[0].fill, custom: true,
+          onChange: () => {}, onChoose: (key) => (close(), apply(key)), none: "Automatic" }));
       },
     });
   }
@@ -67,7 +68,8 @@
       name: "diagram-colour",
       build: (card, close) => {
         card.classList.add("swatch-card");
-        card.append(swatchPicker({ label: "Colour", value: keyOf(link.colour) || link.colour, custom: true, judge: { kind: "mark", mode: "both" }, onChange: () => {}, onChoose: (key) => (close(), apply(key)), none: "Automatic" }));
+        card.append(swatchPicker({ label: "Colour", value: keyOf(link.colour) || link.colour, custom: true, judge: { kind: "mark", mode: "both" },
+          onChange: () => {}, onChoose: (key) => (close(), apply(key)), none: "Automatic" }));
       },
     });
   }

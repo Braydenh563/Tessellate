@@ -1895,8 +1895,6 @@ input[type="color"]:not(.wb-color-picker, .doc-color-input) {
   flex: none;
   width: var(--control-h);
   height: var(--control-h);
-  min-width: var(--target-min);
-  min-height: var(--target-min);
   margin: 0;
   padding: 2px;
   border: 1px solid var(--control-edge);
@@ -5703,13 +5701,6 @@ button.ghost.tour-row:is(:focus-visible, :has(:focus-visible)) {
   outline-offset: calc(var(--space-1) + 4px);
 }
 
-.swatch-option.swatch-more {
-  display: grid;
-  place-items: center;
-  padding: 0;
-  background: var(--input-bg);
-  color: var(--text);
-}
 .swatch-option.swatch-auto {
   grid-column: 1 / -1;
   justify-self: start;

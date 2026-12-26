@@ -13858,13 +13858,6 @@ body.settings-open .sheet-overlay.sheet-modeless {
   justify-items: start;
   gap: var(--space-1);
 }
-.profile-look-parts > .profile-look-tones {
-  grid-column: 1 / -1;
-}
-.profile-look-tones > .swatch-picker {
-  display: flex;
-  flex-wrap: wrap;
-}
 /* A long choice is cut inside its own column (at 390 it ran to 2px from the next picker). */
 .profile-look-part > .select-shell {
   max-width: 100%;

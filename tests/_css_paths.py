@@ -58,6 +58,7 @@ CSS_FILES = [
     CSS_DIR / "connections-lazy.css",
     #: Loaded with the boards bundle, after the Library's (`LAZY_MODULES.boards`).
     CSS_DIR / "board-lazy.css",
+    CSS_DIR / "colour-picker-lazy.css",
     #: The phone on its side: loaded by status-bar.js the first time a window is one.
     CSS_DIR / "phone-side-lazy.css",
     #: Loaded with the back/forward list's rows (`LAZY_MODULES.navHistory`).

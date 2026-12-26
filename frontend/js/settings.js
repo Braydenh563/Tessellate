@@ -1072,19 +1072,21 @@ function readableTone(hex, grounds, min = ACCENT_MIN_RATIO) {
   const hsl = !reads(hex) && hexToHsl(hex);
   if (!hsl) return hex;
   const [h, s, l] = hsl;
-  let best = hex, moved = Infinity;
+  const at = (x) => reads(hslToHex(h, s, x));
+  let best = hex, moved = 101;
   for (const end of [0, 100]) {
     // An end that reads is searched straight to (black's side in light, white's in dark); between two grounds neither
     // does, so the first step on the way that reads is found first. Then twelve halvings.
     let pass = end, fail = l;
-    for (let i = 1; !reads(hslToHex(h, s, pass)) && i <= 100; i++) pass = l + ((end - l) * i) / 100;
-    if (!reads(hslToHex(h, s, pass))) continue;
+    for (let i = 1; !at(pass) && i <= 100; i++) pass = l + ((end - l) * i) / 100;
+    if (!at(pass)) continue;
     for (let i = 0; i < 12; i++) {
       const mid = (pass + fail) / 2;
-      if (reads(hslToHex(h, s, mid))) pass = mid;
+      if (at(mid)) pass = mid;
       else fail = mid;
     }
-    if (Math.abs(pass - l) < moved) [best, moved] = [hslToHex(h, s, pass), Math.abs(pass - l)];
+    const far = Math.abs(pass - l);
+    if (far < moved) [best, moved] = [hslToHex(h, s, pass), far];
   }
   return best;
 }

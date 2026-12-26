@@ -69,12 +69,7 @@ def test_colours_kept_by_the_older_pad_are_still_there():
     assert got[1:] == [8, 8]
 
 
-@needs_node
-@pytest.mark.parametrize("colour", ["#000000", "#ffffff", "#ef4444", "#12ab9f", "#7f7f80", "#0000ff", "#fde047"])
-def test_the_picker_gives_back_the_colour_it_was_given(colour):
-    assert _run(f"return tint.fromHsv(tint.toHsv('{colour}'));") == colour
-
-
+#: The picker's own arithmetic is the app's one now: tests/test_colour_picker_8501.py keeps the round trip.
 @needs_node
 def test_a_hex_is_read_as_people_type_it():
     got = _run("return ['#1F2430', '1f2430', ' #abc ', 'abc', '#12', 'red', '', undefined].map(tint.read);")
@@ -146,7 +141,7 @@ def test_the_three_panels_are_one_recipe():
     assert PAD.count("const pop = {") == 1
     surfaces = re.findall(r"(?m)^\.sp-pop \{[^}]*box-shadow: var\(--shadow-md\);[^}]*\}", CSS)
     assert len(surfaces) == 1
-    for name in ("sp-picker", "sp-style"):
+    for name in ("sp-style",):
         rule = re.search(rf"(?m)^\.{name} \{{([^}}]*)\}}", CSS)
         assert not rule or "box-shadow" not in rule.group(1), name
 

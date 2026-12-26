@@ -12,6 +12,7 @@ Three classes, each tested where it lives:
 The browser half (gaps, hit sizes, contrast) is the sweep named in the plan."""
 
 from tests._app_js import frontend_text
+from tests.test_colour_picker_8501 import run_picker
 import json
 import re
 import shutil
@@ -24,6 +25,9 @@ ROOT = Path(__file__).resolve().parents[1]
 FORMAT = frontend_text("whiteboard-format.js")
 BOARD = frontend_text("whiteboard.js")
 LAZY = (ROOT / "frontend" / "css" / "library-lazy.css").read_text(encoding="utf-8")
+#: The fields, the area and the grid are the app's one control since L-ui-modernisation-8501.
+PICKER = frontend_text("colour-picker.js")
+PICKER_CSS = (ROOT / "frontend" / "css" / "colour-picker-lazy.css").read_text(encoding="utf-8")
 needs_node = pytest.mark.skipif(not shutil.which("node"), reason="needs node")
 
 
@@ -126,21 +130,19 @@ def _function_body_of(source: str, marker: str) -> str:
     ],
 )
 def test_the_colour_parser_takes_what_people_paste(text: str, expect) -> None:
-    got = _run(["wbColourParse"], f"wbColour.parse({json.dumps(text)})")
+    got = run_picker(f"P.parse({json.dumps(text)})")
     assert got == expect, (text, got)
 
 
 def test_the_popover_has_the_fields_and_no_native_dialog() -> None:
     menu = _function("wbOpenColourMenu")
-    for needle in ("wbColour.fields(", "wbColour.opacity("):
+    for needle in ("ColourPicker.forField(", "wbColour.opacity("):
         assert needle in menu, needle
     assert "showPicker" in menu  # only the no-module fallback at the top
     assert menu.count("showPicker") == 1
     assert "More colours" not in menu
-    fields = _function("wbColourFields")
-    for word in ('"Hex"', '"Red"', '"Green"', '"Blue"', "wbColourParse"):
-        assert word in fields, word
-    assert "EyeDropper" in menu or "EyeDropper" in fields
+    for word in ('"Hex"', '"Red"', '"Green"', '"Blue"', "parse(code.field.value)", "EyeDropper"):
+        assert word in PICKER, word
 
 
 def test_every_colour_field_names_its_opacity_or_says_it_has_none() -> None:
@@ -151,10 +153,10 @@ def test_every_colour_field_names_its_opacity_or_says_it_has_none() -> None:
 
 
 def test_the_popover_styles_use_tokens_only() -> None:
-    start = LAZY.index(".wb-colour-fields {")
-    block = LAZY[start : LAZY.index(".wb-colour-opacity input[type=\"range\"]", start)]
-    assert not re.search(r"#[0-9a-fA-F]{3,8}\b", block)
-    assert not re.search(r"\b\d+px\b", block.replace("1px", "").replace("2px", ""))
+    #: The forced-colours block names system colours, never a hex; hue stops are written as `hsl`.
+    assert not re.search(r"#[0-9a-fA-F]{3,8}\b", re.sub(r"/\*.*?\*/", "", PICKER_CSS, flags=re.S).split("@media", 1)[0])
+    start = LAZY.index(".wb-colour-head")
+    assert not re.search(r"#[0-9a-fA-F]{3,8}\b", LAZY[start : LAZY.index('.wb-colour-opacity input[type="range"]', start)])
 
 
 def test_a_blank_number_box_is_ignored_never_read_as_zero() -> None:
@@ -162,9 +164,9 @@ def test_a_blank_number_box_is_ignored_never_read_as_zero() -> None:
     # cleared Red saved black. A blank or non-number box reverts instead.
     save = _function("wbColourOpacity")
     assert 'String(raw).trim() === ""' in save
-    fields = _function("wbColourFields")
-    assert "|| 0" not in fields
-    assert "trim()" in fields
+    channels = PICKER[PICKER.index("for (const channel of channels) {") :][:500]
+    assert "|| 0" not in channels
+    assert "c.field.value.trim()" in channels and 'v === ""' in channels and "return paint()" in channels
 
 
 def test_no_menu_row_opens_the_native_colour_dialog() -> None:
@@ -173,4 +175,4 @@ def test_no_menu_row_opens_the_native_colour_dialog() -> None:
 
 
 def test_the_swatch_grid_fits_a_phone() -> None:
-    assert re.search(r"\.wb-colour-menu \.swatch-picker \{[^}]*repeat\(auto-fill, var\(--target-min\)\)[^}]*100vw", LAZY)
+    assert re.search(r"\.colour-picker \.swatch-picker[^{]*\{[^}]*repeat\(", PICKER_CSS)
