@@ -1,0 +1,95 @@
+/* companion-studio-lazy.css: the avatar builder's preview, its box of words and its costumes (companion-studio.js) */
+.look-studio {
+  display: grid;
+  gap: var(--space-3);
+  padding-block: var(--space-3);
+}
+
+.look-top {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: var(--space-4);
+}
+
+/* Room above for a tall hat and beside for what it holds: the figure draws past its own box. */
+.look-stage {
+  display: grid;
+  place-items: end center;
+  width: 11rem;
+  height: 14rem;
+  padding: var(--space-6) var(--space-5) var(--space-3);
+  border-radius: var(--radius-lg);
+  background: var(--surface-3);
+  overflow: hidden;
+}
+
+.look-figure {
+  overflow: visible;
+}
+
+.look-note:empty {
+  display: none;
+}
+
+.look-costumes {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(6rem, 1fr));
+  gap: var(--space-2);
+}
+
+button.look-costume {
+  display: grid;
+  justify-items: center;
+  align-content: end;
+  gap: var(--space-2);
+  min-height: 8.5rem;
+  padding: var(--space-5) var(--space-2) var(--space-2);
+  border: 1px solid transparent;
+  border-radius: var(--radius-md);
+  background: none;
+  color: var(--text);
+  font-size: var(--text-sm);
+  line-height: 1.25;
+  text-align: center;
+  white-space: normal;
+}
+
+button.look-costume:hover {
+  background: var(--hover-veil);
+}
+
+button.look-costume[aria-pressed="true"] {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+
+.look-costume > span {
+  min-height: 2.5em;
+}
+
+.profile-look-parts > .profile-look-group {
+  grid-column: 1 / -1;
+}
+
+.profile-look-group {
+  margin: var(--space-3) 0 0;
+  color: var(--muted);
+  font-size: var(--text-sm);
+  font-weight: 600;
+}
+
+@media (max-width: 600px) {
+  .look-top {
+    grid-template-columns: minmax(0, 1fr);
+    justify-items: center;
+  }
+
+  .look-describe {
+    width: 100%;
+  }
+
+  .look-costumes {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}

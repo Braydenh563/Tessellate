@@ -2,7 +2,7 @@
 // Carved out of avatars.js (L-world-class-914): one wrapped closure that shares `window.AvatarKit` with its siblings.
 (() => {
   const K = window.AvatarKit;
-  const { NAME_MARK_EYEWEAR_KINDS, NAME_MARK_HAIR_KINDS, NAME_MARK_HAIR_TONE_KINDS, NAME_MARK_HAT_KINDS, NAME_MARK_SKIN_KINDS, NAME_MOOD_LEXICON, NMB_CURVE, nameMark, nameMarkBuddyCustom, nameMarkOnScreen, nameMood, ownNameMarkStyle } = K;
+  const { NAME_MARK_EYEWEAR_KINDS, NAME_MARK_HAIR_KINDS, NAME_MARK_HAIR_TONE_KINDS, NAME_MARK_HAT_KINDS, NAME_MARK_SKIN_KINDS, NMB_CURVE, nameMark, nameMarkBuddyCustom, nameMarkOnScreen, nameMood, ownNameMarkStyle } = K;
   //: What a face says when it is poked, by mood. No exclamation marks: the
   //: app's copy rule holds for the faces too.
   const NAME_MARK_LINES = {
@@ -332,16 +332,36 @@
   //: name" by default. Every
   //: change redraws your face everywhere at once and marks the profile form
   //: unsaved; Save preferences keeps it (`avatar_style`).
+  //: The last word of a row is the group its picker sits in; the parts and what each may be are in avatars-costumes.js.
+  const { NM_NEW_PARTS } = K;
+  const newPart = (key, label, group) => [key, label, NM_NEW_PARTS[key], group];
   const PROFILE_LOOK_PARTS = [
-    ["look", "Look", () => ["masculine", "feminine", "neutral"]],
-    ["mood", "Mood", () => ["happy", "excited", "calm", "cool", "cute", "sly", "evil", "sleepy", "dramatic", "love", "laughing", "unimpressed", "surprised", "serious", "nervous", "confused", "hungry", "greedy", "sad", "angry", "starstruck", "uwu", "dizzy", "sick", "dead", "drunk"]],
-    ["hair", "Hair", () => NAME_MARK_HAIR_KINDS],
-    ["hairtone", "Hair colour", () => NAME_MARK_HAIR_TONE_KINDS],
-    ["skin", "Skin", () => NAME_MARK_SKIN_KINDS],
-    ["outfit", "Clothes", () => ["tee", "hoodie", "scoop", "collar", "sweater", "blazer", "suit", "dress"]],
-    ["hat", "Headwear", () => NAME_MARK_HAT_KINDS],
-    ["eyewear", "Eyewear", () => NAME_MARK_EYEWEAR_KINDS],
-    ["hand", "Holding", () => Object.keys(NAME_MOOD_LEXICON.hands)],
+    newPart("costume", "Costume", "Figure"),
+    newPart("kind", "Kind", "Figure"),
+    ["look", "Look", () => ["masculine", "feminine", "neutral"], "Figure"],
+    newPart("build", "Build", "Figure"),
+    ["skin", "Skin", () => NAME_MARK_SKIN_KINDS, "Figure"],
+    ["mood", "Mood", () => ["happy", "excited", "calm", "cool", "cute", "sly", "evil", "sleepy", "dramatic", "love", "laughing", "unimpressed", "surprised", "serious", "nervous", "confused", "hungry", "greedy", "sad", "angry", "starstruck", "uwu", "dizzy", "sick", "dead", "drunk"], "Face"],
+    newPart("eyes", "Eyes", "Face"),
+    newPart("eyetone", "Eye colour", "Face"),
+    ["hair", "Hair", () => NAME_MARK_HAIR_KINDS, "Face"],
+    ["hairtone", "Hair colour", () => NAME_MARK_HAIR_TONE_KINDS, "Face"],
+    newPart("beard", "Facial hair", "Face"),
+    newPart("marks", "Marks", "Face"),
+    ["outfit", "Clothes", () => K.NM_OUTFIT_KINDS, "Clothes"],
+    newPart("outfittone", "Clothes colour", "Clothes"),
+    newPart("sleeves", "Sleeves", "Clothes"),
+    newPart("bottoms", "Legs", "Clothes"),
+    newPart("bottomtone", "Legs colour", "Clothes"),
+    newPart("shoes", "Shoes", "Clothes"),
+    ["hat", "Headwear", () => NAME_MARK_HAT_KINDS.concat(K.NM_HATS_KNOWN), "Extras"],
+    newPart("hattone", "Headwear colour", "Extras"),
+    ["eyewear", "Eyewear", () => NAME_MARK_EYEWEAR_KINDS.concat(K.NM_FACEWEAR_KNOWN), "Extras"],
+    newPart("ears", "Ears", "Extras"),
+    newPart("neck", "Neck", "Extras"),
+    newPart("back", "On the back", "Extras"),
+    ["hand", "Holding", () => K.nmHandKinds(), "Extras"],
+    newPart("extratone", "Second colour", "Extras"),
   ];
 
   //: Appearance's "Your own character" companion: shown only while it is

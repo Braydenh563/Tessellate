@@ -32,15 +32,6 @@
     repaintOwnFace();
   }
 
-  const PROFILE_LOOK_WORDS = {
-    hat: "wizard hat", chefhat: "chef's hat", partyhat: "party hat", flowercrown: "flower crown", tricorn: "pirate hat",
-    squareglasses: "square glasses", threed: "3D glasses", starglasses: "star shades", heartglasses: "heart shades", visor: "cyber visor",
-    thumbsup: "thumbs up", mug: "hot drink", fishingrod: "fishing rod", tableflip: "table flip",
-    tee: "T-shirt", scoop: "scoop neck", collar: "shirt and tie", sweater: "jumper", uwu: "uwu",
-    crop: "textured crop", sweep: "side-swept fringe", quiff: "soft quiff", messy: "tousled", curls: "short curls",
-    wavy: "wavy, to the chin", long: "long and straight", waves: "long waves",
-  };
-
   function repaintOwnFace() {
     if (typeof paintUserMarks === "function") paintUserMarks();
     const buddy = document.getElementById("nm-buddy");
@@ -55,7 +46,10 @@
   //: companion alike: `read` gives the style as it is, `write` keeps a
   //: changed one.
   function nameMarkLookPickers(host, prefix, autoLabel, read, write) {
-    for (const [key, label, options] of PROFILE_LOOK_PARTS) {
+    let under = "";
+    for (const [key, label, options, group] of PROFILE_LOOK_PARTS) {
+      if (group !== under) host.appendChild(Object.assign(document.createElement("h4"), { className: "profile-look-group", textContent: group }));
+      under = group;
       const row = document.createElement("label");
       row.className = "profile-look-part";
       const text = document.createElement("span");
@@ -69,10 +63,9 @@
       const none = new Option("None", "none");
       //: A face always has a skin and its hair a colour: no "None" for those.
       select.append(auto);
-      if (key !== "skin" && key !== "hairtone") select.append(none);
+      if (!/tone$|^(skin|kind|costume|build|eyes)$/.test(key)) select.append(none);
       for (const value of options()) {
-        const word = PROFILE_LOOK_WORDS[value] || value.replace(/([a-z])([A-Z])/g, "$1 $2");
-        select.append(new Option(word.charAt(0).toUpperCase() + word.slice(1), value));
+        select.append(new Option(nameMarkPartWord(value), value));
       }
       if (key === "mood") none.textContent = "Plain";
       select.addEventListener("change", () => {
@@ -119,17 +112,23 @@
     const host = document.getElementById("avatar-buddy-parts");
     const input = document.getElementById("avatar-buddy-name");
     if (host && !host.childElementCount) {
-      nameMarkLookPickers(host, "avatar-buddy-look-", "From its name", () => ({ ...nameMarkBuddyCustom().style }), (style) => {
+      const read = () => ({ ...nameMarkBuddyCustom().style });
+      const keep = (style) => {
         nameMarkBuddyKeepCustom({ name: nameMarkBuddyCustom().name, style });
-      });
+        mountBuddyCustom();
+      };
+      nameMarkLookPickers(host, "avatar-buddy-look-", "From its name", read, keep);
+      nameMarkStudio(document.getElementById("avatar-buddy-studio"), { who: "it", seed: () => nameMarkBuddyCustom().name, read, write: keep });
       let typing = 0;
       input?.addEventListener("input", () => {
         clearTimeout(typing);
-        typing = setTimeout(() => nameMarkBuddyKeepCustom({ name: input.value, style: nameMarkBuddyCustom().style }), 300);
+        typing = setTimeout(() => {
+          nameMarkBuddyKeepCustom({ name: input.value, style: nameMarkBuddyCustom().style });
+          nameMarkStudio.sync?.();
+        }, 300);
       });
       document.getElementById("avatar-buddy-shuffle")?.addEventListener("click", () => {
-        const custom = nameMarkBuddyCustom();
-        nameMarkBuddyKeepCustom({ name: custom.name, style: { ...custom.style, variant: ((Number(custom.style.variant) || 0) + 1) % 10000 } });
+        keep(nameMarkShuffled(read()));
       });
     }
     const custom = nameMarkBuddyCustom();
@@ -138,29 +137,26 @@
       const select = document.getElementById(`avatar-buddy-look-${key}`);
       if (select) select.value = custom.style[key] || "";
     }
+    nameMarkStudio.sync?.();
   }
 
   function mountProfileLook() {
     const host = document.getElementById("profile-look-parts");
     if (!host) return;
     if (!host.childElementCount) {
-      nameMarkLookPickers(host, "profile-look-", "From your name", ownNameMarkStyle, (style) => {
+      const keep = (style) => {
         setOwnNameMarkStyle(style);
-        repaintOwnFace();
-        markPrefsDirty();
-      });
-      document.getElementById("profile-look-shuffle")?.addEventListener("click", () => {
-        const style = ownNameMarkStyle();
-        style.variant = ((Number(style.variant) || 0) + 1) % 10000;
-        setOwnNameMarkStyle(style);
-        repaintOwnFace();
-        markPrefsDirty();
-      });
-      document.getElementById("profile-look-reset")?.addEventListener("click", () => {
-        setOwnNameMarkStyle({});
         syncProfileLook();
         repaintOwnFace();
         markPrefsDirty();
+      };
+      nameMarkLookPickers(host, "profile-look-", "From your name", ownNameMarkStyle, keep);
+      nameMarkStudio(document.getElementById("profile-look-studio"), { who: "you", seed: () => userMarkSeed(), read: ownNameMarkStyle, write: keep });
+      document.getElementById("profile-look-shuffle")?.addEventListener("click", () => {
+        keep(nameMarkShuffled(ownNameMarkStyle()));
+      });
+      document.getElementById("profile-look-reset")?.addEventListener("click", () => {
+        keep({});
       });
     }
     syncProfileLook();
@@ -172,6 +168,7 @@
       const select = document.getElementById(`profile-look-${key}`);
       if (select) select.value = style[key] || "";
     }
+    nameMarkStudio.sync?.();
   }
 
   function mountBuddyActivities() {

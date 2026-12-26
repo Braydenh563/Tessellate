@@ -8,6 +8,8 @@
     const { base, beast, body, creature, face, hairColour, line, make, person, reading, shape, spread, style } = ctx;
     // --- the face ---------------------------------------------------------------------
     const head = make("g", { class: "nm-buddy-head" }, body);
+    if (ctx.worn.includes("eyemask")) K.nmArt(ctx, head, K.NM_FACEWEAR.eyemask, ctx.paint);
+    K.nmArt(ctx, head, creature?.facing, ctx.paint);
     const eyeY = creature?.eyesUp ? 10 : 30;
     const eyes = [];
     if (creature?.oneEye || reading.mutant?.eyes === 1) eyes.push([32, eyeY - 1, 1.9]);
@@ -26,6 +28,8 @@
     if (reading.flavours?.includes("scream")) eyeStyle = "wide";
     if (beast?.eyes === "alien") eyeStyle = "alien";
     if (reading.mutant?.googly) eyeStyle = "googly";
+    if (creature?.glow && (!face.eyes || face.eyes === "dot")) eyeStyle = "glow";
+    eyeStyle = K.nmEyeStyle(style, eyeStyle, ctx.passing);
     const eyesG = make("g", { class: "nm-eyes" }, head);
     const blinks = make("g", { class: "nm-blinks" }, eyesG);
     const stroke = (d, parent, width = 1.8, colour = NM_CHAR_INK) =>
@@ -56,6 +60,7 @@
       if (creature?.eyesUp && ["happy", "content", "closed", "squeeze"].includes(s)) white(5.2, 5.2);
       //: On a dark patch (a panda, a sloth) a closed eye is drawn in white.
       const lidInk = beast?.patches ? "#ffffff" : NM_CHAR_INK;
+      if (K.nmEye(ctx, eye, s, [x, y, k], Boolean(beast?.patches) || nmLuma(base) < 0.12)) return;
       if (s === "squeeze") stroke(`M${x + out * 3} ${y - 3} L${x - out * 3} ${y} L${x + out * 3} ${y + 3}`, eye, 2, lidInk);
       else if (s === "happy" || s === "content") stroke(`M${x - 3.6} ${y + 1.2} Q${x} ${y - (s === "content" ? 2 : 3.6)} ${x + 3.6} ${y + 1.2}`, eye, 2, lidInk);
       else if (s === "closed") stroke(`M${x - 3.6} ${y - 0.6} Q${x} ${y + 3} ${x + 3.6} ${y - 0.6}`, eye, 2, lidInk);
@@ -223,7 +228,8 @@
     //: A short beard along the jaw, leaving the mouth clear.
     if (style.accessories?.includes("shortbeard")) make("path", { d: `M10.5 ${my - 7} C10 ${my + 6} 20 ${my + 11} 32 ${my + 11} C44 ${my + 11} 54 ${my + 6} 53.5 ${my - 7} C51 ${my + 1} 46 ${my + 5.5} 41 ${my + 7.5} C37 ${my + 9} 27 ${my + 9} 23 ${my + 7.5} C18 ${my + 5.5} 13 ${my + 1} 10.5 ${my - 7} Z`, fill: hairColour, stroke: hairLine, "stroke-width": LW * 0.7, "stroke-linejoin": "round" }, head);
     if (!mini && (style.accessories?.includes("earrings") || creature?.earrings)) for (const sx of [-1, 1]) make("circle", { cx: 32 + sx * 27, cy: 38, r: 1.6, fill: "#f5c518", stroke: "#8a6d00", "stroke-width": 0.6 }, head);
-    Object.assign(ctx, { my });
+    ctx.my = my;
+    K.nmFaceParts(ctx);
   }
 
   //: One layer of `drawCharacter`: reads what the layers before it made from `ctx`, hands on what the layers after it use.
@@ -275,7 +281,7 @@
     const top = make("g", { class: "nmc-top" }, body);
     const props = worn;
     const eyewear = props.find((p) => NAME_MARK_EYEWEAR_KINDS.includes(p)) || (eyeStyle === "shades" ? "shades" : null);
-    if (eyewear && eyes.length === 2) {
+    if (eyewear && eyes.length === 2 && !K.nmFacewear(ctx, eyewear)) {
       const [lx, ly] = eyes[0];
       const [rx2] = eyes[1];
       const rim = { glasses: "#2b2a33", squareglasses: "#2b2a33", monocle: "#b8860b", goggles: "#6b4a2f", threed: "#f5f4ef", starglasses: "#e36fa6", heartglasses: "#e8364f", visor: "#3fd0e0", shades: "#1c1b22" }[eyewear] || "#2b2a33";
@@ -328,6 +334,7 @@
   function drawCharacterHats(ctx) {
     const { LW, back, base, beast, creature, line, lock, make, outlined, pair, props, shape, star, stroke, style, top, worn } = ctx;
     const headwear = props.find((p) => NAME_MARK_HAT_KINDS.includes(p) || ["halo", "horns", "antenna", "headphones", "helmet"].includes(p));
+    if (creature?.crest && !(creature.capped && headwear)) K.nmArt(ctx, top, creature.crest, ctx.paint);
     const gold = "#f5c518";
     const goldLine = "#9a7300";
     if (props.includes("halo")) make("ellipse", { cx: 32, cy: -6, rx: 14, ry: 3.6, fill: "none", stroke: gold, "stroke-width": 2.4 }, top);
@@ -359,7 +366,7 @@
     if (worn.includes("hood")) {
       //: A hood: its shell behind the head (drawn into the back layer, so it
       //: covers long hair), its rim in front over the hair's edge.
-      const hood = pair.cloth[((style.outfitColour || 0) + 1) % pair.cloth.length];
+      const hood = ctx.paint.h;
       const hoodLine = nmLineFor(hood);
       back.appendChild(make("path", { d: "M-1 38 C-3 10 14 -5 32 -5 C50 -5 67 10 65 38 C64 47 58 53 52 55 L12 55 C6 53 0 47 -1 38 Z", fill: nmMix(hood, "#000000", 0.12), stroke: hoodLine, "stroke-width": LW, "stroke-linejoin": "round" }));
       make("path", { class: "nm-hat", d: "M3 46 C-1 14 14 -1 32 -1 C50 -1 65 14 61 46", fill: "none", stroke: hoodLine, "stroke-width": 5 + LW * 2, "stroke-linecap": "round" }, top);
@@ -368,10 +375,12 @@
     if (creature?.gnomeHat || headwear) {
       const kind = creature?.gnomeHat ? "gnome" : headwear;
       const hat = make("g", { class: "nm-hat" }, top);
-      const hatColour = pair.cloth[((style.outfitColour || 0) + 1) % pair.cloth.length];
+      const hatColour = ctx.paint.h;
       const hatLine = nmLineFor(hatColour);
       const fill = (d, colour = hatColour, lineColour = hatLine) => make("path", { d, fill: colour, stroke: lineColour, "stroke-width": LW, "stroke-linejoin": "round" }, hat);
-      if (kind === "hat") {
+      if (K.nmHat(ctx, kind, hat)) {
+        // Drawn from its rows (avatars-parts.js).
+      } else if (kind === "hat") {
         fill("M18 8 C24 -4 30 -18 40 -22 C36 -12 44 -2 48 8 Z", "#5b4bb5", "#2d2366");
         make("ellipse", { cx: 32, cy: 8, rx: 24, ry: 4.4, fill: "#5b4bb5", stroke: "#2d2366", "stroke-width": LW }, hat);
         star(31, -2, 2.4, gold, hat);

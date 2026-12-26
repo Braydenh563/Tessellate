@@ -1,0 +1,184 @@
+// avatars-wear.js: how the picked parts of a generated character are put on: colours, sleeves, legs, shoes, garments, eyes and kinds
+// L-general-8500. The drawing layers (avatars-draw*.js) call these where the part belongs; the art itself is in avatars-parts.js.
+(() => {
+  const K = window.AvatarKit;
+  const { NM_BACK, NM_BEARDS, NM_BOTTOMS, NM_EAR_THINGS, NM_EYE_TONES, NM_FACEWEAR, NM_HATS, NM_MARKS, NM_NECK, NM_SHOES, NM_TONES, NM_WEAR, nmArt } = K;
+  //: The sleeves today's clothes have when a costume or a new Shuffle dresses the figure; picked alone they stay as they always were, bare.
+  const SLEEVES_KNOWN = { tee: "short", hoodie: "long", scoop: "short", collar: "long", sweater: "long", blazer: "long", suit: "long", dress: "short" };
+  const apart = (one, two) => [1, 3, 5].reduce((sum, i) => sum + Math.abs(parseInt(one.slice(i, i + 2), 16) - parseInt(two.slice(i, i + 2), 16)), 0) > 90;
+
+  //: One figure's colours: the garment `a` and the colour beside it `b`, the hat `h`, the neck `n`, the back `k`, the legs, and what it holds.
+  function nmPalette(ctx) {
+    const { base, line, pair, style } = ctx;
+    const tone = (key) => NM_TONES[style[key]] || null;
+    const outfit = !ctx.beast || (ctx.reading.wears && ctx.reading.clad) ? style.outfit : null;
+    const wear = NM_WEAR[outfit];
+    const turn = style.outfitColour || 0;
+    const a = tone("outfittone") || wear?.cloth || (outfit === "suit" ? "#33323a" : pair.cloth[(turn + ((outfit || "").length & 1)) % pair.cloth.length]);
+    const other = pair.cloth.find((cloth) => cloth !== a) || pair.cloth[0];
+    const beside = (hex) => (apart(a, hex) ? hex : K.nmLuma(a) > 0.4 ? NM_TONES.charcoal : NM_TONES.cream);
+    const extra = tone("extratone");
+    const b = beside(extra || (style.outfittone ? tone("bottomtone") || NM_TONES.cream : other));
+    ctx.wear = wear;
+    ctx.outfit = outfit;
+    ctx.paint = {
+      base, line, a, b, h: tone("hattone") || pair.cloth[(turn + 1) % pair.cloth.length], n: extra || b, k: extra || b,
+      legs: tone("bottomtone") || NM_TONES[wear?.legs] || (wear?.legs ? a : NM_TONES.charcoal), tie: pair.cloth[0], hg: pair.body, a2: extra || pair.cloth[0], h2: extra || pair.cloth[1], gl: extra || "#6fd3f5",
+    };
+  }
+
+  // --- arms --------------------------------------------------------------------
+  //: The first `t` of a two- or three-point curve, as a path: a sleeve is the arm's own line, cut short.
+  function cut(points, t) {
+    const mid = (p, q) => [p[0] + (q[0] - p[0]) * t, p[1] + (q[1] - p[1]) * t];
+    const kept = [points[0]];
+    for (let row = points; row.length > 1; kept.push(row[0])) row = row.slice(1).map((p, i) => mid(row[i], p));
+    return `M${kept[0].join(" ")} ${kept.length === 3 ? "Q" : "C"}${kept.slice(1).map((p) => p.join(" ")).join(" ")}`;
+  }
+  const sleeveOf = ({ outfit, reading, style, wear }) => style.sleeves || wear?.sleeve || (reading.wears && SLEEVES_KNOWN[outfit]) || "none";
+
+  function nmSleeve(ctx, arm, points) {
+    const kind = sleeveOf(ctx);
+    if (kind === "none" || !ctx.outfit) return;
+    const { LW, make, paint, wear } = ctx;
+    const colour = K.nmPaint(wear?.arms || (kind === "plate" ? "steel" : "a"), paint);
+    const long = kind === "long" || kind === "wide";
+    const [t, width] = [long ? 0.78 : 0.5, kind === "wide" ? 9.6 : 7.2];
+    const line = K.nmLineFor(colour);
+    const [x, y] = points[0];
+    const run = (ink, wide, end) => {
+      make("circle", { cx: x, cy: y, r: wide / 2, fill: ink }, arm);
+      make("path", { d: cut(points, end), fill: "none", stroke: ink, "stroke-width": wide }, arm);
+    };
+    run(line, width + LW * 2, t + LW / 14);
+    run(colour, width, t);
+  }
+
+  // --- legs and feet ----------------------------------------------------------------
+  function nmLegwear(ctx, leg, x, side) {
+    const { paint, shape, style, wear } = ctx;
+    const bottoms = NM_BOTTOMS[style.bottoms] || (wear?.legs && !style.bottoms ? NM_BOTTOMS.trousers : null);
+    if (bottoms?.leg) {
+      const w = bottoms.slim ? 3.9 : 4.6;
+      shape("path", { d: `M${x - w} 65 L${x - w} ${bottoms.leg} L${x + w} ${bottoms.leg} L${x + w} 65 Z`, fill: paint.legs }, leg);
+    }
+    const shoes = NM_SHOES[style.shoes];
+    if (shoes) nmArt(ctx, leg, side === "l" ? shoes : shoes.map(([d, ...rest]) => [`@${d}`, ...rest]), paint);
+    return Boolean(shoes);
+  }
+
+  //: The trousers' waist and the skirts, over the garment's foot.
+  function nmBottoms(ctx, clip, torso) {
+    const { LW, make, paint, style, wear } = ctx;
+    const legs = paint.legs;
+    const bottoms = NM_BOTTOMS[style.bottoms] || (wear?.legs && wear.legs !== "a" && !style.bottoms ? NM_BOTTOMS.trousers : null);
+    if (!bottoms || wear?.long) return;
+    if (bottoms.leg) make("path", { d: "M0 69.5 C12 72 52 72 64 69.5 L64 92 L0 92 Z", fill: legs, stroke: K.nmLineFor(legs), "stroke-width": LW }, clip);
+    else nmArt(ctx, torso, [[bottoms.skirt, "s"], ...bottoms.hang.map(([d, fill, stroke, width]) => [d, fill, stroke.replace("b", "s"), width])], { ...paint, s: legs });
+  }
+
+  //: A new garment, over the plain fill the old ones share.
+  function nmGarment(ctx, clip, torso) {
+    const { paint, wear } = ctx;
+    if (wear) nmArt(ctx, clip, wear.rows, paint);
+    nmBottoms(ctx, clip, torso);
+    if (wear?.skirt) nmArt(ctx, torso, [[wear.skirt, "a"]], paint);
+    if (wear?.hang) nmArt(ctx, torso, wear.hang, paint);
+  }
+
+  function nmNeckAndBack(ctx, torso) {
+    nmArt(ctx, torso, NM_BACK[ctx.style.back]?.front, ctx.paint);
+    nmArt(ctx, torso, NM_NECK[ctx.style.neck], ctx.paint);
+  }
+
+  // --- the face ----------------------------------------------------------------------
+  const SHUT = ["happy", "content", "closed", "squeeze"];
+  //: The eyes it was given: a picked shape wins over the mood's own, except in a passing expression; a picked colour opens shut eyes.
+  function nmEyeStyle(style, wanted, passing) {
+    if (passing) return wanted;
+    return style.eyePick || (style.eyetone && SHUT.includes(wanted) ? "sparkle" : wanted);
+  }
+
+  //: The shapes and colours the first eyes did not have. Answers false for a shape it leaves to them.
+  function nmEye(ctx, eye, s, [x, y, k], dark) {
+    const { base, line, make, paint } = ctx;
+    const tone = NM_EYE_TONES[ctx.style.eyetone];
+    const dot = (cx, cy, r, fill, ry = r) => make("ellipse", { cx, cy, rx: r * k, ry: ry * k, fill }, eye);
+    const ink = K.NM_CHAR_INK;
+    if (s === "glow") {
+      const glow = ctx.creature.glow;
+      make("rect", { x: x - 3.4, y: y - 4, width: 6.8, height: 8, rx: 2.6, fill: glow, stroke: K.nmMix(glow, "#000000", 0.45), "stroke-width": 0.8 }, eye);
+      make("path", { d: `M${x - 1.4} ${y - 2} L${x + 0.6} ${y - 2}`, stroke: "#ffffff", "stroke-width": 1.4, "stroke-linecap": "round" }, eye);
+      return true;
+    }
+    if (s === "button") {
+      dot(x, y, 2.9, dark ? "#ffffff" : ink);
+      return true;
+    }
+    const iris = tone || NM_EYE_TONES.brown;
+    if (s === "almond" || s === "cat") {
+      const out = x < 32 ? -1 : 1;
+      make("path", { d: `M${x + out * 5.6} ${y - 1.8} C${x + out * 3} ${y - 5.4} ${x - out * 2.6} ${y - 4.8} ${x - out * 5} ${y + 1.2} C${x - out * 2} ${y + 4.4} ${x + out * 3.4} ${y + 4.4} ${x + out * 5.6} ${y - 1.8} Z`, fill: s === "cat" ? K.nmMix(iris, "#ffffff", 0.25) : "#ffffff", stroke: dark ? line : ink, "stroke-width": 1.2, "stroke-linejoin": "round" }, eye);
+      if (s === "almond") dot(x, y - 0.1, 3, iris, 3.5);
+      dot(x, y - 0.1, s === "cat" ? 1.2 : 1.7, ink, s === "cat" ? 3.5 : 2);
+      dot(x + 1.1, y - 1.6, 0.95, "#ffffff");
+      return true;
+    }
+    if (tone && s === "mismatch") {
+      make("ellipse", { cx: x, cy: y, rx: 4.7 * k, ry: 5.2 * k, fill: "#ffffff", stroke: line, "stroke-width": 0.9 }, eye);
+      dot(x, y + 0.4, 3.1, iris, 3.5);
+      dot(x, y + 0.5, 1.8, ink, 2.1);
+      dot(x + 1.2, y - 1.1, 1, "#ffffff");
+      return true;
+    }
+    if (tone && ["round", "sparkle", "glossy", "wide", "dot"].includes(s)) {
+      const big = s !== "round" && s !== "dot";
+      const [rx, ry] = big ? [3.9, 4.8] : [3.4, 4.2];
+      if (dark) make("ellipse", { cx: x, cy: y + 0.4, rx: (rx + 1.4) * k, ry: (ry + 1.2) * k, fill: "#ffffff" }, eye);
+      dot(x, y + 0.4, rx, K.nmMix(tone, ink, 0.5), ry);
+      dot(x, y + 0.9, rx - 0.9, tone, ry - 1);
+      dot(x, y + 0.3, rx * 0.46, ink, ry * 0.46);
+      dot(x, y + ry * 0.66, rx * 0.5, K.nmMix(tone, "#ffffff", 0.45), ry * 0.2);
+      dot(x + rx * 0.34, y - ry * 0.34, big ? 1.6 : 1.3, "#ffffff");
+      dot(x - rx * 0.42, y + ry * 0.42, 0.65, "#ffffff");
+      return true;
+    }
+    return false;
+  }
+
+  function nmFaceParts(ctx) {
+    const { creature, head, mini, paint, person, style } = ctx;
+    if (creature?.noseArt) nmArt(ctx, head, creature.noseArt, paint);
+    if (Array.isArray(NM_BEARDS[style.beard])) nmArt(ctx, head, NM_BEARDS[style.beard], paint);
+    if (mini) return;
+    if (Array.isArray(NM_MARKS[style.marks])) nmArt(ctx, head, NM_MARKS[style.marks], paint);
+    if (person) nmArt(ctx, head, NM_EAR_THINGS[style.ears], paint);
+  }
+
+  //: Glasses and masks of the new kinds, moving with the face like the old ones. A mask goes under the eyes, so `drawCharacterEyes` asks for it.
+  function nmFacewear(ctx, kind) {
+    const rows = NM_FACEWEAR[kind];
+    if (!rows) return false;
+    if (kind !== "eyemask") nmArt(ctx, ctx.make("g", { class: "nm-eyewear" }, ctx.head), rows, ctx.paint);
+    return true;
+  }
+
+  function nmHat(ctx, kind, hat) {
+    const art = NM_HATS[kind];
+    if (!art) return false;
+    if (art.behind) nmArt(ctx, ctx.back, art.behind, ctx.paint);
+    if (art.falls) nmArt(ctx, ctx.full ? ctx.top : hat, art.falls, ctx.paint);
+    nmArt(ctx, hat, art.rows, ctx.paint);
+    return true;
+  }
+
+  //: A kind with no legs of its own stands on its foot: a snowman's base, a cloud's.
+  function nmBase(ctx) {
+    const { base, body, make, shape } = ctx;
+    const foot = make("g", { class: "nmb-leg nmb-leg-l nmb-leg-r", "data-pivot": "32 66" }, body);
+    if (ctx.creature.wool) for (const [x, r] of [[14, 8], [50, 8], [24, 9.5], [40, 9.5]]) shape("circle", { cx: x, cy: 80, r, fill: base }, foot);
+    else shape("ellipse", { cx: 32, cy: 78, rx: 24, ry: 12, fill: base }, foot);
+  }
+
+  Object.assign(K, { nmBase, nmEye, nmEyeStyle, nmFaceParts, nmFacewear, nmGarment, nmHat, nmLegwear, nmNeckAndBack, nmPalette, nmSleeve });
+})();

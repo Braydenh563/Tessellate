@@ -186,9 +186,10 @@
     intensifiers: "overly very extremely super ultra really totally too so mega incredibly absurdly wildly insanely ridiculously deeply utterly perpetually chronically hella terribly awfully massively most",
   };
 
-  function nameMood(name) {
+  //: `plain` reads the words alone, with nothing the person picked: what a new Shuffle asks so it leaves alone what the name said.
+  function nameMood(name, { plain = false } = {}) {
     const raw = String(name || "").trim();
-    const own = nameMarkOwnFor(raw);
+    const own = plain ? null : K.nameMarkDressed(nameMarkOwnFor(raw), raw);
     const variant = Number(own?.variant) || 0;
     const result = {
       mood: null, intense: false, animal: null, props: [], flavours: [], hand: null, limbs: null, mutant: null,
@@ -660,20 +661,21 @@
       if (skin && skin !== "none") result.style.skin = skin;
       const tone = pick(own.hairtone, NAME_MARK_HAIR_TONE_KINDS);
       if (tone && tone !== "none") result.style.hairTone = tone;
-      const outfit = pick(own.outfit, ["tee", "hoodie", "scoop", "collar", "sweater", "blazer", "suit", "dress"]);
+      const outfit = pick(own.outfit, K.NM_OUTFIT_KINDS);
       if (outfit) result.style.outfit = outfit === "none" ? null : outfit;
-      for (const [key, kinds, slot] of [["hat", NAME_MARK_HAT_KINDS, NAME_MARK_HEAD_KINDS], ["eyewear", NAME_MARK_EYEWEAR_KINDS, NAME_MARK_FACE_KINDS]]) {
+      for (const [key, kinds, slot] of [["hat", NAME_MARK_HAT_KINDS.concat(K.NM_HATS_KNOWN), NAME_MARK_HEAD_KINDS], ["eyewear", NAME_MARK_EYEWEAR_KINDS.concat(K.NM_FACEWEAR_KNOWN), NAME_MARK_FACE_KINDS]]) {
         const chosen = pick(own[key], kinds);
         if (!chosen) continue;
         result.props = result.props.filter((prop) => !slot.includes(prop));
         result.style.accessories = result.style.accessories.filter((one) => !slot.includes(one));
         if (chosen !== "none") result.props.push(chosen);
       }
-      const hand = pick(own.hand, Object.keys(NAME_MOOD_LEXICON.hands));
+      const hand = pick(own.hand, K.nmHandKinds());
       if (hand) result.hand = hand === "none" ? null : hand;
+      K.nameMarkWear(result, own);
     }
     return result;
   }
-  Object.assign(K, { NAME_MOOD_LEXICON, nameMood });
+  Object.assign(K, { NAME_MOOD_LEXICON, nameMood, nmHandKinds: () => Object.keys(NAME_MOOD_LEXICON.hands).concat(Object.keys(K.NM_HELD)) });
   Object.assign(window, { nameMood });
 })();

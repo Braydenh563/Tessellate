@@ -67,15 +67,23 @@ function paint({ sheet, people }) {
       const row = add("div", "r", root);
       for (let i = 0; i < 14; i += 1) cell(row, styled(make ? make({}, r * 14 + i + 1) : { variant: r * 14 + i + 1 }, 100, "figure"));
     }
+  } else if (sheet === "costumes" || sheet === "kinds") {
+    const part = sheet === "costumes" ? "costume" : "kind";
+    const values = K.NM_NEW_PARTS ? K.NM_NEW_PARTS[part]() : [];
+    for (const [w, mode] of [[118, "figure"], [40, "mark"], [24, "mini"]]) {
+      const row = add("div", w > 100 ? "r wide" : "r", root);
+      values.forEach((value, i) => cell(row, styled({ [part]: value }, w, mode, people[i % 12]), w > 100 ? value : ""));
+    }
   } else {
     const base = { look: "neutral", mood: "happy", hair: "none", hat: "none", eyewear: "none", hand: "none", outfit: "tee", skin: "peach", hairtone: "brown" };
     for (const [key, label, options] of PROFILE_LOOK_PARTS) {
+      if (["kind", "costume"].includes(key)) continue;
       if (["look", "mood"].includes(key) !== (sheet === "faces")) continue;
       add("h3", "", root, label);
       const row = add("div", "r", root);
-      for (const value of options()) cell(row, styled({ ...base, [key]: value, ...(key === "hairtone" ? { hair: "crop" } : {}) }, 74, "figure"), value);
+      for (const value of options()) cell(row, styled({ ...base, [key]: value, ...(({ hairtone: { hair: "crop" }, hattone: { hat: "bucket" }, bottomtone: { bottoms: "trousers" }, extratone: { neck: "scarf" }, eyetone: { eyes: "round" } })[key] || {}) }, 74, "figure"), value);
       const small = add("div", "r", root);
-      for (const value of options()) cell(small, styled({ ...base, [key]: value, ...(key === "hairtone" ? { hair: "crop" } : {}) }, 24, "mini"));
+      for (const value of options()) cell(small, styled({ ...base, [key]: value, ...(({ hairtone: { hair: "crop" }, hattone: { hat: "bucket" }, bottomtone: { bottoms: "trousers" }, extratone: { neck: "scarf" }, eyetone: { eyes: "round" } })[key] || {}) }, 24, "mini"));
     }
   }
 }
@@ -88,12 +96,13 @@ function paint({ sheet, people }) {
   const browser = await chromium.launch();
   await Promise.all([["light", "#fbfaf7", "#33302b"], ["dark", "#15151b", "#d9d6cf"]].map(async ([theme, paper, ink]) => {
     const page = await browser.newPage({ viewport: { width: 1640, height: 900 }, deviceScaleFactor: Number(process.env.SCALE || 1) });
+    page.on("pageerror", (e) => console.error(e.message));
     await page.setContent(`<!doctype html><html data-theme="${theme}"><head></head><body></body></html>`);
     await page.addStyleTag({ content: css });
-    await page.addStyleTag({ content: `body{margin:0;padding:12px;background:${paper}!important;color:${ink};font:11px system-ui}.r{display:flex;flex-wrap:wrap;gap:10px;margin:8px 0;align-items:end}.c{display:flex;flex-direction:column;align-items:center;gap:2px}h3{margin:8px 0 0}*,*::before,*::after{animation:none!important;transition:none!important}.nmp,.nmb-hold{display:none}` });
+    await page.addStyleTag({ content: `body{margin:0;padding:12px;background:${paper}!important;color:${ink};font:11px system-ui}.r{display:flex;flex-wrap:wrap;gap:10px;margin:8px 0;align-items:end}.r.wide{gap:34px 26px;margin-top:30px}.c{display:flex;flex-direction:column;align-items:center;gap:2px}h3{margin:8px 0 0}*,*::before,*::after{animation:none!important;transition:none!important}.nmp,.nmb-hold{display:none}` });
     await page.addScriptTag({ content: STUBS });
     for (const code of js) await page.addScriptTag({ content: code });
-    for (const sheet of ["people", "faces", "parts", "shuffle", "atlas"].filter((s) => !ONLY.length || ONLY.includes(s))) {
+    for (const sheet of ["people", "faces", "parts", "shuffle", "costumes", "kinds", "atlas"].filter((s) => !ONLY.length || ONLY.includes(s))) {
       await page.evaluate(paint, { sheet, people: PEOPLE });
       const file = path.join(OUT, `${sheet}-${REF ? "now" : "proposed"}-${theme}.png`);
       await page.screenshot({ path: file, fullPage: true });

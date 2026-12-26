@@ -171,6 +171,7 @@
     if (!style || typeof style !== "object") return out;
     const variant = Number(style.variant);
     if (Number.isFinite(variant) && variant > 0) out.variant = Math.floor(variant) % 10000;
+    if (style.set === "fresh") out.set = "fresh";
     let parts;
     try {
       parts = PROFILE_LOOK_PARTS;
@@ -192,8 +193,20 @@
     return nameMarkStyleClean(nameMarkOwn ?? ((typeof prefsCache !== "undefined" && prefsCache?.avatar_style) || {}));
   }
 
+  //: A style tried on for one drawing (a gallery tile, the builder's preview), whoever the name is.
+  let nameMarkTried = null;
+  function nameMarkTryOn(style, draw) {
+    nameMarkTried = nameMarkStyleClean(style);
+    try {
+      return draw();
+    } finally {
+      nameMarkTried = null;
+    }
+  }
+
   function nameMarkOwnFor(name) {
     const lower = String(name || "").trim().toLowerCase();
+    if (nameMarkTried) return { ...nameMarkTried };
     if (typeof userMarkSeed === "function") {
       const own = String(userMarkSeed() || "").trim().toLowerCase();
       if (own && lower === own) return ownNameMarkStyle();
@@ -417,7 +430,7 @@
     const creatureWord = mutant
       ? mutant.eyes === 1 ? "cyclops" : mutant.eyes === 3 ? "three-eyed critter" : "critter"
       : "face";
-    const words = [reading.intense && mood ? "very" : "", mood, reading.animal || creatureWord].filter(Boolean);
+    const words = [reading.intense && mood ? "very" : "", mood, (reading.animal && K.nmWord(reading.animal)) || creatureWord].filter(Boolean);
     const props = reading.props.map((prop) => NAME_MARK_PROP_WORDS[prop]).filter(Boolean);
     const tail = props.length ? ` with ${props.join(" and ")}` : "";
     const doing = { wink: "winking", scream: "screaming", doomed: "sweating", blush: "blushing" };
@@ -425,8 +438,10 @@
     const also = flavours.length
       ? `, ${flavours.length > 1 ? `${flavours.slice(0, -1).join(", ")} and ${flavours.at(-1)}` : flavours[0]}`
       : "";
-    const hand = reading.hand ? `, ${NAME_MARK_HAND_WORDS[reading.hand]}` : "";
-    const text = `${words.join(" ")}${tail}${also}${hand}`;
+    const held = reading.hand && K.nmWord(reading.hand);
+    const hand = held ? `, ${NAME_MARK_HAND_WORDS[reading.hand] || `with ${held === "cards" ? "" : /^[aeiou]/.test(held) ? "an " : "a "}${held}`}` : "";
+    const dressed = reading.costume ? `, dressed as ${K.nmWord(reading.costume)}` : "";
+    const text = `${words.join(" ")}${tail}${dressed}${also}${hand}`;
     return text.charAt(0).toUpperCase() + text.slice(1);
   }
 
@@ -543,6 +558,6 @@
     face.removeAttribute("aria-hidden");
     face.setAttribute("aria-label", `${face.dataset.nmSeed || "Atlas"}: open the large view`);
   }
-  Object.assign(K, { NAME_MARK_CREATURES, NAME_MARK_EYEWEAR_KINDS, NAME_MARK_FACES, NAME_MARK_FACE_KINDS, NAME_MARK_FOODS, NAME_MARK_HAIR_ALIASES, NAME_MARK_HAIR_KINDS, NAME_MARK_HAIR_TONE_KINDS, NAME_MARK_HAT_KINDS, NAME_MARK_HEAD_KINDS, NAME_MARK_MOOD_GROUNDS, NAME_MARK_SKIN_KINDS, NMB_CURVE, nameMarkBuddyCustom, nameMarkLean, nameMarkLookLean, nameMarkOnScreen, nameMarkOwnFor, nameMarkSlot, nameMarkTitle, ownNameMarkStyle, watchNameMark });
+  Object.assign(K, { NAME_MARK_CREATURES, NAME_MARK_EYEWEAR_KINDS, NAME_MARK_FACES, NAME_MARK_FACE_KINDS, NAME_MARK_FOODS, NAME_MARK_HAIR_ALIASES, NAME_MARK_HAIR_KINDS, NAME_MARK_HAIR_TONE_KINDS, NAME_MARK_HAT_KINDS, NAME_MARK_HEAD_KINDS, NAME_MARK_MOOD_GROUNDS, NAME_MARK_SKIN_KINDS, NMB_CURVE, nameMarkBuddyCustom, nameMarkLean, nameMarkLookLean, nameMarkOnScreen, nameMarkOwnFor, nameMarkSlot, nameMarkTryOn, nameMarkTitle, ownNameMarkStyle, watchNameMark });
   Object.assign(window, { NMB_CURVE, nameMarkBuddyCustom, nameMarkBuddyCustomReset, nameMarkNextSerial, nameMarkOwnFor, nameMarkTitle, ownNameMarkStyle, setOwnNameMarkStyle, watchNameMark });
 })();

@@ -38,13 +38,14 @@
       const arms = [["l", "M13.5 56 Q9 61 7.5 67"], ["r", "M50.5 56 Q55 61 56.5 67"]];
       for (const [side, d] of arms) {
         const arm = outlined(d, armColour, 6, body, { class: `nmb-arm nmb-arm-${side}`, "data-pivot": side === "l" ? "13.5 56" : "50.5 56" });
+        K.nmSleeve(ctx, arm, side === "l" ? [[13.5, 56], [9, 61], [7.5, 67]] : [[50.5, 56], [55, 61], [56.5, 67]]);
         if (cuff) {
           const [ax, ay, bx, by] = side === "l" ? [5, 61.9, 12.4, 65.1] : [59, 61.9, 51.6, 65.1];
           make("path", { d: `M${ax} ${ay} L${bx} ${by}`, stroke: cuff.fill, "stroke-width": 3.6 }, arm);
           for (const o of [-1.5, 1.5]) make("path", { d: `M${ax} ${ay + o} L${bx} ${by + o}`, stroke: cuff.line, "stroke-width": 0.7 }, arm);
         }
         if (claw) shape("path", { d: side === "l" ? "M7.5 67 L2 70 L6 72 L3 75 L10 72 Z" : "M56.5 67 L62 70 L58 72 L61 75 L54 72 Z", fill: nmMix(base, "#000000", 0.1) }, arm);
-        if (side === "r" && reading.hand) nameCharacterHeld(reading.hand, arm, { make, shape, stroke, outlined, star, heart, base, line });
+        if (side === "r" && reading.hand) nameCharacterHeld(reading.hand, arm, { make, shape, stroke, outlined, star, heart, base, line, ctx });
         //: The hand slots: a bell and a lantern held up in the right hand,
         //: the unplugged cable in the left.
         if (side === "r") {
@@ -96,7 +97,7 @@
     if (!full && !mini && reading.hand) {
       const hand = make("g", { class: "nmc-mark-hand", transform: "translate(4 -6) scale(0.82)" }, svg);
       outlined("M61 82 Q59 74 56.5 67", base, 6, hand);
-      nameCharacterHeld(reading.hand, hand, { make, shape, stroke, outlined, star, heart, base, line });
+      nameCharacterHeld(reading.hand, hand, { make, shape, stroke, outlined, star, heart, base, line, ctx });
     }
     svg.dataset.nmChar = "1";
     //: What it holds, so a pose that needs both hands (hanging) can keep the
@@ -240,7 +241,8 @@
         if (kind === "peace") shape("ellipse", { cx: hx - 2.2, cy: hy - 4.6, rx: 1.8, ry: 4.6, fill: t.base, transform: `rotate(-22 ${hx - 2.2} ${hy - 4.6})` }, g);
         break;
       default:
-        heart(hx + 2, hy - 4, 2.6, "#e8364f", g);
+        if (K.NM_HELD[kind]) K.nmArt(t.ctx, make("g", { transform: `translate(${hx} ${hy})` }, g), K.NM_HELD[kind], t.ctx.paint);
+        else heart(hx + 2, hy - 4, 2.6, "#e8364f", g);
     }
   }
 
