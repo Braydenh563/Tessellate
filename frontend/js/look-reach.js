@@ -1,6 +1,6 @@
 // look-reach.js: the page material (Settings, Appearance, Page material). Lazy (lazy-entries.js `lookReach`, and with
-// Settings): one tiny tile, a mask over the look's ink on the page ground, behind every card. Nothing moves, so it is
-// painted once. The chosen rule is kept in `materialCss`, which theme-boot.js adopts before first paint.
+// Settings): one tiny tile, a mask over the look's ink, laid over the page and its cards and under every bar, panel and
+// window. Only behind the cards it was seen in the 10px between them. Nothing moves, so it is painted once. The chosen rule is kept in `materialCss`, which theme-boot.js adopts before first paint.
 (() => {
   //: mulberry32: the same specks every time, so the tile is one picture and not a new one each load.
   let seed = 7;
@@ -33,11 +33,11 @@
   //: [tile side in px, strength, marks]. The strength times the marks' share of the tile stays near 0.2%, which moves
   //: no text's contrast by 0.1 (tests/test_page_material_9050.py).
   const MATERIALS = {
-    grain: () => [64, 0.035, scatter(230, 64, 1, 1)],
-    linen: () => [8, 0.025, rect(0, 1, 3, 1) + rect(5, 4, 1, 3)],
-    dots: () => [20, 0.22, "<circle cx='10' cy='10' r='1.1'/>"],
-    grid: () => [32, 0.035, rect(0, 0, 32, 1) + rect(0, 1, 1, 31)],
-    contours: () => [320, 0.05, contours(320)],
+    grain: () => [64, 0.07, scatter(230, 64, 1, 1)],
+    linen: () => [8, 0.04, rect(0, 1, 3, 1) + rect(5, 4, 1, 3)],
+    dots: () => [20, 0.14, "<circle cx='10' cy='10' r='1.1'/>"],
+    grid: () => [32, 0.05, rect(0, 0, 32, 1) + rect(0, 1, 1, 31)],
+    contours: () => [320, 0.07, contours(320)],
   };
   const svgMask = (width, height, marks) => {
     const svg = `<svg xmlns='http://www.w3.org/2000/svg' width='${width}' height='${height}'>${marks}</svg>`;
@@ -52,13 +52,12 @@
     }
     return made[name];
   };
-  //: The page only, never a card; off in high contrast, under clear glass (words would sit on it through a card),
-  //: in forced colours and on paper.
+  //: Off in high contrast, under clear glass, in forced colours and on paper. The graph keeps its own ground.
   const css = (name) => {
     if (!MATERIALS[name]) return "";
     const { strength, mask } = tile(name);
-    const page = ':root:not([data-contrast="on"]):not([data-glass-clear="on"]) body::before';
-    const box = 'content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none; background: var(--ink)';
+    const page = ':root:not([data-contrast="on"]):not([data-glass-clear="on"]) body:not([data-tab="graph"])::before';
+    const box = 'content: ""; position: fixed; inset: 0; z-index: calc(var(--layer-dock) - 1); pointer-events: none; background: var(--ink)';
     return `@media screen and (forced-colors: none) {${page} { ${box}; opacity: ${strength}; -webkit-mask: ${mask}; mask: ${mask}; }}`;
   };
   //: Each row of the select shows its own tile, stronger, so it is seen before it is chosen. Contours' tile is far wider

@@ -38,12 +38,6 @@ const MOTION = {
     if (sheet) sheet.media = MOTION.cause || root.dataset.uiMotion === "off" ? "all" : "not all";
     return root.dataset.motion;
   },
-  //: Page material's rule as last worn, laid before the first paint (look-reach.js writes it, then empties this sheet).
-  lay(css) {
-    if (!css) return;
-    (LOOK.cloth = new CSSStyleSheet()).replaceSync(css);
-    document.adoptedStyleSheets = [...document.adoptedStyleSheets, LOOK.cloth];
-  },
 };
 //: Every script asks this, never `matchMedia`; false until a page has booted.
 function reducedMotionWanted() {
@@ -79,6 +73,12 @@ MOTION.query.addEventListener?.("change", () => {
 const LOOK = {
   sheet: null,
   text: null,
+  //: Page material's rule as last worn, laid before the first paint (look-reach.js writes it, then empties this sheet).
+  lay(css) {
+    if (!css) return;
+    (LOOK.cloth = new CSSStyleSheet()).replaceSync(css);
+    document.adoptedStyleSheets = [...document.adoptedStyleSheets, LOOK.cloth];
+  },
   //: The flat looks' themes, spread into the table below.
   themes: {
     fjord: { palette: "fjord", glass: "off", radius: "10" },

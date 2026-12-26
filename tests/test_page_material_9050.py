@@ -67,7 +67,7 @@ def _share(rule: str) -> float:
 
 
 def test_five_materials_and_none_draws_nothing(rules):
-    assert all("body::before" in rules[n] and "var(--ink)" in rules[n] for n in NAMES)
+    assert all("::before" in rules[n] and "var(--ink)" in rules[n] for n in NAMES)
     assert _run('console.log(JSON.stringify(LOOK.materialCss("none")));') == ""
 
 
@@ -94,7 +94,7 @@ def test_it_is_off_in_high_contrast_clear_glass_and_forced_colours(rules):
     for rule in rules.values():
         assert ':not([data-contrast="on"])' in rule and ':not([data-glass-clear="on"])' in rule
         assert rule.startswith("@media screen and (forced-colors: none)")
-        assert "pointer-events: none" in rule and "z-index: -1" in rule
+        assert "pointer-events: none" in rule and "z-index: calc(var(--layer-dock) - 1)" in rule
         assert "animation" not in rule and "transition" not in rule
 
 
@@ -112,7 +112,9 @@ console.log(JSON.stringify(seen));""", pref="linen")
 
 def test_it_is_there_at_first_paint():
     boot = _read("js/theme-boot.js")
-    assert 'pref("materialCss", "")' in boot and "LOOK.cloth" in boot
+    look = boot.split("\nconst LOOK = {", 1)[1].split("\n};", 1)[0]
+    assert "\n  lay(css) {" in look, "in another object the call threw and the rest of the boot with it"
+    assert 'LOOK.lay(pref("materialCss", ""))' in boot
     assert "LOOK.cloth?.replaceSync" in _read("js/look-reach.js")
     assert "look-reach" not in _read("index.html")
 

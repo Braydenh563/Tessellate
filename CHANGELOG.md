@@ -8,7 +8,7 @@ below). Versioning is `0.x` while the app stabilises.
 ## [Unreleased]
 
 - Looks reach further: a palette now colours the text selection, caret, scrollbar, code keywords and the constellation's uncategorised stars. Quiet, Paper and Mono are unchanged.
-- Settings, Appearance, Colour: Page material puts a faint grain, linen, dots, grid or contours on the page behind your cards, off while background art is on.
+- Settings, Appearance, Colour: Page material puts a faint grain, linen, dots, grid or contours over the page and its cards, off while background art is on.
 - Appearance, from a first-time user's test: a look tried on is applied or cancelled from the keyboard, Escape takes off only the preview, and on a phone its buttons stand above the Appearance panel instead of under it. A saved look is applied by its name too, with Undo, and is named and ticked while worn; a setting the look says already is no longer counted as yours.
 - Dark mode can wear a palette of its own (Settings, Appearance, Colour, Dark mode palette), from the first paint; choosing a look wears it in both. The emblem and an open Appearance page follow the light and dark button.
 - A palette of your own can be said in words (rainy library, autumn forest), with no model, and carry a hint, a tint or a deep share of its colour on the page. Choosing Yours has an Undo. Make your own is beside All looks on the first view of Appearance. Going from one palette of your own to another recolours the emblem and the swatches too. Focus rings in Appearance's sections have their sides back.
