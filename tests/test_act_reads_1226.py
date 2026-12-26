@@ -12,7 +12,7 @@ from datetime import datetime
 import pytest
 
 import tessellate.ai.acts  # noqa: F401  # sets the reader's runners
-from tessellate.ai import commands
+from tessellate.ai import commands, two_acts
 from tessellate.core import deps
 from tessellate.entry import manager
 
@@ -108,3 +108,10 @@ def test_a_category_that_is_not_one_gives_the_notes_that_say_it(app_state, fake_
 def test_a_category_is_summed_up_however_old_its_notes_are(app_state, fake_embeddings):
     """The forty newest were taken first and the category looked for among them."""
     assert _tool("summarize_notes", category="travel")["count"] == 1
+
+
+def test_a_look_up_and_its_act_are_one_thing_not_two():
+    """Chat reads two acts apart before it reads one, and answered "I took the first. Not done yet: pin it"."""
+    assert two_acts.split("Find the note about the invoice and pin it") is None
+    assert two_acts.split("find the invoice note and pin the boiler note") is not None
+    assert two_acts.split("pin the dentist note and delete the boiler note") is not None

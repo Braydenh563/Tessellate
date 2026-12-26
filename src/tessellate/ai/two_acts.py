@@ -57,6 +57,8 @@ def asks_more(text: str) -> bool:
 def split(text: str) -> tuple[str, str] | None:
     """(first act, second act) as two sentences, or None for a sentence with one act."""
     said = " ".join(str(text or "").strip().rstrip(".!?").split())
+    if any(pattern.match(said) for pattern, _plain in _FIND_THEN):
+        return None  # a look-up that only names the note the act is for is one act
     same = _SAME_VERB.match(said)
     if same:
         return f"{same['verb']} {same['a']}", f"{same['verb']} {same['b']}"
