@@ -10,6 +10,7 @@ below). Versioning is `0.x` while the app stabilises.
 - Settings on a phone, in wider fonts: a long button no longer squeezes its row's name until the words run into it.
 - The UI sweeps check every Settings section again (they could skip all of them without saying), in both themes, with half as many font runs.
 - Notes on a wide window: the column beside the list draws the open note's text and its connections together, so the connections no longer jump down a moment later.
+- Calendar import: a repeat from a time zone whose clocks change on other days than yours repeats at that zone's time (it came in once); the reminder says which zone, and the .ics file and the timeline keep it.
 - Chat: "what else do my notes say about university" reads the notes about it that never use the word again, and an answer in other words finds its source again.
 - Chat: "how many notes per week" shows its count cards again, and the table's first column is named Week.
 - Chat: "number of work notes" and "count my work notes" are answered, no longer taken as something you told it.

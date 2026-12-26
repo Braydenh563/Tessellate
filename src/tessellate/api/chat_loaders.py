@@ -122,7 +122,8 @@ def _reminders(session: Session) -> list[dict]:
     words = reminder_texts(session, rows)
     return [{"id": r.id, "text": words[r.id], "due_at": _wall(r.due_at), "done": r.done, "entry_id": r.entry_id, "priority": r.priority,
              "created_at": _wall(r.created_at), "done_at": _wall(r.done_at), "kind": reminder_events.said_kind(r), "end_at": _wall(r.end_at), "location": (r.location or "") if words[r.id] == (r.text or "") else "",
-             "recurring": r.recurring, "repeat_day": r.repeat_day, "skip_dates": r.skip_dates} for r in rows]
+             "recurring": r.recurring, "repeat_day": r.repeat_day, "skip_dates": r.skip_dates,
+             "repeat_zone": r.repeat_zone} for r in rows]
 
 
 def _links(session: Session) -> list[dict]:

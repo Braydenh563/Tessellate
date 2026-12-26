@@ -15,8 +15,9 @@ out; a floating time or a date with no time is the reader's own clock
 set uses for "tomorrow". Stored naive UTC, the way every reminder is.
 
 A repeat comes in at its next real time, walked in the zone it was written in
-(`ics_series`), with its excluded, moved and cancelled times honoured; one a
-reminder cannot hold exactly comes in once and the report names it.
+(`ics_series`), with its excluded, moved and cancelled times honoured; where the
+person's clock cannot hold it the reminder keeps that zone (`repeat_zone`); one
+no reminder can hold exactly comes in once and the report names it.
 """
 
 from __future__ import annotations
@@ -68,6 +69,9 @@ class IcsReminder:
     rule: str = ""
     repeat_day: int | None = None
     once: bool = False
+    #: The zone a kept repeat is stepped in (`Reminder.repeat_zone`), and the one this app's own export names.
+    repeat_zone: str | None = None
+    own_zone: str = ""
     #: A kept repeat's left-out days (`event_times.skipped`), and which reminder a moved time of one is (our export says).
     skips: str | None = None
     override_id: int | None = None
@@ -273,6 +277,8 @@ def _apply_ours(event: IcsReminder, name: str, value: str) -> bool:
         event.own_rule = value if recognise_reminders.STORED_RULE.fullmatch(value) else ""
     elif name == "X-TESSELLATE-RRULE":
         event.own_written = value.upper()
+    elif name == "X-TESSELLATE-ZONE":
+        event.own_zone = value
     elif name == "X-TESSELLATE-KIND":
         event.kind = value.lower()
     else:
@@ -411,22 +417,38 @@ def _placed(event: IcsReminder, others: list[IcsReminder], local, now: datetime,
     if event.instead_of:  # one time of a series, on its own
         event.rule, event.own_id, event.once = "", event.override_id, event.from_here_on
         return ""
-    if not (event.rule or event.added) or _own_repeat(event, anchor, others, local, now):
+    if not (event.rule or event.added):
         return ""
-    start = event.due_at
-    series, cut, out = _series(event, anchor, others, local, now, work)
+    mine, kept = _home(event, local)
+    if _own_repeat(event, anchor, others, mine, now):
+        event.repeat_zone = kept
+        return ""
+    series, cut, out = _series(event, anchor, others, mine, now, work)
     if series is None or (cut and series.due_at >= cut):
         return f"line {event.line}: the repeat is already over"
+    _put(event, series, cut, series.zone or kept, local)
+    if event.recurring != "none":
+        event.skips = _skips(event, out, anchor, others, ics_zones.series_zone(event.repeat_zone, local), now)
+    return ""
+
+
+def _home(event: IcsReminder, local) -> tuple:  # noqa: ANN001
+    """The clock the file's repeat is read for and the zone it keeps: this app's own export names them, else the person's."""
+    zone = ics_zones.zone_named(event.own_zone) if event.own_zone and event.own_id else None
+    return (zone, ics_zones.zone_key(zone)) if zone else (local, None)
+
+
+def _put(event: IcsReminder, series: ics_series.Series, cut: datetime | None, zone: str | None, local) -> None:  # noqa: ANN001
+    """The series onto the event; `zone` is the one its repeat keeps, when not the person's."""
+    start = event.due_at
     if event.end_at:
-        event.end_at = event_times.moved_end(start, event.end_at, series.due_at, local)
+        event.end_at = event_times.moved_end(start, event.end_at, series.due_at, ics_zones.series_zone(zone, local))
     event.due_at, event.recurring, event.repeat_day, event.once = series.due_at, series.recurring, series.repeat_day, series.once
     if event.was_monthly:  # only the day's own rule is put back: a calendar may have changed the repeat since
         event.recurring = re.sub(r"^FREQ=MONTHLY;BYMONTHDAY=(29|30|31)$", "monthly", event.recurring)
     if cut:
         event.recurring, event.repeat_day, event.once = "none", None, True
-    if event.recurring != "none":
-        event.skips = _skips(event, out, anchor, others, local, now)
-    return ""
+    event.repeat_zone = zone if event.recurring != "none" else None
 
 
 def _own_repeat(event: IcsReminder, anchor: tuple, others: list[IcsReminder], local, now: datetime) -> bool:  # noqa: ANN001
@@ -449,7 +471,7 @@ def _own_repeat(event: IcsReminder, anchor: tuple, others: list[IcsReminder], lo
 
 
 def _skips(event: IcsReminder, out: set, anchor: tuple, others: list[IcsReminder], local, now: datetime) -> str | None:  # noqa: ANN001
-    """The person's coming days that the series leaves out, a moved one saying where it went."""
+    """The coming days the series leaves out, on the clock it is counted by (`local`), a moved one saying where it went."""
     moved = {}
     for other in others:
         if not (other.cancelled or other.from_here_on or other.problem) and other.due_at:
