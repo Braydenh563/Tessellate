@@ -778,17 +778,15 @@
       empty: "None of these notes has a tag yet.",
       total: noteIds.length,
       present,
-      apply: async (added, removed, message) => {
-        const result = await runTagEdit(message, "/tags/bulk", { ids: noteIds, add: added, remove: removed });
-        if (result && selectMode) exitSelectMode();
-        return result;
-      },
+      apply: (added, removed, message) => runTagEdit(message, "/tags/bulk", { ids: noteIds, add: added, remove: removed }),
+      //: After the sheet has closed, so where `exitSelectMode` puts the keyboard is where it stays.
+      after: () => selectMode && exitSelectMode(),
     });
   }
   //: **Add tags to many things, take tags off them** (INBOX 447 (4)): one dialog
   //: for notes (below) and for the Library's files, documents and recordings
   //: (library-bulk.js). `apply` writes both lists and says whether it saved.
-  function tagChangeSheet({ label, sub, name, empty, total, present, apply: save }) {
+  function tagChangeSheet({ label, sub, name, empty, total, present, apply: save, after }) {
     openSheet({
       label,
       sub,
@@ -861,7 +859,9 @@
           if (removed.length) parts.push(`${added.length ? "removed" : "Removed"} ${tagNamesWords(removed)}`);
           const saved = await save(added, removed, parts.join("; "));
           setBusy(apply, false);
-          if (saved) close();
+          if (!saved) return;
+          close();
+          after?.();
         });
         card.appendChild(form);
         setTimeout(() => add.focus(), 0);

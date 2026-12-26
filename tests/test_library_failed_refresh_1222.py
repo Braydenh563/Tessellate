@@ -73,4 +73,5 @@ def test_a_refused_bulk_tag_keeps_the_sheet():
     assert "return false;" in write.split("catch (err) {")[1].split("}")[0]
     assert write.rstrip().endswith("return true;")
     assert "apply: (added, removed, message) => write({ add: added, remove: removed }, message)," in source
-    assert "if (saved) close();" in (JS_DIR / "tag-manager.js").read_text(encoding="utf-8")
+    sheet = (JS_DIR / "tag-manager.js").read_text(encoding="utf-8")
+    assert "if (!saved) return;\n          close();\n          after?.();" in sheet
