@@ -137,6 +137,10 @@ _ONCE = {"once": 1, "twice": 2, "just once": 1, "only once": 1, "exactly once": 
 _TIMES = rf"(?P<n>once|twice|{_NUM} times?)"
 _TIMES_BOUND = rf"(?:(?P<least>at least|no (?:less|fewer) than|a minimum of)|(?P<most>at most|no more than|up to)|(?P<over>{_OVER})|(?P<under>{_UNDER}))"
 _BOUND_SAID = {"least": "at least", "most": "at most", "over": "more than", "under": "fewer than"}
+#: "how many days", "the number of days", "count the days": a count of days, never of days until or since (L-chat-7411).
+_DAYS_ASKED = (r"(?:on )?(?:how many|(?:the )?number of|count(?: up)?(?: the)?) (?:different |separate |distinct )?days"
+               r"(?! (?:since|until|till|left|ago|to|between|away|is|was|of))(?: (?:did|have|do))?(?: i)?(?: have)?")
+_HOLDING = r"(?:have|with|add(?:ed)?|make|made)"
 _GRAINS = {"day of the week": "weekday", "day of week": "weekday", "weekday": "weekday", "weekdays": "weekday", "month": "month", "months": "month", "monthly": "month", "year": "year", "years": "year", "yearly": "year", "week": "week", "weeks": "week", "weekly": "week", "day": "day", "days": "day", "daily": "day"}
 _PER = r"(?:(?:grouped|split|broken down|broken up|divided|sorted|counted|organi[sz]ed|arranged)(?: up)? (?:by|into|per)|break(?:down)? (?:of|by)|per|by|for each|in each|on each|with each|does each|has each|each|in every|on every|for every|every)(?: my| the| each)?"
 #: What is done to a kind to make one, where "made" is not said of it.
@@ -867,7 +871,9 @@ class _Reading:
     def _figures(self) -> None:
         """What the figure is: rows counted, a measure added up or averaged, or one kept from the noun ("how long")."""
         plan = self.plan
-        if self.words.take(r"(?:on )?how many (?:different |separate |distinct )?days(?! (?:since|until|till|left|ago|to|between|away|is|was|of))(?: (?:did|have|do))?(?: i)?(?: have)?") and re.search(rf"\b(?:{_VERBS['created_at']})\b", self.asked):
+        if re.search(rf"\b(?:{_VERBS['created_at']}|{_HOLDING} (?:a )?notes?)\b", self.asked) and self.words.take(_DAYS_ASKED):
+            #: "... days have notes", "... did i add a note": the notes the days are of, not words of their own.
+            self.words.take(rf"{_HOLDING}(?: a)?(?: notes?)?|(?:a )?(?:notes?|something|anything)")
             self.plan = replace(plan, agg="days")
             return
         if plan.agg in ("average", "median"):
