@@ -33,11 +33,13 @@ def space(client):
 
 
 def _unlock(client):
-    assert client.post("/private-spaces/unlock", json={"secret": PASSWORD}).status_code == 200
+    done = client.post("/private-spaces/unlock", json={"secret": PASSWORD})
+    assert done.status_code == 200, done.text
 
 
 def _lock(client):
-    assert client.post("/private-spaces/lock").status_code == 200
+    done = client.post("/private-spaces/lock")
+    assert done.status_code == 200, done.text
 
 
 def _raw() -> bytes:
@@ -57,7 +59,8 @@ def _messages(client, chat):
 def moved(client, space):
     note = client.post("/entries", json={"content": WORDS}).json()["id"]
     chat = client.post("/conversations", json=_turn("where is it", ANSWER, note)).json()["id"]
-    assert client.post(f"/spaces/{space}/move-notes", json={"ids": [note]}).status_code == 200
+    done = client.post(f"/spaces/{space}/move-notes", json={"ids": [note]})
+    assert done.status_code == 200, done.text
     return note, chat
 
 
@@ -71,7 +74,8 @@ def _regenerate(client, chat, answer):
 def test_an_answer_asked_again_keeps_its_earlier_versions_held(client, space, earlier):
     note = client.post("/entries", json={"content": WORDS}).json()["id"]
     chat = client.post("/conversations", json=_turn("where is it", earlier, note)).json()["id"]
-    assert client.post(f"/spaces/{space}/move-notes", json={"ids": [note]}).status_code == 200
+    done = client.post(f"/spaces/{space}/move-notes", json={"ids": [note]})
+    assert done.status_code == 200, done.text
     assert _regenerate(client, chat, "I could not find that.").status_code == 200
     _lock(client)
     reply = _messages(client, chat)[1]
@@ -83,7 +87,8 @@ def test_an_answer_asked_again_keeps_its_earlier_versions_held(client, space, ea
 
 def test_a_follow_up_that_repeats_the_words_is_held(client, moved):
     _note, chat = moved
-    assert client.post(f"/conversations/{chat}/turns", json=_turn("say that again", "As I said: " + ANSWER)).status_code == 200
+    done = client.post(f"/conversations/{chat}/turns", json=_turn("say that again", "As I said: " + ANSWER))
+    assert done.status_code == 200, done.text
     _lock(client)
     assert _messages(client, chat)[3]["content"] == private_answers.HELD
     assert b"quokkatown station" not in _raw()
@@ -100,7 +105,8 @@ def test_a_write_with_the_vault_shut_is_looked_at_on_the_next_unlock(client, mov
     _note, _chat = moved
     vault.close()
     late = client.post("/conversations", json=_turn("again?", ANSWER)).json()["id"]
-    assert client.post("/auth/unlock-vault", json={"password": PASSWORD}).status_code == 200
+    done = client.post("/auth/unlock-vault", json={"password": PASSWORD})
+    assert done.status_code == 200, done.text
     _lock(client)
     assert _messages(client, late)[1]["content"] == private_answers.HELD
     assert json.dumps(_messages(client, late)).count("Quokkatown") == 0
@@ -110,7 +116,8 @@ def test_a_write_with_the_vault_shut_is_looked_at_on_the_next_unlock(client, mov
 def two_turns(client, moved):
     """The held turn first, an ordinary one after it, and the private space shut."""
     note, chat = moved
-    assert client.post(f"/conversations/{chat}/turns", json=_turn("and bread", "A long proof.")).status_code == 200
+    done = client.post(f"/conversations/{chat}/turns", json=_turn("and bread", "A long proof."))
+    assert done.status_code == 200, done.text
     _lock(client)
     return note, chat
 
@@ -141,7 +148,8 @@ def test_a_copy_and_a_deleted_chat_undone_keep_the_held_answer(client, two_turns
     _note, chat = two_turns
     fork = client.post(f"/conversations/{chat}/fork", json={}).json()["id"]
     gone = client.delete(f"/conversations/{chat}").json()["restore"]
-    assert client.post("/conversations/restore", json=gone).status_code == 201
+    done = client.post("/conversations/restore", json=gone)
+    assert done.status_code == 201, done.text
     _still_whole(client, fork)
     assert _messages(client, chat)[1]["content"] == ANSWER
 
@@ -232,10 +240,12 @@ def test_and_is_released_when_the_thing_is_ordinary_again(client, session, space
 def test_a_contact_made_private_by_itself_takes_its_answer_and_gives_it_back(client, session):
     ref = _contact(client)
     chat = client.post("/conversations", json=_turn("who", "That was Perpetua Quillfeather.")).json()["id"]
-    assert client.post(f"/contacts/{ref}/privacy", json={"private": True}).status_code == 200
+    done = client.post(f"/contacts/{ref}/privacy", json={"private": True})
+    assert done.status_code == 200, done.text
     session.expire_all()
     assert json.loads(session.get(Conversation, chat).messages)[1]["content"] == private_answers.HELD
-    assert client.post(f"/contacts/{ref}/privacy", json={"private": False}).status_code == 200
+    done = client.post(f"/contacts/{ref}/privacy", json={"private": False})
+    assert done.status_code == 200, done.text
     session.expire_all()
     assert json.loads(session.get(Conversation, chat).messages)[1]["content"] == "That was Perpetua Quillfeather."
 
@@ -246,7 +256,8 @@ def test_a_notes_reminder_takes_its_answer_with_the_note_and_gives_it_back(clien
     assert made.status_code < 300, made.text
     chat = client.post("/conversations", json=_turn("due?", "Due: Narwhal ledger errand.")).json()["id"]
     for private, said in ((True, private_answers.HELD), (False, "Due: Narwhal ledger errand.")):
-        assert client.post(f"/entries/{note}/privacy", json={"private": private}).status_code == 200
+        done = client.post(f"/entries/{note}/privacy", json={"private": private})
+        assert done.status_code == 200, done.text
         session.expire_all()
         assert json.loads(session.get(Conversation, chat).messages)[1]["content"] == said
 
@@ -286,10 +297,12 @@ def test_a_title_that_quotes_is_held_with_its_replies_and_comes_back(client, ses
     chat = client.post("/conversations", json=_turn("where is it", ANSWER, note)).json()["id"]
 
     def rename():
-        assert client.put(f"/conversations/{chat}", json={"title": TITLE}).status_code == 200
+        done = client.put(f"/conversations/{chat}", json={"title": TITLE})
+        assert done.status_code == 200, done.text
 
     def move():
-        assert client.post(f"/spaces/{space}/move-notes", json={"ids": [note]}).status_code == 200
+        done = client.post(f"/spaces/{space}/move-notes", json={"ids": [note]})
+        assert done.status_code == 200, done.text
 
     for step in (rename, move) if renamed_first else (move, rename):
         step()
@@ -300,10 +313,12 @@ def test_a_title_that_quotes_is_held_with_its_replies_and_comes_back(client, ses
     assert b"quokkatown" not in _raw()
     #: Deleted and undone while shut, it is still there to come back.
     gone = client.delete(f"/conversations/{chat}").json()["restore"]
-    assert client.post("/conversations/restore", json=gone).status_code == 201
+    done = client.post("/conversations/restore", json=gone)
+    assert done.status_code == 201, done.text
     _unlock(client)
     assert _listed(client, chat) == [TITLE] * 3
-    assert client.post("/spaces/default/move-notes", json={"ids": [note], "keep_private": False}).status_code == 200
+    done = client.post("/spaces/default/move-notes", json={"ids": [note], "keep_private": False})
+    assert done.status_code == 200, done.text
     session.expire_all()
     row = session.get(Conversation, chat)
     assert (row.title, row.sealed_title) == (TITLE, "")
@@ -313,7 +328,8 @@ def test_a_title_that_is_the_question_or_an_ordinary_name_stays(client, moved):
     _note, chat = moved
     other = client.post("/conversations", json=_turn("bread", "A long proof.")).json()["id"]
     for conversation, title in ((chat, "where is it"), (other, "Weekend baking")):
-        assert client.put(f"/conversations/{conversation}", json={"title": title}).status_code == 200
+        done = client.put(f"/conversations/{conversation}", json={"title": title})
+        assert done.status_code == 200, done.text
         _lock(client)
         assert client.get(f"/conversations/{conversation}").json()["title"] == title
         _unlock(client)
@@ -321,7 +337,9 @@ def test_a_title_that_is_the_question_or_an_ordinary_name_stays(client, moved):
 
 def test_a_new_title_of_the_persons_own_replaces_a_held_one(client, session, moved):
     _note, chat = moved
-    assert client.put(f"/conversations/{chat}", json={"title": TITLE}).status_code == 200
-    assert client.put(f"/conversations/{chat}", json={"title": "The key"}).status_code == 200
+    done = client.put(f"/conversations/{chat}", json={"title": TITLE})
+    assert done.status_code == 200, done.text
+    done = client.put(f"/conversations/{chat}", json={"title": "The key"})
+    assert done.status_code == 200, done.text
     _lock(client)
     assert client.get(f"/conversations/{chat}").json()["title"] == "The key"
