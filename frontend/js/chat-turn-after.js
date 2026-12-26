@@ -282,7 +282,8 @@
       if (answerRaw || toolEvents.length) {
         bubble.appendChild(
           messageMetaLine({
-            model,
+            //: Named once: not again under a head whose badge says it (L-chat-3657).
+            model: messageMetaLine.unnamed(bubble, model),
             elapsedMs,
             stats: t.stats,
             toolCount: toolEvents.length,

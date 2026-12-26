@@ -310,7 +310,8 @@ function replaySavedAssistantMessage(message, lastQuestionText) {
     handles.bubble.appendChild(
       messageMetaLine({
         ...message, // stats and stopped, as saved
-        model: (message.stats || by).model,
+        //: Named once: not again under a head whose badge says it (L-chat-3657).
+        model: messageMetaLine.unnamed(handles.bubble, (message.stats || by).model),
         elapsedMs: message.elapsed_ms,
         toolCount: (message.tools || []).length,
         rounds: (message.stats || by).round || 0,
