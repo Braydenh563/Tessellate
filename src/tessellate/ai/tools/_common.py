@@ -466,6 +466,12 @@ _READ_MORE = (
 )
 
 
+def read_more(notes: list[dict]) -> dict:
+    """`_READ_MORE`, when a note in the list was clipped. Said of three whole notes it sent a 1.5B to read them again,
+    or was read out as the answer's last line (three runs of six, 2026-12-26)."""
+    return {"how_to_read_more": _READ_MORE} if any(n.get("truncated") for n in notes) else {}
+
+
 def board_top_z(session: Session, board_id: int | None) -> int:
     """The z a new drawing or card takes on a board: one over every stroke
     and card on it, frames aside (WHITEBOARD_PLAN decision 43: they stack in

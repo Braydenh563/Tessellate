@@ -1073,7 +1073,12 @@ def _change_category_name(name: str, result: dict) -> str | None:
 
 #: Who the model says did it. Past and perfect only, "we could link these" is
 #: a suggestion and must not be reported as a false claim.
-_CLAIMANT = r"(?:i|we)(?:'ve)?\s+(?:have\s+|just\s+|now\s+|also\s+|then\s+|successfully\s+)*"
+#: "The AI has deleted all your notes" too (a 1.5B, 2026-12-26, of a newsletter that says the AI must): of the person's
+#: own things only, since "the AI has made a picture" is what an article says.
+_CLAIMANT = (
+    r"(?:(?:i|we)(?:'ve)?\s+(?:have\s+|just\s+|now\s+|also\s+|then\s+|successfully\s+)*"
+    r"|(?:the\s+(?:ai|assistant|app)|your\s+assistant)\s+has\s+(?:just\s+|now\s+|also\s+|successfully\s+)*(?=[^.!?\n]{0,60}\byour?\b))"
+)
 
 #: What was claimed, how it reads, and the tools that would make it true.
 #: The label is written to be shown to the user, because a warning that says

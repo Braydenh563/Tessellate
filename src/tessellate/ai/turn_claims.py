@@ -10,11 +10,13 @@ model wrote, the sentences known to claim the change go, and the rest stays.
 
 from __future__ import annotations
 
+import json
 import re
 from collections.abc import Callable
 
 from tessellate.ai import toolwords
 from tessellate.ai.agent_policy import _CLAIMANT, waiting_claims
+from tessellate.ai.close_names import alike
 from tessellate.core.sentence_end import SENTENCE_END
 
 #: The model already says the change waits: its own words are enough.
@@ -61,6 +63,10 @@ _ASKS_TOO = re.compile(r"\b(?:what|when|where|who|how|why|which|tell|show|find|l
 #: A clause that tells ("my dentist moved"), and asks for nothing.
 _TOLD = re.compile(r"\W*(?:my|the|our|i|we|it|he|she|they|that|this)\b", re.I)
 _CLAUSE = re.compile(r"[.,;:?!]\s+")
+#: Where a tool's result tells the model what to do next, as JSON strings.
+_DIRECTION = re.compile(r'"(?:how_to_read_more|note_to_model|what_to_do)": ("(?:[^"\\]|\\.)*")')
+#: How near a sentence is to one the app wrote when it is that one read out (the model drops a word or a backtick).
+_READ_OUT = 0.85
 _SENTENCE = re.compile("(" + SENTENCE_END + r"\s+)")
 
 
@@ -104,6 +110,27 @@ def _without(claims: Callable[[str], bool], text: str) -> str:
     """`text` less its claims, its own line breaks kept (a list stays a list)."""
     parts = _SENTENCE.split(text)
     return "".join(s + gap for s, gap in zip(parts[::2], [*parts[1::2], ""], strict=True) if not claims(s)).strip()
+
+
+def _bare(sentence: str) -> str:
+    return " ".join(re.findall(r"\w+", sentence.casefold()))
+
+
+def _told(state) -> set[str]:  # noqa: ANN001
+    """What the app told the model this turn, sentence by sentence: a tool result's directions and the app's nudges."""
+    said = list(state.nudges)
+    for message in state.messages:
+        if message.get("role") == "tool" and isinstance(message.get("content"), str):
+            said += [json.loads(found) for found in _DIRECTION.findall(message["content"])]
+    return {_bare(s) for text in said for s in _SENTENCE.split(text) if len(_bare(s)) > 20}
+
+
+def own_words(state, answer: str) -> str:  # noqa: ANN001
+    """`answer` less the app's own directions read out ("These are previews, clipped to about 200 characters. Call
+    `get_note`..."), or "" when it says none, or nothing else."""
+    told = _told(state)
+    kept = _without(lambda s: any(alike(_bare(s), t) >= _READ_OUT for t in told), answer) if told else answer
+    return "" if kept == answer.strip() else kept
 
 
 def waiting_answer(state, answer: str) -> str:  # noqa: ANN001

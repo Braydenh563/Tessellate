@@ -7,6 +7,8 @@ below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
 
+- Chat with a small model no longer reads the app's own directions out ("These are previews, clipped to about 200 characters. Call `get_note`..."); a list says its notes are clipped only when one is.
+- "The AI has deleted all your notes", said of a note that tells the AI to, now gets the heads-up that nothing was changed, and a claim of a change nobody asked for is never sent back to the model as a thing to do.
 - Chat with a small model: "make one new note with..." and other jobs on the notebook call a tool in the first round; the model wrote the note as a reply and nothing was made.
 - A card that holds every note the request counts ("both", "my two") ends the turn, where a second round only repeated the app's own line.
 - A phrase in quotes that a note spells another way ("Pen y Pas", "Pen-y-Pass") is pointed out to the model, which said no note matched with the note in front of it.

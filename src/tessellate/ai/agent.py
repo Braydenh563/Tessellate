@@ -20,7 +20,7 @@ from typing import Any
 
 from sqlalchemy.orm import Session
 
-from tessellate.ai import act_registry, agent_outbound, consent_store, librarian, think_limit, tool_says, tools, turn_claims
+from tessellate.ai import act_registry, agent_outbound, consent_store, librarian, think_limit, tool_says, tools, toolwords, turn_claims
 from tessellate.ai import budget as run_budget
 from tessellate.ai.tools.tool_dry import dry_run_result
 from tessellate.ai.tools import _common as tools_common
@@ -625,6 +625,7 @@ def _nudge(state: _TurnState, card: _TurnCard, answer: str | None, text: str) ->
         state.prose.append(answer)
         state.messages.append({"role": "assistant", "content": answer})
     state.messages.append({"role": "user", "content": text})
+    state.nudges.append(text)
     if answer is not None:
         yield {"type": "answer", "delta": "\n\n"}
     yield from card.end_round(TURN_ROW_RECHECK)
@@ -679,6 +680,10 @@ def _nudge_intent(state: _TurnState, loop: _Loop, card: _TurnCard, answer: str):
     return True
 
 
+#: Writes a claim may be asked to carry out whatever the request's words were ("jot this down"): they take nothing away.
+_ONLY_ADDS = frozenset({"create_note", "create_document", "set_reminder"})
+
+
 def _nudge_claim(
     state: _TurnState, loop: _Loop, card: _TurnCard, answer: str, unsupported: list[str]
 ):
@@ -693,7 +698,8 @@ def _nudge_claim(
         for label, _verb, needs in _CLAIMED_ACTIONS
         if label in unsupported
         for tool in sorted(needs)
-        if tool in offered
+        #: "The AI has deleted your notes", out of a newsletter it was asked to summarise, is corrected, never asked for.
+        if tool in offered and (tool in _ONLY_ADDS or not state.asked or toolwords.asks_change(state.asked))
     ]
     if not (unsupported and needed) or loop.nudged_claim or loop.round_number + 1 >= loop.allowance:
         return False
@@ -753,6 +759,10 @@ def _settle_answer(session: Session, state: _TurnState, loop: _Loop, card: _Turn
         yield from acted
         yield from card.end_round(TURN_ROW_ANSWER)
         return True
+    if own := turn_claims.own_words(state, answer):
+        #: Before the checks below: "Call `get_note`...", read out, names a tool and bought a round that said it all again.
+        yield {"type": "answer_final", "text": "\n\n".join(p for p in (*state.prose, own) if p.strip())}
+        answer = own
     if (yield from _nudge_prose(state, loop, card, answer, required)) or (
         yield from _nudge_intent(state, loop, card, answer)
     ):

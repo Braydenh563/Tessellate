@@ -9,7 +9,7 @@ from __future__ import annotations
 
 from tessellate.ai.context import CHARS_PER_TOKEN
 from tessellate.core.database import Category, Entry, LIKE_ESCAPE, like_escape
-from tessellate.ai.tools._common import DEFAULT_CONTEXT_TOKENS, DEFAULT_LIST_LIMIT, FULL_NOTE_CHARS, MAX_LIST_LIMIT, PREVIEW_CHARS, SEARCH_CONTEXT_SHARE, SUMMARY_NOTE_LIMIT, _READ_MORE, _category_clause, _clip, _limit_arg, _note_summary, _page, WRITTEN_OR_EDITED, _readable, _require_note, _since_days, _none_matched, _since_said, _span_not_category, _listed
+from tessellate.ai.tools._common import DEFAULT_CONTEXT_TOKENS, DEFAULT_LIST_LIMIT, FULL_NOTE_CHARS, MAX_LIST_LIMIT, PREVIEW_CHARS, SEARCH_CONTEXT_SHARE, SUMMARY_NOTE_LIMIT, read_more, _category_clause, _clip, _limit_arg, _note_summary, _page, WRITTEN_OR_EDITED, _readable, _require_note, _since_days, _none_matched, _since_said, _span_not_category, _listed
 import tessellate.ai.tools.names as names
 import tessellate.ai.tools.windows as windows
 from sqlalchemy.orm import Session
@@ -67,7 +67,7 @@ def _search_notes(session: Session, args: dict) -> dict:
         "found": 0 if fell_back else len(entries),
         "search_mode": found.mode,
         "notes": notes,
-        "how_to_read_more": _READ_MORE,
+        **read_more(notes),
         "label": f"ph:magnifying-glass Searched notes for “{_clip(str(args['query']), 40)}”",
     }
     if fell_back:
@@ -591,7 +591,7 @@ def _list_notes(session: Session, args: dict) -> dict:
         "offset": offset,
         "has_more": has_more,
         "previews_only": True,
-        "how_to_read_more": _READ_MORE,
+        **read_more(notes),
         "label": f"ph:books Listed notes{f' ({described})' if described else ''}",
     }
     if has_more:
@@ -938,11 +938,12 @@ def _summarize_notes(session: Session, args: dict) -> dict:
         period = f"{period}, {wanted}"
     dates_by_id = manager.entry_dates_bulk(session, [e.id for e in rows])
     also_by_id = memberships.also_in_bulk(session, rows)
+    notes = [_note_summary(session, e, dates=dates_by_id.get(e.id, []), also_in=also_by_id.get(e.id, [])) for e in rows]
     result = {
         "period": period,
         "count": len(rows),
-        "notes": [_note_summary(session, e, dates=dates_by_id.get(e.id, []), also_in=also_by_id.get(e.id, [])) for e in rows],
-        "how_to_read_more": _READ_MORE,
+        "notes": notes,
+        **read_more(notes),
         "label": "ph:note-pencil Gathered notes to summarise",
     }
     if capped:

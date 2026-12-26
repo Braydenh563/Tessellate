@@ -115,3 +115,9 @@ def test_a_look_up_and_its_act_are_one_thing_not_two():
     assert two_acts.split("Find the note about the invoice and pin it") is None
     assert two_acts.split("find the invoice note and pin the boiler note") is not None
     assert two_acts.split("pin the dentist note and delete the boiler note") is not None
+
+
+def test_a_category_with_nothing_to_show_points_at_the_request_not_at_every_note(app_state, fake_embeddings):
+    """The model read "Call list_notes without `category`" out as its answer, with the note it was asked for in hand."""
+    got = _tool("list_notes", category="recipes")
+    assert "search_notes" in got["note_to_model"] and "list_notes" not in got["note_to_model"]

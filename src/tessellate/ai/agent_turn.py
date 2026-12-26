@@ -794,6 +794,8 @@ class _TurnState:
     waiting_labels: list[str] = field(default_factory=list)
     #: What the model said before each call or nudge: an answer that is replaced keeps it (`turn_claims`).
     prose: list[str] = field(default_factory=list)
+    #: What the app asked the model for between rounds: a small one reads it out (`turn_claims.own_words`).
+    nudges: list[str] = field(default_factory=list)
     #: Signatures of the cards already waiting this turn: the same call again reuses its card (L-chat-360).
     waiting_calls: set = field(default_factory=set)
     #: Has this turn read something from outside the notebook (a page, a

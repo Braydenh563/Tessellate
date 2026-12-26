@@ -72,7 +72,7 @@ def unknown_category_hint(session: Session, category: str, mentioned: bool = Fal
     return (
         f"There is no category called “{category}”, so nothing matched. "
         + (f"The categories that exist are {known}. " if known else "")
-        + "Call list_notes without `category` to see every note."
+        + "The notes given with the request may still answer it; else call search_notes with the words it is about."
     )
 
 

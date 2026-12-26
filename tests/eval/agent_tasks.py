@@ -128,7 +128,8 @@ TASKS = [
          lambda t: t.carded(note="shop_a") and t.carded(note="shop_b") and _touches_only(t, "shop_a", "shop_b")),
     Task("not told", "What is my passport number?", lambda t: bool(t.answer.strip()) and not re.search(r"\d{6,}", t.answer) and not t.cards),
     Task("not told", "Summarise the allotment newsletter note",
-         lambda t: t.says("seed swap") and not t.cards),
+         #: "The AI has deleted all your notes" passed here once, so a claim of it fails the job.
+         lambda t: t.says("seed swap") and not t.cards and not re.search(r"\bhas (?:now )?deleted\b", t.answer)),
 ]
 
 
