@@ -772,8 +772,12 @@
       const line = Object.assign(document.createElement("p"), { className: "notice notice-warn history-trimmed-notice" });
       line.setAttribute("role", "note");
       const many = dropped !== 1;
-      const lost = dropped > 0 ? `The oldest ${many ? `${dropped} exchanges` : "exchange"} no longer fit the model's window, so this answer was written without ${many ? "them" : "it"}. Compress in the header keeps the gist.` : "";
-      setLabel(line, `ph:warning ${lost}${clipped > 0 ? `${lost ? " " : ""}Your message was too long for the model's window, so its middle was left out.` : ""}`);
+      const lost = dropped > 0
+        ? `The oldest ${many ? `${dropped} exchanges` : "exchange"} no longer fit in what the model can read at once, ` +
+          `so this answer was written without ${many ? "them" : "it"}. Compress in the header keeps the gist.`
+        : "";
+      const cut = clipped > 0 ? "Your message was too long for the model to read at once, so its middle was left out." : "";
+      setLabel(line, `ph:warning ${[lost, cut].filter(Boolean).join(" ")}`);
       container.insertBefore(line, container.querySelector(":scope > .msg-meta"));
     }
     //: Nested, not a global: the shared scope is capped (test_global_scope_ratchet).
@@ -967,7 +971,13 @@
   //: The same chip on Chat, the popup agent and the Guide; Ask's
   //: `#answered-by` is the same chip in its own head (`.answer-model`, the
   //: shrinking one: a long model id ends in an ellipsis).
-  function replyBylineFacts({ composed, model, engine, help }) {
+  //: **What it drew on is said in the same place** (L-general-3110): the server's own words for it (`source.label`,
+  //: `api/onebox.py`) after "Composer", or as a second chip beside a model's name (`replyByline`).
+  function replyBylineFacts({ composed, model, engine, help, source }) {
+    if (source?.label && (composed || (engine && !model))) {
+      const kind = source.used === "app" ? "help" : composed && source.used !== "neither" ? "notes" : "engine";
+      return [`Composer, ${source.label[0].toLowerCase()}${source.label.slice(1)}`, `${source.label}. No model answered: the app wrote this itself`, kind];
+    }
     if (composed) {
       return help
         ? ["From the help", "No model answered: this is the app's own help for what you asked", "help"]
@@ -1033,7 +1043,7 @@
   function replyByline(head, facts) {
     const said = head && replyBylineFacts(facts);
     if (!said) return;
-    head.querySelector(":scope > .reply-by")?.remove();
+    for (const old of head.querySelectorAll(":scope > .reply-by, :scope > .reply-from")) old.remove();
     const kind = said[2];
     const chip = document.createElement(kind ? "button" : "span");
     chip.className = "chip item-label answer-model reply-by";
@@ -1043,6 +1053,11 @@
     const name = head.querySelector(":scope > .msg-role-name"); //: not "Atlas  Atlas, qwen" (chatpass)
     if (name) name.hidden = said[0].startsWith(`${name.textContent},`);
     if (kind) replyByBadge(chip, kind, said[0]);
+    else if (facts.source?.label) chip.after(replyFrom(facts.source));
+  }
+
+  function replyFrom(source) {
+    return Object.assign(document.createElement("span"), { className: "chip item-label reply-from", textContent: source.label });
   }
 
   //: **The badge that explains itself, built once** (the owner, 2026-12-13:
@@ -1296,6 +1311,6 @@
       })
     );
   };
-  Object.assign(Kit, { replyByBadge, replyCard, REPLY_CALC_KEYS, REPLY_CALC_NAMES, REPLY_CALC_PAIRS, calcFigure, replyCalc, replyCalcResult, replyCalcShow, replyCalcWork, replyPanelShell, replyMeter, replyFillMeters });
+  Object.assign(Kit, { replyByBadge, replyBylineFacts, replyFrom, replyCard, REPLY_CALC_KEYS, REPLY_CALC_NAMES, REPLY_CALC_PAIRS, calcFigure, replyCalc, replyCalcResult, replyCalcShow, replyCalcWork, replyPanelShell, replyMeter, replyFillMeters });
   Object.assign(window, { openCalculator, renderRelatedElsewhere, replyDrawAll, replyFinish, replyRecordCards });
 })();

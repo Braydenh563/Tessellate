@@ -97,7 +97,7 @@
           <ul id="doc-list" data-holds-notebook class="doc-list"></ul>
           <p id="doc-empty" class="muted empty-line hidden">No documents yet: start typing on the right, or press New.</p>
           <div id="doc-load-failed" class="empty-state hidden"></div>
-          <button id="doc-browse-all" class="ghost small conv-browse-all" type="button"
+          <button id="doc-browse-all" class="ghost small conv-browse-all place-link" type="button"
             title="Search, sort and manage every document"><i class="ph ph-books ph-lead" aria-hidden="true"></i> All in Library <i class="ph ph-arrow-right ph-trail" aria-hidden="true"></i></button>
         </div>
 
@@ -286,7 +286,7 @@
             <button id="doc-code-assist-open" class="ghost small doc-code-only" type="button" aria-controls="doc-code-side" data-side="assist" aria-expanded="false"
               title="Code assistant" aria-description="Assistant: explain, fix, write tests or refactor the selection or the file" aria-label="Assistant"><i class="ph ph-sparkle ph-lead" aria-hidden="true"></i> <span class="doc-ai-label">Assistant</span></button>
             <button id="doc-code-snippets-open" class="ghost small" type="button" aria-controls="doc-code-side" data-side="snippets" aria-expanded="false"
-              title="Snippets" aria-description="Snippets: insert one at the caret, or save the selection as one" aria-label="Snippets"><i class="ph ph-puzzle-piece ph-lead" aria-hidden="true"></i> <span class="doc-ai-label doc-code-only">Snippets</span><span class="doc-ai-label doc-prose-only">Sections</span></button>
+              title="Snippets" aria-description="Snippets: insert one at the cursor, or save the selection as one" aria-label="Snippets"><i class="ph ph-puzzle-piece ph-lead" aria-hidden="true"></i> <span class="doc-ai-label doc-code-only">Snippets</span><span class="doc-ai-label doc-prose-only">Sections</span></button>
             <!-- The tools come before the views: Read hides Formatting and Sections, and Edit and
   Read must not move under the pointer that pressed one of them. -->
             <!-- Four ways to look at the same document, as four named options rather than one Preview tickbox, which could not say which mode you were in.
@@ -525,7 +525,7 @@
   is deliberately a mode for right now. -->
                 <button id="doc-dim-others" class="menu-item doc-dock-menu-item" type="button"
                   aria-pressed="false"
-                  title="Dim other paragraphs" aria-description="Fade everything except the paragraph the caret is in"><i class="ph ph-drop-half ph-lead" aria-hidden="true"></i> Dim all but this paragraph</button>
+                  title="Dim other paragraphs" aria-description="Fade everything except the paragraph the cursor is in"><i class="ph ph-drop-half ph-lead" aria-hidden="true"></i> Dim all but this paragraph</button>
                 <button id="doc-typewriter" class="menu-item doc-dock-menu-item" type="button"
                   aria-pressed="false"
                   title="Typewriter scrolling" aria-description="Keep the line you are typing on in the middle of the pane"><i class="ph ph-arrows-down-up ph-lead" aria-hidden="true"></i> Keep this line centred</button>
@@ -579,7 +579,7 @@
                 <button id="doc-suggest-reject-all" class="menu-item doc-dock-menu-item" type="button" hidden
                   title="Reject all suggestions" aria-description="Reject every suggested change in this document"><i class="ph ph-x-circle ph-lead" aria-hidden="true"></i> Reject all changes</button>
                 <button id="doc-read-aloud" class="menu-item doc-dock-menu-item" type="button" aria-pressed="false"
-                  title="Read aloud (Esc stops)" aria-description="Read from the caret, or the selection, in this computer's own voice (Esc stops)"><i class="ph ph-speaker-high ph-lead" aria-hidden="true"></i> Read aloud</button>
+                  title="Read aloud (Esc stops)" aria-description="Read from the cursor, or the selection, in this computer's own voice (Esc stops)"><i class="ph ph-speaker-high ph-lead" aria-hidden="true"></i> Read aloud</button>
                 <button id="doc-delete" class="menu-item menu-danger doc-dock-menu-item" type="button"
                   title="Move this document to the bin"><i class="ph ph-trash ph-lead" aria-hidden="true"></i> Move to bin</button>
               </div>
@@ -587,7 +587,7 @@
             <!-- Run (INBOX 404, Brief 69): a code document in the sandbox
   through the one run protocol (run-core.js), its output in a
   panel under the editor. Shown for the types that run or
-  preview (DOC_RUN_KINDS, syncDocFileType). The bar's one
+  preview (docRunWay, syncDocFileType). The bar's one
   filled action (INBOX 803): a code file is for running. It
   closes the row, after the more menu (L-world-class-358). Its caret
   holds the other ways to run (docRunMenuRows, documents-file-kind.js). -->
@@ -597,7 +597,7 @@
             <span class="split-button-slot" id="doc-run-more-slot"></span></div>
           </span>
         </div>
-        <!-- Where the caret is, in the document's own structure. Filled by
+        <!-- Where the cursor is, in the document's own structure. Filled by
   `renderDocCrumbs` (documents.js) from the outline's heading list and
   hidden whole while a document has no headings. Markup here rather
   than built in script: a fixed row in a fixed place, and
@@ -775,7 +775,7 @@
                     data-needs-model="Explaining code needs a model" data-model-offer="Fix, Find uses and Rename below work without one."
                     title="Explain the selected lines, or the file">Explain</button>
                   <button type="button" class="ghost small" data-assist="fix"
-                    title="Fix the problem here" aria-description="Fix the problem at the caret: the model's fix, or the quick fix with no model">Fix</button>
+                    title="Fix the problem here" aria-description="Fix the problem at the cursor: the model's fix, or the quick fix with no model">Fix</button>
                   <button type="button" class="ghost small" data-assist="tests"
                     data-needs-model="Writing tests needs a model" data-model-offer="Run tests, behind the arrow beside Run, works without one."
                     title="Write tests" aria-description="Write tests for the selected lines, or the file">Write tests</button>
@@ -795,8 +795,8 @@
   answer area is at the foot of the panel, below the fold. -->
                 <p id="doc-assist-hint" class="status error text-sm doc-assist-hint hidden" role="status">Type a question first.</p>
                 <div class="doc-assist-tools" role="group" aria-label="Tools that need no model">
-                  <button type="button" class="ghost small" data-assist-tool="find_usages" title="Find uses (Shift+F12)" aria-description="List every use of the name at the caret (Shift+F12)"><i class="ph ph-list-magnifying-glass ph-lead" aria-hidden="true"></i> Find uses</button>
-                  <button type="button" class="ghost small" data-assist-tool="rename_symbol" title="Rename this name (F2)" aria-description="Rename the name at the caret everywhere in this file (F2)"><i class="ph ph-pencil-simple ph-lead" aria-hidden="true"></i> Rename</button>
+                  <button type="button" class="ghost small" data-assist-tool="find_usages" title="Find uses (Shift+F12)" aria-description="List every use of the name at the cursor (Shift+F12)"><i class="ph ph-list-magnifying-glass ph-lead" aria-hidden="true"></i> Find uses</button>
+                  <button type="button" class="ghost small" data-assist-tool="rename_symbol" title="Rename this name (F2)" aria-description="Rename the name at the cursor everywhere in this file (F2)"><i class="ph ph-pencil-simple ph-lead" aria-hidden="true"></i> Rename</button>
                 </div>
                 <div id="doc-assist-model-line" class="ai-offline-note notice hidden"
                   data-offline-line="Needs a model: Explain, Write tests, Refactor and open questions. The rest works now."></div>
@@ -901,7 +901,7 @@
             title="Python runner missing" aria-description="Running Python files needs the Python runner. Opens Settings at its package row."><i class="ph ph-warning ph-lead" aria-hidden="true"></i> Python runner</button>
           <span class="doc-statusbar-spacer"></span>
           <span id="doc-caret" class="doc-statusbar-item doc-statusbar-fact"
-            title="Caret position" aria-description="Where the caret is (and how far through a long document), and what is selected">Ln 1, Col 1</span>
+            title="Caret position" aria-description="Where the cursor is (and how far through a long document), and what is selected">Ln 1, Col 1</span>
           <!-- The file type, where VS Code puts the language: a button that
   opens the grouped picker (`docTypeMenu`, INBOX 1482). -->
           <!-- The indent, as VS Code shows it ("Spaces: 4"): a code file only (`docIndent`, L-documents-1103). -->
@@ -1032,7 +1032,7 @@
   action, and 40px of dialog for nothing. -->
         <div class="row doc-ai-ask">
           <input id="doc-ai-instruction" data-needs-model="Rewriting with Atlas needs a model" data-autocorrect data-holds-notebook type="text" maxlength="500"
-            placeholder="e.g. “tighten this”, “make it more formal”"
+            placeholder="“tighten this”, “make it more formal”"
             aria-label="What should Atlas do?">
           <button id="doc-ai-run" data-needs-model="AI editing needs the local AI" data-model-offer="The writing check, find, outline, export and history work without one."><i class="ph ph-sparkle ph-lead" aria-hidden="true"></i> Suggest an edit</button>
           <button id="doc-ai-cancel-run" class="ghost hidden" type="button"

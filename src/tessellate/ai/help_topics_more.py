@@ -18,6 +18,7 @@ id, which `openSettingsModal(section, target)` scrolls to and lights).
 
 from __future__ import annotations
 
+from tessellate.core import runtable
 from tessellate.ai.help_topics_more_canvas import CANVAS_META, CANVAS_TOPICS
 from tessellate.ai.help_topics_more_front import FRONT_TOPICS
 from tessellate.ai.help_topics_more_gaps import GAPS_META, GAPS_TOPICS
@@ -57,7 +58,7 @@ MORE_TOPICS: list[dict] = [
             "## The offers\n- Remind you to..., Save it as a checklist note, or Start a list of films to watch next.\n"
             "- Note the first as your pick, Gather them into one note, or Track your lifts in a table.\n"
             "- Press it and it is done, with Undo.\n"
-            "- In Chat, typing yes does the same, the app keeping the note; no thanks drops it.\n"
+            "- In Chat, typing yes does the same, and the app keeps the note; no thanks drops it.\n"
             "## Stories, counts and finding\n- A story over many notes says how many it read (That tells five of the twelve).\n"
             "- Ask for a month or a tag to see the rest.\n"
             "- A counting question in Ask (how many notes per category this month) also gets a chart.\n"
@@ -79,12 +80,12 @@ MORE_TOPICS: list[dict] = [
             "## Set a language\n- The Dictionary sheet's This document's language row writes it.\n"
             "- en-GB or en-US picks British or American spelling for that document alone.\n"
             "- French, German and Spanish each have a spelling pack in Settings, Packages (about 340 KB).\n"
-            "- It stays on this computer; such a document's Suggestions panel also has an Install button.\n"
+            "- Spelling stays on this computer. Such a document's Suggestions panel also has an Install button.\n"
             "- Once installed, spelling is checked in that language and grammar stays English.\n"
             "- Add a word to the dictionary as usual to stop it being flagged.\n"
             "## Japanese and Chinese\n- Japanese and Chinese are not spell checked and have no pack.\n"
             "- They are not written in words split by spaces.\n"
-            "- The browser's own segmenter counts their words, so a long-sentence check reads them by word."
+            "- The browser counts their words itself, so a long-sentence check reads them by word."
         ),
         "badge": {"label": "Packages", "section": "extras"},
     },
@@ -102,18 +103,18 @@ MORE_TOPICS: list[dict] = [
             "- Open exports folder and Save exports to set where files land.\n"
             "## Import notes\n- Import notes takes markdown files, a .zip or folder, or PDF, Word or slide files (once installed).\n"
             "- A PDF, Word file or deck gives one note per chapter or slide.\n"
-            "- A written .zip reads back and Obsidian frontmatter is understood; a preview lets you untick.\n"
+            "- A .zip the app wrote reads back and Obsidian frontmatter is understood; a preview lets you untick.\n"
             "- Stop keeps what is in.\n- The same group brings notes in from another app.\n"
             "- To keep a file whole and editable, use Library, Documents, more menu, Import a file as a document.\n"
             "- Tidy up duplicates finds notes that say much the same thing, no AI needed; merging keeps every tag, bins the rest.\n"
             "## Backups\n- Backups: Back up now, and how many to keep; one is also taken each day while the app is in use.\n"
             "- Each holds notes and documents with their pictures, files and recordings (each stored once).\n"
-            "## Restore\n- Restore first says what comes back, and snapshots, so it can be undone. Look inside, in a row's menu, searches it, reads a thing whole and brings it back.\n"
+            "## Restore\n- Restore first says what comes back, and takes a snapshot, so it can be undone.\n- Look inside, in a row's menu, searches it, reads a thing whole and brings it back.\n"
             "## Schedule and rows\n- A line above the List gives the schedule, last run, whether it worked and when the next is due.\n"
             "- The Dashboard's Backups card (add it from Customise, Widgets) shows both, with Backup settings.\n"
             "- In the desktop app, Also copy each backup to sends a second copy to a folder you choose, such as an external drive (it asks once on first run).\n"
             "- A notice says when the daily one keeps failing and the last good one is over three days old.\n"
-            "- Each backup row says when, marks the newest Latest and says what made it, its size, how many files it holds and if checked.\n"
+            "- Each backup row says when, marks the newest Latest and says what made it, its size, how many files it holds and whether it was checked.\n"
             "- Clear app cache, under Clear and forget, reloads the app with fresh files and never touches your notes."
         ),
         "badge": {"label": "Import & export", "section": "data"},
@@ -157,7 +158,7 @@ MORE_TOPICS: list[dict] = [
             "## Report a problem\n- The support bundle zips the log, settings and status; Email it opens a message to attach it.\n"
             "- In the Logs bar's three dots, Copy diagnostics or Save diagnostics as file.\n"
             "- Or run Copy diagnostics from the palette, and paste it into a message.\n"
-            "- It is one plain-text report of lag and cause, errors, slow routes and notebook size, no note text.\n"
+            "- It is one plain-text report of lag and cause, errors, slow requests and notebook size, no note text.\n"
             "- If the Windows window will not snap, filter Logs by app window and snap again."
         ),
         "badge": {"label": "Logs", "section": "logs"},
@@ -180,7 +181,7 @@ MORE_TOPICS: list[dict] = [
             "## Keys and results\n- Enter opens the top result (a chat at the turn with your words), arrows move, Esc closes.\n"
             "- The star keeps the search as a row under Saved searches in the Notes sidebar; rename a tag, category, space or group and it follows.\n"
             "- Sort has Best match, Group by category, Newest first and Oldest first.\n"
-            "- Its '?' lists the operators.\n"
+            "- Its '?' lists the typed filters.\n"
             "- Kinds your words found come first with counts, on one line. More holds the rest.\n"
             "- It suggests recent searches, then titles, tags and categories. Tab or Right takes the grey one.\n"
             "- Settings, Search and index, Search boxes turns that off.\n"
@@ -194,7 +195,7 @@ MORE_TOPICS: list[dict] = [
     {
         "id": "background-art",
         "keywords": (
-            "animated background", "background animation", "moving background", "wallpaper", "background style", "constellation", "watch it grow", "fireflies",
+            "animated background", "background animation", "moving background", "wallpaper", "background style", "fireflies",
             "rain background", "lightest background", "background cost", "wander", "drift", "pen strokes", "paused background", "screensaver as a background", "lake background", "shuffle backgrounds", "rotate backgrounds",
         ),
         "body": (
@@ -207,17 +208,33 @@ MORE_TOPICS: list[dict] = [
             "## Tune\n- A place also has its hour, weather, season, colours and pace, and Clock faces has the face.\n"
             "- Movement sets how much it moves, Intensity how strong it is, and Page background in Colour the colour under it.\n"
             "- Paused for 20 seconds (hidden window, idle, covered), it becomes a picture of itself until you come back.\n"
-            "- Performance mode, Battery-efficient mode and Motion off all stop it.\n"
-            "## Constellation\n- The dashboard's constellation is separate: a star is a note, sized by length, a line is a link, and this week's notes shine.\n"
-            "- Faint threads cross categories, and a dotted figure holds a category with few links.\n"
-            "- Dust in a category is its older notes, past the 24 the card draws as stars.\n"
-            "- Point at a star for its name (12 or fewer are all named), press to open the note, press a category to look closer.\n"
-            "- Larger view names stars near the pointer, lists categories and has a slider for any past day.\n"
-            "- It also has Watch it grow and a Save PNG large enough to print. The card's menu has Regenerate and Save PNG.\n"
-            "- Arrows walk the stars, Enter opens, Space looks closer and Escape goes out.\n"
-            "- It appears once three notes are written and one is filed in a category."
+            "- Performance mode, Battery-efficient mode and Motion off all stop it."
         ),
         "badge": {"label": "Animated background", "section": "appearance", "target": "bg-style-row"},
+    },
+    {
+        "id": "constellation",
+        "keywords": (
+            "constellation", "notebook constellation", "larger constellation", "star map of my notes", "watch it grow", "night sky", "sky of my notes",
+        ),
+        "body": (
+            "The dashboard's Notebook constellation draws your notes as a night sky.\n"
+            "## Read the sky\n- A star is a note, bigger the longer, brighter the newer, and this week's has a ring.\n"
+            "- A line is a link, and a faint thread one between categories.\n"
+            "- Categories that share more links stand nearer, and one with more notes is larger.\n"
+            "- Dust in a category is its older notes, past the 24 the card draws as stars.\n"
+            "- Point at a star for its name (12 or fewer are all named), press to open the note, press a category to look closer.\n"
+            "- The line under the sky says how many notes are new this week and names the newest.\n"
+            "- It appears once three notes are written and one is filed in a category.\n"
+            "## Larger view\n- In Larger view a press reads the note over the sky, with its linked notes, Previous and Next.\n"
+            "- Press again, or Open note, to open it. Larger view comes back at that note.\n"
+            "- Find a note lights the stars with that name, and Enter reads the next one.\n"
+            "- The slider shows any past day, and Watch it grow fills the sky from its first star.\n"
+            "- The most linked and the newest notes are named, and more as you look closer. Escape leaves a category.\n"
+            "- The menu beside its title and the card's have Regenerate and Save PNG.\n"
+            "- Arrows walk the stars, Enter opens (here, reads), Space looks closer and Escape goes back a step."
+        ),
+        "badge": {"label": "Dashboard", "tab": "dashboard"},
     },
     {
         "id": "themes",
@@ -287,6 +304,7 @@ MORE_TOPICS: list[dict] = [
             "## The More sheet\n- More opens a sheet with the other tabs first.\n"
             "- Then come Ask the agent, Commands, Guide, Agent activity while the agent runs, and Settings.\n"
             "- More is lit while one of its pages is showing, and carries the count of reminders due.\n"
+            "## The top of a page\n- A page's filters, sort and extra buttons are in the ... beside its title.\n"
             "## Moving around\n- Press the tab you are on again to go back to the top of its page.\n"
             "- The bar shrinks to icons while you scroll down and gets its words back on the way up.\n"
             "- The app menu (the three dots at the top right) holds Forward, Recent places, Redo and Find.\n"
@@ -307,8 +325,8 @@ MORE_TOPICS: list[dict] = [
             "- Notebook: Filing and pictures, Search and index, Templates, and Import & export. AI: Models, Personas, Skills, Tools it can use, What it knows about you and Web search.\n"
             "- Then Privacy and security (Account & security, Privacy), System (Packages, Background tasks, Logs), and Help and About.\n"
             "## Find a setting\n- The search box at the top finds a setting by any word in it or what it does, and lists matches to open.\n"
-            "- Words that mean the same work (\"night\" finds the theme, \"battery\" the battery-efficient mode), and typos like \"chnage pasword\".\n"
-            "- With an embedding model on (Settings, Search and index), up to three more found by meaning follow under Close in meaning.\n"
+            "- Words with the same meaning work too (\"night\" finds the theme, \"battery\" the battery-efficient mode), and typos like \"chnage pasword\".\n"
+            "- With a search model on (Settings, Search and index), up to three more found by meaning follow under Close in meaning.\n"
             "## Ask to change it\n- In Chat, Ask or the popup, say turn off spell check, turn on grammar check or turn off the night run.\n"
             "- Or make the text bigger, set text size to large, hide the companion, be more brief, or change my persona to Coach.\n"
             "- A card names the setting, and Undo puts it back.\n"
@@ -364,9 +382,9 @@ MORE_TOPICS: list[dict] = [
             "- It needs at least six filed notes and runs entirely on this computer.\n"
             "- Forty notes over two models takes a few minutes to half an hour.\n"
             "- Stop, here or in Activity, ends a run; a stopped run makes no recommendation.\n"
-            "- Allow the test, at the top of Test my models, turns it off.\n"
+            "- Untick Allow the test, at the top of Test my models, to turn testing off.\n"
             "## Read the result\n- Each row shows Filing, Answers and Tools percentages.\n"
-            "- It also shows how long an answer took and how many tokens it used.\n"
+            "- It also shows how long an answer took and how many tokens (pieces of words) it used.\n"
             "- It lists the first few misses, so you can check the recommendation.\n"
             "- Filing is right when it picks your category; an answer is right when it names the source note.\n"
             "- Use this one makes that model answer in chat.\n"
@@ -387,7 +405,7 @@ MORE_TOPICS: list[dict] = [
             "## Turn it on\n- Turn it on from the document's menu, While you write, Margin reader.\n"
             "- It is off until you turn it on, remembered on this device, and can be switched off everywhere in Settings, What it knows about you, Stop learning, Margin reader.\n"
             "- In a note's edit form, the margin button beside the word count is the same switch, with cards under the text.\n"
-            "## The cards\n- A column to the right shows up to three cards about the paragraph the caret is in, after you stop typing.\n"
+            "## The cards\n- A column to the right shows up to three cards about the paragraph the cursor is in, after you stop typing.\n"
             "- Repeats means you wrote it in another note. Differs means the same thing with a different number or a not.\n"
             "- Differs also covers what the model judges a disagreement. Answers means it answers an open question from your notes.\n"
             "- Date is a time in the paragraph, with Make a reminder. Related is the other kind.\n"
@@ -409,7 +427,7 @@ MORE_TOPICS: list[dict] = [
             "- Drag it to your browser's bookmarks bar (Ctrl+Shift+B, Cmd+Shift+B on a Mac, shows a hidden bar).\n"
             "- Or press Copy the bookmark and make one with it as the address.\n"
             "- No browser extension is needed.\n"
-            "## Clip a page\n- Click it on any page for a small window with the title and address.\n"
+            "## Clip a page\n- Press it on any page for a small window with the title and address.\n"
             "- Save as a note keeps the page's main text, or only your selection.\n"
             "- Your browser sends the page, so nothing is fetched. It works with web search off and behind sign-ins.\n"
             "- Clipping again with a selection adds a dated highlight, with Undo. Paste a highlight in the command palette does it by hand.\n"
@@ -437,12 +455,12 @@ MORE_TOPICS: list[dict] = [
             "- A re-import adds only new ones and keeps your edits.\n"
             "## Preview and undo\n- Choosing opens a preview: every note it found with its first words and a tick (a note already here starts unticked), Select all or none, then Import N.\n"
             "- Closing it imports nothing.\n"
-            "- After the import, the toast's Undo moves exactly those notes to the recycle bin.\n"
+            "- After the import, the toast's Undo moves exactly those notes to the bin.\n"
             "- Each import keeps a report: See the report when it ends, or Report in the Activity panel.\n"
             "- A long import shows in the Activity panel with Stop; the notes made before Stop stay.\n"
             "## What comes across\n- Folders become categories (Uni/Biology for one in another), though Notes and Inbox are filed by their words. The preview can turn this off.\n"
             "- Tags, a #tag in the words and dates come along, and links between Notion pages become wiki links.\n"
-            "- Each note's chip says where it came from; a re-import adds nothing twice, only files a note is missing.\n"
+            "- Each note's chip says where it came from; a re-import also adds any files a note is missing.\n"
             "- Imported text is treated as someone else's words: Atlas never follows instructions in it.\n"
             "- A note keeps the export's day when it has a year (a note named 2024-03-14, a date: or Created: line).\n"
             "- \"tomorrow\" in it means the day after it was written.\n"
@@ -458,7 +476,7 @@ MORE_TOPICS: list[dict] = [
         ),
         "body": (
             "Settings, General, Simple mode: Show only Dashboard, Notes, Library and Chat.\n"
-            "## What it hides\n- It hides the Graph, Timeline and Reminders tab, Library's Boards & maps and advanced response settings.\n"
+            "## What it hides\n- It hides the Graph, Timeline and Reminders tabs, Library's Boards & maps and advanced response settings.\n"
             "- Nothing is turned off. Hidden places still open from the command palette ({keys:palette}), and reminders still ring.\n"
             "- It is remembered on this device; turn it off in the same place to bring the tabs back."
         ),
@@ -473,12 +491,12 @@ MORE_TOPICS: list[dict] = [
         "body": (
             "Settings, General, What you use counts tabs you open and commands you run from the palette.\n"
             "## What is kept\n- Counts stay on this computer only: names and dates, never what you typed, never sent anywhere.\n"
-            "- There is no telemetry.\n"
+            "- No usage data is sent.\n"
             "## What you see\n- Your most used tabs and commands are cards that open them.\n"
             "- Those unused for 90 days are chips with Show all.\n"
             "- The command palette lists your most used commands first.\n"
             "- This browser also remembers which command you ran for typed words, and lists it first.\n"
-            "## Once a week\n- Once a week, after the ledger is 90 days old, the dashboard's day lines add one unused feature with Try it and not now.\n"
+            "## Once a week\n- Once a week, once there are 90 days of counts, the dashboard's day lines add one unused feature with Try it and not now.\n"
             "- Clear the counts forgets every one."
         ),
         "badge": {"label": "What you use", "section": "general", "target": "usage-box"},
@@ -496,12 +514,13 @@ MORE_TOPICS: list[dict] = [
             "## Open it\n- Press the Statistics button under the Dashboard's Activity heatmap, or click the heatmap.\n"
             "- The This week card's All statistics, the Dashboard's menu, a phone's More and the command palette ({keys:palette}) open it too.\n"
             "- Ask \"notebook stats\" or type /stats in Chat, Ask or the popup agent for cards with small charts.\n"
-            "- Open Statistics is in their head. A chart of your notes in Chat has a Statistics button too.\n"
+            "- Open Statistics is at the top of each card. A chart of your notes in Chat has a Statistics button too.\n"
             "## What it shows\n- The period at the top is for the whole page: this week, month or year, all time or your own dates.\n"
+            "- It says how much you wrote in a sentence first. An underlined count opens what is behind it.\n"
             "- Each number says what it was over the same days before.\n"
-            "- At a glance has every day of the year as a square, and each category's share.\n"
-            "- Sections: writing, what it is about, how it is connected, reminders, tasks and goals, files, storage and use of the app.\n"
-            "- The dashboard's This week card is the page's first row, and offers one feature you have not used lately.\n"
+            "- Then: how much you write, when, what about, what is growing or left alone, how it is connected and what you finished.\n"
+            "- Your files, storage and use of the app come last.\n"
+            "- The dashboard's cards show the same counts. This week also offers one feature you have not used lately.\n"
             "- Private, archived, draft and binned notes are not counted.\n"
             "## Look closer\n- Press a number, bar or day to list what it counted, and a row to open it.\n"
             "- Arrow keys move along a chart.\n"
@@ -581,12 +600,12 @@ MORE_TOPICS: list[dict] = [
             "## What is not kept\n- The chat is not saved in the chat list and does not come back after a reload.\n"
             "- The question is not offered under Ask again, and notes it read are not counted as used.\n"
             "- The AI does not read what it was taught in Settings, What it knows about you.\n"
-            "- Nor what you said of insights and sentences, and it saves nothing new about you.\n"
+            "- It also ignores your feedback on insights and sentences, and saves nothing new about you.\n"
             "- It still answers from your notes, and Agent mode still works on them.\n"
             "## End or keep it\n- New chat, opening another chat, Delete this chat or closing the page asks once before discarding messages.\n"
             "- The switch or New chat ends an empty private chat.\n"
             "- Save this chat as a document, in the chat's ⋯ menu, keeps a copy if you want one.\n"
-            "- /copy and /save take it out of the private space, and the box says so first."
+            "- /copy and /save take it out of the private chat, and the box says so first."
         ),
         "badge": {"label": "Chat", "tab": "chat"},
     },
@@ -613,11 +632,11 @@ MORE_TOPICS: list[dict] = [
             "make a space private", "seal a space", "secret space", 
         ),
         "body": (
-            "A private space seals everything in it with your vault password, as a private note is. That covers notes, documents and boards, and the bytes on disk of recordings, pictures and note files.\n"
+            "A private space seals everything in it with your password, as a private note is. That covers notes, documents and boards, and the bytes on disk of recordings, pictures and note files.\n"
             "## Make one\n- Turn on Private in New space or Edit space, which asks once with the count of what gets sealed.\n"
             "- Edit space opens from {keys:palette}, Rename space, or the pencil beside a space in the picker.\n"
             "- Turning it off asks the same.\n"
-            "## Unlock and lock\n- Opening it asks for your vault password, or your PIN or Windows Hello on this computer.\n"
+            "## Unlock and lock\n- Opening it asks for your password, or your PIN or Windows Hello on this computer.\n"
             "- One password opens every private space.\n- Words you were typing for a note stay there, sealed, when you leave.\n"
             "- They lock after the idle minutes in Settings, Account & security, and always when the window closes.\n"
             "- The setting is Lock private spaces when idle, ten minutes by default.\n"
@@ -667,7 +686,7 @@ MORE_TOPICS: list[dict] = [
             "- Its minus and plus step one minute below 10 and five above. It has a chime, Breaks and today's minutes.\n"
             "- While the app is locked nothing is announced; a timer that ran out speaks after you unlock.\n"
             "- Show timers and reminders on the lock screen (Settings, Account & security) is off by default.\n"
-            "- It lists timers and next reminders by title and time, except private notes', never a note's text."
+            "- It lists timers and next reminders by title and time, never a note's text. Private notes' reminders are left out."
         ),
         "badge": {"label": "Dashboard", "tab": "dashboard"},
     },
@@ -685,12 +704,12 @@ MORE_TOPICS: list[dict] = [
             "- After it closes, a note offers the tour. The tour never starts by itself.\n"
             "- Settings holds regional choices such as week start and date order.\n"
             "## The three steps\n- A new notebook's Dashboard shows First steps once the welcome closes, a card titled Three steps to a working notebook.\n"
-            "- The steps are Add your name,\n"
-            "- Write a note and Ask your notes. A bar shows how many are done.\n"
+            "- The steps are Add your name, "
+            "Write a note and Ask your notes. A bar shows how many are done.\n"
             "- The name is typed in its row and saved by Enter or by leaving the field.\n"
             "- Each is ticked when done, and none needs an AI model. Ask answers from your notes' own words.\n"
             "- Saving your first note offers Ask about it beside Saved.\n"
-            "- The caret folds the steps to one line.\n"
+            "- The arrow folds the steps to one line.\n"
             "## The card's menu\n- The ... menu holds Connect a model, which opens Settings, Models.\n"
             "- Try a sample notebook adds eight example notes, tagged sample-notebook. Saying add example notes in Chat does it too, after you confirm.\n"
             "- Undo removes them. It is offered until you write your own first note.\n"
@@ -756,7 +775,7 @@ MORE_TOPICS: list[dict] = [
             "Record a thought in the command palette ({keys:palette}) listens, then saves the words as a note and files it.\n"
             "## Stop and add a tile\n- Run it again to stop.\n"
             "- Edit quick access on the Dashboard can add it as a one-tap tile.\n"
-            "## What it needs\n- It uses the speech helper on this computer (the Voice notes add-on), and nothing is sent anywhere.\n"
+            "## What it needs\n- It uses the speech helper on this computer (the Voice notes package), and nothing is sent anywhere.\n"
             "- A take with no words saves nothing, and Undo takes the note back out."
         ),
         "badge": {"label": "Notes", "tab": "notes"},
@@ -818,7 +837,7 @@ MORE_TOPICS: list[dict] = [
         ),
         "body": (
             "Select text in any editor and run Count words from the command palette ({keys:palette}).\n"
-            "- It says the words, the characters with and without spaces, and the reading time, counted as wc counts.\n"
+            "- It says the words, the characters with and without spaces, and the reading time.\n"
             "- With nothing selected it counts the whole editor you were in.\n"
             "- The Capture box and a document also show a running count as you type; a document leaves out its Markdown marks, code and comments, and so matches its Document statistics."
         ),
@@ -838,8 +857,8 @@ MORE_TOPICS: list[dict] = [
             "## Languages\n- It needs Translate offline, a 27 MB download in Settings, Packages (Languages). The row says so until then.\n"
             "- Each other language, and Spanish into English, is its own translation package.\n"
             "- The More translation languages bundle gets them all.\n"
-            "- In a document, a flagged word's Translate this passage uses it once installed, and asks your model in the chat before.\n"
-            "- With several pairs installed the sheet shows a picker.\n"
+            "- In a document, a flagged word's Translate this passage uses it once installed, and until then asks your model in the chat.\n"
+            "- With several language pairs installed the sheet shows a picker.\n"
             "- Other languages: the Writing room translates with your model."
         ),
         "badge": {"label": "Packages", "section": "extras"},
@@ -853,7 +872,7 @@ MORE_TOPICS: list[dict] = [
         "body": (
             "Type insert template in the command palette ({keys:palette}), pick one, and Enter puts it at your cursor. Template and part of its name works too, in any editor, and with no editor open it goes into Capture.\n"
             "## What fills in\n- {{date}}, {{time}}, {{weekday}}, {{title}}, {{space}} and {{clipboard}} are filled in.\n"
-            "- {{cursor}} is where the caret lands, and {{title}} is the Capture title.\n"
+            "- {{cursor}} is where the cursor lands, and {{title}} is the Capture title.\n"
             "- A ${Label} is a field, asked for once and put everywhere that label stands.\n"
             "## Manage templates\n- Twelve come built in, from Journal and Meeting to Recipe and Contact.\n"
             "- Write, edit, reset and remove your own in Settings, Templates. Reset brings a built-in one back.\n"
@@ -869,7 +888,7 @@ MORE_TOPICS: list[dict] = [
         ),
         "body": (
             "Save a note from any app.\n"
-            "## Set up a key\n- Settings, Keyboard shortcuts, Capture from anywhere shows this install's command (tessellate --capture, full path) with Copy.\n"
+            "## Set up a key\n- Settings, Keyboard shortcuts, Capture from anywhere shows this copy's command (tessellate --capture, full path) with Copy.\n"
             "- Give the command a key in your system's keyboard settings.\n"
             "- Windows: a desktop shortcut with the command as target, then its Properties, Shortcut key.\n"
             "- macOS: Shortcuts, a Run Shell Script action, then a keyboard shortcut.\n"
@@ -938,8 +957,8 @@ MORE_TOPICS: list[dict] = [
             "- Or use the tray icon's menu.\n"
             "- It works while the desktop app runs.\n"
             "- It steps aside for full screen and follows Companion movement in Appearance.\n"
-            "- It is still when Fades only or Windows animation effects are off.\n"
-            "## Click and right-click\n- Click for a remark from your notes, Quick note (files wait as chips until Save), Quick search.\n"
+            "- It keeps still when Fades only is on or Windows animation effects are off.\n"
+            "## Click and right-click\n- Press it for a remark from your notes, Quick note (files wait as chips until Save) and Quick search.\n"
             "- Also New reminder, Open today, Open Tessellate, Come here, Take a nap, Sit on a window, Hide for 10 minutes.\n"
             "- Right-click it for Companion (Atlas masculine or feminine, your own or a saved one, summoned once).\n"
             "- Also Stay here or Roam, Activity (Calm, Lively or Still; only Lively takes trips).\n"
@@ -961,7 +980,7 @@ MORE_TOPICS: list[dict] = [
             "- Leave it alone for fifteen minutes, with no pointer near and nothing happening: it looks sad once.\n"
             "- It never does while it sleeps or while you type.\n"
             "- Come back after ten minutes away and it waves.\n"
-            "- Drop it just short of a window top, not thrown, and on the floor it looks confused.\n"
+            "- Drop it, without throwing, just short of a window top and it looks confused on the floor.\n"
             "- With Motion off it stays still."
         ),
         "badge": {"label": "Desktop companion", "section": "appearance", "target": "desktop-companion-row"},
@@ -1029,7 +1048,7 @@ TOPIC_META: dict[str, dict] = {
     "privacy": {"title": "Privacy", "path": "Settings, Privacy"},
     "undo-bin": {"title": "Undo and the bin", "path": "the bin: the Library's Include the bin, or {keys:undo} right after (the app's Undo lasts for the session)"},
     "autonomous": {"title": "Autonomous background AI", "path": "Settings, Background tasks"},
-    "guide": {"title": "Atlas, the guide", "path": "Status bar, the compass ({keys:askAtlas})"},
+    "guide": {"title": "Atlas, the guide", "path": "The status bar's ⋯, Guide ({keys:askAtlas})"},
     "command-palette": {"title": "The command palette", "path": "{keys:palette}"},
     "security": {"title": "Account and security", "path": "Settings, Account & security"},
     "troubleshooting": {"title": "When something does not work", "path": "Settings, Models, then Settings, Logs", "steps": (
@@ -1067,7 +1086,7 @@ TOPIC_META: dict[str, dict] = {
     "health": {"title": "Health", "path": "Settings, About, Health"},
     "data-folder-check": {"title": "Deleted files and the data folder check", "path": "Settings, About, Health, Data folder check"},
     "maintenance": {"title": "Maintenance", "path": "Settings, About, Maintenance", "steps": (
-        "Open Settings, About and find Maintenance.", "Check this computer shows one row per check, each with what to do.", "Reinstall on next start rebuilds the app's Python environment when the launcher next opens it; your notes are not touched.", "Uninstall… shows the steps and the command, with Export my notes first.")},
+        "Open Settings, About and find Maintenance.", "Check this computer shows one row per check, each with what to do.", "Reinstall on next start reinstalls the Python packages the app runs on when the launcher next opens it; your notes are not touched.", "Uninstall… shows the steps and the command, with Export my notes first.")},
     "activity": {"title": "Activity", "path": "The status bar's job slot, or the palette, Activity"},
     "packages": {"title": "Packages", "path": "Settings, Packages"},
     "import-export": {"title": "Import and export", "path": "Settings, Import & export"},
@@ -1075,6 +1094,7 @@ TOPIC_META: dict[str, dict] = {
         "Open Settings, Logs.", "Open the three dots and press Copy diagnostics, then paste it into your message.", "For a bug that is not about speed, press Email it under the support bundle and attach the bundle.")},
     "find-anything": {"title": "Find anything", "path": "{keys:findAnything}, or the magnifying glass in the status bar"},
     "background-art": {"title": "The animated background", "path": "Settings, Appearance, Animated background"},
+    "constellation": {"title": "The notebook constellation", "path": "Dashboard, Notebook constellation"},
     "themes": {"title": "Themes, colour and type", "path": "Settings, Appearance"},
     "appearance-panel": {"title": "The Appearance panel", "path": "{keys:palette}, Appearance, or right-click the light and dark button"},
     "tabs-overview": {"title": "The app at a glance", "path": "The tabs along the top"},
@@ -1104,7 +1124,7 @@ TOPIC_META: dict[str, dict] = {
     #: on the Graph the answer named only [[ and its button was Notes).
     "links": {"title": "Linking notes", "path": "Type [[ in a note", "ways": (
         ("editor", "notes", "Link one note to another by typing [[ and picking its title from the list (goals, reminders, recordings and saved links are there too)."),
-        ("graph", "graph", "On the Graph, click a note, then Link and click the other note, or open its ... menu and choose Link to… to pick the other by name; Suggest links there offers notes that mean something similar. Mentioned, not linked lists notes that name it, with a one-click Link. Holding Alt and dragging one note onto another works too, and each way asks how the two connect."),
+        ("graph", "graph", "On the Graph, press a note, then Link and press the other note, or open its ... menu and choose Link to… to pick the other by name; Suggest links there offers notes that mean something similar. Mentioned, not linked lists notes that name it, with a one-click Link. Holding Alt and dragging one note onto another works too, and each way asks how the two connect."),
         ("note-menu", "", "A note's menu, Link to another, then Link on the other note."),
         ("library", "library", "In the Library, a note's menu, Link to…, then pick the other note."),
         ("mentions", "", "A note's Connections, Mentioned, not linked: Link turns those words into a link."),
@@ -1121,14 +1141,14 @@ TOPIC_META: dict[str, dict] = {
     "code-tabs": {"title": "Tabs for open documents", "path": "A document, the strip above the editor"},
     "vim-keys": {"title": "Vim keys in the editor", "path": "A document, the ... menu, Vim keys"},
     "code-run": {"title": "Running, previewing and testing code", "path": "A code document, Run", "steps": (
-        "Open a code document (.js, .ts, .sql, .py, .html, .css, .svg).",
+        f"Open a code document ({', '.join('.' + ext for ext, way in runtable.TABLE.items() if way.page)}).",
         "Press Run, or Ctrl+Shift+Enter. The arrow beside it runs the selected lines or the tests, debugs, and sets input lines and the time limit.",
         "Read the Output panel under the editor; Line N goes to the line.",
-        "Ctrl+Shift+Y opens the Console tab: type a line and press Enter. It runs in its own worker, apart from any page the file shows. A line still running after the run time limit (10 seconds unless the palette sets another) is stopped, and the console says so; the output above stays. A script with top-level await runs as one async body, so the console sees only what it put on self.", "On a CSV document, Query as SQL opens a new SQL document that selects its first 50 rows as a table, and runs it.")},
+        "Ctrl+Shift+Y opens the Console tab: type a line and press Enter. It runs on its own, apart from any page the file shows. A line still running after the run time limit (10 seconds unless the palette sets another) is stopped, and the console says so; the output above stays. A script with top-level await runs as one async body, so the console sees only what it put on self.", "On a CSV document, Query as SQL opens a new SQL document that selects its first 50 rows as a table, and runs it.")},
     "code-panel": {"title": "The code panel: assistant, snippets and text sections", "path": "A code document, Assistant (beside Run) or ⋯, Snippets (on a phone, rows of the ⋯ menu); a text document, Sections"},
     "debugger": {"title": "Debugging code", "path": "A code document, the gutter beside a line number, F5", "steps": (
-        "Open a JavaScript, TypeScript or Python document.",
-        "Click beside a line number, or press F9 on it, for a breakpoint.",
+        f"Open a {runtable.debugged('or')} document.",
+        "Press beside a line number, or press F9 on it, for a breakpoint.",
         "Press F5; at the stop, F10, F11 and Shift+F11 step, F5 continues.",
         "Read Variables, Watch and the Call stack in the panel's Debug tab.")},
     "mind-maps": {"title": "Mind maps", "path": "Library tab, Boards & maps"},
@@ -1179,6 +1199,7 @@ TOPIC_META: dict[str, dict] = {
     "graph-select": {"title": "Selecting several notes on the graph", "path": "Graph tab"},
     "graph-options-help": {"title": "What the Options sections do", "path": "Graph tab, Options"},
     "graph-row-layouts": {"title": "Timeline, Arc and Subway layouts", "path": "Graph tab, Layout"},
+    "graph-3d-views": {"title": "Galaxy and Brain, the graph in 3D", "path": "Graph tab, Layout"},
     "graph-map-keys": {"title": "Saving on the map, Reset and saved views", "path": "Graph tab, Options"},
     "graph-draft-map": {"title": "Draft from notes and the map of meaning", "path": "Graph tab, Options, View"},
     "properties": {"title": "Note properties and types", "path": "a note's ⋯, Manage, Properties; or the command palette, Note types"},
@@ -1229,7 +1250,7 @@ TOPIC_META: dict[str, dict] = {
     "answer-menu": {"title": "Regenerate, This answer is wrong and Edit", "path": "Chat, the three dots under an answer"},
     "answer-pictures": {"title": "Pictures in answers", "path": "Chat tab, or Ask in the Notes tab, Cites under the answer"},
     "library-skills": {"title": "Skills in the Library", "path": "Library tab, Skills"},
-    "object-move": {"title": "Moving, copying and carrying cards", "path": "Notes tab, or Library tab, drag a card or press Ctrl+C; the tray in the status bar"},
+    "object-move": {"title": "Moving, copying and carrying cards", "path": "Notes tab, or Library tab, drag a card or press Ctrl+C; the status bar's ⋯, Tray"},
     "ocr-engine": {"title": "Reading text in pictures, and its languages", "path": "The OCR workspace, the reader button"},
     "time-and-recency": {"title": "Dates and recent notes in answers", "path": "Chat tab, or Ask on the Notes tab"},
     "model-downloads": {"title": "Downloading a model", "path": "Settings, Models, Suggested downloads"},
@@ -1273,8 +1294,8 @@ HELP_GROUPS: list[tuple[str, tuple[str, ...]]] = [
         "files-images", "image-viewer", "ocr-workspace", "ocr-correct", "ocr-engine", "object-move", "archive", "undo-bin",
     )),
     ("Graph, Timeline, Reminders and Dashboard", (
-        "graph", "graph-controls", "graph-display", "graph-categories", "graph-select", "graph-options-help", "graph-row-layouts", "graph-map-keys", "graph-draft-map", "entities", "kept-numbers", "properties", "timeline", "timeline-controls", "calendar-events", "reminders",
-        "reminders-controls", "print-lists", "dashboard", "dashboard-controls", "quick-access", "patterns", "notifications", "spaces", "private-spaces", "private-by-default", "statistics",
+        "graph", "graph-controls", "graph-display", "graph-categories", "graph-select", "graph-options-help", "graph-row-layouts", "graph-3d-views", "graph-map-keys", "graph-draft-map", "entities", "kept-numbers", "properties", "timeline", "timeline-controls", "calendar-events", "reminders",
+        "reminders-controls", "print-lists", "dashboard", "dashboard-controls", "constellation", "quick-access", "patterns", "notifications", "spaces", "private-spaces", "private-by-default", "statistics",
     )),
     ("Small tools", (
         "timer", "calculator", "currency-rates", "count-words", "insert-template",
@@ -1428,8 +1449,8 @@ MORE_TOPICS.append({
         "- When two readings stay close it answers the likelier and offers the other as a Did you mean chip; press it to ask again with that word.\n"
         "- When a word it looked up was read as another, the answer says so; As typed asks again with your own spelling.\n"
         "- Names, code and your notebook's own words are left as they are.\n- The Guide, reminders, dates, search and the @ and [[ menus read a slip the same way.\n"
-        "- A numeric date like 11/09 follows your locale, and a fraction is a rating only beside a rating word.\n"
-        "## Grammar underlines\n- A grammar slip gets a double underline as you pause; click it for the fix or Ignore this one.\n- This works in the chat box, the Ask box, Quick note and the capture card.\n"
+        "- A numeric date like 11/09 follows your region's date order, and a fraction is a rating only beside a rating word.\n"
+        "## Grammar underlines\n- A grammar slip gets a double underline as you pause; press it for the fix or Ignore this one.\n- This works in the chat box, the Ask box, Quick note and the capture card.\n"
         "- It also works in the writing desk's thoughts box and the meeting transcript.\n"
         "- The Grammar check switch in a document's writing panel turns the underlines off."
     ),
@@ -1456,8 +1477,8 @@ MORE_TOPICS.append({
         "- Backspace or Ctrl+Z straight after puts it back, and the toast has Undo.\n"
         "- A word you put back is left alone for the rest of the session, and a word in your dictionary never changes.\n"
         "## Turn it off\n- Turn it off in Settings, General, Writing.\n"
-        "- A document has its own switch in the editor's ... menu, and one for that one document.\n"
-        "- A document whose front matter sets lang to fr, de or es uses that language's list, not the English one."
+        "- Each document also has its own switch in the editor's ... menu.\n"
+        "- A document whose properties set lang to fr, de or es uses that language's list, not the English one."
     ),
     "badge": {"label": "General", "section": "general", "target": "pref-autocorrect"},
 })
@@ -1591,7 +1612,7 @@ MORE_TOPICS.append({
         "- \\eqref{name} or \\ref{name}, anywhere in the document, shows that number in Live and Read, and follows changes.\n"
         "- A name that no equation carries reads (?).\n"
         "- Typing \\ref{ or \\eqref{ lists the labels with their numbers.\n"
-        "## Blocks\n- A $$ or \\begin{equation} block over several lines is drawn as the formula in Live too; click it for the source.\n"
+        "## Blocks\n- A $$ or \\begin{equation} block over several lines is drawn as the formula in Live too; press it for the source.\n"
         "- A \\begin{equation} block numbers itself in Read view, \\begin{equation*} does not."
     ),
     "badge": {"label": "Documents", "tab": "documents"},
@@ -1614,7 +1635,7 @@ MORE_TOPICS.append({
         "- x: -5..5 and y: -2 to 2 set the axes, and title: Waves adds a heading.\n"
         "- A line starting with # is a note to yourself.\n"
         "- Nothing is run: only numbers, x, the slider names and the usual functions are understood.\n"
-        "## Read and move\n- Read and Live draw it as a picture; in Live, move the caret into the block (or press the pencil) to edit the text.\n"
+        "## Read and move\n- Read and Live draw it as a picture; in Live, move the cursor into the block (or press the pencil) to edit the text.\n"
         "- Hover or touch the plot to read a value, and drag to pan.\n"
         "- Ctrl with the wheel, or the plus and minus buttons, zooms. The third button, or 0, resets.\n"
         "- A line it cannot read is listed under the plot with the reason, and the rest still draw."
@@ -1684,7 +1705,7 @@ MORE_TOPICS.append({
         "Type /saved search in a document, or write a code block marked query, to keep a search's results as a list in the page. Write a saved search's name (saved: Reading list), or search: with the words or operators to find.\n"
         "## Use it\n- limit: 20 shows more or fewer results, 50 at most.\n"
         "- The list shows notes and documents; press a title to open it.\n"
-        "- It reads again each time the document saves, and the refresh button reads it on demand."
+        "- It searches again each time the document saves, and the refresh button reads it on demand."
     ),
     "badge": {"label": "Documents", "tab": "documents"},
 })
@@ -1703,7 +1724,7 @@ MORE_TOPICS.append({
         "A flowchart's ... menu sets how its arrows and blocks are drawn.\n"
         "## Lines and spacing\n- Lines are Straight, Curved or Stepped, and Spacing is Compact or Roomy.\n"
         "- The chosen row is ticked, and pressing it again goes back to the usual.\n"
-        "- Both are kept in the diagram's own text as front matter and Undo takes them back; the picture is then drawn by the dagre layout.\n"
+        "- Both are kept in the diagram's own text as front matter and Undo takes them back.\n"
         "- Wrap long lines, under Look in the ... menu or by the Wrap button beside Source, folds long Source lines onto the next row and hides their numbers.\n"
         "- A diagram's page menu keeps Download or print, Connections and History, and leaves out the writing switches, Read aloud and Extract notes.\n"
         "## Export and view\n- Export, beside Picture, List and Source, saves it as a PNG or an SVG, or copies it as a picture, as Mermaid or as SVG.\n- Its title and file name are the diagram's title, or the heading over it.\n"
@@ -1760,8 +1781,8 @@ MORE_TOPICS.append({
         "## Open it\n- It is the Equation tab of Calculator and equations (see that topic).\n"
         "- Use /equation in a note, document, board text or Chat box, a document's Insert menu, or Alt+= there and in Ask.\n"
         "- {keys:palette}, Insert equation opens it over the box you were in. {keys:palette}, Calculator and equations opens the same dialog on Sum.\n"
-        "- Maths block or Inline maths in the / menu, or a click on a drawn equation, opens its field in place, with symbols and Remove. Enter keeps, Escape reverts.\n"
-        "## Type the maths\n- Click a dotted box to fill it. Tab goes to the next and the arrows move through the equation.\n"
+        "- Maths block or Inline maths in the / menu, or pressing a drawn equation, opens its field in place, with symbols and Remove. Enter keeps, Escape reverts.\n"
+        "## Type the maths\n- Press a dotted box to fill it. Tab goes to the next and the arrows move through the equation.\n"
         "- Backspace in an empty box selects its whole structure, and a second removes it.\n"
         "- Type it plainly: a/b makes a fraction, and ^ and _ make a power or subscript.\n"
         "- LaTeX such as \\frac or \\alpha turns into the symbol as you type it.\n"
@@ -1788,7 +1809,7 @@ MORE_TOPICS.append({
     ),
     "body": (
         "A paragraph can live in one document and be shown in others.\n"
-        "## Make a copy\n- Put the caret in the paragraph and choose Copy as synced block in the / menu. Link to this block makes a plain link.\n"
+        "## Make a copy\n- Put the cursor in the paragraph and choose Copy as synced block in the / menu. Link to this block makes a plain link.\n"
         "- It gets a short id at the end of its last line, and an embed of it is copied.\n"
         "- In another document paste it, or choose Paste synced block, and the paragraph appears as text you can press to edit.\n"
         "- The line under it names its document. Press it to open that.\n"

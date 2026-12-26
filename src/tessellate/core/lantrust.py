@@ -601,10 +601,23 @@ def untrust_network(data_dir: Path, key: str) -> bool:
 _used = {"at": 0.0, "written": 0.0}
 
 
+#: How long after its last connection a device still counts as using the app: a page asks for something every minute or two.
+IN_USE_SECONDS = 150.0
+
+
+def used_lately() -> bool:
+    """A device connected within the last IN_USE_SECONDS."""
+    return bool(_used["at"]) and time.time() - _used["at"] < IN_USE_SECONDS
+
+
 def note_used() -> None:
     """A device connected (core/lanserve.py's accept loop): in memory only,
-    written by `persist_use` at most hourly."""
+    written by `persist_use` at most hourly. The first after a quiet spell
+    answers the window waiting in `lan-watch`, so its icon shows at once."""
+    arrived = not used_lately()
     _used["at"] = time.time()
+    if arrived:
+        touch_version()
 
 
 def persist_use(data_dir: Path) -> None:

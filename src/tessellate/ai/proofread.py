@@ -72,6 +72,60 @@ def _participles() -> dict[str, str]:
             if past not in (participle, lemma) and lemma not in ("get", "rise", "bite")}
 
 
+#: Words of their own that look like an irregular verb given "-ed".
+_OWN_WORDS = frozenset("leaded leaved hanged putted ringed singed waked quitted lighted slided teared seed".split())
+
+
+@functools.lru_cache(maxsize=1)
+def _regularised() -> dict[str, tuple[str, str]]:
+    """"buyed" to ("bought", "bought"): an irregular verb given "-ed", from the same table (L-chat-3665)."""
+    from tessellate.ai import factgraph
+
+    out = {}
+    for lemma, pasts, participle in factgraph._IRREGULAR:  # noqa: SLF001
+        if lemma in ("be", "have"):
+            continue
+        ends = [lemma + ("d" if lemma.endswith("e") else "ed")]
+        if re.fullmatch(r"[^aeiou]*[aeiou][bdgmnpt]", lemma):
+            ends.append(lemma + lemma[-1] + "ed")
+        for made in ends:
+            if made not in _OWN_WORDS and made not in pasts.split():
+                out[made] = (pasts.split()[0], participle)
+    return out
+
+
+#: Every "-ed" word once; the table says which are wrong. The "have" before one is read behind it.
+_ED_WORD = re.compile(r"(?<![\w'’-])[a-z]{2,14}ed(?![\w'’-])", re.I)
+_AFTER_HAVE = re.compile(r"(?:\b(?:has|have|had)(?:n['’]t)?|['’]ve) (?:(?:not|never|already|just|also|always|only|finally|since|ever|recently) )?$", re.I)
+#: How far back and on a sentence is read: a long paste stays linear.
+_REACH = 200
+
+
+#: A time that is over: "I have gone yesterday" is not English. "since last week" still runs.
+_OVER = re.compile(
+    r"(?<!since )(?<!before )(?<!by )\b(?:yesterday|last (?:night|week|weekend|month|year|(?:mon|tues|wednes|thurs|fri|satur|sun)day)"
+    r"|(?:\d+|an?|one|two|three|four|five|six|a few|a couple of) (?:minute|hour|day|week|month|year)s? ago)\b",
+    re.I,
+)
+#: The "has", "have" or "'ve" in front of the verb, dropped when the time is over: "I went yesterday".
+_DROPPED = re.compile(r"(?: ?\b(?:has|have)|['’]ve)(?= )", re.I)
+_MODAL_HAVE = re.compile(r"\b(?:could|would|should|might|must|may|will)(?:n['’]t| not)? (?:have )?$", re.I)
+
+
+def _simple_past(m: re.Match) -> str | None:
+    """"I has went to town yesterday" is "I went to town yesterday": the lead without its "have", else None. A
+    question ("have you went"), a modal ("should have went") and a sentence with no finished time keep it."""
+    head = m.string[max(0, m.start() - _REACH) : m.start()]
+    opened = re.split(r"[.!?\n]", head)[-1]
+    sentence = opened + re.split(r"[.!?\n]", m.string[m.start() : m.start() + _REACH], maxsplit=1)[0]
+    if not _OVER.search(sentence) or _MODAL_HAVE.search(head) or _MODAL_HAVE.search(head + m["lead"]):
+        return None
+    if not opened.strip() and re.match(r"(?:has|have)\b", m["lead"].lstrip(), re.I):
+        return None
+    dropped = _DROPPED.sub("", m["lead"], count=1).lstrip(" ")
+    return dropped if dropped != m["lead"] else None
+
+
 #: Where a clause starts: "The car I had broke down" is right as it stands, so "I had" counts only at a clause's own start.
 _CLAUSE = rf"(?:^|{SENTENCE_END}|(?<=[,;:(\n])|\b(?:and|but|so|or|because|if|when|since|think|hope|sure|before|after|although|though|says?|said))[ \t]*"
 _WHO_HAS = r"(?:i|you|we|they|he|she|it|(?:(?:the|my|our|his|her|their|your) )?(?!(?:what|who|that|which|all|everything|have|has|had)\b)[a-z]+)"
@@ -97,8 +151,25 @@ def _verbs(text: str, changes: list) -> str:
         changes.append((typed, right))
         return m["lead"] + right
 
+    def regular(m: re.Match) -> str:
+        forms = _regularised().get(m[0].lower())
+        if forms is None:
+            return m[0]
+        right = forms[1] if _AFTER_HAVE.search(m.string, max(0, m.start() - 24), m.start()) else forms[0]
+        right = right.capitalize() if m[0][:1].isupper() else right
+        changes.append((m[0], right))
+        return right
+
+    text = _ED_WORD.sub(regular, text)
     text = _I_HAS.sub(lambda m: put(m, "have" + (m["not"] or ""), "has" + (m["not"] or "")), text)
-    return _went_after_have().sub(lambda m: put(m, _participles()[m["past"].lower()], m["past"]), text)
+    def after_have(m: re.Match) -> str:
+        lead = _simple_past(m)
+        if lead is None:
+            return put(m, _participles()[m["past"].lower()], m["past"])
+        changes.append((f"have {m['past']}", m["past"]))
+        return lead + m["past"]
+
+    return _went_after_have().sub(after_have, text)
 
 
 def around(kept: re.Pattern, text: str, change) -> str:  # noqa: ANN001

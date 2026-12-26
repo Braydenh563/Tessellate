@@ -1,5 +1,5 @@
 """CodeQL 2296 (PR 230): `_PLACE_LAST` in ai/guide_lead.py backtracked on runs
-of tabs (`\s*\W*` overlap after a bounded `.{2,40}`). Measured as a growth
+of tabs (`\\s*\\W*` overlap after a bounded `.{2,40}`). Measured as a growth
 ratio, not a wall time: eight times the input must cost well under 64 times
 the time a quadratic match would."""
 

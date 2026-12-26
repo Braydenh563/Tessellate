@@ -33,7 +33,6 @@ from __future__ import annotations
 
 import contextlib
 import functools
-import json
 import re
 from contextvars import ContextVar
 from dataclasses import dataclass, field
@@ -43,17 +42,20 @@ from typing import Any
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
-from tessellate.core.actor import ACTOR_USER, actor as _actor, current_actor
 from tessellate.core import event_words, private_turn, question_seal, sealed_tags
+from tessellate.core.actor import ACTOR_USER, current_actor
+from tessellate.core.actor import actor as _actor
 from tessellate.core.database import (
     Entry,
     EntryRevision,
     WhiteboardNode,
     WhiteboardObject,
     WhiteboardSketch,
-    logged_thread, utcnow,
+    logged_thread,
+    utcnow,
 )
 from tessellate.core.database_models_more import AuditLog
+from tessellate.core.jsontext import json_list
 from tessellate.repo import memberships
 
 #: A person pressed something. The default, and the honest description of
@@ -636,15 +638,10 @@ def payload_bytes(session: Session) -> int:
 def tags_of(entry: Entry) -> list[str]:
     """An entry's tags as a list, whatever is in the column.
 
-    Duplicated from `manager.tags_from_json` on purpose: `core/` is the
-    bottom layer and cannot import `entry/` (see the module docstring), and
-    six lines here is cheaper than the import cycle that would buy.
+    Not `manager.tags_from_json`: `core/` is the bottom layer and cannot import
+    `entry/` (see the module docstring).
     """
-    try:
-        parsed = json.loads(entry.tags or "[]")
-    except (TypeError, ValueError):
-        return []
-    return [str(tag) for tag in parsed] if isinstance(parsed, list) else []
+    return [str(tag) for tag in json_list(entry.tags)]
 
 
 def entry_state(entry: Entry) -> dict[str, Any]:
@@ -942,7 +939,7 @@ def _restore_entry(session: Session, entry: Entry, target: dict[str, Any], live:
             "restored",
             "entry",
             entry.id,
-            detail=f"undid {len(live)} change(s) by {', '.join(actors)}"[:200],
+            detail=f"undid {len(live)} change{'' if len(live) == 1 else 's'} by {', '.join(actors)}"[:200],
             payload={**changed(was, state()), "undid": [row.id for row in live]},
         )
     if row is None:

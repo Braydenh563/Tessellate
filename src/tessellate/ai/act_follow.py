@@ -68,7 +68,7 @@ def _by_name(question: str, act: dict, now: datetime) -> str | None:
         return f"add the node {node['t']} to the {act['title']} mind map"
     if not (act.get("about") and act.get("single")) or not (commands.read(question, now) or {}).get("these"):
         return None
-    return re.sub(r"\b(?:it|that one|this one|that note|this note|the note|that|this)\b", f"the {act['about']} note", question, count=1, flags=re.I)
+    return re.sub(r"\b(?:it|that one|this one|that note|this note|the note|that|this)\b", lambda _m: f"the {act['about']} note", question, count=1, flags=re.I)
 
 
 def _day_before(session: Session, question: str, history: list[dict], note_id: int, now: datetime) -> str | None:
@@ -84,7 +84,8 @@ def _day_before(session: Session, question: str, history: list[dict], note_id: i
     thing = _THING.match(text)
     title = study.note_title(text)
     turn = {**history[-1], "answer": "", "frame": {"dates": [next(iter(ahead)).isoformat()]}}
-    named = re.sub(r"^remind me", f"remind me about {thing['x'][0].lower() + thing['x'][1:] if thing else f'the {title} note'}", re.sub(rf"{_LEAD}", "", question, flags=re.I), flags=re.I)
+    about = f"remind me about {thing['x'][0].lower() + thing['x'][1:] if thing else f'the {title} note'}"
+    named = re.sub(r"^remind me", lambda _m: about, re.sub(_LEAD, "", question, flags=re.I), flags=re.I)
     return follow_dates.read(named, [*history[:-1], turn], now, None)[0]
 
 

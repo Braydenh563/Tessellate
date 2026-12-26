@@ -226,7 +226,7 @@ CSS_FILES = [
     CSS_DIR / "update-bar-lazy.css",
     #: Windows high contrast only (status.js loads it under forced-colors, audit 1028 S38).
     CSS_DIR / "forced-colors-lazy.css",
-    #: The meaning-search notice (app.js `LAZY_MODULES.semanticNotice`).
+    #: The meaning-search notice (lazy-entries.js `LAZY_MODULES.semanticNotice`).
     CSS_DIR / "semantic-notice-lazy.css",
     CSS_DIR / "plain-head-lazy.css",
     #: One anatomy for every popup: glyph head, glyph tabs, bordered cards (INBOX 1478).

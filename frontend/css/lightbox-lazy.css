@@ -208,7 +208,7 @@ audio.lightbox-player {
 }
 .lightbox-nav:hover,
 .lightbox-nav:focus-visible {
-  background: var(--accent-soft);
+  background: var(--row-hover-bg);
 }
 .lightbox-prev {
   left: var(--space-4);

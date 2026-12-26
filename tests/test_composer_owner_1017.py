@@ -164,7 +164,7 @@ def test_a_category_named_for_the_app_is_not_renamed_to_a_generic_topic(session)
     from tessellate.entry import tidy
 
     for text in (
-        "Tessellate keeps everything on this machine, notes, search, even the AI.",
+        "Tessellate keeps everything on this computer, notes, search, even the AI.",
         "Linking notes together in Tessellate: type [[a note]] and it becomes a real link.",
         "Try the composer in Tessellate: ask a question about your notes.",
         "Tessellate delete these whenever, they only fill the graph.",

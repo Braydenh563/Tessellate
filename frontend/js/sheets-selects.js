@@ -541,21 +541,19 @@ const PHONE_ACTION_SHEET = "(max-width: 599.98px)";
 
 //: `openKebabSheet` (a ⋯ menu as a phone's action sheet) is in the lazy gesture-kit.js: only a tap reaches it.
 
-//: **Which overflow glyph (INBOX 706).** `⋯` (`ph:dots-three`, horizontal) for
-//: an item's overflow in a row, a card or a bar of controls; `⋮`
-//: (`ph:dots-three-vertical`) for the overflow at the end of a row in a
-//: vertical list and in a narrow column, the platform conventions. A caller
-//: passes the `vertical` option; the default stays the horizontal one, and
-//: nothing else draws an overflow glyph (DESIGN.md's recipe index, pinned by
-//: `tests/test_icon_conventions.py`).
+//: **One overflow glyph**: `⋯` (`ph:dots-three`) everywhere, never `⋮` (DESIGN.md, 2026-12-26; INBOX 706 had `⋮` at the
+//: end of a list row). Nothing else draws it (`tests/test_icon_conventions.py`).
 //: **Row actions** (DESIGN.md, INBOX 810): an action repeated on every row of
 //: a list is a quiet text button (no edge, no face at rest; the ghost tint,
 //: the ring and a 24px floor under the pointer or the keyboard), a
-//: destructive one waits in the muted ink until it is aimed at, and three or
-//: more fold into the row's ⋯ behind the first. `actions` are kebabMenu items
-//: (`label`, `title`, `run`, `danger`), so a row moves between the two shapes
-//: without its caller changing.
-function rowActions(actions, ariaLabel) {
+//: destructive one waits in the muted ink until it is aimed at. **At rest a row
+//: is its words and its ⋯** (DESIGN.md, "At rest"): two or more actions are all in
+//: the ⋯, and the first also comes beside it under the pointer or the keyboard
+//: (`.row-quick`, 01-forms-settings.css), in room kept for it so nothing moves; a
+//: finger has the ⋯ alone. One action needs no menu and stays. `answer` is for a
+//: row that asks something (Merge or Not these): its answers stay on screen.
+//: `actions` are kebabMenu items (`label`, `title`, `run`, `danger`).
+function rowActions(actions, ariaLabel, { answer = false } = {}) {
   actions = actions.filter(Boolean); // an action left out on this device is null
   const wrap = document.createElement("span");
   wrap.className = "entry-actions row-actions";
@@ -566,10 +564,22 @@ function rowActions(actions, ariaLabel) {
     if (action.description) b.setAttribute("aria-description", action.description);
     return b;
   };
-  if (actions.length < 3) wrap.append(...actions.map(button));
-  else wrap.append(button(actions[0]), kebabMenu(actions.slice(1), ariaLabel));
+  if (actions.length < (answer ? 3 : 2)) {
+    wrap.append(...actions.map(button));
+    return wrap;
+  }
+  const first = button(actions[0]);
+  if (!answer) first.classList.add("row-quick");
+  wrap.append(first, kebabMenu(answer ? actions.slice(1) : actions, ariaLabel));
   return wrap;
 }
+
+//: **A fact that is the same on every row is not drawn** (DESIGN.md, "At rest"): thirteen cards each said "9 min ago".
+//: `words` is what each row would say; with three rows or more all saying one thing, the list hides that column
+//: (`data-same-fact`, library-lazy.css).
+rowActions.sameOnEvery = (list, words) => {
+  list.toggleAttribute("data-same-fact", words.length > 2 && words.every((word) => word === words[0]));
+};
 
 //: **Type to filter a long list** (row 1643, WORLD_CLASS_PLAN 22.2: "every
 //: list with more than 20 rows can be filtered by typing"; DESIGN.md's
@@ -622,7 +632,7 @@ function listFilter(list, { label, threshold = 12, rows = ":scope > li", inside 
       }
       if (match) shown += 1;
     }
-    empty.textContent = `Nothing here matches "${input.value.trim()}".`;
+    empty.textContent = `Nothing here matches “${input.value.trim()}”.`;
     empty.classList.toggle("hidden", !needle || shown > 0);
     if (empty.parentElement !== list) list.append(empty);
     else if (empty.nextElementSibling) list.append(empty);
@@ -773,12 +783,12 @@ kebabMenu.rows = (menu, items) => {
 //: `items` null is a stub: the same ⋯ opener (look, label, aria) and no menu, rows, keyboard or escape
 //: wiring. A caller that hears the press itself (the model cards, one click on their pane) calls
 //: `kebabMenu.fill(wrap, items, label).press()` then, so the opener stays the one recipe and the one node.
-function kebabMenu(items, ariaLabel, { vertical = false, anchor = null } = {}) {
+function kebabMenu(items, ariaLabel, { anchor = null } = {}) {
   const wrap = document.createElement("span");
   wrap.className = "menu-wrap";
 
   //: A stub (`kebabMenu(null, label)`) gets no press handler: its owner's delegated listener calls `kebabMenu.fill` on it.
-  const opener = smallButton(vertical ? "ph:dots-three-vertical" : "ph:dots-three", ariaLabel, null);
+  const opener = smallButton("ph:dots-three", ariaLabel, null);
   //: A title is a short name (L-ui-modernisation-600): a long "Actions for ..." stays the accessible name only.
   if (ariaLabel && ariaLabel.length > 40) opener.title = "Actions";
   //: **A kebab is one glyph, so it is square.** Reported: "all the chat header
@@ -795,7 +805,7 @@ function kebabMenu(items, ariaLabel, { vertical = false, anchor = null } = {}) {
   //: fill and edge another rule had already cleared, so the ⋯ read as an
   //: outlined square there and as a plain glyph everywhere else. The class is
   //: the one place a surface cannot override: the ghost recipe is written once,
-  //: in 07-whiteboard-misc.css, DESIGN.md's "A ⋯ or ⋮ that opens a menu" row.
+  //: in 07-whiteboard-misc.css, DESIGN.md's "A ⋯ that opens a menu" row.
   opener.classList.add("icon-only", "kebab-opener");
   opener.setAttribute("aria-haspopup", "menu");
   opener.setAttribute("aria-expanded", "false");
@@ -1213,8 +1223,9 @@ async function loadChatSuggestions() {
   const empty = $("chat-messages").querySelector(".chat-empty");
   if (empty && !empty.contains(box)) empty.insertBefore(box, empty.querySelector(":scope > .help-atlas"));
   // These chips arrive after the tab is drawn and are a row or two of height
-  // the composer's fit was measured without.
-  refitComposer();
+  // the composer's fit was measured without. On a page still arriving, once its frame has laid it out (42 ms of layout in the read's answer at 4x).
+  if (pageArrives.over(box)) afterFrames(() => setTimeout(refitComposer), 1);
+  else refitComposer();
 }
 
 // Personas section in Settings (Wave C, editing + reset in Wave D).

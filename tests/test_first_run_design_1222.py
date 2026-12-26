@@ -73,4 +73,4 @@ def test_the_welcome_does_not_repeat_the_setup_screen():
     """Setup's line says where the notes stay and what goes online; the card keeps it under its question."""
     text = re.search(r'text: "([^"]+)"', WELCOME).group(1)
     assert len(text.split()) <= 15 and "internet" not in text
-    assert 'kept: "Your notes stay on this computer. Only model downloads' in WELCOME
+    assert 'kept: "Your notes stay on this computer. It goes online only when you ask' in WELCOME

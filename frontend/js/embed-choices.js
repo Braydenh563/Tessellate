@@ -86,7 +86,7 @@
     const stage = {
       prepare: "Getting the model ready; the first time it is downloaded.",
       stage: `${switching.done} of ${nounCount(switching.total, "note")} read. Search uses the current model until then.`,
-      swap: "Swapping the new vectors in.",
+      swap: "Switching search to the new model.",
       paragraphs: "Reading long notes paragraph by paragraph.",
     }[switching.phase] || "Starting.";
     line.textContent = switching.started ? `${stage} ${taskElapsed(now - switching.started)}.` : stage;
@@ -101,8 +101,6 @@
 
   function embedChoiceRow(choice, body, now) {
     const switching = body.switch || {};
-    const current = body.current || {};
-    const inUse = current.backend === choice.backend && current.model === choice.model;
     const moving = switching.running && switching.backend === choice.backend && switching.model === choice.model;
 
     const li = document.createElement("li");
@@ -116,7 +114,8 @@
     name.textContent = choice.label;
     //: A model the app cannot fetch itself (its terms, or not shipped with the app) runs through Ollama, as its row says (INBOX 1533).
     title.append(name, chip(choice.backend === "ollama" || !choice.one_press ? "Through Ollama" : "Runs in the app", "item-label"));
-    if (inUse) title.appendChild(chip("ph:check-circle In use", "item-label is-ok"));
+    if (choice.in_use) title.appendChild(chip("ph:check-circle In use", "item-label is-ok"));
+    else if (choice.chosen) title.appendChild(chip("Chosen", "item-label"));
     else if (choice.default) title.appendChild(chip("Default", "item-label"));
     //: **The row's real state** (the owner, 2026-10-07): Downloaded with its size
     //: on disk, Not downloaded, or Files missing with a Reinstall one press away.
@@ -132,16 +131,16 @@
       //: "options to modify, install, uninstall, reinstall embedded models").
       //: Uninstall is refused on the model search uses, with the reason.
       const busy = switching.running ? "Wait for the switch in hand to finish." : "";
-      const usedHere = inUse ? "In use for search: switch to another model first." : "";
+      const usedHere = choice.chosen ? "Search is set to it: switch to another model first." : "";
       actions.appendChild(
         kebabMenu(
           [
             {
               label: "ph:swap Use",
-              disabled: inUse || moving || Boolean(busy),
-              title: inUse ? "Search uses it now." : busy,
+              disabled: choice.chosen || moving || Boolean(busy),
+              title: choice.chosen ? "Search is set to it." : busy,
               //: A muted item still runs (`kebabMenu`): it says why instead.
-              run: () => (inUse || moving || busy ? toast(inUse ? "Search uses it now." : busy || "It is switching now.", "info") : embedChoiceUse(choice)),
+              run: () => (choice.chosen || moving || busy ? toast(choice.chosen ? "Search is set to it." : busy || "It is switching now.", "info") : embedChoiceUse(choice)),
             },
             {
               label: choice.downloaded || choice.files_missing ? "ph:arrow-clockwise Reinstall" : "ph:download-simple Install",
@@ -223,7 +222,7 @@
     const result =
       choice.backend === "ollama"
         ? await apiJson("/models/pull", { method: "POST", body: JSON.stringify({ name: choice.model }) })
-            .then(() => ({ started: true, message: `Pulling ${choice.model}. Background tasks shows its progress.` }))
+            .then(() => ({ started: true, message: `Downloading ${choice.model}. Background tasks shows its progress.` }))
             .catch((e) => ({ started: false, failed: true, error: e, message: e.message }))
         : await apiJson(`/embedding-models/${encodeURIComponent(choice.id)}/download${again ? "?reinstall=true" : ""}`, { method: "POST" })
             .catch((e) => ({ started: false, failed: true, error: e, message: e.message }));
@@ -359,7 +358,7 @@
   async function embedChoiceUse(choice) {
     const cost = choice.bundled
       ? "It comes with the app, so nothing is downloaded."
-      : `${choice.size}, ${choice.backend === "ollama" ? "pulled into Ollama" : "downloaded to this machine"} once if it is not here yet, which needs the internet.`;
+      : `${choice.size}, ${choice.backend === "ollama" ? "pulled into Ollama" : "downloaded to this computer"} once if it is not here yet, which needs the internet.`;
     const ok = await confirmDialog(
       `Switch search to ${choice.label}?\n\n${cost} ` +
         "Every note is read again in the background; search keeps using the current model until that finishes.",

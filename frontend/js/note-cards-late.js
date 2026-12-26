@@ -109,7 +109,7 @@ async function answerFilingOffer(entry, body, undo, label, done) {
 answerFilingOffer.items = (offer) => [
   ...(offer.title ? [{
     key: "title", label: `ph:plus Title: ${offer.title}`, name: `Use the title ${offer.title}`,
-    title: `Use "${offer.title}" as the title`, take: { take_title: true },
+    title: `Use “${offer.title}” as the title`, take: { take_title: true },
     drop: { drop_title: true }, undo: { restore_title: true }, done: "Title added.", dropped: "Won't suggest this title again.",
     dismissName: "Dismiss the title", dismissTitle: "Don't suggest a title for this note",
   }] : []),
@@ -117,7 +117,7 @@ answerFilingOffer.items = (offer) => [
     const kind = (link.type_label || "Related").toLowerCase();
     return {
       key: `link-${link.id}`, label: `ph:link Link: ${link.name}`, name: `Link to ${link.name} as ${kind}`,
-      title: `Link to "${link.name}" as ${kind}. ${link.why}.`, take: { take_link: link.id },
+      title: `Link to “${link.name}” as ${kind}. ${link.why}.`, take: { take_link: link.id },
       drop: { drop_link: link.id }, undo: { restore_link: link.id }, done: `Linked to ${link.name}.`,
       dropped: `Won't suggest linking ${link.name} again.`, dismissName: `Dismiss the link to ${link.name}`,
       dismissTitle: `Don't suggest linking ${link.name}`,
@@ -235,7 +235,7 @@ function filingChoiceChips(entry, categoryChip, rowOn, options) {
   };
   if (entry.filing_choices !== undefined) return draw();
   filingChoiceChips.waiting.set(entry, draw);
-  filingChoiceChips.due ||= setTimeout(filingChoiceChips.read, 0);
+  filingChoiceChips.due ||= setTimeout(() => pageArrives.soon($("entry-list"), filingChoiceChips.read()), 0);
 }
 Object.assign(filingChoiceChips, {
   waiting: new Map(),
@@ -269,7 +269,7 @@ answerFilingOffer.rest = (entry, draw) => {
   const { waiting } = answerFilingOffer.rest;
   if (waiting.has(entry)) return waiting.get(entry).push(draw);
   waiting.set(entry, [draw]);
-  if (!answerFilingOffer.rest.due) answerFilingOffer.rest.due = setTimeout(answerFilingOffer.rest.read, 0);
+  if (!answerFilingOffer.rest.due) answerFilingOffer.rest.due = setTimeout(() => pageArrives.soon($("entry-list"), answerFilingOffer.rest.read()), 0);
 };
 Object.assign(answerFilingOffer.rest, {
   waiting: new Map(),
@@ -597,13 +597,22 @@ function fitNoteMetasDue() {
   noteMetaFitDue.clear();
   fitNoteMetas(due);
 }
+//: On a page still on its way every late reader (links, offers, counts) asked for a fit of its own: one, as it is shown.
+fitNoteMetasDue.none = (metas) => {
+  if (!metas.length) return true;
+  const arriving = pageArrives.over(metas[0]);
+  if (!arriving?.held) return false;
+  if (!noteMetaFitDue.size) arriving.last.push(fitNoteMetasDue);
+  for (const meta of metas) noteMetaFitDue.add(meta);
+  return true;
+};
 //: The icon font landing changes a chip's width but not the line's.
 document.fonts?.addEventListener("loadingdone", () => fitNoteMetas([...document.querySelectorAll(".note-meta")]));
 //: Nor does a category's icon taking its dot's place.
 document.addEventListener("categorycolours", () => fitNoteMetas([...document.querySelectorAll(".note-meta")]));
 
 function fitNoteMetas(metas) {
-  if (!metas.length) return;
+  if (fitNoteMetasDue.none(metas)) return;
   const drawn = [];
   for (const meta of metas) {
     const more = meta.querySelector(":scope > .note-meta-more");

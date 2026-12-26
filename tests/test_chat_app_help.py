@@ -31,12 +31,13 @@ def test_the_block_is_bounded():
     assert len(block) < help_chat.HELP_BLOCK_MAX_CHARS + 200
 
 
-def test_the_agent_request_carries_it(ai_client, fake_ollama):
+def test_with_tools_on_the_help_itself_answers(ai_client, fake_ollama):
+    """The help rode along an agent's request until L-general-3110: now the Guide's own prompt answers, with the topic
+    in it, no tools and no note."""
     ai_client.post("/chat/stream", json={"question": "how do I use the graph?", "use_tools": True})
-    #: A how-to no note answers is the app's own question now, answered without the tools (L-chat-3656).
-    sent = fake_ollama.chat_calls[-1]
-    assert "Tessellate's own help" in sent[-1]["content"]
-    assert "Tessellate's own help" not in sent[0]["content"]
+    assert not getattr(fake_ollama, "tool_rounds", None)
+    sent = " ".join(m["content"] for m in fake_ollama.chat_calls[-1])
+    assert "Reference notes for this question" in sent and "Graph" in sent
 
 
 def test_a_notes_question_sharing_one_word_with_a_topic_gets_no_help():

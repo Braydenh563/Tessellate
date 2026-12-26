@@ -235,7 +235,7 @@ class RunBudget:
             )
         elif self.seconds and self.elapsed() >= self.seconds:
             self.stopped = (
-                f"this run reached its time budget of {int(self.seconds)}s. "
+                f"this run reached its time budget of {int(self.seconds)} seconds. "
                 "Resume picks up from here, or raise the budget in Settings, "
                 "under Tools, Run budget."
             )
@@ -254,7 +254,7 @@ class RunBudget:
             )
         if self.max_steps and self.steps_run > self.max_steps:
             return (
-                f"this run reached its cap of {self.max_steps} step attempts. "
+                f"this run reached its limit of {self.max_steps} step attempts. "
                 "Its changes so far are kept and can be undone; Resume picks up "
                 "from here."
             )

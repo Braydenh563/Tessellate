@@ -56,7 +56,8 @@ def test_the_pill_is_gone_and_one_switch_stands_in_the_input_row():
     assert "disabled" not in inner and "checked" not in inner
     assert "<span>AI</span>" in inner
     assert controls.index('id="ask-use-ai"') < controls.index('id="ask-mode-select"')
-    assert header.index("ask-header-actions") < header.index('data-help-for="ask-source-help"')
+    # The `?` follows the title it explains, before the actions (L-ui-modernisation-6953; was at the far end).
+    assert header.index("<h2") < header.index('data-help-for="ask-source-help"') < header.index("dock-actions")
 
 
 def test_the_help_popover_names_the_switch_and_says_what_off_means():
@@ -77,7 +78,7 @@ def test_the_switch_keeps_the_stored_choice_and_names_the_cause_when_no_model_ru
     assert "if (!modelStatus) return;" in COMPOSE
     # The three causes, each from the status, the first with the server's URL.
     assert "is not answering" in COMPOSE and "s.base_url" in COMPOSE
-    assert "has no models pulled" in COMPOSE
+    assert "has no models installed" in COMPOSE
     assert 'is not installed' in COMPOSE and "s.chat_model" in COMPOSE
     assert "data-answer-from" not in COMPOSE
 

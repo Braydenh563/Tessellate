@@ -73,5 +73,5 @@ function themeSwatch(preset) {
 function perfModeReason() {
   if (appearancePref("perf") !== "auto" || !perfModeOn()) return "";
   if (lessTransparencyWanted()) return "On: your system asks for less transparency.";
-  return "On for this machine: 2 cores or 4 GB of memory or fewer.";
+  return "On for this computer: 2 cores or 4 GB of memory or fewer.";
 }

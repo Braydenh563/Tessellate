@@ -251,7 +251,7 @@
       if (result.hello_cleared) status.textContent += " Windows Hello was turned off; turn it on again if you want it.";
       toast(
         result.other_sessions_ended
-          ? `Password changed. ${result.other_sessions_ended} other session(s) were signed out.`
+          ? `Password changed. Signed out ${nounCount(result.other_sessions_ended, "other session")}.`
           : "Password changed."
       );
       renderAccount().catch(() => {});
@@ -439,7 +439,7 @@
     // central promise stops being enforced at exactly that click.
     toast(
       on
-        ? "Atlas is locked to this machine."
+        ? "Atlas is locked to this computer."
         : "Off: Tessellate will now let you point Atlas at a server on the internet."
     );
     refreshModelStatus();
@@ -493,7 +493,7 @@
           ? `${state.step} (${Math.round((state.done_bytes / state.total_bytes) * 100)}%)`
           : state.step;
       }
-    });
+    }, checkForUpdate.last?.apply_tag);
     if (!ok) {
       // Failed (offline, GitHub unreachable, no asset), never leave the
       // button stuck disabled over a real network error someone can just
@@ -539,17 +539,20 @@
           : result?.reason === "not_supported"
             ? "Only available for the packaged Windows app."
             : result?.reason === "disabled"
-              ? "Enable 'Check GitHub for a newer version' first."
+              ? "Turn on “Check GitHub for a newer version” first."
               : "Couldn't reach GitHub to list releases.";
       return;
     }
     select.innerHTML = "";
+    select.dataset.current = result.current;
     for (const release of result.releases) {
       const option = document.createElement("option");
       option.value = release.tag;
-      option.textContent = release.tag === `v${result.current}` || release.version === result.current
-        ? `${release.name} (current)`
-        : release.name;
+      option.dataset.older = release.older ? "1" : "";
+      option.dataset.cannotOpen = release.cannot_open;
+      const mark = release.older ? (release.cannot_open ? " (older, cannot open this notebook)" : " (older)") : release.version === result.current ? " (current)" : "";
+      //: The tag first: it is what installs, and a release's name can say anything.
+      option.textContent = `${release.tag}${release.name === release.tag ? "" : `, ${release.name}`}${mark}`;
       select.appendChild(option);
     }
     select.classList.toggle("hidden", result.releases.length === 0);
@@ -563,10 +566,21 @@
     const status = $("update-version-status");
     const tag = select.value;
     if (!tag) return;
+    const { cannotOpen } = select.selectedOptions[0].dataset;
+    const older = Boolean(select.selectedOptions[0].dataset.older);
+    //: Not newer, the running version again included: only this press may ask for it.
+    const notNewer = older || tag === `v${select.dataset.current}`;
+    if (notNewer && cannotOpen) {
+      status.textContent = cannotOpen;
+      return;
+    }
     if (
       !(await confirmDialog(
-        `Download and install ${tag} now? Tessellate will close once the installer starts.`,
-        { confirmLabel: "Install" }
+        older
+          ? `Install the older ${tag}?\n\nYou have ${select.dataset.current}. Your notes stay, and features added since then will be missing. ` +
+              "Tessellate will close once the installer starts."
+          : `Download and install ${tag} now? Tessellate will close once the installer starts.`,
+        { confirmLabel: older ? "Install older version" : "Install" }
       ))
     ) {
       return;
@@ -577,7 +591,7 @@
       status.textContent = state.total_bytes
         ? `${state.step} (${Math.round((state.done_bytes / state.total_bytes) * 100)}%)`
         : state.step;
-    }, tag);
+    }, tag, notNewer);
     if (!ok) {
       button.disabled = false;
       select.disabled = false;
@@ -903,7 +917,7 @@
         const body = await response.json().catch(() => ({}));
         toast(
           body.started === false
-            ? "A pass is already running, the results will appear below."
+            ? "A pass is already running. Its results will appear below."
             : "Optimization started. Its changes will be listed below when it finishes."
         );
         // The pass runs on a worker thread, so there is nothing to await. Look
@@ -1066,7 +1080,7 @@
       !(await confirmDialog(
         "Delete the SearXNG install and set it up again from scratch?\n\n" +
           "Your settings file is kept, only the downloaded copy and its " +
-          "virtualenv are removed. Reinstalling takes a few minutes."
+          "Python files are removed. Reinstalling takes a few minutes."
       ))
     )
       return;
@@ -1403,12 +1417,14 @@
     const view = { running, badge: running ? "Running" : badges[info.state] || "Not installed", backend: "", port: "", portError: false, status: "" };
     if (running) {
       const port = new URL(info.url).port;
-      view.status = `Running${port ? ` on port ${port}` : ""}, ${info.backend === "docker" ? "in Docker" : "from its own virtualenv"}.`;
+      view.status = `Running${port ? ` on port ${port}` : ""}, ${info.backend === "docker" ? "in Docker" : "from its own Python setup"}.`;
       return view;
     }
     //: The server's own detail already says how it will run; this line only stands in for it (2026-12-22).
     const docker = "Docker is installed, so it runs as a container.";
-    view.backend = info.detail ? "" : info.backend === "docker" ? docker : `Docker ${info.docker_installed ? "isn't running" : "isn't installed"}, so it runs from its own virtualenv instead. The first start takes a few minutes to download and install.`;
+    const missing = info.docker_installed ? "isn't running" : "isn't installed";
+    view.backend = info.detail ? "" : info.backend === "docker" ? docker : `Docker ${missing}, so it runs from its own Python setup instead. ` +
+      `The first start takes a few minutes to download and install.`;
     const port = info.port;
     view.port = port ? port.detail : "";
     view.portError = Boolean(port && !port.free && !port.held_by_searxng);
@@ -1441,8 +1457,8 @@
       setLabel(
         note,
         body.reachable
-          ? `ph:plugs-connected Connected to ${body.base_url}: ${body.installed_models.length} model(s) available.`
-          : `ph:plugs Saved, but nothing is answering at ${body.base_url} yet. Start the server and this will light up.`
+          ? `ph:plugs-connected Connected to ${body.base_url}: ${nounCount(body.installed_models.length, "model")} available.`
+          : `ph:plugs Saved, but nothing is answering at ${body.base_url} yet. Start the model server, then press Connect.`
       );
       // This app's headline promise is that notes stay on the machine. A backend
       // somewhere else is allowed, someone may want it, but never quietly, so
@@ -1457,7 +1473,7 @@
     }
     if (to || !was || (before.provider === provider && before.base_url === baseUrl)) return;
     const now = { provider, base_url: baseUrl };
-    offerUndo("Changed the model backend", `The model backend is now ${provider} at ${baseUrl || "its default address"}.`, () => applyBackendChoice(before), () => applyBackendChoice(now));
+    offerUndo("Changed the model server", `The model server is now ${provider} at ${baseUrl || "its default address"}.`, () => applyBackendChoice(before), () => applyBackendChoice(now));
   }
 
   // ---- from chat.js (search-boot-1005): saveModelContextWindow ----
@@ -1550,12 +1566,12 @@
           );
         }
       }
-      setStatus("Switching search engine and re-indexing…");
+      setStatus("Switching search engine and reading your notes again…");
       await api("/models/embedding-backend", {
         method: "POST",
         body: JSON.stringify({ backend: "ollama", model: EMBEDDING_FALLBACK_MODEL }),
       });
-      toast(voiceLine("done", `Switched to ${EMBEDDING_FALLBACK_MODEL}: re-indexing your notes now`));
+      toast(voiceLine("done", `Switched to ${EMBEDDING_FALLBACK_MODEL}: reading your notes again now`));
       setStatus("");
     } catch (error) {
       toast(error.message || voiceLine("failed", `switch to ${EMBEDDING_FALLBACK_MODEL}`), true);
@@ -1612,7 +1628,8 @@
 
   async function applyChatModel() {
     const note = $("chat-model-note");
-    await applyModelPick("chat", (name) => `${aiNameNow()}, running ${name}: switched instantly, no re-index needed.`, (line) => (note.textContent = line)).catch((error) => (note.textContent = error.message));
+    await applyModelPick("chat", (name) => `${aiNameNow()}, running ${name}: switched instantly.`, (line) => (note.textContent = line))
+      .catch((error) => (note.textContent = error.message));
   }
 
   async function applyOcrModel() {
@@ -1715,7 +1732,7 @@
         toast("Restarting…");
         waitForRestart();
       } else {
-        toast("Restart isn't available in this build, close and reopen Tessellate by hand.", "info");
+        toast("Restart isn't available in this version. Close and reopen Tessellate yourself.", "info");
       }
     } catch (error) {
       toast(error.message || voiceLine("failed", "restart"), true);
@@ -1761,7 +1778,7 @@
       SC.renderDuplicateGroups(body.groups);
       status.textContent = body.groups.length
         ? `${nounCount(body.groups.length, "group")} of similar notes.`
-        : "No duplicates at that similarity, try lowering the slider.";
+        : "No duplicates found. Lower How alike and try again.";
     } catch (error) {
       status.classList.add("error");
       status.textContent = error.message;

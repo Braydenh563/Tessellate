@@ -862,7 +862,7 @@ def _exhausted_events(
         "delta": exhausted_note
         or (
             ("\n\n" if wrapped.strip() else "") + "I stopped after "
-            f"{loop.round_number + 1} rounds of tool calls, here's where things "
+            f"{loop.round_number + 1} rounds of tool calls. Here is where things "
             "stand. Continue and I'll pick up from here."
         ),
     }

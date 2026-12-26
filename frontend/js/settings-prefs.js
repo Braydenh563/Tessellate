@@ -334,8 +334,8 @@ function syncEmbeddingPickerState(offline) {
   picker.title = down
     ? "Ollama is not running"
     : usingOllama
-      ? "The model used for semantic search"
-      : "Only used with the Ollama backend";
+      ? "The model used for search by meaning"
+      : "Used only with Ollama";
   const apply = $("embedding-apply");
   if (!apply) return;
   //: **Enabled for the built-in choice too.** It was disabled whenever

@@ -21,19 +21,11 @@ from tessellate.core import deps, jobruns
 from tessellate.core.database import UserPreference
 from tessellate.core.database_models_more import AuditLog
 from tessellate.entry import manager
+from tests.test_private_chat import _turn
 
 #: "on the web": a web search runs only when the turn asks for it (L-chat-527).
 QUESTION = "zebra quokka marmalade question about beans on the web"
 ARGUMENT = "xylophone gazebo argument"
-
-
-def _turn(client, question, **body):
-    events = []
-    with client.stream("POST", "/chat/stream", json={"question": question, **body}) as r:
-        for line in r.iter_lines():
-            if line.strip():
-                events.append(json.loads(line))
-    return events
 
 
 def _tool(name, **arguments):

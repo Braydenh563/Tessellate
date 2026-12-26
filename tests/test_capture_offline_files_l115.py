@@ -21,6 +21,7 @@ def _src(name):
 
 
 def test_the_staged_bytes_are_held_with_the_note_not_refused():
+    """Source text: holding a file needs a browser offline mid-save; scratchpad/ui-sweeps drives that, this keeps the order."""
     text = _src("capture-save.js")
     block = text[text.index("async function heldOffline"):]
     block = block[: block.index("\nasync function saveEntry")]
@@ -33,7 +34,7 @@ def test_the_staged_bytes_are_held_with_the_note_not_refused():
     assert step.index("clearStagedImages(") < step.index("resetCaptureForm(")
     assert "captureStagedFiles = []" in block
     # a failed hold (no IndexedDB, quota) keeps the words and says so, as before
-    assert "The server is not answering. Your note is kept here; save again when it is back." in block
+    assert "Tessellate is not answering. Your note is kept here. Save again when it is back." in block
 
 
 def test_the_outbox_stores_blobs_in_indexeddb_and_flushes_them_in_order():

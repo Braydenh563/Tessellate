@@ -110,8 +110,8 @@ SYSTEM_PROMPT = (
 #: answers with an apology when the model is off: see `offline_answer`, which
 #: hands over the help text this sentence used to point at.
 OFFLINE_MESSAGE = (
-    f"{GUIDE_NAME} isn't available right now (the local model doesn't seem "
-    "to be running): the Help topics above still work without it."
+    f"{GUIDE_NAME} isn't available right now because the local model doesn't seem "
+    "to be running. The Help topics above still work without it."
 )
 
 
@@ -460,13 +460,20 @@ def _matching_topics(question: str) -> list[dict]:
     #: panel", "thes ebuttons"): misspellings put right, split words joined,
     #: before the keywords are read. The keyword typo rule below stays, for a
     #: word the speller does not know.
-    lowered = _WHERE_FIND.sub("where", _normalise_keys(_repaired(question).lower()))
+    return list(_matched(question, _repaired(question)))
+
+
+#: One question is matched three or four times on its way to an answer (the source, the topics, the reply), about 45 ms
+#: each: the last few are kept. A question is not kept longer than that.
+@functools.lru_cache(maxsize=8)
+def _matched(question: str, repaired: str) -> tuple[dict, ...]:
+    lowered = _WHERE_FIND.sub("where", _normalise_keys(repaired.lower()))
     words = [w for w in _WORD.findall(lowered) if w not in _STOP]
     lowered, words = _forgiven(lowered, words)
     if not (scores := _keyword_scores(lowered, words)):
-        return _meaning_topics(question)
+        return tuple(_meaning_topics(question))
     _apply_controls(scores, lowered)
-    return _ranked_topics(scores, words)
+    return tuple(_ranked_topics(scores, words))
 
 
 def _keyword_scores(lowered: str, words: list[str]) -> dict[str, float]:
@@ -1069,8 +1076,7 @@ def _aware(reply: dict, question: str, tab: str | None, actions: list[str] | Non
 
 def composed_only(question: str) -> dict | None:
     """The turns that are the same with or without a model (G5 parity): a
-    greeting or thanks, a yes or no about the app, and a question about the
-    person's own notes, handed to Chat with a chip."""
+    greeting or thanks, and a yes or no about the app."""
     social = social_reply(question)
     if social:
         return social
@@ -1079,7 +1085,7 @@ def composed_only(question: str) -> dict | None:
         by_id = {t["id"]: t for t in HELP_TOPICS}
         used = [by_id[i] for i in said[1] if i in by_id]
         return {"content": said[0], "badges": badges_for(used), "sources": source_names(used)}
-    return guide_lead.hands_over(question)
+    return None
 
 
 def _early_reply(question: str, tab: str | None) -> dict | None:
@@ -1311,6 +1317,20 @@ _HOW_TO = re.compile(
 )
 HELP_BLOCK_MAX_TOPICS = 2
 HELP_BLOCK_MAX_CHARS = 1400
+
+
+#: The frame's words; never a subject.
+_FRAME = frozenset(
+    "how do does can should would i you we one the a an my to where are is what which there way can it its in on of for "
+    "work works working use using used make get find see say says said keyboard shortcut shortcuts key keys hotkey possible "
+    "note notes do this that app tessellate from with and but than into about at by as be was were will your our "
+    "their them they me us so if then just also".split()
+)
+
+
+def content_words(question: str) -> list[str]:
+    """What a question is about, its framing words left out."""
+    return [w for w in re.findall(r"[a-z]+", question.lower()) if w not in _FRAME and len(w) > 2]
 
 
 def names_app(question: str) -> bool:

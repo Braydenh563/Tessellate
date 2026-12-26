@@ -88,21 +88,21 @@
     // Guard the #1 misconfiguration: a chat model chosen as the search engine.
     if (backend === "ollama") {
       if (!model) {
-        toast("Pick an embedding model first, e.g. nomic-embed-text.", "info");
+        toast("Pick a model for search by meaning first, for example nomic-embed-text.", "info");
         return;
       }
       if (!looksLikeEmbeddingModel(model)) {
         const proceed = (await confirmDialog(
-          `"${model}" doesn't look like an embedding model. Chat models can't create ` +
-            "embeddings, so semantic search will fail (Ollama returns 501). Download and " +
-            "pick a dedicated embedding model like nomic-embed-text instead.\n\nApply anyway?"
+          `"${model}" doesn't look like a model for search by meaning. With a chat ` +
+            "model, search by meaning will not work. Download and " +
+            "pick one such as nomic-embed-text instead.\n\nApply anyway?"
         ));
         if (!proceed) return;
       }
     }
     const ok = (await confirmDialog(
-      `Switching the search engine re-indexes all ${allEntries.length} of your ` +
-        "notes so search keeps making sense. Notes and keyword search stay " +
+      `Switching the search engine reads all ${allEntries.length} of your ` +
+        "notes again. Notes and keyword search stay " +
         "available while it runs. Continue?"
     ));
     if (!ok) {
@@ -257,7 +257,7 @@
       ["Build", health?.source_commit ? health.source_commit.slice(0, 7) : "Not available right now"],
       ["Running since", startedText],
       ["Data folder", health ? `${health.data_dir_writable === false ? "Read-only, so nothing new can be saved" : "Writable"}${health.data_dir_id ? `, notebook ${health.data_dir_id.slice(0, 12)}` : ""}` : "Not available right now"],
-      ...(health?.update_failed ? [["Notebook update", "Did not finish at start. Restart Tessellate; the log has the detail (Settings, Logs)."]] : []),
+      ...(health?.update_failed ? [["Notebook update", "Did not finish at start. Restart Tessellate. The log has the detail (Settings, Logs)."]] : []),
       ["Companion motion", motion],
     ];
   }
@@ -282,7 +282,7 @@
       const facts = aboutFacts(aboutHealth);
       aboutFactsNow = facts;
       for (const [name, value] of facts) $(ABOUT_FACT_IDS[name]).textContent = value;
-      if (folder) $("about-data").textContent = `${folder}. ${$("about-data").textContent}`;
+      if (folder) $("about-data").textContent = `${folder}\n${$("about-data").textContent}`;
       //: One Try again for every "Not available right now" the one read left; inside `fill`, which rewrites the tiles.
       if (!aboutHealth) $("about-version").append(" ", smallButton("ph:arrow-clockwise Try again", "Read this copy's details again", () => refreshAboutPane()));
     };

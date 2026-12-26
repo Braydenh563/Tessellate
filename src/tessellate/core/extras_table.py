@@ -1,6 +1,6 @@
 """The optional installs (Settings, Extras): every `Extra` the app can install, one table.
 
-Moved out of `extras.py` whole (L-world-class-914, a pure move); `extras` imports the names back, so `extras.EXTRAS` and the rest read as before. Data only: the install machinery stays in `extras.py`.
+`extras` imports the names back, so `extras.EXTRAS` and the rest read as before. Data only: the install machinery stays in `extras.py`.
 """
 
 from __future__ import annotations
@@ -40,7 +40,7 @@ EXTRAS: tuple[Extra, ...] = (
         id="pdfpages",
         label="Read scanned PDFs (pypdfium2)",
         enables="Turns the pages of a scanned PDF into images so your vision "
-        "model can read them. Without it a PDF with no text layer can only be "
+        "model can read them. Without it a PDF with no selectable text can only be "
         "reported as a scan, not opened.",
         packages=("pypdfium2", "Pillow"),
         module="pypdfium2",
@@ -63,7 +63,7 @@ EXTRAS: tuple[Extra, ...] = (
         id="voice",
         label="Voice notes (faster-whisper)",
         enables="The dictation buttons: speak a note or a question and have it typed "
-        "out, transcribed on this machine. Recordings are kept without it, "
+        "out, transcribed on this computer. Recordings are kept without it, "
         "and it transcribes them too.",
         packages=("faster-whisper",),
         module="faster_whisper",
@@ -91,7 +91,7 @@ EXTRAS: tuple[Extra, ...] = (
         id="semantic",
         label="Search by meaning (fastembed)",
         enables="Searching for what you meant rather than the words you used. "
-        "Without it, search falls back to keywords and everything else works.",
+        "Without it, search matches words only and everything else works.",
         packages=("fastembed",),
         module="fastembed",
         #: Measured 2026-10-27: fastembed 0.9.1 and its wheels are 57 MB on
@@ -147,9 +147,9 @@ EXTRAS: tuple[Extra, ...] = (
         module="pytesseract",
         size="~10 MB",
         caveat="Also needs the separate 'tesseract' program on this computer, "
-        "pip can't install that part, since it isn't a Python package. This "
-        "button tries to install it automatically too (winget/brew/apt/dnf/"
-        "pacman, whichever this system has); if that doesn't work, install it "
+        "which isn't part of this package. This "
+        "button tries to install that too. "
+        "If that doesn't work, install it "
         "by hand (see INSTALL.md).",
     ),
     *_reading_language_extras(),
@@ -440,8 +440,8 @@ EXTRAS: tuple[Extra, ...] = (
     Extra(
         id="localllm",
         label="Built-in model runner (llama-cpp-python)",
-        enables="Runs a GGUF model in this process, for machines where "
-        "installing Ollama is not an option.",
+        enables="Runs a GGUF model inside this app, for computers where "
+        "Ollama cannot be installed.",
         packages=("llama-cpp-python",),
         module="llama_cpp",
         size="~30 MB, and it compiles on some platforms",
@@ -454,7 +454,7 @@ EXTRAS: tuple[Extra, ...] = (
         # than as a separate server you point the app at. See the Models
         # screen's provider picker for the llama-server recipe.
         unavailable="Not built yet. llama-server already works: add it in "
-        "Settings, Models as an OpenAI-compatible backend.",
+        "Settings, Models as an OpenAI-compatible model server.",
     ),
     #: **Speaker labels by voice (BACKLOG 102 item 8, gap 12; the owner,
     #: 2026-11-11).** Two entries, one bundle: the engine (sherpa-onnx, which

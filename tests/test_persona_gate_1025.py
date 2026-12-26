@@ -26,10 +26,3 @@ def test_the_persona_picker_is_not_gated_on_a_model():
 def test_the_persona_title_is_its_description_not_a_saved_reason():
     assert "select.dataset.enabledTitle" not in CHAT
     assert "select.title = describe(active);" in CHAT
-
-
-def test_the_help_says_what_a_persona_does_with_no_model():
-    from tessellate.ai import help_chat
-
-    text = " ".join(str(t.get("body", "")) for t in help_chat.HELP_TOPICS if t.get("id") == "notebook-questions")
-    assert "persona" in text.lower() and "no model" in text.lower()

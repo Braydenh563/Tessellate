@@ -112,7 +112,7 @@
       //: hyperlink or attach bookmark references in a document??"). Writes
       //: `[title](url)` at the caret, the way `docLinkBack` writes `[[Source]]`:
       //: every insert in this editor goes where you are.
-      const insert = smallButton("ph:cursor-text", "Insert a link to it at the caret", () =>
+      const insert = smallButton("ph:cursor-text", "Insert a link to it at the cursor", () =>
         docInsertReferenceLink(bookmark)
       );
       const remove = smallButton("ph:link-break", "Remove it from this document", () =>
@@ -136,7 +136,7 @@
       return;
     }
     if (!all.length) {
-      toast("No saved bookmarks yet, add one in Library → Bookmarks first.");
+      toast("No saved bookmarks yet. Add one in Library → Bookmarks first.");
       return;
     }
     const wrap = $("doc-bookmarks-wrap");

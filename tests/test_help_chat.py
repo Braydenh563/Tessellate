@@ -36,7 +36,10 @@ def test_ask_with_only_whitespace_is_a_no_op_not_a_model_call(ai_client, fake_ol
     # itself is what actually guards against calling the model on nothing.
     response = ai_client.post("/help/ask", json={"question": " "})
     assert response.status_code == 200
-    assert response.json() == {"content": "", "badges": [], "sources": []}
+    body = response.json()
+    #: Which source it used rides beside the reply (L-general-3110).
+    assert {k: body[k] for k in ("content", "badges", "sources")} == {"content": "", "badges": [], "sources": []}
+    assert fake_ollama.chat_calls == []
 
 
 def test_ask_with_working_model(ai_client, fake_ollama):
@@ -318,9 +321,9 @@ def test_the_guide_can_answer_what_it_is():
         assert "guide" in ids, question
     body = next(t for t in help_chat.HELP_TOPICS if t["id"] == "guide")["body"]
     #: The three facts that make it useful rather than just present: the model
-    #: it uses, what it cannot see, and that nothing is kept.
+    #: it uses, what it answers from (the notes too since L-general-3110), and that nothing is kept.
     assert "utility model" in body
-    assert "cannot read your notes" in body
+    assert "Every answer says which it used" in body
     assert "nothing said to it is saved" in body.lower()
 
 
@@ -338,7 +341,8 @@ def test_the_empty_chat_says_what_it_is_and_the_first_turn_retires_it():
     settings_js = (frontend / "js" / "settings.js").read_text(encoding="utf-8") + with_pieces("help-chat.js")
 
     assert 'id="help-chat-empty"' in index
-    assert "cannot read your notes or your documents" in index
+    #: What it answers from: it refused the notes until L-general-3110.
+    assert "Each answer says whether it came from" in index
     start = settings_js.index("function helpChatAppendRow(")
     assert 'empty.hidden = true' in settings_js[start : settings_js.index("\n}\n", start)]
     #: New chat is a menu row since INBOX 224, not a button in the head.
@@ -859,6 +863,8 @@ def test_the_panel_does_not_promise_a_model_it_may_not_use():
 
     The Guide's own topic carries the whole rule, in place of the promise (the '?' card holds only what a new person
     needs, owner, 2026-12-22, and links to it).
+
+    Source text: which model answers is measured in test_feature_models.py; this keeps the copy to that.
     """
     index = (
         Path(__file__).resolve().parents[1] / "frontend" / "index.html"
@@ -869,7 +875,7 @@ def test_the_panel_does_not_promise_a_model_it_may_not_use():
     #: The owner's decision of 2026-09-24 (WORLD_CLASS_PLAN section 20) keeps
     #: the guide on the utility model whatever the routing switch says
     #: (`utility_resolution`).
-    assert "smart model routing is on or off" in body
+    assert "whether or not background jobs use it too" in body
     assert "on the chat model while it is off" not in body
 
 
@@ -924,5 +930,5 @@ def test_guide_welcome_names_its_scope_l_chat_779():
     index = (Path(__file__).resolve().parent.parent / "frontend" / "index.html").read_text(encoding="utf-8")
     start = index.index('id="help-chat-empty"')
     line = " ".join(index[start : start + 700].split())
-    assert "Here I only answer about the app" in line
-    assert "ask those in Chat" in line
+    #: The scope is both sources since L-general-3110 (the owner's yes): the line says each answer names its own.
+    assert "the app or from your notes" in line

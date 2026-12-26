@@ -21,13 +21,16 @@ from fastapi.responses import StreamingResponse
 
 from tessellate.api import document_files, paging
 from tessellate.api.chat_agent import stop_when_gone
-from tessellate.api.downloads import attachment_headers, safe_filename
+from tessellate.api.downloads import attachment_headers
+from tessellate.core.safe_filename import safe_filename
 from pydantic import BaseModel, Field, field_validator
 from sqlalchemy.orm import Session
 
-from tessellate.api.edit_conflicts import content_hash, one_save_at_a_time, refuse_if_stale
+from tessellate.api.edit_conflicts import refuse_if_stale
+from tessellate.core.save_lock import one_save_at_a_time
+from tessellate.core.content_hash import content_hash
 from tessellate.ai import drafter, utilities, vision_ocr, writing_guides
-from tessellate.core import activity, cjk, deps, docexport, docmeta, docthreads, docview, filetypes, syntaxcheck
+from tessellate.core import activity, cjk, deps, docexport, docmeta, docthreads, docview, filetypes, runtable, syntaxcheck
 from tessellate.core.config import user_now
 from tessellate.core.database import (
     utcnow,
@@ -112,7 +115,7 @@ class DocumentPatch(bounds.NulFree):
     #: "ai" (an accepted suggestion), "restore" (rolling back). The frontend
     #: says so because only it knows, by the time a PATCH arrives the text
     #: looks the same whoever wrote it.
-    revision_source: Literal["edit", "ai", "restore"] = "edit"
+    revision_source: Literal["edit", "ai", "restore", "conflict"] = "edit"
     #: The `content_hash` of the text this edit started from: a save over
     #: text another window has since changed is refused with 409 rather than
     #: silently overwriting it (api/edit_conflicts.py). None is unchecked.
@@ -396,7 +399,7 @@ def list_file_types() -> dict:
     parameter typed `int`, registered the other way round this would 422 on
     every call instead of answering.
     """
-    return {"default": filetypes.DEFAULT_FILE_TYPE, "types": filetypes.as_dicts()}
+    return {"default": filetypes.DEFAULT_FILE_TYPE, "types": filetypes.as_dicts(), "run_summary": runtable.summary()}
 
 
 class SyntaxCheckBody(BaseModel):
@@ -677,7 +680,7 @@ def _refuse_unwritable(items: list[ContentItem], documents: dict[int, Document])
     if stale:
         raise HTTPException(
             status_code=409,
-            detail=f"{len(stale)} of these documents changed since; nothing was written.",
+            detail=f"{len(stale)} of these documents changed since, so nothing was written.",
         )
 
 
@@ -717,7 +720,7 @@ def import_document(
                 size += len(chunk)
                 if size > MAX_IMPORT_BYTES:
                     raise HTTPException(
-                        status_code=413, detail="That file is larger than 50 MB."
+                        status_code=413, detail=f"That file is larger than {MAX_IMPORT_BYTES // (1024 * 1024)} MB."
                     )
                 out.write(chunk)
         # The scanned-PDF fallback, same as the file viewer's. Importing a

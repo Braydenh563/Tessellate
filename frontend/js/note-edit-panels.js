@@ -239,7 +239,7 @@
     titleInput.className = "note-edit-title";
     titleInput.dataset.autocorrect = ""; // autocorrect.js serves it
     titleInput.placeholder = "Title";
-    titleInput.setAttribute("aria-label", "Title: becomes the note's leading heading");
+    titleInput.setAttribute("aria-label", "Title: becomes the note's first heading");
     titleInput.value = draft ? draft.title : parts.title;
     titleInput.addEventListener("input", () => { noteFormDirty = true; });
     //: A private note's text sits in these two while the form is open: the lock empties them
@@ -431,6 +431,7 @@
         false
       )
     );
+    saveButton.dataset.keepClear = ""; // the tag list stays off it (tag-suggest.js)
     //: Ctrl+Enter saves, as in the capture box (INBOX 432). The editor view forwards the chord here.
     textarea.addEventListener("keydown", (event) => {
       if (event.key === "Enter" && (event.ctrlKey || event.metaKey)) {
@@ -645,7 +646,7 @@ ${textarea.value}`));
   async function holdNoteEdit(id, body, shut) {
     await ensureModule("quickNote");
     if (!(await noteEditOutboxAdd(id, body, shut))) return false;
-    toast(voiceLine("done", "Saved on this device. The change goes into your notebook as soon as the server answers"));
+    toast(voiceLine("done", "Saved on this device. The change goes into your notebook as soon as the app answers"));
     await closeNoteForm();
     focusNoteRow(id);
     return true;

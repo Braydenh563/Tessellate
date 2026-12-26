@@ -238,6 +238,10 @@ jobs:
           $mb = "Installer {0:N1} MB, installed {1:N1} MB" -f ((Get-Item $want).Length / 1MB), ((Get-ChildItem dist\Tessellate -Recurse -File | Measure-Object Length -Sum).Sum / 1MB)
           Write-Host $mb
           Add-Content $env:GITHUB_STEP_SUMMARY $mb
+          # What the signing step will read (packaging/sign_release.py), checked
+          # here and not first on a release that is already public.
+          $inside = (Get-Item $want).VersionInfo.ProductVersion.Trim()
+          if ($inside -ne $version) { throw "the installer says inside that it is $inside, not $version" }
 
       # **An upgrade is how most people meet a new build**: the in-app updater
       # runs this installer with /VERYSILENT over the one already there. So

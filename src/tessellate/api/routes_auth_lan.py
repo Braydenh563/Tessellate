@@ -1,6 +1,6 @@
 """The sign-in routes for the local network: LAN access, trusted networks and devices, the address names and the watch stream.
 
-Moved out of `routes_auth.py` whole (L-world-class-914, a pure move); the routes keep their paths (`routes_auth.router` includes this module's router, whose paths take the `/auth` prefix there). Names tests patch on `routes_auth` are read through it (`_base`).
+The routes keep their paths (`routes_auth.router` includes this module's router, whose paths take the `/auth` prefix there). Names tests patch on `routes_auth` are read through it (`_base`).
 """
 
 from __future__ import annotations
@@ -369,6 +369,7 @@ async def lan_watch(request: Request, since: int = -1, config: ConfigManager = D
         "serving": serving,
         "held": None if trust["open"] or not serving else trust,
         "pending": lantrust.pending(),
+        "in_use": serving and lanlive.in_use(),
         #: The status bar's LAN icon (INBOX 896): on, open, the reason it is
         #: closed, and a switched-off notice; the window waits here, so a
         #: network change reaches the icon within the watch's own beat.
@@ -443,7 +444,7 @@ def set_lan_access(
         session, "edited", "user", user.id,
         f"allow other devices on this network: {'on' if body.enabled else 'off'}"
         + ("" if live else " (from the next launch)")
-        + (f", {ended} other device(s) signed out" if ended else ""),
+        + (f", {ended} other device{'' if ended == 1 else 's'} signed out" if ended else ""),
     )
     session.commit()
     return _lan_state(config, request)

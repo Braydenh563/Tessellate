@@ -820,7 +820,7 @@ def _count_late(model: str, waited: float) -> int:
     #: The janitor's own row shows it; the run lends that row its lines.
     run.listed = True
     run.start()
-    run.say(f"{model or 'The model'} missed the {waited:.0f} s wait: the note is filed by meaning for now.")
+    run.say(f"{model or 'The model'} did not answer within {waited:.0f} seconds: the note is filed by meaning for now.")
     with _activity_lock:
         token = next(_late_ids)
         _late[token] = (run, time.monotonic())

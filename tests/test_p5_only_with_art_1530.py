@@ -39,12 +39,15 @@ def test_the_constellation_never_fetches_p5():
     assert all(name.startswith("run") for name in asks), asks
 
 
-def test_the_still_sky_uses_p5s_random_generator():
+def test_the_still_sky_is_a_plain_canvas_and_no_chance_is_left_in_it():
+    """It had p5's own generator, so that the still and the moving sky were one arrangement. Each category and
+    star throws dice of its own seed now (`artDice`), so it is one arrangement whatever draws it."""
     art = frontend_text("dash-art.js")
     #: artStill moved to dash-art-still.js (L624 size cap); frontend_text joins it on.
     still = art[art.index("window.dashArtStill = function artStill(sketch, holder) {") :]
     still = still[: still.index("\n};\n")]  # unwrapped, as above
-    assert "seed = (1664525 * seed + 1013904223) % M;" in still and "const M = 4294967296;" in still
+    assert "random" not in still
+    assert "Math.random" not in frontend_text("dash-art-sky.js") + art
     assert "Math.ceil(window.devicePixelRatio) || 1" in still
     assert "new p5(" not in still
 
