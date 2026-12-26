@@ -50,8 +50,8 @@ FORMAT = 1
 #: Notes per segment; a longer log answers `more` and is pulled in turns.
 MAX_NOTES = 200
 DAMAGED = "A sync segment arrived damaged or cut off; nothing from it was applied."
-SAME_ID = ("This computer and the other one have the same sync id, so one notebook folder was copied from the other; "
-           "nothing was synced. On one of them, press Make a new sync id in Settings, Import & export, "
+SAME_ID = ("This computer and the other one have the same sync ID, so one notebook folder was copied from the other; "
+           "nothing was synced. On one of them, press Make a new sync ID in Settings, Import & export, "
            "Sync between computers, then sync again.")
 #: What a malformed item raises on its way in, however it is shaped, and what the database says of a value it cannot
 #: hold. A database that is locked, full or damaged is no fault of the item's.

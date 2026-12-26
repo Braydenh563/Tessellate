@@ -28,6 +28,9 @@ class Bundle:
     extras: tuple[str, ...]
 
 
+#: The two rows the built-in model runner reads (`ai/llama_process.py`, L-chat-873).
+LOCALLLM_IDS = ("localllm", "localmodel")
+
 #: Defined once, here; `GET /extras` carries them and the Packages screen
 #: draws them. An entry may be in more than one (pdfpages reads scans for
 #: both Documents and Vision), and every entry is in at least one
@@ -67,7 +70,7 @@ BUNDLES: tuple[Bundle, ...] = (
         id="builtinmodel",
         label="Built-in model",
         about="A small chat model the app runs itself, for computers without Ollama.",
-        extras=("localllm", "localmodel"),
+        extras=LOCALLLM_IDS,
     ),
     Bundle(
         id="voice",

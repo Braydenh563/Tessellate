@@ -18,6 +18,7 @@ from dataclasses import dataclass, field
 from datetime import datetime
 
 from tessellate.ai import composer_long, composer_shift, consent_store, follow_items, recognise, yes_no
+from tessellate.core import task_line
 
 NOT_SAVED, NOT_SET, LEFT = "Not saved.", "No reminder set.", "Left as it is."
 WHICH_NOTE = "Which note, then?"
@@ -200,7 +201,7 @@ def _note_sentence(lines: list[str], last: str) -> str | None:
     of films to watch next?" an empty list. Rebuilt from the answer's own text; gathering and a table hold notes' words
     the text no longer has, so those are the server's (`held`)."""
     if _CHECKLIST.match(last):
-        items = [m.group(1).strip() for ln in lines if (m := re.match(r"^-\s*\[ \]\s+(.+)$", ln))]
+        items = [m.group(2).strip() for ln in lines if (m := re.match(task_line.named(task_line.OPEN), ln)) and ln.startswith("-")]
         if not items:
             return None
         what = _OPENING_COUNT.match(lines[0])

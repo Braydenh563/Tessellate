@@ -1673,7 +1673,7 @@ function docOpenCodeFixes() {
   if (!items.length) {
     items.push({
       group: "fix",
-      label: "ph:info No quick fix at the caret",
+      label: "ph:info No quick fix at {name:theCursor|low}",
       title: "F8 goes to the next problem",
       disabled: true,
       run: () => toast("Nothing to fix at the cursor. F8 goes to the next problem."),

@@ -19,7 +19,9 @@ from __future__ import annotations
 
 import re
 
-_BOX = re.compile(r"^([ \t]*)((?:[-*+]|\d{1,3}[.)])[ \t]+)\[([ xX])\][ \t]*(.*)$")
+from tessellate.core import task_line
+
+_BOX = task_line.PARTS
 _FENCE = re.compile(r"^[ \t]*(```|~~~)")
 _SOMEDAY = re.compile(r"(?:^|(?<=\s))#someday\b[ \t]*", re.I)
 _PRIORITY = re.compile(r"(?:^|(?<=\s))!(high|low)\b[ \t]*", re.I)
@@ -203,14 +205,14 @@ def _find(text: str, line: int, words: str) -> tuple[int, re.Match]:
 
 def _rewritten(text: str, number: int, line: str) -> str:
     lines = text.split("\n")
-    lines[number] = line
+    lines[number] = line.rstrip("\r") + "\r" * lines[number].endswith("\r")  # a CRLF note stays one
     return "\n".join(lines)
 
 
 def tick(text: str, line: int, words: str, done: bool) -> str:
     number, found = _find(text, line, words)
-    mark = "x" if done else " "
-    return _rewritten(text, number, f"{found.group(1)}{found.group(2)}[{mark}] {found.group(4)}".rstrip())
+    said, mark = found.string, "x" if done else " "  # only the box changes
+    return _rewritten(text, number, said[: found.start(3)] + mark + said[found.end(3) :])
 
 
 def park(text: str, line: int, words: str, someday: bool) -> str:

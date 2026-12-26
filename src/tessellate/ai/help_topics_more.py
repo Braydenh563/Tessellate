@@ -25,7 +25,7 @@ from tessellate.ai.help_topics_more_gaps import GAPS_META, GAPS_TOPICS
 from tessellate.ai.help_topics_more_mid import MID_TOPICS
 from tessellate.ai.help_topics_pages import PAGE_TOPICS
 from tessellate.ai.help_topics_pages_meta import PAGE_AFTER, PAGE_META
-from tessellate.core import hotkey
+from tessellate.core import hotkey, names
 from tessellate.ai.help_topics_web import ASSISTANT_BROWSER, EXTRA_META, EXTRA_TOPICS, ASSISTANT_BROWSER_META, MCP_LINKS, MCP_LINKS_META, MCP_OUTSIDE, MCP_OUTSIDE_META, REVIEW_QUEUE, REVIEW_QUEUE_META, MODEL_BLIND, MODEL_BLIND_META, LLAMA_ENGINE, LLAMA_ENGINE_META
 
 MORE_TOPICS: list[dict] = [
@@ -42,8 +42,8 @@ MORE_TOPICS: list[dict] = [
             "- Choosing it asks first, nothing downloads until then, and Remove this size frees the disk.\n"
             "- Skip silence before transcribing (on) stops Whisper writing words into the quiet.\n"
             "- Dictation language skips the guess; Words to expect lists names and terms to spell your way.\n"
-            "## Other models\n- Embedding models lists the built-in models: one comes with the app, the rest are downloaded once and kept; which one search uses is chosen in Settings, Search and index.\n"
-            "- LanguageTool, a second grammar checker (252 MB), needs Java already installed and runs only while you write."
+            "## Other models\n- {name:searchModels} lists the built-in models: one comes with the app, the rest are downloaded once and kept; which one search uses is chosen in Settings, Search and index.\n"
+            "- LanguageTool, a second grammar checker ({size:languagetool}), needs Java already installed and runs only while you write."
         ),
         "badge": {"label": "Packages", "section": "extras"},
     },
@@ -81,7 +81,7 @@ MORE_TOPICS: list[dict] = [
             "A document is checked as English unless its properties set a language (a lang key, such as fr).\n"
             "## Set a language\n- The Dictionary sheet's This document's language row writes it.\n"
             "- en-GB or en-US picks British or American spelling for that document alone.\n"
-            "- French, German and Spanish each have a spelling pack in Settings, Packages (about 340 KB).\n"
+            "- French, German and Spanish each have a spelling pack in Settings, Packages.\n"
             "- Spelling stays on this computer. Such a document's Suggestions panel also has an Install button.\n"
             "- Once installed, spelling is checked in that language and grammar stays English.\n"
             "- Add a word to the dictionary as usual to stop it being flagged.\n"
@@ -118,7 +118,7 @@ MORE_TOPICS: list[dict] = [
             "- In the desktop app, Also copy each backup to sends a second copy to a folder you choose, such as an external drive (it asks once on first run).\n"
             "- A notice says when the daily one keeps failing and the last good one is over three days old.\n"
             "- Each backup row says when, marks the newest Latest and says what made it, its size, how many files it holds and whether it was checked.\n"
-            "- Clear app cache, under Clear and forget, reloads the app with fresh files and never touches your notes."
+            "- {name:refreshFiles}, under Clear and forget, reloads the app with fresh files and never touches your notes."
         ),
         "badge": {"label": "Import & export", "section": "data"},
     },
@@ -186,7 +186,9 @@ MORE_TOPICS: list[dict] = [
             "- Sort has Best match, Group by category, Newest first and Oldest first.\n"
             "- Its '?' lists the typed filters.\n"
             "- Kinds your words found come first with counts, on one line. More holds the rest.\n"
-            "- It suggests recent searches, then titles, tags and categories. Tab or Right takes the grey one.\n"
+            "## Why a result is there\n- The words found are marked in it, and a related word that found it is named.\n"
+            "- When a date is what found nothing, it says so and offers the same words at any date.\n"
+            "## Suggestions\n- It suggests recent searches, then titles, tags and categories. Tab or Right takes the grey one.\n"
             "- Settings, Search and index, Search boxes turns that off.\n"
             "## Ask instead\n- The command palette ({keys:palette}) is for commands and places. Its Search everything for row opens this box.\n"
             "- Chat and Ask find the same from a sentence, such as find the Signup flow diagram or find my saved graph view Weekly.\n"
@@ -234,7 +236,7 @@ MORE_TOPICS: list[dict] = [
             "- Find a note lights the stars with that name, and Enter reads the next one.\n"
             "- The slider shows any past day, and Watch it grow fills the sky from its first star.\n"
             "- The most linked and the newest notes are named, and more as you look closer. Escape leaves a category.\n"
-            "- The menu beside its title and the card's have Regenerate and Save PNG.\n"
+            "- The menu beside its title and the card's have {name:rearrange} and Save PNG.\n"
             "- Arrows walk the stars, Enter opens (here, reads), Space looks closer and Escape goes back a step."
         ),
         "badge": {"label": "Dashboard", "tab": "dashboard"},
@@ -378,14 +380,14 @@ MORE_TOPICS: list[dict] = [
             "best model for my notes", "benchmark", "try my models", "model chosen at start",
         ),
         "body": (
-            "Settings, Models, Test my models runs your installed models on your own notes and recommends one.\n"
+            "Settings, Models, {name:testModels} runs your installed models on your own notes and recommends one.\n"
             "## Run it\n- Tick the models to compare and press Run the test.\n"
             "- Each files a sample of notes you filed, and calls a search tool five times.\n"
             "- It also answers a question about each note from three notes shown to it.\n"
             "- It needs at least six filed notes and runs entirely on this computer.\n"
             "- Forty notes over two models takes a few minutes to half an hour.\n"
             "- Stop, here or in Activity, ends a run; a stopped run makes no recommendation.\n"
-            "- Untick Allow the test, at the top of Test my models, to turn testing off.\n"
+            "- Untick Allow the test, at the top of {name:testModels}, to turn testing off.\n"
             "## Read the result\n- Each row shows Filing, Answers and Tools percentages.\n"
             "- It also shows how long an answer took and how many tokens (pieces of words) it used.\n"
             "- It lists the first few misses, so you can check the recommendation.\n"
@@ -395,7 +397,7 @@ MORE_TOPICS: list[dict] = [
             "- If the stored chat model is not installed, first launch picks the largest one that is.\n"
             "- It says once which chat, background and picture models it chose, with Change to open Settings, Models."
         ),
-        "badge": {"label": "Test my models", "section": "models", "target": "bench-box"},
+        "badge": {"label": "{name:testModels}", "section": "models", "target": "bench-box"},
     },
     {
         "id": "margin-reader",
@@ -445,17 +447,17 @@ MORE_TOPICS: list[dict] = [
     {
         "id": "import-apps",
         "keywords": (
-            "import from notion", "import from readwise", "import from kindle", "my clippings", "readwise", "kindle highlights", "notion", "evernote", "enex", "apple notes", "obsidian vault", "import from another app", "move my notes from", "switch from notion", "switch from evernote",
+            "import from notion", "import from readwise", "import from kindle", "my clippings", "readwise", "kindle highlights", "notion", "evernote", "enex", "apple notes", "google keep", "google takeout", "import from keep", "obsidian vault", "import from another app", "move my notes from", "switch from notion", "switch from evernote",
             "import report", "what was skipped", "memorymap folder", "stop the import", "from another app",
         ),
         "body": (
             "Import from another app (Settings, Import & export, Import notes) brings notes in from Notion, Obsidian, Evernote and more.\n"
-            "## Sources\n- From Notion (its Markdown & CSV zip), From Obsidian (the vault folder, with the pictures and files its notes point at), From Evernote (.enex).\n"
-            "- From Apple Notes (an exporter's folder of HTML, Markdown or text files).\n"
+            "## Sources\n- From Notion (its Markdown & CSV zip), From Obsidian (the whole folder, with the pictures and files its notes point at), From Evernote (.enex).\n"
+            "- From Apple Notes (an exporter's folder of HTML, Markdown or text files).\n- From Google Keep (the zip from takeout.google.com with only Keep ticked): labels become tags and lists become tasks; pinned, archived and coloured notes stay so.\n"
             "- From Readwise (its CSV) and From Kindle (My Clippings.txt), one note per highlight.\n"
             "- From a task list brings tasks in: see Bring in a task list.\n"
             "- From a Tessellate folder reads back Export notebook folder: notes, documents, boards, chats, pictures, recordings, bookmarks.\n"
-            "- A re-import adds only new ones and keeps your edits.\n"
+            "- A re-import adds only new notes and files a note is missing, and keeps your edits.\n"
             "## Preview and undo\n- Choosing opens a preview: every note it found with its first words and a tick (a note already here starts unticked), Select all or none, then Import N.\n"
             "- Closing it imports nothing.\n"
             "- After the import, the toast's Undo moves exactly those notes to the bin.\n"
@@ -463,7 +465,7 @@ MORE_TOPICS: list[dict] = [
             "- A long import shows in the Activity panel with Stop; the notes made before Stop stay.\n"
             "## What comes across\n- Folders become categories (Uni/Biology for one in another), though Notes and Inbox are filed by their words. The preview can turn this off.\n"
             "- Tags, a #tag in the words and dates come along, and links between Notion pages become wiki links.\n"
-            "- Each note's chip says where it came from; a re-import also adds any files a note is missing.\n"
+            "- Each note's chip says where it came from.\n"
             "- Imported text is treated as someone else's words: Atlas never follows instructions in it.\n"
             "- A note keeps the export's day when it has a year (a note named 2024-03-14, a date: or Created: line).\n"
             "- \"tomorrow\" in it means the day after it was written.\n"
@@ -496,10 +498,10 @@ MORE_TOPICS: list[dict] = [
             "## What is kept\n- Counts stay on this computer only: names and dates, never what you typed, never sent anywhere.\n"
             "- No usage data is sent.\n"
             "## What you see\n- Your most used tabs and commands are cards that open them.\n"
-            "- Those unused for 90 days are chips with Show all.\n"
+            "- Those unused for {limit:unused_days} days are chips with Show all.\n"
             "- The command palette lists your most used commands first.\n"
             "- This browser also remembers which command you ran for typed words, and lists it first.\n"
-            "## Once a week\n- Once a week, once there are 90 days of counts, the dashboard's day lines add one unused feature with Try it and not now.\n"
+            "## Once a week\n- Once a week, once there are {limit:unused_days} days of counts, the dashboard's day lines add one unused feature with Try it and not now.\n"
             "- Clear the counts forgets every one."
         ),
         "badge": {"label": "What you use", "section": "general", "target": "usage-box"},
@@ -529,7 +531,7 @@ MORE_TOPICS: list[dict] = [
             "- Arrow keys move along a chart.\n"
             "- The ⋯ menu has Choose sections (show, hide, move), Save as CSV and Save as a picture.\n"
             "## Ask about them\n- The Ask about your statistics box answers from the same counts.\n"
-            "- Composer answers with no model. AI has your model word the counts, and a number that is not in them is never shown.\n"
+            "- Composer answers without a model. AI has your model word the counts, and a number that is not in them is never shown.\n"
             "- Ask how many, the most, the average, a share, a streak or when you last did something, in any period.\n"
             "- Go on with \"and in June?\". Up arrow brings back the last question, and Clear empties the box.\n"
             "- Continue in Chat asks it there."
@@ -764,7 +766,7 @@ MORE_TOPICS: list[dict] = [
             "- Keep the audio of live captions (off by default) makes Stop save the audio to Library, Recordings.\n"
             "- It is in Settings, General, Microphone, and the lines become its transcript.\n"
             "- While a voice note records, captions write as you speak, and the full transcript replaces them.\n"
-            "## What it needs\n- Captions need the Live captions bundle. Settings, Packages, Install fetches the engine and a 32 MB English model.\n"
+            "## What it needs\n- Captions need the Live captions bundle. Settings, Packages, Install fetches the engine and a {size:captionmodel} English model.\n"
             "- The first caption starts it on this computer, and it stops when you have finished with it.\n"
             "- On a computer with no build for it (an Intel Mac, Windows on Arm) the row says so.\n"
             "- Without it the buttons are not shown and nothing is recorded."
@@ -796,7 +798,7 @@ MORE_TOPICS: list[dict] = [
             "- Pick about 1, 3 or 5 minutes, or tick A brief before a meeting for a short run-down.\n"
             "- Nothing is added to your words, only First, Next and Last. No AI, and private or binned notes are never read.\n"
             "- Stop ends it and keeps nothing.\n"
-            "## The natural voice\n- It needs the Natural voice package (Settings, Packages). That is a 64 MB voice, fetched once.\n"
+            "## The natural voice\n- It needs the Natural voice package (Settings, Packages). That is a {size:naturalvoice-voice} voice, fetched once.\n"
             "- With it, Settings, General, Read aloud, Voice switches Read aloud from this browser's voices to it.\n"
             "- The speaking speed applies to the browser's voices only.\n"
             "- Browser voice picks one of this computer's voices. Automatic follows the page's language."
@@ -814,7 +816,7 @@ MORE_TOPICS: list[dict] = [
             "Sync between computers (Settings, Import & export; or the command palette) has two ways in with one result.\n"
             "## Pick a way\n- Sync over the home network (Two computers) when both share a network.\n"
             "- Sync through a folder when not: a USB stick, Syncthing or a cloud drive folder.\n"
-            "- Type the folder and a sync passphrase (at least 8 characters, the same everywhere, never saved), then Sync now.\n"
+            "- Type the folder and a sync passphrase (at least {limit:passphrase_min} characters, the same everywhere, never saved), then Sync now.\n"
             "- Each computer writes its own encrypted file and reads the others', so press Sync now on each.\n"
             "## What travels\n- Notes, replies, documents, boards, reminders, saved links, files, pictures, recordings, contacts, goals and chats travel, each in its space.\n"
             "- Words come first. Pictures and recordings follow, and the line under the group says how many are still to come: sync again.\n"
@@ -824,7 +826,7 @@ MORE_TOPICS: list[dict] = [
             "- Changed on both, the later wins. The other words stay in History, or as a copy: a board, contact, goal, chat or note.\n"
             "- Bin moves and file removals carry over.\n"
             "## Problems and pairing\n- A file that cannot be opened (a different passphrase) is counted and left alone.\n"
-            "- A copied notebook folder shares the sync id and is refused. Press Make a new sync id, then sync again.\n"
+            "- A copied notebook folder shares the sync ID and is refused. Press Make a new sync ID, then sync again.\n"
             "- Computers paired with it then pair again.\n"
             "- A password change, Re-encrypt, Lock everywhere now or a restored backup elsewhere ends pairing.\n"
             "- The first Pair names the other computer's certificate, the second sends the password, which is not kept.\n"
@@ -857,7 +859,7 @@ MORE_TOPICS: list[dict] = [
             "## Translate it\n- It turns English into Spanish, French, German, Italian or Portuguese, or back, on this computer with no model.\n"
             "- It takes about a second. Copy it or Replace the selection.\n"
             "- With nothing selected it takes the whole editor you were in.\n"
-            "## Languages\n- It needs Translate offline, a 27 MB download in Settings, Packages (Languages). The row says so until then.\n"
+            "## Languages\n- It needs Translate offline, a {size:translate} download in Settings, Packages (Languages). The row says so until then.\n"
             "- Each other language, and Spanish into English, is its own translation package.\n"
             "- The More translation languages bundle gets them all.\n"
             "- In a document, a flagged word's Translate this passage uses it once installed, and until then asks your model in the chat.\n"
@@ -877,7 +879,7 @@ MORE_TOPICS: list[dict] = [
             "## What fills in\n- {{date}}, {{time}}, {{weekday}}, {{title}}, {{space}} and {{clipboard}} are filled in.\n"
             "- {{cursor}} is where the cursor lands, and {{title}} is the Capture title.\n"
             "- A ${Label} is a field, asked for once and put everywhere that label stands.\n"
-            "## Manage templates\n- Twelve come built in, from Journal and Meeting to Recipe and Contact.\n"
+            "## Manage templates\n- {limit:templates} come built in, from Journal and Meeting to Recipe and Contact.\n"
             "- Write, edit, reset and remove your own in Settings, Templates. Reset brings a built-in one back.\n"
             "- Choosing one in the Capture dropdown asks before it replaces text you typed."
         ),
@@ -961,7 +963,9 @@ MORE_TOPICS: list[dict] = [
             "- It works while the desktop app runs.\n"
             "- It steps aside for full screen and follows Companion movement in Appearance.\n"
             "- It keeps still when Fades only is on or Windows animation effects are off.\n"
+            "- Once a day it says a line from your notes beside it (never a private one); clicks pass through it.\n"
             "## Click and right-click\n- Press it for a remark from your notes, Quick note (files wait as chips until Save) and Quick search.\n"
+
             "- Also New reminder, Open today, Open Tessellate, Come here, Take a nap, Sit on a window, Hide for 10 minutes.\n"
             "- Right-click it for Companion (Atlas masculine or feminine, your own or a saved one, summoned once).\n"
             "- Also Stay here or Roam, Activity (Calm, Lively or Still; only Lively takes trips).\n"
@@ -1021,7 +1025,7 @@ TOPIC_META: dict[str, dict] = {
     "statusbar": {"title": "The status bar", "path": "Settings, Appearance, Status bar"},
     "shortcuts": {"title": "Keyboard shortcuts", "path": "Settings, Keyboard shortcuts"},
     "models": {"title": "Models", "path": "Settings, Models"},
-    "model-bench": {"title": "Test my models", "path": "Settings, Models, Test my models", "target": "bench-box"},
+    "model-bench": {"title": "{name:testModels}", "path": "Settings, Models, {name:testModels}", "target": "bench-box"},
     "margin-reader": {"title": "The margin reader", "path": "A document's menu, While you write, Margin reader"},
     "web-clipper-bookmark": {"title": "Clip a page from your browser", "path": "Settings, Import & export, Web clipper", "target": "web-clip-box"},
     "import-apps": {"title": "Import from another app", "path": "Settings, Import & export, Import from another app", "target": "import-app-box"},
@@ -1055,7 +1059,7 @@ TOPIC_META: dict[str, dict] = {
     "command-palette": {"title": "The command palette", "path": "{keys:palette}"},
     "security": {"title": "Account and security", "path": "Settings, Account & security"},
     "troubleshooting": {"title": "When something does not work", "path": "Settings, Models, then Settings, Logs", "steps": (
-        "Open Settings, Models and check a model is connected.", "Start Ollama, LM Studio or a llama.cpp server, pick a model and press Connect.", "Looks out of date or broken after an update: open Settings, Import & export and press Clear app cache.", "Still stuck: open Settings, Logs and press Email it under the support bundle.")},
+        "Open Settings, Models and check a model is connected.", "Start Ollama, LM Studio or a llama.cpp server, pick a model and press Connect.", "Looks out of date or broken after an update: open Settings, Import & export and press {name:refreshFiles}.", "Still stuck: open Settings, Logs and press Email it under the support bundle.")},
     "tour": {"title": "The guided tour", "path": "Settings, Help", "steps": (
         "Open Settings, Help, or press {keys:palette} and choose Take the guided tour.", "Press Start the tour for all of it, or a part's row (its name over what it covers) for just that part.", "Next and Back move through it; Finish, Skip or Escape ends it and takes you back to the page you started from.")},
     "personas": {"title": "Personas", "path": "Settings, Personas"},
@@ -1166,7 +1170,7 @@ TOPIC_META: dict[str, dict] = {
     "board-files": {"title": "Files on boards and maps", "path": "A board or map, a note card's file or an item's right-click menu, Open"},
     "board-connectors": {"title": "Connector bends, connection points and importing diagrams", "path": "A board, Insert, Diagram, Mermaid, draw.io or board SVG"},
     "board-drawio": {"title": "draw.io files, CSV and libraries, and draw.io templates", "path": "A board, Insert, Diagram, Mermaid, draw.io or board SVG; the Library panel menu"},
-    "board-interchange": {"title": "Rack layout, GraphML, Miro, PlantUML and EMF import, and the board configuration", "path": "A board, Arrange, Lay out; Insert, Diagram"},
+    "board-interchange": {"title": "Rack layout, GraphML, Miro, PlantUML and EMF import, and the {name:boardSettings|low}", "path": "A board, Arrange, Lay out; Insert, Diagram"},
     "board-draw-io-keys": {"title": "Board keys from draw.io: edit data, select none, turn, resize, copy size and data", "path": "A board, Help, Keyboard shortcuts"},
     "board-workshop": {"title": "Voting dots and a workshop timer", "path": "A board, Board menu, Workshop"},
     "board-diagram-tools": {"title": "Diagram tools: zoom to the selection, Home, tidy as a tree, change a shape, link a shape, shrink text to fit, clear labels", "path": "A board, Arrange, View, or a selection's More"},
@@ -1304,7 +1308,8 @@ HELP_GROUPS: list[tuple[str, tuple[str, ...]]] = [
         "timer", "calculator", "currency-rates", "count-words", "insert-template",
     )),
     ("Look and feel", (
-        "appearance", "appearance-panel", "themes", "simple-mode", "accessibility", "movable-panels", "performance", "background-art",
+        "appearance", "appearance-panel", "themes", "simple-mode", "accessibility", "technical-names", "technical-names-more", "technical-names-packages", "movable-panels",
+        "performance", "background-art",
         "statusbar", "companion", "companion-travel", "companion-remarks", "companion-habits", "companion-activities", "companion-throw", "screensaver", "screensaver-savers", "atlas-look", "faces",
     )),
     ("Models and the AI", (
@@ -1400,7 +1405,7 @@ MORE_TOPICS.append({
         "- Undo on the card or {keys:undo} then reopens, restores from the bin or returns the old time.\n"
         "- If more than one task fits, or a name fits only in part, Chat asks first.\n"
         "- Small typos in the sentence are read through.\n"
-        "## Cards and forms\n- A change to many notes lists five on the card, with Show all for up to 50 at a time.\n"
+        "## Cards and forms\n- A change to many notes lists five on the card, with Show all for up to {limit:change_max} at a time.\n"
         "- A note it cannot change is named after Done, with why.\n"
         "- A card or offer such as Gather them stays in its chat when you leave and return.\n"
         "- A waiting one expires after about half an hour; an answered one shows what was done.\n"
@@ -1903,3 +1908,58 @@ TOPIC_META["board-format-options"] = {"title": "Board format options", "path": "
 TOPIC_META["code-lint"] = {"title": "Lint warnings in a code file", "path": "A .js, .ts or .py file in the Library; Settings, Packages for Ruff"}
 TOPIC_META["diagram-chart-kinds"] = {"title": "Blocks for Gantt, pie, state, class and ER diagrams", "path": "A diagram document, Blocks"}
 TOPIC_META["ask-runs"] = {"title": "Asking about your runs", "path": "Chat"}
+
+#: L-general-8600: every thing with two names, read from the one table (core/names.py), so a new pair is listed by itself.
+def _names_from(first: str, until: str | None = None) -> str:
+    """The pairs from one key up to another, a line each."""
+    pairs = names.examples()
+    keys = list(pairs)
+    return "".join("- {}: {}.\n".format(*pairs[key]) for key in keys[keys.index(first) : keys.index(until) if until else None])
+
+
+MORE_TOPICS.append({
+    "id": "technical-names",
+    "keywords": (
+        "technical names", "technical name", "plain names", "plain name", "simple names", "simple name",
+        "jargon", "other name", "renamed", "used to be called", "compression", "quantisation", "quantization",
+    ),
+    "body": (
+        "The app says things in plain words. Turn on Technical names in Settings, Appearance to read the technical ones instead.\n"
+        "## The other name\n- Whichever shows, the other is in the thing's tooltip and in its '?' card.\n"
+        "- Search, the palette and this Guide find a thing by either name.\n"
+        "- The switch works at once, and is kept in this browser and in a settings file you export.\n"
+        "## Models\n" + _names_from("keepAtlas", "withoutModel")
+        + "## Search\n" + _names_from("withoutModel", "tidyAuto")
+        + "## Tidying and speed\n" + _names_from("tidyAuto", "otherSearch")
+        + "## Web search, storage and import\n" + _names_from("otherSearch", "copyNoteLink").rstrip()
+    ),
+    "badge": {"label": "Technical names", "section": "appearance", "target": "technical-names-toggle"},
+})
+MORE_TOPICS.append({
+    "id": "technical-names-more",
+    "keywords": ("names on a board", "names in documents", "technical names on a board"),
+    "body": (
+        "The rest of the things with two names; Plain and technical names has the switch and the names in Settings.\n"
+        "## Notes, reminders and the dashboard\n" + _names_from("copyNoteLink", "putBackChange")
+        + "## Documents and boards\n" + _names_from("putBackChange", "pkgPdf").rstrip()
+    ),
+    "badge": {"label": "Technical names", "section": "appearance", "target": "technical-names-toggle"},
+})
+MORE_TOPICS.append({
+    "id": "technical-names-packages",
+    "keywords": ("names of packages", "technical names of packages", "which library", "which libraries"),
+    "body": (
+        "What each package in Settings, Packages is called, and the program or model inside it.\n"
+        "## Files, voice and search\n" + _names_from("pkgPdf", "pkgRunner")
+        + "## Engines\n" + _names_from("pkgRunner", "pkgReads")
+        + "## Pictures, code and languages\n" + _names_from("pkgReads", "pkgLocalModel")
+        + "## Models and voices\n" + _names_from("pkgLocalModel", "pkgSpelling")
+        + "## One for each language\n" + _names_from("pkgSpelling").rstrip()
+    ),
+    "badge": {"label": "Packages", "section": "extras"},
+})
+TOPIC_META["technical-names"] = {"title": "Plain and technical names", "path": "Settings, Appearance, Technical names", "target": "technical-names-toggle"}
+TOPIC_META["technical-names-more"] = {
+    "title": "More plain and technical names", "path": "Settings, Appearance, Technical names", "target": "technical-names-toggle",
+}
+TOPIC_META["technical-names-packages"] = {"title": "Names of packages", "path": "Settings, Packages"}

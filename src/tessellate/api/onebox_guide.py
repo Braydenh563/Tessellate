@@ -7,7 +7,7 @@ import json
 import re
 from collections.abc import Callable, Iterator
 
-from tessellate.ai import app_howto, capability, guide_lead, help_chat, question_source, setting_asks
+from tessellate.ai import app_howto, capability, guide_lead, help_chat, line_reading, question_source, setting_asks
 from tessellate.ai.question_source import APP, BOTH, NOTES
 from tessellate.api import chat_service, chat_service_parts, onebox
 from tessellate.api.chat_request import ChatRequest, ChatTurn
@@ -101,6 +101,8 @@ def _chat_as_guide(body, question: str, session) -> Iterator[dict]:  # noqa: ANN
         else:
             asks += _kept(kind, said, done)
     if asks:
+        #: The chip that asks again as typed comes first, so the cut to four never takes it (`typed_line.said_once`).
+        asks.sort(key=lambda one: not one.startswith(line_reading.AS_TYPED))
         done = {"asks_to": "guide", **done, "asks": list(dict.fromkeys(asks))[:4]}
     yield {"type": "done", **done, "content": text.strip()}
 

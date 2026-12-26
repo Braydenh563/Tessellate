@@ -12,7 +12,8 @@
     try {
       day = await apiJson(refined ? "/insights/day?refine=1" : "/insights/day", { silent: true });
     } catch {
-      box.replaceChildren();
+      //: A failed re-ask keeps the digest already shown.
+      if (!refined) box.replaceChildren();
       return;
     }
     //: The dashboard's own list (`.dash-list`): every line opens where it came
@@ -79,6 +80,7 @@
     //: engine's lines show at once; with a model running (and Save power off) the
     //: count lines are reworded by it only where every number and link survived,
     //: so a slow model never holds the dashboard back.
+    if (refined && day.later && (box.dayTries = (box.dayTries || 0) + 1) < 5) setTimeout(() => box.isConnected && renderDayDigest(box, true), day.later * 1000 + 500);
     if (!refined && !box.dataset.refined) {
       box.dataset.refined = "1";
       pageArrives.after(() => renderDayDigest(box, quietBox, true));
@@ -424,7 +426,7 @@
       foot.className = "digest-foot";
       const note = document.createElement("small");
       note.className = "muted";
-      const until = new Date(at + DIGEST_KEPT_DAYS * 86400000).toLocaleDateString(undefined, { weekday: "long", day: "numeric", month: "long" });
+      const until = clockOptions.day(new Date(at + DIGEST_KEPT_DAYS * 86400000), { weekday: "long", day: "numeric", month: "long" });
       note.textContent = `Written ${relativeTime(new Date(at).toISOString())}`;
       note.title = [source, `Kept until ${until}`].filter(Boolean).join(". ");
       foot.append(note, smallButton("ph:arrows-clockwise Regenerate", "Rebuild this week's digest now", runGeneration));

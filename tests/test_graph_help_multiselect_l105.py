@@ -14,8 +14,11 @@ HTML = (ROOT / "frontend" / "index.html").read_text(encoding="utf-8")
 
 
 def test_the_map_help_names_the_three_ways_to_select_several_notes():
-    line = guide("graph-select")
-    assert "Three ways" in line and "Shift-click each one" in line and "Shift-drag on empty map to draw a box" in line
+    """Source text: the Guide's own words are the whole fact (the gestures are driven in a browser); read as the
+    section and its three ways, pointer, touch and keys."""
+    section = guide("graph-select").split("Three ways", 1)[1].split("The bar", 1)[0]
+    for gesture in ("Shift-click", "Shift-drag", "touch", "Shift+Space"):
+        assert gesture in section, gesture
 
 
 def test_the_guide_names_them_too_in_a_topic_of_their_own():

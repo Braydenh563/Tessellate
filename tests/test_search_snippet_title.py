@@ -47,4 +47,6 @@ def test_a_note_that_is_only_its_title_still_quotes_something():
 
 def test_the_finder_marks_the_typed_words_in_titles_and_quotes():
     js = app_js_text()
-    assert "finderState.mark(title)" in js and "finderState.mark(snippet)" in js
+    #: The server names the words that matched (`matched`), so one respelled is marked too.
+    assert '"(untitled)", 70, hit.matched)' in js
+    assert "hit.matched || null," in js

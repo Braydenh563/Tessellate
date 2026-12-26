@@ -495,7 +495,7 @@
     button.type = "button";
     button.className = "linklike digest-offer";
     button.dataset.surface = offer.surface || "";
-    button.textContent = offer.label;
+    appName.put(button, offer.label);
     if (offer.state && offer.state !== "pending") {
       line.textContent = offer.notice || offer.summary || "Done.";
       return void line.classList.add("muted");
@@ -666,24 +666,6 @@
       }
     }
 
-    async function askRateAnswer(good) {
-      if (!askKept?.text) return toast("There is no answer to rate yet.");
-      const payload = JSON.stringify({ question: askKept.question || "", answer: askKept.text, good });
-      try {
-        let made = await apiJson("/read/rate", { method: "POST", body: payload });
-        pushUndo(
-          good ? "Rated an answer good" : "Rated an answer not good",
-          () => api(`/read/rate?at=${encodeURIComponent(made.at)}`, { method: "DELETE" }),
-          async () => {
-            made = await apiJson("/read/rate", { method: "POST", body: payload });
-          }
-        );
-        toast(good ? "Added to your good answers." : "Marked as not good.");
-      } catch (error) {
-        toast(error.message || voiceLine("failed", "save that rating"), true);
-      }
-    }
-
     const slot = $("ask-answer-more");
     if (!slot || slot.firstChild) return;
     slot.appendChild(
@@ -713,16 +695,6 @@
             label: "ph:alarm Remind me about this",
             title: `Remind me tomorrow at ${presetDate.says()}`, description: `A reminder tomorrow at ${presetDate.says()} to come back to this question`,
             run: () => askRemindAboutAnswer(),
-          },
-          {
-            label: "ph:thumbs-up Good answer",
-            title: "Add to your good answers", description: "Add this answer to your local set of good answers",
-            run: () => askRateAnswer(true),
-          },
-          {
-            label: "ph:thumbs-down Not a good answer",
-            title: "Mark this answer as not good", description: "Add this answer to your local set of bad answers",
-            run: () => askRateAnswer(false),
           },
         ],
         "More ways to keep this answer"

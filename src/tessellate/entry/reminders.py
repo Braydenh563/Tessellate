@@ -1,4 +1,4 @@
-"""A reminder's own acts: change, restore, and the rules on a due time. The routes (`api/routes_reminders`) and the chat acts both call these."""
+"""A reminder's own acts: done, change, restore, and the rules on a due time. The routes (`api/routes_reminders`), the chat acts and the desktop notifier call these."""
 
 from __future__ import annotations
 
@@ -9,7 +9,7 @@ from fastapi import HTTPException
 from pydantic import Field, field_validator
 from sqlalchemy.orm import Session
 
-from tessellate.ai import recognise_reminders, reminder_detail
+from tessellate.ai import adapt_answers_use, recognise_reminders, reminder_detail
 from tessellate.core import clock, deps
 from tessellate.core.database import Entry, utcnow
 from tessellate.entry import reminder_events
@@ -23,7 +23,7 @@ Priority = Literal["low", "normal", "high"]
 #: every 2 weeks, the last Friday of the month: TIMELINE_PLAN 11 row 8).
 Recurring = Annotated[
     str,
-    Field(max_length=80, pattern=r"^(?:none|daily|weekly|monthly|" + recognise_reminders.STORED_RULE.pattern + r")$"),
+    Field(max_length=130, pattern=r"^(?:none|daily|weekly|monthly|" + recognise_reminders.STORED_RULE.pattern + r")$"),
 ]
 
 
@@ -91,6 +91,22 @@ def tick_its_task(session: Session, reminder) -> None:
     one_tick.of_reminder(session, reminder)
 
 
+def complete(session: Session, reminder, tz_offset_minutes: int) -> None:
+    """Done, or for a repeating reminder its next time, and the task it names ticked. A next time in year
+    10000 is refused and the reminder left as it was. `reminder` is a `writable` row."""
+    try:
+        reminder_repo.complete(session, reminder, tz_offset_minutes)
+    except (ValueError, OverflowError) as exc:
+        session.rollback()
+        raise HTTPException(
+            status_code=422, detail="The next time is past the end of the calendar. Pick an earlier one."
+        ) from exc
+    session.commit()
+    adapt_answers_use.acted(session, reminder.entry_id, "done", tz_offset_minutes)
+    if reminder.done:
+        tick_its_task(session, reminder)
+
+
 def _move_start(reminder, body: ReminderUpdate) -> None:
     """A new start. Its own time handed back (the edit form's minute) changes nothing, so a
     rule's chosen day (`repeat_day`) and its seconds stay."""
@@ -120,7 +136,7 @@ def update(session: Session, reminder_id: int, body: ReminderUpdate, tz_offset_m
         reminder.priority = body.priority
     if body.recurring is not None:
         if body.recurring != reminder.recurring:
-            reminder.repeat_day = None
+            reminder.repeat_day = reminder.skip_dates = None
         reminder.recurring = body.recurring
     if body.alert_minutes is not None:
         reminder.alert_minutes = body.alert_minutes or None

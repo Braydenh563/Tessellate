@@ -452,6 +452,15 @@ def _forget_log(session: Session, entity_id: int) -> None:
     )
 
 
+def forget_merge(session: Session, undo_id: int) -> None:
+    """A join's merge, undone, leaves no line with the two names: either contact may be made private later, and the
+    line is filed under the other's person."""
+    session.execute(
+        update(AuditLog).where(AuditLog.id == undo_id, AuditLog.action == MERGE_ACTION)
+        .values(detail="two contacts, joined and parted", payload=None).execution_options(synchronize_session="fetch")
+    )
+
+
 def _only_theirs(session: Session, contact: Contact, entity: Entity) -> bool:
     """Whether the entity is nothing but this contact's name, so sealing may take it from the plain table: made by
     this contact, untouched since (same name, still a person, nothing merged either way), named by no note and held

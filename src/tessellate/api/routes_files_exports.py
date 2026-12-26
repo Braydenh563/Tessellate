@@ -22,7 +22,7 @@ from sqlalchemy.orm import Session
 from tessellate.ai import captioning
 from tessellate.api import bounds, paging
 from tessellate.api.downloads import unsealed
-from tessellate.api.this_computer import this_computer_only, without_folders
+from tessellate.api.this_computer import runs_on_this_computer, this_computer_only, without_folders
 from tessellate.core import (
     deps,
     media_process,
@@ -133,7 +133,7 @@ def download_export(filename: str) -> FileResponse:
     return FileResponse(str(target), filename=target.name)
 
 
-@router.post("/files/open-exports-folder", dependencies=[Depends(this_computer_only)])
+@router.post("/files/open-exports-folder", dependencies=[Depends(runs_on_this_computer)])
 def open_exports_folder() -> dict:
     """Reveal the exports folder in the OS file manager.
 
