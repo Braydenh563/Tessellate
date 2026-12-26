@@ -4,6 +4,7 @@ never reaches its prose. The model is a fake transport; the real one's checks ar
 from __future__ import annotations
 
 import json
+from types import SimpleNamespace
 from pathlib import Path
 
 import pytest
@@ -256,6 +257,12 @@ def test_a_greeting_goes_with_the_name_in_it(said, kept):
 def test_a_model_that_says_hello_back_keeps_its_hello(notebook, fake_ollama, monkeypatch):
     monkeypatch.setattr(fake_ollama, "_reply_text", lambda messages: "Hello, Sam. What is on your mind?")
     assert _text(_stream(notebook, "how are you doing today?", use_tools=False)) == "Hello, Sam. What is on your mind?"
+
+
+def test_the_newest_notes_standing_in_for_a_miss_are_no_source_of_a_general_answer():
+    found = SimpleNamespace(entries=[SimpleNamespace(id=1)], mode="recent", connected_ids=set())
+    assert relevance.keep(None, "teach me the quadratic equation", found, None) == []
+    assert relevance.keep(None, "what did I write last", found, None) == found.entries
 
 
 def test_the_model_is_given_a_real_ask_for_an_example_of_what_it_can_do(notebook, fake_ollama):

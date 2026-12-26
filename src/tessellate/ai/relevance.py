@@ -27,6 +27,8 @@ NEAREST = 2
 FEW_NOTES_COSINE = 0.68
 #: The searches that rank by likeness. A day, a category or the newest notes is an order, and holds what it holds.
 RANKED = frozenset({"semantic", "hybrid", "keyword"})
+#: The newest notes, which also stand in when a search matched nothing: they say nothing about the quadratic equation.
+NEWEST = "recent"
 #: Words that ask over the whole notebook ("what themes come up"): no note holds them, and every note is meant.
 _OVERALL = frozenset(meaning.stem(w) for w in (
     "theme themes pattern patterns trend trends everything anything something overall overview summary recap thinking think thought thoughts feeling feel "
@@ -54,6 +56,8 @@ def names_it(question: str, row: dict) -> bool:
 
 def _left_alone(question: str, found, personal: bool) -> bool:  # noqa: ANN001
     """Whether the search's own list stands: an order and not a likeness, or a question over the whole notebook."""
+    if found.mode == NEWEST:
+        return personal
     return found.mode not in RANKED or (personal and general_ask.subject_stems(question) <= _OVERALL)
 
 
@@ -85,6 +89,8 @@ def keep(session, question: str, found, embeddings) -> list:  # noqa: ANN001
     personal = not general_ask.is_general(question)
     if not entries or _left_alone(question, found, personal):
         return entries
+    if found.mode == NEWEST:
+        return []
     leads, few = search_manager.meaning_leads(session, question, embeddings)
     if personal and leads is None:
         return entries  # no search by meaning: the words found them
