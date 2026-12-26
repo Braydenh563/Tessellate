@@ -1,5 +1,7 @@
 """A meeting's own date among the dated things (`composer_plan.Event`). Its note holds "date: 2026-12-27 14:00" in the
-block at its top, which the sentence reader listed as "Date: 2026-12-27 14:00": the row is its title and its time."""
+block at its top, which the sentence reader listed as "Date: 2026-12-27 14:00": the row is its title and its time.
+
+The notes' own modules are read when a row is, so the composer still imports without the database."""
 
 from __future__ import annotations
 
@@ -11,8 +13,6 @@ from tessellate.ai import clock_words, study
 from tessellate.ai.composer_day_part import UNTIMED
 from tessellate.core import request_words
 from tessellate.core.lazyre import lazy_compile
-from tessellate.entry import properties
-from tessellate.entry import meetings as shape
 
 NOUN = "meeting"
 
@@ -24,11 +24,16 @@ _ASKED = lazy_compile(
 
 def body(content: str) -> str:
     """The text whose sentences are read for days: a meeting's block is its row's, everybody else's stays."""
+    from tessellate.entry import meetings as shape
+    from tessellate.entry import properties
+
     return properties.strip(content) if shape.is_meeting(content) else content
 
 
 def row(content: str) -> tuple[date, str, str, int] | None:
     """(day, title, "2pm", minute of the day) of a meeting note; None for any other."""
+    from tessellate.entry import meetings as shape
+
     if not shape.is_meeting(content):
         return None
     at = shape.meeting_date(content)

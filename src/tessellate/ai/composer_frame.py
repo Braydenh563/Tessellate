@@ -29,7 +29,7 @@ from collections import Counter
 from dataclasses import dataclass, field
 
 from tessellate.ai import composer_casing, composer_note_words_cache, composer_threads, realise
-from tessellate.entry import manager_text, properties
+from tessellate.entry import manager_text
 
 #: A group leads as "the closest" only when its notes score this far above
 #: every note outside it; nearer than that, no group is closer than another.
@@ -410,6 +410,8 @@ def name_rest(note: dict, body: str) -> str:
 
 def _words_of(note: dict) -> str:
     """A note's text without the property block it can open with, whose "---" is nobody's name."""
+    from tessellate.entry import properties  # it brings the database with it, and the composer imports without
+
     return properties.strip(str(note.get("content") or "")).strip()
 
 
