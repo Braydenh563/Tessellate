@@ -245,3 +245,31 @@ def test_an_optional_global_call_names_a_real_global():
     lost = sorted(f"{name}: {called}" for name, text in sources.items() for called in _OPTIONAL_GLOBAL_CALL.findall(text)
                   if called not in reachable)
     assert not lost, "optional calls to names no file makes global:\n  " + "\n  ".join(lost)
+
+
+_PRIVATE = re.compile(r"(?m)^  (?:async\s+)?(?:function\*?\s+|const\s+|let\s+|class\s+)([A-Za-z_$][\w$]*)")
+_CALLED = re.compile(r"(?<![\w$.])([A-Za-z_$][\w$]*)\(")
+_STRING = re.compile(r"'(?:[^'\\\n]|\\.)*'|\"(?:[^\"\\\n]|\\.)*\"")
+
+
+def test_no_file_calls_a_name_another_file_keeps_private():
+    """`chat-turn-after.js` called `unlessBadged`, a const inside answer-kit.js's closure: every reply in Chat threw
+    "unlessBadged is not defined" as it was painted, and lost its line of time and tokens (2026-12-26). Every test of
+    either file passed, since `_js_scope.unwrapped` reads the files as one scope."""
+    sources = {name: strip_js_comments(text) for name, text in _sources().items()}
+    shared = set().union(*(_js_scope.global_names(text) for text in _sources().values()))
+    for text in sources.values():
+        for listed in re.findall(r"Object\.assign\(window, \{(.*?)\}\);", text, re.S):
+            shared |= set(_TOKEN.findall(listed))
+        shared |= set(re.findall(r"\bwindow\.([\w$]+)\s*=", text))
+    private = {name: set(_PRIVATE.findall(text)) - shared for name, text in sources.items() if _js_scope.is_wrapped(text)}
+    #: A name of two words or more: one word is also what a regex, a template's text or a CSS function says.
+    owner = {n: file for file, names in private.items() for n in names if re.search(r"[a-z][A-Z]", n)}
+    lost = []
+    for name, text in sources.items():
+        code = _STRING.sub("''", text)
+        for called in sorted(set(_CALLED.findall(code)) & set(owner) - private.get(name, set())):
+            #: Its own local, parameter, method or destructured name: anywhere it stands with no call after it.
+            if not re.search(rf"(?<![\w$.]){re.escape(called)}\b(?!\s*\()|\bfunction\*?\s+{re.escape(called)}\b|(?m:^\s*(?:async\s+)?{re.escape(called)}\([^)]*\)\s*\{{)", code):
+                lost.append(f"{name} calls {called}(), private to {owner[called]}")
+    assert not lost, "\n  ".join(lost)

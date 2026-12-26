@@ -410,7 +410,7 @@
       const found = await apiJson(`/statistics/items?${statsQuery(opens, offset)}`, { silent: true });
       if (!offset) {
         said.textContent = found.said;
-        const copy = smallButton("ph:copy Copy", "Copy this sentence", () => copyText(found.said).then(() => toast(voiceLine("done", "Copied"))));
+        const copy = smallButton("ph:copy Copy", "Copy this sentence", () => copyToClipboard(found.said).then((ok) => ok && toast(voiceLine("done", "Copied"))));
         head.appendChild(copy);
       }
       if (found.rows.length) view.appendChild(statsRows(found.rows, open));

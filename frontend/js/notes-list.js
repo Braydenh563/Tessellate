@@ -852,6 +852,13 @@ function unlatex(text) {
   // The overwhelmingly common case: nothing to do, and not worth two regex
   // passes over every note and every streaming frame to find that out.
   if (!text || (!text.includes("\\") && !text.includes("$"))) return text;
+  //: **Models write maths as `\(x\)` and `\[x\]`**: "teach me the quadratic equation" showed every formula as its
+  //: source. Each becomes the `$x$` the app draws. Code is left alone, as are escaped brackets round words
+  //: (`\(see below\)`). No newline is added or lost: `renderMarkdown` reads line by line.
+  text = text.replace(/(```[\s\S]*?(?:```|$)|`[^`\n]*`)|\\\(([^\n]{1,300}?)\\\)|\\\[([^\n]{1,300}?)\\\]/g, (whole, code, round, square) => {
+    const tex = (round || square || "").trim();
+    return tex && !tex.includes("$") && (tex.length < 3 || /[\\^_=+<>\d]/.test(tex)) ? `$${tex}$` : whole;
+  });
   const swap = (s) =>
     s.replace(/\\([A-Za-z]+)/g, (whole, name) =>
       Object.prototype.hasOwnProperty.call(LATEX_SYMBOLS, name)

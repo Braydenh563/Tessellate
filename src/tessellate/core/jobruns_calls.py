@@ -5,6 +5,7 @@ imported here rather than copied."""
 
 from __future__ import annotations
 
+import re
 import time
 from contextlib import contextmanager
 
@@ -80,8 +81,17 @@ def _why_of(scope) -> str:  # noqa: ANN001
     return {"you": "Your request needed the model.", "outside": "An outside program asked for it."}.get(_origin_of(scope), "")
 
 
+def _short(model: str) -> str:
+    """A llama.cpp server names its model by the whole path of its file: the status bar says the model, as the page's own
+    `shortModelName` does, not the folder it sits in."""
+    text = str(model or "")
+    if not text.lower().endswith(".gguf"):
+        return text
+    return re.sub(r"[-_.](?:i?q\d\w*|b?f16|f32)$", "", re.split(r"[\\/]", text)[-1][: -len(".gguf")], flags=re.IGNORECASE)
+
+
 def _open_call(model: str, tools: bool) -> tuple["Run", "Run | None", str]:
-    name = _clip(model) or "the model"
+    name = _clip(_short(model)) or "the model"
     parent = active()
     own = None
     if parent is None:

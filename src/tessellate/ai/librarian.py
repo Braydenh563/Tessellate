@@ -11,7 +11,7 @@ import logging
 import re
 
 from tessellate.ai import AI_NAME, clock_words, context, drafting, fence, model_errors, tone
-from tessellate.ai import general_ask, quoted_words
+from tessellate.ai import added_up, general_ask, quoted_words
 from tessellate.ai.model_manager import ModelManager
 from tessellate.ai.ollama_client import OllamaClient, OllamaError
 
@@ -816,6 +816,13 @@ def app_help_fits(question: str) -> bool:
     return bool(asked) and asked <= {meaning.stem(w) for w in meaning.words_of(_app_help(question))}
 
 
+def asked_hint(question: str, note: dict) -> str:
+    """What the app can read in a note for this question and a small model misses: another spelling of a quoted phrase,
+    the sum of its amounts."""
+    content = str(note.get("content") or "")
+    return f"{quoted_words.hint(question, content)}{added_up.hint(question, content)}"
+
+
 def _note_line(i: int, note: dict, notes: list[dict], question: str, render=lambda note: note_for_prompt(note, UNTOOLED_NOTE_CHARS, can_fetch=False)) -> str:
     """One numbered note of the librarian prompt, its hints first."""
     return (
@@ -840,7 +847,7 @@ def _note_line(i: int, note: dict, notes: list[dict], question: str, render=lamb
         f"{' (not a match: linked to one of the above)' if note.get('connected') else ''}"
         f"{_match_info_hint(note.get('match_info'))}"
         f"{_shown_hint(note, notes)}"
-        f"{quoted_words.hint(question, str(note.get('content') or ''))}"
+        f"{asked_hint(question, note)}"
         f"{_tags_files_hint(note)} "
         # No tools on this path by definition, it is the plain librarian
         # prompt: so notes get the larger allowance and an honest marker.

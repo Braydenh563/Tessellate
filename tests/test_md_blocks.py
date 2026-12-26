@@ -81,6 +81,9 @@ out.toc = mdTocEntries("# Title\n\n[TOC]\n\n## One\ntext\n```\n## not a heading\
 out.mathBlock = mdMathBlockFrom(lines("$$\n\\frac{a}{b}\n$$\nafter"), 0);
 out.mathOneLine = mdMathBlockFrom(lines("$$ x^2 $$"), 0);
 out.mathUnclosed = mdMathBlockFrom(lines("$$\nx"), 0);
+out.mathBrackets = [
+  "\\[ ax^2 + bx + c = 0 \\]", "  \\[\nx = 1\n\\]\nafter", "\\[ a\n= b \\].", "\\[ a \\] and \\[ b \\]", "\\[ never shut", "[x](y)",
+].map((t) => mdMathBlockFrom(lines(t), 0));
 out.mathPrices = mdMathBlockFrom(lines("$5 and $10"), 0);
 
 // --- callout head -------------------------------------------------------------
@@ -198,6 +201,10 @@ def test_display_maths(result):
     assert result["mathOneLine"] == {"tex": "x^2", "end": 1}
     assert result["mathUnclosed"] is None
     assert result["mathPrices"] is None
+    #: A model's `\\[ ... \\]`; two on one line are maths in a sentence, and one not yet shut (an answer being written) waits.
+    assert result["mathBrackets"] == [
+        {"tex": "ax^2 + bx + c = 0", "end": 1}, {"tex": "x = 1", "end": 3}, {"tex": "a\n= b", "end": 2}, None, None, None,
+    ]
 
 
 def test_callout_head(result):

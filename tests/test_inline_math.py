@@ -116,6 +116,17 @@ check(
 // A display block reached through unlatex directly (rather than the
 // rawLines path renderMarkdown gives $$ blocks) is not corrupted: neither
 // dollar of a $$ pair can open or close an inline match.
+// A model's own delimiters, `\\(x\\)` and `\\[x\\]` (2026-12-26: "teach me the quadratic equation" showed its source).
+for (const [said, want] of [
+  ["where \\( a \\) and \\(b\\) are constants", "where $a$ and $b$ are constants"],
+  ["Suppose \\( x^2 + 6x - 7 = 0 \\).", "Suppose $x^2 + 6x - 7 = 0$."],
+  ["so \\[ x = \\frac{-6 \\pm 8}{2} \\] gives two", "so $x = \\frac{-6 \\pm 8}{2}$ gives two"],
+  ["one \\(see below\\) two", "one \\(see below\\) two"],
+  ["write `\\(x^2\\)` for it", "write `\\(x^2\\)` for it"],
+  ["```\n\\(x^2\\)\n```\n\\(y^2\\)", "```\n\\(x^2\\)\n```\n$y^2$"],
+  ["\\(x^2", "\\(x^2"],
+]) check(`brackets/${said}`, unlatex(said) === want, unlatex(said));
+
 check(
   "$$ display block untouched",
   unlatex("$$x^2$$") === "$$x^2$$",

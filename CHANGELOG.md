@@ -7,6 +7,14 @@ below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
 
+- The status bar and Activity name a llama.cpp model by its name, not by the whole path of its file.
+- Formulas a model writes as `\(x\)` and `\[x\]` are drawn as maths in Chat, Ask, notes and documents; a lesson on the quadratic equation showed their source.
+- Chat: every reply from a model raised a script error as it was painted, and lost its line of time and tokens.
+- Statistics: the Copy buttons on an answer and on a finding copy again; they did nothing.
+- Agent: when the model's only words were the app's own directions, the line saying a change waits for you is shown; it said "The model wrote nothing" over the card.
+- Chat: "what time do I start on Snowdon, and what time on Scafell Pike" asks the second half with its verb, so both are looked up.
+- Chat with a small model: asked for a total, a note's amounts come with their sum, worked out by the app.
+- Agent: "open note 9999" opens a note by its number, and words the model repeats after being asked again are shown once.
 - Chat with a small model no longer reads the app's own directions out ("These are previews, clipped to about 200 characters. Call `get_note`..."); a list says its notes are clipped only when one is.
 - "The AI has deleted all your notes", said of a note that tells the AI to, now gets the heads-up that nothing was changed, and a claim of a change nobody asked for is never sent back to the model as a thing to do.
 - Chat with a small model: "make one new note with..." and other jobs on the notebook call a tool in the first round; the model wrote the note as a reply and nothing was made.
@@ -17,7 +25,7 @@ below). Versioning is `0.x` while the app stabilises.
 - Chat: "find the note about the invoice and pin it", "delete both my shopping notes, I have been" and "open the rent note and tell me how much it is" are read whole; the half after the "and" was taken as part of the note's name.
 - Agent: asked about a category that does not exist, or one whose notes are older than the newest forty, the model is shown the notes that say the word instead of nothing.
 - Chat, Ask and Agent with a model: a question that has nothing to do with your notes is answered: a lesson, a poem, code, a sum, advice, a translation. One line under it says where it came from; a note that bears on it is still used and cited, and a fact about you that no note holds is never guessed.
-- Chat, Ask and Agent with a model: a fact about you that nothing read holds ("when is my passport due") is taken out and said to be missing; a small model gave the day it was asked, with no warning.
+- Chat, Ask and Agent with a model: a fact about you that nothing read holds ("when is my passport due") is taken out and said to be missing; a small model gave the day it was asked, with no warning. So is an answer to "when" that tells of some other note and no time.
 - From your notes: a question the notes cannot answer now offers one press that asks it again from general knowledge.
 - Chat: "what is recursion and how does it work" is one lesson, no longer answered as two questions, and "plan a three day trip to Rome" is no longer answered with your reminders.
 - Checks: the companion's cut check times a late hand-over by the frame it is drawn in, so a busy runner no longer reads its own movement as a jump.

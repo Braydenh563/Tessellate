@@ -48,7 +48,7 @@
     const head = el("div", "stats-turn-head");
     const does = el("span", "stats-turn-does");
     does.append(
-      quietIcon("ph:copy", "Copy this answer", () => copyText(done.text).then(() => toast(voiceLine("done", "Copied")))),
+      quietIcon("ph:copy", "Copy this answer", () => copyToClipboard(done.text).then((ok) => ok && toast(voiceLine("done", "Copied")))),
       //: The question in full words, or "and in June?" means nothing there.
       quietIcon("ph:chat-circle", "Continue in Chat", async () => {
         statsCard.close?.({ stay: true });

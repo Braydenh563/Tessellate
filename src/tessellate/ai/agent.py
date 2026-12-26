@@ -759,10 +759,10 @@ def _settle_answer(session: Session, state: _TurnState, loop: _Loop, card: _Turn
         yield from acted
         yield from card.end_round(TURN_ROW_ANSWER)
         return True
-    if own := turn_claims.own_words(state, answer):
-        #: Before the checks below: "Call `get_note`...", read out, names a tool and bought a round that said it all again.
-        yield {"type": "answer_final", "text": "\n\n".join(p for p in (*state.prose, own) if p.strip())}
-        answer = own
+    #: Before the checks below: "Call `get_note`...", read out, names a tool and bought a round that said it all again.
+    answer, shown = turn_claims.own_words(state, answer)
+    if shown:
+        yield {"type": "answer_final", "text": shown}
     if (yield from _nudge_prose(state, loop, card, answer, required)) or (
         yield from _nudge_intent(state, loop, card, answer)
     ):
@@ -1083,6 +1083,8 @@ def _step_dispatch(turn: _Turn) -> Iterator[dict]:
     if (yield from _dispatch_round(turn.session, plan, state, turn.card, calls, turn.history)):
         return Step.DONE
     if turn_claims.ends_at_its_card(state.asked if turn.show_plan else "", plan.tier, plan.permitted, calls, len(state.waiting_labels) - waiting):
+        #: Said, then settled: a reader replaces words it has, and this round may have shown none ("The model wrote nothing").
+        yield {"type": "answer", "delta": turn_claims.waiting_line(state)}
         yield {"type": "answer_final", "text": turn_claims.waiting_line(state)}
         return Step.DONE
     #: Asked to answer and still calling the same things: the next round would only do it again.

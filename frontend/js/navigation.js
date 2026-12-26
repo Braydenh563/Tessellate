@@ -760,7 +760,7 @@ function renderMarkdown(container, text, depth = 0, base = 0) {
       !mdColumnsFrom.opens(lines[i]) &&
       !MD_TOC_LINE.test(lines[i]) &&
       !MD_PAGE_BREAK.test(lines[i]) &&
-      lines[i].trim() !== "$$" &&
+      !mdMathBlockFrom(rawLines, i) &&
       !mdList.item(lines[i], false) &&
       !(lines[i].includes("|") && i + 1 < lines.length && isTableSeparator(lines[i + 1]))
     ) {

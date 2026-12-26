@@ -25,6 +25,9 @@ MADE_UP = [
     ("what's my passport number", "Your passport number is 533401372."),
     ("where did I park", "You parked on level three."),
     ("who is my dentist", "Your dentist is Dr Patel."),
+    #: Asked when, it told of another note, with no time in it and no word of the passport (the running app, the same day).
+    ("when does my passport run out?", "It looks like you've noted your upcoming trip to Snowdon."),
+    ("what day is my dentist", "You have a trip planned with new boots."),
 ]
 STANDS = [
     ("when is my passport due for renewal", "Nothing in your notes mentions a passport.", [BOOTS]),
@@ -36,6 +39,9 @@ STANDS = [
     ("what should I cook for my sister", "Try a lasagne for 4.", [BOOTS]),
     ("teach me the quadratic equation", "The formula has 2 roots.", [BOOTS]),
     ("when is my passport due for renewal", "Your passport is due on 3 May 2027.", ["ID book: runs out 3 May 2027"]),
+    ("when does the vet see my dog", "Rex is at the clinic on Tuesday.", [VET]),
+    ("when is my bike service", "Once the new boots are worn in.", [BOOTS]),
+    ("when do I set off", "Early in the morning, from Pen-y-Pass.", [BOOTS]),
     ("how many notes do I have", "You have 96 notes.", ['{"count": 96}']),
 ]
 

@@ -125,12 +125,18 @@ def _told(state) -> set[str]:  # noqa: ANN001
     return {_bare(s) for text in said for s in _SENTENCE.split(text) if len(_bare(s)) > 20}
 
 
-def own_words(state, answer: str) -> str:  # noqa: ANN001
+def own_words(state, answer: str) -> tuple[str, str]:  # noqa: ANN001
     """`answer` less the app's own directions read out ("These are previews, clipped to about 200 characters. Call
-    `get_note`..."), or "" when it says none, or nothing else."""
+    `get_note`..."), and what the turn then shows instead, "" when that is what was streamed. Asked again, a small
+    model also says the same words: they are shown once."""
+    said = [p.strip() for p in state.prose if p.strip()]
     told = _told(state)
     kept = _without(lambda s: any(alike(_bare(s), t) >= _READ_OUT for t in told), answer) if told else answer
-    return "" if kept == answer.strip() else kept
+    if answer and answer in said:
+        return answer, "\n\n".join(said)
+    if not kept or kept == answer.strip():
+        return answer, ""
+    return kept, "\n\n".join([*said, kept])
 
 
 def waiting_answer(state, answer: str) -> str:  # noqa: ANN001

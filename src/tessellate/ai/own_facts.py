@@ -8,15 +8,16 @@ under a made-up fact still leaves the fact on the page.
 It errs towards leaving an answer alone: nothing read may hold any word of the thing asked about ("passport"), and the
 answer must state a figure or a name nothing read holds, say something of that thing with no figure or name that was
 read ("your passport is due in the near future"), or share no word with what was read. A note that says it in other words
-("Rex: clinic, 5 January", asked about the vet) backs its own figures, so its answer stands."""
+("Rex: clinic, 5 January", asked about the vet) backs its own figures, so its answer stands. One more is caught: asked
+when, an answer with no time in it that never names the thing either ("you've noted your trip to Snowdon")."""
 
 from __future__ import annotations
 
 import json
 import re
-from datetime import date
+from datetime import date, datetime, time
 
-from tessellate.ai import fact_check, general_ask, meaning, relevance, source_check
+from tessellate.ai import fact_check, general_ask, meaning, recognise, relevance, source_check
 from tessellate.core.lazyre import lazy_compile
 from tessellate.core.sentence_end import SENTENCE_GAP
 
@@ -28,6 +29,10 @@ _FACT = lazy_compile(
     re.IGNORECASE,
 )
 _FIGURE_OR_NAME = lazy_compile(r"\b\d[\w:.,]*|(?<=[\w,] )[A-Z][\w'-]+")
+_WHEN = lazy_compile(r"\b(?:when|what (?:time|day|date))\b", re.IGNORECASE)
+#: A time said by what comes before or after it, which the span reader does not read.
+_TIED_TO = lazy_compile(r"\b(?:once|after|before|until|when|while|during|soon|early|late|always|every)\b", re.IGNORECASE)
+_NO_TIME = frozenset({"place", "person", "email", "url", "phone", "tag"})
 _SIDE_NOT = lazy_compile(r"\b(?:that|which|who)(?:'s| is| are| was| were| has| have)? (?:not|never|no)\b", re.IGNORECASE)
 #: The day a note was written, as the prompt says it (`librarian`): the day of the note, not a fact in it.
 _WRITTEN = lazy_compile(r"\(written [^)\n]*\)")
@@ -75,6 +80,14 @@ def _from_nowhere(question: str, answer: str, read: list[str], held: set[str], t
     return not ({s for s in _stems(answer) if len(s) > 1} - _stems(question)) & held
 
 
+def _tells_no_time(question: str, answer: str, about: set[str], today: date) -> bool:
+    """Whether a question of when got neither a time nor a word of the thing asked about."""
+    if not _WHEN.search(question) or about & _stems(answer) or _TIED_TO.search(answer):
+        return False
+    read = recognise.recognise(answer, now=datetime.combine(today, time()))
+    return not any(ch.isdigit() for ch in answer) and all(span.kind in _NO_TIME for span in read)
+
+
 def made_up(question: str, answer: str, read: list[str], today: date) -> bool:
     """Whether `answer` gives a fact about the person that nothing in `read` (the notes and rows, never the question or
     the date) could have given it."""
@@ -83,6 +96,8 @@ def made_up(question: str, answer: str, read: list[str], today: date) -> bool:
     sentences = [s.strip() for s in SENTENCE_GAP.split(answer) if s.strip()]
     if not about or about & held or not sentences or _denies(sentences[0]):
         return False
+    if _tells_no_time(question, answer, about, today):
+        return True
     return any(_says_of(s, about, held) for s in sentences) or _from_nowhere(question, answer, read, held, today)
 
 

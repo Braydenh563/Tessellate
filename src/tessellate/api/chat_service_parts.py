@@ -29,7 +29,7 @@ from collections.abc import Callable, Iterator
 from contextvars import ContextVar
 from types import SimpleNamespace
 
-from tessellate.ai import acts, chat_directives, composer_dialogue
+from tessellate.ai import acts, chat_directives, composer_dialogue, shared_verb
 from tessellate.ai.composer import MAX_PARTS, asked_parts, composer_long
 from tessellate.api import bounds, chat_general, chat_items, chat_turn
 from tessellate.api.chat_request import ChatTurn, _in_full
@@ -54,7 +54,7 @@ def parts(req) -> list[tuple[str, str]]:  # noqa: ANN001  # a _StreamRequest
     """`(said, asked)` for each ask of a turn of two or more, else []. `asked`
     is what that part's turn is given: the person's words, or "list my
     reminders" for a "show my reminders" that would open the view, since a
-    reply of several parts is read in Chat."""
+    reply of several parts is read in Chat. "What time on Scafell Pike" gets the first part's "do I start"."""
     if req.skill or req.body.peek:
         return []
     question = str(req.question or "")
@@ -69,7 +69,8 @@ def parts(req) -> list[tuple[str, str]]:  # noqa: ANN001  # a _StreamRequest
     read = [acts.parse(part, now, req.history) for part in found]
     if any(_changes(act) for act in read):
         return []
-    return [(part, _SHOW.sub("list ", part, count=1) if act else part) for part, act in zip(found, read)]
+    asked = [found[0], *(shared_verb.completed(before, part) for before, part in zip(found, found[1:]))]
+    return [(part, _SHOW.sub("list ", part, count=1) if act else whole) for part, whole, act in zip(found, asked, read)]
 
 
 def _changes(act: dict | None) -> bool:

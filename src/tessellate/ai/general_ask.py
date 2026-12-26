@@ -258,7 +258,7 @@ def the_things(question: str) -> list[set[str]]:
 
 #: What is asked of a thing, and says nothing of which thing: "when is rent paid" is about the rent.
 _ASKED_OF_IT = frozenset(meaning.stem(w) for w in (
-    "paid due live lives end start begin happen meet open close come go doing going take land leave arrive renew run keep called located born die held time day date"
+    "paid due live lives end start begin happen meet open close come go doing going take land leave arrive renew run out keep called located born die held time day date"
 ).split())
 
 

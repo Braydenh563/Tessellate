@@ -48,3 +48,12 @@ def test_a_thread_with_nothing_to_carry_still_logs_its_call():
     jobs.future("alone", lambda: _Fake().chat("llama3.2", [])).result(timeout=5)
     (row,) = _rows()
     assert row["origin"] == "app"
+
+
+def test_a_model_served_from_a_file_is_named_without_its_path():
+    """The status bar said "AI request to /home/.../qwen2.5-1.5b-instruct-q4_k_m.gguf" (seen in the running app, 2026-12-26)."""
+    for served, said in [("/models/qwen2.5-1.5b-instruct-q4_k_m.gguf", "qwen2.5-1.5b-instruct"), (r"C:\m\Llama-3.2-3B.gguf", "Llama-3.2-3B"),
+                         ("hf.co/org/model:Q4", "hf.co/org/model:Q4"), ("llama3.2", "llama3.2")]:
+        jobruns.clear_finished()
+        _Fake().chat(served, [])
+        assert _rows()[0]["title"] == f"AI request to {said}"

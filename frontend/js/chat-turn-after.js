@@ -2,6 +2,8 @@
 (() => {
   const Kit = window.ChatTurnKit;
 
+  //: The model for the meta line: none under a reply whose badge at the top already names it (INBOX 1997).
+  const unlessBadged = (model, badged) => (badged ? "" : model);
 
   //: A turn stopped before its first word offers the next step: ask again, or
   //: edit the question, which goes back in the box if the box is empty (L-chat-517).

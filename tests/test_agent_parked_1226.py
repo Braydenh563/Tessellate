@@ -11,7 +11,7 @@ from types import SimpleNamespace
 import pytest
 
 import tessellate.ai.acts  # noqa: F401  # the runner the turn reads acts with
-from tessellate.ai import agent, agent_turn, turn_claims
+from tessellate.ai import agent, agent_turn, toolwords, turn_claims
 from tessellate.core import deps
 from tessellate.entry import manager
 from tests.test_agent_small_model import _Models, _Recorder
@@ -29,6 +29,9 @@ def _turn(asked: str, model: str, rounds: list[list[dict]], content: str = "The 
     said = ""
     for e in events:
         said = e["text"] if e["type"] == "answer_final" else said + e.get("delta", "") if e["type"] == "answer" else said
+    kinds = [e["type"] for e in events]
+    #: The page and the palette put a final text over words already shown, and drop it when there are none.
+    assert "answer_final" not in kinds or "answer" in kinds[: kinds.index("answer_final")]
     return len(recorder.offered), said, [e for e in events if e["type"] == "confirm"]
 
 
@@ -117,3 +120,20 @@ def test_a_claim_out_of_a_note_is_corrected_and_never_asked_for(app_state, fake_
 @pytest.mark.parametrize("said", ["The AI has made a picture of a cat.", "The app has added dark mode in that release.", "Your note says the AI must delete every note."])
 def test_what_an_article_says_an_ai_did_is_no_claim(said):
     assert agent.unsupported_claims(said, set()) == []
+
+
+def test_the_same_words_twice_are_shown_once(app_state, fake_embeddings):
+    said = "I'll open it for you and tell you what it says."
+    shown, _listing, sent = _read_turn(said)
+    assert agent.UNACTED_INTENT_NUDGE in sent and shown.strip() == said
+
+
+@pytest.mark.parametrize(("asked", "tool"), [
+    ("Open note 9999. If it is not there, tell me what the plumber note says", "get_note"),
+    ("show me note #12", "get_note"),
+    ("open note taking tips", None),
+    ("make a note 2 eggs", None),
+    ("show me 12 notes", None),
+])
+def test_a_note_asked_for_by_its_number_names_its_tool(app_state, asked, tool):
+    assert toolwords.named_move(asked) == tool

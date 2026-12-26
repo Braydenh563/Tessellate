@@ -17,7 +17,7 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from tessellate.core import first_line
-from tessellate.ai import context, fence, followup_context, librarian, memory, quoted_words, tools, toolwords, turn_claims
+from tessellate.ai import context, fence, followup_context, librarian, memory, tools, toolwords, turn_claims
 from tessellate.ai.agent_card import _TurnCard
 from tessellate.ai.agent_policy import (
     SETTLE_NUDGE,
@@ -133,7 +133,7 @@ def _notes_section(notes: list[dict], budget: "context.ContextBudget | None", na
         f"{' (attached by me)' if note.get('attached') else ''}"
         f"{' (pinned by me)' if note.get('pinned') else ''}"
         f"{' (not a match: linked to one of the above)' if note.get('connected') else ''}"
-        f"{librarian._match_info_hint(note.get('match_info'))}{quoted_words.hint(question, str(note.get('content') or ''))} "
+        f"{librarian._match_info_hint(note.get('match_info'))}{librarian.asked_hint(question, note)} "
         f"{render(note)}"
         for i, note in enumerate(notes, start=1)
     )

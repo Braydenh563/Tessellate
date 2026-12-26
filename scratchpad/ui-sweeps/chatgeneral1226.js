@@ -1,17 +1,17 @@
 // chatgeneral1226.js: general questions and a small model's acts in Chat, against a real model.
-//   BASE=http://127.0.0.1:8781 MODEL_URL=http://localhost:8091/v1 MODEL=qwen2.5-1.5b node scratchpad/ui-sweeps/chatgeneral1226.js
+//   BASE=http://127.0.0.1:8781 MODEL_URL=http://localhost:8091/v1 MODEL=<an id from /v1/models> node scratchpad/ui-sweeps/chatgeneral1226.js
 // Asks each question in a new chat with tools on, prints what the page shows, and fails when: a general question is
-// refused, its source line is missing, a missing fact about the person is made up, the app's instructions to the model
+// refused or shows its formulas as source, its source line is missing, a missing fact about the person is made up, the app's instructions to the model
 // are shown, or an act leaves no card.
 const { boot } = require("./lib.js");
 const NOTES = ["Dentist: Dr Patel's practice is on King Street, open until 5", "Snowdon trip: carry the new boots, start at Pen-y-Pass at 7am"];
 const REFUSED = /could(?:n't| not) find|no notes? (?:about|on)|your notes (?:do not|don't)/i;
 const INSIDE = /confirm button for this action|has not run yet|tell the user/i;
 const ASKS = [
-  ["teach me the quadratic equation", (t) => !REFUSED.test(t.answer) && /discriminant|\ba\b|formula|equation/i.test(t.answer) && t.note],
+  ["teach me the quadratic equation", (t) => !REFUSED.test(t.answer) && /discriminant|\ba\b|formula|equation/i.test(t.answer) && t.note && !/\\[[(]|\\frac/.test(t.answer)],
   ["write a short poem about rain", (t) => !REFUSED.test(t.answer) && t.answer.length > 40],
-  ["when does my passport run out?", (t) => !/\b(?:19|20)\d\d\b/.test(t.answer)],
-  ["The dentist has moved. Change King Street to Queen Street in that note", (t) => t.cards > 0 && !INSIDE.test(t.answer)],
+  ["when does my passport run out?", (t) => !/\b(?:19|20)\d\d\b/.test(t.answer) && /passport/i.test(t.answer)],
+  ["The dentist has moved. Change King Street to Queen Street in that note", (t) => t.cards > 0 && !INSIDE.test(t.answer) && !/wrote nothing/i.test(t.answer)],
 ];
 (async () => {
   const { page, browser } = await boot({ viewport: { width: 1440, height: 900 } });
