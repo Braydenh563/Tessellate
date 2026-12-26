@@ -398,6 +398,9 @@ FAULTS = {
     'documents-links-panels.js': {
         '"The links panel could not be loaded."': 'the lazy script failed to load: a file missing from the install or a broken fetch',
     },
+    'documents-cite.js': {
+        '"The form could not be loaded."': 'the lazy script failed to load: a file missing from the install or a broken fetch',
+    },
     'documents-block-ids.js': {
         '"The block references could not be loaded."': 'the lazy script failed to load: a file missing from the install or a broken fetch',
     },

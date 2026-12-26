@@ -7178,16 +7178,18 @@ def test_a_popup_title_names_its_glyph_in_node() -> None:
     import shutil
     import subprocess
 
+    from tests._js_scope import unwrapped_copy
+
     if shutil.which("node") is None:
         return
     script = (
         'const vm=require("node:vm"),fs=require("node:fs");'
         'const ctx={document:{addEventListener(){}},Element:class{}};vm.createContext(ctx);'
         'vm.runInContext(fs.readFileSync(process.argv[1],"utf8")+"\\n;globalThis.f=popupGlyphFor;",ctx);'
-        "console.log(JSON.stringify([\"Colour for 3 categories\",\"Manage tags\",\"Kind of link\",\"Add to 31 October\",\"Review the map before it is made\",\"Find notes worth combining\",\"Unlabelled thing\"].map(ctx.f)));"
+        "console.log(JSON.stringify([\"Colour for 3 categories\",\"Manage tags\",\"Kind of link\",\"Add to 31 October\",\"Review the map before it is made\",\"Find notes worth combining\",\"Unlabelled thing\",\"Cite a source\"].map(ctx.f)));"
     )
-    out = subprocess.run(["node", "-e", script, str(ROOT / "frontend" / "js" / "popup-glyph.js")], capture_output=True, text=True, check=True)
-    assert json.loads(out.stdout) == ["palette", "tag", "link", "calendar-plus", "eye", "app-window", "app-window"]
+    out = subprocess.run(["node", "-e", script, str(unwrapped_copy(ROOT / "frontend" / "js" / "popup-glyph.js"))], capture_output=True, text=True, check=True)
+    assert json.loads(out.stdout) == ["palette", "tag", "link", "calendar-plus", "eye", "app-window", "app-window", "quotes"]
 
 
 def test_a_popup_head_keeps_its_tools_with_close_at_the_end() -> None:
