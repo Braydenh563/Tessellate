@@ -200,3 +200,19 @@ def test_written_later(ask, wanted):
 def test_a_new_card_takes_nothing_else(ask):
     made = composer_general.answer(ask, datetime.date(2026, 12, 26))
     assert made is None or made.kind in ("near", "cannot", "feeling", "social")
+
+
+@pytest.mark.parametrize("ask,wanted", [
+    ("theres a mouse in my flat help", r"(?i)trap"),
+    ("i keep buying stuff online at night how do i stop", r"(?i)impulse|wait"),
+    ("how can i stop my cut basil from wilting so fast", r"(?i)counter|glass"),
+    ("radiator is hot at the bottom and cold at the top", r"(?i)trapped air"),
+    ("sql query to count orders per customer, table is orders with a customer_id column", r"FROM orders"),
+    ("write a sql query to find customers who havent ordered in 90 days", r"90"),
+    ("write a python function to reverse a string", r"def "),
+    ("js: how can I sum all the numbers in an array?", r"(?s)^(?!.*average).*reduce"),
+    ("forgot my iphone passcode help", r"(?i)backup"),
+])
+def test_a_cue_or_a_table_never_takes_the_better_answer(ask, wanted):
+    """Each was taken by a weak cue, a "how to" key or a table piece that lacked what the ask named."""
+    assert re.search(wanted, _said(ask))

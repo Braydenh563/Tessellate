@@ -162,6 +162,10 @@ def filled(piece: str, said: dict[str, str]) -> str:
 _FENCE = {"excel": "", "regex": "text", "css": "css", "git": "bash", "any": ""}
 
 
+_NAMED = re.compile(r"\btable(?: is| called| named)? ([a-z_]+)\b|\b([a-z]+_[a-z_]+) column\b|\bcolumn (?:called |named )([a-z_]+)")
+_NOT_NAMES = frozenset("with and of in is are to for that has a an the called named".split())
+
+
 def code(low: str) -> str | None:
     """The answer in Markdown for a task the table holds, or None."""
     if (entry := find(low)) is None:
@@ -176,4 +180,15 @@ def code(low: str) -> str | None:
     elif entry.lang == "css" and piece.startswith(("const ", "document.")):
         fence = "javascript"
     label = "Formula:\n\n" if entry.lang == "excel" else "Pattern:\n\n" if entry.lang == "regex" else ""
-    return f"{label}```{fence}\n{piece}\n```\n\n{filled(entry.say, said)}"
+    made = f"{label}```{fence}\n{piece}\n```\n\n{filled(entry.say, said)}"
+    return made if _uses(low, made) else None
+
+
+def _uses(low: str, made: str) -> bool:
+    """A function asked for is given, and every number, column and table the ask names is in the piece: else the writer
+    that fills them in answers."""
+    if re.search(r"\bfunction\b", low) and not re.search(r"\bdef |\bfunction\b|=>", made):
+        return False
+    named = [name for found in _NAMED.finditer(low) for name in found.groups() if name and name not in _NOT_NAMES]
+    said = made.lower()
+    return all(n in said for n in re.findall(r"(?<![\w.])\d+(?![\w.])", low)) and all(name in said for name in named)
