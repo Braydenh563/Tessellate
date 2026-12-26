@@ -14,12 +14,10 @@ from pathlib import Path
 AI = Path(__file__).resolve().parents[1] / "src" / "tessellate" / "ai"
 
 STILL_UP: dict[str, set[str]] = {
-    "app_acts.py": {"sample_seed", "wb_boards"},
+    "app_acts.py": {"sample_seed"},
     "commands.py": {"routes_meetings"},
-    "open_acts.py": {"wb_boards"},
     "task_acts.py": {"routes_reminders"},
     "tools/board_edit.py": {"routes_board_library"},
-    "tools/notebook_actions.py": {"wb_boards"},
     "topic_acts.py": {"routes_graph"},
 }
 

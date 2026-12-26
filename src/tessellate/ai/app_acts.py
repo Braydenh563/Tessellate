@@ -422,29 +422,29 @@ def plan(session: Session, parsed: dict, c: dict) -> dict:
 
 
 def _rename_board(session: Session, args: dict) -> dict:
-    from tessellate.api import wb_boards
     from tessellate.core.database import Entry
+    from tessellate.entry import boards
     from tessellate.entry.manager_text import extract_title
 
     entry = session.get(Entry, int(args.get("board_id") or 0))
     if entry is None or not entry.is_board or entry.deleted_at is not None or entry.is_private:
         return {"error": "That board could not be found."}
     before = extract_title(entry.content) or "Untitled board"
-    wb_boards.rename_board(entry.id, wb_boards.BoardRename(title=str(args["title"])), session)
+    boards.rename(session, entry.id, boards.BoardRename(title=str(args["title"])))
     return {"label": f"Renamed the board “{before}” to “{args['title']}”", "undo": {"tool": "rename_board", "arguments": {"board_id": entry.id, "title": before}}}
 
 
 def _copy_board(session: Session, args: dict) -> dict:
-    from tessellate.api import wb_boards
     from tessellate.core.database import Entry, WhiteboardNode
+    from tessellate.entry import boards
 
     entry = session.get(Entry, int(args.get("board_id") or 0))
     if entry is None or not entry.is_board or entry.deleted_at is not None or entry.is_private:
         return {"error": "That board could not be found."}
-    made = wb_boards.duplicate_board(entry.id, session)
+    made, title, _cards, _objects = boards.duplicate(session, entry.id)
     cards = [n.entry_id for n in session.scalars(select(WhiteboardNode).where(WhiteboardNode.board_id == made.id))]
     undo = {"tool": "batch", "steps": [{"tool": "delete_note", "arguments": {"note_id": note_id}} for note_id in (made.id, *cards)]}
-    return {"label": f"Made a copy of the board, “{made.title}”", "undo": undo, "id": made.id}
+    return {"label": f"Made a copy of the board, “{title} (copy)”", "undo": undo, "id": made.id}
 
 
 def _export_note(session: Session, args: dict) -> dict:

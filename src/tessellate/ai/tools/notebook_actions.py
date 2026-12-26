@@ -75,12 +75,12 @@ def _rename_board(session: Session, args: dict) -> dict:
 
 
 def _duplicate_board(session: Session, args: dict) -> dict:
-    from tessellate.api import wb_boards
+    from tessellate.entry import boards
 
     item = _board(session, args)
-    copy = wb_boards.duplicate_board(item.id, session)
+    copy, title, _cards, _objects = boards.duplicate(session, item.id)
     return {
-        "board_id": copy.id, "kind": item.kind, "title": copy.title, "copied_from": item.id, "cards": item.extra.get("cards", 0),
+        "board_id": copy.id, "kind": item.kind, "title": f"{title} (copy)", "copied_from": item.id, "cards": item.extra.get("cards", 0),
         "note_to_model": "The copy's cards are new notes with the same text; the original is untouched.",
         "label": f"ph:copy Duplicated the {item.kind} “{item.title}”",
         "undo": {"tool": "delete_note", "arguments": {"note_id": copy.id}},
