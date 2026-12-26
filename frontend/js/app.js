@@ -208,6 +208,7 @@ async function api(path, options = {}) {
   if (write) clearApiCache();
   //: Which space switch this request started under (`api.epoch`, bumped by space-swap.js).
   const sentAt = api.epoch;
+  const key = authToken();
   let timer = null;
   if (timeoutMs) {
     const controller = new AbortController();
@@ -275,9 +276,7 @@ async function api(path, options = {}) {
     throw Object.assign(new Error("Space changed."), { isStale: true });
   }
   if (response.status === 401 && !ownsAuthErrors) {
-    //: A silent read stays quiet, but a silent write (a setting changed after
-    //: the server restarted) got "Locked" in a toast with no lock screen.
-    if (!silent || fetchOptions.method) showLockScreen(false); // token expired (e.g. app restarted)
+    if (lockNow.over(key, !silent || fetchOptions.method)) return api(path, options);
     const locked = new Error("Locked");
     // Marked, so `startApp()`'s bootstrap loop can tell "the session expired" apart from "this one endpoint failed". Reported: *"before signing in, a popup shows a message saying failed to load entries"*, a stale token in localStorage (server restarted since the last visit) makes `startApp` fire a dozen requests in parallel before the user has unlocked anything, every one of them hits this 401, and every one of them used to toast its own "Couldn't load X: Locked" on top of the lock screen that had already, correctly, just appeared. One state: not logged in
     //, was being reported as a dozen unrelated failures.
@@ -498,6 +497,7 @@ function lockFieldForPin(pin) {
     $("lock-message").textContent = pin
       ? "Enter your PIN or password to unlock your notebook."
       : "Enter your password to unlock your notebook.";
+    $("lock-message").textContent += lockNow.kept?.() || "";
   }
 }
 
@@ -531,6 +531,7 @@ function purgeLockedContent() {
   //: `.value` survives `replaceChildren`, so the editor's title and text are among them.
   for (const el of document.querySelectorAll("[data-holds-notebook], #doc-content, #doc-title")) {
     el.matches("input, textarea") ? (el.value = "") : el.replaceChildren();
+    el.removeAttribute("title"); // a name cut short is whole in its tooltip
   }
   //: The open conversation's turns live in memory too (INBOX 1747, row 19): a stream still
   //: running is stopped (it filled detached nodes) and the chat starts fresh; a saved one is in the history list.
@@ -564,6 +565,18 @@ async function lockNow() {
   //: not be sealed, a recording in hand, or a server that is not there to answer the reload.
   if (kept && told && !recordingLive()) typedWords("afresh");
 }
+
+//: A 401: `true` asks the caller to ask again, because the key was changed while the request was on its way (a new
+//: password, an unlock in another tab).
+//: **Otherwise the session is over, and this tab holds nothing readable from here on** (L-general-3171), whoever
+//: asked; a silent poll is how a tab left alone learns that it idled out. Not where this computer needs no password:
+//: there a silent read stays quiet, and a silent write (a setting changed after the server restarted) or a press
+//: starts a new session.
+lockNow.over = (key, loud) => {
+  if (authToken() && authToken() !== key) return true;
+  if (key && lockNow.open && !autoSessionOffered) lockNow.gone(); // settings-wiring.js, beside the other tabs' lock
+  else if (loud) showLockScreen(false); // token expired (e.g. app restarted)
+};
 
 // Fades out and removes #boot-splash (index.html): called once, from initAuth() below, the moment its /auth/status round trip resolves, whichever of that function's four branches it turns out to be. Removed from the DOM after the fade rather than left `hidden`: nothing should keep sitting fixed over the whole viewport, even invisibly, once the app has decided what it's actually showing.
 //: **It fades; it used to cut** (INBOX 577). The class was `hidden`, whose `display: none !important` (02-chat-graph.css) beat the splash's own opacity rule, so the fade written for it never ran and `transitionend` never came: the splash vanished between two frames and stayed in the DOM for good (measured: still there, `display: none`, after every boot). Its own leaving class, and a timer behind the event.
@@ -635,8 +648,9 @@ function startApp() {
   const draftBox = document.getElementById("entry-content");
   if (draftBox?.held && !draftBox.value) { draftBox.value = draftBox.held; draftBox.dispatchEvent(new Event("input")); }
   if (draftBox) draftBox.held = "";
+  Object.assign(lockNow, { open: true, waits: false });
   //: Files the last page held for something not saved yet go back at once, not with the 3 s list (held-files.js).
-  if (prefs.has("heldFilesWaiting") || prefs.has("sealedWords")) whenScriptsLoaded().then(() => ensureModule("heldFiles"));
+  if (["heldFilesWaiting", "sealedWords", "sealedKept"].some((key) => prefs.has(key)) || lockNow.kept?.()) whenScriptsLoaded().then(() => ensureModule("heldFiles"));
   // Whatever the shell last said about not reaching the server is false now: uncleared, "check it's running, then
   // refresh" sat under the capture form for the whole session after one slow start, over an app that worked.
   document.getElementById("save-status")?.replaceChildren();
@@ -751,31 +765,6 @@ function startApp() {
   //: What the opening curtain waits for (`curtainShell`): the look and the
   //: first tab drawn.
   return Promise.all([looksReady, tabReady]);
-}
-// The per-tab data loads switchTab performs, without the tab-switching itself.
-// Kept beside switchTab's own dispatch so the two can't drift apart.
-async function refreshActiveTab() {
-  //: The tab on screen, not the stored name. Every load opens on the Dashboard (`revealTab("dashboard")`, phone-shell.js) and `looksReady` has just restored the notebook's mirrored `activeTab` over it, so the stored name could say "notes" under a Dashboard that nothing drew (blind test 1031: blank after unlock, no /statistics). The stored name is set back to what is shown, so the readers of `activeTab` agree with the screen.
-  const name = document.body.dataset.tab || "dashboard";
-  prefs.set("activeTab", name);
-  //: The tab on screen may be one whose code arrives on demand (A1), and this
-  //: is the boot-time call that loads its data: `renderGraph`, `loadDocuments`
-  //: and `loadLibrary` below are all defined in a file that is fetched here.
-  if (TAB_MODULES[name]) await ensureModule(TAB_MODULES[name]);
-
-  // Relocate the back-to-top button so it aligns with the chat area bounds
-  document.querySelector(name === "chat" ? ".chat-dock" : "body")?.append(...document.querySelectorAll(".scroll-top"));
-
-  if (name === "dashboard") return whenScriptsLoaded().then(() => renderDashboard());
-  if (name === "graph") return renderGraph();
-  if (name === "documents") return loadDocuments();
-  if (name === "library") return loadLibrary();
-  if (name === "timeline") return openTimelineTab();
-  if (name === "reminders") {
-    refreshReminderDefaults();
-    return loadReminders();
-  }
-  if (name === "chat") return loadChatSuggestions(); // the notes tab is covered by loadEntries above
 }
 
 // --- rendering ---------------------------------------------------------------
