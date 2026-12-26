@@ -99,3 +99,10 @@ def test_merging_is_not_offered_as_a_button_that_is_not_there():
     from tessellate.ai import act_registry
 
     assert "use Merge" not in (act_registry.app_verb_line("merge these notes") or "")
+
+
+def test_whether_it_works_without_a_model_is_answered_yes():
+    """"Does chat work without a model" was answered "No." before saying that it does (audit 1222 A1)."""
+    for asked in ("does chat work without a model", "will it still work without a model?"):
+        assert help_chat.offline_answer(asked)["content"].startswith("Yes."), asked
+    assert help_chat.offline_answer("do I need a model?")["content"].startswith("No.")

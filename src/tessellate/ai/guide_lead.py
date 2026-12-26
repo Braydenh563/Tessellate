@@ -270,6 +270,8 @@ _NEEDS_MODEL = re.compile(
     r"\b(?:a |an |the )?(?:model|ai|llm|ollama)\b|\b(?:need|require)s? (?:a |an )?(?:model|ai|llm)\b.{0,12}\??$|\bwork(?:s)? without (?:a |an )?(?:model|ai)\b",
     re.I,
 )
+#: "Does chat work without a model" is answered yes; "do I need one" no, with the same words after it.
+_WORKS_WITHOUT = re.compile(r"\b(?:does|will|can|would)\s+(?:the\s+)?(?:chat|ask|it|this|app|tessellate|search)\s+(?:still\s+)?works?\s+without\b", re.I)
 _COST = re.compile(
     r"\bhow much\b.{0,25}\b(?:cost|is it|does it|to buy)\b|\b(?:is|does)\b.{0,12}\b(?:it|this|tessellate|the app)\b.{0,12}\b(?:free|cost|charge)\b"
     r"|\b(?:price|pricing|subscription|free of charge)\b|\bcosts?\b",
@@ -286,7 +288,7 @@ def yes_no(question: str) -> tuple[str, list[str]] | None:
     text = " ".join((question or "").split())
     if _NEEDS_MODEL.search(text):
         return (
-            "No. With no model, Ask and Chat still answer from your notes; drafting, the skills marked needs a model "
+            ("Yes. " if _WORKS_WITHOUT.search(text) else "No. ") + "With no model, Ask and Chat still answer from your notes; drafting, the skills marked needs a model "
             "and Agent mode without the Needle package wait for one."
         ), ["models", "troubleshooting"]
     #: "how much space does it use" asks about the disk, not the price (L-chat-38).

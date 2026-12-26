@@ -27,3 +27,9 @@ def test_in_chat_the_reminder_card_has_the_day(client, session, monkeypatch):
     history = [{"question": "when is Priya's birthday", "answer": first["text"], "frame": frame}]
     said = _chat(client, "remind me a month before", history)["text"]
     assert "4 May" in said and "When" not in said, (said, frame)
+
+
+def test_a_does_question_is_said_back_as_a_fact():
+    """The reminder was "My passport expire" (audit 1222)."""
+    said = composer_carry.offset_act("remind me a month before", "2027-03-14", "when does my passport expire")
+    assert said.endswith("about my passport expires"), said

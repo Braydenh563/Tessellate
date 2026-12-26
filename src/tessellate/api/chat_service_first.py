@@ -150,7 +150,8 @@ def _two_acts_events(req: _StreamRequest, prepared: dict) -> Iterator[dict] | No
 
     two = None if req.offer_note or req.offer_yes else two_acts.split(req.question)
     now = user_now(deps.get_config())
-    if not (two and acts.parse(two[0], now, req.history) and acts.parse(two[1], now, req.history)):
+    #: "... and pin it" reads alone as nothing: what it points at is the first act's note.
+    if not (two and acts.parse(two[0], now, req.history) and (two_acts.points_back(two[1]) or acts.parse(two[1], now, req.history))):
         return None
 
     def run() -> Iterator[dict]:

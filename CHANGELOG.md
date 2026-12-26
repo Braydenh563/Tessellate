@@ -10,6 +10,19 @@ below). Versioning is `0.x` while the app stabilises.
 - A screensaver no longer keeps its figure in memory after you press a key to end it (about 960 page elements a start, until the next press), and one whose graphics were reset draws again without an error.
 - For contributors: browser tests take turns at the machine's cores and each browser module runs once under `-n`, and CI's screen checks run two at a time, about a third sooner.
 - From the next release on, going back to it after a later one keeps working: a search index in a form it does not know is made again from your notes. Releases already out (0.8.0 and before) are still refused.
+- Chat: "give me an overview of my finances" is read as a question about finances; it was offered a nickname.
+- Help: "does chat work without a model?" is answered yes; it opened with No.
+- Remind me on a note, on a map node and on a chat answer writes the reminder in plain words, without the note's marks or its "Follow up" preview.
+- Chat: after a dated answer, "when does my passport expire" is said as "my passport expires", not "expire".
+- Chat: "what's in my bookmarks?" lists them, as "what is in" already did.
+- Chat: "when is the deadline?" answers with the date a note's Deadline or Due line gives, not another of its lines.
+- Chat: "remind me to buy milk after work" and "remind me in the morning to..." set a reminder, instead of answering about when you write.
+- Chat: "push the rent reminder back a day" keeps the time: 9am stays 9am, not 8:59am.
+- Chat: "tag the boiler note as urgent and pin it" tags the note and names the pin as not done yet.
+- Chat: "delete that note" right after "show me that note" means the same note.
+- Suggested tags: "card" no longer reads as #car, and a note that says "false" or "plan" twice is not offered it as a new tag.
+- Chat: a title keeps its own words when an answer turns yours into "you": Why We Sleep is no longer read back as Why You Sleep.
+- The Notes filter box reads NOT word and OR or |, as the Guide says it does; it took them for words.
 - Building the app no longer nests one start-and-stop wrapper per route module (about 10 ms of garbage collection per build).
 - A start no longer re-checks the whole search index: the repairs for older rows run once after an update or a crash (from 57 to 70 ms of every start to about 1 ms).
 - A refusal to use an online model names the switch as Settings writes it, Keep Atlas on this machine, and the Guide's Two windows help names the three buttons.
