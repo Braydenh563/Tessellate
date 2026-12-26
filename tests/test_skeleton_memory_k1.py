@@ -91,15 +91,15 @@ console.log(JSON.stringify({ early, watching: sizes.length, kept: Object.keys(st
     assert out == {"early": 0, "watching": 0, "kept": 1}
 
 
-def test_it_records_in_an_idle_moment_after_the_swap_not_in_it():
+def test_it_records_once_the_rows_have_settled_not_in_the_swap():
     out = run(
         """
 const list = onPage([]);
 showSkeletons(list, 3);
 reads = 0;
 clearSkeletons(list);
-console.log(JSON.stringify({ reads, idle: idle.length }));
+console.log(JSON.stringify({ reads, waits: timers.filter(([, ms]) => ms === 1000).length }));
 """
     )
     #: Nothing read in the task that draws the rows (INBOX 1111), and no frame loop (test_frontend_wake_sources).
-    assert out == {"reads": 0, "idle": 1}
+    assert out == {"reads": 0, "waits": 1}

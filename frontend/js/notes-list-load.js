@@ -93,12 +93,11 @@ function clearSkeletons(container) {
   for (const el of held) el.remove();
   //: Placeholders that were placed had the list hold their room.
   if (held[0]?.style.position) container.style.position = container.style.minWidth = container.style.minHeight = "";
-  //: The caller draws its rows right after this in the same task; a timer past the next frame sees them and reads
-  //: a clean page (K1; no observer or frame loop, test_frontend_wake_sources), in an idle moment, not 80 ms on (L-general-652):
-  //: with Settings opening, the timer's reads forced 227 ms of layout at 4x; idle waits for the frame already coming.
+  //: The caller draws its rows right after this; they are measured a second on, settled (a card off the first
+  //: frame still has its stand-in height) and off a clean page (K1; no observer or frame loop, L-general-652).
   if (asked && container.id) {
-    if (window.requestIdleCallback) requestIdleCallback(() => skeletonRemember(container), { timeout: 1500 });
-    else setTimeout(skeletonRemember, 80, container);
+    const idle = window.requestIdleCallback;
+    setTimeout(() => (idle ? requestIdleCallback(() => skeletonRemember(container), { timeout: 1500 }) : skeletonRemember(container)), 1000);
   }
   const arrival = pageArrives.over(container);
   if (arrival) return void arrival.look(); //: still unseen: it comes with its page

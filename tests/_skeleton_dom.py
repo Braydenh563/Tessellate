@@ -12,16 +12,16 @@ from tests._app_js import frontend_text
 
 needs_node = pytest.mark.skipif(not shutil.which("node"), reason="node runs the shared functions")
 
-#: `node([x, y, w, h], opts)` is an element; `page` is the tab the list is on. Timers, idle moments and frame jobs wait
-#: in `timers`, `idle` and `jobs` until a test runs them; `reads` counts rectangles read.
+#: `node([x, y, w, h], opts)` is an element; `page` is the tab the list is on. Timers and frame jobs wait
+#: in `timers` and `jobs` until a test runs them; `reads` counts rectangles read.
 _DOM = """
 class DOMRect { constructor(x, y, w, h) { Object.assign(this, { left: x, top: y, width: w, height: h, right: x + w, bottom: y + h }); } }
 const innerWidth = 1440, innerHeight = 800;
-let store = {}, pref = {}, space = "all", reads = 0, timers = [], idle = [], jobs = [], sizes = [];
+let store = {}, pref = {}, space = "all", reads = 0, timers = [], jobs = [], sizes = [];
 const prefs = { get: (k, d) => pref[k] ?? d, json: (k, d) => store[k] || d, setJSON: (k, v) => { store[k] = JSON.parse(JSON.stringify(v)); } };
 const activeSpaceId = () => space, pageArrives = { over: () => null }, resizeNextFrame = (job) => jobs.push(job);
 const setTimeout = (f, ms, ...args) => timers.push([() => f(...args), ms]);
-const requestIdleCallback = (f) => idle.push(f), window = { requestIdleCallback };
+const window = {};
 const afterFrames = () => {}, uiTiming = () => ({});
 const observeSize = (el, job) => sizes.push([el, job]);
 observeSize.stop = (el, job) => { sizes = sizes.filter((s) => s[1] !== job); };
@@ -65,7 +65,7 @@ function arrive(list, rows) {
   clearSkeletons(list);
   list.children = [];
   for (const row of rows) list.appendChild(row);
-  idle.splice(0).forEach((f) => f());
+  timers.splice(0).forEach(([f, ms]) => ms === 1000 && f());
 }
 const drawn = (list) => list.children.filter((c) => c.className === "skeleton").map((c) => c.style);
 """

@@ -103,7 +103,7 @@ def test_the_shared_functions():
   timers.find(([, ms]) => ms === 20000)[0](); out.outlived = held();
   showSkeletons(list, 3, "li", Promise.reject(new Error("no"))); out.again = held();
   await new Promise((r) => setImmediate(r)); out.failed = held();
-  idle.splice(0);
+  timers.splice(0);
   showSkeletons(list, 3); arrive(list, []);
   list.appendChild(node([100, 200, 600, 0])); //: nothing drawn: the list is empty
   page.appendChild(node([0, 0, 0, 0], { cls: "empty-state" })); skeletonRemember(list);
