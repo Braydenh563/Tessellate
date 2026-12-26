@@ -124,7 +124,7 @@ const LOOK = {
     }
     if (LOOK.id !== id) return;
     if (!css) {
-      if (!kept.includes(`="${id}"]`)) toast("That palette could not load. Choose it again to retry.", true);
+      if (!kept.includes(`="${id}"]`)) toast("That palette could not load.", true, { action: ["Try again", () => LOOK.show(id)] });
       return;
     }
     if (css !== prefs.get("lookCss", "")) prefs.set("lookCss", css);
