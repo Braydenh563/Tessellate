@@ -46,15 +46,27 @@
   };
 
   const NM_SILHOUETTES = {
+    slime: { behind: [["o 62 4 7", "base"], ["o 71 -5 3.6", "base"], ...both(["o 3 34 8 11", "base"])], tall: true },
+    voltling: { behind: both(["M22 12 L4 2 L11 0 L-10 -18 L20 -8 L15 -5 L30 6 Z", "base"], ["M-10 -18 L5 -13 L-1 -8 Z", "#2b5f7a", 0]) },
+    emberling: { crest: [["M14 12 C0 -4 14 -8 12 -20 C22 -16 22 -8 22 -5 C24 -18 34 -16 34 -25 C46 -18 44 -10 43 -7 C48 -14 54 -14 54 -21 C64 -10 60 2 50 12 Z", "#f3a93b"], ["M24 9 C18 -2 28 -4 30 -12 C38 -4 40 0 37 9 Z", "#fbe27a", 0]], tall: true },
+    griffin: {
+      wingSpan: 1.7, tall: true,
+      behind: both(["M10 22 L-6 26 L2 31 L-9 39 L1 41 L-5 52 L8 50 L6 60 L20 50 Z", "#f3e3c0", "#a89658"]),
+    },
+    elf: { sideEars: null, behind: both(["M10 20 L-13 4 C-8 20 -2 30 9 36 Z", "base"], ["M7 23 L-6 13 C-3 21 1 27 7 31 Z", "#e8a58f", 0]) },
+    cactus: { tall: true, behind: both(...tube("M12 50 C-6 52 -7 40 -7 24", "#6fb46c", 11)) },
     panda: { ears: null, behind: roundEars(5, 8, 12.5, "#2b2a28", "#2b2a28") },
-    bear: { ears: null, torso: "broad", behind: roundEars(14, 4, 7.5, "base", "#d9b38c"), arm: { l: "M11 56 Q4 62 3 70", w: 9 } },
+    bear: { ears: null, headShape: "flat", torso: "broad", behind: roundEars(12, 5, 9, "base", "#d9b38c"), arm: { l: "M11 56 Q4 62 3 70", w: 9 } },
     koala: { ears: null, behind: [...both(burst(1, 19, 16, 11, 0.16, "base"), ["o 2 20 8", "#f3c6cf", 0])] },
     mouse: { ears: null, torso: "slim", behind: roundEars(6, -2, 14, "base", "#ff9da7"), tall: true },
     monkey: {
-      ears: null, behind: roundEars(1, 30, 10, "base", "#e8c9a4"), tailUp: true, tailed: tube("M46 72 C66 78 76 60 68 46 C62 36 74 28 76 38", "base", 4),
+      ears: null, behind: roundEars(0, 33, 11.5, "base", "#e8c9a4"), tailUp: true, tailed: tube("M46 72 C66 78 76 60 68 46 C62 36 74 28 76 38", "base", 4),
       crest: [["M27 6 C25 -5 33 -10 41 -9 C36 -6 36 -2 39 6 Z", "base-"]],
     },
-    cat: { tailed: tube("M48 72 C66 74 74 56 68 40 C66 32 70 24 75 27", "base", 5.5), tailUp: true, behind: both(["M10 34 L-3 37 L6 40 L-1 46 L14 45 Z", "base"]) },
+    cat: {
+      ears: null, tall: true, tailed: tube("M48 72 C66 74 74 56 68 40 C66 32 70 24 75 27", "base", 5.5), tailUp: true,
+      behind: both(["M8 24 L8 -12 L28 6 Z", "base"], ["M11 14 L11 -4 L21 5 Z", "#f4a9b8", 0], ["M10 34 L-3 37 L6 40 L-1 46 L14 45 Z", "base"]),
+    },
     fox: {
       ears: null, tall: true, headShape: "std",
       behind: both(["M9 22 L-4 -14 C8 -10 20 -2 27 7 Z", "base"], ["M9 14 L2 -7 L19 6 Z", "#3a2a26", 0], ["M10 30 L-9 48 L2 46 L-2 55 L20 50 Z", "#f5f4ef"]),
@@ -64,16 +76,17 @@
       ears: null, tall: true, behind: both(["M11 18 L11 -15 L28 6 Z", "base"], ["M13 8 L14 -7 L22 6 Z", "#dfe3e8", 0], ["M9 16 L-8 16 L1 24 L-9 33 L1 36 L-6 48 L18 46 Z", "base"]),
       crest: [["M24 6 L27 -3 L30 3 L34 -5 L36 3 L41 -1 L40 7 Z", "base"]],
     },
-    tiger: { headShape: "box", behind: both(["M6 30 L-8 34 L0 39 L-7 47 L12 46 Z", "base"]), tailUp: true, tailed: [...tube("M48 74 C66 78 74 66 72 52 C70 42 74 36 78 38", "base", 6), ["M68 66 L75 68 M68 56 L76 56 M68 46 L75 44", null, "#2b2a28", 2.4]] },
+    tiger: { behind: both(["M10 18 L-9 22 L0 29 L-11 37 L0 41 L-8 52 L16 48 Z", "base"]), tailUp: true, tailed: [...tube("M48 74 C66 78 74 66 72 52 C70 42 74 36 78 38", "base", 6), ["M68 66 L75 68 M68 56 L76 56 M68 46 L75 44", null, "#2b2a28", 2.4]] },
     lion: { behind: [burst(32, 29, 40, 15, 0.14, "#b0703a", 37), burst(32, 29, 33, 13, 0.1, "#c78a48", 31)], tall: true },
     dog: {
       ears: null, behind: [], torso: "slim",
       crest: both(["M14 8 C0 4 -10 18 -9 38 C-9 52 0 58 5 52 C9 46 7 32 10 24 C12 18 16 14 18 12 Z", "#9c755f"]),
     },
-    frog: { headShape: "flat", behind: both(["o 17 6 12", "base"], ["M14 68 C-6 62 -10 80 -2 86 L-8 91 L8 91 C6 84 10 78 18 78 Z", "base"]) },
+    frog: { headShape: "flat", tall: true, behind: both(["o 14 0 12.5", "base"], ["M14 68 C-6 62 -10 80 -2 86 L-8 91 L8 91 C6 84 10 78 18 78 Z", "base"]) },
     pig: {
       ears: null, headShape: "wide", torso: "plump",
-      behind: both(["M19 8 L-4 2 C-4 12 0 20 8 24 Z", "base-"], ["M14 9 L0 6 C2 12 4 16 9 18 Z", "#f07a8e", 0]),
+      behind: both(["M20 8 L1 1 C0 10 2 18 10 23 Z", "base-"], ["M15 9 L4 5 C4 11 6 15 10 18 Z", "#f07a8e", 0]),
+      crest: both(["M20 8 L5 3 Q9 13 18 14 Z", "base"]),
       tailUp: true, tailed: tube("M54 66 C68 66 72 52 64 50 C57 49 58 60 66 60 C72 60 74 56 76 52", "base-", 3.2),
     },
     owl: {
@@ -85,10 +98,14 @@
       crest: [["M31 6 C22 0 20 -8 24 -12 C28 -9 30 -5 31 -2 C30 -10 32 -15 37 -17 C38 -11 36 -6 34 -2 C37 -8 41 -10 45 -9 C43 -3 38 2 33 6 Z", "base"]], tall: true,
     },
     duck: {
-      headShape: "egg", torso: "pear", tail: false, legs: webbed, arm: flipper,
+      headShape: "egg", torso: "pear", tail: false, legs: webbed, arm: flipper, bill: null, mouthY: 46,
+      noseArt: [["M32 33 C40 33 45 36 55 36 C63 36 63 44 53 44 C45 46 39 45 32 45 C25 45 19 46 11 44 C1 44 1 36 9 36 C19 36 24 33 32 33 Z", "#f28e2c"], ["M16 40 Q32 43 48 40", null, "#b35f10", 1.2]],
       behind: [["M46 64 C60 62 68 56 76 40 C78 58 72 72 52 74 Z", "base"], ["M27 6 C24 -6 36 -10 40 -4 C35 -5 33 -2 34 5 Z", "base"]],
     },
-    penguin: { headShape: "egg", torso: "pear", arm: { l: "M12 50 Q-1 56 -6 70", w: 8 }, legs: webbed },
+    penguin: {
+      headShape: "egg", torso: "pear", arm: { l: "M12 50 Q-1 56 -6 70", w: 8 }, legs: webbed,
+      behind: both(["M19 13 C10 10 3 11 -6 5 C-3 12 0 13 -5 19 C5 19 11 20 18 20 Z", "#f5c518", "#9a7300"]),
+    },
     ghost: { crest: [["M28 6 C24 -6 34 -14 44 -10 C36 -10 34 -4 40 6 Z", "base"]], tall: true },
     alien: { headShape: "dome", torso: "slim" },
     octopus: {
@@ -106,9 +123,9 @@
     bird: { torso: "slim", behind: [["M42 66 L66 80 L58 80 L64 90 L40 76 Z", "base-"]], crest: [["M28 6 C28 -4 38 -8 44 -6 C38 -4 36 0 36 6 Z", "base"]] },
     parrot: {
       tall: true, crest: [["M25 7 C14 -2 16 -14 22 -18 C24 -11 27 -8 29 -7 C26 -15 30 -20 37 -21 C36 -13 38 -8 40 -6 C41 -13 46 -16 52 -14 C49 -6 45 2 38 7 Z", "#3f78c9"]],
-      behind: [["M24 68 C22 84 18 90 14 96 L26 92 L30 98 L34 90 L40 96 C40 86 40 76 40 68 Z", "#3f78c9"]],
+      behind: [["M24 68 C22 84 18 90 14 96 L26 92 L30 98 L34 90 L40 96 C40 86 40 76 40 68 Z", "#3f78c9"], ...both(["M10 30 C0 30 -8 36 -12 46 C-4 44 0 46 -2 52 C6 48 10 46 14 46 Z", "base-"])],
     },
-    hamster: { headShape: "wide", torso: "plump", ears: null, behind: [...both(["o 9 34 13 12", "#f7dcc2"]), ...roundEars(16, 5, 6, "base", "#ff9da7")], tail: false },
+    hamster: { headShape: "wide", torso: "plump", ears: null, behind: [...both(["o 5 36 16 14", "#f7dcc2"]), ...roundEars(16, 5, 6, "base", "#ff9da7")], tail: false },
     sheep: {
       behind: [...puffs([[10, 10, 9], [22, 3, 9], [33, 1, 9], [44, 3, 9], [55, 10, 9], [2, 56, 11], [62, 56, 11], [3, 70, 11], [61, 70, 11], [16, 77, 10], [48, 77, 10], [32, 79, 10]], "#f5f4ef", "#a3a29e")],
       marking: [...puffs([[12, 58, 8], [24, 56, 8], [40, 56, 8], [52, 58, 8], [16, 68, 9], [32, 67, 10], [48, 68, 9]], "#f5f4ef", "#c9c7c1")],
@@ -129,7 +146,7 @@
       behind: [["M44 6 C68 6 74 26 68 38 C78 42 76 60 62 64 C68 54 62 50 56 52 C62 40 60 24 44 16 Z", "#e15759"], ["M50 14 C64 18 66 30 60 40 C70 44 70 54 66 58 C70 48 62 46 54 48 C60 36 58 24 50 18 Z", "#edc949", 0]],
     },
     dragon: {
-      smallHorns: null, tall: true, behind: both(["M16 12 C2 8 -6 -2 -8 -16 C4 -10 16 -6 24 4 Z", "#e8dcc0", "#8a7a56"]),
+      smallHorns: null, tall: true, behind: [...both(["M12 14 C0 16 -8 14 -15 4 C-12 16 -8 26 10 26 Z", "#e8dcc0", "#8a7a56"]), ["M22 8 L24 -8 L30 2 L32 -13 L36 2 L42 -8 L42 8 Z", "#59a14f"]],
       tailUp: true, tailed: [...tube("M46 72 C64 78 74 66 72 54", "base-", 7), ["M72 58 L62 50 L72 36 L80 50 Z", "base-"]],
     },
     dino: {
@@ -165,13 +182,13 @@
       behind: both(["M18 30 L17 14 L25 14 L24 30 Z", "base"], ["o 21 13 7.5", "base"]),
       legs: [...tube("M20 62 L4 72 L2 84", "base-", 4), ...tube("M24 64 L13 78 L13 90", "base-", 4), ...tube("M29 65 L24 80 L26 90", "base-", 4)],
       arm: { l: "M13 52 Q9 62 7.5 67", w: 8 },
-      hand: [["M5 68 C-12 70 -20 54 -16 40 C-13 30 -5 26 -1 26 L-4 42 L7 32 C14 40 16 54 12 62 C10 66 8 68 5 68 Z", "base"], ["M-12 40 Q-13 52 -6 60", null, "base+", 2]],
+      hand: [["M5 69 C-10 72 -21 60 -19 45 C-18 34 -13 28 -9 25 L-4 46 L4 25 C13 30 17 42 13 55 C11 63 9 67 5 69 Z", "base"], ["M-13 42 Q-15 55 -6 62", null, "base+", 2.4]],
     },
     raccoon: {
       ears: null, behind: both(["M8 22 C0 6 2 -4 7 -7 C16 -4 24 2 26 8 Z", "base"], ["M10 14 C7 6 8 2 9 0 C14 2 18 5 20 8 Z", "#2b2a28", 0], ["M9 28 L-5 40 L4 41 L1 48 L16 46 Z", "#f5f4ef"]), tail: false, tailUp: true,
       tailed: [...tube("M48 72 C66 78 76 64 72 44", "base", 11), ["M62 73 L70 80 M68 64 L79 68 M68 52 L79 52", null, "#2b2a28", 4.5]],
     },
-    hedgehog: { behind: [burst(32, 36, 44, 17, 0.2, "#6b4a2f", 43), burst(32, 36, 36, 15, 0.14, "#8a6440", 36)], quills: null, tall: true, arm: { l: "M13.5 58 Q11 61 10 65", w: 6 } },
+    hedgehog: { behind: [["M4 48 L-12 46 L-2 37 L-14 28 L-1 23 L-10 10 L4 10 L0 -5 L14 1 L15 -15 L25 -4 L32 -18 L39 -4 L49 -15 L50 1 L64 -5 L60 10 L74 10 L65 23 L78 28 L66 37 L76 46 L60 48 Z", "#6b4a2f"], burst(32, 26, 34, 15, 0.14, "#8a6440", 28)], quills: null, tall: true, arm: { l: "M13.5 58 Q11 61 10 65", w: 6 } },
     sloth: {
       tail: false, headShape: "flat", behind: [burst(32, 20, 34, 9, 0.12, "base-", 21)],
       arm: { l: "M13 52 C-4 56 -8 72 -6 86", w: 7.5 }, hand: [["M-9 85 Q-13 93 -7 95 M-5 87 Q-6 95 0 95", null, "#f3dfc4", 2.2]],
@@ -192,17 +209,17 @@
       stand: [], crest: [["M26 6 C24 -2 30 -6 28 -12 C36 -12 44 -18 50 -14 C46 -12 46 -8 42 -8 C40 -2 38 2 38 6 Z", "#2b2a28"], ["M26 2 L39 2 L38 7 L27 7 Z", "#f5c518", "#8a6d00"]],
     },
     mummy: {
-      behind: [["M50 10 C62 8 68 -2 80 0 C72 4 72 12 62 16 L54 20 Z", "#d8d0bc"], ["M10 40 C-2 44 -4 56 -14 58 C-6 62 2 58 6 52 L14 48 Z", "#d8d0bc"], ["M52 58 C62 62 64 74 74 76 C66 82 56 74 50 68 Z", "#d8d0bc"]],
+      behind: [["M46 8 C58 4 60 -8 76 -8 C68 -2 74 6 66 8 C72 12 72 20 66 24 C62 16 58 18 54 20 Z", "#d8d0bc"], ["M10 26 C-2 28 -4 40 -13 44 C-6 48 -4 46 -2 44 C-4 52 -10 56 -14 60 C-2 62 6 52 8 46 L14 44 Z", "#d8d0bc"], ["M52 58 C62 62 64 74 74 76 C66 82 56 74 50 68 Z", "#d8d0bc"]],
       arm: { l: "M13.5 54 Q5 54 -3 52", w: 6 },
     },
     zombie: {
       headShape: "egg", behind: [["M42 10 C46 -6 62 -4 62 8 C64 16 56 20 50 20 Z", "#d98a9a", "#8a4a5a"], ["M16 12 L4 4 L14 4 L10 -6 L22 2 L24 10 Z", "#4a5a3a"]],
       arm: { l: "M13.5 56 Q4 54 -8 56", w: 6.5 },
     },
-    cyclops: { headShape: "dome", torso: "broad", tall: true, crest: [["M26 7 L33 -17 L40 7 Z", "#e8dcc0", "#8a7a56"]] },
+    cyclops: { torso: "broad", tall: true, sideEars: null, behind: both(["M10 24 L-12 18 C-10 30 -2 38 10 40 Z", "base"]), crest: [["M25 7 L33 -18 L41 7 Z", "#e8dcc0", "#8a7a56"]] },
     golem: {
       headShape: "box", torso: "broad", arm: { l: "M8 56 Q-2 64 -3 72", w: 11 },
-      behind: both(["M12 40 L2 36 L-13 44 L-14 58 L-2 64 L12 60 Z", "#8f8a7b"], ["M10 8 L2 6 L0 14 L8 18 Z", "#8f8a7b"]),
+      behind: [...both(["M12 40 L2 36 L-13 44 L-14 58 L-2 64 L12 60 Z", "#8f8a7b"], ["M14 6 L0 2 L-5 16 L8 24 Z", "#8f8a7b"]), ["M17 8 L21 -5 L31 -1 L35 -11 L47 -6 L49 8 Z", "#8f8a7b"]], tall: true,
       legs: [["M19 68 L31 68 L31 90 L15 90 Z", "base-"]],
     },
     minotaur: { bullHorns: false, tall: true, torso: "broad", behind: both(["M14 14 C-6 16 -16 2 -10 -16 C-6 -4 4 2 20 4 Z", "#e8dcc0", "#7a6a48"], ["o 1 28 8 4.6", "base"]) },
@@ -221,7 +238,7 @@
       arm: { l: "M11 54 Q1 62 0 74", w: 10 },
     },
     bat: { ears: null, tall: true, torso: "slim", behind: both(["M8 24 L-4 -19 C12 -12 22 -2 28 7 Z", "base"], ["M9 14 L2 -10 L20 6 Z", "#ff9da7", 0]), wingSpan: 1.75 },
-    redpanda: { ears: null, behind: both(["M9 24 C-6 14 -8 0 -2 -6 C10 -6 22 0 27 8 Z", "#fbf1e2"], ["M10 18 C0 12 -1 4 2 0 C9 1 16 4 20 8 Z", "#c2592e", 0]) },
+    redpanda: { ears: null, tall: true, behind: both(["M8 26 C-6 12 -8 -6 -3 -14 C10 -12 22 -1 27 8 Z", "#fbf1e2"], ["M10 19 C1 10 -1 0 1 -7 C9 -6 17 0 21 8 Z", "#c2592e", 0], ["M10 30 L-8 38 L0 40 L-6 50 L14 46 Z", "#fbf1e2"]) },
     otter: {
       ears: null, headShape: "wide", torso: "slim", behind: roundEars(15, 7, 4.8, "base-", "#4a3226"),
       facing: [["o 23 40 11 8.4", "#e9d6bd", 0], ["o 41 40 11 8.4", "#e9d6bd", 0]],
@@ -229,9 +246,10 @@
     },
     seal: {
       headShape: "egg", torso: "pear", shape: "base", arm: { l: "M11 58 Q2 66 -9 70", w: 9 },
+      behind: both(["M16 38 C4 40 -8 48 -11 63 C-2 58 6 60 14 58 Z", "base-"]),
       stand: [["M22 74 C16 84 4 84 -4 92 C8 96 22 90 32 82 C42 90 56 96 68 92 C60 84 48 84 42 74 Z", "base-"]],
     },
-    turtle: { headShape: "egg", behind: [["o 32 62 39 27", "#4b8a55"], ["M-2 58 C8 36 56 36 66 58 M10 46 L4 36 M32 38 L32 30 M54 46 L60 36", null, "#2f6647", 2]], arm: flipper },
+    turtle: { headShape: "egg", behind: [["o 32 48 41 32", "#4b8a55"], ["M-4 42 C8 18 56 18 68 42 M10 30 L1 26 M19 22 L14 17 M45 22 L50 17 M54 30 L63 26", null, "#2f6647", 2]], arm: flipper, tall: true },
     squirrel: {
       tailUp: true, tailed: [["M46 76 C74 84 86 52 76 26 C74 8 88 4 80 -8 C66 -18 50 -2 56 14 C62 24 68 34 64 46 C60 56 54 62 44 64 Z", "base-"], ["M66 -4 C58 8 70 22 72 36", null, "base+", 3]],
       tall: true, torso: "slim",
@@ -251,9 +269,6 @@
     pumpkin: {
       outline: "M32 8 C38 2 52 3 59 12 C72 22 70 44 58 52 C63 58 60 72 52 75 C46 79 38 74 32 77 C26 74 18 79 12 75 C4 72 1 58 6 52 C-6 44 -8 22 5 12 C12 3 26 2 32 8 Z",
     },
-    slime: { behind: [["o 62 4 7", "base"], ["o 71 -5 3.6", "base"], ...both(["o 3 34 8 11", "base"])], tall: true },
-    voltling: { behind: both(["M22 12 L4 2 L11 0 L-10 -18 L20 -8 L15 -5 L30 6 Z", "base"], ["M-10 -18 L5 -13 L-1 -8 Z", "#2b5f7a", 0]), headShape: "std" },
-    emberling: { crest: [["M14 12 C0 -4 14 -8 12 -20 C22 -16 22 -8 22 -5 C24 -18 34 -16 34 -25 C46 -18 44 -10 43 -7 C48 -14 54 -14 54 -21 C64 -10 60 2 50 12 Z", "#f3a93b"], ["M24 9 C18 -2 28 -4 30 -12 C38 -4 40 0 37 9 Z", "#fbe27a", 0]], tall: true },
     kitsune: {
       behind: [[-118, "#e0665a"], [-70, "#e0665a"], [70, "#e0665a"], [118, "#e0665a"]].flatMap(([turn, tip]) => {
         const a = (turn * Math.PI) / 180;
@@ -264,8 +279,8 @@
     },
     oni: { behind: [burst(32, 24, 37, 10, 0.2, "#3a2a44", 31), ["M54 52 L70 18 C76 14 82 20 78 26 L62 56 Z", "#6b4a2f"]], tall: true },
     faun: { behind: both(["M16 10 C2 -6 -16 6 -12 22 C-9 34 6 34 6 24 C2 28 -4 22 -2 16 C0 10 8 10 14 16 Z", "#8a6a4a"]), crest: [], tall: true, wool: null, torso: "slim" },
-    pegasus: { tall: true, wingSpan: 2.2 },
-    jackalope: { crest: both(["M23 8 C22 0 14 -2 9 -6 C4 -8 -4 -6 -8 -12 C-2 -12 2 -13 4 -15 C0 -18 0 -22 1 -24 C6 -20 8 -16 8 -12 C10 -15 11 -18 10 -22 C16 -16 14 -10 16 -8 C24 -5 28 0 28 7 Z", "#6b4a2f"]), tall: true },
+    pegasus: { tall: true, wingSpan: 2.2, behind: [["M46 8 C62 6 76 16 74 30 C80 36 76 46 68 46 C70 38 64 36 58 36 C62 24 56 18 46 16 Z", "#8ec1ec"]] },
+    jackalope: { crest: both(["M20 9 C16 4 6 6 0 5 C-6 4 -10 0 -14 -6 C-9 -4 -6 -3 -3 -3 C-6 -8 -6 -12 -5 -16 C-1 -11 0 -8 0 -3 C3 -6 5 -10 5 -14 C9 -9 9 -4 8 -1 C16 -2 24 0 27 7 Z", "#6b4a2f"]), tall: true },
     moonrabbit: { ears: null, behind: both(["M24 8 C8 -8 -12 -2 -12 24 C-12 40 -2 42 2 34 C4 24 8 16 20 16 Z", "base"], ["M16 7 C4 0 -6 6 -6 24 C-6 32 -2 32 -1 28 C0 18 6 11 16 11 Z", "#c8b4ee", 0]), tall: true },
   };
 
