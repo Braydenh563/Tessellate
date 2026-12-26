@@ -279,12 +279,18 @@ def _from_this_computer(request: Request) -> bool:
     return hostname in security.LOOPBACK_HOSTS or (bool(hostname) and hostname == netbind.local_name())
 
 
+def _from_this_computer_unmarked(request: Request) -> bool:
+    """`_from_this_computer`, and no forwarding header at all: for what is given with nothing typed. A proxy behind a
+    tunnel, both on this machine, also names only this computer, so there a PIN or the password is still asked for."""
+    return _from_this_computer(request) and not any(name in request.headers for name in netbind.FORWARDING_HEADERS)
+
+
 def _auto_session_allowed(request: Request, session: Session, config: ConfigManager) -> bool:
     if _get_user(session) is None:
         return False  # setup still makes a password: the vault needs one
     if password_on_open(config):
         return False
-    return _from_this_computer(request)
+    return _from_this_computer_unmarked(request)
 
 
 def _grant_media(request: Request, response: Response, token: str) -> None:
@@ -862,7 +868,7 @@ def status(
 
 
 def _restore_offer(request: Request, session: Session, config: ConfigManager) -> dict | None:
-    if not _from_this_computer(request):
+    if not _from_this_computer_unmarked(request):
         return None
     from tessellate.core import selfcheck
 
@@ -1195,7 +1201,7 @@ def auto_session(
 ) -> dict:
     """A session without a password, for this computer, when sign-in is off.
 
-    Refused (403) unless `_from_this_computer` holds and the switch is off.
+    Refused (403) unless `_from_this_computer_unmarked` holds and the switch is off.
     The vault is not touched: private notes stay locked until
     `/auth/unlock-vault` is given the password. A token the caller already
     holds and that is still live is kept rather than replaced, because the
