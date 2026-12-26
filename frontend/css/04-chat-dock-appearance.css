@@ -2593,7 +2593,19 @@ i.category-mark:not([data-emoji=""])::before {
 @media (hover: none) {
   #category-list li:has(.category-actions) .category-actions {
     position: static;
+    /* The pull-up that centred it when it was absolute raised it 22px off its own row. */
+    transform: none;
+    align-self: center;
+    margin-block: calc(-1 * var(--space-2));
     opacity: 1;
+  }
+  /* One column of counts: a row with no ⋯ of its own leaves its place. */
+  #category-list li:not(:has(.category-actions, .sidebar-nest-toggle)) .count {
+    margin-inline-end: calc(var(--target-min) + var(--space-3));
+  }
+  /* A row as tall as its button: the name and count on the button's line, not the row's top. */
+  #category-list li:has(.category-actions, .sidebar-nest-toggle) {
+    align-items: center;
   }
 }
 

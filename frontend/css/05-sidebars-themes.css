@@ -5403,7 +5403,7 @@ button.ghost.doc-template-choice[aria-checked="true"] {
     top: 0;
     right: auto;
     z-index: calc(var(--layer-stuck) + 1);
-    margin: 0 0 calc(-1 * (var(--sidebar-toggle-size) + var(--card-pad-y))) auto;
+    margin: 0 0 calc(-1 * (max(var(--sidebar-toggle-size), var(--target-min)) + var(--card-pad-y))) auto;
   }
   /* The same row while the collapsed sidebar is peeked open (INBOX 1336): the
      class that makes it a rail also drops the sticky rule above, so the
