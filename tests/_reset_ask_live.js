@@ -91,6 +91,31 @@ const value = (page, id) => page.evaluate((id) => { const el = document.getEleme
   await press(page, '#appearance-reset');
   await press(page, '.confirm-overlay .confirm-actions button.danger'); await wait(page, 1200);
   out.after = { header: await header(page, 'appearance'), accent: await page.evaluate(() => localStorage.getItem('accent')), focus: await focused(page) };
+  //: Popped out, the sections are in the panel: the link there asks the same way.
+  await open(page, 'appearance');
+  await page.evaluate(() => openAppearancePanel());
+  await wait(page, 1500);
+  await change(page, 'font-seg'); await change(page, 'glass-toggle'); await wait(page, 900);
+  await page.evaluate(() => document.getElementById('appearance-reset').click());
+  await wait(page, 700);
+  out.popped = await read(page);
+  out.popped.onTop = await page.evaluate(() => {
+    const go = document.querySelector('.confirm-overlay button.danger');
+    const box = go?.getBoundingClientRect();
+    return !!box && document.elementFromPoint(box.x + box.width / 2, box.y + box.height / 2) === go;
+  });
+  //: One setting with no question still has its Undo: the tab order.
+  await open(page, 'general');
+  out.tabs = await page.evaluate(async () => {
+    const before = tabBarOrder.names();
+    tabBarOrder.move(before[1], 1);
+    await ensureModule('tabOrder').catch(() => {});
+    tabBarOrder.reset();
+    const undo = [...document.querySelectorAll('.toast button')].find((b) => b.textContent === 'Undo' && b.closest('.toast').textContent.includes('first order'));
+    const reset = tabBarOrder.names().join();
+    undo?.click();
+    return { offered: !!undo, reset: reset === before.join(), back: tabBarOrder.names()[2] === before[1] };
+  });
   await browser.close();
 
   const phone = await boot({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true, colorScheme: 'dark' });

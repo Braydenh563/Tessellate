@@ -107,6 +107,16 @@ def test_the_screensaver_and_shortcut_buttons_ask_too(measured) -> None:
     assert stored is None and "Undo" in toast
 
 
+def test_the_popped_out_panel_asks_too(measured) -> None:
+    popped = measured["popped"]
+    assert popped["dialog"] and popped["onTop"], popped
+    assert [row[0] for row in popped["dialog"]["rows"]] == ["Text & layout", "Glass"]
+
+
+def test_the_tab_orders_reset_can_be_undone(measured) -> None:
+    assert measured["tabs"] == {"offered": True, "reset": True, "back": True}, measured["tabs"]
+
+
 def test_on_a_phone_the_dialog_fits_and_each_row_is_a_touch_target(measured) -> None:
     dialog = measured["phone"]["dialog"]
     card = dialog["card"]

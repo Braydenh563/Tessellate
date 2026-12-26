@@ -365,10 +365,10 @@
 
   //: Appearance's sections with what is changed in each, and the stored keys a reset of it removes: its own list and its rows'.
   function appearanceChanges() {
-    const pane = $("settings-appearance");
-    const rows = (window.settingRowsIn?.(pane) || []).filter((row) => row.look);
+    //: Looked for in the whole document: popped out, the folds are in the panel and not in the page.
+    const rows = (window.settingRowsIn?.(document.body) || []).filter((row) => row.look);
     return Object.keys(RESET_KEYS).map((key) => {
-      const fold = pane.querySelector(`[data-fold-key="appearance-${key}"]`);
+      const fold = document.querySelector(`[data-fold-key="appearance-${key}"]`);
       const own = rows.filter((row) => fold.contains($(row.id)));
       const covered = new Set(own.flatMap((row) => [row.key, row.by]));
       const extra = RESET_KEYS[key]().filter((name) => !covered.has(name));
