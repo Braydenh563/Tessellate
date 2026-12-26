@@ -72,6 +72,8 @@ with its owner named in the entry.
     research to help make your decision if necessary" (3210 closed, not built; the rows that waited for them decided or given to a
     hub, only L-chat-920 still needs their own typing; design and scope calls are decided by the hubs with research, recorded, and
     told, not asked; the decisions they have made already stand).
+    **The owner, ~11:30Z:** "what's the progress to finishing everything?", "I mean all the open items", "then we'll focus on all
+    the other stuff" (open rows first, by every session; no new free roam or audit until they are closed).
 1998. **The owner's order for the end of the work** (2026-12-26 ~09:48Z, then "take these words to heart"), word for word:
     "make sure nothing Ive said has been missed. after everything is closed. I want the absolute ultimate improvement and cleanup,
     and refinement, and optimisation and polish of the app that it has ever seen. I need you to go full sicko mode. Impress me. even
