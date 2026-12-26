@@ -7,6 +7,7 @@ below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
 
+- Back (browser button or a phone's gesture) now closes quick note, New goal, the templates, New space and the other dialogs like them; it used to do nothing.
 - Keyboard: moving a reminder to the bin keeps your place in the list (the next row, or the add box when it was the last); focus used to fall to the top of the page.
 - Goals: a goal's preview card marks its steps with the app's own tick boxes, one to a line.
 - A change the server refuses says why; some buttons did nothing when it failed.

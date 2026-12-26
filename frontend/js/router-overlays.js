@@ -51,7 +51,10 @@ function routerCloseTopOverlay() {
     //: A dialog the phone shows as a sheet (PHONE_SHEET_DIALOGS, the OCR reader) keeps its own X and has no `.sheet-close`: Back pressed nothing and kept the step (W12 at 390, 8 of 9).
     const top = sheets[sheets.length - 1];
     const own = document.getElementById(OVERLAY_CLOSE_BUTTONS[top.id]);
-    (top.querySelector(".sheet-close") || own)?.click();
+    const x = top.querySelector(".sheet-close") || own;
+    //: A `<sheet-host>` (quick note, New goal, templates) draws no X of the sheet's: close the host, as Escape does.
+    if (x) x.click();
+    else top.querySelector("sheet-host")?.close();
     if (own && !top.classList.contains("hidden") && !top.querySelector(".sheet-close")) top.classList.add("hidden");
     return true;
   }
