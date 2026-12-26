@@ -483,7 +483,7 @@ function renderLogErrorBadge() {
     link.appendChild(badge);
   }
   badge.textContent = logErrorsSinceOpened > 99 ? "99+" : String(logErrorsSinceOpened);
-  badge.title = `${nounCount(logErrorsSinceOpened, "error")} since last look: click`;
+  badge.title = `${nounCount(logErrorsSinceOpened, "error")} since last look: press`;
 }
 
 // --- theme ----------------------------------------------------------------------
@@ -951,6 +951,8 @@ const settingsLook = {
   quiet: 0,
   quietWords: "",
   themePreview: "",
+  //: What a slider under the thumb says, before its release stores it (settings-controls-appearance.js).
+  held: {},
   logFilterFromRun: false,
 };
 function activeThemePreset() {
@@ -982,6 +984,7 @@ function appearancePref(key, fallback) {
   // means forgetting it degrades to the caller's intent rather than to
   // "undefined".
   return (
+    settingsLook.held[key] ??
     (settingsLook.themePreview ? THEME_PRESETS[settingsLook.themePreview].values[key] : undefined) ??
     prefs.get(key, null) ?? themeValue(key) ?? APPEARANCE_DEFAULTS[key] ?? fallback
   );
@@ -1137,6 +1140,10 @@ function applyCustomCss(css) {
     "adoptedStyleSheets" in Document.prototype;
   if (!supported) return applyCustomCssLegacy(css);
 
+  //: The same words again restyle nothing: swapping a sheet's rules restyles the page even when they are equal, and
+  //: `applyAppearance` comes through here on every press.
+  if (applyCustomCss.now === (css || "")) return;
+  applyCustomCss.now = css || "";
   if (!userCssSheet) {
     userCssSheet = new CSSStyleSheet();
     document.adoptedStyleSheets = [...document.adoptedStyleSheets, userCssSheet];
@@ -1502,9 +1509,9 @@ const PALETTES = [
   {
     id: "parchment",
     name: "Parchment",
-    note: "Paper, ink and a little gold. Made for long writing.",
-    light: { page: "linear-gradient(135deg,#f6efe2,#f3e9d8 45%,#efe4d2)", card: "rgba(255,252,245,0.85)", accent: "#9a6b1f", border: "rgba(63,51,30,0.16)" },
-    dark: { page: "linear-gradient(135deg,#1b1710,#221c13 45%,#1a1611)", card: "rgba(43,36,25,0.85)", accent: "#e0b458", border: "rgba(238,224,196,0.16)" },
+    note: "Paper and walnut ink. Made for long writing.",
+    light: { page: "linear-gradient(135deg,#f6efe2,#f3e9d8 45%,#efe4d2)", card: "rgba(255,252,245,0.85)", accent: "#7d4a32", border: "rgba(63,51,30,0.16)" },
+    dark: { page: "linear-gradient(135deg,#1b1710,#221c13 45%,#1a1611)", card: "rgba(43,36,25,0.85)", accent: "#d9a58a", border: "rgba(238,224,196,0.16)" },
   },
   {
     id: "sage",
@@ -1831,7 +1838,7 @@ function noticePerfMode() {
   if (typeof toastAction !== "function") return;
   prefs.set("perf-noticed", "yes");
   toastAction(
-    "Performance mode is on for this machine: flat panels, no animations.",
+    "Performance mode is on for this computer: flat panels, no animations.",
     "Change",
     () => openSettingsModal("appearance", "perf-mode"),
     { go: { settings: "appearance", focus: "perf-mode" } }

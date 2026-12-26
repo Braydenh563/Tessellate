@@ -2,13 +2,14 @@
 model picker takes a line of its own (measured at 390: three lines before,
 two after; probe ask390.js)."""
 
-from tests._css_paths import FORMER_10, sheets
+from tests._app_js import index_html_text
 
 
 def test_ask_actions_join_the_title_line_on_a_phone():
-    """Source text: under 600 the actions group is display: contents and the title grows."""
-    text = sheets(*FORMER_10)
-    block = text.split("#ask .ask-header-actions {", 1)[1].split("}", 1)[0]
-    assert "display: contents;" in block
-    h2 = text.split("#ask h2 {", 1)[1].split("}", 1)[0]
-    assert "flex: 1;" in h2
+    """Source text. The rule moved with L-ui-modernisation-6953: Ask's head is a dock like every other page's, so the
+    dock's fold does it (62px and one row at 390, was 108): the model picker goes into the dock's own menu, and the
+    page has no phone rule of its own for its header."""
+    ask = index_html_text().split('data-dock-name="ask"', 1)[1]
+    assert ask.lstrip().startswith('data-dock-more="ask-more-menu"')
+    arrange = ask[ask.index("dock-arrange") : ask.index("dock-actions")]
+    assert 'id="ask-feature-model"' in arrange

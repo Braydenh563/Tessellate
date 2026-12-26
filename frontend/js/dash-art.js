@@ -56,17 +56,8 @@
   //: Whether the names were asked for and did not come (an empty answer is private notes, not a failure).
   let artUnnamed = false;
 
-  // Stable 0–359 hue from a category name, so a category keeps its colour.
-  function hueFor(name) {
-    let hash = 0;
-    for (let i = 0; i < name.length; i++) {
-      hash = (hash * 31 + name.charCodeAt(i)) % 360;
-    }
-    return hash;
-  }
-
   //: The constellation paints in hue, so a colour the person chose (Manage
-  //: categories, Colour) gives its hue and an automatic one keeps `hueFor`.
+  //: categories, Colour) gives its hue, and an automatic one its dot's.
   function categoryHue(name) {
     return name === "Uncategorised" ? ART_GREY : Math.round(artHexHue(categoryDotColour(name))) % 360;
   }
@@ -85,15 +76,6 @@
     if (!spread) return 0;
     const sector = Math.max(r, g, b) === r ? ((g - b) / spread) % 6 : Math.max(r, g, b) === g ? (b - r) / spread + 2 : (r - g) / spread + 4;
     return (sector * 60 + 360) % 360;
-  }
-
-  // A deterministic seed from the category names: the far stars behind a notebook stay where they are as it grows.
-  function artSeed(categories) {
-    let seed = 1;
-    for (const c of categories) {
-      seed = (seed * 31 + hueFor(c.name)) % 1_000_000;
-    }
-    return seed;
   }
 
   function stopArt() {
@@ -139,10 +121,13 @@
       veil.setAttribute("aria-hidden", "true");
       veil.getContext("2d").drawImage(old, 0, 0);
       holder.appendChild(veil);
+      //: Neither sky has a ground to hide the other with: the new one comes as the old one goes.
+      holder.classList.add("is-veiled");
       const lift = () => {
         //: Two frames on, so the new sky has been drawn under it before it goes.
         afterFrames(() => {
           veil.classList.add("is-leaving");
+          holder.classList.remove("is-veiled");
           veil.addEventListener("transitionend", () => veil.remove(), { once: true });
           setTimeout(() => veil.remove(), 1000);
         });
@@ -213,6 +198,7 @@
     for (const star of next) {
       const was = drawn.get(key(star));
       star.from = was ? { x: was.x, y: was.y, vis: was.vis ?? 1, size: was.drawSize ?? was.size } : { x: null, y: null, vis: 0, size: 0 };
+      if (was) [star.x, star.y] = [was.x, was.y];
       drawn.delete(key(star));
     }
     const gone = [...leaving, ...drawn.values()].filter((s) => (s.vis ?? 1) > 0.01);
@@ -258,12 +244,14 @@
     //: count has a deadline (`fetchDashStats`), so the wait ends in one or the other.
     let stats;
     let notes;
+    let between;
     try {
-      [stats, notes] = await Promise.all([fetchDashStats(), apiJson("/insights/sky", { timeoutMs: ART_NAMES_MS }).catch(() => null)]);
+      const ask = (path) => apiJson(path, { timeoutMs: ART_NAMES_MS }).catch(() => null);
+      [stats, notes, between] = await Promise.all([fetchDashStats(), ask("/insights/sky"), ask("/insights/sky/between")]);
       artUnnamed = !notes;
       notes ||= []; //: the stars come from the counts then, unnamed; the caption says so
     } catch {
-      if (run === artRun) artFailed(body, "The note counts this picture is drawn from didn't arrive.");
+      if (run === artRun) artFailed(body, "The note counts for this picture didn't load.");
       return;
     }
     if (run !== artRun) return;
@@ -292,7 +280,13 @@
     //: From the counts in hand, in the same pass (L-ui-modernisation-408): a second ask came back as a second
     //: request when the counts took over 2 s, and the card grew 394 to 413px under columns already placed.
     const counts = (stats.categories || []).filter((cat) => cat.count > 0);
-    const groups = counts.map(({ name, count }) => ({ name, count, hue: categoryHue(name), notes: notes.filter((note) => note.category === name) }));
+    const groups = counts.map(({ name, count }) => ({
+      name,
+      count,
+      hue: categoryHue(name),
+      notes: notes.filter((note) => note.category === name),
+      between: artBetween(between, name),
+    }));
     [artGroups, artRest] = [groups.slice(0, CATEGORIES), groups.slice(CATEGORIES)];
     const legend = document.createElement("div");
     legend.className = "art-legend";
@@ -329,10 +323,20 @@
     startArt(holder);
   }
 
+  //: How many links a category shares with each of the others: the more, the nearer they stand (dash-art-sky.js `artSeats`).
+  function artBetween(shared, name) {
+    const mine = (Array.isArray(shared) ? shared : []).filter(([a, b]) => a === name || b === name);
+    return Object.fromEntries(mine.map(([a, b, links]) => [a === name ? b : a, links]));
+  }
+
+  const artOnPhone = () => window.matchMedia("(max-width: 599.98px)").matches;
+
   //: **What is new, in words** (L-ui-modernisation-6600: it was a few glints and nothing said so): how many notes this
   //: week, where most of them went, and the newest star, which opens
   //: the sky at it (a private note is counted, not a star). `perDay` ends today, as the counts have it.
+  let artTell = null;
   function artNow(perDay, notes) {
+    artTell = null;
     const line = document.createElement("p");
     line.className = "art-now";
     const newest = notes.reduce((last, note) => (!last || new Date(note.created_at) > new Date(last.created_at) ? note : last), null);
@@ -344,8 +348,20 @@
     const most = [...new Set(fresh.map((note) => note.category))].find((name) => fresh.filter((note) => note.category === name).length * 2 > week);
     const where = most && week > 1 ? `, most in ${most}` : "";
     const open = smallButton("", "Read the newest note in the larger view", () => artOpenView(newest.id));
-    Object.assign(open, { className: "linklike", textContent: newest.title });
-    line.append(`${week ? `${week.toLocaleString()} new this week${where}` : "Nothing new this week"}. Newest star: `, open);
+    open.className = "linklike";
+    //: Its words are its name: a phone's are the week's count.
+    open.removeAttribute("aria-label");
+    const said = week ? `${week.toLocaleString()} new this week` : "Nothing new this week";
+    let brief = null;
+    //: On a phone the words are the way to it, on one row with the controls (L-ui-modernisation-6402): said again
+    //: when a phone is turned or a window narrowed.
+    artTell = () => {
+      if (brief === artOnPhone()) return;
+      brief = artOnPhone();
+      open.textContent = brief ? said : newest.title;
+      line.replaceChildren(...(brief ? [open] : [`${said}${where}. Newest star: `, open]));
+    };
+    artTell();
     return line;
   }
 
@@ -422,18 +438,21 @@
   //: before, it could only be the general one).
   function artSaid(body, clusters, focused) {
     if (!body) return;
+    artTell?.();
     artLegend(body, clusters);
     artSay(body, focused);
   }
 
-  //: How to read the sky that is up: only what is in it, the least plain of it first (one thing on a phone), then what a press does.
+  //: How to read the sky that is up: only what is in it, the least plain of it first, then what a press does; on a
+  //: phone that alone, beside the controls (L-ui-modernisation-6402: it and Larger view were two rows).
   function artReads() {
+    if (artOnPhone()) return "Tap to name a star.";
     const reads = [];
     if (artSky.some((star) => star.links.length || star.far.length)) reads.push("A line is a link.");
     if (artGroups.some((group) => group.notes.length && group.count > group.notes.length)) reads.push("Dust is older notes.");
-    if (artSky.some((star) => star.fresh)) reads.push("This week's notes shine.");
+    if (artSky.some((star) => star.fresh)) reads.push("A ringed star is this week's.");
     const tap = window.matchMedia("(pointer: coarse)").matches ? "Tap" : "Press";
-    return [...reads.slice(0, artLastWidth < 480 ? 1 : 2), reads.length ? `${tap} a category to look closer.` : `${tap} a star for its note, a category to look closer.`].join(" ");
+    return [...reads.slice(0, 2), reads.length ? `${tap} a category to look closer.` : `${tap} a star for its note, a category to look closer.`].join(" ");
   }
 
   const ART_HEIGHT = 280;
@@ -451,7 +470,14 @@
   //: Whether the drift rests: nothing is moving to finish (`calm`) and the attention window ran out, a modal is open
   //: over it or a switch that asks for stillness is on (read each frame: it can be turned on while the sky drifts).
   function artShouldRest(calm, attendUntil, holder) {
-    return calm && (performance.now() > attendUntil || artHoldsStill() || document.querySelector(".modal-overlay:not(.hidden)")?.contains(holder) === false);
+    return calm && (performance.now() > attendUntil || artHoldsStill() || artCovered(holder));
+  }
+
+  //: The live list, not a search of the page: that search was a fifth of the script of every frame.
+  const artModals = document.getElementsByClassName("modal-overlay");
+  function artCovered(holder) {
+    for (const modal of artModals) if (!modal.classList.contains("hidden")) return !modal.contains(holder);
+    return false;
   }
 
   //: **Every switch that means "stop moving things", not only the OS hint**: the app's own Motion
@@ -571,14 +597,27 @@
   }
 
   //: The old picture over the new, going.
+  //: What is there gives way as this comes, as neither has a ground of its own to cover the other with.
   function artOver(ctx, picture, strength, width, height) {
+    ctx.globalCompositeOperation = "destination-in";
+    ctx.globalAlpha = 1 - strength;
+    ctx.fillStyle = "#000";
+    ctx.fillRect(0, 0, width, height);
+    ctx.globalCompositeOperation = "lighter";
     ctx.globalAlpha = strength;
     ctx.drawImage(picture, 0, 0, width, height);
+    ctx.globalCompositeOperation = "source-over";
     ctx.globalAlpha = 1;
   }
 
-  //: The canvas Save PNG saves, `draw({ ctx, scale })` having painted the sky on it.
-  function artPrint(width, height, draw) {
+  //: The clouds behind the stars, and during a glide those they came from, going.
+  function artBehind(ctx, ground, going, strength, width, height) {
+    ctx.drawImage(ground, 0, 0, width, height);
+    if (going) artOver(ctx, going, strength, width, height);
+  }
+
+  //: The canvas Save PNG saves, `draw({ ctx, scale })` having painted the sky on it, over `ground`.
+  function artPrint(width, height, ground, draw) {
     const scale = ART_PRINT_PX / width;
     const print = document.createElement("canvas");
     print.width = ART_PRINT_PX;
@@ -586,6 +625,9 @@
     const ctx = print.getContext("2d");
     ctx.scale(scale, scale);
     draw({ ctx, scale });
+    ctx.globalCompositeOperation = "destination-over";
+    ctx.fillStyle = ground;
+    ctx.fillRect(0, 0, width, height);
     return print;
   }
 
@@ -632,8 +674,8 @@
     const pixels = Math.ceil(window.devicePixelRatio) || 1;
     // data-mode is always resolved to light or dark, including under "System".
     const dark = resolvedTheme() === "dark";
-    // The wash is the palette's own accent, whatever the palette.
-    const washHue = Math.round(artHexHue(currentAccentHex()));
+    //: What the sky stands on, for the rim that keeps a line off the letters and for the picture that is saved.
+    const rim = getComputedStyle(holder).getPropertyValue("--modal-bg-opaque").trim();
     const font = getComputedStyle(document.body).fontFamily;
 
     const sketch = (p) => {
@@ -660,11 +702,9 @@
       const camera = view ? (view.camera = artCamera(() => view.reader.cover())) : artCamera();
       const lit = view ? (star) => camera.lit(star.cat) * view.born(star) : (star) => camera.lit(star.cat);
 
-      //: One seed, so the ground painted again for a print has the same dust.
       const compose = (scale) => {
-        p.randomSeed(artSeed(groups) + artNonce * 997);
         const next = artLayout(groups, width, height, artNonce);
-        return { ...next, ground: artGround(p, next.clusters, { width, height, washHue, dark, scale, dusty: !view }) };
+        return { ...next, ground: artGround(next.clusters, { width, height, dark, scale, dusty: !view }) };
       };
       const arrange = () => {
         const next = compose(pixels);
@@ -682,16 +722,16 @@
         artPlaceStars(particles, t, u < 1, e, lit);
         const lines = u < 1 ? artLineFade(glide.lineFrom, u) : 1;
         ctx.save();
+        ctx.clearRect(0, 0, width, height);
         camera.apply(ctx);
-        ctx.drawImage(onto.ground, 0, 0, width, height);
-        if (u < 1) artOver(ctx, glide.ground, 1 - e, width, height);
+        artBehind(ctx, onto.ground, u < 1 ? glide.ground : null, 1 - e, width, height);
         view?.under(ctx, clusters, dark);
         artDrawLines(ctx, particles, lines, dark);
         if (held && !settled) artDrawHeld(ctx, held, dark);
         const leaving = u < 1 ? artLeave(glide.leaving, u) : [];
         artDrawStars(ctx, leaving.concat(particles), t, dark);
         ctx.restore();
-        const ink = { washHue, dark, font, scale: onto.scale, plain: view?.growing() };
+        const ink = { rim, dark, font, scale: onto.scale, plain: view?.growing() };
         artLabels(ctx, clusters, { view: camera, strength: lines, lit: view ? (name) => camera.lit(name) * view.named(name) : camera.lit, ...ink });
         if (!settled) (view?.over || artSkyNames)(ctx, { stars: particles, clusters, camera, held, width, height, strength: lines, ink });
         if (held && !settled) artRing(ctx, camera.sx(held.x), camera.sy(held.y), (held.drawSize / 2) * camera.zoom() + 5, dark);
@@ -734,7 +774,7 @@
       //: before the browser paints, so the save never shows on screen.
       p.saveSettled = () => {
         const whole = (onto) => camera.whole(() => scene(drift(), true, { ...onto, ground: compose(onto.scale).ground }));
-        p.saveCanvas("tessellate-constellation", "png", artPrint(width, height, whole));
+        p.saveCanvas("tessellate-constellation", "png", artPrint(width, height, rim, whole));
         paint();
       };
       //: For the larger view: a frame now, and the drift woken.
@@ -844,7 +884,9 @@
       //: Dashboard this scene was 185 ms of every 3 s at 1x with the card off
       //: screen). The clock moves on by the time away, as after the idle rest,
       //: so the drift picks up where it was last drawn.
-      const sight = new IntersectionObserver(([entry]) => {
+      const sight = new IntersectionObserver((told) => {
+        //: The last of them is now: a busy page hears "gone" and "back" at once, and the first left the sky stopped.
+        const entry = told.at(-1);
         if (!entry.isIntersecting) {
           hiddenSince ||= performance.now();
           return;

@@ -61,7 +61,8 @@ def test_no_answering_picker_lists_every_installed_name():
 def test_with_no_model_the_feature_picker_offers_to_connect_one():
     """A list holding only "Model: off" led nowhere (audit c1). The row is drawn by the lazy menu: no boot bytes."""
     menu = (Path(__file__).resolve().parents[1] / "frontend/js/model-menu.js").read_text()
-    assert 'textContent = "Connect a model"' in menu
+    assert 'setLabel(connect, "ph:plugs Connect a model")' in menu
+    assert "cloneNode" not in menu  # L-chat-3652: a copy of the chosen row looked chosen itself
     assert 'openSettingsModal("models")' in menu
     assert "modelStatus?.ollama_running === false" in menu
     assert 'row.dataset.value && !row.dataset.value.startsWith("__")' in menu  # no search box over no models

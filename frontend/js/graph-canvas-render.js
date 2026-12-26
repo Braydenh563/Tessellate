@@ -207,6 +207,21 @@ function gcKeepStraight(s, nodes) {
     return [Math.max(1, width - ins.left - ins.right), Math.max(1, height - ins.top - ins.bottom)];
   }
 
+  //: **The Tree takes the minimap's column when that shows it whole** (L-graph-6400: 75 notes at 1280x800 ran 25
+  //: off the map beside a 186 px column, and fit without it). Laid out with it open first, so it opens again when there
+  //: is room; a camera the person set is left as it is.
+  function gcTreeFoldingMinimap(s, build) {
+    if (s.layoutKind === "tree" && s.userZoomed) return build();
+    const autoFold = (on) => document.getElementById("graph-minimap")?._autoFold?.(on);
+    autoFold(false);
+    const tree = build();
+    if (s.layoutKind !== "tree" || !tree || tree.whole !== false || !autoFold(true)) return tree;
+    const folded = build();
+    if (folded.whole) return folded;
+    autoFold(false);
+    return tree;
+  }
+
   //: A layout switch holds the busy line to its own end (`renderGraphCanvas.held`); a fetch's clearing leaves it.
   function gcStatsIdle(stats) {
     if (stats && !stats.dataset.layoutBusy) stats.removeAttribute("aria-busy");
@@ -439,11 +454,11 @@ function gcKeepStraight(s, nodes) {
 
     const [width, height] = [s.dims.w, s.dims.h];
     s.layoutKind = graphLayout();
-    const room = gcLayoutRoom(s, width, height);
-    s.tree =
+    const build = (room) =>
       s.layoutKind === "force"
         ? null
         : layoutHierarchy(visibleNodes.map((n) => ({ ...n })), s.layoutKind, ...room, gcTess.info(visibleEdges, visibleNodes, graphSizeMode.share(s.layoutKind)), gcWorkerParams(s));
+    s.tree = gcTreeFoldingMinimap(s, () => build(gcLayoutRoom(s, width, height)));
     //: The Map of meaning draws its links faintly, nearest by meaning under them; Matrix, Timeline and Subway (`useLinks`) the notebook's own, in their own shape.
     if (s.tree?.map || s.tree?.useLinks) s.tree.links = s.tree.useLinks ? visibleEdges.map((e) => ({ ...e })) : graphLate.mapLinks(visibleEdges, new Set(visibleNodes.map((n) => n.id)));
 

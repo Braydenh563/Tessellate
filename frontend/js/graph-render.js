@@ -173,6 +173,7 @@
     const first = !canvas.dataset.revealed;
     if (first) canvas.classList.add("graph-entering");
     try {
+      if (["galaxy", "brain"].includes(graphLayout())) await ensureModule("graph3d");
       renderGraphCanvas.visit = visit;
       return await renderGraphCanvas();
     } finally {
@@ -294,8 +295,10 @@
     //: **The camera follows the keyboard** (L-graph-39, WCAG 2.4.11): zoomed in,
     //: six of six arrow moves left the focused note off the canvas. The least
     //: pan that brings it a margin inside the edge, and none while it is in view.
-    const t = graphSvg && graphZoom && Number.isFinite(node.x) ? d3.zoomTransform(graphSvg.node()) : null;
-    if (t) {
+    const solid = typeof gcTab !== "undefined" ? gcTab.tree?.solid : null;
+    const t = !solid && graphSvg && graphZoom && Number.isFinite(node.x) ? d3.zoomTransform(graphSvg.node()) : null;
+    if (solid) solid.look(node);
+    else if (t) {
       const m = 48;
       const inside = (v, size) => (v < m ? m - v : v > size - m ? size - m - v : 0);
       const dx = inside(node.x * t.k + t.x, graphDims.w);
@@ -679,6 +682,7 @@
     //: goes through `frameTree` and its rectangles. A subset (a group) still
     //: frames its own dots.
     const whole = typeof gcTab !== "undefined" && gcTab.svg === svg ? gcTab : null;
+    if (GraphCanvasKit.gcFitSolid(whole, instant, nodes)) return;
     if (whole?.tree && nodes.length >= whole.nodes.length) {
       frameTree(svg, zoomBehavior, gcTreeFrameNodes(whole.tree, whole.nodes), width, height, whole.tree.radial, whole.tree.arc, instant);
       return;
@@ -689,7 +693,7 @@
     // name's room is in screen pixels (`fitOverhang`), and the tab's
     // canvas then balances on the names it actually drew (`gcBalanceFit`).
     const box = graphDotBox(nodes);
-    const tab = typeof gcTab !== "undefined" && gcTab.svg === svg;
+    const tab = Boolean(whole);
     const all = tab && nodes.length === gcTab.nodes.length;
     //: Fitted to the whole map is a view a panel may refit (`gcRefitForPanels`);
     //: framed on some of it (a topic) is a place the person was taken to.

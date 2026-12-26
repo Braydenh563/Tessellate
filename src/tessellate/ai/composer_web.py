@@ -131,7 +131,7 @@ def start_reply(*, can_start: bool) -> dict:
     head = (
         "SearXNG is not running. The first button starts it from here."
         if can_start
-        else "SearXNG does not start from this app. Set it up in Settings, or use another provider."
+        else "SearXNG does not start from this app. Set it up in Settings, or use another search service."
     )
     return {"text": f"{head}\n\n{_button_lines(offer)}", "offer": offer}
 
@@ -149,7 +149,7 @@ def search_down(reason: str, searxng_url: str, provider: str, *, can_start: bool
     offer = down_buttons(can_start=can_start)
     if provider == "searxng" and not searxng_url:
         head = (
-            "Web search is not set up yet: SearXNG is chosen as the provider, but no search service address is saved. "
+            "Web search is not set up yet: SearXNG is chosen as the search service, but no search service address is saved. "
             "Your notes did not hold an answer either."
         )
     else:

@@ -15,6 +15,7 @@ from __future__ import annotations
 from tessellate.ai.help_topics_pages_meta import PAGE_LEADS
 
 TOPIC_LEADS: dict[str, str] = {
+    "copy-save-chat": "Take a whole chat with you, as Markdown or plain text.",
     "search-wording-rerank": "Two switches that sharpen a search.",
     "skill-backup": "A backup is taken before a skill that writes.",
     "change-password": "Type the current password, then the new one twice.",
@@ -44,7 +45,7 @@ TOPIC_LEADS: dict[str, str] = {
     "quick-note": "Jot a note from any tab without leaving what you are doing.",
     "quick-add": "Type a date, time or tag in plain words and see how it was read before saving.",
     "app-packages": "Search by meaning and speech detection are in the installer, and work offline.",
-    "package-models": "Dictation sizes, embedding models and LanguageTool, set up in Packages.",
+    "package-models": "Dictation sizes, search models and LanguageTool, and where to set them up.",
     "spelling-packs": "Check spelling in French, German or Spanish with a small pack per language.",
     "answer-offers": "One-press offers at the end of an answer, and the chart a counting question gets.",
     "editor-offers": "Small offers while you write, such as a reminder for a date or a fixed sum.",
@@ -92,7 +93,7 @@ TOPIC_LEADS: dict[str, str] = {
     "chat-private": "Chat without anything being saved, kept or remembered.",
     "what-is-note": "What a note is, and where notes come from.",
     "what-is-board": "What a board is and how it differs from a note.",
-    "private-note": "Seal one note with your vault password from its menu.",
+    "private-note": "Seal one note with your password from its menu.",
     "needle": "A small built-in model that runs the app's tools.",
     "plan-mode": "Atlas shows the steps before it starts.",
     "markdown": "Write with Markdown, or type / for the block menu.",
@@ -187,7 +188,7 @@ TOPIC_LEADS: dict[str, str] = {
     "spelling-check": "Why a word is or is not flagged, and how to keep your own words.",
     "code-files": "Write code in a document with colours, error checks and closing brackets.",
     "csv-grid": "Edit a CSV or TSV document as a grid of cells.",
-    "code-lint": "See likely mistakes in a code file underlined, with Ruff for Python as an extra.",
+    "code-lint": "See likely mistakes in a code file underlined, with Ruff for Python as a package.",
     "json-schema": "Check a JSON file against a schema in your Library and complete its keys.",
     "code-completions": "Save typing in code with suggestions and short words that expand into blocks.",
     "code-tabs": "Keep several documents open as tabs and switch between them.",
@@ -272,6 +273,7 @@ TOPIC_LEADS: dict[str, str] = {
     "graph-display": "Show tags, files and unwritten links on the graph, and change how it is drawn.",
     "graph-options-help": "See in a line what each of the graph's options does to the map.",
     "graph-row-layouts": "Read your notes by date, by category or along coloured lines, each with its name.",
+    "graph-3d-views": "Turn your notes round in 3D, as a galaxy with orbits or on the shape of a brain.",
     "graph-map-keys": "Save with Ctrl+S on the map, what Esc keeps, what Reset and a saved view cover.",
     "graph-draft-map": "Turn selected notes into one draft, or lay notes out by what they mean.",
     "kept-numbers": "Follow a weight, a time or a blood pressure you write in your notes.",

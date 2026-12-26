@@ -16,6 +16,7 @@ import subprocess
 import pytest
 
 from tests._app_js import JS_DIR
+from tests._skeleton_dom import run as skeletons
 
 pytestmark = pytest.mark.skipif(shutil.which("node") is None, reason="node runs the app's own functions")
 
@@ -129,35 +130,22 @@ renderDashboard.filled().then((g) => console.log(JSON.stringify([g, renderDashbo
 
 
 def test_list_placeholders_are_remembered_for_each_view_and_density():
-    memory = _cut("notes-list-load.js", "function skeletonRemember(container) {", '.filter(Boolean).join(" ");')
-    show = _cut("notes-list-view.js", "showSkeletons.most = ", "\n}\n")
-    out = _run(
+    out = skeletons(
         """
-let store = {}, density = "";
-const prefs = { json: (k, d) => store[k] || d, setJSON: (k, v) => (store[k] = v), get: () => density };
-const innerHeight = 800, activeSpaceId = () => 1, pageArrives = { over: () => null };
-const setTimeout = () => 0, resizeNextFrame = () => {};
-const document = { createElement: () => ({ style: {}, setAttribute() {}, matches: () => true }) };
-const list = (looks, rows) => ({
-  id: "library-docs", children: rows, parentElement: null, ariaBusy: null,
-  classList: { contains: (c) => looks.includes(c) }, setAttribute() {}, appendChild(el) { this.children.push(el); }, querySelectorAll: () => [],
-});
-const row = (h, i) => ({ offsetHeight: h, matches: () => false, getBoundingClientRect: () => ({ top: i * h, bottom: (i + 1) * h }) });
-"""
-        + memory
-        + "\n"
-        + show
-        + """
-const drawn = (looks) => { const el = list(looks, []); showSkeletons(el, 3); return [el.children.length, el.children[0].style.height || null]; };
-skeletonRemember(list(["library-docs-cards"], [0, 1, 2, 3, 4].map((i) => row(150, i))));
-skeletonRemember(list([], [0, 1].map((i) => row(40, i))));
-const out = { cards: drawn(["library-docs-cards"]), rows: drawn([]) };
-density = "compact";
-out.otherDensity = drawn([]);
-console.log(JSON.stringify(out));
+const list = onPage([]);
+const seen = () => { list.children = []; showSkeletons(list, 3); const got = drawn(list).map((s) => s.height); return got; };
+pref = { libraryView: "grid" };
+skeletonRemember(onPage([0, 1].map((i) => node([100, 200 + 160 * i, 600, 150]))));
+pref = { libraryView: "list" };
+skeletonRemember(onPage([0, 1, 2].map((i) => node([100, 200 + 40 * i, 600, 40]))));
+const rows = seen();
+pref = { libraryView: "grid" };
+const cards = seen();
+pref = { libraryView: "grid", density: "compact" };
+console.log(JSON.stringify({ cards, rows, otherDensity: seen() }));
 """
     )
-    assert out == {"cards": [5, "150px"], "rows": [2, "40px"], "otherDensity": [3, None]}
+    assert out == {"cards": ["150px", "150px"], "rows": ["40px", "40px", "40px"], "otherDensity": [None, None, None]}
 
 
 def test_a_refit_goes_straight_to_the_frame_the_last_balance_left():

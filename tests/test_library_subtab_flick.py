@@ -40,9 +40,11 @@ def test_switching_media_kind_repaints_from_the_cache_in_the_same_frame():
     assert switch.index("filterLibraryImagesGallery()") < switch.index('ifUnchanged: "skip"')
 
 
-def test_media_placeholders_are_tile_sized_and_keep_the_grid_while_busy():
+def test_media_placeholders_take_the_shape_of_the_kind_on_screen():
+    #: Files stood as tiles while loading, then came as rows (owner, 2026-12-25). A kind switched mid-load takes the
+    #: other kind's placeholders out, so the render draws its own, in place of one grid kept for both.
     css = css_text()
     assert re.search(r"\.library-image-grid > \.skeleton \{[^}]*height: 11\.75rem", css)
-    assert re.search(
-        r'\.library-image-grid\.library-file-rows\[aria-busy="true"\] \{[^}]*display: grid', css
-    )
+    assert not re.search(r'\.library-file-rows\[aria-busy="true"\]', css)
+    kind = frontend_text("js/library-docs-images.js").split("function setLibraryMediaKind(", 1)[1].split("\n}\n", 1)[0]
+    assert 'clearSkeletons($("library-images-grid"));' in kind

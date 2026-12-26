@@ -820,7 +820,7 @@ button.wb-export-format:disabled {
 }
 .wb-context input[type="color"].wb-color-picker:hover,
 .wb-context input[type="color"].wb-color-picker:focus-visible {
-  border-color: var(--accent);
+  border-color: var(--ghost-btn-border-hover);
 }
 .wb-context input[type="color"]::-webkit-color-swatch-wrapper {
   padding: 0;
@@ -961,7 +961,7 @@ button.wb-export-format:disabled {
 }
 .wb-map-strip input[type="color"].wb-color-picker:hover,
 .wb-map-strip input[type="color"].wb-color-picker:focus-visible {
-  border-color: var(--accent);
+  border-color: var(--ghost-btn-border-hover);
 }
 .wb-map-strip input[type="color"]::-webkit-color-swatch-wrapper {
   padding: 0;
@@ -1098,7 +1098,7 @@ button.wb-export-format:disabled {
 }
 #wb-rail-ink:hover,
 #wb-rail-ink:focus-visible {
-  border-color: var(--accent);
+  border-color: var(--ghost-btn-border-hover);
 }
 #wb-rail-ink::-webkit-color-swatch-wrapper {
   padding: 0;
@@ -1310,6 +1310,10 @@ button.wb-export-format:disabled {
   font-family: var(--ui-font);
   font-size: var(--text-md);
   user-select: none;
+}
+/* A map link with both ends inside one fold has no line, so its words go too. */
+.sketch-path[d=""] ~ .wb-link-label {
+  display: none;
 }
 
 .wb-topbar select,

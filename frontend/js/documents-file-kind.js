@@ -293,7 +293,7 @@
       //: A phone's "Edit as" row for a view this file cannot take is not drawn: it did nothing (L-documents-211).
       for (const row of document.querySelectorAll(`[data-click-proxy="#doc-view-menu [data-doc-view=${button.dataset.docView}]"]`)) row.classList.toggle("hidden", button.disabled);
       //: The sentence is the description; the title stays a short name (the comma runs the attribute first).
-      const why = type.ext === "mmd" ? "A diagram has Picture, List, Split and Source." : `A .${type.ext} file has no rendered form, this is for markdown.`;
+      const why = type.ext === "mmd" ? "A diagram has Picture, List, Split and Source." : `A .${type.ext} file has no formatted view. This is for markdown.`;
       button.title = button.disabled
         ? (button.setAttribute("aria-description", why), "Not for this file")
         : (button.setAttribute("aria-description", button.dataset.docDesc), button.dataset.docTitle || button.title);

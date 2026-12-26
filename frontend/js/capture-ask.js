@@ -58,7 +58,7 @@ onSurface("notes", () => {
       ),
     );
   }
-  document.addEventListener("filing-options", () => render());
+  document.addEventListener("filing-options", (event) => { event.drawn = render(); });
   //: Delegated: `$()` on a Settings id would build it at load.
   document.addEventListener("change", (e) => {
     if (e.target?.id === "pref-ask-when-unsure") render(e.target.checked);
@@ -151,7 +151,7 @@ const SEARCH_MODE_LABELS = {
   // is up. Named for what it is: "semantic search" would now be a half-truth, and the label is the
   // app's own account of how it found what it is showing you.
   hybrid: "meaning + keywords",
-  semantic: "semantic search",
+  semantic: "search by meaning",
   keyword: "keyword search",
   recent: "recent notes", // broad question → showing recent entries
   // These two were missing and rendered raw, so the panel said "dated", the

@@ -71,7 +71,7 @@
     row.appendChild(label);
     //: With no meaning engine the list is empty for a reason the person can fix.
     if (answer && !related.length && meaningEngineMissing()) {
-      label.textContent = "No similar notes found: the meaning engine is not ready.";
+      label.textContent = "No similar notes found: search by meaning is not ready.";
       const setup = document.createElement("button");
       setup.type = "button";
       setup.className = "ghost small";

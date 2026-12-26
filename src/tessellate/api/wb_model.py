@@ -127,7 +127,7 @@ MAP_THEME_FIELDS: dict[str, frozenset | type] = {
     "edge_dashed": bool,
     "edge_width": frozenset({"thin", "thick"}),
     "edge_arrow": frozenset({"on", "off"}),
-    "palette": frozenset({"deep", "soft", "vivid", "bold", "paired", "bright", "earth"}),
+    "palette": frozenset({"calm", "classic", "deep", "soft", "vivid", "bold", "paired", "bright", "earth"}),
     "font": frozenset({"serif", "mono", "wide"}),
     #: **How far apart the topics sit** (the owner, 2026-10-10: "the spacing
     #: is really close to the other things and bunched up", and "I want more
@@ -139,15 +139,32 @@ MAP_THEME_FIELDS: dict[str, frozenset | type] = {
     #: **A legend on the map** (MINDMAP_PLAN gap 11): the main branches' colours and the markers in use, drawn over the canvas. The map's, never resolved onto a topic.
     "legend": bool,
     #: **The hierarchy preset** (MINDMAP_PLAN.md decision 39): how the centre,
-    #: the main branches and everything deeper draw. Classic is the default
-    #: and is stored as no value; the frontend holds what each one draws
-    #: (`WB_MAP_HIERARCHIES`), as it holds the fonts' stacks.
-    "hierarchy": frozenset({"outline", "boxed", "flat"}),
+    #: the main branches and everything deeper draw. Calm is what a map with
+    #: no look of its own draws (decision 49, `map_look_names`); the frontend
+    #: holds what each one draws (`WB_MAP_HIERARCHIES`), as it holds the
+    #: fonts' stacks.
+    "hierarchy": frozenset({"calm", "classic", "outline", "boxed", "flat"}),
     #: **A look per level** (decision 40): `{"0": {...}, "1": {...}, "2":
     #: {...}}`, each holding `MAP_LEVEL_FIELDS`. Cleaned by `_clean_levels`,
     #: and replaced whole by a patch, so Undo puts the whole set back.
     "levels": dict,
 }
+
+
+
+def map_look_names(theme: dict) -> tuple[str, str]:
+    """`(hierarchy, palette)` a map with this theme draws (MINDMAP_PLAN decision 49).
+
+    Calm where the map was given no look at all. A theme that says anything and
+    names neither was made while Classic was what silence meant, so it keeps
+    Classic: its maker chose the rest against that. The client writes both names
+    with a map's first change (`wbMapLookPatch`), and `wbMapLookNames` in
+    whiteboard-map-theme.js is the canvas's copy of this rule.
+    """
+    unsaid = "classic" if theme else "calm"
+    hierarchy = theme.get("hierarchy") or unsaid
+    return hierarchy, theme.get("palette") or ("calm" if hierarchy == "calm" else "classic")
+
 
 #: The fields one level of a map can set (decision 40), and their values.
 #: `fill` is a level's own word set: `solid`, `tint` or `none`. A `False` is

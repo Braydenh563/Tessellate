@@ -73,7 +73,8 @@ THINGS = (
     ("recordings", r"recordings?|voice (?:notes?|memos?)"),
     ("minutes", r"minutes(?: of (?:recordings?|audio))?"),
     ("storage", r"(?:storage|disk)(?: space)?|space"),
-    ("notes", r"notes?|entry|entries|pages?"),
+    #: Pages that were read are a book's, and what the notes say about them answers.
+    ("notes", r"notes?|entry|entries|pages?(?!(?: (?:did|have|had|do))? i(?:'ve)? read\b)"),
     ("words", r"words?"),
     ("links", r"links?|connections?"),
     ("tags", r"tags?"),
@@ -102,7 +103,9 @@ LEFT = r"not (?:done|finished|completed|ticked(?: off)?)|un(?:finished|done|tick
 #: Per thing: (what is said, the list it means), the first that is said wins; "" is the plain making and having.
 STATES: dict[str, tuple[tuple[str, str], ...]] = {
     "notes": ((r"edit(?:ed|ing)?|chang(?:e|ed|ing)|updat(?:e|ed|ing)|rewr(?:ite|ote|itten)|revis(?:e|ed|ing)|touch(?:ed)?|work(?:ed|ing)? on", "edited"),
-        (r"open(?:ed|ing)?|read|look(?:ed)? at", "opened"),
+        #: "Still open" is a task or a list, not a note that was opened, and "how much did I read" with no note named is what
+        #: the notes say of reading ("|" is where the noun stood).
+        (r"opened|opening|(?<=\bi )open|(?:(?<=\| did i )|(?<=\| have i ))read|look(?:ed)? at", "opened"),
         (r"consult(?:ed|ing)?|go back to|went back to", "used"),
     ),
     "words": (),

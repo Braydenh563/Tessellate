@@ -63,6 +63,9 @@ ZONES = ["dock-identity", "dock-find", "dock-arrange", "dock-actions"]
 #: surface lands; the test below fails if the markup and this list disagree,
 #: so the ratchet cannot silently loosen.
 ON_THE_GRAMMAR = {
+    # A form page's head is a dock too (L-ui-modernisation-6953; docs/DESIGN.md, "Page anatomy" 4).
+    "capture",
+    "ask",
     # The live captions dock, floated over any surface (captions.js, Brief 82).
     "captions",
     # A recording that outlives its dialog (meetings.js, UI_MODERNISATION V1).

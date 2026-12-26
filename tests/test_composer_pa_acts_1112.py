@@ -6,22 +6,13 @@ import pytest
 
 import tests._seed_1031c as seed_c
 from tests._app_js import app_js_text
+from tests.test_composer_pa_1112 import say
 
 
 @pytest.fixture
 def go(client, session, monkeypatch):
     seed_c.seed(session)
     return seed_c.asker(client, monkeypatch)
-
-
-def say(go, *questions):
-    """The last answer of a chat that asked `questions` one after another, history carried."""
-    history: list[dict] = []
-    text = ""
-    for question in questions:
-        text, _events = go(question, history=history or None)
-        history.append({"question": question, "answer": text})
-    return text
 
 
 # --- O6, D23, F3: "undo" after an act ----------------------------------------------

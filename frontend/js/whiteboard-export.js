@@ -156,8 +156,10 @@
   let wbExportColourCtx = null;
   //: The first baseline of a topic's words: centred in the card unless a picture or a callout fixes where they start
   //: (L-mindmap-1910: they sat at the top of every box).
-  function wbExportLabelTop(topic, callout, height, count, size, fixed) {
+  function wbExportLabelTop(topic, callout, boxHeight, count, size, fixed) {
     if (topic.pictureBox || callout?.wordsY != null) return fixed;
+    //: Drawn words are centred where they stand: labels sit under them.
+    const height = topic.words ? topic.words.middle * 2 : boxHeight;
     return height / 2 - ((count - 1) * Math.round(size * 1.2)) / 2 + size * 0.35;
   }
 
@@ -266,6 +268,56 @@
     return canvas.toDataURL("image/png");
   }
 
+  //: **A calm topic's words as they stand** (decision 49): its box is as wide as they are, so an estimate from the box
+  //: broke "Fix insurance" in two. The lines the page drew, and where they start.
+  function drawnWords(words, inCard) {
+    const node = words.firstChild;
+    const text = words.textContent;
+    const box = inCard(words);
+    const at = { x: box.x, middle: box.y + box.h / 2, lines: [text] };
+    if (words.childNodes.length !== 1 || node.nodeType !== Node.TEXT_NODE) return at;
+    const range = document.createRange();
+    const boxOf = (i) => { range.setStart(node, i); range.setEnd(node, i + 1); return range.getBoundingClientRect(); };
+    const lines = [];
+    let line = "", last = null;
+    for (const word of text.matchAll(/\S+\s*/g)) {
+      const at = boxOf(word.index);
+      if (last && at.top > last.top + at.height / 2) { lines.push(line.trimEnd()); line = ""; }
+      last = at;
+      line += word[0];
+    }
+    return { ...at, lines: [...lines, line.trimEnd()] };
+  }
+  //: Where a topic's marks and words start in its box, and its lines: as drawn on a calm topic, whose marks stand in
+  //: its padding before the words, else wrapped at the label's own size.
+  function wbExportTopicLines(topic, obj, lead, boxed, level) {
+    const room = topic.glyph ? 20 : 0;
+    if (!topic.words) {
+      const size = topic.size;
+      const textLeft = 14 + room;
+      const lines = wbSvgWrapLines(lead + wbMapLabel(obj), size.w - 28 - (textLeft - 14), 4, level * 0.55);
+      return { markLeft: 14, textLeft, lines, face: "sans-serif" };
+    }
+    const markLeft = Math.max(0, topic.words.x - room - (boxed ? 24 : 0));
+    const lines = topic.words.lines.map((line, i) => (i ? line : lead + line));
+    return { markLeft, textLeft: markLeft + room, lines, face: wbSvgFace() };
+  }
+  function wbExportAsides(topic) {
+    const drawn = (topic.asides || []).map(({ box, size, ink, text }) =>
+      wbSvgText([text], box.x, box.y + box.h / 2 + size * 0.35, { fontSize: size, fill: ink || "#1f2430" }));
+    return drawn.join("");
+  }
+  //: What a calm topic says after its name: how far its tasks are, and its date.
+  function asidesOf(cardEl, inCard) {
+    if (cardEl.dataset.look !== "calm") return [];
+    return [...cardEl.querySelectorAll(".wb-map-progress, .wb-map-mark-due")]
+      .filter((el) => !el.hidden && el.textContent.trim())
+      .map((el) => {
+        const { color, fontSize } = getComputedStyle(el);
+        return { box: inCard(el), ink: wbExportColour(color), size: parseFloat(fontSize) || 12, text: el.textContent.trim() };
+      });
+  }
+
   //: **The export's one reader of the live page** (LEDGER L272). The picture used
   //: to be built with `getComputedStyle`, `querySelector` and `getBoundingClientRect`
   //: calls scattered through `wbBuildExportSvg`, so what the builder knew about a
@@ -301,7 +353,7 @@
     //: each is placed from its live box inside the card, as the picture is, and
     //: the words move down to where the card really sets them under a callout.
     function topicExtras(cardEl, size) {
-      if (!cardEl) return { callout: null, tags: [] };
+      if (!cardEl) return { callout: null, tags: [], words: null, asides: [] };
       const cardBox = cardEl.getBoundingClientRect();
       const k = cardBox.width ? size.w / cardBox.width : 1;
       const inCard = (el) => { const b = el.getBoundingClientRect(); return { x: (b.left - cardBox.left) * k, y: (b.top - cardBox.top) * k, w: b.width * k, h: b.height * k }; };
@@ -311,7 +363,7 @@
       const callout = c && !c.hidden && c.textContent.trim()
         ? { box: inCard(c), fill: fill(c), text: c.textContent.trim(), wordsY: words ? inCard(words).y : null } : null;
       const tags = [...cardEl.querySelectorAll(".wb-map-tags .wb-map-tag")].map((tag) => ({ box: inCard(tag), fill: fill(tag), text: tag.textContent }));
-      return { callout, tags };
+      return { callout, tags, words: words && cardEl.dataset.look === "calm" ? drawnWords(words, inCard) : null, asides: asidesOf(cardEl, inCard) };
     }
     return {
       //: The board's ground, as the stylesheet resolved the chosen colour.
@@ -743,7 +795,6 @@
         //: A Phosphor icon travels as its own picture (row 8): the glyph drawn
         //: once from the font the topic is showing it in, before the label.
         const glyph = topic.glyph;
-        const textLeft = glyph ? 34 : 14;
         //: In the map's own face when it has one (§13e's remainder): the file is
         //: the second place a map's text is drawn, and a serif map exported in
         //: sans-serif is two pictures of one map.
@@ -755,14 +806,16 @@
         //: **Wrapped at the label's own size** (L-world-class-413): a fixed 7.5px
         //: a letter fitted 14px words, so a 22px root title ran on one line past
         //: its box and was cut ("Export colours lig"). 0.55em a letter, as a text box.
-        const lines = wbSvgWrapLines(box + (place ? `${place} ` : "") + icon + wbMapLabel(obj), size.w - 28 - (textLeft - 14), 4, level * 0.55);
+        const lead = box + (place ? `${place} ` : "") + icon;
+        const { markLeft, textLeft, lines, face } = wbExportTopicLines(topic, obj, lead, Boolean(box), level);
         labelTop = wbExportLabelTop(topic, callout, size.h, lines.length, level, labelTop);
-        if (glyph) parts.push(`<image href="${glyph}" x="14" y="${labelTop - 13}" width="16" height="16" />`);
+        if (glyph) parts.push(`<image href="${glyph}" x="${markLeft}" y="${labelTop - 13}" width="16" height="16" />`);
         parts.push(wbSvgText(lines, textLeft, labelTop, {
           fontSize: level, fill: topicPaint?.ink || "#1f2430", lineHeight: Math.round(level * 1.2),
-          fontFamily: wbMapFontStack() || "sans-serif",
+          fontFamily: wbMapFontStack() || face,
           fontWeight: textStyle?.fontWeight, fontStyle: textStyle?.fontStyle,
         }));
+        parts.push(wbExportAsides(topic));
       } else if (obj.kind === "text" && obj.data.sticker) {
         //: A sticker exports as its glyph, centred, at the size it is drawn.
         const size = wbStickerSize(obj);
@@ -805,7 +858,7 @@
   //: a data URL; one that cannot be fetched keeps its address, so a missing
   //: picture costs that picture and never the export.
   async function wbInlineSvgImages(svg) {
-    if (!(await ensureModule("pictureFrame"))) throw new Error("The picture writer could not be loaded. Try again.");
+    if (!(await ensureModule("pictureFrame"))) throw new Error("The part that saves files could not be loaded. Try again.");
     const unescapeAttr = (s) => s.replace(/&quot;/g, '"').replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&amp;/g, "&");
     const urls = [...new Set([...svg.matchAll(/<image href="([^"]+)"/g)].map((m) => m[1]))].filter((u) => !u.startsWith("data:"));
     let out = svg;
@@ -867,7 +920,7 @@
       xmind: { suffix: "xmind", said: "an XMind map" },
     };
     const chosen = formats[format] || formats.markdown;
-    if (!(await ensureModule("pictureFrame"))) return toast("The picture writer could not be loaded.", true, { action: ["Try again", () => wbExportMapText(format)] });
+    if (!(await ensureModule("pictureFrame"))) return toast("The part that saves files could not be loaded.", true, { action: ["Try again", () => wbExportMapText(format)] });
     await saveFile(saveFile.picture.name(title, chosen.suffix, "Mind map"), blob);
     //: `saveFile` says where it went; a second "exported" toast said the same again (L-whiteboard-116).
   }
@@ -1262,7 +1315,7 @@
     {
       value: "svg", label: "SVG", scopes: ["selection", "whole"], titled: true,
       group: "Picture", about: "Sharp at any size",
-      note: "Vector, so it stays sharp at any size.",
+      note: "Stays sharp however large you make it.",
       run: (scope) => wbExportSvg(scope),
     },
     {

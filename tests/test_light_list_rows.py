@@ -98,7 +98,7 @@ process.stdout.write(JSON.stringify([kept({json.dumps(_list(client))}), kept({js
 
 def _late(body: str):
     pieces = "\n".join(
-        [_piece(r"^const REFRESH_ENTRIES_MAX = \d+;"), "const answerFilingOffer = () => {};", "const fitNoteMetas = () => {};",
+        [_piece(r"^const REFRESH_ENTRIES_MAX = \d+;"), "const answerFilingOffer = () => {};", "const fitNoteMetas = () => {};", "const pageArrives = { soon: (_, work) => work };", "const $ = () => null;",
          _piece(r"^answerFilingOffer\.rest = .*?^\};\n"), _piece(r"^Object\.assign\(answerFilingOffer\.rest, \{.*?^\}\);\n")]
     )
     return _node(f"""

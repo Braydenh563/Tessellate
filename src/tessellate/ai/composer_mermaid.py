@@ -409,7 +409,7 @@ def source_of(reply: str) -> tuple[str, str]:
     if fenced_body is not None:
         body = fenced_body.strip("\n")
     elif "```" in text:
-        return "", "The model's diagram was cut off before the fence closed. Try again, or describe fewer steps."
+        return "", "The model's diagram was cut off before it finished. Try again, or describe fewer steps."
     else:
         body = text
     first = next((line.strip() for line in body.splitlines() if line.strip() and not line.strip().startswith("%%")), "")

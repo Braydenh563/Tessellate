@@ -9,10 +9,10 @@
 // wrapped; loads after bg-art.js, whose table it adds to.
 (() => {
   const { BG_ART_BUILDERS } = window.BgArtKit;
-  const READ_MS = 300000;
   const PROBE = [96, 54];
   const PASS = 4.5;
   const DEEPER = 0.6;
+  const ROUNDED = 0.2; // colour is kept in whole steps, and faint strokes blended over and over drift by it
 
   //: The hour chosen, or by the page: "look" is the usual, "now" this device's own clock.
   const hourOf = (chosen, dark) => ({ now: "auto", look: "" }[chosen] ?? chosen) || hourFor(dark);
@@ -40,6 +40,7 @@
   }
   function colours(name) {
     const value = getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+    colours[name] = value;
     return (value.match(/#[0-9a-f]{3,8}\b|\b(?:rgb|hsl|oklch|color)a?\([^()]*\)/gi) || [value || "#888"]).map((one) => {
       read.clearRect(0, 0, 1, 1);
       read.fillStyle = one;
@@ -52,18 +53,23 @@
   //: see through clear glass"): one lamp in a room had a scene shown at a third of the Intensity asked for, and most nights
   //: were the page's own shade. This is the brightest grey (or, on a light page, the darkest) that `text` still passes over
   //: with any of `pages` behind it at `most`. No channel of the picture gets past it, so a cloud that goes by, or the next hour, cannot either.
-  function limit(pages, text, most) {
+  //: **The one rule, for every background**: may this colour stand behind `text`, over each of `pages`, at `most`?
+  function passer(pages, text, most) {
     const words = light(...text);
     const against = (lum) => (Math.max(words, lum) + 0.05) / (Math.min(words, lum) + 0.05);
     const dark = pages.every((page) => light(...page) < words);
-    const passes = (grey) => pages.every((page) => against(light(...page.map((v) => v * (1 - most) + grey * most))) >= PASS);
-    let [good, bad] = dark ? [0, 256] : [255, -1];
+    const passes = (colour) => pages.every((page) => against(light(...page.map((v, i) => v * (1 - most) + colour[i] * most))) >= PASS + ROUNDED);
+    return Object.assign(passes, { dark });
+  }
+  function limit(pages, text, most) {
+    const passes = passer(pages, text, most);
+    let [good, bad] = passes.dark ? [0, 256] : [255, -1];
     while (Math.abs(good - bad) > 1) {
       const mid = Math.round((good + bad) / 2);
-      if (passes(mid)) good = mid;
+      if (passes([mid, mid, mid])) good = mid;
       else bad = mid;
     }
-    return { dark, grey: good };
+    return { dark: passes.dark, grey: good };
   }
   //: A canvas, small, as bytes.
   function bytesOf(canvas) {
@@ -114,10 +120,12 @@
   }
 
   //: The quiet text a shade nearer the full ink, while there is a background behind it; none given puts its own back.
+  //: Settings has a ground of its own and keeps the theme's: the background's switch stands in it, and does not restyle it.
   function quietText(colour) {
-    const { style } = document.body;
-    if (!colour) style.removeProperty("--muted");
-    else if (style.getPropertyValue("--muted") !== colour) style.setProperty("--muted", colour);
+    for (const [el, shade] of [[document.body, colour], [$("settings-modal"), colour && colours["--muted"]]]) {
+      if (!shade) el?.style.removeProperty("--muted");
+      else if (el && el.style.getPropertyValue("--muted") !== shade) el.style.setProperty("--muted", shade);
+    }
   }
 
   function deeper() {
@@ -127,10 +135,17 @@
     return words;
   }
   window.BgArtKit.words = (up) => void (up ? deeper() : quietText(""));
+  const strength = () => Number(getComputedStyle(document.documentElement).getPropertyValue("--bg-art-opacity")) || 0.45;
+  //: The rule as it stands now, for a canvas style, which makes its own colours: each is held to it as it is made
+  //: (`bgCapRgb`, bg-art.js). `to` is where one that breaks it is taken: black on a dark page, white on a light one.
+  window.BgArtKit.holds = (canvases = 1) => {
+    const passes = passer(coloursOf("--page"), deeper(), 1 - (1 - strength()) ** canvases);
+    return Object.assign(passes, { to: passes.dark ? 0 : 255 });
+  };
 
   //: The layer at the strength asked for, and the curve for what it shows (`pictures`, as bytes).
   function toneFor(layer, pictures) {
-    const most = Number(getComputedStyle(document.documentElement).getPropertyValue("--bg-art-opacity")) || 0.45;
+    const most = strength();
     const [words, pages] = [deeper(), coloursOf("--page")];
     layer.style.removeProperty("opacity"); // the sheet's own: the strength asked for
     layer.dataset.read = "1";
@@ -211,7 +226,8 @@
   //: land on the background already up, and the next press only stopped it). `how` is `next`, the timer's own value
   //: (`bg-turn`), or `switch`: the timer on, at the pace it last had, or off.
   const KEPT = ["bg-turn", "bg-style", "bgArt", "bg-skip"];
-  const nameOf = (id) => document.querySelector(`[data-bg-style="${id}"] .theme-name`)?.textContent || screensaverScenes.find((one) => one.id === id)?.name || id.charAt(0).toUpperCase() + id.slice(1);
+  const cardName = (id) => [...document.querySelectorAll("[data-bg-style]")].find((card) => card.dataset.bgStyle === id)?.querySelector(".theme-name")?.textContent;
+  const nameOf = (id) => cardName(id) || screensaverScenes.find((one) => one.id === id)?.name || id.charAt(0).toUpperCase() + id.slice(1);
   function shuffle(how) {
     const was = KEPT.map((key) => prefs.get(key, null));
     const put = (values) => {
@@ -249,46 +265,103 @@
     say(`The background changes ${{ quarter: "every 15 minutes", hour: "every hour", day: "every day", open: "each time the app opens" }[pace]} now.`);
   }
 
-  function mount(id, layer, ctx, quiet) {
-    let scene = null;
-    let [gone, awake] = [false, true];
-    let [stops, alone] = [null, false];
-    const tone = (curve) => {
-      const stages = [scene.kit.back, scene.kit.front];
-      if (stages[0].toned) stages.forEach((stage) => stage.toned(curve && new Float32Array(curve)));
-      else layer.style.filter = curve ? filterOf(layer, curve) : "none";
+  //: **A place is drawn in a thread of its own** where the browser can hand a canvas to one (screensaver-worker.js): on the
+  //: page it was up to 476 ms at once while it was built, and 904 ms of every second while it moved, without a graphics card
+  //: (L-general-5704, 5705). Else on the page, as it was. Both are the same handle; `ready` says false where it came to nothing.
+  const HANDS = ["pointermove", "pointerdown", "wheel", "touchstart"];
+  const HAND_MS = 10000; // the water slows when no hand has moved for 30 s: that one has is said this often
+  async function apart(layer, rec, how, { seen, flat }) {
+    if (!window.Worker || !HTMLCanvasElement.prototype.transferControlToOffscreen) return null;
+    const files = await screensaverDo("files", rec.scene);
+    const view = Object.assign(document.createElement("div"), { className: "screensaver-view", ariaHidden: "true" });
+    const canvases = ["back", "front"].map((name) => Object.assign(document.createElement("canvas"), { className: `screensaver-${name}` }));
+    view.append(...canvases);
+    layer.prepend(view);
+    layer.dataset.kind = rec.scene;
+    const url = "/js/screensaver-worker.js";
+    const worker = new Worker(url + lazyAssetStamp(url));
+    const say = (act, value, given) => worker.postMessage({ act, value }, given);
+    let done;
+    const ready = new Promise((go) => { done = go; });
+    const size = () => [view.clientWidth || 1, view.clientHeight || 1];
+    //: The box's own size, after a layout and only when it changed: the window's event came twice for one resize, and once
+    //: before there was a box, which had the picture drawn at 1 by 1.
+    let drawn = String(size());
+    const sized = {
+      read: ([entry]) => [Math.round(entry.contentRect.width), Math.round(entry.contentRect.height)],
+      write(box) {
+        if (!box[0] || String(box) === drawn) return;
+        drawn = String(box);
+        say("size", box);
+      },
     };
+    observeSize(view, sized);
+    const hold = () => say("held");
+    let told = 0;
+    const hand = ({ timeStamp }) => {
+      if (timeStamp - told < HAND_MS) return;
+      told = timeStamp;
+      say("hand");
+    };
+    const stop = () => {
+      worker.terminate();
+      observeSize.stop(view, sized);
+      window.screensaverHeld?.delete(hold);
+      HANDS.forEach((type) => window.removeEventListener(type, hand, true));
+      done(true);
+    };
+    const heard = {
+      set: ([key, value]) => { layer.dataset[key] = value; },
+      seen: async (data) => say("curve", await seen(data)),
+      flat,
+      up: () => done(true),
+      no() {
+        done(false);
+        stop();
+        view.remove();
+      },
+    };
+    worker.onmessage = ({ data }) => heard[data.act](data.value);
+    //: Once it is up, a fault leaves the picture standing, as it does on the page.
+    worker.onerror = () => layer.dataset.read || heard.no();
+    const look = getComputedStyle(document.documentElement);
+    const accent = rec.colours === "theme" ? look.getPropertyValue("--accent").trim() : "";
+    const { flat: plain = false, seed = 0, hold: skies = null } = window.screensaverScene || {};
+    const given = canvases.map((canvas) => canvas.transferControlToOffscreen());
+    const kept = { "screensaver-sky": prefs.json("screensaver-sky", {}) };
+    say("draw", { files, size: size(), ratio: window.devicePixelRatio, accent, kept, rec, how, set: { flat: plain, seed, hold: skies }, canvases: given }, given);
+    window.screensaverHeld?.add(hold);
+    HANDS.forEach((type) => window.addEventListener(type, hand, { capture: true, passive: true }));
+    return { ready, stop, alone: (on) => say("alone", on), wake: (on) => say("wake", on) };
+  }
+  async function here(layer, rec, how, hooks) {
+    await screensaverDo("fetch", rec.scene);
+    return screensaverScene.behind(layer, rec, how, hooks);
+  }
+
+  function mount(id, layer, ctx, quiet) {
+    let [scene, gone, awake, alone] = [null, false, true, false];
     const deaf = watched((on) => {
       alone = on;
-      if (!stops) return;
-      tone(on ? null : stops);
-      if (scene.kit.run.quiet) scene.kit.once();
+      scene?.alone(on);
     });
-    //: Asked again now and then: the hour turns, and the page's own colours can change under it.
-    const look = () => new Promise((done) => {
-      const { kit } = scene;
-      kit.read = () => {
-        kit.back.glimpse(...PROBE).then((data) => {
-          if (gone || !data) return void done();
-          stops = toneFor(layer, [data]);
-          if (!alone) tone(stops);
-          //: The first time the card has the curve to make: the scene is shown when it has been drawn with it.
-          Promise.resolve(kit.back.caughtUp?.(() => kit.once())).then(done);
-        });
-      };
-      if (kit.run.quiet || !layer.dataset.read) kit.once();
-      kit.run.later("strength", READ_MS, look);
-    });
+    const hooks = {
+      seen: (data) => (gone ? null : toneFor(layer, [data])),
+      flat: (stops) => { layer.style.filter = stops ? filterOf(layer, stops) : "none"; },
+    };
     layer.style.opacity = "0";
     const { hour, pace: moves = "calm", colours = "look", sky, year } = ctx.how || {};
     const rec = { scene: id, hour: hourOf(hour, ctx.dark), colours, moves, sky, year, who: "none", time: false };
+    //: True when it is up, or no longer wanted.
+    const up = async (draw) => {
+      const made = await draw(layer, rec, { quiet, asked: ctx.requested, alone }, hooks);
+      if (gone) made?.stop();
+      if (gone || !made) return gone;
+      scene = made;
+      return (await made.ready) !== false;
+    };
     const ready = (async () => {
-      await screensaverDo("fetch", id);
-      if (gone) return;
-      scene = screensaverScene(layer, rec, { quiet, behind: true, asked: ctx.requested });
-      await scene.ready;
-      if (gone) return;
-      await look();
+      if (!(await up(apart))) await up(here);
       if (!awake && !gone) scene.wake(false);
     })();
     return {
@@ -296,7 +369,7 @@
       wake(on) {
         if (on === awake) return;
         awake = on;
-        if (layer.dataset.ready) scene.wake(on);
+        if (layer.dataset.read) scene?.wake(on);
       },
       stop() {
         gone = true;
@@ -374,5 +447,5 @@
       preview: (target, o) => preview(id, target, o),
     };
   }
-  Object.assign(window.BgArtKit, { sceneLimit: limit, sceneHour: hourOf, turn, turned, ticked, shuffle });
+  Object.assign(window.BgArtKit, { sceneLimit: limit, scenePasser: passer, sceneHour: hourOf, turn, turned, ticked, shuffle });
 })();

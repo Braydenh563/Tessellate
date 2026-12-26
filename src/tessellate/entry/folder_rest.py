@@ -33,16 +33,17 @@ def record(row, spaces: dict) -> dict:  # noqa: ANN001
 
 
 def transcript(title: str, messages: str) -> str:
-    turns = "".join(f"\n**{t.get('question') or ''}**\n\n{t.get('answer') or ''}\n" for t in _turns(messages))
+    turns = "".join(f"\n**{t.get('question') or ''}**\n\n{t.get('answer') or ''}\n" for t in dict_list(messages))
     return f"# {title}\n{turns}"
 
 
-def _turns(messages: str) -> list[dict]:
+def dict_list(stored: str | None) -> list[dict]:
+    """A stored JSON column's objects; anything else in it, or bad JSON, is left out."""
     try:
-        turns = json.loads(messages or "[]")
+        rows = json.loads(stored or "[]")
     except ValueError:
         return []
-    return [t for t in turns if isinstance(t, dict)] if isinstance(turns, list) else []
+    return [row for row in rows if isinstance(row, dict)] if isinstance(rows, list) else []
 
 
 def export(session, archive: zipfile.ZipFile, spaces: dict, kept, missing: list[str]) -> dict:  # noqa: ANN001
@@ -122,7 +123,7 @@ def _remap_lists(out: dict, idmap: dict) -> None:
 
 def _messages(messages: str, idmap: dict, docmap: dict) -> str:
     turns = []
-    for turn in _turns(messages):
+    for turn in dict_list(messages):
         turn = _remapped(turn, idmap)
         if turn is None:
             continue

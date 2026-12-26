@@ -11,7 +11,7 @@ def _lead(question: str) -> str:
 
 
 def test_changing_the_persona_says_where_it_is_picked():
-    assert "persona and length pill in the chat's composer bar" in _lead("how do I change the persona")
+    assert "persona and length pill in the bar of the chat box" in _lead("how do I change the persona")
 
 
 def test_thinking_words_are_explained_by_their_own_sentence():
@@ -19,7 +19,7 @@ def test_thinking_words_are_explained_by_their_own_sentence():
 
 
 def test_what_leaves_the_computer_says_nothing_does():
-    assert "nothing leaves your machine" in _lead("what leaves my computer")
+    assert "nothing leaves your computer" in _lead("what leaves my computer")
 
 
 def test_no_model_says_what_still_works():

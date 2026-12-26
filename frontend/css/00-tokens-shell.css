@@ -268,10 +268,6 @@ select optgroup {
      under more ambient light; a whisper on dark, where a strong white line
      would read as a border rather than as a highlight. */
   --glass-highlight: rgba(255, 255, 255, 0.75);
-  /* The shadowed bottom rim, the other half of a pane with thickness. Much
-     weaker than the highlight on purpose: a rim light comes from somewhere,
-     and two edges of equal strength read as a border instead. */
-  --glass-underline: color-mix(in srgb, var(--ink) 7%, transparent);
   --modal-bg: rgba(252, 253, 255, 0.96);
   /* Fully opaque (alpha 1, not 0.96), for a floating surface read over dense
      text, not just glanced at. Verified by sampling raw screenshot pixels,
@@ -314,10 +310,12 @@ select optgroup {
   /* The clear variant (DESIGN.md, Glass & materials, rule 1): blur only. */
   --glass-filter-clear: blur(var(--glass-blur));
   --glass-edge: rgba(255, 255, 255, 0.34);
+  /* The bottom rim is much weaker than the highlight on purpose: a rim light comes
+     from somewhere, and two edges of equal strength read as a border instead. */
   --glass-rim:
     inset 0 1px 0 var(--glass-highlight),
     inset 1px 0 0 var(--glass-edge),
-    inset 0 -1px 0 var(--glass-underline);
+    inset 0 -1px 0 light-dark(color-mix(in srgb, var(--ink) 7%, transparent), rgba(0, 0, 0, 0.28));
   --glass-shadow:
     0 1px 2px rgba(31, 36, 48, calc(0.06 * var(--shadow-low) + 0.44 * var(--shadow-t))),
     0 12px 32px rgba(31, 36, 48, var(--shadow-intensity));
@@ -381,6 +379,9 @@ select optgroup {
      mode: the tonal tier of the button ramp (DESIGN.md) carries a button on
      its fill alone, and the fill went up a step (0.11→0.12 light,
      0.14→0.16 dark) to pay for the edge it no longer draws. */
+  /* A worded button's ground at rest in a card or a page's body: seen on every ground, under the hover's tint
+     (DESIGN.md, One main action per view). A share of the look's ink, so every look and both modes have theirs. */
+  --btn-fill: color-mix(in srgb, var(--ink) 8%, transparent);
   --ghost-btn-bg: color-mix(in srgb, var(--ink) 12%, transparent);
   --ghost-btn-bg-hover: color-mix(in srgb, var(--ink) 18%, transparent);
   /* A hovered row (a settings switch row, a radio option): "you are
@@ -388,6 +389,9 @@ select optgroup {
      carries muted hint text and the pressed tone (0.18) put that hint at
      3.85:1 (rowhover.js). At 0.07 the hint holds 4.5:1 on the grey well. */
   --row-hover-bg: color-mix(in srgb, var(--ink) 7%, transparent);
+  /* The edge of a card under the pointer: its `--border`, one step darker. Never
+     the accent, which is what the chosen one wears (DESIGN.md, Colour). */
+  --edge-hover: color-mix(in srgb, var(--ink) 32%, transparent);
   /* **The quiet button's edge is the whole of its affordance, so it is
      measured, not tasted** (the owner, 2026-09-27, five screenshots of "grey,
      bordered, raised boxes": redesign the default buttons to the Documents
@@ -966,7 +970,6 @@ select,
   --input-bg: color-mix(in srgb, rgba(14, 16, 23, 0.55) calc(var(--glass-opacity) * 100%), transparent);
   --glass-border: rgba(255, 255, 255, 0.10);
   --glass-highlight: rgba(255, 255, 255, 0.11);
-  --glass-underline: rgba(0, 0, 0, 0.28);
   --glass-edge: rgba(255, 255, 255, 0.05);
   --glass-filter: blur(var(--glass-blur)) saturate(140%);
   /* **Dark's shadows answer the same slider light's do, and there are three
@@ -1176,6 +1179,21 @@ body {
   font-weight: 700;
   font-display: swap;
   src: url("../vendor/atkinson/atkinson-hyperlegible-latin-700-italic.woff2") format("woff2");
+}
+/* The hand face of a board text box and of {{font=hand|words}}: fetched only once something is drawn in it. */
+@font-face {
+  font-family: "Patrick Hand";
+  font-weight: 400;
+  font-display: swap;
+  src: url("../vendor/patrickhand/patrick-hand-latin-ext-400-normal.woff2") format("woff2");
+  unicode-range: U+0, U+D, U+20, U+A0, U+100-130, U+132-151, U+154-17F, U+192, U+1A0-1A1, U+1AF-1B0, U+1CD-1D4, U+1F0, U+1FA-1FF, U+218-21B, U+237, U+2BC, U+2C7, U+2DD, U+2F3, U+300-301, U+303, U+309, U+323, U+1E00-1E01, U+1E3E-1E3F, U+1E80-1E85, U+1EF2-1EF9, U+2020, U+20A3-20A4, U+20A7, U+20AB;
+}
+@font-face {
+  font-family: "Patrick Hand";
+  font-weight: 400;
+  font-display: swap;
+  src: url("../vendor/patrickhand/patrick-hand-latin-400-normal.woff2") format("woff2");
+  unicode-range: U+0, U+D, U+20-7E, U+A0-B4, U+B6-FF, U+131, U+152-153, U+2BC, U+2C6, U+2DA, U+2DC, U+300-301, U+303, U+309, U+323, U+2013-2014, U+2018-201A, U+201C-201E, U+2022, U+2026, U+2039-203A, U+2044, U+20AC, U+2122, U+2212;
 }
 @layer tokens {
 :root[data-font="readable"] {
@@ -2191,7 +2209,7 @@ p.status {
 }
 .library-image-tile figcaption {
   padding: var(--space-2) 0;
-  font-size: var(--text-md);
+  font-size: var(--text-lg);
   color: var(--ink);
   cursor: pointer;
   overflow: hidden;
@@ -2200,7 +2218,7 @@ p.status {
 }
 .library-image-tile figcaption:hover,
 .library-image-tile figcaption:is(:focus-visible, :has(:focus-visible)) {
-  color: var(--accent-text);
+  text-decoration: underline;
 }
 
 /* The rows' hover transitions stand down while a page scrolls (app.js sets
@@ -2230,6 +2248,15 @@ p.status {
    un-hide a slot somebody had turned off. */
 [data-status-slot].status-slot-off {
   display: none;
+}
+/* **Behind the ⋯ until it has news** (L-ui-modernisation-6975, status-bar.js). A control that only opens something is a
+   row of the ⋯; it is drawn here while its owner says so (`data-live`: a run, a question, a device), while the tray holds
+   cards, and while its own panel is open, which hangs from it. */
+#status-bar [data-tuck]:not([data-live], .has-count, .status-reveal, [aria-haspopup="dialog"][aria-expanded="true"]) {
+  display: none;
+}
+:root.obj-dragging #status-tray:not(.status-slot-off) {
+  display: inline-flex;
 }
 /* The checkboxes that drive it: the same pill toggle as everywhere else,
    wrapped so a narrow settings panel wraps between them. */
@@ -2267,7 +2294,8 @@ p.status {
   margin-top: auto;
   display: flex;
   align-items: center;
-  gap: var(--space-3);
+  /* Between the zones: state, find, history. A step of space is the seam, not a drawn line. */
+  gap: var(--space-6);
   /* Exactly --status-bar-h, border included, so the offsets the fixed controls
      compute from it are right rather than nearly right. */
   height: var(--status-bar-h);
@@ -2294,9 +2322,6 @@ p.status {
      bar that changes the height of the window's furniture as its own text
      changes, which is exactly what the header was rebuilt to stop doing. */
   white-space: nowrap;
-}
-.status-spacer {
-  flex: 1 1 auto;
 }
 /* --- the bar's three zones ---------------------------------------------------
    INBOX 307, the owner: "I feel like the navigation and undo/redo buttons keep
@@ -2372,36 +2397,24 @@ p.status {
 .status-zone[data-status-zone="control"] {
   flex: 0 0 auto;
 }/* **The state zone has three states, not nine items** (UI_MODERNISATION
-   13.2 Shell, L-ui-modernisation-295). Rest: the AI dot, the notebook's size
+   13.2 Shell, L-ui-modernisation-295). Rest: the AI dot
    and the open reminders. Busy (a job or a timer runs): the dot and what
    runs. Attention (reminders due, offline, battery saver): the dot and what
-   needs you. Outside rest the counts give way, so the zone says one thing at
-   a time; a count of none is not drawn (renderStatusBar). */
-#status-bar:has(#status-task:not(.hidden), #status-timer:not(.hidden), #status-reminders.status-due, #offline-indicator:not(.hidden), #power-saver-indicator:not(.hidden)) #status-notes,
+   needs you. Outside rest the open count gives way, so the zone says one thing
+   at a time; a count of none is not drawn (renderStatusBar). */
 #status-bar:has(#status-task:not(.hidden), #status-timer:not(.hidden), #status-reminders.status-due, #offline-indicator:not(.hidden), #power-saver-indicator:not(.hidden)) #status-reminders:not(.status-due) {
   display: none;
 }
 
-/* The seam that says the right end is a different kind of thing: everything
-   left of it opens something, everything right of it moves you or changes what
-   you already have. The same divider `.status-nav` uses one group further in,
-   and for the same reason. */
-.status-zone[data-status-zone="control"] {
-  padding-left: var(--space-3);
-  border-left: 1px solid var(--border);
-}
 /* Below 400 the bar scrolls sideways rather than dropping a control (the block
    further down this file), and on a scrolling bar "the right end" is not a
    place anybody can see: it is the part you have to drag the bar to reach. So
    on a phone the order flips and the controls come first, which keeps undo,
    redo and Back visible without a drag, exactly the three that block says a
-   phone has no other route to. The seam goes with them, since the zone is no
-   longer the thing at the end. */
+   phone has no other route to. */
 @media (max-width: 400px) {
   .status-zone[data-status-zone="control"] {
     order: -1;
-    padding-left: 0;
-    border-left: 0;
   }
 }
 .status-item {
@@ -2470,48 +2483,39 @@ p.status {
 .status-item.status-due b {
   color: var(--warn);
 }
+#status-agent[data-live="waiting"] {
+  color: var(--warn);
+}
 .status-task {
   color: var(--accent-text);
 }
 .status-task b {
   color: var(--accent-text);
 }
-.status-key {
-  padding: 0 var(--space-2);
-  border: 1px solid var(--border);
-  border-radius: var(--radius-sm);
-  font-size: var(--text-sm);
-  font-family: var(--mono, ui-monospace, monospace);
-  line-height: 1.4;
-}
 /* In the bar the dot is one item among several rather than the only round
    thing in a row of squares, so it comes down to the strip's own height. */
 #status-bar .ai-status {
   width: var(--status-h);
   height: var(--status-h);
+  background: none;
 }
 #status-bar .emblem-mark {
-  flex: 0 0 auto;
+  height: var(--status-h);
+  align-items: center;
 }
-/* Below 1024 the bar had no slack: at 820 its items filled it exactly, and
-   a background task (the filing model warming up adds a spinner and turns
-   "1 run" into "1 running", 62px) pushed the last zone 34px past the window,
-   so the whole page scrolled sideways (errors.js, 2026-10-03). The key hint
-   is the one thing here that is a reminder rather than a control: the
-   button keeps its "Commands" label and its title still names the keys. */
+/* One ink at rest: working, off and checking are told by the glyph; amber and red stay for what needs you. */
+#status-bar .emblem-mark:is(.emblem-mark),
+#status-bar .ai-status[data-level="ok"] {
+  color: var(--muted);
+}
+/* Below 1024 a background task (the filing model warming up adds a spinner and
+   turns "1 run" into "1 running", 62px) had pushed the last zone 34px past the
+   window, so the whole page scrolled sideways (errors.js, 2026-10-03).
+   Reminders and the running count keep their icon and number, and their word
+   ("open", "running") goes to the accessibility tree alone. */
 @media (max-width: 1023.98px) {
-  #status-command .status-key {
-    display: none;
-  }
-  /* That alone was not enough at 721 (25px over, busy). Ask, Guide and Find
-     carry an icon each, so below 1024 they show only it; the word stays in
-     the accessibility tree (the visually-hidden recipe, not display: none)
-     so each keeps its name for a screen reader and for voice control, and
-     the title still says what it does. 112px back. Reminders and the
-     running count keep their icon and number, and their word goes the same
-     way ("open", "running"): 721 is where every control is 44px. */
-  #status-reminders > b + span,
-  #status-activity > b + span {
+  #status-reminders > span:nth-child(n + 2),
+  #status-activity > span:nth-child(n + 2) {
     position: absolute;
     width: 1px;
     height: 1px;
@@ -2522,27 +2526,10 @@ p.status {
   }
 }
 
-/* The status bar's Ctrl K chip against the words beside it (INBOX 494).
-   Its glyphs were dropped here too, 0.1em onto the x-height in DejaVu; they
-   follow the label recipe now (INBOX 592, `.ph-lead` beside `.ph`). */
-@media (min-width: 1024px) {
-  #status-bar .status-key {
-    translate: 0 0.07em;
-  }
-}
 @media (max-width: 599.98px) {
-  /* A phone's scarce dimension is height, and two of these five are the two a
-     phone can least use: the keyboard hint needs a keyboard, and the notebook
-     size is on the dashboard's first screen anyway. What survives is what you
-     cannot get at otherwise, the AI's state, what is waiting, what is
-     running. */
   #status-bar {
     padding-inline: var(--space-5);
     gap: var(--space-2);
-  }
-  #status-notes,
-  #status-command {
-    display: none;
   }
 }
 /* --- the status bar on a small phone --------------------------------------
@@ -2599,17 +2586,8 @@ header#top-bar:has(.ai-status-wrap:hover, .ai-status:focus-visible, .ai-status-p
   gap: var(--space-1);
   padding: 2px;
   border-radius: var(--radius-lg);
-  /* A well, not a slab. Every raised surface in the app now carries a lit top
-     edge; a bar of tabs is the opposite kind of thing, a channel the active
-     tab sits *in*, so its edge is shaded along the top and lit along the
-     bottom -- the same light, from the same direction, hitting a recess. That
-     inversion is what makes the raised tab read as raised. The chip recess,
-     not `--field-inset`: dark's 28% black read as a black slab (the owner,
-     2026-12-13, lane WL). */
-  background: var(--chip-bg);
-  box-shadow:
-    inset 0 1px 2px var(--field-inset),
-    inset 0 -1px 0 var(--glass-edge);
+  /* No ground and no edge of its own (DESIGN.md, "Page anatomy" 8: the frame is quieter than the page). It was a well,
+     and a boxed track with an outlined tab in it was as loud as the page's title. */
   /* Scroll rather than wrap when the window is genuinely too narrow.
      min-width:0 is what actually lets a flex item shrink below its content.
      The tabs are still the LAST thing to give up space, everything beside
@@ -2752,6 +2730,7 @@ header#top-bar:has(.ai-status-wrap:hover, .ai-status:focus-visible, .ai-status-p
      pins stays the only place the page inset is set for everyone else. */
   padding-left: var(--page-gutter);
   padding-right: var(--page-gutter);
+  scrollbar-gutter: stable;
   /* The page is the scrolling element, not the window (§36A). `min-height: 0`
      is what lets a flex item shrink below its content and therefore scroll at
      all: without it the item grows to fit and the overflow never engages. */
@@ -2785,7 +2764,75 @@ header#top-bar:has(.ai-status-wrap:hover, .ai-status:focus-visible, .ai-status-p
    the rhythm between them. */
 .tab-page>.card,
 .tab-page>.card.placeholder {
-  margin: 0 0 var(--space-6);
+  margin: 0;
+}
+/* **One frame** (DESIGN.md, "Page anatomy" 3; L-ui-modernisation-6953). Every page's card stands on the same four
+   edges, whatever is in it. Measured with real scrollbars at 1440: three right edges (1418, 1422, 1432) and feet from
+   310 to 855. What scrolls, the page or its part under the sub-tabs, reaches the window's edge and keeps the room of
+   its bar, which stands in the gutter; the card fills what is left. */
+#tab-notes,
+#tab-library {
+  padding-right: var(--page-gutter);
+  scrollbar-gutter: auto;
+}
+#tab-notes .layout > .tab-main,
+.tab-page > .library-view-section,
+#wb-boards-landing {
+  margin-right: calc(-1 * var(--page-gutter));
+  padding-right: var(--page-gutter);
+  scrollbar-gutter: stable;
+}
+/* `--ring-room` on the other sides: the scroller clips a focus ring that stands on its edge. */
+#tab-notes .layout > .tab-main,
+.tab-page > .library-view-section {
+  margin-left: calc(-1 * var(--ring-room));
+  padding-left: var(--ring-room);
+}
+.tab-page > .library-view-section,
+.tab-page > #library-view-whiteboard:not(.wb-fullscreen) {
+  width: calc(100% + var(--ring-room) + var(--page-gutter));
+  max-width: calc(var(--content-max) + var(--ring-room) + var(--page-gutter));
+  margin-block: calc(-1 * var(--ring-room));
+  padding-block: var(--ring-room);
+}
+/* The board's own canvas does not scroll; its gallery does. */
+#library-view-whiteboard {
+  padding-right: var(--page-gutter);
+  scrollbar-gutter: auto;
+}
+#tab-notes .layout > .tab-main {
+  display: flex;
+  flex-direction: column;
+}
+#tab-notes .layout > .tab-main > .card {
+  flex: 1 0 auto;
+}
+#tab-notes .layout > .tab-main > .card,
+.library-view-section > .card,
+#wb-boards-landing > .card {
+  margin-bottom: 0;
+}
+@supports selector(::-webkit-scrollbar) {
+  @media (hover: hover) and (pointer: fine) {
+    .tab-page,
+    #tab-notes .layout > .tab-main,
+    .tab-page > .library-view-section,
+    #wb-boards-landing {
+      /* The bar stands in the gutter, so the padding is what it leaves. */
+      padding-right: max(0px, calc(var(--page-gutter) - var(--space-3)));
+      scrollbar-width: auto;
+      scrollbar-color: auto;
+      &::-webkit-scrollbar {
+        width: min(var(--space-3), var(--page-gutter));
+      }
+      &::-webkit-scrollbar-thumb {
+        border-width: 1px;
+      }
+    }
+    .tab-page:not(#tab-notes, #tab-library) > .tab-placeholder:first-child {
+      right: max(0px, calc(var(--page-gutter) - var(--space-3)));
+    }
+  }
 }
 .layout {
   display: grid;
@@ -3152,13 +3199,8 @@ header#top-bar:has(.ai-status-wrap:hover, .ai-status:focus-visible, .ai-status-p
   gap: var(--space-1);
   margin-right: var(--space-2);
 }
-/* A disabled arrow stays visible rather than vanishing: a control that
-   disappears when it has nothing to do shifts everything beside it, and the
-   status bar reshuffling as you navigate is worse than a dimmed arrow. */
-.status-nav .status-item[disabled] {
-  opacity: 0.35;
-  cursor: default;
-}
+/* A disabled arrow stays, dimmed as Undo and Redo are (`.status-item:disabled`): one that vanished would shift everything
+   beside it as you navigate. */
 /* --- boot splash ------------------------------------------------------------
    The pre-paint theme script above stamps colour/palette before first paint
    so the app never flashes the wrong theme; this closes the same gap for

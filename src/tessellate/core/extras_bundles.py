@@ -60,7 +60,7 @@ BUNDLES: tuple[Bundle, ...] = (
     Bundle(
         id="ai",
         label="AI",
-        about="Search by meaning, and tool calling and models without a separate runner.",
+        about="Search by meaning, plus tools and models that run without a model server.",
         extras=("semantic", "needle", "localllm"),
     ),
     Bundle(

@@ -81,7 +81,7 @@ def java_reason() -> str:
     """Why the extra cannot be installed here, or ""."""
     if java_path():
         return ""
-    return "LanguageTool needs Java 17 or newer, and no java was found on this computer. Install Java, then come back."
+    return "LanguageTool needs Java 17 or newer, and Java was not found on this computer. Install Java, then come back."
 
 #: Only English is checked (`languagetool.check` asks for en-US), so the other
 #: languages' data is not kept: resource folders but for the `common_words.txt`

@@ -564,7 +564,6 @@ function docCompletionExtras(CM, type) {
     docRunExtension(CM),
     docRunWay(type.ext).debug ? docDebugExtension(CM) : [],
     docBracketColours(CM),
-    docMeasureNextFrame.plugin(CM),
     ["html", "xml", "js"].includes(type.ext) ? docTagLink(CM, DOC_EMMET_SYNTAX[type.ext]) : [],
     docGhostPlugin(CM),
     //: documents-ide.js: the minimap, the merge view, Ctrl+Shift+M.
@@ -1177,7 +1176,7 @@ function docCodeProblemMessage(problem) {
         : `Nothing is open for this ${q(problem.ch)} to close`;
     case "string": return "This string is never closed";
     case "comment": return "This comment is never closed";
-    default: return "This does not parse";
+    default: return "This cannot be read as code";
   }
 }
 
@@ -1677,7 +1676,7 @@ function docOpenCodeFixes() {
       label: "ph:info No quick fix at the caret",
       title: "F8 goes to the next problem",
       disabled: true,
-      run: () => toast("Nothing to fix at the caret. F8 goes to the next problem."),
+      run: () => toast("Nothing to fix at the cursor. F8 goes to the next problem."),
     });
   }
   items.push({

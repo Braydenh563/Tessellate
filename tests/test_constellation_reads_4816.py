@@ -40,7 +40,7 @@ out.dust = Object.fromEntries(clusters.map((c) => [c.name, c.dust]));
     assert 126 < out["dust"]["Most"] <= 300, "a haze, not nine thousand points"
 
 
-def test_no_star_its_drift_or_its_rays_cross_the_name_and_crowded_stars_are_small():
+def test_no_star_its_drift_or_its_ring_crosses_the_name_and_crowded_stars_are_small():
     out = _run(
         """
 const { layout } = dashArtStill.sky;
@@ -49,7 +49,8 @@ const g = groups.map((x) => ({ ...x, hue: 10, notes: written.filter((n) => n.cat
 out.low = 0; out.big = {}; out.reach = {};
 for (const [name, w] of [["wide", 1200], ["phone", 336]]) for (let i = 0; i < 20; i++) {
   const { clusters, stars } = layout(g, w, 280, i); const of = Object.fromEntries(clusters.map((c) => [c.name, c]));
-  for (const s of stars) { const c = of[s.cat]; if (s.baseY > c.y) out.low = Math.max(out.low, s.baseY + s.amp + (s.fresh ? s.ray : s.size / 2) - (c.y + c.ry + 6)); }
+  for (const s of stars) { const c = of[s.cat];
+    if (s.baseY > c.y) out.low = Math.max(out.low, s.baseY + s.amp + s.size / 2 + (s.fresh ? 2.5 : 0) - (c.y + c.ry + 6)); }
   out.big[name] = Math.max(out.big[name] || 0, ...stars.map((s) => s.size)); out.reach[name] = Math.max(out.reach[name] || 0, ...stars.map((s) => s.size * s.halo));
 }
 """

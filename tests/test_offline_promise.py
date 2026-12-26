@@ -204,5 +204,5 @@ def test_the_lock_card_and_the_welcome_card_agree_on_what_goes_online():
     assert "nothing goes online unless you turn it on later" not in lock
     #: One list on both cards (audit c3, 1222: the welcome left model downloads out).
     for card in (lock, welcome):
-        assert "Only model downloads, web search and the update check use the internet." in card
+        assert "It goes online only when you ask: downloads, web search, update checks." in card
     assert "Web search and the update check stay off until you turn them on." in welcome
