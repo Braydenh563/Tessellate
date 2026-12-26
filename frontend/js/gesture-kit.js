@@ -456,6 +456,10 @@
       recorder.stop(); // second press = stop → transcribe
       return;
     }
+    if (typeof MediaRecorder === "undefined") {
+      toast("This browser cannot record audio.", "info");
+      return;
+    }
     if (voiceStatus === null) {
       voiceStatus = await apiJson("/voice/status").catch(() => ({ available: false }));
     }

@@ -14,3 +14,4 @@ claude/w-ownerspots-1226 8550
 claude/w-onebox-1226 7910
 claude/w-layers-1226 7860
 claude/w-predictions2-1226 8550
+claude/w-devicerows-1226 7840

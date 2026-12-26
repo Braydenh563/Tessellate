@@ -96,6 +96,8 @@
     const here = status?.reset_here !== false;
     $("lock-forgot-card").classList.remove("hidden");
     $("lock-forgot-remote").classList.toggle("hidden", here);
+    //: Focus lands on Close, so the card itself says why there is nothing to type (L-world-class-984).
+    if (!here) $("lock-forgot-card").setAttribute("aria-describedby", "lock-forgot-remote");
     $("lock-forgot-paths").classList.toggle("hidden", !here);
     $("lock-reset-submit").disabled = true;
     $("lock-reset-where").classList.add("hidden");

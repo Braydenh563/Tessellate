@@ -16,6 +16,12 @@
   vertical-align: -0.15em;
 }
 
+/* A sheet's title that does not fit takes a second line: at 320 px "Calculator
+   and equations" was cut (L-chat-885: 214 px of words in 201). */
+.dialog-head .dialog-head-title.sheet-title {
+  white-space: normal;
+}
+
 /* --- The glyph tab row ---------------------------------------------------
    `.tabs-line.popup-kinds` (05-sidebars-themes.css) with a glyph before the
    word and a count after it. A page's second-level strip stays words only. */

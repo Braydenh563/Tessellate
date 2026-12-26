@@ -155,6 +155,10 @@
    container, and `text-align: right` sat here doing nothing while the label
    rendered on the left. Kept as a pointer rather than deleted silently: the
    wrong property looks so obviously correct that it is worth naming once. */
+/* The person's words lay each line out by its own first letter (L-chat-883, L-general-479). */
+textarea, input:not([type]), input[type="text"], input[type="search"], .msg-body, .msg-body :is(p, li, h1, h2, h3, h4, blockquote, td, th),
+.conv-name, .chat-title, .said, .notes-rail-subject { unicode-bidi: plaintext; }
+
 .msg-body {
   white-space: pre-wrap;
 }
@@ -663,7 +667,7 @@ details.tool-chip > summary {
 /* Its own affordance, since the native marker is removed above, without one
    there is nothing to say the chip can be opened at all. */
 details.tool-chip > summary::after {
-  content: "\e13a"; /* ph-caret-right */
+  content: "\e13a"; content: "\e13a" / ""; /* ph-caret-right */
   font-family: Phosphor, sans-serif;
   font-style: normal;
   font-weight: normal;
@@ -905,7 +909,7 @@ details.tool-chip[open] > .tool-chip-body {
   content: " …";
 }
 .plan-step-done::after {
-  content: "\e182"; /* ph-check */
+  content: "\e182"; content: "\e182" / ""; /* ph-check */
   margin-left: 0.35em;
   font-family: Phosphor, sans-serif;
   font-style: normal;
@@ -917,7 +921,7 @@ details.tool-chip[open] > .tool-chip-body {
   color: var(--error);
 }
 .plan-step-failed::after {
-  content: "\e4f6"; /* ph-x */
+  content: "\e4f6"; content: "\e4f6" / ""; /* ph-x */
   margin-left: 0.35em;
   font-family: Phosphor, sans-serif;
   font-style: normal;
@@ -931,7 +935,7 @@ details.tool-chip[open] > .tool-chip-body {
   color: var(--warn);
 }
 .plan-step-stalled::after {
-  content: "\e39e"; /* ph-pause */
+  content: "\e39e"; content: "\e39e" / ""; /* ph-pause */
   margin-left: 0.35em;
   font-family: Phosphor, sans-serif;
   font-style: normal;
@@ -944,7 +948,7 @@ details.tool-chip[open] > .tool-chip-body {
   opacity: 0.65;
 }
 .plan-step-earlier::after {
-  content: "\e182"; /* ph-check */
+  content: "\e182"; content: "\e182" / ""; /* ph-check */
   margin-left: 0.35em;
   font-family: Phosphor, sans-serif;
   font-style: normal;
@@ -3839,7 +3843,7 @@ details[open] > .fold-summary {
 .task-log > summary:not(.icon-only):not(.icon-button)::before,
 .chat-sources > .chat-sources-summary::before,
 .fold-summary::after {
-  content: "\e136"; /* ph-caret-down, as `.contents-caret` */
+  content: "\e136"; content: "\e136" / ""; /* ph-caret-down, as `.contents-caret` */
   display: inline-block;
   flex: none;
   width: auto;
@@ -4194,7 +4198,7 @@ details[open] > .fold-summary::after {
    same and moves nothing. `line-height: 1` because the glyph's own line box
    is what pushed it off centre. */
 .chat-title::after {
-  content: "\e3b4"; /* ph-pencil-simple */
+  content: "\e3b4"; content: "\e3b4" / ""; /* ph-pencil-simple */
   font-family: Phosphor, sans-serif;
   font-style: normal;
   font-weight: normal;
