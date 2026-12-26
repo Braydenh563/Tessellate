@@ -16,9 +16,9 @@ from __future__ import annotations
 import re
 from datetime import date, timedelta
 
+from tessellate.core import task_line
 from tessellate.ai import composer, composer_body, composer_done, composer_named_days, composer_opening, composer_versus, filed_name, note_recency, realise, recognise, recognise_questions, utilities
 from tessellate.ai.composer_metadata import is_metadata
-from tessellate.core import task_line
 from tessellate.core.calendar_words import WEEKDAY_ALT_LOWER
 from tessellate.core.lazyre import lazy_compile
 from tessellate.ai.realise import numbered

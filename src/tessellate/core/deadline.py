@@ -99,7 +99,7 @@ def ran_out() -> float | None:
 def background() -> Iterator[Deadline]:
     """Run one background model call: alone, after any interactive one, and cut
     (its stop flag set, so `provider_http` closes the socket) when one begins."""
-    stop = current() or Deadline()
+    stop = current() or Deadline()  # `ran_out` and `heard` are asked of whatever flag is bound
     job = activity.current_stop_event()
     with model_gate.alone(stop, () if job is None else (job,)):
         token = _current.set(stop)
