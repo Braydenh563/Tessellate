@@ -115,6 +115,7 @@ with its owner named in the entry.
     names shown, the technical name in the tooltip, one switch in Settings to swap them; L-general-8600, hub B.) "Keep going I'm still
     at gym so impress me"
    14:30Z: "Just got back from gym! What's the update?" (answered) and "have you been running free roam agents?? do you wanna run some sessions yourself?" (yes: the central hub runs its own free roam cloud sessions too, Sonnet and Opus in turn, beside the two hubs' ones; the next freed slots after the two design sessions are theirs).
+   14:40Z: "opus free roam as well??" (yes: one ran already, a second one of the central hub's own started, w-roam-opus2).
 1998. **The owner's order for the end of the work** (2026-12-26 ~09:48Z, then "take these words to heart"), word for word:
     "make sure nothing Ive said has been missed. after everything is closed. I want the absolute ultimate improvement and cleanup,
     and refinement, and optimisation and polish of the app that it has ever seen. I need you to go full sicko mode. Impress me. even
