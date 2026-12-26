@@ -262,6 +262,7 @@ MORE_TOPICS: list[dict] = [
             "- Dark mode palette gives dark mode its own.\n"
             "- Build a scheme makes your own palette, Yours, from a colour, a picture or words (rainy library).\n"
             "- Hint, Tinted or Deep is how much of it the page carries.\n"
+            "- Page material adds a faint texture.\n"
             "- Mix palette, accent and density picks those three at random, with Undo.\n"
             "- {keys:toggleTheme} switches light and dark from anywhere.\n"
             "## Type and layout\n- The app's text size: Settings, Appearance, Text & layout, Text size. A document has its own.\n- Font: System, Serif, Literata, Mono, Arial, Readable, Lexend or OpenDyslexic.\n"

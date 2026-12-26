@@ -525,6 +525,7 @@
     window.valueField?.refresh();
     $("accent-custom").value = prefs.get("accent-custom", null) || "#4664f0";
     $("page-bg-custom").value = prefs.get("page-bg", null) || "#f5f7fb";
+    $("page-material").value = appearancePref("page-material");
     $("custom-css").value = prefs.get("custom-css", null) || "";
     renderPaletteGrid();
     renderDarkPalette();
@@ -639,7 +640,7 @@
   //: the reader unticks. The screensaver goes through its own reset, and the bar's slots and clock are the notebook's.
   const RESET_KEYS = {
     themes: () => ["themePreset"],
-    colour: () => ["palette", "palette-dark", "palette-own", "theme", "accent", "accent-custom", "accent-tabs", "page-bg"],
+    colour: () => ["palette", "palette-dark", "palette-own", "theme", "accent", "accent-custom", "accent-tabs", "page-bg", "page-material"],
     type: () => ["fontsize", "font", "note-font", "code-font", "density", "read-leading", "read-measure", "radius", "zoom"],
     glass: () => ["glass", "glass-blur", "glass-opacity", "glass-sheen", "glass-sheen-strength", "glass-controls"],
     effects: () => ["perf", "motion", "ui-motion", "reply-motion", "progress-motion", "contrast", "page-wash"],

@@ -149,6 +149,7 @@
     { key: "glass", id: "glass-toggle", on: "on", off: "off" },
     { key: "glass-controls", id: "glass-controls-toggle", on: "on", off: "off" },
     { key: "page-wash", id: "page-wash-toggle", on: "on", off: "off" },
+    { key: "page-material", id: "page-material" },
     //: One dial over two keys: 0 is the sheen off, which is how it starts.
     { key: "glass-sheen-strength", id: "glass-sheen-strength", ui: "0", by: "glass-sheen" },
     { key: "glass-blur", id: "glass-blur" },

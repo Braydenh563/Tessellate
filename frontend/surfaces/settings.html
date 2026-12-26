@@ -2071,6 +2071,21 @@
                 </div>
               </div>
 
+              <div class="setting-row" id="page-material-row">
+                <div class="setting-label" data-synonyms="texture paper grain linen cloth fabric dots grid contours lines pattern background">
+                  <span>Page material</span>
+                  <small class="muted">A faint texture over the page and its cards. Off while background art is on.</small>
+                </div>
+                <select id="page-material" class="small-select setting-control" aria-label="Page material">
+                  <option value="none">None</option>
+                  <option value="grain" data-menu-class="material-grain">Grain</option>
+                  <option value="linen" data-menu-class="material-linen">Linen</option>
+                  <option value="dots" data-menu-class="material-dots">Dots</option>
+                  <option value="grid" data-menu-class="material-grid">Grid</option>
+                  <option value="contours" data-menu-class="material-contours">Contours</option>
+                </select>
+              </div>
+
               <!-- Build a whole colour scheme from one colour. Picking an
                    accent is easy; picking a background that goes with it is
                    the part people give up on, so the relationships are done

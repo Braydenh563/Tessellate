@@ -73,6 +73,12 @@ MOTION.query.addEventListener?.("change", () => {
 const LOOK = {
   sheet: null,
   text: null,
+  //: Page material's rule as last worn, laid before the first paint (look-reach.js writes it, then empties this sheet).
+  lay(css) {
+    if (!css) return;
+    (LOOK.cloth = new CSSStyleSheet()).replaceSync(css);
+    document.adoptedStyleSheets = [...document.adoptedStyleSheets, LOOK.cloth];
+  },
   //: The flat looks' themes, spread into the table below.
   themes: {
     fjord: { palette: "fjord", glass: "off", radius: "10" },
@@ -202,6 +208,7 @@ const LOOK = {
   _r.dataset.pageWash = pref("page-wash", "on");
   const palette = () => (_r.dataset.mode === "dark" && pref("palette-dark", "")) || pref("palette", "default");
   LOOK.wear(palette(), pref("lookCss", ""));
+  LOOK.lay(pref("materialCss", ""));
   const accent = pref("accent", "indigo");
   if (accent && accent !== "indigo") _r.dataset.accent = accent;
   //: The opening's hue (settings.js `applyEffectiveAccent`): a picked accent has no rule of its own to paint from yet.

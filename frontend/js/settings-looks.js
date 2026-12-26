@@ -86,6 +86,7 @@
       "glass-sheen": onOff,
       "glass-controls": onOff,
       "page-wash": onOff,
+      "page-material": oneOf(["none", "grain", "linen", "dots", "grid", "contours"]),
       "glass-sheen-strength": whole(0, 100),
       "bg-style": oneOf(BG_ART_STYLES),
       "bg-motion": oneOf(["auto", "moving", "still"]),
