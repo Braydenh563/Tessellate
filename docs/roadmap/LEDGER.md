@@ -16,8 +16,8 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | ui-modernisation | 0 | 40 | 0 | 0 | 10 | 40 |
 | timeline | 0 | 3 | 0 | 0 | 1 | 3 |
 | world-class | 0 | 40 | 0 | 0 | 9 | 40 |
-| general | 0 | 101 | 1 | 0 | 18 | 102 |
-| all | 0 | 247 | 4 | 1 | 67 | 251 |
+| general | 0 | 102 | 1 | 0 | 18 | 103 |
+| all | 0 | 248 | 4 | 1 | 67 | 252 |
 
 ## Dispatch
 
@@ -215,6 +215,7 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-general-7352** `general` open, S: "Remind me" on a note writes its words, not its Markdown ("# Sourdough logLoaf 6"). From lost branch check 2026-12-26 (hub 15). Evidence: audit b1; entry-card.js:160 slices the raw text, graph-popup-more.js:546 the same
 - [ ] **L-general-7353** `general` open, M: The 1222 audits' findings are each matched to a row, a fix or a reason by reading, not by word overlap. From lost branch check 2026-12-26 (hub 15). Evidence: 548 findings on nine claude/audit-*-1222 branches; about 60 read by hand, two were lost ("Remind me" and "the Console cannot see the open file before a run", an idea)
 - [ ] **L-general-8500** `general` open, M: Importing the same document twice says it is already here and offers to open it (warn, do not block). From roam-sonnet4 2026-12-26. Evidence: routes_documents.py import_document: importing butts.md twice made documents 2 and 3, identical, nothing said
+- [ ] **L-general-8501** `general` open, M: Calendar import: read Outlook's Windows zone names, and skipped or moved occurrences of a series. From roam-sonnet4 2026-12-26. Evidence: core/ics_import.py _when: an Outlook TZID like 'Eastern Standard Time' falls back to the reader's zone; _apply_when ignores EXDATE and RECURRENCE-ID, so a cancelled or moved occurrence still rings
 
 ## Owner calls
 
