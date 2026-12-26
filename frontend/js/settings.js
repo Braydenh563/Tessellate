@@ -305,7 +305,7 @@ async function openSettingsModal(section = "general", scrollToId = null) {
   //: at its build for the rest (settings-controls.js; L675: reading it here built About, Data and Appearance).
   openSettingsModal.refresh();
   //: The setting search's results, each long section's index and the model
-  //: cards arrive with the first open (app.js `LAZY_MODULES.settingsUi`);
+  //: cards arrive with the first open (lazy-entries.js `LAZY_MODULES.settingsUi`);
   //: every call into them is behind a `typeof` guard.
   await ensureModule("settingsUi");
   //: The search rows are read in idle slots from here, so the first key finds them (settings-find.js).
@@ -1357,6 +1357,8 @@ function applyAppearance() {
   root.style.setProperty("--glass-opacity", Number(appearancePref("glass-opacity")) / 100);
   //: Glass this clear leaves words straight on the picture: they get a soft edge (00-tokens-shell.css).
   root.dataset.glassClear = root.dataset.glass === "on" && Number(appearancePref("glass-opacity")) <= 30 ? "on" : "off";
+  //: Much blur on a thinned pane is ground glass, which the dark draws paler (glass-bars-lazy.css).
+  root.dataset.glassFrost = Number(appearancePref("glass-blur")) >= 16 && Number(appearancePref("glass-opacity")) < 90 ? "on" : "off";
   applyZoomVar();
   root.style.setProperty("--border-style", appearancePref("border-style", "solid"));
   // Belt and braces over the two fixes above. A custom property will happily

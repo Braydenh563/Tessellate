@@ -105,11 +105,7 @@ def _later(start: date, n: int, unit: str) -> date:
 
 
 #: "2 weeks after Friday", "a month, starting in June": the length runs from the day named, not from the writing.
-_FROM = _rx(r"\b(?:after|from|starting(?: on| in)?)\b(?P<rest>[^,.;]+)")
-
-
-#: "2 weeks after Friday", "a month, starting in June": the length runs from the day named, not from the writing.
-_FROM = _rx(r"\b(?:after|from|starting)\b(?P<rest>[^,.;]+)")
+_FROM = _rx(r"\b(?:after|from|starting(?: on)?)\b(?P<rest>[^,.;]+)")
 
 
 def when(sentence: str, written: datetime) -> date | None:

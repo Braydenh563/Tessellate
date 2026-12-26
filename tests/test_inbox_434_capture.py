@@ -113,3 +113,12 @@ def test_the_same_note_sent_twice_by_the_outbox_is_saved_once(client):
     assert again["id"] == first["id"]
     other = client.post("/entries", json={**body, "client_key": "k-434-b"}).json()
     assert other["id"] != first["id"]
+
+
+def test_the_first_send_of_a_capture_is_already_named():
+    """L-world-class-960: a server killed after its commit and before its answer left the note twice (2 of 6 kills),
+    because the key was only made when the words went to the outbox. Source text: the kill itself is a browser's run."""
+    capture = (JS / "capture-save.js").read_text(encoding="utf-8")
+    payloads = [line for line in capture.splitlines() if line.strip().startswith("const payload = {")]
+    assert len(payloads) == 2
+    assert all("client_key: `n${Math.random()}`" in line for line in payloads)

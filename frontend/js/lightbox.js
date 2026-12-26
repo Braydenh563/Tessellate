@@ -36,7 +36,7 @@ function captionCredit(model, short = (name) => name) {
 }
 
 // `openLightbox`, the viewer itself, is in lightbox-view.js and loads on the
-// first open (app.js, `LAZY_MODULES.lightbox`); see that file's header.
+// first open (lazy-entries.js, `LAZY_MODULES.lightbox`); see that file's header.
 
 // A small kebab (⋯) near whatever the user just selected, anywhere in the
 // app's actual content: a document, the graph, a web search result, a chat

@@ -174,6 +174,33 @@ def notes(session: Session, pattern: str | None, limit: int) -> list:
     ).all()
 
 
+#: A note tagged `meeting`: what the Library's Meetings chip and the Notes rail both count.
+MEETING_NOTE = (*LIVE_NOTE, Entry.is_board == False, Entry.is_private == False, Entry.tags.contains('"meeting"'))  # noqa: E712
+
+
+def _private_meetings(session: Session) -> list[int]:
+    """The private meeting notes, for while the vault is open: their tags are sealed, so the database cannot match them."""
+    rows = session.execute(select(Entry.id, Entry.tags).where(*LIVE_NOTE, Entry.is_board == False, Entry.is_private == True))  # noqa: E712
+    return [entry_id for entry_id, tags in rows if '"meeting"' in (tags or "")]
+
+
+def meeting_notes(session: Session, limit: int, *, private: bool) -> list:
+    """`(entry, category name)` of the newest meeting notes, however old; the private ones only while they are open."""
+    which = or_(and_(*MEETING_NOTE), Entry.id.in_(_private_meetings(session))) if private else and_(*MEETING_NOTE)
+    return session.execute(
+        select(Entry, Category.name)
+        .outerjoin(Category, Entry.category_id == Category.id)
+        .where(which)
+        .order_by(Entry.created_at.desc())
+        .limit(limit)
+    ).all()
+
+
+def meeting_total(session: Session, *, private: bool) -> int:
+    public = session.scalar(select(func.count(Entry.id)).where(*MEETING_NOTE)) or 0
+    return public + (len(_private_meetings(session)) if private else 0)
+
+
 def notes_with_marks(session: Session, limit: int) -> list[Entry]:
     """Live, public notes whose text holds a `==mark==`, newest first."""
     return session.execute(

@@ -543,7 +543,7 @@ function graphPopupActionList(entry) {
       run: async () => {
         if (!(await closeGraphPopup())) return;
         await switchTab("reminders"); revealReminderMore();
-        $("reminder-text").value = `Follow up: ${noteNamePlain(entry.content, 60)}`;
+        $("reminder-text").value = noteNamePlain.followUp(entry);
         setDue(defaultDueValue()); // keeps the visible date/time fields in step
         $("reminder-text").focus();
       },
@@ -612,7 +612,6 @@ function renderGraphPopupActions(entry) {
     const b = smallButton(`ph:${a.icon} ${a.short || a.word}`, a.title, (event) => a.run(event), !a.primary);
     b.dataset.action = a.key;
     if (a.description) b.setAttribute("aria-description", a.description);
-    if (a.primary) b.classList.add("graph-popup-tool-primary");
     if (a.pressed != null) b.setAttribute("aria-pressed", String(a.pressed));
     row.appendChild(b);
   }

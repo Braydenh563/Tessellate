@@ -33,6 +33,8 @@ THREAD_SITES = {
     #: never imports the app), so core/jobs.py's pool does not exist there: its
     #: one thread watches stdin so it exits when the app does (INBOX 1777).
     "ai/captions_helper.py": 1,
+    #: The built-in model's helper, the same kind of child process with the same one thread (L-chat-8450).
+    "ai/llama_helper.py": 1,
     #: 3 since INBOX 1502: the pool, the durable leases' heartbeat, and `jobs.thread`,
     #: the one place this is the design. Every other module starts its thread there (L567).
     "core/jobs.py": 3,

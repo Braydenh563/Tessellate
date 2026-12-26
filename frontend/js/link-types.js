@@ -1,7 +1,7 @@
 // link-types.js: kinds of link, with the name each has from its other end
 // (GRAPH_PLAN KG3, INBOX 528).
 //
-// Lazy, in the suggestions inbox's bundle (app.js, `LAZY_MODULES.inbox`):
+// Lazy, in the suggestions inbox's bundle (lazy-entries.js, `LAZY_MODULES.inbox`):
 // `openLinkTypeSheet(entryId, link)` from a link's ⋯ (Kind and properties),
 // `openRelationTypesSheet()` from the command palette (the kinds a person
 // added: rename, the other end's name, delete). The six built-ins are the

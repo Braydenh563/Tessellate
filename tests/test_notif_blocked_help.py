@@ -78,7 +78,7 @@ function el(tag, extra = {{}}) {{
 }}
 function line(mine) {{
   const parts = {{ ".notif-say": el("span"), ".notif-allow": el("button"), ".notif-how": el("button"), ".notif-system": el("button") }};
-  return el("div", {{ hidden: true, parts, querySelector: (s) => s === "#notif-x" ? (mine ? {{}} : null) : parts[s] }});
+  return el("div", {{ hidden: true, parts, checkVisibility() {{ return !this.hidden; }}, querySelector: (s) => s === "#notif-x" ? (mine ? {{}} : null) : parts[s] }});
 }}
 const lines = [line(true), line(false)];
 const steps = el("div");

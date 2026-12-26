@@ -71,12 +71,14 @@ def test_options_and_scope_are_one_menu_whose_rows_say_their_state():
 
 
 def test_opening_replace_never_changes_the_room_above_the_text():
-    """Measured at 1440, 2026-12-22: each round trip moved the page 38px, since the room was the panel's height as it stood. It is
-    the height with the Replace row now, set when the panel opens or the pane changes size, and the page keeps its place."""
+    """Measured at 1440, 2026-12-22: each round trip moved the page 38px, since the room was the panel's height as it stood. A narrow
+    pane's room is the height with the Replace row, set when the panel opens or the pane changes size, and the page keeps its place;
+    a wide pane has none (2026-12-26, test_doc_find_moves_nothing_1226)."""
     body = _panel()
     toggle = body[body.index("const showReplace = ") : body.index('chevron.addEventListener("click"')]
     assert "clear()" not in toggle and "--doc-find-clear" not in toggle
-    room = body[body.index("const clear = ") : body.index("const showReplace = ")]
+    start = LOAD.index("function docFindRoom(")
+    room = LOAD[start : LOAD.index("\n  }\n", start)]
     assert "replace.hidden = acts.hidden = false;" in room
     assert "view.scrollDOM.scrollTop += moved" in room
 

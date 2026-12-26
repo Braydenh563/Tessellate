@@ -25,6 +25,5 @@ def test_the_reminder_from_an_answer_is_in_plain_words():
 
 def test_the_reminder_from_a_note_is_named_the_same_way():
     """The card's and the map popup's Remind me fill the box inside long surface functions: their lines are read."""
-    js = _js_run.JS
-    assert "`Follow up: ${noteNamePlain(entry.content, 40)}`" in (js / "entry-card.js").read_text(encoding="utf-8")
-    assert "`Follow up: ${noteNamePlain(entry.content, 60)}`" in (js / "graph-popup-more.js").read_text(encoding="utf-8")
+    for name in ("entry-card.js", "graph-popup-more.js"):
+        assert "noteNamePlain.followUp(entry)" in (_js_run.JS / name).read_text(encoding="utf-8"), name
