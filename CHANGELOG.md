@@ -10,6 +10,7 @@ below). Versioning is `0.x` while the app stabilises.
 - Links: where several notes start with the same words, a `[[link]]` is stored for the one a click opens (pinned, then newest), not the oldest.
 ## [Unreleased]
 
+- Reminders search puts a slip right ("pasport" finds "Renew passport") and says what it searched for.
 - Timeline on a phone: a filtered or partial count reads "17 of 18" rather than "17 of 18 ...".
 - Writing: typing a marker over one that Enter already made no longer doubles it (`- [ ] - [ ] adapter` is `- [ ] adapter`), for tasks and numbered lists; "# Trip plan" as a document title becomes "Trip plan".
 - Find anything marks the corrected word after a typo ("dentsit" lights up "dentist").

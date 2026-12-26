@@ -990,10 +990,14 @@ async function loadReminders() {
   const wantDone = reminderFilter !== "open";
   //: Search (L-timeline-1723): the open list is already here, so it narrows in the page; the
   //: done list pages on the server, so it asks with `q` and its total counts the matches.
-  const q = ($("reminder-search")?.value || "").trim();
+  const typed = ($("reminder-search")?.value || "").trim();
+  const open = openReminders(0);
+  //: A slip in the box ("pasport") is read as the word an open reminder has.
+  const q = typed && await open.then((rows) => loadReminders.spelled(typed, rows)).catch(() => typed);
+  if (token !== remindersDone.token) return;
   remindersDone.q = q ? `&q=${encodeURIComponent(q)}` : "";
   const [openRows, donePage] = await Promise.all([
-    openReminders(0).then((rows) => (q ? rows.filter((r) => loadReminders.matches(r, q)) : rows)).catch(() => null),
+    open.then((rows) => (q ? rows.filter((r) => loadReminders.matches(r, q)) : rows)).catch(() => null),
     api(`/reminders?only_done=true&limit=${wantDone ? remindersDone.page : `${REMINDERS_SHORT}&newest=true`}${remindersDone.q}`)
       .then(async (r) => ({ rows: await r.json(), total: Number(r.headers.get("X-Total-Count")) || 0, cursor: r.headers.get("X-Next-Cursor") }))
       .catch(() => null),
@@ -1018,6 +1022,7 @@ async function loadReminders() {
   $("reminder-clear-done").classList.toggle("hidden", !donePage.total || !wantDone); // with the done rows it clears
 
   const groups = loadReminders.group(reminders);
+  if (q !== typed && reminders.length) groupsBox.append(Object.assign(document.createElement("p"), { className: "muted", textContent: `Showing results for “${q}”.` }));
 
   // Nothing in this filter, but reminders do exist elsewhere.
   if ((everything || q) && !reminders.length) {
@@ -1109,9 +1114,18 @@ function reminderFocusBack(box, held, add = "reminder-magic") {
 }
 
 //: The same words as the server's `matches`: every word somewhere in the reminder.
+loadReminders.words = (r) => [r.text, r.description, r.location, ...(r.people || []), r.target_title].filter(Boolean).join(" ").toLowerCase();
 loadReminders.matches = function (r, q) {
-  const hay = [r.text, r.description, r.location, ...(r.people || []), r.target_title].filter(Boolean).join(" ").toLowerCase();
+  const hay = loadReminders.words(r);
   return q.toLowerCase().split(/\s+/).filter(Boolean).every((word) => hay.includes(word));
+};
+//: `q`, or `q` with its slips put right when it finds nothing as typed and the
+//: corrected words do (meaning.js's one rule for a typo).
+loadReminders.spelled = async function (q, rows) {
+  if (rows.some((r) => loadReminders.matches(r, q)) || !(await lazyScript("/js/meaning.js"))) return q;
+  const vocab = new Set(rows.flatMap((r) => meaningWords(loadReminders.words(r))));
+  const fixed = meaningWords(q).map((word) => meaningFold(word, vocab) || word).join(" ");
+  return rows.some((r) => loadReminders.matches(r, fixed)) ? fixed : q;
 };
 
 // A count of due-or-overdue reminders on the Reminders tab button, so you

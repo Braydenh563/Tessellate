@@ -301,5 +301,5 @@
     });
   }
 
-  Object.assign(window, { meaningAlts, meaningAsk, meaningCloseness, meaningHolds, meaningMissing, meaningNamed, meaningNear, meaningWords });
+  Object.assign(window, { meaningAlts, meaningAsk, meaningCloseness, meaningFold, meaningHolds, meaningMissing, meaningNamed, meaningNear, meaningWords });
 })();
