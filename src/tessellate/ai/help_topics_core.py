@@ -182,7 +182,7 @@ HELP_TOPICS: list[dict] = [
         "keywords": ("reminder", "due date", "snooze", "recur", "recurring", "early alert", "meeting prep", "brief"),
         "body": (
             "Reminders groups items into Overdue, Today, Tomorrow, Next 7 days, Later and Done.\n"
-            "## Add one\n- Add a reminder on the Reminders tab: type plain words in the box (New reminder when narrow) and press Add.\n"
+            "## Add one\n- Add a reminder on the Reminders tab: type plain words in the box (New reminder goes there) and press Add.\n"
             "- “probably around 7pm” reads as the time; “when I get home” is left off.\n- Chips under it show how it was read. A chip's pencil edits it, and a dashed chip adds a missing one. More options has every field.\n"
             "- Quick set adds your usual times.\n- An unclear or past time, or a repeat that ends, is asked about.\n- A day with no time is set at your usual hour, else 9:00. The row says Time assumed; press it to change.\n"
             "## Several, or no date\n- \"next friday\" works.\n- \"Call mum tomorrow at 9 and pay rent on Friday at 5pm\" sets two.\n"
@@ -197,7 +197,7 @@ HELP_TOPICS: list[dict] = [
             "- Repeats: \"every weekday\", \"every Monday and Thursday\", \"the last Friday\", \"for 4 weeks\", \"until 1 March\".\n"
             "## Notifications\n- Notifications fire on the minute while a tab is open, with Done and Snooze on them.\n"
             "- The desktop app notifies when closed.\n"
-            "- If notifications are off, the list and Settings, General have Allow or the steps. Quiet hours are there too.\n"
+            "- If notifications are off, the list says so once; Settings, General has Allow. Quiet hours are there too.\n"
             "- A due reminder still chimes. The x hides the “notifications are off” line on this device."
         ),
         "badge": {"label": "Reminders", "tab": "reminders"},
@@ -219,6 +219,7 @@ HELP_TOPICS: list[dict] = [
             "## The greeting\n- A plain hello comes in your persona's voice, with one true line only when there is one.\n"
             "- That line is an overdue reminder, what is due today, a checklist left open or a milestone.\n"
             "- A line composed from your notes says what you wrote today or last, worded differently now and then.\n"
+            "- \"N notes to sort\" counts the notes with no category; press it to open Tidy and file them.\n"
             "- It also shows a pattern your notes show, such as a subject you keep writing about. Tidy lists them.\n"
             "## Widgets\n- Widgets include reminders, recent notes, stats, your streak, Most opened this month and Filings to check; Today lists what is overdue or due, tasks included, with ticks.\n"
             "- Cards due is there too, off until you add it.\n"
@@ -299,7 +300,7 @@ HELP_TOPICS: list[dict] = [
             "## The status bar\n- The status bar counts characters, words, lines and reading time. An emoji is one character.\n"
             "- A code file shows lines, characters and language instead. Past 200 lines, the cursor's place adds how far through you are.\n"
             "- The type button lists file types; Markdown is rich text, a .mmd diagram opens beside its picture (Library, Diagrams).\n"
-            "- Code files show line numbers in a monospace face, and Tab and Shift+Tab indent.\n"
+            "- Line numbers (on for code): right-click the left edge, the ⋯ menu or {keys:palette}. Tab and Shift+Tab indent.\n"
             "- The status bar shows the indent (Spaces: 4 or Tabs). Press it to change it for that document, or detect it from the file."
         ),
         "badge": {"label": "Library", "tab": "library"},
@@ -500,7 +501,7 @@ HELP_TOPICS: list[dict] = [
             "## Buttons\n- Find anything, back, forward, undo and redo are always there. Right-click back or forward for where you have been.\n"
             "- The ⋯ holds Commands ({keys:palette}), the agent, the Guide, your note count, the tray, other devices ({keys:lanPanel}) and Navigation history.\n"
             "- One with news comes out beside the ⋯: the agent working or asking you something, cards in the tray, a device using the app.\n"
-            "- In Navigation history, X or Delete removes a row and Clear this list keeps where you are.\n"
+            "- In Recent places, X or Delete removes a row and Clear this list keeps where you are.\n"
             "## Badges and choosing\n- The offline and power-saver badges and the running-job slot appear only when there is something to say.\n"
             "- Hover or press a badge, or Tab to it and press Enter, to read what it means.\n"
             "- Settings, Appearance, Status bar chooses which of the rest to show."
@@ -1019,15 +1020,20 @@ HELP_TOPICS: list[dict] = [
             "name this version",
             "compare versions",
             "side by side",
+            "when was this written",
+            "when did i write",
+            "dates in the text",
         ),
         "body": (
             "Documents keep a history.\n"
             "## Versions\n- The ... menu, History, lists every version, newest first, with who changed it: you, an AI edit or a restore.\n"
             "- Each shows how many words it gained or lost, and its opening.\n"
-            "- Name this version keeps the text under a name. Named shows only those, and a row's ... menu renames one.\n"
+            "- Name this version keeps the text under a name. Named shows only those, and a row's ... menu renames one or opens that day on the calendar.\n"
             "- \"Changes\" shows a version side by side with the one after it on a wide window.\n"
             "- \"View\" reads an old version without changing anything.\n"
             "- \"Restore\" puts it back at once and keeps the replaced one. {keys:undo} or the toast's Undo returns your text.\n"
+            "- \"Dates in the text\" says beside each part in Read when it was written and last changed. "
+            "Press a date for what changed then; the button hides them.\n"
             "- Rename, archive, a detached note or link and a dictionary word undo the same way.\n"
             "## What is kept\n- A stretch of editing is one entry, holding the text from before it. A save that cuts much of the text adds another.\n"
             "- The AI panel has a separate \"AI edits\" log for reverting one specific suggestion the model made."

@@ -115,7 +115,7 @@ def test_the_ocr_workspace_base_rules_load_with_the_library_bundle():
     Library bundle). A class that a boot or later rule still names stays behind
     (a boot override would lose to a rule that loads after it); the computed
     styles of the workspace's 139 elements were identical at 1440, 1024 and
-    390 (`scratchpad/ui-sweeps/computeddump.js`)."""
+    390 (`scratchpad/ui-sweeps/samecss.js`)."""
     boot = (ROOT / "frontend" / "css" / "07-whiteboard-misc.css").read_text(encoding="utf-8")
     # The rebuilt workspace (OCR brief, 2026-12-22) has one sheet of its own,
     # loaded with its scripts: no `.ocr-head` rule is left in either.

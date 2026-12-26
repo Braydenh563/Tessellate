@@ -30,7 +30,7 @@ from tests._app_js import documents_text
 
 ROOT = Path(__file__).resolve().parents[1]
 JS = ROOT / "frontend" / "js"
-APP = (JS / "app.js").read_text(encoding="utf-8")
+APP = (JS / "lazy-entries.js").read_text(encoding="utf-8")
 DOCS = documents_text()
 TABS = (JS / "documents-tabs.js").read_text(encoding="utf-8")
 HTML = index_html_text()

@@ -14,6 +14,7 @@ claude/w-lagtime-1226 7000
 claude/w-a1-1226 7050
 claude/w-a2-1226 7100
 claude/w-a3-1226 7150
+claude/w-cssplain-1226 7200
 claude/w-designrows-1226 8250
 claude/w-designframe-1226 8200
 claude/w-skeletons-1226 7300
@@ -49,3 +50,12 @@ claude/w-predictions2-1226 8550
 claude/w-delight-1226 9150
 claude/w-maptwo-1226 9350
 claude/w-maplines-1226 9650
+claude/w-skymap-1226 9200
+claude/w-scenes-1226 9250
+claude/w-docfind-1226 9300
+claude/w-maptwo-1226 9350
+claude/w-speedthree-1226 9400
+claude/w-smallgen-1226 9450
+claude/w-whisper-1226 9500
+claude/w-loosends-1226 9550
+claude/w-docfind-1226 9300

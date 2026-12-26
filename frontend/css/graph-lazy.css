@@ -1155,3 +1155,228 @@
     visibility: hidden;
   }
 }
+
+/* A traced route's chip and its swatch (from 02-chat-graph.css: only a trace draws one). */
+.graph-trace-route-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-1) var(--space-3);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--inner);
+  color: var(--muted);
+  font-size: var(--text-sm);
+  font-weight: 600;
+  cursor: pointer;
+}
+@media (hover: hover) {
+  .graph-trace-route-chip:hover,
+  .graph-trace-route-chip:is(:focus-visible, :has(:focus-visible)) {
+    border-color: var(--edge-hover);
+    color: var(--ink);
+  }
+}
+/* The selected route. A border and the full ink colour rather than a fill:
+   the swatch is already carrying the route's colour, and filling the chip in
+   the same colour would leave the swatch invisible against it. */
+.graph-trace-route-chip.is-active {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+  color: var(--accent-text);
+}
+/* The dot that ties a chip to its line on the map. `currentColor` would make
+   every swatch the chip's own text colour, so each one names its route's
+   stroke explicitly: the same three tokens, in the same order. */
+.graph-trace-route-swatch {
+  width: 0.6rem;
+  aspect-ratio: 1;
+  border-radius: var(--radius-pill);
+  background: var(--accent);
+}
+.graph-trace-route-chip[data-route="1"] .graph-trace-route-swatch {
+  background: var(--ok);
+}
+.graph-trace-route-chip[data-route="2"] .graph-trace-route-swatch {
+  background: var(--warn);
+}
+
+/* A section of this panel that is set once and then left, folded away on the
+   app's `details.settings-fold` recipe (DESIGN.md, the recipe index): the
+   flat summary, the chevron and the hover fill all come from
+   07-whiteboard-misc.css's disclosure rules, which `.settings-fold` already
+   names. Only the room is restated here, because a fold in a popover list
+   is a row among rows and the Settings screen's `--space-3` block padding
+   plus a `0.5rem` margin would stand a head taller than every
+   `.graph-option-row` beside it. */
+.graph-options .graph-options-fold > summary {
+  min-height: max(var(--control-h), var(--target-min));
+  margin: 0;
+  padding: 0;
+}
+
+/* `<details>` is a block box; the section's own `flex-direction: column` and
+   `gap` above only apply to what the browser lays out as flex items, and the
+   disclosure's contents are not those. Restating the column on the open
+   fold keeps its rows on the same rhythm as the rest of the panel. */
+.graph-options details.graph-options-fold {
+  display: block;
+}
+
+.graph-options .graph-options-fold > :nth-child(n + 3) {
+  margin-top: var(--space-1);
+}
+
+/* GRAPH_PLAN KG8: the graph's Filter fold, two rows of toggle chips. */
+.graph-filter-head {
+  margin: var(--space-2) 0 var(--space-1);
+  /* A row's label, at a row label's size and ink (INBOX 621): it was the
+     one 11px label in a panel of 13.6px ones. */
+  font-size: var(--text-md);
+  color: var(--ink);
+}
+/* Wrapped, whatever the panel's rows do: a long value never runs past the
+   panel's edge. */
+#graph-filter-section .graph-filter-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1);
+  max-width: 100%;
+  font-size: var(--text-sm);
+}
+/* A finger's chip is `--target-min` tall (the `.chip-interactive::after`
+   overhang), so wrapped rows keep that much apart. */
+@media (pointer: coarse) {
+  #graph-filter-section .graph-filter-chips {
+    row-gap: calc(var(--target-min) - 1.5rem);
+  }
+}
+#graph-filter-section .graph-filter-chip {
+  gap: var(--space-2);
+  max-width: 100%;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+/* Off keeps its place, struck through, so pressing it again is where the
+   pointer already is; the count goes with it. */
+#graph-filter-section .graph-filter-chip.is-off {
+  background: transparent;
+  text-decoration: line-through;
+}
+/* A lit property: the chosen row's edge (DESIGN.md, the edge of anything you
+   aim at), never the tint alone. */
+#graph-filter-section .graph-filter-chip.is-lit {
+  box-shadow: inset 0 0 0 1px var(--accent-text);
+}
+
+/* GRAPH_PLAN Phase 3: groups in the display options and the legend. */
+/* The form that makes a group, which is why it is not a `.graph-option-row`
+   (03-dashboard-widgets.css: that recipe is one setting, its name on the left
+   and its control on the right). It still stands on the same height scale, so
+   a form row reads as a different *kind* of row rather than as a row that got
+   away: `max(--control-h, --target-min)` is the same floor the settings rows
+   take, which on a phone is the 44px finger target. */
+.graph-group-add-row {
+  display: flex;
+  gap: var(--space-2);
+  min-height: max(var(--control-h), var(--target-min));
+  align-items: stretch;
+}
+.graph-group-add-row > .search-field {
+  flex: 1 1 auto;
+  min-width: 0;
+  margin: 0;
+}
+.graph-groups {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+.graph-group-row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: var(--control-h-lg);
+  padding: 0 var(--space-2);
+  border-radius: var(--radius-sm);
+}
+.graph-group-row:hover,
+.graph-group-row:is(:focus-visible, :has(:focus-visible)) {
+  background: var(--surface-2);
+}
+.graph-group-name {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.legend-group {
+  font-weight: 500;
+}
+/* **On the key's line, at the map's foot** (2026-12-22): in the column under the bar it was laid over notes, so the map
+   was fitted again as it came and the second Shift-click missed its note. The key's box is already kept clear, so
+   nothing moves: the key gives way to the bar while notes are selected. A thumb reaches it, and it is the next Tab stop. */
+.dock.graph-selection-dock {
+  position: absolute;
+  left: var(--space-3);
+  bottom: var(--space-3);
+  z-index: var(--layer-stuck);
+  gap: var(--space-1);
+  width: max-content;
+  max-width: calc(100% - var(--space-3) * 3 - 4 * max(var(--control-h-lg), var(--target-min)) - var(--space-1) * 5 - 2px);
+  margin: 0;
+}
+.graph-selecting .graph-legend-row {
+  visibility: hidden;
+}
+/* **One row at every width** (wrap/zoom sweep, 2026-11-11): its six worded
+   actions are 792px, so in a column under that (768 wide) Mind map and the
+   close dropped to a second row and the bar was 114px tall. Below 1100 the
+   words go, the dock's own recipe (`.dock-word`, the Notes dock): each stays
+   the button's name in the tree, the title stays its tooltip, and the button
+   is a square like the close beside it (about 340px for the bar). */
+@media (max-width: 1099.98px) {
+  .graph-selection-dock .dock-word,
+  .dock[data-dock-name="graph"] .dock-find .dock-word {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+  .graph-selection-dock .ph-lead:has(~ .dock-word),
+  .dock[data-dock-name="graph"] .dock-find .ph-lead:has(~ .dock-word) {
+    translate: none;
+    margin: 0;
+  }
+  .graph-selection-dock > button:has(> .ph-lead + .dock-word),
+  .dock[data-dock-name="graph"] .dock-find > button:has(> .ph-lead + .dock-word) {
+    width: var(--control-h);
+    padding-inline: 0;
+    justify-content: center;
+  }
+}
+/* On a phone the bar is one row: what is done to a selection now and then is in its menu, with its
+   words (`wireSelectionMore`). */
+@media (max-width: 599.98px) {
+  #graph-selection-pin,
+  #graph-selection-unpin,
+  #graph-selection-link-one,
+  #graph-selection-unlink {
+    display: none;
+  }
+}
+/* The map's own dock, the same way: Clear highlight and Exit focus (144px
+   with their words) made the find zone's floor 288px at 768, so the actions
+   dropped to a second row whenever a highlight was on (52px of chrome over
+   the map). Square, and with the zone asking for the search's own floor (the
+   basis a find zone that is only a search already has, 10-responsive.css),
+   it fits beside the identity and the actions. Not on a phone, where the
+   find zone takes a row of its own by design. */
+@media (min-width: 600px) and (max-width: 1099.98px) {
+  .dock[data-dock-name="graph"] > .dock-find {
+    flex-basis: 8rem;
+  }
+}
