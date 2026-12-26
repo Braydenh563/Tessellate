@@ -2297,7 +2297,7 @@ header#top-bar select,
 }
 
 .chat-trail-list > li + li::before {
-  content: "\e13a"; /* ph-caret-right */
+  content: "\e13a"; content: "\e13a" / ""; /* ph-caret-right */
   flex: none;
   font-family: Phosphor, sans-serif;
   font-size: 0.9em;
