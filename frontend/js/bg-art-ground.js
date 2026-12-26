@@ -182,7 +182,7 @@
   function bgTray(W, H, rand) {
     const base = new Float32Array(DROPS * LINE_SPAN), now = new Float32Array(DROPS * LINE_SPAN), spare = new Float32Array(LINE_SPAN + 8);
     const count = new Int16Array(DROPS), inkOf = new Uint8Array(DROPS), order = new Uint8Array(DROPS), size = Math.sqrt(W * H);
-    const m = { kind: "drop", x: 0, y: 0, r: 0, cos: 1, sin: 0, teeth: 0, both: false, wide: 1, turn: 0, long: Math.hypot(W, H), soft: size * 0.5, secs: 1 };
+    const m = { kind: "drop", x: 0, y: 0, r: 0, cos: 1, sin: 0, teeth: 0, both: false, wide: 1, turn: 0, long: Math.hypot(W, H), soft: size * 1.2, secs: 1 };
     const share = (from, to) => from + rand() * (to - from);
     const ink = () => { const at = rand(); return at < 0.28 ? 0 : at < 0.52 ? 1 : at < 0.72 ? 2 : at < 0.94 ? 3 : 4; };
     //: Where it is dropped: places over the whole tray, each in its own part of it.
@@ -471,7 +471,14 @@
         g.fillStyle = inks[inkOf[fresh]];
         g.beginPath(); g.arc(m.x, m.y, m.r * Math.sqrt(part), 0, 6.2832); g.fill();
       };
-      const next = () => { const at = rand(); tray.plan(at < 0.56 ? "drop" : at < 0.72 ? "draw" : at < 0.88 ? "stir" : "comb"); done = 0; };
+      const next = () => {
+        const at = rand(), { m } = tray;
+        tray.plan(at < 0.56 ? "drop" : at < 0.72 ? "draw" : at < 0.88 ? "stir" : "comb");
+        done = 0;
+        if (m.kind === "drop") return;
+        //: In view it is done with a slow hand: a third as far, in twice the time.
+        m.r *= 0.36; m.turn *= 0.36; m.secs *= 2;
+      };
       //: A step on. False when there is nothing new to see.
       const on = () => {
         const { m } = tray, was = done;

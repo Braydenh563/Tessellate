@@ -183,6 +183,32 @@ console.log(JSON.stringify(rows));
     assert 4 < drops < 24, "some of them were drops, and some were not"
 
 
+def test_the_ink_goes_slowly_enough_not_to_be_seen_to_jump(tmp_path):
+    """Five sheets a second: a stroke that carried a line 24 px between two of them was seen as a jerk, not as a stroke."""
+    out = _node(
+        tmp_path,
+        _MARBLE
+        + """
+const rows = [];
+for (let n = 1; n < 13; n++) {
+  const style = start(n * 991);
+  let [was, most] = [rings(), 0];
+  for (let sheet = 0; sheet < 220; sheet++) {
+    log.length = 0;
+    for (let i = 0; i < 4; i++) style.frame(0);
+    if (!log.length) break;
+    const now = rings();
+    now.forEach((ring, i) => ring.forEach(([x, y], j) => { if (was[i]?.[j] && x > 0 && x < 1440 && y > 0 && y < 900) most = Math.max(most, Math.hypot(x - was[i][j][0], y - was[i][j][1])); }));
+    was = now;
+  }
+  rows.push(+most.toFixed(1));
+}
+console.log(JSON.stringify(rows));
+""",
+    )
+    assert max(out) < 7, out
+
+
 def test_marbled_paper_is_worked_on_out_of_sight_and_rests(tmp_path):
     """The sheet in view is never the one drawn on; between two things done nothing is drawn; another start, another paper."""
     out = _node(
