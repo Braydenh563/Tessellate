@@ -44,6 +44,49 @@ _DEEPEST = 120
 _NOT_BOLD = re.compile(r"font-weight:\s*(?:normal|400)")
 _LANGUAGE = re.compile(r"\b(?:language|lang|highlight-source)-([\w+#.-]+)")
 _TASK = re.compile(r"- \[[ x]\] ")
+_SECTIONS = {"thead", "tbody", "tfoot"}
+#: HTML's optional end tags: the start tag, what it ends if left open, and where the search for that stops
+#: (so a list in a list, or a table in a cell, is left alone). `<body>` ends an open `<head>`.
+_ENDS = {
+    "li": ({"li"}, {"ul", "ol", "menu", "table"}),
+    "dt": ({"dt", "dd"}, {"dl", "table"}),
+    "dd": ({"dt", "dd"}, {"dl", "table"}),
+    "td": ({"td", "th"}, {"tr", "table"}),
+    "th": ({"td", "th"}, {"tr", "table"}),
+    "tr": ({"tr"}, {"table"}),
+    **{section: (_SECTIONS, {"table"}) for section in _SECTIONS},
+    "option": ({"option"}, {"select", "datalist", "optgroup"}),
+    "optgroup": ({"optgroup"}, {"select"}),
+    "body": ({"head"}, set()),
+}
+#: Start tags that end an open `<p>`.
+_ENDS_P = _OWN | (_BLOCKS - _SECTIONS - {"td", "th", "tr", "caption", "html", "body"}) | {"menu"}
+#: Not looked past for that `<p>`. A link is one: a browser carries it on into the block, and ending the
+#: paragraph from inside it would leave the block outside the link and lose the address.
+_P_STOPS = {"a", "button", "caption", "table", "td", "th"}
+#: A stray end tag closes nothing beyond these: the list or table it is in is as far as it reaches.
+_CLOSE_STOPS = {
+    "p": {"button", "caption", "table", "td", "th", "ul", "ol"},
+    "li": {"ul", "ol", "table"},
+    "dt": {"dl", "table"},
+    "dd": {"dl", "table"},
+    "td": {"table"},
+    "th": {"table"},
+    "tr": {"table"},
+    "option": {"select"},
+}
+#: A wider table's short rows are left short (Markdown reads them the same): padding each of thousands
+#: of rows out to one very wide one turns 60 KB into 12 MB.
+_PADDED = 32
+#: Whitespace, controls and the marks that would end an address in `[words](address)`.
+_UNSAFE_IN_ADDRESS = re.compile(r"[\s\x00-\x1f\x7f-\x9f()<>]")
+#: A piece a link can go round: one line of words, or a heading, holding no link or picture already.
+_LINKABLE = re.compile(r"(#{1,6} |)(?![-*>|] |\d+\. |---)([^\[\]\n]+)")
+
+
+def safe_address(href: str) -> str:
+    """`href` as it can be written into `[words](...)`: nothing in it can close the address early."""
+    return _UNSAFE_IN_ADDRESS.sub(lambda found: "".join(f"%{byte:02X}" for byte in found[0].encode()), href)
 
 
 class Node:
@@ -60,21 +103,40 @@ class Node:
         self.holds = False
 
     def add(self, tag: str, attrs: dict) -> Node:
-        """A new element in this one; the one to go on reading into."""
-        node = Node(tag, attrs, self)
-        self.children.append(node)
-        above = self if tag in _BLOCKS else None
+        """A new element here, or above if it ends one left open; the one to go on reading into."""
+        at = self.opening(tag)
+        node = Node(tag, attrs, at)
+        at.children.append(node)
+        above = at if tag in _BLOCKS else None
         while above is not None and not above.holds:
             above.holds = True
             above = above.parent
-        return self if tag in VOID or node.depth > _DEEPEST else node
+        return at if tag in VOID or node.depth > _DEEPEST else node
+
+    def opening(self, tag: str) -> Node:
+        """The element a `tag` starting now belongs in."""
+        at = self._outside(*_ENDS[tag]) if tag in _ENDS else self
+        if tag in _ENDS_P:
+            at = at._outside({"p"}, _P_STOPS)
+        # A cell straight in a table has a row all the same; without one it was never written.
+        if tag in {"td", "th"} and (at.tag == "table" or at.tag in _SECTIONS):
+            at = at.add("tr", {})
+        return at
 
     def close(self, tag: str) -> Node:
         """The element to go on in once `tag` closes; a tag nobody opened closes nothing."""
-        node: Node | None = self
-        while node is not None and node.tag != tag:
+        return self._outside({tag}, _CLOSE_STOPS.get(tag, set()))
+
+    def _outside(self, tags: set[str], stops: set[str]) -> Node:
+        """What holds the nearest open one of `tags`, looking no further than `stops`; else this one."""
+        node = self
+        while node.parent is not None:
+            if node.tag in tags:
+                return node.parent
+            if node.tag in stops:
+                break
             node = node.parent
-        return node.parent if node is not None and node.parent is not None else self
+        return self
 
 
 def text_of(node: Node | str) -> str:
@@ -90,6 +152,8 @@ class _Tree(HTMLParser):
         self.skip = 0
 
     def handle_starttag(self, tag: str, attrs) -> None:  # noqa: ANN001
+        if tag == "body":
+            self.skip = 0  # a `<head>` may be left open
         if tag in NOT_PROSE:
             self.skip += 1
         elif not self.skip:
@@ -124,6 +188,8 @@ class Writer:
     def __init__(self, link: Callable[[str], str], image: Callable[[dict], str]) -> None:
         self.link = link
         self.image = image
+        #: Inside a table's cell, which is one line: no list, heading or quote marks.
+        self.flat = False
 
     def write(self, node: Node) -> str:
         """What is in `node`, as Markdown."""
@@ -131,12 +197,16 @@ class Writer:
 
     @staticmethod
     def _joined(pieces: list[str], gap: str = "\n\n") -> str:
-        out = ""
+        out: list[str] = []
+        last = ""
         for piece in pieces:
-            # Tasks one under another are one list.
-            near = _TASK.match(piece) and _TASK.match(out.rsplit("\n", 1)[-1])
-            out += (("\n" if near else gap) if out else "") + piece
-        return out
+            if out:
+                # Tasks one under another are one list. Only the last line is looked at: a page can hold 100,000.
+                near = _TASK.match(piece) and _TASK.match(last, last.rfind("\n") + 1)
+                out.append("\n" if near else gap)
+            out.append(piece)
+            last = piece
+        return "".join(out)
 
     def _pieces(self, node: Node) -> list[str]:
         pieces: list[str] = []
@@ -153,47 +223,73 @@ class Writer:
                 loose.append(self.inline(child))
                 continue
             flush()
-            if child.tag not in _OWN:
+            if child.tag == "a":
+                pieces += self._linked(child)
+            elif child.tag not in _OWN:
                 pieces += self._pieces(child)
             elif child.tag != "hr":
                 pieces += filter(None, [self._own(child)])
-            elif pieces:  # one that opens a note would open its `---` block
+            elif pieces and not self.flat:  # one that opens a note would open its `---` block
                 pieces.append("---")
         flush()
         return pieces
 
+    def _address(self, node: Node) -> str:
+        href = self.link(html.unescape(node.attrs.get("href", "")).strip())
+        return safe_address(href) if href else ""
+
+    def _linked(self, node: Node) -> list[str]:
+        """A link round blocks (a card). Every block is kept and the address written once: round the
+        first heading or line of words, so it reads as the card's title, else after the blocks."""
+        pieces = self._pieces(node)
+        href = self._address(node)
+        if not href or not pieces:
+            return pieces
+        for at, piece in enumerate(pieces):
+            found = _LINKABLE.fullmatch(piece)
+            if found:
+                pieces[at] = f"{found[1]}[{found[2]}]({href})"
+                return pieces
+        return [*pieces, f"[{href}]({href})"]
+
     def _own(self, node: Node) -> str:
         if node.tag in _HEADINGS:
             text = _line(self.inline(node))
-            return f"{'#' * int(node.tag[1])} {text}" if text else ""
+            return text if self.flat or not text else f"{'#' * int(node.tag[1])} {text}"
         if node.tag == "blockquote":
-            return _under(self.write(node), "> ", "> ")
+            return self.write(node) if self.flat else _under(self.write(node), "> ", "> ")
         if node.tag == "pre":
             return _listing(node)
         return self._table(node) if node.tag == "table" else self._list(node)
 
     def _list(self, node: Node) -> str:
         lines: list[str] = []
-        number = int(node.attrs["start"]) if node.attrs.get("start", "").isdecimal() else 1
+        start = node.attrs.get("start", "")
+        # Nine digits is as far as Markdown numbers, and the number's width indents every line under it.
+        number = int(start) if len(start) <= 9 and start.isdecimal() else 1
         for child in node.children:
             if isinstance(child, str):
                 continue
             if child.tag in {"ul", "ol"}:  # a list put straight in a list, as Word and Google Docs write one
-                lines.append(_under(self._list(child), "  ", "  "))
+                inner = self._list(child)
+                lines.append(inner if self.flat else _under(inner, "  ", "  "))
                 continue
             text = self._item(child, "--en-todo:true" in _style(node))
             if not text:
                 continue
             marker = f"{number}. " if node.tag == "ol" else "- "
             number += 1
-            lines.append(text if _TASK.match(text) else _under(text, marker, " " * len(marker)))
-        return "\n".join(lines)
+            lines.append(text if self.flat or _TASK.match(text) else _under(text, marker, " " * len(marker)))
+        return ("; " if self.flat else "\n").join(filter(None, lines))
 
     def _item(self, node: Node, task: bool) -> str:
         pieces = self._pieces(node)
         if task and pieces:
-            box = f"- [{'x' if '--en-checked:true' in _style(node) else ' '}] "
+            box = f"[{'x' if '--en-checked:true' in _style(node) else ' '}] "
+            box = box if self.flat else f"- {box}"
             pieces[0] = pieces[0] if _TASK.match(pieces[0]) else box + pieces[0]
+        if self.flat:
+            return "; ".join(pieces)
         if pieces and _TASK.match(pieces[0]):
             pieces[1:] = [_under(piece, "  ", "  ") for piece in pieces[1:]]
         # Its own list follows on the next line; a second paragraph needs the gap.
@@ -203,16 +299,24 @@ class Writer:
         return out
 
     def _table(self, node: Node) -> str:
+        captions = [p for child in node.children if isinstance(child, Node) and child.tag == "caption" for p in self._pieces(child)]
         rows = _filled(node)
         across = max(map(len, rows), default=0)
-        # One column, or a cell with a table or a listing in it, is a page's layout and not data.
-        if across < 2 or any(_lays_out(cell) for row in rows for cell in row):
-            return self._joined([piece for row in rows for cell in row for piece in self._pieces(cell)])
-        lines = ["| " + " | ".join(self._cell(cell) for cell in row) + " |" + "  |" * (across - len(row)) for row in rows]
-        return "\n".join([lines[0], "|" + " --- |" * across, *lines[1:]])
+        if across < 2 or _lays_out(rows):
+            return self._joined(captions + [piece for row in rows for cell in row for piece in self._pieces(cell)])
+        lines = []
+        for row in rows:
+            # The first row has to be as wide as the rule under it, or it is no table.
+            short = across - len(row) if not lines or across <= _PADDED else 0
+            lines.append("| " + " | ".join(self._cell(cell) for cell in row) + " |" + "  |" * short)
+        table = "\n".join([lines[0], "|" + " --- |" * across, *lines[1:]])
+        return self._joined([*captions, table])
 
     def _cell(self, cell: Node) -> str:
-        return _line(self._joined(self._pieces(cell), "\n")).replace("|", "\\|")
+        self.flat = True
+        text = _line(self._joined(self._pieces(cell), "\n")).replace("|", "\\|")
+        self.flat = False  # no table is written inside a cell: one there makes the outer one layout
+        return text
 
     def inline(self, node: Node | str) -> str:
         if isinstance(node, str):
@@ -223,7 +327,8 @@ class Writer:
         if tag == "img":
             return self.image(node.attrs)
         if tag == "input":
-            return _box(node.attrs)
+            box = _box(node.attrs)
+            return box.replace("\n- ", " ") if self.flat else box
         if tag == "code":
             return _code(text_of(node))
         return self._marked(node, "".join(self.inline(child) for child in node.children))
@@ -233,7 +338,7 @@ class Writer:
         tag = node.tag
         words = inner.strip()
         if tag == "a":
-            href = self.link(html.unescape(node.attrs.get("href", "")).strip())
+            href = self._address(node)
             return _around(inner, "[", f"]({href})") if href and words else inner or href
         if tag in _MARKS and words and "\n" not in words and not (tag == "b" and _NOT_BOLD.search(node.attrs.get("style", ""))):
             return _around(inner, *_MARKS[tag])
@@ -314,7 +419,12 @@ def _rows(node: Node):  # noqa: ANN202
             yield from _rows(child)
 
 
-def _lays_out(cell: Node) -> bool:
-    return cell.holds and any(
-        isinstance(child, Node) and (child.tag in _OWN - {"hr"} or _lays_out(child)) for child in cell.children
-    )
+def _lays_out(rows: list[list[Node]]) -> bool:
+    """A page's layout and not data: a table or a listing in a cell, or a single row (a side column
+    beside the text) with a list, heading or quote in it."""
+    blocks = _OWN - {"hr"} if len(rows) == 1 else {"table", "pre"}
+    return any(_has(cell, blocks) for row in rows for cell in row)
+
+
+def _has(node: Node, tags: set[str]) -> bool:
+    return node.holds and any(isinstance(child, Node) and (child.tag in tags or _has(child, tags)) for child in node.children)

@@ -317,7 +317,9 @@ class _Tree(HTMLParser):
         self.junk = junk
         self.root = html_markdown.Node("root", {}, None)
         self.cur = self.root
-        self.skip = 0
+        #: The element being left out, while reading is inside it. It is read as a tree of its own, so
+        #: tags left open in it end as they would anywhere and cannot take the rest of the page along.
+        self.dropped: html_markdown.Node | None = None
         self.title = ""
         self._in_title = False
         self.og_title = ""
@@ -333,19 +335,26 @@ class _Tree(HTMLParser):
             if attrs.get("property", "").lower() == "og:title":
                 self.og_title = attrs.get("content", "").strip()
             self._meta_fact(attrs)
-        if self.skip:
-            if tag not in html_markdown.VOID:
-                self.skip += 1
-            return
-        if tag in _DROP or (
-            self.junk
-            and tag not in _NEVER_JUNK
-            and _JUNK.search(f"{attrs.get('class', '')} {attrs.get('id', '')} {attrs.get('role', '')}")
+        self._go(self.cur.opening(tag))
+        if self.dropped is None and (
+            tag in _DROP
+            or (
+                self.junk
+                and tag not in _NEVER_JUNK
+                and _JUNK.search(f"{attrs.get('class', '')} {attrs.get('id', '')} {attrs.get('role', '')}")
+            )
         ):
             if tag not in html_markdown.VOID:
-                self.skip = 1
+                self.dropped = self.cur = html_markdown.Node(tag, attrs, self.cur)
+                self.dropped.holds = True  # what is in it is not a block of the page's
             return
         self.cur = self.cur.add(tag, attrs)
+
+    def _go(self, node: html_markdown.Node) -> None:
+        """Read on in `node`; above the element being left out, it is over."""
+        self.cur = node
+        if self.dropped is not None and node.depth < self.dropped.depth:
+            self.dropped = None
 
     def _meta_fact(self, attrs: dict) -> None:
         """Keep the first site, author and publish date a `<meta>` names."""
@@ -366,17 +375,11 @@ class _Tree(HTMLParser):
         tag = tag.lower()
         if tag == "title":
             self._in_title = False
-        if self.skip:
-            if tag not in html_markdown.VOID:
-                self.skip -= 1
-            return
-        self.cur = self.cur.close(tag)
+        self._go(self.cur.close(tag))
 
     def handle_data(self, data):
         if self._in_title:
             self.title += data
-        if self.skip:
-            return
         self.cur.children.append(data)
 
 

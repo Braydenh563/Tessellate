@@ -188,8 +188,12 @@ _PAGE_LINK = re.compile(r"^(https?:|mailto:|#)", re.IGNORECASE)
 
 
 def _page_picture(attrs: dict) -> str:
-    src = attrs.get("src", "")
-    return f"![{attrs.get('alt') or 'image'}]({src})" if src and not src.lower().startswith("data:") else ""
+    src = attrs.get("src", "").strip()
+    if not src or src.lower().startswith("data:"):
+        return ""
+    # Brackets and line breaks in the words about a picture could close them early and open a link.
+    alt = " ".join(re.sub(r"[\[\]]", " ", attrs.get("alt", "")).split()) or "image"
+    return f"![{alt}]({html_markdown.safe_address(src)})"
 
 
 def html_to_markdown(html: str) -> str:
@@ -336,7 +340,7 @@ def _docx_hyperlink(node, links: dict[str, str], deleted: bool) -> str:  # noqa:
     words = _docx_inline(node, links, deleted)
     target = links.get(node.get(_R_ID) or "", "")
     if words.strip() and _DOCX_SAFE_LINK.match(target):
-        return f"[{words}]({target})"
+        return f"[{words}]({html_markdown.safe_address(target)})"
     return words
 
 
